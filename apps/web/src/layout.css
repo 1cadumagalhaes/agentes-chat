@@ -16867,12 +16867,16 @@ html:not([data-pointer]) .sidebar__tile:focus-visible {
 .shell:has(> .sidebar[data-layout="column"][data-float="true"]) {
   padding-left: 64px;
 }
-/* One line per person and agent: the name as wide as it needs, the "IA" tag right after it, a count at the end. */
+/* One line per person and agent: the name as wide as it needs, the role tag right after it, a count at the end. A long
+   role gives way first and ends in an ellipsis (the row's title has it whole); the name keeps at least a few letters. */
 .sidebar__item > .sidebar__item-label:has(+ .sidebar__kind) {
   flex: 0 1 auto;
+  min-width: 3em;
 }
 .sidebar__kind.ac-tag {
-  flex: none;
+  flex: 0 8 auto;
+  min-width: 0;
+  text-overflow: ellipsis;
 }
 .sidebar__kind ~ :is(.sidebar__unread, .sidebar__item-meta, .ac-count, .ac-countchip) {
   margin-left: auto;

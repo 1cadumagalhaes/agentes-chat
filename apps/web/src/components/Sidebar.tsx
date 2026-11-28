@@ -230,7 +230,7 @@ export function channelInitials(name: string) {
 
 /**
  * The workspace sidebar. A team's (ADR 0260) is a tool column at its left edge (Ir para…, Início, the tools in sight,
- * Mais; Agora and the collapse at its foot) and the familiar list beside it: Não lidas, Threads, Favoritos, Canais with the
+ * Mais; Agora and the collapse at its foot) and the conversations beside it: Favoritos, Canais with the
  * person's own sections, Mensagens diretas with people and agents together. A personal workspace (ADR 0159) has the
  * person on top (their menu, the bell and the collapse beside it), Go to… as the list's first row and no foot; what
  * sits in sight changes, never what can be reached.
@@ -275,10 +275,8 @@ export function Sidebar() {
     threads: missionsWaiting + unreadThreads,
   };
   // The mode's defaults and order (ADR 0159). Code only where it has anything for me (ADR 0215 §12). A team's column
-  // holds every tool but the inbox and Threads, which Não lidas and Threads' row take in the list (ADR 0260).
-  const toolOrder = offeredTools(sidebarItemOrder(personal), overview.data?.code, sidebarItems).filter(
-    (id) => personal || (id !== "waiting" && id !== "threads"),
-  );
+  // holds every tool, the inbox and Threads too: the list keeps only the conversations.
+  const toolOrder = offeredTools(sidebarItemOrder(personal), overview.data?.code, sidebarItems);
   const listed = toolOrder.filter((id) => inSidebarList(sidebarPlace(sidebarItems, id, personal), counts[id] ?? 0));
   const inMore = toolOrder.filter((id) => !listed.includes(id));
   const countOf = (id: SidebarItem) =>
@@ -615,7 +613,7 @@ export function Sidebar() {
     ),
   };
 
-  // ── A team's list (ADR 0260): Não lidas, Threads, Favoritos, Canais, Mensagens diretas ──
+  // ── A team's list (ADR 0260): Favoritos, Canais, Mensagens diretas ──
   const favoriteDrag = useListDrag(favorites.list, favorites.place, favorites.move);
   const channelById = new Map(listedChannels.map((c) => [c.id, c]));
   const favoriteRows = personal
@@ -658,47 +656,8 @@ export function Sidebar() {
     if (f.kind === "channel") return n + (channelById.get(f.id)?.mentionCount ?? 0);
     return n + (dmOf.get(f.id)?.unread ?? 0);
   }, 0);
-  // Não lidas: bold while any conversation or the inbox has something new, a red count for what waits for me.
-  const anyUnread =
-    unreadNotifications > 0 ||
-    (dms.data ?? []).some((d) => d.unread > 0) ||
-    listedChannels.some((c) => looksUnread(c) || (c.mentionCount ?? 0) > 0);
   const teamList = (
     <>
-      <div className="sidebar__block" data-section="tools">
-        <div className="sidebar__group sidebar__tools">
-          <Link to="/org/$orgId/unreads" params={{ orgId }} className="sidebar__item" data-unread={anyUnread}>
-            <Icon name="unreads" />
-            <span className="sidebar__item-label">{t("unreads.title")}</span>
-            {/* A count of things that wait, in ink: red is for mentions and DMs alone (ADR 0260). */}
-            {waitingOnMe > 0 && (
-              <CountBadge role="img" aria-label={t("notifications.summaryWaiting", { count: waitingOnMe })}>
-                {badgeCount(waitingOnMe)}
-              </CountBadge>
-            )}
-          </Link>
-          <Link
-            to="/org/$orgId/threads"
-            params={{ orgId }}
-            className="sidebar__item"
-            data-unread={unreadThreads > 0}
-            title={unreadThreads > 0 ? t("shell.unreadThreads", { count: unreadThreads }) : undefined}
-          >
-            <Icon name="thread" />
-            <span className="sidebar__item-label">{t("shell.threads")}</span>
-            {/* The missions waiting for me (a tab of Threads), as a neutral count. */}
-            {missionsWaiting > 0 && (
-              <CountChip
-                className="sidebar__count"
-                role="img"
-                aria-label={t("shell.missionsWaiting", { count: missionsWaiting })}
-              >
-                {missionsWaiting}
-              </CountChip>
-            )}
-          </Link>
-        </div>
-      </div>
       {favoriteRows.length > 0 && (
         <div className="sidebar__block" data-section="favorites">
           <SidebarSection
@@ -1781,7 +1740,7 @@ function PinnedMark() {
 /**
  * An agent's row (its row is its DM). While it works its face moves and wears the orbit, and nothing else on the row
  * changes (ADR 0260 §7): what it is on, for whom and how long is in the row's title, workspace-wide (its work for me,
- * ADR 0084 addendum of 2026-11-13). `oneLine`: one line in Mensagens diretas and Favoritos, its name and a quiet "IA"; a
+ * ADR 0084 addendum of 2026-11-13). `oneLine`: one line in Mensagens diretas and Favoritos, its name and its role as a tag; a
  * personal workspace's list keeps its role or work under the name. `drag`: its place among the favorites.
  * `live`: it works, waits or wrote to me.
  */
@@ -1920,8 +1879,9 @@ function AgentRow({
         {oneLine ? (
           <>
             <span className="sidebar__item-label">{a.name}</span>
-            <span className="sidebar__kind ac-tag" title={t("sidebarDms.agentTip")}>
-              {t("sidebarDms.agentTag")}
+            {/* Its role (the agent's fixed label) as the tag; "IA" only for one with no role. */}
+            <span className="sidebar__kind ac-tag" title={a.role.trim() ? undefined : t("sidebarDms.agentTip")}>
+              {a.role.trim() || t("sidebarDms.agentTag")}
             </span>
             {working && now && <span className="ac-visually-hidden">{now}</span>}
           </>
