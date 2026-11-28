@@ -2485,6 +2485,9 @@ export const en = {
     missionsWaiting_one: "{{count}} mission waiting for you",
     missionsWaiting_other: "{{count}} missions waiting for you",
     threads: "Threads",
+    /** The handle on the sidebar's right edge (a separator with a value). */
+    resizeSidebar: "Sidebar width",
+    resizeSidebarHint: "Drag to change the width. Double-click to go back to the default.",
     routines: "Routines",
     team: "Team",
     dashboards: "Dashboards",
@@ -2612,6 +2615,8 @@ export const en = {
     /** The quiet tag after an agent's name: it is an AI, not a person. */
     agentTag: "AI",
     agentTip: "AI agent",
+    /** Under a name in the detailed list, for a conversation with nothing in it yet. */
+    noMessages: "No messages yet",
   },
   /** The sidebar's tool column (ADR 0260): what a tile's dot says to a screen reader. */
   sidebarColumn: {
@@ -19271,6 +19276,11 @@ export const en = {
         textMd: "Default",
         textLg: "Large",
         textXl: "Larger",
+        /** The sidebar's list of people and agents (the chat settings). */
+        list: "Conversation list",
+        listHelp: "How people and agents show in the sidebar: with the last message under the name, or on one line",
+        list_detailed: "Detailed",
+        list_compact: "Compact",
         sample: {
           ask: "How many are left?",
           answer: "14 left. Shall I tell them?",

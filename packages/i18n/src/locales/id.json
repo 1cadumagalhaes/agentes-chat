@@ -2246,6 +2246,8 @@
     "issues": "Tugas",
     "missionsWaiting_other": "{{count}} misi menunggumu",
     "threads": "Utas",
+    "resizeSidebar": "Lebar bilah samping",
+    "resizeSidebarHint": "Seret untuk mengubah lebar. Klik dua kali untuk kembali ke lebar bawaan.",
     "routines": "Rutinitas",
     "team": "Tim",
     "dashboards": "Dasbor",
@@ -2349,7 +2351,8 @@
     "invited": "Undangan terkirim",
     "invitedTip": "{{email}} belum menerima undangan",
     "agentTag": "AI",
-    "agentTip": "Agen AI"
+    "agentTip": "Agen AI",
+    "noMessages": "Belum ada pesan"
   },
   "sidebarColumn": {
     "label": "Alat",
@@ -17948,6 +17951,10 @@
         "textMd": "Bawaan",
         "textLg": "Besar",
         "textXl": "Lebih besar",
+        "list": "Daftar percakapan",
+        "listHelp": "Cara orang dan agen tampil di bilah samping: dengan pesan terakhir di bawah nama, atau dalam satu baris",
+        "list_detailed": "Lengkap",
+        "list_compact": "Ringkas",
         "sample": {
           "ask": "Berapa yang tersisa?",
           "answer": "Tersisa 14. Perlu kuberi tahu?",

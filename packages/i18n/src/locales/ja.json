@@ -2246,6 +2246,8 @@
     "issues": "タスク",
     "missionsWaiting_other": "{{count}}件のミッションがあなたを待っています",
     "threads": "スレッド",
+    "resizeSidebar": "サイドバーの幅",
+    "resizeSidebarHint": "ドラッグして幅を変更します。ダブルクリックで既定の幅に戻ります。",
     "routines": "ルーティン",
     "team": "チーム",
     "dashboards": "ダッシュボード",
@@ -2349,7 +2351,8 @@
     "invited": "招待済み",
     "invitedTip": "{{email}} はまだ招待を承認していません",
     "agentTag": "AI",
-    "agentTip": "AIエージェント"
+    "agentTip": "AIエージェント",
+    "noMessages": "まだメッセージはありません"
   },
   "sidebarColumn": {
     "label": "ツール",
@@ -17888,6 +17891,10 @@
         "textMd": "標準",
         "textLg": "大",
         "textXl": "最大",
+        "list": "会話リスト",
+        "listHelp": "サイドバーでの人とエージェントの表示方法です。名前の下に最新のメッセージを表示するか、1行で表示します",
+        "list_detailed": "詳細",
+        "list_compact": "コンパクト",
         "sample": {
           "ask": "あと何件ですか？",
           "answer": "あと14件です。知らせますか？",

@@ -2246,6 +2246,8 @@
     "issues": "작업",
     "missionsWaiting_other": "나를 기다리는 미션 {{count}}개",
     "threads": "스레드",
+    "resizeSidebar": "사이드바 너비",
+    "resizeSidebarHint": "드래그해서 너비를 바꿔요. 두 번 클릭하면 기본 너비로 돌아가요.",
     "routines": "루틴",
     "team": "팀",
     "dashboards": "대시보드",
@@ -2349,7 +2351,8 @@
     "invited": "초대 보냄",
     "invitedTip": "{{email}} 님이 아직 초대를 수락하지 않았습니다",
     "agentTag": "AI",
-    "agentTip": "AI 에이전트"
+    "agentTip": "AI 에이전트",
+    "noMessages": "아직 메시지가 없어요"
   },
   "sidebarColumn": {
     "label": "도구",
@@ -17880,6 +17883,10 @@
         "textMd": "기본",
         "textLg": "크게",
         "textXl": "더 크게",
+        "list": "대화 목록",
+        "listHelp": "사이드바에 사람과 에이전트가 보이는 방식이에요. 이름 아래에 마지막 메시지를 보여 주거나 한 줄로 보여 줘요",
+        "list_detailed": "자세히",
+        "list_compact": "간결하게",
         "sample": {
           "ask": "몇 개 남았어요?",
           "answer": "14개 남았어요. 알릴까요?",

@@ -2402,6 +2402,8 @@
     "missionsWaiting_many": "{{count}} missions vous attendent",
     "missionsWaiting_other": "{{count}} missions vous attendent",
     "threads": "Fils",
+    "resizeSidebar": "Largeur de la barre latérale",
+    "resizeSidebarHint": "Faites glisser pour changer la largeur. Double-cliquez pour revenir à la largeur par défaut.",
     "routines": "Routines",
     "team": "Équipe",
     "dashboards": "Tableaux de bord",
@@ -2521,7 +2523,8 @@
     "invited": "Invitation envoyée",
     "invitedTip": "{{email}} n'a pas encore accepté l'invitation",
     "agentTag": "IA",
-    "agentTip": "Agent IA"
+    "agentTip": "Agent IA",
+    "noMessages": "Aucun message pour l'instant"
   },
   "sidebarColumn": {
     "label": "Outils",
@@ -19114,6 +19117,10 @@
         "textMd": "Par défaut",
         "textLg": "Grand",
         "textXl": "Plus grand",
+        "list": "Liste des discussions",
+        "listHelp": "Comment les personnes et les agents s'affichent dans la barre latérale, avec le dernier message sous le nom ou sur une seule ligne",
+        "list_detailed": "Détaillée",
+        "list_compact": "Compacte",
         "sample": {
           "ask": "Combien en reste-t-il ?",
           "answer": "Il en reste 14. Je préviens ?",
