@@ -31,9 +31,9 @@ import {
   View,
 } from "react-native";
 import Animated from "react-native-reanimated";
-import { lastCookie } from "@/lib/auth";
 import { StickerCanvas, StickerStageContext, useStickerLive } from "@/agent/StickerCanvas";
 import { createStickerStage } from "@/agent/sticker-stage";
+import { lastCookie } from "@/lib/auth";
 import { Button, EmptyState, Filters, PressScale, SearchField, Segmented, SHEET_X, Text, usePulse } from "@/ui";
 import { useReducedMotion } from "@/ui/theme";
 import { AgentFace } from "../shared/Face";

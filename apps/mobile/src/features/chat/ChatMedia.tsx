@@ -83,10 +83,7 @@ function ChatGif({ media, align }: { media: GifMedia; align: "start" | "end" }) 
   // Stable per file, so it isn't fetched again on every render.
   // Waits for the session's cookie (a launch can draw from the saved copy before it is read).
   const cookie = useSessionCookie();
-  const source = useMemo(
-    () => gifImageSource(orgId, media.id, size, cookie ?? ""),
-    [orgId, media.id, size, cookie],
-  );
+  const source = useMemo(() => gifImageSource(orgId, media.id, size, cookie ?? ""), [orgId, media.id, size, cookie]);
   const [failed, setFailed] = useState<string | null>(null);
   const off = failed === source.uri;
   // Shown before: no fade this time (read once, at mount, so a load doesn't change it under the picture).

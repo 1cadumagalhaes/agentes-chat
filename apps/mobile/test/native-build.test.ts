@@ -30,7 +30,6 @@ const GRADLE = `dependencies {
     }
 }`;
 
-
 describe("Android baseline profile", () => {
   test("one method rule and one class rule per package, in the syntax the Android Gradle plugin parses", () => {
     const lines = profile.baselineProfile("chat.agentes.app.preview").trimEnd().split("\n");
