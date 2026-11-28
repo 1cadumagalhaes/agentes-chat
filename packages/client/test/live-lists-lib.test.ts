@@ -72,9 +72,9 @@ test("a file deleted in the open conversation: its cards say so where they are, 
   // Its lists aren't read again: the attachment says the file is gone, as the server lists a deleted one.
   expect(stale(qc, keys.messages("o1", "c1"))).toBe(false);
   expect(stale(qc, keys.thread("o1", "c1", "m9"))).toBe(false);
-  expect(qc.getQueryData<(typeof holder)[]>(keys.messages("o1", "c1"))?.[0]?.meta.artifacts).toEqual([
-    { id: "f1", deleted: true, title: "plano.pdf" },
-  ]);
+  expect(qc.getQueryData<{ meta: { artifacts: unknown[] } }[]>(keys.messages("o1", "c1"))?.[0]?.meta.artifacts).toEqual(
+    [{ id: "f1", deleted: true, title: "plano.pdf" }],
+  );
   // What else shows its messages (the pins) reads again; other conversations stay.
   expect(stale(qc, keys.pins("o1", "c1"))).toBe(true);
   expect(stale(qc, keys.messages("o1", "c2"))).toBe(false);

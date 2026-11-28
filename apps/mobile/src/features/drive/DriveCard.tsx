@@ -309,7 +309,12 @@ const styles = StyleSheet.create({
   line: { height: 5, borderRadius: 2, marginBottom: 2 },
   // The built-in display font is its Light face already; Android finds a built-in font by its file name, and a weight
   // would make it look for (or fake) another face.
-  docHead: { fontSize: 15, lineHeight: 17, marginBottom: 4, ...(Platform.OS === "android" ? {} : { fontWeight: "300" }) },
+  docHead: {
+    fontSize: 15,
+    lineHeight: 17,
+    marginBottom: 4,
+    ...(Platform.OS === "android" ? {} : { fontWeight: "300" }),
+  },
   docLine: { fontSize: 10, lineHeight: 13 },
   table: { flexDirection: "row", flexWrap: "wrap" },
   cell: {

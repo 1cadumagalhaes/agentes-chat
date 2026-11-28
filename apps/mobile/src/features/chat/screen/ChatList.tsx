@@ -28,8 +28,8 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useStillWhileScrolling } from "@/agent/live";
-import { chatShown, noteChatOpening, PERF_BENCH } from "@/lib/perf-bench";
 import { StickerStageContext } from "@/agent/StickerCanvas";
+import { chatShown, noteChatOpening, PERF_BENCH } from "@/lib/perf-bench";
 import { Text } from "@/ui";
 import { AgentSetupIntro } from "../../agents/setup/SetupCard";
 import { BrowserCard, BrowserRunCard } from "../../browser/BrowserCard";
