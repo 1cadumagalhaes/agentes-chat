@@ -509,7 +509,9 @@ describe("a JSON block", () => {
 
   test("reads formatted and wrapped, the text as written one press away, copy taking what shows", () => {
     const card = source("CodeCard.tsx");
-    expect(card).toContain("isJsonLang(lang) ? formatJson(text) : null");
+    expect(card).toContain("isJsonLang(lang) ? formattedJson(text) : null");
+    // Formatted once per JSON text read lately (`formatJson`), not on every mount of its row.
+    expect(card).toContain("const made = formatJson(text);");
     expect(card).toContain("<RawToggle on={raw} onPress={() => setRaw((r) => !r)} />");
     expect(card).toContain("<CopyButton text={code} />");
     expect(card).toMatch(/\{pretty \? \(\s*<View style=\{styles\.body\}>\s*<CodeText lines=\{shown\} wrap \/>/);

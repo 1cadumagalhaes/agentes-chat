@@ -7,7 +7,6 @@ import {
   isJsonLang,
 } from "@agenteschat/client/lib/code";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { Text as RNText, ScrollView, type ScrollViewInstance, StyleSheet, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -29,6 +28,7 @@ import { useColors } from "../shared/hooks";
 import { copyText, MONO } from "../shared/parts";
 import { CHAT_TEXT_MAX_SCALE, chatCodeOf } from "./logic";
 import { useRowLook } from "./look";
+import { useRowEnv } from "./row-env";
 
 /** Lines a card shows in the conversation; the rest open in full screen. */
 const SHOWN = 14;
@@ -69,6 +69,24 @@ function shownLines(code: string, lang: string): { shown: CodeToken[][]; count: 
   return made;
 }
 
+/** JSON blocks as formatted (`formatJson`), kept by their text (most recently used last), as the cards' lines are. */
+const keptJson = new Map<string, string | null>();
+
+/** `formatJson`, once per JSON text read lately: a card scrolled back into view doesn't parse and print it again. */
+function formattedJson(text: string): string | null {
+  if (keptJson.has(text)) {
+    const hit = keptJson.get(text) ?? null;
+    keptJson.delete(text);
+    keptJson.set(text, hit);
+    return hit;
+  }
+  const made = formatJson(text);
+  keptJson.set(text, made);
+  const oldest = keptJson.size > KEPT_CARDS ? keptJson.keys().next().value : undefined;
+  if (oldest !== undefined) keptJson.delete(oldest);
+  return made;
+}
+
 /** The code open in full screen (a route can't carry a long text in its URL). */
 let opened: { lang: string; text: string } | null = null;
 
@@ -85,9 +103,9 @@ function openFull(lang: string, text: string) {
  * (`formatJson`) and wrapped, the text as written one press away ("Original"), as on the web; copy takes what shows.
  */
 export const CodeCard = memo(function CodeCard({ lang, text }: { lang: string; text: string }) {
-  const { t } = useTranslation();
+  const { t } = useRowEnv();
   const c = useColors();
-  const formatted = useMemo(() => (isJsonLang(lang) ? formatJson(text) : null), [lang, text]);
+  const formatted = useMemo(() => (isJsonLang(lang) ? formattedJson(text) : null), [lang, text]);
   const [raw, setRaw] = useState(false);
   const pretty = formatted !== null && !raw;
   const code = pretty ? formatted : text;
@@ -129,7 +147,7 @@ export const CodeCard = memo(function CodeCard({ lang, text }: { lang: string; t
 
 /** Full screen, in a card's head (a code card's, a table's). */
 export function FullScreenButton({ onPress }: { onPress: () => void }) {
-  const { t } = useTranslation();
+  const { t } = useRowEnv();
   const c = useColors();
   return (
     <PressScale
@@ -165,7 +183,7 @@ export function CardMore({ label, onPress }: { label: string; onPress: () => voi
 
 /** "Original": a formatted block (JSON) shown as it was written while on. */
 export function RawToggle({ on, onPress }: { on: boolean; onPress: () => void }) {
-  const { t } = useTranslation();
+  const { t } = useRowEnv();
   const c = useColors();
   return (
     <PressScale
@@ -245,7 +263,7 @@ export function CodeText({
  * says so (the button itself stays as it was). `label`: what it copies, to a screen reader (the code by default).
  */
 export function CopyButton({ text, plate = false, label }: { text: string; plate?: boolean; label?: string }) {
-  const { t } = useTranslation();
+  const { t } = useRowEnv();
   const c = useColors();
   const toast = useToast();
   const reduced = useReducedMotion();
@@ -287,7 +305,7 @@ export function CopyButton({ text, plate = false, label }: { text: string; plate
 
 /** The full screen code (`/code`, a sheet): line numbers, wrap on demand, copy. */
 export function CodeSheet() {
-  const { t } = useTranslation();
+  const { t } = useRowEnv();
   const c = useColors();
   const insets = useSafeAreaInsets();
   // The sheet's scroll view (dragging at its top moves the sheet).

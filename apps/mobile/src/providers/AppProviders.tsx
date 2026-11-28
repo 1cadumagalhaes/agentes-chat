@@ -9,6 +9,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { frameClock } from "@/agent/clock";
 import { WorkspaceRowData } from "@/features/chat/row-data";
+import { RowEnvProvider } from "@/features/chat/row-env";
 import { PickerHost } from "@/features/shared/PickerSheet";
 import { afterLaunch } from "@/lib/after-launch";
 import { createApi, refreshCookieOnRefusal } from "@/lib/api";
@@ -119,19 +120,22 @@ export function AppProviders({ children }: { children: ReactNode }) {
                   <ApiProvider client={scope.api}>
                     <SessionProvider auth={scope.auth} server={server}>
                       <OrgProvider>
-                        {/* What every row reads alike (the directory, who I am), read once for the app. */}
+                        {/* What every row reads alike (the directory, who I am, the words and the window), read once
+                            for the app. */}
                         <WorkspaceRowData>
-                          <AppTextSize>
-                            <RealtimeProvider>
-                              <PushProvider>
-                                <ToastHost>
-                                  {children}
-                                  {/* Every picker (`pickOne`) and Android's action menus, in the app's sheet, once for the whole app. */}
-                                  <PickerHost />
-                                </ToastHost>
-                              </PushProvider>
-                            </RealtimeProvider>
-                          </AppTextSize>
+                          <RowEnvProvider>
+                            <AppTextSize>
+                              <RealtimeProvider>
+                                <PushProvider>
+                                  <ToastHost>
+                                    {children}
+                                    {/* Every picker (`pickOne`) and Android's action menus, in the app's sheet, once for the whole app. */}
+                                    <PickerHost />
+                                  </ToastHost>
+                                </PushProvider>
+                              </RealtimeProvider>
+                            </AppTextSize>
+                          </RowEnvProvider>
                         </WorkspaceRowData>
                       </OrgProvider>
                     </SessionProvider>

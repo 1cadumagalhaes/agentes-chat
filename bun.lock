@@ -48,7 +48,7 @@
         "@better-auth/expo": "^1.7.10",
         "@expo/metro-runtime": "~58.0.14",
         "@expo/ui": "~58.0.29",
-        "@legendapp/list": "3.7.3",
+        "@legendapp/list": "3.9.2",
         "@lodev09/react-native-true-sheet": "4.1.0",
         "@noble/ciphers": "^2.4.0",
         "@noble/curves": "^2.4.0",
@@ -386,8 +386,8 @@
     },
   },
   "patchedDependencies": {
+    "@legendapp/list@3.9.2": "patches/@legendapp%2Flist@3.9.2.patch",
     "react-native-screens@4.30.0": "patches/react-native-screens@4.30.0.patch",
-    "@legendapp/list@3.7.3": "patches/@legendapp%2Flist@3.7.3.patch",
     "expo-router@58.0.23": "patches/expo-router@58.0.23.patch",
     "react-native-pdf-light@3.2.1": "patches/react-native-pdf-light@3.2.1.patch",
   },
@@ -862,7 +862,7 @@
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
-    "@legendapp/list": ["@legendapp/list@3.7.3", "", { "dependencies": { "use-sync-external-store": "^1.5.0" }, "peerDependencies": { "react": "*", "react-dom": "*", "react-native": "*" }, "optionalPeers": ["react-dom", "react-native"] }, "sha512-trGu1i4xo1+r6gG6GI3qrrZAfYHbB25uVj32/KnxhaQ7/eW4AqzhM5cW21Oye4dpg+180Ts1aejRuI8z6Xc4eg=="],
+    "@legendapp/list": ["@legendapp/list@3.9.2", "", { "dependencies": { "use-sync-external-store": "^1.5.0" }, "peerDependencies": { "react": "*", "react-dom": "*", "react-native": "*" }, "optionalPeers": ["react-dom", "react-native"] }, "sha512-xIrVg6Oy1UKbYXQPc2yBfWEWBFT6T+dZ4WOSUUKmOXSkr9PhcTRjmg03vGDZJBvLoN592bzgWqAo61vKig5KLg=="],
 
     "@lezer/common": ["@lezer/common@1.5.6", "", {}, "sha512-NZxu3q49ck+YYbEJPuIPIyFP37XneBvzPIarBHEXBLBVfkZqQieZ/Y2boYnGNYtmjpOZLnAKs/lwqtmDpi365w=="],
 

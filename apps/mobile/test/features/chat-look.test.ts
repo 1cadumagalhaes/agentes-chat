@@ -126,11 +126,14 @@ describe("the rows follow the same choice as the web", () => {
       /if \(\s*listReady\.current &&\s*atReadDone\.current &&\s*!goingToLine\.current &&\s*\(rowsCompleteRef\.current \|\| rowsWaitOver\.current\)\s*\)\s*revealList\(\);/,
     );
     expect(chat).toContain("const ROWS_WAIT_MS = 200;");
-    expect(chat).toMatch(/rowsWaitOver\.current = true;\s*revealOpened\(\);\s*\}, ROWS_WAIT_MS\);/);
+    expect(chat).toMatch(
+      /rowsWaitOver\.current = true;\s*if \(PERF_BENCH\) markChatOpening\("rowsWaitOver"\);\s*revealOpened\(\);\s*\}, ROWS_WAIT_MS\);/,
+    );
     expect(chat).toMatch(
       /const rowsComplete =\s*openedOnPhone \|\| \(\(isThread \|\| !readable \|\| channelThreads\.isFetched\) && consultations\.isFetched\);/,
     );
-    expect(chat).toContain("const timer = setTimeout(revealList, SHOW_LIST_MS);");
+    expect(chat).toContain("const timer = setTimeout(revealLate, SHOW_LIST_MS);");
+    expect(chat).toMatch(/const revealLate = useCallback\(\(\) => \{[^}]*revealList\(\);\s*\}, \[revealList\]\);/);
     // Never over a message the screen was asked to open at.
     expect(chat).toContain("!isThread && !focusId && opensAtLastRead(");
   });

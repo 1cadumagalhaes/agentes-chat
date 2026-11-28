@@ -5,12 +5,22 @@ import { CodeConversation } from "@agenteschat/client/lib/work-context";
 import type { LegendListRef } from "@legendapp/list/react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { HeaderHeightContext } from "expo-router/react-navigation";
-import { type ComponentRef, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ComponentRef,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { type LayoutChangeEvent, ScrollView, StyleSheet, View } from "react-native";
 import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
 import { useAnimatedStyle, useDerivedValue, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { markChatOpening, noteChatScreen, PERF_BENCH } from "@/lib/perf-bench";
 import { holdOpenConversation } from "@/lib/push";
 import { usePush } from "@/providers/push";
 import { useToast } from "@/ui";
@@ -92,6 +102,11 @@ export function ChatScreen({
   /** Open at this message: paged in, scrolled to and lit for a moment (a pin). */
   focusId?: string | null;
 }) {
+  // Measuring builds only: the screen's first render starts the opening's moments, and its first commit is one of them.
+  useState(noteChatScreen);
+  useLayoutEffect(() => {
+    if (PERF_BENCH) markChatOpening("screenCommit");
+  }, []);
   // Where the same conversation was being read on the other display (ADR 0212: an iPhone Duo opened or closed), taken
   // once as it opens, when no message was asked for: it opens there, as a pin opens at its message, without the light.
   const [handed] = useState(() => (focusId ? null : takeHandedPlace(placeKey(channelId, threadId ?? null))));
@@ -205,6 +220,9 @@ function Chat({
   } = data;
   // The push has ended (or there was none, as in a peek): what the first frame doesn't show mounts from here.
   const settled = useSettled(peeking);
+  useEffect(() => {
+    if (PERF_BENCH && settled) markChatOpening("pushEnd");
+  }, [settled]);
   // The screen's size: the background and its band under the bar are one picture, cut to the same place. Kept in the
   // screen's state only while there is a background: without one, its layout drew the conversation again for nothing.
   const [wallSize, setWallSize] = useState<{ width: number; height: number } | null>(null);

@@ -971,16 +971,36 @@ export function tableHidden(x: number, frame: number, total: number): { left: bo
   return { left: x > 1, right: frame > 0 && x + frame < total - 1 };
 }
 
+/** An agent as a mention reads it: any handle it had, and its look. */
+type MentionAgent = { handle: string; previousHandles?: string[]; appearance?: unknown };
+
 /** A mentioned agent's chip in its own tone (`mentionTone`); none for a person or an unknown handle. */
-export function mentionTint(
-  handle: string,
-  agents: readonly { handle: string; previousHandles?: string[]; appearance?: unknown }[],
-  scheme: "light" | "dark",
-) {
-  const agent = agentsByAnyHandle(agents).get(handle.toLowerCase());
+export function mentionTint(handle: string, agents: readonly MentionAgent[], scheme: "light" | "dark") {
+  return mentionTintIn(handle, agentsByAnyHandle(agents), scheme);
+}
+
+/** `mentionTint` with every agent already found by its handles (`agentsByHandleIn`). */
+export function mentionTintIn(handle: string, byHandle: ReadonlyMap<string, MentionAgent>, scheme: "light" | "dark") {
+  const agent = byHandle.get(handle.toLowerCase());
   if (!agent) return undefined;
   const tone = mentionTone(agentLook(agent).color, scheme === "dark");
   return { color: tone.ink, backgroundColor: tone.background };
+}
+
+/** The agents by every handle they had (`agentsByAnyHandle`), built once per directory's map of agents. */
+const byHandleKept = new WeakMap<object, ReadonlyMap<string, unknown>>();
+
+/**
+ * Every agent of a directory (`agentById`: unlisted ones too, which still name it and hold its @) by any handle it had
+ * (`agentsByAnyHandle`), built once for that directory: every mention of every row looked them up, and each built the
+ * map again.
+ */
+export function agentsByHandleIn<A extends MentionAgent>(agentById: ReadonlyMap<string, A>): ReadonlyMap<string, A> {
+  const kept = byHandleKept.get(agentById) as ReadonlyMap<string, A> | undefined;
+  if (kept) return kept;
+  const made = agentsByAnyHandle([...agentById.values()]);
+  byHandleKept.set(agentById, made);
+  return made;
 }
 
 /** Internal ids, then `#channel` references, then @mentions in the words between them. */

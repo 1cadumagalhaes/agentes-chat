@@ -25,7 +25,6 @@ import {
   stretchCardOf,
   teamProposalOf,
 } from "@agenteschat/client/lib/action-cards";
-import { foldTalk, TALK_LINE_CHARS, talksToAgent } from "@agenteschat/client/lib/agent-talk";
 import { APP_BRANDS } from "@agenteschat/client/lib/apps";
 import { managesAgent } from "@agenteschat/client/lib/audience";
 import { channelRefsOf } from "@agenteschat/client/lib/channel-refs";
@@ -34,7 +33,6 @@ import { mineOnRight } from "@agenteschat/client/lib/chat-look";
 import { choiceReplyLine, choiceReplyRows } from "@agenteschat/client/lib/choices";
 import type { RelayedAnswer } from "@agenteschat/client/lib/consult-group";
 import { spilledText } from "@agenteschat/client/lib/devices";
-import { agentsByAnyHandle } from "@agenteschat/client/lib/directory";
 import {
   CONTINUE_ERRORS,
   errorCode,
@@ -44,37 +42,33 @@ import {
   sendFailureText,
   sendNeedsEdit,
 } from "@agenteschat/client/lib/errors";
-import { mentionsReader } from "@agenteschat/client/lib/everyone";
 import { feedbackOfferOf } from "@agenteschat/client/lib/feedback-offer";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import { handedTasksOf, issueWorkOf } from "@agenteschat/client/lib/issues";
-import { workAnchorBody, workContinuable, workIsOver } from "@agenteschat/client/lib/long-work";
+import { workContinuable, workIsOver } from "@agenteschat/client/lib/long-work";
 import { brainUnavailableOf, messageToolOff } from "@agenteschat/client/lib/machine-outages";
-import { hasWideBlock } from "@agenteschat/client/lib/markdown";
 import { isMediaAfterReply, messageMediaOf } from "@agenteschat/client/lib/media";
 import { memberRoleColor } from "@agenteschat/client/lib/member-groups";
-import { serverBody } from "@agenteschat/client/lib/message-body";
 import { missionSetupOf } from "@agenteschat/client/lib/missions";
-import { isStandInLine, noAiCardOf } from "@agenteschat/client/lib/no-ai";
+import { noAiCardOf } from "@agenteschat/client/lib/no-ai";
 import { isTalkerReply, routineReportText, talkerWaited } from "@agenteschat/client/lib/notices";
 import { modelStandInText } from "@agenteschat/client/lib/plan-usage";
 import { messageProposalCards } from "@agenteschat/client/lib/proposals";
 import { reachHandoffs, reachOf } from "@agenteschat/client/lib/reach";
 import { replyOf } from "@agenteschat/client/lib/reply";
-import { isReminderMessage, reminderBody, routineReplyOf } from "@agenteschat/client/lib/routines";
+import { isReminderMessage, routineReplyOf } from "@agenteschat/client/lib/routines";
 import { teamChecksOf } from "@agenteschat/client/lib/team-checks";
 import { replyChipsOf } from "@agenteschat/client/lib/team-plan";
 import { teamWeekCardOf } from "@agenteschat/client/lib/team-week";
 import { usagePauseCardOf, usageWaitOf } from "@agenteschat/client/lib/usage-pause";
 import { appAuthor, appVia } from "@agenteschat/client/lib/via";
-import { listedText, voiceOf } from "@agenteschat/client/lib/voice";
-import { type ReplyStop, splitCanceled } from "@agenteschat/client/lib/work";
+import { voiceOf } from "@agenteschat/client/lib/voice";
+import type { ReplyStop } from "@agenteschat/client/lib/work";
 import { useShowsWork } from "@agenteschat/client/lib/work-context";
 import { type AgentColorName, mixHex } from "@agenteschat/ui/agent/engine";
 import { WALLPAPER_LIFT } from "@agenteschat/ui/sky/wallpaper";
 import { useQueryClient } from "@tanstack/react-query";
 import { memo, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { type GestureResponderEvent, Keyboard, Pressable, StyleSheet, View } from "react-native";
 import Animated, {
   Easing,
@@ -141,7 +135,7 @@ import {
   THEIR_BUBBLE_CORNERS,
 } from "../shared/bubble-part";
 import { AgentFace, Face, withAgentFaces } from "../shared/Face";
-import { useColors, useOrgId, useWhen } from "../shared/hooks";
+import { useColors, useOrgId } from "../shared/hooks";
 import { agentLook } from "../shared/logic";
 import { ownsIn } from "../shared/owner";
 import { tapHaptic } from "../shared/parts";
@@ -168,7 +162,6 @@ import {
   consultationsOf,
   DOUBLE_TAP_MS,
   hangsUnder,
-  hidesBody,
   MSG_AVATAR,
   MSG_GAP,
   MSG_INSET,
@@ -197,7 +190,9 @@ import {
   useRowNamesComputers,
   useRowRoles,
 } from "./row-data";
+import { useRowEnv } from "./row-env";
 import { useCachedReactions, useRowReactionToggle } from "./row-reactions";
+import { rowMentionsMe, rowTalkOf, rowWideOf, rowWordsOf } from "./row-text";
 import { SecretCard } from "./SecretCard";
 import { ModelStandInLine, SpeedFallbackLine, SpilledLine, StopPill } from "./StoppedLine";
 import { useStopMovedOn, useStoppedRun } from "./stopped-runs";
@@ -294,7 +289,8 @@ function RowBody({
   aboveThread = false,
   relay,
 }: RowProps) {
-  const { t, i18n } = useTranslation();
+  // The app's words, language and clock, read once for every row (`RowEnv`).
+  const { t, language, when } = useRowEnv();
   // Mine and not sent for lack of a connection: it waits and goes by itself when the connection is back.
   const offline = useWaiting(m.local === "failed" ? m.clientId : null);
   // The moment a send fails (not a row drawn already failed, nor one waiting for the connection): the row shakes
@@ -318,7 +314,6 @@ function RowBody({
   const shaking = (row: ReactNode) => (shakes ? <Shake when={shook}>{row}</Shake> : row);
   const dir = useRowDirectory();
   const c = useColors();
-  const when = useWhen();
   const isAgent = m.author.type === "agent";
   const agent = isAgent && m.author.id ? dir.agentById.get(m.author.id) : undefined;
   const accent = agent ? agentLook(agent).color : undefined;
@@ -356,34 +351,20 @@ function RowBody({
   // Written on the outside chat surface (ADR 0187): "via <surface>", or that it was forwarded there.
   const surfaceTag =
     m.author.type === "person"
-      ? surfaceTagText(t, meta, name, qc.getQueryData<SurfaceLinks>(keys.surfaceLinks), i18n.language)
+      ? surfaceTagText(t, meta, name, qc.getQueryData<SurfaceLinks>(keys.surfaceLinks), language)
       : null;
-  // What the server wrote itself is said in the person's language; a stopped reply drops the server's note. Where a
-  // task ran is said only where the workspace has more than one computer.
+  // The words it shows, in the person's language, worked out once for the message (`rowWordsOf`): where a task ran is
+  // said only where the workspace has more than one computer.
   const names = useRowNamesComputers();
-  const said = hidesBody(m)
-    ? ""
-    : reminderBody(splitCanceled(serverBody(t, listedText(m.body, meta), meta, i18n.language, names), meta).body, meta);
-  // A long work's anchor once it's over: no promise left, and dimmed (its line says how it ended).
-  // The right hand's stand-in line is its pill's sentence (`NoAiCard`): no text above it too.
-  const body = isStandInLine(meta) ? "" : m.longWork ? workAnchorBody(t, said, meta, m.longWork) : said;
+  const { body } = rowWordsOf(m, t, language, names);
   const workOver = Boolean(m.longWork && workIsOver(m.longWork));
   // The person's picks on a choice card (ADR 0124): compact lines, not a bubble.
   const choiceReply = meta?.choiceReply && body ? <ChoiceReply body={body} meta={meta} /> : null;
   const consulted = isAgent && m.author.id ? consultationsOf(meta) : [];
   // A long message from one agent to another (ADR 0034): its first paragraph and "Ver mais", which opens the rest in
-  // place. On its thread's screen, and where it is read only, it stays whole.
-  const talk = useMemo(
-    () =>
-      isAgent &&
-      !inThread &&
-      !readOnly &&
-      !m.local &&
-      talksToAgent(m, (handle) => agentsByAnyHandle([...dir.agentById.values()]).get(handle)?.id)
-        ? foldTalk(body, TALK_LINE_CHARS.phone)
-        : null,
-    [isAgent, inThread, readOnly, m, body, dir.agentById],
-  );
+  // place. On its thread's screen, and where it is read only, it stays whole. Who it talks to is found among every
+  // agent, unlisted ones too, by their handles, once per directory (`rowTalkOf`).
+  const talk = isAgent && !inThread && !readOnly && !m.local ? rowTalkOf(m, t, language, names, dir.agentById) : null;
   // A GIF or a sticker (ADR 0091); with no words, the message is the picture alone (no empty bubble).
   const media = messageMediaOf(meta);
   // The one an agent adds after its own reply carries the reply's run: the run's tools, questions and stop line
@@ -587,7 +568,7 @@ function RowBody({
   // A comment with a pin on a picture, a video or a PDF, resolved (ADR 0208): who did it, under it.
   const resolved = liveRef && !m.local && isPinnedSelection(liveRef.selection) ? resolvedOf(meta) : null;
   const myHandle = useRowMyHandle();
-  const mentionsMe = !mine && mentionsReader({ body, meta }, myHandle);
+  const mentionsMe = !mine && rowMentionsMe(m, t, language, names, myHandle);
 
   // The cards it carries: above an agent's tools, which come last.
   const cards = (
@@ -640,7 +621,7 @@ function RowBody({
           style={({ pressed }) => pressed && styles.pressedDim}
         >
           <Text variant="caption" tone="danger" style={onRight ? styles.meStatus : undefined}>
-            {sendFailureText(t, m.sendFailure, i18n.language)}
+            {sendFailureText(t, m.sendFailure, language)}
           </Text>
           <Text variant="caption" tone="ink" style={[styles.retry, onRight ? styles.meStatus : undefined]}>
             {t(sendNeedsEdit(m.sendFailure) ? "channel.editSend" : "channel.retrySend")}
@@ -659,7 +640,7 @@ function RowBody({
   const bubbleCap = useBubbleCap();
   // A table or code in someone else's bubble takes the conversation's width, out to the screen's margin: at a bubble's
   // own width a table showed two of its columns on a phone (the web's bubble widens the same way).
-  const wide = useMemo(() => bubbled && Boolean(body) && hasWideBlock(body ?? ""), [bubbled, body]);
+  const wide = bubbled && rowWideOf(m, t, language, names);
 
   if (onRight) {
     // In bubbles the time and what became of the message are never in it (a mark coming in or swapping changed the
@@ -1297,7 +1278,7 @@ const SLOW_SEND_MS = 2000;
  * really slow to take it (`SLOW_SEND_MS`); offline, a clock and when it will go.
  */
 function Sending({ offline, end }: { offline: boolean; end: boolean }) {
-  const { t } = useTranslation();
+  const { t } = useRowEnv();
   const c = useColors();
   const [slow, setSlow] = useState(false);
   useEffect(() => {
@@ -1337,7 +1318,7 @@ function StoppedLine({
    */
   limit?: "steps" | "stuck" | "failed";
 }) {
-  const { t } = useTranslation();
+  const { t } = useRowEnv();
   const orgId = useOrgId();
   const api = useApi();
   const qc = useQueryClient();
@@ -1525,7 +1506,7 @@ function SurfaceMark({ tag, color }: { tag: { label: string; hint: string; mark:
 
 /** On a card this agent posted while answering another agent's question: "ajudando o Theo · Ver conversa". */
 function HelpingTag({ consultation: c, channelId }: { consultation: RunConsultation; channelId: string }) {
-  const { t } = useTranslation();
+  const { t } = useRowEnv();
   const dir = useRowDirectory();
   const from = agentGrammar(dir.agentById.get(c.agentId)?.name ?? t("mobile.chat.someone"));
   return (
@@ -1551,7 +1532,7 @@ function HelpingTag({ consultation: c, channelId }: { consultation: RunConsultat
 
 /** Pinned: a small neutral pin (no colored dot). */
 function PinMark() {
-  const { t } = useTranslation();
+  const { t } = useRowEnv();
   const c = useColors();
   return (
     <View style={styles.pin} accessible accessibilityLabel={t("mobile.pins.mark")}>
@@ -1577,7 +1558,7 @@ function Reactions({
   end: boolean;
   onToggle: (input: { reaction: string; on: boolean }) => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useRowEnv();
   const { colors: c, reducedMotion: reduced } = useTheme();
   const pills = reactionPills(reactions, meId);
   const shown = pills.length > 0 && !m.local;

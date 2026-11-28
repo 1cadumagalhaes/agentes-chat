@@ -3,7 +3,6 @@ import { File, Paths } from "expo-file-system";
 import { LinearGradient } from "expo-linear-gradient";
 import i18n from "i18next";
 import { type ComponentRef, createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, AppState, Pressable, StyleSheet, View } from "react-native";
 import { Easing, LinearTransition } from "react-native-reanimated";
 import { afterLaunch } from "@/lib/after-launch";
@@ -11,6 +10,7 @@ import { useOrg } from "@/providers/org";
 import { Icon, motion, Text, useTheme } from "@/ui";
 import { keepSize, keptHeightAfter, keptSize, keptWordHeights, PAST_RULE, restoreWordHeights } from "./kept-sizes";
 import { useLayoutKey } from "./look";
+import { useRowEnv } from "./row-env";
 import { withOpacity } from "./turn";
 
 /** How much of the clipped words fades out at their end (the web's `.msg-clip--cut` mask). */
@@ -148,10 +148,10 @@ export function ClippedMessage({
   lead?: ReactNode;
   children: ReactNode;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t, language } = useRowEnv();
   const { colors } = useTheme();
   const screen = useContext(OpenedMessagesContext);
-  readSavedHeights(i18n.language);
+  readSavedHeights(language);
   // Opened from this row, or one the screen kept open coming back, or shown whole before this session (an answer,
   // never cut under the reader as newer messages arrive): open, whole. An agent's message to another folded to its
   // lead is not the reader's answer: only "Ver mais" opens it.

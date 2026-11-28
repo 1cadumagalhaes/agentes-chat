@@ -137,10 +137,20 @@ export function noteChatOpening() {
  * then. A new screen starts them over (`noteChatScreen`); they are logged once, with `chatOpen`, as `chatOpenStages`.
  */
 let openingStages: Record<string, number> = {};
+/** What the opening measured on its way (how far from its end the list was at each look), logged as `chatOpenValues`. */
+let openingValues: Record<string, number | null> = {};
 
 /** The conversation's screen drew for the first time: a new opening's moments start here. */
 export function noteChatScreen() {
-  if (PERF_BENCH) openingStages = { screen: now() };
+  if (!PERF_BENCH) return;
+  openingStages = { screen: now() };
+  openingValues = {};
+}
+
+/** A value the opening measured (`chatOpenValues`), the first one kept. */
+export function noteChatOpeningValue(name: string, value: number | null | undefined) {
+  if (!PERF_BENCH || name in openingValues) return;
+  openingValues[name] = value === undefined || value === null ? null : Math.round(value * 10) / 10;
 }
 
 /** A moment of the opening (the list ready, its read place settled, the reveal asked...), kept the first time only. */
@@ -164,9 +174,11 @@ export function chatShown(list: BenchList | null | undefined) {
     markChatOpening("shown");
     logPerf("chatOpen", shownAt - openingAt);
     logPerf("chatOpenStages", openingStagesFrom(openingAt));
+    logPerf("chatOpenValues", openingValues);
   }
   openingAt = 0;
   openingStages = {};
+  openingValues = {};
   if (!benchAsked || !list) return;
   benchAsked = false;
   setTimeout(() => benchScroll(list, "chatScroll"), BENCH_DELAY_MS);
