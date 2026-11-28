@@ -2611,6 +2611,12 @@
   },
   "sidebarColumn": {
     "label": "Narzędzia",
+    "settings": "Ustawienia",
+    "settingsWorkspace": "Ustawienia: {{org}}",
+    "settingsWorkspaceDesc": "Osoby, agenci, konektory i plan.",
+    "settingsServer": "Ten serwer",
+    "settingsDevice": "Ten {{device}}",
+    "settingsDeviceDesc": "Foldery, narzędzia i aplikacja.",
     "unread": "{{name}}, coś nieprzeczytanego",
     "you": "{{name}}, coś dla ciebie"
   },

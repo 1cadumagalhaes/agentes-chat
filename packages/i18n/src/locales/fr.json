@@ -2525,6 +2525,12 @@
   },
   "sidebarColumn": {
     "label": "Outils",
+    "settings": "Paramètres",
+    "settingsWorkspace": "Paramètres de {{org}}",
+    "settingsWorkspaceDesc": "Personnes, agents, connecteurs et l'abonnement.",
+    "settingsServer": "Ce serveur",
+    "settingsDevice": "Ce {{device}}",
+    "settingsDeviceDesc": "Dossiers, outils et l'app.",
     "unread": "{{name}}, quelque chose de non lu",
     "you": "{{name}}, quelque chose pour vous"
   },

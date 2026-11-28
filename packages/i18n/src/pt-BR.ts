@@ -2507,6 +2507,14 @@ export const ptBR = {
   /** A coluna de ferramentas da barra lateral (ADR 0260): o que o ponto de um botão diz ao leitor de tela. */
   sidebarColumn: {
     label: "Ferramentas",
+    /** O pé da coluna, sob o Agora: no app desktop abre um menu com as configurações do workspace e as deste computador. */
+    settings: "Configurações",
+    settingsWorkspace: "Configurações de {{org}}",
+    settingsWorkspaceDesc: "Pessoas, agentes, conectores e o plano.",
+    /** Só onde a página é o servidor que o app roda neste computador; nos outros, "Este {{device}}". */
+    settingsServer: "Este servidor",
+    settingsDevice: "Este {{device}}",
+    settingsDeviceDesc: "Pastas, ferramentas e o app.",
     unread: "{{name}}, algo não lido",
     you: "{{name}}, algo para você",
   },

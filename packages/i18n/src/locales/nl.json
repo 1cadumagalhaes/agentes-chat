@@ -2438,6 +2438,12 @@
   },
   "sidebarColumn": {
     "label": "Tools",
+    "settings": "Instellingen",
+    "settingsWorkspace": "Instellingen van {{org}}",
+    "settingsWorkspaceDesc": "Mensen, agents, connectors en het abonnement.",
+    "settingsServer": "Deze server",
+    "settingsDevice": "Deze {{device}}",
+    "settingsDeviceDesc": "Mappen, tools en de app.",
     "unread": "{{name}}, iets ongelezens",
     "you": "{{name}}, iets voor jou"
   },

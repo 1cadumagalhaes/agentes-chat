@@ -2353,6 +2353,12 @@
   },
   "sidebarColumn": {
     "label": "도구",
+    "settings": "설정",
+    "settingsWorkspace": "{{org}} 설정",
+    "settingsWorkspaceDesc": "사람, 에이전트, 커넥터, 요금제.",
+    "settingsServer": "이 서버",
+    "settingsDevice": "이 {{device}}",
+    "settingsDeviceDesc": "폴더, 도구, 앱.",
     "unread": "{{name}}, 읽지 않은 항목 있음",
     "you": "{{name}}, 나를 위한 항목 있음"
   },

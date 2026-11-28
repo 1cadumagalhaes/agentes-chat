@@ -2524,6 +2524,12 @@
   },
   "sidebarColumn": {
     "label": "Herramientas",
+    "settings": "Configuración",
+    "settingsWorkspace": "Configuración de {{org}}",
+    "settingsWorkspaceDesc": "Personas, agentes, conectores y el plan.",
+    "settingsServer": "Este servidor",
+    "settingsDevice": "Esta {{device}}",
+    "settingsDeviceDesc": "Carpetas, herramientas y la app.",
     "unread": "{{name}}, algo sin leer",
     "you": "{{name}}, algo para ti"
   },

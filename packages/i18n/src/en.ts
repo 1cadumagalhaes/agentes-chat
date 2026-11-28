@@ -2616,6 +2616,14 @@ export const en = {
   /** The sidebar's tool column (ADR 0260): what a tile's dot says to a screen reader. */
   sidebarColumn: {
     label: "Tools",
+    /** The column's foot, under Agora: in the desktop app a menu with the workspace's settings and this computer's. */
+    settings: "Settings",
+    settingsWorkspace: "{{org}} settings",
+    settingsWorkspaceDesc: "People, agents, connectors and the plan.",
+    /** Only where the page is the server the app runs on this computer; elsewhere "This {{device}}". */
+    settingsServer: "This server",
+    settingsDevice: "This {{device}}",
+    settingsDeviceDesc: "Folders, tools and the app.",
     unread: "{{name}}, something unread",
     you: "{{name}}, something for you",
   },

@@ -2353,6 +2353,12 @@
   },
   "sidebarColumn": {
     "label": "Alat",
+    "settings": "Pengaturan",
+    "settingsWorkspace": "Pengaturan {{org}}",
+    "settingsWorkspaceDesc": "Orang, agen, konektor, dan paket.",
+    "settingsServer": "Server ini",
+    "settingsDevice": "{{device}} ini",
+    "settingsDeviceDesc": "Folder, alat, dan aplikasi.",
     "unread": "{{name}}, ada yang belum dibaca",
     "you": "{{name}}, ada sesuatu untuk Anda"
   },

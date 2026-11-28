@@ -140,7 +140,7 @@ import { switchAccount } from "@/lib/accounts";
 import { requestAgentPanel } from "@/lib/agent-panel-ask";
 import { requestChannelDetails } from "@/lib/channel-details";
 import type { MenuEntry } from "@/lib/context-menu";
-import { onPhoneAsk, takePhoneAsk, thisMac } from "@/lib/desktop";
+import { desktopHasSettingsLayer, onPhoneAsk, openThisDeviceSettings, takePhoneAsk, thisMac } from "@/lib/desktop";
 import { entityMenu } from "@/lib/entity-menu";
 import { keysInTurn, moveStep } from "@/lib/keys";
 import { lazyDialog } from "@/lib/lazy-dialog";
@@ -178,6 +178,7 @@ import { SIDEBAR_TOOLS, SidebarSetupDialog, ToolList } from "./SidebarSetup";
 import { MenuHorizon, SidebarHorizon, WorkspaceSky } from "./Sky";
 import { SetStatusDialog, useSaveStatus } from "./StatusDialog";
 import { closeTabletSidebar, NEW_CHANNEL_EVENT, TABLET_QUERY, useSidebarCollapsed } from "./sidebar-state";
+import { useLocalServerHere } from "./ThisMac";
 
 // The account's dialogs come when one first opens: every workspace page holds the sidebar, and these bring the profile
 // and avatar editors, the look of the chat and the sign-in pages.
@@ -959,6 +960,7 @@ export function Sidebar() {
             <MoreTools items={inMore} row={toolTile} countOf={countOf} onCustomize={() => setCustomizing(true)} tile />
             <span className="sidebar__col-gap" />
             <AgoraButton className="sidebar__agora" align="end" />
+            <SettingsTile />
             <Button {...collapseProps} className="sidebar__collapse" />
           </div>
           <div className="sidebar__main">{main}</div>
@@ -2863,5 +2865,73 @@ function WorkspaceMenuOptions({ onDone }: { onDone: () => void }) {
         )}
       </MenuOverlayGroup>
     </>
+  );
+}
+
+/**
+ * Settings at the tool column's foot, under Agora (ADR 0260, ADR 0265 §6). In the desktop app a menu, as More's: the
+ * workspace's settings, and this computer's in the app's own dialog, named "This server" where the page is the server
+ * the app runs on this computer, "This Mac" elsewhere. In a browser there is no computer of the app's to set, so it
+ * opens the workspace's settings straight away.
+ */
+function SettingsTile() {
+  const { t } = useTranslation();
+  const { org } = useOrg();
+  const serverHere = useLocalServerHere();
+  const [open, setOpen] = useState(false);
+  const label = t("sidebarColumn.settings");
+  if (!desktopHasSettingsLayer())
+    return (
+      <Link
+        to="/org/$orgId/settings"
+        params={{ orgId: org.id }}
+        className="sidebar__tile sidebar__settings"
+        aria-label={label}
+        title={label}
+      >
+        <Icon name="cog" />
+      </Link>
+    );
+  return (
+    <Popover
+      open={open}
+      onOpenChange={setOpen}
+      label={label}
+      side="right"
+      align="end"
+      className="sidebar__more-menu"
+      trigger={
+        <button type="button" className="sidebar__tile sidebar__settings" aria-label={label} title={label}>
+          <Icon name="cog" />
+        </button>
+      }
+    >
+      <Link
+        to="/org/$orgId/settings"
+        params={{ orgId: org.id }}
+        className="ac-menu__item sidebar__more-item"
+        onClick={() => setOpen(false)}
+      >
+        <Icon name="settings" />
+        <span className="ac-menu__label">
+          {t("sidebarColumn.settingsWorkspace", { org: org.name })}
+          <span className="ac-menu__desc">{t("sidebarColumn.settingsWorkspaceDesc")}</span>
+        </span>
+      </Link>
+      <button
+        type="button"
+        className="ac-menu__item sidebar__more-item"
+        onClick={() => {
+          setOpen(false);
+          void openThisDeviceSettings().catch(() => {});
+        }}
+      >
+        <Icon name="computerMac" />
+        <span className="ac-menu__label">
+          {serverHere ? t("sidebarColumn.settingsServer") : t("sidebarColumn.settingsDevice")}
+          <span className="ac-menu__desc">{t("sidebarColumn.settingsDeviceDesc")}</span>
+        </span>
+      </button>
+    </Popover>
   );
 }

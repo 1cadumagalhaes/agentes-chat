@@ -2438,6 +2438,12 @@
   },
   "sidebarColumn": {
     "label": "Araçlar",
+    "settings": "Ayarlar",
+    "settingsWorkspace": "{{org}} ayarları",
+    "settingsWorkspaceDesc": "Kişiler, ajanlar, bağlayıcılar ve plan.",
+    "settingsServer": "Bu sunucu",
+    "settingsDevice": "Bu {{device}}",
+    "settingsDeviceDesc": "Klasörler, araçlar ve uygulama.",
     "unread": "{{name}}, okunmamış bir şey var",
     "you": "{{name}}, senin için bir şey var"
   },

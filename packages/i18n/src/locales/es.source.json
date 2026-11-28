@@ -6059,6 +6059,24 @@
   "sidebarColumn.label": {
     "value": "Tools"
   },
+  "sidebarColumn.settings": {
+    "value": "Settings"
+  },
+  "sidebarColumn.settingsWorkspace": {
+    "value": "{{org}} settings"
+  },
+  "sidebarColumn.settingsWorkspaceDesc": {
+    "value": "People, agents, connectors and the plan."
+  },
+  "sidebarColumn.settingsServer": {
+    "value": "This server"
+  },
+  "sidebarColumn.settingsDevice": {
+    "value": "This {{device}}"
+  },
+  "sidebarColumn.settingsDeviceDesc": {
+    "value": "Folders, tools and the app."
+  },
   "sidebarColumn.unread": {
     "value": "{{name}}, something unread"
   },

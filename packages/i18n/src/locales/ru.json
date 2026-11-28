@@ -2611,6 +2611,12 @@
   },
   "sidebarColumn": {
     "label": "Инструменты",
+    "settings": "Настройки",
+    "settingsWorkspace": "Настройки {{org}}",
+    "settingsWorkspaceDesc": "Люди, агенты, коннекторы и тариф.",
+    "settingsServer": "Этот сервер",
+    "settingsDevice": "Это устройство: {{device}}",
+    "settingsDeviceDesc": "Папки, инструменты и приложение.",
     "unread": "{{name}}, есть непрочитанное",
     "you": "{{name}}, есть что-то для вас"
   },

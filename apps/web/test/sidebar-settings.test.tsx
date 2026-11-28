@@ -1,0 +1,76 @@
+import { afterEach, describe, expect, test } from "bun:test";
+import { setupDom } from "@agenteschat/ui/testing/dom";
+
+setupDom();
+
+import { act, cleanup, fireEvent, within } from "@testing-library/react";
+import { createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
+import { renderApp, screen, settle } from "./render";
+
+type DesktopWindow = { __agentesDesktop?: unknown; __TAURI_INTERNALS__?: unknown };
+const win = () => window as unknown as DesktopWindow;
+const nav = () => document.getElementById("app-nav") as HTMLElement;
+const gear = () => nav().querySelector<HTMLElement>(".sidebar__col .sidebar__settings");
+
+afterEach(() => {
+  cleanup();
+  delete win().__agentesDesktop;
+  delete win().__TAURI_INTERNALS__;
+});
+
+describe("Settings at the tool column's foot (ADR 0260, ADR 0265 §6)", () => {
+  test("in a browser: a tile under Agora that opens the workspace's settings", async () => {
+    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(seedState()) });
+    await settle(8);
+    const tile = gear();
+    expect(tile?.tagName).toBe("A");
+    expect(tile?.getAttribute("aria-label")).toBe("Configurações");
+    expect(tile?.getAttribute("href")).toBe(`/org/${ORG_ID}/settings`);
+    // Right under Agora.
+    expect(tile?.previousElementSibling?.getAttribute("aria-label")).toBe("Agora");
+  });
+
+  const inTheApp = (local: boolean) => {
+    const asked: Record<string, unknown>[] = [];
+    win().__agentesDesktop = { version: "0.20.0", settings: 1 };
+    win().__TAURI_INTERNALS__ = {
+      invoke: async (cmd: string, args: { request?: Record<string, unknown> }) => {
+        if (cmd === "this_mac" && args?.request) asked.push(args.request);
+        if (args?.request?.kind === "status") return { orgs: [], local };
+        if (args?.request?.kind === "thisMacHealth") return { needs: 0, server: local };
+        return {};
+      },
+    };
+    return asked;
+  };
+  const openMenu = async () => {
+    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(seedState()) });
+    await settle(8);
+    const tile = gear();
+    expect(tile?.tagName).toBe("BUTTON");
+    await act(async () => fireEvent.click(tile as HTMLElement));
+    await settle(4);
+    return screen().getByRole("dialog", { name: "Configurações" });
+  };
+
+  test("in the desktop app: a menu with the workspace's settings and this Mac's, which the app opens", async () => {
+    const asked = inTheApp(false);
+    const menu = await openMenu();
+    const workspace = within(menu).getByRole("link", { name: /^Configurações de Acme/ });
+    expect(workspace.getAttribute("href")).toBe(`/org/${ORG_ID}/settings`);
+    expect(workspace.textContent).toContain("Pessoas, agentes, conectores e o plano.");
+    const mac = within(menu).getByRole("button", { name: /^Este Mac/ });
+    expect(mac.textContent).toContain("Pastas, ferramentas e o app.");
+    await act(async () => fireEvent.click(mac));
+    await settle(4);
+    expect(asked).toContainEqual({ kind: "settings" });
+    expect(screen().queryByRole("dialog", { name: "Configurações" })).toBeNull();
+  });
+
+  test("on the server the app runs on this Mac, the same row says This server", async () => {
+    inTheApp(true);
+    const menu = await openMenu();
+    expect(within(menu).getByRole("button", { name: /^Este servidor/ })).toBeTruthy();
+    expect(within(menu).queryByRole("button", { name: /^Este Mac/ })).toBeNull();
+  });
+});

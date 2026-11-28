@@ -2353,6 +2353,12 @@
   },
   "sidebarColumn": {
     "label": "工具",
+    "settings": "设置",
+    "settingsWorkspace": "{{org}} 的设置",
+    "settingsWorkspaceDesc": "成员、智能体、连接器和套餐。",
+    "settingsServer": "这台服务器",
+    "settingsDevice": "这台{{device}}",
+    "settingsDeviceDesc": "文件夹、工具和应用。",
     "unread": "{{name}}，有未读内容",
     "you": "{{name}}，有你的事项"
   },

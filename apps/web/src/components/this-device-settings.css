@@ -22,12 +22,17 @@
   border-radius: 50%;
   background: var(--warn);
 }
-/* Over the strip (a narrow window), the group's rows go on in the same line; its name stays for screen readers. */
+/*
+ * Over the strip (a narrow window), the group's rows go on in the same line; its name stays for screen readers, in a
+ * one-pixel box as `.ac-visually-hidden`'s (no padding, so nothing of it is laid out on the screen).
+ */
 @media (max-width: 940px) {
   .settings__group-title {
     position: absolute;
     width: 1px;
     height: 1px;
+    margin: -1px;
+    padding: 0;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;

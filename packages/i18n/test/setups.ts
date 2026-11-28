@@ -97,6 +97,9 @@ export const SHOWN_ONLY: Record<Condition, readonly string[]> = {
     "onboarding.computer.payment.",
   ],
   selfhost: [
+    // The column's Settings menu names this computer "This server" only on the server the app runs here
+    // (`useLocalServerHere`, Sidebar.tsx `SettingsTile`).
+    "sidebarColumn.settingsServer",
     // Settings › About's newer release and computers ahead: self-hosted servers only (`useServerUpdate`).
     "settings.about.update.",
     "settings.about.computersAhead_one",
