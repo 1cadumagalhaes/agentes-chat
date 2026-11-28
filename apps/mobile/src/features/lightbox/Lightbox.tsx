@@ -1,7 +1,7 @@
 import { useArtifact } from "@agenteschat/client";
 import { mediaKindOfArtifact } from "@agenteschat/client/lib/files";
 import { Image } from "expo-image";
-import { usePathname } from "expo-router";
+import { useRootNavigationState } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import type { VideoThumbnail } from "expo-video";
 import { type MutableRefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -54,6 +54,7 @@ import {
   shownBox,
 } from "./geometry";
 import { freshLink } from "./link";
+import { focusedScreenKey, LEAVE_WAIT_MS, type NavState } from "./screen";
 import {
   clearLightbox,
   type LightboxItem,
@@ -208,7 +209,8 @@ function LightboxView({
 }) {
   const orgId = useOrgId();
   const reduced = useReducedMotion();
-  const pathname = usePathname();
+  const navigation = useRootNavigationState() as NavState | undefined;
+  const screenKey = focusedScreenKey(navigation);
   const pager = useRef<PagerView>(null);
   const { items } = open;
   const [index, setIndex] = useState(open.index);
@@ -282,13 +284,29 @@ function LightboxView({
     [items],
   );
 
-  // Its conversation (ADR 0208) and the Drive are pushed as screens: the lightbox steps aside while they are up, and
-  // comes back on the picture once the person is back where it opened.
-  const openedAt = useRef(pathname);
+  // Its conversation (ADR 0208) and the Drive are pushed as screens: the lightbox steps aside once that screen is in
+  // front (never before: it would blink, and the screen open under it), and comes back on the picture once the screen
+  // it opened over is in front again. Asked for once: a second tap while the first opens does nothing. A sheet that
+  // presents over it (Share) leaves it where it is.
+  const openedOn = useRef(screenKey);
+  const leaving = useRef<number | null>(null);
   const [aside, setAside] = useState(false);
   useEffect(() => {
-    if (aside && pathname === openedAt.current) setAside(false);
-  }, [aside, pathname]);
+    if (aside) {
+      if (screenKey === openedOn.current) setAside(false);
+      return;
+    }
+    const asked = leaving.current;
+    if (asked === null || screenKey === openedOn.current) return;
+    leaving.current = null;
+    if (Date.now() - asked < LEAVE_WAIT_MS) setAside(true);
+  }, [aside, screenKey]);
+  const leave = useCallback((go: () => void) => {
+    const asked = leaving.current;
+    if (asked !== null && Date.now() - asked < LEAVE_WAIT_MS) return;
+    leaving.current = Date.now();
+    go();
+  }, []);
   useEffect(() => {
     setLightboxAside(id, aside);
   }, [id, aside]);
@@ -324,30 +342,27 @@ function LightboxView({
     [about, talkFile, meId],
   );
   const openPin = useCallback(
-    (messageId: string) => {
-      setAside(true);
-      openTalk({ messageId, selection: null });
-    },
-    [openTalk],
+    (messageId: string) => leave(() => openTalk({ messageId, selection: null })),
+    [leave, openTalk],
   );
   // A touch held on the picture marks the spot: the conversation opens about it.
   const markHere = useCallback(
     (where: { mark: Mark; time?: number }) => {
       if (!talkFile) return;
       haptics.medium();
-      setAside(true);
-      openTalk({ selection: commentSelection(pins, where, talkFile.shownVersion) });
+      leave(() => openTalk({ selection: commentSelection(pins, where, talkFile.shownVersion) }));
     },
-    [talkFile, pins, openTalk],
+    [talkFile, pins, openTalk, leave],
   );
   // The moment the video in sight is at: a played one's line opens the conversation about it.
   const videoClock = useRef<(() => number) | null>(null);
   const openLine = useCallback(() => {
     const time = media === "video" ? (videoClock.current?.() ?? 0) : 0;
-    setAside(true);
-    if (talkFile && time > PLAYED_S) openTalk({ selection: commentSelection(pins, { time }, talkFile.shownVersion) });
-    else openTalk({ selection: null });
-  }, [media, talkFile, pins, openTalk]);
+    leave(() => {
+      if (talkFile && time > PLAYED_S) openTalk({ selection: commentSelection(pins, { time }, talkFile.shownVersion) });
+      else openTalk({ selection: null });
+    });
+  }, [media, talkFile, pins, openTalk, leave]);
 
   const onZoom = useCallback((now: boolean) => {
     setZoomed(now);
@@ -434,7 +449,7 @@ function LightboxView({
         onClose={requestClose}
         onTurn={turn}
         onLine={openLine}
-        onDrive={() => setAside(true)}
+        onDrive={leave}
         onBars={setBars}
       />
     </View>
