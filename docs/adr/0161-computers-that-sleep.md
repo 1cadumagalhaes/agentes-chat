@@ -86,6 +86,7 @@ Most of that wait can come before the message is sent, from what the person does
 | A channel opened (`open` frame) | 2 |
 | A thread opened | 3 |
 | A DM opened | 4 |
+| The app opened straight in a conversation: the first one opened within 20 s of its socket connecting (`LAUNCH_MS`) | 4 |
 | The composer focused (`intent` frame, `signal: "focus"`) | 3 |
 | A typing frame | 3 |
 | An agent picked after `@` (`intent`, `signal: "mention"`, its `agentId`) | 4 |
@@ -93,8 +94,10 @@ Most of that wait can come before the message is sent, from what the person does
 
 A conversation's signs add up over 3 minutes, the app's opening counted in each, and at 4 the computers of its agents
 (its agent members and the agent named, not archived nor held) that are in standby are asked back, once a conversation
-a window. So opening the app or a channel alone never wakes one, a DM with an agent, `@` and an agent or a voice message
-wakes it at once, and the rest takes two signs (a channel opened and its composer focused, two typing frames). The
+a window. So opening the app alone, or a channel while reading around, never wakes one; the app opening straight in a
+conversation with agents (a link, the route it restored, a notification tapped, a cold start on the desktop or the
+phone; only its first conversation), a DM with an agent, `@` and an agent or a voice message wakes it at once, and the
+rest takes two signs (a channel opened and its composer focused, two typing frames). The
 apps send `open` for every conversation now, and `intent` from the composer; web, desktop and phone alike. An older
 server answers `intent` with `bad_frame`, which the apps ignore. The frames go only in a channel the socket is
 subscribed to and are rate-limited per connection (5 every 10 seconds); the typing frames keep their own limit.

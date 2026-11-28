@@ -5,6 +5,7 @@ import {
   createChannel,
   INTENT_WINDOW_MS,
   issueManagedMachine,
+  LAUNCH_MS,
   NEW_AGENT_DEFAULTS,
   noteWakeIntent,
   openDm,
@@ -55,7 +56,7 @@ describe("signs of a message to come", () => {
   test("opening the app or a channel never wakes it; a channel opened, then the composer focused, does", async () => {
     const { machineId, woken, deps, where } = await asleep();
     const t = Date.now();
-    await noteWakeIntent(deps, "app", { orgId: f.org.id, userId: f.owner.id }, t);
+    await noteWakeIntent(deps, "app", { orgId: f.org.id, userId: f.owner.id }, t - LAUNCH_MS);
     expect(await noteWakeIntent(deps, "open", where(f.general.id), t + 1)).toEqual([]);
     expect(woken).toEqual([]);
     expect(await noteWakeIntent(deps, "focus", where(f.general.id), t + 2)).toEqual([machineId]);
@@ -78,6 +79,24 @@ describe("signs of a message to come", () => {
     expect(await noteWakeIntent(deps, "mention", where(room.id, { agentId: f.agent.id }), t)).toEqual([machineId]);
     expect(await noteWakeIntent(deps, "voice", where(f.general.id), t)).toEqual([machineId]);
     expect(woken.every(([, why]) => why === "intent")).toBe(true);
+  });
+
+  test("the app opening straight in a channel with agents: at once, the first conversation only", async () => {
+    const { machineId, woken, deps, where } = await asleep();
+    const t = Date.now();
+    const people = await createChannel(f.db, f.owner.id, f.org.id, { name: "people" });
+    // A link, the route it restored, a notification tapped: the first conversation after the socket connects.
+    await noteWakeIntent(deps, "app", { orgId: f.org.id, userId: f.owner.id }, t);
+    expect(await noteWakeIntent(deps, "open", where(f.general.id), t + 1500)).toEqual([machineId]);
+    // Only that one: the next channel opened while reading around is a channel opened.
+    expect(await noteWakeIntent(deps, "open", where(people.id), t + 1600)).toEqual([]);
+    // Opening in a channel without agents wakes nothing, and spends the launch.
+    resetWakeIntents();
+    await noteWakeIntent(deps, "app", { orgId: f.org.id, userId: f.owner.id }, t);
+    expect(await noteWakeIntent(deps, "open", where(people.id), t + 1)).toEqual([]);
+    expect(await noteWakeIntent(deps, "open", where(f.general.id), t + 2)).toEqual([]);
+    // Same window, same limits: the channel woken at launch isn't woken again by its next signs.
+    expect(woken).toEqual([[machineId, "intent"]]);
   });
 
   test("typing alone: its second frame; a thread with the app just opened: at once", async () => {

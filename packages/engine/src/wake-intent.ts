@@ -8,8 +8,10 @@ const { agents, channelMembers, channels, machines } = schema;
  * soon, so the computer its agents work on, asleep in standby, is asked back before the message is sent
  * (`wantMachine` with `intent`). Each sign weighs (`INTENT_WEIGHTS`); a conversation's signs add up over
  * `INTENT_WINDOW_MS`, with the app's opening counted in each, and at `INTENT_THRESHOLD` its agents' computers wake once.
- * Opening the app or a channel alone never wakes one; opening a DM with an agent, typing `@` and an agent, or
- * recording a voice message does at once; the rest takes two signs.
+ * Opening the app alone never wakes one, nor does a channel opened while reading around; the app opening straight in
+ * a conversation (its first one within `LAUNCH_MS`: a link, the route it restored, a notification tapped, a cold
+ * start on the desktop or the phone), opening a DM with an agent, typing `@` and an agent, or recording a voice message
+ * does at once; the rest takes two signs.
  */
 export type IntentSignal = "app" | "open" | "focus" | "typing" | "mention" | "voice";
 
@@ -25,6 +27,11 @@ export const INTENT_WEIGHTS = {
 } as const;
 export const INTENT_THRESHOLD = 4;
 export const INTENT_WINDOW_MS = 3 * 60_000;
+/**
+ * The first conversation opened this soon after the app's socket connects is the one the app opened in: a sign as
+ * strong as a DM with an agent, so it alone reaches `INTENT_THRESHOLD`.
+ */
+export const LAUNCH_MS = 20_000;
 
 export type IntentWhere = {
   orgId: string;
@@ -37,11 +44,14 @@ export type IntentWhere = {
 
 // ponytail: per process; a person's socket sits on one replica, so their signs reach one count.
 const appOpenedAt = new Map<string, number>();
+/** People whose app connected and opened no conversation yet (`LAUNCH_MS`), by when it connected. */
+const launching = new Map<string, number>();
 const scores = new Map<string, { since: number; score: number; fired: boolean }>();
 
 /** Tests: forgets every sign. */
 export const resetWakeIntents = () => {
   appOpenedAt.clear();
+  launching.clear();
   scores.clear();
 };
 
@@ -93,9 +103,14 @@ export async function noteWakeIntent(
   const person = `${where.orgId}:${where.userId}`;
   if (signal === "app" || !where.channelId) {
     if (appOpenedAt.size >= 50_000) appOpenedAt.clear();
+    if (launching.size >= 50_000) launching.clear();
     appOpenedAt.set(person, now);
+    if (signal === "app") launching.set(person, now);
     return [];
   }
+  const launchedAt = signal === "open" ? launching.get(person) : undefined;
+  if (launchedAt !== undefined) launching.delete(person);
+  const launch = launchedAt !== undefined && now - launchedAt < LAUNCH_MS;
   if (!deps.machines?.wake) return [];
   const key = `${person}:${where.channelId}:${where.threadId ?? ""}`;
   let entry = scores.get(key);
@@ -110,7 +125,7 @@ export async function noteWakeIntent(
     scores.set(key, entry);
   }
   if (entry.fired) return [];
-  entry.score += signal === "open" ? await openWeight(deps, where) : INTENT_WEIGHTS[signal];
+  entry.score += launch ? INTENT_THRESHOLD : signal === "open" ? await openWeight(deps, where) : INTENT_WEIGHTS[signal];
   if (entry.score < INTENT_THRESHOLD) return [];
   entry.fired = true;
   const ids = await standbyComputers(deps, { ...where, channelId: where.channelId });
