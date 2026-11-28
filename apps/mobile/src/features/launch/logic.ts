@@ -1,307 +1,220 @@
-import { ditherCells, idlePose, inBody, mixHex, type Pose, toneAt } from "@agenteschat/ui/agent/engine";
-import { bayerAt } from "@agenteschat/ui/sky/math";
+import type { Pose } from "@agenteschat/ui/agent/engine";
 
 /**
- * The launch splash: pure pieces the screen and the tests share. No React
- * Native imports. Times in seconds.
+ * The launch splash's dive: pure pieces the screen and the tests share. No React Native imports. Times in seconds,
+ * sizes in points.
+ *
+ * The person flies into the team's sky behind the workspace's own agent (the right hand, with its look), pixel clouds
+ * coming at the camera. Once the app is ready, a last cloud closes over the screen and opens on the app, and the agent
+ * glides down to its face on Conversas ("Mensagem para…"), or, with no face to land on, flies on through the cloud.
  */
 export const LAUNCH = {
-  /** The shortest it plays before it may leave, once its rise is under way: the sky nearly up and the name in. */
-  min: 0.6,
-  /**
-   * Ready this soon (its first frames: the session and the workspace kept from last time), it leaves at once, with no
-   * minimum to sit through: its rise had barely begun.
-   */
-  quick: 0.15,
-  /** The sky rising and the agent lifting with it. */
-  rise: 0.85,
-  /** Leaving with reduced motion: a short fade. */
-  reducedExit: 0.25,
-  /** When the name comes in, and how long it takes: in before the shortest launch leaves. */
-  nameAt: 0.2,
-  nameIn: 0.3,
   /** How long it waits before one line says why it is still here. */
   lineAfter: 2.5,
-  /** How high the sky rises (share of the screen's height). */
-  sky: 0.5,
-  /** How far the agent lifts with it (points). */
-  lift: 26,
-  /** Waiting on something the person can act on (a server that doesn't answer): the agent's height, as a share of the screen. */
+  /** Leaving with reduced motion (or with no shader): a short fade. */
+  reducedExit: 0.25,
+  /** The sky's pixels coming in over the native image's flat color, in the dither's order. */
+  skyIn: 0.18,
+  /** The agent flying up into view from under the screen (the native image has no agent: it doesn't know which). */
+  enter: 0.45,
+  /** The shortest it shows before it may leave: the agent has arrived. */
+  min: 0.35,
+  /** Waiting on something the person can act on (a server that doesn't answer): the agent's height, as a share. */
   waitingAgent: 0.3,
-  /** And the sky's level then (its top just under the name). */
-  waitingSky: 0.56,
 } as const;
 
-/** The native launch image (assets/images/splash-icon.png, 512 px with the body at 56–456) is 120 pt wide. */
-export const NATIVE_IMAGE = 120;
-/** So the agent's body there is this wide, centered on the screen: the splash starts exactly on it. */
-export const LOGO = (NATIVE_IMAGE * 400) / 512;
-/** The agent in the logo (the same as the app icon). */
-export const LOGO_LOOK = { color: "sky", eyes: "round" } as const;
-
 /**
- * Leaving into the app (motion on): the agent faces front, smiles and squashes (`gather`), then comes apart into its
- * own pixels while a ring of pixel sky goes out from it to past every corner (`wave`). Outside the ring the splash is
- * still there, inside it the app, already drawn under the splash, settling from a little larger. All on the UI
- * thread; times in seconds from the moment it leaves.
+ * The native launch image: only the sky's color (light, dark), no agent, so the dive's first frame starts on it
+ * whoever the workspace's agent is. app.config.ts repeats these (a test keeps them in step).
  */
-export const EXIT = {
-  gather: 0.08,
-  /** How far the agent squashes as it gathers itself (the engine's `squash`). */
-  squash: 2.2,
-  wave: 0.5,
-  /** The ring's band of pixel sky, in points. */
-  band: 72,
-  /** The app's scale as the ring starts opening it. */
-  appFrom: 1.03,
-  /** How long the agent's pixels take to go, from the moment the ring starts. */
-  burst: 0.26,
-} as const;
+export const NATIVE_SKY = { light: "#5a9dff", dark: "#174496" } as const;
 
-/** From leaving until the app alone shows. */
-export const EXIT_TOTAL = EXIT.gather + EXIT.wave;
+/** The agent's box while it flies: the face's framed layout at this side, so it lands on the face's own body. */
+export const FLYER = 132;
 
-const clamp01 = (x: number) => {
-  "worklet";
-  return x < 0 ? 0 : x > 1 ? 1 : x;
-};
-const smooth01 = (x: number) => {
-  "worklet";
-  const k = clamp01(x);
-  return k * k * (3 - 2 * k);
-};
-/** cubic-bezier(0.65, 0, 0.35, 1): the ring starts gently and arrives gently. */
-const inOutCubic = (x: number) => {
-  "worklet";
-  const k = clamp01(x);
-  return k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
-};
-/** cubic-bezier(0.22, 1, 0.36, 1): fast out, long settle. */
-const outQuint = (x: number) => {
-  "worklet";
-  return 1 - (1 - clamp01(x)) ** 5;
+/** How the agent looks: its color, eyes and accessory, as Conversas last showed its right hand. */
+export interface LaunchLook {
+  color: string;
+  eyes: string;
+  accessory?: string;
+}
+
+/** The app's own agent (the icon's): before any workspace's right hand was seen on this phone. */
+export const BRAND_LOOK: LaunchLook = { color: "sky", eyes: "round" };
+
+/** A remembered look (JSON), or the brand's when there is none or it can't be read. */
+export function lookFrom(raw: string | null | undefined): LaunchLook {
+  if (!raw) return BRAND_LOOK;
+  try {
+    const o = JSON.parse(raw) as Record<string, unknown>;
+    if (typeof o.color !== "string" || typeof o.eyes !== "string") return BRAND_LOOK;
+    return {
+      color: o.color,
+      eyes: o.eyes,
+      ...(typeof o.accessory === "string" && o.accessory !== "none" ? { accessory: o.accessory } : {}),
+    };
+  } catch {
+    return BRAND_LOOK;
+  }
+}
+
+/** The agent's faces in the dive: looking ahead into the sky, smiling as it lands, eyes closed while nothing happens. */
+export const FLYER_POSES: Record<"ahead" | "happy" | "closed", Pose> = {
+  ahead: { turn: [0, -0.2] },
+  happy: { turn: [0, 0], expression: "happy" },
+  closed: { turn: [0, 0.1], expression: "closed" },
 };
 
-/** How far the gather is (0 → 1, smoothed) `e` seconds after leaving. */
-export function gatherOf(e: number): number {
-  "worklet";
-  return smooth01(e / EXIT.gather);
-}
-
-/**
- * The ring's outer edge (points from the agent's center) `e` seconds after leaving: from just outside the agent's
- * body to past the farthest corner of a `width` × `height` screen, the agent standing at `cy`. 0 while it gathers.
- */
-export function ringRadius(e: number, cy: number, width: number, height: number): number {
-  "worklet";
-  const k = e - EXIT.gather;
-  if (k < 0) return 0;
-  const far = Math.hypot(width / 2, Math.max(cy, height - cy)) + EXIT.band + 12;
-  const from = LOGO * 0.55;
-  return from + (far - from) * inOutCubic(k / EXIT.wave);
-}
-
-/**
- * What a cell `d` points from the agent's center shows with the ring's edge at `r` (`b`: the cell's Bayer threshold),
- * as the shader decides (./ring.ts): "splash" (outside the ring, or the band's palest step), "app" (inside it, or
- * dithered through on the band's inner half), or the band's tone (1 to 3).
- */
-export function ringCell(d: number, r: number, b: number): "splash" | "app" | 1 | 2 | 3 {
-  if (d > r) return "splash";
-  const k = (r - d) / EXIT.band;
-  if (k >= 1 || (k > 0.5 && b < (k - 0.5) / 0.5)) return "app";
-  const f = 3 * (1 - Math.abs(2 * k - 1));
-  const base = Math.floor(f);
-  const idx = Math.min(3, f - base > b ? base + 1 : base);
-  return idx === 0 ? "splash" : (idx as 1 | 2 | 3);
-}
-
-/** The ring's tones: the screen's background, then its sky from soft to bright (dusk: the lilac one). */
-export function ringTones(bg: string, dark: boolean, dusk = false): [string, string, string, string] {
-  if (dusk)
-    return dark
-      ? [bg, mixHex(bg, "#4a40a8", 0.35), mixHex(bg, "#7b6fe0", 0.66), "#7b6fe0"]
-      : [bg, mixHex(bg, "#c9c0ff", 0.55), "#c9c0ff", "#aaa6f5"];
-  return dark
-    ? [bg, mixHex(bg, "#2b74e6", 0.35), mixHex(bg, "#4b93ff", 0.66), "#4b93ff"]
-    : [bg, mixHex(bg, "#a6cfff", 0.55), "#a6cfff", "#78b4ff"];
-}
-
-/** Where the name starts below the agent's center (its top), and how far it reaches past that. */
-const NAME_NEAR = LOGO / 2 + 18;
-const NAME_SPAN = 46;
-
-/** The name (and what is under it) as the ring passes over it, ring edge at `r`: there, then gone under the band. */
-export function nameUnderRing(r: number): number {
-  "worklet";
-  return 1 - smooth01((r - EXIT.band * 0.5 - NAME_NEAR) / NAME_SPAN);
-}
-
-/** What waits at the bottom (a server that doesn't answer) goes first, as the agent gathers itself. */
-export function panelOut(e: number): number {
-  "worklet";
-  return 1 - smooth01(e / 0.12);
-}
-
-/** One of the agent's pixels as it comes apart: where it sits from the center, its tone, how far it drifts, when it goes. */
-export interface BurstCell {
-  dx: number;
-  dy: number;
-  tone: number;
-  drift: number;
-  gone: number;
-}
-
-/**
- * The logo agent's body cells (the engine's dither grid, facing front): each drifts out a little and goes out on its
- * own, from the middle first in the dither's order, between 0.02 and 0.26 s after the ring starts.
- */
-export function burstCells(): BurstCell[] {
-  const n = ditherCells(LOGO);
-  const p = LOGO / n;
-  const cells: BurstCell[] = [];
-  for (let j = 0; j < n; j++)
-    for (let i = 0; i < n; i++) {
-      const u = (i + 0.5) / n;
-      const v = (j + 0.5) / n;
-      if (!inBody(u, v)) continue;
-      const b = bayerAt(i, j);
-      cells.push({
-        dx: (i + 0.5) * p - LOGO / 2,
-        dy: (j + 0.5) * p - LOGO / 2,
-        tone: toneAt(i, j, n, [0, 0]),
-        drift: 0.2 + 0.45 * ((((i * 73 + j * 151) % 97) + 0.5) / 97),
-        gone: 0.02 + 0.14 * (1 - Math.hypot(u - 0.5, v - 0.5) / 0.71) + 0.1 * b,
-      });
-    }
-  return cells;
-}
-
-/** How far out a cell has drifted (1 = where it sat) `k` seconds after the ring started; null once it has gone. */
-export function burstDrift(cell: BurstCell, k: number): number | null {
-  "worklet";
-  if (k > cell.gone) return null;
-  return 1 + cell.drift * outQuint(k / EXIT.burst);
-}
-
-/**
- * The agent's opening, drawn ahead (`OPENING_FPS` frames a second up to `OPENING_END`) and shown by the UI thread:
- * the app loads on the JS thread under it, and an agent drawn there stuttered.
- */
-export const OPENING_FPS = 30;
-/** Where its choreography ends (`launchPose`): past it the agent idles, drawn as it goes. */
-export const OPENING_END = 0.9;
-export const OPENING_FRAMES = Math.round(OPENING_END * OPENING_FPS) + 1;
-
-/** The frame for `a` seconds into the opening, of the `count` drawn so far; -1 past the opening. */
-export function openingFrame(a: number, count: number): number {
-  "worklet";
-  if (a >= OPENING_END) return -1;
-  return Math.max(0, Math.min(count - 1, Math.floor(a * OPENING_FPS)));
-}
-
-/** The gather's frames: the pose it left in, turned to face front, smiling and squashing. */
-export const GATHER_FRAMES = 4;
-export function gatherPose(held: Pose, j: number): Pose {
-  const g = smooth01((j + 1) / GATHER_FRAMES);
-  const [tx, ty] = held.turn ?? [0, 0];
-  return { turn: [tx * (1 - g), ty * (1 - g)], expression: "happy", squash: EXIT.squash * g };
-}
-
-/** The gather frame for `e` seconds after leaving. */
-export function gatherFrame(e: number): number {
-  "worklet";
-  return Math.max(0, Math.min(GATHER_FRAMES - 1, Math.floor((e / EXIT.gather) * GATHER_FRAMES)));
-}
-
-/** Whether the app, ready `readyMs` after the splash came up, skips its minimum (`LAUNCH.quick`). */
-export const launchesAtOnce = (readyMs: number) => readyMs <= LAUNCH.quick * 1000;
-
-/** The line under the name while it waits: none at first, then why (no network, or just slow). */
+/** Whether one line says why it waits: only once it's late, then why (no network, or just slow). */
 export function waitLine(late: boolean, offline: boolean): "offline" | "slow" | null {
   if (!late) return null;
   return offline ? "offline" : "slow";
 }
 
-const ease = (x: number) => {
-  const k = Math.min(1, Math.max(0, x));
-  return k * k * (3 - 2 * k);
+const clamp01 = (x: number) => {
+  "worklet";
+  return x < 0 ? 0 : x > 1 ? 1 : x;
+};
+/** Fast start, long settle. */
+const outCubic = (x: number) => {
+  "worklet";
+  return 1 - (1 - clamp01(x)) ** 3;
+};
+/** Starts and arrives gently: movement on screen. */
+const inOutCubic = (x: number) => {
+  "worklet";
+  const k = clamp01(x);
+  return k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
 };
 
-/**
- * The logo agent `a` seconds in: it looks down at the sky coming up, back up, smiles, then idles. Without a
- * network, after a while, it closes its eyes; leaving, it smiles.
- */
-export function launchPose(a: number, opts: { offline?: boolean; leaving?: boolean } = {}): Pose {
-  let pose: Pose;
-  if (a < 0.5) pose = { turn: [0, 0.75 * ease(a / 0.3)], blink: a > 0.08 && a < 0.16 };
-  else if (a < 0.9) pose = { turn: [0, 0.75 - 0.95 * ease((a - 0.5) / 0.4)] };
-  else {
-    pose = { ...idlePose(a, 1.4, { every: 4.5, expressions: ["happy"] }), turn: [Math.sin(a * 0.9) * 0.35, -0.2] };
-    if (a < 1.5) pose.expression = "happy";
-  }
-  if (opts.leaving) return { ...pose, expression: "happy", blink: false };
-  if (opts.offline && a > LAUNCH.lineAfter) return { ...pose, expression: "closed" };
-  return pose;
+/** How far the agent has come up into view `t` seconds after the splash's first frame (0 → 1). */
+export function enterOf(t: number): number {
+  "worklet";
+  return outCubic(t / LAUNCH.enter);
 }
 
-/** The little pixel agents going up through the sky: a column each, their own pace and start. */
-export const SPRITES = [
-  { x: 0.08, speed: 0.05, phase: 0.1, blink: 0.4 },
-  { x: 0.25, speed: 0.072, phase: 0.55, blink: 2.1 },
-  { x: 0.41, speed: 0.04, phase: 0.3, blink: 1.2 },
-  { x: 0.58, speed: 0.065, phase: 0.8, blink: 3.0 },
-  { x: 0.74, speed: 0.045, phase: 0.05, blink: 0.9 },
-  { x: 0.9, speed: 0.06, phase: 0.62, blink: 2.6 },
+/** Where the agent flies (its center) at `t`: a little below the middle, swaying and bobbing as it goes. */
+export function flightAt(t: number, width: number, height: number): { x: number; y: number } {
+  "worklet";
+  return { x: width / 2 + Math.sin(t * 1.3) * 7, y: height * 0.6 + Math.sin(t * 2.1) * 5 };
+}
+
+// ── The clouds ──
+
+const hash = (a: number, b: number) => {
+  const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+};
+
+/** How many clouds fly at once (the shader's `cl[9]`). */
+export const CLOUD_COUNT = 9;
+/** Each cloud's place across the view (in units of its spread) and where in its trip it starts: every launch alike. */
+export const CLOUDS: readonly { x: number; y: number; phase: number }[] = Array.from(
+  { length: CLOUD_COUNT },
+  (_, i) => ({ x: (hash(i, 1) - 0.5) * 2.4, y: (hash(i, 2) - 0.55) * 2.2, phase: (i + 0.5) / CLOUD_COUNT }),
+);
+/** How fast they come at the camera: depth a second (from the horizon to past the camera in about 1.8 s). */
+export const CLOUD_SPEED = 0.55;
+/** The nearest a cloud comes (its depth as it passes the camera) before it starts again far away. */
+const NEAR = 0.08;
+
+/**
+ * The clouds at `t` as the shader's `cl` (x, y, cell, alpha for each, farthest first so the nearer cover them): a
+ * cloud's place and its pixels grow as it nears (1 / depth), it shows in as it leaves the horizon and is gone as it
+ * passes the camera. The view's center is a little above the middle, ahead of the agent.
+ */
+export function cloudsAt(t: number, width: number, height: number): number[] {
+  "worklet";
+  const spread = width * 0.24;
+  const list: number[][] = [];
+  for (let i = 0; i < CLOUDS.length; i++) {
+    const c = CLOUDS[i] as { x: number; y: number; phase: number };
+    let z = (c.phase - t * CLOUD_SPEED) % 1;
+    if (z < 0) z += 1;
+    z = NEAR + z * (1 - NEAR);
+    const scale = 1 / z;
+    const alpha = Math.min(1, clamp01((1 - z) / 0.25) * clamp01((z - NEAR) / NEAR + 0.2));
+    list.push([
+      width / 2 + c.x * spread * scale,
+      height * 0.42 + c.y * spread * scale,
+      width * 0.0093 * scale,
+      alpha,
+      z,
+    ]);
+  }
+  list.sort((a, b) => (b[4] ?? 0) - (a[4] ?? 0));
+  const out: number[] = [];
+  for (const c of list) out.push(c[0] ?? 0, c[1] ?? 0, c[2] ?? 1, c[3] ?? 0);
+  return out;
+}
+
+/** The puffs a cloud is made of, on its own pixel grid: x, y, radius. The shader repeats them. */
+export const PUFFS = [
+  [0, 0, 3.2],
+  [4.2, 0.6, 2.4],
+  [-4, 0.8, 2.2],
+  [1.6, -1.8, 2.4],
+  [7.4, 1.4, 1.5],
+  [-6.8, 1.5, 1.4],
 ] as const;
 
-/**
- * Where a sprite is (share of the height from the top) with the sky at `level`: it rises from `bottom` (near the
- * screen's bottom, or above what the splash shows there) to a little under the sky's top and starts again; null
- * while the sky is too low to hold it.
- */
-export function spriteY(sprite: (typeof SPRITES)[number], t: number, level: number, bottom = 0.95): number | null {
-  "worklet";
-  const travel = bottom - (1 - level) - 0.06;
-  if (travel <= 0.04) return null;
-  const k = t * sprite.speed + sprite.phase * travel;
-  return bottom - (k - travel * Math.floor(k / travel));
+/** A cloud's pixel (gx, gy on its own grid): 0 none, 1 its body, 2 its underside (drawn every other pixel). */
+export function cloudCell(gx: number, gy: number): 0 | 1 | 2 {
+  for (const [px, py, r] of PUFFS) if ((gx - px) ** 2 + (gy - py) ** 2 <= r * r) return gy > 1 ? 2 : 1;
+  return 0;
 }
 
-/** A sprite blinks for a moment every 3.6 s. */
-export function spriteBlinks(sprite: (typeof SPRITES)[number], t: number): boolean {
-  "worklet";
-  return (t + sprite.blink) % 3.6 < 0.12;
-}
-
-/** The sprites' body color (deep navy, white eyes: the sky's agents). */
-export const SPRITE_BODY = "#04203f";
+// ── Leaving: the last cloud, and the agent landing ──
 
 /**
- * The sky's tones, deep to light from the screen's background. `dusk`: the sky of a team's own server (lilac, as
- * the workspace's sky at dusk), so the splash that waits on that server says which one fell silent.
+ * Leaving into the app (motion on), seconds from the moment it leaves: the last cloud closes over the screen from its
+ * edges, then opens on the app from the middle; the agent glides to its face on Conversas and gives way to it there.
+ * The app, already drawn under the splash, grows into place from a little smaller as the cloud opens.
  */
-export function launchSkyTones(bg: string, dark: boolean, dusk = false): string[] {
-  if (dusk) {
-    const [deep, light] = dark ? ["#4a40a8", "#7b6fe0"] : ["#c9c0ff", "#aaa6f5"];
-    return dark
-      ? [bg, mixHex(bg, deep, 0.14), mixHex(bg, deep, 0.3), mixHex(bg, deep, 0.48), mixHex(bg, light, 0.66)]
-      : [bg, mixHex(bg, deep, 0.22), mixHex(bg, deep, 0.48), mixHex(bg, deep, 0.78), deep, light];
-  }
-  if (dark)
-    return [
-      bg,
-      mixHex(bg, "#2b74e6", 0.14),
-      mixHex(bg, "#2b74e6", 0.3),
-      mixHex(bg, "#2b74e6", 0.48),
-      mixHex(bg, "#4b93ff", 0.66),
-    ];
-  return [
-    bg,
-    mixHex(bg, "#a6cfff", 0.22),
-    mixHex(bg, "#a6cfff", 0.48),
-    mixHex(bg, "#a6cfff", 0.78),
-    "#a6cfff",
-    "#78b4ff",
-  ];
+export const EXIT = {
+  close: 0.16,
+  openAt: 0.18,
+  open: 0.44,
+  landAt: 0.1,
+  land: 0.48,
+  fade: 0.07,
+  appFrom: 0.97,
+} as const;
+
+/** From leaving until the app alone shows. */
+export const EXIT_TOTAL = EXIT.openAt + EXIT.open;
+
+/** How closed the last cloud is `e` seconds after leaving (0 → 1). */
+export function exitClose(e: number): number {
+  "worklet";
+  return clamp01(e / EXIT.close);
+}
+
+/** How open it is on the app (0 → 1, fast at first). */
+export function exitOpen(e: number): number {
+  "worklet";
+  return outCubic((e - EXIT.openAt) / EXIT.open);
+}
+
+/** How far the agent is on its way down to its face (0 → 1). */
+export function landing(e: number): number {
+  "worklet";
+  return inOutCubic((e - EXIT.landAt) / EXIT.land);
+}
+
+/** The agent's own opacity as it lands: it gives way to the face over the last `EXIT.fade`. */
+export function flyerFade(e: number): number {
+  "worklet";
+  const end = EXIT.landAt + EXIT.land;
+  return 1 - clamp01((e - (end - EXIT.fade)) / EXIT.fade);
+}
+
+/**
+ * What the last cloud shows at a cell `d` from the screen's middle (0 there, 1 at a corner) with its Bayer threshold
+ * `b`, as the shader decides (./dive-shader.ts): "sky" (not closed there yet), "cloud", or "app" (opened on it).
+ */
+export function exitCell(d: number, b: number, close: number, open: number): "sky" | "cloud" | "app" {
+  if (open > 0 && d < open * 1.25 - b * 0.25) return "app";
+  if (open > 0 || d * 0.5 + 0.5 > 1 - close + b * 0.35) return "cloud";
+  return "sky";
 }

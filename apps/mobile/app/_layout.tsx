@@ -252,9 +252,10 @@ function Gate() {
   return (
     // The native bars (headers, back button tint, interface style) read React Navigation's theme: ours.
     <NavigationThemeProvider value={navigationTheme}>
-      <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+      {/* Light over the launch's sky, then the theme's. */}
+      <StatusBar style={launching || scheme === "dark" ? "light" : "dark"} />
       {/* Under the suspended screen or the waiting splash the app stays mounted, out of screen readers' reach. */}
-      {/* It settles from a little larger as the launch splash's ring opens on it (`useLaunchSettle`). */}
+      {/* It grows into place as the launch's last cloud opens on it (`useLaunchSettle`). */}
       <Animated.View
         style={[{ flex: 1 }, settleStyle]}
         accessibilityElementsHidden={covered}

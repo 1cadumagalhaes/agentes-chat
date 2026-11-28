@@ -6,6 +6,7 @@ import { Text } from "@/ui";
 import { router } from "@/ui/navigation";
 import type { ConversationRow } from "../chats/logic";
 import { useChatOpener } from "../chats/split";
+import { LaunchSeat } from "../launch/LaunchSeat";
 import { chatHref } from "../links/logic";
 import { AgentFace } from "../shared/Face";
 import { useSurface } from "../shared/parts";
@@ -52,7 +53,10 @@ export function RightHandAsk({
       accessibilityHint={theirs ? invite : undefined}
       style={({ pressed }) => [styles.field, surface, pressed && styles.pressed]}
     >
-      <AgentFace agentId={row.with.id} size={FACE} mode={faceMode} />
+      {/* Where the launch's dive lands: the agent flying in is this face. */}
+      <LaunchSeat agentId={row.with.id}>
+        <AgentFace agentId={row.with.id} size={FACE} mode={faceMode} />
+      </LaunchSeat>
       <Text variant="body" tone={theirs ? "ink" : "faint"} numberOfLines={1} style={styles.grow}>
         {words}
       </Text>

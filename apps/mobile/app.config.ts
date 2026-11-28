@@ -209,13 +209,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       "expo-splash-screen",
       {
-        // The first frame of the animated splash (src/features/launch): same image, size and background as
-        // the app (white in light), so the hand-over doesn't show. Keep LOGO in launch/logic.ts in step.
-        image: "./assets/images/splash-icon.png",
+        // The first frame of the launch's dive (src/features/launch): the sky's color alone, no agent (the dive flies
+        // with the workspace's own, which this image can't know). Keep NATIVE_SKY in launch/logic.ts in step.
+        image: "./assets/images/splash-sky.png",
         imageWidth: 120,
         resizeMode: "contain",
-        backgroundColor: "#ffffff",
-        dark: { image: "./assets/images/splash-icon.png", backgroundColor: "#0f0f0e" },
+        backgroundColor: "#5a9dff",
+        dark: { image: "./assets/images/splash-sky.png", backgroundColor: "#174496" },
       },
     ],
     [
