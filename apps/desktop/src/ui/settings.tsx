@@ -12,14 +12,23 @@ export const hintFor = (t: TFunction, label: string, text: ReactNode): Hint => (
 });
 
 /**
+ * Inside a page whose fixed head already names the section (the Settings dialog, ADR 0265 §6): a section's heading
+ * keeps its line and its actions, not a second title.
+ */
+export const TitleInHead = createContext(false);
+
+/**
  * A section's heading: title in the display face (the site's semibold), at most one line under it, its actions on the right as one line of
- * actions (`ac-acts`), on the lead's last line.
+ * actions (`ac-acts`), on the lead's last line. Under a head that names the section (`TitleInHead`), only the line and
+ * the actions.
  */
 export function PrefHead({ title, lead, action }: { title: string; lead?: ReactNode; action?: ReactNode }) {
+  const inHead = useContext(TitleInHead);
+  if (inHead && !lead && !action) return null;
   return (
     <div className="dk-phead">
       <div>
-        <h2>{title}</h2>
+        {!inHead && <h2>{title}</h2>}
         {lead && <p className="dk-lead">{lead}</p>}
       </div>
       {action && <span className="dk-phead__acts ac-acts">{action}</span>}

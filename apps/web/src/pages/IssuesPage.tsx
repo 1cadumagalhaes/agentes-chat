@@ -56,6 +56,7 @@ import {
   MenuSeparator,
   PageHeader,
   Refreshing,
+  ScrollArea,
   SearchField,
   Toolbar,
   WorkSweep,
@@ -880,7 +881,11 @@ function StalledDialog({
       closeLabel={t("common.close")}
       width={560}
     >
-      <section className="ac-dialog__list issues-stalled__list" aria-label={t("issues.now.stalledTitle")}>
+      <ScrollArea
+        as="section"
+        className="ac-dialog__list issues-stalled__list"
+        aria-label={t("issues.now.stalledTitle")}
+      >
         {groups.map((g) => (
           <div key={g.agent.id} className="issues-stalled__group">
             <h3 className="issues-stalled__grouphead">
@@ -923,7 +928,7 @@ function StalledDialog({
             })}
           </div>
         ))}
-      </section>
+      </ScrollArea>
       <DialogFooter bar>
         {left.length > 0 ? (
           <Button

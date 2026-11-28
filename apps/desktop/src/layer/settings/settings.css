@@ -1,6 +1,7 @@
 /*
  * Settings › This computer on the app layer (ADR 0265 §6): a dialog in the sheets' card (`SheetFrame`), the section
- * list (the desktop's `.dk-pnav` buttons) beside the page, one size for every section, smaller with the window. Inside
+ * list (the desktop's `.dk-pnav` buttons) beside the page, one size for every section, smaller with the window. The
+ * page keeps a fixed head (the section's name and ×) and scrolls under it, fading at its ends (`ScrollArea`). Inside
  * it one surface: the groups lose their card and the icons their tile. Every row's picture sits in one 32 px slot
  * (`LeadSlot`), so its words start 44 px in, and what is said or done under a row starts there too. States are words
  * in their colour, never pills.
@@ -17,10 +18,10 @@
   /* Proportional figures in words; times and counts ask for tabular ones themselves. */
   font-feature-settings: normal;
 }
-/* The list's title on the section title's line: 22 px in a 28 px line, 2 px down, meets the 28 px title's baseline. */
+/* The list's title on the head's line: both 22 px in a 28 px line, 26 px down from the card's top. */
 .dk-sx .dk-sx__nav {
   background: none;
-  padding: 32px 12px 16px;
+  padding: 24px 12px 16px;
 }
 .dk-sx__title {
   margin: 0;
@@ -37,18 +38,61 @@
   background: var(--plate);
   box-shadow: none;
 }
-/* The page: 48 px on both sides; the × sits in the right one, centred on the section title's line. */
+/* The page: a fixed head over a column that scrolls, 48 px in on both sides. */
+.dk-sx__page {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* The head: the section's name on the list title's line, × at its end, its ink on the page's right edge. */
+.dk-sx__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 26px 48px 14px;
+}
+.dk-sx__name {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight, 300);
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* × as a dialog head's: the glyph's own air reaches past the edge, so its ink ends on it; it brightens under the
+   pointer, with no plate. */
+.dk-sx__close {
+  flex: none;
+}
+.dk-sx__close > .ac-btn--glyph {
+  --glyph-air: calc(var(--control-icon-sm, 20px) * 5.2 / 20);
+  color: var(--muted);
+}
+.dk-sx__close > .ac-btn--glyph:hover {
+  color: var(--ink);
+}
+.dk-sx__close > .ac-btn--glyph:hover::before {
+  background: transparent;
+}
+/* What scrolls fades 32 px under the head and over the card's foot. */
 .dk-sx__body {
+  flex: 1;
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
-  padding: 32px 48px;
+  padding: 4px 48px 32px;
+  --ac-fade: 32px;
 }
-.dk-sx__close {
-  position: absolute;
-  top: 32px;
-  right: 16px;
-  z-index: 3;
+/* Under the head a section's heading is only its line (`TitleInHead`): it starts the page. */
+.dk-sx .dk-phead .dk-lead:first-child {
+  margin-top: 0;
 }
 .dk-sx__label {
   min-width: 0;
@@ -311,13 +355,12 @@
     grid-template-columns: 184px minmax(0, 1fr);
   }
   .dk-sx .dk-sx__nav {
-    padding-top: 24px;
+    padding-top: 20px;
   }
-  /* The × keeps its column on the right. */
+  .dk-sx__bar {
+    padding: 22px 24px 12px;
+  }
   .dk-sx__body {
-    padding: 24px 48px 24px 24px;
-  }
-  .dk-sx__close {
-    top: 24px;
+    padding: 4px 24px 24px;
   }
 }

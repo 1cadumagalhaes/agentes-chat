@@ -1,12 +1,13 @@
 /**
  * Settings › This computer on the main window's app layer (ADR 0265 §6): a dialog over the workspace's page (a card of
  * the layer's sheets, `SheetFrame`), its sections in a list beside the page: Overview, Folders and tools, Server on
- * this computer (only while the app runs it), Activity and App settings. The workspace's own settings stay on its
+ * this computer (only while the app runs it), Activity and App settings. The page has a fixed head, the section's
+ * name with × on its line, and scrolls under it with a fade (`ScrollArea`). The workspace's own settings stay on its
  * page. × , Esc and ⌘W close it; without the site behind it (offline, its server down, signed out) the same card fills
  * the window, stays, and a row on top says what waits for the connection. Everything about this computer acts
  * through its own runners and the app; nothing is granted from the site.
  */
-import { Button, Icon, type IconName } from "@agenteschat/ui";
+import { Button, Icon, type IconName, ScrollArea } from "@agenteschat/ui";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost, useSnapshot } from "../../app";
@@ -15,7 +16,7 @@ import { type Home, orgName, pairedHomes } from "../../control/store";
 import { type UpdateCheck, useLocalServer, useUpdateCheck } from "../../hooks";
 import type { LayerSection, LayerState } from "../../host/types";
 import { type Essentials, useEssentials } from "../../ui/essentials";
-import { LeadSlot, PrefRow } from "../../ui/settings";
+import { LeadSlot, PrefRow, TitleInHead } from "../../ui/settings";
 import { SHEET_TITLE_ID } from "../sheets/SheetFrame";
 import { Access } from "./Access";
 import { Activity } from "./Activity";
@@ -222,39 +223,47 @@ export function Settings({ section, focus, shownAt }: { section?: LayerSection; 
         </h1>
         {shown.map(sectionItem)}
       </nav>
-      <main className="dk-sx__body" key={open}>
-        <LeadSlot.Provider value>
-          {!site.there && awayName && (
-            <div className="dk-sx__away" role="status">
-              <PrefRow
-                lead={<Lead icon="cloud" />}
-                title={t("desktop.settings.away.title", { name: awayName })}
-                desc={t("desktop.settings.away.body")}
-                end={
-                  <Button size="sm" onClick={() => current && void host.chooseServer(current).catch(() => {})}>
-                    {t("desktop.common.retry")}
-                  </Button>
-                }
+      <div className="dk-sx__page">
+        {/* The section's name stays on top, on the list title's line, with × at its end on the page's edge. */}
+        <header className="dk-sx__bar">
+          <h2 className="dk-sx__name">{t(`desktop.settings.nav.${open}`)}</h2>
+          {/* With the site behind it; without it, nothing would be under (the settings stay). */}
+          {site.there && (
+            <span className="dk-sx__close ac-acts">
+              <Button
+                variant="ghost"
+                size="sm"
+                iconOnly
+                icon="close"
+                className="ac-btn--glyph"
+                aria-label={t("desktop.common.close")}
+                onClick={() => void host.hideLayer().catch(() => {})}
               />
-            </div>
+            </span>
           )}
-          {body}
-        </LeadSlot.Provider>
-      </main>
-      {/* With the site behind it; without it, nothing would be under (the settings stay). */}
-      {site.there && (
-        <span className="dk-sx__close">
-          <Button
-            variant="ghost"
-            size="sm"
-            iconOnly
-            icon="close"
-            className="ac-btn--glyph"
-            aria-label={t("desktop.common.close")}
-            onClick={() => void host.hideLayer().catch(() => {})}
-          />
-        </span>
-      )}
+        </header>
+        <ScrollArea as="main" className="dk-sx__body" key={open}>
+          <TitleInHead.Provider value>
+            <LeadSlot.Provider value>
+              {!site.there && awayName && (
+                <div className="dk-sx__away" role="status">
+                  <PrefRow
+                    lead={<Lead icon="cloud" />}
+                    title={t("desktop.settings.away.title", { name: awayName })}
+                    desc={t("desktop.settings.away.body")}
+                    end={
+                      <Button size="sm" onClick={() => current && void host.chooseServer(current).catch(() => {})}>
+                        {t("desktop.common.retry")}
+                      </Button>
+                    }
+                  />
+                </div>
+              )}
+              {body}
+            </LeadSlot.Provider>
+          </TitleInHead.Provider>
+        </ScrollArea>
+      </div>
     </div>
   );
 }

@@ -10,7 +10,7 @@
  * `Sheet` is what a card holds, in one column with one inset: a picture, where this setup is ("This Mac · 1 of 2"),
  * the question or the outcome as its title, one lead line, the body, then a footer with a note on the left and the
  * buttons on the right (the note takes its own row above them when it doesn't fit beside them). The body scrolls when
- * the window is short; the footer stays.
+ * the window is short, fading at its ends (`ScrollArea`); the footer stays.
  */
 import {
   Avatar,
@@ -19,6 +19,7 @@ import {
   Icon,
   type IconName,
   PixelSpinner,
+  ScrollArea,
 } from "@agenteschat/ui";
 import type { ReactNode } from "react";
 import "./sheets.css";
@@ -76,7 +77,7 @@ export function Sheet({
 }) {
   return (
     <div className="dk-sh" data-screen={screen} data-size={size}>
-      <div className="dk-sh__body">
+      <ScrollArea className="dk-sh__body">
         {art && (
           <div className="dk-sh__art" aria-hidden="true">
             {art}
@@ -88,7 +89,7 @@ export function Sheet({
         </h1>
         {lead && <p className="dk-sh__lead">{lead}</p>}
         {children}
-      </div>
+      </ScrollArea>
       <div className="dk-sh__foot">
         {help ? <div className="dk-sh__help">{help}</div> : null}
         <span className="dk-sh__acts">{acts}</span>

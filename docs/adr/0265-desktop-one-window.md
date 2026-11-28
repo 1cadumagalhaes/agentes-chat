@@ -114,6 +114,8 @@ cover, General, Servers and Updates, and some of it can be skipped once and neve
   for Updates; the list of servers is the site's workspace switcher (ADR 0154) and Add in the Overview.
 - They open as a dialog over the site: a card with the sections in a list beside the page, the site dimmed behind it,
   closed with ×, Esc or Cmd+W back where the person was. Inside it one surface: groups without a card, icons without a tile.
+  The page keeps a fixed head, the open section's name on the list title's line with × at its end, and scrolls under it,
+  fading at its ends as every dialog's body does (`ScrollArea` in `packages/ui`).
 - The dialog holds This Mac alone. The workspace's own settings stay on its page, whose list has a This Mac group that
   opens the dialog on that section; the dialog leads to the workspace's settings only where one of its rows needs it
   (inviting people to the server here), by the workspace in the page's address.

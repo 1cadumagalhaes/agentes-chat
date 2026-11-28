@@ -171,7 +171,9 @@ describe("Settings › This computer: its sections", () => {
         expect(buttonIn(el, "People")).toBeUndefined();
         // No line about the connection: the page is there.
         expect(el.querySelector(".dk-sx__away")).toBeNull();
-        const close = el.querySelector<HTMLButtonElement>(".dk-sx__close button");
+        // The page's fixed head: the open section's name, × at its end.
+        expect(el.querySelector(".dk-sx__bar .dk-sx__name")?.textContent).toBe("Overview");
+        const close = el.querySelector<HTMLButtonElement>(".dk-sx__bar .dk-sx__close button");
         expect(close?.getAttribute("aria-label")).toBe("Close");
         await act(async () => close?.click());
         expect(host.layer.route).toBeNull();
@@ -371,7 +373,9 @@ describe("Settings › This computer › Server on this computer", () => {
       <Settings section="server" />,
       (el) => el.querySelector(".dk-phead .dk-sx__ok") && el.querySelector('.dk-phead button[aria-label="More"]'),
       async (el) => {
-        expect(el.querySelector(".dk-phead h2")?.textContent).toBe("agentes.chat on this Mac");
+        // The fixed head names the section; its heading under it is only the line and the buttons.
+        expect(el.querySelector(".dk-sx__bar .dk-sx__name")?.textContent).toBe("Server on this Mac");
+        expect(el.querySelector(".dk-phead h2")).toBeNull();
         expect(el.querySelector(".dk-phead .dk-lead")?.textContent).toBe("Running · only on this Mac");
         expect(el.querySelector(".dk-phead .ac-btn")?.textContent).toBe("Restart");
         // "Only on this Mac" said once: as the row's title, its line says what it means.
