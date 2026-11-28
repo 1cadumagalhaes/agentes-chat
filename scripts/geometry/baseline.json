@@ -476,6 +476,7 @@
   "touch@1280 span.ac-token__note + button.ac-token__remove in span.ac-token",
   "touch@1280 span.ac-token__note + button.ac-token__remove in span.ac-token at div.ac-dialog__body.invite-dialog",
   "touch@1280 span.agp-inplace__prefix + input in span.agp-inplace__field",
+  "touch@1280 span.issue-table__name + svg.ac-icon in button.issue-table__sort",
   "touch@1280 span.mi-head__dot + a.mi-quiet in span.mi-head__part",
   "touch@1280 svg.ac-logo__mark + span in span.ac-logo at span.onb__brand",
   "touch@320 a.active + span in div.wiki-crumbs",

@@ -275,8 +275,8 @@ describe("Configurações do workspace", () => {
     await click(within(tools).getByRole("button", { name: "Cancelar" }));
     await settle(2);
     // In the store it now reads as connected; back in Settings it's on the list.
-    expect(within(document.querySelector(".store") as HTMLElement).getByText("Conectado")).toBeTruthy();
-    await click(screen().getByRole("link", { name: "Configurações" }));
+    expect(within(store).getByText("Conectado")).toBeTruthy();
+    await click(within(store).getByRole("link", { name: "Configurações" }));
     await settle(6);
     expect(connectedNames()).toContain("Sentry");
   });
