@@ -2320,6 +2320,8 @@
     "missionsWaiting_one": "{{count}} Mission wartet auf dich",
     "missionsWaiting_other": "{{count}} Missionen warten auf dich",
     "threads": "Threads",
+    "resizeSidebar": "Breite der Seitenleiste",
+    "resizeSidebarHint": "Zieh, um die Breite zu ändern. Doppelklick stellt die Standardbreite wieder her.",
     "routines": "Routinen",
     "team": "Team",
     "dashboards": "Dashboards",
@@ -2431,7 +2433,8 @@
     "invited": "Einladung gesendet",
     "invitedTip": "{{email}} hat die Einladung noch nicht angenommen",
     "agentTag": "KI",
-    "agentTip": "KI-Agent"
+    "agentTip": "KI-Agent",
+    "noMessages": "Noch keine Nachrichten"
   },
   "sidebarColumn": {
     "label": "Werkzeuge",
@@ -18503,6 +18506,10 @@
         "textMd": "Standard",
         "textLg": "Groß",
         "textXl": "Größer",
+        "list": "Liste der Unterhaltungen",
+        "listHelp": "Wie Personen und Agenten in der Seitenleiste erscheinen: mit der letzten Nachricht unter dem Namen oder in einer Zeile",
+        "list_detailed": "Ausführlich",
+        "list_compact": "Kompakt",
         "sample": {
           "ask": "Wie viele fehlen noch?",
           "answer": "Noch 14. Soll ich Bescheid geben?",

@@ -2243,6 +2243,8 @@
     "issues": "任务",
     "missionsWaiting_other": "{{count}} 个专项任务在等你",
     "threads": "话题",
+    "resizeSidebar": "侧边栏宽度",
+    "resizeSidebarHint": "拖动以调整宽度。双击恢复默认宽度。",
     "routines": "例行工作",
     "team": "团队",
     "dashboards": "仪表盘",
@@ -2346,7 +2348,8 @@
     "invited": "已发送邀请",
     "invitedTip": "{{email}} 尚未接受邀请",
     "agentTag": "AI",
-    "agentTip": "AI 智能体"
+    "agentTip": "AI 智能体",
+    "noMessages": "还没有消息"
   },
   "sidebarColumn": {
     "label": "工具",
@@ -17934,6 +17937,10 @@
         "textMd": "默认",
         "textLg": "大",
         "textXl": "更大",
+        "list": "对话列表",
+        "listHelp": "人员和智能体在侧边栏中的显示方式：在名称下方显示最后一条消息，或只占一行",
+        "list_detailed": "详细",
+        "list_compact": "紧凑",
         "sample": {
           "ask": "还剩多少？",
           "answer": "还剩 14 个。要通知吗？",

@@ -2477,6 +2477,8 @@
     "missionsWaiting_many": "{{count}} misji czeka na ciebie",
     "missionsWaiting_other": "{{count}} misje czekają na ciebie",
     "threads": "Wątki",
+    "resizeSidebar": "Szerokość paska bocznego",
+    "resizeSidebarHint": "Przeciągnij, aby zmienić szerokość. Kliknij dwukrotnie, aby wrócić do domyślnej szerokości.",
     "routines": "Rutyny",
     "team": "Zespół",
     "dashboards": "Dashboardy",
@@ -2604,7 +2606,8 @@
     "invited": "Zaproszenie wysłane",
     "invitedTip": "{{email}} jeszcze nie przyjął zaproszenia",
     "agentTag": "AI",
-    "agentTip": "Agent AI"
+    "agentTip": "Agent AI",
+    "noMessages": "Nie ma jeszcze wiadomości"
   },
   "sidebarColumn": {
     "label": "Narzędzia",
@@ -19696,6 +19699,10 @@
         "textMd": "Domyślny",
         "textLg": "Duży",
         "textXl": "Większy",
+        "list": "Lista rozmów",
+        "listHelp": "Jak osoby i agenci wyglądają na pasku bocznym: z ostatnią wiadomością pod nazwą albo w jednym wierszu",
+        "list_detailed": "Szczegółowa",
+        "list_compact": "Kompaktowa",
         "sample": {
           "ask": "Ile jeszcze zostało?",
           "answer": "Zostało 14. Dać znać?",

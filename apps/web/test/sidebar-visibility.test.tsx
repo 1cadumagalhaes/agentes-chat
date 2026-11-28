@@ -228,7 +228,9 @@ describe("an agent's row", () => {
     await go(state);
     const row = nav().querySelector(`[data-agent-row="${ADA_ID}"] .sidebar__item`);
     expect(row?.querySelector(":scope > .sidebar__item-label")?.textContent).toBe("Ada");
-    expect(row?.querySelector(":scope > .sidebar__kind")?.textContent).toBe("IA");
+    expect(row?.querySelector(":scope > .sidebar__kind")?.textContent).toBe(
+      "Assistente de e-mails e agenda da diretoria",
+    );
     expect(row?.querySelector(".sidebar__item-role")).toBeNull();
     expect(row?.getAttribute("title")).toContain("Assistente de e-mails e agenda da diretoria");
     // Nothing at the row's end shares the name's line with the role: only the lock.

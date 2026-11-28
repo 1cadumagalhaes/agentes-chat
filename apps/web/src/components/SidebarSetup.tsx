@@ -176,8 +176,11 @@ export function SidebarSetupDialog({ open, onClose }: { open: boolean; onClose: 
   const save = useSetSidebarItem(org.id, personal);
   const sections = useSectionOrder(org.id, personal);
   const tools = useToolOrder(org.id, personal);
-  // Code only where it has anything for me (ADR 0215 §12); the arrows move a tool past its shown neighbour.
-  const shown = offeredTools(tools.order, useOverview(org.id).data?.code, items);
+  // Code only where it has anything for me (ADR 0215 §12); the arrows move a tool past its shown neighbour. A team's
+  // inbox is the first row of its list, never moved: only the column's tools are placed here.
+  const shown = offeredTools(tools.order, useOverview(org.id).data?.code, items).filter(
+    (id) => personal || id !== "waiting",
+  );
   // What another device changed since this one loaded shows as the dialog opens.
   useEffect(() => {
     if (open) void refetch();

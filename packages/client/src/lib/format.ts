@@ -130,6 +130,18 @@ export const formatShortDate = (locale: string, iso: string, year = false) =>
     )
     .join("");
 
+/**
+ * When a conversation last moved, as a list of conversations says it (the phone's home and the web's sidebar): the
+ * clock today, "Ontem", the short weekday this week ("seg"), then the date ("12 out", with the year another year).
+ */
+export function listTime(t: TFunction, locale: string, iso: string, now = new Date()) {
+  const days = daysBetween(iso, now);
+  if (days <= 0) return formatTime(locale, iso);
+  if (days === 1) return t("common.yesterday");
+  if (days < 7) return dateFormat(locale, { weekday: "short" }).format(new Date(iso)).replace(/\.$/, "");
+  return formatShortDate(locale, iso, new Date(iso).getFullYear() !== now.getFullYear());
+}
+
 /** "outubro" */
 export const formatMonth = (locale: string, date: Date) => dateFormat(locale, { month: "long" }).format(date);
 
