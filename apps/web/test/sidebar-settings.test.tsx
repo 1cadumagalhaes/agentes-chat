@@ -74,3 +74,68 @@ describe("Settings at the tool column's foot (ADR 0260, ADR 0265 §6)", () => {
     expect(within(menu).queryByRole("button", { name: /^Este Mac/ })).toBeNull();
   });
 });
+
+describe("A personal workspace's search and settings (ADR 0159)", () => {
+  const personal = () => {
+    const state = seedState();
+    const org = state.me?.organizations[0];
+    if (org) org.mode = "personal";
+    state.authConfig = { ...state.authConfig, feedback: true };
+    return state;
+  };
+  const open = async () => {
+    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(personal()) });
+    await settle(8);
+  };
+
+  test("a search field over the list, its first row the inbox, opens Go to…", async () => {
+    await open();
+    const find = within(nav()).getByRole("button", { name: "Buscar" });
+    expect(find.getAttribute("aria-keyshortcuts")).toBe("Control+K Meta+K");
+    // Right over the list, whose first row is the inbox.
+    expect(find.nextElementSibling?.classList.contains("sidebar__scroll")).toBe(true);
+    const first = nav().querySelector(".sidebar__scroll a.sidebar__item");
+    expect(first?.getAttribute("href")).toBe(`/org/${ORG_ID}/notifications`);
+    let opened = 0;
+    const count = () => opened++;
+    window.addEventListener("agentes:palette", count);
+    await act(async () => fireEvent.click(find));
+    window.removeEventListener("agentes:palette", count);
+    expect(opened).toBe(1);
+  });
+
+  test("Settings is a row right over Enviar feedback; in a browser it opens the settings", async () => {
+    await open();
+    const row = nav().querySelector<HTMLElement>(".sidebar__settings-row .sidebar__item");
+    expect(row?.tagName).toBe("A");
+    expect(row?.textContent).toBe("Configurações");
+    expect(row?.getAttribute("href")).toBe(`/org/${ORG_ID}/settings`);
+    expect(row?.closest(".sidebar__settings-row")?.nextElementSibling?.classList.contains("sidebar__feedback")).toBe(
+      true,
+    );
+  });
+
+  test("in the desktop app the row's menu has the settings, with the person's words, and this Mac's", async () => {
+    const asked: Record<string, unknown>[] = [];
+    win().__agentesDesktop = { version: "0.20.0", settings: 1 };
+    win().__TAURI_INTERNALS__ = {
+      invoke: async (cmd: string, args: { request?: Record<string, unknown> }) => {
+        if (cmd === "this_mac" && args?.request) asked.push(args.request);
+        if (args?.request?.kind === "status") return { orgs: [], local: false };
+        if (args?.request?.kind === "thisMacHealth") return { needs: 0, server: false };
+        return {};
+      },
+    };
+    await open();
+    const row = nav().querySelector<HTMLElement>(".sidebar__settings-row .sidebar__item");
+    expect(row?.tagName).toBe("BUTTON");
+    await act(async () => fireEvent.click(row as HTMLElement));
+    await settle(4);
+    const menu = screen().getByRole("dialog", { name: "Configurações" });
+    const settings = within(menu).getByRole("link", { name: /^Configurações/ });
+    expect(settings.textContent).toContain("Sua conta, agentes, conectores e o plano.");
+    await act(async () => fireEvent.click(within(menu).getByRole("button", { name: /^Este Mac/ })));
+    await settle(4);
+    expect(asked).toContainEqual({ kind: "settings" });
+  });
+});

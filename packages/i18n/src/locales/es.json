@@ -2527,6 +2527,8 @@
     "settings": "Configuración",
     "settingsWorkspace": "Configuración de {{org}}",
     "settingsWorkspaceDesc": "Personas, agentes, conectores y el plan.",
+    "settingsPersonalDesc": "Tu cuenta, agentes, conectores y el plan.",
+    "find": "Buscar",
     "settingsServer": "Este servidor",
     "settingsDevice": "Esta {{device}}",
     "settingsDeviceDesc": "Carpetas, herramientas y la app.",

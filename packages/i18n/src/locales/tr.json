@@ -2441,6 +2441,8 @@
     "settings": "Ayarlar",
     "settingsWorkspace": "{{org}} ayarları",
     "settingsWorkspaceDesc": "Kişiler, ajanlar, bağlayıcılar ve plan.",
+    "settingsPersonalDesc": "Hesabın, ajanlar, bağlayıcılar ve plan.",
+    "find": "Ara",
     "settingsServer": "Bu sunucu",
     "settingsDevice": "Bu {{device}}",
     "settingsDeviceDesc": "Klasörler, araçlar ve uygulama.",

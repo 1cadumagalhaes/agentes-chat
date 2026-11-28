@@ -2356,6 +2356,8 @@
     "settings": "设置",
     "settingsWorkspace": "{{org}} 的设置",
     "settingsWorkspaceDesc": "成员、智能体、连接器和套餐。",
+    "settingsPersonalDesc": "你的账户、智能体、连接器和套餐。",
+    "find": "搜索",
     "settingsServer": "这台服务器",
     "settingsDevice": "这台{{device}}",
     "settingsDeviceDesc": "文件夹、工具和应用。",

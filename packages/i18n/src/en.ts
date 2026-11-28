@@ -2620,6 +2620,8 @@ export const en = {
     settings: "Settings",
     settingsWorkspace: "{{org}} settings",
     settingsWorkspaceDesc: "People, agents, connectors and the plan.",
+    settingsPersonalDesc: "Your account, agents, connectors and the plan.",
+    find: "Search",
     /** Only where the page is the server the app runs on this computer; elsewhere "This {{device}}". */
     settingsServer: "This server",
     settingsDevice: "This {{device}}",

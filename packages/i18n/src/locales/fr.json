@@ -2528,6 +2528,8 @@
     "settings": "Paramètres",
     "settingsWorkspace": "Paramètres de {{org}}",
     "settingsWorkspaceDesc": "Personnes, agents, connecteurs et l'abonnement.",
+    "settingsPersonalDesc": "Votre compte, les agents, les connecteurs et l’offre.",
+    "find": "Rechercher",
     "settingsServer": "Ce serveur",
     "settingsDevice": "Ce {{device}}",
     "settingsDeviceDesc": "Dossiers, outils et l'app.",

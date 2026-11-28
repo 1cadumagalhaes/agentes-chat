@@ -874,6 +874,8 @@ export function Sidebar() {
           </div>
         )}
       </div>
+      {/* A personal workspace's search, over the list; the rail keeps ⌘K and More's Go to…. */}
+      {personal && !rail && <SidebarFind />}
 
       {/* A right click on the space between the rows (not on a row or a header, which have their own) opens the
           sidebar's menu; a link with no menu of its own (a tool) keeps the browser's. */}
@@ -906,6 +908,12 @@ export function Sidebar() {
 
       {/* Beta: the way to the feedback form, a row of its own at the bottom, where this server takes it. Not beside
           the person's name, which it would leave no room for; the rail has no room for a row's words. */}
+      {/* A personal workspace's settings, a row over Enviar feedback; on the rail, the person's menu has them. */}
+      {personal && !rail && (
+        <div className="sidebar__settings-row">
+          <SettingsEntry row />
+        </div>
+      )}
       {!rail && <FeedbackMark />}
       {/* No foot in a personal workspace (ADR 0159): the person, the bell and the collapse are on top. */}
       {!personal && (
@@ -960,7 +968,7 @@ export function Sidebar() {
             <MoreTools items={inMore} row={toolTile} countOf={countOf} onCustomize={() => setCustomizing(true)} tile />
             <span className="sidebar__col-gap" />
             <AgoraButton className="sidebar__agora" align="end" />
-            <SettingsTile />
+            <SettingsEntry />
             <Button {...collapseProps} className="sidebar__collapse" />
           </div>
           <div className="sidebar__main">{main}</div>
@@ -2869,27 +2877,34 @@ function WorkspaceMenuOptions({ onDone }: { onDone: () => void }) {
 }
 
 /**
- * Settings at the tool column's foot, under Agora (ADR 0260, ADR 0265 §6). In the desktop app a menu, as More's: the
- * workspace's settings, and this computer's in the app's own dialog, named "This server" where the page is the server
- * the app runs on this computer, "This Mac" elsewhere. In a browser there is no computer of the app's to set, so it
- * opens the workspace's settings straight away.
+ * Settings at the tool column's foot, under Agora, and in a personal workspace a row over Enviar feedback (ADR 0260,
+ * ADR 0159, ADR 0265 §6). In the desktop app a menu, as More's: the workspace's settings, and this computer's in the
+ * app's own dialog, named "This server" where the page is the server the app runs on this computer, "This Mac"
+ * elsewhere. In a browser there is no computer of the app's to set, so it opens the workspace's settings straight away.
  */
-function SettingsTile() {
+function SettingsEntry({ row = false }: { row?: boolean }) {
   const { t } = useTranslation();
   const { org } = useOrg();
+  const personal = isPersonal(org);
   const serverHere = useLocalServerHere();
   const [open, setOpen] = useState(false);
   const label = t("sidebarColumn.settings");
+  // A row shows its name; a tile has it in its tip.
+  const look = row
+    ? { className: "sidebar__item" }
+    : { className: "sidebar__tile sidebar__settings", "aria-label": label, title: label };
+  const face = row ? (
+    <>
+      <Icon name="cog" />
+      <span className="sidebar__item-label">{label}</span>
+    </>
+  ) : (
+    <Icon name="cog" />
+  );
   if (!desktopHasSettingsLayer())
     return (
-      <Link
-        to="/org/$orgId/settings"
-        params={{ orgId: org.id }}
-        className="sidebar__tile sidebar__settings"
-        aria-label={label}
-        title={label}
-      >
-        <Icon name="cog" />
+      <Link to="/org/$orgId/settings" params={{ orgId: org.id }} {...look}>
+        {face}
       </Link>
     );
   return (
@@ -2897,12 +2912,12 @@ function SettingsTile() {
       open={open}
       onOpenChange={setOpen}
       label={label}
-      side="right"
-      align="end"
+      side={row ? "top" : "right"}
+      align={row ? "start" : "end"}
       className="sidebar__more-menu"
       trigger={
-        <button type="button" className="sidebar__tile sidebar__settings" aria-label={label} title={label}>
-          <Icon name="cog" />
+        <button type="button" {...look}>
+          {face}
         </button>
       }
     >
@@ -2914,8 +2929,10 @@ function SettingsTile() {
       >
         <Icon name="settings" />
         <span className="ac-menu__label">
-          {t("sidebarColumn.settingsWorkspace", { org: org.name })}
-          <span className="ac-menu__desc">{t("sidebarColumn.settingsWorkspaceDesc")}</span>
+          {personal ? t("shell.settings") : t("sidebarColumn.settingsWorkspace", { org: org.name })}
+          <span className="ac-menu__desc">
+            {personal ? t("sidebarColumn.settingsPersonalDesc") : t("sidebarColumn.settingsWorkspaceDesc")}
+          </span>
         </span>
       </Link>
       <button
@@ -2933,5 +2950,29 @@ function SettingsTile() {
         </span>
       </button>
     </Popover>
+  );
+}
+
+/**
+ * A personal workspace's search (ADR 0159), under the person and over the list (the inbox first): the kit's search
+ * field, quiet on the sidebar, opening Go to… (⌘K), which finds conversations, agents and pages and searches the
+ * workspace. A button, so the typing happens in the palette's own field.
+ */
+function SidebarFind() {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      className="ac-searchfield ac-searchfield--sm sidebar__find"
+      aria-keyshortcuts="Control+K Meta+K"
+      onClick={openPalette}
+    >
+      <Icon name="search" size={16} className="ac-searchfield__icon" />
+      <span className="sidebar__find-text">{t("sidebarColumn.find")}</span>
+      <span className="ac-searchfield__hint sidebar__goto-keys" aria-hidden="true">
+        <Kbd>{modKey()}</Kbd>
+        <Kbd>K</Kbd>
+      </span>
+    </button>
   );
 }

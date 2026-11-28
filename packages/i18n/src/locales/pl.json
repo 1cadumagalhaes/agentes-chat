@@ -2614,6 +2614,8 @@
     "settings": "Ustawienia",
     "settingsWorkspace": "Ustawienia: {{org}}",
     "settingsWorkspaceDesc": "Osoby, agenci, konektory i plan.",
+    "settingsPersonalDesc": "Twoje konto, agenci, konektory i plan.",
+    "find": "Szukaj",
     "settingsServer": "Ten serwer",
     "settingsDevice": "Ten {{device}}",
     "settingsDeviceDesc": "Foldery, narzędzia i aplikacja.",

@@ -2356,6 +2356,8 @@
     "settings": "설정",
     "settingsWorkspace": "{{org}} 설정",
     "settingsWorkspaceDesc": "사람, 에이전트, 커넥터, 요금제.",
+    "settingsPersonalDesc": "내 계정, 에이전트, 커넥터, 요금제.",
+    "find": "검색",
     "settingsServer": "이 서버",
     "settingsDevice": "이 {{device}}",
     "settingsDeviceDesc": "폴더, 도구, 앱.",

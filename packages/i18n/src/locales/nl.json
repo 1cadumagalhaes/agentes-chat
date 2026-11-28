@@ -2441,6 +2441,8 @@
     "settings": "Instellingen",
     "settingsWorkspace": "Instellingen van {{org}}",
     "settingsWorkspaceDesc": "Mensen, agents, connectors en het abonnement.",
+    "settingsPersonalDesc": "Je account, agents, connectors en het abonnement.",
+    "find": "Zoeken",
     "settingsServer": "Deze server",
     "settingsDevice": "Deze {{device}}",
     "settingsDeviceDesc": "Mappen, tools en de app.",

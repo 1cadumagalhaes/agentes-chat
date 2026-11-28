@@ -2356,6 +2356,8 @@
     "settings": "Pengaturan",
     "settingsWorkspace": "Pengaturan {{org}}",
     "settingsWorkspaceDesc": "Orang, agen, konektor, dan paket.",
+    "settingsPersonalDesc": "Akun Anda, agen, konektor, dan paket.",
+    "find": "Cari",
     "settingsServer": "Server ini",
     "settingsDevice": "{{device}} ini",
     "settingsDeviceDesc": "Folder, alat, dan aplikasi.",

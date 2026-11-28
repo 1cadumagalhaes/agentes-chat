@@ -6068,6 +6068,12 @@
   "sidebarColumn.settingsWorkspaceDesc": {
     "value": "People, agents, connectors and the plan."
   },
+  "sidebarColumn.settingsPersonalDesc": {
+    "value": "Your account, agents, connectors and the plan."
+  },
+  "sidebarColumn.find": {
+    "value": "Search"
+  },
   "sidebarColumn.settingsServer": {
     "value": "This server"
   },

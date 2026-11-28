@@ -2356,6 +2356,8 @@
     "settings": "設定",
     "settingsWorkspace": "{{org}}の設定",
     "settingsWorkspaceDesc": "メンバー、エージェント、コネクタ、プラン。",
+    "settingsPersonalDesc": "アカウント、エージェント、コネクタ、プラン。",
+    "find": "検索",
     "settingsServer": "このサーバー",
     "settingsDevice": "この{{device}}",
     "settingsDeviceDesc": "フォルダ、ツール、アプリ。",

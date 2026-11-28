@@ -2528,6 +2528,8 @@
     "settings": "Impostazioni",
     "settingsWorkspace": "Impostazioni di {{org}}",
     "settingsWorkspaceDesc": "Persone, agenti, connettori e il piano.",
+    "settingsPersonalDesc": "Il tuo account, agenti, connettori e il piano.",
+    "find": "Cerca",
     "settingsServer": "Questo server",
     "settingsDevice": "Questo {{device}}",
     "settingsDeviceDesc": "Cartelle, strumenti e l'app.",

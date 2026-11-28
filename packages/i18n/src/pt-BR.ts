@@ -2511,6 +2511,8 @@ export const ptBR = {
     settings: "Configurações",
     settingsWorkspace: "Configurações de {{org}}",
     settingsWorkspaceDesc: "Pessoas, agentes, conectores e o plano.",
+    settingsPersonalDesc: "Sua conta, agentes, conectores e o plano.",
+    find: "Buscar",
     /** Só onde a página é o servidor que o app roda neste computador; nos outros, "Este {{device}}". */
     settingsServer: "Este servidor",
     settingsDevice: "Este {{device}}",

@@ -2614,6 +2614,8 @@
     "settings": "Настройки",
     "settingsWorkspace": "Настройки {{org}}",
     "settingsWorkspaceDesc": "Люди, агенты, коннекторы и тариф.",
+    "settingsPersonalDesc": "Ваш аккаунт, агенты, коннекторы и тариф.",
+    "find": "Поиск",
     "settingsServer": "Этот сервер",
     "settingsDevice": "Это устройство: {{device}}",
     "settingsDeviceDesc": "Папки, инструменты и приложение.",

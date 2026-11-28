@@ -2441,6 +2441,8 @@
     "settings": "Einstellungen",
     "settingsWorkspace": "Einstellungen von {{org}}",
     "settingsWorkspaceDesc": "Personen, Agenten, Konnektoren und der Tarif.",
+    "settingsPersonalDesc": "Dein Konto, Agenten, Konnektoren und der Tarif.",
+    "find": "Suchen",
     "settingsServer": "Dieser Server",
     "settingsDevice": "Dieser {{device}}",
     "settingsDeviceDesc": "Ordner, Werkzeuge und die App.",
