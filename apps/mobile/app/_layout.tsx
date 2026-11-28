@@ -40,6 +40,8 @@ import { newWorkspaceDone, newWorkspaceMade, newWorkspaceShown, useNewWorkspaceA
 import { enteringShown, firstRunMounted, joinFirstOf, suspendedOf } from "@/lib/org-choice";
 import { followScreens } from "@/lib/orientation";
 import { countStartupFrom, markReady } from "@/lib/perf";
+// Measuring builds only: a launch argument opens a link inside the app (`perf-bench`). Inert in store builds.
+import "@/lib/perf-bench";
 import { useServer } from "@/lib/server";
 import { snapshotStats } from "@/lib/snapshot";
 import { AppProviders } from "@/providers/AppProviders";

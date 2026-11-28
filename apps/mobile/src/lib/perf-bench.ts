@@ -1,4 +1,5 @@
-import { Linking } from "react-native";
+import { router } from "expo-router";
+import { Linking, Platform, Settings } from "react-native";
 
 /**
  * Builds made to measure the app (the iOS Simulator build in CI sets EXPO_PUBLIC_PERF_LOG; store builds never do) run
@@ -57,6 +58,33 @@ if (PERF_BENCH) {
   };
   void Linking.getInitialURL().then(note);
   Linking.addEventListener("url", ({ url }) => note(url));
+}
+
+/**
+ * A measuring build launched with `-perfOpen <app link>` (the Simulator's launch arguments land in the app's defaults,
+ * which `Settings` reads) opens that link a moment after launch, inside the app: a link opened from outside waits for a
+ * tap on the system's "Open with" question, and nobody is there to tap. A conversation's link with `bench=1` also asks
+ * for the scripted scroll.
+ */
+const LAUNCH_OPEN_DELAY_MS = 4000;
+if (PERF_BENCH && Platform.OS === "ios") {
+  let url: unknown = null;
+  try {
+    url = Settings.get("perfOpen");
+  } catch {
+    url = null;
+  }
+  if (typeof url === "string" && url.startsWith("agenteschat://")) {
+    const link = url;
+    if (link.includes("bench=1")) benchAsked = true;
+    setTimeout(() => {
+      try {
+        router.navigate(link.replace("agenteschat://", "/") as never);
+      } catch (error) {
+        logPerf("openFailed", String(error));
+      }
+    }, LAUNCH_OPEN_DELAY_MS);
+  }
 }
 
 /** A scrollable list as the bench drives it. */
