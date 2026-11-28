@@ -4,6 +4,7 @@ import { createAuthClient } from "better-auth/react";
 import { getRandomBytes } from "expo-crypto";
 import * as SecureStore from "expo-secure-store";
 import i18n from "i18next";
+import { useSyncExternalStore } from "react";
 import { SCHEME } from "@/config";
 import { createCookieCache } from "./cookie-cache";
 import { placeKey, prefixOf } from "./server";
@@ -134,6 +135,15 @@ export const cookieNow = (place: string = placeKey()): string | undefined => coo
 
 /** The last cookie read for a server (the WebSocket factory is synchronous). */
 export const lastCookie = (place: string = placeKey()) => cookies.now(place) ?? "";
+
+/**
+ * A place's cookie for what draws with it (people's photos, our server's pictures, voice clips), or undefined until it
+ * has been read: a launch now draws from the saved copy before the first request has read it, and a picture asked for
+ * without the session is refused and stays empty. Draws again when the cookie arrives or changes.
+ */
+export function useSessionCookie(place: string = placeKey()): string | undefined {
+  return useSyncExternalStore(cookies.subscribe, () => cookies.now(place));
+}
 
 /** Headers every app request carries (ADR 0035 §3: no `Origin`, the app header and the cookie). */
 export function appHeaders(currentCookie: string): Record<string, string> {

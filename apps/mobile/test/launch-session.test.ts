@@ -60,6 +60,27 @@ describe("the session cookie in memory", () => {
     expect(await cookies.get("p")).toBe("");
   });
 
+  test("what draws with the cookie hears when it arrives and when it changes, never for the same value", async () => {
+    let stored = "a=1";
+    const cookies = createCookieCache(async () => stored);
+    let told = 0;
+    const stop = cookies.subscribe(() => told++);
+    expect(cookies.now("p")).toBeUndefined();
+    await cookies.get("p");
+    expect(told).toBe(1);
+    await cookies.refresh("p");
+    expect(told).toBe(1);
+    stored = "a=2";
+    await cookies.refresh("p");
+    expect(told).toBe(2);
+    cookies.forget("p");
+    expect(told).toBe(3);
+    stop();
+    stored = "a=3";
+    await cookies.refresh("p");
+    expect(told).toBe(3);
+  });
+
   test("a storage that fails reads as no cookie", async () => {
     const cookies = createCookieCache(async () => {
       throw new Error("keychain");

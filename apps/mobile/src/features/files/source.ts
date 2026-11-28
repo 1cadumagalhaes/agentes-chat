@@ -7,7 +7,7 @@ import * as MediaLibrary from "expo-media-library";
 import * as Sharing from "expo-sharing";
 import { useId, useMemo, useState } from "react";
 import { PixelRatio, Platform } from "react-native";
-import { appHeaders, lastCookie, readCookie } from "@/lib/auth";
+import { appHeaders, readCookie, useSessionCookie } from "@/lib/auth";
 import { serverUrl } from "@/lib/server";
 import { router } from "@/ui/navigation";
 import { resolveDownloadUrl, type ShareSource, safeFileName, shareSource, tileKey, tileWidthFor } from "./logic";
@@ -188,10 +188,12 @@ export function useTilePicture(
   const [whole, setWhole] = useState(false);
   const thumb = id !== null && version !== undefined && tile.small && !whole && !localCopies.has(id);
   const width = tileWidthFor(tile.points, PixelRatio.get());
-  const cookie = lastCookie();
+  // Waits for the session's cookie (a launch can draw from the saved copy before it is read): asked for without it,
+  // the thumbnail is refused.
+  const cookie = useSessionCookie();
   const source = useMemo<TileSource | null>(
     () =>
-      thumb && id !== null && version !== undefined
+      thumb && id !== null && version !== undefined && cookie !== undefined
         ? {
             uri: api.artifacts.thumbUrl(orgId, id, { version, width }),
             headers: appHeaders(cookie),

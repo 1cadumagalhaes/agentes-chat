@@ -10,10 +10,6 @@ const profile = require("../plugins/with-android-baseline-profile") as {
   baselineProfile: (appPackage: string) => string;
   withProfileInstaller: (gradle: string) => string;
 };
-const flags = require("../plugins/with-android-feature-flags") as {
-  FLAGS: { name: string; type: string; value: string }[];
-  withFeatureFlags: (source: string) => string;
-};
 const shrink = require("../plugins/with-android-shrink-resources") as {
   withShrinkResources: (properties: Property[]) => Property[];
 };
@@ -34,31 +30,6 @@ const GRADLE = `dependencies {
     }
 }`;
 
-/** Expo's MainApplication.kt (SDK 58), as prebuild writes it. */
-const MAIN_APPLICATION = `package chat.agentes.app
-
-import android.app.Application
-import android.content.res.Configuration
-
-import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
-import com.facebook.react.common.ReleaseLevel
-import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint
-
-import expo.modules.ApplicationLifecycleDispatcher
-
-class MainApplication : Application(), ReactApplication {
-  override fun onCreate() {
-    super.onCreate()
-    DefaultNewArchitectureEntryPoint.releaseLevel = try {
-      ReleaseLevel.valueOf(BuildConfig.REACT_NATIVE_RELEASE_LEVEL.uppercase())
-    } catch (e: IllegalArgumentException) {
-      ReleaseLevel.STABLE
-    }
-    loadReactNative(this)
-    ApplicationLifecycleDispatcher.onApplicationCreate(this)
-  }
-}
-`;
 
 describe("Android baseline profile", () => {
   test("one method rule and one class rule per package, in the syntax the Android Gradle plugin parses", () => {
@@ -96,39 +67,6 @@ describe("Android baseline profile", () => {
   });
 });
 
-describe("Android React Native feature flags", () => {
-  test("set right after React Native loads, only on the stable release level", () => {
-    const out = flags.withFeatureFlags(MAIN_APPLICATION);
-    const load = out.indexOf("    loadReactNative(this)\n");
-    const set = out.indexOf("ReactNativeFeatureFlags.dangerouslyForceOverride(");
-    const lifecycle = out.indexOf("ApplicationLifecycleDispatcher.onApplicationCreate(this)");
-    expect(load).toBeGreaterThan(0);
-    expect(set).toBeGreaterThan(load);
-    expect(lifecycle).toBeGreaterThan(set);
-    expect(out).toContain("    if (DefaultNewArchitectureEntryPoint.releaseLevel == ReleaseLevel.STABLE) {");
-    expect(out).toContain("      object : ReactNativeNewArchitectureFeatureFlagsDefaults() {");
-    expect(out).toContain("          override fun enablePreparedTextLayout(): Boolean = true");
-    expect(out).toContain("          override fun preparedTextCacheSize(): Double = 1000.0");
-    expect(flags.FLAGS.map((f) => f.name)).toEqual(["enablePreparedTextLayout", "preparedTextCacheSize"]);
-  });
-
-  test("imports what it uses, after the package line, and runs twice without adding twice", () => {
-    const out = flags.withFeatureFlags(MAIN_APPLICATION);
-    expect(out.startsWith("package chat.agentes.app\n\nimport android.util.Log\n")).toBe(true);
-    expect(out).toContain("import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags\n");
-    expect(out).toContain(
-      "import com.facebook.react.internal.featureflags.ReactNativeNewArchitectureFeatureFlagsDefaults\n",
-    );
-    expect(flags.withFeatureFlags(out)).toBe(out);
-  });
-
-  test("refuses a MainApplication it doesn't recognize", () => {
-    expect(() => flags.withFeatureFlags("package a\n\nclass MainApplication")).toThrow("loadReactNative");
-    const noLevel = MAIN_APPLICATION.replace("import com.facebook.react.common.ReleaseLevel\n", "");
-    expect(() => flags.withFeatureFlags(noLevel)).toThrow("ReleaseLevel");
-  });
-});
-
 describe("Android resource shrinking", () => {
   const minify: Property = { type: "property", key: "android.enableMinifyInReleaseBuilds", value: "true" };
 
@@ -146,11 +84,10 @@ describe("Android resource shrinking", () => {
 
 describe("the native build's config", () => {
   test("registers the Android plugins and embeds the two brand fonts", () => {
-    for (const name of [
-      "./plugins/with-android-baseline-profile",
-      "./plugins/with-android-feature-flags",
-      "./plugins/with-android-shrink-resources",
-    ]) {
+    // React Native's prepared text layout stays off: in 0.88 it isn't on even in its experimental channel, and it
+    // swaps the renderer of every Text (links, selection, ellipsis); it waits for a device test of its own.
+    expect(pluginNames).not.toContain("./plugins/with-android-feature-flags");
+    for (const name of ["./plugins/with-android-baseline-profile", "./plugins/with-android-shrink-resources"]) {
       expect(pluginNames).toContain(name);
       expect(existsSync(join(ROOT, `${name}.js`))).toBe(true);
     }

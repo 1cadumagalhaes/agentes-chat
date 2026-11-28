@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { StickerCanvas, useStickerLive } from "@/agent/StickerCanvas";
-import { appHeaders, lastCookie } from "@/lib/auth";
+import { appHeaders, useSessionCookie } from "@/lib/auth";
 import { serverUrl } from "@/lib/server";
 import { CHROME_MAX_SCALE, Text } from "@/ui";
 import { useReducedMotion } from "@/ui/theme";
@@ -39,9 +39,9 @@ export function ChatMedia({
  * A GIF's file as `expo-image` loads it: from our server's media route (never the provider: the viewer's address stays
  * with us), with the session like every other picture of ours (cookie + `X-Agentes-Client`).
  */
-export const gifImageSource = (orgId: string, id: string, size: GifSize) => ({
+export const gifImageSource = (orgId: string, id: string, size: GifSize, cookie: string) => ({
   uri: gifMediaUrl(orgId, id, size, serverUrl()),
-  headers: appHeaders(lastCookie()),
+  headers: appHeaders(cookie),
   cacheKey: `gif:${orgId}:${id}:${size}`,
 });
 
@@ -81,7 +81,12 @@ function ChatGif({ media, align }: { media: GifMedia; align: "start" | "end" }) 
   const room = Math.floor(width);
   const size = reduced ? "still" : "full";
   // Stable per file, so it isn't fetched again on every render.
-  const source = useMemo(() => gifImageSource(orgId, media.id, size), [orgId, media.id, size]);
+  // Waits for the session's cookie (a launch can draw from the saved copy before it is read).
+  const cookie = useSessionCookie();
+  const source = useMemo(
+    () => gifImageSource(orgId, media.id, size, cookie ?? ""),
+    [orgId, media.id, size, cookie],
+  );
   const [failed, setFailed] = useState<string | null>(null);
   const off = failed === source.uri;
   // Shown before: no fade this time (read once, at mount, so a load doesn't change it under the picture).
@@ -100,7 +105,7 @@ function ChatGif({ media, align }: { media: GifMedia; align: "start" | "end" }) 
           cardCorners,
         ]}
       >
-        {off ? (
+        {cookie === undefined ? null : off ? (
           title ? (
             <View style={styles.offTitle}>
               <Text variant="footnote" tone="muted" numberOfLines={3} style={styles.center}>

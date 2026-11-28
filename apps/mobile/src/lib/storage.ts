@@ -101,8 +101,10 @@ let prefs: MMKV | null | undefined;
 export const { readValueSync, readValue, writeValueSync, writeValue } = createValueStore({
   prefix: STORAGE_PREFIX,
   // The preferences' file, opened on first use (the first read, at launch).
+  // A failed open is tried again on the next read (the file can be closed to the app for a moment, before the first
+  // unlock after a restart), so one bad moment never leaves the whole run on the old store.
   fast: () => {
-    if (prefs === undefined) prefs = openMMKV(STORAGE_PREFIX);
+    if (!prefs) prefs = openMMKV(STORAGE_PREFIX);
     return prefs;
   },
   secure: SecureStore,

@@ -232,9 +232,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // Android release builds signed with the upload key from the environment (the Android build workflow).
     "./plugins/with-android-release-signing",
     // Android speed, each plugin says why: a baseline profile compiled ahead of time (and installed outside Google
-    // Play), text laid out once and kept (React Native's feature flags), release builds without unused resources.
+    // Play), release builds without unused resources.
     "./plugins/with-android-baseline-profile",
-    "./plugins/with-android-feature-flags",
     "./plugins/with-android-shrink-resources",
     [
       // The two brand fonts are part of the app (iOS's UIAppFonts, Android's assets/fonts), so the first screen draws

@@ -49,11 +49,11 @@ export default function AppLayout() {
     <>
       <AppSheets />
       <AppWork />
+      {/* A message's pictures and videos, grown out of their tiles over every screen (a sheet that shows messages has
+          its own, as it presents over this). Mounted at once (it draws nothing while closed): mounted later, it would
+          register after a sheet's own and open pictures behind that sheet. */}
+      <Lightbox />
       <AfterLaunch>
-        {/* A message's pictures and videos, grown out of their tiles over every screen (a sheet that shows messages
-            has its own, as it presents over this). Mounted once the app is in view: a picture opened before opens the
-            viewer's screen (`openMedia`). */}
-        <Lightbox />
         <AfterLaunchWork />
       </AfterLaunch>
       {/* The agents at work in the iPhone's Dynamic Island and on its Lock Screen (ADR 0210). */}

@@ -101,6 +101,18 @@ test("the first screen's lists come in one read; a screen mounting meanwhile wai
   for (const off of offs) off();
 });
 
+test("a sign-out while the read is out never puts the person's lists back in the cleared cache", async () => {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const { api, release } = countingApi({ channels: ok({ channels: [{ id: "c1", name: "geral" }] }) });
+  qc.setQueryData(keys.me, { user: { id: "u1" } });
+  const booted = readBoot(qc, api, "o1");
+  // Signed out: the cache is cleared before the answer lands.
+  qc.clear();
+  release();
+  expect(await booted).toBe(false);
+  expect(qc.getQueryData(keys.channels("o1"))).toBeUndefined();
+});
+
 test("a server without the read, or one that fails it, leaves each list to its own read", async () => {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const without = countingApi(null);

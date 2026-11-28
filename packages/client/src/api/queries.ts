@@ -399,9 +399,16 @@ export function readBoot(qc: QueryClient, api: ApiClient, orgId: string, { force
   const landed = qc.getQueryState(keys.boot(orgId))?.dataUpdatedAt ?? 0;
   if (!force && Date.now() - landed < BOOT_FRESH_MS) return Promise.resolve(true);
   const since = Date.now();
+  // A sign-out or another account while the read is out clears the cache (the signed-in person's `me` goes with it):
+  // the answer, made with the session that asked, must never put that person's lists back.
+  let cleared = false;
+  const stopWatching = qc.getQueryCache().subscribe((event) => {
+    if (event.type === "removed" && event.query.queryKey[0] === keys.me[0]) cleared = true;
+  });
   booting.set(orgId, (booting.get(orgId) ?? 0) + 1);
   const read = boot(orgId)
     .then((answer) => {
+      if (cleared) return false;
       seedBoot(qc, orgId, answer, since);
       return true;
     })
@@ -411,6 +418,7 @@ export function readBoot(qc: QueryClient, api: ApiClient, orgId: string, { force
       return false;
     })
     .finally(() => {
+      stopWatching();
       const left = (booting.get(orgId) ?? 1) - 1;
       if (left > 0) booting.set(orgId, left);
       else booting.delete(orgId);
