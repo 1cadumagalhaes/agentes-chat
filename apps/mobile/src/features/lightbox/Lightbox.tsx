@@ -1,7 +1,7 @@
 import { useArtifact } from "@agenteschat/client";
 import { mediaKindOfArtifact } from "@agenteschat/client/lib/files";
 import { Image } from "expo-image";
-import { usePathname } from "expo-router";
+import { useRootNavigationState } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import type { VideoThumbnail } from "expo-video";
 import { type MutableRefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -54,6 +54,7 @@ import {
   shownBox,
 } from "./geometry";
 import { freshLink } from "./link";
+import { focusedScreenKey, LEAVE_WAIT_MS, type NavState, onScreenMove } from "./screen";
 import {
   clearLightbox,
   type LightboxItem,
@@ -108,6 +109,9 @@ const SPRING = { mass: Platform.OS === "ios" ? 1.25 : 0.75, damping: 300, stiffn
 const BACK_SPRING = { stiffness: 700, damping: 50, mass: 1 };
 /** Fading in and out with no tile to grow from or land in, or with reduced motion (an opacity change, kept then). */
 const FADE = { duration: 200, reduceMotion: ReduceMotion.Never };
+/** Stepping aside for a screen pushed from it, and coming back as the screen it opened over slides back in. */
+const ASIDE_OUT = { duration: 120, reduceMotion: ReduceMotion.Never };
+const ASIDE_IN = { duration: 220, reduceMotion: ReduceMotion.Never };
 /** How the bars' fade follows the opening (`Chrome`'s drag: gone at 80, so they come in over the spring's last 20%). */
 const BARS_FOLLOW = 400;
 /** The bars' heights, kept for the next opening: a video's room between them is right from its first frame. */
@@ -208,7 +212,8 @@ function LightboxView({
 }) {
   const orgId = useOrgId();
   const reduced = useReducedMotion();
-  const pathname = usePathname();
+  const navigation = useRootNavigationState() as NavState | undefined;
+  const screenKey = focusedScreenKey(navigation);
   const pager = useRef<PagerView>(null);
   const { items } = open;
   const [index, setIndex] = useState(open.index);
@@ -259,11 +264,14 @@ function LightboxView({
     scheduleOnUI(startClosing, refs[index] ?? null, hostRef, tileBoxes, index, openProgress, closing, animated);
   }, [refs, index, hostRef, tileBoxes, openProgress, closing, animated]);
 
+  // How much of it shows: all of it, but for a screen pushed from it (its conversation, the Drive).
+  const shown = useSharedValue(1);
   // The tile of the page in sight is empty while its picture is out: from the first frame it shows to the frame it
-  // lands back. Paging hands that over to the next tile; going (a sheet closed under it), every tile shows again.
+  // lands back. Paging hands that over to the next tile; going (a sheet closed under it), every tile shows again; while
+  // it steps aside for a pushed screen, the tile shows its picture under that screen as it slides.
   const hiddenIndex = useSharedValue(-1);
   useAnimatedReaction(
-    () => (openProgress.value > 0 ? index : -1),
+    () => (openProgress.value > 0 && shown.value >= 1 ? index : -1),
     (next) => {
       const prev = hiddenIndex.value;
       if (next === prev) return;
@@ -282,16 +290,51 @@ function LightboxView({
     [items],
   );
 
-  // Its conversation (ADR 0208) and the Drive are pushed as screens: the lightbox steps aside while they are up, and
-  // comes back on the picture once the person is back where it opened.
-  const openedAt = useRef(pathname);
+  // Its conversation (ADR 0208) and the Drive are pushed as screens: the lightbox steps aside once that screen is in
+  // front (never before: it would blink, and the screen open under it), and comes back on the picture once the screen
+  // it opened over is in front again. Asked for once: a second tap while the first opens does nothing. A sheet that
+  // presents over it (Share) leaves it where it is.
+  const openedOn = useRef(screenKey);
+  const leaving = useRef<number | null>(null);
   const [aside, setAside] = useState(false);
+  // The screen it opened over starts to slide back in (a back, a swipe back): it comes back as that starts, not once
+  // the slide has ended (the route's key changes only then), and goes again if a swipe back is let go of.
+  const [returning, setReturning] = useState(false);
+  useEffect(
+    () =>
+      onScreenMove((key, move) => {
+        if (move === "cancel") setReturning(false);
+        else if (key === openedOn.current) setReturning(move === "appear");
+      }),
+    [],
+  );
   useEffect(() => {
-    if (aside && pathname === openedAt.current) setAside(false);
-  }, [aside, pathname]);
+    if (aside) {
+      if (screenKey === openedOn.current) {
+        setAside(false);
+        setReturning(false);
+      }
+      return;
+    }
+    const asked = leaving.current;
+    if (asked === null || screenKey === openedOn.current) return;
+    leaving.current = null;
+    if (Date.now() - asked < LEAVE_WAIT_MS) setAside(true);
+  }, [aside, screenKey]);
+  const leave = useCallback((go: () => void) => {
+    const asked = leaving.current;
+    if (asked !== null && Date.now() - asked < LEAVE_WAIT_MS) return;
+    leaving.current = Date.now();
+    go();
+  }, []);
   useEffect(() => {
     setLightboxAside(id, aside);
   }, [id, aside]);
+  const hidden = aside && !returning;
+  useEffect(() => {
+    shown.value = withTiming(hidden ? 0 : 1, hidden ? ASIDE_OUT : ASIDE_IN);
+  }, [hidden, shown]);
+  const showing = useAnimatedStyle(() => ({ opacity: shown.value }));
 
   // Android's back closes it, as its × does (not while a screen pushed from it is up: back goes there).
   useEffect(() => {
@@ -324,30 +367,27 @@ function LightboxView({
     [about, talkFile, meId],
   );
   const openPin = useCallback(
-    (messageId: string) => {
-      setAside(true);
-      openTalk({ messageId, selection: null });
-    },
-    [openTalk],
+    (messageId: string) => leave(() => openTalk({ messageId, selection: null })),
+    [leave, openTalk],
   );
   // A touch held on the picture marks the spot: the conversation opens about it.
   const markHere = useCallback(
     (where: { mark: Mark; time?: number }) => {
       if (!talkFile) return;
       haptics.medium();
-      setAside(true);
-      openTalk({ selection: commentSelection(pins, where, talkFile.shownVersion) });
+      leave(() => openTalk({ selection: commentSelection(pins, where, talkFile.shownVersion) }));
     },
-    [talkFile, pins, openTalk],
+    [talkFile, pins, openTalk, leave],
   );
   // The moment the video in sight is at: a played one's line opens the conversation about it.
   const videoClock = useRef<(() => number) | null>(null);
   const openLine = useCallback(() => {
     const time = media === "video" ? (videoClock.current?.() ?? 0) : 0;
-    setAside(true);
-    if (talkFile && time > PLAYED_S) openTalk({ selection: commentSelection(pins, { time }, talkFile.shownVersion) });
-    else openTalk({ selection: null });
-  }, [media, talkFile, pins, openTalk]);
+    leave(() => {
+      if (talkFile && time > PLAYED_S) openTalk({ selection: commentSelection(pins, { time }, talkFile.shownVersion) });
+      else openTalk({ selection: null });
+    });
+  }, [media, talkFile, pins, openTalk, leave]);
 
   const onZoom = useCallback((now: boolean) => {
     setZoomed(now);
@@ -372,8 +412,8 @@ function LightboxView({
   );
 
   return (
-    <View style={[StyleSheet.absoluteFill, aside && styles.hidden]} pointerEvents={aside ? "none" : "box-none"}>
-      {aside ? null : <StatusBar style="light" hidden={!chrome} animated />}
+    <Animated.View style={[StyleSheet.absoluteFill, showing]} pointerEvents={hidden ? "none" : "box-none"}>
+      {hidden ? null : <StatusBar style="light" hidden={!chrome} animated />}
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.black, backdrop]} />
       <PagerView
         ref={pager}
@@ -434,10 +474,10 @@ function LightboxView({
         onClose={requestClose}
         onTurn={turn}
         onLine={openLine}
-        onDrive={() => setAside(true)}
+        onDrive={leave}
         onBars={setBars}
       />
-    </View>
+    </Animated.View>
   );
 }
 
@@ -587,10 +627,12 @@ function Page({
     };
   });
   const whole = useMemo(() => fitIn(aspect ?? area.width / area.height, area), [aspect, area]);
+  // A video lands back as it plays: its own frame shrinks into the tile (its cover would jump in for its last moment).
+  const live = useDerivedValue(() => video && closing.value);
   const cropping = useAnimatedStyle(() => {
     const f = frame.value;
     return {
-      opacity: f.growing || drawn.value === 0 ? 1 : 0,
+      opacity: (f.growing && !live.value) || drawn.value === 0 ? 1 : 0,
       borderRadius: f.radius,
       transform: [{ scaleX: f.cropX }, { scaleY: f.cropY }],
     };
@@ -599,7 +641,12 @@ function Page({
     const f = frame.value;
     return { transform: [{ scaleX: 1 / f.cropX }, { scaleY: 1 / f.cropY }] };
   });
-  const resting = useAnimatedStyle(() => ({ opacity: frame.value.growing ? 0 : 1 }));
+  const resting = useAnimatedStyle(() => ({ opacity: frame.value.growing && !live.value ? 0 : 1 }));
+  // The video's own box (its frame whole in its room), its corners rounding to the tile's as it lands.
+  const videoCorners = useAnimatedStyle(() => {
+    const f = frame.value;
+    return { borderRadius: f.radius * Math.min(f.cropX, f.cropY) };
+  });
 
   const tapped = useCallback(
     (at: PictureTap) => {
@@ -652,7 +699,14 @@ function Page({
         <Animated.View style={[StyleSheet.absoluteFill, resting]} pointerEvents="box-none">
           {video ? (
             <GestureDetector gesture={pull}>
-              <View style={StyleSheet.absoluteFill} collapsable={false}>
+              <Animated.View
+                style={[
+                  styles.window,
+                  { left: whole.x, top: whole.y, width: whole.width, height: whole.height },
+                  videoCorners,
+                ]}
+                collapsable={false}
+              >
                 <PageVideo
                   id={file.id}
                   version={version}
@@ -663,7 +717,7 @@ function Page({
                   videoClock={videoClock}
                   handed={handed}
                 />
-              </View>
+              </Animated.View>
             </GestureDetector>
           ) : picture.source ? (
             <ZoomPicture
@@ -703,7 +757,6 @@ const NO_BARS = { top: 0, bottom: 0 };
 const NO_PINS: MediaPin[] = [];
 
 const styles = StyleSheet.create({
-  hidden: { opacity: 0 },
   black: { backgroundColor: "#000" },
   pager: { flex: 1 },
   area: { position: "absolute" },
