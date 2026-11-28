@@ -1,0 +1,115 @@
+import { Linking } from "react-native";
+
+/**
+ * Builds made to measure the app (the iOS Simulator build in CI sets EXPO_PUBLIC_PERF_LOG; store builds never do) run
+ * with nobody at the screen: a connect link with a token signs in on its own (`app/connect.tsx`), a conversation logs
+ * how long it took to show, and one opened from a link with `bench=1` then scrolls itself up and back down, logging its
+ * frame times. Each result is one `[perf] <name> <value>` line in the device log, read by the measuring script. With
+ * the flag off none of this runs, and the bundler drops it as dead code.
+ */
+export const PERF_BENCH = process.env.EXPO_PUBLIC_PERF_LOG === "1";
+
+type Now = { now(): number };
+const now = () => (globalThis.performance as unknown as Now).now();
+
+/** One `[perf]` line: a number rounded to the millisecond, anything else as JSON. */
+export function logPerf(name: string, value: unknown) {
+  if (!PERF_BENCH) return;
+  console.log(`[perf] ${name} ${typeof value === "number" ? Math.round(value) : JSON.stringify(value)}`);
+}
+
+export interface FrameStats {
+  frames: number;
+  avgMs: number;
+  p50Ms: number;
+  p95Ms: number;
+  maxMs: number;
+  /** Frames that took longer than 25 ms (a dropped frame at 60 Hz, with some room). */
+  over25: number;
+  /** Frames that took longer than 50 ms (a visible hitch). */
+  over50: number;
+  durationMs: number;
+}
+
+/** What a run of frame intervals (ms between one frame and the next) says. */
+export function frameStats(intervals: readonly number[]): FrameStats {
+  const sorted = [...intervals].sort((a, b) => a - b);
+  const at = (q: number) => sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))] ?? 0;
+  const total = intervals.reduce((sum, ms) => sum + ms, 0);
+  const round = (ms: number) => Math.round(ms * 10) / 10;
+  return {
+    frames: intervals.length,
+    avgMs: round(intervals.length ? total / intervals.length : 0),
+    p50Ms: round(at(0.5)),
+    p95Ms: round(at(0.95)),
+    maxMs: round(sorted[sorted.length - 1] ?? 0),
+    over25: intervals.filter((ms) => ms > 25).length,
+    over50: intervals.filter((ms) => ms > 50).length,
+    durationMs: Math.round(total),
+  };
+}
+
+/** A conversation link with `bench=1` arrived (at launch or while the app ran): its list scrolls once it shows. */
+let benchAsked = false;
+if (PERF_BENCH) {
+  const note = (url: string | null | undefined) => {
+    if (url?.includes("bench=1")) benchAsked = true;
+  };
+  void Linking.getInitialURL().then(note);
+  Linking.addEventListener("url", ({ url }) => note(url));
+}
+
+/** A scrollable list as the bench drives it. */
+export interface BenchList {
+  getState(): { scroll: number };
+  scrollToOffset(params: { offset: number; animated?: boolean }): unknown;
+}
+
+/** How far up the scripted scroll goes, and how fast (points per frame: about 2400 points a second at 60 Hz). */
+const BENCH_DISTANCE = 8000;
+const BENCH_SPEED = 40;
+/** Time for the opening to settle before the scroll starts. */
+const BENCH_DELAY_MS = 1500;
+
+/** Scrolls `list` up by `BENCH_DISTANCE` and back at `BENCH_SPEED`, then logs its frame intervals as `name`. */
+export function benchScroll(list: BenchList, name: string) {
+  const start = list.getState().scroll;
+  const top = Math.max(0, start - BENCH_DISTANCE);
+  const intervals: number[] = [];
+  let offset = start;
+  let direction = -1;
+  let last = 0;
+  const step = (time: number) => {
+    if (last) intervals.push(time - last);
+    last = time;
+    offset += direction * BENCH_SPEED;
+    if (direction < 0 && offset <= top) {
+      offset = top;
+      direction = 1;
+    }
+    if (direction > 0 && offset >= start) {
+      list.scrollToOffset({ offset: start, animated: false });
+      logPerf(name, frameStats(intervals));
+      return;
+    }
+    list.scrollToOffset({ offset, animated: false });
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/** When the conversation's list started (its first render): the opening is timed from here. */
+let openingAt = 0;
+export function noteChatOpening() {
+  if (PERF_BENCH) openingAt = now();
+}
+
+/** The conversation's list is in view: logs how long it took, and scrolls it when a bench link asked. */
+export function chatShown(list: BenchList | null | undefined) {
+  if (!PERF_BENCH) return;
+  if (openingAt) logPerf("chatOpen", now() - openingAt);
+  openingAt = 0;
+  if (!benchAsked || !list) return;
+  benchAsked = false;
+  setTimeout(() => benchScroll(list, "chatScroll"), BENCH_DELAY_MS);
+}

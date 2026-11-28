@@ -21,7 +21,7 @@ import { stopsMovedOn } from "@agenteschat/client/lib/work";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { useTranslation } from "react-i18next";
 import { markRowId, receiptMessageId } from "../agent-receipts";
-import { buildRows, keepSameRows } from "../logic";
+import { buildRows, inTimeOrder, keepSameRows } from "../logic";
 import { timesOnPull } from "../look";
 import type { Unseen } from "../scroll";
 import { movedOnKey, stoppedRunsKey, stoppedRunsOf } from "../stopped-runs";
@@ -119,10 +119,7 @@ export function useChatRows({
   const consultData = consultations.data;
   const relaysNow = useMemo(() => {
     const shown = isThread && threadId ? list.filter((m) => m.id !== threadId) : list.filter((m) => !m.threadId);
-    return relayedAnswers(
-      [...shown].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id)),
-      consultData ?? NO_CONSULTATIONS,
-    );
+    return relayedAnswers(inTimeOrder(shown), consultData ?? NO_CONSULTATIONS);
   }, [isThread, threadId, list, consultData]);
   const relaysKey = [...relaysNow.relays].map(([id, r]) => `${id}:${r.message.id}`).join(" ");
   // biome-ignore lint/correctness/useExhaustiveDependencies: `relaysKey` stands for the folds

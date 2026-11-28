@@ -103,6 +103,27 @@ describe("launch splash", () => {
     );
   });
 
+  test("with the home saved on this phone it stays the native image's twin and fades out the moment the app is ready", () => {
+    // A short fade, under the 150 ms the launch allows itself once there is something to show.
+    expect(LAUNCH.quickExit).toBeLessThanOrEqual(0.15);
+    const splash = source("src/features/launch/LaunchSplash.tsx");
+    expect(splash).toContain("const [saved] = useState(snapshotFound);");
+    expect(splash).toContain("const still = reduced || saved;");
+    // No minimum: still, it has played already.
+    expect(splash).toContain("const [played, setPlayed] = useState(still);");
+    expect(splash).toContain("shown.value = withTiming(0, { duration: LAUNCH.quickExit * 1000 }, end);");
+    // The app is in view from the fade's first frame: the cold start ends there, not after the exit.
+    const exit = splash.slice(splash.indexOf("if (saved) {"), splash.indexOf("if (reduced || !ring) {"));
+    expect(exit).toContain("markRevealed();");
+    expect(source("src/features/launch/launched.ts")).toMatch(
+      /markRevealed\(\): void \{\s*if \(revealed\) return;[^}]*markInView\(\);/,
+    );
+    // Nothing waits for the brand fonts: they are in the app's build.
+    const root = source("app/_layout.tsx");
+    expect(root).toContain("const ready = !session.pending && (!signedIn || !org.loading) && down === null;");
+    expect(root).not.toContain("useAppFonts");
+  });
+
   test("the agent's opening is drawn ahead and shown by the UI thread; past it, it idles drawn as it goes", () => {
     expect(OPENING_FRAMES).toBe(Math.round(OPENING_END * OPENING_FPS) + 1);
     // The frame for each moment, never past what is drawn so far; none past the opening.
@@ -113,8 +134,10 @@ describe("launch splash", () => {
     const splash = source("src/features/launch/LaunchSplash.tsx");
     expect(splash).toContain("list.push(agentPicture(launchPose(list.length / OPENING_FPS)));");
     expect(splash).toContain("const i = openingFrame(clock.value / 1000, list.length);");
-    // No frames of it on the JS thread during the opening (the app loads there), nor while it leaves.
-    expect(splash).toContain("const now = useFrameTime(!reduced && idling && !leaving, heldAt);");
+    // No frames of it on the JS thread during the opening (the app loads there), nor while it leaves; with the home
+    // saved, only while it waits on the person.
+    expect(splash).toContain("const moving = !reduced && (!saved || asking);");
+    expect(splash).toContain("const now = useFrameTime(moving && idling && !leaving, heldAt);");
   });
 
   test("leaving, the agent gathers itself: faces front from where it was, smiles and squashes", () => {

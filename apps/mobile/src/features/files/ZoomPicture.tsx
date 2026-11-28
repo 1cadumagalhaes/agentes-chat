@@ -67,6 +67,11 @@ export interface ZoomPictureProps {
   /** The picture is drawn, at these pixels (the lightbox learns its shape from them when its tile didn't say). */
   onDrawn?: ((pixels: Size) => void) | undefined;
   /**
+   * Its tile's picture shows under it while it loads (the server's small copy): no spinner over it (a failure still
+   * says so), and it takes that picture's place at once, with no fade, as the one under it goes once it is drawn.
+   */
+  standIn?: boolean | undefined;
+  /**
    * Drawn over the picture, in its box, zooming with it (a file's comments, ADR 0208), once the picture's shape is
    * known; `zoom` is the picture's zoom now, for what keeps the screen's own size.
    */
@@ -95,6 +100,7 @@ export function ZoomPicture({
   onRetry,
   onSourceError,
   onDrawn,
+  standIn = false,
   overlay,
 }: ZoomPictureProps) {
   const reduced = useReducedMotion();
@@ -139,8 +145,8 @@ export function ZoomPicture({
       recyclingKey={cacheKey}
       contentFit="contain"
       allowDownscaling={!(active && sharp)}
-      // Drawn already (in its message, or before in this run): there at once, no fade.
-      transition={pictureFade(cacheKey)}
+      // Drawn already (in its message, or before in this run), or over its tile's small copy: there at once, no fade.
+      transition={standIn ? 0 : pictureFade(cacheKey)}
       onLoad={(e) => {
         pictureDrawn(cacheKey);
         if (e.source.width > 0 && e.source.height > 0) {
@@ -172,7 +178,7 @@ export function ZoomPicture({
   return (
     <View style={screen}>
       {Platform.OS === "ios" ? <SystemZoom {...zoom} /> : <OwnZoom {...zoom} />}
-      {pixels || !(failed || slow) ? null : <PageWait failed={failed} onRetry={retry} />}
+      {pixels || !(failed || (slow && !standIn)) ? null : <PageWait failed={failed} onRetry={retry} />}
     </View>
   );
 }
@@ -193,14 +199,18 @@ export function PageWait({
   failed,
   retrying = false,
   icon = "image",
+  standIn = false,
   onRetry,
 }: {
   failed: boolean;
   retrying?: boolean;
   icon?: IconName;
+  /** Its tile's picture shows under it while the whole one comes: no spinner over it. */
+  standIn?: boolean;
   onRetry: () => void;
 }) {
   const { t } = useTranslation();
+  if (!failed && standIn) return null;
   if (!failed)
     return (
       <View style={[StyleSheet.absoluteFill, styles.center]} pointerEvents="none">

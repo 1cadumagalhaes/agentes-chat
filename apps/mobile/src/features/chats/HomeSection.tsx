@@ -70,7 +70,8 @@ const LAND_MS = 240;
  * where it stands, `index` rows after the first (rising into place too, a list of them read as a wave). It is a value we drive rather than an
  * `entering`, because the sections skip their rows' entering when the list mounts; a row that mounts later is just
  * there. With `moves` it travels to its new place when the list reorders or something above it changes size. Give it
- * the row's key. With reduced motion it is a plain box.
+ * the row's key. With reduced motion it is a plain box. Only a row that lands (or comes in fresh) holds a value to
+ * drive (`LandingRow`): the rest, nearly all of a long list once it loaded, are plain boxes with no animation state.
  */
 export function LandRow({
   land = false,
@@ -89,9 +90,37 @@ export function LandRow({
   const reduced = useReducedMotion();
   // Decided once, when the row mounts: later renders never replay it.
   const [arrives] = useState(land && !reduced);
-  const [delay] = useState(Math.min(index, LAND_ROWS) * LAND_GAP);
-  const shown = useSharedValue(arrives ? 0 : 1);
   const comes = fresh && !reduced;
+  // A row already in place that turns fresh (its team made while Conversas was away) lands from then on: drawn again
+  // from nothing, as it fades in from nothing anyway. Once landing, it stays so (it never draws again for it).
+  const [lands, setLands] = useState(arrives || comes);
+  if (comes && !lands) setLands(true);
+  const layout = moves && !reduced ? LIST_MOVE : undefined;
+  if (lands)
+    return (
+      <LandingRow arrives={arrives} comes={comes} index={index} layout={layout}>
+        {children}
+      </LandingRow>
+    );
+  return <Animated.View layout={layout}>{children}</Animated.View>;
+}
+
+/** A row that lands: it fades in where it stands, `index` rows after the first (`LandRow`). */
+function LandingRow({
+  arrives,
+  comes,
+  index,
+  layout,
+  children,
+}: {
+  arrives: boolean;
+  comes: boolean;
+  index: number;
+  layout: typeof LIST_MOVE | undefined;
+  children: ReactNode;
+}) {
+  const [delay] = useState(Math.min(index, LAND_ROWS) * LAND_GAP);
+  const shown = useSharedValue(arrives || comes ? 0 : 1);
   useEffect(() => {
     if (!arrives) return;
     shown.set(withDelay(delay, withTiming(1, { duration: LAND_MS, easing: motion.easeOut })));
@@ -103,8 +132,7 @@ export function LandRow({
   }, [comes, delay, shown]);
   const look = useAnimatedStyle(() => ({ opacity: shown.get() }));
   return (
-    // Only a row that arrives carries a style; the rest stay plain views.
-    <Animated.View layout={moves && !reduced ? LIST_MOVE : undefined} style={arrives || comes ? look : undefined}>
+    <Animated.View layout={layout} style={look}>
       {children}
     </Animated.View>
   );

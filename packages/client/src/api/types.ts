@@ -41,6 +41,30 @@ export interface ClientVitalsReport {
   reconnects?: number;
 }
 
+/**
+ * What a workspace's first screen reads (`GET …/boot`, ADR 0262), each part by the name the server gives it: `channels`
+ * is `GET …/channels`, `working` is `GET …/active-runs`, and so on.
+ */
+export type WorkspaceBootPart =
+  | "channels"
+  | "dms"
+  | "agents"
+  | "formerAgents"
+  | "members"
+  | "roles"
+  | "agentStatus"
+  | "working"
+  | "approvals"
+  | "notificationCount"
+  | "unreadThreads"
+  | "machineOutages"
+  | "sidebarView";
+
+/** Each part exactly as its own route answered it: its status and its JSON body (an error's, when it failed). */
+export interface WorkspaceBoot {
+  parts: Partial<Record<WorkspaceBootPart, { status: number; body: unknown }>>;
+}
+
 /** The usage report's switch, for the installation's owner (`GET /api/app/telemetry`). */
 export interface ServerTelemetry {
   /** The owner's switch. */
@@ -4424,10 +4448,13 @@ export interface ArtifactRef {
  * version shown, with its state, so the cards draw whole on the first paint.
  */
 export interface MessageCards {
+  /** The cards' files, and the files the messages attach (the newest 40), each as its own read gives it. */
   artifacts: ArtifactDetail[];
   polls: Poll[];
   choices: Choices[];
   blocks: BlockState[];
+  /** The approvals the messages' cards ask for, each as its own read gives it. Absent from an older server. */
+  approvals?: Approval[];
 }
 
 export interface ArtifactFilters {

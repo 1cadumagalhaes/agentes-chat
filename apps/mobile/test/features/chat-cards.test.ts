@@ -20,15 +20,15 @@ describe("a reply's tools sit last", () => {
     expect(
       ascending(
         at(row, [
-          "{openerPart}\n                    {words}\n                  </>\n                )}",
+          "{openerPart}\n                        {words}\n                      </>\n                    )}",
           "<Receipts message={m} onTap={onTap} onLongPress={press} />",
-          "{cards}\n            {/* Its tools after",
+          "{cards}\n                {/* Its tools after",
           "<TurnTools",
           "<SavedTools",
           "<NoAiCard message={m} />",
           // The foot is the reply's last part: only the double tap's one-time hint follows it in the body (the time a
           // pull shows and the 👍 over the row are outside it).
-          "{foot}\n          </RowParts>\n          {hintNode}\n        </Animated.View>\n",
+          "{foot}\n              </RowParts>\n              {hintNode}\n            </>\n          )}\n        </RowLanes>\n",
         ]),
       ),
     ).toBe(true);
@@ -46,7 +46,7 @@ describe("a reply's tools sit last", () => {
     const row = source("MessageRow.tsx");
     const [toolsAt, footAt] = at(row, [
       "<SavedTools\n",
-      "{foot}\n          </RowParts>\n          {hintNode}\n        </Animated.View>\n",
+      "{foot}\n              </RowParts>\n              {hintNode}\n            </>\n          )}\n        </RowLanes>\n",
     ]);
     const last = row.slice(toolsAt, footAt);
     for (const card of [

@@ -34,9 +34,11 @@ import { frameClock } from "@/agent/clock";
 import { useFrameTime } from "@/agent/live";
 import { asCtx, compile, RecordingContext, rectsToSvg } from "@/agent/recorder";
 import { replay } from "@/agent/skia-ctx";
+import { markFirstFrame } from "@/lib/perf";
+import { snapshotFound } from "@/lib/snapshot";
 import { effectOf } from "@/sky/Dither";
 import { paletteUniform } from "@/sky/math";
-import { Text } from "@/ui";
+import { Text } from "@/ui/Text";
 import { fonts, useReducedMotion, useTheme } from "@/ui/theme";
 import { markRevealed } from "./launched";
 import {
@@ -100,10 +102,8 @@ function agentPicture(pose: Pose): SkPicture {
 }
 
 export interface LaunchSplashProps {
-  /** The session and the organization are known: it may leave (after its minimum). */
+  /** The session and the organization are known: it may leave (after its minimum, on a launch with nothing saved). */
   ready: boolean;
-  /** The brand fonts are in (the name waits for them). */
-  fontsReady: boolean;
   /** Its first frame is up: the native launch image can go (they look the same). */
   onShown: () => void;
   /** It is gone. */
@@ -130,16 +130,13 @@ export interface LaunchSplashProps {
  * on the person (`waiting`: a server that doesn't answer) the agent goes up and closes its eyes, the sprites keep
  * above the panel that comes in at the bottom, and the splash stays until the app is ready. Reduced motion: the logo
  * still, a short fade.
+ *
+ * All of that is for a launch with nothing to show yet. With the home saved on this phone (`snapshotFound`) the app
+ * under the splash is drawn from it at once: the splash stays the native image's twin, the logo still, and fades out
+ * (`LAUNCH.quickExit`) the moment the app is ready, with no minimum to sit through. A wait there (a server that
+ * doesn't answer) still raises the agent and the sky over its panel.
  */
-export function LaunchSplash({
-  ready,
-  fontsReady,
-  onShown,
-  onDone,
-  waiting,
-  eyesClosed,
-  dusk = false,
-}: LaunchSplashProps) {
+export function LaunchSplash({ ready, onShown, onDone, waiting, eyesClosed, dusk = false }: LaunchSplashProps) {
   const { t } = useTranslation();
   const { colors: c, scheme } = useTheme();
   const reduced = useReducedMotion();
@@ -147,11 +144,18 @@ export function LaunchSplash({
   const insets = useSafeAreaInsets();
   const network = useNetworkState();
   const offline = network.isConnected === false || network.isInternetReachable === false;
-  const ring = reduced ? null : ringEffect();
+  // The home saved on this phone: the app under the splash is drawn at once, nothing to cover with the opening.
+  const [saved] = useState(snapshotFound);
+  // The logo stays as the native image draws it: no sky rising, no opening, no name.
+  const still = reduced || saved;
+  const ring = still ? null : ringEffect();
+  // The sky, from the start on a launch with nothing saved; with the home saved, only once it waits on the person.
+  const [skyShown, setSkyShown] = useState(!still);
+  if (!reduced && waiting && !skyShown) setSkyShown(true);
 
   // Its own timers (the agents' clock can start paused): the minimum, the end of the drawn opening, and when to say
   // why it waits.
-  const [played, setPlayed] = useState(reduced);
+  const [played, setPlayed] = useState(still);
   const [idling, setIdling] = useState(false);
   const [late, setLate] = useState(false);
   const [startedAt] = useState(() => Date.now());
@@ -194,12 +198,12 @@ export function LaunchSplash({
   const [panelTop, setPanelTop] = useState<number | null>(null);
 
   useEffect(() => {
-    if (reduced) return;
+    if (still) return;
     const rise = { duration: LAUNCH.rise * 1000, easing: Easing.out(Easing.cubic) };
     level.value = withTiming(LAUNCH.sky, rise);
     lift.value = withTiming(1, rise);
     name.value = withDelay(LAUNCH.nameAt * 1000, withTiming(1, { duration: LAUNCH.nameIn * 1000 }));
-  }, [reduced, level, lift, name]);
+  }, [still, level, lift, name]);
 
   useEffect(() => {
     lineIn.value = withTiming(line ? 1 : 0, { duration: 300 });
@@ -212,18 +216,18 @@ export function LaunchSplash({
     asked.current = asking;
     const move = { duration: reduced ? 0 : 450, easing: Easing.inOut(Easing.cubic) };
     up.value = withTiming(asking ? 1 : 0, move);
-    if (!reduced) level.value = withTiming(asking ? LAUNCH.waitingSky : LAUNCH.sky, move);
+    if (!reduced) level.value = withTiming(asking ? LAUNCH.waitingSky : saved ? 0 : LAUNCH.sky, move);
     // The sprites rise from just above the panel (a sprite's height and a little more), so none crosses its text.
     const above = panelTop === null ? 0.95 : (panelTop - SPRITE_CELLS * PX - 12) / height;
     floor.value = withTiming(asking ? Math.min(0.95, above) : 0.95, move);
-  }, [asking, leaving, reduced, panelTop, height, up, level, floor]);
+  }, [asking, leaving, reduced, saved, panelTop, height, up, level, floor]);
 
   // The agent's opening, drawn ahead a few frames at a time (the first now: the native image's twin), and shown by
   // the UI thread on its own clock.
-  const [first] = useState(() => agentPicture(reduced ? {} : launchPose(0)));
+  const [first] = useState(() => agentPicture(still ? {} : launchPose(0)));
   const frames = useSharedValue<SkPicture[]>([first]);
   useEffect(() => {
-    if (reduced) return;
+    if (still) return;
     const list = [first];
     let timer: ReturnType<typeof setTimeout> | null = null;
     const step = () => {
@@ -236,18 +240,20 @@ export function LaunchSplash({
     return () => {
       if (timer) clearTimeout(timer);
     };
-  }, [reduced, first, frames]);
+  }, [still, first, frames]);
 
   // Past the opening, while it still waits (a slow network, a server that doesn't answer), the agent idles, drawn as
   // it goes: the app has nothing to load on the JS thread then.
-  const now = useFrameTime(!reduced && idling && !leaving, heldAt);
+  // Still (the home saved on this phone), it idles only while it waits on the person, its eyes saying why.
+  const moving = !reduced && (!saved || asking);
+  const now = useFrameTime(moving && idling && !leaving, heldAt);
   const [t0] = useState(() => frameClock.time());
   const idlePicture = useMemo(
     () =>
-      idling && !reduced
+      idling && moving
         ? agentPicture(launchPose(Math.max(OPENING_END, now - t0), { offline: offline || Boolean(eyesClosed) }))
         : null,
-    [idling, reduced, now, t0, offline, eyesClosed],
+    [idling, moving, now, t0, offline, eyesClosed],
   );
   const idle = useSharedValue<SkPicture | null>(null);
   useEffect(() => {
@@ -265,7 +271,15 @@ export function LaunchSplash({
       "worklet";
       if (finished) scheduleOnRN(finish);
     };
+    // The app shows through a fade from its first frame.
+    if (saved) {
+      // The home saved on this phone is drawn under it already: a short fade, at once.
+      markRevealed();
+      shown.value = withTiming(0, { duration: LAUNCH.quickExit * 1000 }, end);
+      return;
+    }
     if (reduced || !ring) {
+      markRevealed();
       shown.value = withTiming(0, { duration: LAUNCH.reducedExit * 1000 }, end);
       return;
     }
@@ -291,7 +305,10 @@ export function LaunchSplash({
   const onLayout = () => {
     if (shownOnce.current) return;
     shownOnce.current = true;
-    requestAnimationFrame(onShown);
+    requestAnimationFrame(() => {
+      markFirstFrame();
+      onShown();
+    });
   };
 
   const raise = height * (0.5 - LAUNCH.waitingAgent);
@@ -345,7 +362,7 @@ export function LaunchSplash({
       accessibilityLiveRegion="polite"
     >
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }, ground]} />
-      {reduced ? null : (
+      {skyShown ? (
         <LaunchSky
           width={width}
           height={height}
@@ -357,7 +374,7 @@ export function LaunchSplash({
           ringEdge={ringEdge}
           agentY={agentY}
         />
-      )}
+      ) : null}
       <Animated.View
         style={[styles.mark, { left: width / 2 - BOX / 2, top: height / 2 - BOX / 2 }, mark]}
         pointerEvents="none"
@@ -367,7 +384,7 @@ export function LaunchSplash({
             <Picture picture={agentNow} />
           </Canvas>
         </Animated.View>
-        {fontsReady ? (
+        {saved && !reduced ? null : (
           <Animated.View style={[styles.name, reduced ? styles.still : nameStyle]}>
             <RNText allowFontScaling={false} style={[styles.word, { color: c.ink }]}>
               agentes
@@ -376,7 +393,7 @@ export function LaunchSplash({
               </RNText>
             </RNText>
           </Animated.View>
-        ) : null}
+        )}
         <Animated.View style={[styles.line, lineStyle]}>
           <Text variant="callout" tone="muted" style={styles.center}>
             {lineText}

@@ -397,6 +397,8 @@ import type {
   WorkingRun,
   WorkspaceActionCard,
   WorkspaceActionCardView,
+  WorkspaceBoot,
+  WorkspaceBootPart,
   WorkspaceLimits,
   WorkspaceMode,
   XcodeFixView,
@@ -687,6 +689,11 @@ export interface ApiClient {
     setSidebarToolOrder(orgId: string, order: SidebarItem[] | null): Promise<SidebarItem[]>;
     /** How my sidebar shows the agents, and what I pinned, here. */
     sidebarView(orgId: string): Promise<SidebarView>;
+    /**
+     * The workspace's first screen in one read (`GET …/boot`, ADR 0262): each part exactly what its own route answers.
+     * Absent from fakes; an older server answers 404 and each list is read on its own.
+     */
+    boot?(orgId: string, parts?: readonly WorkspaceBootPart[]): Promise<WorkspaceBoot>;
     /** Replaces my sidebar view here; answers with what the server kept. */
     setSidebarView(orgId: string, view: SidebarView): Promise<SidebarView>;
     /** My profile photo: a square image (JSON only: base64), already cropped. */

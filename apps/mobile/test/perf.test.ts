@@ -1,32 +1,62 @@
 import { afterEach, expect, jest, test } from "bun:test";
-import type { ApiClient, ClientVitalsReport } from "@agenteschat/client";
-import { RETURN_WINDOW_MS } from "@agenteschat/client/lib/vitals";
+import type { ApiClient } from "@agenteschat/client";
+import { RETURN_WINDOW_MS, STARTUP_WINDOW_MS, type VitalsReport } from "@agenteschat/client/lib/vitals";
 import { QueryClient } from "@tanstack/react-query";
 import { app, resetAppState, to } from "./app-state";
 
-const { countReconnect, markFirstRows, markLaunchedAt, startPerfReports } = await import("../src/lib/perf");
+const {
+  countReconnect,
+  countStartupFrom,
+  markFirstFrame,
+  markFirstRows,
+  markInView,
+  markLaunchedAt,
+  markReady,
+  startPerfReports,
+} = await import("../src/lib/perf");
 
 afterEach(() => {
   jest.useRealTimers();
   resetAppState();
 });
 
-test("the phone reports as its system; the notification shade is no return to the app, the background is", async () => {
+test("the phone reports as its system, with its launch phase by phase; the notification shade is no return to the app, the background is", async () => {
   jest.useFakeTimers();
-  const sent: ClientVitalsReport[] = [];
-  const api = { system: { reportVitals: async (r: ClientVitalsReport) => void sent.push(r) } } as unknown as ApiClient;
+  const sent: VitalsReport[] = [];
+  const api = { system: { reportVitals: async (r: VitalsReport) => void sent.push(r) } } as unknown as ApiClient;
   const qc = new QueryClient();
+  countStartupFrom(() => ({ snapshot: { hit: true, bytes: 18_000, parseMs: 3.4 }, requests: 4 }));
   const stop = startPerfReports(api, qc);
-  jest.advanceTimersByTime(3000);
+  markFirstFrame();
+  jest.advanceTimersByTime(1000);
+  markReady();
+  jest.advanceTimersByTime(2000);
   // Still on the splash: nothing yet.
   expect(sent).toEqual([]);
+  markInView();
   markLaunchedAt();
   markFirstRows();
   jest.advanceTimersByTime(1000);
+  // In use with its rows: the report waits for the launch's window to be over, its requests all counted.
+  expect(sent).toEqual([]);
+  jest.advanceTimersByTime(STARTUP_WINDOW_MS);
   expect(sent).toHaveLength(1);
   expect(sent[0]).toMatchObject({ platform: "ios" });
   expect(sent[0]?.coldStartMs).toBeNumber();
   expect(sent[0]?.firstRowsMs).toBeNumber();
+  const startup = sent[0]?.startup;
+  expect(startup).toMatchObject({
+    warm: false,
+    snapshotHit: true,
+    snapshotBytes: 18_000,
+    snapshotParseMs: 3,
+    requestsFirst5s: 4,
+  });
+  for (const phase of ["bundleStartMs", "firstFrameMs", "readyMs", "launchedMs", "firstRowsMs"] as const)
+    expect(startup?.[phase]).toBeNumber();
+  // In order, as the launch went.
+  expect(startup?.firstFrameMs as number).toBeLessThan(startup?.readyMs as number);
+  expect(startup?.readyMs as number).toBeLessThan(startup?.launchedMs as number);
 
   to("inactive");
   to("active");
@@ -38,6 +68,7 @@ test("the phone reports as its system; the notification shade is no return to th
   jest.advanceTimersByTime(RETURN_WINDOW_MS);
   expect(sent).toHaveLength(2);
   expect(sent[1]).toMatchObject({ platform: "ios", getsPerReturn: 3, reconnects: 1 });
+  expect(sent[1]?.startup).toBeUndefined();
   stop();
   expect(app.listeners.size).toBe(0);
 });

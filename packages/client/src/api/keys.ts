@@ -23,6 +23,8 @@ export const keys = {
   invitation: (token: string) => ["invitation", token] as const,
   invitationState: (token: string) => ["invitation", token, "state"] as const,
   org: (orgId: string) => ["org", orgId] as const,
+  /** The workspace's first-screen read (`GET …/boot`, ADR 0262): when it last landed; it writes each list's own key. */
+  boot: (orgId: string) => ["org", orgId, "boot"] as const,
   members: (orgId: string) => ["org", orgId, "members"] as const,
   /** The workspace's roles (ADR 0085). */
   roles: (orgId: string) => ["org", orgId, "roles"] as const,

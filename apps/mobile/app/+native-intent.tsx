@@ -1,4 +1,4 @@
-import { openOwnPage } from "@/features/ai/parts";
+import { openOwnPage } from "@/features/links/own-page";
 import { appLinkFromUrl, liveActivityLinkHref } from "@/features/links/app-links";
 import { workspaceOnScreen } from "@/features/links/on-screen";
 import { rememberLink } from "@/features/links/pending";

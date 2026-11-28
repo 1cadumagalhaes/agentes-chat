@@ -18,7 +18,11 @@ describe("the audio session goes back to the app's sounds after a voice", () => 
     // A stopped voice gives it back a moment later, unless the next one (a row, the take) takes it first.
     expect(mode).toContain("export const VOICE_RELEASE_MS = 600;");
     expect(mode).toMatch(/export function voiceAudio\(recording: boolean\): Promise<void> \{\s*cancelRelease\(\);/);
-    expect(src("lib/sounds.ts")).toContain("void appAudio();");
+    // The app's sounds take it once the app is in view (out of the launch's way), or before a sound that comes first.
+    const sounds = src("lib/sounds.ts");
+    expect(sounds).toContain("session ??= appAudio();");
+    expect(sounds).toContain("afterLaunch(() => void audioSession())");
+    expect(sounds).toMatch(/if \(!session\) \{\s*void audioSession\(\)\.then\(\(\) => playNow\(name\)\);/);
   });
 
   test("playback and the take use it: none leaves the session in silent-mode playback any more", () => {

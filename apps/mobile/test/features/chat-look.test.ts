@@ -68,7 +68,8 @@ describe("the rows follow the same choice as the web", () => {
     const row = await read("chat/MessageRow.tsx");
     expect(row).not.toContain("compactClock");
     expect(row).toContain("{inBubble || compact ? (");
-    expect(row).toContain("const slide = useSwipeSlide(compact);");
+    expect(row).toContain('move={bubbled ? "giveWay" : compact ? "slide" : null}');
+    expect(await read("chat/swipe-time.tsx")).toContain("const slide = useSwipeSlide(true);");
     expect(await read("chat/look.ts")).toContain(
       "compactRow: { paddingLeft: MSG_INSET, paddingRight: 12, gap: COMPACT_GAP },",
     );
@@ -155,7 +156,8 @@ describe("the rows follow the same choice as the web", () => {
     expect(await read("chat/look.ts")).toContain("paddingLeft: BUBBLES_INSET");
     expect(await read("chat/look.ts")).toContain("bubblesBare: { paddingLeft: BUBBLES_EDGE },");
     expect(await read("chat/MessageRow.tsx")).toContain("bubbled && !look.faces && lookRows.bubblesBare,");
-    expect(await read("chat/MessageRow.tsx")).toContain("{look.faces ? (");
+    // The face's slot only where the look has faces (`RowLanes` draws it).
+    expect(await read("chat/MessageRow.tsx")).toMatch(/slot=\{\s*look\.faces\s*\?/);
     const queue = await read("queue/parts.tsx");
     expect(queue).toContain("{faces ? (");
     expect(await read("chat/QuoteLine.tsx")).toContain(

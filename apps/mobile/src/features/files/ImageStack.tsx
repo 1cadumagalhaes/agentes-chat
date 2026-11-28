@@ -19,9 +19,9 @@ import { lightboxKey, openMedia } from "../lightbox/open";
 import { useLightboxTile } from "../lightbox/store";
 import { useColors, useOrgId } from "../shared/hooks";
 import { DECK_DRAG, DECK_RISE, deckCard, deckIndex, deckTarget, wrapPlace } from "./deck";
-import type { FileRef } from "./logic";
+import { type FileRef, makesSmall } from "./logic";
 import type { MessageFile } from "./MessageFiles";
-import { pictureDrawn, pictureFade, useRemoteFile } from "./source";
+import { pictureFade, useTilePicture } from "./source";
 
 export interface StackImage {
   file: MessageFile;
@@ -201,14 +201,17 @@ function StackCard({
   const orgId = useOrgId();
   const c = useColors();
   const { shadows } = useTheme();
-  // The message's own version, from the first frame (see `MessageFiles`' `InlineImage`).
+  // The message's own version, from the first frame (see `MessageFiles`' `InlineImage`), at the card's pixels: the
+  // server's small copy, read only for the cards in sight or next to come into it.
   const version = file.version;
-  const key = `${file.id}@${version ?? "latest"}`;
-  const link = useRemoteFile(orgId, near ? file.id : null, version);
-  const [failed, setFailed] = useState(false);
+  const picture = useTilePicture(orgId, near ? file.id : null, version, {
+    points: size,
+    small: makesSmall(detail, file.title),
+  });
+  const { key, failed } = picture;
   // The picture's own shape once drawn: it covers the card, cropped to its square.
   const [aspect, setAspect] = useState<number | null>(null);
-  const source = link.data && !failed ? { uri: link.data.uri, headers: link.data.headers, cacheKey: key } : null;
+  const source = failed ? null : picture.source;
   // The card the lightbox opens from (`Lightbox`): the picture grows out of it and lands back on top of the deck.
   // Under the key the deck opens it with (`open`): the same file, version and details.
   const tileRef = useLightboxTile(lightboxKey({ id: file.id, version, title: file.title, detail }), {
@@ -244,15 +247,15 @@ function StackCard({
             contentFit="cover"
             transition={pictureFade(key)}
             onLoad={(e) => {
-              pictureDrawn(key);
+              picture.drawn();
               if (e.source.width > 0 && e.source.height > 0) setAspect(e.source.width / e.source.height);
             }}
             style={StyleSheet.absoluteFill}
-            onError={() => setFailed(true)}
+            onError={picture.onError}
             accessible={false}
           />
         ) : null}
-        {failed || link.isError ? (
+        {failed ? (
           <View style={styles.center}>
             <Icon name="image" size={22} color={c.faint} />
           </View>

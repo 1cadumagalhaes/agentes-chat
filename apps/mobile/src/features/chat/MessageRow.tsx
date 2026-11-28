@@ -16,11 +16,15 @@ import {
   type ThreadInfo,
   useApi,
   useContinuedRun,
-  useReactions,
-  useToggleReaction,
   useWaiting,
 } from "@agenteschat/client";
-import { actionCardOf, costlyProposalOf, stretchCardOf } from "@agenteschat/client/lib/action-cards";
+import {
+  actionCardOf,
+  agentProposalOf,
+  costlyProposalOf,
+  stretchCardOf,
+  teamProposalOf,
+} from "@agenteschat/client/lib/action-cards";
 import { foldTalk, TALK_LINE_CHARS, talksToAgent } from "@agenteschat/client/lib/agent-talk";
 import { APP_BRANDS } from "@agenteschat/client/lib/apps";
 import { managesAgent } from "@agenteschat/client/lib/audience";
@@ -43,7 +47,7 @@ import {
 import { mentionsReader } from "@agenteschat/client/lib/everyone";
 import { feedbackOfferOf } from "@agenteschat/client/lib/feedback-offer";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
-import { issueWorkOf } from "@agenteschat/client/lib/issues";
+import { handedTasksOf, issueWorkOf } from "@agenteschat/client/lib/issues";
 import { workAnchorBody, workContinuable, workIsOver } from "@agenteschat/client/lib/long-work";
 import { brainUnavailableOf, messageToolOff } from "@agenteschat/client/lib/machine-outages";
 import { hasWideBlock } from "@agenteschat/client/lib/markdown";
@@ -54,10 +58,13 @@ import { missionSetupOf } from "@agenteschat/client/lib/missions";
 import { isStandInLine, noAiCardOf } from "@agenteschat/client/lib/no-ai";
 import { isTalkerReply, routineReportText, talkerWaited } from "@agenteschat/client/lib/notices";
 import { modelStandInText } from "@agenteschat/client/lib/plan-usage";
-import { reachHandoffs } from "@agenteschat/client/lib/reach";
+import { messageProposalCards } from "@agenteschat/client/lib/proposals";
+import { reachHandoffs, reachOf } from "@agenteschat/client/lib/reach";
 import { replyOf } from "@agenteschat/client/lib/reply";
 import { isReminderMessage, reminderBody, routineReplyOf } from "@agenteschat/client/lib/routines";
+import { teamChecksOf } from "@agenteschat/client/lib/team-checks";
 import { replyChipsOf } from "@agenteschat/client/lib/team-plan";
+import { teamWeekCardOf } from "@agenteschat/client/lib/team-week";
 import { usagePauseCardOf, usageWaitOf } from "@agenteschat/client/lib/usage-pause";
 import { appAuthor, appVia } from "@agenteschat/client/lib/via";
 import { listedText, voiceOf } from "@agenteschat/client/lib/voice";
@@ -65,7 +72,7 @@ import { type ReplyStop, splitCanceled } from "@agenteschat/client/lib/work";
 import { useShowsWork } from "@agenteschat/client/lib/work-context";
 import { type AgentColorName, mixHex } from "@agenteschat/ui/agent/engine";
 import { WALLPAPER_LIFT } from "@agenteschat/ui/sky/wallpaper";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { memo, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type GestureResponderEvent, Keyboard, Pressable, StyleSheet, View } from "react-native";
@@ -190,10 +197,11 @@ import {
   useRowNamesComputers,
   useRowRoles,
 } from "./row-data";
+import { useCachedReactions, useRowReactionToggle } from "./row-reactions";
 import { SecretCard } from "./SecretCard";
 import { ModelStandInLine, SpeedFallbackLine, SpilledLine, StopPill } from "./StoppedLine";
 import { useStopMovedOn, useStoppedRun } from "./stopped-runs";
-import { SwipeSlide, SwipeTime, useGiveWay, useSwipeSlide } from "./swipe-time";
+import { RowLanes, SwipeSlide, SwipeTime } from "./swipe-time";
 import { TeamChecks } from "./TeamChecks";
 import { SavedTools, TurnTools } from "./ToolCalls";
 import { ThreadBubbleVeil, ThreadRootMark, useLandingEntrance } from "./thread-open";
@@ -426,10 +434,11 @@ function RowBody({
   // finger was and the pill grows in under the words; holding still opens the menu with every reaction. The line
   // "Toque duplo = 👍" sits under one agent's message until it has been seen once.
   const reduced = useReducedMotion();
-  // Read once for the row: its pills (`Reactions`) and the double tap take these.
-  const cachedReactions = useReactions(orgId, m.id, false);
-  const reactions = cachedReactions.data ?? m.reactions;
-  const toggle = useToggleReaction(orgId, m.id);
+  // Read once for the row: its pills (`Reactions`) and the double tap take these. The cache's (`useCachedReactions`,
+  // no query of its own) over the message's; the toggle mounts with the row's first reaction (`useRowReactionToggle`).
+  const cachedReactions = useCachedReactions(orgId, m.id);
+  const reactions = cachedReactions ?? m.reactions;
+  const reacting = useRowReactionToggle(m.id);
   const lastTap = useRef(0);
   const [pop, setPop] = useState<{ x: number; y: number; at: number } | null>(null);
   const canReact = !readOnly && !m.local;
@@ -446,7 +455,7 @@ function RowBody({
     lastTap.current = 0;
     haptics.light();
     const mine = reactionPills(reactions, meId).find((p) => p.reaction === THUMBS)?.mine ?? false;
-    toggle.mutate({ reaction: THUMBS, on: !mine });
+    reacting.toggle({ reaction: THUMBS, on: !mine });
     setPop({ x: e.nativeEvent.locationX, y: e.nativeEvent.locationY, at });
     teachDoubleTap();
   };
@@ -507,21 +516,12 @@ function RowBody({
   const files = artifactsOf(meta);
   // Mine, just sent: drawn from the phone while they upload.
   const localFiles = localFilesOf(meta);
-  // The message above's reactions as `useReactions` reads them (cached, never fetched here); with no message above,
-  // nothing to follow.
-  const api = useApi();
-  const aboveId = above?.id ?? "";
-  const aboveReactions = useQuery({
-    queryKey: keys.reactions(orgId, aboveId),
-    queryFn: () => api.chat.reactions(orgId, aboveId),
-    enabled: false,
-    staleTime: 30_000,
-    subscribed: above !== undefined,
-  }).data;
+  // The message above's reactions as the cache has them (never fetched here); with no message above, nothing to follow.
+  const aboveReactions = useCachedReactions(orgId, above?.id);
   const run = runAround(
     runAt,
     above ? hangsUnder(above, aboveThread, aboveReactions, meId) : false,
-    hangsUnder(m, Boolean(thread || replying), cachedReactions.data, meId),
+    hangsUnder(m, Boolean(thread || replying), cachedReactions, meId),
   );
   // A card in a row of its own under the same author's words stands as far off them as in the same row.
   const cardRow = !body && !media && postedCard;
@@ -626,7 +626,7 @@ function RowBody({
         </View>
       ) : null}
       {readOnly ? null : (
-        <Reactions message={m} reactions={reactions} meId={meId} end={onRight} onToggle={toggle.mutate} />
+        <Reactions message={m} reactions={reactions} meId={meId} end={onRight} onToggle={reacting.toggle} />
       )}
       {m.local === "pending" && meta?.voiceAccepted === true ? null : m.local === "pending" ||
         (m.local === "failed" && offline) ? (
@@ -655,13 +655,8 @@ function RowBody({
       ) : null}
     </>
   );
-  // Someone else's bubble gives way to the times only when it is too wide for them (`useGiveWay`): its bubbles end
-  // sooner than mine at the screen's edge, so that much room is there before it moves.
-  const giveWay = useGiveWay(ROW_BODY_INSET.bubbles.right - BUBBLES_EDGE);
   // Someone else's bubble never taller than what it holds (`useBubbleCap`).
   const bubbleCap = useBubbleCap();
-  // A compact row runs to the screen's edge: its face and words slide over with the pull, for its time.
-  const slide = useSwipeSlide(compact);
   // A table or code in someone else's bubble takes the conversation's width, out to the screen's margin: at a bubble's
   // own width a table showed two of its columns on a phone (the web's bubble widens the same way).
   const wide = useMemo(() => bubbled && Boolean(body) && hasWideBlock(body ?? ""), [bubbled, body]);
@@ -794,6 +789,7 @@ function RowBody({
         </SwipeSlide>
         {swipeTime}
         {popNode}
+        {reacting.node}
       </Pressable>,
     );
   }
@@ -1044,187 +1040,197 @@ function RowBody({
           pressed && press && { backgroundColor: c.sunken },
         ]}
       >
-        {look.faces ? (
-          <Animated.View
-            style={[
-              styles.avslot,
-              bubbled && lookRows.bubblesSlot,
-              compact && lookRows.compactSlot,
-              inBubble && giveWay.style,
-              compact && slide,
-            ]}
-          >
-            {grouped ? (
-              // A grouped row's receipt in its face's place, on its first line: a tap opens who it went to.
-              (receipt || seenBy) && !m.local && !inBubble ? (
-                <View style={[styles.slotMark, { height: look.text?.lineHeight ?? 24 }]}>
-                  <ReceiptMark message={m} mine={mine} receipt={receipt} seenBy={seenBy} />
-                </View>
-              ) : null
-            ) : app ? (
-              <AppMark color={app.color} name={app.name} size={compact ? 18 : bubbled ? 30 : 34} />
-            ) : (
-              <Face who={m.author} size={compact ? 18 : bubbled ? 30 : 34} live={false} />
-            )}
-          </Animated.View>
-        ) : null}
-        {/* Its face and its body give way together (`useGiveWay`), so the bubble never runs under the face. */}
-        <Animated.View style={[styles.body, { gap: rhythm.part }, inBubble && giveWay.style, compact && slide]}>
-          <RowParts top={cardTop} part={bubblePart} head={bubbleHead}>
-            {nameOrWords ? (
-              <View onLayout={inBubble ? giveWay.onArea : undefined}>
-                {inBubble ? (
-                  <>
-                    {pinLine}
-                    {reportOpened}
-                    <View
-                      onLayout={(e) => {
-                        giveWay.onBubble(e);
-                        bubbleCap.onBubble(e);
-                      }}
-                      style={[
-                        lookRows.bubble,
-                        wide && styles.wideBubble,
-                        THEIR_BUBBLE_CORNERS,
-                        { backgroundColor: otherBubble },
-                        bubbleEdge,
-                        bubbleCap.capStyle,
-                      ]}
-                    >
-                      <ThreadBubbleVeil corners={THEIR_BUBBLE_CORNERS} />
-                      {!grouped && (look.names || tagged) ? who(true) : null}
-                      {quoteInWords}
-                      {quote ? <QuotePlate reply={quote} onJump={onQuote} /> : null}
-                      {opener}
-                      {words}
-                      {voiced ? <VoiceMessage message={m} bare {...(nameColor ? { tone: nameColor } : {})} /> : null}
-                    </View>
-                  </>
-                ) : compact && !grouped ? (
-                  <>
-                    <View style={styles.compactLine}>
-                      {who(false)}
-                      {!reportOpened && !opener && !quoteInWords ? words : null}
-                    </View>
-                    {quoteInWords}
-                    {reportOpened}
-                    {openerPart}
-                    {reportOpened || opener || quoteInWords ? words : null}
-                  </>
-                ) : (
-                  <>
-                    {nameLine && !askAlone ? who(false) : null}
-                    {quoteInWords}
-                    {pinLine}
-                    {reportOpened}
-                    {openerPart}
-                    {words}
-                  </>
-                )}
-              </View>
-            ) : null}
-            {media ? <ChatMedia media={media} liveId={m.id} /> : null}
-            {voiceOf(meta) && !voiced ? <VoiceMessage message={m} /> : null}
-            {isAgent && meta?.speedFallback === true ? <SpeedFallbackLine message={m} /> : null}
-            {isAgent && standIn ? <ModelStandInLine message={m} text={standIn} /> : null}
-            {spilled ? <SpilledLine text={spilled} /> : null}
-            {(stopped || atLimit || providerCut) && m.agentRunId ? (
-              <StoppedLine
-                message={m}
-                runId={m.agentRunId}
-                stopped={
-                  stopped ?? {
-                    byUserId: null,
-                    byAgentId: null,
-                    code: null,
-                    continuedRunId: atLimit?.continuedRunId ?? providerCut?.continuedRunId ?? null,
-                  }
+        {/* Its face and its body move together with the pull to the times (`RowLanes`): in bubbles they give way only
+            when the bubble is too wide for them (its bubbles end sooner than mine at the screen's edge, so that much
+            room is there before it moves), so the bubble never runs under the face; a compact row runs to the screen's
+            edge, and its face and words slide over, for its time. The other looks hold still, with nothing to move. */}
+        <RowLanes
+          move={bubbled ? "giveWay" : compact ? "slide" : null}
+          on={inBubble}
+          spare={ROW_BODY_INSET.bubbles.right - BUBBLES_EDGE}
+          slot={
+            look.faces
+              ? {
+                  style: [styles.avslot, bubbled && lookRows.bubblesSlot, compact && lookRows.compactSlot],
+                  face: grouped ? (
+                    // A grouped row's receipt in its face's place, on its first line: a tap opens who it went to.
+                    (receipt || seenBy) && !m.local && !inBubble ? (
+                      <View style={[styles.slotMark, { height: look.text?.lineHeight ?? 24 }]}>
+                        <ReceiptMark message={m} mine={mine} receipt={receipt} seenBy={seenBy} />
+                      </View>
+                    ) : null
+                  ) : app ? (
+                    <AppMark color={app.color} name={app.name} size={compact ? 18 : bubbled ? 30 : 34} />
+                  ) : (
+                    <Face who={m.author} size={compact ? 18 : bubbled ? 30 : 34} live={false} />
+                  ),
                 }
-                limit={providerCut ? "failed" : atLimit ? (atLimit.stuck ? "stuck" : "steps") : undefined}
-              />
-            ) : null}
-            {isAgent && m.actions?.length ? <Receipts message={m} onTap={onTap} onLongPress={press} /> : null}
-            {isAgent ? <HandedTaskChips message={m} /> : null}
-            {isAgent ? <TeamChecks message={m} /> : null}
-            {isAgent ? <ReachLines message={m} /> : null}
-            {isAgent && feedbackOfferOf(meta) ? <FeedbackOfferRow message={m} /> : null}
-            {isAgent && m.longWork ? <MessageWorkLine message={m} threaded={Boolean(thread)} /> : null}
-            {isAgent && !m.local ? <HandedWorkLines message={m} /> : null}
-            {files.length > 0 ? <MessageFiles files={files} /> : null}
-            {localFiles.length > 0 ? <LocalFiles files={localFiles} sending={m.local === "pending"} /> : null}
-            {trails && m.author.id && trails.browser.length > 0 ? (
-              <TrailCard
-                agentId={m.author.id}
-                runId={m.agentRunId ?? null}
-                steps={trails.browser}
-                stopped={stopped}
-                recent={trails.recent}
-              />
-            ) : null}
-            {trails && m.author.id && trails.desktop.length > 0 ? (
-              <TrailCard
-                agentId={m.author.id}
-                runId={m.agentRunId ?? null}
-                steps={trails.desktop}
-                stopped={stopped}
-                screen="desktop"
-              />
-            ) : null}
-            {cards}
-            {/* Its tools after its words, what it changed and its cards: the same place live, kept and saved. Left
-            open, they come back open (`keptOpen`). */}
-            {kept ? (
-              <TurnTools
-                items={opened?.lines ?? kept.items}
-                agentName={agent?.name ?? name}
-                color={color}
-                done
-                settled
-                keep={`tools:${m.id}`}
-              />
-            ) : steps && m.agentRunId && !meta?.workUpdate ? (
-              <SavedTools
-                runId={m.agentRunId}
-                messageId={m.id}
-                meta={meta}
-                agentName={agent?.name ?? name}
-                color={color}
-                skipScreens={onCards}
-                keep={`tools:${m.id}`}
-              />
-            ) : null}
-            {/* What waits for a person's click comes last, after the words and the tools. Each card with work of its
-            own before it knows it has nothing to show (queries, the directory, a clock) is drawn only on a
-            message that carries it: under every agent's message, a scroll paid for all of them on each row. */}
-            {isAgent && noAiCardOf(meta) ? <NoAiCard message={m} /> : null}
-            {isAgent && stretchCardOf(meta) ? <StretchCard message={m} /> : null}
-            {isAgent && costlyProposalOf(meta) ? <CostlyProposalCard message={m} /> : null}
-            {isAgent && usagePauseCardOf(meta) ? <UsagePauseCard message={m} /> : null}
-            {isAgent && usageWaitOf(meta) ? <UsageWaitCancel message={m} /> : null}
-            {isAgent && messageToolOff(meta) ? <WaitToolOffAction message={m} /> : null}
-            {isAgent ? <ProposalCard message={m} /> : null}
-            {isAgent ? <TeamCard message={m} /> : null}
-            {isAgent && replyChipsOf(meta) ? <ReplyChips message={m} /> : null}
-            {isAgent ? <OfferCard message={m} /> : null}
-            {isAgent && filesTextOnlyOf(meta) ? <FilesTextOnlyFix message={m} /> : null}
-            {isAgent ? <InstructionProposals message={m} /> : null}
-            {isAgent && settingsCard ? <SettingsProposals message={m} /> : null}
-            {isAgent ? <TeamWeek message={m} /> : null}
-            {approvalId ? <ApprovalInline approvalId={approvalId} messageId={m.id} /> : null}
-            {handoff ? <HandoffCard handoff={handoff} /> : null}
-            {question ? (
-              <QuestionCard
-                key={`${question.id}:${question.status}`}
-                question={question}
-                asker={helping ? (agent?.name ?? name) : undefined}
-              />
-            ) : null}
-            {secret ? <SecretCard key={`${secret.id}:${secret.status}`} request={secret} /> : null}
-            {missionDecision}
-            {foot}
-          </RowParts>
-          {hintNode}
-        </Animated.View>
+              : null
+          }
+          bodyStyle={[styles.body, { gap: rhythm.part }]}
+        >
+          {(lane) => (
+            <>
+              <RowParts top={cardTop} part={bubblePart} head={bubbleHead}>
+                {nameOrWords ? (
+                  <View onLayout={inBubble ? lane.onArea : undefined}>
+                    {inBubble ? (
+                      <>
+                        {pinLine}
+                        {reportOpened}
+                        <View
+                          onLayout={(e) => {
+                            lane.onBubble?.(e);
+                            bubbleCap.onBubble(e);
+                          }}
+                          style={[
+                            lookRows.bubble,
+                            wide && styles.wideBubble,
+                            THEIR_BUBBLE_CORNERS,
+                            { backgroundColor: otherBubble },
+                            bubbleEdge,
+                            bubbleCap.capStyle,
+                          ]}
+                        >
+                          <ThreadBubbleVeil corners={THEIR_BUBBLE_CORNERS} />
+                          {!grouped && (look.names || tagged) ? who(true) : null}
+                          {quoteInWords}
+                          {quote ? <QuotePlate reply={quote} onJump={onQuote} /> : null}
+                          {opener}
+                          {words}
+                          {voiced ? (
+                            <VoiceMessage message={m} bare {...(nameColor ? { tone: nameColor } : {})} />
+                          ) : null}
+                        </View>
+                      </>
+                    ) : compact && !grouped ? (
+                      <>
+                        <View style={styles.compactLine}>
+                          {who(false)}
+                          {!reportOpened && !opener && !quoteInWords ? words : null}
+                        </View>
+                        {quoteInWords}
+                        {reportOpened}
+                        {openerPart}
+                        {reportOpened || opener || quoteInWords ? words : null}
+                      </>
+                    ) : (
+                      <>
+                        {nameLine && !askAlone ? who(false) : null}
+                        {quoteInWords}
+                        {pinLine}
+                        {reportOpened}
+                        {openerPart}
+                        {words}
+                      </>
+                    )}
+                  </View>
+                ) : null}
+                {media ? <ChatMedia media={media} liveId={m.id} /> : null}
+                {voiceOf(meta) && !voiced ? <VoiceMessage message={m} /> : null}
+                {isAgent && meta?.speedFallback === true ? <SpeedFallbackLine message={m} /> : null}
+                {isAgent && standIn ? <ModelStandInLine message={m} text={standIn} /> : null}
+                {spilled ? <SpilledLine text={spilled} /> : null}
+                {(stopped || atLimit || providerCut) && m.agentRunId ? (
+                  <StoppedLine
+                    message={m}
+                    runId={m.agentRunId}
+                    stopped={
+                      stopped ?? {
+                        byUserId: null,
+                        byAgentId: null,
+                        code: null,
+                        continuedRunId: atLimit?.continuedRunId ?? providerCut?.continuedRunId ?? null,
+                      }
+                    }
+                    limit={providerCut ? "failed" : atLimit ? (atLimit.stuck ? "stuck" : "steps") : undefined}
+                  />
+                ) : null}
+                {isAgent && m.actions?.length ? <Receipts message={m} onTap={onTap} onLongPress={press} /> : null}
+                {isAgent && handedTasksOf(meta).length > 0 ? <HandedTaskChips message={m} /> : null}
+                {isAgent && teamChecksOf(meta).length > 0 ? <TeamChecks message={m} /> : null}
+                {isAgent && reachOf(meta).length > 0 ? <ReachLines message={m} /> : null}
+                {isAgent && feedbackOfferOf(meta) ? <FeedbackOfferRow message={m} /> : null}
+                {isAgent && m.longWork ? <MessageWorkLine message={m} threaded={Boolean(thread)} /> : null}
+                {isAgent && !m.local && m.handedWorks?.length ? <HandedWorkLines message={m} /> : null}
+                {files.length > 0 ? <MessageFiles files={files} /> : null}
+                {localFiles.length > 0 ? <LocalFiles files={localFiles} sending={m.local === "pending"} /> : null}
+                {trails && m.author.id && trails.browser.length > 0 ? (
+                  <TrailCard
+                    agentId={m.author.id}
+                    runId={m.agentRunId ?? null}
+                    steps={trails.browser}
+                    stopped={stopped}
+                    recent={trails.recent}
+                  />
+                ) : null}
+                {trails && m.author.id && trails.desktop.length > 0 ? (
+                  <TrailCard
+                    agentId={m.author.id}
+                    runId={m.agentRunId ?? null}
+                    steps={trails.desktop}
+                    stopped={stopped}
+                    screen="desktop"
+                  />
+                ) : null}
+                {cards}
+                {/* Its tools after its words, what it changed and its cards: the same place live, kept and saved.
+                    Left open, they come back open (`keptOpen`). */}
+                {kept ? (
+                  <TurnTools
+                    items={opened?.lines ?? kept.items}
+                    agentName={agent?.name ?? name}
+                    color={color}
+                    done
+                    settled
+                    keep={`tools:${m.id}`}
+                  />
+                ) : steps && m.agentRunId && !meta?.workUpdate ? (
+                  <SavedTools
+                    runId={m.agentRunId}
+                    messageId={m.id}
+                    meta={meta}
+                    agentName={agent?.name ?? name}
+                    color={color}
+                    skipScreens={onCards}
+                    keep={`tools:${m.id}`}
+                  />
+                ) : null}
+                {/* What waits for a person's click comes last, after the words and the tools. Each card with work of its
+                    own before it knows it has nothing to show (queries, the directory, a clock) is drawn only on a
+                    message that carries it: under every agent's message, a scroll paid for all of them on each row.
+                    A card that draws nothing for a message without it isn't mounted on one either. */}
+                {isAgent && noAiCardOf(meta) ? <NoAiCard message={m} /> : null}
+                {isAgent && stretchCardOf(meta) ? <StretchCard message={m} /> : null}
+                {isAgent && costlyProposalOf(meta) ? <CostlyProposalCard message={m} /> : null}
+                {isAgent && usagePauseCardOf(meta) ? <UsagePauseCard message={m} /> : null}
+                {isAgent && usageWaitOf(meta) ? <UsageWaitCancel message={m} /> : null}
+                {isAgent && messageToolOff(meta) ? <WaitToolOffAction message={m} /> : null}
+                {isAgent && agentProposalOf(meta) ? <ProposalCard message={m} /> : null}
+                {isAgent && teamProposalOf(meta) ? <TeamCard message={m} /> : null}
+                {isAgent && replyChipsOf(meta) ? <ReplyChips message={m} /> : null}
+                {isAgent && actionCardOf(meta) ? <OfferCard message={m} /> : null}
+                {isAgent && filesTextOnlyOf(meta) ? <FilesTextOnlyFix message={m} /> : null}
+                {isAgent && messageProposalCards(meta).length > 0 ? <InstructionProposals message={m} /> : null}
+                {isAgent && settingsCard ? <SettingsProposals message={m} /> : null}
+                {isAgent && teamWeekCardOf(meta) ? <TeamWeek message={m} /> : null}
+                {approvalId ? <ApprovalInline approvalId={approvalId} messageId={m.id} /> : null}
+                {handoff ? <HandoffCard handoff={handoff} /> : null}
+                {question ? (
+                  <QuestionCard
+                    key={`${question.id}:${question.status}`}
+                    question={question}
+                    asker={helping ? (agent?.name ?? name) : undefined}
+                  />
+                ) : null}
+                {secret ? <SecretCard key={`${secret.id}:${secret.status}`} request={secret} /> : null}
+                {missionDecision}
+                {foot}
+              </RowParts>
+              {hintNode}
+            </>
+          )}
+        </RowLanes>
         {/* A bubble holds no time (its words alone set its width), nor does a compact row: a pull to the left shows it,
             in the row's gutter (a compact row's mark stays on its first line). */}
         {inBubble || compact ? (
@@ -1238,6 +1244,7 @@ function RowBody({
           </SwipeTime>
         ) : null}
         {popNode}
+        {reacting.node}
       </Pressable>
     </>
   );

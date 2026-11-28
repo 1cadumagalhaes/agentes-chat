@@ -747,6 +747,7 @@ function Chat({
                   listScroll={listScroll}
                   shownRows={shownRows}
                   readHold={readHold}
+                  far={far}
                   gap={gap}
                   freeze={freeze}
                   onListReady={onListReady}

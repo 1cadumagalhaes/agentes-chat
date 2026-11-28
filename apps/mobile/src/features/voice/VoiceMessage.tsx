@@ -1,6 +1,6 @@
 import type { Message } from "@agenteschat/client";
 import { voiceAudioGone, voiceAudioUrl, voiceClock, voiceExpired, voiceOf } from "@agenteschat/client/lib/voice";
-import { Skia } from "@shopify/react-native-skia";
+import { Skia, type SkPath } from "@shopify/react-native-skia";
 import type { AudioSource } from "expo-audio";
 import { memo, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
@@ -50,6 +50,24 @@ const ONE_LINE = 40;
 /** The list recycles rows: what a message had open lives outside them (where a clip stands: `placeOf`). */
 const opened = new Set<string>();
 const expired = new Set<string>();
+
+/** The wave's path until it is measured: one, made the first time a player shows, for all of them (never changed). */
+let blank: SkPath | null = null;
+const blankPath = (): SkPath => {
+  blank ??= Skia.Path.Make();
+  return blank;
+};
+
+/** The speed's number as each language writes it, made once per language (not on each player's mount). */
+const speedFormats = new Map<string, Intl.NumberFormat>();
+function speedFormatOf(locale: string): Intl.NumberFormat {
+  let format = speedFormats.get(locale);
+  if (!format) {
+    format = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+    speedFormats.set(locale, format);
+  }
+  return format;
+}
 
 /**
  * A voice message: the audio is the message, with one line of its words under the wave, in the same card, and nowhere
@@ -145,8 +163,9 @@ export function VoiceClip({
   const progress = useSharedValue(placeOf(clipId));
   // A finger on the wave: what the player says meanwhile doesn't move it (the two fought over the handle).
   const scrubbing = useSharedValue(false);
-  const inner = useSharedValue(Skia.Path.Make());
-  const edge = useSharedValue(Skia.Path.Make());
+  // Until it is measured, an empty wave: one path for every player, never two made on each render to be dropped.
+  const inner = useSharedValue(blankPath());
+  const edge = useSharedValue(blankPath());
   const [width, setWidth] = useState(0);
   // The clock, from the clip's place read whole once a second: its length while it has no place.
   const second = useSyncExternalStore(subscribePlace, () => {
@@ -288,10 +307,7 @@ export function VoiceClip({
   const scrub = useExclusiveGestures(pan, tap);
 
   // The speed as the language writes it ("1,5×" in Portuguese).
-  const speedFormat = useMemo(
-    () => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }),
-    [i18n.language],
-  );
+  const speedFormat = speedFormatOf(i18n.language);
   const more = words && !open && (words.length > ONE_LINE || words.includes("\n"));
   // The played part in who said it, the rest quiet; a column's ends in a half tone of each.
   const played = tone ?? c.ink;

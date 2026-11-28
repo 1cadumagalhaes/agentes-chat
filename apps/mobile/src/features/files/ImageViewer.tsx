@@ -42,7 +42,7 @@ import { useDirectory, useMeId, useOrgId } from "../shared/hooks";
 import { goBack } from "../shared/parts";
 import { savedAt, useFileActions, useSavedWhen } from "./actions";
 import { decodeFileList, fileInfo, type MediaView, pageStep } from "./logic";
-import { pictureKey, usePicture, useRemoteFile } from "./source";
+import { pictureKey, standInOf, usePicture, useRemoteFile } from "./source";
 import { keptStill, ViewerVideo } from "./VideoPlayer";
 import { PageWait, ZoomPicture } from "./ZoomPicture";
 import { awaySpeed, type PictureTap, pullCloses, pullDirection, pulledPlacement, type Size } from "./zoom";
@@ -327,6 +327,14 @@ function Page({
   // A picture as its message drew it: the copy already on the phone, with no link to wait for, else the link the
   // message or the Drive holds. A video reads its own (`PageVideo`).
   const picture = usePicture(orgId, video ? null : id, version);
+  // The server's small copy a tile drew of it (a Drive card's): there at once, under the whole picture until that is
+  // drawn over it, with no spinner meanwhile.
+  const [standIn] = useState(() => standInOf(id, version));
+  const [whole, setWhole] = useState(false);
+  const onDrawn = useCallback(() => {
+    // A frame later, so the whole picture is on screen before the one under it goes.
+    requestAnimationFrame(() => setWhole(true));
+  }, []);
   const [zoomed, setZoomed] = useState(false);
   useEffect(() => {
     if (active && video) onVideo();
@@ -428,6 +436,15 @@ function Page({
   const key = `${id}@${version ?? "latest"}`;
   return (
     <Animated.View style={[screen, placed]}>
+      {standIn && !whole && !video ? (
+        <Image
+          source={standIn}
+          contentFit="contain"
+          transition={0}
+          accessible={false}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : null}
       {video ? (
         <GestureDetector gesture={pull}>
           <View style={screen} collapsable={false}>
@@ -455,6 +472,8 @@ function Page({
           onZoom={zoomChanged}
           onRetry={picture.retry}
           onSourceError={picture.onError}
+          onDrawn={onDrawn}
+          standIn={standIn !== null}
           overlay={
             shownPins.length > 0 || draft
               ? (zoom) => <PicturePins pins={shownPins} zoom={zoom} draft={draft} />
@@ -467,6 +486,7 @@ function Page({
             <PageWait
               failed={picture.failed}
               retrying={picture.retrying}
+              standIn={standIn !== null && !video}
               onRetry={() => {
                 picture.retry();
                 if (artifact.isError) void artifact.refetch();

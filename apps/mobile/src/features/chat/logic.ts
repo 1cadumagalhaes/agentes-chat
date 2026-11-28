@@ -178,6 +178,22 @@ export function pinnedAsListed(older: Message[], pins: readonly { messageId: str
   return changed ? next : older;
 }
 
+/**
+ * Messages oldest first (by time, then id): the same array when they already are, as a conversation's list always is
+ * (`mergeTimeline`), else a sorted copy. ISO times order as plain strings, so `<` sorts them, never the locale's
+ * collation over every pair of a whole conversation at each message.
+ */
+export function inTimeOrder<T extends Pick<Message, "createdAt" | "id">>(list: T[]): T[] {
+  for (let i = 1; i < list.length; i++) {
+    if (byTime(list[i - 1] as T, list[i] as T) > 0) return [...list].sort(byTime);
+  }
+  return list;
+}
+
+/** What a map of the agents replying under messages says (`replyingUnder`), as one key: the same say, the same key. */
+export const replyingKeyOf = (map: ReadonlyMap<string, readonly string[]>) =>
+  [...map].map(([id, agents]) => `${id}:${agents.join(",")}`).join(" ");
+
 export function mergeTimeline(topLevel: Message[], threads: (Message[] | undefined)[]): Message[] {
   const seen = new Map<string, Message>();
   for (const m of topLevel) seen.set(m.id, m);

@@ -1,3 +1,4 @@
+import { notifyManager } from "@tanstack/react-query";
 import type { ChannelEvent, UserEvent } from "../api/types";
 import { decodeBrowserFrameBytes } from "../browser/frame-bytes";
 import { type BrowserWatcher, createBrowserWatches } from "../browser/watches";
@@ -711,7 +712,8 @@ export class RealtimeConnection {
       this.lastHeardAt = this.now();
       if (this.pongTimer !== null) this.timers.clearTimeout(this.pongTimer);
       this.pongTimer = null;
-      this.handle(parseServerFrame(ev.data));
+      // What one frame changes in the caches (a message, its thread's line, the run's state) tells the screens once.
+      notifyManager.batch(() => this.handle(parseServerFrame(ev.data)));
     };
     socket.onerror = () => {
       // `onclose` follows and schedules the retry.

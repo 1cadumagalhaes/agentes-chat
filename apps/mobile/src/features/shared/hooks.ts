@@ -24,10 +24,13 @@ import { NavigationContext } from "expo-router/react-navigation";
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AppState, type AppStateStatus } from "react-native";
+import { rememberAgentLooks } from "@/agent/looks";
 import { useOrgId } from "@/providers/org";
 import { useRealtime } from "@/providers/realtime";
-import { haptics, rememberAgentLooks, useTheme, useToast } from "@/ui";
+import { haptics } from "@/ui/haptics";
 import { usePane } from "@/ui/pane";
+import { useToast } from "@/ui/Toast";
+import { useTheme } from "@/ui/theme";
 import { agentLook, daysAgo, type PacedClock, pacedClock, whenKind } from "./logic";
 import { roleIdsOf } from "./owner";
 

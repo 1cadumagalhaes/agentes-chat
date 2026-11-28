@@ -39,6 +39,36 @@ const TOKEN = {
   dark: { keyword: "#c29bff", string: "#7fd4a0", number: "#f0b35a", function: "#79b8ff" },
 } as const;
 
+/** Cards' shown lines kept by their code (most recently used last): a card scrolled back into view isn't read again. */
+const KEPT_CARDS = 100;
+const keptCards = new Map<string, { lang: string; shown: CodeToken[][]; count: number }>();
+
+/**
+ * The lines a card shows, highlighted, and how many the code has: only the shown ones are read (a long file shows its
+ * first `SHOWN`), and the highlighter reads each line after the ones above it, so those lines come out as they would
+ * in the whole file.
+ */
+function shownLines(code: string, lang: string): { shown: CodeToken[][]; count: number } {
+  const hit = keptCards.get(code);
+  if (hit?.lang === lang) {
+    keptCards.delete(code);
+    keptCards.set(code, hit);
+    return hit;
+  }
+  const all = code.split("\n");
+  const cut = all.length > SHOWN + 2;
+  const made = {
+    lang,
+    shown: highlightCode(cut ? all.slice(0, SHOWN).join("\n") : code, lang),
+    count: all.length,
+  };
+  keptCards.delete(code);
+  keptCards.set(code, made);
+  const oldest = keptCards.size > KEPT_CARDS ? keptCards.keys().next().value : undefined;
+  if (oldest !== undefined) keptCards.delete(oldest);
+  return made;
+}
+
 /** The code open in full screen (a route can't carry a long text in its URL). */
 let opened: { lang: string; text: string } | null = null;
 
@@ -61,8 +91,7 @@ export const CodeCard = memo(function CodeCard({ lang, text }: { lang: string; t
   const [raw, setRaw] = useState(false);
   const pretty = formatted !== null && !raw;
   const code = pretty ? formatted : text;
-  const lines = useMemo(() => highlightCode(code, lang), [code, lang]);
-  const shown = lines.length > SHOWN + 2 ? lines.slice(0, SHOWN) : lines;
+  const { shown, count } = useMemo(() => shownLines(code, lang), [code, lang]);
   return (
     <View style={[styles.card, { backgroundColor: c.sunken, borderColor: c.line }]}>
       <View style={styles.top}>
@@ -91,8 +120,8 @@ export const CodeCard = memo(function CodeCard({ lang, text }: { lang: string; t
           <CodeText lines={shown} />
         </ScrollView>
       )}
-      {shown.length < lines.length ? (
-        <CardMore label={t("mobile.code.more", { count: lines.length })} onPress={() => openFull(lang, code)} />
+      {shown.length < count ? (
+        <CardMore label={t("mobile.code.more", { count })} onPress={() => openFull(lang, code)} />
       ) : null}
     </View>
   );

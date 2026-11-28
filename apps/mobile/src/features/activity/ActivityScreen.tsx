@@ -54,6 +54,7 @@ import {
 } from "@/ui";
 import { router } from "@/ui/navigation";
 import { ApproveAllByAgent } from "../approvals/parts";
+import { latestFirst } from "../chats/logic";
 import { dashboardWaitingCard } from "../dashboards/logic";
 import { deviceNoticeOf, isDeviceNotice } from "../devices/logic";
 import { DeviceNoticeActions, DeviceNoticeCard } from "../devices/notices";
@@ -388,7 +389,7 @@ function DecidedRequests() {
     () =>
       (approvals.data ?? [])
         .filter((a) => a.status !== "pending")
-        .sort((a, b) => (b.decidedAt ?? b.expiresAt).localeCompare(a.decidedAt ?? a.expiresAt)),
+        .sort((a, b) => latestFirst(a.decidedAt ?? a.expiresAt, b.decidedAt ?? b.expiresAt)),
     [approvals.data],
   );
   // Approved and waiting for a request asked before it: "Na fila", as the web's rows say.
