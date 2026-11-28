@@ -1,5 +1,5 @@
-import { router } from "expo-router";
 import { Linking, Platform, Settings } from "react-native";
+import { router } from "@/ui/navigation";
 
 /**
  * Builds made to measure the app (the iOS Simulator build in CI sets EXPO_PUBLIC_PERF_LOG; store builds never do) run
@@ -132,11 +132,41 @@ export function noteChatOpening() {
   if (PERF_BENCH) openingAt = now();
 }
 
+/**
+ * The moments of a conversation's opening (`markChatOpening`), each the first time it happened, as the clock read
+ * then. A new screen starts them over (`noteChatScreen`); they are logged once, with `chatOpen`, as `chatOpenStages`.
+ */
+let openingStages: Record<string, number> = {};
+
+/** The conversation's screen drew for the first time: a new opening's moments start here. */
+export function noteChatScreen() {
+  if (PERF_BENCH) openingStages = { screen: now() };
+}
+
+/** A moment of the opening (the list ready, its read place settled, the reveal asked...), kept the first time only. */
+export function markChatOpening(stage: string) {
+  if (!PERF_BENCH || openingStages[stage] !== undefined) return;
+  openingStages[stage] = now();
+}
+
+/** The opening's moments in ms from the list's first render (`noteChatOpening`), the screen's own before it. */
+function openingStagesFrom(from: number): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [stage, at] of Object.entries(openingStages)) out[stage] = Math.round(at - from);
+  return out;
+}
+
 /** The conversation's list is in view: logs how long it took, and scrolls it when a bench link asked. */
 export function chatShown(list: BenchList | null | undefined) {
   if (!PERF_BENCH) return;
-  if (openingAt) logPerf("chatOpen", now() - openingAt);
+  if (openingAt) {
+    const shownAt = now();
+    markChatOpening("shown");
+    logPerf("chatOpen", shownAt - openingAt);
+    logPerf("chatOpenStages", openingStagesFrom(openingAt));
+  }
   openingAt = 0;
+  openingStages = {};
   if (!benchAsked || !list) return;
   benchAsked = false;
   setTimeout(() => benchScroll(list, "chatScroll"), BENCH_DELAY_MS);

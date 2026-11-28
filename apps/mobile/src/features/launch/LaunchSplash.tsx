@@ -132,9 +132,10 @@ export interface LaunchSplashProps {
  * still, a short fade.
  *
  * All of that is for a launch with nothing to show yet. With the home saved on this phone (`snapshotFound`) the app
- * under the splash is drawn from it at once: the splash stays the native image's twin, the logo still, and fades out
- * (`LAUNCH.quickExit`) the moment the app is ready, with no minimum to sit through. A wait there (a server that
- * doesn't answer) still raises the agent and the sky over its panel.
+ * under the splash is drawn from it at once: the splash stays the native image's twin, the logo still, and the moment
+ * the app is ready, with no minimum to sit through, the same exit opens it, the ring going out over the home already in
+ * place: the app is seen ready the instant it opens. A wait there (a server that doesn't answer) still raises the agent
+ * and the sky over its panel.
  */
 export function LaunchSplash({ ready, onShown, onDone, waiting, eyesClosed, dusk = false }: LaunchSplashProps) {
   const { t } = useTranslation();
@@ -148,7 +149,8 @@ export function LaunchSplash({ ready, onShown, onDone, waiting, eyesClosed, dusk
   const [saved] = useState(snapshotFound);
   // The logo stays as the native image draws it: no sky rising, no opening, no name.
   const still = reduced || saved;
-  const ring = still ? null : ringEffect();
+  // The ring opens the app on every launch but with reduced motion: over the home already drawn, it shows it ready.
+  const ring = reduced ? null : ringEffect();
   // The sky, from the start on a launch with nothing saved; with the home saved, only once it waits on the person.
   const [skyShown, setSkyShown] = useState(!still);
   if (!reduced && waiting && !skyShown) setSkyShown(true);
@@ -272,12 +274,6 @@ export function LaunchSplash({ ready, onShown, onDone, waiting, eyesClosed, dusk
       if (finished) scheduleOnRN(finish);
     };
     // The app shows through a fade from its first frame.
-    if (saved) {
-      // The home saved on this phone is drawn under it already: a short fade, at once.
-      markRevealed();
-      shown.value = withTiming(0, { duration: LAUNCH.quickExit * 1000 }, end);
-      return;
-    }
     if (reduced || !ring) {
       markRevealed();
       shown.value = withTiming(0, { duration: LAUNCH.reducedExit * 1000 }, end);
@@ -362,7 +358,8 @@ export function LaunchSplash({ ready, onShown, onDone, waiting, eyesClosed, dusk
       accessibilityLiveRegion="polite"
     >
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }, ground]} />
-      {skyShown ? (
+      {/* The sky's canvas carries the ring: with the home saved it mounts only as the ring starts, nothing drawn before. */}
+      {skyShown || cutting ? (
         <LaunchSky
           width={width}
           height={height}

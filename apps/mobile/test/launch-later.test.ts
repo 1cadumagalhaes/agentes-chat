@@ -45,7 +45,7 @@ describe("what a launch leaves for after its first screen", () => {
     expect(split).toContain("useEffect(() => afterLaunch(() => void chatScreen()), []);");
   });
 
-  test("push registration, the Live Activity, the prefetch, the lightbox and the error reports' address wait for the app to be in view", () => {
+  test("push registration, the Live Activity, the prefetch and the error reports' address wait for the app to be in view; the lightbox doesn't", () => {
     const push = src("src/providers/push.tsx");
     expect(push).toContain("const registering = ready && later;");
     // The notification the app was opened with still opens at once.
@@ -56,8 +56,11 @@ describe("what a launch leaves for after its first screen", () => {
     expect(work).not.toContain('from "./useLiveActivity"');
     const app = src("app/(app)/_layout.tsx");
     const later = app.slice(app.indexOf("<AfterLaunch>"), app.indexOf("</AfterLaunch>"));
-    expect(later).toContain("<Lightbox />");
     expect(later).toContain("<AfterLaunchWork />");
+    // The lightbox is mounted with the app (it draws nothing while closed): mounted later, it would register after a
+    // sheet's own and open pictures behind that sheet.
+    expect(later).not.toContain("<Lightbox />");
+    expect(app).toContain("<Lightbox />\n      <AfterLaunch>");
     expect(app.slice(app.indexOf("function AfterLaunchWork()"))).toContain(
       "usePrefetchRecent(orgId, RECENT_PREFETCH, { whole: true });",
     );

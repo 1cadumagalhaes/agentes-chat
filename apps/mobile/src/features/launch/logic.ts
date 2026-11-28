@@ -17,8 +17,6 @@ export const LAUNCH = {
   rise: 0.85,
   /** Leaving with reduced motion: a short fade. */
   reducedExit: 0.25,
-  /** Leaving with the home saved on this phone (drawn under the splash already): a shorter fade, the moment it's ready. */
-  quickExit: 0.12,
   /** When the name comes in, and how long it takes: in before the shortest launch leaves. */
   nameAt: 0.2,
   nameIn: 0.3,

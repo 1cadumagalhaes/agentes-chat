@@ -103,17 +103,19 @@ describe("launch splash", () => {
     );
   });
 
-  test("with the home saved on this phone it stays the native image's twin and fades out the moment the app is ready", () => {
-    // A short fade, under the 150 ms the launch allows itself once there is something to show.
-    expect(LAUNCH.quickExit).toBeLessThanOrEqual(0.15);
+  test("with the home saved on this phone it stays the native image's twin and the ring opens the home the moment the app is ready", () => {
     const splash = source("src/features/launch/LaunchSplash.tsx");
     expect(splash).toContain("const [saved] = useState(snapshotFound);");
     expect(splash).toContain("const still = reduced || saved;");
     // No minimum: still, it has played already.
     expect(splash).toContain("const [played, setPlayed] = useState(still);");
-    expect(splash).toContain("shown.value = withTiming(0, { duration: LAUNCH.quickExit * 1000 }, end);");
-    // The app is in view from the fade's first frame: the cold start ends there, not after the exit.
-    const exit = splash.slice(splash.indexOf("if (saved) {"), splash.indexOf("if (reduced || !ring) {"));
+    // The ring opens the app (already drawn under it) on every launch but with reduced motion: no plain fade.
+    expect(splash).toContain("const ring = reduced ? null : ringEffect();");
+    // The ring is cut in the sky's canvas: mounted as it starts when the sky wasn't up.
+    expect(splash).toContain("{skyShown || cutting ? (");
+    expect(splash).not.toContain("quickExit");
+    // The app is in view from the exit's first frame: the cold start ends there, not after it.
+    const exit = splash.slice(splash.indexOf("if (reduced || !ring) {"));
     expect(exit).toContain("markRevealed();");
     expect(source("src/features/launch/launched.ts")).toMatch(
       /markRevealed\(\): void \{\s*if \(revealed\) return;[^}]*markInView\(\);/,

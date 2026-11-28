@@ -43,6 +43,9 @@ function startedAt(): number {
 /** Milliseconds from the start to `now`, on the clock the reports use. */
 const sinceStart = (now = perf.now()) => Math.round(now - startedAt());
 
+/** Milliseconds since the app's start, on the launch marks' clock (the measuring builds' frame watch, `perf-watch`). */
+export const msSinceStart = (): number => sinceStart();
+
 /** The bundle's first run: React Native's when it says, else this module's (a moment later). */
 function bundleStart(): number {
   const at = nativeTiming()?.executeJavaScriptBundleEntryPointStart;
