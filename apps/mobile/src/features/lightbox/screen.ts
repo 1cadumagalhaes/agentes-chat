@@ -22,3 +22,23 @@ export function focusedScreenKey(state: NavState | undefined): string | null {
 
 /** A screen asked for from the lightbox (its conversation, the Drive) that hasn't come in by then didn't open. */
 export const LEAVE_WAIT_MS = 8_000;
+
+/** A stack's screen starting to come into sight or to go (a push, a back, a swipe back), or a swipe back let go of. */
+export type ScreenMove = "appear" | "disappear" | "cancel";
+const movers = new Set<(key: string, move: ScreenMove) => void>();
+
+/** Listens to the stack's screens as they start to move (`noteScreenMove`), until the returned function is called. */
+export function onScreenMove(listener: (key: string, move: ScreenMove) => void): () => void {
+  movers.add(listener);
+  return () => {
+    movers.delete(listener);
+  };
+}
+
+/**
+ * Told by the app's stack (its `transitionStart` and `gestureCancel`): the screen `key` starts to come into sight or
+ * to go, as the slide starts. Its route's key changes only once the slide has ended.
+ */
+export function noteScreenMove(key: string, move: ScreenMove) {
+  for (const listener of movers) listener(key, move);
+}

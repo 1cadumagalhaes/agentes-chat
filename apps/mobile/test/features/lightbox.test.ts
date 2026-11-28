@@ -151,7 +151,7 @@ describe("lightbox and the screens pushed from it", () => {
     // Never hidden on the tap itself (it blinked back and the conversation opened under it).
     expect(lightbox).not.toContain("setAside(true);\n      openTalk");
     expect(lightbox).toContain("if (asked === null || screenKey === openedOn.current) return;");
-    expect(lightbox).toContain("if (screenKey === openedOn.current) setAside(false);");
+    expect(lightbox).toMatch(/if \(screenKey === openedOn\.current\) \{\s+setAside\(false\);\s+setReturning\(false\);/);
     // A second tap while the first opens does nothing.
     expect(lightbox).toContain("if (asked !== null && Date.now() - asked < LEAVE_WAIT_MS) return;");
     expect(lightbox).toContain("onDrive={leave}");
@@ -161,10 +161,27 @@ describe("lightbox and the screens pushed from it", () => {
     ]) {
       expect(lightbox).toContain(call);
     }
+    // Back from it, it comes back as the screen it opened over starts to slide in (the route's key changes only once
+    // the slide has ended), fading; meanwhile the tile shows its picture under the screens that slide.
+    expect(lightbox).toContain('else if (key === openedOn.current) setReturning(move === "appear");');
+    expect(lightbox).toContain("const hidden = aside && !returning;");
+    expect(lightbox).toContain("() => (openProgress.value > 0 && shown.value >= 1 ? index : -1),");
+    const stack = src("../app/(app)/(main)/_layout.tsx");
+    expect(stack).toContain('noteScreenMove(route.key, e.data?.closing ? "disappear" : "appear");');
+    expect(stack).toContain('gestureCancel: () => noteScreenMove(route.key, "cancel"),');
     // The conversation itself opens once at a time, wherever it is asked for.
     const hooks = src("features/live-files/talk/hooks.ts");
     expect(hooks).toContain("if (!file || !kind || opening.current) return;");
     expect(hooks).toContain("opening.current = false;");
+  });
+});
+
+describe("lightbox video", () => {
+  test("a video lands back with its own playing frame, its corners rounding to the tile's", () => {
+    const lightbox = src("features/lightbox/Lightbox.tsx");
+    expect(lightbox).toContain("const live = useDerivedValue(() => video && closing.value);");
+    expect(lightbox).toContain("opacity: frame.value.growing && !live.value ? 0 : 1");
+    expect(lightbox).toContain("return { borderRadius: f.radius * Math.min(f.cropX, f.cropY) };");
   });
 });
 
