@@ -64,7 +64,9 @@ describe("the sidebar", () => {
     const tools = nav().querySelector(".sidebar__block[data-section='tools']") as HTMLElement;
     const inbox = within(tools).getByRole("link", { name: /^Caixa de entrada/ });
     expect(inbox.getAttribute("href")).toBe(`/org/${ORG_ID}/notifications`);
-    expect(within(inbox).getByRole("img", { name: "1 coisa esperando você" }).textContent).toBe("1");
+    const count = inbox.querySelector(".ac-count") as HTMLElement;
+    expect(count.textContent).toBe("1");
+    expect(count.getAttribute("aria-label")).toBe("1 coisa esperando você");
     const column = within(nav()).getByRole("toolbar", { name: "Ferramentas" });
     expect(within(column).queryByRole("link", { name: /Caixa de entrada/ })).toBeNull();
     expect(

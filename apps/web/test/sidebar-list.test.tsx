@@ -133,5 +133,8 @@ describe("the sidebar's width", () => {
     expect(within(list).getByRole("link", { name: /general/ })).toBeTruthy();
     expect(within(list).getByRole("img", { name: "2 mensagens não lidas" })).toBeTruthy();
     expect(within(nav()).queryByRole("separator", { name: "Largura da barra lateral" })).toBeNull();
+    // Back as it was: the collapse is remembered for the next screens.
+    await click(within(nav()).getByRole("button", { name: "Expandir barra lateral" }));
+    expect(nav().getAttribute("data-rail")).toBe("false");
   });
 });

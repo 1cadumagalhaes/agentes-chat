@@ -17043,6 +17043,10 @@ html:not([data-pointer]) .sidebar__resize:focus-visible::after {
 .sidebar[data-list] .sidebar__item:is(.sidebar__item--lines, .sidebar__item--line) {
   gap: var(--sidebar-agent-gap);
 }
+/* A face beside two lines: the name's capitals on the face's top (`.ac-captop`), the last message under it. */
+.sidebar:not([data-rail="true"]) .sidebar__item.sidebar__item--lines {
+  align-items: flex-start;
+}
 .sidebar__lines {
   display: flex;
   flex: 1;
@@ -17056,6 +17060,10 @@ html:not([data-pointer]) .sidebar__resize:focus-visible::after {
   align-items: center;
   gap: 6px;
   min-width: 0;
+}
+/* The top line is the name's line height, so `.ac-captop` lifts it until the name's capitals meet the face's top. */
+.sidebar__lines-top {
+  line-height: 20px;
 }
 .sidebar__lines-top > .sidebar__item-label {
   flex: 0 0 auto;

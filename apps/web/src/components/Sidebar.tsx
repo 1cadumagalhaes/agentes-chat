@@ -1934,10 +1934,6 @@ function AgentRow({
         onKeyDown={keysInTurn(drag?.onKeyDown, rowMenu.onKeyDown)}
       >
         {working ? <OrbitGlyph appearance={lookOf(a)}>{face}</OrbitGlyph> : face}
-        {/* What it is on, for screen readers, after its name (the orbit before it says it to the eye). */}
-        {working && (state === "idle" && doingTitle ? doingTitle : now) && (
-          <span className="ac-visually-hidden">{state === "idle" && doingTitle ? doingTitle : now}</span>
-        )}
         {list === "detailed" ? (
           <ListLines
             name={a.name}
@@ -1968,8 +1964,9 @@ function AgentRow({
             {/* Its mark (what it waits for, its pin, who may talk to it) and, beside it, the count. */}
             <span className="sidebar__marks">
               {waitTip && !doing ? (
-                <span className="sidebar__item-meta sidebar__waiting" role="img" aria-label={waitTip} title={waitTip}>
+                <span className="sidebar__item-meta sidebar__waiting" title={waitTip}>
                   <Icon name="waiting" size={14} />
+                  {t("outage.sidebar.waiting")}
                 </span>
               ) : pinned ? (
                 <PinnedMark />
@@ -1979,6 +1976,10 @@ function AgentRow({
               {unread > 0 && <UnreadCount count={unread} />}
             </span>
           </>
+        )}
+        {/* What it is on, for screen readers, after its name (the orbit before it says it to the eye). */}
+        {working && (state === "idle" && doingTitle ? doingTitle : now) && (
+          <span className="ac-visually-hidden">{state === "idle" && doingTitle ? doingTitle : now}</span>
         )}
       </Link>
       {edits && (
@@ -2194,7 +2195,7 @@ function ListLines({
 }) {
   return (
     <span className="sidebar__lines">
-      <span className="sidebar__lines-top">
+      <span className="sidebar__lines-top ac-captop">
         <span className="sidebar__item-label">{name}</span>
         {tag}
         {time && <span className="sidebar__time">{time}</span>}
