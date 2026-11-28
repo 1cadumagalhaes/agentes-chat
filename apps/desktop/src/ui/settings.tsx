@@ -12,7 +12,7 @@ export const hintFor = (t: TFunction, label: string, text: ReactNode): Hint => (
 });
 
 /**
- * A section's heading: title in Funnel Display, at most one line under it, its actions on the right as one line of
+ * A section's heading: title in the display face (the site's semibold), at most one line under it, its actions on the right as one line of
  * actions (`ac-acts`), on the lead's last line.
  */
 export function PrefHead({ title, lead, action }: { title: string; lead?: ReactNode; action?: ReactNode }) {

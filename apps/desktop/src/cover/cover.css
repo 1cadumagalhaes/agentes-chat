@@ -12,10 +12,12 @@
   background: #0a3f9c;
   color: #fff;
   font:
-    500 14.5px / 21px "Onest Variable",
+    500 14.5px / 21px "Source Sans 3 Variable",
     -apple-system,
     system-ui,
     sans-serif;
+  /* The site's face (ADR 0265): Source Sans 3 draws small, so as tall as the sizes were drawn for, as on the site. */
+  font-size-adjust: 0.52;
   -webkit-font-smoothing: antialiased;
   user-select: none;
   -webkit-user-select: none;
@@ -67,8 +69,8 @@
 }
 .cover__title {
   margin: 16px 0 0;
-  font-family: "Funnel Display", "Onest Variable", sans-serif;
-  font-weight: 300;
+  font-family: inherit;
+  font-weight: 600;
   font-size: 22px;
   line-height: 28px;
   letter-spacing: -0.02em;
@@ -119,7 +121,7 @@
   border: 0;
   border-radius: 10px;
   font:
-    600 13px / normal "Onest Variable",
+    600 13px / normal "Source Sans 3 Variable",
     -apple-system,
     system-ui,
     sans-serif;
@@ -149,7 +151,7 @@
   background: none;
   color: #fff;
   font:
-    500 13px / 18px "Onest Variable",
+    500 13px / 18px "Source Sans 3 Variable",
     -apple-system,
     system-ui,
     sans-serif;

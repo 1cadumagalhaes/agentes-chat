@@ -1,32 +1,44 @@
 /* The desktop app's styles: fonts, the design system, and the app's own layout. Component visuals
    come from @agenteschat/ui. */
-@import "@fontsource-variable/onest/index.css";
-@import "@fontsource-variable/martian-mono/index.css";
+@import "@fontsource-variable/source-sans-3/index.css";
+@import "@fontsource-variable/jetbrains-mono/index.css";
 @import "./fonts.css";
 @import "@agenteschat/ui/styles.css";
 
+/* The site's own type (apps/web/src/styles.css), so the app's screens read as the workspace they open: Source Sans 3,
+   titles too (in its semibold); code in JetBrains Mono; Funnel Display only for the wordmark. */
 :root {
-  --font-sans: "Onest Variable", Onest, system-ui, sans-serif;
-  --font-mono: "Martian Mono Variable", "Martian Mono", ui-monospace, Menlo, monospace;
-  --font-display: "Funnel Display", var(--font-sans);
+  --font-sans: "Source Sans 3 Variable", "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --font-display: var(--font-sans);
+  --font-display-weight: 600;
+  /* Source Sans 3 draws small (x-height .486): as tall as the sizes were drawn for, as on the site. */
+  --font-size-adjust: 0.52;
+  --font-brand: "Funnel Display", var(--font-sans);
   --font-dot: "Doto", var(--font-mono);
 }
 
-/* Japanese, Korean and Chinese read in each system's own face after Onest (no web font to download). Russian titles:
-   Funnel Display has no Cyrillic, Onest does. */
+/* Japanese, Korean and Chinese read in each system's own face after the Latin one (no web font to download); the size
+   adjustment is for Latin letters only. Russian needs nothing: Source Sans 3 has Cyrillic. */
 :lang(ja) {
   --font-sans:
-    "Onest Variable", Onest, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, "Noto Sans JP",
-    system-ui, sans-serif;
+    "Source Sans 3 Variable", "Source Sans 3", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo,
+    "Noto Sans JP", system-ui, sans-serif;
 }
 :lang(ko) {
-  --font-sans: "Onest Variable", Onest, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --font-sans:
+    "Source Sans 3 Variable", "Source Sans 3", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui,
+    sans-serif;
 }
 :lang(zh-Hans) {
-  --font-sans: "Onest Variable", Onest, "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif;
+  --font-sans:
+    "Source Sans 3 Variable", "Source Sans 3", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui,
+    sans-serif;
 }
-:lang(ru) {
-  --font-display: var(--font-sans);
+:lang(ja),
+:lang(ko),
+:lang(zh-Hans) {
+  --font-size-adjust: none;
 }
 
 * {
@@ -687,7 +699,7 @@ body[data-window="popover"] {
 }
 .dk-confirm h2 {
   font-family: var(--font-display);
-  font-weight: 300;
+  font-weight: var(--font-display-weight, 300);
   font-size: 22px;
   line-height: 28px;
   letter-spacing: -0.02em;
@@ -726,7 +738,7 @@ body[data-window="popover"] {
 }
 .dk-fr__body h1 {
   font-family: var(--font-display);
-  font-weight: 300;
+  font-weight: var(--font-display-weight, 300);
   font-size: 34px;
   letter-spacing: -0.03em;
   line-height: 1.08;
@@ -758,7 +770,7 @@ body[data-window="popover"] {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-display);
+  font-family: var(--font-brand);
   font-weight: 600;
   font-size: 15px;
   color: #fff;
@@ -1006,7 +1018,7 @@ body[data-window="popover"] {
 }
 .dk-fr__host {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: var(--font-display-weight, 400);
   font-size: 34px;
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -1556,7 +1568,7 @@ body[data-window="popover"] {
 }
 .dk-phead h2 {
   font-family: var(--font-display);
-  font-weight: 300;
+  font-weight: var(--font-display-weight, 300);
   font-size: 28px;
   letter-spacing: -0.02em;
   line-height: 1.1;

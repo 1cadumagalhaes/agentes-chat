@@ -144,7 +144,7 @@
 }
 .dk-sh__title {
   font-family: var(--font-display);
-  font-weight: 300;
+  font-weight: var(--font-display-weight, 300);
   font-size: 22px;
   line-height: 28px;
   letter-spacing: -0.02em;
