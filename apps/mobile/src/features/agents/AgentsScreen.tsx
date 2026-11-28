@@ -62,6 +62,7 @@ import { withAlpha } from "@/ui/palette";
 import { usePlanHold } from "../ai/parts";
 import { CollapsibleSection, LandRow, useCollapsedSections } from "../chats/HomeSection";
 import { usePins } from "../chats/pins";
+import { useWarm } from "../links/warm";
 import { mayCreate } from "../new/logic";
 import { useMachineOutages } from "../outages/queries";
 import { chooseAction } from "../settings/parts";
@@ -613,6 +614,8 @@ const AgentRow = memo(function AgentRow({
   // Beside the list (ADR 0212) a press opens its page there, and the row stays lit while that page shows.
   const opener = useAgentOpener();
   const chosen = agentSplit.useIsShown(opener?.orgId ?? null, a.id);
+  // Its page's first reads start as the finger lands, so they are in by the time the page slides in.
+  const warm = useWarm();
   const approval = approvalTitle !== null;
   // At work also where I don't read: its face is at work, so is its row.
   const works = Boolean(w) || atWork;
@@ -713,6 +716,7 @@ const AgentRow = memo(function AgentRow({
     <Animated.View style={arriving ? entrance : undefined}>
       <ListRow
         onPress={() => (opener ? opener.open(a.id) : router.push(`/agent/${a.id}`))}
+        onTouchStart={() => warm(`/agent/${a.id}`)}
         opens={!opener}
         {...(chosen ? { background: withAlpha(c.ink, CHOSEN_TINT), accessibilityState: { selected: true } } : {})}
         accessibilityRole="button"

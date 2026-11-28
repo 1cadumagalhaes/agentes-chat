@@ -33,7 +33,9 @@ describe("what a launch leaves for after its first screen", () => {
       );
     const gate = src("src/features/launch/tab-root.ts");
     expect(gate).toContain("if (focused && !shown) setShown(true);");
-    expect(gate).toContain("useEffect(() => (shown ? undefined : afterLaunch(() => setShown(true))), [shown]);");
+    expect(gate).toContain("useEffect(() => (shown ? undefined : takeTurn(() => setShown(true))), [shown]);");
+    // One hidden tab per idle moment, the next only after the last one's render.
+    expect(gate).toContain("requestAnimationFrame(() => afterLaunch(drawNext));");
   });
 
   test("a phone's list never loads the conversation's screen; a split warms it once the app is in view", () => {

@@ -60,6 +60,7 @@ import { deviceNoticeOf, isDeviceNotice } from "../devices/logic";
 import { DeviceNoticeActions, DeviceNoticeCard } from "../devices/notices";
 import { type AppHref, notificationHref, notificationWebPath, routineHref } from "../links/logic";
 import { openWebPath } from "../links/open-web";
+import { useWarm } from "../links/warm";
 import { ChangeRequestCard } from "../right-hand/SettingsCard";
 import { chooseAction } from "../settings/parts";
 import { AdminAskAdd } from "../shared/AdminAsk";
@@ -127,6 +128,8 @@ export function ActivityScreen() {
     items.some((n) => n.kind === "computer_ready"),
   ).data;
   const clearAll = useClearAll(listFilter, counts, items, busy);
+  // What a row opens is asked for as the finger lands on it (one function for every row).
+  const warm = useWarm();
   // The filters, then what acts on the whole list: one menu in the bar (the system's on iOS, a sheet on Android).
   const menu: HeaderMenuItem[] = [
     ...ACTIVITY_FILTERS.map((f) => ({
@@ -244,7 +247,14 @@ export function ActivityScreen() {
               {/* Loose rows on the page, as Conversas' (no card around them). */}
               {groupItems.map((n, i) => (
                 <Animated.View key={n.id} {...rowMotion}>
-                  <ActivityRow item={n} divider={i > 0} href={notificationHref(n, ai)} busy={busy} act={act} />
+                  <ActivityRow
+                    item={n}
+                    divider={i > 0}
+                    href={notificationHref(n, ai)}
+                    busy={busy}
+                    act={act}
+                    warm={warm}
+                  />
                 </Animated.View>
               ))}
             </Animated.View>
@@ -325,6 +335,7 @@ function WaitingRow({ item: n, divider }: { item: AppNotification; divider: bool
     card.kind === "question" && n.source.questionId ? (`/question/${n.id}` as AppHref) : notificationHref(n, ai);
   // No screen of its own in the app (the workspace's billing hold): its page on the web, so a tap is never a dead end.
   const web = href ? null : notificationWebPath(n, orgId);
+  const warm = useWarm();
   const actor = n.actors[0];
   const who = actor ? { type: actor.type === "agent" ? "agent" : "person", id: actor.id } : null;
   const name = dir.nameOf(who);
@@ -355,6 +366,7 @@ function WaitingRow({ item: n, divider }: { item: AppNotification; divider: bool
     <View>
       <ListRow
         onPress={href || web ? open : undefined}
+        onTouchStart={href ? () => warm(href) : undefined}
         accessibilityRole="button"
         accessibilityLabel={[name, sub, left].filter(Boolean).join(", ")}
         unread={unread}
@@ -385,6 +397,7 @@ function DecidedRequests() {
   const dir = useDirectory();
   const when = useWhen();
   const approvals = useApprovals(orgId);
+  const warm = useWarm();
   const decided = useMemo(
     () =>
       (approvals.data ?? [])
@@ -405,6 +418,7 @@ function DecidedRequests() {
         <ListRow
           key={a.id}
           onPress={() => router.push(`/approval/${a.id}`)}
+          onTouchStart={() => warm(`/approval/${a.id}`)}
           accessibilityRole="button"
           divider={i > 0}
           leading={<AgentFace agentId={a.agentId} size={LIST_AVATAR} live={false} />}
@@ -543,6 +557,7 @@ const ActivityRow = memo(function ActivityRow({
   href,
   busy,
   act,
+  warm,
 }: {
   item: AppNotification;
   divider: boolean;
@@ -555,6 +570,8 @@ const ActivityRow = memo(function ActivityRow({
   busy: boolean;
   /** The screen's read and done (`useNotificationAction`). */
   act: NotificationAct;
+  /** Asks for what `href` opens as the finger lands (`useWarm`, the screen's one). */
+  warm: (href: string | null) => void;
 }) {
   const { t, i18n } = useTranslation();
   const orgId = useOrgId();
@@ -667,6 +684,7 @@ const ActivityRow = memo(function ActivityRow({
         <View style={{ backgroundColor: c.bg }}>
           <ListRow
             onPress={open}
+            onTouchStart={href ? () => warm(href) : undefined}
             accessibilityRole="button"
             accessibilityLabel={a11y}
             accessibilityActions={[

@@ -32,6 +32,7 @@ import {
   textLineOf,
   useFontScale,
   useReducedMotion,
+  useRevealCount,
 } from "@/ui";
 import { mediaRowAxis } from "@/ui/media-row";
 import { router } from "@/ui/navigation";
@@ -188,6 +189,8 @@ function TaskList({
       : issues;
     return taskListSections(shown, meId);
   }, [issues, query, meId]);
+  // A screenful of rows while the list slides in, the rest once it is in (each row has a face to draw).
+  const reveal = useRevealCount();
   let row = 0;
   return (
     <>
@@ -217,15 +220,19 @@ function TaskList({
           <EmptyState size="inline" title={t("mobile.issues.columnEmpty")} />
         )
       ) : (
-        sections.map((s) => (
-          <Fragment key={s.key}>
-            <SectionHeader title={t(`mobile.issues.list.${s.key}`)} count={s.items.length} />
-            {s.items.map((i, n) => {
-              row += 1;
-              return <TaskRow key={i.id} issue={i} divider={n > 0} live={row <= LIVE_CARDS} project={project === ""} />;
-            })}
-          </Fragment>
-        ))
+        sections.map((s) =>
+          row >= reveal ? null : (
+            <Fragment key={s.key}>
+              <SectionHeader title={t(`mobile.issues.list.${s.key}`)} count={s.items.length} />
+              {s.items.map((i, n) => {
+                row += 1;
+                return row > reveal ? null : (
+                  <TaskRow key={i.id} issue={i} divider={n > 0} live={row <= LIVE_CARDS} project={project === ""} />
+                );
+              })}
+            </Fragment>
+          ),
+        )
       )}
     </>
   );

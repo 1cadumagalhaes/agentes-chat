@@ -115,6 +115,8 @@ export interface ActionItem {
   danger?: boolean;
   disabled?: boolean;
   onPress?: () => void;
+  /** As the finger lands, before the press: asks for what the row opens (`useWarm`), so its screen comes in full. */
+  onWarm?: () => void;
 }
 
 /** An action's icon: the system's symbol at about the label's size (17 points), alone, as the system's menus show it. */
@@ -162,6 +164,7 @@ const ActionRow = memo(function ActionRow({ item: it }: { item: ActionItem; lead
           : press
       }
       disabled={it.disabled || !it.onPress}
+      onTouchStart={it.onWarm}
       accessibilityRole={it.checked === undefined ? "button" : "switch"}
       {...(it.checked === undefined ? {} : { accessibilityState: { checked: it.checked } })}
       accessibilityLabel={it.hint ? `${it.label}. ${it.hint}` : it.label}

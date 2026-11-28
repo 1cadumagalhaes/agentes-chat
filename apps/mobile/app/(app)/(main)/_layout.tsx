@@ -5,6 +5,7 @@ import { noteScreenMove } from "@/features/lightbox/screen";
 import { isStill, STILL_PARAM } from "@/features/links/landing";
 import { ScreenError } from "@/features/shared/ScreenError";
 import { coverBarOptions, usePushedOptions, useScrollUnderPushedOptions, useSideInsets, useTheme } from "@/ui";
+import { noteTransitionEnd } from "@/ui/transition";
 
 /** A link straight to a pushed screen still has the tabs under it (the back button works). */
 export const unstable_settings = { anchor: "(tabs)" };
@@ -45,6 +46,9 @@ const stackListeners = ({
   gestureCancel: () => noteScreenMove(route.key, "cancel"),
   transitionEnd: (e: { data?: { closing?: boolean } }) => {
     slideListeners.transitionEnd();
+    // What the screen holds back for its slide (`useTransitionDone`) comes at once from now on, even in a part that
+    // mounts later.
+    if (!e.data?.closing) noteTransitionEnd(route.key);
     if (!e.data?.closing && isStill(route.params)) navigation.setParams({ [STILL_PARAM]: undefined });
   },
 });
