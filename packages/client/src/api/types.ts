@@ -3963,6 +3963,10 @@ export interface DirectMessage {
     mediaKind?: MediaKind | null;
     createdAt: string;
     authorType: string;
+    /** I wrote it: the lists say "You:" before it. Absent from an older server and from a line heard live. */
+    mine?: boolean;
+    /** Who wrote it, on a line heard live (`channel.activity`), where `mine` is unknown. */
+    authorId?: string | null;
   } | null;
   unread: number;
   /** Where the unread starts: when I last read it; null when I never did. Absent from an older server. */

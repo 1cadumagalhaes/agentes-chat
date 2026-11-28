@@ -1417,7 +1417,13 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
     return {
       ...d,
       lastMessage: last
-        ? { id: last.id, body: last.body, createdAt: last.createdAt, authorType: last.author.type }
+        ? {
+            id: last.id,
+            body: last.body,
+            createdAt: last.createdAt,
+            authorType: last.author.type,
+            mine: last.author.type === "person" && last.author.id === state.me?.user.id,
+          }
         : null,
       unread: d.unread ?? 0,
     };

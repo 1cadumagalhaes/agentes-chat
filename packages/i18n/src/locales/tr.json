@@ -2320,6 +2320,8 @@
     "missionsWaiting_one": "Sizi bekleyen {{count}} misyon",
     "missionsWaiting_other": "Sizi bekleyen {{count}} misyon",
     "threads": "İleti dizileri",
+    "resizeSidebar": "Kenar çubuğu genişliği",
+    "resizeSidebarHint": "Genişliği değiştirmek için sürükleyin. Varsayılan genişliğe dönmek için çift tıklayın.",
     "routines": "Rutinler",
     "team": "Ekip",
     "dashboards": "Panolar",
@@ -2431,7 +2433,8 @@
     "invited": "Davet gönderildi",
     "invitedTip": "{{email}} daveti henüz kabul etmedi",
     "agentTag": "YZ",
-    "agentTip": "YZ ajanı"
+    "agentTip": "YZ ajanı",
+    "noMessages": "Henüz mesaj yok"
   },
   "sidebarColumn": {
     "label": "Araçlar",
@@ -18431,6 +18434,10 @@
         "textMd": "Varsayılan",
         "textLg": "Büyük",
         "textXl": "Daha büyük",
+        "list": "Sohbet listesi",
+        "listHelp": "Kişilerin ve ajanların kenar çubuğunda nasıl göründüğü: adın altında son mesajla ya da tek satırda",
+        "list_detailed": "Ayrıntılı",
+        "list_compact": "Sıkı",
         "sample": {
           "ask": "Kaç tane kaldı?",
           "answer": "14 kaldı. Haber vereyim mi?",

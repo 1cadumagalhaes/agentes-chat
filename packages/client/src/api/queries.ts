@@ -8668,6 +8668,8 @@ function patchConversationRow(
                       mediaKind: last.mediaKind,
                       createdAt: line.createdAt,
                       authorType: last.authorType,
+                      // Whether it is mine is the reader's to tell (`mine` comes from the server's read).
+                      authorId: last.authorId,
                     },
                   }
                 : {}),

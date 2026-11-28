@@ -606,7 +606,7 @@ export function PageVideo({
  * open in): × with the name and its line on top, ‹ › on the sides (gone while zoomed in, as the swipe is), and at the
  * bottom the file's conversation line (ADR 0208) over its actions, the file's only ones (no "…" repeating them). They
  * fade with a tap, and while a picture is pulled (`drag`). `onBars`: how tall the top and bottom bars are (a video sits
- * between them, its own controls clear of ours). `onDrive`: before "View in Drive" leaves for the Drive.
+ * between them, its own controls clear of ours). `onDrive`: "View in Drive" goes through it (the lightbox steps aside once the Drive is in front).
  */
 export function ViewerBars({
   detail,
@@ -633,7 +633,7 @@ export function ViewerBars({
   onClose: () => void;
   onTurn: (to: number) => void;
   onLine: () => void;
-  onDrive?: (() => void) | undefined;
+  onDrive?: ((go: () => void) => void) | undefined;
   onBars: (update: (bars: { top: number; bottom: number }) => { top: number; bottom: number }) => void;
 }) {
   const { t } = useTranslation();
@@ -730,8 +730,8 @@ export function ViewerBars({
             label={t("mobile.files.drive")}
             disabled={!detail}
             onPress={() => {
-              onDrive?.();
-              actions.drive();
+              if (onDrive) onDrive(actions.drive);
+              else actions.drive();
             }}
           />
         </View>

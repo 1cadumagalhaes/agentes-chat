@@ -1,6 +1,7 @@
 import { type ErrorBoundaryProps, type NativeStackNavigationOptions, Stack } from "expo-router";
 import { useMemo } from "react";
 import { slideListeners } from "@/agent/live";
+import { noteScreenMove } from "@/features/lightbox/screen";
 import { isStill, STILL_PARAM } from "@/features/links/landing";
 import { ScreenError } from "@/features/shared/ScreenError";
 import { coverBarOptions, usePushedOptions, useScrollUnderPushedOptions, useSideInsets, useTheme } from "@/ui";
@@ -24,8 +25,9 @@ export function ErrorBoundary(props: ErrorBoundaryProps) {
  * in without its slide.
  */
 /**
- * The stack's listeners: the slide's hold on the shared clock (`slideListeners`), and a screen opened in place
- * (`stillHref`) dropping that mark once it is up, so going back slides as from any pushed screen. A conversation drops
+ * The stack's listeners: the slide's hold on the shared clock (`slideListeners`), the lightbox told as a screen
+ * starts to come or go (`noteScreenMove`: it comes back as the screen it opened over slides back in), and a screen
+ * opened in place (`stillHref`) dropping that mark once it is up, so going back slides as from any pushed screen. A conversation drops
  * it itself too (`useSettleStill`); the pages a split pushes in place when an iPhone Duo closes (ADR 0212: You's, the
  * settings' sections, an agent's) and a start screen that isn't a conversation have only this.
  */
@@ -34,9 +36,13 @@ const stackListeners = ({
   route,
 }: {
   navigation: { setParams: (params: object) => void };
-  route: { params?: object | undefined };
+  route: { key: string; params?: object | undefined };
 }) => ({
-  transitionStart: slideListeners.transitionStart,
+  transitionStart: (e: { data?: { closing?: boolean } }) => {
+    slideListeners.transitionStart();
+    noteScreenMove(route.key, e.data?.closing ? "disappear" : "appear");
+  },
+  gestureCancel: () => noteScreenMove(route.key, "cancel"),
   transitionEnd: (e: { data?: { closing?: boolean } }) => {
     slideListeners.transitionEnd();
     if (!e.data?.closing && isStill(route.params)) navigation.setParams({ [STILL_PARAM]: undefined });

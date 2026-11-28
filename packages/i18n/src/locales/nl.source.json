@@ -5747,6 +5747,12 @@
   "shell.threads": {
     "value": "Threads"
   },
+  "shell.resizeSidebar": {
+    "value": "Sidebar width"
+  },
+  "shell.resizeSidebarHint": {
+    "value": "Drag to change the width. Double-click to go back to the default."
+  },
   "shell.routines": {
     "value": "Routines"
   },
@@ -6046,6 +6052,9 @@
   },
   "sidebarDms.agentTip": {
     "value": "AI agent"
+  },
+  "sidebarDms.noMessages": {
+    "value": "No messages yet"
   },
   "sidebarColumn.label": {
     "value": "Tools"
@@ -45491,6 +45500,18 @@
   },
   "settings.account.chat.textXl": {
     "value": "Larger"
+  },
+  "settings.account.chat.list": {
+    "value": "Conversation list"
+  },
+  "settings.account.chat.listHelp": {
+    "value": "How people and agents show in the sidebar: with the last message under the name, or on one line"
+  },
+  "settings.account.chat.list_detailed": {
+    "value": "Detailed"
+  },
+  "settings.account.chat.list_compact": {
+    "value": "Compact"
   },
   "settings.account.chat.sample.ask": {
     "value": "How many are left?"

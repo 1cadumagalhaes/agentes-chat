@@ -2398,6 +2398,8 @@
     "missionsWaiting_many": "{{count}} misiones te esperan",
     "missionsWaiting_other": "{{count}} misiones te esperan",
     "threads": "Hilos",
+    "resizeSidebar": "Ancho de la barra lateral",
+    "resizeSidebarHint": "Arrastra para cambiar el ancho. Haz doble clic para volver al predeterminado.",
     "routines": "Rutinas",
     "team": "Equipo",
     "dashboards": "Paneles",
@@ -2517,7 +2519,8 @@
     "invited": "Invitación enviada",
     "invitedTip": "{{email}} todavía no aceptó la invitación",
     "agentTag": "IA",
-    "agentTip": "Agente de IA"
+    "agentTip": "Agente de IA",
+    "noMessages": "Aún no hay mensajes"
   },
   "sidebarColumn": {
     "label": "Herramientas",
@@ -19016,6 +19019,10 @@
         "textMd": "Predeterminado",
         "textLg": "Grande",
         "textXl": "Más grande",
+        "list": "Lista de conversaciones",
+        "listHelp": "Cómo aparecen las personas y los agentes en la barra lateral: con el último mensaje debajo del nombre, o en una sola línea",
+        "list_detailed": "Detallada",
+        "list_compact": "Compacta",
         "sample": {
           "ask": "¿Cuántas faltan?",
           "answer": "Faltan 14. ¿Aviso?",
