@@ -637,9 +637,10 @@ html:not([data-pointer]) .consult-pair__row:focus-visible {
   display: none;
 }
 
+/* Its width is the person's (`--sidebar-w`, dragged by `SidebarGrip`), else the default. */
 .sidebar {
-  flex: 0 0 272px;
-  width: 272px;
+  flex: 0 0 var(--sidebar-w, 272px);
+  width: var(--sidebar-w, 272px);
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -1404,7 +1405,8 @@ span.work-line {
     transform: translateY(2px);
   }
 }
-.sidebar__lock {
+.sidebar__lock,
+.sidebar__open {
   display: inline-flex;
   flex: none;
   color: var(--faint);
@@ -16734,11 +16736,11 @@ html:not([data-pointer]) .store-back:focus-visible {
  * the column and its toggle opens the list over the page; a phone's drawer holds both.
  */
 .sidebar[data-layout="column"] {
-  flex: 0 0 320px;
+  flex: 0 0 var(--sidebar-w, 320px);
   flex-direction: row;
   align-items: stretch;
-  width: 320px;
-  min-width: 320px;
+  width: var(--sidebar-w, 320px);
+  min-width: var(--sidebar-w, 320px);
   gap: 0;
   padding: 0;
   /* One line in Mensagens diretas and Favoritos: a 24px face, 8 from its name, 8 from the plate's edges. */
@@ -16861,21 +16863,139 @@ html:not([data-pointer]) .sidebar__tile:focus-visible {
 .sidebar[data-layout="column"][data-rail="true"] .sidebar__main {
   display: none;
 }
+/* Shrunk, the column keeps the conversations under the tools (`railList`): the rail's faces and channel initials, the
+   counts on them; the list's words go (the names stay for screen readers and in the titles). */
+.sidebar__col-list {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.sidebar__col-list::-webkit-scrollbar {
+  display: none;
+}
+.sidebar__col-list > .sidebar__row {
+  justify-content: center;
+  width: 100%;
+}
+/* An agent's row keeps the rail's 40px tile (its count on the face's corner, as a person's), not the column's width. */
+.sidebar__col-list > .sidebar__row > .sidebar__item {
+  flex: none;
+}
+.sidebar[data-layout="column"][data-rail="true"] .sidebar__item > .ac-avatar--sm,
+.sidebar[data-layout="column"][data-rail="true"] .sidebar__item > .ac-orbit > .ac-avatar--sm {
+  width: var(--sidebar-rail-face);
+  height: var(--sidebar-rail-face);
+  font-size: 12px;
+}
+.sidebar[data-rail="true"] :is(.sidebar__lines, .sidebar__lines-top, .sidebar__lines-sub, .sidebar__marks) {
+  display: contents;
+}
+.sidebar[data-rail="true"] :is(.sidebar__kind, .sidebar__time, .sidebar__preview) {
+  display: none;
+}
+/*
+ * The handle on the sidebar's right edge (`SidebarGrip`), as the docked conversation's (talk-grip.css): nothing shows
+ * until the pointer is on it, then a bar of ink down the edge, whole while it moves or holds the keys.
+ */
+.sidebar__resize {
+  position: absolute;
+  z-index: var(--z-raised);
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--space-2);
+  cursor: col-resize;
+  touch-action: none;
+}
+.sidebar__resize::after {
+  content: "";
+  position: absolute;
+  inset-block: var(--space-6);
+  right: 0;
+  width: 3px;
+  border-radius: var(--radius-full);
+  background: transparent;
+}
+.sidebar__resize:hover::after {
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.sidebar__resize[data-active]::after {
+  background: var(--ink);
+}
+html:not([data-pointer]) .sidebar__resize:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+html:not([data-pointer]) .sidebar__resize:focus-visible::after {
+  background: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sidebar__resize::after {
+    transition: background-color var(--dur-fast);
+  }
+}
 .sidebar[data-layout="column"][data-rail="true"] .sidebar__col {
   border-right: 0;
 }
 .shell:has(> .sidebar[data-layout="column"][data-float="true"]) {
   padding-left: 64px;
 }
-/* One line per person and agent: the name as wide as it needs, the "IA" tag right after it, a count at the end. */
+/* A tag after a name (an agent's role, the right hand's label, "Convite enviado"): a long one gives way first and ends
+   in an ellipsis (the row's title has it whole), the name stays whole up to most of the row. */
 .sidebar__item > .sidebar__item-label:has(+ .sidebar__kind) {
-  flex: 0 1 auto;
+  flex: 0 0 auto;
+  max-width: 60%;
 }
 .sidebar__kind.ac-tag {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  text-overflow: ellipsis;
 }
 .sidebar__kind ~ :is(.sidebar__unread, .sidebar__item-meta, .ac-count, .ac-countchip) {
   margin-left: auto;
+}
+/* The compact list (the chat settings): one line per person and agent, the tag at the row's end, before the row's end. */
+.sidebar__item--line > .sidebar__kind {
+  margin-left: auto;
+}
+/* A list row's end, in both lists: its mark (the lock or the globe, the pin, "Novo", what it waits for) and the count
+   beside it, on the row's middle, never narrower than a mark. */
+.sidebar__marks {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 22px;
+}
+.sidebar__marks > * {
+  flex: none;
+  margin-left: 0;
+}
+.sidebar__marks > .sidebar__item-meta {
+  display: inline-flex;
+  align-items: center;
+  max-width: none;
+  overflow: visible;
+}
+/* The lists' rows keep their width on hover: the buttons stand over the row's end (the time, the marks, the count),
+   hidden meanwhile, so the tags and the words don't slide. */
+.sidebar:not([data-rail="true"])
+  .sidebar__row[data-acts]:is(:hover, :focus-within, :has([data-state="open"]))
+  > .sidebar__item:is(.sidebar__item--line, .sidebar__item--lines) {
+  padding-right: 8px;
+}
+.sidebar:not([data-rail="true"])
+  .sidebar__row[data-acts]:is(:hover, :focus-within, :has([data-state="open"]))
+  > .sidebar__item
+  :is(.sidebar__marks, .sidebar__time) {
+  visibility: hidden;
 }
 .sidebar[data-layout="column"] .sidebar__item > .ac-avatar--sm,
 .sidebar[data-layout="column"] .sidebar__item > .ac-orbit > .ac-avatar--sm {
@@ -16891,6 +17011,94 @@ html:not([data-pointer]) .sidebar__tile:focus-visible {
 .sidebar[data-layout="column"] .sidebar__new-agent {
   gap: var(--sidebar-agent-gap);
   padding-block: 8px;
+}
+/*
+ * How people and agents are listed (the chat settings, `data-list`), in a team's list and a personal one alike.
+ * Detailed, the default (the phone's home): a 40px face, 12 from its words; on top the name, its tag and the time; under
+ * them the last message, or what an agent is on, and what ends the row. Compact: one line and a 24px face.
+ */
+.sidebar[data-list="detailed"] {
+  --sidebar-agent-face: 40px;
+  --sidebar-agent-gap: 12px;
+}
+.sidebar[data-list="compact"] {
+  --sidebar-agent-face: 24px;
+  --sidebar-agent-gap: var(--space-2);
+}
+.sidebar[data-list="detailed"]:not([data-rail="true"]) .sidebar__item.sidebar__item--lines > .ac-avatar--sm,
+.sidebar[data-list="detailed"]:not([data-rail="true"])
+  .sidebar__item.sidebar__item--lines
+  > .ac-orbit
+  > .ac-avatar--sm {
+  width: 40px;
+  height: 40px;
+  font-size: 14px;
+}
+.sidebar[data-list="compact"]:not([data-rail="true"]) .sidebar__item.sidebar__item--line > .ac-avatar--sm,
+.sidebar[data-list="compact"]:not([data-rail="true"]) .sidebar__item.sidebar__item--line > .ac-orbit > .ac-avatar--sm {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+.sidebar[data-list] .sidebar__item:is(.sidebar__item--lines, .sidebar__item--line) {
+  gap: var(--sidebar-agent-gap);
+}
+/* A face beside two lines: the name's capitals on the face's top (`.ac-captop`), the last message under it. */
+.sidebar:not([data-rail="true"]) .sidebar__item.sidebar__item--lines {
+  align-items: flex-start;
+}
+.sidebar__lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.sidebar__lines-top,
+.sidebar__lines-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+/* The top line is the name's line height, so `.ac-captop` lifts it until the name's capitals meet the face's top. */
+.sidebar__lines-top {
+  line-height: 20px;
+}
+.sidebar__lines-top > .sidebar__item-label {
+  flex: 0 0 auto;
+  max-width: 60%;
+  line-height: 20px;
+}
+.sidebar__time {
+  flex: none;
+  margin-left: auto;
+  padding-left: 4px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.sidebar__preview {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+.sidebar__preview-lead {
+  color: var(--ink2);
+}
+/* Unread: the time and the last message a step darker, as on the phone (the name is already bold). */
+.sidebar__item[data-unread="true"] :is(.sidebar__preview, .sidebar__time) {
+  color: var(--ink2);
+}
+.sidebar__lines-sub > :not(.sidebar__preview) {
+  flex: none;
+  margin-left: 0;
 }
 /* An invitation not accepted yet: the address quieter than a member's name. */
 .sidebar__invite .sidebar__item-label {

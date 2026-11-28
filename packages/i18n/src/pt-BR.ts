@@ -2379,6 +2379,8 @@ export const ptBR = {
     missionsWaiting_one: "{{count}} missão esperando você",
     missionsWaiting_other: "{{count}} missões esperando você",
     threads: "Threads",
+    resizeSidebar: "Largura da barra lateral",
+    resizeSidebarHint: "Arraste para mudar a largura. Clique duas vezes para voltar ao padrão.",
     routines: "Rotinas",
     team: "Equipe",
     dashboards: "Painéis",
@@ -2499,6 +2501,7 @@ export const ptBR = {
     invitedTip: "{{email}} ainda não aceitou o convite",
     agentTag: "IA",
     agentTip: "Agente de IA",
+    noMessages: "Nenhuma mensagem ainda",
   },
   /** A coluna de ferramentas da barra lateral (ADR 0260): o que o ponto de um botão diz ao leitor de tela. */
   sidebarColumn: {
@@ -19037,6 +19040,11 @@ export const ptBR = {
         textMd: "Padrão",
         textLg: "Grande",
         textXl: "Maior",
+        list: "Lista de conversas",
+        listHelp:
+          "Como pessoas e agentes aparecem na barra lateral: com a última mensagem embaixo do nome, ou numa linha só",
+        list_detailed: "Detalhada",
+        list_compact: "Compacta",
         sample: {
           ask: "Quantas faltam?",
           answer: "Faltam 14. Aviso?",

@@ -2320,6 +2320,8 @@
     "missionsWaiting_one": "{{count}} missie wacht op jou",
     "missionsWaiting_other": "{{count}} missies wachten op jou",
     "threads": "Threads",
+    "resizeSidebar": "Breedte van de zijbalk",
+    "resizeSidebarHint": "Sleep om de breedte te wijzigen. Dubbelklik om terug te gaan naar de standaardbreedte.",
     "routines": "Routines",
     "team": "Team",
     "dashboards": "Dashboards",
@@ -2431,7 +2433,8 @@
     "invited": "Uitnodiging verstuurd",
     "invitedTip": "{{email}} heeft de uitnodiging nog niet geaccepteerd",
     "agentTag": "AI",
-    "agentTip": "AI-agent"
+    "agentTip": "AI-agent",
+    "noMessages": "Nog geen berichten"
   },
   "sidebarColumn": {
     "label": "Tools",
@@ -18570,6 +18573,10 @@
         "textMd": "Standaard",
         "textLg": "Groot",
         "textXl": "Groter",
+        "list": "Lijst met gesprekken",
+        "listHelp": "Hoe personen en agents in de zijbalk staan: met het laatste bericht onder de naam, of op één regel",
+        "list_detailed": "Uitgebreid",
+        "list_compact": "Beknopt",
         "sample": {
           "ask": "Hoeveel nog?",
           "answer": "Nog 14. Zal ik het laten weten?",
