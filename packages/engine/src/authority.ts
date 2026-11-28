@@ -5,7 +5,7 @@ import { getMembership } from "./organizations";
 import { type RoutineBrief, routineBriefOf } from "./routine-brief";
 import { RUN_STATE_KEYS, runState } from "./run-state";
 
-const { agentRuns, messages, routineRuns } = schema;
+const { agentRuns, agentWorks, messages, routineRuns } = schema;
 
 /**
  * Who is behind a run (ADR 0053, addendum of 2026-10-31): the one gate every "who asked?" check goes
@@ -167,7 +167,11 @@ async function walkRoot(db: Executor, orgId: string, messageId: string, walked: 
     }
     // Work that comes back to the agent continues the run it came back to, for whoever is behind that run; a
     // routine's own message roots in the routine's run that posted it.
-    const runId = returnsTo(m.meta) ?? m.agentRunId ?? (await routinePostRun(db, { orgId, ...m }));
+    const runId =
+      returnsTo(m.meta) ??
+      m.agentRunId ??
+      (await workRunOf(db, orgId, m.meta)) ??
+      (await routinePostRun(db, { orgId, ...m }));
     if (!runId) return { kind: "agent" };
     const [run] = await db
       .select({ triggerMessageId: agentRuns.triggerMessageId, background: agentRuns.background })
@@ -178,6 +182,22 @@ async function walkRoot(db: Executor, orgId: string, messageId: string, walked: 
     id = run.triggerMessageId;
   }
   return null;
+}
+
+/**
+ * The run behind the work a work's own notice names (a check-in, its move note: `refs.workId`, no run): the one that
+ * wrote its anchor (the run that moved into it, or the one that handed it over), so a turn that notice starts is for
+ * whoever asked the work.
+ */
+async function workRunOf(db: Executor, orgId: string, meta: Record<string, unknown>) {
+  const workId = noticeOf(meta)?.refs?.workId;
+  if (typeof workId !== "string" || !UUID.test(workId)) return null;
+  const [row] = await db
+    .select({ runId: messages.agentRunId })
+    .from(agentWorks)
+    .innerJoin(messages, and(eq(messages.orgId, agentWorks.orgId), eq(messages.id, agentWorks.anchorMessageId)))
+    .where(and(eq(agentWorks.orgId, orgId), eq(agentWorks.id, workId)));
+  return row?.runId ?? null;
 }
 
 /** The routine's background run behind a routine's own message (`hand_off`, `meta.routine`, posted with no run). */
@@ -233,7 +253,11 @@ export async function runChain(
     if (!m) return null;
     if (m.authorType === "person") return { agentIds: [...seen], runIds, rootMessageId: run.triggerMessageId };
     if (m.authorAgentId) seen.add(m.authorAgentId);
-    id = returnsTo(m.meta) ?? m.agentRunId ?? (await routinePostRun(db, { orgId, ...m }));
+    id =
+      returnsTo(m.meta) ??
+      m.agentRunId ??
+      (await workRunOf(db, orgId, m.meta)) ??
+      (await routinePostRun(db, { orgId, ...m }));
   }
   return id ? null : { agentIds: [...seen], runIds, rootMessageId: null };
 }
