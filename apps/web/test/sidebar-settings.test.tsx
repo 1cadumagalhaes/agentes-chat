@@ -104,7 +104,7 @@ describe("A personal workspace's search and settings (ADR 0159)", () => {
     expect(opened).toBe(1);
   });
 
-  test("Settings is a row right over Enviar feedback; in a browser it opens the settings", async () => {
+  test("Settings is a row right over Send feedback; in a browser it opens the settings", async () => {
     await open();
     const row = nav().querySelector<HTMLElement>(".sidebar__settings-row .sidebar__item");
     expect(row?.tagName).toBe("A");

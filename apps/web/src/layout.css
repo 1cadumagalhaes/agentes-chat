@@ -14257,7 +14257,7 @@ html:not([data-pointer]) .sidebar__find:focus-visible {
 .sidebar__find .ac-kbd {
   color: var(--faint);
 }
-/* Settings over Enviar feedback at a personal workspace's end: with More, three quiet rows as close as the list's
+/* Settings over Send feedback at a personal workspace's end: with More, three quiet rows as close as the list's
    (the sidebar's 12px gap down to the rows' 2; Feedback's own side in arrival.css). */
 .sidebar__settings-row {
   flex: none;

@@ -908,7 +908,7 @@ export function Sidebar() {
 
       {/* Beta: the way to the feedback form, a row of its own at the bottom, where this server takes it. Not beside
           the person's name, which it would leave no room for; the rail has no room for a row's words. */}
-      {/* A personal workspace's settings, a row over Enviar feedback; on the rail, the person's menu has them. */}
+      {/* A personal workspace's settings, a row over Send feedback; on the rail, the person's menu has them. */}
       {personal && !rail && (
         <div className="sidebar__settings-row">
           <SettingsEntry row />
@@ -2877,7 +2877,7 @@ function WorkspaceMenuOptions({ onDone }: { onDone: () => void }) {
 }
 
 /**
- * Settings at the tool column's foot, under Agora, and in a personal workspace a row over Enviar feedback (ADR 0260,
+ * Settings at the tool column's foot, under Agora, and in a personal workspace a row over Send feedback (ADR 0260,
  * ADR 0159, ADR 0265 §6). In the desktop app a menu, as More's: the workspace's settings, and this computer's in the
  * app's own dialog, named "This server" where the page is the server the app runs on this computer, "This Mac"
  * elsewhere. In a browser there is no computer of the app's to set, so it opens the workspace's settings straight away.
