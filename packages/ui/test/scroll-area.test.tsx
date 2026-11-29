@@ -28,7 +28,7 @@ describe("a column that scrolls under a fixed head and over a fixed foot", () =>
       </ScrollArea>,
     );
     const area = view.getByTestId("area");
-    expect(area.classList.contains("ac-scrollfade")).toBe(true);
+    expect(area.hasAttribute("data-scrollfade")).toBe(true);
     expect(area.dataset.fadeTop).toBe("false");
     expect(area.dataset.fadeBottom).toBe("false");
 
@@ -67,12 +67,13 @@ describe("a column that scrolls under a fixed head and over a fixed foot", () =>
     expect(area.dataset.fadeBottom).toBe("true");
   });
 
-  test("it is the element asked for, keeps its own class beside the fade's and hands its node to a ref", () => {
+  test("it is the element asked for, keeps its class alone (the fade is an attribute) and hands its node to a ref", () => {
     const ref = createRef<HTMLElement>();
     const view = render(<ScrollArea as="main" ref={ref} className="page__body" data-testid="area" />);
     const area = view.getByTestId("area");
     expect(area.tagName).toBe("MAIN");
-    expect(area.className).toBe("ac-scrollfade page__body");
+    expect(area.className).toBe("page__body");
+    expect(area.hasAttribute("data-scrollfade")).toBe(true);
     expect(ref.current).toBe(area);
   });
 
@@ -80,7 +81,8 @@ describe("a column that scrolls under a fixed head and over a fixed foot", () =>
     const view = render(<DialogBody data-testid="body">Rows</DialogBody>);
     const body = view.getByTestId("body");
     expect(body.classList.contains("ac-dialog__body")).toBe(true);
-    expect(body.classList.contains("ac-scrollfade")).toBe(true);
+    expect(body.className).toBe("ac-dialog__body");
+    expect(body.hasAttribute("data-scrollfade")).toBe(true);
   });
 });
 
@@ -95,11 +97,11 @@ describe("the fade's CSS", () => {
       expect(at).toBeGreaterThanOrEqual(0);
       return css.slice(at, css.indexOf("}", css.indexOf("{", at)));
     };
-    expect(rule(".ac-scrollfade")).not.toContain("mask-image");
-    const masked = rule('.ac-scrollfade:is([data-fade-top="true"], [data-fade-bottom="true"])');
+    expect(rule("[data-scrollfade]")).not.toContain("mask-image");
+    const masked = rule('[data-scrollfade]:is([data-fade-top="true"], [data-fade-bottom="true"])');
     expect(masked).toContain("mask-image");
     expect(masked).toContain("var(--scroll-strip)");
-    expect(rule('.ac-scrollfade[data-fade-top="true"]')).toContain("--ac-fade-top: var(--ac-fade, 24px)");
-    expect(rule('.ac-scrollfade[data-fade-bottom="true"]')).toContain("--ac-fade-bottom: var(--ac-fade, 24px)");
+    expect(rule('[data-scrollfade][data-fade-top="true"]')).toContain("--ac-fade-top: var(--ac-fade, 24px)");
+    expect(rule('[data-scrollfade][data-fade-bottom="true"]')).toContain("--ac-fade-bottom: var(--ac-fade, 24px)");
   });
 });

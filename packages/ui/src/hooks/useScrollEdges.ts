@@ -3,7 +3,7 @@ import { type RefObject, useLayoutEffect } from "react";
 /**
  * A column that scrolls on its own fades out at an edge only while there is more to scroll past it (no hard cut): sets
  * `data-fade-top` and `data-fade-bottom` on it from its scroll position, which its CSS turns into a mask (`ScrollArea`
- * and `.ac-scrollfade`, the sidebar's list, a new agent's card). A row that scrolls sideways (`axis: "x"`) gets
+ * and `[data-scrollfade]`, the sidebar's list, a new agent's card). A row that scrolls sideways (`axis: "x"`) gets
  * `data-fade-start` and `data-fade-end` (a new agent's band on a narrow phone). Checked on scroll, when it or its
  * children resize, when a child comes or goes, and when `deps` change (content that swaps without resizing them).
  */

@@ -142,7 +142,8 @@ html[data-pointer] :focus-visible {
  * A column that scrolls under a fixed head and over a fixed foot (`ScrollArea`: every dialog's, sheet's and details
  * dialog's body): what it holds fades out over `--ac-fade` at the top once it has scrolled and at the bottom while more
  * is under it, so nothing is cut hard under the head or the foot. Masked only while one of its ends has more past it: a
- * body that fits keeps every shadow and focus ring at its edges. The mask spares the scrollbar's strip.
+ * body that fits keeps every shadow and focus ring at its edges. The mask spares the scrollbar's strip. An attribute,
+ * not a class: the column keeps the class names the geometry check keys its findings by.
  */
 @property --ac-fade-top {
   syntax: "<length>";
@@ -154,14 +155,14 @@ html[data-pointer] :focus-visible {
   inherits: false;
   initial-value: 0px;
 }
-.ac-scrollfade {
+[data-scrollfade] {
   --ac-fade-top: 0px;
   --ac-fade-bottom: 0px;
   transition:
     --ac-fade-top 0.2s var(--out, ease-out),
     --ac-fade-bottom 0.2s var(--out, ease-out);
 }
-.ac-scrollfade:is([data-fade-top="true"], [data-fade-bottom="true"]) {
+[data-scrollfade]:is([data-fade-top="true"], [data-fade-bottom="true"]) {
   -webkit-mask-image:
     linear-gradient(
       to bottom,
@@ -181,14 +182,14 @@ html[data-pointer] :focus-visible {
     ),
     var(--scroll-strip);
 }
-.ac-scrollfade[data-fade-top="true"] {
+[data-scrollfade][data-fade-top="true"] {
   --ac-fade-top: var(--ac-fade, 24px);
 }
-.ac-scrollfade[data-fade-bottom="true"] {
+[data-scrollfade][data-fade-bottom="true"] {
   --ac-fade-bottom: var(--ac-fade, 24px);
 }
 @media (prefers-reduced-motion: reduce) {
-  .ac-scrollfade {
+  [data-scrollfade] {
     transition: none;
   }
 }
