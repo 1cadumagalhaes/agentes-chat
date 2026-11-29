@@ -349,6 +349,7 @@ import type {
   SkillInput,
   SkillPatch,
   SkillPick,
+  SkillProposal,
   SkillSettings,
   SkillSourceUpdate,
   SkillSuggestion,
@@ -1582,8 +1583,14 @@ export interface ApiClient {
       orgId: string,
       input: Omit<SkillDraft, "apps"> & { agentIds: string[]; personal?: boolean; defaultForNewAgents?: boolean },
     ): Promise<SkillDetail>;
-    /** A change asked in words: a new version, with undo. */
-    rewrite?(orgId: string, id: string, words: string): Promise<SkillDetail>;
+    /** A change asked in words, written by Lodi and nothing saved: what to show as a diff before applying it. */
+    propose?(orgId: string, id: string, words: string): Promise<SkillProposal>;
+    /** New text as a new version, with undo; refused (`skill.changed_meanwhile`) when the skill moved past `version`. */
+    saveText?(
+      orgId: string,
+      id: string,
+      input: { description: string; body: string; version: number; words?: string },
+    ): Promise<SkillDetail>;
     /** The library's skills that would help an agent, from its last week. */
     suggestions?(orgId: string, agentId: string): Promise<SkillSuggestion[]>;
     /** Whether the agent learns skills on its own. */

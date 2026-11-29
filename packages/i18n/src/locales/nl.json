@@ -2570,16 +2570,13 @@
     "undo": "Ongedaan maken"
   },
   "sidebarAgents": {
-    "showAll": "Agents tonen die niet met mij praten",
     "more_one": "Nog 1 agent in Team",
     "more_other": "Nog {{count}} agents in Team",
     "newAgent": "Nieuwe agent",
     "count_one": "{{count}} agent",
     "count_other": "{{count}} agents",
     "workingIn": "aan het werk in #{{channel}}",
-    "talksOnly": "praat alleen met {{name}}",
-    "talksOnlyMore_one": "praat alleen met {{name}} en {{count}} ander",
-    "talksOnlyMore_other": "praat alleen met {{name}} en {{count}} anderen"
+    "ofOwner": "van {{owner}}"
   },
   "sidebarFavorites": {
     "title": "Favorieten",
@@ -2621,8 +2618,10 @@
     "settingsServer": "Deze server",
     "settingsDevice": "Deze {{device}}",
     "settingsDeviceDesc": "Mappen, tools en de app.",
-    "unread": "{{name}}, iets ongelezens",
-    "you": "{{name}}, iets voor jou"
+    "unreadCount_one": "{{name}}, {{count}} ongelezen",
+    "unreadCount_other": "{{name}}, {{count}} ongelezen",
+    "youCount_one": "{{name}}, {{count}} voor jou",
+    "youCount_other": "{{name}}, {{count}} voor jou"
   },
   "unreads": {
     "title": "Ongelezen",
@@ -3245,7 +3244,6 @@
       "awayYours": "Van jou, op {{computer}}, die afwezig is.",
       "connect": "Een computer koppelen"
     },
-    "newDot": "Nieuw",
     "actsAsYou": "handelt met jouw rechten",
     "composerHint": "niets verandert zonder jou",
     "intro": {
@@ -11206,12 +11204,21 @@
       "madeBy": "Gemaakt door {{name}}, {{when}}",
       "madeHere": "Hier gemaakt",
       "alsoUses": "Gebruikt ook",
-      "ask": "Vraag om een wijziging",
+      "read": "Lezen",
+      "edit": "Bewerken",
+      "modes": "Lezen of bewerken",
+      "text": "Tekst",
+      "preview": "Voorbeeld",
+      "saveAs": "Opslaan als v{{version}}",
+      "askLodi": "Vraag het {{name}}",
       "askPlaceholder": "Zeg wat er anders moet. Bijv.: voeg de verkoop per verkoper toe",
       "askSend": "Vragen",
-      "askHelp_one": "{{agents}} herschrijft hem meteen. Je kunt het ongedaan maken.",
-      "askHelp_other": "{{agents}} herschrijven hem meteen. Je kunt het ongedaan maken.",
-      "askHelpNobody": "Je rechterhand herschrijft hem meteen. Je kunt het ongedaan maken.",
+      "askHelp": "Er verandert niets tot je het toepast.",
+      "proposal": "{{name}} stelt een wijziging voor",
+      "proposalAsked": "Je vroeg: ‘{{words}}’",
+      "proposalSame": "De tekst zou hetzelfde blijven. Vraag het op een andere manier.",
+      "applyAs": "Toepassen als v{{version}}",
+      "editFirst": "Eerst bewerken",
       "changed": "{{name}} is aangepast zoals je vroeg.",
       "undone": "{{name}} is weer zoals hij was.",
       "lastTimes": "Recent gebruik",
@@ -11624,6 +11631,7 @@
       "ago": "{{ago}} bijgewerkt",
       "stale": "oude cijfers, {{ago}} bijgewerkt",
       "notShared": "{{maker}} deelt het gebruik hier niet.",
+      "geminiNotShared": "Google deelt het gebruik hier niet. Bekijk het in de Antigravity-app.",
       "offer": {
         "use": "{{label}} gebruiken ({{pct}}%)",
         "useUnknown": "{{label}} gebruiken",
@@ -11660,11 +11668,11 @@
       "everyone_female": "Iedereen in de werkruimte kan {{name}} roepen.",
       "people": "Kies de mensen en rollen die met {{name}} mogen praten.",
       "people_female": "Kies de mensen en rollen die met {{name}} mogen praten.",
-      "owner": "Alleen {{owner}} praat met {{name}}. In lijsten zien alleen {{owner}}, admins en wie mag bewerken {{name}}.",
-      "owner_female": "Alleen {{owner}} praat met {{name}}. In lijsten zien alleen {{owner}}, admins en wie mag bewerken {{name}}.",
+      "owner": "Alleen {{owner}} praat met {{name}}. Wat {{name}} iemand stuurt, komt aan als direct bericht, met de naam van {{owner}}.",
+      "owner_female": "Alleen {{owner}} praat met {{name}}. Wat {{name}} iemand stuurt, komt aan als direct bericht, met de naam van {{owner}}.",
       "noOwner": "Stel een eigenaar in om deze optie te gebruiken.",
-      "ownerRole": "Alleen wie de rol {{role}} heeft, praat met {{name}}. In lijsten zien alleen wie de rol {{role}} heeft, beheerders en wie mag bewerken {{name}}.",
-      "ownerRole_female": "Alleen wie de rol {{role}} heeft, praat met {{name}}. In lijsten zien alleen wie de rol {{role}} heeft, beheerders en wie mag bewerken {{name}}.",
+      "ownerRole": "Alleen wie de rol {{role}} heeft, praat met {{name}}. Wat {{name}} iemand stuurt, komt aan als direct bericht, met de naam van {{role}}.",
+      "ownerRole_female": "Alleen wie de rol {{role}} heeft, praat met {{name}}. Wat {{name}} iemand stuurt, komt aan als direct bericht, met de naam van {{role}}.",
       "everyonePersonal": "Iedereen hier kan {{name}} roepen.",
       "everyonePersonal_female": "Iedereen hier kan {{name}} roepen.",
       "peoplePersonal": "Kies de mensen die met {{name}} mogen praten.",
@@ -11687,11 +11695,6 @@
     "noMatch": "Geen rol of persoon met die naam.",
     "noMatchPeople": "Niemand met die naam.",
     "pickSomeone": "Kies minstens één persoon of rol.",
-    "chip": {
-      "owner": "Persoonlijk",
-      "people": "Beperkt",
-      "ownerPersonal": "Alleen jij"
-    },
     "summary": {
       "everyone": "Iedereen in de werkruimte",
       "everyonePersonal": "Iedereen hier",
@@ -11713,7 +11716,10 @@
       "nobody_female": "{{name}} antwoordt nu niemand.",
       "noTalk": "Je rollen bevatten geen “Met agents praten”. Een beheerder kan het aan een ervan toevoegen.",
       "planOwnerOnly": "{{name}} denkt met een abonnement dat alleen de eigenaar antwoordt. Wie voor {{name}} zorgt, kan “Antwoordt andere mensen” aanzetten op de pagina van {{name}}."
-    }
+    },
+    "worksFor": "{{name}} werkt alleen voor {{owner}}. Praat met {{owner}} om te antwoorden.",
+    "worksFor_female": "{{name}} werkt alleen voor {{owner}}. Praat met {{owner}} om te antwoorden.",
+    "messageOwner": "Chat met {{owner}} openen"
   },
   "editors": {
     "section": "Wie mag bewerken",
@@ -16922,6 +16928,7 @@
       "draftFailed": "De skill kon niet worden geschreven. Probeer het opnieuw.",
       "draftEmpty": "Vertel hoe het werk gedaan wordt.",
       "changeEmpty": "Zeg wat er anders moet.",
+      "changedMeanwhile": "Deze skill is intussen gewijzigd. Bekijk wat er anders is bij Wijzigingen en probeer het opnieuw.",
       "secret": "Dit lijkt op een wachtwoord of sleutel, en dat kan niet in een skill.",
       "permissions": "Een skill kan geen rechten of goedkeuringen wijzigen."
     },
@@ -18097,7 +18104,6 @@
       "moved": "Ik ben van computer gewisseld"
     },
     "sidebar": {
-      "waiting": "wacht",
       "tip": "Wacht op {{name}}"
     },
     "titleCloud": "{{name}} reageert sinds {{ago}} niet meer",
@@ -18838,6 +18844,10 @@
         "listHelp": "Hoe personen en agents in de zijbalk staan: met het laatste bericht onder de naam, of op één regel",
         "list_detailed": "Uitgebreid",
         "list_compact": "Beknopt",
+        "agents": "Agents in de lijst",
+        "agentsHelp": "Bij de personen in Directe berichten, of afzonderlijk: een sectie Agents en een sectie per afdeling",
+        "agents_dms": "Bij de personen",
+        "agents_sections": "Afzonderlijk",
         "sample": {
           "ask": "Hoeveel nog?",
           "answer": "Nog 14. Zal ik het laten weten?",
@@ -20063,6 +20073,7 @@
       "plan_limit_cut_unknown": "Ik ben gestopt bij de limiet van het {{plan}}-abonnement. Ik ga verder waar ik was zodra de limiet reset.",
       "plan_limit_wait": "Het {{plan}}-abonnement heeft de limiet bereikt. Ik antwoord {{when}}, als de limiet is gereset. Wordt het eerder vrijgegeven in {{plan}}, dan merk ik dat en antwoord ik meteen.",
       "plan_limit_wait_unknown": "Het {{plan}}-abonnement heeft de limiet bereikt. Ik antwoord zodra de limiet reset.",
+      "plan_limit_wait_reset": "Het {{plan}}-abonnement heeft de limiet bereikt. Ik antwoord {{when}}, als de limiet is gereset.",
       "plan_account_moved": "Het account {{from}} heeft de limiet bereikt. Ik ga verder met het account {{to}}.",
       "plan_account_moved_line": "Het account {{from}} zit bijna aan zijn limiet. Ik ga verder met het account {{to}}.",
       "plan_account_moved_extra": "Het account {{from}} zou betaald extra gebruik aanspreken. Ik ga verder met het account {{to}}.",

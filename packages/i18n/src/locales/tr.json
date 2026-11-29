@@ -2565,16 +2565,13 @@
     "undo": "Geri al"
   },
   "sidebarAgents": {
-    "showAll": "Benimle konuşmayan ajanları göster",
     "more_one": "Ekip'te 1 ajan daha",
     "more_other": "Ekip'te {{count}} ajan daha",
     "newAgent": "Yeni ajan",
     "count_one": "{{count}} ajan",
     "count_other": "{{count}} ajan",
     "workingIn": "#{{channel}} kanalında çalışıyor",
-    "talksOnly": "yalnızca {{name}} ile konuşur",
-    "talksOnlyMore_one": "yalnızca {{name}} ve {{count}} kişiyle daha konuşur",
-    "talksOnlyMore_other": "yalnızca {{name}} ve {{count}} kişiyle daha konuşur"
+    "ofOwner": "sahibi: {{owner}}"
   },
   "sidebarFavorites": {
     "title": "Favoriler",
@@ -2616,8 +2613,10 @@
     "settingsServer": "Bu sunucu",
     "settingsDevice": "Bu {{device}}",
     "settingsDeviceDesc": "Klasörler, araçlar ve uygulama.",
-    "unread": "{{name}}, okunmamış bir şey var",
-    "you": "{{name}}, senin için bir şey var"
+    "unreadCount_one": "{{name}}, {{count}} okunmamış",
+    "unreadCount_other": "{{name}}, {{count}} okunmamış",
+    "youCount_one": "{{name}}, sana {{count}} öğe",
+    "youCount_other": "{{name}}, sana {{count}} öğe"
   },
   "unreads": {
     "title": "Okunmamışlar",
@@ -3237,7 +3236,6 @@
       "awayYours": "Senin, {{computer}} üzerinde, şu an uzakta.",
       "connect": "Bilgisayar bağla"
     },
-    "newDot": "Yeni",
     "actsAsYou": "senin izinlerinle çalışır",
     "composerHint": "sen olmadan hiçbir şey değişmez",
     "intro": {
@@ -11094,12 +11092,21 @@
       "madeBy": "{{name}} oluşturdu, {{when}}",
       "madeHere": "Burada oluşturuldu",
       "alsoUses": "Şunları da kullanır",
-      "ask": "Değişiklik isteyin",
+      "read": "Oku",
+      "edit": "Düzenle",
+      "modes": "Oku veya düzenle",
+      "text": "Metin",
+      "preview": "Önizleme",
+      "saveAs": "v{{version}} olarak kaydet",
+      "askLodi": "{{name}} ile iste",
       "askPlaceholder": "Neyin değişeceğini yazın. Örneğin: satıcıya göre satışları ekle",
       "askSend": "İste",
-      "askHelp_one": "{{agents}} hemen yeniden yazar. Geri alabilirsiniz.",
-      "askHelp_other": "{{agents}} hemen yeniden yazar. Geri alabilirsiniz.",
-      "askHelpNobody": "Sağ kolunuz hemen yeniden yazar. Geri alabilirsiniz.",
+      "askHelp": "Siz uygulayana kadar hiçbir şey değişmez.",
+      "proposal": "{{name}} bir değişiklik öneriyor",
+      "proposalAsked": "İsteğiniz: “{{words}}”",
+      "proposalSame": "Metin aynı kalırdı. Başka bir şekilde isteyin.",
+      "applyAs": "v{{version}} olarak uygula",
+      "editFirst": "Önce düzenle",
       "changed": "{{name}} becerisi istediğiniz gibi değişti.",
       "undone": "{{name}} becerisi eski hâline döndü.",
       "lastTimes": "Son kullanımlar",
@@ -11503,6 +11510,7 @@
       "ago": "güncellendi: {{ago}}",
       "stale": "eski veriler, güncellendi: {{ago}}",
       "notShared": "{{maker}} kullanımı burada paylaşmıyor.",
+      "geminiNotShared": "Google kullanımı burada paylaşmıyor. Antigravity uygulamasında görebilirsiniz.",
       "offer": {
         "use": "{{label}} kullan (%{{pct}})",
         "useUnknown": "{{label}} kullan",
@@ -11535,10 +11543,10 @@
     "modeText": {
       "everyone": "Çalışma alanındaki herkes {{name}} ajanına seslenebilir.",
       "people": "{{name}} ile konuşabilecek kişileri ve rolleri seçin.",
-      "owner": "{{name}} ile yalnızca {{owner}} konuşur. Listelerde {{name}} ajanını yalnızca {{owner}}, yöneticiler ve düzenleyebilenler görür.",
+      "owner": "{{name}} ile yalnızca {{owner}} konuşur. {{name}} birine bir şey gönderdiğinde, {{owner}} adıyla doğrudan mesaj olarak gelir.",
       "noOwner": "Bu seçeneği kullanmak için bir sahip belirleyin.",
-      "ownerRole": "{{name}} ile yalnızca {{role}} rolüne sahip olanlar konuşur. Listelerde {{name}} yalnızca {{role}} rolüne sahip olanlara, yöneticilere ve düzenleyebilenlere görünür.",
-      "ownerRole_female": "{{name}} ile yalnızca {{role}} rolüne sahip olanlar konuşur. Listelerde {{name}} yalnızca {{role}} rolüne sahip olanlara, yöneticilere ve düzenleyebilenlere görünür.",
+      "ownerRole": "{{name}} ile yalnızca {{role}} rolüne sahip olanlar konuşur. {{name}} birine bir şey gönderdiğinde, {{role}} adıyla doğrudan mesaj olarak gelir.",
+      "ownerRole_female": "{{name}} ile yalnızca {{role}} rolüne sahip olanlar konuşur. {{name}} birine bir şey gönderdiğinde, {{role}} adıyla doğrudan mesaj olarak gelir.",
       "everyonePersonal": "Buradaki herkes {{name}} ajanına seslenebilir.",
       "peoplePersonal": "{{name}} ile konuşabilecek kişileri seçin."
     },
@@ -11559,11 +11567,6 @@
     "noMatch": "Bu adda bir rol veya kişi yok.",
     "noMatchPeople": "Bu adda kimse yok.",
     "pickSomeone": "En az bir kişi veya rol seçin.",
-    "chip": {
-      "owner": "Kişisel",
-      "people": "Kısıtlı",
-      "ownerPersonal": "Yalnızca siz"
-    },
     "summary": {
       "everyone": "Çalışma alanındaki herkes",
       "everyonePersonal": "Buradaki herkes",
@@ -11582,7 +11585,9 @@
       "nobody": "{{name}} şu anda kimseye yanıt vermiyor.",
       "noTalk": "Rollerin “Ajanlarla konuşma” iznini içermiyor. Bir yönetici bunu rollerinden birine ekleyebilir.",
       "planOwnerOnly": "{{name}}, yalnızca sahibine yanıt veren bir planla düşünüyor. {{name}} ile ilgilenen kişi, {{name}} sayfasında “Başka kişilere de yanıt verir” seçeneğini açabilir."
-    }
+    },
+    "worksFor": "{{name}} yalnızca {{owner}} için çalışır. Yanıtlamak için {{owner}} ile konuşun.",
+    "messageOwner": "{{owner}} ile sohbeti aç"
   },
   "editors": {
     "section": "Kimler düzenleyebilir",
@@ -16778,6 +16783,7 @@
       "draftFailed": "Beceri yazılamadı. Tekrar deneyin.",
       "draftEmpty": "İşin nasıl yapıldığını anlatın.",
       "changeEmpty": "Neyin değişeceğini yazın.",
+      "changedMeanwhile": "Bu beceri bu arada değişti. Neyin değiştiğine Değişiklikler'den bakıp tekrar deneyin.",
       "secret": "Bu bir parola ya da anahtar gibi görünüyor ve bir beceriye eklenemez.",
       "permissions": "Bir beceri izinleri veya onayları değiştiremez."
     },
@@ -17953,7 +17959,6 @@
       "moved": "Bilgisayar değiştirdim"
     },
     "sidebar": {
-      "waiting": "bekliyor",
       "tip": "{{name}} bekleniyor"
     },
     "titleCloud": "{{name}} {{ago}} yanıt vermeyi bıraktı",
@@ -18694,6 +18699,10 @@
         "listHelp": "Kişilerin ve ajanların kenar çubuğunda nasıl göründüğü: adın altında son mesajla ya da tek satırda",
         "list_detailed": "Ayrıntılı",
         "list_compact": "Sıkı",
+        "agents": "Listedeki ajanlar",
+        "agentsHelp": "Doğrudan mesajlarda kişilerle birlikte ya da ayrı: bir Ajanlar bölümü ve her departman için bir bölüm",
+        "agents_dms": "Kişilerle birlikte",
+        "agents_sections": "Ayrı",
         "sample": {
           "ask": "Kaç tane kaldı?",
           "answer": "14 kaldı. Haber vereyim mi?",
@@ -19906,6 +19915,7 @@
       "plan_limit_cut_unknown": "{{plan}} planının sınırında durdum. Sıfırlanır sıfırlanmaz kaldığım yerden devam edeceğim.",
       "plan_limit_wait": "{{plan}} planı sınırına ulaştı. Sıfırlandığında, {{when}}, yanıt vereceğim. {{plan}} tarafında daha önce açılırsa fark eder ve hemen yanıt veririm.",
       "plan_limit_wait_unknown": "{{plan}} planı sınırına ulaştı. Sıfırlanır sıfırlanmaz yanıt vereceğim.",
+      "plan_limit_wait_reset": "{{plan}} planı sınırına ulaştı. Sıfırlandığında, {{when}}, yanıt vereceğim.",
       "plan_account_moved": "{{from}} hesabı sınırına ulaştı. {{to}} hesabıyla devam ediyorum.",
       "plan_account_moved_line": "{{from}} hesabı sınırına yaklaştı. {{to}} hesabıyla devam ediyorum.",
       "plan_account_moved_extra": "{{from}} hesabı ücretli ek kullanıma geçecekti. {{to}} hesabıyla devam ediyorum.",

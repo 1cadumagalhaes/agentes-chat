@@ -2766,7 +2766,6 @@ export const en = {
   },
   /** The agents in the sidebar's lists (ADR 0083, ADR 0260). */
   sidebarAgents: {
-    showAll: "Show agents that don't talk to me",
     /** Under the agents, only when some aren't listed (they don't talk to me): it opens Team, where all are. */
     more_one: "1 more agent in Team",
     more_other: "{{count}} more agents in Team",
@@ -2775,9 +2774,11 @@ export const en = {
     count_one: "{{count}} agent",
     count_other: "{{count}} agents",
     workingIn: "working in #{{channel}}",
-    talksOnly: "only talks to {{name}}",
-    talksOnlyMore_one: "only talks to {{name}} and {{count}} more",
-    talksOnlyMore_other: "only talks to {{name}} and {{count}} more",
+    /**
+     * After the name of a teammate's private agent (only its owner talks to it), in place of its role: whose it is (a
+     * first name, or the role that answers for it). Short: it shares the row with the name.
+     */
+    ofOwner: "{{owner}}'s",
   },
   /** Favoritos (ADR 0260): people, agents and channels the person keeps on top of the sidebar, by name. */
   sidebarFavorites: {
@@ -2817,7 +2818,7 @@ export const en = {
     /** Under a name in the detailed list, for a conversation with nothing in it yet. */
     noMessages: "No messages yet",
   },
-  /** The sidebar's tool column (ADR 0260): what a tile's dot says to a screen reader. */
+  /** The sidebar's tool column (ADR 0260): what a tile's count says to a screen reader. */
   sidebarColumn: {
     label: "Tools",
     /** The column's foot, under Agora: in the desktop app a menu with the workspace's settings and this computer's. */
@@ -2830,8 +2831,12 @@ export const en = {
     settingsServer: "This server",
     settingsDevice: "This {{device}}",
     settingsDeviceDesc: "Folders, tools and the app.",
-    unread: "{{name}}, something unread",
-    you: "{{name}}, something for you",
+    /** Something only unread (a task's reply, a thread's), counted. */
+    unreadCount_one: "{{name}}, {{count}} unread",
+    unreadCount_other: "{{name}}, {{count}} unread",
+    /** Something for the person (a mention of them, something waiting on them), counted. */
+    youCount_one: "{{name}}, {{count}} for you",
+    youCount_other: "{{name}}, {{count}} for you",
   },
   /** Unreads (`/unreads`, ADR 0260): everything waiting for the person, the inbox's items and the unread conversations. */
   unreads: {
@@ -3525,8 +3530,6 @@ export const en = {
       awayYours: "Yours, on {{computer}}, which is away.",
       connect: "Connect a computer",
     },
-    /** The one-time dot on its row until it is first opened. */
-    newDot: "New",
     /** In its DM's header, after the label. */
     actsAsYou: "acts with your permissions",
     /** After "Message to {{name}} ·" in its DM's composer. */
@@ -11734,12 +11737,23 @@ export const en = {
       madeBy: "Made by {{name}}, {{when}}",
       madeHere: "Made here",
       alsoUses: "Also uses",
-      ask: "Ask for a change",
+      /** "How to do it" read as the agents see it, or edited with its preview beside it. */
+      read: "Read",
+      edit: "Edit",
+      modes: "Read or edit",
+      text: "Text",
+      preview: "Preview",
+      saveAs: "Save as v{{version}}",
+      /** The right hand ({{name}}) writes the change asked; nothing changes until it is applied. */
+      askLodi: "Ask {{name}}",
       askPlaceholder: "Say what to change. E.g.: add the sales by seller",
       askSend: "Ask",
-      askHelp_one: "{{agents}} rewrites it right away. You can undo it.",
-      askHelp_other: "{{agents}} rewrite it right away. You can undo it.",
-      askHelpNobody: "Your right hand rewrites it right away. You can undo it.",
+      askHelp: "Nothing changes until you apply it.",
+      proposal: "{{name}} suggests a change",
+      proposalAsked: "You asked: “{{words}}”",
+      proposalSame: "The text would stay the same. Try asking another way.",
+      applyAs: "Apply as v{{version}}",
+      editFirst: "Edit first",
       changed: "{{name}} changed as you asked.",
       undone: "{{name}} is back as it was.",
       lastTimes: "Last times",
@@ -12169,6 +12183,8 @@ export const en = {
       /** The same once the numbers are over 6 hours old. */
       stale: "old numbers, updated {{ago}}",
       notShared: "{{maker}} doesn't share usage here.",
+      /** A Gemini account: its usage isn't read here, and Google's own Antigravity app shows it. */
+      geminiNotShared: "Google doesn't share usage here. See it in the Antigravity app.",
       offer: {
         use: "Use {{label}} ({{pct}}%)",
         useUnknown: "Use {{label}}",
@@ -12207,10 +12223,11 @@ export const en = {
     modeText: {
       everyone: "Anyone in the workspace can call {{name}}.",
       people: "Pick the people and roles that can talk to {{name}}.",
-      owner: "Only {{owner}} talks to {{name}}. Lists show {{name}} only to {{owner}}, admins and whoever can edit.",
+      owner:
+        "Only {{owner}} talks to {{name}}. What {{name}} sends someone arrives as a direct message, with {{owner}}'s name.",
       noOwner: "Set an owner to use this option.",
       ownerRole:
-        "Only whoever holds {{role}} talks to {{name}}. Lists show {{name}} only to whoever holds {{role}}, admins and whoever can edit.",
+        "Only whoever holds {{role}} talks to {{name}}. What {{name}} sends someone arrives as a direct message, with {{role}}'s name.",
       everyonePersonal: "Anyone here can call {{name}}.",
       peoplePersonal: "Pick the people who can talk to {{name}}.",
     },
@@ -12232,8 +12249,6 @@ export const en = {
     noMatch: "No role or person with that name.",
     noMatchPeople: "Nobody with that name.",
     pickSomeone: "Pick at least one person or role.",
-    /** `ownerPersonal`: a personal workspace's own agent that answers only its owner, to that owner (ADR 0159). */
-    chip: { owner: "Personal", people: "Restricted", ownerPersonal: "Only you" },
     summary: {
       everyone: "Everyone in the workspace",
       everyonePersonal: "Everyone here",
@@ -12256,6 +12271,12 @@ export const en = {
       planOwnerOnly:
         "{{name}} thinks with a plan that answers only its owner. Whoever looks after {{name}} can turn on “Answers other people” on its page.",
     },
+    /**
+     * In place of the composer, in the DM a teammate's private agent wrote me in: whose it is and how to reply (`owner`:
+     * their first name). `messageOwner`: the button that opens my DM with them.
+     */
+    worksFor: "{{name}} works only for {{owner}}. To reply, talk to {{owner}}.",
+    messageOwner: "Message {{owner}}",
   },
   /**
    * "Who can edit" (ADR 0085 addendum of 2026-11-17): who changes how an agent works (its instructions, role, skills
@@ -17421,6 +17442,7 @@ export const en = {
       draftFailed: "The skill couldn't be written. Try again.",
       draftEmpty: "Say how the work is done.",
       changeEmpty: "Say what to change.",
+      changedMeanwhile: "This skill changed meanwhile. See what changed under Changes and try again.",
       secret: "This looks like a password or a key, and it can't go in a skill.",
       permissions: "A skill can't change permissions or approvals.",
     },
@@ -18762,7 +18784,6 @@ export const en = {
       moved: "I switched computers",
     },
     sidebar: {
-      waiting: "waiting",
       tip: "Waiting for {{name}}",
     },
     titleCloud: "{{name}} stopped answering {{ago}}",
@@ -19565,6 +19586,11 @@ export const en = {
         listHelp: "How people and agents show in the sidebar: with the last message under the name, or on one line",
         list_detailed: "Detailed",
         list_compact: "Compact",
+        /** Where the sidebar lists agents (the chat settings): with the people, or apart, by department. */
+        agents: "Agents in the list",
+        agentsHelp: "With the people in Direct messages, or apart: an Agents section and a section per department",
+        agents_dms: "With people",
+        agents_sections: "Apart",
         sample: {
           ask: "How many are left?",
           answer: "14 left. Shall I tell them?",
@@ -20888,6 +20914,8 @@ export const en = {
       plan_limit_wait:
         "The {{plan}} plan hit its limit. I'll answer {{when}}, when it resets. If it's freed sooner on {{plan}}, I'll notice and answer right away.",
       plan_limit_wait_unknown: "The {{plan}} plan hit its limit. I'll answer as soon as it resets.",
+      /** The same, for a plan whose usage isn't read here (Gemini): nothing sees it freed before the reset. */
+      plan_limit_wait_reset: "The {{plan}} plan hit its limit. I'll answer {{when}}, when it resets.",
       /** The run went on with the next account of the order at its plan's limit (ADR 0041 §6). */
       plan_account_moved: "The {{from}} account hit its limit. I'm going on with the {{to}} account.",
       /** The same, for long work at the pause line (99%) of its account. */

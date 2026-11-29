@@ -20,6 +20,7 @@ import {
   listSkills,
   NotFoundError,
   parseSkillMarkdown,
+  proposeSkillRewrite,
   publishAgentsChanged,
   reopenSkillUpdate,
   restoreSkill,
@@ -30,6 +31,7 @@ import {
   type SkillDeps,
   saveDraftedSkill,
   saveSkill,
+  saveSkillText,
   setAgentLearnsSkills,
   setAgentSkills,
   setSkillAgentsImprove,
@@ -666,6 +668,65 @@ export function skillRoutes(deps: AppDeps) {
         await rewriteSkill(context, skills(), c.get("user").id, orgId, skillId, c.req.valid("json").words),
         200,
       );
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/skills/{skillId}/proposal",
+      tags,
+      security,
+      summary: "A change to a skill written as the person asks in words, to read before applying (nothing is saved)",
+      request: { params: SkillParams, body: body(z.object({ words: z.string().min(1).max(2000) })) },
+      responses: {
+        200: json(
+          z.object({
+            description: z.string(),
+            body: z.string(),
+            version: z.number().int().openapi({ description: "The version it was written on." }),
+          }),
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const context = deps.extras?.context;
+      if (!context) throw unavailable();
+      const { orgId, skillId } = c.req.valid("param");
+      return c.json(
+        await proposeSkillRewrite(context, skills(), c.get("user").id, orgId, skillId, c.req.valid("json").words),
+        200,
+      );
+    },
+  );
+  app.openapi(
+    createRoute({
+      method: "put",
+      path: "/organizations/{orgId}/skills/{skillId}/text",
+      tags,
+      security,
+      summary: "A skill's new text as a new version, with undo (refused with 409 when it changed past `version`)",
+      request: {
+        params: SkillParams,
+        body: body(
+          z.object({
+            description: z.string().max(1024),
+            body: z.string().max(200_000),
+            version: z.number().int().min(1),
+            words: z
+              .string()
+              .max(2000)
+              .optional()
+              .openapi({ description: "What the person asked, when this is a proposal they applied." }),
+          }),
+        ),
+      },
+      responses: { 200: json(SkillDetail), ...errors },
+    }),
+    async (c) => {
+      const { orgId, skillId } = c.req.valid("param");
+      return c.json(await saveSkillText(skills(), c.get("user").id, orgId, skillId, c.req.valid("json")), 200);
     },
   );
 

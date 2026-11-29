@@ -2646,7 +2646,6 @@
     "undo": "Annulla"
   },
   "sidebarAgents": {
-    "showAll": "Mostra gli agenti che non parlano con me",
     "more_one": "1 altro agente in Team",
     "more_many": "Altri {{count}} agenti in Team",
     "more_other": "Altri {{count}} agenti in Team",
@@ -2655,10 +2654,7 @@
     "count_many": "{{count}} agenti",
     "count_other": "{{count}} agenti",
     "workingIn": "al lavoro in #{{channel}}",
-    "talksOnly": "parla solo con {{name}}",
-    "talksOnlyMore_one": "parla solo con {{name}} e altri {{count}}",
-    "talksOnlyMore_many": "parla solo con {{name}} e altri {{count}}",
-    "talksOnlyMore_other": "parla solo con {{name}} e altri {{count}}"
+    "ofOwner": "di {{owner}}"
   },
   "sidebarFavorites": {
     "title": "Preferiti",
@@ -2700,8 +2696,12 @@
     "settingsServer": "Questo server",
     "settingsDevice": "Questo {{device}}",
     "settingsDeviceDesc": "Cartelle, strumenti e l'app.",
-    "unread": "{{name}}, qualcosa da leggere",
-    "you": "{{name}}, qualcosa per te"
+    "unreadCount_one": "{{name}}, {{count}} non letto",
+    "unreadCount_many": "{{name}}, {{count}} non letti",
+    "unreadCount_other": "{{name}}, {{count}} non letti",
+    "youCount_one": "{{name}}, {{count}} per te",
+    "youCount_many": "{{name}}, {{count}} per te",
+    "youCount_other": "{{name}}, {{count}} per te"
   },
   "unreads": {
     "title": "Da leggere",
@@ -3358,7 +3358,6 @@
       "awayYours": "Tuo, su {{computer}}, che è assente.",
       "connect": "Connetti un computer"
     },
-    "newDot": "Nuovo",
     "actsAsYou": "agisce con i tuoi permessi",
     "composerHint": "nulla cambia senza di te",
     "intro": {
@@ -11592,13 +11591,21 @@
       "madeBy": "Creata da {{name}}, {{when}}",
       "madeHere": "Creata qui",
       "alsoUses": "Usa anche",
-      "ask": "Chiedi una modifica",
+      "read": "Leggi",
+      "edit": "Modifica",
+      "modes": "Leggi o modifica",
+      "text": "Testo",
+      "preview": "Anteprima",
+      "saveAs": "Salva come v{{version}}",
+      "askLodi": "Chiedi a {{name}}",
       "askPlaceholder": "Di' cosa cambiare. Es.: aggiungi le vendite per venditore",
       "askSend": "Chiedi",
-      "askHelp_one": "{{agents}} la riscrive subito. Puoi annullare.",
-      "askHelp_many": "{{agents}} la riscrivono subito. Puoi annullare.",
-      "askHelp_other": "{{agents}} la riscrivono subito. Puoi annullare.",
-      "askHelpNobody": "Il tuo braccio destro la riscrive subito. Puoi annullare.",
+      "askHelp": "Non cambia nulla finché non applichi.",
+      "proposal": "{{name}} propone una modifica",
+      "proposalAsked": "Hai chiesto: “{{words}}”",
+      "proposalSame": "Il testo resterebbe uguale. Prova a chiederlo in un altro modo.",
+      "applyAs": "Applica come v{{version}}",
+      "editFirst": "Modifica prima",
       "changed": "{{name}} è stata modificata come hai chiesto.",
       "undone": "{{name}} è tornata com'era.",
       "lastTimes": "Ultime volte",
@@ -12026,6 +12033,7 @@
       "ago": "aggiornato {{ago}}",
       "stale": "dati vecchi, aggiornati {{ago}}",
       "notShared": "{{maker}} non condivide qui l'utilizzo.",
+      "geminiNotShared": "Google non condivide qui l'utilizzo. Puoi vederlo nell'app Antigravity.",
       "offer": {
         "use": "Usa {{label}} ({{pct}}%)",
         "useUnknown": "Usa {{label}}",
@@ -12062,11 +12070,11 @@
       "everyone_female": "Chiunque nello spazio di lavoro può chiamare {{name}}.",
       "people": "Scegli le persone e i ruoli che possono parlare con {{name}}.",
       "people_female": "Scegli le persone e i ruoli che possono parlare con {{name}}.",
-      "owner": "Solo {{owner}} parla con {{name}}. Negli elenchi, {{name}} è visibile solo a {{owner}}, agli admin e a chi può modificare.",
-      "owner_female": "Solo {{owner}} parla con {{name}}. Negli elenchi, {{name}} è visibile solo a {{owner}}, agli admin e a chi può modificare.",
+      "owner": "Solo {{owner}} parla con {{name}}. Ciò che {{name}} manda a qualcuno arriva come messaggio diretto, con il nome di {{owner}}.",
+      "owner_female": "Solo {{owner}} parla con {{name}}. Ciò che {{name}} manda a qualcuno arriva come messaggio diretto, con il nome di {{owner}}.",
       "noOwner": "Imposta un proprietario per usare questa opzione.",
-      "ownerRole": "Solo chi ha il ruolo {{role}} parla con {{name}}. Negli elenchi, {{name}} appare solo a chi ha il ruolo {{role}}, agli admin e a chi può modificare.",
-      "ownerRole_female": "Solo chi ha il ruolo {{role}} parla con {{name}}. Negli elenchi, {{name}} appare solo a chi ha il ruolo {{role}}, agli admin e a chi può modificare.",
+      "ownerRole": "Solo chi ha il ruolo {{role}} parla con {{name}}. Ciò che {{name}} manda a qualcuno arriva come messaggio diretto, con il nome di {{role}}.",
+      "ownerRole_female": "Solo chi ha il ruolo {{role}} parla con {{name}}. Ciò che {{name}} manda a qualcuno arriva come messaggio diretto, con il nome di {{role}}.",
       "everyonePersonal": "Chiunque qui può chiamare {{name}}.",
       "everyonePersonal_female": "Chiunque qui può chiamare {{name}}.",
       "peoplePersonal": "Scegli le persone che possono parlare con {{name}}.",
@@ -12090,11 +12098,6 @@
     "noMatch": "Nessun ruolo o persona con quel nome.",
     "noMatchPeople": "Nessuno con quel nome.",
     "pickSomeone": "Scegli almeno una persona o un ruolo.",
-    "chip": {
-      "owner": "Personale",
-      "people": "Riservato",
-      "ownerPersonal": "Solo tu"
-    },
     "summary": {
       "everyone": "Tutti nello spazio di lavoro",
       "everyonePersonal": "Tutti qui",
@@ -12117,7 +12120,10 @@
       "nobody_female": "{{name}} non risponde a nessuno in questo momento.",
       "noTalk": "I tuoi ruoli non includono “Parlare con gli agenti”. Un amministratore può aggiungerlo a uno di essi.",
       "planOwnerOnly": "{{name}} pensa con un piano che risponde solo al suo proprietario. Chi si occupa di {{name}} può attivare “Risponde ad altre persone” nella pagina di {{name}}."
-    }
+    },
+    "worksFor": "{{name}} lavora solo per {{owner}}. Per rispondere, scrivi a {{owner}}.",
+    "worksFor_female": "{{name}} lavora solo per {{owner}}. Per rispondere, scrivi a {{owner}}.",
+    "messageOwner": "Scrivi a {{owner}}"
   },
   "editors": {
     "section": "Chi può modificare",
@@ -17433,6 +17439,7 @@
       "draftFailed": "Non è stato possibile scrivere la skill. Riprova.",
       "draftEmpty": "Racconta come si fa il lavoro.",
       "changeEmpty": "Di' cosa cambiare.",
+      "changedMeanwhile": "Questa skill è cambiata nel frattempo. Guarda cosa è cambiato in Modifiche e riprova.",
       "secret": "Sembra una password o una chiave, e non può stare in una skill.",
       "permissions": "Una skill non può cambiare permessi né approvazioni."
     },
@@ -18625,7 +18632,6 @@
       "moved": "Ho cambiato computer"
     },
     "sidebar": {
-      "waiting": "in attesa",
       "tip": "In attesa di {{name}}"
     },
     "titleCloud": "{{name}} ha smesso di rispondere {{ago}}",
@@ -19377,6 +19383,10 @@
         "listHelp": "Come appaiono persone e agenti nella barra laterale: con l'ultimo messaggio sotto il nome, o su una sola riga",
         "list_detailed": "Dettagliata",
         "list_compact": "Compatta",
+        "agents": "Agenti nell'elenco",
+        "agentsHelp": "Con le persone in Messaggi diretti, oppure a parte: una sezione Agenti e una sezione per reparto",
+        "agents_dms": "Con le persone",
+        "agents_sections": "A parte",
         "sample": {
           "ask": "Quante ne mancano?",
           "answer": "Ne mancano 14. Avviso?",
@@ -20626,6 +20636,7 @@
       "plan_limit_cut_unknown": "Mi sono fermato al limite del piano {{plan}}. Riprenderò da dove ho lasciato appena si azzera.",
       "plan_limit_wait": "Il piano {{plan}} ha raggiunto il limite. Risponderò {{when}}, quando si azzera. Se viene sbloccato prima in {{plan}}, me ne accorgo e rispondo subito.",
       "plan_limit_wait_unknown": "Il piano {{plan}} ha raggiunto il limite. Risponderò appena si azzera.",
+      "plan_limit_wait_reset": "Il piano {{plan}} ha raggiunto il limite. Risponderò {{when}}, quando si azzera.",
       "plan_account_moved": "L'account {{from}} ha raggiunto il limite. Continuo con l'account {{to}}.",
       "plan_account_moved_line": "L'account {{from}} è vicino al limite. Continuo con l'account {{to}}.",
       "plan_account_moved_extra": "L'account {{from}} passerebbe all'uso extra a pagamento. Continuo con l'account {{to}}.",

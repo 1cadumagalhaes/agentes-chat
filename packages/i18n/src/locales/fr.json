@@ -2651,7 +2651,6 @@
     "undo": "Annuler"
   },
   "sidebarAgents": {
-    "showAll": "Afficher les agents qui ne me parlent pas",
     "more_one": "1 agent de plus dans Équipe",
     "more_many": "{{count}} agents de plus dans Équipe",
     "more_other": "{{count}} agents de plus dans Équipe",
@@ -2660,10 +2659,7 @@
     "count_many": "{{count}} agents",
     "count_other": "{{count}} agents",
     "workingIn": "au travail dans #{{channel}}",
-    "talksOnly": "ne parle qu’à {{name}}",
-    "talksOnlyMore_one": "ne parle qu’à {{name}} et {{count}} autre",
-    "talksOnlyMore_many": "ne parle qu’à {{name}} et {{count}} autres",
-    "talksOnlyMore_other": "ne parle qu’à {{name}} et {{count}} autres"
+    "ofOwner": "de {{owner}}"
   },
   "sidebarFavorites": {
     "title": "Favoris",
@@ -2705,8 +2701,12 @@
     "settingsServer": "Ce serveur",
     "settingsDevice": "Ce {{device}}",
     "settingsDeviceDesc": "Dossiers, outils et l'app.",
-    "unread": "{{name}}, quelque chose de non lu",
-    "you": "{{name}}, quelque chose pour vous"
+    "unreadCount_one": "{{name}}, {{count}} non lu",
+    "unreadCount_many": "{{name}}, {{count}} non lus",
+    "unreadCount_other": "{{name}}, {{count}} non lus",
+    "youCount_one": "{{name}}, {{count}} pour vous",
+    "youCount_many": "{{name}}, {{count}} pour vous",
+    "youCount_other": "{{name}}, {{count}} pour vous"
   },
   "unreads": {
     "title": "Non lus",
@@ -3368,7 +3368,6 @@
       "awayYours": "À vous, sur {{computer}}, qui est absent.",
       "connect": "Connecter un ordinateur"
     },
-    "newDot": "Nouveau",
     "actsAsYou": "agit avec vos permissions",
     "composerHint": "rien ne change sans vous",
     "intro": {
@@ -11568,13 +11567,21 @@
       "madeBy": "Créée par {{name}}, {{when}}",
       "madeHere": "Créée ici",
       "alsoUses": "Utilise aussi",
-      "ask": "Demander une modification",
+      "read": "Lire",
+      "edit": "Modifier",
+      "modes": "Lire ou modifier",
+      "text": "Texte",
+      "preview": "Aperçu",
+      "saveAs": "Enregistrer en v{{version}}",
+      "askLodi": "Demander à {{name}}",
       "askPlaceholder": "Dites ce qu'il faut changer. Ex. : ajouter les ventes par vendeur",
       "askSend": "Demander",
-      "askHelp_one": "{{agents}} la réécrit tout de suite. Vous pouvez annuler.",
-      "askHelp_many": "{{agents}} la réécrivent tout de suite. Vous pouvez annuler.",
-      "askHelp_other": "{{agents}} la réécrivent tout de suite. Vous pouvez annuler.",
-      "askHelpNobody": "Votre bras droit la réécrit tout de suite. Vous pouvez annuler.",
+      "askHelp": "Rien ne change tant que vous n'appliquez pas.",
+      "proposal": "{{name}} propose une modification",
+      "proposalAsked": "Vous avez demandé : « {{words}} »",
+      "proposalSame": "Le texte resterait identique. Essayez de le demander autrement.",
+      "applyAs": "Appliquer en v{{version}}",
+      "editFirst": "Modifier d'abord",
       "changed": "{{name}} a été modifiée comme vous l'avez demandé.",
       "undone": "{{name}} est revenue comme avant.",
       "lastTimes": "Dernières utilisations",
@@ -12001,6 +12008,7 @@
       "ago": "mis à jour {{ago}}",
       "stale": "chiffres anciens, mis à jour {{ago}}",
       "notShared": "{{maker}} ne partage pas l'utilisation ici.",
+      "geminiNotShared": "Google ne partage pas l'utilisation ici. Consultez-la dans l'app Antigravity.",
       "offer": {
         "use": "Utiliser {{label}} ({{pct}} %)",
         "useUnknown": "Utiliser {{label}}",
@@ -12037,11 +12045,11 @@
       "everyone_female": "Tout le monde dans l'espace de travail peut appeler {{name}}.",
       "people": "Choisissez les personnes et les rôles qui peuvent parler à {{name}}.",
       "people_female": "Choisissez les personnes et les rôles qui peuvent parler à {{name}}.",
-      "owner": "Seul {{owner}} parle à {{name}}. Dans les listes, seuls {{owner}}, les admins et qui peut modifier voient {{name}}.",
-      "owner_female": "Seul {{owner}} parle à {{name}}. Dans les listes, seuls {{owner}}, les admins et qui peut modifier voient {{name}}.",
+      "owner": "Seul {{owner}} parle à {{name}}. Ce que {{name}} envoie à quelqu'un arrive en message direct, avec le nom de {{owner}}.",
+      "owner_female": "Seul {{owner}} parle à {{name}}. Ce que {{name}} envoie à quelqu'un arrive en message direct, avec le nom de {{owner}}.",
       "noOwner": "Définissez un propriétaire pour utiliser cette option.",
-      "ownerRole": "Seules les personnes ayant le rôle {{role}} parlent à {{name}}. Dans les listes, {{name}} n'apparaît qu'aux personnes ayant le rôle {{role}}, aux admins et à celles qui peuvent modifier.",
-      "ownerRole_female": "Seules les personnes ayant le rôle {{role}} parlent à {{name}}. Dans les listes, {{name}} n'apparaît qu'aux personnes ayant le rôle {{role}}, aux admins et à celles qui peuvent modifier.",
+      "ownerRole": "Seules les personnes ayant le rôle {{role}} parlent à {{name}}. Ce que {{name}} envoie à quelqu'un arrive en message direct, avec le nom de {{role}}.",
+      "ownerRole_female": "Seules les personnes ayant le rôle {{role}} parlent à {{name}}. Ce que {{name}} envoie à quelqu'un arrive en message direct, avec le nom de {{role}}.",
       "everyonePersonal": "Tout le monde ici peut appeler {{name}}.",
       "everyonePersonal_female": "Tout le monde ici peut appeler {{name}}.",
       "peoplePersonal": "Choisissez les personnes qui peuvent parler à {{name}}.",
@@ -12065,11 +12073,6 @@
     "noMatch": "Aucun rôle ni aucune personne de ce nom.",
     "noMatchPeople": "Personne de ce nom.",
     "pickSomeone": "Choisissez au moins une personne ou un rôle.",
-    "chip": {
-      "owner": "Personnel",
-      "people": "Restreint",
-      "ownerPersonal": "Seulement vous"
-    },
     "summary": {
       "everyone": "Tout l'espace de travail",
       "everyonePersonal": "Tout le monde ici",
@@ -12092,7 +12095,10 @@
       "nobody_female": "{{name}} ne répond à personne pour le moment.",
       "noTalk": "Vos rôles n'incluent pas « Parler aux agents ». Un administrateur peut l'ajouter à l'un d'eux.",
       "planOwnerOnly": "{{name}} pense avec un forfait qui ne répond qu'à son propriétaire. La personne qui s'occupe de {{name}} peut activer « Répond aux autres personnes » sur la page de {{name}}."
-    }
+    },
+    "worksFor": "{{name}} travaille uniquement pour {{owner}}. Pour répondre, écrivez à {{owner}}.",
+    "worksFor_female": "{{name}} travaille uniquement pour {{owner}}. Pour répondre, écrivez à {{owner}}.",
+    "messageOwner": "Écrire à {{owner}}"
   },
   "editors": {
     "section": "Qui peut modifier",
@@ -17413,6 +17419,7 @@
       "draftFailed": "La compétence n'a pas pu être rédigée. Réessayez.",
       "draftEmpty": "Dites comment le travail se fait.",
       "changeEmpty": "Dites ce qu'il faut changer.",
+      "changedMeanwhile": "Cette compétence a changé entre-temps. Voyez ce qui a changé dans Modifications et réessayez.",
       "secret": "Cela ressemble à un mot de passe ou à une clé, et ne peut pas aller dans une compétence.",
       "permissions": "Une compétence ne peut pas modifier les autorisations ni les approbations."
     },
@@ -18605,7 +18612,6 @@
       "moved": "J'ai changé d'ordinateur"
     },
     "sidebar": {
-      "waiting": "en attente",
       "tip": "En attente de {{name}}"
     },
     "titleCloud": "{{name}} ne répond plus depuis {{ago}}",
@@ -19357,6 +19363,10 @@
         "listHelp": "Comment les personnes et les agents s'affichent dans la barre latérale, avec le dernier message sous le nom ou sur une seule ligne",
         "list_detailed": "Détaillée",
         "list_compact": "Compacte",
+        "agents": "Agents dans la liste",
+        "agentsHelp": "Avec les personnes dans Messages directs, ou à part : une section Agents et une section par service",
+        "agents_dms": "Avec les personnes",
+        "agents_sections": "À part",
         "sample": {
           "ask": "Combien en reste-t-il ?",
           "answer": "Il en reste 14. Je préviens ?",
@@ -20612,6 +20622,7 @@
       "plan_limit_cut_unknown": "Je me suis arrêté à la limite de l'abonnement {{plan}}. Je reprendrai là où j'en étais dès qu'elle se réinitialisera.",
       "plan_limit_wait": "L'abonnement {{plan}} a atteint sa limite. Je répondrai {{when}}, quand elle se réinitialisera. S'il est libéré plus tôt dans {{plan}}, je le verrai et répondrai aussitôt.",
       "plan_limit_wait_unknown": "L'abonnement {{plan}} a atteint sa limite. Je répondrai dès qu'elle se réinitialisera.",
+      "plan_limit_wait_reset": "L'abonnement {{plan}} a atteint sa limite. Je répondrai {{when}}, quand elle se réinitialisera.",
       "plan_account_moved": "Le compte {{from}} a atteint sa limite. Je continue avec le compte {{to}}.",
       "plan_account_moved_line": "Le compte {{from}} approche de sa limite. Je continue avec le compte {{to}}.",
       "plan_account_moved_extra": "Le compte {{from}} passerait en utilisation supplémentaire payante. Je continue avec le compte {{to}}.",

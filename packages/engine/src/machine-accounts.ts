@@ -45,6 +45,7 @@ import {
   SHARED_GEMINI_PROTOCOL,
   SHARED_GROK_PROTOCOL,
   TOKEN_RECHECK_MS,
+  USAGE_PROBE_KINDS,
 } from "@agenteschat/adapters";
 import {
   and,
@@ -851,12 +852,10 @@ async function settleAccount(
   // The runner says it when it knows it; one that just started doesn't yet (the last stays). A reading belongs to the
   // plan and key it was read on: another plan or key with no reading of its own starts with none, so long work never
   // pauses on, nor a card quotes, a percentage the plan in force doesn't have.
-  const replaced = Boolean(row.usage) && !info.usage && (plan !== row.plan || keyHint !== row.keyHint);
-  const usage = info.usage
-    ? { usage: accountReading(row.provider, row.usage, info.usage) }
-    : replaced
-      ? { usage: null }
-      : {};
+  // Gemini's never is (`USAGE_PROBE_KINDS`): an older runner may still hold one it read.
+  const reading = row.kind === "antigravity" ? undefined : info.usage;
+  const replaced = Boolean(row.usage) && !reading && (plan !== row.plan || keyHint !== row.keyHint);
+  const usage = reading ? { usage: accountReading(row.provider, row.usage, reading) } : replaced ? { usage: null } : {};
   if (signingIn) {
     // A login of an account its owner already has here (one per agent) takes that account's name and permissions.
     const sibling = await sameAccount(db, row, identity);
@@ -901,7 +900,7 @@ async function settleAccount(
     state.authMethod === row.authMethod &&
     state.providerOrgId === row.providerOrgId &&
     state.orgName === row.orgName;
-  if (same && !info.usage) return { row, released: [], changed: false };
+  if (same && !reading) return { row, released: [], changed: false };
   const [fresh] = await db
     .update(machineAccounts)
     .set({ email, plan, keyHint, ...state, shared, ...usage, updatedAt: now })
@@ -1126,6 +1125,7 @@ export async function refreshAiAccounts(deps: MachineAccountHubDeps, userId: str
         eq(machineAccounts.orgId, orgId),
         eq(machineAccounts.createdBy, userId),
         inArray(machineAccounts.status, LISTED_ACCOUNT_STATUSES),
+        inArray(machineAccounts.kind, [...USAGE_PROBE_KINDS]),
       ),
     );
   const paired = await deps.db
@@ -1134,8 +1134,7 @@ export async function refreshAiAccounts(deps: MachineAccountHubDeps, userId: str
     .where(and(eq(machines.orgId, orgId), eq(machines.pairedByUserId, userId), isNull(machines.deletedAt)));
   const fresh = new Map<string, string[]>();
   for (const a of mine) fresh.set(a.machineId, [...(fresh.get(a.machineId) ?? []), a.id]);
-  // Cursor's CLI reports no plan usage to look up: only its turns say what they used.
-  const own = [OWN_USAGE_ID.claude_code, OWN_USAGE_ID.codex];
+  const own = USAGE_PROBE_KINDS.map((k) => OWN_USAGE_ID[k]);
   for (const m of paired) fresh.set(m.id, [...(fresh.get(m.id) ?? []), ...own]);
   await Promise.all(
     [...fresh].map(async ([machineId, ids]) => {
@@ -1148,7 +1147,8 @@ export async function refreshAiAccounts(deps: MachineAccountHubDeps, userId: str
 
 /**
  * The sweep (every minute) that notices a plan freed before its stored reset (Claude's "reset for free", extra usage
- * bought, a new week): every account whose last reading is at its limit, or at the long-work pause line (`PLAN_PAUSE`)
+ * bought, a new week): every account of a kind whose usage its computer reads (`USAGE_PROBE_KINDS`) whose last reading
+ * is at its limit, or at the long-work pause line (`PLAN_PAUSE`)
  * with work waiting on it, is read again on its computer, and so, once, is one whose window reset since its reading
  * (`resetSinceRead`), so the meter doesn't keep a day-old reading. Also read again, while turns ran on the account
  * since: once, a window whose own reading went out of date (`windowStale`: a turn's event that doesn't name a window
@@ -1177,6 +1177,7 @@ export async function recheckStuckPlans(deps: Pick<MachineAccountHubDeps, "db" |
     .where(
       and(
         eq(machineAccounts.status, "active"),
+        inArray(machineAccounts.kind, [...USAGE_PROBE_KINDS]),
         isNotNull(machineAccounts.usage),
         sql`(${machineAccounts.usage}->>'limited' = 'true' or exists (
           select 1 from jsonb_array_elements(coalesce(${machineAccounts.usage}->'windows', '[]'::jsonb)) w
@@ -1196,7 +1197,7 @@ export async function recheckStuckPlans(deps: Pick<MachineAccountHubDeps, "db" |
       .from(machines)
       .where(and(isNull(machines.deletedAt), sql`${machines.executors}->'ownUsage' is not null`))
   ).flatMap((m) =>
-    ACCOUNT_KINDS.flatMap((kind) => {
+    USAGE_PROBE_KINDS.flatMap((kind) => {
       const usage = m.executors?.ownUsage?.[kind];
       return usage ? [{ machineId: m.id, orgId: m.orgId, kind, usage }] : [];
     }),

@@ -1247,9 +1247,6 @@ export function managementRoutes(deps: AppDeps) {
       agentSort: z.enum(AGENT_SORTS).openapi({
         description: "How AGENTES orders each group: the workspace's order, your agents first, or working first.",
       }),
-      showAllAgents: z.boolean().openapi({
-        description: "Who manages agents also lists the ones that don't talk to them (each says who it talks to).",
-      }),
       pins: z
         .object({ agents: PinIds, channels: PinIds, people: PinIds })
         .nullable()

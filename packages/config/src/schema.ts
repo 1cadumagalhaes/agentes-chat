@@ -451,9 +451,9 @@ export const envVars = {
     section: "Agents",
   },
   SCREEN_JUDGMENTS: {
-    schema: z.enum(["full", "small", "shadow"]).default("full"),
+    schema: z.enum(["full", "small", "shadow"]).default("small"),
     description:
-      "What an agent's screen checks and finds send the judge. `full` (default): the whole page, up to 60k characters. `small`: what matters of a long page (its top, what changed, the lines with the check's words), and no judgment when the quoted words a check names are on the screen. `shadow`: both at once; `full` decides, `small` is only compared, and each judgment writes a `screen judgment shadow` log line (a warning when they disagree) with both decisions and sizes, never the page's text. `shadow` asks the judge twice. Applies to `SCREEN_JUDGMENTS_ORGS`.",
+      "What an agent's screen checks and finds send the judge. `small` (default): what matters of a long page (its top, what changed, the lines with the check's words), and no judgment when the quoted words a check names are on the screen. `full`: the whole page, up to 60k characters. `shadow`: both at once; `full` decides, `small` is only compared, and each judgment writes a `screen judgment shadow` log line (a warning when they disagree) with both decisions and sizes, never the page's text. `shadow` asks the judge twice. Applies to `SCREEN_JUDGMENTS_ORGS`.",
     section: "Agents",
   },
   SCREEN_JUDGMENTS_ORGS: {

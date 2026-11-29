@@ -2486,13 +2486,11 @@
     "undo": "元に戻す"
   },
   "sidebarAgents": {
-    "showAll": "自分と話さないエージェントも表示",
     "more_other": "チームにエージェントがあと {{count}} 体",
     "newAgent": "新しいエージェント",
     "count_other": "エージェント {{count}} 件",
     "workingIn": "#{{channel}} で作業中",
-    "talksOnly": "{{name}} とだけ話します",
-    "talksOnlyMore_other": "{{name}} とほか {{count}} 件とだけ話します"
+    "ofOwner": "{{owner}}の"
   },
   "sidebarFavorites": {
     "title": "お気に入り",
@@ -2534,8 +2532,8 @@
     "settingsServer": "このサーバー",
     "settingsDevice": "この{{device}}",
     "settingsDeviceDesc": "フォルダ、ツール、アプリ。",
-    "unread": "{{name}}、未読あり",
-    "you": "{{name}}、あなた宛てあり"
+    "unreadCount_other": "{{name}}、未読 {{count}} 件",
+    "youCount_other": "{{name}}、あなた宛て {{count}} 件"
   },
   "unreads": {
     "title": "未読",
@@ -3124,7 +3122,6 @@
       "awayYours": "あなたのもの。{{computer}}は離席中です。",
       "connect": "コンピューターを接続"
     },
-    "newDot": "新規",
     "actsAsYou": "あなたの権限で動きます",
     "composerHint": "あなたなしでは何も変わりません",
     "intro": {
@@ -10706,11 +10703,21 @@
       "madeBy": "{{name}}が作成、{{when}}",
       "madeHere": "ここで作成",
       "alsoUses": "ほかに使うもの",
-      "ask": "変更を依頼",
+      "read": "読む",
+      "edit": "編集",
+      "modes": "読むか編集するか",
+      "text": "テキスト",
+      "preview": "プレビュー",
+      "saveAs": "v{{version}} として保存",
+      "askLodi": "{{name}} に頼む",
       "askPlaceholder": "変更したい点を書いてください。例: 販売員ごとの売上を追加",
       "askSend": "依頼する",
-      "askHelp_other": "{{agents}}がすぐに書き直します。元に戻すこともできます。",
-      "askHelpNobody": "あなたの右腕がすぐに書き直します。元に戻すこともできます。",
+      "askHelp": "適用するまで何も変わりません。",
+      "proposal": "{{name}} が変更を提案しています",
+      "proposalAsked": "依頼内容: 「{{words}}」",
+      "proposalSame": "テキストは変わりません。別の言い方で頼んでみてください。",
+      "applyAs": "v{{version}} として適用",
+      "editFirst": "先に編集",
       "changed": "{{name}}を依頼どおりに変更しました。",
       "undone": "{{name}}を元に戻しました。",
       "lastTimes": "最近の使用",
@@ -11099,6 +11106,7 @@
       "ago": "{{ago}}に更新",
       "stale": "古い数値・{{ago}}に更新",
       "notShared": "{{maker}}はここで使用量を共有していません。",
+      "geminiNotShared": "Googleはここで使用量を共有していません。Antigravityアプリで確認してください。",
       "offer": {
         "use": "{{label}}を使う（{{pct}}%）",
         "useUnknown": "{{label}}を使う",
@@ -11131,10 +11139,10 @@
     "modeText": {
       "everyone": "ワークスペースの誰でも{{name}}を呼べます。",
       "people": "{{name}}と話せる人とロールを選んでください。",
-      "owner": "{{name}}と話せるのは{{owner}}だけです。一覧で{{name}}が見えるのは、{{owner}}、管理者、編集できる人だけです。",
+      "owner": "{{name}}と話せるのは{{owner}}だけです。{{name}}が誰かに送るものは、{{owner}}の名前つきのダイレクトメッセージとして届きます。",
       "noOwner": "このオプションを使うにはオーナーを設定してください。",
-      "ownerRole": "{{name}}と話せるのは{{role}}ロールを持つ人だけです。リストでは、{{name}}は{{role}}ロールを持つ人、管理者、編集できる人にだけ表示されます。",
-      "ownerRole_female": "{{name}}と話せるのは{{role}}ロールを持つ人だけです。リストでは、{{name}}は{{role}}ロールを持つ人、管理者、編集できる人にだけ表示されます。",
+      "ownerRole": "{{name}}と話せるのは{{role}}ロールを持つ人だけです。{{name}}が誰かに送るものは、{{role}}の名前つきのダイレクトメッセージとして届きます。",
+      "ownerRole_female": "{{name}}と話せるのは{{role}}ロールを持つ人だけです。{{name}}が誰かに送るものは、{{role}}の名前つきのダイレクトメッセージとして届きます。",
       "everyonePersonal": "ここにいる誰でも{{name}}を呼べます。",
       "peoplePersonal": "{{name}}と話せる人を選んでください。"
     },
@@ -11154,11 +11162,6 @@
     "noMatch": "その名前のロールや人はいません。",
     "noMatchPeople": "その名前の人はいません。",
     "pickSomeone": "少なくとも1人または1つのロールを選んでください。",
-    "chip": {
-      "owner": "個人用",
-      "people": "制限付き",
-      "ownerPersonal": "あなただけ"
-    },
     "summary": {
       "everyone": "ワークスペースの全員",
       "everyonePersonal": "ここにいる全員",
@@ -11176,7 +11179,9 @@
       "nobody": "{{name}}は現在誰にも返信していません。",
       "noTalk": "あなたのロールには「エージェントと話す」が含まれていません。管理者がいずれかのロールに追加できます。",
       "planOwnerOnly": "{{name}}は持ち主にしか応えないプランで考えています。{{name}}を管理している人が、{{name}}のページで「他の人にも返信する」をオンにできます。"
-    }
+    },
+    "worksFor": "{{name}}は{{owner}}専属です。返信するには{{owner}}に連絡してください。",
+    "messageOwner": "{{owner}}とのチャットを開く"
   },
   "editors": {
     "section": "編集できる人",
@@ -16241,6 +16246,7 @@
       "draftFailed": "スキルを書けませんでした。もう一度お試しください。",
       "draftEmpty": "仕事のやり方を書いてください。",
       "changeEmpty": "変更したい点を書いてください。",
+      "changedMeanwhile": "このスキルはその間に変更されました。変更履歴で内容を確認して、もう一度お試しください。",
       "secret": "パスワードかキーのようです。スキルには入れられません。",
       "permissions": "スキルで権限や承認を変えることはできません。"
     },
@@ -17399,7 +17405,6 @@
       "moved": "コンピューターを切り替えました"
     },
     "sidebar": {
-      "waiting": "待機中",
       "tip": "{{name}}を待っています"
     },
     "titleCloud": "{{name}}が{{ago}}から応答していません",
@@ -18129,6 +18134,10 @@
         "listHelp": "サイドバーでの人とエージェントの表示方法です。名前の下に最新のメッセージを表示するか、1行で表示します",
         "list_detailed": "詳細",
         "list_compact": "コンパクト",
+        "agents": "リスト内のエージェント",
+        "agentsHelp": "ダイレクトメッセージで人と一緒に表示するか、エージェントのセクションと部署ごとのセクションに分けて表示します",
+        "agents_dms": "人と一緒",
+        "agents_sections": "分けて表示",
         "sample": {
           "ask": "あと何件ですか？",
           "answer": "あと14件です。知らせますか？",
@@ -19321,6 +19330,7 @@
       "plan_limit_cut_unknown": "{{plan}}プランの上限で停止しました。リセットされ次第、続きから再開します。",
       "plan_limit_wait": "{{plan}}プランが上限に達しました。リセットされる{{when}}に返信します。{{plan}}側で先に解除されたら、気づいてすぐに返信します。",
       "plan_limit_wait_unknown": "{{plan}}プランが上限に達しました。リセットされ次第、返信します。",
+      "plan_limit_wait_reset": "{{plan}}プランが上限に達しました。リセットされる{{when}}に返信します。",
       "plan_account_moved": "{{from}} アカウントが上限に達しました。{{to}} アカウントで続けます。",
       "plan_account_moved_line": "{{from}} アカウントが上限に近づいています。{{to}} アカウントで続けます。",
       "plan_account_moved_extra": "{{from}} アカウントは有料の追加使用量に入ります。{{to}} アカウントで続けます。",

@@ -52,7 +52,6 @@ describe("the right hand's row in the sidebar", () => {
     seedDm(state, { type: "person", id: "u-joao" }, { ago: 1 });
     state.sidebarView = {
       agentSort: "workspace",
-      showAllAgents: false,
       pins: { agents: [ADA_ID], channels: [], people: [] },
     };
     await go(state);
@@ -65,7 +64,8 @@ describe("the right hand's row in the sidebar", () => {
     expect(row?.getAttribute("href")).toBe(`/org/${ORG_ID}/dm/agent/${LODI_ID}`);
     expect(row?.querySelector(".sidebar__item-label")?.textContent).toBe("Lodi");
     expect(row?.querySelector(".sidebar__kind")?.textContent).toBe("seu braço direito");
-    expect(row?.querySelector(".sidebar__kind")?.classList.contains("ac-tag")).toBe(true);
+    // Quiet words right after its name, no plate: whole or not shown, never cut.
+    expect(row?.querySelector(".sidebar__who > .sidebar__kind")?.classList.contains("ac-tag")).toBe(false);
     const favorites = nav().querySelector<HTMLElement>('[data-section="favorites"]');
     expect(favorites?.querySelector(`[data-agent-row="${ADA_ID}"]`)).toBeTruthy();
     expect(favorites?.contains(row as Node)).toBe(false);
@@ -73,6 +73,13 @@ describe("the right hand's row in the sidebar", () => {
     await click(dms?.querySelector(".sidebar__section-toggle") as HTMLElement);
     expect(dms?.querySelector(".sidebar__section")?.getAttribute("data-open")).toBe("false");
     expect(body?.firstElementChild).toBe(pinRow());
+  });
+
+  test("its title says how it is, as the other agents' rows do, since a count may cover its face's badge", async () => {
+    const state = withRightHand(seedState());
+    seedDm(state, { type: "agent", id: LODI_ID }, { ago: 2, unread: 3 });
+    await go(state);
+    expect(pinRow()?.getAttribute("title")).toBe("Lodi · seu braço direito · Disponível");
   });
 
   test("with no other agent, it offers no first agent to a member who can't create one", async () => {
@@ -85,30 +92,14 @@ describe("the right hand's row in the sidebar", () => {
     expect(dms?.textContent).not.toContain("Novo agente");
   });
 
-  test("Novo until it is first opened, then its label; its DM's unread count when it answered", async () => {
+  test("its label and, on its face, its DM's unread count when it answered; no mark after its last message", async () => {
     const state = withRightHand(seedState());
+    seedDm(state, { type: "agent", id: LODI_ID }, { unread: 2 });
     await go(state);
-    expect(pinRow()?.textContent).toContain("Novo");
-    await click(pinRow() as HTMLElement);
-    expect(pinRow()?.textContent).not.toContain("Novo");
     expect(pinRow()?.textContent).toContain("seu braço direito");
-    cleanup();
-    localStorage.clear();
-    // Its DM opened any other way (the onboarding, Mensagem on its card): gone all the same.
-    const { router } = await go(withRightHand(seedState()));
-    expect(pinRow()?.textContent).toContain("Novo");
-    await act(async () => {
-      await router.navigate({ to: "/org/$orgId/dm/agent/$agentId", params: { orgId: ORG_ID, agentId: LODI_ID } });
-    });
-    await settle(8);
     expect(pinRow()?.textContent).not.toContain("Novo");
-    cleanup();
-    // Remembered in this browser.
-    const again = withRightHand(seedState());
-    seedDm(again, { type: "agent", id: LODI_ID }, { unread: 2 });
-    await go(again);
-    expect(pinRow()?.querySelector(".sidebar__item-meta")).toBeNull();
-    expect(pinRow()?.textContent).toContain("2");
+    expect(pinRow()?.querySelector(".sidebar__lines-sub")?.children).toHaveLength(1);
+    expect(pinRow()?.querySelector(".ac-avatar .sidebar__face-count")?.textContent).toBe("2");
   });
 
   test("outside its audience, there is no row", async () => {

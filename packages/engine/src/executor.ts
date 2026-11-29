@@ -7,6 +7,7 @@ import {
   type PubSub,
   saysDiskFull,
   sharedLoginRefused,
+  USAGE_PROBE_KINDS,
 } from "@agenteschat/adapters";
 import {
   and,
@@ -570,6 +571,8 @@ export interface EngineDeps {
   blockSpec?: BlockSpecReader;
   gateway: ModelGateway;
   pubsub: PubSub;
+  /** The server's log, for failures nobody else hears (live steering's). */
+  log?: { warn(message: string, data?: Record<string, unknown>): void };
   /** The output cap of an agent's model call (`AGENT_MAX_OUTPUT_TOKENS`); absent: the model's own (`agentOutputTokens`). */
   maxOutputTokens?: number;
   /** Overrides the model's context window from the catalog (tests). */
@@ -5222,12 +5225,18 @@ async function executeRunInner(
                             known ? "plan_limit_cut" : "plan_limit_cut_unknown",
                             `I stopped at the ${name} plan's limit. I'll pick up where I left off ${known ? "when" : "as soon as"} it resets.`,
                           ]
-                        : [
-                            known ? "plan_limit_wait" : "plan_limit_wait_unknown",
-                            known
-                              ? `The ${name} plan hit its limit. I'll answer when it resets. If it's freed sooner on ${name}, I'll notice and answer right away.`
-                              : `The ${name} plan hit its limit. I'll answer as soon as it resets.`,
-                          ];
+                        : !known
+                          ? [
+                              "plan_limit_wait_unknown",
+                              `The ${name} plan hit its limit. I'll answer as soon as it resets.`,
+                            ]
+                          : // Only a plan whose usage is read can be seen freed before its reset.
+                            USAGE_PROBE_KINDS.some((k) => k === plan.kind)
+                            ? [
+                                "plan_limit_wait",
+                                `The ${name} plan hit its limit. I'll answer when it resets. If it's freed sooner on ${name}, I'll notice and answer right away.`,
+                              ]
+                            : ["plan_limit_wait_reset", `The ${name} plan hit its limit. I'll answer when it resets.`];
           const m = await post(
             tx,
             replyThreadId,
@@ -5472,7 +5481,7 @@ async function executeRunInner(
   // Live steering (`live-steer.ts`): while a computer turn is in flight, a person's message goes to it
   // (read at its next tool boundary) instead of waiting for the turn's end; any other time, it waits.
   steerGate.close();
-  const live = listenLiveSteering({ db, pubsub: deps.pubsub }, run, replyThreadId, {
+  const live = listenLiveSteering({ db, pubsub: deps.pubsub, log: deps.log }, run, replyThreadId, {
     take: takeSteering,
     workId: () => run.workId,
     onHanded: (ids) => {

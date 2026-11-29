@@ -597,6 +597,22 @@ export class InvalidRunTransitionError extends Error {
 }
 
 /**
+ * The transcript key where a tool boundary (`readAtToolBoundary`, `live-steer.ts`) keeps the messages it handed a
+ * computer turn until the executor confirms them: off the inbox, but still on the run if its executor never hears.
+ */
+export const BOUNDARY_IN_FLIGHT = "boundaryInFlight";
+
+const inFlightSql = sql`(${agentRuns.transcript} -> ${BOUNDARY_IN_FLIGHT}::text)`;
+
+/**
+ * An ending's inbox: what a boundary left in flight goes first, then the unread ones, once each. An ended run never
+ * holds in-flight ids, so its releaseInbox or the ended-inbox sweep hands them on like any unread message.
+ */
+const foldedInboxSql = sql`(case when jsonb_typeof(${inFlightSql}) = 'array' then array(
+  select u.id from unnest(array(select jsonb_array_elements_text(${inFlightSql})::uuid) || ${agentRuns.pendingMessageIds})
+  with ordinality as u(id, n) group by u.id order by min(u.n)) else ${agentRuns.pendingMessageIds} end)`;
+
+/**
  * Compare-and-set transition: succeeds only if the run is still in `from`.
  * Returns the updated run, or null when another worker moved it first.
  */
@@ -619,6 +635,16 @@ export async function transitionRun(
   if (!canTransition(from, to)) throw new InvalidRunTransitionError(from, to);
   const { failure, ...set } = patch;
   const now = new Date();
+  if (isTerminal(to)) {
+    const t = set.transcript;
+    set.transcript =
+      t === undefined
+        ? sql`(case when ${agentRuns.transcript} ? ${BOUNDARY_IN_FLIGHT}::text
+            then ${agentRuns.transcript} - ${BOUNDARY_IN_FLIGHT}::text else ${agentRuns.transcript} end)`
+        : "getSQL" in t
+          ? sql`((${t}) - ${BOUNDARY_IN_FLIGHT}::text)`
+          : Object.fromEntries(Object.entries(t).filter(([k]) => k !== BOUNDARY_IN_FLIGHT));
+  }
   const [row] = await db
     .update(agentRuns)
     .set({
@@ -630,7 +656,7 @@ export async function transitionRun(
       // Back to work after waiting (a person, an approval, its computer): its "thinking for …" counts from here. A
       // first start keeps counting from when the run was created, as the person who wrote to it saw it.
       ...(to === "running" && from !== "queued" ? { workingSince: now } : {}),
-      ...(isTerminal(to) ? { finishedAt: now } : {}),
+      ...(isTerminal(to) ? { finishedAt: now, pendingMessageIds: foldedInboxSql } : {}),
       // Only a run waiting for its computer keeps the machine it waits for.
       waitingMachineId: null,
       ...set,

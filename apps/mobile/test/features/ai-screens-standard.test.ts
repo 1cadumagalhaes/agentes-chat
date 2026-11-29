@@ -180,3 +180,12 @@ test("the plans' list says which plans don't run on the computer's system, befor
   expect(steps).toContain("offSystem={(choice) => planOffSystem(t, gateAt(choice))}");
   expect(steps).toContain('? t("connectAi.offSystem", { system: offSystem(c) })');
 });
+
+describe("a plan whose usage isn't shown says whose it is", () => {
+  test("every account and usage screen words it with the client's line, so a Gemini account names Google and its app", () => {
+    for (const file of ["ai/AiAccountsScreen.tsx", "ai/AiHubScreens.tsx"])
+      expect([file, source(file).includes("notSharedText(t, a)")]).toEqual([file, true]);
+    for (const file of ["usage/AgentUsageScreen.tsx", "usage/UsageAccountScreen.tsx"])
+      expect([file, source(file).includes("noWindowsText(t, ")]).toEqual([file, true]);
+  });
+});

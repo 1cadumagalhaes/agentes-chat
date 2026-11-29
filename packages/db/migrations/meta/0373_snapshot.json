@@ -1,5 +1,5 @@
 {
-  "id": "99abff30-9c5a-4fbf-bd61-55bea62ba80f",
+  "id": "008ffd92-c73a-4048-a220-b002238e23ac",
   "prevId": "4962ba63-bdf6-46b2-91a0-b645f520707a",
   "version": "7",
   "dialect": "postgresql",
@@ -6570,12 +6570,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
-        },
-        "redirect_uris": {
-          "name": "redirect_uris",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -6743,12 +6737,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
-        },
-        "redirect_uri": {
-          "name": "redirect_uri",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
