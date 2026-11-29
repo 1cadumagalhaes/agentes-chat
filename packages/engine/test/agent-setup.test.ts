@@ -214,6 +214,31 @@ describe("Usar em outros agentes", () => {
     expect(await w.stored()).toEqual(remembered);
   });
 
+  test("Desfazer puts back the speed and the Autonomia the setup changed, also on an agent whose AI stayed", async () => {
+    const w = await world();
+    const { fx, deps } = w;
+    const use = (setup: AgentSetupInput, remember?: boolean) =>
+      applyAgentSetup(deps, fx.owner.id, fx.org.id, {
+        setup,
+        agentIds: [w.dev],
+        ...(remember === undefined ? {} : { remember }),
+      });
+    await use(ANA_CLAUDE(w.mac));
+    const was = await w.row(w.dev);
+    const [fast] = await use({ ...ANA_CLAUDE(w.mac), speed: "fast", autonomy: "never" });
+    expect(await w.row(w.dev)).toMatchObject({ brainSpeed: "fast", missionCommandApproval: "never" });
+    expect(fast?.before).toMatchObject({ brain: "claude_code", speed: was.brainSpeed, autonomy: "low_risk_auto" });
+    if (!fast?.before) throw new Error("no before");
+    await use(fast.before, false);
+    expect(await w.row(w.dev)).toMatchObject({ brainSpeed: was.brainSpeed, missionCommandApproval: "low_risk_auto" });
+    // Only its Autonomia changed: Desfazer has that to put back too.
+    const [autonomyOnly] = await use({ ...ANA_CLAUDE(w.mac), autonomy: "always" });
+    expect(autonomyOnly).toMatchObject({ status: "same", before: { autonomy: "low_risk_auto" } });
+    if (!autonomyOnly?.before) throw new Error("no before");
+    await use(autonomyOnly.before, false);
+    expect(await w.row(w.dev)).toMatchObject({ missionCommandApproval: "low_risk_auto" });
+  });
+
   test("Velocidade goes to the agents picked, never into what new agents start with; left out, each keeps its own", async () => {
     const w = await world();
     const setup = { ...ANA_CLAUDE(w.mac), speed: "fast" };

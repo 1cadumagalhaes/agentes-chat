@@ -7399,7 +7399,7 @@ export interface AgentSetupResult {
   autonomy?: { from: CommandApproval; to: CommandApproval };
   /** It lets more people talk to it on its owner's plan, someone else's: the apps ask first (`setupPlanQuestion`). */
   opensPlan?: true;
-  /** Applied: what it thought with before, a setup that puts it back (`remember: false`, Desfazer). */
+  /** Changed: what it thought with before (its Autonomia when that changed), a setup that puts it back (Desfazer). */
   before?: AgentSetup;
 }
 

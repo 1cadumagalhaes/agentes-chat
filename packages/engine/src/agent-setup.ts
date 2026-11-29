@@ -99,8 +99,8 @@ export interface SetupResult {
    * (ADR 0059 §5), so the apps ask first.
    */
   opensPlan?: true;
-  /** Applied (not a preview): what it thought with before, as a setup that puts it back. */
-  before?: schema.AgentSetup;
+  /** Changed (not a preview): what it thought with before, as a setup that puts it back. */
+  before?: Omit<schema.AgentSetup, "autonomy"> & { speed?: BrainSpeed; autonomy?: CommandApproval };
 }
 
 const nullableId = (v: unknown, what: string): string | null => {
@@ -328,7 +328,7 @@ export async function applyAgentSetup(
             }
           });
           applied.push(t.id);
-          const before = p.status === "applied" && !input.preview ? setupBefore(t) : null;
+          const before = input.preview ? null : setupBefore(t, autonomy ? from : null);
           results.set(t.id, {
             agentId: t.id,
             ...ai,
@@ -361,12 +361,18 @@ export async function applyAgentSetup(
 }
 
 /**
- * An agent's AI as a setup that puts it back ("Desfazer" after a change to many agents), its Autonomia left out as the
- * change only touched it when asked. Null when it could not be applied again (a computer brain with no computer).
+ * An agent's AI as a setup that puts it back ("Desfazer" after a change to many agents): its speed with a computer
+ * brain, and its Autonomia only when the change moved it (`autonomy`: what it was). Null when it could not be applied
+ * again (a computer brain with no computer).
  */
-function setupBefore(t: Agent): schema.AgentSetup | null {
+function setupBefore(t: Agent, autonomy: CommandApproval | null): SetupResult["before"] | null {
   const { autonomy: _, ...setup } = setupOfAgent(t);
-  return setup.brain === "model" || setup.machineId ? setup : null;
+  if (setup.brain !== "model" && !setup.machineId) return null;
+  return {
+    ...setup,
+    ...(setup.brain !== "model" && isBrainSpeed(t.brainSpeed) ? { speed: t.brainSpeed } : {}),
+    ...(autonomy ? { autonomy } : {}),
+  };
 }
 
 /** What the setup does to one agent, from what is known before any change; `setAgentBrain` decides again. */

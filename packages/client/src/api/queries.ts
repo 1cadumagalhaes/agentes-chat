@@ -2000,9 +2000,16 @@ export function useAgentsBulk(orgId: string) {
       return { done, failed, error };
     },
     onSettled: () => {
-      for (const key of [keys.agents(orgId), keys.team(orgId), keys.agentGroups(orgId)])
+      // Each agent's page too (its AI, owner and Autonomia), as a change made there refreshes it.
+      for (const key of [
+        keys.agents(orgId),
+        keys.team(orgId),
+        keys.agentGroups(orgId),
+        keys.agentPages(orgId),
+        keys.aiStatus(orgId),
+        [...keys.missions(orgId), "eligible"],
+      ])
         void qc.invalidateQueries({ queryKey: key });
-      void qc.invalidateQueries({ queryKey: keys.aiStatus(orgId) });
     },
   });
 }

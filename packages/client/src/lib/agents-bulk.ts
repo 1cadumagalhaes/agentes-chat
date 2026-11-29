@@ -65,9 +65,9 @@ export function sectorsBefore(groups: readonly AgentGroup[], agentIds: readonly 
     .sort((a, b) => (a.index ?? -1) - (b.index ?? -1));
 }
 
-/** The agents a "Mudar IA" changed, each with the setup that puts it back. */
+/** The agents a "Mudar IA" changed (its AI, or only its Autonomia), each with the setup that puts it back. */
 export const setupsBefore = (results: readonly AgentSetupResult[]): SetupChange[] =>
-  results.flatMap((r) => (r.status === "applied" && r.before ? [{ agentId: r.agentId, setup: r.before }] : []));
+  results.flatMap((r) => (r.before ? [{ agentId: r.agentId, setup: r.before }] : []));
 
 /** Agents that go back to the same setup, in one call each. */
 export function sameSetups(changes: readonly SetupChange[]): { setup: AgentSetup; agentIds: string[] }[] {

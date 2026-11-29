@@ -23,10 +23,18 @@ test("Desfazer after Mudar IA: only the applied agents, one call per setup they 
     { agentId: "c", status: "applied", before: plan },
     { agentId: "d", status: "applied", before: { ...api } },
     { agentId: "e", status: "skipped", reason: "not_allowed" },
+    // Only its Autonomia changed: it goes back too.
+    {
+      agentId: "f",
+      status: "same",
+      autonomy: { from: "always", to: "never" },
+      before: { ...api, autonomy: "always" },
+    },
   ]);
   expect(sameSetups(back)).toEqual([
     { setup: api, agentIds: ["a", "d"] },
     { setup: plan, agentIds: ["c"] },
+    { setup: { ...api, autonomy: "always" }, agentIds: ["f"] },
   ]);
 });
 
