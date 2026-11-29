@@ -2105,6 +2105,9 @@ export function agentRoutes(deps: AppDeps) {
             setup: AgentSetup,
             agentIds: z.array(z.uuid()).min(1).max(SETUP_AGENTS_MAX),
             preview: z.boolean().optional(),
+            remember: z.boolean().optional().openapi({
+              description: "False: what new agents start with stays as it is (an undo putting agents back).",
+            }),
           }),
         ),
       },

@@ -99,6 +99,8 @@ export interface SetupResult {
    * (ADR 0059 §5), so the apps ask first.
    */
   opensPlan?: true;
+  /** Applied (not a preview): what it thought with before, as a setup that puts it back. */
+  before?: schema.AgentSetup;
 }
 
 const nullableId = (v: unknown, what: string): string | null => {
@@ -202,13 +204,14 @@ class PreviewOnly extends Error {}
  * savepoint, audited as its own change (`agent.brain`, `agent.mission_command_approval`, with `via: "setup"`). Its
  * Autonomia goes to every agent the person may set it on by hand, through the editor that sets it on one agent ("Usar
  * como padrão": an admin or the agent's owner), even one that can't take the AI. With `preview`, the same run rolled
- * back: what each would do, nothing kept. Taken whole by one of them, it is what new agents start with.
+ * back: what each would do, nothing kept. Taken whole by one of them, it is what new agents start with, unless
+ * `remember` is false (an undo puts agents back without changing that).
  */
 export async function applyAgentSetup(
   deps: { db: Database },
   userId: string,
   orgId: string,
-  input: { setup: AgentSetupInput; agentIds: readonly string[]; preview?: boolean },
+  input: { setup: AgentSetupInput; agentIds: readonly string[]; preview?: boolean; remember?: boolean },
 ): Promise<SetupResult[]> {
   const membership = await requirePermission(deps.db, userId, orgId, "read");
   // An admin of each agent, not of the workspace: who manages it (`managesAgent`, ADR 0085 addendum of 2026-11-17).
@@ -325,9 +328,11 @@ export async function applyAgentSetup(
             }
           });
           applied.push(t.id);
+          const before = p.status === "applied" && !input.preview ? setupBefore(t) : null;
           results.set(t.id, {
             agentId: t.id,
             ...ai,
+            ...(before ? { before } : {}),
             ...(autonomy ? { autonomy: { from, to: autonomy } } : {}),
             ...(opensPlan ? { opensPlan: true as const } : {}),
           });
@@ -344,7 +349,7 @@ export async function applyAgentSetup(
             .from(schema.agents)
             .where(and(eq(schema.agents.orgId, orgId), eq(schema.agents.id, whole)))
         : [];
-      if (saved) await rememberAgentSetup(tx, membership, setupOfAgent(saved));
+      if (saved && input.remember !== false) await rememberAgentSetup(tx, membership, setupOfAgent(saved));
     });
   } catch (error) {
     if (!(error instanceof PreviewOnly)) throw error;
@@ -353,6 +358,15 @@ export async function applyAgentSetup(
   for (const id of applied) caches.agents.delete(`${orgId}:${id}`);
   if (applied.length) caches.agents.delete(`${orgId}:team`);
   return ids.flatMap((id) => results.get(id) ?? []);
+}
+
+/**
+ * An agent's AI as a setup that puts it back ("Desfazer" after a change to many agents), its Autonomia left out as the
+ * change only touched it when asked. Null when it could not be applied again (a computer brain with no computer).
+ */
+function setupBefore(t: Agent): schema.AgentSetup | null {
+  const { autonomy: _, ...setup } = setupOfAgent(t);
+  return setup.brain === "model" || setup.machineId ? setup : null;
 }
 
 /** What the setup does to one agent, from what is known before any change; `setAgentBrain` decides again. */

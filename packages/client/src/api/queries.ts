@@ -18,6 +18,7 @@ import {
 } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { moveInGroups } from "../lib/agent-groups";
+import { type AgentsBulkAction, type AgentsBulkResult, ownerInput, sameSetups } from "../lib/agents-bulk";
 import { type LevelsBefore, levelsBefore } from "../lib/approvals-level";
 import { artifactRefs } from "../lib/artifacts";
 import { planMoveTargets } from "../lib/billing";
@@ -1930,6 +1931,78 @@ export function useAgentGroupAction(orgId: string) {
       // The channels a new sector took, or the ones a deleted sector let go, show in their place (ADR 0240).
       if (action.type === "create" ? action.channelIds?.length : action.type === "remove")
         void qc.invalidateQueries({ queryKey: keys.channels(orgId) });
+    },
+  });
+}
+
+const firstRefusal = (all: readonly PromiseSettledResult<unknown>[]) =>
+  all.find((r): r is PromiseRejectedResult => r.status === "rejected")?.reason;
+
+/**
+ * Many agents changed at once (Equipe › Lista, Agentes on the phone): who answers for them and their AI's Desfazer in
+ * parallel, each its own call; sectors one after the other, as each move reorders the same groups. Agents moved into a
+ * sector leave my pins, as a single move does. The result names the agents each change reached and the ones refused.
+ */
+export function useAgentsBulk(orgId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  const setView = useSetSidebarView(orgId);
+  const settled = (ids: readonly string[], all: readonly PromiseSettledResult<unknown>[]): AgentsBulkResult => ({
+    done: ids.filter((_, i) => all[i]?.status === "fulfilled"),
+    failed: ids.filter((_, i) => all[i]?.status !== "fulfilled"),
+    error: firstRefusal(all),
+  });
+  return useMutation({
+    mutationFn: async (action: AgentsBulkAction): Promise<AgentsBulkResult> => {
+      if (action.type === "owner") {
+        const all = await Promise.allSettled(
+          action.changes.map((c) => api.agents.update(orgId, c.agentId, ownerInput(c))),
+        );
+        return settled(
+          action.changes.map((c) => c.agentId),
+          all,
+        );
+      }
+      if (action.type === "setups") {
+        const batches = sameSetups(action.changes);
+        const all = await Promise.allSettled(
+          batches.map((b) => api.agents.applySetup(orgId, { setup: b.setup, agentIds: b.agentIds, remember: false })),
+        );
+        const back = new Set(
+          all
+            .flatMap((r) => (r.status === "fulfilled" ? r.value : []))
+            .flatMap((r) => (r.status === "skipped" ? [] : [r.agentId])),
+        );
+        const ids = action.changes.map((c) => c.agentId);
+        return {
+          done: ids.filter((id) => back.has(id)),
+          failed: ids.filter((id) => !back.has(id)),
+          error: firstRefusal(all),
+        };
+      }
+      const done: string[] = [];
+      const failed: string[] = [];
+      let error: unknown;
+      for (const c of action.changes) {
+        try {
+          qc.setQueryData(
+            keys.agentGroups(orgId),
+            await api.agentGroups.move(orgId, c.agentId, { groupId: c.groupId, index: c.index }),
+          );
+          done.push(c.agentId);
+        } catch (e) {
+          failed.push(c.agentId);
+          error ??= e;
+        }
+      }
+      const grouped = action.changes.filter((c) => c.groupId && done.includes(c.agentId)).map((c) => c.agentId);
+      if (grouped.length > 0) setView((now) => unpinAgents(now, grouped) ?? now);
+      return { done, failed, error };
+    },
+    onSettled: () => {
+      for (const key of [keys.agents(orgId), keys.team(orgId), keys.agentGroups(orgId)])
+        void qc.invalidateQueries({ queryKey: key });
+      void qc.invalidateQueries({ queryKey: keys.aiStatus(orgId) });
     },
   });
 }

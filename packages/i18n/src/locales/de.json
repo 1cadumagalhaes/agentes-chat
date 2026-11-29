@@ -2818,7 +2818,36 @@
         "caresFor": "Kümmert sich um"
       },
       "noChannel": "In keinem Kanal",
-      "none": "Kein Agent passt."
+      "none": "Kein Agent passt.",
+      "bulk": {
+        "label": "Ausgewählte Agenten",
+        "select": "Auswählen",
+        "pick": "{{name}} auswählen",
+        "pickAll": "Alle Agenten auswählen",
+        "clear": "Auswahl aufheben",
+        "ai": "KI ändern",
+        "sector": "Abteilung ändern",
+        "owner": "Inhaber ändern",
+        "apply_one": "Auf {{count}} Agenten anwenden",
+        "apply_other": "Auf {{count}} Agenten anwenden",
+        "cannotSector_one": "{{names}} bleibt, wie es ist. Nur wer einen Agenten verwaltet, ändert seine Abteilung.",
+        "cannotSector_other": "{{names}} bleiben, wie sie sind. Nur wer einen Agenten verwaltet, ändert seine Abteilung.",
+        "cannotOwner_one": "{{names}} bleibt, wie es ist. Nur wer einen Agenten verwaltet, ändert seinen Inhaber.",
+        "cannotOwner_other": "{{names}} bleiben, wie sie sind. Nur wer einen Agenten verwaltet, ändert seinen Inhaber.",
+        "movedTo_one": "{{names}} ist jetzt in {{sector}}.",
+        "movedTo_other": "{{names}} sind jetzt in {{sector}}.",
+        "movedOut_one": "{{names}} hat jetzt keine Abteilung.",
+        "movedOut_other": "{{names}} haben jetzt keine Abteilung.",
+        "ownerSet_one": "{{owner}} ist jetzt für {{names}} verantwortlich.",
+        "ownerSet_other": "{{owner}} ist jetzt für {{names}} verantwortlich.",
+        "ownerNone_one": "Die Administratoren sind jetzt für {{names}} verantwortlich.",
+        "ownerNone_other": "Die Administratoren sind jetzt für {{names}} verantwortlich.",
+        "failed_one": "{{names}} hat sich nicht geändert. Versuch es noch einmal.",
+        "failed_other": "{{names}} haben sich nicht geändert. Versuch es noch einmal.",
+        "undone": "Alles ist wieder wie vorher.",
+        "undoFailed_one": "{{names}} konnte nicht zurückgesetzt werden. Ändere es auf seiner Seite.",
+        "undoFailed_other": "{{names}} konnten nicht zurückgesetzt werden. Ändere jeden auf seiner Seite."
+      }
     },
     "chart": {
       "byLabel": "Organigramm nach",

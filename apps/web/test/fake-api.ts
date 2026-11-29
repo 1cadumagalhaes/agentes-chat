@@ -3190,6 +3190,19 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
           if (!input.preview && result.status === "applied") {
             const b = brainOf(agentId);
             const s = input.setup;
+            // As the backend: what it thought with before, a setup that puts it back.
+            const model = state.agents.find((a) => a.id === agentId)?.model ?? "auto";
+            result.before =
+              b.brain === "model"
+                ? { brain: "model", model, key: null, contextTokens: b.contextTokens ?? null }
+                : {
+                    brain: b.brain,
+                    model: b.model,
+                    machineId: b.computer?.machineId ?? null,
+                    account: b.account,
+                    effort: b.effort,
+                    contextTokens: b.contextTokens ?? null,
+                  };
             brains.set(agentId, {
               ...b,
               brain: s.brain,

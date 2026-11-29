@@ -2815,7 +2815,36 @@
         "caresFor": "Zorgt voor"
       },
       "noChannel": "In geen kanaal",
-      "none": "Geen agent gevonden."
+      "none": "Geen agent gevonden.",
+      "bulk": {
+        "label": "Geselecteerde agenten",
+        "select": "Selecteren",
+        "pick": "{{name}} selecteren",
+        "pickAll": "Alle agenten selecteren",
+        "clear": "Selectie wissen",
+        "ai": "AI wijzigen",
+        "sector": "Afdeling wijzigen",
+        "owner": "Eigenaar wijzigen",
+        "apply_one": "Toepassen op {{count}} agent",
+        "apply_other": "Toepassen op {{count}} agenten",
+        "cannotSector_one": "{{names}} blijft zoals het is. Alleen wie een agent beheert, wijzigt de afdeling.",
+        "cannotSector_other": "{{names}} blijven zoals ze zijn. Alleen wie een agent beheert, wijzigt de afdeling.",
+        "cannotOwner_one": "{{names}} blijft zoals het is. Alleen wie een agent beheert, wijzigt de eigenaar.",
+        "cannotOwner_other": "{{names}} blijven zoals ze zijn. Alleen wie een agent beheert, wijzigt de eigenaar.",
+        "movedTo_one": "{{names}} zit nu in {{sector}}.",
+        "movedTo_other": "{{names}} zitten nu in {{sector}}.",
+        "movedOut_one": "{{names}} heeft nu geen afdeling.",
+        "movedOut_other": "{{names}} hebben nu geen afdeling.",
+        "ownerSet_one": "{{owner}} is nu verantwoordelijk voor {{names}}.",
+        "ownerSet_other": "{{owner}} is nu verantwoordelijk voor {{names}}.",
+        "ownerNone_one": "De beheerders zijn nu verantwoordelijk voor {{names}}.",
+        "ownerNone_other": "De beheerders zijn nu verantwoordelijk voor {{names}}.",
+        "failed_one": "{{names}} is niet gewijzigd. Probeer het opnieuw.",
+        "failed_other": "{{names}} zijn niet gewijzigd. Probeer het opnieuw.",
+        "undone": "Alles is weer zoals het was.",
+        "undoFailed_one": "{{names}} kon niet terug. Wijzig het op de eigen pagina.",
+        "undoFailed_other": "{{names}} konden niet terug. Wijzig elk op de eigen pagina."
+      }
     },
     "chart": {
       "byLabel": "Organogram per",

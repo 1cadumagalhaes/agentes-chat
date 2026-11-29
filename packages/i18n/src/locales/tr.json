@@ -2810,7 +2810,36 @@
         "caresFor": "İlgilendiği"
       },
       "noChannel": "Hiçbir kanalda değil",
-      "none": "Eşleşen ajan yok."
+      "none": "Eşleşen ajan yok.",
+      "bulk": {
+        "label": "Seçili ajanlar",
+        "select": "Seç",
+        "pick": "{{name}} seç",
+        "pickAll": "Tüm ajanları seç",
+        "clear": "Seçimi temizle",
+        "ai": "Yapay zekâyı değiştir",
+        "sector": "Departmanı değiştir",
+        "owner": "Sahibi değiştir",
+        "apply_one": "{{count}} ajana uygula",
+        "apply_other": "{{count}} ajana uygula",
+        "cannotSector_one": "{{names}} olduğu gibi kalıyor. Bir ajanın departmanını yalnızca onu yöneten kişi değiştirir.",
+        "cannotSector_other": "{{names}} olduğu gibi kalıyor. Bir ajanın departmanını yalnızca onu yöneten kişi değiştirir.",
+        "cannotOwner_one": "{{names}} olduğu gibi kalıyor. Bir ajanın sahibini yalnızca onu yöneten kişi değiştirir.",
+        "cannotOwner_other": "{{names}} olduğu gibi kalıyor. Bir ajanın sahibini yalnızca onu yöneten kişi değiştirir.",
+        "movedTo_one": "{{names}}, {{sector}} departmanına geçti.",
+        "movedTo_other": "{{names}}, {{sector}} departmanına geçti.",
+        "movedOut_one": "{{names}} artık bir departmanda değil.",
+        "movedOut_other": "{{names}} artık bir departmanda değil.",
+        "ownerSet_one": "{{names}} artık {{owner}} sorumluluğunda.",
+        "ownerSet_other": "{{names}} artık {{owner}} sorumluluğunda.",
+        "ownerNone_one": "{{names}} artık yöneticilerin sorumluluğunda.",
+        "ownerNone_other": "{{names}} artık yöneticilerin sorumluluğunda.",
+        "failed_one": "{{names}} değişmedi. Tekrar dene.",
+        "failed_other": "{{names}} değişmedi. Tekrar dene.",
+        "undone": "Her şey eski haline döndü.",
+        "undoFailed_one": "{{names}} eski haline dönemedi. Sayfasından değiştir.",
+        "undoFailed_other": "{{names}} eski haline dönemedi. Her birini kendi sayfasından değiştir."
+      }
     },
     "chart": {
       "byLabel": "Organizasyon şeması",

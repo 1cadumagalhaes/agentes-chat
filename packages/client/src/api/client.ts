@@ -1019,7 +1019,8 @@ export interface ApiClient {
      */
     applySetup(
       orgId: string,
-      input: { setup: AgentSetup; agentIds: string[]; preview?: boolean },
+      /** `remember: false`: what new agents start with stays (an undo). */
+      input: { setup: AgentSetup; agentIds: string[]; preview?: boolean; remember?: boolean },
     ): Promise<AgentSetupResult[]>;
     /** What a new agent starts thinking with (whoever creates agents); null: "Automático" on the API. */
     newAgentSetup(orgId: string): Promise<NewAgentSetup | null>;

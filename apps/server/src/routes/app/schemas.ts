@@ -1494,6 +1494,13 @@ export const AgentSetupResult = z
       description:
         "It lets more people talk to it on its owner's plan, someone else's (in a preview: would): that owner gets an email, so the apps ask first.",
     }),
+    before: AgentSetup.omit({ speed: true, onlyOwner: true, autonomy: true })
+      .extend({ effort: z.string().nullable().optional(), contextTokens: z.number().nullable().optional() })
+      .optional()
+      .openapi({
+        description:
+          "Applied (not a preview): what it thought with before, as a setup that puts it back (`remember: false`).",
+      }),
   })
   .openapi("AgentSetupResult");
 

@@ -121,6 +121,10 @@ async function world() {
   return { fx, deps: { db: fx.db }, mac, pc, bia, caio, dev: fx.agent.id, theo, lia, zoe, row, brainAudits, stored };
 }
 
+/** The results without what each applied agent had before (asserted on its own). */
+const plain = async (...args: Parameters<typeof applyAgentSetup>) =>
+  (await applyAgentSetup(...args)).map(({ before: _, ...r }) => r);
+
 const ANA_CLAUDE = (mac: string) => ({
   brain: "claude_code",
   machineId: mac,
@@ -141,7 +145,7 @@ describe("Usar em outros agentes", () => {
       // Zoe keeps Bia's GLM Coding plan, which has no Opus.
       { agentId: w.zoe, status: "skipped", reason: "model_missing", params: { plan: "GLM Coding", model: "Opus 5.5" } },
     ];
-    const preview = await applyAgentSetup(deps, fx.owner.id, fx.org.id, {
+    const preview = await plain(deps, fx.owner.id, fx.org.id, {
       setup: ANA_CLAUDE(w.mac),
       agentIds: ids,
       preview: true,
@@ -151,9 +155,10 @@ describe("Usar em outros agentes", () => {
     expect(await w.brainAudits(w.dev)).toHaveLength(0);
     expect(await w.stored()).toBeNull();
 
-    expect(await applyAgentSetup(deps, fx.owner.id, fx.org.id, { setup: ANA_CLAUDE(w.mac), agentIds: ids })).toEqual(
-      expected,
-    );
+    const applied = await applyAgentSetup(deps, fx.owner.id, fx.org.id, { setup: ANA_CLAUDE(w.mac), agentIds: ids });
+    expect(applied.map(({ before: _, ...r }) => r)).toEqual(expected);
+    // What each applied one thought with before, to put it back; none for the ones it skipped.
+    expect(applied.map((r) => r.before?.brain)).toEqual(["model", "model", undefined, undefined]);
     for (const id of [w.dev, w.theo]) {
       expect(await w.row(id)).toMatchObject({
         brain: "claude_code",
@@ -178,21 +183,48 @@ describe("Usar em outros agentes", () => {
       autonomy: null,
     });
     // Again: they already think so.
-    const again = await applyAgentSetup(deps, fx.owner.id, fx.org.id, { setup: ANA_CLAUDE(w.mac), agentIds: [w.dev] });
+    const again = await plain(deps, fx.owner.id, fx.org.id, { setup: ANA_CLAUDE(w.mac), agentIds: [w.dev] });
     expect(again).toEqual([{ agentId: w.dev, status: "same" }]);
+  });
+
+  test("each applied agent's AI before, applied again with remember off, puts it back and keeps what new agents start with", async () => {
+    const w = await world();
+    const { fx, deps } = w;
+    const dev = await w.row(w.dev);
+    const applied = await applyAgentSetup(deps, fx.owner.id, fx.org.id, {
+      setup: ANA_CLAUDE(w.mac),
+      agentIds: [w.dev],
+    });
+    const before = applied[0]?.before;
+    expect(before).toEqual({
+      brain: "model",
+      model: dev.model,
+      key: dev.credentialId,
+      contextTokens: dev.contextTokens,
+    });
+    const remembered = await w.stored();
+    if (!before) throw new Error("no before");
+    const undone = await plain(deps, fx.owner.id, fx.org.id, {
+      setup: before,
+      agentIds: [w.dev],
+      remember: false,
+    });
+    expect(undone.map((r) => r.status)).toEqual(["applied"]);
+    expect(await w.row(w.dev)).toMatchObject({ brain: "model", model: dev.model, credentialId: dev.credentialId });
+    expect(await w.stored()).toEqual(remembered);
   });
 
   test("Velocidade goes to the agents picked, never into what new agents start with; left out, each keeps its own", async () => {
     const w = await world();
     const setup = { ...ANA_CLAUDE(w.mac), speed: "fast" };
     const ids = [w.dev];
-    await applyAgentSetup(w.deps, w.fx.owner.id, w.fx.org.id, { setup, agentIds: ids });
+    await plain(w.deps, w.fx.owner.id, w.fx.org.id, { setup, agentIds: ids });
     expect(await w.row(w.dev)).toMatchObject({ brainSpeed: "fast" });
     expect(await w.stored()).not.toHaveProperty("speed");
-    expect(await applyAgentSetup(w.deps, w.fx.owner.id, w.fx.org.id, { setup, agentIds: ids })).toEqual([
+    expect(await plain(w.deps, w.fx.owner.id, w.fx.org.id, { setup, agentIds: ids })).toEqual([
       { agentId: w.dev, status: "same" },
     ]);
-    await applyAgentSetup(w.deps, w.fx.owner.id, w.fx.org.id, { setup: ANA_CLAUDE(w.mac), agentIds: ids });
+    await plain(w.deps, w.fx.owner.id, w.fx.org.id, { setup: ANA_CLAUDE(w.mac), agentIds: ids });
     expect(await w.row(w.dev)).toMatchObject({ brainSpeed: "fast" });
     await expect(
       applyAgentSetup(w.deps, w.fx.owner.id, w.fx.org.id, { setup: { ...setup, speed: "turbo" }, agentIds: ids }),
@@ -202,7 +234,7 @@ describe("Usar em outros agentes", () => {
   test("a model the other plan has: the agent keeps its owner's plan and takes the rest", async () => {
     const w = await world();
     const sonnet = { ...ANA_CLAUDE(w.mac), model: "sonnet", contextTokens: 400_000 };
-    const [zoe] = await applyAgentSetup(w.deps, w.fx.owner.id, w.fx.org.id, { setup: sonnet, agentIds: [w.zoe] });
+    const [zoe] = await plain(w.deps, w.fx.owner.id, w.fx.org.id, { setup: sonnet, agentIds: [w.zoe] });
     expect(zoe).toEqual({ agentId: w.zoe, status: "applied", keeps: { account: "GLM Coding" } });
     expect(await w.row(w.zoe)).toMatchObject({
       brainAccountId: BIAS,
@@ -234,14 +266,14 @@ describe("Usar em outros agentes", () => {
     const w = await world();
     const { fx, deps, bia, caio } = w;
     const api = { brain: "model", model: "claude-opus-5-5", key: fx.credential.id };
-    expect(await applyAgentSetup(deps, bia.id, fx.org.id, { setup: api, agentIds: [w.dev, w.zoe] })).toEqual([
+    expect(await plain(deps, bia.id, fx.org.id, { setup: api, agentIds: [w.dev, w.zoe] })).toEqual([
       { agentId: w.dev, status: "skipped", reason: "not_allowed" },
       { agentId: w.zoe, status: "skipped", reason: "admins_only" },
     ]);
     // Nothing taken, nothing kept for new agents.
     expect(await w.stored()).toBeNull();
     // An admin changes the model and key of anyone's agent; Zoe leaves Bia's plan for the API.
-    expect(await applyAgentSetup(deps, caio.id, fx.org.id, { setup: api, agentIds: [w.zoe] })).toEqual([
+    expect(await plain(deps, caio.id, fx.org.id, { setup: api, agentIds: [w.zoe] })).toEqual([
       { agentId: w.zoe, status: "applied" },
     ]);
     expect(await w.row(w.zoe)).toMatchObject({
@@ -269,9 +301,9 @@ describe("Usar em outros agentes", () => {
       { agentId: w.theo, status: "applied" },
       { agentId: w.zoe, status: "skipped", reason: "account_owner", params: { owner: "ana" } },
     ]);
-    expect(
-      await applyAgentSetup(deps, fx.owner.id, fx.org.id, { setup: ANA_CLAUDE(w.mac), agentIds: [w.zoe] }),
-    ).toEqual([{ agentId: w.zoe, status: "skipped", reason: "account_owner", params: { owner: "ana" } }]);
+    expect(await plain(deps, fx.owner.id, fx.org.id, { setup: ANA_CLAUDE(w.mac), agentIds: [w.zoe] })).toEqual([
+      { agentId: w.zoe, status: "skipped", reason: "account_owner", params: { owner: "ana" } },
+    ]);
 
     // A sign-in made for one agent thinks for that one: Theo can't share Dev's.
     await fx.db.update(schema.machineAccounts).set({ shared: false }).where(eq(schema.machineAccounts.id, ANAS));
@@ -287,9 +319,7 @@ describe("Usar em outros agentes", () => {
       { agentId: w.theo, status: "skipped", reason: "account_single", params: { agent: "Dev" } },
     ]);
     await setAgentBrain(deps, fx.owner.id, fx.org.id, w.dev, { brain: "claude_code", account: ANAS });
-    expect(
-      await applyAgentSetup(deps, fx.owner.id, fx.org.id, { setup: ANA_CLAUDE(w.mac), agentIds: [w.dev, w.theo] }),
-    ).toEqual([
+    expect(await plain(deps, fx.owner.id, fx.org.id, { setup: ANA_CLAUDE(w.mac), agentIds: [w.dev, w.theo] })).toEqual([
       { agentId: w.dev, status: "applied" },
       { agentId: w.theo, status: "skipped", reason: "account_single", params: { agent: "Dev" } },
     ]);
@@ -309,7 +339,7 @@ describe("Usar em outros agentes on someone else's plan (ADR 0059 §5)", () => {
     const { fx, deps, caio } = w;
     const open = { ...ANA_CLAUDE(w.mac), onlyOwner: false };
     const use = (userId: string, setup: AgentSetupInput, preview?: boolean) =>
-      applyAgentSetup(deps, userId, fx.org.id, { setup, agentIds: [w.theo], ...(preview ? { preview } : {}) });
+      plain(deps, userId, fx.org.id, { setup, agentIds: [w.theo], ...(preview ? { preview } : {}) });
     expect(await use(caio.id, open, true)).toEqual([{ agentId: w.theo, status: "applied", opensPlan: true }]);
     // The MacBook's own sign-in is Ana's plan too: she connected it.
     expect(await use(caio.id, { ...open, account: null }, true)).toEqual([
@@ -371,7 +401,7 @@ describe("new agents start with the last setup", () => {
       autonomy: null,
     });
     // Used on others, the setup itself.
-    await applyAgentSetup(deps, fx.owner.id, fx.org.id, { setup: ANA_CLAUDE(w.mac), agentIds: [w.theo] });
+    await plain(deps, fx.owner.id, fx.org.id, { setup: ANA_CLAUDE(w.mac), agentIds: [w.theo] });
     expect((await getNewAgentSetup(deps, fx.owner.id, fx.org.id))?.account?.id).toBe(ANAS);
     // Its account gone, there is nothing to start with.
     await releaseAgents(fx.db, fx.org.id, [ANAS]);
@@ -412,7 +442,7 @@ describe("new agents start with the last setup", () => {
     const { fx, deps, bia } = w;
     const glm = { brain: "claude_code", machineId: w.mac, account: BIAS, model: null, effort: "high" };
     // Bia can't create agents: her own agent takes her plan, new agents don't start with it.
-    expect(await applyAgentSetup(deps, bia.id, fx.org.id, { setup: glm, agentIds: [w.zoe] })).toEqual([
+    expect(await plain(deps, bia.id, fx.org.id, { setup: glm, agentIds: [w.zoe] })).toEqual([
       { agentId: w.zoe, status: "applied" },
     ]);
     expect(await w.stored()).toBeNull();
@@ -466,13 +496,11 @@ describe("the Autonomia goes with the setup", () => {
         autonomy: { from: "low_risk_auto", to: "never" },
       },
     ];
-    expect(await applyAgentSetup(deps, fx.owner.id, fx.org.id, { setup, agentIds: ids, preview: true })).toEqual(
-      expected,
-    );
+    expect(await plain(deps, fx.owner.id, fx.org.id, { setup, agentIds: ids, preview: true })).toEqual(expected);
     expect(await w.row(w.dev)).toMatchObject({ missionCommandApproval: null });
     expect(await autonomyAudits(w, w.dev)).toHaveLength(0);
 
-    expect(await applyAgentSetup(deps, fx.owner.id, fx.org.id, { setup, agentIds: ids })).toEqual(expected);
+    expect(await plain(deps, fx.owner.id, fx.org.id, { setup, agentIds: ids })).toEqual(expected);
     for (const id of ids) {
       expect(await w.row(id)).toMatchObject({ missionCommandApproval: "never" });
       // Set by the editor of one agent's Autonomia, audited as its own change.
@@ -486,24 +514,24 @@ describe("the Autonomia goes with the setup", () => {
     expect(await getNewAgentSetup(deps, fx.owner.id, fx.org.id)).toMatchObject({ autonomy: "never" });
     // Only the Autonomia taken is not a setup new agents start with.
     const always = { ...setup, autonomy: "always" };
-    expect(await applyAgentSetup(deps, fx.owner.id, fx.org.id, { setup: always, agentIds: [w.lia] })).toEqual([
+    expect(await plain(deps, fx.owner.id, fx.org.id, { setup: always, agentIds: [w.lia] })).toEqual([
       { ...onPc, autonomy: { from: "never", to: "always" } },
     ]);
     expect(await w.stored()).toMatchObject({ autonomy: "never" });
 
     // Already thinking this way, it takes the Autonomia alone.
     await fx.db.update(schema.agents).set({ missionCommandApproval: "always" }).where(eq(schema.agents.id, w.dev));
-    expect(await applyAgentSetup(deps, fx.owner.id, fx.org.id, { setup, agentIds: [w.dev] })).toEqual([
+    expect(await plain(deps, fx.owner.id, fx.org.id, { setup, agentIds: [w.dev] })).toEqual([
       { agentId: w.dev, status: "same", autonomy: { from: "always", to: "never" } },
     ]);
-    expect(await applyAgentSetup(deps, fx.owner.id, fx.org.id, { setup, agentIds: [w.dev] })).toEqual([
+    expect(await plain(deps, fx.owner.id, fx.org.id, { setup, agentIds: [w.dev] })).toEqual([
       { agentId: w.dev, status: "same" },
     ]);
     // Left out of the setup, each keeps its own; the default is no Autonomia for new agents to start with.
-    expect(
-      await applyAgentSetup(deps, fx.owner.id, fx.org.id, { setup: ANA_CLAUDE(w.mac), agentIds: [w.dev] }),
-    ).toEqual([{ agentId: w.dev, status: "same" }]);
-    await applyAgentSetup(deps, fx.owner.id, fx.org.id, {
+    expect(await plain(deps, fx.owner.id, fx.org.id, { setup: ANA_CLAUDE(w.mac), agentIds: [w.dev] })).toEqual([
+      { agentId: w.dev, status: "same" },
+    ]);
+    await plain(deps, fx.owner.id, fx.org.id, {
       setup: { ...setup, autonomy: "low_risk_auto" },
       agentIds: [w.dev],
     });
@@ -516,13 +544,13 @@ describe("the Autonomia goes with the setup", () => {
     const { fx, deps } = w;
     // Zoe already thinks this way, on Bia's plan; Dev takes all of it.
     const setup = { ...ANA_CLAUDE(w.mac), model: null, effort: null, autonomy: "never" };
-    expect(await applyAgentSetup(deps, fx.owner.id, fx.org.id, { setup, agentIds: [w.zoe, w.dev] })).toEqual([
+    expect(await plain(deps, fx.owner.id, fx.org.id, { setup, agentIds: [w.zoe, w.dev] })).toEqual([
       { agentId: w.zoe, status: "same", autonomy: { from: "low_risk_auto", to: "never" } },
       { agentId: w.dev, status: "applied", autonomy: { from: "low_risk_auto", to: "never" } },
     ]);
     expect(await w.stored()).toMatchObject({ account: ANAS, autonomy: "never" });
     // Zoe alone: her Autonomia changes, the setup new agents start with doesn't.
-    await applyAgentSetup(deps, fx.owner.id, fx.org.id, { setup: { ...setup, autonomy: "always" }, agentIds: [w.zoe] });
+    await plain(deps, fx.owner.id, fx.org.id, { setup: { ...setup, autonomy: "always" }, agentIds: [w.zoe] });
     expect(await w.row(w.zoe)).toMatchObject({ brainAccountId: BIAS, missionCommandApproval: "always" });
     expect(await w.stored()).toMatchObject({ account: ANAS, autonomy: "never" });
   });
@@ -538,20 +566,20 @@ describe("the Autonomia goes with the setup", () => {
       effort: "high",
       autonomy: "never",
     };
-    expect(await applyAgentSetup(deps, bia.id, fx.org.id, { setup: glm, agentIds: [w.dev, w.zoe] })).toEqual([
+    expect(await plain(deps, bia.id, fx.org.id, { setup: glm, agentIds: [w.dev, w.zoe] })).toEqual([
       { agentId: w.dev, status: "skipped", reason: "not_allowed" },
       { agentId: w.zoe, status: "applied", autonomy: { from: "low_risk_auto", to: "never" } },
     ]);
     expect(await w.row(w.dev)).toMatchObject({ missionCommandApproval: null });
     expect(await w.row(w.zoe)).toMatchObject({ missionCommandApproval: "never" });
     const api = { brain: "model", model: "claude-opus-5-5", autonomy: "always" };
-    expect(await applyAgentSetup(deps, caio.id, fx.org.id, { setup: api, agentIds: [w.zoe] })).toEqual([
+    expect(await plain(deps, caio.id, fx.org.id, { setup: api, agentIds: [w.zoe] })).toEqual([
       { agentId: w.zoe, status: "applied", autonomy: { from: "never", to: "always" } },
     ]);
     expect(await w.row(w.zoe)).toMatchObject({ missionCommandApproval: "always" });
     // Bia's own agent takes it even where its AI can't; Ana's takes nothing from her.
     const onPc = { brain: "claude_code", machineId: w.pc, account: null, autonomy: "never" };
-    expect(await applyAgentSetup(deps, bia.id, fx.org.id, { setup: onPc, agentIds: [w.dev, w.zoe] })).toEqual([
+    expect(await plain(deps, bia.id, fx.org.id, { setup: onPc, agentIds: [w.dev, w.zoe] })).toEqual([
       { agentId: w.dev, status: "skipped", reason: "not_allowed" },
       {
         agentId: w.zoe,

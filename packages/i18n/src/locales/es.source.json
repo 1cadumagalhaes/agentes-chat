@@ -6982,6 +6982,87 @@
   "team.list.none": {
     "value": "No agent matches."
   },
+  "team.list.bulk.label": {
+    "value": "Selected agents"
+  },
+  "team.list.bulk.select": {
+    "value": "Select"
+  },
+  "team.list.bulk.pick": {
+    "value": "Select {{name}}"
+  },
+  "team.list.bulk.pickAll": {
+    "value": "Select all agents"
+  },
+  "team.list.bulk.clear": {
+    "value": "Clear selection"
+  },
+  "team.list.bulk.ai": {
+    "value": "Change AI"
+  },
+  "team.list.bulk.sector": {
+    "value": "Change department"
+  },
+  "team.list.bulk.owner": {
+    "value": "Change owner"
+  },
+  "team.list.bulk.apply": {
+    "value": {
+      "one": "Apply to {{count}} agent",
+      "other": "Apply to {{count}} agents"
+    }
+  },
+  "team.list.bulk.cannotSector": {
+    "value": {
+      "one": "{{names}} stays as it is. Only someone who manages an agent changes its department.",
+      "other": "{{names}} stay as they are. Only someone who manages an agent changes its department."
+    }
+  },
+  "team.list.bulk.cannotOwner": {
+    "value": {
+      "one": "{{names}} stays as it is. Only someone who manages an agent changes its owner.",
+      "other": "{{names}} stay as they are. Only someone who manages an agent changes its owner."
+    }
+  },
+  "team.list.bulk.movedTo": {
+    "value": {
+      "one": "{{names}} moved to {{sector}}.",
+      "other": "{{names}} moved to {{sector}}."
+    }
+  },
+  "team.list.bulk.movedOut": {
+    "value": {
+      "one": "{{names}} has no department now.",
+      "other": "{{names}} have no department now."
+    }
+  },
+  "team.list.bulk.ownerSet": {
+    "value": {
+      "one": "{{owner}} now answers for {{names}}.",
+      "other": "{{owner}} now answers for {{names}}."
+    }
+  },
+  "team.list.bulk.ownerNone": {
+    "value": {
+      "one": "The admins now answer for {{names}}.",
+      "other": "The admins now answer for {{names}}."
+    }
+  },
+  "team.list.bulk.failed": {
+    "value": {
+      "one": "{{names}} didn't change. Try again.",
+      "other": "{{names}} didn't change. Try again."
+    }
+  },
+  "team.list.bulk.undone": {
+    "value": "Everything is back as it was."
+  },
+  "team.list.bulk.undoFailed": {
+    "value": {
+      "one": "{{names}} couldn't go back. Change it on its page.",
+      "other": "{{names}} couldn't go back. Change each one on its page."
+    }
+  },
   "team.chart.byLabel": {
     "value": "Org chart by"
   },
@@ -47495,6 +47576,24 @@
   "work.handed.step": {
     "value": "step {{current}} of {{total}}"
   },
+  "work.handed.failedGroup": {
+    "value": {
+      "one": "{{count}} agent didn't finish",
+      "other": "{{count}} agents didn't finish"
+    }
+  },
+  "work.handed.failedGroupWhy": {
+    "value": {
+      "one": "{{count}} agent didn't finish: {{why}}",
+      "other": "{{count}} agents didn't finish: {{why}}"
+    }
+  },
+  "work.handed.noAi": {
+    "value": "no AI available"
+  },
+  "work.handed.hide": {
+    "value": "Hide"
+  },
   "work.duration.minutes": {
     "value": {
       "one": "{{count}} min",
@@ -59613,23 +59712,5 @@
   },
   "live.sheet.fn.YEARFRAC": {
     "value": "The share of a year between two dates"
-  },
-  "work.handed.noAi": {
-    "value": "no AI available"
-  },
-  "work.handed.hide": {
-    "value": "Hide"
-  },
-  "work.handed.failedGroup": {
-    "value": {
-      "one": "{{count}} agent didn't finish",
-      "other": "{{count}} agents didn't finish"
-    }
-  },
-  "work.handed.failedGroupWhy": {
-    "value": {
-      "one": "{{count}} agent didn't finish: {{why}}",
-      "other": "{{count}} agents didn't finish: {{why}}"
-    }
   }
 }
