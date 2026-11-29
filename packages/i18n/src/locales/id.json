@@ -2483,13 +2483,11 @@
     "undo": "Urungkan"
   },
   "sidebarAgents": {
-    "showAll": "Tampilkan agen yang tidak berbicara dengan saya",
     "more_other": "{{count}} agen lagi di Tim",
     "newAgent": "Agen baru",
     "count_other": "{{count}} agen",
     "workingIn": "bekerja di #{{channel}}",
-    "talksOnly": "hanya berbicara dengan {{name}}",
-    "talksOnlyMore_other": "hanya berbicara dengan {{name}} dan {{count}} lainnya"
+    "ofOwner": "milik {{owner}}"
   },
   "sidebarFavorites": {
     "title": "Favorit",
@@ -11175,10 +11173,10 @@
     "modeText": {
       "everyone": "Siapa pun di ruang kerja bisa memanggil {{name}}.",
       "people": "Pilih orang dan peran yang bisa bicara dengan {{name}}.",
-      "owner": "Hanya {{owner}} yang bicara dengan {{name}}. Di daftar, {{name}} hanya terlihat oleh {{owner}}, admin, dan yang boleh mengedit.",
+      "owner": "Hanya {{owner}} yang bicara dengan {{name}}. Yang dikirim {{name}} ke orang lain sampai sebagai pesan langsung, dengan nama {{owner}}.",
       "noOwner": "Tetapkan pemilik untuk memakai opsi ini.",
-      "ownerRole": "Hanya yang punya peran {{role}} yang bicara dengan {{name}}. Di daftar, {{name}} hanya terlihat oleh yang punya peran {{role}}, admin, dan yang bisa mengedit.",
-      "ownerRole_female": "Hanya yang punya peran {{role}} yang bicara dengan {{name}}. Di daftar, {{name}} hanya terlihat oleh yang punya peran {{role}}, admin, dan yang bisa mengedit.",
+      "ownerRole": "Hanya yang punya peran {{role}} yang bicara dengan {{name}}. Yang dikirim {{name}} ke orang lain sampai sebagai pesan langsung, dengan nama {{role}}.",
+      "ownerRole_female": "Hanya yang punya peran {{role}} yang bicara dengan {{name}}. Yang dikirim {{name}} ke orang lain sampai sebagai pesan langsung, dengan nama {{role}}.",
       "everyonePersonal": "Siapa pun di sini bisa memanggil {{name}}.",
       "peoplePersonal": "Pilih orang yang bisa bicara dengan {{name}}."
     },
@@ -11198,11 +11196,6 @@
     "noMatch": "Tidak ada peran atau orang dengan nama itu.",
     "noMatchPeople": "Tidak ada orang dengan nama itu.",
     "pickSomeone": "Pilih setidaknya satu orang atau peran.",
-    "chip": {
-      "owner": "Pribadi",
-      "people": "Terbatas",
-      "ownerPersonal": "Hanya kamu"
-    },
     "summary": {
       "everyone": "Semua orang di ruang kerja",
       "everyonePersonal": "Semua orang di sini",
@@ -11220,7 +11213,9 @@
       "nobody": "{{name}} sedang tidak membalas siapa pun.",
       "noTalk": "Peranmu tidak mencakup “Bicara dengan agen”. Admin bisa menambahkannya ke salah satu peranmu.",
       "planOwnerOnly": "{{name}} berpikir dengan paket yang hanya menjawab pemiliknya. Orang yang mengurus {{name}} bisa menyalakan “Menjawab orang lain” di halaman {{name}}."
-    }
+    },
+    "worksFor": "{{name}} hanya bekerja untuk {{owner}}. Untuk membalas, bicaralah dengan {{owner}}.",
+    "messageOwner": "Buka obrolan dengan {{owner}}"
   },
   "editors": {
     "section": "Siapa yang bisa mengedit",

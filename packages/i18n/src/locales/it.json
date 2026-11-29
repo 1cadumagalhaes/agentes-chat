@@ -2643,7 +2643,6 @@
     "undo": "Annulla"
   },
   "sidebarAgents": {
-    "showAll": "Mostra gli agenti che non parlano con me",
     "more_one": "1 altro agente in Team",
     "more_many": "Altri {{count}} agenti in Team",
     "more_other": "Altri {{count}} agenti in Team",
@@ -2652,10 +2651,7 @@
     "count_many": "{{count}} agenti",
     "count_other": "{{count}} agenti",
     "workingIn": "al lavoro in #{{channel}}",
-    "talksOnly": "parla solo con {{name}}",
-    "talksOnlyMore_one": "parla solo con {{name}} e altri {{count}}",
-    "talksOnlyMore_many": "parla solo con {{name}} e altri {{count}}",
-    "talksOnlyMore_other": "parla solo con {{name}} e altri {{count}}"
+    "ofOwner": "di {{owner}}"
   },
   "sidebarFavorites": {
     "title": "Preferiti",
@@ -12054,11 +12050,11 @@
       "everyone_female": "Chiunque nello spazio di lavoro può chiamare {{name}}.",
       "people": "Scegli le persone e i ruoli che possono parlare con {{name}}.",
       "people_female": "Scegli le persone e i ruoli che possono parlare con {{name}}.",
-      "owner": "Solo {{owner}} parla con {{name}}. Negli elenchi, {{name}} è visibile solo a {{owner}}, agli admin e a chi può modificare.",
-      "owner_female": "Solo {{owner}} parla con {{name}}. Negli elenchi, {{name}} è visibile solo a {{owner}}, agli admin e a chi può modificare.",
+      "owner": "Solo {{owner}} parla con {{name}}. Ciò che {{name}} manda a qualcuno arriva come messaggio diretto, con il nome di {{owner}}.",
+      "owner_female": "Solo {{owner}} parla con {{name}}. Ciò che {{name}} manda a qualcuno arriva come messaggio diretto, con il nome di {{owner}}.",
       "noOwner": "Imposta un proprietario per usare questa opzione.",
-      "ownerRole": "Solo chi ha il ruolo {{role}} parla con {{name}}. Negli elenchi, {{name}} appare solo a chi ha il ruolo {{role}}, agli admin e a chi può modificare.",
-      "ownerRole_female": "Solo chi ha il ruolo {{role}} parla con {{name}}. Negli elenchi, {{name}} appare solo a chi ha il ruolo {{role}}, agli admin e a chi può modificare.",
+      "ownerRole": "Solo chi ha il ruolo {{role}} parla con {{name}}. Ciò che {{name}} manda a qualcuno arriva come messaggio diretto, con il nome di {{role}}.",
+      "ownerRole_female": "Solo chi ha il ruolo {{role}} parla con {{name}}. Ciò che {{name}} manda a qualcuno arriva come messaggio diretto, con il nome di {{role}}.",
       "everyonePersonal": "Chiunque qui può chiamare {{name}}.",
       "everyonePersonal_female": "Chiunque qui può chiamare {{name}}.",
       "peoplePersonal": "Scegli le persone che possono parlare con {{name}}.",
@@ -12082,11 +12078,6 @@
     "noMatch": "Nessun ruolo o persona con quel nome.",
     "noMatchPeople": "Nessuno con quel nome.",
     "pickSomeone": "Scegli almeno una persona o un ruolo.",
-    "chip": {
-      "owner": "Personale",
-      "people": "Riservato",
-      "ownerPersonal": "Solo tu"
-    },
     "summary": {
       "everyone": "Tutti nello spazio di lavoro",
       "everyonePersonal": "Tutti qui",
@@ -12109,7 +12100,10 @@
       "nobody_female": "{{name}} non risponde a nessuno in questo momento.",
       "noTalk": "I tuoi ruoli non includono “Parlare con gli agenti”. Un amministratore può aggiungerlo a uno di essi.",
       "planOwnerOnly": "{{name}} pensa con un piano che risponde solo al suo proprietario. Chi si occupa di {{name}} può attivare “Risponde ad altre persone” nella pagina di {{name}}."
-    }
+    },
+    "worksFor": "{{name}} lavora solo per {{owner}}. Per rispondere, scrivi a {{owner}}.",
+    "worksFor_female": "{{name}} lavora solo per {{owner}}. Per rispondere, scrivi a {{owner}}.",
+    "messageOwner": "Scrivi a {{owner}}"
   },
   "editors": {
     "section": "Chi può modificare",

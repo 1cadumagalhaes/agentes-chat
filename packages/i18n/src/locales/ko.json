@@ -2483,13 +2483,11 @@
     "undo": "실행 취소"
   },
   "sidebarAgents": {
-    "showAll": "나와 대화하지 않는 에이전트 표시",
     "more_other": "팀에 에이전트 {{count}}개 더",
     "newAgent": "새 에이전트",
     "count_other": "에이전트 {{count}}개",
     "workingIn": "#{{channel}}에서 작업 중",
-    "talksOnly": "{{name}}와(과)만 대화",
-    "talksOnlyMore_other": "{{name}} 외 {{count}}명과만 대화"
+    "ofOwner": "{{owner}}님의"
   },
   "sidebarFavorites": {
     "title": "즐겨찾기",
@@ -11113,10 +11111,10 @@
     "modeText": {
       "everyone": "워크스페이스의 누구나 {{name}}을(를) 부를 수 있어요.",
       "people": "{{name}}과(와) 대화할 수 있는 사람과 역할을 고르세요.",
-      "owner": "{{owner}}님만 {{name}}과(와) 대화해요. 목록에서는 {{owner}}님, 관리자, 편집할 수 있는 사람만 {{name}}을(를) 볼 수 있어요.",
+      "owner": "{{owner}}님만 {{name}}과(와) 대화해요. {{name}}이(가) 누군가에게 보내는 것은 {{owner}}님의 이름이 붙은 다이렉트 메시지로 가요.",
       "noOwner": "이 옵션을 쓰려면 소유자를 지정하세요.",
-      "ownerRole": "{{role}} 역할이 있는 사람만 {{name}}과(와) 대화해요. 목록에서 {{name}}은(는) {{role}} 역할이 있는 사람, 관리자, 편집할 수 있는 사람에게만 보여요.",
-      "ownerRole_female": "{{role}} 역할이 있는 사람만 {{name}}과(와) 대화해요. 목록에서 {{name}}은(는) {{role}} 역할이 있는 사람, 관리자, 편집할 수 있는 사람에게만 보여요.",
+      "ownerRole": "{{role}} 역할이 있는 사람만 {{name}}과(와) 대화해요. {{name}}이(가) 누군가에게 보내는 것은 {{role}}의 이름이 붙은 다이렉트 메시지로 가요.",
+      "ownerRole_female": "{{role}} 역할이 있는 사람만 {{name}}과(와) 대화해요. {{name}}이(가) 누군가에게 보내는 것은 {{role}}의 이름이 붙은 다이렉트 메시지로 가요.",
       "everyonePersonal": "여기 있는 누구나 {{name}}을(를) 부를 수 있어요.",
       "peoplePersonal": "{{name}}과(와) 대화할 수 있는 사람을 고르세요."
     },
@@ -11136,11 +11134,6 @@
     "noMatch": "그 이름의 역할이나 사람이 없어요.",
     "noMatchPeople": "그 이름의 사람이 없어요.",
     "pickSomeone": "사람이나 역할을 하나 이상 고르세요.",
-    "chip": {
-      "owner": "개인",
-      "people": "제한됨",
-      "ownerPersonal": "나만"
-    },
     "summary": {
       "everyone": "워크스페이스의 모든 사람",
       "everyonePersonal": "여기 있는 모든 사람",
@@ -11158,7 +11151,9 @@
       "nobody": "{{name}}은(는) 지금 아무에게도 답하지 않아요.",
       "noTalk": "내 역할에 “에이전트와 대화”가 없어요. 관리자가 역할 중 하나에 추가할 수 있어요.",
       "planOwnerOnly": "{{name}}은(는) 소유자에게만 답하는 플랜으로 생각해요. {{name}}을(를) 관리하는 사람이 {{name}} 페이지에서 “다른 사람에게도 답해요”를 켤 수 있어요."
-    }
+    },
+    "worksFor": "{{name}}은(는) {{owner}}님만을 위해 일해요. 답하려면 {{owner}}님과 대화하세요.",
+    "messageOwner": "{{owner}}님과 대화 열기"
   },
   "editors": {
     "section": "편집할 수 있는 사람",

@@ -6,6 +6,7 @@ import {
   workLine,
   workTime,
 } from "@agenteschat/client/lib/agent-work";
+import { agentListTag } from "@agenteschat/client/lib/audience";
 import { previewBody } from "@agenteschat/client/lib/message-body";
 import { agentFaceWord } from "@agenteschat/client/lib/presence";
 import { modeKey } from "@agenteschat/client/lib/workspace-mode";
@@ -72,7 +73,7 @@ export interface RowFacts {
   orbit: AgentColorName;
   /** The faint line over the name ("Missão · #canal"). */
   place: string | null;
-  /** An agent's role (its Função, "Redator"), on its DM's row: a tag beside its name. */
+  /** An agent's role (its Função, "Redator"), or whose it is ("de João") when it doesn't answer me: a tag by its name. */
   role: string | null;
   line: RowLine;
   /** What the second line says, for screen readers. */
@@ -233,11 +234,15 @@ export function rowFacts(r: ConversationRow, agent: AgentRowState | undefined, c
   }
   if (r.kind === "thread" && r.closed) label = `${t("mobile.chats.closed")}, ${label}`;
 
+  // Its role, or whose it is when it doesn't answer me (`agentListTag`).
+  const dmAgent = agentDm ? dir.agentById.get(r.with.id) : undefined;
   return {
     face: away ? "rest" : working ? "run" : "idle",
     orbit,
     place,
-    role: agentDm ? dir.agentById.get(r.with.id)?.role?.trim() || null : null,
+    role: dmAgent
+      ? agentListTag(t, dmAgent, { person: (id) => dir.nameOf({ type: "person", id }), role: () => undefined }) || null
+      : null,
     line,
     label,
     presence: presenceWord,

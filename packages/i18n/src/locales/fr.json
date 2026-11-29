@@ -2648,7 +2648,6 @@
     "undo": "Annuler"
   },
   "sidebarAgents": {
-    "showAll": "Afficher les agents qui ne me parlent pas",
     "more_one": "1 agent de plus dans Équipe",
     "more_many": "{{count}} agents de plus dans Équipe",
     "more_other": "{{count}} agents de plus dans Équipe",
@@ -2657,10 +2656,7 @@
     "count_many": "{{count}} agents",
     "count_other": "{{count}} agents",
     "workingIn": "au travail dans #{{channel}}",
-    "talksOnly": "ne parle qu’à {{name}}",
-    "talksOnlyMore_one": "ne parle qu’à {{name}} et {{count}} autre",
-    "talksOnlyMore_many": "ne parle qu’à {{name}} et {{count}} autres",
-    "talksOnlyMore_other": "ne parle qu’à {{name}} et {{count}} autres"
+    "ofOwner": "de {{owner}}"
   },
   "sidebarFavorites": {
     "title": "Favoris",
@@ -12029,11 +12025,11 @@
       "everyone_female": "Tout le monde dans l'espace de travail peut appeler {{name}}.",
       "people": "Choisissez les personnes et les rôles qui peuvent parler à {{name}}.",
       "people_female": "Choisissez les personnes et les rôles qui peuvent parler à {{name}}.",
-      "owner": "Seul {{owner}} parle à {{name}}. Dans les listes, seuls {{owner}}, les admins et qui peut modifier voient {{name}}.",
-      "owner_female": "Seul {{owner}} parle à {{name}}. Dans les listes, seuls {{owner}}, les admins et qui peut modifier voient {{name}}.",
+      "owner": "Seul {{owner}} parle à {{name}}. Ce que {{name}} envoie à quelqu'un arrive en message direct, avec le nom de {{owner}}.",
+      "owner_female": "Seul {{owner}} parle à {{name}}. Ce que {{name}} envoie à quelqu'un arrive en message direct, avec le nom de {{owner}}.",
       "noOwner": "Définissez un propriétaire pour utiliser cette option.",
-      "ownerRole": "Seules les personnes ayant le rôle {{role}} parlent à {{name}}. Dans les listes, {{name}} n'apparaît qu'aux personnes ayant le rôle {{role}}, aux admins et à celles qui peuvent modifier.",
-      "ownerRole_female": "Seules les personnes ayant le rôle {{role}} parlent à {{name}}. Dans les listes, {{name}} n'apparaît qu'aux personnes ayant le rôle {{role}}, aux admins et à celles qui peuvent modifier.",
+      "ownerRole": "Seules les personnes ayant le rôle {{role}} parlent à {{name}}. Ce que {{name}} envoie à quelqu'un arrive en message direct, avec le nom de {{role}}.",
+      "ownerRole_female": "Seules les personnes ayant le rôle {{role}} parlent à {{name}}. Ce que {{name}} envoie à quelqu'un arrive en message direct, avec le nom de {{role}}.",
       "everyonePersonal": "Tout le monde ici peut appeler {{name}}.",
       "everyonePersonal_female": "Tout le monde ici peut appeler {{name}}.",
       "peoplePersonal": "Choisissez les personnes qui peuvent parler à {{name}}.",
@@ -12057,11 +12053,6 @@
     "noMatch": "Aucun rôle ni aucune personne de ce nom.",
     "noMatchPeople": "Personne de ce nom.",
     "pickSomeone": "Choisissez au moins une personne ou un rôle.",
-    "chip": {
-      "owner": "Personnel",
-      "people": "Restreint",
-      "ownerPersonal": "Seulement vous"
-    },
     "summary": {
       "everyone": "Tout l'espace de travail",
       "everyonePersonal": "Tout le monde ici",
@@ -12084,7 +12075,10 @@
       "nobody_female": "{{name}} ne répond à personne pour le moment.",
       "noTalk": "Vos rôles n'incluent pas « Parler aux agents ». Un administrateur peut l'ajouter à l'un d'eux.",
       "planOwnerOnly": "{{name}} pense avec un forfait qui ne répond qu'à son propriétaire. La personne qui s'occupe de {{name}} peut activer « Répond aux autres personnes » sur la page de {{name}}."
-    }
+    },
+    "worksFor": "{{name}} travaille uniquement pour {{owner}}. Pour répondre, écrivez à {{owner}}.",
+    "worksFor_female": "{{name}} travaille uniquement pour {{owner}}. Pour répondre, écrivez à {{owner}}.",
+    "messageOwner": "Écrire à {{owner}}"
   },
   "editors": {
     "section": "Qui peut modifier",

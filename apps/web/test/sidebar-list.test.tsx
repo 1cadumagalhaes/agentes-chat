@@ -139,16 +139,16 @@ describe("where the agents are listed", () => {
     expect(within(people).queryByRole("button", { name: "Novo agente" })).toBeNull();
   });
 
-  test("apart, Só conversas recentes filters the agents too, and their choices are on Agentes' ⋯", async () => {
+  test("apart, Só conversas recentes filters the agents too, and its choice is on Agentes' ⋯", async () => {
     const state = team({ agentList: "sections" });
-    state.sidebarView = { agentSort: "workspace", showAllAgents: false, pins: null, dms: "recent" };
+    state.sidebarView = { agentSort: "workspace", pins: null, dms: "recent" };
     await go(state);
     const part = (id: string) => nav().querySelector(`[data-section="${id}"]`) as HTMLElement;
     // Ada wrote; Atlas never did.
     expect(part("agents").querySelector(`[data-agent-row="${ADA_ID}"]`)).not.toBeNull();
     expect(part("agents").querySelector(`[data-agent-row="${ATLAS_ID}"]`)).toBeNull();
     const agents = await openMenu("Opções de Agentes");
-    expect(within(agents).getByRole("menuitemcheckbox", { name: "Mostrar agentes que não falam comigo" })).toBeTruthy();
+    expect(within(agents).queryByRole("menuitemcheckbox")).toBeNull();
     expect(within(agents).getByRole("menuitemradio", { name: "Só conversas recentes" })).toBeTruthy();
     await act(async () => fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" }));
     await settle(2);

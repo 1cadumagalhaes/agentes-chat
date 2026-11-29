@@ -6370,9 +6370,6 @@
   "agentGroups.undo": {
     "value": "Undo"
   },
-  "sidebarAgents.showAll": {
-    "value": "Show agents that don't talk to me"
-  },
   "sidebarAgents.more": {
     "value": {
       "one": "1 more agent in Team",
@@ -6391,14 +6388,8 @@
   "sidebarAgents.workingIn": {
     "value": "working in #{{channel}}"
   },
-  "sidebarAgents.talksOnly": {
-    "value": "only talks to {{name}}"
-  },
-  "sidebarAgents.talksOnlyMore": {
-    "value": {
-      "one": "only talks to {{name}} and {{count}} more",
-      "other": "only talks to {{name}} and {{count}} more"
-    }
+  "sidebarAgents.ofOwner": {
+    "value": "{{owner}}'s"
   },
   "sidebarFavorites.title": {
     "value": "Favorites"
@@ -28144,13 +28135,13 @@
     "value": "Pick the people and roles that can talk to {{name}}."
   },
   "audience.modeText.owner": {
-    "value": "Only {{owner}} talks to {{name}}. Lists show {{name}} only to {{owner}}, admins and whoever can edit."
+    "value": "Only {{owner}} talks to {{name}}. What {{name}} sends someone arrives as a direct message, with {{owner}}'s name."
   },
   "audience.modeText.noOwner": {
     "value": "Set an owner to use this option."
   },
   "audience.modeText.ownerRole": {
-    "value": "Only whoever holds {{role}} talks to {{name}}. Lists show {{name}} only to whoever holds {{role}}, admins and whoever can edit."
+    "value": "Only whoever holds {{role}} talks to {{name}}. What {{name}} sends someone arrives as a direct message, with {{role}}'s name."
   },
   "audience.modeText.everyonePersonal": {
     "value": "Anyone here can call {{name}}."
@@ -28209,15 +28200,6 @@
   "audience.pickSomeone": {
     "value": "Pick at least one person or role."
   },
-  "audience.chip.owner": {
-    "value": "Personal"
-  },
-  "audience.chip.people": {
-    "value": "Restricted"
-  },
-  "audience.chip.ownerPersonal": {
-    "value": "Only you"
-  },
   "audience.summary.everyone": {
     "value": "Everyone in the workspace"
   },
@@ -28262,6 +28244,12 @@
   },
   "audience.notice.planOwnerOnly": {
     "value": "{{name}} thinks with a plan that answers only its owner. Whoever looks after {{name}} can turn on “Answers other people” on its page."
+  },
+  "audience.worksFor": {
+    "value": "{{name}} works only for {{owner}}. To reply, talk to {{owner}}."
+  },
+  "audience.messageOwner": {
+    "value": "Message {{owner}}"
   },
   "editors.section": {
     "value": "Who can edit"

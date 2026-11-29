@@ -358,7 +358,7 @@ describe("the home's Recentes", () => {
     expect(recentRows([])).toEqual([]);
   });
 
-  test("Recentes leaves out the agents whose DM wouldn't open for me, and who manages one keeps it", () => {
+  test("Recentes leaves out an empty DM whose agent wouldn't open for me; one it wrote me lists and counts", () => {
     // The server's flags are each viewer's own: A answers neither of them, and only the manager manages it.
     const forMember = [
       { id: "a-A", canTalk: false },
@@ -378,13 +378,20 @@ describe("the home's Recentes", () => {
     // 0085 addendum of 2026-11-17): its DM stays off the lists.
     const editedOnly = { id: "a-A", canTalk: false, canManage: false, canEdit: true };
     expect([...hiddenAgentIds(manager, [editedOnly])]).toEqual(["a-A"]);
-    const recentOf = (hidden: ReadonlySet<string>) =>
-      recentRows(buildConversations({ channels: [], dms, threads: [], hiddenAgents: hidden })).map((r) => r.key);
-    expect(recentOf(hiddenOf.member)).toEqual(["d:p1", "d:d1"]);
-    expect(recentOf(hiddenOf.manager)).toEqual(["d:p1", "d:d0", "d:d1"]);
-    // The tab's badge counts what the home lists: A's unread stays out for the member.
-    expect(unreadConversationCount({ channels: [], dms, hiddenAgents: hiddenOf.member })).toBe(0);
+    const recentOf = (hidden: ReadonlySet<string>, list = dms) =>
+      buildConversations({ channels: [], dms: list, threads: [], hiddenAgents: hidden }).map((r) => r.key);
+    // A wrote them (ADR 0085 addendum of 2026-11-29): listed and counted for both, whoever it answers.
+    expect(
+      recentRows(buildConversations({ channels: [], dms, threads: [], hiddenAgents: hiddenOf.member })).map(
+        (r) => r.key,
+      ),
+    ).toEqual(["d:p1", "d:d0", "d:d1"]);
+    expect(unreadConversationCount({ channels: [], dms, hiddenAgents: hiddenOf.member })).toBe(1);
     expect(unreadConversationCount({ channels: [], dms, hiddenAgents: hiddenOf.manager })).toBe(1);
+    // An empty DM with A: off the member's list, the manager's still.
+    const empty = [dm("d0", "A", 0, null)];
+    expect(recentOf(hiddenOf.member, empty)).toEqual([]);
+    expect(recentOf(hiddenOf.manager, empty)).toEqual(["d:d0"]);
   });
 
   test("the Threads tab: threads and missions by latest activity", () => {
@@ -703,11 +710,11 @@ describe("unread marks, as on the web", () => {
     });
   });
 
-  test("the app icon's number: DM messages and mentions of me, DMs the home hides left out", () => {
+  test("the app icon's number: DM messages and mentions of me, an agent's that won't answer me included", () => {
     const channels = [channel("c1", "geral", true, { unreadCount: 30, mentionCount: 2 })];
-    const dms = [dm("d1", "Atlas", 3, 1), dm("d2", "Hidden", 5, 1)];
+    const dms = [dm("d1", "Atlas", 3, 1), dm("d2", "Private", 5, 1)];
     expect(appBadgeCount({ channels, dms })).toBe(10);
-    expect(appBadgeCount({ channels, dms, hiddenAgents: new Set(["a-Hidden"]) })).toBe(5);
+    expect(appBadgeCount({ channels, dms, hiddenAgents: new Set(["a-Private"]) })).toBe(10);
   });
 });
 
@@ -788,7 +795,7 @@ describe("Conversas by my own sections (a team's Seções, ADR 0260)", () => {
     const row = readFileSync(join(import.meta.dir, "../../src/features/chats/ConversationRowView.tsx"), "utf8");
     expect(row).toContain("const role = facts.role;");
     expect(readFileSync(join(import.meta.dir, "../../src/features/chats/rowFacts.ts"), "utf8")).toContain(
-      "role: agentDm ? dir.agentById.get(r.with.id)?.role?.trim() || null : null,",
+      'agentListTag(t, dmAgent, { person: (id) => dir.nameOf({ type: "person", id }), role: () => undefined })',
     );
     // Beside the name as a tag, as the web's lists show it (not a line of its own).
     expect(row).toContain("{...(role ? { titleAside: <Tag label={role} /> } : {})}");

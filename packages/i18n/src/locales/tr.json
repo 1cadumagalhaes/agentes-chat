@@ -2562,16 +2562,13 @@
     "undo": "Geri al"
   },
   "sidebarAgents": {
-    "showAll": "Benimle konuşmayan ajanları göster",
     "more_one": "Ekip'te 1 ajan daha",
     "more_other": "Ekip'te {{count}} ajan daha",
     "newAgent": "Yeni ajan",
     "count_one": "{{count}} ajan",
     "count_other": "{{count}} ajan",
     "workingIn": "#{{channel}} kanalında çalışıyor",
-    "talksOnly": "yalnızca {{name}} ile konuşur",
-    "talksOnlyMore_one": "yalnızca {{name}} ve {{count}} kişiyle daha konuşur",
-    "talksOnlyMore_other": "yalnızca {{name}} ve {{count}} kişiyle daha konuşur"
+    "ofOwner": "sahibi: {{owner}}"
   },
   "sidebarFavorites": {
     "title": "Favoriler",
@@ -11525,10 +11522,10 @@
     "modeText": {
       "everyone": "Çalışma alanındaki herkes {{name}} ajanına seslenebilir.",
       "people": "{{name}} ile konuşabilecek kişileri ve rolleri seçin.",
-      "owner": "{{name}} ile yalnızca {{owner}} konuşur. Listelerde {{name}} ajanını yalnızca {{owner}}, yöneticiler ve düzenleyebilenler görür.",
+      "owner": "{{name}} ile yalnızca {{owner}} konuşur. {{name}} birine bir şey gönderdiğinde, {{owner}} adıyla doğrudan mesaj olarak gelir.",
       "noOwner": "Bu seçeneği kullanmak için bir sahip belirleyin.",
-      "ownerRole": "{{name}} ile yalnızca {{role}} rolüne sahip olanlar konuşur. Listelerde {{name}} yalnızca {{role}} rolüne sahip olanlara, yöneticilere ve düzenleyebilenlere görünür.",
-      "ownerRole_female": "{{name}} ile yalnızca {{role}} rolüne sahip olanlar konuşur. Listelerde {{name}} yalnızca {{role}} rolüne sahip olanlara, yöneticilere ve düzenleyebilenlere görünür.",
+      "ownerRole": "{{name}} ile yalnızca {{role}} rolüne sahip olanlar konuşur. {{name}} birine bir şey gönderdiğinde, {{role}} adıyla doğrudan mesaj olarak gelir.",
+      "ownerRole_female": "{{name}} ile yalnızca {{role}} rolüne sahip olanlar konuşur. {{name}} birine bir şey gönderdiğinde, {{role}} adıyla doğrudan mesaj olarak gelir.",
       "everyonePersonal": "Buradaki herkes {{name}} ajanına seslenebilir.",
       "peoplePersonal": "{{name}} ile konuşabilecek kişileri seçin."
     },
@@ -11549,11 +11546,6 @@
     "noMatch": "Bu adda bir rol veya kişi yok.",
     "noMatchPeople": "Bu adda kimse yok.",
     "pickSomeone": "En az bir kişi veya rol seçin.",
-    "chip": {
-      "owner": "Kişisel",
-      "people": "Kısıtlı",
-      "ownerPersonal": "Yalnızca siz"
-    },
     "summary": {
       "everyone": "Çalışma alanındaki herkes",
       "everyonePersonal": "Buradaki herkes",
@@ -11572,7 +11564,9 @@
       "nobody": "{{name}} şu anda kimseye yanıt vermiyor.",
       "noTalk": "Rollerin “Ajanlarla konuşma” iznini içermiyor. Bir yönetici bunu rollerinden birine ekleyebilir.",
       "planOwnerOnly": "{{name}}, yalnızca sahibine yanıt veren bir planla düşünüyor. {{name}} ile ilgilenen kişi, {{name}} sayfasında “Başka kişilere de yanıt verir” seçeneğini açabilir."
-    }
+    },
+    "worksFor": "{{name}} yalnızca {{owner}} için çalışır. Yanıtlamak için {{owner}} ile konuşun.",
+    "messageOwner": "{{owner}} ile sohbeti aç"
   },
   "editors": {
     "section": "Kimler düzenleyebilir",

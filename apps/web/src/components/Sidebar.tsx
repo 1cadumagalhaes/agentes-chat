@@ -40,9 +40,9 @@ import {
 import { ownsAgentAs } from "@agenteschat/client/lib/agent-owner";
 import { WORK_TICK_MS, workLine } from "@agenteschat/client/lib/agent-work";
 import {
-  audienceChip,
-  audienceNames,
+  agentListTag,
   canTalk,
+  dmHoldsMessages,
   hiddenAgentIds,
   listsAllAgents,
   managesAgent,
@@ -90,7 +90,6 @@ import {
   type IconName,
   Kbd,
   Menu,
-  MenuCheckboxItem,
   MenuFace,
   MenuHeading,
   MenuItem,
@@ -425,16 +424,18 @@ export function Sidebar() {
   const rail = !compact && collapsed;
   const float = tablet && !collapsed;
 
-  // The agents that talk to me (who manages agents may list the rest): each row opens its DM, so "the rest" are the
-  // agents whose DM opens for me (`opensDm`), never someone's private agent the key doesn't reach (ADR 0085 addendum
-  // of 2026-11-17), which Team still lists. Sectors stay on Equipe (ADR 0260).
-  const manages = can(org, "manage_agents");
+  // Each row opens its DM: the agents that talk to me, and any whose DM holds something for me whoever it answers, a
+  // teammate's private agent too (unlisted, so from every agent: ADR 0085 addendum of 2026-11-29). The rest stay on
+  // Equipe, with the sectors (ADR 0260).
   const team = dir.agents.filter((a) => !isRightHand(a));
   const arrivedAgents = useArrived(
     team.map((a) => a.id),
     !dir.loading,
   );
-  const shownAgents = team.filter((a) => canTalk(a) || (manages && view.showAllAgents && opensDm(a)));
+  const shownAgents = [...dir.agentById.values()].filter(
+    (a) => !isRightHand(a) && (canTalk(a) || dmHoldsMessages(dmOf.get(a.id) ?? {})),
+  );
+  const shownIds = new Set(shownAgents.map((a) => a.id));
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const quietGeneral = (c: Channel) =>
     c.name === "general" && !looksUnread(c) && !c.mentionCount && !pathname.endsWith(`/c/${c.id}`);
@@ -737,19 +738,18 @@ export function Sidebar() {
     </div>
   );
   const unreadIn = (rows: typeof agentRows) => rows.reduce((n, l) => n + (dmOf.get(l.id)?.unread ?? 0), 0);
-  const seeAllAgents = listsAllAgents(org) && team.length > shownAgents.length && (
+  const unshown = team.filter((a) => !shownIds.has(a.id)).length;
+  const seeAllAgents = listsAllAgents(org) && unshown > 0 && (
     <Link to="/org/$orgId/team" params={{ orgId }} className="sidebar__item sidebar__see-all">
       <Icon name="agent" />
-      <span className="sidebar__item-label">
-        {t("sidebarAgents.more", { count: team.length - shownAgents.length })}
-      </span>
+      <span className="sidebar__item-label">{t("sidebarAgents.more", { count: unshown })}</span>
     </Link>
   );
   const newAgentRow = createAgentItem.length > 0 && (
     <AddRow icon="plus" label={t("sidebarAgents.newAgent")} onClick={newAgent} />
   );
-  // Apart, the Agentes part holds the agents' choice; the "Mostrar" one filters agents and people alike.
-  const listMenu = (label: string, agents: boolean) => (
+  // Its one choice, "Mostrar", filters agents and people alike (apart, the Agentes part has it too).
+  const listMenu = (label: string) => (
     <Menu
       align="end"
       label={label}
@@ -766,24 +766,13 @@ export function Sidebar() {
           label: t(`sidebarDms.shows.${value}`),
         }))}
       />
-      {agents && manages && (
-        <>
-          <MenuSeparator />
-          <MenuCheckboxItem
-            checked={view.showAllAgents}
-            onCheckedChange={(on) => setView((now) => ({ ...now, showAllAgents: on }))}
-          >
-            {t("sidebarAgents.showAll")}
-          </MenuCheckboxItem>
-        </>
-      )}
     </Menu>
   );
   // Apart (`agentsApart`): the agents in no sector, the right hand first, then each sector's, as Mensagens diretas
   // orders them; Novo agente closes Agentes.
   const agentParts = agentsApart && (
     <>
-      {(looseAgents.length > 0 || newAgentRow || seeAllAgents || manages) && (
+      {(looseAgents.length > 0 || newAgentRow || seeAllAgents) && (
         <div className="sidebar__block" data-section="agents">
           <SidebarSection
             id="agents"
@@ -791,7 +780,7 @@ export function Sidebar() {
             sections={sections}
             className="sidebar__section--part"
             summary={unreadIn(looseAgents) > 0 && <UnreadCount count={unreadIn(looseAgents)} />}
-            action={listMenu(t("agentGroups.options", { name: t("shell.agents") }), true)}
+            action={listMenu(t("agentGroups.options", { name: t("shell.agents") }))}
           >
             {looseAgents.map(dmRowOf)}
             {newAgentRow}
@@ -846,7 +835,7 @@ export function Sidebar() {
           summary={dmsUnread > 0 && <UnreadCount count={dmsUnread} />}
           action={
             <>
-              {listMenu(t("sidebarDms.options"), !agentsApart)}
+              {listMenu(t("sidebarDms.options"))}
               {/* "Nova mensagem" is Ir para…, which finds anyone (people and agents). */}
               <Button
                 variant="ghost"
@@ -1887,7 +1876,6 @@ function AgentRow({
   const work = shown?.work ?? null;
   // At work: a run this tab hears, or its work for me anywhere (work handed off in two agents' DM too).
   const busy = (state !== "idle" && !waitingFor) || work?.state === "working";
-  const chip = audienceChip(t, a);
   // Background work's minutes move with the anchor's line, every half minute; its work's every minute.
   const clock = useNow(shown?.line?.kind === "work" || work !== null, work ? WORK_TICK_MS : 30_000);
   const word = shown ? agentFaceWord(t, shown.presence) : null;
@@ -1908,9 +1896,6 @@ function AgentRow({
   const rowMenu = entityMenu(() => agentEntries(a));
   // Its owner and who manages it (ADR 0085 addendum of 2026-11-17): its settings on hover, like a channel's.
   const edits = managesAgent(a) || ownsAgentAs(a, me.user.id, dir.rolesOf(me.user.id));
-  // Listed for who manages it though it doesn't talk to them (its DM opens, `opensDm`): the line says who it talks to.
-  const locked = !canTalk(a);
-  const names = locked ? audienceNames(a, (id) => dir.memberById.get(id)?.name, dir.roleName) : [];
   // Working: its face wears the orbit (what it is on is in the row's title), so the row never changes height; the
   // orbit says it, so the face's "working" badge steps aside.
   const working = busy || shown?.line?.kind === "work" || shown?.presence === "working";
@@ -1923,17 +1908,8 @@ function AgentRow({
     : working
       ? line?.text
       : undefined;
-  // Under the name, one line of one height: its work (waiting on me, working, a wait, in line), why it is out, a return
-  // it set, who it talks to when that is limited, else its role (the agent's fixed label) as a tag.
-  const under =
-    out ??
-    (locked
-      ? names.length > 1
-        ? t("sidebarAgents.talksOnlyMore", { name: names[0], count: names.length - 1 })
-        : names[0]
-          ? t("sidebarAgents.talksOnly", { name: names[0] })
-          : chip
-      : a.role);
+  // Its role (the agent's fixed label), or whose it is when it doesn't answer me (`agentListTag`).
+  const role = agentListTag(t, a, { person: (id) => dir.memberById.get(id)?.name, role: dir.roleName });
   // Its title: who it is over what it does, whole ("Working · helping Ada · #sales · 22 min", "Back at 00:32 · #sales"):
   // the line under the name only says the status.
   const place =
@@ -1944,15 +1920,14 @@ function AgentRow({
     ? [upperFirst(doing.text, i18n.language), doing.place, place && `#${place}`, doing.time].filter(Boolean).join(" · ")
     : null;
   const title = doingTitle
-    ? `${[a.name, a.role].filter(Boolean).join(" · ")}\n${doingTitle}`
-    : [a.name, a.role, now ?? word, line?.text].filter(Boolean).join(" · ");
+    ? `${[a.name, role].filter(Boolean).join(" · ")}\n${doingTitle}`
+    : [a.name, role, now ?? word, line?.text].filter(Boolean).join(" · ");
   const waitTip = waitingFor ? t("outage.sidebar.tip", { name: waitingFor }) : null;
-  // Who it talks to, why it is out and what it waits for also go in its title (the compact list has no line for them).
-  const rowTitle = [title, under && under !== a.role ? under : null, waitTip].filter(Boolean).join("\n");
+  // Why it is out and what it waits for also go in its title (the compact list has no line for them).
+  const rowTitle = [title, out, waitTip].filter(Boolean).join("\n");
   const list = listStyleOf(org.chatPrefs);
   const lastLine = useLastLine(last);
-  const role = a.role.trim();
-  // Its role (the agent's fixed label) in quiet words after its name; "IA" only for one with no role.
+  // Its tag in quiet words after its name; "IA" only for one with no role.
   const tag = (
     <span className="sidebar__kind" title={role ? undefined : t("sidebarDms.agentTip")}>
       {role || t("sidebarDms.agentTag")}

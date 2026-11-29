@@ -2643,7 +2643,6 @@
     "undo": "Deshacer"
   },
   "sidebarAgents": {
-    "showAll": "Mostrar agentes que no hablan conmigo",
     "more_one": "1 agente más en Equipo",
     "more_many": "{{count}} agentes más en Equipo",
     "more_other": "{{count}} agentes más en Equipo",
@@ -2652,10 +2651,7 @@
     "count_many": "{{count}} agentes",
     "count_other": "{{count}} agentes",
     "workingIn": "trabajando en #{{channel}}",
-    "talksOnly": "solo habla con {{name}}",
-    "talksOnlyMore_one": "solo habla con {{name}} y {{count}} más",
-    "talksOnlyMore_many": "solo habla con {{name}} y {{count}} más",
-    "talksOnlyMore_other": "solo habla con {{name}} y {{count}} más"
+    "ofOwner": "de {{owner}}"
   },
   "sidebarFavorites": {
     "title": "Favoritos",
@@ -11965,10 +11961,10 @@
     "modeText": {
       "everyone": "Cualquiera del espacio de trabajo puede llamar a {{name}}.",
       "people": "Elige las personas y los roles que pueden hablar con {{name}}.",
-      "owner": "Solo {{owner}} habla con {{name}}. En las listas, solo {{owner}}, los admins y quien puede editar ven a {{name}}.",
+      "owner": "Solo {{owner}} habla con {{name}}. Lo que {{name}} envíe a alguien llega como mensaje directo, con el nombre de {{owner}}.",
       "noOwner": "Define un responsable para usar esta opción.",
-      "ownerRole": "Solo quien tenga el rol {{role}} habla con {{name}}. En las listas, {{name}} solo aparece para quien tenga el rol {{role}}, los admins y quien puede editar.",
-      "ownerRole_female": "Solo quien tenga el rol {{role}} habla con {{name}}. En las listas, {{name}} solo aparece para quien tenga el rol {{role}}, los admins y quien puede editar.",
+      "ownerRole": "Solo quien tenga el rol {{role}} habla con {{name}}. Lo que {{name}} envíe a alguien llega como mensaje directo, con el nombre de {{role}}.",
+      "ownerRole_female": "Solo quien tenga el rol {{role}} habla con {{name}}. Lo que {{name}} envíe a alguien llega como mensaje directo, con el nombre de {{role}}.",
       "everyonePersonal": "Cualquiera de aquí puede llamar a {{name}}.",
       "peoplePersonal": "Elige las personas que pueden hablar con {{name}}."
     },
@@ -11990,11 +11986,6 @@
     "noMatch": "Ningún rol ni persona con ese nombre.",
     "noMatchPeople": "Nadie con ese nombre.",
     "pickSomeone": "Elige al menos una persona o un rol.",
-    "chip": {
-      "owner": "Personal",
-      "people": "Restringido",
-      "ownerPersonal": "Solo tú"
-    },
     "summary": {
       "everyone": "Todo el espacio de trabajo",
       "everyonePersonal": "Todos aquí",
@@ -12014,7 +12005,9 @@
       "nobody": "{{name}} no le responde a nadie ahora.",
       "noTalk": "Tus cargos no incluyen “Hablar con agentes”. Un administrador puede agregarlo a uno de ellos.",
       "planOwnerOnly": "{{name}} piensa con un plan que solo atiende a su dueño. Quien se encarga de {{name}} puede activar “Responde a otras personas” en la página de {{name}}."
-    }
+    },
+    "worksFor": "{{name}} trabaja solo para {{owner}}. Para responder, habla con {{owner}}.",
+    "messageOwner": "Abrir chat con {{owner}}"
   },
   "editors": {
     "section": "Quién puede editar",

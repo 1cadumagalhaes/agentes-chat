@@ -52,7 +52,6 @@ describe("the right hand's row in the sidebar", () => {
     seedDm(state, { type: "person", id: "u-joao" }, { ago: 1 });
     state.sidebarView = {
       agentSort: "workspace",
-      showAllAgents: false,
       pins: { agents: [ADA_ID], channels: [], people: [] },
     };
     await go(state);

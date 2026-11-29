@@ -41,7 +41,7 @@ const namesIn = (el: HTMLElement) =>
   [...el.querySelectorAll("a.sidebar__item .sidebar__item-label")].map((l) => l.textContent);
 const channel = (name: string) => nav().querySelector(`a.sidebar__item[title="#${name}"]`) as HTMLElement;
 const viewWith = (state: State, over: Partial<NonNullable<State["sidebarView"]>>) => {
-  state.sidebarView = { agentSort: "workspace", showAllAgents: false, pins: null, ...over };
+  state.sidebarView = { agentSort: "workspace", pins: null, ...over };
   return state;
 };
 const dataTransfer = () => {
@@ -149,7 +149,7 @@ describe("agents in Mensagens diretas", () => {
     expect(atlas.querySelector("a")?.getAttribute("title")).toContain("Ops");
   });
 
-  test("an owner lists the agents that don't talk to them from the part's ⋯; a member has no such choice", async () => {
+  test("an agent that doesn't talk to me shows once it writes me; no choice to show the rest, for anyone", async () => {
     const state = seedState();
     const ada = state.agents.find((a) => a.id === ADA_ID);
     if (ada) ada.audience = { mode: "owner", userIds: [] };
@@ -159,15 +159,16 @@ describe("agents in Mensagens diretas", () => {
       `/org/${ORG_ID}/team`,
     );
     const menu = await openMenu("Opções de Mensagens diretas");
-    await click(within(menu).getByRole("menuitemcheckbox", { name: "Mostrar agentes que não falam comigo" }));
-    await act(async () => fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" }));
-    await settle(2);
-    expect(rowsIn(section("Mensagens diretas"))).toEqual(["Ada", "Atlas"]);
-    expect(views(state).at(-1)).toMatchObject({ showAllAgents: true });
+    expect(within(menu).queryByRole("menuitemcheckbox")).toBeNull();
     cleanup();
-    await go(asMember(seedState()));
-    const theirs = await openMenu("Opções de Mensagens diretas");
-    expect(within(theirs).queryByRole("menuitemcheckbox")).toBeNull();
+    const wrote = seedState();
+    const hers = wrote.agents.find((a) => a.id === ADA_ID);
+    if (hers) hers.audience = { mode: "owner", userIds: [] };
+    seedDm(wrote, { type: "agent", id: ADA_ID }, { unread: 1 });
+    await go(wrote);
+    expect(rowsIn(section("Mensagens diretas"))).toEqual(["Ada", "Atlas"]);
+    expect(nav().querySelector(".sidebar__see-all")).toBeNull();
+    expect(views(wrote)).toEqual([]);
   });
 
   test("Só conversas recentes keeps who I talked to, saved for me; Todos do workspace brings everyone back", async () => {
