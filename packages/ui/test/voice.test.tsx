@@ -6,6 +6,7 @@ setupDom();
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { VoicePlayer, type VoicePlayerProps } from "../src/components/VoicePlayer";
+import { steadyClock } from "../src/components/voice-bars";
 import { peaksOf } from "../src/components/voice-recorder";
 import { drawVoiceWave, waveAt } from "../src/components/voice-wave";
 
@@ -227,4 +228,10 @@ test("the clock keeps the width of the sound's length while it counts: 0:00 of a
   cleanup();
   player({ durationMs: 9_000 });
   expect(clock()).toBe("0:09");
+});
+
+test("an hour-long clock pads a colon with a punctuation space, a digit with a figure space", () => {
+  expect(steadyClock("59:59", "1:00:00")).toBe("\u2007\u200859:59");
+  expect(steadyClock("0:05", "1:00:00")).toBe("\u2007\u2008\u20070:05");
+  expect(steadyClock("1:00:00", "1:00:00")).toBe("1:00:00");
 });

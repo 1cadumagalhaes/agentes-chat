@@ -202,6 +202,25 @@ describe("Notificações", () => {
     expect(meta?.textContent).toBe("2 não lidas");
   });
 
+  test("what waits on me is under the title from the list alone, when the badge count never comes", async () => {
+    const state = seed([notification({ id: "n-w", kind: "mention", waiting: true, readAt: ago(1) })]);
+    const api = createFakeApi(state);
+    api.notifications.count = () => new Promise(() => {});
+    await renderApp(`/org/${ORG_ID}/notifications`, { api });
+    await settle(8);
+    const meta = document.querySelector(".ib-head .ac-pagehead__metaline > .ac-pagehead__meta");
+    expect(meta?.textContent).toBe("1 coisa esperando você");
+  });
+
+  test("a long count line wraps beside the filter: nothing in it hides behind a hover", async () => {
+    const css = (
+      await Bun.file(new URL("../../../packages/ui/src/styles/components.css", import.meta.url).pathname).text()
+    ).replace(/\/\*[\s\S]*?\*\//g, "");
+    const rule = /\n\.ac-pagehead__metaline > \.ac-pagehead__meta \{([^}]*)\}/.exec(css)?.[1];
+    expect(rule).toBeDefined();
+    expect(rule).not.toMatch(/nowrap|ellipsis|overflow: hidden/);
+  });
+
   test("a compact header: the title and Marcar tudo como lido on one row, the count and the filter on the next", async () => {
     await go();
     const head = document.querySelector(".ib-head") as HTMLElement;

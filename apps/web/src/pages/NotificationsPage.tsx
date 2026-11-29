@@ -1296,7 +1296,7 @@ export function NotificationsPage({
   const rest = doneView ? items : items.filter((n) => !n.waiting);
   const days = groupByDay(rest, undefined, doneView ? (n) => n.doneAt ?? n.updatedAt : undefined);
   const unreadTotal = counts?.unread ?? badge.data?.unread ?? 0;
-  const waitingTotal = useInboxWaiting(org.id);
+  const waitingTotal = useInboxWaiting(org.id, counts?.waiting);
   const nothing = list.isSuccess && (counts?.all ?? 0) === 0 && items.length === 0;
 
   // The tab says how many are unread.
