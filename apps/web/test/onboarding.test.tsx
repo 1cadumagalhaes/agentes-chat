@@ -881,12 +881,11 @@ describe("one first agent, whatever way in (ADR 0264 addendum)", () => {
     await pasteAnswer(TEAM);
     expect(sheet().querySelector(".hosting-sheet__title")?.textContent).toBe("Quem começa?");
     // A round choice per agent, the first picked, each with what is its own on its line.
-    expect(within(sheet()).getAllByRole("radio").map((r) => r.getAttribute("aria-checked"))).toEqual([
-      "true",
-      "false",
-      "false",
-      "false",
-    ]);
+    expect(
+      within(sheet())
+        .getAllByRole("radio")
+        .map((r) => r.getAttribute("aria-checked")),
+    ).toEqual(["true", "false", "false", "false"]);
     expect([...sheet().querySelectorAll(".imp-row__line")].map((l) => l.textContent)).toEqual([
       "Pesquisa de mercado · 1 rotina · 1 skill",
       "Atendimento · 1 skill · 1 memória",

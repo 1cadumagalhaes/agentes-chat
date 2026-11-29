@@ -846,11 +846,7 @@ export function PlanWithoutAgent({
   const pairsOwn = elsewhere && can(org, "pair_computers");
   return (
     <Card as="section" className="ai-panel ai-panel--plan" aria-label={title}>
-      <PanelHead
-        lead={<ProviderLogo id={planMark(choice)} size="sm" />}
-        title={title}
-        sub={planTiers(t, choice)}
-      />
+      <PanelHead lead={<ProviderLogo id={planMark(choice)} size="sm" />} title={title} sub={planTiers(t, choice)} />
       {has ? (
         <>
           <SettingNote icon="check" live>

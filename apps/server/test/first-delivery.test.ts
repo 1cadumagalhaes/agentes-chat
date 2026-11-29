@@ -21,6 +21,7 @@ type Delivery = {
   armedAt: string | null;
   firedAt: string | null;
   runId: string | null;
+  rest: { app: string; names: string[] } | null;
 };
 type ApiError = { error: { code: string; message: string } };
 type Made = { agentId: string; handle: string; channelId: string };
