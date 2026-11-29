@@ -477,6 +477,8 @@ export async function runPlan(deps: PlanDeps, steps: ScreenStep[]): Promise<Plan
       return;
     }
     const deadline = now() + ms;
+    // What changed since the wait began goes to the judge: on a long page it may be far from the condition's words.
+    let since = screen;
     let checked: string | null = null;
     let failures = 0;
     for (;;) {
@@ -489,11 +491,14 @@ export async function runPlan(deps: PlanDeps, steps: ScreenStep[]): Promise<Plan
         }
         // The judge only looks again when the screen changed.
         const digest = screenDigest(current);
+        since ??= current;
         if (until && digest !== checked) {
+          const changes = diffObservations(since, current);
           const r = await onImage(
-            await checkCondition({ ...ids, condition: until, observation: current }),
+            await checkCondition({ ...ids, condition: until, observation: current, changes }),
             until,
             current,
+            changes,
           );
           checked = digest;
           if (r.met === true) {

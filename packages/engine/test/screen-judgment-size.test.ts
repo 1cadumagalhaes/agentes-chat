@@ -342,6 +342,71 @@ describe("a long page in more windows than are asked", () => {
   });
 });
 
+describe("which windows of a long page are asked", () => {
+  /** 2,000 lines in 10 windows; the last one holds the answer. */
+  const pageWith = (row: (i: number) => string, filler: string, answer: string) => {
+    const lines = Array.from({ length: 2000 }, (_, i) => `- paragraph: ${row(i)}`);
+    for (let w = 0; w < 9; w++) lines[w * 200 + 50] = `- paragraph: ${filler}`;
+    lines[1900] = `- paragraph: ${answer}`;
+    return look(lines.join("\n"));
+  };
+  const findingJudge = (answer: string) =>
+    createFakeJudge((kind, id, state) => {
+      if (kind !== "screen_find") return undefined;
+      const hit = new RegExp(`^(L\\d+): - paragraph: ${answer}`, "m").exec(
+        (state.page as { lines: string }).lines,
+      )?.[1];
+      if (id === "answers") return hit ? 0.95 : 0.02;
+      return hit ? { choice: hit, probabilities: { [hit]: 0.9 } } : "none";
+    });
+
+  test("words on every window count for little: the one window with the rare words is asked", async () => {
+    const answer = "Order total 84.20 USD";
+    const page = pageWith((i) => `row ${i + 1} of the archive`, "what is this for? the guide says", answer);
+    const found = await findInPage({
+      judge: findingJudge(answer),
+      ...ids,
+      question: "what is the total for this order",
+      observation: page,
+    });
+    expect(found).toMatchObject({ answered: "yes", searched: { lines: 1200, of: 2000 } });
+    expect(found.text).toContain(answer);
+  });
+
+  test("a question in another script finds its window too", async () => {
+    const answer = "Итого к оплате 84,20 ₽";
+    const page = pageWith((i) => `строка ${i + 1} архива`, "раздел справки", answer);
+    const found = await findInPage({
+      judge: findingJudge(answer),
+      ...ids,
+      question: "итого к оплате",
+      observation: page,
+    });
+    expect(found.answered).toBe("yes");
+    expect(found.text).toContain(answer);
+  });
+});
+
+describe("a wait on a long page", () => {
+  test("what changed since the wait began reaches the judge, far from the condition's words", async () => {
+    const ready = ordersPage().replace(
+      '    - button "Place order"',
+      '    - paragraph: Your file is ready to download\n    - button "Place order"',
+    );
+    let n = 0;
+    const surface: ScreenSurface = {
+      observe: async () => look(n++ > 0 ? ready : ordersPage()),
+      perform: async () => ({ ok: true, observation: null }),
+    };
+    const judge = readingJudge("ready to download");
+    const report = await runPlan({ judge, ...ids, scope: "s", surface, now: fakeClock() }, [
+      { do: "wait", until: "the export finished", seconds: 30 },
+    ]);
+    expect(report.steps[0]?.status).toBe("done");
+    expect(judge.calls).toHaveLength(2);
+  });
+});
+
 describe("SCREEN_JUDGMENTS", () => {
   const page = look(ordersPage());
   /** Far enough down to be in a full check's 60k characters, and too far for a small one's 16k. */
