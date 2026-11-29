@@ -139,6 +139,62 @@ html[data-pointer] :focus-visible {
 }
 
 /*
+ * A column that scrolls under a fixed head and over a fixed foot (`ScrollArea`: every dialog's, sheet's and details
+ * dialog's body): what it holds fades out over `--ac-fade` at the top once it has scrolled and at the bottom while more
+ * is under it, so nothing is cut hard under the head or the foot. Masked only while one of its ends has more past it: a
+ * body that fits keeps every shadow and focus ring at its edges. The mask spares the scrollbar's strip. An attribute,
+ * not a class: the column keeps the class names the geometry check keys its findings by.
+ */
+@property --ac-fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --ac-fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+[data-scrollfade] {
+  --ac-fade-top: 0px;
+  --ac-fade-bottom: 0px;
+  transition:
+    --ac-fade-top 0.2s var(--out, ease-out),
+    --ac-fade-bottom 0.2s var(--out, ease-out);
+}
+[data-scrollfade]:is([data-fade-top="true"], [data-fade-bottom="true"]) {
+  -webkit-mask-image:
+    linear-gradient(
+      to bottom,
+      transparent 0,
+      #000 var(--ac-fade-top),
+      #000 calc(100% - var(--ac-fade-bottom)),
+      transparent 100%
+    ),
+    var(--scroll-strip);
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent 0,
+      #000 var(--ac-fade-top),
+      #000 calc(100% - var(--ac-fade-bottom)),
+      transparent 100%
+    ),
+    var(--scroll-strip);
+}
+[data-scrollfade][data-fade-top="true"] {
+  --ac-fade-top: var(--ac-fade, 24px);
+}
+[data-scrollfade][data-fade-bottom="true"] {
+  --ac-fade-bottom: var(--ac-fade, 24px);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-scrollfade] {
+    transition: none;
+  }
+}
+
+/*
  * Elevation context: whatever sits inside a raised container (a row or card
  * in a dialog, a secondary button on a card, a file chip in the composer) is
  * one step up (`--raised-2`), so it never melts into its container in dark
@@ -11051,6 +11107,10 @@ html:not([data-pointer]) .ac-filter__option:focus-visible {
 .ac-place__subject {
   display: flex;
   justify-content: center;
+}
+/* A computer stands on the team's ground line: its canvas keeps empty rows under the drawing (`--art-bottom`). */
+.ac-place__subject > .ac-computer {
+  margin-bottom: calc(-1 * var(--art-bottom, 0px));
 }
 @media (prefers-reduced-motion: no-preference) {
   .ac-place__subject {

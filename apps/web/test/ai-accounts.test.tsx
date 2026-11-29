@@ -9,7 +9,7 @@ import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, createFakeApi, fakeMachinesOf, ORG_ID, seedState } from "./fake-api";
 import { shownText } from "./hint";
 import { usageTab } from "./plan-rows";
-import { renderApp, screen, settle } from "./render";
+import { afterSealing, renderApp, screen, settle } from "./render";
 
 afterEach(() => cleanup());
 
@@ -416,15 +416,17 @@ describe("IA e uso: a plan with a login per agent", () => {
       }),
     );
     await click(within(dialog).getByRole("button", { name: "Enviar ao MacBook" }));
-    await settle(12);
-    expect(state.calls.filter((c) => c.method === "machines.beginAccountLogin").map((c) => c.args[3])).toEqual([
-      { accountId: "acct_ada", provider: "zai" },
-      { accountId: "acct_theo", provider: "zai" },
-      { accountId: "acct_lia", provider: "zai" },
-    ]);
+    // Sealed for each login in turn (WebCrypto, off the JS thread): waited for, not counted in ticks.
+    await afterSealing(() =>
+      expect(state.calls.filter((c) => c.method === "machines.beginAccountLogin").map((c) => c.args[3])).toEqual([
+        { accountId: "acct_ada", provider: "zai" },
+        { accountId: "acct_theo", provider: "zai" },
+        { accountId: "acct_lia", provider: "zai" },
+      ]),
+    );
     expect(new Set(machines?.logins().map((l) => JSON.stringify(l.box))).size).toBe(3);
     // Each took it: its dialog closes, back on the account.
-    expect(screen().queryAllByRole("dialog")).toHaveLength(1);
+    await afterSealing(() => expect(screen().queryAllByRole("dialog")).toHaveLength(1));
   });
 
   test("Replace the key, one login failing: Try again sends the key only to that login", async () => {
@@ -444,18 +446,21 @@ describe("IA e uso: a plan with a login per agent", () => {
         }),
       );
       await click(within(dialog).getByRole("button", { name: "Enviar ao MacBook" }));
-      await settle(12);
     };
     await send();
+    // Sealed for each login in turn (WebCrypto, off the JS thread): waited for, not counted in ticks.
+    await afterSealing(() => expect(within(dialog).queryByRole("button", { name: "Tentar de novo" })).not.toBeNull());
     await click(within(dialog).getByRole("button", { name: "Tentar de novo" }));
     await send();
-    expect(state.calls.filter((c) => c.method === "machines.beginAccountLogin").map((c) => c.args[3])).toEqual([
-      { accountId: "acct_ada", provider: "zai" },
-      { accountId: "acct_theo", provider: "zai" },
-      { accountId: "acct_lia", provider: "zai" },
-      { accountId: "acct_lia", provider: "zai" },
-    ]);
-    expect(screen().queryAllByRole("dialog")).toHaveLength(1);
+    await afterSealing(() =>
+      expect(state.calls.filter((c) => c.method === "machines.beginAccountLogin").map((c) => c.args[3])).toEqual([
+        { accountId: "acct_ada", provider: "zai" },
+        { accountId: "acct_theo", provider: "zai" },
+        { accountId: "acct_lia", provider: "zai" },
+        { accountId: "acct_lia", provider: "zai" },
+      ]),
+    );
+    await afterSealing(() => expect(screen().queryAllByRole("dialog")).toHaveLength(1));
   });
 
   test("an account for all of Walter's agents there: Disconnect says to revoke the token on Claude", async () => {

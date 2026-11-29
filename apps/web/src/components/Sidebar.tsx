@@ -108,6 +108,7 @@ import {
   ProviderLogo,
   Skeleton,
   SkeletonGroup,
+  useScrollEdges,
 } from "@agenteschat/ui";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
@@ -142,7 +143,7 @@ import { switchAccount } from "@/lib/accounts";
 import { requestAgentPanel } from "@/lib/agent-panel-ask";
 import { requestChannelDetails } from "@/lib/channel-details";
 import type { MenuEntry } from "@/lib/context-menu";
-import { onPhoneAsk, takePhoneAsk, thisMac } from "@/lib/desktop";
+import { desktopHasSettingsLayer, onPhoneAsk, openThisDeviceSettings, takePhoneAsk, thisMac } from "@/lib/desktop";
 import { entityMenu } from "@/lib/entity-menu";
 import { keysInTurn, moveStep } from "@/lib/keys";
 import { lazyDialog } from "@/lib/lazy-dialog";
@@ -151,7 +152,6 @@ import { navigateAway } from "@/lib/navigate";
 import { useOpenParam } from "@/lib/open-param";
 import { markOpen } from "@/lib/perf";
 import { ownPlanLines, planNearLimit, planWord } from "@/lib/plan-usage";
-import { useScrollEdges } from "@/lib/scroll-edges";
 import { STORAGE_KEYS, sessionStore, storage, storedStrings } from "@/lib/storage";
 import { useToast } from "@/lib/toast";
 import { offersNewWorkspace, type WorkspaceGroup } from "@/lib/workspaces";
@@ -182,6 +182,7 @@ import { SIDEBAR_TOOLS, SidebarSetupDialog, ToolList } from "./SidebarSetup";
 import { MenuHorizon, SidebarHorizon, WorkspaceSky } from "./Sky";
 import { SetStatusDialog, useSaveStatus } from "./StatusDialog";
 import { closeTabletSidebar, NEW_CHANNEL_EVENT, TABLET_QUERY, useSidebarCollapsed } from "./sidebar-state";
+import { useLocalServerHere } from "./ThisMac";
 
 // The account's dialogs come when one first opens: every workspace page holds the sidebar, and these bring the profile
 // and avatar editors, the look of the chat and the sign-in pages.
@@ -926,6 +927,8 @@ export function Sidebar() {
           </div>
         )}
       </div>
+      {/* A personal workspace's search, over the list; the rail keeps ⌘K and More's Go to…. */}
+      {personal && !rail && <SidebarFind />}
 
       {/* A right click on the space between the rows (not on a row or a header, which have their own) opens the
           sidebar's menu; a link with no menu of its own (a tool) keeps the browser's. */}
@@ -958,7 +961,9 @@ export function Sidebar() {
 
       {/* Beta: the way to the feedback form, a row of its own at the bottom, where this server takes it. Not beside
           the person's name, which it would leave no room for; the rail has no room for a row's words. */}
-      {!rail && <FeedbackMark />}
+      {/* A personal workspace's Settings, a gear at the start of Send feedback's line; on the rail, the person's menu has
+          them. */}
+      {!rail && <FeedbackMark lead={personal ? <SettingsEntry inline /> : undefined} />}
       {/* No foot in a personal workspace (ADR 0159): the person, the bell and the collapse are on top. */}
       {!personal && (
         <div className="sidebar__foot">
@@ -1014,6 +1019,7 @@ export function Sidebar() {
             {railList}
             <span className="sidebar__col-gap" />
             <AgoraButton className="sidebar__agora" align="end" />
+            <SettingsEntry />
             <Button {...collapseProps} className="sidebar__collapse" />
           </div>
           <div className="sidebar__main">{main}</div>
@@ -2284,7 +2290,7 @@ function AccountMenu({ personal = false }: { personal?: boolean }) {
     password: useEverTrue(account === "password"),
     delete: useEverTrue(account === "delete"),
   };
-  // The app's "Show QR code" for this server (Preferences › Servers).
+  // The app's "Show QR code" for this server (Settings › Server on this {{device}}, ADR 0265).
   useEffect(() => {
     if (takePhoneAsk()) setPhone(true);
     return onPhoneAsk(() => {
@@ -2951,5 +2957,101 @@ function WorkspaceMenuOptions({ onDone }: { onDone: () => void }) {
         )}
       </MenuOverlayGroup>
     </>
+  );
+}
+
+/**
+ * Settings at the tool column's foot, under Agora, and in a personal workspace its gear at the start of Send feedback's
+ * line (ADR 0260, ADR 0159, ADR 0265 §6). In the desktop app a menu, as More's: the workspace's settings, and this computer's in the
+ * app's own dialog, named "This server" where the page is the server the app runs on this computer, "This Mac"
+ * elsewhere. In a browser there is no computer of the app's to set, so it opens the workspace's settings straight away.
+ */
+function SettingsEntry({ inline = false }: { inline?: boolean }) {
+  const { t } = useTranslation();
+  const { org } = useOrg();
+  const personal = isPersonal(org);
+  const serverHere = useLocalServerHere();
+  const [open, setOpen] = useState(false);
+  const label = t("sidebarColumn.settings");
+  // A tile either way, its name in its tip: in the column under Agora, or beside Send feedback (`inline`).
+  const look = {
+    className: inline ? "sidebar__tile sidebar__gear" : "sidebar__tile sidebar__settings",
+    "aria-label": label,
+    title: label,
+  };
+  const face = <Icon name="cog" />;
+  if (!desktopHasSettingsLayer())
+    return (
+      <Link to="/org/$orgId/settings" params={{ orgId: org.id }} {...look}>
+        {face}
+      </Link>
+    );
+  return (
+    <Popover
+      open={open}
+      onOpenChange={setOpen}
+      label={label}
+      side={inline ? "top" : "right"}
+      align={inline ? "start" : "end"}
+      className="sidebar__more-menu"
+      trigger={
+        <button type="button" {...look}>
+          {face}
+        </button>
+      }
+    >
+      <Link
+        to="/org/$orgId/settings"
+        params={{ orgId: org.id }}
+        className="ac-menu__item sidebar__more-item"
+        onClick={() => setOpen(false)}
+      >
+        <Icon name="settings" />
+        <span className="ac-menu__label">
+          {personal ? t("shell.settings") : t("sidebarColumn.settingsWorkspace", { org: org.name })}
+          <span className="ac-menu__desc">
+            {personal ? t("sidebarColumn.settingsPersonalDesc") : t("sidebarColumn.settingsWorkspaceDesc")}
+          </span>
+        </span>
+      </Link>
+      <button
+        type="button"
+        className="ac-menu__item sidebar__more-item"
+        onClick={() => {
+          setOpen(false);
+          void openThisDeviceSettings().catch(() => {});
+        }}
+      >
+        <Icon name="computerMac" />
+        <span className="ac-menu__label">
+          {serverHere ? t("sidebarColumn.settingsServer") : t("sidebarColumn.settingsDevice")}
+          <span className="ac-menu__desc">{t("sidebarColumn.settingsDeviceDesc")}</span>
+        </span>
+      </button>
+    </Popover>
+  );
+}
+
+/**
+ * A personal workspace's search (ADR 0159), under the person and over the list (the inbox first): the kit's search
+ * field, quiet on the sidebar, opening Go to… (⌘K), which finds conversations, agents and pages and searches the
+ * workspace. A button, so the typing happens in the palette's own field.
+ */
+function SidebarFind() {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      className="ac-searchfield ac-searchfield--sm sidebar__find"
+      aria-keyshortcuts="Control+K Meta+K"
+      onClick={openPalette}
+    >
+      <Icon name="search" size={16} className="ac-searchfield__icon" />
+      <span className="sidebar__find-text">{t("sidebarColumn.find")}</span>
+      <span className="ac-searchfield__hint sidebar__goto-keys" aria-hidden="true">
+        <Kbd>{modKey()}</Kbd>
+        <Kbd>K</Kbd>
+      </span>
+    </button>
   );
 }

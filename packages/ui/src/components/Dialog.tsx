@@ -14,6 +14,7 @@ import {
 import { cx } from "../cx";
 import { focusHeld, lastTabbable } from "../device";
 import { Button } from "./Button";
+import { ScrollArea, type ScrollAreaProps } from "./ScrollArea";
 import { SearchField } from "./Toolbar";
 
 /** What a form inside a dialog says of its unsaved writing (`useUnsavedInDialog`), by the form. */
@@ -233,8 +234,9 @@ export function Dialog({
   );
 }
 
-export function DialogBody({ className, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cx("ac-dialog__body", className)} {...rest} />;
+/** The dialog's content under its head: it scrolls on its own and fades under the head and over the footer. */
+export function DialogBody({ className, ...rest }: Omit<ScrollAreaProps, "as">) {
+  return <ScrollArea className={cx("ac-dialog__body", className)} {...rest} />;
 }
 
 export function DialogFooter({
@@ -322,10 +324,9 @@ export function DialogSearchList({
           />
         </div>
       )}
-      {/* biome-ignore lint/a11y/useSemanticElements: a scroll region, not a fieldset */}
-      <div className="ac-dialog__list" role="region" aria-label={listLabel}>
+      <ScrollArea className="ac-dialog__list" role="region" aria-label={listLabel}>
         {isEmpty ? <p className="ac-dialog__empty">{emptyText}</p> : children}
-      </div>
+      </ScrollArea>
     </>
   );
 }
