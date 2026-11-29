@@ -2610,8 +2610,10 @@
   },
   "sidebarColumn": {
     "label": "Tools",
-    "unread": "{{name}}, iets ongelezens",
-    "you": "{{name}}, iets voor jou"
+    "unreadCount_one": "{{name}}, {{count}} ongelezen",
+    "unreadCount_other": "{{name}}, {{count}} ongelezen",
+    "youCount_one": "{{name}}, {{count}} voor jou",
+    "youCount_other": "{{name}}, {{count}} voor jou"
   },
   "unreads": {
     "title": "Ongelezen",
@@ -18815,6 +18817,10 @@
         "listHelp": "Hoe personen en agents in de zijbalk staan: met het laatste bericht onder de naam, of op één regel",
         "list_detailed": "Uitgebreid",
         "list_compact": "Beknopt",
+        "agents": "Agents in de lijst",
+        "agentsHelp": "Bij de personen in Directe berichten, of afzonderlijk: een sectie Agents en een sectie per afdeling",
+        "agents_dms": "Bij de personen",
+        "agents_sections": "Afzonderlijk",
         "sample": {
           "ask": "Hoeveel nog?",
           "answer": "Nog 14. Zal ik het laten weten?",

@@ -381,7 +381,8 @@ describe("the worst case (break-ui, measured by CI's geometry step)", () => {
     });
     await go(state);
     const joaoRow = within(section("Mensagens diretas")).getByRole("link", { name: /Maria Eduarda/ });
-    expect(joaoRow.querySelector(".sidebar__unread")?.textContent).toBe("99+");
+    // On the face's corner, in the presence badge's place.
+    expect(joaoRow.querySelector(".ac-avatar__badge--count .sidebar__face-count")?.textContent).toBe("99+");
     const adaRow = within(section("Favoritos")).getByRole("link", { name: /^Assistente/ });
     expect(adaRow.querySelector(".sidebar__kind")?.textContent).toBe("Dev");
     expect(channel("planejamento-estrategico-de-conteudo-2027").querySelector(".sidebar__unread")?.textContent).toBe(

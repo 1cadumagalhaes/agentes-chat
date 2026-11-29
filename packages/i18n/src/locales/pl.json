@@ -2773,8 +2773,14 @@
   },
   "sidebarColumn": {
     "label": "Narzędzia",
-    "unread": "{{name}}, coś nieprzeczytanego",
-    "you": "{{name}}, coś dla ciebie"
+    "unreadCount_one": "{{name}}, {{count}} nieprzeczytany",
+    "unreadCount_few": "{{name}}, {{count}} nieprzeczytane",
+    "unreadCount_many": "{{name}}, {{count}} nieprzeczytanych",
+    "unreadCount_other": "{{name}}, {{count}} nieprzeczytanego",
+    "youCount_one": "{{name}}, {{count}} dla ciebie",
+    "youCount_few": "{{name}}, {{count}} dla ciebie",
+    "youCount_many": "{{name}}, {{count}} dla ciebie",
+    "youCount_other": "{{name}}, {{count}} dla ciebie"
   },
   "unreads": {
     "title": "Nieprzeczytane",
@@ -19935,6 +19941,10 @@
         "listHelp": "Jak osoby i agenci wyglądają na pasku bocznym: z ostatnią wiadomością pod nazwą albo w jednym wierszu",
         "list_detailed": "Szczegółowa",
         "list_compact": "Kompaktowa",
+        "agents": "Agenci na liście",
+        "agentsHelp": "Razem z osobami w Wiadomościach bezpośrednich albo osobno: sekcja Agenci i sekcja dla każdego działu",
+        "agents_dms": "Z osobami",
+        "agents_sections": "Osobno",
         "sample": {
           "ask": "Ile jeszcze zostało?",
           "answer": "Zostało 14. Dać znać?",

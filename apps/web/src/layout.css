@@ -1757,6 +1757,17 @@ html:not([data-pointer]) .member-row--add:focus-visible {
   font-weight: 700;
   font-variant-numeric: normal;
 }
+/* A DM's count on its face's corner (`useFaceCount`): the rail's small count, at every face size. */
+.sidebar__face-count {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  background: var(--danger);
+  color: var(--raised);
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: normal;
+}
 .sidebar__unread--quiet {
   background: color-mix(in srgb, var(--ink) 14%, transparent);
   color: var(--ink);
@@ -8357,7 +8368,7 @@ html:not([data-pointer]) .run-continue:focus-visible {
 }
 .sidebar[data-rail="true"] .sidebar__unread,
 .sidebar[data-rail="true"] .sidebar__count,
-.sidebar[data-rail="true"] :is(.sidebar__item, .sidebar__bell) .ac-count {
+.sidebar[data-rail="true"] :is(.sidebar__item, .sidebar__bell) .ac-count:not(.sidebar__face-count) {
   position: absolute;
   top: 2px;
   right: 0;
@@ -16841,23 +16852,30 @@ html:not([data-pointer]) .sidebar__tile:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
-/* A tile's mark, on one anchor for every tile: an ink dot for something unread, a red one for something for me. */
-.sidebar__tile[data-dot] {
+/* A tile's count, on one anchor for every tile, past its top right corner: solid ink for what is only unread (the
+   icon must not show through), red for what is for me, cut from the tile by the column's ring. */
+.sidebar__tile[data-mark] {
   color: var(--ink);
 }
-.sidebar__tile[data-dot]::after {
-  content: "";
+.sidebar__tile > .sidebar__tile-count {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 8px;
-  height: 8px;
+  top: -2px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border: 0;
   border-radius: var(--radius-full);
-  background: var(--ink);
+  background: var(--danger);
+  color: var(--raised);
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: normal;
   box-shadow: 0 0 0 2px var(--side);
 }
-.sidebar__tile[data-dot="you"]::after {
-  background: var(--danger);
+.sidebar__tile > .sidebar__tile-count--quiet {
+  background: var(--ink);
+  color: var(--side);
 }
 /* The tools keep their order by dragging and Alt+Shift+↑/↓ (ToolList): no grip on a tile, the tile is what moves. */
 .sidebar__col .sidebar__tool-grip {
@@ -17035,11 +17053,12 @@ html:not([data-pointer]) .sidebar__resize:focus-visible::after {
 }
 /*
  * How people and agents are listed (the chat settings, `data-list`), in a team's list and a personal one alike.
- * Detailed, the default (the phone's home): a 40px face, 12 from its words; on top the name, its tag and the time; under
- * them the last message, or what an agent is on, and what ends the row. Compact: one line and a 24px face.
+ * Detailed, the default (the phone's home): a face as tall as its two lines of words, from the name's capitals to the
+ * last message's baseline (32px), 12 from them; on top the name, its tag and the time; under them the last message,
+ * or what an agent is on, and what ends the row. Compact: one line and a 24px face.
  */
 .sidebar[data-list="detailed"] {
-  --sidebar-agent-face: 40px;
+  --sidebar-agent-face: 32px;
   --sidebar-agent-gap: 12px;
 }
 .sidebar[data-list="compact"] {
@@ -17051,9 +17070,9 @@ html:not([data-pointer]) .sidebar__resize:focus-visible::after {
   .sidebar__item.sidebar__item--lines
   > .ac-orbit
   > .ac-avatar--sm {
-  width: 40px;
-  height: 40px;
-  font-size: 14px;
+  width: var(--sidebar-agent-face);
+  height: var(--sidebar-agent-face);
+  font-size: 13px;
 }
 .sidebar[data-list="compact"]:not([data-rail="true"]) .sidebar__item.sidebar__item--line > .ac-avatar--sm,
 .sidebar[data-list="compact"]:not([data-rail="true"]) .sidebar__item.sidebar__item--line > .ac-orbit > .ac-avatar--sm {
@@ -17064,9 +17083,12 @@ html:not([data-pointer]) .sidebar__resize:focus-visible::after {
 .sidebar[data-list] .sidebar__item:is(.sidebar__item--lines, .sidebar__item--line) {
   gap: var(--sidebar-agent-gap);
 }
-/* A face beside two lines: the name's capitals on the face's top (`.ac-captop`), the last message under it. */
+/* A face beside two lines: the name's capitals on the face's top (`.ac-captop`), the last message under it. The row is
+   the face's height and its padding, as Convidar pessoas and Novo agente are: the words' line boxes, taller than what
+   they draw, would add a few pixels (a fraction, with the capitals' lift). */
 .sidebar:not([data-rail="true"]) .sidebar__item.sidebar__item--lines {
   align-items: flex-start;
+  height: calc(var(--sidebar-agent-face) + 16px);
 }
 .sidebar__lines {
   display: flex;
@@ -17081,6 +17103,10 @@ html:not([data-pointer]) .sidebar__resize:focus-visible::after {
   align-items: center;
   gap: 6px;
   min-width: 0;
+}
+/* The last message's line keeps its height when a taller mark ends it (the right hand's "Novo"). */
+.sidebar__lines-sub {
+  height: 18px;
 }
 /* The top line is the name's line height, so `.ac-captop` lifts it until the name's capitals meet the face's top. */
 .sidebar__lines-top {

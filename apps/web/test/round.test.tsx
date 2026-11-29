@@ -53,7 +53,8 @@ describe("sidebar: no agent twice", () => {
       .filter((l) => l.textContent?.includes("Ada"));
     expect(adaLinks).toHaveLength(1);
     expect(adaLinks[0]?.getAttribute("href")).toBe(`/org/${ORG_ID}/dm/agent/${ADA_ID}`);
-    expect(within(adaLinks[0] as HTMLElement).getByLabelText("3 mensagens não lidas").textContent).toBe("3");
+    expect(within(adaLinks[0] as HTMLElement).getByText("3 mensagens não lidas")).toBeTruthy();
+    expect(adaLinks[0]?.querySelector(".sidebar__face-count")?.textContent).toBe("3");
     const dmsGroup = within(nav()).getByText("Mensagens diretas").closest(".sidebar__group") as HTMLElement;
     expect([...dmsGroup.querySelectorAll("a .sidebar__item-label")].map((l) => l.textContent)).toEqual([
       "Ada",

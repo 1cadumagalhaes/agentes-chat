@@ -1,8 +1,11 @@
 import { useSetChatPrefs } from "@agenteschat/client";
 import {
+  agentListOf,
+  CHAT_AGENT_LISTS,
   CHAT_LIST_STYLES,
   CHAT_STYLES,
   CHAT_TEXT_SIZES,
+  type ChatAgentList,
   type ChatListStyle,
   type ChatOpenAt,
   type ChatStyle,
@@ -83,6 +86,7 @@ export function ChatLookSettings() {
   const textSize = textSizeOf(prefs);
   const openAt = openAtOf(prefs);
   const listStyle = listStyleOf(prefs);
+  const agentList = agentListOf(prefs);
   const save = (patch: Parameters<typeof set.mutate>[0]) =>
     set.mutate(patch, { onError: () => toast.show(t("settings.account.activityFailed")) });
   const mine = agentGradient(dm ? SAMPLE_AGENT.color : "sky")[1];
@@ -329,6 +333,28 @@ export function ChatLookSettings() {
             />
           </div>
         </div>
+        {/* Where the sidebar lists agents. A personal workspace's agents are its list (ADR 0159): nothing to choose. */}
+        {!isPersonal(org) && (
+          <div className="settings-row ac-actrow">
+            <span className="settings-row__text ac-actrow__text">
+              <span className="ac-hintline">
+                <span className="settings-row__label">{t("settings.account.chat.agents")}</span>
+                <InfoHint name={t("common.about", { label: t("settings.account.chat.agents") })}>
+                  {t("settings.account.chat.agentsHelp")}
+                </InfoHint>
+              </span>
+            </span>
+            <div className="settings-row__end">
+              <Segmented
+                size="sm"
+                label={t("settings.account.chat.agents")}
+                value={agentList}
+                onValueChange={(v) => save({ agentList: v as ChatAgentList })}
+                options={CHAT_AGENT_LISTS.map((v) => ({ value: v, label: t(`settings.account.chat.agents_${v}`) }))}
+              />
+            </div>
+          </div>
+        )}
       </div>
     </Card>
   );

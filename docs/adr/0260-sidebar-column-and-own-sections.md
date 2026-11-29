@@ -109,3 +109,25 @@ Now:
 Code: engine `chat-prefs.ts` (`CHAT_LIST_STYLES`), `dms.ts` (`lastMessage.mine`); server `routes/app/schemas.ts`,
 `routes/app/dms.ts`; client `lib/chat-look.ts` (`listStyleOf`), `lib/format.ts` (`listTime`); web `Sidebar.tsx`
 (`ListLines`, `useLastLine`, `railList`), `SidebarGrip.tsx`, `ChatLookSettings.tsx`, `SidebarSetup.tsx`, `layout.css`.
+
+## Addendum (2026-11-29): smaller faces, counts on the faces and on the tiles, agents apart on request
+
+1. **A face as tall as its two lines.** In the detailed list a face is 32px, from the name's capitals to the last
+   message's baseline, and every row with a face (people, agents, Convidar pessoas, Novo agente) is 48px tall.
+2. **A DM's count on its face.** In the detailed list and on the rail, a DM's unread count sits on the face's bottom
+   right corner, in the presence badge's place, which it hides while shown (the presence stays in the row's title).
+   The row's end keeps the time, the lock or globe, the pin and "Novo". The face is hidden from screen readers, so the
+   row says the count in words. The compact list's 24px face is too small for "99+": its count stays at the row's end.
+   Avatar takes the count as `badge` (packages/ui).
+3. **A tile's mark is a count.** The column's tiles show how many wait in place of §1's dot, as the list counts them:
+   red for what is for the person (mentions of them in tasks), solid ink for what is only unread (tasks with an unread
+   reply, threads with an unread reply plus missions waiting). Their labels say the number.
+4. **Agents apart, a person's choice.** "Agentes na lista" in the chat settings (`chatPrefs.agentList`, every
+   device): `dms`, the default, as above; `sections` lists the agents out of Mensagens diretas, in Agentes (the right
+   hand first, the agents in no sector, Novo agente) and then a part per sector holding its agents, each in Mensagens
+   diretas' order. A personal workspace has no such choice: its agents are its list. The phone already lists agents
+   by sector in its Agentes tab.
+
+Code: engine `chat-prefs.ts` (`CHAT_AGENT_LISTS`); server `routes/app/schemas.ts`; client `lib/chat-look.ts`
+(`agentListOf`); ui `Avatar.tsx` (`badge`), `components.css`; web `Sidebar.tsx` (`useFaceCount`, `markOf`,
+`agentParts`), `ChatLookSettings.tsx`, `layout.css`.

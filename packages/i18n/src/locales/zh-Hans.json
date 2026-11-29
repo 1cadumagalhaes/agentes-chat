@@ -2523,8 +2523,8 @@
   },
   "sidebarColumn": {
     "label": "工具",
-    "unread": "{{name}}，有未读内容",
-    "you": "{{name}}，有你的事项"
+    "unreadCount_other": "{{name}}，{{count}} 条未读",
+    "youCount_other": "{{name}}，{{count}} 条给你"
   },
   "unreads": {
     "title": "未读",
@@ -18175,6 +18175,10 @@
         "listHelp": "人员和智能体在侧边栏中的显示方式：在名称下方显示最后一条消息，或只占一行",
         "list_detailed": "详细",
         "list_compact": "紧凑",
+        "agents": "列表中的智能体",
+        "agentsHelp": "在私信中与人放在一起，或单独列出：一个智能体分区和每个部门一个分区",
+        "agents_dms": "与人一起",
+        "agents_sections": "单独列出",
         "sample": {
           "ask": "还剩多少？",
           "answer": "还剩 14 个。要通知吗？",

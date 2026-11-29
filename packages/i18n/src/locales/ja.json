@@ -2523,8 +2523,8 @@
   },
   "sidebarColumn": {
     "label": "ツール",
-    "unread": "{{name}}、未読あり",
-    "you": "{{name}}、あなた宛てあり"
+    "unreadCount_other": "{{name}}、未読 {{count}} 件",
+    "youCount_other": "{{name}}、あなた宛て {{count}} 件"
   },
   "unreads": {
     "title": "未読",
@@ -18107,6 +18107,10 @@
         "listHelp": "サイドバーでの人とエージェントの表示方法です。名前の下に最新のメッセージを表示するか、1行で表示します",
         "list_detailed": "詳細",
         "list_compact": "コンパクト",
+        "agents": "リスト内のエージェント",
+        "agentsHelp": "ダイレクトメッセージで人と一緒に表示するか、エージェントのセクションと部署ごとのセクションに分けて表示します",
+        "agents_dms": "人と一緒",
+        "agents_sections": "分けて表示",
         "sample": {
           "ask": "あと何件ですか？",
           "answer": "あと14件です。知らせますか？",

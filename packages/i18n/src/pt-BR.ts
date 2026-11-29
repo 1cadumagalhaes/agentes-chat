@@ -2727,11 +2727,13 @@ export const ptBR = {
     agentTip: "Agente de IA",
     noMessages: "Nenhuma mensagem ainda",
   },
-  /** A coluna de ferramentas da barra lateral (ADR 0260): o que o ponto de um botão diz ao leitor de tela. */
+  /** A coluna de ferramentas da barra lateral (ADR 0260): o que a contagem de um botão diz ao leitor de tela. */
   sidebarColumn: {
     label: "Ferramentas",
-    unread: "{{name}}, algo não lido",
-    you: "{{name}}, algo para você",
+    unreadCount_one: "{{name}}, {{count}} não lido",
+    unreadCount_other: "{{name}}, {{count}} não lidos",
+    youCount_one: "{{name}}, {{count}} para você",
+    youCount_other: "{{name}}, {{count}} para você",
   },
   /** Não lidas (`/unreads`, ADR 0260): tudo o que espera pela pessoa, os itens da caixa de entrada e as conversas não lidas. */
   unreads: {
@@ -19342,6 +19344,10 @@ export const ptBR = {
           "Como pessoas e agentes aparecem na barra lateral: com a última mensagem embaixo do nome, ou numa linha só",
         list_detailed: "Detalhada",
         list_compact: "Compacta",
+        agents: "Agentes na lista",
+        agentsHelp: "Com as pessoas em Mensagens diretas, ou separados: uma seção Agentes e uma seção por setor",
+        agents_dms: "Com as pessoas",
+        agents_sections: "Separados",
         sample: {
           ask: "Quantas faltam?",
           answer: "Faltam 14. Aviso?",

@@ -2605,8 +2605,10 @@
   },
   "sidebarColumn": {
     "label": "Araçlar",
-    "unread": "{{name}}, okunmamış bir şey var",
-    "you": "{{name}}, senin için bir şey var"
+    "unreadCount_one": "{{name}}, {{count}} okunmamış",
+    "unreadCount_other": "{{name}}, {{count}} okunmamış",
+    "youCount_one": "{{name}}, sana {{count}} öğe",
+    "youCount_other": "{{name}}, sana {{count}} öğe"
   },
   "unreads": {
     "title": "Okunmamışlar",
@@ -18671,6 +18673,10 @@
         "listHelp": "Kişilerin ve ajanların kenar çubuğunda nasıl göründüğü: adın altında son mesajla ya da tek satırda",
         "list_detailed": "Ayrıntılı",
         "list_compact": "Sıkı",
+        "agents": "Listedeki ajanlar",
+        "agentsHelp": "Doğrudan mesajlarda kişilerle birlikte ya da ayrı: bir Ajanlar bölümü ve her departman için bir bölüm",
+        "agents_dms": "Kişilerle birlikte",
+        "agents_sections": "Ayrı",
         "sample": {
           "ask": "Kaç tane kaldı?",
           "answer": "14 kaldı. Haber vereyim mi?",

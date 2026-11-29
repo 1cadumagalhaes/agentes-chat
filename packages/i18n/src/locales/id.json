@@ -2523,8 +2523,8 @@
   },
   "sidebarColumn": {
     "label": "Alat",
-    "unread": "{{name}}, ada yang belum dibaca",
-    "you": "{{name}}, ada sesuatu untuk Anda"
+    "unreadCount_other": "{{name}}, {{count}} belum dibaca",
+    "youCount_other": "{{name}}, {{count}} untuk Anda"
   },
   "unreads": {
     "title": "Belum dibaca",
@@ -18167,6 +18167,10 @@
         "listHelp": "Cara orang dan agen tampil di bilah samping: dengan pesan terakhir di bawah nama, atau dalam satu baris",
         "list_detailed": "Lengkap",
         "list_compact": "Ringkas",
+        "agents": "Agen di daftar",
+        "agentsHelp": "Bersama orang di Pesan langsung, atau terpisah: satu bagian Agen dan satu bagian per departemen",
+        "agents_dms": "Bersama orang",
+        "agents_sections": "Terpisah",
         "sample": {
           "ask": "Berapa yang tersisa?",
           "answer": "Tersisa 14. Perlu kuberi tahu?",

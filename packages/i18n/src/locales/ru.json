@@ -2774,8 +2774,14 @@
   },
   "sidebarColumn": {
     "label": "Инструменты",
-    "unread": "{{name}}, есть непрочитанное",
-    "you": "{{name}}, есть что-то для вас"
+    "unreadCount_one": "{{name}}, {{count}} непрочитанное",
+    "unreadCount_few": "{{name}}, {{count}} непрочитанных",
+    "unreadCount_many": "{{name}}, {{count}} непрочитанных",
+    "unreadCount_other": "{{name}}, {{count}} непрочитанного",
+    "youCount_one": "{{name}}, {{count}} для вас",
+    "youCount_few": "{{name}}, {{count}} для вас",
+    "youCount_many": "{{name}}, {{count}} для вас",
+    "youCount_other": "{{name}}, {{count}} для вас"
   },
   "unreads": {
     "title": "Непрочитанные",
@@ -19880,6 +19886,10 @@
         "listHelp": "Как люди и агенты показаны на боковой панели: с последним сообщением под именем или в одну строку",
         "list_detailed": "Подробный",
         "list_compact": "Компактный",
+        "agents": "Агенты в списке",
+        "agentsHelp": "Вместе с людьми в личных сообщениях или отдельно: раздел «Агенты» и раздел для каждого отдела",
+        "agents_dms": "Вместе с людьми",
+        "agents_sections": "Отдельно",
         "sample": {
           "ask": "Сколько осталось?",
           "answer": "Осталось 14. Предупредить?",

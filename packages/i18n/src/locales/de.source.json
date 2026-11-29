@@ -6469,11 +6469,17 @@
   "sidebarColumn.label": {
     "value": "Tools"
   },
-  "sidebarColumn.unread": {
-    "value": "{{name}}, something unread"
+  "sidebarColumn.unreadCount": {
+    "value": {
+      "one": "{{name}}, {{count}} unread",
+      "other": "{{name}}, {{count}} unread"
+    }
   },
-  "sidebarColumn.you": {
-    "value": "{{name}}, something for you"
+  "sidebarColumn.youCount": {
+    "value": {
+      "one": "{{name}}, {{count}} for you",
+      "other": "{{name}}, {{count}} for you"
+    }
   },
   "unreads.title": {
     "value": "Unreads"
@@ -46091,6 +46097,18 @@
   "settings.account.chat.list_compact": {
     "value": "Compact"
   },
+  "settings.account.chat.agents": {
+    "value": "Agents in the list"
+  },
+  "settings.account.chat.agentsHelp": {
+    "value": "With the people in Direct messages, or apart: an Agents section and a section per department"
+  },
+  "settings.account.chat.agents_dms": {
+    "value": "With people"
+  },
+  "settings.account.chat.agents_sections": {
+    "value": "Apart"
+  },
   "settings.account.chat.sample.ask": {
     "value": "How many are left?"
   },
@@ -47494,6 +47512,24 @@
   },
   "work.handed.step": {
     "value": "step {{current}} of {{total}}"
+  },
+  "work.handed.failedGroup": {
+    "value": {
+      "one": "{{count}} agent didn't finish",
+      "other": "{{count}} agents didn't finish"
+    }
+  },
+  "work.handed.failedGroupWhy": {
+    "value": {
+      "one": "{{count}} agent didn't finish: {{why}}",
+      "other": "{{count}} agents didn't finish: {{why}}"
+    }
+  },
+  "work.handed.noAi": {
+    "value": "no AI available"
+  },
+  "work.handed.hide": {
+    "value": "Hide"
   },
   "work.duration.minutes": {
     "value": {
@@ -59613,23 +59649,5 @@
   },
   "live.sheet.fn.YEARFRAC": {
     "value": "The share of a year between two dates"
-  },
-  "work.handed.noAi": {
-    "value": "no AI available"
-  },
-  "work.handed.hide": {
-    "value": "Hide"
-  },
-  "work.handed.failedGroup": {
-    "value": {
-      "one": "{{count}} agent didn't finish",
-      "other": "{{count}} agents didn't finish"
-    }
-  },
-  "work.handed.failedGroupWhy": {
-    "value": {
-      "one": "{{count}} agent didn't finish: {{why}}",
-      "other": "{{count}} agents didn't finish: {{why}}"
-    }
   }
 }

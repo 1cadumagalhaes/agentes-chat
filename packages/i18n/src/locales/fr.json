@@ -2694,8 +2694,12 @@
   },
   "sidebarColumn": {
     "label": "Outils",
-    "unread": "{{name}}, quelque chose de non lu",
-    "you": "{{name}}, quelque chose pour vous"
+    "unreadCount_one": "{{name}}, {{count}} non lu",
+    "unreadCount_many": "{{name}}, {{count}} non lus",
+    "unreadCount_other": "{{name}}, {{count}} non lus",
+    "youCount_one": "{{name}}, {{count}} pour vous",
+    "youCount_many": "{{name}}, {{count}} pour vous",
+    "youCount_other": "{{name}}, {{count}} pour vous"
   },
   "unreads": {
     "title": "Non lus",
@@ -19333,6 +19337,10 @@
         "listHelp": "Comment les personnes et les agents s'affichent dans la barre latérale, avec le dernier message sous le nom ou sur une seule ligne",
         "list_detailed": "Détaillée",
         "list_compact": "Compacte",
+        "agents": "Agents dans la liste",
+        "agentsHelp": "Avec les personnes dans Messages directs, ou à part : une section Agents et une section par service",
+        "agents_dms": "Avec les personnes",
+        "agents_sections": "À part",
         "sample": {
           "ask": "Combien en reste-t-il ?",
           "answer": "Il en reste 14. Je préviens ?",

@@ -2613,8 +2613,10 @@
   },
   "sidebarColumn": {
     "label": "Werkzeuge",
-    "unread": "{{name}}, etwas Ungelesenes",
-    "you": "{{name}}, etwas für dich"
+    "unreadCount_one": "{{name}}, {{count}} ungelesen",
+    "unreadCount_other": "{{name}}, {{count}} ungelesen",
+    "youCount_one": "{{name}}, {{count}} für dich",
+    "youCount_other": "{{name}}, {{count}} für dich"
   },
   "unreads": {
     "title": "Ungelesen",
@@ -18751,6 +18753,10 @@
         "listHelp": "Wie Personen und Agenten in der Seitenleiste erscheinen: mit der letzten Nachricht unter dem Namen oder in einer Zeile",
         "list_detailed": "Ausführlich",
         "list_compact": "Kompakt",
+        "agents": "Agenten in der Liste",
+        "agentsHelp": "Bei den Personen in Direktnachrichten oder getrennt: ein Bereich Agenten und ein Bereich pro Abteilung",
+        "agents_dms": "Bei den Personen",
+        "agents_sections": "Getrennt",
         "sample": {
           "ask": "Wie viele fehlen noch?",
           "answer": "Noch 14. Soll ich Bescheid geben?",

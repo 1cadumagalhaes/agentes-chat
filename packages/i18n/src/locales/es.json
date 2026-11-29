@@ -2689,8 +2689,12 @@
   },
   "sidebarColumn": {
     "label": "Herramientas",
-    "unread": "{{name}}, algo sin leer",
-    "you": "{{name}}, algo para ti"
+    "unreadCount_one": "{{name}}, {{count}} sin leer",
+    "unreadCount_many": "{{name}}, {{count}} sin leer",
+    "unreadCount_other": "{{name}}, {{count}} sin leer",
+    "youCount_one": "{{name}}, {{count}} para ti",
+    "youCount_many": "{{name}}, {{count}} para ti",
+    "youCount_other": "{{name}}, {{count}} para ti"
   },
   "unreads": {
     "title": "No leídos",
@@ -19255,6 +19259,10 @@
         "listHelp": "Cómo aparecen las personas y los agentes en la barra lateral: con el último mensaje debajo del nombre, o en una sola línea",
         "list_detailed": "Detallada",
         "list_compact": "Compacta",
+        "agents": "Agentes en la lista",
+        "agentsHelp": "Con las personas en Mensajes directos, o aparte: una sección Agentes y una sección por departamento",
+        "agents_dms": "Con las personas",
+        "agents_sections": "Aparte",
         "sample": {
           "ask": "¿Cuántas faltan?",
           "answer": "Faltan 14. ¿Aviso?",
