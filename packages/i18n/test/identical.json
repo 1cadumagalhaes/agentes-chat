@@ -410,7 +410,6 @@
       "artifacts.formatPdf",
       "artifacts.version",
       "artifacts.versionBy",
-      "audience.chip.owner",
       "audience.roles",
       "auth.provider.apple",
       "blocks.thousand",

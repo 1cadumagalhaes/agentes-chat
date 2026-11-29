@@ -1296,7 +1296,7 @@ export function NotificationsPage({
   const rest = doneView ? items : items.filter((n) => !n.waiting);
   const days = groupByDay(rest, undefined, doneView ? (n) => n.doneAt ?? n.updatedAt : undefined);
   const unreadTotal = counts?.unread ?? badge.data?.unread ?? 0;
-  const waitingTotal = useInboxWaiting(org.id);
+  const waitingTotal = useInboxWaiting(org.id, counts?.waiting);
   const nothing = list.isSuccess && (counts?.all ?? 0) === 0 && items.length === 0;
 
   // The tab says how many are unread.
@@ -1653,6 +1653,10 @@ export function NotificationsPage({
     .filter(Boolean)
     // Tied to the part before it: a line that wraps beside the filter never starts with the dot.
     .join("\u00a0· ");
+  // The filter ends this line: with no words it would stand alone under the title. Until the counts come, the line
+  // keeps its room empty rather than saying nothing is new.
+  const countsKnown = counts !== undefined || badge.data !== undefined;
+  const meta = summary || (countsKnown ? t("notifications.summaryNothing") : false);
   const back = () => {
     setReplying(null);
     setCur(null);
@@ -1676,7 +1680,7 @@ export function NotificationsPage({
         <PageHeader
           className="ib-head"
           title={title}
-          meta={summary || undefined}
+          meta={meta}
           // In sight while something is unread: the menu keeps it too, with the other whole-list actions.
           actions={
             !requestsView &&

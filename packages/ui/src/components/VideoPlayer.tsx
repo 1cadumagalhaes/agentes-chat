@@ -13,6 +13,7 @@ import { cx } from "../cx";
 import { Icon } from "../icons/Icon";
 import { claimPlayback, type PlaybackState, playbackOf, releasePlayback, seatTile, takeOver } from "./media-playback";
 import { PixelSpinner } from "./PixelSpinner";
+import { steadyClock } from "./voice-bars";
 
 export interface VideoPlayerLabels {
   play: string;
@@ -554,7 +555,7 @@ export function VideoPlayer({
           />
         )}
         <span className="ac-video__time tabular">
-          {clock(time)}
+          {steadyClock(clock(time), clock(duration))}
           <span className="ac-video__total"> / {clock(duration)}</span>
         </span>
         <button

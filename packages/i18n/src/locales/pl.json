@@ -2724,7 +2724,6 @@
     "undo": "Cofnij"
   },
   "sidebarAgents": {
-    "showAll": "Pokaż agentów, którzy ze mną nie rozmawiają",
     "more_one": "Jeszcze 1 agent w Zespole",
     "more_few": "Jeszcze {{count}} agenci w Zespole",
     "more_many": "Jeszcze {{count}} agentów w Zespole",
@@ -2735,11 +2734,7 @@
     "count_many": "{{count}} agentów",
     "count_other": "{{count}} agenta",
     "workingIn": "pracuje w #{{channel}}",
-    "talksOnly": "rozmawia tylko z {{name}}",
-    "talksOnlyMore_one": "rozmawia tylko z {{name}} i {{count}} inną osobą",
-    "talksOnlyMore_few": "rozmawia tylko z {{name}} i {{count}} innymi",
-    "talksOnlyMore_many": "rozmawia tylko z {{name}} i {{count}} innymi",
-    "talksOnlyMore_other": "rozmawia tylko z {{name}} i {{count}} innymi"
+    "ofOwner": "odpowiada: {{owner}}"
   },
   "sidebarFavorites": {
     "title": "Ulubione",
@@ -2773,8 +2768,14 @@
   },
   "sidebarColumn": {
     "label": "Narzędzia",
-    "unread": "{{name}}, coś nieprzeczytanego",
-    "you": "{{name}}, coś dla ciebie"
+    "unreadCount_one": "{{name}}, {{count}} nieprzeczytany",
+    "unreadCount_few": "{{name}}, {{count}} nieprzeczytane",
+    "unreadCount_many": "{{name}}, {{count}} nieprzeczytanych",
+    "unreadCount_other": "{{name}}, {{count}} nieprzeczytanego",
+    "youCount_one": "{{name}}, {{count}} dla ciebie",
+    "youCount_few": "{{name}}, {{count}} dla ciebie",
+    "youCount_many": "{{name}}, {{count}} dla ciebie",
+    "youCount_other": "{{name}}, {{count}} dla ciebie"
   },
   "unreads": {
     "title": "Nieprzeczytane",
@@ -3469,7 +3470,6 @@
       "awayYours": "Twój, na {{computer}}, który jest nieobecny.",
       "connect": "Połącz komputer"
     },
-    "newDot": "Nowe",
     "actsAsYou": "działa z twoimi uprawnieniami",
     "composerHint": "nic się nie zmienia bez ciebie",
     "intro": {
@@ -12440,11 +12440,11 @@
       "everyone_female": "Każdy w przestrzeni roboczej może zawołać {{name}}.",
       "people": "Wybierz osoby i role, które mogą rozmawiać z {{name}}.",
       "people_female": "Wybierz osoby i role, które mogą rozmawiać z {{name}}.",
-      "owner": "Z {{name}} rozmawia tylko {{owner}}. Na listach {{name}} widzą tylko {{owner}}, admini i osoby, które mogą edytować.",
-      "owner_female": "Z {{name}} rozmawia tylko {{owner}}. Na listach {{name}} widzą tylko {{owner}}, admini i osoby, które mogą edytować.",
+      "owner": "Z {{name}} rozmawia tylko {{owner}}. To, co {{name}} komuś wyśle, dociera jako wiadomość bezpośrednia z nazwą: {{owner}}.",
+      "owner_female": "Z {{name}} rozmawia tylko {{owner}}. To, co {{name}} komuś wyśle, dociera jako wiadomość bezpośrednia z nazwą: {{owner}}.",
       "noOwner": "Ustaw właściciela, żeby użyć tej opcji.",
-      "ownerRole": "Tylko osoby z rolą {{role}} rozmawiają z {{name}}. Na listach {{name}} widzą tylko osoby z rolą {{role}}, administratorzy i ci, którzy mogą edytować.",
-      "ownerRole_female": "Tylko osoby z rolą {{role}} rozmawiają z {{name}}. Na listach {{name}} widzą tylko osoby z rolą {{role}}, administratorzy i ci, którzy mogą edytować.",
+      "ownerRole": "Tylko osoby z rolą {{role}} rozmawiają z {{name}}. To, co {{name}} komuś wyśle, dociera jako wiadomość bezpośrednia z nazwą: {{role}}.",
+      "ownerRole_female": "Tylko osoby z rolą {{role}} rozmawiają z {{name}}. To, co {{name}} komuś wyśle, dociera jako wiadomość bezpośrednia z nazwą: {{role}}.",
       "everyonePersonal": "Każdy tutaj może zawołać {{name}}.",
       "everyonePersonal_female": "Każdy tutaj może zawołać {{name}}.",
       "peoplePersonal": "Wybierz osoby, które mogą rozmawiać z {{name}}.",
@@ -12469,11 +12469,6 @@
     "noMatch": "Brak roli lub osoby o tej nazwie.",
     "noMatchPeople": "Nikt o tej nazwie.",
     "pickSomeone": "Wybierz co najmniej jedną osobę lub rolę.",
-    "chip": {
-      "owner": "Osobisty",
-      "people": "Ograniczony",
-      "ownerPersonal": "Tylko ty"
-    },
     "summary": {
       "everyone": "Wszyscy w przestrzeni roboczej",
       "everyonePersonal": "Wszyscy tutaj",
@@ -12497,7 +12492,10 @@
       "nobody_female": "{{name}} nikomu teraz nie odpowiada.",
       "noTalk": "Twoje role nie obejmują „Rozmowa z agentami”. Administrator może dodać to do jednej z nich.",
       "planOwnerOnly": "{{name}} myśli z planem, który odpowiada tylko właścicielowi. Osoba, która opiekuje się agentem {{name}}, może włączyć „Odpowiada innym osobom” na stronie agenta {{name}}."
-    }
+    },
+    "worksFor": "{{name}} pracuje tylko dla właściciela, {{owner}}. Aby odpowiedzieć, napisz do właściciela.",
+    "worksFor_female": "{{name}} pracuje tylko dla właściciela, {{owner}}. Aby odpowiedzieć, napisz do właściciela.",
+    "messageOwner": "Otwórz czat: {{owner}}"
   },
   "editors": {
     "section": "Kto może edytować",
@@ -19185,7 +19183,6 @@
       "moved": "Komputer zmieniony"
     },
     "sidebar": {
-      "waiting": "czeka",
       "tip": "Czeka na {{name}}"
     },
     "titleCloud": "{{name}} nie odpowiada od {{ago}}",
@@ -19935,6 +19932,10 @@
         "listHelp": "Jak osoby i agenci wyglądają na pasku bocznym: z ostatnią wiadomością pod nazwą albo w jednym wierszu",
         "list_detailed": "Szczegółowa",
         "list_compact": "Kompaktowa",
+        "agents": "Agenci na liście",
+        "agentsHelp": "Razem z osobami w Wiadomościach bezpośrednich albo osobno: sekcja Agenci i sekcja dla każdego działu",
+        "agents_dms": "Z osobami",
+        "agents_sections": "Osobno",
         "sample": {
           "ask": "Ile jeszcze zostało?",
           "answer": "Zostało 14. Dać znać?",

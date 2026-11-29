@@ -193,9 +193,6 @@ export function savedKeyLine(t: TFunction, saved: SavedKey, key: Credential) {
   return t(saved.kind === "made" ? "connectAi.key.savedMade" : "connectAi.key.savedOther", { other: saved.other });
 }
 
-/** Its one-time "Novo" is per person and workspace (`seenList` entries), gone once its DM opened. */
-export const rightHandSeenKey = (userId: string, orgId: string) => `${userId}.${orgId}`;
-
 /**
  * Whether this is the person's first visit to the right hand's DM, so it waves under its greeting (ADR 0137 §6):
  * they never read it, on any device. Unknown (undefined) while their DMs load or before it is one of them.
