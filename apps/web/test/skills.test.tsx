@@ -482,9 +482,34 @@ describe("a skill's page", () => {
     const text = within(one()).getByRole("textbox", { name: "Texto" }) as HTMLTextAreaElement;
     expect(text.value).toContain("Assine como Suporte");
     expect(within(one()).getByRole("radio", { name: "Editar" }).getAttribute("aria-checked")).toBe("true");
+    await type(text, `${text.value}\n\nE agradeça.`);
     await click(screen().getByRole("button", { name: `Salvar como v${care.version + 1}` }));
     await settle(8);
-    expect(calls(state, "skills.saveText")[0]?.[1]).toMatchObject({ words: "Assine como Suporte" });
+    // What the person typed on top is a typed save, not Lodi's change.
+    const saved = calls(state, "skills.saveText")[0]?.[1];
+    expect(saved).toMatchObject({ version: care.version });
+    expect(saved).not.toHaveProperty("words");
+    expect(historyLines()[0]).toBe("Walter editou o texto");
+  });
+
+  test("Pedir ao Lodi › Aplicar refused as changed meanwhile: the diff is against the new version, and applying again works", async () => {
+    const { state, api, care } = await seeded();
+    await page(`/${care.id}`, state, api);
+    await type(within(one()).getByRole("textbox", { name: "Pedir ao Lodi" }), "Assine como Suporte");
+    await click(within(one()).getByRole("button", { name: "Pedir" }));
+    await settle(8);
+    const card = () => within(one()).getByRole("region", { name: "O Lodi propõe uma mudança" });
+    await api.skills.undoUpdate?.(ORG_ID, care.id);
+    await click(within(card()).getByRole("button", { name: `Aplicar como v${care.version + 1}` }));
+    await settle(8);
+    expect(card().textContent).toContain("Esta skill mudou enquanto isso.");
+    await click(within(card()).getByRole("button", { name: `Aplicar como v${care.version + 2}` }));
+    await settle(8);
+    expect(calls(state, "skills.saveText").at(-1)?.[1]).toMatchObject({
+      version: care.version + 1,
+      words: "Assine como Suporte",
+    });
+    expect(within(one()).queryByRole("region", { name: "O Lodi propõe uma mudança" })).toBeNull();
   });
 
   test("Ler / Editar: the text beside its preview, one save bar, Salvar como vN with Desfazer; a skill changed meanwhile says so", async () => {
@@ -515,7 +540,30 @@ describe("a skill's page", () => {
     await settle(8);
     expect(bar.textContent).toContain("Esta skill mudou enquanto isso.");
     expect((within(one()).getByRole("textbox", { name: "Texto" }) as HTMLTextAreaElement).value).toContain("claro");
-    await click(within(bar).getByRole("button", { name: "Descartar" }));
+    // What changed meanwhile shows above the text, and saving again lands on the new version.
+    const meanwhile = within(one()).getByRole("group", { name: "Mudanças" });
+    expect(meanwhile.querySelector(".ac-diff__block--del")?.textContent).toContain("Seja breve e cordial.");
+    // Changed again before the retry: still diffed against the text editing began on, with the latest on top.
+    await api.skills.saveText(ORG_ID, care.id, {
+      description: care.description,
+      body: "# Atendimento\n\nResponda em até um dia.",
+      version: care.version + 1,
+    });
+    await click(within(bar).getByRole("button", { name: `Salvar como v${care.version + 2}` }));
+    await settle(8);
+    const again = within(one()).getByRole("group", { name: "Mudanças" });
+    expect(again.querySelector(".ac-diff__block--del")?.textContent).toContain("Seja breve e cordial.");
+    expect(again.textContent).toContain("Responda em até um dia.");
+    await click(within(bar).getByRole("button", { name: `Salvar como v${care.version + 3}` }));
+    await settle(8);
+    expect(calls(state, "skills.saveText").at(-1)).toEqual([
+      care.id,
+      {
+        description: care.description,
+        body: "# Atendimento\n\nSeja breve, cordial e **claro**.",
+        version: care.version + 2,
+      },
+    ]);
     expect(screen().queryByRole("region", { name: "Alterações não salvas" })).toBeNull();
 
     // Saved: a new version, the editor closed, Desfazer on the toast and on the history's newest line.

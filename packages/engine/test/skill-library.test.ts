@@ -367,6 +367,10 @@ describe("the skill library as people read it (ADR 0020, amendment of 2026-11-25
     });
     const [row] = await f.db.select().from(schema.skills).where(eq(schema.skills.id, skill.id));
     expect(row?.source).toBe("manual");
+    // Undo gives the link back: "Atualizar sozinha" works again.
+    await undoSkillUpdate(deps(f), f.owner.id, f.org.id, skill.id);
+    const [undone] = await f.db.select().from(schema.skills).where(eq(schema.skills.id, skill.id));
+    expect(undone?.source).toBe("url");
   });
 
   test("what an agent could learn: the summary model's picks from its week, kept for a day", async () => {

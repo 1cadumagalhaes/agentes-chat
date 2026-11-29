@@ -11,26 +11,38 @@ export interface SkillText {
   description: string;
   body: string;
   version: number;
-  /** What the person asked Lodi, when the text started as Lodi's proposal ("Editar antes"). */
-  words?: string;
 }
 
-/** Editar: when to use it, then the text and how it reads side by side (stacked on a phone). */
+/**
+ * Editar: when to use it, then the text and how it reads side by side (stacked on a phone). `meanwhile`: what changed
+ * since the text was begun, when a save was refused for it (the text then saves on the new version).
+ */
 export function SkillTextEditor({
   value,
   onChange,
   locked,
   fromLink,
+  meanwhile,
 }: {
   value: SkillText;
   onChange: (next: SkillText) => void;
   locked: boolean;
   fromLink: boolean;
+  meanwhile?: { before: SkillText; after: SkillText } | null;
 }) {
   const { t } = useTranslation();
+  const lines = (x: SkillText) => [x.description, "", ...x.body.split("\n")];
   return (
     <Locked when={locked}>
       <div className="sk-edit">
+        {meanwhile && (
+          <Field label={t("skills.one.changes")} id="sk-edit-meanwhile" group>
+            <ProseDiff
+              label={t("skills.one.changes")}
+              lines={diffLines(lines(meanwhile.before), lines(meanwhile.after))}
+            />
+          </Field>
+        )}
         <Field label={t("skills.description")} id="sk-edit-desc">
           <Input value={value.description} onChange={(e) => onChange({ ...value, description: e.target.value })} />
         </Field>

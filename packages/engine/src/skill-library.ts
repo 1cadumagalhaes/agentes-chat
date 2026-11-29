@@ -801,6 +801,7 @@ export async function saveSkillText(
   validateSkill({ name: s.name, description, body });
   if (body === s.body && description === s.description) return skillDetail(deps.db, s);
   const asked = input.words?.trim();
+  const typed = !asked && s.source !== "manual";
   const before = snapshotOf(s);
   const row = await deps.db.transaction(async (tx) => {
     const db = tx as unknown as Database;
@@ -814,10 +815,16 @@ export async function saveSkillText(
     const [marked] = await db
       .update(skills)
       .set({
-        lastUpdate: { from: before, version: next.version, at: new Date().toISOString(), byUserId: actorId },
+        lastUpdate: {
+          from: before,
+          version: next.version,
+          at: new Date().toISOString(),
+          byUserId: actorId,
+          ...(typed ? { source: s.source } : {}),
+        },
         // Typed by hand, as `updateSkill`: a skill from a link stops updating by itself (`dueForUpdate`), so the daily
-        // update can't replace the person's text unasked.
-        ...(asked ? {} : { source: "manual" as const }),
+        // update can't replace the person's text unasked. Undo gives its source back (`undoSkillUpdate`).
+        ...(typed ? { source: "manual" as const } : {}),
       })
       .where(eq(skills.id, s.id))
       .returning();

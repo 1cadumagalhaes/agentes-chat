@@ -17,9 +17,11 @@ import {
   changedByText,
   changesSinceLink,
   SKILL_UPDATE_TOAST,
+  skillChangedMeanwhile,
   skillPendingViews,
   skillRefusalText,
   skillRemovalText,
+  skillTextOn,
   skillUpdateErrorText,
   skillUpdateWords,
 } from "@agenteschat/client/lib/skills";
@@ -126,6 +128,9 @@ export function SkillPage({ id }: { id: string }) {
   const saveText = useSaveSkillText(org.id, id);
   const [mode, setMode] = useState<"read" | "edit">("read");
   const [draft, setDraft] = useState<SkillText | null>(null);
+  // The skill's text the draft was begun on (kept through every refused save), and what changed past it since.
+  const [base, setBase] = useState<SkillText | null>(null);
+  const [meanwhile, setMeanwhile] = useState<{ before: SkillText; after: SkillText } | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [proposal, setProposal] = useState<(SkillProposal & { words: string }) | null>(null);
   const [applyError, setApplyError] = useState<string | null>(null);
@@ -223,27 +228,42 @@ export function SkillPage({ id }: { id: string }) {
     });
   };
   const edit = (from?: SkillText) => {
-    setDraft(from ?? draft ?? { description: s.description, body: s.body, version: s.version });
+    if (from || !draft) {
+      setBase(skillTextOn(s));
+      setMeanwhile(null);
+    }
+    setDraft(from ?? draft ?? skillTextOn(s));
     setMode("edit");
   };
   const stopEditing = () => {
     setDraft(null);
+    setBase(null);
+    setMeanwhile(null);
     setSaveError(null);
     setMode("read");
+  };
+  /** The skill read again; when the save was refused as changed meanwhile, its new version (else null). */
+  const moved = async (e: unknown) => {
+    const fresh = (await skill.refetch()).data;
+    return fresh && skillChangedMeanwhile(e) ? skillTextOn(fresh) : null;
   };
   /** The editor's text as the next version; a refused save keeps the text where it was typed. */
   const saveDraft = () => {
     if (!draft || !dirty || saveText.isPending) return;
     setSaveError(null);
-    saveText.mutate(draft, {
+    saveText.mutate(skillTextOn(draft), {
       onSuccess: () => {
         stopEditing();
         void skill.refetch();
         toast.show(t("skills.saved", { name: title }), "success", { label: t("skills.undo"), run: undo });
       },
-      onError: (e) => {
+      // Changed meanwhile: the typed text stays, moved onto the new version beside what changed, so saving again works.
+      onError: async (e) => {
         setSaveError(errorText(t, e as Error));
-        void skill.refetch();
+        const fresh = await moved(e);
+        if (!fresh) return;
+        if (base) setMeanwhile({ before: base, after: fresh });
+        setDraft((d) => d && { ...d, version: fresh.version });
       },
     });
   };
@@ -256,9 +276,11 @@ export function SkillPage({ id }: { id: string }) {
         void skill.refetch();
         toast.show(t("skills.one.changed", { name: title }), "success", { label: t("skills.undo"), run: undo });
       },
-      onError: (e) => {
+      // Changed meanwhile: the card diffs it against the new version, which "Aplicar" then saves on (or ask again).
+      onError: async (e) => {
         setApplyError(errorText(t, e as Error));
-        void skill.refetch();
+        const fresh = await moved(e);
+        if (fresh) setProposal((p) => p && { ...p, version: fresh.version });
       },
     });
   };
@@ -588,7 +610,13 @@ export function SkillPage({ id }: { id: string }) {
             )}
           </div>
           {mode === "edit" && draft ? (
-            <SkillTextEditor value={draft} onChange={setDraft} locked={saveText.isPending} fromLink={fromLink} />
+            <SkillTextEditor
+              value={draft}
+              onChange={setDraft}
+              locked={saveText.isPending}
+              fromLink={fromLink}
+              meanwhile={meanwhile}
+            />
           ) : proposal && !dirty ? (
             <SkillProposalCard
               proposal={proposal}
@@ -598,8 +626,9 @@ export function SkillPage({ id }: { id: string }) {
               error={applyError}
               onApply={applyProposal}
               onEdit={() => {
+                // A typed save from here on: what the person writes on top is theirs, not Lodi's.
                 setProposal(null);
-                edit({ ...proposal });
+                edit(skillTextOn(proposal));
               }}
               onDiscard={() => setProposal(null)}
             />

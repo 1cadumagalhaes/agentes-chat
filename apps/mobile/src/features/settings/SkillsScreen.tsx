@@ -48,6 +48,7 @@ import {
   SKILL_UPDATE_TOAST,
   type SkillText,
   searchRepos,
+  skillChangedMeanwhile,
   skillPendingViews,
   skillPickOf,
   skillRefusalText,
@@ -55,6 +56,7 @@ import {
   skillScopes,
   skillSourceViaText,
   skillsSplit,
+  skillTextOn,
   skillUpdateErrorText,
   skillUpdateWords,
   skillViaText,
@@ -329,38 +331,67 @@ export function SkillScreen({ id }: { id: string }) {
   const users = usage.get(id) ?? [];
   const saveText = useSaveSkillText(orgId, id);
   const [mode, setMode] = useState<"read" | "edit">("read");
-  const [draft, setDraft] = useState<(SkillText & { version: number; words?: string }) | null>(null);
+  const [draft, setDraft] = useState<VersionedText | null>(null);
+  // The skill's text the draft was begun on (kept through every refused save), and what changed past it since.
+  const [base, setBase] = useState<VersionedText | null>(null);
+  const [meanwhile, setMeanwhile] = useState<{ before: VersionedText; after: VersionedText } | null>(null);
   const dirty = Boolean(s && draft && (draft.description !== s.description || draft.body !== s.body));
   const leave = useUnsavedGuard(dirty);
-  const edit = (from?: SkillText & { version: number; words?: string }) => {
+  // From Lodi's proposal ("Editar antes") too: what is typed on top is a typed save, so `words` is left behind.
+  const edit = (from?: VersionedText) => {
     if (!s) return;
-    setDraft(from ?? draft ?? { description: s.description, body: s.body, version: s.version });
+    if (from || !draft) {
+      setBase(skillTextOn(s));
+      setMeanwhile(null);
+    }
+    setDraft(from ? skillTextOn(from) : (draft ?? skillTextOn(s)));
     setMode("edit");
+  };
+  const stopEditing = () => {
+    setDraft(null);
+    setBase(null);
+    setMeanwhile(null);
+    setMode("read");
   };
   const undoText = () =>
     action.mutate(
       { type: "undoUpdate", id },
       { onSuccess: () => toast({ title: t("skills.one.undone", { name: s?.name ?? "" }), icon: "check" }) },
     );
-  const save = (text: SkillText & { version: number; words?: string }, done: string, after?: () => void) =>
+  /** Saves `text`; refused as changed meanwhile, `moved` gets the skill's new text to move the change onto. */
+  const save = (
+    text: VersionedText & { words?: string },
+    done: string,
+    after?: () => void,
+    moved?: (fresh: VersionedText) => void,
+  ) =>
     saveText.mutate(text, {
       onSuccess: () => {
         successHaptic();
         after?.();
         toast({ title: done, icon: "check", action: { label: t("skills.undo"), onPress: undoText } });
       },
-      onError: (e) => {
+      onError: async (e) => {
         toast({ title: errorText(t, e), icon: "x" });
-        void skill.refetch();
+        const fresh = (await skill.refetch()).data;
+        if (fresh && skillChangedMeanwhile(e)) moved?.(skillTextOn(fresh));
       },
     });
   const saveDraft = () => {
     if (!s || !draft || !dirty || saveText.isPending) return;
-    save(draft, t("skills.saved", { name: s.name }), () => {
-      leave();
-      setDraft(null);
-      setMode("read");
-    });
+    save(
+      skillTextOn(draft),
+      t("skills.saved", { name: s.name }),
+      () => {
+        leave();
+        stopEditing();
+      },
+      // The typed text stays, moved onto the new version beside what changed, so saving again works.
+      (fresh) => {
+        if (base) setMeanwhile({ before: base, after: fresh });
+        setDraft((d) => d && { ...d, version: fresh.version });
+      },
+    );
   };
   const via = s ? skillSourceViaText(t, s) : null;
   const subtitle = s
@@ -460,6 +491,12 @@ export function SkillScreen({ id }: { id: string }) {
           ) : null}
           {mode === "edit" && draft ? (
             <>
+              {meanwhile ? (
+                <>
+                  <GroupedHeader>{t("skills.one.changes")}</GroupedHeader>
+                  <TextDiff before={meanwhile.before} after={meanwhile.after} />
+                </>
+              ) : null}
               <GroupedHeader>{t("skills.description")}</GroupedHeader>
               <TextArea
                 value={draft.description}
@@ -501,10 +538,7 @@ export function SkillScreen({ id }: { id: string }) {
                       icon="x"
                       label={t("edit.discard")}
                       disabled={saveText.isPending}
-                      onPress={() => {
-                        setDraft(null);
-                        setMode("read");
-                      }}
+                      onPress={stopEditing}
                     />
                   </GroupedList>
                 </>
@@ -519,7 +553,14 @@ export function SkillScreen({ id }: { id: string }) {
           )}
           {/* One change at a time, as the web's: "Editar antes" would replace unsaved text. */}
           {manages && mode === "read" && !dirty ? (
-            <AskLodi skill={s} onEdit={edit} onApply={(p) => save(p, t("skills.one.changed", { name: s.name }))} />
+            <AskLodi
+              skill={s}
+              applying={saveText.isPending}
+              onEdit={edit}
+              onApply={(p, saved, moved) =>
+                save(p, t("skills.one.changed", { name: s.name }), saved, (fresh) => moved(fresh.version))
+              }
+            />
           ) : null}
           {s.files.length > 0 ? (
             <>
@@ -582,12 +623,15 @@ export function SkillScreen({ id }: { id: string }) {
  */
 function AskLodi({
   skill: s,
+  applying,
   onEdit,
   onApply,
 }: {
   skill: SkillDetail;
-  onEdit: (text: SkillText & { version: number; words: string }) => void;
-  onApply: (text: SkillText & { version: number; words: string }) => void;
+  applying: boolean;
+  onEdit: (text: VersionedText) => void;
+  /** Kept until `saved`; refused as changed meanwhile, `moved` puts it on the new version, diffed against it. */
+  onApply: (text: VersionedText & { words: string }, saved: () => void, moved: (version: number) => void) => void;
 }) {
   const { t } = useTranslation();
   const { orgId } = useOrg();
@@ -596,7 +640,7 @@ function AskLodi({
   const grammar = agentGrammar(lodiName);
   const [ask, setAsk] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [proposal, setProposal] = useState<(SkillText & { version: number; words: string }) | null>(null);
+  const [proposal, setProposal] = useState<(VersionedText & { words: string }) | null>(null);
   const send = () => {
     const words = ask.trim();
     if (!words || propose.isPending) return;
@@ -624,14 +668,19 @@ function AskLodi({
                 <GroupedRow
                   icon="check"
                   label={t("skills.one.applyAs", { version: s.version + 1 })}
-                  onPress={() => {
-                    onApply(proposal);
-                    setProposal(null);
-                  }}
+                  disabled={applying}
+                  onPress={() =>
+                    onApply(
+                      proposal,
+                      () => setProposal(null),
+                      (version) => setProposal((p) => p && { ...p, version }),
+                    )
+                  }
                 />
                 <GroupedRow
                   icon="pen"
                   label={t("skills.one.editFirst")}
+                  disabled={applying}
                   onPress={() => {
                     onEdit(proposal);
                     setProposal(null);
@@ -639,7 +688,7 @@ function AskLodi({
                 />
               </>
             )}
-            <GroupedRow icon="x" label={t("edit.discard")} onPress={() => setProposal(null)} />
+            <GroupedRow icon="x" label={t("edit.discard")} disabled={applying} onPress={() => setProposal(null)} />
           </GroupedList>
         </>
       ) : null}
@@ -715,6 +764,9 @@ function SkillAgents({ skill, users }: { skill: SkillDetail; users: { id: string
     </>
   );
 }
+
+/** A skill's text and the version it is on: a draft, Lodi's proposal, or the skill read again. */
+type VersionedText = SkillText & { version: number };
 
 /** A line diff of two texts, as the web's: what it is for (when it changed) over its SKILL.md. */
 function TextDiff({ before, after }: { before: SkillText; after: SkillText }) {
