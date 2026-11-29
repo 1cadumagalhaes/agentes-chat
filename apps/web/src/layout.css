@@ -14213,10 +14213,20 @@ html:not([data-pointer]) .sidebar__bell:focus-visible {
   height: var(--control-h-md);
   border-radius: var(--control-r-md);
 }
-/* A personal workspace's end (ADR 0159): one More pinned under the list, where a team's foot is, with no line. */
+/*
+ * A personal workspace's end (ADR 0159): one line pinned under the list, where a team's foot is, with no line drawn:
+ * Settings' gear (a tile, as under Agora in a team's column), then More filling the rest.
+ */
 .sidebar__end {
   flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
   padding-top: var(--space-2);
+}
+.sidebar__end > .sidebar__more {
+  flex: 1;
+  min-width: 0;
 }
 /*
  * A personal workspace's search (ADR 0159): the kit's search field, light on the sidebar (a soft plate, no line), its
@@ -14256,17 +14266,6 @@ html:not([data-pointer]) .sidebar__find:focus-visible {
 }
 .sidebar__find .ac-kbd {
   color: var(--faint);
-}
-/* Settings over Send feedback at a personal workspace's end: with More, three quiet rows as close as the list's
-   (the sidebar's 12px gap down to the rows' 2; Feedback's own side in arrival.css). */
-.sidebar__settings-row {
-  flex: none;
-}
-.sidebar__settings-row .sidebar__item {
-  color: var(--muted);
-}
-.sidebar__end + .sidebar__settings-row {
-  margin-top: -10px;
 }
 /*
  * A personal workspace's agents are its list (ADR 0159), with no header between them, so each row breathes as a

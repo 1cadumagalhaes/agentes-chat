@@ -104,18 +104,22 @@ describe("A personal workspace's search and settings (ADR 0159)", () => {
     expect(opened).toBe(1);
   });
 
-  test("Settings is a row right over Send feedback; in a browser it opens the settings", async () => {
+  test("Settings is a gear at the start of More's line, named in its tip; in a browser it opens the settings", async () => {
     await open();
-    const row = nav().querySelector<HTMLElement>(".sidebar__settings-row .sidebar__item");
-    expect(row?.tagName).toBe("A");
-    expect(row?.textContent).toBe("Configurações");
-    expect(row?.getAttribute("href")).toBe(`/org/${ORG_ID}/settings`);
-    expect(row?.closest(".sidebar__settings-row")?.nextElementSibling?.classList.contains("sidebar__feedback")).toBe(
-      true,
-    );
+    const end = nav().querySelector<HTMLElement>(".sidebar__end");
+    const gear = end?.firstElementChild as HTMLElement | null;
+    expect(gear?.tagName).toBe("A");
+    expect(gear?.getAttribute("aria-label")).toBe("Configurações");
+    expect(gear?.getAttribute("title")).toBe("Configurações");
+    expect(gear?.textContent).toBe("");
+    expect(gear?.getAttribute("href")).toBe(`/org/${ORG_ID}/settings`);
+    // More fills the rest of the line, and Send feedback stays the row under it: no row of its own for Settings.
+    expect(gear?.nextElementSibling?.classList.contains("sidebar__more")).toBe(true);
+    expect(end?.nextElementSibling?.classList.contains("sidebar__feedback")).toBe(true);
+    expect(within(nav()).queryByText("Configurações")).toBeNull();
   });
 
-  test("in the desktop app the row's menu has the settings, with the person's words, and this Mac's", async () => {
+  test("in the desktop app the gear's menu has the settings, with the person's words, and this Mac's", async () => {
     const asked: Record<string, unknown>[] = [];
     win().__agentesDesktop = { version: "0.20.0", settings: 1 };
     win().__TAURI_INTERNALS__ = {
@@ -127,9 +131,9 @@ describe("A personal workspace's search and settings (ADR 0159)", () => {
       },
     };
     await open();
-    const row = nav().querySelector<HTMLElement>(".sidebar__settings-row .sidebar__item");
-    expect(row?.tagName).toBe("BUTTON");
-    await act(async () => fireEvent.click(row as HTMLElement));
+    const gear = nav().querySelector<HTMLElement>(".sidebar__end > .sidebar__end-gear");
+    expect(gear?.tagName).toBe("BUTTON");
+    await act(async () => fireEvent.click(gear as HTMLElement));
     await settle(4);
     const menu = screen().getByRole("dialog", { name: "Configurações" });
     const settings = within(menu).getByRole("link", { name: /^Configurações/ });

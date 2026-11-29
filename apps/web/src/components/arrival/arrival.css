@@ -1078,10 +1078,6 @@ html:not([data-pointer]) .arrival-have__link:focus-visible {
 .sidebar__feedback + .sidebar__foot {
   margin-top: 0;
 }
-/* Under a personal workspace's Settings row (layout.css): as close as the list's rows. */
-.sidebar__settings-row + .sidebar__feedback {
-  margin-top: -10px;
-}
 .sidebar__feedback > .sidebar__item {
   color: var(--muted);
 }
