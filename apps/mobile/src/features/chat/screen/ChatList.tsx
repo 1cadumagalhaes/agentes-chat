@@ -90,6 +90,8 @@ const TIME_LINE_AIR = 6;
 const PEEK = Platform.OS === "ios";
 /** The list shows by itself after this even if it never said it was placed (ms). */
 const SHOW_LIST_MS = 700;
+/** Its fade in once placed (ms): short, the rows are already where they stay. */
+const REVEAL_MS = 80;
 /**
  * How long the threads' links and the agents' questions (rows the list waits for, `rowsComplete`) may hold the
  * conversation once its messages are in (ms): past it, it shows and a late one grows its row.
@@ -258,7 +260,7 @@ export function useListPlacement({
     revealing.current = true;
     if (PERF_BENCH) markChatOpening("reveal");
     const show = () => {
-      listShown.value = withTiming(1, { duration: 120 });
+      listShown.value = withTiming(1, { duration: REVEAL_MS });
       listPlaced.current = true;
       setPlaced(true);
       watchList();
@@ -269,12 +271,18 @@ export function useListPlacement({
       show();
       return;
     }
-    // Opening at its latest message, it shows only once it sits at its end, taken there three times over two frames:
-    // the list says it is placed a frame before iOS applies its last adjustment (Legend List #600), and a row measured
-    // late moves the end. Nothing of it moves under the person's eyes. Measuring builds note how far from its end it
-    // was before each (`perf-bench`): all three at its end would say the list now lands there by itself.
+    // Opening at its latest message, it shows only once it sits at its end. Already there as it says it is placed (the
+    // list opens at its end by itself: every opening measured found it there), it shows at once. Not yet, it is taken
+    // there three times over two frames: the list says it is placed a frame before iOS applies its last adjustment
+    // (Legend List #600), and a row measured late moves the end. Nothing of it moves under the person's eyes. Measuring
+    // builds note how far from its end it was before each (`perf-bench`).
     const endGap = (name: string) => noteChatOpeningValue(name, listRef.current?.getState().distanceFromEnd);
     if (PERF_BENCH) endGap("endGap0");
+    const gap = listRef.current?.getState().distanceFromEnd;
+    if (typeof gap === "number" && Math.abs(gap) < 1) {
+      show();
+      return;
+    }
     void listRef.current?.scrollToEnd({ animated: false });
     requestAnimationFrame(() => {
       if (PERF_BENCH) endGap("endGap1");
