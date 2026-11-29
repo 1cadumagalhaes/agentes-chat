@@ -738,6 +738,7 @@ async function boot(
     streams: createStreamSockets({ db: database.db, auth, config, broker: engine.streams }),
     live: liveSockets,
     onTyping: engine.warmWhileTyping,
+    onIntent: engine.noteWakeIntent,
   });
   // Native mode (ADR 0265 §5): its own names only, the loopback origin served as itself, and that origin's sign-in
   // cookies named per port, for WebSocket upgrades and data sockets too.

@@ -1,15 +1,19 @@
 /**
  * An OS permission a runner here waits on (route `permissionAsk`: an agent's command macOS refused), the first of
- * them: what is needed and why, who asked for what, System Settings on its own pane. Back from System Settings, what
- * macOS says is read again where it can be (Screen Recording, Full Disk Access), and an allowed one ends its wait at
- * once; for the others only the person knows, so "I allowed it" ends it. With none left, the sheet goes. Not now
- * leaves the wait (the tray keeps it).
+ * them, asked before macOS itself does (ADR 0255): what is needed and why, who asked, one button, and the steps in
+ * System Settings for this macOS behind "How to allow it". Screen Recording's button raises macOS's own prompt (once a
+ * run, `screen_request`), the others open their pane. Back from System Settings, what macOS says is read again where
+ * it can be (Screen Recording, Full Disk Access), and an allowed one ends its wait at once, which the agent hears; for
+ * the others only the person knows, so after the button "I allowed it" ends it. Before a permission macOS applies by
+ * quitting the app, the sheet is kept (`setSetupState`): reopened, it says it is on and that the agent goes on. With
+ * none left, the sheet goes. Not now leaves the wait (the tray keeps it).
  */
-import { Button, ComputerPortrait } from "@agenteschat/ui";
-import { type ReactNode, useEffect, useRef } from "react";
+import type { OsPermission } from "@agenteschat/adapters/machine-protocol";
+import { Button, ComputerPortrait, Disclosure } from "@agenteschat/ui";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost, useSnapshot, useStore } from "../../app";
-import { type PermissionAsk, permissionAsks, permissionOn } from "../../control/permissions";
+import { allowSteps, type PermissionAsk, permissionAsks, permissionOn, reopensApp } from "../../control/permissions";
 import { pairedHomes } from "../../control/store";
 import { usePending } from "../../hooks";
 import { Sheet } from "./SheetFrame";
@@ -17,20 +21,32 @@ import { Sheet } from "./SheetFrame";
 /** How long the sheet waits for this web view to hear of a wait the tray saw, before it goes. */
 const ASK_LATE_MS = 3000;
 
-/** Stands in for the command in its sentence, so the command can be set apart in the language's own word order. */
-const COMMAND = "\u0000";
+/** The permission the sheet asked for when macOS quit the app to apply it, and who waited on it. */
+interface Resumed {
+  permission: OsPermission;
+  agent?: string;
+}
 
-/** The sentence with the command that macOS refused in the code face, where the language put it. */
-function withCommand(sentence: string, command: string): ReactNode {
-  const at = sentence.indexOf(COMMAND);
-  if (at < 0) return sentence;
-  return (
-    <>
-      {sentence.slice(0, at)}
-      <code className="dk-sh__code">{command}</code>
-      {sentence.slice(at + COMMAND.length)}
-    </>
-  );
+/** The kept sheet the app opened again at launch (`setupState`), and whether that was read yet. */
+function useResumed(): [Resumed | null, boolean] {
+  const host = useHost();
+  const [resumed, setResumed] = useState<Resumed | null>(null);
+  const [read, setRead] = useState(false);
+  useEffect(() => {
+    let live = true;
+    host
+      .setupState()
+      .then((s) => {
+        if (live && s?.resumed && s.step === "permission")
+          setResumed({ permission: s.permission, ...(s.agent ? { agent: s.agent } : {}) });
+      })
+      .catch(() => {})
+      .finally(() => live && setRead(true));
+    return () => {
+      live = false;
+    };
+  }, [host]);
+  return [resumed, read];
 }
 
 export function PermissionAskSheet({ onClose }: { onClose: () => void }) {
@@ -39,7 +55,23 @@ export function PermissionAskSheet({ onClose }: { onClose: () => void }) {
   const store = useStore();
   const asks = permissionAsks(pairedHomes(useSnapshot()));
   const ask = asks[0];
-  const [pending, run] = usePending<"settings" | "done">();
+  const [pending, run] = usePending<"allow" | "done">();
+  const [asked, setAsked] = useState(false);
+  const [system, setSystem] = useState<string | null>(null);
+  const [resumed, resumedRead] = useResumed();
+  const [resumedOn, setResumedOn] = useState<boolean | null>(null);
+  useEffect(() => {
+    void host
+      .appInfo()
+      .then((info) => setSystem(info.system ?? null))
+      .catch(() => {});
+  }, [host]);
+  useEffect(() => {
+    if (!resumed) return;
+    void permissionOn(host, resumed.permission)
+      .then((on) => setResumedOn(on === true))
+      .catch(() => setResumedOn(false));
+  }, [host, resumed]);
   useEffect(() => {
     const clear = (a: PermissionAsk) =>
       store.request(a.homeId, { type: "permission.clear", permission: a.need.permission }).catch(() => {});
@@ -54,48 +86,79 @@ export function PermissionAskSheet({ onClose }: { onClose: () => void }) {
     window.addEventListener("focus", check);
     return () => window.removeEventListener("focus", check);
   }, [host, store]);
+  const done = useCallback(() => {
+    void host.setSetupState(null).catch(() => {});
+    onClose();
+  }, [host, onClose]);
   // This web view's runners may hear of the wait a moment after the tray's: gone means seen once, then none left.
   const seen = useRef(false);
   if (ask) seen.current = true;
-  const gone = !ask && seen.current;
+  const gone = !ask && seen.current && !resumed;
   useEffect(() => {
-    if (gone) onClose();
-  }, [gone, onClose]);
-  const close = useRef(onClose);
-  close.current = onClose;
+    if (gone) done();
+  }, [gone, done]);
+  const close = useRef(done);
+  close.current = done;
+  // Reopened with it still off and nothing waiting (the person turned nothing on): an empty sheet would stay.
+  const resumedOff = resumed !== null && resumedOn === false;
   useEffect(() => {
+    if (!resumedRead || (resumed && !resumedOff)) return;
     const late = setTimeout(() => {
       if (!seen.current) close.current();
     }, ASK_LATE_MS);
     return () => clearTimeout(late);
-  }, []);
-  if (!ask) return null;
+  }, [resumedRead, resumed, resumedOff]);
+  const art = <ComputerPortrait kind={host.platform} state="online" size={48} />;
+  const waiting = ask && !(resumed && resumedOn && ask.need.permission === resumed.permission);
+  if (!waiting) {
+    if (!resumed || !resumedOn) return null;
+    const permission = t(`devices.permission.names.${resumed.permission}`);
+    return (
+      <Sheet
+        screen="permissionOn"
+        size="sm"
+        art={art}
+        title={t("desktop.permissionAsk.onTitle", { permission })}
+        lead={
+          resumed.agent ? t("desktop.permissionAsk.goesOn", { agent: resumed.agent }) : t("desktop.permissionAsk.goOn")
+        }
+        acts={
+          <Button variant="primary" onClick={done}>
+            {t("desktop.permissionAsk.ok")}
+          </Button>
+        }
+      />
+    );
+  }
   const p = ask.need.permission;
   const permission = t(`devices.permission.names.${p}`);
-  const trigger = ask.need.trigger;
-  const asked = !trigger
-    ? null
-    : withCommand(
-        ask.agent
-          ? t("devices.permission.askedBy", { agent: ask.agent, trigger: COMMAND })
-          : t("devices.permission.asked", { trigger: COMMAND }),
-        trigger,
-      );
-  // Screen Recording and Full Disk Access: the app reads them itself, and macOS applies them once the app opens again.
+  // Screen Recording and Full Disk Access: the app reads them itself. The others: only the person knows.
   const readable = p === "screen" || p === "disk";
+  const allow = () =>
+    run("allow", async () => {
+      if (reopensApp(p)) {
+        await host
+          .setSetupState({ step: "permission", permission: p, ...(ask.agent ? { agent: ask.agent } : {}) })
+          .catch(() => {});
+      }
+      await (p === "screen" ? host.requestScreenAccess() : host.openPrivacy(p)).catch(() => {});
+      setAsked(true);
+    });
+  const iAllowed = !readable && asked;
   return (
     <Sheet
       screen="permissionAsk"
-      art={<ComputerPortrait kind={host.platform} state="online" size={48} />}
+      art={art}
       title={t("desktop.permissionAsk.title", { permission })}
       lead={t(`desktop.permissionAsk.why.${p}`)}
       acts={
         <>
-          <Button disabled={pending !== null} onClick={onClose}>
+          <Button disabled={pending !== null} onClick={done}>
             {t("desktop.permissionAsk.later")}
           </Button>
-          {!readable && (
+          {iAllowed ? (
             <Button
+              variant="primary"
               loading={pending === "done"}
               disabled={pending !== null}
               onClick={() =>
@@ -106,23 +169,39 @@ export function PermissionAskSheet({ onClose }: { onClose: () => void }) {
             >
               {t("desktop.permissionAsk.done")}
             </Button>
+          ) : (
+            <Button
+              variant="primary"
+              loading={pending === "allow"}
+              disabled={pending !== null}
+              onClick={() => void allow()}
+            >
+              {t(p === "screen" ? "desktop.pair.allow" : "desktop.prepare.openSettings")}
+            </Button>
           )}
-          <Button
-            variant="primary"
-            loading={pending === "settings"}
-            disabled={pending !== null}
-            onClick={() => void run("settings", () => host.openPrivacy(p).catch(() => {}))}
-          >
-            {t("desktop.prepare.openSettings")}
-          </Button>
         </>
       }
     >
-      {/* Who asked, what to do in System Settings and, for the ones macOS applies after a restart, what comes then:
-          the body's own lines, so the footer keeps only its buttons. */}
-      {asked && <p className="dk-sh__text">{asked}</p>}
-      <p className="dk-sh__text">{t("desktop.prepare.diskHow")}</p>
-      {readable && <p className="dk-sh__text">{t("desktop.prepare.reopen")}</p>}
+      {/* Who asked and the command macOS refused, then the steps in System Settings: the body's own lines, so the
+          footer keeps only its buttons. */}
+      {(ask.agent || ask.need.trigger) && (
+        <p className="dk-sh__text dk-sh__by">
+          {ask.agent && <span>{t("desktop.permissionAsk.by", { agent: ask.agent })}</span>}
+          {ask.need.trigger && <code className="dk-sh__code">{ask.need.trigger}</code>}
+        </p>
+      )}
+      <Disclosure summary={t("desktop.permissionAsk.how")} className="dk-sh__how">
+        <ol className="dk-steps-list">
+          {allowSteps(p, system).map((s) => (
+            <li key={s.step}>
+              {t(
+                `desktop.permissionAsk.steps.${s.step}`,
+                s.pane ? { pane: t(`desktop.permissionAsk.panes.${s.pane}`) } : {},
+              )}
+            </li>
+          ))}
+        </ol>
+      </Disclosure>
     </Sheet>
   );
 }

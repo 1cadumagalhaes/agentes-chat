@@ -173,6 +173,18 @@
   -webkit-user-select: text;
   user-select: text;
 }
+/* The permission sheet: who asked, then the command beside it, wrapping as one line of the body. */
+.dk-sh__by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+/* "How to allow it": the steps in System Settings, closed until asked, in the body's text size. */
+.dk-sh__how {
+  font-size: 13px;
+  line-height: 18px;
+}
 
 /*
  * The footer, the card's last row: a note on the left, the buttons on the right, 8 apart. The note stays beside them
