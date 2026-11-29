@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { ApiClient } from "../api/client";
 import type { ClientVitalsReport } from "../api/types";
+import { untilStarted } from "./busy-retry";
 
 /**
  * How fast an app runs where people use it, reported to its server (`POST /api/app/client-vitals`, summed up into the
@@ -117,9 +118,12 @@ export function createVitals(host: VitalsHost) {
    * return from the background, a first report once the app is in use, and one after each return. Returns the stop.
    */
   const start = (api: ApiClient, queryClient: QueryClient): (() => void) => {
-    // An older server has no such route: its 404 is dropped like any other failure.
-    const post = (report: Omit<VitalsReport, "platform">) =>
-      void api.system.reportVitals?.({ platform: host.platform, ...report }).catch(() => undefined);
+    // An older server has no such route: its 404 is dropped like any other failure. A server still starting (the
+    // desktop app's own, ADR 0060 §2) gets it once it started: the opening it measures is the one that didn't wait.
+    const post = (report: Omit<VitalsReport, "platform">) => {
+      const sent = untilStarted(async () => api.system.reportVitals?.({ platform: host.platform, ...report }));
+      void sent.catch(() => undefined);
+    };
     const send = (report: Omit<VitalsReport, "platform">) => {
       if (!host.own) return post(report);
       void host

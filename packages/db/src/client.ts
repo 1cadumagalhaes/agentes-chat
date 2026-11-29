@@ -5,7 +5,7 @@ import type { PgDatabase, PgDialect, PgQueryResultHKT, PgSession } from "drizzle
 import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import { assertMigrationsMatch } from "./migration-guard";
+import { appliedMigrations, checkMigrations, knownMigrations, MigrationMismatchError } from "./migration-guard";
 import { openPglite, pgliteFolder } from "./pglite";
 import * as schema from "./schema";
 import { tracingLogger, trackTransactions } from "./trace";
@@ -51,12 +51,12 @@ export interface DatabaseHandle {
   listenClient: (() => postgres.Sql) | null;
   /**
    * Applies pending migrations, after checking that the applied ones are
-   * exactly this build's (`assertMigrationsMatch`). Processes booting
-   * together (the app and its workers) take turns on an advisory lock
-   * (`MIGRATIONS_LOCK`): drizzle's migrator takes none, and two of them
-   * would both apply, and both record, a migration with no DDL.
+   * exactly this build's (`migratePending`), and says how many it applied.
+   * Processes booting together (the app and its workers) take turns on an
+   * advisory lock (`MIGRATIONS_LOCK`): drizzle's migrator takes none, and two
+   * of them would both apply, and both record, a migration with no DDL.
    */
-  migrate: () => Promise<void>;
+  migrate: () => Promise<number>;
   /** Cheap connectivity check for health endpoints. */
   ping: () => Promise<void>;
   close: () => Promise<void>;
@@ -76,11 +76,17 @@ const CONCURRENT_INDEX = /^\s*(?:create(?:\s+unique)?|drop)\s+index\s+concurrent
  * holds them until its transaction commits). Nothing undoes such a migration when a statement of it fails: it is left
  * unrecorded and runs whole again, so each of its statements has to stand being run twice, and a concurrent build
  * that failed leaves an invalid index under its name, which only a DROP before the CREATE clears.
+ * `files`: the folder as `readMigrationFiles` read it already (`migratePending`).
  */
-export async function migrateInSteps(db: unknown, folder: string, upTo?: number) {
+export async function migrateInSteps(
+  db: unknown,
+  folder: string,
+  upTo?: number,
+  files: ReturnType<typeof readMigrationFiles> = readMigrationFiles({ migrationsFolder: folder }),
+) {
   // Both of Drizzle's Postgres migrators are `dialect.migrate(readMigrationFiles(config), session, config)`.
   const { dialect, session } = db as { dialect: PgDialect; session: PgSession };
-  const all = readMigrationFiles({ migrationsFolder: folder }).slice(0, upTo);
+  const all = files.slice(0, upTo);
   // Drizzle's migrate with its transaction taken away: each statement, then the migration's record, commits alone.
   const outside = Object.create(session, { transaction: { value: (run: (tx: PgSession) => unknown) => run(session) } });
   const alone = (i: number) => all[i]?.sql.some((s) => CONCURRENT_INDEX.test(s)) ?? false;
@@ -91,6 +97,23 @@ export async function migrateInSteps(db: unknown, folder: string, upTo?: number)
   for (const end of [...ends, all.length]) {
     await dialect.migrate(all.slice(0, end), alone(end - 1) ? outside : session, { migrationsFolder: folder });
   }
+}
+
+/**
+ * Brings the database to this build's migrations, reading and hashing the files once: refused before anything runs
+ * when the applied ones aren't exactly this build's (`checkMigrations`, `MigrationMismatchError`), and done right there
+ * when every one is applied already, as on each start of a version after its first: no step, query or transaction of
+ * the migrator. How many it applied.
+ */
+export async function migratePending(db: Database, folder: string): Promise<number> {
+  const files = readMigrationFiles({ migrationsFolder: folder });
+  const applied = await appliedMigrations(db);
+  const problem = checkMigrations(applied, knownMigrations(folder, files));
+  if (problem) throw new MigrationMismatchError(problem);
+  // The applied ones are this build's first ones, dated alike: Drizzle would run none of the files.
+  if (applied.length >= files.length) return 0;
+  await migrateInSteps(db, folder, undefined, files);
+  return files.length - applied.length;
 }
 
 /** The advisory lock every process takes around its migrations (`DatabaseHandle.migrate`). */
@@ -143,11 +166,11 @@ export function createDatabase(options: DatabaseOptions): DatabaseHandle {
         // build the same way (SELF_HOSTING.md, Upgrades).
         while (!(await lock`select pg_try_advisory_lock(${MIGRATIONS_LOCK}::bigint) as ok`)[0]?.ok)
           await Bun.sleep(500);
-        await assertMigrationsMatch(db as unknown as Database, migrationsFolder);
-        await migrateInSteps(db, migrationsFolder);
+        const applied = await migratePending(db as unknown as Database, migrationsFolder);
         const [unlocked] = await lock`select pg_advisory_unlock(${MIGRATIONS_LOCK}::bigint) as ok`;
         // Not held any more: the lock's session ended on the way, and another process may have migrated meanwhile.
         if (!unlocked?.ok) throw new Error("the migrations lock was lost while migrating");
+        return applied;
       } finally {
         // Closing the session releases the lock too, when the migrations failed.
         await lock.end({ timeout: 5 });
@@ -179,8 +202,7 @@ function createPgliteDatabase(folder: string): DatabaseHandle {
     listenClient: null,
     migrate: async () => {
       await ready;
-      await assertMigrationsMatch(db as unknown as Database, migrationsFolder);
-      await migrateInSteps(db, migrationsFolder);
+      return migratePending(db as unknown as Database, migrationsFolder);
     },
     ping: async () => {
       await ready;

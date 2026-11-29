@@ -114,6 +114,7 @@ import { trustPeer } from "./http/client-ip";
 import { checkHumanCheckAtBoot, createHumanCheck } from "./http/human-check";
 import { loopbackCookies, withLoopbackCookies } from "./http/loopback-cookies";
 import { nativeHostGuard } from "./http/native-hosts";
+import { createStartingApp, isUpgrade, type StartingInfo, type StartingStep, waitForReady } from "./http/starting";
 import { watchLoad } from "./load-shed";
 import { createLogger, type Logger } from "./logger";
 import { OPERATOR_API_PREFIX, serveOperatorApi } from "./operator/app";
@@ -122,7 +123,7 @@ import { apnsKeyGaps, directPushSenders, phonePushMode, relayServeSender } from 
 import { createLiveSockets } from "./realtime/live";
 import { createMachineSockets } from "./realtime/machines";
 import { createStreamSockets } from "./realtime/streams";
-import { createRealtime, type SocketData } from "./realtime/ws";
+import { createRealtime, SOCKET_OPTIONS, type SocketData } from "./realtime/ws";
 import { takeRouteTimes } from "./route-times";
 import type { AppDeps } from "./routes/app/context";
 import { workerHealth } from "./routes/health";
@@ -154,6 +155,15 @@ export interface StartOptions {
    * an address of the person's own leads here before it becomes `PUBLIC_URL` (ADR 0265 §4).
    */
   ownHostsOnly?: boolean;
+  /**
+   * Listen as soon as the settings are read, before the database (native mode, ADR 0060 §2): until the boot is done it
+   * serves the web app's files and answers everything else with "starting" (`http/starting.ts`), so the desktop app's
+   * window paints the conversations saved on this computer while the database opens and migrates. `/api/health` says
+   * 200 only once the server is ready, as without it. Never a worker's (it answers its health check alone).
+   */
+  listenEarly?: boolean;
+  /** Runs once the server listens: with `listenEarly` before it is ready (`/api/health` says when it is). */
+  onListening?: () => void;
 }
 
 /**
@@ -199,8 +209,10 @@ export async function startServer(options: StartOptions) {
     runtime: { name: "bun", version: Bun.version },
   });
   const log = createLogger(config.LOG_LEVEL, errors, config.LOG_FORMAT);
+  // What a boot that fails undoes before it is reported (the listener a native server opened early).
+  const undo: (() => void)[] = [];
   try {
-    const started = await boot(options, config, log, release, errors);
+    const started = await boot(options, config, log, release, errors, undo);
     // Once it serves: a boot's own long steps (migrations, the built-in database's start) aren't what it is for.
     startFreezeWatch(
       {
@@ -214,6 +226,7 @@ export async function startServer(options: StartOptions) {
     );
     return started;
   } catch (error) {
+    for (const step of undo) step();
     log.error("startup failed", { error, unhandled: true });
     await log.flush(EXIT_FLUSH_MS);
     throw error;
@@ -222,12 +235,14 @@ export async function startServer(options: StartOptions) {
 
 /** Everything of the boot after the config, so `startServer` can report what fails in it. */
 async function boot(
-  { edition, modules = [], ownHostsOnly = false }: StartOptions,
+  { edition, modules = [], ownHostsOnly = false, listenEarly = false, onListening }: StartOptions,
   config: Config,
   log: Logger,
   release: string,
   errors: ErrorReporter,
+  undo: (() => void)[],
 ) {
+  const clock = bootClock();
   log.info("starting agentes.chat", { version: release, edition, config: redactConfig(config) });
   log.info(
     "error reports",
@@ -245,12 +260,50 @@ async function boot(
     );
   }
 
+  // A worker (`SERVER_ROLE=worker`) runs jobs only: no app, API, sockets or usage report, its health check alone. Its
+  // runs reach computers through the process that holds their socket (`machine_rpc`).
+  const worker = config.SERVER_ROLE === "worker";
+  const webDir = resolve(config.WEB_DIR);
+  const webFiles = existsSync(webDir) ? webDir : undefined;
+  // Native mode (ADR 0265 §5): its own names only, the loopback origin served as itself, and that origin's sign-in
+  // cookies named per port, for WebSocket upgrades and data sockets too.
+  const addresses = { port: config.PORT, publicUrl: config.PUBLIC_URL };
+  const ownHostAnswer = ownHostsOnly ? nativeHostGuard(addresses) : () => null;
+  // Where the boot is, for `/api/health` while a native server starts.
+  let step: StartingStep = "database";
+  const early =
+    listenEarly && !worker
+      ? listenWhileStarting(config, log, ownHostAnswer, webFiles, {
+          version: config.APP_VERSION ?? version,
+          edition: isAgentesCloud(config.PUBLIC_URL) ? "cloud" : edition,
+          modules: modules.map((m) => m.name),
+          step: () => step,
+        })
+      : null;
+  if (early) {
+    undo.push(early.failed);
+    log.info("listening", { url: `http://${config.HOST}:${config.PORT}`, ready: false });
+    clock.mark("listen");
+    onListening?.();
+  }
+  // Off the database's path, beside it: the email pictures' host lookup (DNS, for a public address) and resvg's
+  // WebAssembly. Each is awaited where the boot needs it; a rejection meanwhile isn't left unhandled.
+  const emailArtReady = emailArtFor(config.PUBLIC_URL, webFiles, config.EMAIL_ART);
+  emailArtReady.catch(() => undefined);
+  const svgReady = enableSvgRasterizer();
+
   const database = createDatabase({
     url: config.DATABASE_URL,
     poolMax: config.DATABASE_POOL_MAX,
     applicationName: `agentes:${config.SERVER_ROLE}:${hostname()}`,
   });
+  // The built-in database opens before it migrates, each its own step in `/api/health` while it starts.
+  if (early) await database.ping();
+  clock.mark("database");
+  step = "migrations";
   await prepareDatabase(database, log, config.RUN_MIGRATIONS_ON_BOOT);
+  clock.mark("migrations");
+  step = "services";
   // Best effort: a replica that boots before the migrations ran (RUN_MIGRATIONS_ON_BOOT=false) still starts.
   await retireHostTokens(database.db, config.HOST_COMPUTER_TOKEN).then(
     (retired) =>
@@ -449,8 +502,7 @@ async function boot(
     const adopted = await adoptRestoredOperatorEvents(database.db);
     if (adopted > 0) log.info("operator events from a restored dump moved to the front of the feed", { adopted });
   }
-  const webDir = resolve(config.WEB_DIR);
-  const emailArt = await emailArtFor(config.PUBLIC_URL, existsSync(webDir) ? webDir : undefined, config.EMAIL_ART);
+  const emailArt = await emailArtReady;
   const because = {
     attach: "EMAIL_ART=attach",
     blocked: "PUBLIC_URL's host is private",
@@ -482,10 +534,9 @@ async function boot(
     log,
     errors,
   });
-  // The saved Jev key, before anything calls Jev (vision reads it synchronously); the saved GitHub App likewise.
-  await engine.jevKey.ready();
-  await engine.githubApp.ready();
-  await engine.speech.ready();
+  // The saved Jev key, before anything calls Jev (vision reads it synchronously); the saved GitHub App and voice
+  // settings likewise. Each reads its own row.
+  await Promise.all([engine.jevKey.ready(), engine.githubApp.ready(), engine.speech.ready()]);
   // Set up here before: the helper again, without waiting for it.
   void engine.speechLocal?.resume();
   log.info("voice messages", { engines: engine.speech.chain().map((e) => e.id) });
@@ -584,9 +635,6 @@ async function boot(
       },
     },
   ];
-  // A worker (`SERVER_ROLE=worker`) runs jobs only: no app, API, sockets or usage report, its health check alone. Its
-  // runs reach computers through the process that holds their socket (`machine_rpc`).
-  const worker = config.SERVER_ROLE === "worker";
   const slots = { quick: config.OUTBOX_QUICK_SLOTS, long: config.OUTBOX_MAX_IN_FLIGHT - config.OUTBOX_QUICK_SLOTS };
   const memoryBytes = memoryBudget({
     limitBytes: process.constrainedMemory() || totalmem(),
@@ -621,7 +669,7 @@ async function boot(
   setFontsDir(config.FONTS_DIR ? resolve(config.FONTS_DIR) : null);
   if (config.FONTS_DIR && !hasFontFiles()) log.warn("fonts", { dir: config.FONTS_DIR, found: false });
   // SVG pictures drawn as PNGs for exports and models (ADR 0196 §8); without it they are left out of those.
-  if (!(await enableSvgRasterizer())) log.warn("svg pictures", { drawn: false, because: "resvg didn't load" });
+  if (!(await svgReady)) log.warn("svg pictures", { drawn: false, because: "resvg didn't load" });
   const workers = startWorkers({
     db: database.db,
     handlers: engine.handlers,
@@ -711,9 +759,9 @@ async function boot(
     services,
     log,
     pingDatabase: database.ping,
-    webDir: existsSync(webDir) ? webDir : undefined,
+    webDir: webFiles,
   });
-  if (!worker && !existsSync(webDir)) log.warn("web app not found; serving API only", { webDir });
+  if (!worker && !webFiles) log.warn("web app not found; serving API only", { webDir });
 
   // Live files' sockets (ADR 0196 §3): one per open spreadsheet, presentation or canvas.
   const liveSockets = createLiveSockets({
@@ -740,12 +788,12 @@ async function boot(
     onTyping: engine.warmWhileTyping,
     onIntent: engine.noteWakeIntent,
   });
-  // Native mode (ADR 0265 §5): its own names only, the loopback origin served as itself, and that origin's sign-in
-  // cookies named per port, for WebSocket upgrades and data sockets too.
-  const addresses = { port: config.PORT, publicUrl: config.PUBLIC_URL };
-  const ownHostAnswer = ownHostsOnly ? nativeHostGuard(addresses) : () => null;
   const serveApp = (req: Request, srv: Bun.Server<SocketData>) => realtime.fetch(req, srv, (r) => app.fetch(r));
   const serveHere = ownHostsOnly ? withLoopbackCookies(loopbackCookies(addresses), serveApp) : serveApp;
+  const answer = (req: Request, srv: Bun.Server<SocketData>) => {
+    trustPeer(req.headers, srv.requestIP(req)?.address, config.TRUSTED_PROXIES);
+    return ownHostAnswer(req) ?? serveHere(req, srv);
+  };
   // A worker answers its health check alone: the image's check reads it, and a deploy waits for it.
   const server = worker
     ? Bun.serve({
@@ -759,26 +807,28 @@ async function boot(
           draining: () => stopping,
         }),
       })
-    : Bun.serve<SocketData>({
-        hostname: config.HOST,
-        port: config.PORT,
-        // Bun's default (10 s) cuts a request still waiting on its answer: opening a site in an agent's
-        // browser waits for the page, and a closed browser starts first (up to 90 s on the computer).
-        idleTimeout: 120,
-        fetch: (req, srv) => {
-          trustPeer(req.headers, srv.requestIP(req)?.address, config.TRUSTED_PROXIES);
-          return ownHostAnswer(req) ?? serveHere(req, srv);
-        },
-        websocket: realtime.websocket,
-        // What the HTTP app doesn't answer itself: a WebSocket upgrade that failed before the socket opened.
-        error(error) {
-          log.error("request failed", { error, stack: error.stack });
-          return new Response("Something went wrong on our side\n", { status: 500 });
-        },
-      });
-  log.info(worker ? "running jobs only, answering /api/health alone (SERVER_ROLE=worker)" : "listening", {
-    url: `http://${config.HOST}:${config.PORT}`,
-  });
+    : early
+      ? early.ready(answer, realtime.websocket)
+      : Bun.serve<SocketData>({
+          hostname: config.HOST,
+          port: config.PORT,
+          // Bun's default (10 s) cuts a request still waiting on its answer: opening a site in an agent's
+          // browser waits for the page, and a closed browser starts first (up to 90 s on the computer).
+          idleTimeout: 120,
+          fetch: answer,
+          websocket: realtime.websocket,
+          error: requestFailed(log),
+        });
+  clock.mark("services");
+  if (early) log.info("ready", { url: `http://${config.HOST}:${config.PORT}` });
+  else {
+    log.info(worker ? "running jobs only, answering /api/health alone (SERVER_ROLE=worker)" : "listening", {
+      url: `http://${config.HOST}:${config.PORT}`,
+    });
+    onListening?.();
+  }
+  // Where the start went, step by step (milliseconds; `sinceProcess` counts the program's own loading too).
+  log.info("boot steps", clock.done());
   const eventLoopLag = watchEventLoopLag(log);
   const processHealth = watchProcessHealth({
     db: database.db,
@@ -897,16 +947,110 @@ async function boot(
   return { server, config };
 }
 
+/** How the HTTP listener answers a request: a response, or nothing once it became a WebSocket. */
+type Answer = (req: Request, srv: Bun.Server<SocketData>) => Response | undefined | Promise<Response | undefined>;
+
+/** What the HTTP app doesn't answer itself: a WebSocket upgrade that failed before the socket opened. */
+const requestFailed = (log: Logger) => (error: Error) => {
+  log.error("request failed", { error, stack: error.stack });
+  return new Response("Something went wrong on our side\n", { status: 500 });
+};
+
+/**
+ * A native server's listener from before it is ready (`listenEarly`, ADR 0060 §2): the starting app answers
+ * (`http/starting.ts`) and WebSocket upgrades wait for the boot, until `ready` hands every request and socket to the
+ * app. Bun takes the sockets' settings once, here; their handlers are the realtime's from `ready` on, and no socket
+ * opens before it (an upgrade is only ever the app's to accept). The native host guard answers from the start.
+ */
+function listenWhileStarting(
+  config: Config,
+  log: Logger,
+  ownHostAnswer: (req: Request) => Response | null,
+  webDir: string | undefined,
+  info: StartingInfo,
+) {
+  const starting = createStartingApp(info, { webDir, publicUrl: config.PUBLIC_URL });
+  let answer: Answer | null = null;
+  let sockets: Bun.WebSocketHandler<SocketData> | null = null;
+  const settle: { resolve?: () => void; reject?: (error: Error) => void } = {};
+  const up = new Promise<void>((resolve, reject) => Object.assign(settle, { resolve, reject }));
+  // Rejected only when the boot fails, which nothing else waits on.
+  up.catch(() => undefined);
+  const server = Bun.serve<SocketData>({
+    hostname: config.HOST,
+    port: config.PORT,
+    // As the app's (`boot`): a request may wait long on its answer.
+    idleTimeout: 120,
+    fetch: (req, srv) => {
+      if (answer) return answer(req, srv);
+      trustPeer(req.headers, srv.requestIP(req)?.address, config.TRUSTED_PROXIES);
+      const own = ownHostAnswer(req);
+      if (own) return own;
+      // The live connection opens the moment the server is ready, not after its reconnect backoff.
+      if (isUpgrade(req)) {
+        return waitForReady(up).then((ready) => (ready && answer ? answer(req, srv) : starting.fetch(req)));
+      }
+      return starting.fetch(req);
+    },
+    websocket: {
+      ...SOCKET_OPTIONS,
+      open: (ws) => sockets?.open?.(ws),
+      message: (ws, message) => sockets?.message(ws, message),
+      close: (ws, code, reason) => sockets?.close?.(ws, code, reason),
+      drain: (ws) => sockets?.drain?.(ws),
+    },
+    error: requestFailed(log),
+  });
+  return {
+    /** The app answers from now on: the server is ready. */
+    ready(next: Answer, websocket: Bun.WebSocketHandler<SocketData>) {
+      answer = next;
+      sockets = websocket;
+      settle.resolve?.();
+      return server;
+    },
+    /** The boot failed: waiting upgrades get their 503, and the port is free again. */
+    failed() {
+      settle.reject?.(new Error("the server didn't start"));
+      void server.stop(true);
+    },
+  };
+}
+
+/**
+ * How long each step of the boot took, for one log line once it serves (`boot steps`): where a slow start goes.
+ * `sinceProcess`: since the program started, its own loading (the bundle, before `startServer`) included.
+ */
+function bootClock() {
+  const began = performance.now();
+  let last = began;
+  const steps: Record<string, number> = { beforeBoot: Math.round(began) };
+  return {
+    mark(name: string) {
+      const now = performance.now();
+      steps[name] = Math.round(now - last);
+      last = now;
+    },
+    done: () => {
+      const now = performance.now();
+      return { ...steps, total: Math.round(now - began), sinceProcess: Math.round(now) };
+    },
+  };
+}
+
 /**
  * The database steps of boot, shared with `main.ts migrate`: pending
  * migrations (unless `migrate` is false), then the upcoming `messages`
  * partitions. Exits 1 when the database's migrations don't match this build.
+ * A database that has every migration already runs none of their steps
+ * (`migratePending`): each start of a version after its first.
  */
 export async function prepareDatabase(database: DatabaseHandle, log: Logger, migrate = true) {
   if (migrate) {
     log.info("applying database migrations");
     try {
-      await database.migrate();
+      const applied = await database.migrate();
+      log.info(applied > 0 ? "database migrations applied" : "database up to date", { applied });
     } catch (error) {
       if (error instanceof MigrationMismatchError) {
         // Never re-run or skip a changed migration against a real database.

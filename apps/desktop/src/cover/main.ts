@@ -67,8 +67,13 @@ document.documentElement.lang = systemLocale();
 let shownAt = performance.now();
 /** The site couldn't be reached: the sky calms down and the agent closes its eyes. */
 let unreachable = false;
-/** The server here wasn't up: once it answers, the page loads again. */
+/** The server here wasn't up: once it answers, Rust loads the page again (cover.rs `server_here_ready`). */
 let hereWaiting = false;
+/**
+ * The server here listens while it starts (`listening`): Rust loaded the page from it (cover.rs
+ * `server_here_listening`), and the stuck page's waits count from then.
+ */
+let pageOnItsWay = false;
 /** Since when the cover sees the server here starting or updating. */
 let waitSince: { state: "starting" | "migrating"; at: number } | null = null;
 /** How many of the stuck page's steps were taken in this showing (`stuck.ts`). */
@@ -200,6 +205,7 @@ function shown() {
   unreachable = false;
   waitSince = null;
   stuckSteps = 0;
+  pageOnItsWay = false;
   tooOld = null;
   title(null);
   say("");
@@ -446,17 +452,24 @@ async function check() {
   if (here && overHere) {
     const state = coverHere(here, server);
     if (state) {
-      hereWaiting = true;
+      // Starting, and its own child listens already: its page is on its way, and lifts the cover once it painted.
+      const loading = (state === "starting" || state === "migrating") && here.listening === true;
+      if (loading && !pageOnItsWay) {
+        pageOnItsWay = true;
+        shownAt = performance.now();
+        stuckSteps = 0;
+      }
+      hereWaiting = !loading;
       unreachable = state === "stopped" || state === "failing";
       const other = state === "stopped" ? await otherServer(here) : null;
       showHere(state, here, other);
       return;
     }
     if (hereWaiting) {
-      // Up now: the page loads again; the cover stays until it painted.
+      // Up now: Rust loads the page again (cover.rs `server_here_ready`), once: asking for it here too would load it
+      // twice. The cover stays until it painted, and the stuck page's waits count from now.
       hereWaiting = false;
       shown();
-      void invoke("cover_retry").catch(() => {});
       return;
     }
   }

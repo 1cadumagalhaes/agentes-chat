@@ -13,6 +13,7 @@ import {
   meQuery,
   outbox,
 } from "@agenteschat/client";
+import { untilStarted } from "@agenteschat/client/lib/busy-retry";
 import { ErrorBoundary } from "@agenteschat/client/lib/error-boundary";
 import { errorText } from "@agenteschat/client/lib/errors";
 import { holdSkies, installTitleTips, trackInput, watchSight } from "@agenteschat/ui";
@@ -76,12 +77,14 @@ catchEarlyErrors();
 tolerateForeignDomEdits();
 dropKeylessKeyEvents();
 const api = createApiClient();
-const authConfig = api.account.authConfig();
+// A server still starting (the desktop app's own, ADR 0060 §2) answers these once it started (`untilStarted`): the
+// page paints from the snapshot meanwhile, and nothing reads the wait as a failure (signed out, Cloud, no reports).
+const authConfig = untilStarted(() => api.account.authConfig());
 // The session and the server's facts are asked now, beside the language's file, instead of after it, the snapshot
 // and the first route: each answer is a round trip the opening no longer waits for in turn. Not while the desktop app
 // moves this window to the account its address names (below): `me` is asked once that move is done.
-const earlyMe = accountInLink(window.location.search) && inDesktopApp() ? null : api.account.me();
-const earlyInstance = api.system.instance();
+const earlyMe = accountInLink(window.location.search) && inDesktopApp() ? null : untilStarted(() => api.account.me());
+const earlyInstance = untilStarted(() => api.system.instance());
 // Handled here too: a failure before the cache takes them (offline) is the queries' to show, not an unhandled error.
 earlyMe?.catch(() => undefined);
 earlyInstance.catch(() => undefined);
@@ -277,7 +280,9 @@ if (asAccount) {
   window.history.replaceState(window.history.state, "", withoutAccount(pathname, search, hash));
 }
 const arrived =
-  asAccount && inDesktopApp() ? api.account.switchDeviceAccount(asAccount).catch(() => {}) : Promise.resolve();
+  asAccount && inDesktopApp()
+    ? untilStarted(() => api.account.switchDeviceAccount(asAccount)).catch(() => {})
+    : Promise.resolve();
 const restored = arrived
   .then(() => (accountMoved || asAccount ? snapshotStore.remove().then(() => false) : snapshot.restore()))
   .catch(() => false)

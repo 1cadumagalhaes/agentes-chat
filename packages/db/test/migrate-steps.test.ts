@@ -4,7 +4,7 @@ import { vector } from "@electric-sql/pglite-pgvector";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
-import { migrateInSteps, migrationsFolder } from "../src/client";
+import { type Database, migrateInSteps, migratePending, migrationsFolder } from "../src/client";
 
 const migrations = readMigrationFiles({ migrationsFolder });
 /** 0215 adds channel_kind's `task`, and 0229 uses it: a server from before 0215 meets both in one update. */
@@ -28,7 +28,10 @@ test("a database several versions behind migrates in one go, enum values added a
   try {
     await migrateInSteps(db, migrationsFolder, beforeTask);
     expect(await refusal(db)).toContain('unsafe use of new value "task"');
-    await migrateInSteps(db, migrationsFolder);
+    // The rest, as a boot applies it (`migratePending`, in steps): what was pending; then, every start after, nothing.
+    const boot = db as unknown as Database;
+    expect(await migratePending(boot, migrationsFolder)).toBe(migrations.length - beforeTask);
+    expect(await migratePending(boot, migrationsFolder)).toBe(0);
     const { rows } = await pg.query<{ n: number }>("select count(*)::int as n from drizzle.__drizzle_migrations");
     expect(rows[0]?.n).toBe(migrations.length);
   } finally {

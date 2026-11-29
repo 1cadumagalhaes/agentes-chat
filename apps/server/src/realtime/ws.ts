@@ -361,6 +361,19 @@ export async function currentSubscriptions(
   return new Set(rows.map((row) => row.id));
 }
 
+/**
+ * The server's WebSocket settings, which Bun takes once, when it starts listening: here, and in `startServer` for a
+ * native server, which listens before the realtime exists (`listenEarly`).
+ */
+export const SOCKET_OPTIONS = {
+  // Runners send files inline (up to MAX_FRAME_BYTES); browser frames are still capped at 4096 by `parseClientFrame`.
+  maxPayloadLength: MAX_FRAME_BYTES,
+  // The heartbeat: Bun pings a socket that went quiet and closes one that answered nothing for this long, so a
+  // tab gone without a goodbye (a sleeping laptop, a dropped network) doesn't hold its socket.
+  idleTimeout: 120,
+  sendPings: true,
+} as const;
+
 export function createRealtime(deps: RealtimeDeps) {
   const origins = allowedOrigins(deps.config);
   const sendText = (ws: BrowserSocket, text: string): void => {
@@ -896,12 +909,7 @@ export function createRealtime(deps: RealtimeDeps) {
     },
 
     websocket: {
-      // Runners send files inline (up to MAX_FRAME_BYTES); browser frames are still capped at 4096 by `parseClientFrame`.
-      maxPayloadLength: MAX_FRAME_BYTES,
-      // The heartbeat: Bun pings a socket that went quiet and closes one that answered nothing for this long, so a
-      // tab gone without a goodbye (a sleeping laptop, a dropped network) doesn't hold its socket.
-      idleTimeout: 120,
-      sendPings: true,
+      ...SOCKET_OPTIONS,
       async open(socket: Bun.ServerWebSocket<SocketData>) {
         if (isFrames(socket)) return frameSocket.open(socket);
         if (isMachine(socket)) return deps.machines?.open(socket);

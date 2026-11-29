@@ -56,6 +56,10 @@ describe("a request that got no answer", () => {
     }
     // The server's own 503 says why (a computer that can't take it now).
     expect(noAnswer(new ApiError(503, "machine.target_offline", "That computer is offline"))).toBe(false);
+    // A server still starting (ADR 0060 §2) is back in a moment: a message waits for it, as for a restart.
+    const starting = new ApiError(503, "server_starting", "agentes.chat is starting. Try again in a moment.");
+    expect(noAnswer(starting)).toBe(true);
+    expect(sendWaits(starting)).toBe(true);
     expect(noAnswer(new ApiError(500, "internal_error", "Something went wrong on our side"))).toBe(false);
     expect(noAnswer(new ApiError(404, "not_found", "Not found"))).toBe(false);
     expect(noAnswer(new TypeError("Cannot read properties of undefined (reading 'id')"))).toBe(false);

@@ -8,11 +8,12 @@
  *   files/           uploaded files (FILES_DIR)
  *   logs/server.log  the log, 5 MB × 3
  *   server.lock      the pid of the one process using the folder
- *   server.json      written once it listens, removed when it stops
+ *   server.json      written once it listens (before it is ready: `/api/health` says 200 then), removed when it stops
  *   backups/         what an upgrade's restore moved aside
  *   db.lock          the database's own lock, held by the process that has it open
  *
- * It listens on 127.0.0.1 only and answers only its own addresses (`ownHostsOnly`).
+ * It listens on 127.0.0.1 only and answers only its own addresses (`ownHostsOnly`). It listens before its database
+ * is open (`listenEarly`): the web app's files load at once, and the rest answers "starting" until it is ready.
  */
 import { randomBytes } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -116,14 +117,30 @@ const ENV_HEADER = `# agentes.chat on this computer, with its database built in 
 # travels with the folder in a backup, and changing it makes them unreadable.
 `;
 
+/**
+ * How long a port check waits for a connection. Whatever listens on loopback takes one at once; Windows retries a
+ * connection to a port nobody listens on and refuses it only after about 2 seconds, which every start paid there.
+ */
+const PORT_CHECK_MS = 300;
+
 /** Whether something already answers on 127.0.0.1:<port>. */
-async function portTaken(port: number): Promise<boolean> {
+async function portTaken(port: number, waitMs = PORT_CHECK_MS): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<boolean>((resolve) => {
+    timer = setTimeout(() => resolve(false), waitMs);
+  });
+  // A connection that comes after the wait is closed all the same.
+  const connected = Bun.connect({ hostname: "127.0.0.1", port, socket: { data() {} } }).then(
+    (socket) => {
+      socket.end();
+      return true;
+    },
+    () => false,
+  );
   try {
-    const socket = await Bun.connect({ hostname: "127.0.0.1", port, socket: { data() {} } });
-    socket.end();
-    return true;
-  } catch {
-    return false;
+    return await Promise.race([connected, late]);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -252,27 +269,37 @@ async function run(dir: string, untilStdinEnds = false): Promise<number> {
   if (Number.isInteger(port) && (await portTaken(port))) {
     return fail(EXIT.port, `Port ${port} is taken on this computer. Set another PORT in ${files.env}.`);
   }
+  // A database of another Postgres major needs its upgrade before anything listens (`openPglite` would refuse it
+  // later): nothing loads a page from a server that can't start.
+  const found = folderVersion(files.db);
+  if (found && found.pgMajor !== PG_MAJOR) {
+    return fail(EXIT.upgrade, new PgMajorMismatchError(files.db, found.pgMajor).message);
+  }
+  // Written once it listens, before the database is open (`listenEarly`): the desktop app loads its window then, and
+  // counts it ready only once `/api/health` answers 200 (ADR 0060 §2).
+  const listening = () => {
+    process.once("exit", () => rmSync(files.ready, { force: true }));
+    writeAtomic(
+      files.ready,
+      `${JSON.stringify({
+        pid: process.pid,
+        version,
+        url: `http://127.0.0.1:${port}`,
+        publicUrl,
+        startedAt: new Date().toISOString(),
+        pglite: PGLITE_VERSION,
+        pgMajor: PG_MAJOR,
+      })}\n`,
+    );
+  };
   try {
-    await startServer({ edition: "selfhost", ownHostsOnly: true });
+    await startServer({ edition: "selfhost", ownHostsOnly: true, listenEarly: true, onListening: listening });
   } catch (error) {
     if (error instanceof PgMajorMismatchError) return fail(EXIT.upgrade, error.message);
     if (error instanceof DatabaseInUseError) return fail(EXIT.locked, error.message);
     if ((error as { code?: string }).code === "EADDRINUSE") return fail(EXIT.port, `Port ${port} is taken.`);
     return fail(EXIT.error, `agentes.chat didn't start: ${error instanceof Error ? error.message : String(error)}`);
   }
-  process.once("exit", () => rmSync(files.ready, { force: true }));
-  writeAtomic(
-    files.ready,
-    `${JSON.stringify({
-      pid: process.pid,
-      version,
-      url: `http://127.0.0.1:${port}`,
-      publicUrl,
-      startedAt: new Date().toISOString(),
-      pglite: PGLITE_VERSION,
-      pgMajor: PG_MAJOR,
-    })}\n`,
-  );
   stdin?.up();
   // Until a signal: startServer stops the server and exits.
   return new Promise<number>(() => {});

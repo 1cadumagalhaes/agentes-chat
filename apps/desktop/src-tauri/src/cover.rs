@@ -43,6 +43,9 @@ struct Shown {
     generation: u64,
     /// The cover's page asked to stay (`cover_hold`): the site's paint doesn't lift it, Show it anyway does.
     held: bool,
+    /// The server here's start (local_server.rs's own number for it) whose page the window already asked for while it
+    /// started (`server_here_listening`): its being ready doesn't load that page again. Cleared once the site painted.
+    sent: Option<u64>,
 }
 
 /// On Linux, Tauri packs a child web view beside the site in the window's GtkBox, never over it (`add_child`'s
@@ -160,6 +163,7 @@ pub fn hide(app: &AppHandle) {
                 return; // shown again meanwhile
             }
             shown.covering = false;
+            shown.sent = None;
             crate::bench::cover_gone();
             let Some(cover) = &cover else { return };
             // Under the lock, so a `show` that comes now is queued after these and is never undone by them (both
@@ -177,23 +181,46 @@ pub fn hide(app: &AppHandle) {
     });
 }
 
-/// The server here answers now at the address the window opens (local_server.rs: it came up, or Tailscale
-/// shares it again). The window opens with the app, before that server is up: its first load was refused and
-/// left nothing to reload, and the cover's own checks then find the server up and wait for a page that never
-/// comes, so while the site hasn't painted, the window asks for it again.
-pub fn server_here_ready(app: &AppHandle) {
-    if !lock(app).covering {
-        return; // the site painted already
-    }
-    let Some(site) = main_window::site(app) else { return };
-    let origin = site.origin().ascii_serialization();
-    if !crate::local_server::is_here(app, &origin) || !crate::local_server::answers_within(app, &origin, Duration::ZERO)
-    {
+/// The server here listens while it starts (local_server.rs, ADR 0060 §2): its web app's files and a "starting" answer
+/// for the rest. While the site hasn't painted, the window asks for it now: its first screen (the conversations saved
+/// on this computer) lifts the cover while the server opens and migrates its database. Its secrets still wait for it to
+/// be ready (`local_server::is_running`). `start`: local_server.rs's number for this start.
+pub fn server_here_listening(app: &AppHandle, start: u64) {
+    if !crate::local_server::listening(app) || crate::local_server::setting_up(app) {
         return;
     }
-    if let Some(page) = app.get_webview(main_window::LABEL) {
-        let _ = page.navigate(site);
+    if load_site_here(app, start) {
+        lock(app).sent = Some(start);
     }
+}
+
+/// The server here answers now at the address the window opens (local_server.rs: it came up). The window opens with
+/// the app, before that server is up: its first load was refused and left nothing to reload, and the cover's own
+/// checks then find the server up and wait for a page that never comes, so while the site hasn't painted, the window
+/// asks for it again; unless it already did as this start began to listen (that page is on its way, and the cover's
+/// stuck-page steps load it again if it never paints).
+pub fn server_here_ready(app: &AppHandle, start: u64) {
+    if lock(app).sent == Some(start) {
+        return;
+    }
+    let Some(site) = main_window::site(app) else { return };
+    if crate::local_server::answers_within(app, &site.origin().ascii_serialization(), Duration::ZERO) {
+        load_site_here(app, start);
+    }
+}
+
+/// Loads the site again while the cover is over it and the site is the server here: whether it did.
+fn load_site_here(app: &AppHandle, start: u64) -> bool {
+    if !lock(app).covering {
+        return false; // the site painted already
+    }
+    let Some(site) = main_window::site(app) else { return false };
+    if !crate::local_server::is_here(app, &site.origin().ascii_serialization()) {
+        return false;
+    }
+    let Some(page) = app.get_webview(main_window::LABEL) else { return false };
+    crate::health::note(app, &format!("the server here answers (start {start}): loading the site"));
+    page.navigate(site).is_ok()
 }
 
 /// The server here can't start while a page of it is on screen: the cover comes back over it (Try again, Copy

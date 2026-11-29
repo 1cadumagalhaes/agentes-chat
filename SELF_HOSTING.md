@@ -671,8 +671,10 @@ here; the phone, the team and the links the site hands out use the address for p
   itself, and stays there until the next version.
 - **Only its own answer counts.** Other programs and accounts on this computer can listen on its port,
   so the app trusts the server only once its own process answers there (it names itself in
-  `~/.agentes/server.json`, which only you can write). Until then nothing of yours goes to that port: not
-  your sign-in, not this computer's token, not your agents' connections (they pause while it is down).
+  `~/.agentes/server.json`, which only you can write). It answers as soon as it starts, before its
+  database is open: the window shows your last screen at once, and the rest follows when it is ready.
+  Until it is ready, nothing else of yours goes to that port: not this computer's token, not your
+  agents' connections (they pause while it is down).
   If something else holds the port when it starts, it moves to a free one. With reach on through
   Tailscale, Tailscale shares it only while it runs.
 - **Agents with Commands on can reach everything on this Mac**, the server's data in `~/.agentes`

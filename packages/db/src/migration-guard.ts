@@ -50,12 +50,17 @@ export function checkMigrations(applied: AppliedMigration[], known: KnownMigrati
   return null;
 }
 
-/** This build's migrations, with drizzle's own hashing (sha256 of the SQL file). */
-export function knownMigrations(migrationsFolder: string): KnownMigration[] {
+/**
+ * This build's migrations, with drizzle's own hashing (sha256 of the SQL file). `files`: the folder as
+ * `readMigrationFiles` read it already, so a boot reads and hashes every file once.
+ */
+export function knownMigrations(
+  migrationsFolder: string,
+  files: { hash: string }[] = readMigrationFiles({ migrationsFolder }),
+): KnownMigration[] {
   const journal = JSON.parse(readFileSync(`${migrationsFolder}/meta/_journal.json`, "utf8")) as {
     entries: { tag: string; when: number }[];
   };
-  const files = readMigrationFiles({ migrationsFolder });
   return journal.entries.map((e, i) => ({ tag: e.tag, when: e.when, hash: files[i]?.hash ?? "" }));
 }
 
