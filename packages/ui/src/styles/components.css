@@ -10129,13 +10129,16 @@ html:not([data-pointer]) .ac-recur__day:focus-visible {
 }
 /* The line under the title with a control at its end (`metaActions`): the words where they'd be under the title alone
    (the row's gap and the control's taller box taken back), the control on the header's end edge, under the title's. */
+/* Baseline, not center: a count that wraps to a second line grows downward and its first line stays where a single
+   line sits beside the control. */
 .ac-pagehead__metaline {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: var(--space-3);
   min-width: 0;
   margin-top: calc(-1 * var(--space-6));
 }
+/* Wraps beside the control rather than ending in "…": the counts are the line's point, and a phone has no hover. */
 .ac-pagehead__metaline > .ac-pagehead__meta {
   flex: 1 1 0;
   margin: 0;

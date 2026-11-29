@@ -202,6 +202,25 @@ describe("Notificações", () => {
     expect(meta?.textContent).toBe("2 não lidas");
   });
 
+  test("what waits on me is under the title from the list alone, when the badge count never comes", async () => {
+    const state = seed([notification({ id: "n-w", kind: "mention", waiting: true, readAt: ago(1) })]);
+    const api = createFakeApi(state);
+    api.notifications.count = () => new Promise(() => {});
+    await renderApp(`/org/${ORG_ID}/notifications`, { api });
+    await settle(8);
+    const meta = document.querySelector(".ib-head .ac-pagehead__metaline > .ac-pagehead__meta");
+    expect(meta?.textContent).toBe("1 coisa esperando você");
+  });
+
+  test("a long count line wraps beside the filter: nothing in it hides behind a hover", async () => {
+    const css = (
+      await Bun.file(new URL("../../../packages/ui/src/styles/components.css", import.meta.url).pathname).text()
+    ).replace(/\/\*[\s\S]*?\*\//g, "");
+    const rule = /\n\.ac-pagehead__metaline > \.ac-pagehead__meta \{([^}]*)\}/.exec(css)?.[1];
+    expect(rule).toBeDefined();
+    expect(rule).not.toMatch(/nowrap|ellipsis|overflow: hidden/);
+  });
+
   test("a compact header: the title and Marcar tudo como lido on one row, the count and the filter on the next", async () => {
     await go();
     const head = document.querySelector(".ib-head") as HTMLElement;
@@ -221,6 +240,27 @@ describe("Notificações", () => {
     // The title row wraps as every page's does (the kit's rule); Marcar tudo como lido stays beside it on a phone.
     expect(css).not.toMatch(/\.ib-head \.ac-pagehead__(row|text|bar) \{/);
     expect(css).toMatch(/\.ib-head \.ac-pagehead__actions \{[^}]*flex-basis: auto;/);
+  });
+
+  test("E on the last unread item: the filter keeps its words beside it, never alone under the title", async () => {
+    const state = seed([
+      notification({ id: "n-a", kind: "mention", updatedAt: ago(5) }),
+      notification({ id: "n-b", kind: "mention", updatedAt: ago(10), readAt: ago(8) }),
+    ]);
+    await renderApp(`/org/${ORG_ID}/notifications`, { api: createFakeApi(state) });
+    await settle(8);
+    const head = document.querySelector(".ib-head") as HTMLElement;
+    const line = () => head.querySelector(".ac-pagehead__metaline") as HTMLElement;
+    expect(line().firstElementChild?.textContent).toBe("1 não lida");
+    await open("n-a");
+    await key(row("n-a"), "e");
+    await settle(4);
+    expect(row("n-a")).toBeNull();
+    expect([...head.children].map((c) => c.className)).toEqual(["ac-pagehead__row", "ac-pagehead__metaline"]);
+    expect(head.querySelector(".ib-readall")).toBeNull();
+    expect(line().firstElementChild?.textContent).toBe("Nada novo por aqui.");
+    expect(line().querySelector(".ac-pagehead__metaacts .ib-filter")?.textContent).toBe("Tudo");
+    (globalThis as { geometrySnapshot?: () => void }).geometrySnapshot?.();
   });
 
   test("another filter keeps the list on screen, dimmed under a running bar, until its notifications land", async () => {
