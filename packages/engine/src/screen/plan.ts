@@ -477,7 +477,8 @@ export async function runPlan(deps: PlanDeps, steps: ScreenStep[]): Promise<Plan
       return;
     }
     const deadline = now() + ms;
-    // What changed since the wait began goes to the judge: on a long page it may be far from the condition's words.
+    // What changed since the judge last looked goes to it: on a long page it may be far from the condition's words.
+    // Since the wait began would keep growing on a busy page and crowd out the lines that answer the condition.
     let since = screen;
     let checked: string | null = null;
     let failures = 0;
@@ -501,6 +502,7 @@ export async function runPlan(deps: PlanDeps, steps: ScreenStep[]): Promise<Plan
             changes,
           );
           checked = digest;
+          since = current;
           if (r.met === true) {
             report.note = `"${until}" is true`;
             return;

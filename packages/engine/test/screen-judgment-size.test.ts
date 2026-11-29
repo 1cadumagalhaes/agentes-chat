@@ -405,6 +405,50 @@ describe("a wait on a long page", () => {
     expect(report.steps[0]?.status).toBe("done");
     expect(judge.calls).toHaveLength(2);
   });
+
+  /** The orders page with `n` lines of a log filling in under it, and the export's status line once it's done. */
+  const logPage = (n: number, done: boolean) =>
+    [
+      ordersPage(),
+      ...Array.from(
+        { length: n },
+        (_, i) => `    - listitem: Sync log ${1000 + i}: shard ${i % 40} copied to cold storage`,
+      ),
+      ...(done ? ["    - status: Export finished, 4,812 rows"] : []),
+    ].join("\n");
+
+  test("on a busy page each look sends what changed since the judge's last one, so the answer isn't crowded out", async () => {
+    let n = 0;
+    const surface: ScreenSurface = {
+      observe: async () => {
+        const k = n++;
+        return look(logPage(k * 120, k >= 5));
+      },
+      perform: async () => ({ ok: true, observation: null }),
+    };
+    const judge = readingJudge("Export finished");
+    const report = await runPlan({ judge, ...ids, scope: "s", surface, now: fakeClock() }, [
+      { do: "wait", until: "the export finished", seconds: 30 },
+    ]);
+    expect(report.steps[0]?.status).toBe("done");
+    const last = (judge.calls.at(-1) as JudgeRequest).state.screen as { what_just_changed?: string };
+    expect(last.what_just_changed).not.toContain("Sync log 1000:");
+  });
+
+  test("many lines added leave room for the lines with the condition's words", async () => {
+    const before = look(ordersPage());
+    const after = look(logPage(400, true));
+    const judge = readingJudge("Export finished");
+    const r = await checkCondition({
+      judge,
+      ...ids,
+      condition: "the export finished",
+      observation: after,
+      changes: diffObservations(before, after),
+    });
+    expect(sentText(judge.calls[0] as JudgeRequest)).toContain("status: Export finished");
+    expect(r.met).toBe(true);
+  });
 });
 
 describe("SCREEN_JUDGMENTS", () => {
