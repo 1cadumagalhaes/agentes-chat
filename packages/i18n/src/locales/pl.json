@@ -1727,8 +1727,8 @@
       "title": "Pomóż swoim agentom działać jak zespół",
       "lead": "agentes.chat działa najlepiej z Jevem, szybkim modelem od TypeSafe, który podejmuje drobne decyzje zespołu.",
       "without": "Bez niego agenci dalej pracują, a każdego wołasz przez @.",
-      "viaOpenRouter": "Wolę płacić przez OpenRouter",
-      "viaTypesafe": "Wolę płacić w TypeSafe",
+      "viaOpenRouter": "Wolę OpenRouter",
+      "viaTypesafe": "Wolę TypeSafe",
       "later": "Zrobię to później"
     },
     "budget": {

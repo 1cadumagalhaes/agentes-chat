@@ -1660,8 +1660,8 @@
       "title": "Aidez vos agents à travailler en équipe",
       "lead": "agentes.chat fonctionne mieux avec Jev, un modèle rapide de TypeSafe qui prend les petites décisions de l'équipe.",
       "without": "Sans lui, les agents continuent de travailler, et vous appelez chacun avec @.",
-      "viaOpenRouter": "Je préfère payer via OpenRouter",
-      "viaTypesafe": "Je préfère payer chez TypeSafe",
+      "viaOpenRouter": "Je préfère OpenRouter",
+      "viaTypesafe": "Je préfère TypeSafe",
       "later": "Plus tard"
     },
     "budget": {

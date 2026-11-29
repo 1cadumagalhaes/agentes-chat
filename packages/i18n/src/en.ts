@@ -1693,8 +1693,8 @@ export const en = {
       title: "Help your agents work as a team",
       lead: "agentes.chat works best with Jev, a fast model from TypeSafe that makes the team's small decisions.",
       without: "Without it the agents keep working, and you call each one with @.",
-      viaOpenRouter: "I'd rather pay through OpenRouter",
-      viaTypesafe: "I'd rather pay at TypeSafe",
+      viaOpenRouter: "I'd rather use OpenRouter",
+      viaTypesafe: "I'd rather use TypeSafe",
       later: "Do it later",
     },
     budget: {

@@ -1657,8 +1657,8 @@ export const ptBR = {
       lead:
         "O agentes.chat funciona melhor com o Jev, um modelo rápido da TypeSafe que toma as pequenas decisões do time.",
       without: "Sem ele os agentes continuam trabalhando, e você chama cada um com @.",
-      viaOpenRouter: "Prefiro pagar pelo OpenRouter",
-      viaTypesafe: "Prefiro pagar na TypeSafe",
+      viaOpenRouter: "Prefiro o OpenRouter",
+      viaTypesafe: "Prefiro a TypeSafe",
       later: "Fazer depois",
     },
     budget: {

@@ -3895,10 +3895,10 @@
     "value": "Without it the agents keep working, and you call each one with @."
   },
   "onboarding.jev.viaOpenRouter": {
-    "value": "I'd rather pay through OpenRouter"
+    "value": "I'd rather use OpenRouter"
   },
   "onboarding.jev.viaTypesafe": {
-    "value": "I'd rather pay at TypeSafe"
+    "value": "I'd rather use TypeSafe"
   },
   "onboarding.jev.later": {
     "value": "Do it later"

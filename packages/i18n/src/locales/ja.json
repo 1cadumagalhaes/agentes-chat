@@ -1526,8 +1526,8 @@
       "title": "エージェントがチームとして働けるようにする",
       "lead": "agentes.chatはJevと組むといちばんよく動きます。JevはTypeSafeの高速なモデルで、チームの小さな判断を引き受けます。",
       "without": "なくてもエージェントは動き続けます。それぞれを@で呼んでください。",
-      "viaOpenRouter": "OpenRouterで支払う",
-      "viaTypesafe": "TypeSafeで支払う",
+      "viaOpenRouter": "OpenRouterを使う",
+      "viaTypesafe": "TypeSafeを使う",
       "later": "あとで"
     },
     "budget": {

@@ -1526,8 +1526,8 @@
       "title": "에이전트가 팀으로 일하도록 도와주세요",
       "lead": "agentes.chat은 Jev와 함께일 때 가장 잘 돌아가요. Jev는 TypeSafe의 빠른 모델로, 팀의 작은 결정을 내려 줘요.",
       "without": "없어도 에이전트는 계속 일해요. 각자를 @로 부르면 돼요.",
-      "viaOpenRouter": "OpenRouter로 결제할게요",
-      "viaTypesafe": "TypeSafe에서 결제할게요",
+      "viaOpenRouter": "OpenRouter를 쓸게요",
+      "viaTypesafe": "TypeSafe를 쓸게요",
       "later": "나중에 할게요"
     },
     "budget": {

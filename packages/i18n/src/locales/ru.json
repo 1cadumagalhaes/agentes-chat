@@ -1728,8 +1728,8 @@
       "title": "Помогите агентам работать как команда",
       "lead": "agentes.chat лучше всего работает с Jev, быстрой моделью от TypeSafe, которая принимает мелкие решения команды.",
       "without": "Без него агенты продолжают работать, а каждого вы зовёте через @.",
-      "viaOpenRouter": "Лучше платить через OpenRouter",
-      "viaTypesafe": "Лучше платить в TypeSafe",
+      "viaOpenRouter": "Лучше OpenRouter",
+      "viaTypesafe": "Лучше TypeSafe",
       "later": "Сделать позже"
     },
     "budget": {
