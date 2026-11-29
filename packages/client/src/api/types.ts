@@ -5459,6 +5459,13 @@ export interface SkillEvent {
   undone: boolean;
 }
 
+/** A change Lodi wrote for a skill, nothing saved: applied with `saveText` on `version`, the one it was written on. */
+export interface SkillProposal {
+  description: string;
+  body: string;
+  version: number;
+}
+
 /** A skill written from a person's words, to read before saving it. */
 export interface SkillDraft {
   name: string;
