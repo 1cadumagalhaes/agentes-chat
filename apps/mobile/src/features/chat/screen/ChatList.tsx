@@ -693,9 +693,12 @@ export function ChatList({
     listPad: ComponentProps<typeof ConversationList>["contentContainerStyle"];
     hasPin: boolean;
   }) {
-  // Measuring builds only: the list's own first render, one of the opening's moments (`perf-bench`).
+  // Measuring builds only: the list's own first render, one of the opening's moments, and the end of the task that
+  // drew its first rows with it (placing itself, the list draws and measures them before that task ends: `perf-bench`).
   useState(() => {
-    if (PERF_BENCH) markChatOpening("list");
+    if (!PERF_BENCH) return;
+    markChatOpening("list");
+    setTimeout(() => markChatOpening("listTask"), 0);
   });
   const { t, language } = useRowEnv();
   const c = useColors();

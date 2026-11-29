@@ -135,6 +135,12 @@ export function noteChatOpening() {
 /**
  * The moments of a conversation's opening (`markChatOpening`), each the first time it happened, as the clock read
  * then. A new screen starts them over (`noteChatScreen`); they are logged once, with `chatOpen`, as `chatOpenStages`.
+ * In the order they come: the screen's first render (`screen`), its hooks one after another (`data`, `rows`, `follow`,
+ * `send`, `actions`, then `hooks` once they are all done), its pieces as React reaches them (`wall`, `header`, `body`,
+ * `dock`, `composer`, `voice`, then `renderEnd`), its commit (`commitStart`, the first layout effect; `screenCommit`,
+ * the last), the header's pill drawn right after it (`pill`), the end of that task (`taskEnd`: when the push can start)
+ * and the next frame (`frame`); then the list, mounted a moment later (`listUp`, `list`, `firstRow`, and `listTask` when
+ * the task that drew its first rows ends) and its placing (`atRead`, `rowsComplete`, `ready`, `reveal`, `shown`).
  */
 let openingStages: Record<string, number> = {};
 /** What the opening measured on its way (how far from its end the list was at each look), logged as `chatOpenValues`. */
@@ -157,6 +163,17 @@ export function noteChatOpeningValue(name: string, value: number | null | undefi
 export function markChatOpening(stage: string) {
   if (!PERF_BENCH || openingStages[stage] !== undefined) return;
   openingStages[stage] = now();
+}
+
+/**
+ * Marks `task` once the task running now has ended, and `frame` at the next frame. React Native hands the views a task
+ * committed to the system only when that task is over (with whatever was drawn synchronously after the commit), so
+ * `task` is when a push can start, however soon the commit itself came.
+ */
+export function markChatOpeningAfter(task: string, frame: string) {
+  if (!PERF_BENCH) return;
+  setTimeout(() => markChatOpening(task), 0);
+  requestAnimationFrame(() => markChatOpening(frame));
 }
 
 /** The opening's moments in ms from the list's first render (`noteChatOpening`), the screen's own before it. */
