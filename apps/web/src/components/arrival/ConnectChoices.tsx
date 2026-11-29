@@ -1,5 +1,12 @@
 import { joinNames } from "@agenteschat/client/lib/format";
-import { type AiChoice, PLAN_CHOICES, type PlanChoice, planLabel, planMark } from "@agenteschat/client/lib/no-ai";
+import {
+  type AiChoice,
+  PLAN_CHOICES,
+  type PlanChoice,
+  planLabel,
+  planMark,
+  planTiers,
+} from "@agenteschat/client/lib/no-ai";
 import { Icon, type OptionLinkItem, OptionLinks, ProviderLogo, ProviderStack } from "@agenteschat/ui";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -51,7 +58,7 @@ export function ConnectChoices({
       c,
       <ProviderLogo id={planMark(c)} size="xs" off={dims(c)} />,
       planLabel(t, c),
-      off(c) ? t("connectAi.offSystem", { system: off(c) }) : t(`connectAi.plan.${c}.tiers`),
+      off(c) ? t("connectAi.offSystem", { system: off(c) }) : (planTiers(t, c) ?? ""),
       // A plan that can't run there has no logins to count.
       perAgent?.(c) && !off(c) ? { side: t("connectAi.team.perAgent") } : {},
     );

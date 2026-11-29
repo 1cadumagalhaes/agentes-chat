@@ -461,6 +461,15 @@ export function devicePlanName(t: TFunction, view: AiAccounts | undefined, machi
   const choice = planOfAccount({ kind: a.kind, provider: "provider" in a ? a.provider : null });
   return [planLabel(t, choice), planWordOf(a.plan)].filter(Boolean).join(" ");
 }
+/**
+ * The plans named alone: Claude and ChatGPT go by their maker's name, and which of their plans works needs no line
+ * (where they are offered, the step asks for the AI the person already pays for). The coding plans keep their tiers,
+ * which are what tells them apart.
+ */
+const NAMED_ALONE: ReadonlySet<PlanChoice> = new Set(["claude", "chatgpt"]);
+/** A plan's line in the lists and under its panel's name: its tiers, or null for one named alone (`NAMED_ALONE`). */
+export const planTiers = (t: TFunction, choice: PlanChoice): string | null =>
+  NAMED_ALONE.has(choice) ? null : t(`connectAi.plan.${choice}.tiers`);
 /** A plan's name in its panel, as its maker sells it: "Your Claude plan", "GLM Coding Plan"… */
 export const planTitle = (t: TFunction, choice: PlanChoice) =>
   isPlanId(choice) ? CODING_PLANS[choice].name : t(`connectAi.plan.${choice}.title`);

@@ -1323,6 +1323,12 @@
         "pass": "끝나면 답변을 @{{handle}}에게 넘기세요: {{instruction}}",
         "passPlain": "끝나면 답변을 @{{handle}}에게 넘기세요."
       },
+      "one": {
+        "who": "누가 먼저 시작할까요?",
+        "later_other": "{{names}}은(는) 나중에 언제든 가져올 수 있어요.",
+        "laterMany": "나머지 {{count}}개는 나중에 언제든 가져올 수 있어요.",
+        "bring": "{{name}} 가져오기"
+      },
       "choose": {
         "who": "누가 오나요",
         "with": "함께 오는 것",
@@ -1859,9 +1865,8 @@
       "the": "{{name}}",
       "title": "{{org}} 팀은 {{agent}}부터 시작해요",
       "titlePersonal": "내 에이전트는 {{agent}}부터 시작해요",
-      "lead": "오늘 바로 {{today}}부터 정리해 드려요. 그다음엔 에이전트를 원하는 만큼 만들고, 에이전트끼리 일을 주고받아요.",
-      "leadAny": "오늘 바로 첫 결과물을 시작해요. 그다음엔 에이전트를 원하는 만큼 만들고, 에이전트끼리 일을 주고받아요.",
-      "next": "나중에:",
+      "lead": "오늘 바로 {{today}}부터 정리해 드려요.",
+      "leadAny": "오늘 바로 첫 결과물을 시작해요.",
       "plan": "{{name}} 요금제",
       "perMonth": "한 달 기준",
       "fine_other": "에이전트 무제한, 최대 {{count}}명. 클릭 한 번으로 해지할 수 있어요.",
@@ -6768,6 +6773,13 @@
     }
   },
   "agentSetup": {
+    "rest": {
+      "title": "{{names}} 가져오기",
+      "titleMany": "나머지 {{count}}개 가져오기",
+      "desc_other": "{{app}}의 나머지 {{count}}개, 각자의 루틴과 스킬도 함께 와요.",
+      "action": "가져오기",
+      "later": "지금은 안 할게요"
+    },
     "greeting": "안녕하세요, {{person}}님. 저는 {{name}}이에요.",
     "greeting_female": "안녕하세요, {{person}}님. 저는 {{name}}이에요.",
     "greetingRole": "안녕하세요, {{person}}님. 저는 새로 온 {{role}} 에이전트 {{name}}이에요.",

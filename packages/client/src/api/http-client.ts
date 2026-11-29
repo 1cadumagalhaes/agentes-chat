@@ -122,6 +122,7 @@ import type {
   FileConversationRef,
   FileWave,
   FirstAgentPicked,
+  FirstAgentRest,
   FirstAgents,
   FirstDeliveryRow,
   ForeignMailbox,
@@ -1134,6 +1135,10 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         }),
       start: (orgId, input) => request<FirstAgentPicked>(`${org(orgId)}/first-agents/start`, { json: input }),
       adopt: (orgId, input) => request<FirstAgentPicked>(`${org(orgId)}/first-agents/adopt`, { json: input }),
+      rest: async (orgId) => (await request<{ rest: FirstAgentRest | null }>(`${org(orgId)}/first-agents/rest`)).rest,
+      dropRest: async (orgId) => {
+        await request<{ ok: true }>(`${org(orgId)}/first-agents/rest`, { method: "DELETE" });
+      },
       delivery: async (orgId) =>
         (await request<{ delivery: FirstDeliveryRow | null }>(`${org(orgId)}/first-delivery`)).delivery,
       keepDelivery: async (orgId, agentId) =>

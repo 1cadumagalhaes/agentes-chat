@@ -1570,6 +1570,19 @@ export interface FirstAgentStartInput {
 export interface FirstAgentAdoptInput {
   agentId: string;
   replace?: string | null;
+  /** The export's other agents, when it had more than this one: kept for the agent's checklist (ADR 0264 addendum). */
+  rest?: FirstAgentRest | null;
+}
+
+/**
+ * The other agents of the import that made my first agent on the onboarding (`GET …/first-agents/rest`, ADR 0264
+ * addendum of 2026-11-29): the app they came from, their names and the export as the import read it, which my first
+ * agent's checklist opens the import with.
+ */
+export interface FirstAgentRest {
+  app: string;
+  names: string[];
+  bundle: MigrationBundle;
 }
 
 /**
@@ -1588,6 +1601,8 @@ export interface FirstDeliveryRow {
   firedAt: string | null;
   /** The run it woke in my DM with the agent, once fired. */
   runId: string | null;
+  /** The other agents its import left for later: my first agent's checklist brings them. */
+  rest: Pick<FirstAgentRest, "app" | "names"> | null;
 }
 
 /** `meta.replyChips` of a right hand's question: answers to tap, each sent as the person's own message. */

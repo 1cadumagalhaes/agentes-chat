@@ -231,3 +231,30 @@ the wrong agent, and a member with no way into the workspace. Amends the addendu
   from their AI: hello with nothing to tap, and the new-member prompt stays out.
 - **A member's "Not now".** Beside the logo, the way into the workspace with no agent of theirs yet, on the welcome
   wizard alone.
+
+## Addendum (2026-11-29): one agent from another app, the others later
+
+Other agent apps export a whole team, and the onboarding is about one first agent. Amends "Brought from another app"
+above.
+
+- **One comes.** On the onboarding the import's first step is a round choice among the export's agents that can come
+  (`useChoiceSheet` with `one`), the first picked, each with its role and how many routines, skills and memories of
+  its own on its line; "Trazer o <agente>" brings that agent and what is its own (`agentOwn`: the skills it uses, its
+  routines and the group chats they post in, the group chats it is in, its memories and the ones about everyone),
+  nothing else, and the import closes by itself on the agent's step. With one agent in the export the step only shows
+  it. Closing the sheet once the export is read leaves the import (the page under the sheet would let several come).
+- **No MCP there.** The ways where the app makes the agents itself (MCP) would make them all, so the onboarding offers
+  only the ones that read first: the request and its pasted answer, the command, a file or a link. On the Cloud they
+  were already the only ones before the first plan.
+- **The others wait.** The onboarding sends them with `adopt` (`rest`: the app's name as the sheet said it, their
+  names, and the export as read, at most 4 MiB), kept on the person's `first_deliveries` row (`rest`, migration 0372).
+  The first delivery's read carries only the app and the names; the export has its own read
+  (`GET …/first-agents/rest`). Any other first agent in its place (an area, a pick) clears it.
+- **Brought later.** The first agent's checklist has a row for them ("Trazer Ana, Bia e Caio", counted): Trazer opens
+  the import on the export already read, all of them picked (what came before shows as already here), and once
+  something came they are let go (`DELETE …/first-agents/rest`); "Agora não" lets them go at once. Outside the
+  onboarding the import still brings the whole team.
+- **The plan step** says only what the agent delivers today; "Agentes sem limite" stays on the plan's line, and the
+  line of the next areas goes. **The AI step** names Claude and ChatGPT alone (`planTiers`): the step asks for the AI
+  the person already pays for, so their plans' tiers say nothing more there, nor under their panel's name; the coding
+  plans keep theirs.

@@ -59,6 +59,7 @@ const after = (fired: boolean, reply?: string) => {
     armedAt: at,
     firedAt: fired ? at : null,
     runId: fired ? "run-first" : null,
+    rest: null,
   };
   if (reply !== undefined)
     state.messages.push({

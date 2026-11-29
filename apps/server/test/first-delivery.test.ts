@@ -21,6 +21,7 @@ type Delivery = {
   armedAt: string | null;
   firedAt: string | null;
   runId: string | null;
+  rest: { app: string; names: string[] } | null;
 };
 type ApiError = { error: { code: string; message: string } };
 type Made = { agentId: string; handle: string; channelId: string };
@@ -81,6 +82,7 @@ describe("an agent from an area", () => {
       armedAt: null,
       firedAt: null,
       runId: null,
+      rest: null,
     });
     const again = await me.start(
       support({ area: "finance", name: "Caio", role: "Financeiro", replace: made.json.agentId }),

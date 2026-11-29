@@ -41,12 +41,13 @@ const rows = () =>
   }));
 
 describe("the AI's choices as flat rows (ConnectChoices)", () => {
-  test("the two plans most people have, the others, a key, and starting free last; flat, with no chip", async () => {
+  test("the two plans most people have by name alone, the others, a key, and starting free last; flat, with no chip", async () => {
     await choices();
     expect(list().classList.contains("ac-optlinks--flat")).toBe(true);
     expect(rows()).toEqual([
-      { title: "Claude", line: "Pro, Max, Ultra, Team ou Enterprise" },
-      { title: "ChatGPT", line: "Plus, Pro, Business ou Enterprise" },
+      // Named alone: the step asks for the AI the person already pays for (`planTiers`).
+      { title: "Claude", line: undefined },
+      { title: "ChatGPT", line: undefined },
       { title: "Outro plano", line: expect.stringMatching(/^Gemini, Grok, Cursor, /) },
       { title: "Chave de API", line: expect.any(String) },
       { title: "Começar grátis", line: "Sem assinatura, com os modelos grátis do OpenCode" },

@@ -7,6 +7,7 @@ import type {
   ApiClient,
   Connection,
   DirectMessage,
+  FirstAgentAdoptInput,
   FirstAgentOption,
   FirstAgents,
   MailAccount,
@@ -184,7 +185,15 @@ const madeFor = (state: FakeState, a: FirstArea) => {
     createdAt: new Date().toISOString(),
     appearance: def.look,
   });
-  state.firstDelivery = { agentId: agentIdOf(a), area: a, task: "", armedAt: null, firedAt: null, runId: null };
+  state.firstDelivery = {
+    agentId: agentIdOf(a),
+    area: a,
+    task: "",
+    armedAt: null,
+    firedAt: null,
+    runId: null,
+    rest: null,
+  };
   return state;
 };
 
@@ -726,6 +735,73 @@ describe("the work its first agent does (ADR 0264)", () => {
 });
 
 describe("one first agent, whatever way in (ADR 0264 addendum)", () => {
+  const bundleAgent = (key: string, name: string, role: string, skills: string[] = []) => ({
+    key,
+    name,
+    handle: key,
+    role,
+    instructions: `${role}.`,
+    model: null,
+    appearance: {},
+    skills,
+  });
+  /** Four agents from another app, each with things of its own (ADR 0264 addendum of 2026-11-29). */
+  const TEAM = {
+    source: { app: "claude", ref: "time-teste", name: "Time de teste", files: [] },
+    agents: [
+      bundleAgent("teo", "Téo", "Pesquisa de mercado", ["fontes"]),
+      bundleAgent("ana", "Ana", "Atendimento", ["respostas"]),
+      bundleAgent("bia", "Bia", "Financeiro"),
+      bundleAgent("caio", "Caio", "Vendas"),
+    ],
+    skills: [
+      { key: "fontes", markdown: "---\nname: fontes\ndescription: Onde procurar\n---\n\nBlogs e redes." },
+      { key: "respostas", markdown: "---\nname: respostas\ndescription: Respostas prontas\n---\n\nPrazos e trocas." },
+    ],
+    routines: [
+      {
+        key: "resumo",
+        name: "Resumo dos concorrentes",
+        agent: "teo",
+        prompt: "Resuma a semana.",
+        channel: null,
+        trigger: { cron: "0 9 * * 1", timezone: "America/Sao_Paulo" },
+      },
+      {
+        key: "atrasos",
+        name: "Pagamentos atrasados",
+        agent: "bia",
+        prompt: "Liste os atrasados.",
+        channel: null,
+        trigger: { cron: "0 8 * * *", timezone: "America/Sao_Paulo" },
+      },
+    ],
+    notes: [{ key: "n1", agent: "ana", kind: "preference", content: "Respostas curtas." }],
+  };
+  /** From the work step: Ask your AI › Another app › a file or link, the export pasted there. */
+  const pasteAnswer = async (team: Record<string, unknown>) => {
+    await click(button("Voltar"), 8);
+    await click(button("Pedir à sua IA"), 8);
+    await click(within(screen().getByRole("dialog")).getByRole("button", { name: "Outro app" }), 16);
+    await click(button("Tenho um arquivo ou link"), 4);
+    const field = screen().getByLabelText("Ou cole um link do GitHub ou a resposta do outro app");
+    const reply = {
+      format: "agenteschat.bundle",
+      version: 1,
+      skills: [],
+      channels: [],
+      routines: [],
+      notes: [],
+      todo: [],
+      leftOut: [],
+      ...team,
+    };
+    const pasted = `Aqui está:\n\`\`\`json\n${JSON.stringify(reply, null, 2)}\n\`\`\``;
+    await act(async () => fireEvent.paste(field, { clipboardData: { getData: () => pasted } }));
+    await settle(10);
+  };
+  const sheet = () => document.querySelector(".imp-choice")?.closest("[role='dialog']") as HTMLElement;
+
   test("an app's agents brought over the work step: the one it brought becomes the first agent, in the work's agent's place", async () => {
     const state = settingUp({ area: "support" });
     await open(state);
@@ -753,7 +829,7 @@ describe("one first agent, whatever way in (ADR 0264 addendum)", () => {
     await click(within(screen().getByRole("dialog")).getAllByRole("button", { name: "Fechar" })[0] as HTMLElement, 4);
     await settle(24);
     expect(calls(state, "firstAgents.adopt").map((c) => c.args)).toEqual([
-      [ORG_ID, { agentId: "agent-bruno", replace: agentIdOf("support") }],
+      [ORG_ID, { agentId: "agent-bruno", replace: agentIdOf("support"), rest: null }],
     ]);
     expect(state.agents.filter((a) => a.builtin !== "right_hand").map((a) => a.name)).toEqual(["Bruno"]);
     expect(heading()).toBe("Bruno");
@@ -775,55 +851,84 @@ describe("one first agent, whatever way in (ADR 0264 addendum)", () => {
     expect(state.agents.some((a) => a.id === agentIdOf("support"))).toBe(true);
   });
 
-  test("a pasted answer from another app comes in during the onboarding: Importar, then its agent is the first agent", async () => {
+  test("a pasted answer with one agent: it comes from the sheet, the import closes, and it is the first agent", async () => {
     const state = settingUp({ area: "support" });
     await open(state);
-    await click(button("Voltar"), 8);
-    await click(button("Pedir à sua IA"), 8);
-    await click(within(screen().getByRole("dialog")).getByRole("button", { name: "Outro app" }), 16);
-    await click(button("Tenho um arquivo ou link"), 4);
-    const field = screen().getByLabelText("Ou cole um link do GitHub ou a resposta do outro app");
-    const reply = {
-      format: "agenteschat.bundle",
-      version: 1,
+    await pasteAnswer({
       source: { app: "openclaw", ref: "my-bots", name: "Meus bots", files: [] },
-      agents: [
-        {
-          key: "news",
-          name: "Newsy",
-          handle: "news",
-          role: "Notícias do dia",
-          instructions: "Resume as notícias do dia em cinco tópicos.",
-          model: null,
-          appearance: {},
-          skills: [],
-        },
-      ],
-      skills: [],
-      channels: [],
-      routines: [],
-      notes: [],
-      todo: [],
-      leftOut: [],
-    };
-    const pasted = `Aqui está:\n\`\`\`json\n${JSON.stringify(reply, null, 2)}\n\`\`\``;
-    await act(async () => fireEvent.paste(field, { clipboardData: { getData: () => pasted } }));
-    await settle(10);
-    // The sheet's own steps closed: what comes, on the import's page, with its own Importar.
-    const sheet = document.querySelector(".imp-choice")?.closest("[role='dialog']") as HTMLElement | null;
-    if (sheet) await click(within(sheet).getAllByRole("button", { name: "Fechar" })[0] as HTMLElement, 4);
-    expect(document.body.textContent).not.toContain("Chega quando você trouxer o time.");
-    await click(button(/^Importar \d+ ite/), 12);
+      agents: [bundleAgent("news", "Newsy", "Notícias do dia")],
+    });
+    // One agent: its row with its line, no choice to make, and its own button.
+    expect(within(sheet()).queryAllByRole("radio")).toHaveLength(0);
+    expect(sheet().querySelector(".imp-row__line")?.textContent).toBe("Notícias do dia");
+    expect(sheet().querySelector(".imp-sheet__text")).toBeNull();
+    await click(within(sheet()).getByRole("button", { name: /^Trazer [oa] Newsy$/ }), 12);
     const applied = calls(state, "imports.apply").filter((c) => !(c.args[1] as { dryRun: boolean }).dryRun);
     expect(applied).toHaveLength(1);
-    // Closing the import makes the agent it brought the first agent, in Iara's place.
-    await click(within(screen().getByRole("dialog")).getAllByRole("button", { name: "Fechar" })[0] as HTMLElement, 4);
     await settle(24);
+    // The import closes by itself; its agent is the first agent, in Iara's place, with nothing left for later.
     const newsy = state.agents.find((a) => a.name === "Newsy")?.id;
     expect(calls(state, "firstAgents.adopt").map((c) => c.args)).toEqual([
-      [ORG_ID, { agentId: newsy, replace: agentIdOf("support") }],
+      [ORG_ID, { agentId: newsy, replace: agentIdOf("support"), rest: null }],
     ]);
+    expect(screen().queryByRole("dialog")).toBeNull();
     expect(heading()).toBe("Newsy");
+  });
+
+  test("an export with several agents brings one: who starts is picked, the others wait for its checklist", async () => {
+    const state = settingUp({ area: "support" });
+    await open(state);
+    await pasteAnswer(TEAM);
+    expect(sheet().querySelector(".hosting-sheet__title")?.textContent).toBe("Quem começa?");
+    // A round choice per agent, the first picked, each with what is its own on its line.
+    expect(
+      within(sheet())
+        .getAllByRole("radio")
+        .map((r) => r.getAttribute("aria-checked")),
+    ).toEqual(["true", "false", "false", "false"]);
+    expect([...sheet().querySelectorAll(".imp-row__line")].map((l) => l.textContent)).toEqual([
+      "Pesquisa de mercado · 1 rotina · 1 skill",
+      "Atendimento · 1 skill · 1 memória",
+      "Financeiro · 1 rotina",
+      "Vendas",
+    ]);
+    expect(sheet().querySelector(".imp-sheet__text")?.textContent).toBe(
+      "Ana, Bia e Caio ficam para depois. Você traz quando quiser.",
+    );
+    // Another pick changes the button; back to Téo, only Téo and what is his come.
+    await click(within(sheet()).getAllByRole("radio")[1] as HTMLElement, 4);
+    expect(within(sheet()).getByRole("button", { name: "Trazer a Ana" })).toBeTruthy();
+    await click(within(sheet()).getAllByRole("radio")[0] as HTMLElement, 4);
+    await click(within(sheet()).getByRole("button", { name: "Trazer o Téo" }), 12);
+    const applied = calls(state, "imports.apply").filter((c) => !(c.args[1] as { dryRun: boolean }).dryRun);
+    // His skill, himself and his routine (its key as the import names it); not Bia's routine nor Ana's memory.
+    expect(applied.flatMap((c) => (c.args[1] as { pick: string[] }).pick)).toEqual([
+      "skill:fontes",
+      "agent:teo",
+      expect.stringMatching(/^routine:teo\//),
+    ]);
+    await settle(24);
+    const teo = state.agents.find((a) => a.name === "Téo")?.id;
+    const adopted = calls(state, "firstAgents.adopt")[0]?.args[1] as FirstAgentAdoptInput;
+    expect(adopted).toMatchObject({
+      agentId: teo,
+      replace: agentIdOf("support"),
+      rest: { app: "Time de teste", names: ["Ana", "Bia", "Caio"] },
+    });
+    expect(adopted.rest?.bundle.agents.map((a) => a.key)).toEqual(["teo", "ana", "bia", "caio"]);
+    expect(state.agents.filter((a) => a.builtin !== "right_hand").map((a) => a.name)).toEqual(["Téo"]);
+    expect(heading()).toBe("Téo");
+  });
+
+  test("the sheet closed once the export is read leaves the import: nothing comes, the first agent stays", async () => {
+    const state = settingUp({ area: "support" });
+    await open(state);
+    await pasteAnswer(TEAM);
+    await click(within(sheet()).getAllByRole("button", { name: "Fechar" })[0] as HTMLElement, 12);
+    expect(screen().queryByRole("dialog")).toBeNull();
+    expect(calls(state, "imports.apply").filter((c) => !(c.args[1] as { dryRun: boolean }).dryRun)).toEqual([]);
+    expect(calls(state, "firstAgents.adopt")).toEqual([]);
+    expect(heading()).toBe(AREAS);
   });
 
   test("the tab that loses the race to another: on to the first agent the other made, with no error", async () => {
@@ -1137,24 +1242,14 @@ describe("Search apps on the agent step: the app's picker over the catalog", () 
 });
 
 describe("the plan (agentes.chat Cloud, ADR 0079)", () => {
-  test("the agent asleep among the next places, what it delivers today, the plan from the billing list, its Checkout", async () => {
+  test("the agent asleep among the next places, one line of what it delivers today, the plan from the billing list, its Checkout", async () => {
     plans(PLANS);
     const state = settingUp({ held: true, step: "agents", area: "support" });
     await open(state);
     expect(heading()).toBe("O time da Acme começa com a Iara");
     expect(eyebrow()).toBe("Passo 5 de 5");
-    expect(lead()).toStartWith(
-      "Ela entrega hoje os e-mails que pedem resposta. Depois, crie quantos agentes quiser, e eles passam trabalho um para o outro.",
-    );
-    // What the next agents could be, each icon before its name.
-    const next = box().querySelector(".onb-next-areas") as HTMLElement;
-    expect(next.firstElementChild?.textContent).toBe("Depois:");
-    expect([...next.querySelectorAll(".onb-next-areas__item")].map((i) => i.textContent?.replace("·", ""))).toEqual([
-      "Vendas",
-      "Financeiro",
-      "Marketing",
-      "Tecnologia",
-    ]);
+    // One line: what it delivers today (the plan's own line says agents have no limit).
+    expect(lead()).toBe("Hoje ela já entrega os e-mails que pedem resposta.");
     // On the band: four empty places around the agent; no words on the sky.
     expect(box().querySelectorAll(".onb-pass .onb-place")).toHaveLength(4);
     expect(box().querySelector(".onb-pass")?.textContent).toBe("");
@@ -1193,7 +1288,7 @@ describe("the plan (agentes.chat Cloud, ADR 0079)", () => {
     if (state.firstDelivery) state.firstDelivery.area = null;
     await open(state);
     expect(heading()).toBe("O time da Acme começa com a Iara");
-    expect(lead()).toStartWith("Ela começa hoje a primeira entrega.");
+    expect(lead()).toBe("Hoje ela já começa a primeira entrega.");
     expect(box().querySelector(".onb-offer__name")?.textContent).toContain("Um plano do agentes.chat");
     expect(box().querySelector(".onb-offer__fine")?.textContent).toBe("Agentes sem limite. Cancele em um clique.");
     expect(footActs()).toEqual([expect.stringMatching(/^Assinar o plano/)]);

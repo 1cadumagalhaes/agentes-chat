@@ -1422,6 +1422,18 @@ export const ptBR = {
         pass: "Quando terminar, passe a sua resposta para @{{handle}}: {{instruction}}",
         passPlain: "Quando terminar, passe a sua resposta para @{{handle}}.",
       },
+      /**
+       * The onboarding's import (ADR 0264 addendum of 2026-11-29): one agent comes, picked among the export's with what
+       * is its own; the others wait for its checklist.
+       */
+      one: {
+        who: "Quem começa?",
+        later_one: "{{names}} fica para depois. Você traz quando quiser.",
+        later_other: "{{names}} ficam para depois. Você traz quando quiser.",
+        laterMany: "Os outros {{count}} ficam para depois. Você traz quando quiser.",
+        bring: "Trazer o {{name}}",
+        bring_female: "Trazer a {{name}}",
+      },
       choose: {
         who: "Quem vem",
         with: "O que vem com eles",
@@ -2035,14 +2047,10 @@ export const ptBR = {
       the_female: "a {{name}}",
       title: "O time da {{org}} começa com {{agent}}",
       titlePersonal: "Os seus agentes começam com {{agent}}",
-      lead: "Ele entrega hoje {{today}}. Depois, crie quantos agentes quiser, e eles passam trabalho um para o outro.",
-      lead_female:
-        "Ela entrega hoje {{today}}. Depois, crie quantos agentes quiser, e eles passam trabalho um para o outro.",
-      leadAny:
-        "Ele começa hoje a primeira entrega. Depois, crie quantos agentes quiser, e eles passam trabalho um para o outro.",
-      leadAny_female:
-        "Ela começa hoje a primeira entrega. Depois, crie quantos agentes quiser, e eles passam trabalho um para o outro.",
-      next: "Depois:",
+      lead: "Hoje ele já entrega {{today}}.",
+      lead_female: "Hoje ela já entrega {{today}}.",
+      leadAny: "Hoje ele já começa a primeira entrega.",
+      leadAny_female: "Hoje ela já começa a primeira entrega.",
       plan: "Plano {{name}}",
       perMonth: "por mês",
       fine_one: "Agentes sem limite e até {{count}} pessoa. Cancele em um clique.",
@@ -7580,6 +7588,15 @@ export const ptBR = {
   },
   /** A new agent's setup checklist at the top of its chat, in its voice (ADR 0155 §2). */
   agentSetup: {
+    /** The first agent's row for the other agents its onboarding import left for later (ADR 0264 addendum). */
+    rest: {
+      title: "Trazer {{names}}",
+      titleMany: "Trazer os outros {{count}}",
+      desc_one: "O outro do {{app}}, com as rotinas e skills dele.",
+      desc_other: "Os outros {{count}} do {{app}}, cada um com as rotinas e skills dele.",
+      action: "Trazer",
+      later: "Agora não",
+    },
     greeting: "Oi, {{person}}. Eu sou o {{name}}.",
     greeting_female: "Oi, {{person}}. Eu sou a {{name}}.",
     greetingRole: "Oi, {{person}}. Eu sou o {{name}}, o novo de {{role}}.",

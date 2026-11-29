@@ -1367,6 +1367,13 @@
         "pass": "Wenn du fertig bist, gib deine Antwort an @{{handle}} weiter: {{instruction}}",
         "passPlain": "Wenn du fertig bist, gib deine Antwort an @{{handle}} weiter."
       },
+      "one": {
+        "who": "Wer fängt an?",
+        "later_one": "{{names}} bleibt für später, jederzeit nachzuholen.",
+        "later_other": "{{names}} bleiben für später, jederzeit nachzuholen.",
+        "laterMany": "Die anderen {{count}} bleiben für später, jederzeit nachzuholen.",
+        "bring": "{{name}} holen"
+      },
       "choose": {
         "who": "Wer mitkommt",
         "with": "Was mit ihnen mitkommt",
@@ -1932,11 +1939,10 @@
       "the": "{{name}}",
       "title": "Das Team von {{org}} startet mit {{agent}}",
       "titlePersonal": "Deine Agenten starten mit {{agent}}",
-      "lead": "Heute liefert er dir {{today}}. Danach erstellst du beliebig viele Agenten, und sie reichen sich gegenseitig Arbeit weiter.",
-      "lead_female": "Heute liefert sie dir {{today}}. Danach erstellst du beliebig viele Agenten, und sie reichen sich gegenseitig Arbeit weiter.",
-      "leadAny": "Er beginnt heute mit seiner ersten Lieferung. Danach erstellst du beliebig viele Agenten, und sie reichen sich gegenseitig Arbeit weiter.",
-      "leadAny_female": "Sie beginnt heute mit ihrer ersten Lieferung. Danach erstellst du beliebig viele Agenten, und sie reichen sich gegenseitig Arbeit weiter.",
-      "next": "Später:",
+      "lead": "Heute liefert er dir {{today}}.",
+      "lead_female": "Heute liefert sie dir {{today}}.",
+      "leadAny": "Er beginnt heute mit seiner ersten Lieferung.",
+      "leadAny_female": "Sie beginnt heute mit ihrer ersten Lieferung.",
       "plan": "Tarif {{name}}",
       "perMonth": "pro Monat",
       "fine_one": "Unbegrenzt viele Agenten und bis zu {{count}} Person. Mit einem Klick kündbar.",
@@ -7051,6 +7057,14 @@
     }
   },
   "agentSetup": {
+    "rest": {
+      "title": "{{names}} holen",
+      "titleMany": "Die anderen {{count}} holen",
+      "desc_one": "Der andere aus {{app}}, mit seinen Routinen und Skills.",
+      "desc_other": "Die anderen {{count}} aus {{app}}, jeder mit seinen Routinen und Skills.",
+      "action": "Holen",
+      "later": "Jetzt nicht"
+    },
     "greeting": "Hallo, {{person}}. Ich bin {{name}}.",
     "greeting_female": "Hallo, {{person}}. Ich bin {{name}}.",
     "greetingRole": "Hallo, {{person}}. Ich bin {{name}}, der neue {{role}}-Agent.",

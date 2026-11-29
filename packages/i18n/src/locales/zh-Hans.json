@@ -1323,6 +1323,12 @@
         "pass": "完成后，把你的回答交给 @{{handle}}：{{instruction}}",
         "passPlain": "完成后，把你的回答交给 @{{handle}}。"
       },
+      "one": {
+        "who": "先从谁开始？",
+        "later_other": "{{names}}留到以后，随时都能导入。",
+        "laterMany": "其余 {{count}} 个留到以后，随时都能导入。",
+        "bring": "导入{{name}}"
+      },
       "choose": {
         "who": "带上谁",
         "with": "随它们一起带上的内容",
@@ -1859,9 +1865,8 @@
       "the": "{{name}}",
       "title": "{{org}} 的团队从 {{agent}} 开始",
       "titlePersonal": "你的智能体从 {{agent}} 开始",
-      "lead": "今天就交付{{today}}。之后想创建多少智能体都行，它们会互相交接工作。",
-      "leadAny": "今天就着手第一项成果。之后想创建多少智能体都行，它们会互相交接工作。",
-      "next": "之后：",
+      "lead": "今天就交付{{today}}。",
+      "leadAny": "今天就着手第一项成果。",
       "plan": "{{name}} 套餐",
       "perMonth": "每月",
       "fine_other": "智能体不限数量，最多 {{count}} 人。一键取消。",
@@ -6807,6 +6812,13 @@
     }
   },
   "agentSetup": {
+    "rest": {
+      "title": "导入{{names}}",
+      "titleMany": "导入其余 {{count}} 个",
+      "desc_other": "{{app}} 的其余 {{count}} 个，各自的例行工作和技能也会一起导入。",
+      "action": "导入",
+      "later": "暂时不用"
+    },
     "greeting": "你好，{{person}}。我是{{name}}。",
     "greeting_female": "你好，{{person}}。我是{{name}}。",
     "greetingRole": "你好，{{person}}。我是新来的{{role}}智能体{{name}}。",
