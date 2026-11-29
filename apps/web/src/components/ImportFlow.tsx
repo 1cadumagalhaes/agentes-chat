@@ -535,6 +535,11 @@ export function ImportFlow({
     setSheet(kind);
   };
   const close = () => {
+    // The onboarding's one agent is chosen on the sheet only: once read, closing it leaves the import.
+    if (one && flow.planned && !flow.report) {
+      one.onLeave();
+      return;
+    }
     // Back on the page, what it shows now takes the focus: the sheet's own opener may be gone.
     if (flow.planned) flow.focus.current = flow.report ? "report" : "preview";
     setSheet(null);

@@ -174,7 +174,10 @@ const FirstDelivery = z
 
 const FirstAgentRest = z
   .object({
-    app: z.string().max(FIRST_AGENT_REST_LIMITS.app).openapi({ description: "The app they came from, as the onboarding named it." }),
+    app: z
+      .string()
+      .max(FIRST_AGENT_REST_LIMITS.app)
+      .openapi({ description: "The app they came from, as the onboarding named it." }),
     names: z.array(z.string().max(FIRST_AGENT_REST_LIMITS.name)).min(1).max(FIRST_AGENT_REST_LIMITS.names),
     bundle: z
       .record(z.string(), z.unknown())

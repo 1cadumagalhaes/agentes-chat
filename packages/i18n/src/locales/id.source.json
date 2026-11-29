@@ -3345,6 +3345,21 @@
   "onboarding.import.say.passPlain": {
     "value": "When you finish, pass your answer to @{{handle}}."
   },
+  "onboarding.import.one.who": {
+    "value": "Who starts?"
+  },
+  "onboarding.import.one.later": {
+    "value": {
+      "one": "{{names}} stays for later. Bring them whenever you like.",
+      "other": "{{names}} stay for later. Bring them whenever you like."
+    }
+  },
+  "onboarding.import.one.laterMany": {
+    "value": "The other {{count}} stay for later. Bring them whenever you like."
+  },
+  "onboarding.import.one.bring": {
+    "value": "Bring {{name}}"
+  },
   "onboarding.import.choose.who": {
     "value": "Who comes"
   },
@@ -4725,15 +4740,12 @@
     "value": "Your agents start with {{agent}}"
   },
   "onboarding.hire.lead": {
-    "value": "He delivers {{today}} today. Then create as many agents as you like, and they hand work to each other.",
-    "female": "She delivers {{today}} today. Then create as many agents as you like, and they hand work to each other."
+    "value": "Today he already delivers {{today}}.",
+    "female": "Today she already delivers {{today}}."
   },
   "onboarding.hire.leadAny": {
-    "value": "He starts his first delivery today. Then create as many agents as you like, and they hand work to each other.",
-    "female": "She starts her first delivery today. Then create as many agents as you like, and they hand work to each other."
-  },
-  "onboarding.hire.next": {
-    "value": "Later:"
+    "value": "Today he already starts his first delivery.",
+    "female": "Today she already starts her first delivery."
   },
   "onboarding.hire.plan": {
     "value": "{{name}} plan"
@@ -17344,6 +17356,24 @@
   },
   "proposals.evidence.app": {
     "value": "Sent through an AI app"
+  },
+  "agentSetup.rest.title": {
+    "value": "Bring {{names}}"
+  },
+  "agentSetup.rest.titleMany": {
+    "value": "Bring the other {{count}}"
+  },
+  "agentSetup.rest.desc": {
+    "value": {
+      "one": "The other one from {{app}}, with its routines and skills.",
+      "other": "The other {{count}} from {{app}}, each with its routines and skills."
+    }
+  },
+  "agentSetup.rest.action": {
+    "value": "Bring"
+  },
+  "agentSetup.rest.later": {
+    "value": "Not now"
   },
   "agentSetup.greeting": {
     "value": "Hi, {{person}}. I'm {{name}}."

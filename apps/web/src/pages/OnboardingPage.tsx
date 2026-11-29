@@ -1126,7 +1126,7 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
             <ImportAgentsDialog
               orgId={orgId}
               card={importing.card}
-              one={{ onBrought: (rest) => void closeImport(rest) }}
+              one={{ onBrought: (rest) => void closeImport(rest), onLeave: () => void closeImport() }}
               onClose={() => void closeImport()}
             />
           </Suspense>

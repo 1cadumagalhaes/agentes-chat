@@ -300,7 +300,7 @@ describe("a member's onboarding (ADR 0264)", () => {
         ownerUserId: "u-walter",
         appearance: FIRST_AREAS.support.look,
       });
-      state.firstDelivery = { agentId: "agent-iara", area: "support", task: "", runId: null, ...delivery };
+      state.firstDelivery = { agentId: "agent-iara", area: "support", task: "", runId: null, rest: null, ...delivery };
       return state;
     };
     const armed = withIara({ armedAt: new Date().toISOString(), firedAt: null });
@@ -340,6 +340,7 @@ describe("a member's onboarding (ADR 0264)", () => {
         armedAt: null,
         firedAt: null,
         runId: null,
+        rest: null,
       };
       throw new ApiError(409, "first_agents.kept", "Your first agent is already made");
     };

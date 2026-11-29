@@ -67,6 +67,11 @@ export type ImportSheetKind = ImportCard | "file";
 export interface OneAgentImport {
   /** Once it came: the export's other agents for later, null when it had only that one (or is too large to keep). */
   onBrought: (rest: FirstAgentRest | null) => void;
+  /**
+   * The sheet closed once the export was read, nothing brought: the import is left (the page under the sheet would
+   * let several come).
+   */
+  onLeave: () => void;
 }
 
 /** The most of an export kept for later (`FIRST_AGENT_REST_LIMITS.bundleBytes`): a larger one isn't offered again. */

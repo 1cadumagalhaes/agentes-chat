@@ -81,6 +81,7 @@ describe("an agent from an area", () => {
       armedAt: null,
       firedAt: null,
       runId: null,
+      rest: null,
     });
     const again = await me.start(
       support({ area: "finance", name: "Caio", role: "Financeiro", replace: made.json.agentId }),

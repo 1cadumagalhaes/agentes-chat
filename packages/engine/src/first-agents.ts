@@ -871,7 +871,10 @@ async function startFirstAgentNow(
 const firstAgentRestInput = z
   .object({
     app: z.string().trim().min(1).max(FIRST_AGENT_REST_LIMITS.app),
-    names: z.array(z.string().trim().min(1).max(FIRST_AGENT_REST_LIMITS.name)).min(1).max(FIRST_AGENT_REST_LIMITS.names),
+    names: z
+      .array(z.string().trim().min(1).max(FIRST_AGENT_REST_LIMITS.name))
+      .min(1)
+      .max(FIRST_AGENT_REST_LIMITS.names),
     bundle: z.record(z.string(), z.unknown()),
   })
   .refine((r) => new TextEncoder().encode(JSON.stringify(r.bundle)).length <= FIRST_AGENT_REST_LIMITS.bundleBytes, {

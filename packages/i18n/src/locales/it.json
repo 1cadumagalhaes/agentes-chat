@@ -1409,6 +1409,13 @@
         "pass": "Quando hai finito, passa la tua risposta a @{{handle}}: {{instruction}}",
         "passPlain": "Quando hai finito, passa la tua risposta a @{{handle}}."
       },
+      "one": {
+        "who": "Chi inizia?",
+        "later_one": "{{names}} resta per dopo, da portare quando vuoi.",
+        "later_other": "{{names}} restano per dopo, da portare quando vuoi.",
+        "laterMany": "Gli altri {{count}} restano per dopo, da portare quando vuoi.",
+        "bring": "Porta {{name}}"
+      },
       "choose": {
         "who": "Chi viene",
         "with": "Cosa viene con loro",
@@ -1999,9 +2006,8 @@
       "the": "{{name}}",
       "title": "Il team di {{org}} inizia con {{agent}}",
       "titlePersonal": "I tuoi agenti iniziano con {{agent}}",
-      "lead": "Oggi ti consegna {{today}}. Poi crea tutti gli agenti che vuoi, e si passano il lavoro tra loro.",
-      "leadAny": "Oggi inizia la sua prima consegna. Poi crea tutti gli agenti che vuoi, e si passano il lavoro tra loro.",
-      "next": "Più avanti:",
+      "lead": "Oggi ti consegna {{today}}.",
+      "leadAny": "Oggi inizia la sua prima consegna.",
       "plan": "Piano {{name}}",
       "perMonth": "al mese",
       "fine_one": "Agenti illimitati e fino a {{count}} persona. Disdici con un clic.",
@@ -7309,6 +7315,14 @@
     }
   },
   "agentSetup": {
+    "rest": {
+      "title": "Porta {{names}}",
+      "titleMany": "Porta gli altri {{count}}",
+      "desc_one": "L'altro da {{app}}, con le sue routine e skill.",
+      "desc_other": "Gli altri {{count}} da {{app}}, ognuno con le sue routine e skill.",
+      "action": "Porta",
+      "later": "Non ora"
+    },
     "greeting": "Ciao, {{person}}. Sono {{name}}.",
     "greeting_female": "Ciao, {{person}}. Sono {{name}}.",
     "greetingRole": "Ciao, {{person}}. Sono {{name}}, il nuovo agente {{role}}.",

@@ -327,7 +327,7 @@ export interface FakeState {
    * test fires it by setting `firedAt`.
    */
   firstDelivery?: FirstDeliveryRow | null;
-  /** What my onboarding import left for later (`firstAgents.rest`): set by `adopt` with a `rest`, cleared by `dropRest`. */
+  /** What my onboarding import left for later (`firstAgents.rest`): kept by `adopt`, cleared by `dropRest`. */
   firstAgentRest?: FirstAgentRest | null;
   online: Set<string>;
   /** People's chosen availability and line (`orgs.setStatus`); unset = auto, nothing written. */

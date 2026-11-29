@@ -269,18 +269,15 @@ export function useChoiceSheet({
   if (chosenKey) {
     const pickable = agents.filter(free);
     const others = pickable.map((i) => i.key).filter((k) => k !== chosenKey);
-    /** An agent's line: its role, then how many of each thing are its own (not the ones about everyone). */
+    /** An agent's line: its role, then how many of each thing are its own (not the memories about everyone). */
     const ownLine = (key: string) => {
-      const own = agentOwn(bundle, key);
-      const count = (g: Group) =>
-        [...own].filter((id) => id.startsWith(`${g}:`) && (g !== "note" || noteOf.get(id.slice(5))?.agent === key))
-          .length;
-      return [
-        agentOf.get(key)?.role || t("onboarding.import.choose.agentOnly"),
-        ...GROUPS.map((g) => (count(g) > 0 ? t(`onboarding.import.sheet.${GROUP_COUNT[g]}`, { count: count(g) }) : "")),
-      ]
-        .filter(Boolean)
-        .join(" · ");
+      const own = [...agentOwn(bundle, key)];
+      const counts = GROUPS.flatMap((g) => {
+        const ids = own.filter((id) => id.startsWith(`${g}:`));
+        const mine = g === "note" ? ids.filter((id) => noteOf.get(id.slice("note:".length))?.agent === key) : ids;
+        return mine.length > 0 ? [t(`onboarding.import.sheet.${GROUP_COUNT[g]}`, { count: mine.length })] : [];
+      });
+      return [agentOf.get(key)?.role || t("onboarding.import.choose.agentOnly"), ...counts].join(" · ");
     };
     const choiceTitle = pickable.length > 1 ? t("onboarding.import.one.who") : t("onboarding.import.choose.who");
     const rows = pickable.map((i) => (
@@ -298,7 +295,12 @@ export function useChoiceSheet({
       body: (
         <>
           {pickable.length > 1 ? (
-            <RadioGroup value={chosenKey} onValueChange={setChosen} aria-label={choiceTitle} className="imp-rows imp-choice">
+            <RadioGroup
+              value={chosenKey}
+              onValueChange={setChosen}
+              aria-label={choiceTitle}
+              className="imp-rows imp-choice"
+            >
               {rows}
             </RadioGroup>
           ) : (
