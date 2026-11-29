@@ -64,7 +64,12 @@ describe("launch splash: hide and seek", () => {
     expect(agentAt(FOUND_TOTAL)).toBe(0);
     // It may find you only once the app is ready and it has counted a moment.
     expect(LAUNCH.counting).toBeGreaterThanOrEqual(0.8);
-    expect(source("src/features/launch/LaunchSplash.tsx")).toContain("if (ready && counted && !found) setFound(true);");
+    const splash = source("src/features/launch/LaunchSplash.tsx");
+    expect(splash).toContain("if (ready && counted && !found) setFound(true);");
+    // Counted from the moment it is in view, never under the native image.
+    expect(splash).toMatch(
+      /onShown\(\);\s*count\.current = setTimeout\(\(\) => setCounted\(true\), LAUNCH\.counting \* 1000\);/,
+    );
   });
 
   test("the glass bursts into pixels that fly off and are gone before the agent is", () => {

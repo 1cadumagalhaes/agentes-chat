@@ -88,15 +88,17 @@ export function LaunchSplash({ ready, onShown, onDone, waiting }: LaunchSplashPr
   const network = useNetworkState();
   const offline = network.isConnected === false || network.isInternetReachable === false;
 
-  // Its own timers: the shortest count, and when to say why it waits.
+  // Its own timers: the shortest count, from the moment it is in view (`onLayout`: until then the native image covers
+  // it, and a launch whose JavaScript starts slowly played the whole game under that image), and when to say why it
+  // waits.
   const [counted, setCounted] = useState(reduced);
   const [late, setLate] = useState(false);
+  const count = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    const count = setTimeout(() => setCounted(true), LAUNCH.counting * 1000);
     const why = setTimeout(() => setLate(true), LAUNCH.lineAfter * 1000);
     return () => {
-      clearTimeout(count);
       clearTimeout(why);
+      if (count.current) clearTimeout(count.current);
     };
   }, []);
   // Once it finds you it goes, whatever happens next.
@@ -158,6 +160,7 @@ export function LaunchSplash({ ready, onShown, onDone, waiting }: LaunchSplashPr
     requestAnimationFrame(() => {
       markFirstFrame();
       onShown();
+      count.current = setTimeout(() => setCounted(true), LAUNCH.counting * 1000);
     });
   };
 
