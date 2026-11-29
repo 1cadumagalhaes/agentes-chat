@@ -11763,12 +11763,23 @@ export const en = {
       madeBy: "Made by {{name}}, {{when}}",
       madeHere: "Made here",
       alsoUses: "Also uses",
-      ask: "Ask for a change",
+      /** "How to do it" read as the agents see it, or edited with its preview beside it. */
+      read: "Read",
+      edit: "Edit",
+      modes: "Read or edit",
+      text: "Text",
+      preview: "Preview",
+      saveAs: "Save as v{{version}}",
+      /** The right hand ({{name}}) writes the change asked; nothing changes until it is applied. */
+      askLodi: "Ask {{name}}",
       askPlaceholder: "Say what to change. E.g.: add the sales by seller",
       askSend: "Ask",
-      askHelp_one: "{{agents}} rewrites it right away. You can undo it.",
-      askHelp_other: "{{agents}} rewrite it right away. You can undo it.",
-      askHelpNobody: "Your right hand rewrites it right away. You can undo it.",
+      askHelp: "Nothing changes until you apply it.",
+      proposal: "{{name}} suggests a change",
+      proposalAsked: "You asked: “{{words}}”",
+      proposalSame: "The text would stay the same. Try asking another way.",
+      applyAs: "Apply as v{{version}}",
+      editFirst: "Edit first",
       changed: "{{name}} changed as you asked.",
       undone: "{{name}} is back as it was.",
       lastTimes: "Last times",
@@ -12198,6 +12209,8 @@ export const en = {
       /** The same once the numbers are over 6 hours old. */
       stale: "old numbers, updated {{ago}}",
       notShared: "{{maker}} doesn't share usage here.",
+      /** A Gemini account: its usage isn't read here, and Google's own Antigravity app shows it. */
+      geminiNotShared: "Google doesn't share usage here. See it in the Antigravity app.",
       offer: {
         use: "Use {{label}} ({{pct}}%)",
         useUnknown: "Use {{label}}",
@@ -17455,6 +17468,7 @@ export const en = {
       draftFailed: "The skill couldn't be written. Try again.",
       draftEmpty: "Say how the work is done.",
       changeEmpty: "Say what to change.",
+      changedMeanwhile: "This skill changed meanwhile. See what changed under Changes and try again.",
       secret: "This looks like a password or a key, and it can't go in a skill.",
       permissions: "A skill can't change permissions or approvals.",
     },
@@ -20911,6 +20925,8 @@ export const en = {
       plan_limit_wait:
         "The {{plan}} plan hit its limit. I'll answer {{when}}, when it resets. If it's freed sooner on {{plan}}, I'll notice and answer right away.",
       plan_limit_wait_unknown: "The {{plan}} plan hit its limit. I'll answer as soon as it resets.",
+      /** The same, for a plan whose usage isn't read here (Gemini): nothing sees it freed before the reset. */
+      plan_limit_wait_reset: "The {{plan}} plan hit its limit. I'll answer {{when}}, when it resets.",
       /** The run went on with the next account of the order at its plan's limit (ADR 0041 §6). */
       plan_account_moved: "The {{from}} account hit its limit. I'm going on with the {{to}} account.",
       /** The same, for long work at the pause line (99%) of its account. */

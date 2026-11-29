@@ -6957,15 +6957,27 @@ export function useSaveDraftedSkill(orgId: string) {
   });
 }
 
-/** "Ask for a change": the skill rewritten as the person says, a new version with undo. */
-export function useRewriteSkill(orgId: string, id: string) {
+/** "Pedir ao Lodi": the change written as the person asks, nothing saved until they apply it (`useSaveSkillText`). */
+export function useProposeSkillChange(orgId: string, id: string) {
+  const api = useApi();
+  return useMutation({
+    meta: { silent: true },
+    mutationFn: (words: string) => {
+      if (!api.skills.propose) throw new Error("not supported");
+      return api.skills.propose(orgId, id, words);
+    },
+  });
+}
+
+/** A skill's new text (typed, or Lodi's proposal applied) as a new version with undo. */
+export function useSaveSkillText(orgId: string, id: string) {
   const api = useApi();
   const qc = useQueryClient();
   return useMutation({
     meta: { silent: true },
-    mutationFn: (words: string) => {
-      if (!api.skills.rewrite) throw new Error("not supported");
-      return api.skills.rewrite(orgId, id, words);
+    mutationFn: (input: { description: string; body: string; version: number; words?: string }) => {
+      if (!api.skills.saveText) throw new Error("not supported");
+      return api.skills.saveText(orgId, id, input);
     },
     onSettled: () => qc.invalidateQueries({ queryKey: keys.skills(orgId) }),
   });

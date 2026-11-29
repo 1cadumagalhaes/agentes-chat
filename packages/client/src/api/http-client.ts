@@ -253,6 +253,7 @@ import type {
   SkillDetail,
   SkillDraft,
   SkillPick,
+  SkillProposal,
   SkillSettings,
   SkillSourceUpdate,
   SkillSuggestion,
@@ -1663,8 +1664,10 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         request<SkillSettings>(`${org(orgId)}/skill-settings`, { method: "PUT", json: input }),
       draft: (orgId, input) => request<SkillDraft>(`${org(orgId)}/skills/draft`, { json: input }),
       saveDraft: (orgId, input) => request<SkillDetail>(`${org(orgId)}/skills/drafted`, { json: input }),
-      rewrite: (orgId, id, words) =>
-        request<SkillDetail>(`${org(orgId)}/skills/${enc(id)}/rewrite`, { json: { words } }),
+      propose: (orgId, id, words) =>
+        request<SkillProposal>(`${org(orgId)}/skills/${enc(id)}/proposal`, { json: { words } }),
+      saveText: (orgId, id, input) =>
+        request<SkillDetail>(`${org(orgId)}/skills/${enc(id)}/text`, { method: "PUT", json: input }),
       suggestions: async (orgId, agentId) =>
         (await request<{ suggestions: SkillSuggestion[] }>(`${org(orgId)}/agents/${enc(agentId)}/skill-suggestions`))
           .suggestions,

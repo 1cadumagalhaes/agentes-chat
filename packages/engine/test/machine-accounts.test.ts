@@ -10,6 +10,7 @@ import {
   CLI_COPIES_PROTOCOL,
   GROK_WINDOWS_PROTOCOL,
   generateSecretKeyPair,
+  MACHINE_PROTOCOL_VERSION,
   type MachineRequest,
   OPENCODE_KEY_PROVIDER,
   OPENCODE_PROTOCOL,
@@ -86,6 +87,7 @@ afterEach(async () => {
 
 const CLAUDE_ID = "0193dddd-0000-4000-8000-000000000001";
 const CODEX_ID = "0193dddd-0000-4000-8000-000000000002";
+const GEMINI_ID = "0193dddd-0000-4000-8000-000000000007";
 const RUNNER = { hostname: "mac", os: "darwin", arch: "arm64", version: "0.9.0", workspace: "/Users/a/agentes" };
 
 /** A computer the fixture's owner connected, on a runner that knows accounts (Claude Code and Codex on it). */
@@ -1744,6 +1746,21 @@ test("an OpenCode Go reading keeps the models at their own limits, and a refusal
   expect((await accountRow(CLAUDE_ID))?.usage?.limited).toBe(true);
 });
 
+test("a Gemini plan's usage an older runner still reports is never stored: Google's guidance keeps it unread", async () => {
+  f = await setup();
+  const hub = createMachineHub({ db: f.db, pubsub: f.pubsub, replicaId: "replica-a" });
+  hubs.push(hub);
+  const { machineId, token } = await ownedMachine(MACHINE_PROTOCOL_VERSION);
+  await addAccount(machineId, GEMINI_ID, "antigravity", { label: "Gemini" });
+  const runner = connectedRunner(hub, token);
+  const gemini: RunnerAccountInfo = { id: GEMINI_ID, kind: "antigravity", loggedIn: true, usage: usage(100) };
+  await runner.hello([gemini], MACHINE_PROTOCOL_VERSION);
+  await runner.changed([{ ...gemini, usage: usage(100, "2030-01-01T10:05:00.000Z") }]);
+  const row = await accountRow(GEMINI_ID);
+  expect(row?.status).toBe("active");
+  expect(row?.usage).toBeNull();
+});
+
 test("the computer's own sign-ins' usage: by brain, kept across hello, in the agent's brain view", async () => {
   f = await setup();
   const hub = createMachineHub({ db: f.db, pubsub: f.pubsub, replicaId: "replica-a" });
@@ -1774,9 +1791,11 @@ test("refreshing usage: the caller's own accounts, and their computers' own sign
   const member = await addMember(f.db, f.org.id, "member", "bea");
   await addAccount(machineId, CLAUDE_ID, "claude_code");
   await addAccount(machineId, CODEX_ID, "codex", { createdBy: member.id });
+  await addAccount(machineId, GEMINI_ID, "antigravity", { label: "Gemini" });
   const live = fakeHub(machineId, () => ({ accounts: [] }), { protocol: PLAN_USAGE_PROTOCOL });
   await refreshAiAccounts(live.deps, f.owner.id, f.org.id);
-  // The person who connected it: their account and the computer's own sign-ins.
+  // The person who connected it: their account and the computer's own sign-ins. Never a Gemini plan's, whose usage
+  // isn't read.
   expect(live.calls).toEqual([{ op: "account", action: "list", fresh: [CLAUDE_ID, "own:claude_code", "own:codex"] }]);
   await refreshAiAccounts(live.deps, member.id, f.org.id);
   expect(live.calls.at(-1)).toEqual({ op: "account", action: "list", fresh: [CODEX_ID] });

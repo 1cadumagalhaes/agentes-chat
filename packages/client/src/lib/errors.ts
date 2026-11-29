@@ -415,6 +415,7 @@ const KNOWN = {
   "skill.draft_failed": "errors.skill.draftFailed",
   "skill.draft_empty": "errors.skill.draftEmpty",
   "skill.change_empty": "errors.skill.changeEmpty",
+  "skill.changed_meanwhile": "errors.skill.changedMeanwhile",
   "skill.secret": "errors.skill.secret",
   "skill.permissions": "errors.skill.permissions",
   "handle.invalid": "errors.handle.invalid",

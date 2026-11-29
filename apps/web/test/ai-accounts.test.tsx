@@ -112,6 +112,21 @@ async function actions(detail: HTMLElement) {
 }
 
 describe("IA e uso: the viewer's own accounts", () => {
+  test("a Gemini account's detail says Google doesn't share its usage and where to see it", async () => {
+    const gemini: AiAccounts["accounts"][number] = {
+      ...base,
+      kind: "antigravity",
+      id: "acct_gemini",
+      label: "Gemini",
+      email: "ana@example.com",
+      usedBy: ["Ada"],
+    };
+    await page([gemini]);
+    const detail = await opened(rows()[0]);
+    expect(detail.textContent).toContain("O Google não mostra o uso por aqui. Veja no app do Antigravity.");
+    expect(detail.textContent).not.toContain("Os limites ainda não foram lidos.");
+  });
+
   test("the old address opens IA e uso; Add account is in the card's head (or its empty state), the same picker as everywhere", async () => {
     const { router } = await renderApp(`/org/${ORG_ID}/settings/keys`, { api: createFakeApi(seedState()) });
     await settle(6);

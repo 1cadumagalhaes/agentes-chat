@@ -157,8 +157,23 @@ describe("forms", () => {
     const skills = src("features/settings/SkillsScreen.tsx");
     expect(skills).toContain('toolbar={tab === "write"}');
     expect(skills).toMatch(/minHeight=\{50\}\s+\{\.\.\.NEXT_FIELD\}\s+accessibilityLabel=\{t\("skills\.name"\)\}/);
-    const edit = skills.slice(skills.indexOf("export function EditSkillScreen"));
-    expect(edit).toMatch(/locked=\{action\.isPending\}[^>]*\btoolbar\b/);
+    const page = skills.slice(skills.indexOf("export function SkillScreen"));
+    expect(page).toMatch(/locked=\{saveText\.isPending\}\s+toolbar=\{mode === "edit"\}/);
+    // Unsaved text keeps Pedir ao Lodi away: its "Editar antes" would replace what was typed.
+    expect(page).toMatch(/manages && mode === "read" && !dirty \? \(\s+<AskLodi/);
+  });
+
+  test("a save refused as changed meanwhile moves the typed text or Lodi's change onto the new version", () => {
+    const skills = src("features/settings/SkillsScreen.tsx");
+    const page = skills.slice(skills.indexOf("export function SkillScreen"));
+    expect(page).toContain("if (fresh && skillChangedMeanwhile(e)) moved?.(skillTextOn(fresh));");
+    expect(page).toContain("setDraft((d) => d && { ...d, version: fresh.version });");
+    expect(page).toContain("<TextDiff before={meanwhile.before} after={meanwhile.after} />");
+    // Refused twice: Mudanças stays against the text editing began on, not the one read after the first refusal.
+    expect(page).not.toContain("setBase(fresh)");
+    // Lodi's proposal stays until saved, then moves onto the new version; "Editar antes" leaves its words behind.
+    expect(page).toContain("(version) => setProposal((p) => p && { ...p, version })");
+    expect(page).toContain("setDraft(from ? skillTextOn(from) : (draft ?? skillTextOn(s)));");
   });
 
   test("a skill's page lists every agent with a switch for who manages agents, all locked while one saves", () => {
