@@ -888,7 +888,8 @@ describe("the next routine the operator wakes the computer for", () => {
       .from(schema.agents)
       .where(eq(schema.agents.builtin, "right_hand"));
     if (!rightHand) throw new Error("no right hand");
-    const soon = Date.now() + 60_000;
+    // An hour before the weekly slot, so the two never share a minute.
+    const soon = (await slotOf(routine.id)) - 3_600_000;
     const oneOff = (agentId: string, target: Record<string, unknown>) =>
       f.db
         .insert(schema.routines)
@@ -918,6 +919,21 @@ describe("the next routine the operator wakes the computer for", () => {
     await onComputer(laptop.machineId);
     expect(await due()).toBeNull();
     await onComputer(machineId);
+
+    // A slot that passes without a run: its workspace on hold, suspended or being deleted, or its agent held.
+    const slot = await slotOf(routine.id);
+    const org = (set: Partial<typeof schema.organizations.$inferInsert>) =>
+      f.db.update(schema.organizations).set(set).where(eq(schema.organizations.id, f.org.id));
+    for (const set of [{ standing: "hold" }, { standing: "suspended" }, { deletionDueAt: new Date() }] as const) {
+      await org(set);
+      expect(await due()).toBeNull();
+      await org({ standing: "active", deletionDueAt: null });
+      await expectFiresAt(slot);
+    }
+    await f.db.update(schema.agents).set({ operatorHoldAt: new Date() }).where(eq(schema.agents.id, f.agent.id));
+    expect(await due()).toBeNull();
+    await f.db.update(schema.agents).set({ operatorHoldAt: null }).where(eq(schema.agents.id, f.agent.id));
+    await expectFiresAt(slot);
 
     await deleteRoutine(routineDeps, f.owner.id, f.org.id, routine.id);
     expect(await due()).toBeNull();
