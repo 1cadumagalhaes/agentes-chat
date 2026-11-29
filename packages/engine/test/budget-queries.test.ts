@@ -72,7 +72,7 @@ async function mentionRun(options: { askAgent?: boolean; sayNow?: boolean } = {}
   return { beforeModel, total: p.total.queries, runId: p.runId };
 }
 
-test("claim → model request stays within 18 statements; a whole mention run within 39", async () => {
+test("claim → model request stays within 18 statements; a whole mention run within 40", async () => {
   const run = await mentionRun();
   // 11 since every agent has a budget (ADR 0026): the call always reserves (one statement on the fast path).
   // 12 since the run stores the brain it runs with (ADR 0053 §10).
@@ -96,7 +96,9 @@ test("claim → model request stays within 18 statements; a whole mention run wi
   // calls and its how-tos (2), in the background after the reply; and the read before the model call above.
   // 38 with the background work read before the model call above.
   // 39 with the app language read before the model call above.
-  expect(run.total).toBeLessThanOrEqual(39);
+  // 40 since a turn's end puts back what a tool boundary handed it that its executor never confirmed (ADR 0112): one
+  // statement, so a message read mid-turn is never lost.
+  expect(run.total).toBeLessThanOrEqual(40);
 });
 
 test("with tools, as every production run has them (find_agent among them): within 24 before the model call, 46 in all", async () => {
