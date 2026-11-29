@@ -517,7 +517,8 @@ export function SkillScreen({ id }: { id: string }) {
               </View>
             </GroupedList>
           )}
-          {manages && mode === "read" ? (
+          {/* One change at a time, as the web's: "Editar antes" would replace unsaved text. */}
+          {manages && mode === "read" && !dirty ? (
             <AskLodi skill={s} onEdit={edit} onApply={(p) => save(p, t("skills.one.changed", { name: s.name }))} />
           ) : null}
           {s.files.length > 0 ? (

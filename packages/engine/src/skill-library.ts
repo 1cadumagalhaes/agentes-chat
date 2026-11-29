@@ -804,10 +804,21 @@ export async function saveSkillText(
   const before = snapshotOf(s);
   const row = await deps.db.transaction(async (tx) => {
     const db = tx as unknown as Database;
+    // Read again under the row's lock: two saves begun on one version must not both land, the later one unseen.
+    const [locked] = await db.select({ version: skills.version }).from(skills).where(eq(skills.id, s.id)).for("update");
+    if (locked?.version !== input.version)
+      throw new ConflictError("The skill changed meanwhile.", "skill.changed_meanwhile", {
+        version: locked?.version ?? null,
+      });
     const next = await writeSkillVersion(db, s, { body, description });
     const [marked] = await db
       .update(skills)
-      .set({ lastUpdate: { from: before, version: next.version, at: new Date().toISOString(), byUserId: actorId } })
+      .set({
+        lastUpdate: { from: before, version: next.version, at: new Date().toISOString(), byUserId: actorId },
+        // Typed by hand, as `updateSkill`: a skill from a link stops updating by itself (`dueForUpdate`), so the daily
+        // update can't replace the person's text unasked.
+        ...(asked ? {} : { source: "manual" as const }),
+      })
       .where(eq(skills.id, s.id))
       .returning();
     await recordAudit(db, {

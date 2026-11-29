@@ -339,6 +339,36 @@ describe("the skill library as people read it (ADR 0020, amendment of 2026-11-25
     expect(back.body).toContain("returns");
   });
 
+  test("two saves begun on one version: one lands, the other is refused, never both", async () => {
+    f = await setup({ reply: library({}) });
+    const skill = await weekly(f);
+    const save = (body: string) =>
+      saveSkillText(deps(f), f.owner.id, f.org.id, skill.id, { description: skill.description, body, version: 1 });
+    const results = await Promise.allSettled([save("1. Mine."), save("1. Theirs.")]);
+    expect(results.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
+    expect((results.find((r) => r.status === "rejected") as PromiseRejectedResult).reason).toBeInstanceOf(
+      ConflictError,
+    );
+    const [row] = await f.db.select().from(schema.skills).where(eq(schema.skills.id, skill.id));
+    expect(row?.version).toBe(2);
+  });
+
+  test("text typed by hand on a skill from its link stops its daily update, as an edit always did", async () => {
+    f = await setup({ reply: library({}) });
+    const skill = await weekly(f);
+    await f.db
+      .update(schema.skills)
+      .set({ source: "url", sourceUrl: "https://github.com/example/skills/tree/main/weekly-report", autoUpdate: true })
+      .where(eq(schema.skills.id, skill.id));
+    await saveSkillText(deps(f), f.owner.id, f.org.id, skill.id, {
+      description: skill.description,
+      body: "1. Pull the week's sales.\n2. Post in #sales.",
+      version: 1,
+    });
+    const [row] = await f.db.select().from(schema.skills).where(eq(schema.skills.id, skill.id));
+    expect(row?.source).toBe("manual");
+  });
+
   test("what an agent could learn: the summary model's picks from its week, kept for a day", async () => {
     let asked = 0;
     f = await setup({

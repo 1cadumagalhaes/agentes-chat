@@ -159,6 +159,8 @@ describe("forms", () => {
     expect(skills).toMatch(/minHeight=\{50\}\s+\{\.\.\.NEXT_FIELD\}\s+accessibilityLabel=\{t\("skills\.name"\)\}/);
     const page = skills.slice(skills.indexOf("export function SkillScreen"));
     expect(page).toMatch(/locked=\{saveText\.isPending\}\s+toolbar=\{mode === "edit"\}/);
+    // Unsaved text keeps Pedir ao Lodi away: its "Editar antes" would replace what was typed.
+    expect(page).toMatch(/manages && mode === "read" && !dirty \? \(\s+<AskLodi/);
   });
 
   test("a skill's page lists every agent with a switch for who manages agents, all locked while one saves", () => {

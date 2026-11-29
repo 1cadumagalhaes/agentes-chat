@@ -84,14 +84,16 @@ function SkillAbout({ s, title }: { s: SkillDetail; title: string }) {
   const more = cut || plain(s.description) !== plain(line);
   return (
     <>
-      <p ref={ref} className="sk-one__line">
-        {line}
-      </p>
-      {more && (
-        <Button variant="link" className="sk-one__more" onClick={() => setOpen(true)}>
-          {t("skills.one.readMore")}
-        </Button>
-      )}
+      <div className="sk-one__lines ac-tailrow">
+        <p ref={ref} className="sk-one__line">
+          {line}
+        </p>
+        {more && (
+          <Button variant="link" className="sk-one__more ac-tail" onClick={() => setOpen(true)}>
+            {t("skills.one.readMore")}
+          </Button>
+        )}
+      </div>
       <Dialog open={open} onOpenChange={setOpen} title={title} closeLabel={t("common.close")} width={560}>
         <DialogBody>
           <p className="sk-one__about">{s.description}</p>
@@ -384,15 +386,15 @@ export function SkillPage({ id }: { id: string }) {
   return (
     <div className="page page--full sk-one">
       {back}
-      {/* The tile centred on the title and the line under it; the actions on the title's line while they fit. */}
-      <header className="sk-one__head">
+      {/* The title's capitals at the tile's top; the actions on its line while they fit, else under it. */}
+      <header className="sk-one__head ac-faceline">
         <SkillMark skill={s} size="xl" />
         <div className="sk-one__main ac-actline">
           <div className="sk-one__titles">
-            <h1>{title}</h1>
+            <h1 className="ac-captop">{title}</h1>
             <SkillAbout s={s} title={title} />
           </div>
-          <div className="sk-one__acts">
+          <div className="sk-one__acts ac-captop">
             {(manages || can(org, "manage_agents")) && (
               <Button onClick={() => setWho(agentIds)}>{t("skills.one.teachOther")}</Button>
             )}
@@ -587,7 +589,7 @@ export function SkillPage({ id }: { id: string }) {
           </div>
           {mode === "edit" && draft ? (
             <SkillTextEditor value={draft} onChange={setDraft} locked={saveText.isPending} fromLink={fromLink} />
-          ) : proposal ? (
+          ) : proposal && !dirty ? (
             <SkillProposalCard
               proposal={proposal}
               current={s}
@@ -623,7 +625,8 @@ export function SkillPage({ id }: { id: string }) {
               )}
             </p>
           )}
-          {manages && mode === "read" && (
+          {/* One change at a time: with unsaved text, Lodi's would replace it ("Editar antes") or land under it. */}
+          {manages && mode === "read" && !dirty && (
             <form
               className="sk-askbox"
               onSubmit={(e) => {

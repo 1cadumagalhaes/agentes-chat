@@ -366,18 +366,10 @@ html:not([data-pointer]) .sk-row__link:focus-visible::after {
 .sk-one {
   gap: 20px;
 }
-/* The tile on the middle of the title and its line (56px beside their 59px); the actions on the title's line. */
+/* Top-aligned (`.ac-faceline`): the tile and the actions sit on the title's first line, whatever the line under it
+   wraps to. */
 .sk-one__head {
-  display: flex;
-  align-items: center;
   gap: var(--space-4);
-}
-.sk-one__head > .sk-mark {
-  flex: none;
-}
-/* A long title wraps beside the actions instead of pushing them under it, so the tile stays on the words' middle. */
-.sk-one__head > .sk-one__main {
-  flex-wrap: nowrap;
 }
 .sk-one__main {
   flex: 1 1 0%;
@@ -386,15 +378,21 @@ html:not([data-pointer]) .sk-row__link:focus-visible::after {
   min-width: 0;
 }
 .sk-one__titles h1 {
-  margin: 0;
+  margin-inline: 0;
+  margin-block-end: 0;
   font: 650 28px / 34px var(--font-sans);
   letter-spacing: -0.01em;
   color: var(--ink);
   text-wrap: balance;
 }
-/* When to use it, two lines at most; "See more" under it opens the rest. */
+/* When to use it, two lines at most; "See more" ends its line while it fits there (`.ac-tailrow`), else starts the
+   next: beside the tile, the title and this line stay two lines (a square never owns a column of three). */
+.sk-one__lines {
+  margin-top: 2px;
+  align-items: flex-start;
+}
 .sk-one__line {
-  margin: 2px 0 0;
+  margin: 0;
   overflow-wrap: anywhere;
   font-size: 16px;
   line-height: 23px;
@@ -405,7 +403,8 @@ html:not([data-pointer]) .sk-row__link:focus-visible::after {
   overflow: hidden;
 }
 .sk-one__more {
-  margin-top: 4px;
+  font-size: 16px;
+  line-height: 23px;
 }
 .sk-one__about {
   margin: 0;
@@ -413,7 +412,7 @@ html:not([data-pointer]) .sk-row__link:focus-visible::after {
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
-/* A box as tall as the title's first line, in its size: the buttons centred on it. */
+/* A box as tall as the title's first line, in its size, rising with it (`.ac-captop`): the buttons centred on it. */
 .sk-one__acts {
   display: flex;
   align-items: center;
@@ -709,6 +708,7 @@ html:not([data-pointer]) .sk-line__open:focus-visible {
     grid-column: 1 / -1;
     height: auto;
     line-height: normal;
+    margin-block-start: 0;
   }
   .sk-strip > div {
     padding: 12px 16px 12px 0;

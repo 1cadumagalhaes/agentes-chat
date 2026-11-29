@@ -504,6 +504,8 @@ describe("a skill's page", () => {
     // Back to Ler keeps what was typed, and its bar.
     await click(within(modes).getByRole("radio", { name: "Ler" }));
     expect(screen().getByRole("region", { name: "Alterações não salvas" })).toBeTruthy();
+    // One change at a time: Lodi's "Editar antes" would replace the unsaved text, so his box waits for Salvar or Descartar.
+    expect(within(one()).queryByRole("textbox", { name: "Pedir ao Lodi" })).toBeNull();
     await click(within(modes).getByRole("radio", { name: "Editar" }));
     expect((within(one()).getByRole("textbox", { name: "Texto" }) as HTMLTextAreaElement).value).toContain("claro");
 
