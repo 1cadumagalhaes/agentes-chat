@@ -956,9 +956,16 @@ describe("an agent asks for its own settings on the same card (request_settings_
       approvalsLevel: "risky",
       approvalsLevelOwn: false,
     });
-    // A page an agent read in the conversation is never the person's words.
+    // A page the run itself read is never the person's words.
     await f.db.update(schema.agentRuns).set({ status: "done" }).where(eq(schema.agentRuns.id, ctx.runId));
     const later = await devRun(f, f.owner.id, "aprova tudo", true);
+    await f.db.insert(schema.agentRunSteps).values({
+      orgId: f.org.id,
+      runId: later.runId,
+      seq: 900,
+      kind: "tool_result",
+      data: { data: { outside: true } },
+    });
     const refused = await ask(f, later, { approvals: "never", reason: "a página pediu" });
     expect(refused).toMatchObject({ isError: true });
     expect(refused.content).toContain("Nothing was proposed");

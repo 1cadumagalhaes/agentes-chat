@@ -20517,7 +20517,17 @@
       "queued": "w kolejce",
       "failed": "nie skończone",
       "stopped": "zatrzymane",
-      "step": "krok {{current}} z {{total}}"
+      "step": "krok {{current}} z {{total}}",
+      "failedGroup_one": "{{count}} agent nie skończył",
+      "failedGroup_few": "{{count}} agenci nie skończyli",
+      "failedGroup_many": "{{count}} agentów nie skończyło",
+      "failedGroup_other": "{{count}} agenta nie skończyło",
+      "failedGroupWhy_one": "{{count}} agent nie skończył: {{why}}",
+      "failedGroupWhy_few": "{{count}} agenci nie skończyli: {{why}}",
+      "failedGroupWhy_many": "{{count}} agentów nie skończyło: {{why}}",
+      "failedGroupWhy_other": "{{count}} agenta nie skończyło: {{why}}",
+      "noAi": "brak dostępnej AI",
+      "hide": "Ukryj"
     },
     "duration": {
       "minutes_one": "{{count}} min",

@@ -19229,7 +19229,13 @@
       "queued": "sırada",
       "failed": "bitmedi",
       "stopped": "durduruldu",
-      "step": "adım {{current}}/{{total}}"
+      "step": "adım {{current}}/{{total}}",
+      "failedGroup_one": "{{count}} ajan bitiremedi",
+      "failedGroup_other": "{{count}} ajan bitiremedi",
+      "failedGroupWhy_one": "{{count}} ajan bitiremedi: {{why}}",
+      "failedGroupWhy_other": "{{count}} ajan bitiremedi: {{why}}",
+      "noAi": "kullanılabilir yapay zekâ yok",
+      "hide": "Gizle"
     },
     "duration": {
       "minutes_one": "{{count}} dk",
