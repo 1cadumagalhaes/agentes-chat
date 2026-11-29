@@ -62,26 +62,25 @@ const go = async (state: FakeState) => {
 };
 
 describe("the detailed list (the default)", () => {
-  test("an agent: its role as a tag, the time, its last message, its mark, and the count on its face", async () => {
+  test("an agent: its role after its name, the time, its last message alone, and the count on its face", async () => {
     await go(team());
     expect(nav().dataset.list).toBe("detailed");
     const ada = agentRow(ADA_ID);
     expect(ada.classList.contains("sidebar__item--lines")).toBe(true);
-    expect(ada.querySelector(".sidebar__lines-top .sidebar__kind")?.textContent).toBe("Dev");
+    expect(ada.querySelector(".sidebar__lines-top > .sidebar__who > .sidebar__kind")?.textContent).toBe("Dev");
     expect(ada.querySelector(".sidebar__time")?.textContent).not.toBe("");
     expect(ada.querySelector(".sidebar__preview")?.textContent).toBe("Separei três ideias para a campanha");
-    // Everyone may talk to it: a globe at the row's end.
-    const marks = ada.querySelector(".sidebar__marks") as HTMLElement;
-    expect(marks.querySelector(".sidebar__open")?.getAttribute("aria-label")).toBe("Todos do workspace");
+    // Nothing after the last message: no globe, lock, pin or count there.
+    expect(ada.querySelector(".sidebar__lines-sub")?.children).toHaveLength(1);
+    expect(ada.querySelector(".ac-icon")).toBeNull();
     // The count on the face's corner, in its presence badge's place; the row says it in words.
-    expect(marks.querySelector(".sidebar__face-count")).toBeNull();
     const face = ada.querySelector(".ac-avatar") as HTMLElement;
     expect(face.querySelector(".ac-avatar__badge--count .sidebar__face-count")?.textContent).toBe("2");
     expect(face.querySelector(".ac-presence")).toBeNull();
     expect(within(ada).getByText("2 mensagens não lidas").className).toBe("ac-visually-hidden");
   });
 
-  test("my own last message says so; a conversation with nothing yet says that; a lock for who talks to few", async () => {
+  test("my own last message says so; a conversation with nothing yet says that; no lock for who talks to few", async () => {
     await go(team());
     const joao = within(nav()).getByRole("link", { name: /João/ });
     expect(joao.querySelector(".sidebar__preview")?.textContent).toBe("Você: Viu o orçamento?");
@@ -89,22 +88,21 @@ describe("the detailed list (the default)", () => {
     const atlas = agentRow(ATLAS_ID);
     expect(atlas.querySelector(".sidebar__preview")?.textContent).toBe("Nenhuma mensagem ainda");
     expect(atlas.querySelector(".sidebar__time")).toBeNull();
-    expect(atlas.querySelector(".sidebar__marks .sidebar__lock")).not.toBeNull();
-    expect(atlas.querySelector(".sidebar__open")).toBeNull();
+    expect(atlas.querySelector(".ac-icon")).toBeNull();
   });
 });
 
 describe("the compact list", () => {
-  test("one line: the name, the role's tag, the marks and the count; no last message", async () => {
+  test("one line: the name, its role right after it, the count at the row's end; no last message, no mark", async () => {
     await go(team({ listStyle: "compact" }));
     expect(nav().dataset.list).toBe("compact");
     const ada = agentRow(ADA_ID);
     expect(ada.classList.contains("sidebar__item--line")).toBe(true);
     expect(ada.querySelector(".sidebar__preview")).toBeNull();
-    expect(ada.querySelector(":scope > .sidebar__kind")?.textContent).toBe("Dev");
-    const marks = ada.querySelector(":scope > .sidebar__marks") as HTMLElement;
-    expect(marks.querySelector(".sidebar__open")).not.toBeNull();
-    expect(marks.querySelector(".sidebar__unread")?.textContent).toBe("2");
+    expect(ada.querySelector(":scope > .sidebar__who > .sidebar__kind")?.textContent).toBe("Dev");
+    expect(ada.lastElementChild?.classList.contains("sidebar__unread")).toBe(true);
+    expect(ada.lastElementChild?.textContent).toBe("2");
+    expect(ada.querySelector(".ac-icon")).toBeNull();
   });
 
   test("the chat settings switch it, saved with the other chat choices", async () => {
@@ -113,6 +111,11 @@ describe("the compact list", () => {
     await settle(8);
     const list = screen().getByRole("radiogroup", { name: "Lista de conversas" });
     expect(within(list).getByRole("radio", { name: "Detalhada" }).getAttribute("aria-checked")).toBe("true");
+    // Each choice is its picture, as the conversation's looks are: the list's own rows, with or without the last message.
+    const pictures = [...list.querySelectorAll(".chat-look__list-rows")] as HTMLElement[];
+    expect(pictures.map((p) => p.dataset.list)).toEqual(["detailed", "compact"]);
+    expect(pictures[0]?.querySelectorAll(".sidebar__preview")).toHaveLength(3);
+    expect(pictures[1]?.querySelector(".sidebar__preview")).toBeNull();
     await click(within(list).getByRole("radio", { name: "Compacta" }));
     expect(state.calls).toContainEqual({ method: "orgs.setChatPrefs", args: [ORG_ID, { listStyle: "compact" }] });
     expect(nav().dataset.list).toBe("compact");
@@ -160,6 +163,11 @@ describe("where the agents are listed", () => {
     expect(nav().querySelector('[data-section="agents"]')).toBeNull();
     const agents = screen().getByRole("radiogroup", { name: "Agentes na lista" });
     expect(within(agents).getByRole("radio", { name: "Com as pessoas" }).getAttribute("aria-checked")).toBe("true");
+    // Its pictures: one Mensagens diretas part with everyone, or Agentes over Mensagens diretas.
+    const parts = [...agents.querySelectorAll(".chat-look__list-rows")].map((p) =>
+      [...p.querySelectorAll(".sidebar__label")].map((l) => l.textContent),
+    );
+    expect(parts).toEqual([["Mensagens diretas"], ["Agentes", "Mensagens diretas"]]);
     await click(within(agents).getByRole("radio", { name: "Separados" }));
     expect(state.calls).toContainEqual({ method: "orgs.setChatPrefs", args: [ORG_ID, { agentList: "sections" }] });
     expect(nav().querySelector('[data-section="agents"]')).not.toBeNull();

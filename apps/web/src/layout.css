@@ -622,13 +622,6 @@ html:not([data-pointer]) .consult-pair__row:focus-visible {
   margin-top: 12px;
 }
 
-/* An agent waiting for its offline computer, in the sidebar: the clock and "esperando". */
-.sidebar__waiting {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
 /* Narrow screens: the bar (menu, workspace, search) and the drawer; see "Responsive" at the end. */
 .shell__bar,
 .shell__scrim {
@@ -1294,25 +1287,6 @@ html:not([data-pointer]) .sidebar__user:focus-visible {
   font-size: 13px;
   color: var(--ink-muted);
 }
-/* Its one-time "Novo": a small dot in the info tone before the word. */
-.sidebar__new {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  color: var(--ink2);
-}
-.sidebar__new-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--radius-full);
-  background: var(--info);
-}
-/* A lock when not everyone can talk to the agent (the tooltip says who). */
-.sidebar__item-meta--audience {
-  display: inline-flex;
-  align-items: center;
-}
 /* An agent's name over its role, like a two-line list item: the name has the row less the lock or count, the role
    the line under it, one line ending in "…" (the row's title has it whole). */
 .sidebar__item-text {
@@ -1402,12 +1376,6 @@ span.work-line {
     opacity: 0;
     transform: translateY(2px);
   }
-}
-.sidebar__lock,
-.sidebar__open {
-  display: inline-flex;
-  flex: none;
-  color: var(--faint);
 }
 /* First-message suggestions in an empty conversation: neutral buttons that wrap, each inside the card. */
 .channel__suggestions {
@@ -16853,13 +16821,15 @@ html:not([data-pointer]) .sidebar__tile:focus-visible {
   box-shadow: var(--focus-ring);
 }
 /* A tile's count, on one anchor for every tile, past its top right corner: solid ink for what is only unread (the
-   icon must not show through), red for what is for me, cut from the tile by the column's ring. */
+   icon must not show through), red for what is for me, cut from the tile by the column's ring. Its top sits half a
+   pixel off the grid on purpose: figures land on whole device pixels, and from a whole-pixel top the cap-height
+   centring (4.5px down a 16px pill) rounds them a device pixel low; measured centred at 2x for 1 to 99+. */
 .sidebar__tile[data-mark] {
   color: var(--ink);
 }
 .sidebar__tile > .sidebar__tile-count {
   position: absolute;
-  top: -2px;
+  top: -1.5px;
   right: -4px;
   min-width: 16px;
   height: 16px;
@@ -16932,7 +16902,7 @@ html:not([data-pointer]) .sidebar__tile:focus-visible {
   height: var(--sidebar-rail-face);
   font-size: 12px;
 }
-.sidebar[data-rail="true"] :is(.sidebar__lines, .sidebar__lines-top, .sidebar__lines-sub, .sidebar__marks) {
+.sidebar[data-rail="true"] :is(.sidebar__lines, .sidebar__lines-top, .sidebar__lines-sub, .sidebar__who) {
   display: contents;
 }
 .sidebar[data-rail="true"] :is(.sidebar__kind, .sidebar__time, .sidebar__preview) {
@@ -16985,8 +16955,8 @@ html:not([data-pointer]) .sidebar__resize:focus-visible::after {
 .shell:has(> .sidebar[data-layout="column"][data-float="true"]) {
   padding-left: 64px;
 }
-/* A tag after a name (an agent's role, the right hand's label, "Convite enviado"): a long one gives way first and ends
-   in an ellipsis (the row's title has it whole), the name stays whole up to most of the row. */
+/* "Convite enviado" after an invited address: a long address keeps most of the row, the tag gives way first and ends
+   in an ellipsis (the row's title has it). */
 .sidebar__item > .sidebar__item-label:has(+ .sidebar__kind) {
   flex: 0 0 auto;
   max-width: 60%;
@@ -16996,34 +16966,37 @@ html:not([data-pointer]) .sidebar__resize:focus-visible::after {
   min-width: 0;
   text-overflow: ellipsis;
 }
-.sidebar__kind ~ :is(.sidebar__unread, .sidebar__item-meta, .ac-count, .ac-countchip) {
-  margin-left: auto;
-}
-/* The compact list (the chat settings): one line per person and agent, the tag at the row's end, before the row's end. */
-.sidebar__item--line > .sidebar__kind {
-  margin-left: auto;
-}
-/* A list row's end, in both lists: its mark (the lock or the globe, the pin, "Novo", what it waits for) and the count
-   beside it, on the row's middle, never narrower than a mark. */
-.sidebar__marks {
+/*
+ * A name and an agent's role (`RowName`), in both lists: the role right after the name, in the time's quiet words, no
+ * plate, whole or not at all. Short of room it wraps onto a second line that the box's one-line height clips, so the
+ * name is never cut for it and it never ends in "…" (the row's title has it). The compact list's count ends the row.
+ */
+.sidebar__who {
   display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  min-width: 22px;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  min-width: 0;
+  height: 20px;
+  overflow: hidden;
 }
-.sidebar__marks > * {
-  flex: none;
-  margin-left: 0;
+.sidebar__item--line > .sidebar__who {
+  flex: 1;
 }
-.sidebar__marks > .sidebar__item-meta {
-  display: inline-flex;
-  align-items: center;
+.sidebar__who > .sidebar__item-label {
+  flex: 0 1 auto;
   max-width: none;
-  overflow: visible;
+  line-height: 20px;
 }
-/* The lists' rows keep their width on hover: the buttons stand over the row's end (the time, the marks, the count),
+.sidebar__who > .sidebar__kind {
+  flex: none;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--faint);
+  white-space: nowrap;
+}
+/* The lists' rows keep their width on hover: the buttons stand over the row's end (the time, the count),
    hidden meanwhile, so the tags and the words don't slide. */
 .sidebar:not([data-rail="true"])
   .sidebar__row[data-acts]:is(:hover, :focus-within, :has([data-state="open"]))
@@ -17033,7 +17006,7 @@ html:not([data-pointer]) .sidebar__resize:focus-visible::after {
 .sidebar:not([data-rail="true"])
   .sidebar__row[data-acts]:is(:hover, :focus-within, :has([data-state="open"]))
   > .sidebar__item
-  :is(.sidebar__marks, .sidebar__time) {
+  :is(.sidebar__unread, .sidebar__time) {
   visibility: hidden;
 }
 .sidebar[data-layout="column"] .sidebar__item > .ac-avatar--sm,
@@ -17104,17 +17077,12 @@ html:not([data-pointer]) .sidebar__resize:focus-visible::after {
   gap: 6px;
   min-width: 0;
 }
-/* The last message's line keeps its height when a taller mark ends it (the right hand's "Novo"). */
-.sidebar__lines-sub {
-  height: 18px;
-}
 /* The top line is the name's line height, so `.ac-captop` lifts it until the name's capitals meet the face's top. */
 .sidebar__lines-top {
   line-height: 20px;
 }
 .sidebar__lines-top > .sidebar__item-label {
-  flex: 0 0 auto;
-  max-width: 60%;
+  flex: 0 1 auto;
   line-height: 20px;
 }
 .sidebar__time {
@@ -17142,10 +17110,6 @@ html:not([data-pointer]) .sidebar__resize:focus-visible::after {
 /* Unread: the time and the last message a step darker, as on the phone (the name is already bold). */
 .sidebar__item[data-unread="true"] :is(.sidebar__preview, .sidebar__time) {
   color: var(--ink2);
-}
-.sidebar__lines-sub > :not(.sidebar__preview) {
-  flex: none;
-  margin-left: 0;
 }
 /* An invitation not accepted yet: the address quieter than a member's name. */
 .sidebar__invite .sidebar__item-label {

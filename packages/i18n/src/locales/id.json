@@ -3113,7 +3113,6 @@
       "awayYours": "Milik Anda, di {{computer}}, yang sedang tidak aktif.",
       "connect": "Hubungkan komputer"
     },
-    "newDot": "Baru",
     "actsAsYou": "bertindak dengan izin Anda",
     "composerHint": "tak ada yang berubah tanpa Anda",
     "intro": {
@@ -17448,7 +17447,6 @@
       "moved": "Aku pindah komputer"
     },
     "sidebar": {
-      "waiting": "menunggu",
       "tip": "Menunggu {{name}}"
     },
     "titleCloud": "{{name}} berhenti merespons sejak {{ago}}",

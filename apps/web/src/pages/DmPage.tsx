@@ -4,10 +4,10 @@ import { audienceNotice, canTalk, seesDetails } from "@agenteschat/client/lib/au
 import { greetingSuggestions } from "@agenteschat/client/lib/chat";
 import { isGone } from "@agenteschat/client/lib/errors";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
-import { isRightHand, rightHandSeenKey } from "@agenteschat/client/lib/right-hand";
+import { isRightHand } from "@agenteschat/client/lib/right-hand";
 import { Avatar, Button, EmptyState } from "@agenteschat/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, useEffect } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
 import { AudienceChip } from "@/components/AgentAudience";
@@ -26,13 +26,12 @@ import { RightHandIntro } from "@/components/RightHandIntro";
 import { HeaderSearch } from "@/components/search/HeaderSearch";
 import { AgentTasksPill } from "@/components/tasks/AgentTasksPanel";
 import { useDirectory } from "@/hooks/useDirectory";
-import { rightHandSeen } from "@/lib/storage";
 import { ChannelPage, ChannelSkeleton, type DmSideControl } from "./ChannelPage";
 
 /** A direct message with an agent or a person: the channel layout with its own header and empty state. */
 export function DmPage({ target, focusMessageId }: { target: DmTarget; focusMessageId?: string }) {
   const { t } = useTranslation();
-  const { org, me } = useOrg();
+  const { org } = useOrg();
   const api = useApi();
   const qc = useQueryClient();
   const dir = useDirectory(org.id);
@@ -59,10 +58,6 @@ export function DmPage({ target, focusMessageId }: { target: DmTarget; focusMess
   // An agent's DM waits for its agent, then for its checklist's data when it has one: its rows show once, under the
   // intro they keep, never before an intro that pushes them away.
   const introPending = "agentId" in target && (agent ? setup && !setupSettled : dir.loading);
-  // Its DM is open, from its row or any other way in: its row's "Novo" goes.
-  useEffect(() => {
-    if (rightHand) rightHandSeen.mark(rightHandSeenKey(me.user.id, org.id));
-  }, [rightHand, me.user.id, org.id]);
 
   if (dm.isError) {
     // An old link to an archived agent, or to someone who left: gone, said as the agent's and channel's pages say it.

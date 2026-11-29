@@ -3475,7 +3475,6 @@
       "awayYours": "Twój, na {{computer}}, który jest nieobecny.",
       "connect": "Połącz komputer"
     },
-    "newDot": "Nowe",
     "actsAsYou": "działa z twoimi uprawnieniami",
     "composerHint": "nic się nie zmienia bez ciebie",
     "intro": {
@@ -19191,7 +19190,6 @@
       "moved": "Komputer zmieniony"
     },
     "sidebar": {
-      "waiting": "czeka",
       "tip": "Czeka na {{name}}"
     },
     "titleCloud": "{{name}} nie odpowiada od {{ago}}",

@@ -3352,7 +3352,6 @@
       "awayYours": "Tuyo, en {{computer}}, que está ausente.",
       "connect": "Conectar un ordenador"
     },
-    "newDot": "Nuevo",
     "actsAsYou": "actúa con tus permisos",
     "composerHint": "nada cambia sin ti",
     "intro": {
@@ -18520,7 +18519,6 @@
       "moved": "Cambié de computadora"
     },
     "sidebar": {
-      "waiting": "esperando",
       "tip": "Esperando a {{name}}"
     },
     "titleCloud": "{{name}} dejó de responder {{ago}}",

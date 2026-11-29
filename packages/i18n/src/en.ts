@@ -3516,7 +3516,6 @@ export const en = {
       connect: "Connect a computer",
     },
     /** The one-time dot on its row until it is first opened. */
-    newDot: "New",
     /** In its DM's header, after the label. */
     actsAsYou: "acts with your permissions",
     /** After "Message to {{name}} ·" in its DM's composer. */
@@ -18751,7 +18750,6 @@ export const en = {
       moved: "I switched computers",
     },
     sidebar: {
-      waiting: "waiting",
       tip: "Waiting for {{name}}",
     },
     titleCloud: "{{name}} stopped answering {{ago}}",

@@ -8038,9 +8038,6 @@
   "rightHand.unusable.connect": {
     "value": "Connect a computer"
   },
-  "rightHand.newDot": {
-    "value": "New"
-  },
   "rightHand.actsAsYou": {
     "value": "acts with your permissions"
   },
@@ -44260,9 +44257,6 @@
   },
   "outage.card.moved": {
     "value": "I switched computers"
-  },
-  "outage.sidebar.waiting": {
-    "value": "waiting"
   },
   "outage.sidebar.tip": {
     "value": "Waiting for {{name}}"

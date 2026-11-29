@@ -3228,7 +3228,6 @@
       "awayYours": "Senin, {{computer}} üzerinde, şu an uzakta.",
       "connect": "Bilgisayar bağla"
     },
-    "newDot": "Yeni",
     "actsAsYou": "senin izinlerinle çalışır",
     "composerHint": "sen olmadan hiçbir şey değişmez",
     "intro": {
@@ -17944,7 +17943,6 @@
       "moved": "Bilgisayar değiştirdim"
     },
     "sidebar": {
-      "waiting": "bekliyor",
       "tip": "{{name}} bekleniyor"
     },
     "titleCloud": "{{name}} {{ago}} yanıt vermeyi bıraktı",

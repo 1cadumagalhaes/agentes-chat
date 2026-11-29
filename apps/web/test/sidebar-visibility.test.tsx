@@ -167,9 +167,10 @@ describe("what a member's sidebar lists", () => {
     await go(state);
     expect(sections()).toEqual(["Canais", "Mensagens diretas"]);
     expect(agentRows()).toEqual(["Atlas", "Ada"]);
-    // The lock explains itself: its title says who it talks to.
+    // No lock on the row: its title says who it talks to.
     const ada = within(nav()).getByRole("link", { name: /^Ada/ });
-    expect(within(ada).getByRole("img", { name: "Pessoal" })).toBeTruthy();
+    expect(ada.querySelector(".ac-icon")).toBeNull();
+    expect(ada.getAttribute("title")?.split("\n")[1]).toBe("só fala com João");
   });
 });
 
@@ -225,7 +226,7 @@ describe("bringing agents from another app, where agents are made", () => {
 });
 
 describe("an agent's row", () => {
-  test("compact, one line: its name and its role's tag, the role in its title, the lock alone at the row's end", async () => {
+  test("compact, one line: its name and its role after it, the role in its title, nothing at the row's end", async () => {
     const state = withChatPrefs(acme("owner"), { listStyle: "compact" });
     const ada = state.agents.find((a) => a.id === ADA_ID);
     if (ada) Object.assign(ada, { role: "Assistente de e-mails e agenda da diretoria", ownerUserId: "u-walter" });
@@ -238,15 +239,14 @@ describe("an agent's row", () => {
     };
     await go(state);
     const row = nav().querySelector(`[data-agent-row="${ADA_ID}"] .sidebar__item`);
-    expect(row?.querySelector(":scope > .sidebar__item-label")?.textContent).toBe("Ada");
-    expect(row?.querySelector(":scope > .sidebar__kind")?.textContent).toBe(
+    expect(row?.querySelector(":scope > .sidebar__who > .sidebar__item-label")?.textContent).toBe("Ada");
+    expect(row?.querySelector(":scope > .sidebar__who > .sidebar__kind")?.textContent).toBe(
       "Assistente de e-mails e agenda da diretoria",
     );
     expect(row?.querySelector(".sidebar__item-role")).toBeNull();
     expect(row?.getAttribute("title")).toContain("Assistente de e-mails e agenda da diretoria");
-    // Nothing at the row's end shares the name's line with the role: only the lock.
-    const end = row?.querySelector(":scope > .sidebar__marks");
-    expect(end?.textContent).toBe("");
-    expect(end?.querySelector(".sidebar__lock")).not.toBeNull();
+    // Nothing at the row's end shares the name's line with the role: no lock.
+    expect(row?.lastElementChild?.classList.contains("sidebar__who")).toBe(true);
+    expect(row?.querySelector(".ac-icon")).toBeNull();
   });
 });

@@ -3112,7 +3112,6 @@
       "awayYours": "你的，在{{computer}}上，当前离开。",
       "connect": "连接一台电脑"
     },
-    "newDot": "新",
     "actsAsYou": "以你的权限行事",
     "composerHint": "没有你，什么都不会变",
     "intro": {
@@ -17456,7 +17455,6 @@
       "moved": "我已更换电脑"
     },
     "sidebar": {
-      "waiting": "等待中",
       "tip": "正在等待 {{name}}"
     },
     "titleCloud": "{{name}} 在{{ago}}停止响应",

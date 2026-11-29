@@ -3236,7 +3236,6 @@
       "awayYours": "Van jou, op {{computer}}, die afwezig is.",
       "connect": "Een computer koppelen"
     },
-    "newDot": "Nieuw",
     "actsAsYou": "handelt met jouw rechten",
     "composerHint": "niets verandert zonder jou",
     "intro": {
@@ -18088,7 +18087,6 @@
       "moved": "Ik ben van computer gewisseld"
     },
     "sidebar": {
-      "waiting": "wacht",
       "tip": "Wacht op {{name}}"
     },
     "titleCloud": "{{name}} reageert sinds {{ago}} niet meer",

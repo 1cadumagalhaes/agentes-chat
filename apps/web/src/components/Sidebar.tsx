@@ -42,7 +42,6 @@ import { WORK_TICK_MS, workLine } from "@agenteschat/client/lib/agent-work";
 import {
   audienceChip,
   audienceNames,
-  audienceNotice,
   canTalk,
   hiddenAgentIds,
   listsAllAgents,
@@ -64,7 +63,7 @@ import {
   statusEndNote,
 } from "@agenteschat/client/lib/presence";
 import { type DmListed, dmList } from "@agenteschat/client/lib/recent";
-import { isRightHand, rightHandSeenKey } from "@agenteschat/client/lib/right-hand";
+import { isRightHand } from "@agenteschat/client/lib/right-hand";
 import { SERVER_PLACE_ICON } from "@agenteschat/client/lib/server";
 import { inSidebarList, offeredTools, sidebarItemOrder, sidebarPlace } from "@agenteschat/client/lib/sidebar-items";
 import {
@@ -154,7 +153,7 @@ import { useOpenParam } from "@/lib/open-param";
 import { markOpen } from "@/lib/perf";
 import { ownPlanLines, planNearLimit, planWord } from "@/lib/plan-usage";
 import { useScrollEdges } from "@/lib/scroll-edges";
-import { rightHandSeen, STORAGE_KEYS, sessionStore, storage, storedStrings } from "@/lib/storage";
+import { STORAGE_KEYS, sessionStore, storage, storedStrings } from "@/lib/storage";
 import { useToast } from "@/lib/toast";
 import { offersNewWorkspace, type WorkspaceGroup } from "@/lib/workspaces";
 import type { SettingsSection } from "@/pages/settings-sections";
@@ -178,6 +177,7 @@ import { StatusLine } from "./Presence";
 import { MyFace, OrgMark } from "./ProfilePhoto";
 import { openPalette } from "./palette";
 import { SidebarGrip } from "./SidebarGrip";
+import { ListLines, RowName } from "./SidebarLines";
 import { sectionName, useSectionOrder } from "./SidebarOrder";
 import { SIDEBAR_TOOLS, SidebarSetupDialog, ToolList } from "./SidebarSetup";
 import { MenuHorizon, SidebarHorizon, WorkspaceSky } from "./Sky";
@@ -470,7 +470,6 @@ export function Sidebar() {
           unread={unread}
           waitingFor={waitingFor.get(a.id)}
           live={busy.has(a.id) || waits.has(a.id) || waitingFor.has(a.id) || unread > 0}
-          pinned={personal && pins.agents.includes(a.id)}
           last={dm?.lastMessage}
           onPrefetch={() => dm && prefetch(dm.channelId)}
           onOpen={() => markOpen(dm?.channelId ?? a.id)}
@@ -1860,7 +1859,6 @@ function AgentRow({
   unread,
   waitingFor,
   live,
-  pinned,
   last,
   onPrefetch,
   onOpen,
@@ -1873,7 +1871,6 @@ function AgentRow({
   /** The offline computer it waits for (its brain runs there). */
   waitingFor?: string;
   live?: boolean;
-  pinned?: boolean;
   /** Its DM's last message, under its name in the detailed list. */
   last?: DirectMessage["lastMessage"];
   onPrefetch: () => void;
@@ -1949,32 +1946,18 @@ function AgentRow({
   const title = doingTitle
     ? `${[a.name, a.role].filter(Boolean).join(" · ")}\n${doingTitle}`
     : [a.name, a.role, now ?? word, line?.text].filter(Boolean).join(" · ");
-  // Who it talks to, or why it is out, also goes in its title (the compact list has no room under the name).
-  const rowTitle = under && under !== a.role ? `${title}\n${under}` : title;
+  const waitTip = waitingFor ? t("outage.sidebar.tip", { name: waitingFor }) : null;
+  // Who it talks to, why it is out and what it waits for also go in its title (the compact list has no line for them).
+  const rowTitle = [title, under && under !== a.role ? under : null, waitTip].filter(Boolean).join("\n");
   const list = listStyleOf(org.chatPrefs);
   const lastLine = useLastLine(last);
   const role = a.role.trim();
-  // Its role (the agent's fixed label) as the tag; "IA" only for one with no role.
+  // Its role (the agent's fixed label) in quiet words after its name; "IA" only for one with no role.
   const tag = (
-    <span className="sidebar__kind ac-tag" title={role ? undefined : t("sidebarDms.agentTip")}>
+    <span className="sidebar__kind" title={role ? undefined : t("sidebarDms.agentTip")}>
       {role || t("sidebarDms.agentTag")}
     </span>
   );
-  // Who may talk to it, at the row's end: a lock when only some may, a globe when everyone may (the slot is never empty).
-  const everyone = t(isPersonal(org) ? "audience.mode.everyonePersonal" : "audience.mode.everyone");
-  const lock = (
-    <span className="sidebar__item-meta sidebar__item-meta--audience">
-      <span
-        className={chip ? "sidebar__lock" : "sidebar__open"}
-        role="img"
-        aria-label={chip ?? everyone}
-        title={audienceNotice(t, a, (id) => dir.memberById.get(id)?.name, dir.roleName) || chip || everyone}
-      >
-        <Icon name={chip ? "lock" : "globe"} size={14} />
-      </span>
-    </span>
-  );
-  const waitTip = waitingFor ? t("outage.sidebar.tip", { name: waitingFor }) : null;
   const count = useFaceCount(unread);
   const face = (
     <AgentAvatar
@@ -2028,26 +2011,11 @@ function AgentRow({
                 <LastLine last={lastLine} />
               )
             }
-            end={<span className="sidebar__marks">{pinned ? <PinnedMark /> : lock}</span>}
           />
         ) : (
           <>
-            <span className="sidebar__item-label">{a.name}</span>
-            {tag}
-            {/* Its mark: what it waits for, its pin, who may talk to it. */}
-            <span className="sidebar__marks">
-              {waitTip && !doing ? (
-                <span className="sidebar__item-meta sidebar__waiting" title={waitTip}>
-                  <Icon name="waiting" size={14} />
-                  {t("outage.sidebar.waiting")}
-                </span>
-              ) : pinned ? (
-                <PinnedMark />
-              ) : (
-                lock
-              )}
-              {count.end}
-            </span>
+            <RowName name={a.name} tag={tag} />
+            {count.end}
           </>
         )}
         {/* What it is on, for screen readers, after its name (the orbit before it says it to the eye). */}
@@ -2075,9 +2043,8 @@ function AgentRow({
 
 /**
  * The team's right hand (ADR 0137), always the first row of Agents, a plain row like any agent's: its face, its name
- * over its label as a tag ("your right hand"), a one-time "New" until its DM first opens (in this browser), and its
- * DM's unread count. It opens the
- * person's DM with it. Never sorted, pinned, dragged or hidden; a closed AGENTES still shows it.
+ * over its label as a tag ("your right hand") and its DM's unread count. It opens the person's DM with it. Never
+ * sorted, pinned, dragged or hidden; a closed AGENTES still shows it.
  */
 function RightHandRow({
   agent: a,
@@ -2094,26 +2061,13 @@ function RightHandRow({
   onOpen: () => void;
 }) {
   const { t } = useTranslation();
-  const { org, me } = useOrg();
-  const fresh = rightHandSeen.useFresh(rightHandSeenKey(me.user.id, org.id));
+  const { org } = useOrg();
   const shown = useAgentPresence(a.id);
   const label = t("rightHand.label");
   const list = listStyleOf(org.chatPrefs);
   const lastLine = useLastLine(last);
   const count = useFaceCount(unread);
-  // "Novo" until its DM first opens and, in the compact list, the count beside it.
-  const end = (fresh || count.end) && (
-    <span className="sidebar__marks">
-      {fresh && (
-        <span className="sidebar__item-meta sidebar__new">
-          <span className="sidebar__new-dot" aria-hidden="true" />
-          {t("rightHand.newDot")}
-        </span>
-      )}
-      {count.end}
-    </span>
-  );
-  const tag = <span className="sidebar__kind ac-tag">{label}</span>;
+  const tag = <span className="sidebar__kind">{label}</span>;
   return (
     <Link
       to="/org/$orgId/dm/agent/$agentId"
@@ -2128,12 +2082,11 @@ function RightHandRow({
     >
       <AgentAvatar agentId={a.id} name={a.name} size="sm" presence={shown?.presence ?? null} badge={count.badge} />
       {list === "detailed" ? (
-        <ListLines name={a.name} tag={tag} time={lastLine?.time} line={<LastLine last={lastLine} />} end={end} />
+        <ListLines name={a.name} tag={tag} time={lastLine?.time} line={<LastLine last={lastLine} />} />
       ) : (
         <>
-          <span className="sidebar__item-label">{a.name}</span>
-          {tag}
-          {end}
+          <RowName name={a.name} tag={tag} />
+          {count.end}
         </>
       )}
       {count.words}
@@ -2197,7 +2150,7 @@ function PersonRow({
       ) : (
         <>
           <span className="sidebar__item-label">{m.name}</span>
-          {count.end && <span className="sidebar__marks">{count.end}</span>}
+          {count.end}
         </>
       )}
       {count.words}
@@ -2250,38 +2203,6 @@ function LastLine({ last }: { last: ReturnType<typeof useLastLine> }) {
       ) : (
         t("sidebarDms.noMessages")
       )}
-    </span>
-  );
-}
-
-/**
- * The detailed list's words (the phone's home): the name, its tag and the time on top; under them `line` (the last
- * message, or what an agent is on) and what ends the row (`end`: the count, the pin, the lock).
- */
-function ListLines({
-  name,
-  tag,
-  time,
-  line,
-  end,
-}: {
-  name: string;
-  tag?: ReactNode;
-  time?: string;
-  line: ReactNode;
-  end?: ReactNode;
-}) {
-  return (
-    <span className="sidebar__lines">
-      <span className="sidebar__lines-top ac-captop">
-        <span className="sidebar__item-label">{name}</span>
-        {tag}
-        {time && <span className="sidebar__time">{time}</span>}
-      </span>
-      <span className="sidebar__lines-sub">
-        {line}
-        {end}
-      </span>
     </span>
   );
 }

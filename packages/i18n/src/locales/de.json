@@ -3240,7 +3240,6 @@
       "awayYours": "Deiner, auf {{computer}}, der gerade nicht erreichbar ist.",
       "connect": "Computer verbinden"
     },
-    "newDot": "Neu",
     "actsAsYou": "handelt mit deinen Berechtigungen",
     "composerHint": "nichts ändert sich ohne dich",
     "intro": {
@@ -18024,7 +18023,6 @@
       "moved": "Ich habe den Computer gewechselt"
     },
     "sidebar": {
-      "waiting": "wartet",
       "tip": "Wartet auf {{name}}"
     },
     "titleCloud": "{{name}} antwortet seit {{ago}} nicht mehr",

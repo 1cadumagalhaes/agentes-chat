@@ -116,7 +116,7 @@ Code: engine `chat-prefs.ts` (`CHAT_LIST_STYLES`), `dms.ts` (`lastMessage.mine`)
    message's baseline, and every row with a face (people, agents, Convidar pessoas, Novo agente) is 48px tall.
 2. **A DM's count on its face.** In the detailed list and on the rail, a DM's unread count sits on the face's bottom
    right corner, in the presence badge's place, which it hides while shown (the presence stays in the row's title).
-   The row's end keeps the time, the lock or globe, the pin and "Novo". The face is hidden from screen readers, so the
+   The face is hidden from screen readers, so the
    row says the count in words. The compact list's 24px face is too small for "99+": its count stays at the row's end.
    Avatar takes the count as `badge` (packages/ui).
 3. **A tile's mark is a count.** The column's tiles show how many wait in place of §1's dot, as the list counts them:
@@ -131,3 +131,17 @@ Code: engine `chat-prefs.ts` (`CHAT_LIST_STYLES`), `dms.ts` (`lastMessage.mine`)
 Code: engine `chat-prefs.ts` (`CHAT_AGENT_LISTS`); server `routes/app/schemas.ts`; client `lib/chat-look.ts`
 (`agentListOf`); ui `Avatar.tsx` (`badge`), `components.css`; web `Sidebar.tsx` (`useFaceCount`, `markOf`,
 `agentParts`), `ChatLookSettings.tsx`, `layout.css`.
+5. **Nothing after the last message.** The line under a name is the last message alone, in both lists: no lock or
+   globe (who may talk to an agent is in its title and its profile), no pin, no right hand's "Novo", no "esperando"
+   (what an agent waits for is its line in the detailed list and in its title). This replaces addendum §2's row end and
+   the 2026-11-28 section's §4. The compact list keeps only the count at its end.
+6. **A role is never cut.** An agent's role follows its name in the time's quiet words, no plate, in both lists (the
+   compact list moves it from the row's end to the name). It shows whole or not at all: short of room it wraps onto a
+   line the name's one-line box clips (`RowName`), so the name never gives way to it and it never ends in "…"; the
+   row's title has it. Replaces §3's "ends in …". The phone's lists do the same (`Tag`, `ListRow`'s `titleAside`).
+7. **The choices show what they do.** "Lista de conversas" and "Agentes na lista" are pictures, as the conversation's
+   looks are: the list's own rows scaled down (`ListSample` in `ChatSamples.tsx`), with or without the last message,
+   and the agents with the people or in their own part.
+
+Code: web `SidebarLines.tsx` (`ListLines`, `RowName`), `ChatSamples.tsx` (`ListSample`), `chat/looks.css`; mobile
+`ui/Tag.tsx`, `ui/ListRow.tsx`.

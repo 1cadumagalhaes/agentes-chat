@@ -799,15 +799,18 @@ describe("Conversas by my own sections (a team's Seções, ADR 0260)", () => {
 });
 
 describe("an agent's role as the web's tag", () => {
-  test("a soft plate as wide as its words, the small corner, muted words on an 18-point line, one line", () => {
+  test("quiet words in the time's tone, no plate, whole or not shown, never ending in an ellipsis", () => {
     const tag = readFileSync(join(import.meta.dir, "../../src/ui/Tag.tsx"), "utf8");
-    expect(tag).toContain("plate: { flexShrink: 1, minWidth: 0, paddingHorizontal: 6, borderRadius: RADIUS.sm },");
-    expect(tag).toContain("backgroundColor: colors.plateSoft");
-    expect(tag).toContain("words: { lineHeight: 18 },");
-    expect(tag).toContain("numberOfLines={1}");
-    // Beside the title on its line, the title keeping its words and the tag ending in "…" first.
+    expect(tag).toContain('variant="footnote"');
+    expect(tag).toContain('tone="faint"');
+    expect(tag).not.toContain("plateSoft");
+    expect(tag).toContain("style={{ flexShrink: 0 }}");
+    // Beside the title on its line; short of room it wraps onto a line the row's height hides.
     const row = readFileSync(join(import.meta.dir, "../../src/ui/ListRow.tsx"), "utf8");
-    expect(row).toContain('titleRow: { flexDirection: "row", alignItems: "center", gap: 6 },');
+    expect(row).toContain(
+      'titleRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 6, overflow: "hidden" },',
+    );
+    expect(row).toContain("styles.titleRow, { height: titleLine }");
   });
 });
 

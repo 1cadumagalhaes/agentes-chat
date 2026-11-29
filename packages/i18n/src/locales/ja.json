@@ -3113,7 +3113,6 @@
       "awayYours": "あなたのもの。{{computer}}は離席中です。",
       "connect": "コンピューターを接続"
     },
-    "newDot": "新規",
     "actsAsYou": "あなたの権限で動きます",
     "composerHint": "あなたなしでは何も変わりません",
     "intro": {
@@ -17388,7 +17387,6 @@
       "moved": "コンピューターを切り替えました"
     },
     "sidebar": {
-      "waiting": "待機中",
       "tip": "{{name}}を待っています"
     },
     "titleCloud": "{{name}}が{{ago}}から応答していません",

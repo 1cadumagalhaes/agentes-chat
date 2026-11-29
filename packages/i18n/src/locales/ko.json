@@ -3113,7 +3113,6 @@
       "awayYours": "내 것, {{computer}}에 있으며 자리를 비웠습니다.",
       "connect": "컴퓨터 연결"
     },
-    "newDot": "신규",
     "actsAsYou": "당신의 권한으로 일해요",
     "composerHint": "당신 없이는 아무것도 바뀌지 않아요",
     "intro": {
@@ -17380,7 +17379,6 @@
       "moved": "컴퓨터를 바꿨어요"
     },
     "sidebar": {
-      "waiting": "대기 중",
       "tip": "{{name}} 기다리는 중"
     },
     "titleCloud": "{{name}}이(가) {{ago}} 응답을 멈췄어요",
