@@ -238,15 +238,31 @@ export async function takeInbox(
  */
 export const BOUNDARY_IN_FLIGHT = "boundaryInFlight";
 
-/** Puts what a tool boundary handed a turn and nobody confirmed back at the front of the run's inbox, in one statement. */
-export async function returnInFlight(db: Executor, runId: string) {
+/**
+ * Puts what a tool boundary handed a turn and nobody confirmed back at the front of the run's inbox. Returns those ids.
+ * `db` should be a transaction: the row is locked between the read and the move. `ended`: only once the run ended (its
+ * executor may still confirm them before).
+ */
+export async function returnInFlight(
+  db: Executor,
+  runId: string,
+  options: { ended?: boolean } = {},
+): Promise<string[]> {
+  const [row] = await db
+    .select({ status: agentRuns.status, held: sql<unknown>`${agentRuns.transcript} -> ${BOUNDARY_IN_FLIGHT}::text` })
+    .from(agentRuns)
+    .where(eq(agentRuns.id, runId))
+    .for("update");
+  if (!row || !Array.isArray(row.held)) return [];
+  if (options.ended && (ACTIVE_RUN_STATUSES as readonly string[]).includes(row.status)) return [];
   await db
     .update(agentRuns)
     .set({
       pendingMessageIds: sql`array(select jsonb_array_elements_text(${agentRuns.transcript} -> ${BOUNDARY_IN_FLIGHT}::text)::uuid) || ${agentRuns.pendingMessageIds}`,
       transcript: sql`${agentRuns.transcript} - ${BOUNDARY_IN_FLIGHT}::text`,
     })
-    .where(and(eq(agentRuns.id, runId), sql`${agentRuns.transcript} ? ${BOUNDARY_IN_FLIGHT}::text`));
+    .where(eq(agentRuns.id, runId));
+  return row.held.filter((id): id is string => typeof id === "string");
 }
 
 /**
@@ -313,6 +329,8 @@ export async function handOnMessages(
  */
 async function takeToHandOn(db: Database, run: Pick<AgentRun, "id" | "orgId">, only?: string[]) {
   return db.transaction(async (tx) => {
+    // An ended run's turn reads nothing more: what a tool boundary handed it and nobody confirmed is handed on too.
+    if (!only) await returnInFlight(tx, run.id, { ended: true });
     const [row] = await tx
       .select({ pending: agentRuns.pendingMessageIds, after: agentRuns.afterMessageIds })
       .from(agentRuns)
@@ -702,8 +720,9 @@ export async function sweepEndedInboxes(
     .where(
       and(
         inArray(agentRuns.status, ["done", "failed", "canceled"]),
-        // Unread, or left for after its task.
-        sql`cardinality(${agentRuns.pendingMessageIds}) + cardinality(${agentRuns.afterMessageIds}) > 0`,
+        // Unread, left for after its task, or handed to its last turn at a tool boundary and never confirmed.
+        sql`(cardinality(${agentRuns.pendingMessageIds}) + cardinality(${agentRuns.afterMessageIds}) > 0
+          or ${agentRuns.transcript} ? ${BOUNDARY_IN_FLIGHT}::text)`,
         sql`coalesce(${agentRuns.finishedAt}, ${agentRuns.updatedAt}) < ${cutoff.toISOString()}::timestamptz`,
       ),
     )
@@ -716,7 +735,11 @@ export async function sweepEndedInboxes(
     if (endedAt < stale)
       await deps.db
         .update(agentRuns)
-        .set({ pendingMessageIds: [], afterMessageIds: [] })
+        .set({
+          pendingMessageIds: [],
+          afterMessageIds: [],
+          transcript: sql`${agentRuns.transcript} - ${BOUNDARY_IN_FLIGHT}::text`,
+        })
         .where(eq(agentRuns.id, run.id));
     else await releaseInbox(deps.db, deps.pubsub, run, { reason: "swept" });
     swept++;

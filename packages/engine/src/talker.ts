@@ -233,7 +233,8 @@ async function heldOrHandedOn(db: Executor, run: AgentRun, messageId: string): P
 
 /**
  * The agent says its own line for this message as it takes it in (`steerTriage.line`: its triage's, or a tool boundary
- * that handed it to the turn, `readAtToolBoundary`): a fast reply would be a second answer.
+ * that handed it to the turn, `readAtToolBoundary`), or a boundary took it with one a fast reply already answered: a
+ * fast reply would be a second answer.
  */
 async function answersItself(db: Executor, runId: string, messageId: string): Promise<boolean> {
   const [own] = await db
@@ -243,7 +244,7 @@ async function answersItself(db: Executor, runId: string, messageId: string): Pr
       and(
         eq(agentRunSteps.runId, runId),
         sql`${agentRunSteps.data}->'steerTriage'->>'messageId' = ${messageId}`,
-        sql`${agentRunSteps.data}->'steerTriage'->'line' = 'true'::jsonb`,
+        sql`(${agentRunSteps.data}->'steerTriage'->'line' = 'true'::jsonb or ${agentRunSteps.data}->>'reason' = 'boundary')`,
       ),
     )
     .limit(1);

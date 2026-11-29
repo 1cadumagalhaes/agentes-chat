@@ -32,7 +32,7 @@ import {
 } from "../src";
 import * as burst from "../src/burst";
 import { BOUNDARY_TRIAGE_MS, deliverLive, listenLiveSteering, readAtToolBoundary } from "../src/live-steer";
-import { takeInbox } from "../src/run-inbox";
+import { releaseInbox, takeInbox } from "../src/run-inbox";
 import { addRunStep } from "../src/runs";
 import { type Fixture, setup } from "./fixtures";
 import { pairMachine } from "./machine-fixtures";
@@ -1111,4 +1111,155 @@ test("the stale-run sweep puts back what a tool boundary handed a turn whose exe
   const [resumed] = await fx.db.select().from(schema.agentRuns).where(eq(schema.agentRuns.id, run.id));
   expect(resumed?.pendingMessageIds).toEqual([asked.id]);
   expect(resumed?.transcript).not.toHaveProperty("boundaryInFlight");
+});
+
+/** A computer agent at work on its first message, read through a tool boundary; `messages` sent meanwhile. */
+async function boundaryAtWork(fx: Fixture, ...bodies: string[]) {
+  const machineId = await computerAgent(fx);
+  const { brain, started, finish } = plainBrain();
+  const handlers = createJobHandlers({
+    ...fx.jobDeps,
+    brains: { claude_code: () => brain },
+    machines: { status: async (id) => statusOf(id) },
+  });
+  await post(fx, "@dev renomeia as páginas no navegador");
+  const drained = drainOutbox(fx.db, handlers);
+  await started.promise;
+  const [atWork] = await fx.db.select().from(schema.agentRuns);
+  if (!atWork) throw new Error("no run");
+  const sent = [];
+  for (const body of bodies) sent.push(await post(fx, body));
+  await stopChecksSettled();
+  // Each triage said "adds to the task" but not sure enough for a line of its own.
+  await fx.db.delete(schema.agentRunSteps).where(eq(schema.agentRunSteps.runId, atWork.id));
+  for (const m of sent)
+    await addRunStep(fx.db, atWork, "context", {
+      steerTriage: { messageId: m.id, sure: false, line: false },
+      reason: "add",
+    });
+  const token = await issueRunToolToken(fx.db, { orgId: fx.org.id, agentId: fx.agent.id, machineId, runId: atWork.id });
+  const bridge = { db: fx.db, pubsub: fx.pubsub, tools: fx.tools };
+  const call = (tool: string, args: Record<string, unknown>, callId: string) =>
+    handleMissionMcpCall(bridge, machineId, { type: "mcp.call", callId, taskId: "run", tool, args, token });
+  const decisions: string[] = [];
+  const talker = createTalker({
+    db: fx.db,
+    pubsub: fx.pubsub,
+    gateway: { complete: async () => ({ text: JSON.stringify({ action: "reply", text: "Anotado." }) }) as never },
+    resolveModel: async () => "claude-haiku-5-5",
+    onDecision: (d) => decisions.push(d.outcome),
+  });
+  const longAgo = new Date(Date.now() - 60_000);
+  const fastReply = async (id: string) => {
+    const message = await getMessage(fx.db, fx.org.id, id);
+    if (!message) throw new Error("no message");
+    await talker.consider({
+      run: { ...atWork, startedAt: longAgo, createdAt: longAgo },
+      message,
+      live: false,
+      waited: null,
+      handling: "add",
+    });
+  };
+  const done = async () => {
+    finish.open();
+    await drained;
+  };
+  return { atWork, sent, call, decisions, fastReply, done };
+}
+
+test("two messages read at one tool boundary get one quick answer between them: one line, no fast reply", async () => {
+  f = await setup({ toolSources: [lookupSource], sayNow: true });
+  const fx = f;
+  const { sent, call, decisions, fastReply, done } = await boundaryAtWork(fx, "@dev e a doc", "@dev e o changelog");
+  const [a, b] = sent;
+  if (!a || !b) throw new Error("no messages");
+  const out = await call("lookup", {}, "c-1");
+  const text = out.ok ? out.text : "";
+  expect(text).toContain("e a doc");
+  expect(text).toContain("e o changelog");
+  expect(text.split("with say_now how you take this")).toHaveLength(2);
+  // The fast replies still deciding for either message stay quiet.
+  await fastReply(a.id);
+  await fastReply(b.id);
+  expect(decisions).toEqual(["own_line", "own_line"]);
+  expect((await call("say_now", { text: "Boa, incluo a doc e o changelog." }, "c-2")).ok).toBe(true);
+  const again = await call("say_now", { text: "Mais uma." }, "c-3");
+  expect(again.ok && again.text).not.toStartWith("Posted.");
+  const said = await listMessages(fx.db, fx.owner.id, fx.org.id, fx.general.id);
+  expect(said.filter((m) => m.author.type === "agent" && m.body.includes("Anotado"))).toEqual([]);
+  await done();
+});
+
+test("a fast reply to one of a tool boundary's messages is its quick answer: no line, no fast reply for the rest", async () => {
+  f = await setup({ toolSources: [lookupSource], sayNow: true });
+  const fx = f;
+  const { atWork, sent, call, decisions, fastReply, done } = await boundaryAtWork(
+    fx,
+    "@dev e a doc",
+    "@dev e o changelog",
+  );
+  const [a, b] = sent;
+  if (!a || !b) throw new Error("no messages");
+  await addRunStep(fx.db, atWork, "context", { talkerReply: { messageId: crypto.randomUUID(), to: a.id } });
+  const out = await call("lookup", {}, "c-1");
+  expect(out.ok && out.text).toContain("e o changelog");
+  expect(out.ok && out.text).not.toContain("say_now");
+  await fastReply(b.id);
+  expect(decisions).toEqual(["own_line"]);
+  await done();
+});
+
+/** A run at work whose executor is gone (no listener): what the test steers is all there is. */
+async function runningWithoutExecutor(fx: Fixture) {
+  await computerAgent(fx);
+  await post(fx, "@dev roda os testes");
+  const [run] = await fx.db.select().from(schema.agentRuns);
+  if (!run) throw new Error("no run");
+  await fx.db.delete(schema.outbox);
+  await fx.db
+    .update(schema.agentRuns)
+    .set({ status: "running", startedAt: new Date(), transcript: { messages: [] } })
+    .where(eq(schema.agentRuns.id, run.id));
+  const asked = await post(fx, "@dev e a doc");
+  return { run, asked, later: new Date(Date.now() + BOUNDARY_TRIAGE_MS + 1000) };
+}
+
+test("a tool boundary's messages the executor fails to write stay on the run, and the turn's end puts them back", async () => {
+  f = await setup();
+  const fx = f;
+  const { run, asked, later } = await runningWithoutExecutor(fx);
+  const warned: string[] = [];
+  const live = listenLiveSteering(
+    { db: fx.db, pubsub: fx.pubsub, log: { warn: (message) => warned.push(message) } },
+    run,
+    null,
+    {
+      take: async () => [],
+      onRead: async () => {
+        throw new Error("transcript write failed");
+      },
+    },
+  );
+  expect(await readAtToolBoundary(fx, run.id, later)).toContain("@dev e a doc");
+  await waitUntil(() => warned.length > 0);
+  const [held] = await fx.db.select().from(schema.agentRuns).where(eq(schema.agentRuns.id, run.id));
+  expect(held?.transcript).toHaveProperty("boundaryInFlight", [asked.id]);
+  expect(await live.endTurn()).toEqual([asked.id]);
+  live.close();
+  const [back] = await fx.db.select().from(schema.agentRuns).where(eq(schema.agentRuns.id, run.id));
+  expect(back?.pendingMessageIds).toEqual([asked.id]);
+  expect(back?.transcript).not.toHaveProperty("boundaryInFlight");
+});
+
+test("a tool boundary that lands after the turn's end hands its messages on when the run ends", async () => {
+  f = await setup();
+  const fx = f;
+  const { run, asked, later } = await runningWithoutExecutor(fx);
+  expect(await readAtToolBoundary({ db: fx.db }, run.id, later)).toContain("@dev e a doc");
+  await fx.db.update(schema.agentRuns).set({ status: "done" }).where(eq(schema.agentRuns.id, run.id));
+  const handed = await releaseInbox(fx.db, fx.pubsub, run, { reason: "done" });
+  expect(handed?.messageIds).toEqual([asked.id]);
+  const [ended] = await fx.db.select().from(schema.agentRuns).where(eq(schema.agentRuns.id, run.id));
+  expect(ended?.transcript).not.toHaveProperty("boundaryInFlight");
 });

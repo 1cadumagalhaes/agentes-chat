@@ -5,7 +5,7 @@ import type { SteerMessage, SteerReply } from "./brains/types";
 import { confidentialThread, isConfidential, stubOf, thinksAsThread, unsealed } from "./confidential";
 import { attachedLine, taskNotice } from "./context";
 import { publishChannelEvent } from "./events";
-import { ACTIVE_RUN_STATUSES, BOUNDARY_IN_FLIGHT, releaseInbox, stoppedToSend } from "./run-inbox";
+import { ACTIVE_RUN_STATUSES, BOUNDARY_IN_FLIGHT, releaseInbox, returnInFlight, stoppedToSend } from "./run-inbox";
 import { type RunRow, runColumns } from "./run-state";
 import { type AgentRun, addRunStep } from "./runs";
 import { sayNowApplies } from "./say-now";
@@ -187,6 +187,8 @@ export async function renderSteered(
     options.runId && !options.beforeStart
       ? await linesAllowed(db, options.runId, ids).catch(() => new Set<string>())
       : new Set<string>();
+  // One line takes all that wait (`linesOwed`, `say-now.ts`): asked once, after the last of them.
+  const askAfter = rows.filter((m) => sayHow.has(m.id)).at(-1)?.id;
   return rows.map((m) => {
     const name = m.name ?? "someone";
     const works = m.meta.steeredWorkIds;
@@ -201,7 +203,7 @@ export async function renderSteered(
       // A background task that ended while it worked: the notice with its result, as news for a run already at work.
       text:
         taskNotice({ body: m.body, meta: m.meta }, true, false, true) ??
-        `${line}${attachedLine(m)}${passedOn ? `\n${PASSED_ON_NOTE}` : sayHow.has(m.id) ? `\n${SAY_HOW_YOU_TAKE_IT}` : ""}`,
+        `${line}${attachedLine(m)}${passedOn ? `\n${PASSED_ON_NOTE}` : m.id === askAfter ? `\n${SAY_HOW_YOU_TAKE_IT}` : ""}`,
     };
   });
 }
@@ -220,10 +222,11 @@ const BOUNDARY_EVENT = "run.steer.boundary";
  * what waits in its run's inbox with the result of its next call of one of our tools (the runner's MCP bridge): a
  * person who writes during a long turn is read in seconds, by the agent itself on its own plan, instead of at the
  * turn's end. A person's message is taken once its triage said how, or after `BOUNDARY_TRIAGE_MS`; anything else at
- * once. The last person's message gets one line of its own (`say_now`), unless the fast reply already answered it.
+ * once. The people's messages it takes get one acknowledgement between them: one line of its own (`say_now`), or
+ * the fast reply that already answered one of them.
  * Taken messages wait on the run (`BOUNDARY_IN_FLIGHT`) until the executing instance confirms them as a live read
- * (`run.steer.boundary`); unconfirmed, the turn's end or the stale-run sweep puts them back in the inbox. Returns the
- * text to add to the tool's result, or null.
+ * (`run.steer.boundary`); unconfirmed, the turn's end or the stale-run sweep puts them back in the inbox, and the run's
+ * ending hands them on (`releaseInbox`). Returns the text to add to the tool's result, or null.
  */
 export async function readAtToolBoundary(
   deps: { db: Database; pubsub?: PubSub },
@@ -259,17 +262,17 @@ export async function readAtToolBoundary(
     const ready = new Set(settled.map((m) => m.id));
     const ids = run.pendingMessageIds.filter((id) => ready.has(id));
     if (ids.length === 0) return null;
-    const last = settled
-      .filter((m) => m.authorType === "person")
-      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || (a.id < b.id ? -1 : 1))
-      .at(-1);
-    // Under the run's lock, as the fast reply posts (`postReply`): one of the two answers it, never both. The step
-    // lets `say_now` post one line for it (`linesOwed`) and keeps the fast reply away.
-    if (last && !(await fastReplied(tx, run.id, last.id)) && (await sayNowApplies(tx, run).catch(() => false)))
-      await addRunStep(tx, run, "context", {
-        steerTriage: { messageId: last.id, sure: false, line: true },
-        reason: "boundary",
-      });
+    const people = settled.filter((m) => m.authorType === "person").map((m) => m.id);
+    // Under the run's lock, as the fast reply posts (`postReply`): one acknowledgement for all it takes, never two.
+    // A step for each keeps the fast reply away from every one of them (`answersItself`, `talker.ts`); `line`: they
+    // are owed one `say_now` line between them (`linesOwed`), unless a fast reply already answered one.
+    if (people.length > 0) {
+      const answered = await fastReplied(tx, run.id, people);
+      const line = !answered && (await sayNowApplies(tx, run).catch(() => false));
+      if (answered || line)
+        for (const messageId of people)
+          await addRunStep(tx, run, "context", { steerTriage: { messageId, sure: false, line }, reason: "boundary" });
+    }
     // Rendered before they leave the inbox: a failure here leaves them for the next step, never lost.
     const rows = await renderSteered(tx, run.orgId, ids, { workId: run.workId, runId: run.id });
     await tx
@@ -287,31 +290,39 @@ export async function readAtToolBoundary(
   return taken.map((r) => r.text).join("\n\n");
 }
 
-/** The agent's fast reply (`talker.ts`) already answered this message on this run. */
-async function fastReplied(db: Executor, runId: string, messageId: string) {
+/** The agent's fast reply (`talker.ts`) already answered one of these messages on this run. */
+async function fastReplied(db: Executor, runId: string, messageIds: string[]) {
   const [row] = await db
     .select({ id: agentRunSteps.id })
     .from(agentRunSteps)
-    .where(and(eq(agentRunSteps.runId, runId), sql`${agentRunSteps.data}->'talkerReply'->>'to' = ${messageId}`))
+    .where(and(eq(agentRunSteps.runId, runId), inArray(sql`${agentRunSteps.data}->'talkerReply'->>'to'`, messageIds)))
     .limit(1);
   return row !== undefined;
 }
 
-/** Takes what tool boundaries handed the run's turn and nobody confirmed yet (`BOUNDARY_IN_FLIGHT`). */
-async function takeInFlight(db: Database, runId: string): Promise<string[]> {
-  return db.transaction(async (tx) => {
-    const [row] = await tx
-      .select({ held: sql<unknown>`${agentRuns.transcript} -> ${BOUNDARY_IN_FLIGHT}::text` })
-      .from(agentRuns)
-      .where(eq(agentRuns.id, runId))
-      .for("update");
-    if (!Array.isArray(row?.held)) return [];
-    await tx
-      .update(agentRuns)
-      .set({ transcript: sql`${agentRuns.transcript} - ${BOUNDARY_IN_FLIGHT}::text` })
-      .where(eq(agentRuns.id, runId));
-    return row.held.filter((id): id is string => typeof id === "string");
-  });
+/** What tool boundaries handed the run's turn and nobody confirmed yet (`BOUNDARY_IN_FLIGHT`), left in place. */
+async function heldInFlight(db: Database, runId: string): Promise<string[]> {
+  const [row] = await db
+    .select({ held: sql<unknown>`${agentRuns.transcript} -> ${BOUNDARY_IN_FLIGHT}::text` })
+    .from(agentRuns)
+    .where(eq(agentRuns.id, runId));
+  return Array.isArray(row?.held) ? row.held.filter((id): id is string => typeof id === "string") : [];
+}
+
+/** These are confirmed read: off the run's `BOUNDARY_IN_FLIGHT` (a boundary may have added more since). */
+async function dropInFlight(db: Database, runId: string, ids: string[]) {
+  const gone = sql`array[${sql.join(
+    ids.map((id) => sql`${id}`),
+    sql`, `,
+  )}]::text[]`;
+  const left = sql`(${agentRuns.transcript} -> ${BOUNDARY_IN_FLIGHT}::text) - ${gone}`;
+  await db
+    .update(agentRuns)
+    .set({
+      transcript: sql`case when ${left} = '[]'::jsonb then ${agentRuns.transcript} - ${BOUNDARY_IN_FLIGHT}::text
+        else jsonb_set(${agentRuns.transcript}, array[${BOUNDARY_IN_FLIGHT}::text], ${left}) end`,
+    })
+    .where(and(eq(agentRuns.id, runId), sql`${agentRuns.transcript} ? ${BOUNDARY_IN_FLIGHT}::text`));
 }
 
 /** The run fields `releaseInbox` needs. */
@@ -323,19 +334,28 @@ type InboxRun = Pick<
 /**
  * Puts taken messages back at the front of the run's inbox (read with its next step). A run that
  * ended meanwhile (stopped while its turn ran) hands them on at once, as every ending does, unless it was stopped
- * to read a message: that one restarts from it.
+ * to read a message: that one restarts from it. `queued`: ones already back in the inbox, handled the same way.
  */
-export async function returnToInbox(db: Database, pubsub: PubSub | undefined, run: InboxRun, ids: string[]) {
-  if (ids.length === 0) return;
+export async function returnToInbox(
+  db: Database,
+  pubsub: PubSub | undefined,
+  run: InboxRun,
+  ids: string[],
+  queued: string[] = [],
+) {
+  if (ids.length + queued.length === 0) return;
   const list = sql`array[${sql.join(
     ids.map((id) => sql`${id}::uuid`),
     sql`, `,
   )}]::uuid[]`;
-  const [row] = await db
-    .update(agentRuns)
-    .set({ pendingMessageIds: sql`${list} || ${agentRuns.pendingMessageIds}` })
-    .where(eq(agentRuns.id, run.id))
-    .returning({ status: agentRuns.status, background: agentRuns.background, createdAt: agentRuns.createdAt });
+  const state = { status: agentRuns.status, background: agentRuns.background, createdAt: agentRuns.createdAt };
+  const [row] = ids.length
+    ? await db
+        .update(agentRuns)
+        .set({ pendingMessageIds: sql`${list} || ${agentRuns.pendingMessageIds}` })
+        .where(eq(agentRuns.id, run.id))
+        .returning(state)
+    : await db.select(state).from(agentRuns).where(eq(agentRuns.id, run.id));
   if (row && !(ACTIVE_RUN_STATUSES as readonly string[]).includes(row.status)) {
     // Stopped to read a message ("Parar e mandar"): its worker starts it again from that message with what it knows,
     // then hands on the rest (the executor's `stopCanceled`). Handing them on here would answer in a run that
@@ -348,7 +368,7 @@ export async function returnToInbox(db: Database, pubsub: PubSub | undefined, ru
       .where(
         and(
           eq(messages.orgId, run.orgId),
-          inArray(messages.id, ids),
+          inArray(messages.id, [...ids, ...queued]),
           sql`${messages.meta}->'stopOfRunIds' @> to_jsonb(${run.id}::text)`,
         ),
       );
@@ -358,6 +378,8 @@ export async function returnToInbox(db: Database, pubsub: PubSub | undefined, ru
 }
 
 type Steer = (messages: SteerMessage[]) => Promise<SteerReply>;
+
+type LiveSteerLog = { warn(message: string, data?: Record<string, unknown>): void };
 
 export interface LiveSteeringHooks {
   /** Takes the run's inbox (the loop's own: the same messages are never taken twice). */
@@ -388,7 +410,7 @@ export interface LiveSteering {
  * run executes here (false at once when no turn can take a message).
  */
 export function listenLiveSteering(
-  deps: { db: Database; pubsub: PubSub; retryMs?: number },
+  deps: { db: Database; pubsub: PubSub; retryMs?: number; log?: LiveSteerLog },
   run: InboxRun,
   threadId: string | null,
   hooks: LiveSteeringHooks,
@@ -466,15 +488,27 @@ export function listenLiveSteering(
 
   const off = deps.pubsub.subscribe(steerTopic(run.id), (e) => {
     if (e.type === BOUNDARY_EVENT) {
-      // Everything in flight, not only this event's: an earlier event that never came is confirmed with it.
+      // Everything in flight, not only this event's: an earlier event that never came is confirmed with it. Off the
+      // run only once they joined the transcript: a failure before leaves them for the turn's end to put back.
       chain = chain
         .then(async () => {
-          const ids = await takeInFlight(deps.db, run.id);
+          const ids = await heldInFlight(deps.db, run.id);
           if (ids.length === 0) return;
           hooks.onHanded?.(ids);
-          confirm(await renderSteered(deps.db, run.orgId, ids, { workId: hooks.workId?.() ?? null, runId: run.id }));
+          const rows = await renderSteered(deps.db, run.orgId, ids, {
+            workId: hooks.workId?.() ?? null,
+            runId: run.id,
+          });
+          if (rows.length) await hooks.onRead(rows);
+          await dropInFlight(deps.db, run.id, ids);
+          if (rows.length)
+            await publishChannelEvent(deps.pubsub, {
+              type: "agent.run.read",
+              ...where,
+              messageIds: rows.map((r) => r.id),
+            });
         })
-        .catch(() => {});
+        .catch((error) => deps.log?.warn("live steering: a tool boundary's messages not read", warned(run, error)));
       return;
     }
     if (e.type !== "run.steer" || typeof e.requestId !== "string" || typeof e.messageId !== "string") return;
@@ -513,10 +547,18 @@ export function listenLiveSteering(
       await chain;
       await Promise.all([...reads]);
       // A tool boundary's handoff whose event never came here: the turn may have read them, but they're never lost.
-      const unheard = await takeInFlight(deps.db, run.id).catch(() => []);
-      const left = [...unheard, ...[...handed.values()].map((r) => r.id)];
+      const unheard = await deps.db
+        .transaction((tx) => returnInFlight(tx, run.id))
+        .catch((error) => {
+          deps.log?.warn("live steering: a tool boundary's messages not put back", warned(run, error));
+          return [] as string[];
+        });
+      const kept = [...handed.values()].map((r) => r.id);
+      const left = [...unheard, ...kept];
       handed.clear();
-      await returnToInbox(deps.db, deps.pubsub, run, left).catch(() => {});
+      await returnToInbox(deps.db, deps.pubsub, run, kept, unheard).catch((error) =>
+        deps.log?.warn("live steering: unread messages not put back", warned(run, error)),
+      );
       if (left.length) hooks.onReturned?.(left);
       return left;
     },
@@ -527,3 +569,5 @@ export function listenLiveSteering(
     },
   };
 }
+
+const warned = (run: InboxRun, error: unknown) => ({ runId: run.id, orgId: run.orgId, error: String(error) });
