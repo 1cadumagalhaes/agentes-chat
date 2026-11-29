@@ -1113,6 +1113,11 @@ export interface ApiClient {
     archive(orgId: string, channelId: string): Promise<void>;
     /** An archived channel back as it was (its creator or who manages channels). */
     unarchive(orgId: string, channelId: string): Promise<void>;
+    /**
+     * "Duplicar canal" (who manages it): a new channel with its settings, people and agents, never its messages.
+     * `left`: members or exceptions the viewer may not place, kept out of the copy.
+     */
+    duplicate(orgId: string, channelId: string): Promise<{ channel: Channel; left: number }>;
     /** The archived channels the viewer may bring back, the latest first. */
     archived(orgId: string): Promise<ArchivedChannel[]>;
     /** Owners and admins, never #general: the channel and what it held go for good. `name`: typed to confirm. */

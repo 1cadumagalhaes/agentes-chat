@@ -4284,6 +4284,9 @@
   "onboarding.areas.askLineAlone": {
     "value": "Your AI suggests the first agent from what you already do."
   },
+  "onboarding.areas.askTitle": {
+    "value": "Ask your AI for your first agent"
+  },
   "onboarding.areas.startTitle": {
     "value": "Start from what you already use"
   },
@@ -4307,9 +4310,6 @@
   },
   "onboarding.areas.startMore": {
     "value": "{{names}} and more"
-  },
-  "onboarding.areas.askTitle": {
-    "value": "Ask your AI for your first agent"
   },
   "onboarding.areas.place": {
     "value": "{{name}} · {{zone}}"
@@ -4878,30 +4878,6 @@
   },
   "onboarding.member.laterShort": {
     "value": "Not now"
-  },
-  "onboarding.member.found": {
-    "value": {
-      "one": "Your {{app}} found the task that takes most of your time.",
-      "other": "Your {{app}} found the {{n}} tasks that take most of your time."
-    }
-  },
-  "onboarding.member.foundAny": {
-    "value": {
-      "one": "Your AI found the task that takes most of your time.",
-      "other": "Your AI found the {{n}} tasks that take most of your time."
-    }
-  },
-  "onboarding.member.joins": {
-    "value": {
-      "one": "Start with it: the agent joins the {{org}} team, with {{names}}.",
-      "other": "Start with one: the agent joins the {{org}} team, with {{names}}."
-    }
-  },
-  "onboarding.member.joinsPersonal": {
-    "value": {
-      "one": "Start with it: the agent works here with you, beside {{names}}.",
-      "other": "Start with one: the agent works here with you, beside {{names}}."
-    }
   },
   "desktopNotice.mention": {
     "value": "You were mentioned"
@@ -7575,6 +7551,21 @@
   },
   "channel.generalName": {
     "value": "#general keeps its name."
+  },
+  "channel.duplicate": {
+    "value": "Duplicate channel"
+  },
+  "channel.duplicated": {
+    "value": "#{{channel}} created with the same settings."
+  },
+  "channel.duplicatedPersonal": {
+    "value": "“{{channel}}” created with the same settings."
+  },
+  "channel.duplicatedLeft": {
+    "value": {
+      "one": "1 agent or permission was left out: only its owner or an admin can add it.",
+      "other": "{{count}} agents or permissions were left out: only their owners or an admin can add them."
+    }
   },
   "channel.archive": {
     "value": "Archive channel"

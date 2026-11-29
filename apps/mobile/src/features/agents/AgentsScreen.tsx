@@ -13,7 +13,7 @@ import {
 } from "@agenteschat/client";
 import { seesFactsOnly } from "@agenteschat/client/lib/agent-facts";
 import { type WorkLine, workLine, workLineText } from "@agenteschat/client/lib/agent-work";
-import { listsAgent } from "@agenteschat/client/lib/audience";
+import { listsAgent, opensDm } from "@agenteschat/client/lib/audience";
 import { errorText } from "@agenteschat/client/lib/errors";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import { waitingComputerByAgent } from "@agenteschat/client/lib/machine-outages";
@@ -63,6 +63,7 @@ import { usePlanHold } from "../ai/parts";
 import { CollapsibleSection, LandRow, useCollapsedSections } from "../chats/HomeSection";
 import { usePins } from "../chats/pins";
 import { mayCreate } from "../new/logic";
+import { useOpenDm } from "../new/useOpenDm";
 import { useMachineOutages } from "../outages/queries";
 import { chooseAction } from "../settings/parts";
 import { AgentFace } from "../shared/Face";
@@ -612,6 +613,7 @@ const AgentRow = memo(function AgentRow({
   const reduced = useReducedMotion();
   // Beside the list (ADR 0212) a press opens its page there, and the row stays lit while that page shows.
   const opener = useAgentOpener();
+  const openDm = useOpenDm();
   const chosen = agentSplit.useIsShown(opener?.orgId ?? null, a.id);
   const approval = approvalTitle !== null;
   // At work also where I don't read: its face is at work, so is its row.
@@ -712,7 +714,14 @@ const AgentRow = memo(function AgentRow({
     // Only the newcomer's row carries a style; the rest stay plain views.
     <Animated.View style={arriving ? entrance : undefined}>
       <ListRow
-        onPress={() => (opener ? opener.open(a.id) : router.push(`/agent/${a.id}`))}
+        // One tap to talk: its DM where it opens for me (`opensDm`), else its page; beside the list, its page there.
+        onPress={() =>
+          opener
+            ? opener.open(a.id)
+            : opensDm(a)
+              ? void openDm({ agentId: a.id }, { push: true })
+              : router.push(`/agent/${a.id}`)
+        }
         opens={!opener}
         {...(chosen ? { background: withAlpha(c.ink, CHOSEN_TINT), accessibilityState: { selected: true } } : {})}
         accessibilityRole="button"

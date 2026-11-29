@@ -1194,6 +1194,8 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       archive: (orgId, channelId) => request<void>(`${org(orgId)}/channels/${enc(channelId)}`, { method: "DELETE" }),
       unarchive: (orgId, channelId) =>
         request<void>(`${org(orgId)}/channels/${enc(channelId)}/unarchive`, { json: {} }),
+      duplicate: (orgId, channelId) =>
+        request<{ channel: Channel; left: number }>(`${org(orgId)}/channels/${enc(channelId)}/duplicate`, { json: {} }),
       archived: async (orgId) =>
         (await request<{ channels: ArchivedChannel[] }>(`${org(orgId)}/archived-channels`)).channels,
       deleteChannel: (orgId, channelId, name) =>

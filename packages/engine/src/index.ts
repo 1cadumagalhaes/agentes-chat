@@ -61,6 +61,7 @@ export * from "./card-via";
 export * from "./catch-up";
 export * from "./catch-up-triage";
 export * from "./channel-deletion";
+export * from "./channel-duplicate";
 export * from "./channel-joins";
 export * from "./channel-lead";
 export * from "./channel-permissions";
