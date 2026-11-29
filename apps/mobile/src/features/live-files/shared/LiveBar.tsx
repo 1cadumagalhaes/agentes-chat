@@ -167,13 +167,7 @@ export function LiveUnavailable({ reason }: { reason: LiveClosed }) {
         size="page"
         icon="file"
         title={t(`mobile.live.closed.${reason}`)}
-        action={
-          <Button
-            variant="secondary"
-            label={t("mobile.live.closed.toDrive")}
-            onPress={() => landOn("/drive")}
-          />
-        }
+        action={<Button variant="secondary" label={t("mobile.live.closed.toDrive")} onPress={() => landOn("/drive")} />}
       />
     </View>
   );

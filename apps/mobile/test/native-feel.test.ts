@@ -32,7 +32,7 @@ describe("the system's symbols", () => {
 
   test("Icon draws the symbol on iOS through expo-image, its size and weight in the style", () => {
     const icon = src("src/ui/Icon.tsx");
-    expect(icon).toContain("const symbol = IOS ? sfSymbolOf(name, filled) : null;");
+    expect(icon).toContain("const symbol = IOS && !own ? sfSymbolOf(name, filled) : null;");
     expect(icon).toMatch(/source=\{`sf:\$\{symbol\}`\}/);
     // expo-image reads an `sf:` source's point size and weight off `fontSize` and `fontWeight` (its own props for them
     // are overwritten from the style).

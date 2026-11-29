@@ -1,13 +1,6 @@
 import { upperFirst } from "@agenteschat/client/lib/format";
 import { Children, isValidElement, type ReactNode, useState } from "react";
-import {
-  type AccessibilityActionEvent,
-  type NativeSyntheticEvent,
-  Pressable,
-  StyleSheet,
-  type TextLayoutEventData,
-  View,
-} from "react-native";
+import { type AccessibilityActionEvent, Pressable, StyleSheet, type TextLayoutEvent, View } from "react-native";
 import Animated, { FadeIn, LayoutAnimationConfig } from "react-native-reanimated";
 import { CodeWords } from "./CodeWords";
 import { haptics } from "./haptics";
@@ -369,7 +362,7 @@ function Row({
   const hasUnder = Boolean(sub || below || belowText);
   // How many lines the label and the small line took as laid out: one each until their text says otherwise.
   const [laid, setLaid] = useState({ label: 1, sub: 1 });
-  const linesOf = (part: "label" | "sub") => (e: NativeSyntheticEvent<TextLayoutEventData>) => {
+  const linesOf = (part: "label" | "sub") => (e: TextLayoutEvent) => {
     const n = Math.max(1, e.nativeEvent.lines.length);
     setLaid((was) => (was[part] === n ? was : { ...was, [part]: n }));
   };

@@ -48,7 +48,8 @@ describe("Google's symbols on Android", () => {
 
   test("Icon draws them on Android, filled where asked; ours where Google has none", () => {
     const icon = src("src/ui/Icon.tsx");
-    expect(icon).toContain("const material = ANDROID ? materialPathOf(name, filled) : null;");
+    // Our own line icon where the app asks for it (`own`: an icon's tile), on every platform.
+    expect(icon).toContain("const material = ANDROID && !own ? materialPathOf(name, filled) : null;");
     expect(icon).toContain("<Svg width={size} height={size} viewBox={MATERIAL_VIEWBOX} accessible={false}>");
     expect(icon).toContain("<Path d={material} fill={tint} />");
     expect(MATERIAL_VIEWBOX).toBe("0 -960 960 960");
