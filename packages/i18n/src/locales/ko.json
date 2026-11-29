@@ -2732,7 +2732,31 @@
         "caresFor": "담당"
       },
       "noChannel": "어느 채널에도 없음",
-      "none": "일치하는 에이전트가 없어요."
+      "none": "일치하는 에이전트가 없어요.",
+      "bulk": {
+        "label": "선택한 에이전트",
+        "select": "선택",
+        "pick": "{{name}} 선택",
+        "pickAll": "모든 에이전트 선택",
+        "clear": "선택 해제",
+        "ai": "AI 변경",
+        "sector": "부서 변경",
+        "owner": "소유자 변경",
+        "apply_other": "에이전트 {{count}}개에 적용",
+        "cannotSector_other": "{{names}}은(는) 그대로예요. 에이전트를 관리하는 사람만 부서를 바꿀 수 있어요.",
+        "cannotOwner_other": "{{names}}은(는) 그대로예요. 에이전트를 관리하는 사람만 소유자를 바꿀 수 있어요.",
+        "movedTo_other": "{{names}}이(가) {{sector}}(으)로 옮겨졌어요.",
+        "movedOut_other": "{{names}}은(는) 이제 부서가 없어요.",
+        "ownerSet_other": "이제 {{owner}}이(가) {{names}}을(를) 담당해요.",
+        "ownerNone_other": "이제 관리자가 {{names}}을(를) 담당해요.",
+        "failed_other": "{{names}}은(는) 바뀌지 않았어요. 다시 시도해 주세요.",
+        "undone": "모두 원래대로 돌아왔어요.",
+        "undoFailed_other": "{{names}}을(를) 되돌리지 못했어요. 각 페이지에서 바꿔 주세요.",
+        "onApi_other": "{{names}}은(는) 이제 API로 생각해요. 쓰던 요금제가 새 담당자의 것이 아니에요.",
+        "ownerUndone_other": "{{names}}이(가) 이전 담당자에게 돌아갔어요.",
+        "undoPartial_other": "{{names}}의 AI를 되돌리지 못했어요. 각 페이지에서 바꿔 주세요.",
+        "undoneSome_other": "{{names}}이(가) 원래대로 돌아왔어요."
+      }
     },
     "chart": {
       "byLabel": "조직도 기준",

@@ -2732,7 +2732,31 @@
         "caresFor": "担当"
       },
       "noChannel": "どのチャンネルにもいません",
-      "none": "該当するエージェントはいません。"
+      "none": "該当するエージェントはいません。",
+      "bulk": {
+        "label": "選択したエージェント",
+        "select": "選択",
+        "pick": "{{name}} を選択",
+        "pickAll": "すべてのエージェントを選択",
+        "clear": "選択を解除",
+        "ai": "AI を変更",
+        "sector": "部署を変更",
+        "owner": "オーナーを変更",
+        "apply_other": "{{count}} 体のエージェントに適用",
+        "cannotSector_other": "{{names}} はそのままです。部署を変えられるのはエージェントを管理する人だけです。",
+        "cannotOwner_other": "{{names}} はそのままです。オーナーを変えられるのはエージェントを管理する人だけです。",
+        "movedTo_other": "{{names}} は {{sector}} に移動しました。",
+        "movedOut_other": "{{names}} は部署なしになりました。",
+        "ownerSet_other": "{{owner}} が {{names}} の担当になりました。",
+        "ownerNone_other": "管理者が {{names}} の担当になりました。",
+        "failed_other": "{{names}} は変更されませんでした。もう一度お試しください。",
+        "undone": "すべて元に戻りました。",
+        "undoFailed_other": "{{names}} を元に戻せませんでした。それぞれのページで変更してください。",
+        "onApi_other": "{{names}} は API で考えるようになりました。使っていたプランは新しい担当者のものではありません。",
+        "ownerUndone_other": "{{names}} は前の担当者に戻りました。",
+        "undoPartial_other": "{{names}} の AI を元に戻せませんでした。それぞれのページで変更してください。",
+        "undoneSome_other": "{{names}} は元に戻りました。"
+      }
     },
     "chart": {
       "byLabel": "組織図の表示",

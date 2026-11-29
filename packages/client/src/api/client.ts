@@ -919,7 +919,8 @@ export interface ApiClient {
     }>;
     /** Decides an agent's proposal of costly work nobody asked for (ADR 0131): its card's `signalId`. */
     decideCostly(orgId: string, signalId: string, decision: CostlyDecision): Promise<{ state: CostlyDecision }>;
-    update(orgId: string, agentId: string, input: Partial<AgentInput>): Promise<Agent>;
+    /** `aiBefore`: a new owner moved its AI (a plan thinks only for its owner's agents), the setup that puts it back. */
+    update(orgId: string, agentId: string, input: Partial<AgentInput>): Promise<Agent & { aiBefore?: AgentSetup }>;
     /** Confirms a step of a new agent's setup checklist (ADR 0155 §2): its owner or whoever manages agents. */
     confirmSetup(orgId: string, agentId: string, step: SetupStep): Promise<Agent>;
     /** Closes its setup checklist on its page (its ×), whatever is left; its chat keeps its own. */
@@ -1020,7 +1021,8 @@ export interface ApiClient {
      */
     applySetup(
       orgId: string,
-      input: { setup: AgentSetup; agentIds: string[]; preview?: boolean },
+      /** `remember: false`: what new agents start with stays (an undo). */
+      input: { setup: AgentSetup; agentIds: string[]; preview?: boolean; remember?: boolean },
     ): Promise<AgentSetupResult[]>;
     /** What a new agent starts thinking with (whoever creates agents); null: "Automático" on the API. */
     newAgentSetup(orgId: string): Promise<NewAgentSetup | null>;

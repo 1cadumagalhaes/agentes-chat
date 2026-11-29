@@ -699,4 +699,132 @@ describe("Equipe (ADR 0148)", () => {
     await go("team");
     expect(screen().getByRole("radio", { name: "Setores" }).getAttribute("aria-checked")).toBe("true");
   });
+  describe("several agents picked, changed together", () => {
+    const BENTO = "b0000000-0000-4000-8000-0000000000b1";
+    /** Ada and Atlas (João's, managed by Walter) in Engenharia; Bento, Walter's own, he doesn't manage, in Suporte. */
+    const picking = () => {
+      const state = seedState();
+      const ada = state.agents[0];
+      if (ada)
+        state.agents.push({ ...structuredClone(ada), id: BENTO, name: "Bento", handle: "bento", canManage: false });
+      const bento = state.agents.find((a) => a.id === BENTO);
+      if (bento) bento.ownerUserId = "u-walter";
+      state.agentGroups = [
+        { id: "g-sup", name: "Suporte", agentIds: [BENTO] },
+        { id: "g-eng", name: "Engenharia", agentIds: [ADA_ID, ATLAS_ID] },
+      ];
+      return state;
+    };
+    const pick = (name: string) => click(screen().getByRole("checkbox", { name: `Selecionar ${name}` }));
+    const bar = () => screen().getByRole("toolbar", { name: "Agentes selecionados" });
+    const dialog = () => screen().getByRole("dialog");
+    const toast = () => [...document.querySelectorAll(".ac-toast")].map((el) => el.textContent ?? "");
+    const undo = async () => {
+      await click(within(document.querySelector(".ac-toast") as HTMLElement).getByRole("button", { name: "Desfazer" }));
+      await settle(4);
+    };
+
+    test("Mudar setor moves the ones I manage, names the one I don't, and Desfazer puts each back in its place", async () => {
+      const { state } = await go("team", picking());
+      expect(screen().queryByRole("toolbar", { name: "Agentes selecionados" })).toBeNull();
+      await pick("Atlas");
+      await pick("Bento");
+      expect(bar().textContent).toContain("2 agentes");
+      await click(within(bar()).getByRole("button", { name: "Mudar setor" }));
+      await settle(2);
+      expect(dialog().textContent).toContain("Atlas e Bento");
+      expect(dialog().textContent).toContain("Bento fica como está. Só quem gerencia um agente muda o setor dele.");
+      await click(within(dialog()).getByRole("button", { name: "Aplicar a 1 agente" }));
+      await settle(4);
+      expect(state.calls.filter((c) => c.method === "agentGroups.move").map((c) => c.args.slice(1))).toEqual([
+        [ATLAS_ID, { groupId: "g-sup", index: undefined }],
+      ]);
+      expect(toast()).toEqual([expect.stringContaining("Atlas foi para Suporte.")]);
+      await undo();
+      expect(state.agentGroups?.find((g) => g.id === "g-eng")?.agentIds).toEqual([ADA_ID, ATLAS_ID]);
+      expect(toast().some((t) => t.includes("Tudo voltou como estava."))).toBe(true);
+    });
+
+    test("Mudar responsável: Walter for both, one Desfazer gives each its owner back", async () => {
+      const { state } = await go("team", picking());
+      await click(screen().getByRole("checkbox", { name: "Selecionar todos os agentes" }));
+      expect(bar().textContent).toContain("3 agentes");
+      await pick("Bento");
+      await click(within(bar()).getByRole("button", { name: "Mudar responsável" }));
+      await settle(2);
+      // Walter, as picked first, is new to both.
+      await click(within(dialog()).getByRole("button", { name: "Aplicar a 2 agentes" }));
+      await settle(4);
+      const updates = () => state.calls.filter((c) => c.method === "agents.update").map((c) => c.args.slice(1));
+      expect(updates()).toEqual([
+        [ADA_ID, { ownerUserId: "u-walter" }],
+        [ATLAS_ID, { ownerUserId: "u-walter" }],
+      ]);
+      expect(toast()).toEqual([expect.stringContaining("Walter agora responde por Ada e Atlas.")]);
+      await undo();
+      expect(updates().slice(2)).toEqual([
+        [ADA_ID, { ownerUserId: "u-joao" }],
+        [ATLAS_ID, { ownerUserId: "u-joao" }],
+      ]);
+      expect(state.agents.filter((a) => a.id !== BENTO).map((a) => a.ownerUserId)).toEqual(["u-joao", "u-joao"]);
+      expect(toast().some((t) => t.includes("Ada e Atlas voltaram para quem respondia por eles."))).toBe(true);
+    });
+
+    test("Mudar responsável off Ada's plan: the toast says she thinks through the API; Desfazer tries her plan and says it didn't come back", async () => {
+      const state = picking();
+      const plan = { brain: "claude_code" as const, model: null, machineId: "m-mac", account: "acc-ana", effort: null };
+      state.ownerMoves = { [ADA_ID]: plan };
+      state.setupResults = { [ADA_ID]: { status: "skipped", reason: "account_owner" } };
+      await go("team", state);
+      await pick("Ada");
+      await pick("Atlas");
+      await click(within(bar()).getByRole("button", { name: "Mudar responsável" }));
+      await settle(2);
+      await click(within(dialog()).getByRole("button", { name: "Aplicar a 2 agentes" }));
+      await settle(4);
+      expect(toast()).toEqual([
+        expect.stringContaining(
+          "Walter agora responde por Ada e Atlas. Ada agora pensa pela API: o plano que usava não é de quem responde agora.",
+        ),
+      ]);
+      await undo();
+      expect(state.calls.filter((c) => c.method === "agents.applySetup").map((c) => c.args[1])).toEqual([
+        { setup: plan, agentIds: [ADA_ID], remember: false },
+      ]);
+      expect(state.agents.filter((a) => a.id !== BENTO).map((a) => a.ownerUserId)).toEqual(["u-joao", "u-joao"]);
+      expect(toast().some((t) => t.includes("A IA de Ada não voltou como estava. Mude na página do agente."))).toBe(
+        true,
+      );
+      expect(toast().some((t) => t.includes("voltaram para quem respondia"))).toBe(false);
+      // Atlas came back whole: said too, beside Ada.
+      expect(toast().some((t) => t.includes("Atlas voltou como estava."))).toBe(true);
+    });
+
+    test("Mudar IA lists the agents picked alone; Desfazer puts each on its own AI without changing what new agents start with", async () => {
+      const { state } = await go("team", picking());
+      await pick("Ada");
+      await pick("Atlas");
+      await click(within(bar()).getByRole("button", { name: "Mudar IA" }));
+      await settle(6);
+      expect(dialog().textContent).toContain("Ada e Atlas");
+      expect(dialog().textContent).not.toContain("Bento");
+      await click(within(dialog()).getByRole("button", { name: "Usar em 2 agentes" }));
+      await settle(4);
+      const setups = () =>
+        state.calls.filter((c) => c.method === "agents.applySetup" && !(c.args[1] as { preview?: boolean }).preview);
+      expect(setups().map((c) => (c.args[1] as { agentIds: string[] }).agentIds)).toEqual([[ADA_ID, ATLAS_ID]]);
+      await undo();
+      expect(
+        setups()
+          .slice(1)
+          .map((c) => c.args[1]),
+      ).toEqual([
+        {
+          setup: { brain: "model", model: "claude-sonnet-5-5", key: null, contextTokens: null },
+          agentIds: [ADA_ID, ATLAS_ID],
+          remember: false,
+        },
+      ]);
+    });
+  });
 });

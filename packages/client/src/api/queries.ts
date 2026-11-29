@@ -18,6 +18,14 @@ import {
 } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { moveInGroups } from "../lib/agent-groups";
+import {
+  type AgentsBulkAction,
+  type AgentsBulkResult,
+  ownerInput,
+  type SetupChange,
+  sameSetups,
+  setupsOutcome,
+} from "../lib/agents-bulk";
 import { type LevelsBefore, levelsBefore } from "../lib/approvals-level";
 import { artifactRefs } from "../lib/artifacts";
 import { planMoveTargets } from "../lib/billing";
@@ -1930,6 +1938,105 @@ export function useAgentGroupAction(orgId: string) {
       // The channels a new sector took, or the ones a deleted sector let go, show in their place (ADR 0240).
       if (action.type === "create" ? action.channelIds?.length : action.type === "remove")
         void qc.invalidateQueries({ queryKey: keys.channels(orgId) });
+    },
+  });
+}
+
+const firstRefusal = (all: readonly PromiseSettledResult<unknown>[]) =>
+  all.find((r): r is PromiseRejectedResult => r.status === "rejected")?.reason;
+
+/**
+ * Many agents changed at once (Equipe › Lista, Agentes on the phone): who answers for them and their AI's Desfazer in
+ * parallel, each its own call; sectors one after the other, as each move reorders the same groups. Agents moved into a
+ * sector leave my pins, as a single move does. The result names the agents each change reached and the ones refused.
+ */
+export function useAgentsBulk(orgId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  const setView = useSetSidebarView(orgId);
+  const settled = (ids: readonly string[], all: readonly PromiseSettledResult<unknown>[]): AgentsBulkResult => ({
+    done: ids.filter((_, i) => all[i]?.status === "fulfilled"),
+    failed: ids.filter((_, i) => all[i]?.status !== "fulfilled"),
+    error: firstRefusal(all),
+  });
+  return useMutation({
+    mutationFn: async (action: AgentsBulkAction): Promise<AgentsBulkResult> => {
+      // Each agent back on its own setup, what new agents start with left as it is.
+      const putBack = async (changes: readonly SetupChange[]) => {
+        const all = await Promise.allSettled(
+          sameSetups(changes).map((b) =>
+            api.agents.applySetup(orgId, { setup: b.setup, agentIds: b.agentIds, remember: false }),
+          ),
+        );
+        return { results: all.flatMap((r) => (r.status === "fulfilled" ? r.value : [])), error: firstRefusal(all) };
+      };
+      if (action.type === "owner") {
+        const ids = action.changes.map((c) => c.agentId);
+        const all = await Promise.allSettled(
+          action.changes.map((c) => api.agents.update(orgId, c.agentId, ownerInput(c))),
+        );
+        const result = settled(ids, all);
+        const saved = all.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+        const aiMoved = saved.flatMap((a) => (a.aiBefore ? [{ agentId: a.id, setup: a.aiBefore }] : []));
+        const onApi = aiMoved.flatMap((m) =>
+          saved.find((a) => a.id === m.agentId)?.brain?.kind === "model" ? [m.agentId] : [],
+        );
+        const setups = (action.setups ?? []).filter((s) => result.done.includes(s.agentId));
+        if (setups.length === 0) return { ...result, aiMoved, onApi };
+        const back = await putBack(setups);
+        const ai = setupsOutcome(
+          setups.map((s) => s.agentId),
+          back.results,
+          true,
+        );
+        return {
+          ...result,
+          done: result.done.filter((id) => !ai.partial.includes(id)),
+          partial: ai.partial,
+          error: result.error ?? back.error,
+        };
+      }
+      if (action.type === "setups") {
+        const back = await putBack(action.changes);
+        return {
+          ...setupsOutcome(
+            action.changes.map((c) => c.agentId),
+            back.results,
+            false,
+          ),
+          error: back.error,
+        };
+      }
+      const done: string[] = [];
+      const failed: string[] = [];
+      let error: unknown;
+      for (const c of action.changes) {
+        try {
+          qc.setQueryData(
+            keys.agentGroups(orgId),
+            await api.agentGroups.move(orgId, c.agentId, { groupId: c.groupId, index: c.index }),
+          );
+          done.push(c.agentId);
+        } catch (e) {
+          failed.push(c.agentId);
+          error ??= e;
+        }
+      }
+      const grouped = action.changes.filter((c) => c.groupId && done.includes(c.agentId)).map((c) => c.agentId);
+      if (grouped.length > 0) setView((now) => unpinAgents(now, grouped) ?? now);
+      return { done, failed, error };
+    },
+    onSettled: () => {
+      // Each agent's page too (its AI, owner and Autonomia), as a change made there refreshes it.
+      for (const key of [
+        keys.agents(orgId),
+        keys.team(orgId),
+        keys.agentGroups(orgId),
+        keys.agentPages(orgId),
+        keys.aiStatus(orgId),
+        [...keys.missions(orgId), "eligible"],
+      ])
+        void qc.invalidateQueries({ queryKey: key });
     },
   });
 }

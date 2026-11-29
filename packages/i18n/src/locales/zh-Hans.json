@@ -2732,7 +2732,31 @@
         "caresFor": "负责"
       },
       "noChannel": "不在任何频道",
-      "none": "没有匹配的智能体。"
+      "none": "没有匹配的智能体。",
+      "bulk": {
+        "label": "已选的智能体",
+        "select": "选择",
+        "pick": "选择 {{name}}",
+        "pickAll": "选择所有智能体",
+        "clear": "清除选择",
+        "ai": "更换 AI",
+        "sector": "更换部门",
+        "owner": "更换负责人",
+        "apply_other": "应用到 {{count}} 个智能体",
+        "cannotSector_other": "{{names}} 保持不变。只有管理智能体的人才能更换它的部门。",
+        "cannotOwner_other": "{{names}} 保持不变。只有管理智能体的人才能更换它的负责人。",
+        "movedTo_other": "{{names}} 已移到 {{sector}}。",
+        "movedOut_other": "{{names}} 现在没有部门了。",
+        "ownerSet_other": "现在由 {{owner}} 负责 {{names}}。",
+        "ownerNone_other": "现在由管理员负责 {{names}}。",
+        "failed_other": "{{names}} 没有更改。请重试。",
+        "undone": "一切都恢复原样了。",
+        "undoFailed_other": "{{names}} 无法恢复。请在各自的页面上更改。",
+        "onApi_other": "{{names}} 现在通过 API 思考：之前用的套餐不属于新的负责人。",
+        "ownerUndone_other": "{{names}} 已回到之前的负责人名下。",
+        "undoPartial_other": "{{names}} 的 AI 无法恢复。请在各自的页面上更改。",
+        "undoneSome_other": "{{names}} 已恢复原样。"
+      }
     },
     "chart": {
       "byLabel": "组织架构图方式",

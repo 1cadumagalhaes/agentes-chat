@@ -3584,6 +3584,11 @@ html:not([data-pointer]) .artifact-table__sort:focus-visible {
   margin: 0 4px;
   background: var(--line2);
 }
+/* Toasts (a change's Desfazer) rise over the bar instead of covering its buttons: its 20px foot, its height (a small
+   control and 6px around it) and a gap. */
+body:has(.drive-selbar) .ac-toasts {
+  bottom: calc(20px + var(--control-h-sm) + 12px + var(--space-4));
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .drive-selbar {
@@ -3622,6 +3627,9 @@ html:not([data-pointer]) .artifact-table__sort:focus-visible {
   }
   .drive-selbar__count {
     margin-right: auto;
+  }
+  body:has(.drive-selbar) .ac-toasts {
+    bottom: calc(12px + var(--control-h-sm) + 12px + var(--space-2) + env(safe-area-inset-bottom, 0px));
   }
   .drive-selbar__label {
     position: absolute;

@@ -100,7 +100,7 @@ describe("pickers are the screen, never a list opening in place", () => {
     const route = readFileSync(join(import.meta.dir, "../../app/(app)/(main)/key-for-all/[id].tsx"), "utf8");
     expect(route).toContain('<AgentSetupScreen account={{ id: id ?? "", machineId: machineId ?? "", model }} />');
     const screen = source("ai/AgentSetupScreen.tsx");
-    expect(screen).toContain("const chosenSet = agentsPicked ?? new Set(account ? can : []);");
+    expect(screen).toContain("const chosenSet = agentsPicked ?? new Set(account || agentIds ? can : []);");
     // Another AI picked: the agents are picked again for it.
     expect(screen).toMatch(/setChoice\(next\);\s+setPicked\(null\);/);
   });
