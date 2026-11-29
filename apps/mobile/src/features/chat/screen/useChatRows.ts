@@ -16,6 +16,7 @@ import {
   relayedAnswers,
 } from "@agenteschat/client/lib/consult-group";
 import { taskConversationOf } from "@agenteschat/client/lib/issues";
+import { handedReportsShown } from "@agenteschat/client/lib/long-work";
 import { supersededBrainNotices } from "@agenteschat/client/lib/machine-outages";
 import { stopsMovedOn } from "@agenteschat/client/lib/work";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -87,8 +88,9 @@ export function useChatRows({
     top,
   } = data;
   // ── Rows ──
-  // One waiting card per agent and computer: an older "my computer is away" gives way to the newer one.
-  const superseded = useMemo(() => supersededBrainNotices(list), [list]);
+  // One waiting card per agent and computer: an older "my computer is away" gives way to the newer one. A helper's
+  // report of a failed hand-off gives way to the line under the reply that handed it (`handedReportsShown`).
+  const superseded = useMemo(() => new Set([...supersededBrainNotices(list), ...handedReportsShown(list)]), [list]);
   // Looked for again when the messages, the receipts or which runs there are change, not on every redraw (an agent's
   // step).
   const liveRunIds = live.runs.map((r) => r.runId).join(" ");

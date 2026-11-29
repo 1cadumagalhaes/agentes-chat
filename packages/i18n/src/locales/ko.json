@@ -18651,7 +18651,11 @@
       "queued": "대기 중",
       "failed": "끝내지 못했어요",
       "stopped": "중지됨",
-      "step": "{{total}}단계 중 {{current}}단계"
+      "step": "{{total}}단계 중 {{current}}단계",
+      "failedGroup_other": "에이전트 {{count}}명이 끝내지 못했어요",
+      "failedGroupWhy_other": "에이전트 {{count}}명이 끝내지 못했어요: {{why}}",
+      "noAi": "쓸 수 있는 AI 없음",
+      "hide": "숨기기"
     },
     "duration": {
       "minutes_other": "{{count}}분",

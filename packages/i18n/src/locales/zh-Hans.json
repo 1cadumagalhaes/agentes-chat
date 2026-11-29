@@ -18721,7 +18721,11 @@
       "queued": "排队中",
       "failed": "未完成",
       "stopped": "已停止",
-      "step": "第 {{current}} 步，共 {{total}} 步"
+      "step": "第 {{current}} 步，共 {{total}} 步",
+      "failedGroup_other": "{{count}} 个智能体未完成",
+      "failedGroupWhy_other": "{{count}} 个智能体未完成：{{why}}",
+      "noAi": "没有可用的 AI",
+      "hide": "隐藏"
     },
     "duration": {
       "minutes_other": "{{count}} 分钟",

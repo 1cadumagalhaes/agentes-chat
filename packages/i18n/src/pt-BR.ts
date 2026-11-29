@@ -19892,6 +19892,15 @@ export const ptBR = {
       failed: "não terminou",
       stopped: "parado",
       step: "etapa {{current}} de {{total}}",
+      /** Two or more hand-offs of one reply that failed for one reason: one line. */
+      failedGroup_one: "{{count}} agente não terminou",
+      failedGroup_other: "{{count}} agentes não terminaram",
+      failedGroupWhy_one: "{{count}} agente não terminou: {{why}}",
+      failedGroupWhy_other: "{{count}} agentes não terminaram: {{why}}",
+      /** Why one didn't finish (`run.no_ai`), mid-sentence. */
+      noAi: "sem IA disponível",
+      /** Folds that line's agents away again. */
+      hide: "Ocultar",
     },
     duration: {
       minutes_one: "{{count}} min",

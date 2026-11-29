@@ -19315,7 +19315,13 @@
       "queued": "in der Warteschlange",
       "failed": "nicht fertig geworden",
       "stopped": "gestoppt",
-      "step": "Schritt {{current}} von {{total}}"
+      "step": "Schritt {{current}} von {{total}}",
+      "failedGroup_one": "{{count}} Agent ist nicht fertig geworden",
+      "failedGroup_other": "{{count}} Agenten sind nicht fertig geworden",
+      "failedGroupWhy_one": "{{count}} Agent ist nicht fertig geworden: {{why}}",
+      "failedGroupWhy_other": "{{count}} Agenten sind nicht fertig geworden: {{why}}",
+      "noAi": "keine KI verfügbar",
+      "hide": "Ausblenden"
     },
     "duration": {
       "minutes_one": "{{count}} Min.",

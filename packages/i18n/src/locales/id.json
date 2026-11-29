@@ -18719,7 +18719,11 @@
       "queued": "dalam antrean",
       "failed": "tidak selesai",
       "stopped": "dihentikan",
-      "step": "langkah {{current}} dari {{total}}"
+      "step": "langkah {{current}} dari {{total}}",
+      "failedGroup_other": "{{count}} agen tidak selesai",
+      "failedGroupWhy_other": "{{count}} agen tidak selesai: {{why}}",
+      "noAi": "tidak ada AI yang tersedia",
+      "hide": "Sembunyikan"
     },
     "duration": {
       "minutes_other": "{{count}} mnt",
