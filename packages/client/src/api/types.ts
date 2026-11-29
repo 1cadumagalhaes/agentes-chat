@@ -1760,6 +1760,12 @@ export interface Channel {
    */
   agentIds?: string[];
   agentCount?: number;
+  /**
+   * Channel list only: its first people other than me, in the order they joined (at most 4), and how many there are.
+   * The phone shows them after its agents as the channel's face (ADR 0159, amendment of 2026-11-29).
+   */
+  personIds?: string[];
+  personCount?: number;
 }
 
 /** A key a channel may change for a role or a person (ADR 0134). */

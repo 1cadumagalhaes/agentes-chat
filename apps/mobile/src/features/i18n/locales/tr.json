@@ -100,7 +100,6 @@
   },
   "tabs": {
     "chats": "Sohbetler",
-    "threads": "İleti dizileri",
     "agents": "Ajanlar",
     "activity": "Gelen kutusu",
     "search": "Ara",
@@ -780,8 +779,7 @@
     "section": {
       "missions": "Misyonlar",
       "threads": "İleti dizileri"
-    },
-    "splitEmpty": "İleti dizilerin burada açılır."
+    }
   },
   "agents": {
     "title": "Ajanlar",
@@ -1154,7 +1152,6 @@
     "issues": "Görevler",
     "issuesWithMe_one": "{{count}} tanesi sizde",
     "issuesWithMe_other": "{{count}} tanesi sizde",
-    "drive": "Drive",
     "connectors": "Bağlayıcılar ve MCP'ler",
     "preferences": "Tercihler",
     "editProfile": "Profili düzenle",

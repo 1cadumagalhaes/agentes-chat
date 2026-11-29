@@ -128,7 +128,7 @@ export function useHidesQuietGeneral(): boolean {
  * (remembered). An agent's row and face say it waits on your ok, waits for its computer, or what it is doing. A row
  * swiped left pins it (or takes it off), the long press's menu has the rest. While the list loads, rows of its own
  * shape stand in (no spinner); when it lands they fade away over the rows, which come in one after the other, and from
- * then on a row that changes place travels there. Search and Threads have their own tabs. Empty, it invites the first
+ * then on a row that changes place travels there. Search is a tab, Threads in You › Work. Empty, it invites the first
  * agent. Nothing opens over it on its own: the offer to turn on notifications comes as a line in the right hand's
  * conversation. When the server doesn't answer it says so (`HomeServerError`), over the kept rows as a card, and tries
  * again on its own. A personal workspace (ADR 0159), while its person is alone in it, leaves a quiet #general out.
@@ -511,7 +511,7 @@ function Home() {
             <ListRow
               key={o.id}
               divider={i > 0}
-              leading={<ChannelTile icon="lock" size={LIST_AVATAR} />}
+              leading={<ChannelTile channelId={o.id} icon="lock" size={LIST_AVATAR} />}
               title={`#${o.name}`}
               {...(o.topic ? { sub: o.topic, subLines: 1 } : {})}
               chevron

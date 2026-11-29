@@ -39,16 +39,26 @@ describe("leaving for a tab never stacks a second copy of the tabs", () => {
   test("a tab's root or the sign-in is gone back down to; any other screen takes this one's place", () => {
     for (const href of [
       "/",
-      "/threads",
+      "/drive",
       "/agents",
       "/activity",
       "/search",
       "/sign-in",
       "/activity?x=1",
+      "/drive?artifact=a1",
       { pathname: "/" },
     ])
       expect({ href, root: landsOnRoot(href) }).toEqual({ href, root: true });
-    for (const href of ["/chat/c1", "/conversations/threads", "/link?org=o", "/agent/a1", { pathname: "/sign-up" }])
+    // Threads is a list pushed over the tabs since the Drive took its tab; a folder is pushed too.
+    for (const href of [
+      "/chat/c1",
+      "/conversations/threads",
+      "/threads",
+      "/folder/f1",
+      "/link?org=o",
+      "/agent/a1",
+      { pathname: "/sign-up" },
+    ])
       expect({ href, root: landsOnRoot(href) }).toEqual({ href, root: false });
     const nav = read("src/ui/navigation.tsx");
     expect(nav).toContain("if (landsOnRoot(href)) router.dismissTo(href);");
@@ -66,11 +76,15 @@ describe("leaving for a tab never stacks a second copy of the tabs", () => {
     for (const file of [
       "app/(app)/(main)/conversations/[kind].tsx",
       "app/(app)/(main)/channel-sector.tsx",
+      "app/(app)/(main)/folder/[id].tsx",
+      "app/(app)/file-share.tsx",
       "app/signup.tsx",
     ])
       expect({ file, lands: read(file).includes("<LandOn href=") }).toEqual({ file, lands: true });
+    // The Drive is a tab: a live file that can't open goes back down to it.
+    expect(read("src/features/live-files/shared/LiveBar.tsx")).toContain('onPress={() => landOn("/drive")}');
     const stacking = files(join(ROOT, "app")).filter((f) =>
-      /router\.replace\("\/(threads|agents|activity|search|sign-in)?"\)|<Redirect href="\/(threads|agents|activity|search|sign-in)?"/.test(
+      /router\.replace\("\/(drive|agents|activity|search|sign-in)?"\)|<Redirect href="\/(drive|agents|activity|search|sign-in)?"/.test(
         readFileSync(f, "utf8"),
       ),
     );

@@ -348,7 +348,7 @@ export function useConversationActions({
                   <Face who={{ type: dm.with.type, id: dm.with.id }} size={36} live={false} />
                 </OpensAgent>
               ) : (
-                <ChannelTile />
+                <ChannelTile channelId={channelId} />
               )
             }
             agentId={dmAgentId}

@@ -1,6 +1,6 @@
 import { upperFirst } from "@agenteschat/client/lib/format";
-import { Children, isValidElement, type ReactNode } from "react";
-import { type AccessibilityActionEvent, Pressable, StyleSheet, View } from "react-native";
+import { Children, isValidElement, type ReactNode, useState } from "react";
+import { type AccessibilityActionEvent, Pressable, StyleSheet, type TextLayoutEvent, View } from "react-native";
 import Animated, { FadeIn, LayoutAnimationConfig } from "react-native-reanimated";
 import { CodeWords } from "./CodeWords";
 import { haptics } from "./haptics";
@@ -360,9 +360,18 @@ function Row({
   // What goes under the label goes under the lead too: the lead, the label and the end share one centred line.
   const flat = media && Boolean(icon || leading);
   const hasUnder = Boolean(sub || below || belowText);
-  // Text that can take more than one line: the tile and what is on the right stay on the label's first line
-  // (centred on the whole row they floated between lines). One-line rows keep everything centred.
-  const tall = !flat && (labelLines !== 1 || subLines !== 1 || Boolean(below) || Boolean(belowText));
+  // How many lines the label and the small line took as laid out: one each until their text says otherwise.
+  const [laid, setLaid] = useState({ label: 1, sub: 1 });
+  const linesOf = (part: "label" | "sub") => (e: TextLayoutEvent) => {
+    const n = Math.max(1, e.nativeEvent.lines.length);
+    setLaid((was) => (was[part] === n ? was : { ...was, [part]: n }));
+  };
+  // Past two lines of text, or with more under them (`below`): the tile and what is on the right stay on the label's
+  // first line, as the system lists do with three lines. Up to two (a label and its small line, or a label that wraps
+  // once) everything is centred on the row, as a two-line row is on both systems: on the label's first line, the tile
+  // stood above the words' middle and the label read as falling below its icon.
+  const wraps = laid.label + (sub ? laid.sub : 0) > 2;
+  const tall = !flat && (Boolean(below) || Boolean(belowText) || ((labelLines !== 1 || subLines !== 1) && wraps));
   const line = tall ? textLineOf("body", fontScale) : null;
   const onLine = (size: number) => (line ? [leadBox(line, size), styles.onLine] : null);
   // The switch is taller than the label's line: its middle on the line's, overhanging it into the row's padding, so it
@@ -394,7 +403,12 @@ function Row({
     <>
       {labelAfter ? (
         <View style={styles.labelLine}>
-          <Text variant="body" numberOfLines={labelLines} style={[styles.shrink, { color: tone }]}>
+          <Text
+            variant="body"
+            numberOfLines={labelLines}
+            {...(labelLines !== 1 ? { onTextLayout: linesOf("label") } : {})}
+            style={[styles.shrink, { color: tone }]}
+          >
             {labelParts
               ? labelParts.map((part, i) =>
                   part.mark ? (
@@ -411,7 +425,12 @@ function Row({
           {labelAfter}
         </View>
       ) : (
-        <Text variant="body" numberOfLines={labelLines} style={[{ color: tone }, centered ? styles.centered : null]}>
+        <Text
+          variant="body"
+          numberOfLines={labelLines}
+          {...(labelLines !== 1 ? { onTextLayout: linesOf("label") } : {})}
+          style={[{ color: tone }, centered ? styles.centered : null]}
+        >
           {labelParts
             ? labelParts.map((part, i) =>
                 part.mark ? (
@@ -435,6 +454,7 @@ function Row({
           variant="footnote"
           tone="faint"
           numberOfLines={subLines}
+          {...(subLines !== 1 ? { onTextLayout: linesOf("sub") } : {})}
           style={subTone === "amber" ? { color: c.amberInk } : null}
         >
           {sub}

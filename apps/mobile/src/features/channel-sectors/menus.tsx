@@ -111,7 +111,7 @@ export function useRowMenus() {
     sheet.open(
       <>
         <SheetTitle
-          {...(channel ? { leading: <ChannelTile size={40} /> } : {})}
+          {...(channel ? { leading: <ChannelTile channelId={channel.id} size={40} /> } : {})}
           title={channel ? `#${channel.name}` : r.kind === "dm" ? dir.nameOf(r.with) : ""}
         />
         <ActionList

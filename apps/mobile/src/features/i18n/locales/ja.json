@@ -94,7 +94,6 @@
   },
   "tabs": {
     "chats": "チャット",
-    "threads": "スレッド",
     "agents": "エージェント",
     "activity": "受信トレイ",
     "search": "検索",
@@ -756,8 +755,7 @@
     "section": {
       "missions": "ミッション",
       "threads": "スレッド"
-    },
-    "splitEmpty": "スレッドはここに表示されます。"
+    }
   },
   "agents": {
     "title": "エージェント",
@@ -1073,7 +1071,6 @@
     "fromWorkspace": "ワークスペースから",
     "issues": "タスク",
     "issuesWithMe_other": "あなた担当: {{count}}件",
-    "drive": "Drive",
     "connectors": "コネクタとMCP",
     "preferences": "環境設定",
     "editProfile": "プロフィールを編集",

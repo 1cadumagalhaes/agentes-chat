@@ -135,7 +135,7 @@ describe("the list", () => {
   });
 });
 
-describe("a personal workspace's group conversations by their agents (ADR 0159, amendment of 2026-11-26)", () => {
+describe("a channel's face: who is in it (ADR 0159, amendments of 2026-11-26 and 2026-11-29)", () => {
   const rows = (personal: boolean, c: Partial<Channel>) =>
     buildConversations({ channels: [{ ...channel("c1", "Viagem pra Lisboa"), ...c }], dms: [], threads: [], personal });
   const face = (personal: boolean, c: Partial<Channel>) => {
@@ -144,13 +144,30 @@ describe("a personal workspace's group conversations by their agents (ADR 0159, 
   };
 
   test("a server that lists the channel's agents: they are its face, with how many it has", () => {
-    expect(face(true, { agentIds: ["a1", "a2"], agentCount: 5 })).toEqual({ agentIds: ["a1", "a2"], count: 5 });
-    expect(face(true, { agentIds: [], agentCount: 0 })).toEqual({ agentIds: [], count: 0 });
+    expect(face(true, { agentIds: ["a1", "a2"], agentCount: 5 })).toEqual({
+      agentIds: ["a1", "a2"],
+      personIds: [],
+      count: 5,
+    });
+    expect(face(true, { agentIds: [], agentCount: 0 })).toEqual({ agentIds: [], personIds: [], count: 0 });
   });
 
-  test("an older server (no agentIds) or a team's workspace: a channel with its #", () => {
+  test("a team's channel too, its people after its agents: never a #", () => {
+    expect(face(false, { agentIds: ["a1"], agentCount: 1, personIds: ["p1", "p2"], personCount: 3 })).toEqual({
+      agentIds: ["a1"],
+      personIds: ["p1", "p2"],
+      count: 4,
+    });
+    expect(face(false, { agentIds: [], agentCount: 0, personIds: ["p1"], personCount: 1 })).toEqual({
+      agentIds: [],
+      personIds: ["p1"],
+      count: 1,
+    });
+  });
+
+  test("an older server (no agentIds): no face, the quiet tile", () => {
     expect(face(true, {})).toBeUndefined();
-    expect(face(false, { agentIds: ["a1"], agentCount: 1 })).toBeUndefined();
+    expect(face(false, {})).toBeUndefined();
   });
 });
 

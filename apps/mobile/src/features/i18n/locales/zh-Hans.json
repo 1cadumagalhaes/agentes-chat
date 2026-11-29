@@ -94,7 +94,6 @@
   },
   "tabs": {
     "chats": "聊天",
-    "threads": "话题",
     "agents": "智能体",
     "activity": "收件箱",
     "search": "搜索",
@@ -756,8 +755,7 @@
     "section": {
       "missions": "专项任务",
       "threads": "话题"
-    },
-    "splitEmpty": "你的话题会在这里打开。"
+    }
   },
   "agents": {
     "title": "智能体",
@@ -1073,7 +1071,6 @@
     "fromWorkspace": "来自工作区",
     "issues": "任务",
     "issuesWithMe_other": "{{count}} 个与你有关",
-    "drive": "Drive",
     "connectors": "连接器和 MCP",
     "preferences": "偏好设置",
     "editProfile": "编辑资料",

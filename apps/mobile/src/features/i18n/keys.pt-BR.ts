@@ -111,7 +111,6 @@ export const featureKeysPtBR = {
   },
   tabs: {
     chats: "Conversas",
-    threads: "Threads",
     agents: "Agentes",
     activity: "Caixa",
     search: "Buscar",
@@ -811,8 +810,6 @@ export const featureKeysPtBR = {
       missions: "Missões",
       threads: "Threads",
     },
-    /** On a large screen (the iPhone Duo open), where the open thread stands beside the list while there is none yet. */
-    splitEmpty: "Suas threads abrem aqui.",
   },
   agents: {
     title: "Agentes",
@@ -1208,7 +1205,6 @@ export const featureKeysPtBR = {
     issues: "Tarefas",
     issuesWithMe_one: "{{count}} com você",
     issuesWithMe_other: "{{count}} com você",
-    drive: "Drive",
     connectors: "Conectores e MCPs",
     preferences: "Preferências",
     editProfile: "Editar perfil",

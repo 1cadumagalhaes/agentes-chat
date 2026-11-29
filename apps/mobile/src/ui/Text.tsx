@@ -55,6 +55,13 @@ const DEFAULT_TONE: Record<TextVariant, TextTone> = {
 
 export const os: OS = Platform.OS === "android" ? "android" : "ios";
 
+/**
+ * Android puts the font's own padding above and below every line by default, so words sat a point or two under the
+ * middle of a row whose icon was centred, and every line was a little taller than its set height. Off, the line is
+ * the height the scale sets and the letters sit in its middle, as on iOS. A style that wants it back still can.
+ */
+const LINE_BOX: TextStyle | null = os === "android" ? { includeFontPadding: false } : null;
+
 /** A system-font style from the native scale (for raw `RNText`/`TextInput` in the design system). */
 export function systemText(style: TypeStyle, fontWeight?: Weight): TextStyle {
   return typeStyle(os, style, fontWeight);
@@ -172,7 +179,7 @@ export function Text({ variant = "body", tone, style, maxFontSizeMultiplier, ...
     <RNText
       {...rest}
       maxFontSizeMultiplier={k !== 1 && cap != null && cap > 0 ? Math.max(1, cap / k) : cap}
-      style={[sized, { color }, style, line]}
+      style={[LINE_BOX, sized, { color }, style, line]}
     />
   );
 }

@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { afterLaunch } from "@/lib/after-launch";
 
 /**
- * The hidden tabs waiting to draw, one per idle moment. Released in the same moment, Atividade, Agentes, Threads and
- * Buscar rendered as one batch right after the splash left, a long stretch of the JavaScript thread while the person
+ * The hidden tabs waiting to draw, one per idle moment. Released in the same moment, Drive, Agentes, Caixa and Buscar
+ * rendered as one batch right after the splash left, a long stretch of the JavaScript thread while the person
  * starts to scroll or tap the home.
  */
 const waiting: (() => void)[] = [];
@@ -37,7 +37,7 @@ function takeTurn(draw: () => void): () => void {
 /**
  * Whether a tab other than Conversas draws its screen yet: once the tab is first shown, or once the app is in view and
  * the JavaScript thread has a moment (`afterLaunch`), one hidden tab per moment (`takeTurn`), whichever comes first. The
- * system's tabs mount every tab's root at launch, and drawn then Atividade, Agentes, Threads and Buscar competed with
+ * system's tabs mount every tab's root at launch, and drawn then Drive, Agentes, Caixa and Buscar competed with
  * Conversas for the JavaScript thread and the network. Drawn after the launch, still hidden, the tab is ready by the
  * time it is opened, its scroll view in place before the system shows it (the large title folds with the scroll view it
  * finds there). A link straight to the tab focuses it: it draws at once.

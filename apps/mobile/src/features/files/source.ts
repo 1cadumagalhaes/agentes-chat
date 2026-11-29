@@ -320,8 +320,8 @@ export async function saveToPhotos(api: ApiClient, orgId: string, a: ArtifactDet
 }
 
 /**
- * Ver no Drive: closes the viewer and opens the app's Drive with the file outlined (back on the Drive when the
- * viewer was opened from it).
+ * Ver no Drive: closes the viewer and goes to the Drive tab with the file outlined (back on the Drive when the viewer
+ * was opened from it).
  */
 export function openInDrive(_orgId: string, a: Pick<ArtifactDetail, "id" | "shownVersion" | "version">) {
   if (router.canGoBack()) router.back();

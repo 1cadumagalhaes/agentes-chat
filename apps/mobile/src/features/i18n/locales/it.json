@@ -106,7 +106,6 @@
   },
   "tabs": {
     "chats": "Chat",
-    "threads": "Thread",
     "agents": "Agenti",
     "activity": "In arrivo",
     "search": "Cerca",
@@ -804,8 +803,7 @@
     "section": {
       "missions": "Missioni",
       "threads": "Thread"
-    },
-    "splitEmpty": "I tuoi thread si aprono qui."
+    }
   },
   "agents": {
     "title": "Agenti",
@@ -1235,7 +1233,6 @@
     "issuesWithMe_one": "{{count}} con te",
     "issuesWithMe_many": "{{count}} con te",
     "issuesWithMe_other": "{{count}} con te",
-    "drive": "Drive",
     "connectors": "Connettori e MCP",
     "preferences": "Preferenze",
     "editProfile": "Modifica profilo",

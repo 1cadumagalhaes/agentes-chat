@@ -128,6 +128,11 @@ export interface PushStrings {
   liveActivityWorkingStep: string;
   liveActivityQueuedStep: string;
   liveActivityDone: string;
+  /**
+   * The word before the time an agent paused on its plan's or budget's limit runs again ("runs at" 9:30 PM): the phone
+   * draws the time after it, in its own zone and format.
+   */
+  liveActivityResumesAt: string;
 }
 
 export const en: PushStrings = {
@@ -251,4 +256,5 @@ export const en: PushStrings = {
   liveActivityWorkingStep: "Working",
   liveActivityQueuedStep: "In line",
   liveActivityDone: "Done",
+  liveActivityResumesAt: "runs at",
 };

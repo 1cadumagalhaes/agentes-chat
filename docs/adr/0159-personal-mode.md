@@ -178,3 +178,15 @@ A personal workspace's group conversations read as conversations with people and
   from an older server a group conversation stays a channel with its `#`, and the phone's field stays lower case with no
   spaces, as that server requires. An older phone app on a newer server shows the names as written, with a `#` before
   them, and creates groups as before.
+
+## Amendment (2026-11-29): every channel's face on the phone, its people too
+
+On the phone a channel no longer stands as a `#`: a blue tile with a big `#` was the loudest thing on the list and
+said nothing about the channel. Every channel, in both modes, shows who is in it in the group's face (`GroupFace`): its
+agents first, then its people, four at most and "+N" past them. The channel list carries each channel's first four
+people other than the reader and how many there are (`personIds`, `personCount`), beside its agents; a personal
+workspace's group has only its owner, so its face stays its agents. Wherever the phone shows a channel where a face
+would go (the home's rows and Favoritos, the switcher, Search, a channel's menu and options), it reads the face off the
+channel list (`ChannelTile` with its `channelId`); until the list knows it, a quiet tile with the people mark, never a
+`#`. The web keeps its `#` for a team's channels.
+
