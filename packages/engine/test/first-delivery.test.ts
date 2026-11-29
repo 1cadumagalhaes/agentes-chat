@@ -6,6 +6,7 @@ import {
   createRoutine,
   deliverySummary,
   drainOutbox,
+  dropFirstAgentRest,
   enqueueFirstDeliveryChecks,
   FIRST_DELIVERY_JOB,
   FIRST_DELIVERY_KEPT_MS,
@@ -16,6 +17,7 @@ import {
   openPersonAgentDm,
   pickFirstAgent,
   postPersonMessage,
+  readFirstAgentRest,
   readFirstDelivery,
   runAuthorityById,
   saveFirstAgents,
@@ -154,6 +156,7 @@ describe("keeping it", () => {
       armedAt: null,
       firedAt: null,
       runId: null,
+      rest: null,
     });
     expect(await checkJobs(f)).toEqual([]);
   });
@@ -303,6 +306,7 @@ describe("keeping it", () => {
       armedAt: null,
       firedAt: null,
       runId: null,
+      rest: null,
     });
     const other = await f.db
       .insert(schema.agents)
@@ -323,6 +327,7 @@ describe("keeping it", () => {
       armedAt: null,
       firedAt: at.toISOString(),
       runId: null,
+      rest: null,
     });
     // Its agent archived: none to read.
     await f.db.update(schema.agents).set({ archivedAt: new Date() }).where(eq(schema.agents.id, caio));
@@ -475,6 +480,7 @@ describe("an agent brought from another app on the onboarding", () => {
       armedAt: null,
       firedAt: null,
       runId: null,
+      rest: null,
     });
     // Again: the same answer, nothing else changes.
     expect((await adopt(f, f.owner.id, { agentId: bruno })).agentId).toBe(bruno);
@@ -492,6 +498,55 @@ describe("an agent brought from another app on the onboarding", () => {
       agentId: iara.agentId,
       area: "support",
     });
+  });
+
+  test("the export's other agents wait with it, the export only in their own read, until they are let go", async () => {
+    f = await setup({ rightHand: true });
+    const iara = await start(f, f.owner.id, support());
+    const teo = await imported(f, "Téo");
+    const bundle = { format: "agenteschat.bundle", agents: [{ key: "teo" }, { key: "ana" }, { key: "bia" }] };
+    await adopt(f, f.owner.id, {
+      agentId: teo,
+      replace: iara.agentId,
+      rest: { app: "Meus bots", names: ["Ana", "Bia"], bundle },
+    });
+    // The first delivery says whose they are, never the export.
+    expect((await readFirstDelivery(f.db, f.org.id, f.owner.id))?.rest).toEqual({
+      app: "Meus bots",
+      names: ["Ana", "Bia"],
+    });
+    expect(await readFirstAgentRest(f.db, f.org.id, f.owner.id)).toEqual({
+      app: "Meus bots",
+      names: ["Ana", "Bia"],
+      bundle,
+    });
+    // Adopting it again without them keeps them; letting them go clears both reads.
+    await adopt(f, f.owner.id, { agentId: teo });
+    expect((await readFirstAgentRest(f.db, f.org.id, f.owner.id))?.names).toEqual(["Ana", "Bia"]);
+    await dropFirstAgentRest(f.db, f.org.id, f.owner.id);
+    expect(await readFirstAgentRest(f.db, f.org.id, f.owner.id)).toBeNull();
+    expect((await readFirstDelivery(f.db, f.org.id, f.owner.id))?.rest).toBeNull();
+    // Letting none go is fine.
+    await dropFirstAgentRest(f.db, f.org.id, f.owner.id);
+  });
+
+  test("another first agent in its place lets them go; a rest that isn't one is refused", async () => {
+    f = await setup({ rightHand: true });
+    const teo = await imported(f, "Téo");
+    const rest = { app: "Meus bots", names: ["Ana"], bundle: { agents: [] } };
+    await adopt(f, f.owner.id, { agentId: teo, rest });
+    await start(f, f.owner.id, support({ replace: teo }));
+    expect(await readFirstAgentRest(f.db, f.org.id, f.owner.id)).toBeNull();
+    const bruno = await imported(f, "Bruno");
+    for (const bad of [
+      { ...rest, names: [] },
+      { ...rest, app: "" },
+      { ...rest, names: ["x".repeat(81)] },
+      { ...rest, bundle: { big: "x".repeat(4 * 1024 * 1024) } },
+    ])
+      expect((await failure(() => adopt(f, f.owner.id, { agentId: bruno, rest: bad }))).code).toBe(
+        "first_agents.invalid",
+      );
   });
 
   test("only the person's own agent, in the team; another first agent kept and not named: first_agents.kept", async () => {

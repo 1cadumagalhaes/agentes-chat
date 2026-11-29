@@ -1455,6 +1455,15 @@
         "pass": "Gdy skończysz, przekaż swoją odpowiedź @{{handle}}: {{instruction}}",
         "passPlain": "Gdy skończysz, przekaż swoją odpowiedź @{{handle}}."
       },
+      "one": {
+        "who": "Kto zaczyna?",
+        "later_one": "{{names}} poczeka na później. Przeniesiesz, kiedy zechcesz.",
+        "later_few": "{{names}} poczekają na później. Przeniesiesz, kiedy zechcesz.",
+        "later_many": "{{names}} poczekają na później. Przeniesiesz, kiedy zechcesz.",
+        "later_other": "{{names}} poczekają na później. Przeniesiesz, kiedy zechcesz.",
+        "laterMany": "Pozostali ({{count}}) poczekają na później. Przeniesiesz, kiedy zechcesz.",
+        "bring": "Przenieś agenta {{name}}"
+      },
       "choose": {
         "who": "Kto przychodzi",
         "with": "Co przychodzi razem z nimi",
@@ -1719,7 +1728,11 @@
     },
     "jev": {
       "title": "Pomóż swoim agentom działać jak zespół",
-      "lead": "Jev od TypeSafe podejmuje za nich szybkie decyzje."
+      "lead": "agentes.chat działa najlepiej z Jevem, szybkim modelem od TypeSafe, który podejmuje drobne decyzje zespołu.",
+      "without": "Bez niego agenci dalej pracują, a każdego wołasz przez @.",
+      "viaOpenRouter": "Wolę OpenRouter",
+      "viaTypesafe": "Wolę TypeSafe",
+      "later": "Zrobię to później"
     },
     "budget": {
       "title": "Limit wydatków na agenta",
@@ -2072,9 +2085,8 @@
       "the": "{{name}}",
       "title": "{{agent}} otwiera zespół {{org}}",
       "titlePersonal": "{{agent}} otwiera listę twoich agentów",
-      "lead": "Dziś dostarczy ci {{today}}. Potem utworzysz tylu agentów, ilu zechcesz, a będą sobie przekazywać pracę.",
-      "leadAny": "Dziś zaczyna pierwszą realizację. Potem utworzysz tylu agentów, ilu zechcesz, a będą sobie przekazywać pracę.",
-      "next": "Później:",
+      "lead": "Dziś dostarczy ci {{today}}.",
+      "leadAny": "Dziś zaczyna pierwszą realizację.",
       "plan": "Plan {{name}}",
       "perMonth": "na miesiąc",
       "fine_one": "Bez limitu agentów i do {{count}} osoby. Zrezygnujesz jednym kliknięciem.",
@@ -7572,6 +7584,16 @@
     }
   },
   "agentSetup": {
+    "rest": {
+      "title": "Przenieś: {{names}}",
+      "titleMany": "Przenieś pozostałych ({{count}})",
+      "desc_one": "Pozostały agent z {{app}}, z jego rutynami i umiejętnościami.",
+      "desc_few": "Pozostali agenci z {{app}} ({{count}}), każdy z własnymi rutynami i umiejętnościami.",
+      "desc_many": "Pozostali agenci z {{app}} ({{count}}), każdy z własnymi rutynami i umiejętnościami.",
+      "desc_other": "Pozostali agenci z {{app}} ({{count}}), każdy z własnymi rutynami i umiejętnościami.",
+      "action": "Przenieś",
+      "later": "Nie teraz"
+    },
     "greeting": "Cześć, {{person}}. Jestem {{name}}.",
     "greeting_female": "Cześć, {{person}}. Jestem {{name}}.",
     "greetingRole": "Cześć, {{person}}. Jestem {{name}}, nowy agent w roli: {{role}}.",

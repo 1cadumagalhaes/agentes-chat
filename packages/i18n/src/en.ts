@@ -1464,6 +1464,17 @@ export const en = {
         pass: "When you finish, pass your answer to @{{handle}}: {{instruction}}",
         passPlain: "When you finish, pass your answer to @{{handle}}.",
       },
+      /**
+       * The onboarding's import (ADR 0264 addendum of 2026-11-29): one agent comes, picked among the export's with what
+       * is its own; the others wait for its checklist.
+       */
+      one: {
+        who: "Who starts?",
+        later_one: "{{names}} stays for later. Bring them whenever you like.",
+        later_other: "{{names}} stay for later. Bring them whenever you like.",
+        laterMany: "The other {{count}} stay for later. Bring them whenever you like.",
+        bring: "Bring {{name}}",
+      },
       choose: {
         who: "Who comes",
         with: "What comes with them",
@@ -1681,9 +1692,14 @@ export const en = {
       confirming: "Confirming the payment for this workspace's agentes.chat plan.",
       leadNoComputer: "Your agents think with an API\u00a0key, or with your AI plan on a computer you connect.",
     },
+    /** Jev's step, for a self-hosted server's owner with no key (ADR 0073 §10). */
     jev: {
       title: "Help your agents work as a team",
-      lead: "Jev, by TypeSafe, makes quick decisions for them.",
+      lead: "agentes.chat works best with Jev, a fast model from TypeSafe that makes the team's small decisions.",
+      without: "Without it the agents keep working, and you call each one with @.",
+      viaOpenRouter: "I'd rather use OpenRouter",
+      viaTypesafe: "I'd rather use TypeSafe",
+      later: "Do it later",
     },
     budget: {
       title: "Spending limit per agent",
@@ -2089,14 +2105,10 @@ export const en = {
       the: "{{name}}",
       title: "{{org}}'s team starts with {{agent}}",
       titlePersonal: "Your agents start with {{agent}}",
-      lead: "He delivers {{today}} today. Then create as many agents as you like, and they hand work to each other.",
-      lead_female:
-        "She delivers {{today}} today. Then create as many agents as you like, and they hand work to each other.",
-      leadAny:
-        "He starts his first delivery today. Then create as many agents as you like, and they hand work to each other.",
-      leadAny_female:
-        "She starts her first delivery today. Then create as many agents as you like, and they hand work to each other.",
-      next: "Later:",
+      lead: "Today he already delivers {{today}}.",
+      lead_female: "Today she already delivers {{today}}.",
+      leadAny: "Today he already starts his first delivery.",
+      leadAny_female: "Today she already starts her first delivery.",
       plan: "{{name}} plan",
       perMonth: "a month",
       fine_one: "Unlimited agents and up to {{count}} person. Cancel in one click.",
@@ -7675,6 +7687,15 @@ export const en = {
   },
   /** A new agent's setup checklist at the top of its chat, in its voice (ADR 0155 §2). */
   agentSetup: {
+    /** The first agent's row for the other agents its onboarding import left for later (ADR 0264 addendum). */
+    rest: {
+      title: "Bring {{names}}",
+      titleMany: "Bring the other {{count}}",
+      desc_one: "The other one from {{app}}, with its routines and skills.",
+      desc_other: "The other {{count}} from {{app}}, each with its routines and skills.",
+      action: "Bring",
+      later: "Not now",
+    },
     greeting: "Hi, {{person}}. I'm {{name}}.",
     greetingRole: "Hi, {{person}}. I'm {{name}}, the new {{role}} agent.",
     /** What an agent from scratch was asked, said back. */

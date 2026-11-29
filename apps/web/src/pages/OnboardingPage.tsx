@@ -1,5 +1,6 @@
 import {
   ApiError,
+  type FirstAgentRest,
   keys,
   type Me,
   meQuery,
@@ -8,6 +9,7 @@ import {
   useAuthConfig,
   useFirstAgents,
   useFirstDeliveryRow,
+  useJevKey,
   usePickFirstAgent,
   useStartFirstAgent,
   type WorkspaceMode,
@@ -85,6 +87,7 @@ import { AiHost, AiStep } from "./onboarding/AiStep";
 import { AreaStep } from "./onboarding/AreaStep";
 import { TeamWelcome } from "./onboarding/CelebrateStep";
 import { HireTeam } from "./onboarding/HireStep";
+import { JevStep } from "./onboarding/JevStep";
 import { Box, BoxNote, Pass, PickRows, type ShellFace, World } from "./onboarding/Shell";
 import "./onboarding.css";
 
@@ -390,15 +393,26 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
     },
   });
 
-  // The AI step answered: on to the photo.
+  // Jev's key (ADR 0073), for the server's owner on a server of their own with none yet: its screen after the AI's,
+  // optional. The key reads only for that owner and never on agentes.chat's own servers (null for anyone else).
+  const jevKey = useJevKey();
+  const jevAsks = jevKey.data?.source === null;
+  const [jevShown, setJevShown] = useState(false);
+
+  // The AI step answered: on to the photo, through Jev's screen where it asks.
   const finishAi = () => {
     if (!orgId || aiAnswered.isPending || open.isPending) return;
+    if (jevAsks && !jevShown) {
+      setSkipAsk(false);
+      setJevShown(true);
+      return;
+    }
     aiAnswered.mutate(orgId);
   };
   // An AI connected on the AI step answers it: at once where the agents already thought, else once they think.
   const [aiConnected, setAiConnected] = useState(false);
   useEffect(() => {
-    if (step !== "ai" || !aiConnected || thinks !== true) return;
+    if (step !== "ai" || !aiConnected || thinks !== true || jevShown) return;
     if (aiAnswered.status !== "idle" || open.status !== "idle") return;
     finishAi();
   });
@@ -495,10 +509,11 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
       },
     );
   };
-  // An import from the work step brought agents: the oldest of the ones it made becomes the first agent, in the place
-  // of the one made a moment ago, so the onboarding leaves one (ADR 0264 addendum).
+  // An import from the work step brought its one agent: it becomes the first agent, in the place of the one made a
+  // moment ago, so the onboarding leaves one; the export's others wait for its checklist (ADR 0264 addendum).
   const adopt = useMutation({
-    mutationFn: (input: { agentId: string; replace: string | null }) => api.firstAgents.adopt(orgId ?? "", input),
+    mutationFn: (input: { agentId: string; replace: string | null; rest: FirstAgentRest | null }) =>
+      api.firstAgents.adopt(orgId ?? "", input),
     meta: { silent: true },
     onSuccess: async () => {
       if (!orgId) return;
@@ -510,8 +525,9 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
     },
     onError: (e) => void firstAgentFailed(e),
   });
-  // Nothing brought: the step it was opened from stays (the work step, after Back); the agent brought moves on to it.
-  const closeImport = async () => {
+  // Nothing brought: the step it was opened from stays (the work step, after Back); the agent brought moves on to it,
+  // with what the export had besides it (`rest`, from the import's one-agent step).
+  const closeImport = async (rest: FirstAgentRest | null = null) => {
     const before = new Set(importing?.before ?? []);
     setImporting(null);
     if (!orgId) return;
@@ -520,7 +536,7 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
     const brought = fresh
       .filter((a) => !isRightHand(a) && !before.has(a.id) && a.ownerUserId === you)
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
-    if (brought) adopt.mutate({ agentId: brought.id, replace: replaced });
+    if (brought) adopt.mutate({ agentId: brought.id, replace: replaced, rest });
   };
   const startCustom = async (draft: { name: string; does: string }): Promise<AgentStepAgent | null> => {
     if (!orgId) return null;
@@ -627,7 +643,11 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
   const aiLabel = aiPick && aiPick !== "key" ? planLabel(t, aiPick) : null;
 
   /** The step on screen: who stands on the box, and the box. */
-  const scene = (): { cast?: ShellFace[]; box: ReactNode } => {
+  const scene = (): {
+    cast?: ShellFace[];
+    marks?: { ids: readonly string[]; state: "walk" | "done" };
+    box: ReactNode;
+  } => {
     const notes = (
       <>
         {unpaidElsewhere && (
@@ -944,6 +964,16 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
         ),
       };
 
+    // Jev's key, where it asks (`jevAsks`): the team on the box with Jev's mark on its way, as the AI's answer.
+    if (step === "ai" && jevShown)
+      return {
+        cast: agentFace ? [agentFace, lodiFace] : [lodiFace],
+        marks: { ids: ["typesafe"], state: "walk" },
+        box: (
+          <JevStep routing={status.data?.routing?.by} busy={aiAnswered.isPending || open.isPending} onDone={finishAi} />
+        ),
+      };
+
     // Connecting the AI they already pay for: the agent on its daylight sky over the choices, the way out in the footer.
     const crew = lodi ? [lodi, ...team] : team;
     const planName = boughtPlan.offer?.name ?? (hasPlanStep ? (offer?.name ?? null) : null);
@@ -1030,6 +1060,7 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
     <>
       <World
         cast={shownStep.cast}
+        marks={shownStep.marks ?? null}
         start={
           <>
             {/* Someone who has another workspace can leave at any step, back to where they were; this one stays as it
@@ -1120,7 +1151,12 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
       {importing && orgId && mine && (
         <OrgProvider org={mine} me={me.data}>
           <Suspense fallback={null}>
-            <ImportAgentsDialog orgId={orgId} card={importing.card} onClose={() => void closeImport()} />
+            <ImportAgentsDialog
+              orgId={orgId}
+              card={importing.card}
+              one={{ onBrought: (rest) => void closeImport(rest), onLeave: () => void closeImport() }}
+              onClose={() => void closeImport()}
+            />
           </Suspense>
         </OrgProvider>
       )}

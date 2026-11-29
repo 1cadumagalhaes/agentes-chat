@@ -1412,6 +1412,13 @@
         "pass": "Cuando termines, pásale tu respuesta a @{{handle}}: {{instruction}}",
         "passPlain": "Cuando termines, pásale tu respuesta a @{{handle}}."
       },
+      "one": {
+        "who": "¿Quién empieza?",
+        "later_one": "{{names}} queda para después. Se puede traer cuando quieras.",
+        "later_other": "{{names}} quedan para después. Se pueden traer cuando quieras.",
+        "laterMany": "Los otros {{count}} quedan para después. Se pueden traer cuando quieras.",
+        "bring": "Traer a {{name}}"
+      },
       "choose": {
         "who": "Quién viene",
         "with": "Qué viene con ellos",
@@ -1653,7 +1660,11 @@
     },
     "jev": {
       "title": "Ayuda a tus agentes a trabajar en equipo",
-      "lead": "Jev, de TypeSafe, toma decisiones rápidas por ellos."
+      "lead": "agentes.chat funciona mejor con Jev, un modelo rápido de TypeSafe que toma las pequeñas decisiones del equipo.",
+      "without": "Sin él, los agentes siguen trabajando y llamas a cada uno con @.",
+      "viaOpenRouter": "Prefiero OpenRouter",
+      "viaTypesafe": "Prefiero TypeSafe",
+      "later": "Hacerlo después"
     },
     "budget": {
       "title": "Límite de gasto por agente",
@@ -2002,9 +2013,8 @@
       "the": "{{name}}",
       "title": "El equipo de {{org}} empieza con {{agent}}",
       "titlePersonal": "Tus agentes empiezan con {{agent}}",
-      "lead": "Hoy te entrega {{today}}. Después, crea todos los agentes que quieras, y se pasan el trabajo entre ellos.",
-      "leadAny": "Hoy empieza su primera entrega. Después, crea todos los agentes que quieras, y se pasan el trabajo entre ellos.",
-      "next": "Más adelante:",
+      "lead": "Hoy te entrega {{today}}.",
+      "leadAny": "Hoy empieza su primera entrega.",
       "plan": "Plan {{name}}",
       "perMonth": "al mes",
       "fine_one": "Agentes ilimitados y hasta {{count}} persona. Cancela con un clic.",
@@ -7271,6 +7281,14 @@
     }
   },
   "agentSetup": {
+    "rest": {
+      "title": "Traer a {{names}}",
+      "titleMany": "Traer a los otros {{count}}",
+      "desc_one": "El otro de {{app}}, con sus rutinas y habilidades.",
+      "desc_other": "Los otros {{count}} de {{app}}, cada uno con sus rutinas y habilidades.",
+      "action": "Traer",
+      "later": "Ahora no"
+    },
     "greeting": "Hola, {{person}}. Soy {{name}}.",
     "greeting_female": "Hola, {{person}}. Soy {{name}}.",
     "greetingRole": "Hola, {{person}}. Soy {{name}}, el nuevo agente de {{role}}.",

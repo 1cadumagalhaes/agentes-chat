@@ -1370,6 +1370,13 @@
         "pass": "Als je klaar bent, geef dan je antwoord door aan @{{handle}}: {{instruction}}",
         "passPlain": "Als je klaar bent, geef dan je antwoord door aan @{{handle}}."
       },
+      "one": {
+        "who": "Wie begint?",
+        "later_one": "{{names}} blijft voor later. Neem die mee wanneer je wilt.",
+        "later_other": "{{names}} blijven voor later. Neem ze mee wanneer je wilt.",
+        "laterMany": "De andere {{count}} blijven voor later. Neem ze mee wanneer je wilt.",
+        "bring": "{{name}} meenemen"
+      },
       "choose": {
         "who": "Wie er meekomt",
         "with": "Wat er met ze meekomt",
@@ -1588,7 +1595,11 @@
     },
     "jev": {
       "title": "Help je agents samenwerken als team",
-      "lead": "Jev, van TypeSafe, neemt snelle beslissingen voor ze."
+      "lead": "agentes.chat werkt het best met Jev, een snel model van TypeSafe dat de kleine beslissingen van het team neemt.",
+      "without": "Zonder hem blijven de agents werken, en roep je elk met @.",
+      "viaOpenRouter": "Liever OpenRouter",
+      "viaTypesafe": "Liever TypeSafe",
+      "later": "Later doen"
     },
     "budget": {
       "title": "Uitgavenlimiet per agent",
@@ -1935,11 +1946,10 @@
       "the": "{{name}}",
       "title": "Het team van {{org}} begint met {{agent}}",
       "titlePersonal": "Je agents beginnen met {{agent}}",
-      "lead": "Vandaag levert hij {{today}}. Daarna maak je zoveel agents als je wilt, en ze geven elkaar werk door.",
-      "lead_female": "Vandaag levert zij {{today}}. Daarna maak je zoveel agents als je wilt, en ze geven elkaar werk door.",
-      "leadAny": "Hij begint vandaag aan zijn eerste levering. Daarna maak je zoveel agents als je wilt, en ze geven elkaar werk door.",
-      "leadAny_female": "Zij begint vandaag aan haar eerste levering. Daarna maak je zoveel agents als je wilt, en ze geven elkaar werk door.",
-      "next": "Later:",
+      "lead": "Vandaag levert hij {{today}}.",
+      "lead_female": "Vandaag levert zij {{today}}.",
+      "leadAny": "Hij begint vandaag aan zijn eerste levering.",
+      "leadAny_female": "Zij begint vandaag aan haar eerste levering.",
       "plan": "Abonnement {{name}}",
       "perMonth": "per maand",
       "fine_one": "Onbeperkt veel agents en tot {{count}} persoon. Opzeggen met één klik.",
@@ -7097,6 +7107,14 @@
     }
   },
   "agentSetup": {
+    "rest": {
+      "title": "{{names}} meenemen",
+      "titleMany": "De andere {{count}} meenemen",
+      "desc_one": "De andere uit {{app}}, met zijn routines en skills.",
+      "desc_other": "De andere {{count}} uit {{app}}, elk met zijn routines en skills.",
+      "action": "Meenemen",
+      "later": "Niet nu"
+    },
     "greeting": "Hoi {{person}}. Ik ben {{name}}.",
     "greeting_female": "Hoi {{person}}. Ik ben {{name}}.",
     "greetingRole": "Hoi {{person}}. Ik ben {{name}}, de nieuwe {{role}}-agent.",

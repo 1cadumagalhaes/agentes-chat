@@ -1369,6 +1369,13 @@
         "pass": "Bitirdiğinizde yanıtınızı @{{handle}} ajanına iletin: {{instruction}}",
         "passPlain": "Bitirdiğinizde yanıtınızı @{{handle}} ajanına iletin."
       },
+      "one": {
+        "who": "Kim başlıyor?",
+        "later_one": "{{names}} sonraya kalıyor. İstediğiniz zaman getirebilirsiniz.",
+        "later_other": "{{names}} sonraya kalıyor. İstediğiniz zaman getirebilirsiniz.",
+        "laterMany": "Diğer {{count}} ajan sonraya kalıyor. İstediğiniz zaman getirebilirsiniz.",
+        "bring": "{{name}} adlı ajanı getir"
+      },
       "choose": {
         "who": "Kimler geliyor",
         "with": "Onlarla birlikte gelenler",
@@ -1587,7 +1594,11 @@
     },
     "jev": {
       "title": "Ajanlarınızın ekip olarak çalışmasına yardım edin",
-      "lead": "TypeSafe'in Jev'i onlar için hızlı kararlar verir."
+      "lead": "agentes.chat en iyi Jev ile çalışır. Jev, TypeSafe'in ekibin küçük kararlarını veren hızlı bir modelidir.",
+      "without": "O olmadan da ajanlar çalışmaya devam eder, her birini @ ile çağırırsınız.",
+      "viaOpenRouter": "OpenRouter'ı tercih ederim",
+      "viaTypesafe": "TypeSafe'i tercih ederim",
+      "later": "Sonra yaparım"
     },
     "budget": {
       "title": "Ajan başına harcama sınırı",
@@ -1932,9 +1943,8 @@
       "the": "{{name}}",
       "title": "{{org}} ekibi {{agent}} ile başlıyor",
       "titlePersonal": "Ajanlarınız {{agent}} ile başlıyor",
-      "lead": "Bugün {{today}} hazırlayacak. Ardından istediğiniz kadar ajan oluşturun, birbirlerine iş devrederler.",
-      "leadAny": "İlk teslimatına bugün başlıyor. Ardından istediğiniz kadar ajan oluşturun, birbirlerine iş devrederler.",
-      "next": "Sonra:",
+      "lead": "Bugün {{today}} hazırlayacak.",
+      "leadAny": "İlk teslimatına bugün başlıyor.",
       "plan": "{{name}} planı",
       "perMonth": "aylık ücret",
       "fine_one": "Sınırsız ajan ve en fazla {{count}} kişi. Tek tıkla iptal edin.",
@@ -7017,6 +7027,14 @@
     }
   },
   "agentSetup": {
+    "rest": {
+      "title": "Getir: {{names}}",
+      "titleMany": "Diğer {{count}} ajanı getir",
+      "desc_one": "{{app}} içindeki diğer ajan, rutinleri ve becerileriyle.",
+      "desc_other": "{{app}} içindeki diğer {{count}} ajan, her biri kendi rutinleri ve becerileriyle.",
+      "action": "Getir",
+      "later": "Şimdi değil"
+    },
     "greeting": "Merhaba {{person}}. Ben {{name}}.",
     "greeting_female": "Merhaba {{person}}. Ben {{name}}.",
     "greetingRole": "Merhaba {{person}}. Ben {{name}}, yeni ajanınız ({{role}}).",

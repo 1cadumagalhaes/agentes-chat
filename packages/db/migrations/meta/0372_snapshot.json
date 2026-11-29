@@ -1,5 +1,5 @@
 {
-  "id": "99abff30-9c5a-4fbf-bd61-55bea62ba80f",
+  "id": "4962ba63-bdf6-46b2-91a0-b645f520707a",
   "prevId": "b91d4098-bb05-4f41-a9d2-3aed988ce829",
   "version": "7",
   "dialect": "postgresql",
@@ -6570,12 +6570,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
-        },
-        "redirect_uris": {
-          "name": "redirect_uris",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -6743,12 +6737,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
-        },
-        "redirect_uri": {
-          "name": "redirect_uri",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -10361,6 +10349,12 @@
         "run_id": {
           "name": "run_id",
           "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "rest": {
+          "name": "rest",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         }

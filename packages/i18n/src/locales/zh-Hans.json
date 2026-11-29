@@ -1326,6 +1326,12 @@
         "pass": "完成后，把你的回答交给 @{{handle}}：{{instruction}}",
         "passPlain": "完成后，把你的回答交给 @{{handle}}。"
       },
+      "one": {
+        "who": "先从谁开始？",
+        "later_other": "{{names}}留到以后，随时都能导入。",
+        "laterMany": "其余 {{count}} 个留到以后，随时都能导入。",
+        "bring": "导入{{name}}"
+      },
       "choose": {
         "who": "带上谁",
         "with": "随它们一起带上的内容",
@@ -1521,7 +1527,11 @@
     },
     "jev": {
       "title": "帮你的智能体像团队一样协作",
-      "lead": "TypeSafe 推出的 Jev 会为它们快速做决定。"
+      "lead": "agentes.chat 搭配 Jev 效果最好。Jev 是 TypeSafe 的快速模型，负责团队的小决定。",
+      "without": "没有它，智能体照常工作，你用 @ 叫每一个。",
+      "viaOpenRouter": "改用 OpenRouter",
+      "viaTypesafe": "改用 TypeSafe",
+      "later": "以后再说"
     },
     "budget": {
       "title": "每个智能体的支出上限",
@@ -1862,9 +1872,8 @@
       "the": "{{name}}",
       "title": "{{org}} 的团队从 {{agent}} 开始",
       "titlePersonal": "你的智能体从 {{agent}} 开始",
-      "lead": "今天就交付{{today}}。之后想创建多少智能体都行，它们会互相交接工作。",
-      "leadAny": "今天就着手第一项成果。之后想创建多少智能体都行，它们会互相交接工作。",
-      "next": "之后：",
+      "lead": "今天就交付{{today}}。",
+      "leadAny": "今天就着手第一项成果。",
       "plan": "{{name}} 套餐",
       "perMonth": "每月",
       "fine_other": "智能体不限数量，最多 {{count}} 人。一键取消。",
@@ -6818,6 +6827,13 @@
     }
   },
   "agentSetup": {
+    "rest": {
+      "title": "导入{{names}}",
+      "titleMany": "导入其余 {{count}} 个",
+      "desc_other": "{{app}} 的其余 {{count}} 个，各自的例行工作和技能也会一起导入。",
+      "action": "导入",
+      "later": "暂时不用"
+    },
     "greeting": "你好，{{person}}。我是{{name}}。",
     "greeting_female": "你好，{{person}}。我是{{name}}。",
     "greetingRole": "你好，{{person}}。我是新来的{{role}}智能体{{name}}。",

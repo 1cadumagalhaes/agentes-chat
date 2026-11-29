@@ -821,6 +821,7 @@ describe("the first agents my own AI proposed (ADR 0264)", () => {
       armedAt: null,
       firedAt: null,
       runId: null,
+      rest: null,
     };
     const { fetch, calls } = fakeFetch({
       [`POST ${org}/first-agents/start`]: { status: 201, body: made },

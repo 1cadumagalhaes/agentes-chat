@@ -1326,6 +1326,12 @@
         "pass": "Setelah selesai, teruskan jawabanmu ke @{{handle}}: {{instruction}}",
         "passPlain": "Setelah selesai, teruskan jawabanmu ke @{{handle}}."
       },
+      "one": {
+        "who": "Siapa yang mulai?",
+        "later_other": "{{names}} menyusul nanti. Bawa kapan saja kamu mau.",
+        "laterMany": "{{count}} agen lainnya menyusul nanti. Bawa kapan saja kamu mau.",
+        "bring": "Bawa {{name}}"
+      },
       "choose": {
         "who": "Siapa yang ikut",
         "with": "Apa yang ikut bersama mereka",
@@ -1521,7 +1527,11 @@
     },
     "jev": {
       "title": "Bantu agenmu bekerja sebagai tim",
-      "lead": "Jev, dari TypeSafe, membuat keputusan cepat untuk mereka."
+      "lead": "agentes.chat bekerja paling baik dengan Jev, model cepat dari TypeSafe yang mengambil keputusan kecil tim.",
+      "without": "Tanpanya agen tetap bekerja, dan kamu memanggil masing-masing dengan @.",
+      "viaOpenRouter": "Saya pilih OpenRouter",
+      "viaTypesafe": "Saya pilih TypeSafe",
+      "later": "Nanti saja"
     },
     "budget": {
       "title": "Batas pengeluaran per agen",
@@ -1862,9 +1872,8 @@
       "the": "{{name}}",
       "title": "Tim {{org}} dimulai dengan {{agent}}",
       "titlePersonal": "Agen-agenmu dimulai dengan {{agent}}",
-      "lead": "Hari ini ia menyiapkan {{today}}. Lalu buat agen sebanyak yang kamu mau, dan mereka saling mengoper pekerjaan.",
-      "leadAny": "Hari ini ia mulai mengerjakan hasil kerja pertamanya. Lalu buat agen sebanyak yang kamu mau, dan mereka saling mengoper pekerjaan.",
-      "next": "Nanti:",
+      "lead": "Hari ini ia menyiapkan {{today}}.",
+      "leadAny": "Hari ini ia mulai mengerjakan hasil kerja pertamanya.",
       "plan": "Paket {{name}}",
       "perMonth": "per bulan",
       "fine_other": "Agen tanpa batas dan hingga {{count}} orang. Batalkan dengan satu klik.",
@@ -6806,6 +6815,13 @@
     }
   },
   "agentSetup": {
+    "rest": {
+      "title": "Bawa {{names}}",
+      "titleMany": "Bawa {{count}} agen lainnya",
+      "desc_other": "{{count}} agen lainnya dari {{app}}, masing-masing dengan rutinitas dan skill-nya.",
+      "action": "Bawa",
+      "later": "Nanti saja"
+    },
     "greeting": "Hai, {{person}}. Aku {{name}}.",
     "greeting_female": "Hai, {{person}}. Aku {{name}}.",
     "greetingRole": "Hai, {{person}}. Aku {{name}}, agen {{role}} yang baru.",

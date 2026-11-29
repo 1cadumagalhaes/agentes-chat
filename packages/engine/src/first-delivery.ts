@@ -1,5 +1,5 @@
 import type { PubSub } from "@agenteschat/adapters";
-import { and, asc, type Database, eq, isNotNull, isNull, lt, or, schema, sql } from "@agenteschat/db";
+import { and, asc, type Database, eq, getTableColumns, isNotNull, isNull, lt, or, schema, sql } from "@agenteschat/db";
 import { getAgent } from "./agents";
 import { type AiStatusDeps, agentAiState } from "./ai-status";
 import { reachesAgent } from "./audience";
@@ -41,6 +41,25 @@ export const FIRST_DELIVERY_TASK_MAX = 500;
 /** A delivery that never could fire (no plan, no AI) stops waiting after this. */
 export const FIRST_DELIVERY_KEPT_MS = 30 * 86_400_000;
 
+/**
+ * The other agents of the import that made a person's first agent on the onboarding (ADR 0264 addendum of
+ * 2026-11-29): the onboarding brings one of them, and these wait with the export as read (`bundle`, the import's own
+ * shape) until the agent's checklist brings them or the person turns them down.
+ */
+export interface FirstAgentRest {
+  /** The app they came from, as the onboarding named it ("OpenBot.run"). */
+  app: string;
+  /** Their names, in the export's order. */
+  names: string[];
+  bundle: Record<string, unknown>;
+}
+
+/** What the apps read of it with the first delivery: whose they are, never the export. */
+export type FirstAgentRestView = Pick<FirstAgentRest, "app" | "names">;
+
+/** A name and an app's name are a line; the export is at most what a big team's is, well under the API's body. */
+export const FIRST_AGENT_REST_LIMITS = { app: 60, name: 80, names: 200, bundleBytes: 4 * 1024 * 1024 };
+
 /** A person's first delivery as the apps read it. */
 export interface FirstDeliveryRow {
   agentId: string;
@@ -52,6 +71,8 @@ export interface FirstDeliveryRow {
   firedAt: string | null;
   /** The run its notice woke, once fired. */
   runId: string | null;
+  /** The other agents its import left for later, for the agent's checklist. */
+  rest: FirstAgentRestView | null;
 }
 
 export interface FirstDeliveryDeps extends Partial<Pick<AiStatusDeps, "machines">> {
@@ -62,7 +83,13 @@ export interface FirstDeliveryDeps extends Partial<Pick<AiStatusDeps, "machines"
   log?: { warn(message: string, data?: Record<string, unknown>): void };
 }
 
-type Row = typeof firstDeliveries.$inferSelect;
+// The row as it is read everywhere but `readFirstAgentRest`: what it left for later as a name and the names, never the
+// export, which only that read needs.
+const { rest: _rest, ...ROW_COLUMNS } = getTableColumns(firstDeliveries);
+const restView = sql<FirstAgentRestView | null>`case when ${firstDeliveries.rest} is null then null
+  else jsonb_build_object('app', ${firstDeliveries.rest}->'app', 'names', ${firstDeliveries.rest}->'names') end`;
+type Row = Omit<typeof firstDeliveries.$inferSelect, "rest"> & { rest: FirstAgentRestView | null };
+const ROW = { ...ROW_COLUMNS, rest: restView };
 
 const viewOf = (row: Row): FirstDeliveryRow => ({
   agentId: row.agentId,
@@ -71,6 +98,7 @@ const viewOf = (row: Row): FirstDeliveryRow => ({
   armedAt: row.armedAt?.toISOString() ?? null,
   firedAt: row.firedAt?.toISOString() ?? null,
   runId: row.runId,
+  rest: row.rest ? { app: row.rest.app, names: row.rest.names } : null,
 });
 
 /** A look at the workspace's waiting deliveries now (no key: the event that queued it is the reason). */
@@ -97,12 +125,12 @@ export async function keepFirstDelivery(
       set: { agentId: input.agentId, area, task, armedAt, createdAt: new Date(), runId: null },
       setWhere: isNull(firstDeliveries.firedAt),
     })
-    .returning();
+    .returning(ROW);
   const row =
     kept ??
     (
       await db
-        .select()
+        .select(ROW)
         .from(firstDeliveries)
         .where(and(eq(firstDeliveries.orgId, input.orgId), eq(firstDeliveries.userId, input.userId)))
     )[0];
@@ -114,7 +142,7 @@ export async function keepFirstDelivery(
 /** The person's first delivery here, or null (none, or its agent archived or gone). */
 export async function readFirstDelivery(db: Database, orgId: string, userId: string): Promise<FirstDeliveryRow | null> {
   const [row] = await db
-    .select({ row: firstDeliveries })
+    .select({ row: ROW })
     .from(firstDeliveries)
     .innerJoin(agents, and(eq(agents.orgId, firstDeliveries.orgId), eq(agents.id, firstDeliveries.agentId)))
     .where(
@@ -129,6 +157,46 @@ export async function readFirstDelivery(db: Database, orgId: string, userId: str
 }
 
 /**
+ * The other agents the person's onboarding import left for later, with the export as read, or null (ADR 0264
+ * addendum of 2026-11-29): what the first agent's checklist opens the import with.
+ */
+export async function readFirstAgentRest(db: Database, orgId: string, userId: string): Promise<FirstAgentRest | null> {
+  await requireActiveMembership(db, userId, orgId);
+  const [row] = await db
+    .select({ rest: firstDeliveries.rest })
+    .from(firstDeliveries)
+    .where(and(eq(firstDeliveries.orgId, orgId), eq(firstDeliveries.userId, userId)));
+  return row?.rest ?? null;
+}
+
+/** Keeps what the import of `agentId`, the person's first agent, left for later (adopting it again, with them). */
+export async function keepFirstAgentRest(
+  db: Database,
+  who: { orgId: string; userId: string; agentId: string },
+  rest: FirstAgentRest | null,
+): Promise<void> {
+  await db
+    .update(firstDeliveries)
+    .set({ rest })
+    .where(
+      and(
+        eq(firstDeliveries.orgId, who.orgId),
+        eq(firstDeliveries.userId, who.userId),
+        eq(firstDeliveries.agentId, who.agentId),
+      ),
+    );
+}
+
+/** Lets the agents left for later go: brought by the checklist's import, or turned down. Fine when there are none. */
+export async function dropFirstAgentRest(db: Database, orgId: string, userId: string): Promise<void> {
+  await requireActiveMembership(db, userId, orgId);
+  await db
+    .update(firstDeliveries)
+    .set({ rest: null })
+    .where(and(eq(firstDeliveries.orgId, orgId), eq(firstDeliveries.userId, userId)));
+}
+
+/**
  * The person's first agent here as the onboarding keeps it (ADR 0264 addendum): their first delivery's row, fired or
  * not, while its agent is in the team (not archived, not deleted), with that agent's owner. Null when there is none: a
  * new first agent may be made then.
@@ -139,7 +207,7 @@ export async function keptFirstAgent(
   userId: string,
 ): Promise<(Row & { ownerUserId: string | null }) | null> {
   const [found] = await db
-    .select({ row: firstDeliveries, ownerUserId: agents.ownerUserId })
+    .select({ row: ROW, ownerUserId: agents.ownerUserId })
     .from(firstDeliveries)
     .innerJoin(agents, and(eq(agents.orgId, firstDeliveries.orgId), eq(agents.id, firstDeliveries.agentId)))
     .where(
@@ -161,18 +229,28 @@ export async function keptFirstAgent(
  */
 export async function takeFirstDelivery(
   db: Database,
-  input: { orgId: string; userId: string; agentId: string; area: string; task: string; over: string | null },
+  input: {
+    orgId: string;
+    userId: string;
+    agentId: string;
+    area: string;
+    task: string;
+    over: string | null;
+    /** What its import left for later (`adoptFirstAgent`); any other first agent clears it. */
+    rest?: FirstAgentRest | null;
+  },
 ): Promise<boolean> {
   const area = input.area.trim().slice(0, FIRST_DELIVERY_AREA_MAX) || null;
   const task = input.task.trim().slice(0, FIRST_DELIVERY_TASK_MAX);
+  const rest = input.rest ?? null;
   const gone = sql`not exists (select 1 from ${agents} where ${agents.id} = ${firstDeliveries.agentId}
     and ${agents.archivedAt} is null and ${agents.deletedAt} is null)`;
   const [kept] = await db
     .insert(firstDeliveries)
-    .values({ orgId: input.orgId, userId: input.userId, agentId: input.agentId, area, task, armedAt: null })
+    .values({ orgId: input.orgId, userId: input.userId, agentId: input.agentId, area, task, armedAt: null, rest })
     .onConflictDoUpdate({
       target: [firstDeliveries.orgId, firstDeliveries.userId],
-      set: { agentId: input.agentId, area, task, armedAt: null, createdAt: new Date(), runId: null },
+      set: { agentId: input.agentId, area, task, armedAt: null, createdAt: new Date(), runId: null, rest },
       setWhere: and(
         isNull(firstDeliveries.firedAt),
         or(
@@ -215,7 +293,7 @@ export async function armFirstDelivery(
         isNull(firstDeliveries.firedAt),
       ),
     )
-    .returning();
+    .returning(ROW);
   if (!armed) {
     const kept = await keptFirstAgent(db, orgId, userId);
     if (kept && kept.agentId !== agentId && kept.area !== null && !kept.firedAt)
@@ -296,7 +374,7 @@ export function firstDeliveryBrief(input: {
 export async function fireFirstDeliveries(deps: FirstDeliveryDeps, orgId: string, now = new Date()): Promise<number> {
   const { db } = deps;
   const waiting = await db
-    .select()
+    .select(ROW)
     .from(firstDeliveries)
     .where(and(eq(firstDeliveries.orgId, orgId), isNull(firstDeliveries.firedAt), isNotNull(firstDeliveries.armedAt)))
     .orderBy(asc(firstDeliveries.createdAt));

@@ -1413,6 +1413,13 @@
         "pass": "Quand vous avez terminé, transmettez votre réponse à @{{handle}} : {{instruction}}",
         "passPlain": "Quand vous avez terminé, transmettez votre réponse à @{{handle}}."
       },
+      "one": {
+        "who": "Qui commence ?",
+        "later_one": "{{names}} reste pour plus tard. Vous pourrez l'importer quand vous voulez.",
+        "later_other": "{{names}} restent pour plus tard. Vous pourrez les importer quand vous voulez.",
+        "laterMany": "Les {{count}} autres restent pour plus tard. Vous pourrez les importer quand vous voulez.",
+        "bring": "Importer {{name}}"
+      },
       "choose": {
         "who": "Qui vient",
         "with": "Ce qui vient avec eux",
@@ -1654,7 +1661,11 @@
     },
     "jev": {
       "title": "Aidez vos agents à travailler en équipe",
-      "lead": "Jev, de TypeSafe, prend des décisions rapides pour eux."
+      "lead": "agentes.chat fonctionne mieux avec Jev, un modèle rapide de TypeSafe qui prend les petites décisions de l'équipe.",
+      "without": "Sans lui, les agents continuent de travailler, et vous appelez chacun avec @.",
+      "viaOpenRouter": "Je préfère OpenRouter",
+      "viaTypesafe": "Je préfère TypeSafe",
+      "later": "Plus tard"
     },
     "budget": {
       "title": "Limite de dépenses par agent",
@@ -2005,11 +2016,10 @@
       "the": "{{name}}",
       "title": "L'équipe de {{org}} commence avec {{agent}}",
       "titlePersonal": "Vos agents commencent avec {{agent}}",
-      "lead": "Aujourd'hui, il vous livre {{today}}. Ensuite, créez autant d'agents que vous voulez, et ils se passent le travail entre eux.",
-      "lead_female": "Aujourd'hui, elle vous livre {{today}}. Ensuite, créez autant d'agents que vous voulez, et ils se passent le travail entre eux.",
-      "leadAny": "Il commence son premier livrable aujourd'hui. Ensuite, créez autant d'agents que vous voulez, et ils se passent le travail entre eux.",
-      "leadAny_female": "Elle commence son premier livrable aujourd'hui. Ensuite, créez autant d'agents que vous voulez, et ils se passent le travail entre eux.",
-      "next": "Plus tard :",
+      "lead": "Aujourd'hui, il vous livre {{today}}.",
+      "lead_female": "Aujourd'hui, elle vous livre {{today}}.",
+      "leadAny": "Il commence son premier livrable aujourd'hui.",
+      "leadAny_female": "Elle commence son premier livrable aujourd'hui.",
       "plan": "Abonnement {{name}}",
       "perMonth": "par mois",
       "fine_one": "Agents illimités et jusqu'à {{count}} personne. Résiliable en un clic.",
@@ -7325,6 +7335,14 @@
     }
   },
   "agentSetup": {
+    "rest": {
+      "title": "Importer {{names}}",
+      "titleMany": "Importer les {{count}} autres",
+      "desc_one": "L'autre de {{app}}, avec ses routines et compétences.",
+      "desc_other": "Les {{count}} autres de {{app}}, chacun avec ses routines et compétences.",
+      "action": "Importer",
+      "later": "Pas maintenant"
+    },
     "greeting": "Bonjour {{person}}. Je suis {{name}}.",
     "greeting_female": "Bonjour {{person}}. Je suis {{name}}.",
     "greetingRole": "Bonjour {{person}}. Je suis {{name}}, le nouvel agent {{role}}.",
