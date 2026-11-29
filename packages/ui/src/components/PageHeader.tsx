@@ -59,10 +59,7 @@ export function PageHeader({
     </Heading>
   );
   const metaLine = (
-    <p
-      className="ac-pagehead__meta"
-      aria-live={metaLive ? "polite" : undefined}
-    >
+    <p className="ac-pagehead__meta" aria-live={metaLive ? "polite" : undefined}>
       {meta}
     </p>
   );
