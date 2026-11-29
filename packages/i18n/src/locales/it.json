@@ -1826,6 +1826,7 @@
       "ask": "Chiedi alla tua IA",
       "askLine": "La tua IA suggerisce il primo agente. Oppure porta agenti da un'altra app.",
       "askLineAlone": "La tua IA suggerisce il primo agente in base a quello che già fai.",
+      "askTitle": "Chiedi il tuo primo agente alla tua IA",
       "startTitle": "Parti da quello che usi già",
       "startAi": "La tua IA",
       "startAiLine": "Suggerisce il primo agente in base a quello che già fai",
@@ -1834,7 +1835,6 @@
       "startMoreAi": "Un'altra IA",
       "startMoreApp": "Un'altra app",
       "startMore": "{{names}} e altri",
-      "askTitle": "Chiedi il tuo primo agente alla tua IA",
       "place": "{{name}} · {{zone}}",
       "change": "Cambia",
       "changeTitle": "Nome e fuso orario",
@@ -3153,6 +3153,12 @@
     "nameTaken": "Esiste già #{{name}}.",
     "nameTakenPersonal": "Esiste già una conversazione di gruppo chiamata “{{name}}”.",
     "generalName": "#general mantiene il suo nome.",
+    "duplicate": "Duplica canale",
+    "duplicated": "#{{channel}} creato con le stesse impostazioni.",
+    "duplicatedPersonal": "“{{channel}}” creata con le stesse impostazioni.",
+    "duplicatedLeft_one": "1 agente o permesso è rimasto fuori: solo il suo proprietario o un admin può aggiungerlo.",
+    "duplicatedLeft_many": "{{count}} agenti o permessi sono rimasti fuori: solo i loro proprietari o un admin possono aggiungerli.",
+    "duplicatedLeft_other": "{{count}} agenti o permessi sono rimasti fuori: solo i loro proprietari o un admin possono aggiungerli.",
     "archive": "Archivia canale",
     "archived": "#{{channel}} archiviato. La conversazione resta.",
     "archivedPersonal": "“{{channel}}” archiviata. La conversazione resta.",
@@ -4326,6 +4332,14 @@
     "switchAi": "Cambia l'IA di {{name}}"
   },
   "actionCard": {
+    "proxy": {
+      "title": "Usa il proxy {{proxy}}",
+      "save": "Salva",
+      "for": "Per {{where}}",
+      "everyComputer": "tutti i computer del workspace",
+      "saved": "{{proxy}} salvato per {{where}}",
+      "adminOnly": "Lo salva un admin"
+    },
     "connect_ai": {
       "title": "Collega un'IA per {{agents}}",
       "title_claude": "Collega un piano Claude per {{agents}}",
@@ -8585,6 +8599,8 @@
     "crashTitle": "Qualcosa è andato storto",
     "crashText": "Ricarica la pagina per continuare.",
     "supportCode": "Codice per l'assistenza",
+    "appVersion": "Versione {{version}}",
+    "crashDetails": "Dettagli",
     "unreachableTitle": "Impossibile raggiungere agentes.chat",
     "unreachableText": "Potrebbe essere in riavvio. Questa pagina si riapre da sola appena torna disponibile.",
     "offlineTitle": "Sei offline",
@@ -17353,6 +17369,9 @@
       "notOwner": "Solo chi ha collegato questo computer attiva i suoi strumenti. Chiedi a questa persona.",
       "askSelf": "È il tuo computer: attivalo con il pulsante.",
       "adminAskSelf": "Puoi farlo tu stesso qui.",
+      "proxyInvalid": "Usa un indirizzo proxy come socks5://utente:password@host:1080 o http://host:3128.",
+      "proxyForbidden": "Solo chi ha collegato questo computer, o un admin, imposta il suo proxy.",
+      "proxySourceGone": "Il messaggio con l’indirizzo del proxy non c’è più. Invialo di nuovo.",
       "accountMethodUnsupported": "Questo computer non può ancora collegare Claude in questo modo. Aggiorna il programma agentes.chat che ha installato, oppure usa una chiave API.",
       "windowsOneGemini": "Su Windows, un computer usa un solo account Gemini alla volta. Rimuovi l'altro account Gemini da questo computer per accedere con questo.",
       "brainUnavailable": "Questa IA non è ancora configurata su {{computer}}. Configurala lì, oppure scegline un'altra.",
@@ -17477,6 +17496,29 @@
     "feedback": {
       "filesGone": "Un file che hai aggiunto non c'è più. Aggiungilo di nuovo.",
       "filesPending": "Troppi file aspettano di essere inviati. Inviane o togline alcuni e riprova."
+    }
+  },
+  "agentProxy": {
+    "title": "Proxy degli agenti",
+    "uses": "Gli agenti escono da {{proxy}}",
+    "usesWorkspace": "Gli agenti escono dal proxy del workspace, {{proxy}}",
+    "none": "Nessun proxy: gli agenti escono dall’internet prestato di una persona, se c’è, altrimenti dalla solita strada.",
+    "noneWorkspace": "Nessun proxy per tutti i computer. Ogni computer può anche averne uno suo, nella sua pagina.",
+    "withSignIn": "con utente e password",
+    "order": "L’ordine: il proxy di questo computer, altrimenti quello del workspace, poi l’internet prestato di una persona, poi la solita strada. Con un proxy impostato, browser e siti degli agenti passano solo da lì: se cade, quei siti falliscono finché non torna o viene rimosso.",
+    "address": "Indirizzo del proxy",
+    "example": "socks5://utente:password@host:1080",
+    "replace": "Nuovo indirizzo del proxy",
+    "addressHint": "HTTP, HTTPS o SOCKS5, con utente e password se servono. Salvato cifrato: si rivedono solo host e porta.",
+    "save": "Salva",
+    "test": "Prova",
+    "remove": "Rimuovi",
+    "exit": "Gli agenti escono da {{ip}}",
+    "exitIn": "Gli agenti escono da {{ip}}, in {{country}}",
+    "failed": {
+      "unreachable": "Il proxy non è raggiungibile. Controlla host e porta.",
+      "auth": "Il proxy ha rifiutato utente o password.",
+      "refused": "Il proxy ha risposto ma non ha raggiunto il sito di prova."
     }
   },
   "machines": {
@@ -20611,6 +20653,7 @@
       "redacted": "[rimosso: sembrava un accesso o una chiave]",
       "action_connect_ai": "Collega un'IA",
       "action_connect_app": "Collega {{name}}",
+      "action_proxy": "Usa il proxy {{name}}",
       "action_add_mcp": "Aggiungi un server MCP",
       "action_invite_people": "Invita persone",
       "action_install_skill": "Installa una skill",
@@ -20920,6 +20963,10 @@
     "offer_open_page": {
       "label": "Proponi di aprire una schermata",
       "description": "Pubblica una scheda il cui pulsante apre una schermata dell'app, come fatturazione, ruoli o la pagina di un agente."
+    },
+    "offer_proxy": {
+      "label": "Offrire di usare un proxy",
+      "description": "Pubblica una scheda che salva un proxy scritto da una persona, per gli agenti del workspace o di un computer."
     },
     "offer_voice_setup": {
       "label": "Offri di attivare i messaggi vocali",

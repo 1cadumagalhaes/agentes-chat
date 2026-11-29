@@ -2415,7 +2415,7 @@
     "stepOf": "{{step}} van {{total}}"
   },
   "crash": {
-    "title": "Er ging iets mis op dit scherm",
+    "text": "Probeer het opnieuw om verder te gaan.",
     "retry": "Opnieuw proberen"
   },
   "notFound": {

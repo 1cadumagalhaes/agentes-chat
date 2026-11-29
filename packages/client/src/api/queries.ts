@@ -4630,6 +4630,16 @@ export function useUnarchiveChannel(orgId: string) {
   });
 }
 
+/** "Duplicar canal": the copy joins the list when the server answers (its name is the server's to choose). */
+export function useDuplicateChannel(orgId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (channelId: string) => api.chat.duplicate(orgId, channelId),
+    onSettled: () => void qc.invalidateQueries({ queryKey: keys.channels(orgId) }),
+  });
+}
+
 /** "Sair do canal": it leaves my list, or stays in it to join again when it is public. */
 export function useLeaveChannel(orgId: string) {
   const api = useApi();

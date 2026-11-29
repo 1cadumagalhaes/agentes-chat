@@ -2522,7 +2522,7 @@
     "stepOf": "{{step}} de {{total}}"
   },
   "crash": {
-    "title": "Algo salió mal en esta pantalla",
+    "text": "Vuelve a intentarlo para continuar.",
     "retry": "Reintentar"
   },
   "notFound": {

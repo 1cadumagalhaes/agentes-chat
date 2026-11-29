@@ -170,6 +170,9 @@ const KNOWN = {
   "machine.not_owner": "errors.machine.notOwner",
   "machine.ask_self": "errors.machine.askSelf",
   "admin_ask.self": "errors.machine.adminAskSelf",
+  "proxy.invalid": "errors.machine.proxyInvalid",
+  "proxy.forbidden": "errors.machine.proxyForbidden",
+  "proxy.card_source_gone": "errors.machine.proxySourceGone",
   // A computer that can't take the request now (`MachineOfflineError`, `MachinePausedError`: `name`), or its own
   // refusal (`MachineRequestError`, as `machine.<code>`).
   "machine.offline": "errors.machine.offline",
@@ -846,6 +849,9 @@ export const CONTINUE_ERRORS: ReadonlySet<string> = new Set([
   "run.agent_busy",
   "run.continue_forbidden",
 ]);
+
+/** A thrown thing's own words, for an error screen's details: an Error's message, anything else as text. */
+export const errorWords = (error: unknown) => (error instanceof Error ? error.message : String(error ?? ""));
 
 export const errorCode = (error: unknown) => (error instanceof ApiError ? error.code : undefined);
 

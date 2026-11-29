@@ -1220,7 +1220,8 @@
       "onboarding.areas.list.marketing.role",
       "machines.maintenance.short.host_maintenance",
       "machines.maintenance.short.other",
-      "unreads.conversations"
+      "unreads.conversations",
+      "empty.appVersion"
     ],
     "de": [
       "devices.permission.names.automation",
@@ -1746,7 +1747,9 @@
       "integrations.name",
       "onboarding.areas.list.marketing.title",
       "onboarding.areas.list.marketing.role",
-      "onboarding.meet.name"
+      "onboarding.meet.name",
+      "empty.appVersion",
+      "empty.crashDetails"
     ],
     "it": [
       "devices.threads",
@@ -2875,7 +2878,8 @@
       "onboarding.areas.list.marketing.role",
       "onboarding.hire.next",
       "sidebarColumn.label",
-      "sidebarDms.agentTag"
+      "sidebarDms.agentTag",
+      "empty.crashDetails"
     ],
     "ja": [
       "live.sheet.args.k",

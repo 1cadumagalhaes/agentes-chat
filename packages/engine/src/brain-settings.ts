@@ -389,6 +389,9 @@ const ONE_MAKER: Partial<Record<BrainKind, string>> = {
   antigravity: "gemini",
   grok: "xai",
 };
+/** The CLI that runs a maker's models alone (`ONE_MAKER` read backwards): null for a maker none does. */
+export const brainOfMaker = (maker: string) =>
+  (Object.entries(ONE_MAKER).find(([, m]) => m === maker)?.[0] as ComputerBrainKind | undefined) ?? null;
 /** The plan a maker's models think on, for the refusal's words. */
 const PLAN_OF_MAKER: Record<string, string> = { anthropic: "Claude", openai: "ChatGPT", gemini: "Gemini", xai: "Grok" };
 

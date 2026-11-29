@@ -5870,6 +5870,28 @@ export interface MachineAccessReduce {
   disableTool?: MachineToolName | "browser" | "desktop" | "terminal";
 }
 
+/** A proxy for agents as the apps see it (ADR 0262): never its user or password. */
+export interface AgentProxyView {
+  /** `socks5://host:1080`. */
+  label: string;
+  scheme: "http" | "https" | "socks5";
+  host: string;
+  port: number;
+  hasAuth: boolean;
+  updatedAt: string;
+}
+
+/** The workspace's proxy for agents and each computer's own, by its id. */
+export interface AgentProxies {
+  workspace: AgentProxyView | null;
+  computers: Record<string, AgentProxyView>;
+}
+
+/** Where agents come out through a proxy, or why the test didn't get through. */
+export type AgentProxyTest =
+  | { ok: true; ip: string; country: string | null }
+  | { ok: false; reason: "unreachable" | "auth" | "refused" };
+
 /** "Pedir a um admin" (`POST …/admin-asks`): what the asker can't do here themselves. */
 export type AdminAsk =
   | { what: "channel_agent"; channelId: string; agentId: string }
@@ -6300,12 +6322,14 @@ export interface MigrationBundle {
   notes: BundleNote[];
   /** What the person does afterwards: connect an app, add a key, sign in. */
   todo: BundleTodo[];
-  /** What doesn't come along, as labels only. */
-  leftOut: { kind: string; label: string }[];
+  /** What doesn't come along: labels, with why when our export knows (`reason`, a code such as `private_or_archived_channel`). */
+  leftOut: { kind: string; label: string; reason?: string }[];
 }
 
 export interface BundleAgent {
   key: string;
+  /** The workspace's right hand (ADR 0137): an import never makes one, what it brings lands on the importer's own. */
+  builtin?: "right_hand";
   name: string;
   handle: string;
   role: string;

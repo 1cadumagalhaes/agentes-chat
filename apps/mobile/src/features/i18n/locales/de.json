@@ -2415,7 +2415,7 @@
     "stepOf": "{{step}} von {{total}}"
   },
   "crash": {
-    "title": "Auf diesem Bildschirm ist etwas schiefgelaufen",
+    "text": "Versuche es erneut, um weiterzumachen.",
     "retry": "Erneut versuchen"
   },
   "notFound": {

@@ -174,6 +174,14 @@ describe("a screen of rows", () => {
     expect(row).toContain("<SwipeRow right={panes}>");
   });
 
+  test("the long press offers Duplicar canal to who manages the channel, as the web's menu, and opens the copy", () => {
+    const menus = src("channel-sectors/menus.tsx");
+    expect(menus).toContain("...(channel && managesChannel(channel, meId, org)");
+    expect(menus).toContain('label: t("channel.duplicate")');
+    expect(menus).toContain("router.push(chatHref(copy.id))");
+    expect(menus).toContain('onError: (e) => toast({ title: errorText(t, e), icon: "x" })');
+  });
+
   test("Ver todos draws only the rows near the screen: a list, not every row in a scroll view", () => {
     const all = src("chats/ConversationListScreen.tsx");
     // Each row is a swipe with its own face: hundreds of conversations never mount at once on the push.
