@@ -15,29 +15,33 @@ export function useScrollEdges(
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
+    // Written only when it changes: a scroll calls this on every frame.
+    const flag = (key: string, on: boolean) => {
+      if (el.dataset[key] !== String(on)) el.dataset[key] = String(on);
+    };
     const edges = () => {
       if (axis === "x") {
-        el.dataset.fadeStart = String(el.scrollLeft > 1);
-        el.dataset.fadeEnd = String(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+        flag("fadeStart", el.scrollLeft > 1);
+        flag("fadeEnd", el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
         return;
       }
-      el.dataset.fadeTop = String(el.scrollTop > 1);
-      el.dataset.fadeBottom = String(el.scrollTop + el.clientHeight < el.scrollHeight - 1);
+      flag("fadeTop", el.scrollTop > 1);
+      flag("fadeBottom", el.scrollTop + el.clientHeight < el.scrollHeight - 1);
     };
     edges();
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(edges);
-    const watch = () => {
-      ro?.disconnect();
-      ro?.observe(el);
-      for (const child of Array.from(el.children)) ro?.observe(child);
-    };
-    watch();
-    // A row added or taken away changes how far it scrolls without resizing it or the rows it already had.
+    ro?.observe(el);
+    for (const child of Array.from(el.children)) ro?.observe(child);
+    // A row added or taken away changes how far it scrolls without resizing it or the rows it already had: the new
+    // ones are watched too, the gone ones no longer.
     const mo =
       typeof MutationObserver === "undefined"
         ? null
-        : new MutationObserver(() => {
-            watch();
+        : new MutationObserver((records) => {
+            for (const r of records) {
+              for (const n of Array.from(r.addedNodes)) if (n.nodeType === 1) ro?.observe(n as Element);
+              for (const n of Array.from(r.removedNodes)) if (n.nodeType === 1) ro?.unobserve(n as Element);
+            }
             edges();
           });
     mo?.observe(el, { childList: true });
