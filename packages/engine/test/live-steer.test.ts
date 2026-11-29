@@ -1252,7 +1252,20 @@ test("a tool boundary's messages the executor fails to write stay on the run, an
   expect(back?.transcript).not.toHaveProperty("boundaryInFlight");
 });
 
-test("a tool boundary that lands after the turn's end hands its messages on when the run ends", async () => {
+test("a tool boundary on an ended run takes nothing: the run's release hands the message on", async () => {
+  f = await setup();
+  const fx = f;
+  const { run, asked, later } = await runningWithoutExecutor(fx);
+  await fx.db.update(schema.agentRuns).set({ status: "done" }).where(eq(schema.agentRuns.id, run.id));
+  expect(await readAtToolBoundary({ db: fx.db }, run.id, later)).toBeNull();
+  const [ended] = await fx.db.select().from(schema.agentRuns).where(eq(schema.agentRuns.id, run.id));
+  expect(ended?.transcript).not.toHaveProperty("boundaryInFlight");
+  expect(ended?.pendingMessageIds).toEqual([asked.id]);
+  const handed = await releaseInbox(fx.db, fx.pubsub, run, { reason: "done" });
+  expect(handed?.messageIds).toEqual([asked.id]);
+});
+
+test("what a boundary took after the turn's end is handed on when the run ends", async () => {
   f = await setup();
   const fx = f;
   const { run, asked, later } = await runningWithoutExecutor(fx);

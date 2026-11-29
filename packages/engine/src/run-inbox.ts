@@ -240,21 +240,15 @@ export const BOUNDARY_IN_FLIGHT = "boundaryInFlight";
 
 /**
  * Puts what a tool boundary handed a turn and nobody confirmed back at the front of the run's inbox. Returns those ids.
- * `db` should be a transaction: the row is locked between the read and the move. `ended`: only once the run ended (its
- * executor may still confirm them before).
+ * `db` should be a transaction: the row is locked between the read and the move.
  */
-export async function returnInFlight(
-  db: Executor,
-  runId: string,
-  options: { ended?: boolean } = {},
-): Promise<string[]> {
+export async function returnInFlight(db: Executor, runId: string): Promise<string[]> {
   const [row] = await db
-    .select({ status: agentRuns.status, held: sql<unknown>`${agentRuns.transcript} -> ${BOUNDARY_IN_FLIGHT}::text` })
+    .select({ held: sql<unknown>`${agentRuns.transcript} -> ${BOUNDARY_IN_FLIGHT}::text` })
     .from(agentRuns)
     .where(eq(agentRuns.id, runId))
     .for("update");
   if (!row || !Array.isArray(row.held)) return [];
-  if (options.ended && (ACTIVE_RUN_STATUSES as readonly string[]).includes(row.status)) return [];
   await db
     .update(agentRuns)
     .set({
@@ -329,14 +323,23 @@ export async function handOnMessages(
  */
 async function takeToHandOn(db: Database, run: Pick<AgentRun, "id" | "orgId">, only?: string[]) {
   return db.transaction(async (tx) => {
-    // An ended run's turn reads nothing more: what a tool boundary handed it and nobody confirmed is handed on too.
-    if (!only) await returnInFlight(tx, run.id, { ended: true });
     const [row] = await tx
-      .select({ pending: agentRuns.pendingMessageIds, after: agentRuns.afterMessageIds })
+      .select({
+        pending: agentRuns.pendingMessageIds,
+        after: agentRuns.afterMessageIds,
+        status: agentRuns.status,
+        held: sql<unknown>`${agentRuns.transcript} -> ${BOUNDARY_IN_FLIGHT}::text`,
+      })
       .from(agentRuns)
       .where(eq(agentRuns.id, run.id))
       .for("update");
-    const pending = row?.pending ?? [];
+    // An ended run's turn reads nothing more (`readAtToolBoundary` takes only while it runs): what a boundary took
+    // between the turn's end (`returnInFlight`) and the run's, never confirmed, is handed on too. No sweep finds it.
+    const inFlight =
+      !only && row && !(ACTIVE_RUN_STATUSES as readonly string[]).includes(row.status) && Array.isArray(row.held)
+        ? row.held.filter((id): id is string => typeof id === "string")
+        : [];
+    const pending = [...inFlight, ...(row?.pending ?? []).filter((id) => !inFlight.includes(id))];
     const after = only ? [] : (row?.after ?? []).filter((id) => !pending.includes(id));
     const ids = only ? pending.filter((id) => only.includes(id)) : [...pending, ...after];
     if (ids.length === 0) return [];
@@ -345,6 +348,7 @@ async function takeToHandOn(db: Database, run: Pick<AgentRun, "id" | "orgId">, o
       .set({
         pendingMessageIds: pending.filter((id) => !ids.includes(id)),
         ...(only ? {} : { afterMessageIds: [] }),
+        ...(inFlight.length ? { transcript: sql`${agentRuns.transcript} - ${BOUNDARY_IN_FLIGHT}::text` } : {}),
       })
       .where(eq(agentRuns.id, run.id));
     await tx
@@ -701,6 +705,23 @@ export const INBOX_SWEEP_GRACE_MS = 30_000;
  */
 export const INBOX_SWEEP_MAX_AGE_MS = 60 * 60_000;
 
+/** The sweep's read (`sweepEndedInboxes`), every tick on every replica: it must stay on `agent_runs_inbox_idx`. */
+export function endedInboxesQuery(db: Database, cutoff: Date, limit: number) {
+  return db
+    .select()
+    .from(agentRuns)
+    .where(
+      and(
+        inArray(agentRuns.status, ["done", "failed", "canceled"]),
+        // Unread, or left for after its task: the exact predicate of the partial index.
+        sql`cardinality(${agentRuns.pendingMessageIds}) + cardinality(${agentRuns.afterMessageIds}) > 0`,
+        sql`coalesce(${agentRuns.finishedAt}, ${agentRuns.updatedAt}) < ${cutoff.toISOString()}::timestamptz`,
+      ),
+    )
+    .orderBy(asc(agentRuns.updatedAt))
+    .limit(limit);
+}
+
 /**
  * Safety net: ended runs (done, failed, canceled) still holding unread messages, finished more
  * than `graceMs` ago (whatever ended them didn't hand them on: a crash between the end and the
@@ -714,20 +735,7 @@ export async function sweepEndedInboxes(
   const now = options.now ?? new Date();
   const cutoff = new Date(now.getTime() - (options.graceMs ?? INBOX_SWEEP_GRACE_MS));
   const stale = now.getTime() - (options.maxAgeMs ?? INBOX_SWEEP_MAX_AGE_MS);
-  const ended = await deps.db
-    .select()
-    .from(agentRuns)
-    .where(
-      and(
-        inArray(agentRuns.status, ["done", "failed", "canceled"]),
-        // Unread, left for after its task, or handed to its last turn at a tool boundary and never confirmed.
-        sql`(cardinality(${agentRuns.pendingMessageIds}) + cardinality(${agentRuns.afterMessageIds}) > 0
-          or ${agentRuns.transcript} ? ${BOUNDARY_IN_FLIGHT}::text)`,
-        sql`coalesce(${agentRuns.finishedAt}, ${agentRuns.updatedAt}) < ${cutoff.toISOString()}::timestamptz`,
-      ),
-    )
-    .orderBy(asc(agentRuns.updatedAt))
-    .limit(options.limit ?? 100);
+  const ended = await endedInboxesQuery(deps.db, cutoff, options.limit ?? 100);
   let swept = 0;
   for (const run of ended) {
     // Nobody waits for an answer this late: the inbox is just emptied (an archived agent's always is, `handOn`).
@@ -735,11 +743,7 @@ export async function sweepEndedInboxes(
     if (endedAt < stale)
       await deps.db
         .update(agentRuns)
-        .set({
-          pendingMessageIds: [],
-          afterMessageIds: [],
-          transcript: sql`${agentRuns.transcript} - ${BOUNDARY_IN_FLIGHT}::text`,
-        })
+        .set({ pendingMessageIds: [], afterMessageIds: [] })
         .where(eq(agentRuns.id, run.id));
     else await releaseInbox(deps.db, deps.pubsub, run, { reason: "swept" });
     swept++;
