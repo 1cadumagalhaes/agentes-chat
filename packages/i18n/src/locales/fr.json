@@ -19925,7 +19925,13 @@
       "queued": "en file d'attente",
       "failed": "n'a pas abouti",
       "stopped": "arrêté",
-      "step": "étape {{current}} sur {{total}}"
+      "step": "étape {{current}} sur {{total}}",
+      "failedGroup_one": "{{count}} agent n’a pas terminé",
+      "failedGroup_other": "{{count}} agents n’ont pas terminé",
+      "failedGroupWhy_one": "{{count}} agent n’a pas terminé : {{why}}",
+      "failedGroupWhy_other": "{{count}} agents n’ont pas terminé : {{why}}",
+      "noAi": "aucune IA disponible",
+      "hide": "Masquer"
     },
     "duration": {
       "minutes_one": "{{count}} min",

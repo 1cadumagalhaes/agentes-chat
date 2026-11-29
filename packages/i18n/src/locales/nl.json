@@ -19387,7 +19387,13 @@
       "queued": "in de wachtrij",
       "failed": "niet afgemaakt",
       "stopped": "gestopt",
-      "step": "stap {{current}} van {{total}}"
+      "step": "stap {{current}} van {{total}}",
+      "failedGroup_one": "{{count}} agent is niet klaar gekomen",
+      "failedGroup_other": "{{count}} agents zijn niet klaar gekomen",
+      "failedGroupWhy_one": "{{count}} agent is niet klaar gekomen: {{why}}",
+      "failedGroupWhy_other": "{{count}} agents zijn niet klaar gekomen: {{why}}",
+      "noAi": "geen AI beschikbaar",
+      "hide": "Verbergen"
     },
     "duration": {
       "minutes_one": "{{count}} min",

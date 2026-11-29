@@ -6,6 +6,7 @@ import { handedFinished, heldBack } from "@agenteschat/client/lib/issues";
 import {
   blockedText,
   handedLine,
+  handedRows,
   workIsOver,
   workLine,
   workPlanProgress,
@@ -15,7 +16,7 @@ import { can } from "@agenteschat/client/lib/permissions";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import type { TFunction } from "i18next";
-import { createContext, type ReactNode, useCallback, useContext } from "react";
+import { createContext, type ReactNode, useCallback, useContext, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Alert, Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 import { useOrg } from "@/providers/org";
@@ -146,7 +147,8 @@ function Line({
     const number = view.task.number;
     all.push({ key: "task", rank: 2, label: view.task.label, onPress: () => router.push(`/issues/${number}`) });
   }
-  if (view.result) {
+  // A failed hand-off's report gives way to its line (`handedReportsShown`): its Ver is the two agents' talk.
+  if (view.result && !(onSee && work.status === "failed")) {
     const messageId = view.result.messageId;
     all.push({ key: "result", rank: 1, label: view.result.label, onPress: () => seeResult(messageId) });
   }
@@ -224,7 +226,8 @@ function Line({
     // Its state as a badge, as the web's line draws it; its facts and the way to it after it.
     const badgeTone =
       view.tone === "done" ? "done" : working ? "working" : state.tone === "waiting" ? "you" : "neutral";
-    const after = [...state.facts, go?.label].filter(Boolean).join(" · ");
+    // A hand-off: after its badge, why it failed or its time alone, never a chain of dots (the chevron says Ver).
+    const after = h ? (h.why ?? h.facts.at(-1) ?? "") : [...state.facts, go?.label].filter(Boolean).join(" · ");
     const title = h ? t("mobile.chat.handedTo", { name: g.name, context: g.context }) : t("mobile.chat.inBackground");
     // The agent's own work: what it last said (or asks), and when it says more.
     const detail = h ? null : (view.question?.text ?? view.update);
@@ -370,17 +373,75 @@ export function MessageWorkLine({ message, threaded }: { message: Message; threa
   );
 }
 
-/** Under the reply of the agent that handed work over: one line per handed work. */
+/**
+ * Under the reply of the agent that handed work over: one card per handed work, and two or more that failed for one
+ * reason as one card ("5 agentes não terminaram: sem IA disponível") whose tap lists them. Their end is said here
+ * alone: the helper's report and the answer's notice give way to it (`handedReportsShown`, `consultNoticeFolds`).
+ */
 export function HandedWorkLines({ message }: { message: Message }) {
+  const { t } = useTranslation();
   const works = message.handedWorks ?? [];
   if (works.length === 0) return null;
+  const one = (w: WorkView) => {
+    const talk = w.handedBy?.consultationId;
+    const out = !workIsOver(w) || w.status === "failed";
+    const onSee = talk && out ? () => router.push(consultationHref(talk, message.channelId)) : undefined;
+    return <Line key={w.id} work={w} handed onSee={onSee} />;
+  };
   return (
     <>
-      {works.map((w) => {
-        const talk = w.handedBy?.consultationId;
-        const onSee = talk && !workIsOver(w) ? () => router.push(consultationHref(talk, message.channelId)) : undefined;
-        return <Line key={w.id} work={w} handed onSee={onSee} />;
-      })}
+      {handedRows(t, works).map((row) =>
+        row.kind === "one" ? (
+          one(row.work)
+        ) : (
+          <HandedFailedGroup key={row.works[0]?.id} works={row.works} text={row.text}>
+            {row.works.map(one)}
+          </HandedFailedGroup>
+        ),
+      )}
+    </>
+  );
+}
+
+/** Hand-offs that failed for one reason, as one card: the count and why on one line, a tap lists each one's card. */
+function HandedFailedGroup({ works, text, children }: { works: WorkView[]; text: string; children: ReactNode }) {
+  const { t } = useTranslation();
+  const c = useColors();
+  const cardTop = useCardTop();
+  const card = useMessageCardFrame();
+  const dir = useRowDirectory();
+  const [open, setOpen] = useState(false);
+  const names = works.map((w) => dir.anyAgent(w.agentId)?.name ?? "").filter(Boolean);
+  return (
+    <>
+      <View style={cardTop}>
+        <Pressable
+          onPress={() => setOpen((o) => !o)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          accessibilityLabel={text}
+          style={({ pressed }) => [styles.handed, card.style, pressed && styles.pressed]}
+        >
+          <View style={styles.handedRow}>
+            <AgentFace agentId={works[0]?.agentId ?? ""} size={HANDED_FACE} live={false} mode="idle" />
+            <View style={styles.handedWords}>
+              <Text variant="cardTitle" numberOfLines={1}>
+                {text}
+              </Text>
+              <View style={styles.handedState}>
+                <StatusBadge text={t("work.handed.failed")} tone="neutral" />
+                <Text variant="footnote" numberOfLines={1} style={[styles.shrink, { color: c.muted }]}>
+                  {names.join(", ")}
+                </Text>
+              </View>
+            </View>
+            <View style={open ? styles.flipped : undefined}>
+              <Icon name="chev" size={16} color={c.faint} />
+            </View>
+          </View>
+        </Pressable>
+      </View>
+      {open ? children : null}
     </>
   );
 }
@@ -558,6 +619,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 4, marginTop: 4 },
   action: { fontWeight: "600" },
   pressed: { opacity: 0.6 },
+  flipped: { transform: [{ rotate: "180deg" }] },
   block: { gap: 12 },
   blocked: { fontWeight: "600" },
   // Under the actions, on the card's text column.

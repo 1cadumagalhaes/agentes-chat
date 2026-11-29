@@ -19939,7 +19939,13 @@
       "queued": "in coda",
       "failed": "non ha finito",
       "stopped": "fermato",
-      "step": "passo {{current}} di {{total}}"
+      "step": "passo {{current}} di {{total}}",
+      "failedGroup_one": "{{count}} agente non ha finito",
+      "failedGroup_other": "{{count}} agenti non hanno finito",
+      "failedGroupWhy_one": "{{count}} agente non ha finito: {{why}}",
+      "failedGroupWhy_other": "{{count}} agenti non hanno finito: {{why}}",
+      "noAi": "nessuna IA disponibile",
+      "hide": "Nascondi"
     },
     "duration": {
       "minutes_one": "{{count}} min",

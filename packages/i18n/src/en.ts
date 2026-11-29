@@ -20110,6 +20110,15 @@ export const en = {
       failed: "didn't finish",
       stopped: "stopped",
       step: "step {{current}} of {{total}}",
+      /** Two or more hand-offs of one reply that failed for one reason: one line. */
+      failedGroup_one: "{{count}} agent didn't finish",
+      failedGroup_other: "{{count}} agents didn't finish",
+      failedGroupWhy_one: "{{count}} agent didn't finish: {{why}}",
+      failedGroupWhy_other: "{{count}} agents didn't finish: {{why}}",
+      /** Why one didn't finish (`run.no_ai`), mid-sentence. */
+      noAi: "no AI available",
+      /** Folds that line's agents away again. */
+      hide: "Hide",
     },
     duration: {
       minutes_one: "{{count}} min",

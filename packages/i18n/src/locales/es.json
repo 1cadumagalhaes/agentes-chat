@@ -19847,7 +19847,13 @@
       "queued": "en cola",
       "failed": "no terminó",
       "stopped": "detenido",
-      "step": "paso {{current}} de {{total}}"
+      "step": "paso {{current}} de {{total}}",
+      "failedGroup_one": "{{count}} agente no terminó",
+      "failedGroup_other": "{{count}} agentes no terminaron",
+      "failedGroupWhy_one": "{{count}} agente no terminó: {{why}}",
+      "failedGroupWhy_other": "{{count}} agentes no terminaron: {{why}}",
+      "noAi": "sin IA disponible",
+      "hide": "Ocultar"
     },
     "duration": {
       "minutes_one": "{{count}} min",

@@ -20480,7 +20480,17 @@
       "queued": "в очереди",
       "failed": "не завершено",
       "stopped": "остановлено",
-      "step": "шаг {{current}} из {{total}}"
+      "step": "шаг {{current}} из {{total}}",
+      "failedGroup_one": "{{count}} агент не закончил",
+      "failedGroup_few": "{{count}} агента не закончили",
+      "failedGroup_many": "{{count}} агентов не закончили",
+      "failedGroup_other": "{{count}} агента не закончили",
+      "failedGroupWhy_one": "{{count}} агент не закончил: {{why}}",
+      "failedGroupWhy_few": "{{count}} агента не закончили: {{why}}",
+      "failedGroupWhy_many": "{{count}} агентов не закончили: {{why}}",
+      "failedGroupWhy_other": "{{count}} агента не закончили: {{why}}",
+      "noAi": "нет доступного ИИ",
+      "hide": "Скрыть"
     },
     "duration": {
       "minutes_one": "{{count}} мин",
