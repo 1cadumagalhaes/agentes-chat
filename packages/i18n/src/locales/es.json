@@ -11794,7 +11794,8 @@
         "toolOff": "{{program}} todavía no está habilitado en {{computer}}. Eso es cosa nuestra: inténtalo de nuevo más tarde.",
         "preparing": "{{computer}} se está preparando. Esto cambia solo cuando termine.",
         "stuck": "{{program}} todavía no está listo en {{computer}}, y esto no va a cambiar solo. Usa una clave de API por ahora y vuelve a probar este plan más tarde.",
-        "away": "{{computer}} lleva fuera más de lo que tarda un reinicio. Usa una clave de API por ahora y vuelve a probar este plan más tarde."
+        "away": "{{computer}} lleva fuera más de lo que tarda un reinicio. Usa una clave de API por ahora y vuelve a probar este plan más tarde.",
+        "notInstalled": "{{program}} no está instalado en {{computer}}. Eso es cosa nuestra, no de tu plan. Usa una clave de API por ahora y vuelve a probar este plan más tarde."
       }
     },
     "done": {
@@ -17301,6 +17302,7 @@
       "noPendingUpdate": "No hay ninguna actualización de esta habilidad en espera.",
       "pickedTwice": "Dos de las habilidades elegidas se llaman {{name}}. Elige solo una.",
       "draftUnavailable": "Ningún modelo de IA puede escribir la habilidad ahora. Inténtalo de nuevo en un momento.",
+      "draftNoAi": "El espacio de trabajo todavía no tiene una IA para escribir la habilidad. Conecta un plan o una clave de API.",
       "draftFailed": "No se pudo escribir la habilidad. Inténtalo de nuevo.",
       "draftEmpty": "Cuenta cómo se hace el trabajo.",
       "changeEmpty": "Di qué cambiar.",
