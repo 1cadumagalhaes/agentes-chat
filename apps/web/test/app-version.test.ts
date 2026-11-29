@@ -4,6 +4,7 @@ import { setupDom } from "@agenteschat/ui/testing/dom";
 setupDom();
 
 import {
+  bootFilesOf,
   createVersionWatch,
   entryOf,
   holdReload,
@@ -19,6 +20,7 @@ import {
   startVersionWatch,
   URGENT_BEHIND,
   URGENT_PAUSE_MS,
+  warmBuild,
   watchTyping,
 } from "../src/lib/app-version";
 import { STORAGE_KEYS } from "../src/lib/storage";
@@ -63,6 +65,98 @@ describe("app version", () => {
     const dev = createVersionWatch({ loaded: null, fetchHtml: async () => page("/assets/x.js"), onStale: () => {} });
     await dev.check();
     expect(dev.stale).toBe(false);
+  });
+});
+
+/** A build's index.html as Vite writes it, with the language map the build fills (vite-locale-preload.ts). */
+const built = (hash: string) =>
+  `<!doctype html><html><head>
+<script>(() => { const file = ({"en":"/assets/en-${hash}.js","pt-BR":"/assets/pt-BR-${hash}.js"})[language()]; })();</script>
+<script type="module" crossorigin src="/assets/index-${hash}.js"></script>
+<link rel="modulepreload" crossorigin href="/assets/vendor-${hash}.js">
+<link rel="modulepreload" crossorigin href="/assets/router-${hash}.js">
+<link rel="stylesheet" crossorigin href="/assets/index-${hash}.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest">
+<link rel="icon" href="/favicon.svg">
+</head><body><div id="root"></div></body></html>`;
+
+describe("a newer build's first files, warmed before the reload into it", () => {
+  test("its entry, the modules and stylesheets it links from this server, and the page's language file", () => {
+    expect(bootFilesOf(built("n1"), "pt-BR")).toEqual([
+      "/assets/index-n1.js",
+      "/assets/vendor-n1.js",
+      "/assets/router-n1.js",
+      "/assets/index-n1.css",
+      "/assets/pt-BR-n1.js",
+    ]);
+    // Another language, none known, or a code that isn't one: only its own file, or none.
+    expect(bootFilesOf(built("n1"), "en")).toContain("/assets/en-n1.js");
+    expect(bootFilesOf(built("n1"), "de")).not.toContain("/assets/de-n1.js");
+    expect(bootFilesOf(built("n1"), 'en"|.*')).toHaveLength(4);
+    expect(bootFilesOf(built("n1"))).toHaveLength(4);
+  });
+
+  test("every check that finds the newer build hands it over; this page's own never", async () => {
+    let html = page("/assets/index-abc.js");
+    const newer: string[] = [];
+    const watch = createVersionWatch({
+      loaded: "/assets/index-abc.js",
+      fetchHtml: async () => html,
+      onStale: () => {},
+      onNewer: (h) => newer.push(entryOf(h) ?? ""),
+    });
+    await watch.check();
+    expect(newer).toEqual([]);
+    html = page("/assets/index-def.js");
+    await watch.check();
+    await watch.check();
+    expect(newer).toEqual(["/assets/index-def.js", "/assets/index-def.js"]);
+  });
+
+  test("one file at a time at idle moments, at low priority, read to its end; offline it stops and goes on later", async () => {
+    const asked: { url: string; priority?: string; credentials?: string }[] = [];
+    let offline = false;
+    let read = 0;
+    const fake = (async (input: RequestInfo | URL, init?: RequestInit & { priority?: string }) => {
+      const url = String(input);
+      if (offline && url.includes("router")) throw new TypeError("Failed to fetch");
+      asked.push({ url, priority: init?.priority, credentials: init?.credentials });
+      const arrayBuffer = async () => {
+        read++;
+        return new ArrayBuffer(8);
+      };
+      return { ok: !url.includes("gone"), arrayBuffer } as Response;
+    }) as unknown as typeof fetch;
+    let idles = 0;
+    const idle = async () => void idles++;
+    const files = bootFilesOf(built("w1"), "en");
+
+    offline = true;
+    await warmBuild(files, { fetch: fake, idle });
+    // Stopped at the file the network refused: the entry and the first module are in.
+    expect(asked.map((a) => a.url)).toEqual(["/assets/index-w1.js", "/assets/vendor-w1.js"]);
+    expect(asked.every((a) => a.priority === "low" && a.credentials === "same-origin")).toBe(true);
+    expect(read).toBe(2);
+
+    // The next check: only what is left, each after an idle moment.
+    offline = false;
+    asked.length = 0;
+    idles = 0;
+    await warmBuild(files, { fetch: fake, idle });
+    expect(asked.map((a) => a.url)).toEqual([
+      "/assets/router-w1.js",
+      "/assets/index-w1.css",
+      "/assets/en-w1.js",
+    ]);
+    expect(idles).toBe(3);
+
+    // All in: a later check fetches nothing. A file the server didn't have is asked again next time.
+    asked.length = 0;
+    await warmBuild(files, { fetch: fake, idle });
+    expect(asked).toEqual([]);
+    await warmBuild(["/assets/gone-w1.js"], { fetch: fake, idle });
+    await warmBuild(["/assets/gone-w1.js"], { fetch: fake, idle });
+    expect(asked.map((a) => a.url)).toEqual(["/assets/gone-w1.js", "/assets/gone-w1.js"]);
   });
 });
 

@@ -191,7 +191,7 @@ pub fn due(age: Option<Duration>, shown: bool, open: bool) -> bool {
 /// The servers due now (`due`), or every one (`all`); new unread notifications on a server not open in the window
 /// are told.
 fn refresh(app: &AppHandle, all: bool) {
-    // The cookies are the main window's: before it was ever opened (started at login) there is nothing to read.
+    // The cookies are the main window's: before it exists (started at login on Linux) there is nothing to read.
     let Some(page) = app.get_webview(main_window::LABEL) else { return };
     let open = page.url().ok().map(|u| u.origin().ascii_serialization());
     let shown = app

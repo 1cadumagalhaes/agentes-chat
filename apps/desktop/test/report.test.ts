@@ -64,6 +64,16 @@ describe("the desktop app's problem report", () => {
     expect(odd).not.toHaveProperty("timings");
   });
 
+  test("a window made hidden at login says its first show's wait instead of an opening", () => {
+    const warm = coverReport(COVER, { ...ABOUT, openingMs: null, warmShowMs: 0 }, [], "en", NOW);
+    expect(warm.timings).toEqual({ warmShow: 0 });
+    const late = coverReport(COVER, { ...ABOUT, openingMs: null, warmShowMs: 412.6 }, [], "en", NOW);
+    expect(late.timings).toEqual({ warmShow: 413 });
+    // Not shown yet, or an app whose Rust is older: nothing.
+    const unshown = coverReport(COVER, { ...ABOUT, openingMs: null, warmShowMs: null }, [], "en", NOW);
+    expect(unshown).not.toHaveProperty("timings");
+  });
+
   test("Preferences' report for a computer says this computer too", () => {
     const parts = {
       runtime: "bun",

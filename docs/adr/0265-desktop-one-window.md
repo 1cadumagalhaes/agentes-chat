@@ -42,6 +42,17 @@ cover, General, Servers and Updates, and some of it can be skipped once and neve
 - `Cmd+,`, the menu bar's settings item and the popover's "This Mac settings" open the layer on This Mac's settings.
   They work in every state (offline, a server that doesn't answer, signed out, before any server is chosen): the layer
   is the app's, so it never waits for the site.
+- *Amended 2026-11-29 (opening at once):* the window is ready before it is asked for. An app started at login on
+  macOS and Windows makes the main window hidden on the server open now and loads its site there; a site rendered out
+  of sight lifts its cover without waiting for frames that only come once it shows, so the first Open, the Dock icon
+  or the popover only shows it. Its first show is timed apart from an opening (`warmShow` in the app's problem
+  reports), and it is marked as an opening only if its site hasn't painted by then, so a window nobody opened never
+  clears the web cache at the next start. Linux keeps no window until it is opened (a GTK window never shown draws
+  nothing, and the graphics card fallback reads whether an opening painted). A hidden page that macOS ends again within
+  10 minutes of its last reload loads again only as the window shows, leaving that memory to the system. The app
+  reopening itself (an update, Reopen) comes back on the workspace page its window showed, by its address alone (no
+  query or fragment, never a sign-in or one-time link: ADR 0108 §4). On Windows the cover steps aside at once when the
+  site paints: its web view can't be transparent, so a fade only hid the site longer.
 
 ### 2. The first run signs in first
 

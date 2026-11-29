@@ -28,6 +28,7 @@ import { brandTabTitle, loadI18n, savedLocale, translateTabTitle } from "./i18n"
 import { accountInLink, followAccountChanges, takeAccountMove, watchAccount, withoutAccount } from "./lib/accounts";
 import { showHostIcon, startAppIcon } from "./lib/app-icon";
 import {
+  bootFilesOf,
   checkAppVersion,
   createVersionWatch,
   fetchIndexHtml,
@@ -37,6 +38,7 @@ import {
   reloadWhenSafe,
   startVersionWatch,
   VERSION_CHECK_MS,
+  warmBuild,
   watchTyping,
 } from "./lib/app-version";
 import {
@@ -208,13 +210,15 @@ router.subscribe("onResolved", () => {
 });
 
 // A deploy while this tab is open: say so; the next page change loads the new app, and so does the first moment
-// nothing would be lost and nobody is using the tab.
+// nothing would be lost and nobody is using the tab. Meanwhile the new app's first files go into the browser's cache
+// at idle moments, so that load (or the desktop app's next opening) reads them from the disk.
 watchTyping();
 const versionWatch = startVersionWatch(
   createVersionWatch({
     loaded: loadedEntry(),
     built: loadedBuild(),
     fetchHtml: fetchIndexHtml,
+    onNewer: (html) => void warmBuild(bootFilesOf(html, i18n.resolvedLanguage ?? i18n.language)),
     onStale: () => {
       toasts.show(i18n.t("common.newVersion"), "info", {
         label: i18n.t("common.reload"),

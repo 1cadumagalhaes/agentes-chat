@@ -688,6 +688,7 @@ export function createFakeHost(
       memoryBytes: 16 * 2 ** 30,
       webviewBytes: 240_000_000,
       openingMs: 2300,
+      warmShowMs: null,
     }),
     compatMode: async () => {
       const now = { ...host.compat };

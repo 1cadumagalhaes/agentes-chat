@@ -33,6 +33,11 @@ export interface ReportFacts {
   webviewBytes: number | null;
   /** From the app's start to the site's first screen, when the window opened with the app. */
   openingMs: number | null;
+  /**
+   * A window made hidden at login instead: from its first show to the site's first screen (0: already there). An app
+   * whose Rust is older says nothing.
+   */
+  warmShowMs?: number | null;
 }
 
 export interface DesktopReport {
@@ -77,14 +82,17 @@ const lang = (locale: string) => (/^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})?$/.test(loc
 
 /**
  * This computer in a report: its system's version among the versions (its numbers alone, as the usage report says
- * it), its CPUs, memory and web view's memory as facts, and this opening (`timings.opening`). Nothing of what wasn't
- * measured.
+ * it), its CPUs, memory and web view's memory as facts, and this opening (`timings.opening`), or for a window made
+ * hidden at login its first show's wait (`timings.warmShow`). Nothing of what wasn't measured.
  */
 function thisComputer(about: ReportFacts | null) {
   const size = (n: number | null | undefined) => (typeof n === "number" && Number.isFinite(n) && n > 0 ? n : null);
   const memory = size(about?.memoryBytes);
   const webview = size(about?.webviewBytes);
-  const opening = about?.openingMs;
+  const timing = (ms: number | null | undefined) =>
+    typeof ms === "number" && ms >= 0 && ms <= TIMING_MAX_MS ? Math.round(ms) : null;
+  const opening = timing(about?.openingMs);
+  const warmShow = timing(about?.warmShowMs);
   return {
     osVersion: versionNumbers(about?.osVersion ?? ""),
     facts: {
@@ -93,7 +101,9 @@ function thisComputer(about: ReportFacts | null) {
       ...(webview ? { "desktop.webviewMb": Math.round(webview / 1e6) } : {}),
     },
     timings:
-      typeof opening === "number" && opening >= 0 && opening <= TIMING_MAX_MS ? { opening: Math.round(opening) } : null,
+      opening !== null || warmShow !== null
+        ? { ...(opening !== null ? { opening } : {}), ...(warmShow !== null ? { warmShow } : {}) }
+        : null,
   };
 }
 

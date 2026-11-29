@@ -10,6 +10,7 @@
 //! lost), and then says it didn't open. An opening that never painted clears that cache on the next one, and
 //! each step is written to the window's log (`window.log` in the app's log folder).
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::time::Duration;
 
@@ -22,15 +23,21 @@ use crate::main_window;
 
 pub const LABEL: &str = "main-cover";
 
-/// The cover fades out (cover.css) before it is hidden.
+/// The cover fades out (cover.css) before it is hidden, where the site shows through it as it fades (`FADES`).
 const FADE: Duration = Duration::from_millis(260);
+/// Only a transparent cover fades (`attach`): on Windows its web view is opaque, so a fade only dims it to its own sky
+/// while the painted site waits under it, and the cover steps aside at once instead.
+const FADES: bool = !cfg!(target_os = "windows");
 /// The sky's deepest tone (packages/ui sky SKY_TONES[0]), before the cover's page paints.
 const SKY: Color = Color(10, 63, 156, 255);
 /// Written when the window opens, removed when the site paints: still there at the next opening, the last one
 /// never painted. It holds how that opening drew (graphics.rs `marker`), and whether its page arrived.
 pub const PENDING_FILE: &str = "page-pending";
-/// The marker is removed (`page_ready`) and moved on (`site_loaded`) from different threads.
+/// The marker is removed (`page_ready`), written late (`first_shown`) and moved on (`site_loaded`) from different
+/// threads.
 static MARKER: Mutex<()> = Mutex::new(());
+/// A page in the window said it painted (`page_ready`) since the app started: set and read under `MARKER`.
+static SAID_READY: AtomicBool = AtomicBool::new(false);
 
 #[derive(Default)]
 pub struct Cover(Mutex<Shown>);
@@ -150,7 +157,7 @@ pub fn hide(app: &AppHandle) {
         if !current(&app) {
             return;
         }
-        if let Some(cover) = &cover {
+        if let Some(cover) = cover.as_ref().filter(|_| FADES) {
             let _ = cover.eval("window.__coverFade?.()");
             std::thread::sleep(FADE);
         }
@@ -213,9 +220,12 @@ pub fn page_ready(app: AppHandle, webview: tauri::Webview, site: Option<bool>) -
     if webview.label() != main_window::LABEL {
         return Err("only the site says it painted".into());
     }
-    if let Some(path) = pending_path(&app).filter(|p| p.exists()) {
+    {
         let _marker = MARKER.lock();
-        let _ = std::fs::remove_file(path);
+        SAID_READY.store(true, Ordering::Release);
+        if let Some(path) = pending_path(&app).filter(|p| p.exists()) {
+            let _ = std::fs::remove_file(path);
+        }
     }
     if site == Some(true) {
         crate::vitals::painted();
@@ -271,18 +281,55 @@ fn pending_path(app: &AppHandle) -> Option<PathBuf> {
 }
 
 /// The main window was just made: when the last opening never painted, its web cache goes first (the site is
-/// asked for again once it is gone), and this opening is marked until the site paints.
-pub fn opening(app: &AppHandle) {
+/// asked for again once it is gone), and (`mark`) this opening is marked until the site paints. A window made hidden
+/// isn't marked yet (`first_shown` marks it), and the last opening's marker goes once it has been acted on.
+pub fn opening(app: &AppHandle, mark: bool) {
     let Some(path) = pending_path(app) else { return };
     if path.exists() {
         crate::health::note(app, "the last opening never painted: clearing the web cache");
         let handle = app.clone();
         clear_http_cache(app, move || load_again(&handle));
+        if !mark {
+            let _marker = MARKER.lock();
+            let _ = std::fs::remove_file(&path);
+        }
     }
+    if mark {
+        write_marker(&path);
+    }
+}
+
+/// A page in the window said it painted since the app started (`page_ready`).
+pub fn said_ready() -> bool {
+    SAID_READY.load(Ordering::Acquire)
+}
+
+/// A window made hidden at login shows for the first time (main_window.rs `first_show`) before a page in it said it
+/// painted: this is the opening the next one checks (`opening`), and the cover over it starts its count now, as for a
+/// window opened now (its page counts from when it was shown, and the hours hidden would otherwise read as a page stuck
+/// that long, cover/stuck.ts).
+pub fn first_shown(app: &AppHandle) {
+    {
+        let _marker = MARKER.lock();
+        if SAID_READY.load(Ordering::Acquire) {
+            return;
+        }
+        if let Some(path) = pending_path(app) {
+            write_marker(&path);
+        }
+    }
+    if covering(app) {
+        if let Some(cover) = app.get_webview(LABEL) {
+            let _ = cover.eval("window.__coverShown?.()");
+        }
+    }
+}
+
+fn write_marker(path: &std::path::Path) {
     if let Some(dir) = path.parent() {
         let _ = std::fs::create_dir_all(dir);
     }
-    let _ = std::fs::write(&path, crate::graphics::marker());
+    let _ = std::fs::write(path, crate::graphics::marker());
 }
 
 /// The site, from its server again (a first load that never arrived leaves nothing to reload).

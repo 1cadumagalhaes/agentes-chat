@@ -14,7 +14,7 @@
 
 use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
@@ -28,6 +28,65 @@ static WINDOW_AT_LAUNCH: AtomicBool = AtomicBool::new(false);
 static OPENING_MS: OnceLock<u64> = OnceLock::new();
 /// The site was told the opening: once, since a reload of the page is no opening of the app.
 static OPENING_TOLD: AtomicBool = AtomicBool::new(false);
+/// A main window made hidden at login (main_window.rs `warm`), from its making to its first show and its site's first
+/// screen: timed apart from the opening, which it never is.
+static WARM: Mutex<Option<Warm>> = Mutex::new(None);
+
+/// Where a window made hidden at login is (`WARM`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Warm {
+    /// Made, not shown yet; `painted`: its site already said it painted its first screen (rendered while hidden, it is
+    /// on the glass the moment it shows).
+    Hidden { painted: bool },
+    /// Shown before its site painted, at this moment.
+    Shown(Instant),
+    /// From its first show to its site's first screen: 0 when the site was there as it showed.
+    Done(u64),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum WarmStep {
+    Built,
+    Shown,
+    Painted,
+}
+
+/// The next `Warm` after `step` at `now`; a step out of order leaves it as it is.
+fn warm_next(state: Option<Warm>, step: WarmStep, now: Instant) -> Option<Warm> {
+    match (state, step) {
+        (None, WarmStep::Built) => Some(Warm::Hidden { painted: false }),
+        (Some(Warm::Hidden { .. }), WarmStep::Painted) => Some(Warm::Hidden { painted: true }),
+        (Some(Warm::Hidden { painted: true }), WarmStep::Shown) => Some(Warm::Done(0)),
+        (Some(Warm::Hidden { painted: false }), WarmStep::Shown) => Some(Warm::Shown(now)),
+        (Some(Warm::Shown(at)), WarmStep::Painted) => {
+            Some(Warm::Done(u64::try_from(now.saturating_duration_since(at).as_millis()).unwrap_or(u64::MAX)))
+        }
+        (state, _) => state,
+    }
+}
+
+fn warm_step(step: WarmStep) {
+    let mut warm = WARM.lock().unwrap_or_else(|e| e.into_inner());
+    *warm = warm_next(*warm, step, Instant::now());
+}
+
+/// The main window was made hidden at login (main_window.rs `warm`).
+pub fn warm_built() {
+    warm_step(WarmStep::Built);
+}
+
+/// That window shows for the first time.
+pub fn warm_shown() {
+    warm_step(WarmStep::Shown);
+}
+
+/// From the first show of a window made at login to its site's first screen, once both came.
+fn warm_show_ms() -> Option<u64> {
+    match *WARM.lock().unwrap_or_else(|e| e.into_inner()) {
+        Some(Warm::Done(ms)) => Some(ms),
+        _ => None,
+    }
+}
 
 pub fn started() {
     STARTED.get_or_init(Instant::now);
@@ -43,8 +102,10 @@ pub fn window_at_launch() {
     WINDOW_AT_LAUNCH.store(true, Ordering::Relaxed);
 }
 
-/// The site itself painted its first screen (`page_ready` with `site`): the first time, the opening ends.
+/// The site itself painted its first screen (`page_ready` with `site`): the first time, the opening ends (for a window
+/// made at login, its first show's wait, `WARM`).
 pub fn painted() {
+    warm_step(WarmStep::Painted);
     if !WINDOW_AT_LAUNCH.load(Ordering::Relaxed) {
         return;
     }
@@ -85,6 +146,8 @@ pub struct ReportFacts {
     webview_bytes: Option<u64>,
     /// This opening's, when the window opened with the app and the site painted.
     opening_ms: Option<u64>,
+    /// A window made hidden at login instead: from its first show to its site's first screen (0: already there).
+    warm_show_ms: Option<u64>,
 }
 
 /// Async: it reads the system's files and asks the web view, off the main thread.
@@ -97,6 +160,7 @@ pub async fn problem_report_facts(app: AppHandle, webview: tauri::Webview) -> Re
         memory_bytes: system::memory_bytes(),
         webview_bytes: system::webview_bytes(&app),
         opening_ms: OPENING_MS.get().copied(),
+        warm_show_ms: warm_show_ms(),
     })
     .await
     .map_err(|e| e.to_string())
@@ -747,6 +811,26 @@ mod tests {
         let meminfo = "MemTotal:       16303428 kB\nMemFree:         1234567 kB\nMemAvailable:    9876543 kB\n";
         assert_eq!(meminfo_total(meminfo), Some(16_303_428 * 1024));
         assert_eq!(meminfo_total("MemFree: 1 kB\n"), None);
+    }
+
+    #[test]
+    fn a_window_made_at_login_times_its_first_show_apart() {
+        let at = Instant::now();
+        let ms = |n: u64| at + Duration::from_millis(n);
+        let run = |steps: &[(WarmStep, u64)]| {
+            steps.iter().fold(None, |state, &(step, when)| warm_next(state, step, ms(when)))
+        };
+        // Its site painted while hidden: there the moment it shows.
+        let ready = run(&[(WarmStep::Built, 0), (WarmStep::Painted, 2_000), (WarmStep::Shown, 60_000)]);
+        assert_eq!(ready, Some(Warm::Done(0)));
+        // Shown first: the wait from the show to the site's first screen.
+        let late = run(&[(WarmStep::Built, 0), (WarmStep::Shown, 1_000), (WarmStep::Painted, 1_450)]);
+        assert_eq!(late, Some(Warm::Done(450)));
+        // Later shows and paints (a reload, the window closed and opened again) change nothing.
+        assert_eq!(warm_next(late, WarmStep::Shown, ms(9_000)), late);
+        assert_eq!(warm_next(late, WarmStep::Painted, ms(9_000)), late);
+        // A window opened with the app is never one: its paints and shows leave nothing to tell.
+        assert_eq!(run(&[(WarmStep::Painted, 100), (WarmStep::Shown, 200)]), None);
     }
 
     #[test]

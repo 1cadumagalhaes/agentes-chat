@@ -305,6 +305,10 @@ fn leave(app: AppHandle, again: bool) {
     if let Some(window) = app.get_window(main_window::LABEL) {
         window_state::remember(&window, false);
     }
+    // Reopening (an update, Reopen) is no new opening: the reopened app comes back on this page.
+    if again {
+        window_state::keep_page(&app);
+    }
     for name in WINDOWS.iter().chain([&main_window::LABEL, &notch::LABEL]) {
         if let Some(window) = app.get_window(name) {
             let _ = window.hide();
@@ -617,6 +621,8 @@ async fn update_install(app: AppHandle) -> Result<bool, String> {
         // fails, while a slow one that still moves goes on (the limit resets on every read).
         .configure_client(|client| client.read_timeout(Duration::from_secs(60)))
         .on_before_exit(move || {
+            // The installer ends the app without `leave`: its page is kept here for the app it opens again.
+            window_state::keep_page(&before_exit);
             stop_children(&before_exit);
             before_exit.cleanup_before_exit();
         })
@@ -727,6 +733,20 @@ fn migrate_login_item(app: &AppHandle) {
     }
     #[cfg(not(target_os = "macos"))]
     let _ = app;
+}
+
+/// The login item kept right, off the main thread while the window opens: a file (macOS, Linux) or the registry
+/// (Windows), read and written again.
+fn keep_login_item(app: &AppHandle) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        migrate_login_item(&app);
+        // Start at login written before the flag existed: write it again, now with the flag.
+        let launcher = app.autolaunch();
+        if launcher.is_enabled().unwrap_or(false) {
+            let _ = launcher.enable();
+        }
+    });
 }
 
 pub fn run() {
@@ -882,41 +902,46 @@ pub fn run() {
         .setup(move |app| {
             let handle = app.handle().clone();
             health::start(&handle);
-            // Before the tray (it lists them).
+            // Before the tray (it lists them) and the window (it opens the server open now).
             servers::load(&handle);
             tray::create(&handle)?;
             #[cfg(target_os = "macos")]
             if let Some(ns) = handle.get_webview_window("popover").and_then(|w| w.ns_window().ok()) {
                 keep_out_of_window_list(ns);
             }
-            migrate_login_item(&handle);
-            // Start at login written before the flag existed: write it again, now with the flag.
-            let launcher = handle.autolaunch();
-            if launcher.is_enabled().unwrap_or(false) {
-                let _ = launcher.enable();
-            }
-            // The server here first (its own homes start with the rest); nothing starts without homes (no
-            // workspace lets its agents work on this computer yet).
+            // The server here before the window too: an older app's address for it moves in the list first
+            // (`migrate_list`), and it starts in the background.
             local_server::load(&handle);
+            // Started at login: in the background (the popover, the tray), the main window made hidden on the server
+            // open now with its site loading (macOS, Windows), so opening it later only shows it. Opened by hand: the
+            // main window on the server open now, or the first run while there is none. Opened again by macOS in the
+            // middle of a setup (the "Quit & Reopen" after a permission): the main window on the page it showed, and
+            // the setup's screen over it (the app layer, ADR 0265). Reopened by the app itself (an update, Reopen): on
+            // the page it showed. The window comes first: its page loads in the web view's own process while the
+            // rest of the setup runs here.
+            let at_login = started_at_login(std::env::args(), reopened);
+            let resume = prepare::resume(&handle, at_login);
+            let reopened_page = window_state::take_page(&handle);
+            if servers::current(&handle).is_none() {
+                let _ = app_layer::show(&handle, app_layer::Route::first_run(None));
+            } else if !at_login {
+                vitals::window_at_launch();
+                let page =
+                    bench::url().or_else(|| resume.as_ref().and_then(|r| r.page.clone())).or(reopened_page);
+                let _ = main_window::open(&handle, page);
+            } else {
+                let _ = main_window::warm(&handle, reopened_page);
+            }
+            keep_login_item(&handle);
+            // The server here's own homes start with the rest; nothing starts without homes (no workspace lets its
+            // agents work on this computer yet).
             app.state::<Runners>().start_all(&handle);
             host_sync::start(&handle);
             // Every server's workspaces, for the site's menu and Preferences (ADR 0154).
             workspaces::start(&handle);
             main_window::stop_from_notices(&handle);
+            // After the window: a link the app was opened with goes over it (or to the first run, which takes it).
             deep_link::setup(&handle);
-            // Started at login: in the background (the popover, the tray). Opened by hand: the main window on
-            // the server open now, or the first run while there is none. Opened again by macOS in the middle of a
-            // setup (the "Quit & Reopen" after a permission): the main window on the page it showed, and the setup's
-            // screen over it (the app layer, ADR 0265).
-            let at_login = started_at_login(std::env::args(), reopened);
-            let resume = prepare::resume(&handle, at_login);
-            if servers::current(&handle).is_none() {
-                let _ = app_layer::show(&handle, app_layer::Route::first_run(None));
-            } else if !at_login {
-                vitals::window_at_launch();
-                let page = bench::url().or_else(|| resume.as_ref().and_then(|r| r.page.clone()));
-                let _ = main_window::open(&handle, page);
-            }
             if let Some(resume) = resume {
                 let _ = app_layer::show(&handle, resume.route);
             }
@@ -933,14 +958,19 @@ pub fn run() {
             Ok(())
         });
     // After long in the background macOS may end a window's page to free memory, which leaves it blank:
-    // it loads again (the site opens from the disk cache, so it is back at once).
+    // it loads again (the site opens from the disk cache, so it is back at once). The main window's, while hidden and
+    // ended again soon after its last reload, loads as the window next shows instead (`reload_after_end`).
     #[cfg(target_os = "macos")]
     let builder = builder.on_web_content_process_terminate(|webview| {
         let app = webview.app_handle();
-        health::note(app, &format!("the web process of {} ended: loading it again", webview.label()));
         if webview.label() == main_window::LABEL {
             cover::show(app);
+            if !main_window::reload_after_end(app) {
+                health::note(app, &format!("the web process of {} ended while hidden: loading it as it shows", webview.label()));
+                return;
+            }
         }
+        health::note(app, &format!("the web process of {} ended: loading it again", webview.label()));
         let _ = webview.reload();
     });
     let app = builder
