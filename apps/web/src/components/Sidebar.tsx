@@ -884,11 +884,9 @@ export function Sidebar() {
           : teamList}
       </div>
 
-      {/* A personal workspace's end (ADR 0159): Settings' gear, then one More, holding Início, Go to… and every tool not
-          in sight. On the rail, the person's menu has the settings. */}
+      {/* A personal workspace's end (ADR 0159): one More, holding Início, Go to… and every tool not in sight. */}
       {personal && (
         <div className="sidebar__end">
-          {!rail && <SettingsEntry inline />}
           <MoreTools items={inMore} row={toolRow} countOf={countOf} onCustomize={() => setCustomizing(true)} home />
         </div>
       )}
@@ -899,7 +897,9 @@ export function Sidebar() {
 
       {/* Beta: the way to the feedback form, a row of its own at the bottom, where this server takes it. Not beside
           the person's name, which it would leave no room for; the rail has no room for a row's words. */}
-      {!rail && <FeedbackMark />}
+      {/* A personal workspace's Settings, a gear at the start of Send feedback's line; on the rail, the person's menu has
+          them. */}
+      {!rail && <FeedbackMark lead={personal ? <SettingsEntry inline /> : undefined} />}
       {/* No foot in a personal workspace (ADR 0159): the person, the bell and the collapse are on top. */}
       {!personal && (
         <div className="sidebar__foot">
@@ -2969,8 +2969,8 @@ function WorkspaceMenuOptions({ onDone }: { onDone: () => void }) {
 }
 
 /**
- * Settings at the tool column's foot, under Agora, and in a personal workspace its gear at the start of More's line
- * (ADR 0260, ADR 0159, ADR 0265 §6). In the desktop app a menu, as More's: the workspace's settings, and this computer's in the
+ * Settings at the tool column's foot, under Agora, and in a personal workspace its gear at the start of Send feedback's
+ * line (ADR 0260, ADR 0159, ADR 0265 §6). In the desktop app a menu, as More's: the workspace's settings, and this computer's in the
  * app's own dialog, named "This server" where the page is the server the app runs on this computer, "This Mac"
  * elsewhere. In a browser there is no computer of the app's to set, so it opens the workspace's settings straight away.
  */
@@ -2981,9 +2981,9 @@ function SettingsEntry({ inline = false }: { inline?: boolean }) {
   const serverHere = useLocalServerHere();
   const [open, setOpen] = useState(false);
   const label = t("sidebarColumn.settings");
-  // A tile either way, its name in its tip: in the column under Agora, or beside More (`inline`).
+  // A tile either way, its name in its tip: in the column under Agora, or beside Send feedback (`inline`).
   const look = {
-    className: inline ? "sidebar__tile sidebar__end-gear" : "sidebar__tile sidebar__settings",
+    className: inline ? "sidebar__tile sidebar__gear" : "sidebar__tile sidebar__settings",
     "aria-label": label,
     title: label,
   };

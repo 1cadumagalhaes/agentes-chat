@@ -14213,20 +14213,10 @@ html:not([data-pointer]) .sidebar__bell:focus-visible {
   height: var(--control-h-md);
   border-radius: var(--control-r-md);
 }
-/*
- * A personal workspace's end (ADR 0159): one line pinned under the list, where a team's foot is, with no line drawn:
- * Settings' gear (a tile, as under Agora in a team's column), then More filling the rest.
- */
+/* A personal workspace's end (ADR 0159): one More pinned under the list, where a team's foot is, with no line. */
 .sidebar__end {
   flex: none;
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
   padding-top: var(--space-2);
-}
-.sidebar__end > .sidebar__more {
-  flex: 1;
-  min-width: 0;
 }
 /*
  * A personal workspace's search (ADR 0159): the kit's search field, light on the sidebar (a soft plate, no line), its
