@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import { setupDom } from "@agenteschat/ui/testing/dom";
 
 setupDom();
@@ -170,6 +170,39 @@ describe("a conversation shown again", () => {
     await settle(3);
     await openPanel();
     expect(channelReads).toEqual([]);
+  });
+});
+
+describe("back to a tab whose socket stayed current", () => {
+  test("reads nothing again: the socket, heard all along, brought everything meanwhile", async () => {
+    const { socket, api, state } = await openApp(`/org/${ORG_ID}/c/${ENG_ID}`);
+    const messages = spyOn(api.chat, "messages");
+    const channels = spyOn(api.chat, "channels");
+    const runsBefore = state.calls.filter((c) => c.method === "agents.activeRuns").length;
+    const tab = (value: "hidden" | "visible") =>
+      act(async () => {
+        Object.defineProperty(document, "visibilityState", { configurable: true, get: () => value });
+        window.dispatchEvent(new Event("visibilitychange"));
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+    const realNow = Date.now;
+    try {
+      await tab("hidden");
+      // Away 40 s: the lists went stale (30 s) and the conversation would read again (10 s), but the socket's pongs
+      // kept coming, so it is current.
+      Date.now = () => realNow() + 40_000;
+      await act(async () => socket.push({ type: "pong" }));
+      await tab("visible");
+      await settle(6);
+      expect(messages).not.toHaveBeenCalled();
+      expect(channels).not.toHaveBeenCalled();
+      expect(state.calls.filter((c) => c.method === "agents.activeRuns")).toHaveLength(runsBefore);
+    } finally {
+      Date.now = realNow;
+      Reflect.deleteProperty(document, "visibilityState");
+      messages.mockRestore();
+      channels.mockRestore();
+    }
   });
 });
 

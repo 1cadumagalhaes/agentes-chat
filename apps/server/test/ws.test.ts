@@ -7,8 +7,11 @@ import {
   type BrowserSocketData,
   createRealtime,
   currentSubscriptions,
+  freePing,
+  isPingFrame,
   MEMBERSHIP_RECHECK_TICKS,
   parseClientFrame,
+  SERVER_PING_MS,
   SESSION_RECHECK_MS,
   type SocketData,
   sessionRecheckPeriod,
@@ -24,6 +27,21 @@ import {
   type TestServer,
   upgradeStatus,
 } from "./harness";
+
+describe("the app's ping", () => {
+  test("is read without parsing anything longer, and only a few a window go before the other frames", () => {
+    expect(isPingFrame('{"type":"ping"}')).toBe(true);
+    expect(isPingFrame(Buffer.from('{ "type": "ping" }'))).toBe(true);
+    expect(isPingFrame('{"type":"subscribe","channelId":"x"}')).toBe(false);
+    expect(isPingFrame("ping")).toBe(false);
+    expect(isPingFrame(`{"type":"ping","pad":"${"x".repeat(80)}"}`)).toBe(false);
+    const data: Pick<BrowserSocketData, "pings"> = {};
+    const answered = Array.from({ length: 12 }, () => freePing(data, 1000)).filter(Boolean);
+    expect(answered).toHaveLength(10);
+    // A new window, ten more.
+    expect(freePing(data, 11_000)).toBe(true);
+  });
+});
 
 describe("parseClientFrame", () => {
   test("accepts subscribe/unsubscribe with a uuid and ping; rejects the rest", () => {
@@ -220,6 +238,160 @@ function fastRecheckServer(db: TestServer["db"], ms: number) {
     websocket: realtime.websocket,
   });
 }
+
+/** One browser socket on `realtime`, made by hand: what it is sent (`frames`), its protocol pings (`pings`). */
+async function handSocket(realtime: ReturnType<typeof createRealtime>, orgId: string, cookie: string) {
+  let data: SocketData | undefined;
+  const refused = await realtime.upgrade(
+    new Request(`${ORIGIN}/api/ws?orgId=${orgId}`, { headers: { origin: ORIGIN, cookie } }),
+    {
+      upgrade(_request: Request, options: { data: SocketData }) {
+        data = options.data;
+        return true;
+      },
+    } as unknown as Parameters<typeof realtime.upgrade>[1],
+  );
+  expect(refused).toBeUndefined();
+  const frames: Record<string, unknown>[] = [];
+  const state = { readyState: 1, pings: 0 };
+  const socket = {
+    data,
+    get readyState() {
+      return state.readyState;
+    },
+    send(text: string) {
+      frames.push(JSON.parse(text) as Record<string, unknown>);
+      return 1;
+    },
+    close() {
+      state.readyState = 3;
+    },
+    ping() {
+      state.pings++;
+      return 1;
+    },
+  } as unknown as Parameters<typeof realtime.websocket.open>[0];
+  await realtime.websocket.open(socket);
+  const close = async () => {
+    state.readyState = 3;
+    await realtime.websocket.close(socket, 1000);
+  };
+  return { socket, data: data as BrowserSocketData, frames, state, close };
+}
+
+test("a ping is answered at once, never behind the database: its session is read again behind the pong", async () => {
+  const owner = browser(t);
+  await signUp(owner, "owner@example.com");
+  const { orgId } = await seedOrg(owner);
+  // The database busy: a session read never answers (the built-in one runs one query at a time).
+  let sessionReads = 0;
+  const auth = new Proxy(t.auth, {
+    get(target, key) {
+      if (key !== "$context") return Reflect.get(target, key);
+      return Promise.resolve({
+        internalAdapter: {
+          findSession: () => {
+            sessionReads++;
+            return new Promise(() => {});
+          },
+        },
+      });
+    },
+  });
+  const realtime = createRealtime({
+    db: t.db,
+    auth,
+    config: t.config,
+    log: createLogger("error"),
+    ...t.adapters,
+    pingMs: 0,
+  });
+  const s = await handSocket(realtime, orgId, owner.cookie());
+  // Read a while ago: the next frame reads the session again.
+  s.data.sessionValidatedAt = Date.now() - 60_000;
+  await realtime.websocket.message(s.socket, '{"type":"ping"}');
+  expect(s.frames.filter((f) => f.type === "pong")).toHaveLength(1);
+  await Bun.sleep(5);
+  expect(sessionReads).toBe(1);
+  // Past the free ones, pings wait like any other frame: here, for the session that never answers.
+  for (let i = 0; i < 15; i++) void realtime.websocket.message(s.socket, '{"type":"ping"}');
+  await Bun.sleep(20);
+  expect(s.frames.filter((f) => f.type === "pong")).toHaveLength(10);
+  await s.close();
+});
+
+test("the server pings every app socket itself, under the proxies' idle timeouts, while it holds one", async () => {
+  // Under a reverse proxy's default read timeout (60 s) and a CDN's idle one (100 s).
+  expect(SERVER_PING_MS).toBeLessThan(60_000);
+  const owner = browser(t);
+  await signUp(owner, "owner@example.com");
+  const { orgId } = await seedOrg(owner);
+  const realtime = createRealtime({
+    db: t.db,
+    auth: t.auth,
+    config: t.config,
+    log: createLogger("error"),
+    ...t.adapters,
+    pingMs: 20,
+  });
+  const s = await handSocket(realtime, orgId, owner.cookie());
+  await Bun.sleep(150);
+  expect(s.state.pings).toBeGreaterThanOrEqual(3);
+  await s.close();
+  const after = s.state.pings;
+  await Bun.sleep(100);
+  expect(s.state.pings).toBe(after);
+});
+
+test("a periodic membership check that can't run closes the socket only when the next one can't either", async () => {
+  const owner = browser(t);
+  await signUp(owner, "owner@example.com");
+  const { orgId } = await seedOrg(owner);
+  // The membership read fails while `failing` lasts (the database busy past the deadline, or away).
+  let failing = 0;
+  let failed = 0;
+  const db = new Proxy(t.db, {
+    get(target, key) {
+      const value = Reflect.get(target, key) as unknown;
+      if (key === "select")
+        return (fields?: Record<string, unknown>) => {
+          if (failing > 0 && fields && "orgName" in fields) {
+            failing--;
+            failed++;
+            throw new Error("the database is busy");
+          }
+          return (value as (f?: unknown) => object).call(target, fields);
+        };
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+  const fast = fastRecheckServer(db, 20);
+  const until = async (done: () => boolean) => {
+    const deadline = Date.now() + 5000;
+    while (!done() && Date.now() < deadline) await Bun.sleep(5);
+    expect(done()).toBe(true);
+  };
+  try {
+    const c = connect(`ws://127.0.0.1:${fast.port}/api/ws?orgId=${orgId}`, { origin: ORIGIN, cookie: owner.cookie() });
+    await c.next((f) => f.type === "ready");
+    let code = -1;
+    c.ws.addEventListener("close", (e) => {
+      code = e.code;
+    });
+    // One that can't run, then those that can: the socket stays.
+    failing = 1;
+    await until(() => failed === 1);
+    await Bun.sleep(400);
+    expect(code).toBe(-1);
+    // Two in a row: closed, and the app dials again once the database answers.
+    failing = 2;
+    await until(() => code !== -1);
+    expect(failed).toBe(3);
+    expect(code).toBe(1011);
+  } finally {
+    await Promise.race([fast.stop(true), Bun.sleep(500)]);
+  }
+}, 30_000);
 
 test("an open socket rechecks its session every minute plus its own jitter of up to 15 s, its channels every 5th time", () => {
   expect(SESSION_RECHECK_MS).toBe(60_000);

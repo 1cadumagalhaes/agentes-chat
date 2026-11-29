@@ -162,6 +162,38 @@ test("a catch-up reads the shared lists in one go and the open conversation; the
   close();
 });
 
+test("on the web every shown query of the workspace reads again, the shared lists only in the one boot read", async () => {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 30_000 } } });
+  const { api, reads, release } = countingApi({ channels: ok({ channels: [{ id: "c1", name: "geral" }] }) });
+  rememberWorkspace(qc, api, "o1");
+  const shown = (queryKey: readonly unknown[], name: string) => {
+    qc.setQueryData(queryKey, []);
+    return new QueryObserver(qc, {
+      queryKey,
+      queryFn: () => {
+        reads.push(name);
+        return [];
+      },
+    }).subscribe(() => {});
+  };
+  qc.setQueryData(keys.channels("o1"), [{ id: "c1", name: "velho" }]);
+  qc.setQueryData(["org", "o2", "agents"], []);
+  const offs = [
+    new QueryObserver(qc, channelsQuery(api, "o1")).subscribe(() => {}),
+    // The page on screen (the web keeps no screen mounted under another).
+    shown(keys.agentDetail("o1", "a1"), "agent:a1"),
+    shown(keys.issues("o1"), "issues"),
+  ];
+  const caught = catchUpWorkspace(qc, false, { everyShown: true });
+  release();
+  await caught;
+  expect(reads.sort()).toEqual(["agent:a1", "boot", "issues"]);
+  expect(qc.getQueryData(keys.channels("o1"))).toEqual([{ id: "c1", name: "geral" }]);
+  // Another workspace's lists are no older for this socket's gap: left as they were.
+  expect(qc.getQueryState(["org", "o2", "agents"])?.isInvalidated).toBe(false);
+  for (const off of offs) off();
+});
+
 test("with no workspace remembered, a catch-up reads what is shown, as before", async () => {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   let reads = 0;

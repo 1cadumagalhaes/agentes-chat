@@ -84,7 +84,7 @@ import type { Wallpaper } from "../lib/wallpaper";
 import type { AudienceChoice } from "../lib/who-sees";
 import type { WikiAccess } from "../lib/wiki";
 import { liveRefOf, type ResolvedMark } from "../live/types";
-import { type RealtimeConnection, realtimeOpen } from "../realtime/connection";
+import { type RealtimeConnection, realtimeCurrent, realtimeOpen } from "../realtime/connection";
 import { readList, readUnknownMembers, setOrgDeletion } from "../realtime/machines";
 import type { ApiClient } from "./client";
 import { type AgentReactionEffect, useAgentReaction, useApi, useCardVia } from "./context";
@@ -285,10 +285,12 @@ import { BRAKES_DEFAULTS, WORKSPACE_ACTION_IDS } from "./types";
 // ── Shared query options (also used by route guards) ─────────────────────────
 
 /**
- * The lists of who and where. Back to a tab, what went stale is read at once: the socket may have stayed up while
- * events never reached it (a sleeping tab), so no reconnect would catch it up.
+ * The lists of who and where. Back to a tab, what went stale is read at once, unless the socket is current
+ * (`realtimeCurrent`): a sleeping tab's socket may look up while events never reached it, and no reconnect would catch
+ * it up. A current one was heard within its last heartbeat, so its events kept the lists as a read would; if it died
+ * since, the check the return makes finds it and its reconnect reads them.
  */
-const BACK_TO_TAB = { refetchOnWindowFocus: true } as const;
+const BACK_TO_TAB = { refetchOnWindowFocus: () => !realtimeCurrent() };
 
 /** Who I am, as the cache knows it: the author of a change shown before the server answers. */
 const meUser = (qc: QueryClient) => qc.getQueryData<Me | null>(keys.me)?.user;
@@ -2672,8 +2674,15 @@ export function openConversationIds(qc: QueryClient, orgId: string): string[] {
  *   gap it reads whole.
  * Without a workspace remembered (`rememberWorkspace`), as before: everything shown reads now, after a long gap the
  * rest when shown.
+ *
+ * `everyShown` (the web, whose mounted queries are all on screen): every query of the workspace that shows reads now,
+ * the lists the boot read brings in that one request, an open conversation's page kept current only what is new.
  */
-export function catchUpWorkspace(qc: QueryClient, full: boolean): Promise<unknown> {
+export function catchUpWorkspace(
+  qc: QueryClient,
+  full: boolean,
+  { everyShown = false }: { everyShown?: boolean } = {},
+): Promise<unknown> {
   const options = { cancelRefetch: false };
   const shown = workspaces.get(qc);
   if (!shown) return full ? qc.invalidateQueries(undefined, options) : qc.refetchQueries({ type: "active" }, options);
@@ -2689,17 +2698,19 @@ export function catchUpWorkspace(qc: QueryClient, full: boolean): Promise<unknow
   const tabs = (k: readonly unknown[]) =>
     inOrg(k) && ((k[2] === "notifications" && k[3] === "list") || (k[2] === "threads" && k[3] === "list"));
   const covered = new Set(BOOT_PART_NAMES.map((n) => hashKey(BOOT_SEEDS[n].key(orgId))));
-  void qc.invalidateQueries({ refetchType: "none", predicate: (q) => full || !page(q.queryKey) });
+  // The web marks only this workspace's and `me`: the other workspaces it keeps are no older than they were.
+  const ours = (q: Query) => q.queryHash === ME_HASH || inOrg(q.queryKey);
+  void qc.invalidateQueries({
+    refetchType: "none",
+    predicate: (q) => (full || !page(q.queryKey)) && (!everyShown || ours(q)),
+  });
   const lists = readBoot(qc, api, orgId, { force: true }).then((read) =>
     read ? undefined : qc.refetchQueries({ type: "active", predicate: (q) => covered.has(q.queryHash) }, options),
   );
-  return Promise.all([
-    lists,
-    qc.refetchQueries(
-      { type: "active", predicate: (q) => q.queryHash === ME_HASH || conversation(q.queryKey) || tabs(q.queryKey) },
-      options,
-    ),
-  ]);
+  const readsNow = everyShown
+    ? (q: Query) => !covered.has(q.queryHash) && ours(q)
+    : (q: Query) => q.queryHash === ME_HASH || conversation(q.queryKey) || tabs(q.queryKey);
+  return Promise.all([lists, qc.refetchQueries({ type: "active", predicate: readsNow }, options)]);
 }
 
 /**

@@ -12,12 +12,14 @@ import {
   MISSED_MESSAGE_GRACE_MS,
   parseServerFrame,
   RealtimeConnection,
+  realtimeCurrent,
   realtimeOpen,
   realtimeUrl,
   replyingUnder,
   retargetProvisional,
   runningAgents,
   runsInChannel,
+  SUSPENDED_SLACK_MS,
   type Timers,
 } from "../src/index";
 import { barEntries } from "../src/lib/activity";
@@ -965,6 +967,86 @@ describe("RealtimeConnection", () => {
     const event = { type: "agent.thinking", channelId: "c1", threadId: null, agentId: "a", runId: "r" };
     sockets[1]?.push({ type: "event", channelId: "c1", event });
     expect(got).toEqual([event]);
+  });
+
+  test("a pong window the page slept through decides nothing: a new ping, and only a window it was awake for replaces it", () => {
+    const { factory, sockets } = fakeSockets();
+    const clock = manualTimers();
+    let now = 1_000_000;
+    const conn = new RealtimeConnection({
+      url: "ws://x",
+      createSocket: factory,
+      timers: clock.timers,
+      pingMs: 30_000,
+      pongTimeoutMs: 10_000,
+      backoffMs: [100],
+      now: () => now,
+    });
+    let reconnects = 0;
+    conn.onReconnect(() => reconnects++);
+    conn.start();
+    sockets[0]?.open();
+    const pings = () => (sockets[0]?.sent ?? []).filter((f) => (f as { type: string }).type === "ping").length;
+    conn.checkAlive();
+    expect(pings()).toBe(1);
+    // The computer slept (or the system suspended the hidden page) right after the ping: its window's timer comes a
+    // minute late, and the answer may be queued right behind it. No verdict: another ping, another window.
+    now += 60_000;
+    clock.runNext();
+    expect(sockets[0]?.closed).toBe(false);
+    expect(conn.status).toBe("open");
+    expect(pings()).toBe(2);
+    expect(clock.pending.map((p) => p.ms)).toEqual([10_000]);
+    // The answer comes: the same socket, no reconnect, nothing to catch up.
+    sockets[0]?.push({ type: "pong" });
+    expect(clock.pending).toEqual([]);
+    expect(reconnects).toBe(0);
+    // A whole window awake with nothing heard (a dead socket): replaced.
+    conn.checkAlive();
+    now += 10_000 + SUSPENDED_SLACK_MS;
+    clock.runNext();
+    expect(sockets[0]?.closed).toBe(true);
+    expect(conn.status).toBe("reconnecting");
+    clock.runNext();
+    sockets[1]?.open();
+    expect(reconnects).toBe(1);
+  });
+
+  test("current while open and heard within one heartbeat, so a return reads nothing again; not once silent or down", () => {
+    const { factory, sockets } = fakeSockets();
+    const clock = manualTimers();
+    let now = 1_000_000;
+    const conn = new RealtimeConnection({
+      url: "ws://x",
+      createSocket: factory,
+      timers: clock.timers,
+      pingMs: 30_000,
+      pongTimeoutMs: 10_000,
+      backoffMs: [100],
+      now: () => now,
+    });
+    conn.start();
+    expect(conn.isCurrent()).toBe(false);
+    expect(realtimeCurrent()).toBe(false);
+    sockets[0]?.open();
+    expect(conn.isCurrent()).toBe(true);
+    expect(realtimeCurrent()).toBe(true);
+    // Its ping's interval, the pong's window and the slack: everything sent until then has come.
+    now += 30_000 + 10_000 + SUSPENDED_SLACK_MS;
+    expect(realtimeCurrent()).toBe(true);
+    // Silent past that (a page asleep, a socket that looks open): a return reads again.
+    now += 1;
+    expect(conn.isCurrent()).toBe(false);
+    expect(realtimeCurrent()).toBe(false);
+    sockets[0]?.push({ type: "pong" });
+    expect(realtimeCurrent()).toBe(true);
+    sockets[0]?.drop();
+    expect(realtimeCurrent()).toBe(false);
+    clock.runNext();
+    sockets[1]?.open();
+    expect(realtimeCurrent()).toBe(true);
+    conn.stop();
+    expect(realtimeCurrent()).toBe(false);
   });
 
   test("a channel the server drops or refuses on a live socket is asked for again and caught up", () => {
