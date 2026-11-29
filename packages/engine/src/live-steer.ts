@@ -226,7 +226,7 @@ const BOUNDARY_EVENT = "run.steer.boundary";
  * the fast reply that already answered one of them.
  * Taken messages wait on the run (`BOUNDARY_IN_FLIGHT`) until the executing instance confirms them as a live read
  * (`run.steer.boundary`); unconfirmed, the turn's end or the stale-run sweep puts them back in the inbox, and the run's
- * ending hands them on (`releaseInbox`). Returns the text to add to the tool's result, or null.
+ * ending folds them into it (`transitionRun`). Returns the text to add to the tool's result, or null.
  */
 export async function readAtToolBoundary(
   deps: { db: Database; pubsub?: PubSub },

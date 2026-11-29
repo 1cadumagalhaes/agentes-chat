@@ -25,7 +25,7 @@ import type { Message } from "./messages";
 import { stripSentinel } from "./reply-policy";
 import { holdsMessages } from "./run-hold";
 import { inChannelRun } from "./run-scope";
-import { type AgentRun, addRunStep, replyThreadOf } from "./runs";
+import { type AgentRun, addRunStep, BOUNDARY_IN_FLIGHT, replyThreadOf } from "./runs";
 
 const { agentConsultations, agentRunSteps, agentRuns, agentWorks, agents, approvals, channels, messages, users } =
   schema;
@@ -232,11 +232,7 @@ export async function takeInbox(
   }
 }
 
-/**
- * The transcript key where a tool boundary (`readAtToolBoundary`, `live-steer.ts`) keeps the messages it handed a
- * computer turn until the executor confirms them: off the inbox, but still on the run if its executor never hears.
- */
-export const BOUNDARY_IN_FLIGHT = "boundaryInFlight";
+export { BOUNDARY_IN_FLIGHT };
 
 /**
  * Puts what a tool boundary handed a turn and nobody confirmed back at the front of the run's inbox. Returns those ids.
@@ -324,22 +320,11 @@ export async function handOnMessages(
 async function takeToHandOn(db: Database, run: Pick<AgentRun, "id" | "orgId">, only?: string[]) {
   return db.transaction(async (tx) => {
     const [row] = await tx
-      .select({
-        pending: agentRuns.pendingMessageIds,
-        after: agentRuns.afterMessageIds,
-        status: agentRuns.status,
-        held: sql<unknown>`${agentRuns.transcript} -> ${BOUNDARY_IN_FLIGHT}::text`,
-      })
+      .select({ pending: agentRuns.pendingMessageIds, after: agentRuns.afterMessageIds })
       .from(agentRuns)
       .where(eq(agentRuns.id, run.id))
       .for("update");
-    // An ended run's turn reads nothing more (`readAtToolBoundary` takes only while it runs): what a boundary took
-    // between the turn's end (`returnInFlight`) and the run's, never confirmed, is handed on too. No sweep finds it.
-    const inFlight =
-      !only && row && !(ACTIVE_RUN_STATUSES as readonly string[]).includes(row.status) && Array.isArray(row.held)
-        ? row.held.filter((id): id is string => typeof id === "string")
-        : [];
-    const pending = [...inFlight, ...(row?.pending ?? []).filter((id) => !inFlight.includes(id))];
+    const pending = row?.pending ?? [];
     const after = only ? [] : (row?.after ?? []).filter((id) => !pending.includes(id));
     const ids = only ? pending.filter((id) => only.includes(id)) : [...pending, ...after];
     if (ids.length === 0) return [];
@@ -348,7 +333,6 @@ async function takeToHandOn(db: Database, run: Pick<AgentRun, "id" | "orgId">, o
       .set({
         pendingMessageIds: pending.filter((id) => !ids.includes(id)),
         ...(only ? {} : { afterMessageIds: [] }),
-        ...(inFlight.length ? { transcript: sql`${agentRuns.transcript} - ${BOUNDARY_IN_FLIGHT}::text` } : {}),
       })
       .where(eq(agentRuns.id, run.id));
     await tx

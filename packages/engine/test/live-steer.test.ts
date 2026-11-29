@@ -7,7 +7,7 @@ import {
   type MachineRequest,
   STEER_PROTOCOL,
 } from "@agenteschat/adapters";
-import { eq, schema } from "@agenteschat/db";
+import { eq, ne, schema } from "@agenteschat/db";
 import {
   type Brain,
   type BrainEvent,
@@ -32,8 +32,9 @@ import {
 } from "../src";
 import * as burst from "../src/burst";
 import { BOUNDARY_TRIAGE_MS, deliverLive, listenLiveSteering, readAtToolBoundary } from "../src/live-steer";
-import { releaseInbox, takeInbox } from "../src/run-inbox";
-import { addRunStep } from "../src/runs";
+import { INBOX_SWEEP_GRACE_MS, releaseInbox, sweepEndedInboxes, takeInbox } from "../src/run-inbox";
+import { storedTranscript } from "../src/run-tools";
+import { addRunStep, transitionRun } from "../src/runs";
 import { type Fixture, setup } from "./fixtures";
 import { pairMachine } from "./machine-fixtures";
 
@@ -1265,14 +1266,19 @@ test("a tool boundary on an ended run takes nothing: the run's release hands the
   expect(handed?.messageIds).toEqual([asked.id]);
 });
 
-test("what a boundary took after the turn's end is handed on when the run ends", async () => {
-  f = await setup();
-  const fx = f;
-  const { run, asked, later } = await runningWithoutExecutor(fx);
-  expect(await readAtToolBoundary({ db: fx.db }, run.id, later)).toContain("@dev e a doc");
-  await fx.db.update(schema.agentRuns).set({ status: "done" }).where(eq(schema.agentRuns.id, run.id));
-  const handed = await releaseInbox(fx.db, fx.pubsub, run, { reason: "done" });
-  expect(handed?.messageIds).toEqual([asked.id]);
-  const [ended] = await fx.db.select().from(schema.agentRuns).where(eq(schema.agentRuns.id, run.id));
-  expect(ended?.transcript).not.toHaveProperty("boundaryInFlight");
-});
+for (const to of ["done", "failed", "canceled"] as const)
+  test(`what a boundary took after the turn's end is folded into the inbox when the run ends ${to}: the sweep hands it on`, async () => {
+    f = await setup();
+    const fx = f;
+    const { run, asked, later } = await runningWithoutExecutor(fx);
+    expect(await readAtToolBoundary({ db: fx.db }, run.id, later)).toContain("@dev e a doc");
+    const ended = await transitionRun(fx.db, run.id, "running", to, { transcript: storedTranscript({ messages: [] }) });
+    expect(ended?.transcript).not.toHaveProperty("boundaryInFlight");
+    expect(ended?.pendingMessageIds).toEqual([asked.id]);
+    // No releaseInbox: a crash right after the end. The sweep finds the row on its own predicate.
+    expect(await sweepEndedInboxes(fx, { now: new Date(Date.now() + INBOX_SWEEP_GRACE_MS + 1000) })).toBe(1);
+    const [after] = await fx.db.select().from(schema.agentRuns).where(eq(schema.agentRuns.id, run.id));
+    expect(after?.pendingMessageIds).toEqual([]);
+    const others = await fx.db.select().from(schema.agentRuns).where(ne(schema.agentRuns.id, run.id));
+    expect(others.map((r) => r.triggerMessageId)).toEqual([asked.id]);
+  });
