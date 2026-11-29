@@ -124,6 +124,8 @@ export function chatRoutes(deps: AppDeps) {
             can: r.can,
             agentIds: r.agentIds,
             agentCount: r.agentCount,
+            personIds: r.personIds,
+            personCount: r.personCount,
             lastMessage: r.lastMessage ? { ...r.lastMessage, createdAt: r.lastMessage.createdAt.toISOString() } : null,
           })),
         },

@@ -41,7 +41,7 @@ export const STORED = {
   homeView: "home-view",
   /** Conversas' sector sections the person collapsed, in Setores (JSON list of section keys). */
   homeSectorsCollapsed: "home-sectors-collapsed",
-  /** The Threads tab's sections the person collapsed (JSON list). */
+  /** The Threads list's sections the person collapsed (JSON list). */
   threadsCollapsed: "threads-collapsed",
   /** Agentes' groups the person collapsed, in every workspace (JSON list of group ids). */
   agentGroupsCollapsed: "agent-groups-collapsed",

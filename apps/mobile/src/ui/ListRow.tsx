@@ -9,17 +9,18 @@ import { useTheme } from "./theme";
 import { weights } from "./type-scale";
 
 /**
- * The avatar column of a full-width list row: 48pt, and every face fills it the same (an agent's sky tile, a person's
- * photo, a channel's tile), so names and hairlines start on one line whoever leads the row.
+ * The avatar column of a full-width list row: 40pt, and every face fills it the same (an agent's sky tile, a person's
+ * photo, a channel's faces), so names and hairlines start on one line whoever leads the row. Under the row's two lines
+ * of text (44 tall), not over them: at 48 the faces outweighed the names, most of all beside Android's smaller type.
  */
-export const LIST_AVATAR = 48;
+export const LIST_AVATAR = 40;
 /** The row's side margin: the screen's 16, as every list and card. */
 const SIDE = 16;
 /** The gap between the avatar and the text. */
 const GAP = 12;
 /** The unread dot sits nearer the text than the row's gap. */
 const DOT_GAP = 10;
-/** Where the hairline between rows starts: the text column (16 + 48 + 12 = 76). */
+/** Where the hairline between rows starts: the text column (16 + 40 + 12 = 68). */
 export const LIST_INSET = SIDE + LIST_AVATAR + GAP;
 
 const IOS = Platform.OS === "ios";

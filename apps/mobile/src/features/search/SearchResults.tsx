@@ -140,7 +140,7 @@ const Results = memo(function Results({ q }: { q: string }) {
       })),
       ...local.channels.map((ch) => ({
         key: `c:${ch.id}`,
-        leading: <ChannelTile size={RESULT_LEAD} />,
+        leading: <ChannelTile channelId={ch.id} size={RESULT_LEAD} />,
         label: `#${ch.name}`,
         marks: terms,
         oneLine: true,

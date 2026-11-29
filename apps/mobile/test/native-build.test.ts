@@ -13,6 +13,10 @@ const profile = require("../plugins/with-android-baseline-profile") as {
 const shrink = require("../plugins/with-android-shrink-resources") as {
   withShrinkResources: (properties: Property[]) => Property[];
 };
+const theme = require("../plugins/with-android-theme") as {
+  INK: { light: string; dark: string };
+  THEME_ITEMS: { name: string; value: string; targetApi?: string }[];
+};
 
 type Property = { type: "property"; key: string; value: string } | { type: "comment"; value: string };
 
@@ -81,12 +85,31 @@ describe("Android resource shrinking", () => {
   });
 });
 
+describe("Android's own controls in the app's ink", () => {
+  test("the theme's accent is the ink in both themes, and the navigation bar's strip is off", () => {
+    // The palette's ink (src/ui/palette.ts), never the template's teal.
+    expect(theme.INK).toEqual({ light: "#000000", dark: "#efefec" });
+    const items = Object.fromEntries(theme.THEME_ITEMS.map((i) => [i.name, i]));
+    expect(items.colorAccent?.value).toBe("@color/appInk");
+    expect(items.colorControlActivated?.value).toBe("@color/appInk");
+    expect(items["android:enforceNavigationBarContrast"]).toEqual({
+      name: "android:enforceNavigationBarContrast",
+      value: "false",
+      targetApi: "29",
+    });
+  });
+});
+
 describe("the native build's config", () => {
   test("registers the Android plugins and embeds the two brand fonts", () => {
     // React Native's prepared text layout stays off: in 0.88 it isn't on even in its experimental channel, and it
     // swaps the renderer of every Text (links, selection, ellipsis); it waits for a device test of its own.
     expect(pluginNames).not.toContain("./plugins/with-android-feature-flags");
-    for (const name of ["./plugins/with-android-baseline-profile", "./plugins/with-android-shrink-resources"]) {
+    for (const name of [
+      "./plugins/with-android-baseline-profile",
+      "./plugins/with-android-shrink-resources",
+      "./plugins/with-android-theme",
+    ]) {
       expect(pluginNames).toContain(name);
       expect(existsSync(join(ROOT, `${name}.js`))).toBe(true);
     }

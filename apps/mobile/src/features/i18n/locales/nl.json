@@ -100,7 +100,6 @@
   },
   "tabs": {
     "chats": "Gesprekken",
-    "threads": "Threads",
     "agents": "Agents",
     "activity": "Postvak IN",
     "search": "Zoeken",
@@ -780,8 +779,7 @@
     "section": {
       "missions": "Missies",
       "threads": "Threads"
-    },
-    "splitEmpty": "Je threads openen hier."
+    }
   },
   "agents": {
     "title": "Agents",
@@ -1154,7 +1152,6 @@
     "issues": "Taken",
     "issuesWithMe_one": "{{count}} bij jou",
     "issuesWithMe_other": "{{count}} bij jou",
-    "drive": "Drive",
     "connectors": "Connectors en MCP's",
     "preferences": "Voorkeuren",
     "editProfile": "Profiel bewerken",

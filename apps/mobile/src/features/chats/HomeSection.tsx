@@ -33,7 +33,7 @@ import { HOME_SECTIONS, type HomeSection, parseCollapsed, toggleCollapsed } from
 /**
  * The sections the person collapsed, remembered across launches: Conversas' by default (Início's widgets, the pinned
  * strip, Recentes, the other channels; a key it no longer has is dropped), or another list's (`store`, `keys`: the
- * Threads tab's Missões and Threads; null `keys`: any ids, Agentes' groups).
+ * Threads list's Missões and Threads; null `keys`: any ids, Agentes' groups).
  */
 export function useCollapsedSections<K extends string = HomeSection>(
   store: string = STORED.homeCollapsed,

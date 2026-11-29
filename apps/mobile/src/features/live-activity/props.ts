@@ -10,6 +10,8 @@ export interface IslandProps {
   headline: string;
   /** A request's or the end's short word at the closed island's end ("Aprovar?", "Pronto"); null: the first agent's timer. */
   trailing: string | null;
+  /** The word before a paused agent's time ("runs at"), in the push's language; only when one shown has a time. */
+  resumeWord?: string;
   /** Up to three, a request waiting first, then the most recent. */
   agents: {
     id: string;
@@ -18,11 +20,14 @@ export interface IslandProps {
     face: string | null;
     /** What it is doing now, or the request in one line. */
     step: string;
-    /** Since when (ms since the epoch): the system's timer counts from it. */
+    /** Since when (ms since the epoch): the system's timer counts from it, a working agent's only. */
     since: number;
-    state: "working" | "waiting" | "done";
+    /** "paused": waiting for its plan's or budget's limit to reset, no timer (an older app draws nothing there). */
+    state: "working" | "paused" | "waiting" | "done";
     /** "#channel", a DM's name or the workspace. */
     where: string;
+    /** A paused agent's: when it runs again (ms since the epoch), drawn in the phone's own zone; null when unknown. */
+    resumesAt?: number | null;
   }[];
   /** Agents working beyond the three shown. */
   more: number;

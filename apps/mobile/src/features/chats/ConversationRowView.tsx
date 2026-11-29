@@ -103,8 +103,8 @@ export const ConversationItem = memo(function ConversationItem({
     ) : r.kind === "thread" || r.kind === "mission" ? (
       <Face who={r.face} size={AVATAR} live={live} />
     ) : r.kind === "channel" && r.face ? (
-      // A personal workspace's group conversation: its agents as its face (ADR 0159).
-      <GroupFace agentIds={r.face.agentIds} count={r.face.count} size={AVATAR} />
+      // Who is in it, agents first, in place of a # (ADR 0159, amendment of 2026-11-29).
+      <GroupFace agentIds={r.face.agentIds} personIds={r.face.personIds} count={r.face.count} size={AVATAR} />
     ) : (
       <ChannelTile size={AVATAR} />
     );

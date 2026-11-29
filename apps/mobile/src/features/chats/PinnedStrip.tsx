@@ -6,6 +6,7 @@ import { Count, LineIcon, PixelOrbit, PressScale, SCREEN_X, SideScroll, Text, we
 import type { RowAction } from "../channel-sectors/menus";
 import { WaitMark } from "../chat/WaitMark";
 import { AgentFace, Face } from "../shared/Face";
+import { GroupFace } from "../shared/GroupFace";
 import { useColors } from "../shared/hooks";
 import { ChannelTile } from "../shared/parts";
 import { OpensConversation } from "./ConversationRowView";
@@ -14,12 +15,12 @@ import type { ConversationRow } from "./logic";
 import { faceMark, type RowFacts } from "./rowFacts";
 
 /**
- * A face on the strip, the same for an agent, a person and a channel: clearly larger than a row's (48), as the faces
- * people keep at hand are.
+ * A face on the strip, the same for an agent, a person and a channel: larger than a row's (40), as the faces people
+ * keep at hand are, but no heavier than the strip's names under them (at 60 the strip read as a row of big tiles).
  */
-const FACE = 60;
+const FACE = 48;
 /** Each one's column, the same for every face: room for a short name under it, and the next face peeks past the edge. */
-const ITEM = 76;
+const ITEM = 64;
 const GAP = 8;
 /**
  * The strip's start: the column centres its face, so this much in puts the first face's edge on the screen's 16, in
@@ -108,6 +109,8 @@ const PinnedFace = memo(function PinnedFace({
       ) : (
         <Face who={{ type: r.with.type, id: r.with.id }} size={FACE} live={false} presence />
       )
+    ) : r.kind === "channel" && r.face ? (
+      <GroupFace agentIds={r.face.agentIds} personIds={r.face.personIds} count={r.face.count} size={FACE} />
     ) : (
       <ChannelTile size={FACE} />
     );

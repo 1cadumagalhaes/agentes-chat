@@ -30,7 +30,7 @@ export default function ChatRoute() {
   const { channelId, thread, handoff, m } = params;
   const threadId = isSafeId(thread) ? thread : null;
   useSettleStill(params);
-  // Back from a channel's or a DM's thread opened from anywhere else (the Threads tab, a notification) goes to that
+  // Back from a channel's or a DM's thread opened from anywhere else (the Threads list, a notification) goes to that
   // conversation; a task's or a file's has none to go to.
   const orgId = useOrgId();
   const channels = useChannels(orgId).data;

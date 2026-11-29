@@ -94,7 +94,6 @@
   },
   "tabs": {
     "chats": "Obrolan",
-    "threads": "Utas",
     "agents": "Agen",
     "activity": "Kotak masuk",
     "search": "Cari",
@@ -756,8 +755,7 @@
     "section": {
       "missions": "Misi",
       "threads": "Utas"
-    },
-    "splitEmpty": "Utasmu terbuka di sini."
+    }
   },
   "agents": {
     "title": "Agen",
@@ -1073,7 +1071,6 @@
     "fromWorkspace": "Dari ruang kerja",
     "issues": "Tugas",
     "issuesWithMe_other": "{{count}} bersamamu",
-    "drive": "Drive",
     "connectors": "Konektor dan MCP",
     "preferences": "Preferensi",
     "editProfile": "Ubah profil",

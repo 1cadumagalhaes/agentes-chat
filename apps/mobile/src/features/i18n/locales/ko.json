@@ -94,7 +94,6 @@
   },
   "tabs": {
     "chats": "채팅",
-    "threads": "스레드",
     "agents": "에이전트",
     "activity": "받은편지함",
     "search": "검색",
@@ -756,8 +755,7 @@
     "section": {
       "missions": "미션",
       "threads": "스레드"
-    },
-    "splitEmpty": "스레드가 여기에 열려요."
+    }
   },
   "agents": {
     "title": "에이전트",
@@ -1073,7 +1071,6 @@
     "fromWorkspace": "워크스페이스에서",
     "issues": "작업",
     "issuesWithMe_other": "나와 관련된 작업 {{count}}개",
-    "drive": "Drive",
     "connectors": "커넥터와 MCP",
     "preferences": "환경설정",
     "editProfile": "프로필 편집",

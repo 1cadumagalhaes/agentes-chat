@@ -196,8 +196,7 @@ export function hrefFromUrl(url: string): AppHref | null {
     case "activity":
       return "/activity";
     case "threads":
-      // Through Conversas' list route, which shows them where a personal workspace has no Threads tab (ADR 0159) and
-      // sends a team's to the tab.
+      // Their list, pushed over the tabs in every workspace (the Drive took their tab: ADR 0035, 2026-11-29 addendum).
       return "/conversations/threads";
     case "join-requests":
       return "/join-requests";

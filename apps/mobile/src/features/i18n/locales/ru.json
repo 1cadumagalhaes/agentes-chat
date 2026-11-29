@@ -112,7 +112,6 @@
   },
   "tabs": {
     "chats": "Чаты",
-    "threads": "Ветки",
     "agents": "Агенты",
     "activity": "Входящие",
     "search": "Поиск",
@@ -828,8 +827,7 @@
     "section": {
       "missions": "Миссии",
       "threads": "Ветки"
-    },
-    "splitEmpty": "Здесь открываются ваши ветки."
+    }
   },
   "agents": {
     "title": "Агенты",
@@ -1316,7 +1314,6 @@
     "issuesWithMe_few": "{{count}} у вас",
     "issuesWithMe_many": "{{count}} у вас",
     "issuesWithMe_other": "{{count}} у вас",
-    "drive": "Drive",
     "connectors": "Коннекторы и MCP",
     "preferences": "Предпочтения",
     "editProfile": "Изменить профиль",

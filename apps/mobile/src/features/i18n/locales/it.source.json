@@ -233,9 +233,6 @@
   "tabs.chats": {
     "value": "Chats"
   },
-  "tabs.threads": {
-    "value": "Threads"
-  },
   "tabs.agents": {
     "value": "Agents"
   },
@@ -1855,9 +1852,6 @@
   "threads.section.threads": {
     "value": "Threads"
   },
-  "threads.splitEmpty": {
-    "value": "Your threads open here."
-  },
   "agents.title": {
     "value": "Agents"
   },
@@ -2833,9 +2827,6 @@
       "one": "{{count}} with you",
       "other": "{{count}} with you"
     }
-  },
-  "me.drive": {
-    "value": "Drive"
   },
   "me.connectors": {
     "value": "Connectors and MCPs"

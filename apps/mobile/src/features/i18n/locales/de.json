@@ -100,7 +100,6 @@
   },
   "tabs": {
     "chats": "Chats",
-    "threads": "Threads",
     "agents": "Agenten",
     "activity": "Posteingang",
     "search": "Suche",
@@ -780,8 +779,7 @@
     "section": {
       "missions": "Missionen",
       "threads": "Threads"
-    },
-    "splitEmpty": "Deine Threads öffnen sich hier."
+    }
   },
   "agents": {
     "title": "Agenten",
@@ -1154,7 +1152,6 @@
     "issues": "Aufgaben",
     "issuesWithMe_one": "{{count}} bei dir",
     "issuesWithMe_other": "{{count}} bei dir",
-    "drive": "Drive",
     "connectors": "Konnektoren und MCP",
     "preferences": "Einstellungen",
     "editProfile": "Profil bearbeiten",

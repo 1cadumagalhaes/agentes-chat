@@ -26,11 +26,14 @@ describe("what a launch leaves for after its first screen", () => {
       ["activity", "ActivityScreen"],
       ["agents", "AgentsScreen"],
       ["search", "SearchScreen"],
-      ["threads", "ThreadsScreen"],
     ])
       expect(src(`app/(app)/(main)/(tabs)/${tab}/index.tsx`)).toContain(
         `return useTabRootShown() ? <${screen} /> : null;`,
       );
+    // The Drive's root with the file "Ver no Drive" came from, outlined.
+    expect(src("app/(app)/(main)/(tabs)/drive/index.tsx")).toContain(
+      "return useTabRootShown() ? <DriveScreen highlightId={isSafeId(artifact) ? artifact : null} /> : null;",
+    );
     const gate = src("src/features/launch/tab-root.ts");
     expect(gate).toContain("if (focused && !shown) setShown(true);");
     expect(gate).toContain("useEffect(() => (shown ? undefined : takeTurn(() => setShown(true))), [shown]);");

@@ -106,7 +106,6 @@
   },
   "tabs": {
     "chats": "Chats",
-    "threads": "Hilos",
     "agents": "Agentes",
     "activity": "Bandeja",
     "search": "Buscar",
@@ -804,8 +803,7 @@
     "section": {
       "missions": "Misiones",
       "threads": "Hilos"
-    },
-    "splitEmpty": "Tus hilos se abren aquí."
+    }
   },
   "agents": {
     "title": "Agentes",
@@ -1235,7 +1233,6 @@
     "issuesWithMe_one": "{{count}} contigo",
     "issuesWithMe_many": "{{count}} contigo",
     "issuesWithMe_other": "{{count}} contigo",
-    "drive": "Drive",
     "connectors": "Conectores y MCP",
     "preferences": "Preferencias",
     "editProfile": "Editar perfil",

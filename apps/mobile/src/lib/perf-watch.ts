@@ -169,7 +169,7 @@ async function runTour(conversation: string) {
     back(2),
     tab("agents", "/agents"),
     tab("activity", "/activity"),
-    tab("threads", "/threads"),
+    tab("drive", "/drive"),
     tab("chats", "/"),
     tab("agents2", "/agents"),
     tab("chats2", "/"),

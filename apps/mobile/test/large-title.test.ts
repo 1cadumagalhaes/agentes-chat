@@ -75,7 +75,7 @@ describe("large titles settle", () => {
       "features/chats/ChatsScreen.tsx",
       "features/agents/AgentsScreen.tsx",
       "features/activity/ActivityScreen.tsx",
-      "features/chats/ThreadsScreen.tsx",
+      "features/drive/DriveScreen.tsx",
     ]) {
       const screen = src(file);
       expect({ file, pull: screen.includes("pull={pull}"), orbit: screen.includes("PullOrbit") }).toEqual({

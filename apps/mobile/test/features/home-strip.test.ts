@@ -190,7 +190,10 @@ describe("Conversas with the strip and one list", () => {
       "<AgentFace agentId={r.with.id} size={FACE} mode={facts.face} live={live} presence orbit={ringed} />",
     );
     expect(strip).toContain('const ringed = r.kind === "dm" && r.with.type === "agent" && facts.face === "run";');
-    expect(strip).toContain("<ChannelTile size={FACE} />");
+    // A channel: who is in it, never a "#" (ADR 0159, amendment of 2026-11-29).
+    expect(strip).toContain(
+      "<GroupFace agentIds={r.face.agentIds} personIds={r.face.personIds} count={r.face.count} size={FACE} />",
+    );
     expect(strip).toMatch(/<PressScale\s+haptic=\{false\}/);
     expect(strip).toContain("<Count");
     // From the left, the first face in line with the rows' faces (the screen's 16).

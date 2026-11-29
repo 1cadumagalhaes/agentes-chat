@@ -112,7 +112,6 @@
   },
   "tabs": {
     "chats": "Czaty",
-    "threads": "Wątki",
     "agents": "Agenci",
     "activity": "Odebrane",
     "search": "Szukaj",
@@ -828,8 +827,7 @@
     "section": {
       "missions": "Misje",
       "threads": "Wątki"
-    },
-    "splitEmpty": "Tutaj otwierają się Twoje wątki."
+    }
   },
   "agents": {
     "title": "Agenci",
@@ -1316,7 +1314,6 @@
     "issuesWithMe_few": "{{count}} z tobą",
     "issuesWithMe_many": "{{count}} z tobą",
     "issuesWithMe_other": "{{count}} z tobą",
-    "drive": "Drive",
     "connectors": "Konektory i MCP",
     "preferences": "Preferencje",
     "editProfile": "Edytuj profil",
