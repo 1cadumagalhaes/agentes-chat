@@ -1156,6 +1156,15 @@ textarea.ac-input:not(:hover, :focus-visible) {
   z-index: var(--z-lifted);
   line-height: 0;
 }
+/* A count in the badge's place (`badge`): its right edge a little further out so "99+" covers less of the face, cut
+   from the face by the surface's ring as the presence badge is. */
+.ac-avatar__badge--count {
+  right: -6px;
+  line-height: normal;
+}
+.ac-avatar__badge--count > * {
+  box-shadow: 0 0 0 2px var(--presence-ring, var(--raised));
+}
 /*
  * A face pressed to change it (`MenuFace`): hover and focus lay a scrim with the photo glyph over the tile's hairline,
  * under the presence badge. The white glyph stays 3:1 over a white photo. Initials give way to it: a letter behind the

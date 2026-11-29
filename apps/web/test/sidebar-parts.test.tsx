@@ -113,10 +113,11 @@ describe("the parts' headers", () => {
     const ada = within(dms).getByRole("link", { name: /^Ada/ });
     expect(ada.querySelector(".sidebar__kind")?.textContent).toBe("Dev");
     expect(within(dms).getByRole("link", { name: /João/ }).querySelector(".sidebar__kind")).toBeNull();
-    // A DM's unread count is the red one.
+    // A DM's unread count is the red one, on the face's corner.
     const joao = within(dms).getByRole("link", { name: /João/ });
     expect(joao.getAttribute("data-unread")).toBe("true");
-    expect(within(joao).getByRole("img", { name: "2 mensagens não lidas" }).textContent).toBe("2");
+    expect(within(joao).getByText("2 mensagens não lidas")).toBeTruthy();
+    expect(joao.querySelector(".ac-avatar .sidebar__face-count.ac-count")?.textContent).toBe("2");
     // Closed, the part keeps its unread total on its header.
     await click(within(nav()).getByRole("button", { name: "Mensagens diretas" }));
     expect(within(head("Mensagens diretas")).getByRole("img", { name: "2 mensagens não lidas" })).toBeTruthy();

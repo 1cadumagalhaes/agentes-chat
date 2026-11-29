@@ -65,8 +65,6 @@ export const STORED = {
   trackpadTaught: "trackpad-taught",
   /** The "Double tap = 👍" line under a message was shown once, or the person double tapped already ("1"). */
   doubleTapTaught: "double-tap-taught",
-  /** `<user id>.<org id>` entries (JSON list): the right hand's DM was opened there, so its "Novo" is gone. */
-  rightHandSeen: "right-hand-seen",
   /** Who has seen the microphone's first-press sheet where voice doesn't become text yet (JSON list of user ids). */
   voiceSetupSeen: "voice-setup-seen",
   /** The speed voice messages play at on this phone: "1", "1.5" or "2" (features/voice/speed.ts). */
@@ -114,12 +112,6 @@ export const { readValueSync, readValue, writeValueSync, writeValue } = createVa
 export async function clearStoredValues(): Promise<void> {
   await Promise.all(Object.values(STORED).map((name) => writeValue(name, null)));
 }
-
-/** The right hand's DM opened, from its row or any other way in (`rightHandSeenKey`): its row's "Novo" is gone. */
-export const rightHandSeen = seenList(
-  () => readValueSync(STORED.rightHandSeen),
-  (value) => writeValueSync(STORED.rightHandSeen, value),
-);
 
 /** The microphone's first-press sheet where voice doesn't become text yet (`VoiceSetupSheet`), by user id. */
 export const voiceSetupSeen = seenList(
