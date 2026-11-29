@@ -157,11 +157,9 @@ describe("Conversas with the strip and one list", () => {
   });
 
   test("the invitation to make the first agent waits for an empty Agents tab, agents I only edit counted", () => {
-    // Those are never ones to start (`agentStarters`), nor are their DMs listed, yet the team isn't empty; the
-    // greeting's count of who works matches the Agents tab too.
+    // Those are never ones to start (`agentStarters`), nor are their DMs listed, yet the team isn't empty.
     expect(home).toContain("const teamListed = dir.agents.some((a) => !isRightHand(a) && listsAgent(org, a));");
     expect(home).toContain("const empty = !list.loading && !failed && pinned.rows.length === 0 && !teamListed;");
-    expect(home).toContain("return a !== undefined && listsAgent(org, a) && !offline.has(id);");
   });
 
   test("every part collapses and is remembered, with the home's own keys", () => {

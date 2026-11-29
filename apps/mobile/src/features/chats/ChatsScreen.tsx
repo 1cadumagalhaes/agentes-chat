@@ -352,11 +352,7 @@ function Home() {
       // The sky stands behind the bar and the large title and scrolls with them: the title is drawn with it.
       drawnTitle
       backdrop={empty || failed ? undefined : <GreetingSky />}
-      below={
-        empty || failed ? undefined : (
-          <Greeting after={ask} />
-        )
-      }
+      below={empty || failed ? undefined : <Greeting after={ask} />}
       pull={pull}
       {...(peekers ? { pastEnd: (scroll) => <TeamPeek scroll={scroll} agents={peekers} /> } : {})}
     >
