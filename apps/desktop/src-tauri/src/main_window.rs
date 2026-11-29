@@ -207,7 +207,11 @@ pub fn open(app: &AppHandle, url: Option<Url>) -> Result<(), String> {
     // made before any server was chosen loads the site now.
     if let Some(page) = app.get_webview(LABEL) {
         if page.url().is_ok_and(|u| u.scheme() == "about") {
-            page.navigate(url.unwrap_or(site)).map_err(|e| e.to_string())?;
+            // Blank while the server here's child isn't listening yet: its cover loads the site once it does.
+            let target = url.unwrap_or(site);
+            if !waits_for_server_here(app, &target) {
+                page.navigate(target).map_err(|e| e.to_string())?;
+            }
         } else if let Some(js) = url.as_ref().and_then(go_in_page) {
             page.eval(js).map_err(|e| e.to_string())?;
         }
@@ -307,6 +311,11 @@ fn load_until_ready(app: &AppHandle) {
     });
 }
 
+/// `page` is the server here's and its child doesn't listen yet: nothing is asked of that address.
+fn waits_for_server_here(app: &AppHandle, page: &Url) -> bool {
+    crate::local_server::is_here(app, &page.origin().ascii_serialization()) && !crate::local_server::listening(app)
+}
+
 /// The server at `site` answers now: its health check gets any answer short of a server error.
 fn answers(site: &Url) -> bool {
     let Ok(url) = site.join("/api/health") else { return false };
@@ -343,6 +352,10 @@ pub fn go_to(app: &AppHandle, url: Url) -> Result<(), String> {
 /// once; else hidden until something brings it forward (`front`, which then does what showing it here would have).
 fn build(app: &AppHandle, page: Option<Url>, shown: bool) -> Result<(), String> {
     let splash = page.is_some();
+    // The server here gets no request before its own child listens (ADR 0066 §7: only its child is the server, and
+    // the port may be anyone's until then): the window holds a blank page under its cover, and the cover loads the
+    // site once the child listens (cover.rs `server_here_listening`).
+    let page = page.filter(|p| !waits_for_server_here(app, p));
     let start = match page {
         Some(page) => page,
         None => BLANK.parse().map_err(|_| "not a URL")?,
