@@ -148,6 +148,10 @@ const Machine = z
       description:
         "`lastUsedAt` without its people's visit: the latest of the workspace's runs and this computer's tasks of the last 7 days and the last time something wanted it. A wake on a guess (`machine.wake_wanted` with `why: intent`) not followed by any of these is no use of it. Null for every other computer, or when nothing says.",
     }),
+    routineDueAt: z.string().nullable().openapi({
+      description:
+        "When the workspace's computer is next needed by a routine: the soonest firing of an active scheduled or one-time routine (reminders left out) of an agent that works on it, its spread past the slot included. Pausing, editing or deleting a routine changes it at once; a slot just past stays until it fires, within minutes. Have the computer awake by then. Null for every other computer, or when none is due.",
+    }),
     orgId: z.uuid(),
     executors: z.array(z.object({ name: z.string(), version: z.string().nullable() })).openapi({
       description:
@@ -182,6 +186,7 @@ const machineJson = (m: NonNullable<Awaited<ReturnType<typeof operatorMachine>>>
   lastSeenAt: iso(m.lastSeenAt),
   lastUsedAt: iso(m.lastUsedAt),
   workedAt: iso(m.workedAt),
+  routineDueAt: iso(m.routineDueAt),
   deletedAt: iso(m.deletedAt),
   accounts: m.accounts.map((a) => ({
     ...a,

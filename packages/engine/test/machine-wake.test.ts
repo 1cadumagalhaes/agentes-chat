@@ -7,6 +7,8 @@ import {
   computerBackSoon,
   computerQueue,
   createMachineHub,
+  createRoutine,
+  deleteRoutine,
   enableOperatorEvents,
   INTENT_WAKE_EVERY_MS,
   INTENT_WAKES_PER_HOUR,
@@ -29,10 +31,12 @@ import {
   setMachineMaintenance,
   setMachineMoving,
   setMachineStandby,
+  setRoutineActive,
   shownMaintenance,
   shownMoving,
   shownOnline,
   TASK_OFFLINE_GRACE_MS,
+  updateRoutine,
   WAKE_OVERDUE_JOB,
   WAKE_WANTED_EVERY_MS,
   WAKING_LOOK_MS,
@@ -555,7 +559,12 @@ describe("what the operator decides with", () => {
     const { machineId } = await managedComputer();
     const m = { id: machineId, orgId: f.org.id };
     const busy = async () => (await machineActivity(f.db, m)).busy;
-    expect(await machineActivity(f.db, m)).toEqual({ busy: false, lastUsedAt: null, workedAt: null });
+    expect(await machineActivity(f.db, m)).toEqual({
+      busy: false,
+      lastUsedAt: null,
+      workedAt: null,
+      routineDueAt: null,
+    });
 
     const [run] = await f.db
       .insert(schema.agentRuns)
@@ -823,5 +832,94 @@ describe("a run's wait while it wakes", () => {
     });
     expect(reply).toBe("listed");
     expect(sent).toBe(2);
+  });
+});
+
+describe("the next routine the operator wakes the computer for", () => {
+  test("the soonest firing of a routine of an agent on it, kept as routines are edited, paused and deleted", async () => {
+    f = await setup({ rightHand: true });
+    const { machineId } = await managedComputer();
+    const onComputer = (agentMachine: string | null) =>
+      f.db.update(schema.agents).set({ machineId: agentMachine }).where(eq(schema.agents.id, f.agent.id));
+    await onComputer(machineId);
+    const due = async () => (await machineActivity(f.db, { id: machineId, orgId: f.org.id })).routineDueAt;
+    const slotOf = async (id: string) => {
+      const [row] = await f.db
+        .select({ at: schema.routines.nextRunAt })
+        .from(schema.routines)
+        .where(eq(schema.routines.id, id));
+      if (!row?.at) throw new Error("no slot");
+      return row.at.getTime();
+    };
+    // A routine at a set hour fires within the minute after its slot.
+    const expectFiresAt = async (slot: number) => {
+      const at = (await due())?.getTime() ?? Number.NaN;
+      expect(at).toBeGreaterThanOrEqual(slot);
+      expect(at).toBeLessThan(slot + 60_000);
+    };
+    expect(await due()).toBeNull();
+
+    const routineDeps = { db: f.db, pubsub: f.pubsub, context: f.context };
+    const routine = await createRoutine(routineDeps, f.owner.id, f.org.id, {
+      agentId: f.agent.id,
+      name: "Daily report",
+      prompt: "Send the daily report.",
+      target: { type: "dm" },
+      trigger: { type: "schedule", phrase: "todo dia às 8h" },
+    });
+    const daily = await slotOf(routine.id);
+    await expectFiresAt(daily);
+
+    await updateRoutine(routineDeps, f.owner.id, f.org.id, routine.id, {
+      trigger: { type: "schedule", phrase: "toda segunda às 9h" },
+    });
+    const weekly = await slotOf(routine.id);
+    expect(weekly).not.toBe(daily);
+    await expectFiresAt(weekly);
+
+    await setRoutineActive(routineDeps, f.owner.id, f.org.id, routine.id, false);
+    expect(await due()).toBeNull();
+    await setRoutineActive(routineDeps, f.owner.id, f.org.id, routine.id, true);
+    await expectFiresAt(await slotOf(routine.id));
+
+    // A reminder only posts; the right hand, on no computer of its own, works on the workspace's.
+    const [rightHand] = await f.db
+      .select({ id: schema.agents.id })
+      .from(schema.agents)
+      .where(eq(schema.agents.builtin, "right_hand"));
+    if (!rightHand) throw new Error("no right hand");
+    const soon = Date.now() + 60_000;
+    const oneOff = (agentId: string, target: Record<string, unknown>) =>
+      f.db
+        .insert(schema.routines)
+        .values({
+          orgId: f.org.id,
+          agentId,
+          name: "Soon",
+          prompt: "Check.",
+          target,
+          triggerType: "once",
+          nextRunAt: new Date(soon),
+        })
+        .returning();
+    await oneOff(f.agent.id, { type: "conversation", channelId: f.general.id, threadId: null, reminder: true });
+    await expectFiresAt(await slotOf(routine.id));
+    const [own] = await oneOff(rightHand.id, { type: "dm" });
+    if (!own) throw new Error("no routine");
+    await expectFiresAt(soon);
+    expect((await operatorMachines(f.db, f.org.id))?.machines.find((m) => m.id === machineId)?.routineDueAt).toEqual(
+      await due(),
+    );
+    await f.db.update(schema.routines).set({ deletedAt: new Date() }).where(eq(schema.routines.id, own.id));
+    await expectFiresAt(await slotOf(routine.id));
+
+    // An agent working on another computer doesn't need this one.
+    const laptop = await pairMachine(deps(), f.owner.id, f.org.id, { name: "Laptop" });
+    await onComputer(laptop.machineId);
+    expect(await due()).toBeNull();
+    await onComputer(machineId);
+
+    await deleteRoutine(routineDeps, f.owner.id, f.org.id, routine.id);
+    expect(await due()).toBeNull();
   });
 });
