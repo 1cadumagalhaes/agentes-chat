@@ -4284,6 +4284,9 @@
   "onboarding.areas.askLineAlone": {
     "value": "Your AI suggests the first agent from what you already do."
   },
+  "onboarding.areas.askTitle": {
+    "value": "Ask your AI for your first agent"
+  },
   "onboarding.areas.startTitle": {
     "value": "Start from what you already use"
   },
@@ -4307,9 +4310,6 @@
   },
   "onboarding.areas.startMore": {
     "value": "{{names}} and more"
-  },
-  "onboarding.areas.askTitle": {
-    "value": "Ask your AI for your first agent"
   },
   "onboarding.areas.place": {
     "value": "{{name}} · {{zone}}"
@@ -4878,30 +4878,6 @@
   },
   "onboarding.member.laterShort": {
     "value": "Not now"
-  },
-  "onboarding.member.found": {
-    "value": {
-      "one": "Your {{app}} found the task that takes most of your time.",
-      "other": "Your {{app}} found the {{n}} tasks that take most of your time."
-    }
-  },
-  "onboarding.member.foundAny": {
-    "value": {
-      "one": "Your AI found the task that takes most of your time.",
-      "other": "Your AI found the {{n}} tasks that take most of your time."
-    }
-  },
-  "onboarding.member.joins": {
-    "value": {
-      "one": "Start with it: the agent joins the {{org}} team, with {{names}}.",
-      "other": "Start with one: the agent joins the {{org}} team, with {{names}}."
-    }
-  },
-  "onboarding.member.joinsPersonal": {
-    "value": {
-      "one": "Start with it: the agent works here with you, beside {{names}}.",
-      "other": "Start with one: the agent works here with you, beside {{names}}."
-    }
   },
   "desktopNotice.mention": {
     "value": "You were mentioned"
@@ -7576,6 +7552,21 @@
   "channel.generalName": {
     "value": "#general keeps its name."
   },
+  "channel.duplicate": {
+    "value": "Duplicate channel"
+  },
+  "channel.duplicated": {
+    "value": "#{{channel}} created with the same settings."
+  },
+  "channel.duplicatedPersonal": {
+    "value": "“{{channel}}” created with the same settings."
+  },
+  "channel.duplicatedLeft": {
+    "value": {
+      "one": "1 agent or permission was left out: only its owner or an admin can add it.",
+      "other": "{{count}} agents or permissions were left out: only their owners or an admin can add them."
+    }
+  },
   "channel.archive": {
     "value": "Archive channel"
   },
@@ -10236,6 +10227,24 @@
   },
   "usageQueue.switchAi": {
     "value": "Change {{name}}'s AI"
+  },
+  "actionCard.proxy.title": {
+    "value": "Use the proxy {{proxy}}"
+  },
+  "actionCard.proxy.save": {
+    "value": "Save"
+  },
+  "actionCard.proxy.for": {
+    "value": "For {{where}}"
+  },
+  "actionCard.proxy.everyComputer": {
+    "value": "every computer of the workspace"
+  },
+  "actionCard.proxy.saved": {
+    "value": "Saved {{proxy}} for {{where}}"
+  },
+  "actionCard.proxy.adminOnly": {
+    "value": "An admin saves it"
   },
   "actionCard.connect_ai.title": {
     "value": "Connect an AI for {{agents}}"
@@ -20245,6 +20254,12 @@
   },
   "empty.supportCode": {
     "value": "Code for support"
+  },
+  "empty.appVersion": {
+    "value": "Version {{version}}"
+  },
+  "empty.crashDetails": {
+    "value": "Details"
   },
   "empty.unreachableTitle": {
     "value": "Can't reach agentes.chat"
@@ -41121,6 +41136,15 @@
   "errors.machine.adminAskSelf": {
     "value": "You can do this here yourself."
   },
+  "errors.machine.proxyInvalid": {
+    "value": "Use a proxy address like socks5://user:password@host:1080 or http://host:3128."
+  },
+  "errors.machine.proxyForbidden": {
+    "value": "Only whoever connected this computer, or an admin, sets its proxy."
+  },
+  "errors.machine.proxySourceGone": {
+    "value": "The message with the proxy's address is gone. Send it again."
+  },
   "errors.machine.accountMethodUnsupported": {
     "value": "This computer can't connect Claude this way yet. Update the agentes.chat program on it, or use an API key."
   },
@@ -41423,6 +41447,63 @@
   },
   "errors.feedback.filesPending": {
     "value": "Too many files are waiting to be sent. Send or remove some, then try again."
+  },
+  "agentProxy.title": {
+    "value": "Proxy for agents"
+  },
+  "agentProxy.uses": {
+    "value": "Agents go out through {{proxy}}"
+  },
+  "agentProxy.usesWorkspace": {
+    "value": "Agents go out through the workspace's proxy, {{proxy}}"
+  },
+  "agentProxy.none": {
+    "value": "No proxy: agents go out through a person's lent internet when there is one, else the usual way."
+  },
+  "agentProxy.noneWorkspace": {
+    "value": "No proxy for every computer. A computer can also have its own, on its page."
+  },
+  "agentProxy.withSignIn": {
+    "value": "with a user and password"
+  },
+  "agentProxy.order": {
+    "value": "The order: this computer's proxy, else the workspace's, then a person's lent internet, then the usual way. While a proxy is set, agents' browsers and websites go through it alone: if it's down, those sites fail until it's back or removed."
+  },
+  "agentProxy.address": {
+    "value": "Proxy address"
+  },
+  "agentProxy.example": {
+    "value": "socks5://user:password@host:1080"
+  },
+  "agentProxy.replace": {
+    "value": "New proxy address"
+  },
+  "agentProxy.addressHint": {
+    "value": "HTTP, HTTPS or SOCKS5, with the user and password in it if it needs them. Kept encrypted: only its host and port show again."
+  },
+  "agentProxy.save": {
+    "value": "Save"
+  },
+  "agentProxy.test": {
+    "value": "Test"
+  },
+  "agentProxy.remove": {
+    "value": "Remove"
+  },
+  "agentProxy.exit": {
+    "value": "Agents come out at {{ip}}"
+  },
+  "agentProxy.exitIn": {
+    "value": "Agents come out at {{ip}}, in {{country}}"
+  },
+  "agentProxy.failed.unreachable": {
+    "value": "The proxy couldn't be reached. Check its host and port."
+  },
+  "agentProxy.failed.auth": {
+    "value": "The proxy refused the user or password."
+  },
+  "agentProxy.failed.refused": {
+    "value": "The proxy answered but didn't reach the test site."
   },
   "machines.reasons.browser_unsupported": {
     "value": "The agent browser doesn't run on this computer's system."
@@ -49228,6 +49309,9 @@
   "chat.body.action_connect_app": {
     "value": "Connect {{name}}"
   },
+  "chat.body.action_proxy": {
+    "value": "Use the proxy {{name}}"
+  },
   "chat.body.action_add_mcp": {
     "value": "Add an MCP server"
   },
@@ -49743,6 +49827,12 @@
   },
   "builtinTools.offer_open_page.description": {
     "value": "Posts a card whose button opens a screen of the app, such as billing, roles or an agent's page."
+  },
+  "builtinTools.offer_proxy.label": {
+    "value": "Offer to use a proxy"
+  },
+  "builtinTools.offer_proxy.description": {
+    "value": "Posts a card that saves a proxy a person typed, for the workspace's agents or one computer's."
   },
   "builtinTools.offer_voice_setup.label": {
     "value": "Offer to turn on voice messages"

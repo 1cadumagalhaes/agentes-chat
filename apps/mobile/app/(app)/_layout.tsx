@@ -83,7 +83,7 @@ function AppWork() {
   useSounds();
   useRememberAgentLooks();
   const { orgId } = useOrg();
-  // The first screen's lists in one read (ADR 0262), started in this first render so the lists mounting in the same
+  // The first screen's lists in one read (ADR 0268), started in this first render so the lists mounting in the same
   // pass wait for it instead of each asking for its own.
   useBoot(orgId);
   // A web link to this workspace opens its screen straight away (`app/+native-intent.tsx`).

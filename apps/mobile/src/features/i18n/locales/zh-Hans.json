@@ -2302,7 +2302,7 @@
     "stepOf": "{{step}}/{{total}}"
   },
   "crash": {
-    "title": "此页面出了点问题",
+    "text": "请重试以继续。",
     "retry": "重试"
   },
   "notFound": {

@@ -1,4 +1,4 @@
-# 0262. A workspace's first screen in one read, and a return that reads only what shows
+# 0268. A workspace's first screen in one read, and a return that reads only what shows
 
 - Status: Accepted
 - Date: 2026-11-28

@@ -2654,7 +2654,7 @@ export const featureKeysEn = {
     stepOf: "{{step}} of {{total}}",
   },
   crash: {
-    title: "Something went wrong on this screen",
+    text: "Try again to carry on.",
     retry: "Try again",
   },
   notFound: {

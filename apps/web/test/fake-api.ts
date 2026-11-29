@@ -3728,6 +3728,15 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         state.archivedChannels = (state.archivedChannels ?? []).filter((c) => c.id !== channelId);
       },
       archived: async () => state.archivedChannels ?? [],
+      duplicate: async (orgId, channelId) => {
+        log("chat.duplicate", orgId, channelId);
+        const c = state.channels.find((x) => x.id === channelId);
+        if (!c) throw new ApiError(404, "not_found", "Channel not found");
+        const channel: Channel = { ...c, id: id("chan"), name: `${c.name}-2`, isMember: true };
+        state.channels.push(channel);
+        state.channelMembers[channel.id] = [...(state.channelMembers[channelId] ?? [])];
+        return { channel, left: 0 };
+      },
       leave: async (orgId, channelId) => {
         log("chat.leave", orgId, channelId);
         const c = state.channels.find((x) => x.id === channelId);

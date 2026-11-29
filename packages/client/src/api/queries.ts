@@ -314,7 +314,7 @@ export function notifyOncePerFrame(
   };
 }
 
-// ── A workspace's first screen in one read (ADR 0262) ────────────────────────
+// ── A workspace's first screen in one read (ADR 0268) ────────────────────────
 
 /**
  * Where each part of the first-screen read goes: the key its own hook reads, and what that hook's read keeps of the
@@ -431,7 +431,7 @@ export function readBoot(qc: QueryClient, api: ApiClient, orgId: string, { force
 }
 
 /**
- * A workspace's first screen in one read when it opens (ADR 0262): call it in the signed-in layout, above the
+ * A workspace's first screen in one read when it opens (ADR 0268): call it in the signed-in layout, above the
  * screens. It starts while the layout draws, before the screens' own reads would go out on mounting, so the lists they
  * show from the saved copy wait for it (`unlessBooting`) instead of each asking; a list nothing kept is read on its
  * own as ever. Once per workspace opened; the lists' own routes refresh them from then on.
@@ -4965,6 +4965,16 @@ export function useUnarchiveChannel(orgId: string) {
           : []),
       ];
     }),
+    onSettled: () => void qc.invalidateQueries({ queryKey: keys.channels(orgId) }),
+  });
+}
+
+/** "Duplicar canal": the copy joins the list when the server answers (its name is the server's to choose). */
+export function useDuplicateChannel(orgId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (channelId: string) => api.chat.duplicate(orgId, channelId),
     onSettled: () => void qc.invalidateQueries({ queryKey: keys.channels(orgId) }),
   });
 }

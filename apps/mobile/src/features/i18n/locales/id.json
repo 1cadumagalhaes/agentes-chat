@@ -2302,7 +2302,7 @@
     "stepOf": "{{step}} dari {{total}}"
   },
   "crash": {
-    "title": "Ada yang salah di layar ini",
+    "text": "Coba lagi untuk melanjutkan.",
     "retry": "Coba lagi"
   },
   "notFound": {

@@ -63,6 +63,9 @@ import type {
   AgentMailboxInput,
   AgentPlanUsage,
   AgentProposal,
+  AgentProxies,
+  AgentProxyTest,
+  AgentProxyView,
   AgentQuestion,
   AgentSecret,
   AgentSetup,
@@ -696,7 +699,7 @@ export interface ApiClient {
     /** How my sidebar shows the agents, and what I pinned, here. */
     sidebarView(orgId: string): Promise<SidebarView>;
     /**
-     * The workspace's first screen in one read (`GET …/boot`, ADR 0262): each part exactly what its own route answers.
+     * The workspace's first screen in one read (`GET …/boot`, ADR 0268): each part exactly what its own route answers.
      * Absent from fakes; an older server answers 404 and each list is read on its own.
      */
     boot?(orgId: string, parts?: readonly WorkspaceBootPart[]): Promise<WorkspaceBoot>;
@@ -1120,6 +1123,11 @@ export interface ApiClient {
     archive(orgId: string, channelId: string): Promise<void>;
     /** An archived channel back as it was (its creator or who manages channels). */
     unarchive(orgId: string, channelId: string): Promise<void>;
+    /**
+     * "Duplicar canal" (who manages it): a new channel with its settings, people and agents, never its messages.
+     * `left`: members or exceptions the viewer may not place, kept out of the copy.
+     */
+    duplicate(orgId: string, channelId: string): Promise<{ channel: Channel; left: number }>;
     /** The archived channels the viewer may bring back, the latest first. */
     archived(orgId: string): Promise<ArchivedChannel[]>;
     /** Owners and admins, never #general: the channel and what it held go for good. `name`: typed to confirm. */
@@ -2409,6 +2417,20 @@ export interface ApiClient {
      * stay), and every live view gets it again. Resolves once it closed. Only who may drive it (403 otherwise).
      */
     restart(orgId: string, agentId: string): Promise<void>;
+  };
+  /**
+   * Proxies for agents (ADR 0262): the workspace's and each computer's own, never with their user or password. A
+   * computer's own wins there; either comes before a person's lent internet and the usual way.
+   */
+  agentProxies?: {
+    list(orgId: string): Promise<AgentProxies>;
+    /** 400 `proxy.invalid`, `url.internal`; 403 `proxy.forbidden`. */
+    set(orgId: string, input: { machineId: string | null; url: string }): Promise<AgentProxyView>;
+    remove(orgId: string, machineId: string | null): Promise<void>;
+    /** The typed `url`, or the saved one. 429 past 30 an hour. */
+    test(orgId: string, input: { machineId: string | null; url?: string }): Promise<AgentProxyTest>;
+    /** Saves the proxy an agent's card offers, then tests it. */
+    fromCard(orgId: string, messageId: string): Promise<{ proxy: AgentProxyView; test: AgentProxyTest }>;
   };
   /**
    * Browser profiles (ADR 0110): named, shared logins on one computer. Everyone sees the list; creating, choosing

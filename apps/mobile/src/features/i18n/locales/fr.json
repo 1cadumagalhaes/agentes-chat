@@ -2522,7 +2522,7 @@
     "stepOf": "{{step}} sur {{total}}"
   },
   "crash": {
-    "title": "Un problème est survenu sur cet écran",
+    "text": "Réessayez pour continuer.",
     "retry": "Réessayer"
   },
   "notFound": {

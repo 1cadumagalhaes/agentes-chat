@@ -2415,7 +2415,7 @@
     "stepOf": "{{step}} / {{total}}"
   },
   "crash": {
-    "title": "Bu ekranda bir şeyler ters gitti",
+    "text": "Devam etmek için yeniden deneyin.",
     "retry": "Tekrar deneyin"
   },
   "notFound": {

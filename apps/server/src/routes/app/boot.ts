@@ -6,7 +6,7 @@ import { type AppDeps, createAppRouter, errors, json, OrgParams, requireSession,
 const tags = ["Organizations"];
 
 /**
- * What a workspace's first screen reads, each by the route that answers it alone (ADR 0262): the name an app asks
+ * What a workspace's first screen reads, each by the route that answers it alone (ADR 0268): the name an app asks
  * for, and the path under `/organizations/{orgId}`. The same answer, byte for byte, as asking that route.
  */
 export const BOOT_PARTS = {
@@ -32,7 +32,7 @@ const PART_NAMES = Object.keys(BOOT_PARTS) as BootPart[];
 const DROPPED_HEADERS = ["accept-encoding", "content-length", "content-type", "transfer-encoding", "connection"];
 
 /**
- * `GET …/boot` (ADR 0262): a workspace's first screen in one round trip. Each part is read in-process through the
+ * `GET …/boot` (ADR 0268): a workspace's first screen in one round trip. Each part is read in-process through the
  * route that answers it alone (`ask`: the whole app, its middlewares included), so its answer, its checks and its
  * errors are that route's; they run side by side, the session read once and kept (`sessionOf`). A part that fails
  * says its status and the app reads it on its own. The routes stay as they are: they are what refreshes each part.
@@ -47,7 +47,7 @@ export function bootRoutes(deps: AppDeps, ask: (request: Request) => Promise<Res
       tags,
       security,
       summary: "A workspace's first screen in one read",
-      description: `Each part is exactly what its own route answers (status and body), read in one request (ADR 0262): ${PART_NAMES.map(
+      description: `Each part is exactly what its own route answers (status and body), read in one request (ADR 0268): ${PART_NAMES.map(
         (p) => `\`${p}\` (\`GET …${BOOT_PARTS[p]}\`)`,
       ).join(
         ", ",
