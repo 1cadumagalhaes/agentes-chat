@@ -654,7 +654,7 @@ export function Sidebar() {
         const move = favoriteDrag.row(key);
         if (f.kind === "agent") {
           const a = dir.agentById.get(f.id);
-          return a && (canTalk(a) || opensDm(a)) ? [agentRow(a, { move })] : [];
+          return a && (opensDm(a) || dmHoldsMessages(dmOf.get(a.id) ?? {})) ? [agentRow(a, { move })] : [];
         }
         if (f.kind === "person") {
           const m = f.id === me.user.id ? undefined : dir.memberById.get(f.id);

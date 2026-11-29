@@ -36,6 +36,8 @@ export interface RowContext {
   presence: PresenceOf;
   /** A channel's name by id, for an agent's work in it. */
   channelName: (id: string) => string | undefined;
+  /** A role's name by id: a teammate's private agent a role answers for says whose it is ("de Engenharia"). */
+  roleName?: (id: string) => string | undefined;
   /** The workspace, for the words that read its mode (ADR 0159). */
   org: Parameters<typeof modeKey>[0];
   /** A time as the lists say it ("9:41", "Ontem"). */
@@ -241,7 +243,10 @@ export function rowFacts(r: ConversationRow, agent: AgentRowState | undefined, c
     orbit,
     place,
     role: dmAgent
-      ? agentListTag(t, dmAgent, { person: (id) => dir.nameOf({ type: "person", id }), role: () => undefined }) || null
+      ? agentListTag(t, dmAgent, {
+          person: (id) => dir.nameOf({ type: "person", id }),
+          role: (id) => ctx.roleName?.(id),
+        }) || null
       : null,
     line,
     label,

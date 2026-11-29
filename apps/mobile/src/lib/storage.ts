@@ -65,7 +65,6 @@ export const STORED = {
   trackpadTaught: "trackpad-taught",
   /** The "Double tap = 👍" line under a message was shown once, or the person double tapped already ("1"). */
   doubleTapTaught: "double-tap-taught",
-  /** `<user id>.<org id>` entries (JSON list): the right hand's DM was opened there, so its "Novo" is gone. */
   /** Who has seen the microphone's first-press sheet where voice doesn't become text yet (JSON list of user ids). */
   voiceSetupSeen: "voice-setup-seen",
   /** The speed voice messages play at on this phone: "1", "1.5" or "2" (features/voice/speed.ts). */

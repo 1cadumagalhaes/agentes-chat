@@ -92,6 +92,20 @@ describe("what a member's sidebar lists", () => {
     expect(agentRows()).toEqual(["Atlas"]);
   });
 
+  test("a private agent that wrote them can be a favorite: its row moves to Favoritos and stays there", async () => {
+    const state = acme("member");
+    state.sidebarView = { agentSort: "workspace", pins: null, favorites: [`agent:${ADA_ID}`] };
+    await go(state);
+    const favorites = within(nav())
+      .getByRole("button", { name: "Favoritos" })
+      .closest(".sidebar__section") as HTMLElement;
+    expect([...favorites.querySelectorAll("[data-agent-row] .sidebar__item-label")].map((l) => l.textContent)).toEqual([
+      "Ada",
+    ]);
+    // Once, in Favoritos alone.
+    expect(agentRows()).toEqual(["Ada", "Atlas"]);
+  });
+
   test("no sector in the list at all: Canais and Mensagens diretas, sectors stay on Equipe (ADR 0260)", async () => {
     await go(acme("member"));
     expect(sections()).toEqual(["Canais", "Mensagens diretas"]);

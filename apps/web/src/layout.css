@@ -16989,8 +16989,13 @@ html:not([data-pointer]) .sidebar__resize:focus-visible::after {
   max-width: none;
   line-height: 20px;
 }
+/* A role longer than the whole line, wrapped out of sight, keeps to the line's width instead of running past its end
+   (the "…" can't show: on the name's line it is only ever whole). */
 .sidebar__who > .sidebar__kind {
   flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 12px;
   line-height: 20px;
   color: var(--faint);

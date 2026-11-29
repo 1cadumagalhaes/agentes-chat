@@ -795,7 +795,7 @@ describe("Conversas by my own sections (a team's Seções, ADR 0260)", () => {
     const row = readFileSync(join(import.meta.dir, "../../src/features/chats/ConversationRowView.tsx"), "utf8");
     expect(row).toContain("const role = facts.role;");
     expect(readFileSync(join(import.meta.dir, "../../src/features/chats/rowFacts.ts"), "utf8")).toContain(
-      'agentListTag(t, dmAgent, { person: (id) => dir.nameOf({ type: "person", id }), role: () => undefined })',
+      "role: (id) => ctx.roleName?.(id),",
     );
     // Beside the name as a tag, as the web's lists show it (not a line of its own).
     expect(row).toContain("{...(role ? { titleAside: <Tag label={role} /> } : {})}");

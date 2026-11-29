@@ -133,6 +133,30 @@ describe("a conversation's row says it from plain values, worked out once per sc
     expect(facts.place).toBe(`${ctx.t("mobile.chats.thread")} · #vendas`);
   });
 
+  test("a teammate's private agent says whose it is by its tag: its owner's first name, or the role that answers for it", async () => {
+    const theirs = agent({
+      id: "a-ada",
+      name: "Ada",
+      role: "Writer",
+      canTalk: false,
+      audienceMode: "owner",
+      ownerUserId: "u-theo",
+    });
+    const roles = agent({ ...theirs, ownerUserId: null, ownerRoleId: "r-eng" });
+    const ctxOf = (a: typeof theirs) =>
+      context({
+        dir: {
+          agentById: new Map([[a.id, a]]),
+          nameOf: (who) => (who?.id === "u-theo" ? "Theo Lima" : ""),
+        },
+        roleName: (id) => (id === "r-eng" ? "Engineering" : undefined),
+      });
+    expect(rowFacts(agentDm(), undefined, await ctxOf(theirs)).role).toBe("Theo's");
+    expect(rowFacts(agentDm(), undefined, await ctxOf(roles)).role).toBe("Engineering's");
+    // One that answers me keeps its role.
+    expect(rowFacts(agentDm(), undefined, await ctxOf({ ...theirs, canTalk: true })).role).toBe("Writer");
+  });
+
   test("a row kept while nothing in it changes: the same object, so its memoized drawing stays", async () => {
     const ctx = await context();
     const one = channel();
