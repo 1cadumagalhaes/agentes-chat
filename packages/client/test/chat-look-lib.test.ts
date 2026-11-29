@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import {
+  agentListOf,
   CHAT_TEXT_SIZES,
   chatLookOf,
   facesShown,
@@ -23,6 +24,12 @@ test("the sidebar's list: detailed until the person picks", () => {
   expect(listStyleOf(undefined)).toBe("detailed");
   expect(listStyleOf({ textSize: "xs" })).toBe("detailed");
   expect(listStyleOf({ listStyle: "compact" })).toBe("compact");
+});
+
+test("the sidebar's agents: with the people in Mensagens diretas until the person moves them apart", () => {
+  expect(agentListOf(undefined)).toBe("dms");
+  expect(agentListOf({ listStyle: "compact" })).toBe("dms");
+  expect(agentListOf({ agentList: "sections" })).toBe("sections");
 });
 
 const said = (id: string, author: { type: "person" | "agent"; id: string }, createdAt: string) => ({

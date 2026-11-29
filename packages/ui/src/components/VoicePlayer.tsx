@@ -11,6 +11,7 @@ import {
 import { cx } from "../cx";
 import { Icon } from "../icons/Icon";
 import { claimPlayback, releasePlayback, stopPlayback } from "./media-playback";
+import { steadyClock } from "./voice-bars";
 import { drawVoiceWave, useWaveRepaint, waveAt } from "./voice-wave";
 
 export interface VoicePlayerLabels {
@@ -268,7 +269,9 @@ export function VoicePlayer({
             <span className="ac-voice__expired">{labels.expired}</span>
           ) : (
             <>
-              <span className="ac-voice__time">{clock(on || time > 0 ? time : durationMs)}</span>
+              <span className="ac-voice__time">
+                {steadyClock(clock(on || time > 0 ? time : durationMs), clock(durationMs))}
+              </span>
               <button
                 type="button"
                 className="ac-voice__speed"

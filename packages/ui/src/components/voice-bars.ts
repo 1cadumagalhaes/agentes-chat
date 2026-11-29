@@ -26,3 +26,13 @@ export function playedBars(width: number): { count: number; start: number } {
   const count = barsIn(width - 2 * (2 * VOICE_HANDLE + 2));
   return { count, start: Math.round((width - (count * (VOICE_BAR + VOICE_BAR_GAP) - VOICE_BAR_GAP)) / 2) };
 }
+
+/**
+ * A clock as wide as `widest` (the sound's length): a figure space (as wide as a tabular digit) for each digit it lacks
+ * and a punctuation space for each colon, so 0:00 and 1:00:00 take one width and nothing beside the clock moves.
+ */
+export const steadyClock = (time: string, widest: string) =>
+  widest
+    .slice(0, Math.max(0, widest.length - time.length))
+    .replace(/\D/g, "\u2008")
+    .replace(/\d/g, "\u2007") + time;

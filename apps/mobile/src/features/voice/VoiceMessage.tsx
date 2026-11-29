@@ -1,5 +1,6 @@
 import type { Message } from "@agenteschat/client";
 import { voiceAudioGone, voiceAudioUrl, voiceClock, voiceExpired, voiceOf } from "@agenteschat/client/lib/voice";
+import { steadyClock } from "@agenteschat/ui/voice/bars";
 import { Skia, type SkPath } from "@shopify/react-native-skia";
 import type { AudioSource } from "expo-audio";
 import { memo, useEffect, useMemo, useState, useSyncExternalStore } from "react";
@@ -362,7 +363,7 @@ export function VoiceClip({
             </Text>
           ) : (
             <Text variant="footnote" tone="muted" style={styles.time}>
-              {voiceClock(time)}
+              {steadyClock(voiceClock(time), voiceClock(durationMs))}
             </Text>
           )}
           {canPlay ? (
