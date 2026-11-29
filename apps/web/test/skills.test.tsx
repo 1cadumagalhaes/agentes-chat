@@ -544,7 +544,7 @@ describe("a skill's page", () => {
     const meanwhile = within(one()).getByRole("group", { name: "Mudanças" });
     expect(meanwhile.querySelector(".ac-diff__block--del")?.textContent).toContain("Seja breve e cordial.");
     // Changed again before the retry: still diffed against the text editing began on, with the latest on top.
-    await api.skills.saveText(ORG_ID, care.id, {
+    await api.skills.saveText?.(ORG_ID, care.id, {
       description: care.description,
       body: "# Atendimento\n\nResponda em até um dia.",
       version: care.version + 1,
