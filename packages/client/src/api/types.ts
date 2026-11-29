@@ -6295,12 +6295,14 @@ export interface MigrationBundle {
   notes: BundleNote[];
   /** What the person does afterwards: connect an app, add a key, sign in. */
   todo: BundleTodo[];
-  /** What doesn't come along, as labels only. */
-  leftOut: { kind: string; label: string }[];
+  /** What doesn't come along: labels, with why when our export knows (`reason`, a code such as `private_or_archived_channel`). */
+  leftOut: { kind: string; label: string; reason?: string }[];
 }
 
 export interface BundleAgent {
   key: string;
+  /** The workspace's right hand (ADR 0137): an import never makes one, what it brings lands on the importer's own. */
+  builtin?: "right_hand";
   name: string;
   handle: string;
   role: string;
