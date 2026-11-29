@@ -233,6 +233,23 @@ export async function takeInbox(
 }
 
 /**
+ * The transcript key where a tool boundary (`readAtToolBoundary`, `live-steer.ts`) keeps the messages it handed a
+ * computer turn until the executor confirms them: off the inbox, but still on the run if its executor never hears.
+ */
+export const BOUNDARY_IN_FLIGHT = "boundaryInFlight";
+
+/** Puts what a tool boundary handed a turn and nobody confirmed back at the front of the run's inbox, in one statement. */
+export async function returnInFlight(db: Executor, runId: string) {
+  await db
+    .update(agentRuns)
+    .set({
+      pendingMessageIds: sql`array(select jsonb_array_elements_text(${agentRuns.transcript} -> ${BOUNDARY_IN_FLIGHT}::text)::uuid) || ${agentRuns.pendingMessageIds}`,
+      transcript: sql`${agentRuns.transcript} - ${BOUNDARY_IN_FLIGHT}::text`,
+    })
+    .where(and(eq(agentRuns.id, runId), sql`${agentRuns.transcript} ? ${BOUNDARY_IN_FLIGHT}::text`));
+}
+
+/**
  * The run's unread messages as they are now, without taking them. `awaitTriage`: once none is under triage (at most
  * `TRIAGE_GRACE_MS`), in the same read.
  */
