@@ -446,8 +446,8 @@ export function termScores(texts: string[], words: string): number[] {
 
 /**
  * The page's text for a judge. A page longer than `max` characters goes in part, in page order with `…` where lines
- * are left out: its top, then the lines that changed (a change on the same page, not a new one; at most half the
- * room left when there are `words`) and the lines with the most of `words` (the condition, the target), each with a
+ * are left out: its top, then the lines that changed (a change on the same page, not a new one; with `words`, half
+ * the room left first and what the other lines leave after) and the lines with the most of `words` (the condition, the target), each with a
  * few around it, then headings, dialogs and alerts.
  * A long line goes in pieces, so the piece with the words can go without the rest of the line.
  */
@@ -494,17 +494,17 @@ export function screenText(
     pieces.map((p) => p.text),
     focus.words ?? "",
   ).flatMap((score, i) => (score > 0 ? [{ i, score }] : []));
-  if (focus.changes && !focus.changes.newPage) {
-    // Many lines added (a log, a list filling in) leave half the room to the lines with the words.
-    const kept = scored.length > 0 ? Math.floor(room / 2) : 0;
-    room -= kept;
-    for (const i of addedIndices(o, focus.changes)) around(firstPiece[i] as number);
-    room += kept;
-  }
+  const added = focus.changes && !focus.changes.newPage ? addedIndices(o, focus.changes) : [];
+  // Many lines added (a log, a list filling in) leave half the room to the lines with the words, then get what they left.
+  const half = scored.length > 0 ? Math.floor(room / 2) : 0;
+  room -= half;
+  for (const i of added) around(firstPiece[i] as number);
+  room += half;
   for (const { i } of scored.sort((a, b) => b.score - a.score || a.i - b.i)) around(i);
   pieces.forEach((p, i) => {
     if (p.first && SIGNALS.has(headOf(p.text.trim()).role)) take(i);
   });
+  if (half > 0) for (const i of added) around(firstPiece[i] as number);
   const kept = [...keep].sort((a, b) => a - b);
   const lineOf = (i: number) => (pieces[i] as { line: number }).line;
   let text = "";

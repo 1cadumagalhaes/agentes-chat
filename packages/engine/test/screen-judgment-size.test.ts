@@ -449,6 +449,26 @@ describe("a wait on a long page", () => {
     expect(sentText(judge.calls[0] as JudgeRequest)).toContain("status: Export finished");
     expect(r.met).toBe(true);
   });
+
+  test("an added line past the halfway point still reaches the judge when the words match only one line", async () => {
+    const header = ["- main", ...Array.from({ length: 39 }, (_, i) => `  - link "Section ${i}" [ref=e${i}]`)];
+    const rows = Array.from({ length: 280 }, (_, i) =>
+      i === 220
+        ? `    - listitem: Row ${1000 + i} failed: duplicate email address`
+        : `    - listitem: Row ${1000 + i} copied to customers, 12 fields`,
+    );
+    const before = look(header.join("\n"));
+    const after = look([...header, ...rows, "    - status: Import finished"].join("\n"));
+    const judge = createFakeJudge(() => 0.95);
+    await checkCondition({
+      judge,
+      ...ids,
+      condition: "the import finished",
+      observation: after,
+      changes: diffObservations(before, after),
+    });
+    expect(sentText(judge.calls[0] as JudgeRequest)).toContain("Row 1220 failed");
+  });
 });
 
 describe("SCREEN_JUDGMENTS", () => {
