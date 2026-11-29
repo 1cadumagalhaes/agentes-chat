@@ -27,14 +27,13 @@ import {
 import { managesAgent } from "@agenteschat/client/lib/audience";
 import { CHAT_RHYTHM } from "@agenteschat/client/lib/chat-look";
 import { can } from "@agenteschat/client/lib/permissions";
-import { isRightHand, rightHandSeenKey } from "@agenteschat/client/lib/right-hand";
+import { isRightHand } from "@agenteschat/client/lib/right-hand";
 import { seenMessageId } from "@agenteschat/client/lib/seen";
 import { makingImage } from "@agenteschat/client/lib/work";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useIsFocused, useIsPreview } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { frameClock } from "@/agent/clock";
-import { rightHandSeen } from "@/lib/storage";
 import { useOrg } from "@/providers/org";
 import type { ComposerWorking } from "@/ui";
 import { useSetupSteps } from "../../agents/setup/SetupCard";
@@ -119,10 +118,6 @@ export function useChatData({
   const rightHand = isRightHand(dmAgent) && !isThread;
   // A new agent's setup checklist (ADR 0155 §2) for whoever sets it up: its greeting and the checklist on top.
   const setupIntro = useSetupSteps(dmAgent).length > 0 && !rightHand && !isThread;
-  // Its DM is open, from its row or any other way in: its row's "Novo" goes.
-  useEffect(() => {
-    if (rightHand && meId) rightHandSeen.mark(rightHandSeenKey(meId, orgId));
-  }, [rightHand, meId, orgId]);
   // Its wave on the person's first visit, kept here: the greeting moves into the list with the first message, and
   // the wave neither goes nor plays again.
   const wave = useRightHandWave(orgId, rightHand && dmAgent ? dmAgent.id : "");

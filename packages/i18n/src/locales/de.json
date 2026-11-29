@@ -2570,16 +2570,13 @@
     "undo": "Rückgängig"
   },
   "sidebarAgents": {
-    "showAll": "Agenten zeigen, die nicht mit mir sprechen",
     "more_one": "1 weiterer Agent in Team",
     "more_other": "{{count}} weitere Agenten in Team",
     "newAgent": "Neuer Agent",
     "count_one": "{{count}} Agent",
     "count_other": "{{count}} Agenten",
     "workingIn": "arbeitet in #{{channel}}",
-    "talksOnly": "spricht nur mit {{name}}",
-    "talksOnlyMore_one": "spricht nur mit {{name}} und {{count}} weiteren",
-    "talksOnlyMore_other": "spricht nur mit {{name}} und {{count}} weiteren"
+    "ofOwner": "von {{owner}}"
   },
   "sidebarFavorites": {
     "title": "Favoriten",
@@ -2613,8 +2610,10 @@
   },
   "sidebarColumn": {
     "label": "Werkzeuge",
-    "unread": "{{name}}, etwas Ungelesenes",
-    "you": "{{name}}, etwas für dich"
+    "unreadCount_one": "{{name}}, {{count}} ungelesen",
+    "unreadCount_other": "{{name}}, {{count}} ungelesen",
+    "youCount_one": "{{name}}, {{count}} für dich",
+    "youCount_other": "{{name}}, {{count}} für dich"
   },
   "unreads": {
     "title": "Ungelesen",
@@ -3273,7 +3272,6 @@
       "awayYours": "Deiner, auf {{computer}}, der gerade nicht erreichbar ist.",
       "connect": "Computer verbinden"
     },
-    "newDot": "Neu",
     "actsAsYou": "handelt mit deinen Berechtigungen",
     "composerHint": "nichts ändert sich ohne dich",
     "intro": {
@@ -11631,10 +11629,10 @@
     "modeText": {
       "everyone": "Alle im Workspace können {{name}} rufen.",
       "people": "Wähle die Personen und Rollen, die mit {{name}} schreiben dürfen.",
-      "owner": "Nur {{owner}} schreibt mit {{name}}. In Listen sehen {{name}} nur {{owner}}, Admins und wer bearbeiten darf.",
+      "owner": "Nur {{owner}} schreibt mit {{name}}. Was {{name}} jemandem schickt, kommt als Direktnachricht an, mit dem Namen von {{owner}}.",
       "noOwner": "Leg einen Inhaber fest, um diese Option zu nutzen.",
-      "ownerRole": "Nur Personen mit der Rolle {{role}} schreiben mit {{name}}. In Listen sehen {{name}} nur Personen mit der Rolle {{role}}, Admins und wer bearbeiten darf.",
-      "ownerRole_female": "Nur Personen mit der Rolle {{role}} schreiben mit {{name}}. In Listen sehen {{name}} nur Personen mit der Rolle {{role}}, Admins und wer bearbeiten darf.",
+      "ownerRole": "Nur Personen mit der Rolle {{role}} schreiben mit {{name}}. Was {{name}} jemandem schickt, kommt als Direktnachricht an, mit dem Namen von {{role}}.",
+      "ownerRole_female": "Nur Personen mit der Rolle {{role}} schreiben mit {{name}}. Was {{name}} jemandem schickt, kommt als Direktnachricht an, mit dem Namen von {{role}}.",
       "everyonePersonal": "Alle hier können {{name}} rufen.",
       "peoplePersonal": "Wähle die Personen, die mit {{name}} schreiben dürfen."
     },
@@ -11655,11 +11653,6 @@
     "noMatch": "Keine Rolle oder Person mit diesem Namen.",
     "noMatchPeople": "Niemand mit diesem Namen.",
     "pickSomeone": "Wähle mindestens eine Person oder Rolle.",
-    "chip": {
-      "owner": "Persönlich",
-      "people": "Eingeschränkt",
-      "ownerPersonal": "Nur du"
-    },
     "summary": {
       "everyone": "Alle im Workspace",
       "everyonePersonal": "Alle hier",
@@ -11678,7 +11671,9 @@
       "nobody": "{{name}} antwortet gerade niemandem.",
       "noTalk": "Deine Rollen enthalten nicht „Mit Agenten sprechen“. Ein Admin kann es zu einer davon hinzufügen.",
       "planOwnerOnly": "{{name}} denkt mit einem Abo, das nur dem Besitzer von {{name}} antwortet. Wer sich um {{name}} kümmert, kann auf der Seite von {{name}} „Antwortet anderen Personen“ einschalten."
-    }
+    },
+    "worksFor": "{{name}} arbeitet nur für {{owner}}. Um zu antworten, schreib {{owner}}.",
+    "messageOwner": "Chat mit {{owner}} öffnen"
   },
   "editors": {
     "section": "Wer bearbeiten darf",
@@ -18057,7 +18052,6 @@
       "moved": "Ich habe den Computer gewechselt"
     },
     "sidebar": {
-      "waiting": "wartet",
       "tip": "Wartet auf {{name}}"
     },
     "titleCloud": "{{name}} antwortet seit {{ago}} nicht mehr",
@@ -18786,6 +18780,10 @@
         "listHelp": "Wie Personen und Agenten in der Seitenleiste erscheinen: mit der letzten Nachricht unter dem Namen oder in einer Zeile",
         "list_detailed": "Ausführlich",
         "list_compact": "Kompakt",
+        "agents": "Agenten in der Liste",
+        "agentsHelp": "Bei den Personen in Direktnachrichten oder getrennt: ein Bereich Agenten und ein Bereich pro Abteilung",
+        "agents_dms": "Bei den Personen",
+        "agents_sections": "Getrennt",
         "sample": {
           "ask": "Wie viele fehlen noch?",
           "answer": "Noch 14. Soll ich Bescheid geben?",

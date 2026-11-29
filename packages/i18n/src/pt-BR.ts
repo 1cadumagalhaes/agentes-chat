@@ -2681,7 +2681,6 @@ export const ptBR = {
     undo: "Desfazer",
   },
   sidebarAgents: {
-    showAll: "Mostrar agentes que não falam comigo",
     /** Under the agents, only when some aren't listed (they don't talk to me): it opens Equipe, where all are. */
     more_one: "Mais 1 agente na Equipe",
     more_other: "Mais {{count}} agentes na Equipe",
@@ -2690,9 +2689,7 @@ export const ptBR = {
     count_other: "{{count}} agentes",
     /** Under an agent's name while it works, lower case like its role. */
     workingIn: "trabalhando em #{{channel}}",
-    talksOnly: "só fala com {{name}}",
-    talksOnlyMore_one: "só fala com {{name}} e mais {{count}}",
-    talksOnlyMore_other: "só fala com {{name}} e mais {{count}}",
+    ofOwner: "de {{owner}}",
   },
   /** Favoritos (ADR 0260): pessoas, agentes e canais que a pessoa deixa no topo da barra lateral, pelo nome. */
   sidebarFavorites: {
@@ -2727,11 +2724,13 @@ export const ptBR = {
     agentTip: "Agente de IA",
     noMessages: "Nenhuma mensagem ainda",
   },
-  /** A coluna de ferramentas da barra lateral (ADR 0260): o que o ponto de um botão diz ao leitor de tela. */
+  /** A coluna de ferramentas da barra lateral (ADR 0260): o que a contagem de um botão diz ao leitor de tela. */
   sidebarColumn: {
     label: "Ferramentas",
-    unread: "{{name}}, algo não lido",
-    you: "{{name}}, algo para você",
+    unreadCount_one: "{{name}}, {{count}} não lido",
+    unreadCount_other: "{{name}}, {{count}} não lidos",
+    youCount_one: "{{name}}, {{count}} para você",
+    youCount_other: "{{name}}, {{count}} para você",
   },
   /** Não lidas (`/unreads`, ADR 0260): tudo o que espera pela pessoa, os itens da caixa de entrada e as conversas não lidas. */
   unreads: {
@@ -3430,7 +3429,6 @@ export const ptBR = {
       awayYours: "Seu, em {{computer}}, que está ausente.",
       connect: "Conectar um computador",
     },
-    newDot: "Novo",
     actsAsYou: "age com as suas permissões",
     composerHint: "nada muda sem você",
     /** The top of its DM, drawn by the app (no model): its greeting and the first card the workspace needs. */
@@ -12235,14 +12233,14 @@ export const ptBR = {
       people: "Escolha as pessoas e os cargos que podem falar com o {{name}}.",
       people_female: "Escolha as pessoas e os cargos que podem falar com a {{name}}.",
       owner:
-        "Só {{owner}} fala com o {{name}}. Nas listas, o {{name}} aparece só para {{owner}}, admins e quem pode editar.",
+        "Só {{owner}} fala com o {{name}}. O que ele manda a alguém chega como mensagem direta, com o nome de {{owner}}.",
       owner_female:
-        "Só {{owner}} fala com a {{name}}. Nas listas, a {{name}} aparece só para {{owner}}, admins e quem pode editar.",
+        "Só {{owner}} fala com a {{name}}. O que ela manda a alguém chega como mensagem direta, com o nome de {{owner}}.",
       noOwner: "Defina um responsável para usar esta opção.",
       ownerRole:
-        "Só quem tem {{role}} fala com o {{name}}. Nas listas, o {{name}} aparece só para quem tem {{role}}, admins e quem pode editar.",
+        "Só quem tem {{role}} fala com o {{name}}. O que ele manda a alguém chega como mensagem direta, com o nome de {{role}}.",
       ownerRole_female:
-        "Só quem tem {{role}} fala com a {{name}}. Nas listas, a {{name}} aparece só para quem tem {{role}}, admins e quem pode editar.",
+        "Só quem tem {{role}} fala com a {{name}}. O que ela manda a alguém chega como mensagem direta, com o nome de {{role}}.",
       everyonePersonal: "Qualquer pessoa daqui pode chamar o {{name}}.",
       everyonePersonal_female: "Qualquer pessoa daqui pode chamar a {{name}}.",
       peoplePersonal: "Escolha as pessoas que podem falar com o {{name}}.",
@@ -12265,7 +12263,6 @@ export const ptBR = {
     noMatch: "Nenhum cargo ou pessoa com esse nome.",
     noMatchPeople: "Ninguém com esse nome.",
     pickSomeone: "Escolha pelo menos uma pessoa ou cargo.",
-    chip: { owner: "Pessoal", people: "Restrito", ownerPersonal: "Só você" },
     summary: {
       everyone: "Todos do workspace",
       everyonePersonal: "Todos daqui",
@@ -12293,6 +12290,9 @@ export const ptBR = {
       planOwnerOnly_female:
         "A {{name}} pensa com um plano que só atende o próprio dono. Quem cuida da {{name}} pode ligar “Atende outras pessoas” na página dela.",
     },
+    worksFor: "O {{name}} trabalha só para {{owner}}. Para responder, fale com {{owner}}.",
+    worksFor_female: "A {{name}} trabalha só para {{owner}}. Para responder, fale com {{owner}}.",
+    messageOwner: "Abrir conversa com {{owner}}",
   },
   /** "Quem pode editar" (ADR 0085 addendum of 2026-11-17): who else changes how an agent works. */
   editors: {
@@ -18629,7 +18629,6 @@ export const ptBR = {
       moved: "Troquei de computador",
     },
     sidebar: {
-      waiting: "esperando",
       tip: "Esperando o {{name}}",
     },
     titleCloud: "O {{name}} parou de responder {{ago}}",
@@ -19379,6 +19378,10 @@ export const ptBR = {
           "Como pessoas e agentes aparecem na barra lateral: com a última mensagem embaixo do nome, ou numa linha só",
         list_detailed: "Detalhada",
         list_compact: "Compacta",
+        agents: "Agentes na lista",
+        agentsHelp: "Com as pessoas em Mensagens diretas, ou separados: uma seção Agentes e uma seção por setor",
+        agents_dms: "Com as pessoas",
+        agents_sections: "Separados",
         sample: {
           ask: "Quantas faltam?",
           answer: "Faltam 14. Aviso?",

@@ -1156,6 +1156,15 @@ textarea.ac-input:not(:hover, :focus-visible) {
   z-index: var(--z-lifted);
   line-height: 0;
 }
+/* A count in the badge's place (`badge`): its right edge a little further out so "99+" covers less of the face, cut
+   from the face by the surface's ring as the presence badge is. */
+.ac-avatar__badge--count {
+  right: -6px;
+  line-height: normal;
+}
+.ac-avatar__badge--count > * {
+  box-shadow: 0 0 0 2px var(--presence-ring, var(--raised));
+}
 /*
  * A face pressed to change it (`MenuFace`): hover and focus lay a scrim with the photo glyph over the tile's hairline,
  * under the presence badge. The white glyph stays 3:1 over a white photo. Initials give way to it: a letter behind the
@@ -10129,13 +10138,16 @@ html:not([data-pointer]) .ac-recur__day:focus-visible {
 }
 /* The line under the title with a control at its end (`metaActions`): the words where they'd be under the title alone
    (the row's gap and the control's taller box taken back), the control on the header's end edge, under the title's. */
+/* Baseline, not center: a count that wraps to a second line grows downward and its first line stays where a single
+   line sits beside the control. */
 .ac-pagehead__metaline {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: var(--space-3);
   min-width: 0;
   margin-top: calc(-1 * var(--space-6));
 }
+/* Wraps beside the control rather than ending in "…": the counts are the line's point, and a phone has no hover. */
 .ac-pagehead__metaline > .ac-pagehead__meta {
   flex: 1 1 0;
   margin: 0;

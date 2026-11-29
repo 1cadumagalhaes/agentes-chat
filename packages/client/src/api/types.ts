@@ -8340,8 +8340,6 @@ export type SidebarDmShow = "all" | "recent";
 /** How my sidebar shows the agents, my Favoritos and my channel sections, in one workspace (`GET …/me/sidebar/view`). */
 export interface SidebarView {
   agentSort: AgentSort;
-  /** Who manages agents also lists the ones that don't talk to them. */
-  showAllAgents: boolean;
   /** The pins of before Favoritos: read only to start `favorites` (`favoritesOf`). */
   pins: SidebarPins | null;
   /** Favoritos in order (`agent:<id>`, `channel:<id>`, `person:<user id>`); null or absent: never saved. */

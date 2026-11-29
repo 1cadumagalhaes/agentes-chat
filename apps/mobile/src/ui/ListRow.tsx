@@ -40,7 +40,7 @@ export interface ListRowProps extends Omit<PressableProps, "style" | "children">
   leading: ReactNode;
   /** Line 1 (a string is drawn as the semibold name; bold when unread). */
   title: ReactNode;
-  /** Right after a title in words, on its line (an agent's role as a `Tag`): it gives way before the title does. */
+  /** Right after a title in words, on its line (an agent's role as a `Tag`): whole, or not shown when there's no room. */
   titleAside?: ReactNode;
   /** Lines of the title (default 1). */
   titleLines?: number;
@@ -115,7 +115,7 @@ export function ListRow({
       <View style={styles.tx}>
         <View style={styles.l1}>
           {typeof title === "string" && titleAside ? (
-            <View style={[styles.shrink, styles.titleRow, { minHeight: titleLine }]}>
+            <View style={[styles.shrink, styles.titleRow, { height: titleLine }]}>
               <Text variant="title" numberOfLines={1} style={[styles.titleFirst, unread && styles.unreadName]}>
                 {title}
               </Text>
@@ -186,9 +186,10 @@ const styles = StyleSheet.create({
   trailing: { justifyContent: "center" },
   grow: { flex: 1, minWidth: 0 },
   shrink: { flexShrink: 1 },
-  // A title and what stands after it on its line: the title keeps its words, the aside ends in "…" first.
-  titleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  titleFirst: { flexShrink: 0, maxWidth: "70%" },
+  // A title and what stands after it on its line, whole or not at all: short of room the aside wraps onto a second
+  // line the row's one-line height hides, so the title is never cut for it and it never ends in "…".
+  titleRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 6, overflow: "hidden" },
+  titleFirst: { flexShrink: 1 },
   unreadName: { fontWeight: weights.bold },
   time: { flexShrink: 0, marginLeft: "auto", justifyContent: "center" },
   timeRow: { flexDirection: "row", alignItems: "center", gap: 4 },

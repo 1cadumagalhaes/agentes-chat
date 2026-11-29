@@ -27,6 +27,12 @@ export type ChatTextSize = (typeof CHAT_TEXT_SIZES)[number];
  */
 export const CHAT_LIST_STYLES = ["detailed", "compact"] as const;
 export type ChatListStyle = (typeof CHAT_LIST_STYLES)[number];
+/**
+ * Where the sidebar lists agents: `dms` with the people in Mensagens diretas, `sections` in Agentes and a part per
+ * sector, as the sidebar did before ADR 0260.
+ */
+export const CHAT_AGENT_LISTS = ["dms", "sections"] as const;
+export type ChatAgentList = (typeof CHAT_AGENT_LISTS)[number];
 
 /** Only what the person chose: a key not here follows the defaults below, so they can change for everyone else. */
 export interface ChatPrefs {
@@ -38,6 +44,8 @@ export interface ChatPrefs {
   textSize?: ChatTextSize;
   /** The sidebar's list of people and agents (`CHAT_LIST_STYLES`). */
   listStyle?: ChatListStyle;
+  /** Where the sidebar lists agents (`CHAT_AGENT_LISTS`). */
+  agentList?: ChatAgentList;
   /** Show every message in full, without folding it behind See more. */
   fullMessages?: boolean;
   /** "Always send": a report an agent offers about the app goes with its reply, without asking me. */
@@ -64,6 +72,9 @@ export const textSizeOf = (prefs: ChatPrefs | undefined): ChatTextSize => prefs?
 /** Owner's decision: the list reads like the phone's home, the last message under each name. */
 export const DEFAULT_LIST_STYLE: ChatListStyle = "detailed";
 export const listStyleOf = (prefs: ChatPrefs | undefined): ChatListStyle => prefs?.listStyle ?? DEFAULT_LIST_STYLE;
+/** Owner's decision (ADR 0260): agents sit with the people in Mensagens diretas unless the person moves them out. */
+export const DEFAULT_AGENT_LIST: ChatAgentList = "dms";
+export const agentListOf = (prefs: ChatPrefs | undefined): ChatAgentList => prefs?.agentList ?? DEFAULT_AGENT_LIST;
 export const openAtOf = (prefs: ChatPrefs | undefined): ChatOpenAt => prefs?.openAt ?? DEFAULT_OPEN_AT;
 
 /**

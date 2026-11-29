@@ -1118,7 +1118,6 @@ describe("a newcomer's first #general", () => {
     const state = newcomer();
     state.sidebarView = {
       agentSort: "workspace",
-      showAllAgents: false,
       pins: { agents: [ATLAS_ID], channels: [], people: [] },
     };
     const first = await open(state);

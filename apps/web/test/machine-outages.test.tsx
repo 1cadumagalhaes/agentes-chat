@@ -310,16 +310,15 @@ describe("in the chat and the sidebar", () => {
     expect(document.querySelector(`[data-agent-row="${ADA_ID}"] .ac-orbit`)).toBeNull();
   });
 
-  test("in the compact list the row's end says 'esperando'", async () => {
+  test("in the compact list the row's title says what it waits for, and nothing marks the row's end", async () => {
     const { api, state } = setup();
     withChatPrefs(state, { listStyle: "compact" });
     seedDm(state, { type: "agent", id: ADA_ID });
     seedDm(state, { type: "agent", id: ATLAS_ID });
     await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });
     await settle(8);
-    const rows = [...document.querySelectorAll(".sidebar__waiting")];
-    expect(rows).toHaveLength(2);
-    expect(rows[0]?.textContent).toBe("esperando");
-    expect(rows[0]?.getAttribute("title")).toBe("Esperando o MacBook Air");
+    const row = document.querySelector(`[data-agent-row="${ADA_ID}"] .sidebar__item`);
+    expect(row?.getAttribute("title")).toEndWith("\nEsperando o MacBook Air");
+    expect(row?.querySelector(".ac-icon")).toBeNull();
   });
 });

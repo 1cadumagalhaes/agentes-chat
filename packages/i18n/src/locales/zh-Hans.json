@@ -2483,13 +2483,11 @@
     "undo": "撤销"
   },
   "sidebarAgents": {
-    "showAll": "显示不与我对话的智能体",
     "more_other": "团队中还有 {{count}} 个智能体",
     "newAgent": "新智能体",
     "count_other": "{{count}} 个智能体",
     "workingIn": "正在 #{{channel}} 工作",
-    "talksOnly": "只与 {{name}} 对话",
-    "talksOnlyMore_other": "只与 {{name}} 和另外 {{count}} 人对话"
+    "ofOwner": "{{owner}} 的"
   },
   "sidebarFavorites": {
     "title": "收藏",
@@ -2523,8 +2521,8 @@
   },
   "sidebarColumn": {
     "label": "工具",
-    "unread": "{{name}}，有未读内容",
-    "you": "{{name}}，有你的事项"
+    "unreadCount_other": "{{name}}，{{count}} 条未读",
+    "youCount_other": "{{name}}，{{count}} 条给你"
   },
   "unreads": {
     "title": "未读",
@@ -3135,7 +3133,6 @@
       "awayYours": "你的，在{{computer}}上，当前离开。",
       "connect": "连接一台电脑"
     },
-    "newDot": "新",
     "actsAsYou": "以你的权限行事",
     "composerHint": "没有你，什么都不会变",
     "intro": {
@@ -11199,11 +11196,11 @@
       "everyone_female": "工作区中的任何人都可以呼叫 {{name}}。",
       "people": "选择可以和 {{name}} 对话的成员和角色。",
       "people_female": "选择可以和 {{name}} 对话的成员和角色。",
-      "owner": "只有 {{owner}} 可以和 {{name}} 对话。在列表中，只有 {{owner}}、管理员和可编辑的人能看到 {{name}}。",
-      "owner_female": "只有 {{owner}} 可以和 {{name}} 对话。在列表中，只有 {{owner}}、管理员和可编辑的人能看到 {{name}}。",
+      "owner": "只有 {{owner}} 可以和 {{name}} 对话。{{name}} 发给别人的内容会以私信送达，并带有 {{owner}} 的名字。",
+      "owner_female": "只有 {{owner}} 可以和 {{name}} 对话。{{name}} 发给别人的内容会以私信送达，并带有 {{owner}} 的名字。",
       "noOwner": "设置所有者后才能使用此选项。",
-      "ownerRole": "只有拥有 {{role}} 角色的人能和 {{name}} 对话。在列表中，{{name}} 只对拥有 {{role}} 角色的人、管理员和可以编辑的人显示。",
-      "ownerRole_female": "只有拥有 {{role}} 角色的人能和 {{name}} 对话。在列表中，{{name}} 只对拥有 {{role}} 角色的人、管理员和可以编辑的人显示。",
+      "ownerRole": "只有拥有 {{role}} 角色的人能和 {{name}} 对话。{{name}} 发给别人的内容会以私信送达，并带有 {{role}} 的名字。",
+      "ownerRole_female": "只有拥有 {{role}} 角色的人能和 {{name}} 对话。{{name}} 发给别人的内容会以私信送达，并带有 {{role}} 的名字。",
       "everyonePersonal": "这里的任何人都可以呼叫 {{name}}。",
       "everyonePersonal_female": "这里的任何人都可以呼叫 {{name}}。",
       "peoplePersonal": "选择可以和 {{name}} 对话的成员。",
@@ -11225,11 +11222,6 @@
     "noMatch": "没有这个名称的角色或成员。",
     "noMatchPeople": "没有这个名字的人。",
     "pickSomeone": "请至少选择一位成员或一个角色。",
-    "chip": {
-      "owner": "个人",
-      "people": "受限",
-      "ownerPersonal": "仅你自己"
-    },
     "summary": {
       "everyone": "工作区所有人",
       "everyonePersonal": "这里的所有人",
@@ -11250,7 +11242,10 @@
       "nobody_female": "{{name}} 目前不回复任何人。",
       "noTalk": "你的角色不包含“与智能体对话”。管理员可以把它加到你的某个角色中。",
       "planOwnerOnly": "{{name}} 使用的套餐只回复其所有者。负责 {{name}} 的人可以在 {{name}} 的页面上打开“回复其他成员”。"
-    }
+    },
+    "worksFor": "{{name}} 只为 {{owner}} 工作。要回复，请联系 {{owner}}。",
+    "worksFor_female": "{{name}} 只为 {{owner}} 工作。要回复，请联系 {{owner}}。",
+    "messageOwner": "给 {{owner}} 发消息"
   },
   "editors": {
     "section": "谁可以编辑",
@@ -17479,7 +17474,6 @@
       "moved": "我已更换电脑"
     },
     "sidebar": {
-      "waiting": "等待中",
       "tip": "正在等待 {{name}}"
     },
     "titleCloud": "{{name}} 在{{ago}}停止响应",
@@ -18198,6 +18192,10 @@
         "listHelp": "人员和智能体在侧边栏中的显示方式：在名称下方显示最后一条消息，或只占一行",
         "list_detailed": "详细",
         "list_compact": "紧凑",
+        "agents": "列表中的智能体",
+        "agentsHelp": "在私信中与人放在一起，或单独列出：一个智能体分区和每个部门一个分区",
+        "agents_dms": "与人一起",
+        "agents_sections": "单独列出",
         "sample": {
           "ask": "还剩多少？",
           "answer": "还剩 14 个。要通知吗？",

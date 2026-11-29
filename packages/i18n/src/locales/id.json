@@ -2483,13 +2483,11 @@
     "undo": "Urungkan"
   },
   "sidebarAgents": {
-    "showAll": "Tampilkan agen yang tidak berbicara dengan saya",
     "more_other": "{{count}} agen lagi di Tim",
     "newAgent": "Agen baru",
     "count_other": "{{count}} agen",
     "workingIn": "bekerja di #{{channel}}",
-    "talksOnly": "hanya berbicara dengan {{name}}",
-    "talksOnlyMore_other": "hanya berbicara dengan {{name}} dan {{count}} lainnya"
+    "ofOwner": "milik {{owner}}"
   },
   "sidebarFavorites": {
     "title": "Favorit",
@@ -2523,8 +2521,8 @@
   },
   "sidebarColumn": {
     "label": "Alat",
-    "unread": "{{name}}, ada yang belum dibaca",
-    "you": "{{name}}, ada sesuatu untuk Anda"
+    "unreadCount_other": "{{name}}, {{count}} belum dibaca",
+    "youCount_other": "{{name}}, {{count}} untuk Anda"
   },
   "unreads": {
     "title": "Belum dibaca",
@@ -3136,7 +3134,6 @@
       "awayYours": "Milik Anda, di {{computer}}, yang sedang tidak aktif.",
       "connect": "Hubungkan komputer"
     },
-    "newDot": "Baru",
     "actsAsYou": "bertindak dengan izin Anda",
     "composerHint": "tak ada yang berubah tanpa Anda",
     "intro": {
@@ -11199,10 +11196,10 @@
     "modeText": {
       "everyone": "Siapa pun di ruang kerja bisa memanggil {{name}}.",
       "people": "Pilih orang dan peran yang bisa bicara dengan {{name}}.",
-      "owner": "Hanya {{owner}} yang bicara dengan {{name}}. Di daftar, {{name}} hanya terlihat oleh {{owner}}, admin, dan yang boleh mengedit.",
+      "owner": "Hanya {{owner}} yang bicara dengan {{name}}. Yang dikirim {{name}} ke orang lain sampai sebagai pesan langsung, dengan nama {{owner}}.",
       "noOwner": "Tetapkan pemilik untuk memakai opsi ini.",
-      "ownerRole": "Hanya yang punya peran {{role}} yang bicara dengan {{name}}. Di daftar, {{name}} hanya terlihat oleh yang punya peran {{role}}, admin, dan yang bisa mengedit.",
-      "ownerRole_female": "Hanya yang punya peran {{role}} yang bicara dengan {{name}}. Di daftar, {{name}} hanya terlihat oleh yang punya peran {{role}}, admin, dan yang bisa mengedit.",
+      "ownerRole": "Hanya yang punya peran {{role}} yang bicara dengan {{name}}. Yang dikirim {{name}} ke orang lain sampai sebagai pesan langsung, dengan nama {{role}}.",
+      "ownerRole_female": "Hanya yang punya peran {{role}} yang bicara dengan {{name}}. Yang dikirim {{name}} ke orang lain sampai sebagai pesan langsung, dengan nama {{role}}.",
       "everyonePersonal": "Siapa pun di sini bisa memanggil {{name}}.",
       "peoplePersonal": "Pilih orang yang bisa bicara dengan {{name}}."
     },
@@ -11222,11 +11219,6 @@
     "noMatch": "Tidak ada peran atau orang dengan nama itu.",
     "noMatchPeople": "Tidak ada orang dengan nama itu.",
     "pickSomeone": "Pilih setidaknya satu orang atau peran.",
-    "chip": {
-      "owner": "Pribadi",
-      "people": "Terbatas",
-      "ownerPersonal": "Hanya kamu"
-    },
     "summary": {
       "everyone": "Semua orang di ruang kerja",
       "everyonePersonal": "Semua orang di sini",
@@ -11244,7 +11236,9 @@
       "nobody": "{{name}} sedang tidak membalas siapa pun.",
       "noTalk": "Peranmu tidak mencakup “Bicara dengan agen”. Admin bisa menambahkannya ke salah satu peranmu.",
       "planOwnerOnly": "{{name}} berpikir dengan paket yang hanya menjawab pemiliknya. Orang yang mengurus {{name}} bisa menyalakan “Menjawab orang lain” di halaman {{name}}."
-    }
+    },
+    "worksFor": "{{name}} hanya bekerja untuk {{owner}}. Untuk membalas, bicaralah dengan {{owner}}.",
+    "messageOwner": "Buka obrolan dengan {{owner}}"
   },
   "editors": {
     "section": "Siapa yang bisa mengedit",
@@ -17471,7 +17465,6 @@
       "moved": "Aku pindah komputer"
     },
     "sidebar": {
-      "waiting": "menunggu",
       "tip": "Menunggu {{name}}"
     },
     "titleCloud": "{{name}} berhenti merespons sejak {{ago}}",
@@ -18190,6 +18183,10 @@
         "listHelp": "Cara orang dan agen tampil di bilah samping: dengan pesan terakhir di bawah nama, atau dalam satu baris",
         "list_detailed": "Lengkap",
         "list_compact": "Ringkas",
+        "agents": "Agen di daftar",
+        "agentsHelp": "Bersama orang di Pesan langsung, atau terpisah: satu bagian Agen dan satu bagian per departemen",
+        "agents_dms": "Bersama orang",
+        "agents_sections": "Terpisah",
         "sample": {
           "ask": "Berapa yang tersisa?",
           "answer": "Tersisa 14. Perlu kuberi tahu?",
