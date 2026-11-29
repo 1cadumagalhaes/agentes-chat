@@ -26,6 +26,9 @@
 //! Other programs and accounts on this computer can listen on the loopback port too, so only the app's own
 //! child counts as the server: it answers health and names its pid in `server.json` (in the folder only this
 //! person may write). Until then nothing gets the owner key, the computer's token or the main window's bridge.
+//! The child listens before its database is open (ADR 0060 §2): once `server.json` names it and its health says it
+//! is starting, the main window loads its pages (`listening`), which paint the last screen saved on this computer
+//! while the database opens and migrates; the secrets above still wait for health's 200.
 
 use std::collections::VecDeque;
 use std::fs;
@@ -33,7 +36,7 @@ use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
-use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst};
 use std::sync::Mutex;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -376,25 +379,71 @@ pub fn free_port() -> Option<u16> {
 
 /// Free as the server judges it (it exits 5 when something answers on 127.0.0.1 there), and bindable. A bind alone
 /// isn't enough: on a Mac, Rust's bind of 127.0.0.1 succeeds beside another program's `*:port` or `[::]:port`.
+/// Whatever listens on loopback takes a connection at once; Windows retries one nobody takes and refuses it only after
+/// about 2 seconds, so the wait (paid by every start there) is short.
 fn port_free(port: u16) -> bool {
     let addr = SocketAddr::from(([127, 0, 0, 1], port));
-    std::net::TcpListener::bind(addr).is_ok() && TcpStream::connect_timeout(&addr, Duration::from_millis(500)).is_err()
+    std::net::TcpListener::bind(addr).is_ok() && TcpStream::connect_timeout(&addr, PORT_CHECK).is_err()
 }
+
+/// How long `port_free` waits for a connection.
+const PORT_CHECK: Duration = Duration::from_millis(200);
 
 // ───────────────────────────── the app's copies of the server ─────────────────────────────
 
+/// Files copied at once, at most (`copy_dir`).
+const COPY_THREADS: usize = 8;
+
+/// Copies a folder's tree: its folders first, then its files on a few threads at once. A version's copy and a
+/// database hold thousands of small files, and on Windows each new file waits for the antivirus's look before the
+/// next one starts: one after another, a version's first start spent tens of seconds there before the server began.
 fn copy_dir(from: &Path, to: &Path) -> io::Result<()> {
+    let mut files = Vec::new();
+    list_tree(from, to, &mut files)?;
+    copy_files(&files)
+}
+
+/// Makes `to`'s folders as `from` has them, and lists each file to copy into them.
+fn list_tree(from: &Path, to: &Path, files: &mut Vec<(PathBuf, PathBuf)>) -> io::Result<()> {
     fs::create_dir_all(to)?;
     for entry in fs::read_dir(from)? {
         let entry = entry?;
         let target = to.join(entry.file_name());
         if entry.file_type()?.is_dir() {
-            copy_dir(&entry.path(), &target)?;
+            list_tree(&entry.path(), &target, files)?;
         } else {
-            fs::copy(entry.path(), &target)?;
+            files.push((entry.path(), target));
         }
     }
     Ok(())
+}
+
+/// Copies each `(from, to)`, a few at a time; the first failure stops the rest and is the answer.
+fn copy_files(files: &[(PathBuf, PathBuf)]) -> io::Result<()> {
+    let threads = std::thread::available_parallelism().map_or(4, |n| n.get()).clamp(1, COPY_THREADS).min(files.len());
+    let next = AtomicUsize::new(0);
+    let stop = AtomicBool::new(false);
+    let failed: Mutex<Option<io::Error>> = Mutex::new(None);
+    std::thread::scope(|scope| {
+        for _ in 0..threads {
+            scope.spawn(|| {
+                while !stop.load(SeqCst) {
+                    let Some((from, to)) = files.get(next.fetch_add(1, SeqCst)) else { return };
+                    if let Err(err) = fs::copy(from, to) {
+                        stop.store(true, SeqCst);
+                        let mut first = failed.lock().unwrap_or_else(|e| e.into_inner());
+                        if first.is_none() {
+                            *first = Some(err);
+                        }
+                    }
+                }
+            });
+        }
+    });
+    match failed.into_inner().unwrap_or_else(|e| e.into_inner()) {
+        Some(err) => Err(err),
+        None => Ok(()),
+    }
 }
 
 /// The version `app/current` points at (on Windows, where a link needs more rights, the file names it).
@@ -449,7 +498,8 @@ pub enum Copied {
 }
 
 /// Copies the app's server (`<bundle>/server`, `<bundle>/web`) into `app/<version>` unless it is there, points
-/// `app/current` at it, and before a version change copies the database aside. Keeps the previous copy.
+/// `app/current` at it, and before a version change copies the database aside. Keeps the previous copy; the older ones
+/// go with `prune_copies`, once the start doesn't wait on it.
 pub fn install_version(folder: &Folder, bundle: &Path, version: &str) -> io::Result<Copied> {
     let before = current_version(folder);
     if before.as_deref() == Some(version) && folder.entry(version).is_file() {
@@ -473,19 +523,26 @@ pub fn install_version(folder: &Folder, bundle: &Path, version: &str) -> io::Res
                 let aside = folder.backups().join(format!("db-{from}"));
                 let _ = fs::remove_dir_all(&aside);
                 copy_dir(&folder.db(), &aside)?;
-                prune(&folder.backups(), "db-", KEEP_COPIES, &[]);
             }
             Copied::Update { from }
         }
         None => Copied::First,
     };
     set_current(folder, version)?;
-    let keep = match &copied {
-        Copied::Update { from } => vec![from.as_str(), version],
-        _ => vec![version],
-    };
-    prune(&folder.apps(), "", 0, &keep);
     Ok(copied)
+}
+
+/// After `install_version` made a copy: the copies of versions older than the previous one, and the database copies
+/// past `KEEP_COPIES`, go. Thousands of files to delete (slow on Windows), so the start runs it once the server
+/// answers. Nothing for a copy that was already in place (an update a quit cut short still needs the one before).
+pub fn prune_copies(folder: &Folder, copied: &Copied, version: &str) {
+    let keep = match copied {
+        Copied::Same => return,
+        Copied::First => vec![version],
+        Copied::Update { from } => vec![from.as_str(), version],
+    };
+    prune(&folder.backups(), "db-", KEEP_COPIES, &[]);
+    prune(&folder.apps(), "", 0, &keep);
 }
 
 /// An update that didn't start: the previous copy is current again, with the database as it was before.
@@ -559,6 +616,36 @@ fn dechunk(mut rest: &[u8]) -> Vec<u8> {
 
 pub fn healthy(port: u16) -> bool {
     matches!(http(port, "GET", "/api/health", None), Some((200, _)))
+}
+
+/// What `/api/health` says (apps/server routes/health.ts, http/starting.ts).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Health {
+    /// 200: it serves everything.
+    Ready,
+    /// 503 `"status":"starting"`: it listens while its database opens and migrates (ADR 0060 §2), serving the web
+    /// app's files and "starting" for the rest.
+    Starting,
+    /// Any other answer, or none.
+    Other,
+}
+
+pub fn health_of(answer: Option<(u16, String)>) -> Health {
+    match answer {
+        Some((200, _)) => Health::Ready,
+        Some((503, body)) if serde_json::from_str::<Value>(&body).is_ok_and(|v| v["status"] == "starting") => {
+            Health::Starting
+        }
+        _ => Health::Other,
+    }
+}
+
+/// A health check while it starts: its event loop may be busy opening the database, so it waits a little, then the
+/// watcher asks again.
+const HEALTH_READ: Duration = Duration::from_secs(5);
+
+fn health(port: u16) -> Health {
+    health_of(http_within(port, "GET", "/api/health", None, HEALTH_READ))
 }
 
 /// The owner key refused: the server's status (0 when it didn't answer) and, when it said why, `owner_none` or
@@ -1014,6 +1101,11 @@ struct Inner {
     generation: u64,
     on_purpose: bool,
     answered: bool,
+    /// The current child listens (its `server.json` and its health's "starting", or 200): its pages load, ready or
+    /// not (ADR 0060 §2). Its secrets wait for `answered`.
+    listening: bool,
+    /// When the current child was started, for Copy details' timeline (when it listened, when it answered).
+    spawned_at: Option<Instant>,
     failed: u32,
     /// The first of the starts in a row that haven't answered: together they get `ANSWER_WITHIN`.
     trying_since: Option<Instant>,
@@ -1193,18 +1285,24 @@ pub fn is_running(app: &AppHandle) -> bool {
 
 /// Whether the server here's own child answers now (the window on this computer opens it at its loopback address,
 /// never through the address for people, so its share is never waited on). Waits up to `wait` while it is on its way (a
-/// page that loaded as it came up asks at once).
+/// page that loaded as it came up asks at once); a page its own child served while starting (`listening`) waits for
+/// that start to end, up to `ANSWER_WITHIN`. `Duration::ZERO`: only now.
 pub fn answers_within(app: &AppHandle, _origin: &str, wait: Duration) -> bool {
-    let deadline = Instant::now() + wait;
+    let now = Instant::now();
+    let (deadline, starting_deadline) = (now + wait, now + ANSWER_WITHIN);
     loop {
+        let waits = Instant::now() < deadline || (!wait.is_zero() && listening(app) && Instant::now() < starting_deadline);
         match phase(app) {
             Phase::Running => return true,
-            Phase::Starting | Phase::Updating | Phase::Restarting if Instant::now() < deadline => {
-                std::thread::sleep(Duration::from_millis(100))
-            }
+            Phase::Starting | Phase::Updating | Phase::Restarting if waits => std::thread::sleep(Duration::from_millis(100)),
             _ => return false,
         }
     }
+}
+
+/// The server here's own child listens now (ADR 0060 §2): ready, or still starting, its pages served either way.
+pub fn listening(app: &AppHandle) -> bool {
+    runs(app) && state(app).listening
 }
 
 pub fn phase(app: &AppHandle) -> Phase {
@@ -1257,6 +1355,8 @@ pub struct Status {
     run: bool,
     owner: bool,
     phase: Phase,
+    /// Its own child listens: its pages load, ready or still starting (`phase` says which; ADR 0060 §2).
+    listening: bool,
     /// Its loopback address (a terminal install's too, from its `server.json`).
     url: Option<String>,
     /// The address the window on this computer opens: the app's own server's loopback one (ADR 0265 §5).
@@ -1385,11 +1485,12 @@ pub fn reach_health(f: ReachFacts) -> &'static str {
 }
 
 pub fn status(app: &AppHandle, welcome: bool) -> Status {
-    let (here, phase, back_to, reach_down, backup_problem, awake, erased, served, https_url) = {
+    let (here, phase, listening, back_to, reach_down, backup_problem, awake, erased, served, https_url) = {
         let inner = state(app);
         (
             inner.here.clone(),
             inner.phase,
+            inner.listening,
             inner.back_to.clone(),
             inner.reach_down,
             inner.backup_problem,
@@ -1436,6 +1537,7 @@ pub fn status(app: &AppHandle, welcome: bool) -> Status {
         run,
         owner: here.owner,
         phase,
+        listening: run && listening,
         url: port.map(loopback_url).or_else(|| ready.as_ref().and_then(|r| r["url"].as_str().map(str::to_string))),
         local_url: port.filter(|_| run).map(loopback_url),
         reach,
@@ -1559,7 +1661,28 @@ fn start_now(app: &AppHandle) -> Result<(), String> {
     let saved = state(app).here.updating_from.clone();
     let from = update_from_after(&copied, saved.as_deref(), &version, |v| folder.entry(v).is_file());
     set_update_from(app, from.clone());
-    spawn(app, if from.is_some() { Phase::Updating } else { Phase::Starting })
+    spawn(app, if from.is_some() { Phase::Updating } else { Phase::Starting })?;
+    prune_once_running(app, folder, copied, version);
+    Ok(())
+}
+
+/// The older copies go (`prune_copies`) once this start answers, so deleting them never holds it up; not at all when
+/// it doesn't (an update that goes back keeps what it goes back to either way).
+fn prune_once_running(app: &AppHandle, folder: Folder, copied: Copied, version: String) {
+    if copied == Copied::Same {
+        return;
+    }
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let deadline = Instant::now() + ANSWER_WITHIN;
+        while Instant::now() < deadline {
+            match phase(&app) {
+                Phase::Running => return prune_copies(&folder, &copied, &version),
+                Phase::Starting | Phase::Updating | Phase::Restarting => std::thread::sleep(Duration::from_secs(1)),
+                _ => return,
+            }
+        }
+    });
 }
 
 /// The version this start updates from: a new copy's previous one, or, when this version's copy was already in place,
@@ -1606,6 +1729,8 @@ fn spawn(app: &AppHandle, phase: Phase) -> Result<(), String> {
         inner.generation += 1;
         inner.pid = Some(child.id());
         inner.answered = false;
+        inner.listening = false;
+        inner.spawned_at = Some(Instant::now());
         inner.served = false;
         if inner.failed == 0 {
             inner.trying_since = Some(Instant::now());
@@ -1641,17 +1766,20 @@ fn watch(app: &AppHandle, mut child: Child, generation: u64, port: u16, folder: 
         }
         if !state(app).answered {
             // Its own answer only: whatever else holds the port answers health too.
-            if ready_pid(folder) == Some(pid) && healthy(port) {
+            let said = if ready_pid(folder) == Some(pid) { health(port) } else { Health::Other };
+            if said == Health::Ready {
                 {
                     let mut inner = state(app);
                     inner.answered = true;
+                    inner.listening = true;
                     inner.failed = 0;
                 }
+                note_since_spawn(app, "it answered");
                 set_update_from(app, None);
                 set_phase(app, Phase::Running);
                 keep_awake(app, pid);
                 crate::host_sync::trigger(app);
-                crate::cover::server_here_ready(app);
+                crate::cover::server_here_ready(app, generation);
                 let app = app.clone();
                 std::thread::spawn(move || {
                     sign_in_after_migration(&app);
@@ -1661,6 +1789,8 @@ fn watch(app: &AppHandle, mut child: Child, generation: u64, port: u16, folder: 
                 note(app, "it didn't answer within 3 minutes".into());
                 timed_out = true;
                 let _ = child.kill();
+            } else if said == Health::Starting {
+                now_listening(app, generation);
             }
         }
         std::thread::sleep(Duration::from_millis(if state(app).answered { 1000 } else { 300 }));
@@ -1673,6 +1803,7 @@ fn watch(app: &AppHandle, mut child: Child, generation: u64, port: u16, folder: 
     let (next, answered) = {
         let mut inner = state(app);
         inner.pid = None;
+        inner.listening = false;
         inner.phase = Some(Phase::Stopped);
         let answered = inner.answered;
         if !answered && !inner.on_purpose {
@@ -1738,6 +1869,9 @@ fn watch(app: &AppHandle, mut child: Child, generation: u64, port: u16, folder: 
             }
         }
         Next::GoBack { to } => {
+            // A page this version served while it started stays no longer: the cover says the start, and the window
+            // loads the version it goes back to once that one listens.
+            crate::cover::over_server_here(app);
             let from = app.package_info().version.to_string();
             let back = go_back(folder, &from, &to).map_err(|e| e.to_string());
             let here = {
@@ -1766,6 +1900,27 @@ fn watch(app: &AppHandle, mut child: Child, generation: u64, port: u16, folder: 
     }
 }
 
+/// Its own child listens while it starts (ADR 0060 §2): said once per start, and the window loads its pages now
+/// (`cover::server_here_listening`), its secrets still waiting for its health's 200.
+fn now_listening(app: &AppHandle, generation: u64) {
+    {
+        let mut inner = state(app);
+        if inner.listening || inner.generation != generation {
+            return;
+        }
+        inner.listening = true;
+    }
+    note_since_spawn(app, "it listens, still starting");
+    emit_status(app);
+    crate::cover::server_here_listening(app, generation);
+}
+
+/// A line of Copy details' timeline: `what`, and how long after the current child was started.
+fn note_since_spawn(app: &AppHandle, what: &str) {
+    let since = state(app).spawned_at.map_or(0.0, |at| at.elapsed().as_secs_f64());
+    note(app, format!("{what} {since:.1} s after it was started"));
+}
+
 /// The dump-and-restore upgrade across a Postgres major (ADR 0060 §2): the previous copy dumps, this one
 /// restores (the old database moves to `backups/`); then it starts.
 fn upgrade(app: &AppHandle, from: Option<&str>) -> Result<(), String> {
@@ -1773,6 +1928,8 @@ fn upgrade(app: &AppHandle, from: Option<&str>) -> Result<(), String> {
     let from = from.ok_or("no previous version to read the database with")?;
     let old = Launch { version: from.to_string(), ..launch.clone() };
     set_phase(app, Phase::Updating);
+    // Nothing answers while its database moves (minutes, for a large one): the cover says it is updating.
+    crate::cover::over_server_here(app);
     make_private_dir(&launch.folder.backups()).map_err(|e| e.to_string())?;
     let dump = launch.folder.backups().join(format!("upgrade-{from}-{}.sql", stamp()));
     let out = dump.to_string_lossy().into_owned();
@@ -2304,6 +2461,7 @@ fn install(app: &AppHandle, choice: &Choice) -> Result<(), String> {
     let first = prepare(&folder, choice.usage, free_port)
         .and_then(|_| install_version(&folder, &bundle, &version))
         .map_err(|e| fail("database", format!("setting up {}: {e}", folder.0.display())))?;
+    prune_copies(&folder, &first, &version);
     if first == Copied::First || !folder.db().is_dir() {
         if !folder.db().is_dir() {
             write_private(&folder.pending(), b"", true)
@@ -3925,10 +4083,56 @@ mod tests {
         assert_eq!(fs::read_to_string(folder.entry("0.6.0")).unwrap(), "one", "the previous copy stays");
         assert_eq!(fs::read_to_string(folder.backups().join("db-0.6.0/PG_VERSION")).unwrap(), "17");
         let three = fake_bundle(&root, "three");
-        install_version(&folder, &three, "0.8.0").unwrap();
+        let copied = install_version(&folder, &three, "0.8.0").unwrap();
+        assert!(folder.copy("0.6.0").exists(), "the older copies go only once the start doesn't wait on it");
+        prune_copies(&folder, &Copied::Same, "0.8.0");
+        assert!(folder.copy("0.6.0").exists(), "nothing goes for a copy that was already in place");
+        prune_copies(&folder, &copied, "0.8.0");
         assert!(!folder.copy("0.6.0").exists(), "only the current copy and the one before it stay");
-        assert!(folder.copy("0.7.0").exists());
+        assert!(folder.copy("0.7.0").exists() && folder.copy("0.8.0").exists());
         fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn a_tree_is_copied_whole_a_few_files_at_a_time() {
+        let root = temp("copy-tree");
+        let from = root.join("from");
+        for n in 0..40 {
+            let dir = from.join(format!("d{}", n % 5)).join("deeper");
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join(format!("f{n}.txt")), format!("file {n}")).unwrap();
+        }
+        fs::create_dir_all(from.join("empty")).unwrap();
+        copy_dir(&from, &root.join("to")).unwrap();
+        for n in 0..40 {
+            let file = root.join("to").join(format!("d{}", n % 5)).join("deeper").join(format!("f{n}.txt"));
+            assert_eq!(fs::read_to_string(&file).unwrap(), format!("file {n}"));
+        }
+        assert!(root.join("to/empty").is_dir(), "its folders too, empty ones included");
+        assert!(copy_dir(&root.join("missing"), &root.join("nowhere")).is_err(), "no source, no copy");
+        fs::create_dir_all(root.join("none")).unwrap();
+        copy_dir(&root.join("none"), &root.join("none-copy")).unwrap();
+        assert!(root.join("none-copy").is_dir());
+        // A file it can't copy fails the copy, whichever thread met it.
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(root.join("gone"), from.join("d0/broken")).unwrap();
+            assert!(copy_dir(&from, &root.join("again")).is_err());
+        }
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn a_start_s_health_tells_listening_from_ready() {
+        assert_eq!(health_of(Some((200, r#"{"status":"ok","database":"ok"}"#.into()))), Health::Ready);
+        let starting = r#"{"status":"starting","step":"migrations","error":{"code":"server_starting"}}"#;
+        assert_eq!(health_of(Some((503, starting.into()))), Health::Starting);
+        // Shutting down, its database gone, a proxy's page, or nothing: neither.
+        assert_eq!(health_of(Some((503, r#"{"status":"draining"}"#.into()))), Health::Other);
+        assert_eq!(health_of(Some((503, r#"{"status":"degraded"}"#.into()))), Health::Other);
+        assert_eq!(health_of(Some((503, "Service Unavailable".into()))), Health::Other);
+        assert_eq!(health_of(Some((404, starting.into()))), Health::Other);
+        assert_eq!(health_of(None), Health::Other);
     }
 
     #[test]

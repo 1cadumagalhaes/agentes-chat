@@ -26,6 +26,16 @@ export class ApiError extends Error {
 }
 
 /**
+ * The code of a server's 503 while it starts (apps/server http/starting.ts): a native server listens before its
+ * database is ready (ADR 0060 §2). Nothing ran, so the request may go again as it is, a write too.
+ */
+export const SERVER_STARTING = "server_starting";
+
+/** The server is still starting: back in a moment, never an error to show, nor a sign-out. */
+export const serverStarting = (error: unknown): error is ApiError =>
+  error instanceof ApiError && error.status === 503 && error.code === SERVER_STARTING;
+
+/**
  * A request that got no answer at all: `fetch` threw (no network, the address out of reach, the connection cut).
  * Still the `TypeError` that `fetch` throws, so what reads one as "no network" keeps working.
  */

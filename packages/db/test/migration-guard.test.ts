@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { sql } from "drizzle-orm";
-import { migrationsFolder } from "../src/client";
+import { migratePending, migrationsFolder } from "../src/client";
 import {
   appliedMigrations,
   assertMigrationsMatch,
@@ -41,6 +41,8 @@ test("a migrated test database matches this build; tampering is refused before m
     const files = knownMigrations(migrationsFolder);
     expect((await appliedMigrations(db)).length).toBe(files.length);
     await assertMigrationsMatch(db, migrationsFolder);
+    // Every one applied: a boot runs nothing more.
+    expect(await migratePending(db, migrationsFolder)).toBe(0);
 
     // A migration file changed after it was applied (here: the record of it).
     await db.execute(
@@ -49,6 +51,8 @@ test("a migrated test database matches this build; tampering is refused before m
     const changed = await assertMigrationsMatch(db, migrationsFolder).catch((e) => e);
     expect(changed).toBeInstanceOf(MigrationMismatchError);
     expect(String(changed.message)).toContain(files[3]?.tag ?? "");
+    // A boot refuses it the same, though nothing is pending.
+    await expect(migratePending(db, migrationsFolder)).rejects.toBeInstanceOf(MigrationMismatchError);
     await db.execute(
       sql`update drizzle.__drizzle_migrations set hash = ${files[3]?.hash ?? ""} where hash = 'changed'`,
     );

@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import { ApiError, NetworkError } from "../api/http";
+import { ApiError, NetworkError, serverStarting } from "../api/http";
 import type { AuthConfig, OrgStanding } from "../api/types";
 import { widgetWaitOf, widgetWaitText } from "../dashboards/lib";
 import { refusalText } from "./audience";
@@ -877,9 +877,14 @@ export function emailChangeRefusal(error: unknown): "address" | "code" | "wait" 
  */
 const UNREACHABLE = new Set([502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 527, 530]);
 
-/** No answer from the server itself, only from the proxy in front of it: it may be back in a moment. */
+/**
+ * No answer from the server itself, only from the proxy in front of it, or the server saying it is still starting
+ * (`serverStarting`, ADR 0060 §2): it may be back in a moment, and what waits for it (a message to send, the screen)
+ * waits.
+ */
 export const serverUnreachable = (error: unknown) =>
-  error instanceof ApiError && UNREACHABLE.has(error.status) && error.code === `http_${error.status}`;
+  (error instanceof ApiError && UNREACHABLE.has(error.status) && error.code === `http_${error.status}`) ||
+  serverStarting(error);
 
 /** Why the server refused a message of mine, kept on its failed row (`Message.sendFailure`). */
 export interface SendFailure {

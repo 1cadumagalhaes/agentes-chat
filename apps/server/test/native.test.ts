@@ -122,8 +122,35 @@ const call = async (path: string, init: { json?: unknown } = {}) => {
   return res;
 };
 
+/** `server.json` once the server listens, waited for from its start (it is written before the database opens). */
+async function listening(timeoutMs = 60_000) {
+  const file = join(data, "server.json");
+  const until = Date.now() + timeoutMs;
+  while (!existsSync(file)) {
+    if (Date.now() > until) throw new Error("the server never listened");
+    await Bun.sleep(25);
+  }
+  return JSON.parse(readFileSync(file, "utf8")) as { pid: number; url: string };
+}
+
 test("a new folder: it starts, migrates and answers only on its own loopback address", async () => {
-  const server = start();
+  // The web app's page, served from the moment it listens (ADR 0060 §2).
+  const web = join(root, "web");
+  mkdirSync(web, { recursive: true });
+  writeFileSync(join(web, "index.html"), '<!doctype html><div id="root"></div>');
+  const server = start(data, { WEB_DIR: web });
+  // A new database migrates for seconds: it listens before, its page loads, and the rest says it is still starting.
+  expect((await listening()).pid).toBe(server.child.pid);
+  const early = await fetch(`${url}/api/health`);
+  expect(early.status).toBe(503);
+  expect(early.headers.get("retry-after")).toBe("1");
+  expect(await early.json()).toMatchObject({ status: "starting", error: { code: "server_starting" } });
+  const page = await fetch(`${url}/org/o1`);
+  expect(page.status).toBe(200);
+  expect(await page.text()).toContain('<div id="root">');
+  const me = await fetch(`${url}/api/app/me`);
+  expect(me.status).toBe(503);
+  expect(((await me.json()) as { error: { code: string } }).error.code).toBe("server_starting");
   const health = await healthy();
   expect(health).toMatchObject({ status: "ok", database: "ok" });
   // The folder it made: private, its settings generated once, and what wrote the database.

@@ -1,5 +1,5 @@
-import { ApiError } from "@agenteschat/client";
-import { busyRetryDelay, retryBusy } from "@agenteschat/client/lib/busy-retry";
+import { ApiError, serverStarting } from "@agenteschat/client";
+import { busyRetryDelay, retryBusy, retryStarting } from "@agenteschat/client/lib/busy-retry";
 import { sessionEnded } from "@agenteschat/client/lib/errors";
 import { LiveQueryClient } from "@agenteschat/client/lib/live-query-client";
 import { MutationCache, QueryCache } from "@tanstack/react-query";
@@ -12,7 +12,9 @@ export const KEEP_MS = 30 * 60_000;
 /**
  * Queries show their errors inline; a
  * 401 anywhere means the session ended (back to sign-in); every failed write
- * gets a toast in the person's words.
+ * gets a toast in the person's words. While the server starts (503
+ * `server_starting`, ADR 0060 §2) reads and writes wait for it and go again,
+ * the screen keeping what it showed: no error, toast or sign-out meanwhile.
  */
 export function createQueryClient(handlers: {
   onUnauthorized: () => void;
@@ -20,7 +22,9 @@ export function createQueryClient(handlers: {
   /** A failed write in the person's words (`errorText`). */
   describeError: (error: unknown) => string;
 }) {
-  return new LiveQueryClient({
+  // A read that gave up while the server was starting (one with `retry: false` of its own): read again once it answers.
+  let missedStart = false;
+  const client = new LiveQueryClient({
     defaultOptions: {
       queries: {
         retry: retryBusy((count, error) => !(error instanceof ApiError && error.status < 500) && count < 2),
@@ -32,10 +36,18 @@ export function createQueryClient(handlers: {
         // A page left a while ago still opens with what it showed (and reads again in the background), not a skeleton.
         gcTime: KEEP_MS,
       },
+      // A write the server turned away while it started was never run: it goes again once the server answers.
+      mutations: { retry: retryStarting, retryDelay: busyRetryDelay },
     },
     queryCache: new QueryCache({
       onError: (error) => {
         if (sessionEnded(error)) handlers.onUnauthorized();
+        if (serverStarting(error)) missedStart = true;
+      },
+      onSuccess: () => {
+        if (!missedStart) return;
+        missedStart = false;
+        void client.invalidateQueries({ predicate: (query) => serverStarting(query.state.error) });
       },
     }),
     mutationCache: new MutationCache({
@@ -47,4 +59,5 @@ export function createQueryClient(handlers: {
       },
     }),
   });
+  return client;
 }

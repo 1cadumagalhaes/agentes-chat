@@ -19,7 +19,7 @@ import type {
   VaultOverview,
 } from "../vault/types";
 import type { HttpApi, OpenedWorkspace } from "./client";
-import { ApiError, createFileRequester, createRequester, enc, type TransportOptions } from "./http";
+import { ApiError, createFileRequester, createRequester, enc, serverStarting, type TransportOptions } from "./http";
 import type {
   AccountDeletionPlan,
   AccountLoginStart,
@@ -317,7 +317,10 @@ const othersQuery = (options?: { others?: boolean }) => (options?.others ? "?oth
 /** The most agents one `POST …/agent-setup` takes (the server's `SETUP_AGENTS_MAX`). */
 const SETUP_AGENTS_PER_CALL = 200;
 
-/** The server's health: 200 while it serves, 503 while it drains or its database is down. */
+/**
+ * The server's health: 200 while it serves, 503 while it drains or its database is down, and 503 `starting` while a
+ * native server starts (ADR 0060 §2).
+ */
 export const HEALTH_PATH = "/api/health";
 
 /** The list's query string (booleans as "true"; nothing for what isn't set). */
@@ -624,6 +627,8 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         try {
           return await request<Health>(HEALTH_PATH);
         } catch (error) {
+          // Still starting: asked again once it started, like every read, never taken for a Cloud server meanwhile.
+          if (serverStarting(error)) throw error;
           // 503 still carries the edition; anything else: assume Cloud.
           if (error instanceof ApiError) return { status: "degraded", version: "", edition: "cloud" };
           throw error;

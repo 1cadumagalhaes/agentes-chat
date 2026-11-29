@@ -3,7 +3,7 @@ import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 
 const HealthResponse = z
   .object({
-    status: z.enum(["ok", "degraded", "draining", "overloaded"]),
+    status: z.enum(["ok", "degraded", "draining", "overloaded", "starting"]),
     version: z.string().openapi({ example: "0.1.0" }),
     edition: z.enum(["selfhost", "cloud"]),
     database: z.enum(["ok", "unreachable"]),
@@ -17,7 +17,7 @@ const route = createRoute({
   tags: ["System"],
   summary: "Health check",
   description:
-    "Liveness and readiness probe. 200 when the database is reachable, 503 otherwise, and 503 (`draining`) once the server is shutting down. While the process turns new sockets and reads away (`LOAD_SHED_*`) the status is `overloaded`: still 200, or 503 with `?load=1` (a proxy's health check across several app processes).",
+    "Liveness and readiness probe. 200 when the database is reachable, 503 otherwise, and 503 (`draining`) once the server is shutting down. While the process turns new sockets and reads away (`LOAD_SHED_*`) the status is `overloaded`: still 200, or 503 with `?load=1` (a proxy's health check across several app processes). A native server (ADR 0060 §2) listens before its database is ready and answers 503 `starting` meanwhile, with the boot's `step`: ready is 200, never before.",
   request: {
     query: z.object({
       load: z.string().optional().openapi({
@@ -29,7 +29,7 @@ const route = createRoute({
   responses: {
     200: { description: "Healthy", content: { "application/json": { schema: HealthResponse } } },
     503: {
-      description: "Database unreachable, overloaded, or shutting down",
+      description: "Database unreachable, overloaded, shutting down, or still starting",
       content: { "application/json": { schema: HealthResponse } },
     },
   },

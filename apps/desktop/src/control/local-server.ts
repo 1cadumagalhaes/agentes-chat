@@ -20,6 +20,11 @@ export interface LocalServerStatus {
   /** Its owner's account exists. */
   owner: boolean;
   phase: LocalPhase;
+  /**
+   * Its own child listens: its pages load, ready or still starting (`phase` says which; ADR 0060 §2). The main window
+   * loads them while it starts, and the cover steps aside once they painted. Absent from an app without it.
+   */
+  listening?: boolean;
   /** Its loopback address (a terminal install's too). */
   url: string | null;
   /** The address the main window on this computer opens: the app's own server's loopback one (ADR 0265 §5). */
