@@ -70,7 +70,7 @@ describe("a take starts with its haptic and keeps the first words", () => {
 
   test("iOS lets the take's haptics through while it records (muted by default, and the audio library never asks)", () => {
     expect(src("lib/audio-mode.ts")).toContain("if (recording) allowFeedbackWhileRecording();");
-    expect(take()).toMatch(/allowFeedbackWhileRecording\(\);\s*recorder\.record\(\);/);
+    expect(take()).toMatch(/allowFeedbackWhileRecording\(\);\s*recorderNow\(\)\.record\(\);/);
     const swift = readFileSync(
       join(import.meta.dir, "../../modules/voice-session/ios/VoiceSessionModule.swift"),
       "utf8",
