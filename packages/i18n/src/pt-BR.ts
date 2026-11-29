@@ -2980,6 +2980,12 @@ export const ptBR = {
         undone: "Tudo voltou como estava.",
         undoFailed_one: "{{names}} não voltou como estava. Mude na página do agente.",
         undoFailed_other: "{{names}} não voltaram como estavam. Mude na página de cada um.",
+        onApi_one: "{{names}} agora pensa pela API: o plano que usava não é de quem responde agora.",
+        onApi_other: "{{names}} agora pensam pela API: os planos que usavam não são de quem responde agora.",
+        ownerUndone_one: "{{names}} voltou para quem respondia por ele.",
+        ownerUndone_other: "{{names}} voltaram para quem respondia por eles.",
+        undoPartial_one: "A IA de {{names}} não voltou como estava. Mude na página do agente.",
+        undoPartial_other: "A IA de {{names}} não voltou como estava. Mude na página de cada um.",
       },
     },
     chart: {

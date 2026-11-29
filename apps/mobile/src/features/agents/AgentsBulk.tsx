@@ -7,7 +7,14 @@ import {
   ownsAgentAs,
   roleOwnerValue,
 } from "@agenteschat/client/lib/agent-owner";
-import { type AgentsBulkResult, ownersBefore, sectorsBefore, splitByRight } from "@agenteschat/client/lib/agents-bulk";
+import {
+  type AgentsBulkResult,
+  ownerSaid,
+  ownersBack,
+  ownersBefore,
+  sectorsBefore,
+  splitByRight,
+} from "@agenteschat/client/lib/agents-bulk";
 import { managesAgent } from "@agenteschat/client/lib/audience";
 import { createContext, useContext } from "react";
 import { useTranslation } from "react-i18next";
@@ -93,13 +100,13 @@ export function AgentsBulkStrip({ picked, groups }: { picked: Agent[]; groups: A
           run(
             ids,
             () => bulk.mutateAsync({ type: "sector", changes: ids.map((agentId) => ({ agentId, groupId })) }),
-            (done) =>
+            ({ done }) =>
               t(groupId ? "team.list.bulk.movedTo" : "team.list.bulk.movedOut", {
                 count: done.length,
                 names: names(done),
                 sector: name,
               }),
-            (done) => bulk.mutateAsync({ type: "sector", changes: before.filter((b) => done.includes(b.agentId)) }),
+            ({ done }) => bulk.mutateAsync({ type: "sector", changes: before.filter((b) => done.includes(b.agentId)) }),
           );
         },
       });
@@ -143,11 +150,9 @@ export function AgentsBulkStrip({ picked, groups }: { picked: Agent[]; groups: A
           run(
             ids,
             () => bulk.mutateAsync({ type: "owner", changes: ids.map((agentId) => ({ agentId, ...patch })) }),
-            (done) =>
-              who
-                ? t("team.list.bulk.ownerSet", { count: done.length, names: names(done), owner: who })
-                : t("team.list.bulk.ownerNone", { count: done.length, names: names(done) }),
-            (done) => bulk.mutateAsync({ type: "owner", changes: before.filter((b) => done.includes(b.agentId)) }),
+            (r) => ownerSaid(t, r, who, names),
+            (r) => bulk.mutateAsync(ownersBack(before, r)),
+            (done) => t("team.list.bulk.ownerUndone", { count: done.length, names: names(done) }),
           );
         },
       });
@@ -193,13 +198,14 @@ function useRun() {
   return (
     ids: string[],
     run: () => Promise<AgentsBulkResult>,
-    text: (done: string[]) => string,
-    undo: (done: string[]) => Promise<AgentsBulkResult>,
+    text: (r: AgentsBulkResult) => string,
+    undo: (r: AgentsBulkResult) => Promise<AgentsBulkResult>,
+    undone?: (done: string[]) => string,
   ) => {
     if (ids.length === 0) return;
     void run().then(
       (r) => {
-        if (r.done.length > 0) toast({ title: text(r.done), action: said.undo(() => undo(r.done)) });
+        if (r.done.length > 0) toast({ title: text(r), action: said.undo(() => undo(r), undone) });
         if (r.failed.length > 0) said.failed(r.failed, r.error);
       },
       (e) => said.failed(ids, e),

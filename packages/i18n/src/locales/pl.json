@@ -3036,7 +3036,19 @@
         "undoFailed_one": "{{names}} nie wraca do poprzedniego stanu. Zmień to na stronie agenta.",
         "undoFailed_few": "{{names}} nie wracają do poprzedniego stanu. Zmień każdego na jego stronie.",
         "undoFailed_many": "{{names}} nie wracają do poprzedniego stanu. Zmień każdego na jego stronie.",
-        "undoFailed_other": "{{names}} nie wracają do poprzedniego stanu. Zmień każdego na jego stronie."
+        "undoFailed_other": "{{names}} nie wracają do poprzedniego stanu. Zmień każdego na jego stronie.",
+        "onApi_one": "{{names}} myśli teraz przez API: plan, którego używał, nie należy do nowej osoby odpowiedzialnej.",
+        "onApi_few": "{{names}} myślą teraz przez API: plany, których używały, nie należą do nowej osoby odpowiedzialnej.",
+        "onApi_many": "{{names}} myślą teraz przez API: plany, których używały, nie należą do nowej osoby odpowiedzialnej.",
+        "onApi_other": "{{names}} myślą teraz przez API: plany, których używały, nie należą do nowej osoby odpowiedzialnej.",
+        "ownerUndone_one": "{{names}} wraca do poprzedniej osoby odpowiedzialnej.",
+        "ownerUndone_few": "{{names}} wracają do poprzedniej osoby odpowiedzialnej.",
+        "ownerUndone_many": "{{names}} wracają do poprzedniej osoby odpowiedzialnej.",
+        "ownerUndone_other": "{{names}} wracają do poprzedniej osoby odpowiedzialnej.",
+        "undoPartial_one": "AI agenta {{names}} nie wraca do poprzedniego stanu. Zmień to na stronie agenta.",
+        "undoPartial_few": "AI agentów {{names}} nie wraca do poprzedniego stanu. Zmień to na stronie każdego z nich.",
+        "undoPartial_many": "AI agentów {{names}} nie wraca do poprzedniego stanu. Zmień to na stronie każdego z nich.",
+        "undoPartial_other": "AI agentów {{names}} nie wraca do poprzedniego stanu. Zmień to na stronie każdego z nich."
       }
     },
     "chart": {

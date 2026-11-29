@@ -25,7 +25,7 @@ import {
   setAgentBrain,
 } from "./brain-settings";
 import { planIsOwners } from "./brains/select";
-import type { BrainKind } from "./brains/types";
+import { type BrainKind, isComputerBrain } from "./brains/types";
 import { caches } from "./cache";
 import { ValidationError } from "./errors";
 import { defaultAccountLabel, listMachineAccounts, type MachineAccountView } from "./machine-accounts";
@@ -100,8 +100,15 @@ export interface SetupResult {
    */
   opensPlan?: true;
   /** Changed (not a preview): what it thought with before, as a setup that puts it back. */
-  before?: Omit<schema.AgentSetup, "autonomy"> & { speed?: BrainSpeed; autonomy?: CommandApproval };
+  before?: SetupBefore;
 }
+
+/** An agent's AI as a setup that puts it back (`setupBefore`). */
+export type SetupBefore = Omit<schema.AgentSetup, "autonomy"> & {
+  speed?: BrainSpeed;
+  onlyOwner?: true;
+  autonomy?: CommandApproval;
+};
 
 const nullableId = (v: unknown, what: string): string | null => {
   if (v === null || v === undefined || v === "") return null;
@@ -362,17 +369,34 @@ export async function applyAgentSetup(
 
 /**
  * An agent's AI as a setup that puts it back ("Desfazer" after a change to many agents): its speed with a computer
- * brain, and its Autonomia only when the change moved it (`autonomy`: what it was). Null when it could not be applied
- * again (a computer brain with no computer).
+ * brain and, where it answered its owner alone, "Atende outras pessoas" off (never on: that opens its owner's plan to
+ * others, only theirs to do), and its Autonomia only when the change moved it (`autonomy`: what it was). Null when it
+ * could not be applied again (a computer brain with no computer).
  */
-function setupBefore(t: Agent, autonomy: CommandApproval | null): SetupResult["before"] | null {
+function setupBefore(t: Agent, autonomy: CommandApproval | null): SetupBefore | null {
   const { autonomy: _, ...setup } = setupOfAgent(t);
   if (setup.brain !== "model" && !setup.machineId) return null;
+  const computer = setup.brain !== "model";
   return {
     ...setup,
-    ...(setup.brain !== "model" && isBrainSpeed(t.brainSpeed) ? { speed: t.brainSpeed } : {}),
+    ...(computer && isBrainSpeed(t.brainSpeed) ? { speed: t.brainSpeed } : {}),
+    ...(computer && !answersOthers(audienceOf(t), t.ownerUserId) ? { onlyOwner: true as const } : {}),
     ...(autonomy ? { autonomy } : {}),
   };
+}
+
+/**
+ * What a change of owner did to an agent's AI, as the setup that puts it back once its owner is back: a plan thinks
+ * only for its owner's agents (ADR 0059 §3), so a new owner sends it to the API, or makes it theirs alone on their own
+ * plan. Null where its AI stayed as it was.
+ */
+export function aiBeforeOwnerChange(before: Agent, after: Agent): SetupBefore | null {
+  if (!isComputerBrain(before.brain)) return null;
+  const same =
+    after.brain === before.brain &&
+    after.brainAccountId === before.brainAccountId &&
+    after.audienceMode === before.audienceMode;
+  return same ? null : setupBefore(before, null);
 }
 
 /** What the setup does to one agent, from what is known before any change; `setAgentBrain` decides again. */

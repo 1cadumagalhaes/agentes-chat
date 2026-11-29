@@ -4,6 +4,7 @@ import { and, eq, inArray, schema, sql } from "@agenteschat/db";
 import {
   ACCOUNT_OPENED_JOB,
   type AgentSetupInput,
+  aiBeforeOwnerChange,
   applyAgentSetup,
   createAgent,
   createSetupToolSource,
@@ -237,6 +238,48 @@ describe("Usar em outros agentes", () => {
     if (!autonomyOnly?.before) throw new Error("no before");
     await use(autonomyOnly.before, false);
     expect(await w.row(w.dev)).toMatchObject({ missionCommandApproval: "low_risk_auto" });
+  });
+
+  test("Desfazer puts back an agent that answered its owner alone as such, never opening it to others", async () => {
+    const w = await world();
+    const { fx, deps } = w;
+    const use = (setup: AgentSetupInput) =>
+      applyAgentSetup(deps, fx.owner.id, fx.org.id, { setup, agentIds: [w.theo], remember: false });
+    await use({ ...ANA_CLAUDE(w.mac), onlyOwner: true });
+    expect(await w.row(w.theo)).toMatchObject({ brain: "claude_code", audienceMode: "owner" });
+    const [opened] = await use({ ...ANA_CLAUDE(w.mac), onlyOwner: false });
+    expect((await w.row(w.theo)).audienceMode).not.toBe("owner");
+    expect(opened?.before).toMatchObject({ brain: "claude_code", onlyOwner: true });
+    if (!opened?.before) throw new Error("no before");
+    await use(opened.before);
+    expect(await w.row(w.theo)).toMatchObject({ audienceMode: "owner" });
+    // One that answered others goes back without the switch: opening a plan to others is its owner's to do.
+    await use({ ...ANA_CLAUDE(w.mac), onlyOwner: false });
+    const [open] = await use({ ...ANA_CLAUDE(w.mac), model: "sonnet" });
+    expect(open?.before).toMatchObject({ brain: "claude_code" });
+    expect(open?.before).not.toHaveProperty("onlyOwner");
+  });
+
+  test("a new owner sends an agent off a plan that isn't theirs; with its owner back, the AI from before puts it back", async () => {
+    const w = await world();
+    const { fx, deps, caio, bia } = w;
+    const zoe = await w.row(w.zoe);
+    const moved = await updateAgent(fx.db, caio.id, fx.org.id, w.zoe, { ownerUserId: caio.id });
+    expect(moved).toMatchObject({ brain: "model", brainAccountId: null });
+    const before = aiBeforeOwnerChange(zoe, moved);
+    expect(before).toMatchObject({ brain: "claude_code", machineId: w.mac, account: BIAS });
+    if (!before) throw new Error("no before");
+    // Its owner back: that change leaves its AI (the API) as it is, nothing more to put back.
+    const owned = await updateAgent(fx.db, caio.id, fx.org.id, w.zoe, { ownerUserId: bia.id });
+    expect(aiBeforeOwnerChange(moved, owned)).toBeNull();
+    const [back] = await plain(deps, caio.id, fx.org.id, { setup: before, agentIds: [w.zoe], remember: false });
+    expect(back?.status).toBe("applied");
+    expect(await w.row(w.zoe)).toMatchObject({ ownerUserId: bia.id, brain: "claude_code", brainAccountId: BIAS });
+    // An agent on the API keeps it with any owner: nothing to put back.
+    const dev = await w.row(w.dev);
+    expect(
+      aiBeforeOwnerChange(dev, await updateAgent(fx.db, caio.id, fx.org.id, w.dev, { ownerUserId: bia.id })),
+    ).toBeNull();
   });
 
   test("Velocidade goes to the agents picked, never into what new agents start with; left out, each keeps its own", async () => {

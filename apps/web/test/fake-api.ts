@@ -11,6 +11,7 @@ import type {
   AgentProposalCard,
   AgentQuestion,
   AgentSecret,
+  AgentSetup,
   AgentSetupResult,
   AgentStatus,
   AiStatus,
@@ -428,6 +429,11 @@ export interface FakeState {
   brainMachines?: BrainMachine[];
   /** `agents.newAgentSetup`: what a new agent starts thinking with; unset = none ("Automático"). */
   newAgentSetup?: NewAgentSetup | null;
+  /**
+   * `agents.update`, per agent: a new owner moves its AI (their plan isn't theirs), as the backend sends it to the API
+   * and says what it thought with before (`aiBefore`); once.
+   */
+  ownerMoves?: Record<string, AgentSetup>;
   /** `agents.applySetup`, per agent: what the setup does to it; unset = it takes it. */
   setupResults?: Record<string, Omit<AgentSetupResult, "agentId">>;
   /** `system.telemetry`: the usage report's switch; unset = I'm not the installation's owner (null). */
@@ -2913,6 +2919,13 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         Object.assign(agent, fields);
         // "Who can edit" (ADR 0085 addendum of 2026-11-17): the whole lists, after the owner it has now.
         if (editors) agent.editors = savedEditors(editors, agent.ownerUserId);
+        const aiBefore =
+          input.ownerUserId !== undefined || input.ownerRoleId !== undefined ? state.ownerMoves?.[agentId] : undefined;
+        if (aiBefore) {
+          delete state.ownerMoves?.[agentId];
+          agent.brain = { kind: "model", model: null };
+          return { ...agent, ...withRights(agent, true), aiBefore };
+        }
         return { ...agent, ...withRights(agent, true) };
       },
       confirmSetup: async (orgId, agentId, step) => {

@@ -3088,6 +3088,12 @@ export const en = {
         undone: "Everything is back as it was.",
         undoFailed_one: "{{names}} couldn't go back. Change it on its page.",
         undoFailed_other: "{{names}} couldn't go back. Change each one on its page.",
+        onApi_one: "{{names}} now thinks through the API: the plan it used isn't its new owner's.",
+        onApi_other: "{{names}} now think through the API: the plans they used aren't their new owner's.",
+        ownerUndone_one: "{{names}} is back with whoever answered for it.",
+        ownerUndone_other: "{{names}} are back with whoever answered for them.",
+        undoPartial_one: "{{names}}'s AI couldn't go back. Change it on its page.",
+        undoPartial_other: "The AI of {{names}} couldn't go back. Change each one on its page.",
       },
     },
     chart: {

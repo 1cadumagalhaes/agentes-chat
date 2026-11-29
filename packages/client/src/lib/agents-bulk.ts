@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import type { AgentGroup, AgentSetup, AgentSetupResult } from "../api/types";
 import { groupOf } from "./agent-groups";
 import type { AgentOwnerLike } from "./agent-owner";
@@ -28,7 +29,8 @@ export interface SetupChange {
 }
 
 export type AgentsBulkAction =
-  | { type: "owner"; changes: OwnerChange[] }
+  /** `setups` (a Desfazer): the AI each agent had before a new owner moved it, put back once its owner is. */
+  | { type: "owner"; changes: OwnerChange[]; setups?: SetupChange[] }
   | { type: "sector"; changes: SectorChange[] }
   /** Desfazer after "Mudar IA": each agent back on its own setup, what new agents start with left as it is. */
   | { type: "setups"; changes: SetupChange[] };
@@ -37,6 +39,12 @@ export type AgentsBulkAction =
 export interface AgentsBulkResult {
   done: string[];
   failed: string[];
+  /** A Desfazer: the ones back but for their AI (their owner or Autonomia came back, their AI couldn't). */
+  partial?: string[];
+  /** A new owner: the AI it moved, each agent's from before (`aiBefore`), for Desfazer. */
+  aiMoved?: SetupChange[];
+  /** A new owner: the ones it sent to the API, their plan not the new owner's. */
+  onApi?: string[];
   /** The first refusal, for its words. */
   error?: unknown;
 }
@@ -84,3 +92,49 @@ export function sameSetups(changes: readonly SetupChange[]): { setup: AgentSetup
 /** The owner patch an agent's PATCH takes: a role clears the person on the server, a person (or nobody) the role. */
 export const ownerInput = (c: OwnerChange) =>
   c.ownerRoleId ? { ownerRoleId: c.ownerRoleId } : { ownerUserId: c.ownerUserId };
+
+/**
+ * How the setups of a Desfazer went (`results`: what came back, absent where the call failed): its AI back, or not.
+ * One whose AI didn't come back is `partial` where something else did (`restBack`: its owner; or its Autonomia),
+ * else `failed`.
+ */
+export function setupsOutcome(
+  ids: readonly string[],
+  results: readonly AgentSetupResult[],
+  restBack: boolean,
+): { done: string[]; partial: string[]; failed: string[] } {
+  const by = new Map(results.map((r) => [r.agentId, r]));
+  const out = { done: [] as string[], partial: [] as string[], failed: [] as string[] };
+  for (const id of ids) {
+    const r = by.get(id);
+    if (r && r.status !== "skipped") out.done.push(id);
+    else if (restBack || r?.autonomy) out.partial.push(id);
+    else out.failed.push(id);
+  }
+  return out;
+}
+
+/**
+ * What a new owner did (`who`: their name, null for the admins), and the agents it sent to the API (their plan not the
+ * new owner's).
+ */
+export function ownerSaid(
+  t: TFunction,
+  r: AgentsBulkResult,
+  who: string | null | undefined,
+  names: (ids: string[]) => string,
+) {
+  const { done } = r;
+  const set = who
+    ? t("team.list.bulk.ownerSet", { count: done.length, names: names(done), owner: who })
+    : t("team.list.bulk.ownerNone", { count: done.length, names: names(done) });
+  const onApi = r.onApi ?? [];
+  return onApi.length > 0 ? `${set} ${t("team.list.bulk.onApi", { count: onApi.length, names: names(onApi) })}` : set;
+}
+
+/** Desfazer after a new owner: each agent it reached back on its owner, then on the AI the owner change moved. */
+export const ownersBack = (before: readonly OwnerChange[], r: AgentsBulkResult): AgentsBulkAction => ({
+  type: "owner",
+  changes: before.filter((b) => r.done.includes(b.agentId)),
+  setups: r.aiMoved ?? [],
+});

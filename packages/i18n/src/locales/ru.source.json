@@ -7063,6 +7063,24 @@
       "other": "{{names}} couldn't go back. Change each one on its page."
     }
   },
+  "team.list.bulk.onApi": {
+    "value": {
+      "one": "{{names}} now thinks through the API: the plan it used isn't its new owner's.",
+      "other": "{{names}} now think through the API: the plans they used aren't their new owner's."
+    }
+  },
+  "team.list.bulk.ownerUndone": {
+    "value": {
+      "one": "{{names}} is back with whoever answered for it.",
+      "other": "{{names}} are back with whoever answered for them."
+    }
+  },
+  "team.list.bulk.undoPartial": {
+    "value": {
+      "one": "{{names}}'s AI couldn't go back. Change it on its page.",
+      "other": "The AI of {{names}} couldn't go back. Change each one on its page."
+    }
+  },
   "team.chart.byLabel": {
     "value": "Org chart by"
   },

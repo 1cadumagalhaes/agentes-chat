@@ -2,7 +2,14 @@ import type { AgentGroup, TeamAgent } from "@agenteschat/client";
 import { useAgentsBulk } from "@agenteschat/client";
 import { groupOf, NO_GROUP } from "@agenteschat/client/lib/agent-groups";
 import { ownerPatchOf, ownerValueOf } from "@agenteschat/client/lib/agent-owner";
-import { type AgentsBulkResult, ownersBefore, sectorsBefore, splitByRight } from "@agenteschat/client/lib/agents-bulk";
+import {
+  type AgentsBulkResult,
+  ownerSaid,
+  ownersBack,
+  ownersBefore,
+  sectorsBefore,
+  splitByRight,
+} from "@agenteschat/client/lib/agents-bulk";
 import { managesAgent } from "@agenteschat/client/lib/audience";
 import { AUTO } from "@agenteschat/client/lib/providers";
 import { Button, Dialog, DialogBody, DialogFooter, Field, Locked, Select, SettingNote } from "@agenteschat/ui";
@@ -160,14 +167,15 @@ function useRun(onClose: () => void) {
   return (
     ids: string[],
     run: () => Promise<AgentsBulkResult>,
-    said: (done: string[]) => string,
-    undo: (done: string[]) => Promise<AgentsBulkResult>,
+    said: (r: AgentsBulkResult) => string,
+    undo: (r: AgentsBulkResult) => Promise<AgentsBulkResult>,
+    undone?: (done: string[]) => string,
   ) => {
     if (ids.length === 0) return onClose();
     void run().then(
       (r) => {
         onClose();
-        if (r.done.length > 0) toast(said(r.done), () => undo(r.done));
+        if (r.done.length > 0) toast(said(r), () => undo(r), undone);
         if (r.failed.length > 0) toast.failed(r.failed, r.error);
       },
       (e) => toast.failed(ids, e),
@@ -202,13 +210,13 @@ function SectorDialog({
     run(
       ids,
       () => bulk.mutateAsync({ type: "sector", changes: ids.map((agentId) => ({ agentId, groupId })) }),
-      (done) =>
+      ({ done }) =>
         t(groupId ? "team.list.bulk.movedTo" : "team.list.bulk.movedOut", {
           count: done.length,
           names: toast.names(done),
           sector: name,
         }),
-      (done) => bulk.mutateAsync({ type: "sector", changes: before.filter((b) => done.includes(b.agentId)) }),
+      ({ done }) => bulk.mutateAsync({ type: "sector", changes: before.filter((b) => done.includes(b.agentId)) }),
     );
   };
   return (
@@ -259,11 +267,9 @@ function OwnerDialog({ picked, names, onClose }: { picked: TeamAgent[]; names: s
     run(
       ids,
       () => bulk.mutateAsync({ type: "owner", changes: ids.map((agentId) => ({ agentId, ...patch })) }),
-      (done) =>
-        who
-          ? t("team.list.bulk.ownerSet", { count: done.length, names: toast.names(done), owner: who })
-          : t("team.list.bulk.ownerNone", { count: done.length, names: toast.names(done) }),
-      (done) => bulk.mutateAsync({ type: "owner", changes: before.filter((b) => done.includes(b.agentId)) }),
+      (r) => ownerSaid(t, r, who, toast.names),
+      (r) => bulk.mutateAsync(ownersBack(before, r)),
+      (done) => t("team.list.bulk.ownerUndone", { count: done.length, names: toast.names(done) }),
     );
   };
   return (

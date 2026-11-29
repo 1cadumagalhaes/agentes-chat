@@ -18,7 +18,14 @@ import {
 } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { moveInGroups } from "../lib/agent-groups";
-import { type AgentsBulkAction, type AgentsBulkResult, ownerInput, sameSetups } from "../lib/agents-bulk";
+import {
+  type AgentsBulkAction,
+  type AgentsBulkResult,
+  ownerInput,
+  type SetupChange,
+  sameSetups,
+  setupsOutcome,
+} from "../lib/agents-bulk";
 import { type LevelsBefore, levelsBefore } from "../lib/approvals-level";
 import { artifactRefs } from "../lib/artifacts";
 import { planMoveTargets } from "../lib/billing";
@@ -1954,30 +1961,50 @@ export function useAgentsBulk(orgId: string) {
   });
   return useMutation({
     mutationFn: async (action: AgentsBulkAction): Promise<AgentsBulkResult> => {
+      // Each agent back on its own setup, what new agents start with left as it is.
+      const putBack = async (changes: readonly SetupChange[]) => {
+        const all = await Promise.allSettled(
+          sameSetups(changes).map((b) =>
+            api.agents.applySetup(orgId, { setup: b.setup, agentIds: b.agentIds, remember: false }),
+          ),
+        );
+        return { results: all.flatMap((r) => (r.status === "fulfilled" ? r.value : [])), error: firstRefusal(all) };
+      };
       if (action.type === "owner") {
+        const ids = action.changes.map((c) => c.agentId);
         const all = await Promise.allSettled(
           action.changes.map((c) => api.agents.update(orgId, c.agentId, ownerInput(c))),
         );
-        return settled(
-          action.changes.map((c) => c.agentId),
-          all,
+        const result = settled(ids, all);
+        const saved = all.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+        const aiMoved = saved.flatMap((a) => (a.aiBefore ? [{ agentId: a.id, setup: a.aiBefore }] : []));
+        const onApi = aiMoved.flatMap((m) =>
+          saved.find((a) => a.id === m.agentId)?.brain?.kind === "model" ? [m.agentId] : [],
         );
+        const setups = (action.setups ?? []).filter((s) => result.done.includes(s.agentId));
+        if (setups.length === 0) return { ...result, aiMoved, onApi };
+        const back = await putBack(setups);
+        const ai = setupsOutcome(
+          setups.map((s) => s.agentId),
+          back.results,
+          true,
+        );
+        return {
+          ...result,
+          done: result.done.filter((id) => !ai.partial.includes(id)),
+          partial: ai.partial,
+          error: result.error ?? back.error,
+        };
       }
       if (action.type === "setups") {
-        const batches = sameSetups(action.changes);
-        const all = await Promise.allSettled(
-          batches.map((b) => api.agents.applySetup(orgId, { setup: b.setup, agentIds: b.agentIds, remember: false })),
-        );
-        const back = new Set(
-          all
-            .flatMap((r) => (r.status === "fulfilled" ? r.value : []))
-            .flatMap((r) => (r.status === "skipped" ? [] : [r.agentId])),
-        );
-        const ids = action.changes.map((c) => c.agentId);
+        const back = await putBack(action.changes);
         return {
-          done: ids.filter((id) => back.has(id)),
-          failed: ids.filter((id) => !back.has(id)),
-          error: firstRefusal(all),
+          ...setupsOutcome(
+            action.changes.map((c) => c.agentId),
+            back.results,
+            false,
+          ),
+          error: back.error,
         };
       }
       const done: string[] = [];

@@ -1,5 +1,14 @@
 import { expect, test } from "bun:test";
-import { ownerInput, sameSetups, sectorsBefore, setupsBefore } from "../src/lib/agents-bulk";
+import type { TFunction } from "i18next";
+import {
+  ownerInput,
+  ownerSaid,
+  ownersBack,
+  sameSetups,
+  sectorsBefore,
+  setupsBefore,
+  setupsOutcome,
+} from "../src/lib/agents-bulk";
 
 test("sectors before: each agent's sector and place, lowest places first so each lands where it was", () => {
   const groups = [
@@ -42,4 +51,46 @@ test("an owner goes as a role or as a person (nobody: null), never both", () => 
   expect(ownerInput({ agentId: "a", ownerUserId: null, ownerRoleId: "r1" })).toEqual({ ownerRoleId: "r1" });
   expect(ownerInput({ agentId: "a", ownerUserId: "u1", ownerRoleId: null })).toEqual({ ownerUserId: "u1" });
   expect(ownerInput({ agentId: "a", ownerUserId: null, ownerRoleId: null })).toEqual({ ownerUserId: null });
+});
+
+test("Desfazer after Mudar IA: one whose Autonomia came back but not its AI is partly back, not failed", () => {
+  const out = setupsOutcome(
+    ["a", "b", "c", "d"],
+    [
+      { agentId: "a", status: "applied" },
+      { agentId: "b", status: "skipped", reason: "account_owner", autonomy: { from: "never", to: "always" } },
+      { agentId: "c", status: "skipped", reason: "account_owner" },
+      // "d": its call failed.
+    ],
+    false,
+  );
+  expect(out).toEqual({ done: ["a"], partial: ["b"], failed: ["c", "d"] });
+});
+
+test("Desfazer after a new owner: the owner back, then the AI it moved; an AI that can't come back is partly back", () => {
+  const plan = { brain: "claude_code" as const, model: null, machineId: "m1", account: "x" };
+  const before = [
+    { agentId: "a", ownerUserId: "u1", ownerRoleId: null },
+    { agentId: "b", ownerUserId: "u2", ownerRoleId: null },
+    { agentId: "c", ownerUserId: "u1", ownerRoleId: null },
+  ];
+  expect(ownersBack(before, { done: ["a", "b"], failed: ["c"], aiMoved: [{ agentId: "b", setup: plan }] })).toEqual({
+    type: "owner",
+    changes: before.slice(0, 2),
+    setups: [{ agentId: "b", setup: plan }],
+  });
+  expect(setupsOutcome(["b"], [{ agentId: "b", status: "skipped", reason: "account_owner" }], true)).toEqual({
+    done: [],
+    partial: ["b"],
+    failed: [],
+  });
+});
+
+test("a new owner's toast names the agents it sent to the API", () => {
+  const t = ((key: string, o: { names: string; owner?: string }) => `${key}:${o.owner ?? ""}:${o.names}`) as TFunction;
+  const names = (ids: string[]) => ids.join("+");
+  expect(ownerSaid(t, { done: ["a", "b"], failed: [] }, "Ana", names)).toBe("team.list.bulk.ownerSet:Ana:a+b");
+  expect(ownerSaid(t, { done: ["a", "b"], failed: [], onApi: ["b"] }, null, names)).toBe(
+    "team.list.bulk.ownerNone::a+b team.list.bulk.onApi::b",
+  );
 });

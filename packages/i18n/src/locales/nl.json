@@ -2843,7 +2843,13 @@
         "failed_other": "{{names}} zijn niet gewijzigd. Probeer het opnieuw.",
         "undone": "Alles is weer zoals het was.",
         "undoFailed_one": "{{names}} kon niet terug. Wijzig het op de eigen pagina.",
-        "undoFailed_other": "{{names}} konden niet terug. Wijzig elk op de eigen pagina."
+        "undoFailed_other": "{{names}} konden niet terug. Wijzig elk op de eigen pagina.",
+        "onApi_one": "{{names}} denkt nu via de API: het abonnement dat het gebruikte is niet van de nieuwe eigenaar.",
+        "onApi_other": "{{names}} denken nu via de API: de abonnementen die ze gebruikten zijn niet van de nieuwe eigenaar.",
+        "ownerUndone_one": "{{names}} is terug bij de vorige eigenaar.",
+        "ownerUndone_other": "{{names}} zijn terug bij de vorige eigenaar.",
+        "undoPartial_one": "De AI van {{names}} kon niet terug. Wijzig die op de eigen pagina.",
+        "undoPartial_other": "De AI van {{names}} kon niet terug. Wijzig die op de pagina van elk."
       }
     },
     "chart": {

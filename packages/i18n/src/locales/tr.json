@@ -2838,7 +2838,13 @@
         "failed_other": "{{names}} değişmedi. Tekrar dene.",
         "undone": "Her şey eski haline döndü.",
         "undoFailed_one": "{{names}} eski haline dönemedi. Sayfasından değiştir.",
-        "undoFailed_other": "{{names}} eski haline dönemedi. Her birini kendi sayfasından değiştir."
+        "undoFailed_other": "{{names}} eski haline dönemedi. Her birini kendi sayfasından değiştir.",
+        "onApi_one": "{{names}} artık API ile düşünüyor: kullandığı plan yeni sorumlusunun değil.",
+        "onApi_other": "{{names}} artık API ile düşünüyor: kullandıkları planlar yeni sorumlularının değil.",
+        "ownerUndone_one": "{{names}} önceki sorumlusuna döndü.",
+        "ownerUndone_other": "{{names}} önceki sorumlularına döndü.",
+        "undoPartial_one": "{{names}} adlı ajanın yapay zekası eski haline dönemedi. Ajanın sayfasından değiştir.",
+        "undoPartial_other": "{{names}} ajanlarının yapay zekası eski haline dönemedi. Her birini kendi sayfasından değiştir."
       }
     },
     "chart": {

@@ -2942,7 +2942,16 @@
         "undone": "Tout est revenu comme avant.",
         "undoFailed_one": "{{names}} n'a pas pu revenir comme avant. Changez-le sur sa page.",
         "undoFailed_many": "{{names}} n'ont pas pu revenir comme avant. Changez chacun sur sa page.",
-        "undoFailed_other": "{{names}} n'ont pas pu revenir comme avant. Changez chacun sur sa page."
+        "undoFailed_other": "{{names}} n'ont pas pu revenir comme avant. Changez chacun sur sa page.",
+        "onApi_one": "{{names}} pense maintenant via l'API : l'abonnement qu'il utilisait n'est pas à son nouveau responsable.",
+        "onApi_many": "{{names}} pensent maintenant via l'API : les abonnements qu'ils utilisaient ne sont pas à leur nouveau responsable.",
+        "onApi_other": "{{names}} pensent maintenant via l'API : les abonnements qu'ils utilisaient ne sont pas à leur nouveau responsable.",
+        "ownerUndone_one": "{{names}} est revenu à son ancien responsable.",
+        "ownerUndone_many": "{{names}} sont revenus à leur ancien responsable.",
+        "ownerUndone_other": "{{names}} sont revenus à leur ancien responsable.",
+        "undoPartial_one": "L'IA de {{names}} n'a pas pu revenir comme avant. Changez-la sur sa page.",
+        "undoPartial_many": "L'IA de {{names}} n'a pas pu revenir comme avant. Changez-la sur la page de chacun.",
+        "undoPartial_other": "L'IA de {{names}} n'a pas pu revenir comme avant. Changez-la sur la page de chacun."
       }
     },
     "chart": {

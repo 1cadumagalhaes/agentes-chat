@@ -22,7 +22,7 @@ export function useBulkToast() {
       ids.map((id) => dir.agentById.get(id)?.name ?? ""),
       SHOWN_NAMES,
     );
-  const failed = (ids: readonly string[], error: unknown, key: "failed" | "undoFailed") =>
+  const failed = (ids: readonly string[], error: unknown, key: "failed" | "undoFailed" | "undoPartial") =>
     toast({
       title: t(`team.list.bulk.${key}`, { count: ids.length, names: names(ids) }),
       ...(error ? { subtitle: errorText(t, error, i18n.language) } : {}),
@@ -31,14 +31,20 @@ export function useBulkToast() {
   return {
     names,
     failed: (ids: readonly string[], error: unknown) => failed(ids, error, "failed"),
-    undo: (run: () => Promise<AgentsBulkResult>) => ({
+    /** `undone`: what it says when every agent came back (default: all as it was). */
+    undo: (
+      run: () => Promise<AgentsBulkResult>,
+      undone: (done: string[]) => string = () => t("team.list.bulk.undone"),
+    ) => ({
       label: t("agentGroups.undo"),
       onPress: () =>
         void run().then(
-          (r) =>
-            r.failed.length > 0
-              ? failed(r.failed, r.error, "undoFailed")
-              : toast({ title: t("team.list.bulk.undone"), icon: "undo" }),
+          (r) => {
+            const partial = r.partial ?? [];
+            if (r.failed.length > 0) failed(r.failed, r.error, "undoFailed");
+            if (partial.length > 0) failed(partial, undefined, "undoPartial");
+            if (r.failed.length === 0 && partial.length === 0) toast({ title: undone(r.done), icon: "undo" });
+          },
           (e) => toast({ title: errorText(t, e, i18n.language), icon: "x" }),
         ),
     }),

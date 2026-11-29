@@ -702,3 +702,25 @@ test("the team's right hand: `mine` is every member's own by default, `workspace
   expect(workspaceAi.status).toBe(200);
   expect(await workspaceAi.json()).toMatchObject({ scope: "workspace" });
 });
+
+test("a new owner who doesn't own the agent's plan: the PATCH says what it thought with before (aiBefore), for Desfazer", async () => {
+  const { api, agentId } = await workspace();
+  const mac = await pairMac(api);
+  const [bia] = await t.db
+    .select({ id: schema.users.id })
+    .from(schema.users)
+    .where(eq(schema.users.email, "bia@example.com"));
+  // On the computer's own sign-in: the plan of whoever connected it, the owner.
+  await t.db
+    .update(schema.agents)
+    .set({ machineId: mac.machineId, brain: "claude_code" })
+    .where(eq(schema.agents.id, agentId));
+  const edit = async (json: Record<string, unknown>) =>
+    (await (await api(`/agents/${agentId}`, { method: "PATCH", json })).json()) as Record<string, unknown>;
+  const moved = await edit({ ownerUserId: bia?.id });
+  expect(moved.aiBefore).toMatchObject({ brain: "claude_code", machineId: mac.machineId, account: null });
+  expect(moved.brain).toMatchObject({ kind: "model" });
+  // On the API, with any owner: nothing to put back.
+  expect(await edit({ name: "Nova" })).not.toHaveProperty("aiBefore");
+  expect(await edit({ ownerUserId: null })).not.toHaveProperty("aiBefore");
+});

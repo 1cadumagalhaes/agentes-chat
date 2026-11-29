@@ -2846,7 +2846,13 @@
         "failed_other": "{{names}} haben sich nicht geändert. Versuch es noch einmal.",
         "undone": "Alles ist wieder wie vorher.",
         "undoFailed_one": "{{names}} konnte nicht zurückgesetzt werden. Ändere es auf seiner Seite.",
-        "undoFailed_other": "{{names}} konnten nicht zurückgesetzt werden. Ändere jeden auf seiner Seite."
+        "undoFailed_other": "{{names}} konnten nicht zurückgesetzt werden. Ändere jeden auf seiner Seite.",
+        "onApi_one": "{{names}} denkt jetzt über die API: Das Abo, das es nutzte, gehört nicht seinem neuen Inhaber.",
+        "onApi_other": "{{names}} denken jetzt über die API: Die Abos, die sie nutzten, gehören nicht ihrem neuen Inhaber.",
+        "ownerUndone_one": "{{names}} ist wieder beim vorherigen Inhaber.",
+        "ownerUndone_other": "{{names}} sind wieder beim vorherigen Inhaber.",
+        "undoPartial_one": "Die KI von {{names}} konnte nicht zurückgesetzt werden. Ändere sie auf seiner Seite.",
+        "undoPartial_other": "Die KI von {{names}} konnte nicht zurückgesetzt werden. Ändere sie auf der Seite jedes Agenten."
       }
     },
     "chart": {

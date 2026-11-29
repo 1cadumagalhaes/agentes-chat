@@ -24,14 +24,19 @@ export function useUndoToast() {
       ids.map((id) => dir.agentById.get(id)?.name ?? ""),
       SHOWN_NAMES,
     );
-  const failed = (ids: readonly string[], error: unknown, key: "failed" | "undoFailed") =>
+  const failed = (ids: readonly string[], error: unknown, key: "failed" | "undoFailed" | "undoPartial") =>
     toast.show(
       t(`team.list.bulk.${key}`, { count: ids.length, names: names(ids) }),
       "error",
       undefined,
       error ? errorText(t, error, i18n.language) : undefined,
     );
-  const show = (text: string, undo: (() => Promise<AgentsBulkResult>) | null) =>
+  /** `undone`: what Desfazer says when every agent came back (default: all as it was). */
+  const show = (
+    text: string,
+    undo: (() => Promise<AgentsBulkResult>) | null,
+    undone: (done: string[]) => string = () => t("team.list.bulk.undone"),
+  ) =>
     toast.show(
       text,
       "success",
@@ -40,10 +45,12 @@ export function useUndoToast() {
             label: t("agentGroups.undo"),
             run: () =>
               void undo().then(
-                (r) =>
-                  r.failed.length > 0
-                    ? failed(r.failed, r.error, "undoFailed")
-                    : toast.show(t("team.list.bulk.undone")),
+                (r) => {
+                  const partial = r.partial ?? [];
+                  if (r.failed.length > 0) failed(r.failed, r.error, "undoFailed");
+                  if (partial.length > 0) failed(partial, undefined, "undoPartial");
+                  if (r.failed.length === 0 && partial.length === 0) toast.show(undone(r.done));
+                },
                 (e) => toast.show(errorText(t, e, i18n.language), "error"),
               ),
           }

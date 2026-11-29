@@ -2742,7 +2742,10 @@
         "ownerNone_other": "Admin sekarang bertanggung jawab atas {{names}}.",
         "failed_other": "{{names}} tidak berubah. Coba lagi.",
         "undone": "Semua kembali seperti semula.",
-        "undoFailed_other": "{{names}} tidak bisa kembali. Ubah di halaman masing-masing."
+        "undoFailed_other": "{{names}} tidak bisa kembali. Ubah di halaman masing-masing.",
+        "onApi_other": "{{names}} sekarang berpikir lewat API: paket yang dipakai bukan milik penanggung jawab barunya.",
+        "ownerUndone_other": "{{names}} kembali ke penanggung jawab sebelumnya.",
+        "undoPartial_other": "AI {{names}} tidak bisa kembali. Ubah di halaman masing-masing."
       }
     },
     "chart": {

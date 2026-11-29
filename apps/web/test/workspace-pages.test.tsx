@@ -767,6 +767,35 @@ describe("Equipe (ADR 0148)", () => {
         [ATLAS_ID, { ownerUserId: "u-joao" }],
       ]);
       expect(state.agents.filter((a) => a.id !== BENTO).map((a) => a.ownerUserId)).toEqual(["u-joao", "u-joao"]);
+      expect(toast().some((t) => t.includes("Ada e Atlas voltaram para quem respondia por eles."))).toBe(true);
+    });
+
+    test("Mudar responsável off Ada's plan: the toast says she thinks through the API; Desfazer tries her plan and says it didn't come back", async () => {
+      const state = picking();
+      const plan = { brain: "claude_code" as const, model: null, machineId: "m-mac", account: "acc-ana", effort: null };
+      state.ownerMoves = { [ADA_ID]: plan };
+      state.setupResults = { [ADA_ID]: { status: "skipped", reason: "account_owner" } };
+      await go("team", state);
+      await pick("Ada");
+      await pick("Atlas");
+      await click(within(bar()).getByRole("button", { name: "Mudar responsável" }));
+      await settle(2);
+      await click(within(dialog()).getByRole("button", { name: "Aplicar a 2 agentes" }));
+      await settle(4);
+      expect(toast()).toEqual([
+        expect.stringContaining(
+          "Walter agora responde por Ada e Atlas. Ada agora pensa pela API: o plano que usava não é de quem responde agora.",
+        ),
+      ]);
+      await undo();
+      expect(state.calls.filter((c) => c.method === "agents.applySetup").map((c) => c.args[1])).toEqual([
+        { setup: plan, agentIds: [ADA_ID], remember: false },
+      ]);
+      expect(state.agents.filter((a) => a.id !== BENTO).map((a) => a.ownerUserId)).toEqual(["u-joao", "u-joao"]);
+      expect(toast().some((t) => t.includes("A IA de Ada não voltou como estava. Mude na página do agente."))).toBe(
+        true,
+      );
+      expect(toast().some((t) => t.includes("voltaram para quem respondia"))).toBe(false);
     });
 
     test("Mudar IA lists the agents picked alone; Desfazer puts each on its own AI without changing what new agents start with", async () => {

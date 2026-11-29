@@ -2936,7 +2936,16 @@
         "undone": "Todo volvió a como estaba.",
         "undoFailed_one": "{{names}} no volvió a como estaba. Cámbialo en su página.",
         "undoFailed_many": "{{names}} no volvieron a como estaban. Cambia cada uno en su página.",
-        "undoFailed_other": "{{names}} no volvieron a como estaban. Cambia cada uno en su página."
+        "undoFailed_other": "{{names}} no volvieron a como estaban. Cambia cada uno en su página.",
+        "onApi_one": "{{names}} ahora piensa con la API: el plan que usaba no es de quien responde ahora.",
+        "onApi_many": "{{names}} ahora piensan con la API: los planes que usaban no son de quien responde ahora.",
+        "onApi_other": "{{names}} ahora piensan con la API: los planes que usaban no son de quien responde ahora.",
+        "ownerUndone_one": "{{names}} volvió con quien respondía por él.",
+        "ownerUndone_many": "{{names}} volvieron con quien respondía por ellos.",
+        "ownerUndone_other": "{{names}} volvieron con quien respondía por ellos.",
+        "undoPartial_one": "La IA de {{names}} no volvió a como estaba. Cámbiala en la página del agente.",
+        "undoPartial_many": "La IA de {{names}} no volvió a como estaba. Cámbiala en la página de cada uno.",
+        "undoPartial_other": "La IA de {{names}} no volvió a como estaba. Cámbiala en la página de cada uno."
       }
     },
     "chart": {

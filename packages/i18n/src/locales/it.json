@@ -2936,7 +2936,16 @@
         "undone": "Tutto è tornato com'era.",
         "undoFailed_one": "{{names}} non è tornato com'era. Cambialo nella sua pagina.",
         "undoFailed_many": "{{names}} non sono tornati com'erano. Cambia ciascuno nella sua pagina.",
-        "undoFailed_other": "{{names}} non sono tornati com'erano. Cambia ciascuno nella sua pagina."
+        "undoFailed_other": "{{names}} non sono tornati com'erano. Cambia ciascuno nella sua pagina.",
+        "onApi_one": "{{names}} ora pensa tramite l'API: il piano che usava non è del suo nuovo responsabile.",
+        "onApi_many": "{{names}} ora pensano tramite l'API: i piani che usavano non sono del loro nuovo responsabile.",
+        "onApi_other": "{{names}} ora pensano tramite l'API: i piani che usavano non sono del loro nuovo responsabile.",
+        "ownerUndone_one": "{{names}} è tornato al responsabile di prima.",
+        "ownerUndone_many": "{{names}} sono tornati al responsabile di prima.",
+        "ownerUndone_other": "{{names}} sono tornati al responsabile di prima.",
+        "undoPartial_one": "L'IA di {{names}} non è tornata com'era. Cambiala nella sua pagina.",
+        "undoPartial_many": "L'IA di {{names}} non è tornata com'era. Cambiala nella pagina di ciascuno.",
+        "undoPartial_other": "L'IA di {{names}} non è tornata com'era. Cambiala nella pagina di ciascuno."
       }
     },
     "chart": {
