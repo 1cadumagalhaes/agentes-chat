@@ -8,7 +8,7 @@ import { markInView, markLaunchedAt } from "@/lib/perf";
  */
 let launched = false;
 /**
- * Whether the app is in view: the splash opened its window onto it (`LaunchSplash`'s dive) or left. Conversas plays
+ * Whether the app is in view: the splash began to fade over it (`LaunchSplash`) or left. Conversas plays
  * its arrival from here, so the window shows it arriving, not waiting hidden.
  */
 let revealed = false;

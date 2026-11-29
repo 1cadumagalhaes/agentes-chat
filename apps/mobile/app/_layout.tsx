@@ -1,8 +1,6 @@
 import { keys, type Me, meQuery, useApi, useAuthConfig } from "@agenteschat/client";
 import { ErrorBoundary } from "@agenteschat/client/lib/error-boundary";
 import { joinInstead } from "@agenteschat/client/lib/guards";
-import { serverHost } from "@agenteschat/client/lib/server";
-import { skyHourOf } from "@agenteschat/ui/sky/workspace";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   type Href,
@@ -19,7 +17,7 @@ import { Entering } from "@/features/auth/Entering";
 import { forgetInvite, loadPendingInvite, waitingAsk } from "@/features/auth/invite";
 import { resumesAsk } from "@/features/auth/invite-steps";
 import { AfterLaunch } from "@/features/launch/after-launch";
-import { LaunchSplash, useLaunchSettle } from "@/features/launch/LaunchSplash";
+import { LaunchSplash } from "@/features/launch/LaunchSplash";
 import { markLaunched } from "@/features/launch/launched";
 import { isStill, stillHref } from "@/features/links/landing";
 import { takeLink } from "@/features/links/pending";
@@ -246,18 +244,15 @@ function Gate() {
   );
   const suspendedShown = suspended !== null && !deletingAccount;
   const covered = suspendedShown || down !== null || !!accountDeletion;
-  const settleStyle = useLaunchSettle();
 
   // The navigator is always mounted (so links and pushes can navigate); the splash covers it until ready.
   return (
     // The native bars (headers, back button tint, interface style) read React Navigation's theme: ours.
     <NavigationThemeProvider value={navigationTheme}>
-      {/* Light over the launch's sky, then the theme's. */}
-      <StatusBar style={launching || scheme === "dark" ? "light" : "dark"} />
+      <StatusBar style={scheme === "dark" ? "light" : "dark"} />
       {/* Under the suspended screen or the waiting splash the app stays mounted, out of screen readers' reach. */}
-      {/* It grows into place as the launch's last cloud opens on it (`useLaunchSettle`). */}
       <Animated.View
-        style={[{ flex: 1 }, settleStyle]}
+        style={{ flex: 1 }}
         accessibilityElementsHidden={covered}
         importantForAccessibility={covered ? "no-hide-descendants" : "auto"}
       >
@@ -292,7 +287,6 @@ function Gate() {
           onDone={launched}
           waiting={down ? <ServerDownPanel down={down} /> : null}
           eyesClosed={down !== null && !down.checking}
-          dusk={down !== null && skyHourOf(serverHost(down.server)) === "dusk"}
         />
       ) : null}
     </NavigationThemeProvider>

@@ -75,8 +75,6 @@ export const STORED = {
   stopSendTaught: "stop-send-taught",
   /** The workspaces last seen on a billing hold (JSON list of ids): one opened once its plan is on shows the moment. */
   planHeld: "plan-held",
-  /** The right hand's look as Conversas last showed it (JSON: color, eyes, accessory): the launch flies with it. */
-  launchLook: "launch-look",
 } as const;
 
 /**
