@@ -260,6 +260,26 @@ describe("Usar em outros agentes", () => {
     expect(open?.before).not.toHaveProperty("onlyOwner");
   });
 
+  test("Desfazer puts an agent on its computer's own sign-in back answering others, and says when one isn't back", async () => {
+    const w = await world();
+    const { fx, deps } = w;
+    const use = (setup: AgentSetupInput, agentIds = [w.theo], remember?: false) =>
+      applyAgentSetup(deps, fx.owner.id, fx.org.id, { setup, agentIds, ...(remember === false ? { remember } : {}) });
+    await use({ ...ANA_CLAUDE(w.mac), account: null, onlyOwner: false });
+    expect(await w.row(w.theo)).toMatchObject({ brain: "claude_code", brainAccountId: null, audienceMode: "everyone" });
+    const [api] = await use({ brain: "model", model: "claude-opus-5-5", key: fx.credential.id });
+    expect(await w.row(w.theo)).toMatchObject({ brain: "model", audienceMode: "everyone" });
+    expect(api?.before).toMatchObject({ brain: "claude_code", account: null, onlyOwner: false });
+    if (!api?.before) throw new Error("no before");
+    const [back] = await use(api.before, [w.theo], false);
+    expect(back?.status).toBe("applied");
+    expect(back).not.toHaveProperty("differs");
+    expect(await w.row(w.theo)).toMatchObject({ brain: "claude_code", brainAccountId: null, audienceMode: "everyone" });
+    // Zoe keeps Bia's plan: it took the rest, its account isn't back.
+    const [zoe] = await use({ ...ANA_CLAUDE(w.mac), model: "sonnet" }, [w.zoe], false);
+    expect(zoe).toMatchObject({ status: "applied", keeps: { account: "GLM Coding" }, differs: true });
+  });
+
   test("a new owner sends an agent off a plan that isn't theirs; with its owner back, the AI from before puts it back", async () => {
     const w = await world();
     const { fx, deps, caio, bia } = w;

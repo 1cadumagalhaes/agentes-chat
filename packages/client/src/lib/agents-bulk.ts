@@ -94,9 +94,9 @@ export const ownerInput = (c: OwnerChange) =>
   c.ownerRoleId ? { ownerRoleId: c.ownerRoleId } : { ownerUserId: c.ownerUserId };
 
 /**
- * How the setups of a Desfazer went (`results`: what came back, absent where the call failed): its AI back, or not.
- * One whose AI didn't come back is `partial` where something else did (`restBack`: its owner; or its Autonomia),
- * else `failed`.
+ * How the setups of a Desfazer went (`results`: what came back, absent where the call failed): its AI back in every part,
+ * or not. One whose AI didn't come back is `partial` where something else did (`restBack`: its owner; its Autonomia;
+ * part of its AI), else `failed`.
  */
 export function setupsOutcome(
   ids: readonly string[],
@@ -107,8 +107,8 @@ export function setupsOutcome(
   const out = { done: [] as string[], partial: [] as string[], failed: [] as string[] };
   for (const id of ids) {
     const r = by.get(id);
-    if (r && r.status !== "skipped") out.done.push(id);
-    else if (restBack || r?.autonomy) out.partial.push(id);
+    if (r && r.status !== "skipped" && !r.differs) out.done.push(id);
+    else if (restBack || r?.autonomy || r?.status === "applied") out.partial.push(id);
     else out.failed.push(id);
   }
   return out;
@@ -130,6 +130,22 @@ export function ownerSaid(
     : t("team.list.bulk.ownerNone", { count: done.length, names: names(done) });
   const onApi = r.onApi ?? [];
   return onApi.length > 0 ? `${set} ${t("team.list.bulk.onApi", { count: onApi.length, names: names(onApi) })}` : set;
+}
+
+/**
+ * What a Desfazer says, toast by toast: everyone back (`undone`), else the ones back (`undoneSome`, when any), then the
+ * ones that didn't come back (`undoFailed`, with the first refusal) and the ones back but for their AI (`undoPartial`).
+ */
+export function undoToasts(
+  r: AgentsBulkResult,
+): { key: "undone" | "undoneSome" | "undoFailed" | "undoPartial"; ids: string[]; error?: unknown }[] {
+  const partial = r.partial ?? [];
+  if (r.failed.length === 0 && partial.length === 0) return [{ key: "undone", ids: r.done }];
+  return [
+    ...(r.done.length > 0 ? [{ key: "undoneSome" as const, ids: r.done }] : []),
+    ...(r.failed.length > 0 ? [{ key: "undoFailed" as const, ids: r.failed, error: r.error }] : []),
+    ...(partial.length > 0 ? [{ key: "undoPartial" as const, ids: partial }] : []),
+  ];
 }
 
 /** Desfazer after a new owner: each agent it reached back on its owner, then on the AI the owner change moved. */

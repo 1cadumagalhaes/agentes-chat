@@ -7075,7 +7075,13 @@
   "team.list.bulk.undoPartial": {
     "value": {
       "one": "{{names}}'s AI couldn't go back. Change it on its page.",
-      "other": "The AI of {{names}} couldn't go back. Change each one on its page."
+      "other": "The AIs of {{names}} couldn't go back. Change each one on its page."
+    }
+  },
+  "team.list.bulk.undoneSome": {
+    "value": {
+      "one": "{{names}} is back as it was.",
+      "other": "{{names}} are back as they were."
     }
   },
   "team.chart.byLabel": {

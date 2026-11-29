@@ -2743,7 +2743,8 @@
         "undoFailed_other": "{{names}} を元に戻せませんでした。それぞれのページで変更してください。",
         "onApi_other": "{{names}} は API で考えるようになりました。使っていたプランは新しい担当者のものではありません。",
         "ownerUndone_other": "{{names}} は前の担当者に戻りました。",
-        "undoPartial_other": "{{names}} の AI を元に戻せませんでした。それぞれのページで変更してください。"
+        "undoPartial_other": "{{names}} の AI を元に戻せませんでした。それぞれのページで変更してください。",
+        "undoneSome_other": "{{names}} は元に戻りました。"
       }
     },
     "chart": {

@@ -2843,7 +2843,9 @@
         "ownerUndone_one": "{{names}} önceki sorumlusuna döndü.",
         "ownerUndone_other": "{{names}} önceki sorumlularına döndü.",
         "undoPartial_one": "{{names}} adlı ajanın yapay zekası eski haline dönemedi. Ajanın sayfasından değiştir.",
-        "undoPartial_other": "{{names}} ajanlarının yapay zekası eski haline dönemedi. Her birini kendi sayfasından değiştir."
+        "undoPartial_other": "{{names}} ajanlarının yapay zekaları eski haline dönemedi. Her birini kendi sayfasından değiştir.",
+        "undoneSome_one": "{{names}} eski haline döndü.",
+        "undoneSome_other": "{{names}} eski haline döndü."
       }
     },
     "chart": {

@@ -2743,7 +2743,8 @@
         "undoFailed_other": "{{names}}을(를) 되돌리지 못했어요. 각 페이지에서 바꿔 주세요.",
         "onApi_other": "{{names}}은(는) 이제 API로 생각해요. 쓰던 요금제가 새 담당자의 것이 아니에요.",
         "ownerUndone_other": "{{names}}이(가) 이전 담당자에게 돌아갔어요.",
-        "undoPartial_other": "{{names}}의 AI를 되돌리지 못했어요. 각 페이지에서 바꿔 주세요."
+        "undoPartial_other": "{{names}}의 AI를 되돌리지 못했어요. 각 페이지에서 바꿔 주세요.",
+        "undoneSome_other": "{{names}}이(가) 원래대로 돌아왔어요."
       }
     },
     "chart": {

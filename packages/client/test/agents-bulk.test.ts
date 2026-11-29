@@ -8,6 +8,7 @@ import {
   sectorsBefore,
   setupsBefore,
   setupsOutcome,
+  undoToasts,
 } from "../src/lib/agents-bulk";
 
 test("sectors before: each agent's sector and place, lowest places first so each lands where it was", () => {
@@ -67,6 +68,19 @@ test("Desfazer after Mudar IA: one whose Autonomia came back but not its AI is p
   expect(out).toEqual({ done: ["a"], partial: ["b"], failed: ["c", "d"] });
 });
 
+test("Desfazer: one that took its setup but isn't back in every part (whom it answers, its account) is partly back", () => {
+  const out = setupsOutcome(
+    ["a", "b", "c"],
+    [
+      { agentId: "a", status: "applied", differs: true },
+      { agentId: "b", status: "applied", keeps: { account: "GLM Coding" }, differs: true },
+      { agentId: "c", status: "same", differs: true },
+    ],
+    false,
+  );
+  expect(out).toEqual({ done: [], partial: ["a", "b"], failed: ["c"] });
+});
+
 test("Desfazer after a new owner: the owner back, then the AI it moved; an AI that can't come back is partly back", () => {
   const plan = { brain: "claude_code" as const, model: null, machineId: "m1", account: "x" };
   const before = [
@@ -93,4 +107,15 @@ test("a new owner's toast names the agents it sent to the API", () => {
   expect(ownerSaid(t, { done: ["a", "b"], failed: [], onApi: ["b"] }, null, names)).toBe(
     "team.list.bulk.ownerNone::a+b team.list.bulk.onApi::b",
   );
+});
+
+test("Desfazer's toasts: everyone back in one; else the ones back too, beside the ones that didn't come back", () => {
+  expect(undoToasts({ done: ["a", "b"], failed: [] })).toEqual([{ key: "undone", ids: ["a", "b"] }]);
+  const error = new Error("refused");
+  expect(undoToasts({ done: ["a"], failed: ["b"], partial: ["c"], error })).toEqual([
+    { key: "undoneSome", ids: ["a"] },
+    { key: "undoFailed", ids: ["b"], error },
+    { key: "undoPartial", ids: ["c"] },
+  ]);
+  expect(undoToasts({ done: [], failed: [], partial: ["c"] })).toEqual([{ key: "undoPartial", ids: ["c"] }]);
 });

@@ -3098,7 +3098,10 @@ export const en = {
         ownerUndone_one: "{{names}} is back with whoever answered for it.",
         ownerUndone_other: "{{names}} are back with whoever answered for them.",
         undoPartial_one: "{{names}}'s AI couldn't go back. Change it on its page.",
-        undoPartial_other: "The AI of {{names}} couldn't go back. Change each one on its page.",
+        undoPartial_other: "The AIs of {{names}} couldn't go back. Change each one on its page.",
+        /** Desfazer where some agents came back and others didn't (named in their own toast). */
+        undoneSome_one: "{{names}} is back as it was.",
+        undoneSome_other: "{{names}} are back as they were.",
       },
     },
     chart: {

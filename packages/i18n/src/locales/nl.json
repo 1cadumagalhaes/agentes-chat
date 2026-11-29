@@ -2848,7 +2848,9 @@
         "ownerUndone_one": "{{names}} is terug bij de vorige eigenaar.",
         "ownerUndone_other": "{{names}} zijn terug bij de vorige eigenaar.",
         "undoPartial_one": "De AI van {{names}} kon niet terug. Wijzig die op de eigen pagina.",
-        "undoPartial_other": "De AI van {{names}} kon niet terug. Wijzig die op de pagina van elk."
+        "undoPartial_other": "De AI's van {{names}} konden niet terug. Wijzig ze op de pagina van elk.",
+        "undoneSome_one": "{{names}} is weer zoals het was.",
+        "undoneSome_other": "{{names}} zijn weer zoals ze waren."
       }
     },
     "chart": {

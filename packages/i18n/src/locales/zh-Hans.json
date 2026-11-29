@@ -2743,7 +2743,8 @@
         "undoFailed_other": "{{names}} 无法恢复。请在各自的页面上更改。",
         "onApi_other": "{{names}} 现在通过 API 思考：之前用的套餐不属于新的负责人。",
         "ownerUndone_other": "{{names}} 已回到之前的负责人名下。",
-        "undoPartial_other": "{{names}} 的 AI 无法恢复。请在各自的页面上更改。"
+        "undoPartial_other": "{{names}} 的 AI 无法恢复。请在各自的页面上更改。",
+        "undoneSome_other": "{{names}} 已恢复原样。"
       }
     },
     "chart": {

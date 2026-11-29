@@ -1,4 +1,4 @@
-import type { AgentsBulkResult } from "@agenteschat/client/lib/agents-bulk";
+import { type AgentsBulkResult, undoToasts } from "@agenteschat/client/lib/agents-bulk";
 import { errorText } from "@agenteschat/client/lib/errors";
 import { namesText } from "@agenteschat/client/lib/format";
 import { useTranslation } from "react-i18next";
@@ -40,10 +40,15 @@ export function useBulkToast() {
       onPress: () =>
         void run().then(
           (r) => {
-            const partial = r.partial ?? [];
-            if (r.failed.length > 0) failed(r.failed, r.error, "undoFailed");
-            if (partial.length > 0) failed(partial, undefined, "undoPartial");
-            if (r.failed.length === 0 && partial.length === 0) toast({ title: undone(r.done), icon: "undo" });
+            for (const { key, ids, error } of undoToasts(r)) {
+              if (key === "undone") toast({ title: undone(ids), icon: "undo" });
+              else if (key === "undoneSome")
+                toast({
+                  title: t("team.list.bulk.undoneSome", { count: ids.length, names: names(ids) }),
+                  icon: "undo",
+                });
+              else failed(ids, error, key);
+            }
           },
           (e) => toast({ title: errorText(t, e, i18n.language), icon: "x" }),
         ),

@@ -2944,8 +2944,11 @@
         "ownerUndone_many": "{{names}} sono tornati al responsabile di prima.",
         "ownerUndone_other": "{{names}} sono tornati al responsabile di prima.",
         "undoPartial_one": "L'IA di {{names}} non è tornata com'era. Cambiala nella sua pagina.",
-        "undoPartial_many": "L'IA di {{names}} non è tornata com'era. Cambiala nella pagina di ciascuno.",
-        "undoPartial_other": "L'IA di {{names}} non è tornata com'era. Cambiala nella pagina di ciascuno."
+        "undoPartial_many": "Le IA di {{names}} non sono tornate com'erano. Cambiale nella pagina di ciascuno.",
+        "undoPartial_other": "Le IA di {{names}} non sono tornate com'erano. Cambiale nella pagina di ciascuno.",
+        "undoneSome_one": "{{names}} è tornato com'era.",
+        "undoneSome_many": "{{names}} sono tornati com'erano.",
+        "undoneSome_other": "{{names}} sono tornati com'erano."
       }
     },
     "chart": {

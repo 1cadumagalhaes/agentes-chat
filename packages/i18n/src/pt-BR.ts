@@ -2984,7 +2984,10 @@ export const ptBR = {
         ownerUndone_one: "{{names}} voltou para quem respondia por ele.",
         ownerUndone_other: "{{names}} voltaram para quem respondia por eles.",
         undoPartial_one: "A IA de {{names}} não voltou como estava. Mude na página do agente.",
-        undoPartial_other: "A IA de {{names}} não voltou como estava. Mude na página de cada um.",
+        undoPartial_other: "As IAs de {{names}} não voltaram como estavam. Mude na página de cada um.",
+        /** Desfazer em que uns agentes voltaram e outros não (citados no aviso deles). */
+        undoneSome_one: "{{names}} voltou como estava.",
+        undoneSome_other: "{{names}} voltaram como estavam.",
       },
     },
     chart: {

@@ -101,12 +101,17 @@ export interface SetupResult {
   opensPlan?: true;
   /** Changed (not a preview): what it thought with before, as a setup that puts it back. */
   before?: SetupBefore;
+  /**
+   * An undo (`remember: false`): it took the setup, yet doesn't think as it says in every part (it kept an account of
+   * its own, whom it answers, its Autonomia), so it isn't back as it was.
+   */
+  differs?: true;
 }
 
 /** An agent's AI as a setup that puts it back (`setupBefore`). */
 export type SetupBefore = Omit<schema.AgentSetup, "autonomy"> & {
   speed?: BrainSpeed;
-  onlyOwner?: true;
+  onlyOwner?: boolean;
   autonomy?: CommandApproval;
 };
 
@@ -350,6 +355,19 @@ export async function applyAgentSetup(
         }
       }
       if (input.preview) throw new PreviewOnly();
+      if (input.remember === false) {
+        const now = await tx
+          .select()
+          .from(schema.agents)
+          .where(and(eq(schema.agents.orgId, orgId), inArray(schema.agents.id, ids)));
+        for (const row of now) {
+          const r = results.get(row.id);
+          const p = r && r.status !== "skipped" ? plan(row) : null;
+          const back =
+            p?.status === "same" && !p.ownAccount && (!setup.autonomy || agentMissionApproval(row) === setup.autonomy);
+          if (r && p && !back) results.set(row.id, { ...r, differs: true });
+        }
+      }
       const [saved] = whole
         ? await tx
             .select()
@@ -369,9 +387,10 @@ export async function applyAgentSetup(
 
 /**
  * An agent's AI as a setup that puts it back ("Desfazer" after a change to many agents): its speed with a computer
- * brain and, where it answered its owner alone, "Atende outras pessoas" off (never on: that opens its owner's plan to
- * others, only theirs to do), and its Autonomia only when the change moved it (`autonomy`: what it was). Null when it
- * could not be applied again (a computer brain with no computer).
+ * brain, "Atende outras pessoas" off where it answered its owner alone, on where it answered others on its computer's
+ * own sign-in (a move back onto that sign-in would narrow it), never on with a plan account (that opens the account to
+ * others, only its owner's to do; a move onto one keeps whom it answers), and its Autonomia only when the change moved
+ * it (`autonomy`: what it was). Null when it could not be applied again (a computer brain with no computer).
  */
 function setupBefore(t: Agent, autonomy: CommandApproval | null): SetupBefore | null {
   const { autonomy: _, ...setup } = setupOfAgent(t);
@@ -380,7 +399,11 @@ function setupBefore(t: Agent, autonomy: CommandApproval | null): SetupBefore | 
   return {
     ...setup,
     ...(computer && isBrainSpeed(t.brainSpeed) ? { speed: t.brainSpeed } : {}),
-    ...(computer && !answersOthers(audienceOf(t), t.ownerUserId) ? { onlyOwner: true as const } : {}),
+    ...(computer && !answersOthers(audienceOf(t), t.ownerUserId)
+      ? { onlyOwner: true }
+      : computer && setup.account === null
+        ? { onlyOwner: false }
+        : {}),
     ...(autonomy ? { autonomy } : {}),
   };
 }

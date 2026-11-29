@@ -2743,7 +2743,8 @@
         "undoFailed_other": "{{names}} tidak bisa kembali. Ubah di halaman masing-masing.",
         "onApi_other": "{{names}} sekarang berpikir lewat API: paket yang dipakai bukan milik penanggung jawab barunya.",
         "ownerUndone_other": "{{names}} kembali ke penanggung jawab sebelumnya.",
-        "undoPartial_other": "AI {{names}} tidak bisa kembali. Ubah di halaman masing-masing."
+        "undoPartial_other": "AI {{names}} tidak bisa kembali. Ubah di halaman masing-masing.",
+        "undoneSome_other": "{{names}} kembali seperti semula."
       }
     },
     "chart": {

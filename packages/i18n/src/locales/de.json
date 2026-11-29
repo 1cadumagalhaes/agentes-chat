@@ -2851,7 +2851,9 @@
         "ownerUndone_one": "{{names}} ist wieder beim vorherigen Inhaber.",
         "ownerUndone_other": "{{names}} sind wieder beim vorherigen Inhaber.",
         "undoPartial_one": "Die KI von {{names}} konnte nicht zurückgesetzt werden. Ändere sie auf seiner Seite.",
-        "undoPartial_other": "Die KI von {{names}} konnte nicht zurückgesetzt werden. Ändere sie auf der Seite jedes Agenten."
+        "undoPartial_other": "Die KIs von {{names}} konnten nicht zurückgesetzt werden. Ändere sie auf der Seite jedes Agenten.",
+        "undoneSome_one": "{{names}} ist wieder wie vorher.",
+        "undoneSome_other": "{{names}} sind wieder wie vorher."
       }
     },
     "chart": {

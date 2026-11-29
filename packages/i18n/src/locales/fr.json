@@ -2950,8 +2950,11 @@
         "ownerUndone_many": "{{names}} sont revenus à leur ancien responsable.",
         "ownerUndone_other": "{{names}} sont revenus à leur ancien responsable.",
         "undoPartial_one": "L'IA de {{names}} n'a pas pu revenir comme avant. Changez-la sur sa page.",
-        "undoPartial_many": "L'IA de {{names}} n'a pas pu revenir comme avant. Changez-la sur la page de chacun.",
-        "undoPartial_other": "L'IA de {{names}} n'a pas pu revenir comme avant. Changez-la sur la page de chacun."
+        "undoPartial_many": "Les IA de {{names}} n'ont pas pu revenir comme avant. Changez-les sur la page de chacun.",
+        "undoPartial_other": "Les IA de {{names}} n'ont pas pu revenir comme avant. Changez-les sur la page de chacun.",
+        "undoneSome_one": "{{names}} est revenu comme avant.",
+        "undoneSome_many": "{{names}} sont revenus comme avant.",
+        "undoneSome_other": "{{names}} sont revenus comme avant."
       }
     },
     "chart": {

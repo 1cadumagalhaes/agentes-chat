@@ -796,6 +796,8 @@ describe("Equipe (ADR 0148)", () => {
         true,
       );
       expect(toast().some((t) => t.includes("voltaram para quem respondia"))).toBe(false);
+      // Atlas came back whole: said too, beside Ada.
+      expect(toast().some((t) => t.includes("Atlas voltou como estava."))).toBe(true);
     });
 
     test("Mudar IA lists the agents picked alone; Desfazer puts each on its own AI without changing what new agents start with", async () => {

@@ -3047,9 +3047,13 @@
         "ownerUndone_many": "{{names}} wracają do poprzedniej osoby odpowiedzialnej.",
         "ownerUndone_other": "{{names}} wracają do poprzedniej osoby odpowiedzialnej.",
         "undoPartial_one": "AI agenta {{names}} nie wraca do poprzedniego stanu. Zmień to na stronie agenta.",
-        "undoPartial_few": "AI agentów {{names}} nie wraca do poprzedniego stanu. Zmień to na stronie każdego z nich.",
-        "undoPartial_many": "AI agentów {{names}} nie wraca do poprzedniego stanu. Zmień to na stronie każdego z nich.",
-        "undoPartial_other": "AI agentów {{names}} nie wraca do poprzedniego stanu. Zmień to na stronie każdego z nich."
+        "undoPartial_few": "AI agentów {{names}} nie wracają do poprzedniego stanu. Zmień to na stronie każdego z nich.",
+        "undoPartial_many": "AI agentów {{names}} nie wracają do poprzedniego stanu. Zmień to na stronie każdego z nich.",
+        "undoPartial_other": "AI agentów {{names}} nie wracają do poprzedniego stanu. Zmień to na stronie każdego z nich.",
+        "undoneSome_one": "{{names}} wraca do poprzedniego stanu.",
+        "undoneSome_few": "{{names}} wracają do poprzedniego stanu.",
+        "undoneSome_many": "{{names}} wracają do poprzedniego stanu.",
+        "undoneSome_other": "{{names}} wracają do poprzedniego stanu."
       }
     },
     "chart": {

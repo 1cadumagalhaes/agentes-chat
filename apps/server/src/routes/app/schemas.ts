@@ -1509,6 +1509,10 @@ export const AgentSetupResult = z
       description:
         "Changed (not a preview): what it thought with before (its Autonomia when that changed), as a setup that puts it back (`remember: false`).",
     }),
+    differs: z.literal(true).optional().openapi({
+      description:
+        "An undo (`remember: false`): it took the setup, yet doesn't think as it says in every part (an account of its own, whom it answers, its Autonomia).",
+    }),
   })
   .openapi("AgentSetupResult");
 
