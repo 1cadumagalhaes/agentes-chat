@@ -1,10 +1,18 @@
-import type { SkillDetail, SkillEvent, SkillSourceUpdate, SkillUse } from "@agenteschat/client";
-import { useApi, useRewriteSkill, useSkill, useSkillAction, useSkillSettings } from "@agenteschat/client";
+import type { SkillDetail, SkillEvent, SkillProposal, SkillSourceUpdate, SkillUse } from "@agenteschat/client";
+import {
+  useApi,
+  useProposeSkillChange,
+  useSaveSkillText,
+  useSkill,
+  useSkillAction,
+  useSkillSettings,
+} from "@agenteschat/client";
 import { errorText, isGone } from "@agenteschat/client/lib/errors";
 import { joinNames, relativeTime } from "@agenteschat/client/lib/format";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import { messagePath } from "@agenteschat/client/lib/message-links";
 import { can } from "@agenteschat/client/lib/permissions";
+import { RIGHT_HAND_DEFAULT, rightHandOf } from "@agenteschat/client/lib/right-hand";
 import {
   changedByText,
   changesSinceLink,
@@ -32,8 +40,9 @@ import {
   MenuCheckboxItem,
   MenuItem,
   MenuSeparator,
+  Segmented,
 } from "@agenteschat/ui";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -41,11 +50,12 @@ import { AgentSwitches } from "@/components/AgentSwitches";
 import { ErrorState, LoadingLine } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";
 import { ProseDiff } from "@/components/ProseDiff";
-import { EditSkill, PendingDiff } from "@/components/Skills";
+import { PendingDiff } from "@/components/Skills";
 import { useDirectory } from "@/hooks/useDirectory";
 import { Markdown } from "@/lib/markdown";
 import { useToast } from "@/lib/toast";
 import { SkillFaces, SkillMark, skillLine, skillTitle } from "./common";
+import { SkillProposalCard, SkillSaveBar, type SkillText, SkillTextEditor } from "./SkillEditor";
 import "./skills.css";
 
 /** How many files its "Also uses" names before "and N more". */
@@ -93,9 +103,10 @@ function SkillAbout({ s, title }: { s: SkillDetail; title: string }) {
 
 /**
  * A skill's page: what it teaches (its steps, the files it uses), who knows it and how often they used it this week,
- * where it was used, and what changed (each change opened in place, Undo on the newest). A change asked in words
- * applies at once with Undo; the rest (edit the text, update from its link, remove) is in "…". When its link and
- * the agents both changed it, the choice is one line with the two changes side by side.
+ * where it was used, and what changed (each change opened in place, Undo on the newest). "Como fazer" reads as the
+ * agents see it or is edited beside its preview, saved as a new version with Undo; a change asked of Lodi comes back
+ * as a diff that changes nothing until it is applied. The rest (rename, update from its link, remove) is in "…". When
+ * its link and the agents both changed it, the choice is one line with the two changes side by side.
  */
 export function SkillPage({ id }: { id: string }) {
   const { t, i18n } = useTranslation();
@@ -109,8 +120,13 @@ export function SkillPage({ id }: { id: string }) {
   const refresh = useSkillAction(org.id, { silent: true });
   // A skill's own "agents improve it" left unset follows the workspace's switch.
   const settings = useSkillSettings(org.id, can(org, "manage_agents"));
-  const rewrite = useRewriteSkill(org.id, id);
-  const [editing, setEditing] = useState(false);
+  const propose = useProposeSkillChange(org.id, id);
+  const saveText = useSaveSkillText(org.id, id);
+  const [mode, setMode] = useState<"read" | "edit">("read");
+  const [draft, setDraft] = useState<SkillText | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [proposal, setProposal] = useState<(SkillProposal & { words: string }) | null>(null);
+  const [applyError, setApplyError] = useState<string | null>(null);
   const [naming, setNaming] = useState<string | null>(null);
   const [who, setWho] = useState<string[] | null>(null);
   const [savingWho, setSavingWho] = useState(false);
@@ -119,6 +135,14 @@ export function SkillPage({ id }: { id: string }) {
   const [askError, setAskError] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const s = skill.data;
+  const dirty = Boolean(s && draft && (draft.description !== s.description || draft.body !== s.body));
+  const dirtyRef = useRef(dirty);
+  dirtyRef.current = dirty;
+  const blocker = useBlocker({
+    shouldBlockFn: ({ current, next }) => dirtyRef.current && current.pathname !== next.pathname,
+    enableBeforeUnload: () => dirtyRef.current,
+    withResolver: true,
+  });
   const back = (
     <Link to="/org/$orgId/skills" params={{ orgId: org.id }} className="ac-back">
       <Icon name="chevronLeft" />
@@ -180,17 +204,60 @@ export function SkillPage({ id }: { id: string }) {
         },
       },
     );
+  const lodiAgent = rightHandOf(dir.agents);
+  const lodiName = lodiAgent?.name ?? RIGHT_HAND_DEFAULT.name;
+  const lodi = { id: lodiAgent?.id ?? null, name: lodiName, grammar: agentGrammar(lodiName) };
   const askChange = () => {
     const words = ask.trim();
     if (!words) return;
     setAskError(null);
-    rewrite.mutate(words, {
-      onSuccess: () => {
+    propose.mutate(words, {
+      onSuccess: (p) => {
         setAsk("");
+        setApplyError(null);
+        setProposal({ ...p, words });
+      },
+      onError: (e) => setAskError(errorText(t, e as Error)),
+    });
+  };
+  const edit = (from?: SkillText) => {
+    setDraft(from ?? draft ?? { description: s.description, body: s.body, version: s.version });
+    setMode("edit");
+  };
+  const stopEditing = () => {
+    setDraft(null);
+    setSaveError(null);
+    setMode("read");
+  };
+  /** The editor's text as the next version; a refused save keeps the text where it was typed. */
+  const saveDraft = () => {
+    if (!draft || !dirty || saveText.isPending) return;
+    setSaveError(null);
+    saveText.mutate(draft, {
+      onSuccess: () => {
+        stopEditing();
+        void skill.refetch();
+        toast.show(t("skills.saved", { name: title }), "success", { label: t("skills.undo"), run: undo });
+      },
+      onError: (e) => {
+        setSaveError(errorText(t, e as Error));
+        void skill.refetch();
+      },
+    });
+  };
+  const applyProposal = () => {
+    if (!proposal) return;
+    setApplyError(null);
+    saveText.mutate(proposal, {
+      onSuccess: () => {
+        setProposal(null);
         void skill.refetch();
         toast.show(t("skills.one.changed", { name: title }), "success", { label: t("skills.undo"), run: undo });
       },
-      onError: (e) => setAskError(errorText(t, e as Error)),
+      onError: (e) => {
+        setApplyError(errorText(t, e as Error));
+        void skill.refetch();
+      },
     });
   };
   const updateFromLink = () =>
@@ -317,15 +384,15 @@ export function SkillPage({ id }: { id: string }) {
   return (
     <div className="page page--full sk-one">
       {back}
-      {/* The title's capitals at the tile's top; the actions on its line while they fit, else under it. */}
-      <header className="sk-one__head ac-faceline">
+      {/* The tile centred on the title and the line under it; the actions on the title's line while they fit. */}
+      <header className="sk-one__head">
         <SkillMark skill={s} size="xl" />
         <div className="sk-one__main ac-actline">
           <div className="sk-one__titles">
-            <h1 className="ac-captop">{title}</h1>
+            <h1>{title}</h1>
             <SkillAbout s={s} title={title} />
           </div>
-          <div className="sk-one__acts ac-captop">
+          <div className="sk-one__acts">
             {(manages || can(org, "manage_agents")) && (
               <Button onClick={() => setWho(agentIds)}>{t("skills.one.teachOther")}</Button>
             )}
@@ -336,7 +403,7 @@ export function SkillPage({ id }: { id: string }) {
             >
               {manages && (
                 <>
-                  <MenuItem icon="edit" onSelect={() => setEditing(true)}>
+                  <MenuItem icon="edit" onSelect={() => edit()}>
                     {t("skills.one.editText")}
                   </MenuItem>
                   <MenuItem icon="page" onSelect={() => setNaming(title)}>
@@ -501,23 +568,45 @@ export function SkillPage({ id }: { id: string }) {
         </div>
       </dl>
 
-      <div className="sk-one__grid">
+      <div className="sk-one__grid" data-editing={mode === "edit" || undefined}>
         <div className="sk-one__doc">
-          <h2>{t("skills.one.how")}</h2>
-          {editing ? (
-            <EditSkill
-              skill={s}
-              onDone={() => {
-                setEditing(false);
-                void skill.refetch();
+          <div className="sk-one__dochead">
+            <h2>{t("skills.one.how")}</h2>
+            {manages && (
+              <Segmented
+                size="sm"
+                label={t("skills.one.modes")}
+                value={mode}
+                onValueChange={(m) => (m === "edit" ? edit() : setMode("read"))}
+                options={[
+                  { value: "read", label: t("skills.one.read") },
+                  { value: "edit", label: t("skills.one.edit") },
+                ]}
+              />
+            )}
+          </div>
+          {mode === "edit" && draft ? (
+            <SkillTextEditor value={draft} onChange={setDraft} locked={saveText.isPending} fromLink={fromLink} />
+          ) : proposal ? (
+            <SkillProposalCard
+              proposal={proposal}
+              current={s}
+              lodi={lodi}
+              applying={saveText.isPending}
+              error={applyError}
+              onApply={applyProposal}
+              onEdit={() => {
+                setProposal(null);
+                edit({ ...proposal });
               }}
+              onDiscard={() => setProposal(null)}
             />
           ) : (
             <div className="sk-one__body">
               <Markdown source={s.body} />
             </div>
           )}
-          {!editing && files.length > 0 && (
+          {mode === "read" && files.length > 0 && (
             <p className="sk-files">
               <span className="muted">{t("skills.one.alsoUses")}</span>
               {files.slice(0, FILES_NAMED).map((f) => (
@@ -534,7 +623,7 @@ export function SkillPage({ id }: { id: string }) {
               )}
             </p>
           )}
-          {manages && !editing && (
+          {manages && mode === "read" && (
             <form
               className="sk-askbox"
               onSubmit={(e) => {
@@ -543,7 +632,7 @@ export function SkillPage({ id }: { id: string }) {
               }}
             >
               <label htmlFor="sk-ask" className="sk-askbox__label">
-                {t("skills.one.ask")}
+                {t("skills.one.askLodi", lodi.grammar)}
               </label>
               <span className="sk-ask">
                 <Input
@@ -551,76 +640,93 @@ export function SkillPage({ id }: { id: string }) {
                   value={ask}
                   onChange={(e) => setAsk(e.target.value)}
                   placeholder={t("skills.one.askPlaceholder")}
-                  disabled={rewrite.isPending}
+                  disabled={propose.isPending}
                 />
-                <Button type="submit" disabled={!ask.trim() || rewrite.isPending} loading={rewrite.isPending}>
+                <Button type="submit" disabled={!ask.trim() || propose.isPending} loading={propose.isPending}>
                   {t("skills.one.askSend")}
                 </Button>
               </span>
-              {askError ? (
-                <Alert>{askError}</Alert>
-              ) : (
-                <small className="muted">
-                  {agentIds.length > 0
-                    ? t("skills.one.askHelp", {
-                        agents: joinNames(agentIds.slice(0, 2).map(nameOf), t),
-                        count: Math.min(agentIds.length, 2),
-                      })
-                    : t("skills.one.askHelpNobody")}
-                </small>
-              )}
+              {askError ? <Alert>{askError}</Alert> : <small className="muted">{t("skills.one.askHelp")}</small>}
             </form>
           )}
         </div>
-        <aside className="sk-one__side">
-          <section aria-labelledby="sk-uses">
-            <h2 id="sk-uses">{t("skills.one.lastTimes")}</h2>
-            {uses.length > 0 ? (
-              <ul className="sk-lines">{uses.map(useLine)}</ul>
-            ) : (
-              <p className="small muted">{t("skills.one.noUses")}</p>
-            )}
-          </section>
-          <section aria-labelledby="sk-changes">
-            <h2 id="sk-changes">{t("skills.one.changes")}</h2>
-            {history.length > 0 ? (
-              <ul className="sk-lines">
-                {history.map((e) => (
-                  <li key={e.id} className="sk-line ac-iconline" data-undone={e.undone || undefined}>
-                    {byFace(e)}
-                    <span className="sk-line__text">
-                      <b>{eventText(e)}</b>
-                      <small>
-                        {when(e.at)}
-                        {e.undone && <> · {t("skills.history.undone")}</>}
-                        {e.before !== null && e.after !== null && e.before !== e.after && (
-                          <button
-                            type="button"
-                            className="ac-link"
-                            onClick={() => setOpen(open === e.id ? null : e.id)}
-                          >
-                            {open === e.id ? t("skills.history.hide") : t("skills.history.show")}
-                          </button>
+        {mode === "read" && (
+          <aside className="sk-one__side">
+            <section aria-labelledby="sk-uses">
+              <h2 id="sk-uses">{t("skills.one.lastTimes")}</h2>
+              {uses.length > 0 ? (
+                <ul className="sk-lines">{uses.map(useLine)}</ul>
+              ) : (
+                <p className="small muted">{t("skills.one.noUses")}</p>
+              )}
+            </section>
+            <section aria-labelledby="sk-changes">
+              <h2 id="sk-changes">{t("skills.one.changes")}</h2>
+              {history.length > 0 ? (
+                <ul className="sk-lines">
+                  {history.map((e) => (
+                    <li key={e.id} className="sk-line ac-iconline" data-undone={e.undone || undefined}>
+                      {byFace(e)}
+                      <span className="sk-line__text">
+                        <b>{eventText(e)}</b>
+                        <small>
+                          {when(e.at)}
+                          {e.undone && <> · {t("skills.history.undone")}</>}
+                          {e.before !== null && e.after !== null && e.before !== e.after && (
+                            <button
+                              type="button"
+                              className="ac-link"
+                              onClick={() => setOpen(open === e.id ? null : e.id)}
+                            >
+                              {open === e.id ? t("skills.history.hide") : t("skills.history.show")}
+                            </button>
+                          )}
+                          {e.undoable && manages && (
+                            <button type="button" className="ac-link" onClick={undo}>
+                              {t("skills.undo")}
+                            </button>
+                          )}
+                        </small>
+                        {open === e.id && e.before !== null && e.after !== null && (
+                          <ProseDiff
+                            label={eventText(e)}
+                            lines={diffLines(e.before.split("\n"), e.after.split("\n"))}
+                          />
                         )}
-                        {e.undoable && manages && (
-                          <button type="button" className="ac-link" onClick={undo}>
-                            {t("skills.undo")}
-                          </button>
-                        )}
-                      </small>
-                      {open === e.id && e.before !== null && e.after !== null && (
-                        <ProseDiff label={eventText(e)} lines={diffLines(e.before.split("\n"), e.after.split("\n"))} />
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="small muted">{t("skills.one.noChanges")}</p>
-            )}
-          </section>
-        </aside>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="small muted">{t("skills.one.noChanges")}</p>
+              )}
+            </section>
+          </aside>
+        )}
       </div>
+      {dirty && draft && (
+        <SkillSaveBar
+          version={s.version}
+          saving={saveText.isPending}
+          problem={saveError}
+          onSave={saveDraft}
+          onDiscard={stopEditing}
+        />
+      )}
+      <Dialog
+        open={blocker.status === "blocked"}
+        onOpenChange={(o) => !o && blocker.reset?.()}
+        title={t("edit.unsaved")}
+        closeLabel={t("common.close")}
+        width={440}
+      >
+        <DialogFooter>
+          <Button onClick={() => blocker.reset?.()}>{t("edit.keepEditing")}</Button>
+          <Button variant="danger" onClick={() => blocker.proceed?.()}>
+            {t("edit.discard")}
+          </Button>
+        </DialogFooter>
+      </Dialog>
 
       {who && (
         <Dialog

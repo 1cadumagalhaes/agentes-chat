@@ -5,7 +5,7 @@ import { editsAgent } from "./audience";
 import { recordAudit } from "./audit";
 import { changesPermissions, looksLikeSecret } from "./context/items";
 import { type ContextDeps, resolveSummaryModel } from "./context/summaries";
-import { ForbiddenError, NotFoundError, ValidationError } from "./errors";
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { skillMarkdown } from "./exports";
 import { cutText, cutTextEnd, trimEdges } from "./format";
 import type { MachineCaller } from "./machine-hub";
@@ -420,8 +420,8 @@ export async function skillHistory(
           ? { type: a.actorType, id: a.actorId }
           : null,
       words: kind === "rewritten" ? text(d.words) : null,
-      before: kind === "rewritten" ? text(d.before) : null,
-      after: kind === "rewritten" ? text(d.after) : null,
+      before: kind === "rewritten" || kind === "edited" ? text(d.before) : null,
+      after: kind === "rewritten" || kind === "edited" ? text(d.after) : null,
       undoable: false,
       undone: false,
     });
@@ -444,7 +444,10 @@ export async function skillHistory(
   }
   events.sort((x, y) => (x.at < y.at ? 1 : x.at > y.at ? -1 : 0));
   // Undo takes back the last change while the skill is still at the version it made (`undoSkillUpdate`).
-  const newest = events.find((e) => e.kind === "agent" || e.kind === "rewritten" || e.kind === "link");
+  const newest = events.find(
+    (e) =>
+      e.kind === "agent" || e.kind === "rewritten" || e.kind === "link" || (e.kind === "edited" && e.after !== null),
+  );
   if (newest && s.lastUpdate && !newest.undone) newest.undoable = true;
   return events.slice(0, SKILL_HISTORY_SHOWN);
 }
@@ -703,19 +706,26 @@ const REWRITE_SCHEMA = {
   additionalProperties: false,
 };
 
+/** A change Lodi wrote for a skill and nothing saved yet: `version` is the one it was written on. */
+export interface SkillProposal {
+  description: string;
+  body: string;
+  version: number;
+}
+
 /**
  * "Ask for a change": the skill rewritten as the person says, by the workspace's summary model (on behalf of one of
- * the agents that use it, else the right hand), applied at once as a new version they can undo (`undoSkillUpdate`).
- * Who may change the skill may ask; the rewrite is checked like a person's own text.
+ * the agents that use it, else the right hand), and checked like a person's own text. Nothing is saved: the person
+ * reads it as a diff and applies it (`saveSkillText`).
  */
-export async function rewriteSkill(
+export async function proposeSkillRewrite(
   context: ContextDeps,
   deps: SkillDeps,
   actorId: string,
   orgId: string,
   id: string,
   words: string,
-): Promise<SkillDetail> {
+): Promise<SkillProposal> {
   const s = await skillFor(deps.db, actorId, orgId, id, "change");
   const asked = words.trim();
   if (!asked) throw new ValidationError("Say what to change.", "skill.change_empty");
@@ -768,7 +778,29 @@ export async function rewriteSkill(
     throw new ValidationError("This looks like a credential, so it can't go in a skill.", "skill.secret");
   if (await changesPermissions(context.judge, orgId, `${description}\n${body}`))
     throw new ValidationError("A skill can't change permissions or approvals.", "skill.permissions");
+  return { description, body, version: s.version };
+}
+
+/**
+ * A person's new text for a skill, typed in its editor or Lodi's proposal they applied (`words`: what they asked), as
+ * a new version that Undo takes back (`undoSkillUpdate`). Refused when the skill moved past `version` meanwhile, so
+ * nobody's change is overwritten unseen.
+ */
+export async function saveSkillText(
+  deps: SkillDeps,
+  actorId: string,
+  orgId: string,
+  id: string,
+  input: { description: string; body: string; version: number; words?: string },
+): Promise<SkillDetail> {
+  const s = await skillFor(deps.db, actorId, orgId, id, "change");
+  if (s.version !== input.version)
+    throw new ConflictError("The skill changed meanwhile.", "skill.changed_meanwhile", { version: s.version });
+  const body = input.body.trim();
+  const description = input.description.trim();
+  validateSkill({ name: s.name, description, body });
   if (body === s.body && description === s.description) return skillDetail(deps.db, s);
+  const asked = input.words?.trim();
   const before = snapshotOf(s);
   const row = await deps.db.transaction(async (tx) => {
     const db = tx as unknown as Database;
@@ -781,21 +813,33 @@ export async function rewriteSkill(
     await recordAudit(db, {
       orgId,
       actor: { type: "person", id: actorId },
-      action: "skill.rewritten",
+      action: asked ? "skill.rewritten" : "skill.updated",
       target: { type: "skill", id: s.id },
       details: {
         name: s.name,
         version: next.version,
-        words: cutText(asked, 500),
+        ...(asked ? { words: cutText(asked, 500) } : {}),
         before: cutTextEnd(s.body, 20000),
         after: cutTextEnd(body, 20000),
-        ...(agentId ? { agentId } : {}),
       },
     });
     return marked ?? next;
   });
   await queueSkillDescribe(deps.db, orgId, s.id);
   return skillDetail(deps.db, row);
+}
+
+/** A change asked in words, applied at once (apps that predate the proposal). */
+export async function rewriteSkill(
+  context: ContextDeps,
+  deps: SkillDeps,
+  actorId: string,
+  orgId: string,
+  id: string,
+  words: string,
+): Promise<SkillDetail> {
+  const proposal = await proposeSkillRewrite(context, deps, actorId, orgId, id, words);
+  return saveSkillText(deps, actorId, orgId, id, { ...proposal, words });
 }
 
 // ── What an agent could learn ────────────────────────────────────────────────

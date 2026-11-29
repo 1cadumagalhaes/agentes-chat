@@ -27096,8 +27096,26 @@
   "skills.one.alsoUses": {
     "value": "Also uses"
   },
-  "skills.one.ask": {
-    "value": "Ask for a change"
+  "skills.one.read": {
+    "value": "Read"
+  },
+  "skills.one.edit": {
+    "value": "Edit"
+  },
+  "skills.one.modes": {
+    "value": "Read or edit"
+  },
+  "skills.one.text": {
+    "value": "Text"
+  },
+  "skills.one.preview": {
+    "value": "Preview"
+  },
+  "skills.one.saveAs": {
+    "value": "Save as v{{version}}"
+  },
+  "skills.one.askLodi": {
+    "value": "Ask {{name}}"
   },
   "skills.one.askPlaceholder": {
     "value": "Say what to change. E.g.: add the sales by seller"
@@ -27106,13 +27124,22 @@
     "value": "Ask"
   },
   "skills.one.askHelp": {
-    "value": {
-      "one": "{{agents}} rewrites it right away. You can undo it.",
-      "other": "{{agents}} rewrite it right away. You can undo it."
-    }
+    "value": "Nothing changes until you apply it."
   },
-  "skills.one.askHelpNobody": {
-    "value": "Your right hand rewrites it right away. You can undo it."
+  "skills.one.proposal": {
+    "value": "{{name}} suggests a change"
+  },
+  "skills.one.proposalAsked": {
+    "value": "You asked: “{{words}}”"
+  },
+  "skills.one.proposalSame": {
+    "value": "The text would stay the same. Try asking another way."
+  },
+  "skills.one.applyAs": {
+    "value": "Apply as v{{version}}"
+  },
+  "skills.one.editFirst": {
+    "value": "Edit first"
   },
   "skills.one.changed": {
     "value": "{{name}} changed as you asked."
@@ -41301,6 +41328,9 @@
   "errors.skill.changeEmpty": {
     "value": "Say what to change."
   },
+  "errors.skill.changedMeanwhile": {
+    "value": "This skill changed meanwhile. See what changed under Changes and try again."
+  },
   "errors.skill.secret": {
     "value": "This looks like a password or a key, and it can't go in a skill."
   },
@@ -47494,6 +47524,24 @@
   },
   "work.handed.step": {
     "value": "step {{current}} of {{total}}"
+  },
+  "work.handed.failedGroup": {
+    "value": {
+      "one": "{{count}} agent didn't finish",
+      "other": "{{count}} agents didn't finish"
+    }
+  },
+  "work.handed.failedGroupWhy": {
+    "value": {
+      "one": "{{count}} agent didn't finish: {{why}}",
+      "other": "{{count}} agents didn't finish: {{why}}"
+    }
+  },
+  "work.handed.noAi": {
+    "value": "no AI available"
+  },
+  "work.handed.hide": {
+    "value": "Hide"
   },
   "work.duration.minutes": {
     "value": {
@@ -59613,23 +59661,5 @@
   },
   "live.sheet.fn.YEARFRAC": {
     "value": "The share of a year between two dates"
-  },
-  "work.handed.noAi": {
-    "value": "no AI available"
-  },
-  "work.handed.hide": {
-    "value": "Hide"
-  },
-  "work.handed.failedGroup": {
-    "value": {
-      "one": "{{count}} agent didn't finish",
-      "other": "{{count}} agents didn't finish"
-    }
-  },
-  "work.handed.failedGroupWhy": {
-    "value": {
-      "one": "{{count}} agent didn't finish: {{why}}",
-      "other": "{{count}} agents didn't finish: {{why}}"
-    }
   }
 }

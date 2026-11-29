@@ -1749,7 +1749,8 @@
       "onboarding.areas.list.marketing.role",
       "onboarding.meet.name",
       "empty.appVersion",
-      "empty.crashDetails"
+      "empty.crashDetails",
+      "skills.one.text"
     ],
     "it": [
       "devices.threads",
@@ -3792,7 +3793,8 @@
       "connectors.names.datadog_ap2",
       "onboarding.areas.list.marketing.title",
       "onboarding.areas.list.marketing.role",
-      "sidebarDms.agentTag"
+      "sidebarDms.agentTag",
+      "skills.one.edit"
     ],
     "tr": [
       "live.canvas.inspector.model",

@@ -157,8 +157,8 @@ describe("forms", () => {
     const skills = src("features/settings/SkillsScreen.tsx");
     expect(skills).toContain('toolbar={tab === "write"}');
     expect(skills).toMatch(/minHeight=\{50\}\s+\{\.\.\.NEXT_FIELD\}\s+accessibilityLabel=\{t\("skills\.name"\)\}/);
-    const edit = skills.slice(skills.indexOf("export function EditSkillScreen"));
-    expect(edit).toMatch(/locked=\{action\.isPending\}[^>]*\btoolbar\b/);
+    const page = skills.slice(skills.indexOf("export function SkillScreen"));
+    expect(page).toMatch(/locked=\{saveText\.isPending\}\s+toolbar=\{mode === "edit"\}/);
   });
 
   test("a skill's page lists every agent with a switch for who manages agents, all locked while one saves", () => {
