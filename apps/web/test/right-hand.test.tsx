@@ -75,6 +75,13 @@ describe("the right hand's row in the sidebar", () => {
     expect(body?.firstElementChild).toBe(pinRow());
   });
 
+  test("its title says how it is, as the other agents' rows do, since a count may cover its face's badge", async () => {
+    const state = withRightHand(seedState());
+    seedDm(state, { type: "agent", id: LODI_ID }, { ago: 2, unread: 3 });
+    await go(state);
+    expect(pinRow()?.getAttribute("title")).toBe("Lodi · seu braço direito · Disponível");
+  });
+
   test("with no other agent, it offers no first agent to a member who can't create one", async () => {
     const state = withRightHand(seedState({ agents: [] }));
     const org = state.me?.organizations[0];

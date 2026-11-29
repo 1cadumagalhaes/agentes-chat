@@ -281,7 +281,8 @@ describe("the tools on top", () => {
     // In the list when a person puts it there: the history, with no count.
     await go({ ...waiting(), sidebarItems: { proposals: "always" } });
     expect(listed()).toEqual(["Melhorias dos agentes", "Threads", "Tarefas", "Drive", "Equipe"]);
-    expect(row("Melhorias dos agentes")?.getAttribute("data-dot")).toBeNull();
+    expect(row("Melhorias dos agentes")?.getAttribute("data-mark")).toBeNull();
+    expect(row("Melhorias dos agentes")?.querySelector(".sidebar__tile-count")).toBeNull();
     expect(row("Melhorias dos agentes")?.getAttribute("href")).toBe(`/org/${ORG_ID}/proposals`);
   });
 

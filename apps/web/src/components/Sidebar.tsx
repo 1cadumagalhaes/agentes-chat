@@ -684,7 +684,7 @@ export function Sidebar() {
   });
   const sectors = useAgentGroups(orgId).data;
   const agentRows = agentsApart
-    ? dmList(agentListed, dms.data ?? [], { first: rightHand?.id, locale: i18n.language })
+    ? dmList(agentListed, dms.data ?? [], { show: view.dms ?? "all", first: rightHand?.id, locale: i18n.language })
     : [];
   const sectorOf = new Map((sectors ?? []).flatMap((g) => g.agentIds.map((id) => [id, g.id] as const)));
   const sectorParts = (sectors ?? [])
@@ -749,11 +749,42 @@ export function Sidebar() {
   const newAgentRow = createAgentItem.length > 0 && (
     <AddRow icon="plus" label={t("sidebarAgents.newAgent")} onClick={newAgent} />
   );
+  // Apart, the Agentes part holds the agents' choice; the "Mostrar" one filters agents and people alike.
+  const listMenu = (label: string, agents: boolean) => (
+    <Menu
+      align="end"
+      label={label}
+      trigger={
+        <Button variant="ghost" size="sm" iconOnly icon="more" className="sidebar__section-add" aria-label={label} />
+      }
+    >
+      <MenuRadioGroup
+        label={t("sidebarDms.show")}
+        value={view.dms ?? "all"}
+        onValueChange={(v) => setView((now) => ({ ...now, dms: v as SidebarDmShow }))}
+        options={(["all", "recent"] as const).map((value) => ({
+          value,
+          label: t(`sidebarDms.shows.${value}`),
+        }))}
+      />
+      {agents && manages && (
+        <>
+          <MenuSeparator />
+          <MenuCheckboxItem
+            checked={view.showAllAgents}
+            onCheckedChange={(on) => setView((now) => ({ ...now, showAllAgents: on }))}
+          >
+            {t("sidebarAgents.showAll")}
+          </MenuCheckboxItem>
+        </>
+      )}
+    </Menu>
+  );
   // Apart (`agentsApart`): the agents in no sector, the right hand first, then each sector's, as Mensagens diretas
   // orders them; Novo agente closes Agentes.
   const agentParts = agentsApart && (
     <>
-      {(looseAgents.length > 0 || newAgentRow || seeAllAgents) && (
+      {(looseAgents.length > 0 || newAgentRow || seeAllAgents || manages) && (
         <div className="sidebar__block" data-section="agents">
           <SidebarSection
             id="agents"
@@ -761,6 +792,7 @@ export function Sidebar() {
             sections={sections}
             className="sidebar__section--part"
             summary={unreadIn(looseAgents) > 0 && <UnreadCount count={unreadIn(looseAgents)} />}
+            action={listMenu(t("agentGroups.options", { name: t("shell.agents") }), true)}
           >
             {looseAgents.map(dmRowOf)}
             {newAgentRow}
@@ -815,41 +847,7 @@ export function Sidebar() {
           summary={dmsUnread > 0 && <UnreadCount count={dmsUnread} />}
           action={
             <>
-              <Menu
-                align="end"
-                label={t("sidebarDms.options")}
-                trigger={
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    iconOnly
-                    icon="more"
-                    className="sidebar__section-add"
-                    aria-label={t("sidebarDms.options")}
-                  />
-                }
-              >
-                <MenuRadioGroup
-                  label={t("sidebarDms.show")}
-                  value={view.dms ?? "all"}
-                  onValueChange={(v) => setView((now) => ({ ...now, dms: v as SidebarDmShow }))}
-                  options={(["all", "recent"] as const).map((value) => ({
-                    value,
-                    label: t(`sidebarDms.shows.${value}`),
-                  }))}
-                />
-                {manages && (
-                  <>
-                    <MenuSeparator />
-                    <MenuCheckboxItem
-                      checked={view.showAllAgents}
-                      onCheckedChange={(on) => setView((now) => ({ ...now, showAllAgents: on }))}
-                    >
-                      {t("sidebarAgents.showAll")}
-                    </MenuCheckboxItem>
-                  </>
-                )}
-              </Menu>
+              {listMenu(t("sidebarDms.options"), !agentsApart)}
               {/* "Nova mensagem" is Ir para…, which finds anyone (people and agents). */}
               <Button
                 variant="ghost"
@@ -2121,7 +2119,7 @@ function RightHandRow({
       to="/org/$orgId/dm/agent/$agentId"
       params={{ orgId: org.id, agentId: a.id }}
       className={cx("sidebar__item", list === "detailed" ? "sidebar__item--lines" : "sidebar__item--line")}
-      title={`${a.name} · ${label}`}
+      title={[a.name, label, shown ? agentFaceWord(t, shown.presence) : null].filter(Boolean).join(" · ")}
       onMouseEnter={onPrefetch}
       onFocus={onPrefetch}
       onClick={onOpen}

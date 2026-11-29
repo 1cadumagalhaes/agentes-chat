@@ -32,6 +32,15 @@ afterEach(() => {
 
 const nav = () => document.getElementById("app-nav") as HTMLElement;
 const agentRow = (id: string) => nav().querySelector(`[data-agent-row="${id}"] a.sidebar__item`) as HTMLElement;
+const openMenu = async (label: string) => {
+  const button = within(nav()).getByRole("button", { name: label });
+  await act(async () => {
+    fireEvent.keyDown(button, { key: "Enter" });
+    fireEvent.keyUp(button, { key: "Enter" });
+  });
+  await settle(2);
+  return screen().getByRole("menu", { name: label });
+};
 const click = async (el: Element) => {
   await act(async () => fireEvent.click(el));
   await settle(4);
@@ -125,6 +134,23 @@ describe("where the agents are listed", () => {
     expect(people.querySelector("[data-agent-row]")).toBeNull();
     expect(within(people).getByRole("link", { name: /João/ })).toBeTruthy();
     expect(within(people).queryByRole("button", { name: "Novo agente" })).toBeNull();
+  });
+
+  test("apart, Só conversas recentes filters the agents too, and their choices are on Agentes' ⋯", async () => {
+    const state = team({ agentList: "sections" });
+    state.sidebarView = { agentSort: "workspace", showAllAgents: false, pins: null, dms: "recent" };
+    await go(state);
+    const part = (id: string) => nav().querySelector(`[data-section="${id}"]`) as HTMLElement;
+    // Ada wrote; Atlas never did.
+    expect(part("agents").querySelector(`[data-agent-row="${ADA_ID}"]`)).not.toBeNull();
+    expect(part("agents").querySelector(`[data-agent-row="${ATLAS_ID}"]`)).toBeNull();
+    const agents = await openMenu("Opções de Agentes");
+    expect(within(agents).getByRole("menuitemcheckbox", { name: "Mostrar agentes que não falam comigo" })).toBeTruthy();
+    expect(within(agents).getByRole("menuitemradio", { name: "Só conversas recentes" })).toBeTruthy();
+    await act(async () => fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" }));
+    await settle(2);
+    const people = await openMenu("Opções de Mensagens diretas");
+    expect(within(people).queryByRole("menuitemcheckbox")).toBeNull();
   });
 
   test("the chat settings switch it, saved with the other chat choices", async () => {
