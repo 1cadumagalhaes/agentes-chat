@@ -37,6 +37,7 @@ import { mountReportPanel } from "../report/panel";
 import { type CoverParts, coverReport, knownServers, type ReportFacts } from "../report/report";
 import { TAILSCALE_MARK } from "../ui/tailscale-mark";
 import { elapsedClock, fillIn } from "../ui/time";
+import { quietWebMenus } from "../ui/web-menus";
 import { type NetworkFix, networkFix, networkWords, privateTitle } from "./network";
 import "./private.css";
 import { stuckAction } from "./stuck";
@@ -59,6 +60,8 @@ const sky = document.querySelector<HTMLCanvasElement>(".cover__sky");
 const agent = document.querySelector<HTMLCanvasElement>(".cover__agent");
 const acts = document.querySelector<HTMLElement>(".cover__acts");
 const moreAct = document.querySelector<HTMLElement>(".cover__more");
+// A right click on the cover opens no web view menu (Reload, Inspect Element), as anywhere in the app's own screens.
+quietWebMenus();
 const tile = document.querySelector<HTMLElement>(".cover__tile");
 /** The wordmark, as cover.html first paints it: the title while nothing needs the person. */
 const wordmark = heading?.querySelector(".cover__word")?.cloneNode(true) ?? null;

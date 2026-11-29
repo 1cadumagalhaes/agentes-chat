@@ -197,4 +197,39 @@ describe("the Mac's menu bar", () => {
     await settle(4);
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/issues`);
   });
+
+  test("File → New message opens the palette; Edit → Find is the open conversation's own search", async () => {
+    inTheApp();
+    let palettes = 0;
+    const count = () => void palettes++;
+    window.addEventListener("agentes:palette", count);
+    try {
+      await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(seedState()) });
+      await settle(8);
+      await act(async () => win().__agentesMenu?.("newMessage"));
+      expect(palettes).toBe(1);
+      await act(async () => win().__agentesMenu?.("find"));
+      await settle(4);
+      // The header's field, which starts in this conversation, has the typing; no palette.
+      const typing = document.activeElement;
+      expect(typing?.tagName).toBe("INPUT");
+      expect(typing?.closest(".channel__search")).toBeTruthy();
+      expect(palettes).toBe(1);
+    } finally {
+      window.removeEventListener("agentes:palette", count);
+    }
+  });
+
+  test("a right click on the title bar opens no menu, ours or the web view's", async () => {
+    inTheApp();
+    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(seedState()) });
+    await settle(8);
+    const bar = document.querySelector(".titlebar");
+    expect(bar).toBeTruthy();
+    const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 300, clientY: 20 });
+    await act(async () => void bar?.dispatchEvent(event));
+    await settle(2);
+    expect(event.defaultPrevented).toBe(true);
+    expect(screen().queryByRole("menu")).toBeNull();
+  });
 });

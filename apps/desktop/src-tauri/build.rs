@@ -90,6 +90,7 @@ const COMMANDS: &[&str] = &[
     "layer_painted",
     "layer_site_go",
     "first_run_sign_in",
+    "title_bar_double_click",
 ];
 
 fn main() {

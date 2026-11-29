@@ -89,6 +89,20 @@ export function keepsSystemMenu(target: EventTarget | null): boolean {
   return !inDesktopApp() && Boolean(target.closest("a[href], img, video, pre, code"));
 }
 
+/**
+ * On the title bar the page draws for the desktop app (its drag region, `data-tauri-drag-region`), away from its
+ * buttons: a right click there opens no menu, as on a window's own title bar.
+ */
+export function onTitleBar(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  const bar = target.closest('[data-tauri-drag-region]:not([data-tauri-drag-region="false"])');
+  if (!bar) return false;
+  const control = target.closest(
+    'button, a[href], input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])',
+  );
+  return !control || !bar.contains(control);
+}
+
 /** Inside something that takes typing (a field, a select, an editable block). */
 export function inTextField(target: Element): boolean {
   return target.closest("input, textarea, select, [contenteditable='true'], [contenteditable='']") !== null;

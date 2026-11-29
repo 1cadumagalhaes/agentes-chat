@@ -1422,6 +1422,8 @@ export const desktopEn = {
     quit: "Quit agentes.chat",
     servers: "Servers",
     file: "File",
+    /** File › New message (⌘N): opens the palette, which finds anyone to write to. */
+    newMessage: "New message",
     newChannel: "New channel",
     newAgent: "New agent",
     search: "Search or ask…",
@@ -1434,6 +1436,8 @@ export const desktopEn = {
     copy: "Copy",
     paste: "Paste",
     selectAll: "Select all",
+    /** Edit › Find… (⌘F): the open conversation's search, else the workspace's. */
+    find: "Find…",
     view: "View",
     back: "Back",
     forward: "Forward",

@@ -258,7 +258,98 @@ const invoke = <T>(request: Record<string, unknown>): Promise<T> => {
 export function pageReady() {
   const tauri = (window as { __TAURI_INTERNALS__?: { invoke?: Invoke } }).__TAURI_INTERNALS__;
   if (!inDesktopApp() || typeof tauri?.invoke !== "function") return;
-  void tauri.invoke("page_ready", { site: true }).catch(() => {});
+  const ipc = tauri as { invoke: Invoke };
+  // The cover lifts once the first screen's letters are in their own face: lifted while the page still draws them in
+  // the system's, they would change face and width in view (a cold cache, the app's first opening). Never longer than
+  // `FONTS_WAIT_MS`: a face that doesn't come keeps the system's, as in a browser.
+  void fontsIn(FONTS_WAIT_MS).then(() => ipc.invoke("page_ready", { site: true }).catch(() => {}));
+}
+
+/** The longest the cover waits for the first screen's fonts (`pageReady`). */
+export const FONTS_WAIT_MS = 500;
+
+/** Resolves once the page's fonts in use have loaded, or after `ms`, whichever comes first. */
+export function fontsIn(ms: number): Promise<void> {
+  const fonts = typeof document !== "undefined" ? document.fonts : undefined;
+  if (!fonts || fonts.status === "loaded") return Promise.resolve();
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    const done = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    fonts.ready.then(done, done);
+  });
+}
+
+/** What a key press carries that a shortcut reads. */
+export type KeyPress = Pick<KeyboardEvent, "key" | "code" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey">;
+
+/** The letter a shortcut names, on any layout (its place on a US keyboard where the layout has no Latin letters). */
+const letterOf = (e: KeyPress) =>
+  /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : /^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase() : "";
+
+/** Ctrl+1–5 on Windows and Linux, ⌘1–5 in the Mac's Go menu (menus.rs `SITE_ACTIONS`). */
+const GO_KEYS = ["goHome", "goWaiting", "goTasks", "goWiki", "goDrive"] as const;
+
+/**
+ * The menu bar's choice (apps/desktop menus.rs `SITE_ACTIONS`) a key press stands for on Windows and Linux, which have
+ * no menu bar: the Mac's keys with Ctrl for ⌘, and Alt+← and Alt+→ for Back and Forward, as every Windows and Linux
+ * app has them. Ctrl+K stays the site's own (the palette answers it everywhere). Never with Ctrl and Alt together:
+ * that is AltGr on Windows, which types characters. Null for any other key, and on a Mac, whose menu bar has them.
+ */
+export function menuKeyAction(e: KeyPress, platform: DesktopPlatform | null): string | null {
+  if (!platform || platform === "mac" || e.metaKey) return null;
+  if (e.altKey) {
+    if (e.ctrlKey || e.shiftKey) return null;
+    return e.key === "ArrowLeft" ? "back" : e.key === "ArrowRight" ? "forward" : null;
+  }
+  if (!e.ctrlKey) return null;
+  const letter = letterOf(e);
+  if (e.shiftKey) {
+    if (letter === "n") return "newChannel";
+    return e.code === "Comma" ? "orgSettings" : null;
+  }
+  if (letter === "n") return "newMessage";
+  if (letter === "f") return "find";
+  if (e.code === "Backslash") return "toggleSidebar";
+  const digit = /^Digit([1-5])$/.exec(e.code)?.[1];
+  return digit ? GO_KEYS[Number(digit) - 1] : null;
+}
+
+/**
+ * Keys Windows' web view answers as a browser, with a bar or a dialog of its own over the app: find on the page (and
+ * its next and previous), save the page, caret browsing. The app has no such things; the key that matters in it
+ * (Ctrl+F) is its own. Reload, print and zoom stay, as a desktop app has them too.
+ */
+export function isBrowserKey(e: KeyPress, platform: DesktopPlatform | null): boolean {
+  if (platform !== "windows" || e.metaKey || e.altKey) return false;
+  if (e.key === "F3" || (e.key === "F7" && !e.ctrlKey && !e.shiftKey)) return true;
+  if (!e.ctrlKey) return false;
+  const letter = letterOf(e);
+  return letter === "g" || (!e.shiftKey && (letter === "f" || letter === "s"));
+}
+
+/**
+ * The desktop app's keys on Windows and Linux (ADR 0036): the menu bar's choices go to the workspace's handler
+ * (`window.__agentesMenu`, DesktopMenus.tsx), and the web view's browser keys do nothing. Last on `window`, so a key a
+ * page or an editor took first (`defaultPrevented`: a code editor's own Ctrl+F) stays theirs. Returns the stop.
+ */
+export function desktopKeys(): () => void {
+  const platform = desktopPlatform();
+  if (!platform || platform === "mac") return () => {};
+  const onKey = (e: KeyboardEvent) => {
+    if (e.defaultPrevented) return;
+    const action = menuKeyAction(e, platform);
+    const menu = (window as { __agentesMenu?: (action: string) => void }).__agentesMenu;
+    if (action && menu) {
+      e.preventDefault();
+      // A key held down chooses once, as a menu item does.
+      if (!e.repeat) menu(action);
+    } else if (isBrowserKey(e, platform)) e.preventDefault();
+  };
+  window.addEventListener("keydown", onKey);
+  return () => window.removeEventListener("keydown", onKey);
 }
 
 /**

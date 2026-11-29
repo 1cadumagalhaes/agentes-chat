@@ -8,7 +8,7 @@ import { ErrorScreen, NotFoundScreen } from "@/components/ErrorScreen";
 import { AccountDeletingScreen } from "@/components/Standing";
 import { useBackCloses } from "@/hooks/useBackCloses";
 import { switchAccount } from "@/lib/accounts";
-import { askForPhone, asksForPhone, inDesktopApp, routeNewWindowLinks } from "@/lib/desktop";
+import { askForPhone, asksForPhone, desktopKeys, inDesktopApp, routeNewWindowLinks } from "@/lib/desktop";
 import { dispatchPushOpen } from "@/lib/push-open";
 import { firstScreenPainted } from "@/lib/vitals";
 import { listenForPushOpens } from "@/lib/web-push";
@@ -32,6 +32,8 @@ function Root() {
   useEffect(firstScreenPainted, []);
   // In the app: a link to another site opens in the browser, one to this server in the window (main_window.rs).
   useEffect(() => (inDesktopApp() ? routeNewWindowLinks() : undefined), []);
+  // In the app on Windows and Linux, which have no menu bar: the Mac's menu keys with Ctrl, and no browser keys.
+  useEffect(() => (inDesktopApp() ? desktopKeys() : undefined), []);
   // The app opens a page of the site that is already open (the tray, a notification, ⌘-click) without
   // loading it again: the route moves (main_window.rs). Downloads and the API go as a plain load.
   useEffect(() => {

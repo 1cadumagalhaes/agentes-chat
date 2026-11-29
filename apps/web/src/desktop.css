@@ -170,24 +170,133 @@ html[data-desktop="mac"]:not([data-fullscreen], :fullscreen) .ac-dialog.cmp-dial
 }
 
 /*
- * An app, not a page: the interface's own words don't select (messages, pages and
- * fields still do), buttons keep the Mac's arrow (links keep the hand), nothing of the interface drags out
- * as a picture of the page, and scrolling past the end doesn't bounce the whole window.
+ * An app, not a page (ADR 0036): the interface's own words don't select (messages, pages and fields still do), its
+ * controls take the system's arrow (a link in the text keeps the hand), they answer a press at once, nothing of the
+ * interface drags out as a picture or a link of the page, and scrolling past the end doesn't bounce the whole window.
+ * Only in the app (`html[data-desktop]`): the browser keeps the web's ways.
  */
 html[data-desktop],
 html[data-desktop] body {
   overscroll-behavior: none;
 }
-html[data-desktop] :is(.sidebar, .titlebar, nav, button, [role="button"], [role="tab"], [role="menuitem"], label) {
+/* The interface's words: its bars, lists of choices, menus, tabs, labels, titles, faces and counts. A double click on
+   them selects nothing, and a drag across the page takes only what people wrote. */
+html[data-desktop]
+:is(
+  .sidebar,
+  .titlebar,
+  nav,
+  button,
+  summary,
+  label,
+  kbd,
+  img,
+  svg,
+  .ac-pagehead__title,
+  .ac-pagehead__count,
+  .channel__title,
+  .ac-dialog__title,
+  .ac-grouphead,
+  .ac-field__label,
+  .ac-avatar,
+  .ac-count,
+  .ac-countchip,
+  .ac-chip,
+  [role="button"],
+  [role="tab"],
+  [role="tablist"],
+  [role="toolbar"],
+  [role="menu"],
+  [role="menubar"],
+  [role="menuitem"],
+  [role="menuitemcheckbox"],
+  [role="menuitemradio"],
+  [role="listbox"],
+  [role="option"],
+  [role="switch"],
+  [role="tooltip"]
+) {
   -webkit-user-select: none;
   user-select: none;
 }
-html[data-desktop] :is(button, [role="button"], [role="tab"], [role="menuitem"], summary) {
-  cursor: default;
+/* What takes typing always selects: WebKit carries `user-select: none` down to an editable block inside one of the
+   above, which then can't be typed in. */
+html[data-desktop] :is(input, textarea, [contenteditable]:not([contenteditable="false"])) {
+  -webkit-user-select: text;
+  user-select: text;
 }
-/* The rows that drag to reorder stay out: `draggable` is only a style hint (-webkit-user-drag: element) that this
-   rule would beat, and the web view would never start their drag. */
+/*
+ * The pointing hand is the web's sign for "this presses"; in a desktop app a control is pressed with the arrow (every
+ * button, tab, menu item, row, switch and sidebar item of a Mac, Windows or Linux app), and only a link inside the text
+ * people read shows the hand: a message's or a page's link, the kit's text link (`.ac-link`, an action in a sentence), a
+ * mention, a #channel or a [[page]]. One rule here instead of each component's own `cursor: pointer`, so it beats them
+ * all (!important). A control whose own cursor says more than "press" keeps it: one that drags (`draggable`, a grip),
+ * a title that turns into its field, a picture that opens bigger.
+ */
 html[data-desktop]
-:is(.sidebar img, .sidebar a:not([draggable="true"]), .titlebar, svg, button:not([draggable="true"])) {
+:is(
+  button,
+  summary,
+  label,
+  select,
+  a[href],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"],
+  input[type="color"],
+  input[type="file"],
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="menuitemcheckbox"],
+  [role="menuitemradio"],
+  [role="option"],
+  [role="switch"],
+  [role="checkbox"],
+  [role="radio"],
+  [role="treeitem"]
+):not(
+  .ac-link,
+  .ac-mention,
+  .channel-ref,
+  .wiki-link,
+  .md a,
+  p a,
+  [draggable="true"],
+  .wg__grip,
+  .thread-title__button,
+  .artifact-tile__open
+) {
+  /* biome-ignore lint/complexity/noImportantStyles: one rule for the app over every component's own pointer */
+  cursor: default !important;
+}
+/* Pressed, a control answers on the first frame, as a native one does (a press's scale, its darker plate); letting go
+   still eases back, with the control's own transition. */
+html[data-desktop]
+:is(button, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"]):active {
+  /* biome-ignore lint/complexity/noImportantStyles: over every component's own transition, only while pressed */
+  transition-duration: 0s !important;
+}
+/* Nothing of the interface drags out of the window as a picture or an address: its icons, faces and decorations, its
+   buttons, and every link but one in the text (a message's link still drags, as a link in a document does). A
+   message's pictures still drag out, into another app or a folder. The rows that drag to reorder stay out:
+   `draggable` is only a style hint (-webkit-user-drag: element) that this rule would beat, and the web view would
+   never start their drag. */
+html[data-desktop]
+:is(
+  .titlebar,
+  .sidebar img,
+  svg,
+  img[alt=""],
+  img[aria-hidden="true"],
+  [aria-hidden="true"] img,
+  .ac-avatar img,
+  button:not([draggable="true"]),
+  a[href]:not([draggable="true"], .ac-link, .channel-ref, .md a, p a),
+  a[href]:not(.ac-link, .md a, p a) img
+) {
   -webkit-user-drag: none;
 }

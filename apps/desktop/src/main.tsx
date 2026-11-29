@@ -19,6 +19,7 @@ import { type Host, type LayerRoute, WINDOW_NAMES, type WindowName } from "./hos
 import { LOCALE_PREF, loadDesktopI18n, pickLocale, switchDesktopLocale, systemLocale } from "./i18n";
 import { ToastProvider } from "./ui/Toast";
 import { baseName } from "./ui/time";
+import { quietWebMenus } from "./ui/web-menus";
 import { WindowError, WindowView } from "./WindowView";
 
 const params = new URLSearchParams(window.location.search);
@@ -123,6 +124,9 @@ const store = new DesktopStore(host, {
 store.start();
 
 installTitleTips();
+// No Reload or Inspect Element on a right click in the app's own screens (fields and selected text keep the system's
+// menu). In a browser, while designing, its own menu stays.
+if (!fakeHost) quietWebMenus();
 const root = document.getElementById("root");
 if (root) {
   createRoot(root).render(

@@ -128,9 +128,37 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   invalid?: boolean;
 }
 
+/** What a field is for, as the browser reads it: an address, a phone, a password, a name to sign in with. */
+const LITERAL_TYPES = new Set(["email", "url", "tel", "password"]);
+const LITERAL_MODES = new Set(["email", "url", "tel"]);
+const LITERAL_FILLS = /\b(email|username|url|tel|one-time-code|new-password|current-password)\b/;
+
+/**
+ * A field whose text is typed letter for letter (an e-mail, an address, a phone, a password, a handle, a code): the
+ * system marks no spelling, corrects nothing and capitalizes nothing in it, as in its own fields for those. Every other
+ * field keeps the system's spelling and corrections, as the composer does.
+ */
+export function literalField(
+  props: Pick<InputHTMLAttributes<HTMLInputElement>, "type" | "inputMode" | "autoComplete">,
+) {
+  return (
+    LITERAL_TYPES.has(props.type ?? "") ||
+    LITERAL_MODES.has(props.inputMode ?? "") ||
+    LITERAL_FILLS.test(props.autoComplete ?? "")
+  );
+}
+
+/** What a literal field gets unless it says otherwise. */
+const LITERAL: Pick<InputHTMLAttributes<HTMLInputElement>, "spellCheck" | "autoCorrect" | "autoCapitalize"> = {
+  spellCheck: false,
+  autoCorrect: "off",
+  autoCapitalize: "off",
+};
+
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ className, invalid, ...rest }, ref) {
   const { labelledBy: _, ...wiring } = useFieldControl({ ...rest, "aria-invalid": invalid ?? rest["aria-invalid"] });
-  return <input ref={ref} className={cx("ac-input", className)} {...rest} {...wiring} />;
+  const literal = literalField(rest) ? LITERAL : undefined;
+  return <input ref={ref} className={cx("ac-input", className)} {...literal} {...rest} {...wiring} />;
 });
 
 /**
@@ -351,10 +379,12 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
 export const AffixInput = forwardRef<HTMLInputElement, InputProps & { prefix?: ReactNode; action?: ReactNode }>(
   function AffixInput({ prefix, action, className, invalid, ...rest }, ref) {
     const { labelledBy: _, ...wiring } = useFieldControl({ ...rest, "aria-invalid": invalid ?? rest["aria-invalid"] });
+    // After a fixed prefix the text is the rest of an address or a handle: typed letter for letter.
+    const literal = prefix || literalField(rest) ? LITERAL : undefined;
     return (
       <div className={cx("ac-input-affix", className)}>
         {prefix && <span className="ac-input-affix__prefix">{prefix}</span>}
-        <input ref={ref} {...rest} {...wiring} />
+        <input ref={ref} {...literal} {...rest} {...wiring} />
         {action && <span className="ac-input-affix__action">{action}</span>}
       </div>
     );

@@ -5,11 +5,13 @@ import { useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NEW_AGENT_EVENT } from "@/components/new-agent/events";
+import { useHeaderSearch } from "@/hooks/useWorkspaceSearch";
 import {
   copyText,
   keepsSystemMenu,
   type MenuEntry,
   type OpenMenu,
+  onTitleBar,
   openContextMenu,
   selectedTextAt,
   setMenuHost,
@@ -41,6 +43,11 @@ export function ContextMenuHost() {
     if (!inDesktopApp()) return;
     const onContextMenu = (e: MouseEvent) => {
       if (e.defaultPrevented || keepsSystemMenu(e.target)) return;
+      // The window's title bar: no menu at all, neither ours nor the web view's (Reload, Back).
+      if (onTitleBar(e.target)) {
+        e.preventDefault();
+        return;
+      }
       const selected = selectedTextAt(e.target);
       const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("a[href]") : null;
       const entries: MenuEntry[] = selected ? selectionEntries(selected) : link ? linkEntries(link) : pageEntries();
@@ -170,7 +177,8 @@ export function useDesktopOrgs(organizations: Parameters<typeof workspaceNotes>[
 
 /**
  * The Mac's menu bar choices that are the site's (menus.rs `SITE_ACTIONS`): the app calls
- * `window.__agentesMenu(action)`. Mounted in the workspace, where they make sense.
+ * `window.__agentesMenu(action)`, and on Windows and Linux their keys do (`desktopKeys`). Mounted in the workspace,
+ * where they make sense.
  */
 export function MenuBarActions({ orgId }: { orgId: string }) {
   const router = useRouter();
@@ -178,6 +186,10 @@ export function MenuBarActions({ orgId }: { orgId: string }) {
   const navDrawer = useNavDrawer();
   const drawer = useRef(navDrawer);
   drawer.current = navDrawer;
+  // Find (⌘F): the open conversation's own search field (its header's, which starts in that conversation).
+  const headerSearch = useHeaderSearch();
+  const search = useRef(headerSearch);
+  search.current = headerSearch;
   useEffect(() => {
     const keyed = new Map<string, number>();
     const onKey = (e: KeyboardEvent) => {
@@ -187,10 +199,14 @@ export function MenuBarActions({ orgId }: { orgId: string }) {
     const to = (path: string) => () => router.history.push(path);
     const org = `/org/${orgId}`;
     const actions: Record<string, () => void> = {
+      // "New message" is the palette, which finds anyone (the sidebar's + beside the direct messages does the same).
+      newMessage: openPalette,
       newChannel: () => window.dispatchEvent(new Event(NEW_CHANNEL_EVENT)),
       // The new agent's dialog, over whatever is open (ADR 0164).
       newAgent: () => window.dispatchEvent(new Event(NEW_AGENT_EVENT)),
       search: openPalette,
+      // No conversation open (Home, the inbox, a page): the workspace's search.
+      find: () => (search.current?.field.current ? search.current.field.current.focus() : openPalette()),
       back: () => router.history.back(),
       forward: () => router.history.forward(),
       toggleSidebar: () => (drawer.current?.compact ? drawer.current.toggle() : toggleSidebar()),
