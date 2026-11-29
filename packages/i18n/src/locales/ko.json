@@ -10979,7 +10979,8 @@
         "toolOff": "{{computer}}에서 {{program}}이(가) 아직 허용되지 않았어요. 저희 쪽 문제예요. 나중에 다시 시도하세요.",
         "preparing": "{{computer}}을(를) 준비하는 중이에요. 끝나면 저절로 바뀌어요.",
         "stuck": "{{computer}}에서 {{program}}이(가) 아직 준비되지 않았고, 저절로 바뀌지 않아요. 지금은 API 키를 쓰고 나중에 이 플랜을 다시 시도하세요.",
-        "away": "{{computer}}이(가) 재시작에 걸리는 시간보다 오래 자리를 비웠어요. 지금은 API 키를 쓰고 나중에 이 플랜을 다시 시도하세요."
+        "away": "{{computer}}이(가) 재시작에 걸리는 시간보다 오래 자리를 비웠어요. 지금은 API 키를 쓰고 나중에 이 플랜을 다시 시도하세요.",
+        "notInstalled": "{{computer}}에 {{program}}이(가) 설치되어 있지 않아요. 플랜이 아니라 저희 쪽 문제예요. 지금은 API 키를 쓰고 나중에 이 플랜을 다시 시도하세요."
       }
     },
     "done": {
@@ -16214,6 +16215,7 @@
       "noPendingUpdate": "이 스킬의 대기 중인 업데이트가 없어요.",
       "pickedTwice": "이름이 “{{name}}”인 스킬을 두 개 골랐어요. 하나만 골라 주세요.",
       "draftUnavailable": "지금은 스킬을 작성할 수 있는 AI 모델이 없어요. 잠시 후 다시 시도해 주세요.",
+      "draftNoAi": "워크스페이스에 아직 스킬을 작성할 AI가 없어요. 플랜이나 API 키를 연결하세요.",
       "draftFailed": "스킬을 작성하지 못했어요. 다시 시도해 주세요.",
       "draftEmpty": "일을 어떻게 하는지 알려 주세요.",
       "changeEmpty": "무엇을 바꿀지 알려 주세요.",
@@ -18671,7 +18673,11 @@
       "queued": "대기 중",
       "failed": "끝내지 못했어요",
       "stopped": "중지됨",
-      "step": "{{total}}단계 중 {{current}}단계"
+      "step": "{{total}}단계 중 {{current}}단계",
+      "failedGroup_other": "에이전트 {{count}}명이 끝내지 못했어요",
+      "failedGroupWhy_other": "에이전트 {{count}}명이 끝내지 못했어요: {{why}}",
+      "noAi": "쓸 수 있는 AI 없음",
+      "hide": "숨기기"
     },
     "duration": {
       "minutes_other": "{{count}}분",

@@ -434,7 +434,6 @@ p {
   }
   /* There "por você" and the time give way instead. */
   .consult-pair__row--handed .consult-pair__for,
-  .consult-pair__row--handed .consult-pair__how,
   .consult-pair__row--handed .consult-pair__time {
     display: none;
   }
@@ -449,11 +448,11 @@ p {
 .consult-pair__faces {
   display: inline-flex;
 }
-/* How it went: the ·, then the word and its time, each kept whole. */
-.consult-pair__sep {
-  margin-inline: 6px 4px;
+/* The subject, where, how it went and its time, each kept whole and set apart by space, no "·" between. */
+.consult-pair__row > :is(.consult-pair__subject, .consult-pair__where, .consult-pair__word, .consult-pair__time) {
+  margin-inline-start: var(--space-3);
 }
-.consult-pair__time {
+.consult-pair__row > .consult-pair__word + .consult-pair__time {
   margin-inline-start: 6px;
 }
 .consult-pair__row:hover {
@@ -515,7 +514,6 @@ html:not([data-pointer]) .consult-pair__row:focus-visible {
   filter: grayscale(1);
   opacity: 0.55;
 }
-.consult-pair__sep,
 .consult-pair__time {
   color: var(--faint);
 }
@@ -15861,68 +15859,95 @@ html:not([data-pointer]) .rh-set__face-edit:focus-visible {
 }
 
 /* A handed work's line under the reply that handed it (ADR 0121 addendum): a quiet line on the reply's text, no
-   plate (so no edge to miss the bubble's): its mark, "Passado para", the delegate's face and name (`.ac-who`), its
-   state as a badge in the line's tone, the facts in --faint, the actions. It wraps between whole pieces. */
+   plate (so no edge to miss the bubble's): "Passado para", the delegate's face and name (`.ac-who`), its state as a
+   badge in the line's tone, and its actions on the line's end. One line that never wraps: the name gives way first,
+   with an ellipsis; the whole sentence is in its tip. */
 .handed-line {
   --tone: var(--work-tone, var(--agent));
   display: flex;
-  align-items: flex-start;
-  gap: 7px;
+  align-items: center;
+  gap: var(--space-3);
   max-width: var(--msg-card-w);
+  min-width: 0;
   margin-top: 6px;
   font-size: 13px;
   line-height: 20px;
+  white-space: nowrap;
   color: var(--muted);
 }
 .ac-msg[data-look="bubbles"] .handed-line {
   padding-inline: 14px;
 }
-/* One line tall, its mark on that line's middle. */
-.handed-line__mark {
+.handed-line__text {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+/* A narrow line keeps the name whole before "Passado para" and the reason: the badge and the tip still say them. */
+@media (max-width: 480px) {
+  .handed-line__words,
+  .handed-line__why {
+    display: none;
+  }
+}
+.handed-line__lead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.handed-line__words {
   flex: none;
+}
+.handed-line__who {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 14px;
-  height: 20px;
-  color: var(--faint);
-}
-.handed-line[data-tone="done"] .handed-line__mark {
-  color: var(--ok);
-}
-.handed-line[data-tone="failed"] .handed-line__mark {
-  color: var(--danger);
-}
-.handed-line__dot {
-  width: 6px;
-  height: 6px;
-  background: currentColor;
-}
-.handed-line[data-tone="waiting"] .handed-line__mark {
-  color: var(--warn);
-}
-.handed-line__text {
   min-width: 0;
-  margin: 0;
 }
-.handed-line__who > b {
+.handed-line__who > .ac-avatar {
+  flex: none;
+  margin-inline-start: 0;
+}
+/* `.ac-who > b` wraps a long name in a sentence: here it stays on the line and gives way with an ellipsis. */
+.handed-line .handed-line__who > b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--ink);
   font-weight: 600;
 }
-.handed-line__keep {
-  white-space: nowrap;
+.handed-line__faces {
+  flex: none;
+  display: inline-flex;
 }
-/* Inline, so its words are the sentence's and wrap with it (its first letter is up in the words themselves). */
+/* Why it failed gives way before the name does: its tip has it whole. */
+.handed-line__why {
+  flex: 0 100000 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.handed-line__group {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink2);
+}
+.handed-line__acts {
+  flex: none;
+  display: inline-flex;
+  gap: var(--space-4);
+  margin-inline-start: auto;
+}
 .handed-line__state {
-  margin-right: 2px;
+  flex: none;
   padding: 2px 6px;
   border-radius: 6px;
   background: var(--plate);
   color: var(--ink2);
   font-size: 11.5px;
+  line-height: 16px;
   font-weight: 600;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
 }
 .handed-line[data-tone="waiting"] {
   --tone: var(--warn);
@@ -15943,10 +15968,6 @@ html:not([data-pointer]) .rh-set__face-edit:focus-visible {
   .handed-line__state {
   background: color-mix(in srgb, var(--tone) 26%, transparent);
   color: color-mix(in srgb, var(--tone), white 55%);
-}
-.handed-line__facts {
-  color: var(--faint);
-  font-variant-numeric: tabular-nums;
 }
 .handed-line .ac-workline__action:not(.ac-workline__action--danger) {
   color: var(--ink2);

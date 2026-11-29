@@ -12264,7 +12264,8 @@
         "toolOff": "{{program}} nie jest jeszcze dozwolony na {{computer}}. To po naszej stronie: spróbuj ponownie później.",
         "preparing": "{{computer}} się przygotowuje. To zmieni się samo, gdy skończy.",
         "stuck": "{{program}} wciąż nie jest gotowy na {{computer}} i to nie zmieni się samo. Na razie użyj klucza API, a ten plan spróbuj ponownie później.",
-        "away": "{{computer}} jest niedostępny dłużej, niż trwa restart. Na razie użyj klucza API, a ten plan spróbuj ponownie później."
+        "away": "{{computer}} jest niedostępny dłużej, niż trwa restart. Na razie użyj klucza API, a ten plan spróbuj ponownie później.",
+        "notInstalled": "{{program}} nie jest zainstalowany na {{computer}}. To po naszej stronie, nie po stronie Twojego planu. Na razie użyj klucza API, a ten plan spróbuj ponownie później."
       }
     },
     "done": {
@@ -17960,6 +17961,7 @@
       "noPendingUpdate": "Żadna aktualizacja tej umiejętności nie czeka.",
       "pickedTwice": "Dwie z wybranych umiejętności nazywają się {{name}}. Wybierz tylko jedną z nich.",
       "draftUnavailable": "Żaden model AI nie może teraz napisać umiejętności. Spróbuj ponownie za chwilę.",
+      "draftNoAi": "Workspace nie ma jeszcze AI, która napisze umiejętność. Podłącz plan albo klucz API.",
       "draftFailed": "Nie udało się napisać umiejętności. Spróbuj ponownie.",
       "draftEmpty": "Opisz, jak wykonuje się tę pracę.",
       "changeEmpty": "Napisz, co zmienić.",
@@ -20540,7 +20542,17 @@
       "queued": "w kolejce",
       "failed": "nie skończone",
       "stopped": "zatrzymane",
-      "step": "krok {{current}} z {{total}}"
+      "step": "krok {{current}} z {{total}}",
+      "failedGroup_one": "{{count}} agent nie skończył",
+      "failedGroup_few": "{{count}} agenci nie skończyli",
+      "failedGroup_many": "{{count}} agentów nie skończyło",
+      "failedGroup_other": "{{count}} agenta nie skończyło",
+      "failedGroupWhy_one": "{{count}} agent nie skończył: {{why}}",
+      "failedGroupWhy_few": "{{count}} agenci nie skończyli: {{why}}",
+      "failedGroupWhy_many": "{{count}} agentów nie skończyło: {{why}}",
+      "failedGroupWhy_other": "{{count}} agenta nie skończyło: {{why}}",
+      "noAi": "brak dostępnej AI",
+      "hide": "Ukryj"
     },
     "duration": {
       "minutes_one": "{{count}} min",

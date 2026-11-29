@@ -1069,6 +1069,8 @@ export interface Agent {
   audienceMode?: AudienceMode;
   /** Whether I can talk to it (absent = yes). */
   canTalk?: boolean;
+  /** Whether I answer for it: its owner, or holding the role that owns it (absent: an older server, read `ownerUserId`). */
+  owns?: boolean;
   /**
    * Whether I manage it (ADR 0085, addendum of 2026-11-17): "Editar qualquer agente" where it reaches (owners and
    * administrators every agent, anyone else the agents whose audience takes them and the ones with no owner).

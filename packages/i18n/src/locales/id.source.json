@@ -27779,6 +27779,9 @@
   "aiAccounts.connect.needsCloud.away": {
     "value": "{{computer}} has been away longer than a restart takes. Use an API key for now, and try this plan again later."
   },
+  "aiAccounts.connect.needsCloud.notInstalled": {
+    "value": "{{program}} isn't installed on {{computer}}. That's on our side, not your plan. Use an API key for now, and try this plan again later."
+  },
   "aiAccounts.done.name": {
     "value": "What do you want to call it? Others see this name."
   },
@@ -41276,6 +41279,9 @@
   },
   "errors.skill.draftUnavailable": {
     "value": "No AI model can write the skill right now. Try again in a moment."
+  },
+  "errors.skill.draftNoAi": {
+    "value": "The workspace has no AI to write the skill yet. Connect a plan or an API key."
   },
   "errors.skill.draftFailed": {
     "value": "The skill couldn't be written. Try again."
@@ -59622,5 +59628,23 @@
   },
   "live.sheet.fn.YEARFRAC": {
     "value": "The share of a year between two dates"
+  },
+  "work.handed.noAi": {
+    "value": "no AI available"
+  },
+  "work.handed.hide": {
+    "value": "Hide"
+  },
+  "work.handed.failedGroup": {
+    "value": {
+      "one": "{{count}} agent didn't finish",
+      "other": "{{count}} agents didn't finish"
+    }
+  },
+  "work.handed.failedGroupWhy": {
+    "value": {
+      "one": "{{count}} agent didn't finish: {{why}}",
+      "other": "{{count}} agents didn't finish: {{why}}"
+    }
   }
 }

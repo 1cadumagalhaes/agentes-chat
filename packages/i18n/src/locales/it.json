@@ -11889,7 +11889,8 @@
         "toolOff": "{{program}} non è ancora consentito su {{computer}}. Dipende da noi: riprova più tardi.",
         "preparing": "{{computer}} si sta preparando. Questo cambia da solo quando ha finito.",
         "stuck": "{{program}} non è ancora pronto su {{computer}}, e questo non cambierà da solo. Usa una chiave API per ora e riprova questo piano più tardi.",
-        "away": "{{computer}} è assente da più tempo di un riavvio. Usa una chiave API per ora e riprova questo piano più tardi."
+        "away": "{{computer}} è assente da più tempo di un riavvio. Usa una chiave API per ora e riprova questo piano più tardi.",
+        "notInstalled": "{{program}} non è installato su {{computer}}. Dipende da noi, non dal tuo piano. Usa una chiave API per ora e riprova questo piano più tardi."
       }
     },
     "done": {
@@ -17410,6 +17411,7 @@
       "noPendingUpdate": "Nessun aggiornamento di questa skill è in attesa.",
       "pickedTwice": "Due delle skill scelte si chiamano {{name}}. Scegline solo una.",
       "draftUnavailable": "Nessun modello di IA può scrivere la skill ora. Riprova tra poco.",
+      "draftNoAi": "Il workspace non ha ancora un'IA per scrivere la skill. Collega un piano o una chiave API.",
       "draftFailed": "Non è stato possibile scrivere la skill. Riprova.",
       "draftEmpty": "Racconta come si fa il lavoro.",
       "changeEmpty": "Di' cosa cambiare.",
@@ -19947,7 +19949,13 @@
       "queued": "in coda",
       "failed": "non ha finito",
       "stopped": "fermato",
-      "step": "passo {{current}} di {{total}}"
+      "step": "passo {{current}} di {{total}}",
+      "failedGroup_one": "{{count}} agente non ha finito",
+      "failedGroup_other": "{{count}} agenti non hanno finito",
+      "failedGroupWhy_one": "{{count}} agente non ha finito: {{why}}",
+      "failedGroupWhy_other": "{{count}} agenti non hanno finito: {{why}}",
+      "noAi": "nessuna IA disponibile",
+      "hide": "Nascondi"
     },
     "duration": {
       "minutes_one": "{{count}} min",

@@ -11449,7 +11449,8 @@
         "toolOff": "{{program}} ist auf {{computer}} noch nicht freigegeben. Das liegt an uns: Versuch es später noch einmal.",
         "preparing": "{{computer}} wird gerade fertig. Das ändert sich von selbst, wenn es so weit ist.",
         "stuck": "{{program}} ist auf {{computer}} noch nicht bereit, und das ändert sich nicht von selbst. Nutze vorerst einen API-Schlüssel und versuche dieses Abo später noch einmal.",
-        "away": "{{computer}} ist länger weg, als ein Neustart dauert. Nutze vorerst einen API-Schlüssel und versuche dieses Abo später noch einmal."
+        "away": "{{computer}} ist länger weg, als ein Neustart dauert. Nutze vorerst einen API-Schlüssel und versuche dieses Abo später noch einmal.",
+        "notInstalled": "{{program}} ist auf {{computer}} nicht installiert. Das liegt an uns, nicht an deinem Abo. Nutze vorerst einen API-Schlüssel und versuche dieses Abo später noch einmal."
       }
     },
     "done": {
@@ -16835,6 +16836,7 @@
       "noPendingUpdate": "Für diesen Skill wartet kein Update.",
       "pickedTwice": "Zwei der ausgewählten Skills heißen {{name}}. Wähl nur einen davon.",
       "draftUnavailable": "Gerade kann kein KI-Modell den Skill schreiben. Versuch es gleich noch einmal.",
+      "draftNoAi": "Der Workspace hat noch keine KI, die den Skill schreiben kann. Verbinde ein Abo oder einen API-Schlüssel.",
       "draftFailed": "Der Skill konnte nicht geschrieben werden. Versuch es noch einmal.",
       "draftEmpty": "Beschreib, wie die Arbeit gemacht wird.",
       "changeEmpty": "Sag, was geändert werden soll.",
@@ -19336,7 +19338,13 @@
       "queued": "in der Warteschlange",
       "failed": "nicht fertig geworden",
       "stopped": "gestoppt",
-      "step": "Schritt {{current}} von {{total}}"
+      "step": "Schritt {{current}} von {{total}}",
+      "failedGroup_one": "{{count}} Agent ist nicht fertig geworden",
+      "failedGroup_other": "{{count}} Agenten sind nicht fertig geworden",
+      "failedGroupWhy_one": "{{count}} Agent ist nicht fertig geworden: {{why}}",
+      "failedGroupWhy_other": "{{count}} Agenten sind nicht fertig geworden: {{why}}",
+      "noAi": "keine KI verfügbar",
+      "hide": "Ausblenden"
     },
     "duration": {
       "minutes_one": "{{count}} Min.",

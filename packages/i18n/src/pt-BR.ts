@@ -12025,6 +12025,9 @@ export const ptBR = {
         stuck:
           "O {{program}} ainda não está pronto no {{computer}}, e isto não vai mudar sozinho. Use uma chave de API por enquanto e tente este plano de novo mais tarde.",
         away: "O {{computer}} está fora há mais tempo do que um reinício leva. Use uma chave de API por enquanto e tente este plano de novo mais tarde.",
+        /** Past the install wait, the program still isn't on the workspace's computer: ours to fix, never their plan. */
+        notInstalled:
+          "O {{program}} não está instalado no {{computer}}. Isso é do nosso lado, não do seu plano. Use uma chave de API por enquanto e tente este plano de novo mais tarde.",
       },
     },
     done: {
@@ -17340,6 +17343,8 @@ export const ptBR = {
       noPendingUpdate: "Nenhuma atualização desta skill está esperando.",
       pickedTwice: "Duas das skills escolhidas se chamam {{name}}. Escolha só uma delas.",
       draftUnavailable: "Nenhum modelo de IA pode escrever a skill agora. Tente de novo daqui a pouco.",
+      /** `skill.draft_no_ai`: no API key and no plan online in the workspace to write it with. */
+      draftNoAi: "O workspace ainda não tem uma IA para escrever a skill. Conecte um plano ou uma chave de API.",
       draftFailed: "Não deu para escrever a skill. Tente de novo.",
       draftEmpty: "Conte como o trabalho é feito.",
       changeEmpty: "Diga o que mudar.",
@@ -19917,6 +19922,15 @@ export const ptBR = {
       failed: "não terminou",
       stopped: "parado",
       step: "etapa {{current}} de {{total}}",
+      /** Two or more hand-offs of one reply that failed for one reason: one line. */
+      failedGroup_one: "{{count}} agente não terminou",
+      failedGroup_other: "{{count}} agentes não terminaram",
+      failedGroupWhy_one: "{{count}} agente não terminou: {{why}}",
+      failedGroupWhy_other: "{{count}} agentes não terminaram: {{why}}",
+      /** Why one didn't finish (`run.no_ai`), mid-sentence. */
+      noAi: "sem IA disponível",
+      /** Folds that line's agents away again. */
+      hide: "Ocultar",
     },
     duration: {
       minutes_one: "{{count}} min",

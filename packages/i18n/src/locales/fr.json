@@ -11864,7 +11864,8 @@
         "toolOff": "{{program}} n'est pas encore autorisé sur {{computer}}. Cela vient de nous : réessayez plus tard.",
         "preparing": "{{computer}} se prépare. Ceci change tout seul une fois terminé.",
         "stuck": "{{program}} n'est toujours pas prêt sur {{computer}}, et cela ne changera pas tout seul. Utilisez une clé API pour l'instant et réessayez ce forfait plus tard.",
-        "away": "{{computer}} est absent depuis plus longtemps qu'un redémarrage. Utilisez une clé API pour l'instant et réessayez ce forfait plus tard."
+        "away": "{{computer}} est absent depuis plus longtemps qu'un redémarrage. Utilisez une clé API pour l'instant et réessayez ce forfait plus tard.",
+        "notInstalled": "{{program}} n'est pas installé sur {{computer}}. Cela vient de nous, pas de votre forfait. Utilisez une clé API pour l'instant et réessayez ce forfait plus tard."
       }
     },
     "done": {
@@ -17390,6 +17391,7 @@
       "noPendingUpdate": "Aucune mise à jour de cette compétence n'est en attente.",
       "pickedTwice": "Deux des compétences choisies s'appellent {{name}}. N'en choisissez qu'une.",
       "draftUnavailable": "Aucun modèle d'IA ne peut rédiger la compétence pour le moment. Réessayez dans un instant.",
+      "draftNoAi": "L'espace de travail n'a pas encore d'IA pour rédiger la compétence. Connectez un forfait ou une clé API.",
       "draftFailed": "La compétence n'a pas pu être rédigée. Réessayez.",
       "draftEmpty": "Dites comment le travail se fait.",
       "changeEmpty": "Dites ce qu'il faut changer.",
@@ -19933,7 +19935,13 @@
       "queued": "en file d'attente",
       "failed": "n'a pas abouti",
       "stopped": "arrêté",
-      "step": "étape {{current}} sur {{total}}"
+      "step": "étape {{current}} sur {{total}}",
+      "failedGroup_one": "{{count}} agent n’a pas terminé",
+      "failedGroup_other": "{{count}} agents n’ont pas terminé",
+      "failedGroupWhy_one": "{{count}} agent n’a pas terminé : {{why}}",
+      "failedGroupWhy_other": "{{count}} agents n’ont pas terminé : {{why}}",
+      "noAi": "aucune IA disponible",
+      "hide": "Masquer"
     },
     "duration": {
       "minutes_one": "{{count}} min",

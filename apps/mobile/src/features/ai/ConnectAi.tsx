@@ -7,6 +7,7 @@ import {
   useApi,
   useModels,
 } from "@agenteschat/client";
+import { ownsAgentMe } from "@agenteschat/client/lib/agent-owner";
 import { errorText, keyRefusal } from "@agenteschat/client/lib/errors";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import {
@@ -244,7 +245,7 @@ function FlowScreen({
   const hold = usePlanHold(orgId, org);
   // From the create-agent step: for the agent being made, never one I have.
   // The team's right hand thinks with each person's own AI (ADR 0137 §11): everyone's to connect for their DM.
-  const mine = ask.forNew === "1" ? [] : dir.agents.filter((a) => a.ownerUserId === meId || isRightHand(a));
+  const mine = ask.forNew === "1" ? [] : dir.agents.filter((a) => ownsAgentMe(a, meId) || isRightHand(a));
   const named = ask.agentId ? [ask.agentId] : null;
   const agents = (
     named ? dir.agents.filter((a) => ask.forNew !== "1" && named.includes(a.id) && connectsPlanFor(a, meId)) : mine
@@ -351,9 +352,7 @@ function FlowScreen({
         void qc.invalidateQueries({ queryKey: keys.brainMachines(orgId) });
         answer();
       }}
-      {...(one && one.ownerUserId !== meId && mayAddKey && !rightHand
-        ? { theirs: { id: one.id, name: one.name } }
-        : {})}
+      {...(one && !ownsAgentMe(one, meId) && mayAddKey && !rightHand ? { theirs: { id: one.id, name: one.name } } : {})}
       justReady={ask.ready === "1"}
       mayAddKey={mayAddKey}
       keyForm={form}

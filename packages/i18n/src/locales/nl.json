@@ -11497,7 +11497,8 @@
         "toolOff": "{{program}} is nog niet toegestaan op {{computer}}. Dat ligt aan ons: probeer het later opnieuw.",
         "preparing": "{{computer}} wordt klaargemaakt. Dit verandert vanzelf als het klaar is.",
         "stuck": "{{program}} is nog niet klaar op {{computer}}, en dit verandert niet vanzelf. Gebruik voorlopig een API-sleutel en probeer dit abonnement later opnieuw.",
-        "away": "{{computer}} is langer weg dan een herstart duurt. Gebruik voorlopig een API-sleutel en probeer dit abonnement later opnieuw."
+        "away": "{{computer}} is langer weg dan een herstart duurt. Gebruik voorlopig een API-sleutel en probeer dit abonnement later opnieuw.",
+        "notInstalled": "{{program}} is niet geïnstalleerd op {{computer}}. Dat ligt aan ons, niet aan je abonnement. Gebruik voorlopig een API-sleutel en probeer dit abonnement later opnieuw."
       }
     },
     "done": {
@@ -16899,6 +16900,7 @@
       "noPendingUpdate": "Er wacht geen update van deze skill.",
       "pickedTwice": "Twee van de gekozen skills heten {{name}}. Kies er maar één.",
       "draftUnavailable": "Er is nu geen AI-model dat de skill kan schrijven. Probeer het zo nog eens.",
+      "draftNoAi": "De workspace heeft nog geen AI om de skill te schrijven. Koppel een abonnement of een API-sleutel.",
       "draftFailed": "De skill kon niet worden geschreven. Probeer het opnieuw.",
       "draftEmpty": "Vertel hoe het werk gedaan wordt.",
       "changeEmpty": "Zeg wat er anders moet.",
@@ -19394,7 +19396,13 @@
       "queued": "in de wachtrij",
       "failed": "niet afgemaakt",
       "stopped": "gestopt",
-      "step": "stap {{current}} van {{total}}"
+      "step": "stap {{current}} van {{total}}",
+      "failedGroup_one": "{{count}} agent is niet klaar gekomen",
+      "failedGroup_other": "{{count}} agents zijn niet klaar gekomen",
+      "failedGroupWhy_one": "{{count}} agent is niet klaar gekomen: {{why}}",
+      "failedGroupWhy_other": "{{count}} agents zijn niet klaar gekomen: {{why}}",
+      "noAi": "geen AI beschikbaar",
+      "hide": "Verbergen"
     },
     "duration": {
       "minutes_one": "{{count}} min",
