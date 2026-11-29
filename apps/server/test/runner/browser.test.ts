@@ -3420,9 +3420,12 @@ test.if(posix)("a drag in one batch reaches the page in order, its button held, 
     ]);
     const at = relay.received.map((r) => r.at);
     const gap = (i: number) => (at[i] ?? 0) - (at[i - 1] ?? 0);
-    // Each move 60 ms after the one before it (a little less for the timer's rounding), not all at once.
-    expect(gap(2)).toBeGreaterThan(50);
-    expect(gap(3)).toBeGreaterThan(50);
+    // Each move 60 ms after the one before it, not all at once (a few ms each). The runner paces from when it sent
+    // the event before, which reaches the page a little later on a loaded machine (12 ms seen in CI): one gap can
+    // come short while the two moves still take their 120 ms together.
+    expect(gap(2)).toBeGreaterThan(30);
+    expect(gap(3)).toBeGreaterThan(30);
+    expect((at[3] ?? 0) - (at[1] ?? 0)).toBeGreaterThan(100);
   } finally {
     relay.server.stop(true);
   }
