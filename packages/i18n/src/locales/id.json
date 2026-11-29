@@ -1524,7 +1524,11 @@
     },
     "jev": {
       "title": "Bantu agenmu bekerja sebagai tim",
-      "lead": "Jev, dari TypeSafe, membuat keputusan cepat untuk mereka."
+      "lead": "agentes.chat bekerja paling baik dengan Jev, model cepat dari TypeSafe yang mengambil keputusan kecil tim.",
+      "without": "Tanpanya agen tetap bekerja, dan kamu memanggil masing-masing dengan @.",
+      "viaOpenRouter": "Saya lebih suka bayar lewat OpenRouter",
+      "viaTypesafe": "Saya lebih suka bayar di TypeSafe",
+      "later": "Nanti saja"
     },
     "budget": {
       "title": "Batas pengeluaran per agen",

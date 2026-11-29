@@ -3889,7 +3889,19 @@
     "value": "Help your agents work as a team"
   },
   "onboarding.jev.lead": {
-    "value": "Jev, by TypeSafe, makes quick decisions for them."
+    "value": "agentes.chat works best with Jev, a fast model from TypeSafe that makes the team's small decisions."
+  },
+  "onboarding.jev.without": {
+    "value": "Without it the agents keep working, and you call each one with @."
+  },
+  "onboarding.jev.viaOpenRouter": {
+    "value": "I'd rather pay through OpenRouter"
+  },
+  "onboarding.jev.viaTypesafe": {
+    "value": "I'd rather pay at TypeSafe"
+  },
+  "onboarding.jev.later": {
+    "value": "Do it later"
   },
   "onboarding.budget.title": {
     "value": "Spending limit per agent"

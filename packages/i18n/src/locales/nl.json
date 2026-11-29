@@ -1592,7 +1592,11 @@
     },
     "jev": {
       "title": "Help je agents samenwerken als team",
-      "lead": "Jev, van TypeSafe, neemt snelle beslissingen voor ze."
+      "lead": "agentes.chat werkt het best met Jev, een snel model van TypeSafe dat de kleine beslissingen van het team neemt.",
+      "without": "Zonder hem blijven de agents werken, en roep je elk met @.",
+      "viaOpenRouter": "Liever betalen via OpenRouter",
+      "viaTypesafe": "Liever betalen bij TypeSafe",
+      "later": "Later doen"
     },
     "budget": {
       "title": "Uitgavenlimiet per agent",

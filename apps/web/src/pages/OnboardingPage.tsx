@@ -11,7 +11,6 @@ import {
   useFirstDeliveryRow,
   useJevKey,
   usePickFirstAgent,
-  useSaveJevKey,
   useStartFirstAgent,
   type WorkspaceMode,
 } from "@agenteschat/client";
@@ -50,7 +49,6 @@ import {
   DialogFooter,
   Field,
   Icon,
-  InfoHint,
   Input,
   Locked,
   Logo,
@@ -64,7 +62,6 @@ import { Fragment, lazy, type ReactNode, Suspense, useEffect, useRef, useState }
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
 import { useAuth } from "@/auth/context";
-import { JEV_KEY_MIN, JevSteps, JevWhy } from "@/components/ai/Jev";
 import { BillingLinkButton } from "@/components/BillingLinkButton";
 import { DeleteAccountDialog } from "@/components/DeleteAccount";
 import { DeleteWorkspaceDialog } from "@/components/DeleteWorkspace";
@@ -90,6 +87,7 @@ import { AiHost, AiStep } from "./onboarding/AiStep";
 import { AreaStep } from "./onboarding/AreaStep";
 import { TeamWelcome } from "./onboarding/CelebrateStep";
 import { HireTeam } from "./onboarding/HireStep";
+import { JevStep } from "./onboarding/JevStep";
 import { Box, BoxNote, Pass, PickRows, type ShellFace, World } from "./onboarding/Shell";
 import "./onboarding.css";
 
@@ -398,16 +396,8 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
   // Jev's key (ADR 0073), for the server's owner on a server of their own with none yet: its screen after the AI's,
   // optional. The key reads only for that owner and never on agentes.chat's own servers (null for anyone else).
   const jevKey = useJevKey();
-  const saveJev = useSaveJevKey();
   const jevAsks = jevKey.data?.source === null;
   const [jevShown, setJevShown] = useState(false);
-  const [jevDraft, setJevDraft] = useState("");
-  // What was answered for the key as typed: refused, or saved for an account with no credit yet.
-  const [jevDone, setJevDone] = useState<{ text: string; saved: boolean } | null>(null);
-  const [jevError, setJevError] = useState<string | null>(null);
-  const jevTyped = jevDraft.trim();
-  // A key typed and not answered for yet is saved first; the same text again goes on.
-  const jevSaves = jevTyped !== "" && jevTyped !== jevDone?.text;
 
   // The AI step answered: on to the photo, through Jev's screen where it asks.
   const finishAi = () => {
@@ -418,24 +408,6 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
       return;
     }
     aiAnswered.mutate(orgId);
-  };
-  // Jev's Continue: the key typed saved and checked, then on; refused, said under it; saved with no credit, said, and
-  // the next Continue goes on.
-  const jevNext = async () => {
-    if (jevSaves) {
-      const saved = await saveJev.mutateAsync(jevTyped).catch((error: unknown) => {
-        // Only a refusal answers for this text: after a limit or an outage, the same key can be tried again.
-        if (errorCode(error) === "jev_key_invalid") setJevDone({ text: jevTyped, saved: false });
-        setJevError(errorText(t, error));
-        return null;
-      });
-      if (!saved) return;
-      if (saved.state === "no_credit") {
-        setJevDone({ text: jevTyped, saved: true });
-        return;
-      }
-    }
-    finishAi();
   };
   // An AI connected on the AI step answers it: at once where the agents already thought, else once they think.
   const [aiConnected, setAiConnected] = useState(false);
@@ -671,7 +643,11 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
   const aiLabel = aiPick && aiPick !== "key" ? planLabel(t, aiPick) : null;
 
   /** The step on screen: who stands on the box, and the box. */
-  const scene = (): { cast?: ShellFace[]; box: ReactNode } => {
+  const scene = (): {
+    cast?: ShellFace[];
+    marks?: { ids: readonly string[]; state: "walk" | "done" };
+    box: ReactNode;
+  } => {
     const notes = (
       <>
         {unpaidElsewhere && (
@@ -988,52 +964,15 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
         ),
       };
 
-    // Jev's key, where it asks (`jevAsks`): on the AI's sky, why it helps, its steps, and "Not now" beside Continue.
-    if (step === "ai" && jevShown) {
-      const busy = saveJev.isPending || aiAnswered.isPending || open.isPending;
+    // Jev's key, where it asks (`jevAsks`): the team on the box with Jev's mark on its way, as the AI's answer.
+    if (step === "ai" && jevShown)
       return {
+        cast: agentFace ? [agentFace, lodiFace] : [lodiFace],
+        marks: { ids: ["typesafe"], state: "walk" },
         box: (
-          <Box
-            cover={<Pass day={1} awake cast={agentFace ? [agentFace] : [lodiFace]} computer={false} />}
-            title={t("onboarding.jev.title")}
-            lead={
-              <span className="ac-hintline">
-                <span>{t("onboarding.jev.lead")}</span>
-                <InfoHint name={t("common.about", { label: t("jev.title") })}>{t("jev.withoutHint")}</InfoHint>
-              </span>
-            }
-            note={
-              <button type="button" className="onbx__back onbx__back--text" disabled={busy} onClick={finishAi}>
-                {t("onboarding.hire.later")}
-              </button>
-            }
-            acts={
-              <Button
-                variant="primary"
-                kbd={["↵"]}
-                data-enter=""
-                loading={busy}
-                disabled={busy || (jevSaves && jevTyped.length < JEV_KEY_MIN)}
-                onClick={() => void jevNext()}
-              >
-                {t("onboarding.actions.continue")}
-              </Button>
-            }
-          >
-            <JevWhy routing={status.data?.routing?.by} />
-            <JevSteps
-              value={jevDraft}
-              onChange={(value) => {
-                setJevDraft(value);
-                setJevError(null);
-              }}
-              error={jevError}
-              saved={jevDone?.saved && jevDone.text === jevTyped ? t("jev.steps.savedNoCredit") : null}
-            />
-          </Box>
+          <JevStep routing={status.data?.routing?.by} busy={aiAnswered.isPending || open.isPending} onDone={finishAi} />
         ),
       };
-    }
 
     // Connecting the AI they already pay for: the agent on its daylight sky over the choices, the way out in the footer.
     const crew = lodi ? [lodi, ...team] : team;
@@ -1121,6 +1060,7 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
     <>
       <World
         cast={shownStep.cast}
+        marks={shownStep.marks ?? null}
         start={
           <>
             {/* Someone who has another workspace can leave at any step, back to where they were; this one stays as it

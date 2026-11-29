@@ -1524,7 +1524,11 @@
     },
     "jev": {
       "title": "帮你的智能体像团队一样协作",
-      "lead": "TypeSafe 推出的 Jev 会为它们快速做决定。"
+      "lead": "agentes.chat 搭配 Jev 效果最好。Jev 是 TypeSafe 的快速模型，负责团队的小决定。",
+      "without": "没有它，智能体照常工作，你用 @ 叫每一个。",
+      "viaOpenRouter": "改用 OpenRouter 付费",
+      "viaTypesafe": "改用 TypeSafe 付费",
+      "later": "以后再说"
     },
     "budget": {
       "title": "每个智能体的支出上限",

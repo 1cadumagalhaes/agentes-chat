@@ -1460,7 +1460,7 @@ describe("the AI step, shown once even where the agents already think", () => {
   });
 });
 
-describe("Jev's key, for the server's owner with none (ADR 0073)", () => {
+describe("Jev's key, for the server's owner with none (ADR 0073 §10)", () => {
   const JEV = "Ajude os agentes a trabalhar em equipe";
   const noKey = { source: null, via: null, hint: null, state: "off", month: { decisions: 0, costUsd: 0 } } as const;
   const atAi = async (jev: FakeState["jev"]) => {
@@ -1472,37 +1472,62 @@ describe("Jev's key, for the server's owner with none (ADR 0073)", () => {
     return state;
   };
 
-  test("after the AI, its own screen: why it helps and its steps; Not now goes on to the photo with no key", async () => {
+  test("after the AI, its own step: the team with Jev's mark, why, its steps; Do it later goes on with no key", async () => {
     const state = await atAi({ ...noKey });
     expect(heading()).toBe(JEV);
-    expect(lead()).toContain("O Jev, da TypeSafe, toma decisões rápidas por eles.");
+    expect(lead()).toBe(
+      "O agentes.chat funciona melhor com o Jev, um modelo rápido da TypeSafe que toma as pequenas decisões do time.",
+    );
+    // On the box: the team, and Jev's mark at the end of their trail.
+    expect(document.querySelector(".onbw__cast [data-mark='typesafe']")).toBeTruthy();
     expect(box().querySelector(".jev-why")).toBeTruthy();
-    expect(footNote()).toBe("Agora não");
-    expect(footActs()).toEqual([expect.stringMatching(/^Continuar/)]);
+    expect(box().querySelector(".onbx__help")?.textContent).toBe(
+      "Sem ele os agentes continuam trabalhando, e você chama cada um com @. Prefiro pagar pelo OpenRouter",
+    );
+    expect(footNote()).toBe("Fazer depois");
+    expect(footActs()).toEqual([expect.stringMatching(/^Ligar o Jev/)]);
+    // Nothing to turn on yet: no key typed.
+    expect((button(/^Ligar o Jev/) as HTMLButtonElement).disabled).toBe(true);
     // Nothing is kept while it shows: the AI step is answered once Jev's is.
     expect(calls(state, "orgs.saveOnboarding")).toEqual([]);
-    await click(button("Agora não"), 16);
+    await click(button("Fazer depois"), 16);
     expect(calls(state, "system.saveJev")).toEqual([]);
     expect(calls(state, "orgs.saveOnboarding").map((c) => c.args)).toEqual([[ORG_ID, { step: "ai" }]]);
     expect(heading()).toBe(TEAM_PHOTO);
   });
 
-  test("a key typed is saved first; refused, it says so and stays; a good one goes on", async () => {
+  test("a key typed is turned on first; refused, it says so and stays; a good one goes on", async () => {
     const state = await atAi({ ...noKey });
     state.jevVerdicts = { "ts-recusada-123": "invalid" };
     await type("Cole aqui", "ts-recusada-123");
-    await click(button(/^Continuar/), 12);
+    await click(button(/^Ligar o Jev/), 12);
     expect(heading()).toBe(JEV);
     expect(box().textContent).toContain("A TypeSafe não aceitou");
     expect(calls(state, "orgs.saveOnboarding")).toEqual([]);
     await type("Cole aqui", "ts-boa-4567");
-    await click(button(/^Continuar/), 16);
+    await click(button(/^Ligar o Jev/), 16);
     expect(calls(state, "system.saveJev").map((c) => c.args)).toEqual([["ts-recusada-123"], ["ts-boa-4567"]]);
     expect(calls(state, "orgs.saveOnboarding").map((c) => c.args)).toEqual([[ORG_ID, { step: "ai" }]]);
     expect(heading()).toBe(TEAM_PHOTO);
   });
 
-  test("with a key already (the setup's), or for anyone but the server's owner and on the Cloud (none to read): no screen", async () => {
+  test("paid through OpenRouter instead: its steps, and a key that isn't OpenRouter's is said before it is sent", async () => {
+    const state = await atAi({ ...noKey });
+    await click(button("Prefiro pagar pelo OpenRouter"), 4);
+    expect(box().textContent).toContain("Crie uma chave no OpenRouter");
+    expect(box().querySelector(".onbx__help button")?.textContent).toBe("Prefiro pagar na TypeSafe");
+    await type("Cole aqui", "ts-nao-e-openrouter");
+    await click(button(/^Ligar o Jev/), 8);
+    expect(box().textContent).toContain("As chaves do OpenRouter começam com sk-or-v1-.");
+    expect(calls(state, "system.saveJev")).toEqual([]);
+    // A made-up key in OpenRouter's shape, built here so it never reads as a real one.
+    await type("Cole aqui", `sk-or-v1-${"x".repeat(40)}`);
+    await click(button(/^Ligar o Jev/), 16);
+    expect(calls(state, "system.saveJev")).toHaveLength(1);
+    expect(heading()).toBe(TEAM_PHOTO);
+  });
+
+  test("with a key already (the setup's), or for anyone but the server's owner and on the Cloud (none to read): no step", async () => {
     await atAi({ ...noKey, source: "env", via: "typesafe", hint: "abcd", state: "ok" });
     expect(heading()).toBe(TEAM_PHOTO);
     cleanup();
