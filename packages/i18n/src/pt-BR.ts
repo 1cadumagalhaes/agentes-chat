@@ -1654,8 +1654,7 @@ export const ptBR = {
     /** Jev's step, for a self-hosted server's owner with no key (ADR 0073 §10). */
     jev: {
       title: "Ajude os agentes a trabalhar em equipe",
-      lead:
-        "O agentes.chat funciona melhor com o Jev, um modelo rápido da TypeSafe que toma as pequenas decisões do time.",
+      lead: "O agentes.chat funciona melhor com o Jev, um modelo rápido da TypeSafe que toma as pequenas decisões do time.",
       without: "Sem ele os agentes continuam trabalhando, e você chama cada um com @.",
       viaOpenRouter: "Prefiro o OpenRouter",
       viaTypesafe: "Prefiro a TypeSafe",
