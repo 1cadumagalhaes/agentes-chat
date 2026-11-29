@@ -1070,10 +1070,18 @@ html:not([data-pointer]) .arrival-have__link:focus-visible {
   line-height: 18px;
 }
 
-/* The way to the feedback form: a quiet row at the sidebar's bottom, over its foot when it has one. */
+/* The way to the feedback form: a quiet row at the sidebar's bottom, over its foot when it has one. In a personal
+   workspace Settings' gear (a tile, as under Agora in a team's column) starts the line, and the row fills the rest. */
 .sidebar__feedback {
   flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
   margin-top: auto;
+}
+.sidebar__feedback > .sidebar__item {
+  flex: 1;
+  min-width: 0;
 }
 .sidebar__feedback + .sidebar__foot {
   margin-top: 0;

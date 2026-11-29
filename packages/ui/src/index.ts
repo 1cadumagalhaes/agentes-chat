@@ -362,6 +362,7 @@ export {
   WorkSweep,
 } from "./components/RunPixels";
 export { SavedNote } from "./components/SavedNote";
+export { ScrollArea, type ScrollAreaProps } from "./components/ScrollArea";
 export { AgentSearching } from "./components/SearchPixels";
 export { SearchSelect, type SearchSelectLabels, type SearchSelectProps } from "./components/SearchSelect";
 export { Segmented, type SegmentedOption, SplitButton } from "./components/Segmented";
@@ -497,6 +498,7 @@ export {
 } from "./hooks/useHoverCard";
 export { HOVERLESS, matchesNow, TOUCH, useMatchMedia } from "./hooks/useMatchMedia";
 export { useNow } from "./hooks/useNow";
+export { useScrollEdges } from "./hooks/useScrollEdges";
 export { type ScrollSides, useScrollSides } from "./hooks/useScrollSides";
 export { Icon, type IconName, type IconProps, iconNames, icons } from "./icons/Icon";
 export { arriveAfter, crossFade, glideHeight, MorphRoom, useMorph } from "./motion";

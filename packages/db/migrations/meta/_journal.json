@@ -2584,6 +2584,13 @@
       "when": 1795916522705,
       "tag": "0373_no_gemini_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 371,
+      "version": "7",
+      "when": 1795939733125,
+      "tag": "0374_oauth_loopback_return",
+      "breakpoints": true
     }
   ]
 }

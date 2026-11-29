@@ -52,7 +52,7 @@ describe("Dashboards: in the sidebar's More, and the list (ADR 0135 §14)", () =
     const { router } = await open(`/org/${ORG_ID}/home`, (fake) => {
       fake.addBoard({ id: "dash-m", title: "Metas", audience: "workspace" });
     });
-    const tools = [...nav().querySelectorAll(".sidebar__col > a.sidebar__tile")].map((l) =>
+    const tools = [...nav().querySelectorAll(".sidebar__col > a.sidebar__tile:not(.sidebar__settings)")].map((l) =>
       l.getAttribute("aria-label"),
     );
     expect(tools).not.toContain("Painéis");
