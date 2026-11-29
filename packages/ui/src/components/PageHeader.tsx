@@ -62,8 +62,6 @@ export function PageHeader({
     <p
       className="ac-pagehead__meta"
       aria-live={metaLive ? "polite" : undefined}
-      // One line: a longer one ends in "…", and the whole of it shows on hover.
-      title={typeof meta === "string" ? meta : undefined}
     >
       {meta}
     </p>
