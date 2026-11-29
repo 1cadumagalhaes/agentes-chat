@@ -24,7 +24,7 @@ import Animated, {
 import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
 import { haptics, useReducedMotion } from "@/ui";
 import { GAP, PageVideo, PLAYED_S, ViewerBars, viewerStyles } from "../files/ImageViewer";
-import { pictureKey, usePicture } from "../files/source";
+import { pictureKey, pictureWasDrawn, standInOf, usePicture } from "../files/source";
 import { keptStill } from "../files/VideoPlayer";
 import { PageWait, ZoomPicture } from "../files/ZoomPicture";
 import type { PictureTap } from "../files/zoom";
@@ -60,6 +60,7 @@ import {
   type LightboxItem,
   type Lightbox as Open,
   setLightboxAside,
+  type TileImage,
   tileOf,
   useLightbox,
   useLightboxHost,
@@ -555,7 +556,14 @@ function Page({
         }
       : undefined,
   );
-  const still = video ? (handed?.frame ?? null) : (tile?.image ?? picture.source ?? null);
+  // A picture's tile shows the server's small copy (`useTilePicture`), or one a tile drew before (its tile out of
+  // sight): the lightbox opens on it, and once that is drawn already, the whole picture takes its place as soon as
+  // it is drawn itself, with no spinner over it meanwhile.
+  const small = video
+    ? null
+    : ((tile?.image as Exclude<TileImage, VideoThumbnail> | null | undefined) ?? standInOf(file.id, version));
+  const still = video ? (handed?.frame ?? null) : (small ?? picture.source ?? null);
+  const standIn = pictureWasDrawn(small?.cacheKey);
   // The viewer's own picture has drawn (a frame later, so it is on screen): the window under it goes.
   const drawn = useSharedValue(video ? 1 : 0);
   const onDrawn = useCallback(
@@ -733,6 +741,7 @@ function Page({
               onRetry={picture.retry}
               onSourceError={picture.onError}
               onDrawn={onDrawn}
+              standIn={standIn}
               overlay={
                 shownPins.length > 0 || draft
                   ? (zoom) => <PicturePins pins={shownPins} zoom={zoom} draft={draft} />
@@ -742,7 +751,12 @@ function Page({
           ) : (
             <GestureDetector gesture={pull}>
               <View style={StyleSheet.absoluteFill} collapsable={false}>
-                <PageWait failed={picture.failed} retrying={picture.retrying} onRetry={picture.retry} />
+                <PageWait
+                  failed={picture.failed}
+                  retrying={picture.retrying}
+                  standIn={standIn}
+                  onRetry={picture.retry}
+                />
               </View>
             </GestureDetector>
           )}

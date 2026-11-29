@@ -295,6 +295,7 @@ import type {
   WorkingRun,
   WorkspaceActionCard,
   WorkspaceActionCardView,
+  WorkspaceBoot,
   WorkspaceLimits,
   XcodeFixView,
 } from "./types";
@@ -792,6 +793,8 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       setIssuesView: async (orgId, view) =>
         (await request<{ view: IssuesView }>(`${org(orgId)}/me/issues-view`, { method: "PUT", json: { view } })).view,
       sidebarView: async (orgId) => (await request<{ view: SidebarView }>(`${org(orgId)}/me/sidebar/view`)).view,
+      boot: (orgId, parts) =>
+        request<WorkspaceBoot>(`${org(orgId)}/boot`, { query: { parts: parts?.length ? parts.join(",") : undefined } }),
       setSidebarView: async (orgId, view) =>
         (await request<{ view: SidebarView }>(`${org(orgId)}/me/sidebar/view`, { method: "PUT", json: { view } })).view,
       sidebarToolOrder: async (orgId) =>

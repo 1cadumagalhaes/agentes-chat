@@ -298,7 +298,10 @@ describe("a voice note with typed text and files", () => {
 
   test("the sent message: the typed words above the player, the words said alone in it; lists show the typed part", () => {
     const row = src("features/chat/MessageRow.tsx");
-    expect(row).toContain("serverBody(t, listedText(m.body, meta), meta, i18n.language, names)");
+    expect(src("features/chat/row-text.ts")).toContain(
+      "serverBody(t, listedText(m.body, meta), meta, language, names)",
+    );
+    expect(row).toContain("const { body } = rowWordsOf(m, t, language, names);");
     expect(row).toMatch(/\{lead\}\s*\{body \? player : null\}/);
     expect(src("features/voice/VoiceMessage.tsx")).toContain(
       "const words = useMemo(() => spokenWords(message), [message]);",

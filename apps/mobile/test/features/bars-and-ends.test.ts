@@ -146,7 +146,9 @@ test('going to a message takes its place in the list\'s own rows, where the "Nov
 test('held where the list landed at its end (the "Novas" line, "Ver"), it follows again: no round button over nothing', () => {
   const chat = chatScreenSource();
   expect(chat).toContain('...aimAt(index, 0.5, "end") })?.then(releaseAtEnd);');
-  expect(chat).toMatch(/goingToLine\.current = false;\s*\/\/[^\n]*\n\s*releaseAtEnd\(\);\s*revealOpened\(\);/);
+  expect(chat).toMatch(
+    /goingToLine\.current = false;\s*if \(PERF_BENCH\) markChatOpening\("atLine"\);\s*\/\/[^\n]*\n\s*releaseAtEnd\(\);\s*revealOpened\(\);/,
+  );
 });
 
 test("no suggestion pills over the conversation", () => {

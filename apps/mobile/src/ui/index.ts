@@ -177,4 +177,11 @@ export {
   weights,
 } from "./theme";
 export { BAR_TITLE_FROM, BAR_TITLE_TO, TITLE_GONE, titleSnap } from "./title-snap";
+export {
+  AfterTransition,
+  TRANSITION_MAX_MS,
+  useRevealCount,
+  useScreenRows,
+  useTransitionDone,
+} from "./transition";
 export { CHROME_MAX_SCALE, countStyle, type TypeStyle, typeScale } from "./type-scale";

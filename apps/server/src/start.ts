@@ -791,7 +791,11 @@ async function boot(
     role: config.SERVER_ROLE,
     version: release,
     eventLoopLag,
-    clientVitals: () => clientVitals.take(),
+    clientVitals: () => {
+      // The apps' starts, step by step and by build, in the log: what two builds of an app did at start, side by side.
+      for (const line of clientVitals.takeStartups()) log.info("client startups", { ...line });
+      return clientVitals.take();
+    },
     heapSnapshotMb: config.HEAP_SNAPSHOT_MB,
     heapSnapshotDir: config.HEAP_SNAPSHOT_DIR,
     ...(worker ? {} : { routeTimes: takeRouteTimes }),

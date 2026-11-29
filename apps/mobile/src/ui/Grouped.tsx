@@ -348,9 +348,10 @@ function Row({
   const chevron = opensScreen && selected === undefined;
   const tone = danger ? c.danger : accent ? c.agent : faint ? c.faint : c.ink;
   const valueColor = valueTone === "ok" ? c.ok : valueTone === "danger" ? c.danger : c.label2;
-  // A switch answers the finger as it flips, as `Toggle` does.
+  // A switch answers the finger as it flips, as `Toggle` does; an option not yet chosen (`checked` false) ticks as it is
+  // chosen, as the app's pickers do (`PickerSheet`). The chosen one and a plain row give none.
   const press =
-    toggle !== undefined && onPress
+    (toggle !== undefined || checked === false) && onPress
       ? () => {
           haptics.selection();
           onPress();
