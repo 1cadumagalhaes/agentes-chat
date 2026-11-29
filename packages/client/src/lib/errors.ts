@@ -170,6 +170,9 @@ const KNOWN = {
   "machine.not_owner": "errors.machine.notOwner",
   "machine.ask_self": "errors.machine.askSelf",
   "admin_ask.self": "errors.machine.adminAskSelf",
+  "proxy.invalid": "errors.machine.proxyInvalid",
+  "proxy.forbidden": "errors.machine.proxyForbidden",
+  "proxy.card_source_gone": "errors.machine.proxySourceGone",
   // A computer that can't take the request now (`MachineOfflineError`, `MachinePausedError`: `name`), or its own
   // refusal (`MachineRequestError`, as `machine.<code>`).
   "machine.offline": "errors.machine.offline",
@@ -408,6 +411,7 @@ const KNOWN = {
   "skill.no_pending_update": "errors.skill.noPendingUpdate",
   "skill.picked_twice": "errors.skill.pickedTwice",
   "skill.draft_unavailable": "errors.skill.draftUnavailable",
+  "skill.draft_no_ai": "errors.skill.draftNoAi",
   "skill.draft_failed": "errors.skill.draftFailed",
   "skill.draft_empty": "errors.skill.draftEmpty",
   "skill.change_empty": "errors.skill.changeEmpty",

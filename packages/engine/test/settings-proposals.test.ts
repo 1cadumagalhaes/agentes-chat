@@ -197,6 +197,45 @@ describe("a change the person asked for and may make (ADR 0092 §5)", () => {
     expect((await getAgent(f.db, f.org.id, f.agent.id))?.brainModel).toBeNull();
   });
 
+  test("another maker's model moves the agent onto its owner's sign-in of that maker, in the same row", async () => {
+    f = await setup({ rightHand: true });
+    const { machineId } = await pairMachine({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, {
+      name: "MacBook",
+      exec: true,
+    });
+    await f.db.update(schema.agents).set({ brain: "antigravity", machineId }).where(eq(schema.agents.id, f.agent.id));
+    await f.db
+      .update(schema.machines)
+      .set({
+        protocol: 8,
+        executors: { claude: { version: "2.1.300", loggedIn: true }, detectedAt: new Date().toISOString() },
+      })
+      .where(eq(schema.machines.id, machineId));
+    const claude = "0193aaaa-0000-4000-8000-000000000012";
+    await f.db.insert(schema.machineAccounts).values({
+      id: claude,
+      orgId: f.org.id,
+      machineId,
+      kind: "claude_code",
+      label: "Claude",
+      status: "active",
+      createdBy: f.owner.id,
+    });
+    const ctx = await lodiRun(f, f.owner.id, "coloca o dev no Opus", true);
+    const out = await call(f, ctx, { changes: [{ agent: "@dev", model: "claude-opus-5-5" }], reason: "pediu" });
+    expect(out.isError).toBeFalsy();
+    expect(out.content).not.toContain("Left off the card");
+    const lines = (await cardRows(f, f.owner.id)).rows.flatMap((r) => r.settings ?? []);
+    expect(lines.map((l) => l.field).sort()).toEqual(["ai_account", "model"]);
+    expect(lines.find((l) => l.field === "ai_account")?.to).toEqual({ brain: "claude_code", accountId: claude });
+    expect(out.content).toContain("applied at once");
+    expect(await getAgent(f.db, f.org.id, f.agent.id)).toMatchObject({
+      brain: "claude_code",
+      brainAccountId: claude,
+      brainModel: "opus",
+    });
+  });
+
   test("another maker's model on Claude Code names that maker, and the workspace's key for it when there is one", async () => {
     f = await setup({ rightHand: true });
     const { machineId } = await pairMachine({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, {

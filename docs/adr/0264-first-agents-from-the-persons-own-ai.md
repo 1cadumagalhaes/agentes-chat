@@ -247,7 +247,7 @@ above.
   only the ones that read first: the request and its pasted answer, the command, a file or a link. On the Cloud they
   were already the only ones before the first plan.
 - **The others wait.** The onboarding sends them with `adopt` (`rest`: the app's name as the sheet said it, their
-  names, and the export as read, at most 4 MiB), kept on the person's `first_deliveries` row (`rest`, migration 0371).
+  names, and the export as read, at most 4 MiB), kept on the person's `first_deliveries` row (`rest`, migration 0372).
   The first delivery's read carries only the app and the names; the export has its own read
   (`GET …/first-agents/rest`). Any other first agent in its place (an area, a pick) clears it.
 - **Brought later.** The first agent's checklist has a row for them ("Trazer Ana, Bia e Caio", counted): Trazer opens

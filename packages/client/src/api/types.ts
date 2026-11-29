@@ -1064,6 +1064,8 @@ export interface Agent {
   audienceMode?: AudienceMode;
   /** Whether I can talk to it (absent = yes). */
   canTalk?: boolean;
+  /** Whether I answer for it: its owner, or holding the role that owns it (absent: an older server, read `ownerUserId`). */
+  owns?: boolean;
   /**
    * Whether I manage it (ADR 0085, addendum of 2026-11-17): "Editar qualquer agente" where it reaches (owners and
    * administrators every agent, anyone else the agents whose audience takes them and the ones with no owner).
@@ -5879,6 +5881,28 @@ export interface MachineAccessReduce {
   removeFolder?: { path: string; agentId?: string };
   disableTool?: MachineToolName | "browser" | "desktop" | "terminal";
 }
+
+/** A proxy for agents as the apps see it (ADR 0262): never its user or password. */
+export interface AgentProxyView {
+  /** `socks5://host:1080`. */
+  label: string;
+  scheme: "http" | "https" | "socks5";
+  host: string;
+  port: number;
+  hasAuth: boolean;
+  updatedAt: string;
+}
+
+/** The workspace's proxy for agents and each computer's own, by its id. */
+export interface AgentProxies {
+  workspace: AgentProxyView | null;
+  computers: Record<string, AgentProxyView>;
+}
+
+/** Where agents come out through a proxy, or why the test didn't get through. */
+export type AgentProxyTest =
+  | { ok: true; ip: string; country: string | null }
+  | { ok: false; reason: "unreachable" | "auth" | "refused" };
 
 /** "Pedir a um admin" (`POST …/admin-asks`): what the asker can't do here themselves. */
 export type AdminAsk =

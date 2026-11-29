@@ -919,6 +919,8 @@ export interface Transcript {
    * `SPILL_AFTER_MS`, not on every retry of its line.
    */
   spillLookedAt?: number;
+  /** Computers a spilled turn couldn't think on (`spillOver`): never spilled to again by this run. */
+  spillRefused?: string[];
   /** Its plan's limit moved it to the next account in the workspace's order (ADR 0041 §6), in a session of its own there. */
   accountMove?: AccountMove;
   /**
@@ -4353,6 +4355,8 @@ async function executeRunInner(
     await db.update(agentRuns).set({ brainSessionId: t.freshSession }).where(eq(agentRuns.id, run.id));
   };
 
+  /** The plan on its own computer, while this claim's fresh turn thinks on another one (`spillOver`). */
+  let spillHome: BrainPlan | null = null;
   /**
    * Devices as extra capacity (ADR 0233): the run's fresh turn thinks on another computer that helps, while its own is
    * full (`cause` "full") or away ("away"). Replies, agents' asks, routines and long work at its start; never a
@@ -4378,10 +4382,11 @@ async function executeRunInner(
       await runAuthority(db, { ...run, transcript: transcript as unknown as Record<string, unknown> }),
     );
     const session = { id: Bun.randomUUIDv7() };
-    const found = await spillTarget(deps, agent, plan, personId, session, cause === "chosen");
+    const found = await spillTarget(deps, agent, plan, personId, session, cause === "chosen", transcript.spillRefused);
     if (!found) return false;
     delete transcript.spillLookedAt;
     await db.update(agentRuns).set({ brainSessionId: session.id }).where(eq(agentRuns.id, run.id));
+    spillHome = plan;
     plan = found.plan;
     transcript.spill = {
       from: home,
@@ -4429,6 +4434,21 @@ async function executeRunInner(
     const from = plan.kind;
     if (from === "model") return "no";
     const t = transcript as Transcript;
+    // The computer that helps can't think for it after all (its plan not signed in or its CLI missing there, its limit,
+    // gone): its own computer takes the fresh turn back, and that computer isn't tried again for this run. Only its own
+    // computer's state decides whether it has an AI. Waiting for room there stays a wait in that line, and once a turn
+    // thought or ran a tool there, the run stays with that computer's session.
+    if (spillHome && t.spill && u.code !== "busy" && computerTurns === 0 && !t.interruptedTurn) {
+      const refused = t.spill.to;
+      t.spillRefused = [...new Set([...(t.spillRefused ?? []), refused])];
+      plan = spillHome;
+      spillHome = null;
+      delete t.spill;
+      if (plan.session)
+        await db.update(agentRuns).set({ brainSessionId: plan.session.id }).where(eq(agentRuns.id, run.id));
+      later(() => addRunStep(db, run, "context", { spillBack: { from: refused, code: u.code } }));
+      return "moved";
+    }
     // The account's limit (not one model's): the next account in the order takes the turn, the right hand's too.
     const next =
       u.code === "plan_limit" && !u.scope
