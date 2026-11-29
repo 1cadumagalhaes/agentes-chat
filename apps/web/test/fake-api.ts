@@ -38,6 +38,7 @@ import type {
   EmailChange,
   EndpointCheck,
   FeedbackOffer,
+  FirstAgentRest,
   FirstAgents,
   FirstDeliveryRow,
   ForeignMailbox,
@@ -326,6 +327,8 @@ export interface FakeState {
    * test fires it by setting `firedAt`.
    */
   firstDelivery?: FirstDeliveryRow | null;
+  /** What my onboarding import left for later (`firstAgents.rest`): set by `adopt` with a `rest`, cleared by `dropRest`. */
+  firstAgentRest?: FirstAgentRest | null;
   online: Set<string>;
   /** People's chosen availability and line (`orgs.setStatus`); unset = auto, nothing written. */
   statuses?: Map<string, { availability: Availability; status: MemberStatus | null }>;
@@ -3536,6 +3539,7 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
             armedAt: null,
             firedAt: null,
             runId: null,
+            rest: null,
           };
         return { agentId, handle, channelId };
       },
@@ -3596,6 +3600,7 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
             armedAt: null,
             firedAt: null,
             runId: null,
+            rest: null,
           };
         return { agentId, handle, channelId };
       },
@@ -3608,7 +3613,7 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         const pending = state.firstDelivery;
         if (input.replace && pending && !pending.firedAt && pending.area !== null && pending.agentId === input.replace)
           state.agents = state.agents.filter((a) => a.id !== input.replace);
-        if (!pending?.firedAt)
+        if (!pending?.firedAt) {
           state.firstDelivery = {
             agentId: agent.id,
             area: "import",
@@ -3616,9 +3621,21 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
             armedAt: null,
             firedAt: null,
             runId: null,
+            rest: input.rest ? { app: input.rest.app, names: input.rest.names } : null,
           };
+          state.firstAgentRest = input.rest ? structuredClone(input.rest) : null;
+        }
         const entry = Object.entries(state.channelMembers).find(([, ms]) => ms.some((m) => m.id === agent.id));
         return { agentId: agent.id, handle: agent.handle, channelId: entry?.[0] ?? `dm-${agent.id}` };
+      },
+      rest: async (orgId) => {
+        log("firstAgents.rest", orgId);
+        return state.firstAgentRest ? structuredClone(state.firstAgentRest) : null;
+      },
+      dropRest: async (orgId) => {
+        log("firstAgents.dropRest", orgId);
+        state.firstAgentRest = null;
+        if (state.firstDelivery) state.firstDelivery.rest = null;
       },
       delivery: async (orgId) => {
         log("firstAgents.delivery", orgId);
@@ -3634,7 +3651,7 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         const armedAt = new Date().toISOString();
         if (kept && !kept.firedAt && kept.agentId === agentId) kept.armedAt = armedAt;
         else if (!kept?.firedAt)
-          state.firstDelivery = { agentId, area: null, task: "", armedAt, firedAt: null, runId: null };
+          state.firstDelivery = { agentId, area: null, task: "", armedAt, firedAt: null, runId: null, rest: null };
         return structuredClone(state.firstDelivery as FirstDeliveryRow);
       },
     },

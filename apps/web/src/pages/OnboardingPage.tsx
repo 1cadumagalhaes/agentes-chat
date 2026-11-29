@@ -1,5 +1,6 @@
 import {
   ApiError,
+  type FirstAgentRest,
   keys,
   type Me,
   meQuery,
@@ -495,10 +496,11 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
       },
     );
   };
-  // An import from the work step brought agents: the oldest of the ones it made becomes the first agent, in the place
-  // of the one made a moment ago, so the onboarding leaves one (ADR 0264 addendum).
+  // An import from the work step brought its one agent: it becomes the first agent, in the place of the one made a
+  // moment ago, so the onboarding leaves one; the export's others wait for its checklist (ADR 0264 addendum).
   const adopt = useMutation({
-    mutationFn: (input: { agentId: string; replace: string | null }) => api.firstAgents.adopt(orgId ?? "", input),
+    mutationFn: (input: { agentId: string; replace: string | null; rest: FirstAgentRest | null }) =>
+      api.firstAgents.adopt(orgId ?? "", input),
     meta: { silent: true },
     onSuccess: async () => {
       if (!orgId) return;
@@ -510,8 +512,9 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
     },
     onError: (e) => void firstAgentFailed(e),
   });
-  // Nothing brought: the step it was opened from stays (the work step, after Back); the agent brought moves on to it.
-  const closeImport = async () => {
+  // Nothing brought: the step it was opened from stays (the work step, after Back); the agent brought moves on to it,
+  // with what the export had besides it (`rest`, from the import's one-agent step).
+  const closeImport = async (rest: FirstAgentRest | null = null) => {
     const before = new Set(importing?.before ?? []);
     setImporting(null);
     if (!orgId) return;
@@ -520,7 +523,7 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
     const brought = fresh
       .filter((a) => !isRightHand(a) && !before.has(a.id) && a.ownerUserId === you)
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
-    if (brought) adopt.mutate({ agentId: brought.id, replace: replaced });
+    if (brought) adopt.mutate({ agentId: brought.id, replace: replaced, rest });
   };
   const startCustom = async (draft: { name: string; does: string }): Promise<AgentStepAgent | null> => {
     if (!orgId) return null;
@@ -1120,7 +1123,12 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
       {importing && orgId && mine && (
         <OrgProvider org={mine} me={me.data}>
           <Suspense fallback={null}>
-            <ImportAgentsDialog orgId={orgId} card={importing.card} onClose={() => void closeImport()} />
+            <ImportAgentsDialog
+              orgId={orgId}
+              card={importing.card}
+              one={{ onBrought: (rest) => void closeImport(rest) }}
+              onClose={() => void closeImport()}
+            />
           </Suspense>
         </OrgProvider>
       )}

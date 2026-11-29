@@ -13,7 +13,15 @@ import type { ContextDeps } from "./context/summaries";
 import { openPersonAgentDm } from "./dms";
 import { ConflictError, ForbiddenError, NotFoundError, TooManyError, ValidationError } from "./errors";
 import { publishUserEvent } from "./events";
-import { ASK_AREA, IMPORT_AREA, keptFirstAgent, takeFirstDelivery } from "./first-delivery";
+import {
+  ASK_AREA,
+  FIRST_AGENT_REST_LIMITS,
+  type FirstAgentRest,
+  IMPORT_AREA,
+  keepFirstAgentRest,
+  keptFirstAgent,
+  takeFirstDelivery,
+} from "./first-delivery";
 import { handleFromName } from "./imports";
 import { can, getMembership, requireActiveMembership, updateOrganization } from "./organizations";
 import { personLocale } from "./requester";
@@ -859,11 +867,28 @@ async function startFirstAgentNow(
 
 // ── Brought from another app ─────────────────────────────────────────────────
 
+/** The other agents of the export, left for the agent's checklist (`first_deliveries.rest`). */
+const firstAgentRestInput = z
+  .object({
+    app: z.string().trim().min(1).max(FIRST_AGENT_REST_LIMITS.app),
+    names: z.array(z.string().trim().min(1).max(FIRST_AGENT_REST_LIMITS.name)).min(1).max(FIRST_AGENT_REST_LIMITS.names),
+    bundle: z.record(z.string(), z.unknown()),
+  })
+  .refine((r) => new TextEncoder().encode(JSON.stringify(r.bundle)).length <= FIRST_AGENT_REST_LIMITS.bundleBytes, {
+    message: "The export left for later is too large",
+    path: ["bundle"],
+  });
+
 /** What the onboarding sends once an import from its work step brought agents (ADR 0264 addendum). */
 export const firstAgentAdoptInput = z.object({
   agentId: z.uuid(),
   /** The first agent made a moment ago, whose place the one brought takes. */
   replace: z.uuid().nullish(),
+  /**
+   * The export's other agents, when it had more than the one brought (ADR 0264 addendum of 2026-11-29): the
+   * onboarding brings one, and the agent's checklist offers these later, without asking for the export again.
+   */
+  rest: firstAgentRestInput.nullish(),
 });
 export type FirstAgentAdoptInput = z.input<typeof firstAgentAdoptInput>;
 
@@ -885,6 +910,7 @@ async function adoptFirstAgentNow(
   const parsed = firstAgentAdoptInput.safeParse(raw);
   if (!parsed.success) throw new ValidationError(issueText(parsed.error), "first_agents.invalid");
   const { agentId, replace } = parsed.data;
+  const rest: FirstAgentRest | null = parsed.data.rest ?? null;
   const membership = await requireAgentMaker(db, userId, orgId);
   const [agent] = await db
     .select({ owner: agents.ownerUserId, builtin: agents.builtin })
@@ -893,10 +919,13 @@ async function adoptFirstAgentNow(
   if (!agent || agent.builtin) throw new NotFoundError("Agent not found", "first_delivery.no_agent");
   if (agent.owner !== userId) throw new ForbiddenError("This agent isn't yours", "first_delivery.not_yours");
   const kept = await keptFirstAgent(db, orgId, userId);
-  if (kept?.agentId === agentId) return homeOf(db, orgId, userId, agentId);
+  if (kept?.agentId === agentId) {
+    if (parsed.data.rest !== undefined) await keepFirstAgentRest(db, { orgId, userId, agentId }, rest);
+    return homeOf(db, orgId, userId, agentId);
+  }
   const over = await replaceable(db, orgId, userId, replace);
   // The agent is the person's import, never ours to take back: losing the race only refuses.
-  if (!(await takeFirstDelivery(db, { orgId, userId, agentId, area: IMPORT_AREA, task: "", over })))
+  if (!(await takeFirstDelivery(db, { orgId, userId, agentId, area: IMPORT_AREA, task: "", over, rest })))
     throw keptRefusal((await keptFirstAgent(db, orgId, userId))?.agentId ?? agentId);
   if (over) await retireFirstAgent(deps, orgId, userId, over);
   if (membership.role !== "owner") await settleWelcome(db, orgId, userId).catch(() => undefined);

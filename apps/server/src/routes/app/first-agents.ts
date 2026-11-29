@@ -3,11 +3,14 @@ import {
   adoptFirstAgent,
   armFirstDelivery,
   composioConnectorsOf,
+  dropFirstAgentRest,
   FIRST_AGENT_LIMITS,
+  FIRST_AGENT_REST_LIMITS,
   FIRST_AGENT_START_LIMITS,
   isAgentesCloud,
   latestFirstAgents,
   pickFirstAgent,
+  readFirstAgentRest,
   readFirstDelivery,
   requireActiveMembership,
   type ServerCatalog,
@@ -159,8 +162,25 @@ const FirstDelivery = z
       .nullable()
       .openapi({ description: "When it went out; null while it waits for the plan or the AI." }),
     runId: z.uuid().nullable().openapi({ description: "The run it woke in your DM with the agent, once fired." }),
+    rest: z
+      .object({ app: z.string(), names: z.array(z.string()) })
+      .nullable()
+      .openapi({
+        description:
+          "The other agents of the import that made it, left for later (the app they came from and their names): the agent's checklist brings them (`GET …/first-agents/rest`).",
+      }),
   })
   .openapi("FirstDelivery");
+
+const FirstAgentRest = z
+  .object({
+    app: z.string().max(FIRST_AGENT_REST_LIMITS.app).openapi({ description: "The app they came from, as the onboarding named it." }),
+    names: z.array(z.string().max(FIRST_AGENT_REST_LIMITS.name)).min(1).max(FIRST_AGENT_REST_LIMITS.names),
+    bundle: z
+      .record(z.string(), z.unknown())
+      .openapi({ description: "The export as the import read it (its own shape, as `POST …/imports` takes it)." }),
+  })
+  .openapi("FirstAgentRest");
 
 /**
  * The first agents the person's own AI proposed (ADR 0264): the newest proposal, one pasted from an AI with no
@@ -302,6 +322,9 @@ export function firstAgentRoutes(deps: AppDeps) {
               .uuid()
               .nullish()
               .openapi({ description: "My first agent made a moment ago, whose place it takes." }),
+            rest: FirstAgentRest.nullish().openapi({
+              description: `The export's other agents, when it had more than this one: kept for the agent's checklist, which brings them later. Its export at most ${FIRST_AGENT_REST_LIMITS.bundleBytes / 1024 / 1024} MiB.`,
+            }),
           }),
         ),
       },
@@ -331,6 +354,43 @@ export function firstAgentRoutes(deps: AppDeps) {
       const userId = c.get("user").id;
       await requireActiveMembership(db, userId, orgId);
       return c.json({ delivery: await readFirstDelivery(db, orgId, userId) }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/first-agents/rest",
+      tags,
+      security,
+      summary: "The other agents my onboarding import left for later",
+      description:
+        "The export's other agents, with the export as read, that the onboarding left when it brought one of them as my first agent: my first agent's checklist opens the import with them. Null when there are none, or they were brought or turned down (`DELETE`).",
+      request: { params: OrgParams },
+      responses: { 200: json(z.object({ rest: FirstAgentRest.nullable() })), ...errors },
+    }),
+    async (c) => {
+      const { orgId } = c.req.valid("param");
+      return c.json({ rest: await readFirstAgentRest(db, orgId, c.get("user").id) }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "delete",
+      path: "/organizations/{orgId}/first-agents/rest",
+      tags,
+      security,
+      summary: "Let the agents left for later go",
+      description:
+        "Called once my first agent's checklist brought them, or when I turn them down: the export is forgotten and the checklist's row goes. Fine when there are none.",
+      request: { params: OrgParams },
+      responses: { 200: json(z.object({ ok: z.literal(true) })), ...errors },
+    }),
+    async (c) => {
+      const { orgId } = c.req.valid("param");
+      await dropFirstAgentRest(db, orgId, c.get("user").id);
+      return c.json({ ok: true as const }, 200);
     },
   );
 

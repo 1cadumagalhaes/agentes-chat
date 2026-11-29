@@ -2563,6 +2563,13 @@
       "when": 1795829522705,
       "tag": "0370_onboarding_first_agents",
       "breakpoints": true
+    },
+    {
+      "idx": 368,
+      "version": "7",
+      "when": 1795915922705,
+      "tag": "0371_first_delivery_rest",
+      "breakpoints": true
     }
   ]
 }

@@ -77,6 +77,13 @@ export const firstDeliveries = pgTable(
     armedAt: timestamp({ withTimezone: true }),
     firedAt: timestamp({ withTimezone: true }),
     runId: uuid(),
+    /**
+     * The other agents of the import that made this first agent (ADR 0264 addendum of 2026-11-29): the onboarding
+     * brings one, and the export as read (`bundle`, the import's own shape) waits here with the app's name and the
+     * others' names, so the agent's checklist brings them later without asking for the export again. Null for any
+     * other first agent, and once they are brought or turned down.
+     */
+    rest: jsonb().$type<{ app: string; names: string[]; bundle: Record<string, unknown> }>(),
   },
   (t) => [
     unique("first_deliveries_person").on(t.orgId, t.userId),

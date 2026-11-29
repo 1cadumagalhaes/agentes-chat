@@ -37,7 +37,13 @@ import { useApi } from "@/api/context";
 import { failedOffline } from "@/chat/offline";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { HelpLink } from "@/components/HelpLink";
-import { type ImportFocus, ImportSheet, type ImportSheetKind, useFocusOn } from "@/components/ImportSheet";
+import {
+  type ImportFocus,
+  ImportSheet,
+  type ImportSheetKind,
+  type OneAgentImport,
+  useFocusOn,
+} from "@/components/ImportSheet";
 import { arrivals } from "@/components/lodi-cursor/arrivals";
 import { useOrg } from "@/components/org-context";
 import { holdReload } from "@/lib/app-version";
@@ -297,6 +303,38 @@ export function useImportFlow(orgId: string | null, startCard: ImportCard | null
   };
 
   /**
+   * Plans a bundle already read, as a read does after parsing: the agents an onboarding import left for later (ADR
+   * 0264 addendum of 2026-11-29), which the first agent's checklist brings. Everything it can bring is picked; what the
+   * onboarding brought shows as already here. Its files, read only from a folder, aren't kept: none to copy.
+   */
+  const load = async (bundle: MigrationBundle) => {
+    if (!orgId) return;
+    setTouched(true);
+    const mine = ++run.current;
+    last.current = null;
+    setFailure(null);
+    setBusy("planning");
+    try {
+      const plan = await api.imports.apply(orgId, { bundle, dryRun: true });
+      if (mine !== run.current) return;
+      done.current = new Map();
+      agentIds.current = new Map();
+      sent.current = new Set();
+      focus.current = "preview";
+      setPlanned({ bundle, items: plan.items, skipped: [], files: [], junk: 0, workflows: [], passes: {} });
+      setPick(new Set(plan.items.filter(choosable).map(itemId)));
+      setReport(null);
+      setCopyFiles(false);
+      setCopy(null);
+      setCard(bundleOrigin(bundle).card);
+    } catch (cause) {
+      if (mine === run.current) setFailure({ from: "paste", step: "plan", cause });
+    } finally {
+      if (mine === run.current) setBusy(null);
+    }
+  };
+
+  /**
    * Copies the agents' files into their Drive folders, without holding the import up: progress and what stayed
    * behind show in the report, a toast says when it's done. Each agent then keeps a line in its memory about where
    * its files are. `before`: an earlier copy whose failed files these are.
@@ -372,6 +410,9 @@ export function useImportFlow(orgId: string | null, startCard: ImportCard | null
     }
   };
 
+  /** Picks exactly these, the rest unpicked: the onboarding's one agent and what is its own (`agentOwn`). */
+  const only = useCallback((ids: Iterable<string>) => setPick(new Set(ids)), []);
+
   const toggle = (ids: string[], on: boolean, set = setPick) =>
     set((p) => {
       const next = new Set(p);
@@ -420,7 +461,9 @@ export function useImportFlow(orgId: string | null, startCard: ImportCard | null
       setBusy(null);
     },
     apply,
+    load,
     toggle: (ids: string[], on: boolean) => toggle(ids, on),
+    only,
     copyFiles,
     setCopyFiles,
     copy,
@@ -475,11 +518,14 @@ export function ImportFlow({
   orgId,
   standalone = false,
   level = 2,
+  one,
 }: {
   flow: ImportFlowState;
   orgId: string;
   standalone?: boolean;
   level?: 2 | 3;
+  /** The onboarding's: one agent comes, and the others wait (`OneAgentImport`). */
+  one?: OneAgentImport;
 }) {
   // Every source has its sheet, over whichever step shows (ADR 0055, addendum 2026-11-16). Picked before this showed
   // (the onboarding's own cards): its sheet is open from the start.
@@ -510,6 +556,7 @@ export function ImportFlow({
         orgId={orgId}
         onClose={close}
         standalone={standalone}
+        one={one}
         todos={
           todo.length > 0 ? (
             <Todos todo={todo} nameOf={index.nameOf} orgId={orgId} linked={standalone && flow.report !== null} />

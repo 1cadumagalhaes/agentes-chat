@@ -257,6 +257,7 @@ describe("a member's onboarding (ADR 0264)", () => {
       armedAt: null,
       firedAt: null,
       runId: null,
+      rest: null,
     };
     await welcome(state);
     expect(heading()).toBe("Iara, do atendimento");

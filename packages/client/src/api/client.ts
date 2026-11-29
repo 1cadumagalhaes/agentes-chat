@@ -161,6 +161,7 @@ import type {
   FileConversationRef,
   FileWave,
   FirstAgentAdoptInput,
+  FirstAgentRest,
   FirstAgentPicked,
   FirstAgentStartInput,
   FirstAgents,
@@ -1074,6 +1075,10 @@ export interface ApiClient {
      * `first_agents.kept` while another first agent of mine is kept and `replace` doesn't name it.
      */
     adopt(orgId: string, input: FirstAgentAdoptInput): Promise<FirstAgentPicked>;
+    /** The other agents my import on the onboarding left for later, with the export as read, or null. */
+    rest(orgId: string): Promise<FirstAgentRest | null>;
+    /** Lets them go: brought by my first agent's checklist, or turned down. */
+    dropRest(orgId: string): Promise<void>;
     /** My first delivery here, or null. */
     delivery(orgId: string): Promise<FirstDeliveryRow | null>;
     /**
