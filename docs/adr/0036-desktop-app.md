@@ -155,3 +155,28 @@ The machine-side access model, built in the runner and shown in the app and on t
 ## Addendum (2026-11-15): no API stand-in for a paused computer
 
 Section 6's `agents.brainFallback` is gone: an agent whose computer brain is on a paused computer says so and waits, whatever was stored. See ADR 0032's addendum of the same day.
+
+## Addendum (2026-11-29): the app behaves like the system's apps
+
+Amends §11 (what the main window may ask). The site stays a web page loaded in the window; what makes it read as an app
+is the app's own, decided once and kept in one place per surface:
+
+- **The title bar's double click.** Tauri's drag script always zooms the window on a double click of a drag region; a
+  Mac does what System Settings › Desktop & Dock says (zoom or fill, minimize, or nothing). The main window's three web
+  views (the site, the app layer, the cover) get a script that takes that double click first and asks one new command,
+  `title_bar_double_click`, which reads the setting (`AppleActionOnDoubleClick`, before it `AppleMiniaturizeOnDoubleClick`)
+  and does it to the window that asked. It is in the main window's capability (and the runtime one of other servers),
+  the layer's and the cover's; it acts on nothing but its own window. Windows and Linux keep the system's title bar.
+- **Keys.** The Mac's menu bar gains File › New message (⌘N, the palette) and Edit › Find… (⌘F: the open conversation's
+  own search, else the palette). Windows and Linux have no menu bar, so the site answers the same choices with Ctrl
+  (Ctrl+N, Ctrl+Shift+N, Ctrl+F, Ctrl+1–5, Ctrl+\, Ctrl+Shift+,) and Alt+←/→ for Back and Forward, after any page or
+  editor that took the key; on Windows the web view's browser keys that open a browser's bars (find on page and its
+  next, save the page, caret browsing) do nothing. ⌘↑/⌘↓ (Ctrl+Home/End) outside a field go to a conversation's top and
+  its latest message.
+- **Pointer, selection and drag.** In the app (`html[data-desktop]`, apps/web `desktop.css`; the app's own screens in
+  `apps/desktop/src/styles.css`) controls take the arrow and only a link in the text keeps the hand; the interface's
+  words (bars, menus, tabs, labels, titles, faces, counts) don't select; a press shows on its first frame; and the
+  interface's pictures and links don't drag out as a picture or an address (a message's pictures and links still do).
+  The browser keeps the web's ways.
+- **Right clicks.** The app's own screens (popover, layer, notch, cover) open none of the web view's menus (Reload,
+  Inspect Element); fields and selected text keep the system's. The site's title bar opens no menu.

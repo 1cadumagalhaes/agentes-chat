@@ -844,6 +844,7 @@ pub fn run() {
             main_window::notify_site_set,
             main_window::pair_ask,
             main_window::health_publish,
+            main_window::title_bar_double_click,
             always_on::health_get,
             always_on::notify_permission,
             always_on::notify_request,

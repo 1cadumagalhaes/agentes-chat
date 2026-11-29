@@ -71,6 +71,42 @@ textarea,
   -webkit-user-select: text;
   user-select: text;
 }
+/*
+ * The app's own screens press like the system's (as the site does in the app, apps/web desktop.css): every control
+ * takes the arrow, and only a link in the text (`a[href]`, the kit's `.ac-link`) shows the hand. One rule over every
+ * component's own `cursor: pointer` (the kit's buttons, rows and switches too), hence !important; a control that drags
+ * keeps its own.
+ */
+:is(
+  button,
+  summary,
+  label,
+  select,
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"],
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="menuitemcheckbox"],
+  [role="menuitemradio"],
+  [role="option"],
+  [role="switch"],
+  [role="checkbox"],
+  [role="radio"]
+):not(.ac-link, [draggable="true"]) {
+  /* biome-ignore lint/complexity/noImportantStyles: one rule for the app over every component's own pointer */
+  cursor: default !important;
+}
+/* Pressed, a control answers on the first frame; letting go still eases back with its own transition. */
+:is(button, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"]):active {
+  /* biome-ignore lint/complexity/noImportantStyles: over every component's own transition, only while pressed */
+  transition-duration: 0s !important;
+}
+/* Nothing of the app drags out of its window as a picture or an address. */
+:is(img, svg, a[href], button):not([draggable="true"]) {
+  -webkit-user-drag: none;
+}
 h1,
 h2,
 h3,

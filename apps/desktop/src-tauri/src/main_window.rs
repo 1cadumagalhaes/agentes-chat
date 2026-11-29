@@ -372,7 +372,9 @@ fn build(app: &AppHandle, page: Option<Url>) -> Result<(), String> {
     let builder = builder
         .title_bar_style(tauri::TitleBarStyle::Overlay)
         // The buttons are placed by `place_lights` (on every fit), not with `traffic_light_position`.
-        .hidden_title(true);
+        .hidden_title(true)
+        // A double click on the page's title bar does what the Mac is set to do (`title_bar_double_click`).
+        .initialization_script(TITLE_BAR_SCRIPT);
     let built = builder.build().map_err(|e| e.to_string())?;
     crate::bench::window_built();
     // Linux's side of lib.rs `on_web_content_process_terminate` (macOS only in Tauri): a web process that died
@@ -467,6 +469,131 @@ fn reload_when_renderer_ends(app: AppHandle, view: &tauri::webview::PlatformWebv
         let _ = core.add_ProcessFailed(&handler, &mut token);
     }
 }
+
+/// What a double click on a title bar does, as the person set it (macOS: System Settings › Desktop & Dock › "Double-click
+/// a window's title bar to").
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub enum TitleBarDoubleClick {
+    /// Zoom or Fill: the window fills the screen, or comes back from it.
+    Zoom,
+    Minimize,
+    Nothing,
+}
+
+/// The setting from its two keys: `AppleActionOnDoubleClick` ("Maximize" for Zoom, "Fill" since macOS 15, "Minimize",
+/// "None"), and before it existed `AppleMiniaturizeOnDoubleClick`. Unset or unknown: the system's default, Zoom.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub fn title_bar_action(action: Option<&str>, minimize_before: bool) -> TitleBarDoubleClick {
+    match action {
+        Some("Minimize") => TitleBarDoubleClick::Minimize,
+        Some("None") => TitleBarDoubleClick::Nothing,
+        Some(_) => TitleBarDoubleClick::Zoom,
+        None if minimize_before => TitleBarDoubleClick::Minimize,
+        None => TitleBarDoubleClick::Zoom,
+    }
+}
+
+/// The person's setting, read from the user defaults (thread-safe, so from any thread).
+#[cfg(target_os = "macos")]
+fn title_bar_setting() -> TitleBarDoubleClick {
+    use objc2::runtime::{AnyObject, Bool};
+    use objc2::{class, msg_send};
+    objc2::rc::autoreleasepool(|_| {
+        // SAFETY: `standardUserDefaults` and the keys are live for this pool; `UTF8String` is copied before it drains.
+        unsafe {
+            let defaults: *mut AnyObject = msg_send![class!(NSUserDefaults), standardUserDefaults];
+            if defaults.is_null() {
+                return TitleBarDoubleClick::Zoom;
+            }
+            let key: *mut AnyObject =
+                msg_send![class!(NSString), stringWithUTF8String: c"AppleActionOnDoubleClick".as_ptr()];
+            let value: *mut AnyObject = msg_send![defaults, stringForKey: key];
+            let action = if value.is_null() {
+                None
+            } else {
+                let utf8: *const std::ffi::c_char = msg_send![value, UTF8String];
+                (!utf8.is_null()).then(|| std::ffi::CStr::from_ptr(utf8).to_string_lossy().into_owned())
+            };
+            let before: *mut AnyObject =
+                msg_send![class!(NSString), stringWithUTF8String: c"AppleMiniaturizeOnDoubleClick".as_ptr()];
+            let minimize_before: Bool = msg_send![defaults, boolForKey: before];
+            title_bar_action(action.as_deref(), minimize_before.as_bool())
+        }
+    })
+}
+
+/// Windows and Linux draw their own title bars (only the Mac's is the page's): a double click there zooms.
+#[cfg(not(target_os = "macos"))]
+fn title_bar_setting() -> TitleBarDoubleClick {
+    TitleBarDoubleClick::Zoom
+}
+
+/// A double click on a title bar a page draws (its drag region: the site's, the app layer's, the cover's): what the
+/// person set for title bars (`title_bar_setting`), on the window that asked. Tauri's own drag script always zooms;
+/// `TITLE_BAR_SCRIPT` takes the double click before it does. Zooming goes the way the drag script's did
+/// (`is_maximized`, then `maximize` or `unmaximize`, off the main thread), never through tao's full-screen check, which
+/// waits on the lock a zoom holds (`in_full_screen`).
+#[tauri::command]
+pub async fn title_bar_double_click(window: tauri::Window) -> Result<(), String> {
+    match title_bar_setting() {
+        TitleBarDoubleClick::Nothing => Ok(()),
+        TitleBarDoubleClick::Minimize => window.minimize().map_err(|e| e.to_string()),
+        TitleBarDoubleClick::Zoom => {
+            if !window.is_resizable().unwrap_or(false) {
+                return Ok(());
+            }
+            if window.is_maximized().map_err(|e| e.to_string())? {
+                window.unmaximize().map_err(|e| e.to_string())
+            } else {
+                window.maximize().map_err(|e| e.to_string())
+            }
+        }
+    }
+}
+
+/// Added to every web view of the main window on a Mac (the site, the app layer, the cover), before Tauri's drag
+/// script: a double click on a drag region that didn't move asks `title_bar_double_click`, and the drag script, whose
+/// listeners are on `document`, never sees it (this one is on `window`, on the event's way down). What counts as the
+/// drag region is the drag script's own rule: `data-tauri-drag-region` ("deep" for its whole subtree, bare for itself
+/// only, "false" for none), with nothing clickable between.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub const TITLE_BAR_SCRIPT: &str = r#"(() => {
+  const TAGS = new Set(["A", "BUTTON", "INPUT", "SELECT", "TEXTAREA", "LABEL", "SUMMARY"]);
+  const ROLES = new Set(["button", "link", "menuitem", "tab", "checkbox", "radio", "switch", "option"]);
+  const clickable = (el) =>
+    TAGS.has(el.tagName) ||
+    (el.hasAttribute("contenteditable") && el.getAttribute("contenteditable") !== "false") ||
+    (el.hasAttribute("tabindex") && el.getAttribute("tabindex") !== "-1") ||
+    ROLES.has(el.getAttribute("role"));
+  const onBar = (path) => {
+    for (const el of path) {
+      if (!(el instanceof HTMLElement)) continue;
+      const attr = el.getAttribute("data-tauri-drag-region");
+      if (attr === null && clickable(el)) return false;
+      if (attr === null) continue;
+      if (attr === "false") return false;
+      if (attr === "deep") return true;
+      if (attr === "" || attr === "true") return el === path[0];
+    }
+    return false;
+  };
+  let x = NaN;
+  let y = NaN;
+  window.addEventListener("mousedown", (e) => {
+    if (e.button === 0 && e.detail === 2 && onBar(e.composedPath())) {
+      x = e.clientX;
+      y = e.clientY;
+    }
+  }, true);
+  window.addEventListener("mouseup", (e) => {
+    if (e.button !== 0 || e.detail !== 2 || !onBar(e.composedPath())) return;
+    e.stopImmediatePropagation();
+    if (e.clientX !== x || e.clientY !== y) return;
+    const ipc = window.__TAURI_INTERNALS__;
+    if (ipc && typeof ipc.invoke === "function") ipc.invoke("title_bar_double_click").catch(() => {});
+  }, true);
+})();"#;
 
 /// The window's name for the page's title: the site's own long title (sign-in, the landing) is just the app's.
 pub fn window_title(title: &str) -> &str {
@@ -1633,6 +1760,29 @@ mod tests {
         );
         assert_eq!(tapped_page(None), None);
         assert_eq!(tapped_page(Some(&json!("not a page"))), None);
+    }
+
+    #[test]
+    fn a_double_click_on_the_title_bar_does_what_the_mac_is_set_to() {
+        use TitleBarDoubleClick::*;
+        assert_eq!(title_bar_action(Some("Maximize"), false), Zoom);
+        assert_eq!(title_bar_action(Some("Fill"), false), Zoom);
+        assert_eq!(title_bar_action(Some("Minimize"), false), Minimize);
+        assert_eq!(title_bar_action(Some("None"), true), Nothing);
+        // A value from a later macOS: the system's default.
+        assert_eq!(title_bar_action(Some("Something new"), true), Zoom);
+        // Never set: the older switch, else Zoom.
+        assert_eq!(title_bar_action(None, true), Minimize);
+        assert_eq!(title_bar_action(None, false), Zoom);
+    }
+
+    #[test]
+    fn the_title_bar_script_takes_the_double_click_before_tauri_s_drag_script() {
+        // On the event's way down, on `window`: Tauri's listeners are on `document`, so they never see it.
+        assert!(TITLE_BAR_SCRIPT.contains(r#"window.addEventListener("mouseup""#));
+        assert!(TITLE_BAR_SCRIPT.contains("}, true);"));
+        assert!(TITLE_BAR_SCRIPT.contains("stopImmediatePropagation"));
+        assert!(TITLE_BAR_SCRIPT.contains(r#"invoke("title_bar_double_click")"#));
     }
 
     #[test]

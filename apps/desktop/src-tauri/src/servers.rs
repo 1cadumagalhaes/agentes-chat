@@ -221,6 +221,7 @@ pub fn drop_cookies(app: &AppHandle, origin: &str) {
 const MAIN_PERMISSIONS: &[&str] = &[
     "core:window:allow-start-dragging",
     "core:window:allow-internal-toggle-maximize",
+    "allow-title-bar-double-click",
     "allow-this-mac",
     "allow-context-menu",
     "allow-page-ready",

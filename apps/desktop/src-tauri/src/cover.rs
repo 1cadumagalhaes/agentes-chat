@@ -77,6 +77,10 @@ pub fn attach(app: &AppHandle, window: &tauri::Window, splash: bool) -> tauri::R
             .transparent(!cfg!(target_os = "windows"))
             .background_color(SKY)
             .auto_resize();
+        // A double click on it does what a double click on a Mac's title bar is set to do (main_window.rs
+        // `TITLE_BAR_SCRIPT`), as on the site it covers.
+        #[cfg(target_os = "macos")]
+        let cover = cover.initialization_script(main_window::TITLE_BAR_SCRIPT);
         window.add_child(cover, LogicalPosition::new(0.0, 0.0), size)?;
         // The site painted while the cover was being made (or there is no site yet): it steps aside at once.
         if !lock(app).covering {

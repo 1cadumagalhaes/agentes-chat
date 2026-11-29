@@ -126,7 +126,8 @@
     system-ui,
     sans-serif;
   white-space: nowrap;
-  cursor: pointer;
+  /* A button: the system's arrow, as everywhere in the app (the link under it keeps the hand). */
+  cursor: default;
   color: #fff;
   background: rgba(6, 40, 104, 0.78);
   -webkit-backdrop-filter: blur(8px);

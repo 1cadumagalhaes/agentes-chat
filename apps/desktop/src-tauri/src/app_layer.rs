@@ -374,6 +374,9 @@ fn ensure_layer(app: &AppHandle) -> Result<tauri::Webview, String> {
                 lock(&on_load).loaded = true;
             }
         });
+    // Its title bar's double click does what the Mac is set to do, as the site's (main_window.rs `TITLE_BAR_SCRIPT`).
+    #[cfg(target_os = "macos")]
+    let builder = builder.initialization_script(main_window::TITLE_BAR_SCRIPT);
     window
         .add_child(builder, LogicalPosition::new(0.0, 0.0), LogicalSize::new(0.0, 0.0))
         .map_err(|e| e.to_string())?;

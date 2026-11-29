@@ -17,6 +17,19 @@ export const macCopy = (e: KeyboardEvent, apple: boolean) =>
 export const copies = (e: KeyboardEvent) =>
   e.ctrlKey && !e.metaKey && !e.altKey && (letterOf(e) === "c" || e.key === "Insert");
 
+/**
+ * ⌘↑ and ⌘↓ on Apple, Ctrl+Home and Ctrl+End elsewhere: a list's top and its end, as a Mac's lists and a document's
+ * keys go there. Null for any other key.
+ */
+export const listEnd = (
+  e: Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey" | "altKey" | "shiftKey">,
+  apple: boolean,
+): "top" | "end" | null => {
+  if (e.altKey || e.shiftKey || !(apple ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey)) return null;
+  if (e.key === (apple ? "ArrowUp" : "Home")) return "top";
+  return e.key === (apple ? "ArrowDown" : "End") ? "end" : null;
+};
+
 /** Shift, Control, Alt or Meta, left or right (`KeyboardEvent.code`). */
 export const isModifier = (code: string) => /^(Shift|Control|Alt|Meta)(Left|Right)$/.test(code);
 

@@ -16,9 +16,13 @@ use crate::main_window;
 
 /// Menu bar items the site handles, with their shortcut (the site's own keys win: it handles them first).
 const SITE_ACTIONS: &[(&str, Option<&str>)] = &[
+    // File › New message (⌘N, as every Mac app that writes something): the site's palette (⌘K), which finds anyone.
+    ("newMessage", Some("CmdOrCtrl+N")),
     ("newChannel", Some("CmdOrCtrl+Shift+N")),
     ("newAgent", None),
     ("search", Some("CmdOrCtrl+K")),
+    // Edit › Find… (⌘F): the open conversation's own search, else the workspace's.
+    ("find", Some("CmdOrCtrl+F")),
     ("back", Some("CmdOrCtrl+[")),
     ("forward", Some("CmdOrCtrl+]")),
     ("toggleSidebar", Some("CmdOrCtrl+\\")),
@@ -238,6 +242,7 @@ fn build_app_menu(
         .item(&own("quit", Some("CmdOrCtrl+Q"))?)
         .build()?;
     let file = SubmenuBuilder::new(app, l("file"))
+        .item(&site("newMessage")?)
         .item(&site("newChannel")?)
         .item(&site("newAgent")?)
         .item(&sep()?)
@@ -255,6 +260,8 @@ fn build_app_menu(
         .copy_with_text(l("copy"))
         .paste_with_text(l("paste"))
         .select_all_with_text(l("selectAll"))
+        .item(&sep()?)
+        .item(&site("find")?)
         .build()?;
     let view = SubmenuBuilder::new(app, l("view"))
         .item(&site("back")?)
@@ -587,6 +594,19 @@ mod tests {
             site_call("__agentesContextMenu", &["7", "copy\");alert(1)//"]),
             r#"window.__agentesContextMenu?.("7","copy\");alert(1)//")"#
         );
+    }
+
+    #[test]
+    fn the_site_s_menu_items_have_the_mac_s_own_keys() {
+        let key = |action: &str| SITE_ACTIONS.iter().find(|(a, _)| *a == action).and_then(|(_, k)| *k);
+        assert_eq!(key("newMessage"), Some("CmdOrCtrl+N"));
+        assert_eq!(key("find"), Some("CmdOrCtrl+F"));
+        // One key, one item.
+        let mut keys: Vec<&str> = SITE_ACTIONS.iter().filter_map(|(_, k)| *k).collect();
+        let all = keys.len();
+        keys.sort_unstable();
+        keys.dedup();
+        assert_eq!(keys.len(), all);
     }
 
     #[test]

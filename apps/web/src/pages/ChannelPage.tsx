@@ -207,6 +207,7 @@ import {
   Icon,
   type IconName,
   Input,
+  isApple,
   isIdHandle,
   Locked,
   Mention,
@@ -445,7 +446,7 @@ import { onChannelDetails, takeChannelDetails } from "@/lib/channel-details";
 import { inTextField, selectingIn } from "@/lib/context-menu";
 import { desktopPlatform, thisMac, useDocumentTitle } from "@/lib/desktop";
 import { holdOnScreen } from "@/lib/island";
-import { composes, typingInField } from "@/lib/keys";
+import { composes, listEnd, typingInField } from "@/lib/keys";
 import { lookOf } from "@/lib/look";
 import { type AgentPanelPlace, agentPanelSearch, threadSearch, useAgentPanel, useThreadPanel } from "@/lib/open-param";
 import { reportPainted } from "@/lib/perf";
@@ -1909,6 +1910,27 @@ function ChannelView({
     setHold(false);
     clearUnseen();
   };
+  // ⌘↑ and ⌘↓ (Ctrl+Home and Ctrl+End elsewhere) outside a field: the top of what is loaded, and the latest message
+  // (back to the latest page when away from it), as a Mac's lists go to their ends. For the same conversation as the
+  // keys that go into the box above: the innermost one the key landed in, or the page's.
+  const toEnd = useRef(toBottom);
+  toEnd.current = toBottom;
+  useEffect(() => {
+    const apple = isApple();
+    const onKey = (e: KeyboardEvent) => {
+      const end = listEnd(e, apple);
+      if (!end || e.defaultPrevented || typingInField(e.target)) return;
+      const at = e.target instanceof Element ? e.target.closest(".shell__main--chat") : null;
+      if (at ? at !== root.current : chrome?.panel || e.target !== document.body) return;
+      const side = at && (e.target as Element).closest(".thread-panel");
+      if (side && at.contains(side)) return;
+      e.preventDefault();
+      if (end === "end") toEnd.current(true);
+      else scroller.current?.scrollTo({ top: 0, behavior: reducedMotionRef.current ? "auto" : "smooth" });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [chrome?.panel]);
   const previousSlots = useRef(slotsKey);
   const previousKeys = useRef<ReadonlySet<string>>(new Set());
   // biome-ignore lint/correctness/useExhaustiveDependencies: scroll whenever rows or agents' blocks come
