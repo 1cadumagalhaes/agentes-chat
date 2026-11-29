@@ -73,13 +73,19 @@ export const countReconnect = () => vitals?.countReconnect();
 
 /**
  * The first screen is on the glass (two frames after it rendered: a first screen's mount effect): the opening ends,
- * and in the desktop app the cover over its window goes (`pageReady`).
+ * and in the desktop app the cover over its window goes (`pageReady`). A desktop window out of sight (made hidden at
+ * login, apps/desktop main_window.rs `warm`) gets no frame until it shows, and draws what is rendered the moment it
+ * does: its cover goes now, so showing it finds the site. Not on Linux, where the app's next opening reads whether this
+ * one painted with the graphics card (apps/desktop graphics.rs).
  */
 export function firstScreenPainted() {
+  const platform = desktopPlatform();
+  const early = platform !== null && platform !== "linux" && document.visibilityState === "hidden";
+  if (early) pageReady();
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
       vitals?.markLaunchedAt();
-      pageReady();
+      if (!early) pageReady();
     }),
   );
 }

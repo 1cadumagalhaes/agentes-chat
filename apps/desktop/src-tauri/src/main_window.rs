@@ -213,8 +213,109 @@ pub fn open(app: &AppHandle, url: Option<Url>) -> Result<(), String> {
         }
         return front(app);
     }
-    build(app, Some(url.unwrap_or(site)))?;
+    build(app, Some(url.unwrap_or(site)), true)?;
     front(app)
+}
+
+/// Where the window is made hidden at login (`warm`). Not on Linux: a GTK window that was never shown draws nothing,
+/// and the next opening there reads from this one's marker whether its page painted with the graphics card
+/// (graphics.rs `decide`), which a window nobody opened can't say.
+const WARM_AT_LOGIN: bool = !cfg!(target_os = "linux");
+
+/// Started at login: the window made hidden on the server open now (on `page`, else its first page), its site loading
+/// meanwhile, so the first Open only shows it instead of starting the site from nothing then. Nothing on Linux
+/// (`WARM_AT_LOGIN`), when the window exists, or before any server is chosen.
+pub fn warm(app: &AppHandle, page: Option<Url>) -> Result<(), String> {
+    if !WARM_AT_LOGIN || app.get_webview(LABEL).is_some() {
+        return Ok(());
+    }
+    let Some(site) = site(app) else { return Ok(()) };
+    let page = page.filter(|u| same_site(u, &site)).unwrap_or(site);
+    crate::vitals::warm_built();
+    build(app, Some(page), false)?;
+    load_until_ready(app);
+    Ok(())
+}
+
+/// How often a window made at login whose site didn't load asks for it again, and for how long after it was made.
+const WARM_RETRY: Duration = Duration::from_secs(30);
+const WARM_RETRY_FOR: Duration = Duration::from_secs(5 * 60);
+
+/// When the site last started loading in the window.
+static LOAD_STARTED: Mutex<Option<Instant>> = Mutex::new(None);
+/// The site's last load ended well. Only macOS says so (WebKit reports a finished load only when it succeeded); WebView2
+/// reports a failed one too, its own error page, so there only the site's `page_ready` tells.
+static LOADED_OK: AtomicBool = AtomicBool::new(false);
+
+fn load_started() {
+    *LOAD_STARTED.lock().unwrap_or_else(|e| e.into_inner()) = Some(Instant::now());
+    LOADED_OK.store(false, Ordering::Release);
+}
+
+fn load_finished() {
+    if cfg!(target_os = "macos") {
+        LOADED_OK.store(true, Ordering::Release);
+    }
+}
+
+/// What a window made at login does about its site now (`load_until_ready`).
+#[derive(Debug, PartialEq)]
+enum WarmLoad {
+    /// Nothing more: it showed (its cover takes over), a page in it said it painted, or the site loaded.
+    Done,
+    /// Its last load started less than `WARM_RETRY` ago: it may still come.
+    Wait,
+    /// Loaded again once its server answers.
+    Again,
+}
+
+fn warm_load(shown: bool, loaded: bool, since_load: Option<Duration>) -> WarmLoad {
+    if shown || loaded {
+        WarmLoad::Done
+    } else if since_load.is_some_and(|since| since < WARM_RETRY) {
+        WarmLoad::Wait
+    } else {
+        WarmLoad::Again
+    }
+}
+
+/// A window made hidden at login whose site didn't load (the network wasn't up yet as the session started, its server
+/// was restarting): the site is asked for again once its server answers, at most every `WARM_RETRY`, until it loads, a
+/// page in it says it painted, the window shows (its cover's own checks take over) or `WARM_RETRY_FOR` passed.
+fn load_until_ready(app: &AppHandle) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let made = Instant::now();
+        while made.elapsed() < WARM_RETRY_FOR {
+            std::thread::sleep(WARM_RETRY);
+            let loaded = crate::cover::said_ready() || LOADED_OK.load(Ordering::Acquire);
+            let since = LOAD_STARTED.lock().unwrap_or_else(|e| e.into_inner()).map(|at| at.elapsed());
+            match warm_load(!unshown(), loaded, since) {
+                WarmLoad::Done => return,
+                WarmLoad::Wait => continue,
+                WarmLoad::Again => {}
+            }
+            let Some(site) = site(&app) else { return };
+            if !answers(&site) {
+                continue;
+            }
+            crate::health::note(&app, "the window made at login has no site yet: loading it again");
+            if let Some(page) = app.get_webview(LABEL) {
+                let _ = page.navigate(site);
+            }
+        }
+    });
+}
+
+/// The server at `site` answers now: its health check gets any answer short of a server error.
+fn answers(site: &Url) -> bool {
+    let Ok(url) = site.join("/api/health") else { return false };
+    let agent = ureq::AgentBuilder::new().timeout(Duration::from_secs(5)).redirects(0).build();
+    match agent.get(url.as_str()).call() {
+        Ok(_) => true,
+        Err(ureq::Error::Status(code, _)) => code < 500,
+        Err(_) => false,
+    }
 }
 
 /// The main window exists: made now when it doesn't, on the server open now, or blank before any is chosen (the app
@@ -223,7 +324,7 @@ pub fn ensure_window(app: &AppHandle) -> Result<(), String> {
     if app.get_webview(LABEL).is_some() {
         return Ok(());
     }
-    build(app, site(app))
+    build(app, site(app), true)
 }
 
 /// The site moves to `url`, a page of the server it shows (the app layer's settings list): in the page, or a whole
@@ -238,8 +339,9 @@ pub fn go_to(app: &AppHandle, url: Url) -> Result<(), String> {
     front(app)
 }
 
-/// Makes the window, its site web view on `page` (blank when None), the cover and its bookkeeping.
-fn build(app: &AppHandle, page: Option<Url>) -> Result<(), String> {
+/// Makes the window, its site web view on `page` (blank when None), the cover and its bookkeeping. `shown`: on screen at
+/// once; else hidden until something brings it forward (`front`, which then does what showing it here would have).
+fn build(app: &AppHandle, page: Option<Url>, shown: bool) -> Result<(), String> {
     let splash = page.is_some();
     let start = match page {
         Some(page) => page,
@@ -259,6 +361,9 @@ fn build(app: &AppHandle, page: Option<Url>) -> Result<(), String> {
         .unwrap_or(Theme::Light);
     let builder = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::External(start))
         .title("agentes.chat")
+        // Made at login, it waits hidden, never taking the focus from what the person opened meanwhile.
+        .visible(shown)
+        .focused(shown)
         .min_inner_size(960.0, 600.0)
         // As the person left it (window_state.rs), on a screen that is still there.
         .inner_size(saved.width.unwrap_or(1240.0), saved.height.unwrap_or(800.0))
@@ -331,10 +436,14 @@ fn build(app: &AppHandle, page: Option<Url>) -> Result<(), String> {
             // The blank page of a window with no server yet loads under the first run: no cover for it.
             PageLoadEvent::Started if payload.url().scheme() == "about" => {}
             PageLoadEvent::Started => {
+                load_started();
                 crate::cover::show(&on_load);
             }
             // The page's own sizes follow the zoom (desktop.css), and the bar knows about full screen.
             PageLoadEvent::Finished => {
+                if payload.url().scheme() != "about" {
+                    load_finished();
+                }
                 page_loaded();
                 fit_page(&on_load);
                 crate::cover::site_loaded(&on_load, &page);
@@ -373,6 +482,8 @@ fn build(app: &AppHandle, page: Option<Url>) -> Result<(), String> {
         .title_bar_style(tauri::TitleBarStyle::Overlay)
         // The buttons are placed by `place_lights` (on every fit), not with `traffic_light_position`.
         .hidden_title(true);
+    // Before it exists: a resize as it is made is saved only for a window that shows (window_state.rs `remember`).
+    UNSHOWN.store(!shown, Ordering::Release);
     let built = builder.build().map_err(|e| e.to_string())?;
     crate::bench::window_built();
     // Linux's side of lib.rs `on_web_content_process_terminate` (macOS only in Tauri): a web process that died
@@ -399,16 +510,23 @@ fn build(app: &AppHandle, page: Option<Url>) -> Result<(), String> {
     // A new window starts with the bundle's icon on Windows and Linux: the person's pick (ADR 0179).
     crate::app_icon::show(app);
     let window = built.as_ref().window();
+    // Made hidden, it is maximized as it first shows (`first_show`): AppKit and Win32 may show a window they maximize.
     if saved.maximized {
-        let _ = window.maximize();
+        if shown {
+            let _ = window.maximize();
+        } else {
+            MAXIMIZE_ON_SHOW.store(true, Ordering::Release);
+        }
     }
     if let Some(step) = saved.zoom {
         let _ = built.set_zoom(crate::menus::restore_zoom(app, step));
     }
     crate::cover::attach(app, &window, splash).map_err(|e| e.to_string())?;
-    // The next opening's check that this one painted: only for a site (a blank window never paints one).
+    // The next opening's check that this one painted: only for a site (a blank window never paints one). Made hidden,
+    // the opening is marked only as it first shows with its site not painted yet (`first_show`): a window nobody
+    // opened is no opening that failed to paint.
     if splash {
-        crate::cover::opening(app);
+        crate::cover::opening(app, shown);
     }
     #[cfg(target_os = "macos")]
     follow_lights(app);
@@ -891,11 +1009,70 @@ fn quarantine(_path: &Path) {}
 pub fn front(app: &AppHandle) -> Result<(), String> {
     let window = app.get_window(LABEL).ok_or("window not found")?;
     crate::background::showing(app);
+    if UNSHOWN.swap(false, Ordering::AcqRel) {
+        first_show(app, &window);
+    }
+    if RELOAD_ON_SHOW.swap(false, Ordering::AcqRel) {
+        if let Some(page) = app.get_webview(LABEL) {
+            crate::health::note(app, &format!("the page of {LABEL} ended while hidden: loading it again as it shows"));
+            let _ = page.reload();
+        }
+    }
     let _ = window.unminimize();
     window.show().map_err(|e| e.to_string())?;
     window.set_focus().map_err(|e| e.to_string())?;
     focus_top(app, false);
     Ok(())
+}
+
+/// The window was made hidden (`warm`) and hasn't shown yet.
+static UNSHOWN: AtomicBool = AtomicBool::new(false);
+/// Made hidden with the person's size maximized: maximized as it first shows.
+static MAXIMIZE_ON_SHOW: AtomicBool = AtomicBool::new(false);
+/// Its page's web process ended while it was hidden, and it loads again only as it shows (`reload_after_end`).
+static RELOAD_ON_SHOW: AtomicBool = AtomicBool::new(false);
+/// When the page last loaded again after its web process ended.
+static LAST_END_RELOAD: Mutex<Option<Instant>> = Mutex::new(None);
+/// A hidden page whose web process ends again within this long of its last reload loads again only as it shows.
+const ENDED_AGAIN: Duration = Duration::from_secs(10 * 60);
+
+/// The window made hidden and never shown since: what it is now isn't what the person left (window_state.rs keeps it).
+pub fn unshown() -> bool {
+    UNSHOWN.load(Ordering::Acquire)
+}
+
+/// A window made hidden shows for the first time: as the person left it (maximized), its show timed apart from an
+/// opening (vitals.rs), and, while its site hasn't painted yet, this opening marked as one (cover.rs `first_shown`).
+fn first_show(app: &AppHandle, window: &tauri::Window) {
+    if MAXIMIZE_ON_SHOW.swap(false, Ordering::AcqRel) {
+        let _ = window.maximize();
+    }
+    crate::vitals::warm_shown();
+    crate::cover::first_shown(app);
+}
+
+/// macOS ended the page's web process (lib.rs `on_web_content_process_terminate`): to free memory after long in the
+/// background, or it crashed. True: it loads again now. Shown, always. Hidden, now unless it ended again within
+/// `ENDED_AGAIN` of the last reload: the system wants that memory back, so it loads as the window next shows
+/// (`front`), under the cover.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub fn reload_after_end(app: &AppHandle) -> bool {
+    let shown = app.get_window(LABEL).is_some_and(|w| w.is_visible().unwrap_or(false));
+    let mut last = LAST_END_RELOAD.lock().unwrap_or_else(|e| e.into_inner());
+    let now = Instant::now();
+    let reload = reload_now(shown, *last, now);
+    if reload {
+        *last = Some(now);
+    } else {
+        RELOAD_ON_SHOW.store(true, Ordering::Release);
+    }
+    reload
+}
+
+/// `reload_after_end`'s choice: shown, or hidden with no reload of an ended page within `ENDED_AGAIN`.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn reload_now(shown: bool, last: Option<Instant>, now: Instant) -> bool {
+    shown || last.is_none_or(|at| now.saturating_duration_since(at) >= ENDED_AGAIN)
 }
 
 /// The main window is the one in front (focus moves only inside it, never brings it forward).
@@ -1622,6 +1799,32 @@ mod tests {
         later.send(()).unwrap();
         std::thread::sleep(Duration::from_millis(600));
         assert_eq!(runs.load(Ordering::SeqCst), 2, "and once more for the next one");
+    }
+
+    #[test]
+    fn a_window_made_at_login_asks_for_its_site_again_until_it_loads_or_shows() {
+        let secs = Duration::from_secs;
+        // Nothing loaded yet (the network wasn't up at login), its last load long started or never: again.
+        assert_eq!(warm_load(false, false, None), WarmLoad::Again);
+        assert_eq!(warm_load(false, false, Some(WARM_RETRY)), WarmLoad::Again);
+        // A load still young may yet come.
+        assert_eq!(warm_load(false, false, Some(secs(5))), WarmLoad::Wait);
+        // Loaded, or shown (the cover's own checks take over): done.
+        assert_eq!(warm_load(false, true, Some(secs(90))), WarmLoad::Done);
+        assert_eq!(warm_load(true, false, None), WarmLoad::Done);
+    }
+
+    #[test]
+    fn an_ended_page_loads_again_at_once_unless_it_is_hidden_and_ended_again_soon() {
+        let now = Instant::now();
+        let later = |d: Duration| now + d;
+        // Shown: always at once, however recent the last reload.
+        assert!(reload_now(true, Some(now), later(Duration::from_secs(1))));
+        // Hidden: at once the first time, and once the last reload is old enough.
+        assert!(reload_now(false, None, now));
+        assert!(reload_now(false, Some(now), later(ENDED_AGAIN)));
+        // Hidden and ended again soon after the last reload: the system wants the memory, it loads as it shows.
+        assert!(!reload_now(false, Some(now), later(Duration::from_secs(60))));
     }
 
     #[test]

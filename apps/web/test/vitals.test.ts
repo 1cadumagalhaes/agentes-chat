@@ -3,7 +3,7 @@ import { setupDom } from "@agenteschat/ui/testing/dom";
 
 setupDom();
 
-import { webVitalsHost } from "@/lib/vitals";
+import { firstScreenPainted, webVitalsHost } from "@/lib/vitals";
 
 /**
  * The web's side of the speed reports (the shared part is tested in packages/client): which platform a page reports
@@ -111,6 +111,41 @@ describe("the web's speed reports", () => {
       expect(webVitalsHost().presence()).toBe("front");
     } finally {
       hasFocus.mockRestore();
+    }
+  });
+
+  test("a first screen rendered in a hidden window lifts the app's cover at once: no frame comes until it shows", () => {
+    const frames: FrameRequestCallback[] = [];
+    const real = globalThis.requestAnimationFrame;
+    Object.assign(globalThis, { requestAnimationFrame: (cb: FrameRequestCallback) => frames.push(cb) });
+    const drawFrames = () => {
+      for (let i = 0; i < 2; i++) for (const cb of frames.splice(0)) cb(0);
+    };
+    try {
+      showing("hidden");
+      const mac = inTheApp("mac", {});
+      firstScreenPainted();
+      expect(mac).toEqual(["page_ready"]);
+      // Once it shows and draws, the cover isn't asked to go a second time.
+      drawFrames();
+      expect(mac).toEqual(["page_ready"]);
+
+      // Linux waits for its frames: its next opening reads whether this one painted with the graphics card.
+      const linux = inTheApp("linux", {});
+      firstScreenPainted();
+      expect(linux).toEqual([]);
+      drawFrames();
+      expect(linux).toEqual(["page_ready"]);
+
+      // In sight, every system waits for the frames.
+      showing("visible");
+      const shown = inTheApp("windows", {});
+      firstScreenPainted();
+      expect(shown).toEqual([]);
+      drawFrames();
+      expect(shown).toEqual(["page_ready"]);
+    } finally {
+      Object.assign(globalThis, { requestAnimationFrame: real });
     }
   });
 });

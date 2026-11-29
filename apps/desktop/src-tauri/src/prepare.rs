@@ -67,7 +67,12 @@ fn resume_of(state: &Value, now: u64) -> Option<Resume> {
         "permission" => Route::PermissionAsk,
         _ => return None,
     };
-    let page = state.get("page").and_then(Value::as_str).and_then(|p| p.parse().ok());
+    // A workspace's page by its address alone (window_state.rs `reopenable`): never a sign-in or a one-time link.
+    let page = state
+        .get("page")
+        .and_then(Value::as_str)
+        .and_then(|p| p.parse::<Url>().ok())
+        .and_then(|p| crate::window_state::reopenable(&p));
     Some(Resume { route, page })
 }
 
@@ -401,6 +406,16 @@ mod tests {
         assert_eq!(
             resume_of(&json!({ "step": "prefs", "at": at }), at),
             Some(Resume { route: Route::settings(Some(Section::Overview), None), page: None })
+        );
+        // The page the window comes back on is a workspace's, by its address alone.
+        let mut handover = prepare.clone();
+        handover["page"] = json!("http://127.0.0.1:4310/desktop/handover#token=x");
+        assert_eq!(resume_of(&handover, at + 60).map(|r| r.page), Some(None));
+        let mut anchored = prepare.clone();
+        anchored["page"] = json!("https://app.agentes.chat/org/o1/c/c1?m=9#x");
+        assert_eq!(
+            resume_of(&anchored, at + 60).and_then(|r| r.page).map(|u| u.to_string()).as_deref(),
+            Some("https://app.agentes.chat/org/o1/c/c1")
         );
         assert_eq!(resume_of(&prepare, at + RESUME_WITHIN_SECS + 1), None);
         assert_eq!(resume_of(&prepare, at - 1), None);

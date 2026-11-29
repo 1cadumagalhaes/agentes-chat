@@ -50,6 +50,8 @@ export function createVersionWatch(options: {
   fetchHtml: () => Promise<string>;
   /** Once, when a new version is first seen. */
   onStale: () => void;
+  /** Every check that finds a newer build than this page's, with that build's index.html (`warmBuild`). */
+  onNewer?: (html: string) => void;
 }): VersionWatch {
   let stale = false;
   let behind = 0;
@@ -74,6 +76,7 @@ export function createVersionWatch(options: {
         .then((html) => {
           const current = entryOf(html);
           if (!current || current === options.loaded) return;
+          options.onNewer?.(html);
           if (current !== seen) {
             seen = current;
             behind++;
@@ -92,6 +95,67 @@ export function createVersionWatch(options: {
       return inFlight;
     },
   };
+}
+
+/**
+ * What a build's index.html loads before its first screen from this server (`/assets/…`): its entry script, the modules
+ * and stylesheets it links, and the file of `language`, which its inline script picks from the map the build writes
+ * into it (vite-locale-preload.ts).
+ */
+export function bootFilesOf(html: string, language?: string | null): string[] {
+  const files = new Set<string>();
+  const add = (url: string | null | undefined) => {
+    if (url?.startsWith("/assets/")) files.add(url);
+  };
+  add(entryOf(html));
+  for (const tag of html.match(/<link\b[^>]*>/g) ?? []) {
+    const rel = /\brel="([^"]+)"/.exec(tag)?.[1];
+    if (rel === "modulepreload" || rel === "stylesheet") add(/\bhref="([^"]+)"/.exec(tag)?.[1]);
+  }
+  if (language && /^[\w-]+$/.test(language)) add(new RegExp(`"${language}":"(/assets/[^"]+)"`).exec(html)?.[1]);
+  return [...files];
+}
+
+/** Files of newer builds this page put in the browser's cache, or is putting there now. */
+const warmed = new Set<string>();
+
+/** The browser's next idle moment, or a short pause where it offers none (WebKit). */
+function idleMoment(): Promise<void> {
+  return new Promise((resolve) => {
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    if (typeof w.requestIdleCallback === "function") w.requestIdleCallback(() => resolve(), { timeout: 5_000 });
+    else setTimeout(resolve, 200);
+  });
+}
+
+/**
+ * Puts a newer build's first files (`bootFilesOf`) in the browser's cache, one at a time, each at an idle moment and at
+ * low priority, so the reload into it (`reloadWhenSafe`, the next page change) or the app's next opening reads them
+ * from the disk instead of the network. A file the cache has costs nothing: its name changes with its content, and the
+ * server sends it as immutable. Never a service worker (the desktop app's web view on a Mac has none): the browser's
+ * own HTTP cache. Offline it stops, and the next check that finds the build (`onNewer`) goes on where it stopped.
+ */
+export async function warmBuild(
+  files: readonly string[],
+  deps: { fetch?: typeof fetch; idle?: () => Promise<void> } = {},
+): Promise<void> {
+  const get = deps.fetch ?? ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init));
+  const idle = deps.idle ?? idleMoment;
+  const init: RequestInit & { priority?: "low" | "high" | "auto" } = { credentials: "same-origin", priority: "low" };
+  for (const file of files) {
+    if (warmed.has(file)) continue;
+    warmed.add(file);
+    await idle();
+    try {
+      const res = await get(file, init);
+      // Read to its end: a body left halfway isn't kept.
+      if (res.ok) await res.arrayBuffer();
+      else warmed.delete(file);
+    } catch {
+      warmed.delete(file);
+      return;
+    }
+  }
 }
 
 /** This page's bundle, as index.html named it. */
