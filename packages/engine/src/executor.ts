@@ -7,6 +7,7 @@ import {
   type PubSub,
   saysDiskFull,
   sharedLoginRefused,
+  USAGE_PROBE_KINDS,
 } from "@agenteschat/adapters";
 import {
   and,
@@ -5224,12 +5225,18 @@ async function executeRunInner(
                             known ? "plan_limit_cut" : "plan_limit_cut_unknown",
                             `I stopped at the ${name} plan's limit. I'll pick up where I left off ${known ? "when" : "as soon as"} it resets.`,
                           ]
-                        : [
-                            known ? "plan_limit_wait" : "plan_limit_wait_unknown",
-                            known
-                              ? `The ${name} plan hit its limit. I'll answer when it resets. If it's freed sooner on ${name}, I'll notice and answer right away.`
-                              : `The ${name} plan hit its limit. I'll answer as soon as it resets.`,
-                          ];
+                        : !known
+                          ? [
+                              "plan_limit_wait_unknown",
+                              `The ${name} plan hit its limit. I'll answer as soon as it resets.`,
+                            ]
+                          : // Only a plan whose usage is read can be seen freed before its reset.
+                            USAGE_PROBE_KINDS.some((k) => k === plan.kind)
+                            ? [
+                                "plan_limit_wait",
+                                `The ${name} plan hit its limit. I'll answer when it resets. If it's freed sooner on ${name}, I'll notice and answer right away.`,
+                              ]
+                            : ["plan_limit_wait_reset", `The ${name} plan hit its limit. I'll answer when it resets.`];
           const m = await post(
             tx,
             replyThreadId,

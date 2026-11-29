@@ -11085,6 +11085,7 @@
       "ago": "{{ago}}に更新",
       "stale": "古い数値・{{ago}}に更新",
       "notShared": "{{maker}}はここで使用量を共有していません。",
+      "geminiNotShared": "Googleはここで使用量を共有していません。Antigravityアプリで確認してください。",
       "offer": {
         "use": "{{label}}を使う（{{pct}}%）",
         "useUnknown": "{{label}}を使う",
@@ -19296,6 +19297,7 @@
       "plan_limit_cut_unknown": "{{plan}}プランの上限で停止しました。リセットされ次第、続きから再開します。",
       "plan_limit_wait": "{{plan}}プランが上限に達しました。リセットされる{{when}}に返信します。{{plan}}側で先に解除されたら、気づいてすぐに返信します。",
       "plan_limit_wait_unknown": "{{plan}}プランが上限に達しました。リセットされ次第、返信します。",
+      "plan_limit_wait_reset": "{{plan}}プランが上限に達しました。リセットされる{{when}}に返信します。",
       "plan_account_moved": "{{from}} アカウントが上限に達しました。{{to}} アカウントで続けます。",
       "plan_account_moved_line": "{{from}} アカウントが上限に近づいています。{{to}} アカウントで続けます。",
       "plan_account_moved_extra": "{{from}} アカウントは有料の追加使用量に入ります。{{to}} アカウントで続けます。",

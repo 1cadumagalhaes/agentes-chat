@@ -12014,6 +12014,7 @@
       "ago": "aggiornato {{ago}}",
       "stale": "dati vecchi, aggiornati {{ago}}",
       "notShared": "{{maker}} non condivide qui l'utilizzo.",
+      "geminiNotShared": "Google non condivide qui l'utilizzo. Puoi vederlo nell'app Antigravity.",
       "offer": {
         "use": "Usa {{label}} ({{pct}}%)",
         "useUnknown": "Usa {{label}}",
@@ -20602,6 +20603,7 @@
       "plan_limit_cut_unknown": "Mi sono fermato al limite del piano {{plan}}. Riprenderò da dove ho lasciato appena si azzera.",
       "plan_limit_wait": "Il piano {{plan}} ha raggiunto il limite. Risponderò {{when}}, quando si azzera. Se viene sbloccato prima in {{plan}}, me ne accorgo e rispondo subito.",
       "plan_limit_wait_unknown": "Il piano {{plan}} ha raggiunto il limite. Risponderò appena si azzera.",
+      "plan_limit_wait_reset": "Il piano {{plan}} ha raggiunto il limite. Risponderò {{when}}, quando si azzera.",
       "plan_account_moved": "L'account {{from}} ha raggiunto il limite. Continuo con l'account {{to}}.",
       "plan_account_moved_line": "L'account {{from}} è vicino al limite. Continuo con l'account {{to}}.",
       "plan_account_moved_extra": "L'account {{from}} passerebbe all'uso extra a pagamento. Continuo con l'account {{to}}.",

@@ -39,6 +39,7 @@ import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import { agentAi, aiStateOf, planOfAccount } from "@agenteschat/client/lib/no-ai";
 import { can } from "@agenteschat/client/lib/permissions";
 import { settingsSectionNameKey, settingsSectionTextKey } from "@agenteschat/client/lib/personal-view";
+import { notSharedText } from "@agenteschat/client/lib/plan-usage";
 import { planOf } from "@agenteschat/client/lib/plans";
 import { keyCopiesLine, keyName, keyNamedAfterProvider, keySource, shownKeys } from "@agenteschat/client/lib/providers";
 import { isRightHand } from "@agenteschat/client/lib/right-hand";
@@ -163,6 +164,7 @@ function AiAccounts() {
     // Every login of the account: one agent's sign-in may have ended while the row goes by another's.
     const note = signInNote(t, ownOf(a), Boolean(plan));
     const off = ownOf(a).signedOut.length === ownOf(a).logins.length;
+    const unread = notSharedText(t, a);
     const facts = [
       accountSub(a) ??
         (a.keyHint
@@ -196,14 +198,14 @@ function AiAccounts() {
         disabled={g !== undefined && moving}
         onPress={() => actions(a, g)}
         below={
-          note || a.usage || (plan && !plan.usage) ? (
+          note || a.usage || unread ? (
             <View style={styles.below}>
               {note ? <Note icon={note.state === "out" ? "x" : "info"}>{note.text}</Note> : null}
               {a.usage ? (
                 <PlanMeter usage={a.usage} compact />
-              ) : plan && !plan.usage ? (
+              ) : unread ? (
                 <Text variant="footnote" tone="faint">
-                  {t("aiAccounts.usage.notShared", { maker: plan.maker })}
+                  {unread}
                 </Text>
               ) : null}
             </View>
