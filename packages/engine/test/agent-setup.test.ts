@@ -280,6 +280,35 @@ describe("Usar em outros agentes", () => {
     expect(zoe).toMatchObject({ status: "applied", keeps: { account: "GLM Coding" }, differs: true });
   });
 
+  test("Desfazer counts an agent put back on a plan lent to it by someone other than its owner as back", async () => {
+    const w = await world();
+    const { fx, deps, caio, bia } = w;
+    await fx.db.update(schema.machineAccounts).set({ shared: true }).where(eq(schema.machineAccounts.id, BIAS));
+    await fx.db
+      .update(schema.agents)
+      .set({ ownerUserId: caio.id, brainAccountLentBy: bia.id })
+      .where(eq(schema.agents.id, w.zoe));
+    const was = await w.row(w.zoe);
+    const [sonnet] = await applyAgentSetup(deps, fx.owner.id, fx.org.id, {
+      setup: { ...ANA_CLAUDE(w.mac), model: "sonnet" },
+      agentIds: [w.zoe],
+    });
+    expect(sonnet).toMatchObject({ status: "applied", keeps: { account: "GLM Coding" } });
+    if (!sonnet?.before) throw new Error("no before");
+    const [back] = await plain(deps, fx.owner.id, fx.org.id, {
+      setup: sonnet.before,
+      agentIds: [w.zoe],
+      remember: false,
+    });
+    expect(back?.status).toBe("applied");
+    expect(back).not.toHaveProperty("differs");
+    expect(await w.row(w.zoe)).toMatchObject({
+      brainAccountId: BIAS,
+      brainModel: was.brainModel,
+      brainEffort: was.brainEffort,
+    });
+  });
+
   test("a new owner sends an agent off a plan that isn't theirs; with its owner back, the AI from before puts it back", async () => {
     const w = await world();
     const { fx, deps, caio, bia } = w;

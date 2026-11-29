@@ -364,7 +364,10 @@ export async function applyAgentSetup(
           const r = results.get(row.id);
           const p = r && r.status !== "skipped" ? plan(row) : null;
           const back =
-            p?.status === "same" && !p.ownAccount && (!setup.autonomy || agentMissionApproval(row) === setup.autonomy);
+            p?.status === "same" &&
+            // One back on a plan lent to it (ADR 0059 §3) thinks so with "its own" account: back if that is the setup's.
+            (!p.ownAccount || row.brainAccountId === (setup.account ?? null)) &&
+            (!setup.autonomy || agentMissionApproval(row) === setup.autonomy);
           if (r && p && !back) results.set(row.id, { ...r, differs: true });
         }
       }
