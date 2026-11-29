@@ -12,6 +12,7 @@ import {
   lt,
   ne,
   or,
+  rowsOf,
   schema,
   sql,
 } from "@agenteschat/db";
@@ -239,20 +240,20 @@ export { BOUNDARY_IN_FLIGHT };
  * `db` should be a transaction: the row is locked between the read and the move.
  */
 export async function returnInFlight(db: Executor, runId: string): Promise<string[]> {
-  const [row] = await db
-    .select({ held: sql<unknown>`${agentRuns.transcript} -> ${BOUNDARY_IN_FLIGHT}::text` })
-    .from(agentRuns)
-    .where(eq(agentRuns.id, runId))
-    .for("update");
-  if (!row || !Array.isArray(row.held)) return [];
-  await db
-    .update(agentRuns)
-    .set({
-      pendingMessageIds: sql`array(select jsonb_array_elements_text(${agentRuns.transcript} -> ${BOUNDARY_IN_FLIGHT}::text)::uuid) || ${agentRuns.pendingMessageIds}`,
-      transcript: sql`${agentRuns.transcript} - ${BOUNDARY_IN_FLIGHT}::text`,
-    })
-    .where(eq(agentRuns.id, runId));
-  return row.held.filter((id): id is string => typeof id === "string");
+  // One statement: every turn's end calls this, and almost always nothing is in flight.
+  const held = sql`${agentRuns.transcript} -> ${BOUNDARY_IN_FLIGHT}::text`;
+  const rows = rowsOf<{ held: unknown }>(
+    await db.execute(sql`with old as (
+      select ${agentRuns.id} as id, ${held} as held from ${agentRuns}
+      where ${agentRuns.id} = ${runId} and jsonb_typeof(${held}) = 'array' for update)
+    update ${agentRuns}
+    set pending_message_ids = array(select jsonb_array_elements_text(old.held)::uuid) || ${agentRuns.pendingMessageIds},
+      transcript = ${agentRuns.transcript} - ${BOUNDARY_IN_FLIGHT}::text
+    from old where ${agentRuns.id} = old.id
+    returning old.held`),
+  );
+  const ids = rows[0]?.held;
+  return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === "string") : [];
 }
 
 /**
