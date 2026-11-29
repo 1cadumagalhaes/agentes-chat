@@ -11025,7 +11025,8 @@
         "toolOff": "{{computer}} 上还未允许 {{program}}。这是我们这边的问题：请稍后再试。",
         "preparing": "{{computer}} 正在准备中。完成后这里会自动更新。",
         "stuck": "{{program}} 在 {{computer}} 上仍未就绪，而且不会自动改变。请先使用 API 密钥，稍后再试这个套餐。",
-        "away": "{{computer}} 离线的时间已超过一次重启所需。请先使用 API 密钥，稍后再试这个套餐。"
+        "away": "{{computer}} 离线的时间已超过一次重启所需。请先使用 API 密钥，稍后再试这个套餐。",
+        "notInstalled": "{{computer}} 上没有安装 {{program}}。这是我们这边的问题，不是你的套餐。请先使用 API 密钥，稍后再试这个套餐。"
       }
     },
     "done": {
@@ -16277,6 +16278,7 @@
       "noPendingUpdate": "这个技能没有待处理的更新。",
       "pickedTwice": "选中的技能里有两个都叫 {{name}}。请只选其中一个。",
       "draftUnavailable": "现在没有 AI 模型能写这个技能。请稍后再试。",
+      "draftNoAi": "工作区还没有能写这个技能的 AI。请连接一个套餐或 API 密钥。",
       "draftFailed": "没能写出这个技能。请再试一次。",
       "draftEmpty": "说说这项工作是怎么做的。",
       "changeEmpty": "说说要改什么。",

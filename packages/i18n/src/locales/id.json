@@ -11030,7 +11030,8 @@
         "toolOff": "{{program}} belum diizinkan di {{computer}}. Itu urusan kami: coba lagi nanti.",
         "preparing": "{{computer}} sedang disiapkan. Ini berubah sendiri setelah selesai.",
         "stuck": "{{program}} masih belum siap di {{computer}}, dan ini tidak akan berubah sendiri. Pakai kunci API untuk sementara dan coba paket ini lagi nanti.",
-        "away": "{{computer}} sudah pergi lebih lama dari waktu mulai ulang. Pakai kunci API untuk sementara dan coba paket ini lagi nanti."
+        "away": "{{computer}} sudah pergi lebih lama dari waktu mulai ulang. Pakai kunci API untuk sementara dan coba paket ini lagi nanti.",
+        "notInstalled": "{{program}} tidak terpasang di {{computer}}. Itu urusan kami, bukan paket Anda. Pakai kunci API untuk sementara dan coba paket ini lagi nanti."
       }
     },
     "done": {
@@ -16269,6 +16270,7 @@
       "noPendingUpdate": "Tidak ada pembaruan skill ini yang menunggu.",
       "pickedTwice": "Dua skill yang dipilih sama-sama bernama {{name}}. Pilih salah satunya saja.",
       "draftUnavailable": "Saat ini tidak ada model AI yang bisa menulis skill. Coba lagi sebentar lagi.",
+      "draftNoAi": "Workspace belum punya AI untuk menulis skill. Hubungkan paket atau kunci API.",
       "draftFailed": "Skill tidak bisa ditulis. Coba lagi.",
       "draftEmpty": "Ceritakan bagaimana pekerjaannya dilakukan.",
       "changeEmpty": "Sebutkan apa yang perlu diubah.",

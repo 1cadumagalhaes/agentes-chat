@@ -12015,6 +12015,9 @@ export const en = {
         stuck:
           "{{program}} still isn't ready on {{computer}}, and this won't change by itself. Use an API key for now, and try this plan again later.",
         away: "{{computer}} has been away longer than a restart takes. Use an API key for now, and try this plan again later.",
+        /** Past the install wait, the program still isn't on the workspace's computer: ours to fix, never their plan. */
+        notInstalled:
+          "{{program}} isn't installed on {{computer}}. That's on our side, not your plan. Use an API key for now, and try this plan again later.",
       },
     },
     done: {
@@ -17378,6 +17381,8 @@ export const en = {
       noPendingUpdate: "No update of this skill is waiting.",
       pickedTwice: "Two of the skills picked are named {{name}}. Pick only one of them.",
       draftUnavailable: "No AI model can write the skill right now. Try again in a moment.",
+      /** `skill.draft_no_ai`: no API key and no plan online in the workspace to write it with. */
+      draftNoAi: "The workspace has no AI to write the skill yet. Connect a plan or an API key.",
       draftFailed: "The skill couldn't be written. Try again.",
       draftEmpty: "Say how the work is done.",
       changeEmpty: "Say what to change.",
