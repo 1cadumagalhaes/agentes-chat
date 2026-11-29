@@ -1,13 +1,14 @@
 import { randomUUID } from "node:crypto";
 import type { PubSub } from "@agenteschat/adapters";
-import { and, type Database, type Executor, eq, inArray, isNull, schema, sql } from "@agenteschat/db";
+import { and, type Database, type Executor, eq, inArray, isNull, lt, ne, or, schema, sql } from "@agenteschat/db";
 import type { SteerMessage, SteerReply } from "./brains/types";
 import { confidentialThread, isConfidential, stubOf, thinksAsThread, unsealed } from "./confidential";
 import { attachedLine, taskNotice } from "./context";
 import { publishChannelEvent } from "./events";
 import { ACTIVE_RUN_STATUSES, releaseInbox, stoppedToSend } from "./run-inbox";
-import type { RunRow } from "./run-state";
+import { type RunRow, runColumns } from "./run-state";
 import type { AgentRun } from "./runs";
+import { sayNowApplies } from "./say-now";
 
 const { agentRuns, agentRunSteps, messages, users, agents } = schema;
 
@@ -29,8 +30,10 @@ const { agentRuns, agentRunSteps, messages, users, agents } = schema;
  *   confirmed go back to the inbox, so the loop reads them with the next turn:
  *   never lost, never read twice.
  * - No such turn (the model brain, a turn between steps, an older runner or
- *   CLI, Codex run as `codex exec`): the messages stay in the inbox and
- *   `deliverLive` is false.
+ *   CLI, Codex run as `codex exec`, Antigravity, Grok, Cursor, Devin): the
+ *   messages stay in the inbox and `deliverLive` is false. A computer turn
+ *   still reads them with its next call of one of our tools
+ *   (`readAtToolBoundary`).
  * - A turn that becomes steerable takes what waited in the inbox at once, and
  *   one whose CLI is still starting (`no_turn`: Claude Code before its init,
  *   Codex before its thread) is asked again every `LIVE_STEER_RETRY_MS`, so a
@@ -150,6 +153,8 @@ export async function renderSteered(
     /** The reading run thinks through the Model Gateway: its thread, and what it thinks with (`thinksAsThread`). */
     unseal?: { threadRootId: string; thinksWith: string | undefined };
     runId?: string;
+    /** The last person's message gets `SAY_HOW_YOU_TAKE_IT`, unless the agent's fast reply already spoke for it. */
+    sayHow?: boolean;
   } = {},
 ): Promise<SteeredText[]> {
   if (ids.length === 0) return [];
@@ -159,6 +164,7 @@ export async function renderSteered(
       threadId: messages.threadId,
       body: messages.body,
       meta: messages.meta,
+      authorType: messages.authorType,
       name: sql<string | null>`coalesce(${users.name}, ${agents.name})`,
       createdAt: messages.createdAt,
     })
@@ -184,6 +190,10 @@ export async function renderSteered(
     options.runId && !options.beforeStart
       ? await linesAllowed(db, options.runId, ids).catch(() => new Set<string>())
       : new Set<string>();
+  if (options.sayHow && !rows.some((m) => m.meta.talker)) {
+    const last = rows.filter((m) => m.authorType === "person").at(-1);
+    if (last) sayHow.add(last.id);
+  }
   return rows.map((m) => {
     const name = m.name ?? "someone";
     const works = m.meta.steeredWorkIds;
@@ -201,6 +211,71 @@ export async function renderSteered(
         `${line}${attachedLine(m)}${passedOn ? `\n${PASSED_ON_NOTE}` : sayHow.has(m.id) ? `\n${SAY_HOW_YOU_TAKE_IT}` : ""}`,
     };
   });
+}
+
+/**
+ * A person's message waits at most this long for its triage (`steerTriage`, `steering.ts`) before a tool boundary
+ * reads it anyway (`readAtToolBoundary`): by then a separate request has left the inbox and a stop has ended the run.
+ */
+export const BOUNDARY_TRIAGE_MS = 10_000;
+
+/** What the executing instance hears when the bridge handed a run's messages to its turn (`readAtToolBoundary`). */
+const BOUNDARY_EVENT = "run.steer.boundary";
+
+/**
+ * Any computer brain, live steering or not (Antigravity, Grok, Cursor and Devin never take messages mid-turn), reads
+ * what waits in its run's inbox with the result of its next call of one of our tools (the runner's MCP bridge): a
+ * person who writes during a long turn is read in seconds, by the agent itself on its own plan, instead of at the
+ * turn's end. A person's message is taken once its triage said how, or after `BOUNDARY_TRIAGE_MS`; anything else at
+ * once. The executing instance takes them as read, as a live read (`run.steer.boundary`). Returns the text to add to
+ * the tool's result, or null.
+ */
+export async function readAtToolBoundary(
+  deps: { db: Database; pubsub?: PubSub },
+  runId: string,
+  now = new Date(),
+): Promise<string | null> {
+  const [peek] = await deps.db
+    .select({ status: agentRuns.status, pending: agentRuns.pendingMessageIds })
+    .from(agentRuns)
+    .where(eq(agentRuns.id, runId));
+  if (peek?.status !== "running" || peek.pending.length === 0) return null;
+  const cutoff = new Date(now.getTime() - BOUNDARY_TRIAGE_MS);
+  const taken = await deps.db.transaction(async (tx) => {
+    const [run] = await tx.select(runColumns).from(agentRuns).where(eq(agentRuns.id, runId)).for("update");
+    if (run?.status !== "running" || run.pendingMessageIds.length === 0) return null;
+    const settled = await tx
+      .select({ id: messages.id })
+      .from(messages)
+      .where(
+        and(
+          eq(messages.orgId, run.orgId),
+          inArray(messages.id, run.pendingMessageIds),
+          or(
+            ne(messages.authorType, "person"),
+            lt(messages.createdAt, cutoff),
+            sql`exists (select 1 from ${agentRunSteps} where ${agentRunSteps.runId} = ${run.id}
+              and ${agentRunSteps.data}->'steerTriage'->>'messageId' = ${messages.id}::text)`,
+          ),
+        ),
+      );
+    const ready = new Set(settled.map((m) => m.id));
+    const ids = run.pendingMessageIds.filter((id) => ready.has(id));
+    if (ids.length === 0) return null;
+    // Rendered before they leave the inbox: a failure here leaves them for the next step, never lost.
+    const sayHow = await sayNowApplies(tx, run).catch(() => false);
+    const rows = await renderSteered(tx, run.orgId, ids, { workId: run.workId, runId: run.id, sayHow });
+    await tx
+      .update(agentRuns)
+      .set({ pendingMessageIds: run.pendingMessageIds.filter((id) => !ready.has(id)) })
+      .where(eq(agentRuns.id, run.id));
+    return rows;
+  });
+  if (!taken?.length) return null;
+  await deps.pubsub
+    ?.publish(steerTopic(runId), { type: BOUNDARY_EVENT, runId, messageIds: taken.map((r) => r.id) })
+    .catch(() => {});
+  return taken.map((r) => r.text).join("\n\n");
 }
 
 /** The run fields `releaseInbox` needs. */
@@ -341,7 +416,28 @@ export function listenLiveSteering(
     }, deps.retryMs ?? LIVE_STEER_RETRY_MS);
   };
 
+  /** The turn read these (oldest first): they join the conversation, and the apps hear it. */
+  const confirm = (rows: SteeredText[]) => {
+    if (rows.length === 0) return;
+    const done = Promise.resolve(hooks.onRead(rows))
+      .then(() =>
+        publishChannelEvent(deps.pubsub, { type: "agent.run.read", ...where, messageIds: rows.map((r) => r.id) }),
+      )
+      .catch(() => {});
+    reads.add(done);
+    done.finally(() => reads.delete(done));
+  };
+
   const off = deps.pubsub.subscribe(steerTopic(run.id), (e) => {
+    if (e.type === BOUNDARY_EVENT && Array.isArray(e.messageIds)) {
+      const ids = (e.messageIds as unknown[]).filter((id): id is string => typeof id === "string");
+      hooks.onHanded?.(ids);
+      chain = chain
+        .then(() => renderSteered(deps.db, run.orgId, ids, { workId: hooks.workId?.() ?? null, runId: run.id }))
+        .then(confirm)
+        .catch(() => {});
+      return;
+    }
     if (e.type !== "run.steer" || typeof e.requestId !== "string" || typeof e.messageId !== "string") return;
     const { requestId, messageId } = e;
     const urgent = e.urgent === true;
@@ -370,14 +466,7 @@ export function listenLiveSteering(
         handed.delete(u);
         return row ? [row] : [];
       });
-      if (rows.length === 0) return;
-      const done = Promise.resolve(hooks.onRead(rows))
-        .then(() =>
-          publishChannelEvent(deps.pubsub, { type: "agent.run.read", ...where, messageIds: rows.map((r) => r.id) }),
-        )
-        .catch(() => {});
-      reads.add(done);
-      done.finally(() => reads.delete(done));
+      confirm(rows);
     },
     async endTurn() {
       steer = null;

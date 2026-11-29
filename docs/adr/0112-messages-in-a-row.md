@@ -127,3 +127,15 @@ Consequences:
 - A person who sends "oi" and nothing else gets an answer a second or two sooner; one who sends "oi" and then their request gets one answer, either because the request was in before the first call, because they were typing it, or because the short greeting was rewritten.
 - A follow-up for another agent may cost the first agent's cut call (its usage is recorded, as for any stop).
 - Covered by `queueing.test.ts` ("messages in a row", "a follow-up for another agent re-routes"), `router.test.ts` (decided at once; "o build quebrou" then "de novo"), `live-steer.test.ts`, `token-trim.test.ts` (B10) and the autonomy scenarios S54 and S55.
+
+## Addendum (2026-11-29): a turn that can't take messages reads them at its next call of our tools
+
+A person mentioned an agent whose computer brain was 16 minutes into one turn (browser work). That CLI takes no messages mid-turn, so live delivery had nothing to hand them to, and the fast reply (`talker.ts`) runs on the workspace's small model: with the workspace's platform AI used up and no key of its own, it couldn't answer, and nothing posts in its place (ADR 0131, addendum of 2026-11-19). The person heard nothing until the turn ended.
+
+Decision: every computer brain reads what waits in its run's inbox with the result of its next call of one of our tools (the runner's MCP bridge, `readAtToolBoundary` in `live-steer.ts`, called from `handleMissionMcpCall`). The text is the one a live read gets ("[New message from …, while you were working]: …"), and the last person's message asks the agent to say in one line with `say_now` how it takes it, unless its fast reply already spoke. The executing instance takes them as a live read (`run.steer.boundary` on the run's steer topic, ids only): they join the transcript, widen the request, the answer is owed, and the apps hear `agent.run.read` ("Ada leu").
+- A person's message is taken once its triage said how (`steerTriage` step), or `BOUNDARY_TRIAGE_MS` (10 s) after it was sent: by then a separate request has left the inbox for after the task and a stop has ended the run. Anything else (a notice) is taken at once.
+- Only a running run, never a mission task's token; a tool call that failed carries nothing (the next one does).
+- No model call of ours: the agent answers on what it already thinks with. The workspace's platform AI allowance is unchanged.
+- Rejected: the fast reply on the agent's own plan (its sign-in is busy with the very turn, `brain.route` serves only Claude Code and Codex, and it takes up to 30 s); a fixed line from the server in the agent's voice (removed by ADR 0131's addendum of 2026-11-19); raising the allowance.
+- A turn deep in one long call of the CLI's own tools (a shell command, an edit) still reads at its end, as before.
+- Covered by `live-steer.test.ts` ("reads one with the result of its next call of our tools", "waits for its triage at a tool boundary").
