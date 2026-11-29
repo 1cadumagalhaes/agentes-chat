@@ -21,9 +21,9 @@ import {
 
 const ids = { orgId: "o", agentId: "a", runId: "r" };
 
-// The smaller judgments are what most of this file is about; `SCREEN_JUDGMENTS` at the end covers the others.
+// `small` is the default; `SCREEN_JUDGMENTS` at the end covers the others.
 beforeEach(() => setScreenJudgments("small"));
-afterAll(() => setScreenJudgments("full"));
+afterAll(() => setScreenJudgments("small"));
 
 /** A long order history: a header, 600 rows of past orders, then the checkout panel at the bottom. */
 function ordersPage(extra: { status?: string; total?: string } = {}) {
@@ -299,12 +299,55 @@ describe("finding in a page sends each line once", () => {
   });
 });
 
+describe("a long page in more windows than are asked", () => {
+  /** 2,000 lines: 10 windows of 200. Seven hold some of the question's words, window 1 the fewest. */
+  const lines = Array.from({ length: 2000 }, (_, i) => `- paragraph: row ${i + 1} of the archive`);
+  const plant = (window: number, words: string) => {
+    lines[window * 200 + 17] = `- paragraph: ${words}`;
+  };
+  plant(1, "invoice");
+  plant(2, "invoice refund");
+  plant(4, "invoice refund amount");
+  plant(5, "invoice refund amount customer");
+  plant(7, "invoice refund amount customer march");
+  plant(8, "invoice refund amount customer march approved");
+  plant(9, "invoice refund amount customer");
+  const page = look(lines.join("\n"));
+
+  test("at most 6 windows go, the ones with the most of the question's words, and the answer says how much was searched", async () => {
+    const judge = createFakeJudge((kind, id) =>
+      kind !== "screen_find" ? undefined : id === "answers" ? 0.02 : "none",
+    );
+    const found = await findInPage({
+      judge,
+      ...ids,
+      question: "the approved March refund amount on the customer invoice",
+      observation: page,
+    });
+    expect(judge.calls).toHaveLength(6);
+    const first = judge.calls.map((c) => {
+      const criteria = (c.questions.where as { criteria: Record<string, string> }).criteria;
+      return Object.keys(criteria)[0];
+    });
+    // Windows 2, 4, 5, 7, 8 and 9: window 1 (one word) and those with none stay out.
+    expect(first.sort((a, b) => Number(a?.slice(1)) - Number(b?.slice(1)))).toEqual([
+      "L401",
+      "L801",
+      "L1001",
+      "L1401",
+      "L1601",
+      "L1801",
+    ]);
+    expect(found).toMatchObject({ answered: "no", searched: { lines: 1200, of: 2000 } });
+  });
+});
+
 describe("SCREEN_JUDGMENTS", () => {
   const page = look(ordersPage());
   /** Far enough down to be in a full check's 60k characters, and too far for a small one's 16k. */
   const deep = "Order #10300 ";
 
-  test("by default a check sends the page as it always did, and quoted words still go to the judge", async () => {
+  test("full: a check sends the page whole, up to 60k characters, and quoted words still go to the judge", async () => {
     setScreenJudgments("full");
     const judge = readingJudge(deep);
     expect(await checkCondition({ judge, ...ids, condition: "the order history is shown", observation: page })).toEqual(
@@ -317,7 +360,7 @@ describe("SCREEN_JUDGMENTS", () => {
     expect(judge.calls).toHaveLength(2);
   });
 
-  test("by default a find's options are the lines themselves", async () => {
+  test("full: a find's options are the lines themselves", async () => {
     setScreenJudgments("full");
     const judge = createFakeJudge(() => undefined);
     await findInPage({ judge, ...ids, question: '"Cart total"', observation: page });

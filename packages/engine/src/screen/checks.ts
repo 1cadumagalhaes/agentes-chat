@@ -57,7 +57,7 @@ export interface ScreenJudgmentShadow {
 
 type ShadowLog = { info(message: string, data?: Record<string, unknown>): void; warn: ShadowLog["info"] };
 
-let judgments: { mode: ScreenJudgments; orgs: Set<string> | null; log?: ShadowLog } = { mode: "full", orgs: null };
+let judgments: { mode: ScreenJudgments; orgs: Set<string> | null; log?: ShadowLog } = { mode: "small", orgs: null };
 
 /** `mode` for the workspaces in `orgs` (every one when empty), `full` for the rest. `log` gets each shadowed judgment. */
 export function setScreenJudgments(mode: ScreenJudgments, orgs?: readonly string[] | null, log?: ShadowLog) {
@@ -284,7 +284,7 @@ const OPTION_CHARS = 120;
 /** A `small` find's options are line ids: a line's id in `state` and its option (`"L123": "line L123"`). */
 const ID_CHARS = 24;
 /** Windows asked at once, at most: on a longer page, those with the most of the question's words. */
-const MAX_WINDOWS = 12;
+const MAX_WINDOWS = 6;
 /** Lines of context kept around each hit. */
 const AROUND = 3;
 
