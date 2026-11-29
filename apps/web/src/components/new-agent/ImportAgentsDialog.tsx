@@ -3,8 +3,7 @@ import type { ImportCard } from "@agenteschat/client/lib/import/flow";
 import { Dialog, DialogBody, Spinner } from "@agenteschat/ui";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { ImportFlow, useImportFlow } from "@/components/ImportFlow";
-import type { OneAgentImport } from "@/components/ImportSheet";
+import { ImportFlow, type OneAgentImport, useImportFlow } from "@/components/ImportFlow";
 
 /**
  * "Trazer agentes de outro app" over whatever asked for it (the new agent's card, the onboarding's work step, the first

@@ -495,6 +495,8 @@ export function useImportFlow(orgId: string | null, startCard: ImportCard | null
 }
 
 export type ImportFlowState = ReturnType<typeof useImportFlow>;
+/** The onboarding's way (`OneAgentImport`), for the dialogs around the flow: the sheet itself loads only with it. */
+export type { OneAgentImport };
 
 const applyErrorText = (t: TFunction, error: unknown) => importApplyErrorText(t, error, failedOffline);
 

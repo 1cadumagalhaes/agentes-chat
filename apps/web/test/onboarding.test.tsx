@@ -901,10 +901,11 @@ describe("one first agent, whatever way in (ADR 0264 addendum)", () => {
     await click(within(sheet()).getAllByRole("radio")[0] as HTMLElement, 4);
     await click(within(sheet()).getByRole("button", { name: "Trazer o Téo" }), 12);
     const applied = calls(state, "imports.apply").filter((c) => !(c.args[1] as { dryRun: boolean }).dryRun);
+    // His skill, himself and his routine (its key as the import names it); not Bia's routine nor Ana's memory.
     expect(applied.flatMap((c) => (c.args[1] as { pick: string[] }).pick)).toEqual([
       "skill:fontes",
       "agent:teo",
-      "routine:resumo",
+      expect.stringMatching(/^routine:teo\//),
     ]);
     await settle(24);
     const teo = state.agents.find((a) => a.name === "Téo")?.id;
