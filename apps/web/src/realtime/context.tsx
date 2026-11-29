@@ -56,6 +56,7 @@ import {
   cacheTask,
   cacheTeamCard,
   catchUpChannel,
+  catchUpWorkspace,
   consultSeeds,
   createBrowserLiveConnection,
   desktopPointerOf,
@@ -83,6 +84,7 @@ import {
   refreshMission,
   refreshProposals,
   refreshRepliedThread,
+  rememberWorkspace,
   repliedThread,
   retargetProvisional,
   runsInChannel,
@@ -472,19 +474,15 @@ export function RealtimeProvider({
       void checkAppVersion();
       countReconnect();
     });
-    // Catch up over HTTP after a reconnect or a server's resync: events sent meanwhile are gone.
+    // Catch up over HTTP after a reconnect or a server's resync: events sent meanwhile are gone, so everything the
+    // workspace holds may be old. What is on screen reads again now, the lists every screen shares in one read (the
+    // boot read, ADR 0268) and an open conversation kept current only what is new after a short gap; the rest is
+    // marked, and reads when it is shown.
+    rememberWorkspace(qc, api, orgId);
     const offCatchUp = conn.onCatchUp((full) => {
-      if (!full) {
-        void qc.refetchQueries({ queryKey: keys.org(orgId), type: "active" });
-        void qc.refetchQueries({ queryKey: keys.me, type: "active" });
-        return;
-      }
       // Reactions heard live may be stale now: the refetched message lists carry them again.
-      qc.removeQueries({ queryKey: ["org", orgId, "reactions"] });
-      // Nothing sent while the socket was down reached this tab, so everything the workspace holds may be old: what
-      // is on screen reads again now, the rest when it is shown.
-      void qc.invalidateQueries({ queryKey: keys.org(orgId) });
-      void qc.invalidateQueries({ queryKey: keys.me });
+      if (full) qc.removeQueries({ queryKey: ["org", orgId, "reactions"] });
+      void catchUpWorkspace(qc, full, { everyShown: true });
     });
     // The first open too, for what a return from the billing service changes: a new plan's limits, standing and
     // computer can land in core between this page's first reads and the socket's open, and that event reaches no one.
@@ -822,8 +820,8 @@ export function useChannelRealtime(orgId: string, channelId: string, enabled: bo
     const offSubscribed = connection.onSubscribed((id) => {
       if (id === channelId) resync();
     });
-    // Back to the tab after a while: read it again at once. The socket may have died in the meantime (its check takes
-    // seconds), or stayed up while events never reached it (a sleeping tab, the server's pub/sub reconnecting).
+    // Back to the tab after a while: read it again at once, unless the socket is current. Otherwise it may have died
+    // in the meantime (its check takes seconds), or stayed up while events never reached it (a sleeping tab).
     let hiddenAt: number | null = null;
     const onVisibility = () => {
       if (document.visibilityState === "hidden") {
@@ -832,7 +830,9 @@ export function useChannelRealtime(orgId: string, channelId: string, enabled: bo
       }
       const away = hiddenAt === null ? 0 : Date.now() - hiddenAt;
       hiddenAt = null;
-      if (away < RESYNC_AFTER_HIDDEN_MS) return;
+      // A socket still current (heard within its last heartbeat) brought everything meanwhile: nothing to read. One
+      // that died since is found by the check the return makes, and its reconnect reads the channel again.
+      if (away < RESYNC_AFTER_HIDDEN_MS || connection.isCurrent()) return;
       resync();
       void qc.invalidateQueries({ queryKey: keys.threads(orgId) });
     };

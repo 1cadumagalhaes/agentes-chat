@@ -27,7 +27,12 @@ import type { TypingKind } from "./typing";
  *   front: that app's own moment, not a restart's wave);
  * - pings to keep the connection alive through proxies, and drops a socket whose pong doesn't come back
  *   (`pongTimeoutMs`): after a network change or a sleep the browser can keep a dead socket "open" for
- *   minutes while HTTP still works, so messages send and nothing arrives live;
+ *   minutes while HTTP still works, so messages send and nothing arrives live. Only a window the page was awake
+ *   for counts: one whose timer came late (`SUSPENDED_SLACK_MS`: the computer slept, the system napped a hidden
+ *   window) may have its answer queued right behind it, so it gets a new window instead of a verdict, and a healthy
+ *   socket is never replaced for the page's own pause;
+ * - says whether it is current (`isCurrent`, `realtimeCurrent`): open and heard from within one heartbeat, so every
+ *   event the server sent reached it, in order, and a return to the app needs to read nothing again;
  * - asks again, with backoff, for a channel someone still listens to when the server drops or refuses its
  *   subscription (`unsubscribed`, an error about the channel, `rate_limited`): the socket stays up and keeps
  *   bringing the person's own events (the reply sound) while that channel would stay silent until a refresh;
@@ -112,6 +117,17 @@ export const MISSED_MESSAGE_GRACE_MS = 3000;
 /** How many `message.created` ids are remembered for that check. */
 const HEARD_LIMIT = 500;
 const OPEN = 1;
+/** How often an open socket pings (`pingMs`), and how long its pong may take (`pongTimeoutMs`), by default. */
+export const REALTIME_PING_MS = 30_000;
+export const REALTIME_PONG_TIMEOUT_MS = 10_000;
+/**
+ * A pong window whose timer came this much later than due was not a window the page was awake for: the computer
+ * slept or the system suspended the page meanwhile, and the pong may be queued right behind the timer. Such a window
+ * proves nothing: the socket gets a new one (a new ping), never a verdict, so a page's own pause never replaces a
+ * healthy socket. A page that runs, even throttled in the background (timers aligned to a second or so), stays well
+ * within it.
+ */
+export const SUSPENDED_SLACK_MS = 5000;
 
 /** Where the server is: the page's location (web) or the server's origin, e.g. "https://app.agentes.chat" (phone app). */
 export type SocketBase = string | { protocol: string; host: string };
@@ -294,11 +310,13 @@ export class RealtimeConnection {
     if (!this.stopped) return;
     this.stopped = false;
     this.restarted = this.everOpened;
+    latest = this;
     this.open();
   }
 
   stop() {
     this.stopped = true;
+    if (latest === this) latest = null;
     this.downSince ??= this.now();
     this.clearTimers();
     if (this.catchUpTimer !== null) this.timers.clearTimeout(this.catchUpTimer);
@@ -652,20 +670,47 @@ export class RealtimeConnection {
       return;
     }
     if (!this.isOpen || this.pongTimer !== null) return;
+    this.ping();
+  }
+
+  /** A ping, and its window: anything heard before it ends proves the socket alive (`onmessage` ends it). */
+  private ping() {
     this.send({ type: "ping" });
     const socket = this.socket;
+    const wait = this.options.pongTimeoutMs ?? REALTIME_PONG_TIMEOUT_MS;
+    const sentAt = this.now();
     this.pongTimer = this.timers.setTimeout(() => {
       this.pongTimer = null;
       if (this.socket !== socket || !socket) return;
+      // Late: the page was asleep or suspended since the ping, and its answer may be queued right behind this timer.
+      // A window it was awake for decides, never this one.
+      if (this.now() - sentAt > wait + SUSPENDED_SLACK_MS) {
+        this.ping();
+        return;
+      }
       // Its close event may never come (or come late, after the new socket opened): detached first.
       this.dropSocket(4000, "no pong");
       this.lost();
-    }, this.options.pongTimeoutMs ?? 10_000);
+    }, wait);
   }
 
   /** Whether frames can go out now. */
   get isOpen() {
     return this.socket !== null && this.socket.readyState === OPEN;
+  }
+
+  /**
+   * Open and heard from within one heartbeat (a ping's interval and its pong's window): the socket was alive then,
+   * and everything the server sent until then reached this app, in order, so nothing on screen needs reading again
+   * over HTTP. A socket that died since is found by the next check (`checkAlive`, which a return to the app makes),
+   * and its reconnect catches up. False while it is down, and for a page that slept or was suspended past that.
+   */
+  isCurrent(): boolean {
+    if (!this.isOpen) return false;
+    const ping = this.options.pingMs ?? REALTIME_PING_MS;
+    const pong = this.options.pongTimeoutMs ?? REALTIME_PONG_TIMEOUT_MS;
+    const within = (ping > 0 ? ping : REALTIME_PING_MS) + pong + SUSPENDED_SLACK_MS;
+    return this.now() - this.lastHeardAt <= within;
   }
 
   onError(listener: (code: string, channelId?: string) => void) {
@@ -740,8 +785,8 @@ export class RealtimeConnection {
   private lost(code?: number, reason?: string) {
     if (this.downSince === null) {
       // A socket that went silent (a sleep, a dead network) missed everything since its last answer was due.
-      const ping = this.options.pingMs ?? 30_000;
-      const due = this.lastHeardAt + ping + (this.options.pongTimeoutMs ?? 10_000);
+      const ping = this.options.pingMs ?? REALTIME_PING_MS;
+      const due = this.lastHeardAt + ping + (this.options.pongTimeoutMs ?? REALTIME_PONG_TIMEOUT_MS);
       this.downSince = ping > 0 ? Math.min(this.now(), due) : this.now();
     }
     if (code !== undefined && MISSED_CLOSE_CODES.has(code)) this.missedOnClose = true;
@@ -911,7 +956,7 @@ export class RealtimeConnection {
   }
 
   private startPing() {
-    const ms = this.options.pingMs ?? 30_000;
+    const ms = this.options.pingMs ?? REALTIME_PING_MS;
     if (ms <= 0) return;
     this.pingTimer = this.timers.setInterval(() => this.checkAlive(), ms);
   }
@@ -937,6 +982,15 @@ export class RealtimeConnection {
 }
 
 let openSockets = 0;
+/** The connection this app started last and hasn't stopped: its live one (one workspace's at a time). */
+let latest: RealtimeConnection | null = null;
 
 /** Whether any of this app's realtime sockets is open: polls that only back events up may wait longer then. */
 export const realtimeOpen = () => openSockets > 0;
+
+/**
+ * Whether this app's live connection is current (`isCurrent`): what its events keep cached is as fresh as a read would
+ * make it, so a return to the app reads none of it again. False with none started (the phone in the background stops
+ * its own).
+ */
+export const realtimeCurrent = () => latest?.isCurrent() ?? false;

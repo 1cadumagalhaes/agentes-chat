@@ -51,3 +51,10 @@ changed, then one request per picture's details and per approval card. And no JS
 - A screen kept mounted under another and not refreshed by its own events shows what it had until it shows again;
   screens that must be current when they come back on top read on focus themselves.
 - A message changed in a conversation no screen kept open is read with the whole page when it opens, as before.
+
+## Addendum 2026-11-29: the web catches up the same way
+
+The web's catch-up after a reconnect uses `catchUpWorkspace` too, with `everyShown`: its mounted queries are all on
+screen, so every query of the workspace that shows reads now, but the shared lists come in the one boot read instead
+of one request each, an open conversation kept current reads only what is new after a short gap, and only this
+workspace's caches and `me` are marked (ADR 0010, freshness rule).

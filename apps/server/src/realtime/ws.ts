@@ -99,8 +99,14 @@ const DB_RETRY_AFTER_S = 5;
  *   `{"type":"event","scope":"user","event":{…}}`.
  * - Membership changes normally take effect through pub/sub at once. A
  *   periodic database check also drops subscriptions or closes the socket if
- *   that notification was lost.
+ *   that notification was lost; a check that couldn't run (the database busy
+ *   or away) closes it only on the next period's failure as well.
  * - A revoked session closes its socket on the next frame or periodic check.
+ * - The heartbeat (ADR 0010): the app's `{"type":"ping"}` is answered with
+ *   `pong` at once, before anything that waits on the database (its session
+ *   is read again behind it), and the server pings every app socket itself
+ *   (`SERVER_PING_MS`, a protocol ping the browser answers without the page),
+ *   so proxies see bytes both ways while a hidden page's own timers wait.
  */
 export interface RealtimeDeps {
   db: Database;
@@ -120,6 +126,8 @@ export interface RealtimeDeps {
   live?: LiveSockets;
   /** How often an open socket checks its session again, before jitter (`SESSION_RECHECK_MS`; tests go faster). */
   sessionRecheckMs?: number;
+  /** How often the server pings each app socket (`SERVER_PING_MS`; tests go faster, 0 never). */
+  pingMs?: number;
   /** Why this process is overloaded now (`watchLoad`), or null: new sockets are turned away with a 503 meanwhile. */
   overloaded?: () => string | null;
   /**
@@ -161,6 +169,8 @@ export interface BrowserSocketData {
   browserOrder: number;
   /** Each agent's newest `browser.fps` and its number: a watch still in its checks when it came takes that rate. */
   browserFps: Map<string, { maxFps: number; order: number }>;
+  /** The pings answered at once in the current window (`FREE_PINGS`): when it began, and how many. */
+  pings?: { since: number; count: number };
 }
 
 /**
@@ -222,6 +232,52 @@ export const sessionRecheckPeriod = (base: number, random = Math.random) => base
 /** Incoming frames recheck at most once this often, to avoid a database query per mouse event. */
 const SESSION_FRAME_RECHECK_MS = 2_000;
 const MEMBERSHIP_CHECK_TIMEOUT_MS = 5_000;
+/**
+ * Periodic membership checks in a row that may fail to run (the database busy or away) before the socket closes. A
+ * revocation reaches the socket at once over pub/sub and this check only catches a lost one, so one that couldn't run
+ * proves nothing: closing on the first, with the built-in database's single queue of queries (ADR 0060 §2) longer than
+ * the deadline, sent the app reconnecting and reading its workspace again, which made the queue longer still.
+ */
+const MEMBERSHIP_UNCHECKED_TICKS = 2;
+/**
+ * How often the server pings every app socket: a protocol ping, which the browser answers on its own, whether or not
+ * the page runs. Under the idle timeouts of the proxies in front of servers (a reverse proxy's default read timeout
+ * of 60 s, a CDN's 100 s), so a page whose own pings wait (a hidden window the system naps, a background tab whose
+ * timers run once a minute) keeps its socket instead of reconnecting on its return.
+ */
+export const SERVER_PING_MS = 25_000;
+/**
+ * Pings answered at once per socket within `FREE_PINGS_WINDOW_MS`: the app sends one at a time, waiting for its
+ * answer, every 30 s and when it comes back. Past that they go the way of any other frame (session, rate limit).
+ */
+const FREE_PINGS = 10;
+const FREE_PINGS_WINDOW_MS = 10_000;
+/** The app's ping as it sends it (`JSON.stringify({ type: "ping" })`). */
+const PING_FRAME = '{"type":"ping"}';
+
+/**
+ * Whether a frame is the app's ping, read without parsing anything longer: the one frame answered before the session
+ * and the rate limiter (`message`).
+ */
+export function isPingFrame(raw: string | Buffer): boolean {
+  if (raw.length > 64) return false;
+  const text = typeof raw === "string" ? raw : raw.toString();
+  if (text === PING_FRAME) return true;
+  try {
+    return (JSON.parse(text) as { type?: unknown } | null)?.type === "ping";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether this ping is one of the socket's free ones (`FREE_PINGS` within `FREE_PINGS_WINDOW_MS`), counting it.
+ */
+export function freePing(data: Pick<BrowserSocketData, "pings">, now = Date.now()): boolean {
+  if (!data.pings || now - data.pings.since >= FREE_PINGS_WINDOW_MS) data.pings = { since: now, count: 0 };
+  data.pings.count++;
+  return data.pings.count <= FREE_PINGS;
+}
 
 /**
  * The checks before a person's socket opens (`/api/ws`, and the desktop and
@@ -487,6 +543,25 @@ export function createRealtime(deps: RealtimeDeps) {
     } else if (!on && sessionSweep) {
       clearInterval(sessionSweep);
       sessionSweep = null;
+    }
+  };
+
+  const pingMs = deps.pingMs ?? SERVER_PING_MS;
+  let pinger: ReturnType<typeof setInterval> | null = null;
+  /**
+   * The server's side of the heartbeat (`SERVER_PING_MS`): one timer for every app socket of this replica, while it
+   * holds one. The browser's automatic pong is data for Bun's idle timeout too, so a page asleep keeps its socket and
+   * a computer gone keeps it no longer than that timeout.
+   */
+  const pingBrowsers = (on: boolean) => {
+    if (on && !pinger && pingMs > 0) {
+      pinger = setInterval(() => {
+        for (const ws of browsers) if (ws.readyState === 1) ws.ping();
+      }, pingMs);
+      pinger.unref?.();
+    } else if (!on && pinger) {
+      clearInterval(pinger);
+      pinger = null;
     }
   };
 
@@ -911,6 +986,7 @@ export function createRealtime(deps: RealtimeDeps) {
         if (!(await liveSession(ws))) return;
         browsers.add(ws);
         sweepSessions(true);
+        pingBrowsers(true);
         const { orgId, user } = ws.data;
         perPerson.set(user.id, (perPerson.get(user.id) ?? 0) + 1);
         const key = tabKey(ws.data);
@@ -929,6 +1005,8 @@ export function createRealtime(deps: RealtimeDeps) {
           if (ws.readyState === 1) send(ws, { type: "unsubscribed", channelId, reason });
         };
         let rechecking = false;
+        /** Its periodic checks in a row that couldn't run (`MEMBERSHIP_UNCHECKED_TICKS`). */
+        let unchecked = 0;
         // Its session is checked with every other socket's (`checkSessions`); its channels, on its own, less often.
         const period = sessionRecheckPeriod(sessionRecheckMs * MEMBERSHIP_RECHECK_TICKS);
         ws.data.sessionTimer = setInterval(() => {
@@ -954,6 +1032,7 @@ export function createRealtime(deps: RealtimeDeps) {
               } finally {
                 if (timeout) clearTimeout(timeout);
               }
+              unchecked = 0;
               if (ws.readyState !== 1) return;
               if (!allowed) {
                 ws.close(4403, "membership revoked");
@@ -961,8 +1040,12 @@ export function createRealtime(deps: RealtimeDeps) {
               }
               for (const channelId of checked) if (!allowed.has(channelId)) drop(channelId, "revoked");
             } catch {
-              // A failed durable check must not leave a private subscription open.
-              if (ws.readyState === 1) ws.close(1011, retryAfterReason(DB_RETRY_AFTER_S, "membership unavailable"));
+              // A durable check that couldn't run (the database busy or away) proves nothing about the person, whose
+              // revocation comes over pub/sub at once: the next period tries again, and only a second one in a row
+              // that can't run closes the socket, so a private subscription never stays unchecked for long.
+              unchecked++;
+              if (ws.readyState === 1 && unchecked >= MEMBERSHIP_UNCHECKED_TICKS)
+                ws.close(1011, retryAfterReason(DB_RETRY_AFTER_S, "membership unavailable"));
             } finally {
               rechecking = false;
             }
@@ -1006,6 +1089,15 @@ export function createRealtime(deps: RealtimeDeps) {
         if (isStream(socket)) return deps.streams?.message(socket, raw);
         if (isLive(socket)) return deps.live?.message(socket, raw);
         const ws = socket as BrowserSocket;
+        // The heartbeat (ADR 0010): a pong says this socket and this process answer, nothing more, so it never waits
+        // on the database. Behind the session's read and the rate limiter, a busy database (the built-in one runs one
+        // query at a time) held pongs past the app's wait, the app replaced a healthy socket and read its workspace
+        // again on the new one, which kept the database busy. The session is still read again, behind the pong.
+        if (isPingFrame(raw) && freePing(ws.data)) {
+          send(ws, { type: "pong" });
+          void liveSession(ws);
+          return;
+        }
         const browserFrame = deps.browserLive ? parseBrowserClientFrame(raw) : null;
         // Numbered as it came, before anything awaits: a rate sent after a watch must win over it (`browserRate`).
         const order = browserFrame ? ++ws.data.browserOrder : 0;
@@ -1123,7 +1215,10 @@ export function createRealtime(deps: RealtimeDeps) {
           else perPerson.delete(ws.data.user.id);
           const key = tabKey(ws.data);
           if (key && tabs.get(key) === ws) tabs.delete(key);
-          if (browsers.size === 0) sweepSessions(false);
+          if (browsers.size === 0) {
+            sweepSessions(false);
+            pingBrowsers(false);
+          }
         }
         if (ws.data.sessionTimer) clearInterval(ws.data.sessionTimer);
         ws.data.sessionTimer = null;
