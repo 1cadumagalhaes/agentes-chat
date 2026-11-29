@@ -504,7 +504,7 @@ export function createSetupToolSource(deps: {
     {
       name: OFFER_CONNECT_AI_TOOL,
       description:
-        "Offer to connect an AI with a card in this conversation: its Connect button opens the app's own dialog at that step (a Claude plan, a ChatGPT plan or an API key) for the agents you name. Use it when a person asks to connect or switch an AI ('usar meu plano do Claude', 'add my OpenAI key'), or when an agent has none. A person connects it in the dialog: never ask for keys, passwords or sign-in codes in the chat.",
+        "Offer to connect an AI with a card in this conversation: its Connect button opens the app's own dialog (at a Claude plan, a ChatGPT plan or an API key when you name one; every other plan from its first step) for the agents you name. Use it when a person asks to connect an AI ('usar meu plano do Claude', 'add my OpenAI key'), or when an agent has none. A plan already connected needs no card: one sign-in thinks for every agent its owner gives it, so move agents onto it with propose_settings_change (`ai_account`, or a model of its maker). A person connects it in the dialog: never ask for keys, passwords or sign-in codes in the chat.",
       scope: SETUP_SCOPE,
       inputSchema: {
         type: "object",
@@ -513,7 +513,7 @@ export function createSetupToolSource(deps: {
             type: "string",
             enum: Object.keys(STEPS),
             description:
-              "A Claude plan (Pro, Max, Ultra, Team, Enterprise), a ChatGPT plan (Plus, Pro, Business, Enterprise) or an API key. Gemini works only with an API key: Google's plans can't be used in other products. Leave it out when the person didn't say: the card offers them all.",
+              "A Claude plan (Pro, Max, Ultra, Team, Enterprise), a ChatGPT plan (Plus, Pro, Business, Enterprise) or an API key. Leave it out for any other plan (a Google AI plan for Gemini, Grok, Cursor and the rest) or when the person didn't say: the card then offers them all.",
           },
           provider: {
             type: "string",
@@ -525,7 +525,7 @@ export function createSetupToolSource(deps: {
             items: { type: "string", minLength: 1, maxLength: 64 },
             maxItems: 10,
             description:
-              "@handles of the agents to connect (a plan thinks for one agent). Default: you, for a plan; for a key, none (keys are the organization's).",
+              "@handles of the agents that think with it once connected (one plan sign-in serves all of them). Default: you, for a plan; for a key, none (keys are the organization's).",
           },
           why: {
             type: "string",
@@ -1869,7 +1869,7 @@ const CHANGE_PROPERTIES = {
     minLength: 1,
     maxLength: 200,
     description:
-      "A model id, or \"auto\". On a plan only its maker's models run (Claude's on a Claude plan, GPT on ChatGPT, Gemini on Gemini): another maker's needs an ai_account of that maker first, in its own card.",
+      "A model id, or \"auto\". On a plan only its maker's models run (Claude's on a Claude plan, GPT on ChatGPT, Gemini on Gemini): another maker's moves the agent onto its owner's sign-in of that maker in the same row; with none connected, offer_connect_ai first.",
   },
   effort: {
     type: "string",
@@ -1881,7 +1881,8 @@ const CHANGE_PROPERTIES = {
     type: "string",
     minLength: 1,
     maxLength: 200,
-    description: "A Claude or ChatGPT plan signed in on a computer, by its name: only its owner gives it.",
+    description:
+      "A plan signed in on a computer (Claude, ChatGPT, Gemini, Grok and the others), by its name: only its owner gives it, to as many of their agents as they like.",
   },
   budget_usd: {
     type: "number",
