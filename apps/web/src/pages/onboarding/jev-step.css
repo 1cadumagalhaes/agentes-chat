@@ -12,7 +12,7 @@
   border-top: 1px solid var(--line);
 }
 .onbx__help {
-  margin: -4px 0 0;
+  margin: 0;
   font-size: 13px;
   line-height: 18px;
   color: var(--faint);
