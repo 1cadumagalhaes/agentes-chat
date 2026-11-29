@@ -38,13 +38,19 @@ describe("what a launch leaves for after its first screen", () => {
     expect(gate).toContain("requestAnimationFrame(() => afterLaunch(drawNext));");
   });
 
-  test("a phone's list never loads the conversation's screen; a split warms it once the app is in view", () => {
+  test("the launch never loads the conversation's screen; it is warmed once the app is in view, on a phone too", () => {
     const split = src("src/features/chats/ChatsSplit.tsx");
     expect(split).not.toContain('import { ChatScreen } from "../chat/ChatScreen";');
     expect(split).toContain(
       'const chatScreen = () => require("../chat/ChatScreen") as typeof import("../chat/ChatScreen");',
     );
     expect(split).toContain("useEffect(() => afterLaunch(() => void chatScreen()), []);");
+    // A phone (no split): the signed-in app's after-launch work loads it at an idle moment.
+    const app = src("app/(app)/_layout.tsx");
+    expect(app).toContain('  require("@/features/chat/ChatScreen");\n  require("@/features/chat/screen/ChatList");');
+    expect(app.slice(app.indexOf("function AfterLaunchWork()"))).toContain(
+      "useEffect(() => afterLaunch(warmChatScreen), []);",
+    );
   });
 
   test("push registration, the Live Activity, the prefetch and the error reports' address wait for the app to be in view; the lightbox doesn't", () => {

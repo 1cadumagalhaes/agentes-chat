@@ -19,6 +19,7 @@ import { ScreenError } from "@/features/shared/ScreenError";
 import { useUserEvents } from "@/features/shared/userEvents";
 import { useVaultEvents } from "@/features/vault/live";
 import { useVoiceOutbox } from "@/features/voice/useVoiceOutbox";
+import { afterLaunch } from "@/lib/after-launch";
 import { useSounds } from "@/lib/sounds";
 import { useOrg, useOrgGate } from "@/providers/org";
 import { useRouteSheetOptions } from "@/ui/Sheet";
@@ -100,6 +101,23 @@ function AppWork() {
 }
 
 /**
+ * The conversation's screen, a large part of the app (the chat, its cards, its composer): the launch doesn't load it,
+ * and the first conversation opened paid for loading it, seconds on a slow phone before the push could start. Loaded
+ * at an idle moment once the app is in view, the first opening is as quick as the next. Imports load where they are
+ * first used (metro.config.js), so the screen's main parts are named here too: requiring the screen alone runs only
+ * its own module.
+ */
+const warmChatScreen = () => {
+  require("@/features/chat/ChatScreen");
+  require("@/features/chat/screen/ChatList");
+  require("@/features/chat/screen/ChatHeader");
+  require("@/features/chat/screen/ChatDock");
+  require("@/features/chat/screen/ChatMessage");
+  require("@/features/chat/MessageRow");
+  require("@/ui/Composer");
+};
+
+/**
  * What the signed-in app does once it is in view (`AfterLaunch`), never in the first screen's way: like `AppWork`, a
  * leaf that draws nothing.
  */
@@ -108,6 +126,7 @@ function AfterLaunchWork() {
   // The unread and latest conversations load while the app is idle, each with what its rows wait for before it shows
   // (`prefetchConversation`: the threads' links, the agents' questions): opening one is instant.
   usePrefetchRecent(orgId, RECENT_PREFETCH, { whole: true });
+  useEffect(() => afterLaunch(warmChatScreen), []);
   return null;
 }
 
