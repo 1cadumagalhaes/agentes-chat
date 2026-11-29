@@ -508,15 +508,15 @@ describe("an agent brought from another app on the onboarding", () => {
     await adopt(f, f.owner.id, {
       agentId: teo,
       replace: iara.agentId,
-      rest: { app: "OpenBot.run", names: ["Ana", "Bia"], bundle },
+      rest: { app: "Meus bots", names: ["Ana", "Bia"], bundle },
     });
     // The first delivery says whose they are, never the export.
     expect((await readFirstDelivery(f.db, f.org.id, f.owner.id))?.rest).toEqual({
-      app: "OpenBot.run",
+      app: "Meus bots",
       names: ["Ana", "Bia"],
     });
     expect(await readFirstAgentRest(f.db, f.org.id, f.owner.id)).toEqual({
-      app: "OpenBot.run",
+      app: "Meus bots",
       names: ["Ana", "Bia"],
       bundle,
     });
@@ -533,7 +533,7 @@ describe("an agent brought from another app on the onboarding", () => {
   test("another first agent in its place lets them go; a rest that isn't one is refused", async () => {
     f = await setup({ rightHand: true });
     const teo = await imported(f, "Téo");
-    const rest = { app: "OpenBot.run", names: ["Ana"], bundle: { agents: [] } };
+    const rest = { app: "Meus bots", names: ["Ana"], bundle: { agents: [] } };
     await adopt(f, f.owner.id, { agentId: teo, rest });
     await start(f, f.owner.id, support({ replace: teo }));
     expect(await readFirstAgentRest(f.db, f.org.id, f.owner.id)).toBeNull();

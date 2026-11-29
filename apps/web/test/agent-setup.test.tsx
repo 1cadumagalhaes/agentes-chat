@@ -172,7 +172,7 @@ describe("a template agent's greeting", () => {
 });
 
 describe("the agents an onboarding import left for later (ADR 0264 addendum of 2026-11-29)", () => {
-  const rest = { app: "OpenBot.run", names: ["Ana", "Bia", "Caio"] };
+  const rest = { app: "Meus bots", names: ["Ana", "Bia", "Caio"] };
   const agent = (key: string, name: string, role: string) => ({
     key,
     name,
@@ -223,7 +223,7 @@ describe("the agents an onboarding import left for later (ADR 0264 addendum of 2
   test("its first agent's checklist has their row, counted; Trazer opens the import read already, and once they came they go", async () => {
     const state = withRest(seedState());
     await openDm(state);
-    expect(restRow()?.textContent).toContain("Os outros 3 do OpenBot.run, cada um com as rotinas e skills dele.");
+    expect(restRow()?.textContent).toContain("Os outros 3 do Meus bots, cada um com as rotinas e skills dele.");
     expect(card()?.textContent).toContain("2 de 4");
     await click(within(restRow() as HTMLElement).getByRole("button", { name: "Trazer" }), 16);
     expect(state.calls.map((c) => c.method)).toContain("firstAgents.rest");
