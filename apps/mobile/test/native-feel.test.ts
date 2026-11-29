@@ -115,11 +115,15 @@ describe("the system's lists", () => {
 describe("a row pressed as the system's lists press theirs", () => {
   const row = src("src/ui/RowPressable.tsx");
 
-  test("it lights at once and goes out over 0.3 s, on the opacity only, with no haptic", () => {
+  test("it lights at once and goes out over 0.3 s, on the opacity only, with no haptic on a tap", () => {
     expect(row).toContain("export const ROW_OUT_MS = 300;");
     expect(row).toContain('const LIT: Fade = { opacity: 1, transitionProperty: "opacity", transitionDuration: 0 };');
     expect(row).toContain("transitionDuration: ROW_OUT_MS,");
-    expect(row).not.toContain("haptics");
+    // The tap gives none, as the system's lists; only a long press (a row's menu) is felt, as it takes.
+    const tap = row.slice(row.indexOf("      {...(onPress"));
+    expect(tap).not.toContain("haptics");
+    expect(row.match(/haptics\./g)).toHaveLength(1);
+    expect(row).toMatch(/onLongPress: \(e[^)]*\) => \{\s*haptics\.medium\(\);\s*onLongPress\(e\);/);
     // A quick tap lights and lifts in one go: it goes out a frame later, so it is seen lit.
     expect(row).toContain("requestAnimationFrame(() => {");
   });

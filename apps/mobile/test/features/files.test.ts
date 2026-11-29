@@ -270,8 +270,8 @@ describe("viewer", () => {
     );
     const player = src("features/files/VideoPlayer.tsx");
     expect(player).toContain("onFirstFrameRender={() => setDrawn(true)}");
-    // Drawn already in its message: no fade in the viewer.
-    expect(src("features/files/ZoomPicture.tsx")).toContain("transition={pictureFade(cacheKey)}");
+    // Drawn already in its message, or over its tile's small copy: no fade in the viewer.
+    expect(src("features/files/ZoomPicture.tsx")).toContain("transition={standIn ? 0 : pictureFade(cacheKey)}");
   });
 
   test("a message's picture or video opens in the lightbox, growing out of its tile, with no route and no system zoom", () => {
@@ -638,8 +638,11 @@ describe("viewer", () => {
     );
     // Only the button takes a touch: the rest of the page keeps the pull.
     expect(zoom).toContain('pointerEvents="box-none"');
-    // The spinner only once a picture keeps it waiting (one on the phone draws before it would flash).
-    expect(zoom).toContain("{pixels || !(failed || slow) ? null : <PageWait failed={failed} onRetry={retry} />}");
+    // The spinner only once a picture keeps it waiting (one on the phone draws before it would flash), and never over
+    // its tile's small copy, which shows under it meanwhile.
+    expect(zoom).toContain(
+      "{pixels || !(failed || (slow && !standIn)) ? null : <PageWait failed={failed} onRetry={retry} />}",
+    );
     expect(zoom).toContain("const WAIT_SHOWN_MS = 350;");
   });
 

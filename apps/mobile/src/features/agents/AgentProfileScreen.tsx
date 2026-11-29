@@ -98,6 +98,7 @@ import {
   SwipeRow,
   Text,
   useFirstLoad,
+  useRevealCount,
   useTheme,
   useToast,
   WithPresence,
@@ -279,6 +280,8 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
   const personal = isPersonal(org);
   // The cover's sky and the face come alive once the push has ended: the slide has the threads to itself.
   const arrived = usePushEnded();
+  // A part's long list on its own screen (`view`): a screenful of rows while it slides in, the rest once it is in.
+  const reveal = useRevealCount();
   // A hello when its profile opens (a rare, small moment): it smiles once, unless it is at work.
   const hello = useHello(arrived);
   const modelLabel = useModelLabel();
@@ -637,7 +640,7 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
       {forYou.data ? (
         <>
           <GroupedList>
-            {did.map((l) => (
+            {did.slice(0, reveal).map((l) => (
               <GroupedRow
                 key={l.key}
                 icon={l.icon}
@@ -846,7 +849,7 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
   const memoryKnows = (
     <>
       <GroupedHeader>{t("mobile.intentAgents.knows.title", agentGrammar(name))}</GroupedHeader>
-      <GroupedList>{learned.people.map(memoryRow)}</GroupedList>
+      <GroupedList>{learned.people.slice(0, reveal).map(memoryRow)}</GroupedList>
       <GroupedFooter>
         {learned.people.length > 0 ? editFoot : t(`mobile.intentAgents.knows.empty${g}`, { name })}
       </GroupedFooter>
@@ -860,7 +863,7 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
           >
             {t("agentPage.memory.playbook", agentGrammar(name))}
           </GroupedHeader>
-          <GroupedList>{learned.playbook.map(memoryRow)}</GroupedList>
+          <GroupedList>{learned.playbook.slice(0, reveal).map(memoryRow)}</GroupedList>
           {learned.people.length === 0 ? <GroupedFooter>{editFoot}</GroupedFooter> : null}
         </>
       ) : null}

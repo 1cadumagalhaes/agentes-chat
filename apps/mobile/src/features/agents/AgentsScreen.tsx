@@ -62,6 +62,7 @@ import { withAlpha } from "@/ui/palette";
 import { usePlanHold } from "../ai/parts";
 import { CollapsibleSection, LandRow, useCollapsedSections } from "../chats/HomeSection";
 import { usePins } from "../chats/pins";
+import { useWarm } from "../links/warm";
 import { mayCreate } from "../new/logic";
 import { useOpenDm } from "../new/useOpenDm";
 import { useMachineOutages } from "../outages/queries";
@@ -615,6 +616,8 @@ const AgentRow = memo(function AgentRow({
   const opener = useAgentOpener();
   const openDm = useOpenDm();
   const chosen = agentSplit.useIsShown(opener?.orgId ?? null, a.id);
+  // Its page's first reads start as the finger lands, so they are in by the time the page slides in.
+  const warm = useWarm();
   const approval = approvalTitle !== null;
   // At work also where I don't read: its face is at work, so is its row.
   const works = Boolean(w) || atWork;
@@ -722,6 +725,8 @@ const AgentRow = memo(function AgentRow({
               ? void openDm({ agentId: a.id }, { push: true })
               : router.push(`/agent/${a.id}`)
         }
+        // Its page's reads start on the touch when the tap opens its page (its DM warms as it opens).
+        onTouchStart={opener || !opensDm(a) ? () => warm(`/agent/${a.id}`) : undefined}
         opens={!opener}
         {...(chosen ? { background: withAlpha(c.ink, CHOSEN_TINT), accessibilityState: { selected: true } } : {})}
         accessibilityRole="button"

@@ -4955,7 +4955,8 @@ html:not([data-pointer]) .ac-token__remove:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
-/* Inside a field (a search's filters): low enough to stay clear of its top and bottom, square-ish like Discord's. */
+/* Inside a field (a search's filters): low enough to stay clear of its top and bottom, square-ish to read as the
+   field's own. */
 .ac-token--sm {
   gap: 4px;
   height: 22px;

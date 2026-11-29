@@ -29,6 +29,7 @@ import {
   fileInfo,
   IMAGE_EXT,
   isLocalPdf,
+  makesSmall,
   singleImageBox,
   VIDEO_EXT,
   videoBox,
@@ -36,15 +37,7 @@ import {
 } from "./logic";
 import { openFile } from "./open";
 import { LocalPdfPage } from "./pdf-preview";
-import {
-  pictureDrawn,
-  pictureFade,
-  pictureKey,
-  rememberLocalCopy,
-  useArtifacts,
-  usePicture,
-  useRemoteFile,
-} from "./source";
+import { pictureFade, pictureKey, rememberLocalCopy, useArtifacts, useRemoteFile, useTilePicture } from "./source";
 import { VideoFirstFrame, VideoPlayer } from "./VideoPlayer";
 
 /**
@@ -284,9 +277,13 @@ function InlineImage({
   const { t } = useTranslation();
   const orgId = useOrgId();
   const c = useColors();
-  // The message's own version, from the first frame: switched to the details' once they came, the link and the cache
-  // key changed, and the picture went blank and faded in again.
-  const picture = usePicture(orgId, file.id, file.version);
+  // The message's own version, from the first frame: switched to the details' once they came, the address and the
+  // cache key changed, and the picture went blank and faded in again. The server's small copy at the box's pixels
+  // (`useTilePicture`); the lightbox opens on it and draws the whole picture over it.
+  const picture = useTilePicture(orgId, file.id, file.version, {
+    points: Math.max(width, height),
+    small: makesSmall(opens.detail, file.title),
+  });
   const { key, source, failed } = picture;
   // The picture's own shape once drawn (the tile's is close to it, the picture drawn whole in it).
   const [drawn, setDrawn] = useState<number | null>(null);
@@ -315,7 +312,7 @@ function InlineImage({
             contentFit="contain"
             transition={pictureFade(key)}
             onLoad={(e) => {
-              pictureDrawn(key);
+              picture.drawn();
               if (e.source.width > 0 && e.source.height > 0) setDrawn(e.source.width / e.source.height);
             }}
             style={StyleSheet.absoluteFill}

@@ -44,6 +44,7 @@ import {
 import { router } from "@/ui/navigation";
 import { approvalHeadline } from "../approvals/parts";
 import { CollapsibleSection, useCollapsedSections } from "../chats/HomeSection";
+import { latestFirst } from "../chats/logic";
 import { chatHref } from "../links/logic";
 import { useOpenQueue } from "../queue/QueueSheet";
 import { AgentFace, OpensAgent } from "../shared/Face";
@@ -147,7 +148,7 @@ export function TaskSections({
       [
         ...ended.map((e) => ({ at: e.finishedAt, key: e.runId, task: e, canceled: null })),
         ...canceled.map((r) => ({ at: r.canceledAt, key: r.messageId, task: null, canceled: r })),
-      ].sort((a, b) => b.at.localeCompare(a.at)),
+      ].sort((a, b) => latestFirst(a.at, b.at)),
     [ended, canceled],
   );
   const rowNow = (task: ManagedTask) => (showsSeconds(task, now) ? now : minuteNow);

@@ -1,5 +1,12 @@
 import type { ArtifactDetail, ArtifactKind } from "@agenteschat/client";
-import { extensionOf, fileIcon, isMarkdownFile, previewKind, previewType } from "@agenteschat/client/lib/files";
+import {
+  extensionOf,
+  fileIcon,
+  hasThumbnail,
+  isMarkdownFile,
+  previewKind,
+  previewType,
+} from "@agenteschat/client/lib/files";
 import { filePath } from "@agenteschat/client/lib/message-links";
 import { type LiveScreen, liveRoute, opensLive, type PhoneLiveKind } from "../live-files/routes";
 
@@ -223,6 +230,34 @@ export function singleImageBox(width: number, ratio: number | undefined): { widt
  */
 export const videoBox = (width: number, ratio: number | undefined) =>
   ratio ? singleImageBox(width, ratio) : { width, height: videoHeight(width) };
+
+/** The widths the server makes a picture small to for a tile (`thumbUrl`; its 96 is for faces). */
+export type TileWidth = 480 | 960;
+
+/**
+ * The small copy a tile loads, for a tile `points` across at its longest side on a screen of `scale` pixels per point:
+ * 480 while that covers the tile's pixels, else 960. The server fits the picture inside a square of that side, so the
+ * longest side is the one that has to be covered.
+ */
+export const tileWidthFor = (points: number, scale: number): TileWidth => (points * scale <= 480 ? 480 : 960);
+
+/** A tile's small copy in the image cache: its file, version and width (the whole file's entry is `id@version`). */
+export const tileKey = (id: string, version: number, width: TileWidth) => `${id}@${version}@${width}`;
+
+/** Names of the pictures the server makes small, for a file whose type isn't known yet (or says nothing). */
+const SMALL_EXT = new Set(["jpg", "jpeg", "png", "webp"]);
+
+/**
+ * Whether the server makes this picture small for a tile (`hasThumbnail`): a JPEG, PNG or WebP by its type, or by its
+ * name while its details haven't come (or its type says nothing, an upload stored as plain bytes). A GIF keeps its
+ * frames and the rest (a HEIC) shows as its own file.
+ */
+export function makesSmall(detail: Pick<ArtifactDetail, "title" | "content"> | undefined, title: string): boolean {
+  const content = detail?.content.kind === "file" ? detail.content : null;
+  const mime = content ? previewType(content.contentType) : "";
+  if (mime && mime !== "application/octet-stream") return hasThumbnail(mime);
+  return SMALL_EXT.has(extensionOf(content?.name || detail?.title || title));
+}
 
 /**
  * A safe file name for a copy in the cache (and the name the share sheet shows): no folders, no

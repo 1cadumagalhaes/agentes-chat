@@ -95,7 +95,8 @@ test("another AI answered for its plan: a quiet pill with Change, and its dimmed
   expect(card).toContain("if (card.standIn) return <StandInLine standIn={card.standIn} />;");
   expect(card).toContain("t(standInKey(standIn.why), { via: standIn.via, plan: standIn.plan })");
   expect(card).toContain('router.push("/settings/right-hand" as never)');
-  const row = readFileSync(join(import.meta.dir, "../../src/features/chat/MessageRow.tsx"), "utf8");
+  // The row's words, worked out once per message (`row-text.ts`): none above the stand-in line's pill.
+  const row = readFileSync(join(import.meta.dir, "../../src/features/chat/row-text.ts"), "utf8");
   expect(row).toContain('isStandInLine(meta) ? ""');
   const screen = readFileSync(join(import.meta.dir, "../../src/features/right-hand/SettingsScreen.tsx"), "utf8");
   expect(screen).toContain("rightHandUnusable(aiAccounts, view?.account)");

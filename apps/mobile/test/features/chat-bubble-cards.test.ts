@@ -36,8 +36,8 @@ test("in bubbles, the cards under someone else's words are bubbles of that messa
   // A voice message in bubbles is said in its bubble: the name over its player, the bubble its only frame.
   const voiceRow = src("features/chat/MessageRow.tsx");
   // Its played part in the name's color, as who said it.
-  expect(voiceRow).toContain(
-    "{voiced ? <VoiceMessage message={m} bare {...(nameColor ? { tone: nameColor } : {})} /> : null}",
+  expect(voiceRow).toMatch(
+    /\{voiced \? \(?\s*<VoiceMessage message=\{m\} bare \{\.\.\.\(nameColor \? \{ tone: nameColor \} : \{\}\)\} \/>\s*\)? : null\}/,
   );
   expect(voiceRow).toContain("{voiceOf(meta) && !voiced ? <VoiceMessage message={m} /> : null}");
 });
