@@ -7984,6 +7984,8 @@
     "crashTitle": "Ada yang salah",
     "crashText": "Muat ulang halaman untuk melanjutkan.",
     "supportCode": "Kode untuk dukungan",
+    "appVersion": "Versi {{version}}",
+    "crashDetails": "Detail",
     "unreachableTitle": "agentes.chat tidak bisa dijangkau",
     "unreachableText": "Mungkin sedang dimulai ulang. Halaman ini terbuka sendiri begitu kembali normal.",
     "offlineTitle": "Kamu sedang offline",

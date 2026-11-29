@@ -8889,6 +8889,8 @@ export const ptBR = {
     crashText: "Recarregue a página para continuar.",
     /** The report's short code goes after it, on a line of its own with a copy button (ErrorScreen). */
     supportCode: "Código para o suporte",
+    appVersion: "Versão {{version}}",
+    crashDetails: "Detalhes",
     /** A request that got no answer, or only the proxy's: the page opens again by itself (ErrorScreen). */
     unreachableTitle: "Sem conexão com o agentes.chat",
     unreachableText: "Ele pode estar reiniciando. Esta página abre sozinha assim que ele voltar.",

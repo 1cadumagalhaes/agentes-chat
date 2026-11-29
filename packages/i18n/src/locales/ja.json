@@ -7949,6 +7949,8 @@
     "crashTitle": "問題が発生しました",
     "crashText": "続けるにはページを再読み込みしてください。",
     "supportCode": "サポート用コード",
+    "appVersion": "バージョン {{version}}",
+    "crashDetails": "詳細",
     "unreachableTitle": "agentes.chatに接続できません",
     "unreachableText": "再起動中かもしれません。復旧しだい、このページは自動で開きます。",
     "offlineTitle": "オフラインです",

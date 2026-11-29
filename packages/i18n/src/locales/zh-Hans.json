@@ -7986,6 +7986,8 @@
     "crashTitle": "出了点问题",
     "crashText": "请重新加载页面以继续。",
     "supportCode": "支持代码",
+    "appVersion": "版本 {{version}}",
+    "crashDetails": "详情",
     "unreachableTitle": "无法连接 agentes.chat",
     "unreachableText": "它可能正在重启。恢复后此页面会自动打开。",
     "offlineTitle": "你已离线",

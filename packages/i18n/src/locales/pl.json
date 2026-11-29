@@ -8840,6 +8840,8 @@
     "crashTitle": "Coś poszło nie tak",
     "crashText": "Odśwież stronę, żeby kontynuować.",
     "supportCode": "Kod dla pomocy technicznej",
+    "appVersion": "Wersja {{version}}",
+    "crashDetails": "Szczegóły",
     "unreachableTitle": "Brak połączenia z agentes.chat",
     "unreachableText": "Może trwa ponowne uruchamianie. Ta strona otworzy się sama, gdy tylko wszystko wróci.",
     "offlineTitle": "Jesteś offline",

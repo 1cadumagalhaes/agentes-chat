@@ -2641,7 +2641,7 @@
     "stepOf": "{{step}} z {{total}}"
   },
   "crash": {
-    "title": "Coś poszło nie tak na tym ekranie",
+    "text": "Spróbuj ponownie, aby kontynuować.",
     "retry": "Spróbuj ponownie"
   },
   "notFound": {

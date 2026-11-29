@@ -8574,6 +8574,8 @@
     "crashTitle": "Qualcosa è andato storto",
     "crashText": "Ricarica la pagina per continuare.",
     "supportCode": "Codice per l'assistenza",
+    "appVersion": "Versione {{version}}",
+    "crashDetails": "Dettagli",
     "unreachableTitle": "Impossibile raggiungere agentes.chat",
     "unreachableText": "Potrebbe essere in riavvio. Questa pagina si riapre da sola appena torna disponibile.",
     "offlineTitle": "Sei offline",

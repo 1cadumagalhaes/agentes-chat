@@ -5971,8 +5971,8 @@
   "ai.stepOf": {
     "value": "{{step}} of {{total}}"
   },
-  "crash.title": {
-    "value": "Something went wrong on this screen"
+  "crash.text": {
+    "value": "Try again to carry on."
   },
   "crash.retry": {
     "value": "Try again"

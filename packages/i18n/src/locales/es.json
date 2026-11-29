@@ -8506,6 +8506,8 @@
     "crashTitle": "Algo salió mal",
     "crashText": "Recarga la página para seguir.",
     "supportCode": "Código para el soporte",
+    "appVersion": "Versión {{version}}",
+    "crashDetails": "Detalles",
     "unreachableTitle": "No se puede conectar con agentes.chat",
     "unreachableText": "Puede que se esté reiniciando. Esta página se abre sola en cuanto vuelva.",
     "offlineTitle": "No tienes conexión",

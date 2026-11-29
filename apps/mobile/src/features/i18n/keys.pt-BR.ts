@@ -2511,7 +2511,7 @@ export const featureKeysPtBR = {
     stepOf: "{{step}} de {{total}}",
   },
   crash: {
-    title: "Algo deu errado nesta tela",
+    text: "Tente de novo para continuar.",
     retry: "Tentar de novo",
   },
   notFound: {

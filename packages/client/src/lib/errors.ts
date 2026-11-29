@@ -847,6 +847,9 @@ export const CONTINUE_ERRORS: ReadonlySet<string> = new Set([
   "run.continue_forbidden",
 ]);
 
+/** A thrown thing's own words, for an error screen's details: an Error's message, anything else as text. */
+export const errorWords = (error: unknown) => (error instanceof Error ? error.message : String(error ?? ""));
+
 export const errorCode = (error: unknown) => (error instanceof ApiError ? error.code : undefined);
 
 /**

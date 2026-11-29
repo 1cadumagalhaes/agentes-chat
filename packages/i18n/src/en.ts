@@ -8925,6 +8925,10 @@ export const en = {
     crashText: "Reload the page to carry on.",
     /** The report's short code goes after it, on a line of its own with a copy button (ErrorScreen). */
     supportCode: "Code for support",
+    /** The app's version and build under a crash ("1.4.0 · 2026.11.28.3 (20261128.2221)"), for support. */
+    appVersion: "Version {{version}}",
+    /** Folds open the error's own words under a crash. */
+    crashDetails: "Details",
     unreachableTitle: "Can't reach agentes.chat",
     unreachableText: "It may be restarting. This page opens by itself as soon as it's back.",
     offlineTitle: "You're offline",

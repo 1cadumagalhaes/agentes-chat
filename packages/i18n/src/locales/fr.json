@@ -8559,6 +8559,8 @@
     "crashTitle": "Un problème est survenu",
     "crashText": "Rechargez la page pour continuer.",
     "supportCode": "Code pour le support",
+    "appVersion": "Version {{version}}",
+    "crashDetails": "Détails",
     "unreachableTitle": "Impossible de joindre agentes.chat",
     "unreachableText": "Il est peut-être en train de redémarrer. Cette page s'ouvre d'elle-même dès qu'il est de retour.",
     "offlineTitle": "Vous êtes hors ligne",

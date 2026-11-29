@@ -8308,6 +8308,8 @@
     "crashTitle": "Er ging iets mis",
     "crashText": "Herlaad de pagina om verder te gaan.",
     "supportCode": "Code voor support",
+    "appVersion": "Versie {{version}}",
+    "crashDetails": "Details",
     "unreachableTitle": "agentes.chat is niet bereikbaar",
     "unreachableText": "Misschien wordt het opnieuw opgestart. Deze pagina opent vanzelf zodra het weer werkt.",
     "offlineTitle": "Je bent offline",

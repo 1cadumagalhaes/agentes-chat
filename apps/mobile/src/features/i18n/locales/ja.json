@@ -2302,7 +2302,7 @@
     "stepOf": "{{step}}/{{total}}"
   },
   "crash": {
-    "title": "この画面で問題が発生しました",
+    "text": "もう一度お試しください。",
     "retry": "もう一度試す"
   },
   "notFound": {

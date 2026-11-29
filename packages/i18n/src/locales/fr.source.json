@@ -20246,6 +20246,12 @@
   "empty.supportCode": {
     "value": "Code for support"
   },
+  "empty.appVersion": {
+    "value": "Version {{version}}"
+  },
+  "empty.crashDetails": {
+    "value": "Details"
+  },
   "empty.unreachableTitle": {
     "value": "Can't reach agentes.chat"
   },

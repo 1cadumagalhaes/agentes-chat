@@ -8217,6 +8217,8 @@
     "crashTitle": "Bir şeyler ters gitti",
     "crashText": "Devam etmek için sayfayı yeniden yükleyin.",
     "supportCode": "Destek kodu",
+    "appVersion": "Sürüm {{version}}",
+    "crashDetails": "Ayrıntılar",
     "unreachableTitle": "agentes.chat'e ulaşılamıyor",
     "unreachableText": "Yeniden başlatılıyor olabilir. Geri döner dönmez bu sayfa kendiliğinden açılır.",
     "offlineTitle": "Çevrimdışısınız",

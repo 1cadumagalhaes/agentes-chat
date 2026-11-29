@@ -7946,6 +7946,8 @@
     "crashTitle": "문제가 생겼어요",
     "crashText": "계속하려면 페이지를 새로고침하세요.",
     "supportCode": "지원용 코드",
+    "appVersion": "버전 {{version}}",
+    "crashDetails": "자세히",
     "unreachableTitle": "agentes.chat에 연결할 수 없어요",
     "unreachableText": "다시 시작하는 중일 수 있어요. 돌아오는 대로 이 페이지가 자동으로 열려요.",
     "offlineTitle": "오프라인 상태예요",

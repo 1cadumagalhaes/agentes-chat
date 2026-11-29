@@ -8800,6 +8800,8 @@
     "crashTitle": "Что-то пошло не так",
     "crashText": "Перезагрузите страницу, чтобы продолжить.",
     "supportCode": "Код для поддержки",
+    "appVersion": "Версия {{version}}",
+    "crashDetails": "Подробности",
     "unreachableTitle": "Нет связи с agentes.chat",
     "unreachableText": "Возможно, он перезапускается. Страница откроется сама, как только он вернётся.",
     "offlineTitle": "Нет подключения к интернету",
