@@ -11562,6 +11562,7 @@
       "ago": "aktualisiert {{ago}}",
       "stale": "alte Zahlen, aktualisiert {{ago}}",
       "notShared": "{{maker}} teilt die Nutzung hier nicht.",
+      "geminiNotShared": "Google teilt die Nutzung hier nicht. Du siehst sie in der Antigravity-App.",
       "offer": {
         "use": "{{label}} verwenden ({{pct}} %)",
         "useUnknown": "{{label}} verwenden",

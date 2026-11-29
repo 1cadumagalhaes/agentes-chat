@@ -11085,6 +11085,7 @@
       "ago": "{{ago}}に更新",
       "stale": "古い数値・{{ago}}に更新",
       "notShared": "{{maker}}はここで使用量を共有していません。",
+      "geminiNotShared": "Googleはここで使用量を共有していません。Antigravityアプリで確認してください。",
       "offer": {
         "use": "{{label}}を使う（{{pct}}%）",
         "useUnknown": "{{label}}を使う",

@@ -28070,6 +28070,9 @@
   "aiAccounts.usage.notShared": {
     "value": "{{maker}} doesn't share usage here."
   },
+  "aiAccounts.usage.geminiNotShared": {
+    "value": "Google doesn't share usage here. See it in the Antigravity app."
+  },
   "aiAccounts.usage.offer.use": {
     "value": "Use {{label}} ({{pct}}%)"
   },
