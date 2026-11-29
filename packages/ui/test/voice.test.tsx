@@ -215,3 +215,16 @@ test("the speed chips of a voice message and a video keep one width as the speed
     expect(rule).toContain("text-align: center;");
   }
 });
+
+test("the clock keeps the width of the sound's length while it counts: 0:00 of a 10:17 clip is as wide as 10:17", () => {
+  fakeAudio();
+  player({ durationMs: 617_000 });
+  const clock = () => document.querySelector(".ac-voice__time")?.textContent;
+  expect(clock()).toBe("10:17");
+  fireEvent.click(screen.getByRole("button", { name: "Ouvir" }));
+  // A figure space, as wide as a tabular digit, stands for the digit 0:00 lacks.
+  expect(clock()).toBe(" 0:00");
+  cleanup();
+  player({ durationMs: 9_000 });
+  expect(clock()).toBe("0:09");
+});

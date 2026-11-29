@@ -223,6 +223,27 @@ describe("Notificações", () => {
     expect(css).toMatch(/\.ib-head \.ac-pagehead__actions \{[^}]*flex-basis: auto;/);
   });
 
+  test("E on the last unread item: the filter keeps its words beside it, never alone under the title", async () => {
+    const state = seed([
+      notification({ id: "n-a", kind: "mention", updatedAt: ago(5) }),
+      notification({ id: "n-b", kind: "mention", updatedAt: ago(10), readAt: ago(8) }),
+    ]);
+    await renderApp(`/org/${ORG_ID}/notifications`, { api: createFakeApi(state) });
+    await settle(8);
+    const head = document.querySelector(".ib-head") as HTMLElement;
+    const line = () => head.querySelector(".ac-pagehead__metaline") as HTMLElement;
+    expect(line().firstElementChild?.textContent).toBe("1 não lida");
+    await open("n-a");
+    await key(row("n-a"), "e");
+    await settle(4);
+    expect(row("n-a")).toBeNull();
+    expect([...head.children].map((c) => c.className)).toEqual(["ac-pagehead__row", "ac-pagehead__metaline"]);
+    expect(head.querySelector(".ib-readall")).toBeNull();
+    expect(line().firstElementChild?.textContent).toBe("Nada novo por aqui.");
+    expect(line().querySelector(".ac-pagehead__metaacts .ib-filter")?.textContent).toBe("Tudo");
+    (globalThis as { geometrySnapshot?: () => void }).geometrySnapshot?.();
+  });
+
   test("another filter keeps the list on screen, dimmed under a running bar, until its notifications land", async () => {
     const { api } = await go();
     const load = api.notifications.list;

@@ -10136,9 +10136,13 @@ html:not([data-pointer]) .ac-recur__day:focus-visible {
   min-width: 0;
   margin-top: calc(-1 * var(--space-6));
 }
+/* One line beside the control, as every header line: a longer one ends in "…" and shows whole on hover. */
 .ac-pagehead__metaline > .ac-pagehead__meta {
   flex: 1 1 0;
   margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ac-pagehead__metaacts {
   display: flex;

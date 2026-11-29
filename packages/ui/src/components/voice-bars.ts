@@ -26,3 +26,9 @@ export function playedBars(width: number): { count: number; start: number } {
   const count = barsIn(width - 2 * (2 * VOICE_HANDLE + 2));
   return { count, start: Math.round((width - (count * (VOICE_BAR + VOICE_BAR_GAP) - VOICE_BAR_GAP)) / 2) };
 }
+
+/**
+ * A clock as wide as `widest` (the sound's length): figure spaces, as wide as a tabular digit, fill the digits it lacks,
+ * so 0:00 and 10:17 take one width and nothing beside the clock moves as it counts.
+ */
+export const steadyClock = (time: string, widest: string) => time.padStart(widest.length, " ");
