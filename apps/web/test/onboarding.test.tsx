@@ -1460,6 +1460,57 @@ describe("the AI step, shown once even where the agents already think", () => {
   });
 });
 
+describe("Jev's key, for the server's owner with none (ADR 0073)", () => {
+  const JEV = "Ajude os agentes a trabalhar em equipe";
+  const noKey = { source: null, via: null, hint: null, state: "off", month: { decisions: 0, costUsd: 0 } } as const;
+  const atAi = async (jev: FakeState["jev"]) => {
+    const state = settingUp({ step: "agents", area: "support" });
+    state.jev = jev;
+    await open(state, "/onboarding", 18);
+    expect(heading()).toBe(AI);
+    await click(button(/^Continuar/), 12);
+    return state;
+  };
+
+  test("after the AI, its own screen: why it helps and its steps; Not now goes on to the photo with no key", async () => {
+    const state = await atAi({ ...noKey });
+    expect(heading()).toBe(JEV);
+    expect(lead()).toContain("O Jev, da TypeSafe, toma decisões rápidas por eles.");
+    expect(box().querySelector(".jev-why")).toBeTruthy();
+    expect(footNote()).toBe("Agora não");
+    expect(footActs()).toEqual([expect.stringMatching(/^Continuar/)]);
+    // Nothing is kept while it shows: the AI step is answered once Jev's is.
+    expect(calls(state, "orgs.saveOnboarding")).toEqual([]);
+    await click(button("Agora não"), 16);
+    expect(calls(state, "system.saveJev")).toEqual([]);
+    expect(calls(state, "orgs.saveOnboarding").map((c) => c.args)).toEqual([[ORG_ID, { step: "ai" }]]);
+    expect(heading()).toBe(TEAM_PHOTO);
+  });
+
+  test("a key typed is saved first; refused, it says so and stays; a good one goes on", async () => {
+    const state = await atAi({ ...noKey });
+    state.jevVerdicts = { "ts-recusada-123": "invalid" };
+    await type("Cole aqui", "ts-recusada-123");
+    await click(button(/^Continuar/), 12);
+    expect(heading()).toBe(JEV);
+    expect(box().textContent).toContain("A TypeSafe não aceitou");
+    expect(calls(state, "orgs.saveOnboarding")).toEqual([]);
+    await type("Cole aqui", "ts-boa-4567");
+    await click(button(/^Continuar/), 16);
+    expect(calls(state, "system.saveJev").map((c) => c.args)).toEqual([["ts-recusada-123"], ["ts-boa-4567"]]);
+    expect(calls(state, "orgs.saveOnboarding").map((c) => c.args)).toEqual([[ORG_ID, { step: "ai" }]]);
+    expect(heading()).toBe(TEAM_PHOTO);
+  });
+
+  test("with a key already (the setup's), or for anyone but the server's owner and on the Cloud (none to read): no screen", async () => {
+    await atAi({ ...noKey, source: "env", via: "typesafe", hint: "abcd", state: "ok" });
+    expect(heading()).toBe(TEAM_PHOTO);
+    cleanup();
+    await atAi(undefined);
+    expect(heading()).toBe(TEAM_PHOTO);
+  });
+});
+
 describe("the team's photo, the onboarding's end", () => {
   test("the plan, the AI and the first delivery on its way; Conhecer o workspace opens the DM with the agent", async () => {
     plans(PLANS);
