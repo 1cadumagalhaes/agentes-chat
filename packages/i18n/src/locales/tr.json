@@ -1591,7 +1591,11 @@
     },
     "jev": {
       "title": "Ajanlarınızın ekip olarak çalışmasına yardım edin",
-      "lead": "TypeSafe'in Jev'i onlar için hızlı kararlar verir."
+      "lead": "agentes.chat en iyi Jev ile çalışır. Jev, TypeSafe'in ekibin küçük kararlarını veren hızlı bir modelidir.",
+      "without": "O olmadan da ajanlar çalışmaya devam eder, her birini @ ile çağırırsınız.",
+      "viaOpenRouter": "OpenRouter'ı tercih ederim",
+      "viaTypesafe": "TypeSafe'i tercih ederim",
+      "later": "Sonra yaparım"
     },
     "budget": {
       "title": "Ajan başına harcama sınırı",

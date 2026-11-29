@@ -1688,9 +1688,14 @@ export const en = {
       confirming: "Confirming the payment for this workspace's agentes.chat plan.",
       leadNoComputer: "Your agents think with an API\u00a0key, or with your AI plan on a computer you connect.",
     },
+    /** Jev's step, for a self-hosted server's owner with no key (ADR 0073 §10). */
     jev: {
       title: "Help your agents work as a team",
-      lead: "Jev, by TypeSafe, makes quick decisions for them.",
+      lead: "agentes.chat works best with Jev, a fast model from TypeSafe that makes the team's small decisions.",
+      without: "Without it the agents keep working, and you call each one with @.",
+      viaOpenRouter: "I'd rather use OpenRouter",
+      viaTypesafe: "I'd rather use TypeSafe",
+      later: "Do it later",
     },
     budget: {
       title: "Spending limit per agent",

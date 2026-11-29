@@ -1651,9 +1651,14 @@ export const ptBR = {
       leadNoComputer:
         "Os agentes pensam com uma chave\u00a0de\u00a0API, ou com o seu plano de IA num computador que você conectar.",
     },
+    /** Jev's step, for a self-hosted server's owner with no key (ADR 0073 §10). */
     jev: {
       title: "Ajude os agentes a trabalhar em equipe",
-      lead: "O Jev, da TypeSafe, toma decisões rápidas por eles.",
+      lead: "O agentes.chat funciona melhor com o Jev, um modelo rápido da TypeSafe que toma as pequenas decisões do time.",
+      without: "Sem ele os agentes continuam trabalhando, e você chama cada um com @.",
+      viaOpenRouter: "Prefiro o OpenRouter",
+      viaTypesafe: "Prefiro a TypeSafe",
+      later: "Fazer depois",
     },
     budget: {
       title: "Limite de gasto por agente",

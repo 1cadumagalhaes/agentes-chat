@@ -1657,7 +1657,11 @@
     },
     "jev": {
       "title": "Aiuta i tuoi agenti a lavorare in team",
-      "lead": "Jev, di TypeSafe, prende decisioni rapide per loro."
+      "lead": "agentes.chat funziona meglio con Jev, un modello veloce di TypeSafe che prende le piccole decisioni del team.",
+      "without": "Senza, gli agenti continuano a lavorare e chiami ognuno con @.",
+      "viaOpenRouter": "Preferisco OpenRouter",
+      "viaTypesafe": "Preferisco TypeSafe",
+      "later": "Più tardi"
     },
     "budget": {
       "title": "Limite di spesa per agente",
