@@ -146,8 +146,7 @@ export function useVoiceTake(target: VoiceTarget) {
   // its push) for a tenth of a second to seconds. Released with the composer.
   const recorderRef = useRef<AudioRecorder | null>(null);
   const recorderNow = useCallback((): AudioRecorder => {
-    if (!recorderRef.current)
-      recorderRef.current = new AudioModule.AudioRecorder(nativeRecording(RECORDING));
+    if (!recorderRef.current) recorderRef.current = new AudioModule.AudioRecorder(nativeRecording(RECORDING));
     return recorderRef.current;
   }, []);
   useEffect(
