@@ -44,13 +44,21 @@ describe("React Native's Android library from source", () => {
     const pkg = JSON.parse(readFileSync(join(__dirname, "../../../package.json"), "utf8"));
     const rn = JSON.parse(readFileSync(join(__dirname, "../package.json"), "utf8")).dependencies["react-native"];
     expect(pkg.patchedDependencies[`react-native@${rn}`]).toBe(`patches/react-native@${rn}.patch`);
+    const reactNative = dirname(require.resolve("react-native/package.json"));
     const mounting = readFileSync(
-      join(
-        dirname(require.resolve("react-native/package.json")),
-        "ReactAndroid/src/main/java/com/facebook/react/fabric/mounting/SurfaceMountingManager.kt",
-      ),
+      join(reactNative, "ReactAndroid/src/main/java/com/facebook/react/fabric/mounting/SurfaceMountingManager.kt"),
       "utf8",
     );
     expect(mounting).toContain("currParentView.endViewTransition(view)");
+  });
+
+  test("ReactAndroid links the prebuilt Hermes instead of compiling it", () => {
+    const reactNative = dirname(require.resolve("react-native/package.json"));
+    const gradle = readFileSync(join(reactNative, "ReactAndroid/build.gradle.kts"), "utf8");
+    expect(gradle).not.toContain('compileOnly(project(":packages:react-native:ReactAndroid:hermes-engine"))');
+    expect(gradle).toContain('"com.facebook.hermes:hermes-android:"');
+    // The version it reads is the one the app's Gradle plugin resolves for hermes-android.
+    const versions = readFileSync(join(reactNative, "sdks/hermes-engine/version.properties"), "utf8");
+    expect(versions).toMatch(/^HERMES_VERSION_NAME=\S+/m);
   });
 });

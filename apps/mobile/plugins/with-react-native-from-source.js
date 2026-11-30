@@ -1,7 +1,8 @@
 /**
  * Expo config plugin: Android builds React Native's own library (ReactAndroid) from node_modules instead of taking
  * the prebuilt one from Maven, so the fixes in patches/react-native@0.88.0.patch reach the app. Without it the
- * patch only changes source files the build never reads. Hermes stays prebuilt: only `react-android` is swapped.
+ * patch only changes source files the build never reads. Hermes stays prebuilt: only `react-android` is swapped, and
+ * the same patch points ReactAndroid at the Hermes the app ships instead of its own Hermes source build.
  * The way React Native documents it: https://reactnative.dev/contributing/how-to-build-from-source
  */
 const { withSettingsGradle } = require("expo/config-plugins");
