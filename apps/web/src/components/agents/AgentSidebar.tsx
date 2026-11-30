@@ -56,7 +56,7 @@ import { useNow } from "@/hooks/useNow";
 import { agentLine, useAgentPresence } from "@/hooks/usePresence";
 import { useWindowActive } from "@/hooks/useWindowActive";
 import { useToast } from "@/lib/toast";
-import { hasFired, isDoneOnce, routineTitle, useRoutineControls, useWhen } from "@/pages/RoutinesPage";
+import { hasFired, isDoneOnce, routineTitle, useRoutineControls, useWhen } from "@/pages/routine-controls";
 import { useStreams } from "@/realtime/context";
 import "./agent-sidebar.css";
 

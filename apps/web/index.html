@@ -177,6 +177,29 @@
   </head>
   <body>
     <div id="root"><div class="boot" aria-hidden="true"><img src="/favicon.svg" alt="" /></div></div>
+    <script>
+      // The first page's own code loads beside the app's, not after it: the workspace's shell, and the conversation or
+      // Home the address names (the build fills the map, vite-route-preload.ts). Only what the router asks for once
+      // the app runs, with the same attributes as its own preloads, so nothing loads twice; a file that fails takes
+      // the boot fallback in the head. Here, after the head: the app's own files are asked for first.
+      (() => {
+        const map = /* ROUTE_FILES */ {};
+        if (!map.files) return;
+        const path = location.pathname;
+        const wanted = new Set();
+        for (const page of Object.keys(map.pages))
+          if (new RegExp(map.paths[page]).test(path)) for (const i of map.pages[page]) wanted.add(map.files[i]);
+        for (const href of wanted) {
+          const link = document.createElement("link");
+          const css = href.endsWith(".css");
+          link.rel = css ? "preload" : "modulepreload";
+          link.as = css ? "style" : "script";
+          link.crossOrigin = "";
+          link.href = href;
+          document.head.append(link);
+        }
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

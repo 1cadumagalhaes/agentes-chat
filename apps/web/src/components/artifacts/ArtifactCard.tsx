@@ -30,7 +30,7 @@ import { Markdown } from "@/lib/markdown";
 import { useToast } from "@/lib/toast";
 import { useArtifactDownload, useDeleteArtifact } from "./ArtifactActions";
 import { FileAudio } from "./FileAudio";
-import { FileVideo, MAX_THUMB_BYTES, usePreviewUrl } from "./FileView";
+import { FileVideo, MAX_THUMB_BYTES, usePreviewUrl } from "./file-media";
 import { HtmlFrame } from "./HtmlFrame";
 import { MermaidDiagram } from "./Mermaid";
 import { PdfCover } from "./PdfCover";

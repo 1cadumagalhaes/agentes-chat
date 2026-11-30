@@ -243,6 +243,7 @@ import {
   memo,
   type ReactElement,
   type ReactNode,
+  Suspense,
   startTransition,
   useCallback,
   useContext,
@@ -278,13 +279,12 @@ import { ActionCard } from "@/components/ActionCard";
 import { AskAdminButton } from "@/components/AdminAsk";
 import { AgentActionReceipts } from "@/components/AgentActions";
 import { ActorAvatar, AgentAvatar, PersonAvatar } from "@/components/AgentAvatar";
-import { AgentPanel } from "@/components/AgentPanel";
 import { ApprovalAsk, ApprovalGroupAsk } from "@/components/ApprovalAsk";
 import { AgentPanelContext, AgentPanelShownContext, useOpenAgentPanel } from "@/components/agent-panel-context";
 import { AgentSidebar } from "@/components/agents/AgentSidebar";
 import { ModelStandInLine } from "@/components/ai/ModelPicker";
 import { ArtifactCard } from "@/components/artifacts/ArtifactCard";
-import { objectUrls } from "@/components/artifacts/FileView";
+import { objectUrls } from "@/components/artifacts/file-media";
 import { ImageMaking } from "@/components/artifacts/ImageMaking";
 import { ImageSet } from "@/components/artifacts/viewer-context";
 import { HandedWorkLines, MessageWorkLine } from "@/components/BackgroundWork";
@@ -375,7 +375,6 @@ import {
   TaskNoticeLine,
 } from "@/components/missions/MissionCards";
 import { MissionCommandCard } from "@/components/missions/MissionCommandCard";
-import { NewMissionDialog } from "@/components/missions/MissionDialogs";
 import { NavToggle } from "@/components/NavDrawer";
 import { ChannelAccessChoice, channelNameError, toChannelName, toGroupName } from "@/components/NewChannelDialog";
 import { FailedRunFix, KeyGuardDialog, NoAiBanner, NoAiCard, useNoAiAutoOpen } from "@/components/NoAi";
@@ -447,6 +446,7 @@ import { inTextField, selectingIn } from "@/lib/context-menu";
 import { desktopPlatform, thisMac, useDocumentTitle } from "@/lib/desktop";
 import { holdOnScreen } from "@/lib/island";
 import { composes, listEnd, typingInField } from "@/lib/keys";
+import { lazyDialog } from "@/lib/lazy-dialog";
 import { lookOf } from "@/lib/look";
 import { type AgentPanelPlace, agentPanelSearch, threadSearch, useAgentPanel, useThreadPanel } from "@/lib/open-param";
 import { reportPainted } from "@/lib/perf";
@@ -463,6 +463,16 @@ import {
   useTypingSender,
 } from "@/realtime/context";
 import { ThreadPage } from "./ThreadPage";
+
+/**
+ * An agent's page beside the conversation (`?agent=`): its code, the whole agent page with its tabs, comes when it
+ * first opens and in the background once the workspace is up (`lazyDialog`), never with the conversation's own.
+ */
+const AgentPanel = lazyDialog(() => import("@/components/AgentPanel").then((m) => m.AgentPanel));
+/** "New mission" from the composer: its dialog's code comes when it opens (`lazyDialog`). */
+const NewMissionDialog = lazyDialog(() =>
+  import("@/components/missions/MissionDialogs").then((m) => m.NewMissionDialog),
+);
 
 /** One clock for every "· 12 s" on screen: the block and the card above the box never differ by a second. */
 const secondClock = (() => {
@@ -3375,27 +3385,31 @@ function ChannelView({
                       />
                     )}
                     {missionDraft !== null && (
-                      <NewMissionDialog
-                        open
-                        onOpenChange={(o) => !o && setMissionDraft(null)}
-                        initialGoal={missionDraft}
-                        initialChannelId={chrome?.dmAgentId ? undefined : channel.id}
-                        initialAgentId={suggestedAgent?.id}
-                      />
+                      <Suspense fallback={null}>
+                        <NewMissionDialog
+                          open
+                          onOpenChange={(o) => !o && setMissionDraft(null)}
+                          initialGoal={missionDraft}
+                          initialChannelId={chrome?.dmAgentId ? undefined : channel.id}
+                          initialAgentId={suggestedAgent?.id}
+                        />
+                      </Suspense>
                     )}
                   </div>
                   {/* A thread, the search's results or an agent's page floats over the conversation (`SidePanel`), one
                   at a time; the members column stays under it. */}
                   {profile ? (
-                    <AgentPanel
-                      key={`${profile.agentId}:${profile.item ?? ""}`}
-                      agentId={profile.agentId}
-                      tab={profile.tab}
-                      item={profile.item}
-                      closeRequest={profile.close}
-                      onTab={(tab) => setAgentPlace({ agentId: profile.agentId, tab }, { replace: true })}
-                      onClose={closeProfile}
-                    />
+                    <Suspense fallback={null}>
+                      <AgentPanel
+                        key={`${profile.agentId}:${profile.item ?? ""}`}
+                        agentId={profile.agentId}
+                        tab={profile.tab}
+                        item={profile.item}
+                        closeRequest={profile.close}
+                        onTab={(tab) => setAgentPlace({ agentId: profile.agentId, tab }, { replace: true })}
+                        onClose={closeProfile}
+                      />
+                    </Suspense>
                   ) : tasksOpen && tasksAgentId ? (
                     <AgentTasksPanel
                       agentId={tasksAgentId}

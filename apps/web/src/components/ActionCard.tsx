@@ -45,7 +45,6 @@ import { connectedItems, connectedSummary, itemName, personalServesAgents } from
 import { setDraftFor } from "@agenteschat/client/lib/drafts";
 import { errorText } from "@agenteschat/client/lib/errors";
 import { joinNames, whenAt } from "@agenteschat/client/lib/format";
-import { hostOf } from "@agenteschat/client/lib/import/shared";
 import { choiceOf } from "@agenteschat/client/lib/mail";
 import { can } from "@agenteschat/client/lib/permissions";
 import { sentToText } from "@agenteschat/client/lib/proposals";
@@ -55,19 +54,19 @@ import { connectorName } from "@agenteschat/client/lib/scopes";
 import { SKILL_UPDATE_TOAST } from "@agenteschat/client/lib/skills";
 import { Button, EventPillAction, Icon } from "@agenteschat/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useConnectedById } from "@/components/AccessLevels";
 import { AskAdminButton } from "@/components/AdminAsk";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useOpenAgentPanel } from "@/components/agent-panel-context";
-import { ConnectFlow, type FlowState } from "@/components/ConnectFlow";
+import type { FlowState } from "@/components/ConnectFlow";
 import { ConnectorIcon } from "@/components/ConnectorIcon";
 import { CostlyProposalCardView } from "@/components/CostlyProposalCard";
 import { CalendarProposalCardView } from "@/components/calendar/ProposalCard";
 import { useConnectAi } from "@/components/connect-ai-context";
 import { useInviteDialog } from "@/components/invite/InviteDialog";
-import { MailIcon } from "@/components/MailConnect";
+import { MailIcon } from "@/components/MailIcon";
 import { useNewAgent } from "@/components/new-agent/new-agent-context";
 import { useOrg } from "@/components/org-context";
 import { PersonLimitCardView } from "@/components/PeopleUsage";
@@ -87,7 +86,6 @@ import {
   WorkspaceActionCardView,
 } from "@/components/RightHandCards";
 import { DelegateNote, DelegateUndo, useDelegateLine } from "@/components/RightHandDelegate";
-import { InstallSkillDialog } from "@/components/Skills";
 import { StretchCardView } from "@/components/StretchCard";
 import { skillTitle } from "@/components/skills/common";
 import { TeamPlanCardView } from "@/components/TeamPlan";
@@ -95,6 +93,7 @@ import { TeamWeekCardView } from "@/components/TeamWeekCard";
 import { TextAction, UsagePauseCardView } from "@/components/UsagePauseCard";
 import { VoiceSetupCardView } from "@/components/VoiceSetupDialog";
 import { useDirectory } from "@/hooks/useDirectory";
+import { lazyDialog } from "@/lib/lazy-dialog";
 import { lookOf } from "@/lib/look";
 import { inlineWords } from "@/lib/markdown";
 import { inPlaceClick } from "@/lib/navigate";
@@ -105,6 +104,25 @@ import { expiryText } from "@/pages/ApprovalsPage";
 
 /** The whole time a proposal has (a day when its message doesn't say): the fuse burns down over it. */
 const DAY_MS = 24 * 3_600_000;
+
+/**
+ * A connector's connect flow and a skill's install dialog, closed until a card opens one: their code comes with the
+ * first such card on screen or in the background once the workspace is up (`lazyDialog`), never with the conversation.
+ */
+const ConnectFlow = lazyDialog(() => import("@/components/ConnectFlow").then((m) => m.ConnectFlow));
+const InstallSkillDialog = lazyDialog(() => import("@/components/Skills").then((m) => m.InstallSkillDialog));
+
+/**
+ * A link's host ("" when it isn't one): here, not from the importers' module, whose YAML parser a conversation doesn't
+ * need.
+ */
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return "";
+  }
+};
 
 /** "Criar agente" in the card's review, loaded when it opens. */
 
@@ -296,7 +314,9 @@ function ConnectAppCardView({ card, messageId }: { card: ConnectAppCard; message
       >
         {title}
       </RequestOpen>
-      <ConnectFlow flow={flow} onChange={setFlow} onClose={() => setFlow(null)} />
+      <Suspense fallback={null}>
+        <ConnectFlow flow={flow} onChange={setFlow} onClose={() => setFlow(null)} />
+      </Suspense>
     </>
   );
 }
@@ -422,15 +442,17 @@ function InstallSkillCardView({
       >
         {title}
       </RequestOpen>
-      <InstallSkillDialog
-        open={open}
-        onOpenChange={setOpen}
-        onInstalled={() => {}}
-        initialUrl={open ? card.url : undefined}
-        initialFile={open && card.file ? card.file : undefined}
-        forAgentId={agentId ?? undefined}
-        scope={admin ? undefined : "personal"}
-      />
+      <Suspense fallback={null}>
+        <InstallSkillDialog
+          open={open}
+          onOpenChange={setOpen}
+          onInstalled={() => {}}
+          initialUrl={open ? card.url : undefined}
+          initialFile={open && card.file ? card.file : undefined}
+          forAgentId={agentId ?? undefined}
+          scope={admin ? undefined : "personal"}
+        />
+      </Suspense>
     </>
   );
 }

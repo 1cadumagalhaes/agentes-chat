@@ -28,8 +28,19 @@ export function useScrollEdges(
       flag("fadeTop", el.scrollTop > 1);
       flag("fadeBottom", el.scrollTop + el.clientHeight < el.scrollHeight - 1);
     };
-    edges();
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(edges);
+    // The first reading comes with the observer's first call, once the page is laid out and before it paints: read
+    // here, during React's commit, each column forced a layout of the page, and each flag written before the next
+    // column's read forced another (a page opening with a dozen of them laid out a dozen times). Until then a new
+    // column has no fade. No observer: read now.
+    if (!ro) edges();
+    else if (axis === "x") {
+      el.dataset.fadeStart ??= "false";
+      el.dataset.fadeEnd ??= "false";
+    } else {
+      el.dataset.fadeTop ??= "false";
+      el.dataset.fadeBottom ??= "false";
+    }
     ro?.observe(el);
     for (const child of Array.from(el.children)) ro?.observe(child);
     // A row added or taken away changes how far it scrolls without resizing it or the rows it already had: the new

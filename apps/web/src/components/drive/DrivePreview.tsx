@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
 import { FileAudio } from "@/components/artifacts/FileAudio";
-import { MAX_THUMB_BYTES, usePreviewUrl } from "@/components/artifacts/FileView";
+import { MAX_THUMB_BYTES, usePreviewUrl } from "@/components/artifacts/file-media";
 import { MermaidDiagram } from "@/components/artifacts/Mermaid";
 import { PdfCover } from "@/components/artifacts/PdfCover";
 import { LiveCover } from "@/components/live/LiveCover";
