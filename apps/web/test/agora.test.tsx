@@ -525,7 +525,7 @@ describe("the rail and the Mac app", () => {
     }
   });
 
-  test("in the Mac app, Ir para… and Agora stay in the tool column: the title bar holds the toggle, back and forward alone", async () => {
+  test("in the Mac app, Ir para… and Agora stay in the tool column: the title bar holds the sidebar's toggle alone", async () => {
     const w = window as { __agentesDesktop?: unknown; __TAURI_INTERNALS__?: unknown };
     w.__agentesDesktop = { version: "0.6.0" };
     w.__TAURI_INTERNALS__ = { invoke: async (cmd: string) => (cmd === "this_mac" ? { orgs: [] } : {}) };
@@ -534,8 +534,6 @@ describe("the rail and the Mac app", () => {
       const bar = document.querySelector("header.titlebar") as HTMLElement;
       expect([...bar.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"))).toEqual([
         "Minimizar barra lateral",
-        "Voltar",
-        "Avançar",
       ]);
       const column = within(nav()).getByRole("toolbar", { name: "Ferramentas" });
       expect(within(column).getByRole("button", { name: "Ir para…" })).toBeTruthy();
