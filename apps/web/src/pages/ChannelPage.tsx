@@ -4454,7 +4454,7 @@ function ActivityBar({
 
 /**
  * The conversation's last row while someone works here, as a reply on its way (the phone's working line is the same):
- * the agent at work in its face's column, its rings orbiting it, then one line that says it all ("Nina consultando o
+ * the agent at work in its face's column, its ring round it, then one line that says it all ("Nina consultando o
  * Email · 12 s", its stop) and under it what it did so far (`workTrail`), a few lines at most. With several at work the
  * line says them all; people only typing get their dots. When its reply posts, the row goes and the reply shows the
  * same work in its block, in the same order. A question or hand-off out keeps its own phrase, time and "Ver".

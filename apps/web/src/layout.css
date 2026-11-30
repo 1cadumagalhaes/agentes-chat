@@ -7955,7 +7955,7 @@ html:not([data-pointer]) .run-continue:focus-visible {
 }
 /*
  * The conversation's last row while someone works here (`WorkingTail`), as a reply on its way: the agent at work in a
- * face's column with its rings, a message's padding and gap, then its line in the message's text size and what it did
+ * face's column with its ring, a message's padding and gap, then its line in the message's text size and what it did
  * so far under it. One line beside the face centres on it; with the trail under it, its capitals start at the face's
  * top (`.ac-captop`), as a name does in a message.
  */
@@ -7964,7 +7964,7 @@ html:not([data-pointer]) .run-continue:focus-visible {
   align-items: flex-start;
   gap: var(--space-3);
   padding: var(--msg-block) var(--space-4);
-  /* The rings' box reaches past the row: as the conversation's end, it would scroll the list by it. */
+  /* The ring's box reaches past the row: as the conversation's end, it would scroll the list by it. */
   overflow: clip;
 }
 /* An agent in its browser: the whole row opens the live view; the globe says so. */
@@ -13300,7 +13300,7 @@ html[data-menu-overlay] .shell {
   > :not(.ac-orbit, .sidebar__item-text) {
   align-self: center;
 }
-/* An agent at work: its orbit reaches a few pixels past its face, inside the row's padding; the rings' box would count
+/* An agent at work: its ring reaches a few pixels past its face, inside the row's padding; the ring's box would count
    as overflow in the scrolling list. */
 .sidebar [data-agent-row] > .sidebar__item:has(> .ac-orbit) {
   overflow: clip;

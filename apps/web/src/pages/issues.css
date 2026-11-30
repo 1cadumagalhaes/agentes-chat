@@ -496,7 +496,7 @@ html:not([data-pointer]) .issue-card:focus-visible {
 /*
  * Several people and agents: their faces alone, overlapping, then "+N". One box in the line of words, on the capitals
  * as a single face is (layout containment gives it no baseline of its own, so its bottom edge is what the offset
- * moves), with the state after it on the same line. Nothing here clips: the rings and a working face's motion show
+ * moves), with the state after it on the same line. Nothing here clips: the ring and a working face's motion show
  * whole.
  */
 .issue-faces {
