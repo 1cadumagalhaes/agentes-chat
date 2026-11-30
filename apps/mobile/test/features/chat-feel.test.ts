@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ORBIT_LIGHT, ORBIT_RINGS } from "@agenteschat/ui/agent/orbit";
+import { workRingSize } from "@agenteschat/ui/agent/orbit";
 import { keepSameRows, sameItems } from "../../src/features/chat/logic";
 import { chatScreenSource } from "./chat-screen-source";
 
@@ -295,20 +295,18 @@ describe("the working line", () => {
     expect(orbit).toContain("const ORBIT_FPS = 30;");
     expect(orbit).toContain("if (livingStill.value) return;");
     expect(orbit).toContain("const next = Math.floor(exact.value / ORBIT_STEP_MS) * ORBIT_STEP_MS;");
-    // One value per layer, the whole layer recorded in one picture, its paints made once on the JS thread.
+    // One value for the ring, recorded in one picture, its track's paint made once on the JS thread.
     expect(orbit.match(/useDerivedValue\(/g)).toHaveLength(1);
-    expect(orbit).toContain("return createPicture((canvas) => drawLayer(canvas, rings, c, back, still, ms), bounds);");
+    expect(orbit).toContain("return createPicture((canvas) => drawRing(canvas, ring, phase, reduced, ms), bounds);");
     expect(orbit).not.toMatch(/<(Path|Circle|Oval|Group)\b/);
-    // The rings themselves turn round the face on that clock (the web's `ac-orbit__roll`), their light riding them.
-    // With Reduce Motion each rests at its tilt whatever the clock reached before the setting came on.
-    expect(orbit).toContain("canvas.rotate(ringDegrees(ring, r.roll, ms, still), 0, 0);");
-    expect(orbit).toContain("return still ? ring.tilt : ring.tilt + (360 * (ms / 1000 + roll)) / ring.spin;");
-    expect(orbit).toContain("still={reduced}");
+    // The light is a sweep turned round the face (the web's conic); with Reduce Motion the track alone, stronger.
+    expect(orbit).toContain("Skia.Shader.MakeSweepGradient(");
+    expect(orbit).toContain("if (still) return;");
+    expect(orbit).toContain("track.setAlphaf(reduced ? WORK_RING.stillTrack : WORK_RING.track);");
   });
 
-  test("a ring turned upright is never clipped or into a name: the line and the pinned strip have room", () => {
-    // How far past the face a ring stands upright, in faces: its radius and the dot at its head.
-    const reach = Math.max(...ORBIT_RINGS.map((r) => r.r / 2)) - 0.5 + ORBIT_LIGHT.dot / 100;
+  test("the ring is never clipped or into a name: the line and the pinned strip have room", () => {
+    // How far past the face the ring reaches, in faces: its gap and its width.
     // The working line clips nothing (its 24-point face in a 28-point line).
     const pill = between(lines, "  pill: {", "},");
     expect(pill).not.toContain("overflow");
@@ -316,6 +314,8 @@ describe("the working line", () => {
     const strip = src("features/chats/PinnedStrip.tsx");
     const num = (re: RegExp) => Number(strip.match(re)?.[1]);
     const face = num(/const FACE = (\d+);/) - 2;
+    const { gap, width } = workRingSize(face);
+    const reach = (gap + width) / face;
     const above = num(/strip: \{[^}]*paddingTop: (\d+)/) + num(/itemIn: \{[^}]*paddingVertical: (\d+)/);
     expect(above).toBeGreaterThanOrEqual(reach * face);
     // Under the face: the gap and the footnote's room over its capitals (18-point line, 13-point text) clear the tip.

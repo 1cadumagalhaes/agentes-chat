@@ -261,7 +261,7 @@ const TONE: Record<LineTone | "ok" | "danger" | "muted", TextTone | "amber"> = {
 };
 
 /**
- * A row, two lines (the lists' rows' look): its agent's face (with `face`; its rings while it works), the title and its
+ * A row, two lines (the lists' rows' look): its agent's face (with `face`; its ring while it works), the title and its
  * time (faint, tabular) and a chevron; under them how it stands, its mark first, in its color. Hairlines from the
  * words' column.
  */
@@ -351,7 +351,7 @@ function LineMark({ tone, color }: { tone: LineTone; color: AgentColorName }) {
 }
 
 /**
- * A task: its face (its rings while it works), its title and time, how it stands ("Quer seu ok", "Theo pediu ·
+ * A task: its face (its ring while it works), its title and time, how it stands ("Quer seu ok", "Theo pediu ·
  * desenhando a capa", "Na fila"). It opens its own screen, where it is said whole and where it is stopped.
  */
 const TaskRow = memo(function TaskRow({

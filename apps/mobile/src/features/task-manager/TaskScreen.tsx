@@ -47,7 +47,7 @@ import { StateLine, useAgentColor } from "./parts";
 
 /**
  * A task's screen (ADR 0128), pushed from the task manager or an agent's tasks: its title whole at the top; a group
- * with its agent (its face with its rings while it works, how it stands, a chevron to its profile), what it does now
+ * with its agent (its face with its ring while it works, how it stands, a chevron to its profile), what it does now
  * and how far its plan got; what it asks of you, with Aprovar and Recusar, while it waits on you; "Pedido", who asked
  * and where, opening the conversation; its steps; its place in its computer's line, when it waits for room; and
  * "Parar tarefa", a red row alone in its group, confirmed by a system alert that says what happens. Once it ended,
@@ -297,7 +297,7 @@ function Page({
   );
 }
 
-/** The agent's row: its face (its rings while it works), its name, how the task stands; it opens the agent. */
+/** The agent's row: its face (its ring while it works), its name, how the task stands; it opens the agent. */
 function WhoRow({ agentId, working, state }: { agentId: string; working: boolean; state: ReactNode }) {
   const { t } = useTranslation();
   const dir = useDirectory();

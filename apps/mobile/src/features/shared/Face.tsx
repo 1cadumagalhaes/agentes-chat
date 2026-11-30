@@ -116,7 +116,7 @@ export function OpensAgent({ agentId, children }: { agentId: string; children: R
 
 /**
  * An agent by id (its look from the directory); with `presence`, asleep while it is out of office. With `orbit` (at work
- * in a list) it wears the rings (`OrbitFace`, the web's `OrbitGlyph`), and its "working" badge goes: the rings say it.
+ * in a list) it wears the ring (`OrbitFace`, the web's `OrbitGlyph`), and its "working" badge goes: the ring says it.
  */
 export function AgentFace({
   agentId,
@@ -150,7 +150,7 @@ export function AgentFace({
   bodyless?: boolean | undefined;
   /** The tile's corner (default 30% of the side, see AgentAvatar). */
   radius?: number | undefined;
-  /** At work: the rings around it. */
+  /** At work: the ring around it. */
   orbit?: boolean;
 }) {
   const dir = useRowDirectory();
@@ -234,7 +234,7 @@ function PresentAgentFace({
       radius={moment.radius}
     />
   );
-  // Wearing the rings, its "working" badge goes (the web's lists): one sign of work on the face, never two.
+  // Wearing the ring, its "working" badge goes (the web's lists): one sign of work on the face, never two.
   const presence = orbit && shown?.presence === "working" ? undefined : shown?.presence;
   return (
     <Badged presence={presence} size={size} ring={ring} inset={agentBadgeInset(look, size, framed)}>

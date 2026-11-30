@@ -230,7 +230,7 @@ export function WorkingLine({
         accessibilityLiveRegion="polite"
       >
         {lead || !someoneTypes(entries) || bothAtIt(entries) ? null : <TypingDots color={c.muted} />}
-        {/* The agent at work leads, a little larger, its rings orbiting it (`OrbitFace`); the stack's faces are the
+        {/* The agent at work leads, a little larger, its ring round it (`OrbitFace`); the stack's faces are the
             others. */}
         {worker && atWork ? (
           <Animated.View key={`o:${worker.id}`} entering={pop} style={styles.orbit}>
@@ -380,7 +380,7 @@ export function WorkingLine({
   );
 }
 
-/** The agent at work's face on the line, in points: a little larger than the stack's, its rings around it. */
+/** The agent at work's face on the line, in points: a little larger than the stack's, its ring around it. */
 const ORBIT_FACE = 24;
 const NO_TRAIL: TrailLine[] = [];
 
@@ -761,7 +761,7 @@ const styles = StyleSheet.create({
     // Nothing clips: the orbit's rings, turned upright, reach past the line's 28 points (the dock's padding takes them).
   },
   stack: { flexDirection: "row", alignItems: "center", flexShrink: 0 },
-  // The rings reach past the face into the gap on each side.
+  // The ring reaches past the face into the gap on each side.
   orbit: { marginHorizontal: 6, flexShrink: 0 },
   // What it did so far, under the line's words: the newest last.
   trail: { gap: 2, paddingHorizontal: 8, paddingTop: 2 },

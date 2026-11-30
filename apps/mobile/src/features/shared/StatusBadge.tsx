@@ -1,6 +1,6 @@
 import type { WorkTone } from "@agenteschat/client/lib/agent-work";
 import { upperFirst } from "@agenteschat/client/lib/format";
-import { orbitColors } from "@agenteschat/ui/agent/orbit";
+import { workRingColors } from "@agenteschat/ui/agent/orbit";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { CHROME_MAX_SCALE, LIST_PREVIEW, Text, useTheme, weights } from "@/ui";
@@ -45,7 +45,7 @@ export function StatusBadge({ text, tone, color }: { text: string; tone: WorkTon
   const { colors: c, scheme } = useTheme();
   const dark = scheme === "dark";
   const lead =
-    tone === "you" ? c.amber : tone === "done" ? c.ok : tone === "working" ? orbitColors(color, dark).rings[0] : null;
+    tone === "you" ? c.amber : tone === "done" ? c.ok : tone === "working" ? workRingColors(color, dark).mid : null;
   return (
     <View style={[styles.badge, { backgroundColor: lead ? withAlpha(lead, dark ? 0.26 : 0.13) : c.plate }]}>
       <Text
