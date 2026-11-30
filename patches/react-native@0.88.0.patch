@@ -10,11 +10,11 @@ diff --git a/ReactAndroid/build.gradle.kts b/ReactAndroid/build.gradle.kts
 +  // from source doesn't compile Hermes as well.
 +  compileOnly(
 +      "com.facebook.hermes:hermes-android:" +
-+          java.util.Properties()
-+              .apply {
-+                File(reactNativeRootDir, "sdks/hermes-engine/version.properties").reader().use { load(it) }
-+              }
-+              .getProperty("HERMES_VERSION_NAME"),
++          File(reactNativeRootDir, "sdks/hermes-engine/version.properties")
++              .readLines()
++              .first { it.startsWith("HERMES_VERSION_NAME=") }
++              .substringAfter("=")
++              .trim(),
 +  )
  
    implementation(libs.androidx.collection)
