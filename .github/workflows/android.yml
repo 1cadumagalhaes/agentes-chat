@@ -161,6 +161,19 @@ jobs:
       - name: Native project
         working-directory: apps/mobile
         run: bunx expo prebuild --platform android --clean --no-install
+      # React Native's library compiles from its source (plugins/with-react-native-from-source.js) with the CMake its
+      # ReactAndroid/build.gradle.kts names, a version the runner's Android SDK doesn't carry.
+      - name: CMake for React Native
+        working-directory: apps/mobile
+        run: |
+          rn=$(node --print "require('path').dirname(require.resolve('react-native/package.json'))")
+          version=$(sed -n 's/.*getenv("CMAKE_VERSION") ?: "\([0-9.]*\)".*/\1/p' "$rn/ReactAndroid/build.gradle.kts")
+          if [ -z "$version" ]; then
+            echo "::error::No CMake version in $rn/ReactAndroid/build.gradle.kts"
+            exit 1
+          fi
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;$version" > /dev/null
+          echo "CMake $version"
       # Production: an app bundle for the Play Store with the phones' architectures (arm64 and 32-bit ARM; x86 is only
       # emulators, and x86 Chromebooks run ARM apps). Preview: an APK to install directly, arm64 only (every current
       # phone). Two workers, so at most two C++ libraries compile at once; Gradle keeps 4 GB of heap for R8 (the
