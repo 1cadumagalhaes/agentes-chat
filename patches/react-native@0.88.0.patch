@@ -1,0 +1,19 @@
+diff --git a/ReactAndroid/src/main/java/com/facebook/react/fabric/mounting/SurfaceMountingManager.kt b/ReactAndroid/src/main/java/com/facebook/react/fabric/mounting/SurfaceMountingManager.kt
+index bcdbee9..28f94ca 100644
+--- a/ReactAndroid/src/main/java/com/facebook/react/fabric/mounting/SurfaceMountingManager.kt
++++ b/ReactAndroid/src/main/java/com/facebook/react/fabric/mounting/SurfaceMountingManager.kt
+@@ -335,7 +335,13 @@ internal constructor(
+       logViewHierarchy(parentView, false)
+     }
+ 
+-    val currParentView = view.parent
++    // agentes: a view an exiting screen still holds (startViewTransition) is released before it moves, or addView
++    // throws "The specified child already has a parent". React Native's fix 45152f1f85 (0.89), backported.
++    var currParentView = view.parent
++    if (currParentView is ViewGroup && currParentView.indexOfChild(view) == -1) {
++      currParentView.endViewTransition(view)
++      currParentView = view.parent
++    }
+     if (currParentView != null) {
+       val actualParentId = if (currParentView is ViewGroup) currParentView.id else View.NO_ID
+       ReactSoftExceptionLogger.logSoftException(

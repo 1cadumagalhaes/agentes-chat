@@ -233,6 +233,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     // Android release builds signed with the upload key from the environment (the Android build workflow).
     "./plugins/with-android-release-signing",
+    // React Native's Android library built from its source, so patches/react-native@0.88.0.patch reaches the app.
+    "./plugins/with-react-native-from-source",
     // Android speed, each plugin says why: a baseline profile compiled ahead of time (and installed outside Google
     // Play), release builds without unused resources.
     "./plugins/with-android-baseline-profile",

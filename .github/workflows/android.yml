@@ -208,6 +208,8 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: chat.agentes.app
           releaseFiles: apps/mobile/android/app/build/outputs/bundle/release/*.aab
+          # R8's map sent with the bundle, so Play shows crashes with the code's names and lines.
+          mappingFile: apps/mobile/android/app/build/outputs/mapping/release/mapping.txt
           track: internal
           status: draft
       - name: Remove the key and Firebase's file
