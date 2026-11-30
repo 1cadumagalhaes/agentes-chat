@@ -2283,10 +2283,6 @@
   "shell": {
     "otherChannels": "その他のチャンネル",
     "otherChannelsPersonal": "その他のグループ会話",
-    "titleBar": {
-      "back": "戻る",
-      "forward": "進む"
-    },
     "unshown": "表示できませんでした",
     "more": "その他",
     "moreWhat": {

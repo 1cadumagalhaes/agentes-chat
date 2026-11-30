@@ -2283,10 +2283,6 @@
   "shell": {
     "otherChannels": "其他频道",
     "otherChannelsPersonal": "其他群组对话",
-    "titleBar": {
-      "back": "后退",
-      "forward": "前进"
-    },
     "unshown": "无法显示",
     "more": "更多",
     "moreWhat": {

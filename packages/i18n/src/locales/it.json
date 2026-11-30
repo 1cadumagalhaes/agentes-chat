@@ -2429,10 +2429,6 @@
   "shell": {
     "otherChannels": "Altri canali",
     "otherChannelsPersonal": "Altre conversazioni di gruppo",
-    "titleBar": {
-      "back": "Indietro",
-      "forward": "Avanti"
-    },
     "unshown": "Impossibile mostrarlo",
     "more": "Altro",
     "moreWhat": {

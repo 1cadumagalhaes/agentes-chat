@@ -2434,10 +2434,6 @@
   "shell": {
     "otherChannels": "Autres canaux",
     "otherChannelsPersonal": "Autres conversations de groupe",
-    "titleBar": {
-      "back": "Retour",
-      "forward": "Suivant"
-    },
     "unshown": "Affichage impossible",
     "more": "Plus",
     "moreWhat": {

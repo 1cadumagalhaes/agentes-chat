@@ -2363,10 +2363,6 @@
   "shell": {
     "otherChannels": "Weitere Kanäle",
     "otherChannelsPersonal": "Weitere Gruppenunterhaltungen",
-    "titleBar": {
-      "back": "Zurück",
-      "forward": "Vorwärts"
-    },
     "unshown": "Konnte nicht angezeigt werden",
     "more": "Mehr",
     "moreWhat": {

@@ -2504,10 +2504,6 @@
   "shell": {
     "otherChannels": "Другие каналы",
     "otherChannelsPersonal": "Другие групповые беседы",
-    "titleBar": {
-      "back": "Назад",
-      "forward": "Вперёд"
-    },
     "unshown": "Не удалось показать",
     "more": "Ещё",
     "moreWhat": {

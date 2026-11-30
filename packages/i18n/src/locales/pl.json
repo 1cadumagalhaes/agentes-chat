@@ -2503,10 +2503,6 @@
   "shell": {
     "otherChannels": "Inne kanały",
     "otherChannelsPersonal": "Inne rozmowy grupowe",
-    "titleBar": {
-      "back": "Wstecz",
-      "forward": "Dalej"
-    },
     "unshown": "Nie udało się wyświetlić",
     "more": "Więcej",
     "moreWhat": {

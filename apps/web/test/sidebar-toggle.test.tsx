@@ -187,3 +187,40 @@ describe("the sidebar's toggle stays in one place at every width", () => {
     }
   });
 });
+
+describe("the Mac app's title bar", () => {
+  test("holds the sidebar's toggle alone: no back and forward buttons; the mouse's side buttons go back and forward", async () => {
+    const w = window as { __agentesDesktop?: unknown; __TAURI_INTERNALS__?: unknown };
+    w.__agentesDesktop = { version: "0.6.0" };
+    w.__TAURI_INTERNALS__ = { invoke: async (cmd: string) => (cmd === "this_mac" ? { orgs: [] } : {}) };
+    try {
+      widthIs(DESKTOP_QUERY);
+      const { router } = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(seedState()) });
+      await settle(8);
+      const bar = document.querySelector("header.titlebar .titlebar__nav") as HTMLElement;
+      const labels = within(bar)
+        .getAllByRole("button")
+        .map((b) => b.getAttribute("aria-label"));
+      expect(labels).toEqual(["Minimizar barra lateral"]);
+      await act(async () => router.navigate({ to: `/org/${ORG_ID}/issues` }));
+      await settle(4);
+      const side = (button: number) => {
+        const e = new MouseEvent("mouseup", { button, bubbles: true, cancelable: true });
+        window.dispatchEvent(e);
+        return e.defaultPrevented;
+      };
+      // Its release is taken: Windows' web view doesn't go back a second time.
+      expect(await act(async () => side(3))).toBe(true);
+      await settle(4);
+      expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/c/${ENG_ID}`);
+      await act(async () => side(4));
+      await settle(4);
+      expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/issues`);
+      // A plain click is nobody's back.
+      expect(await act(async () => side(0))).toBe(false);
+    } finally {
+      delete w.__agentesDesktop;
+      delete w.__TAURI_INTERNALS__;
+    }
+  });
+});

@@ -2283,10 +2283,6 @@
   "shell": {
     "otherChannels": "Kanal lain",
     "otherChannelsPersonal": "Percakapan grup lain",
-    "titleBar": {
-      "back": "Kembali",
-      "forward": "Maju"
-    },
     "unshown": "Tidak bisa ditampilkan",
     "more": "Lainnya",
     "moreWhat": {

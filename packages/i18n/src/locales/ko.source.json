@@ -5791,12 +5791,6 @@
   "shell.otherChannelsPersonal": {
     "value": "Other group conversations"
   },
-  "shell.titleBar.back": {
-    "value": "Back"
-  },
-  "shell.titleBar.forward": {
-    "value": "Forward"
-  },
   "shell.unshown": {
     "value": "Couldn't be shown"
   },

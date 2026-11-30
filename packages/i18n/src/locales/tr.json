@@ -2355,10 +2355,6 @@
   "shell": {
     "otherChannels": "Diğer kanallar",
     "otherChannelsPersonal": "Diğer grup sohbetleri",
-    "titleBar": {
-      "back": "Geri",
-      "forward": "İleri"
-    },
     "unshown": "Gösterilemedi",
     "more": "Daha fazla",
     "moreWhat": {

@@ -2360,10 +2360,6 @@
   "shell": {
     "otherChannels": "Andere kanalen",
     "otherChannelsPersonal": "Andere groepsgesprekken",
-    "titleBar": {
-      "back": "Terug",
-      "forward": "Vooruit"
-    },
     "unshown": "Kon niet worden getoond",
     "more": "Meer",
     "moreWhat": {

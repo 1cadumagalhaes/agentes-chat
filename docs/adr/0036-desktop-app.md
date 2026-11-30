@@ -180,3 +180,6 @@ is the app's own, decided once and kept in one place per surface:
   The browser keeps the web's ways.
 - **Right clicks.** The app's own screens (popover, layer, notch, cover) open none of the web view's menus (Reload,
   Inspect Element); fields and selected text keep the system's. The site's title bar opens no menu.
+- **No back and forward buttons.** The site's title bar holds the sidebar's toggle alone: arrows there read as a
+  browser's. Back and forward stay on ⌘[ / ⌘] (View › Back and Forward), Alt+←/→ on Windows and Linux, and the
+  mouse's side buttons, whose release the site takes so Windows' web view doesn't go back a second time.
