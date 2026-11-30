@@ -26,9 +26,13 @@ async function run<T>(mode: IDBTransactionMode, op: (store: IDBObjectStore) => I
   if (!conn) return null;
   return new Promise((resolve) => {
     try {
-      const req = op(conn.transaction(STORE, mode).objectStore(STORE));
+      const tx = conn.transaction(STORE, mode);
+      const req = op(tx.objectStore(STORE));
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => resolve(null);
+      // A write commits at once instead of after its request's answer comes back to the page: the save a closing or
+      // reloading page starts (`pagehide`) has that round trip less to make before the page is gone.
+      if (mode === "readwrite" && typeof tx.commit === "function") tx.commit();
     } catch {
       resolve(null);
     }

@@ -66,7 +66,7 @@ there (`src-tauri/src/bench.rs`, only with `AGENTES_BENCH_OUT` set, never a sett
 `bench-<system>` artifact).
 
 - **Opening**: from the top of the app's `run` to the site's first screen painted (`page_ready`, the same opening the
-  site's speed report sends), with the setup done, the main window built and the cover gone on the way. The first row,
+  site's speed report sends: a conversation's messages drawn, at most 1.5 s after the shell, ADR 0265), with the setup done, the main window built and the cover gone on the way. The first row,
   from the bench starting the process, is the system's share.
 - **Memory**: the app's own process and its web view's, 50 s after the site painted with the window shown, then after
   60 s with it hidden. macOS: footprint, the web view being WebKit's processes working for the app (its web content,

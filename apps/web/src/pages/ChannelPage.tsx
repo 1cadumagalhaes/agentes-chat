@@ -452,6 +452,7 @@ import { type AgentPanelPlace, agentPanelSearch, threadSearch, useAgentPanel, us
 import { reportPainted } from "@/lib/perf";
 import { useToast } from "@/lib/toast";
 import { useValueStore } from "@/lib/value-store";
+import { conversationShown } from "@/lib/vitals";
 import {
   useChannelRealtime,
   useDismissRun,
@@ -745,6 +746,11 @@ export function ChannelPage({
   useDocumentTitle(
     channel && !fallback && !thread ? `${isPersonal(org) ? "" : "#"}${channel.name} · ${org.name}` : undefined,
   );
+  // Not in the lists once they are in: the page says so, and that is its first screen (`conversationShown`).
+  const notFound = !channel && !dm && !(channels.isPending && !fallback) && !dms.isPending;
+  useEffect(() => {
+    if (notFound) conversationShown();
+  }, [notFound]);
 
   if (channels.isPending && !fallback) return <ChannelSkeleton />;
   if (dm) {
@@ -2041,6 +2047,15 @@ function ChannelView({
   useEffect(() => {
     if (timeline.length > 0 || serverRead) reportPainted(channel.id, channel.name, fromCache.current);
   }, [timeline.length > 0, serverRead, channel.id, channel.name]);
+  // The page's opening ends once its rows are drawn, or what stands for them: an empty or failed read, the way in for
+  // who can't read it yet (`conversationShown`); never a skeleton.
+  const drawn =
+    !introPending &&
+    !repliesPending &&
+    (timeline.length > 0 || serverRead || !readable || (messages.isError && !messages.data));
+  useEffect(() => {
+    if (drawn) conversationShown();
+  }, [drawn]);
 
   // `[[` in the composer links wiki pages.
   const wikiPages = useWikiTree(org.id);

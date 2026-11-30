@@ -14,6 +14,7 @@ import {
   agentStateIn,
   agentWorkingIn,
   MISSIONS_WAITING_COUNT,
+  RECENT_PREFETCH,
   runningAgents,
   useAgentGroups,
   useAgentStatuses,
@@ -154,6 +155,7 @@ import { markOpen } from "@/lib/perf";
 import { ownPlanLines, planNearLimit, planWord } from "@/lib/plan-usage";
 import { STORAGE_KEYS, sessionStore, storage, storedStrings } from "@/lib/storage";
 import { useToast } from "@/lib/toast";
+import { firstScreenThere } from "@/lib/vitals";
 import { offersNewWorkspace, type WorkspaceGroup } from "@/lib/workspaces";
 import type { SettingsSection } from "@/pages/settings-sections";
 import { useStreams } from "@/realtime/context";
@@ -384,8 +386,8 @@ export function Sidebar() {
   const dmChannels = new Set((dms.data ?? []).map((d) => d.channelId));
   // Hover or focus loads the conversation before the click.
   const prefetch = usePrefetchMessages(orgId);
-  // …and the unread and latest ones as soon as the workspace opens.
-  usePrefetchRecent(orgId);
+  // …and the unread and latest ones once the workspace's first screen is drawn: never ahead of the open conversation.
+  usePrefetchRecent(orgId, RECENT_PREFETCH, { after: firstScreenThere });
   // The right hand (ADR 0137): the first of the agents; outside its audience, none.
   const rightHand = dir.agents.find((a) => isRightHand(a) && a.canTalk !== false);
   const dmOf = new Map((dms.data ?? []).map((d) => [d.with.id, d]));

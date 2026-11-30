@@ -53,6 +53,16 @@ cover, General, Servers and Updates, and some of it can be skipped once and neve
   reopening itself (an update, Reopen) comes back on the workspace page its window showed, by its address alone (no
   query or fragment, never a sign-in or one-time link: ADR 0108 §4). On Windows the cover steps aside at once when the
   site paints: its web view can't be transparent, so a fade only hid the site longer.
+- *Amended 2026-11-29 (the first screen is the conversation):* the site says it painted (`page_ready`) once its page's
+  main content is drawn, not its shell: on a conversation's page (a channel, a DM, a thread) its messages, or what
+  stands for them (an empty conversation, a failed read, the way in for someone not in it); on any other page once the
+  router settled on it; and never later than 1.5 s after the shell rendered, so a slow server, or the one on this
+  computer still starting, never holds the cover (apps/web `firstScreenWatch`). The cover so lifts onto the
+  conversation, not onto an empty shell that fills in a second later. The opening the speed reports send
+  (`coldStartMs`, the desktop app's and a browser's alike) ends at that same moment: openings reported before this
+  change ended at the shell, up to a second sooner on a conversation. The conversation a person opens is saved to the
+  device's snapshot a second after it shows when the snapshot doesn't hold it yet (`saveNewChatAfterMs`), not only
+  every 30 s and on the way out, whose write a reload or a quit may cut short: the next opening draws it from there.
 
 ### 2. The first run signs in first
 

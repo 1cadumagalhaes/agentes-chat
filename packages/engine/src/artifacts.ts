@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
 import {
   type BlobStore,
@@ -1037,10 +1038,38 @@ async function sharedWith(db: Database, userId: string, ids: string[]) {
 }
 
 /**
+ * The answers of `readsWhereItLives` inside `sameReadsThroughout`, by person, workspace and conversation. The statement
+ * nests the task, live file and role checks, and planning it takes most of its time on the built-in database (about
+ * 15 ms there): a page of messages' cards (`messageCards`) asked it once per file, mostly of the one conversation, and
+ * a page with many pictures spent half a second on the same question.
+ */
+const readerAnswers = new AsyncLocalStorage<Map<string, Promise<boolean>>>();
+
+/**
+ * Runs `work` with each person's reading of a conversation's files asked once (`readsWhereItLives`): for one request
+ * that reads many files at once and changes nothing about who reads what.
+ */
+export function sameReadsThroughout<T>(work: () => Promise<T>): Promise<T> {
+  return readerAnswers.run(new Map(), work);
+}
+
+/**
  * Whether a person reads a conversation's files: a member, anyone for a public channel, an administrator for any
  * channel, whoever sees the task of a task's conversation, whoever reads the file of a live file's conversation.
  */
-async function readsWhereItLives(db: Database, userId: string, orgId: string, channelId: string) {
+function readsWhereItLives(db: Database, userId: string, orgId: string, channelId: string): Promise<boolean> {
+  const answers = readerAnswers.getStore();
+  if (!answers) return readsWhereItLivesNow(db, userId, orgId, channelId);
+  const key = `${userId}\u0000${orgId}\u0000${channelId}`;
+  let answer = answers.get(key);
+  if (!answer) {
+    answer = readsWhereItLivesNow(db, userId, orgId, channelId);
+    answers.set(key, answer);
+  }
+  return answer;
+}
+
+async function readsWhereItLivesNow(db: Database, userId: string, orgId: string, channelId: string) {
   const [row] = await db
     .select({
       visibility: channels.visibility,

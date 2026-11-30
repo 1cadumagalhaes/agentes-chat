@@ -42,7 +42,7 @@ export const ClientVitalsReport = z
     platform: z.enum(schema.CLIENT_PLATFORMS),
     coldStartMs: ms.optional().openapi({
       description:
-        "From the app's start to its first screen: a phone's to its splash leaving, a browser's page from its navigation, the desktop app from its process's start to the site's first screen painted.",
+        "From the app's start to its first screen: a phone's to its splash leaving, a browser's page from its navigation, the desktop app from its process's start to the site's first screen painted. The site's first screen is its page's main content drawn (a conversation's messages), at most 1.5 s after its shell; before 2026-11-29 it was the shell (ADR 0265).",
     }),
     firstRowsMs: ms.optional().openapi({ description: "From the app's start to its first list drawn with rows." }),
     jsLagP95Ms: ms

@@ -474,3 +474,116 @@ test("a save turns into text only the queries that changed since the last one", 
   expect(next.getQueryData(keys.agents("o1"))).toEqual([{ id: "a1" }, { id: "a2" }]);
   expect(next.getQueryData(keys.channels("o1"))).toEqual([{ id: "c1" }]);
 });
+
+/** A storage that counts its writes. */
+const counted = () => {
+  const store = memory();
+  const counter = { writes: 0 };
+  const storage: SnapshotStorage = {
+    ...store,
+    write: async (v) => {
+      counter.writes++;
+      await store.write(v);
+    },
+  };
+  return { store, storage, counter };
+};
+
+/** A screen on a conversation's messages, as the chat's page has one (`useMessages`). */
+const onScreen = (qc: QueryClient, messages: Message[]) => {
+  const observer = new QueryObserver(qc, {
+    queryKey: keys.messages("o1", "c1"),
+    queryFn: async () => messages,
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+  return observer.subscribe(() => {});
+};
+
+test("a conversation on screen that the snapshot doesn't hold is saved soon; its later changes wait as the rest", async () => {
+  const qc = new QueryClient();
+  const { store, storage, counter } = counted();
+  qc.setQueryData(keys.me, me("u1"));
+  const snapshot = createSnapshot(qc, storage, { saveAfterMs: 60_000, saveNewChatAfterMs: 10 });
+  const stop = snapshot.start();
+  const close = onScreen(qc, [msg("m1")]);
+  await Bun.sleep(60);
+  // Read from the server and shown: saved long before `saveAfterMs`, so a reload right after draws it at once.
+  expect(counter.writes).toBe(1);
+  const next = new QueryClient();
+  expect(await createSnapshot(next, store).restore()).toBe(true);
+  expect(next.getQueryData<Message[]>(keys.messages("o1", "c1"))?.map((m) => m.id)).toEqual(["m1"]);
+  // Held now: a new message there rides with the other changes.
+  qc.setQueryData<Message[]>(keys.messages("o1", "c1"), (old) => [...(old ?? []), msg("m2")]);
+  await Bun.sleep(60);
+  expect(counter.writes).toBe(1);
+  close();
+  stop();
+});
+
+test("a conversation read ahead is saved soon once its screen opens; one restored from the snapshot isn't", async () => {
+  const qc = new QueryClient();
+  const { store, storage, counter } = counted();
+  qc.setQueryData(keys.me, me("u1"));
+  const snapshot = createSnapshot(qc, storage, { saveAfterMs: 60_000, saveNewChatAfterMs: 10 });
+  const stop = snapshot.start();
+  // Read ahead (a link's hover, the recent ones): nobody looks at it yet.
+  qc.setQueryData(keys.messages("o1", "c1"), [msg("m1")]);
+  await Bun.sleep(40);
+  expect(counter.writes).toBe(0);
+  const close = onScreen(qc, [msg("m1")]);
+  await Bun.sleep(60);
+  expect(counter.writes).toBe(1);
+  close();
+  stop();
+
+  // The next opening: the conversation comes from the snapshot and is read again; nothing to save soon.
+  const next = new QueryClient();
+  const again = counted();
+  await again.storage.write(store.value() ?? "");
+  again.counter.writes = 0;
+  const restoredSnapshot = createSnapshot(next, again.storage, { saveAfterMs: 60_000, saveNewChatAfterMs: 10 });
+  expect(await restoredSnapshot.restore()).toBe(true);
+  const stopNext = restoredSnapshot.start();
+  const closeNext = onScreen(next, [msg("m1"), msg("m2")]);
+  await Bun.sleep(60);
+  expect(next.getQueryData<Message[]>(keys.messages("o1", "c1"))?.map((m) => m.id)).toEqual(["m1", "m2"]);
+  expect(again.counter.writes).toBe(0);
+  closeNext();
+  stopNext();
+});
+
+test("without saveNewChatAfterMs a conversation on screen waits for saveAfterMs like any change", async () => {
+  const qc = new QueryClient();
+  const { storage, counter } = counted();
+  qc.setQueryData(keys.me, me("u1"));
+  const snapshot = createSnapshot(qc, storage, { saveAfterMs: 60_000 });
+  const stop = snapshot.start();
+  const close = onScreen(qc, [msg("m1")]);
+  await Bun.sleep(60);
+  expect(counter.writes).toBe(0);
+  // Leaving writes it.
+  await snapshot.flush();
+  expect(counter.writes).toBe(1);
+  close();
+  stop();
+});
+
+test("signing out drops what is held: the same conversation is saved soon again for the next person", async () => {
+  const qc = new QueryClient();
+  const { storage, counter } = counted();
+  qc.setQueryData(keys.me, me("u1"));
+  const snapshot = createSnapshot(qc, storage, { saveAfterMs: 60_000, saveNewChatAfterMs: 10 });
+  const stop = snapshot.start();
+  const close = onScreen(qc, [msg("m1")]);
+  await Bun.sleep(60);
+  expect(counter.writes).toBe(1);
+  close();
+  qc.clear();
+  await tick();
+  qc.setQueryData(keys.me, me("u2"));
+  const closeNext = onScreen(qc, [msg("m9")]);
+  await Bun.sleep(60);
+  expect(counter.writes).toBe(2);
+  closeNext();
+  stop();
+});
