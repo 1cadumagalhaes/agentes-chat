@@ -17,6 +17,7 @@ import {
   PixelSky,
   pixelBurst,
   pixelOf,
+  SKY_REST_MS,
   SKY_TONES,
   type SkyOptions,
   skyHourOf,
@@ -506,6 +507,8 @@ export function SidebarHorizon({ working, total }: { working: number; total: num
     ceil: 0.3,
     light: 0.06,
     sprites: 0,
+    // Always on screen: still a while after the last input (ADR 0228).
+    restMs: SKY_REST_MS,
     base: (u, v, tt) => {
       const s = Math.max(0, (v - 0.1) / 0.9);
       const e = s * s * (3 - 2 * s);
@@ -566,6 +569,8 @@ export function WorkspaceSky({ part, rail = false }: { part: "bar" | "side"; rai
     },
     sprites: 0,
     light: 0,
+    // Always on screen: still a while after the last input (ADR 0228).
+    restMs: SKY_REST_MS,
     base: (u, v, tt) => {
       const { bar, side } = workspaceSkyLayout;
       const total = bar + side || 1;

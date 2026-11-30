@@ -3,7 +3,7 @@ import { setupDom } from "../testing/dom";
 
 setupDom();
 
-import { onSight, type Sight, sight, watchSight } from "../src";
+import { onQuiet, onSight, type Sight, sight, watchSight } from "../src";
 
 let hidden = false;
 let focused = true;
@@ -78,6 +78,37 @@ test("listeners hear each change once; stopping puts it back to present", () => 
     stop = null;
     expect(heard).toEqual(["away", "present"]);
     expect(attr()).toBeUndefined();
+  } finally {
+    off();
+  }
+});
+
+test("quiet sooner than idle: after its own time without input, back at the next input, never while not watching", async () => {
+  const heard: boolean[] = [];
+  const off = onQuiet(40, (q) => heard.push(q));
+  try {
+    // Nothing follows the input yet: never quiet.
+    await new Promise((r) => setTimeout(r, 80));
+    expect(heard).toEqual([]);
+    stop = watchSight(60_000);
+    await new Promise((r) => setTimeout(r, 120));
+    expect(heard).toEqual([true]);
+    // Still only idle's own time away: present.
+    expect(sight()).toBe("present");
+    window.dispatchEvent(new Event("pointermove"));
+    window.dispatchEvent(new Event("pointermove"));
+    expect(heard).toEqual([true, false]);
+    // Input keeps it from resting; once it stops, quiet again after the time from the last input.
+    await new Promise((r) => setTimeout(r, 25));
+    window.dispatchEvent(new Event("keydown"));
+    await new Promise((r) => setTimeout(r, 25));
+    expect(heard).toEqual([true, false]);
+    await new Promise((r) => setTimeout(r, 80));
+    expect(heard).toEqual([true, false, true]);
+    // Stopping the watch wakes it: nothing stays resting without the input to end it.
+    stop();
+    stop = null;
+    expect(heard).toEqual([true, false, true, false]);
   } finally {
     off();
   }

@@ -12,7 +12,7 @@
   (`fetchesCli`, `storeCliFetch`, `retryCliFetch`), `machine-hub.ts`, `brain-settings.ts`, `brains/*`; server
   `routes/machines.ts`; client `lib/cli-fetch.ts`, `lib/activity.ts` (`preparingCli`), `realtime/machines.ts`
   (`cliFetchOf`); web `components/ai/CliFetchLine.tsx`; phone `features/ai/CliFetchNote.tsx`
-- Code: ui `packages/ui/src/sight.ts` (`watchSight`, `sight`, `onSight`, `IDLE_MS`, `<html data-sight>`),
+- Code: ui `packages/ui/src/sight.ts` (`watchSight`, `sight`, `onSight`, `onQuiet`, `IDLE_MS`, `<html data-sight>`),
   `agent/live.ts` (`agentMotion`, `wakeLiveAgents`), `components/Avatar.tsx`, `sky/engine.ts`; web `main.tsx`,
   `desktop.css` (`html[data-sight="away"|"hidden"]`), `lib/sounds.ts` (`releaseLater`); providers
   `packages/providers/src/cli-floors.ts` (`CLI_FLOORS`, `cliVersionProblem`, `CLI_UPDATE_COMMAND`); adapters
@@ -53,6 +53,9 @@ pointer over the window counts as looking: a window on a second screen, watched 
 data-sight>` carries it to the stylesheets. Everything that moves on its own follows it:
 
 - **Skies** stand still whenever it isn't `present` (they had their own focus checks and idle timer; both are gone).
+  The two always on screen, the sidebar's (the workspace's sky and the horizon at its foot), rest sooner: 20 s after
+  the last input (`SKY_REST_MS`, `onQuiet`), and move again at the next. At 30 frames a second for the two minutes
+  before `idle` they were about half the work of a visible window where someone only reads.
 - **Agents** (`agentMotion`): present, an agent at work, waiting on someone, making a face or following the gaze
   moves at the full rate, and one under the pointer at rest's rate; an agent at rest or asleep is drawn once in its
   still pose (reduced motion's). Idle, only an agent at work moves: one waiting on someone who isn't at the computer

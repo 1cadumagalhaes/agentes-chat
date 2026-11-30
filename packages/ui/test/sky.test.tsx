@@ -166,10 +166,10 @@ describe("the sky's loop", () => {
    * A sky on a page whose frames run by hand. The page's own frames asked for before (the other tests' skies) run
    * first: the loop is one for the whole page.
    */
-  async function skyPage(reduced: boolean) {
+  async function skyPage(reduced: boolean, restMs?: number) {
     await new Promise((r) => setTimeout(r, 100));
     const page = canvasPage({ width: 40, height: 40, reduced });
-    const stop = startSky(page.canvas, () => opts);
+    const stop = startSky(page.canvas, () => ({ ...opts, restMs }));
     const close = page.close;
     return Object.assign(page, {
       close() {
@@ -199,6 +199,39 @@ describe("the sky's loop", () => {
     } finally {
       stop();
       page.close();
+    }
+  });
+
+  test("a sky always on screen rests after its time without input and moves at the next; others don't rest", async () => {
+    const stop = watchSight(60_000);
+    const page = await skyPage(false, 40);
+    try {
+      page.frames(500);
+      expect(page.draws()).toBeGreaterThan(10);
+      await new Promise((r) => setTimeout(r, 120));
+      // Its own rest, not the page's hold: other skies still move.
+      expect(skiesHeld()).toBe(false);
+      page.frames(100);
+      const still = page.draws();
+      page.frames(1000);
+      expect(page.draws()).toBe(still);
+      expect(page.pending()).toBe(0);
+      window.dispatchEvent(new Event("pointermove"));
+      page.frames(500);
+      expect(page.draws()).toBeGreaterThan(still + 10);
+    } finally {
+      page.close();
+    }
+    const other = await skyPage(false);
+    try {
+      await new Promise((r) => setTimeout(r, 120));
+      other.frames(100);
+      const before = other.draws();
+      other.frames(1000);
+      expect(other.draws()).toBeGreaterThan(before + 20);
+    } finally {
+      stop();
+      other.close();
     }
   });
 

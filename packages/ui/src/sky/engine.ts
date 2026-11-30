@@ -15,7 +15,7 @@
  * element's CSS background shows.
  */
 import { onScreenNow } from "../device";
-import { onSight } from "../sight";
+import { onQuiet, onSight } from "../sight";
 import { PAINT_ATTRS } from "../theme";
 import {
   blobsAt,
@@ -78,7 +78,19 @@ export interface SkyOptions {
   seeThrough?: boolean;
   /** Draws over the field (e.g. one sprite of its own) before the frame is shown. */
   after?: (frame: SkyFrame) => void;
+  /**
+   * Stands still after this long without input, and moves again at the next (`onQuiet`): a sky always on screen, the
+   * sidebar's (`SKY_REST_MS`), as agents at rest do. Read once, when the sky starts.
+   */
+  restMs?: number;
 }
+
+/**
+ * How long the skies always on screen (the sidebar's) keep moving after the last input. Both moved at 30 frames a
+ * second for the two minutes before `idle`, which kept the page's frames, and the compositor with them, busy while
+ * someone only read: about half the work of a visible window at rest (ADR 0228).
+ */
+export const SKY_REST_MS = 20_000;
 
 const WHITE = pixelOf("#ffffff");
 
@@ -204,6 +216,8 @@ export function startSky(canvas: HTMLCanvasElement, get: () => SkyOptions): () =
   if (!ctx || !parent) return () => {};
   const host: HTMLElement = parent;
   const motion = typeof window.matchMedia === "function" ? window.matchMedia(REDUCE) : null;
+  /** Quiet for its `restMs`: still until the next input. */
+  let resting = false;
   let reduced = skiesHeld() || motion?.matches === true;
   let w = 0;
   let h = 0;
@@ -431,12 +445,19 @@ export function startSky(canvas: HTMLCanvasElement, get: () => SkyOptions): () =
   watchTheme();
   // The setting can change while the page is open: a still sky starts moving, a moving one stops.
   const onMotion = () => {
-    reduced = skiesHeld() || motion?.matches === true;
+    reduced = skiesHeld() || resting || motion?.matches === true;
     sky.dirty = true;
     wake();
   };
   motion?.addEventListener?.("change", onMotion);
   onHold.add(onMotion);
+  const restMs = get().restMs;
+  const unquiet = restMs
+    ? onQuiet(restMs, (quiet) => {
+        resting = quiet;
+        onMotion();
+      })
+    : () => {};
   resize();
   const observers: { disconnect(): void }[] = [];
   if (typeof ResizeObserver !== "undefined") {
@@ -463,6 +484,7 @@ export function startSky(canvas: HTMLCanvasElement, get: () => SkyOptions): () =
     untrack();
     motion?.removeEventListener?.("change", onMotion);
     onHold.delete(onMotion);
+    unquiet();
     for (const o of observers) o.disconnect();
   };
 }

@@ -32,6 +32,47 @@ export function onSight(cb: (sight: Sight) => void): () => void {
   };
 }
 
+/** A watcher of `onQuiet`: quiet once no input came for `ms`. */
+interface QuietWatch {
+  ms: number;
+  cb: (quiet: boolean) => void;
+  quiet: boolean;
+  timer?: ReturnType<typeof setTimeout>;
+}
+const quiets = new Set<QuietWatch>();
+/** `watchSight` is following the input: without it, nothing is ever quiet. */
+let watching = false;
+
+/** Waits for `ms` without input from the last one; re-arms from the last input when it fires. */
+function armQuiet(q: QuietWatch) {
+  if (q.timer !== undefined || q.quiet) return;
+  const check = () => {
+    const left = q.ms - (Date.now() - lastInput);
+    if (left > 0) q.timer = setTimeout(check, left);
+    else {
+      q.timer = undefined;
+      q.quiet = true;
+      q.cb(true);
+    }
+  };
+  q.timer = setTimeout(check, Math.max(0, q.ms - (Date.now() - lastInput)));
+}
+
+/**
+ * Calls `cb(true)` once no key, click, touch, wheel or pointer move came for `ms`, and `cb(false)` at the next one:
+ * for what moves on its own and is always on screen, which rests sooner than `idle` (the sidebar's skies, ADR 0228).
+ * It follows the input `watchSight` sees; while that isn't running, never quiet. Returns the stop.
+ */
+export function onQuiet(ms: number, cb: (quiet: boolean) => void): () => void {
+  const q: QuietWatch = { ms, cb, quiet: false };
+  quiets.add(q);
+  if (watching) armQuiet(q);
+  return () => {
+    clearTimeout(q.timer);
+    quiets.delete(q);
+  };
+}
+
 function setSight(next: Sight) {
   if (next === current) return;
   current = next;
@@ -68,6 +109,13 @@ export function watchSight(idleMs = IDLE_MS): () => void {
   const active = () => {
     last = Date.now();
     lastInput = last;
+    for (const q of quiets) {
+      if (q.quiet) {
+        q.quiet = false;
+        q.cb(false);
+      }
+      armQuiet(q);
+    }
     if (timer === undefined) timer = setTimeout(check, idleMs);
     if (!idle) return;
     idle = false;
@@ -86,6 +134,7 @@ export function watchSight(idleMs = IDLE_MS): () => void {
   };
   const inputs = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"];
   for (const name of inputs) window.addEventListener(name, active, { capture: true, passive: true });
+  watching = true;
   window.addEventListener("focus", update);
   window.addEventListener("blur", update);
   document.addEventListener("visibilitychange", update);
@@ -95,6 +144,15 @@ export function watchSight(idleMs = IDLE_MS): () => void {
   update();
   return () => {
     clearTimeout(timer);
+    watching = false;
+    for (const q of quiets) {
+      clearTimeout(q.timer);
+      q.timer = undefined;
+      if (q.quiet) {
+        q.quiet = false;
+        q.cb(false);
+      }
+    }
     for (const name of inputs) window.removeEventListener(name, active, { capture: true });
     window.removeEventListener("focus", update);
     window.removeEventListener("blur", update);
