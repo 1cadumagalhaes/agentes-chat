@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { currentQueryCount, eq, schema } from "@agenteschat/db";
+import { countQueries, currentQueryCount, eq, schema } from "@agenteschat/db";
 import { ProviderError } from "@agenteschat/providers";
 import {
   createChannel,
@@ -9,7 +9,9 @@ import {
   issueFromMessage,
   postPersonMessage,
   type StageTiming,
+  setWakeAtRunStart,
   updateIssue,
+  wakeForRuns,
 } from "../src";
 import { type Fixture, setup } from "./fixtures";
 import { until } from "./stream-fixtures";
@@ -17,6 +19,7 @@ import { until } from "./stream-fixtures";
 let f: Fixture;
 afterEach(async () => {
   enableCaches(false);
+  setWakeAtRunStart(false);
   await f?.close();
 });
 
@@ -159,4 +162,14 @@ test("a run that fails before its last stage keeps the time after its last mark 
   const [kept] = (row?.profiles ?? []) as { stages: StageTiming[] }[];
   expect(row?.status).toBe("failed");
   expect(kept?.stages.map((s) => s.stage)).toEqual(["claim", "context", "end"]);
+});
+
+test("WAKE_AT_RUN_START: the mention run keeps its budget, and an agent on the API costs no statement more warm", async () => {
+  setWakeAtRunStart(true);
+  const run = await mentionRun();
+  expect(run.beforeModel).toBeLessThanOrEqual(18);
+  expect(run.total).toBeLessThanOrEqual(40);
+  // The posts above left the agent and the standing in the caches: its run asks no computer, and reads nothing.
+  const { queries } = await countQueries(() => wakeForRuns(f.db, f.org.id, [f.agent.id]));
+  expect(queries).toBe(0);
 });

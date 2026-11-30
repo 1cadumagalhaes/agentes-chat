@@ -124,3 +124,14 @@ hand's included, reminders left out (they only post). It is read from the routin
 pausing, resuming or deleting one changes it at once. The operator wakes the computer a little before it; a slot just
 past stays until it fires. Null for every other computer. A self-hosted server has no operator reading it, so nothing
 changes there.
+
+## Addendum 2026-11-30: a run asks as it is written
+
+A run asked for its computer only once its job was picked up and its context built (the executor, where the run lines
+up for the computer), so the job queue's wait and the context build came before the wake instead of beside it. With
+`WAKE_AT_RUN_START` (off by default), a run a person's message, an integration's post or the router's pick writes asks
+right after the commit (`wakeForRuns`, a `run` want as any other): for an agent that thinks with a command-line brain
+on a computer, never one on the API (its run never waits on the computer), a held agent or a workspace that can't work
+(`standingRefusal`, as the run's own start refuses them). Fire and forget: the post's answer waits for nothing, and on
+warm caches an agent on the API reads nothing more. The right hand (no computer of its own; a person's plan picks one)
+still asks where it lines up.
