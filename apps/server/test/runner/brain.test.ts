@@ -1393,12 +1393,16 @@ test.if(posix)("keepAlive false: one-shot, the process ends with the turn", asyn
   const { m, turn } = setup();
   const r = await turn(1, "once", { keepAlive: false });
   expect(r.final).toMatchObject({ type: "done", text: "echo 1: once" });
+  // Timed like a turn that keeps its process: a new one, how long it took to be ready and to say something.
+  expect(r.final).toMatchObject({
+    timings: { warm: false, cold: "new_session", initMs: expect.any(Number), firstEventMs: expect.any(Number) },
+  });
   expect(m.size).toBe(0);
   // A background turn on a session that has a live process: it goes too, after the turn.
   await turn(2, "kept");
   expect(m.size).toBe(1);
   const bg = await turn(3, "background", { keepAlive: false });
-  expect(bg.final).toMatchObject({ type: "done", text: "echo 2: background" });
+  expect(bg.final).toMatchObject({ type: "done", text: "echo 2: background", timings: { warm: true } });
   expect(m.size).toBe(0);
 });
 
