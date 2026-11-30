@@ -81,7 +81,7 @@ export const countReconnect = () => vitals?.countReconnect();
 export function firstScreenPainted() {
   const platform = desktopPlatform();
   const early = platform !== null && platform !== "linux" && document.visibilityState === "hidden";
-  if (early) pageReady();
+  if (early) pageReady(true);
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
       vitals?.markLaunchedAt();

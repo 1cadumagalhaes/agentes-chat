@@ -19,5 +19,7 @@ export function keepsSystemMenu(target: EventTarget | null, doc: Document = docu
   const element = target as Element;
   if (element.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return true;
   const selection = doc.getSelection();
-  return !!selection && !selection.isCollapsed && selection.containsNode(element, true);
+  if (!selection || selection.isCollapsed) return false;
+  for (let i = 0; i < selection.rangeCount; i++) if (selection.getRangeAt(i).intersectsNode(element)) return true;
+  return false;
 }

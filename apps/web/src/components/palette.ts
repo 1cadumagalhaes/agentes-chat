@@ -9,3 +9,6 @@ export const isPaletteShortcut = (e: Pick<KeyboardEvent, "key" | "metaKey" | "ct
 
 /** Opens the palette from elsewhere (a button). */
 export const openPalette = () => window.dispatchEvent(new Event("agentes:palette"));
+
+/** Closes it from elsewhere: a menu bar choice that moves the typing to another field (Edit › Find). */
+export const closePalette = () => window.dispatchEvent(new Event("agentes:palette-close"));

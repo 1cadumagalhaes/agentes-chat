@@ -253,16 +253,20 @@ const invoke = <T>(request: Record<string, unknown>): Promise<T> => {
 /**
  * The site painted its first screen: the app's cover over the window goes and the app's opening ends (apps/desktop
  * cover.rs). The pages in the site's place (`unavailable.html`, the boot's fallback) say it without `site`: they lift
- * the cover and end no opening. Older apps don't have it; nothing happens there.
+ * the cover and end no opening. Older apps don't have it; nothing happens there. `now`: a window out of sight, which
+ * draws nothing until it shows (`firstScreenPainted`), says it at once.
  */
-export function pageReady() {
+export function pageReady(now = false) {
   const tauri = (window as { __TAURI_INTERNALS__?: { invoke?: Invoke } }).__TAURI_INTERNALS__;
   if (!inDesktopApp() || typeof tauri?.invoke !== "function") return;
   const ipc = tauri as { invoke: Invoke };
+  const say = () => void ipc.invoke("page_ready", { site: true }).catch(() => {});
   // The cover lifts once the first screen's letters are in their own face: lifted while the page still draws them in
   // the system's, they would change face and width in view (a cold cache, the app's first opening). Never longer than
-  // `FONTS_WAIT_MS`: a face that doesn't come keeps the system's, as in a browser.
-  void fontsIn(FONTS_WAIT_MS).then(() => ipc.invoke("page_ready", { site: true }).catch(() => {}));
+  // `FONTS_WAIT_MS`: a face that doesn't come keeps the system's, as in a browser. With the faces in, at once.
+  const fonts = typeof document !== "undefined" ? document.fonts : undefined;
+  if (now || !fonts || fonts.status === "loaded") say();
+  else void fontsIn(FONTS_WAIT_MS).then(say);
 }
 
 /** The longest the cover waits for the first screen's fonts (`pageReady`). */
@@ -314,7 +318,7 @@ export function menuKeyAction(e: KeyPress, platform: DesktopPlatform | null): st
   if (letter === "f") return "find";
   if (e.code === "Backslash") return "toggleSidebar";
   const digit = /^Digit([1-5])$/.exec(e.code)?.[1];
-  return digit ? GO_KEYS[Number(digit) - 1] : null;
+  return digit ? (GO_KEYS[Number(digit) - 1] ?? null) : null;
 }
 
 /**

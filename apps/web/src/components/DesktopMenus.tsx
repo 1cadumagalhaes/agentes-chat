@@ -20,7 +20,7 @@ import { inDesktopApp, thisMac } from "@/lib/desktop";
 import { useToast } from "@/lib/toast";
 import { useNavDrawer } from "./NavDrawer";
 import { useOrg } from "./org-context";
-import { openPalette } from "./palette";
+import { closePalette, openPalette } from "./palette";
 import { NEW_CHANNEL_EVENT, toggleSidebar } from "./sidebar-state";
 
 /**
@@ -205,8 +205,14 @@ export function MenuBarActions({ orgId }: { orgId: string }) {
       // The new agent's dialog, over whatever is open (ADR 0164).
       newAgent: () => window.dispatchEvent(new Event(NEW_AGENT_EVENT)),
       search: openPalette,
-      // No conversation open (Home, the inbox, a page): the workspace's search.
-      find: () => (search.current?.field.current ? search.current.field.current.focus() : openPalette()),
+      // No conversation open (Home, the inbox, a page): the workspace's search. Over the palette (File › New message
+      // just before), the palette goes first and the field takes the typing a frame later: the palette's focus trap
+      // would take it straight back.
+      find: () => {
+        if (!search.current?.field.current) return openPalette();
+        closePalette();
+        requestAnimationFrame(() => search.current?.field.current?.focus());
+      },
       back: () => router.history.back(),
       forward: () => router.history.forward(),
       toggleSidebar: () => (drawer.current?.compact ? drawer.current.toggle() : toggleSidebar()),

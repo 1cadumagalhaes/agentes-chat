@@ -275,8 +275,7 @@ html[data-desktop]
 }
 /* Pressed, a control answers on the first frame, as a native one does (a press's scale, its darker plate); letting go
    still eases back, with the control's own transition. */
-html[data-desktop]
-:is(button, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"]):active {
+html[data-desktop] :is(button, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"]):active {
   /* biome-ignore lint/complexity/noImportantStyles: over every component's own transition, only while pressed */
   transition-duration: 0s !important;
 }

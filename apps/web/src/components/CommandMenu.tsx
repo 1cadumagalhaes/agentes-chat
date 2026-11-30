@@ -54,11 +54,14 @@ export function CommandMenu() {
       setOpen((o) => !o);
     };
     const onOpen = () => setOpen(true);
+    const onClose = () => setOpen(false);
     window.addEventListener("keydown", onKey);
     window.addEventListener("agentes:palette", onOpen);
+    window.addEventListener("agentes:palette-close", onClose);
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("agentes:palette", onOpen);
+      window.removeEventListener("agentes:palette-close", onClose);
     };
   }, []);
 
