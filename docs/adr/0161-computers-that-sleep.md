@@ -1,6 +1,7 @@
 # 0161. The workspace's computer sleeps when nobody uses it
 
-- Status: Accepted. Amended 2026-11-27 (the addendum on guesses: woken before the message is sent).
+- Status: Accepted. Amended 2026-11-27 (the addendum on guesses: woken before the message is sent). Amended 2026-11-29
+  (the addendum on routines: awake before one fires).
 - Date: 2026-11-09
 - Amends: ADR 0056 (§5: `machine.wake_wanted`; §10: standby, `busy` and `lastUsedAt`), ADR 0032 (a run waits for a
   computer that wakes, as it does for one just gone)
@@ -114,3 +115,12 @@ computer without making room for it, never pages when that fails, and may put it
 followed the wake (`workedAt` older than it) instead of waiting its idle minutes, which a person in the app keeps fresh.
 Nothing of this is shown to people: a computer woken on a guess reads ready, as one asleep does.
 
+## Addendum 2026-11-29: awake before a routine fires
+
+Routines start most of a sleeping computer's wakes, and each waited for the computer to wake after it fired. `GET
+/orgs/{orgId}/machines` adds `routineDueAt` to the workspace's own computer: when the soonest active scheduled or
+one-time routine of an agent working on it fires (its slot plus the spread `fireDueRoutines` fires it at), the right
+hand's included, reminders left out (they only post). It is read from the routines at each call, so creating, editing,
+pausing, resuming or deleting one changes it at once. The operator wakes the computer a little before it; a slot just
+past stays until it fires. Null for every other computer. A self-hosted server has no operator reading it, so nothing
+changes there.
