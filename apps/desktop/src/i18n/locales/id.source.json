@@ -3239,6 +3239,9 @@
   "menu.file": {
     "value": "File"
   },
+  "menu.newMessage": {
+    "value": "New message"
+  },
   "menu.newChannel": {
     "value": "New channel"
   },
@@ -3274,6 +3277,9 @@
   },
   "menu.selectAll": {
     "value": "Select all"
+  },
+  "menu.find": {
+    "value": "Find…"
   },
   "menu.view": {
     "value": "View"
