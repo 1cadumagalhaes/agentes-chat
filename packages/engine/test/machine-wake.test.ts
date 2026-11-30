@@ -12,6 +12,7 @@ import {
   enableOperatorEvents,
   INTENT_WAKE_EVERY_MS,
   INTENT_WAKES_PER_HOUR,
+  insertMessageWithRuns,
   issueManagedMachine,
   listDevices,
   listMachines,
@@ -25,13 +26,17 @@ import {
   maintenancePhrase,
   operatorMachines,
   pollDeviceToken,
+  postPersonMessage,
+  type RouterStrategy,
   resetIntentWakes,
   revokeManagedMachine,
+  routeMessage,
   setMachineEgressWaiting,
   setMachineMaintenance,
   setMachineMoving,
   setMachineStandby,
   setRoutineActive,
+  setWakeAtRunStart,
   shownMaintenance,
   shownMoving,
   shownOnline,
@@ -42,6 +47,7 @@ import {
   WAKING_LOOK_MS,
   WANTED_BUSY_MS,
   WANTED_WRITE_MS,
+  wakeForRuns,
   wakeOverdue,
   wantMachine,
 } from "../src";
@@ -937,5 +943,85 @@ describe("the next routine the operator wakes the computer for", () => {
 
     await deleteRoutine(routineDeps, f.owner.id, f.org.id, routine.id);
     expect(await due()).toBeNull();
+  });
+});
+
+describe("a run wakes its computer as it is written (WAKE_AT_RUN_START)", () => {
+  afterEach(() => setWakeAtRunStart(false));
+
+  /** Dev thinks with Claude Code on the workspace's own computer, asleep in standby. */
+  async function asleepUnderDev() {
+    f = await setup();
+    enableOperatorEvents();
+    const { machineId } = await managedComputer();
+    await f.db.update(schema.agents).set({ machineId, brain: "claude_code" }).where(eq(schema.agents.id, f.agent.id));
+    await setMachineStandby(deps(), f.org.id, machineId, true);
+    return machineId;
+  }
+  const post = (body: string) => postPersonMessage(deps(), f.owner.id, f.org.id, f.general.id, { body });
+  const asked = (machineId: string) => [{ orgId: f.org.id, data: { machineId, why: "run" } }];
+
+  test("a person's mention asks for the wake before the run's job is picked up; off, nothing until then", async () => {
+    const machineId = await asleepUnderDev();
+    await post("@dev oi");
+    expect(await wakeEvents()).toEqual([]);
+    // Ended, so the next mention starts a run of its own instead of joining this one.
+    await f.db.update(schema.agentRuns).set({ status: "canceled" }).where(eq(schema.agentRuns.agentId, f.agent.id));
+
+    setWakeAtRunStart(true);
+    await post("@dev de novo");
+    await until(async () => (await wakeEvents()).length > 0, "the wake asked at the post");
+    expect(await wakeEvents()).toEqual(asked(machineId));
+    // Its clock started: a wake that never comes reads down after a grace.
+    expect((await machineRow(machineId)).wakeWantedAt).not.toBeNull();
+  });
+
+  test("the router's pick asks for it too", async () => {
+    const machineId = await asleepUnderDev();
+    setWakeAtRunStart(true);
+    const said = await f.db.transaction((tx) =>
+      insertMessageWithRuns(
+        tx,
+        { orgId: f.org.id, channelId: f.general.id, author: { type: "person", userId: f.owner.id }, body: "e agora?" },
+        { startRuns: false },
+      ),
+    );
+    const strategy: RouterStrategy = {
+      name: "fixed",
+      decide: async (input) => ({
+        agents: input.candidates.map((c) => ({ agentId: c.agentId, score: 0.9 })),
+        needsAgent: 0.9,
+      }),
+    };
+    const routed = await routeMessage(
+      { db: f.db, strategy, policy: { minScore: 0.5, maxAgents: 2, maxHops: 3 } },
+      { orgId: f.org.id, messageId: said.message.id },
+    );
+    expect(routed.runs.map((r) => r.agentId)).toEqual([f.agent.id]);
+    await until(async () => (await wakeEvents()).length > 0, "the wake asked at the pick");
+    expect(await wakeEvents()).toEqual(asked(machineId));
+  });
+
+  test("never for an agent on the API, a held agent or a workspace that can't work", async () => {
+    const machineId = await asleepUnderDev();
+    setWakeAtRunStart(true);
+    const brain = (value: string) =>
+      f.db.update(schema.agents).set({ brain: value }).where(eq(schema.agents.id, f.agent.id));
+
+    await brain("model");
+    await wakeForRuns(f.db, f.org.id, [f.agent.id]);
+    await brain("claude_code");
+    await f.db.update(schema.agents).set({ operatorHoldAt: new Date() }).where(eq(schema.agents.id, f.agent.id));
+    await wakeForRuns(f.db, f.org.id, [f.agent.id]);
+    await f.db.update(schema.agents).set({ operatorHoldAt: null }).where(eq(schema.agents.id, f.agent.id));
+    await f.db.update(schema.organizations).set({ standing: "hold" }).where(eq(schema.organizations.id, f.org.id));
+    await wakeForRuns(f.db, f.org.id, [f.agent.id]);
+    expect(await wakeEvents()).toEqual([]);
+    expect((await machineRow(machineId)).wakeWantedAt).toBeNull();
+
+    // The same agent, free to work: asked.
+    await f.db.update(schema.organizations).set({ standing: "active" }).where(eq(schema.organizations.id, f.org.id));
+    await wakeForRuns(f.db, f.org.id, [f.agent.id]);
+    expect(await wakeEvents()).toEqual(asked(machineId));
   });
 });
