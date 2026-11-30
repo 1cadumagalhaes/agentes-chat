@@ -9,7 +9,7 @@ import type {
 import { isSlideLayout, isThemeId } from "@agenteschat/live/slides";
 import { type CSSProperties, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { objectUrls } from "@/components/artifacts/FileView";
+import { objectUrls } from "@/components/artifacts/file-media";
 import { Scaled, SlideBody, SlideImages, type SlideImageUrl, themeFrom } from "./render";
 import { useBoxSize } from "./useBoxSize";
 

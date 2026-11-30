@@ -4,7 +4,7 @@ import { ComposerFile, type IconName } from "@agenteschat/ui";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
-import { objectUrls } from "@/components/artifacts/FileView";
+import { objectUrls } from "@/components/artifacts/file-media";
 import { useUploadFailed } from "@/components/Limits";
 import { useOrg } from "@/components/org-context";
 import { useToast } from "@/lib/toast";

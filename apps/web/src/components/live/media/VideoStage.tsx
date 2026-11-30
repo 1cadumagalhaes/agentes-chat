@@ -1,7 +1,7 @@
 import { VideoPlayer } from "@agenteschat/ui";
 import { type PointerEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useVideoLabels } from "@/components/artifacts/FileView";
+import { useVideoLabels } from "@/components/artifacts/file-media";
 import { clockOf } from "../talk";
 import { DraftMark } from "./DraftMark";
 import { MediaPins, PinFace, usePinAuthor } from "./MediaPins";

@@ -107,14 +107,19 @@ export function NoticeIsland() {
     };
   }, [showing, href]);
 
-  // Time runs while nobody looks: stopped open, typing, with the pointer on it or the tab hidden.
+  // Time runs while nobody looks: stopped open, typing, with the pointer on it or the tab hidden. The clock only while a
+  // notice counts down: with none (most of the time), no timer wakes the page four times a second for nothing.
+  const counting = snap.items.some((i) => !i.small);
   useEffect(() => {
+    if (!counting) return;
     const timer = setInterval(() => island.tick(TICK_MS), TICK_MS);
+    return () => clearInterval(timer);
+  }, [counting]);
+  useEffect(() => {
     const hidden = () => island.pause("hidden", document.visibilityState !== "visible");
     hidden();
     document.addEventListener("visibilitychange", hidden);
     return () => {
-      clearInterval(timer);
       clearTimeout(hover.current);
       document.removeEventListener("visibilitychange", hidden);
       island.pause("hidden", false);
