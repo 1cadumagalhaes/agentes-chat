@@ -2980,7 +2980,19 @@ export class BrainManager {
       const resume = this.resumeFor(cwd, session, req, ctx, true);
       return this.oneShot(key, session, cwd, req, ctx, sig, resume, true, line);
     }
-    return this.oneShot(key, session, cwd, req, ctx, sig, this.resumeFor(cwd, session, req, ctx), true);
+    // A background turn (a routine's) on a process of its own: timed like any other.
+    const resume = this.resumeFor(cwd, session, req, ctx);
+    cold = this.gone.get(key) ?? (resume ? "restart" : "new_session");
+    return this.oneShot(key, session, cwd, req, ctx, sig, resume, true, "", undefined, {
+      started: (one) => {
+        started = one;
+        if (one.debugFile) debugFrom = 0;
+      },
+      sent: () => {
+        sentAt = Date.now();
+      },
+      timed,
+    });
   }
 
   /**
@@ -3227,11 +3239,20 @@ export class BrainManager {
     earlier = "",
     /** This turn stalled before and is sent again: told so, and a second stall ends it. */
     stalledBefore?: StallInfo,
+    /** The turn's timings (`runTurn`'s `timed`), from the process that answers it. */
+    track?: {
+      started(live: Live): void;
+      sent(): void;
+      timed(final: WireBrainEvent, used: Live): WireBrainEvent;
+    },
   ): Promise<WireBrainEvent> {
     const live = await this.spawn(key, session, cwd, req, ctx, sig, false, resume);
-    const out = await this.onLive(live, req, ctx, stalledBefore);
+    track?.started(live);
+    const out = await this.onLive(live, req, ctx, stalledBefore, track?.sent);
+    // Before `drop`, which removes the debug log its evidence reads.
+    const final = out.final && track ? track.timed(out.final, live) : out.final;
     this.drop(live);
-    if (out.final) return out.final;
+    if (final) return final;
     if (out.stalled && !stalledBefore) {
       this.logStall(ctx, session, out.stalled, "resuming one-shot");
       return this.oneShot(
@@ -3245,6 +3266,7 @@ export class BrainManager {
         false,
         earlier,
         out.stalled,
+        track,
       );
     }
     // Stalled again on its resumed session: whatever hangs there would hang a third time.
@@ -3256,7 +3278,7 @@ export class BrainManager {
     const fast = Date.now() - live.proc.startedAt <= FAST_FAIL_MS;
     // Never into `--resume` on a delegated CLI: a transcript it doesn't own is what that answer may mean.
     if (mayRetryFlag && fast && WRONG_SESSION_FLAG.test(live.proc.stderr) && (resume || !ctx.delegated)) {
-      return this.oneShot(key, session, cwd, req, ctx, sig, !resume, false, earlier, stalledBefore);
+      return this.oneShot(key, session, cwd, req, ctx, sig, !resume, false, earlier, stalledBefore, track);
     }
     const said = live.proc.stderr.trim().split("\n").slice(-3).join(" ").trim();
     if (/not logged in|\/login/i.test(said)) {
