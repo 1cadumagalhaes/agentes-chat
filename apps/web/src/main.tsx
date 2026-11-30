@@ -221,7 +221,7 @@ const versionWatch = startVersionWatch(
     loaded: loadedEntry(),
     built: loadedBuild(),
     fetchHtml: fetchIndexHtml,
-    onNewer: (html) => void warmBuild(bootFilesOf(html, i18n.resolvedLanguage ?? i18n.language)),
+    onNewer: (html) => void warmBuild(bootFilesOf(html, i18n.resolvedLanguage ?? i18n.language, location.pathname)),
     onStale: () => {
       toasts.show(i18n.t("common.newVersion"), "info", {
         label: i18n.t("common.reload"),

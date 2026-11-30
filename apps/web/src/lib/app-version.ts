@@ -99,10 +99,11 @@ export function createVersionWatch(options: {
 
 /**
  * What a build's index.html loads before its first screen from this server (`/assets/…`): its entry script, the modules
- * and stylesheets it links, and the file of `language`, which its inline script picks from the map the build writes
- * into it (vite-locale-preload.ts).
+ * and stylesheets it links, the file of `language`, which its inline script picks from the map the build writes
+ * into it (vite-locale-preload.ts), and the own files of the page at `path`, which its other inline script
+ * preloads by the address (vite-route-preload.ts).
  */
-export function bootFilesOf(html: string, language?: string | null): string[] {
+export function bootFilesOf(html: string, language?: string | null, path?: string): string[] {
   const files = new Set<string>();
   const add = (url: string | null | undefined) => {
     if (url?.startsWith("/assets/")) files.add(url);
@@ -113,7 +114,27 @@ export function bootFilesOf(html: string, language?: string | null): string[] {
     if (rel === "modulepreload" || rel === "stylesheet") add(/\bhref="([^"]+)"/.exec(tag)?.[1]);
   }
   if (language && /^[\w-]+$/.test(language)) add(new RegExp(`"${language}":"(/assets/[^"]+)"`).exec(html)?.[1]);
+  if (path) for (const file of routeFilesOf(html, path)) add(file);
   return [...files];
+}
+
+/** The files index.html's route map (vite-route-preload.ts) lists for the pages `path` opens; none without a map. */
+function routeFilesOf(html: string, path: string): string[] {
+  const at = html.indexOf('{"files":');
+  if (at < 0) return [];
+  try {
+    const map = JSON.parse(html.slice(at, html.indexOf(";", at))) as {
+      files: string[];
+      pages: Record<string, number[]>;
+      paths: Record<string, string>;
+    };
+    const out: string[] = [];
+    for (const [page, source] of Object.entries(map.paths))
+      if (new RegExp(source).test(path)) for (const i of map.pages[page] ?? []) out.push(map.files[i] ?? "");
+    return out;
+  } catch {
+    return [];
+  }
 }
 
 /** Files of newer builds this page put in the browser's cache, or is putting there now. */

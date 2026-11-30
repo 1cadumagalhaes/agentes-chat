@@ -96,6 +96,30 @@ describe("a newer build's first files, warmed before the reload into it", () => 
     expect(bootFilesOf(built("n1"))).toHaveLength(4);
   });
 
+  test("the own files of the page the window shows, from the build's route map", () => {
+    const map = {
+      files: ["/assets/org-n1.js", "/assets/channel-n1.js", "/assets/channel-n1.css", "https://elsewhere.test/x.js"],
+      pages: { workspace: [0], channel: [1, 2, 3] },
+      paths: { workspace: "^\\/org\\/[^/]+", channel: "^\\/org\\/[^/]+\\/c\\/[^/]+" },
+    };
+    const script = `<script>(() => { const map = ${JSON.stringify(map)}; })();</script>`;
+    const html = built("n1").replace("</body>", `${script}</body>`);
+    expect(bootFilesOf(html, null, "/org/o1/c/c1")).toEqual([
+      "/assets/index-n1.js",
+      "/assets/vendor-n1.js",
+      "/assets/router-n1.js",
+      "/assets/index-n1.css",
+      "/assets/org-n1.js",
+      "/assets/channel-n1.js",
+      "/assets/channel-n1.css",
+    ]);
+    expect(bootFilesOf(html, null, "/org/o1/home")).toContain("/assets/org-n1.js");
+    expect(bootFilesOf(html, null, "/org/o1/home")).not.toContain("/assets/channel-n1.js");
+    expect(bootFilesOf(html, null, "/login")).toHaveLength(4);
+    // A page whose map is missing or broken: its own first files only.
+    expect(bootFilesOf(html.replace('{"files":', '{"files":}'), null, "/org/o1/c/c1")).toHaveLength(4);
+  });
+
   test("every check that finds the newer build hands it over; this page's own never", async () => {
     let html = page("/assets/index-abc.js");
     const newer: string[] = [];
@@ -143,11 +167,7 @@ describe("a newer build's first files, warmed before the reload into it", () => 
     asked.length = 0;
     idles = 0;
     await warmBuild(files, { fetch: fake, idle });
-    expect(asked.map((a) => a.url)).toEqual([
-      "/assets/router-w1.js",
-      "/assets/index-w1.css",
-      "/assets/en-w1.js",
-    ]);
+    expect(asked.map((a) => a.url)).toEqual(["/assets/router-w1.js", "/assets/index-w1.css", "/assets/en-w1.js"]);
     expect(idles).toBe(3);
 
     // All in: a later check fetches nothing. A file the server didn't have is asked again next time.
