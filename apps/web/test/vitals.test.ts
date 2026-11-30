@@ -3,7 +3,15 @@ import { setupDom } from "@agenteschat/ui/testing/dom";
 
 setupDom();
 
-import { firstScreenPainted, webVitalsHost } from "@/lib/vitals";
+import {
+  afterFirstScreen,
+  CONVERSATION_WAIT_MS,
+  errorScreenShown,
+  firstScreenPainted,
+  firstScreenThere,
+  firstScreenWatch,
+  webVitalsHost,
+} from "@/lib/vitals";
 
 /**
  * The web's side of the speed reports (the shared part is tested in packages/client): which platform a page reports
@@ -148,4 +156,117 @@ describe("the web's speed reports", () => {
       Object.assign(globalThis, { requestAnimationFrame: real });
     }
   });
+});
+
+describe("when a page's first screen is there", () => {
+  /** Timers the test runs by hand: what is due, and for when. */
+  const fakeTimers = () => {
+    const due = new Map<number, { run: () => void; ms: number }>();
+    let next = 0;
+    return {
+      due,
+      timers: {
+        setTimeout: ((run: () => void, ms: number) => {
+          next += 1;
+          due.set(next, { run, ms });
+          return next;
+        }) as unknown as typeof setTimeout,
+        clearTimeout: ((id: number) => void due.delete(id)) as unknown as typeof clearTimeout,
+      },
+      fire: () => {
+        for (const [id, t] of [...due]) {
+          due.delete(id);
+          t.run();
+        }
+      },
+    };
+  };
+
+  test("a conversation's first screen is its messages drawn, not the shell", () => {
+    const clock = fakeTimers();
+    let done = 0;
+    const watch = firstScreenWatch(() => done++, CONVERSATION_WAIT_MS, clock.timers);
+    watch.shellShown();
+    watch.pageSettled("/org/$orgId/c/$channelId");
+    expect(done).toBe(0);
+    watch.conversationShown();
+    expect(done).toBe(1);
+    // Once: the cap that waited goes, and later rows or pages change nothing.
+    expect(clock.due.size).toBe(0);
+    watch.conversationShown();
+    watch.pageSettled("/org/$orgId/home");
+    expect(done).toBe(1);
+  });
+
+  test("a DM, a thread and a conversation drawn before the router settled count the same", () => {
+    for (const route of [
+      "/org/$orgId/dm/agent/$agentId",
+      "/org/$orgId/dm/person/$userId",
+      "/org/$orgId/threads/$threadId",
+    ]) {
+      let done = 0;
+      const watch = firstScreenWatch(() => done++, CONVERSATION_WAIT_MS, fakeTimers().timers);
+      watch.shellShown();
+      watch.conversationShown();
+      expect(done).toBe(0);
+      watch.pageSettled(route);
+      expect(done).toBe(1);
+    }
+  });
+
+  test("any other page is there once the router settled on it", () => {
+    let done = 0;
+    const watch = firstScreenWatch(() => done++, CONVERSATION_WAIT_MS, fakeTimers().timers);
+    watch.pageSettled("/login");
+    // Not before the shell rendered.
+    expect(done).toBe(0);
+    watch.shellShown();
+    expect(done).toBe(1);
+  });
+
+  test("a conversation that doesn't come in time never holds the opening: whatever is there, at the wait's end", () => {
+    const clock = fakeTimers();
+    let done = 0;
+    const watch = firstScreenWatch(() => done++, CONVERSATION_WAIT_MS, clock.timers);
+    watch.shellShown();
+    expect([...clock.due.values()].map((t) => t.ms)).toEqual([CONVERSATION_WAIT_MS]);
+    watch.pageSettled("/org/$orgId/c/$channelId");
+    clock.fire();
+    expect(done).toBe(1);
+    watch.conversationShown();
+    expect(done).toBe(1);
+    // A router that never settled (a server still starting) is waited for no longer either.
+    const stuck = fakeTimers();
+    let ended = 0;
+    firstScreenWatch(() => ended++, CONVERSATION_WAIT_MS, stuck.timers).shellShown();
+    stuck.fire();
+    expect(ended).toBe(1);
+  });
+
+  test("the error screen taking the screen ends the watch: nothing is said twice", () => {
+    const clock = fakeTimers();
+    let done = 0;
+    const watch = firstScreenWatch(() => done++, CONVERSATION_WAIT_MS, clock.timers);
+    watch.shellShown();
+    watch.stop();
+    expect(clock.due.size).toBe(0);
+    watch.pageSettled("/login");
+    watch.conversationShown();
+    expect(done).toBe(0);
+  });
+});
+
+// Last: it ends this page's opening for good.
+test("what waits for the page's first screen runs once it is there, at a quiet moment, unless cancelled before", async () => {
+  const ran: string[] = [];
+  afterFirstScreen(() => ran.push("palette"));
+  const cancel = afterFirstScreen(() => ran.push("gone"));
+  await new Promise((r) => setTimeout(r, 350));
+  expect(ran).toEqual([]);
+  cancel();
+  // The error screen took the screen: the opening is over.
+  errorScreenShown();
+  await firstScreenThere;
+  await new Promise((r) => setTimeout(r, 350));
+  expect(ran).toEqual(["palette"]);
 });

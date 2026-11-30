@@ -60,7 +60,7 @@ import { snapshotStore } from "./lib/snapshot-store";
 import { installSounds } from "./lib/sounds";
 import { STORAGE_KEYS, sessionStore } from "./lib/storage";
 import { createToastStore } from "./lib/toast";
-import { startVitals } from "./lib/vitals";
+import { pageSettled, startVitals } from "./lib/vitals";
 import { withWebPushSignOut } from "./lib/web-push";
 import { routeTree } from "./routeTree.gen";
 
@@ -160,8 +160,10 @@ if (earlyMe) void queryClient.prefetchQuery({ ...meQuery(api), queryFn: () => ea
 
 // The last lists and chats saved on this device show at once; everything revalidates as usual.
 // Saved at most every 30 s while things change (each save turns the kept lists into one string on this thread), and
-// in full whenever the tab is hidden or closed.
-const snapshot = createSnapshot(queryClient, snapshotStore, { saveAfterMs: 30_000 });
+// in full whenever the tab is hidden or closed. A conversation opened that the saved copy doesn't hold yet is saved a
+// second after it shows: a reload or the next opening draws it at once, and a save on the way out (`pagehide`) may not
+// land before the page is gone.
+const snapshot = createSnapshot(queryClient, snapshotStore, { saveAfterMs: 30_000, saveNewChatAfterMs: 1_000 });
 snapshot.start();
 // Another of the browser's accounts took this tab (ADR 0183), by the workspace menu or by the address the desktop app
 // opened (`?as=`): what the one before saved or left waiting to send stays behind.
@@ -211,6 +213,8 @@ router.subscribe("onResolved", () => {
     userId: queryClient.getQueryData<Me | null>(keys.me)?.user.id,
   });
 });
+// The first page the router settles on (past its redirects) says what the opening waits for (`pageSettled`).
+router.subscribe("onResolved", () => pageSettled(router.state.matches.at(-1)?.routeId));
 
 // A deploy while this tab is open: say so; the next page change loads the new app, and so does the first moment
 // nothing would be lost and nobody is using the tab. Meanwhile the new app's first files go into the browser's cache

@@ -21,6 +21,7 @@ import { useOrg } from "@/components/org-context";
 import { MyFace } from "@/components/ProfilePhoto";
 import { useDirectory } from "@/hooks/useDirectory";
 import { type ThemePreference, useTheme } from "@/lib/theme";
+import { afterFirstScreen } from "@/lib/vitals";
 import { SETTINGS_SECTIONS } from "@/pages/settings-sections";
 import { isPaletteShortcut } from "./palette";
 
@@ -46,6 +47,11 @@ export function CommandMenu() {
   const [open, setOpen] = useState(false);
   // The wiki only when the palette is open (no request on every page).
   const wiki = useWikiTree(org.id, open);
+  // Its list is made once it opens, or at a quiet moment after the page's first screen is drawn (it then opens with the
+  // list made): never in the opening's own render, where it cost tens of milliseconds for a palette nobody opened.
+  const [listed, setListed] = useState(false);
+  useEffect(() => afterFirstScreen(() => setListed(true)), []);
+  const listing = open || listed;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -67,6 +73,7 @@ export function CommandMenu() {
 
   const goTo = t("palette.goTo");
   const items = useMemo<PaletteItem[]>(() => {
+    if (!listing) return [];
     const orgId = org.id;
     const list: PaletteItem[] = [];
     for (const c of channels.data ?? []) {
@@ -310,6 +317,7 @@ export function CommandMenu() {
       });
     return list;
   }, [
+    listing,
     channels.data,
     wiki.data,
     dir.agents,

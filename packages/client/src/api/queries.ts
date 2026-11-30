@@ -2346,9 +2346,15 @@ export function conversationKept(
 /**
  * Once the lists arrive, loads the unread and most recent conversations while
  * the app is idle, once per organization: opening them is then instant. `whole`: each with what its rows wait for
- * too (`prefetchConversation`), for a screen that holds the conversation until they are in (the phone's).
+ * too (`prefetchConversation`), for a screen that holds the conversation until they are in (the phone's). `after`: not
+ * before it resolves either (the web: its opening's first screen drawn), so these reads never queue on the server ahead
+ * of what the open screen waits for (a built-in database answers one statement at a time).
  */
-export function usePrefetchRecent(orgId: string, count = RECENT_PREFETCH, { whole = false }: { whole?: boolean } = {}) {
+export function usePrefetchRecent(
+  orgId: string,
+  count = RECENT_PREFETCH,
+  { whole = false, after }: { whole?: boolean; after?: Promise<unknown> } = {},
+) {
   const api = useApi();
   const qc = useQueryClient();
   const channels = useChannels(orgId);
@@ -2375,12 +2381,24 @@ export function usePrefetchRecent(orgId: string, count = RECENT_PREFETCH, { whol
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (handle: number) => void;
     };
-    if (idle.requestIdleCallback) {
-      const handle = idle.requestIdleCallback(run, { timeout: 2_000 });
-      return () => idle.cancelIdleCallback?.(handle);
-    }
-    const timer = setTimeout(run, 300);
-    return () => clearTimeout(timer);
+    const whenIdle = () => {
+      if (idle.requestIdleCallback) {
+        const handle = idle.requestIdleCallback(run, { timeout: 2_000 });
+        return () => idle.cancelIdleCallback?.(handle);
+      }
+      const timer = setTimeout(run, 300);
+      return () => clearTimeout(timer);
+    };
+    if (!after) return whenIdle();
+    let gone = false;
+    let stop: (() => void) | null = null;
+    void after.then(() => {
+      if (!gone) stop = whenIdle();
+    });
+    return () => {
+      gone = true;
+      stop?.();
+    };
   }, [ready, orgId, count, whole, api, qc]);
 }
 

@@ -12,7 +12,7 @@ import { useServerBack } from "@/hooks/useServerBack";
 import { onVersionReload, reloadFresh, reloadIfStale, reloadingForNewVersion } from "@/lib/app-version";
 import { inDesktopApp } from "@/lib/desktop";
 import { appVersionText, onReportTaken, reportError, reportTaken, shortErrorId } from "@/lib/error-reports";
-import { firstScreenPainted } from "@/lib/vitals";
+import { errorScreenShown } from "@/lib/vitals";
 
 /**
  * A page that broke, in place of the router's own screen: a short message, a reload, and the code of its report
@@ -36,7 +36,7 @@ export function ErrorScreen({ error }: ErrorComponentProps) {
   useServerBack(unreachable);
   // The sky only while the reload is on its way: a person who stayed (a page asked before leaving) gets the crash back.
   const reloading = useSyncExternalStore(onVersionReload, reloadingForNewVersion);
-  useEffect(firstScreenPainted, []);
+  useEffect(errorScreenShown, []);
   useEffect(() => {
     if (!unreachable) void reloadIfStale();
   }, [unreachable]);

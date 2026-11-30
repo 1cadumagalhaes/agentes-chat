@@ -9,6 +9,7 @@ import {
   type ChoiceQuestion,
   createConversationArtifact,
   getArtifact,
+  sameReadsThroughout,
   updateArtifact,
 } from "./artifacts";
 import { runAuthorityById, UUID } from "./authority";
@@ -745,21 +746,24 @@ export async function messageCards(
   const refs = [...shown.values()];
   const cards = refs.filter((r) => CARD_KINDS.includes(kinds.get(r.id) as (typeof CARD_KINDS)[number]));
   const files = refs.filter((r) => kinds.get(r.id) === "file").slice(0, MAX_PAGE_FILES);
-  const [approvalViews] = await Promise.all([
-    approvalsRead,
-    ...[...cards.slice(0, MAX_PAGE_CARDS), ...files].map(async ({ id, version }) => {
-      try {
-        const a = await getArtifact(deps, { type: "person", userId }, orgId, id, version);
-        if (a.kind === "poll") out.polls.push(await getPoll(deps, userId, orgId, id));
-        if (a.kind === "choices") out.choices.push(await getChoices(deps, userId, orgId, id));
-        if (a.kind === "block") out.blocks.push(await getBlockState(deps, userId, orgId, id, a.shownVersion));
-        out.artifacts.push(a);
-      } catch (err) {
-        // Not readable by this person, or gone: its card loads on its own and says so.
-        if (!(err instanceof NotFoundError || err instanceof ForbiddenError)) throw err;
-      }
-    }),
-  ]);
+  // The files of a page mostly live in its one conversation: whether this person reads there is asked once.
+  const [approvalViews] = await sameReadsThroughout(() =>
+    Promise.all([
+      approvalsRead,
+      ...[...cards.slice(0, MAX_PAGE_CARDS), ...files].map(async ({ id, version }) => {
+        try {
+          const a = await getArtifact(deps, { type: "person", userId }, orgId, id, version);
+          if (a.kind === "poll") out.polls.push(await getPoll(deps, userId, orgId, id));
+          if (a.kind === "choices") out.choices.push(await getChoices(deps, userId, orgId, id));
+          if (a.kind === "block") out.blocks.push(await getBlockState(deps, userId, orgId, id, a.shownVersion));
+          out.artifacts.push(a);
+        } catch (err) {
+          // Not readable by this person, or gone: its card loads on its own and says so.
+          if (!(err instanceof NotFoundError || err instanceof ForbiddenError)) throw err;
+        }
+      }),
+    ]),
+  );
   out.approvals = approvalViews;
   return out;
 }

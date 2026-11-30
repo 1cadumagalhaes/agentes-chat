@@ -49,6 +49,13 @@ export interface SnapshotOptions {
    */
   saveAfterMs?: number;
   /**
+   * How soon a conversation on screen is saved when the saved snapshot doesn't hold it yet (its messages just read, or
+   * its screen just opened), however long `saveAfterMs` is: the next opening, a reload a few seconds later among them,
+   * draws it from the snapshot instead of waiting for the server. Its later changes ride with `saveAfterMs`. Unset: no
+   * sooner save.
+   */
+  saveNewChatAfterMs?: number;
+  /**
    * What a restored query reads again. "all" (the default): every one, as it mounts, whatever its `staleTime` (a change
    * saved right before a reload, or made elsewhere, never sits behind a fresh snapshot). "stale": each keeps when it
    * was fetched, so its `staleTime` decides as it mounts, and the app asks for the rest itself once it is in view
@@ -221,11 +228,15 @@ function trimmed(q: DehydratedState["queries"][number]): DehydratedState["querie
 
 export function createSnapshot(qc: QueryClient, storage: SnapshotStorage, options: SnapshotOptions = {}) {
   const saveAfterMs = options.saveAfterMs ?? SAVE_DELAY_MS;
+  const newChatAfterMs = options.saveNewChatAfterMs;
   const keepAges = options.revalidate === "stale";
   let owner: string | null = null;
-  /** A save waiting for its time, then for a quiet moment (`whenIdle`). */
+  /** A save waiting for its time (due at `dueAt`), then for a quiet moment (`whenIdle`). */
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let dueAt = 0;
   let idle: (() => void) | null = null;
+  /** The conversations whose messages the saved snapshot holds, by their query's hash: as last written or restored. */
+  let held = new Set<string>();
   /** Counts the wipes: a write that was on its way while one ran is taken back. */
   let wipes = 0;
   /**
@@ -278,6 +289,7 @@ export function createSnapshot(qc: QueryClient, storage: SnapshotStorage, option
       }
     }
     written = next;
+    held = new Set(picked.filter((q) => chatPart(q.queryKey)?.part === "messages").map((q) => q.queryHash));
     return `{"v":${SNAPSHOT_VERSION},"savedAt":${Date.now()},"owner":${JSON.stringify(who)},"state":{"mutations":[],"queries":[${parts.join(",")}]}}`;
   };
 
@@ -306,10 +318,32 @@ export function createSnapshot(qc: QueryClient, storage: SnapshotStorage, option
     });
   };
 
+  /** The next save runs at most `ms` from now (one already due sooner, or waiting for a quiet moment, stays). */
+  const saveWithin = (ms: number) => {
+    if (idle) return;
+    const at = Date.now() + ms;
+    if (timer) {
+      if (dueAt <= at) return;
+      clearTimeout(timer);
+    }
+    dueAt = at;
+    timer = setTimeout(due, ms);
+  };
+
+  /** A conversation on screen whose messages the saved snapshot doesn't hold yet: saved soon (`saveNewChatAfterMs`). */
+  const newOnScreen = (q: Query) =>
+    newChatAfterMs !== undefined &&
+    chatPart(q.queryKey)?.part === "messages" &&
+    q.state.status === "success" &&
+    q.state.data != null &&
+    q.isActive() &&
+    !held.has(q.queryHash);
+
   const wipe = async () => {
     owner = null;
     wipes += 1;
     written = new Map();
+    held = new Set();
     restored = new Set();
     cancel();
     await storage.remove().catch(() => {});
@@ -318,6 +352,9 @@ export function createSnapshot(qc: QueryClient, storage: SnapshotStorage, option
   /** Puts a saved snapshot in the cache, synchronously. */
   const put = (snapshot: SavedSnapshot) => {
     owner = snapshot.owner;
+    held = new Set(
+      snapshot.state.queries.filter((q) => chatPart(q.queryKey)?.part === "messages").map((q) => q.queryHash),
+    );
     if (keepAges) {
       // Each query keeps when it was fetched: its `staleTime` decides as it mounts, and `revalidateRestored` reads the
       // rest once the app is in view.
@@ -366,8 +403,8 @@ export function createSnapshot(qc: QueryClient, storage: SnapshotStorage, option
     },
 
     /**
-     * Saves after changes (`saveAfterMs` after the first one, at a quiet moment) and drops the snapshot with its owner.
-     * Returns the stop.
+     * Saves after changes (`saveAfterMs` after the first one, at a quiet moment; `saveNewChatAfterMs` for a conversation
+     * on screen the snapshot doesn't hold yet) and drops the snapshot with its owner. Returns the stop.
      */
     start(): () => void {
       following = true;
@@ -383,13 +420,19 @@ export function createSnapshot(qc: QueryClient, storage: SnapshotStorage, option
           }
         }
         if (event.type === "removed") restored.delete(q.queryHash);
+        // A screen opened on a conversation read before it (a link's hover, the recent ones read ahead): nothing new to
+        // save, but the snapshot may not hold it yet.
+        if (event.type === "observerAdded" && newOnScreen(q)) {
+          dirty = true;
+          return saveWithin(newChatAfterMs as number);
+        }
         // Only new data is worth a save: a request starting, failing or marked stale changes nothing kept.
         if (event.type !== "updated" || (event.action.type !== "success" && event.action.type !== "setState")) return;
         // Fetched from the server (not written into the cache by the app): no longer the snapshot's.
         if (event.action.type === "success" && !event.action.manual) restored.delete(q.queryHash);
         if (!isKept(q.queryKey) && !chatPart(q.queryKey)) return;
         dirty = true;
-        if (!timer && !idle) timer = setTimeout(due, saveAfterMs);
+        saveWithin(newOnScreen(q) ? (newChatAfterMs as number) : saveAfterMs);
       });
       return () => {
         following = false;
