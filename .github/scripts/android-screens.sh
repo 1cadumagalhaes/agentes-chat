@@ -9,6 +9,12 @@ out="$2"
 pkg="$3"
 mkdir -p "$out"
 adb wait-for-device
+until [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
+# A cold emulator is slow for a while after it boots: its launcher answers late and the system asks whether to close
+# it, over whatever is on the screen. Let it settle, and keep such dialogs away from the pictures.
+sleep 25
+adb shell settings put global hide_error_dialogs 1 > /dev/null 2>&1 || true
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
 adb install -r -g "$apk" > "$out/install.txt" 2>&1 || { cat "$out/install.txt"; exit 1; }
 adb shell settings put global window_animation_scale 1
 adb shell settings put global transition_animation_scale 1
@@ -33,6 +39,7 @@ for look in light dark; do
         step=$(printf '%s\n' "$steps" | sed -n "${seen}p")
         if [ "$step" = done ]; then break; fi
         case "$step" in f-*) ;; *) sleep 1.5 ;; esac
+        adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
         adb exec-out screencap -p > "$out/$label-$(printf '%02d' "$seen")-$step.png"
       else
         sleep 0.2
@@ -43,6 +50,8 @@ for look in light dark; do
         fi
       fi
     done
+    # What the app and the system said during the walk (warnings and errors, and the app's own lines).
+    adb logcat -d -v brief '*:W' ReactNativeJS:V > "$out/$label-log.txt" 2>&1 || true
   done
 done
 adb logcat -d -s ReactNativeJS:V > "$out/js-log.txt" 2>&1 || true
