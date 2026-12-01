@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef } from "react";
-import { type LayoutChangeEvent, StyleSheet, View } from "react-native";
+import { type LayoutChangeEvent, Platform, StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   type SharedValue,
@@ -14,6 +14,8 @@ import { Icon } from "./Icon";
 import { reorderTarget, shiftOf } from "./reorder";
 import { GROUPED_ROW } from "./rhythm";
 import { motion, useTheme } from "./theme";
+
+const ANDROID = Platform.OS === "android";
 
 interface Drag {
   from: SharedValue<number>;
@@ -115,7 +117,11 @@ function ReorderRow({
   disabled: boolean;
   label: string;
   onDrop: (from: number, to: number) => void;
-  /** The hairline above it, as a grouped list's rows have, from where the words start. */
+  /**
+   * The hairline above it, as a grouped list's rows have, from where the words start. iOS only: Material 3's lists draw
+   * none, and the rows stay in their group's one container (a held row moves past the others, so a container per row
+   * would show the wrong corners mid-drag).
+   */
   divider: boolean;
   children: ReactNode;
 }) {
@@ -166,7 +172,7 @@ function ReorderRow({
   });
   return (
     <Animated.View onLayout={onLayout} style={[style, { backgroundColor: colors.raised }]}>
-      {divider ? <View style={[styles.divider, { backgroundColor: colors.separator }]} /> : null}
+      {divider && !ANDROID ? <View style={[styles.divider, { backgroundColor: colors.separator }]} /> : null}
       <View style={styles.row}>
         <View style={styles.grow}>{children}</View>
         {handle ? (

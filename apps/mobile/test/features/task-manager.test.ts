@@ -263,9 +263,12 @@ describe("by how each stands (direction A)", () => {
     // Steps as rows of a group, the last few and the rest in place.
     expect(page).toContain("taskStepLines(run.data, live)");
     expect(page).toContain('t("mobile.taskManager.allSteps", { count: lines.length })');
-    // "Parar tarefa": a centred red row alone in its group, asked first, its note under it.
+    // "Stop task": a centred red row alone in its group, asked first, its note under it. On Android it is a list item
+    // at the start led by the stop glyph (iOS draws no glyph beside a centred row's words).
     expect(page).toContain("const ask = () => askToStop(t, task, title, name, stop);");
-    expect(page).toContain('<GroupedRow label={t("taskManager.actions.stopTask")} danger centered onPress={stop} />');
+    expect(page).toContain(
+      '<GroupedRow label={t("taskManager.actions.stopTask")} danger centered icon="stop" onPress={stop} />',
+    );
     expect(page).toContain("{stopNote ? <GroupedFooter>{stopNote}</GroupedFooter> : null}");
     // Its computer's line opens from here.
     expect(page).toContain("onPress={() => openQueue(line)}");

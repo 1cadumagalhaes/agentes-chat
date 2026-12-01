@@ -25,7 +25,18 @@ export const TOOL_H = 32;
 export const TOUCH_OF: Readonly<Record<OS, number>> = { ios: 44, android: 48 };
 /** The running system's `TOUCH_OF`. */
 export const TOUCH = TOUCH_OF[Platform.OS === "android" ? "android" : "ios"];
-export const GROUPED_ROW = { minHeight: 52, padX: 16, padY: 10, tallPadY: (52 - 22) / 2, lead: 36 } as const;
+/**
+ * A grouped row's measures, per system: iOS's as above. Android's is Material 3's list item: 56 tall with one line, 16
+ * at the sides and 10 above and below, whatever leads it in the 40 column of the list's avatar, and a label that wraps
+ * starting where a one-line row's sits, its 24 line centred in 56 ((56 - 24) / 2). Screens that build a row of their
+ * own on these (a field, an editor's row) follow on each system.
+ */
+export const GROUPED_ROW_OF = {
+  ios: { minHeight: 52, padX: 16, padY: 10, tallPadY: (52 - 22) / 2, lead: 36 },
+  android: { minHeight: 56, padX: 16, padY: 10, tallPadY: (56 - 24) / 2, lead: 40 },
+} as const;
+/** The running system's `GROUPED_ROW_OF`. */
+export const GROUPED_ROW = GROUPED_ROW_OF[Platform.OS === "android" ? "android" : "ios"];
 
 /**
  * A sheet's content sits as far from its sides as a screen's (every sheet: the ones a screen opens, their steps and the

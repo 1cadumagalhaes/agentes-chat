@@ -29,7 +29,8 @@ export function Toggle({ value, onChange, label }: ToggleProps) {
   return (
     <Pressable
       onPress={() => {
-        haptics.selection();
+        // The switch's own feel where it lands: Android's on or off, iOS's selection tick.
+        haptics.toggle(!value);
         onChange(!value);
       }}
       accessibilityRole="switch"

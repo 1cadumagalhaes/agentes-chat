@@ -12,6 +12,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { SheetLists } from "./Grouped";
 import { hintBack } from "./hints";
 import { sheetColors } from "./palette";
 import { SHEET_GAP, SHEET_X } from "./rhythm";
@@ -64,7 +65,7 @@ export interface SheetProps {
  * Material bottom sheet), on the sheet's solid gray. The system draws it, its grabber and corners, dims the screen,
  * drags it, and lifts it over the keyboard; by default it takes its content's height, up to the screen's. A sheet
  * presented while another is up stacks over it, as the system's sheets do. Its content is on the sheet's colors
- * (`sheetColors`) and scrolls.
+ * (`sheetColors`) and scrolls; on Android the lists in it lie flat on the sheet from edge to edge (`SheetLists`).
  */
 export function Sheet({ open, onClose, children, onGone, header, detents }: SheetProps) {
   const ref = useRef<TrueSheet>(null);
@@ -99,7 +100,7 @@ export function Sheet({ open, onClose, children, onGone, header, detents }: Shee
           showsVerticalScrollIndicator={false}
           contentContainerStyle={body}
         >
-          {children}
+          <SheetLists inset={SHEET_X}>{children}</SheetLists>
         </ScrollView>
       </SheetContent>
     </TrueSheet>

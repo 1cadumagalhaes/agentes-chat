@@ -116,6 +116,24 @@ describe("the system's conventions, kept in the kit", () => {
     expect(swipe).toContain("if (!felt) haptics.light();");
   });
 
+  test("on Android a swipe ticks once as it crosses the line that acts: the system's segment tick, never a plain tap", () => {
+    const swipe = src("src/ui/SwipeRow.tsx");
+    const behind = swipe.slice(swipe.indexOf("function Behind("), swipe.indexOf("/** The action's color under"));
+    expect(behind).toMatch(
+      /if \(pulled >= ACT_AT && !armed\.value\) \{\s*armed\.value = true;\s*scheduleOnRN\(haptics\.selection\);\s*\} else if \(pulled < ACT_AT\) armed\.value = false;/,
+    );
+    // A plain tap plays nothing on Android, so the line would pass unfelt.
+    expect(behind).not.toContain("haptics.light");
+  });
+
+  test("a switch's row is felt as the switch: where it lands on Android, the selection tick on iOS", () => {
+    const grouped = src("src/ui/Grouped.tsx");
+    expect(grouped).toMatch(
+      /if \(toggle !== undefined\) haptics\.toggle\(!toggle\);\s*else haptics\.selection\(\);\s*onPress\(\);/,
+    );
+    expect(src("src/ui/Toggle.tsx")).toMatch(/haptics\.toggle\(!value\);\s*onChange\(!value\);/);
+  });
+
   test("a choice ticks as it is made; the one already chosen gives nothing", () => {
     // On iOS: Android's lists give a pick no vibration (Material's list items have none).
     expect(src("src/ui/Grouped.tsx")).toContain("(toggle !== undefined || (checked === false && !ANDROID)) && onPress");

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { countStyle, weights } from "../src/ui/type-scale";
 
 const src = (path: string) => readFileSync(join(import.meta.dir, "../src", path), "utf8");
 /** A function's text, from its signature to the next top-level declaration. */
@@ -28,6 +29,9 @@ describe("the kit's controls on Android are Material 3's", () => {
     // The whole row is the switch: Material's 56 one-line row, rippling.
     expect(toggle).toContain("android_ripple={rippleOf(colors.ripple)}");
     expect(toggle).toMatch(/androidRow: \{[^}]*minHeight: 56,[^}]*paddingHorizontal: 16,/);
+    // Flipped, it plays the system's switch feedback for where it lands (Android's on or off; iOS's selection tick).
+    expect(toggle).toMatch(/haptics\.toggle\(!value\);\s*onChange\(!value\);/);
+    expect(toggle).not.toContain("haptics.selection()");
     // iOS keeps its own 46×28 switch.
     const round = body(toggle, "function RoundSwitch(", "\n/**");
     expect(round).toContain("width: 46,");
@@ -83,6 +87,15 @@ describe("the kit's controls on Android are Material 3's", () => {
     expect(badge).toContain("lineHeight: 16,");
     expect(badge).toContain("letterSpacing: 0.5,");
     expect(count).toContain("<View style={[MATERIAL_BADGE.box, { backgroundColor: fill ?? colors.danger }]}>");
+  });
+
+  test("a count's figures are medium on Android, where the type has no semibold; iOS keeps semibold", () => {
+    const count = src("ui/Count.tsx");
+    expect(count).toContain('import { os } from "./Text";');
+    expect(count).toContain(": countStyle(size, weight, os);");
+    expect(countStyle(14, undefined, "android").fontWeight).toBe(weights.medium);
+    expect(countStyle(14, undefined, "ios").fontWeight).toBe(weights.semibold);
+    expect(countStyle(14, weights.medium, "android").fontWeight).toBe(weights.medium);
   });
 
   test("the search field is Material's search bar: 56, full corners, 24dp icons 16 in, the tonal step, no Cancelar", () => {

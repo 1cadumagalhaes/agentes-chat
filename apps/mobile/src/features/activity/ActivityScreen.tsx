@@ -279,6 +279,8 @@ export function ActivityScreen() {
   );
 }
 
+const ANDROID = Platform.OS === "android";
+
 /**
  * The filters' button in the bar: Material's filter mark on Android (the bulleted list read as "show as a list"), the
  * list's own glyph where iOS draws it in a pane (its bar's button is the system's symbol).
@@ -388,7 +390,8 @@ function WaitingRow({ item: n, divider }: { item: AppNotification; divider: bool
           <UsageLimitActions n={n} />
         </View>
       ) : null}
-      {divider ? <View style={[styles.divider, { backgroundColor: c.separator }]} /> : null}
+      {/* The list's hairline on iOS; Material's full-width lists draw none (as `ListRow`). */}
+      {divider && !ANDROID ? <View style={[styles.divider, { backgroundColor: c.separator }]} /> : null}
     </View>
   );
 }
@@ -739,7 +742,8 @@ const ActivityRow = memo(function ActivityRow({
           <UsageLimitActions n={n} />
         </View>
       ) : null}
-      {divider ? <View style={[styles.divider, { backgroundColor: c.separator }]} /> : null}
+      {/* The list's hairline on iOS; Material's full-width lists draw none (as `ListRow`). */}
+      {divider && !ANDROID ? <View style={[styles.divider, { backgroundColor: c.separator }]} /> : null}
     </View>
   );
 });

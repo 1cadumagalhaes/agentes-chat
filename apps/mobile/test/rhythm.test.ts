@@ -4,9 +4,8 @@ import { join, relative } from "node:path";
 // React Native as the tests run it (iOS), mocked before the rhythm loads: `TOUCH` is the running system's.
 import "./app-state";
 
-const { CARD_PAD, GROUPED_ROW, SCREEN_X, SHEET_BAR, SHEET_GAP, SHEET_X, TOOL_H, TOUCH, TOUCH_OF } = await import(
-  "../src/ui/rhythm"
-);
+const { CARD_PAD, GROUPED_ROW, GROUPED_ROW_OF, SCREEN_X, SHEET_BAR, SHEET_GAP, SHEET_X, TOOL_H, TOUCH, TOUCH_OF } =
+  await import("../src/ui/rhythm");
 
 const SRC = join(import.meta.dir, "../src");
 const source = (file: string) => readFileSync(new URL(`../src/ui/${file}`, import.meta.url), "utf8");
@@ -29,6 +28,13 @@ test("the phone's page rhythm: sides 16, cards 16 inside, a toolbar's controls 3
   // A wrapping row's label starts where a one-line row's does: its 22-point line centred in 52. Whatever leads a row
   // sits in one 36-point column.
   expect(GROUPED_ROW).toEqual({ minHeight: 52, padX: 16, padY: 10, tallPadY: 15, lead: 36 });
+  // Android's is Material 3's list item: 56 with one line, the 40 column of the list's avatar, a wrapping label's 24
+  // line centred in 56. The running system's is picked as `TOUCH` is.
+  expect(GROUPED_ROW_OF.android).toEqual({ minHeight: 56, padX: 16, padY: 10, tallPadY: 16, lead: 40 });
+  expect(GROUPED_ROW_OF.ios).toEqual(GROUPED_ROW);
+  expect(source("rhythm.ts")).toContain(
+    'export const GROUPED_ROW = GROUPED_ROW_OF[Platform.OS === "android" ? "android" : "ios"];',
+  );
 });
 
 test("every sheet's body has one rhythm: a screen's sides, 12 between its blocks, the bar 50 tall 14 under the top", () => {

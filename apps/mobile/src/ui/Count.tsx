@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Platform, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
+import { os } from "./Text";
 import { useTheme } from "./theme";
 import { CHROME_MAX_SCALE, countBadge, countStyle, type Weight, weights } from "./type-scale";
 
@@ -63,10 +64,10 @@ const MATERIAL_BADGE = {
 };
 
 /**
- * Every counter in the app: the system font, semibold, tabular figures (badges, section counts); a badge on Android is
- * Material's (`MATERIAL_BADGE`). Doto only for the rare hero number (`hero`). When the number changes it rolls: the old
- * figures leave upward and the new ones arrive from below on a spring, so a change reads as a change (never with
- * reduced motion, nor on mount).
+ * Every counter in the app: the system font, semibold (medium on Android, whose type has no semibold), tabular figures
+ * (badges, section counts); a badge on Android is Material's (`MATERIAL_BADGE`). Doto only for the rare hero number
+ * (`hero`). When the number changes it rolls: the old figures leave upward and the new ones arrive from below on a
+ * spring, so a change reads as a change (never with reduced motion, nor on mount).
  */
 export function Count({ value, size = 14, inverted = false, color, fill, max, hero = false, weight }: CountProps) {
   const { colors, fonts, motion, reducedMotion } = useTheme();
@@ -103,7 +104,7 @@ export function Count({ value, size = 14, inverted = false, color, fill, max, he
   }));
   const face = hero
     ? { fontFamily: fonts.dot, fontSize: size, lineHeight: Math.round(size * 1.2) }
-    : countStyle(size, weight);
+    : countStyle(size, weight, os);
   if (inverted && ANDROID) {
     return (
       <View style={[MATERIAL_BADGE.box, { backgroundColor: fill ?? colors.danger }]}>

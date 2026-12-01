@@ -118,7 +118,7 @@ export function SwipeRow({ left, right, children }: { left?: Side; right?: Side;
       {...(renderLeft ? { renderLeftActions: renderLeft } : {})}
       {...(renderRight ? { renderRightActions: renderRight } : {})}
       // Android: let go past the line (or flung), the row would open: it does the side's action and settles back
-      // instead, its tap already felt at the line (`Behind`).
+      // instead, its tick already felt at the line (`Behind`).
       {...(ANDROID
         ? {
             onSwipeableWillOpen: (direction: SwipeDirection) =>
@@ -173,8 +173,9 @@ function Reach({ drag, reach, toward }: { drag: SharedValue<number>; reach: Shar
 
 /**
  * Android: what a swipe uncovers, Material's way. The action's color under the whole row and its icon 16 in from the
- * edge the row leaves, growing in as the row nears the line; a tap the first time in a swipe the finger crosses it (a
- * second only after it came back under).
+ * edge the row leaves, growing in as the row nears the line; a tick the first time in a swipe the finger crosses it (a
+ * second only after it came back under). The tick is the system's segment tick (`haptics.selection`), the nearest it
+ * has to a threshold crossed; a phone without it feels nothing, as Android asks, never a plain tap in its place.
  */
 function Behind({
   action,
@@ -193,7 +194,7 @@ function Behind({
     (pulled) => {
       if (pulled >= ACT_AT && !armed.value) {
         armed.value = true;
-        scheduleOnRN(haptics.light);
+        scheduleOnRN(haptics.selection);
       } else if (pulled < ACT_AT) armed.value = false;
     },
   );
