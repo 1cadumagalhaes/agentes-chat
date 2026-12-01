@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { variantMetrics } from "../../src/ui/type-scale";
 
 const src = (path: string) => readFileSync(join(import.meta.dir, "../../src", path), "utf8");
 
@@ -100,10 +101,22 @@ test("one frame for every card in a message: the bubble's fill with no outline i
 });
 
 test("one hierarchy for the words of every card in a message", () => {
-  const text = src("ui/Text.tsx");
-  // A step under the message's words (17): the title 15 semibold, what it is 13 semibold over it.
-  expect(text).toContain('cardTitle: ["subhead", weights.semibold],');
-  expect(text).toContain('cardKind: ["footnote", weights.semibold],');
+  // A step under the message's words (17): the title 15 semibold, what it is 13 semibold over it; on Android Material
+  // 3's title small (14/20 medium) over label medium (12/16 medium).
+  expect(variantMetrics("ios", "cardTitle")).toEqual({ fontSize: 15, lineHeight: 20, fontWeight: "600" });
+  expect(variantMetrics("ios", "cardKind")).toEqual({ fontSize: 13, lineHeight: 18, fontWeight: "600" });
+  expect(variantMetrics("android", "cardTitle")).toEqual({
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "500",
+    letterSpacing: 0.1,
+  });
+  expect(variantMetrics("android", "cardKind")).toEqual({
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: "500",
+    letterSpacing: 0.5,
+  });
   const titled = [
     "features/chat/WorkLine.tsx",
     "features/chat/asks.tsx",
