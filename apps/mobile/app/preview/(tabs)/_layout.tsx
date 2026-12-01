@@ -28,7 +28,7 @@ const SYSTEM = [
 interface Step {
   name: string;
   ms: number;
-  run?: (bar: DockRemote | null) => void;
+  run?: (bar: DockRemote | null, stir: () => void) => void;
 }
 
 /** A slow change, looked at in frames: `count` moments `every` ms apart. */
@@ -46,6 +46,16 @@ const TOURS: Record<string, { slow?: number; steps: Step[] }> = {
     steps: [
       { name: "closed", ms: 3200 },
       { name: "open", ms: 3200, run: (bar) => bar?.press() },
+      { name: "closed-once", ms: 2800, run: (bar) => bar?.dismiss() },
+      // Opened again while React draws the bar once more mid-way (a count changing), as happens in the app.
+      {
+        name: "open-stirred",
+        ms: 3200,
+        run: (bar, stir) => {
+          bar?.press();
+          for (const ms of [60, 140, 220, 320]) setTimeout(stir, ms);
+        },
+      },
       { name: "hold-drive", ms: 2800, run: (bar) => bar?.hold(1) },
       { name: "hold-connectors", ms: 2800, run: (bar) => bar?.hold(4) },
       {
@@ -75,6 +85,16 @@ const TOURS: Record<string, { slow?: number; steps: Step[] }> = {
     steps: [
       { name: "closed", ms: 3200 },
       { name: "open", ms: 3600, run: (bar) => bar?.press() },
+      { name: "closed-again", ms: 3000, run: (bar) => bar?.dismiss() },
+      // Opened again while React draws the bar once more mid-way (a count changing), as happens in the app.
+      {
+        name: "open-stirred",
+        ms: 3600,
+        run: (bar, stir) => {
+          bar?.press();
+          for (const ms of [60, 140, 220, 320]) setTimeout(stir, ms);
+        },
+      },
       { name: "done", ms: 0 },
     ],
   },
@@ -132,7 +152,8 @@ function Preview() {
   const [laid, setLaid] = useState("");
   const foot = useMemo(() => ({ node: null, height: dockRoom(safe.bottom, false), own: true }), [safe.bottom]);
   const content = useMemo(() => ({ backgroundColor: colors.bg }), [colors.bg]);
-  const counts = useMemo(() => ({ chats: 3, activity: 2 }), []);
+  const [stirred, setStirred] = useState(0);
+  const counts = useMemo(() => ({ chats: 3 + stirred, activity: 2 }), [stirred]);
 
   useEffect(() => {
     if (!tour) return;
@@ -141,7 +162,7 @@ function Preview() {
     for (const next of tour.steps) {
       timers.push(
         setTimeout(() => {
-          next.run?.(remote.current);
+          next.run?.(remote.current, () => setStirred((n) => n + 1));
           setStep(next.name);
           logPerf("previewStep", next.name);
         }, at),
