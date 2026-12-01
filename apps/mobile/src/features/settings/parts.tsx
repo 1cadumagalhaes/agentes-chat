@@ -37,11 +37,8 @@ import { useSplitGuard } from "../shared/SplitPanes";
 const COPIED_MS = 1800;
 /** Between a focused field and the keyboard when the page scrolls it into view. */
 const FIELD_CLEARANCE = 24;
-/**
- * Android 13 and later confirm a copy themselves (what was copied, at the screen's foot): a toast of ours would say it
- * twice. The row's own "Copiado" stays on every system.
- */
-const SYSTEM_SAYS_COPIED = Platform.OS === "android" && typeof Platform.Version === "number" && Platform.Version >= 33;
+
+const ANDROID = Platform.OS === "android";
 
 /**
  * A settings screen: the native bar (back, the title, a line under it, a word that saves on the right) over the
@@ -66,7 +63,10 @@ interface SettingsPageProps {
   right?: ReactNode;
   /** The bar's buttons as the system's own (Convites' "+", a "…" menu): `PushedHeader`'s `actions`. */
   actions?: HeaderAction[];
-  /** The action's word is saving: a spinner in its place, the page locked under it. */
+  /**
+   * The action's word is saving, the page locked under it: on Android the word's button keeps its place, with its own
+   * spinner; on iOS, and on a page with no word, a spinner in the word's place.
+   */
   busy?: boolean;
   /** The page's form is sending: its controls are off, the page still scrolls. */
   locked?: boolean;
@@ -158,15 +158,17 @@ function CompactPage({
         subtitle={subtitle}
         solid={false}
         grouped
-        {...(busy
-          ? { right: <ActivityIndicator color={c.muted} /> }
-          : action
-            ? { action }
-            : actions
-              ? { actions }
-              : right
-                ? { right }
-                : {})}
+        {...(busy && action && ANDROID
+          ? { action: { ...action, busy: true } }
+          : busy
+            ? { right: <ActivityIndicator color={c.muted} /> }
+            : action
+              ? { action }
+              : actions
+                ? { actions }
+                : right
+                  ? { right }
+                  : {})}
       />
       <KeyboardAwareScrollView
         style={styles.fill}
@@ -194,7 +196,9 @@ function CompactPage({
           offset={{ opened: insets.bottom - toolbarRoom }}
           onLayout={(e) => setDockHeight(e.nativeEvent.layout.height)}
         >
-          <BottomBar bottom={insets.bottom}>{bottom}</BottomBar>
+          <BottomBar bottom={insets.bottom} ridesKeyboard>
+            {bottom}
+          </BottomBar>
         </KeyboardStickyView>
       ) : (
         <NavBarScrim color={c.grouped} />
@@ -385,9 +389,19 @@ export function TerminalFallback({ command, label }: { command: string | null; l
 
 /**
  * A terminal command (or anything to paste), in mono (it is code), and Copiar under it; `copiedTitle`: the toast
- * ("Comando copiado. Cole no Terminal…" by default), which Android 13 and later go without (`SYSTEM_SAYS_COPIED`).
+ * ("Comando copiado. Cole no Terminal…" by default), which `copyText` shows only where the system doesn't confirm a copy
+ * itself (Android 13 and later do). `sensitive`: a token or a secret, kept out of Android's preview of the copy and out
+ * of the keyboard's clipboard suggestions.
  */
-export function CommandBlock({ command, copiedTitle }: { command: string; copiedTitle?: string }) {
+export function CommandBlock({
+  command,
+  copiedTitle,
+  sensitive = false,
+}: {
+  command: string;
+  copiedTitle?: string;
+  sensitive?: boolean;
+}) {
   const { t } = useTranslation();
   const c = useColors();
   const toast = useToast();
@@ -408,11 +422,13 @@ export function CommandBlock({ command, copiedTitle }: { command: string; copied
         icon={copied ? "check" : "copy"}
         label={copied ? t("common.copied") : t("common.copy")}
         onPress={() =>
-          void copyText(command).then((ok) => {
+          void copyText(command, {
+            sensitive,
+            confirm: () => toast({ title: copiedTitle ?? t("machines.commandCopied"), icon: "copy" }),
+          }).then((ok) => {
             if (!ok) return;
             successHaptic();
             setCopied(true);
-            if (!SYSTEM_SAYS_COPIED) toast({ title: copiedTitle ?? t("machines.commandCopied"), icon: "copy" });
           })
         }
       />

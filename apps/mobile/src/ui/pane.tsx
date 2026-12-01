@@ -17,7 +17,7 @@ import { SafeAreaProvider, useSafeAreaFrame, useSafeAreaInsets } from "react-nat
 import { Button } from "./Button";
 import { BAR_SUBTITLE, BAR_TITLE, useScrollFade } from "./cover";
 import { Glass } from "./Glass";
-import type { HeaderAction } from "./headerActions";
+import { BarMenu, type HeaderAction, type HeaderMenuItem, type SFSymbolName } from "./headerActions";
 import { IconButton } from "./IconButton";
 import type { IconName } from "./icons.data";
 import { HeaderSlot, type HeaderSlotStore, useHeaderSlot } from "./navigation";
@@ -48,6 +48,8 @@ interface PaneWord {
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  /** Android: what it does is under way (a save): its button keeps its place with its own spinner and takes no press. */
+  busy?: boolean;
 }
 
 /** What a screen in a pane asks its bar to show, as it would set a navigation bar's options. */
@@ -67,7 +69,8 @@ export interface PaneHeaderSpec {
   lead?: ReactNode;
   /**
    * Buttons at the bar's end, our icon buttons on every platform (in one glass capsule on iOS, side by side on
-   * Android's app bar): a `menu` calls `onPress`, which lists the same choices in the app's sheet.
+   * Android's app bar). A `menu` on Android is Material 3's menu from the button itself (`BarMenu`), as the native bar's
+   * is; on iOS it calls `onPress`, which lists the same choices in the app's sheet.
    */
   actions?: HeaderAction[] | undefined;
   /** A word at the bar's end that saves, our small primary button. */
@@ -93,13 +96,19 @@ export interface PaneScroll {
   to: number;
 }
 
-/** A button of the bar, as the pane draws it: its press always reaches the screen's latest handler. */
+/** A button of the bar, as the pane draws it: its press and its menu's picks always reach the screen's latest handlers. */
 export interface BarButton {
   key: string;
   icon: IconName;
+  /** The matching SF Symbol, which the menu's description carries (`BarMenu`). */
+  sf: SFSymbolName;
   label: string;
   disabled: boolean;
+  /** The choices of a button with a menu, as the bar shows them (Android opens them from the button). */
+  menu?: Omit<HeaderMenuItem, "onPress">[] | undefined;
   onPress: () => void;
+  /** A choice of its menu picked, by its place in the menu. */
+  pick: (index: number) => void;
 }
 
 /** The bar as the pane draws it: plain values, the screen's own views in slots (redrawn alone as they change). */
@@ -115,7 +124,7 @@ export interface PaneBarState {
   lead: HeaderSlotStore | null;
   actions: BarButton[];
   leftActions: BarButton[];
-  word: { label: string; disabled: boolean; onPress: () => void } | null;
+  word: { label: string; disabled: boolean; busy: boolean; onPress: () => void } | null;
   scroll: PaneScroll | null;
 }
 
@@ -253,15 +262,23 @@ function PaneBarHost({ bar, top, width, over }: { bar: PaneBarStore; top: number
   return ANDROID ? <MaterialPaneBar state={state} top={top} /> : <PaneBar state={state} top={top} width={width} />;
 }
 
-type Described = Pick<BarButton, "key" | "icon" | "label" | "disabled">;
+type Described = Pick<BarButton, "key" | "icon" | "sf" | "label" | "disabled" | "menu">;
 
-/** Only what the bar shows of a button: its press goes through the latest handlers. */
+/** Only what the bar shows of a button and its menu: its press and its picks go through the latest handlers. */
 const describe = (list: HeaderAction[] | undefined): Described[] =>
-  (list ?? []).map(({ icon, label, disabled }) => ({
+  (list ?? []).map(({ icon, sf, label, disabled, menu }) => ({
     key: `${icon}:${label}`,
     icon,
+    sf,
     label,
     disabled: disabled ?? false,
+    menu: menu?.map(({ label: l, icon: i, sf: s, destructive, checked }) => ({
+      label: l,
+      icon: i,
+      sf: s,
+      destructive,
+      checked,
+    })),
   }));
 
 /**
@@ -294,7 +311,9 @@ export function usePaneHeader(spec: PaneHeaderSpec) {
     views: [titleView !== null, left != null, right != null, lead != null],
     actions: describe(spec.actions),
     leftActions: describe(spec.leftActions),
-    word: spec.word ? { label: spec.word.label, disabled: spec.word.disabled ?? false } : null,
+    word: spec.word
+      ? { label: spec.word.label, disabled: spec.word.disabled ?? false, busy: spec.word.busy ?? false }
+      : null,
   });
   const state = useMemo<PaneBarState>(() => {
     const p = JSON.parse(plain) as {
@@ -306,7 +325,7 @@ export function usePaneHeader(spec: PaneHeaderSpec) {
       views: [boolean, boolean, boolean, boolean];
       actions: Described[];
       leftActions: Described[];
-      word: { label: string; disabled: boolean } | null;
+      word: { label: string; disabled: boolean; busy: boolean } | null;
     };
     const [hasTitle, hasLeft, hasRight, hasLead] = p.views;
     return {
@@ -319,8 +338,16 @@ export function usePaneHeader(spec: PaneHeaderSpec) {
       left: hasLeft ? leftSlot : null,
       right: hasRight ? rightSlot : null,
       lead: hasLead ? leadSlot : null,
-      actions: p.actions.map((a, i) => ({ ...a, onPress: () => latest.current.actions?.[i]?.onPress() })),
-      leftActions: p.leftActions.map((a, i) => ({ ...a, onPress: () => latest.current.leftActions?.[i]?.onPress() })),
+      actions: p.actions.map((a, i) => ({
+        ...a,
+        onPress: () => latest.current.actions?.[i]?.onPress(),
+        pick: (j: number) => latest.current.actions?.[i]?.menu?.[j]?.onPress(),
+      })),
+      leftActions: p.leftActions.map((a, i) => ({
+        ...a,
+        onPress: () => latest.current.leftActions?.[i]?.onPress(),
+        pick: (j: number) => latest.current.leftActions?.[i]?.menu?.[j]?.onPress(),
+      })),
       word: p.word ? { ...p.word, onPress: () => latest.current.word?.onPress() } : null,
       scroll: scrollY ? { y: scrollY, from: scrollFrom, to: scrollTo } : null,
     };
@@ -417,7 +444,7 @@ function PaneBar({ state, top, width }: { state: PaneBarState; top: number; widt
             ) : null}
             {state.word ? (
               <Button
-                size="sm"
+                size="bar"
                 variant="primary"
                 label={state.word.label}
                 disabled={state.word.disabled}
@@ -435,9 +462,10 @@ function PaneBar({ state, top, width }: { state: PaneBarState; top: number; widt
  * The pane's bar on Android: Material 3's small app bar (`MATERIAL_PANE_BAR`), 64 tall. Whatever the screen puts at
  * its start (a back button 4 from the edge, a view of its own at the 16-point keyline), then its title at the start,
  * in Title Large over its line in Label Medium (16 from the edge, 56 after a back button), then its icon buttons side
- * by side with no container, the last 4 from the edge, and the word that saves after them, its end where the glyphs'
- * is. Clear over the screen it takes the bars' tone as the list scrolls under it (`PaneBackdrop`); above the screen it
- * is the screen's tone. Its empty parts let touches through to the screen under a clear bar.
+ * by side with no container (a menu opening from its button), the last 4 from the edge, and the word that saves after
+ * them, its end where the glyphs' is (while it saves, the same button with its own spinner). Clear over the screen it
+ * takes the bars' tone as the list scrolls under it (`PaneBackdrop`); above the screen it is the screen's tone. Its
+ * empty parts let touches through to the screen under a clear bar.
  */
 function MaterialPaneBar({ state, top }: { state: PaneBarState; top: number }) {
   const { colors } = useTheme();
@@ -494,10 +522,11 @@ function MaterialPaneBar({ state, top }: { state: PaneBarState; top: number }) {
             {state.word ? (
               <View style={styles.materialWord}>
                 <Button
-                  size="sm"
+                  size="bar"
                   variant="primary"
                   label={state.word.label}
                   disabled={state.word.disabled}
+                  loading={state.word.busy}
                   onPress={state.word.onPress}
                 />
               </View>
@@ -509,14 +538,26 @@ function MaterialPaneBar({ state, top }: { state: PaneBarState; top: number }) {
   );
 }
 
-/** The bar's buttons in one capsule, the screen's own view first (`lead`). */
+/**
+ * The bar's buttons in one capsule, the screen's own view first (`lead`). On Android a button with a menu opens
+ * Material 3's menu from itself (`BarMenu`), as the native bar's does; every other button, and every button on iOS,
+ * calls its `onPress` (a menu's there lists the same choices in the app's sheet).
+ */
 function PaneButtons({ buttons, lead = null }: { buttons: BarButton[]; lead?: HeaderSlotStore | null }) {
   return (
     <PaneCapsule>
       {lead ? <HeaderSlot slot={lead} /> : null}
-      {buttons.map((b) => (
-        <IconButton key={b.key} icon={b.icon} label={b.label} disabled={b.disabled} onPress={b.onPress} />
-      ))}
+      {buttons.map((b) =>
+        ANDROID && b.menu ? (
+          <BarMenu
+            key={b.key}
+            action={{ icon: b.icon, sf: b.sf, label: b.label, disabled: b.disabled, menu: b.menu }}
+            onPick={b.pick}
+          />
+        ) : (
+          <IconButton key={b.key} icon={b.icon} label={b.label} disabled={b.disabled} onPress={b.onPress} />
+        ),
+      )}
     </PaneCapsule>
   );
 }

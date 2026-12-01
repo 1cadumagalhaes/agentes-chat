@@ -1,3 +1,26 @@
+diff --git a/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt b/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt
+index 68b8d85..e587ad3 100644
+--- a/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt
++++ b/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt
+@@ -22,6 +22,7 @@ import com.facebook.react.views.text.ReactTypefaceUtils
+ import com.swmansion.rnscreens.events.HeaderAttachedEvent
+ import com.swmansion.rnscreens.events.HeaderDetachedEvent
+ import kotlin.math.max
++import kotlin.math.roundToInt
+ import kotlin.properties.Delegates
+ 
+ class ScreenStackHeaderConfig(
+@@ -112,7 +113,9 @@ class ScreenStackHeaderConfig(
+         get() = defaultStartInset
+ 
+     val preferredContentInsetEnd
+-        get() = defaultStartInset
++        // agentes: Material 3's top app bar ends 4dp from the edge (AppBarTokens.TrailingSpace), so the last 48dp
++        // icon button's 24dp glyph sits 16dp in, as the title's start does on the other side.
++        get() = (4 * resources.displayMetrics.density).roundToInt()
+ 
+     val preferredContentInsetStartWithNavigation
+         get() =
 diff --git a/android/src/main/java/com/swmansion/rnscreens/bottomsheet/DimmingViewManager.kt b/android/src/main/java/com/swmansion/rnscreens/bottomsheet/DimmingViewManager.kt
 index 885c2b0..edbf92f 100644
 --- a/android/src/main/java/com/swmansion/rnscreens/bottomsheet/DimmingViewManager.kt

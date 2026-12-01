@@ -3,7 +3,7 @@ import { groupFaceOf } from "@agenteschat/client/lib/group-conversations";
 import { markTerms } from "@agenteschat/client/lib/search-filters";
 import * as Clipboard from "expo-clipboard";
 import { type NativeStackNavigationOptions, Stack, useIsFocused } from "expo-router";
-import { memo, type ReactNode, useCallback, useLayoutEffect, useMemo, useRef } from "react";
+import { memo, type ReactNode, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
@@ -34,9 +34,11 @@ import {
   useScrollUnderPushedOptions,
   useTheme,
 } from "@/ui";
+import { BAR_SUBTITLE, BAR_TITLE } from "@/ui/cover";
 import { withAlpha } from "@/ui/palette";
 import { usePane, usePaneHeader, useReadableSide } from "@/ui/pane";
 import { usePaneBack } from "@/ui/pane-back";
+import { useToastAnchor } from "@/ui/Toast";
 import { useFontScale } from "@/ui/text-scale";
 import { leadBox } from "@/ui/type-scale";
 import { useBubblePart } from "./bubble-part";
@@ -135,9 +137,23 @@ export interface ActionItem {
 /** An action's icon: the system's symbol at about the label's size (17 points), alone, as the system's menus show it. */
 const ACTION_GLYPH = 24;
 
+const ANDROID = Platform.OS === "android";
+
+/**
+ * The hint under an action's label: the faint footnote on iOS; on Android Material 3's supporting text (14/20 in the
+ * secondary ink, which keeps 4.5:1).
+ */
+const ACTION_HINT = ANDROID
+  ? ({ variant: "subhead", tone: "muted" } as const)
+  : ({ variant: "footnote", tone: "faint" } as const);
+
+/** Half the switch's height, which centres it on the label's line: Material's 32 on Android, iOS's 28. */
+const SWITCH_HALF = ANDROID ? 16 : 14;
+
 /**
  * The list of actions in a sheet, a GroupedList (sheets sit on the grouped gray): an icon or a face in GroupedRow's
- * 36 pt column, the label, a hint under it; the text and the hairline above start together at 64.
+ * 36 pt column, the label, a hint under it; the text and the hairline above start together at 64. On Android each row
+ * is Material 3's list item instead (`ActionRow`).
  */
 export function ActionList({ items }: { items: ActionItem[] }) {
   return (
@@ -151,8 +167,11 @@ export function ActionList({ items }: { items: ActionItem[] }) {
 }
 
 /**
- * One action, on a GroupedRow's numbers: 16 pt sides, the 36 pt leading column, 12 apart, 52 tall at least. Drawn
- * again only when its item changes: a list that keeps its items (the search's results) redraws none of them.
+ * One action, on a GroupedRow's numbers: 16 pt sides, the 36 pt leading column, 12 apart, 52 tall at least. On Android
+ * Material 3's list item (ListTokens): 16 at the sides and between what leads it and its words, 10 above and under, 56
+ * tall (72 with a hint under the label); an icon in its own 24 column and a face in the 40 one, so the words start at
+ * 56 (72 beside a face). Drawn again only when its item changes: a list that keeps its items (the search's results)
+ * redraws none of them.
  */
 const ActionRow = memo(function ActionRow({ item: it }: { item: ActionItem; leading: boolean }) {
   const c = useColors();
@@ -171,7 +190,8 @@ const ActionRow = memo(function ActionRow({ item: it }: { item: ActionItem; lead
       onPress={
         it.checked !== undefined && press
           ? () => {
-              haptics.selection();
+              // Where the switch lands: Android's own feedback for it on and off, iOS's selection tick.
+              haptics.toggle(!it.checked);
               press();
             }
           : press
@@ -181,10 +201,15 @@ const ActionRow = memo(function ActionRow({ item: it }: { item: ActionItem; lead
       accessibilityRole={it.checked === undefined ? "button" : "switch"}
       {...(it.checked === undefined ? {} : { accessibilityState: { checked: it.checked } })}
       accessibilityLabel={it.hint ? `${it.label}. ${it.hint}` : it.label}
-      style={[styles.action, tall && styles.actionTall, it.disabled && { opacity: 0.4 }]}
+      style={[
+        styles.action,
+        ANDROID && [styles.actionMaterial, { minHeight: it.hint ? 72 : 56 }],
+        tall && (ANDROID ? styles.actionMaterialTall : styles.actionTall),
+        it.disabled && { opacity: 0.4 },
+      ]}
     >
       {leading ? (
-        <View style={styles.actionLead}>
+        <View style={[styles.actionLead, ANDROID && { width: it.leading ? 40 : ACTION_GLYPH }]}>
           {tall && !it.leading ? <View style={onLine(ACTION_GLYPH)}>{leading}</View> : leading}
         </View>
       ) : null}
@@ -204,7 +229,7 @@ const ActionRow = memo(function ActionRow({ item: it }: { item: ActionItem; lead
             : it.label}
         </Text>
         {it.hint ? (
-          <Text variant="footnote" tone="faint" {...(it.oneLine ? { numberOfLines: 1 } : {})}>
+          <Text variant={ACTION_HINT.variant} tone={ACTION_HINT.tone} {...(it.oneLine ? { numberOfLines: 1 } : {})}>
             {it.hint}
           </Text>
         ) : null}
@@ -219,7 +244,13 @@ const ActionRow = memo(function ActionRow({ item: it }: { item: ActionItem; lead
       ) : null}
       {it.checked === undefined ? null : (
         // Taller than the label's line: its middle on the line's, as `GroupedRow`'s switch.
-        <View style={tall ? { marginTop: line.middle - 14, marginBottom: line.height - line.middle - 14 } : null}>
+        <View
+          style={
+            tall
+              ? { marginTop: line.middle - SWITCH_HALF, marginBottom: line.height - line.middle - SWITCH_HALF }
+              : null
+          }
+        >
           <ToggleSwitch value={it.checked} />
         </View>
       )}
@@ -361,6 +392,7 @@ function NativeHeader({
   const word = action?.label ?? null;
   const wordOff = action?.disabled ?? false;
   const wordOpens = action?.opens ?? false;
+  const wordBusy = action?.busy ?? false;
   const { width } = useWindowDimensions();
   const fontScale = useFontScale();
   // iOS: words too long to centre between a wide right side (a word beside a button, several buttons) and the back
@@ -423,7 +455,7 @@ function NativeHeader({
       headerRight: hasRight
         ? () => (
             <BarPressable>
-              <View style={styles.headerRight}>
+              <View style={[styles.headerRight, !IOS && styles.barEnd]}>
                 <HeaderCapsule>
                   <HeaderSlot slot={rightNode} />
                 </HeaderCapsule>
@@ -432,12 +464,13 @@ function NativeHeader({
           )
         : word !== null && !IOS
           ? () => (
-              <View style={styles.headerRight}>
+              <View style={[styles.headerRight, styles.barEnd]}>
                 <Button
-                  size="sm"
+                  size="bar"
                   variant={wordOpens ? "secondary" : "primary"}
                   label={word}
                   disabled={wordOff}
+                  loading={wordBusy}
                   onPress={() => press.current?.()}
                 />
               </View>
@@ -466,6 +499,7 @@ function NativeHeader({
       word,
       wordOff,
       wordOpens,
+      wordBusy,
     ],
   );
   // Nothing of its own in the screen, only its options: the navigator finds a screen's list through its first
@@ -552,7 +586,7 @@ function withWord(
     headerRight: (props) => (
       <View style={[styles.headerRight, styles.headerWithWord]}>
         <Button
-          size="sm"
+          size="bar"
           variant={opens ? "secondary" : "primary"}
           label={word}
           disabled={disabled}
@@ -574,14 +608,21 @@ export interface HeaderWordAction {
    * bar button, as the phone's own apps draw it, not the filled one that saves; our secondary button on Android.
    */
   opens?: boolean;
+  /**
+   * Android only: what the word does is under way (a save): its button stays, with its own spinner, and takes no press.
+   * iOS shows the spinner in the word's place instead (a settings page passes it as the bar's `right`).
+   */
+  busy?: boolean;
 }
 
 /**
  * A title of our own in the native bar (centered on iOS, leading on Android): a view (the conversation's pill), or the
- * words with their line under them. `side`: the room kept on each side, the wider side's, so iOS centres it instead
- * of pushing it against the back button. Android takes all the room the bar gives it: the navigator puts a drawn
- * title in a view that already spans from the back arrow to the buttons, and Material 3's title fills that span
- * before it is cut (a width kept for iOS's centring cut it some 45 points early there).
+ * words with their line under them, in the bar's title type (`BAR_TITLE`, `BAR_SUBTITLE`: Material 3's Title Large
+ * over Label Medium on Android, the system bar's semibold body over the caption on iOS). `side`: the room kept on each
+ * side, the wider side's, so iOS centres it instead of pushing it against the back button. Android takes all the room
+ * the bar gives it: the navigator puts a drawn title in a view that already spans from the back arrow to the buttons,
+ * and Material 3's title fills that span before it is cut (a width kept for iOS's centring cut it some 45 points early
+ * there).
  */
 function HeaderTitle({
   text,
@@ -601,7 +642,7 @@ function HeaderTitle({
   return (
     <View style={[styles.headerTitle, IOS ? { maxWidth: width - 2 * side } : null]}>
       {text ? (
-        <Text variant="body" numberOfLines={1} style={styles.titleText}>
+        <Text variant={BAR_TITLE.variant} numberOfLines={1} style={BAR_TITLE.style}>
           {text}
         </Text>
       ) : (
@@ -611,7 +652,11 @@ function HeaderTitle({
         </BarPressable>
       )}
       {line ? (
-        <Text variant="caption" numberOfLines={1} style={{ color: lineColor ?? c.muted }}>
+        <Text
+          variant={BAR_SUBTITLE.variant}
+          numberOfLines={1}
+          style={[BAR_SUBTITLE.style, { color: lineColor ?? c.muted }]}
+        >
           {line}
         </Text>
       ) : null}
@@ -688,13 +733,30 @@ export function Loaded({ children }: { children: ReactNode }) {
  */
 const BAR_ROOM = Platform.OS === "android" ? 12 : 10;
 
-/** A screen's one action, pinned under its scroll over the home indicator: always at hand, however long the list. */
-export function BottomBar({ bottom, children }: { bottom: number; children: ReactNode }) {
+/**
+ * A screen's one action, pinned under its scroll over the home indicator: always at hand, however long the list. On
+ * Android, while its screen is in view, the snackbar keeps over it, as Material 3's stacks over a bottom bar
+ * (`useToastAnchor`, its measured height); `ridesKeyboard`: the bar rises with the keyboard (a form's docked action),
+ * so the snackbar keeps over it there too.
+ */
+export function BottomBar({
+  bottom,
+  ridesKeyboard = false,
+  children,
+}: {
+  bottom: number;
+  ridesKeyboard?: boolean;
+  children: ReactNode;
+}) {
   const c = useColors();
   // On a large screen its action keeps to the page's readable column (ADR 0212).
   const side = useReadableSide();
+  const focused = useIsFocused();
+  const [height, setHeight] = useState(0);
+  useToastAnchor(focused && height > 0 ? { height, ridesKeyboard } : null);
   return (
     <View
+      onLayout={IOS ? undefined : (e) => setHeight(Math.round(e.nativeEvent.layout.height))}
       style={[
         styles.bar,
         IOS ? { backgroundColor: c.grouped, borderTopColor: c.line2 } : { backgroundColor: c.chrome },
@@ -720,6 +782,11 @@ const styles = StyleSheet.create({
   },
   // A wrapping hint: the label starts where a one-line row's does (its 22 points centred in 52), as GroupedRow's.
   actionTall: { alignItems: "flex-start", paddingVertical: GROUPED_ROW.tallPadY },
+  // Android: Material 3's list item, 16 between what leads it and its words, 10 above and under (its 56 or 72 is the
+  // row's own, by its hint).
+  actionMaterial: { gap: 16, paddingVertical: 10 },
+  // A wrapping hint on Android: the label's first line 10 from the top, as Material's three-line item.
+  actionMaterialTall: { alignItems: "flex-start", paddingVertical: 10 },
   onLine: { justifyContent: "center" },
   // GroupedRow's leading column: the text starts where GroupedList's hairline does.
   actionLead: { width: GROUPED_ROW.lead, alignItems: "center", justifyContent: "center" },
@@ -728,6 +795,8 @@ const styles = StyleSheet.create({
   headerTitle: { alignItems: Platform.OS === "ios" ? "center" : "flex-start", minWidth: 0 },
   titleText: { fontWeight: "600" },
   headerRight: { flexDirection: "row", alignItems: "center" },
+  // Android: the bar ends 4 from the edge, so a word or a view of ours ends 16 in, where a last icon's glyph does.
+  barEnd: { marginRight: 12 },
   headerWithWord: { gap: 8 },
 });
 

@@ -4,10 +4,13 @@ import { join } from "node:path";
 
 /*
  * Android's top bar actions, title and docked bar as Material 3 draws them (iOS keeps its own): icon buttons with no
- * container and the overflow last, menus from their button, the conversation's title with no pill, counts as badges,
- * and no app toast after a copy where the system confirms it itself.
+ * container and the overflow last, the bar's end 4 from the edge, menus from their button, a saving word with its own
+ * spinner, the conversation's title with no pill, counts as badges, a sheet's action rows as list items, the snackbar
+ * over a docked bar, and no app toast after a copy where the system confirms it itself.
  */
 const src = (path: string) => readFileSync(join(import.meta.dir, "../src", path), "utf8");
+/** A file from the repository's root (the dependency patches, the root package). */
+const root = (path: string) => readFileSync(join(import.meta.dir, "../../..", path), "utf8");
 /** A function's text, from its signature to the next top-level declaration. */
 const body = (source: string, start: string, end: string) => {
   const from = source.indexOf(start);
@@ -57,6 +60,104 @@ test("a word beside a bar's icon buttons comes before them on Android: the overf
   const android = word.slice(word.indexOf("const buttons = opts.headerRight;"));
   expect(android.indexOf("<Button")).toBeGreaterThan(-1);
   expect(android.indexOf("<Button")).toBeLessThan(android.indexOf("{buttons?.(props)}"));
+});
+
+describe("the bar's end on Android is Material 3's: 4 from the edge, a last glyph or word 16 in", () => {
+  const parts = src("features/shared/parts.tsx");
+  const header = body(parts, "function NativeHeader({", "\n}\n");
+
+  test("react-native-screens ends the toolbar's content 4 from the edge (TrailingSpace), its start inset kept", () => {
+    expect(JSON.parse(root("package.json")).patchedDependencies["react-native-screens@4.30.0"]).toBe(
+      "patches/react-native-screens@4.30.0.patch",
+    );
+    const patch = root("patches/react-native-screens@4.30.0.patch");
+    const kt = patch.slice(
+      patch.indexOf("+++ b/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt"),
+      patch.indexOf("\ndiff --git", patch.indexOf("ScreenStackHeaderConfig.kt")),
+    );
+    expect(kt).toContain("\n+import kotlin.math.roundToInt\n");
+    expect(kt).toMatch(
+      /\n {5}val preferredContentInsetEnd\n- {8}get\(\) = defaultStartInset\n(\+ {8}\/\/ .*\n)+\+ {8}get\(\) = \(4 \* resources\.displayMetrics\.density\)\.roundToInt\(\)\n/,
+    );
+    // Only the end moves: the start stays the toolbar's 16 (its first content, the title, at the keyline).
+    expect(kt).not.toMatch(/^[-+].*preferredContentInsetStart\b/m);
+  });
+
+  test("a word or a view of ours that ends the bar keeps 12 more, so it ends 16 in; 48-point icon buttons need none", () => {
+    expect(parts).toContain("barEnd: { marginRight: 12 },");
+    // The `right` view (an agent's face, a page's spinner), on Android only.
+    expect(header).toContain("<View style={[styles.headerRight, !IOS && styles.barEnd]}>");
+    // A word alone, Android's branch.
+    expect(header).toMatch(
+      /: word !== null && !IOS\s*\? \(\) => \(\s*<View style=\{\[styles\.headerRight, styles\.barEnd\]\}>/,
+    );
+    // A word beside icon buttons: the buttons end the bar.
+    expect(body(parts, "function withWord(", "\n}\n")).not.toContain("barEnd");
+  });
+
+  test("a word that saves is the bar's button, and on Android keeps its place with its own spinner while it saves", () => {
+    expect(header).toContain("const wordBusy = action?.busy ?? false;");
+    expect(header).toMatch(
+      /<Button\s+size="bar"\s+variant=\{wordOpens \? "secondary" : "primary"\}\s+label=\{word\}\s+disabled=\{wordOff\}\s+loading=\{wordBusy\}/,
+    );
+    expect(header).toMatch(/wordOpens,\s+wordBusy,\s+\],/);
+    expect(body(parts, "function withWord(", "\n}\n")).toMatch(/<Button\s+size="bar"/);
+    // A settings page: the word's button with its spinner on Android, the spinner in its place on iOS and with no word.
+    const page = src("features/settings/parts.tsx");
+    expect(page).toContain('const ANDROID = Platform.OS === "android";');
+    expect(page).toMatch(
+      /\{\.\.\.\(busy && action && ANDROID\s*\? \{ action: \{ \.\.\.action, busy: true \} \}\s*: busy\s*\? \{ right: <ActivityIndicator color=\{c\.muted\} \/> \}/,
+    );
+  });
+
+  test("a title it draws with its line takes the bar's title type: Title Large over Label Medium", () => {
+    const title = body(parts, "function HeaderTitle({", "\n}\n");
+    expect(title).toContain("<Text variant={BAR_TITLE.variant} numberOfLines={1} style={BAR_TITLE.style}>");
+    expect(title).toMatch(
+      /variant=\{BAR_SUBTITLE\.variant\}\s+numberOfLines=\{1\}\s+style=\{\[BAR_SUBTITLE\.style, \{ color: lineColor \?\? c\.muted \}\]\}/,
+    );
+    expect(parts).toContain('import { BAR_SUBTITLE, BAR_TITLE } from "@/ui/cover";');
+  });
+
+  test("expo-router's first frame and its fix for a height without the status bar start from the 64 bar", () => {
+    // The toolbar the theme gives the app is 64 tall.
+    expect(readFileSync(join(import.meta.dir, "../plugins/with-android-theme.js"), "utf8")).toContain(
+      '{ name: "android:minHeight", value: "64dp" },',
+    );
+    const patch = root("patches/expo-router@58.0.23.patch");
+    expect(patch).toContain("+++ b/build/react-navigation/native-stack/views/NativeStackView.native.js\n");
+    expect(patch).toContain("\n-const ANDROID_DEFAULT_HEADER_HEIGHT = 56;\n");
+    expect(patch).toContain("\n+const ANDROID_DEFAULT_HEADER_HEIGHT = 64;\n");
+  });
+});
+
+describe("a sheet's action row on Android is Material 3's list item", () => {
+  const parts = src("features/shared/parts.tsx");
+  const row = body(parts, "const ActionRow = memo(", "\n});\n");
+
+  test("a switch row is felt as the switch lands, on or off", () => {
+    expect(row).toContain("haptics.toggle(!it.checked);");
+    expect(row).not.toContain("haptics.selection()");
+  });
+
+  test("56 tall (72 with a hint), 16 between the lead and the words, an icon's 24 column or a face's 40", () => {
+    expect(row).toContain("ANDROID && [styles.actionMaterial, { minHeight: it.hint ? 72 : 56 }],");
+    expect(row).toContain("tall && (ANDROID ? styles.actionMaterialTall : styles.actionTall),");
+    expect(row).toContain("<View style={[styles.actionLead, ANDROID && { width: it.leading ? 40 : ACTION_GLYPH }]}>");
+    expect(parts).toContain("actionMaterial: { gap: 16, paddingVertical: 10 },");
+    expect(parts).toContain('actionMaterialTall: { alignItems: "flex-start", paddingVertical: 10 },');
+  });
+
+  test("its hint is Material's supporting text, and its 32-point switch sits on the label's line", () => {
+    expect(parts).toMatch(
+      /const ACTION_HINT = ANDROID\s*\? \(\{ variant: "subhead", tone: "muted" \} as const\)\s*: \(\{ variant: "footnote", tone: "faint" \} as const\);/,
+    );
+    expect(row).toContain("<Text variant={ACTION_HINT.variant} tone={ACTION_HINT.tone}");
+    expect(parts).toContain("const SWITCH_HALF = ANDROID ? 16 : 14;");
+    expect(row).toContain(
+      "{ marginTop: line.middle - SWITCH_HALF, marginBottom: line.height - line.middle - SWITCH_HALF }",
+    );
+  });
 });
 
 describe("the conversation's and a computer's title on Android is Material 3's app bar title", () => {
@@ -114,6 +215,20 @@ test("a docked action bar on Android: 16 at the sides, 12 above and under, in th
   );
   expect(bar).toContain("{ paddingHorizontal: 16 + side, paddingBottom: bottom + BAR_ROOM },");
   expect(parts).toContain("bar: { paddingTop: BAR_ROOM, borderTopWidth: IOS ? StyleSheet.hairlineWidth : 0 },");
+});
+
+test("Android's snackbar keeps over a docked action bar while its screen is in view, a form's over the keyboard too", () => {
+  const parts = src("features/shared/parts.tsx");
+  const bar = body(parts, "export function BottomBar(", "\n}\n");
+  expect(bar).toContain("ridesKeyboard = false,");
+  expect(bar).toContain("const focused = useIsFocused();");
+  // Its own height, measured on Android (iOS's toast comes from the top and reads no anchor).
+  expect(bar).toContain("onLayout={IOS ? undefined : (e) => setHeight(Math.round(e.nativeEvent.layout.height))}");
+  expect(bar).toContain("useToastAnchor(focused && height > 0 ? { height, ridesKeyboard } : null);");
+  // A settings form's docked action rides the keyboard.
+  expect(src("features/settings/parts.tsx")).toMatch(
+    /<KeyboardStickyView[\s\S]*?>\s*<BottomBar bottom=\{insets\.bottom\} ridesKeyboard>/,
+  );
 });
 
 describe("a copy on Android 13 and later is the system's to confirm", () => {

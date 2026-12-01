@@ -141,12 +141,38 @@ describe("a screen in a pane (ADR 0212)", () => {
     );
     const header = body(pane, "export function usePaneHeader(", "\n}\n");
     expect(header).toContain("onPress: () => latest.current.actions?.[i]?.onPress()");
+    expect(header).toContain("pick: (j: number) => latest.current.actions?.[i]?.menu?.[j]?.onPress(),");
     // The bar changes only when what it shows does; the screen's own views redraw in their slots.
     expect(header).toContain("const titleSlot = useHeaderSlot(titleView);");
     expect(header).toContain("}, [plain, titleSlot, leftSlot, rightSlot, leadSlot, scrollY, scrollFrom, scrollTo]);");
     // A screen leaving takes its bar away, never one the next screen already set.
     expect(header).toContain("return () => bar.clear(state);");
     expect(body(pane, "clear(was) {", "},")).toContain("if (bar !== was) return;");
+  });
+
+  test("on Android a button's menu opens from the button, Material 3's as on the native bar; iOS still calls onPress", () => {
+    const buttons = body(pane, "function PaneButtons(", "\n}\n");
+    expect(buttons).toMatch(
+      /ANDROID && b\.menu \? \(\s*<BarMenu\s+key=\{b\.key\}\s+action=\{\{ icon: b\.icon, sf: b\.sf, label: b\.label, disabled: b\.disabled, menu: b\.menu \}\}\s+onPick=\{b\.pick\}\s+\/>\s*\) : \(\s*<IconButton key=\{b\.key\}/,
+    );
+    // The menu's choices are part of what the bar shows (a choice checked anew sets the bar again), their picks
+    // reaching the screen's latest handlers.
+    const describe = body(pane, "const describe = (", "\n\n");
+    expect(describe).toContain("({ icon, sf, label, disabled, menu })");
+    expect(describe).toContain("menu: menu?.map(({ label: l, icon: i, sf: s, destructive, checked }) => ({");
+  });
+
+  test("the word that saves is the bar's button on both bars; on Android it keeps its place with its spinner while it saves", () => {
+    const bar = body(pane, "function PaneBar(", "\n}\n");
+    const material = body(pane, "function MaterialPaneBar(", "\n}\n");
+    for (const [os, drawn] of [
+      ["ios", bar],
+      ["android", material],
+    ] as const)
+      expect({ os, bar: /<Button\s+size="bar"\s+variant="primary"/.test(drawn) }).toEqual({ os, bar: true });
+    expect(material).toContain("loading={state.word.busy}");
+    expect(bar).not.toContain("loading=");
+    expect(body(pane, "export function usePaneHeader(", "\n}\n")).toContain("busy: spec.word.busy ?? false");
   });
 
   test("PushedHeader draws the same title, line and buttons in a pane: clear over a cover or a conversation", () => {
