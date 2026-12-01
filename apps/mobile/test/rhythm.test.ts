@@ -1,7 +1,12 @@
 import { expect, test } from "bun:test";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { CARD_PAD, GROUPED_ROW, SCREEN_X, SHEET_BAR, SHEET_GAP, SHEET_X, TOOL_H, TOUCH } from "../src/ui/rhythm";
+// React Native as the tests run it (iOS), mocked before the rhythm loads: `TOUCH` is the running system's.
+import "./app-state";
+
+const { CARD_PAD, GROUPED_ROW, SCREEN_X, SHEET_BAR, SHEET_GAP, SHEET_X, TOOL_H, TOUCH, TOUCH_OF } = await import(
+  "../src/ui/rhythm"
+);
 
 const SRC = join(import.meta.dir, "../src");
 const source = (file: string) => readFileSync(new URL(`../src/ui/${file}`, import.meta.url), "utf8");
@@ -11,11 +16,16 @@ const files = (dir: string): string[] =>
     return statSync(path).isDirectory() ? files(path) : /\.tsx?$/.test(name) ? [path] : [];
   });
 
-test("the phone's page rhythm: sides 16, cards 16 inside, a toolbar's controls 32 with a 44 target, grouped rows 52", () => {
+test("the phone's page rhythm: sides 16, cards 16 inside, a toolbar's controls 32 with a finger's target, grouped rows 52", () => {
   expect(SCREEN_X).toBe(16);
   expect(CARD_PAD).toBe(16);
   expect(TOOL_H).toBe(32);
+  // A finger's target: Apple's 44 points, Android's 48dp (its accessibility minimum, Material's interactive size).
+  expect(TOUCH_OF).toEqual({ ios: 44, android: 48 });
   expect(TOUCH).toBe(44);
+  expect(source("rhythm.ts")).toContain(
+    'export const TOUCH = TOUCH_OF[Platform.OS === "android" ? "android" : "ios"];',
+  );
   // A wrapping row's label starts where a one-line row's does: its 22-point line centred in 52. Whatever leads a row
   // sits in one 36-point column.
   expect(GROUPED_ROW).toEqual({ minHeight: 52, padX: 16, padY: 10, tallPadY: 15, lead: 36 });
@@ -67,18 +77,35 @@ test("the kit's screens, grouped rows and toolbar controls read those numbers in
   expect(source("Row.tsx")).toContain("paddingHorizontal: CARD_PAD");
 });
 
-test("a small button and a card's footer button are a 34 capsule, their targets grown to 44 above and below only", () => {
+test("a small button and a card's footer button are a 34 capsule (Android: 40), their targets grown to a finger's above and below only", () => {
   const button = source("Button.tsx");
-  expect(button).toContain("const SMALL = { height: 34, radius: RADIUS.full, padding: 14");
+  expect(button).toMatch(/const SMALL: ButtonMetrics = \{\s*height: 34,\s*radius: RADIUS\.full,\s*padding: 14,/);
   // Touch first: every button a capsule, the wide one 50; primary the ink, solid; secondary the tonal fill.
-  expect(button).toContain('md: { height: 50, radius: RADIUS.full, padding: 22, text: "headline", icon: 18 },');
-  expect(button).toContain("{ backgroundColor: colors.tonal }");
+  expect(button).toMatch(
+    /md: \{ height: 50, radius: RADIUS\.full, padding: 22, text: "headline", weight: weights\.semibold \},/,
+  );
+  expect(button).toContain('const fill = primary ? colors.ink : variant === "secondary" ? colors.tonal : null;');
   expect(button).not.toContain("LinearGradient");
   expect(button).toMatch(/card: SMALL,\s*sm: SMALL,/);
+  // Android: Material 3's buttons. Small 40 with 16 at its sides and Label Large words; medium (the wide one) 56 with
+  // 24 and Title Medium words. A word in the top bar is the small one on each system.
+  const android = button.slice(button.indexOf("const ANDROID_SMALL"));
+  expect(android).toMatch(
+    /height: 40,\s*radius: RADIUS\.full,\s*padding: 16,\s*text: "subhead",\s*weight: weights\.medium,\s*tracking: 0\.1,/,
+  );
+  expect(android).toMatch(
+    /md: \{\s*height: 56,\s*radius: RADIUS\.full,\s*padding: 24,\s*text: "headline",\s*weight: weights\.medium,\s*tracking: 0\.15,?\s*\},/,
+  );
+  expect(android).toMatch(/card: ANDROID_SMALL,\s*sm: ANDROID_SMALL,/);
+  expect(button).toMatch(/bar: SMALL,/);
+  expect(android).toMatch(/bar: ANDROID_SMALL,/);
+  expect(button).toContain("export const BUTTON_SIZES = SIZES[os];");
   expect(button).toContain("const grow = (TOUCH - height) / 2;");
   expect(button).toContain("return grow > 0 ? { top: grow, bottom: grow } : undefined;");
   expect(button).toContain("hitSlop={slopOf(s.height)}");
   expect(source("HoldButton.tsx")).toContain("hitSlop={slopOf(s.height)}");
+  // The small one grows to the finger's target on each system; Android's wide one (56) is already past it.
+  expect([(TOUCH_OF.ios - 34) / 2, (TOUCH_OF.android - 40) / 2]).toEqual([5, 4]);
   // Nothing sizes a button of its own past the kit's sizes.
   const sized = files(SRC).filter((f) => /<(Button|HoldButton)\b[^>]*\bminHeight/.test(readFileSync(f, "utf8")));
   expect(sized.map((f) => relative(SRC, f))).toEqual([]);
@@ -94,10 +121,15 @@ test("a chip's label wraps inside it instead of ending in …, its icon on the f
   expect(chip).toContain('<View style={{ height: line, justifyContent: "center" }}>');
 });
 
-test("an icon button in a row or a heading is the toolbar's 32, its target still a finger's 44", () => {
+test("an icon button in a row or a heading is the toolbar's 32, its target still a finger's", () => {
   const button = source("IconButton.tsx");
-  expect(button).toContain("const side = small ? TOOL_H : SIZE;");
+  expect(button).toContain("const side = small ? TOOL_H : CIRCLE;");
+  // iOS: the circle, its target grown past it.
   expect(button).toContain("hitSlop={small ? (TOUCH - TOOL_H) / 2 : 4}");
+  // Android: laid out in Material's 48 target (no slop a clipping bar could cut), the circle a ripple as wide as it.
+  expect(button).toContain("target: { width: TOUCH, height: TOUCH },");
+  expect(button).toContain("ripple={{ borderless: true, radius: side / 2 }}");
+  expect(button).toContain("export const ICON_BUTTON_SIZE = ANDROID ? TOUCH : CIRCLE;");
 });
 
 test("a strip that scrolls sideways under a screen's title runs edge to edge, its first item on the title's line", () => {

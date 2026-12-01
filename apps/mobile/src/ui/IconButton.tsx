@@ -6,6 +6,8 @@ import { PressScale } from "./PressScale";
 import { TOOL_H, TOUCH } from "./rhythm";
 import { useTheme } from "./theme";
 
+const ANDROID = Platform.OS === "android";
+
 export interface IconButtonProps {
   icon: IconName;
   /** Drawn in place of the icon (a maker's logo). */
@@ -15,20 +17,25 @@ export interface IconButtonProps {
   label: string;
   /** A floating button (close, back, more over a sheet or the sky): a glass circle. */
   plate?: boolean;
-  /** In a row or a list's heading: the toolbar's 32, its target still a finger's 44. */
+  /** In a row or a list's heading: the toolbar's 32, its target still a finger's (`TOUCH`). */
   small?: boolean;
   disabled?: boolean;
 }
 
-/** Its side: a bar that holds more of them on one side than the other balances with an empty one this wide. */
-export const ICON_BUTTON_SIZE = 40;
-const SIZE = ICON_BUTTON_SIZE;
+/** The round button's circle: 40, Material 3's icon button container on Android too (32 `small`, its extra small). */
+const CIRCLE = 40;
+/**
+ * Its side: a bar that holds more of them on one side than the other balances with an empty one this wide. On Android
+ * the 48 target Material lays every icon button out in, its circle in the middle; on iOS the circle itself.
+ */
+export const ICON_BUTTON_SIZE = ANDROID ? TOUCH : CIRCLE;
 
 /**
  * A 40-point icon button (32 in a row, `small`): transparent, or a floating glass circle (`plate`), round like the
- * system's own sheet and bar buttons: Liquid Glass on iOS 26, the blur before it, an opaque plate on Android (with a
- * hairline and a short shadow, `usePlateEdge`, so it floats over the sky or the conversation as the glass does). One
- * press on every system: the kit's scale, never the glass's own answer on top of it.
+ * system's own sheet and bar buttons: Liquid Glass on iOS 26, the blur before it, an opaque plate on Android. One press
+ * on every system: the kit's scale on iOS, never the glass's own answer on top of it. On Android it is Material 3's
+ * standard icon button: laid out in its 48 target (no slop for a clipping parent to cut), a 24 glyph (20 `small`) in
+ * Material's icon color, the press a ripple circle as wide as the button, and a disabled glyph at 38%.
  */
 export function IconButton({
   icon,
@@ -39,9 +46,38 @@ export function IconButton({
   small = false,
   disabled = false,
 }: IconButtonProps) {
-  const { colors } = useTheme();
-  const edge = usePlateEdge();
-  const side = small ? TOOL_H : SIZE;
+  const { colors, scheme } = useTheme();
+  const side = small ? TOOL_H : CIRCLE;
+  if (ANDROID) {
+    // Material's icon color (OnSurfaceVariant), the theme's nearest: `muted` in light, `ink2` in dark.
+    const glyph = mark ?? (
+      <Icon name={icon} size={small ? 20 : 24} color={scheme === "dark" ? colors.ink2 : colors.muted} />
+    );
+    const content = disabled ? <View style={styles.off}>{glyph}</View> : glyph;
+    return (
+      <PressScale
+        onPress={onPress}
+        disabled={disabled}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        ripple={{ borderless: true, radius: side / 2 }}
+        style={styles.target}
+        contentStyle={styles.middle}
+      >
+        {plate ? (
+          <Glass
+            liquid
+            interactive={false}
+            style={[styles.middle, { width: side, height: side, borderRadius: side / 2 }]}
+          >
+            {content}
+          </Glass>
+        ) : (
+          content
+        )}
+      </PressScale>
+    );
+  }
   const glyph = small ? 18 : 20;
   return (
     <PressScale
@@ -58,7 +94,7 @@ export function IconButton({
           liquid
           interactive={false}
           intensity={40}
-          style={[{ flexGrow: 1, borderRadius: side / 2, alignItems: "center", justifyContent: "center" }, edge]}
+          style={{ flexGrow: 1, borderRadius: side / 2, alignItems: "center", justifyContent: "center" }}
         >
           {mark ?? <Icon name={icon} size={glyph} color={colors.ink2} />}
         </Glass>
@@ -71,7 +107,10 @@ export function IconButton({
   );
 }
 
-/** The edge of an opaque plate on Android (a hairline and a short shadow); nothing on iOS, where it is glass. */
+/**
+ * The edge of an opaque plate on Android (a hairline and a short shadow); nothing on iOS, where it is glass. Bars'
+ * capsules use it; the icon button's own plate on Android has none, as Material's filled icon buttons have none.
+ */
 export function usePlateEdge() {
   const { colors, shadows } = useTheme();
   if (Platform.OS === "ios") return null;
@@ -84,3 +123,10 @@ export function usePlateEdge() {
  * bar wrapped in this keeps its ring and shadow whole instead of cut flat at its top, bottom and sides.
  */
 export const PLATE_EDGE_ROOM = { paddingHorizontal: 2, paddingVertical: 3 } as const;
+
+const styles = StyleSheet.create({
+  target: { width: TOUCH, height: TOUCH },
+  middle: { alignItems: "center", justifyContent: "center" },
+  // Material's disabled icon (DisabledOpacity 0.38).
+  off: { opacity: 0.38 },
+});
