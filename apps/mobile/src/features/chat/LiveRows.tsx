@@ -24,6 +24,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   Text as RNText,
   type StyleProp,
@@ -748,8 +749,11 @@ function TypingDots({ color }: { color: string }) {
 
 const styles = StyleSheet.create({
   // As wide as the box under it, its edges on the box's, whatever it says: a turning phrase or a face coming and going
-  // never moves its edge. Bare, as the return that rests in it (`Returns` `line`).
-  dock: { paddingBottom: 6 },
+  // never moves its edge. Bare, as the return that rests in it (`Returns` `line`). On Android a finger's 48-point row
+  // with the 28-point line in its middle, as the waiting bars' (`asks.tsx` `BarRow`): "Ver" and "Parar" keep their
+  // touch room around the line (a touch outside the dock's box never reaches them), and the line and the bars keep
+  // one height as they replace each other.
+  dock: Platform.OS === "android" ? { paddingVertical: (TOUCH - 28) / 2 } : { paddingBottom: 6 },
   pill: {
     flexDirection: "row",
     alignItems: "center",

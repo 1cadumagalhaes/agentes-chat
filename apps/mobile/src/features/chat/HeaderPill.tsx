@@ -21,7 +21,7 @@ import { Glass, haptics, motion, PressScale, Text, useReducedMotion, useTheme } 
 import { usePane } from "@/ui/pane";
 import { rippleOf } from "@/ui/ripple";
 import { useFontScale } from "@/ui/text-scale";
-import { panePillRoom, pillRoom } from "./pill-room";
+import { materialPanePill, panePillRoom, pillRoom } from "./pill-room";
 
 /** iOS 26's bar, whose buttons are the system's glass ones; before it our own 44-point buttons side by side. */
 const LIQUID = Platform.OS === "ios" && !needsHeaderBlur(Platform.OS, Platform.Version);
@@ -290,10 +290,10 @@ function GlassPill({
  * bar's start past the back arrow: the face (`LEAD`, the avatar's 32), 16 of room (a list item's, from its avatar to
  * its words), then the name in Title Large (22/28, regular) over its line in Label Medium (12/16, medium, +0.5,
  * muted), each on one line and cut at its end. It takes the room the native bar gives a title, from the back arrow to
- * the buttons, so it needs no `pillRoom`. One ripple over the whole block answers a tap, and a hold (the conversation
- * switcher) with the system's long-press tick; a tap gives none. What only the glass pill does stays on iOS: the sky,
- * closing to the face while reading up, a step that rolls in, and a channel's faces after its name (its line here
- * says who is in).
+ * the buttons, so it needs no `pillRoom`; in a pane it stands in the pane's middle (`materialPanePill`). One ripple
+ * over the whole block answers a tap, and a hold (the conversation switcher) with the system's long-press tick; a tap
+ * gives none. What only the glass pill does stays on iOS: the sky, closing to the face while reading up, a step that
+ * rolls in, and a channel's faces after its name (its line here says who is in).
  */
 function BarTitle({
   lead,
@@ -307,13 +307,12 @@ function BarTitle({
   leadRoom = 0,
 }: HeaderPillProps) {
   const { colors } = useTheme();
-  // In a pane (ADR 0212) the pane's bar holds it in the room the pill has there, centred: no back button beside it.
+  // In a pane (ADR 0212) there is no back button beside it: the pane's bar holds it centred on the pane, by Material's
+  // numbers (its keyline, its 48-point icon buttons), and clear of the buttons when the pane is short of room.
   const pane = usePane();
+  const box = pane ? materialPanePill(pane.width, extraActions, leadRoom) : null;
   return (
-    <View
-      style={pane ? [styles.centred, { width: panePillRoom(pane.width, extraActions, leadRoom) }] : null}
-      pointerEvents="box-none"
-    >
+    <View style={box ? [styles.centred, { width: box.room, marginLeft: box.shift }] : null} pointerEvents="box-none">
       <Pressable
         onPress={onPress}
         disabled={!onPress && !onHold}
