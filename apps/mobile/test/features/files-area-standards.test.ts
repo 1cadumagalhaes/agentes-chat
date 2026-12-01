@@ -213,17 +213,12 @@ describe("a block opened whole", () => {
 });
 
 describe("the search tab", () => {
-  test("the field takes the focus only when the person taps it, in the bar at the tabs' foot", () => {
+  test("opens with the keyboard down: the field takes the focus only when the person taps it", () => {
     const search = src("features/search/SearchScreen.tsx");
     expect(search).not.toContain("FOCUS_DELAY_MS");
-    // The screen draws no field of its own; the only focus it asks for is a filter word's (a tap on the open screen).
-    expect(search).not.toContain("<SearchField");
-    expect(search.match(/searchField\.focus\(\)/g)?.length).toBe(1);
-    expect(search.slice(search.indexOf("const startOp"))).toContain("searchField.focus();");
-    // The bar's field takes the touch itself, and the search opens with it; never a focus of its own accord.
-    const dock = src("features/dock/Dock.tsx");
-    expect(dock).toContain("onFocus={onFieldFocus}");
-    expect(dock).not.toContain("autoFocus");
+    // The only focus left is the one a filter word asks for (a tap on the screen already open).
+    expect(search.match(/field\.current\?\.focus\(\)/g)?.length).toBe(1);
+    expect(search.slice(search.indexOf("const startOp"))).toContain("field.current?.focus();");
   });
 
   test("a pull asks for the conversations and every search again", () => {

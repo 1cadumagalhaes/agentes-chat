@@ -1,7 +1,7 @@
 import { Redirect, useGlobalSearchParams } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Platform, Text as RNText, StyleSheet, View } from "react-native";
+import { Text as RNText, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Dock, type DockRemote } from "@/features/dock/Dock";
 import { Dock208 } from "@/features/dock/Dock208";
@@ -98,7 +98,7 @@ function Preview() {
   const remote = useRef<DockRemote>(null);
   const [step, setStep] = useState("start");
   const [laid, setLaid] = useState("");
-  const foot = useMemo(() => ({ node: null, height: dockRoom(Platform.OS, safe.bottom, false) }), [safe.bottom]);
+  const foot = useMemo(() => ({ node: null, height: dockRoom(safe.bottom, false), own: true }), [safe.bottom]);
   const content = useMemo(() => ({ backgroundColor: colors.bg }), [colors.bg]);
   const counts = useMemo(() => ({ chats: 3, activity: 2 }), []);
 

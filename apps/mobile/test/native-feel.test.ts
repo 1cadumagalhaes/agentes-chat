@@ -49,13 +49,11 @@ describe("the system's symbols", () => {
     );
     expect(bar.match(/icon: barIcon\(a\),/g)).toHaveLength(3);
     expect(bar).toContain('icon: { type: "sfSymbol" as const, name: m.sf },');
-    // The bar at the tabs' foot: the system's symbols, filled when chosen, the inbox's tray (ADR 0218); Agentes has
-    // no drawing there, ours stands for it.
-    const glyph = src("src/features/dock/Glyph.tsx");
-    expect(glyph).toContain('activity: { off: "tray", on: "tray.fill" },');
-    expect(glyph).not.toContain("agents: {");
-    expect(glyph).toContain('if (cell === "agents")');
-    expect(glyph).toContain("ICONS.agent.map(");
+    const tabs = src("app/(app)/(main)/(tabs)/_layout.tsx");
+    // The inbox's tab (ADR 0218): the system's tray, filled when chosen.
+    expect(tabs).toContain('sf: { default: "tray", selected: "tray.fill" },');
+    expect(tabs).toContain('{ name: "agents", glyph: "agents", label: "mobile.tabs.agents" },');
+    expect(tabs).toContain("{...(tab.sf ? { sf: tab.sf } : {})}");
   });
 });
 

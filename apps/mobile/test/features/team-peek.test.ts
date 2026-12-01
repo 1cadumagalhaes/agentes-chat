@@ -70,7 +70,7 @@ describe("the wiring", () => {
 
   test("iOS only, never under the work-along accessory, and no archived link left at the list's end", () => {
     expect(home).toContain('const PEEK = Platform.OS === "ios";');
-    expect(home).toContain("PEEK && !along && !list.loading && !failed");
+    expect(home).toContain("PEEK && !(ACCESSORY && along) && !list.loading && !failed");
     expect(home).toContain("pastEnd: (scroll) => <TeamPeek scroll={scroll} agents={peekers} />");
     expect(home).not.toContain("archivedCount");
   });

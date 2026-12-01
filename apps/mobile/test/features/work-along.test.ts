@@ -3,10 +3,12 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { markedPieces, markInk } from "@agenteschat/client/lib/activity";
 import type { WorkItem } from "@agenteschat/client/lib/working";
-import { DOCK, dockRoom } from "../../src/features/dock/logic";
 import {
+  ALONG_STRIP,
   alongHref,
+  alongInAccessory,
   alongRunId,
+  alongStripBottom,
   alongWords,
   givesWay,
   runMenuItems,
@@ -89,19 +91,25 @@ describe("the work-along line, the phone's Agora (ADR 0128 addendum)", () => {
     expect(along?.others).toBe(1);
   });
 
-  test("it stands in a capsule over the bar at the tabs' foot, and the lists keep its room at their end", () => {
-    // The bar alone, then with the line over it: the capsule's height and its gap more.
-    expect(dockRoom("ios", 34, true) - dockRoom("ios", 34, false)).toBe(DOCK.line + DOCK.gap);
-    expect(dockRoom("android", 24, true) - dockRoom("android", 24, false)).toBe(DOCK.line + DOCK.gap);
+  test("iOS 26 holds it in the tab bar's accessory; Android and older iOS in a 48-point strip on the bar's top", () => {
+    expect(alongInAccessory("ios", "26.1")).toBe(true);
+    expect(alongInAccessory("ios", "18.4")).toBe(false);
+    expect(alongInAccessory("android", 35)).toBe(false);
+    expect(ALONG_STRIP).toBe(48);
+    expect(alongStripBottom("android", 24)).toBe(0);
+    expect(alongStripBottom("ios", 34)).toBe(83);
+    // The tab roots keep its room at their lists' end, so no row moves under it; the layout gives it only where no
+    // accessory holds the line.
     const shell = readFileSync(join(import.meta.dir, "../../src/ui/LargeTitleScreen.tsx"), "utf8");
-    expect(shell).toContain("bottom: safe.bottom + footRoom");
+    expect(shell).toContain("bottom: safe.bottom + tabBar + footRoom");
     expect(shell).toContain("paddingBottom: bottomInset + (IOS ? 0 : footRoom)");
+    // Under the system's large title the system keeps the list clear of the tab bar; the strip's room is ours.
     expect(shell).toContain("contentContainerStyle={{ paddingBottom: bottomInset + (foot?.height ?? 0) }}");
     const layout = readFileSync(join(import.meta.dir, "../../app/(app)/(main)/(tabs)/_layout.tsx"), "utf8");
-    expect(layout).toContain("height: dockRoom(Platform.OS, safe.bottom, along)");
-    expect(layout).toContain("<Dock counts={counts} along={along} />");
-    const dock = readFileSync(join(import.meta.dir, "../../src/features/dock/Dock.tsx"), "utf8");
-    expect(dock).toContain("{along ? <AlongCapsule /> : null}");
+    expect(layout.replace(/\s+/g, " ")).toContain(
+      "along && !ACCESSORY ? { node: <AlongStrip />, height: ALONG_STRIP } : null",
+    );
+    expect(layout).toContain("{along && ACCESSORY ? (");
   });
 
   test("the tab bar is drawn again only when a line comes or goes; the line reads its own words and clock", () => {
@@ -114,8 +122,9 @@ describe("the work-along line, the phone's Agora (ADR 0128 addendum)", () => {
       "useSyncExternalStore(alongClock.subscribe, () => workAlong(pool, alongClock.now()) !== null)",
     );
     expect(line).not.toContain("useNow(");
-    // What the tabs are handed is made once per theme and per count.
-    expect(layout).toContain("const content = useMemo(() => ({ backgroundColor: colors.bg }), [colors.bg]);");
+    // Its look is made once: the bar's colors per theme, each tab's glyphs once for all.
+    expect(layout).toContain("iconColor={look.iconColor}");
+    expect(layout).toContain("src={ICONS[tab.name]}");
     // A tab change is the system's own: no haptic of ours, and no listener on every tab press.
     expect(layout).not.toContain("haptics");
     expect(layout).not.toContain("screenListeners");

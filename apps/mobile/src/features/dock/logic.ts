@@ -1,6 +1,7 @@
 /**
- * The bar at the foot of the tab roots: one round button for the section last chosen, which opens into a strip of
- * the sections, and the search field beside it. What it shows and where it stands, apart from React Native so it can be tested.
+ * The bar at the foot of the tab roots where the system has Liquid Glass (`here.ts`): one round button for the section
+ * last chosen, which opens into a strip of the sections, and the search field beside it. What it shows and where it
+ * stands, apart from React Native so it can be tested.
  */
 
 /** The sections the round button moves between, in the order its menu lists them. Search is the field's own. */
@@ -80,20 +81,19 @@ export const DOCK = {
 } as const;
 
 /**
- * How far over the screen's bottom the bar stands. iOS: just into the home indicator's room, as the system's own
- * floating bars; Android: clear of the gesture bar. Never closer than 12 to the edge (a phone with a home button).
+ * How far over the screen's bottom the bar stands: just into the home indicator's room, as the system's own floating
+ * bars. Never closer than 12 to the edge (a phone with a home button).
  */
-export function dockBottom(os: string, safeBottom: number): number {
-  return os === "ios" ? Math.max(safeBottom - 6, 12) : safeBottom + 8;
+export function dockBottom(safeBottom: number): number {
+  return Math.max(safeBottom - 6, 12);
 }
 
 /**
- * The room the tab roots' lists keep at their end for the bar (and the work line over it). iOS's scroll views already
- * end at the home indicator's room, so only what stands over it counts; Android's end at the screen's edge.
+ * The room the tab roots' lists keep at their end for the bar (and the work line over it). Their scroll views already
+ * end at the home indicator's room, so only what stands over it counts.
  */
-export function dockRoom(os: string, safeBottom: number, line: boolean): number {
-  const over = dockBottom(os, safeBottom) + DOCK.height + DOCK.air + (line ? DOCK.line + DOCK.gap : 0);
-  return os === "ios" ? over - safeBottom : over;
+export function dockRoom(safeBottom: number, line: boolean): number {
+  return dockBottom(safeBottom) + DOCK.height + DOCK.air + (line ? DOCK.line + DOCK.gap : 0) - safeBottom;
 }
 
 /** A count worth showing on a section's cell: whole and above zero, else none. */

@@ -64,7 +64,6 @@ import {
   sectionOf,
   stripWidth,
 } from "./logic";
-import { dockSurface } from "./surface";
 
 const IOS = Platform.OS === "ios";
 const H = DOCK.height;
@@ -350,8 +349,8 @@ export function Dock208({ counts, along, remote }: DockProps & { remote?: Ref<Do
   const count = dockCount(counts, place);
   const badge = tabBadge(count);
   const sectionLabel = t(DOCK_LABEL[section]);
-  const bottom = dockBottom(Platform.OS, safe.bottom);
-  const surface = IOS ? null : dockSurface(colors);
+  const bottom = dockBottom(safe.bottom);
+  const surface = null;
   const ripple = useMemo(() => ({ color: colors.plate }), [colors.plate]);
   const pressed = useCallback(({ pressed: down }: { pressed: boolean }) => (IOS && down ? styles.pressed : null), []);
   // One glass container for both shapes where the system has Liquid Glass: they are sampled together, and blend

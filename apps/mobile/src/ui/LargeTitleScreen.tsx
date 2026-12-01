@@ -17,11 +17,12 @@ import { useTheme } from "./theme";
 import { BAR_TITLE_FROM, BAR_TITLE_TO } from "./title-snap";
 
 /**
- * What stands at the tab roots' foot (the bar with the section button and the search, the work line over it; drawn by
- * the tabs' layout): the room their lists keep for it at their end over the bottom safe area on iOS, from the
- * screen's edge on Android (`dockRoom`), so no row rests under it. `node`: something a root draws at its foot itself.
+ * What the tab roots keep at their foot, over the tab bar (the work-along strip where the bar has no accessory): what
+ * it draws, and the room their lists keep for it at their end, so no row moves under it. `own`: our bar stands in the
+ * system tab bar's place (`features/dock`), drawn by the tabs' layout: the room is all of it, over the bottom safe
+ * area.
  */
-export const TabFoot = createContext<{ node: ReactNode; height: number } | null>(null);
+export const TabFoot = createContext<{ node: ReactNode; height: number; own?: boolean } | null>(null);
 
 /** A pull to refresh: whether it is reloading, and what a pull does (`usePullRefresh`). */
 export interface PullRefresh {
@@ -234,6 +235,8 @@ function DrawnTitleScreen({
   const safe = useSafeAreaInsets();
   const foot = useContext(TabFoot);
   const footRoom = foot?.height ?? 0;
+  // The system tab bar's room, unless our bar stands in its place: then the foot's height is all of it.
+  const tabBar = foot?.own ? 0 : TAB_BAR;
   // On iOS the scroll view is inset by the clear bar ourselves (contentInset, resting at minus the header
   // height): the automatic adjustment didn't apply under the tab stacks' clear bar inside the system tabs, so the
   // list rested under the bar with the large title hidden, shown only while pulled. Android lays it out from the top,
@@ -308,8 +311,8 @@ function DrawnTitleScreen({
           contentInsetAdjustmentBehavior="never"
           {...(IOS
             ? {
-                contentInset: { top: headerHeight, bottom: safe.bottom + footRoom },
-                scrollIndicatorInsets: { top: headerHeight, bottom: safe.bottom + footRoom },
+                contentInset: { top: headerHeight, bottom: safe.bottom + tabBar + footRoom },
+                scrollIndicatorInsets: { top: headerHeight, bottom: safe.bottom + tabBar + footRoom },
                 contentOffset: { x: 0, y: -headerHeight },
               }
             : {})}
@@ -348,6 +351,9 @@ function DrawnTitleScreen({
 }
 
 const IOS = Platform.OS === "ios";
+/** Room for the system tab bar over the list's end (iOS; the floating bar and its margin), so the last row clears it. */
+const TAB_BAR = 76;
+
 /** The pull-down's gap, where the orbit sits (the system's wheel takes about as much). */
 const PULL_MARK = 56;
 

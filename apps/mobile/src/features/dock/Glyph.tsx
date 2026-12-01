@@ -1,9 +1,8 @@
 import { Image, type ImageStyle } from "expo-image";
-import { Platform, type TextStyle } from "react-native";
+import type { TextStyle } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { Icon, type IconWeight } from "@/ui/Icon";
 import { ICONS } from "@/ui/icons.data";
-import { MATERIAL_VIEWBOX, materialTabPathOf } from "@/ui/icons.material";
 import { SF_POINT_SCALE, type SFSymbolName } from "@/ui/icons.sf";
 import type { StripCell } from "./logic";
 
@@ -40,10 +39,7 @@ function boxOf(size: number, weight: IconWeight): SymbolStyle {
   return box;
 }
 
-/**
- * A cell's glyph: the system's symbol on iOS, Google's on Android (as its navigation bar drew them), ours for the
- * agent and wherever the system has none.
- */
+/** A cell's glyph: the system's symbol, ours for the agent (the system has no drawing of it). */
 export function DockGlyph({
   cell,
   size,
@@ -59,16 +55,7 @@ export function DockGlyph({
   weight?: IconWeight;
 }) {
   if (cell === "connectors") return <Icon name="plug" size={size} color={color} filled={chosen} weight={weight} />;
-  if (Platform.OS === "android") {
-    const path = materialTabPathOf(cell, chosen);
-    if (path)
-      return (
-        <Svg width={size} height={size} viewBox={MATERIAL_VIEWBOX} accessible={false}>
-          <Path d={path} fill={color} />
-        </Svg>
-      );
-  }
-  const symbol = Platform.OS === "ios" ? SF[cell] : undefined;
+  const symbol = SF[cell];
   if (symbol)
     return (
       <Image

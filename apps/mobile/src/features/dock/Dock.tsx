@@ -3,9 +3,7 @@ import { useSegments } from "expo-router";
 import { type Ref, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  BackHandler,
   type LayoutChangeEvent,
-  Platform,
   Pressable,
   Text as RNText,
   StyleSheet,
@@ -31,7 +29,7 @@ import { TAB_BADGE, tabBadge } from "@/lib/nav";
 import { readValueSync, STORED, writeValue } from "@/lib/storage";
 import { Count } from "@/ui/Count";
 import { activeWindowFold } from "@/ui/fold-room";
-import { Glass, liquidHere } from "@/ui/Glass";
+import { Glass } from "@/ui/Glass";
 import { haptics } from "@/ui/haptics";
 import { Icon } from "@/ui/Icon";
 import { router } from "@/ui/navigation";
@@ -65,9 +63,7 @@ import {
   stripCells,
   stripWidth,
 } from "./logic";
-import { dockSurface } from "./surface";
 
-const IOS = Platform.OS === "ios";
 const H = DOCK.height;
 const R = H / 2;
 
@@ -114,21 +110,24 @@ export interface DockProps {
 }
 
 /**
- * The bar at the foot of the tab roots, in place of the system's tab bar (hidden; its tabs still hold the screens).
+ * The bar at the foot of the tab roots, in place of the system's tab bar (hidden; its tabs still hold the screens),
+ * where the system has Liquid Glass (`DOCK_HERE`); elsewhere the system's own bar stays.
  *
  * At rest: a round button with the section in view and the search field beside it. A tap on the button opens it into
  * a strip of the sections (and Conectores) while the field folds to its magnifier. In the strip the section in view
- * shows its name beside its glyph and the others only their glyph, so five fit a phone without crowding; the two shapes trade widths on one
- * spring, their contents crossing over as they pass. Holding the button opens the strip under the finger, which can
- * slide to a section and let go: one gesture, a step felt at each cell. A tap outside, the magnifier or Android's
- * back closes it.
+ * shows its name beside its glyph and the others only their glyph, so five fit a phone without crowding; the two
+ * shapes trade widths on one spring, their contents crossing over as they pass. Holding the button opens the strip
+ * under the finger, which can slide to a section and let go: one gesture, a step felt at each cell. A tap outside or
+ * on the magnifier closes it.
  *
  * The field is the search's own: a tap puts the keyboard up and opens the search, the bar rides the keyboard, and the
  * screen above answers what is typed (`features/search/field`). In the search the button goes back to the section.
  *
- * iOS draws both shapes in the system's glass, inside one glass container, and the glass answers the touch itself;
- * Android in Material's raised surface with its ripple. Everything that moves runs on the UI thread from one shared
- * value; with Reduce Motion the shapes change places at once. A tab change is the system's own: no animation of ours.
+ * Both shapes are the system's glass, inside one glass container (sampled together, and blending should they come
+ * within its spacing of each other), and the glass answers the touch itself. Every frame is worked out from the row's
+ * width, never left to the row to settle: the shapes' on the UI thread from one shared value, the cells' as widths
+ * (`stripCells`). With Reduce Motion the shapes change places at once. A tab change is the system's own: no animation
+ * of ours.
  *
  * Where two panes show (a large screen, an unfolded phone: ADR 0212) it stands at the foot of the list's pane, so it
  * never lies over the detail beside it nor across a fold.
@@ -316,22 +315,6 @@ export function Dock({ counts, along, base = "", remote, slow = 1 }: DockProps) 
     return () => searchField.attach(null);
   }, []);
 
-  // Android's back: an open strip closes; in the search with nothing typed, back to the section. (With words, the
-  // search screen's own handler clears them first: it is registered after this one.)
-  useEffect(() => {
-    if (!open && !searching) return;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (open) {
-        setOpen(false);
-        return true;
-      }
-      searchField.cancel();
-      router.navigate(hrefOf(section) as never);
-      return true;
-    });
-    return () => sub.remove();
-  }, [open, searching, section, hrefOf]);
-
   // The frames, from the one value. Left and width, not a scale: a scaled capsule's ends would stretch. Both shapes
   // are out of the flow, so nothing else is laid out again as they move.
   const segStyle = useAnimatedStyle(() => ({
@@ -382,13 +365,8 @@ export function Dock({ counts, along, base = "", remote, slow = 1 }: DockProps) 
   const count = dockCount(counts, place);
   const badge = tabBadge(count);
   const sectionLabel = t(DOCK_LABEL[section]);
-  const bottom = dockBottom(Platform.OS, safe.bottom);
-  const surface = IOS ? null : dockSurface(colors);
-  const ripple = useMemo(() => ({ color: colors.plate }), [colors.plate]);
-  const pressed = useCallback(({ pressed: down }: { pressed: boolean }) => (IOS && down ? styles.pressed : null), []);
-  // One glass container for both shapes where the system has Liquid Glass: they are sampled together, and blend
-  // should they ever come within its spacing of each other.
-  const Row = liquidHere ? GlassContainer : View;
+  const bottom = dockBottom(safe.bottom);
+  const pressed = useCallback(({ pressed: down }: { pressed: boolean }) => (down ? styles.pressed : null), []);
   return (
     <>
       {open ? (
@@ -409,10 +387,10 @@ export function Dock({ counts, along, base = "", remote, slow = 1 }: DockProps) 
           {along ? <AlongCapsule /> : null}
           <View onLayout={onRowLayout} pointerEvents="box-none" style={styles.rowBox}>
             {row > 0 ? (
-              <Row {...(liquidHere ? { spacing: DOCK.gap - 2 } : {})} pointerEvents="box-none" style={styles.row}>
+              <GlassContainer spacing={DOCK.gap - 2} pointerEvents="box-none" style={styles.row}>
                 <GestureDetector gesture={hold}>
                   <Animated.View style={[styles.seg, segStyle]}>
-                    <Glass liquid style={[styles.fill, surface]}>
+                    <Glass liquid style={styles.fill}>
                       <View style={styles.clip}>
                         <Animated.View
                           pointerEvents={open ? "auto" : "none"}
@@ -449,7 +427,6 @@ export function Dock({ counts, along, base = "", remote, slow = 1 }: DockProps) 
                                 key={key}
                                 onPress={() => go(key)}
                                 onLayout={(e) => onCellLayout(index, e)}
-                                android_ripple={ripple}
                                 accessibilityRole={key === "connectors" ? "button" : "tab"}
                                 accessibilityState={{ selected: chosen }}
                                 accessibilityLabel={
@@ -500,7 +477,6 @@ export function Dock({ counts, along, base = "", remote, slow = 1 }: DockProps) 
                         <Animated.View pointerEvents={open ? "none" : "auto"} style={[styles.one, oneStyle]}>
                           <Pressable
                             onPress={pressButton}
-                            android_ripple={ripple}
                             accessibilityRole="button"
                             accessibilityState={{ expanded: open }}
                             accessibilityLabel={
@@ -521,7 +497,7 @@ export function Dock({ counts, along, base = "", remote, slow = 1 }: DockProps) 
                   </Animated.View>
                 ) : null}
                 <Animated.View style={[styles.field, fieldStyle]}>
-                  <Glass liquid interactive={false} style={[styles.fill, surface]}>
+                  <Glass liquid interactive={false} style={styles.fill}>
                     <View style={styles.clip}>
                       <View pointerEvents="none" style={styles.lens}>
                         <Icon name="search" size={24} color={colors.ink} weight="semibold" />
@@ -559,7 +535,6 @@ export function Dock({ counts, along, base = "", remote, slow = 1 }: DockProps) 
                       {open ? (
                         <Pressable
                           onPress={openSearch}
-                          android_ripple={ripple}
                           accessibilityRole="search"
                           accessibilityLabel={t("mobile.tabs.search")}
                           style={(state) => [StyleSheet.absoluteFill, pressed(state)]}
@@ -568,7 +543,7 @@ export function Dock({ counts, along, base = "", remote, slow = 1 }: DockProps) 
                     </View>
                   </Glass>
                 </Animated.View>
-              </Row>
+              </GlassContainer>
             ) : null}
           </View>
         </View>

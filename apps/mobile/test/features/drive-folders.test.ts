@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { DOCK_HREF, DOCK_LABEL, DOCK_SECTIONS } from "../../src/features/dock/logic";
 import { featureKeysEn } from "../../src/features/i18n/keys.en";
 import { featureKeysPtBR } from "../../src/features/i18n/keys.pt-BR";
 import { TAB_ROOTS } from "../../src/features/links/landing";
@@ -70,12 +69,17 @@ describe("the phone's Drive folders", () => {
 describe("the Drive is a tab (ADR 0035, addendum of 2026-11-29)", () => {
   test("the bar: Conversas, Drive, Agentes, Caixa and Buscar, the system's folder on iOS, the same in both modes", () => {
     const tabs = read("app/(app)/(main)/(tabs)/_layout.tsx");
-    expect(tabs).toContain('const TABS = ["(chats)", "drive", "agents", "activity", "search"] as const;');
-    // The round button's sections, in its menu's order, the Drive under its own name and the system's folder.
-    expect([...DOCK_SECTIONS]).toEqual(["chats", "drive", "agents", "activity"]);
-    expect(DOCK_LABEL.drive).toBe("mobile.drive.title");
-    expect(DOCK_HREF.drive).toBe("/drive");
-    expect(read("src/features/dock/Glyph.tsx")).toContain('drive: { off: "folder", on: "folder.fill" },');
+    const list = tabs.slice(tabs.indexOf("}[] = ["), tabs.indexOf("];", tabs.indexOf("}[] = [")));
+    expect([...list.matchAll(/name: "([^"]+)"/g)].map((m) => m[1])).toEqual([
+      "(chats)",
+      "drive",
+      "agents",
+      "activity",
+      "search",
+    ]);
+    expect(tabs).toContain(
+      '{ name: "drive", glyph: "drive", label: "mobile.drive.title", sf: { default: "folder", selected: "folder.fill" } },',
+    );
     expect(featureKeysEn.drive.title).toBe("Drive");
     expect(featureKeysPtBR.drive.title).toBe("Drive");
     // Its stack under the Drive's own large title; its root drawn once shown, with "Ver no Drive"'s file outlined.
@@ -90,9 +94,7 @@ describe("the Drive is a tab (ADR 0035, addendum of 2026-11-29)", () => {
   test("no badge for threads in the bar: their count is on their row in You › Work", () => {
     const tabs = read("app/(app)/(main)/(tabs)/_layout.tsx");
     expect(tabs).not.toContain("useUnreadThreads");
-    expect(tabs).toContain(
-      "const counts = useMemo(() => ({ chats: bar.chats, activity: bar.waiting }), [bar.chats, bar.waiting]);",
-    );
+    expect(tabs).toContain('const counts: Record<string, number> = { "(chats)": bar.chats, activity: bar.waiting };');
     const me = read("src/features/me/MeScreen.tsx");
     expect(me).toContain("const unreadThreads = useUnreadThreads();");
     expect(me).toContain("{...(unreadThreads > 0 ? { value: String(unreadThreads) } : {})}");

@@ -6,6 +6,7 @@ import {
   cellAt,
   DOCK,
   DOCK_HREF,
+  DOCK_LABEL,
   DOCK_SECTIONS,
   dockBottom,
   dockCount,
@@ -59,30 +60,55 @@ describe("the bar at the tabs' foot", () => {
     expect(dockRowCount(4.2)).toBe(4);
   });
 
-  test("it stands just into the home indicator's room on iOS, clear of the gesture bar on Android", () => {
-    expect(dockBottom("ios", 34)).toBe(28);
+  test("it stands just into the home indicator's room, and the lists keep its room at their end", () => {
+    expect(dockBottom(34)).toBe(28);
     // A phone with a home button: never closer than 12 to the edge.
-    expect(dockBottom("ios", 0)).toBe(12);
-    expect(dockBottom("android", 24)).toBe(32);
-    expect(dockBottom("android", 0)).toBe(8);
+    expect(dockBottom(0)).toBe(12);
+    // What stands over the bottom safe area, which the scroll views already end at.
+    expect(dockRoom(34, false)).toBe(28 + DOCK.height + DOCK.air - 34);
+    expect(dockRoom(34, true)).toBe(dockRoom(34, false) + DOCK.line + DOCK.gap);
   });
 
-  test("the lists keep its room at their end: over the safe area on iOS, from the screen's edge on Android", () => {
-    expect(dockRoom("ios", 34, false)).toBe(28 + DOCK.height + DOCK.air - 34);
-    expect(dockRoom("android", 24, false)).toBe(32 + DOCK.height + DOCK.air);
-    expect(dockRoom("ios", 34, true)).toBe(dockRoom("ios", 34, false) + DOCK.line + DOCK.gap);
-  });
-
-  test("the system's tabs hold the screens with their bar hidden; ours stands in its place", () => {
+  test("it stands in the system tab bar's place only where the system has Liquid Glass", () => {
+    expect(src("features/dock/here.ts")).toContain("export const DOCK_HERE = liquidHere;");
     const layout = readFileSync(join(import.meta.dir, "../../app/(app)/(main)/(tabs)/_layout.tsx"), "utf8");
+    // Elsewhere the system's own bar stays as it was: Material's navigation bar, UIKit's tab bar.
+    expect(layout).toContain("return DOCK_HERE ? <DockTabs /> : <SystemTabs />;");
+    expect(layout).toContain('labelVisibilityMode="labeled"');
+    // With ours, the system's tabs still hold the screens, their bar hidden.
     expect(layout).toContain("<NativeTabs hidden ");
-    expect(layout).toContain("<Dock counts={counts} along={along} />");
+    expect(layout).toContain("<Dock counts={sections} along={along} />");
+    expect(layout).toContain("height: dockRoom(safe.bottom, along), own: true }");
     // No animation and no haptic of ours on a tab change.
     expect(layout).not.toContain("haptics");
     const dock = src("features/dock/Dock.tsx");
     // It rides the keyboard only in the search, where its field is the one typed in.
     expect(dock).toContain("enabled={searching}");
     expect(dock).toContain("offset={{ opened: bottom - DOCK.overKeyboard }}");
+    // The lists' room: the system tab bar's, unless ours stands in its place.
+    const shell = src("ui/LargeTitleScreen.tsx");
+    expect(shell).toContain("const tabBar = foot?.own ? 0 : TAB_BAR;");
+    // The search keeps its own field under its title wherever the system's bar stays.
+    const search = src("features/search/SearchScreen.tsx");
+    expect(search).toContain("const useWords = DOCK_HERE ? useBarWords : useOwnWords;");
+    expect(search).toContain("{DOCK_HERE ? null : (");
+    // The work line: a capsule of the system's glass over the bar, there at once (no fade under the glass).
+    expect(dock).toContain("{along ? <AlongCapsule /> : null}");
+    expect(src("features/work-along/WorkAlong.tsx")).toContain(
+      "<Glass liquid interactive={false} style={styles.capsule}>",
+    );
+  });
+
+  test("its glyphs are the system's symbols, Agentes ours at the same weight", () => {
+    const glyph = src("features/dock/Glyph.tsx");
+    expect(glyph).toContain('chats: { off: "bubble.left.and.bubble.right", on: "bubble.left.and.bubble.right.fill" },');
+    expect(glyph).toContain('drive: { off: "folder", on: "folder.fill" },');
+    expect(glyph).toContain('activity: { off: "tray", on: "tray.fill" },');
+    expect(glyph).not.toContain("agents: {");
+    expect(glyph).toContain('if (cell === "agents")');
+    expect(glyph).toContain("ICONS.agent.map(");
+    expect(DOCK_LABEL.drive).toBe("mobile.drive.title");
+    expect(DOCK_HREF.drive).toBe("/drive");
   });
 
   test("the open strip: its width, its cells, and the cell under a finger", () => {
@@ -136,11 +162,9 @@ describe("the bar at the tabs' foot", () => {
       const at = logic.indexOf(`export function ${name}(`);
       expect(logic.slice(at, logic.indexOf("}", at))).toContain('"worklet";');
     }
-    // The system's glass is not drawn under a view that starts at no opacity: the work line there has no fade.
-    expect(src("features/work-along/WorkAlong.tsx")).toContain("const still = reduced || liquidHere;");
-    // Android: Material's ripple; iOS: the glass answers the touch.
-    expect(dock).toContain("android_ripple={ripple}");
-    expect(dock).toContain("const Row = liquidHere ? GlassContainer : View;");
+    // The two shapes are sampled together in one glass container, and the glass answers the touch itself.
+    expect(dock).toContain("<GlassContainer spacing={DOCK.gap - 2}");
+    expect(dock).not.toContain("android_ripple");
   });
 });
 
