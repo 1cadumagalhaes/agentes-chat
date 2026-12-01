@@ -2591,6 +2591,13 @@
       "when": 1795939733125,
       "tag": "0374_oauth_loopback_return",
       "breakpoints": true
+    },
+    {
+      "idx": 372,
+      "version": "7",
+      "when": 1795949733125,
+      "tag": "0375_live_activity_channels",
+      "breakpoints": true
     }
   ]
 }
