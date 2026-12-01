@@ -12,7 +12,7 @@ import { managesRoutinesOf } from "@agenteschat/client/lib/audience";
 import { handedTasksOf } from "@agenteschat/client/lib/issues";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type GestureResponderEvent, Pressable, StyleSheet, View } from "react-native";
+import { type GestureResponderEvent, Platform, Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, LayoutAnimationConfig } from "react-native-reanimated";
 import { Disclosure, GroupedFooter, LineIcon, MESSAGE_CARD_X, Text, useReducedMotion, useToast } from "@/ui";
 import { router } from "@/ui/navigation";
@@ -246,10 +246,11 @@ function ChangesSheet({
             icon: receiptIcon(l.action.kind),
             label: l.text,
             ...(l.files ? { hint: l.files } : {}),
-            // A change that opens its own thing says so with the chevron; one with nowhere to go is only read.
+            // A change that opens its own thing says so with the chevron on iOS (Android's rows open with no mark, so
+            // no room is kept for one); one with nowhere to go is only read.
             ...(href
               ? {
-                  trailing: <Disclosure />,
+                  ...(Platform.OS === "ios" ? { trailing: <Disclosure /> } : {}),
                   onPress: () => close(() => router.push(href)),
                 }
               : {}),
@@ -282,8 +283,11 @@ function CopyHook({ action: a }: { action: AgentAction }) {
     setBusy(true);
     try {
       const hook = await api.routines.hook(orgId, routineId);
-      const ok = await copyText(hook.url);
-      toast({ title: t(ok ? "routines.webhookCopied" : "agentActions.errors.generic"), icon: ok ? "check" : "x" });
+      // The copy's word is copyText's to say (Android 13 and later say it themselves); a refusal is said everywhere.
+      const ok = await copyText(hook.url, {
+        confirm: () => toast({ title: t("routines.webhookCopied"), icon: "check" }),
+      });
+      if (!ok) toast({ title: t("agentActions.errors.generic"), icon: "x" });
     } catch {
       toast({ title: t("agentActions.errors.generic"), icon: "x" });
     } finally {

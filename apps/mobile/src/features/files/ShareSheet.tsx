@@ -223,11 +223,13 @@ function Form({
   const people = [...dir.memberById.values()].filter(
     (m) => !(drive && maker.type === "person" && m.userId === maker.id),
   );
+  // The copy's word is copyText's to say (Android 13 and later say it themselves); a refusal is said everywhere.
   const copy = async () => {
-    if (await copyText(`${serverUrl().replace(/\/+$/, "")}${filePath(orgId, a.id)}`)) {
-      successHaptic();
-      toast({ title: t("share.copied"), icon: "link" });
-    } else toast({ title: t("mobile.app.failed"), icon: "x" });
+    const ok = await copyText(`${serverUrl().replace(/\/+$/, "")}${filePath(orgId, a.id)}`, {
+      confirm: () => toast({ title: t("share.copied"), icon: "link" }),
+    });
+    if (ok) successHaptic();
+    else toast({ title: t("mobile.app.failed"), icon: "x" });
   };
   const keep = () =>
     save.mutate(

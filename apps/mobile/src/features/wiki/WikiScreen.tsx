@@ -663,12 +663,11 @@ export function WikiPageScreen({ slug }: { slug: string }) {
       icon: "copy",
       sf: "link",
       label: t("wiki.copyLink"),
+      // The copy's word is copyText's to say (Android 13 and later say it themselves); a refusal is said everywhere.
       run: () =>
-        void copyText(`[[${p.title}]]`).then((ok) =>
-          toast(
-            ok ? { title: t("wiki.linkCopied", { title: p.title }) } : { title: t("mobile.app.failed"), icon: "x" },
-          ),
-        ),
+        void copyText(`[[${p.title}]]`, {
+          confirm: () => toast({ title: t("wiki.linkCopied", { title: p.title }) }),
+        }).then((ok) => ok || toast({ title: t("mobile.app.failed"), icon: "x" })),
     });
     if (editable)
       items.push({

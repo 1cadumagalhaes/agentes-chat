@@ -178,13 +178,14 @@ export function useLargeTitleOptions(): NativeStackNavigationOptions {
 
 /**
  * The stack inside a tab (Conversas, Agentes, Atividade): its root screen sets its large title (`LargeTitleScreen`).
- * The title is set here too so the first frame already has it.
+ * The title is set here too so the first frame already has it, and so is `root`, more of the root's own options its
+ * first frame already needs (the search tab on Android: no bar, its search bar stands in the bar's place).
  */
-export function TabStack({ title }: { title: string }) {
+export function TabStack({ title, root }: { title: string; root?: NativeStackNavigationOptions }) {
   const options = useLargeTitleOptions();
   return (
     <Stack screenOptions={options}>
-      <Stack.Screen name="index" options={{ title }} />
+      <Stack.Screen name="index" options={root ? { title, ...root } : { title }} />
     </Stack>
   );
 }

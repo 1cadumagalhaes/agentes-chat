@@ -38,8 +38,13 @@ export interface LargeTitleScreenProps {
   subtitle?: string;
   /** Buttons in the bar (native bar buttons on iOS). */
   actions?: HeaderAction[];
-  /** The bar's leading item (the person's avatar, which opens Você). */
+  /** The bar's leading item (the workspace's mark, which opens Você; the X that ends a choice). */
   left?: ReactNode;
+  /**
+   * The bar's last item, after its buttons (Android): the tab roots' workspace mark, where Material 3 puts a bar's
+   * avatar. iOS has no such place and ignores it (`useHeaderActionOptions`).
+   */
+  trail?: ReactNode;
   /** Native buttons on the bar's leading side (iOS). */
   leftActions?: HeaderAction[];
   /** Under the large title, scrolling with it (Conversas: the greeting and what changed). */
@@ -66,7 +71,8 @@ export interface LargeTitleScreenProps {
   /**
    * Drawn fixed over the screen's foot, under the bar's band and the tab foot, never scrolling: what shows as the list
    * is pulled past its end (Conversas: the team peeking up from behind the tab bar), handed the list's scroll view to
-   * read the pull from on the UI thread. With `drawnTitle`.
+   * read the pull from on the UI thread. With `drawnTitle`, and on Android, which always draws the title: there it
+   * holds the tab roots' floating action button (`Fab`), which reads the same scroll to fold its label away.
    */
   pastEnd?: (scroll: AnimatedRef<Animated.ScrollView>) => ReactNode;
   /**
@@ -163,6 +169,7 @@ function SystemTitleScreen({
   subtitle,
   actions,
   left,
+  trail,
   leftActions,
   below,
   children,
@@ -178,7 +185,7 @@ function SystemTitleScreen({
   const focused = useIsFocused();
   const foot = useContext(TabFoot);
   const bar = useScrollUnderPushedOptions();
-  const actionOptions = useHeaderActionOptions({ right: actions, left, leftActions });
+  const actionOptions = useHeaderActionOptions({ right: actions, left, leftActions, trail });
   const still = useStillList({ onScrollBeginDrag, onScrollEnd });
   // Stable options: `setOptions` runs when the title or the actions change, not on every render.
   const options = useMemo<NativeStackNavigationOptions>(
@@ -237,6 +244,7 @@ function DrawnTitleScreen({
   subtitle,
   actions,
   left,
+  trail,
   leftActions,
   below,
   backdrop,
@@ -272,7 +280,7 @@ function DrawnTitleScreen({
   });
   const scroll = { ...titled, ...still };
   const { y } = scroll;
-  const actionOptions = useHeaderActionOptions({ right: actions, left, leftActions });
+  const actionOptions = useHeaderActionOptions({ right: actions, left, leftActions, trail });
   // Stable options: `setOptions` runs when the title or the actions change, not on every render.
   const options = useMemo<NativeStackNavigationOptions>(
     () => ({

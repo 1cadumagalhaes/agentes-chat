@@ -326,6 +326,8 @@ function DriveBody({ highlightId = null, folderId = null }: { highlightId?: stri
       left={header.left}
       actions={add && !FAB_HERE ? [add] : header.actions}
       pull={pull}
+      // Android: the workspace's mark ends the bar, where Material 3 puts a bar's avatar (`useTabHeader`).
+      trail={header.trail}
       onScrollEnd={noteCardsScrolled}
       // Android: the FAB over the list's foot creates (the Drive's own choices, else the tabs' "Novo"), in the screen's
       // fixed layer over its foot; the grid keeps its room at its end.
