@@ -71,7 +71,11 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
     const bar = read("src/features/dock/SectionBar.tsx");
     expect(bar).toContain('const slot = useMemo(() => ({ active: model.active || section === "search", body })');
     expect(bar).toContain("<SearchSlot.Provider value={slot}>");
-    expect(bar).toContain("onCancelButtonPress={() => model.cancel()}");
+    expect(bar).toContain("const onCancelButtonPress = useLatest(() => model.cancel());");
+    // Closed by the system with nothing typed, the search is over; with words, the results stay.
+    expect(bar).toContain("if (!model.hasWords) model.cancel();");
+    // The field's handlers keep one identity, so its options are not registered anew on every render.
+    expect(bar).toContain("onChangeText={onChangeText}");
     // Another section from the menu ends the search left on this one.
     expect(bar).toContain("if (model.active) model.cancel();");
     const shell = read("src/ui/LargeTitleScreen.tsx");
