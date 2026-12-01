@@ -17,8 +17,9 @@ import { useTheme } from "./theme";
 import { BAR_TITLE_FROM, BAR_TITLE_TO } from "./title-snap";
 
 /**
- * What the tab roots keep at their foot, over the tab bar (the work-along strip where the bar has no accessory): what
- * it draws, and the room their lists keep for it at their end, so no row moves under it.
+ * What stands at the tab roots' foot (the bar with the section button and the search, the work line over it; drawn by
+ * the tabs' layout): the room their lists keep for it at their end over the bottom safe area on iOS, from the
+ * screen's edge on Android (`dockRoom`), so no row rests under it. `node`: something a root draws at its foot itself.
  */
 export const TabFoot = createContext<{ node: ReactNode; height: number } | null>(null);
 
@@ -307,8 +308,8 @@ function DrawnTitleScreen({
           contentInsetAdjustmentBehavior="never"
           {...(IOS
             ? {
-                contentInset: { top: headerHeight, bottom: safe.bottom + TAB_BAR + footRoom },
-                scrollIndicatorInsets: { top: headerHeight, bottom: safe.bottom + TAB_BAR + footRoom },
+                contentInset: { top: headerHeight, bottom: safe.bottom + footRoom },
+                scrollIndicatorInsets: { top: headerHeight, bottom: safe.bottom + footRoom },
                 contentOffset: { x: 0, y: -headerHeight },
               }
             : {})}
@@ -347,9 +348,6 @@ function DrawnTitleScreen({
 }
 
 const IOS = Platform.OS === "ios";
-/** Room for the system tab bar over the list's end (iOS; the floating bar and its margin), so the last row clears it. */
-const TAB_BAR = 76;
-
 /** The pull-down's gap, where the orbit sits (the system's wheel takes about as much). */
 const PULL_MARK = 56;
 

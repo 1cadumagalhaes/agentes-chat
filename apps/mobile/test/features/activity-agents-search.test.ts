@@ -164,8 +164,8 @@ describe("Atividade", () => {
     const keys = { "pt-BR": featureKeysPtBR, en: featureKeysEn };
     expect([keys["pt-BR"].activity.title, keys.en.activity.title]).toEqual(["Caixa de entrada", "Inbox"]);
     expect([keys["pt-BR"].tabs.activity, keys.en.tabs.activity]).toEqual(["Caixa", "Inbox"]);
-    const tabs = readFileSync(join(import.meta.dir, "../../app/(app)/(main)/(tabs)/_layout.tsx"), "utf8");
-    expect(tabs).toContain('sf: { default: "tray", selected: "tray.fill" },');
+    const button = readFileSync(join(import.meta.dir, "../../src/features/dock/SectionButton.ios.tsx"), "utf8");
+    expect(button).toContain('activity: "tray",');
   });
 
   test("the waiting filter shows only what waits", () => {

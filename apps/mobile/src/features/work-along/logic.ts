@@ -3,7 +3,6 @@ import { SHORT_NAME } from "@agenteschat/client/lib/agora";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import type { WorkItem } from "@agenteschat/client/lib/working";
 import type { TFunction } from "i18next";
-import { needsHeaderBlur } from "@/lib/nav";
 import { latestFirst } from "../chats/logic";
 import { type AppHref, chatHref } from "../links/logic";
 
@@ -78,18 +77,3 @@ export const alongRunId = (lead: Pick<WorkItem, "key">) => (lead.key.startsWith(
  */
 export const runMenuItems = (task: Pick<ManagedTask, "canStop"> | undefined): ("steps" | "stop")[] =>
   task ? (task.canStop ? ["steps", "stop"] : ["steps"]) : [];
-
-/** iOS 26 holds the line in the tab bar's own accessory; Android and older iOS get a strip over the tab bar. */
-export const alongInAccessory = (os: string, version: string | number) => os === "ios" && !needsHeaderBlur(os, version);
-
-/** The strip's height: the tab roots' lists keep as much room at their end, so no row moves under it. */
-export const ALONG_STRIP = 48;
-
-/** UIKit's tab bar before iOS 26, over the home indicator's room: the strip sits on its top edge. */
-const LEGACY_TAB_BAR = 49;
-
-/**
- * How far over the screen's bottom the strip sits: on the tab bar's top. Android lays a tab root out above its bar;
- * older iOS lays it under its translucent bar.
- */
-export const alongStripBottom = (os: string, safeBottom: number) => (os === "ios" ? safeBottom + LEGACY_TAB_BAR : 0);

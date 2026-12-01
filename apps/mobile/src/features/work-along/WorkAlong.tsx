@@ -3,16 +3,17 @@ import { markedPieces, markInk } from "@agenteschat/client/lib/activity";
 import { taskTitle, todayStart } from "@agenteschat/client/lib/task-manager";
 import type { WorkItem } from "@agenteschat/client/lib/working";
 import { useIsFocused } from "expo-router";
-import { NativeTabs } from "expo-router/native-tabs";
 import { useMemo, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { AppState, Platform, Pressable, StyleSheet, View } from "react-native";
-import Animated, { SlideInDown, SlideOutDown } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { LivePause } from "@/agent/live";
 import { haptics, PixelOrbit, Text, useReducedMotion, useTheme } from "@/ui";
+import { Glass } from "@/ui/Glass";
 import { router } from "@/ui/navigation";
 import { useWaitingItems } from "../chats/useWaitingItems";
+import { DOCK } from "../dock/logic";
+import { dockSurface } from "../dock/surface";
 import { chooseAction } from "../settings/parts";
 import { AgentFace } from "../shared/Face";
 import { useDirectory, useOrgId } from "../shared/hooks";
@@ -20,10 +21,8 @@ import { agentLook } from "../shared/logic";
 import { useActiveWork } from "../shared/queries";
 import { askToStop, useStopper } from "../task-manager/hooks";
 import {
-  ALONG_STRIP,
   alongHref,
   alongRunId,
-  alongStripBottom,
   alongWords,
   alongWork,
   givesWay,
@@ -85,7 +84,7 @@ function useAlongPool() {
   return useMemo(() => alongWork(work, mine), [work, mine]);
 }
 
-/** The work the line carries across the tabs, or null: the accessory and the tab roots' strip read it. */
+/** The work the line carries across the tabs, or null: the capsule over the tabs' bar reads it. */
 export function useWorkAlong() {
   const pool = useAlongPool();
   return workAlong(pool, useSyncExternalStore(alongClock.subscribe, alongClock.now));
@@ -104,15 +103,14 @@ export function useHasWorkAlong(): boolean {
  * The line that goes with you, the phone's Agora: who works and on what ("Atlas · ajudando a Ada"), with the orbit in
  * their tones, or "Theo · esperando você" in amber; "+2" when more are at it. A tap opens that work's place, or the
  * task manager when there are several. A long press offers "Ver passos" and "Parar" for a run the task manager shows
- * the reader, else opens its place. `inline`: the short copy beside iOS 26's folded tab bar.
+ * the reader, else opens its place.
  */
-export function WorkAlongLine({ lead, others, inline = false }: { lead: WorkItem; others: number; inline?: boolean }) {
+export function WorkAlongLine({ lead, others }: { lead: WorkItem; others: number }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const dir = useDirectory();
   const runMenu = useRunMenu();
-  // Its face and orbit move only while the screen it is on shows (a tab root's strip, or the tabs under a pushed
-  // screen for the accessory).
+  // Its face and orbit move only while the tabs it stands over show (still under a pushed screen).
   const focused = useIsFocused();
   const agent = dir.anyAgent(lead.agentId);
   // An agent the directory doesn't know yet (just made, or gone) still reads as a sentence.
@@ -130,7 +128,7 @@ export function WorkAlongLine({ lead, others, inline = false }: { lead: WorkItem
         onLongPress={runId ? () => void runMenu(lead, runId, words) : undefined}
         accessibilityRole="button"
         accessibilityLabel={others > 0 ? `${words}, ${t("mobile.along.more", { count: others })}` : words}
-        style={({ pressed }) => [styles.row, inline && styles.inline, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       >
         <AgentFace agentId={lead.agentId} size={24} mode={lead.waiting ? "idle" : "run"} live />
         <View style={styles.words}>
@@ -149,53 +147,42 @@ export function WorkAlongLine({ lead, others, inline = false }: { lead: WorkItem
             </Text>
           ))}
         </View>
-        {!inline ? (
-          <View style={styles.end}>
-            {lead.waiting ? null : <PixelOrbit color={agentLook(agent).color} size={14} />}
-            {others > 0 ? (
-              <Text variant="footnote" tone="muted" style={styles.count}>
-                {t("mobile.along.more", { count: others })}
-              </Text>
-            ) : null}
-          </View>
-        ) : null}
+        <View style={styles.end}>
+          {lead.waiting ? null : <PixelOrbit color={agentLook(agent).color} size={14} />}
+          {others > 0 ? (
+            <Text variant="footnote" tone="muted" style={styles.count}>
+              {t("mobile.along.more", { count: others })}
+            </Text>
+          ) : null}
+        </View>
       </Pressable>
     </LivePause>
   );
 }
 
 /**
- * iOS 26's tab bar accessory: the system draws two copies, the full line over the bar and a short one beside it. It
- * reads the line itself, so its clock redraws only it.
+ * The line over the bar at the foot of the tab roots, in a capsule of its width: the system's glass on iOS, the bar's
+ * raised surface on Android. It comes and goes with a fade (it stands still over the bar: nothing to slide from). It
+ * reads the line itself, so its clock redraws only it; the lists keep its height at their end (`dockRoom`).
  */
-export function AccessoryLine() {
-  const placement = NativeTabs.BottomAccessory.usePlacement();
-  const along = useWorkAlong();
-  if (!along) return null;
-  return <WorkAlongLine lead={along.lead} others={along.others} inline={placement === "inline"} />;
-}
-
-/**
- * Android and iOS before 26 (no accessory there): the same line in a 48-point strip on the tab bar's top edge, on the
- * tab roots, sliding up from behind the bar. The lists keep its height at their end (`ALONG_STRIP`). It reads the line
- * itself, so its clock redraws only it.
- */
-export function AlongStrip() {
+export function AlongCapsule() {
   const { colors } = useTheme();
   const reduced = useReducedMotion();
-  const safe = useSafeAreaInsets();
   const along = useWorkAlong();
   if (!along) return null;
   return (
-    <View pointerEvents="box-none" style={[styles.room, { bottom: alongStripBottom(Platform.OS, safe.bottom) }]}>
-      <Animated.View
-        entering={reduced ? undefined : SlideInDown.duration(200)}
-        exiting={reduced ? undefined : SlideOutDown.duration(200)}
-        style={[styles.strip, { backgroundColor: colors.raised, borderTopColor: colors.line }]}
+    <Animated.View
+      entering={reduced ? undefined : FadeIn.duration(200)}
+      exiting={reduced ? undefined : FadeOut.duration(150)}
+    >
+      <Glass
+        liquid
+        interactive={false}
+        style={[styles.capsule, Platform.OS === "ios" ? null : dockSurface(colors)]}
       >
         <WorkAlongLine lead={along.lead} others={along.others} />
-      </Animated.View>
-    </View>
+      </Glass>
+    </Animated.View>
   );
 }
 
@@ -244,14 +231,11 @@ function useRunMenu() {
 
 const styles = StyleSheet.create({
   row: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16 },
-  inline: { paddingHorizontal: 12, gap: 8 },
   pressed: { opacity: 0.6 },
   words: { flex: 1, minWidth: 0, flexDirection: "row" },
   give: { flexShrink: 1 },
   keep: { flexShrink: 0 },
   end: { flexDirection: "row", alignItems: "center", gap: 8 },
   count: { fontVariant: ["tabular-nums"] },
-  // Clips the strip while it slides up from behind the tab bar.
-  room: { position: "absolute", left: 0, right: 0, height: ALONG_STRIP, overflow: "hidden" },
-  strip: { height: ALONG_STRIP, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: "row" },
+  capsule: { height: DOCK.line, borderRadius: DOCK.line / 2, flexDirection: "row", overflow: "hidden" },
 });

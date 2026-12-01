@@ -40,7 +40,6 @@ import { ChannelTile } from "../shared/parts";
 import { useHiddenAgents, useWorkingNow } from "../shared/queries";
 import { SheetHostProvider } from "../shared/SheetHost";
 import { useTabHeader } from "../shared/tabHeader";
-import { alongInAccessory } from "../work-along/logic";
 import { useHasWorkAlong } from "../work-along/WorkAlong";
 import { ChatsSplit, OpenFirstChat, SplitHandoff } from "./ChatsSplit";
 import { ConfirmEmailNotice } from "./ConfirmEmailNotice";
@@ -89,8 +88,6 @@ const MOVING_ROWS = 30;
  * Android's list stops at it (as in a conversation, `ChatPeek`).
  */
 const PEEK = Platform.OS === "ios";
-/** iOS 26 holds the work-along line in the tab bar's accessory, over the bar: the faces would rise behind it. */
-const ACCESSORY = alongInAccessory(Platform.OS, Platform.Version);
 
 /**
  * How Conversas lists a team's conversations (`HomeView`), remembered on this phone: Recentes, or Seções, the person's
@@ -304,7 +301,7 @@ function Home() {
   // nobody while the line of work along stands over the bar, or while the list isn't there.
   const along = useHasWorkAlong();
   const peekers =
-    PEEK && !(ACCESSORY && along) && !list.loading && !failed
+    PEEK && !along && !list.loading && !failed
       ? teamPeekers(rightHand && canTalk(rightHand) ? rightHand.id : null, recent, hidden).join(" ")
       : "";
   // Agents already in the team (in Agentes, a pinned one on the strip) leave out the invitation to make the first one:
