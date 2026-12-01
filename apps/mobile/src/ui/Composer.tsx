@@ -609,13 +609,15 @@ export function Composer({
         </Animated.View>
       ) : null}
       <View style={styles.row}>
+        {/* Beside the capsule, a circle of its height on the same surface, on the words' last line. */}
+        {onPlus ? <PlusButton label={t("mobile.a11y.attach")} onPress={onPlus} /> : null}
         <Animated.View
           style={[
             styles.field,
             {
               backgroundColor: colors.raised,
               boxShadow: FIELD_SHADOW(colors.separator),
-              paddingLeft: onPlus ? INSET : 14,
+              paddingLeft: 16,
               paddingRight: button || mediaButton || mic ? INSET : 14,
             },
             shakeStyle,
@@ -623,8 +625,6 @@ export function Composer({
         >
           {/* What goes with the message: a row of its own across the field, over the words and the send button. */}
           {attachments ? <View style={styles.attachRow}>{attachments}</View> : null}
-          {/* The capsule's start, on the words' last line as the buttons at its end. */}
-          {onPlus ? <PlusButton label={t("mobile.a11y.attach")} onPress={onPlus} /> : null}
           {/* The placeholder is ours, on one line (cut with "…"): a long one wrapped and grew the empty field. */}
           <View style={styles.inputBox}>
             {!text ? (
@@ -713,8 +713,8 @@ export function Composer({
 }
 
 /**
- * The "+" at the capsule's start: a round button on the neutral fill, as the quiet ones at its end, its slop reaching
- * the capsule's edges. A piece of its own, so the keys typed in the field never draw it again.
+ * The "+" beside the capsule: a circle of the capsule's height on its raised surface, with its edge and shadow, so the
+ * two read as one pair. A piece of its own, so the keys typed in the field never draw it again.
  */
 const PlusButton = memo(function PlusButton({ label, onPress }: { label: string; onPress: () => void }) {
   const { colors } = useTheme();
@@ -724,11 +724,10 @@ const PlusButton = memo(function PlusButton({ label, onPress }: { label: string;
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      hitSlop={INSET}
-      style={[styles.plus, { backgroundColor: colors.chip }]}
+      style={[styles.plus, { backgroundColor: colors.raised, boxShadow: FIELD_SHADOW(colors.separator) }]}
     >
       <View style={styles.center}>
-        <Icon name="plus" size={22} color={colors.ink2} />
+        <Icon name="plus" size={22} color={colors.ink} />
       </View>
     </PressScale>
   );
@@ -958,8 +957,8 @@ const styles = StyleSheet.create({
   format: { flexDirection: "row", height: 44, padding: 4, gap: 2, borderRadius: 22 },
   formatButton: { width: SEND, height: SEND, borderRadius: SEND / 2 },
   row: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
-  // The send button's size, on the same center line.
-  plus: { width: SEND, height: SEND, borderRadius: SEND / 2 },
+  // The capsule's one-line height: a circle beside it.
+  plus: { width: FIELD, height: FIELD, borderRadius: FIELD / 2 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   field: {
     flex: 1,
@@ -972,7 +971,6 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
     gap: 8,
     paddingVertical: INSET,
-    paddingLeft: 14,
   },
   // A take's row above the field: the field's capsule at its one-line height, its 36 controls INSET from every edge.
   bar: {
