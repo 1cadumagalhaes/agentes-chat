@@ -11,7 +11,6 @@ import { formatTime, upperFirst, whenAt } from "@agenteschat/client/lib/format";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import { MAX_MESSAGE_LENGTH } from "@agenteschat/client/lib/message-length";
 import { messagePath } from "@agenteschat/client/lib/message-links";
-import { can } from "@agenteschat/client/lib/permissions";
 import {
   appLabel,
   cardHead,
@@ -59,7 +58,7 @@ import {
   showRequest,
   useExpired,
 } from "./RequestCard";
-import { savesToVault, VaultSaveBlock, type VaultSaveChoice, vaultSaveDefaults } from "./vault/VaultSave";
+import { savesToVault, VaultSaveLine, vaultSaveInput } from "./vault/VaultSave";
 import "./proposals.css";
 
 /** How long a failed "Save to the Vault" keeps the typed value for Retry (ADR 0144), at most. */
@@ -706,7 +705,7 @@ export function SecretCard({
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   // "Save to the Vault" (ADR 0144): a site's password or a variable, saved after it went to the computer.
-  const [keep, setKeep] = useState<VaultSaveChoice>(() => vaultSaveDefaults(request));
+  const [keep, setKeep] = useState(true);
   // How the save went: saved, failed (Retry while the value is kept), or dropped (failed, and the value is gone).
   const [vaultSave, setVaultSave] = useState<"saved" | "failed" | "dropped" | null>(null);
   const store = useSaveSecretToVault(org.id);
@@ -788,24 +787,16 @@ export function SecretCard({
   const deliver = useMutation({
     meta: { silent: true },
     gcTime: 0,
-    mutationFn: async ({ text }: { text: string; choice: VaultSaveChoice | null }) => {
+    mutationFn: async ({ text }: { text: string; keep: boolean }) => {
       if (!current.publicKey) throw Object.assign(new Error("closed"), { status: 409 });
       const aad = secretAad({ requestId: current.id, orgId: org.id, name: current.name, target: current.target });
       return api.secrets.deliver(org.id, current.id, await sealSecret(current.publicKey, text, aad));
     },
     onMutate: () => setError(null),
-    onSuccess: (res, { text, choice }) => {
+    onSuccess: (res, { text, keep }) => {
       setValue("");
       live.secretAnswered(res);
-      if (choice)
-        saveToVault({
-          value: text,
-          // A site's username always goes: empty means none, even when the agent suggested one (ADR 0144 §6).
-          ...(current.target.kind === "site" ? { username: choice.username.trim() } : {}),
-          scope: choice.scope,
-          allAgents: choice.allAgents,
-          agentIds: choice.allAgents ? [] : choice.agentIds,
-        });
+      if (keep) saveToVault(vaultSaveInput(current, text));
     },
     onError: failed,
   });
@@ -822,7 +813,7 @@ export function SecretCard({
     if (problem) return setError(t(problem));
     if (codeDigits && value.length !== codeDigits) return setError(t("vault.card.codeShort", { count: codeDigits }));
     // Sent (or refused): the typed value leaves the mutation at once.
-    deliver.mutate({ text: value, choice: savable && keep.on ? keep : null }, { onSettled: () => deliver.reset() });
+    deliver.mutate({ text: value, keep: savable && keep }, { onSettled: () => deliver.reset() });
   };
   const label = secretLabel(t, current, agentName);
   // A request card; only the person asked gets the field (the whole card is its form). Closed, the same card: how it
@@ -908,11 +899,10 @@ export function SecretCard({
                 </p>
               )}
               {savable && (
-                <VaultSaveBlock
+                <VaultSaveLine
                   request={current}
-                  value={keep}
-                  onChange={setKeep}
-                  canManageTeam={can(org, "manage_credentials")}
+                  checked={keep}
+                  onCheckedChange={setKeep}
                   disabled={deliver.isPending}
                 />
               )}

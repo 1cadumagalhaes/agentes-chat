@@ -5851,12 +5851,7 @@ export const en = {
     card: {
       save: "Save to the Vault",
       /** The one line on a secret request's card (ADR 0273): who will use it, the options behind Change. */
-      saveFor: "Save to the Vault for {{names}}",
-      saveForShared: "Save to the shared Vault for {{names}}",
-      saveForAll: "Save to the Vault for all agents",
-      saveForAllShared: "Save to the shared Vault for all agents",
-      change: "Change",
-      done: "Done",
+      saveFor: "Save to the Vault for {{agent}}",
       /** Under “Save to the Vault” on the request card: why it helps. */
       saveText: "Next time your agents use it without asking you.",
       scope: "Save as",

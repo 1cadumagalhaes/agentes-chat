@@ -70,7 +70,7 @@ export function approvalWrites(
   a: Pick<Approval, "tool" | "params" | "email" | "connector">,
 ): { kind: ApprovalChangeKind; text: string } | null {
   const change = approvalChange(a);
-  if (change) return change;
+  if (change) return { kind: change.kind, text: change.text };
   const letter = approvalLetter(a);
   if (!letter?.body) return null;
   return { kind: "message", text: letter.subject ? `**${letter.subject}**\n\n${letter.body}` : letter.body };

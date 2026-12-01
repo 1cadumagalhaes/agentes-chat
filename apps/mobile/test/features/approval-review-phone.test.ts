@@ -130,12 +130,11 @@ describe("the phone's request, read in the order it is decided (ADR 0273)", () =
     expect(card).toContain('r.username ? t("secret.accountShort", { username: r.username }) : null');
     for (const gone of ["secretWhere", "secret.private", "mobile.vault.card.codeNote", "ExpiryLine", "ToggleSwitch"])
       expect([gone, card.includes(gone)]).toEqual([gone, false]);
-    // The Vault in one line with who will use it, the options behind Change.
-    expect(card).toContain(
-      't(shared ? "vault.card.saveForShared" : "vault.card.saveFor", { names: namesText(t, names, 2) })',
-    );
-    expect(card).toContain('{open ? t("vault.card.done") : t("vault.card.change")}');
-    expect(card).toContain("{save && open ? (");
+    // The Vault in one line naming the agent that asked, its box on the words' first line, nothing to choose.
+    expect(card).toContain('t("vault.card.saveFor", { agent: agentName })');
+    expect(card).toContain('<LineIcon variant="footnote" size={18} mark>');
+    for (const gone of ["vault.card.change", "AgentPickSheet", "Segmented", "setScope", "setUsername"])
+      expect([gone, card.includes(gone)]).toEqual([gone, false]);
     // Send beside Decline, each its own width.
     const foot = card.slice(card.indexOf("<View style={styles.acts}>"));
     expect(foot.indexOf('label={t("secret.send")}')).toBeLessThan(foot.indexOf('label={t("secret.decline")}'));

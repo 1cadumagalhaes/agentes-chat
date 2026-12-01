@@ -5704,12 +5704,7 @@ export const ptBR = {
       save: "Salvar no Cofre",
       saveText: "Da próxima vez, seus agentes usam sem pedir a você.",
       /** The one line on a secret request's card (ADR 0273): who will use it, the options behind Change. */
-      saveFor: "Guardar no Cofre para {{names}}",
-      saveForShared: "Guardar no Cofre compartilhado para {{names}}",
-      saveForAll: "Guardar no Cofre para todos os agentes",
-      saveForAllShared: "Guardar no Cofre compartilhado para todos os agentes",
-      change: "Mudar",
-      done: "Pronto",
+      saveFor: "Guardar no Cofre para {{agent}}",
       scope: "Salvar como",
       personalText: "Só você vê",
       teamText: "O workspace vê",
