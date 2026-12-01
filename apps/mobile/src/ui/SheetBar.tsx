@@ -1,17 +1,22 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { ICON_BUTTON_SIZE, IconButton } from "./IconButton";
 import { SHEET_BAR, SHEET_X } from "./rhythm";
+import { SHEET_TOP } from "./Sheet";
 import { Text } from "./Text";
 import { useTheme } from "./theme";
+import { weights } from "./type-scale";
 
 export interface SheetBarProps {
-  /** Centered between the two sides. Left out, the bar holds only its buttons (a long title on a row under it). */
+  /**
+   * Centered between the two sides (Android: after the close, at the start). Left out, the bar holds only its buttons
+   * (a long title on a row under it).
+   */
   title?: string;
   /**
-   * The close plate: × closes the sheet, ‹ (`icon="back"`) goes back to the page before inside it. Left out, no plate:
-   * a short choice's sheet goes with a pull down or a tap outside, as the system's do.
+   * The close plate (Android: a plain icon button): × closes the sheet, ‹ (`icon="back"`) goes back to the page before
+   * inside it. Left out, no plate: a short choice's sheet goes with a pull down or a tap outside, as the system's do.
    */
   onClose?: () => void;
   icon?: "x" | "back";
@@ -25,14 +30,64 @@ export interface SheetBarProps {
   inset?: boolean;
 }
 
+const ANDROID = Platform.OS === "android";
+
+/**
+ * Android's bar is a Material 3 top app bar's row: a button's 48 target (the minimum interactive size), 4 from the
+ * sheet's edge (the app bar's horizontal padding) so its glyph lines up with the content's 16, and the title 4 after it.
+ */
+const TARGET = 48;
+const BAR_EDGE = 4;
+
 /**
  * The bar of a task sheet (the code or the chart opened whole, Novo, Compartilhar, a picker): the close plate at the
  * left, the title centered, an optional action at the right; one height and one padding on every sheet. A menu of
  * actions has no bar: its title leads its list (`SheetTitle`), and the scrim or a flick down closes it.
+ *
+ * On Android, Material 3's: under the drag handle's band, the close a plain icon button, the title start-aligned after
+ * it in Title Large (22/28, regular), the action at the end; nothing to balance, since nothing is centered.
  */
 export function SheetBar({ title, onClose, icon = "x", trailing, inset = false }: SheetBarProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  if (ANDROID) {
+    return (
+      <View
+        style={
+          inset
+            ? null
+            : [
+                styles.androidEdge,
+                {
+                  backgroundColor: colors.grouped,
+                  paddingLeft: onClose ? BAR_EDGE : SHEET_X,
+                  paddingRight: trailing ? BAR_EDGE : SHEET_X,
+                },
+              ]
+        }
+      >
+        <View style={styles.androidRow}>
+          {onClose ? (
+            <View style={[styles.target, inset && styles.leadOut]}>
+              <IconButton
+                icon={icon}
+                label={icon === "x" ? t("mobile.common.close") : t("mobile.common.back")}
+                onPress={onClose}
+              />
+            </View>
+          ) : null}
+          {title ? (
+            <Text variant="title2" style={styles.androidTitle} accessibilityRole="header" numberOfLines={1}>
+              {title}
+            </Text>
+          ) : (
+            <View style={styles.grow} />
+          )}
+          {trailing ? <View style={[styles.trailing, inset && styles.trailOut]}>{trailing}</View> : null}
+        </View>
+      </View>
+    );
+  }
   return (
     <View style={inset ? null : [styles.edge, { backgroundColor: colors.grouped }]}>
       <View style={styles.row}>
@@ -64,4 +119,15 @@ const styles = StyleSheet.create({
   title: { flex: 1, textAlign: "center" },
   grow: { flex: 1 },
   side: { minWidth: ICON_BUTTON_SIZE, alignItems: "flex-end" },
+  // Android: the row starts where every sheet's content does, under the handle's band.
+  androidEdge: { paddingTop: SHEET_TOP },
+  androidRow: { flexDirection: "row", alignItems: "center", gap: BAR_EDGE, minHeight: TARGET },
+  // Title Large: the 22/28 line at the regular weight.
+  androidTitle: { flex: 1, fontWeight: weights.regular },
+  target: { width: TARGET, height: TARGET, alignItems: "center", justifyContent: "center" },
+  // An icon button's target too, or as wide as an action wider than that.
+  trailing: { minWidth: TARGET, minHeight: TARGET, alignItems: "center", justifyContent: "center" },
+  // In a padded body, a button at an end reaches past the body's sides to the bar's 4, as its glyph sits on the 16.
+  leadOut: { marginLeft: BAR_EDGE - SHEET_X },
+  trailOut: { marginRight: BAR_EDGE - SHEET_X },
 });
