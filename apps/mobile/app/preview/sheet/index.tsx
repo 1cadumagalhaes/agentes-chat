@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Text as RNText, StyleSheet, View } from "react-native";
-import { logPerf } from "@/lib/perf-bench";
+import { noteStep } from "@/features/preview/tour";
 import { router } from "@/ui/navigation";
 import { useTheme } from "@/ui/theme";
 
@@ -25,7 +25,7 @@ export default function PreviewUnder() {
         setTimeout(() => {
           next.run?.();
           setStep(next.name);
-          logPerf("previewStep", next.name);
+          noteStep(next.name);
         }, at),
       );
       at += next.ms;

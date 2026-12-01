@@ -369,23 +369,27 @@ jobs:
                   --predicate 'eventMessage CONTAINS "[perf]"' > "$log" 2>&1 &
                 stream=$!
                 sleep 1
+                rm -f "$(xcrun simctl get_app_container "$udid" "$bundle" data 2> /dev/null)/Documents/preview-step.txt"
                 xcrun simctl launch "$udid" "$bundle" -perfOpen "agenteschat://$tour" > /dev/null
-                seen=0
-                deadline=$((SECONDS + 150))
+                seen=""
+                count=0
+                deadline=$((SECONDS + 180))
+                # The app writes each step to a file of its own as it is done (src/features/preview/tour.ts): read at
+                # once, where the Simulator's log comes seconds late.
+                steps="$(xcrun simctl get_app_container "$udid" "$bundle" data 2> /dev/null)/Documents/preview-step.txt"
                 while [ "$SECONDS" -lt "$deadline" ]; do
-                  steps=$(grep -o 'previewStep "[A-Za-z0-9-]*"' "$log" | cut -d'"' -f2 || true)
-                  count=$(printf '%s' "$steps" | grep -c . || true)
-                  if [ "$count" -gt "$seen" ]; then
-                    seen=$((seen + 1))
-                    step=$(printf '%s\n' "$steps" | sed -n "${seen}p")
+                  [ -f "$steps" ] || steps="$(xcrun simctl get_app_container "$udid" "$bundle" data 2> /dev/null)/Documents/preview-step.txt"
+                  now=$(cat "$steps" 2> /dev/null || true)
+                  if [ -n "$now" ] && [ "$now" != "$seen" ]; then
+                    seen="$now"
+                    count=$((count + 1))
+                    step=${now#* }
                     if [ "$step" = done ]; then break; fi
-                    # A resting state settles first; a frame of a slowed change is taken at once.
-                    case "$step" in f-*) ;; *) sleep 1.5 ;; esac
-                    xcrun simctl io "$udid" screenshot "$out/$label-$(printf '%02d' "$seen")-$step.png" > /dev/null 2>&1
+                    sleep 1.5
+                    xcrun simctl io "$udid" screenshot "$out/$label-$(printf '%02d' "$count")-$step.png" > /dev/null 2>&1
                   else
                     sleep 0.15
-                    # Nothing said after a while: a picture of whatever is on the screen, to see why.
-                    if [ "$seen" = 0 ] && [ "$SECONDS" -gt "$((deadline - 110))" ]; then
+                    if [ "$count" = 0 ] && [ "$SECONDS" -gt "$((deadline - 130))" ]; then
                       xcrun simctl io "$udid" screenshot "$out/$label-00-silent.png" > /dev/null 2>&1
                       break
                     fi

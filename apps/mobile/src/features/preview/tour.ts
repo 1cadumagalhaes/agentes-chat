@@ -1,3 +1,4 @@
+import { File, Paths } from "expo-file-system";
 import { useEffect, useState } from "react";
 import { logPerf } from "@/lib/perf-bench";
 
@@ -6,6 +7,20 @@ export interface TourStep {
   name: string;
   ms: number;
   run?: () => void;
+}
+
+/**
+ * The step just done, also in a file of the app's own (`Documents/preview-step.txt`): the Simulator's log reaches the
+ * script that takes the pictures seconds late, the file at once (`xcrun simctl get_app_container`).
+ */
+export function noteStep(name: string) {
+  logPerf("previewStep", name);
+  try {
+    const file = new File(Paths.document, "preview-step.txt");
+    file.write(`${Date.now()} ${name}\n`);
+  } catch {
+    // The log line is still there.
+  }
 }
 
 /**
@@ -24,7 +39,7 @@ export function useTour(steps: readonly TourStep[], from = 1800): string {
         setTimeout(() => {
           next.run?.();
           setStep(next.name);
-          logPerf("previewStep", next.name);
+          noteStep(next.name);
         }, at),
       );
       at += next.ms;
