@@ -132,9 +132,6 @@
     "cancelAheadText": "Elle ne s’exécute pas à l’heure prévue. Pour la faire plus tard, approuvez-la à nouveau quand l’agent le demande.",
     "asksIn": "demande votre approbation · #{{channel}}",
     "asksYou": "demande votre approbation",
-    "expiresIn_one": "expire dans {{count}} min",
-    "expiresIn_many": "expire dans {{count}} min",
-    "expiresIn_other": "expire dans {{count}} min",
     "refuse": "Refuser",
     "approve": "Approuver",
     "hold": "Maintenir pour approuver",
@@ -153,6 +150,13 @@
       "why": "Pourquoi",
       "service": "Service",
       "nextTime": "La prochaine fois"
+    },
+    "fromMailbox": "depuis {{from}}",
+    "details": {
+      "does": "Ce que {{name}} va faire",
+      "exact": "Seulement cette fois et avec ces valeurs. L'appel exact : `{{call}}`",
+      "from": "D'où ça vient",
+      "asked": "Demandée"
     },
     "whyPlaceholderF": "Pourquoi ? Facultatif, mais {{name}} en tire des leçons",
     "whyPlaceholderM": "Pourquoi ? Facultatif, mais {{name}} en tire des leçons",

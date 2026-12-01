@@ -5703,7 +5703,7 @@ export const ptBR = {
     card: {
       save: "Salvar no Cofre",
       saveText: "Da próxima vez, seus agentes usam sem pedir a você.",
-      /** The one line on a secret request's card (ADR 0273): who will use it, the options behind Change. */
+      /** The one line on a secret request's card (ADR 0273): the agent that asked, the one that will use it. */
       saveFor: "Guardar no Cofre para {{agent}}",
       scope: "Salvar como",
       personalText: "Só você vê",

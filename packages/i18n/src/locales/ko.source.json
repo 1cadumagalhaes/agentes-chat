@@ -11958,6 +11958,9 @@
   "secret.account": {
     "value": "Account: {{username}}."
   },
+  "secret.accountShort": {
+    "value": "account {{username}}"
+  },
   "secret.private": {
     "value": "Sent encrypted straight to the computer. It stays out of the chat and away from the agent."
   },
@@ -13071,6 +13074,9 @@
   "vault.card.save": {
     "value": "Save to the Vault"
   },
+  "vault.card.saveFor": {
+    "value": "Save to the Vault for {{agent}}"
+  },
   "vault.card.saveText": {
     "value": "Next time your agents use it without asking you."
   },
@@ -13339,7 +13345,7 @@
     "value": "Approve all"
   },
   "approval.all.refuse": {
-    "value": "Not now for all"
+    "value": "Refuse all"
   },
   "approval.all.partial": {
     "value": "You can decide {{mine}} of {{count}}: Approve all covers only those. The rest wait for {{who}}."
@@ -13593,8 +13599,65 @@
   "approval.expired": {
     "value": "Expired"
   },
-  "approval.expiresDetail": {
-    "value": "expires in {{time}}"
+  "approval.change.description": {
+    "value": "New description"
+  },
+  "approval.change.comment": {
+    "value": "Comment"
+  },
+  "approval.change.message": {
+    "value": "Message"
+  },
+  "approval.change.text": {
+    "value": "Text"
+  },
+  "approval.warning.production": {
+    "value": "Goes to production"
+  },
+  "approval.warning.leaves": {
+    "value": "Leaves the company · can't be undone"
+  },
+  "approval.warning.leavesPersonal": {
+    "value": "Goes to someone else · can't be undone"
+  },
+  "approval.warning.noUndo": {
+    "value": "Can't be undone"
+  },
+  "approval.warning.revert": {
+    "value": "Can be undone with a revert"
+  },
+  "approval.warning.unsent": {
+    "value": "Stays in drafts: nothing is sent"
+  },
+  "approval.seeAll": {
+    "value": "See all"
+  },
+  "approval.seeRequest": {
+    "value": "See the whole request"
+  },
+  "approval.seeWholeText": {
+    "value": "See the whole text"
+  },
+  "approval.requestDetails": {
+    "value": "Request details"
+  },
+  "approval.validUntil": {
+    "value": "Valid until {{when}}"
+  },
+  "approval.asksYou": {
+    "value": "<b>{{name}}</b> asks for your approval"
+  },
+  "approval.asksAny": {
+    "value": "<b>{{name}}</b> asks for an approval"
+  },
+  "approval.openIn": {
+    "value": "Open in {{service}}"
+  },
+  "approval.from": {
+    "value": "from {{mailbox}}"
+  },
+  "approval.nextTime": {
+    "value": "Next time"
   },
   "approval.ahead.line": {
     "value": "Approves a future action: it runs by itself {{when}}, without asking again"
@@ -13681,7 +13744,46 @@
     "value": "Approve {{target}}"
   },
   "approval.titles.github.merge_pull_request": {
-    "value": "Merge PR #{{number}} in {{repo}}"
+    "value": "Merge PR #{{number}}"
+  },
+  "approval.titles.github.pull.body": {
+    "value": "Update the description of PR #{{number}}"
+  },
+  "approval.titles.github.pull.title": {
+    "value": "Rename PR #{{number}}"
+  },
+  "approval.titles.github.pull.close": {
+    "value": "Close PR #{{number}}"
+  },
+  "approval.titles.github.pull.reopen": {
+    "value": "Reopen PR #{{number}}"
+  },
+  "approval.titles.github.pull.other": {
+    "value": "Change PR #{{number}}"
+  },
+  "approval.titles.github.issue.body": {
+    "value": "Update the description of issue #{{number}}"
+  },
+  "approval.titles.github.issue.title": {
+    "value": "Rename issue #{{number}}"
+  },
+  "approval.titles.github.issue.close": {
+    "value": "Close issue #{{number}}"
+  },
+  "approval.titles.github.issue.reopen": {
+    "value": "Reopen issue #{{number}}"
+  },
+  "approval.titles.github.issue.other": {
+    "value": "Change issue #{{number}}"
+  },
+  "approval.titles.github.comment": {
+    "value": "Comment on issue #{{number}}"
+  },
+  "approval.titles.github.createIssue": {
+    "value": "Create the issue “{{title}}”"
+  },
+  "approval.titles.github.createPull": {
+    "value": "Open the PR “{{title}}”"
   },
   "approval.titles.github.pull_request_review_write": {
     "value": "Review PR #{{number}} in {{repo}}"
@@ -14093,6 +14195,9 @@
   },
   "notifications.what.approval": {
     "value": "<b>{{name}}</b> asked for an approval"
+  },
+  "notifications.what.approvalDoing": {
+    "value": "<b>{{name}}</b> wants to {{doing}}"
   },
   "notifications.what.missionFinished": {
     "value": "<b>{{name}}</b> finished a mission"
@@ -14604,9 +14709,6 @@
       "other": "{{count}} requests waiting for you"
     }
   },
-  "approvals.urgent": {
-    "value": "the most urgent expires in {{time}}"
-  },
   "approvals.nothing": {
     "value": "Nothing waiting for you right now."
   },
@@ -14660,12 +14762,6 @@
   },
   "approvals.verb.other": {
     "value": "asks for approval"
-  },
-  "approvals.left": {
-    "value": "{{time}} to decide"
-  },
-  "approvals.leftUrgent": {
-    "value": "expires in {{time}}"
   },
   "approvals.trait.production": {
     "value": "Production"
@@ -14953,7 +15049,7 @@
     "value": "Undo"
   },
   "approvals.review.deadline": {
-    "value": "Time left"
+    "value": "Valid until"
   },
   "approvals.review.decides": {
     "value": "Who decides"
@@ -50638,9 +50734,6 @@
   },
   "browser.card.group": {
     "value": "{{name}}'s request for help in the browser"
-  },
-  "browser.card.left": {
-    "value": "{{time}} left"
   },
   "browser.card.where": {
     "value": "In {{name}}'s browser"

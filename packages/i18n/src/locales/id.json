@@ -4710,6 +4710,7 @@
     "labelFile": "File {{path}}",
     "placeholder": "Ketik di sini",
     "account": "Akun: {{username}}.",
+    "accountShort": "akun {{username}}",
     "private": "Dikirim terenkripsi langsung ke komputer. Nilainya tidak masuk ke chat dan tidak terlihat oleh agen.",
     "send": "Kirim",
     "decline": "Tolak",
@@ -5136,6 +5137,7 @@
     },
     "card": {
       "save": "Simpan ke Vault",
+      "saveFor": "Simpan ke Vault untuk {{agent}}",
       "saveText": "Lain kali agenmu menggunakannya tanpa bertanya kepadamu.",
       "scope": "Simpan sebagai",
       "personalText": "Hanya kamu yang melihatnya",
@@ -5245,7 +5247,7 @@
     "askManyOther_other": "Aku perlu persetujuan agar {{count}} hal ini bisa lanjut:",
     "all": {
       "approve": "Setujui semua",
-      "refuse": "Jangan sekarang untuk semua",
+      "refuse": "Tolak semua",
       "partial": "Kamu bisa memutuskan {{mine}} dari {{count}}: Setujui semua hanya mencakup itu. Sisanya menunggu {{who}}.",
       "partialAdmin": "admin",
       "waitingCount_other": "{{count}} menunggu"
@@ -5339,7 +5341,30 @@
     "refusedByYou": "Ditolak olehmu · {{when}}",
     "expiresIn": "Kedaluwarsa dalam {{time}}",
     "expired": "Kedaluwarsa",
-    "expiresDetail": "kedaluwarsa dalam {{time}}",
+    "change": {
+      "description": "Deskripsi baru",
+      "comment": "Komentar",
+      "message": "Pesan",
+      "text": "Teks"
+    },
+    "warning": {
+      "production": "Masuk ke produksi",
+      "leaves": "Keluar dari perusahaan · tidak bisa dibatalkan",
+      "leavesPersonal": "Ke orang lain · tidak bisa dibatalkan",
+      "noUndo": "Tidak bisa dibatalkan",
+      "revert": "Bisa dibatalkan dengan revert",
+      "unsent": "Tetap di draf: tidak ada yang dikirim"
+    },
+    "seeAll": "Lihat semua",
+    "seeRequest": "Lihat seluruh permintaan",
+    "seeWholeText": "Lihat seluruh teks",
+    "requestDetails": "Detail permintaan",
+    "validUntil": "Berlaku sampai {{when}}",
+    "asksYou": "<b>{{name}}</b> meminta persetujuanmu",
+    "asksAny": "<b>{{name}}</b> meminta persetujuan",
+    "openIn": "Buka di {{service}}",
+    "from": "dari {{mailbox}}",
+    "nextTime": "Lain kali",
     "ahead": {
       "line": "Menyetujui tindakan di masa depan: tindakan ini berjalan sendiri {{when}}, tanpa bertanya lagi",
       "scheduled": "Dijadwalkan untuk {{when}}",
@@ -5375,7 +5400,24 @@
         "other": "Setujui {{target}}"
       },
       "github": {
-        "merge_pull_request": "Merge PR #{{number}} di {{repo}}",
+        "merge_pull_request": "Lakukan merge PR #{{number}}",
+        "pull": {
+          "body": "Perbarui deskripsi PR #{{number}}",
+          "title": "Ganti nama PR #{{number}}",
+          "close": "Tutup PR #{{number}}",
+          "reopen": "Buka lagi PR #{{number}}",
+          "other": "Ubah PR #{{number}}"
+        },
+        "issue": {
+          "body": "Perbarui deskripsi issue #{{number}}",
+          "title": "Ganti nama issue #{{number}}",
+          "close": "Tutup issue #{{number}}",
+          "reopen": "Buka lagi issue #{{number}}",
+          "other": "Ubah issue #{{number}}"
+        },
+        "comment": "Komentari issue #{{number}}",
+        "createIssue": "Buat issue “{{title}}”",
+        "createPull": "Buka PR “{{title}}”",
         "pull_request_review_write": "Tinjau PR #{{number}} di {{repo}}",
         "actions_run_trigger": "Jalankan {{method}} di {{repo}}",
         "delete_repository": "Hapus repositori {{repo}}"
@@ -5548,6 +5590,7 @@
       "issueStatus": "<b>{{name}}</b> memindahkan tugas yang kamu ikuti",
       "issueDone": "<b>{{name}}</b> menyelesaikan tugas yang kamu ikuti",
       "approval": "<b>{{name}}</b> meminta persetujuan",
+      "approvalDoing": "<b>{{name}}</b> ingin {{doing}}",
       "missionFinished": "<b>{{name}}</b> menyelesaikan misi",
       "missionStopped": "<b>{{name}}</b> menghentikan misi",
       "routineFinished": "<b>{{name}}</b> menyelesaikan rutinitas",
@@ -5720,7 +5763,6 @@
     "readsOnly": "Hanya baca",
     "technical": "Detail teknis",
     "summary_other": "{{count}} permintaan menunggumu",
-    "urgent": "yang paling mendesak kedaluwarsa dalam {{time}}",
     "nothing": "Tidak ada yang menunggumu saat ini.",
     "search": "Cari permintaan",
     "filters": "Filter",
@@ -5742,8 +5784,6 @@
       "draft": "ingin menyimpan draf email",
       "other": "meminta persetujuan"
     },
-    "left": "{{time}} untuk memutuskan",
-    "leftUrgent": "kedaluwarsa dalam {{time}}",
     "trait": {
       "production": "Produksi",
       "irreversible": "Tidak bisa diurungkan",
@@ -5854,7 +5894,7 @@
         "readsOnly": "Hanya membaca"
       },
       "undo": "Batalkan",
-      "deadline": "Sisa waktu",
+      "deadline": "Berlaku sampai",
       "decides": "Siapa yang memutuskan",
       "decidesRole": "Siapa pun dengan peran {{role}}",
       "state": "Status",
@@ -20040,7 +20080,6 @@
     },
     "card": {
       "group": "Permintaan bantuan {{name}} di browser",
-      "left": "{{time}} lagi",
       "where": "Di browser {{name}}",
       "open": "Buka",
       "openHint": "Membuka halaman {{name}} secara langsung. Siapa pun yang membukanya lebih dulu mengerjakan yang diminta lalu menekan Selesai.",

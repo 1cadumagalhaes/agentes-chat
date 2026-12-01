@@ -126,8 +126,6 @@
     "cancelAheadText": "Sie läuft nicht zur geplanten Zeit. Um sie später auszuführen, genehmige sie erneut, wenn der Agent fragt.",
     "asksIn": "bittet um deine Freigabe · #{{channel}}",
     "asksYou": "bittet um deine Freigabe",
-    "expiresIn_one": "läuft in {{count}} Min. ab",
-    "expiresIn_other": "läuft in {{count}} Min. ab",
     "refuse": "Ablehnen",
     "approve": "Freigeben",
     "hold": "Zum Freigeben gedrückt halten",
@@ -146,6 +144,13 @@
       "why": "Warum",
       "service": "Dienst",
       "nextTime": "Nächstes Mal"
+    },
+    "fromMailbox": "von {{from}}",
+    "details": {
+      "does": "Was {{name}} tun wird",
+      "exact": "Nur dieses Mal und mit diesen Werten. Der genaue Aufruf: `{{call}}`",
+      "from": "Woher es kommt",
+      "asked": "Angefragt"
     },
     "whyPlaceholderF": "Warum? Optional, aber {{name}} lernt daraus",
     "whyPlaceholderM": "Warum? Optional, aber {{name}} lernt daraus",

@@ -120,7 +120,6 @@
     "cancelAheadText": "예정된 시간에 실행되지 않아요. 나중에 하려면 에이전트가 요청할 때 다시 승인하세요.",
     "asksIn": "승인을 요청해요 · #{{channel}}",
     "asksYou": "승인을 요청해요",
-    "expiresIn_other": "{{count}}분 후 만료",
     "refuse": "거절",
     "approve": "승인",
     "hold": "길게 눌러 승인",
@@ -139,6 +138,13 @@
       "why": "이유",
       "service": "서비스",
       "nextTime": "다음부터"
+    },
+    "fromMailbox": "{{from}}에서 보냄",
+    "details": {
+      "does": "{{name}}이(가) 할 일",
+      "exact": "이번 한 번만, 이 값으로 실행해요. 정확한 호출: `{{call}}`",
+      "from": "요청 출처",
+      "asked": "요청 시각"
     },
     "whyPlaceholderF": "이유가 뭔가요? 선택 사항이지만 {{name}}이(가) 배워요",
     "whyPlaceholderM": "이유가 뭔가요? 선택 사항이지만 {{name}}이(가) 배워요",

@@ -4690,6 +4690,7 @@
     "labelFile": "파일 {{path}}",
     "placeholder": "여기에 입력",
     "account": "계정: {{username}}.",
+    "accountShort": "계정 {{username}}",
     "private": "암호화되어 컴퓨터로 바로 전송돼요. 채팅에 남지 않고 에이전트도 볼 수 없어요.",
     "send": "보내기",
     "decline": "거절",
@@ -5116,6 +5117,7 @@
     },
     "card": {
       "save": "Vault에 저장",
+      "saveFor": "{{agent}}용으로 Vault에 저장",
       "saveText": "다음부터는 에이전트가 나에게 묻지 않고 사용해요.",
       "scope": "저장 방식",
       "personalText": "나만 볼 수 있어요",
@@ -5225,7 +5227,7 @@
     "askManyOther_other": "계속하려면 이 {{count}}개에 대한 확인이 필요해요:",
     "all": {
       "approve": "모두 승인",
-      "refuse": "모두 나중에",
+      "refuse": "모두 거절",
       "partial": "{{count}}개 중 {{mine}}개를 결정할 수 있어요. 모두 승인은 그 항목에만 적용돼요. 나머지는 {{who}}을(를) 기다려요.",
       "partialAdmin": "관리자",
       "waitingCount_other": "{{count}}개 대기 중"
@@ -5319,7 +5321,30 @@
     "refusedByYou": "내가 거절함 · {{when}}",
     "expiresIn": "{{time}} 후 만료",
     "expired": "만료됨",
-    "expiresDetail": "{{time}} 후 만료",
+    "change": {
+      "description": "새 설명",
+      "comment": "댓글",
+      "message": "메시지",
+      "text": "텍스트"
+    },
+    "warning": {
+      "production": "프로덕션에 반영돼요",
+      "leaves": "회사 밖으로 나가요 · 되돌릴 수 없어요",
+      "leavesPersonal": "다른 사람에게 가요 · 되돌릴 수 없어요",
+      "noUndo": "되돌릴 수 없어요",
+      "revert": "revert로 되돌릴 수 있어요",
+      "unsent": "임시 보관함에 남아요: 아무것도 보내지 않아요"
+    },
+    "seeAll": "모두 보기",
+    "seeRequest": "요청 전체 보기",
+    "seeWholeText": "텍스트 전체 보기",
+    "requestDetails": "요청 세부 정보",
+    "validUntil": "{{when}}까지 유효",
+    "asksYou": "<b>{{name}}</b>이(가) 승인을 요청해요",
+    "asksAny": "<b>{{name}}</b>이(가) 승인 요청을 보냈어요",
+    "openIn": "{{service}}에서 열기",
+    "from": "{{mailbox}}에서 보냄",
+    "nextTime": "다음부터",
     "ahead": {
       "line": "앞으로 할 작업을 승인해요. {{when}}에 다시 묻지 않고 자동으로 실행돼요",
       "scheduled": "{{when}}에 예약됨",
@@ -5355,7 +5380,24 @@
         "other": "{{target}} 승인"
       },
       "github": {
-        "merge_pull_request": "{{repo}}의 PR #{{number}} 병합",
+        "merge_pull_request": "PR #{{number}} 병합",
+        "pull": {
+          "body": "PR #{{number}} 설명 업데이트",
+          "title": "PR #{{number}} 이름 변경",
+          "close": "PR #{{number}} 닫기",
+          "reopen": "PR #{{number}} 다시 열기",
+          "other": "PR #{{number}} 변경"
+        },
+        "issue": {
+          "body": "이슈 #{{number}} 설명 업데이트",
+          "title": "이슈 #{{number}} 이름 변경",
+          "close": "이슈 #{{number}} 닫기",
+          "reopen": "이슈 #{{number}} 다시 열기",
+          "other": "이슈 #{{number}} 변경"
+        },
+        "comment": "이슈 #{{number}}에 댓글 달기",
+        "createIssue": "이슈 “{{title}}” 만들기",
+        "createPull": "PR “{{title}}” 열기",
         "pull_request_review_write": "{{repo}}의 PR #{{number}} 검토",
         "actions_run_trigger": "{{repo}}에서 {{method}} 실행",
         "delete_repository": "저장소 {{repo}} 삭제"
@@ -5525,6 +5567,7 @@
       "issueStatus": "<b>{{name}}</b>이(가) 팔로우하는 작업을 옮겼어요",
       "issueDone": "<b>{{name}}</b>이(가) 팔로우하는 작업을 끝냈어요",
       "approval": "<b>{{name}}</b>이(가) 승인을 요청했어요",
+      "approvalDoing": "“{{doing}}” 승인을 <b>{{name}}</b>이(가) 요청했어요",
       "missionFinished": "<b>{{name}}</b>이(가) 미션을 끝냈어요",
       "missionStopped": "<b>{{name}}</b>이(가) 미션을 중지했어요",
       "routineFinished": "<b>{{name}}</b>이(가) 루틴을 끝냈어요",
@@ -5696,7 +5739,6 @@
     "readsOnly": "읽기 전용",
     "technical": "기술 세부 정보",
     "summary_other": "내 확인을 기다리는 요청 {{count}}개",
-    "urgent": "가장 급한 요청은 {{time}} 후 만료돼요",
     "nothing": "지금은 확인할 요청이 없어요.",
     "search": "요청 검색",
     "filters": "필터",
@@ -5718,8 +5760,6 @@
       "draft": "이메일 임시 저장을 하려고 해요",
       "other": "승인을 요청해요"
     },
-    "left": "결정까지 {{time}}",
-    "leftUrgent": "{{time}} 후 만료",
     "trait": {
       "production": "프로덕션",
       "irreversible": "되돌릴 수 없음",
@@ -5830,7 +5870,7 @@
         "readsOnly": "읽기만 합니다"
       },
       "undo": "되돌리기",
-      "deadline": "남은 시간",
+      "deadline": "유효 기한",
       "decides": "결정하는 사람",
       "decidesRole": "{{role}} 역할이 있는 누구나",
       "state": "상태",
@@ -19972,7 +20012,6 @@
     },
     "card": {
       "group": "브라우저에서 도움을 구하는 {{name}}의 요청",
-      "left": "{{time}} 남음",
       "where": "{{name}}의 브라우저에서",
       "open": "열기",
       "openHint": "{{name}}의 페이지를 실시간으로 열어요. 먼저 연 사람이 요청한 일을 하고 완료를 누르세요.",
