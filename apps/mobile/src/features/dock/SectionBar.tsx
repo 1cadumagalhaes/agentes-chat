@@ -15,6 +15,7 @@ import { CONNECTORS_SHEET } from "../connectors/nav";
 import { stage } from "../preview/stage";
 import { type SearchWords, useSearchModel } from "../search/model";
 import { SearchBody } from "../search/SearchBody";
+import { useLatest } from "../shared/parts";
 import { useDocked } from "./here";
 import { DOCK_HREF, DOCK_LABEL, DOCK_SECTIONS, type DockPlace, type DockSection, sectionOf } from "./logic";
 
@@ -132,6 +133,19 @@ function Docked({ section, children }: { section: DockPlace; children: ReactNode
         : undefined;
   const glyph = (of: DockSection) => (of === "agents" ? { image: agent } : { icon: SF[of] });
 
+  // The field's handlers keep one identity: expo-router registers the search bar's options anew whenever one changes.
+  const onFocus = useCallback(() => setSearching(true), []);
+  // Closed by the system with nothing typed (iOS 27's close can skip the cancel the field reports): the search is over.
+  // With words it stays: the keyboard went down, the results stay in view.
+  const onBlur = useLatest(() => {
+    if (!model.hasWords) model.cancel();
+  });
+  const onChangeText = useLatest((e: { nativeEvent: { text: string } }) => {
+    typed.current = e.nativeEvent.text;
+    model.change(e.nativeEvent.text);
+  });
+  const onSearchButtonPress = useLatest(() => model.remember());
+  const onCancelButtonPress = useLatest(() => model.cancel());
   // The search's own page always shows it; a root, while it is on.
   const body = useMemo(() => <SearchBody model={model} />, [model]);
   const slot = useMemo(() => ({ active: model.active || section === "search", body }), [model.active, section, body]);
@@ -146,16 +160,16 @@ function Docked({ section, children }: { section: DockPlace; children: ReactNode
         hideWhenScrolling={false}
         obscureBackground={false}
         autoCapitalize="none"
-        onFocus={() => setSearching(true)}
-        onChangeText={(e) => {
-          typed.current = e.nativeEvent.text;
-          model.change(e.nativeEvent.text);
-        }}
-        onSearchButtonPress={() => model.remember()}
-        onCancelButtonPress={() => model.cancel()}
+        onFocus={onFocus}
+        onBlur={onBlur}
+        onChangeText={onChangeText}
+        onSearchButtonPress={onSearchButtonPress}
+        onCancelButtonPress={onCancelButtonPress}
       />
       <Stack.Toolbar placement="bottom">
         <Stack.Toolbar.Menu
+          // Its own glass beside the field's.
+          separateBackground
           {...glyph(shown)}
           {...(shown === "agents" ? { iconRenderingMode: "template" as const, tintColor: colors.ink } : {})}
           accessibilityLabel={t(DOCK_LABEL[shown])}
