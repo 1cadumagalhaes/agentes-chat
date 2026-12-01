@@ -25,7 +25,7 @@ import { isPersonal, modeKey } from "@agenteschat/client/lib/workspace-mode";
 import { Stack, useIsFocused } from "expo-router";
 import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
+import { BackHandler, Platform, StyleSheet, View } from "react-native";
 import Animated, {
   Easing,
   FadeIn,
@@ -40,7 +40,10 @@ import type { Gaze } from "@/agent/AgentAvatar";
 import { STORED } from "@/lib/storage";
 import { useOrg } from "@/providers/org";
 import {
+  FAB_ROOM,
+  Fab,
   type HeaderAction,
+  IconButton,
   LargeTitleScreen,
   LIST_AVATAR,
   LIST_PREVIEW,
@@ -73,7 +76,7 @@ import { useColors, useDirectory, useNow, useOrgId, usePullRefresh } from "../sh
 import { successHaptic, Tile } from "../shared/parts";
 import { useWaitingApprovals, useWorkingNow } from "../shared/queries";
 import { StatusWord } from "../shared/StatusBadge";
-import { useTabHeader } from "../shared/tabHeader";
+import { FAB_HERE, openNew, useTabHeader } from "../shared/tabHeader";
 import { channelNameIn, useChannelNames, usePresenceOf } from "../status/hooks";
 import { useTasksToday } from "../task-manager/hooks";
 import { useSectorMenu } from "../team/SectorScreen";
@@ -104,6 +107,11 @@ const STATE_IN = FadeIn.duration(140);
 const LEAD_ROWS = 2;
 /** Back from a routine: the body comes back into its sky's frame. */
 const FACE_IN = FadeIn.duration(280).easing(Easing.bezier(0.23, 1, 0.32, 1));
+/**
+ * Choosing agents on Android is Material 3's contextual bar: a close button where the mark stands, the count as the
+ * title, nothing on the right (the strip under it has the actions), and the system's back ends the choice first.
+ */
+const CONTEXTUAL = Platform.OS === "android";
 
 /**
  * Agentes: the team in Conversas' rows, who needs you first. The task manager (ADR 0128) is a fixed row under the
@@ -112,9 +120,9 @@ const FACE_IN = FadeIn.duration(280).easing(Easing.bezier(0.23, 1, 0.32, 1));
  * in plain words), split by the workspace's departments when it has some. Each row says its state as text in the
  * state's color (amber only for what waits on you; no badges, no dots), one fact per line, and the face is the state
  * too: running at work, asleep without an AI or while its computer is away. Tapping an agent opens its profile; the
- * bar's "+" creates one; an archived agent restores with a swipe. On a large screen (ADR 0212: the iPhone Duo's inner
- * display) the profile opens beside the list instead (`AgentsSplit`), each pane with its own bar: the tab's bar would
- * stand over both. A compact window shows the list alone, as before.
+ * bar's "+" creates one (on Android the FAB over the list); an archived agent restores with a swipe. On a large screen
+ * (ADR 0212: the iPhone Duo's inner display) the profile opens beside the list instead (`AgentsSplit`), each pane with
+ * its own bar: the tab's bar would stand over both. A compact window shows the list alone, as before.
  */
 export function AgentsScreen() {
   const wide = useWide();
@@ -305,9 +313,12 @@ function AgentsList() {
     [picked, canPick],
   );
   const actions: HeaderAction[] = picked
-    ? [{ icon: "check", sf: "checkmark", label: t("mobile.common.done"), onPress: () => setPicked(null) }]
+    ? CONTEXTUAL
+      ? []
+      : [{ icon: "check", sf: "checkmark", label: t("mobile.common.done"), onPress: () => setPicked(null) }]
     : [
-        ...(creates
+        // On Android the FAB creates instead (`FAB_HERE`): the bar keeps no "+".
+        ...(creates && !FAB_HERE
           ? [
               {
                 icon: "plus",
@@ -328,8 +339,45 @@ function AgentsList() {
             ]
           : []),
       ];
+  const contextual = CONTEXTUAL && picked !== null;
+  // The contextual bar's title: how many are chosen, the choice's own word before the first.
+  const chosenTitle = picked?.size ? t("newChannel.selected", { count: picked.size }) : t("team.list.bulk.select");
+  // Android's back ends a choice before it leaves the tab, while the tab is the one in sight.
+  const focused = useIsFocused();
+  useEffect(() => {
+    if (!contextual || !focused) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      setPicked(null);
+      return true;
+    });
+    return () => sub.remove();
+  }, [contextual, focused]);
   return (
-    <LargeTitleScreen title={t("mobile.agents.title")} left={header.left} actions={actions} pull={pull}>
+    <LargeTitleScreen
+      title={contextual ? chosenTitle : t("mobile.agents.title")}
+      left={
+        contextual ? (
+          <IconButton icon="x" label={t("mobile.common.close")} onPress={() => setPicked(null)} />
+        ) : (
+          header.left
+        )
+      }
+      actions={actions}
+      pull={pull}
+      // Android: the FAB over the list's foot creates (a new agent, else the tabs' "Novo"), in the screen's fixed layer
+      // over its foot, and stands aside while agents are being chosen; the list keeps its room at its end.
+      {...(FAB_HERE && !picked
+        ? {
+            bottomInset: FAB_ROOM,
+            pastEnd: () =>
+              creates ? (
+                <Fab icon="plus" label={t("mobile.agents.create")} onPress={() => router.push("/new-agent")} />
+              ) : (
+                <Fab icon="plus" label={t("mobile.new.title")} onPress={openNew} />
+              ),
+          }
+        : {})}
+    >
       {/* The rows' shape while the team loads, fading away over the rows as they come in one after the other; a team
           that didn't load is not an empty one. */}
       {load.skeleton ? (

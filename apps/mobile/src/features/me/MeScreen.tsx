@@ -124,6 +124,9 @@ const PERSONAL_WORK: WorkRow[] = [
 /** Opens a screen over this page with the platform's push (back comes here), in either size. */
 const pushScreen = (href: string) => router.push(href as never);
 
+/** A bar's word that opens a screen ("Editar") is Material's edit icon button on Android. */
+const EDIT_ICON = Platform.OS === "android";
+
 /**
  * Você's own pages as their routes draw them (`app/(app)/(main)/me/*`), so each can stand beside the list on a large
  * screen (ADR 0212; `ME_PAGES` names them).
@@ -396,7 +399,11 @@ function MePage() {
         plate
         solid={false}
         grouped
-        action={{ label: t("mobile.me.edit"), onPress: () => open("/me/account"), opens: true }}
+        // "Editar" opens your account: the bar's word on iOS, Material's edit icon button on Android (a word there only
+        // saves).
+        {...(EDIT_ICON
+          ? {}
+          : { action: { label: t("mobile.me.edit"), onPress: () => open("/me/account"), opens: true } })}
         // Your settings and the workspace's, found by name: a screen of its own, pushed in either size.
         actions={[
           {
@@ -405,6 +412,16 @@ function MePage() {
             label: t("mobile.settingsSearch.open"),
             onPress: () => pushScreen("/me/search"),
           },
+          ...(EDIT_ICON
+            ? [
+                {
+                  icon: "pen" as const,
+                  sf: "pencil" as const,
+                  label: t("mobile.me.edit"),
+                  onPress: () => open("/me/account"),
+                },
+              ]
+            : []),
         ]}
       />
       <Animated.ScrollView

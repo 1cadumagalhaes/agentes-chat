@@ -9,6 +9,8 @@ import { useOrg } from "@/providers/org";
 import {
   Button,
   EmptyState,
+  FAB_ROOM,
+  Fab,
   Filters,
   type HeaderAction,
   type HeaderMenuItem,
@@ -30,7 +32,7 @@ import { useOrgId, usePullRefresh, useWhen } from "../shared/hooks";
 import { PushedLargeTitle } from "../shared/PushedLargeTitle";
 import { useLatest } from "../shared/parts";
 import { SheetHostProvider } from "../shared/SheetHost";
-import { useTabHeader } from "../shared/tabHeader";
+import { FAB_HERE, openNew, useTabHeader } from "../shared/tabHeader";
 import { DriveCard, driveRef, UploadingCard } from "./DriveCard";
 import { FolderPath, FolderRows, useFolderActions } from "./folders";
 import {
@@ -65,7 +67,8 @@ const monthFormat = (locale: string, withYear: boolean) => {
  * Drive: the search, the type chips (Tudo, Documentos, Planilhas, Apresentações, Quadros, Imagens, Tabelas, Diffs), and
  * everything the person can see grouped by day (Hoje, Esta semana, then by month) in a two-column grid of real
  * previews, with the faces of who is in each live file now, and a file sent from the phone. "+" makes a spreadsheet, a
- * presentation or a canvas (ADR 0196 §9), a folder, or sends a file. A card opens the file as every file opens.
+ * presentation or a canvas (ADR 0196 §9), a folder, or sends a file (at the top level on Android, the FAB over the
+ * list instead of the bar's "+"). A card opens the file as every file opens.
  * `highlightId`: the item "Ver no Drive" came from, outlined.
  *
  * The top level is a tab's root (ADR 0035, addendum of 2026-11-29): under the tab's large title with the workspace's
@@ -188,7 +191,8 @@ function DriveBody({ highlightId = null, folderId = null }: { highlightId?: stri
         label: t("live.kinds.newMenu"),
         disabled: uploader.busy || maker.busy !== null,
         menu: newItems,
-        // Android: the same choices in the app's list (iOS opens the menu from the button itself).
+        // Android: the same choices in the app's list (iOS opens the menu from the button itself), from the bar's "+"
+        // in a folder and from the FAB at the top level.
         onPress: () => chooseAction(t("live.kinds.newMenu"), newItems, t("mobile.common.cancel")),
       }
     : null;
@@ -320,9 +324,22 @@ function DriveBody({ highlightId = null, folderId = null }: { highlightId?: stri
     <LargeTitleScreen
       title={t("mobile.drive.title")}
       left={header.left}
-      actions={add ? [add] : header.actions}
+      actions={add && !FAB_HERE ? [add] : header.actions}
       pull={pull}
       onScrollEnd={noteCardsScrolled}
+      // Android: the FAB over the list's foot creates (the Drive's own choices, else the tabs' "Novo"), in the screen's
+      // fixed layer over its foot; the grid keeps its room at its end.
+      {...(FAB_HERE
+        ? {
+            bottomInset: FAB_ROOM,
+            pastEnd: () =>
+              add ? (
+                <Fab icon="plus" label={add.label} disabled={add.disabled} onPress={add.onPress} />
+              ) : (
+                <Fab icon="plus" label={t("mobile.new.title")} onPress={openNew} />
+              ),
+          }
+        : {})}
     >
       {content}
     </LargeTitleScreen>

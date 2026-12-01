@@ -11,7 +11,7 @@ import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import { groupsWith } from "@agenteschat/client/lib/timeline";
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, type ScrollViewInstance, StyleSheet, View } from "react-native";
+import { Platform, ScrollView, type ScrollViewInstance, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Button,
@@ -237,7 +237,13 @@ function Consultation({
         ) : null}
       </ScrollView>
       <View
-        style={[styles.foot, { paddingBottom: insets.bottom + 8, backgroundColor: c.bg }]}
+        style={[
+          styles.foot,
+          // Android: Material 3's docked bar, 12 over and under what it holds, in the bars' tone.
+          Platform.OS === "android"
+            ? { paddingTop: 12, paddingBottom: insets.bottom + 12, backgroundColor: c.chrome }
+            : { paddingBottom: insets.bottom + 8, backgroundColor: c.bg },
+        ]}
         onLayout={(e) => setFootHeight(e.nativeEvent.layout.height)}
       >
         <View style={[styles.note, { backgroundColor: c.sunken }]}>

@@ -422,7 +422,14 @@ export function ApprovalSheet({
   const dock = decision ? (
     <View
       onLayout={(e) => setDockHeight(Math.ceil(e.nativeEvent.layout.height) + 24)}
-      style={[styles.dock, { paddingBottom: insets.bottom + 12, backgroundColor: c.grouped, borderColor: c.line }]}
+      style={[
+        styles.dock,
+        { paddingBottom: insets.bottom + 12 },
+        // Android: Material 3's docked bar, in the bars' tone with no line over it.
+        Platform.OS === "android"
+          ? { backgroundColor: c.chrome, borderTopWidth: 0 }
+          : { backgroundColor: c.grouped, borderColor: c.line },
+      ]}
     >
       {decision}
     </View>
