@@ -105,8 +105,26 @@ export function dockRowCount(count: number | undefined): number {
 export const STRIP_CELLS = [...DOCK_SECTIONS, "connectors"] as const;
 export type StripCell = (typeof STRIP_CELLS)[number];
 
-/** The strip's measures: the room around its cells and a cell's height. */
-export const STRIP = { inset: 4, cell: DOCK.height - 8 } as const;
+/**
+ * The strip's measures: the room around its cells and a cell's height; a glyph's size, and in the cell of the section
+ * in view the room before the glyph, between it and the name, and after the name; the least a glyph's cell is wide.
+ */
+export const STRIP = { inset: 4, cell: DOCK.height - 8, glyph: 23, lead: 12, gap: 7, trail: 14, least: 32 } as const;
+
+/**
+ * How wide the open strip's cells are, in a strip this wide. The section in view shows its name beside its glyph
+ * (`label`: the name's width as drawn) and takes what that needs; the others, glyphs alone, share the rest evenly,
+ * never under `STRIP.least` (the name gives way first). With no section in view (the search) all are equal. Worked
+ * out here and set as widths, so the row never depends on how a flex row sizes a cell by its content.
+ */
+export function stripCells(strip: number, cells: number, label: number | null): { chosen: number; other: number } {
+  const inner = Math.max(0, strip - STRIP.inset * 2);
+  if (cells <= 0) return { chosen: 0, other: 0 };
+  if (label === null || cells === 1) return { chosen: inner / cells, other: inner / cells };
+  const want = STRIP.lead + STRIP.glyph + STRIP.gap + label + STRIP.trail;
+  const other = Math.max(STRIP.least, Math.floor((inner - want) / (cells - 1)));
+  return { chosen: Math.max(0, inner - other * (cells - 1)), other };
+}
 
 /** The open strip's width in a row this wide: all of it but the search's circle and the gap. */
 export function stripWidth(row: number): number {

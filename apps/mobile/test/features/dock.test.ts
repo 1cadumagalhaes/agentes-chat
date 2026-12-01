@@ -15,6 +15,7 @@ import {
   STRIP,
   STRIP_CELLS,
   sectionOf,
+  stripCells,
   stripWidth,
 } from "../../src/features/dock/logic";
 import { searchField } from "../../src/features/search/field";
@@ -104,6 +105,19 @@ describe("the bar at the tabs' foot", () => {
     expect(cellAt(100, 20, [])).toBe(-1);
     expect(cellAt(100, 20, [0, 0, 0, 0])).toBe(-1);
     expect(STRIP.cell).toBe(DOCK.height - STRIP.inset * 2);
+    // The cells' widths are worked out, never left to the row: the section in view takes what its name needs (12 +
+    // the glyph + 7 + the name + 14), the others share the rest, and together they fill the strip.
+    const wide = stripCells(324, 5, 70);
+    expect(wide).toEqual({ chosen: 128, other: 47 });
+    expect(wide.chosen + wide.other * 4).toBe(324 - STRIP.inset * 2);
+    // A narrow strip: the glyphs keep their least and the name gives way.
+    expect(stripCells(200, 5, 90)).toEqual({ chosen: 64, other: 32 });
+    // No section in view (the search): all equal.
+    expect(stripCells(308, 5, null)).toEqual({ chosen: 60, other: 60 });
+    expect(stripCells(308, 0, 70)).toEqual({ chosen: 0, other: 0 });
+    const dock = src("features/dock/Dock.tsx");
+    expect(dock).toContain("? [styles.cellOn, { width: sizes.chosen, backgroundColor: colors.plate }]");
+    expect(dock).toContain(": { width: sizes.other },");
   });
 
   test("everything that moves comes from one value on the UI thread, and nothing starts from no opacity in glass", () => {

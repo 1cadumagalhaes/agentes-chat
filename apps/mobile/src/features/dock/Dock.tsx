@@ -1,6 +1,6 @@
 import { GlassContainer } from "expo-glass-effect";
 import { useSegments } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type Ref, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   BackHandler,
@@ -62,6 +62,7 @@ import {
   STRIP_CELLS,
   type StripCell,
   sectionOf,
+  stripCells,
   stripWidth,
 } from "./logic";
 import { dockSurface } from "./surface";
@@ -74,7 +75,7 @@ const R = H / 2;
 const MAX_WIDTH = 560;
 
 /** The two shapes trade widths on one spring: it settles where it goes, with the least of an overshoot. */
-const MORPH = motion.snap;
+const SNAP = motion.snap;
 /** The mark under a sliding finger follows it this fast (ms): quick enough to feel held, slow enough to be seen. */
 const FOLLOW_MS = 120;
 
@@ -83,11 +84,33 @@ const tick = () => haptics.selection();
 
 const labelOf = (cell: StripCell) => (cell === "connectors" ? "mobile.connectors.title" : DOCK_LABEL[cell]);
 
+/**
+ * What a measuring build's scripted preview does to the bar, with nobody at the screen (`app/preview`): the same
+ * ways in a finger has.
+ */
+export interface DockRemote {
+  /** A tap on the round button. */
+  press(): void;
+  /** A tap on the folded field's magnifier, or outside an open strip. */
+  dismiss(): void;
+  /** A held finger over a cell of the open strip, or none. */
+  hold(index: number | null): void;
+  /** A cell chosen. */
+  pick(cell: StripCell): void;
+  /** Each cell's left and width in the strip, as laid out. */
+  frames(): number[];
+}
+
 export interface DockProps {
   /** What is new in each section (Conversas' unread conversations, what waits on you in Caixa). */
   counts: Partial<Record<DockSection, number>>;
   /** Long work or something waiting goes along: its line stands over the bar. */
   along: boolean;
+  /** Where the tabs it moves between stand (a measuring build's preview has its own under `/preview`). */
+  base?: string;
+  /** A measuring build's preview drives it through this, and may slow its spring to look at it. */
+  remote?: Ref<DockRemote>;
+  slow?: number;
 }
 
 /**
@@ -110,7 +133,7 @@ export interface DockProps {
  * Where two panes show (a large screen, an unfolded phone: ADR 0212) it stands at the foot of the list's pane, so it
  * never lies over the detail beside it nor across a fold.
  */
-export function Dock({ counts, along }: DockProps) {
+export function Dock({ counts, along, base = "", remote, slow = 1 }: DockProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const reduced = useReducedMotion();
@@ -118,6 +141,12 @@ export function Dock({ counts, along }: DockProps) {
   const segments = useSegments();
   const { q } = useSearchField();
   const input = useRef<TextInputInstance | null>(null);
+  const MORPH = useMemo(() => (slow > 1 ? { ...SNAP, duration: SNAP.duration * slow } : SNAP), [slow]);
+  const hrefOf = useCallback(
+    (to: DockSection) => (DOCK_HREF[to] === "/" ? base || "/" : `${base}${DOCK_HREF[to]}`),
+    [base],
+  );
+  const searchHref = `${base}${SEARCH_HREF}`;
 
   // The place in view; a screen pushed over the tabs covers the bar, which keeps the place it had.
   const seen = dockPlace(segments);
@@ -153,6 +182,10 @@ export function Dock({ counts, along }: DockProps) {
     frames.set([...laid.current]);
   };
 
+  // The cells' widths, set outright: the section in view as wide as its name needs, the others sharing the rest.
+  const [label, setLabel] = useState<{ of: DockPlace; width: number } | null>(null);
+  const sizes = stripCells(strip, STRIP_CELLS.length, searching ? null : label?.of === place ? label.width : 72);
+
   // Two panes: the bar keeps to the list's.
   const wide = useWide();
   const win = useWindowDimensions();
@@ -164,7 +197,7 @@ export function Dock({ counts, along }: DockProps) {
   const p = useSharedValue(0);
   useEffect(() => {
     p.set(reduced ? (open ? 1 : 0) : withSpring(open ? 1 : 0, MORPH));
-  }, [open, reduced, p]);
+  }, [open, reduced, p, MORPH]);
   // A new place closes it (a section chosen, a link followed, the search opened).
   const [openAt, setOpenAt] = useState(place);
   if (openAt !== place) {
@@ -179,14 +212,14 @@ export function Dock({ counts, along }: DockProps) {
       return;
     }
     if (searching) searchField.cancel();
-    if (to !== place) router.navigate(DOCK_HREF[to] as never);
+    if (to !== place) router.navigate(hrefOf(to) as never);
   });
 
   // A tap on the button: out of the search, back to the section; else the strip opens (or closes).
   const pressButton = () => {
     if (searching) {
       searchField.cancel();
-      router.navigate(DOCK_HREF[section] as never);
+      router.navigate(hrefOf(section) as never);
       return;
     }
     setOpen((was) => !was);
@@ -235,6 +268,18 @@ export function Dock({ counts, along }: DockProps) {
       if (sliding.get() && at >= 0) scheduleOnRN(pickAt, at);
     },
   });
+  const press = useLatest(pressButton);
+  useImperativeHandle(
+    remote,
+    () => ({
+      press,
+      dismiss: () => setOpen(false),
+      hold: (index) => hot.set(index ?? -1),
+      pick: (to) => go(to),
+      frames: () => [...laid.current],
+    }),
+    [press, go, hot],
+  );
   useAnimatedReaction(
     () => hot.get(),
     (now, was) => {
@@ -249,7 +294,7 @@ export function Dock({ counts, along }: DockProps) {
     searchField.setFocused(true);
     if (searching) return;
     wantsFocus.current = true;
-    router.navigate(SEARCH_HREF as never);
+    router.navigate(searchHref as never);
   };
   useEffect(() => {
     if (!searching || !wantsFocus.current) return;
@@ -263,7 +308,7 @@ export function Dock({ counts, along }: DockProps) {
   const openSearch = () => {
     setOpen(false);
     wantsFocus.current = true;
-    router.navigate(SEARCH_HREF as never);
+    router.navigate(searchHref as never);
   };
 
   useEffect(() => {
@@ -281,11 +326,11 @@ export function Dock({ counts, along }: DockProps) {
         return true;
       }
       searchField.cancel();
-      router.navigate(DOCK_HREF[section] as never);
+      router.navigate(hrefOf(section) as never);
       return true;
     });
     return () => sub.remove();
-  }, [open, searching, section]);
+  }, [open, searching, section, hrefOf]);
 
   // The frames, from the one value. Left and width, not a scale: a scaled capsule's ends would stretch. Both shapes
   // are out of the flow, so nothing else is laid out again as they move.
@@ -377,6 +422,23 @@ export function Dock({ counts, along }: DockProps) {
                             pointerEvents="none"
                             style={[styles.hot, { backgroundColor: colors.chip }, hotStyle]}
                           />
+                          {/* The name of the section in view, measured out of the row at its full width. */}
+                          {searching ? null : (
+                            <RNText
+                              key={place}
+                              numberOfLines={1}
+                              allowFontScaling={false}
+                              accessible={false}
+                              importantForAccessibility="no"
+                              onLayout={(e) => {
+                                const width = Math.ceil(e.nativeEvent.layout.width);
+                                if (label?.of !== place || label.width !== width) setLabel({ of: place, width });
+                              }}
+                              style={[styles.name, styles.measure]}
+                            >
+                              {t(DOCK_LABEL[place])}
+                            </RNText>
+                          )}
                           {STRIP_CELLS.map((key, index) => {
                             const chosen = key === place;
                             // The place in view shows its own rows: a count is for what is out of sight.
@@ -398,13 +460,15 @@ export function Dock({ counts, along }: DockProps) {
                                 accessibilityLargeContentTitle={name}
                                 style={(state) => [
                                   styles.cell,
-                                  chosen ? [styles.cellOn, { backgroundColor: colors.plate }] : styles.cellOff,
+                                  chosen
+                                    ? [styles.cellOn, { width: sizes.chosen, backgroundColor: colors.plate }]
+                                    : { width: sizes.other },
                                   pressed(state),
                                 ]}
                               >
                                 <DockGlyph
                                   cell={key}
-                                  size={23}
+                                  size={STRIP.glyph}
                                   color={chosen ? colors.ink : colors.muted}
                                   weight={chosen ? "semibold" : "medium"}
                                 />
@@ -542,9 +606,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     overflow: "hidden",
   },
-  // The section in view: its glyph and its name side by side. It gives way before the others lose their 32 points.
-  cellOn: { flexDirection: "row", flexShrink: 1, gap: 7, paddingLeft: 12, paddingRight: 14 },
-  cellOff: { flex: 1, minWidth: 32 },
+  // The section in view: its glyph and its name side by side, in the width worked out for it (`stripCells`).
+  cellOn: { flexDirection: "row", gap: STRIP.gap, paddingLeft: STRIP.lead, paddingRight: STRIP.trail },
+  measure: { position: "absolute", left: 0, top: 0, flexShrink: 0, opacity: 0 },
   name: { flexShrink: 1, fontSize: 15, fontWeight: "600", letterSpacing: -0.15 },
   // At the glyph's upper corner, clear of its drawing.
   cellCount: { position: "absolute", top: 3, left: "50%", marginLeft: 4 },
