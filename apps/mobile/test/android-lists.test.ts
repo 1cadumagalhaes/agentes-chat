@@ -1,0 +1,210 @@
+import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const src = (path: string) => readFileSync(join(import.meta.dir, "../src", path), "utf8");
+/** A function's text, from its signature to the next top-level declaration. */
+const body = (source: string, start: string, end: string) => {
+  const from = source.indexOf(start);
+  expect(from).toBeGreaterThan(-1);
+  return source.slice(from, source.indexOf(end, from + start.length));
+};
+
+describe("Android's grouped lists are Material 3's lists", () => {
+  const grouped = src("ui/Grouped.tsx");
+
+  test("on a page a segmented list: each row its own container, 2 apart, outer corners 16 and inner ones 4", () => {
+    expect(grouped).toContain("if (ANDROID) return <MaterialList items={items} bleed={bleed} />;");
+    expect(grouped).toContain("const SEGMENT = { gap: 2, outer: 16, inner: 4 } as const;");
+    const list = body(grouped, "function MaterialList(", "\ninterface GroupedHeaderProps");
+    expect(list).toContain("const top = joined ? 0 : i === 0 ? SEGMENT.outer : SEGMENT.inner;");
+    expect(list).toContain(
+      "const bottom = i < last && joins(items[i + 1]?.props) ? 0 : i === last ? SEGMENT.outer : SEGMENT.inner;",
+    );
+    expect(list).toContain("marginTop: i > 0 && !joined ? SEGMENT.gap : 0,");
+    // The row's ripple keeps to its container; no hairline and no outline between or around rows.
+    expect(grouped).toContain('segment: { overflow: "hidden" },');
+    expect(list).toContain("backgroundColor: c.raised,");
+    expect(list).not.toContain("separator");
+    expect(list).not.toContain("cardEdge");
+    // A tree's nested rows share the container of the row above, so its lines run on unbroken.
+    const joins = body(grouped, "const joins = (props: unknown) => {", "\n};\n");
+    expect(joins).toContain(
+      'return p?.tree === "mid" || p?.tree === "end" || (typeof p?.depth === "number" && p.depth > 0);',
+    );
+  });
+
+  test("on a sheet the rows lie flat on it from edge to edge, headers and footers with them", () => {
+    expect(grouped).toContain(
+      "export function SheetLists({ inset, children }: { inset: number; children: ReactNode }) {",
+    );
+    expect(grouped).toContain("<SheetInset.Provider value={ANDROID ? inset : null}>{children}</SheetInset.Provider>");
+    expect(grouped).toContain("return inset === null ? null : { marginHorizontal: -inset };");
+    expect(grouped.match(/const bleed = useSheetBleed\(\);/g)).toHaveLength(4);
+    // No container on a sheet: the sheet's own color shows.
+    expect(body(grouped, "function MaterialList(", "\ninterface GroupedHeaderProps")).toMatch(/bleed\s*\? null\s*: \[/);
+    // The picker's lists are sheet lists, at the sheet body's sides.
+    const picker = src("features/shared/PickerSheet.tsx");
+    expect(picker).toContain('import { SheetLists } from "@/ui/Grouped";');
+    expect(picker).toContain("<SheetLists inset={SHEET_X}>");
+  });
+
+  test("rows are 56, 72 and 88 tall by their lines, 16 at the sides, the lead in a 40 column and 16 before the words", () => {
+    expect(grouped).toMatch(
+      /const M3_ROW = \{\s*oneLine: 56,\s*twoLine: 72,\s*threeLine: 88,\s*padX: 16,\s*padY: 10,\s*lead: 40,\s*icon: 24,\s*gap: 16,\s*\} as const;/,
+    );
+    expect(grouped).toContain(
+      "const m3Height = underLines === 0 ? M3_ROW.oneLine : underLines === 1 ? M3_ROW.twoLine : M3_ROW.threeLine;",
+    );
+    expect(grouped).toContain("ANDROID ? [m3.row, { minHeight: m3Height }] : null,");
+    expect(grouped).toContain(
+      "row: { gap: M3_ROW.gap, paddingHorizontal: M3_ROW.padX, paddingVertical: M3_ROW.padY },",
+    );
+    expect(grouped).toContain("const LEAD_COLUMN = ANDROID ? M3_ROW.lead : LEAD;");
+    expect(grouped).toContain('lead: { width: LEAD_COLUMN, alignItems: "center", justifyContent: "center" },');
+    // Past two lines of text everything starts at the top, 10 down, as Material's list has it.
+    expect(grouped).toContain('tall: { alignItems: "flex-start", paddingVertical: M3_ROW.padY },');
+    expect(grouped).toContain('const line = tall && !ANDROID ? textLineOf("body", fontScale) : null;');
+    // A tree's portrait starts at that top too, where its lines meet it.
+    expect(grouped).toContain("const TREE_TOP = ANDROID ? M3_ROW.padY : GROUPED_ROW.tallPadY;");
+  });
+
+  test("a row's tile is the list's 40dp avatar with a 24dp icon, cornered 12; iOS keeps the 30-point tile", () => {
+    const tile = src("ui/IconTile.tsx");
+    expect(tile).toContain("export const ROW_TILE = ANDROID ? 40 : 30;");
+    expect(tile).toContain("const ROW_GLYPH = 24;");
+    expect(tile).toContain("size = ROW_TILE,");
+    expect(tile).toContain("const glyph = ANDROID && size === ROW_TILE ? ROW_GLYPH : fitted;");
+    expect(tile).toContain("borderRadius: Math.round(size * 0.3)");
+    expect(Math.round(40 * 0.3)).toBe(12);
+    expect(grouped).toContain("const TILE = ROW_TILE;");
+  });
+
+  test("what a row is set to is its summary under the label, in the secondary ink, as a setting's", () => {
+    expect(grouped).toContain(
+      'const summary = ANDROID && !valueLeading ? [value, valueNote].filter(Boolean).join(" · ") : "";',
+    );
+    expect(grouped).toMatch(
+      /\{summary \? \(\s*<Text variant=\{SMALL_TEXT\.variant\} numberOfLines=\{1\} style=\{\{ color: valueColor \}\}>/,
+    );
+    expect(grouped).toContain("{summary ? null : valueLeading || valueNote ? (");
+    expect(grouped).toContain(
+      'const valueColor = valueTone === "ok" ? c.ok : valueTone === "danger" ? c.danger : quiet;',
+    );
+    // The small line and the line of facts under it: 14/20 in the secondary ink (Material's supporting text).
+    expect(
+      grouped.match(/variant=\{SMALL_TEXT\.variant\}\s+tone=\{SMALL_TEXT\.tone\}/g)?.length,
+    ).toBeGreaterThanOrEqual(4);
+  });
+
+  test("no chevron, no up-down mark and no trailing check: a choice is a radio at the row's start", () => {
+    for (const mark of ["menu", "checked", "chevron"])
+      expect({ mark, ios: grouped.includes(`{${mark} && !ANDROID ? (`) }).toEqual({ mark, ios: true });
+    expect(grouped).toContain("const radio = ANDROID && checked !== undefined;");
+    expect(grouped).toMatch(/\{radio \? \(\s*<View style=\{m3\.icon\}>\s*<RadioMark on=\{Boolean\(checked\)\} \/>/);
+    expect(grouped).toContain('accessibilityRole={toggle !== undefined ? "switch" : radio ? "radio" : "button"}');
+    const marks = src("ui/RowMarks.tsx");
+    // The marks themselves draw nothing on Android, wherever they are used.
+    expect(body(marks, "export function Disclosure(", "\n}\n")).toContain("if (ANDROID) return null;");
+    expect(body(marks, "export function MenuMark(", "\n}\n")).toContain("if (ANDROID) return null;");
+    // Material's radio: a 20dp ring of a 2dp line, a 10dp dot, 100 ms; the chosen one in the brand's ink.
+    expect(marks).toContain("const RADIO = { size: 20, line: 2, dot: 10, ms: 100 } as const;");
+    expect(marks).toContain("interpolateColor(k.value, [0, 1], [muted, ink])");
+  });
+
+  test("the × and a row's buttons are a finger's targets around 24dp glyphs, pressed with a 40dp ripple", () => {
+    expect(grouped).toContain("const REMOVE_GLYPH = ANDROID ? 24 : 16;");
+    expect(grouped).toContain("const BUTTON_GLYPH = ANDROID ? 24 : 18;");
+    expect(grouped).toContain("const MORE_GLYPH = ANDROID ? 24 : 20;");
+    expect(grouped.match(/android_ripple=\{rippleOf\(c\.ripple, ICON_RIPPLE\)\}/g)).toHaveLength(2);
+    expect(grouped).toMatch(
+      /buttons: \{\s*gap: 0,\s*marginVertical: -\(TOUCH - BUTTON_GLYPH\) \/ 2,\s*marginLeft: -\(TOUCH - BUTTON_GLYPH\) \/ 2,\s*marginRight: -\(TOUCH - BUTTON_GLYPH\) \/ 2,\s*\},/,
+    );
+  });
+
+  test("every row ripples, a lone action starts at the start with its icon, a selected row is the tonal shape", () => {
+    expect(grouped).toContain("android_ripple={rippleOf(c.ripple)}");
+    // A lone action: start-aligned, led by its icon or the trash; on iOS its words alone in the middle, no tile.
+    expect(grouped).toContain("centered && !ANDROID ? styles.centered : null");
+    expect(grouped).toMatch(/centered\s*\? \(icon \?\? \(danger \? "trash" : undefined\)\)/);
+    expect(grouped).toContain(") : icon && !centered ? (");
+    // Material's selected item: the tonal fill in its 16dp shape.
+    expect(grouped).toContain("? [m3.selected, { backgroundColor: c.tonal }]");
+    expect(grouped).toContain("const SELECTED_CORNER = 16;");
+  });
+
+  test("a group's header is Material's title small, 24 over the group; its footer in the secondary ink", () => {
+    expect(grouped).toContain("header: { paddingTop: 24, fontWeight: weights.medium, letterSpacing: 0.1 },");
+    expect(grouped).toContain("headerText: { fontWeight: weights.medium, letterSpacing: 0.1 },");
+    expect(grouped).toContain('const FOOTER_TONE = ANDROID ? "muted" : "faint";');
+  });
+
+  test("a labeled field is stacked, its label in Material's label medium over its value, the row at least 56", () => {
+    expect(grouped).toContain("if (stacked || ANDROID)");
+    expect(grouped).toContain("fieldLabel: { fontWeight: weights.medium, letterSpacing: 0.5 },");
+    expect(grouped).toContain("stack: { minHeight: M3_ROW.oneLine },");
+    expect(grouped).toContain("{onPress && !ANDROID ? (");
+  });
+});
+
+describe("Android's other lists and cards", () => {
+  test("a full-width row: the name in body large, the time a label, a 6dp dot in the error color, no hairline", () => {
+    const row = src("ui/ListRow.tsx");
+    expect(row).toContain('const TITLE_VARIANT = ANDROID ? "body" : "title";');
+    expect(row).toContain('const TIME_VARIANT = IOS ? "footnote" : "caption";');
+    expect(row).toContain("const ANDROID_TIME: TextStyle = { fontWeight: weights.medium, letterSpacing: 0.5 };");
+    expect(row).toContain("dot: { width: 6, height: 6, borderRadius: 3 },");
+    expect(row).toContain("{ backgroundColor: ANDROID ? c.danger : c.badge }");
+    expect(row).toContain(
+      "{divider && !ANDROID ? <View style={[styles.divider, { backgroundColor: c.separator }]} /> : null}",
+    );
+    expect(row).toContain("{chevron && !ANDROID ? <Disclosure /> : null}");
+    // The secondary ink on Android, as Material's trailing text; darker when unread on both.
+    expect(row).toContain('tone={unread ? "ink2" : ANDROID ? "muted" : "faint"}');
+  });
+
+  test("a row in a card: 56/72, the 40 column, the title in body large, a 1dp divider 16 in from both sides", () => {
+    const row = src("ui/Row.tsx");
+    expect(row).toContain("const LEAD = ANDROID ? 40 : 36;");
+    expect(row).toContain('const TITLE = ANDROID ? "body" : "title";');
+    expect(row).toContain("ANDROID ? { left: CARD_PAD, right: CARD_PAD, height: 1 } : null,");
+    expect(row).toContain("{chevron && !ANDROID ? (");
+    expect(row).toContain("hold={chevron && !ANDROID}");
+    expect(row).toContain("android_ripple={rippleOf(colors.ripple)}");
+  });
+
+  test("a card is Material's outlined card: 12 at the corners, a 1dp line, the surface's color, no shadow", () => {
+    const card = src("ui/Card.tsx");
+    expect(card).toContain("const OUTLINED = { radius: 12, line: 1 } as const;");
+    const android = body(card, "  if (ANDROID)", "\n  return (\n    <View\n      style={[{ borderRadius: 20");
+    expect(android).toContain("borderColor: colors.separator,");
+    expect(android).toContain("backgroundColor: colors.bg,");
+    expect(android).not.toContain("boxShadow");
+    expect(android).toContain("borderRadius: OUTLINED.radius - OUTLINED.line");
+  });
+
+  test("a section's way on is a text button: 40 tall, its words 12 in, a 48 target, a ripple, no chevron", () => {
+    const header = src("ui/SectionHeader.tsx");
+    expect(header).toContain("const TEXT_BUTTON = { height: 40, line: 20, padX: 12, slop: 4 } as const;");
+    const android = header.slice(
+      header.indexOf("ANDROID ? (\n          <Pressable"),
+      header.indexOf(") : (\n          <Pressable"),
+    );
+    expect(android).toContain("android_ripple={rippleOf(colors.ripple)}");
+    expect(android).toContain("hitSlop={{ top: TEXT_BUTTON.slop, bottom: TEXT_BUTTON.slop }}");
+    expect(android).not.toContain('name="right"');
+    expect(header).toContain("marginRight: -TEXT_BUTTON.padX,");
+    expect(header).toContain('overflow: "hidden",');
+    // The count at the title's own size; the title and the action in Material's medium weight, 0.1 apart.
+    expect(header).toContain("size={ANDROID ? 14 : 15}");
+    expect(header).toContain("title: { fontWeight: weights.medium, letterSpacing: 0.1 },");
+  });
+
+  test("a picker's faces are the list's avatar, its check a 24dp icon, and a pick gives no vibration", () => {
+    const picker = src("features/shared/PickerSheet.tsx");
+    expect(picker).toContain("const FACE = ANDROID ? 40 : 36;");
+    expect(picker).toContain("const CHECK = ANDROID ? 24 : 18;");
+    expect(picker).toContain('<Icon name="check" size={CHECK} color={c.ink} />');
+    expect(picker).not.toMatch(/onPress: \(\) => \{\s*haptics\.selection\(\);/);
+  });
+});

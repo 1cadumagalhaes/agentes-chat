@@ -273,7 +273,10 @@ describe("a screen of rows", () => {
       'if (r.channelId) prefetch(r.channelId, r.kind === "thread" || r.kind === "mission" ? r.threadId : null);',
     );
     const ui = (file: string) => readFileSync(join(import.meta.dir, "../../src/ui", file), "utf8");
-    expect(ui("ListRow.tsx")).toContain("<RowPressable {...press} hold={opens}");
+    // Android's row ripples under the finger instead of holding a light.
+    expect(ui("ListRow.tsx")).toMatch(
+      /<RowPressable\s+android_ripple=\{rippleOf\(c\.ripple\)\}\s+\{\.\.\.press\}\s+hold=\{opens && !ANDROID\}/,
+    );
     expect(ui("RowPressable.tsx")).toContain("unstable_pressDelay = ROW_PRESS_DELAY,");
     expect(ui("RowPressable.tsx")).toContain("onPressIn?.(e);");
   });

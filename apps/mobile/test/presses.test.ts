@@ -4,11 +4,15 @@ import { join } from "node:path";
 
 const src = (path: string) => readFileSync(join(import.meta.dir, "../src", path), "utf8");
 
-test("a row's remove × is a finger's 44 that lights under the finger, and the row keeps its height", () => {
+test("a row's remove × is a finger's target that lights under the finger, and the row keeps its height", () => {
   const grouped = src("ui/Grouped.tsx");
   const remove = grouped.slice(grouped.indexOf("{remove ? ("), grouped.indexOf("{buttons?.length ? ("));
   expect(remove).toContain("unstable_pressDelay={PRESS_DELAY}");
-  expect(remove).toContain("[styles.button, styles.remove, pressed ? { backgroundColor: c.sunken } : null]");
+  // Lit in the sunken fill on iOS; on Android Material's ripple around the glyph instead (its 40dp circle).
+  expect(remove).toContain("[styles.button, styles.remove, pressed ? pressedFill : null]");
+  expect(grouped).toContain("const pressedFill = ANDROID ? null : { backgroundColor: c.sunken };");
+  expect(remove).toContain("android_ripple={rippleOf(c.ripple, ICON_RIPPLE)}");
+  expect(grouped).toContain("const ICON_RIPPLE = { borderless: true, radius: 20 } as const;");
   expect(remove).not.toContain("hitSlop");
   expect(grouped).toContain(
     'button: { width: TOUCH, height: TOUCH, borderRadius: TOUCH / 2, alignItems: "center", justifyContent: "center" },',

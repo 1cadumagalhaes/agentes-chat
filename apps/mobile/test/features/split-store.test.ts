@@ -170,9 +170,15 @@ describe("the pieces every split shares", () => {
   test("a split's row lights its page and drops its chevron: it opens beside the list, not over it", () => {
     const grouped = src("ui/Grouped.tsx");
     expect(grouped).toContain("const chevron = opensScreen && selected === undefined;");
-    expect(grouped).toContain("selected ? { backgroundColor: withAlpha(c.ink, SELECTED_TINT) } : null,");
-    expect(grouped).toContain(
-      "...(checked !== undefined ? { selected: checked } : selected !== undefined ? { selected } : {}),",
+    // The ink faint over it on iOS; Material's selected item on Android: the tonal fill, its corners 16.
+    expect(grouped).toMatch(
+      /selected\s*\? ANDROID\s*\? \[m3\.selected, \{ backgroundColor: c\.tonal \}\]\s*: \{ backgroundColor: withAlpha\(c\.ink, SELECTED_TINT\) \}\s*: null,/,
+    );
+    expect(grouped).toContain("selected: { borderRadius: SELECTED_CORNER },");
+    expect(grouped).toContain("const SELECTED_CORNER = 16;");
+    // The chosen option to VoiceOver; a choice is a radio button to TalkBack, checked or not.
+    expect(grouped).toMatch(
+      /\.\.\.\(radio\s*\? \{ checked: Boolean\(checked\) \}\s*: checked !== undefined\s*\? \{ selected: checked \}\s*: selected !== undefined\s*\? \{ selected \}\s*: \{\}\),/,
     );
     expect(grouped).toContain("const SELECTED_TINT = 0.08;");
   });

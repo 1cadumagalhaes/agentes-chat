@@ -1386,8 +1386,11 @@ test("a Cursor sign-in on the phone: its own steps, or its API key when chosen, 
 describe("Seus planos' rows", () => {
   test("a list row keeps 14 above and below its words and a card's 16 at its sides", () => {
     const row = readFileSync(join(import.meta.dir, "../../src/ui/Row.tsx"), "utf8");
-    expect(row).toContain("paddingHorizontal: CARD_PAD,\n        paddingVertical: 14,");
+    expect(row).toContain("paddingHorizontal: CARD_PAD,\n          paddingVertical: 14,");
     expect(row).toContain("left: leading ? CARD_PAD + LEAD + 12 : CARD_PAD,");
+    // Android: Material's list item, 10 above and below its words, 56 tall with a title alone (72 and 88 with more).
+    expect(row).toContain("const M3_ROW = { oneLine: 56, twoLine: 72, threeLine: 88, padY: 10 } as const;");
+    expect(row).toContain("paddingVertical: M3_ROW.padY,");
   });
 });
 

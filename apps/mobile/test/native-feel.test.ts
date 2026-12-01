@@ -140,8 +140,9 @@ describe("a row pressed as the system's lists press theirs", () => {
     // The screen's navigation without following its state: a row never redraws when the stack moves.
     expect(row).toContain("const navigation = useContext(NavigationContext);");
     const grouped = src("src/ui/Grouped.tsx");
-    expect(grouped).toContain("hold={chevron}");
-    expect(grouped).toContain("light={toggle === undefined}");
+    // On iOS: Android's rows ripple under the finger, a switch's row too, and none stays lit.
+    expect(grouped).toContain("hold={chevron && !ANDROID}");
+    expect(grouped).toContain("light={ANDROID || toggle === undefined}");
   });
 
   test("the kit's rows and the screens' own list rows press this way", () => {

@@ -102,7 +102,8 @@ describe("the system's conventions, kept in the kit", () => {
   });
 
   test("a choice ticks as it is made; the one already chosen gives nothing", () => {
-    expect(src("src/ui/Grouped.tsx")).toContain("(toggle !== undefined || checked === false) && onPress");
+    // On iOS: Android's lists give a pick no vibration (Material's list items have none).
+    expect(src("src/ui/Grouped.tsx")).toContain("(toggle !== undefined || (checked === false && !ANDROID)) && onPress");
     expect(src("src/ui/OptionTile.tsx")).toContain("if (!pressed) haptics.selection();");
     expect(src("src/features/auth/WhereSheet.tsx")).toContain("if (!on) haptics.selection();");
   });

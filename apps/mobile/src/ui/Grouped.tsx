@@ -1,35 +1,58 @@
 import { upperFirst } from "@agenteschat/client/lib/format";
-import { Children, isValidElement, type ReactNode, useState } from "react";
-import { type AccessibilityActionEvent, Pressable, StyleSheet, type TextLayoutEvent, View } from "react-native";
+import {
+  Children,
+  createContext,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+  useContext,
+  useState,
+} from "react";
+import {
+  type AccessibilityActionEvent,
+  Platform,
+  Pressable,
+  StyleSheet,
+  type TextLayoutEvent,
+  View,
+} from "react-native";
 import Animated, { FadeIn, LayoutAnimationConfig } from "react-native-reanimated";
 import { CodeWords } from "./CodeWords";
 import { haptics } from "./haptics";
 import { Icon, type IconName } from "./Icon";
-import { IconTile } from "./IconTile";
+import { IconTile, ROW_TILE } from "./IconTile";
 import { InfoHint, useInfoHint } from "./InfoHint";
+import { MarkIcon } from "./MarkIcon";
 import { MEDIA_ROW } from "./media-row";
 import { PRESS_DELAY } from "./PressScale";
 import { cardEdge, withAlpha } from "./palette";
-import { CheckMark, Disclosure, MenuMark, ROW_MARK } from "./RowMarks";
+import { CheckMark, Disclosure, MenuMark, RadioMark, ROW_MARK } from "./RowMarks";
 import { RowPressable } from "./RowPressable";
 import { GROUPED_ROW, TOUCH } from "./rhythm";
+import { rippleOf } from "./ripple";
 import { Text, textLineOf } from "./Text";
 import { ToggleSwitch } from "./Toggle";
 import { useFontScale } from "./text-scale";
 import { motion, useTheme } from "./theme";
-import { leadBox } from "./type-scale";
+import { leadBox, weights } from "./type-scale";
+
+const ANDROID = Platform.OS === "android";
 
 /**
  * The leading column of a row with a face or a mark: whatever leads is centered in it. As wide as a framed face (36,
  * the smaller of the two framed sizes), so a face never spills into the gap before the text.
  */
 const LEAD = GROUPED_ROW.lead;
-/** An icon's tile in a row (IconTile's own size). */
-const TILE = 30;
+/** An icon's tile in a row (IconTile's own row size). */
+const TILE = ROW_TILE;
 /** The switch's height (`ToggleSwitch`). */
 const SWITCH_H = 28;
-/** The remove ×'s glyph, inside its 44-point button. */
-const REMOVE_GLYPH = 16;
+/** The remove ×'s glyph, inside its finger's button: 16 on iOS, a Material list's 24dp trailing icon on Android. */
+const REMOVE_GLYPH = ANDROID ? 24 : 16;
+/** A row button's glyph (a cargo's ▲ ▼): 18 on iOS, an icon button's 24dp on Android. */
+const BUTTON_GLYPH = ANDROID ? 24 : 18;
+/** The ⋮ at a row's end: 20 on iOS, a Material list's 24dp trailing icon on Android. */
+const MORE_GLYPH = ANDROID ? 24 : 20;
 /**
  * A list's corner, the current iOS grouped lists' (26, continuous): rounder than before (14), so a list reads as the
  * system's own.
@@ -42,12 +65,52 @@ const LIST_CORNER = 26;
  */
 const SELECTED_TINT = 0.08;
 
+/**
+ * Android's list item, Material 3's (ListTokens, ListItem.kt): 56 tall with one line, 72 with a line under its label,
+ * 88 with two; 16 at its sides and 10 above and below (content past two lines of text starts at the top); what leads
+ * it in the 40 column of the list's avatar, or a 24 one for an icon or a radio, with 16 between it and the text.
+ */
+const M3_ROW = {
+  oneLine: 56,
+  twoLine: 72,
+  threeLine: 88,
+  padX: 16,
+  padY: 10,
+  lead: 40,
+  icon: 24,
+  gap: 16,
+} as const;
+/**
+ * Material 3's segmented list (ListItemDefaults.segmentedShapes, SegmentedGap): each row a container of its own, 2
+ * apart, the group's outer corners 16 and the corners between its rows 4.
+ */
+const SEGMENT = { gap: 2, outer: 16, inner: 4 } as const;
+/** A selected row's shape in a Material 3 list (ItemSelectedContainerShape: CornerLarge). */
+const SELECTED_CORNER = 16;
+/** Android's press on a row's icon buttons: Material's 40dp circle of the state layer around the glyph. */
+const ICON_RIPPLE = { borderless: true, radius: 20 } as const;
+
+/** The lead's column as drawn: `LEAD` on iOS, the 40dp avatar column of Material's list on Android. */
+const LEAD_COLUMN = ANDROID ? M3_ROW.lead : LEAD;
+
+/**
+ * A group's header and the lines under a row's label: the faint footnote on iOS; on Android 14/20 in the secondary ink,
+ * which keeps 4.5:1 (Material's title small for a header, its supporting text under a label).
+ */
+const SMALL_TEXT = ANDROID
+  ? ({ variant: "subhead", tone: "muted" } as const)
+  : ({ variant: "footnote", tone: "faint" } as const);
+/** The explanation under a group: faint on iOS, the secondary ink on Android (Material's body small). */
+const FOOTER_TONE = ANDROID ? "muted" : "faint";
+
 /** How far a nested row (`tree`: a phone under its computer) moves in, and where its branch line runs. */
 const NEST = 24;
 /** The trunk runs down the middle of the lead column, under the computer's portrait. */
-const TREE_X = GROUPED_ROW.padX + LEAD / 2;
+const TREE_X = GROUPED_ROW.padX + LEAD_COLUMN / 2;
+/** Where a tree row's portrait starts: its row's tall top (iOS), Material's top space (Android). */
+const TREE_TOP = ANDROID ? M3_ROW.padY : GROUPED_ROW.tallPadY;
 /** The branch meets a nested row at its 48-point portrait's middle. */
-const TREE_ELBOW = GROUPED_ROW.tallPadY + 24;
+const TREE_ELBOW = TREE_TOP + 24;
 /** The branch's curve into the nested row; a `mid` row's trunk carries on from where the curve leaves it. */
 const TREE_CURVE = 6;
 
@@ -57,6 +120,27 @@ const TREE_CURVE = 6;
  * row leaving faded over what had already taken its place. A choice among many opens its own screen instead.
  */
 const ROW_IN = FadeIn.duration(motion.fast);
+
+/**
+ * The side room of the sheet body a list lies in, on Android (null elsewhere): there a list lies flat on the sheet,
+ * from edge to edge (`SheetLists`).
+ */
+const SheetInset = createContext<number | null>(null);
+
+/**
+ * Lists inside a sheet. On Android they lie flat on it, as Material 3's lists in a bottom sheet do: no container and no
+ * gaps, their rows (and the groups' headers and footers) reaching the sheet's edges past the body's `inset`, a row's
+ * icon the list's plain 24dp one. iOS keeps its inset groups on a sheet.
+ */
+export function SheetLists({ inset, children }: { inset: number; children: ReactNode }) {
+  return <SheetInset.Provider value={ANDROID ? inset : null}>{children}</SheetInset.Provider>;
+}
+
+/** The margin that takes a list's parts to the sheet's edges (Android, on a sheet); none elsewhere. */
+function useSheetBleed() {
+  const inset = useContext(SheetInset);
+  return inset === null ? null : { marginHorizontal: -inset };
+}
 
 /**
  * Whether a row of the list has a leading column (an icon's tile, a face): read off the row itself, or off the row a
@@ -77,14 +161,26 @@ const nests = (props: unknown) => {
 };
 
 /**
+ * A nested row (a tree's branch, a deeper level) belongs to the row above it: on Android it shares that row's
+ * container.
+ */
+const joins = (props: unknown) => {
+  const p = props as { tree?: unknown; depth?: unknown } | null;
+  return p?.tree === "mid" || p?.tree === "end" || (typeof p?.depth === "number" && p.depth > 0);
+};
+
+/**
  * Settings as on the iPhone: grouped inset lists with the system's corner and the cards' light edge (no shadow), so a
  * list and a card read as one family; the system's hairlines inset to the text, a faint semibold header above in its
- * own case (never capitals) and a faint footer below. With no rows it draws nothing, never an empty card.
+ * own case (never capitals) and a faint footer below. With no rows it draws nothing, never an empty card. On Android,
+ * Material 3's list instead (`MaterialList`).
  */
 export function GroupedList({ children }: { children?: ReactNode }) {
   const { colors: c, reducedMotion, scheme } = useTheme();
+  const bleed = useSheetBleed();
   const items = Children.toArray(children).filter(isValidElement);
   if (items.length === 0) return null;
+  if (ANDROID) return <MaterialList items={items} bleed={bleed} />;
   return (
     // The rows it opens with appear with the screen, and when the whole group goes its rows go with it: neither fades.
     <LayoutAnimationConfig skipEntering skipExiting>
@@ -112,6 +208,52 @@ export function GroupedList({ children }: { children?: ReactNode }) {
   );
 }
 
+/**
+ * Android's list, Material 3's. On a page a segmented list: each row a container of its own on the grouped gray, 2
+ * apart, the group's outer corners round and the corners between rows nearly square, with no hairline or outline (a
+ * row's ripple keeps to its container). On a sheet (`SheetLists`) the rows lie flat on it from edge to edge. A nested
+ * row shares the container of the row above it, so a tree's lines run on unbroken.
+ */
+function MaterialList({ items, bleed }: { items: ReactElement[]; bleed: { marginHorizontal: number } | null }) {
+  const { colors: c, reducedMotion } = useTheme();
+  const last = items.length - 1;
+  return (
+    // As on iOS: the rows it opens with come with the screen, and a group that goes takes its rows with it.
+    <LayoutAnimationConfig skipEntering skipExiting>
+      <View style={bleed}>
+        {items.map((child, i) => {
+          const joined = i > 0 && joins(child.props);
+          const top = joined ? 0 : i === 0 ? SEGMENT.outer : SEGMENT.inner;
+          const bottom = i < last && joins(items[i + 1]?.props) ? 0 : i === last ? SEGMENT.outer : SEGMENT.inner;
+          return (
+            <Animated.View
+              key={child.key ?? i}
+              entering={reducedMotion ? undefined : ROW_IN}
+              style={
+                bleed
+                  ? null
+                  : [
+                      m3.segment,
+                      {
+                        backgroundColor: c.raised,
+                        marginTop: i > 0 && !joined ? SEGMENT.gap : 0,
+                        borderTopLeftRadius: top,
+                        borderTopRightRadius: top,
+                        borderBottomLeftRadius: bottom,
+                        borderBottomRightRadius: bottom,
+                      },
+                    ]
+              }
+            >
+              {child}
+            </Animated.View>
+          );
+        })}
+      </View>
+    </LayoutAnimationConfig>
+  );
+}
+
 interface GroupedHeaderProps {
   children: string;
   aside?: ReactNode;
@@ -128,8 +270,12 @@ const mixedCase = (word: string) => [...word.slice(1)].some((ch) => ch !== ch.to
  */
 const headerWords = (words: string) => (mixedCase(words.split(/\s/, 1)[0] ?? "") ? words : upperFirst(words));
 
-/** The small header of a group, semibold in its own case, with `aside` at the end of its line: a small text action. */
+/**
+ * The small header of a group, semibold in its own case, with `aside` at the end of its line: a small text action. On
+ * Android Material's title small (14/20 medium) in the secondary ink, 24 over the group.
+ */
 export function GroupedHeader({ children, aside, hint }: GroupedHeaderProps) {
+  const bleed = useSheetBleed();
   if (hint)
     return (
       <HintedHeader aside={aside} hint={hint}>
@@ -137,8 +283,13 @@ export function GroupedHeader({ children, aside, hint }: GroupedHeaderProps) {
       </HintedHeader>
     );
   return (
-    <View style={aside ? styles.headerRow : null}>
-      <Text variant="footnote" tone="faint" accessibilityRole="header" style={[styles.header, styles.shrink]}>
+    <View style={[aside ? styles.headerRow : null, bleed]}>
+      <Text
+        variant={SMALL_TEXT.variant}
+        tone={SMALL_TEXT.tone}
+        accessibilityRole="header"
+        style={[styles.header, ANDROID ? m3.header : null, styles.shrink]}
+      >
         {headerWords(children)}
       </Text>
       {aside ? <View style={styles.headerAside}>{aside}</View> : null}
@@ -148,12 +299,18 @@ export function GroupedHeader({ children, aside, hint }: GroupedHeaderProps) {
 
 /** The header's words and ⓘ on one line, the aside at its end, the hint's text under them inside the header's room. */
 function HintedHeader({ children, aside, hint }: GroupedHeaderProps & { hint: { name: string; text: string } }) {
-  const info = useInfoHint({ ...hint, variant: "footnote" });
+  const info = useInfoHint({ ...hint, variant: SMALL_TEXT.variant });
+  const bleed = useSheetBleed();
   return (
-    <View style={styles.headerRoom}>
+    <View style={[styles.headerRoom, ANDROID ? m3.headerRoom : null, bleed]}>
       <View style={styles.headerLine}>
         <View style={[styles.headerWords, styles.shrink]}>
-          <Text variant="footnote" tone="faint" accessibilityRole="header" style={[styles.headerText, styles.shrink]}>
+          <Text
+            variant={SMALL_TEXT.variant}
+            tone={SMALL_TEXT.tone}
+            accessibilityRole="header"
+            style={[styles.headerText, ANDROID ? m3.headerText : null, styles.shrink]}
+          >
             {headerWords(children)}
           </Text>
           {info.button}
@@ -165,7 +322,7 @@ function HintedHeader({ children, aside, hint }: GroupedHeaderProps & { hint: { 
   );
 }
 
-/** The faint explanation under a group. */
+/** The faint explanation under a group (Android: in the secondary ink, Material's body small). */
 export function GroupedFooter({
   children,
   hint,
@@ -174,19 +331,20 @@ export function GroupedFooter({
   /** An ⓘ after the footer's one sentence, with the rest of the explanation; its text shows under the sentence. */
   hint?: { name: string; text: string };
 }) {
+  const bleed = useSheetBleed();
   const words = typeof children === "string" ? <CodeWords text={children} /> : children;
   if (hint)
     return (
-      <View style={styles.footer}>
+      <View style={[styles.footer, bleed]}>
         <InfoHint {...hint} variant="footnote">
-          <Text variant="footnote" tone="faint">
+          <Text variant="footnote" tone={FOOTER_TONE}>
             {words}
           </Text>
         </InfoHint>
       </View>
     );
   return (
-    <Text variant="footnote" tone="faint" style={styles.footer}>
+    <Text variant="footnote" tone={FOOTER_TONE} style={[styles.footer, bleed]}>
       {words}
     </Text>
   );
@@ -219,7 +377,10 @@ export interface GroupedRowProps {
   leading?: ReactNode;
   /** What `leading` says when it is words (an account's place in an order): VoiceOver reads it before the label. */
   leadingSaid?: string;
-  /** The value on the right, faint ("Ligadas"). */
+  /**
+   * The value on the right, faint ("Ligadas"). On Android the row's summary under its label instead, as a setting's,
+   * unless it comes with `valueLeading`.
+   */
   value?: string;
   /** The value in the color of what it says (an invitation's answer: "vai" green, "não vai" red), not faint. */
   valueTone?: "ok" | "danger";
@@ -242,12 +403,15 @@ export interface GroupedRowProps {
   selected?: boolean;
   /** Three dots: it opens a sheet of actions. */
   more?: boolean;
-  /** A checkmark: the chosen option. */
+  /** A checkmark: the chosen option (on Android a radio at the row's start, chosen or not). */
   checked?: boolean;
   /** A switch on the right (the whole row toggles). */
   toggle?: boolean;
   danger?: boolean;
-  /** The label alone in the middle of the row: a lone action in its own group ("Apagar evento"), as the system's. */
+  /**
+   * The label alone in the middle of the row: a lone action in its own group ("Apagar evento"), as the system's. On
+   * Android a list item at the start, led by `icon` (a destructive one by the trash), as Material's.
+   */
   centered?: boolean;
   /** The label in the accent: a row that adds to the list above it ("Adicionar pessoa ou agente"), as the system's. */
   accent?: boolean;
@@ -260,7 +424,7 @@ export interface GroupedRowProps {
   /** An × at the row's end that takes it off the list; VoiceOver merges it into the row, so it is the row's action too. */
   remove?: { label: string; onPress: () => void };
   /**
-   * Buttons at the row's end in place of its value (a cargo's ▲ ▼ while the order changes), each a finger's 44 points;
+   * Buttons at the row's end in place of its value (a cargo's ▲ ▼ while the order changes), each a finger's target;
    * VoiceOver merges them into the row too, as its actions.
    */
   buttons?: readonly RowButton[];
@@ -344,14 +508,33 @@ function Row({
 }: Omit<GroupedRowProps, "hint"> & { said?: string; labelAfter?: ReactNode }) {
   const { colors: c } = useTheme();
   const fontScale = useFontScale();
+  // On a sheet (Android): the list lies flat there, and a row's icon is the list's plain one, not a tile.
+  const onSheet = useContext(SheetInset) !== null;
   // A split's row opens its page beside the list: no chevron, it isn't a screen over this one (ADR 0212).
   const chevron = opensScreen && selected === undefined;
   const tone = danger ? c.danger : accent ? c.agent : faint ? c.faint : c.ink;
-  const valueColor = valueTone === "ok" ? c.ok : valueTone === "danger" ? c.danger : c.label2;
+  // A value's quiet color: the system's secondary label on iOS, the secondary ink on Android (Material's, at 4.5:1).
+  const quiet = ANDROID ? c.muted : c.label2;
+  const valueColor = valueTone === "ok" ? c.ok : valueTone === "danger" ? c.danger : quiet;
+  // Android: what the row is set to is its summary under the label (Material's supporting text, as a setting's), its
+  // note after it on that line; a value drawn with a picture (`valueLeading`: a face, a count) stays with it at the end.
+  const summary = ANDROID && !valueLeading ? [value, valueNote].filter(Boolean).join(" · ") : "";
+  // A choice on Android: a radio at the row's start, chosen or not, where iOS checks the chosen one at the end.
+  const radio = ANDROID && checked !== undefined;
+  // Android: a lone action leads with its icon (the trash for a destructive one), and a row on a sheet with the list's
+  // plain 24 icon rather than a tile.
+  const plainIcon = ANDROID
+    ? centered
+      ? (icon ?? (danger ? "trash" : undefined))
+      : onSheet
+        ? icon
+        : undefined
+    : undefined;
   // A switch answers the finger as it flips, as `Toggle` does; an option not yet chosen (`checked` false) ticks as it is
-  // chosen, as the app's pickers do (`PickerSheet`). The chosen one and a plain row give none.
+  // chosen on iOS, as the app's pickers do (`PickerSheet`), where Android's lists give a pick none. The chosen one and
+  // a plain row give none.
   const press =
-    (toggle !== undefined || checked === false) && onPress
+    (toggle !== undefined || (checked === false && !ANDROID)) && onPress
       ? () => {
           haptics.selection();
           onPress();
@@ -359,7 +542,7 @@ function Row({
       : onPress;
   // What goes under the label goes under the lead too: the lead, the label and the end share one centred line.
   const flat = media && Boolean(icon || leading);
-  const hasUnder = Boolean(sub || below || belowText);
+  const hasUnder = Boolean(summary || sub || below || belowText);
   // How many lines the label and the small line took as laid out: one each until their text says otherwise.
   const [laid, setLaid] = useState({ label: 1, sub: 1 });
   const linesOf = (part: "label" | "sub") => (e: TextLayoutEvent) => {
@@ -369,11 +552,21 @@ function Row({
   // Past two lines of text, or with more under them (`below`): the tile and what is on the right stay on the label's
   // first line, as the system lists do with three lines. Up to two (a label and its small line, or a label that wraps
   // once) everything is centred on the row, as a two-line row is on both systems: on the label's first line, the tile
-  // stood above the words' middle and the label read as falling below its icon.
+  // stood above the words' middle and the label read as falling below its icon. Android's list puts everything at the
+  // top past two lines of text (the lead, the words and the end alike), and a tree's rows there too, so its lines meet
+  // the portraits.
   const wraps = laid.label + (sub ? laid.sub : 0) > 2;
-  const tall = !flat && (Boolean(below) || Boolean(belowText) || ((labelLines !== 1 || subLines !== 1) && wraps));
-  const line = tall ? textLineOf("body", fontScale) : null;
+  const tall =
+    !flat &&
+    (ANDROID
+      ? Boolean(tree) ||
+        laid.label + (summary ? 1 : 0) + (sub ? laid.sub : 0) + (below ? 1 : 0) + (belowText ? 1 : 0) > 2
+      : Boolean(below) || Boolean(belowText) || ((labelLines !== 1 || subLines !== 1) && wraps));
+  const line = tall && !ANDROID ? textLineOf("body", fontScale) : null;
   const onLine = (size: number) => (line ? [leadBox(line, size), styles.onLine] : null);
+  // Android: Material's heights, by the lines under the label (none, one, two or more).
+  const underLines = (summary ? 1 : 0) + (sub ? 1 : 0) + (below ? 1 : 0) + (belowText ? 1 : 0);
+  const m3Height = underLines === 0 ? M3_ROW.oneLine : underLines === 1 ? M3_ROW.twoLine : M3_ROW.threeLine;
   // The switch is taller than the label's line: its middle on the line's, overhanging it into the row's padding, so it
   // sits level with a one-line label and the row stays a one-line row's height (from the line's top it hung 3 points
   // low and made the row 6 taller).
@@ -386,13 +579,37 @@ function Row({
   const tileOnLine = line
     ? { marginTop: line.middle - TILE / 2, marginBottom: line.height - line.middle - TILE / 2 }
     : null;
+  // A pressed row button: the sunken fill on iOS; Android's press is its ripple.
+  const pressedFill = ANDROID ? null : { backgroundColor: c.sunken };
+  const plainColor = centered ? tone : danger ? c.danger : c.muted;
+  // A level's guide runs down the middle of its row's lead: on Android after the radio, in the lead's own column (the
+  // plain icon's 24 on a sheet, the avatar's 40 elsewhere).
+  const guideX = ANDROID
+    ? M3_ROW.padX + (radio ? M3_ROW.icon + M3_ROW.gap : 0) + (plainIcon ? M3_ROW.icon : LEAD_COLUMN) / 2
+    : TREE_X;
   const lead = (
     <>
+      {radio ? (
+        <View style={m3.icon}>
+          <RadioMark on={Boolean(checked)} />
+        </View>
+      ) : null}
       {/* One column for whatever leads (an icon's tile, a 24 to 36 face, a mark): the text, and the hairline above,
-          start at 64 in every row, so a list mixing tiles and faces reads as one column. */}
-      {icon ? (
+          start at 64 in every row, so a list mixing tiles and faces reads as one column (Android: the 40 column, the
+          text at 72). */}
+      {plainIcon ? (
+        <View style={m3.icon}>
+          {mark ? (
+            <MarkIcon uri={mark} fallback={plainIcon} size={M3_ROW.icon} color={plainColor} />
+          ) : (
+            <Icon name={plainIcon} size={M3_ROW.icon} color={plainColor} />
+          )}
+        </View>
+      ) : icon && !centered ? (
+        // A lone action's words stand alone in the middle of its row on iOS: no tile beside them.
         <View style={[styles.lead, tileOnLine]}>
-          {/* The system Settings' 30-point tile, in the 36 column: 11 from the row's top and bottom. */}
+          {/* The system Settings' 30-point tile, in the 36 column: 11 from the row's top and bottom. Android's is the
+              list's 40dp avatar size, its column's whole width. */}
           <IconTile icon={icon} danger={danger} mark={mark ?? null} />
         </View>
       ) : null}
@@ -429,7 +646,7 @@ function Row({
           variant="body"
           numberOfLines={labelLines}
           {...(labelLines !== 1 ? { onTextLayout: linesOf("label") } : {})}
-          style={[{ color: tone }, centered ? styles.centered : null]}
+          style={[{ color: tone }, centered && !ANDROID ? styles.centered : null]}
         >
           {labelParts
             ? labelParts.map((part, i) =>
@@ -449,10 +666,15 @@ function Row({
   );
   const under = (
     <>
+      {summary ? (
+        <Text variant={SMALL_TEXT.variant} numberOfLines={1} style={{ color: valueColor }}>
+          {summary}
+        </Text>
+      ) : null}
       {sub ? (
         <Text
-          variant="footnote"
-          tone="faint"
+          variant={SMALL_TEXT.variant}
+          tone={SMALL_TEXT.tone}
           numberOfLines={subLines}
           {...(subLines !== 1 ? { onTextLayout: linesOf("sub") } : {})}
           style={subTone === "amber" ? { color: c.amberInk } : null}
@@ -462,7 +684,7 @@ function Row({
       ) : null}
       {below}
       {belowText ? (
-        <Text variant="footnote" tone="faint" numberOfLines={2}>
+        <Text variant={SMALL_TEXT.variant} tone={SMALL_TEXT.tone} numberOfLines={2}>
           {belowText}
         </Text>
       ) : null}
@@ -470,7 +692,7 @@ function Row({
   );
   const end = (
     <>
-      {valueLeading || valueNote ? (
+      {summary ? null : valueLeading || valueNote ? (
         <View
           style={[
             styles.value,
@@ -486,7 +708,7 @@ function Row({
             </Text>
           ) : null}
           {valueNote ? (
-            <Text variant="footnote" numberOfLines={1} style={{ color: c.label2 }}>
+            <Text variant="footnote" numberOfLines={1} style={{ color: quiet }}>
               {valueNote}
             </Text>
           ) : null}
@@ -498,12 +720,14 @@ function Row({
           </Text>
         </View>
       ) : null}
-      {menu ? (
+      {/* iOS's marks at the end. Android's list has none: the value is the summary, a choice its radio, and a row that
+          opens a screen says so by opening it. */}
+      {menu && !ANDROID ? (
         <View style={onLine(ROW_MARK.menu)}>
           <MenuMark />
         </View>
       ) : null}
-      {checked ? (
+      {checked && !ANDROID ? (
         <View style={onLine(ROW_MARK.check)}>
           <CheckMark />
         </View>
@@ -513,49 +737,49 @@ function Row({
           <ToggleSwitch value={toggle} />
         </View>
       ) : null}
-      {chevron ? (
+      {chevron && !ANDROID ? (
         <View style={onLine(ROW_MARK.disclosure)}>
           <Disclosure />
         </View>
       ) : null}
       {remove ? (
-        // A finger's 44 around the glyph, lit under the finger as the row's other buttons are; it takes the glyph's
-        // place in the row (the circle reaches into the row's padding), so the row keeps its height.
+        // A finger's target around the glyph, lit under the finger as the row's other buttons are (Android: Material's
+        // ripple around it); it takes the glyph's place in the row (the circle reaches into the row's padding), so the
+        // row keeps its height.
         <Pressable
           onPress={remove.onPress}
           unstable_pressDelay={PRESS_DELAY}
+          android_ripple={rippleOf(c.ripple, ICON_RIPPLE)}
           accessibilityRole="button"
           accessibilityLabel={remove.label}
-          style={({ pressed }) => [styles.button, styles.remove, pressed ? { backgroundColor: c.sunken } : null]}
+          style={({ pressed }) => [styles.button, styles.remove, pressed ? pressedFill : null]}
         >
-          <Icon name="x" size={REMOVE_GLYPH} color={c.faint} />
+          <Icon name="x" size={REMOVE_GLYPH} color={ANDROID ? c.muted : c.faint} />
         </Pressable>
       ) : null}
       {buttons?.length ? (
-        <View style={styles.buttons}>
+        <View style={[styles.buttons, ANDROID ? m3.buttons : null]}>
           {buttons.map((b) => (
             <Pressable
               key={b.label}
               onPress={b.onPress}
               disabled={b.disabled}
               unstable_pressDelay={PRESS_DELAY}
+              android_ripple={rippleOf(c.ripple, ICON_RIPPLE)}
               accessibilityRole="button"
               accessibilityLabel={b.label}
               accessibilityState={{ disabled: Boolean(b.disabled) }}
-              style={({ pressed }) => [
-                styles.button,
-                b.disabled ? styles.buttonOff : pressed ? { backgroundColor: c.sunken } : null,
-              ]}
+              style={({ pressed }) => [styles.button, b.disabled ? styles.buttonOff : pressed ? pressedFill : null]}
             >
-              <Icon name={b.icon} size={18} color={c.ink2} />
+              <Icon name={b.icon} size={BUTTON_GLYPH} color={ANDROID ? c.muted : c.ink2} />
             </Pressable>
           ))}
         </View>
       ) : null}
       {/* After the row's own buttons: the mark says what a tap on the rest of the row opens. */}
       {more ? (
-        <View style={onLine(20)}>
-          <Icon name="more" size={20} color={c.label2} />
+        <View style={onLine(MORE_GLYPH)}>
+          <Icon name="more" size={MORE_GLYPH} color={quiet} />
         </View>
       ) : null}
     </>
@@ -569,12 +793,14 @@ function Row({
     <RowPressable
       onPress={press}
       {...(onLongPress ? { onLongPress } : {})}
-      // A row that opens a screen stays lit until that screen covers it; a switch's row answers with its switch.
-      hold={chevron}
-      light={toggle === undefined}
+      android_ripple={rippleOf(c.ripple)}
+      // iOS: a row that opens a screen stays lit until that screen covers it; a switch's row answers with its switch.
+      // Android: every row ripples under the finger, a switch's too (the whole row toggles), and none stays lit.
+      hold={chevron && !ANDROID}
+      light={ANDROID || toggle === undefined}
       // A row of buttons stays enabled with nothing to press itself: VoiceOver still offers its actions.
       disabled={disabled || (!onPress && !actions.length)}
-      accessibilityRole={toggle !== undefined ? "switch" : "button"}
+      accessibilityRole={toggle !== undefined ? "switch" : radio ? "radio" : "button"}
       // The row is one element to VoiceOver: its own label stands for every word inside, its small line too.
       accessibilityLabel={[leadingSaid, label, sub, belowText, said, value, valueNote].filter(Boolean).join(", ")}
       {...(actions.length
@@ -587,14 +813,28 @@ function Row({
       accessibilityState={{
         disabled,
         ...(toggle !== undefined ? { checked: toggle } : {}),
-        ...(checked !== undefined ? { selected: checked } : selected !== undefined ? { selected } : {}),
+        // A choice: a radio button to TalkBack (checked or not), the chosen option to VoiceOver.
+        ...(radio
+          ? { checked: Boolean(checked) }
+          : checked !== undefined
+            ? { selected: checked }
+            : selected !== undefined
+              ? { selected }
+              : {}),
       }}
       style={[
         styles.row,
-        flat ? styles.media : tall ? styles.tall : null,
+        ANDROID ? [m3.row, { minHeight: m3Height }] : null,
+        flat ? styles.media : tall ? (ANDROID ? m3.tall : styles.tall) : null,
         tree === "mid" || tree === "end" ? styles.nested : null,
         depth > 0 ? { paddingLeft: GROUPED_ROW.padX + depth * NEST } : null,
-        selected ? { backgroundColor: withAlpha(c.ink, SELECTED_TINT) } : null,
+        // The open page's row: the ink faint over it on iOS; Material's selected item on Android (the tonal fill, its
+        // corners round inside the row's container).
+        selected
+          ? ANDROID
+            ? [m3.selected, { backgroundColor: c.tonal }]
+            : { backgroundColor: withAlpha(c.ink, SELECTED_TINT) }
+          : null,
         // Off, it looks off: a tap that does nothing never looks like one that should.
         disabled ? styles.off : null,
       ]}
@@ -605,12 +845,12 @@ function Row({
           // biome-ignore lint/suspicious/noArrayIndexKey: one guide per level, never reordered
           key={i}
           pointerEvents="none"
-          style={[styles.guide, { left: TREE_X + i * NEST, backgroundColor: c.line2 }]}
+          style={[styles.guide, { left: guideX + i * NEST, backgroundColor: c.line2 }]}
         />
       ))}
       {flat ? (
         <>
-          <View style={styles.mediaHead}>
+          <View style={[styles.mediaHead, ANDROID ? m3.mediaHead : null]}>
             {lead}
             <View style={styles.grow}>{labelText}</View>
             {end}
@@ -657,10 +897,11 @@ interface GroupedFieldProps {
 
 /**
  * A labeled field row ("Nome", "Seu @"): the label in a fixed column, the value or an input after it;
- * with `onPress`, the whole row opens a screen (a chevron on the right).
+ * with `onPress`, the whole row opens a screen (a chevron on the right). On Android every field is stacked, its label
+ * over its value, as Material's text fields have it.
  */
 export function GroupedField({ label, hint, children, onPress, stacked = false }: GroupedFieldProps) {
-  if (stacked)
+  if (stacked || ANDROID)
     return (
       <StackedField label={label} {...(hint ? { hint } : {})} {...(onPress ? { onPress } : {})}>
         {children}
@@ -737,18 +978,21 @@ function HintedField({ label, hint, children, onPress }: GroupedFieldProps & { h
 
 /**
  * `GroupedField stacked`: the label (and its ⓘ, on the label's line) over the value, the value at the row's whole
- * width; with `onPress` the row's button lies under them, as `HintedField`'s, and a chevron ends the row.
+ * width; with `onPress` the row's button lies under them, as `HintedField`'s, and a chevron ends the row (iOS). On
+ * Android every field: the label in Material's label medium (12/16 medium), the row at least a list item's 56.
  */
 function StackedField({ label, hint, children, onPress }: Omit<GroupedFieldProps, "stacked">) {
+  const { colors: c } = useTheme();
   const info = useInfoHint({ name: hint?.name ?? "", text: hint?.text ?? "", variant: "footnote" });
   const passive = onPress ? "none" : "auto";
   return (
     <View>
-      <View style={styles.stack}>
+      <View style={[styles.stack, ANDROID ? m3.stack : null]}>
         {onPress ? (
           <RowPressable
             onPress={onPress}
-            hold
+            android_ripple={rippleOf(c.ripple)}
+            hold={!ANDROID}
             accessibilityRole="button"
             accessibilityLabel={label}
             style={StyleSheet.absoluteFill}
@@ -762,7 +1006,7 @@ function StackedField({ label, hint, children, onPress }: Omit<GroupedFieldProps
               accessibilityElementsHidden={Boolean(onPress)}
               importantForAccessibility={onPress ? "no-hide-descendants" : "auto"}
             >
-              <Text variant="footnote" tone="muted">
+              <Text variant="footnote" tone="muted" style={ANDROID ? m3.fieldLabel : null}>
                 {label}
               </Text>
             </View>
@@ -772,7 +1016,7 @@ function StackedField({ label, hint, children, onPress }: Omit<GroupedFieldProps
             {children}
           </View>
         </View>
-        {onPress ? (
+        {onPress && !ANDROID ? (
           <View pointerEvents="none">
             <Disclosure />
           </View>
@@ -808,7 +1052,7 @@ const styles = StyleSheet.create({
   // A tree level's guide: under the middle of the parent's lead, the row's whole height, so levels read as lines.
   guide: { position: "absolute", top: 0, bottom: 0, width: 1 },
   // From just under the drawing (a laptop's base, a tower's foot), not the bottom of its 48-point box.
-  trunkHost: { position: "absolute", left: TREE_X, top: GROUPED_ROW.tallPadY + 45, bottom: 0, width: 1 },
+  trunkHost: { position: "absolute", left: TREE_X, top: TREE_TOP + 45, bottom: 0, width: 1 },
   trunk: { position: "absolute", left: TREE_X, top: TREE_ELBOW - TREE_CURVE, bottom: 0, width: 1 },
   branch: {
     position: "absolute",
@@ -826,7 +1070,7 @@ const styles = StyleSheet.create({
   mediaHead: { flexDirection: "row", alignItems: "center", gap: 12 },
   // A control taller than the label's line (the 28-point switch) is centred on it rather than pushed below it.
   onLine: { justifyContent: "center" },
-  lead: { width: LEAD, alignItems: "center", justifyContent: "center" },
+  lead: { width: LEAD_COLUMN, alignItems: "center", justifyContent: "center" },
   grow: { flex: 1, minWidth: 0 },
   labelLine: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
   value: { flexShrink: 1, maxWidth: "50%" },
@@ -860,9 +1104,37 @@ const styles = StyleSheet.create({
   button: { width: TOUCH, height: TOUCH, borderRadius: TOUCH / 2, alignItems: "center", justifyContent: "center" },
   // The circle around the ×'s glyph overhangs it by 14 on each side: pulled back by as much above, below and at the
   // end (into the row's padding) and by the row's 12 gap before it, the glyph stays where it was (16 from the row's
-  // end) and the row stays as tall as a 16-point glyph makes it.
+  // end) and the row stays as tall as a 16-point glyph makes it. On Android the 24 glyph in its 48: pulled back by its
+  // 12 on every side, it sits where a list's trailing icon does, 16 from the words before it and from the row's end.
   remove: { margin: -(TOUCH - REMOVE_GLYPH) / 2, marginLeft: -12 },
   buttonOff: { opacity: 0.3 },
   hint: { paddingHorizontal: GROUPED_ROW.padX },
   hintOpen: { paddingBottom: 12 },
+});
+
+/** Android's look over `styles`: Material 3's list (`M3_ROW`, `SEGMENT`). */
+const m3 = StyleSheet.create({
+  // A row's container in a segmented list: its ripple keeps to the container's corners.
+  segment: { overflow: "hidden" },
+  row: { gap: M3_ROW.gap, paddingHorizontal: M3_ROW.padX, paddingVertical: M3_ROW.padY },
+  tall: { alignItems: "flex-start", paddingVertical: M3_ROW.padY },
+  mediaHead: { gap: M3_ROW.gap },
+  // An icon or a radio's column (the list's 24dp leading icon).
+  icon: { width: M3_ROW.icon, alignItems: "center", justifyContent: "center" },
+  selected: { borderRadius: SELECTED_CORNER },
+  // A row's icon buttons side by side, each a finger's target, pulled in by as much as each overhangs its 24 glyph: the
+  // glyphs sit where a list's trailing icons do (16 from the words and from the row's end) and the row keeps its height.
+  buttons: {
+    gap: 0,
+    marginVertical: -(TOUCH - BUTTON_GLYPH) / 2,
+    marginLeft: -(TOUCH - BUTTON_GLYPH) / 2,
+    marginRight: -(TOUCH - BUTTON_GLYPH) / 2,
+  },
+  // Material's title small (14/20 medium, 0.1 apart), 24 over the group.
+  header: { paddingTop: 24, fontWeight: weights.medium, letterSpacing: 0.1 },
+  headerRoom: { paddingTop: 24 },
+  headerText: { fontWeight: weights.medium, letterSpacing: 0.1 },
+  stack: { minHeight: M3_ROW.oneLine },
+  // A field's label over its value: Material's label medium (12/16 medium, 0.5 apart).
+  fieldLabel: { fontWeight: weights.medium, letterSpacing: 0.5 },
 });

@@ -2,7 +2,7 @@ import { markTerms } from "@agenteschat/client/lib/search-filters";
 import { matchesWords } from "@agenteschat/ui/search";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import {
   GroupedHeader,
   GroupedList,
@@ -16,6 +16,7 @@ import {
   SheetBar,
   Text,
 } from "@/ui";
+import { SheetLists } from "@/ui/Grouped";
 import { AgentFace, Face } from "./Face";
 import { useColors } from "./hooks";
 import { SheetTitle } from "./PromptForm";
@@ -69,6 +70,8 @@ export interface PickAsk {
   lit?: boolean | undefined;
 }
 
+const ANDROID = Platform.OS === "android";
+
 /** From this many options the list gets its search field (people, languages, times, zones). */
 const SEARCH_FROM = 9;
 /** Faces stay alive in a short list; a long one draws them still, as long lists do everywhere. */
@@ -79,6 +82,18 @@ const LIVE_UP_TO = 12;
  */
 const SEARCH_DETENTS = [0.7, 1];
 const TYPING_DETENTS = [1];
+/** A person's or an agent's face before an option: 36 on iOS; Material's list avatar on Android, 40dp. */
+const FACE = ANDROID ? 40 : 36;
+/** The check on the action in use: 18 on iOS; a Material list's 24dp trailing icon on Android. */
+const CHECK = ANDROID ? 24 : 18;
+
+/**
+ * A pick, felt: iOS ticks as an option is chosen; Android's lists give a pick no vibration (its press is the row's
+ * ripple).
+ */
+const pickTick = () => {
+  if (!ANDROID) haptics.selection();
+};
 
 type Pending = PickAsk & { mode: "pick" | "actions"; done: (key: string | null) => void };
 
@@ -87,10 +102,10 @@ let present: ((ask: Pending) => void) | null = null;
 /**
  * One choice in the app's own sheet (never the system's alert list): the title in the sheet's bar (the task sheets'
  * `SheetBar`, no ×: the sheet goes with a pull down or a tap outside), an optional line under it, then a grouped list
- * where each option shows who or what it is (a face, a photo, a tile), a quieter line, and the check on the one in use;
- * a search field when the list is long. Resolves with the chosen key, or null when the person cancels (the scrim, a
- * flick down). The row's value changes
- * at once: the promise resolves on the pick while the sheet slides away.
+ * where each option shows who or what it is (a face, a photo, a tile), a quieter line, and the check on the one in use
+ * (on Android a radio on every option, the list flat on the sheet: `SheetLists`); a search field when the list is
+ * long. Resolves with the chosen key, or null when the person cancels (the scrim, a flick down). The row's value
+ * changes at once: the promise resolves on the pick while the sheet slides away.
  */
 export function pickOne(ask: PickAsk): Promise<string | null> {
   return new Promise((resolve) => {
@@ -233,86 +248,89 @@ export function PickerHost() {
         run?.();
       }}
     >
-      {ask?.mode === "actions" ? (
-        <View style={styles.actions}>
-          {ask.title ? <SheetTitle title={ask.title} /> : null}
-          <ActionList
-            items={options.map((o) => ({
-              key: o.key,
-              label: o.label,
-              ...(o.leading?.kind === "icon" ? { icon: o.leading.name } : {}),
-              ...(o.destructive ? { danger: true } : {}),
-              // The one in use, in a menu that is a short choice (a template, a level).
-              ...(ask.value != null && o.key === ask.value
-                ? { trailing: <Icon name="check" size={18} color={c.ink} /> }
-                : {}),
-              onPress: () => {
-                haptics.selection();
-                finish(o.key);
-              },
-            }))}
-          />
-        </View>
-      ) : ask ? (
-        sectionsOf(shown).map((group) => (
-          <View key={group.key} style={group.title ? styles.section : null}>
-            {group.title ? <GroupedHeader>{group.title}</GroupedHeader> : null}
-            <GroupedList>
-              {group.options.map((o) => {
-                const picked = ask.value != null && o.key === ask.value;
-                const lead = o.leading;
-                return (
-                  <GroupedRow
-                    key={o.key}
-                    label={o.label}
-                    {...(typed
-                      ? { labelParts: markTerms(o.label, [typed]) }
-                      : ask.lit && picked
-                        ? { labelParts: [{ text: o.label, mark: true }] }
-                        : {})}
-                    {...(o.sub ? { sub: o.sub } : {})}
-                    {...(o.subLines ? { subLines: o.subLines } : {})}
-                    {...(o.value ? { value: o.value } : {})}
-                    {...(o.depth && !typed ? { depth: o.depth, labelLines: 0 } : {})}
-                    {...(lead?.kind === "icon" ? { icon: lead.name } : {})}
-                    {...(lead?.kind === "person"
-                      ? { leading: <Face who={{ type: "person", id: lead.userId }} size={36} /> }
-                      : lead?.kind === "agent"
-                        ? { leading: <AgentFace agentId={lead.agentId} size={36} framed live={live} /> }
-                        : lead?.kind === "node"
-                          ? { leading: lead.node }
+      {/* On Android the lists lie flat on the sheet from edge to edge, as Material's lists in a bottom sheet. */}
+      <SheetLists inset={SHEET_X}>
+        {ask?.mode === "actions" ? (
+          <View style={styles.actions}>
+            {ask.title ? <SheetTitle title={ask.title} /> : null}
+            <ActionList
+              items={options.map((o) => ({
+                key: o.key,
+                label: o.label,
+                ...(o.leading?.kind === "icon" ? { icon: o.leading.name } : {}),
+                ...(o.destructive ? { danger: true } : {}),
+                // The one in use, in a menu that is a short choice (a template, a level).
+                ...(ask.value != null && o.key === ask.value
+                  ? { trailing: <Icon name="check" size={CHECK} color={c.ink} /> }
+                  : {}),
+                onPress: () => {
+                  pickTick();
+                  finish(o.key);
+                },
+              }))}
+            />
+          </View>
+        ) : ask ? (
+          sectionsOf(shown).map((group) => (
+            <View key={group.key} style={group.title ? styles.section : null}>
+              {group.title ? <GroupedHeader>{group.title}</GroupedHeader> : null}
+              <GroupedList>
+                {group.options.map((o) => {
+                  const picked = ask.value != null && o.key === ask.value;
+                  const lead = o.leading;
+                  return (
+                    <GroupedRow
+                      key={o.key}
+                      label={o.label}
+                      {...(typed
+                        ? { labelParts: markTerms(o.label, [typed]) }
+                        : ask.lit && picked
+                          ? { labelParts: [{ text: o.label, mark: true }] }
                           : {})}
-                    danger={Boolean(o.destructive)}
-                    {...(ask.lit ? { selected: picked } : { checked: picked })}
-                    faint={Boolean(o.disabled)}
-                    disabled={Boolean(o.disabled)}
-                    onPress={() => {
-                      haptics.selection();
-                      finish(o.key);
-                    }}
-                  />
-                );
-              })}
+                      {...(o.sub ? { sub: o.sub } : {})}
+                      {...(o.subLines ? { subLines: o.subLines } : {})}
+                      {...(o.value ? { value: o.value } : {})}
+                      {...(o.depth && !typed ? { depth: o.depth, labelLines: 0 } : {})}
+                      {...(lead?.kind === "icon" ? { icon: lead.name } : {})}
+                      {...(lead?.kind === "person"
+                        ? { leading: <Face who={{ type: "person", id: lead.userId }} size={FACE} /> }
+                        : lead?.kind === "agent"
+                          ? { leading: <AgentFace agentId={lead.agentId} size={FACE} framed live={live} /> }
+                          : lead?.kind === "node"
+                            ? { leading: lead.node }
+                            : {})}
+                      danger={Boolean(o.destructive)}
+                      {...(ask.lit ? { selected: picked } : { checked: picked })}
+                      faint={Boolean(o.disabled)}
+                      disabled={Boolean(o.disabled)}
+                      onPress={() => {
+                        pickTick();
+                        finish(o.key);
+                      }}
+                    />
+                  );
+                })}
+              </GroupedList>
+            </View>
+          ))
+        ) : null}
+        {ask?.toggle ? (
+          <View style={styles.toggle}>
+            <GroupedList>
+              <GroupedRow
+                label={ask.toggle.label}
+                labelLines={2}
+                toggle={toggled}
+                onPress={() => {
+                  const on = !toggled;
+                  setToggled(on);
+                  ask.toggle?.onChange(on);
+                }}
+              />
             </GroupedList>
           </View>
-        ))
-      ) : null}
-      {ask?.toggle ? (
-        <View style={styles.toggle}>
-          <GroupedList>
-            <GroupedRow
-              label={ask.toggle.label}
-              labelLines={2}
-              toggle={toggled}
-              onPress={() => {
-                const on = !toggled;
-                setToggled(on);
-                ask.toggle?.onChange(on);
-              }}
-            />
-          </GroupedList>
-        </View>
-      ) : null}
+        ) : null}
+      </SheetLists>
       {ask && shown.length === 0 ? (
         <Text variant="subhead" tone="muted" style={styles.empty}>
           {t("mobile.picker.none", { text: typed })}
