@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { connectorsBase, connectorsHref, holdConnectorsSheet } from "../../src/features/connectors/nav";
 import {
   cellAt,
   DOCK,
@@ -166,5 +167,29 @@ describe("the search field's words, shared by the bar and the search screen", ()
     stop();
     searchField.setText("");
     expect(heard).toBe(1);
+  });
+
+  test("Conectores opens from the bar as a sheet with its own stack; its screens push inside it", () => {
+    expect(src("features/dock/Dock.tsx")).toContain("router.push(CONNECTORS_SHEET as never);");
+    const sheets = readFileSync(join(import.meta.dir, "../../app/(app)/_layout.tsx"), "utf8");
+    expect(sheets).toContain('<Sheet.Screen name="connectors-sheet" options={full} />');
+    // Pushed over the app's screens, its routes are under /connectors.
+    expect(connectorsBase()).toBe("/connectors");
+    expect(connectorsHref("/category", { c: "dev", personal: undefined })).toBe("/connectors/category?c=dev");
+    expect(connectorsHref("/a b")).toBe("/connectors/a b");
+    // While the sheet is up, every way between its screens stays inside it.
+    const release = holdConnectorsSheet();
+    expect(connectorsHref("/tools", { id: "c 1" })).toBe("/connectors-sheet/tools?id=c%201");
+    expect(connectorsHref("")).toBe("/connectors-sheet");
+    release();
+    expect(connectorsBase()).toBe("/connectors");
+    // The sheet's stack holds the same screens, and its first one closes the sheet from its bar.
+    for (const name of ["index", "category", "tools", "rename", "[id]", "service/[id]"]) {
+      const route = readFileSync(join(import.meta.dir, `../../app/(app)/connectors-sheet/${name}.tsx`), "utf8");
+      expect(route).toContain("(main)/connectors/");
+    }
+    expect(src("features/connectors/ConnectorsScreen.tsx")).toContain(
+      "const inSheet = usePathname().startsWith(CONNECTORS_SHEET);",
+    );
   });
 });

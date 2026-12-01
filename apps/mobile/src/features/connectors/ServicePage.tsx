@@ -24,7 +24,6 @@ import {
   useTheme,
 } from "@/ui";
 import { CoverParallax, useCoverScroll } from "@/ui/cover";
-import { router } from "@/ui/navigation";
 import { AgentFace } from "../shared/Face";
 import { LoadFailed } from "../shared/FirstUse";
 import { useDirectory } from "../shared/hooks";
@@ -33,7 +32,7 @@ import { SheetHostProvider } from "../shared/SheetHost";
 import { BrandArt } from "./BrandArt";
 import { openConnection } from "./ConnectionScreen";
 import { ConnectorIcon } from "./ConnectorIcon";
-import { openService, ShelfRow, useGallery } from "./ConnectorsScreen";
+import { openCategory, openService, ShelfRow, useGallery } from "./ConnectorsScreen";
 import { ConnectSheet } from "./ConnectSheet";
 import { capabilityLines, categoryIcon, connectionOf, galleryTiles, relatedServices, serviceFacts } from "./logic";
 
@@ -293,11 +292,7 @@ function Page({ def, g }: { def: ConnectorDef; g: ReturnType<typeof useGallery> 
             onOpen={(d) => openService(d.id, personal)}
             {...(def.category
               ? {
-                  onAll: () =>
-                    router.push({
-                      pathname: "/connectors/category",
-                      params: { c: def.category, ...(personal ? { personal: "1" } : {}) },
-                    }),
+                  onAll: () => openCategory(def.category ?? "", personal),
                 }
               : {})}
           />

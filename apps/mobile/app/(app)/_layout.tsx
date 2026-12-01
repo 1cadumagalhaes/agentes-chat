@@ -172,6 +172,8 @@ function AppSheets() {
       <Sheet.Screen name="file-share" options={o.fileShare} />
       <Sheet.Screen name="code" options={full} />
       <Sheet.Screen name="chart" options={full} />
+      {/* Conectores from the bar at the tabs' foot: a sheet with its own stack inside (`connectors-sheet/_layout`). */}
+      <Sheet.Screen name="connectors-sheet" options={full} />
     </Sheet>
   );
 }

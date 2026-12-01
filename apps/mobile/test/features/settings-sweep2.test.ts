@@ -95,7 +95,7 @@ describe("a connection's screen", () => {
 
   test("renaming is a pushed screen with Save in the bar, and its field waits for a tap", () => {
     const screen = src("features/connectors/ConnectionScreen.tsx");
-    expect(screen).toContain('router.push({ pathname: "/connectors/rename", params: { id } })');
+    expect(screen).toContain('router.push(connectorsHref("/rename", { id }) as never)');
     expect(screen).not.toContain("RenameSheet");
     const rename = screen.slice(screen.indexOf("export function RenameConnectionScreen"));
     expect(rename).toContain('action={{ label: t("common.save"), disabled: !ready, onPress: save }}');

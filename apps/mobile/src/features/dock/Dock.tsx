@@ -39,6 +39,7 @@ import { systemText } from "@/ui/Text";
 import { useWide, useWindowFold } from "@/ui/TwoPane";
 import { motion, useReducedMotion, useTheme } from "@/ui/theme";
 import { paneFrames } from "@/ui/two-pane";
+import { CONNECTORS_SHEET } from "../connectors/nav";
 import { searchField, useSearchField } from "../search/field";
 import { useLatest } from "../shared/parts";
 import { AlongCapsule } from "../work-along/WorkAlong";
@@ -174,7 +175,7 @@ export function Dock({ counts, along }: DockProps) {
   const go = useLatest((to: StripCell) => {
     setOpen(false);
     if (to === "connectors") {
-      router.push("/connectors" as never);
+      router.push(CONNECTORS_SHEET as never);
       return;
     }
     if (searching) searchField.cancel();
@@ -328,7 +329,7 @@ export function Dock({ counts, along }: DockProps) {
     const first = Math.max(at, 0) * 2;
     return {
       opacity: withTiming(at >= 0 ? 1 : 0, { duration: FOLLOW_MS }),
-      width: withTiming(all[first + 1] ?? STRIP.cell, { duration: FOLLOW_MS }),
+      width: all[first + 1] ?? STRIP.cell,
       transform: [{ translateX: withTiming(all[first] ?? STRIP.inset, { duration: FOLLOW_MS }) }],
     };
   });

@@ -28,7 +28,7 @@ import { choiceOf, MAIL_BRANDS, mailboxName } from "@agenteschat/client/lib/mail
 import { can } from "@agenteschat/client/lib/permissions";
 import { connectorDescription, connectorName } from "@agenteschat/client/lib/scopes";
 import { modeKey } from "@agenteschat/client/lib/workspace-mode";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, usePathname } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -53,12 +53,13 @@ import {
   Text,
   useToast,
 } from "@/ui";
+import type { HeaderAction } from "@/ui/headerActions";
 import { router } from "@/ui/navigation";
 import { chooseAction, confirmAction } from "../settings/parts";
 import { FirstUse, LoadFailed } from "../shared/FirstUse";
 import { useColors, useDirectory, useErrorToast, useMeId, useOrgId, usePullRefresh } from "../shared/hooks";
 import { PushedLargeTitle } from "../shared/PushedLargeTitle";
-import { useSurface } from "../shared/parts";
+import { goBack, useSurface } from "../shared/parts";
 import { SheetHostProvider, useSheet } from "../shared/SheetHost";
 import { openConnection } from "./ConnectionScreen";
 import { ConnectorIcon } from "./ConnectorIcon";
@@ -79,6 +80,7 @@ import {
   suggestionsOf,
 } from "./logic";
 import { MailboxSheet } from "./MailboxSheet";
+import { CONNECTORS_SHEET, connectorsHref } from "./nav";
 import { openTools } from "./ToolsScreen";
 
 /** A catalog row's mark; the text column starts after it, where its hairline does. */
@@ -96,7 +98,11 @@ const SHELF_MAX = 360;
 
 /** A service's own page (`ServicePage`), from Pessoal (`personal`) or the team's. */
 export const openService = (id: string, personal: boolean) =>
-  router.push({ pathname: "/connectors/service/[id]", params: { id, ...(personal ? { personal: "1" } : {}) } });
+  router.push(connectorsHref(`/service/${encodeURIComponent(id)}`, { personal: personal ? "1" : undefined }) as never);
+
+/** A category's every service, from its shelf's "See all". */
+export const openCategory = (category: string, personal: boolean) =>
+  router.push(connectorsHref("/category", { c: category, personal: personal ? "1" : undefined }) as never);
 
 /**
  * Conectores on the phone, the large title and the search of the system with "+" in the bar, on the grouped gray of
@@ -295,15 +301,24 @@ function Gallery() {
     );
   }, [connected, connections.data, servers.data, catalog.data, everything, me, manages, frozen, sheet]);
   const shelfTitle = (shelf: Shelf) => t(`connectors.category.${shelf.key}`);
+  // As a sheet (from the bar at the tabs' foot) it is the sheet's first screen, with no back: × in its bar closes it,
+  // as a flick down does.
+  const inSheet = usePathname().startsWith(CONNECTORS_SHEET);
+  const bar: HeaderAction[] = [
+    ...(mayAdd
+      ? [{ icon: "plus" as const, sf: "plus" as const, label: t("connectors.otherConnect"), onPress: openAddress }]
+      : []),
+    ...(inSheet
+      ? [{ icon: "x" as const, sf: "xmark" as const, label: t("mobile.common.close"), onPress: () => goBack() }]
+      : []),
+  ];
 
   return (
     <PushedLargeTitle
       title={t("mobile.connectors.title")}
       grouped
       // Adding by an address lives in the bar, as every list's "+".
-      {...(mayAdd
-        ? { actions: [{ icon: "plus", sf: "plus", label: t("connectors.otherConnect"), onPress: openAddress }] }
-        : {})}
+      {...(bar.length > 0 ? { actions: bar } : {})}
       refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />}
       // The search's results make room for the keyboard, which a drag takes away.
       keyboard
@@ -436,11 +451,7 @@ function Gallery() {
                 // The whole category on a screen of its own, when the shelf has more than its first column.
                 {...(shelf.defs.length > SHELF_ROWS
                   ? {
-                      onAll: () =>
-                        router.push({
-                          pathname: "/connectors/category",
-                          params: { c: shelf.key, ...(personal ? { personal: "1" } : {}) },
-                        }),
+                      onAll: () => openCategory(shelf.key, personal),
                     }
                   : {})}
               />

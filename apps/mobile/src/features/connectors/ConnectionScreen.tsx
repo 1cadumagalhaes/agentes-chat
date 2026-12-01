@@ -51,14 +51,15 @@ import { ConnectorIcon } from "./ConnectorIcon";
 import { AddressSheet, ConnectSheet } from "./ConnectSheet";
 import { GitHubAppGroup } from "./GitHubApp";
 import { accountActions, headerNamesText } from "./logic";
+import { connectorsHref } from "./nav";
 import { Problem } from "./Problem";
 import { openTools } from "./ToolsScreen";
 
 /** Opens a connection's own screen (from its tile or its icon in Conectores). */
-export const openConnection = (id: string) => router.push(`/connectors/${id}`);
+export const openConnection = (id: string) => router.push(connectorsHref(`/${encodeURIComponent(id)}`) as never);
 
 /** Renomear, pushed over a connection's screen. */
-const openRename = (id: string) => router.push({ pathname: "/connectors/rename", params: { id } });
+const openRename = (id: string) => router.push(connectorsHref("/rename", { id }) as never);
 
 /**
  * A connection, a screen pushed over Conectores, laid out as the phone's settings (groups on the grouped gray): the

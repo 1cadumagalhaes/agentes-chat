@@ -89,6 +89,7 @@ import {
   needsKeyText,
   stateOf,
 } from "./logic";
+import { connectorsHref } from "./nav";
 import { OwnClient } from "./OwnClient";
 import { Problem } from "./Problem";
 import { RequestHeaders } from "./RequestHeaders";
@@ -814,7 +815,7 @@ function ConnectStep({
     });
     onDone();
     // Landed on another connection (a catalog connector's new sign-in is a new one): the screen behind follows it.
-    if (item && id !== item.id) router.replace(`/connectors/${id}`);
+    if (item && id !== item.id) router.replace(connectorsHref(`/${encodeURIComponent(id)}`) as never);
   };
   const oops = (text: string) => {
     errorHaptic();
