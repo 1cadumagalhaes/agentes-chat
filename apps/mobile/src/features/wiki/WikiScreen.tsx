@@ -15,11 +15,20 @@ import { can } from "@agenteschat/client/lib/permissions";
 import { titleOfSlug, toggleTask, wikiImportOf } from "@agenteschat/client/lib/wiki";
 import { type DiffLine, diffLines } from "@agenteschat/ui/diff";
 import { useQueryClient } from "@tanstack/react-query";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useIsFocused, useNavigation } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
-import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Alert, Platform, RefreshControl, StyleSheet, TextInput, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  BackHandler,
+  Platform,
+  RefreshControl,
+  StyleSheet,
+  TextInput,
+  View,
+} from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { readValueSync, STORED, writeValueSync } from "@/lib/storage";
@@ -36,6 +45,7 @@ import {
   GroupedList,
   type HeaderAction,
   Icon,
+  IconButton,
   type IconName,
   ListRow,
   Locked,
@@ -131,10 +141,30 @@ export function WikiScreen({ folder = "" }: { folder?: string }) {
   const bulkDelete = useWikiBulkDelete();
   // Folded like a book (ADR 0212), the choosing bar's buttons keep to the half past the fold, never across it.
   const foldSide = useFoldRoom();
-  const stopSelecting = () => {
+  const stopSelecting = useCallback(() => {
     setSelecting(false);
     setChosen(new Set());
-  };
+  }, []);
+  // Choosing on Android is Material 3's contextual bar: a close button where the back arrow was, the count as the
+  // title, no word on the right (the dock has the actions), and the system's back ends the choice before it leaves the
+  // wiki.
+  const closeLabel = t("mobile.common.close");
+  const navigation = useNavigation();
+  useLayoutEffect(() => {
+    if (!CONTEXTUAL) return;
+    navigation.setOptions({
+      headerLeft: selecting ? () => <IconButton icon="x" label={closeLabel} onPress={stopSelecting} /> : undefined,
+    });
+  }, [navigation, selecting, closeLabel, stopSelecting]);
+  const focused = useIsFocused();
+  useEffect(() => {
+    if (!CONTEXTUAL || !selecting || !focused) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      stopSelecting();
+      return true;
+    });
+    return () => sub.remove();
+  }, [selecting, focused, stopSelecting]);
   const [q, setQ] = useState("");
   const search = useDeferredValue(q.trim());
   const pages = useMemo(() => tree.data ?? [], [tree.data]);
@@ -282,17 +312,21 @@ export function WikiScreen({ folder = "" }: { folder?: string }) {
       </View>
     </View>
   ) : null;
+  const chosenTitle = chosen.size ? t("wiki.bulk.selected", { count: chosen.size }) : t("wiki.bulk.select");
   return (
     // The large title's scroll view is the screen's own first view (the system folds the title as it scrolls): the bar
     // of a selection goes in its dock, never in a view around it.
     <PushedLargeTitle
-      title={title}
+      title={CONTEXTUAL && selecting ? chosenTitle : title}
       bottomInset={selecting ? 96 : 24}
       dock={pickBar}
       refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />}
-      // Choosing pages, the bar's word ends the choice; otherwise the system's own "+" and "…" (its menu on iOS).
+      // Choosing pages, the bar's word ends the choice (Android: its close button, above); otherwise the system's own
+      // "+" and "…" (its menu on iOS).
       {...(selecting
-        ? { action: { label: t("common.cancel"), onPress: stopSelecting } }
+        ? CONTEXTUAL
+          ? {}
+          : { action: { label: t("common.cancel"), onPress: stopSelecting } }
         : {
             actions: [
               ...(writes
@@ -434,6 +468,9 @@ export function WikiScreen({ folder = "" }: { folder?: string }) {
     </PushedLargeTitle>
   );
 }
+
+/** Choosing pages on Android is Material 3's contextual bar (`WikiScreen`); iOS keeps its bar's word. */
+const CONTEXTUAL = Platform.OS === "android";
 
 /** The rows' tile, in the 52 column of a list row (the text at 80). */
 const ROW_TILE = 52;

@@ -8,7 +8,15 @@ import { StatusBar } from "expo-status-bar";
 import type { VideoPlayer as Player, VideoThumbnail } from "expo-video";
 import { type MutableRefObject, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, type LayoutChangeEvent, StyleSheet, useWindowDimensions, View } from "react-native";
+import {
+  ActivityIndicator,
+  type LayoutChangeEvent,
+  Platform,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from "react-native-gesture-handler";
 import PagerView from "react-native-pager-view";
 import Animated, {
@@ -24,6 +32,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import { haptics, Icon, type IconName, PressScale, padPastFold, SCREEN_X, Text, useFoldRoom, useTheme } from "@/ui";
+import { rippleOf } from "@/ui/ripple";
 import { useSettled } from "../chat/screen/opening";
 import { useMediaPins, useOpenFileTalk, useTalkFocus } from "../live-files/talk/hooks";
 import {
@@ -91,6 +100,11 @@ export const PLATE = "rgba(255,255,255,0.14)";
 export const SCRIM = "rgba(0,0,0,0.45)";
 /** The round buttons over the picture. */
 export const ROUND = 44;
+/** Android's press on the bar over the picture: Material's state layer in its white, at the theme ripple's strength. */
+const RIPPLE = "rgba(255,255,255,0.2)";
+/** Android's top bar over the picture is Material 3's small app bar: 64 tall (AppBarSmallTokens.ContainerHeight). */
+const APP_BAR = 64;
+const ANDROID = Platform.OS === "android";
 /** The black between two pictures as they slide. */
 export const GAP = 20;
 /** A pull let go short of closing: back fast from the speed it was let go at, with the slightest bounce (it was thrown). */
@@ -603,7 +617,8 @@ export function PageVideo({
 
 /**
  * The viewer's bars over its pictures, the same wherever it opens (its screen, and the lightbox a message's pictures
- * open in): × with the name and its line on top, ‹ › on the sides (gone while zoomed in, as the swipe is), and at the
+ * open in): × with the name and its line on top (on Android Material's app bar: the back arrow, the name at its
+ * start), ‹ › on the sides (gone while zoomed in, as the swipe is), and at the
  * bottom the file's conversation line (ADR 0208) over its actions, the file's only ones (no "…" repeating them). They
  * fade with a tap, and while a picture is pulled (`drag`). `onBars`: how tall the top and bottom bars are (a video sits
  * between them, its own controls clear of ours). `onDrive`: "View in Drive" goes through it (the lightbox steps aside once the Drive is in front).
@@ -658,29 +673,59 @@ export function ViewerBars({
       <Chrome
         visible={chrome}
         drag={drag}
-        style={[styles.top, { paddingTop: insets.top + 8 }]}
+        style={
+          ANDROID
+            ? [styles.top, styles.appBar, { paddingTop: insets.top, minHeight: insets.top + APP_BAR }]
+            : [styles.top, { paddingTop: insets.top + 8 }]
+        }
         onHeight={(top) => onBars((b) => (b.top === top ? b : { ...b, top }))}
       >
         {/* A shade behind the bar, fading into the picture past it: the name and × read over any picture, and the
             picture's edge melts into the black above it instead of meeting it in a line. */}
         <LinearGradient pointerEvents="none" colors={SHADE_DOWN} locations={SHADE_STOPS} style={styles.shadeTop} />
-        {/* × on the left: the file's actions are the row at the bottom, never repeated in a "…" here. */}
-        <Round icon="x" label={t("mobile.common.close")} onPress={onClose} />
-        {/* The name and its line in the bar's middle, as a pushed screen's title and subtitle: one line each, a long
-            name shortened in its middle so its end (the kind of file) stays. */}
-        <View style={styles.title}>
-          <Text variant="body" style={[styles.bold, { color: WHITE }]} numberOfLines={1} ellipsizeMode="middle">
-            {info?.name ?? ""}
-          </Text>
-          {sub ? (
-            <Text variant="footnote" style={[styles.titleLine, { color: DIM }]} numberOfLines={1}>
-              {sub}
-            </Text>
-          ) : null}
-        </View>
-        {/* A space as wide as the ×, so the title stands in the screen's middle: the conversation's one way in is its
-            line at the bottom (ADR 0208). */}
-        <View pointerEvents="none" style={styles.round} />
+        {ANDROID ? (
+          // Android: Material 3's small app bar over the picture, the way back at its start (the arrow, as every
+          // pushed screen's) and the name after it from 56, at the bar's start, its line under it. No "…": the file's
+          // actions are the row at the bottom.
+          <>
+            <BackArrow label={t("mobile.common.back")} onPress={onClose} />
+            <View style={styles.titleStart}>
+              <Text
+                variant="title2"
+                style={[styles.titleLarge, { color: WHITE }]}
+                numberOfLines={1}
+                ellipsizeMode="middle"
+              >
+                {info?.name ?? ""}
+              </Text>
+              {sub ? (
+                <Text variant="footnote" style={[styles.labelMedium, { color: DIM }]} numberOfLines={1}>
+                  {sub}
+                </Text>
+              ) : null}
+            </View>
+          </>
+        ) : (
+          <>
+            {/* × on the left: the file's actions are the row at the bottom, never repeated in a "…" here. */}
+            <Round icon="x" label={t("mobile.common.close")} onPress={onClose} />
+            {/* The name and its line in the bar's middle, as a pushed screen's title and subtitle: one line each, a
+                long name shortened in its middle so its end (the kind of file) stays. */}
+            <View style={styles.title}>
+              <Text variant="body" style={[styles.bold, { color: WHITE }]} numberOfLines={1} ellipsizeMode="middle">
+                {info?.name ?? ""}
+              </Text>
+              {sub ? (
+                <Text variant="footnote" style={[styles.titleLine, { color: DIM }]} numberOfLines={1}>
+                  {sub}
+                </Text>
+              ) : null}
+            </View>
+            {/* A space as wide as the ×, so the title stands in the screen's middle: the conversation's one way in is
+                its line at the bottom (ADR 0208). */}
+            <View pointerEvents="none" style={styles.round} />
+          </>
+        )}
       </Chrome>
 
       {count > 1 ? (
@@ -769,6 +814,24 @@ export function Chrome({
     >
       {children}
     </Animated.View>
+  );
+}
+
+/**
+ * Android's way back from the viewer: Material 3's navigation icon, the arrow as an icon button with no plate (the
+ * shade behind the bar keeps it readable), 48 to the touch with an icon button's 40 ripple.
+ */
+function BackArrow({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      android_ripple={rippleOf(RIPPLE, { borderless: true, radius: 20 })}
+      style={styles.navIcon}
+    >
+      <Icon name="back" size={24} color={WHITE} />
+    </Pressable>
   );
 }
 
@@ -866,6 +929,13 @@ export const viewerStyles = StyleSheet.create({
   },
   title: { flex: 1, minWidth: 0, alignItems: "center" },
   titleLine: { textAlign: "center" },
+  // Android's small app bar (AppBar.kt): 4 at its sides, the 48 arrow, then the title's box with its own 4 each side,
+  // so the name starts at 56 and stops 8 short of the end. Title Large (22/28, regular), Label Medium (12/16, medium).
+  appBar: { gap: 0, paddingHorizontal: 4, paddingBottom: 0 },
+  navIcon: { width: 48, height: 48, alignItems: "center", justifyContent: "center" },
+  titleStart: { flex: 1, minWidth: 0, paddingHorizontal: 4 },
+  titleLarge: { fontWeight: "400", letterSpacing: 0 },
+  labelMedium: { fontWeight: "500", letterSpacing: 0.5 },
   shadeTop: { position: "absolute", top: 0, left: 0, right: 0, bottom: -SHADE_PAST },
   shadeBottom: { position: "absolute", top: -SHADE_PAST, left: 0, right: 0, bottom: 0 },
   bold: { fontWeight: "600" },

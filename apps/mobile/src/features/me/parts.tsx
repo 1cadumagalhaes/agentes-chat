@@ -3,13 +3,14 @@ import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import { type ReactNode, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { RefreshControl, StyleSheet, View } from "react-native";
+import { Platform, RefreshControl, StyleSheet, View } from "react-native";
 import { KeyboardAwareScrollView, KeyboardStickyView } from "react-native-keyboard-controller";
 import { LayoutAnimationConfig } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useOrg } from "@/providers/org";
 import { Locked, useToast } from "@/ui";
 import { DRAG_DISMISS } from "@/ui/auth/AuthScaffold";
+import { withAlpha } from "@/ui/palette";
 import { chooseAction } from "../settings/parts";
 import { useColors, useDirectory, useMeId, usePullRefresh } from "../shared/hooks";
 import { type HeaderWordAction, PushedHeader } from "../shared/parts";
@@ -19,6 +20,14 @@ const NOTHING_TO_READ = () => Promise.resolve();
 
 /** Between the footer's button and what is under it: the keyboard, or the screen's foot with no home indicator. */
 const FOOTER_GAP = 12;
+const ANDROID = Platform.OS === "android";
+/**
+ * A bottom inset at least this tall is Android's three-button navigation (48); gesture navigation keeps less, for its
+ * handle alone.
+ */
+const THREE_BUTTONS = 40;
+/** The scrim the system would draw behind three-button navigation over a page scrolling under it: its color at 80%. */
+const NAV_SCRIM = 0.8;
 
 /**
  * One screen of Você's (Conta, Membros, Notificações…), pushed with the platform's push: the native bar (its back
@@ -49,8 +58,9 @@ export function Page({
   const c = useColors();
   const insets = useSafeAreaInsets();
   const pull = usePullRefresh(onRefresh ?? NOTHING_TO_READ);
-  // The footer's room under its button: the home indicator's, or 12 where there is none.
-  const footerBottom = Math.max(insets.bottom, FOOTER_GAP);
+  // The footer's room under its button: the home indicator's, or 12 where there is none. Android's is Material 3's
+  // docked bar, 12 under its button over the navigation bar's inset (it reaches behind the navigation bar).
+  const footerBottom = ANDROID ? insets.bottom + FOOTER_GAP : Math.max(insets.bottom, FOOTER_GAP);
   // With the keyboard up, what of it drops behind the keyboard: 12 stays between the button and the keyboard.
   const behind = footerBottom - FOOTER_GAP;
   // What the docked footer covers over the keyboard, kept clear of a focused field.
@@ -77,9 +87,21 @@ export function Page({
       </KeyboardAwareScrollView>
       {footer ? (
         <KeyboardStickyView offset={{ opened: behind }} onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}>
-          {/* On the page's gray: over the keyboard, the page scrolls under it. */}
-          <View style={[styles.footer, { paddingBottom: footerBottom, backgroundColor: c.grouped }]}>{footer}</View>
+          {/* On the page's gray (Android: the bars' tone, Material's docked bar): over the keyboard, the page scrolls
+              under it. */}
+          <View
+            style={[styles.footer, { paddingBottom: footerBottom, backgroundColor: ANDROID ? c.chrome : c.grouped }]}
+          >
+            {footer}
+          </View>
         </KeyboardStickyView>
+      ) : ANDROID && insets.bottom >= THREE_BUTTONS ? (
+        // Android lays the page out under a clear navigation bar (the app turns the system's own scrim off for its tab
+        // bar): rows scrolling under three-button navigation get that scrim here, so its buttons stay readable.
+        <View
+          pointerEvents="none"
+          style={[styles.navScrim, { height: insets.bottom, backgroundColor: withAlpha(c.grouped, NAV_SCRIM) }]}
+        />
       ) : null}
     </View>
   );
@@ -210,4 +232,5 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   body: { paddingHorizontal: 16, paddingTop: 4 },
   footer: { paddingHorizontal: 16, paddingTop: 12 },
+  navScrim: { position: "absolute", left: 0, right: 0, bottom: 0 },
 });

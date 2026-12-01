@@ -46,7 +46,11 @@ describe("Você in two panes (ADR 0212)", () => {
     expect(me).toContain(
       '<GroupedRow icon="smile" label={label} {...lit("/me/status")} chevron onPress={() => open("/me/status")} />',
     );
-    expect(me).toContain('action={{ label: t("mobile.me.edit"), onPress: () => open("/me/account"), opens: true }}');
+    // Editar: the bar's word on iOS, its edit icon button on Android; both open Conta beside the list.
+    expect(me).toContain('{ action: { label: t("mobile.me.edit"), onPress: () => open("/me/account"), opens: true } }');
+    expect(me.replace(/\s+/g, " ")).toContain(
+      'icon: "pen" as const, sf: "pencil" as const, label: t("mobile.me.edit"), onPress: () => open("/me/account"),',
+    );
     // An agent of yours is pushed, never a page of Você's.
     // biome-ignore lint/suspicious/noTemplateCurlyInString: the screen's source
     expect(me).toContain("onPress={() => pushScreen(`/agent/${agentId}`)}");

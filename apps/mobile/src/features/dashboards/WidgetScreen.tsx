@@ -57,6 +57,8 @@ import { MissingScreen } from "./parts";
 import { widgetEditHref } from "./WidgetEditScreen";
 import { WidgetCard } from "./WidgetView";
 
+const ANDROID = Platform.OS === "android";
+
 /** Rows of the history shown (the server keeps the latest 20). */
 const HISTORY_SHOWN = 10;
 
@@ -444,13 +446,26 @@ function AskChange({ widget: w, name }: { widget: WidgetDetail; name: string }) 
   const ready = text.trim().length > 0 && !ask.isPending;
   return (
     <KeyboardStickyView offset={{ opened: insets.bottom }} style={styles.dock}>
-      <View style={[styles.box, { paddingBottom: insets.bottom + 8 }, foldSide && padPastFold(foldSide, 12)]}>
-        <LinearGradient
-          pointerEvents="none"
-          colors={[`${c.grouped}00`, c.grouped]}
-          locations={[0, 0.3]}
-          style={StyleSheet.absoluteFill}
-        />
+      <View
+        style={
+          ANDROID
+            ? [
+                styles.docked,
+                { paddingBottom: insets.bottom + 12, backgroundColor: c.chrome },
+                foldSide && padPastFold(foldSide, 16),
+              ]
+            : [styles.box, { paddingBottom: insets.bottom + 8 }, foldSide && padPastFold(foldSide, 12)]
+        }
+      >
+        {/* iOS fades the page into the field; Android docks it in Material 3's bar, in the bars' tone. */}
+        {ANDROID ? null : (
+          <LinearGradient
+            pointerEvents="none"
+            colors={[`${c.grouped}00`, c.grouped]}
+            locations={[0, 0.3]}
+            style={StyleSheet.absoluteFill}
+          />
+        )}
         {org?.deletion ? (
           <Text variant="footnote" tone="muted" style={styles.readOnly}>
             {t("deleting.composer")}
@@ -498,6 +513,8 @@ const styles = StyleSheet.create({
   gap: { height: 20 },
   dock: { position: "absolute", left: 0, right: 0, bottom: 0 },
   box: { paddingHorizontal: 12, paddingTop: 16 },
+  // Material 3's docked bar on Android: 16 at its sides, 12 over its field (and under it, over the navigation bar).
+  docked: { paddingHorizontal: 16, paddingTop: 12 },
   field: {
     flexDirection: "row",
     alignItems: "flex-end",

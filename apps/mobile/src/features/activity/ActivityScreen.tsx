@@ -24,7 +24,7 @@ import { useLocalSearchParams } from "expo-router";
 import type { TFunction } from "i18next";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import Animated, {
   type EntryExitAnimationFunction,
   FadeIn,
@@ -157,7 +157,7 @@ export function ActivityScreen() {
       : []),
   ];
   const filters: HeaderAction = {
-    icon: "list",
+    icon: FILTERS_ICON,
     sf: "line.3.horizontal.decrease",
     label: t("notifications.filters"),
     menu,
@@ -278,6 +278,12 @@ export function ActivityScreen() {
     </LargeTitleScreen>
   );
 }
+
+/**
+ * The filters' button in the bar: Material's filter mark on Android (the bulleted list read as "show as a list"), the
+ * list's own glyph where iOS draws it in a pane (its bar's button is the system's symbol).
+ */
+const FILTERS_ICON = Platform.OS === "android" ? "filter" : "list";
 
 /** Each filter's mark in the bar's menu (the chosen one shows the check instead). */
 const FILTER_ICON: Record<ActivityFilter, { icon: IconName; sf: HeaderMenuItem["sf"] }> = {
