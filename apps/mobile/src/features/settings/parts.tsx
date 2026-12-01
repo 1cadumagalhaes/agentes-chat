@@ -18,7 +18,8 @@ import { LayoutAnimationConfig } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, GroupedList, GroupedRow, type HeaderAction, type IconName, Locked, Text, useToast } from "@/ui";
 import { DRAG_DISMISS, KeyboardBar, TOOLBAR_HEIGHT } from "@/ui/auth/AuthScaffold";
-import { useReadableSide } from "@/ui/pane";
+import { NavBarScrim, useScrolledBar } from "@/ui/navigation";
+import { usePane, useReadableSide } from "@/ui/pane";
 import { useColors, useNow, usePullRefresh } from "../shared/hooks";
 import { showActionSheet } from "../shared/PickerSheet";
 import { PushedLargeTitle } from "../shared/PushedLargeTitle";
@@ -36,14 +37,21 @@ import { useSplitGuard } from "../shared/SplitPanes";
 const COPIED_MS = 1800;
 /** Between a focused field and the keyboard when the page scrolls it into view. */
 const FIELD_CLEARANCE = 24;
+/**
+ * Android 13 and later confirm a copy themselves (what was copied, at the screen's foot): a toast of ours would say it
+ * twice. The row's own "Copiado" stays on every system.
+ */
+const SYSTEM_SAYS_COPIED = Platform.OS === "android" && typeof Platform.Version === "number" && Platform.Version >= 33;
 
 /**
  * A settings screen: the native bar (back, the title, a line under it, a word that saves on the right) over the
- * grouped gray, which scrolls under it. A focused field scrolls clear of the keyboard on both systems (the keyboard
- * library's scroll view: with its provider on, Android no longer resizes the window by itself), and a drag down the
- * page takes the keyboard with it. `largeTitle`: a list of places to go (the workspace's settings, Skills, the audit)
- * takes the pushed lists' large title instead (`PushedLargeTitle`, as Drive and Connectors), with no word in the bar
- * and no form under it. `onRefresh`: a list read from the server is read again on a pull.
+ * grouped gray, which scrolls under it (on Android the bar takes the bars' tone once it does, `useScrolledBar`, and
+ * with nothing docked at the foot the three-button navigation keeps its band, `NavBarScrim`). A focused field scrolls
+ * clear of the keyboard on both systems (the keyboard library's scroll view: with its provider on, Android no longer
+ * resizes the window by itself), and a drag down the page takes the keyboard with it. `largeTitle`: a list of places
+ * to go (the workspace's settings, Skills, the audit) takes the pushed lists' large title instead (`PushedLargeTitle`,
+ * as Drive and Connectors), with no word in the bar and no form under it. `onRefresh`: a list read from the server is
+ * read again on a pull.
  */
 export function SettingsPage(props: SettingsPageProps) {
   return props.largeTitle ? <LargeTitlePage {...props} /> : <CompactPage {...props} />;
@@ -64,7 +72,10 @@ interface SettingsPageProps {
   locked?: boolean;
   /** The workspace is being deleted and this page would change it (`settingsFrozen`): greyed out, as on the web. */
   frozen?: boolean;
-  /** A form of several fields: the system's bar over the keyboard (‹ › between them, Done), the page clear of it. */
+  /**
+   * A form of several fields: on iOS the system's bar over the keyboard (‹ › between them, Done), the page clear of
+   * it; Android has no such bar, its keyboard's action key walks the fields (`NEXT_FIELD`) and closes on the last.
+   */
   toolbar?: boolean;
   /** The page's one main action, docked under it ("Done" at the end of a guide); it rides over the keyboard. */
   bottom?: ReactNode;
@@ -132,6 +143,8 @@ function CompactPage({
   const insets = useSafeAreaInsets();
   const side = useReadableSide();
   const refreshControl = usePageRefresh(onRefresh);
+  // In a pane (ADR 0212) the bar is the pane's: no navigator's bar to tone.
+  const onScroll = useScrolledBar(usePane() === null);
   // The docked action rides over the keyboard (over the system's bar too, with a form's ‹ ›): what it covers there
   // (its height less the home indicator's room, which drops behind the keyboard) is kept clear of a focused field.
   const [dockHeight, setDockHeight] = useState(0);
@@ -162,6 +175,7 @@ function CompactPage({
         keyboardDismissMode={DRAG_DISMISS}
         bottomOffset={bar + FIELD_CLEARANCE}
         extraKeyboardSpace={toolbarRoom}
+        {...(onScroll ? { onScroll } : {})}
         {...(refreshControl ? { refreshControl } : {})}
         // A docked action holds the home indicator's room itself.
         // On a large screen the form keeps to the readable column (ADR 0212).
@@ -182,7 +196,9 @@ function CompactPage({
         >
           <BottomBar bottom={insets.bottom}>{bottom}</BottomBar>
         </KeyboardStickyView>
-      ) : null}
+      ) : (
+        <NavBarScrim color={c.grouped} />
+      )}
       {toolbar ? <KeyboardBar /> : null}
     </View>
   );
@@ -369,7 +385,7 @@ export function TerminalFallback({ command, label }: { command: string | null; l
 
 /**
  * A terminal command (or anything to paste), in mono (it is code), and Copiar under it; `copiedTitle`: the toast
- * ("Comando copiado. Cole no Terminal…" by default).
+ * ("Comando copiado. Cole no Terminal…" by default), which Android 13 and later go without (`SYSTEM_SAYS_COPIED`).
  */
 export function CommandBlock({ command, copiedTitle }: { command: string; copiedTitle?: string }) {
   const { t } = useTranslation();
@@ -396,7 +412,7 @@ export function CommandBlock({ command, copiedTitle }: { command: string; copied
             if (!ok) return;
             successHaptic();
             setCopied(true);
-            toast({ title: copiedTitle ?? t("machines.commandCopied"), icon: "copy" });
+            if (!SYSTEM_SAYS_COPIED) toast({ title: copiedTitle ?? t("machines.commandCopied"), icon: "copy" });
           })
         }
       />

@@ -3,11 +3,13 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { panePillRoom } from "../src/features/chat/pill-room";
 import {
+  MATERIAL_PANE_BAR,
   PANE_BAR_GAP,
   PANE_BAR_HEIGHT,
   PANE_BAR_SIDE,
   PANE_BUTTON,
   PANE_CAPSULE_PAD,
+  paneBarHeight,
   paneCapsuleWidth,
   paneTitleRoom,
 } from "../src/ui/pane-bar";
@@ -37,6 +39,17 @@ describe("a pane's bar (ADR 0212)", () => {
     expect(paneTitleRoom(100, 60)).toBe(0);
   });
 
+  test("on Android it is Material 3's small app bar: 64 tall, buttons 4 from the edges, the title at 16 or 56", () => {
+    expect(paneBarHeight("ios")).toBe(PANE_BAR_HEIGHT);
+    expect(paneBarHeight("android")).toBe(64);
+    const { edge, titleInset, titleGap } = MATERIAL_PANE_BAR;
+    // Nothing at its start: the title at the 16-point keyline. After a 48-point back button: at 56.
+    expect(edge + titleInset).toBe(16);
+    expect(edge + 48 + titleGap).toBe(56);
+    // The last 48-point icon button's 24-point glyph ends 16 from the pane's edge.
+    expect(edge + (48 - 24) / 2).toBe(16);
+  });
+
   test("the conversation's pill in a pane: centred, with no back button, clear of its capsule on both sides", () => {
     // "…" alone, the computer and "…", and those with the agent's tasks counted first.
     expect(panePillRoom(480, 0, 0)).toBe(344);
@@ -54,7 +67,8 @@ describe("a screen in a pane (ADR 0212)", () => {
   const pane = src("ui/pane.tsx");
 
   test("the pane tells the screen its bar's height and its width, and mounts it once it knows the width", () => {
-    expect(pane).toContain("const barHeight = top + PANE_BAR_HEIGHT;");
+    expect(pane).toContain("const barHeight = top + BAR_HEIGHT;");
+    expect(pane).toContain("const BAR_HEIGHT = paneBarHeight(os);");
     expect(pane).toContain("<HeaderHeightContext.Provider value={barHeight}>");
     expect(pane).toContain("(width > 0 ? { width, below, bar } : null)");
     expect(pane).toMatch(/\{value \? \(\s*<PaneContext\.Provider value=\{value\}>/);
@@ -84,22 +98,47 @@ describe("a screen in a pane (ADR 0212)", () => {
       /<PaneBarHost bar=\{bar\} top=\{top\} width=\{width\} over=\{false\} \/>\s*<View style=\{styles\.fill\}>/,
     );
     expect(pane).toContain("<PaneBarHost bar={bar} top={top} width={width} over />");
+    // iOS's bar and Android's (Material 3's small app bar), each the same parts.
+    expect(body(pane, "function PaneBarHost(", "\n}\n")).toContain(
+      "return ANDROID ? <MaterialPaneBar state={state} top={top} /> : <PaneBar state={state} top={top} width={width} />;",
+    );
     const bar = body(pane, "function PaneBar(", "\n}\n");
-    expect(bar.match(/pointerEvents="box-none"/g)?.length).toBe(3);
-    // No back button: the list it was opened from stands beside it.
-    expect(bar).not.toContain('icon="back"');
-    // Its title centred on the pane, clear of the wider end.
+    const material = body(pane, "function MaterialPaneBar(", "\n}\n");
+    for (const [os, drawn] of [
+      ["ios", bar],
+      ["android", material],
+    ] as const) {
+      expect({ os, untouchable: drawn.match(/pointerEvents="box-none"/g)?.length }).toEqual({ os, untouchable: 3 });
+      // No back button: the list it was opened from stands beside it.
+      expect({ os, back: drawn.includes('icon="back"') }).toEqual({ os, back: false });
+    }
+    // iOS: its title centred on the pane, clear of the wider end.
     expect(bar).toContain(
       "const room = paneTitleRoom(width, Math.max(hasStart ? ends.start : 0, hasEnd ? ends.end : 0));",
     );
+    // Android: 64 tall, its title at the start between the two ends in Title Large over its line in Label Medium.
+    expect(material).toContain("{ height: top + MATERIAL_PANE_BAR.height, paddingTop: top },");
+    expect(material).toContain("style={[styles.materialTitle, hasStart ? styles.afterStart : null]}");
+    expect(material).toContain("variant={BAR_TITLE.variant}");
+    expect(material).toContain("style={[BAR_SUBTITLE.style, { color: state.subtitleColor ?? colors.muted }]}");
+    expect(pane).toContain("materialBar: { paddingHorizontal: MATERIAL_PANE_BAR.edge },");
+    expect(pane).toContain("afterStart: { marginLeft: MATERIAL_PANE_BAR.titleGap },");
   });
 
-  test("the bar's buttons are our icon buttons in one capsule on every platform, presses reaching the latest handler", () => {
+  test("the bar's buttons are our icon buttons (a glass capsule on iOS, side by side on Android), presses reaching the latest handler", () => {
     const buttons = body(pane, "function PaneButtons(", "\n}\n");
     expect(buttons).toContain(
       "<IconButton key={b.key} icon={b.icon} label={b.label} disabled={b.disabled} onPress={b.onPress} />",
     );
     expect(buttons).toContain("{lead ? <HeaderSlot slot={lead} /> : null}");
+    const capsule = body(pane, "function PaneCapsule(", "\n}\n");
+    expect(capsule).toContain("if (ANDROID) return <View style={styles.buttons}>{children}</View>;");
+    expect(capsule).toContain("<Glass liquid interactive={false} intensity={40} style={styles.capsule}>");
+    // A clear bar's material on Android: the bars' solid tone, no blur and no hairline.
+    const backdrop = body(pane, "function PaneBackdrop(", "\n}\n");
+    expect(backdrop).toMatch(
+      /if \(ANDROID\)\s*return \(\s*<Animated\.View pointerEvents="none" style=\{\[StyleSheet\.absoluteFill, \{ backgroundColor: colors\.chrome \}, fade\]\} \/>/,
+    );
     const header = body(pane, "export function usePaneHeader(", "\n}\n");
     expect(header).toContain("onPress: () => latest.current.actions?.[i]?.onPress()");
     // The bar changes only when what it shows does; the screen's own views redraw in their slots.
@@ -134,7 +173,7 @@ describe("a screen in a pane (ADR 0212)", () => {
     const drawn = screen.slice(screen.indexOf("function DrawnTitleScreen("));
     expect(drawn).toMatch(/usePaneHeader\(\{\s*title: paneTitle,\s*left,\s*leftActions,\s*actions,\s*over: true,/);
     // Its material comes in with the list, as the title does (the list never reads through a clear bar).
-    expect(drawn).toContain("scroll: { y, from: BAR_TITLE_FROM, to: BAR_TITLE_TO },");
+    expect(drawn).toContain("scroll: { y, from: FOLD.barFrom, to: FOLD.barTo },");
     expect(drawn).toContain("{pane ? null : <Stack.Screen options={options} />}");
   });
 

@@ -37,7 +37,8 @@ describe("the keyboard waits for a tap", () => {
   });
 
   test("Uso's budget field goes away with a drag down the page", () => {
-    expect(src("usage/UsageScreen.tsx")).toContain('keyboardDismissMode="interactive"');
+    // With the finger on iOS, as the drag starts on Android (React Native reads "interactive" as "none" there).
+    expect(src("usage/UsageScreen.tsx")).toContain("keyboardDismissMode={DRAG_DISMISS}");
   });
 });
 
