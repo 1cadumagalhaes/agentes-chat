@@ -1,11 +1,15 @@
+import { useIsFocused } from "expo-router";
 import { memo, useLayoutEffect, useMemo, useState } from "react";
+import { Platform } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DOCK_HERE } from "@/features/dock/here";
 import { DockCounts } from "@/features/dock/SectionBar";
 import { useUnreadConversations, useWaitingCount } from "@/features/shared/queries";
 import { ACCESSORY, SystemTabBar } from "@/features/tabs/SystemTabBar";
-import { ALONG_OVER_TOOLBAR, ALONG_STRIP } from "@/features/work-along/logic";
-import { AlongOverToolbar, AlongStrip, useHasWorkAlong } from "@/features/work-along/WorkAlong";
+import { ALONG_OVER_TOOLBAR } from "@/features/work-along/logic";
+import { AlongOverToolbar, AlongStrip, STRIP_HEIGHT, useHasWorkAlong } from "@/features/work-along/WorkAlong";
 import { TabFoot } from "@/ui/LargeTitleScreen";
+import { useToastAnchor } from "@/ui/Toast";
 import { useWide } from "@/ui/TwoPane";
 
 /**
@@ -38,6 +42,21 @@ const BarSources = memo(function BarSources({ onChange }: { onChange: (bar: BarS
   return null;
 });
 
+/** Material's navigation bar: 80 over the system's navigation inset. */
+const NAVIGATION_BAR = 80;
+
+/**
+ * Android: while the tabs are in view (no screen pushed over them), the snackbar keeps over the navigation bar and the
+ * work strip on it (`foot`). A leaf of its own that draws nothing, rendered only on Android: the layout itself reads no
+ * focus or inset, and iOS's none at all.
+ */
+function TabsToastAnchor({ foot }: { foot: number }) {
+  const insets = useSafeAreaInsets();
+  const focused = useIsFocused();
+  useToastAnchor(focused ? { height: NAVIGATION_BAR + insets.bottom + foot } : null);
+  return null;
+}
+
 /**
  * Conversas (the home), Drive (the workspace's files), Agentes, Caixa (`activity`: the inbox, ADR 0218) and Buscar,
  * the same five in a team's and a personal workspace (ADR 0159), each a stack with a native header, held by the
@@ -53,8 +72,9 @@ const BarSources = memo(function BarSources({ onChange }: { onChange: (bar: BarS
  *   toolbar instead (`SectionBar`): a button for the section in view whose menu lists the others (with those counts)
  *   and Conectores, and the system's search field.
  *
- * The work line goes along: the tab bar's accessory on iOS 26, a strip over the bar elsewhere, a capsule over the
- * toolbar on the iPhone.
+ * The work line goes along: the tab bar's accessory on iOS 26, a strip over the bar elsewhere (Android's 56 tall, a
+ * one-line list item), a capsule over the toolbar on the iPhone. On Android the snackbar keeps over the bar and the
+ * strip (`TabsToastAnchor`).
  */
 export default function TabsLayout() {
   const wide = useWide();
@@ -69,7 +89,7 @@ export default function TabsLayout() {
           ? { node: <AlongOverToolbar />, height: ALONG_OVER_TOOLBAR }
           : ACCESSORY
             ? null
-            : { node: <AlongStrip />, height: ALONG_STRIP },
+            : { node: <AlongStrip />, height: STRIP_HEIGHT },
     [along, docked],
   );
   const counts = useMemo(() => ({ chats: bar.chats, waiting: bar.waiting }), [bar.chats, bar.waiting]);
@@ -77,6 +97,7 @@ export default function TabsLayout() {
     <DockCounts.Provider value={counts}>
       <TabFoot.Provider value={foot}>
         <BarSources onChange={setBar} />
+        {Platform.OS === "android" ? <TabsToastAnchor foot={foot?.height ?? 0} /> : null}
         <SystemTabBar chats={bar.chats} waiting={bar.waiting} along={along && !docked} hidden={docked} />
       </TabFoot.Provider>
     </DockCounts.Provider>

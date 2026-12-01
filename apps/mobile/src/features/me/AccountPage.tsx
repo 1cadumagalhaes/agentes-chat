@@ -8,7 +8,7 @@ import { type SheetDetent, TrueSheet } from "@lodev09/react-native-true-sheet";
 import { useQueryClient } from "@tanstack/react-query";
 import { memo, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FlatList, StyleSheet, TextInput, type TextInputInstance, View } from "react-native";
+import { FlatList, Platform, StyleSheet, TextInput, type TextInputInstance, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { authClient } from "@/lib/auth";
 import { serverUrl } from "@/lib/server";
@@ -34,6 +34,7 @@ import {
 } from "@/ui";
 import { router } from "@/ui/navigation";
 import { sheetColors } from "@/ui/palette";
+import { SHEET_TOP } from "@/ui/Sheet";
 import { ThemeColorsOverride } from "@/ui/theme";
 import { openOwnPage } from "../ai/parts";
 import { SheetHeader } from "../new/parts";
@@ -733,8 +734,14 @@ const ZoneRow = memo(function ZoneRow({
 });
 
 const styles = StyleSheet.create({
-  // The zones sheet's bar and search, on every sheet's side margin, over the list.
-  sheetHead: { paddingHorizontal: SHEET_X, paddingBottom: 8, gap: 4 },
+  // The zones sheet's bar and search, on every sheet's side margin, over the list; on Android under the sheet's handle
+  // band (its bar draws only its row here).
+  sheetHead: {
+    paddingHorizontal: SHEET_X,
+    paddingTop: Platform.OS === "android" ? SHEET_TOP : 0,
+    paddingBottom: 8,
+    gap: 4,
+  },
   // A sheet's body under a pinned header (`useSheetBody(8)`); its gap between blocks is the headers' own room here.
   zoneSheetList: { paddingHorizontal: SHEET_X, paddingTop: 8, paddingBottom: 24 },
   zoneHeadFirst: { paddingBottom: SHEET_GAP },

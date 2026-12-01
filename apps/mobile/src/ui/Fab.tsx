@@ -1,3 +1,4 @@
+import { useIsFocused } from "expo-router";
 import { useContext, useState } from "react";
 import { Pressable, StyleSheet } from "react-native";
 import Animated, {
@@ -9,12 +10,14 @@ import Animated, {
   useAnimatedReaction,
   useScrollOffset,
 } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import { Icon, type IconName } from "./Icon";
 import { TabFoot } from "./LargeTitleScreen";
 import { withAlpha } from "./palette";
 import { rippleOf } from "./ripple";
 import { systemText } from "./Text";
+import { useToastAnchor } from "./Toast";
 import { useTheme } from "./theme";
 import { BAR_TITLE_TO } from "./title-snap";
 import { CHROME_MAX_SCALE, weights } from "./type-scale";
@@ -27,6 +30,8 @@ const GLYPH = 24;
 export const FAB_MARGIN = 16;
 /** The room a list keeps at its end under a FAB: the button with its 16 under and over it, so the last row scrolls clear. */
 export const FAB_ROOM = FAB_MARGIN + FAB_SIZE + FAB_MARGIN;
+/** The tab roots stand over Material's navigation bar: 80 over the system's navigation inset. */
+const NAVIGATION_BAR = 80;
 /** Level3 (FabPrimaryContainerTokens), resting and pressed; a disabled FAB lies flat (MDC's m3_fab_disabled_elevation). */
 const ELEVATION = 6;
 /**
@@ -76,12 +81,16 @@ export interface FabProps {
  * rounded corners and its glyph in the page's color, floating over the list 16 from the screen's end and 16 over its
  * foot: the navigation bar, or the work strip over it (`TabFoot`), rising with the strip as it comes and going back
  * down as it leaves. It presses with Material's ripple and no haptic. A tab root on Android lays out above its
- * navigation bar, so the FAB adds no room of its own for it; its list keeps `FAB_ROOM` at its end. iOS has none: its
- * "+" is the bar's.
+ * navigation bar, so the FAB adds no room of its own for it; its list keeps `FAB_ROOM` at its end. While its screen is
+ * in view the snackbar keeps over it, as Material stacks it over a FAB (a FAB set aside unmounts and takes that back).
+ * iOS has none: its "+" is the bar's.
  */
 export function Fab({ icon, label, onPress, extended = false, scroll, disabled = false }: FabProps) {
   const { colors, reducedMotion } = useTheme();
   const foot = useContext(TabFoot)?.height ?? 0;
+  const insets = useSafeAreaInsets();
+  const focused = useIsFocused();
+  useToastAnchor(focused ? { height: NAVIGATION_BAR + insets.bottom + foot + FAB_MARGIN + FAB_SIZE } : null);
   const open = useOpenAtTop(extended ? scroll : undefined);
   const labelled = extended && open;
   const ink = disabled ? withAlpha(colors.ink, DISABLED_INK) : colors.bg;

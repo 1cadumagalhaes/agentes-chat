@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { appColors } from "../src/ui/palette";
 
 const src = (path: string) => readFileSync(join(import.meta.dir, "../src", path), "utf8");
+/** The text with every run of whitespace as one space (lines the formatter may wrap). */
+const flat = (text: string) => text.replace(/\s+/g, " ");
 /** A piece of a file, from where `start` is to where `end` is after it. */
 const between = (source: string, start: string, end: string) => {
   const from = source.indexOf(start);
@@ -32,7 +34,7 @@ describe("Android's toast is Material 3's snackbar", () => {
   const layer = between(toast, "function SnackbarLayer(", "\n/**");
 
   test("at the bottom: over what sits there (the safe area's bottom by default) and over the keyboard as it moves", () => {
-    expect(layer).toContain("const anchor = useSyncExternalStore(onAnchors, latestAnchor);");
+    expect(layer).toContain("const anchor = useSyncExternalStore(onAnchors, topAnchor);");
     expect(layer).toContain("const under = anchor?.height ?? navigation;");
     // keyboard-controller's own value (negative while up, without the navigation bar), read without its hooks' change
     // of the window's keyboard mode.
@@ -46,15 +48,28 @@ describe("Android's toast is Material 3's snackbar", () => {
     expect(layer).toMatch(/<GestureHandlerRootView pointerEvents="box-none" style=\{styles\.snackRoot\}>/);
   });
 
-  test("the bottom's chrome publishes itself; the latest one published wins and each takes its own back", () => {
+  test("the bottom's chrome publishes itself; the tallest one published wins and each takes its own back", () => {
     const anchor = between(toast, "export function useToastAnchor(", "\n}\n");
     expect(anchor).toContain("if (!ANDROID || height === undefined) return;");
     expect(anchor).toContain("anchors.push(entry);");
     expect(anchor).toMatch(
       /return \(\) => \{\s*const at = anchors\.indexOf\(entry\);\s*if \(at >= 0\) anchors\.splice\(at, 1\);/,
     );
-    expect(toast).toContain("const latestAnchor = () => anchors[anchors.length - 1]?.anchor ?? null;");
+    // What stands highest, whatever order the effects ran in (a tab root's FAB over the navigation bar): the stored
+    // object itself, so the snapshot stays the same until an anchor comes or goes.
+    expect(flat(toast)).toContain(
+      "const topAnchor = () => anchors.reduce<ToastAnchor | null>((top, e) => (top === null || e.anchor.height > top.height ? e.anchor : top), null);",
+    );
+    expect(toast).not.toContain("latestAnchor");
     expect(toast).toMatch(/export interface ToastAnchor \{\s*height: number;\s*ridesKeyboard\?: boolean;\s*\}/);
+  });
+
+  test("a docked bar is published only while its screen is in view, from the window's bottom (a pane's foot under it)", () => {
+    const leaf = between(toast, "export function ToastAnchorInView(", "\n}\n");
+    expect(leaf).toContain("const inView = useIsFocused();");
+    expect(leaf).toContain("const below = usePane()?.below ?? 0;");
+    expect(leaf).toContain("useToastAnchor(inView && height > 0 ? { height: height + below, ridesKeyboard } : null);");
+    expect(leaf).toContain("return null;");
   });
 
   test("its shape and words are SnackbarTokens': inverse surface, 4 at the corners, 48 for a line, Level3, 600 at most", () => {

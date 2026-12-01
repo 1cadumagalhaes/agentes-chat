@@ -135,11 +135,6 @@ export function CoverBarBackdrop({
   from: number;
   to: number;
   height: number;
-  /**
-   * @deprecated Unused: Android's band is the bars' tone, not the page's. Kept until the last screen that hands it
-   * over drops it.
-   */
-  tone?: string;
 }) {
   const { colors } = useTheme();
   const fade = useScrollFade(y, from, to, true);
