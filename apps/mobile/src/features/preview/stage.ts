@@ -6,4 +6,15 @@ interface Scrolls {
   scrollToEnd(options?: { animated?: boolean }): void;
 }
 
-export const stage: { scroll: { current: Scrolls | null } | null; v: string } = { scroll: null, v: "" };
+/** The search in the bar at a tab root's foot, as the preview drives it. */
+interface Search {
+  focus(): void;
+  type(text: string): void;
+  cancel(): void;
+}
+
+export const stage: { scroll: { current: Scrolls | null } | null; v: string; search: Search | null } = {
+  scroll: null,
+  v: "",
+  search: null,
+};

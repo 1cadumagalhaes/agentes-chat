@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Dock, type DockRemote } from "@/features/dock/Dock";
 import { Dock208 } from "@/features/dock/Dock208";
 import { dockRoom } from "@/features/dock/logic";
+import { DockBase, DockCounts } from "@/features/dock/SectionBar";
 import { stage } from "@/features/preview/stage";
 import { searchField } from "@/features/search/field";
 import { SystemTabBar } from "@/features/tabs/SystemTabBar";
@@ -24,6 +25,9 @@ const SYSTEM = [
   { name: "activity", label: "Caixa", sf: "tray", on: "tray.fill" },
   { name: "search", label: "Buscar", sf: "magnifyingglass", on: "magnifyingglass" },
 ] as const;
+
+/** The counts the toolbar's menu says, in the preview. */
+const TOOLBAR_COUNTS = { chats: 3, waiting: 2 };
 
 /** One moment of a scripted walk: what is done to the bar, and how long it is left to rest before the next. */
 interface Step {
@@ -110,6 +114,21 @@ const TOURS: Record<string, { slow?: number; steps: Step[] }> = {
       { name: "done", ms: 0 },
     ],
   },
+  // The bar on the system's toolbar (`v=toolbar`): each section, then the search typed in and left.
+  toolbar: {
+    steps: [
+      { name: "tb-chats", ms: 3600 },
+      { name: "tb-drive", ms: 3600, run: () => router.navigate("/preview/drive" as never) },
+      { name: "tb-agents", ms: 3600, run: () => router.navigate("/preview/agents" as never) },
+      { name: "tb-end", ms: 3200, run: () => undefined },
+      { name: "tb-chats-again", ms: 3600, run: () => router.navigate("/preview" as never) },
+      { name: "tb-search", ms: 4200, run: () => stage.search?.focus() },
+      { name: "tb-typed", ms: 4200, run: () => stage.search?.type("relatório de vendas") },
+      { name: "tb-left", ms: 3600, run: () => stage.search?.cancel() },
+      { name: "tb-chats-end", ms: 3600, run: () => stage.scroll?.current?.scrollToEnd({ animated: false }) },
+      { name: "done", ms: 0 },
+    ],
+  },
   // The strip opening and closing, ten times slower, in frames.
   morph: {
     slow: 10,
@@ -180,6 +199,24 @@ function Preview() {
     };
   }, [tour]);
 
+  // The bar on the system's bottom toolbar at each root's foot, the system's tabs holding them with their bar hidden.
+  if (asked?.v === "toolbar")
+    return (
+      <DockCounts.Provider value={TOOLBAR_COUNTS}>
+        <DockBase.Provider value="/preview">
+          <NativeTabs hidden backgroundColor={colors.bg}>
+            {TABS.map((name) => (
+              <NativeTabs.Trigger key={name} name={name} contentStyle={content} />
+            ))}
+          </NativeTabs>
+          <View pointerEvents="none" style={[styles.note, { top: safe.top + 2 }]}>
+            <RNText allowFontScaling={false} style={styles.words}>
+              toolbar · {step}
+            </RNText>
+          </View>
+        </DockBase.Provider>
+      </DockCounts.Provider>
+    );
   // The app's own system tab bar (Material's navigation bar on Android), with counts of its own.
   if (asked?.v === "app")
     return (
