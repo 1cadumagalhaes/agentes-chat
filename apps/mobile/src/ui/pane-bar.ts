@@ -1,3 +1,5 @@
+import type { OS } from "./type-scale";
+
 /**
  * The bar a pane draws for the screen in it (ADR 0212), in numbers: pure, so the pane (`pane.tsx`), the
  * conversation's pill (`panePillRoom`) and the tests share them.
@@ -13,6 +15,16 @@ export const PANE_BAR_GAP = 8;
 export const PANE_BUTTON = 40;
 /** The capsule's padding around its buttons: 44 points tall, as the system's bar buttons are. */
 export const PANE_CAPSULE_PAD = 2;
+
+/**
+ * Android's pane bar is Material 3's small app bar: 64 tall; its icon buttons, side by side, 4 from the pane's edges
+ * (`edge`); its title at the start, 16 from the edge with nothing before it (`titleInset` past the edge) and 4 past a
+ * button at its start (`titleGap`, the room Material keeps around the title), so 56 after a back button.
+ */
+export const MATERIAL_PANE_BAR = { height: 64, edge: 4, titleInset: 12, titleGap: 4 } as const;
+
+/** The pane bar's height under the pane's top inset on `os`. */
+export const paneBarHeight = (os: OS): number => (os === "android" ? MATERIAL_PANE_BAR.height : PANE_BAR_HEIGHT);
 
 /** The capsule holding `buttons` icon buttons after `lead` points of the screen's own views; 0 when it holds nothing. */
 export function paneCapsuleWidth(buttons: number, lead: number): number {

@@ -11,20 +11,28 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { type LayoutChangeEvent, Platform, StyleSheet, useWindowDimensions, View } from "react-native";
+import { type LayoutChangeEvent, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { type SharedValue } from "react-native-reanimated";
 import { SafeAreaProvider, useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "./Button";
-import { useScrollFade } from "./cover";
+import { BAR_SUBTITLE, BAR_TITLE, useScrollFade } from "./cover";
 import { Glass } from "./Glass";
 import type { HeaderAction } from "./headerActions";
-import { IconButton, usePlateEdge } from "./IconButton";
+import { IconButton } from "./IconButton";
 import type { IconName } from "./icons.data";
 import { HeaderSlot, type HeaderSlotStore, useHeaderSlot } from "./navigation";
 import { withAlpha } from "./palette";
-import { PANE_BAR_HEIGHT, PANE_BAR_SIDE, PANE_BUTTON, PANE_CAPSULE_PAD, paneTitleRoom } from "./pane-bar";
+import {
+  MATERIAL_PANE_BAR,
+  PANE_BAR_HEIGHT,
+  PANE_BAR_SIDE,
+  PANE_BUTTON,
+  PANE_CAPSULE_PAD,
+  paneBarHeight,
+  paneTitleRoom,
+} from "./pane-bar";
 import { readableSide } from "./readable";
-import { Text } from "./Text";
+import { os, Text } from "./Text";
 import { useTheme } from "./theme";
 
 /**
@@ -55,11 +63,11 @@ export interface PaneHeaderSpec {
   leftActions?: HeaderAction[] | undefined;
   /** A view at the bar's end, in place of `actions`. */
   right?: ReactNode;
-  /** The screen's own view first among `actions`, in their capsule (a count beside a mark). */
+  /** The screen's own view first among `actions`, in their group (a count beside a mark). */
   lead?: ReactNode;
   /**
-   * Buttons at the bar's end, our icon buttons in one capsule on every platform (as Android's bar draws them): a
-   * `menu` calls `onPress`, which lists the same choices in the app's sheet.
+   * Buttons at the bar's end, our icon buttons on every platform (in one glass capsule on iOS, side by side on
+   * Android's app bar): a `menu` calls `onPress`, which lists the same choices in the app's sheet.
    */
   actions?: HeaderAction[] | undefined;
   /** A word at the bar's end that saves, our small primary button. */
@@ -220,7 +228,7 @@ export function Pane({
     [windowHeight],
   );
   const value = useMemo<PaneValue | null>(() => (width > 0 ? { width, below, bar } : null), [width, below, bar]);
-  const barHeight = top + PANE_BAR_HEIGHT;
+  const barHeight = top + BAR_HEIGHT;
   return (
     <View ref={ref} style={styles.fill} onLayout={onLayout} testID={testID}>
       {value ? (
@@ -242,7 +250,7 @@ export function Pane({
 function PaneBarHost({ bar, top, width, over }: { bar: PaneBarStore; top: number; width: number; over: boolean }) {
   const state = useSyncExternalStore(bar.subscribe, bar.get, bar.get);
   if (!state || state.over !== over) return null;
-  return <PaneBar state={state} top={top} width={width} />;
+  return ANDROID ? <MaterialPaneBar state={state} top={top} /> : <PaneBar state={state} top={top} width={width} />;
 }
 
 type Described = Pick<BarButton, "key" | "icon" | "label" | "disabled">;
@@ -327,11 +335,16 @@ export function usePaneHeader(spec: PaneHeaderSpec) {
 /**
  * A clear pane bar's material, coming in with its list's scroll: a blur, the page's tone over it and a hairline at its
  * foot, so the list passing under the title and the buttons never reads through them (the system's bar does this by
- * itself outside a pane).
+ * itself outside a pane). On Android Material 3's scrolled app bar instead: the bars' solid tone (`colors.chrome`), no
+ * divider.
  */
 function PaneBackdrop({ scroll, tone }: { scroll: PaneScroll; tone: string }) {
   const { colors } = useTheme();
   const fade = useScrollFade(scroll.y, scroll.from, scroll.to, true);
+  if (ANDROID)
+    return (
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.chrome }, fade]} />
+    );
   return (
     <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, fade]}>
       <Glass intensity={80} style={StyleSheet.absoluteFill} />
@@ -345,9 +358,9 @@ function PaneBackdrop({ scroll, tone }: { scroll: PaneScroll; tone: string }) {
 const BACKDROP_TONE = 0.6;
 
 /**
- * The pane's bar: its title (words, or the screen's view) and line centred on the pane, our icon buttons in a capsule
- * at its end (glass on iOS, Android's opaque plate) and whatever the screen puts at its start; no back button. Its
- * empty parts let touches through to the screen under a clear bar.
+ * The pane's bar on iOS: its title (words, or the screen's view) and line centred on the pane, our icon buttons in a
+ * glass capsule at its end and whatever the screen puts at its start; no back button. Its empty parts let touches
+ * through to the screen under a clear bar.
  */
 function PaneBar({ state, top, width }: { state: PaneBarState; top: number; width: number }) {
   const { colors } = useTheme();
@@ -418,6 +431,84 @@ function PaneBar({ state, top, width }: { state: PaneBarState; top: number; widt
   );
 }
 
+/**
+ * The pane's bar on Android: Material 3's small app bar (`MATERIAL_PANE_BAR`), 64 tall. Whatever the screen puts at
+ * its start (a back button 4 from the edge, a view of its own at the 16-point keyline), then its title at the start,
+ * in Title Large over its line in Label Medium (16 from the edge, 56 after a back button), then its icon buttons side
+ * by side with no container, the last 4 from the edge, and the word that saves after them, its end where the glyphs'
+ * is. Clear over the screen it takes the bars' tone as the list scrolls under it (`PaneBackdrop`); above the screen it
+ * is the screen's tone. Its empty parts let touches through to the screen under a clear bar.
+ */
+function MaterialPaneBar({ state, top }: { state: PaneBarState; top: number }) {
+  const { colors } = useTheme();
+  const hasStart = state.left !== null || state.leftActions.length > 0;
+  const hasEnd = state.right !== null || state.lead !== null || state.actions.length > 0 || state.word !== null;
+  return (
+    <View
+      pointerEvents="box-none"
+      style={[
+        styles.materialBar,
+        { height: top + MATERIAL_PANE_BAR.height, paddingTop: top },
+        state.over ? styles.over : { backgroundColor: state.tone ?? colors.bg },
+      ]}
+    >
+      {state.over && state.scroll ? <PaneBackdrop scroll={state.scroll} tone={state.tone ?? colors.bg} /> : null}
+      <View pointerEvents="box-none" style={styles.row}>
+        {hasStart ? (
+          <View style={styles.end}>
+            {state.left ? (
+              <View style={styles.materialLead}>
+                <HeaderSlot slot={state.left} />
+              </View>
+            ) : null}
+            {state.leftActions.length > 0 ? <PaneButtons buttons={state.leftActions} /> : null}
+          </View>
+        ) : null}
+        <View pointerEvents="box-none" style={[styles.materialTitle, hasStart ? styles.afterStart : null]}>
+          {state.title ? (
+            <HeaderSlot slot={state.title} />
+          ) : state.text ? (
+            <Text variant={BAR_TITLE.variant} numberOfLines={1} accessibilityRole="header" style={BAR_TITLE.style}>
+              {state.text}
+            </Text>
+          ) : null}
+          {state.subtitle ? (
+            <Text
+              variant={BAR_SUBTITLE.variant}
+              numberOfLines={1}
+              style={[BAR_SUBTITLE.style, { color: state.subtitleColor ?? colors.muted }]}
+            >
+              {state.subtitle}
+            </Text>
+          ) : null}
+        </View>
+        {hasEnd ? (
+          <View style={styles.end}>
+            {state.right ? (
+              <PaneCapsule>
+                <HeaderSlot slot={state.right} />
+              </PaneCapsule>
+            ) : state.lead || state.actions.length > 0 ? (
+              <PaneButtons buttons={state.actions} lead={state.lead} />
+            ) : null}
+            {state.word ? (
+              <View style={styles.materialWord}>
+                <Button
+                  size="sm"
+                  variant="primary"
+                  label={state.word.label}
+                  disabled={state.word.disabled}
+                  onPress={state.word.onPress}
+                />
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
 /** The bar's buttons in one capsule, the screen's own view first (`lead`). */
 function PaneButtons({ buttons, lead = null }: { buttons: BarButton[]; lead?: HeaderSlotStore | null }) {
   return (
@@ -430,22 +521,42 @@ function PaneButtons({ buttons, lead = null }: { buttons: BarButton[]; lead?: He
   );
 }
 
-/** One capsule around a bar's buttons, as the system groups them: glass on iOS, the opaque plate on Android. */
+/**
+ * One capsule around a bar's buttons, as the system groups them, on iOS: glass. Android's app bar has no container
+ * around its icon buttons: they stand side by side on the bar.
+ */
 function PaneCapsule({ children }: { children: ReactNode }) {
-  const { colors } = useTheme();
-  const edge = usePlateEdge();
-  if (Platform.OS === "ios")
-    return (
-      <Glass liquid interactive={false} intensity={40} style={styles.capsule}>
-        {children}
-      </Glass>
-    );
-  return <View style={[styles.capsule, { backgroundColor: colors.glassSolid }, edge]}>{children}</View>;
+  if (ANDROID) return <View style={styles.buttons}>{children}</View>;
+  return (
+    <Glass liquid interactive={false} intensity={40} style={styles.capsule}>
+      {children}
+    </Glass>
+  );
 }
+
+const ANDROID = os === "android";
+/** The pane bar's height under the pane's top inset on this system. */
+const BAR_HEIGHT = paneBarHeight(os);
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   bar: { paddingHorizontal: PANE_BAR_SIDE },
+  materialBar: { paddingHorizontal: MATERIAL_PANE_BAR.edge },
+  // The title takes the room between the two ends, at the start (Material 3's small app bar), Material's room around it.
+  materialTitle: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: "flex-start",
+    marginLeft: MATERIAL_PANE_BAR.titleInset,
+    marginRight: MATERIAL_PANE_BAR.titleGap,
+  },
+  afterStart: { marginLeft: MATERIAL_PANE_BAR.titleGap },
+  // A view of the screen's own at the start (the workspace's mark) at the 16-point keyline, as the native bar's start
+  // views stand; a button's 48 points already hold its glyph there.
+  materialLead: { marginLeft: MATERIAL_PANE_BAR.titleInset },
+  // The word ends where a last icon's glyph would: 12 past the bar's 4, 16 from the pane's edge.
+  materialWord: { marginRight: 12 },
+  buttons: { flexDirection: "row", alignItems: "center" },
   over: { position: "absolute", top: 0, left: 0, right: 0 },
   hairline: { position: "absolute", left: 0, right: 0, bottom: 0, height: StyleSheet.hairlineWidth },
   row: { flex: 1, flexDirection: "row", alignItems: "center" },

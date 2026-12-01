@@ -2,7 +2,8 @@ import { type NativeStackNavigationOptions, Stack, useIsFocused } from "expo-rou
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { createContext, type ReactNode, useCallback, useContext, useMemo } from "react";
 import { Platform, RefreshControl, type ScrollEvent, ScrollView, StyleSheet, View } from "react-native";
-import Animated, { type AnimatedRef } from "react-native-reanimated";
+import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
+import Animated, { type AnimatedRef, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LivePause, useStillWhileScrolling } from "@/agent/live";
 import { CoverBarBackdrop, CoverParallax, FadingHeaderTitle } from "./cover";
@@ -13,9 +14,9 @@ import { PULL_TINT, PullOrbit } from "./PullOrbit";
 import { ReadableColumn, usePane, usePaneHeader } from "./pane";
 import { SCREEN_X } from "./rhythm";
 import { SearchSlot } from "./searchSlot";
-import { Text } from "./Text";
+import { os, Text } from "./Text";
 import { useTheme } from "./theme";
-import { BAR_TITLE_FROM, BAR_TITLE_TO } from "./title-snap";
+import { titleFold } from "./title-snap";
 
 /**
  * What the tab roots keep at their foot, over the tab bar (the work-along strip where the bar has no accessory): what
@@ -227,8 +228,9 @@ function SystemTitleScreen({
 /**
  * The large title in Funnel Display drawn as part of the content: it scrolls away with it, the bar's own title fades
  * in as it goes (like Mail's) and a scroll never rests with the title half gone (`useLargeTitleScroll`). The bar is
- * clear over the large title and turns into the system glass (iOS 26 scroll edge; a blur before; on Android a fade
- * into the screen's color under the floating buttons) once content passes under it.
+ * clear over the large title and turns into the system glass (iOS 26 scroll edge; a blur before; on Android the bars'
+ * solid tone, Material 3's scrolled app bar) once content passes under it. On Android the list keeps room for the
+ * keyboard at its end (`KeyboardRoom`), so what a search finds stays within reach while it is typed.
  */
 function DrawnTitleScreen({
   title,
@@ -280,7 +282,7 @@ function DrawnTitleScreen({
       // in as the large one leaves.
       headerTitle: collapsed
         ? title
-        : () => <FadingHeaderTitle y={y} from={BAR_TITLE_FROM} to={BAR_TITLE_TO} text={title} />,
+        : () => <FadingHeaderTitle y={y} from={FOLD.barFrom} to={FOLD.barTo} text={title} />,
     }),
     [actionOptions, title, y, collapsed],
   );
@@ -288,7 +290,7 @@ function DrawnTitleScreen({
   // start, the buttons at its end. Outside one this sets nothing.
   const pane = usePane();
   const paneTitle = useMemo(
-    () => (collapsed ? title : <FadingHeaderTitle y={y} from={BAR_TITLE_FROM} to={BAR_TITLE_TO} text={title} />),
+    () => (collapsed ? title : <FadingHeaderTitle y={y} from={FOLD.barFrom} to={FOLD.barTo} text={title} />),
     [collapsed, title, y],
   );
   usePaneHeader({
@@ -298,7 +300,7 @@ function DrawnTitleScreen({
     actions,
     over: true,
     // Its material comes in as its title does, as the system's bar outside a pane.
-    scroll: { y, from: BAR_TITLE_FROM, to: BAR_TITLE_TO },
+    scroll: { y, from: FOLD.barFrom, to: FOLD.barTo },
   });
   return (
     <View style={[styles.screen, { backgroundColor: grouped ? colors.grouped : colors.bg }]}>
@@ -354,6 +356,7 @@ function DrawnTitleScreen({
             {below}
           </View>
           <ReadableColumn>{children}</ReadableColumn>
+          {IOS ? null : <KeyboardRoom />}
           {pull ? (
             // On iOS the content starts under the bar's inset: the gap opens above that.
             <View pointerEvents="none" style={[styles.pullMark, { top: -PULL_MARK - (IOS ? headerHeight : 0) }]}>
@@ -363,15 +366,33 @@ function DrawnTitleScreen({
         </Animated.ScrollView>
       </LivePause>
       {pastEnd?.(scroll.ref)}
-      <CoverBarBackdrop y={y} from={0} to={12} height={headerHeight} tone={grouped ? colors.grouped : colors.bg} />
+      <CoverBarBackdrop y={y} from={0} to={12} height={headerHeight} />
       {searching ? null : foot?.node}
     </View>
   );
 }
 
+/**
+ * Android: room at the list's end for the keyboard while it is up. The window doesn't shrink for it (the keyboard
+ * library keeps the app edge to edge) and it rises over the tab bar, so without this the results under its top edge
+ * stayed out of reach until a drag put it away. As tall as the keyboard stands over the list's foot, the navigation bar
+ * and the system's navigation under it, following the keyboard as it moves.
+ */
+function KeyboardRoom() {
+  const { height } = useReanimatedKeyboardAnimation();
+  const { bottom } = useSafeAreaInsets();
+  const under = NAV_BAR + bottom;
+  const room = useAnimatedStyle(() => ({ height: Math.max(0, -height.value - under) }));
+  return <Animated.View style={room} />;
+}
+
 const IOS = Platform.OS === "ios";
+/** How the large title folds into the bar on this system. */
+const FOLD = titleFold(os);
 /** Room for the system tab bar over the list's end (iOS; the floating bar and its margin), so the last row clears it. */
 const TAB_BAR = 76;
+/** Android's navigation bar under a tab's root: Material Components' bottom navigation, 80 over the system's inset. */
+const NAV_BAR = 80;
 
 /** The pull-down's gap, where the orbit sits (the system's wheel takes about as much). */
 const PULL_MARK = 56;
