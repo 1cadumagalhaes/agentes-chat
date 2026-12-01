@@ -102,7 +102,7 @@ export function ApprovalRead({
         )}
       </p>
       {pending && glance.warning && (
-        <p className="rq__warning rqp__warning" data-tone={glance.warning.tone}>
+        <p className="rq__warning rqp__warning ac-iconline" data-tone={glance.warning.tone}>
           <Icon name={glance.warning.icon} size={14} />
           <span>{glance.warning.text}</span>
         </p>
@@ -152,7 +152,9 @@ export function ApprovalRead({
               ) : (
                 <div className="rqp__acts">
                   <ApproveButton approval={approval} />
-                  <Button onClick={() => setRefusing(true)}>{t("approval.refuse")}</Button>
+                  <Button size="sm" onClick={() => setRefusing(true)}>
+                    {t("approval.refuse")}
+                  </Button>
                   <ApproveAlways approval={approval} agent={agent} />
                 </div>
               )}

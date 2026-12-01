@@ -356,7 +356,8 @@ export function RequestCard({
         </div>
       )}
       {heading && (
-        <div className="rq__heading">
+        // The mark on the title's first line, however many lines the title and its place take (the kit's icon line).
+        <div className="rq__heading ac-iconline">
           <span className="rq__heading-tile">{heading.logo}</span>
           <span className="rq__heading-words">
             <b>{heading.title}</b>
@@ -366,7 +367,7 @@ export function RequestCard({
       )}
       {lead != null && lead !== "" && <p className={heading ? "rq__why" : "rq__lead"}>{inlineWords(lead, "rq")}</p>}
       {warning && (
-        <p className="rq__warning" data-tone={warning.tone}>
+        <p className="rq__warning ac-iconline" data-tone={warning.tone}>
           <Icon name={warning.icon} size={14} />
           <span>{warning.text}</span>
         </p>

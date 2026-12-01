@@ -86,49 +86,50 @@
  * with its object, where it acts), the agent's why under it (three lines at most), the one warning when there is one,
  * then what will change, edge to edge, before the footer.
  */
+/* Its mark loose at 22px on the title's first line (`.ac-iconline`): a plate beside two or three lines would own a
+   column while the words are squeezed. */
 .rq__heading {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  gap: 10px;
   margin-top: 8px;
+  /* The title's own line, so the mark centres on its first line. */
+  font-size: 16px;
+  line-height: 22px;
 }
 .rq__heading-tile {
-  flex: none;
-  width: 36px;
-  height: 36px;
+  width: 22px;
+  height: 22px;
   display: grid;
   place-items: center;
-  border-radius: 10px;
-  background: var(--plate);
   color: var(--ink);
 }
-/* The mark loose on the tile: the tile is its plate. */
 .rq__heading-tile .ap-conn-mark,
 .rq__heading-tile .ap-conn-mark .ap-conn__own {
   background: none;
   box-shadow: none;
 }
-.rq__heading-tile :is(.connector-icon, .ap-conn__own) {
-  width: 20px;
-  height: 20px;
+/* Over the approvals page's own size for the mark, whichever sheet loads first. */
+.rq__heading-tile .ap-conn-mark :is(.connector-icon, .ap-conn__own) {
+  width: 22px;
+  height: 22px;
 }
 .rq__heading-words {
   min-width: 0;
   display: flex;
   flex-direction: column;
 }
+/* A word breaks only when it can't fit a line of its own (a long address), never to squeeze the box. */
 .rq__heading-words b {
   font-size: 16px;
   line-height: 22px;
   font-weight: 600;
   color: var(--ink);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .rq__heading-words span {
   font-size: 13px;
   line-height: 18px;
   color: var(--muted);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .rq__why {
   margin: 12px 0 0;
@@ -142,9 +143,8 @@
   -webkit-line-clamp: 3;
   overflow: hidden;
 }
+/* An icon line (`.ac-iconline`): the icon stays on the first line's capitals when the words wrap. */
 .rq__warning {
-  display: flex;
-  align-items: center;
   gap: 6px;
   margin: 8px 0 0;
   font-size: 13px;
@@ -1134,7 +1134,8 @@ html:not([data-pointer]) .rh-intro__preset:focus-visible {
   background: none;
   box-shadow: none;
 }
-.rqp__logo :is(.connector-icon, .ap-conn__own) {
+/* Over the approvals page's own size for the mark, whichever sheet loads first. */
+.rqp__logo .ap-conn-mark :is(.connector-icon, .ap-conn__own) {
   width: 18px;
   height: 18px;
 }
@@ -1228,8 +1229,8 @@ html:not([data-pointer]) .rh-intro__preset:focus-visible {
   font-size: 13px;
   color: var(--muted);
 }
+/* When, right after how it ended: never pushed to the line's far end. */
 .rqp__outcome time {
-  margin-left: auto;
   font-size: 13px;
   color: var(--faint);
 }
