@@ -12,6 +12,7 @@ import { useScrollUnderPushedOptions } from "./navigation";
 import { PULL_TINT, PullOrbit } from "./PullOrbit";
 import { ReadableColumn, usePane, usePaneHeader } from "./pane";
 import { SCREEN_X } from "./rhythm";
+import { SearchSlot } from "./searchSlot";
 import { Text } from "./Text";
 import { useTheme } from "./theme";
 import { BAR_TITLE_FROM, BAR_TITLE_TO } from "./title-snap";
@@ -89,7 +90,23 @@ export interface LargeTitleScreenProps {
  */
 export function LargeTitleScreen(own: LargeTitleScreenProps) {
   // A pane has no navigation bar to hold the system's large title (ADR 0212): there it is always drawn.
-  const props = usePane() ? { ...own, drawnTitle: true } : own;
+  const pane = usePane();
+  // A search on at a tab root's foot (`SearchSlot`) answers here, in place of the content.
+  const slot = useContext(SearchSlot);
+  const base = pane ? { ...own, drawnTitle: true } : own;
+  const props: LargeTitleScreenProps & { searching?: boolean } = slot?.active
+    ? {
+        ...base,
+        children: slot.body,
+        collapsed: true,
+        searching: true,
+        subtitle: undefined,
+        below: undefined,
+        backdrop: undefined,
+        pastEnd: undefined,
+        pull: undefined,
+      }
+    : base;
   return IOS && !props.drawnTitle ? <SystemTitleScreen {...props} /> : <DrawnTitleScreen {...props} />;
 }
 
@@ -154,7 +171,8 @@ function SystemTitleScreen({
   onScrollEnd,
   grouped = false,
   collapsed = false,
-}: LargeTitleScreenProps) {
+  searching = false,
+}: LargeTitleScreenProps & { searching?: boolean }) {
   const { colors } = useTheme();
   const focused = useIsFocused();
   const foot = useContext(TabFoot);
@@ -201,7 +219,7 @@ function SystemTitleScreen({
           <ReadableColumn>{children}</ReadableColumn>
         </ScrollView>
       </LivePause>
-      {foot?.node}
+      {searching ? null : foot?.node}
     </>
   );
 }
@@ -228,7 +246,8 @@ function DrawnTitleScreen({
   grouped = false,
   collapsed = false,
   pastEnd,
-}: LargeTitleScreenProps) {
+  searching = false,
+}: LargeTitleScreenProps & { searching?: boolean }) {
   const { colors } = useTheme();
   const focused = useIsFocused();
   const headerHeight = useHeaderHeight();
@@ -345,7 +364,7 @@ function DrawnTitleScreen({
       </LivePause>
       {pastEnd?.(scroll.ref)}
       <CoverBarBackdrop y={y} from={0} to={12} height={headerHeight} tone={grouped ? colors.grouped : colors.bg} />
-      {foot?.node}
+      {searching ? null : foot?.node}
     </View>
   );
 }

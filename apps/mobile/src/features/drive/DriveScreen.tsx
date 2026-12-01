@@ -1,7 +1,7 @@
 import { type Artifact, isLiveFileKind, LIVE_PRESENCE_BATCH, useArtifacts, useLivePresence } from "@agenteschat/client";
 import { folderChildren, folderTrail } from "@agenteschat/client/lib/drive";
 import { can } from "@agenteschat/client/lib/permissions";
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useContext, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut, LayoutAnimationConfig } from "react-native-reanimated";
@@ -20,6 +20,7 @@ import {
   SkeletonList,
   useReducedMotion,
 } from "@/ui";
+import { SearchSlot } from "@/ui/searchSlot";
 import { noteCardsScrolled } from "../files/pdf-preview";
 import { LIVE_ICON, LIVE_KINDS_MADE, LIVE_SF } from "../live-files/routes";
 import { useCreateLive } from "../live-files/shared/useCreateLive";
@@ -191,18 +192,22 @@ function DriveBody({ highlightId = null, folderId = null }: { highlightId?: stri
         onPress: () => chooseAction(t("live.kinds.newMenu"), newItems, t("mobile.common.cancel")),
       }
     : null;
+  const toolbarSearch = useContext(SearchSlot) !== null;
   const content = (
     <>
       {here ? <FolderPath trail={trail} /> : null}
-      <View style={styles.search}>
-        <SearchField
-          value={q}
-          onChangeText={setQ}
-          placeholder={t("mobile.drive.search")}
-          accessibilityLabel={t("mobile.drive.search")}
-          returnKeyType="search"
-        />
-      </View>
+      {/* At the root on the iPhone's toolbar its search field is the toolbar's (`SearchSlot`): no second field here. */}
+      {toolbarSearch ? null : (
+        <View style={styles.search}>
+          <SearchField
+            value={q}
+            onChangeText={setQ}
+            placeholder={t("mobile.drive.search")}
+            accessibilityLabel={t("mobile.drive.search")}
+            returnKeyType="search"
+          />
+        </View>
+      )}
       <Filters
         items={DRIVE_TYPES.map((k) => ({ key: k, label: t(`mobile.drive.type.${k}`) }))}
         value={type}

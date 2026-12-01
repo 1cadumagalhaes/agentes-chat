@@ -1,12 +1,11 @@
 import { ChatsScreen } from "@/features/chats/ChatsScreen";
-import { SectionBar } from "@/features/dock/SectionBar";
+import { SectionRoot } from "@/features/dock/SectionBar";
 
 /** Conversas (the home: `/`). */
 export default function ChatsTab() {
   return (
-    <>
+    <SectionRoot section="chats">
       <ChatsScreen />
-      <SectionBar section="chats" />
-    </>
+    </SectionRoot>
   );
 }

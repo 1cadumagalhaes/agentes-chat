@@ -1,5 +1,5 @@
 import { ActivityScreen } from "@/features/activity/ActivityScreen";
-import { SectionBar } from "@/features/dock/SectionBar";
+import { SectionRoot } from "@/features/dock/SectionBar";
 import { useTabRootShown } from "@/features/launch/tab-root";
 
 /**
@@ -8,10 +8,9 @@ import { useTabRootShown } from "@/features/launch/tab-root";
  */
 export default function ActivityTab() {
   const shown = useTabRootShown();
-  return (
-    <>
-      {shown ? <ActivityScreen /> : null}
-      <SectionBar section="activity" />
-    </>
-  );
+  return shown ? (
+    <SectionRoot section="activity">
+      <ActivityScreen />
+    </SectionRoot>
+  ) : null;
 }

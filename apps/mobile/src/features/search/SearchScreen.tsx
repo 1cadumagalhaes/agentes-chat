@@ -38,7 +38,7 @@ function useOwnWords() {
  * conversations; with words, the results in place. A pull asks for the conversations and the results again.
  *
  * On the iPhone where the system's bottom toolbar holds the tabs (`useDocked`) the field is the toolbar's, at the
- * foot of every root (`features/dock/SectionBar`), which shows the search over this page: here only the title.
+ * foot of every root (`features/dock/SectionBar`), whose search this page shows in its list (`SearchSlot`).
  */
 export function SearchScreen() {
   const { t } = useTranslation();

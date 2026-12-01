@@ -35,18 +35,17 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
     const bar = read("src/features/tabs/SystemTabBar.tsx");
     expect(bar).toContain("hidden={hidden}");
     expect(bar).toContain('labelVisibilityMode="labeled"');
-    // Each root has it at its foot, after its screen: the list stays the screen's first view (the large title folds).
+    // Each root sits in it; the toolbar comes after the root's screen, so the list stays the screen's first view.
     for (const [dir, section] of [
       ["(chats)", "chats"],
       ["drive", "drive"],
       ["agents", "agents"],
       ["activity", "activity"],
       ["search", "search"],
-    ]) {
-      const root = read(`app/(app)/(main)/(tabs)/${dir}/index.tsx`);
-      expect(root).toContain(`<SectionBar section="${section}" />`);
-      expect(root.indexOf("<SectionBar")).toBeGreaterThan(root.indexOf("Screen"));
-    }
+    ])
+      expect(read(`app/(app)/(main)/(tabs)/${dir}/index.tsx`)).toContain(`<SectionRoot section="${section}">`);
+    const root = read("src/features/dock/SectionBar.tsx");
+    expect(root.indexOf("{children}")).toBeLessThan(root.indexOf("<Stack.SearchBar"));
   });
 
   test("it is the system's own: the toolbar, its menu and its search field, nothing drawn by hand", () => {
@@ -54,6 +53,7 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
     expect(bar).toContain('<Stack.Toolbar placement="bottom">');
     expect(bar).toContain("<Stack.Toolbar.SearchBarSlot />");
     expect(bar).toContain("<Stack.SearchBar");
+    expect(bar).toContain('placement="integrated"');
     expect(bar).toContain("hideWhenScrolling={false}");
     // The menu: the sections, the one in view checked, the counts under their names, then Conectores.
     expect(bar).toContain("isOn={to === shown}");
@@ -67,11 +67,23 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
     for (const own of ["GestureDetector", "withSpring", "<Glass", "haptics"]) expect(bar).not.toContain(own);
   });
 
-  test("the search answers in place: its results over the root while it is on, the root back once it is left", () => {
+  test("the search answers in the root's own list: its title folds, its art and foot step aside, and leaving gives it back", () => {
     const bar = read("src/features/dock/SectionBar.tsx");
-    expect(bar).toContain('{model.active || section === "search" ? (');
-    expect(bar).toContain("<SearchBody model={model} />");
+    expect(bar).toContain('const slot = useMemo(() => ({ active: model.active || section === "search", body })');
+    expect(bar).toContain("<SearchSlot.Provider value={slot}>");
     expect(bar).toContain("onCancelButtonPress={() => model.cancel()}");
+    // Another section from the menu ends the search left on this one.
+    expect(bar).toContain("if (model.active) model.cancel();");
+    const shell = read("src/ui/LargeTitleScreen.tsx");
+    expect(shell).toContain("const slot = useContext(SearchSlot);");
+    expect(shell).toContain("children: slot.body,");
+    expect(shell).toContain("collapsed: true,");
+    expect(shell).toContain("pastEnd: undefined,");
+    expect(shell.match(/\{searching \? null : foot\?\.node\}/g)).toHaveLength(2);
+    // The Drive's own field gives way to the toolbar's at its root.
+    expect(read("src/features/drive/DriveScreen.tsx")).toContain("{toolbarSearch ? null : (");
+    // Every search on the phone shares one copy of the recent searches.
+    expect(read("src/features/search/hooks.ts")).toContain("const recentStores = new Map<");
     // What the search rewrites (a chip taken out of the words, a recent search) goes back into the system's field.
     expect(bar).toContain("bar.current?.setText(next);");
     // The search's own page draws no field of its own there: the toolbar's is the field.

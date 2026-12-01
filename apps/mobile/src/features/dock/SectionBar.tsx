@@ -1,13 +1,13 @@
 import { type ImageSource, useImage } from "expo-image";
 import { Stack, useFocusEffect } from "expo-router";
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import { createContext, type ReactNode, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, StyleSheet, View } from "react-native";
 import type { SearchBarCommands } from "react-native-screens";
 import { PERF_BENCH } from "@/lib/perf-bench";
 import { readValueSync, STORED, writeValue } from "@/lib/storage";
 import type { SFSymbolName } from "@/ui/icons.sf";
 import { router } from "@/ui/navigation";
+import { SearchSlot } from "@/ui/searchSlot";
 import { tabGlyphSvg } from "@/ui/tabGlyphs";
 import { rasterize } from "@/ui/tabIcons";
 import { useTheme } from "@/ui/theme";
@@ -47,18 +47,19 @@ function useAgentGlyph() {
 const AGENT_GLYPH_PT = 24;
 
 /**
- * The bar at the foot of a tab root on the iPhone where the system has Liquid Glass (`DOCK_HERE`, compact width): the
- * system's own bottom toolbar (expo-router's `Stack.Toolbar`), with a button for the section in view whose menu lists
- * the sections (the one in view checked, the counts under their names) and Conectores, and the system's search field
- * beside it (`Stack.SearchBar` in the toolbar's slot). The search answers in place: while it is on, its results cover
- * the root (`SearchBody`), and leaving it gives the root back. Elsewhere (a wide window, Android, iOS before 26) the
- * system's tab bar holds the tabs and this draws nothing.
+ * A tab root, and on the iPhone where the system has Liquid Glass (`useDocked`, compact width) the system's own bottom
+ * toolbar at its foot (expo-router's `Stack.Toolbar`): a button for the section in view whose menu lists the sections
+ * (the one in view checked, the counts under their names) and Conectores, and the system's search field beside it
+ * (`Stack.SearchBar` in the toolbar's slot). The search answers in the root's own list (`SearchSlot`): while it is on,
+ * the root's content gives way to the search's (`SearchBody`) under the folded title, and leaving it gives the root
+ * back. Elsewhere (a wide window, Android, iOS before 26) the system's tab bar holds the tabs and the root is as it is.
+ * The toolbar comes after the root's screen: the list stays the screen's first view (the large title folds with it).
  */
-export function SectionBar({ section }: { section: DockPlace }) {
-  return useDocked() ? <Bar section={section} /> : null;
+export function SectionRoot({ section, children }: { section: DockPlace; children: ReactNode }) {
+  return useDocked() ? <Docked section={section}>{children}</Docked> : children;
 }
 
-function Bar({ section }: { section: DockPlace }) {
+function Docked({ section, children }: { section: DockPlace; children: ReactNode }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const counts = useContext(DockCounts);
@@ -118,6 +119,8 @@ function Bar({ section }: { section: DockPlace }) {
 
   const go = (to: DockSection) => {
     if (to === section) return;
+    // Another section: the search left here is over.
+    if (model.active) model.cancel();
     const href = DOCK_HREF[to] === "/" ? base || "/" : `${base}${DOCK_HREF[to]}`;
     router.navigate(href as never);
   };
@@ -129,11 +132,17 @@ function Bar({ section }: { section: DockPlace }) {
         : undefined;
   const glyph = (of: DockSection) => (of === "agents" ? { image: agent } : { icon: SF[of] });
 
+  // The search's own page always shows it; a root, while it is on.
+  const body = useMemo(() => <SearchBody model={model} />, [model]);
+  const slot = useMemo(() => ({ active: model.active || section === "search", body }), [model.active, section, body]);
   return (
-    <>
+    <SearchSlot.Provider value={slot}>
+      {children}
       <Stack.SearchBar
         ref={bar}
         placeholder={t("mobile.tabs.search")}
+        // The toolbar's slot holds the field where the placement is integrated (UIKit's searchBarPlacementBarButtonItem).
+        placement="integrated"
         hideWhenScrolling={false}
         obscureBackground={false}
         autoCapitalize="none"
@@ -174,23 +183,6 @@ function Bar({ section }: { section: DockPlace }) {
         </Stack.Toolbar.Menu>
         <Stack.Toolbar.SearchBarSlot />
       </Stack.Toolbar>
-      {/* On the search's own page the search is always in view. */}
-      {model.active || section === "search" ? (
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]}>
-          <ScrollView
-            contentInsetAdjustmentBehavior="automatic"
-            keyboardDismissMode="on-drag"
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={styles.results}
-          >
-            <SearchBody model={model} />
-          </ScrollView>
-        </View>
-      ) : null}
-    </>
+    </SearchSlot.Provider>
   );
 }
-
-const styles = StyleSheet.create({
-  results: { paddingBottom: 24 },
-});
