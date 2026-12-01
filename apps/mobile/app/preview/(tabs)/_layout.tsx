@@ -8,6 +8,7 @@ import { stage } from "@/features/preview/stage";
 import { type TourStep, useTour } from "@/features/preview/tour";
 import { SystemTabBar } from "@/features/tabs/SystemTabBar";
 import { PERF_BENCH } from "@/lib/perf-bench";
+import { PreviewOrg } from "@/providers/org";
 import { LandOn, router } from "@/ui/navigation";
 import { useTheme } from "@/ui/theme";
 
@@ -88,12 +89,14 @@ function Preview() {
   // The system's bottom toolbar at each root's foot, the system's tabs holding them with their bar hidden.
   if (v === "toolbar")
     return (
-      <DockCounts.Provider value={COUNTS}>
-        <DockBase.Provider value="/preview">
-          <SystemTabBar chats={COUNTS.chats} waiting={COUNTS.waiting} along={false} hidden />
-          {note}
-        </DockBase.Provider>
-      </DockCounts.Provider>
+      <PreviewOrg>
+        <DockCounts.Provider value={COUNTS}>
+          <DockBase.Provider value="/preview">
+            <SystemTabBar chats={COUNTS.chats} waiting={COUNTS.waiting} along={false} hidden />
+            {note}
+          </DockBase.Provider>
+        </DockCounts.Provider>
+      </PreviewOrg>
     );
   // The system's tab bar with its search tab, as iOS 26 (`sys`) and iOS 27 (`sys27`) draw it.
   if (v === "sys" || v === "sys27")

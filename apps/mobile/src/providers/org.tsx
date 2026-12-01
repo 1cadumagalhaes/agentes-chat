@@ -166,3 +166,23 @@ export function useOrgId(): string {
 
 /** Like `useOrgId`, but null instead of throwing (providers that also run outside the app's screens). */
 export const useOrgIdMaybe = (): string | null => useContext(OrgIdContext);
+
+const NO_ORG_CHOICE = () => {};
+
+/**
+ * Measuring builds' preview screens only (`app/preview`, drawn with no one signed in): a stand-in workspace, so the
+ * pieces that read the current one (the bar's search: its recent searches and directory) draw there. Their requests
+ * find nothing.
+ */
+export function PreviewOrg({ children }: { children: ReactNode }) {
+  const parent = useContext(OrgContext);
+  const value = useMemo<OrgGate>(
+    () => ({ ...parent, state: { orgId: "preview", org: null, orgs: [], setOrgId: NO_ORG_CHOICE } }),
+    [parent],
+  );
+  return (
+    <OrgContext.Provider value={value}>
+      <OrgIdContext.Provider value="preview">{children}</OrgIdContext.Provider>
+    </OrgContext.Provider>
+  );
+}

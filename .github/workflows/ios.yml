@@ -369,7 +369,8 @@ jobs:
                   --predicate 'eventMessage CONTAINS "[perf]"' > "$log" 2>&1 &
                 stream=$!
                 sleep 1
-                rm -f "$(xcrun simctl get_app_container "$udid" "$bundle" data 2> /dev/null)/Documents/preview-step.txt"
+                docs="$(xcrun simctl get_app_container "$udid" "$bundle" data 2> /dev/null)/Documents"
+                rm -f "$docs/preview-step.txt" "$docs/preview-error.txt"
                 xcrun simctl launch "$udid" "$bundle" -perfOpen "agenteschat://$tour" > /dev/null
                 seen=""
                 count=0
@@ -396,6 +397,8 @@ jobs:
                   fi
                 done
                 kill "$stream" 2> /dev/null || true
+                # What broke, if a screen did (src/features/preview/tour.ts noteError).
+                cp "$docs/preview-error.txt" "$out/$label-error.txt" 2> /dev/null || true
               done
             done
             xcrun simctl shutdown "$udid" || true

@@ -24,6 +24,20 @@ export function noteStep(name: string) {
 }
 
 /**
+ * A screen that broke while drawing, in a measuring build: its words and stack in the log and in a file of the app's
+ * own (`Documents/preview-error.txt`), which the script that takes the pictures keeps beside them.
+ */
+export function noteError(error: unknown) {
+  const words = error instanceof Error ? `${error.message}\n${error.stack ?? ""}` : String(error);
+  logPerf("screenError", words);
+  try {
+    new File(Paths.document, "preview-error.txt").write(words);
+  } catch {
+    // The log line is still there.
+  }
+}
+
+/**
  * Measuring builds only: walks `steps` once the screen is up, saying each in the device log once done
  * (`[perf] previewStep "<name>"`): the script that takes the pictures waits for it, lets the screen settle and takes
  * one. Returns the step in view, for the note on the screen.
