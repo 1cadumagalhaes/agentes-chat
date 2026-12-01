@@ -16427,6 +16427,7 @@
       "fillIn": "Eksikleri doldurup tekrar deneyin.",
       "checkAddress": "Adresi kontrol edip tekrar deneyin.",
       "privateNetwork": "Bu adres özel bir ağda. Herkese açık bir adres kullanın ya da kendi barındırdığınız sunucuda `OUTBOUND_ALLOW_CIDRS` ile izin verin.",
+      "httpNotListed": "https:// ile başlayan bir adres kullanın. Kendi sunucunuz http:// ile yalnızca yöneticisinin `OUTBOUND_ALLOW_HOSTS` veya `OUTBOUND_ALLOW_CIDRS` içinde listelediği özel ana makinelere bağlanır.",
       "tooLong": "Bu çok uzun. Kısaltıp tekrar deneyin.",
       "updateComputerApp": "Bilgisayardaki uygulama bunun için çok eski. Güncelleyip tekrar deneyin.",
       "cliNotFetched": "Bu bilgisayar o programı kendisi almıyor.",

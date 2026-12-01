@@ -15947,6 +15947,7 @@
       "fillIn": "请补全缺少的内容后重试。",
       "checkAddress": "请检查地址后重试。",
       "privateNetwork": "此地址位于私有网络。请使用公网地址，或在自托管服务器上通过 `OUTBOUND_ALLOW_CIDRS` 允许它。",
+      "httpNotListed": "请使用 https:// 地址。自托管服务器只会通过 http:// 访问其管理员在 `OUTBOUND_ALLOW_HOSTS` 或 `OUTBOUND_ALLOW_CIDRS` 中列出的私有主机。",
       "tooLong": "内容太长。请缩短后重试。",
       "updateComputerApp": "电脑上的应用版本太旧。请更新后重试。",
       "cliNotFetched": "这台电脑不会自己获取那个程序。",

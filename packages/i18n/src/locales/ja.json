@@ -15878,6 +15878,7 @@
       "fillIn": "足りない項目を入力して、もう一度お試しください。",
       "checkAddress": "アドレスを確認して、もう一度お試しください。",
       "privateNetwork": "このアドレスはプライベートネットワーク上にあります。公開アドレスを使うか、セルフホストのサーバーでは `OUTBOUND_ALLOW_CIDRS` で許可してください。",
+      "httpNotListed": "https:// のアドレスを使ってください。セルフホストのサーバーが http:// で接続できるのは、管理者が `OUTBOUND_ALLOW_HOSTS` か `OUTBOUND_ALLOW_CIDRS` に登録したプライベートなホストだけです。",
       "tooLong": "長すぎます。短くして、もう一度お試しください。",
       "updateComputerApp": "コンピューターのアプリが古すぎます。更新して、もう一度お試しください。",
       "cliNotFetched": "このコンピューターはそのプログラムを自分で取得しません。",

@@ -28,7 +28,7 @@ import {
   outcomeText,
   personalAllowed,
 } from "@agenteschat/client/lib/connected";
-import { sameServer } from "@agenteschat/client/lib/custom-tools";
+import { isServerUrl, sameServer } from "@agenteschat/client/lib/custom-tools";
 import { knownErrorText, oauthReturnText } from "@agenteschat/client/lib/errors";
 import { ownerSplit } from "@agenteschat/client/lib/owner-split";
 import { can } from "@agenteschat/client/lib/permissions";
@@ -409,7 +409,7 @@ function AddressStep({ flow, initialUrl }: { flow: Flow; initialUrl: string }) {
   const [error, setError] = useState<string | null>(null);
   const next = () => {
     const address = url.trim();
-    if (!isHttpsUrl(address)) {
+    if (!isServerUrl(address)) {
       errorHaptic();
       return setError(t("mobile.connectors.addressInvalid"));
     }
@@ -434,7 +434,7 @@ function AddressStep({ flow, initialUrl }: { flow: Flow; initialUrl: string }) {
           autoCapitalize="none"
           autoCorrect={false}
           // An address handed in (the search's, a card's) waits on Continuar, the keyboard down.
-          autoFocus={!isHttpsUrl(initialUrl)}
+          autoFocus={!isServerUrl(initialUrl)}
           keyboardType="url"
           returnKeyType="next"
           onSubmitEditing={next}
@@ -775,7 +775,7 @@ function ConnectStep({
   const [own, setOwn] = useState(false);
   const busy = start.isPending || complete.isPending || withKey.isPending || connect.isPending || installer.busy;
   const serverUrl = fixed ?? (def?.kind === "remote_mcp" ? def.serverUrl : url.trim());
-  const shownName = name || serverUrl.replace(/^https:\/\//, "").split("/")[0] || "";
+  const shownName = name || serverUrl.replace(/^https?:\/\//i, "").split("/")[0] || "";
   // A Telegram bot connects with the token @BotFather gives, not an API key.
   const telegram = def?.id === "telegram";
   // A git host (GitLab, Bitbucket, a git server) connects with an access token, and may run at its own address.
@@ -862,7 +862,7 @@ function ConnectStep({
   const signIn = async () => {
     setError(null);
     setRefused(null);
-    if (askUrl && !isHttpsUrl(url)) return oops(t("mobile.connectors.addressInvalid"));
+    if (askUrl && !isServerUrl(url)) return oops(t("mobile.connectors.addressInvalid"));
     try {
       if (byAddress) {
         const res = await connect.mutateAsync({
@@ -898,7 +898,7 @@ function ConnectStep({
     if (canHeaders && connectsWithoutKey(headers, savedHeaders) && key.trim() === "") return signIn();
     setError(null);
     setRefused(null);
-    if (askUrl && !isHttpsUrl(url)) return oops(t("mobile.connectors.addressInvalid"));
+    if (askUrl && !isServerUrl(url)) return oops(t("mobile.connectors.addressInvalid"));
     if (def?.address && (typedAddress ? !isHttpsUrl(typedAddress) : def.address === "required")) {
       return oops(t("mobile.connectors.addressInvalid"));
     }
@@ -1138,7 +1138,7 @@ function ConnectStep({
           onPress={() => setMode(mode === "signIn" ? "key" : "signIn")}
         />
       ) : null}
-      {ownOffered && (!askUrl || isHttpsUrl(url)) ? (
+      {ownOffered && (!askUrl || isServerUrl(url)) ? (
         <Button
           variant="text"
           size="sm"

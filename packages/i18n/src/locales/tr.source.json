@@ -40479,6 +40479,9 @@
   "errors.said.privateNetwork": {
     "value": "This address is on a private network. Use a public address, or on a self-hosted server allow it with `OUTBOUND_ALLOW_CIDRS`."
   },
+  "errors.said.httpNotListed": {
+    "value": "Use an https:// address. A self-hosted server reaches http:// only on private hosts its operator lists in `OUTBOUND_ALLOW_HOSTS` or `OUTBOUND_ALLOW_CIDRS`."
+  },
   "errors.said.tooLong": {
     "value": "That's too long. Shorten it and try again."
   },

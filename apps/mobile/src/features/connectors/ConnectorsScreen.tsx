@@ -23,6 +23,7 @@ import {
   personalOfText,
   personalServesAgents,
 } from "@agenteschat/client/lib/connected";
+import { isServerUrl } from "@agenteschat/client/lib/custom-tools";
 import { settingsFrozen } from "@agenteschat/client/lib/deletion";
 import { choiceOf, MAIL_BRANDS, mailboxName } from "@agenteschat/client/lib/mail";
 import { can } from "@agenteschat/client/lib/permissions";
@@ -69,7 +70,6 @@ import {
   catalogShelves,
   connectionTabs,
   galleryTiles,
-  isHttpsUrl,
   SHELF_ROWS,
   type Shelf,
   SUGGESTED,
@@ -243,7 +243,7 @@ function Gallery() {
   const composioOff = admin ? composioOffText(t, list, SUGGESTED) : null;
   // Connecting by an address: the one typed in the search when it is one.
   const openAddress = () =>
-    sheet.open(<AddressSheet personal={personal} {...(isHttpsUrl(q.trim()) ? { url: q.trim() } : {})} />);
+    sheet.open(<AddressSheet personal={personal} {...(isServerUrl(q.trim()) ? { url: q.trim() } : {})} />);
   // A connection opens its own screen (a server connected by an address we don't know included); tools waiting on the
   // person open where they are decided.
   const openItem = (item: ConnectedItem) =>
@@ -344,7 +344,7 @@ function Gallery() {
       ) : searching ? (
         <>
           {/* A pasted address connects a server by it, from the search itself. */}
-          {mayAdd && isHttpsUrl(q.trim()) ? <AddressRow url={q.trim()} onPress={openAddress} /> : null}
+          {mayAdd && isServerUrl(q.trim()) ? <AddressRow url={q.trim()} onPress={openAddress} /> : null}
           {results.length === 0 ? (
             <EmptyState
               size="inline"

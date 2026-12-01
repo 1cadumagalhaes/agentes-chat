@@ -17661,6 +17661,7 @@
       "fillIn": "Uzupełnij braki i spróbuj ponownie.",
       "checkAddress": "Sprawdź adres i spróbuj ponownie.",
       "privateNetwork": "Ten adres jest w sieci prywatnej. Użyj adresu publicznego albo na własnym serwerze zezwól na niego w `OUTBOUND_ALLOW_CIDRS`.",
+      "httpNotListed": "Użyj adresu https://. Serwer na własnym hostingu łączy się przez http:// tylko z prywatnymi hostami, które jego administrator wpisze w `OUTBOUND_ALLOW_HOSTS` lub `OUTBOUND_ALLOW_CIDRS`.",
       "tooLong": "To za długie. Skróć i spróbuj ponownie.",
       "updateComputerApp": "Aplikacja na komputerze jest na to zbyt stara. Zaktualizuj ją i spróbuj ponownie.",
       "cliNotFetched": "Ten komputer nie pobiera tego programu sam.",

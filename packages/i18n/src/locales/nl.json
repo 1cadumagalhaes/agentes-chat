@@ -16572,6 +16572,7 @@
       "fillIn": "Vul in wat ontbreekt en probeer het opnieuw.",
       "checkAddress": "Controleer het adres en probeer het opnieuw.",
       "privateNetwork": "Dit adres ligt op een privénetwerk. Gebruik een openbaar adres, of sta het op een zelfgehoste server toe met `OUTBOUND_ALLOW_CIDRS`.",
+      "httpNotListed": "Gebruik een https://-adres. Een zelfgehoste server bereikt http:// alleen op privéhosts die de beheerder opneemt in `OUTBOUND_ALLOW_HOSTS` of `OUTBOUND_ALLOW_CIDRS`.",
       "tooLong": "Dat is te lang. Maak het korter en probeer het opnieuw.",
       "updateComputerApp": "De app op de computer is hiervoor te oud. Werk hem bij en probeer het opnieuw.",
       "cliNotFetched": "Deze computer haalt dat programma niet zelf op.",

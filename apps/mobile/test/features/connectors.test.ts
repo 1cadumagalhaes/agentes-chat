@@ -10,6 +10,7 @@ import {
   type GitHubAppInstallation,
 } from "@agenteschat/client";
 import { connectedItems, isMcpItem, itemName } from "@agenteschat/client/lib/connected";
+import { isServerUrl } from "@agenteschat/client/lib/custom-tools";
 import { knownErrorText } from "@agenteschat/client/lib/errors";
 import {
   appAccountsText,
@@ -374,6 +375,11 @@ test("icons only from our own path; brand colors only as #rrggbb; monograms; htt
   expect(monogram("acme")).toBe("A");
   expect(isHttpsUrl("https://mcp.acme.dev/sse")).toBe(true);
   expect(isHttpsUrl("http://mcp.acme.dev")).toBe(false);
+  // A custom server's address may be http:// too: a self-hosted server reaches one on a host its operator listed.
+  expect(isServerUrl("http://192.168.1.20:8080/mcp")).toBe(true);
+  expect(isServerUrl("HTTPS://mcp.acme.dev")).toBe(true);
+  expect(isServerUrl("ftp://mcp.acme.dev")).toBe(false);
+  expect(isServerUrl("mcp.acme.dev")).toBe(false);
 });
 
 describe("Ferramentas: Salvar stays at hand", () => {

@@ -646,6 +646,7 @@ const KNOWN = {
   "database.port": "errors.said.checkAddress",
   "database.url": "errors.said.checkAddress",
   "url.credentials": "errors.said.checkAddress",
+  "url.http_not_listed": "errors.said.httpNotListed",
   "url.https_required": "errors.said.checkAddress",
   "url.internal": "errors.said.privateNetwork",
   "url.invalid": "errors.said.checkAddress",

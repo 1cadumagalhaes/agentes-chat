@@ -16989,6 +16989,8 @@ export const ptBR = {
       checkAddress: "Confira o endereço e tente de novo.",
       privateNetwork:
         "Este endereço está numa rede privada. Use um endereço público ou, num servidor próprio, libere-o com `OUTBOUND_ALLOW_CIDRS`.",
+      httpNotListed:
+        "Use um endereço https://. Um servidor próprio só acessa http:// em hosts privados que quem o administra lista em `OUTBOUND_ALLOW_HOSTS` ou `OUTBOUND_ALLOW_CIDRS`.",
       tooLong: "Ficou longo demais. Encurte e tente de novo.",
       updateComputerApp: "O app do computador é antigo demais para isso. Atualize e tente de novo.",
       cliNotFetched: "Este computador não busca esse programa sozinho.",

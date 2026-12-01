@@ -16507,6 +16507,7 @@
       "fillIn": "Füll aus, was fehlt, und versuch es noch einmal.",
       "checkAddress": "Prüf die Adresse und versuch es noch einmal.",
       "privateNetwork": "Diese Adresse liegt in einem privaten Netzwerk. Nutz eine öffentliche Adresse oder erlaube sie auf einem selbst gehosteten Server mit `OUTBOUND_ALLOW_CIDRS`.",
+      "httpNotListed": "Nutz eine https://-Adresse. Ein selbst gehosteter Server erreicht http:// nur auf privaten Hosts, die sein Betreiber in `OUTBOUND_ALLOW_HOSTS` oder `OUTBOUND_ALLOW_CIDRS` einträgt.",
       "tooLong": "Das ist zu lang. Kürz es und versuch es noch einmal.",
       "updateComputerApp": "Die App auf dem Computer ist dafür zu alt. Aktualisiere sie und versuch es noch einmal.",
       "cliNotFetched": "Dieser Computer holt dieses Programm nicht selbst.",

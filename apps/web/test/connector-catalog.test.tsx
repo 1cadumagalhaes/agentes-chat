@@ -656,7 +656,7 @@ describe("the connect flow: conectar → conectado; Ajustar → o que faz → qu
     await settle(2);
     expect(ownMore?.textContent).toContain("Primeiro, informe o endereço https do servidor.");
     expect(document.activeElement).toBe(address);
-    await type(address, "http://inseguro");
+    await type(address, "ftp://inseguro");
     await settle(2);
     expect(reads).toEqual([]);
     await type(address, "https://oauth.suporte.example.com");
@@ -933,7 +933,7 @@ describe("the connect flow: conectar → conectado; Ajustar → o que faz → qu
     await byAddress();
     const flow = () => screen().getAllByRole("dialog").at(-1) as HTMLElement;
     expect(screen().getByRole("dialog", { name: "Conectar servidor MCP" })).toBeTruthy();
-    await type(within(flow()).getByLabelText("Endereço do servidor MCP"), "http://inseguro");
+    await type(within(flow()).getByLabelText("Endereço do servidor MCP"), "ftp://inseguro");
     await click(within(flow()).getByRole("button", { name: "Conectar" }));
     expect(flow().textContent).toContain("Use um endereço que comece com https://.");
     await type(within(flow()).getByLabelText("Endereço do servidor MCP"), "https://oauth.suporte.example.com");
