@@ -1,4 +1,6 @@
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { pillRoom } from "../src/features/chat/pill-room";
 
 test("iOS 26: the pill stops before the right buttons' glass group, as measured on a 430-point iPhone", () => {
@@ -13,7 +15,18 @@ test("iOS 26: the pill stops before the right buttons' glass group, as measured 
   expect(pillRoom(375, 1, 57, true)).toBe(96);
 });
 
-test("Android and older iOS: our own 44-point buttons side by side, the counted views as wide as they measure", () => {
+test("iOS before 26: 44-point buttons side by side, the counted views as wide as they measure", () => {
   expect(pillRoom(400, 1, 0, false)).toBe(204);
   expect(pillRoom(400, 1, 60, false)).toBe(144);
+});
+
+test("Android's title sizes itself in the room its native bar gives a title: no pill room to work out there", () => {
+  const pill = readFileSync(join(import.meta.dir, "../src/features/chat/HeaderPill.tsx"), "utf8");
+  expect(pill).toContain('return Platform.OS === "android" ? <BarTitle {...props} /> : <GlassPill {...props} />;');
+  const bar = pill.slice(pill.indexOf("function BarTitle("), pill.indexOf("const styles = StyleSheet.create("));
+  expect(bar).not.toContain("pillRoom(");
+  // A drawn title on Android fills the bar's span from the back arrow to the buttons: no width kept for iOS's centring.
+  expect(readFileSync(join(import.meta.dir, "../src/features/shared/parts.tsx"), "utf8")).toContain(
+    "<View style={[styles.headerTitle, IOS ? { maxWidth: width - 2 * side } : null]}>",
+  );
 });

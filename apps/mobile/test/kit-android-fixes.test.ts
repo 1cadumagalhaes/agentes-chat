@@ -84,14 +84,17 @@ describe("the kit on Android and iOS alike", () => {
     expect(src("ui/OptionTile.tsx")).toContain('material: { borderRadius: 12, overflow: "hidden" },');
   });
 
-  test("a bar's capsule on Android keeps its ring and shadow whole inside the bar's clipping view", () => {
-    expect(src("ui/IconButton.tsx")).toContain(
-      "export const PLATE_EDGE_ROOM = { paddingHorizontal: 2, paddingVertical: 3 } as const;",
-    );
+  test("a bar's buttons on Android stand side by side with no container around them (Material 3's top app bar)", () => {
     const bar = src("ui/headerActions.tsx");
     const capsule = body(bar, "export function HeaderCapsule(", "\n}\n");
-    expect(capsule).toMatch(/<View style=\{styles\.edgeRoom\}>\s*<View style=\{\[styles\.row, styles\.capsule,/);
-    expect(bar).toContain("edgeRoom: PLATE_EDGE_ROOM,");
+    // iOS draws its own capsule; Android's actions are icon buttons in a plain row, with no space between them.
+    expect(capsule).toContain("if (IOS) return <>{children}</>;");
+    expect(capsule).toContain("return <View style={styles.row}>{children}</View>;");
+    expect(bar).toContain('row: { flexDirection: "row", alignItems: "center" },');
+    // No opaque plate, ring or shadow around them, and so no room kept for those inside the bar's clipping view.
+    for (const gone of ["glassSolid", "usePlateEdge", "PLATE_EDGE_ROOM", "edgeRoom"]) {
+      expect({ gone, there: bar.includes(gone) }).toEqual({ gone, there: false });
+    }
   });
 
   test("the formatting bar's outline isn't cut along its top by its scroll view; the bar stays where it was", () => {

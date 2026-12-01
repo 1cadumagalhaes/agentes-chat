@@ -80,7 +80,8 @@ export function useChatTitle({
   const groupConversation = Boolean(channel && isPersonal(org) && groupFaceOf(channel));
   // ── Header ──
   // The header is glass over the conversation: the system's
-  // back and "…" circles, and in the middle a pill with who or where, its sky and what the agent is doing.
+  // back and "…" circles, and in the middle a pill with who or where, its sky and what the agent is doing. On Android
+  // it is Material 3's top app bar: the back arrow, the face with the name and its line, then the icon buttons.
   const info = thread.data;
   // A task's work thread: its root was written by the server in one language ("Issue #1: …"); the card's
   // number and title, in the reader's.
@@ -387,8 +388,9 @@ export function ChatHeader({
   const dmComputer = dmAgentId && !isThread ? { agentId: dmAgentId, onOpen: leavePlace } : undefined;
   // The bar's buttons: one group on every platform, whatever shows. First our own counted views, which have no system
   // button (the agent's tasks, the computer's line; `lead`), then the system's own buttons (the computer, search, "…";
-  // our icon buttons in the same capsule on Android). Never two ways of drawing it: a bar that switched to our views
-  // while a count showed drew its buttons apart one moment and together the next.
+  // on Android all of them icon buttons in one row, the counts in Material 3's badges, "…" last). Never two ways of
+  // drawing it: a bar that switched to our views while a count showed drew its buttons apart one moment and together
+  // the next. At most two buttons stand before "…": the computer gives way to the line, and a DM searches from "…".
   const hasBar = Boolean((isThread && info) || dm || channel);
   const queueButton =
     queueShown && barQueue && queueMachineId ? (
