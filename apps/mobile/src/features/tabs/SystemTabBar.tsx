@@ -26,7 +26,8 @@ export const TABS: {
     name: "(chats)",
     glyph: "chats",
     label: "mobile.tabs.chats",
-    sf: { default: "bubble.left.and.bubble.right", selected: "bubble.left.and.bubble.right.fill" },
+    // The app's chat bubble, the same symbol as the iPhone bar's button for this section (`SectionBar`).
+    sf: { default: "bubble.left", selected: "bubble.left.fill" },
   },
   // The workspace's files, named as the Drive is everywhere, in the folder the system's Files app draws. Threads gave
   // it this place: their list is pushed from You › Work (ADR 0035, addendum of 2026-11-29).

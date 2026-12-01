@@ -14,7 +14,7 @@ import { useTheme } from "@/ui/theme";
 
 /** The system's bar as iOS draws a search tab, to compare with: the tabs with the system's symbols. */
 const SYSTEM = [
-  { name: "(chats)", label: "Conversas", sf: "bubble.left.and.bubble.right", on: "bubble.left.and.bubble.right.fill" },
+  { name: "(chats)", label: "Conversas", sf: "bubble.left", on: "bubble.left.fill" },
   { name: "drive", label: "Drive", sf: "folder", on: "folder.fill" },
   { name: "agents", label: "Agentes", sf: "person.2", on: "person.2.fill" },
   { name: "activity", label: "Caixa", sf: "tray", on: "tray.fill" },

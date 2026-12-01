@@ -25,9 +25,13 @@ export const DockCounts = createContext<{ chats: number; waiting: number }>({ ch
 /** Where the tabs it moves between stand: the app's, or a measuring build's preview under `/preview`. */
 export const DockBase = createContext("");
 
-/** Each section's symbol, outline: the ones the system's own tab bar drew here. Agentes is ours (`agentGlyph`). */
+/**
+ * Each section's symbol, outline, as the system's tab bar draws it. Conversas is the app's chat bubble: the bar draws
+ * its symbols at one size, and the two bubbles came out 31 points wide in the 48-point circle, against 24 for the
+ * others. Agentes is ours (`agentGlyph`).
+ */
 const SF: Record<Exclude<DockSection, "agents">, SFSymbolName> = {
-  chats: "bubble.left.and.bubble.right",
+  chats: "bubble.left",
   drive: "folder",
   activity: "tray",
 };
