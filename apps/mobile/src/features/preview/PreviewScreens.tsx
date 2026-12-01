@@ -1,3 +1,4 @@
+import { Stack } from "expo-router";
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import { searchField, useSearchField } from "@/features/search/field";
@@ -55,6 +56,8 @@ export function PreviewSearch() {
   }, []);
   return (
     <LargeTitleScreen title="Buscar" collapsed={focused || q.length > 0}>
+      {/* The system's own search field, where the preview shows the system's bar as iOS 27 has it. */}
+      {stage.v === "sys27" ? <Stack.Screen options={{ headerSearchBarOptions: { placeholder: "Buscar" } }} /> : null}
       <View style={styles.row}>
         <Text variant="body">{q ? `Resultados para "${q}"` : focused ? "Digite para buscar" : "Buscas recentes"}</Text>
       </View>

@@ -6,4 +6,4 @@ interface Scrolls {
   scrollToEnd(options?: { animated?: boolean }): void;
 }
 
-export const stage: { scroll: { current: Scrolls | null } | null } = { scroll: null };
+export const stage: { scroll: { current: Scrolls | null } | null; v: string } = { scroll: null, v: "" };

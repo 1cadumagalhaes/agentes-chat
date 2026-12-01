@@ -10,15 +10,25 @@ import { stage } from "@/features/preview/stage";
 import { searchField } from "@/features/search/field";
 import { logPerf, PERF_BENCH } from "@/lib/perf-bench";
 import { TabFoot } from "@/ui/LargeTitleScreen";
+import { router } from "@/ui/navigation";
 import { useTheme } from "@/ui/theme";
 
 const TABS = ["(chats)", "drive", "agents", "activity", "search"] as const;
+
+/** The system's bar, to compare ours with: the tabs as the app's own bar has them. */
+const SYSTEM = [
+  { name: "(chats)", label: "Conversas", sf: "bubble.left.and.bubble.right", on: "bubble.left.and.bubble.right.fill" },
+  { name: "drive", label: "Drive", sf: "folder", on: "folder.fill" },
+  { name: "agents", label: "Agentes", sf: "person.2", on: "person.2.fill" },
+  { name: "activity", label: "Caixa", sf: "tray", on: "tray.fill" },
+  { name: "search", label: "Buscar", sf: "magnifyingglass", on: "magnifyingglass" },
+] as const;
 
 /** One moment of a scripted walk: what is done to the bar, and how long it is left to rest before the next. */
 interface Step {
   name: string;
   ms: number;
-  run?: (bar: DockRemote) => void;
+  run?: (bar: DockRemote | null) => void;
 }
 
 /** A slow change, looked at in frames: `count` moments `every` ms apart. */
@@ -35,28 +45,47 @@ const TOURS: Record<string, { slow?: number; steps: Step[] }> = {
   bar: {
     steps: [
       { name: "closed", ms: 3200 },
-      { name: "open", ms: 3200, run: (bar) => bar.press() },
-      { name: "hold-drive", ms: 2800, run: (bar) => bar.hold(1) },
-      { name: "hold-connectors", ms: 2800, run: (bar) => bar.hold(4) },
+      { name: "open", ms: 3200, run: (bar) => bar?.press() },
+      { name: "hold-drive", ms: 2800, run: (bar) => bar?.hold(1) },
+      { name: "hold-connectors", ms: 2800, run: (bar) => bar?.hold(4) },
       {
         name: "closed-again",
         ms: 2800,
         run: (bar) => {
-          bar.hold(null);
-          bar.dismiss();
+          bar?.hold(null);
+          bar?.dismiss();
         },
       },
-      { name: "drive", ms: 3600, run: (bar) => bar.pick("drive") },
-      { name: "drive-open", ms: 3200, run: (bar) => bar.press() },
-      { name: "activity", ms: 3600, run: (bar) => bar.pick("activity") },
-      { name: "activity-open", ms: 3200, run: (bar) => bar.press() },
-      { name: "agents", ms: 3600, run: (bar) => bar.pick("agents") },
+      { name: "drive", ms: 3600, run: (bar) => bar?.pick("drive") },
+      { name: "drive-open", ms: 3200, run: (bar) => bar?.press() },
+      { name: "activity", ms: 3600, run: (bar) => bar?.pick("activity") },
+      { name: "activity-open", ms: 3200, run: (bar) => bar?.press() },
+      { name: "agents", ms: 3600, run: (bar) => bar?.pick("agents") },
       { name: "agents-end", ms: 3200, run: () => undefined },
-      { name: "chats", ms: 3600, run: (bar) => bar.pick("chats") },
+      { name: "chats", ms: 3600, run: (bar) => bar?.pick("chats") },
       { name: "chats-end", ms: 3200, run: () => stage.scroll?.current?.scrollToEnd({ animated: false }) },
       { name: "search-focus", ms: 4200, run: () => searchField.focus() },
       { name: "search-typed", ms: 3200, run: () => searchField.type("relatório de vendas") },
-      { name: "search-left", ms: 3600, run: (bar) => bar.press() },
+      { name: "search-left", ms: 3600, run: (bar) => bar?.press() },
+      { name: "done", ms: 0 },
+    ],
+  },
+  // The bar as build 208 had it (`v=208`): at rest and open.
+  lab: {
+    steps: [
+      { name: "closed", ms: 3200 },
+      { name: "open", ms: 3600, run: (bar) => bar?.press() },
+      { name: "done", ms: 0 },
+    ],
+  },
+  // The system's own tab bar (`v=sys`, `v=sys27`): at rest, on another tab, at a list's end, and in its search.
+  system: {
+    steps: [
+      { name: "tabs", ms: 3200 },
+      { name: "tabs-drive", ms: 3200, run: () => router.navigate("/preview/drive" as never) },
+      { name: "tabs-chats", ms: 3200, run: () => router.navigate("/preview" as never) },
+      { name: "tabs-end", ms: 3200, run: () => stage.scroll?.current?.scrollToEnd({ animated: true }) },
+      { name: "search", ms: 5000, run: () => router.navigate("/preview/search" as never) },
       { name: "done", ms: 0 },
     ],
   },
@@ -65,10 +94,10 @@ const TOURS: Record<string, { slow?: number; steps: Step[] }> = {
     slow: 10,
     steps: [
       { name: "closed", ms: 2500 },
-      { name: "f-open-00", ms: 500, run: (bar) => bar.press() },
+      { name: "f-open-00", ms: 500, run: (bar) => bar?.press() },
       ...frames("open", 9, 600),
       { name: "open", ms: 2500 },
-      { name: "f-close-00", ms: 500, run: (bar) => bar.dismiss() },
+      { name: "f-close-00", ms: 500, run: (bar) => bar?.dismiss() },
       ...frames("close", 9, 600),
       { name: "done", ms: 0 },
     ],
@@ -92,7 +121,10 @@ function Preview() {
   const { colors } = useTheme();
   const safe = useSafeAreaInsets();
   const params = useGlobalSearchParams<{ tour?: string; v?: string }>();
-  if (!asked && (params.tour || params.v)) asked = { tour: params.tour ?? "bar", v: params.v ?? "" };
+  if (!asked && (params.tour || params.v)) {
+    asked = { tour: params.tour ?? "bar", v: params.v ?? "" };
+    stage.v = asked.v;
+  }
   const tour = TOURS[asked?.tour ?? "bar"] ?? TOURS.bar;
   const old = asked?.v === "208";
   const remote = useRef<DockRemote>(null);
@@ -109,7 +141,7 @@ function Preview() {
     for (const next of tour.steps) {
       timers.push(
         setTimeout(() => {
-          if (remote.current) next.run?.(remote.current);
+          next.run?.(remote.current);
           setStep(next.name);
           logPerf("previewStep", next.name);
         }, at),
@@ -126,6 +158,48 @@ function Preview() {
     };
   }, [tour]);
 
+  const system = asked?.v === "sys" || asked?.v === "sys27";
+  if (system)
+    return (
+      <>
+        <NativeTabs
+          tintColor={colors.ink}
+          backgroundColor={colors.bg}
+          labelVisibilityMode="labeled"
+          minimizeBehavior="onScrollDown"
+        >
+          {SYSTEM.map((tab) => (
+            <NativeTabs.Trigger
+              key={tab.name}
+              name={tab.name}
+              contentStyle={content}
+              {...(tab.name === "search"
+                ? {
+                    role: "search" as const,
+                    // The system's search tab as iOS 27 has it: its own field, on as the tab is chosen.
+                    ...(asked?.v === "sys27"
+                      ? {
+                          unstable_nativeProps: {
+                            ios: { role: "search", automaticallyActivatesSearch: true },
+                          } as never,
+                        }
+                      : {}),
+                  }
+                : {})}
+            >
+              <NativeTabs.Trigger.Icon sf={{ default: tab.sf, selected: tab.on }} />
+              <NativeTabs.Trigger.Label>{tab.label}</NativeTabs.Trigger.Label>
+              {tab.name === "activity" ? <NativeTabs.Trigger.Badge>2</NativeTabs.Trigger.Badge> : null}
+            </NativeTabs.Trigger>
+          ))}
+        </NativeTabs>
+        <View pointerEvents="none" style={[styles.note, { top: safe.top + 2 }]}>
+          <RNText allowFontScaling={false} style={styles.words}>
+            {asked?.v} · {step}
+          </RNText>
+        </View>
+      </>
+    );
   return (
     <TabFoot.Provider value={foot}>
       <NativeTabs hidden backgroundColor={colors.bg}>
