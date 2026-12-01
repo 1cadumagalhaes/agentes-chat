@@ -1,10 +1,13 @@
+import { Platform } from "react-native";
+import type { OS } from "./type-scale";
+
 /**
  * The phone's page rhythm: a screen's content 16 from its sides, a card's content 16 inside it, a toolbar's controls
- * (Segmented, Filters) 32 tall with their target grown to 44. Grouped rows are 52 with 10 above and below and 16 at the
- * sides, as the system's own grouped lists on the current iOS (taller than the web's 44: a finger, not a pointer, and
- * an icon's tile with room around it). A row whose text wraps starts its label where a one-line row's sits: its
- * 22-point line centred in 52. Whatever leads a row (an icon's tile, a face) sits in one 36-point column, so the text
- * and the hairline over the row start together at 64 (16 + 36 + the row's 12 gap).
+ * (Segmented, Filters) 32 tall with their target grown to a finger's (`TOUCH`). Grouped rows are 52 with 10 above and
+ * below and 16 at the sides, as the system's own grouped lists on the current iOS (taller than the web's 44: a finger,
+ * not a pointer, and an icon's tile with room around it). A row whose text wraps starts its label where a one-line
+ * row's sits: its 22-point line centred in 52. Whatever leads a row (an icon's tile, a face) sits in one 36-point
+ * column, so the text and the hairline over the row start together at 64 (16 + 36 + the row's 12 gap).
  */
 export const SCREEN_X = 16;
 export const CARD_PAD = 16;
@@ -14,7 +17,14 @@ export const CARD_PAD = 16;
  */
 export const MESSAGE_CARD_X = 14;
 export const TOOL_H = 32;
-export const TOUCH = 44;
+/**
+ * A finger's target, the least a control answers to, per system: Apple's 44 points; Android's 48dp, the minimum its
+ * accessibility guide asks of every control and the room Material 3 lays a control out in
+ * (`minimumInteractiveComponentSize`). A smaller control grows to it with slop, or with room around it.
+ */
+export const TOUCH_OF: Readonly<Record<OS, number>> = { ios: 44, android: 48 };
+/** The running system's `TOUCH_OF`. */
+export const TOUCH = TOUCH_OF[Platform.OS === "android" ? "android" : "ios"];
 export const GROUPED_ROW = { minHeight: 52, padX: 16, padY: 10, tallPadY: (52 - 22) / 2, lead: 36 } as const;
 
 /**
