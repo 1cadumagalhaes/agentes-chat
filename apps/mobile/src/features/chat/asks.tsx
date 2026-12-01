@@ -33,7 +33,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, Text as RNText, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Platform, Pressable, Text as RNText, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn, LayoutAnimationConfig } from "react-native-reanimated";
 import { useOrg } from "@/providers/org";
 import { Sky } from "@/sky/Sky";
@@ -50,9 +50,11 @@ import {
   MESSAGE_CARD_X,
   motion,
   Text,
+  TOUCH,
   useReducedMotion,
   useTheme,
 } from "@/ui";
+import { rippleOf } from "@/ui/ripple";
 import { SparkCheck } from "@/ui/SparkCheck";
 import { approvalTitleText } from "../approvals/parts";
 import { useBubbleHead, useBubblePart } from "../shared/bubble-part";
@@ -90,6 +92,8 @@ import { WaitMark } from "./WaitMark";
  */
 
 const AskStoreContext = createContext<AskStore | null>(null);
+
+const ANDROID = Platform.OS === "android";
 
 export function AskStoreProvider({ store, children }: { store: AskStore; children: ReactNode }) {
   return <AskStoreContext.Provider value={store}>{children}</AskStoreContext.Provider>;
@@ -943,60 +947,110 @@ export function AskBar({
   );
   // "See" scrolls to the card: no haptic.
   const see = onSee;
-  return (
-    <View style={styles.dock}>
-      <Animated.View entering={reduced ? undefined : FadeIn.duration(160)} style={styles.pill}>
-        <View style={[styles.tok, { backgroundColor: c.bg }]}>
-          <AgentFace agentId={ask.agentId} size={18} mode="idle" />
-        </View>
-        <WaitMark />
+  const label = `${plain}. ${t("ask.bar.see")}`;
+  // The name in ink, what it waits for in amber: the one state the app colors, "espera você".
+  const words = (
+    <Text variant="caption" numberOfLines={1} maxFontSizeMultiplier={CHROME_MAX_SCALE} style={{ color: c.amber }}>
+      {parts.map((p, i) =>
+        p.bold ? (
+          // biome-ignore lint/suspicious/noArrayIndexKey: the pieces of one sentence, in order
+          <RNText key={i} style={[styles.semibold, { color: c.ink }]}>
+            {p.text}
+          </RNText>
+        ) : (
+          p.text
+        ),
+      )}
+    </Text>
+  );
+  const pill = (
+    <Animated.View entering={reduced ? undefined : FadeIn.duration(160)} style={styles.pill}>
+      <View style={[styles.tok, { backgroundColor: c.bg }]}>
+        <AgentFace agentId={ask.agentId} size={18} mode="idle" />
+      </View>
+      <WaitMark />
+      {ANDROID ? (
+        <View style={styles.words}>{words}</View>
+      ) : (
         <Pressable
           onPress={see}
           accessibilityRole="button"
-          accessibilityLabel={`${plain}. ${t("ask.bar.see")}`}
+          accessibilityLabel={label}
           // The 28-point pill: the slop gives its words the 44 a finger needs.
           hitSlop={BAR_SLOP}
           style={({ pressed }) => [styles.words, pressed && styles.pressed]}
         >
-          {/* The name in ink, what it waits for in amber: the one state the app colors, "espera você". */}
-          <Text variant="caption" numberOfLines={1} maxFontSizeMultiplier={CHROME_MAX_SCALE} style={{ color: c.amber }}>
-            {parts.map((p, i) =>
-              p.bold ? (
-                // biome-ignore lint/suspicious/noArrayIndexKey: the pieces of one sentence, in order
-                <RNText key={i} style={[styles.semibold, { color: c.ink }]}>
-                  {p.text}
-                </RNText>
-              ) : (
-                p.text
-              ),
-            )}
-          </Text>
+          {words}
         </Pressable>
-        {more > 0 ? (
-          <Text variant="caption" tone="faint" maxFontSizeMultiplier={CHROME_MAX_SCALE}>
-            {t("ask.bar.more", { count: more })}
-          </Text>
-        ) : null}
-        <View style={[styles.sep, { backgroundColor: c.line }]} />
-        <Pressable
-          onPress={see}
-          accessibilityElementsHidden
-          importantForAccessibility="no"
-          hitSlop={8}
-          style={({ pressed }) => pressed && styles.pressed}
-        >
-          <Text
-            variant="caption"
-            tone="ink"
-            maxFontSizeMultiplier={CHROME_MAX_SCALE}
-            style={[styles.semibold, styles.see, { textDecorationColor: c.line2 }]}
-          >
-            {t("ask.bar.see")}
-          </Text>
-        </Pressable>
-        <LineStop runs={stops} onStop={onStop} />
-      </Animated.View>
-    </View>
+      )}
+      {more > 0 ? (
+        <Text variant="caption" tone="faint" maxFontSizeMultiplier={CHROME_MAX_SCALE}>
+          {t("ask.bar.more", { count: more })}
+        </Text>
+      ) : null}
+      <View style={[styles.sep, { backgroundColor: c.line }]} />
+      <SeeWord onSee={see} />
+      <LineStop runs={stops} onStop={onStop} />
+    </Animated.View>
+  );
+  return ANDROID ? (
+    <BarRow onPress={see} label={label}>
+      {pill}
+    </BarRow>
+  ) : (
+    <View style={styles.dock}>{pill}</View>
+  );
+}
+
+/**
+ * "Ver" at the bar's end, underlined. On iOS a press of its own (its slop the 44 a finger needs), which a screen reader
+ * skips: the words before it say it. On Android only the word: the whole row opens it (`BarRow`).
+ */
+function SeeWord({ onSee }: { onSee: () => void }) {
+  const { t } = useTranslation();
+  const c = useColors();
+  const word = (
+    <Text
+      variant="caption"
+      tone="ink"
+      maxFontSizeMultiplier={CHROME_MAX_SCALE}
+      style={[styles.semibold, styles.see, { textDecorationColor: c.line2 }]}
+    >
+      {t("ask.bar.see")}
+    </Text>
+  );
+  if (ANDROID) return word;
+  return (
+    <Pressable
+      onPress={onSee}
+      accessibilityElementsHidden
+      importantForAccessibility="no"
+      hitSlop={8}
+      style={({ pressed }) => pressed && styles.pressed}
+    >
+      {word}
+    </Pressable>
+  );
+}
+
+/**
+ * Android: the bar as one row a finger's target tall (`TOUCH`, the pill in its middle) that opens what waits, as
+ * Material's list item: a touch anywhere on it, the system's ripple across it. A touch outside a view's box never
+ * reaches what is inside it there, so the pill's words and "Ver" had only its 28; the pill keeps its own clip inside,
+ * and "Parar" stays a button of its own.
+ */
+function BarRow({ onPress, label, children }: { onPress: () => void; label: string; children: ReactNode }) {
+  const c = useColors();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      android_ripple={rippleOf(c.ripple)}
+      style={styles.barRow}
+    >
+      {children}
+    </Pressable>
   );
 }
 
@@ -1020,54 +1074,53 @@ export function WaitingHereBar({
   const reduced = useReducedMotion();
   const agent = agentId ? dir.agentById.get(agentId) : undefined;
   const words = t("ask.bar.here", { count });
-  return (
-    <View style={styles.dock}>
-      <Animated.View entering={reduced ? undefined : FadeIn.duration(160)} style={styles.pill}>
-        {agent ? (
-          <View style={[styles.tok, { backgroundColor: c.bg }]}>
-            <AgentFace agentId={agent.id} size={18} mode="idle" />
-          </View>
-        ) : null}
-        <WaitMark />
+  const label = `${words}. ${t("ask.bar.see")}`;
+  const wordsText = (
+    <Text
+      variant="caption"
+      tone="ink"
+      numberOfLines={1}
+      maxFontSizeMultiplier={CHROME_MAX_SCALE}
+      style={styles.semibold}
+    >
+      {words}
+    </Text>
+  );
+  const pill = (
+    <Animated.View entering={reduced ? undefined : FadeIn.duration(160)} style={styles.pill}>
+      {agent ? (
+        <View style={[styles.tok, { backgroundColor: c.bg }]}>
+          <AgentFace agentId={agent.id} size={18} mode="idle" />
+        </View>
+      ) : null}
+      <WaitMark />
+      {ANDROID ? (
+        <View style={styles.words}>{wordsText}</View>
+      ) : (
         <Pressable
           onPress={onSee}
           accessibilityRole="button"
-          accessibilityLabel={`${words}. ${t("ask.bar.see")}`}
+          accessibilityLabel={label}
           hitSlop={BAR_SLOP}
           style={({ pressed }) => [styles.words, pressed && styles.pressed]}
         >
-          <Text
-            variant="caption"
-            tone="ink"
-            numberOfLines={1}
-            maxFontSizeMultiplier={CHROME_MAX_SCALE}
-            style={styles.semibold}
-          >
-            {words}
-          </Text>
+          {wordsText}
         </Pressable>
-        <Pressable
-          onPress={onSee}
-          accessibilityElementsHidden
-          importantForAccessibility="no"
-          hitSlop={8}
-          style={({ pressed }) => pressed && styles.pressed}
-        >
-          <Text
-            variant="caption"
-            tone="ink"
-            maxFontSizeMultiplier={CHROME_MAX_SCALE}
-            style={[styles.semibold, styles.see, { textDecorationColor: c.line2 }]}
-          >
-            {t("ask.bar.see")}
-          </Text>
-        </Pressable>
-      </Animated.View>
-    </View>
+      )}
+      <SeeWord onSee={onSee} />
+    </Animated.View>
+  );
+  return ANDROID ? (
+    <BarRow onPress={onSee} label={label}>
+      {pill}
+    </BarRow>
+  ) : (
+    <View style={styles.dock}>{pill}</View>
   );
 }
 
-/** The bar's pill is 28 tall: 8 above and below reach the 44-point target. */
+/** The bar's pill is 28 tall: 8 above and below reach the 44-point target (iOS; Android's row is `BarRow`). */
+const PILL = 28;
 const BAR_SLOP = { top: 8, bottom: 8 };
 
 const styles = StyleSheet.create({
@@ -1140,11 +1193,13 @@ const styles = StyleSheet.create({
   // The bar: the working line's shape and width (WorkingLine, the composer's edges), bare as it is, so one replaces
   // the other without moving.
   dock: { paddingBottom: 6 },
+  // Android: the pill in the middle of a finger's target, which the row is.
+  barRow: { paddingVertical: (TOUCH - PILL) / 2 },
   pill: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    height: 28,
+    height: PILL,
     paddingHorizontal: 8,
     borderRadius: 999,
     overflow: "hidden",

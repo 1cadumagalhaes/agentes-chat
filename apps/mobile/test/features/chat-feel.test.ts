@@ -331,12 +331,22 @@ describe("the working line", () => {
 });
 
 describe("small targets", () => {
-  test("the reply bar's × and the quote's line reach 44 points", () => {
+  test("the reply bar's × and the quote's line reach a finger's target", () => {
     const quote = src("features/chat/QuoteLine.tsx");
-    expect(quote).toContain("hitSlop={(TOUCH - X) / 2}");
+    // iOS: the × reaches it with slop.
+    expect(quote).toContain("hitSlop={ANDROID ? undefined : (TOUCH - X) / 2}");
     expect(quote).toContain("hitSlop={{ top: (TOUCH - LINE) / 2, bottom: (TOUCH - LINE) / 2 }}");
     expect(quote).toContain("const LINE = 20;");
     expect(quote).toContain("const X = 16;");
+    // Android: slop past the bar never reached the ×, so the bar is a finger's target tall and the × a square of it at
+    // the bar's end, pressed with Material's round ripple instead of a fade.
+    expect(quote).toContain("<View style={[styles.bar, ANDROID && styles.barTall, { backgroundColor: c.sunken }]}>");
+    expect(quote).toContain("barTall: { minHeight: TOUCH },");
+    expect(quote).toContain(
+      'xBox: { width: TOUCH, height: TOUCH, marginRight: -BAR_X, alignItems: "center", justifyContent: "center" },',
+    );
+    expect(quote).toContain("android_ripple={rippleOf(c.ripple, { borderless: true, radius: 20 })}");
+    expect(quote).toContain("style={({ pressed }) => (ANDROID ? styles.xBox : pressed && styles.pressed)}");
   });
 });
 

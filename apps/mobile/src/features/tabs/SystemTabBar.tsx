@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Platform } from "react-native";
 import { alongInAccessory } from "@/features/work-along/logic";
 import { AccessoryLine } from "@/features/work-along/WorkAlong";
-import { TAB_BADGE, tabBadge } from "@/lib/nav";
+import { androidTabBadge, TAB_BADGE, tabBadge } from "@/lib/nav";
 import type { SFSymbolName } from "@/ui/icons.sf";
 import { type TabGlyph, tabGlyphKey } from "@/ui/tabGlyphs";
 import { tabGlyphFamily } from "@/ui/tabIcons";
@@ -90,20 +90,24 @@ export function SystemTabBar({ chats, waiting, along, hidden = false }: SystemTa
   const { colors, scheme } = useTheme();
   const counts: Record<string, number> = { "(chats)": chats, activity: waiting };
   // The bar's colors, built once per theme (the system bar is configured again whenever these change). Android's is
-  // Material's navigation bar: its own surface a step off the page's (the raised surface in dark, the sunken one in
-  // light), the chosen tab's pill a tone of the ink you can see (on the page's own color it vanished), the others' icons
-  // and labels in muted, labels 12 medium. iOS keeps the system's bar on the page's color.
+  // Material's navigation bar: Android's bar tone a step off the page's (`chrome`), the chosen tab's pill a tone of the
+  // ink you can see (on the page's own color it vanished), the others' icons and labels in muted, labels 12 medium
+  // (Material's Label Medium: the system's medium face, as a weight of 500 there draws the regular one), badges in the
+  // theme's error color, the press the app's ripple. iOS keeps the system's bar on the page's color, and draws badge
+  // text in white whatever we ask: a red dark enough for it, in both themes.
   const look = useMemo(
     () =>
       ANDROID
         ? {
             iconColor: { default: colors.muted, selected: colors.ink },
             labelStyle: {
-              default: { color: colors.muted, fontSize: 12, fontWeight: "500" as const },
-              selected: { color: colors.ink, fontSize: 12, fontWeight: "500" as const },
+              default: { color: colors.muted, fontSize: 12, fontFamily: "sans-serif-medium" },
+              selected: { color: colors.ink, fontSize: 12 },
             },
-            surface: scheme === "dark" ? colors.raised : colors.sunken,
+            surface: colors.chrome,
             indicator: colors.tonal,
+            badge: androidTabBadge(scheme, colors),
+            ripple: colors.ripple,
             content: { backgroundColor: colors.bg },
           }
         : {
@@ -111,6 +115,8 @@ export function SystemTabBar({ chats, waiting, along, hidden = false }: SystemTa
             labelStyle: { default: { color: colors.faint }, selected: { color: colors.ink } },
             surface: colors.bg,
             indicator: colors.sunken,
+            badge: TAB_BADGE,
+            ripple: colors.plate,
             content: { backgroundColor: colors.bg },
           },
     [colors, scheme],
@@ -122,11 +128,10 @@ export function SystemTabBar({ chats, waiting, along, hidden = false }: SystemTa
       iconColor={look.iconColor}
       labelStyle={look.labelStyle}
       backgroundColor={look.surface}
-      // iOS draws badge text in white whatever we ask: a red dark enough for it, in both themes.
-      badgeBackgroundColor={TAB_BADGE.background}
-      badgeTextColor={TAB_BADGE.text}
+      badgeBackgroundColor={look.badge.background}
+      badgeTextColor={look.badge.text}
       indicatorColor={look.indicator}
-      rippleColor={colors.plate}
+      rippleColor={look.ripple}
       labelVisibilityMode="labeled"
       // iOS 26: reading down a list, the bar folds to the current tab and comes back on the way up (the system's own).
       minimizeBehavior="onScrollDown"

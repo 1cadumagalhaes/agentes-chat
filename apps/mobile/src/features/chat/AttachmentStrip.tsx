@@ -1,9 +1,10 @@
 import { formatBytes } from "@agenteschat/client/lib/files";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Text as RNText, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Platform, Text as RNText, ScrollView, StyleSheet, View } from "react-native";
 import Animated, { Easing, FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
-import { Icon, PressScale, Text, useTheme } from "@/ui";
+import { Icon, PressScale, Text, TOUCH, useTheme } from "@/ui";
+import { rippleOf } from "@/ui/ripple";
 import { extensionOf, extLabel, isLocalPdf, videoClock } from "../files/logic";
 import { FileTile } from "../files/MessageFiles";
 import { LocalPdfPage } from "../files/pdf-preview";
@@ -38,6 +39,19 @@ const TILE_MOVE = LinearTransition.duration(220).easing(EASE_OUT);
 
 const isImage = (f: PendingFile) => f.type.startsWith("image/");
 const isVideo = (f: PendingFile) => f.type.startsWith("video/");
+
+/** The × on a thumbnail: a 22 circle 5 from its corner. */
+const X = 22;
+const X_EDGE = 5;
+/**
+ * Its slop. iOS: 11 all round, the 44 a finger needs. Android: a touch outside a view's box never reaches what is inside
+ * it there, and the thumbnail clips its corner, so the × reaches a finger's square inside the thumbnail, from its corner
+ * (the circle at the square's top right).
+ */
+const X_SLOP =
+  Platform.OS === "android" ? { top: X_EDGE, right: X_EDGE, bottom: TOUCH - X - X_EDGE, left: TOUCH - X - X_EDGE } : 11;
+/** Android's press on the ×: Material's state layer in its glyph's white, over the dark circle. */
+const X_RIPPLE = rippleOf("rgba(255, 255, 255, 0.2)", { foreground: true });
 
 /**
  * What waits to go with the next message, inside the field over the words (the composer's `attachments`), as the
@@ -157,13 +171,14 @@ function Tile({ file: f, onRemove }: { file: PendingFile; onRemove: () => void }
       {/* What a screen reader says of it; its × stays a button of its own. */}
       <View style={StyleSheet.absoluteFill} accessible accessibilityLabel={label} />
       {f.state === "sending" ? null : (
-        // 22 drawn in the thumbnail's own corner, 44 to the finger; the kit's press, as every control.
+        // 22 drawn in the thumbnail's own corner, a finger's target to it (`X_SLOP`); the kit's press, as every control.
         <PressScale
           to={0.85}
           onPress={onRemove}
           accessibilityRole="button"
           accessibilityLabel={t("mobile.chat.attach.remove", { name: f.name })}
-          hitSlop={11}
+          hitSlop={X_SLOP}
+          android_ripple={X_RIPPLE}
           style={styles.x}
           contentStyle={styles.xIn}
         >
@@ -209,12 +224,14 @@ const styles = StyleSheet.create({
   },
   x: {
     position: "absolute",
-    top: 5,
-    right: 5,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    top: X_EDGE,
+    right: X_EDGE,
+    width: X,
+    height: X,
+    borderRadius: X / 2,
     backgroundColor: "rgba(0,0,0,0.6)",
+    // Android: the press's ripple stays in the circle.
+    ...(Platform.OS === "android" ? { overflow: "hidden" as const } : null),
   },
   xIn: { alignItems: "center", justifyContent: "center" },
 });
