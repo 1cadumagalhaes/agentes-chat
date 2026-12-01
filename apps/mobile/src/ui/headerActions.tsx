@@ -1,19 +1,24 @@
+import { formatInt } from "@agenteschat/client/lib/format";
 import type { NativeStackNavigationOptions } from "expo-router";
-import { type ReactNode, useLayoutEffect, useMemo, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Platform, StyleSheet, View } from "react-native";
 import { ScrollToTopGuard } from "react-native-screens/experimental";
-import { IconButton, PLATE_EDGE_ROOM, usePlateEdge } from "./IconButton";
+import { Icon } from "./Icon";
+import { IconButton } from "./IconButton";
 import type { IconName } from "./icons.data";
 import type { SFSymbolName } from "./icons.sf";
 import { HeaderSlot, useHeaderSlot } from "./navigation";
+import { Text } from "./Text";
 import { useTheme } from "./theme";
+import { CHROME_MAX_SCALE } from "./type-scale";
 
 export type { SFSymbolName };
 
 /** One choice in a bar button's menu (`HeaderAction.menu`). */
 export interface HeaderMenuItem {
   label: string;
-  /** Our line icon (Android's list of the same choices). */
+  /** Our line icon (Android's menu row). */
   icon: IconName;
   /** The matching SF Symbol (iOS). */
   sf: SFSymbolName;
@@ -25,8 +30,9 @@ export interface HeaderMenuItem {
 
 /**
  * A button in a native header: the system bar button on iOS (glass on iOS 26), our icon button on Android. With
- * `menu`, iOS opens the system's menu from the button itself (above any screen, a modal one included); Android calls
- * `onPress`, where the screen lists the same choices in the app's sheet.
+ * `menu`, the button opens that menu from itself: the system's menu on iOS (above any screen, a modal one included),
+ * Material 3's on Android (`BarMenu`). A pane's bar (ADR 0212) calls `onPress` instead, where the screen lists the
+ * same choices in the app's sheet.
  */
 export interface HeaderAction {
   /** Our line icon (Android). */
@@ -38,11 +44,24 @@ export interface HeaderAction {
   /** While what it starts is under way. */
   disabled?: boolean;
   menu?: HeaderMenuItem[];
-  /** Over the menu's choices ("Ver as conversas"). */
+  /** Over the menu's choices on iOS ("Show chats"); Material 3's menu has no title. */
   menuTitle?: string;
 }
 
 const IOS = Platform.OS === "ios";
+
+/**
+ * Jetpack Compose's Material 3 views through Expo UI, for what Android draws of its own over the screen from a bar
+ * button (its menu). Loaded only there.
+ */
+const compose =
+  Platform.OS === "android" ? (require("@expo/ui/jetpack-compose") as typeof import("@expo/ui/jetpack-compose")) : null;
+const composeModifiers =
+  Platform.OS === "android"
+    ? (require("@expo/ui/jetpack-compose/modifiers") as typeof import("@expo/ui/jetpack-compose/modifiers"))
+    : null;
+/** The menu's anchor is the button's whole box (Compose places the menu from its anchor's edges). */
+const ANCHOR = composeModifiers ? [composeModifiers.fillMaxSize()] : [];
 
 type Described = Omit<HeaderAction, "onPress" | "menu"> & { menu?: Omit<HeaderMenuItem, "onPress">[] };
 
@@ -59,7 +78,8 @@ const barIcon = ({ sf }: { sf: SFSymbolName }) => ({ type: "sfSymbol" as const, 
  * count beside a mark: an agent's tasks, a computer's line), first in the same group: a custom item that shares the
  * buttons' glass, so the bar is one capsule whether it shows or not. `left` is a custom element (the avatar on
  * Início), shown without the shared glass behind it. On Android both are React views in the bar, the right ones
- * (`lead` first) in a `HeaderCapsule` (the floating plate iOS 26 puts them in).
+ * (`lead` first) Material 3's top app bar actions: icon buttons side by side with no container around them
+ * (`HeaderCapsule`), a `menu` opening Material 3's menu from its button (`BarMenu`).
  * The options only change when the actions' icons or labels change; presses always reach the latest
  * handlers.
  */
@@ -182,15 +202,19 @@ export function useHeaderActionOptions({
           ? () => (
               <HeaderCapsule>
                 {hasLead ? <HeaderSlot slot={leadSlot} /> : null}
-                {actions.map((a, i) => (
-                  <IconButton
-                    key={`${a.icon}:${a.label}`}
-                    icon={a.icon}
-                    label={a.label}
-                    disabled={a.disabled ?? false}
-                    onPress={press(i)}
-                  />
-                ))}
+                {actions.map((a, i) =>
+                  a.menu ? (
+                    <BarMenu key={`${a.icon}:${a.label}`} action={a} onPick={(j) => pick(i, j)()} />
+                  ) : (
+                    <IconButton
+                      key={`${a.icon}:${a.label}`}
+                      icon={a.icon}
+                      label={a.label}
+                      disabled={a.disabled ?? false}
+                      onPress={press(i)}
+                    />
+                  ),
+                )}
               </HeaderCapsule>
             )
           : undefined;
@@ -198,6 +222,90 @@ export function useHeaderActionOptions({
     }
     return options;
   }, [signature, hasLeft, leftSlot, hasLead, leadSlot]);
+}
+
+/** A menu row's icon: Material 3's list item leading icon (ListTokens.ItemLeadingIconSize). */
+const MENU_ICON = 24;
+
+/**
+ * A bar button with a menu on Android: Material 3's menu from the button itself (Jetpack Compose's `DropdownMenu`
+ * through Expo UI), as the system's opens from it on iOS. It drops under the button and stays on the screen (at the
+ * bar's end, its end on the button's), in the bars' tone (SurfaceContainer), with the rest Compose's own (MenuDefaults:
+ * 4-point corners, its shadow, rows 112 to 280 wide); each row a 24-point icon and the choice in Label Large. The choice
+ * in effect is a selectable row (the check in place of its icon, a tonal fill, read as selected), a destructive one is
+ * in the danger color. A pick closes the menu, then does its thing; a tap outside it or back only closes it. The menu's
+ * Compose view lies under the button, the button's size, and takes no touch: the button presses as every other one.
+ */
+export function BarMenu({ action, onPick }: { action: Described; onPick: (index: number) => void }) {
+  const { colors, scheme } = useTheme();
+  const [open, setOpen] = useState(false);
+  if (!compose) return null;
+  const { DropdownMenu, DropdownMenuItem, Host, RNHostView, SelectableDropdownMenuItem, Text: Label } = compose;
+  const choose = (j: number) => () => {
+    setOpen(false);
+    onPick(j);
+  };
+  // A row's words, in the row's Label Large (Compose's text takes no style from the row: it is set here), in ink or,
+  // destructive, the danger color.
+  const words = (m: Omit<HeaderMenuItem, "onPress">) => (
+    <Label color={m.destructive ? colors.danger : colors.ink} style={{ typography: "labelLarge" }}>
+      {m.label}
+    </Label>
+  );
+  // Our icon in the row: React Native's drawing hosted in the Compose row (it is the app's own on Android), in the
+  // menu's icon color or, destructive, the danger color.
+  const glyph = (name: IconName, color: string) => (
+    <RNHostView matchContents>
+      <Icon name={name} size={MENU_ICON} color={color} />
+    </RNHostView>
+  );
+  const tint = (m: Omit<HeaderMenuItem, "onPress">) => (m.destructive ? colors.danger : colors.muted);
+  return (
+    <View>
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Host colorScheme={scheme} style={StyleSheet.absoluteFill}>
+          <DropdownMenu
+            expanded={open}
+            onDismissRequest={() => setOpen(false)}
+            color={colors.chrome}
+            modifiers={ANCHOR}
+          >
+            <DropdownMenu.Items>
+              {(action.menu ?? []).map((m, j) =>
+                m.checked !== undefined ? (
+                  <SelectableDropdownMenuItem
+                    key={m.label}
+                    selected={m.checked}
+                    onClick={choose(j)}
+                    colors={{ containerColor: colors.chrome, selectedContainerColor: colors.tonal }}
+                  >
+                    <SelectableDropdownMenuItem.LeadingIcon>
+                      {glyph(m.icon, tint(m))}
+                    </SelectableDropdownMenuItem.LeadingIcon>
+                    <SelectableDropdownMenuItem.SelectedLeadingIcon>
+                      {glyph("check", m.destructive ? colors.danger : colors.ink)}
+                    </SelectableDropdownMenuItem.SelectedLeadingIcon>
+                    <SelectableDropdownMenuItem.Text>{words(m)}</SelectableDropdownMenuItem.Text>
+                  </SelectableDropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem key={m.label} onClick={choose(j)}>
+                    <DropdownMenuItem.LeadingIcon>{glyph(m.icon, tint(m))}</DropdownMenuItem.LeadingIcon>
+                    <DropdownMenuItem.Text>{words(m)}</DropdownMenuItem.Text>
+                  </DropdownMenuItem>
+                ),
+              )}
+            </DropdownMenu.Items>
+          </DropdownMenu>
+        </Host>
+      </View>
+      <IconButton
+        icon={action.icon}
+        label={action.label}
+        disabled={action.disabled ?? false}
+        onPress={() => setOpen(true)}
+      />
+    </View>
+  );
 }
 
 /**
@@ -211,24 +319,56 @@ export function BarPressable({ children }: { children: ReactNode }) {
 }
 
 /**
- * Buttons of a bar floating over the content (Android): one opaque plate with round ends around them, like the
- * glass capsule iOS 26 draws around a bar's buttons; one button makes a circle. Nothing of its own on iOS,
- * where the system draws the capsule. Its edge has room of its own inside the bar's view (`PLATE_EDGE_ROOM`): the
- * native view that holds it clips it to its box, and the round "…" lost its ring and shadow at its four sides.
+ * The right side of a bar of our own views. Nothing of its own on either system: iOS draws the glass capsule around a
+ * bar's buttons itself, and Material 3's top app bar has no container around its actions (AppBarTokens), so on
+ * Android they stand side by side, 48 apart with no space between (IconButtonSpace), on the bar's own surface.
  */
 export function HeaderCapsule({ children }: { children: ReactNode }) {
-  const { colors } = useTheme();
-  const edge = usePlateEdge();
   if (IOS) return <>{children}</>;
+  return <View style={styles.row}>{children}</View>;
+}
+
+/**
+ * A count on a bar button's icon (Android: a conversation's counted buttons, its agent's tasks and the computer's
+ * line), around the button. Material 3's large badge (BadgeTokens): 16 tall and at least as wide, round, the count in
+ * Label Small (11/16, medium, +0.5) on the error color, in the page's color (white on the light theme's red, near black
+ * on the dark theme's). Where BadgedBox puts it on the 24-point icon centred in the button: its start on the icon's
+ * middle, its top 2 over the icon (14 over the button's middle). It takes no touch: the button under it does.
+ */
+export function BadgedBarButton({ count, max, children }: { count: number; max?: number; children: ReactNode }) {
+  const { colors } = useTheme();
+  const { i18n } = useTranslation();
+  // In the person's language ("1.284" in Portuguese) and "99+" past `max`, as `Count` says a number.
+  const text = max !== undefined && count > max ? `${formatInt(i18n.language, max)}+` : formatInt(i18n.language, count);
   return (
-    <View style={styles.edgeRoom}>
-      <View style={[styles.row, styles.capsule, { backgroundColor: colors.glassSolid }, edge]}>{children}</View>
+    <View>
+      {children}
+      <View pointerEvents="none" style={[styles.badge, { backgroundColor: colors.danger }]}>
+        <Text
+          variant="caption"
+          maxFontSizeMultiplier={CHROME_MAX_SCALE}
+          style={[styles.badgeText, { color: colors.bg }]}
+        >
+          {text}
+        </Text>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: 4 },
-  capsule: { gap: 0, borderRadius: 20 },
-  edgeRoom: PLATE_EDGE_ROOM,
+  row: { flexDirection: "row", alignItems: "center" },
+  badge: {
+    position: "absolute",
+    left: "50%",
+    top: "50%",
+    marginTop: -14,
+    minWidth: 16,
+    minHeight: 16,
+    paddingHorizontal: 4,
+    borderRadius: 999,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  badgeText: { fontSize: 11, lineHeight: 16, fontWeight: "500", letterSpacing: 0.5, textAlign: "center" },
 });

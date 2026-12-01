@@ -245,7 +245,8 @@ export interface PushedHeaderProps {
   action?: HeaderWordAction;
   /**
    * Buttons on the right as the system's own bar buttons (iOS; a `menu` opens the system's menu from the button), our
-   * icon buttons in a capsule on Android (`useHeaderActionOptions`). In place of `right`.
+   * icon buttons in a row on Android, a `menu` there Material 3's menu from the button (`useHeaderActionOptions`). In
+   * place of `right`.
    */
   actions?: HeaderAction[];
   /**
@@ -273,10 +274,11 @@ export interface PushedHeaderProps {
  * The bar is opaque by default (`solid`, content lays out below it); `solid={false}` makes content scroll
  * under it (glass on iOS 26, blur before; the screen's scroll view needs
  * `contentInsetAdjustmentBehavior="automatic"`); `plate` puts a clear bar over a full-bleed cover. On Android
- * the right actions float in a `HeaderCapsule` and the back button is a round plate (`usePushedOptions`);
- * its opaque bar takes the screen's color (`grouped`), so no band shows above a grouped gray screen.
+ * the right actions are Material 3's top app bar actions, icon buttons in a row with no container around them
+ * (`HeaderCapsule`), and the back button is the toolbar's arrow; its opaque bar takes the screen's color (`grouped`),
+ * so no band shows above a grouped gray screen.
  * `action` is a word on the right that saves (Conta's "OK"): the system's bar button on iOS (prominent on
- * iOS 26), our small primary button on Android.
+ * iOS 26), our small primary button on Android, before the icon buttons there so the overflow (⋮) ends the bar.
  * Inside a pane of a two-pane layout (ADR 0212: the iPhone Duo's inner display) the same title, line and buttons are
  * the pane's own bar (`PaneHeader`), and the navigator's options are left alone.
  */
@@ -515,8 +517,9 @@ function LeadingTitle({ text, side }: { text: string; side: number }) {
 }
 
 /**
- * A word and buttons together on a bar (a task's "Concluir" beside its "…"): the word at the bar's end, the buttons
- * before it (the system's own on iOS; on Android our capsule, then the word's button).
+ * A word and buttons together on a bar (a task's "Concluir" beside its "…"): on iOS the word at the bar's end, the
+ * system's own buttons before it. On Android the word's button first, then our icon buttons: Material 3's top app bar
+ * ends with its overflow menu, so the "…" stays the last thing in the bar.
  */
 function withWord(
   opts: NativeStackNavigationOptions,
@@ -548,7 +551,6 @@ function withWord(
     ...opts,
     headerRight: (props) => (
       <View style={[styles.headerRight, styles.headerWithWord]}>
-        {buttons?.(props)}
         <Button
           size="sm"
           variant={opens ? "secondary" : "primary"}
@@ -556,6 +558,7 @@ function withWord(
           disabled={disabled}
           onPress={onPress}
         />
+        {buttons?.(props)}
       </View>
     ),
   };
@@ -576,7 +579,9 @@ export interface HeaderWordAction {
 /**
  * A title of our own in the native bar (centered on iOS, leading on Android): a view (the conversation's pill), or the
  * words with their line under them. `side`: the room kept on each side, the wider side's, so iOS centres it instead
- * of pushing it against the back button.
+ * of pushing it against the back button. Android takes all the room the bar gives it: the navigator puts a drawn
+ * title in a view that already spans from the back arrow to the buttons, and Material 3's title fills that span
+ * before it is cut (a width kept for iOS's centring cut it some 45 points early there).
  */
 function HeaderTitle({
   text,
@@ -594,7 +599,7 @@ function HeaderTitle({
   const { width } = useWindowDimensions();
   const c = useColors();
   return (
-    <View style={[styles.headerTitle, { maxWidth: width - 2 * side }]}>
+    <View style={[styles.headerTitle, IOS ? { maxWidth: width - 2 * side } : null]}>
       {text ? (
         <Text variant="body" numberOfLines={1} style={styles.titleText}>
           {text}
@@ -635,10 +640,28 @@ export const successHaptic = () => haptics.success();
 /** Didn't work: a connection that failed. */
 export const errorHaptic = () => haptics.error();
 
-/** Puts a text on the clipboard; resolves false when the system refused. */
-export function copyText(text: string): Promise<boolean> {
-  return Clipboard.setStringAsync(text).then(
-    (ok) => ok !== false,
+/**
+ * Android 13 and later confirm every copy themselves, at the bottom of the screen with a preview of what was copied:
+ * an app's own word for it there says it twice (Android's guide asks apps to drop it from Android 13 on).
+ */
+const SYSTEM_SAYS_COPIED = Platform.OS === "android" && typeof Platform.Version === "number" && Platform.Version >= 33;
+
+/**
+ * Puts a text on the clipboard; resolves false when the system refused. `confirm` is the app's word that it was copied
+ * (its toast), said only where the system says nothing of its own (`SYSTEM_SAYS_COPIED`); a refusal is the caller's to
+ * say, everywhere. `sensitive` (a token, a secret) keeps the text out of Android's preview of the copy and out of the
+ * keyboard's clipboard suggestions.
+ */
+export function copyText(
+  text: string,
+  { sensitive = false, confirm }: { sensitive?: boolean; confirm?: () => void } = {},
+): Promise<boolean> {
+  return Clipboard.setStringAsync(text, sensitive ? { android: { isSensitive: true } } : undefined).then(
+    (ok) => {
+      const copied = ok !== false;
+      if (copied && !SYSTEM_SAYS_COPIED) confirm?.();
+      return copied;
+    },
     () => false,
   );
 }
@@ -658,6 +681,13 @@ export function Loaded({ children }: { children: ReactNode }) {
   return <Animated.View entering={reducedMotion ? undefined : LOADED_IN}>{children}</Animated.View>;
 }
 
+/**
+ * The bar's room above and under its action: iOS's 10, over a hairline on the grouped gray. Android's is Material 3's
+ * bottom app bar: 12 above and under its action and 16 at its sides, in the bars' own tone (SurfaceContainer), with no
+ * divider.
+ */
+const BAR_ROOM = Platform.OS === "android" ? 12 : 10;
+
 /** A screen's one action, pinned under its scroll over the home indicator: always at hand, however long the list. */
 export function BottomBar({ bottom, children }: { bottom: number; children: ReactNode }) {
   const c = useColors();
@@ -667,12 +697,8 @@ export function BottomBar({ bottom, children }: { bottom: number; children: Reac
     <View
       style={[
         styles.bar,
-        {
-          paddingHorizontal: 16 + side,
-          paddingBottom: bottom + 10,
-          backgroundColor: c.grouped,
-          borderTopColor: c.line2,
-        },
+        IOS ? { backgroundColor: c.grouped, borderTopColor: c.line2 } : { backgroundColor: c.chrome },
+        { paddingHorizontal: 16 + side, paddingBottom: bottom + BAR_ROOM },
       ]}
     >
       {children}
@@ -681,7 +707,7 @@ export function BottomBar({ bottom, children }: { bottom: number; children: Reac
 }
 
 const styles = StyleSheet.create({
-  bar: { paddingHorizontal: 16, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth },
+  bar: { paddingTop: BAR_ROOM, borderTopWidth: IOS ? StyleSheet.hairlineWidth : 0 },
   tile: { alignItems: "center", justifyContent: "center" },
   channelTile: { alignItems: "center", justifyContent: "center", borderCurve: "continuous" },
   action: {

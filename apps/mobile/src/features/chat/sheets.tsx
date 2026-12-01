@@ -171,8 +171,11 @@ export function messageActionsOf(context: MessageActionsContext, close: () => vo
     toggle({ reaction, on: !mine });
     close();
   };
-  const copied = (ok: boolean, title: string) =>
-    toast(ok ? { title, icon: "copy" } : { title: t("mobile.app.failed"), icon: "x" });
+  // Copied: said by the app only where the system doesn't say it itself (`copyText`); a refusal, always.
+  const copy = (text: string, title: string) =>
+    void copyText(text, { confirm: () => toast({ title, icon: "copy" }) }).then(
+      (ok) => ok || toast({ title: t("mobile.app.failed"), icon: "x" }),
+    );
   const answer: MessageAction[] = [
     ...(!m.local && onReply
       ? [
@@ -213,7 +216,7 @@ export function messageActionsOf(context: MessageActionsContext, close: () => vo
             label: t("mobile.chat.copy"),
             onPress: () => {
               close();
-              void copyText(m.body).then((ok) => copied(ok, t("mobile.chat.copied")));
+              copy(m.body, t("mobile.chat.copied"));
             },
           },
         ]
@@ -270,9 +273,7 @@ export function messageActionsOf(context: MessageActionsContext, close: () => vo
             label: t("messageRefs.copy"),
             onPress: () => {
               close();
-              void copyText(`${serverUrl()}${messagePath(orgId, m)}`).then((ok) =>
-                copied(ok, t("contextMenu.linkCopied")),
-              );
+              copy(`${serverUrl()}${messagePath(orgId, m)}`, t("contextMenu.linkCopied"));
             },
           },
         ]

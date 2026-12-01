@@ -10,9 +10,10 @@ const GLASS_BAR = { side: 20, button: 44, gap: 20, between: 16 } as const;
 const PILL_MIN = 96;
 
 /**
- * The conversation pill's room between the back button and the right buttons (`HeaderPill`): `extra` system buttons
- * besides "…" and `lead` points of our own views first in their group. `liquid`: iOS 26's glass bar; otherwise our own
- * 44-point buttons side by side (Android, older iOS). Pure, so its numbers are tested.
+ * The conversation pill's room between the back button and the right buttons (`HeaderPill` on iOS): `extra` system
+ * buttons besides "…" and `lead` points of our own views first in their group. `liquid`: iOS 26's glass bar; otherwise
+ * 44-point buttons side by side (iOS before 26). Android's title has no pill to size: it takes the room its native bar
+ * gives a title, from the back arrow to the buttons, as Material 3's does. Pure, so its numbers are tested.
  */
 export function pillRoom(screen: number, extra: number, lead: number, liquid: boolean): number {
   if (liquid) {
@@ -21,7 +22,7 @@ export function pillRoom(screen: number, extra: number, lead: number, liquid: bo
     const group = lead + (extra + 1) * button + (items - 1) * between;
     return Math.max(PILL_MIN, screen - (side + button + gap) - (gap + group + side));
   }
-  // The bar's margins, the back and "…" circles and a gap on each side; our buttons 44 each, the counted views as wide
+  // The bar's margins, the back and "…" circles and a gap on each side; the buttons 44 each, the counted views as wide
   // as they are.
   return Math.max(PILL_MIN, screen - 152 - extra * 44 - lead);
 }
