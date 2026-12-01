@@ -122,3 +122,24 @@ place it is one tap away from anywhere in the app, and Threads moves to You › 
 - **Its badge.** The tab bar no longer counts threads and missions with something new; their row in You › Work shows
   that count instead. Conversas' badge (channels and DMs) and Caixa's (what waits on you) stay.
 - **You › Work** loses its Drive row: the Drive is a tab.
+
+## Addendum (2026-12-01): the iPhone's tabs are the system's bottom toolbar
+
+On an iPhone where the system has Liquid Glass (iOS 26 on) at compact width, the tab bar is hidden and each tab root
+has the system's own bottom toolbar instead: a round button for the section in view and the system's search field
+beside it. Everywhere else the system's tab bar stays as it was: Material's navigation bar on Android, UIKit's tab bar
+before iOS 26, and the system's tab bar on a wide window (an iPad, an unfolded iPhone Duo).
+
+- **What draws it.** expo-router's `Stack.Toolbar placement="bottom"` on each root page (`features/dock/SectionBar`):
+  a `Stack.Toolbar.Menu` and a `Stack.Toolbar.SearchBarSlot` holding the root's `Stack.SearchBar`. UIKit draws the
+  glass, the menu, the field and the keyboard's handling; the app draws nothing of the bar. The system tab bar
+  (`NativeTabs hidden`) keeps holding the five stacks, so each tab keeps its screen and place as before.
+- **The button.** The section in view's symbol (the system's, our agent for Agentes). Its menu lists Conversas,
+  Drive, Agentes and Caixa, the one in view checked and the counts under their names (unread conversations, what
+  waits on you: a bottom toolbar takes no badge), then Conectores, which opens as a sheet with its own stack.
+- **The search.** The field searches in place: while it is on, `SearchBody` (the search tab's body, `search/model.ts`)
+  covers the root with the recent searches, the filters in words and the results; cancelling gives the root back. The
+  search tab stays for the other layouts and for links to it.
+- **The work line.** A capsule of the system's glass over the toolbar (`AlongOverToolbar`); the lists keep its room.
+- **Replaced.** The bar drawn by the app (a glass button that opened into a strip of the sections, with its own
+  gesture and spring) is gone: its strip was laid out by the app and broke on the phone.
