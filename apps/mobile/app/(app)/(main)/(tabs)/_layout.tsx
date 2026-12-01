@@ -1,6 +1,5 @@
 import { NativeTabs } from "expo-router/native-tabs";
 import { memo, useLayoutEffect, useMemo, useState } from "react";
-import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Dock } from "@/features/dock/Dock";
 import { DOCK_HERE } from "@/features/dock/here";

@@ -365,7 +365,7 @@ jobs:
                 label="$name-$look-$(echo "$tour" | tr -cd 'A-Za-z0-9')"
                 log="$out/$label.log"
                 xcrun simctl terminate "$udid" "$bundle" 2> /dev/null || true
-                xcrun simctl spawn "$udid" log stream --style compact \
+                xcrun simctl spawn "$udid" log stream --style compact --level debug \
                   --predicate 'eventMessage CONTAINS "[perf]"' > "$log" 2>&1 &
                 stream=$!
                 sleep 1

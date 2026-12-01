@@ -8,6 +8,7 @@ import { Dock208 } from "@/features/dock/Dock208";
 import { dockRoom } from "@/features/dock/logic";
 import { stage } from "@/features/preview/stage";
 import { searchField } from "@/features/search/field";
+import { SystemTabBar } from "@/features/tabs/SystemTabBar";
 import { logPerf, PERF_BENCH } from "@/lib/perf-bench";
 import { TabFoot } from "@/ui/LargeTitleScreen";
 import { router } from "@/ui/navigation";
@@ -179,6 +180,18 @@ function Preview() {
     };
   }, [tour]);
 
+  // The app's own system tab bar (Material's navigation bar on Android), with counts of its own.
+  if (asked?.v === "app")
+    return (
+      <>
+        <SystemTabBar chats={3} waiting={2} along={false} />
+        <View pointerEvents="none" style={[styles.note, { top: safe.top + 2 }]}>
+          <RNText allowFontScaling={false} style={styles.words}>
+            app · {step}
+          </RNText>
+        </View>
+      </>
+    );
   const system = asked?.v === "sys" || asked?.v === "sys27";
   if (system)
     return (

@@ -1,4 +1,4 @@
-import { StyleSheet, Text as RNText, View } from "react-native";
+import { Text as RNText, StyleSheet, View } from "react-native";
 import { KeyboardStickyView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PushedHeader } from "@/features/shared/parts";

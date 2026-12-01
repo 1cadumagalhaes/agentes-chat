@@ -1,8 +1,20 @@
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { PushedHeader } from "@/features/shared/parts";
 import { useTour } from "@/features/preview/tour";
-import { Button, Chip, Count, GroupedList, GroupedRow, IconButton, SCREEN_X, SectionHeader, Tag, Toggle, useToast } from "@/ui";
+import { PushedHeader } from "@/features/shared/parts";
+import {
+  Button,
+  Chip,
+  Count,
+  GroupedList,
+  GroupedRow,
+  IconButton,
+  SCREEN_X,
+  SectionHeader,
+  Tag,
+  Toggle,
+  useToast,
+} from "@/ui";
 
 /**
  * Measuring builds only: a page pushed over the kit's root, with the system's bar, its back and two buttons in it
@@ -12,12 +24,7 @@ import { Button, Chip, Count, GroupedList, GroupedRow, IconButton, SCREEN_X, Sec
 export default function PreviewKitControls() {
   const toast = useToast();
   const [on, setOn] = useState(false);
-  useTour(
-    [
-      { name: "controls-toast", ms: 2200, run: () => toast({ title: "Link copiado", icon: "check" }) },
-    ],
-    3000,
-  );
+  useTour([{ name: "controls-toast", ms: 2200, run: () => toast({ title: "Link copiado", icon: "check" }) }], 3000);
   return (
     <>
       <PushedHeader
@@ -31,7 +38,14 @@ export default function PreviewKitControls() {
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.body}>
         <GroupedList>
           <GroupedRow icon="plug" label="GitHub" sub="3 ferramentas" chevron onPress={() => {}} />
-          <GroupedRow icon="mail" label="E-mail da equipe" sub="Precisa reconectar" subTone="amber" chevron onPress={() => {}} />
+          <GroupedRow
+            icon="mail"
+            label="E-mail da equipe"
+            sub="Precisa reconectar"
+            subTone="amber"
+            chevron
+            onPress={() => {}}
+          />
           <GroupedRow icon="calendar" label="Agenda" value="Ligado" chevron onPress={() => {}} />
           <GroupedRow icon="key" label="Senhas" checked onPress={() => {}} />
           <GroupedRow icon="trash" label="Remover conector" danger onPress={() => {}} />
@@ -39,7 +53,7 @@ export default function PreviewKitControls() {
         <SectionHeader title="Botões" />
         <View style={styles.stack}>
           <Button variant="primary" label="Conectar" onPress={() => {}} wide />
-          <Button variant="secondary" label="Testar conexão" icon="refresh" onPress={() => {}} wide />
+          <Button variant="secondary" label="Testar conexão" icon="bolt" onPress={() => {}} wide />
           <View style={styles.row}>
             <Button variant="ghost" size="sm" label="Cancelar" onPress={() => {}} />
             <Button variant="text" size="sm" label="Saiba mais" onPress={() => {}} />

@@ -1,7 +1,16 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTour } from "@/features/preview/tour";
-import { GroupedList, GroupedRow, LargeTitleScreen, ListRow, SCREEN_X, SearchField, SectionHeader, Segmented } from "@/ui";
+import {
+  GroupedList,
+  GroupedRow,
+  LargeTitleScreen,
+  ListRow,
+  SCREEN_X,
+  SearchField,
+  SectionHeader,
+  Segmented,
+} from "@/ui";
 import { router } from "@/ui/navigation";
 import { useTheme } from "@/ui/theme";
 

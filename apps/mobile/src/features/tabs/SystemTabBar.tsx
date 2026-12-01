@@ -64,12 +64,6 @@ const ICONS = Object.fromEntries(
 const ANDROID = Platform.OS === "android";
 
 /** iOS 26 holds the work-along line in the bar's own accessory; elsewhere it is a strip on the tab roots. */
-const ACCESSORY = alongInAccessory(Platform.OS, Platform.Version);
-
-/** Android draws Material's navigation bar (`look`). */
-const ANDROID = Platform.OS === "android";
-
-/** iOS 26 holds the work-along line in the bar's own accessory; elsewhere it is a strip on the tab roots. */
 export const ACCESSORY = alongInAccessory(Platform.OS, Platform.Version);
 
 export interface SystemTabBarProps {
@@ -118,47 +112,47 @@ export function SystemTabBar({ chats, waiting, along }: SystemTabBarProps) {
   );
   return (
     <NativeTabs
-        tintColor={colors.ink}
-        iconColor={look.iconColor}
-        labelStyle={look.labelStyle}
-        backgroundColor={look.surface}
-        // iOS draws badge text in white whatever we ask: a red dark enough for it, in both themes.
-        badgeBackgroundColor={TAB_BADGE.background}
-        badgeTextColor={TAB_BADGE.text}
-        indicatorColor={look.indicator}
-        rippleColor={colors.plate}
-        labelVisibilityMode="labeled"
-        // iOS 26: reading down a list, the bar folds to the current tab and comes back on the way up (the system's own).
-        minimizeBehavior="onScrollDown"
-      >
-        {along && ACCESSORY ? (
-          <NativeTabs.BottomAccessory>
-            <AccessoryLine />
-          </NativeTabs.BottomAccessory>
-        ) : null}
-        {TABS.map((tab) => {
-          const label = t(tab.label);
-          const count = counts[tab.name] ?? 0;
-          const badge = tabBadge(count);
-          return (
-            <NativeTabs.Trigger
-              key={tab.name}
-              name={tab.name}
-              {...(tab.role ? { role: tab.role } : {})}
-              accessibilityLabel={badge ? t("mobile.tabs.withCount", { label, count }) : label}
-              contentStyle={look.content}
-            >
-              {/* `sf` wins on iOS; `src` is Android's (and Agentes' on iOS). */}
-              <NativeTabs.Trigger.Icon
-                renderingMode="template"
-                src={ICONS[tab.name]}
-                {...(tab.sf ? { sf: tab.sf } : {})}
-              />
-              <NativeTabs.Trigger.Label>{label}</NativeTabs.Trigger.Label>
-              {badge ? <NativeTabs.Trigger.Badge>{badge}</NativeTabs.Trigger.Badge> : null}
-            </NativeTabs.Trigger>
-          );
-        })}
+      tintColor={colors.ink}
+      iconColor={look.iconColor}
+      labelStyle={look.labelStyle}
+      backgroundColor={look.surface}
+      // iOS draws badge text in white whatever we ask: a red dark enough for it, in both themes.
+      badgeBackgroundColor={TAB_BADGE.background}
+      badgeTextColor={TAB_BADGE.text}
+      indicatorColor={look.indicator}
+      rippleColor={colors.plate}
+      labelVisibilityMode="labeled"
+      // iOS 26: reading down a list, the bar folds to the current tab and comes back on the way up (the system's own).
+      minimizeBehavior="onScrollDown"
+    >
+      {along && ACCESSORY ? (
+        <NativeTabs.BottomAccessory>
+          <AccessoryLine />
+        </NativeTabs.BottomAccessory>
+      ) : null}
+      {TABS.map((tab) => {
+        const label = t(tab.label);
+        const count = counts[tab.name] ?? 0;
+        const badge = tabBadge(count);
+        return (
+          <NativeTabs.Trigger
+            key={tab.name}
+            name={tab.name}
+            {...(tab.role ? { role: tab.role } : {})}
+            accessibilityLabel={badge ? t("mobile.tabs.withCount", { label, count }) : label}
+            contentStyle={look.content}
+          >
+            {/* `sf` wins on iOS; `src` is Android's (and Agentes' on iOS). */}
+            <NativeTabs.Trigger.Icon
+              renderingMode="template"
+              src={ICONS[tab.name]}
+              {...(tab.sf ? { sf: tab.sf } : {})}
+            />
+            <NativeTabs.Trigger.Label>{label}</NativeTabs.Trigger.Label>
+            {badge ? <NativeTabs.Trigger.Badge>{badge}</NativeTabs.Trigger.Badge> : null}
+          </NativeTabs.Trigger>
+        );
+      })}
     </NativeTabs>
   );
 }
