@@ -6,6 +6,11 @@ import { AGENT_HEARTBEAT_FRESH_MS } from "./agent-status";
 import { agentsOnlyIn, anchorsSql, outageIn } from "./agent-work";
 import { runAuthority, runAuthorityById } from "./authority";
 import { readableChannelIds } from "./channels";
+import {
+  LIVE_ACTIVITY_CHANNEL_GRACE_MS,
+  openLiveActivityChannel,
+  releaseLiveActivityChannels,
+} from "./live-activity-channels";
 import { LIVE_ACTIVITY_DELAY_MS, noteLiveActivityInUse, queueLiveActivity } from "./live-activity-queue";
 import { inboxVisible, type NotificationLatest, type NotificationSource } from "./notifications";
 import { listMemberships } from "./organizations";
@@ -20,6 +25,9 @@ const { agents, liveActivityDevices, notifications, users } = schema;
  * are in, and the requests waiting for them (an approval, a question, a secret: their inbox's "Esperando você", the
  * one record of what waits on a person). The server computes it and sends it to Apple (`live-activity.refresh`): a
  * push-to-start when the phone shows none, an update when what shows changed, "done" and an end once nothing is left.
+ * On iOS 18 and later the activity starts on a broadcast channel of its own (`live-activity-channels.ts`), which the
+ * server updates and ends with nothing back from the phone; earlier, it gets a push token of its own, which reaches
+ * the server through the app.
  */
 
 /** The activity's layout in the app (`expo-widgets`): the content state's `name`. */
@@ -32,7 +40,10 @@ export const LIVE_ACTIVITY_SHOWN = 3;
 export const LIVE_ACTIVITY_UPDATE_EVERY_MS = 5000;
 /** A push-to-start whose activity never sent its token back is tried again only after this. */
 export const LIVE_ACTIVITY_RESTART_AFTER_MS = 10 * 60_000;
-/** A started activity's content is dimmed as out of date this long after (until its own token lets us update it). */
+/**
+ * A started activity's content is dimmed as out of date this long after, until its own token lets us update it (one
+ * started on a channel can be updated at once: it takes `LIVE_ACTIVITY_STALE_MS`).
+ */
 export const LIVE_ACTIVITY_START_STALE_MS = 10 * 60_000;
 /** An update's content is dimmed this long after, unless sent again: a server that stopped never shows old news. */
 export const LIVE_ACTIVITY_STALE_MS = 30 * 60_000;
@@ -42,6 +53,8 @@ export const LIVE_ACTIVITY_RESEND_MS = 20 * 60_000;
 const RESEND_WINDOW_MS = 5 * 60_000;
 /** "Done" stays this long on the Lock Screen after the end. */
 export const LIVE_ACTIVITY_DISMISS_MS = 4 * 60_000;
+/** The system ends an activity this long after it started: past it, nothing listens on its channel. */
+export const LIVE_ACTIVITY_MAX_MS = 8 * 3600_000;
 /** Phones kept per person: the oldest go when another registers. */
 export const MAX_LIVE_ACTIVITY_DEVICES = 10;
 
@@ -503,6 +516,8 @@ export interface LiveActivityDeviceInput {
   pushToStartToken?: string | null;
   /** The activity running on the phone, with its own token. Absent: unchanged; null: none runs. */
   activity?: { id: string; token: string } | null;
+  /** The phone takes a start on a broadcast channel (iOS 18 or later). Absent: unchanged. */
+  broadcast?: boolean;
   widgetsDir: string;
   appId?: string | null;
   sandbox?: boolean;
@@ -511,9 +526,10 @@ export interface LiveActivityDeviceInput {
 
 /**
  * Registers (or refreshes) one of the person's phones for their Live Activity. An activity it names that the server
- * didn't know replaces the one it had (and its start is settled: its token came back); its content goes to it again
- * at the next refresh, which this queues when anything changed (the app registers again every few seconds while it is
- * open). Keeps the newest `MAX_LIVE_ACTIVITY_DEVICES`. False for a closed account.
+ * didn't know replaces the one it had (and its start is settled: its token came back), a channel's one included,
+ * whose channel is closed; its content goes to it again at the next refresh, which this queues when anything changed
+ * (the app registers again every few seconds while it is open). Keeps the newest `MAX_LIVE_ACTIVITY_DEVICES`, closing
+ * the channels of the ones that go. False for a closed account.
  */
 export async function registerLiveActivityDevice(
   db: Database,
@@ -532,32 +548,42 @@ export async function registerLiveActivityDevice(
     ...(input.sandbox !== undefined ? { apnsSandbox: input.sandbox } : {}),
     ...(input.locale ? { locale: input.locale } : {}),
     ...(input.pushToStartToken !== undefined ? { pushToStartToken: input.pushToStartToken } : {}),
+    ...(input.broadcast !== undefined ? { broadcast: input.broadcast } : {}),
     updatedAt: now,
   };
   const activity = input.activity;
-  // A new activity (or a new token for it): the next refresh sends it everything, whatever was sent before.
+  // A new activity (or a new token for it): the next refresh sends it everything, whatever was sent before. It is
+  // the phone's one activity now: a channel the server started one on has nothing listening any more.
   const fresh = activity && (activity.id !== known?.activityId || activity.token !== known?.activityToken);
   const activityFields =
     activity === undefined
       ? {}
       : activity === null
-        ? { activityId: null, activityToken: null, lastSent: null, lastSentAt: null }
+        ? { activityId: null, activityToken: null, channelId: null, lastSent: null, lastSentAt: null }
         : fresh
-          ? { activityId: activity.id, activityToken: activity.token, startedAt: null, lastSentAt: null }
+          ? {
+              activityId: activity.id,
+              activityToken: activity.token,
+              channelId: null,
+              startedAt: null,
+              lastSentAt: null,
+            }
           : {};
   if (known) {
     await db
       .update(liveActivityDevices)
       .set({ ...fields, ...activityFields })
       .where(eq(liveActivityDevices.id, known.id));
+    if ((activity === null || fresh) && known.channelId) await releaseLiveActivityChannels(db, [known.channelId], now);
     const changed =
       known.widgetsDir !== input.widgetsDir ||
       (input.appId !== undefined && input.appId !== known.appId) ||
       (input.sandbox !== undefined && input.sandbox !== known.apnsSandbox) ||
       (Boolean(input.locale) && input.locale !== known.locale) ||
       (input.pushToStartToken !== undefined && input.pushToStartToken !== known.pushToStartToken) ||
+      (input.broadcast !== undefined && input.broadcast !== known.broadcast) ||
       Boolean(fresh) ||
-      (activity === null && known.activityId !== null);
+      (activity === null && (known.activityId !== null || known.channelId !== null));
     if (changed) await queueLiveActivity(db, userId);
     return true;
   }
@@ -582,26 +608,47 @@ export async function registerLiveActivityDevice(
     .where(eq(liveActivityDevices.userId, userId))
     .orderBy(desc(liveActivityDevices.updatedAt))
     .limit(MAX_LIVE_ACTIVITY_DEVICES);
-  await db.delete(liveActivityDevices).where(
-    and(
-      eq(liveActivityDevices.userId, userId),
-      notInArray(
-        liveActivityDevices.id,
-        kept.map((k) => k.id),
+  const dropped = await db
+    .delete(liveActivityDevices)
+    .where(
+      and(
+        eq(liveActivityDevices.userId, userId),
+        notInArray(
+          liveActivityDevices.id,
+          kept.map((k) => k.id),
+        ),
       ),
-    ),
+    )
+    .returning({ channelId: liveActivityDevices.channelId });
+  await releaseLiveActivityChannels(
+    db,
+    dropped.map((d) => d.channelId),
+    now,
   );
   noteLiveActivityInUse();
   await queueLiveActivity(db, userId);
   return true;
 }
 
-/** Forgets one of the person's phones (the switch turned off, signing out). Anyone else's are untouched. */
-export async function unregisterLiveActivityDevice(db: Database, userId: string, installId: string): Promise<boolean> {
+/**
+ * Forgets one of the person's phones (the switch turned off, signing out): the app ends its activities, so a channel
+ * one listened on is closed now. Anyone else's are untouched.
+ */
+export async function unregisterLiveActivityDevice(
+  db: Database,
+  userId: string,
+  installId: string,
+  now = new Date(),
+): Promise<boolean> {
   const rows = await db
     .delete(liveActivityDevices)
     .where(and(eq(liveActivityDevices.userId, userId), eq(liveActivityDevices.installId, installId)))
-    .returning({ id: liveActivityDevices.id });
+    .returning({ id: liveActivityDevices.id, channelId: liveActivityDevices.channelId });
+  await releaseLiveActivityChannels(
+    db,
+    rows.map((r) => r.channelId),
+    now,
+  );
   return rows.length > 0;
 }
 
@@ -612,7 +659,16 @@ export interface LiveActivityDeps {
   /** The phones' sender: its `sendLiveActivity` reaches Apple (straight or through the push relay). */
   push?: PushSender | null;
   now?: () => Date;
+  /** Where a channel Apple wouldn't open is told, for the operator (`LIVE_ACTIVITY_CHANNEL_WARN_MS`). */
+  log?: { warn(message: string, data?: Record<string, unknown>): void };
 }
+
+/**
+ * Apple opening no broadcast channel (the app's Broadcast capability off, its channels all taken) is logged at most
+ * this often per process: each start then gives its activity a token of its own, which works while the app runs.
+ */
+const LIVE_ACTIVITY_CHANNEL_WARN_MS = 3600_000;
+let channelWarnedAt = Number.NEGATIVE_INFINITY;
 
 type Device = typeof liveActivityDevices.$inferSelect;
 
@@ -627,6 +683,7 @@ const unchanged = (d: Device) => {
   return and(
     eq(t.id, d.id),
     d.activityToken === null ? isNull(t.activityToken) : eq(t.activityToken, d.activityToken),
+    d.channelId === null ? isNull(t.channelId) : eq(t.channelId, d.channelId),
     d.pushToStartToken === null ? isNull(t.pushToStartToken) : eq(t.pushToStartToken, d.pushToStartToken),
     d.startedAt === null ? isNull(t.startedAt) : eq(t.startedAt, d.startedAt),
     d.lastSent === null ? isNull(t.lastSent) : eq(t.lastSent, d.lastSent),
@@ -651,15 +708,18 @@ export async function runLiveActivityJob(
 
 /**
  * Sends each of the person's phones what its activity should show now (ADR 0210 §3):
- * - content and the activity's token: an `update` when the content changed (at most one every
- *   `LIVE_ACTIVITY_UPDATE_EVERY_MS` unless the tone changed: a later refresh sends the rest), or the same again once
- *   `LIVE_ACTIVITY_RESEND_MS` old, so it never goes stale while it is right;
- * - content, no activity token, a push-to-start token and no start in `LIVE_ACTIVITY_RESTART_AFTER_MS`: a `start`,
- *   with the system's alert;
- * - nothing left and an activity's token: an `update` saying "done", then an `end` that takes it off in
- *   `LIVE_ACTIVITY_DISMISS_MS`; the activity is forgotten.
- * A token Apple says is gone is cleared. Each write lands only on the row as read, so two refreshes at once send once;
- * what wasn't taken is written back, and a failure that may pass is thrown for the outbox to retry.
+ * - content and an activity to reach (its broadcast channel, else its own token): an `update` when the content
+ *   changed (at most one every `LIVE_ACTIVITY_UPDATE_EVERY_MS` unless the tone changed: a later refresh sends the
+ *   rest), or the same again once `LIVE_ACTIVITY_RESEND_MS` old, so it never goes stale while it is right;
+ * - content, none to reach, a push-to-start token and no start in `LIVE_ACTIVITY_RESTART_AFTER_MS`: a `start`, with
+ *   the system's alert, on a broadcast channel opened for it when the phone takes one (iOS 18+, the addendum of
+ *   2026-12-01), else asking for the activity's own token;
+ * - nothing left and an activity to reach: an `update` saying "done", then an `end` that takes it off in
+ *   `LIVE_ACTIVITY_DISMISS_MS`; the activity is forgotten and its channel closed `LIVE_ACTIVITY_CHANNEL_GRACE_MS` on.
+ * A channel's activity past `LIVE_ACTIVITY_MAX_MS` has ended by itself: it is forgotten, its channel closed. A token or
+ * channel Apple says is gone is cleared. Each write lands only on the row as read, so two refreshes at once send once;
+ * what wasn't taken is written back (and a channel opened for it closed), and a failure that may pass is thrown for
+ * the outbox to retry.
  */
 export async function refreshLiveActivity(deps: LiveActivityDeps, userId: string) {
   const { db } = deps;
@@ -682,32 +742,78 @@ export async function refreshLiveActivity(deps: LiveActivityDeps, userId: string
     const plan = planOf(device, state, locale, now);
     if (plan.kind === "later") later = Math.min(later ?? plan.at, plan.at);
     if (plan.kind === "later" || plan.kind === "none") continue;
+    let { write, messages } = plan;
+    // A start on a channel of its own when the phone takes one; with none opened, the activity's own token. On a
+    // channel the server can update it from the first moment, so it goes stale only as an update does.
+    let opened: string | null = null;
+    if (plan.kind === "start" && device.broadcast) {
+      const channel = await openLiveActivityChannel(
+        db,
+        deps.push,
+        { appId: device.appId, sandbox: device.apnsSandbox },
+        now,
+      );
+      if (!channel.ok && deps.log && Date.now() - channelWarnedAt >= LIVE_ACTIVITY_CHANNEL_WARN_MS) {
+        channelWarnedAt = Date.now();
+        deps.log.warn("Live Activity: Apple opened no broadcast channel, so the activity gets a token of its own", {
+          error: channel.error,
+          hint: "turn on Broadcast for the app (developer site › Identifiers › Push Notifications)",
+        });
+      }
+      if (channel.ok) {
+        opened = channel.channel;
+        write = { ...write, channelId: opened };
+        messages = messages.map(({ inputPushToken: _, ...m }) => ({
+          ...m,
+          inputPushChannel: channel.channel,
+          staleDate: seconds(now.getTime() + LIVE_ACTIVITY_STALE_MS),
+        }));
+      }
+    }
     const [claimed] = await db
       .update(liveActivityDevices)
-      .set({ ...plan.write, updatedAt: now })
+      .set({ ...write, updatedAt: now })
       .where(unchanged(device))
       .returning();
-    // Another refresh wrote it first: that one sends.
-    if (!claimed) continue;
+    // Another refresh wrote it first: that one sends, and the channel opened here is never used.
+    if (!claimed) {
+      await releaseLiveActivityChannels(db, [opened], now);
+      continue;
+    }
+    // A channel's activity that ended by itself: nothing to send, its channel closed.
+    if (plan.kind === "drop" || plan.kind === "start") await releaseLiveActivityChannels(db, [plan.release], now);
+    if (messages.length === 0) continue;
     let results: PushResult[];
     try {
-      results = await send(plan.messages);
+      results = await send(messages);
     } catch (error) {
       await restore(db, claimed, device);
+      await releaseLiveActivityChannels(db, [opened], now);
       throw error;
     }
     const gone = results.filter((r) => r.unregistered).map((r) => r.token);
     const failures = results.filter((r) => !r.ok && !r.unregistered);
     sent += results.filter((r) => r.ok).length;
     const last = results[results.length - 1];
-    if (gone.length > 0) await forgetTokens(db, device.id, gone);
-    else if (failures.length > 0) {
+    if (plan.kind === "start" && !last?.ok) {
+      // Not started: as it was, and the channel opened for it closed.
+      await restore(db, claimed, device);
+      await releaseLiveActivityChannels(db, [opened], now);
+    }
+    if (gone.length > 0) {
+      await forgetTokens(db, device.id, gone);
+      // A channel Apple doesn't know any more: closed here too.
+      await releaseLiveActivityChannels(db, gone, now);
+    } else if (failures.length > 0 && plan.kind !== "start") {
       // Its last push (the end, after "done") didn't reach the phone: as it was, so the next refresh sends it again.
       if (!last?.ok) await restore(db, claimed, device);
-      for (const f of failures) if (f.retryable) retry.push(f.error ?? "not sent");
     }
-    // Sent again before it goes stale, while there is something to show and its token to show it with.
-    if (plan.kind === "update" && last?.ok)
+    for (const f of failures) if (f.retryable) retry.push(f.error ?? "not sent");
+    // Ended: its channel stays a while for a phone that was away, then closes.
+    if (plan.kind === "end" && last?.ok)
+      await releaseLiveActivityChannels(db, [plan.release], new Date(now.getTime() + LIVE_ACTIVITY_CHANNEL_GRACE_MS));
+    // Sent again before it goes stale, while there is something to show and an activity to show it with.
+    if ((plan.kind === "update" || opened) && last?.ok)
       await queueLiveActivity(db, userId, LIVE_ACTIVITY_RESEND_MS, RESEND_WINDOW_MS);
   }
   if (later !== null) await queueLiveActivity(db, userId, Math.max(later - now.getTime(), LIVE_ACTIVITY_DELAY_MS));
@@ -715,10 +821,13 @@ export async function refreshLiveActivity(deps: LiveActivityDeps, userId: string
   return { sent };
 }
 
+/** A plan that writes the row and sends; `release`: a channel nothing will listen on once it went. */
+type Sending = { write: Partial<Device>; messages: LiveActivityMessage[]; release: string | null };
+
 type Plan =
   | { kind: "none" }
   | { kind: "later"; at: number }
-  | { kind: "start" | "update" | "end"; write: Partial<Device>; messages: LiveActivityMessage[] };
+  | ({ kind: "start" | "update" | "end" | "drop" } & Sending);
 
 /** What one phone needs now. */
 function planOf(device: Device, state: LiveActivityState, locale: PushLocale, now: Date): Plan {
@@ -727,21 +836,35 @@ function planOf(device: Device, state: LiveActivityState, locale: PushLocale, no
   const content = (props: LiveActivityProps) => ({ name: LIVE_ACTIVITY_NAME, props: JSON.stringify(props) });
   const props = liveActivityProps(state, { locale, widgetsDir: device.widgetsDir, now });
   const last = parseProps(device.lastSent);
+  // A channel's activity ends by itself 8 hours after its start: past that, nothing listens on its channel.
+  const lapsed = device.channelId !== null && t - (device.startedAt?.getTime() ?? 0) >= LIVE_ACTIVITY_MAX_MS;
+  const channel = lapsed ? null : device.channelId;
+  // Where its activity is reached: its channel (a broadcast), else its own token.
+  const via = channel
+    ? { to: channel, channel: true as const }
+    : device.activityToken
+      ? { to: device.activityToken }
+      : null;
+  const forgotten = { activityId: null, activityToken: null, channelId: null, startedAt: null, lastSent: null };
+  const drop: Plan = lapsed
+    ? { kind: "drop", write: forgotten, messages: [], release: device.channelId }
+    : { kind: "none" };
   if (!props) {
-    if (!device.activityToken) return { kind: "none" };
+    if (!via) return drop;
     const done = content(liveActivityDoneProps(last, locale));
-    const base = { to: device.activityToken, contentState: done, timestamp: seconds(t), priority: 10 as const, apns };
+    const base = { ...via, contentState: done, timestamp: seconds(t), priority: 10 as const, apns };
     return {
       kind: "end",
-      write: { activityId: null, activityToken: null, lastSent: null, lastSentAt: now, startedAt: null },
+      write: { ...forgotten, lastSentAt: now },
       messages: [
         { ...base, event: "update" },
         { ...base, event: "end", dismissalDate: seconds(t + LIVE_ACTIVITY_DISMISS_MS) },
       ],
+      release: channel,
     };
   }
   const json = JSON.stringify(props);
-  if (device.activityToken) {
+  if (via) {
     const sentAt = device.lastSentAt?.getTime() ?? null;
     const due = json !== device.lastSent || sentAt === null || t - sentAt >= LIVE_ACTIVITY_RESEND_MS;
     if (!due) return { kind: "none" };
@@ -752,7 +875,7 @@ function planOf(device: Device, state: LiveActivityState, locale: PushLocale, no
       write: { lastSent: json, lastSentAt: now },
       messages: [
         {
-          to: device.activityToken,
+          ...via,
           event: "update",
           contentState: { name: LIVE_ACTIVITY_NAME, props: json },
           timestamp: seconds(t),
@@ -762,15 +885,18 @@ function planOf(device: Device, state: LiveActivityState, locale: PushLocale, no
           apns,
         },
       ],
+      release: null,
     };
   }
-  if (!device.pushToStartToken) return { kind: "none" };
-  if (device.startedAt && t - device.startedAt.getTime() < LIVE_ACTIVITY_RESTART_AFTER_MS) return { kind: "none" };
+  if (!device.pushToStartToken) return drop;
+  // A start whose activity's token never came back: not again for a while.
+  if (!lapsed && device.startedAt && t - device.startedAt.getTime() < LIVE_ACTIVITY_RESTART_AFTER_MS)
+    return { kind: "none" };
   const lead = props.agents[0];
   const body = [lead?.step, lead?.where].filter(Boolean).join(" · ");
   return {
     kind: "start",
-    write: { startedAt: now, lastSent: json, lastSentAt: now },
+    write: { ...forgotten, startedAt: now, lastSent: json, lastSentAt: now },
     messages: [
       {
         to: device.pushToStartToken,
@@ -786,6 +912,7 @@ function planOf(device: Device, state: LiveActivityState, locale: PushLocale, no
         apns,
       },
     ],
+    release: lapsed ? device.channelId : null,
   };
 }
 
@@ -796,6 +923,7 @@ async function restore(db: Database, claimed: Device, before: Device) {
     .set({
       activityId: before.activityId,
       activityToken: before.activityToken,
+      channelId: before.channelId,
       startedAt: before.startedAt,
       lastSent: before.lastSent,
       lastSentAt: before.lastSentAt,
@@ -804,18 +932,26 @@ async function restore(db: Database, claimed: Device, before: Device) {
     .where(unchanged(claimed));
 }
 
-/** Apple says these tokens reach nothing any more: the activity is gone, or the app can't be started with it. */
+/**
+ * Apple says these tokens or channels reach nothing any more: the activity is gone (its token, its channel), or the
+ * app can't be started with it (its push-to-start token).
+ */
 async function forgetTokens(db: Database, id: string, tokens: string[]) {
-  // Hex only (the senders answer anything else as gone before it leaves): a Postgres array literal as is.
-  const list = `{${tokens.filter((t) => /^[0-9a-fA-F]+$/.test(t)).join(",")}}`;
+  // Hex tokens and base64 channel ids only (the senders answer anything else as gone before it leaves): a Postgres
+  // array literal as is.
+  const list = `{${tokens.filter((t) => /^[A-Za-z0-9+/=]+$/.test(t)).join(",")}}`;
+  const t = liveActivityDevices;
+  const lost = sql`(${t.activityToken} = any(${list}::text[]) or ${t.channelId} = any(${list}::text[]))`;
   await db
-    .update(liveActivityDevices)
+    .update(t)
     .set({
-      activityId: sql`case when ${liveActivityDevices.activityToken} = any(${list}::text[]) then null else ${liveActivityDevices.activityId} end`,
-      lastSent: sql`case when ${liveActivityDevices.activityToken} = any(${list}::text[]) then null else ${liveActivityDevices.lastSent} end`,
-      activityToken: sql`case when ${liveActivityDevices.activityToken} = any(${list}::text[]) then null else ${liveActivityDevices.activityToken} end`,
-      pushToStartToken: sql`case when ${liveActivityDevices.pushToStartToken} = any(${list}::text[]) then null else ${liveActivityDevices.pushToStartToken} end`,
+      activityId: sql`case when ${lost} then null else ${t.activityId} end`,
+      lastSent: sql`case when ${lost} then null else ${t.lastSent} end`,
+      activityToken: sql`case when ${lost} then null else ${t.activityToken} end`,
+      startedAt: sql`case when ${t.channelId} = any(${list}::text[]) then null else ${t.startedAt} end`,
+      channelId: sql`case when ${lost} then null else ${t.channelId} end`,
+      pushToStartToken: sql`case when ${t.pushToStartToken} = any(${list}::text[]) then null else ${t.pushToStartToken} end`,
       updatedAt: new Date(),
     })
-    .where(eq(liveActivityDevices.id, id));
+    .where(eq(t.id, id));
 }

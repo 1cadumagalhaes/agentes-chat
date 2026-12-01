@@ -207,6 +207,8 @@ export interface LiveActivityInput {
   widgetsDir: string;
   appId?: string | null;
   sandbox?: boolean;
+  /** The phone takes a start on a broadcast channel (iOS 18 or later, ADR 0210 addendum of 2026-12-01). */
+  broadcast?: boolean;
   locale?: string;
 }
 

@@ -1,4 +1,4 @@
-import type { ErrorReporter, PubSub } from "@agenteschat/adapters";
+import type { ErrorReporter, PubSub, PushSender } from "@agenteschat/adapters";
 import { type Database, ensureMessagePartitions } from "@agenteschat/db";
 import {
   type ArtifactDeps,
@@ -73,6 +73,7 @@ import {
   sweepEndedInboxes,
   sweepExpiredVoice,
   sweepFeedbackFiles,
+  sweepLiveActivityChannels,
   sweepSupportRequests,
   sweepWidgetDrafts,
   type VoiceDeps,
@@ -166,6 +167,11 @@ export interface WorkerDeps {
   };
   /** Error reports (ADR 0104): phones whose setup stays stuck on one step go there, one each. */
   errors?: ErrorReporter;
+  /**
+   * Live Activities' broadcast channels (ADR 0210 addendum of 2026-12-01), closed when their time comes: this server's
+   * own through `push`, the ones its push relay opened for installations through `relay`.
+   */
+  liveActivityChannels?: { push?: PushSender | null; relay?: PushSender | null };
   /** The database is the built-in one (one process): the alarms advise what fits it. */
   builtInDatabase?: boolean;
   /**
@@ -270,6 +276,8 @@ export const WORKER_INTERVALS_MS = {
   apps: 3600_000,
   /** People due a nudge on the outside chat surface (ADR 0234): their delay is in whole hours. */
   surfaceNudges: 15 * 60_000,
+  /** Live Activities' broadcast channels whose time came are closed at Apple (ADR 0210 addendum of 2026-12-01). */
+  liveActivityChannels: 5 * 60_000,
   /** Alerts the autonomy brakes held as noise, posted as one digest per agent and conversation (ADR 0131 §5). */
   autonomyDigest: 10 * 60_000,
   /** Widget tests nobody confirmed within a day go, with their routines (ADR 0135 §16). */
@@ -432,6 +440,19 @@ export function startWorkers(deps: WorkerDeps) {
     },
     bootDelay,
   );
+  const channelSenders = deps.liveActivityChannels;
+  if (channelSenders) {
+    every(
+      "liveActivityChannels",
+      WORKER_INTERVALS_MS.liveActivityChannels,
+      async () => {
+        if (!(await sweepsHere(db, deps.role))) return;
+        const closed = await sweepLiveActivityChannels({ db, ...channelSenders });
+        if (closed > 0) log.info("closed Live Activity channels", { closed });
+      },
+      bootDelay,
+    );
+  }
   // Next months' message partitions (the boot made this one), and what the server keeps only a while.
   daily("partitions", async () => {
     const created = await ensureMessagePartitions(db);
