@@ -126,8 +126,6 @@
     "cancelAheadText": "Planlanan saatte çalışmaz. Daha sonra yapmak için ajan istediğinde yeniden onayla.",
     "asksIn": "onayınızı istiyor · #{{channel}}",
     "asksYou": "onayınızı istiyor",
-    "expiresIn_one": "{{count}} dk içinde sona eriyor",
-    "expiresIn_other": "{{count}} dk içinde sona eriyor",
     "refuse": "Reddet",
     "approve": "Onayla",
     "hold": "Onaylamak için basılı tutun",
@@ -146,6 +144,13 @@
       "why": "Neden",
       "service": "Hizmet",
       "nextTime": "Bir dahaki sefere"
+    },
+    "fromMailbox": "gönderen: {{from}}",
+    "details": {
+      "does": "{{name}} ne yapacak",
+      "exact": "Yalnızca bu sefer ve bu değerlerle. Tam çağrı: `{{call}}`",
+      "from": "Nereden geldi",
+      "asked": "İstendi"
     },
     "whyPlaceholderF": "Neden? İsteğe bağlı ama {{name}} bundan öğrenir",
     "whyPlaceholderM": "Neden? İsteğe bağlı ama {{name}} bundan öğrenir",

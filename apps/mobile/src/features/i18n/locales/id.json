@@ -120,7 +120,6 @@
     "cancelAheadText": "Tindakan ini tidak berjalan pada waktunya. Untuk melakukannya nanti, setujui lagi saat agen memintanya.",
     "asksIn": "meminta persetujuanmu · #{{channel}}",
     "asksYou": "meminta persetujuanmu",
-    "expiresIn_other": "berakhir dalam {{count}} mnt",
     "refuse": "Tolak",
     "approve": "Setujui",
     "hold": "Tahan untuk menyetujui",
@@ -139,6 +138,13 @@
       "why": "Alasan",
       "service": "Layanan",
       "nextTime": "Lain kali"
+    },
+    "fromMailbox": "dari {{from}}",
+    "details": {
+      "does": "Yang akan dilakukan {{name}}",
+      "exact": "Hanya kali ini dan dengan nilai ini. Panggilan persisnya: `{{call}}`",
+      "from": "Asal permintaan",
+      "asked": "Diminta"
     },
     "whyPlaceholderF": "Kenapa? Opsional, tapi {{name}} belajar dari situ",
     "whyPlaceholderM": "Kenapa? Opsional, tapi {{name}} belajar dari situ",

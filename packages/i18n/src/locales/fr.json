@@ -5050,6 +5050,7 @@
     "labelFile": "Le fichier {{path}}",
     "placeholder": "Saisissez-le ici",
     "account": "Compte : {{username}}.",
+    "accountShort": "compte {{username}}",
     "private": "Envoyé chiffré directement à l'ordinateur. Il reste hors du chat et loin de l'agent.",
     "send": "Envoyer",
     "decline": "Refuser",
@@ -5511,6 +5512,7 @@
     },
     "card": {
       "save": "Enregistrer dans le Vault",
+      "saveFor": "Enregistrer dans le Vault pour {{agent}}",
       "saveText": "La prochaine fois, vos agents l'utilisent sans vous le demander.",
       "scope": "Enregistrer en tant que",
       "personalText": "Vous seul le voyez",
@@ -5629,7 +5631,7 @@
     "askManyOther_other": "J'ai besoin d'un accord pour continuer ces {{count}} actions :",
     "all": {
       "approve": "Tout approuver",
-      "refuse": "Pas maintenant pour tout",
+      "refuse": "Tout refuser",
       "partial": "Vous pouvez décider pour {{mine}} sur {{count}} : Tout approuver ne couvre que celles-là. Les autres attendent {{who}}.",
       "partialAdmin": "un admin",
       "waitingCount_one": "{{count}} en attente",
@@ -5728,7 +5730,30 @@
     "refusedByYou": "Refusée par vous · {{when}}",
     "expiresIn": "Expire dans {{time}}",
     "expired": "Expirée",
-    "expiresDetail": "expire dans {{time}}",
+    "change": {
+      "description": "Nouvelle description",
+      "comment": "Commentaire",
+      "message": "Message",
+      "text": "Texte"
+    },
+    "warning": {
+      "production": "Part en production",
+      "leaves": "Sort de l'entreprise · irréversible",
+      "leavesPersonal": "Part chez quelqu'un d'autre · irréversible",
+      "noUndo": "Irréversible",
+      "revert": "Annulable avec un revert",
+      "unsent": "Reste dans les brouillons : rien n'est envoyé"
+    },
+    "seeAll": "Tout voir",
+    "seeRequest": "Voir toute la demande",
+    "seeWholeText": "Voir tout le texte",
+    "requestDetails": "Détails de la demande",
+    "validUntil": "Valable jusqu'à {{when}}",
+    "asksYou": "<b>{{name}}</b> demande votre approbation",
+    "asksAny": "<b>{{name}}</b> demande une approbation",
+    "openIn": "Ouvrir dans {{service}}",
+    "from": "depuis {{mailbox}}",
+    "nextTime": "La prochaine fois",
     "ahead": {
       "line": "Approuve une action future : elle s'exécute toute seule {{when}}, sans redemander",
       "scheduled": "Prévue {{when}}",
@@ -5766,7 +5791,24 @@
         "other": "Approuver {{target}}"
       },
       "github": {
-        "merge_pull_request": "Faire le merge de la PR #{{number}} dans {{repo}}",
+        "merge_pull_request": "Faire le merge de la PR #{{number}}",
+        "pull": {
+          "body": "Mettre à jour la description de la PR #{{number}}",
+          "title": "Renommer la PR #{{number}}",
+          "close": "Fermer la PR #{{number}}",
+          "reopen": "Rouvrir la PR #{{number}}",
+          "other": "Modifier la PR #{{number}}"
+        },
+        "issue": {
+          "body": "Mettre à jour la description de l'issue #{{number}}",
+          "title": "Renommer l'issue #{{number}}",
+          "close": "Fermer l'issue #{{number}}",
+          "reopen": "Rouvrir l'issue #{{number}}",
+          "other": "Modifier l'issue #{{number}}"
+        },
+        "comment": "Commenter l'issue #{{number}}",
+        "createIssue": "Créer l'issue « {{title}} »",
+        "createPull": "Ouvrir la PR « {{title}} »",
         "pull_request_review_write": "Relire la PR #{{number}} dans {{repo}}",
         "actions_run_trigger": "Lancer {{method}} dans {{repo}}",
         "delete_repository": "Supprimer le dépôt {{repo}}"
@@ -5968,6 +6010,7 @@
       "issueStatus": "<b>{{name}}</b> a déplacé une tâche que vous suivez",
       "issueDone": "<b>{{name}}</b> a terminé une tâche que vous suivez",
       "approval": "<b>{{name}}</b> a demandé une approbation",
+      "approvalDoing": "<b>{{name}}</b> veut {{doing}}",
       "missionFinished": "<b>{{name}}</b> a terminé une mission",
       "missionStopped": "<b>{{name}}</b> a arrêté une mission",
       "routineFinished": "<b>{{name}}</b> a terminé une routine",
@@ -6171,7 +6214,6 @@
     "summary_one": "{{count}} demande vous attend",
     "summary_many": "{{count}} demandes vous attendent",
     "summary_other": "{{count}} demandes vous attendent",
-    "urgent": "la plus urgente expire dans {{time}}",
     "nothing": "Rien ne vous attend pour le moment.",
     "search": "Rechercher des demandes",
     "filters": "Filtrer",
@@ -6195,8 +6237,6 @@
       "draft": "veut enregistrer un brouillon d'e-mail",
       "other": "demande une approbation"
     },
-    "left": "{{time}} pour décider",
-    "leftUrgent": "expire dans {{time}}",
     "trait": {
       "production": "Production",
       "irreversible": "Irréversible",
@@ -6311,7 +6351,7 @@
         "readsOnly": "Lecture seule"
       },
       "undo": "Annuler",
-      "deadline": "Temps restant",
+      "deadline": "Valable jusqu'à",
       "decides": "Qui décide",
       "decidesRole": "Toute personne ayant le rôle {{role}}",
       "state": "Statut",
@@ -21319,7 +21359,6 @@
     "card": {
       "group": "Demande d'aide de {{name}} dans le navigateur",
       "group_female": "Demande d'aide de {{name}} dans le navigateur",
-      "left": "Encore {{time}}",
       "where": "Dans le navigateur de {{name}}",
       "where_female": "Dans le navigateur de {{name}}",
       "open": "Ouvrir",
@@ -22194,10 +22233,10 @@
       "offline": "Hors ligne depuis {{time}}"
     },
     "ask": {
-      "banner": "{{name}} a besoin de vous : « {{ask}} » · {{time}}",
-      "banner_female": "{{name}} a besoin de vous : « {{ask}} » · {{time}}",
-      "bannerOther": "{{name}} a demandé à {{person}} : « {{ask}} » · {{time}}",
-      "bannerOther_female": "{{name}} a demandé à {{person}} : « {{ask}} » · {{time}}"
+      "banner": "{{name}} a besoin de vous : « {{ask}} »",
+      "banner_female": "{{name}} a besoin de vous : « {{ask}} »",
+      "bannerOther": "{{name}} a demandé à {{person}} : « {{ask}} »",
+      "bannerOther_female": "{{name}} a demandé à {{person}} : « {{ask}} »"
     },
     "state": {
       "opening": "Ouverture de l'ordinateur de {{name}}…",

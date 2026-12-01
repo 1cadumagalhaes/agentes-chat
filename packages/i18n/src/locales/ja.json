@@ -4692,6 +4692,7 @@
     "labelFile": "ファイル {{path}}",
     "placeholder": "ここに入力",
     "account": "アカウント: {{username}}。",
+    "accountShort": "アカウント {{username}}",
     "private": "暗号化されてコンピューターに直接送られます。チャットには残らず、エージェントにも見えません。",
     "send": "送信",
     "decline": "断る",
@@ -5118,6 +5119,7 @@
     },
     "card": {
       "save": "Vaultに保存",
+      "saveFor": "{{agent}}用にVaultに保存",
       "saveText": "次回からは、あなたに聞かずにエージェントが使います。",
       "scope": "保存先",
       "personalText": "あなただけに表示",
@@ -5227,7 +5229,7 @@
     "askManyOther_other": "続けるには、この{{count}}件について承認が必要です:",
     "all": {
       "approve": "すべて承認",
-      "refuse": "すべて今はしない",
+      "refuse": "すべて却下",
       "partial": "{{count}}件中{{mine}}件はあなたが判断できます。「すべて承認」はその分だけが対象です。残りは{{who}}の対応待ちです。",
       "partialAdmin": "管理者",
       "waitingCount_other": "{{count}}件待機中"
@@ -5321,7 +5323,30 @@
     "refusedByYou": "あなたが却下 · {{when}}",
     "expiresIn": "あと{{time}}で期限切れ",
     "expired": "期限切れ",
-    "expiresDetail": "あと{{time}}で期限切れ",
+    "change": {
+      "description": "新しい説明",
+      "comment": "コメント",
+      "message": "メッセージ",
+      "text": "テキスト"
+    },
+    "warning": {
+      "production": "本番環境に反映されます",
+      "leaves": "社外に送られます · 取り消せません",
+      "leavesPersonal": "ほかの人に送られます · 取り消せません",
+      "noUndo": "取り消せません",
+      "revert": "revertで取り消せます",
+      "unsent": "下書きに残ります: 何も送信されません"
+    },
+    "seeAll": "すべて表示",
+    "seeRequest": "依頼全体を表示",
+    "seeWholeText": "テキスト全体を表示",
+    "requestDetails": "依頼の詳細",
+    "validUntil": "{{when}}まで有効",
+    "asksYou": "<b>{{name}}</b>があなたの承認を求めています",
+    "asksAny": "<b>{{name}}</b>が承認を求めています",
+    "openIn": "{{service}}で開く",
+    "from": "{{mailbox}}から",
+    "nextTime": "次回から",
     "ahead": {
       "line": "今後の操作を承認します。{{when}}に自動で実行され、再度確認はしません",
       "scheduled": "{{when}}に予定",
@@ -5357,7 +5382,24 @@
         "other": "{{target}}を承認"
       },
       "github": {
-        "merge_pull_request": "{{repo}}のPR #{{number}}をマージ",
+        "merge_pull_request": "PR #{{number}}をマージ",
+        "pull": {
+          "body": "PR #{{number}}の説明を更新",
+          "title": "PR #{{number}}の名前を変更",
+          "close": "PR #{{number}}をクローズ",
+          "reopen": "PR #{{number}}を再オープン",
+          "other": "PR #{{number}}を変更"
+        },
+        "issue": {
+          "body": "Issue #{{number}}の説明を更新",
+          "title": "Issue #{{number}}の名前を変更",
+          "close": "Issue #{{number}}をクローズ",
+          "reopen": "Issue #{{number}}を再オープン",
+          "other": "Issue #{{number}}を変更"
+        },
+        "comment": "Issue #{{number}}にコメント",
+        "createIssue": "Issue「{{title}}」を作成",
+        "createPull": "PR「{{title}}」を作成",
         "pull_request_review_write": "{{repo}}のPR #{{number}}をレビュー",
         "actions_run_trigger": "{{repo}}で{{method}}を実行",
         "delete_repository": "リポジトリ{{repo}}を削除"
@@ -5527,6 +5569,7 @@
       "issueStatus": "<b>{{name}}</b>がフォロー中のタスクを移動しました",
       "issueDone": "<b>{{name}}</b>がフォロー中のタスクを完了しました",
       "approval": "<b>{{name}}</b>が承認を求めました",
+      "approvalDoing": "「{{doing}}」の承認を<b>{{name}}</b>が求めています",
       "missionFinished": "<b>{{name}}</b>がミッションを完了しました",
       "missionStopped": "<b>{{name}}</b>がミッションを停止しました",
       "routineFinished": "<b>{{name}}</b>がルーティンを完了しました",
@@ -5698,7 +5741,6 @@
     "readsOnly": "読み取りのみ",
     "technical": "技術的な詳細",
     "summary_other": "あなたの対応待ちのリクエスト {{count}}件",
-    "urgent": "最も急ぎのものはあと{{time}}で期限切れ",
     "nothing": "今あなたの対応待ちのものはありません。",
     "search": "リクエストを検索",
     "filters": "絞り込み",
@@ -5720,8 +5762,6 @@
       "draft": "メールの下書きを保存しようとしています",
       "other": "承認を求めています"
     },
-    "left": "判断まであと{{time}}",
-    "leftUrgent": "あと{{time}}で期限切れ",
     "trait": {
       "production": "本番環境",
       "irreversible": "元に戻せません",
@@ -5832,7 +5872,7 @@
         "readsOnly": "読み取りのみ"
       },
       "undo": "元に戻す",
-      "deadline": "残り時間",
+      "deadline": "有効期限",
       "decides": "決める人",
       "decidesRole": "{{role}}ロールを持つ人なら誰でも",
       "state": "状況",
@@ -19981,7 +20021,6 @@
     },
     "card": {
       "group": "{{name}}からのブラウザでのヘルプ依頼",
-      "left": "残り{{time}}",
       "where": "{{name}}のブラウザ内",
       "open": "開く",
       "openHint": "{{name}}のページをライブで開きます。最初に開いた人が依頼された操作を行い、「完了」を押してください。",
@@ -20744,8 +20783,8 @@
       "offline": "{{time}}からオフライン"
     },
     "ask": {
-      "banner": "{{name}}があなたを待っています:「{{ask}}」 · {{time}}",
-      "bannerOther": "{{name}}が{{person}}に依頼しました:「{{ask}}」 · {{time}}"
+      "banner": "{{name}}があなたを待っています:「{{ask}}」",
+      "bannerOther": "{{name}}が{{person}}に依頼しました:「{{ask}}」"
     },
     "state": {
       "opening": "{{name}}のコンピューターを開いています…",

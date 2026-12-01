@@ -5370,6 +5370,7 @@ export const en = {
     labelFile: "The file {{path}}",
     placeholder: "Type it here",
     account: "Account: {{username}}.",
+    accountShort: "account {{username}}",
     private: "Sent encrypted straight to the computer. It stays out of the chat and away from the agent.",
     send: "Send",
     decline: "Decline",
@@ -5849,6 +5850,8 @@ export const en = {
     },
     card: {
       save: "Save to the Vault",
+      /** The one line on a secret request's card (ADR 0273): the agent that asked, the one that will use it. */
+      saveFor: "Save to the Vault for {{agent}}",
       /** Under “Save to the Vault” on the request card: why it helps. */
       saveText: "Next time your agents use it without asking you.",
       scope: "Save as",
@@ -5975,7 +5978,7 @@ export const en = {
     askManyOther_other: "I need an OK for these {{count}} to go on:",
     all: {
       approve: "Approve all",
-      refuse: "Not now for all",
+      refuse: "Refuse all",
       partial: "You can decide {{mine}} of {{count}}: Approve all covers only those. The rest wait for {{who}}.",
       partialAdmin: "an admin",
       waitingCount_one: "{{count}} waiting",
@@ -6089,7 +6092,32 @@ export const en = {
     refusedByYou: "Refused by you · {{when}}",
     expiresIn: "Expires in {{time}}",
     expired: "Expired",
-    expiresDetail: "expires in {{time}}",
+    /** The request card (ADR 0273): what will change, the one warning, and where the rest of it is. */
+    change: {
+      description: "New description",
+      comment: "Comment",
+      message: "Message",
+      text: "Text",
+    },
+    warning: {
+      production: "Goes to production",
+      leaves: "Leaves the company · can't be undone",
+      leavesPersonal: "Goes to someone else · can't be undone",
+      noUndo: "Can't be undone",
+      revert: "Can be undone with a revert",
+      unsent: "Stays in drafts: nothing is sent",
+    },
+    seeAll: "See all",
+    seeRequest: "See the whole request",
+    seeWholeText: "See the whole text",
+    requestDetails: "Request details",
+    validUntil: "Valid until {{when}}",
+    asksYou: "<b>{{name}}</b> asks for your approval",
+    asksAny: "<b>{{name}}</b> asks for an approval",
+    openIn: "Open in {{service}}",
+    /** Where an email goes out from, under its title. */
+    from: "from {{mailbox}}",
+    nextTime: "Next time",
     ahead: {
       line: "Approves a future action: it runs by itself {{when}}, without asking again",
       scheduled: "Scheduled for {{when}}",
@@ -6126,7 +6154,25 @@ export const en = {
         other: "Approve {{target}}",
       },
       github: {
-        merge_pull_request: "Merge PR #{{number}} in {{repo}}",
+        merge_pull_request: "Merge PR #{{number}}",
+        /** GitHub's writes said with what they change (`githubObjectTitle`); where they act goes on the line under. */
+        pull: {
+          body: "Update the description of PR #{{number}}",
+          title: "Rename PR #{{number}}",
+          close: "Close PR #{{number}}",
+          reopen: "Reopen PR #{{number}}",
+          other: "Change PR #{{number}}",
+        },
+        issue: {
+          body: "Update the description of issue #{{number}}",
+          title: "Rename issue #{{number}}",
+          close: "Close issue #{{number}}",
+          reopen: "Reopen issue #{{number}}",
+          other: "Change issue #{{number}}",
+        },
+        comment: "Comment on issue #{{number}}",
+        createIssue: "Create the issue “{{title}}”",
+        createPull: "Open the PR “{{title}}”",
         pull_request_review_write: "Review PR #{{number}} in {{repo}}",
         actions_run_trigger: "Run {{method}} in {{repo}}",
         delete_repository: "Delete the repository {{repo}}",
@@ -6299,6 +6345,7 @@ export const en = {
       issueStatus: "<b>{{name}}</b> moved a task you follow",
       issueDone: "<b>{{name}}</b> finished a task you follow",
       approval: "<b>{{name}}</b> asked for an approval",
+      approvalDoing: "<b>{{name}}</b> wants to {{doing}}",
       missionFinished: "<b>{{name}}</b> finished a mission",
       missionStopped: "<b>{{name}}</b> stopped a mission",
       routineFinished: "<b>{{name}}</b> finished a routine",
@@ -6500,7 +6547,6 @@ export const en = {
     technical: "Technical details",
     summary_one: "{{count}} request waiting for you",
     summary_other: "{{count}} requests waiting for you",
-    urgent: "the most urgent expires in {{time}}",
     nothing: "Nothing waiting for you right now.",
     search: "Search requests",
     filters: "Filter",
@@ -6523,8 +6569,6 @@ export const en = {
       draft: "wants to save an email draft",
       other: "asks for approval",
     },
-    left: "{{time}} to decide",
-    leftUrgent: "expires in {{time}}",
     trait: {
       production: "Production",
       irreversible: "Can't be undone",
@@ -6635,7 +6679,7 @@ export const en = {
         readsOnly: "Only reads",
       },
       undo: "Undo",
-      deadline: "Time left",
+      deadline: "Valid until",
       decides: "Who decides",
       /** A request of an agent a role answers for (ADR 0085, addendum of 2026-11-21): the first decision counts. */
       decidesRole: "Anyone in {{role}}",
@@ -21641,7 +21685,6 @@ export const en = {
     },
     card: {
       group: "{{name}}'s request for help in the browser",
-      left: "{{time}} left",
       where: "In {{name}}'s browser",
       open: "Open",
       openHint: "Opens {{name}}'s page live. Whoever opens it first does what was asked and presses Done.",
@@ -22537,8 +22580,8 @@ export const en = {
       offline: "Offline since {{time}}",
     },
     ask: {
-      banner: "{{name}} needs you: “{{ask}}” · {{time}}",
-      bannerOther: "{{name}} asked {{person}}: “{{ask}}” · {{time}}",
+      banner: "{{name}} needs you: “{{ask}}”",
+      bannerOther: "{{name}} asked {{person}}: “{{ask}}”",
     },
     state: {
       opening: "Opening {{name}}'s computer…",

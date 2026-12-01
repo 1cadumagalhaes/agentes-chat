@@ -126,8 +126,6 @@
     "cancelAheadText": "Ze loopt niet op het geplande tijdstip. Wil je ze later uitvoeren, keur ze dan opnieuw goed als de agent erom vraagt.",
     "asksIn": "vraagt je goedkeuring · #{{channel}}",
     "asksYou": "vraagt je goedkeuring",
-    "expiresIn_one": "verloopt over {{count}} min",
-    "expiresIn_other": "verloopt over {{count}} min",
     "refuse": "Weigeren",
     "approve": "Goedkeuren",
     "hold": "Ingedrukt houden om goed te keuren",
@@ -146,6 +144,13 @@
       "why": "Waarom",
       "service": "Dienst",
       "nextTime": "Volgende keer"
+    },
+    "fromMailbox": "vanaf {{from}}",
+    "details": {
+      "does": "Wat {{name}} gaat doen",
+      "exact": "Alleen deze keer en met deze waarden. De exacte aanroep: `{{call}}`",
+      "from": "Waar het vandaan komt",
+      "asked": "Gevraagd"
     },
     "whyPlaceholderF": "Waarom? Optioneel, maar {{name}} leert ervan",
     "whyPlaceholderM": "Waarom? Optioneel, maar {{name}} leert ervan",

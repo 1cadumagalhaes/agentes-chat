@@ -138,10 +138,6 @@
     "cancelAheadText": "Nie zostanie wykonana o zaplanowanej porze. Aby zrobić to później, zatwierdź ją ponownie, gdy agent poprosi.",
     "asksIn": "prosi o zatwierdzenie · #{{channel}}",
     "asksYou": "prosi o zatwierdzenie",
-    "expiresIn_one": "wygasa za {{count}} min",
-    "expiresIn_few": "wygasa za {{count}} min",
-    "expiresIn_many": "wygasa za {{count}} min",
-    "expiresIn_other": "wygasa za {{count}} min",
     "refuse": "Odrzuć",
     "approve": "Zatwierdź",
     "hold": "Przytrzymaj, aby zatwierdzić",
@@ -160,6 +156,13 @@
       "why": "Dlaczego",
       "service": "Usługa",
       "nextTime": "Następnym razem"
+    },
+    "fromMailbox": "z {{from}}",
+    "details": {
+      "does": "Co zrobi {{name}}",
+      "exact": "Tylko ten raz i z tymi wartościami. Dokładne wywołanie: `{{call}}`",
+      "from": "Skąd pochodzi",
+      "asked": "Zgłoszono"
     },
     "whyPlaceholderF": "Dlaczego? Opcjonalnie, ale {{name}} się z tego uczy",
     "whyPlaceholderM": "Dlaczego? Opcjonalnie, ale {{name}} się z tego uczy",

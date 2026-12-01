@@ -120,7 +120,6 @@
     "cancelAheadText": "它不会在预定时间运行。若要稍后执行，请在智能体请求时再次批准。",
     "asksIn": "请求你审批 · #{{channel}}",
     "asksYou": "请求你审批",
-    "expiresIn_other": "{{count}} 分钟后过期",
     "refuse": "拒绝",
     "approve": "批准",
     "hold": "长按以批准",
@@ -139,6 +138,13 @@
       "why": "原因",
       "service": "服务",
       "nextTime": "下次"
+    },
+    "fromMailbox": "来自 {{from}}",
+    "details": {
+      "does": "{{name}} 将要做什么",
+      "exact": "仅此一次，使用这些值。确切调用：`{{call}}`",
+      "from": "来源",
+      "asked": "请求时间"
     },
     "whyPlaceholderF": "为什么？可选，但 {{name}} 会从中学习",
     "whyPlaceholderM": "为什么？可选，但 {{name}} 会从中学习",

@@ -5213,6 +5213,7 @@
     "labelFile": "Файл {{path}}",
     "placeholder": "Введите здесь",
     "account": "Аккаунт: {{username}}.",
+    "accountShort": "аккаунт {{username}}",
     "private": "Отправляется зашифрованным прямо на компьютер. Не попадает в чат и недоступен агенту.",
     "send": "Отправить",
     "decline": "Отказать",
@@ -5717,6 +5718,7 @@
     },
     "card": {
       "save": "Сохранить в Vault",
+      "saveFor": "Сохранить в Vault для {{agent}}",
       "saveText": "В следующий раз ваши агенты используют это, не спрашивая вас.",
       "scope": "Сохранить как",
       "personalText": "Видите только вы",
@@ -5840,7 +5842,7 @@
     "askManyOther_other": "Чтобы продолжить, мне нужно одобрение на эти {{count}} действия:",
     "all": {
       "approve": "Одобрить все",
-      "refuse": "Не сейчас для всех",
+      "refuse": "Отклонить все",
       "partial": "Вы можете решить {{mine}} из {{count}}: «Одобрить все» касается только их. Остальные ждут: {{who}}.",
       "partialAdmin": "администратор",
       "waitingCount_one": "{{count}} ждёт",
@@ -5940,7 +5942,30 @@
     "refusedByYou": "Отклонено вами · {{when}}",
     "expiresIn": "Истекает через {{time}}",
     "expired": "Истёк",
-    "expiresDetail": "истекает через {{time}}",
+    "change": {
+      "description": "Новое описание",
+      "comment": "Комментарий",
+      "message": "Сообщение",
+      "text": "Текст"
+    },
+    "warning": {
+      "production": "Уходит в продакшен",
+      "leaves": "Уходит за пределы компании · нельзя отменить",
+      "leavesPersonal": "Уходит другому человеку · нельзя отменить",
+      "noUndo": "Нельзя отменить",
+      "revert": "Можно отменить через revert",
+      "unsent": "Остаётся в черновиках: ничего не отправляется"
+    },
+    "seeAll": "Показать всё",
+    "seeRequest": "Показать весь запрос",
+    "seeWholeText": "Показать весь текст",
+    "requestDetails": "Подробности запроса",
+    "validUntil": "Действует до {{when}}",
+    "asksYou": "<b>{{name}}</b> просит вашего одобрения",
+    "asksAny": "<b>{{name}}</b> просит одобрения",
+    "openIn": "Открыть в {{service}}",
+    "from": "с адреса {{mailbox}}",
+    "nextTime": "В следующий раз",
     "ahead": {
       "line": "Одобряет будущее действие: оно выполнится само {{when}}, без повторного вопроса",
       "scheduled": "Запланировано на {{when}}",
@@ -5979,7 +6004,24 @@
         "other": "Одобрить {{target}}"
       },
       "github": {
-        "merge_pull_request": "Выполнить merge PR #{{number}} в {{repo}}",
+        "merge_pull_request": "Выполнить merge PR #{{number}}",
+        "pull": {
+          "body": "Обновить описание PR #{{number}}",
+          "title": "Переименовать PR #{{number}}",
+          "close": "Закрыть PR #{{number}}",
+          "reopen": "Снова открыть PR #{{number}}",
+          "other": "Изменить PR #{{number}}"
+        },
+        "issue": {
+          "body": "Обновить описание задачи #{{number}}",
+          "title": "Переименовать задачу #{{number}}",
+          "close": "Закрыть задачу #{{number}}",
+          "reopen": "Снова открыть задачу #{{number}}",
+          "other": "Изменить задачу #{{number}}"
+        },
+        "comment": "Прокомментировать задачу #{{number}}",
+        "createIssue": "Создать задачу «{{title}}»",
+        "createPull": "Открыть PR «{{title}}»",
         "pull_request_review_write": "Проверить PR #{{number}} в {{repo}}",
         "actions_run_trigger": "Запустить {{method}} в {{repo}}",
         "delete_repository": "Удалить репозиторий {{repo}}"
@@ -6196,6 +6238,7 @@
       "issueStatus": "<b>{{name}}</b> перенёс(ла) задачу, за которой вы следите",
       "issueDone": "<b>{{name}}</b> завершил(а) задачу, за которой вы следите",
       "approval": "<b>{{name}}</b> просит одобрения",
+      "approvalDoing": "<b>{{name}}</b> хочет {{doing}}",
       "missionFinished": "<b>{{name}}</b> завершил(а) миссию",
       "missionStopped": "<b>{{name}}</b> остановил(а) миссию",
       "routineFinished": "<b>{{name}}</b> выполнил(а) регулярную задачу",
@@ -6415,7 +6458,6 @@
     "summary_few": "{{count}} запроса ждут вас",
     "summary_many": "{{count}} запросов ждут вас",
     "summary_other": "{{count}} запроса ждут вас",
-    "urgent": "самый срочный истекает через {{time}}",
     "nothing": "Сейчас вас ничего не ждёт.",
     "search": "Поиск запросов",
     "filters": "Фильтр",
@@ -6440,8 +6482,6 @@
       "draft": "хочет сохранить черновик письма",
       "other": "просит одобрения"
     },
-    "left": "{{time}} на решение",
-    "leftUrgent": "истекает через {{time}}",
     "trait": {
       "production": "Продакшен",
       "irreversible": "Нельзя отменить",
@@ -6552,7 +6592,7 @@
         "readsOnly": "Только читает"
       },
       "undo": "Отмена",
-      "deadline": "Осталось времени",
+      "deadline": "Действует до",
       "decides": "Кто решает",
       "decidesRole": "Любой с ролью «{{role}}»",
       "state": "Статус",
@@ -21887,7 +21927,6 @@
     },
     "card": {
       "group": "{{name}} просит помочь в браузере",
-      "left": "Осталось {{time}}",
       "where": "В браузере {{name}}",
       "open": "Открыть",
       "openHint": "Открывает страницу {{name}} вживую. Кто откроет первым, делает то, о чём просили, и нажимает «Готово».",
@@ -22732,8 +22771,8 @@
       "offline": "Не в сети с {{time}}"
     },
     "ask": {
-      "banner": "{{name}} просит вас: «{{ask}}» · {{time}}",
-      "bannerOther": "Вопрос от {{name}} для {{person}}: «{{ask}}» · {{time}}"
+      "banner": "{{name}} просит вас: «{{ask}}»",
+      "bannerOther": "Вопрос от {{name}} для {{person}}: «{{ask}}»"
     },
     "state": {
       "opening": "Открываем компьютер {{name}}…",
