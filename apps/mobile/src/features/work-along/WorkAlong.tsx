@@ -9,7 +9,7 @@ import { AppState, Platform, Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { LivePause } from "@/agent/live";
 import { haptics, PixelOrbit, Text, useReducedMotion, useTheme } from "@/ui";
-import { Glass } from "@/ui/Glass";
+import { Glass, liquidHere } from "@/ui/Glass";
 import { router } from "@/ui/navigation";
 import { useWaitingItems } from "../chats/useWaitingItems";
 import { DOCK } from "../dock/logic";
@@ -162,18 +162,20 @@ export function WorkAlongLine({ lead, others }: { lead: WorkItem; others: number
 
 /**
  * The line over the bar at the foot of the tab roots, in a capsule of its width: the system's glass on iOS, the bar's
- * raised surface on Android. It comes and goes with a fade (it stands still over the bar: nothing to slide from). It
- * reads the line itself, so its clock redraws only it; the lists keep its height at their end (`dockRoom`).
+ * raised surface on Android. It comes and goes with a fade (it stands still over the bar: nothing to slide from),
+ * except in the system's glass, which is not drawn at all under a view that starts at no opacity: there it is simply
+ * there. It reads the line itself, so its clock redraws only it; the lists keep its height at their end (`dockRoom`).
  */
 export function AlongCapsule() {
   const { colors } = useTheme();
   const reduced = useReducedMotion();
   const along = useWorkAlong();
   if (!along) return null;
+  const still = reduced || liquidHere;
   return (
     <Animated.View
-      entering={reduced ? undefined : FadeIn.duration(200)}
-      exiting={reduced ? undefined : FadeOut.duration(150)}
+      entering={still ? undefined : FadeIn.duration(200)}
+      exiting={still ? undefined : FadeOut.duration(150)}
     >
       <Glass
         liquid

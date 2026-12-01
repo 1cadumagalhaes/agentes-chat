@@ -1,6 +1,6 @@
 /**
- * The bar at the foot of the tab roots: one round button for the section last chosen (a hold lists the others) and
- * the search field beside it. What it shows and where it stands, apart from React Native so it can be tested.
+ * The bar at the foot of the tab roots: one round button for the section last chosen, which opens into a strip of
+ * the sections, and the search field beside it. What it shows and where it stands, apart from React Native so it can be tested.
  */
 
 /** The sections the round button moves between, in the order its menu lists them. Search is the field's own. */
@@ -96,26 +96,43 @@ export function dockRoom(os: string, safeBottom: number, line: boolean): number 
   return os === "ios" ? over - safeBottom : over;
 }
 
-/** A count worth showing beside a section's name in the button's menu: whole and above zero, else none. */
+/** A count worth showing on a section's cell: whole and above zero, else none. */
 export function dockRowCount(count: number | undefined): number {
   return count !== undefined && Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
 }
 
-/** A row of the round button's menu: a section, or what opens over the tabs (`apart`: after a divider). */
-export interface DockRow {
-  key: DockSection | "connectors";
-  label: string;
-  apart?: boolean;
-  onPress: () => void;
+/** What the open strip lists: the sections, then what opens over the tabs. */
+export const STRIP_CELLS = [...DOCK_SECTIONS, "connectors"] as const;
+export type StripCell = (typeof STRIP_CELLS)[number];
+
+/** The strip's measures: the room around its cells, a cell's height, and the width a cell needs to show its name. */
+export const STRIP = { inset: 4, cell: DOCK.height - 8, named: 58 } as const;
+
+/** The open strip's width in a row this wide: all of it but the search's circle and the gap. */
+export function stripWidth(row: number): number {
+  "worklet";
+  return Math.max(DOCK.height, row - DOCK.height - DOCK.gap);
 }
 
-/** The round button, drawn by each system with its own menu (`SectionButton`). */
-export interface SectionButtonProps {
-  /** The section its face shows: the one last chosen. */
-  shown: DockSection;
-  /** What a screen reader says for it. */
-  label: string;
-  rows: DockRow[];
-  /** A tap: back to the section shown. A hold opens the menu. */
-  onPress: () => void;
+/** One cell's width in a strip this wide. */
+export function cellWidth(strip: number, cells: number): number {
+  "worklet";
+  return cells > 0 ? Math.max(0, strip - STRIP.inset * 2) / cells : 0;
 }
+
+/**
+ * The cell under a finger at (x, y) in the strip, -1 outside it. A finger that slid a little over or under the bar
+ * still counts (a thumb never tracks a 48-point band): only far above it lets go of every cell.
+ */
+export function cellIndexAt(x: number, y: number, strip: number, cells: number): number {
+  "worklet";
+  const width = cellWidth(strip, cells);
+  if (width <= 0 || y < -DOCK.height || y > DOCK.height * 2) return -1;
+  const at = Math.floor((x - STRIP.inset) / width);
+  return at >= 0 && at < cells ? at : -1;
+}
+
+/** How long the round button is held before its strip opens under the finger. */
+export const HOLD_MS = 220;
+/** How far a held finger slides before it starts choosing a cell (a hold that only opened the strip chooses none). */
+export const SLIDE_SLOP = 10;

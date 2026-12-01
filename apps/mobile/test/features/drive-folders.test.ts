@@ -75,7 +75,7 @@ describe("the Drive is a tab (ADR 0035, addendum of 2026-11-29)", () => {
     expect([...DOCK_SECTIONS]).toEqual(["chats", "drive", "agents", "activity"]);
     expect(DOCK_LABEL.drive).toBe("mobile.drive.title");
     expect(DOCK_HREF.drive).toBe("/drive");
-    expect(read("src/features/dock/SectionButton.ios.tsx")).toContain('drive: "folder",');
+    expect(read("src/features/dock/Glyph.tsx")).toContain('drive: { off: "folder", on: "folder.fill" },');
     expect(featureKeysEn.drive.title).toBe("Drive");
     expect(featureKeysPtBR.drive.title).toBe("Drive");
     // Its stack under the Drive's own large title; its root drawn once shown, with "Ver no Drive"'s file outlined.

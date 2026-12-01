@@ -220,9 +220,9 @@ describe("the search tab", () => {
     expect(search).not.toContain("<SearchField");
     expect(search.match(/searchField\.focus\(\)/g)?.length).toBe(1);
     expect(search.slice(search.indexOf("const startOp"))).toContain("searchField.focus();");
-    // The bar's field: a tap on it from another tab opens the search and takes the focus once it is in view.
+    // The bar's field takes the touch itself, and the search opens with it; never a focus of its own accord.
     const dock = src("features/dock/Dock.tsx");
-    expect(dock).toContain("wantsFocus.current = true;");
+    expect(dock).toContain("onFocus={onFieldFocus}");
     expect(dock).not.toContain("autoFocus");
   });
 

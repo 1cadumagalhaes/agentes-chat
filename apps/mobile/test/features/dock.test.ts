@@ -5,12 +5,17 @@ import {
   DOCK,
   DOCK_HREF,
   DOCK_SECTIONS,
+  cellIndexAt,
+  cellWidth,
   dockBottom,
   dockCount,
   dockPlace,
   dockRoom,
   dockRowCount,
+  STRIP,
+  STRIP_CELLS,
   sectionOf,
+  stripWidth,
 } from "../../src/features/dock/logic";
 import { searchField } from "../../src/features/search/field";
 
@@ -79,15 +84,47 @@ describe("the bar at the tabs' foot", () => {
     expect(dock).toContain("offset={{ opened: bottom - DOCK.overKeyboard }}");
   });
 
-  test("the button is each system's own: a tap goes, a hold opens the system's menu", () => {
-    const ios = src("features/dock/SectionButton.ios.tsx");
-    expect(ios).toContain("onPrimaryAction={onPress}");
-    // Over the bar the system would list the rows bottom-up: they keep the order given.
-    expect(ios).toContain('menuOrder("fixed")');
-    const android = src("features/dock/SectionButton.tsx");
-    expect(android).toContain("android_ripple={ripple}");
-    expect(android).toContain('anchorPosition="above"');
-    expect(android).toContain("haptics.medium();");
+  test("the open strip: its width, its cells, and the cell under a finger", () => {
+    // A 350-point row: the strip takes all of it but the magnifier's circle and the gap.
+    expect(stripWidth(350)).toBe(350 - DOCK.height - DOCK.gap);
+    expect(stripWidth(0)).toBe(DOCK.height);
+    expect([...STRIP_CELLS]).toEqual(["chats", "drive", "agents", "activity", "connectors"]);
+    const strip = stripWidth(350);
+    const cell = cellWidth(strip, STRIP_CELLS.length);
+    expect(cell * STRIP_CELLS.length + STRIP.inset * 2).toBeCloseTo(strip, 6);
+    expect(cellIndexAt(STRIP.inset + 1, 20, strip, 5)).toBe(0);
+    expect(cellIndexAt(STRIP.inset + cell * 2.5, 20, strip, 5)).toBe(2);
+    expect(cellIndexAt(strip - STRIP.inset - 1, 20, strip, 5)).toBe(4);
+    // Past either end, or far above the bar: no cell. A thumb a little over or under it still counts.
+    expect(cellIndexAt(-5, 20, strip, 5)).toBe(-1);
+    expect(cellIndexAt(strip + 5, 20, strip, 5)).toBe(-1);
+    expect(cellIndexAt(100, -DOCK.height - 1, strip, 5)).toBe(-1);
+    expect(cellIndexAt(100, -20, strip, 5)).toBeGreaterThanOrEqual(0);
+    expect(cellIndexAt(100, 20, 0, 5)).toBe(-1);
+    expect(cellIndexAt(100, 20, strip, 0)).toBe(-1);
+  });
+
+  test("everything that moves comes from one value on the UI thread, and nothing starts from no opacity in glass", () => {
+    const dock = src("features/dock/Dock.tsx");
+    // One spring for the two shapes; with Reduce Motion they change places at once.
+    expect(dock).toContain("p.set(reduced ? (open ? 1 : 0) : withSpring(open ? 1 : 0, MORPH));");
+    // Held, then slid: a pan that only starts after the hold, and chooses nothing until the finger has moved.
+    expect(dock).toContain("activateAfterLongPress: HOLD_MS,");
+    expect(dock).toContain("if (Math.abs(e.x - from.get()) < SLIDE_SLOP) return;");
+    expect(dock).toContain("if (sliding.get() && at >= 0) scheduleOnRN(pickAt, at);");
+    // What crosses to React is a function of React's own, never one made inside a worklet.
+    expect(dock).not.toContain("scheduleOnRN(() =>");
+    // The helpers the worklets call are worklets themselves.
+    const logic = src("features/dock/logic.ts");
+    for (const name of ["stripWidth", "cellWidth", "cellIndexAt"]) {
+      const at = logic.indexOf(`export function ${name}(`);
+      expect(logic.slice(at, logic.indexOf("}", at))).toContain('"worklet";');
+    }
+    // The system's glass is not drawn under a view that starts at no opacity: the work line there has no fade.
+    expect(src("features/work-along/WorkAlong.tsx")).toContain("const still = reduced || liquidHere;");
+    // Android: Material's ripple; iOS: the glass answers the touch.
+    expect(dock).toContain("android_ripple={ripple}");
+    expect(dock).toContain("const Row = liquidHere ? GlassContainer : View;");
   });
 });
 

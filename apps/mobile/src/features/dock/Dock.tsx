@@ -1,49 +1,83 @@
+import { GlassContainer } from "expo-glass-effect";
 import { useSegments } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   BackHandler,
+  type LayoutChangeEvent,
   Platform,
   Pressable,
+  Text as RNText,
   StyleSheet,
   TextInput,
   type TextInputInstance,
   View,
 } from "react-native";
+import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import { KeyboardStickyView } from "react-native-keyboard-controller";
+import Animated, {
+  Extrapolation,
+  interpolate,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { scheduleOnRN } from "react-native-worklets";
 import { TAB_BADGE, tabBadge } from "@/lib/nav";
 import { readValueSync, STORED, writeValue } from "@/lib/storage";
 import { Count } from "@/ui/Count";
-import { Glass } from "@/ui/Glass";
+import { Glass, liquidHere } from "@/ui/Glass";
+import { haptics } from "@/ui/haptics";
 import { Icon } from "@/ui/Icon";
 import { router } from "@/ui/navigation";
 import { systemText } from "@/ui/Text";
-import { useTheme } from "@/ui/theme";
+import { motion, useReducedMotion, useTheme } from "@/ui/theme";
 import { searchField, useSearchField } from "../search/field";
+import { useLatest } from "../shared/parts";
 import { AlongCapsule } from "../work-along/WorkAlong";
+import { DockGlyph } from "./Glyph";
 import {
+  cellIndexAt,
+  cellWidth,
   DOCK,
   DOCK_HREF,
   DOCK_LABEL,
-  DOCK_SECTIONS,
   type DockPlace,
-  type DockRow,
   type DockSection,
   dockBottom,
   dockCount,
   dockPlace,
   dockRowCount,
+  HOLD_MS,
   SEARCH_HREF,
+  SLIDE_SLOP,
+  STRIP,
+  STRIP_CELLS,
+  type StripCell,
   sectionOf,
+  stripWidth,
 } from "./logic";
-import { SectionButton } from "./SectionButton";
 import { dockSurface } from "./surface";
 
 const IOS = Platform.OS === "ios";
+const H = DOCK.height;
+const R = H / 2;
 
 /** On a wide screen the bar keeps a phone's width, centered. */
 const MAX_WIDTH = 560;
+
+/** The two shapes trade widths on one spring: it settles where it goes, with the least of an overshoot. */
+const MORPH = motion.snap;
+/** The mark under a sliding finger follows it this fast (ms): quick enough to feel held, slow enough to be seen. */
+const FOLLOW_MS = 120;
+
+/** A step under a sliding finger, felt once per cell. Module-level: handed to the UI thread as it is. */
+const tick = () => haptics.selection();
+
+const labelOf = (cell: StripCell) => (cell === "connectors" ? "mobile.connectors.title" : DOCK_LABEL[cell]);
 
 export interface DockProps {
   /** What is new in each section (Conversas' unread conversations, what waits on you in Caixa). */
@@ -53,16 +87,25 @@ export interface DockProps {
 }
 
 /**
- * The bar at the foot of the tab roots, in place of the system's tab bar (hidden; its tabs still hold the screens):
- * a round button for the section last chosen and the search field beside it. A tap on the button goes back to that
- * section, a hold opens the system's menu with the others and what opens over the tabs (Conectores). The
- * field is the search's own: a tap opens the search with the keyboard up, the bar rides the keyboard, and the screen
- * above answers what is typed (`features/search/field`). iOS draws both shapes in the system's glass; Android in
- * Material's raised surface with its ripple and menu. A tab change is the system's own: no animation and no haptic.
+ * The bar at the foot of the tab roots, in place of the system's tab bar (hidden; its tabs still hold the screens).
+ *
+ * At rest: a round button with the section in view and the search field beside it. A tap on the button opens it into
+ * a strip of the sections (and Conectores) while the field folds to its magnifier; the two shapes trade widths on one
+ * spring, their contents crossing over as they pass. Holding the button opens the strip under the finger, which can
+ * slide to a section and let go: one gesture, a step felt at each cell. A tap outside, the magnifier or Android's
+ * back closes it.
+ *
+ * The field is the search's own: a tap puts the keyboard up and opens the search, the bar rides the keyboard, and the
+ * screen above answers what is typed (`features/search/field`). In the search the button goes back to the section.
+ *
+ * iOS draws both shapes in the system's glass, inside one glass container, and the glass answers the touch itself;
+ * Android in Material's raised surface with its ripple. Everything that moves runs on the UI thread from one shared
+ * value; with Reduce Motion the shapes change places at once. A tab change is the system's own: no animation of ours.
  */
 export function Dock({ counts, along }: DockProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const reduced = useReducedMotion();
   const safe = useSafeAreaInsets();
   const segments = useSegments();
   const { q } = useSearchField();
@@ -81,154 +124,408 @@ export function Dock({ counts, along }: DockProps) {
     void writeValue(STORED.dockSection, section === "chats" ? null : section);
   }, [section]);
 
-  const go = (to: DockSection) => {
+  // The row's width, as laid out: the shapes' frames are worked out from it on the UI thread.
+  const [row, setRow] = useState(0);
+  const rowWidth = useSharedValue(0);
+  const onRowLayout = (e: LayoutChangeEvent) => {
+    const width = Math.round(e.nativeEvent.layout.width);
+    if (width === row) return;
+    rowWidth.set(width);
+    setRow(width);
+  };
+  const strip = stripWidth(row);
+  const cells = STRIP_CELLS.length;
+  const cell = cellWidth(strip, cells);
+  const named = cell >= STRIP.named;
+
+  // 0: the button and the field; 1: the strip and the magnifier.
+  const [open, setOpen] = useState(false);
+  const p = useSharedValue(0);
+  useEffect(() => {
+    p.set(reduced ? (open ? 1 : 0) : withSpring(open ? 1 : 0, MORPH));
+  }, [open, reduced, p]);
+  // A new place closes it (a section chosen, a link followed, the search opened).
+  const [openAt, setOpenAt] = useState(place);
+  if (openAt !== place) {
+    setOpenAt(place);
+    if (open) setOpen(false);
+  }
+
+  const go = useLatest((to: StripCell) => {
+    setOpen(false);
+    if (to === "connectors") {
+      router.push("/connectors" as never);
+      return;
+    }
     if (searching) searchField.cancel();
-    router.navigate(DOCK_HREF[to] as never);
+    if (to !== place) router.navigate(DOCK_HREF[to] as never);
+  });
+
+  // A tap on the button: out of the search, back to the section; else the strip opens (or closes).
+  const pressButton = () => {
+    if (searching) {
+      searchField.cancel();
+      router.navigate(DOCK_HREF[section] as never);
+      return;
+    }
+    setOpen((was) => !was);
   };
 
-  // A tap on the field from another tab: the search opens, and the field takes the focus once it is the one in view.
+  // Held: the strip opens under the finger, which slides to a cell and lets go there. All of it on the UI thread; React
+  // hears of the opening and of the cell chosen.
+  const held = useSharedValue(false);
+  const sliding = useSharedValue(false);
+  const from = useSharedValue(0);
+  const hot = useSharedValue(-1);
+  const holdOpen = useLatest(() => {
+    haptics.medium();
+    setOpen(true);
+  });
+  const pickAt = useLatest((index: number) => {
+    const to = STRIP_CELLS[index];
+    if (to) go(to);
+  });
+  const hold = usePanGesture({
+    enabled: !searching && row > 0,
+    activateAfterLongPress: HOLD_MS,
+    onActivate: (e) => {
+      "worklet";
+      held.set(true);
+      sliding.set(false);
+      from.set(e.x);
+      hot.set(-1);
+      scheduleOnRN(holdOpen);
+    },
+    onUpdate: (e) => {
+      "worklet";
+      if (!held.get()) return;
+      if (!sliding.get()) {
+        if (Math.abs(e.x - from.get()) < SLIDE_SLOP) return;
+        sliding.set(true);
+      }
+      hot.set(cellIndexAt(e.x, e.y, stripWidth(rowWidth.get()), cells));
+    },
+    onFinalize: () => {
+      "worklet";
+      if (!held.get()) return;
+      held.set(false);
+      const at = hot.get();
+      hot.set(-1);
+      if (sliding.get() && at >= 0) scheduleOnRN(pickAt, at);
+    },
+  });
+  useAnimatedReaction(
+    () => hot.get(),
+    (now, was) => {
+      if (now >= 0 && was !== null && now !== was) scheduleOnRN(tick);
+    },
+  );
+
+  // The search: the field takes the touch itself (the keyboard rises with the tap), and the search opens with it. If
+  // the tab change took the focus away, it is given back once the search is the place in view.
   const wantsFocus = useRef(false);
-  useEffect(() => {
-    if (!searching || !wantsFocus.current) return;
-    wantsFocus.current = false;
-    const frame = requestAnimationFrame(() => input.current?.focus());
-    return () => cancelAnimationFrame(frame);
-  }, [searching]);
-  const openSearch = () => {
+  const onFieldFocus = () => {
+    searchField.setFocused(true);
+    if (searching) return;
     wantsFocus.current = true;
     router.navigate(SEARCH_HREF as never);
   };
-
-  // Android's back, in the search with nothing typed: back to the section the button shows. (With words, the search
-  // screen's own handler clears them first: it is registered after this one.)
   useEffect(() => {
-    if (!searching) return;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      searchField.cancel();
-      router.navigate(DOCK_HREF[section] as never);
-      return true;
+    if (!searching || !wantsFocus.current) return;
+    wantsFocus.current = false;
+    const frame = requestAnimationFrame(() => {
+      if (!input.current?.isFocused()) input.current?.focus();
     });
-    return () => sub.remove();
-  }, [searching, section]);
+    return () => cancelAnimationFrame(frame);
+  }, [searching]);
+  // The magnifier of an open strip: the strip closes and the search opens, the keyboard with it.
+  const openSearch = () => {
+    setOpen(false);
+    wantsFocus.current = true;
+    router.navigate(SEARCH_HREF as never);
+  };
 
   useEffect(() => {
     searchField.attach({ focus: () => input.current?.focus(), blur: () => input.current?.blur() });
     return () => searchField.attach(null);
   }, []);
 
-  const rows = useMemo<DockRow[]>(() => {
-    const sections = DOCK_SECTIONS.map((key): DockRow => {
-      const label = t(DOCK_LABEL[key]);
-      const count = dockRowCount(counts[key]);
-      return {
-        key,
-        label: count > 0 ? t("mobile.tabs.withCount", { label, count: tabBadge(count) }) : label,
-        onPress: () => {
-          if (searching) searchField.cancel();
-          router.navigate(DOCK_HREF[key] as never);
-        },
-      };
+  // Android's back: an open strip closes; in the search with nothing typed, back to the section. (With words, the
+  // search screen's own handler clears them first: it is registered after this one.)
+  useEffect(() => {
+    if (!open && !searching) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (open) {
+        setOpen(false);
+        return true;
+      }
+      searchField.cancel();
+      router.navigate(DOCK_HREF[section] as never);
+      return true;
     });
-    return [
-      ...sections,
-      {
-        key: "connectors",
-        label: t("mobile.connectors.title"),
-        apart: true,
-        onPress: () => router.push("/connectors" as never),
-      },
-    ];
-  }, [t, counts, searching]);
+    return () => sub.remove();
+  }, [open, searching, section]);
+
+  // The frames, from the one value. Left and width, not a scale: a scaled capsule's ends would stretch. Both shapes
+  // are out of the flow, so nothing else is laid out again as they move.
+  const segStyle = useAnimatedStyle(() => ({
+    width: interpolate(p.get(), [0, 1], [H, stripWidth(rowWidth.get())]),
+  }));
+  const fieldStyle = useAnimatedStyle(() => {
+    const w = rowWidth.get();
+    const k = p.get();
+    return {
+      left: interpolate(k, [0, 1], [H + DOCK.gap, w - H]),
+      width: interpolate(k, [0, 1], [stripWidth(w), H]),
+    };
+  });
+  // What is inside crosses over as the shapes pass: the one leaving is gone by halfway, the one arriving grows in
+  // from the button's side. Never from nothing (0.6 and up).
+  const oneStyle = useAnimatedStyle(() => {
+    const k = p.get();
+    return {
+      opacity: interpolate(k, [0, 0.45], [1, 0], Extrapolation.CLAMP),
+      transform: [{ scale: interpolate(k, [0, 1], [1, 0.6], Extrapolation.CLAMP) }],
+    };
+  });
+  const stripStyle = useAnimatedStyle(() => {
+    const k = p.get();
+    return {
+      opacity: interpolate(k, [0.35, 1], [0, 1], Extrapolation.CLAMP),
+      transform: [{ scale: interpolate(k, [0, 1], [0.6, 1], Extrapolation.CLAMP) }],
+    };
+  });
+  const wordsStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(p.get(), [0, 0.4], [1, 0], Extrapolation.CLAMP),
+  }));
+  const badgeStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(p.get(), [0, 0.3], [1, 0], Extrapolation.CLAMP),
+  }));
+  // The mark under a sliding finger.
+  const hotStyle = useAnimatedStyle(() => {
+    const at = hot.get();
+    const x = STRIP.inset + Math.max(at, 0) * cellWidth(stripWidth(rowWidth.get()), cells);
+    return {
+      opacity: withTiming(at >= 0 ? 1 : 0, { duration: FOLLOW_MS }),
+      transform: [{ translateX: withTiming(x, { duration: FOLLOW_MS }) }],
+    };
+  });
 
   const count = dockCount(counts, place);
   const badge = tabBadge(count);
   const sectionLabel = t(DOCK_LABEL[section]);
   const bottom = dockBottom(Platform.OS, safe.bottom);
   const surface = IOS ? null : dockSurface(colors);
+  const ripple = useMemo(() => ({ color: colors.plate }), [colors.plate]);
+  const pressed = useCallback(({ pressed: down }: { pressed: boolean }) => (IOS && down ? styles.pressed : null), []);
+  // One glass container for both shapes where the system has Liquid Glass: they are sampled together, and blend
+  // should they ever come within its spacing of each other.
+  const Row = liquidHere ? GlassContainer : View;
   return (
-    <KeyboardStickyView
-      enabled={searching}
-      offset={{ opened: bottom - DOCK.overKeyboard }}
-      pointerEvents="box-none"
-      style={[styles.room, { bottom }]}
-    >
-      <View pointerEvents="box-none" style={styles.column}>
-        {along ? <AlongCapsule /> : null}
-        <View pointerEvents="box-none" style={styles.row}>
-          <View>
-            <SectionButton
-              shown={section}
-              label={badge ? t("mobile.tabs.withCount", { label: sectionLabel, count: badge }) : sectionLabel}
-              rows={rows}
-              onPress={() => go(section)}
-            />
-            {count > 0 ? (
-              <View pointerEvents="none" style={styles.badge}>
-                <Count value={count} max={99} inverted fill={TAB_BADGE.background} color={TAB_BADGE.text} />
-              </View>
+    <>
+      {open ? (
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={() => setOpen(false)}
+          accessibilityRole="button"
+          accessibilityLabel={t("mobile.common.close")}
+        />
+      ) : null}
+      <KeyboardStickyView
+        enabled={searching}
+        offset={{ opened: bottom - DOCK.overKeyboard }}
+        pointerEvents="box-none"
+        style={[styles.room, { bottom }]}
+      >
+        <View pointerEvents="box-none" style={styles.column}>
+          {along ? <AlongCapsule /> : null}
+          <View onLayout={onRowLayout} pointerEvents="box-none" style={styles.rowBox}>
+            {row > 0 ? (
+              <Row {...(liquidHere ? { spacing: DOCK.gap - 2 } : {})} pointerEvents="box-none" style={styles.row}>
+                <GestureDetector gesture={hold}>
+                  <Animated.View style={[styles.seg, segStyle]}>
+                    <Glass liquid style={[styles.fill, surface]}>
+                      <View style={styles.clip}>
+                        <Animated.View
+                          pointerEvents={open ? "auto" : "none"}
+                          style={[styles.strip, { width: strip }, stripStyle]}
+                        >
+                          <Animated.View
+                            pointerEvents="none"
+                            style={[styles.hot, { width: cell, backgroundColor: colors.chip }, hotStyle]}
+                          />
+                          {STRIP_CELLS.map((key) => {
+                            const chosen = key === place;
+                            const n = key === "connectors" ? 0 : dockRowCount(counts[key]);
+                            const name = t(labelOf(key));
+                            return (
+                              <Pressable
+                                key={key}
+                                onPress={() => go(key)}
+                                android_ripple={ripple}
+                                accessibilityRole={key === "connectors" ? "button" : "tab"}
+                                accessibilityState={{ selected: chosen }}
+                                accessibilityLabel={
+                                  n > 0 ? t("mobile.tabs.withCount", { label: name, count: tabBadge(n) }) : name
+                                }
+                                // The names don't grow with the text size, as a tab bar's: a hold shows them large.
+                                accessibilityShowsLargeContentViewer
+                                accessibilityLargeContentTitle={name}
+                                style={(state) => [
+                                  styles.cell,
+                                  { width: cell },
+                                  chosen ? { backgroundColor: colors.plate } : null,
+                                  pressed(state),
+                                ]}
+                              >
+                                <DockGlyph
+                                  cell={key}
+                                  size={named ? 20 : 22}
+                                  color={chosen ? colors.ink : colors.muted}
+                                  chosen={chosen}
+                                />
+                                {named ? (
+                                  <RNText
+                                    numberOfLines={1}
+                                    allowFontScaling={false}
+                                    style={[styles.name, { color: chosen ? colors.ink : colors.muted }]}
+                                  >
+                                    {name}
+                                  </RNText>
+                                ) : null}
+                                {n > 0 ? (
+                                  <View pointerEvents="none" style={styles.cellCount}>
+                                    <Count
+                                      value={n}
+                                      max={99}
+                                      size={11}
+                                      inverted
+                                      fill={TAB_BADGE.background}
+                                      color={TAB_BADGE.text}
+                                    />
+                                  </View>
+                                ) : null}
+                              </Pressable>
+                            );
+                          })}
+                        </Animated.View>
+                        <Animated.View pointerEvents={open ? "none" : "auto"} style={[styles.one, oneStyle]}>
+                          <Pressable
+                            onPress={pressButton}
+                            android_ripple={ripple}
+                            accessibilityRole="button"
+                            accessibilityState={{ expanded: open }}
+                            accessibilityLabel={
+                              badge ? t("mobile.tabs.withCount", { label: sectionLabel, count: badge }) : sectionLabel
+                            }
+                            style={(state) => [styles.oneHit, pressed(state)]}
+                          >
+                            <DockGlyph cell={section} size={22} color={colors.ink} />
+                          </Pressable>
+                        </Animated.View>
+                      </View>
+                    </Glass>
+                  </Animated.View>
+                </GestureDetector>
+                {count > 0 ? (
+                  <Animated.View pointerEvents="none" style={[styles.badge, badgeStyle]}>
+                    <Count value={count} max={99} inverted fill={TAB_BADGE.background} color={TAB_BADGE.text} />
+                  </Animated.View>
+                ) : null}
+                <Animated.View style={[styles.field, fieldStyle]}>
+                  <Glass liquid interactive={false} style={[styles.fill, surface]}>
+                    <View style={styles.clip}>
+                      <View pointerEvents="none" style={styles.lens}>
+                        <Icon name="search" size={20} color={colors.ink} />
+                      </View>
+                      <Animated.View pointerEvents={open ? "none" : "auto"} style={[styles.words, wordsStyle]}>
+                        <TextInput
+                          ref={input}
+                          value={q}
+                          onChangeText={searchField.type}
+                          onSubmitEditing={searchField.submit}
+                          onFocus={onFieldFocus}
+                          onBlur={() => searchField.setFocused(false)}
+                          placeholder={t("mobile.tabs.search")}
+                          placeholderTextColor={colors.faint}
+                          accessibilityLabel={t("mobile.find.placeholder")}
+                          returnKeyType="search"
+                          autoCapitalize="none"
+                          autoCorrect={false}
+                          style={[styles.input, { fontSize: systemText("body").fontSize, color: colors.ink }]}
+                        />
+                        {q ? (
+                          <Pressable
+                            onPress={() => searchField.type("")}
+                            accessibilityRole="button"
+                            accessibilityLabel={t("mobile.a11y.clearSearch")}
+                            // A 16-point glyph: 14 of slop around it gives the 44-point target.
+                            hitSlop={14}
+                            style={({ pressed: down }) => [styles.clear, down ? styles.pressed : null]}
+                          >
+                            <Icon name="x" size={16} color={colors.faint} />
+                          </Pressable>
+                        ) : null}
+                      </Animated.View>
+                      {/* Folded to its magnifier: the whole circle is the way into the search. */}
+                      {open ? (
+                        <Pressable
+                          onPress={openSearch}
+                          android_ripple={ripple}
+                          accessibilityRole="search"
+                          accessibilityLabel={t("mobile.tabs.search")}
+                          style={(state) => [StyleSheet.absoluteFill, pressed(state)]}
+                        />
+                      ) : null}
+                    </View>
+                  </Glass>
+                </Animated.View>
+              </Row>
             ) : null}
           </View>
-          <Glass liquid interactive={false} style={[styles.field, surface]}>
-            <Icon name="search" size={20} color={colors.ink} />
-            <TextInput
-              ref={input}
-              value={q}
-              onChangeText={searchField.type}
-              onSubmitEditing={searchField.submit}
-              onFocus={() => searchField.setFocused(true)}
-              onBlur={() => searchField.setFocused(false)}
-              placeholder={t("mobile.tabs.search")}
-              placeholderTextColor={colors.faint}
-              accessibilityLabel={t("mobile.find.placeholder")}
-              returnKeyType="search"
-              autoCapitalize="none"
-              autoCorrect={false}
-              style={[styles.input, { fontSize: systemText("body").fontSize, color: colors.ink }]}
-            />
-            {q ? (
-              <Pressable
-                onPress={() => searchField.type("")}
-                accessibilityRole="button"
-                accessibilityLabel={t("mobile.a11y.clearSearch")}
-                // A 16-point glyph: 14 of slop around it gives the 44-point target.
-                hitSlop={14}
-                style={({ pressed }) => (pressed ? styles.pressed : null)}
-              >
-                <Icon name="x" size={16} color={colors.faint} />
-              </Pressable>
-            ) : null}
-            {/* Out of the search the whole field is a button into it: the input under it takes no touch. */}
-            {searching ? null : (
-              <Pressable
-                onPress={openSearch}
-                accessibilityRole="search"
-                accessibilityLabel={t("mobile.tabs.search")}
-                android_ripple={{ color: colors.plate }}
-                style={({ pressed }) => [StyleSheet.absoluteFill, IOS && pressed ? styles.pressed : null]}
-              />
-            )}
-          </Glass>
         </View>
-      </View>
-    </KeyboardStickyView>
+      </KeyboardStickyView>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   room: { position: "absolute", left: 0, right: 0, paddingHorizontal: DOCK.side, alignItems: "center" },
   column: { width: "100%", maxWidth: MAX_WIDTH, gap: DOCK.gap },
-  row: { flexDirection: "row", alignItems: "center", gap: DOCK.gap },
-  field: {
-    flex: 1,
-    height: DOCK.height,
-    borderRadius: DOCK.height / 2,
+  rowBox: { height: H },
+  row: { height: H },
+  seg: { position: "absolute", left: 0, top: 0, height: H },
+  field: { position: "absolute", top: 0, height: H },
+  fill: { flex: 1, borderRadius: R },
+  clip: { flex: 1, borderRadius: R, overflow: "hidden" },
+  strip: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    height: H,
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-    paddingHorizontal: 16,
+    paddingHorizontal: STRIP.inset,
+    // Grows in from the button it opens from.
+    transformOrigin: "left center",
+  },
+  hot: { position: "absolute", left: 0, top: STRIP.inset, height: STRIP.cell, borderRadius: STRIP.cell / 2 },
+  cell: {
+    height: STRIP.cell,
+    borderRadius: STRIP.cell / 2,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 1,
     overflow: "hidden",
   },
-  input: { flex: 1, height: DOCK.height, paddingVertical: 0 },
+  name: { fontSize: 10, fontWeight: "500", letterSpacing: 0.1 },
+  cellCount: { position: "absolute", top: 0, right: 6 },
+  one: { position: "absolute", left: 0, top: 0, width: H, height: H },
+  oneHit: { flex: 1, alignItems: "center", justifyContent: "center" },
+  badge: { position: "absolute", left: H - 14, top: -4 },
+  lens: { position: "absolute", left: 0, top: 0, width: H, height: H, alignItems: "center", justifyContent: "center" },
+  words: { flex: 1, flexDirection: "row", alignItems: "center", paddingLeft: H - 4, paddingRight: 14 },
+  input: { flex: 1, height: H, paddingVertical: 0 },
+  clear: { marginLeft: 8 },
   pressed: { opacity: 0.5 },
-  badge: { position: "absolute", top: -4, right: -4 },
 });

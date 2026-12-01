@@ -49,12 +49,12 @@ describe("the system's symbols", () => {
     );
     expect(bar.match(/icon: barIcon\(a\),/g)).toHaveLength(3);
     expect(bar).toContain('icon: { type: "sfSymbol" as const, name: m.sf },');
-    // The round button at the tabs' foot: the system's symbols in outline, the inbox's tray (ADR 0218); Agentes has
-    // no drawing there, a face stands for it.
-    const button = src("src/features/dock/SectionButton.ios.tsx");
-    expect(button).toContain('activity: "tray",');
-    expect(button).toContain('agents: "face.smiling",');
-    expect(button).toContain("systemName={SF[shown]}");
+    // The bar at the tabs' foot: the system's symbols, filled when chosen, the inbox's tray (ADR 0218); Agentes has
+    // no drawing there, ours stands for it.
+    const glyph = src("src/features/dock/Glyph.tsx");
+    expect(glyph).toContain('activity: { off: "tray", on: "tray.fill" },');
+    expect(glyph).not.toContain("agents: {");
+    expect(glyph).toContain('<Icon name={cell === "agents" ? "agent"');
   });
 });
 
