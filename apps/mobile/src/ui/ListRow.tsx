@@ -3,6 +3,7 @@ import { Platform, type PressableProps, StyleSheet, type TextStyle, View } from 
 import { Icon } from "./Icon";
 import { Disclosure } from "./RowMarks";
 import { RowPressable } from "./RowPressable";
+import { rippleOf } from "./ripple";
 import { Text, textLineOf } from "./Text";
 import { useFontScale } from "./text-scale";
 import { useTheme } from "./theme";
@@ -24,6 +25,7 @@ const DOT_GAP = 10;
 export const LIST_INSET = SIDE + LIST_AVATAR + GAP;
 
 const IOS = Platform.OS === "ios";
+const ANDROID = Platform.OS === "android";
 
 /**
  * A row's second line on the app's type ruler: the `small` variant (15/20 on iOS, the subhead; Android its 14/20 body
@@ -33,8 +35,14 @@ const IOS = Platform.OS === "ios";
 export const LIST_PREVIEW: TextStyle = { lineHeight: 20 };
 /** The time on line 1: the meta size (`TIME_VARIANT`), tabular figures. */
 export const LIST_TIME: TextStyle = { fontVariant: ["tabular-nums"] };
-/** The time's variant: the 13-point footnote on iOS, Android's 14 body medium as before. */
-const TIME_VARIANT = IOS ? "footnote" : "small";
+/**
+ * The time's variant: the 13-point footnote on iOS; on Android Material's label for a list item's trailing text, 12/16
+ * medium 0.5 apart (`ANDROID_TIME`; label medium, a step over label small's 11 so it reads at a glance).
+ */
+const TIME_VARIANT = IOS ? "footnote" : "caption";
+const ANDROID_TIME: TextStyle = { fontWeight: weights.medium, letterSpacing: 0.5 };
+/** Line 1's name: the semibold headline on iOS; Material's list label on Android, body large at the regular weight. */
+const TITLE_VARIANT = ANDROID ? "body" : "title";
 
 export interface ListRowProps extends Omit<PressableProps, "style" | "children"> {
   /** The 48pt avatar box's content. */
@@ -57,7 +65,7 @@ export interface ListRowProps extends Omit<PressableProps, "style" | "children">
   subLines?: number;
   /** On the right of line 2 (a count badge, a state). */
   trailing?: ReactNode;
-  /** A hairline above, inset to the text column (every row but the first). */
+  /** A hairline above, inset to the text column (every row but the first; none on Android, whose lists have none). */
   divider?: boolean;
   /** A red dot on the right, centered on the row (unread), as messaging apps do. */
   dot?: boolean;
@@ -65,12 +73,12 @@ export interface ListRowProps extends Omit<PressableProps, "style" | "children">
   unread?: boolean;
   /** The row's own background (in a white card on grouped gray: `raised`). Default: clear. */
   background?: string;
-  /** A chevron on the right, centered on the row: the row opens a screen of its own. */
+  /** A chevron on the right, centered on the row: the row opens a screen of its own (iOS; Android marks none). */
   chevron?: boolean;
   /**
    * The row opens a screen (default true: a conversation, an agent, what happened): it stays lit while that screen
    * comes in and goes out once covered, so the list is plain again on the way back. A press that opens nothing lets it
-   * go.
+   * go. Android's row ripples under the finger instead, and none stays lit.
    */
   opens?: boolean;
   /** Pinned on top: a small pin before the time, so what the person pinned reads as pinned. */
@@ -81,7 +89,8 @@ export interface ListRowProps extends Omit<PressableProps, "style" | "children">
  * One full-width row of a list: no card, the
  * 48pt avatar, the semibold 17 name and the time (13) on line 1, the preview (15/20, up to two lines) with a badge or
  * state on line 2, hairlines inset to the text column at 76, 72pt tall with a one-line preview. Unread: bold name,
- * darker time and preview. Conversas, Atividade and Agentes use it.
+ * darker time and preview. Conversas, Atividade and Agentes use it. On Android Material 3's list item: the name in body
+ * large (bold when unread), the time in a label, no hairlines, a small badge's 6dp dot in the error color.
  */
 export function ListRow({
   leading,
@@ -108,22 +117,31 @@ export function ListRow({
   // The badge or state stays on the preview's first line: centred on a two-line preview it sat between lines.
   const previewLine = textLineOf("small", fontScale, LIST_PREVIEW).height;
   // The time likewise stays on the title's first line when the title takes two (Activity's sentences).
-  const titleLine = textLineOf("title", fontScale).height;
+  const titleLine = textLineOf(TITLE_VARIANT, fontScale).height;
   return (
-    <RowPressable {...press} hold={opens} style={[styles.row, background ? { backgroundColor: background } : null]}>
-      {divider ? <View style={[styles.divider, { backgroundColor: c.separator }]} /> : null}
+    <RowPressable
+      android_ripple={rippleOf(c.ripple)}
+      {...press}
+      hold={opens && !ANDROID}
+      style={[styles.row, background ? { backgroundColor: background } : null]}
+    >
+      {divider && !ANDROID ? <View style={[styles.divider, { backgroundColor: c.separator }]} /> : null}
       <View style={styles.avatar}>{leading}</View>
       <View style={styles.tx}>
         <View style={styles.l1}>
           {typeof title === "string" && titleAside ? (
             <View style={[styles.shrink, styles.titleRow, { height: titleLine }]}>
-              <Text variant="title" numberOfLines={1} style={[styles.titleFirst, unread && styles.unreadName]}>
+              <Text variant={TITLE_VARIANT} numberOfLines={1} style={[styles.titleFirst, unread && styles.unreadName]}>
                 {title}
               </Text>
               {titleAside}
             </View>
           ) : typeof title === "string" ? (
-            <Text variant="title" numberOfLines={titleLines} style={[styles.shrink, unread && styles.unreadName]}>
+            <Text
+              variant={TITLE_VARIANT}
+              numberOfLines={titleLines}
+              style={[styles.shrink, unread && styles.unreadName]}
+            >
               {title}
             </Text>
           ) : (
@@ -134,9 +152,11 @@ export function ListRow({
               {pinned ? <Icon name="pin" size={12} color={c.faint} /> : null}
               <Text
                 variant={TIME_VARIANT}
-                tone={unread ? "ink2" : "faint"}
+                // The secondary ink on Android, as Material's trailing text; darker when unread on both.
+                tone={unread ? "ink2" : ANDROID ? "muted" : "faint"}
                 style={[
                   LIST_TIME,
+                  ANDROID ? ANDROID_TIME : null,
                   unread && styles.unreadTime,
                   timeWaiting && { color: c.amberInk, fontWeight: weights.semibold },
                 ]}
@@ -162,8 +182,10 @@ export function ListRow({
           </View>
         ) : null}
       </View>
-      {dot ? <View style={[styles.dot, { backgroundColor: c.badge }]} /> : null}
-      {chevron ? <Disclosure /> : null}
+      {dot ? (
+        <View style={[styles.dot, ANDROID ? m3.dot : null, { backgroundColor: ANDROID ? c.danger : c.badge }]} />
+      ) : null}
+      {chevron && !ANDROID ? <Disclosure /> : null}
     </RowPressable>
   );
 }
@@ -195,4 +217,10 @@ const styles = StyleSheet.create({
   time: { flexShrink: 0, marginLeft: "auto", justifyContent: "center" },
   timeRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   unreadTime: { fontWeight: weights.medium },
+});
+
+/** Android's look over `styles`. */
+const m3 = StyleSheet.create({
+  // Material's small badge (BadgeTokens.Size): a 6dp dot.
+  dot: { width: 6, height: 6, borderRadius: 3 },
 });

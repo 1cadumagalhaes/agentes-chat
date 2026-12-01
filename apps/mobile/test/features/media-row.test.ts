@@ -62,10 +62,12 @@ describe("MediaRow", () => {
     expect(grouped).toContain("const flat = media && Boolean(icon || leading);");
     // The head holds the lead, the label and what ends it; what was under the label goes under the head, whole width.
     expect(grouped).toMatch(
-      /<View style=\{styles\.mediaHead\}>\s*\{lead\}\s*<View style=\{styles\.grow\}>\{labelText\}<\/View>\s*\{end\}\s*<\/View>\s*\{hasUnder \? <View>\{under\}<\/View> : null\}/,
+      /<View style=\{\[styles\.mediaHead, ANDROID \? m3\.mediaHead : null\]\}>\s*\{lead\}\s*<View style=\{styles\.grow\}>\{labelText\}<\/View>\s*\{end\}\s*<\/View>\s*\{hasUnder \? <View>\{under\}<\/View> : null\}/,
     );
     expect(grouped).toContain('media: { flexDirection: "column", alignItems: "stretch", gap: MEDIA_ROW.under }');
+    // 12 apart on iOS; a Material list's 16 between its lead and its words on Android.
     expect(grouped).toContain('mediaHead: { flexDirection: "row", alignItems: "center", gap: 12 }');
+    expect(grouped).toContain("mediaHead: { gap: M3_ROW.gap },");
   });
 
   test("release 13's rows, a lead beside three lines or more on the web, are media rows on the phone too", () => {

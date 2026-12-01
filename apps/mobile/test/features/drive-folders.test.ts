@@ -59,7 +59,11 @@ describe("the phone's Drive folders", () => {
     expect(folders).toContain("depth: depth + 1,");
     expect(folders).not.toContain('sub: [t("drive.title")');
     const grouped = read("src/ui/Grouped.tsx");
-    expect(grouped).toContain("left: TREE_X + i * NEST");
+    // Each level's guide under its row's lead: on Android after the choice's radio, in the lead's own column.
+    expect(grouped).toContain("left: guideX + i * NEST");
+    expect(grouped).toMatch(
+      /const guideX = ANDROID\s*\? M3_ROW\.padX \+ \(radio \? M3_ROW\.icon \+ M3_ROW\.gap : 0\) \+ \(plainIcon \? M3_ROW\.icon : LEAD_COLUMN\) \/ 2\s*: TREE_X;/,
+    );
     // A long name wraps, its tile on the first line at every depth.
     expect(read("src/features/shared/PickerSheet.tsx")).toContain("{ depth: o.depth, labelLines: 0 }");
     expect(grouped).toContain("<View style={[styles.lead, tileOnLine]}>");

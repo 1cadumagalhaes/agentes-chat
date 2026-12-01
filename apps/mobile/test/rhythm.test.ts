@@ -157,7 +157,11 @@ test("no screen keeps a 20-point side of its own: screens read SCREEN_X and card
 test("a group's header can carry an ⓘ for the whole group, its text under the header", () => {
   const grouped = source("Grouped.tsx");
   expect(grouped).toMatch(/export function GroupedHeader\(\{ children, aside, hint \}/);
-  expect(grouped).toContain('useInfoHint({ ...hint, variant: "footnote" })');
+  // On the header's own line: the footnote on iOS, Material's 14/20 title small on Android.
+  expect(grouped).toContain("useInfoHint({ ...hint, variant: SMALL_TEXT.variant })");
+  expect(grouped).toMatch(
+    /const SMALL_TEXT = ANDROID\s*\? \(\{ variant: "subhead", tone: "muted" \} as const\)\s*: \(\{ variant: "footnote", tone: "faint" \} as const\);/,
+  );
 });
 
 test("a row's ⓘ sits right after its label, and a short fact about its value goes on the value's line", () => {
@@ -166,9 +170,11 @@ test("a row's ⓘ sits right after its label, and a short fact about its value g
   // A labeled field's ⓘ never shares the label's column (a two-word label broke in two lines): after the value.
   expect(grouped).toMatch(/\{children\}\n\s+<\/View>\n\s+\{info\.button\}/);
   expect(grouped).toMatch(/<View style=\{styles\.labelLine\}>\s*<Text\s+variant="body"/);
+  // In the system's secondary label on iOS, the secondary ink on Android (4.5:1).
   expect(grouped).toMatch(
-    /\{valueNote \? \(\s*<Text variant="footnote" numberOfLines=\{1\} style=\{\{ color: c\.label2 \}\}>/,
+    /\{valueNote \? \(\s*<Text variant="footnote" numberOfLines=\{1\} style=\{\{ color: quiet \}\}>/,
   );
+  expect(grouped).toContain("const quiet = ANDROID ? c.muted : c.label2;");
 });
 
 test("no screen keeps a grouped row of its own at the old 50: its rows and fields read GROUPED_ROW", () => {
