@@ -1,15 +1,12 @@
-import { NativeTabs } from "expo-router/native-tabs";
 import { memo, useLayoutEffect, useMemo, useState } from "react";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Dock } from "@/features/dock/Dock";
 import { DOCK_HERE } from "@/features/dock/here";
-import { dockRoom } from "@/features/dock/logic";
+import { DockCounts } from "@/features/dock/SectionBar";
 import { useUnreadConversations, useWaitingCount } from "@/features/shared/queries";
-import { ACCESSORY, SystemTabBar, TABS } from "@/features/tabs/SystemTabBar";
-import { ALONG_STRIP } from "@/features/work-along/logic";
-import { AlongStrip, useHasWorkAlong } from "@/features/work-along/WorkAlong";
+import { ACCESSORY, SystemTabBar } from "@/features/tabs/SystemTabBar";
+import { ALONG_OVER_TOOLBAR, ALONG_STRIP } from "@/features/work-along/logic";
+import { AlongOverToolbar, AlongStrip, useHasWorkAlong } from "@/features/work-along/WorkAlong";
 import { TabFoot } from "@/ui/LargeTitleScreen";
-import { useTheme } from "@/ui/theme";
+import { useWide } from "@/ui/TwoPane";
 
 /**
  * What the bar shows besides its tabs: each badge's count (Conversas' unread conversations, what waits on you in
@@ -42,56 +39,46 @@ const BarSources = memo(function BarSources({ onChange }: { onChange: (bar: BarS
 });
 
 /**
- * Conversas (the home), Drive (the workspace's files), Agentes, Caixa (`activity`: the inbox, ADR 0218) and Buscar in
- * the system tab bar (UITabBarController on iOS, Liquid Glass on iOS 26; Material bottom navigation on Android), the
- * same five in a team's and a personal workspace (ADR 0159). The system's symbols on iOS (Agentes: our agent) and
- * Google's on Android (Agentes: ours), outline, filled when selected, as template images the bar tints. Badges for
- * unread conversations (Conversas: channels and DMs) and what waits on you (Caixa). Threads and missions have no tab
+ * Conversas (the home), Drive (the workspace's files), Agentes, Caixa (`activity`: the inbox, ADR 0218) and Buscar,
+ * the same five in a team's and a personal workspace (ADR 0159), each a stack with a native header, held by the
+ * system's tabs (UITabBarController on iOS, Material's navigation bar on Android). Threads and missions have no tab
  * since the Drive took theirs (ADR 0035, addendum of 2026-11-29): their list is pushed from You › Work, whose row
- * carries the count of those with something new. Every tab holds a stack with a native header. A tab change is the
- * system's own: no animation and no haptic of ours (the system tab bars give none).
+ * carries the count of those with something new. A tab change is the system's own: no animation and no haptic of
+ * ours.
+ *
+ * - The system's tab bar on Android, on iOS before 26 and on a wide window (an iPad, an unfolded iPhone Duo): the
+ *   system's symbols on iOS and Google's on Android (Agentes: our agent), badges for unread conversations
+ *   (Conversas) and what waits on you (Caixa).
+ * - On the iPhone where the system has Liquid Glass the tab bar is hidden and each root has the system's bottom
+ *   toolbar instead (`SectionBar`): a button for the section in view whose menu lists the others (with those counts)
+ *   and Conectores, and the system's search field.
+ *
+ * The work line goes along: the tab bar's accessory on iOS 26, a strip over the bar elsewhere, a capsule over the
+ * toolbar on the iPhone.
  */
 export default function TabsLayout() {
-  return DOCK_HERE ? <DockTabs /> : <SystemTabs />;
-}
-
-function SystemTabs() {
+  const wide = useWide();
+  const docked = DOCK_HERE && !wide;
   const [bar, setBar] = useState(QUIET_BAR);
   const { along } = bar;
-  const foot = useMemo(() => (along && !ACCESSORY ? { node: <AlongStrip />, height: ALONG_STRIP } : null), [along]);
-  return (
-    <TabFoot.Provider value={foot}>
-      <BarSources onChange={setBar} />
-      <SystemTabBar chats={bar.chats} waiting={bar.waiting} along={along} />
-    </TabFoot.Provider>
+  const foot = useMemo(
+    () =>
+      !along
+        ? null
+        : docked
+          ? { node: <AlongOverToolbar />, height: ALONG_OVER_TOOLBAR }
+          : ACCESSORY
+            ? null
+            : { node: <AlongStrip />, height: ALONG_STRIP },
+    [along, docked],
   );
-}
-
-/**
- * Where the system has Liquid Glass (`DOCK_HERE`): the same five tabs held by the system's tabs with their bar
- * hidden, each keeping its stack and its place as ever, and in the bar's place ours (`Dock`): a round button for the
- * section last chosen, which opens into a strip of the sections, and the search's field beside it. Counts for unread
- * conversations (Conversas) and what waits on you (Caixa) go on the button for the sections out of sight, and on
- * their glyphs in the strip. The work line stands in a capsule over the bar. A tab change is still the system's own.
- */
-function DockTabs() {
-  const { colors } = useTheme();
-  const safe = useSafeAreaInsets();
-  const [bar, setBar] = useState(QUIET_BAR);
-  const { along } = bar;
-  // The room every tab root's list keeps at its end for the bar (and the line over it), so no row rests under it.
-  const foot = useMemo(() => ({ node: null, height: dockRoom(safe.bottom, along), own: true }), [safe.bottom, along]);
-  const sections = useMemo(() => ({ chats: bar.chats, activity: bar.waiting }), [bar.chats, bar.waiting]);
-  const content = useMemo(() => ({ backgroundColor: colors.bg }), [colors.bg]);
+  const counts = useMemo(() => ({ chats: bar.chats, waiting: bar.waiting }), [bar.chats, bar.waiting]);
   return (
-    <TabFoot.Provider value={foot}>
-      <BarSources onChange={setBar} />
-      <NativeTabs hidden backgroundColor={colors.bg}>
-        {TABS.map((tab) => (
-          <NativeTabs.Trigger key={tab.name} name={tab.name} contentStyle={content} />
-        ))}
-      </NativeTabs>
-      <Dock counts={sections} along={along} />
-    </TabFoot.Provider>
+    <DockCounts.Provider value={counts}>
+      <TabFoot.Provider value={foot}>
+        <BarSources onChange={setBar} />
+        <SystemTabBar chats={bar.chats} waiting={bar.waiting} along={along && !docked} hidden={docked} />
+      </TabFoot.Provider>
+    </DockCounts.Provider>
   );
 }

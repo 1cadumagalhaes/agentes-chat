@@ -1,9 +1,6 @@
-import { Stack } from "expo-router";
-import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import type { DockPlace } from "@/features/dock/logic";
 import { SectionBar } from "@/features/dock/SectionBar";
-import { searchField, useSearchField } from "@/features/search/field";
 import { LargeTitleScreen, SCREEN_X, Text } from "@/ui";
 import { useTheme } from "@/ui/theme";
 import { stage } from "./stage";
@@ -58,33 +55,13 @@ export function PreviewRows({
   );
 }
 
-/** Measuring builds only: the preview's search, answering the bar's field as the real one does. */
+/** Measuring builds only: the preview's search tab: its title, the toolbar's search over it (`SectionBar`). */
 export function PreviewSearch() {
-  const { q, focused } = useSearchField();
-  useEffect(() => {
-    searchField.handle({
-      type: (text) => searchField.setText(text),
-      submit: () => {},
-      cancel: () => searchField.setText(""),
-    });
-    return () => searchField.handle(null);
-  }, []);
   return (
-    <LargeTitleScreen title="Buscar" collapsed={focused || q.length > 0}>
-      {/* The system's own search field, where the preview shows the system's bar as iOS 27 has it. */}
-      {stage.v === "sys27" ? <Stack.Screen options={{ headerSearchBarOptions: { placeholder: "Buscar" } }} /> : null}
-      <View style={styles.row}>
-        <Text variant="body">{q ? `Resultados para "${q}"` : focused ? "Digite para buscar" : "Buscas recentes"}</Text>
-      </View>
-      {Array.from({ length: 16 }, (_, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: rows that stand for a list, in order
-        <View key={i} style={styles.row}>
-          <Text variant="subhead" tone="muted">
-            Resultado {i + 1} de 16
-          </Text>
-        </View>
-      ))}
-    </LargeTitleScreen>
+    <>
+      <LargeTitleScreen title="Buscar" />
+      {stage.v === "toolbar" ? <SectionBar section="search" /> : null}
+    </>
   );
 }
 

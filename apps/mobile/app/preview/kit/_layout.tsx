@@ -1,7 +1,7 @@
-import { type NativeStackNavigationOptions, Redirect, Stack } from "expo-router";
+import { type NativeStackNavigationOptions, Stack } from "expo-router";
 import { useMemo } from "react";
 import { PERF_BENCH } from "@/lib/perf-bench";
-import { useLargeTitleOptions, usePushedOptions, useScrollUnderPushedOptions } from "@/ui/navigation";
+import { LandOn, useLargeTitleOptions, usePushedOptions, useScrollUnderPushedOptions } from "@/ui/navigation";
 import { useTheme } from "@/ui/theme";
 
 /**
@@ -10,7 +10,7 @@ import { useTheme } from "@/ui/theme";
  * (`-perfOpen agenteschat://preview/kit`). A store build has none of this: the route leaves for the app's start.
  */
 export default function PreviewKitStack() {
-  return PERF_BENCH ? <KitStack /> : <Redirect href="/" />;
+  return PERF_BENCH ? <KitStack /> : <LandOn href="/" />;
 }
 
 function KitStack() {

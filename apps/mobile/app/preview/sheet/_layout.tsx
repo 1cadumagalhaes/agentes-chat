@@ -1,7 +1,7 @@
 import { Sheet } from "@lodev09/react-native-true-sheet/navigation/expo-router";
-import { Redirect } from "expo-router";
 import { useMemo } from "react";
 import { PERF_BENCH } from "@/lib/perf-bench";
+import { LandOn } from "@/ui/navigation";
 import { useRouteSheetOptions } from "@/ui/Sheet";
 
 /**
@@ -9,7 +9,7 @@ import { useRouteSheetOptions } from "@/ui/Sheet";
  * (`app/(app)/connectors-sheet`), over a plain screen, walked by a script (`-perfOpen agenteschat://preview/sheet`).
  */
 export default function PreviewSheets() {
-  return PERF_BENCH ? <Sheets /> : <Redirect href="/" />;
+  return PERF_BENCH ? <Sheets /> : <LandOn href="/" />;
 }
 
 function Sheets() {

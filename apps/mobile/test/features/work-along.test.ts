@@ -106,10 +106,13 @@ describe("the work-along line, the phone's Agora (ADR 0128 addendum)", () => {
     // Under the system's large title the system keeps the list clear of the tab bar; the strip's room is ours.
     expect(shell).toContain("contentContainerStyle={{ paddingBottom: bottomInset + (foot?.height ?? 0) }}");
     const layout = readFileSync(join(import.meta.dir, "../../app/(app)/(main)/(tabs)/_layout.tsx"), "utf8");
+    // On the iPhone's toolbar a capsule over it; the tab bar's accessory on iOS 26; the strip elsewhere.
     expect(layout.replace(/\s+/g, " ")).toContain(
-      "along && !ACCESSORY ? { node: <AlongStrip />, height: ALONG_STRIP } : null",
+      "!along ? null : docked ? { node: <AlongOverToolbar />, height: ALONG_OVER_TOOLBAR } : ACCESSORY ? null : { node: <AlongStrip />, height: ALONG_STRIP }",
     );
-    expect(layout).toContain("{along && ACCESSORY ? (");
+    expect(readFileSync(join(import.meta.dir, "../../src/features/tabs/SystemTabBar.tsx"), "utf8")).toContain(
+      "{along && ACCESSORY ? (",
+    );
   });
 
   test("the tab bar is drawn again only when a line comes or goes; the line reads its own words and clock", () => {
@@ -123,8 +126,9 @@ describe("the work-along line, the phone's Agora (ADR 0128 addendum)", () => {
     );
     expect(line).not.toContain("useNow(");
     // Its look is made once: the bar's colors per theme, each tab's glyphs once for all.
-    expect(layout).toContain("iconColor={look.iconColor}");
-    expect(layout).toContain("src={ICONS[tab.name]}");
+    const bar = readFileSync(join(import.meta.dir, "../../src/features/tabs/SystemTabBar.tsx"), "utf8");
+    expect(bar).toContain("iconColor={look.iconColor}");
+    expect(bar).toContain("src={ICONS[tab.name]}");
     // A tab change is the system's own: no haptic of ours, and no listener on every tab press.
     expect(layout).not.toContain("haptics");
     expect(layout).not.toContain("screenListeners");

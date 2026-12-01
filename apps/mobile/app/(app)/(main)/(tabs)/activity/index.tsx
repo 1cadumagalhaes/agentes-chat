@@ -1,4 +1,5 @@
 import { ActivityScreen } from "@/features/activity/ActivityScreen";
+import { SectionBar } from "@/features/dock/SectionBar";
 import { useTabRootShown } from "@/features/launch/tab-root";
 
 /**
@@ -6,5 +7,11 @@ import { useTabRootShown } from "@/features/launch/tab-root";
  * Drawn once shown or once the app has launched (`useTabRootShown`).
  */
 export default function ActivityTab() {
-  return useTabRootShown() ? <ActivityScreen /> : null;
+  const shown = useTabRootShown();
+  return (
+    <>
+      {shown ? <ActivityScreen /> : null}
+      <SectionBar section="activity" />
+    </>
+  );
 }

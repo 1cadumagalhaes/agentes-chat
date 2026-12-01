@@ -93,3 +93,16 @@ const LEGACY_TAB_BAR = 49;
  * older iOS lays it under its translucent bar.
  */
 export const alongStripBottom = (os: string, safeBottom: number) => (os === "ios" ? safeBottom + LEGACY_TAB_BAR : 0);
+
+/** The line's capsule over the system's bottom toolbar on the iPhone (`features/dock/SectionBar`): its height. */
+export const ALONG_LINE = 44;
+
+/**
+ * Where the toolbar's glass ends over the home indicator's room: the capsule stands this far over the bottom safe
+ * area, with a gap above the toolbar. Seen on the iPhone's simulator (iOS 27): the bar's items are 48 tall, 8 over
+ * the safe area's top.
+ */
+export const TOOLBAR_RISE = 64;
+
+/** The room the tab roots' lists keep at their end for the capsule over the toolbar (the toolbar's own is the system's). */
+export const ALONG_OVER_TOOLBAR = ALONG_LINE + 12;

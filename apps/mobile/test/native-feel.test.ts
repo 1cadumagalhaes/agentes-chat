@@ -49,7 +49,7 @@ describe("the system's symbols", () => {
     );
     expect(bar.match(/icon: barIcon\(a\),/g)).toHaveLength(3);
     expect(bar).toContain('icon: { type: "sfSymbol" as const, name: m.sf },');
-    const tabs = src("app/(app)/(main)/(tabs)/_layout.tsx");
+    const tabs = src("src/features/tabs/SystemTabBar.tsx");
     // The inbox's tab (ADR 0218): the system's tray, filled when chosen.
     expect(tabs).toContain('sf: { default: "tray", selected: "tray.fill" },');
     expect(tabs).toContain('{ name: "agents", glyph: "agents", label: "mobile.tabs.agents" },');

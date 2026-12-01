@@ -10,11 +10,10 @@ import { AppState, Platform, Pressable, StyleSheet, View } from "react-native";
 import Animated, { SlideInDown, SlideOutDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LivePause } from "@/agent/live";
-import { haptics, PixelOrbit, Text, useReducedMotion, useTheme } from "@/ui";
+import { haptics, PixelOrbit, SCREEN_X, Text, useReducedMotion, useTheme } from "@/ui";
 import { Glass } from "@/ui/Glass";
 import { router } from "@/ui/navigation";
 import { useWaitingItems } from "../chats/useWaitingItems";
-import { DOCK } from "../dock/logic";
 import { chooseAction } from "../settings/parts";
 import { AgentFace } from "../shared/Face";
 import { useDirectory, useOrgId } from "../shared/hooks";
@@ -22,6 +21,7 @@ import { agentLook } from "../shared/logic";
 import { useActiveWork } from "../shared/queries";
 import { askToStop, useStopper } from "../task-manager/hooks";
 import {
+  ALONG_LINE,
   ALONG_STRIP,
   alongHref,
   alongRunId,
@@ -30,6 +30,7 @@ import {
   alongWork,
   givesWay,
   runMenuItems,
+  TOOLBAR_RISE,
   workAlong,
 } from "./logic";
 
@@ -202,18 +203,21 @@ export function AlongStrip() {
 }
 
 /**
- * Where our bar stands in the system tab bar's place (`features/dock`): the same line in a capsule of the system's
- * glass over the bar, as wide as it. It is simply there, with no fade: the system's glass is not drawn at all under
- * a view that starts at no opacity. It reads the line itself, so its clock redraws only it; the lists keep its height
- * at their end (`dockRoom`).
+ * On the iPhone where the system's bottom toolbar stands in the tab bar's place (`features/dock/SectionBar`): the same
+ * line in a capsule of the system's glass over the toolbar, the screen's width less its margins. It is simply there,
+ * with no fade: the system's glass is not drawn at all under a view that starts at no opacity. It reads the line
+ * itself, so its clock redraws only it; the lists keep its room at their end (`ALONG_OVER_TOOLBAR`).
  */
-export function AlongCapsule() {
+export function AlongOverToolbar() {
+  const safe = useSafeAreaInsets();
   const along = useWorkAlong();
   if (!along) return null;
   return (
-    <Glass liquid interactive={false} style={styles.capsule}>
-      <WorkAlongLine lead={along.lead} others={along.others} />
-    </Glass>
+    <View pointerEvents="box-none" style={[styles.over, { bottom: safe.bottom + TOOLBAR_RISE }]}>
+      <Glass liquid interactive={false} style={styles.capsule}>
+        <WorkAlongLine lead={along.lead} others={along.others} />
+      </Glass>
+    </View>
   );
 }
 
@@ -272,5 +276,6 @@ const styles = StyleSheet.create({
   // Clips the strip while it slides up from behind the tab bar.
   room: { position: "absolute", left: 0, right: 0, height: ALONG_STRIP, overflow: "hidden" },
   strip: { height: ALONG_STRIP, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: "row" },
-  capsule: { height: DOCK.line, borderRadius: DOCK.line / 2, flexDirection: "row", overflow: "hidden" },
+  over: { position: "absolute", left: SCREEN_X, right: SCREEN_X },
+  capsule: { height: ALONG_LINE, borderRadius: ALONG_LINE / 2, flexDirection: "row", overflow: "hidden" },
 });

@@ -8,7 +8,6 @@ import { PERF_BENCH } from "@/lib/perf-bench";
 import { readValueSync, STORED, writeValue } from "@/lib/storage";
 import type { SFSymbolName } from "@/ui/icons.sf";
 import { router } from "@/ui/navigation";
-import { useWide } from "@/ui/TwoPane";
 import { tabGlyphSvg } from "@/ui/tabGlyphs";
 import { rasterize } from "@/ui/tabIcons";
 import { useTheme } from "@/ui/theme";
@@ -16,7 +15,7 @@ import { CONNECTORS_SHEET } from "../connectors/nav";
 import { stage } from "../preview/stage";
 import { type SearchWords, useSearchModel } from "../search/model";
 import { SearchBody } from "../search/SearchBody";
-import { DOCK_HERE } from "./here";
+import { useDocked } from "./here";
 import { DOCK_HREF, DOCK_LABEL, DOCK_SECTIONS, type DockPlace, type DockSection, sectionOf } from "./logic";
 
 /** What the bar shows besides the sections: unread conversations and what waits on you (its menu says them). */
@@ -56,9 +55,7 @@ const AGENT_GLYPH_PT = 24;
  * system's tab bar holds the tabs and this draws nothing.
  */
 export function SectionBar({ section }: { section: DockPlace }) {
-  const wide = useWide();
-  if (!DOCK_HERE || wide) return null;
-  return <Bar section={section} />;
+  return useDocked() ? <Bar section={section} /> : null;
 }
 
 function Bar({ section }: { section: DockPlace }) {
@@ -177,7 +174,8 @@ function Bar({ section }: { section: DockPlace }) {
         </Stack.Toolbar.Menu>
         <Stack.Toolbar.SearchBarSlot />
       </Stack.Toolbar>
-      {model.active && section !== "search" ? (
+      {/* On the search's own page the search is always in view. */}
+      {model.active || section === "search" ? (
         <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]}>
           <ScrollView
             contentInsetAdjustmentBehavior="automatic"

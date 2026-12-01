@@ -216,9 +216,11 @@ describe("the search tab", () => {
   test("opens with the keyboard down: the field takes the focus only when the person taps it", () => {
     const search = src("features/search/SearchScreen.tsx");
     expect(search).not.toContain("FOCUS_DELAY_MS");
-    // The only focus left is the one a filter word asks for (a tap on the screen already open).
-    expect(search.match(/field\.current\?\.focus\(\)/g)?.length).toBe(1);
-    expect(search.slice(search.indexOf("const startOp"))).toContain("field.current?.focus();");
+    // The only focus asked for is a filter word's (a tap on the screen already open), through the field's owner.
+    expect(search.match(/\.focus\(\)/g)?.length).toBe(1);
+    const model = src("features/search/model.ts");
+    expect(model.match(/\.focus\(\)/g)?.length).toBe(1);
+    expect(model.slice(model.indexOf("const startOp"))).toContain("words.focus();");
   });
 
   test("a pull asks for the conversations and every search again", () => {

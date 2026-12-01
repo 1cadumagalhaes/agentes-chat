@@ -21,18 +21,23 @@ describe("what a launch leaves for after its first screen", () => {
   });
 
   test("Conversas draws at once; the other tabs once shown or once the app has launched", () => {
-    expect(src("app/(app)/(main)/(tabs)/(chats)/index.tsx")).toContain("return <ChatsScreen />;");
+    // Each root's foot is the iPhone's toolbar where it stands (`SectionBar`), drawn from the first frame.
+    expect(src("app/(app)/(main)/(tabs)/(chats)/index.tsx")).toContain(
+      '<ChatsScreen />\n      <SectionBar section="chats" />',
+    );
     for (const [tab, screen] of [
       ["activity", "ActivityScreen"],
       ["agents", "AgentsScreen"],
       ["search", "SearchScreen"],
-    ])
-      expect(src(`app/(app)/(main)/(tabs)/${tab}/index.tsx`)).toContain(
-        `return useTabRootShown() ? <${screen} /> : null;`,
-      );
+    ]) {
+      const root = src(`app/(app)/(main)/(tabs)/${tab}/index.tsx`);
+      expect(root).toContain("const shown = useTabRootShown();");
+      expect(root).toContain(`{shown ? <${screen} /> : null}`);
+      expect(root).toContain(`<SectionBar section="${tab}" />`);
+    }
     // The Drive's root with the file "Ver no Drive" came from, outlined.
     expect(src("app/(app)/(main)/(tabs)/drive/index.tsx")).toContain(
-      "return useTabRootShown() ? <DriveScreen highlightId={isSafeId(artifact) ? artifact : null} /> : null;",
+      "{shown ? <DriveScreen highlightId={isSafeId(artifact) ? artifact : null} /> : null}",
     );
     const gate = src("src/features/launch/tab-root.ts");
     expect(gate).toContain("if (focused && !shown) setShown(true);");

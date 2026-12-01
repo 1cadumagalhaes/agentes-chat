@@ -1,145 +1,69 @@
-import {
-  dedupe,
-  formatSearch,
-  parseSearch,
-  rememberSearch,
-  type SearchChip,
-  type SearchOp,
-  type SearchSort,
-  searchChipKey,
-  searchSortFor,
-  searchWords,
-  typingOperator,
-} from "@agenteschat/client/lib/search-filters";
 import { useQueryClient } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router";
-import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BackHandler, Keyboard, Platform, StyleSheet, type TextInputInstance, View } from "react-native";
+import { BackHandler, Platform, StyleSheet, type TextInputInstance, View } from "react-native";
 import Animated, { LinearTransition } from "react-native-reanimated";
-import { STORED } from "@/lib/storage";
-import { LargeTitleScreen, SCREEN_X, SearchField, SectionHeader, useReducedMotion } from "@/ui";
-import { ConversationRowView } from "../chats/ConversationRowView";
-import { kindOf } from "../chats/logic";
-import { DOCK_HERE } from "../dock/here";
+import { LargeTitleScreen, SCREEN_X, SearchField, useReducedMotion } from "@/ui";
+import { useDocked } from "../dock/here";
 import { useOrgId, usePullRefresh } from "../shared/hooks";
-import { useConversations } from "../shared/queries";
-import { searchField, useSearchField } from "./field";
-import { useRecentSearches, useSearchDirectory } from "./hooks";
-import { searchQueryRoot, typeSearch } from "./logic";
-import { FilterChips, FilteredResults, FilterWords, OperatorPicker, RecentSearches } from "./SearchFilters";
-import { SearchResults } from "./SearchResults";
-
-/** Conversations the empty search lists ("Recentes"). */
-const RECENT = 6;
-
-/** The search's words, whether it is on, and its field. */
-interface Words {
-  q: string;
-  setQ: (q: string) => void;
-  searching: boolean;
-  setSearching: (on: boolean) => void;
-  field: RefObject<TextInputInstance | null>;
-}
+import { searchQueryRoot } from "./logic";
+import { type SearchWords, useSearchModel } from "./model";
+import { SearchBody } from "./SearchBody";
 
 /** The screen's own field, under its large title: the words and the focus are the screen's. */
-function useOwnWords(): Words {
+function useOwnWords() {
   const [q, setQ] = useState("");
   const [searching, setSearching] = useState(false);
   const field = useRef<TextInputInstance>(null);
-  return { q, setQ, searching, setSearching, field };
+  const words = useMemo<SearchWords>(
+    () => ({
+      q,
+      setQ,
+      searching,
+      setSearching,
+      focus: () => field.current?.focus(),
+      blur: () => field.current?.blur(),
+    }),
+    [q, searching],
+  );
+  return { words, field };
 }
-
-/** The bar's field asked for the focus or to let go of it, as the screen asks its own. */
-const BAR_FIELD = {
-  current: { focus: searchField.focus, blur: searchField.blur },
-} as unknown as RefObject<TextInputInstance | null>;
-
-/** The field in the bar at the tabs' foot (`features/dock`): the words and the focus are its own (`searchField`). */
-function useBarWords(): Words {
-  const { q, focused } = useSearchField();
-  return { q, setQ: searchField.setText, searching: focused, setSearching: searchField.setFocused, field: BAR_FIELD };
-}
-
-/** Where the bar stands in the system tab bar's place the field is the bar's; elsewhere the screen draws its own. */
-const useWords = DOCK_HERE ? useBarWords : useOwnWords;
 
 /**
- * Buscar, its own tab (on iOS 26 the round button apart in the tab bar,
- * like Music's): the large title with the search field under it; when the field takes the focus the title folds
+ * Buscar, its own tab: the large title with the search field under it; when the field takes the focus the title folds
  * away and the field rises into the navigation with "Cancelar", as the system's search bar does. The tab opens with
  * the keyboard down (the field takes the focus when the person taps it), so the recent searches and conversations
- * under it are in sight. Empty: the recent searches first, then the filters in words (De, Em, Com arquivo, Data:
- * each starts its operator, ADR 0123), then the recent conversations. With words: the results in place, grouped with
- * their counts. Typed operators become chips under the field, with a picker while one is typed; with chips it finds
- * messages only, by channel, with a sort. A pull asks for the conversations and the results again. Recent searches
- * are kept per workspace on this phone.
+ * under it are in sight. What it shows is `SearchBody`'s: the recent searches, the filters in words and the recent
+ * conversations; with words, the results in place. A pull asks for the conversations and the results again.
  *
- * Where the bar at the tabs' foot stands in the system tab bar's place (`DOCK_HERE`) the field is the bar's, under
- * the thumb: a tap there opens this screen with the keyboard up, and what is typed there is read here.
+ * On the iPhone where the system's bottom toolbar holds the tabs (`useDocked`) the field is the toolbar's, at the
+ * foot of every root (`features/dock/SectionBar`), which shows the search over this page: here only the title.
  */
 export function SearchScreen() {
   const { t } = useTranslation();
+  const docked = useDocked();
+  if (docked) return <LargeTitleScreen title={t("mobile.find.title")} />;
+  return <OwnSearch />;
+}
+
+function OwnSearch() {
+  const { t } = useTranslation();
   const focused = useIsFocused();
   const reduced = useReducedMotion();
-  const list = useConversations();
   const qc = useQueryClient();
-  const { q, setQ, searching, setSearching, field } = useWords();
-  const [chips, setChips] = useState<SearchChip[]>([]);
-  // Null until picked: by relevance with words, newest first without (as on the web).
-  const [sort, setSort] = useState<SearchSort | null>(null);
   const orgId = useOrgId();
+  const { words, field } = useOwnWords();
+  const model = useSearchModel(words);
   const pull = usePullRefresh(() =>
-    Promise.all([list.refetch(), qc.refetchQueries({ queryKey: searchQueryRoot(orgId), type: "active" })]),
+    Promise.all([model.list.refetch(), qc.refetchQueries({ queryKey: searchQueryRoot(orgId), type: "active" })]),
   );
-  const directory = useSearchDirectory();
-  const searchingWords = useMemo(() => searchWords(t), [t]);
-  const text = parseSearch(q, directory, searchingWords).text;
-  const words = q.trim().length > 0 || chips.length > 0;
-
-  // Recent searches: this phone's, per workspace.
-  const [recent, saveRecent] = useRecentSearches(STORED.searchRecent, orgId);
-  const remember = () => {
-    const s = formatSearch(chips, text);
-    if (s) saveRecent(rememberSearch(recent, s));
-  };
-  const pickRecent = (s: string) => {
-    const parsed = parseSearch(s, directory, searchingWords);
-    setChips(parsed.chips);
-    setQ(parsed.text);
-    saveRecent(rememberSearch(recent, s));
-  };
-  const change = (value: string) => {
-    const next = typeSearch(value, chips, directory, searchingWords);
-    setChips(next.chips);
-    setQ(next.q);
-  };
-  // A filter word starts its operator in the field ("de:"), and the picker under it takes over.
-  const startOp = (op: SearchOp) => {
-    setQ(`${searchingWords.ops[op]}:`);
-    field.current?.focus();
-  };
-
-  const cancel = () => {
-    setQ("");
-    setChips([]);
-    setSearching(false);
-    field.current?.blur();
-    Keyboard.dismiss();
-  };
-
-  // The bar's field calls these as the person types, submits or leaves the search: always this render's.
-  useEffect(() => {
-    if (!DOCK_HERE) return;
-    searchField.handle({ type: change, submit: remember, cancel });
-    return () => searchField.handle(null);
-  });
 
   // Android's back clears the words first (like Cancelar), not the app.
   useEffect(() => {
-    if (!(words || searching) || !focused) return;
+    if (!model.active || !focused) return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      cancel();
+      model.cancel();
       return true;
     });
     return () => sub.remove();
@@ -148,70 +72,23 @@ export function SearchScreen() {
   // Android draws its large title in the content: the field and what follows slide up as it folds away (and back
   // down when it returns). iOS's is the system's, which moves the content itself; there nothing animates here.
   const layout = reduced || Platform.OS === "ios" ? undefined : LinearTransition.duration(220);
-  const collapsed = searching || words;
   return (
-    <LargeTitleScreen title={t("mobile.find.title")} collapsed={collapsed} pull={pull}>
+    <LargeTitleScreen title={t("mobile.find.title")} collapsed={model.active} pull={pull}>
       <Animated.View layout={layout}>
-        {DOCK_HERE ? null : (
-          <View style={styles.search}>
-            <SearchField
-              ref={field}
-              value={q}
-              onChangeText={change}
-              onSubmitEditing={remember}
-              placeholder={t("mobile.find.placeholder")}
-              onFocus={() => setSearching(true)}
-              onCancel={cancel}
-              showCancel={collapsed}
-              autoCapitalize="none"
-            />
-          </View>
-        )}
-        {chips.length > 0 ? (
-          <FilterChips
-            chips={chips}
-            onRemove={(c) => setChips(chips.filter((x) => searchChipKey(x) !== searchChipKey(c)))}
+        <View style={styles.search}>
+          <SearchField
+            ref={field}
+            value={model.q}
+            onChangeText={model.change}
+            onSubmitEditing={model.remember}
+            placeholder={t("mobile.find.placeholder")}
+            onFocus={() => model.setSearching(true)}
+            onCancel={model.cancel}
+            showCancel={model.active}
+            autoCapitalize="none"
           />
-        ) : null}
-        {typingOperator(q, searchingWords) ? (
-          <OperatorPicker
-            text={q}
-            directory={directory}
-            words={searchingWords}
-            onPick={(chip, rest) => {
-              setChips(dedupe([...chips, chip]));
-              setQ(rest);
-            }}
-          />
-        ) : chips.length > 0 ? (
-          <FilteredResults
-            chips={chips}
-            text={text}
-            directory={directory}
-            sort={searchSortFor(sort, text)}
-            onSort={setSort}
-            onClear={() => setChips([])}
-            onOpen={remember}
-          />
-        ) : words ? (
-          <SearchResults q={text} />
-        ) : (
-          <View>
-            <RecentSearches recent={recent} onPick={pickRecent} onClear={() => saveRecent([])} />
-            <FilterWords onPick={startOp} />
-            {list.rows.length > 0 ? (
-              <View>
-                <SectionHeader title={t("mobile.find.conversations")} />
-                {list.rows
-                  .filter((r) => kindOf(r) !== "threads")
-                  .slice(0, RECENT)
-                  .map((r, i) => (
-                    <ConversationRowView key={r.key} row={r} divider={i > 0} live={false} />
-                  ))}
-              </View>
-            ) : null}
-          </View>
-        )}
+        </View>
+        <SearchBody model={model} />
       </Animated.View>
     </LargeTitleScreen>
   );

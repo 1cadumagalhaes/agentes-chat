@@ -72,6 +72,11 @@ export interface SystemTabBarProps {
   waiting: number;
   /** A work line goes along: iOS 26 holds it in the bar's accessory. */
   along: boolean;
+  /**
+   * The bar hidden, its tabs still holding their screens: on the iPhone where the system has Liquid Glass each root
+   * has the system's bottom toolbar instead (`features/dock/SectionBar`).
+   */
+  hidden?: boolean;
 }
 
 /**
@@ -80,7 +85,7 @@ export interface SystemTabBarProps {
  * It draws only the bar and its tabs; the tabs' layout reads what it shows (and a preview of a measuring build hands
  * it numbers of its own).
  */
-export function SystemTabBar({ chats, waiting, along }: SystemTabBarProps) {
+export function SystemTabBar({ chats, waiting, along, hidden = false }: SystemTabBarProps) {
   const { t } = useTranslation();
   const { colors, scheme } = useTheme();
   const counts: Record<string, number> = { "(chats)": chats, activity: waiting };
@@ -112,6 +117,7 @@ export function SystemTabBar({ chats, waiting, along }: SystemTabBarProps) {
   );
   return (
     <NativeTabs
+      hidden={hidden}
       tintColor={colors.ink}
       iconColor={look.iconColor}
       labelStyle={look.labelStyle}

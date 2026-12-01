@@ -1,4 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
+import { SectionBar } from "@/features/dock/SectionBar";
 import { DriveScreen } from "@/features/drive/DriveScreen";
 import { useTabRootShown } from "@/features/launch/tab-root";
 import { isSafeId } from "@/features/shared/logic";
@@ -10,5 +11,11 @@ import { isSafeId } from "@/features/shared/logic";
  */
 export default function DriveTab() {
   const { artifact } = useLocalSearchParams<{ artifact?: string }>();
-  return useTabRootShown() ? <DriveScreen highlightId={isSafeId(artifact) ? artifact : null} /> : null;
+  const shown = useTabRootShown();
+  return (
+    <>
+      {shown ? <DriveScreen highlightId={isSafeId(artifact) ? artifact : null} /> : null}
+      <SectionBar section="drive" />
+    </>
+  );
 }

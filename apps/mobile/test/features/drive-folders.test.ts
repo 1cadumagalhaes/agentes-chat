@@ -68,7 +68,7 @@ describe("the phone's Drive folders", () => {
 
 describe("the Drive is a tab (ADR 0035, addendum of 2026-11-29)", () => {
   test("the bar: Conversas, Drive, Agentes, Caixa and Buscar, the system's folder on iOS, the same in both modes", () => {
-    const tabs = read("app/(app)/(main)/(tabs)/_layout.tsx");
+    const tabs = read("src/features/tabs/SystemTabBar.tsx");
     const list = tabs.slice(tabs.indexOf("}[] = ["), tabs.indexOf("];", tabs.indexOf("}[] = [")));
     expect([...list.matchAll(/name: "([^"]+)"/g)].map((m) => m[1])).toEqual([
       "(chats)",
@@ -94,7 +94,9 @@ describe("the Drive is a tab (ADR 0035, addendum of 2026-11-29)", () => {
   test("no badge for threads in the bar: their count is on their row in You › Work", () => {
     const tabs = read("app/(app)/(main)/(tabs)/_layout.tsx");
     expect(tabs).not.toContain("useUnreadThreads");
-    expect(tabs).toContain('const counts: Record<string, number> = { "(chats)": bar.chats, activity: bar.waiting };');
+    expect(read("src/features/tabs/SystemTabBar.tsx")).toContain(
+      'const counts: Record<string, number> = { "(chats)": chats, activity: waiting };',
+    );
     const me = read("src/features/me/MeScreen.tsx");
     expect(me).toContain("const unreadThreads = useUnreadThreads();");
     expect(me).toContain("{...(unreadThreads > 0 ? { value: String(unreadThreads) } : {})}");
