@@ -658,31 +658,25 @@ html:not([data-pointer]) .vlt-drop__area:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
+  margin-top: 10px;
 }
-/* The box on the first line of its label (the checkbox's own 2px top margin), why it helps under the label. */
+/* One line (ADR 0273): the box, who will use it, and Change at its end. */
 .vlt-save__check {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
+  min-height: 28px;
 }
-.vlt-save__text {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
+.vlt-save__label-line {
+  flex: 1;
   min-width: 0;
-}
-.vlt-save__text label {
   font-size: 13.5px;
   line-height: 20px;
-  font-weight: 600;
+  color: var(--ink2);
   cursor: pointer;
 }
-.vlt-save__text small {
-  font-size: 12px;
-  line-height: 16px;
+.vlt-save__change {
+  flex: none;
   color: var(--muted);
 }
 .vlt-save__more {

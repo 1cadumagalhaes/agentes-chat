@@ -5238,6 +5238,7 @@ export const ptBR = {
     labelFile: "O arquivo {{path}}",
     placeholder: "Digite aqui",
     account: "Conta: {{username}}.",
+    accountShort: "conta {{username}}",
     private: "Vai cifrado direto para o computador. Não fica no chat nem com o agente.",
     send: "Enviar",
     decline: "Recusar",
@@ -5702,6 +5703,13 @@ export const ptBR = {
     card: {
       save: "Salvar no Cofre",
       saveText: "Da próxima vez, seus agentes usam sem pedir a você.",
+      /** The one line on a secret request's card (ADR 0273): who will use it, the options behind Change. */
+      saveFor: "Guardar no Cofre para {{names}}",
+      saveForShared: "Guardar no Cofre compartilhado para {{names}}",
+      saveForAll: "Guardar no Cofre para todos os agentes",
+      saveForAllShared: "Guardar no Cofre compartilhado para todos os agentes",
+      change: "Mudar",
+      done: "Pronto",
       scope: "Salvar como",
       personalText: "Só você vê",
       teamText: "O workspace vê",
@@ -5824,7 +5832,7 @@ export const ptBR = {
     askManyOther_other: "Preciso de um ok para seguir com estes {{count}}:",
     all: {
       approve: "Aprovar tudo",
-      refuse: "Agora não para todos",
+      refuse: "Recusar todos",
       partial: "Você pode decidir {{mine}} de {{count}}: Aprovar tudo vale só para esses. Os outros esperam {{who}}.",
       partialAdmin: "um admin",
       waitingCount_one: "{{count}} esperando",
@@ -5945,6 +5953,32 @@ export const ptBR = {
     expiresIn: "Expira em {{time}}",
     expired: "Expirou",
     expiresDetail: "expira em {{time}}",
+    /** The request card (ADR 0273): what will change, the one warning, and where the rest of it is. */
+    change: {
+      description: "Novo texto da descrição",
+      comment: "Comentário",
+      message: "Mensagem",
+      text: "Texto",
+    },
+    warning: {
+      production: "Vai para produção",
+      leaves: "Sai da empresa · não dá para desfazer",
+      leavesPersonal: "Sai para outra pessoa · não dá para desfazer",
+      noUndo: "Não dá para desfazer",
+      revert: "Dá para desfazer com um revert",
+      unsent: "Fica nos rascunhos: nada é enviado",
+    },
+    seeAll: "Ver tudo",
+    seeRequest: "Ver o pedido inteiro",
+    seeWholeText: "Ver o texto inteiro",
+    requestDetails: "Detalhes do pedido",
+    validUntil: "Vale até {{when}}",
+    asksYou: "<b>{{name}}</b> pede sua aprovação",
+    asksAny: "<b>{{name}}</b> pede uma aprovação",
+    openIn: "Abrir no {{service}}",
+    /** Where an email goes out from, under its title. */
+    from: "de {{mailbox}}",
+    nextTime: "Da próxima vez",
     /** An action prepared ahead (`schedule_action`): approving it now covers its run later. */
     ahead: {
       line: "Aprova uma ação futura: roda sozinha {{when}}, sem pedir de novo",
@@ -5982,7 +6016,25 @@ export const ptBR = {
         other: "Aprovar {{target}}",
       },
       github: {
-        merge_pull_request: "Fazer merge do PR #{{number}} em {{repo}}",
+        merge_pull_request: "Fazer merge do PR #{{number}}",
+        /** GitHub's writes said with what they change (`githubObjectTitle`); where they act goes on the line under. */
+        pull: {
+          body: "Atualizar a descrição do PR #{{number}}",
+          title: "Renomear o PR #{{number}}",
+          close: "Fechar o PR #{{number}}",
+          reopen: "Reabrir o PR #{{number}}",
+          other: "Alterar o PR #{{number}}",
+        },
+        issue: {
+          body: "Atualizar a descrição da issue #{{number}}",
+          title: "Renomear a issue #{{number}}",
+          close: "Fechar a issue #{{number}}",
+          reopen: "Reabrir a issue #{{number}}",
+          other: "Alterar a issue #{{number}}",
+        },
+        comment: "Comentar na issue #{{number}}",
+        createIssue: "Criar a issue “{{title}}”",
+        createPull: "Abrir o PR “{{title}}”",
         pull_request_review_write: "Revisar o PR #{{number}} em {{repo}}",
         actions_run_trigger: "Rodar {{method}} em {{repo}}",
         delete_repository: "Apagar o repositório {{repo}}",
@@ -6158,6 +6210,7 @@ export const ptBR = {
       issueStatus: "<b>{{name}}</b> moveu uma tarefa que você segue",
       issueDone: "<b>{{name}}</b> concluiu uma tarefa que você segue",
       approval: "<b>{{name}}</b> pediu uma aprovação",
+      approvalDoing: "<b>{{name}}</b> quer {{doing}}",
       missionFinished: "<b>{{name}}</b> terminou uma missão",
       missionStopped: "<b>{{name}}</b> parou uma missão",
       routineFinished: "<b>{{name}}</b> terminou uma rotina",

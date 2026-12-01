@@ -1,4 +1,5 @@
 import type { SecretRequest, VaultScope } from "@agenteschat/client";
+import { namesText } from "@agenteschat/client/lib/format";
 import { modeKey } from "@agenteschat/client/lib/workspace-mode";
 import { Button, Checkbox, Field, Icon, Input, Segmented, Token, TokenList } from "@agenteschat/ui";
 import { useId, useState } from "react";
@@ -12,8 +13,9 @@ import "./vault.css";
 
 /*
  * "Save to the Vault" on a secret request's card (ADR 0144): a site's password becomes a login, a variable a key, after
- * the value went to the computer. Checked by default; Personal or Team; the agents that may use it (the one asking
- * first); and, for a site, the username to keep with it. Never for a file or a verification code.
+ * the value went to the computer. One line, checked by default, saying who will use it ("Save to the Vault for Ada",
+ * ADR 0273); "Change" opens the rest: Personal or Team, the agents that may use it (the one asking first) and, for a
+ * site, the username to keep with it. Never for a file or a verification code.
  */
 
 export interface VaultSaveChoice {
@@ -54,25 +56,38 @@ export function VaultSaveBlock({
   const dir = useDirectory(org.id);
   const id = useId();
   const [choosing, setChoosing] = useState(false);
+  const [open, setOpen] = useState(false);
   const site = request.target.kind === "site";
   const set = (patch: Partial<VaultSaveChoice>) => onChange({ ...value, ...patch });
+  const shared = value.scope === "team";
+  const names = value.agentIds.map((agentId) => dir.anyAgent(agentId)?.name ?? t("channel.unknownAgent"));
+  // Who will use it, in the line itself: the options stay folded until Change.
+  const line = value.allAgents
+    ? t(shared ? "vault.card.saveForAllShared" : "vault.card.saveForAll")
+    : names.length > 0
+      ? t(shared ? "vault.card.saveForShared" : "vault.card.saveFor", { names: namesText(t, names, 2) })
+      : t("vault.card.save");
   return (
     <div className="vlt-save">
       <div className="vlt-save__check">
-        <Checkbox
-          id={`${id}-on`}
-          checked={value.on}
-          disabled={disabled}
-          aria-describedby={`${id}-why`}
-          onCheckedChange={(on) => set({ on })}
-        />
-        {/* The label names the box; why it helps is its description, under it. */}
-        <span className="vlt-save__text">
-          <label htmlFor={`${id}-on`}>{t("vault.card.save")}</label>
-          <small id={`${id}-why`}>{t("vault.card.saveText")}</small>
-        </span>
+        <Checkbox id={`${id}-on`} checked={value.on} disabled={disabled} onCheckedChange={(on) => set({ on })} />
+        <label className="vlt-save__label-line" htmlFor={`${id}-on`}>
+          {line}
+        </label>
+        {value.on && (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="vlt-save__change"
+            aria-expanded={open}
+            disabled={disabled}
+            onClick={() => setOpen((o) => !o)}
+          >
+            {open ? t("vault.card.done") : t("vault.card.change")}
+          </Button>
+        )}
       </div>
-      {value.on && (
+      {value.on && open && (
         <div className="vlt-save__more">
           {site && (
             <Field label={t("vault.field.username")}>

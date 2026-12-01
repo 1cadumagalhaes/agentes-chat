@@ -36,7 +36,7 @@ import { effortLevel } from "@agenteschat/client/lib/brain-advanced";
 import { personalOfText } from "@agenteschat/client/lib/connected";
 import { modelUnpriced } from "@agenteschat/client/lib/endpoints";
 import { FIELD_LIMITS } from "@agenteschat/client/lib/field-limits";
-import { formatPercent, timeLeft } from "@agenteschat/client/lib/format";
+import { formatPercent } from "@agenteschat/client/lib/format";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import { agentPlan, aiStateOf, planLabel, planOfAccount } from "@agenteschat/client/lib/no-ai";
 import { can } from "@agenteschat/client/lib/permissions";
@@ -522,7 +522,6 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
 
   // What it is on now, each thing said once: the request waiting on you as its card (it leaves "What it did for
   // you"), its status card only where no job row or request says it, then the jobs themselves.
-  const left = waitingNow ? timeLeft(t, waitingNow.expiresAt, new Date(now)) : null;
   const review = () => {
     if (waitingNow) router.push(`/approval/${waitingNow.id}`);
   };
@@ -550,7 +549,7 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
             // Its name is right above the card: the kind line says what it asks, not who.
             kind={{ icon: "shield", label: t("mobile.intentAgents.asksApproval") }}
             title={approvalTitle(t, waitingNow)}
-            expires={left ? { createdAt: waitingNow.createdAt, expiresAt: waitingNow.expiresAt } : null}
+            // No deadline counts down on an approval (ADR 0273).
             action={{ label: t("mobile.chats.wait.review"), onPress: review }}
             onPress={review}
             accessibilityLabel={[t("ask.kind.approval"), approvalTitle(t, waitingNow)].join(", ")}

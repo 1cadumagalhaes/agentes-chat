@@ -160,6 +160,16 @@ export const featureKeysPtBR = {
       service: "Serviço",
       nextTime: "Da próxima vez",
     },
+    /** Under an email's title on its card and its screen: the mailbox it goes from. */
+    fromMailbox: "de {{from}}",
+    /** "Request details", pushed from the request's screen: what it runs with and where it came from. */
+    details: {
+      does: "O que {{name}} vai fazer",
+      /** Under the values: the exact call, between backticks so it reads as code. */
+      exact: "Só desta vez e com estes valores. A chamada exata: `{{call}}`",
+      from: "De onde veio",
+      asked: "Pedido",
+    },
     whyPlaceholderF: "Por quê? Opcional, mas a {{name}} aprende com isso",
     whyPlaceholderM: "Por quê? Opcional, mas o {{name}} aprende com isso",
     approved: "Aprovado",

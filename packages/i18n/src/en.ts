@@ -5370,6 +5370,7 @@ export const en = {
     labelFile: "The file {{path}}",
     placeholder: "Type it here",
     account: "Account: {{username}}.",
+    accountShort: "account {{username}}",
     private: "Sent encrypted straight to the computer. It stays out of the chat and away from the agent.",
     send: "Send",
     decline: "Decline",
@@ -5849,6 +5850,13 @@ export const en = {
     },
     card: {
       save: "Save to the Vault",
+      /** The one line on a secret request's card (ADR 0273): who will use it, the options behind Change. */
+      saveFor: "Save to the Vault for {{names}}",
+      saveForShared: "Save to the shared Vault for {{names}}",
+      saveForAll: "Save to the Vault for all agents",
+      saveForAllShared: "Save to the shared Vault for all agents",
+      change: "Change",
+      done: "Done",
       /** Under “Save to the Vault” on the request card: why it helps. */
       saveText: "Next time your agents use it without asking you.",
       scope: "Save as",
@@ -5975,7 +5983,7 @@ export const en = {
     askManyOther_other: "I need an OK for these {{count}} to go on:",
     all: {
       approve: "Approve all",
-      refuse: "Not now for all",
+      refuse: "Refuse all",
       partial: "You can decide {{mine}} of {{count}}: Approve all covers only those. The rest wait for {{who}}.",
       partialAdmin: "an admin",
       waitingCount_one: "{{count}} waiting",
@@ -6090,6 +6098,32 @@ export const en = {
     expiresIn: "Expires in {{time}}",
     expired: "Expired",
     expiresDetail: "expires in {{time}}",
+    /** The request card (ADR 0273): what will change, the one warning, and where the rest of it is. */
+    change: {
+      description: "New description",
+      comment: "Comment",
+      message: "Message",
+      text: "Text",
+    },
+    warning: {
+      production: "Goes to production",
+      leaves: "Leaves the company · can't be undone",
+      leavesPersonal: "Goes to someone else · can't be undone",
+      noUndo: "Can't be undone",
+      revert: "Can be undone with a revert",
+      unsent: "Stays in drafts: nothing is sent",
+    },
+    seeAll: "See all",
+    seeRequest: "See the whole request",
+    seeWholeText: "See the whole text",
+    requestDetails: "Request details",
+    validUntil: "Valid until {{when}}",
+    asksYou: "<b>{{name}}</b> asks for your approval",
+    asksAny: "<b>{{name}}</b> asks for an approval",
+    openIn: "Open in {{service}}",
+    /** Where an email goes out from, under its title. */
+    from: "from {{mailbox}}",
+    nextTime: "Next time",
     ahead: {
       line: "Approves a future action: it runs by itself {{when}}, without asking again",
       scheduled: "Scheduled for {{when}}",
@@ -6126,7 +6160,25 @@ export const en = {
         other: "Approve {{target}}",
       },
       github: {
-        merge_pull_request: "Merge PR #{{number}} in {{repo}}",
+        merge_pull_request: "Merge PR #{{number}}",
+        /** GitHub's writes said with what they change (`githubObjectTitle`); where they act goes on the line under. */
+        pull: {
+          body: "Update the description of PR #{{number}}",
+          title: "Rename PR #{{number}}",
+          close: "Close PR #{{number}}",
+          reopen: "Reopen PR #{{number}}",
+          other: "Change PR #{{number}}",
+        },
+        issue: {
+          body: "Update the description of issue #{{number}}",
+          title: "Rename issue #{{number}}",
+          close: "Close issue #{{number}}",
+          reopen: "Reopen issue #{{number}}",
+          other: "Change issue #{{number}}",
+        },
+        comment: "Comment on issue #{{number}}",
+        createIssue: "Create the issue “{{title}}”",
+        createPull: "Open the PR “{{title}}”",
         pull_request_review_write: "Review PR #{{number}} in {{repo}}",
         actions_run_trigger: "Run {{method}} in {{repo}}",
         delete_repository: "Delete the repository {{repo}}",
@@ -6299,6 +6351,7 @@ export const en = {
       issueStatus: "<b>{{name}}</b> moved a task you follow",
       issueDone: "<b>{{name}}</b> finished a task you follow",
       approval: "<b>{{name}}</b> asked for an approval",
+      approvalDoing: "<b>{{name}}</b> wants to {{doing}}",
       missionFinished: "<b>{{name}}</b> finished a mission",
       missionStopped: "<b>{{name}}</b> stopped a mission",
       routineFinished: "<b>{{name}}</b> finished a routine",

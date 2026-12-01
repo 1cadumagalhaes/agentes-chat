@@ -197,6 +197,9 @@ export function RequestCard({
   asker,
   source,
   lead,
+  heading,
+  warning,
+  more,
   headless = false,
   preview,
   object,
@@ -233,6 +236,15 @@ export function RequestCard({
   source?: ReactNode;
   /** The agent's own words: what it asks. None on a card whose object says it all (one of a summary's). */
   lead?: ReactNode;
+  /**
+   * What it will do, first under the header (an approval, ADR 0273): the service's mark on its tile, the action with
+   * its object, and where it acts. With it, `lead` reads as the why under it (three lines at most).
+   */
+  heading?: { logo: ReactNode; title: ReactNode; where?: ReactNode };
+  /** The one warning worth saying before deciding (production, leaving the company), on a line of its own. */
+  warning?: { text: ReactNode; icon: IconName; tone: "warn" | "quiet" };
+  /** "Ver …" right under the preview, with no object line: it opens `details` in the preview's place. */
+  more?: string;
   /** One of several cards under a line that already says what they are: no header of its own. */
   headless?: boolean;
   /**
@@ -344,8 +356,30 @@ export function RequestCard({
           {waitsOnOther && <span className="rq__state rq__state--other">{waitingFor}</span>}
         </div>
       )}
-      {lead != null && lead !== "" && <p className="rq__lead">{inlineWords(lead, "rq")}</p>}
+      {heading && (
+        <div className="rq__heading">
+          <span className="rq__heading-tile">{heading.logo}</span>
+          <span className="rq__heading-words">
+            <b>{heading.title}</b>
+            {heading.where && <span>{heading.where}</span>}
+          </span>
+        </div>
+      )}
+      {lead != null && lead !== "" && (
+        <p className={heading ? "rq__why" : "rq__lead"}>{inlineWords(lead, "rq")}</p>
+      )}
+      {warning && (
+        <p className="rq__warning" data-tone={warning.tone}>
+          <Icon name={warning.icon} size={14} />
+          <span>{warning.text}</span>
+        </p>
+      )}
       {preview && !(open && details) && <div className="rq__preview">{preview}</div>}
+      {more && !object && (details || onOpenChange) && (
+        <RequestMore open={open} onClick={toggle}>
+          {more}
+        </RequestMore>
+      )}
       {object && (
         <div className="rq__well">
           <span className="rq__logo">{object.logo}</span>

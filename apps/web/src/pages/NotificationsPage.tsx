@@ -86,7 +86,8 @@ import { Fragment, type ReactNode, useCallback, useEffect, useLayoutEffect, useR
 import { useTranslation } from "react-i18next";
 import { AdminAskActions } from "@/components/AdminAsk";
 import { AgentAvatar } from "@/components/AgentAvatar";
-import { ApprovalAsk, ApprovalGroupAsk } from "@/components/ApprovalAsk";
+import { ApprovalGroupAsk } from "@/components/ApprovalAsk";
+import { ApprovalRead } from "@/components/ApprovalRead";
 import { useConnectAi } from "@/components/connect-ai-context";
 import { DeviceNoticeActions, deviceNoticeLine } from "@/components/devices/DeviceNotice";
 import { ErrorState, LoadingCards } from "@/components/Loading";
@@ -703,9 +704,10 @@ function InboxRow({
   const sub = n.waiting
     ? [words.where, waitingWords(t, n, dir)].filter(Boolean).join(" · ")
     : [words.where, words.lead, words.text].filter(Boolean).join(" · ");
-  // What waits with a deadline (an approval, a secret, a hand in the browser) says how long is left; anything else
+  // What waits with a deadline (a secret, a hand in the browser) says how long is left; an approval and anything else
   // when it came.
-  const expires = n.waiting ? n.latest.expiresAt : undefined;
+  // An approval shows when it was asked, never a countdown (ADR 0273).
+  const expires = n.waiting && n.kind !== "approval" ? n.latest.expiresAt : undefined;
   const left = expires ? timeLeft(t, expires) : null;
   const urgent = Boolean(expires && left && new Date(expires).getTime() - Date.now() <= URGENT_MS);
   return (
@@ -762,7 +764,8 @@ export function InboxItemRow({ n, onOpen }: { n: AppNotification; onOpen: (n: Ap
   const sub = n.waiting
     ? [words.where, waitingWords(t, n, dir)].filter(Boolean).join(" · ")
     : [words.where, words.lead, words.text].filter(Boolean).join(" · ");
-  const expires = n.waiting ? n.latest.expiresAt : undefined;
+  // An approval shows when it was asked, never a countdown (ADR 0273).
+  const expires = n.waiting && n.kind !== "approval" ? n.latest.expiresAt : undefined;
   const left = expires ? timeLeft(t, expires) : null;
   return (
     <button type="button" className={cx("ib-row", n.readAt === null && "is-unread")} onClick={() => onOpen(n)}>
@@ -821,7 +824,7 @@ function WaitApproval({
   const items = a.messageId ? approvalCardItems(approvals.data, a.messageId, a) : [a];
   if (items.filter((x) => x.status === "pending").length > 1)
     return <ApprovalGroupAsk items={items} agent={agent} members={members} who={who} />;
-  return <ApprovalAsk approval={a} agent={agent} members={members} who={who} />;
+  return <ApprovalRead approval={a} agent={agent} members={members} />;
 }
 
 /** "Mais" on the open item: open where it happened, done (or back to the inbox), and remind me later. */
@@ -1173,7 +1176,7 @@ function RequestRead({ approval, dir, onBack }: { approval: Approval; dir: Dir; 
             <AgentAvatar agentId={approval.agentId} name={name} size="lg" framed={false} />
           </span>
         </header>
-        <ApprovalAsk approval={approval} agent={agent} members={dir.memberById} who={name} />
+        <ApprovalRead approval={approval} agent={agent} members={dir.memberById} />
       </div>
     </section>
   );

@@ -30,7 +30,6 @@ import {
   secretLabel,
   secretRefusalKey,
   secretValueProblem,
-  secretWhere,
 } from "@agenteschat/client/lib/secret-requests";
 import { secretEndedAt, secretOutcome } from "@agenteschat/client/lib/secret-words";
 import { Button, Chip, CodeInput, diffLines, Icon, Input, overLimit, Textarea } from "@agenteschat/ui";
@@ -825,9 +824,7 @@ export function SecretCard({
     // Sent (or refused): the typed value leaves the mutation at once.
     deliver.mutate({ text: value, choice: savable && keep.on ? keep : null }, { onSettled: () => deliver.reset() });
   };
-  const where = secretWhere(t, current, agentName);
   const label = secretLabel(t, current, agentName);
-  const until = t("secret.until", { time: formatTime(i18n.language, current.expiresAt) });
   // A request card; only the person asked gets the field (the whole card is its form). Closed, the same card: how it
   // ended and when where the field and the buttons were, never its value.
   const ended = secretEndedAt(current);
@@ -860,13 +857,21 @@ export function SecretCard({
         mine={mine}
         waitingFor={t("ask.waitingFor", { name: person })}
         answer={how}
-        lead={current.purpose}
-        object={{
-          logo: <RequestTile>{host ? <SiteIcon host={host} /> : <Icon name="lock" size={16} />}</RequestTile>,
+        // The agent's words while it's asked; closed, the card keeps what it was and how it ended.
+        lead={pending ? current.purpose : undefined}
+        // What it is, and where it's typed only when that's a place the person knows (a site, a file): nothing about
+        // how it travels or that it's encrypted (ADR 0273).
+        heading={{
+          logo: host ? <SiteIcon host={host} /> : <Icon name="lock" size={16} />,
           title: label,
-          detail: current.username
-            ? t("common.joinSentences", { a: where, b: t("secret.account", { username: current.username }) })
-            : where,
+          where:
+            [
+              host,
+              current.target.kind === "file" ? current.target.path : null,
+              current.username ? t("secret.accountShort", { username: current.username }) : null,
+            ]
+              .filter(Boolean)
+              .join(" · ") || undefined,
         }}
         body={
           mine && pending ? (
@@ -897,16 +902,9 @@ export function SecretCard({
                   />
                 )}
               </div>
-              {error ? (
+              {error && (
                 <p className="rq__error" role="alert">
                   {error}
-                </p>
-              ) : (
-                <p className="rq__note ac-iconline">
-                  <Icon name="lock" size={14} />
-                  <span>
-                    {codeDigits && host ? t("vault.card.codeWhere", { agent: agentName, host }) : t("secret.private")}
-                  </span>
                 </p>
               )}
               {savable && (
@@ -945,7 +943,6 @@ export function SecretCard({
             </>
           ) : undefined
         }
-        end={until}
         what={label}
         onSubmit={mine && pending ? submit : undefined}
         locked={deliver.isPending || decline.isPending}

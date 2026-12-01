@@ -135,7 +135,7 @@ export function sortOpen(list: Approval[]) {
 const decidedAt = (a: Approval) => a.decidedAt ?? (a.status === "expired" ? a.expiresAt : a.createdAt);
 
 /** A GitHub PR the action points at, when its values say so. */
-function prLink(a: Approval) {
+export function prLink(a: Approval) {
   if (a.connector !== "github") return null;
   const p = a.params ?? {};
   const pr = p.pullNumber ?? p.pull_number ?? p.pr ?? p.number;
@@ -170,7 +170,7 @@ type ApprovalVia = {
 };
 
 /** What an approval goes through: a mailbox, a server connected by address, a catalog connector, or the app itself. */
-function useApprovalVia(approval: Approval): ApprovalVia {
+export function useApprovalVia(approval: Approval): ApprovalVia {
   const { t } = useTranslation();
   const { org } = useOrg();
   const catalog = useCatalog();
@@ -245,9 +245,12 @@ export function ExactAction({
   approval,
   max,
   bare,
+  without,
 }: {
   approval: Approval;
   max?: number;
+  /** A value shown on its own above (the text a request writes): left out of the rows, kept in the technical details. */
+  without?: string;
   /** Without the connector line and "Só lê" (the review's facts say both). */
   bare?: boolean;
 }) {
@@ -255,7 +258,8 @@ export function ExactAction({
   // An email shows as the email itself (folded in lists, whole in the details).
   if (approval.email) return <EmailLetter email={approval.email} full={!max} />;
   const full = max === undefined;
-  const values = approvalValues(approval, full ? { long: true } : { max });
+  const omitted = without ? approvalValues({ ...approval, params: { [without]: approval.params?.[without] } }, { long: true })[0]?.[0] : undefined;
+  const values = approvalValues(approval, full ? { long: true } : { max }).filter(([label]) => label !== omitted);
   return (
     <div className="ap-exact">
       {!bare && (

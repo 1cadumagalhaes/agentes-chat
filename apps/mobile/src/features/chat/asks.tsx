@@ -402,6 +402,17 @@ export interface AskWell {
   more?: { label: string; content: ReactNode; open?: boolean; onToggle?: () => void } | null;
 }
 
+/**
+ * What an approval is about, right under the kind line (ADR 0273): the service's mark on its plate, the action as the
+ * card's title and, under it, where it acts and through what ("acme/loja · GitHub").
+ */
+export interface AskHeading {
+  /** The service's mark, drawn on the 32-point plate. */
+  tile: ReactNode;
+  title: string;
+  where?: string | null;
+}
+
 /** Each kind of request by its icon on the card's top line, quiet (no "waiting for you" mark); Atividade's too. */
 export const ASK_ICON: Record<AskKind, IconName> = {
   approval: "shield",
@@ -443,6 +454,11 @@ export interface AskAnswer {
  * to `expiry` (`ExpiryLine`) while the person decides. In a conversation the card tells it where it is (`id`), for the
  * line above the composer.
  *
+ * An approval reads in another order (ADR 0273): what it is about first (`heading`: the service's mark on its plate,
+ * the action, where it acts), the agent's why under it in three lines, its one warning (`notice`), what will change
+ * edge to edge (`preview`), "See the whole request ›" (`see`, a screen of its own), then the decision under its own
+ * hairline. No deadline: nothing counts down on an approval.
+ *
  * Decided (`answer`), it is the same card: the kind, the words and the name line stay where they were, and under a
  * hairline a check or an ×, how it ended, who did it and when stand where the decision was. What changes on screen
  * (answered, "Ver …" opened) fades in where it stands; the card's height never animates: in a conversation the list
@@ -457,9 +473,12 @@ export function AskCard({
   asker,
   waitsFor,
   lead,
+  heading,
+  notice,
   well,
   preview,
   body,
+  see,
   expiry,
   foot,
   answer,
@@ -476,10 +495,19 @@ export function AskCard({
   asker?: string;
   waitsFor: "you" | (string & {}) | null;
   lead: string;
+  /**
+   * What it is about as the card's head, right after the kind line (an approval's, `AskHeading`); then `lead` is the
+   * agent's why under it, three lines at most, and the decision stands under a hairline of its own.
+   */
+  heading?: AskHeading | null;
+  /** One quiet line under the agent's words (an approval's warning: what can't be taken back, what leaves). */
+  notice?: ReactNode;
   well?: AskWell | null;
   /** What will happen, drawn small over the name line (an approval's email or values); "Ver …" opens it whole. */
   preview?: ReactNode;
   body?: ReactNode;
+  /** "See the whole request ›" over the decision: a screen of its own with the rest, never opened inside the card. */
+  see?: { label: string; onPress: () => void } | null;
   /** Its deadline (`ExpiryLine`), at the foot's end while the person decides. */
   expiry?: ReactNode;
   foot?: ReactNode;
@@ -584,11 +612,34 @@ export function AskCard({
                 ) : null}
               </View>
             )}
-            {lead ? (
-              <Text variant={well ? "small" : "cardTitle"} tone="ink">
-                <Spans inline={parseInline(lead)} />
-              </Text>
+            {heading ? (
+              <View style={styles.heading}>
+                <View style={[styles.plate, { backgroundColor: c.plate }]}>{heading.tile}</View>
+                <View style={styles.grow}>
+                  <Text variant="callout" tone="ink" style={styles.semibold}>
+                    {heading.title}
+                  </Text>
+                  {heading.where ? (
+                    <Text variant="footnote" tone="muted">
+                      {heading.where}
+                    </Text>
+                  ) : null}
+                </View>
+              </View>
             ) : null}
+            {lead ? (
+              heading ? (
+                // Under a heading, the agent's why: three lines at most, the rest is on the request's screen.
+                <Text variant="small" tone="ink2" numberOfLines={3}>
+                  <Spans inline={parseInline(lead)} />
+                </Text>
+              ) : (
+                <Text variant={well ? "small" : "cardTitle"} tone="ink">
+                  <Spans inline={parseInline(lead)} />
+                </Text>
+              )
+            ) : null}
+            {notice && !ended ? notice : null}
             {/* With a preview, "Ver …" opens the whole in its place; without one, under the name line. */}
             {preview && !open ? (
               <View style={[styles.edge, styles.preview, { borderTopColor: c.line }]}>
@@ -619,6 +670,20 @@ export function AskCard({
             ) : null}
             {preview ? null : opened}
             {body ? <View style={styles.body}>{body}</View> : null}
+            {see && !ended ? (
+              <Pressable
+                onPress={see.onPress}
+                accessibilityRole="button"
+                // An 18-point line: the slop gives it the 44 a finger needs.
+                hitSlop={SEE_SLOP}
+                style={({ pressed }) => [styles.seeLine, pressed && styles.pressed]}
+              >
+                <Text variant="footnote" tone="muted" style={styles.semibold} numberOfLines={1}>
+                  {see.label}
+                </Text>
+                <Icon name="right" size={13} color={c.faint} />
+              </Pressable>
+            ) : null}
             {answer ? (
               <Animated.View
                 entering={reduced ? undefined : ANSWER_IN}
@@ -649,8 +714,12 @@ export function AskCard({
                 ) : null}
                 {answer.actions ? <View style={styles.answerActs}>{answer.actions}</View> : null}
               </Animated.View>
-            ) : ended ? null : (
-              <Animated.View exiting={reduced ? undefined : FADE_OUT} style={styles.footSlot}>
+            ) : ended || (heading && !foot) ? null : (
+              <Animated.View
+                exiting={reduced ? undefined : FADE_OUT}
+                // Under a heading nothing else draws a hairline over the decision: it has its own.
+                style={[styles.footSlot, heading ? [styles.edge, styles.footEdge, { borderTopColor: c.line }] : null]}
+              >
                 {foot}
                 {waitsFor === "you" && expiry ? <View style={styles.expiryRow}>{expiry}</View> : null}
               </Animated.View>
@@ -1069,6 +1138,8 @@ export function WaitingHereBar({
 
 /** The bar's pill is 28 tall: 8 above and below reach the 44-point target. */
 const BAR_SLOP = { top: 8, bottom: 8 };
+/** "See the whole request" is an 18-point line: 13 above and below reach the 44-point target. */
+const SEE_SLOP = { top: 13, bottom: 13 };
 
 const styles = StyleSheet.create({
   // The app's card (`useSurface`) with its cut corner at the top left, as the waiting cards.
@@ -1087,6 +1158,19 @@ const styles = StyleSheet.create({
   // Across the top, at half strength, under the kind line (as `WaitingCard`).
   sky: { position: "absolute", top: 0, left: 0, right: 0, height: 56, opacity: 0.5 },
   head: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 18 },
+  // An approval's head: its service's mark on a plate (the app's small tiles' corner), beside the title and where it
+  // acts, centered on their two lines.
+  heading: { flexDirection: "row", alignItems: "center", gap: 10 },
+  plate: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    borderCurve: "continuous",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  // "See the whole request ›": its words and the chevron, as wide as they are.
+  seeLine: { flexDirection: "row", alignItems: "center", gap: 3, alignSelf: "flex-start", minHeight: 18 },
   semibold: { fontWeight: "600" },
   grow: { flex: 1, minWidth: 0 },
   shrink: { flexShrink: 1 },
@@ -1119,6 +1203,8 @@ const styles = StyleSheet.create({
   foot: { marginTop: 4, gap: 10 },
   // The foot and its deadline, one part that fades out as the card is decided: the card's own gap between them.
   footSlot: { gap: 8 },
+  // Under a heading, the decision on its strip: a hairline above it, as the answer's.
+  footEdge: { paddingTop: 8 },
   // How it ended, where the decision was: a strip edge to edge under a hairline, its mark on the words' first line.
   answer: { paddingTop: 12, gap: 4 },
   answerRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },

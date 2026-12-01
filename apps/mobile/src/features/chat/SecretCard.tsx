@@ -6,7 +6,7 @@ import {
   type VaultAccess,
   type VaultScope,
 } from "@agenteschat/client";
-import { formatTime } from "@agenteschat/client/lib/format";
+import { formatTime, namesText } from "@agenteschat/client/lib/format";
 import { can } from "@agenteschat/client/lib/permissions";
 import { secretAad } from "@agenteschat/client/lib/secret-box";
 import {
@@ -14,7 +14,7 @@ import {
   secretLabel,
   secretRefusalKey,
   secretValueProblem,
-  secretWhere,
+  siteHost,
 } from "@agenteschat/client/lib/secret-requests";
 import { secretEndedAt, secretOutcome } from "@agenteschat/client/lib/secret-words";
 import { useEffect, useRef, useState } from "react";
@@ -22,20 +22,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { sealSecret } from "@/lib/secret-box";
 import { useOrg } from "@/providers/org";
-import {
-  Button,
-  Chip,
-  CodeInput,
-  fieldText,
-  haptics,
-  Icon,
-  LineIcon,
-  Locked,
-  Segmented,
-  Text,
-  ToggleSwitch,
-  useToast,
-} from "@/ui";
+import { Button, Chip, CodeInput, fieldText, haptics, Icon, Locked, Segmented, Text, useToast } from "@/ui";
 import { router } from "@/ui/navigation";
 import { IconTile } from "../connectors/ConnectorIcon";
 import { chatHref } from "../links/logic";
@@ -43,20 +30,26 @@ import { AgentFace } from "../shared/Face";
 import { useColors, useOrgId, useWhen } from "../shared/hooks";
 import { successHaptic } from "../shared/parts";
 import { useSheetIfAny } from "../shared/SheetHost";
+import { SiteIcon } from "../shared/SiteIcon";
 import { codeComplete, codeLength, LIMITS, secretToVaultInput, vaultSaveOffered } from "../vault/logic";
 import { AgentPickSheet } from "../vault/parts";
-import { type AskAnswer, AskButtons, AskCard, AskFoot, ExpiryLine, useAskStore, useExpired } from "./asks";
+import { type AskAnswer, AskCard, AskFoot, useAskStore, useExpired } from "./asks";
 import { useRowDirectory, useRowMeId } from "./row-data";
 
 type AgentPick = Pick<VaultAccess, "allAgents" | "agentIds">;
 
 /** How long a failed save keeps the typed value for "Try again" (ADR 0144), at most. */
 const RETRY_MS = 2 * 60_000;
+/** "Change" is an 18-point line: 13 above and below reach the 44-point target. */
+const SAVE_SLOP = { top: 13, bottom: 13, left: 8, right: 8 };
 
 /**
  * An agent asks for a secret for its computer (`request_secret`, ADR 0027), as the request card. Only the
  * person asked sees the field; the value is sealed here, on the phone, to the key the computer made, so it
- * never reaches our server, the chat or the agent. Everyone else sees who was asked. Once it ends, one line.
+ * never reaches our server, the chat or the agent. Everyone else sees who was asked. The card says only what the
+ * person needs (ADR 0273): what it is (the site's icon, else a lock, and its label), where when that's a place they
+ * know, the agent's why, the field, one line for the Vault, and Send beside Decline; no deadline counts down on it.
+ * Once it ends, the kind, the head and how it ended.
  *
  * ADR 0144 §6: a site's password or a key can also go to the Vault ("Save to the Vault", on by default), personal or
  * the team's, for the agents chosen (the one that asked first), with the username the agent filled in. Only then
@@ -90,6 +83,8 @@ export function SecretCard({ request }: { request: SecretRequest }) {
   const [scope, setScope] = useState<VaultScope>("personal");
   const [pick, setPick] = useState<AgentPick>(() => ({ allAgents: false, agentIds: [request.agentId] }));
   const [username, setUsername] = useState(request.username ?? "");
+  // The Vault's options, folded under its one line until "Change".
+  const [open, setOpen] = useState(false);
   // "dropped": it failed and the time to try again is over, so the typed value is gone.
   const [kept, setKept] = useState<"saved" | "failed" | "saving" | "dropped" | null>(null);
   // A save that failed keeps what it sent, for "Try again", while this card is on screen and for two minutes at most.
@@ -199,12 +194,16 @@ export function SecretCard({ request }: { request: SecretRequest }) {
     sheet?.open(<AgentPickSheet initial={pick} onChange={setPick} onDone={() => sheet.close()} />);
 
   const label = secretLabel(t, r, agentName);
+  // What it is and, only where that's a place the person knows, where it's typed: a site, a file, the account. Never
+  // how it travels or that it's encrypted (ADR 0273).
+  const host = r.site ? siteHost(r.site) : r.target.kind === "site" ? siteHost(r.target.site) : null;
   const where = [
-    secretWhere(t, r, agentName),
-    site && r.username ? t("mobile.vault.card.as", { username: r.username }) : null,
+    host,
+    r.target.kind === "file" ? r.target.path : null,
+    r.username ? t("secret.accountShort", { username: r.username }) : null,
   ]
     .filter(Boolean)
-    .join(" ");
+    .join(" · ");
   // Closed: the same card, how it ended and when where the field and the buttons were, never its value.
   const endedAt = secretEndedAt(r);
   const answer: AskAnswer | null = pending
@@ -218,6 +217,14 @@ export function SecretCard({ request }: { request: SecretRequest }) {
           <Button variant="ghost" size="card" label={t("secret.seeNewer")} onPress={() => void showNewer()} />
         ) : null,
       };
+  // "Save to the Vault" in one line, saying who will use it; "Change" unfolds the rest.
+  const shared = scope === "team" && canTeam;
+  const names = pick.agentIds.map((id) => dir.anyAgent(id)?.name ?? t("channel.unknownAgent"));
+  const saveLine = pick.allAgents
+    ? t(shared ? "vault.card.saveForAllShared" : "vault.card.saveForAll")
+    : names.length > 0
+      ? t(shared ? "vault.card.saveForShared" : "vault.card.saveFor", { names: namesText(t, names, 2) })
+      : t("vault.card.save");
 
   return (
     <>
@@ -227,8 +234,13 @@ export function SecretCard({ request }: { request: SecretRequest }) {
         agentId={r.agentId}
         waitsFor={mine ? "you" : t("ask.waitingFor", { name: person })}
         answer={answer}
-        lead={r.purpose}
-        well={{ tile: <IconTile name="lock" size={20} bare />, title: label, detail: where }}
+        heading={{
+          tile: host ? <SiteIcon host={host} /> : <IconTile name="lock" size={18} bare />,
+          title: label,
+          where: where || null,
+        }}
+        // The agent's words while it's asked; closed, the card keeps only what it was and how it ended.
+        lead={pending ? r.purpose : ""}
         body={
           mine && pending ? (
             <Locked when={busy !== null} style={styles.body}>
@@ -273,37 +285,50 @@ export function SecretCard({ request }: { request: SecretRequest }) {
                   {error}
                 </Text>
               ) : null}
-              <View style={styles.note}>
-                <LineIcon variant="footnote" name="lock" size={13} color={c.muted} />
-                <Text variant="footnote" tone="muted" style={styles.grow}>
-                  {code ? t("mobile.vault.card.codeNote") : t("secret.private")}
-                </Text>
-              </View>
               {offered ? (
-                <View style={[styles.save, { borderTopColor: c.line2 }]}>
-                  <Pressable
-                    onPress={() => {
-                      haptics.selection();
-                      setSave((s) => !s);
-                    }}
-                    accessibilityRole="switch"
-                    accessibilityState={{ checked: save }}
-                    accessibilityLabel={t("mobile.vault.card.save")}
-                    accessibilityHint={t("mobile.vault.card.saveText")}
-                    style={({ pressed }) => [styles.saveRow, pressed && styles.pressed]}
-                  >
-                    <LineIcon variant="subhead" name={site ? "globe" : "key"} size={16} color={c.muted} />
-                    <View style={styles.grow}>
-                      <Text variant="subhead" style={styles.semibold}>
-                        {t("mobile.vault.card.save")}
+                <View style={styles.save}>
+                  <View style={styles.saveLine}>
+                    <Pressable
+                      onPress={() => {
+                        haptics.selection();
+                        setSave((s) => !s);
+                      }}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: save }}
+                      accessibilityLabel={saveLine}
+                      // A 32-point line: 6 above and below reach the 44-point target.
+                      hitSlop={{ top: 6, bottom: 6 }}
+                      style={({ pressed }) => [styles.saveCheck, pressed && styles.pressed]}
+                    >
+                      {/* A small box, as a task's criteria check: ink when on, an outline when off. */}
+                      <View
+                        style={[
+                          styles.box,
+                          save ? { backgroundColor: c.ink } : { borderWidth: 1.5, borderColor: c.line2 },
+                        ]}
+                      >
+                        {save ? <Icon name="check" size={13} color={c.bg} /> : null}
+                      </View>
+                      <Text variant="footnote" tone="ink2" style={styles.grow}>
+                        {saveLine}
                       </Text>
-                      <Text variant="footnote" tone="muted">
-                        {t("mobile.vault.card.saveText")}
-                      </Text>
-                    </View>
-                    <ToggleSwitch value={save} />
-                  </Pressable>
-                  {save ? (
+                    </Pressable>
+                    {save ? (
+                      <Pressable
+                        onPress={() => setOpen((o) => !o)}
+                        accessibilityRole="button"
+                        accessibilityState={{ expanded: open }}
+                        // An 18-point line: the slop gives it the 44 a finger needs.
+                        hitSlop={SAVE_SLOP}
+                        style={({ pressed }) => pressed && styles.pressed}
+                      >
+                        <Text variant="footnote" tone="muted" style={styles.semibold}>
+                          {open ? t("vault.card.done") : t("vault.card.change")}
+                        </Text>
+                      </Pressable>
+                    ) : null}
+                  </View>
+                  {save && open ? (
                     <>
                       {canTeam ? (
                         <Segmented
@@ -376,35 +401,28 @@ export function SecretCard({ request }: { request: SecretRequest }) {
             </Locked>
           ) : null
         }
-        expiry={<ExpiryLine expiresAt={r.expiresAt} />}
         foot={
           <AskFoot>
             {mine ? (
-              <AskButtons
-                primary={
-                  <Button
-                    variant="primary"
-                    size="card"
-                    wide
-                    icon="lock"
-                    label={t("secret.send")}
-                    loading={busy === "send"}
-                    disabled={busy !== null}
-                    onPress={() => void send()}
-                  />
-                }
-                secondary={
-                  <Button
-                    variant="secondary"
-                    size="card"
-                    wide
-                    label={t("approval.notNow")}
-                    loading={busy === "decline"}
-                    disabled={busy !== null}
-                    onPress={() => void decline()}
-                  />
-                }
-              />
+              // "Send" and "Decline" side by side, each its own width, as an approval's.
+              <View style={styles.acts}>
+                <Button
+                  variant="primary"
+                  size="card"
+                  label={t("secret.send")}
+                  loading={busy === "send"}
+                  disabled={busy !== null}
+                  onPress={() => void send()}
+                />
+                <Button
+                  variant="secondary"
+                  size="card"
+                  label={t("secret.decline")}
+                  loading={busy === "decline"}
+                  disabled={busy !== null}
+                  onPress={() => void decline()}
+                />
+              </View>
             ) : (
               <Text variant="small" tone="muted">
                 {t("secret.waitingFor", { person })}
@@ -437,7 +455,7 @@ export function SecretCard({ request }: { request: SecretRequest }) {
 }
 
 const styles = StyleSheet.create({
-  // The card's body gives its children this gap: the lock takes their place in it.
+  // The card's body gives its children this gap.
   body: { gap: 8 },
   grow: { flex: 1, minWidth: 0 },
   semibold: { fontWeight: "600" },
@@ -449,10 +467,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   input: { ...fieldText("body"), paddingVertical: 10 },
-  note: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
-  save: { gap: 10, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
-  // Its explanation wraps: the icon and the switch stay on the title's line, not centred on the whole row.
-  saveRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  // "Save to the Vault": one line (its box, who will use it, "Change" at its end), the options under it once unfolded.
+  save: { gap: 10, paddingTop: 4 },
+  saveLine: { flexDirection: "row", alignItems: "center", gap: 12 },
+  saveCheck: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 8, minHeight: 32 },
+  box: { width: 18, height: 18, borderRadius: 5, alignItems: "center", justifyContent: "center" },
+  acts: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
   agents: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
   retry: { flexDirection: "row", alignItems: "center", gap: 6 },
   pressed: { opacity: 0.6 },
