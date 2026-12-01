@@ -2,11 +2,11 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  cellIndexAt,
+  cellWidth,
   DOCK,
   DOCK_HREF,
   DOCK_SECTIONS,
-  cellIndexAt,
-  cellWidth,
   dockBottom,
   dockCount,
   dockPlace,

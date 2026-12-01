@@ -58,10 +58,7 @@ export default function TabsLayout() {
   const [bar, setBar] = useState(QUIET_BAR);
   const { along } = bar;
   // The room every tab root's list keeps at its end for the bar (and the line over it), so no row rests under it.
-  const foot = useMemo(
-    () => ({ node: null, height: dockRoom(Platform.OS, safe.bottom, along) }),
-    [safe.bottom, along],
-  );
+  const foot = useMemo(() => ({ node: null, height: dockRoom(Platform.OS, safe.bottom, along) }), [safe.bottom, along]);
   const counts = useMemo(() => ({ chats: bar.chats, activity: bar.waiting }), [bar.chats, bar.waiting]);
   const content = useMemo(() => ({ backgroundColor: colors.bg }), [colors.bg]);
   return (

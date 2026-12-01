@@ -65,5 +65,7 @@ export function DockGlyph({
         accessible={false}
       />
     );
-  return <Icon name={cell === "agents" ? "agent" : cell === "drive" ? "drive" : "chat"} own size={size} color={color} />;
+  return (
+    <Icon name={cell === "agents" ? "agent" : cell === "drive" ? "drive" : "chat"} own size={size} color={color} />
+  );
 }

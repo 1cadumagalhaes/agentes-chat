@@ -20,15 +20,7 @@ import { useDirectory, useOrgId } from "../shared/hooks";
 import { agentLook } from "../shared/logic";
 import { useActiveWork } from "../shared/queries";
 import { askToStop, useStopper } from "../task-manager/hooks";
-import {
-  alongHref,
-  alongRunId,
-  alongWords,
-  alongWork,
-  givesWay,
-  runMenuItems,
-  workAlong,
-} from "./logic";
+import { alongHref, alongRunId, alongWords, alongWork, givesWay, runMenuItems, workAlong } from "./logic";
 
 /** How often the line looks again at how long each piece of work has gone on (a run shows once it is long). */
 const ALONG_TICK_MS = 15_000;
@@ -177,11 +169,7 @@ export function AlongCapsule() {
       entering={still ? undefined : FadeIn.duration(200)}
       exiting={still ? undefined : FadeOut.duration(150)}
     >
-      <Glass
-        liquid
-        interactive={false}
-        style={[styles.capsule, Platform.OS === "ios" ? null : dockSurface(colors)]}
-      >
+      <Glass liquid interactive={false} style={[styles.capsule, Platform.OS === "ios" ? null : dockSurface(colors)]}>
         <WorkAlongLine lead={along.lead} others={along.others} />
       </Glass>
     </Animated.View>
