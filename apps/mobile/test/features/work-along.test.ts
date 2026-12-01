@@ -8,12 +8,15 @@ import {
   alongHref,
   alongInAccessory,
   alongRunId,
+  alongStrip,
   alongStripBottom,
   alongWords,
   givesWay,
   runMenuItems,
   workAlong,
 } from "../../src/features/work-along/logic";
+import { contrastRatio } from "../../src/lib/nav";
+import { appColors } from "../../src/ui/palette";
 import { translator } from "./fixtures";
 
 const NOW = Date.parse("2026-11-14T12:00:00.000Z");
@@ -91,11 +94,14 @@ describe("the work-along line, the phone's Agora (ADR 0128 addendum)", () => {
     expect(along?.others).toBe(1);
   });
 
-  test("iOS 26 holds it in the tab bar's accessory; Android and older iOS in a 48-point strip on the bar's top", () => {
+  test("iOS 26 holds it in the tab bar's accessory; Android and older iOS in a strip on the bar's top", () => {
     expect(alongInAccessory("ios", "26.1")).toBe(true);
     expect(alongInAccessory("ios", "18.4")).toBe(false);
     expect(alongInAccessory("android", 35)).toBe(false);
+    // 48 points on iOS; on Android Material's one-line list item, 56dp.
     expect(ALONG_STRIP).toBe(48);
+    expect(alongStrip("ios")).toBe(48);
+    expect(alongStrip("android")).toBe(56);
     expect(alongStripBottom("android", 24)).toBe(0);
     expect(alongStripBottom("ios", 34)).toBe(83);
     // The tab roots keep its room at their lists' end, so no row moves under it; the layout gives it only where no
@@ -138,5 +144,39 @@ describe("the work-along line, the phone's Agora (ADR 0128 addendum)", () => {
     const line = readFileSync(join(import.meta.dir, "../../src/features/work-along/WorkAlong.tsx"), "utf8");
     expect(line).toContain("const focused = useIsFocused();");
     expect(line).toContain("<LivePause paused={!focused}>");
+  });
+
+  test("on Android the strip is one block with Material's navigation bar: its tone, no divider, 56dp, its motion", () => {
+    const line = readFileSync(join(import.meta.dir, "../../src/features/work-along/WorkAlong.tsx"), "utf8");
+    expect(line).toContain("export const STRIP_HEIGHT = alongStrip(Platform.OS);");
+    expect(line).toContain("? { backgroundColor: colors.chrome }");
+    expect(line).toContain(": { backgroundColor: colors.raised, borderTopColor: colors.line },");
+    expect(line).toContain('? { height: STRIP_HEIGHT, flexDirection: "row" }');
+    expect(line).toContain(
+      ': { height: STRIP_HEIGHT, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: "row" },',
+    );
+    // In on the emphasized decelerate curve (300ms), out on the emphasized accelerate one (200ms); iOS keeps its slide.
+    expect(line).toContain("const STRIP_IN = SlideInDown.duration(300).easing(Easing.bezier(0.05, 0.7, 0.1, 1));");
+    expect(line).toContain("const STRIP_OUT = SlideOutDown.duration(200).easing(Easing.bezier(0.3, 0, 0.8, 0.15));");
+    expect(line).toContain("entering={reduced ? undefined : ANDROID ? STRIP_IN : SlideInDown.duration(200)}");
+    expect(line).toContain("exiting={reduced ? undefined : ANDROID ? STRIP_OUT : SlideOutDown.duration(200)}");
+    // A list item: 16 from the face to the words, the system's ripple in place of the fade, a long press felt as
+    // Android's own.
+    expect(line).toContain("gap: ANDROID ? 16 : 8");
+    expect(line).toContain("android_ripple={rippleOf(colors.ripple)}");
+    expect(line).toContain("pressed && !ANDROID && styles.pressed");
+    expect(line).toMatch(/if \(ANDROID\) haptics\.medium\(\);\s*else haptics\.selection\(\);/);
+  });
+
+  test("'esperando você' keeps 4.5:1 on the light bars: the amber's darker ink, at Medium on Android", () => {
+    const line = readFileSync(join(import.meta.dir, "../../src/features/work-along/WorkAlong.tsx"), "utf8");
+    expect(line).toContain("lead.waiting ? { color: colors.amberInk, fontWeight: WAITING_WEIGHT } : null");
+    expect(line).toContain("const WAITING_WEIGHT = ANDROID ? weights.medium : weights.semibold;");
+    const light = appColors("light");
+    // iOS's raised strip and Android's bar tone.
+    expect(contrastRatio(light.amberInk, light.raised)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(light.amberInk, light.chrome)).toBeGreaterThanOrEqual(4.5);
+    const dark = appColors("dark");
+    expect(contrastRatio(dark.amberInk, dark.chrome)).toBeGreaterThanOrEqual(4.5);
   });
 });

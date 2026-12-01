@@ -24,6 +24,7 @@ import {
   type TextStyle,
   useWindowDimensions,
   View,
+  type ViewStyle,
 } from "react-native";
 import {
   GestureDetector,
@@ -37,6 +38,8 @@ import Animated, {
   type EntryExitAnimationFunction,
   FadeIn,
   FadeOut,
+  type SharedValue,
+  useAnimatedProps,
   useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
@@ -45,6 +48,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
+import Svg, { Circle } from "react-native-svg";
 import { scheduleOnRN } from "react-native-worklets";
 import { PixelStop } from "@/agent/PixelMarks";
 import { readValueSync, STORED, writeValueSync } from "@/lib/storage";
@@ -52,6 +56,9 @@ import { FADE_OUT, RISE_IN } from "./entrances";
 import { haptics } from "./haptics";
 import { Icon } from "./Icon";
 import { PRESS_IN, PRESS_OUT, PressScale } from "./PressScale";
+import { type AppColors, withAlpha } from "./palette";
+import { TOUCH } from "./rhythm";
+import { rippleOf } from "./ripple";
 import { systemText } from "./Text";
 import { useToast } from "./Toast";
 import { useTheme } from "./theme";
@@ -164,19 +171,41 @@ export interface ComposerProps {
   } | null;
 }
 
-/** The pill's height, the "+" and the send button's. */
+const ANDROID = Platform.OS === "android";
+
+/** The pill's height, and the "+"'s room beside it. */
 const FIELD = 48;
-const SEND = 36;
 /**
- * Space around the send button inside the pill: it sits centered on the first line. It is also the slop that takes a
- * 36 button to the field's 48 under the finger, up to the pill's own edges.
+ * The round buttons in the pill (send, stop, the stickers, the mic) and the formatting bar's: 36 on iOS; on Android
+ * Material's icon button, a 40dp container in the field's 48 (IconButtonSmallTokens).
+ */
+const SEND = ANDROID ? 40 : 36;
+/** Material's icon in an icon button, 24dp (IconButtonSmallTokens): every glyph of the field's buttons on Android. */
+const ANDROID_GLYPH = 24;
+/**
+ * Space around the send button inside the pill: it sits centered on the first line. It is also the slop that takes the
+ * button to the field's 48 under the finger, up to the pill's own edges.
  */
 const INSET = (FIELD - SEND) / 2;
+/**
+ * The slop of a button's own box in the pill, on Android: a touch outside a view's box never reaches what is inside it
+ * there, so the box takes the button's slop too, and the field's 48 reach the button (the field holds them).
+ */
+const BOX_SLOP = ANDROID ? INSET : undefined;
 /**
  * The field's ring (the system's separator, so the capsule's edge reads on any ground) and its soft shadow; a voice
  * take's bar wears the same.
  */
 const FIELD_SHADOW = (line: string) => `0px 0px 0px 0.5px ${line}, 0px 6px 18px -10px rgba(0, 0, 0, 0.25)`;
+/**
+ * The surface of the pill, the "+" and a voice take's bar. iOS: raised, with its ring and shadow (`FIELD_SHADOW`).
+ * Android: Material's text field, a tonal fill one step off the page with no elevation (FilledTextFieldTokens), the
+ * tone of Android's bars.
+ */
+const fieldSurface = (colors: AppColors): ViewStyle =>
+  ANDROID
+    ? { backgroundColor: colors.chrome }
+    : { backgroundColor: colors.raised, boxShadow: FIELD_SHADOW(colors.separator) };
 /** Words left in a conversation's field, by `draftKey`, while the app runs. */
 const DRAFTS = new Map<string, string>();
 
@@ -187,7 +216,8 @@ const HOLD_SEND_MS = 600;
  * never flashes it.
  */
 const RING_DELAY_MS = 120;
-const RING = 44;
+/** Around the send button, 4 past it on every side. */
+const RING = SEND + 8;
 const RING_PATH = (() => {
   // Paths are immutable in this Skia: they are made with a builder.
   const path = Skia.PathBuilder.Make();
@@ -226,6 +256,18 @@ const SEND_FADE_OUT = FadeOut.duration(SEND_MS);
 /** The formatting bar and the sticker button fade in and out; built once, never while the field redraws. */
 const BAR_IN = FadeIn.duration(140);
 const BAR_OUT = FadeOut.duration(100);
+/**
+ * The formatting bar's buttons, the send button's size, 4 inside the bar. iOS: 2 apart, their slop above and below
+ * only (36 by 44 each). Android: Material's 40dp icon buttons 8 apart with 4 of slop on every side, so each is a 48dp
+ * target of its own, touching its neighbours' and never overlapping them, all inside the bar.
+ */
+const FORMAT_GAP = ANDROID ? 8 : 2;
+const FORMAT_SLOP = ANDROID ? 4 : { top: 4, bottom: 4 };
+/**
+ * "Enviar como arquivo" on Android: its line takes the room of a 48dp target inside its own box, a touch outside the
+ * box never reaching it there.
+ */
+const AS_FILE_PAD = (TOUCH - (systemText("footnote").lineHeight ?? TOUCH)) / 2;
 
 /** Where a composer's floating parts go when the screen draws them outside its measured box (`ComposerProps.float`). */
 export interface ComposerFloatSlot {
@@ -303,8 +345,12 @@ function useShake(count: number, reduced: boolean) {
  * While an agent works: the empty field's button is "Parar" (a rounded square), one
  * tap and it stops, no question asked (what it did stays and can continue); with text, a tap on send joins
  * what it is doing and holding the button (a ring of ink fills around it) stops it and sends. A light tap on
- * send, a firm one on stop. The first time words go into an agent's work with a tap, a toast says so, once: a line
- * under the field came and went with the send button and moved the conversation each time.
+ * send (iOS only: Material's sends and picks play nothing on Android), a firm one on stop. The first time words go
+ * into an agent's work with a tap, a toast says so, once: a line under the field came and went with the send button
+ * and moved the conversation each time.
+ *
+ * On Android the pill is Material's text field (a tonal fill, no shadow) and its buttons Material's icon buttons: 40dp
+ * in the field's 48, 24dp glyphs, the "+" a 40dp tonal circle in its 48 beside it.
  */
 export function Composer({
   placeholder,
@@ -464,7 +510,7 @@ export function Composer({
       return;
     }
     if (has) {
-      haptics.light();
+      if (!ANDROID) haptics.light();
       const joins = Boolean(working) && !take;
       send("join");
       // Once ever: the words went into the agent's work, and holding would have stopped it to read them now.
@@ -490,7 +536,7 @@ export function Composer({
 
   const formatting = focused && selecting && !holding;
   const format = useLatest((kind: FormatKind) => {
-    haptics.selection();
+    if (!ANDROID) haptics.selection();
     const { start, end } = range.current;
     const next = applyFormat(textRef.current, start, end, kind, { link: t("composer.format.linkText") });
     textRef.current = next.value;
@@ -504,7 +550,7 @@ export function Composer({
   const pick = useLatest((handle: string) => {
     const at = tokenRef.current;
     if (!at || !insertMention) return;
-    haptics.selection();
+    if (!ANDROID) haptics.selection();
     const next = insertMention(textRef.current, at, handle);
     put(next.text, next.caret);
   });
@@ -539,12 +585,12 @@ export function Composer({
                   onPress={() => format(kind)}
                   accessibilityRole="button"
                   accessibilityLabel={t(`composer.format.${kind}`)}
-                  // 36 wide and tall: the slop reaches 44 up and down without pushing the field.
-                  hitSlop={{ top: 4, bottom: 4 }}
+                  // The send button's size: the slop reaches the finger's target without pushing the field.
+                  hitSlop={FORMAT_SLOP}
                   style={styles.formatButton}
                 >
                   <View style={styles.center}>
-                    <Icon name={kind} size={20} color={colors.ink2} />
+                    <Icon name={kind} size={ANDROID ? ANDROID_GLYPH : 20} color={colors.ink2} />
                   </View>
                 </PressScale>
               ))}
@@ -570,7 +616,7 @@ export function Composer({
       {float ? null : floating}
       {banner}
       {tooLong ? (
-        <View accessibilityRole="alert" style={styles.tooLong}>
+        <View accessibilityRole="alert" style={[styles.tooLong, ANDROID && styles.tooLongCentered]}>
           <RNText
             maxFontSizeMultiplier={CHROME_MAX_SCALE}
             style={[systemText("footnote", weights.regular), { color: colors.danger }]}
@@ -579,10 +625,13 @@ export function Composer({
             {onLongAsFile ? "" : ` ${t("channel.tooLong.fix")}`}
           </RNText>
           {onLongAsFile ? (
-            // An 18-point line: 13 of slop around it gives the 44-point target.
+            // iOS: an 18-point line, 13 of slop around it gives the 44-point target. Android: the line in a 48dp box of
+            // its own (`AS_FILE_PAD`), Material's press drawn over it.
             <Pressable
               accessibilityRole="button"
-              hitSlop={13}
+              hitSlop={ANDROID ? undefined : 13}
+              android_ripple={rippleOf(colors.ripple)}
+              style={ANDROID ? styles.asFile : undefined}
               onPress={() => {
                 onLongAsFile(textRef.current.trim());
                 clear();
@@ -603,23 +652,19 @@ export function Composer({
         <Animated.View
           entering={reducedMotion ? undefined : RISE_IN}
           exiting={reducedMotion ? undefined : FADE_OUT}
-          style={[styles.bar, { backgroundColor: colors.raised, boxShadow: FIELD_SHADOW(colors.separator) }]}
+          style={[styles.bar, fieldSurface(colors)]}
         >
           {voice.bar}
         </Animated.View>
       ) : null}
       <View style={styles.row}>
-        {/* Beside the capsule, a circle of its height on the same surface, on the words' last line. */}
+        {/* Beside the capsule, a circle on the same surface, on the words' last line. */}
         {onPlus ? <PlusButton label={t("mobile.a11y.attach")} onPress={onPlus} /> : null}
         <Animated.View
           style={[
             styles.field,
-            {
-              backgroundColor: colors.raised,
-              boxShadow: FIELD_SHADOW(colors.separator),
-              paddingLeft: 16,
-              paddingRight: button || mediaButton || mic ? INSET : 14,
-            },
+            fieldSurface(colors),
+            { paddingLeft: 16, paddingRight: button || mediaButton || mic ? INSET : 14 },
             shakeStyle,
           ]}
         >
@@ -672,6 +717,7 @@ export function Composer({
             <Animated.View
               entering={reducedMotion ? undefined : BAR_IN}
               exiting={reducedMotion ? undefined : BAR_OUT}
+              hitSlop={BOX_SLOP}
               style={styles.sendBox}
             >
               <PressScale
@@ -683,7 +729,7 @@ export function Composer({
                 style={[styles.media, { backgroundColor: colors.chip }]}
               >
                 <View style={styles.center}>
-                  <Icon name="sticker" size={20} color={colors.muted} />
+                  <Icon name="sticker" size={ANDROID ? ANDROID_GLYPH : 20} color={colors.muted} />
                 </View>
               </PressScale>
             </Animated.View>
@@ -701,6 +747,7 @@ export function Composer({
           {mic ? (
             <Animated.View
               entering={micReturns.current ? (reducedMotion ? SEND_FADE_IN : SEND_IN) : undefined}
+              hitSlop={BOX_SLOP}
               style={styles.micBox}
             >
               {mic}
@@ -713,8 +760,9 @@ export function Composer({
 }
 
 /**
- * The "+" beside the capsule: a circle of the capsule's height on its raised surface, with its edge and shadow, so the
- * two read as one pair. A piece of its own, so the keys typed in the field never draw it again.
+ * The "+" beside the capsule, on the capsule's surface (`fieldSurface`), so the two read as one pair: on iOS a circle of
+ * the capsule's height; on Android Material's 40dp tonal icon button centered in the same 48, which its slop fills. A
+ * piece of its own, so the keys typed in the field never draw it again.
  */
 const PlusButton = memo(function PlusButton({ label, onPress }: { label: string; onPress: () => void }) {
   const { colors } = useTheme();
@@ -724,24 +772,70 @@ const PlusButton = memo(function PlusButton({ label, onPress }: { label: string;
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={[styles.plus, { backgroundColor: colors.raised, boxShadow: FIELD_SHADOW(colors.separator) }]}
+      hitSlop={BOX_SLOP}
+      style={[styles.plus, fieldSurface(colors)]}
     >
       <View style={styles.center}>
-        <Icon name="plus" size={22} color={colors.ink} />
+        <Icon name="plus" size={ANDROID ? ANDROID_GLYPH : 22} color={colors.ink} />
       </View>
     </PressScale>
   );
 });
+
+/** The ring's circle on Android: its radius (the stroke's middle, 2 inside the ring's box) and its length. */
+const RING_R = RING / 2 - 2;
+const RING_LENGTH = 2 * Math.PI * RING_R;
+const RingCircle = Animated.createAnimatedComponent(Circle);
+
+/**
+ * The hold's ring on Android, in plain vector drawing: a Skia canvas that shows what is under it is a texture view of
+ * its own there, made each time the button shows with words while an agent works. The same track and ink as iOS's,
+ * from the top and clockwise, its share drawn by the stroke's dash on the UI thread; nothing shows before it starts.
+ */
+function HoldRing({ ring, track, ink }: { ring: SharedValue<number>; track: string; ink: string }) {
+  const trackProps = useAnimatedProps(() => ({ opacity: ring.value > 0.001 ? 1 : 0 }));
+  const arcProps = useAnimatedProps(() => ({
+    opacity: ring.value > 0.001 ? 1 : 0,
+    strokeDashoffset: RING_LENGTH * (1 - ring.value),
+  }));
+  return (
+    <View style={styles.ring} pointerEvents="none">
+      <Svg width={RING} height={RING}>
+        <RingCircle
+          cx={RING / 2}
+          cy={RING / 2}
+          r={RING_R}
+          fill="none"
+          stroke={track}
+          strokeWidth={2}
+          animatedProps={trackProps}
+        />
+        <RingCircle
+          cx={RING / 2}
+          cy={RING / 2}
+          r={RING_R}
+          fill="none"
+          stroke={ink}
+          strokeWidth={2.5}
+          strokeLinecap="round"
+          strokeDasharray={RING_LENGTH}
+          transform={`rotate(-90 ${RING / 2} ${RING / 2})`}
+          animatedProps={arcProps}
+        />
+      </Svg>
+    </View>
+  );
+}
 
 /**
  * The field's round button: the send arrow, or the stop square. It comes in (`SEND_IN`: from 0.85, fading, no
  * overshoot) on the glyph it shows, its value born with it: iOS draws a glyph still turning inside that entrance
  * blurry. On a button already there the two swap in place, one turning away as the other turns in.
  *
- * With `holdHint` (an agent at work and text to send), a tap sends and holding fills a ring of ink around the button,
- * linear, for as long as the hold takes; the ring and its track show only after `RING_DELAY_MS`, so a tap never
- * flashes them. Let go early and it empties fast. The ring closed, a firm haptic lands with it and the message goes
- * "now". Both run on the UI thread; React hears of the tap and the hold only.
+ * With `holdHint` (an agent at work and text to send), a tap sends and holding fills a ring of ink around the button
+ * (Skia on iOS, `HoldRing` on Android), linear, for as long as the hold takes; the ring and its track show only after
+ * `RING_DELAY_MS`, so a tap never flashes them. Let go early and it empties fast. The ring closed, a firm haptic lands
+ * with it and the message goes "now". Both run on the UI thread; React hears of the tap and the hold only.
  *
  * Drawn again only when what it shows changes (its glyph, its label, the hold): its gestures are set up on the native
  * side each time it is, and a field that redrew it with every key did that with every key.
@@ -828,7 +922,7 @@ const SendButton = memo(function SendButton({
   const glyphs = (
     <>
       <Animated.View style={[styles.glyph, sendGlyph]}>
-        <Icon name="send" size={18} color={colors.bg} />
+        <Icon name="send" size={ANDROID ? ANDROID_GLYPH : 18} color={colors.bg} />
       </Animated.View>
       <Animated.View style={[styles.glyph, stopGlyph]}>
         <PixelStop size={13} color={colors.bg} moving={stop} />
@@ -839,24 +933,29 @@ const SendButton = memo(function SendButton({
     <Animated.View
       entering={reducedMotion ? SEND_FADE_IN : SEND_IN}
       exiting={reducedMotion ? SEND_FADE_OUT : SEND_OUT}
+      hitSlop={BOX_SLOP}
       style={styles.sendBox}
     >
       {holdHint !== null ? (
         <>
-          <Canvas style={styles.ring} pointerEvents="none">
-            <Group origin={vec(RING / 2, RING / 2)} transform={[{ rotate: -Math.PI / 2 }]}>
-              <Path path={RING_PATH} style="stroke" strokeWidth={2} color={colors.line2} opacity={trackOpacity} />
-              <Path
-                path={RING_PATH}
-                style="stroke"
-                strokeWidth={2.5}
-                strokeCap="round"
-                color={colors.ink}
-                start={0}
-                end={ring}
-              />
-            </Group>
-          </Canvas>
+          {ANDROID ? (
+            <HoldRing ring={ring} track={colors.line2} ink={colors.ink} />
+          ) : (
+            <Canvas style={styles.ring} pointerEvents="none">
+              <Group origin={vec(RING / 2, RING / 2)} transform={[{ rotate: -Math.PI / 2 }]}>
+                <Path path={RING_PATH} style="stroke" strokeWidth={2} color={colors.line2} opacity={trackOpacity} />
+                <Path
+                  path={RING_PATH}
+                  style="stroke"
+                  strokeWidth={2.5}
+                  strokeCap="round"
+                  color={colors.ink}
+                  start={0}
+                  end={ring}
+                />
+              </Group>
+            </Canvas>
+          )}
           <GestureDetector gesture={gesture}>
             <Animated.View
               accessible
@@ -878,6 +977,8 @@ const SendButton = memo(function SendButton({
           accessibilityRole="button"
           accessibilityLabel={label}
           hitSlop={INSET}
+          // Android: Material's state layer in the glyph's color, on the ink (the theme's ripple vanishes on it).
+          android_ripple={rippleOf(withAlpha(colors.bg, 0.2), { foreground: true })}
           style={[styles.send, { backgroundColor: colors.ink }]}
         >
           {glyphs}
@@ -942,10 +1043,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 8,
   },
+  // Android: the line and "Enviar como arquivo" on one middle line, the latter in its 48dp box.
+  tooLongCentered: { alignItems: "center" },
+  asFile: { paddingVertical: AS_FILE_PAD },
   tooLongAct: { textDecorationLine: "underline" },
   inputBox: { flex: 1, minWidth: 0 },
-  // The field's whole width; its thumbnails sit as far from the field's rounded corner as their own corner is round.
-  attachRow: { width: "100%", paddingTop: 6 },
+  // The field's whole width; its thumbnails sit as far from the field's rounded corner as their own corner is round
+  // (12, the field's own padding over them included).
+  attachRow: { width: "100%", paddingTop: 12 - INSET },
   inputFill: { flex: 0, width: "100%" },
   // Over the empty field's one line, centered on it.
   placeholder: { position: "absolute", left: 0, right: 0, bottom: 0, height: SEND, justifyContent: "center" },
@@ -954,11 +1059,14 @@ const styles = StyleSheet.create({
   // clips what overflows its content, so the ring was cut along the bar's top edge; the bar itself stays put.
   formatBleed: { marginHorizontal: -10, marginTop: -2 },
   formatRow: { paddingHorizontal: 10, paddingTop: 2, paddingBottom: 8 },
-  format: { flexDirection: "row", height: 44, padding: 4, gap: 2, borderRadius: 22 },
+  // The buttons and 4 around them: 44 on iOS, 48 on Android.
+  format: { flexDirection: "row", height: SEND + 8, padding: 4, gap: FORMAT_GAP, borderRadius: (SEND + 8) / 2 },
   formatButton: { width: SEND, height: SEND, borderRadius: SEND / 2 },
   row: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
-  // The capsule's one-line height: a circle beside it.
-  plus: { width: FIELD, height: FIELD, borderRadius: FIELD / 2 },
+  // The capsule's one-line height: a circle beside it. Android: the send button's 40 centered in that 48.
+  plus: ANDROID
+    ? { width: SEND, height: SEND, borderRadius: SEND / 2, margin: INSET }
+    : { width: FIELD, height: FIELD, borderRadius: FIELD / 2 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   field: {
     flex: 1,
@@ -972,7 +1080,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: INSET,
   },
-  // A take's row above the field: the field's capsule at its one-line height, its 36 controls INSET from every edge.
+  // A take's row above the field: the field's capsule at its one-line height, its controls INSET from every edge.
   bar: {
     marginBottom: 8,
     height: FIELD,
@@ -986,7 +1094,8 @@ const styles = StyleSheet.create({
   ring: { position: "absolute", left: (SEND - RING) / 2, top: (SEND - RING) / 2, width: RING, height: RING },
   // Above the overlay: the finger that holds it stays on the same button while the field changes.
   micBox: { width: SEND, height: SEND, zIndex: 2 },
-  send: { width: SEND, height: SEND, borderRadius: SEND / 2 },
+  // Android: the press's ripple stays in the circle.
+  send: { width: SEND, height: SEND, borderRadius: SEND / 2, ...(ANDROID ? { overflow: "hidden" as const } : null) },
   media: { width: SEND, height: SEND, borderRadius: SEND / 2 },
   glyph: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center" },
 });

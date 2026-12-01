@@ -85,6 +85,12 @@ export const alongInAccessory = (os: string, version: string | number) => os ===
 /** The strip's height: the tab roots' lists keep as much room at their end, so no row moves under it. */
 export const ALONG_STRIP = 48;
 
+/**
+ * The strip's height on a system: `ALONG_STRIP` on iOS; on Android the line is Material's one-line list item, 56dp
+ * (ListTokens), on the navigation bar's own surface.
+ */
+export const alongStrip = (os: string) => (os === "android" ? 56 : ALONG_STRIP);
+
 /** UIKit's tab bar before iOS 26, over the home indicator's room: the strip sits on its top edge. */
 const LEGACY_TAB_BAR = 49;
 
