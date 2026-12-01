@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { parse as parseYaml } from "yaml";
 import { consoleText } from "../console-text";
 import { lastLine } from "../lines";
 import { Budget, type Collected, type Entry, MigrateError, noCounts, noLeft, walk } from "./collect";
@@ -61,7 +62,9 @@ function packed(source: Collected["source"], where: string, dir: string, top: st
 export function collectOpenMausBot(): Collected {
   const dir = staging();
   try {
-    const out = path.join(dir, "team.json");
+    // `team export` writes YAML whatever the name; the import page reads a `.json` name as JSON5 and would cut
+    // unquoted `//` and `/*` (URLs, globs) out of it.
+    const out = path.join(dir, "team.yaml");
     const r = run("openmausbot", ["team", "export", "--out", out]);
     if (r.missing) {
       throw new MigrateError(
@@ -70,14 +73,19 @@ export function collectOpenMausBot(): Collected {
       );
     }
     if (r.status === 5) {
-      throw new MigrateError("not_found", "OpenMausBot isn't running on this computer. Open it, then run this again.");
+      // Exit 5 is also "not allowed" and "server too old" (`docs/headless-cli.md`): its own words say which.
+      const said = lastSaid(r);
+      throw new MigrateError(
+        "not_found",
+        `OpenMausBot couldn't export${said ? `: ${said}` : ""}. Open OpenMausBot, check it's up to date and you're signed in, then run this again.`,
+      );
     }
     if (r.status !== 0) {
       throw new MigrateError("unreadable", `OpenMausBot's export stopped: ${lastSaid(r) || `exit ${r.status}`}`);
     }
     const found = packed("openmausbot", "the OpenMausBot running on this computer", dir, "openmausbot");
     try {
-      const team = JSON.parse(readFileSync(out, "utf8")) as Record<string, unknown>;
+      const team = parseYaml(readFileSync(out, "utf8")) as Record<string, unknown>;
       const lists = (key: string) => (Array.isArray(team[key]) ? (team[key] as unknown[]) : []);
       found.counts.agents = lists("bots").length;
       found.counts.channels = lists("rooms").length;
