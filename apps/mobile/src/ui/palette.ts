@@ -42,6 +42,13 @@ export interface AppColors extends ThemeColors {
   rowLit: string;
   /** A tonal fill a finger presses: a secondary button's, a segmented control's track (the system's gray, stronger in dark). */
   tonal: string;
+  /**
+   * Android's bars, one tone a step off the page (Material 3's SurfaceContainer): the navigation bar, the top bar
+   * once content scrolls under it, docked action bars, a search bar's fill.
+   */
+  chrome: string;
+  /** Android's press (Material 3's state layer, which the system draws as a ripple at about half this strength). */
+  ripple: string;
 }
 
 /** Light, native: what changes from the tokens. */
@@ -86,6 +93,8 @@ export function appColors(scheme: Scheme): AppColors {
       label3: "rgba(235, 235, 245, 0.3)",
       rowLit: "#3a3a3c",
       tonal: "rgba(127, 127, 127, 0.24)",
+      chrome: darkTokens.raised,
+      ripple: "rgba(239, 239, 236, 0.2)",
     };
   }
   const base = { ...lightTokens, ...NATIVE_LIGHT };
@@ -104,6 +113,8 @@ export function appColors(scheme: Scheme): AppColors {
     label3: "rgba(60, 60, 67, 0.3)",
     rowLit: "#d1d1d6",
     tonal: "rgba(120, 120, 128, 0.14)",
+    chrome: "#f2f2f5",
+    ripple: "rgba(0, 0, 0, 0.2)",
   };
 }
 
