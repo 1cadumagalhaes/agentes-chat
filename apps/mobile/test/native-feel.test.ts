@@ -54,7 +54,8 @@ describe("the system's symbols", () => {
     const glyph = src("src/features/dock/Glyph.tsx");
     expect(glyph).toContain('activity: { off: "tray", on: "tray.fill" },');
     expect(glyph).not.toContain("agents: {");
-    expect(glyph).toContain('<Icon name={cell === "agents" ? "agent"');
+    expect(glyph).toContain('if (cell === "agents")');
+    expect(glyph).toContain("ICONS.agent.map(");
   });
 });
 

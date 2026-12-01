@@ -11,6 +11,7 @@ import {
   StyleSheet,
   TextInput,
   type TextInputInstance,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
@@ -29,19 +30,21 @@ import { scheduleOnRN } from "react-native-worklets";
 import { TAB_BADGE, tabBadge } from "@/lib/nav";
 import { readValueSync, STORED, writeValue } from "@/lib/storage";
 import { Count } from "@/ui/Count";
+import { activeWindowFold } from "@/ui/fold-room";
 import { Glass, liquidHere } from "@/ui/Glass";
 import { haptics } from "@/ui/haptics";
 import { Icon } from "@/ui/Icon";
 import { router } from "@/ui/navigation";
 import { systemText } from "@/ui/Text";
+import { useWide, useWindowFold } from "@/ui/TwoPane";
 import { motion, useReducedMotion, useTheme } from "@/ui/theme";
+import { paneFrames } from "@/ui/two-pane";
 import { searchField, useSearchField } from "../search/field";
 import { useLatest } from "../shared/parts";
 import { AlongCapsule } from "../work-along/WorkAlong";
 import { DockGlyph } from "./Glyph";
 import {
-  cellIndexAt,
-  cellWidth,
+  cellAt,
   DOCK,
   DOCK_HREF,
   DOCK_LABEL,
@@ -66,7 +69,7 @@ const IOS = Platform.OS === "ios";
 const H = DOCK.height;
 const R = H / 2;
 
-/** On a wide screen the bar keeps a phone's width, centered. */
+/** The bar never grows past a phone's width. */
 const MAX_WIDTH = 560;
 
 /** The two shapes trade widths on one spring: it settles where it goes, with the least of an overshoot. */
@@ -90,7 +93,8 @@ export interface DockProps {
  * The bar at the foot of the tab roots, in place of the system's tab bar (hidden; its tabs still hold the screens).
  *
  * At rest: a round button with the section in view and the search field beside it. A tap on the button opens it into
- * a strip of the sections (and Conectores) while the field folds to its magnifier; the two shapes trade widths on one
+ * a strip of the sections (and Conectores) while the field folds to its magnifier. In the strip the section in view
+ * shows its name beside its glyph and the others only their glyph, so five fit a phone without crowding; the two shapes trade widths on one
  * spring, their contents crossing over as they pass. Holding the button opens the strip under the finger, which can
  * slide to a section and let go: one gesture, a step felt at each cell. A tap outside, the magnifier or Android's
  * back closes it.
@@ -101,6 +105,9 @@ export interface DockProps {
  * iOS draws both shapes in the system's glass, inside one glass container, and the glass answers the touch itself;
  * Android in Material's raised surface with its ripple. Everything that moves runs on the UI thread from one shared
  * value; with Reduce Motion the shapes change places at once. A tab change is the system's own: no animation of ours.
+ *
+ * Where two panes show (a large screen, an unfolded phone: ADR 0212) it stands at the foot of the list's pane, so it
+ * never lies over the detail beside it nor across a fold.
  */
 export function Dock({ counts, along }: DockProps) {
   const { t } = useTranslation();
@@ -134,9 +141,22 @@ export function Dock({ counts, along }: DockProps) {
     setRow(width);
   };
   const strip = stripWidth(row);
-  const cells = STRIP_CELLS.length;
-  const cell = cellWidth(strip, cells);
-  const named = cell >= STRIP.named;
+  // Each cell's left and width in the strip, as laid out: the finger and the mark under it read them.
+  const laid = useRef<number[]>(STRIP_CELLS.flatMap(() => [0, 0]));
+  const frames = useSharedValue<number[]>([]);
+  const onCellLayout = (index: number, e: LayoutChangeEvent) => {
+    const { x, width } = e.nativeEvent.layout;
+    if (laid.current[index * 2] === x && laid.current[index * 2 + 1] === width) return;
+    laid.current[index * 2] = x;
+    laid.current[index * 2 + 1] = width;
+    frames.set([...laid.current]);
+  };
+
+  // Two panes: the bar keeps to the list's.
+  const wide = useWide();
+  const win = useWindowDimensions();
+  const fold = activeWindowFold(useWindowFold());
+  const pane = wide ? paneFrames(win.width, fold).list.width : null;
 
   // 0: the button and the field; 1: the strip and the magnifier.
   const [open, setOpen] = useState(false);
@@ -203,7 +223,7 @@ export function Dock({ counts, along }: DockProps) {
         if (Math.abs(e.x - from.get()) < SLIDE_SLOP) return;
         sliding.set(true);
       }
-      hot.set(cellIndexAt(e.x, e.y, stripWidth(rowWidth.get()), cells));
+      hot.set(cellAt(e.x, e.y, frames.get()));
     },
     onFinalize: () => {
       "worklet";
@@ -304,10 +324,12 @@ export function Dock({ counts, along }: DockProps) {
   // The mark under a sliding finger.
   const hotStyle = useAnimatedStyle(() => {
     const at = hot.get();
-    const x = STRIP.inset + Math.max(at, 0) * cellWidth(stripWidth(rowWidth.get()), cells);
+    const all = frames.get();
+    const first = Math.max(at, 0) * 2;
     return {
       opacity: withTiming(at >= 0 ? 1 : 0, { duration: FOLLOW_MS }),
-      transform: [{ translateX: withTiming(x, { duration: FOLLOW_MS }) }],
+      width: withTiming(all[first + 1] ?? STRIP.cell, { duration: FOLLOW_MS }),
+      transform: [{ translateX: withTiming(all[first] ?? STRIP.inset, { duration: FOLLOW_MS }) }],
     };
   });
 
@@ -335,7 +357,7 @@ export function Dock({ counts, along }: DockProps) {
         enabled={searching}
         offset={{ opened: bottom - DOCK.overKeyboard }}
         pointerEvents="box-none"
-        style={[styles.room, { bottom }]}
+        style={[styles.room, { bottom }, pane === null ? styles.across : { width: pane }]}
       >
         <View pointerEvents="box-none" style={styles.column}>
           {along ? <AlongCapsule /> : null}
@@ -352,16 +374,18 @@ export function Dock({ counts, along }: DockProps) {
                         >
                           <Animated.View
                             pointerEvents="none"
-                            style={[styles.hot, { width: cell, backgroundColor: colors.chip }, hotStyle]}
+                            style={[styles.hot, { backgroundColor: colors.chip }, hotStyle]}
                           />
-                          {STRIP_CELLS.map((key) => {
+                          {STRIP_CELLS.map((key, index) => {
                             const chosen = key === place;
-                            const n = key === "connectors" ? 0 : dockRowCount(counts[key]);
+                            // The place in view shows its own rows: a count is for what is out of sight.
+                            const n = key === "connectors" || chosen ? 0 : dockRowCount(counts[key]);
                             const name = t(labelOf(key));
                             return (
                               <Pressable
                                 key={key}
                                 onPress={() => go(key)}
+                                onLayout={(e) => onCellLayout(index, e)}
                                 android_ripple={ripple}
                                 accessibilityRole={key === "connectors" ? "button" : "tab"}
                                 accessibilityState={{ selected: chosen }}
@@ -373,22 +397,21 @@ export function Dock({ counts, along }: DockProps) {
                                 accessibilityLargeContentTitle={name}
                                 style={(state) => [
                                   styles.cell,
-                                  { width: cell },
-                                  chosen ? { backgroundColor: colors.plate } : null,
+                                  chosen ? [styles.cellOn, { backgroundColor: colors.plate }] : styles.cellOff,
                                   pressed(state),
                                 ]}
                               >
                                 <DockGlyph
                                   cell={key}
-                                  size={named ? 20 : 22}
+                                  size={23}
                                   color={chosen ? colors.ink : colors.muted}
-                                  chosen={chosen}
+                                  weight={chosen ? "semibold" : "medium"}
                                 />
-                                {named ? (
+                                {chosen ? (
                                   <RNText
                                     numberOfLines={1}
                                     allowFontScaling={false}
-                                    style={[styles.name, { color: chosen ? colors.ink : colors.muted }]}
+                                    style={[styles.name, { color: colors.ink }]}
                                   >
                                     {name}
                                   </RNText>
@@ -420,7 +443,7 @@ export function Dock({ counts, along }: DockProps) {
                             }
                             style={(state) => [styles.oneHit, pressed(state)]}
                           >
-                            <DockGlyph cell={section} size={22} color={colors.ink} />
+                            <DockGlyph cell={section} size={24} color={colors.ink} weight="semibold" />
                           </Pressable>
                         </Animated.View>
                       </View>
@@ -436,7 +459,7 @@ export function Dock({ counts, along }: DockProps) {
                   <Glass liquid interactive={false} style={[styles.fill, surface]}>
                     <View style={styles.clip}>
                       <View pointerEvents="none" style={styles.lens}>
-                        <Icon name="search" size={20} color={colors.ink} />
+                        <Icon name="search" size={24} color={colors.ink} weight="semibold" />
                       </View>
                       <Animated.View pointerEvents={open ? "none" : "auto"} style={[styles.words, wordsStyle]}>
                         <TextInput
@@ -490,7 +513,8 @@ export function Dock({ counts, along }: DockProps) {
 }
 
 const styles = StyleSheet.create({
-  room: { position: "absolute", left: 0, right: 0, paddingHorizontal: DOCK.side, alignItems: "center" },
+  room: { position: "absolute", left: 0, paddingHorizontal: DOCK.side, alignItems: "center" },
+  across: { right: 0 },
   column: { width: "100%", maxWidth: MAX_WIDTH, gap: DOCK.gap },
   rowBox: { height: H },
   row: { height: H },
@@ -515,17 +539,20 @@ const styles = StyleSheet.create({
     borderRadius: STRIP.cell / 2,
     alignItems: "center",
     justifyContent: "center",
-    gap: 1,
     overflow: "hidden",
   },
-  name: { fontSize: 10, fontWeight: "500", letterSpacing: 0.1 },
-  cellCount: { position: "absolute", top: 0, right: 6 },
+  // The section in view: its glyph and its name side by side. It gives way before the others lose their 32 points.
+  cellOn: { flexDirection: "row", flexShrink: 1, gap: 7, paddingLeft: 12, paddingRight: 14 },
+  cellOff: { flex: 1, minWidth: 32 },
+  name: { flexShrink: 1, fontSize: 15, fontWeight: "600", letterSpacing: -0.15 },
+  // At the glyph's upper corner, clear of its drawing.
+  cellCount: { position: "absolute", top: 3, left: "50%", marginLeft: 4 },
   one: { position: "absolute", left: 0, top: 0, width: H, height: H },
   oneHit: { flex: 1, alignItems: "center", justifyContent: "center" },
   badge: { position: "absolute", left: H - 14, top: -4 },
   lens: { position: "absolute", left: 0, top: 0, width: H, height: H, alignItems: "center", justifyContent: "center" },
   words: { flex: 1, flexDirection: "row", alignItems: "center", paddingLeft: H - 4, paddingRight: 14 },
-  input: { flex: 1, height: H, paddingVertical: 0 },
+  input: { flex: 1, height: H, paddingVertical: 0, fontWeight: "500" },
   clear: { marginLeft: 8 },
   pressed: { opacity: 0.5 },
 });

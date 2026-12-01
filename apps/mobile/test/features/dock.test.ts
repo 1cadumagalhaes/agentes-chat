@@ -2,8 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  cellIndexAt,
-  cellWidth,
+  cellAt,
   DOCK,
   DOCK_HREF,
   DOCK_SECTIONS,
@@ -89,19 +88,21 @@ describe("the bar at the tabs' foot", () => {
     expect(stripWidth(350)).toBe(350 - DOCK.height - DOCK.gap);
     expect(stripWidth(0)).toBe(DOCK.height);
     expect([...STRIP_CELLS]).toEqual(["chats", "drive", "agents", "activity", "connectors"]);
-    const strip = stripWidth(350);
-    const cell = cellWidth(strip, STRIP_CELLS.length);
-    expect(cell * STRIP_CELLS.length + STRIP.inset * 2).toBeCloseTo(strip, 6);
-    expect(cellIndexAt(STRIP.inset + 1, 20, strip, 5)).toBe(0);
-    expect(cellIndexAt(STRIP.inset + cell * 2.5, 20, strip, 5)).toBe(2);
-    expect(cellIndexAt(strip - STRIP.inset - 1, 20, strip, 5)).toBe(4);
+    // The cell in view is wide (it shows its name), the others share the rest: each as it was laid out.
+    const frames = [4, 120, 124, 40, 164, 40, 204, 40, 244, 40];
+    expect(cellAt(5, 20, frames)).toBe(0);
+    expect(cellAt(123, 20, frames)).toBe(0);
+    expect(cellAt(124, 20, frames)).toBe(1);
+    expect(cellAt(283, 20, frames)).toBe(4);
     // Past either end, or far above the bar: no cell. A thumb a little over or under it still counts.
-    expect(cellIndexAt(-5, 20, strip, 5)).toBe(-1);
-    expect(cellIndexAt(strip + 5, 20, strip, 5)).toBe(-1);
-    expect(cellIndexAt(100, -DOCK.height - 1, strip, 5)).toBe(-1);
-    expect(cellIndexAt(100, -20, strip, 5)).toBeGreaterThanOrEqual(0);
-    expect(cellIndexAt(100, 20, 0, 5)).toBe(-1);
-    expect(cellIndexAt(100, 20, strip, 0)).toBe(-1);
+    expect(cellAt(2, 20, frames)).toBe(-1);
+    expect(cellAt(285, 20, frames)).toBe(-1);
+    expect(cellAt(100, -DOCK.height - 1, frames)).toBe(-1);
+    expect(cellAt(100, -20, frames)).toBe(0);
+    // Before the cells are laid out there is none to choose.
+    expect(cellAt(100, 20, [])).toBe(-1);
+    expect(cellAt(100, 20, [0, 0, 0, 0])).toBe(-1);
+    expect(STRIP.cell).toBe(DOCK.height - STRIP.inset * 2);
   });
 
   test("everything that moves comes from one value on the UI thread, and nothing starts from no opacity in glass", () => {
@@ -116,7 +117,7 @@ describe("the bar at the tabs' foot", () => {
     expect(dock).not.toContain("scheduleOnRN(() =>");
     // The helpers the worklets call are worklets themselves.
     const logic = src("features/dock/logic.ts");
-    for (const name of ["stripWidth", "cellWidth", "cellIndexAt"]) {
+    for (const name of ["stripWidth", "cellAt"]) {
       const at = logic.indexOf(`export function ${name}(`);
       expect(logic.slice(at, logic.indexOf("}", at))).toContain('"worklet";');
     }

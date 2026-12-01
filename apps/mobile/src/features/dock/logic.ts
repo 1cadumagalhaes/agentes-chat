@@ -69,8 +69,8 @@ export function dockCount(counts: Partial<Record<DockSection, number>>, place: D
 /** The bar's measures, in points: the button's diameter and the field's height, the gap between them, the sides. */
 export const DOCK = {
   height: 48,
-  gap: 8,
-  side: 20,
+  gap: 10,
+  side: 24,
   /** The clear room a list keeps over the bar, so its last row never touches it. */
   air: 12,
   /** How far over the keyboard the bar rides. */
@@ -105,8 +105,8 @@ export function dockRowCount(count: number | undefined): number {
 export const STRIP_CELLS = [...DOCK_SECTIONS, "connectors"] as const;
 export type StripCell = (typeof STRIP_CELLS)[number];
 
-/** The strip's measures: the room around its cells, a cell's height, and the width a cell needs to show its name. */
-export const STRIP = { inset: 4, cell: DOCK.height - 8, named: 58 } as const;
+/** The strip's measures: the room around its cells and a cell's height. */
+export const STRIP = { inset: 4, cell: DOCK.height - 8 } as const;
 
 /** The open strip's width in a row this wide: all of it but the search's circle and the gap. */
 export function stripWidth(row: number): number {
@@ -114,22 +114,21 @@ export function stripWidth(row: number): number {
   return Math.max(DOCK.height, row - DOCK.height - DOCK.gap);
 }
 
-/** One cell's width in a strip this wide. */
-export function cellWidth(strip: number, cells: number): number {
-  "worklet";
-  return cells > 0 ? Math.max(0, strip - STRIP.inset * 2) / cells : 0;
-}
-
 /**
- * The cell under a finger at (x, y) in the strip, -1 outside it. A finger that slid a little over or under the bar
- * still counts (a thumb never tracks a 48-point band): only far above it lets go of every cell.
+ * The cell under a finger at (x, y) in the strip, -1 outside every one. The cells are as wide as they were laid out
+ * (the one in view shows its name, the others only their glyph): `frames` holds each one's left and width, in order.
+ * A finger that slid a little over or under the bar still counts (a thumb never tracks a 48-point band): only far
+ * above it lets go of every cell.
  */
-export function cellIndexAt(x: number, y: number, strip: number, cells: number): number {
+export function cellAt(x: number, y: number, frames: readonly number[]): number {
   "worklet";
-  const width = cellWidth(strip, cells);
-  if (width <= 0 || y < -DOCK.height || y > DOCK.height * 2) return -1;
-  const at = Math.floor((x - STRIP.inset) / width);
-  return at >= 0 && at < cells ? at : -1;
+  if (y < -DOCK.height || y > DOCK.height * 2) return -1;
+  for (let i = 0; i + 1 < frames.length; i += 2) {
+    const left = frames[i] ?? 0;
+    const width = frames[i + 1] ?? 0;
+    if (width > 0 && x >= left && x < left + width) return i / 2;
+  }
+  return -1;
 }
 
 /** How long the round button is held before its strip opens under the finger. */
