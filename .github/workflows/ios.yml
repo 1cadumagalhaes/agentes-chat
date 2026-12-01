@@ -44,9 +44,9 @@ on:
         type: string
         required: false
       tours:
-        description: "With `screens`: the preview links to walk, separated by spaces (after agenteschat://preview?)"
+        description: "With `screens`: the preview links to walk, separated by spaces (what follows agenteschat://)"
         type: string
-        default: "tour=bar tour=morph"
+        default: "preview?tour=bar preview?tour=morph preview/sheet"
       devices:
         description: "With `screens`: the Simulator devices, separated by commas (a name, or the start of one)"
         type: string
@@ -369,7 +369,7 @@ jobs:
                   --predicate 'eventMessage CONTAINS "[perf]"' > "$log" 2>&1 &
                 stream=$!
                 sleep 1
-                xcrun simctl launch "$udid" "$bundle" -perfOpen "agenteschat://preview?$tour" > /dev/null
+                xcrun simctl launch "$udid" "$bundle" -perfOpen "agenteschat://$tour" > /dev/null
                 seen=0
                 deadline=$((SECONDS + 150))
                 while [ "$SECONDS" -lt "$deadline" ]; do
