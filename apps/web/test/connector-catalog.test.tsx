@@ -296,9 +296,8 @@ describe("the connectors store: one page", () => {
     // The strip: how it connects, who uses it.
     const strip = [...notion.querySelectorAll(".store-strip > div")].map((d) => d.textContent);
     expect(strip).toEqual(["Como conectaUm clique", "Quem usaTodos os agentes"]);
-    // What connecting changes, under its own heading.
-    expect(within(notion).getByRole("heading", { level: 4, name: "Depois de conectar" })).toBeTruthy();
-    expect(notion.textContent).toContain("Ao conectar, todos os agentes podem usar. Dá para ajustar depois.");
+    // The strip already says who uses it: nothing under it says it again.
+    expect(within(notion).queryByRole("heading", { level: 4, name: "Depois de conectar" })).toBeNull();
     // Its × closes it, the store under it; another line opens its own.
     await backToList();
     expect(document.querySelector(".store-dialog")).toBeNull();
@@ -399,14 +398,13 @@ describe("the connectors store: one page", () => {
       await backToList();
       return text;
     };
-    const everyone = "Ao conectar, todos os agentes podem usar. Dá para ajustar depois.";
-    expect(await detail("Notion")).toContain(everyone);
+    const after = "Depois de conectar";
+    expect(await detail("Notion")).not.toContain(after);
     expect(await detail("GitHub")).toContain("Substitui o login atual. Quem usa continua igual.");
     expect(await detail("Zapier")).toContain("Cada conta tem quem usa e níveis próprios.");
     const database = await detail("Banco de dados");
-    expect(database).toContain("Nenhum agente usa até você escolher.");
     expect(database).toContain("Você escolhe depois");
-    expect(database).not.toContain(everyone);
+    expect(database).not.toContain(after);
 
     // A new sign-in for the catalog connector: step 1 says who uses it stays.
     const flow = () => screen().getAllByRole("dialog").at(-1) as HTMLElement;
@@ -421,7 +419,7 @@ describe("the connectors store: one page", () => {
     // By address: the note follows the address typed (a server already connected takes another account).
     await searchStore(storeRoot(), "");
     await byAddress();
-    expect(flow().textContent).toContain("Ao conectar, todos os agentes podem usar. Dá para ajustar depois.");
+    expect(flow().textContent).toContain("Todos os agentes vão poder usar.");
     await type(within(flow()).getByLabelText("Endereço do servidor MCP"), "https://oauth.zapier.example/mcp");
     // No account here was named by its provider, so step 1 can't tell accounts apart and asks for one not yet here.
     expect(flow().textContent).toContain(
@@ -457,7 +455,7 @@ describe("the connect flow: conectar → conectado; Ajustar → o que faz → qu
     expect(flow().textContent).toContain("Conectar Linear");
     const steps = within(flow()).getByRole("list", { name: "Passos" });
     expect(within(steps).getAllByRole("listitem")[0]?.getAttribute("aria-current")).toBe("step");
-    expect(flow().textContent).toContain("Ao conectar, todos os agentes podem usar. Dá para ajustar depois.");
+    expect(flow().textContent).toContain("Todos os agentes vão poder usar.");
 
     await click(within(flow()).getByRole("button", { name: "Continuar no Linear" }));
     await settle(4);
