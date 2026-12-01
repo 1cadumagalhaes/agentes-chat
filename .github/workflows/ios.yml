@@ -50,7 +50,7 @@ on:
       devices:
         description: "With `screens`: the Simulator devices, separated by commas (a name, or the start of one)"
         type: string
-        default: "iPhone 17 Pro Max,iPhone 17"
+        default: "iPhone 18 Pro Max,iPhone 17"
 
 permissions:
   contents: read
