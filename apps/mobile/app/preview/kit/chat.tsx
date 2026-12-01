@@ -1,6 +1,7 @@
 import { Text as RNText, StyleSheet, View } from "react-native";
 import { KeyboardStickyView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { DOCK_SIDE } from "@/features/chat/screen/constants";
 import { PushedHeader } from "@/features/shared/parts";
 import { Composer, SCREEN_X } from "@/ui";
 import { useTheme } from "@/ui/theme";
@@ -23,7 +24,9 @@ export default function PreviewKitChat() {
         ))}
       </View>
       <KeyboardStickyView>
-        <View style={{ paddingBottom: safe.bottom }}>
+        {/* Inset from the sides and the foot as the conversation's dock does (ChatDock's `composer`, ChatScreen's
+            `bottomPad`): the bar has no side inset of its own. */}
+        <View style={[styles.dock, { paddingBottom: Math.max(safe.bottom, 10) }]}>
           <Composer placeholder="Mensagem" onSend={() => {}} onPlus={() => {}} />
         </View>
       </KeyboardStickyView>
@@ -34,5 +37,6 @@ export default function PreviewKitChat() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   messages: { flex: 1, justifyContent: "flex-end", gap: 8, paddingHorizontal: SCREEN_X, paddingBottom: 12 },
+  dock: { paddingHorizontal: DOCK_SIDE, paddingTop: 6 },
   bubble: { alignSelf: "flex-start", borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, maxWidth: "80%" },
 });
