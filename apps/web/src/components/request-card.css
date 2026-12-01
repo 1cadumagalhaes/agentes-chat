@@ -1221,6 +1221,13 @@ html:not([data-pointer]) .rh-intro__preset:focus-visible {
 .rqp__outcome > span {
   color: var(--ink2);
 }
+/* When one approved ahead runs or ran, or that it didn't in time: under how it ended, a line of its own. */
+.rqp__outcome-note {
+  flex-basis: 100%;
+  order: 1;
+  font-size: 13px;
+  color: var(--muted);
+}
 .rqp__outcome time {
   margin-left: auto;
   font-size: 13px;

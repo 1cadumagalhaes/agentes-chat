@@ -29,7 +29,7 @@ describe("the phone's request, read in the order it is decided (ADR 0273)", () =
       id: "d",
       tool: "github_update_pull_request",
       connector: "github",
-      params: { owner: "acme", repo: "loja", pull_number: 1719, body: "## Build\n\n- Ready" },
+      params: { owner: "acme", repo: "loja", pull_number: 128, body: "## Build\n\n- Ready" },
     });
     expect(approvalWrites(pull)).toEqual({ kind: "description", text: "## Build\n\n- Ready" });
     const letter = approval({
@@ -45,10 +45,10 @@ describe("the phone's request, read in the order it is decided (ADR 0273)", () =
 
   test("Atividade says what the agent wants to do: its name on line 1, the action under it, the sentence read aloud", async () => {
     const pt = await translator("pt-BR");
-    expect(approvalDoingLine(pt, "Ada", "atualizar a descrição do PR #1719", "pt-BR")).toEqual({
+    expect(approvalDoingLine(pt, "Ada", "atualizar a descrição do PR #128", "pt-BR")).toEqual({
       title: "Ada",
-      action: "Quer atualizar a descrição do PR #1719",
-      whole: "Ada quer atualizar a descrição do PR #1719",
+      action: "Quer atualizar a descrição do PR #128",
+      whole: "Ada quer atualizar a descrição do PR #128",
     });
     const en = await translator("en");
     expect(approvalDoingLine(en, "Ada", "merge PR #42", "en")).toEqual({

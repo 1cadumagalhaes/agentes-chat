@@ -25,7 +25,7 @@ one that asked.
 ## Decision
 
 1. **An approval reads in the order it is decided**: what it does with its object as the title ("Update the
-   description of PR #1719", "Comment on issue #45", "Merge PR #42"), where it acts (the service's mark and the place,
+   description of PR #128", "Comment on issue #45", "Merge PR #42"), where it acts (the service's mark and the place,
    "Open in GitHub" for a PR), the agent's why in three lines at most, the one warning that is true (it goes to
    production, it leaves the company or goes to someone else, it can't be undone or only with a revert, it stays in
    drafts), the text it will write when it writes one, then Approve and Refuse. "Refuse" replaces "Not now" on the web.

@@ -137,7 +137,7 @@ const NAME = "\u2063name\u2063";
 
 /**
  * An approval as the inbox says it once the request is known (ADR 0273): what the agent wants to do ("Ada wants to
- * update the description of PR #1719", `notifications.what.approvalDoing`), split as the inbox's rows draw a sentence
+ * update the description of PR #128", `notifications.what.approvalDoing`), split as the inbox's rows draw a sentence
  * that opens with who did it: the name as the row's title, "Wants to update …" opening the line under it. A language
  * whose sentence doesn't open with the name keeps it whole as the title (`action` empty). `whole`: read aloud.
  */

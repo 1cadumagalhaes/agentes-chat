@@ -7,15 +7,21 @@ import {
   useChannels,
 } from "@agenteschat/client";
 import { approvalLine } from "@agenteschat/client/lib/approval-card";
+import { aheadPhase } from "@agenteschat/client/lib/approval-kind";
 import { approvalOriginShort, approvalWords } from "@agenteschat/client/lib/approval-origin";
-import { approvalWaitsFor, decisionOutcome, requesterDecidesLine } from "@agenteschat/client/lib/approval-words";
+import {
+  aheadEndLine,
+  approvalWaitsFor,
+  decisionOutcome,
+  requesterDecidesLine,
+} from "@agenteschat/client/lib/approval-words";
 import { changesWhenAsks } from "@agenteschat/client/lib/approvals-level";
-import { whenAt } from "@agenteschat/client/lib/format";
+import { nextLabel, upperFirst, whenAt } from "@agenteschat/client/lib/format";
 import { Button, Icon, Locked } from "@agenteschat/ui";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { ApprovalChange, useApprovalGlance, useOwnerName } from "@/components/ApprovalAsk";
-import { AheadLine, ApproveAlways } from "@/components/ApprovalItem";
+import { AheadLine, ApproveAlways, CancelAhead } from "@/components/ApprovalItem";
 import { WhenAsksLink } from "@/components/ApprovalsLevelDialog";
 import { EmailLetter } from "@/components/EmailLetter";
 import { useOrg } from "@/components/org-context";
@@ -59,7 +65,18 @@ export function ApprovalRead({
   const tt = t as unknown as (key: string, options?: Record<string, unknown>) => string;
   const name = agent?.name ?? t("channel.unknownAgent");
   const waits = approvalWaitsFor(approval, useOwnerName(approval, agent, members));
-  const ended = approval.decidedAt ?? (approval.status === "expired" ? approval.expiresAt : null);
+  const ahead = aheadPhase(approval);
+  // No one decided one that ran out: it expired at its deadline (one approved ahead, at its time).
+  const ended =
+    approval.decidedAt ??
+    (approval.status !== "expired" ? null : ahead === "lapsed" ? approval.runAt : approval.expiresAt);
+  // One approved ahead says when it runs or ran, or that it didn't in time, under how it ended.
+  const aheadNote =
+    ahead === "scheduled" && approval.runAt
+      ? t("approval.ahead.scheduled", { when: nextLabel(i18n.language, approval.runAt) })
+      : ahead === "ran" && approval.executedAt
+        ? t("approval.ahead.ran", { when: whenAt(t, i18n.language, approval.executedAt) })
+        : aheadEndLine(t, approval);
   return (
     <div className="rqp">
       <p className="ib-read__who">
@@ -141,12 +158,20 @@ export function ApprovalRead({
               )}
             </Locked>
           ) : (
-            <p className="rqp__note">{waits ? t("ask.waitingFor", { name: waits }) : t("approval.waitingAdmin")}</p>
+            // A line of its own: it starts as a sentence does ("Esperando João").
+            <p className="rqp__note">
+              {waits ? upperFirst(t("ask.waitingFor", { name: waits }), i18n.language) : t("approval.waitingAdmin")}
+            </p>
           )
         ) : (
           <p className="rqp__outcome">
             <span>{decisionOutcome(t, approval, me.user.id, (id) => members.get(id)?.name)}</span>
-            {waitsOn && <HeldLine approval={approval} waitsOn={waitsOn} />}
+            {waitsOn ? (
+              <HeldLine approval={approval} waitsOn={waitsOn} />
+            ) : (
+              aheadNote && <small className="rqp__outcome-note">{aheadNote}</small>
+            )}
+            {ahead === "scheduled" && approval.canCancel && <CancelAhead id={approval.id} />}
             {ended && <time>{whenAt(t, i18n.language, ended)}</time>}
           </p>
         )}
