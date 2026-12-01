@@ -21613,10 +21613,10 @@
       "offline": "Offline sinds {{time}}"
     },
     "ask": {
-      "banner": "{{name}} heeft je nodig: “{{ask}}” · {{time}}",
-      "banner_female": "{{name}} heeft je nodig: “{{ask}}” · {{time}}",
-      "bannerOther": "{{name}} vroeg {{person}}: “{{ask}}” · {{time}}",
-      "bannerOther_female": "{{name}} vroeg {{person}}: “{{ask}}” · {{time}}"
+      "banner": "{{name}} heeft je nodig: “{{ask}}”",
+      "banner_female": "{{name}} heeft je nodig: “{{ask}}”",
+      "bannerOther": "{{name}} vroeg {{person}}: “{{ask}}”",
+      "bannerOther_female": "{{name}} vroeg {{person}}: “{{ask}}”"
     },
     "state": {
       "opening": "Computer van {{name}} openen…",

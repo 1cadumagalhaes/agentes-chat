@@ -22731,8 +22731,8 @@
       "offline": "Не в сети с {{time}}"
     },
     "ask": {
-      "banner": "{{name}} просит вас: «{{ask}}» · {{time}}",
-      "bannerOther": "Вопрос от {{name}} для {{person}}: «{{ask}}» · {{time}}"
+      "banner": "{{name}} просит вас: «{{ask}}»",
+      "bannerOther": "Вопрос от {{name}} для {{person}}: «{{ask}}»"
     },
     "state": {
       "opening": "Открываем компьютер {{name}}…",

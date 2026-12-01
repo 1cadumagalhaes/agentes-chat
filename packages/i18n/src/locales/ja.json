@@ -20743,8 +20743,8 @@
       "offline": "{{time}}からオフライン"
     },
     "ask": {
-      "banner": "{{name}}があなたを待っています:「{{ask}}」 · {{time}}",
-      "bannerOther": "{{name}}が{{person}}に依頼しました:「{{ask}}」 · {{time}}"
+      "banner": "{{name}}があなたを待っています:「{{ask}}」",
+      "bannerOther": "{{name}}が{{person}}に依頼しました:「{{ask}}」"
     },
     "state": {
       "opening": "{{name}}のコンピューターを開いています…",

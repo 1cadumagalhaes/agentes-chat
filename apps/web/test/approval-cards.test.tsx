@@ -151,11 +151,11 @@ describe("The inbox: the request beside the list", () => {
     // The server's title was only the tool's name: the tool in words, and the comment it will publish under it.
     expect(title()).toBe("Comentar numa issue");
     expect(card().querySelector(".rq__wt small")?.textContent).toContain("Os testes passaram. Pode revisar?");
-    // Its foot holds the decision and how long is left, with no line of words among the buttons.
+    // Its foot holds the decision alone: no line of words among the buttons, nothing counting down (ADR 0273).
     const foot = card().querySelector(".rq__foot") as HTMLElement;
     expect(foot.querySelector(":scope > p")).toBeNull();
     expect([...foot.querySelectorAll(":scope > button")].map((b) => b.textContent)).toEqual(["Aprovar", "Agora não"]);
-    expect(foot.querySelector(".rq__end")?.textContent).toMatch(/para decidir$/);
+    expect(foot.querySelector(".rq__end")).toBeNull();
     await click(foot.querySelector('[data-approve="ap-merge"]') as HTMLElement);
     expect(state.calls.find((c) => c.method === "approvals.approve")?.args).toEqual([ORG_ID, "ap-merge", undefined]);
   });

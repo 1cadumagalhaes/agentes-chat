@@ -22810,10 +22810,10 @@
       "offline": "Offline od {{time}}"
     },
     "ask": {
-      "banner": "{{name}} potrzebuje ciebie: „{{ask}}” · {{time}}",
-      "banner_female": "{{name}} potrzebuje ciebie: „{{ask}}” · {{time}}",
-      "bannerOther": "{{name}} zapytał {{person}}: „{{ask}}” · {{time}}",
-      "bannerOther_female": "{{name}} zapytała {{person}}: „{{ask}}” · {{time}}"
+      "banner": "{{name}} potrzebuje ciebie: „{{ask}}”",
+      "banner_female": "{{name}} potrzebuje ciebie: „{{ask}}”",
+      "bannerOther": "{{name}} zapytał {{person}}: „{{ask}}”",
+      "bannerOther_female": "{{name}} zapytała {{person}}: „{{ask}}”"
     },
     "state": {
       "opening": "Otwieranie komputera agenta {{name}}…",

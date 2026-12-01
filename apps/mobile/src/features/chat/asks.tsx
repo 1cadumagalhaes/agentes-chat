@@ -14,7 +14,6 @@ import {
 import { agentProposalOf, proposalStatus } from "@agenteschat/client/lib/action-cards";
 import { questionWaitsOn } from "@agenteschat/client/lib/agent-questions";
 import { askKindWords } from "@agenteschat/client/lib/approval-words";
-import { timeLeft } from "@agenteschat/client/lib/format";
 import { can } from "@agenteschat/client/lib/permissions";
 import { secretLabel } from "@agenteschat/client/lib/secret-requests";
 import { LinearGradient } from "expo-linear-gradient";
@@ -43,7 +42,6 @@ import {
   EventPillAction,
   EventPillText,
   FADE_OUT,
-  Fuse,
   Icon,
   type IconName,
   InfoHint,
@@ -57,8 +55,8 @@ import { SparkCheck } from "@/ui/SparkCheck";
 import { approvalTitleText } from "../approvals/parts";
 import { useBubbleHead, useBubblePart } from "../shared/bubble-part";
 import { AgentFace } from "../shared/Face";
-import { useColors, useDirectory, useMeId, useNow, useOrgId } from "../shared/hooks";
-import { agentLook, fuseRemaining } from "../shared/logic";
+import { useColors, useDirectory, useMeId, useOrgId } from "../shared/hooks";
+import { agentLook } from "../shared/logic";
 import { ownsIn } from "../shared/owner";
 import { tapHaptic } from "../shared/parts";
 import {
@@ -84,8 +82,8 @@ import { WaitMark } from "./WaitMark";
 /**
  * A request in the conversation (an approval, a secret, a question, help in the agent's browser or on its
  * computer, a proposal) is one card for all: what it asks in a small label with its state, the agent's own
- * words, the thing it is about in a well (whole under "Ver …"), then a strip with when it expires and the
- * decision. Decided, it is one quiet line (`AskDone`). While one waits out of view, the line above the composer
+ * words, the thing it is about in a well (whole under "Ver …"), then the decision. Nothing counts down on it
+ * (ADR 0273). Decided, it is one quiet line (`AskDone`). While one waits out of view, the line above the composer
  * says so and takes the person to it. What waits and what shows is kept in `ask-store.ts`.
  */
 
@@ -450,8 +448,8 @@ export interface AskAnswer {
  * the agent's words (`lead`), what will happen drawn small edge to edge (`preview`: an email as it will go, the values
  * it runs with), and the thing it is about on its name line, edge to edge between hairlines (`well`: its mark alone,
  * its title, its details and, with `more`, "Ver …" opening the rest in the preview's place, or under the line with
- * no preview). `body` sits under it (a secret's field); `foot` holds the decision (`AskFoot`) and, at its end, the fuse
- * to `expiry` (`ExpiryLine`) while the person decides. In a conversation the card tells it where it is (`id`), for the
+ * no preview). `body` sits under it (a secret's field); `foot` holds the decision (`AskFoot`); no deadline is drawn on
+ * any request (ADR 0273). In a conversation the card tells it where it is (`id`), for the
  * line above the composer.
  *
  * An approval reads in another order (ADR 0273): what it is about first (`heading`: the service's mark on its plate,
@@ -479,7 +477,6 @@ export function AskCard({
   preview,
   body,
   see,
-  expiry,
   foot,
   answer,
   ended: over = false,
@@ -508,10 +505,8 @@ export function AskCard({
   body?: ReactNode;
   /** "See the whole request ›" over the decision: a screen of its own with the rest, never opened inside the card. */
   see?: { label: string; onPress: () => void } | null;
-  /** Its deadline (`ExpiryLine`), at the foot's end while the person decides. */
-  expiry?: ReactNode;
   foot?: ReactNode;
-  /** Decided: said in place of `foot` and `expiry`; `body` is then what stays to read. */
+  /** Decided: said in place of `foot`; `body` is then what stays to read. */
   answer?: AskAnswer | null | undefined;
   /** Decided with nothing to say at the foot (a card of several requests: each says how it ended). */
   ended?: boolean;
@@ -721,7 +716,6 @@ export function AskCard({
                 style={[styles.footSlot, heading ? [styles.edge, styles.footEdge, { borderTopColor: c.line }] : null]}
               >
                 {foot}
-                {waitsFor === "you" && expiry ? <View style={styles.expiryRow}>{expiry}</View> : null}
               </Animated.View>
             )}
             {bubbleHead ? (
@@ -812,38 +806,6 @@ export function AskButtons({ primary, secondary }: { primary: ReactNode; seconda
     <View style={styles.buttons}>
       <View style={[styles.primary, { flexBasis: 128 * scale }]}>{primary}</View>
       {secondary ? <View style={[styles.secondary, { flexBasis: 96 * scale }]}>{secondary}</View> : null}
-    </View>
-  );
-}
-
-/**
- * The amber fuse burning to the expiry and the time left ("23 h para decidir"; "expira em 23 h" read aloud), at the
- * card's foot; without a start, the time alone.
- */
-export function ExpiryLine({ createdAt, expiresAt }: { createdAt?: string | null; expiresAt: string }) {
-  const { t } = useTranslation();
-  const c = useColors();
-  const now = useNow(15_000);
-  const left = timeLeft(t, expiresAt, new Date(now));
-  return (
-    <View
-      style={styles.expiry}
-      accessible
-      accessibilityLabel={left ? t("approval.expiresDetail", { time: left }) : t("approval.expired")}
-    >
-      {createdAt ? (
-        <View style={styles.fuse}>
-          <Fuse color="amber" remaining={fuseRemaining(createdAt, expiresAt, now)} />
-        </View>
-      ) : null}
-      <Text
-        variant="footnote"
-        numberOfLines={1}
-        maxFontSizeMultiplier={CHROME_MAX_SCALE}
-        style={[styles.expiryText, { color: c.amber }]}
-      >
-        {left ? t("approvals.left", { time: left }) : t("approval.expired")}
-      </Text>
     </View>
   );
 }
@@ -1194,7 +1156,6 @@ const styles = StyleSheet.create({
   // Under the title, on its column (the mark and its gap), to the card's edge.
   lineDetail: { marginLeft: 30, marginTop: 1 },
   // The deadline under the decision, from the card's edge as everything in it: never floating at the other end.
-  expiryRow: { flexDirection: "row", marginTop: 10 },
   pressed: { opacity: 0.7 },
   flip: { transform: [{ rotate: "180deg" }] },
   exact: { gap: 10, paddingVertical: 12 },
@@ -1216,9 +1177,6 @@ const styles = StyleSheet.create({
   buttons: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
   primary: { flexGrow: 1.5, flexShrink: 1, minWidth: 0 },
   secondary: { flexGrow: 1, flexShrink: 1, minWidth: 0 },
-  expiry: { flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 0 },
-  fuse: { width: 36, height: 6 },
-  expiryText: { flexShrink: 1, fontWeight: "500", fontVariant: ["tabular-nums"] },
   // A decided request: its pill on the conversation itself, from where the message's text starts; the body sets its top.
   done: { alignSelf: "stretch" },
   // The breathing square centered in the pill's 14-point mark.

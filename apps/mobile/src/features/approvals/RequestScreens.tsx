@@ -5,15 +5,7 @@ import { upcomingAt, whenAt } from "@agenteschat/client/lib/format";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
-import {
-  EmptyState,
-  GroupedFooter,
-  GroupedHeader,
-  GroupedList,
-  GroupedRow,
-  SCREEN_X,
-  SkeletonList,
-} from "@/ui";
+import { EmptyState, GroupedFooter, GroupedHeader, GroupedList, GroupedRow, SCREEN_X, SkeletonList } from "@/ui";
 import { MessageText } from "../chat/MessageText";
 import { ApprovalTrail } from "../chat/ToolCalls";
 import { LoadFailed } from "../shared/FirstUse";
@@ -31,13 +23,7 @@ const SHORT_VALUE = 22;
  * A request's screen while it loads, isn't there any more or failed to load: the rows' shape, never a spinner; the
  * request itself once it's here (`children`).
  */
-function Loaded({
-  query,
-  children,
-}: {
-  query: ReturnType<typeof useApproval>;
-  children: (a: Approval) => ReactNode;
-}) {
+function Loaded({ query, children }: { query: ReturnType<typeof useApproval>; children: (a: Approval) => ReactNode }) {
   const { t } = useTranslation();
   const a = query.data;
   if (a) return <>{children(a)}</>;

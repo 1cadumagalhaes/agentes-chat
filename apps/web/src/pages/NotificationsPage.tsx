@@ -28,7 +28,7 @@ import { appCreatedLine } from "@agenteschat/client/lib/apps";
 import { computerOutageLine, isComputerOutage } from "@agenteschat/client/lib/computer-outage";
 import { deviceNoticeOf } from "@agenteschat/client/lib/devices";
 import { errorText, restrictionLine } from "@agenteschat/client/lib/errors";
-import { daysBetween, formatShortDate, formatTime, namesText, timeLeft } from "@agenteschat/client/lib/format";
+import { daysBetween, formatShortDate, formatTime, namesText } from "@agenteschat/client/lib/format";
 import { agentGrammar, isFeminineName } from "@agenteschat/client/lib/grammar";
 import { plainLine } from "@agenteschat/client/lib/markdown";
 import { mediaKindOf, mediaWord, messageMediaOf, textOrMedia } from "@agenteschat/client/lib/media";
@@ -120,8 +120,6 @@ const NARROW = "(max-width: 900px)";
 
 /** An agent stopped this long on my answer is late (the chip turns to attention). */
 const LATE_MS = 20 * 60_000;
-/** An approval this close to expiring is urgent. */
-const URGENT_MS = 3 * 3_600_000;
 /** The exit: slide out, then fold the space (approvals use the same timing). */
 const LEAVE_MS = 450;
 
@@ -668,8 +666,8 @@ function ItemFace({
 }
 
 /**
- * One item in the inbox's list: who, what they want in one line, what it is about under it, and when (how long is left
- * to decide, for an approval). No buttons: a click opens it beside the list, where it is answered.
+ * One item in the inbox's list: who, what they want in one line, what it is about under it, and when it came (never
+ * the time left to decide, ADR 0273). No buttons: a click opens it beside the list, where it is answered.
  */
 function InboxRow({
   n,
@@ -704,12 +702,6 @@ function InboxRow({
   const sub = n.waiting
     ? [words.where, waitingWords(t, n, dir)].filter(Boolean).join(" · ")
     : [words.where, words.lead, words.text].filter(Boolean).join(" · ");
-  // What waits with a deadline (a secret, a hand in the browser) says how long is left; an approval and anything else
-  // when it came.
-  // An approval shows when it was asked, never a countdown (ADR 0273).
-  const expires = n.waiting && n.kind !== "approval" ? n.latest.expiresAt : undefined;
-  const left = expires ? timeLeft(t, expires) : null;
-  const urgent = Boolean(expires && left && new Date(expires).getTime() - Date.now() <= URGENT_MS);
   return (
     <button
       type="button"
@@ -743,16 +735,15 @@ function InboxRow({
         </span>
         {sub && <span className="ib-row__sub">{plainLine(sub)}</span>}
       </span>
-      <span className={cx("ib-row__end", urgent && "is-urgent")}>
-        {left ?? whenText(t, i18n.language, n.updatedAt)}
-      </span>
+      {/* When it came, never the time left on a request (ADR 0273). */}
+      <span className="ib-row__end">{whenText(t, i18n.language, n.updatedAt)}</span>
     </button>
   );
 }
 
 /**
- * One inbox item as Não lidas lists it (ADR 0260): the inbox's face, headline and line, and when (or how long is
- * left); a click opens it (`onOpen`), where it is answered.
+ * One inbox item as Não lidas lists it (ADR 0260): the inbox's face, headline and line, and when it came; a click
+ * opens it (`onOpen`), where it is answered.
  */
 export function InboxItemRow({ n, onOpen }: { n: AppNotification; onOpen: (n: AppNotification) => void }) {
   const { t, i18n } = useTranslation();
@@ -764,9 +755,6 @@ export function InboxItemRow({ n, onOpen }: { n: AppNotification; onOpen: (n: Ap
   const sub = n.waiting
     ? [words.where, waitingWords(t, n, dir)].filter(Boolean).join(" · ")
     : [words.where, words.lead, words.text].filter(Boolean).join(" · ");
-  // An approval shows when it was asked, never a countdown (ADR 0273).
-  const expires = n.waiting && n.kind !== "approval" ? n.latest.expiresAt : undefined;
-  const left = expires ? timeLeft(t, expires) : null;
   return (
     <button type="button" className={cx("ib-row", n.readAt === null && "is-unread")} onClick={() => onOpen(n)}>
       <span className="ib-row__face">
@@ -778,7 +766,7 @@ export function InboxItemRow({ n, onOpen }: { n: AppNotification; onOpen: (n: Ap
         </span>
         {sub && <span className="ib-row__sub">{plainLine(sub)}</span>}
       </span>
-      <span className="ib-row__end">{left ?? whenText(t, i18n.language, n.updatedAt)}</span>
+      <span className="ib-row__end">{whenText(t, i18n.language, n.updatedAt)}</span>
     </button>
   );
 }

@@ -22207,10 +22207,10 @@
       "offline": "Offline da {{time}}"
     },
     "ask": {
-      "banner": "{{name}} ha bisogno di te: “{{ask}}” · {{time}}",
-      "banner_female": "{{name}} ha bisogno di te: “{{ask}}” · {{time}}",
-      "bannerOther": "{{name}} ha chiesto a {{person}}: “{{ask}}” · {{time}}",
-      "bannerOther_female": "{{name}} ha chiesto a {{person}}: “{{ask}}” · {{time}}"
+      "banner": "{{name}} ha bisogno di te: “{{ask}}”",
+      "banner_female": "{{name}} ha bisogno di te: “{{ask}}”",
+      "bannerOther": "{{name}} ha chiesto a {{person}}: “{{ask}}”",
+      "bannerOther_female": "{{name}} ha chiesto a {{person}}: “{{ask}}”"
     },
     "state": {
       "opening": "Apertura del computer di {{name}}…",

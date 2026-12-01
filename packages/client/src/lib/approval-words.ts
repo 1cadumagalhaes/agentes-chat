@@ -113,7 +113,8 @@ function githubObjectTitle(t: TFunction, own: string, p: Record<string, unknown>
   }
   if ((own === "add_issue_comment" || own === "create_issue_comment") && number)
     return tt("approval.titles.github.comment", { number });
-  if (own === "create_issue" && say(p.title)) return tt("approval.titles.github.createIssue", { title: quoted(p.title) });
+  if (own === "create_issue" && say(p.title))
+    return tt("approval.titles.github.createIssue", { title: quoted(p.title) });
   if (own === "create_pull_request" && say(p.title))
     return tt("approval.titles.github.createPull", { title: quoted(p.title) });
   return null;

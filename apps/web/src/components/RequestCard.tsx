@@ -4,7 +4,6 @@ import {
   cx,
   EventPill,
   EventPillMore,
-  ExpiryFuse,
   Icon,
   type IconName,
   InfoHint,
@@ -263,7 +262,7 @@ export function RequestCard({
   body?: ReactNode;
   /** The footer's decision, primary first. Without it (and without `end`) the card has no footer. */
   actions?: ReactNode;
-  /** The footer's right end: the fuse and its time left. */
+  /** The footer's right end, after the decision (a question's Skip). Nothing counts down there (ADR 0273). */
   end?: ReactNode;
   /** A quiet link on its own line under the footer's decision ("Mudar quando perguntar"). */
   under?: ReactNode;
@@ -365,9 +364,7 @@ export function RequestCard({
           </span>
         </div>
       )}
-      {lead != null && lead !== "" && (
-        <p className={heading ? "rq__why" : "rq__lead"}>{inlineWords(lead, "rq")}</p>
-      )}
+      {lead != null && lead !== "" && <p className={heading ? "rq__why" : "rq__lead"}>{inlineWords(lead, "rq")}</p>}
       {warning && (
         <p className="rq__warning" data-tone={warning.tone}>
           <Icon name={warning.icon} size={14} />
@@ -724,16 +721,6 @@ export function WaitMark({ still = false }: { still?: boolean }) {
     <span className={still ? "rq-wait rq-wait--still" : "rq-wait"} aria-hidden="true">
       <span />
     </span>
-  );
-}
-
-/** The footer's right end: the fuse burning down to the expiry, and its words. */
-export function RequestFuse({ left, agent, text }: { left: number; agent: Agent | undefined; text: ReactNode }) {
-  return (
-    <>
-      <ExpiryFuse left={left} color={colorOf(agent)} />
-      {text}
-    </>
   );
 }
 

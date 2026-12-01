@@ -16,7 +16,7 @@ import { approvalOriginWords } from "@agenteschat/client/lib/approval-origin";
 import { approvalDoing, approvalTitle } from "@agenteschat/client/lib/approval-words";
 import { computerOutageLine, isComputerOutage } from "@agenteschat/client/lib/computer-outage";
 import { errorText, restrictionLine } from "@agenteschat/client/lib/errors";
-import { dateFormat, timeLeft, upperFirst } from "@agenteschat/client/lib/format";
+import { dateFormat, upperFirst } from "@agenteschat/client/lib/format";
 import { mediaWord } from "@agenteschat/client/lib/media";
 import { latestText } from "@agenteschat/client/lib/message-body";
 import { canClearAll, teamWatchOf } from "@agenteschat/client/lib/notifications";
@@ -67,7 +67,7 @@ import { chooseAction } from "../settings/parts";
 import { AdminAskAdd } from "../shared/AdminAsk";
 import { AgentFace, Face } from "../shared/Face";
 import { LoadFailed } from "../shared/FirstUse";
-import { useColors, useDirectory, useNow, useOrgId, usePullRefresh, useWhen } from "../shared/hooks";
+import { useColors, useDirectory, useOrgId, usePullRefresh, useWhen } from "../shared/hooks";
 import { Tile } from "../shared/parts";
 import { useWaitingApprovals } from "../shared/queries";
 import { RetryLine, TeamSkyEmpty } from "../shared/TeamSkyEmpty";
@@ -297,21 +297,17 @@ const FILTER_ICON: Record<ActivityFilter, { icon: IconName; sf: HeaderMenuItem["
   done: { icon: "archive", sf: "archivebox" },
 };
 
-/** A request this close to expiring is urgent: its time left takes the waiting color. */
-const URGENT_MS = 3 * 3_600_000;
-
 /**
- * One thing waiting on you, as a row of the list (no card, no buttons): who asks, how long is left to decide (or
- * when it came), and what it is about in up to two lines. An approval says what the agent wants to do and when it
- * asked: nothing counts down on it (ADR 0273). A request and a question open on a screen of their own, where they are
- * answered; anything else opens where it happened.
+ * One thing waiting on you, as a row of the list (no card, no buttons): who asks, when it came, and what it is about
+ * in up to two lines. An approval says what the agent wants to do and when it asked. Nothing counts down on a request
+ * (ADR 0273). A request and a question open on a screen of their own, where they are answered; anything else opens
+ * where it happened.
  */
 function WaitingRow({ item: n, divider }: { item: AppNotification; divider: boolean }) {
   const { t, i18n } = useTranslation();
   const orgId = useOrgId();
   const dir = useDirectory();
   const when = useWhen();
-  const now = useNow();
   const c = useColors();
   const act = useNotificationAction(orgId);
   const card = waitingCardOf(n);
@@ -353,10 +349,8 @@ function WaitingRow({ item: n, divider }: { item: AppNotification; divider: bool
   // No screen of its own in the app (the workspace's billing hold): its page on the web, so a tap is never a dead end.
   const web = href ? null : notificationWebPath(n, orgId);
   const warm = useWarm();
-  // An approval shows when it was asked, never the time left.
-  const left = card.kind !== "approval" && card.expiresAt ? timeLeft(t, card.expiresAt, new Date(now)) : null;
+  // When it was asked (an approval: when the agent asked), never the time left.
   const asked = card.kind === "approval" ? (request?.createdAt ?? n.createdAt) : n.updatedAt;
-  const urgent = Boolean(left && card.expiresAt && new Date(card.expiresAt).getTime() - now <= URGENT_MS);
   const unread = n.readAt === null;
   const sub = [title, placeOf(n)].filter(Boolean).join(" · ");
   const open = () => {
@@ -384,12 +378,11 @@ function WaitingRow({ item: n, divider }: { item: AppNotification; divider: bool
         onPress={href || web ? open : undefined}
         onTouchStart={href ? () => warm(href) : undefined}
         accessibilityRole="button"
-        accessibilityLabel={[wants?.whole ?? name, wants ? placeOf(n) : sub, left].filter(Boolean).join(", ")}
+        accessibilityLabel={[wants?.whole ?? name, wants ? placeOf(n) : sub].filter(Boolean).join(", ")}
         unread={unread}
         leading={leading}
         title={wants?.title || name || title}
-        time={left ?? when.short(asked)}
-        timeWaiting={urgent}
+        time={when.short(asked)}
         sub={name ? sub || null : placeOf(n) || null}
       />
       {/* A person asks for more (ADR 0141): raised or refused right here, under the row. */}

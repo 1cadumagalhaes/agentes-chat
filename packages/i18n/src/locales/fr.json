@@ -22193,10 +22193,10 @@
       "offline": "Hors ligne depuis {{time}}"
     },
     "ask": {
-      "banner": "{{name}} a besoin de vous : « {{ask}} » · {{time}}",
-      "banner_female": "{{name}} a besoin de vous : « {{ask}} » · {{time}}",
-      "bannerOther": "{{name}} a demandé à {{person}} : « {{ask}} » · {{time}}",
-      "bannerOther_female": "{{name}} a demandé à {{person}} : « {{ask}} » · {{time}}"
+      "banner": "{{name}} a besoin de vous : « {{ask}} »",
+      "banner_female": "{{name}} a besoin de vous : « {{ask}} »",
+      "bannerOther": "{{name}} a demandé à {{person}} : « {{ask}} »",
+      "bannerOther_female": "{{name}} a demandé à {{person}} : « {{ask}} »"
     },
     "state": {
       "opening": "Ouverture de l'ordinateur de {{name}}…",

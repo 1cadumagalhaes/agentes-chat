@@ -5947,7 +5947,6 @@ export const ptBR = {
     refusedByYou: "Recusado por você · {{when}}",
     expiresIn: "Expira em {{time}}",
     expired: "Expirou",
-    expiresDetail: "expira em {{time}}",
     /** The request card (ADR 0273): what will change, the one warning, and where the rest of it is. */
     change: {
       description: "Novo texto da descrição",
@@ -6407,7 +6406,6 @@ export const ptBR = {
     technical: "Detalhes técnicos",
     summary_one: "{{count}} pedido esperando você",
     summary_other: "{{count}} pedidos esperando você",
-    urgent: "o mais urgente expira em {{time}}",
     nothing: "Nada esperando você agora.",
     search: "Buscar pedidos",
     filters: "Filtro",
@@ -6430,8 +6428,6 @@ export const ptBR = {
       draft: "quer salvar um rascunho de e-mail",
       other: "pede aprovação",
     },
-    left: "{{time}} para decidir",
-    leftUrgent: "expira em {{time}}",
     trait: {
       production: "Produção",
       irreversible: "Não dá para desfazer",
@@ -6547,7 +6543,7 @@ export const ptBR = {
         readsOnly: "Só lê",
       },
       undo: "Desfazer",
-      deadline: "Prazo",
+      deadline: "Vale até",
       decides: "Quem decide",
       /** A request of an agent a role answers for (ADR 0085, addendum of 2026-11-21): the first decision counts. */
       decidesRole: "Qualquer pessoa de {{role}}",
@@ -21477,7 +21473,6 @@ export const ptBR = {
     card: {
       group: "Pedido de ajuda do {{name}} no navegador",
       group_female: "Pedido de ajuda da {{name}} no navegador",
-      left: "{{time}} restantes",
       where: "No navegador do {{name}}",
       where_female: "No navegador da {{name}}",
       open: "Abrir",
@@ -22438,10 +22433,10 @@ export const ptBR = {
       offline: "Offline desde {{time}}",
     },
     ask: {
-      banner: "O {{name}} precisa de você: “{{ask}}” · {{time}}",
-      banner_female: "A {{name}} precisa de você: “{{ask}}” · {{time}}",
-      bannerOther: "O {{name}} pediu para {{person}}: “{{ask}}” · {{time}}",
-      bannerOther_female: "A {{name}} pediu para {{person}}: “{{ask}}” · {{time}}",
+      banner: "O {{name}} precisa de você: “{{ask}}”",
+      banner_female: "A {{name}} precisa de você: “{{ask}}”",
+      bannerOther: "O {{name}} pediu para {{person}}: “{{ask}}”",
+      bannerOther_female: "A {{name}} pediu para {{person}}: “{{ask}}”",
     },
     state: {
       opening: "Abrindo o computador do {{name}}…",

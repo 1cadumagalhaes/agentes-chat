@@ -1,4 +1,11 @@
-import { type Agent, type Approval, type Member, useApprovals, useApprovalsDeciding, useChannels } from "@agenteschat/client";
+import {
+  type Agent,
+  type Approval,
+  type Member,
+  useApprovals,
+  useApprovalsDeciding,
+  useChannels,
+} from "@agenteschat/client";
 import { approvalLine } from "@agenteschat/client/lib/approval-card";
 import { approvalOriginShort, approvalWords } from "@agenteschat/client/lib/approval-origin";
 import { approvalWaitsFor, decisionOutcome, requesterDecidesLine } from "@agenteschat/client/lib/approval-words";
@@ -13,8 +20,8 @@ import { WhenAsksLink } from "@/components/ApprovalsLevelDialog";
 import { EmailLetter } from "@/components/EmailLetter";
 import { useOrg } from "@/components/org-context";
 import { RequestMore, useExpired } from "@/components/RequestCard";
-import { inlineWords } from "@/lib/markdown";
 import { TYPED_VALUES } from "@/i18n";
+import { inlineWords } from "@/lib/markdown";
 import { ApproveButton, ConnectorMark, ExactAction, HeldLine, prLink, RefuseBox } from "@/pages/ApprovalsPage";
 import "./request-card.css";
 

@@ -22051,8 +22051,8 @@
       "offline": "Desconectada desde {{time}}"
     },
     "ask": {
-      "banner": "{{name}} te necesita: “{{ask}}” · {{time}}",
-      "bannerOther": "{{name}} le preguntó a {{person}}: “{{ask}}” · {{time}}"
+      "banner": "{{name}} te necesita: “{{ask}}”",
+      "bannerOther": "{{name}} le preguntó a {{person}}: “{{ask}}”"
     },
     "state": {
       "opening": "Abriendo la computadora de {{name}}…",

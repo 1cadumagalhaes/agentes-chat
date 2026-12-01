@@ -138,8 +138,6 @@ export const featureKeysPtBR = {
     cancelAheadText: "Ela não roda na hora marcada. Para fazer depois, aprove de novo quando o agente pedir.",
     asksIn: "pede sua aprovação · #{{channel}}",
     asksYou: "pede sua aprovação",
-    expiresIn_one: "expira em {{count}} min",
-    expiresIn_other: "expira em {{count}} min",
     refuse: "Recusar",
     approve: "Aprovar",
     hold: "Segure para aprovar",

@@ -618,12 +618,6 @@ html:not([data-pointer]) .rq__choice:focus-visible {
   color: var(--faint);
   white-space: nowrap;
 }
-/* The fuse in line here, not along a card's edge. */
-.rq__end .ac-expiry-fuse {
-  position: static;
-  width: 72px;
-  height: 4px;
-}
 
 /*
  * A decided request (RequestDone): no card, one event pill (`EventPill`). A pixel mark, words that wrap, its time, and

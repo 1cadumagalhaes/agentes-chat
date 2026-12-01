@@ -86,7 +86,9 @@ export function useApprovalGlance(approval: Approval) {
   const found = approvalWarning(approval);
   const warning = found
     ? {
-        text: tt(`approval.warning.${found.warning === "leaves" && isPersonal(org) ? "leavesPersonal" : found.warning}`),
+        text: tt(
+          `approval.warning.${found.warning === "leaves" && isPersonal(org) ? "leavesPersonal" : found.warning}`,
+        ),
         icon: WARNING_ICON[found.warning],
         tone: found.tone,
       }

@@ -551,8 +551,8 @@ describe("several requests on one card", () => {
     const en = await translator("en");
     expect(pt("approval.all.approve")).toBe("Aprovar tudo");
     expect(en("approval.all.approve")).toBe("Approve all");
-    expect(pt("approval.all.refuse")).toBe("Agora não para todos");
-    expect(en("approval.all.refuse")).toBe("Not now for all");
+    expect(pt("approval.all.refuse")).toBe("Recusar todos");
+    expect(en("approval.all.refuse")).toBe("Refuse all");
     expect(pt("approval.askMany", { count: 4 })).toBe("Preciso do seu ok para seguir com estes 4:");
     expect(en("approval.askMany", { count: 4 })).toBe("I need your OK for these 4 to go on:");
     expect(pt("approval.all.partial", { mine: 3, count: 4, who: "Bia" })).toBe(

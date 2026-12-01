@@ -56,9 +56,10 @@ describe("the phone's request, read in the order it is decided (ADR 0273)", () =
       action: "Wants to merge PR #42",
       whole: "Ada wants to merge PR #42",
     });
-    // An approval's row shows when it was asked, never the time left; other requests keep their deadline.
+    // A row shows when it was asked, never the time left, an approval or any other request.
     const row = fn(read("activity/ActivityScreen.tsx"), "WaitingRow");
-    expect(row).toContain('card.kind !== "approval" && card.expiresAt ? timeLeft(');
+    expect(row).not.toContain("timeLeft(");
+    expect(row).toContain("time={when.short(asked)}");
     expect(row).toContain('card.kind === "approval" ? (request?.createdAt ?? n.createdAt) : n.updatedAt');
     expect(row).toContain("approvalDoingLine(t, name, approvalDoing(t, request, i18n.language), i18n.language)");
   });

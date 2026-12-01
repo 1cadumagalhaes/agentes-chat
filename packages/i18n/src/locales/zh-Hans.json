@@ -20915,10 +20915,10 @@
       "offline": "自 {{time}} 起离线"
     },
     "ask": {
-      "banner": "{{name}} 需要你：“{{ask}}” · {{time}}",
-      "banner_female": "{{name}} 需要你：“{{ask}}” · {{time}}",
-      "bannerOther": "{{name}} 询问了 {{person}}：“{{ask}}” · {{time}}",
-      "bannerOther_female": "{{name}} 询问了 {{person}}：“{{ask}}” · {{time}}"
+      "banner": "{{name}} 需要你：“{{ask}}”",
+      "banner_female": "{{name}} 需要你：“{{ask}}”",
+      "bannerOther": "{{name}} 询问了 {{person}}：“{{ask}}”",
+      "bannerOther_female": "{{name}} 询问了 {{person}}：“{{ask}}”"
     },
     "state": {
       "opening": "正在打开 {{name}} 的电脑…",

@@ -134,8 +134,6 @@ export const featureKeysEn = {
     cancelAheadText: "It won't run at its time. To do it later, approve it again when the agent asks.",
     asksIn: "asks for your approval · #{{channel}}",
     asksYou: "asks for your approval",
-    expiresIn_one: "expires in {{count}} min",
-    expiresIn_other: "expires in {{count}} min",
     refuse: "Decline",
     approve: "Approve",
     hold: "Hold to approve",

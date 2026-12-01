@@ -21445,8 +21445,8 @@
       "offline": "Offline seit {{time}}"
     },
     "ask": {
-      "banner": "{{name}} braucht dich: „{{ask}}“ · {{time}}",
-      "bannerOther": "{{name}} hat {{person}} gefragt: „{{ask}}“ · {{time}}"
+      "banner": "{{name}} braucht dich: „{{ask}}“",
+      "bannerOther": "{{name}} hat {{person}} gefragt: „{{ask}}“"
     },
     "state": {
       "opening": "Computer von {{name}} wird geöffnet…",

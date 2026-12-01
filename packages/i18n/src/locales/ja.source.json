@@ -52492,10 +52492,10 @@
     "value": "Offline since {{time}}"
   },
   "agentComputer.ask.banner": {
-    "value": "{{name}} needs you: “{{ask}}” · {{time}}"
+    "value": "{{name}} needs you: “{{ask}}”"
   },
   "agentComputer.ask.bannerOther": {
-    "value": "{{name}} asked {{person}}: “{{ask}}” · {{time}}"
+    "value": "{{name}} asked {{person}}: “{{ask}}”"
   },
   "agentComputer.state.opening": {
     "value": "Opening {{name}}'s computer…"

@@ -20735,8 +20735,8 @@
       "offline": "{{time}}부터 오프라인"
     },
     "ask": {
-      "banner": "{{name}}이(가) 확인을 기다려요: “{{ask}}” · {{time}}",
-      "bannerOther": "{{name}}이(가) {{person}}님에게 물었어요: “{{ask}}” · {{time}}"
+      "banner": "{{name}}이(가) 확인을 기다려요: “{{ask}}”",
+      "bannerOther": "{{name}}이(가) {{person}}님에게 물었어요: “{{ask}}”"
     },
     "state": {
       "opening": "{{name}}의 컴퓨터를 여는 중…",
