@@ -23,6 +23,7 @@ import { createBetterAuthClient } from "./auth/better-auth";
 import { copyPillAddresses } from "./chat/link-pill-copy";
 import { ErrorScreen } from "./components/ErrorScreen";
 import { onUnknownHost, showUnknownHost } from "./components/UnknownHost";
+import { overlayEntries } from "./hooks/useBackCloses";
 import { withComposerDraftsSignOut } from "./hooks/useComposerDraft";
 import { brandTabTitle, loadI18n, savedLocale, translateTabTitle } from "./i18n";
 import { accountInLink, followAccountChanges, takeAccountMove, watchAccount, withoutAccount } from "./lib/accounts";
@@ -179,6 +180,8 @@ window.addEventListener("pagehide", () => void snapshot.flush());
 const SNAPSHOT_WAIT_MS = 300;
 
 const pageScroll = pageScrollReset();
+// Before the router: its history listens for popstate after this.
+overlayEntries();
 const router = createRouter({
   routeTree,
   context: { queryClient, api },
