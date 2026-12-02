@@ -325,6 +325,13 @@ export const NOTIFICATION_KINDS = [
    * nothing of that cause is wrong.
    */
   "team_watch",
+  /**
+   * The person's account signed in on another device with a sign-in a signed-in one of theirs made ("Open on another
+   * device": the phone's QR code, the link or the typed code): them alone, in the workspace that device had open (else
+   * their first), one row per new session. `latest.reason` `link` or `code`, `latest.browser` the browser's family
+   * (`chrome 142`, `app` for the phone app), `latest.os` its system and `latest.ip` its address. Inbox only.
+   */
+  "new_sign_in",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -442,6 +449,8 @@ export interface NotificationLatest {
   /** `device.join_request`: the computer's system (`darwin`, `windows`, `linux`), address and rough place. */
   os?: string;
   ip?: string;
+  /** `new_sign_in`: the browser's family and major version (`chrome 142`), or `app` for the phone app. */
+  browser?: string;
   location?: string;
   /** `app_created`: how many of each kind (`agent`, `routine`, `skill`, `memory`, `channel`), summed as rows merge. */
   created?: Record<string, number>;

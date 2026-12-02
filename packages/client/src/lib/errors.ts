@@ -1068,6 +1068,22 @@ export function passwordTriesText(t: TFunction, refusal: { code?: string | null;
   return t("auth.passwordTries", { count: Math.max(1, Math.ceil((refusal.retryIn ?? 15 * 60) / 60)) });
 }
 
+/** A typed sign-in code past its tries (apps/server auth.ts `TOO_MANY_CODE_TRIES`). */
+export const TOO_MANY_CODE_TRIES = "TOO_MANY_CODE_TRIES";
+/** A sign-in code that expired, was used or never existed (apps/server auth.ts `SIGN_IN_CODE_INVALID`). */
+export const SIGN_IN_CODE_INVALID = "SIGN_IN_CODE_INVALID";
+
+/** A typed sign-in code refused ("Have a code?"): what happened and the one way on. */
+export function signInCodeErrorText(
+  t: TFunction,
+  refusal: { status: number; code?: string; message: string; retryIn?: number } & RestrictionFacts,
+): string {
+  if (refusal.code === TOO_MANY_CODE_TRIES)
+    return t("auth.code.tries", { count: Math.max(1, Math.ceil((refusal.retryIn ?? 15 * 60) / 60)) });
+  if (refusal.code === SIGN_IN_CODE_INVALID || refusal.status === 401) return t("auth.code.invalid");
+  return authErrorText(t, refusal);
+}
+
 /**
  * A sign-in, sign-up or reset Better Auth refused (`{ status, code, message }`, a block's kind on agentes.chat Cloud)
  * in the person's words: too many tries, a blocked account and the bot check by their codes, no answer (status 0, or

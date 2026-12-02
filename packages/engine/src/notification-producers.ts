@@ -2,6 +2,7 @@ import { and, asc, eq, inArray, isNotNull, isNull, rowsOf, schema, sql } from "@
 import { appLocale } from "@agenteschat/i18n/locale";
 import type { PlanModel } from "@agenteschat/providers/plans";
 import { approvalCardThreads, approvalOriginOf, notifiedIds } from "./approvals";
+import { recordAudit } from "./audit";
 import { agentManagerIds, agentOwnerIds, OWNER_COLUMNS } from "./audience";
 import { accountablePerson, runAuthorityById } from "./authority";
 import { autonomyNoteFor, proposalCardOf } from "./brakes";
@@ -1839,5 +1840,58 @@ export async function notifyAppCreated(
     groupKey: `app_created:${input.grantId}`,
     source: input.kind === "agent" ? { agentId: input.id } : input.kind === "routine" ? { routineId: input.id } : {},
     latest: { title: input.app, created: { [input.kind]: 1 } },
+  });
+}
+
+/**
+ * A sign-in one of the person's signed-in devices handed to another ("Open on another device": the phone's QR code,
+ * the link or the typed code, `auth.ts`): an audit entry in each of their workspaces, never the token or code, and an
+ * inbox row for them in the workspace the giving device had open (else their first), so a sign-in they didn't make
+ * shows. Nothing for an account in no workspace.
+ */
+export async function recordNewSignIn(
+  deps: NotificationDeps,
+  input: {
+    userId: string;
+    /** The new session: one inbox row each. */
+    sessionId: string;
+    /** The workspace the device that made it had open. */
+    orgId: string | null;
+    via: "link" | "code";
+    browser: string | null;
+    os: string | null;
+    ip: string | null;
+  },
+) {
+  const memberships = await deps.db
+    .select({ orgId: schema.organizationMembers.orgId })
+    .from(schema.organizationMembers)
+    .where(eq(schema.organizationMembers.userId, input.userId))
+    .orderBy(asc(schema.organizationMembers.createdAt));
+  if (memberships.length === 0) return;
+  const details = { via: input.via, browser: input.browser, os: input.os, ip: input.ip, sessionId: input.sessionId };
+  for (const { orgId } of memberships) {
+    await recordAudit(deps.db, {
+      orgId,
+      actor: { type: "person", id: input.userId },
+      action: "auth.signed_in_other_device",
+      target: { type: "user", id: input.userId },
+      details,
+    });
+  }
+  const orgId = memberships.some((m) => m.orgId === input.orgId) ? input.orgId : memberships[0]?.orgId;
+  if (!orgId) return;
+  await notify(deps, {
+    orgId,
+    userIds: [input.userId],
+    kind: "new_sign_in",
+    groupKey: `new_sign_in:${input.sessionId}`,
+    source: {},
+    latest: {
+      reason: input.via,
+      browser: input.browser ?? undefined,
+      os: input.os ?? undefined,
+      ip: input.ip ?? undefined,
+    },
   });
 }
