@@ -1356,6 +1356,11 @@
       "renamed": "Devient @{{handle}} : @{{wanted}} existe déjà ici.",
       "joins": "Les agents rejoignent le canal #{{name}} existant.",
       "updates": "Modifié dans l'autre app depuis le dernier import : la version d'ici laisse place à la nouvelle.",
+      "asks": {
+        "always": "Demande avant chaque changement, comme là-bas.",
+        "never": "Ne demande jamais, comme là-bas, où il avait un accès total.",
+        "dropped": "Il avait un accès total là-bas. Ici, il demande comme l'espace de travail : seule une personne qui gère les agents peut faire qu'un agent ne demande jamais."
+      },
       "trimmed": "Raccourci pour tenir : {{fields}}.",
       "fields": {
         "name": "nom",
@@ -1396,7 +1401,13 @@
         "path_other": "{{who}} citent {{label}} dans leurs instructions, mais cela n'est pas venu avec l'import : les agents ne peuvent donc pas l'ouvrir. Mettez ces fichiers dans le Drive ou retirez ce chemin des instructions.",
         "webhook_one": "La routine {{label}}, de {{who}}, reçoit une nouvelle adresse ici : changez-la sur le site ou dans l'app qui appelait l'ancienne.",
         "webhook_many": "La routine {{label}}, de {{who}}, reçoit une nouvelle adresse ici : changez-la sur le site ou dans l'app qui appelait l'ancienne.",
-        "webhook_other": "La routine {{label}}, de {{who}}, reçoit une nouvelle adresse ici : changez-la sur le site ou dans l'app qui appelait l'ancienne."
+        "webhook_other": "La routine {{label}}, de {{who}}, reçoit une nouvelle adresse ici : changez-la sur le site ou dans l'app qui appelait l'ancienne.",
+        "computer_one": "{{who}} utilise le serveur MCP {{label}} sur son ordinateur. Ajoutez-le sur l'ordinateur de l'agent ici, puis laissez l'agent l'utiliser.",
+        "computer_many": "{{who}} utilisent le serveur MCP {{label}} sur leurs ordinateurs. Ajoutez-le sur les ordinateurs des agents ici, puis laissez-les l'utiliser.",
+        "computer_other": "{{who}} utilisent le serveur MCP {{label}} sur leurs ordinateurs. Ajoutez-le sur les ordinateurs des agents ici, puis laissez-les l'utiliser.",
+        "computerFolder_one": "{{who}} travaillait dans le dossier {{label}}. Pour y travailler à nouveau, donnez à l'agent l'accès à ce dossier sur son ordinateur.",
+        "computerFolder_many": "{{who}} travaillaient dans le dossier {{label}}. Pour y travailler à nouveau, donnez aux agents l'accès à ce dossier sur leurs ordinateurs.",
+        "computerFolder_other": "{{who}} travaillaient dans le dossier {{label}}. Pour y travailler à nouveau, donnez aux agents l'accès à ce dossier sur leurs ordinateurs."
       },
       "say": {
         "intro": "Voici le workflow « {{title}} », importé depuis {{app}}.",
@@ -1519,7 +1530,8 @@
         "model": "Choisir un modèle",
         "file": "Ouvrir le Drive",
         "path": "Ouvrir le Drive",
-        "webhook": "Ouvrir les routines"
+        "webhook": "Ouvrir les routines",
+        "computer": "Ouvrir les ordinateurs"
       },
       "linkSkipped_one": "{{count}} fichier au-delà de la limite du lien",
       "linkSkipped_many": "{{count}} fichiers au-delà de la limite du lien",

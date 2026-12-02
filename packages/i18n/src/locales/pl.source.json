@@ -3213,6 +3213,15 @@
   "onboarding.import.updates": {
     "value": "Changed in the other app since the last import: the version here makes way for the new one."
   },
+  "onboarding.import.asks.always": {
+    "value": "Asks before every change, as it did there."
+  },
+  "onboarding.import.asks.never": {
+    "value": "Never asks, as it ran with full access there."
+  },
+  "onboarding.import.asks.dropped": {
+    "value": "Ran with full access there. Here it asks as the workspace does: only someone who manages agents can make it never ask."
+  },
   "onboarding.import.trimmed": {
     "value": "Cut to fit: {{fields}}."
   },
@@ -3304,6 +3313,18 @@
     "value": {
       "one": "The routine {{label}}, of {{who}}, gets a new address here: change it in the site or app that called the old one.",
       "other": "The routine {{label}}, of {{who}}, gets a new address here: change it in the site or app that called the old one."
+    }
+  },
+  "onboarding.import.need.computer": {
+    "value": {
+      "one": "{{who}} uses the MCP server {{label}} on its computer. Add it on the agent's computer here, then let the agent use it.",
+      "other": "{{who}} use the MCP server {{label}} on their computers. Add it on the agents' computers here, then let them use it."
+    }
+  },
+  "onboarding.import.need.computerFolder": {
+    "value": {
+      "one": "{{who}} worked in the folder {{label}}. To work there again, give the agent access to it on its computer.",
+      "other": "{{who}} worked in the folder {{label}}. To work there again, give the agents access to it on their computers."
     }
   },
   "onboarding.import.say.intro": {
@@ -3599,6 +3620,9 @@
   },
   "onboarding.import.needDo.webhook": {
     "value": "Open routines"
+  },
+  "onboarding.import.needDo.computer": {
+    "value": "Open computers"
   },
   "onboarding.import.linkSkipped": {
     "value": {

@@ -1319,6 +1319,11 @@
       "renamed": "Wird zu @{{handle}}: @{{wanted}} gibt es hier schon.",
       "joins": "Die Agenten treten dem bestehenden #{{name}} bei.",
       "updates": "Seit dem letzten Import in der anderen App geändert: Die Version hier macht Platz für die neue.",
+      "asks": {
+        "always": "Fragt vor jeder Änderung, wie dort.",
+        "never": "Fragt nie, wie dort, wo er vollen Zugriff hatte.",
+        "dropped": "Hatte dort vollen Zugriff. Hier fragt er wie der Workspace: Nur wer Agenten verwaltet, kann einen Agenten nie fragen lassen."
+      },
       "trimmed": "Gekürzt, damit es passt: {{fields}}.",
       "fields": {
         "name": "Name",
@@ -1352,7 +1357,11 @@
         "path_one": "{{who}} verweist in den Anweisungen auf {{label}}, aber das kam nicht mit dem Import, deshalb kann der Agent es nicht öffnen. Lege diese Dateien in den Drive oder nimm den Pfad aus den Anweisungen.",
         "path_other": "{{who}} verweisen in ihren Anweisungen auf {{label}}, aber das kam nicht mit dem Import, deshalb können die Agenten es nicht öffnen. Lege diese Dateien in den Drive oder nimm den Pfad aus den Anweisungen.",
         "webhook_one": "Die Routine {{label}} von {{who}} bekommt hier eine neue Adresse: Ändere sie auf der Website oder in der App, die die alte aufgerufen hat.",
-        "webhook_other": "Die Routine {{label}} von {{who}} bekommt hier eine neue Adresse: Ändere sie auf der Website oder in der App, die die alte aufgerufen hat."
+        "webhook_other": "Die Routine {{label}} von {{who}} bekommt hier eine neue Adresse: Ändere sie auf der Website oder in der App, die die alte aufgerufen hat.",
+        "computer_one": "{{who}} nutzt den MCP-Server {{label}} auf seinem Computer. Füge ihn hier auf dem Computer des Agenten hinzu und lass den Agenten ihn nutzen.",
+        "computer_other": "{{who}} nutzen den MCP-Server {{label}} auf ihren Computern. Füge ihn hier auf den Computern der Agenten hinzu und lass sie ihn nutzen.",
+        "computerFolder_one": "{{who}} hat im Ordner {{label}} gearbeitet. Damit er dort wieder arbeiten kann, gib dem Agenten auf seinem Computer Zugriff darauf.",
+        "computerFolder_other": "{{who}} haben im Ordner {{label}} gearbeitet. Damit sie dort wieder arbeiten können, gib den Agenten auf ihren Computern Zugriff darauf."
       },
       "say": {
         "intro": "Das ist der Workflow „{{title}}“, aus {{app}} mitgebracht.",
@@ -1466,7 +1475,8 @@
         "model": "Modell wählen",
         "file": "Drive öffnen",
         "path": "Drive öffnen",
-        "webhook": "Routinen öffnen"
+        "webhook": "Routinen öffnen",
+        "computer": "Computer öffnen"
       },
       "linkSkipped_one": "{{count}} Datei über dem Limit des Links",
       "linkSkipped_other": "{{count}} Dateien über dem Limit des Links",

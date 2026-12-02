@@ -1355,6 +1355,11 @@
       "renamed": "Pasa a ser @{{handle}}: @{{wanted}} ya existe aquí.",
       "joins": "Los agentes entran en el #{{name}} que ya existe.",
       "updates": "Cambió en la otra app desde la última importación: la versión de aquí deja lugar a la nueva.",
+      "asks": {
+        "always": "Pregunta antes de cada cambio, como allá.",
+        "never": "Nunca pregunta, como allá, donde tenía acceso total.",
+        "dropped": "Allá tenía acceso total. Aquí pregunta como el espacio de trabajo: solo quien gestiona agentes puede hacer que un agente nunca pregunte."
+      },
       "trimmed": "Recortado para que entre: {{fields}}.",
       "fields": {
         "name": "nombre",
@@ -1395,7 +1400,13 @@
         "path_other": "{{who}} mencionan {{label}} en sus instrucciones, pero eso no vino en la importación, así que los agentes no pueden abrirlo. Pon esos archivos en el Drive o quita esa ruta de las instrucciones.",
         "webhook_one": "La rutina {{label}}, de {{who}}, recibe una dirección nueva aquí: cámbiala en el sitio o la app que llamaba a la anterior.",
         "webhook_many": "La rutina {{label}}, de {{who}}, recibe una dirección nueva aquí: cámbiala en el sitio o la app que llamaba a la anterior.",
-        "webhook_other": "La rutina {{label}}, de {{who}}, recibe una dirección nueva aquí: cámbiala en el sitio o la app que llamaba a la anterior."
+        "webhook_other": "La rutina {{label}}, de {{who}}, recibe una dirección nueva aquí: cámbiala en el sitio o la app que llamaba a la anterior.",
+        "computer_one": "{{who}} usa el servidor MCP {{label}} en su computadora. Agrégalo en la computadora del agente aquí y deja que el agente lo use.",
+        "computer_many": "{{who}} usan el servidor MCP {{label}} en sus computadoras. Agrégalo en las computadoras de los agentes aquí y deja que lo usen.",
+        "computer_other": "{{who}} usan el servidor MCP {{label}} en sus computadoras. Agrégalo en las computadoras de los agentes aquí y deja que lo usen.",
+        "computerFolder_one": "{{who}} trabajaba en la carpeta {{label}}. Para volver a trabajar ahí, dale al agente acceso a ella en su computadora.",
+        "computerFolder_many": "{{who}} trabajaban en la carpeta {{label}}. Para volver a trabajar ahí, dales a los agentes acceso a ella en sus computadoras.",
+        "computerFolder_other": "{{who}} trabajaban en la carpeta {{label}}. Para volver a trabajar ahí, dales a los agentes acceso a ella en sus computadoras."
       },
       "say": {
         "intro": "Este es el workflow “{{title}}”, traído de {{app}}.",
@@ -1518,7 +1529,8 @@
         "model": "Elegir un modelo",
         "file": "Abrir el Drive",
         "path": "Abrir el Drive",
-        "webhook": "Abrir las rutinas"
+        "webhook": "Abrir las rutinas",
+        "computer": "Abrir computadoras"
       },
       "linkSkipped_one": "{{count}} archivo más allá del límite del enlace",
       "linkSkipped_many": "{{count}} archivos más allá del límite del enlace",
