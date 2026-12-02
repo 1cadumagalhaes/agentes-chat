@@ -93,7 +93,7 @@ function Docked({ section, children }: { section: DockPlace; children: ReactNode
   const model = useSearchModel(words);
   // The bar's close ends the search as the X beside the field does: the field's words cleared, its cancel reported,
   // the keyboard down (`cancelSearch` deactivates the system's search), and the search over at once rather than when
-  // the field's events arrive.
+  // the field's events arrive. Leaving for a place ends it the same way.
   const end = useLatest(() => {
     bar.current?.cancelSearch();
     model.cancel();
@@ -114,9 +114,9 @@ function Docked({ section, children }: { section: DockPlace; children: ReactNode
     }, [model, end]),
   );
 
-  // Each place opens in a sheet over Chats; the search left on this root is over.
+  // Each place opens in a sheet over Chats; the search left on this root is over, the system's field closed with it.
   const open = (to: SheetSection) => {
-    if (model.active) model.cancel();
+    if (model.active) end();
     openSectionSheet(to, base);
   };
   const waiting = counts.waiting > 0 ? t("mobile.mission.waitingYou", { count: counts.waiting }) : undefined;
@@ -128,17 +128,22 @@ function Docked({ section, children }: { section: DockPlace; children: ReactNode
 
   // The field's handlers keep one identity: expo-router registers the search bar's options anew whenever one changes.
   const onFocus = useCallback(() => setSearching(true), []);
-  // Closed by the system with nothing typed (iOS 27's close can skip the cancel the field reports): the search is over.
-  // With words it stays: the keyboard went down, the results stay in view.
-  const onBlur = useLatest(() => {
-    if (!model.hasWords) model.cancel();
-  });
   const onChangeText = useLatest((e: { nativeEvent: { text: string } }) => {
+    // The words the field already has are no change. The X reports its cancel and the text it cleared together, and
+    // both reach the app before it draws again: the text, read with the search as it was before the cancel, would
+    // put back the filters the cancel took out.
+    if (e.nativeEvent.text === typed.current) return;
     typed.current = e.nativeEvent.text;
     model.change(e.nativeEvent.text);
   });
   const onSearchButtonPress = useLatest(() => model.remember());
-  const onCancelButtonPress = useLatest(() => model.cancel());
+  // The search ends when the system's closes: its X (the cancel the field reports), or `onClose`, which our patch of
+  // react-native-screens sends when the search controller is dismissed on its own, and when the field's editing has
+  // ended with the controller no longer active. Either is expected to come with a close that skips the cancel (as iOS
+  // 27's could with nothing typed), still to be seen on an iPhone. A blur alone ends nothing: the keyboard put away as
+  // the list is dragged leaves the system's search on, its field in its search state, and the search's content stays
+  // with it, words or none.
+  const onClose = useLatest(() => model.cancel());
   // The search's own page always shows it; a root, while it is on.
   const body = useMemo(() => <SearchBody model={model} />, [model]);
   // While it is in view a pull asks for its results again, in place of the root's (the list keeps its refresh control).
@@ -172,10 +177,10 @@ function Docked({ section, children }: { section: DockPlace; children: ReactNode
         obscureBackground={false}
         autoCapitalize="none"
         onFocus={onFocus}
-        onBlur={onBlur}
         onChangeText={onChangeText}
         onSearchButtonPress={onSearchButtonPress}
-        onCancelButtonPress={onCancelButtonPress}
+        onCancelButtonPress={onClose}
+        onClose={onClose}
       />
       <Stack.Toolbar placement="bottom">
         <Stack.Toolbar.Menu
