@@ -74,6 +74,7 @@ import type {
   ModelTier,
   MySuggestion,
   NewAgentSetup,
+  NotebookPage,
   OrgRole,
   OrgSettings,
   OrgStanding,
@@ -208,6 +209,9 @@ function fakePlanAccount(money: boolean): PlanAccountUsage {
     ...(money ? { equivalentUsd: 92 } : {}),
   };
 }
+
+const EMPTY_PAGE: NotebookPage = { content: "", fromOutside: false, updatedAt: null, by: null };
+const NO_NOTEBOOK = { shared: EMPTY_PAGE, mine: EMPTY_PAGE };
 
 export interface FakeState {
   me: Me | null;
@@ -355,6 +359,8 @@ export interface FakeState {
   /** The workspace's approvals level (ADR 0173); unset: `risky`. */
   approvalsLevel?: "always" | "risky" | "never";
   memories: Memory[];
+  /** Agents' notebooks by agent id; none: both pages empty, the shared one editable. */
+  notebooks?: Record<string, { shared: NotebookPage | null; mine: NotebookPage }>;
   proposals: Proposal[];
   reactions: Record<string, ReactionCount[]>;
   autoReply: Record<string, boolean>;
@@ -4320,6 +4326,21 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
       },
       revert: async (orgId, id) => {
         log("memory.revert", orgId, id);
+      },
+      notebook: async (_orgId, agentId) => structuredClone(state.notebooks?.[agentId] ?? NO_NOTEBOOK),
+      saveNotebook: async (orgId, agentId, page, content) => {
+        log("memory.saveNotebook", orgId, agentId, page, content);
+        const saved = {
+          content,
+          fromOutside: false,
+          updatedAt: new Date().toISOString(),
+          by: { kind: "person" as const, name: "Ana" },
+        };
+        state.notebooks = {
+          ...state.notebooks,
+          [agentId]: { ...(state.notebooks?.[agentId] ?? NO_NOTEBOOK), [page]: saved },
+        };
+        return saved;
       },
     },
     dms: {

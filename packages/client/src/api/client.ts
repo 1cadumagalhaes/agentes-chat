@@ -272,6 +272,7 @@ import type {
   MoveAgentsResult,
   MySuggestion,
   NewAgentSetup,
+  NotebookPage,
   NoticeCategory,
   NoticePrefs,
   NotificationCount,
@@ -310,6 +311,7 @@ import type {
   RequestHeader,
   RightHandApprovals,
   RightHandApprovalsInput,
+  RightHandPlace,
   Role,
   RoleInput,
   RoleMailLoss,
@@ -1411,6 +1413,10 @@ export interface ApiClient {
     hostOn(orgId: string): Promise<HostComputer>;
     /** ADR 0056 §10: whether the workspace gets its own computer, and how far it is (every member). */
     computerSetup(orgId: string): Promise<ComputerSetup>;
+    /** Where the viewer's own right hand works, and the computers of theirs it may move to (ADR 0175). */
+    rightHandPlace(orgId: string): Promise<RightHandPlace>;
+    /** Puts the viewer's own right hand on a computer they connected, or with null on the workspace's. */
+    setRightHandPlace(orgId: string, machineId: string | null): Promise<RightHandPlace>;
     /**
      * ADR 0036 §5, the device flow: the computer made the code; the person sees it here
      * (`machine.device_not_found` once expired, used or unknown).
@@ -1653,6 +1659,9 @@ export interface ApiClient {
     confirm(orgId: string, memoryId: string): Promise<Memory>;
     /** Undoes a change the agent made from the chat (`update.undo.path`). */
     revert(orgId: string, memoryId: string): Promise<void>;
+    /** The agent's notebook: `shared` null for who doesn't edit the agent, `mine` what it noted in the viewer's DM. */
+    notebook(orgId: string, agentId: string): Promise<{ shared: NotebookPage | null; mine: NotebookPage }>;
+    saveNotebook(orgId: string, agentId: string, page: "shared" | "mine", content: string): Promise<NotebookPage>;
   };
   proposals: {
     /** The newest 200, pending ones first; with `ids`, only those (a chat card's rows). */

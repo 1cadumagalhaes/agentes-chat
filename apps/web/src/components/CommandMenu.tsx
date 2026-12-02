@@ -227,7 +227,7 @@ export function CommandMenu() {
       if (!edits) continue;
       for (const sec of AGENT_SECTIONS) {
         // "Quem pensa" is the model item above; archiving is for who manages the agent; the right hand's page has no
-        // "Quem pode editar" (its workings are the product's, ADR 0137).
+        // "Quem pode editar": who manages agents edits it (ADR 0137).
         if (sec === "brain" || (sec === "danger" && !manages) || (sec === "editors" && isRightHand(a))) continue;
         list.push({
           key: `as:${a.id}:${sec}`,

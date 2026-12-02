@@ -1042,7 +1042,7 @@ export function createSandboxToolSource(
         try {
           const others = devices ? await devicesForRequester(ctx, str(input.computer)) : null;
           if (others?.only) return others.only;
-          const target = await agentComputerInfo(deps, ctx.orgId, ctx.agentId);
+          const target = await agentComputerInfo(deps, ctx.orgId, ctx.agentId, null, ctx);
           const more = others?.text ? `\n\n${others.text}` : "";
           if (target.kind !== "none") {
             if (target.kind === "removed") return { content: `${computerSentence(target)}${more}`, isError: !more };
@@ -2231,6 +2231,7 @@ export function createSandboxToolSource(
         ctx.orgId,
         ctx.agentId,
         mission ? { machineId: mission.machineId } : place ? { machineId: place.machineId } : null,
+        ctx,
       );
       const { others: devices } = rosterFacts(
         await deviceRoster(ctx.db, ctx.orgId),

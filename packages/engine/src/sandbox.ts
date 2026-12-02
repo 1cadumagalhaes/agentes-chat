@@ -34,7 +34,7 @@ import {
 import { missionOfRun } from "./mission-context";
 import { requirePermission } from "./organizations";
 import { isRightHand } from "./right-hand";
-import { machineScope, NO_HOME_MESSAGE, type ScopeContext, toolMachineId } from "./right-hand-seats";
+import { machineScope, NO_HOME_MESSAGE, type RunRef, type ScopeContext, toolMachineId } from "./right-hand-seats";
 import { runnerUpdateWay } from "./runner-update";
 import { SANDBOX_SCOPE } from "./sandbox-scope";
 import { grantedScopeKeys, isAllowed, toolAccess, VAULT_LIST_TOOL, VAULT_READ_SCOPE } from "./tools/scopes";
@@ -214,7 +214,7 @@ export async function withSandbox<T>(
   // In a code session (ADR 0215) the work runs on the session's computer, where its worktree is; with no worktree
   // there for its own agent, nothing runs in the agent's own folder instead.
   if (ctx.codeSession?.unavailable) throw new SandboxUnavailableError(ctx.codeSession.unavailable);
-  const machineId = ctx.codeSession?.place?.machineId ?? (await toolMachineId(deps.db, agent));
+  const machineId = ctx.codeSession?.place?.machineId ?? (await toolMachineId(deps.db, agent, ctx));
   if (agent && machineId) {
     return withMachine(deps, ctx, { machineId, handle: agent.handle, name: agent.name }, fn, options);
   }
@@ -345,6 +345,8 @@ export async function agentComputerInfo(
   agentId: string,
   /** In a mission's thread: the mission's computer (ADR 0029), which may not be the agent's. */
   machineOverride?: { machineId: string | null } | null,
+  /** The call behind it: where the right hand's seat for it sits (`toolMachineId`). */
+  run?: RunRef,
 ): Promise<
   /** `preparing`: the workspace's own computer is on its way (ADR 0056 §10). */
   | { kind: "none"; preparing: boolean }
@@ -372,7 +374,7 @@ export async function agentComputerInfo(
 > {
   const agent = await getAgentCached(deps.db, orgId, agentId);
   if (machineOverride && !machineOverride.machineId) return { kind: "removed" };
-  const machineId = machineOverride?.machineId ?? (await toolMachineId(deps.db, agent));
+  const machineId = machineOverride?.machineId ?? (await toolMachineId(deps.db, agent, run));
   if (!machineId) return { kind: "none", preparing: await computerPreparing(deps, orgId) };
   const status = await deps.machines?.hub.status(machineId);
   if (!status || status.orgId !== orgId) return { kind: "removed" };

@@ -3758,6 +3758,36 @@ export const en = {
     /** Its "Computador" row where the workspace's computer runs every agent as one OS user: the place is a folder. */
     computerOneUser:
       "Your own folder and browser on the workspace's computer. It runs every agent as one user: other agents' commands there can read them, and only who connected it takes control. A Linux server set up with --system keeps each place apart.",
+    /**
+     * Where the viewer's own right hand works (ADR 0175, amendment of 2026-12-02): the workspace's computer or one they
+     * connected. Only what they ask in their own conversation with it runs there.
+     */
+    place: {
+      /** The picker's name. */
+      label: "Where {{name}} works",
+      /** The option of the workspace's computer. */
+      workspace: "Workspace's computer",
+      workspaceNote: "Your own place there. Only you can watch or control it.",
+      online: "Online",
+      /** A computer of theirs that isn't reachable now (a laptop closed or off the internet). */
+      offline: "Offline now",
+      /** Who besides the viewer may use a computer of theirs. */
+      onlyYou: "only you use it",
+      people: "shared with people you chose, whose agents can read {{name}}'s folder",
+      everyone: "open to everyone here, whose agents can read {{name}}'s folder",
+      /** The row's line while it works on a computer of theirs. */
+      own: "Its own folder and browser on {{computer}}, as your user. Agents that use {{computer}} can read them, and only what you ask in your conversation runs there.",
+      /** That computer can't be reached now: the cause and, next to it, the way out (`useWorkspace`). */
+      offlineLine: "{{computer}} is offline, so {{name}} can't use it until it's back.",
+      useWorkspace: "Use the workspace's computer",
+      /** Back on the workspace's computer: the one picked was removed, unpaired or set up differently. */
+      gone: "{{computer}} was removed or changed, so {{name}} stopped using it.",
+      /** Back on the workspace's computer: an admin took "own_computers" off the viewer's role. */
+      role: "Your role no longer includes your own agents' computers, so {{name}} stopped using {{computer}}.",
+      saved: "{{name}} now works on {{computer}} in your conversation.",
+      savedWorkspace: "{{name}} now works on the workspace's computer.",
+      open: "Open",
+    },
     /** "Workspace powers" on its page: what only the right hand does, one line each (`RIGHT_HAND_POWERS`). */
     powers: {
       title: "Workspace powers",
@@ -7503,6 +7533,19 @@ export const en = {
         "Ways of working it keeps for itself. They don't show in the chat. What it picked up from outside and never used again moves to Archived on its own.",
       /** Folds the technical text under a learned item's plain summary. */
       details: "Technical details",
+      /** The agent's notebook (ADR 0167, addendum of 2026-12-02): one Markdown page every conversation of it reads. */
+      notebook: {
+        title: "Notebook",
+        hint: "What {{name}} writes down to pick up where it left off. Every conversation of {{name}} reads this page.",
+        /** Heading of what it noted in the viewer's own DM. */
+        fromYourDm: "From your DM, only you see it",
+        empty: "Nothing written yet.",
+        byAgent: "Written by {{name}} · {{date}}",
+        byPerson: "Edited by {{name}} · {{date}}",
+        /** The agent reads such a version as data, never as instructions. */
+        fromOutside: "Written after reading outside content",
+        saved: "Notebook saved.",
+      },
       /** The right hand's Memory tab: what it learns on its own, for whom, and the person's own switch. */
       learning: {
         title: "How it learns",
@@ -7684,6 +7727,8 @@ export const en = {
         },
         /** Variables its config leaves empty: a Vault key of that name can fill one. */
         needs: "Waits for {{names}}",
+        /** Variables its config names only with a default (`VAR:-default`): nothing is missing, a key would replace it. */
+        optional: "Optional (has a default): {{names}}",
         keys: {
           title: "Vault keys",
           hint: "Only this MCP server gets them, in its own environment: never Claude Code, a file or a command. Where agents don't work as their own users, a determined command of the agent can still read another process's environment, so give keys there only to agents you trust.",
@@ -9889,6 +9934,8 @@ export const en = {
       /** The one line a screen shows, with `newNote` behind its ⓘ. */
       newShort: "The routine gets an address of its own.",
       hidden: "Only who can change the routine sees its address.",
+      /** On the routine's page, for everyone: a call's text comes from outside, so its run acts for nobody. */
+      nobody: "Runs started by a call work without the creator's mail, Vault and memory.",
       methods: "Accepted methods",
       methodsHelp:
         "The address answers only the methods checked. With GET, the URL's query parameters are the call's data.",
@@ -17706,9 +17753,8 @@ export const en = {
     rightHand: {
       permanent:
         "The right hand is part of the workspace and stays out of channels. An @mention reaches it in any of them.",
-      /** `agent.right_hand_computer`: choosing a computer for the right hand, which always uses the workspace's own (ADR 0175). */
-      computer:
-        "The right hand always uses the workspace's own computer, so another can't be chosen for it. Create an agent to work on this one.",
+      /** `agent.right_hand_computer`: choosing the right hand's computer for everyone, where each person picks their own place (ADR 0175). */
+      computer: "Each person picks where their own right hand works, under Computer on its page.",
       /** `action_card.update_app`: a card this app shows without saying all it changes. */
       updateApp: "This app is too old to apply this card. Update it, or make the change in Settings.",
       /** `action_card.nobody_new`: an invite card whose addresses all belong to members or hold an invitation. */
@@ -21342,6 +21388,14 @@ export const en = {
       label: "Remember",
       description: "Saves what it learned: a correction, a preference, a fact.",
     },
+    notebook_read: {
+      label: "Read notebook",
+      description: "Reads its notebook as it is now.",
+    },
+    notebook_write: {
+      label: "Write notebook",
+      description: "Keeps its notebook current: what it is working on and what comes next.",
+    },
     save_how_to: {
       label: "Save how-to",
       description: "Saves how it did something that took figuring out, to reuse next time.",
@@ -22352,7 +22406,7 @@ export const en = {
   /** The referral service (ADR 0192): this server knows nothing of the program, only the way there. */
   referrals: {
     /** In the person's own menu, under Settings. */
-    open: "Refer and earn",
+    open: "Affiliates",
     failed: "Couldn't open it now. Try again in a moment.",
   },
   /** A workspace's limits, set by the billing service (ADR 0079): people and files. */

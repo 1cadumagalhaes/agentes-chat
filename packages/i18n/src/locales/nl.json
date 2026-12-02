@@ -3416,6 +3416,24 @@
     "computerNoHomeServer": "Nog geen browser. Stel <guide>deze server in als computer van de agents</guide> om er een te krijgen.",
     "addComputer": "Computer toevoegen",
     "computerOneUser": "Je eigen map en browser op de computer van de workspace. Die draait alle agents als één gebruiker: commando's van andere agents daar kunnen ze lezen, en alleen wie hem heeft gekoppeld neemt de besturing over. Een Linux-server die met --system is ingericht, houdt elke plek gescheiden.",
+    "place": {
+      "label": "Waar {{name}} werkt",
+      "workspace": "Computer van de workspace",
+      "workspaceNote": "Je eigen plek daar. Alleen jij kunt meekijken of de besturing overnemen.",
+      "online": "Online",
+      "offline": "Nu offline",
+      "onlyYou": "alleen jij gebruikt hem",
+      "people": "gedeeld met mensen die je koos, wier agents de map van {{name}} kunnen lezen",
+      "everyone": "open voor iedereen hier, wier agents de map van {{name}} kunnen lezen",
+      "own": "Een eigen map en browser op {{computer}}, als jouw gebruiker. Agents die {{computer}} gebruiken kunnen ze lezen, en alleen wat je in jullie gesprek vraagt draait daar.",
+      "offlineLine": "{{computer}} is offline, dus {{name}} kan hem pas gebruiken als hij terug is.",
+      "useWorkspace": "Computer van de workspace gebruiken",
+      "gone": "{{computer}} is verwijderd of gewijzigd, dus {{name}} gebruikt hem niet meer.",
+      "role": "Je rol omvat de computers van je eigen agents niet meer, dus {{name}} gebruikt {{computer}} niet meer.",
+      "saved": "{{name}} werkt nu op {{computer}} in jullie gesprek.",
+      "savedWorkspace": "{{name}} werkt nu op de computer van de workspace.",
+      "open": "Openen"
+    },
     "powers": {
       "title": "Bevoegdheden in de workspace",
       "help": "Alleen je rechterhand doet dit.",
@@ -6878,6 +6896,16 @@
       "playbook_female": "Hoe {{name}} werkt",
       "playbookNote": "Werkwijzen die het voor zichzelf bewaart. Ze verschijnen niet in de chat. Wat het van buitenaf oppikte en nooit opnieuw gebruikte, gaat vanzelf naar Gearchiveerd.",
       "details": "Technische details",
+      "notebook": {
+        "title": "Notitieboek",
+        "hint": "Wat {{name}} noteert om verder te gaan waar het gebleven was. Elk gesprek van {{name}} leest deze pagina.",
+        "fromYourDm": "Uit je DM, alleen jij ziet het",
+        "empty": "Nog niets genoteerd.",
+        "byAgent": "Geschreven door {{name}} · {{date}}",
+        "byPerson": "Bewerkt door {{name}} · {{date}}",
+        "fromOutside": "Geschreven na het lezen van inhoud van buiten",
+        "saved": "Notitieboek opgeslagen."
+      },
       "learning": {
         "title": "Hoe het leert",
         "fromYou": "Leert van je gesprekken",
@@ -7027,6 +7055,7 @@
           "sse": "Adres op het netwerk"
         },
         "needs": "Wacht op {{names}}",
+        "optional": "Optioneel (heeft een standaardwaarde): {{names}}",
         "keys": {
           "title": "Vault-sleutels",
           "hint": "Alleen deze MCP-server krijgt ze, in zijn eigen omgeving: nooit Claude Code, een bestand of een opdracht. Waar agenten niet als eigen gebruikers werken, kan een vastberaden opdracht van de agent toch de omgeving van een ander proces lezen. Geef daar dus alleen sleutels aan agenten die je vertrouwt.",
@@ -9241,6 +9270,7 @@
       "newNote": "De routine krijgt een eigen adres. Elke POST ernaartoe start de agent met wat er werd gestuurd. Het adres verschijnt op de pagina van de routine zodra die is opgeslagen.",
       "newShort": "De routine krijgt een eigen adres.",
       "hidden": "Alleen wie de routine kan wijzigen, ziet het adres.",
+      "nobody": "Uitvoeringen die door een aanroep starten, werken zonder de mail, de Vault en het geheugen van de maker van de routine.",
       "methods": "Toegestane methoden",
       "methodsHelp": "Het adres reageert alleen op de aangevinkte methoden. Bij GET zijn de queryparameters van de URL de gegevens van de aanroep.",
       "methodsLine": "Accepteert {{methods}}.",
@@ -17126,7 +17156,7 @@
     },
     "rightHand": {
       "permanent": "De rechterhand hoort bij de werkruimte en blijft buiten de kanalen. Een @vermelding bereikt hem in elk kanaal.",
-      "computer": "De rechterhand gebruikt altijd de eigen computer van de werkruimte, dus je kunt er geen andere voor kiezen. Maak een agent om op deze te werken.",
+      "computer": "Iedereen kiest zelf waar de eigen rechterhand werkt, onder Computer op de pagina ervan.",
       "updateApp": "Deze app is te oud om deze kaart toe te passen. Werk de app bij of maak de wijziging in Instellingen.",
       "nobodyNew": "Iedereen op deze kaart is er al of is al uitgenodigd. Negeer de kaart of stuur een uitnodiging opnieuw in Leden en uitnodigingen."
     },
@@ -20396,6 +20426,14 @@
       "label": "Onthouden",
       "description": "Bewaart wat de agent leerde: een correctie, een voorkeur, een feit."
     },
+    "notebook_read": {
+      "label": "Notitieboek lezen",
+      "description": "Leest zijn notitieboek zoals het nu is."
+    },
+    "notebook_write": {
+      "label": "In notitieboek schrijven",
+      "description": "Houdt zijn notitieboek bij: waar het aan werkt en wat hierna komt."
+    },
     "save_how_to": {
       "label": "Werkwijze opslaan",
       "description": "Bewaart hoe iets lukte waar uitzoekwerk in zat, om het de volgende keer te hergebruiken."
@@ -21365,7 +21403,7 @@
     "shareUsed": "{{share}} gebruikt"
   },
   "referrals": {
-    "open": "Aanbevelen en verdienen",
+    "open": "Affiliates",
     "failed": "Kon het nu niet openen. Probeer het zo opnieuw."
   },
   "limits": {

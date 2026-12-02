@@ -523,6 +523,12 @@ describe("Perfil: agora, cada coisa uma vez", () => {
     expect(screen).toContain(
       "      {knows.data ? memoryKnows : knows.isError ? memoryFailed : null}\n      {/* What people told it to always do, under what it learned, as the web's Memória. */}\n      <GivenRules agentId={id} name={name} rightHand={rightHand} />",
     );
+    // Caderno first in Memória, as the web's: the shared page and the viewer's own, each edited in a sheet.
+    expect(screen).toContain(
+      "      <Notebook agentId={id} name={name} />\n      {knows.data ? memoryKnows : knows.isError ? memoryFailed : null}",
+    );
+    expect(screen).toContain("const pages = notebookPages(notebook.data);");
+    expect(screen).toContain("save.mutate(\n            { page: which, content: text },");
     // Its owner or who manages it (the server's `canManage`): the "Edit agents" key alone doesn't reach every agent.
     expect(screen).toContain("const decides = mine || managesAgent(agent);");
     expect(screen).toContain("<MergeReposSection agentId={id} mayEdit={decides} />");

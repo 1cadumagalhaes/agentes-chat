@@ -3408,6 +3408,24 @@
     "computerNoHomeServer": "Henüz tarayıcı yok. Bir tarayıcı olması için <guide>bu sunucuyu ajanların bilgisayarı olarak</guide> kurun.",
     "addComputer": "Bilgisayar ekle",
     "computerOneUser": "Çalışma alanının bilgisayarında sana ait klasör ve tarayıcı. Bilgisayar tüm ajanları tek bir kullanıcı olarak çalıştırır: oradaki diğer ajanların komutları bunları okuyabilir ve kontrolü yalnızca onu bağlayan kişi alır. --system ile kurulan bir Linux sunucusu her yeri ayrı tutar.",
+    "place": {
+      "label": "{{name}} nerede çalışır",
+      "workspace": "Çalışma alanının bilgisayarı",
+      "workspaceNote": "Orada size ait yer. Yalnızca siz izleyebilir veya kontrol edebilirsiniz.",
+      "online": "Çevrimiçi",
+      "offline": "Şu an çevrimdışı",
+      "onlyYou": "yalnızca siz kullanıyorsunuz",
+      "people": "seçtiğiniz kişilerle paylaşılıyor, ajanları {{name}} klasörünü okuyabilir",
+      "everyone": "buradaki herkese açık, ajanları {{name}} klasörünü okuyabilir",
+      "own": "{{computer}} üzerinde kendi klasörü ve tarayıcısı, sizin kullanıcınız olarak. {{computer}} kullanan ajanlar bunları okuyabilir ve orada yalnızca konuşmanızda istedikleriniz çalışır.",
+      "offlineLine": "{{computer}} çevrimdışı, bu yüzden {{name}} o geri gelene kadar onu kullanamaz.",
+      "useWorkspace": "Çalışma alanının bilgisayarını kullan",
+      "gone": "{{computer}} kaldırıldı veya değişti, bu yüzden {{name}} onu artık kullanmıyor.",
+      "role": "Rolünüz artık kendi ajanlarınızın bilgisayarlarını kapsamıyor, bu yüzden {{name}} artık {{computer}} kullanmıyor.",
+      "saved": "{{name}} artık konuşmanızda {{computer}} üzerinde çalışıyor.",
+      "savedWorkspace": "{{name}} artık çalışma alanının bilgisayarında çalışıyor.",
+      "open": "Aç"
+    },
     "powers": {
       "title": "Çalışma alanı yetkileri",
       "help": "Bunları yalnızca sağ kolun yapar.",
@@ -6815,6 +6833,16 @@
       "playbook": "{{name}} nasıl çalışır",
       "playbookNote": "Kendisi için sakladığı çalışma yolları. Sohbette görünmezler. Dışarıdan edinip bir daha kullanmadığı şeyler kendiliğinden Arşivlenenler'e taşınır.",
       "details": "Teknik ayrıntılar",
+      "notebook": {
+        "title": "Defter",
+        "hint": "{{name}} kaldığı yerden devam etmek için bunları not eder. {{name}} ile her konuşma bu sayfayı okur.",
+        "fromYourDm": "DM'inden, yalnızca sen görürsün",
+        "empty": "Henüz bir şey yazılmadı.",
+        "byAgent": "Yazan: {{name}} · {{date}}",
+        "byPerson": "Düzenleyen: {{name}} · {{date}}",
+        "fromOutside": "Dışarıdan içerik okunduktan sonra yazıldı",
+        "saved": "Defter kaydedildi."
+      },
       "learning": {
         "title": "Nasıl öğrenir",
         "fromYou": "Konuşmalarından öğrenir",
@@ -6964,6 +6992,7 @@
           "sse": "Ağdaki adres"
         },
         "needs": "{{names}} bekliyor",
+        "optional": "İsteğe bağlı (varsayılanı var): {{names}}",
         "keys": {
           "title": "Vault anahtarları",
           "hint": "Onları yalnızca bu MCP sunucusu, kendi ortamında alır: asla Claude Code, bir dosya veya bir komut değil. Ajanların kendi kullanıcıları olarak çalışmadığı yerde, ajanın kararlı bir komutu yine de başka bir sürecin ortamını okuyabilir, bu yüzden orada anahtarları yalnızca güvendiğiniz ajanlara verin.",
@@ -9141,6 +9170,7 @@
       "newNote": "Rutinin kendine ait bir adresi olur. Bu adrese yapılan her POST, ajanı gönderilen içerikle başlatır. Adres, rutin kaydedildikten sonra rutinin sayfasında görünür.",
       "newShort": "Rutinin kendine ait bir adresi olur.",
       "hidden": "Adresini yalnızca rutini değiştirebilenler görür.",
+      "nobody": "Bir çağrıyla başlayan çalıştırmalar, rutini oluşturan kişinin e-postası, Vault'u ve hafızası olmadan çalışır.",
       "methods": "Kabul edilen yöntemler",
       "methodsHelp": "Adres yalnızca işaretli yöntemlere yanıt verir. GET ile URL'nin sorgu parametreleri çağrının verisi olur.",
       "methodsLine": "{{methods}} kabul eder.",
@@ -16981,7 +17011,7 @@
     },
     "rightHand": {
       "permanent": "Sağ kol çalışma alanının bir parçasıdır ve kanalların dışında kalır. Bir @bahsetme onu herhangi bir kanalda çağırır.",
-      "computer": "Sağ kol her zaman çalışma alanının kendi bilgisayarını kullanır, bu yüzden onun için başka bir bilgisayar seçilemez. Bu bilgisayarda çalışmak için bir ajan oluştur.",
+      "computer": "Herkes kendi sağ kolunun nerede çalışacağını, sayfasındaki Bilgisayar bölümünden seçer.",
       "updateApp": "Bu uygulama bu kartı uygulamak için çok eski. Uygulamayı güncelleyin veya değişikliği Ayarlar'dan yapın.",
       "nobodyNew": "Bu karttaki herkes zaten burada ya da zaten davet edilmiş. Karttan vazgeçin veya Üyeler ve davetler bölümünden daveti yeniden gönderin."
     },
@@ -20238,6 +20268,14 @@
       "label": "Hatırla",
       "description": "Öğrendiğini kaydeder: bir düzeltme, bir tercih, bir bilgi."
     },
+    "notebook_read": {
+      "label": "Defteri oku",
+      "description": "Defterini şu anki haliyle okur."
+    },
+    "notebook_write": {
+      "label": "Deftere yaz",
+      "description": "Defterini güncel tutar: üzerinde çalıştığı şey ve sıradaki adım."
+    },
     "save_how_to": {
       "label": "Nasıl yapılır kaydet",
       "description": "Çözmesi zaman alan bir işi nasıl yaptığını, bir dahaki sefere kullanmak için kaydeder."
@@ -21160,7 +21198,7 @@
     "shareUsed": "{{share}} kullanıldı"
   },
   "referrals": {
-    "open": "Önerin ve kazanın",
+    "open": "Affiliate programı",
     "failed": "Şu anda açılamadı. Birazdan tekrar deneyin."
   },
   "limits": {

@@ -3557,6 +3557,24 @@
     "computerNoHomeServer": "Pas encore de navigateur. Configurez <guide>ce serveur comme ordinateur des agents</guide> pour lui en donner un.",
     "addComputer": "Ajouter un ordinateur",
     "computerOneUser": "Ton propre dossier et ton navigateur sur l'ordinateur du workspace. Il exécute tous les agents sous un seul utilisateur : les commandes des autres agents peuvent les lire, et seule la personne qui l'a connecté en prend le contrôle. Un serveur Linux installé avec --system sépare chaque espace.",
+    "place": {
+      "label": "Où {{name}} travaille",
+      "workspace": "Ordinateur du workspace",
+      "workspaceNote": "Votre propre espace là-bas. Vous seul pouvez le regarder ou le contrôler.",
+      "online": "En ligne",
+      "offline": "Hors ligne",
+      "onlyYou": "vous seul l'utilisez",
+      "people": "partagé avec les personnes choisies, dont les agents peuvent lire le dossier de {{name}}",
+      "everyone": "ouvert à tous ici, dont les agents peuvent lire le dossier de {{name}}",
+      "own": "Son propre dossier et son navigateur sur {{computer}}, sous votre utilisateur. Les agents qui utilisent {{computer}} peuvent les lire, et seul ce que vous demandez dans votre conversation s'y exécute.",
+      "offlineLine": "{{computer}} est hors ligne, donc {{name}} ne peut pas l'utiliser avant son retour.",
+      "useWorkspace": "Utiliser l'ordinateur du workspace",
+      "gone": "{{computer}} a été retiré ou modifié, donc {{name}} ne l'utilise plus.",
+      "role": "Votre rôle n'inclut plus les ordinateurs de vos propres agents, donc {{name}} n'utilise plus {{computer}}.",
+      "saved": "{{name}} travaille maintenant sur {{computer}} dans votre conversation.",
+      "savedWorkspace": "{{name}} travaille maintenant sur l'ordinateur du workspace.",
+      "open": "Ouvrir"
+    },
     "powers": {
       "title": "Pouvoirs dans le workspace",
       "help": "Seul votre bras droit fait cela.",
@@ -7113,6 +7131,16 @@
       "playbook_female": "Comment {{name}} travaille",
       "playbookNote": "Des façons de travailler qu'il garde pour lui. Elles n'apparaissent pas dans la conversation. Ce qu'il a pris de l'extérieur et n'a plus jamais utilisé passe tout seul dans Archivés.",
       "details": "Détails techniques",
+      "notebook": {
+        "title": "Carnet",
+        "hint": "Ce que {{name}} note pour reprendre le fil. Chaque conversation de {{name}} lit cette page.",
+        "fromYourDm": "De ta DM, toi seul le vois",
+        "empty": "Rien de noté pour l'instant.",
+        "byAgent": "Écrit par {{name}} · {{date}}",
+        "byPerson": "Modifié par {{name}} · {{date}}",
+        "fromOutside": "Écrit après avoir lu un contenu extérieur",
+        "saved": "Carnet enregistré."
+      },
       "learning": {
         "title": "Comment il apprend",
         "fromYou": "Apprend de vos conversations",
@@ -7266,6 +7294,7 @@
           "sse": "Adresse sur le réseau"
         },
         "needs": "Attend {{names}}",
+        "optional": "Facultatif (a une valeur par défaut) : {{names}}",
         "keys": {
           "title": "Clés du Vault",
           "hint": "Seul ce serveur MCP les reçoit, dans son propre environnement : jamais Claude Code, un fichier ou une commande. Là où les agents ne travaillent pas comme leurs propres utilisateurs, une commande déterminée de l'agent peut encore lire l'environnement d'un autre processus. N'y donnez donc des clés qu'aux agents de confiance.",
@@ -9525,6 +9554,7 @@
       "newNote": "La routine reçoit sa propre adresse. Chaque POST vers elle lance l'agent avec ce qui a été envoyé. L'adresse apparaît sur la page de la routine une fois enregistrée.",
       "newShort": "La routine reçoit sa propre adresse.",
       "hidden": "Seules les personnes qui peuvent modifier la routine voient son adresse.",
+      "nobody": "Les exécutions lancées par un appel fonctionnent sans les e-mails, le Vault ni la mémoire de la personne qui a créé la routine.",
       "methods": "Méthodes acceptées",
       "methodsHelp": "L’adresse ne répond qu’aux méthodes cochées. Avec GET, les paramètres de l’URL sont les données de l’appel.",
       "methodsLine": "Accepte {{methods}}.",
@@ -17634,7 +17664,7 @@
     },
     "rightHand": {
       "permanent": "Le bras droit fait partie de l'espace de travail et reste hors des canaux. Une @mention le joint dans n'importe lequel.",
-      "computer": "Le bras droit utilise toujours l'ordinateur propre de l'espace de travail : on ne peut pas lui en choisir un autre. Crée un agent pour travailler sur celui-ci.",
+      "computer": "Chaque personne choisit où travaille son propre bras droit, sous Ordinateur sur sa page.",
       "updateApp": "Cette application est trop ancienne pour appliquer cette carte. Mettez-la à jour ou faites le changement dans les Paramètres.",
       "nobodyNew": "Toutes les personnes de cette carte sont déjà là ou déjà invitées. Ignorez la carte ou renvoyez une invitation dans Membres et invitations."
     },
@@ -20965,6 +20995,14 @@
       "label": "Se souvenir",
       "description": "Enregistre ce qu'il a appris : une correction, une préférence, un fait."
     },
+    "notebook_read": {
+      "label": "Lire le carnet",
+      "description": "Lit son carnet tel qu'il est maintenant."
+    },
+    "notebook_write": {
+      "label": "Écrire dans le carnet",
+      "description": "Tient son carnet à jour : ce sur quoi il travaille et la suite."
+    },
     "save_how_to": {
       "label": "Enregistrer une méthode",
       "description": "Enregistre comment il a fait quelque chose qui a demandé de la réflexion, pour le réutiliser la prochaine fois."
@@ -21942,7 +21980,7 @@
     "shareUsed": "{{share}} utilisé"
   },
   "referrals": {
-    "open": "Parrainer et gagner",
+    "open": "Affiliés",
     "failed": "Impossible de l'ouvrir pour le moment. Réessayez dans un instant."
   },
   "limits": {

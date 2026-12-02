@@ -3687,6 +3687,24 @@
     "computerNoHomeServer": "Na razie bez przeglądarki. Skonfiguruj <guide>ten serwer jako komputer agentów</guide>, aby ją dostał.",
     "addComputer": "Dodaj komputer",
     "computerOneUser": "Twój własny folder i przeglądarka na komputerze przestrzeni roboczej. Uruchamia on wszystkich agentów jako jednego użytkownika: polecenia innych agentów mogą je odczytać, a kontrolę przejmuje tylko osoba, która go podłączyła. Serwer Linux zainstalowany z --system oddziela każde miejsce.",
+    "place": {
+      "label": "Gdzie pracuje {{name}}",
+      "workspace": "Komputer przestrzeni roboczej",
+      "workspaceNote": "Twoje własne miejsce na nim. Tylko ty możesz je oglądać lub nim sterować.",
+      "online": "Online",
+      "offline": "Teraz offline",
+      "onlyYou": "używasz go tylko ty",
+      "people": "udostępniony wybranym osobom, których agenci mogą czytać folder agenta {{name}}",
+      "everyone": "otwarty dla wszystkich tutaj, których agenci mogą czytać folder agenta {{name}}",
+      "own": "Własny folder i przeglądarka na komputerze {{computer}}, jako twój użytkownik. Agenci używający komputera {{computer}} mogą je czytać, a działa tam tylko to, o co prosisz w waszej rozmowie.",
+      "offlineLine": "Komputer {{computer}} jest offline, więc {{name}} nie może go używać, dopóki nie wróci.",
+      "useWorkspace": "Użyj komputera przestrzeni roboczej",
+      "gone": "Komputer {{computer}} został usunięty lub zmieniony, więc {{name}} przestał go używać.",
+      "role": "Twoja rola nie obejmuje już komputerów twoich agentów, więc {{name}} przestał używać komputera {{computer}}.",
+      "saved": "{{name}} pracuje teraz na komputerze {{computer}} w waszej rozmowie.",
+      "savedWorkspace": "{{name}} pracuje teraz na komputerze przestrzeni roboczej.",
+      "open": "Otwórz"
+    },
     "powers": {
       "title": "Uprawnienia w przestrzeni roboczej",
       "help": "To robi tylko Twoja prawa ręka.",
@@ -7383,6 +7401,17 @@
       "playbook_female": "Jak pracuje {{name}}",
       "playbookNote": "Sposoby pracy, które zachowuje dla siebie. Nie pojawiają się na czacie. To, co przejął z zewnątrz i czego nigdy więcej nie użył, samo trafia do Zarchiwizowanych.",
       "details": "Szczegóły techniczne",
+      "notebook": {
+        "title": "Notatnik",
+        "hint": "To, co {{name}} zapisuje, żeby wrócić tam, gdzie skończył. Każda rozmowa z {{name}} czyta tę stronę.",
+        "hint_female": "To, co {{name}} zapisuje, żeby wrócić tam, gdzie skończyła. Każda rozmowa z {{name}} czyta tę stronę.",
+        "fromYourDm": "Z twojej DM, widzisz to tylko ty",
+        "empty": "Nic jeszcze nie zapisano.",
+        "byAgent": "Napisane przez {{name}} · {{date}}",
+        "byPerson": "Edytowane przez {{name}} · {{date}}",
+        "fromOutside": "Napisane po przeczytaniu treści z zewnątrz",
+        "saved": "Notatnik zapisany."
+      },
       "learning": {
         "title": "Jak się uczy",
         "fromYou": "Uczy się z twoich rozmów",
@@ -7540,6 +7569,7 @@
           "sse": "Adres w sieci"
         },
         "needs": "Czeka na {{names}}",
+        "optional": "Opcjonalne (ma wartość domyślną): {{names}}",
         "keys": {
           "title": "Klucze z Vault",
           "hint": "Dostaje je tylko ten serwer MCP, we własnym środowisku: nigdy Claude Code, plik ani polecenie. Tam, gdzie agenci nie pracują jako własni użytkownicy, zdeterminowane polecenie agenta może jednak odczytać środowisko innego procesu, więc tam dawaj klucze tylko zaufanym agentom.",
@@ -9836,6 +9866,7 @@
       "newNote": "Rutyna dostaje własny adres. Każdy POST na niego uruchamia agenta z tym, co wysłano. Adres pojawi się na stronie rutyny po jej zapisaniu.",
       "newShort": "Rutyna dostaje własny adres.",
       "hidden": "Adres widzą tylko osoby, które mogą zmieniać rutynę.",
+      "nobody": "Uruchomienia rozpoczęte przez wywołanie działają bez poczty, Vault i pamięci twórcy rutyny.",
       "methods": "Akceptowane metody",
       "methodsHelp": "Adres odpowiada tylko na zaznaczone metody. Przy GET parametry zapytania w URL są danymi wywołania.",
       "methodsLine": "Akceptuje {{methods}}.",
@@ -18225,7 +18256,7 @@
     },
     "rightHand": {
       "permanent": "Prawa ręka jest częścią przestrzeni roboczej i nie dołącza do kanałów. @wzmianka przywoła ją w każdym z nich.",
-      "computer": "Prawa ręka zawsze korzysta z własnego komputera przestrzeni roboczej, więc nie można wybrać dla niej innego. Utwórz agenta, aby pracować na tym.",
+      "computer": "Każda osoba wybiera, gdzie pracuje jej prawa ręka, w sekcji Komputer na jej stronie.",
       "updateApp": "Ta aplikacja jest zbyt stara, żeby zastosować tę kartę. Zaktualizuj ją albo wprowadź zmianę w Ustawieniach.",
       "nobodyNew": "Wszyscy z tej karty już tu są albo mają już zaproszenie. Odrzuć kartę albo wyślij zaproszenie ponownie w sekcji Członkowie i zaproszenia."
     },
@@ -21611,6 +21642,14 @@
       "label": "Zapamiętaj",
       "description": "Zapisuje to, czego się nauczył: poprawkę, preferencję, fakt."
     },
+    "notebook_read": {
+      "label": "Czytaj notatnik",
+      "description": "Czyta swój notatnik w obecnej wersji."
+    },
+    "notebook_write": {
+      "label": "Pisz w notatniku",
+      "description": "Utrzymuje notatnik na bieżąco: nad czym pracuje i co dalej."
+    },
     "save_how_to": {
       "label": "Zapisz instrukcję",
       "description": "Zapisuje, jak zrobił coś, co wymagało rozgryzienia, żeby użyć tego następnym razem."
@@ -22595,7 +22634,7 @@
     "shareUsed": "Wykorzystano {{share}}"
   },
   "referrals": {
-    "open": "Poleć i zarabiaj",
+    "open": "Afilianci",
     "failed": "Nie udało się teraz otworzyć. Spróbuj ponownie za chwilę."
   },
   "limits": {

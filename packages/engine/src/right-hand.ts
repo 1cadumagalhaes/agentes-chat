@@ -7,7 +7,7 @@ import type { Agent } from "./agents";
 import { accountOrderSql } from "./ai-accounts/chain";
 import { accountServesSql } from "./ai-accounts/serves";
 import { recordAudit } from "./audit";
-import { accountablePerson, fedByRoutine, fromApp, personOfMessage, runAuthorityById } from "./authority";
+import { accountablePerson, fedByRoutine, fedByWebhook, fromApp, personOfMessage, runAuthorityById } from "./authority";
 import type { BrainUnavailability, ModelScope } from "./brains/select";
 import { isComputerBrain } from "./brains/types";
 import { ForbiddenError } from "./errors";
@@ -211,10 +211,15 @@ export async function ensureRightHands(db: Database, batch = 200): Promise<numbe
 export const rightHandPermanent = (what: string) =>
   new ForbiddenError(`The team's right hand can't be ${what}`, "agent.right_hand_permanent");
 
-/** What admins may change on it (ADR 0137): its name and handle, AI and model, budget, how much it asks. Look and audience have their own calls. */
+/**
+ * What may change on it, as on any agent and by whoever may (ADR 0137, addendum of 2026-12-02): its name and handle,
+ * its instructions, AI and model, budget, how much it asks. Look and audience have their own calls. Its role, owner
+ * and built-in powers are the product's.
+ */
 export const RIGHT_HAND_EDITABLE: ReadonlySet<string> = new Set([
   "name",
   "handle",
+  "instructions",
   "model",
   "credentialId",
   "monthlyBudgetNanoUsd",
@@ -278,7 +283,8 @@ export async function scrubRightHandReply(
 /**
  * Who a run of the right hand reads for (ADR 0137 §13): the person behind it, in their own DM with it. A routine's own
  * run reads for its creator where only they read what it says (`readByCreatorAlone`): only they set what it does
- * (`updateRoutine`). Null anywhere else, since others read a reply in a channel, and for any other agent.
+ * (`updateRoutine`), unless a webhook's calls feed it (`fedByWebhook`). Null anywhere else, since others read a reply in
+ * a channel, and for any other agent.
  */
 export async function rightHandReader(
   ctx: Pick<ToolContext, "orgId" | "agentId" | "channelId" | "runId" | "triggerMessageId"> & { db: Executor },
@@ -287,7 +293,7 @@ export async function rightHandReader(
   const behind = await personBehindCall(ctx);
   if (behind) return (await readsAlone(ctx.db, ctx.channelId, behind, ctx.agentId)) ? behind : null;
   const authority = ctx.runId ? await runAuthorityById(ctx.db, ctx.orgId, ctx.runId) : null;
-  const creator = authority ? accountablePerson(authority) : null;
+  const creator = authority && !fedByWebhook(authority) ? accountablePerson(authority) : null;
   if (!creator) return null;
   if (await readsAlone(ctx.db, ctx.channelId, creator, ctx.agentId)) return creator;
   const brief = authority?.kind === "routine" ? authority.brief : null;
@@ -324,16 +330,6 @@ export async function soleReader(db: Executor, channelId: string, agentId?: stri
   const people = members.filter((m) => m.userId);
   const alone = people.length === 1 && (!agentId || members.every((m) => !m.agentId || m.agentId === agentId));
   return alone ? (people[0]?.userId ?? null) : null;
-}
-
-/** The one person who reads the right hand's DM where its run answers, when that run is theirs too (`rightHandPerson`). */
-export async function dmPersonBehind(
-  db: Executor,
-  agent: { builtin?: string | null },
-  run: Pick<AgentRun, "orgId" | "id" | "triggerMessageId" | "channelId">,
-): Promise<string | null> {
-  const reader = await soleReader(db, run.channelId);
-  return reader && (await rightHandPerson(db, agent, run)) === reader ? reader : null;
 }
 
 /** Whether `person` is the one person who reads `channelId` (`soleReader`). */

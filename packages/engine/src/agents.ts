@@ -588,7 +588,7 @@ export async function handOver(
   await repointApprovals(deps, before.orgId, [before.id], owner);
 }
 
-/** The right hand's instructions, role, owner and the rest are the product's (ADR 0137): only `RIGHT_HAND_EDITABLE` changes. */
+/** The right hand's role, owner and the rest are the product's (ADR 0137): only `RIGHT_HAND_EDITABLE` changes. */
 function refuseRightHandFields(agent: Pick<Agent, "builtin">, patch: Partial<AgentInput>) {
   const fixed = Object.keys(patch).filter(
     (k) => patch[k as keyof AgentInput] !== undefined && !RIGHT_HAND_EDITABLE.has(k),

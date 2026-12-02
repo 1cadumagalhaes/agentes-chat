@@ -143,6 +143,8 @@ describe("geometry check", () => {
     expect(fixture).toContain("good-midword--hyphens");
     // The face on a menu's top that changes the photo (`MenuFace`) is no row: neither its height nor its room.
     for (const twin of ["good-menuitem--face", "good-rim--face"]) expect(fixture).toContain(twin);
+    // A glyph-led action among faces wraps its line under its name: a described row's height, not an option's.
+    expect(fixture).toContain("good-menuitem--glyph");
     // A chip field grown to a second line of tokens is still the stack's height on its first.
     expect(fixture).toContain("good-fieldwidth--grown");
     for (const rule of SELF_TESTED) {

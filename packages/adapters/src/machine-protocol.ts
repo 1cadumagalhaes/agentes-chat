@@ -949,6 +949,11 @@ export interface LocalMcpServerInfo {
   type: "stdio" | "http" | "sse";
   /** `env` (stdio) or `headers` values that are empty or only `${VAR}`: what a Vault key could fill. */
   needs?: string[];
+  /**
+   * Variables it names only as `${VAR:-default}`: nothing is missing, a Vault key would only replace the default. A
+   * runner before this field lists them in `needs`; a server before it ignores it.
+   */
+  optional?: string[];
 }
 
 /** `brain.turn.localMcp`: the servers this turn loads, by name, each with its sealed Vault keys. */
@@ -958,6 +963,11 @@ export interface LocalMcpTurn {
   keyId?: string;
 }
 
+const varNames = (v: unknown): string[] =>
+  Array.isArray(v)
+    ? [...new Set(v.filter((n): n is string => isString(n) && LOCAL_MCP_VAR.test(n)))].slice(0, LOCAL_MCP_LIMITS.needs)
+    : [];
+
 /** `executors.claude.mcpServers` as a runner reported it, checked; anything else is dropped. */
 export function parseLocalMcpServers(v: unknown): LocalMcpServerInfo[] {
   if (!Array.isArray(v)) return [];
@@ -966,13 +976,14 @@ export function parseLocalMcpServers(v: unknown): LocalMcpServerInfo[] {
     if (!isObject(s) || !isString(s.name) || !localMcpNameOk(s.name)) continue;
     if (s.type !== "stdio" && s.type !== "http" && s.type !== "sse") continue;
     if (out.some((x) => x.name === s.name)) continue;
-    const needs = Array.isArray(s.needs)
-      ? [...new Set(s.needs.filter((n): n is string => isString(n) && LOCAL_MCP_VAR.test(n)))].slice(
-          0,
-          LOCAL_MCP_LIMITS.needs,
-        )
-      : [];
-    out.push({ name: s.name, type: s.type, ...(needs.length ? { needs } : {}) });
+    const needs = varNames(s.needs);
+    const optional = varNames(s.optional).filter((n) => !needs.includes(n));
+    out.push({
+      name: s.name,
+      type: s.type,
+      ...(needs.length ? { needs } : {}),
+      ...(optional.length ? { optional } : {}),
+    });
     if (out.length >= LOCAL_MCP_LIMITS.servers) break;
   }
   return out;

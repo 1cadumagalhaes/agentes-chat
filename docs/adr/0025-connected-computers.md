@@ -161,3 +161,13 @@ Runner protocol 7 (`EXECUTORS_PROTOCOL`, runner 0.7.0):
 - Every cloud with an API can become a provider with only a lifecycle adapter.
 - Shell commands on a connected machine are as powerful as that OS user; isolation is the machine owner's choice (dedicated user, container, VM).
 - A pending upload that never completes expires; the tool times out with a clear message and nothing is stored.
+
+## Addendum (2026-12-02): the right hand's place on its owner's computer
+
+A computer a person connected may also host that person's own place of the team's right hand, when they pick it on
+its "Computador" row (ADR 0175, amendment of 2026-12-02): a folder and a browser profile of the computer's user, as
+any agent of theirs there. Only its owner places it, only their own DM's runs use it, and no other person's place or
+the shared one ever reaches it. A computer set up to keep users apart (`system` mode), one marked the workspace's, and
+one where agents never live on brought computers (`mayBeHome`) never host one. `GET …/me/right-hand-place` and
+`PUT …/me/right-hand-place` `{ machineId: uuid | null }` read and set it.
+
