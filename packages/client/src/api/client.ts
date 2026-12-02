@@ -61,6 +61,8 @@ import type {
   AgentLineChange,
   AgentMailbox,
   AgentMailboxInput,
+  AgentOwnMcp,
+  AgentOwnMcpChange,
   AgentPlanUsage,
   AgentProposal,
   AgentProxies,
@@ -498,6 +500,10 @@ export interface ApiClient {
         text?: string | null;
         /** Files (artifact ids) sent with the take. */
         attachments?: string[];
+        /** What it is about in the file beside the chat (ADR 0199): the message's `meta.liveRef`, as for text. */
+        liveRef?: { artifactId: string; selection?: unknown };
+        /** Sent from the thread panel ("Responder"): the server marks the thread opened by the reply, as for text. */
+        openThread?: boolean;
       },
     ): Promise<{ clipId: string }>;
   };
@@ -1335,6 +1341,8 @@ export interface ApiClient {
     computer(orgId: string, agentId: string): Promise<AgentComputer>;
     /** Which computer the agent uses: a connected machine, or `null` for none. */
     setTarget(orgId: string, agentId: string, machineId: string | null): Promise<ComputerTarget>;
+    /** Adding takes whoever connected the agent's computer; removing, anyone who manages the agent. */
+    setOwnMcp(orgId: string, agentId: string, change: AgentOwnMcpChange | boolean): Promise<AgentOwnMcp>;
   };
   /** Bring your own devices: computers people connect and the phones they reach, as agents' targets. */
   devices: {

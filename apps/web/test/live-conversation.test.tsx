@@ -45,12 +45,16 @@ mock.module("../src/components/live/canvas", () => ({
 }));
 
 const { closeAllLiveRooms } = await import("@agenteschat/client");
+const { fakeMicrophone } = await import("@agenteschat/ui/testing");
 const { act, cleanup, fireEvent, waitFor, within } = await import("@testing-library/react");
 const { ADA_ID, createFakeApi, fakeLiveOf, GENERAL_ID, ORG_ID, seedState } = await import("./fake-api");
 const { renderApp, screen, settle } = await import("./render");
 
+let restore = () => {};
 afterEach(() => {
   cleanup();
+  restore();
+  restore = () => {};
   closeAllLiveRooms();
   // The conversation's open or closed state is the person's choice, kept in the browser: each test starts fresh.
   window.localStorage.clear();
@@ -70,8 +74,9 @@ async function setup({
   count = 0,
   unread = { unread: 0, mentions: 0 },
   replies = [] as { body: string; meta?: Record<string, unknown> }[],
+  voice = false,
 } = {}) {
-  const state = seedState();
+  const state = seedState(voice ? { media: { voiceAvailable: true } } : {});
   const api = createFakeApi(state);
   const live = fakeLiveOf.get(api);
   if (!live) throw new Error("the fake API has no live fake");
@@ -233,6 +238,37 @@ describe("a live file's conversation", () => {
     await click(screen().getByRole("button", { name: "Não mandar a seleção" }));
     await settle(2);
     expect(document.querySelector(".lf-quote")).toBeNull();
+  });
+
+  test("a voice take carries what is selected too, and the quote goes once it is sent", async () => {
+    restore = fakeMicrophone();
+    const { api, file } = await setup({ count: 1, voice: true });
+    const sent: { liveRef?: unknown; threadId?: string | null }[] = [];
+    api.voice.send = async (_org, _channel, input) => {
+      sent.push(input);
+      return { clipId: "clip-1" };
+    };
+    await open(`/org/${ORG_ID}/drive/${file.id}`, api);
+    await waitFor(() => expect(composer()).toBeTruthy());
+    await click(within(editor()).getByRole("button", { name: "select range" }));
+    await settle(2);
+    expect(document.querySelector(".lf-quote")?.textContent).toBe("Sobre C2:D6 em Custos");
+    const talk = within(panel() as HTMLElement);
+    await act(async () => {
+      fireEvent.pointerDown(talk.getByRole("button", { name: "Gravar áudio" }), { button: 0 });
+      fireEvent.pointerUp(window);
+    });
+    await act(() => Bun.sleep(800));
+    await act(async () => fireEvent.click(talk.getByRole("button", { name: "Enviar áudio" })));
+    await settle(6);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.liveRef).toEqual({
+      artifactId: file.id,
+      selection: { label: "Custos!C2:D6", sheet: "s1", range: "C2:D6" },
+    });
+    expect(document.querySelector(".lf-quote")).toBeNull();
+    // The bubble shows what it is about at once, as a typed message's does.
+    expect(panel()?.textContent).toContain("C2:D6");
   });
 
   test("the file's buttons ask in it: the conversation opens with the agent's @ and the words", async () => {

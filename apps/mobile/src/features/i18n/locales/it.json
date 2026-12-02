@@ -132,9 +132,6 @@
     "cancelAheadText": "Non viene eseguita all’ora prevista. Per farla più tardi, approvala di nuovo quando l’agente lo chiede.",
     "asksIn": "chiede la tua approvazione · #{{channel}}",
     "asksYou": "chiede la tua approvazione",
-    "expiresIn_one": "scade tra {{count}} min",
-    "expiresIn_many": "scade tra {{count}} min",
-    "expiresIn_other": "scade tra {{count}} min",
     "refuse": "Rifiuta",
     "approve": "Approva",
     "hold": "Tieni premuto per approvare",
@@ -153,6 +150,13 @@
       "why": "Perché",
       "service": "Servizio",
       "nextTime": "La prossima volta"
+    },
+    "fromMailbox": "da {{from}}",
+    "details": {
+      "does": "Cosa farà {{name}}",
+      "exact": "Solo questa volta e con questi valori. La chiamata esatta: `{{call}}`",
+      "from": "Da dove arriva",
+      "asked": "Richiesta"
     },
     "whyPlaceholderF": "Perché? Facoltativo, ma {{name}} impara da questo",
     "whyPlaceholderM": "Perché? Facoltativo, ma {{name}} impara da questo",
@@ -1286,6 +1290,13 @@
     "accountNoWorkspace": "Ancora nessuno spazio di lavoro",
     "teamServerLeadShort": "Quello che il tuo team apre nel browser.",
     "teamServerQuestion": "Qual è l'indirizzo del tuo team?",
+    "computerSignIn": {
+      "title": "Accedi su un computer",
+      "stepOpen": "Sul computer, apri {{server}}.",
+      "stepCode": "Scegli {{ask}} nella pagina di accesso e scrivi questo codice.",
+      "stepLink": "Mandati questo link e aprilo sul computer.",
+      "share": "Condividi il link"
+    },
     "account": {
       "title": "Account",
       "save": "OK",
@@ -1294,8 +1305,6 @@
       "fromCamera": "Scatta una foto",
       "removePhoto": "Rimuovi foto",
       "noCamera": "Nessun accesso alla fotocamera",
-      "photoSaved": "Foto salvata",
-      "photoRemoved": "Foto rimossa",
       "photoFailed": "Non è stato possibile caricare la foto",
       "photoTooBig": "La foto è troppo grande. Provane un'altra.",
       "name": "Nome",
@@ -2118,7 +2127,6 @@
       "shareNote": "Condividere un telefono non condivide mai {{host}}.",
       "showHow": "Mostrami come",
       "name": "Nome",
-      "renamed": "Ora si chiama {{name}}",
       "stop": "Ferma {{name}}",
       "stopTitle": "Fermare {{name}} su {{device}}?",
       "stopText": "Quello che ci sta girando si ferma ora. Potrai chiederlo di nuovo più tardi.",

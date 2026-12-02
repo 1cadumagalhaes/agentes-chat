@@ -1220,7 +1220,8 @@
       "machines.maintenance.short.host_maintenance",
       "machines.maintenance.short.other",
       "unreads.conversations",
-      "empty.appVersion"
+      "empty.appVersion",
+      "approval.change.message"
     ],
     "de": [
       "devices.permission.names.automation",
@@ -1749,7 +1750,8 @@
       "onboarding.meet.name",
       "empty.appVersion",
       "empty.crashDetails",
-      "skills.one.text"
+      "skills.one.text",
+      "openOnPhone.tabComputer"
     ],
     "it": [
       "devices.threads",
@@ -2172,7 +2174,8 @@
       "connectors.names.datadog_ap1",
       "connectors.names.datadog_ap2",
       "onboarding.areas.list.marketing.title",
-      "onboarding.areas.list.marketing.role"
+      "onboarding.areas.list.marketing.role",
+      "openOnPhone.tabComputer"
     ],
     "nl": [
       "devices.threads",
@@ -2878,7 +2881,8 @@
       "onboarding.areas.list.marketing.role",
       "sidebarColumn.label",
       "sidebarDms.agentTag",
-      "empty.crashDetails"
+      "empty.crashDetails",
+      "openOnPhone.tabComputer"
     ],
     "ja": [
       "live.sheet.args.k",

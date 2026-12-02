@@ -463,26 +463,28 @@ describe("Notificações", () => {
         origin: { kind: "routine", routineId: "rt-1", routineName: "Vigiar erros" },
         expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
       },
-      createdAt: ago(5),
-      updatedAt: ago(5),
+      // Exactly 5 minutes, not `ago(5)`: that one squeezes into today after midnight (only the order counts there), and
+      // its row would read "agora". Under an hour the row says minutes, yesterday's or not.
+      createdAt: new Date(Date.now() - 5 * 60_000).toISOString(),
+      updatedAt: new Date(Date.now() - 5 * 60_000).toISOString(),
     });
     await go(seed([asked]));
-    // Its row says how long is left to decide where the others say when, in attention this close to the end.
+    // Its row says when it came, as the others do: nothing counts down, even this close to the end (ADR 0273).
     const end = row("n-ap").querySelector(".ib-row__end") as HTMLElement;
-    expect(end.textContent).toBe("1 h");
-    expect(end.classList.contains("is-urgent")).toBe(true);
-    const card = read().querySelector(".rq") as HTMLElement;
-    expect(card.getAttribute("data-ask-kind")).toBe("approval");
-    expect(card.querySelector(".rq__kind")?.textContent).toBe("Atlas · Pede sua aprovação");
-    expect(card.querySelector(".rq__well")).toBeTruthy();
-    // Decided right here: a deploy takes a hold, and Agora não asks for the reason.
+    expect(end.textContent).toBe("há 5 min");
+    expect(end.classList.contains("is-urgent")).toBe(false);
+    // The inbox's own read of it: who asks, then the action as its title.
+    const card = read().querySelector(".rqp") as HTMLElement;
+    expect(card.querySelector(".ib-read__who")?.textContent).toStartWith("Atlas pede sua aprovação");
+    expect(card.querySelector(".ib-read__title")?.textContent).toBeTruthy();
+    // Decided right here: a deploy takes a hold, and Recusar asks for the reason.
     expect(within(card).getByRole("button", { name: /segure para confirmar/ })).toBeTruthy();
     // Remind me later and Done are the open item's menu, for an approval as for anything else.
     expect(card.querySelector(".nt-tail")).toBeNull();
     expect(await moreItems()).toEqual(MORE);
     // Who decides it and manages agents can change when Atlas asks, right on the item.
     expect(within(card).getByRole("button", { name: "Mudar quando perguntar" })).toBeTruthy();
-    await click(within(card).getByRole("button", { name: "Agora não" }));
+    await click(within(card).getByRole("button", { name: "Recusar" }));
     expect(card.querySelector("textarea")).toBeTruthy();
   });
 
@@ -1604,8 +1606,11 @@ describe("one inbox (ADR 0218)", () => {
     [...document.querySelectorAll<HTMLElement>(".ib-list .ap-li")].map((r) => r.getAttribute("data-id"));
   const requestRow = (id: string) => document.querySelector(`.ib-list .ap-li[data-id="${id}"]`) as HTMLElement;
   const openCard = () => read().querySelector(".rq") as HTMLElement;
-  /** What the open request would run: a decided card names no id. */
-  const openDetail = () => openCard().querySelector(".rq__wt small")?.textContent;
+  /** A request open beside the list: the inbox's own read of it (ADR 0273). */
+  const openRead = () => read().querySelector(".rqp") as HTMLElement;
+  /** How the open request ended, and when, at its foot. */
+  const outcome = () => openRead().querySelector(".rqp__outcome > span")?.textContent;
+  const endedWhen = () => openRead().querySelector(".rqp__outcome time")?.textContent;
 
   test("the first waiting item opens beside the list, ahead of anything newer; on a narrow screen the list stays", async () => {
     const [q] = inbox();
@@ -1677,19 +1682,19 @@ describe("one inbox (ADR 0218)", () => {
     expect(rowIds()).toEqual([]);
     // The newest opens by itself.
     expect(requestRow("ap-later").getAttribute("aria-current")).toBe("true");
-    expect(openDetail()).toBe("github.run_workflow · cleanup.yml");
+    const laterEnded = endedWhen();
+    expect(laterEnded).toBeTruthy();
     await click(requestRow("ap-old"));
     await settle(4);
     expect(requestRow("ap-old").getAttribute("aria-current")).toBe("true");
     expect(requestRow("ap-later").getAttribute("aria-current")).toBeNull();
-    const card = openCard();
-    expect(openDetail()).toBe("github.run_workflow · rollback.yml");
-    expect(card.getAttribute("data-ask-kind")).toBe("approval");
+    const card = openRead();
+    // The other one opened in its place: it ended at another time.
+    expect(endedWhen()).not.toBe(laterEnded);
     // Decided: who approved it, and nothing left to decide.
-    expect(card.classList.contains("rq--ended")).toBe(true);
-    expect(card.querySelector(".rq__answer-text")?.textContent).toBe("Aprovado por João");
+    expect(outcome()).toBe("Aprovado por João");
     expect(card.querySelector("[data-approve]")).toBeNull();
-    expect(within(card).queryByRole("button", { name: "Agora não" })).toBeNull();
+    expect(within(card).queryByRole("button", { name: "Recusar" })).toBeNull();
     // Nothing to mark read or clear there, and no keys.
     const menu = await filterMenu();
     expect(menu.queryByRole("menuitem", { name: "Concluir todas" })).toBeNull();
@@ -1781,8 +1786,8 @@ describe("one inbox (ADR 0218)", () => {
     expect(location.search).toEqual({ approval: "ap-deploy" });
     expect(filterName()).toBe("Tudo");
     expect([...document.querySelectorAll<HTMLElement>(".ib-list .is-on")].map((r) => r.dataset.n)).toEqual(["n-ap"]);
-    expect(openCard().getAttribute("data-ask-id")).toBe("ap-deploy");
-    expect(within(openCard()).getByRole("button", { name: /segure para confirmar/ })).toBeTruthy();
+    expect(openRead().querySelector("[data-approve]")?.getAttribute("data-approve")).toBe("ap-deploy");
+    expect(within(openRead()).getByRole("button", { name: /segure para confirmar/ })).toBeTruthy();
     cleanup();
 
     // One already decided: among the decided requests, open.
@@ -1790,8 +1795,7 @@ describe("one inbox (ADR 0218)", () => {
     expect(location.pathname).toBe(inboxPath);
     expect(filterName()).toBe("Pedidos decididos");
     expect(requestRow("ap-old").getAttribute("aria-current")).toBe("true");
-    expect(openDetail()).toBe("github.run_workflow · rollback.yml");
-    expect(openCard().querySelector(".rq__answer-text")?.textContent).toBe("Aprovado por João");
+    expect(outcome()).toBe("Aprovado por João");
     cleanup();
 
     // The approvals' page with no request named: what waits.

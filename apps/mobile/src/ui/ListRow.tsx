@@ -55,8 +55,6 @@ export interface ListRowProps extends Omit<PressableProps, "style" | "children">
   titleLines?: number;
   /** On the right of line 1 (the time, faint; darker when unread). */
   time?: string | null;
-  /** The time is a deadline close to its end: in the color of what waits on the person. */
-  timeWaiting?: boolean;
   /** A small faint line under the title (what and where: "Missão · #canal"). */
   over?: ReactNode;
   /** Line 2 (a string is drawn in the readable secondary color, up to two lines). */
@@ -98,7 +96,6 @@ export function ListRow({
   titleLines = 1,
   titleAside,
   time,
-  timeWaiting,
   over,
   sub,
   subLines = 2,
@@ -154,12 +151,7 @@ export function ListRow({
                 variant={TIME_VARIANT}
                 // The secondary ink on Android, as Material's trailing text; darker when unread on both.
                 tone={unread ? "ink2" : ANDROID ? "muted" : "faint"}
-                style={[
-                  LIST_TIME,
-                  ANDROID ? ANDROID_TIME : null,
-                  unread && styles.unreadTime,
-                  timeWaiting && { color: c.amberInk, fontWeight: weights.semibold },
-                ]}
+                style={[LIST_TIME, ANDROID ? ANDROID_TIME : null, unread && styles.unreadTime]}
               >
                 {time}
               </Text>

@@ -15,7 +15,7 @@ import { usePane } from "@/ui/pane";
 import { ToastAnchorInView } from "@/ui/Toast";
 import { chooseAction } from "../settings/parts";
 import { useColors, useDirectory, useMeId, usePullRefresh } from "../shared/hooks";
-import { type HeaderWordAction, PushedHeader } from "../shared/parts";
+import { type HeaderWordAction, PushedHeader, successHaptic } from "../shared/parts";
 import { type AccountDraft, PHOTO_MAX_BASE64, photoContentType } from "./logic";
 
 const NOTHING_TO_READ = () => Promise.resolve();
@@ -182,7 +182,7 @@ export function useChangePhoto() {
         contentType: photoContentType(a.mimeType, a.fileName, a.base64),
       });
       refreshProfile(qc, org.orgId);
-      toast({ title: t("mobile.me.account.photoSaved") });
+      successHaptic();
     } catch {
       toast({ title: t("mobile.me.account.photoFailed"), icon: "x" });
     } finally {
@@ -194,7 +194,7 @@ export function useChangePhoto() {
     try {
       await api.orgs.removeAvatar(org.orgId);
       refreshProfile(qc, org.orgId);
-      toast({ title: t("mobile.me.account.photoRemoved") });
+      successHaptic();
     } catch {
       toast({ title: t("mobile.app.failed"), icon: "x" });
     }

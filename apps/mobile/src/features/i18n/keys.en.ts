@@ -134,8 +134,6 @@ export const featureKeysEn = {
     cancelAheadText: "It won't run at its time. To do it later, approve it again when the agent asks.",
     asksIn: "asks for your approval · #{{channel}}",
     asksYou: "asks for your approval",
-    expiresIn_one: "expires in {{count}} min",
-    expiresIn_other: "expires in {{count}} min",
     refuse: "Decline",
     approve: "Approve",
     hold: "Hold to approve",
@@ -158,6 +156,16 @@ export const featureKeysEn = {
       why: "Why",
       service: "Service",
       nextTime: "Next time",
+    },
+    /** Under an email's title on its card and its screen: the mailbox it goes from. */
+    fromMailbox: "from {{from}}",
+    /** "Request details", pushed from the request's screen: what it runs with and where it came from. */
+    details: {
+      does: "What {{name}} will do",
+      /** Under the values: the exact call, between backticks so it reads as code. */
+      exact: "Only this once and with these values. The exact call: `{{call}}`",
+      from: "Where it came from",
+      asked: "Asked",
     },
     whyPlaceholderF: "Why? Optional, but {{name}} learns from it",
     whyPlaceholderM: "Why? Optional, but {{name}} learns from it",
@@ -1310,6 +1318,14 @@ export const featureKeysEn = {
     teamServerLeadShort: "What your team opens in the browser.",
     /** The team server's screen: the question is the title, in two lines on the sign-in's ruler. */
     teamServerQuestion: "What's your team's address?",
+    /** Conta's "Sign in on a computer" (the web's Open on another device › Computer). {{ask}}: `auth.code.ask`. */
+    computerSignIn: {
+      title: "Sign in on a computer",
+      stepOpen: "On the computer, open {{server}}.",
+      stepCode: "Choose {{ask}} on its sign-in page and type this code.",
+      stepLink: "Send yourself this link and open it on the computer.",
+      share: "Share the link",
+    },
     account: {
       title: "Account",
       save: "OK",
@@ -1318,8 +1334,6 @@ export const featureKeysEn = {
       fromCamera: "Take photo",
       removePhoto: "Remove photo",
       noCamera: "No access to the camera",
-      photoSaved: "Photo saved",
-      photoRemoved: "Photo removed",
       photoFailed: "Couldn't upload the photo",
       photoTooBig: "That photo is too big. Try another.",
       name: "Name",
@@ -2200,7 +2214,6 @@ export const featureKeysEn = {
       shareNote: "Sharing a phone never shares {{host}}.",
       showHow: "Show me how",
       name: "Name",
-      renamed: "Renamed to {{name}}",
       stop: "Stop {{name}}",
       /** The system alert before stopping who uses the phone now. */
       stopTitle: "Stop {{name}} on {{device}}?",

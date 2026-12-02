@@ -115,6 +115,7 @@ export function GitHubAppPanel({ onConnectAccount }: { onConnectAccount: () => v
               : t("githubApp.none")}
         </p>
       )}
+      {panel.polled && <p className="small muted">{t("githubApp.polled")}</p>}
       {panel.connectAccount && (
         <span className="ac-acts">
           <Button size="sm" variant="ghost" icon="plus" onClick={onConnectAccount}>

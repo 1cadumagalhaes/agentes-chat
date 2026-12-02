@@ -43,7 +43,15 @@ import {
   XCODE_FIX_POLL_MS,
   xcodeFixLive,
 } from "../lib/devices";
-import { answerWithin, isGone, noAnswer, sendFailureOf, sendWaits, sessionEnded } from "../lib/errors";
+import {
+  answerWithin,
+  isGone,
+  noAnswer,
+  sendFailureOf,
+  sendWaits,
+  sessionEnded,
+  voiceSendRetries,
+} from "../lib/errors";
 import { ISSUES_VIEW_DEFAULT, type IssuesViewChange, withIssuesView } from "../lib/issues-view";
 import { CLI_INSTALL_POLL_MS, LoginReadError, loginReadPasses } from "../lib/machines";
 import { GIF_PAGE, isMediaAfterReply, messageMediaOf, postedMedia } from "../lib/media";
@@ -108,6 +116,7 @@ import type {
   AgentLineChange,
   AgentMailbox,
   AgentMailboxInput,
+  AgentOwnMcpChange,
   AgentProposal,
   AgentProposalDecision,
   AgentSetup,
@@ -3069,16 +3078,33 @@ export function dropLocalVoice(qc: QueryClient, orgId: string, channelId: string
   const url = voiceLocal.get(clientId);
   if (url) URL.revokeObjectURL(url);
   voiceLocal.delete(clientId);
+  voiceAgain.delete(clientId);
   const without = (list: Message[] | undefined) => list?.filter((m) => !(m.local && m.clientId === clientId));
   qc.setQueryData<Message[]>(keys.messages(orgId, channelId), without);
 }
 
+/** Recordings that failed to go, kept with their bubble: `clientId` → sending it again (`retryVoice`). */
+const voiceAgain = new Map<string, () => Promise<boolean>>();
+
+/** Sends a failed recording again, with the same `clientId`. False when this tab no longer holds it. */
+export function retryVoice(clientId: string | null | undefined): boolean {
+  const again = clientId ? voiceAgain.get(clientId) : undefined;
+  if (!again) return false;
+  void again();
+  return true;
+}
+
+/** Tries a refused recording is sent again by itself when the server failed on its side, before it shows as failed. */
+const VOICE_SERVER_TRIES = 2;
+
 /**
  * Sends a recording (ADR 0100): its bubble appears at once and stays until the server's message replaces it (same
  * `clientId`). Without a connection the recording waits in memory and goes when it comes back, with the same
- * `clientId`, so a send whose answer was lost is stored once. `onRefused`: the server said no, and the bubble went.
- * `text` and the files in `meta.artifacts` (as `localMeta` writes them) go in the same message. Resolves false when
- * the server refused it, so the caller can give the text and the files back.
+ * `clientId`, so a send whose answer was lost is stored once. A failure on the server's side (a 5xx, a timeout, a busy
+ * limit) is tried again by itself a few times. Whatever still fails keeps the recording: its bubble turns "Não
+ * enviada" with why and a retry (`retryVoice`), and `onRefused` hears it. Never lost to a failed send.
+ * `text` and the files in `meta.artifacts` (as `localMeta` writes them) go in the same message, and stay with it.
+ * Resolves whether it went.
  */
 export function useSendVoice(
   orgId: string,
@@ -3087,74 +3113,112 @@ export function useSendVoice(
 ) {
   const api = useApi();
   const qc = useQueryClient();
-  const key = keys.messages(orgId, channelId);
   const latest = useRef(options);
   latest.current = options;
   return useCallback(
-    async (input: {
-      blob: Blob;
-      durationMs: number;
-      peaks: number[];
-      threadId: string | null;
-      replyTo: string | null;
-      language: string | null;
-      meta?: Record<string, unknown>;
-      text?: string;
-    }): Promise<boolean> => {
-      const { blob, durationMs, peaks, threadId, replyTo, language, meta } = input;
-      const text = input.text?.trim() ?? "";
-      const attachments = artifactRefs(meta).map((r) => r.id);
-      const clientId = newClientId();
-      voiceLocal.set(clientId, URL.createObjectURL(blob));
-      const local: Message = {
-        id: `local-${clientId}`,
-        channelId,
-        threadId,
-        author: { type: "person", id: latest.current.me.id },
-        body: text,
-        mentionedAgentIds: [],
-        agentRunId: null,
-        meta: { ...meta, voice: { clipId: "", durationMs, peaks, ...(text ? { text } : {}) } },
-        clientId,
-        local: "pending",
-        createdAt: new Date().toISOString(),
-      };
-      qc.setQueryData<Message[]>(key, (list) => upsertMessage(list, local));
-      playSound("send");
-      const waiting = (on: boolean) =>
-        qc.setQueryData<Message[]>(key, (list) =>
-          list?.map((m) =>
-            m.local && m.clientId === clientId ? { ...m, meta: { ...m.meta, [VOICE_WAITING]: on } } : m,
-          ),
-        );
-      for (let attempt = 0; ; attempt++) {
-        try {
-          await api.voice.send(orgId, channelId, {
-            blob,
-            durationMs,
-            peaks,
-            clientId,
-            threadId,
-            replyTo,
-            language,
-            ...(text ? { text } : {}),
-            ...(attachments.length > 0 ? { attachments } : {}),
-          });
-          waiting(false);
-          return true;
-        } catch (error) {
-          if (!sendWaits(error)) {
-            dropLocalVoice(qc, orgId, channelId, clientId);
-            latest.current.onRefused?.(error);
-            return false;
-          }
-          waiting(true);
-          await voiceRetryWait(attempt);
-        }
-      }
-    },
-    [api, qc, key, orgId, channelId],
+    (input: VoiceSendInput) =>
+      sendVoiceMessage(api, qc, orgId, channelId, input, {
+        me: latest.current.me,
+        onRefused: (error) => latest.current.onRefused?.(error),
+      }),
+    [api, qc, orgId, channelId],
   );
+}
+
+export interface VoiceSendInput {
+  blob: Blob;
+  durationMs: number;
+  peaks: number[];
+  threadId: string | null;
+  replyTo: string | null;
+  language: string | null;
+  meta?: Record<string, unknown>;
+  text?: string;
+  /** What it is about in the file beside the chat (ADR 0199), as text carries it in `meta.liveRef`. */
+  liveRef?: { artifactId: string; selection?: unknown } | null;
+  /** Sent from the thread panel: the reply makes it a "Responder" thread, as text does (`OPEN_THREAD`). */
+  openThread?: boolean;
+}
+
+/** `useSendVoice`'s send, outside React (tests). `wait`: between tries (`voiceRetryWait`). */
+export async function sendVoiceMessage(
+  api: ApiClient,
+  qc: QueryClient,
+  orgId: string,
+  channelId: string,
+  input: VoiceSendInput,
+  options: { me: { id: string }; onRefused?: (error: unknown) => void; wait?: (attempt: number) => Promise<void> },
+): Promise<boolean> {
+  const key = keys.messages(orgId, channelId);
+  const wait = options.wait ?? voiceRetryWait;
+  const { blob, durationMs, peaks, threadId, replyTo, language, meta, liveRef, openThread } = input;
+  const text = input.text?.trim() ?? "";
+  const attachments = artifactRefs(meta).map((r) => r.id);
+  const clientId = newClientId();
+  voiceLocal.set(clientId, URL.createObjectURL(blob));
+  const local: Message = {
+    id: `local-${clientId}`,
+    channelId,
+    threadId,
+    author: { type: "person", id: options.me.id },
+    body: text,
+    mentionedAgentIds: [],
+    agentRunId: null,
+    meta: { ...meta, voice: { clipId: "", durationMs, peaks, ...(text ? { text } : {}) } },
+    clientId,
+    local: "pending",
+    createdAt: new Date().toISOString(),
+  };
+  qc.setQueryData<Message[]>(key, (list) => upsertMessage(list, local));
+  playSound("send");
+  const mark = (change: Partial<Message> & { waiting: boolean }) =>
+    qc.setQueryData<Message[]>(key, (list) =>
+      list?.map((m) => {
+        if (!(m.local && m.clientId === clientId)) return m;
+        const { waiting, ...rest } = change;
+        return { ...m, ...rest, meta: { ...m.meta, [VOICE_WAITING]: waiting } };
+      }),
+    );
+  const go = async (): Promise<boolean> => {
+    for (let attempt = 0, serverTries = 0; ; attempt++) {
+      try {
+        await api.voice.send(orgId, channelId, {
+          blob,
+          durationMs,
+          peaks,
+          clientId,
+          threadId,
+          replyTo,
+          language,
+          ...(text ? { text } : {}),
+          ...(attachments.length > 0 ? { attachments } : {}),
+          ...(liveRef ? { liveRef } : {}),
+          ...(openThread ? { openThread } : {}),
+        });
+        voiceAgain.delete(clientId);
+        mark({ waiting: false });
+        return true;
+      } catch (error) {
+        if (sendWaits(error)) {
+          mark({ waiting: true });
+          await wait(attempt);
+          continue;
+        }
+        if (voiceSendRetries(error) && serverTries < VOICE_SERVER_TRIES) {
+          await wait(serverTries++);
+          continue;
+        }
+        voiceAgain.set(clientId, () => {
+          mark({ waiting: false, local: "pending", sendFailure: undefined });
+          return go();
+        });
+        mark({ waiting: false, local: "failed", sendFailure: sendFailureOf(error) });
+        options.onRefused?.(error);
+        return false;
+      }
+    }
+  };
+  return go();
 }
 
 /**
@@ -7291,6 +7355,18 @@ export function useSetComputerTarget(orgId: string) {
       void qc.invalidateQueries({ queryKey: keys.computer(orgId, agentId) });
       void qc.invalidateQueries({ queryKey: keys.machines(orgId) });
     },
+  });
+}
+
+/** "Use this computer's own MCP servers": all or none, or these servers; the computer view follows the answer. */
+export function useSetAgentOwnMcp(orgId: string, agentId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (change: AgentOwnMcpChange | boolean) => api.sandbox.setOwnMcp(orgId, agentId, change),
+    meta: { silent: true },
+    onSuccess: (ownMcp) =>
+      qc.setQueryData<AgentComputer>(keys.computer(orgId, agentId), (old) => (old ? { ...old, ownMcp } : old)),
   });
 }
 

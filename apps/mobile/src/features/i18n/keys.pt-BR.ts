@@ -138,8 +138,6 @@ export const featureKeysPtBR = {
     cancelAheadText: "Ela não roda na hora marcada. Para fazer depois, aprove de novo quando o agente pedir.",
     asksIn: "pede sua aprovação · #{{channel}}",
     asksYou: "pede sua aprovação",
-    expiresIn_one: "expira em {{count}} min",
-    expiresIn_other: "expira em {{count}} min",
     refuse: "Recusar",
     approve: "Aprovar",
     hold: "Segure para aprovar",
@@ -159,6 +157,16 @@ export const featureKeysPtBR = {
       why: "Por quê",
       service: "Serviço",
       nextTime: "Da próxima vez",
+    },
+    /** Under an email's title on its card and its screen: the mailbox it goes from. */
+    fromMailbox: "de {{from}}",
+    /** "Request details", pushed from the request's screen: what it runs with and where it came from. */
+    details: {
+      does: "O que {{name}} vai fazer",
+      /** Under the values: the exact call, between backticks so it reads as code. */
+      exact: "Só desta vez e com estes valores. A chamada exata: `{{call}}`",
+      from: "De onde veio",
+      asked: "Pedido",
     },
     whyPlaceholderF: "Por quê? Opcional, mas a {{name}} aprende com isso",
     whyPlaceholderM: "Por quê? Opcional, mas o {{name}} aprende com isso",
@@ -1265,6 +1273,13 @@ export const featureKeysPtBR = {
     teamServerLeadShort: "O que o time abre no navegador.",
     /** A tela do servidor da equipe: a pergunta é o título, em duas linhas, na régua do login. */
     teamServerQuestion: "Qual é o endereço da sua equipe?",
+    computerSignIn: {
+      title: "Entrar em um computador",
+      stepOpen: "No computador, abra {{server}}.",
+      stepCode: "Escolha {{ask}} na página de entrada e digite este código.",
+      stepLink: "Mande este link para você e abra no computador.",
+      share: "Compartilhar o link",
+    },
     account: {
       title: "Conta",
       save: "OK",
@@ -1273,8 +1288,6 @@ export const featureKeysPtBR = {
       fromCamera: "Tirar foto",
       removePhoto: "Remover foto",
       noCamera: "Sem acesso à câmera",
-      photoSaved: "Foto salva",
-      photoRemoved: "Foto removida",
       photoFailed: "Não deu para enviar a foto",
       photoTooBig: "Foto grande demais. Tente outra.",
       name: "Nome",
@@ -2091,7 +2104,6 @@ export const featureKeysPtBR = {
       shareNote: "Compartilhar um celular nunca compartilha o {{host}}.",
       showHow: "Mostrar como",
       name: "Nome",
-      renamed: "Agora se chama {{name}}",
       stop: "Parar {{name}}",
       /** The system alert before stopping who uses the phone now. */
       stopTitle: "Parar {{name}} no {{device}}?",

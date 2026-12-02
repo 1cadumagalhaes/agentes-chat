@@ -20,6 +20,7 @@ import {
   registerLiveActivityDevice,
   resolveNotifications,
   runLiveActivityJob,
+  sweepLiveActivityChannels,
   unregisterLiveActivityDevice,
 } from "../src";
 import { addMember, type Fixture, setup } from "./fixtures";
@@ -34,7 +35,7 @@ afterEach(async () => {
   await current?.close();
 });
 
-const { agentRuns, liveActivityDevices, outbox } = schema;
+const { agentRuns, liveActivityChannels, liveActivityDevices, outbox } = schema;
 
 /** The app's push-to-start token and an activity's own token (hex). */
 const START = "a".repeat(160);
@@ -43,6 +44,7 @@ const WIDGETS = "file:///private/var/mobile/Containers/Shared/AppGroup/0A1B2C3D/
 
 const runs = () => f.db.select().from(agentRuns);
 const devices = () => f.db.select().from(liveActivityDevices);
+const channels = () => f.db.select().from(liveActivityChannels);
 
 /** A run as its worker holds it: running, beating at `at`. */
 async function working(runId: string, at = new Date(), startedAt = at) {
@@ -528,6 +530,190 @@ describe("sending (job live-activity.refresh)", () => {
     await anaAsksDev();
     expect(await refreshLiveActivity({ db: f.db, push: null }, f.owner.id)).toBeNull();
     expect(await devices()).toMatchObject([{ startedAt: null, lastSent: null }]);
+  });
+});
+
+describe("on a broadcast channel (iOS 18+, ADR 0210 addendum of 2026-12-01)", () => {
+  /** The fake sender's channels, as Apple's ids are: base64. */
+  const CHANNEL_1 = btoa("channel-1");
+  const CHANNEL_2 = btoa("channel-2");
+
+  test("starts on a channel of its own, updates and ends it there with nothing back from the phone, then closes it", async () => {
+    f = await setup();
+    const push = createFakePushSender();
+    let now = new Date();
+    const deps = { db: f.db, push, now: () => now };
+    const later = async (ms: number) => {
+      now = new Date(now.getTime() + ms);
+      for (const r of await runs()) if (r.status === "running") await working(r.id, now, r.startedAt ?? now);
+    };
+    await register({ broadcast: true });
+    const { run } = await anaAsksDev();
+
+    // Two refreshes at once: one start, on one channel; one opened for nothing closes at once.
+    await Promise.all([refreshLiveActivity(deps, f.owner.id), refreshLiveActivity(deps, f.owner.id)]);
+    expect(push.liveActivities).toHaveLength(1);
+    await sweepLiveActivityChannels({ db: f.db, push }, now);
+    const [device] = await devices();
+    const channel = device?.channelId ?? "";
+    expect((await channels()).map((c) => c.id)).toEqual([channel]);
+    const start = push.liveActivities[0];
+    // Updated from the first moment, so it goes stale as an update does; no token asked for.
+    expect(start).toMatchObject({
+      to: START,
+      event: "start",
+      inputPushChannel: channel,
+      staleDate: seconds(now) + 1800,
+      alert: { title: "Dev", body: "Trabalhando · #general" },
+      priority: 10,
+      apns: { topic: "chat.agentes.app", sandbox: true },
+    });
+    expect(start?.inputPushToken).toBeUndefined();
+    expect(device).toMatchObject({ activityToken: null, startedAt: now });
+    expect(await channels()).toMatchObject([
+      {
+        appId: "chat.agentes.app",
+        apnsSandbox: true,
+        relayInstanceId: null,
+        closeAt: new Date(now.getTime() + 12 * 3600_000),
+      },
+    ]);
+
+    // A new line: a broadcast to its channel, no token needed.
+    await f.db
+      .update(schema.agents)
+      .set({ statusSource: "auto", statusKind: "coding", statusRunId: run.id })
+      .where(eq(schema.agents.id, f.agent.id));
+    await later(6000);
+    await refreshLiveActivity(deps, f.owner.id);
+    expect(push.liveActivities.at(-1)).toMatchObject({ to: channel, channel: true, event: "update", priority: 5 });
+    expect(propsOf(push.liveActivities.at(-1)).agents[0]?.step).toBe("Programando");
+
+    // The run over: "done" and the end, by broadcast; the channel stays an hour for a phone that was away.
+    await f.db.update(agentRuns).set({ status: "done" }).where(eq(agentRuns.id, run.id));
+    await later(10_000);
+    await refreshLiveActivity(deps, f.owner.id);
+    const [done, end] = push.liveActivities.slice(-2);
+    expect(done).toMatchObject({ to: channel, channel: true, event: "update", priority: 10 });
+    expect(end).toMatchObject({ to: channel, channel: true, event: "end", dismissalDate: seconds(now) + 240 });
+    expect(propsOf(end)).toMatchObject({ tone: "done", headline: "Pronto" });
+    expect(await devices()).toMatchObject([{ channelId: null, startedAt: null, lastSent: null }]);
+    expect((await channels())[0]?.closeAt).toEqual(new Date(now.getTime() + 3600_000));
+    expect(await sweepLiveActivityChannels({ db: f.db, push }, now)).toBe(0);
+    const closedBefore = push.closed.length;
+    expect(await sweepLiveActivityChannels({ db: f.db, push }, new Date(now.getTime() + 3600_000))).toBe(1);
+    expect(push.closed.slice(closedBefore)).toEqual([channel]);
+    expect(await channels()).toEqual([]);
+  });
+
+  test("a phone before iOS 18, or a channel Apple won't open (Broadcast off for the app): the activity's own token", async () => {
+    f = await setup();
+    const push = createFakePushSender();
+    let now = new Date();
+    const deps = { db: f.db, push, now: () => now };
+    await register();
+    const { run } = await anaAsksDev();
+    await refreshLiveActivity(deps, f.owner.id);
+    expect(push.channels.size).toBe(0);
+    expect(push.liveActivities[0]).toMatchObject({
+      event: "start",
+      inputPushToken: true,
+      staleDate: seconds(now) + 600,
+    });
+
+    await f.db.update(liveActivityDevices).set({ broadcast: true, startedAt: null, lastSent: null });
+    push.refuseChannels = { retryable: false, error: "APNs answered 403 to a new channel" };
+    now = new Date(now.getTime() + 1000);
+    await working(run.id, now);
+    await refreshLiveActivity(deps, f.owner.id);
+    expect(push.liveActivities[1]).toMatchObject({ event: "start", inputPushToken: true });
+    expect(push.liveActivities[1]?.inputPushChannel).toBeUndefined();
+    expect(await devices()).toMatchObject([{ channelId: null }]);
+    expect(await channels()).toEqual([]);
+  });
+
+  test("past 8 hours its activity ended by itself: work still going starts a new one on a new channel, the old one closes", async () => {
+    f = await setup();
+    const push = createFakePushSender();
+    let now = new Date();
+    const deps = { db: f.db, push, now: () => now };
+    await register({ broadcast: true });
+    const { run } = await anaAsksDev();
+    await refreshLiveActivity(deps, f.owner.id);
+    now = new Date(now.getTime() + 8 * 3600_000);
+    await working(run.id, now);
+    await refreshLiveActivity(deps, f.owner.id);
+    expect(push.liveActivities.map((m) => [m.event, m.inputPushChannel])).toEqual([
+      ["start", CHANNEL_1],
+      ["start", CHANNEL_2],
+    ]);
+    expect(await devices()).toMatchObject([{ channelId: CHANNEL_2, startedAt: now }]);
+    await sweepLiveActivityChannels({ db: f.db, push }, now);
+    expect(push.closed).toEqual([CHANNEL_1]);
+  });
+
+  test("a channel Apple no longer knows is forgotten and closed, and the next change starts one again", async () => {
+    f = await setup();
+    const push = createFakePushSender();
+    let now = new Date();
+    const deps = { db: f.db, push, now: () => now };
+    await register({ broadcast: true });
+    const { run } = await anaAsksDev();
+    await refreshLiveActivity(deps, f.owner.id);
+    push.unregistered.add(CHANNEL_1);
+    await f.db
+      .update(schema.agents)
+      .set({ statusSource: "auto", statusKind: "coding", statusRunId: run.id })
+      .where(eq(schema.agents.id, f.agent.id));
+    now = new Date(now.getTime() + 6000);
+    await working(run.id, now);
+    await refreshLiveActivity(deps, f.owner.id);
+    expect(await devices()).toMatchObject([{ channelId: null, startedAt: null, lastSent: null }]);
+    expect((await channels())[0]?.closeAt.getTime()).toBeLessThanOrEqual(now.getTime());
+    await refreshLiveActivity(deps, f.owner.id);
+    expect(push.liveActivities.at(-1)).toMatchObject({ event: "start", inputPushChannel: CHANNEL_2 });
+  });
+
+  test("an activity the app hands over takes the channel's place; signing out closes a channel; a close that fails waits", async () => {
+    f = await setup();
+    const push = createFakePushSender();
+    const deps = { db: f.db, push };
+    await register({ broadcast: true });
+    await anaAsksDev();
+    await refreshLiveActivity(deps, f.owner.id);
+    expect(await devices()).toMatchObject([{ channelId: CHANNEL_1 }]);
+
+    // The phone's activity is one of its own now (the app handed its token over): the channel has no listener.
+    await register({ activity: { id: "act-1", token: ACTIVITY } });
+    expect(await devices()).toMatchObject([{ channelId: null, activityToken: ACTIVITY }]);
+    expect((await channels())[0]?.closeAt.getTime()).toBeLessThanOrEqual(Date.now());
+    await refreshLiveActivity(deps, f.owner.id);
+    expect(push.liveActivities.at(-1)).toMatchObject({ to: ACTIVITY, event: "update" });
+
+    // A close Apple can't take now is tried again later.
+    push.failing.add(CHANNEL_1);
+    const at = new Date();
+    expect(await sweepLiveActivityChannels({ db: f.db, push }, at)).toBe(0);
+    expect((await channels())[0]?.closeAt).toEqual(new Date(at.getTime() + 15 * 60_000));
+    push.failing.clear();
+    await sweepLiveActivityChannels({ db: f.db, push }, new Date(at.getTime() + 15 * 60_000));
+    expect(push.closed).toEqual([CHANNEL_1]);
+
+    // Another phone on a channel, signed out: its channel closes now.
+    await registerLiveActivityDevice(f.db, f.owner.id, {
+      installId: "install-2",
+      pushToStartToken: "c".repeat(160),
+      widgetsDir: WIDGETS,
+      broadcast: true,
+      locale: "pt-BR",
+    });
+    await refreshLiveActivity(deps, f.owner.id);
+    const second = (await devices()).find((d) => d.installId === "install-2");
+    expect(second?.channelId).toBe(CHANNEL_2);
+    expect(await unregisterLiveActivityDevice(f.db, f.owner.id, "install-2")).toBe(true);
+    await sweepLiveActivityChannels({ db: f.db, push }, new Date());
+    expect(push.closed).toEqual([CHANNEL_1, CHANNEL_2]);
+    expect(await channels()).toEqual([]);
   });
 });
 

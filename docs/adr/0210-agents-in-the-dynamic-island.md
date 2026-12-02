@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-11-18
 - Code: `apps/mobile/src/features/live-activity/*` (the Live Activity, its faces and its registration),
-  `packages/engine/src/live-activity.ts` (what the island shows and when it is sent), `packages/adapters/src/push-apns.ts`
+  `packages/engine/src/live-activity.ts` (what the island shows and when it is sent),
+  `packages/engine/src/live-activity-channels.ts` (its broadcast channels), `packages/adapters/src/push-apns.ts`
   (the Live Activity push), `apps/server/src/routes/app/push.ts` (the registration). "Live activity" in code: the app's
   "island" is already its in-app notice island (ADR 0071).
 
@@ -126,3 +127,55 @@ An agent's time read "20:00:" over "40" on the Lock Screen and "20:0…" in the 
 - **Older apps** draw a timer only for `working` and a mark only for `done`, and ignore fields they don't know: a
   paused agent shows its face, its name and its line with nothing at the end, and the closed island nothing beside the
   face.
+
+## Addendum (2026-12-01): the end always reaches the phone, on a broadcast channel
+
+An activity stayed on the Lock Screen with its agent "working" long after the agent was done. The server starts the
+activity with a push-to-start, and only that activity's own push token can update or end it. That token reaches the
+server only through the app, and the app looked for it only while it was open (on coming to the foreground and every
+15 seconds there). So a person who asked from the web or the desktop, or who locked the phone right after asking, left
+the server with no way to reach the activity: no "done", no end, until the system removed it 8 hours on. Ten minutes
+after the first start, the next work could even start a second activity beside the stuck one.
+
+1. **On iOS 18 and later the activity starts on a broadcast channel of its own.** Right before the start, the server
+   opens a channel at Apple (channel management, `POST /1/apps/<bundle id>/channels` on
+   `api-manage-broadcast.push.apple.com:2196`, or the sandbox's on 2195, with message storage policy 1 so a phone that
+   was away gets the latest), and the push-to-start names it (`input-push-channel`) instead of asking for a token
+   (`input-push-token`). Updates, "done" and the end then go as broadcasts to that channel (`POST
+   /4/broadcasts/apps/<bundle id>` on the usual APNs hosts, `apns-channel-id`), which need nothing back from the
+   phone: they reach the activity with the app suspended, closed or swiped away. Since the server can update it from
+   the first moment, a channel's start goes stale after 30 minutes like an update, and is sent again every 20 while
+   still right. The app says whether the phone takes this (`broadcast` in its registration, from the system version);
+   the device row keeps the activity's channel (`live_activity_devices.channel_id`).
+2. **One channel per activity, always closed.** Apple keeps 10,000 channels per app, for the Cloud and every
+   installation through the push relay together. `live_activity_channels` records each channel opened with the time it
+   is closed (`close_at`): an hour after its activity's end (a phone away for a while still gets the end), at once when
+   the start didn't go, when another refresh started the activity first, when the phone hands over an activity of its
+   own, signs out or is dropped as the eleventh, and 12 hours after opening at the latest (an activity's 8 hours plus
+   its 4 on the Lock Screen), whatever happens to the phone's row. A sweep in the worker (every 5 minutes, in the
+   process that sweeps) deletes the due ones at Apple (`DELETE /1/apps/<bundle id>/channels`); one Apple doesn't know
+   counts as closed, and a failure that may pass is tried again 15 minutes on. A channel's activity past 8 hours ended
+   by itself: it is forgotten, its channel closed, and work still going starts a new one on a new channel. A channel
+   Apple answers as unknown is forgotten like an ended activity's token.
+3. **A token of its own stays the fallback, and now reaches the server in the background.** On iOS 17.2 to 17.x, or
+   when Apple opens no channel (the app's Broadcast capability off, its channels all taken, an outage), the activity
+   asks for its own token as before, and the server logs that at most once an hour. iOS wakes the app in the
+   background to hand over the token of an activity that a push started, but only an observer of
+   `Activity.activityUpdates` hears of that activity, and `expo-widgets` 58.0.29 has none. A patch
+   (`patches/expo-widgets@58.0.29.patch`) adds one to its module: it forwards every activity's token, running or
+   started later, as the module's `onExpoWidgetsTokenReceived` (`addActivityPushTokenListener`), and the app registers
+   it at once, also while in the background. An app the person swiped away may not be woken for it, which the channel
+   covers on iOS 18 and later.
+4. **Through the push relay.** `POST /api/push-relay/v1/live-activities/channels` opens one at Apple for the
+   installation and records it as that installation's; `POST …/live-activities/channels/close` closes it. A broadcast
+   to a channel the relay doesn't hold for that installation is answered gone and a start naming one is refused, and
+   neither reaches Apple. Each installation opens at most 600 an hour and holds at most 300 at once, and the relay
+   closes any of them 12 hours after it opened them, whatever the installation does. A relay from before this answers
+   404, and that installation's activities get a token of their own.
+5. **For whoever runs the app's APNs key.** Broadcast is a capability of the bundle id, turned on only on Apple's
+   developer site (Certificates, Identifiers & Profiles › Identifiers › the app › Push Notifications › Broadcast), not
+   from Xcode, and needs no change to the app's entitlements. Turning it off later deletes all of the app's channels at
+   Apple. Until it is on, every start falls back to a token (point 3).
+
+- **The app** needs a new build: the registration's `broadcast`, and the patched `expo-widgets`. Older builds register
+  without `broadcast` and keep getting a token of their own.

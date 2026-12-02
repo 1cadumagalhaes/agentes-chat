@@ -120,7 +120,6 @@
     "cancelAheadText": "予定の時刻に実行されません。後で行うには、エージェントが求めたときにもう一度承認してください。",
     "asksIn": "があなたの承認を求めています · #{{channel}}",
     "asksYou": "があなたの承認を求めています",
-    "expiresIn_other": "あと{{count}}分で期限切れ",
     "refuse": "却下",
     "approve": "承認",
     "hold": "長押しして承認",
@@ -139,6 +138,13 @@
       "why": "理由",
       "service": "サービス",
       "nextTime": "次回以降"
+    },
+    "fromMailbox": "{{from}}から",
+    "details": {
+      "does": "{{name}}が行うこと",
+      "exact": "今回だけ、この値で実行します。実際の呼び出し: `{{call}}`",
+      "from": "依頼元",
+      "asked": "依頼日時"
     },
     "whyPlaceholderF": "理由は？ 任意ですが、{{name}}が学びます",
     "whyPlaceholderM": "理由は？ 任意ですが、{{name}}が学びます",
@@ -1121,6 +1127,13 @@
     "accountNoWorkspace": "ワークスペースはまだありません",
     "teamServerLeadShort": "チームがブラウザで開いているアドレスです。",
     "teamServerQuestion": "チームのアドレスは？",
+    "computerSignIn": {
+      "title": "コンピューターでサインイン",
+      "stepOpen": "コンピューターで {{server}} を開きます。",
+      "stepCode": "サインインページで {{ask}} を選び、このコードを入力します。",
+      "stepLink": "このリンクを自分に送って、コンピューターで開きます。",
+      "share": "リンクを共有"
+    },
     "account": {
       "title": "アカウント",
       "save": "OK",
@@ -1129,8 +1142,6 @@
       "fromCamera": "写真を撮る",
       "removePhoto": "写真を削除",
       "noCamera": "カメラへのアクセスがありません",
-      "photoSaved": "写真を保存しました",
-      "photoRemoved": "写真を削除しました",
       "photoFailed": "写真をアップロードできませんでした",
       "photoTooBig": "写真が大きすぎます。別の写真をお試しください。",
       "name": "名前",
@@ -1910,7 +1921,6 @@
       "shareNote": "スマートフォンを共有しても、{{host}}は共有されません。",
       "showHow": "やり方を見る",
       "name": "名前",
-      "renamed": "名前を{{name}}に変更しました",
       "stop": "{{name}}を停止",
       "stopTitle": "{{device}}で{{name}}を停止しますか？",
       "stopText": "実行中の処理はすぐに停止します。あとでもう一度依頼できます。",

@@ -940,7 +940,7 @@ export async function connectCustomServer(
     if (input.headers?.length) throw signInOnly();
     return beginComposioConnect(deps, actorId, orgId, { ...input, personal });
   }
-  const url = await assertPublicHttpsUrl(input.serverUrl.trim(), deps.resolveHost);
+  const url = await assertPublicHttpsUrl(input.serverUrl.trim(), deps.resolveHost, { localMcp: true });
   // Composio's address spelled another way is still Composio's: nothing is sent or kept there.
   if (composioToolkitTyped(url)) throw signInOnly();
   // Checked before anyone signs in for nothing.

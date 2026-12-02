@@ -613,6 +613,15 @@
     "hidePassword": "Passwort verbergen",
     "capsLock": "Feststelltaste ist an",
     "tooManyTries": "Zu viele Versuche. Warte ein paar Minuten und versuch es noch einmal.",
+    "code": {
+      "ask": "Hast du einen Code?",
+      "title": "Gib den Code ein",
+      "lead": "Öffne auf einem Gerät, auf dem du angemeldet bist, Dein Konto › Auf einem anderen Gerät öffnen › Computer.",
+      "label": "Anmeldecode",
+      "invalid": "Dieser Code ist abgelaufen oder wurde schon benutzt. Erstelle auf deinem anderen Gerät einen neuen.",
+      "tries_one": "Zu viele Versuche mit einem Anmeldecode. Versuch es in {{count}} Minute noch einmal.",
+      "tries_other": "Zu viele Versuche mit einem Anmeldecode. Versuch es in {{count}} Minuten noch einmal."
+    },
     "passwordTries_one": "Zu viele Passwortversuche für dieses Konto. Versuch es in {{count}} Minute noch einmal.",
     "passwordTries_other": "Zu viele Passwortversuche für dieses Konto. Versuch es in {{count}} Minuten noch einmal.",
     "accountBlocked": "Dieses Konto kann sich nicht anmelden.",
@@ -1310,6 +1319,11 @@
       "renamed": "Wird zu @{{handle}}: @{{wanted}} gibt es hier schon.",
       "joins": "Die Agenten treten dem bestehenden #{{name}} bei.",
       "updates": "Seit dem letzten Import in der anderen App geändert: Die Version hier macht Platz für die neue.",
+      "asks": {
+        "always": "Fragt vor jeder Änderung, wie dort.",
+        "never": "Fragt nie, wie dort, wo er vollen Zugriff hatte.",
+        "dropped": "Hatte dort vollen Zugriff. Hier fragt er wie der Workspace: Nur wer Agenten verwaltet, kann einen Agenten nie fragen lassen."
+      },
       "trimmed": "Gekürzt, damit es passt: {{fields}}.",
       "fields": {
         "name": "Name",
@@ -1343,7 +1357,11 @@
         "path_one": "{{who}} verweist in den Anweisungen auf {{label}}, aber das kam nicht mit dem Import, deshalb kann der Agent es nicht öffnen. Lege diese Dateien in den Drive oder nimm den Pfad aus den Anweisungen.",
         "path_other": "{{who}} verweisen in ihren Anweisungen auf {{label}}, aber das kam nicht mit dem Import, deshalb können die Agenten es nicht öffnen. Lege diese Dateien in den Drive oder nimm den Pfad aus den Anweisungen.",
         "webhook_one": "Die Routine {{label}} von {{who}} bekommt hier eine neue Adresse: Ändere sie auf der Website oder in der App, die die alte aufgerufen hat.",
-        "webhook_other": "Die Routine {{label}} von {{who}} bekommt hier eine neue Adresse: Ändere sie auf der Website oder in der App, die die alte aufgerufen hat."
+        "webhook_other": "Die Routine {{label}} von {{who}} bekommt hier eine neue Adresse: Ändere sie auf der Website oder in der App, die die alte aufgerufen hat.",
+        "computer_one": "{{who}} nutzt den MCP-Server {{label}} auf seinem Computer. Füge ihn hier auf dem Computer des Agenten hinzu und lass den Agenten ihn nutzen.",
+        "computer_other": "{{who}} nutzen den MCP-Server {{label}} auf ihren Computern. Füge ihn hier auf den Computern der Agenten hinzu und lass sie ihn nutzen.",
+        "computerFolder_one": "{{who}} hat im Ordner {{label}} gearbeitet. Damit er dort wieder arbeiten kann, gib dem Agenten auf seinem Computer Zugriff darauf.",
+        "computerFolder_other": "{{who}} haben im Ordner {{label}} gearbeitet. Damit sie dort wieder arbeiten können, gib den Agenten auf ihren Computern Zugriff darauf."
       },
       "say": {
         "intro": "Das ist der Workflow „{{title}}“, aus {{app}} mitgebracht.",
@@ -1457,7 +1475,8 @@
         "model": "Modell wählen",
         "file": "Drive öffnen",
         "path": "Drive öffnen",
-        "webhook": "Routinen öffnen"
+        "webhook": "Routinen öffnen",
+        "computer": "Computer öffnen"
       },
       "linkSkipped_one": "{{count}} Datei über dem Limit des Links",
       "linkSkipped_other": "{{count}} Dateien über dem Limit des Links",
@@ -2442,7 +2461,6 @@
       "useCode": "Code verwenden"
     },
     "openOnPhone": "Auf dem Handy öffnen",
-    "openOnPhoneHint": "Mit einem QR-Code in der App anmelden",
     "addPassword": "Passwort festlegen",
     "addPasswordHint": "Um dich in anderen Browsern und auf anderen Geräten anzumelden",
     "addPasswordLabel": "Neues Passwort",
@@ -2637,8 +2655,7 @@
     "more_one": "{{count}} weitere Nachricht",
     "more_other": "{{count}} weitere Nachrichten",
     "emptyTitle": "Alles erledigt",
-    "emptyText": "Neue Nachrichten und was auf dich wartet, erscheinen hier.",
-    "markedAll": "Alles als gelesen markiert"
+    "emptyText": "Neue Nachrichten und was auf dich wartet, erscheinen hier."
   },
   "appsDownload": {
     "computer": "Rechner",
@@ -2666,9 +2683,21 @@
     "validFor": "Gültig für {{time}}",
     "private": "Wer diesen Code scannt, ist als du angemeldet.",
     "failed": "Der Code konnte nicht erstellt werden.",
+    "tooMany_one": "Zu viele Anmeldecodes in der letzten Stunde. In {{count}} Minute kannst du einen neuen erstellen.",
+    "tooMany_other": "Zu viele Anmeldecodes in der letzten Stunde. In {{count}} Minuten kannst du einen neuen erstellen.",
     "localOnly": "Dieser Server öffnet sich nur auf dem Computer, auf dem er läuft, deshalb erreicht dein Handy ihn nicht.",
     "localOnlyHow": "Schalte in der agentes.chat-App auf diesem Computer unter Einstellungen › Server auf diesem {{device}} die Option Von deinem Handy und deinem Team erreichbar ein. Komm dann hierher zurück.",
-    "localOnlyHere": "Schalte Von deinem Handy und deinem Team erreichbar ein. Komm dann hierher zurück."
+    "localOnlyHere": "Schalte Von deinem Handy und deinem Team erreichbar ein. Komm dann hierher zurück.",
+    "title": "Auf einem anderen Gerät öffnen",
+    "rowHint": "Melde dich auf deinem Handy oder einem anderen Computer an",
+    "tabPhone": "Handy",
+    "tabComputer": "Computer",
+    "localOnlyComputer": "Dieser Server öffnet sich nur auf dem Computer, auf dem er läuft, deshalb erreicht ihn kein anderer Computer.",
+    "stepOpen": "Öffne auf dem anderen Computer <b>{{server}}</b>.",
+    "stepCode": "Wähle {{ask}} und gib diesen Code ein. Oder kopiere den Link und öffne ihn dort.",
+    "stepLink": "Kopiere den Link und öffne ihn dort.",
+    "privateComputer": "Wer diesen Code oder Link hat, meldet sich als du an. Er funktioniert einmal.",
+    "passwordNudge": "Um dich dort später mit deiner E-Mail anzumelden, <a>lege ein Passwort fest</a>."
   },
   "surface": {
     "link": {
@@ -4889,6 +4918,7 @@
     "labelFile": "Die Datei {{path}}",
     "placeholder": "Hier eingeben",
     "account": "Konto: {{username}}.",
+    "accountShort": "Konto {{username}}",
     "private": "Wird verschlüsselt direkt an den Computer gesendet. Es bleibt aus dem Chat heraus und vom Agenten fern.",
     "send": "Senden",
     "decline": "Ablehnen",
@@ -4922,7 +4952,6 @@
     "by": "{{person}} · {{time}}",
     "remove": "Entfernen",
     "removeLabel": "{{name}} entfernen",
-    "removed": "{{name}} vom Computer entfernt.",
     "removeFailed": "Entfernen hat nicht geklappt. Ist der Computer an?"
   },
   "vault": {
@@ -5341,6 +5370,7 @@
     },
     "card": {
       "save": "Im Vault speichern",
+      "saveFor": "Im Vault für {{agent}} speichern",
       "saveText": "Beim nächsten Mal verwenden deine Agenten es, ohne dich zu fragen.",
       "scope": "Speichern als",
       "personalText": "Nur du siehst es",
@@ -5455,7 +5485,7 @@
     "askManyOther_other": "Ich brauche ein OK, damit diese {{count}} weitergehen:",
     "all": {
       "approve": "Alle freigeben",
-      "refuse": "Für alle nicht jetzt",
+      "refuse": "Alle ablehnen",
       "partial": "Du kannst über {{mine}} von {{count}} entscheiden: Alle freigeben gilt nur für diese. Der Rest wartet auf {{who}}.",
       "partialAdmin": "einen Admin",
       "waitingCount_one": "{{count}} wartet",
@@ -5551,7 +5581,30 @@
     "refusedByYou": "Von dir abgelehnt · {{when}}",
     "expiresIn": "Läuft ab in {{time}}",
     "expired": "Abgelaufen",
-    "expiresDetail": "läuft ab in {{time}}",
+    "change": {
+      "description": "Neue Beschreibung",
+      "comment": "Kommentar",
+      "message": "Nachricht",
+      "text": "Inhalt"
+    },
+    "warning": {
+      "production": "Geht in Produktion",
+      "leaves": "Verlässt die Firma · kann nicht rückgängig gemacht werden",
+      "leavesPersonal": "Geht an jemand anderen · kann nicht rückgängig gemacht werden",
+      "noUndo": "Kann nicht rückgängig gemacht werden",
+      "revert": "Mit einem Revert rückgängig zu machen",
+      "unsent": "Bleibt in den Entwürfen: Es wird nichts gesendet"
+    },
+    "seeAll": "Alles ansehen",
+    "seeRequest": "Ganze Anfrage ansehen",
+    "seeWholeText": "Ganzen Text ansehen",
+    "requestDetails": "Details der Anfrage",
+    "validUntil": "Gültig bis {{when}}",
+    "asksYou": "<b>{{name}}</b> bittet um deine Freigabe",
+    "asksAny": "<b>{{name}}</b> bittet um eine Freigabe",
+    "openIn": "In {{service}} öffnen",
+    "from": "von {{mailbox}}",
+    "nextTime": "Nächstes Mal",
     "ahead": {
       "line": "Gibt eine künftige Aktion frei: Sie läuft {{when}} von selbst, ohne erneut zu fragen",
       "scheduled": "Geplant für {{when}}",
@@ -5588,7 +5641,24 @@
         "other": "{{target}} freigeben"
       },
       "github": {
-        "merge_pull_request": "PR #{{number}} in {{repo}} mergen",
+        "merge_pull_request": "PR #{{number}} mergen",
+        "pull": {
+          "body": "Beschreibung von PR #{{number}} aktualisieren",
+          "title": "PR #{{number}} umbenennen",
+          "close": "PR #{{number}} schließen",
+          "reopen": "PR #{{number}} wieder öffnen",
+          "other": "PR #{{number}} ändern"
+        },
+        "issue": {
+          "body": "Beschreibung von Issue #{{number}} aktualisieren",
+          "title": "Issue #{{number}} umbenennen",
+          "close": "Issue #{{number}} schließen",
+          "reopen": "Issue #{{number}} wieder öffnen",
+          "other": "Issue #{{number}} ändern"
+        },
+        "comment": "Issue #{{number}} kommentieren",
+        "createIssue": "Issue „{{title}}“ erstellen",
+        "createPull": "PR „{{title}}“ öffnen",
         "pull_request_review_write": "PR #{{number}} in {{repo}} prüfen",
         "actions_run_trigger": "{{method}} in {{repo}} ausführen",
         "delete_repository": "Repository {{repo}} löschen"
@@ -5679,6 +5749,7 @@
       "budget_low_other": "Die Budgets von {{names}} sind fast aufgebraucht.",
       "computer_one": "{{names}} ist offline, Agenten warten.",
       "computer_other": "{{names}} sind offline, Agenten warten.",
+      "ownSignIn": "{{cli}} auf {{computer}}",
       "act": {
         "sign_in": "Erneut anmelden",
         "reconnect": "Neu verbinden",
@@ -5756,6 +5827,11 @@
       "resolved": "{{name}} hat deine Antwort bekommen und arbeitet weiter",
       "resolved_female": "{{name}} hat deine Antwort bekommen und arbeitet weiter"
     },
+    "newSignIn": {
+      "line": "Neue Anmeldung bei deinem Konto: {{device}}",
+      "lineBare": "Dein Konto wurde auf einem anderen Gerät angemeldet",
+      "app": "agentes-App"
+    },
     "what": {
       "mention": "<b>{{name}}</b> hat dich erwähnt",
       "mentionIn": "<b>{{name}}</b> hat dich in <b>{{label}}</b> erwähnt",
@@ -5774,6 +5850,7 @@
       "issueStatus": "<b>{{name}}</b> hat eine Aufgabe verschoben, der du folgst",
       "issueDone": "<b>{{name}}</b> hat eine Aufgabe abgeschlossen, der du folgst",
       "approval": "<b>{{name}}</b> hat um eine Freigabe gebeten",
+      "approvalDoing": "<b>{{name}}</b> möchte {{doing}}",
       "missionFinished": "<b>{{name}}</b> hat eine Mission abgeschlossen",
       "missionStopped": "<b>{{name}}</b> hat eine Mission gestoppt",
       "routineFinished": "<b>{{name}}</b> hat eine Routine abgeschlossen",
@@ -5962,7 +6039,6 @@
     "technical": "Technische Details",
     "summary_one": "{{count}} Anfrage wartet auf dich",
     "summary_other": "{{count}} Anfragen warten auf dich",
-    "urgent": "die dringendste läuft in {{time}} ab",
     "nothing": "Gerade wartet nichts auf dich.",
     "search": "Anfragen durchsuchen",
     "filters": "Filtern",
@@ -5985,8 +6061,6 @@
       "draft": "will einen E-Mail-Entwurf speichern",
       "other": "fragt nach einer Freigabe"
     },
-    "left": "{{time}} zum Entscheiden",
-    "leftUrgent": "läuft ab in {{time}}",
     "trait": {
       "production": "Produktion",
       "irreversible": "Nicht umkehrbar",
@@ -6097,7 +6171,7 @@
         "readsOnly": "Liest nur"
       },
       "undo": "Rückgängig",
-      "deadline": "Verbleibende Zeit",
+      "deadline": "Gültig bis",
       "decides": "Wer entscheidet",
       "decidesRole": "Alle mit der Rolle {{role}}",
       "state": "Status",
@@ -6878,7 +6952,36 @@
       "foldersMore_female": "Neben ihrem eigenen Ordner nutzt sie diese:",
       "foldersUnknown": "{{machine}} hat seine erlaubten Ordner noch nicht gemeldet.",
       "foldersHidden": "Nur Admins und wer {{machine}} verbunden hat, sehen die erlaubten Ordner.",
-      "foldersHint": "Einen weiteren Ordner erlaubt die Person, die den Computer verbunden hat, direkt auf dem Computer."
+      "foldersHint": "Einen weiteren Ordner erlaubt die Person, die den Computer verbunden hat, direkt auf dem Computer.",
+      "ownMcp": {
+        "title": "Deine MCP-Server verwenden",
+        "hint": "Claude Code lädt auch die MCP-Server, die du auf {{machine}} mit Benutzer-Scope hinzugefügt hast (`claude mcp add --scope user`), und deine Benutzereinstellungen dort, und was sie erlauben, läuft ohne Rückfrage im Chat. Alle, die mit {{name}} sprechen können, können sie nutzen.",
+        "hintPick": "Claude Code auf {{machine}} lädt die hier eingeschalteten Server, aus denen, die dort mit Benutzer-Scope (`claude mcp add --scope user`) hinzugefügt wurden. Jedes ihrer Tools fragt im Chat so, wie es die Freigaben des Agenten sagen, und Immer freigeben merkt sich ein Tool. Wer mit {{name}} sprechen kann, kann sie nutzen.",
+        "blocked": {
+          "brain": "Funktioniert nur, wenn der Agent Claude Code verwendet.",
+          "system": "Auf {{machine}} arbeitet jeder Agent als eigener Benutzer und kann deine daher nicht lesen.",
+          "sign_in": "Mit einem gespeicherten Konto aktualisiere zuerst das agentes.chat-Programm auf {{machine}}.",
+          "runner": "Aktualisiere das agentes.chat-Programm auf {{machine}}, um es zu nutzen."
+        },
+        "empty": "Noch keine MCP-Server auf {{machine}}. Füge dort einen mit `claude mcp add --scope user` hinzu.",
+        "onlyPairer": "Nur wer {{machine}} verbunden hat, schaltet einen Server oder einen Schlüssel ein. Du kannst sie ausschalten.",
+        "plan": "Denkt mit {{label}}, dem Plan von {{owner}}: Was diese Server lesen, geht an dieses Konto.",
+        "planOwnerless": "Denkt mit {{label}}: Was diese Server lesen, geht an dieses Konto.",
+        "kind": {
+          "stdio": "Programm auf dem Computer",
+          "http": "Adresse im Netzwerk",
+          "sse": "Adresse im Netzwerk"
+        },
+        "needs": "Wartet auf {{names}}",
+        "keys": {
+          "title": "Vault-Schlüssel",
+          "hint": "Nur dieser MCP-Server bekommt sie, in seiner eigenen Umgebung: nie Claude Code, eine Datei oder ein Befehl. Wo Agenten nicht als eigene Benutzer arbeiten, kann ein entschlossener Befehl des Agenten trotzdem die Umgebung eines anderen Prozesses lesen. Gib Schlüssel dort also nur Agenten, denen du vertraust.",
+          "add": "Schlüssel hinzufügen",
+          "remove": "{{name}} entfernen",
+          "vaultOff": "Um ihm einen Vault-Schlüssel zu geben, schalte Vault sehen in den Tools des Agenten ein.",
+          "none": "Noch kein Vault-Schlüssel ist mit {{name}} geteilt."
+        }
+      }
     },
     "settings": {
       "sections": "Bereiche der Einstellungen",
@@ -6957,7 +7060,6 @@
     "help": "Was alle Agenten auf Wunsch der Leute behalten, mit wer es sagte und wann. Jeder Agent liest es bei all seiner Arbeit.",
     "empty": "Noch nichts. Wenn jemand alle Agenten bittet, sich etwas zu merken, erscheint es hier.",
     "remove": "Entfernen",
-    "removed": "Aus dem Team-Gedächtnis entfernt",
     "make": "Ins Team-Gedächtnis übernehmen",
     "made": "Jetzt behalten es alle Agenten"
   },
@@ -10550,7 +10652,6 @@
       "back": "Zurück zu #{{channel}}",
       "more": "Weitere Thread-Aktionen",
       "rename": "Umbenennen",
-      "renamed": "Thread umbenannt: {{title}}",
       "titleLabel": "Thread-Titel",
       "seeInChannel": "In #{{channel}} ansehen",
       "composer": "Im Thread antworten",
@@ -10871,8 +10972,6 @@
     "recurring": "Wiederkehrender Termin",
     "edit": "Bearbeiten",
     "delete": "Löschen",
-    "deleted": "Termin gelöscht.",
-    "moved": "Termin verschoben.",
     "saved": "Termin gespeichert.",
     "grid": "Kalenderraster",
     "location": "Ort",
@@ -11553,7 +11652,6 @@
       "disconnect": "Trennen",
       "renameTitle": "{{label}} umbenennen",
       "nameLabel": "Name",
-      "renamed": "Heißt jetzt {{label}}.",
       "disconnectTitle": "{{label}} trennen?",
       "disconnectAgent": "{{agent}} denkt nicht mehr damit. {{computer}} meldet sich ab und löscht, was gespeichert war.",
       "disconnectAgents_one": "{{agents}} denkt nicht mehr damit. {{computer}} meldet sich ab und löscht, was gespeichert war.",
@@ -12208,8 +12306,6 @@
     "zoomOut": "Verkleinern",
     "other": "Anderes Bild",
     "remove": "Foto entfernen",
-    "saved": "Foto aktualisiert.",
-    "removed": "Foto entfernt.",
     "notImage": "Wähle ein Bild (JPG, PNG oder WebP).",
     "tooBig": "Das Bild ist größer als 8 MB."
   },
@@ -12227,7 +12323,6 @@
     "small": "In kleinen Größen im Chat ist nur das Gesicht zu sehen.",
     "photoAsk": "Lieber ein Foto?",
     "photoUpload": "Foto hochladen",
-    "saved": "Avatar aktualisiert.",
     "failed": "Der Avatar konnte nicht gespeichert werden. Versuch es noch einmal.",
     "showAll": "Alle Optionen anzeigen",
     "showFewer": "Weniger Optionen anzeigen",
@@ -12406,9 +12501,7 @@
     "change": "Logo ändern",
     "title": "Workspace-Logo",
     "help": "Zieh das Bild zurecht. Sichtbar ist, was im Quadrat liegt. Am besten eignet sich ein PNG mit transparentem Hintergrund.",
-    "remove": "Logo entfernen",
-    "saved": "Logo aktualisiert.",
-    "removed": "Logo entfernt."
+    "remove": "Logo entfernen"
   },
   "orgAccent": {
     "label": "Akzentfarbe",
@@ -13278,6 +13371,7 @@
     "asksMore_other": "und {{count}} weitere",
     "asksLegend": "fragt nach einer Freigabe",
     "customText": "Pro Tool vergeben. Wähle eine Stufe, um es zu vereinfachen.",
+    "lockedShell": "Aus: Er denkt auf seinem Computer, handelt aber nur über die Tools von agentes.chat, ohne Shell und ohne Dateien.",
     "noTools": "Noch keine Tools.",
     "toolsMore_one": "{{tools}} und {{count}} weiteres",
     "toolsMore_other": "{{tools}} und {{count}} weitere",
@@ -13916,6 +14010,7 @@
     "misconfigured": "Die GitHub-App hat auf dem Server den falschen geheimen Schlüssel, deshalb kann die Installation nicht abgeschlossen werden. Die Person, die den Server betreibt, muss den Schlüssel in den Einstellungen der App ersetzen.",
     "connectAccount": "GitHub-Konto verbinden",
     "ownerHint": "Der Inhaber dieses Servers kann die GitHub-App hier unter Konnektoren erstellen.",
+    "polled": "GitHub kann seine Ereignisse nicht an diesen Server senden, daher sehen die Agenten stattdessen jede Minute auf GitHub nach, in den Repositorys, in denen sie gearbeitet haben. Erwähnungen der App in anderen Repositorys kommen nicht an.",
     "viaApp": "Über die agentes.chat-App auf {{accounts}}",
     "disconnectApp": "Die agentes.chat-App wird auf GitHub auch von {{accounts}} deinstalliert.",
     "disconnectKeepsApp": "Agenten bleiben über die agentes.chat-App auf {{accounts}} mit GitHub verbunden.",
@@ -14059,8 +14154,7 @@
       "oauthOrKey": "Ein Klick oder ein API-Schlüssel",
       "key": "API-Schlüssel",
       "appPassword": "App-Passwort",
-      "addressPassword": "Adresse und Passwort",
-      "composio": "Über Composio"
+      "addressPassword": "Adresse und Passwort"
     },
     "title": "Konnektoren",
     "add": "Konnektor hinzufügen",
@@ -14137,8 +14231,6 @@
     "otherConnect": "Über Adresse verbinden",
     "detail": {
       "can": "Was Agenten tun können",
-      "afterText": "Kein Agent nutzt ihn, bis du es festlegst.",
-      "allText": "Nach dem Verbinden kann jeder Agent ihn nutzen. Das kannst du später anpassen.",
       "addAccount": "Weiteres Konto hinzufügen",
       "accountsText": "Jedes Konto hat seine eigenen Agenten und Stufen.",
       "reconnect": "Erneut verbinden",
@@ -14149,8 +14241,7 @@
       "oauthOrKey": "Du autorisierst auf der Seite des Dienstes oder nutzt einen API-Schlüssel",
       "key": "Braucht einen API-Schlüssel",
       "appPassword": "Braucht ein App-Passwort",
-      "addressPassword": "Braucht die Adresse der Datenbank und ein Passwort",
-      "composio": "Über Composio: Du meldest dich auf dessen Seite an"
+      "addressPassword": "Braucht die Adresse der Datenbank und ein Passwort"
     },
     "can": {
       "github": {
@@ -14575,7 +14666,6 @@
     "rename": "Umbenennen",
     "renameTitle": "{{name}} umbenennen",
     "renameHelp": "So unterscheiden Personen und Agenten dieses Konto.",
-    "renamed": "Heißt jetzt {{name}}.",
     "outcome": {
       "reconnected": "{{name}} erneut verbunden.",
       "sameAccount": "{{name}} war schon verbunden. Um ein weiteres Konto hinzuzufügen, wähl auf dem Bildschirm von {{service}} ein anderes aus.",
@@ -14588,7 +14678,6 @@
     "disconnected": "{{name}} getrennt.",
     "connectedToast": "{{name}} verbunden.",
     "composio": {
-      "via": "Über Composio",
       "needsReconnect": "Muss neu verbunden werden",
       "off_one": "{{names}} und {{count}} weiterer Dienst verbinden sich über Composio. Um sie zu aktivieren, setzt die Person, die diesen Server betreibt, `COMPOSIO_API_KEY` (siehe `SELF_HOSTING.md`).",
       "off_other": "{{names}} und {{count}} weitere Dienste verbinden sich über Composio. Um sie zu aktivieren, setzt die Person, die diesen Server betreibt, `COMPOSIO_API_KEY` (siehe `SELF_HOSTING.md`).",
@@ -15765,7 +15854,7 @@
       "refused": "Der Server hat diese Header nicht akzeptiert. Prüf ihre Werte oder verbinde ihn mit einem API-Schlüssel."
     },
     "nothingYet": "Bis Schritt 3 ist nichts für Agenten verfügbar.",
-    "allCanUse": "Nach dem Verbinden kann jeder Agent ihn nutzen. Das kannst du später anpassen.",
+    "allCanUse": "Jeder Agent wird ihn nutzen können.",
     "replace": "Ersetzt die aktuelle Anmeldung. Wer sie nutzt, bleibt gleich.",
     "replaceUnchecked": "Melde dich beim selben Konto wie vorher an. Wir können nicht prüfen, welches es ist, und wer es nutzt, bleibt gleich.",
     "newAccountUnchecked": "Melde dich bei einem Konto an, das noch nicht verbunden ist, wir können das nicht prüfen.",
@@ -16507,12 +16596,14 @@
       "fillIn": "Füll aus, was fehlt, und versuch es noch einmal.",
       "checkAddress": "Prüf die Adresse und versuch es noch einmal.",
       "privateNetwork": "Diese Adresse liegt in einem privaten Netzwerk. Nutz eine öffentliche Adresse oder erlaube sie auf einem selbst gehosteten Server mit `OUTBOUND_ALLOW_CIDRS`.",
+      "httpNotListed": "Nutz eine https://-Adresse. Ein selbst gehosteter Server erreicht http:// nur auf privaten Hosts, die sein Betreiber in `OUTBOUND_ALLOW_HOSTS` oder `OUTBOUND_ALLOW_CIDRS` einträgt.",
       "tooLong": "Das ist zu lang. Kürz es und versuch es noch einmal.",
       "updateComputerApp": "Die App auf dem Computer ist dafür zu alt. Aktualisiere sie und versuch es noch einmal.",
       "cliNotFetched": "Dieser Computer holt dieses Programm nicht selbst.",
       "computerUpdatesItself": "Der Computer des Workspace aktualisiert sich dafür von selbst. Versuch es gleich noch einmal.",
       "notInvited": "Du bist zu diesem Termin nicht eingeladen.",
       "offHere": "Das ist hier ausgeschaltet.",
+      "storageDown": "Der Dateispeicher hat nicht geantwortet. Versuche es gleich noch einmal.",
       "notInConversation": "Nicht in dieser Unterhaltung.",
       "accountStart": "Der Computer konnte die Anmeldung nicht starten. Prüf, ob er an ist, und versuch es noch einmal.",
       "accountInUse": "Dieses Konto denkt schon für einen anderen Agenten.",
@@ -16854,6 +16945,8 @@
       "targetPaused": "Dieser Computer ist pausiert. Wähl einen anderen.",
       "pausePast": "Wähl eine Zeit in der Zukunft.",
       "notOwner": "Nur wer diesen Computer verbunden hat, schaltet seine Werkzeuge ein. Frag diese Person.",
+      "ownMcpUnknown": "Dieser MCP-Server ist nicht mehr auf dem Computer. Lade die Seite neu, um die aktuellen zu sehen.",
+      "ownMcpVaultKey": "Dieser Vault-Schlüssel ist nicht mehr mit diesem Agenten geteilt. Teile ihn unter Einstellungen, Vault, und wähle ihn dann erneut.",
       "askSelf": "Es ist dein Computer: schalte es mit dem Button ein.",
       "adminAskSelf": "Das kannst du hier selbst tun.",
       "proxyInvalid": "Verwende eine Proxy-Adresse wie socks5://user:passwort@host:1080 oder http://host:3128.",
@@ -17137,7 +17230,6 @@
     "actions": "Aktionen für {{name}}",
     "rename": "Umbenennen",
     "renameTitle": "Computer umbenennen",
-    "renamed": "Er heißt jetzt {{name}}.",
     "remove": "Entfernen",
     "removeTitle": "„{{name}}“ entfernen?",
     "removeText": "Der Computer wird sofort getrennt und verliert den Zugriff. Agenten, die ihn nutzen, brauchen einen anderen Computer.",
@@ -17374,7 +17466,6 @@
     "rename": "Umbenennen",
     "renameName": "{{name}} umbenennen",
     "renameTitle": "Gerät umbenennen",
-    "renamed": "Heißt jetzt {{name}}.",
     "name": "Gerätename",
     "nameHelp": "So sehen es Personen und Agenten.",
     "remove": "Entfernen",
@@ -20670,7 +20761,6 @@
     },
     "card": {
       "group": "Hilfeanfrage von {{name}} im Browser",
-      "left": "Noch {{time}}",
       "where": "Im Browser von {{name}}",
       "open": "Öffnen",
       "openHint": "Öffnet die Seite von {{name}} live. Wer sie zuerst öffnet, erledigt die Bitte und drückt auf Fertig.",
@@ -21445,8 +21535,8 @@
       "offline": "Offline seit {{time}}"
     },
     "ask": {
-      "banner": "{{name}} braucht dich: „{{ask}}“ · {{time}}",
-      "bannerOther": "{{name}} hat {{person}} gefragt: „{{ask}}“ · {{time}}"
+      "banner": "{{name}} braucht dich: „{{ask}}“",
+      "bannerOther": "{{name}} hat {{person}} gefragt: „{{ask}}“"
     },
     "state": {
       "opening": "Computer von {{name}} wird geöffnet…",
@@ -23025,8 +23115,7 @@
         "presentFrom": "Ab hier präsentieren",
         "moveUp": "Nach oben verschieben",
         "moveDown": "Nach unten verschieben",
-        "delete": "Folie löschen",
-        "deleted": "Folie gelöscht"
+        "delete": "Folie löschen"
       },
       "stage": {
         "role": "Folie",

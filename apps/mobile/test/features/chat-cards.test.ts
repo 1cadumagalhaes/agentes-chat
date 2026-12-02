@@ -475,7 +475,7 @@ describe("the secret card on the phone", () => {
     expect(card).toContain('t("secret.seeNewer")');
   });
 
-  test('the name line reads whole (never cut mid-sentence), its mark on the title\'s line, "Ver …" under the words, the deadline at the foot', () => {
+  test('the name line reads whole (never cut mid-sentence), its mark on the title\'s line, "Ver …" under the words, no deadline', () => {
     const asks = source("asks.tsx");
     const line = asks.slice(asks.indexOf("const line = well ? ("), asks.indexOf("const opened ="));
     // The title and the detail wrap whole ("Ver …" is one word on one line).
@@ -496,10 +496,8 @@ describe("the secret card on the phone", () => {
     expect(line).toContain("<Spans inline={parseInline(well.detail)} />");
     expect(asks).toContain("<Spans inline={parseInline(lead)} />");
     expect(asks).toContain("lineMark: { flexShrink: 0, width: 20, height: 20,");
-    // The fuse and the time left under the decision, never on the card's top line.
-    expect(asks).toContain('{waitsFor === "you" && expiry ? <View style={styles.expiryRow}>{expiry}</View> : null}');
-    // From the card's edge, as the buttons above it: never floating at the other end on a line of its own.
-    expect(asks).toContain('expiryRow: { flexDirection: "row", marginTop: 10 },');
+    // Nothing counts down on a request (ADR 0273): no fuse and no time left anywhere on the card.
+    for (const gone of ["expiry", "ExpiryLine", "<Fuse"]) expect([gone, asks.includes(gone)]).toEqual([gone, false]);
     expect(asks).toContain('{waitsFor && waitsFor !== "you" && !ended ? (');
   });
 });
