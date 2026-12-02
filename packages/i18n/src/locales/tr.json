@@ -613,6 +613,15 @@
     "hidePassword": "Şifreyi gizle",
     "capsLock": "Caps Lock açık",
     "tooManyTries": "Çok fazla deneme. Birkaç dakika bekleyip tekrar deneyin.",
+    "code": {
+      "ask": "Kodunuz mu var?",
+      "title": "Kodu yazın",
+      "lead": "Oturum açtığınız bir cihazda Hesabınız › Başka bir cihazda aç › Bilgisayar bölümünü açın.",
+      "label": "Giriş kodu",
+      "invalid": "Bu kodun süresi doldu ya da kod zaten kullanıldı. Diğer cihazınızda yenisini oluşturun.",
+      "tries_one": "Çok fazla giriş kodu denemesi. {{count}} dakika sonra tekrar deneyin.",
+      "tries_other": "Çok fazla giriş kodu denemesi. {{count}} dakika sonra tekrar deneyin."
+    },
     "passwordTries_one": "Bu hesapta çok fazla şifre denemesi yapıldı. {{count}} dakika sonra tekrar deneyin.",
     "passwordTries_other": "Bu hesapta çok fazla şifre denemesi yapıldı. {{count}} dakika sonra tekrar deneyin.",
     "accountBlocked": "Bu hesapla giriş yapılamaz.",
@@ -2434,7 +2443,6 @@
       "useCode": "Kodu kullan"
     },
     "openOnPhone": "Telefonunuzda açın",
-    "openOnPhoneHint": "QR koduyla uygulamaya giriş yapın",
     "addPassword": "Şifre ekle",
     "addPasswordHint": "Başka tarayıcı ve cihazlardan giriş yapmak için",
     "addPasswordLabel": "Yeni şifre",
@@ -2657,9 +2665,21 @@
     "validFor": "{{time}} geçerli",
     "private": "Bu kodu tarayan herkes sizin adınıza giriş yapar.",
     "failed": "Kod oluşturulamadı.",
+    "tooMany_one": "Son bir saatte çok fazla giriş kodu oluşturuldu. {{count}} dakika sonra yenisini oluşturabilirsiniz.",
+    "tooMany_other": "Son bir saatte çok fazla giriş kodu oluşturuldu. {{count}} dakika sonra yenisini oluşturabilirsiniz.",
     "localOnly": "Bu sunucu yalnızca çalıştığı bilgisayarda açılıyor, bu yüzden telefonunuz ona ulaşamıyor.",
     "localOnlyHow": "O bilgisayardaki agentes.chat uygulamasında Ayarlar › Bu {{device}} üzerindeki sunucu bölümünden Telefonunuzdan ve ekip arkadaşlarınızdan erişin seçeneğini açın. Sonra buraya dönün.",
-    "localOnlyHere": "Telefonunuzdan ve ekip arkadaşlarınızdan erişin seçeneğini açın. Sonra buraya dönün."
+    "localOnlyHere": "Telefonunuzdan ve ekip arkadaşlarınızdan erişin seçeneğini açın. Sonra buraya dönün.",
+    "title": "Başka bir cihazda aç",
+    "rowHint": "Telefonunuzda ya da başka bir bilgisayarda oturum açın",
+    "tabPhone": "Telefon",
+    "tabComputer": "Bilgisayar",
+    "localOnlyComputer": "Bu sunucu yalnızca çalıştığı bilgisayarda açılıyor, bu yüzden başka hiçbir bilgisayar ona ulaşamıyor.",
+    "stepOpen": "Diğer bilgisayarda <b>{{server}}</b> adresini açın.",
+    "stepCode": "{{ask}} seçeneğini seçip bu kodu yazın. Ya da bağlantıyı kopyalayıp orada açın.",
+    "stepLink": "Bağlantıyı kopyalayıp orada açın.",
+    "privateComputer": "Bu kod ya da bağlantı kimdeyse sizin adınıza oturum açar. Bir kez çalışır.",
+    "passwordNudge": "Orada daha sonra e-postanızla oturum açmak için <a>bir şifre ekleyin</a>."
   },
   "surface": {
     "link": {
@@ -5762,6 +5782,11 @@
         "draft": "taslak kaydetme"
       },
       "resolved": "{{name}} yanıtınızı aldı ve işine döndü"
+    },
+    "newSignIn": {
+      "line": "Hesabınızda yeni oturum açıldı: {{device}}",
+      "lineBare": "Hesabınızda başka bir cihazdan oturum açıldı",
+      "app": "agentes uygulaması"
     },
     "what": {
       "mention": "<b>{{name}}</b> sizden bahsetti",

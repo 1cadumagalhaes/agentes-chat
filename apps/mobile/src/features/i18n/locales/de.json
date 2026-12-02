@@ -1210,6 +1210,13 @@
     "accountNoWorkspace": "Noch kein Workspace",
     "teamServerLeadShort": "Was dein Team im Browser öffnet.",
     "teamServerQuestion": "Wie lautet die Adresse deines Teams?",
+    "computerSignIn": {
+      "title": "Auf einem Computer anmelden",
+      "stepOpen": "Öffne auf dem Computer {{server}}.",
+      "stepCode": "Wähle auf der Anmeldeseite {{ask}} und gib diesen Code ein.",
+      "stepLink": "Schick dir diesen Link und öffne ihn auf dem Computer.",
+      "share": "Link teilen"
+    },
     "account": {
       "title": "Konto",
       "save": "Fertig",

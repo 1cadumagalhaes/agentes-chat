@@ -598,6 +598,14 @@
     "hidePassword": "비밀번호 숨기기",
     "capsLock": "Caps Lock이 켜져 있어요",
     "tooManyTries": "시도 횟수가 너무 많아요. 몇 분 기다렸다가 다시 시도하세요.",
+    "code": {
+      "ask": "코드가 있나요?",
+      "title": "코드를 입력하세요",
+      "lead": "로그인된 기기에서 내 계정 › 다른 기기에서 열기 › 컴퓨터를 여세요.",
+      "label": "로그인 코드",
+      "invalid": "이 코드는 만료됐거나 이미 사용됐어요. 다른 기기에서 새로 만드세요.",
+      "tries_other": "로그인 코드 시도가 너무 많아요. {{count}}분 후에 다시 시도하세요."
+    },
     "passwordTries_other": "이 계정의 비밀번호 시도 횟수가 너무 많아요. {{count}}분 후에 다시 시도하세요.",
     "accountBlocked": "이 계정은 로그인할 수 없어요.",
     "passwordHelp": "8자 이상이에요.",
@@ -2362,7 +2370,6 @@
       "useCode": "코드 사용"
     },
     "openOnPhone": "휴대폰에서 열기",
-    "openOnPhoneHint": "QR 코드로 앱에 로그인",
     "addPassword": "비밀번호 추가",
     "addPasswordHint": "다른 브라우저와 기기에서 로그인하려면",
     "addPasswordLabel": "새 비밀번호",
@@ -2572,9 +2579,20 @@
     "validFor": "{{time}} 동안 유효해요",
     "private": "이 코드를 스캔하는 사람은 누구나 내 계정으로 로그인해요.",
     "failed": "코드를 만들지 못했어요.",
+    "tooMany_other": "최근 1시간 동안 로그인 코드를 너무 많이 만들었어요. {{count}}분 후에 새 코드를 만들 수 있어요.",
     "localOnly": "이 서버는 실행 중인 컴퓨터에서만 열려서 휴대폰으로는 접속할 수 없어요.",
     "localOnlyHow": "그 컴퓨터의 agentes.chat 앱에서 설정 › 이 {{device}}의 서버의 휴대폰과 팀원이 접속할 수 있게 하기를 켠 다음 여기로 돌아오세요.",
-    "localOnlyHere": "휴대폰과 팀원이 접속할 수 있게 하기를 켠 다음 여기로 돌아오세요."
+    "localOnlyHere": "휴대폰과 팀원이 접속할 수 있게 하기를 켠 다음 여기로 돌아오세요.",
+    "title": "다른 기기에서 열기",
+    "rowHint": "휴대폰이나 다른 컴퓨터에서 로그인",
+    "tabPhone": "휴대폰",
+    "tabComputer": "컴퓨터",
+    "localOnlyComputer": "이 서버는 실행 중인 컴퓨터에서만 열려서 다른 컴퓨터로는 접속할 수 없어요.",
+    "stepOpen": "다른 컴퓨터에서 <b>{{server}}</b>을(를) 여세요.",
+    "stepCode": "{{ask}}을(를) 선택하고 이 코드를 입력하세요. 또는 링크를 복사해서 거기서 여세요.",
+    "stepLink": "링크를 복사해서 거기서 여세요.",
+    "privateComputer": "이 코드나 링크를 가진 사람은 누구나 내 계정으로 로그인할 수 있어요. 한 번만 쓸 수 있어요.",
+    "passwordNudge": "나중에 이메일로 거기서 로그인하려면 <a>비밀번호를 추가</a>하세요."
   },
   "surface": {
     "link": {
@@ -5549,6 +5567,11 @@
         "draft": "초안 저장"
       },
       "resolved": "{{name}}이(가) 내 답을 받고 다시 일하고 있어요"
+    },
+    "newSignIn": {
+      "line": "내 계정에 새로 로그인했어요: {{device}}",
+      "lineBare": "다른 기기에서 내 계정에 로그인했어요",
+      "app": "agentes 앱"
     },
     "what": {
       "mention": "<b>{{name}}</b>이(가) 나를 멘션했어요",

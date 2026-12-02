@@ -1376,6 +1376,13 @@
     "accountNoWorkspace": "Nie ma jeszcze przestrzeni roboczej",
     "teamServerLeadShort": "To, co twój zespół otwiera w przeglądarce.",
     "teamServerQuestion": "Jaki jest adres twojego zespołu?",
+    "computerSignIn": {
+      "title": "Zaloguj się na komputerze",
+      "stepOpen": "Na komputerze otwórz {{server}}.",
+      "stepCode": "Wybierz {{ask}} na stronie logowania i wpisz ten kod.",
+      "stepLink": "Wyślij sobie ten link i otwórz go na komputerze.",
+      "share": "Udostępnij link"
+    },
     "account": {
       "title": "Konto",
       "save": "OK",

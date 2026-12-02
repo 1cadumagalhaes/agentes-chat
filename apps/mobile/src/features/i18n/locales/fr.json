@@ -1290,6 +1290,13 @@
     "accountNoWorkspace": "Pas encore d'espace de travail",
     "teamServerLeadShort": "Ce que votre équipe ouvre dans le navigateur.",
     "teamServerQuestion": "Quelle est l'adresse de votre équipe ?",
+    "computerSignIn": {
+      "title": "Se connecter sur un ordinateur",
+      "stepOpen": "Sur l'ordinateur, ouvrez {{server}}.",
+      "stepCode": "Choisissez {{ask}} sur la page de connexion et saisissez ce code.",
+      "stepLink": "Envoyez-vous ce lien et ouvrez-le sur l'ordinateur.",
+      "share": "Partager le lien"
+    },
     "account": {
       "title": "Compte",
       "save": "OK",

@@ -1318,6 +1318,14 @@ export const featureKeysEn = {
     teamServerLeadShort: "What your team opens in the browser.",
     /** The team server's screen: the question is the title, in two lines on the sign-in's ruler. */
     teamServerQuestion: "What's your team's address?",
+    /** Conta's "Sign in on a computer" (the web's Open on another device › Computer). {{ask}}: `auth.code.ask`. */
+    computerSignIn: {
+      title: "Sign in on a computer",
+      stepOpen: "On the computer, open {{server}}.",
+      stepCode: "Choose {{ask}} on its sign-in page and type this code.",
+      stepLink: "Send yourself this link and open it on the computer.",
+      share: "Share the link",
+    },
     account: {
       title: "Account",
       save: "OK",

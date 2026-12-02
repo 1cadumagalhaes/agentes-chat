@@ -613,6 +613,15 @@
     "hidePassword": "Wachtwoord verbergen",
     "capsLock": "Caps Lock staat aan",
     "tooManyTries": "Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.",
+    "code": {
+      "ask": "Heb je een code?",
+      "title": "Typ de code",
+      "lead": "Open op een apparaat waarop je bent ingelogd Je account › Op een ander apparaat openen › Computer.",
+      "label": "Inlogcode",
+      "invalid": "Deze code is verlopen of al gebruikt. Maak een nieuwe op je andere apparaat.",
+      "tries_one": "Te veel pogingen met een inlogcode. Probeer het over {{count}} minuut opnieuw.",
+      "tries_other": "Te veel pogingen met een inlogcode. Probeer het over {{count}} minuten opnieuw."
+    },
     "passwordTries_one": "Te veel wachtwoordpogingen voor dit account. Probeer het over {{count}} minuut opnieuw.",
     "passwordTries_other": "Te veel wachtwoordpogingen voor dit account. Probeer het over {{count}} minuten opnieuw.",
     "accountBlocked": "Met dit account kun je niet inloggen.",
@@ -2439,7 +2448,6 @@
       "useCode": "De code gebruiken"
     },
     "openOnPhone": "Openen op je telefoon",
-    "openOnPhoneHint": "Log in op de app met een QR-code",
     "addPassword": "Een wachtwoord toevoegen",
     "addPasswordHint": "Om in te loggen vanuit andere browsers en apparaten",
     "addPasswordLabel": "Nieuw wachtwoord",
@@ -2662,9 +2670,21 @@
     "validFor": "Geldig voor {{time}}",
     "private": "Wie deze code scant, logt in als jou.",
     "failed": "Wie deze code scant, logt in als jij.",
+    "tooMany_one": "Te veel inlogcodes in het afgelopen uur. Over {{count}} minuut kun je een nieuwe maken.",
+    "tooMany_other": "Te veel inlogcodes in het afgelopen uur. Over {{count}} minuten kun je een nieuwe maken.",
     "localOnly": "Deze server opent alleen op de computer waarop hij draait, dus je telefoon kan hem niet bereiken.",
     "localOnlyHow": "Zet in de agentes.chat-app op die computer Bereik het vanaf je telefoon en je teamgenoten aan bij Instellingen › Server op deze {{device}}. Kom daarna hier terug.",
-    "localOnlyHere": "Zet Bereik het vanaf je telefoon en je teamgenoten aan. Kom daarna hier terug."
+    "localOnlyHere": "Zet Bereik het vanaf je telefoon en je teamgenoten aan. Kom daarna hier terug.",
+    "title": "Op een ander apparaat openen",
+    "rowHint": "Log in op je telefoon of een andere computer",
+    "tabPhone": "Telefoon",
+    "tabComputer": "Computer",
+    "localOnlyComputer": "Deze server opent alleen op de computer waarop hij draait, dus geen andere computer kan hem bereiken.",
+    "stepOpen": "Open op de andere computer <b>{{server}}</b>.",
+    "stepCode": "Kies {{ask}} en typ deze code. Of kopieer de link en open hem daar.",
+    "stepLink": "Kopieer de link en open hem daar.",
+    "privateComputer": "Wie deze code of link heeft, logt in als jou. Hij werkt één keer.",
+    "passwordNudge": "Om daar later met je e-mail in te loggen, <a>voeg je een wachtwoord toe</a>."
   },
   "surface": {
     "link": {
@@ -5794,6 +5814,11 @@
       },
       "resolved": "{{name}} heeft je antwoord gekregen en is weer aan het werk",
       "resolved_female": "{{name}} heeft je antwoord gekregen en is weer aan het werk"
+    },
+    "newSignIn": {
+      "line": "Nieuwe login op je account: {{device}}",
+      "lineBare": "Je account is ingelogd op een ander apparaat",
+      "app": "agentes-app"
     },
     "what": {
       "mention": "<b>{{name}}</b> heeft je vermeld",

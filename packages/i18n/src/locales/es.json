@@ -628,6 +628,16 @@
     "hidePassword": "Ocultar contraseña",
     "capsLock": "Bloq Mayús está activado",
     "tooManyTries": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+    "code": {
+      "ask": "¿Tienes un código?",
+      "title": "Escribe el código",
+      "lead": "En un dispositivo donde ya iniciaste sesión, abre Tu cuenta › Abrir en otro dispositivo › Computadora.",
+      "label": "Código de inicio de sesión",
+      "invalid": "Este código expiró o ya se usó. Genera otro en tu otro dispositivo.",
+      "tries_one": "Demasiados intentos con un código de inicio de sesión. Inténtalo de nuevo en {{count}} minuto.",
+      "tries_many": "Demasiados intentos con un código de inicio de sesión. Inténtalo de nuevo en {{count}} minutos.",
+      "tries_other": "Demasiados intentos con un código de inicio de sesión. Inténtalo de nuevo en {{count}} minutos."
+    },
     "passwordTries_one": "Demasiados intentos de contraseña en esta cuenta. Inténtalo de nuevo en {{count}} minuto.",
     "passwordTries_many": "Demasiados intentos de contraseña en esta cuenta. Inténtalo de nuevo en {{count}} minutos.",
     "passwordTries_other": "Demasiados intentos de contraseña en esta cuenta. Inténtalo de nuevo en {{count}} minutos.",
@@ -2508,7 +2518,6 @@
       "useCode": "Usar el código"
     },
     "openOnPhone": "Abrir en tu teléfono",
-    "openOnPhoneHint": "Inicia sesión en la app con un código QR",
     "addPassword": "Agregar una contraseña",
     "addPasswordHint": "Para iniciar sesión desde otros navegadores y dispositivos",
     "addPasswordLabel": "Nueva contraseña",
@@ -2744,9 +2753,22 @@
     "validFor": "Válido por {{time}}",
     "private": "Quien escanee este código inicia sesión como tú.",
     "failed": "No se pudo generar el código.",
+    "tooMany_one": "Demasiados códigos de inicio de sesión en la última hora. Podrás crear otro en {{count}} minuto.",
+    "tooMany_many": "Demasiados códigos de inicio de sesión en la última hora. Podrás crear otro en {{count}} minutos.",
+    "tooMany_other": "Demasiados códigos de inicio de sesión en la última hora. Podrás crear otro en {{count}} minutos.",
     "localOnly": "Este servidor solo se abre en la computadora donde se ejecuta, así que tu teléfono no llega a él.",
     "localOnlyHow": "En la app de agentes.chat de esa computadora, activa Accede desde tu teléfono y tu equipo en Configuración › Servidor en esta {{device}}. Luego vuelve aquí.",
-    "localOnlyHere": "Activa Accede desde tu teléfono y tu equipo. Luego vuelve aquí."
+    "localOnlyHere": "Activa Accede desde tu teléfono y tu equipo. Luego vuelve aquí.",
+    "title": "Abrir en otro dispositivo",
+    "rowHint": "Inicia sesión en tu teléfono o en otra computadora",
+    "tabPhone": "Teléfono",
+    "tabComputer": "Computadora",
+    "localOnlyComputer": "Este servidor solo se abre en la computadora donde se ejecuta, así que ninguna otra computadora llega a él.",
+    "stepOpen": "En la otra computadora, abre <b>{{server}}</b>.",
+    "stepCode": "Elige {{ask}} y escribe este código. O copia el enlace y ábrelo allí.",
+    "stepLink": "Copia el enlace y ábrelo allí.",
+    "privateComputer": "Quien tenga este código o enlace entra con tu cuenta. Funciona una sola vez.",
+    "passwordNudge": "Para entrar allí más tarde con tu correo, <a>agrega una contraseña</a>."
   },
   "surface": {
     "link": {
@@ -5976,6 +5998,11 @@
         "draft": "guardar un borrador"
       },
       "resolved": "{{name}} recibió tu respuesta y volvió al trabajo"
+    },
+    "newSignIn": {
+      "line": "Nuevo inicio de sesión en tu cuenta: {{device}}",
+      "lineBare": "Tu cuenta inició sesión en otro dispositivo",
+      "app": "app de agentes"
     },
     "what": {
       "mention": "<b>{{name}}</b> te mencionó",

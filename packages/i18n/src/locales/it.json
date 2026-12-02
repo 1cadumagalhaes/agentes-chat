@@ -628,6 +628,16 @@
     "hidePassword": "Nascondi password",
     "capsLock": "Il Blocco maiuscole è attivo",
     "tooManyTries": "Troppi tentativi. Aspetta qualche minuto e riprova.",
+    "code": {
+      "ask": "Hai un codice?",
+      "title": "Scrivi il codice",
+      "lead": "Su un dispositivo dove hai già fatto l'accesso, apri Il tuo account › Apri su un altro dispositivo › Computer.",
+      "label": "Codice di accesso",
+      "invalid": "Questo codice è scaduto o è già stato usato. Creane uno nuovo sull'altro dispositivo.",
+      "tries_one": "Troppi tentativi con un codice di accesso. Riprova tra {{count}} minuto.",
+      "tries_many": "Troppi tentativi con un codice di accesso. Riprova tra {{count}} minuti.",
+      "tries_other": "Troppi tentativi con un codice di accesso. Riprova tra {{count}} minuti."
+    },
     "passwordTries_one": "Troppi tentativi di password su questo account. Riprova tra {{count}} minuto.",
     "passwordTries_many": "Troppi tentativi di password su questo account. Riprova tra {{count}} minuti.",
     "passwordTries_other": "Troppi tentativi di password su questo account. Riprova tra {{count}} minuti.",
@@ -2508,7 +2518,6 @@
       "useCode": "Usa il codice"
     },
     "openOnPhone": "Apri sul telefono",
-    "openOnPhoneHint": "Accedi all'app con un codice QR",
     "addPassword": "Aggiungi una password",
     "addPasswordHint": "Per accedere da altri browser e dispositivi",
     "addPasswordLabel": "Nuova password",
@@ -2744,9 +2753,22 @@
     "validFor": "Valido per {{time}}",
     "private": "Chi scansiona questo codice accede come te.",
     "failed": "Non è stato possibile creare il codice.",
+    "tooMany_one": "Troppi codici di accesso nell'ultima ora. Potrai crearne un altro tra {{count}} minuto.",
+    "tooMany_many": "Troppi codici di accesso nell'ultima ora. Potrai crearne un altro tra {{count}} minuti.",
+    "tooMany_other": "Troppi codici di accesso nell'ultima ora. Potrai crearne un altro tra {{count}} minuti.",
     "localOnly": "Questo server si apre solo sul computer dove gira, quindi il telefono non lo raggiunge.",
     "localOnlyHow": "Nell'app agentes.chat di quel computer, attiva Raggiungilo dal telefono e dai colleghi in Impostazioni › Server su questo {{device}}. Poi torna qui.",
-    "localOnlyHere": "Attiva Raggiungilo dal telefono e dai colleghi. Poi torna qui."
+    "localOnlyHere": "Attiva Raggiungilo dal telefono e dai colleghi. Poi torna qui.",
+    "title": "Apri su un altro dispositivo",
+    "rowHint": "Accedi dal telefono o da un altro computer",
+    "tabPhone": "Telefono",
+    "tabComputer": "Computer",
+    "localOnlyComputer": "Questo server si apre solo sul computer dove gira, quindi nessun altro computer lo raggiunge.",
+    "stepOpen": "Sull'altro computer, apri <b>{{server}}</b>.",
+    "stepCode": "Scegli {{ask}} e scrivi questo codice. Oppure copia il link e aprilo lì.",
+    "stepLink": "Copia il link e aprilo lì.",
+    "privateComputer": "Chi ha questo codice o link entra come te. Funziona una volta sola.",
+    "passwordNudge": "Per accedere lì più tardi con la tua email, <a>aggiungi una password</a>."
   },
   "surface": {
     "link": {
@@ -5990,6 +6012,11 @@
       },
       "resolved": "{{name}} ha ricevuto la tua risposta ed è tornato al lavoro",
       "resolved_female": "{{name}} ha ricevuto la tua risposta ed è tornata al lavoro"
+    },
+    "newSignIn": {
+      "line": "Nuovo accesso al tuo account: {{device}}",
+      "lineBare": "Il tuo account ha fatto l'accesso su un altro dispositivo",
+      "app": "app agentes"
     },
     "what": {
       "mention": "<b>{{name}}</b> ti ha menzionato",

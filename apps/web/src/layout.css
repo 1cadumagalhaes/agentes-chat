@@ -9178,6 +9178,16 @@ html:not([data-pointer]) .izoom__stage:focus-visible {
 .phone-code .machine-pair__steps {
   align-self: stretch;
 }
+/* Another computer's sign-in code, read off this screen and typed there. */
+.phone-code__code {
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
 /* Linking an outside chat app (ADR 0187): the QR code, the code and its time, the steps, the way to open the app.
    The sender's name and display are the surface's untrusted words: they wrap anywhere, never cut. */
 .surface-link {

@@ -643,6 +643,17 @@
     "hidePassword": "Ukryj hasło",
     "capsLock": "Caps Lock jest włączony",
     "tooManyTries": "Za dużo prób. Odczekaj kilka minut i spróbuj ponownie.",
+    "code": {
+      "ask": "Masz kod?",
+      "title": "Wpisz kod",
+      "lead": "Na urządzeniu, na którym jesteś zalogowany, otwórz Twoje konto › Otwórz na innym urządzeniu › Komputer.",
+      "label": "Kod logowania",
+      "invalid": "Ten kod wygasł albo został już użyty. Utwórz nowy na swoim drugim urządzeniu.",
+      "tries_one": "Za dużo prób kodu logowania. Spróbuj ponownie za {{count}} minutę.",
+      "tries_few": "Za dużo prób kodu logowania. Spróbuj ponownie za {{count}} minuty.",
+      "tries_many": "Za dużo prób kodu logowania. Spróbuj ponownie za {{count}} minut.",
+      "tries_other": "Za dużo prób kodu logowania. Spróbuj ponownie za {{count}} minuty."
+    },
     "passwordTries_one": "Za dużo prób hasła na tym koncie. Spróbuj ponownie za {{count}} minutę.",
     "passwordTries_few": "Za dużo prób hasła na tym koncie. Spróbuj ponownie za {{count}} minuty.",
     "passwordTries_many": "Za dużo prób hasła na tym koncie. Spróbuj ponownie za {{count}} minut.",
@@ -2582,7 +2593,6 @@
       "useCode": "Użyj kodu"
     },
     "openOnPhone": "Otwórz na telefonie",
-    "openOnPhoneHint": "Zaloguj się w aplikacji kodem QR",
     "addPassword": "Dodaj hasło",
     "addPasswordHint": "Aby logować się z innych przeglądarek i urządzeń",
     "addPasswordLabel": "Nowe hasło",
@@ -2831,9 +2841,23 @@
     "validFor": "Ważny przez {{time}}",
     "private": "Kto zeskanuje ten kod, zaloguje się jako ty.",
     "failed": "Nie udało się utworzyć kodu.",
+    "tooMany_one": "Za dużo kodów logowania w ostatniej godzinie. Nowy możesz utworzyć za {{count}} minutę.",
+    "tooMany_few": "Za dużo kodów logowania w ostatniej godzinie. Nowy możesz utworzyć za {{count}} minuty.",
+    "tooMany_many": "Za dużo kodów logowania w ostatniej godzinie. Nowy możesz utworzyć za {{count}} minut.",
+    "tooMany_other": "Za dużo kodów logowania w ostatniej godzinie. Nowy możesz utworzyć za {{count}} minuty.",
     "localOnly": "Ten serwer otwiera się tylko na komputerze, na którym działa, więc telefon się do niego nie dostanie.",
     "localOnlyHow": "W aplikacji agentes.chat na tamtym komputerze włącz Dostęp z telefonu i dla zespołu w Ustawienia › Serwer na tym urządzeniu ({{device}}). Potem wróć tutaj.",
-    "localOnlyHere": "Włącz Dostęp z telefonu i dla zespołu. Potem wróć tutaj."
+    "localOnlyHere": "Włącz Dostęp z telefonu i dla zespołu. Potem wróć tutaj.",
+    "title": "Otwórz na innym urządzeniu",
+    "rowHint": "Zaloguj się na telefonie lub innym komputerze",
+    "tabPhone": "Telefon",
+    "tabComputer": "Komputer",
+    "localOnlyComputer": "Ten serwer otwiera się tylko na komputerze, na którym działa, więc żaden inny komputer się do niego nie dostanie.",
+    "stepOpen": "Na drugim komputerze otwórz <b>{{server}}</b>.",
+    "stepCode": "Wybierz {{ask}} i wpisz ten kod. Albo skopiuj link i otwórz go tam.",
+    "stepLink": "Skopiuj link i otwórz go tam.",
+    "privateComputer": "Każdy, kto ma ten kod lub link, zaloguje się jako ty. Działa raz.",
+    "passwordNudge": "Żeby logować się tam później e-mailem, <a>dodaj hasło</a>."
   },
   "surface": {
     "link": {
@@ -6210,6 +6234,11 @@
         "draft": "zapisać wersję roboczą"
       },
       "resolved": "{{name}} ma twoją odpowiedź i wraca do pracy"
+    },
+    "newSignIn": {
+      "line": "Nowe logowanie na twoje konto: {{device}}",
+      "lineBare": "Twoje konto zalogowało się na innym urządzeniu",
+      "app": "aplikacja agentes"
     },
     "what": {
       "mention": "Wzmianka od <b>{{name}}</b>",

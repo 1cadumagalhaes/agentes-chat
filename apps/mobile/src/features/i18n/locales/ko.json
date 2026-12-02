@@ -1127,6 +1127,13 @@
     "accountNoWorkspace": "아직 워크스페이스가 없습니다",
     "teamServerLeadShort": "팀이 브라우저에서 여는 주소예요.",
     "teamServerQuestion": "팀 주소가 어떻게 되세요?",
+    "computerSignIn": {
+      "title": "컴퓨터에서 로그인",
+      "stepOpen": "컴퓨터에서 {{server}}을(를) 여세요.",
+      "stepCode": "로그인 페이지에서 {{ask}}을(를) 선택하고 이 코드를 입력하세요.",
+      "stepLink": "이 링크를 나에게 보내고 컴퓨터에서 여세요.",
+      "share": "링크 공유"
+    },
     "account": {
       "title": "계정",
       "save": "확인",

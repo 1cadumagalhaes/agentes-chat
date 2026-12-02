@@ -1210,6 +1210,13 @@
     "accountNoWorkspace": "Nog geen werkruimte",
     "teamServerLeadShort": "Wat je team in de browser opent.",
     "teamServerQuestion": "Wat is het adres van je team?",
+    "computerSignIn": {
+      "title": "Inloggen op een computer",
+      "stepOpen": "Open op de computer {{server}}.",
+      "stepCode": "Kies {{ask}} op de inlogpagina en typ deze code.",
+      "stepLink": "Stuur jezelf deze link en open hem op de computer.",
+      "share": "Link delen"
+    },
     "account": {
       "title": "Account",
       "save": "OK",

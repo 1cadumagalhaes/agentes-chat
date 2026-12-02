@@ -1290,6 +1290,13 @@
     "accountNoWorkspace": "Aún sin espacio de trabajo",
     "teamServerLeadShort": "Lo que tu equipo abre en el navegador.",
     "teamServerQuestion": "¿Cuál es la dirección de tu equipo?",
+    "computerSignIn": {
+      "title": "Iniciar sesión en una computadora",
+      "stepOpen": "En la computadora, abre {{server}}.",
+      "stepCode": "Elige {{ask}} en la página de inicio de sesión y escribe este código.",
+      "stepLink": "Envíate este enlace y ábrelo en la computadora.",
+      "share": "Compartir el enlace"
+    },
     "account": {
       "title": "Cuenta",
       "save": "OK",

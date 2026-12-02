@@ -613,6 +613,15 @@
     "hidePassword": "Passwort verbergen",
     "capsLock": "Feststelltaste ist an",
     "tooManyTries": "Zu viele Versuche. Warte ein paar Minuten und versuch es noch einmal.",
+    "code": {
+      "ask": "Hast du einen Code?",
+      "title": "Gib den Code ein",
+      "lead": "Öffne auf einem Gerät, auf dem du angemeldet bist, Dein Konto › Auf einem anderen Gerät öffnen › Computer.",
+      "label": "Anmeldecode",
+      "invalid": "Dieser Code ist abgelaufen oder wurde schon benutzt. Erstelle auf deinem anderen Gerät einen neuen.",
+      "tries_one": "Zu viele Versuche mit einem Anmeldecode. Versuch es in {{count}} Minute noch einmal.",
+      "tries_other": "Zu viele Versuche mit einem Anmeldecode. Versuch es in {{count}} Minuten noch einmal."
+    },
     "passwordTries_one": "Zu viele Passwortversuche für dieses Konto. Versuch es in {{count}} Minute noch einmal.",
     "passwordTries_other": "Zu viele Passwortversuche für dieses Konto. Versuch es in {{count}} Minuten noch einmal.",
     "accountBlocked": "Dieses Konto kann sich nicht anmelden.",
@@ -2442,7 +2451,6 @@
       "useCode": "Code verwenden"
     },
     "openOnPhone": "Auf dem Handy öffnen",
-    "openOnPhoneHint": "Mit einem QR-Code in der App anmelden",
     "addPassword": "Passwort festlegen",
     "addPasswordHint": "Um dich in anderen Browsern und auf anderen Geräten anzumelden",
     "addPasswordLabel": "Neues Passwort",
@@ -2665,9 +2673,21 @@
     "validFor": "Gültig für {{time}}",
     "private": "Wer diesen Code scannt, ist als du angemeldet.",
     "failed": "Der Code konnte nicht erstellt werden.",
+    "tooMany_one": "Zu viele Anmeldecodes in der letzten Stunde. In {{count}} Minute kannst du einen neuen erstellen.",
+    "tooMany_other": "Zu viele Anmeldecodes in der letzten Stunde. In {{count}} Minuten kannst du einen neuen erstellen.",
     "localOnly": "Dieser Server öffnet sich nur auf dem Computer, auf dem er läuft, deshalb erreicht dein Handy ihn nicht.",
     "localOnlyHow": "Schalte in der agentes.chat-App auf diesem Computer unter Einstellungen › Server auf diesem {{device}} die Option Von deinem Handy und deinem Team erreichbar ein. Komm dann hierher zurück.",
-    "localOnlyHere": "Schalte Von deinem Handy und deinem Team erreichbar ein. Komm dann hierher zurück."
+    "localOnlyHere": "Schalte Von deinem Handy und deinem Team erreichbar ein. Komm dann hierher zurück.",
+    "title": "Auf einem anderen Gerät öffnen",
+    "rowHint": "Melde dich auf deinem Handy oder einem anderen Computer an",
+    "tabPhone": "Handy",
+    "tabComputer": "Computer",
+    "localOnlyComputer": "Dieser Server öffnet sich nur auf dem Computer, auf dem er läuft, deshalb erreicht ihn kein anderer Computer.",
+    "stepOpen": "Öffne auf dem anderen Computer <b>{{server}}</b>.",
+    "stepCode": "Wähle {{ask}} und gib diesen Code ein. Oder kopiere den Link und öffne ihn dort.",
+    "stepLink": "Kopiere den Link und öffne ihn dort.",
+    "privateComputer": "Wer diesen Code oder Link hat, meldet sich als du an. Er funktioniert einmal.",
+    "passwordNudge": "Um dich dort später mit deiner E-Mail anzumelden, <a>lege ein Passwort fest</a>."
   },
   "surface": {
     "link": {
@@ -5795,6 +5815,11 @@
       },
       "resolved": "{{name}} hat deine Antwort bekommen und arbeitet weiter",
       "resolved_female": "{{name}} hat deine Antwort bekommen und arbeitet weiter"
+    },
+    "newSignIn": {
+      "line": "Neue Anmeldung bei deinem Konto: {{device}}",
+      "lineBare": "Dein Konto wurde auf einem anderen Gerät angemeldet",
+      "app": "agentes-App"
     },
     "what": {
       "mention": "<b>{{name}}</b> hat dich erwähnt",
