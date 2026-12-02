@@ -4285,17 +4285,23 @@
     "lead": "Quand {{name}} demande à une personne avant d’agir.",
     "always": {
       "title": "Toujours demander",
-      "text": "Demande avant de modifier quoi que ce soit, ici, sur son ordinateur ou dans une app."
+      "text": "Demande avant de modifier quoi que ce soit, ici, sur son ordinateur ou dans une app.",
+      "when": "Toujours"
     },
     "risky": {
       "title": "Seulement ce qui est risqué",
-      "text": "Demande avant de supprimer, envoyer ou payer."
+      "text": "Demande avant de supprimer, envoyer ou payer.",
+      "when": "Seulement si c’est risqué"
     },
     "never": {
       "title": "Ne jamais demander",
-      "text": "Ne demande rien, même pour un merge, un deploy, un paiement ou dans une routine."
+      "text": "Ne demande rien, même pour un merge, un deploy, un paiement ou dans une routine.",
+      "when": "Jamais"
     },
     "change": "Changer quand il demande",
+    "whenAsks": "Demander avant d’agir",
+    "likeWorkspace": "comme le workspace",
+    "whenAsksLine": "Demander avant d’agir : {{level}}",
     "now": "{{name}} désormais : {{level}}.",
     "nowEveryAgent": "Tous les agents désormais : {{level}}.",
     "undo": "Annuler",

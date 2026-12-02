@@ -4284,9 +4284,6 @@
   "intentAgents.thinks": {
     "value": "Thinks with"
   },
-  "intentAgents.asksApproval": {
-    "value": "Asks your approval"
-  },
   "intentAgents.uses.title": {
     "value": "What he can use",
     "female": "What she can use"

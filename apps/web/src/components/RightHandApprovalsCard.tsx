@@ -2,7 +2,8 @@ import type { Agent, Approval, Message } from "@agenteschat/client";
 import { CardVia, useApproval, useApprovals, useDecideApprovals, useMembers } from "@agenteschat/client";
 import type { ApprovalsCard } from "@agenteschat/client/lib/action-cards";
 import { digestCounts, digestGroups, digestRows } from "@agenteschat/client/lib/approval-card";
-import { approvalDetail, approvalTitle, digestLine } from "@agenteschat/client/lib/approval-words";
+import { approvalDetail } from "@agenteschat/client/lib/approval-review";
+import { approvalTitle, digestLine } from "@agenteschat/client/lib/approval-words";
 import { Button, HintLine } from "@agenteschat/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,7 +12,7 @@ import { WhenAsksLink } from "@/components/ApprovalsLevelDialog";
 import { useOrg } from "@/components/org-context";
 import { useDirectory } from "@/hooks/useDirectory";
 import { inlineWords } from "@/lib/markdown";
-import { ConnectorMark } from "@/pages/ApprovalsPage";
+import { ConnectorMark, useApprovalVias } from "@/pages/ApprovalsPage";
 import { RequestCard, RequestMore } from "./RequestCard";
 
 /**
@@ -81,10 +82,11 @@ function RoutineGroup({
   routine: Approval[];
   onEach: () => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { org } = useOrg();
   const dir = useDirectory(org.id);
   const decide = useDecideApprovals(org.id);
+  const viaOf = useApprovalVias(routine);
   const count = routine.length;
   const title = t("rightHand.digest.routine", { count });
   const [all, setAll] = useState(false);
@@ -92,10 +94,11 @@ function RoutineGroup({
   const decider = routine.find((a) => a.canDecide);
   const oneAgent =
     decider && routine.every((a) => a.agentId === decider.agentId) ? dir.anyAgent(decider.agentId) : undefined;
+  // Under each row, where its requests act in words (a connector's place, else its service's name), never their values.
   const { rows, hidden, folds } = digestRows(
     routine,
     (a) => approvalTitle(t, a),
-    (a) => approvalDetail(a, i18n.language),
+    (a) => approvalDetail(a, { title: approvalTitle(t, a), service: viaOf(a).name }),
     all,
   );
   return (

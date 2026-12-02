@@ -4131,17 +4131,23 @@
     "lead": "Wanneer {{name}} iemand vraagt voordat er iets gebeurt.",
     "always": {
       "title": "Altijd vragen",
-      "text": "Vraagt voordat er iets verandert, hier, op zijn computer of in een app."
+      "text": "Vraagt voordat er iets verandert, hier, op zijn computer of in een app.",
+      "when": "Altijd"
     },
     "risky": {
       "title": "Alleen wat riskant is",
-      "text": "Vraagt voor verwijderen, verzenden of betalen."
+      "text": "Vraagt voor verwijderen, verzenden of betalen.",
+      "when": "Alleen bij risico"
     },
     "never": {
       "title": "Nooit vragen",
-      "text": "Vraagt nooit, ook niet bij merge, deploy, betalingen en routines."
+      "text": "Vraagt nooit, ook niet bij merge, deploy, betalingen en routines.",
+      "when": "Nooit"
     },
     "change": "Wijzigen wanneer hij vraagt",
+    "whenAsks": "Vragen voordat er iets gebeurt",
+    "likeWorkspace": "zoals de workspace",
+    "whenAsksLine": "Vragen voordat er iets gebeurt: {{level}}",
     "now": "{{name}} nu: {{level}}.",
     "nowEveryAgent": "Alle agents nu: {{level}}.",
     "undo": "Ongedaan maken",

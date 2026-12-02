@@ -153,14 +153,21 @@ test("one hierarchy for the words of every card in a message", () => {
     expect([file, src(file).includes('<Text variant="label" tone="ink2"')]).toEqual([file, true]);
 });
 
-test("a message that is only a request is a bubble of its own: its name at the top, its time at the end", () => {
+test("a message that is only a request is a bubble of its own: its name leads the card's top line, its time ends it", () => {
   const row = src("features/chat/MessageRow.tsx");
   expect(row).toContain("[approvalId, question, secret].filter(Boolean).length === 1;");
-  expect(row).toContain("const bubbleHead = askAlone ? { who: who(true), time: when.time(m.createdAt) } : null;");
+  expect(row).toContain("const askAlone = bubbled && askOnly;");
+  expect(row).toContain(
+    "const bubbleHead = askOnly && !compact ? { who: askAlone ? who(true) : null, time: when.time(m.createdAt) } : null;",
+  );
   expect(row).toContain("{nameLine && !askAlone ? who(false) : null}");
   const asks = src("features/chat/asks.tsx");
-  expect(asks).toContain("{bubbleHead ? <View style={styles.bubbleHead}>{bubbleHead.who}</View> : null}");
-  expect(asks).toContain("{bubbleHead.time}");
+  // One line: the name, the kind (none on an approval), and the time at its end until how it ended brings a time of
+  // its own.
+  expect(asks).toContain("{who ? <View style={styles.who}>{who}</View> : null}");
+  expect(asks).toContain(
+    'const asked = bubbleHead && !(ended && (answer?.time || over === "dated")) ? bubbleHead.time : null;',
+  );
   // A bubble has no sky across its top, and the preview fades into the bubble's own fill.
   expect(asks).toContain(
     '{part ? null : <Sky color={sky} depth={0.55} fade={0.15} surface="raised" style={styles.sky} />}',

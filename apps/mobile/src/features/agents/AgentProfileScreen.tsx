@@ -548,8 +548,8 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
         <View style={styles.block}>
           <WaitingCard
             agentId={id}
-            // Its name is right above the card: the kind line says what it asks, not who.
-            kind={{ icon: "shield", label: t("mobile.intentAgents.asksApproval") }}
+            // No kind line, as the conversation's card: its title says what it asks, and its name is right above the
+            // card, so its title leads it. A screen reader still hears what it is first (its label).
             title={approvalTitle(t, waitingNow)}
             // No deadline counts down on an approval (ADR 0273).
             action={{ label: t("mobile.chats.wait.review"), onPress: review }}

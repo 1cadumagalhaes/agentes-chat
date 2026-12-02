@@ -4132,17 +4132,23 @@
     "lead": "Wann {{name}} vor dem Handeln eine Person fragt.",
     "always": {
       "title": "Immer fragen",
-      "text": "Fragt vor jeder Änderung, hier, auf seinem Computer oder in einer App."
+      "text": "Fragt vor jeder Änderung, hier, auf seinem Computer oder in einer App.",
+      "when": "Immer"
     },
     "risky": {
       "title": "Nur Riskantes",
-      "text": "Fragt vor dem Löschen, Senden oder Bezahlen."
+      "text": "Fragt vor dem Löschen, Senden oder Bezahlen.",
+      "when": "Nur bei Riskantem"
     },
     "never": {
       "title": "Nie fragen",
-      "text": "Fragt nie, auch nicht bei Merge, Deploy, Zahlungen und Routinen."
+      "text": "Fragt nie, auch nicht bei Merge, Deploy, Zahlungen und Routinen.",
+      "when": "Nie"
     },
     "change": "Ändern, wann gefragt wird",
+    "whenAsks": "Vor dem Handeln fragen",
+    "likeWorkspace": "wie der Workspace",
+    "whenAsksLine": "Vor dem Handeln fragen: {{level}}",
     "now": "{{name}} jetzt: {{level}}.",
     "nowEveryAgent": "Alle Agenten jetzt: {{level}}.",
     "undo": "Rückgängig",

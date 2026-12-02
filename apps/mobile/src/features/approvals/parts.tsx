@@ -17,6 +17,7 @@ import {
   type ApprovalWarning,
   approvalPlace,
   approvalWarning,
+  whereOnCard,
 } from "@agenteschat/client/lib/approval-review";
 import {
   alwaysRoutineName,
@@ -43,6 +44,7 @@ import { parseInline } from "../chat/logic";
 import { Spans } from "../chat/MessageSpans";
 import { MessageText } from "../chat/MessageText";
 import { ConnectorIcon, IconTile } from "../connectors/ConnectorIcon";
+import { hasOwnMark } from "../connectors/logic";
 import { AgentFace } from "../shared/Face";
 import { useColors, useDirectory, useOrgId } from "../shared/hooks";
 import { genderOf } from "../shared/logic";
@@ -114,28 +116,43 @@ export function approvalHeadline(t: TFunction, a: Approval, locale: string) {
 
 /**
  * The app a request goes through: the connector (a server connected by address goes by its preset's mark and its
- * own name), a mailbox for an email, our own tools otherwise. Its name heads the request's source line.
+ * own name), a mailbox for an email, our own tools otherwise. Its name heads the request's source line. `logo`: a
+ * connector with a mark of its own (`hasOwnMark`), which a line of words may carry in place of its name.
  */
 export function useApprovalSource(a: Approval) {
+  return useApprovalSources([a])(a);
+}
+
+/**
+ * Each request's app as `useApprovalSource` says it, for a list read at once (a digest's rows): the servers connected
+ * by address are asked for only when one of the requests goes through one.
+ */
+export function useApprovalSources(list: readonly Pick<Approval, "connector">[]) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const catalog = useCatalog();
-  const customId = a.connector?.startsWith("custom:") ? a.connector.slice("custom:".length) : null;
-  const servers = useCustomServers(orgId, customId !== null);
-  if (a.email) return { kind: "mail" as const, name: a.email.mailbox, def: null, image: undefined };
-  if (!a.connector)
-    return { kind: "builtin" as const, name: t("approvals.panel.builtIn"), def: null, image: undefined };
-  const server = customId ? servers.data?.find((s) => s.id === customId) : undefined;
-  const custom = server ? fromServer(server, catalog.data?.connectors ?? []) : null;
-  const def = custom ? custom.def : (catalog.data?.connectors.find((d) => d.id === a.connector) ?? null);
-  const name = custom
-    ? itemName(t, custom)
-    : customId
-      ? t("approvals.panel.orgConnector")
-      : def
-        ? connectorName(t, def)
-        : a.connector;
-  return { kind: "connector" as const, name, def, image: custom?.image };
+  const servers = useCustomServers(
+    orgId,
+    list.some((a) => a.connector?.startsWith("custom:")),
+  );
+  const defs = catalog.data?.connectors ?? [];
+  return (a: Approval) => {
+    if (a.email) return { kind: "mail" as const, name: a.email.mailbox, def: null, image: undefined, logo: false };
+    if (!a.connector)
+      return { kind: "builtin" as const, name: t("approvals.panel.builtIn"), def: null, image: undefined, logo: false };
+    const customId = a.connector.startsWith("custom:") ? a.connector.slice("custom:".length) : null;
+    const server = customId ? servers.data?.find((s) => s.id === customId) : undefined;
+    const custom = server ? fromServer(server, defs) : null;
+    const def = custom ? custom.def : (defs.find((d) => d.id === a.connector) ?? null);
+    const name = custom
+      ? itemName(t, custom)
+      : customId
+        ? t("approvals.panel.orgConnector")
+        : def
+          ? connectorName(t, def)
+          : a.connector;
+    return { kind: "connector" as const, name, def, image: custom?.image, logo: hasOwnMark(def, custom?.image) };
+  };
 }
 
 /**
@@ -284,19 +301,20 @@ export function ApprovalMark({
 }
 
 /**
- * Where a request acts and through what (ADR 0273): `line`, under its title on the card ("acme/loja · GitHub"; an
- * email, the mailbox it goes from); `target`, beside the service's mark on its screen (the place alone, else the
- * service's name).
+ * Where a request acts and through what (ADR 0273). On its card (`card`), under `title`: only a connector's, only what
+ * the title doesn't already say, the service once (its mark when it has one, else its name: `whereOnCard`); the card
+ * of one request and each request on a card of several read it here, never from the values it runs with. On its screen
+ * (`target`), beside the service's mark: the place alone, else the service's name; an email, the mailbox it goes from.
  */
-export function useApprovalWhere(a: Approval): { line: string; target: string } {
+export function useApprovalWhere(a: Approval, title = ""): { card: string | null; marked: boolean; target: string } {
   const { t } = useTranslation();
   const source = useApprovalSource(a);
   if (a.email) {
     const from = t("mobile.approval.fromMailbox", { from: a.email.from || a.email.mailbox });
-    return { line: from, target: from };
+    return { card: null, marked: false, target: from };
   }
   const place = approvalPlace(a);
-  return { line: [place, source.name].filter(Boolean).join(" · "), target: place ?? source.name };
+  return { ...whereOnCard(place, title, source), target: place ?? source.name };
 }
 
 /** Each warning's mark: a revert's undo, what leaves the arrow out, the rest a flag. */
