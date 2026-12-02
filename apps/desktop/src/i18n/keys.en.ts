@@ -429,7 +429,10 @@ export const desktopEn = {
     foundNoOwner: "Waiting for its owner account",
     use: "Use",
     setUp: "Set up",
-    noneFound: "No server found.",
+    /** Discovery found nothing (shown only while no address is typed, so it never reads as about one). */
+    noneFound: "No server found on this {{device}} or your Tailscale network.",
+    /** The same, while Tailscale is off or not installed here: the app looked on this computer only. */
+    noneFoundHere: "No server found on this {{device}}.",
     lookAgain: "Look again",
     tailnetOff: "Tailscale is off on this {{device}}, so servers on your Tailscale network don't show up here.",
     /** Under the address field: what an address looks like, and what a Tailscale one ends in. */
