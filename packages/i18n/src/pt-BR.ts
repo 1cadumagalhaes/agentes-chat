@@ -7457,11 +7457,31 @@ export const ptBR = {
       ownMcp: {
         title: "Usar seus servidores MCP",
         hint: "O Claude Code também carrega os servidores MCP que você adicionou em {{machine}} no escopo de usuário (`claude mcp add --scope user`) e as suas configurações de usuário de lá, e o que elas permitem roda sem pedir no chat. Quem pode falar com {{name}} também pode usá-los.",
+        hintPick:
+          "O Claude Code em {{machine}} carrega os servidores ligados aqui, dentre os adicionados lá no escopo de usuário (`claude mcp add --scope user`). Cada ferramenta deles pede no chat como as aprovações do agente dizem, e Aprovar sempre guarda uma ferramenta. Quem pode falar com {{name}} também pode usá-los.",
         blocked: {
           brain: "Só funciona quando o agente usa o Claude Code.",
           system: "Em {{machine}} cada agente trabalha como um usuário próprio, então não lê os seus.",
-          sign_in: "Só funciona com o login do próprio Claude Code em {{machine}}, não com uma conta salva.",
+          sign_in: "Com uma conta salva, atualize antes o programa do agentes.chat em {{machine}}.",
           runner: "Atualize o programa do agentes.chat em {{machine}} para usar.",
+        },
+        empty: "Nenhum servidor MCP em {{machine}} ainda. Adicione lá com `claude mcp add --scope user`.",
+        onlyPairer: "Só quem conectou {{machine}} liga um servidor ou uma chave. Você pode desligar.",
+        plan: "Pensa com {{label}}, o plano de {{owner}}: o que esses servidores leem vai para essa conta.",
+        planOwnerless: "Pensa com {{label}}: o que esses servidores leem vai para essa conta.",
+        kind: {
+          stdio: "Programa no computador",
+          http: "Endereço na rede",
+          sse: "Endereço na rede",
+        },
+        needs: "Espera {{names}}",
+        keys: {
+          title: "Chaves do Cofre",
+          hint: "Só esse servidor MCP recebe, no ambiente dele: nunca o Claude Code, um arquivo ou um comando. Onde os agentes não trabalham como usuários próprios, um comando decidido do agente ainda consegue ler o ambiente de outro processo, então lá dê chaves só a agentes de confiança.",
+          add: "Adicionar chave",
+          remove: "Remover {{name}}",
+          vaultOff: "Para dar uma chave do Cofre, ative Ver o Cofre nas ferramentas do agente.",
+          none: "Nenhuma chave do Cofre compartilhada com {{name}} ainda.",
         },
       },
     },
@@ -17427,6 +17447,10 @@ export const ptBR = {
       targetPaused: "Esse computador está pausado. Escolha outro.",
       pausePast: "Escolha um horário no futuro.",
       notOwner: "Só quem conectou este computador liga as ferramentas dele. Peça a essa pessoa.",
+      ownMcpUnknown:
+        "Esse servidor MCP não está mais no computador. Recarregue a página para ver os que ele tem agora.",
+      ownMcpVaultKey:
+        "Essa chave do Cofre não está mais compartilhada com este agente. Compartilhe em Configurações, Cofre, e escolha de novo.",
       askSelf: "O computador é seu: ligue com o botão.",
       /** "Pedir a um admin" from someone who may do it themselves. */
       adminAskSelf: "Você mesmo pode fazer isso aqui.",

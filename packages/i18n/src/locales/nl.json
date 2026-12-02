@@ -6951,11 +6951,30 @@
       "ownMcp": {
         "title": "Je MCP-servers gebruiken",
         "hint": "Claude Code laadt ook de MCP-servers die je op {{machine}} met gebruikersbereik hebt toegevoegd (`claude mcp add --scope user`) en je gebruikersinstellingen daar, en wat ze toestaan draait zonder te vragen in de chat. Iedereen die met {{name}} kan praten, kan ze gebruiken.",
+        "hintPick": "Claude Code op {{machine}} laadt de servers die hier aan staan, uit de servers die daar met gebruikersbereik (`claude mcp add --scope user`) zijn toegevoegd. Elk van hun tools vraagt in de chat zoals de goedkeuringen van de agent zeggen, en Altijd goedkeuren onthoudt één tool. Iedereen die met {{name}} kan praten, kan ze gebruiken.",
         "blocked": {
           "brain": "Werkt alleen als de agent Claude Code gebruikt.",
           "system": "Op {{machine}} werkt elke agent als een eigen gebruiker, dus kan die de jouwe niet lezen.",
-          "sign_in": "Werkt alleen met de eigen aanmelding van Claude Code op {{machine}}, niet met een opgeslagen account.",
+          "sign_in": "Met een opgeslagen account werk je eerst het agentes.chat-programma op {{machine}} bij.",
           "runner": "Werk het agentes.chat-programma op {{machine}} bij om dit te gebruiken."
+        },
+        "empty": "Nog geen MCP-servers op {{machine}}. Voeg er daar een toe met `claude mcp add --scope user`.",
+        "onlyPairer": "Alleen wie {{machine}} heeft verbonden, zet een server of een sleutel aan. Jij kunt ze uitzetten.",
+        "plan": "Denkt met {{label}}, het abonnement van {{owner}}: wat deze servers lezen, gaat naar dat account.",
+        "planOwnerless": "Denkt met {{label}}: wat deze servers lezen, gaat naar dat account.",
+        "kind": {
+          "stdio": "Programma op de computer",
+          "http": "Adres op het netwerk",
+          "sse": "Adres op het netwerk"
+        },
+        "needs": "Wacht op {{names}}",
+        "keys": {
+          "title": "Vault-sleutels",
+          "hint": "Alleen deze MCP-server krijgt ze, in zijn eigen omgeving: nooit Claude Code, een bestand of een opdracht. Waar agenten niet als eigen gebruikers werken, kan een vastberaden opdracht van de agent toch de omgeving van een ander proces lezen. Geef daar dus alleen sleutels aan agenten die je vertrouwt.",
+          "add": "Sleutel toevoegen",
+          "remove": "{{name}} verwijderen",
+          "vaultOff": "Zet De Vault bekijken aan in de tools van de agent om hem een Vault-sleutel te geven.",
+          "none": "Er is nog geen Vault-sleutel gedeeld met {{name}}."
         }
       }
     },
@@ -16970,6 +16989,8 @@
       "targetPaused": "Die computer is gepauzeerd. Kies een andere.",
       "pausePast": "Kies een tijd in de toekomst.",
       "notOwner": "Alleen wie deze computer heeft gekoppeld zet de tools aan. Vraag het die persoon.",
+      "ownMcpUnknown": "Die MCP-server staat niet meer op de computer. Laad de pagina opnieuw om te zien welke er nu zijn.",
+      "ownMcpVaultKey": "Die Vault-sleutel is niet meer gedeeld met deze agent. Deel hem in Instellingen, Vault, en kies hem opnieuw.",
       "askSelf": "Het is jouw computer: zet het aan met de knop.",
       "adminAskSelf": "Dat kun je hier zelf doen.",
       "proxyInvalid": "Gebruik een proxyadres zoals socks5://gebruiker:wachtwoord@host:1080 of http://host:3128.",

@@ -409,8 +409,12 @@ test("a provider refused this server's own OAuth app: what's wrong and who fixes
  * hit goes in `KNOWN` instead.
  */
 const PLAIN_LINE = new Set([
-  // "Usar seus servidores MCP": the switch can't be turned on while its line says why.
+  // "Usar seus servidores MCP": the switch can't be turned on while its line says why; a key, a server or a computer
+  // that isn't there to pick, or the Vault off, the rows don't offer.
   "machine.own_mcp_blocked",
+  "machine.own_mcp_invalid",
+  "machine.own_mcp_no_computer",
+  "machine.own_mcp_vault_off",
   // A proxy card saved twice (ADR 0262): once saved, the card shows it and has no Save left.
   "proxy.card_saved",
   // Integration apps (ADR 0251): refusals of the app's own public API and `/mcp`, read by a program, never by the

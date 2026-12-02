@@ -6922,11 +6922,30 @@
       "ownMcp": {
         "title": "Deine MCP-Server verwenden",
         "hint": "Claude Code lädt auch die MCP-Server, die du auf {{machine}} mit Benutzer-Scope hinzugefügt hast (`claude mcp add --scope user`), und deine Benutzereinstellungen dort, und was sie erlauben, läuft ohne Rückfrage im Chat. Alle, die mit {{name}} sprechen können, können sie nutzen.",
+        "hintPick": "Claude Code auf {{machine}} lädt die hier eingeschalteten Server, aus denen, die dort mit Benutzer-Scope (`claude mcp add --scope user`) hinzugefügt wurden. Jedes ihrer Tools fragt im Chat so, wie es die Freigaben des Agenten sagen, und Immer freigeben merkt sich ein Tool. Wer mit {{name}} sprechen kann, kann sie nutzen.",
         "blocked": {
           "brain": "Funktioniert nur, wenn der Agent Claude Code verwendet.",
           "system": "Auf {{machine}} arbeitet jeder Agent als eigener Benutzer und kann deine daher nicht lesen.",
-          "sign_in": "Funktioniert nur mit der eigenen Anmeldung von Claude Code auf {{machine}}, nicht mit einem gespeicherten Konto.",
+          "sign_in": "Mit einem gespeicherten Konto aktualisiere zuerst das agentes.chat-Programm auf {{machine}}.",
           "runner": "Aktualisiere das agentes.chat-Programm auf {{machine}}, um es zu nutzen."
+        },
+        "empty": "Noch keine MCP-Server auf {{machine}}. Füge dort einen mit `claude mcp add --scope user` hinzu.",
+        "onlyPairer": "Nur wer {{machine}} verbunden hat, schaltet einen Server oder einen Schlüssel ein. Du kannst sie ausschalten.",
+        "plan": "Denkt mit {{label}}, dem Plan von {{owner}}: Was diese Server lesen, geht an dieses Konto.",
+        "planOwnerless": "Denkt mit {{label}}: Was diese Server lesen, geht an dieses Konto.",
+        "kind": {
+          "stdio": "Programm auf dem Computer",
+          "http": "Adresse im Netzwerk",
+          "sse": "Adresse im Netzwerk"
+        },
+        "needs": "Wartet auf {{names}}",
+        "keys": {
+          "title": "Vault-Schlüssel",
+          "hint": "Nur dieser MCP-Server bekommt sie, in seiner eigenen Umgebung: nie Claude Code, eine Datei oder ein Befehl. Wo Agenten nicht als eigene Benutzer arbeiten, kann ein entschlossener Befehl des Agenten trotzdem die Umgebung eines anderen Prozesses lesen. Gib Schlüssel dort also nur Agenten, denen du vertraust.",
+          "add": "Schlüssel hinzufügen",
+          "remove": "{{name}} entfernen",
+          "vaultOff": "Um ihm einen Vault-Schlüssel zu geben, schalte Vault sehen in den Tools des Agenten ein.",
+          "none": "Noch kein Vault-Schlüssel ist mit {{name}} geteilt."
         }
       }
     },
@@ -16905,6 +16924,8 @@
       "targetPaused": "Dieser Computer ist pausiert. Wähl einen anderen.",
       "pausePast": "Wähl eine Zeit in der Zukunft.",
       "notOwner": "Nur wer diesen Computer verbunden hat, schaltet seine Werkzeuge ein. Frag diese Person.",
+      "ownMcpUnknown": "Dieser MCP-Server ist nicht mehr auf dem Computer. Lade die Seite neu, um die aktuellen zu sehen.",
+      "ownMcpVaultKey": "Dieser Vault-Schlüssel ist nicht mehr mit diesem Agenten geteilt. Teile ihn unter Einstellungen, Vault, und wähle ihn dann erneut.",
       "askSelf": "Es ist dein Computer: schalte es mit dem Button ein.",
       "adminAskSelf": "Das kannst du hier selbst tun.",
       "proxyInvalid": "Verwende eine Proxy-Adresse wie socks5://user:passwort@host:1080 oder http://host:3128.",

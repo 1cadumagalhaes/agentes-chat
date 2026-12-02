@@ -17080,6 +17080,9 @@
   "agentPage.computer.ownMcp.hint": {
     "value": "Claude Code also loads the MCP servers you added on {{machine}} with user scope (`claude mcp add --scope user`) and your user settings there, and what they allow runs without asking in the chat. Anyone who can talk to {{name}} can use them."
   },
+  "agentPage.computer.ownMcp.hintPick": {
+    "value": "Claude Code on {{machine}} loads the servers turned on here, from those added there with user scope (`claude mcp add --scope user`). Each of their tools asks in the chat as the agent's approvals say, and Always approve keeps one tool. Anyone who can talk to {{name}} can use them."
+  },
   "agentPage.computer.ownMcp.blocked.brain": {
     "value": "Works only when the agent uses Claude Code."
   },
@@ -17087,10 +17090,52 @@
     "value": "Each agent works as its own user on {{machine}}, so it can't read yours."
   },
   "agentPage.computer.ownMcp.blocked.sign_in": {
-    "value": "Works only with Claude Code's own sign-in on {{machine}}, not a saved account."
+    "value": "With a saved account, update the agentes.chat program on {{machine}} first."
   },
   "agentPage.computer.ownMcp.blocked.runner": {
     "value": "Update the agentes.chat program on {{machine}} to use it."
+  },
+  "agentPage.computer.ownMcp.empty": {
+    "value": "No MCP servers on {{machine}} yet. Add one there with `claude mcp add --scope user`."
+  },
+  "agentPage.computer.ownMcp.onlyPairer": {
+    "value": "Only whoever connected {{machine}} turns a server or a key on. You can turn them off."
+  },
+  "agentPage.computer.ownMcp.plan": {
+    "value": "Thinks with {{label}}, {{owner}}'s plan: what these servers read goes to that account."
+  },
+  "agentPage.computer.ownMcp.planOwnerless": {
+    "value": "Thinks with {{label}}: what these servers read goes to that account."
+  },
+  "agentPage.computer.ownMcp.kind.stdio": {
+    "value": "Program on the computer"
+  },
+  "agentPage.computer.ownMcp.kind.http": {
+    "value": "Address on the network"
+  },
+  "agentPage.computer.ownMcp.kind.sse": {
+    "value": "Address on the network"
+  },
+  "agentPage.computer.ownMcp.needs": {
+    "value": "Waits for {{names}}"
+  },
+  "agentPage.computer.ownMcp.keys.title": {
+    "value": "Vault keys"
+  },
+  "agentPage.computer.ownMcp.keys.hint": {
+    "value": "Only this MCP server gets them, in its own environment: never Claude Code, a file or a command. Where agents don't work as their own users, a determined command of the agent can still read another process's environment, so give keys there only to agents you trust."
+  },
+  "agentPage.computer.ownMcp.keys.add": {
+    "value": "Add a key"
+  },
+  "agentPage.computer.ownMcp.keys.remove": {
+    "value": "Remove {{name}}"
+  },
+  "agentPage.computer.ownMcp.keys.vaultOff": {
+    "value": "To give it a Vault key, turn on See the Vault in the agent's tools."
+  },
+  "agentPage.computer.ownMcp.keys.none": {
+    "value": "No Vault key is shared with {{name}} yet."
   },
   "agentPage.settings.sections": {
     "value": "Settings sections"
@@ -41450,6 +41495,12 @@
   },
   "errors.machine.notOwner": {
     "value": "Only whoever connected this computer turns its tools on. Ask them."
+  },
+  "errors.machine.ownMcpUnknown": {
+    "value": "That MCP server is no longer on the computer. Reload the page to see the ones it has now."
+  },
+  "errors.machine.ownMcpVaultKey": {
+    "value": "That Vault key isn't shared with this agent anymore. Share it in Settings, Vault, then pick it again."
   },
   "errors.machine.askSelf": {
     "value": "It's your computer: turn it on with the button."

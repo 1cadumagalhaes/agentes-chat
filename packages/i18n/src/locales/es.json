@@ -7146,11 +7146,30 @@
       "ownMcp": {
         "title": "Usar tus servidores MCP",
         "hint": "Claude Code también carga los servidores MCP que agregaste en {{machine}} con alcance de usuario (`claude mcp add --scope user`) y tu configuración de usuario allí, y lo que permiten se ejecuta sin preguntar en el chat. Quien pueda hablar con {{name}} también puede usarlos.",
+        "hintPick": "Claude Code en {{machine}} carga los servidores activados aquí, de entre los añadidos allí con alcance de usuario (`claude mcp add --scope user`). Cada una de sus herramientas pide en el chat como dicen las aprobaciones del agente, y Aprobar siempre guarda una herramienta. Quien puede hablar con {{name}} puede usarlos.",
         "blocked": {
           "brain": "Solo funciona cuando el agente usa Claude Code.",
           "system": "En {{machine}} cada agente trabaja como su propio usuario, así que no puede leer los tuyos.",
-          "sign_in": "Solo funciona con el inicio de sesión propio de Claude Code en {{machine}}, no con una cuenta guardada.",
+          "sign_in": "Con una cuenta guardada, actualiza antes el programa de agentes.chat en {{machine}}.",
           "runner": "Actualiza el programa de agentes.chat en {{machine}} para usarlo."
+        },
+        "empty": "Todavía no hay servidores MCP en {{machine}}. Añade uno allí con `claude mcp add --scope user`.",
+        "onlyPairer": "Solo quien conectó {{machine}} activa un servidor o una clave. Tú puedes desactivarlos.",
+        "plan": "Piensa con {{label}}, el plan de {{owner}}: lo que leen estos servidores va a esa cuenta.",
+        "planOwnerless": "Piensa con {{label}}: lo que leen estos servidores va a esa cuenta.",
+        "kind": {
+          "stdio": "Programa en el ordenador",
+          "http": "Dirección en la red",
+          "sse": "Dirección en la red"
+        },
+        "needs": "Espera {{names}}",
+        "keys": {
+          "title": "Claves del Vault",
+          "hint": "Solo este servidor MCP las recibe, en su propio entorno: nunca Claude Code, un archivo ni un comando. Donde los agentes no trabajan como usuarios propios, un comando decidido del agente aún puede leer el entorno de otro proceso, así que allí da claves solo a agentes de confianza.",
+          "add": "Añadir clave",
+          "remove": "Quitar {{name}}",
+          "vaultOff": "Para darle una clave del Vault, activa Ver el Vault en las herramientas del agente.",
+          "none": "Todavía no hay ninguna clave del Vault compartida con {{name}}."
         }
       }
     },
@@ -17394,6 +17413,8 @@
       "targetPaused": "Esa computadora está en pausa. Elige otra.",
       "pausePast": "Elige una hora en el futuro.",
       "notOwner": "Solo quien conectó este ordenador activa sus herramientas. Pídeselo.",
+      "ownMcpUnknown": "Ese servidor MCP ya no está en el ordenador. Recarga la página para ver los que tiene ahora.",
+      "ownMcpVaultKey": "Esa clave del Vault ya no está compartida con este agente. Compártela en Ajustes, Vault, y vuelve a elegirla.",
       "askSelf": "Es tu ordenador: actívalo con el botón.",
       "adminAskSelf": "Puedes hacerlo aquí tú mismo.",
       "proxyInvalid": "Usa una dirección de proxy como socks5://usuario:contraseña@host:1080 o http://host:3128.",

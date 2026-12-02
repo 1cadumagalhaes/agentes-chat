@@ -7456,11 +7456,30 @@
       "ownMcp": {
         "title": "Używaj swoich serwerów MCP",
         "hint": "Claude Code wczytuje też serwery MCP dodane przez Ciebie na {{machine}} z zakresem użytkownika (`claude mcp add --scope user`) i Twoje ustawienia użytkownika, a to, na co pozwalają, działa bez pytania na czacie. Każdy, kto może rozmawiać z {{name}}, może z nich korzystać.",
+        "hintPick": "Claude Code na {{machine}} wczytuje serwery włączone tutaj, spośród dodanych tam w zakresie użytkownika (`claude mcp add --scope user`). Każde z ich narzędzi pyta na czacie tak, jak mówią zatwierdzenia agenta, a Zawsze zatwierdzaj zapamiętuje jedno narzędzie. Każdy, kto może rozmawiać z {{name}}, może z nich korzystać.",
         "blocked": {
           "brain": "Działa tylko wtedy, gdy agent używa Claude Code.",
           "system": "Na {{machine}} każdy agent działa jako osobny użytkownik, więc nie może odczytać Twoich.",
-          "sign_in": "Działa tylko z własnym logowaniem Claude Code na {{machine}}, a nie z zapisanym kontem.",
+          "sign_in": "Przy zapisanym koncie najpierw zaktualizuj program agentes.chat na {{machine}}.",
           "runner": "Zaktualizuj program agentes.chat na {{machine}}, żeby z tego korzystać."
+        },
+        "empty": "Na {{machine}} nie ma jeszcze serwerów MCP. Dodaj tam jeden poleceniem `claude mcp add --scope user`.",
+        "onlyPairer": "Tylko osoba, która połączyła {{machine}}, włącza serwer lub klucz. Ty możesz je wyłączyć.",
+        "plan": "Myśli z {{label}}, planem {{owner}}: to, co czytają te serwery, trafia na to konto.",
+        "planOwnerless": "Myśli z {{label}}: to, co czytają te serwery, trafia na to konto.",
+        "kind": {
+          "stdio": "Program na komputerze",
+          "http": "Adres w sieci",
+          "sse": "Adres w sieci"
+        },
+        "needs": "Czeka na {{names}}",
+        "keys": {
+          "title": "Klucze z Vault",
+          "hint": "Dostaje je tylko ten serwer MCP, we własnym środowisku: nigdy Claude Code, plik ani polecenie. Tam, gdzie agenci nie pracują jako własni użytkownicy, zdeterminowane polecenie agenta może jednak odczytać środowisko innego procesu, więc tam dawaj klucze tylko zaufanym agentom.",
+          "add": "Dodaj klucz",
+          "remove": "Usuń {{name}}",
+          "vaultOff": "Aby dać mu klucz z Vault, włącz Wgląd w Vault w narzędziach agenta.",
+          "none": "Żaden klucz z Vault nie jest jeszcze udostępniony dla {{name}}."
         }
       }
     },
@@ -18059,6 +18078,8 @@
       "targetPaused": "Ten komputer jest wstrzymany. Wybierz inny.",
       "pausePast": "Wybierz godzinę w przyszłości.",
       "notOwner": "Narzędzia tego komputera włącza tylko osoba, która go podłączyła. Poproś ją.",
+      "ownMcpUnknown": "Tego serwera MCP nie ma już na komputerze. Odśwież stronę, aby zobaczyć te, które ma teraz.",
+      "ownMcpVaultKey": "Ten klucz z Vault nie jest już udostępniony temu agentowi. Udostępnij go w Ustawieniach, Vault, a potem wybierz ponownie.",
       "askSelf": "To Twój komputer: włącz to przyciskiem.",
       "adminAskSelf": "Możesz to zrobić tutaj sam.",
       "proxyInvalid": "Użyj adresu proxy w stylu socks5://uzytkownik:haslo@host:1080 albo http://host:3128.",

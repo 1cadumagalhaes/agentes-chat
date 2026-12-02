@@ -624,7 +624,7 @@ export async function setAgentOwnMcp(
       const keys = await vaultKeysFor(db, orgId, agentId, actorId);
       if (!keys) {
         throw new ValidationError(
-          'This agent may not see the Vault. Turn on "See the Vault" in its tools first.',
+          "This agent may not see the Vault. Turn on See the Vault in its tools first, then pick the key.",
           "machine.own_mcp_vault_off",
         );
       }
