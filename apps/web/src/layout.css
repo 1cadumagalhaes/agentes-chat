@@ -1264,10 +1264,16 @@ html:not([data-pointer]) .sidebar__user:focus-visible {
    it instead of jumping its height. */
 /* Its room opens and closes in a glide: by its cap (`max-height`), since a name that wraps makes it taller. Work and a
    return share the box: from one to the other its words change in place. */
-.channel__composer > .ac-typing:not([data-active="true"]):not([data-rest="true"]) {
+.channel__composer > .ac-typing:not([data-active="true"]):not([data-rest="true"]):not([data-typing="true"]) {
   min-height: 0;
   max-height: 0;
   margin: 0;
+}
+/* People typing or recording: one 20px line of words and their mark, no faces; a second line only while both are at
+   it and one is short of room. Inset as the line at work or at rest, so its mark starts where theirs does. */
+.ac-typing[data-typing="true"] {
+  max-height: 40px;
+  padding: 0 var(--space-2);
 }
 @media (prefers-reduced-motion: no-preference) {
   .channel__composer > .ac-typing {
@@ -8071,23 +8077,6 @@ html:not([data-pointer]) .run-continue:focus-visible {
     max-width: max-content;
   }
 }
-/* Who types or records beside one agent's step: a row of its own under it, so the step never gives way to them. */
-.working-tail__line:has(> .working-tail__also) {
-  flex-wrap: wrap;
-}
-.working-tail__also {
-  display: flex;
-  flex: 1 0 100%;
-  flex-wrap: wrap;
-  column-gap: var(--space-1);
-  min-width: 0;
-}
-.working-tail__also:empty {
-  display: none;
-}
-.working-tail__also > .ac-typing__also:first-child::before {
-  content: none;
-}
 /* The name keeps its width whatever the step says (a share of the step's shrinking made it wrap and unwrap), up to
    half the line, past which it ends in "…". */
 .working-tail .ac-typing__agents:has(> .ac-typing__step) > b {
@@ -8215,7 +8204,8 @@ html:not([data-pointer]) .run-continue:focus-visible {
 }
 /* Who is typing comes last and keeps its width: the agents' words before it end in "…" first, then the names,
    never what they do ("Maria Fernan… está digitando…"). */
-.ac-typing[data-active="true"] .ac-typing__text {
+.ac-typing[data-active="true"] .ac-typing__text,
+.ac-typing[data-typing="true"] .ac-typing__text {
   display: flex;
   flex: 1 1 0;
   min-width: 0;
@@ -8270,7 +8260,7 @@ html:not([data-pointer]) .run-continue:focus-visible {
 .ac-typing__group:has(+ .ac-typing__group) {
   padding-right: var(--space-1);
 }
-.ac-typing[data-active="true"] .ac-typing__text:has(> .ac-typing__group + .ac-typing__group) {
+.ac-typing[data-typing="true"] .ac-typing__text:has(> .ac-typing__group + .ac-typing__group) {
   flex-wrap: wrap;
 }
 
@@ -14571,21 +14561,6 @@ html:not([data-pointer]) .channel__latest-btn.ac-btn:focus-visible {
   display: flex;
   flex: 0 1000 auto;
   min-width: 0;
-}
-.ac-typing__also {
-  flex: 0 1 auto;
-  margin-right: auto;
-}
-/* Who types, then who records: what is left over goes after the last. */
-.ac-typing__also:has(+ .ac-typing__also) {
-  margin-right: 0;
-}
-.ac-typing__also::before {
-  content: "· ";
-  color: var(--faint);
-}
-.ac-typing[data-active="true"] .ac-typing__text:has(+ .ac-typing__also) {
-  flex: 0 1 auto;
 }
 /* The end of an agent's live row: its time and its stop ("· 12 s ■") right after its words, which the bar no longer
    repeats while the row is on screen. The stop never raises the line it ends. */

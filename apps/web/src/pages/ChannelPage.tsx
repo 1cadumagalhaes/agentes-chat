@@ -44,6 +44,7 @@ import {
   runsInChannel,
   type StreamsState,
   sendHelpers,
+  TYPING_LINGER_MS,
   typingIn,
   useAddChannelMember,
   useAgentGroups,
@@ -430,7 +431,7 @@ import { UsageWaitCancel, UsageWaitClosed } from "@/components/UsagePauseCard";
 import { useVoiceSetup } from "@/components/VoiceSetupDialog";
 import { PushAskContext, PushAskInline, usePushAsk } from "@/components/WebPush";
 import { useWikiLinkRenderer } from "@/components/WikiLinks";
-import { BarAlsoTyping, BarPhrase, BarStep, ConsultClock, TypingMark, WorkingStack } from "@/components/WorkingLine";
+import { BarPhrase, BarStep, ConsultClock, TypingMark, WorkingStack } from "@/components/WorkingLine";
 import { useChannelSearch } from "@/hooks/useChannelSearch";
 import { type DraftStore, useComposerDraft, useDraftText } from "@/hooks/useComposerDraft";
 import { useDirectory } from "@/hooks/useDirectory";
@@ -4335,8 +4336,9 @@ interface WorkHere {
 }
 
 /**
- * Who is at work here, in the order the working line says it (`barEntries`): agents asking another one, agents at work,
- * then people typing or recording. Ticks each second while someone is.
+ * Who is at work here: the agents, in the order the working row says them (`barEntries`: agents asking another one,
+ * then agents at work), and apart from them the people typing or recording, for the line above the composer. A person
+ * stays there `TYPING_LINGER_MS` past their last frame. Ticks each second while someone is.
  */
 function useWorkHere({ channelId, threadId, visible, pendingAsks, consultBlocks, handoffsInView }: WorkHere) {
   const { t } = useTranslation();
@@ -4377,15 +4379,12 @@ function useWorkHere({ channelId, threadId, visible, pendingAsks, consultBlocks,
     }))
     .filter((c) => !(c.kind === "note" && !c.yours && c.id && handoffsInView.has(c.id)));
   asking.current = consults.length > 0;
-  const ids = typingIn({ [channelId]: typing ?? {} }, channelId, now, me.user.id, threadId);
-  const entries = barEntries(
-    runs,
-    ids,
-    (id) => dir.agentById.get(id)?.name ?? t("channel.unknownAgent"),
-    (id) => dir.memberById.get(id)?.name,
-    consults,
-  );
-  return { runs, entries, now };
+  const ids = typingIn({ [channelId]: typing ?? {} }, channelId, now - TYPING_LINGER_MS, me.user.id, threadId);
+  const agentName = (id: string) => dir.agentById.get(id)?.name ?? t("channel.unknownAgent");
+  const personName = (id: string) => dir.memberById.get(id)?.name;
+  const entries = barEntries(runs, [], agentName, personName, consults);
+  const people = barEntries([], ids, agentName, personName);
+  return { runs, entries, people, now };
 }
 
 /**
@@ -4418,19 +4417,22 @@ function ActivityBar({
   const { channelId, threadId } = here;
   // The returns agents set here (a thread's own, else the main timeline's): the bar holds them while nobody works.
   const returns = returnsHere(useFollowUps(org.id, channelId).data, threadId);
-  const { entries } = useWorkHere(here);
+  const { entries, people } = useWorkHere(here);
   // A request waiting for you, out of view: the bar says that instead (waiting beats working).
   const ask = asks[0];
   const askName = ask ? (dir.anyAgent(ask.agentId)?.name ?? t("channel.unknownAgent")) : "";
   const away = ask ? undefined : waiting[0];
   const awayAgent = away?.asker?.type === "agent" ? dir.anyAgent(away.asker.id) : undefined;
+  // People typing or recording: their words and marks, no faces (the agents' working row is the agents' own).
+  const typing = !ask && !away && people.length > 0;
   // Nobody at work and nothing waiting on the reader: the soonest return rests in the same box (ADR 0037 addendum).
-  const rest = !ask && !away && entries.length === 0 && returns.length > 0;
+  const rest = !ask && !away && !typing && entries.length === 0 && returns.length > 0;
   return (
     <div
       className="ac-typing"
       aria-live="polite"
       data-active={Boolean(ask) || Boolean(away)}
+      data-typing={typing || undefined}
       data-rest={rest || undefined}
       data-ask={ask || away ? true : undefined}
     >
@@ -4477,17 +4479,26 @@ function ActivityBar({
           </button>
         </>
       )}
+      {typing && (
+        <>
+          {someoneTypes(people) && !bothAtIt(people) && <TypingMark />}
+          <span className="ac-typing__text">
+            <BarPhrase entries={people} />
+          </span>
+        </>
+      )}
       {rest && <ReturnLine returns={returns} channelId={channelId} canAnswer={member} />}
     </div>
   );
 }
 
 /**
- * The conversation's last row while someone works here, as a reply on its way (the phone's working line is the same):
+ * The conversation's last row while an agent works here, as a reply on its way (the phone's working line is the same):
  * the agent at work in its face's column, its rings orbiting it, then one line that says it all ("Nina consultando o
  * Email · 12 s", its stop) and under it what it did so far (`workTrail`), a few lines at most. With several at work the
- * line says them all; people only typing get their dots. When its reply posts, the row goes and the reply shows the
- * same work in its block, in the same order. A question or hand-off out keeps its own phrase, time and "Ver".
+ * line says them all. Only agents: people typing are the line above the composer (`ActivityBar`). When its reply
+ * posts, the row goes and the reply shows the same work in its block, in the same order. A question or hand-off out
+ * keeps its own phrase, time and "Ver".
  */
 function WorkingTail({ onSeeAsk, ...here }: WorkHere & { onSeeAsk: (id: string) => void }) {
   const { t, i18n } = useTranslation();
@@ -4554,8 +4565,6 @@ function WorkingTail({ onSeeAsk, ...here }: WorkHere & { onSeeAsk: (id: string) 
           </OrbitGlyph>
         ) : worker ? (
           <AgentAvatar agentId={worker.id} name={worker.name} state={consult?.yours ? "waiting" : "idle"} />
-        ) : someoneTypes(entries) && !bothAtIt(entries) ? (
-          <TypingMark />
         ) : null}
       </div>
       <div className="working-tail__body">
@@ -4610,12 +4619,6 @@ function WorkingTail({ onSeeAsk, ...here }: WorkHere & { onSeeAsk: (id: string) 
                 {t("run.strip.see")}
               </button>
             </>
-          )}
-          {/* Who types beside its step: a row of its own, so the step keeps the line. */}
-          {step !== null && (
-            <span className="working-tail__also">
-              <BarAlsoTyping entries={entries} />
-            </span>
           )}
         </div>
         {trail.lines.length > 0 && (
