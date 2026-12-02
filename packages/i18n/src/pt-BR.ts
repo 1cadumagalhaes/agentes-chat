@@ -2798,6 +2798,8 @@ export const ptBR = {
     validFor: "Vale por {{time}}",
     private: "Quem escanear este código entra na sua conta.",
     failed: "Não deu para gerar o código.",
+    tooMany_one: "Muitos códigos de entrada na última hora. Dá para gerar outro em {{count}} minuto.",
+    tooMany_other: "Muitos códigos de entrada na última hora. Dá para gerar outro em {{count}} minutos.",
     localOnly: "Este servidor só abre no computador onde ele roda, então o celular não chega a ele.",
     localOnlyHow:
       "No app do agentes.chat desse computador, ligue Acessar pelo celular e pela equipe em Configurações › Servidor neste {{device}}. Depois volte aqui.",

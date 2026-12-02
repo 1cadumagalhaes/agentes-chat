@@ -3,6 +3,7 @@ import { setupDom } from "@agenteschat/ui/testing/dom";
 
 setupDom();
 
+import { ApiError } from "@agenteschat/client";
 import { connectLink } from "@agenteschat/client/lib/server";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { encode } from "uqr";
@@ -174,6 +175,41 @@ describe("Abrir no celular", () => {
     await settle(4);
     expect(screen().queryByRole("dialog", { name: "Abrir em outro dispositivo" })).toBeNull();
     expect(screen().getByRole("dialog", { name: "Adicionar uma senha" })).toBeTruthy();
+  });
+
+  test("each tab keeps its sign-in while the dialog is open; reopening makes new ones", async () => {
+    const state = seedState();
+    const dialog = await openPhoneDialog(state);
+    const mints = () => state.calls.filter((c) => c.method === "account.phoneSignIn").length;
+    const show = async (name: string) => {
+      await act(async () => fireEvent.mouseDown(within(dialog).getByRole("tab", { name }), { button: 0 }));
+      await settle(4);
+    };
+    await show("Computador");
+    await show("Celular");
+    await show("Computador");
+    expect(mints()).toBe(2);
+    await click(within(dialog).getByRole("button", { name: "Fechar" }));
+    await settle(2);
+    await click(screen().getByRole("button", { name: /^Abrir em outro dispositivo/ }));
+    await settle(4);
+    expect(mints()).toBe(3);
+  });
+
+  test("past the hourly cap: when a new one can be made, and no Retry that would fail the same way", async () => {
+    const state = seedState();
+    state.phoneSignInError = new ApiError(
+      429,
+      "rate_limited",
+      "Too many codes. Try again later.",
+      undefined,
+      1_500_000,
+    );
+    const dialog = await openPhoneDialog(state);
+    expect(dialog.textContent).toContain(
+      "Muitos códigos de entrada na última hora. Dá para gerar outro em 25 minutos.",
+    );
+    expect(within(dialog).queryByRole("button", { name: "Tentar de novo" })).toBeNull();
   });
 
   test("back on the tab after the code ran low, a new one takes its place", async () => {

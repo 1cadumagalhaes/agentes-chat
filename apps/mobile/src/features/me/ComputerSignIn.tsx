@@ -1,5 +1,6 @@
 import { ApiError, keys, useApi } from "@agenteschat/client";
 import { formatTimeLeft } from "@agenteschat/client/lib/actions";
+import { deviceSignInLimitText } from "@agenteschat/client/lib/errors";
 import { isLoopback, serverHost, signInLink } from "@agenteschat/client/lib/server";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -37,6 +38,8 @@ export function ComputerSignInPage() {
   const localOnly =
     (code.error instanceof ApiError && code.error.code === "phone.local_only") ||
     (data !== undefined && isLoopback(data.server));
+  // Past the hourly cap a retry fails the same way: when a new one can be made, and no button.
+  const limited = deviceSignInLimitText(t, code.error);
 
   return (
     <Page title={t("mobile.me.computerSignIn.title")}>
@@ -45,9 +48,9 @@ export function ComputerSignInPage() {
       ) : code.isError ? (
         <View style={styles.box}>
           <Text variant="callout" tone="danger" accessibilityLiveRegion="polite">
-            {t("openOnPhone.failed")}
+            {limited ?? t("openOnPhone.failed")}
           </Text>
-          <Button variant="secondary" label={t("common.retry")} onPress={() => void code.refetch()} />
+          {!limited && <Button variant="secondary" label={t("common.retry")} onPress={() => void code.refetch()} />}
         </View>
       ) : !data ? (
         <View style={styles.box}>

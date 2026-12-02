@@ -2671,6 +2671,8 @@
     "validFor": "Geldig voor {{time}}",
     "private": "Wie deze code scant, logt in als jou.",
     "failed": "Wie deze code scant, logt in als jij.",
+    "tooMany_one": "Te veel inlogcodes in het afgelopen uur. Over {{count}} minuut kun je een nieuwe maken.",
+    "tooMany_other": "Te veel inlogcodes in het afgelopen uur. Over {{count}} minuten kun je een nieuwe maken.",
     "localOnly": "Deze server opent alleen op de computer waarop hij draait, dus je telefoon kan hem niet bereiken.",
     "localOnlyHow": "Zet in de agentes.chat-app op die computer Bereik het vanaf je telefoon en je teamgenoten aan bij Instellingen › Server op deze {{device}}. Kom daarna hier terug.",
     "localOnlyHere": "Zet Bereik het vanaf je telefoon en je teamgenoten aan. Kom daarna hier terug.",

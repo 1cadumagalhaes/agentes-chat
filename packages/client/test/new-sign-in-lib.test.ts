@@ -3,9 +3,9 @@ import { resources } from "@agenteschat/i18n";
 import i18next, { type TFunction } from "i18next";
 import type { AppNotification } from "../src/api/types";
 import { newSignInLine } from "../src/lib/devices";
-import { systemOfUserAgent } from "../src/lib/machines";
+import { normalizeUserCode, systemOfUserAgent } from "../src/lib/machines";
 import { openTarget } from "../src/lib/notifications";
-import { signInLink, typedSignInCode } from "../src/lib/server";
+import { signInLink } from "../src/lib/server";
 
 const tFor = (lng: string) => {
   const instance = i18next.createInstance();
@@ -32,7 +32,7 @@ test("the device's system from its user agent; the code as typed; the token only
   expect(systemOfUserAgent("Mozilla/5.0 (Linux; Android 15)")).toBe("Android");
   expect(systemOfUserAgent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)")).toBe("darwin");
   expect(systemOfUserAgent("curl/8.0")).toBeNull();
-  expect(typedSignInCode(" abcd-efgh ")).toBe("ABCDEFGH");
+  expect(normalizeUserCode(" abcd-efgh ")).toBe("ABCDEFGH");
   expect(signInLink("https://box.example.com/", "t/k+n")).toBe(
     "https://box.example.com/desktop/handover#token=t%2Fk%2Bn",
   );

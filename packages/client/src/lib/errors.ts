@@ -992,6 +992,15 @@ export function knownErrorText(t: TFunction, error: unknown, locale = "en"): str
   return error.status === 429 || error.code === "rate_limited" ? t("common.tooMany") : null;
 }
 
+/**
+ * A new sign-in for another device refused for the hourly cap (Open on another device, the phone's Sign in on a
+ * computer): when one can be made again, in whole minutes from `Retry-After`. Null for any other failure.
+ */
+export function deviceSignInLimitText(t: TFunction, error: unknown): string | null {
+  if (!(error instanceof ApiError) || error.status !== 429) return null;
+  return t("openOnPhone.tooMany", { count: Math.max(1, Math.ceil((error.retryAfterMs ?? 3600_000) / 60_000)) });
+}
+
 /** The kind of field a validation failure names (`params.issue`, apps/server http/errors.ts), by its words. */
 const FIELD_ISSUES = {
   too_long: "errors.said.tooLong",

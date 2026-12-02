@@ -1,5 +1,6 @@
 import { ApiError, keys, type Me, type PhoneSignIn } from "@agenteschat/client";
 import { formatTimeLeft } from "@agenteschat/client/lib/actions";
+import { deviceSignInLimitText } from "@agenteschat/client/lib/errors";
 import { connectLink, isLoopback, isTailnet, serverHost, signInLink } from "@agenteschat/client/lib/server";
 import {
   Alert,
@@ -52,10 +53,16 @@ export function OpenOnPhoneDialog({
   onAddPassword?: () => void;
 }) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const [view, setView] = useState<DeviceTab>(tab);
   useEffect(() => {
     if (open) setView(tab);
   }, [open, tab]);
+  // Each tab keeps its sign-in while the dialog is open (a switch back mints none, which the hourly cap counts);
+  // closing drops both, so the next opening never shows one already traded.
+  useEffect(() => {
+    if (open) return () => queryClient.removeQueries({ queryKey: keys.phoneSignIn });
+  }, [open, queryClient]);
   return (
     <Dialog
       open={open}
@@ -87,6 +94,10 @@ export function OpenOnPhoneDialog({
   );
 }
 
+/** A shown sign-in within `RENEW_BEFORE_MS` of running out: renewed at once. */
+const ranLow = (q: { state: { data?: { endsAt: number }; error: unknown } }) =>
+  q.state.data && !q.state.error && q.state.data.endsAt - RENEW_BEFORE_MS <= Date.now() ? ("always" as const) : false;
+
 function DeviceCode({ view, onAddPassword }: { view: DeviceTab; onAddPassword?: () => void }) {
   const { t } = useTranslation();
   const api = useApi();
@@ -98,16 +109,16 @@ function DeviceCode({ view, onAddPassword }: { view: DeviceTab; onAddPassword?: 
       const minted = await api.account.phoneSignIn();
       return { ...minted, endsAt: Date.now() + minted.expiresIn * 1000 };
     },
-    // Minted fresh each time the dialog opens, never served from cache.
-    gcTime: 0,
+    // Outlives a switch to the other tab; the dialog drops it on close.
+    gcTime: 3 * 60_000,
     staleTime: Number.POSITIVE_INFINITY,
     retry: false,
-    // Renewed before it runs out. A hidden tab skips the timer, so coming back renews a code that ran low
-    // meanwhile; after a failed renewal, "Tentar de novo" takes over.
+    // Renewed before it runs out. A hidden browser tab or dialog tab skips the timer, so coming back renews a code
+    // that ran low meanwhile; after a failed renewal, "Tentar de novo" takes over.
     refetchInterval: (q) =>
       q.state.data && !q.state.error ? Math.max(1000, q.state.data.endsAt - RENEW_BEFORE_MS - Date.now()) : false,
-    refetchOnWindowFocus: (q) =>
-      q.state.data && !q.state.error && q.state.data.endsAt - RENEW_BEFORE_MS <= Date.now() ? "always" : false,
+    refetchOnWindowFocus: ranLow,
+    refetchOnMount: ranLow,
   });
   const now = useNow(code.isSuccess);
 
@@ -126,13 +137,16 @@ function DeviceCode({ view, onAddPassword }: { view: DeviceTab; onAddPassword?: 
       />
     );
 
-  if (code.isError)
+  if (code.isError) {
+    // Past the hourly cap a retry fails the same way: when a new one can be made, and no button.
+    const limited = deviceSignInLimitText(t, code.error);
     return (
       <div className="stack-4" style={{ gap: 12 }}>
-        <Alert>{t("openOnPhone.failed")}</Alert>
-        <Button onClick={() => void code.refetch()}>{t("common.retry")}</Button>
+        <Alert>{limited ?? t("openOnPhone.failed")}</Alert>
+        {!limited && <Button onClick={() => void code.refetch()}>{t("common.retry")}</Button>}
       </div>
     );
+  }
 
   const validFor = code.data && (
     <span className="small muted">

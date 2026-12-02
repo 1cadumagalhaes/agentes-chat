@@ -1027,7 +1027,10 @@ export function accountRoutes(deps: AppDeps) {
         limit: 30,
         windowMs: 3600_000,
       });
-      if (!limit.allowed) return apiError(c, 429, "rate_limited", "Too many codes. Try again later.");
+      if (!limit.allowed) {
+        c.header("Retry-After", String(retryInSeconds(limit.resetAt)));
+        return apiError(c, 429, "rate_limited", "Too many codes. Try again later.");
+      }
       const { token, code, expiresIn } = await mintPhoneSignIn(deps.auth, current.session.token);
       return c.json({ token, code, server, expiresIn }, 201);
     },

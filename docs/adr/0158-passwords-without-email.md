@@ -68,9 +68,9 @@ phone"). A laptop or a browser on it needed a password set first, at the compute
 4. **The phone app** has "Sign in on a computer" in Conta: the same code and Share for the link.
 5. **Who may:** any member, for their own account only. Nothing here names another person.
 6. **Recorded:** every trade of a sign-in minted from a session (the QR code, the link, the code) writes
-   `auth.signed_in_other_device` to the audit log of each of the person's workspaces (how, the browser's family, the
-   system and the address, never the token or code) and a `new_sign_in` row in their inbox, in the workspace the
-   giving device had open: "New sign-in to your account: Chrome 142 · Windows · 203.0.113.7". It opens Your account,
+   `auth.signed_in_other_device` to the audit log (how, the browser's family, the system and the address, never the
+   token or code) and a `new_sign_in` row in their inbox, both in the workspace the giving device had open (else their
+   first) and no other, so the address never reaches a workspace that has no part in it: "New sign-in to your account: Chrome 142 · Windows · 203.0.113.7". It opens Your account,
    where a new password ends every other session. The owner key's and an approved request's sign-ins are not
    recorded this way: they are that person's own first sign-in.
 

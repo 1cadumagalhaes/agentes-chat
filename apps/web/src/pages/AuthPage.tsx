@@ -18,7 +18,8 @@ import {
 } from "@agenteschat/client/lib/errors";
 import { signInFor } from "@agenteschat/client/lib/guards";
 import { type HumanAction, isHumanCheckRefusal, withHumanCheck } from "@agenteschat/client/lib/human-check";
-import { SIGN_IN_CODE_LENGTH, serverHost, typedSignInCode } from "@agenteschat/client/lib/server";
+import { normalizeUserCode } from "@agenteschat/client/lib/machines";
+import { SIGN_IN_CODE_LENGTH, serverHost } from "@agenteschat/client/lib/server";
 import {
   emailTypoFix,
   isEmail,
@@ -421,7 +422,7 @@ export function AuthPage({
           : step === "newPassword"
             ? passwordState(password) === "ok"
             : step === "code"
-              ? typedSignInCode(code).length === SIGN_IN_CODE_LENGTH
+              ? normalizeUserCode(code).length === SIGN_IN_CODE_LENGTH
               : false;
 
   const submit = (e: FormEvent) => {

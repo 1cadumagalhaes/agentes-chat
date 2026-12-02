@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, like, schema } from "@agenteschat/db";
+import { eq, like, schema } from "@agenteschat/db";
 import { browser, createTestServer, ORIGIN, seedOrg, signUp, type TestServer } from "./harness";
 
 /**
@@ -199,13 +199,16 @@ describe("a sign-in code typed on another computer", () => {
     const web = browser(t);
     await signUp(web, "ana@example.com");
     const { orgId } = await seedOrg(web);
+    // A second workspace of hers must not see the new device's address.
+    expect((await web("/api/app/organizations", { json: { name: "Other", context: "" } })).status).toBeLessThan(300);
     const { token, code } = await mint(web);
     expect((await typeCode(code)).status).toBe(200);
     const audit = await t.db
       .select()
       .from(schema.auditLog)
-      .where(and(eq(schema.auditLog.orgId, orgId), eq(schema.auditLog.action, "auth.signed_in_other_device")));
+      .where(eq(schema.auditLog.action, "auth.signed_in_other_device"));
     expect(audit).toHaveLength(1);
+    expect(audit[0]?.orgId).toBe(orgId);
     expect(audit[0]?.details).toMatchObject({ via: "code", browser: "chrome 142", os: "windows", ip: "203.0.113.7" });
     const rows = await t.db.select().from(schema.notifications).where(eq(schema.notifications.kind, "new_sign_in"));
     expect(rows).toHaveLength(1);

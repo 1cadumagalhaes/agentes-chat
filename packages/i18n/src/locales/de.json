@@ -2674,6 +2674,8 @@
     "validFor": "Gültig für {{time}}",
     "private": "Wer diesen Code scannt, ist als du angemeldet.",
     "failed": "Der Code konnte nicht erstellt werden.",
+    "tooMany_one": "Zu viele Anmeldecodes in der letzten Stunde. In {{count}} Minute kannst du einen neuen erstellen.",
+    "tooMany_other": "Zu viele Anmeldecodes in der letzten Stunde. In {{count}} Minuten kannst du einen neuen erstellen.",
     "localOnly": "Dieser Server öffnet sich nur auf dem Computer, auf dem er läuft, deshalb erreicht dein Handy ihn nicht.",
     "localOnlyHow": "Schalte in der agentes.chat-App auf diesem Computer unter Einstellungen › Server auf diesem {{device}} die Option Von deinem Handy und deinem Team erreichbar ein. Komm dann hierher zurück.",
     "localOnlyHere": "Schalte Von deinem Handy und deinem Team erreichbar ein. Komm dann hierher zurück.",

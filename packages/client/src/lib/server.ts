@@ -129,8 +129,6 @@ export function connectLink(server: string, { token, claim }: Omit<ConnectLink, 
   return `agenteschat://connect?${query}`;
 }
 
-/** A sign-in code as people type or paste it (`abcd efgh`, `ABCD-EFGH`): letters and digits, upper case. */
-export const typedSignInCode = (code: string) => code.toUpperCase().replace(/[^A-Z0-9]/g, "");
 /** A typed sign-in code's letters and digits (`ABCD-EFGH`). */
 export const SIGN_IN_CODE_LENGTH = 8;
 
