@@ -26,6 +26,13 @@ export interface HeaderMenuItem {
   destructive?: boolean;
   /** The choice in effect: the system's checkmark beside it. */
   checked?: boolean;
+  /** A second line under the label (iOS: the system's menu row's subtitle): what the choice holds now ("4 in line"). */
+  sub?: string | undefined;
+  /**
+   * The group it stands in: consecutive choices of one group form a section, with the system's line between sections
+   * (iOS: inline submenus). No choice in a group: one list, as before.
+   */
+  section?: string | undefined;
 }
 
 /**
@@ -46,6 +53,16 @@ export interface HeaderAction {
   menu?: HeaderMenuItem[];
   /** Over the menu's choices on iOS ("Show chats"); Material 3's menu has no title. */
   menuTitle?: string;
+  /**
+   * A count on the button: the system's badge on iOS 26 (the theme's ink, or amber for what waits on the person: never
+   * red, which is the tab bar's unread), Material 3's on Android (`BadgedBarButton`). In the person's language, past
+   * `max` (99) as "99+"; nothing at zero.
+   */
+  badge?: { count: number; tone?: "amber" | undefined; max?: number | undefined } | undefined;
+  /** The item's identity across the bar's rebuilds and pushes (iOS 26: UIKit's `identifier`). */
+  id?: string | undefined;
+  /** What a screen reader says, when it is more than the label (the counts on it); the label otherwise. */
+  accessibilityLabel?: string | undefined;
 }
 
 const IOS = Platform.OS === "ios";
@@ -63,13 +80,77 @@ const composeModifiers =
 /** The menu's anchor is the button's whole box (Compose places the menu from its anchor's edges). */
 const ANCHOR = composeModifiers ? [composeModifiers.fillMaxSize()] : [];
 
-type Described = Omit<HeaderAction, "onPress" | "menu"> & { menu?: Omit<HeaderMenuItem, "onPress">[] };
+/** A count on a button as the bar is set with it: its words and, amber, its fill (`HeaderAction.badge`). */
+interface DescribedBadge {
+  count: number;
+  max: number;
+  tone?: "amber" | undefined;
+  text: string;
+  fill?: string | undefined;
+}
+
+type Described = Omit<HeaderAction, "onPress" | "menu" | "badge"> & {
+  menu?: Omit<HeaderMenuItem, "onPress">[];
+  badge?: DescribedBadge | undefined;
+};
 
 /**
  * A system bar button's image (iOS): the system's own symbol, as every icon of the app on iOS (`Icon`), so a bar of
  * system buttons, a bar of our own views and a menu's rows show the same drawings.
  */
 const barIcon = ({ sf }: { sf: SFSymbolName }) => ({ type: "sfSymbol" as const, name: sf });
+
+/** The most a badge counts before it says "99+". */
+const BADGE_MAX = 99;
+/**
+ * A badge's words on iOS: 12-point semibold. The navigator always sends the badge a font (the system's, regular),
+ * which the bar then sets at 14 points.
+ */
+const BADGE_FONT = { fontSize: 12, fontWeight: "600" } as const;
+
+/** A count as a badge says it: in the person's language, "99+" past `max`. */
+const countText = (locale: string, count: number, max: number) =>
+  count > max ? `${formatInt(locale, max)}+` : formatInt(locale, count);
+
+/**
+ * What iOS 26 adds to a bar item: its identity (`identifier`, the same item across the bar's rebuilds and pushes) and
+ * its badge, filled with the navigator's own `notification` color (the theme's ink) unless it has a fill of its own
+ * (amber); the navigator picks the words' black or white by the fill's lightness.
+ */
+const itemExtras = (a: Pick<Described, "id" | "badge">) => ({
+  ...(a.id ? { identifier: a.id } : {}),
+  ...(a.badge
+    ? {
+        badge: {
+          value: a.badge.text,
+          style: { ...BADGE_FONT, ...(a.badge.fill ? { backgroundColor: a.badge.fill } : {}) },
+        },
+      }
+    : {}),
+});
+
+/**
+ * A menu's choices in their sections (`HeaderMenuItem.section`): each run of one section an inline submenu, which the
+ * system's menu draws as a group with its line between groups. Each may have its checkmark on or off on its own
+ * (`multiselectable`): a section holds independent choices, not one pick among them. No section named: as they are.
+ */
+function sectioned<T>(menu: readonly Pick<HeaderMenuItem, "section">[], rows: T[]) {
+  if (!menu.some((m) => m.section !== undefined)) return rows;
+  const groups: { section: string | undefined; rows: T[] }[] = [];
+  rows.forEach((row, j) => {
+    const section = menu[j]?.section;
+    const last = groups[groups.length - 1];
+    if (last && last.section === section) last.rows.push(row);
+    else groups.push({ section, rows: [row] });
+  });
+  return groups.map((g) => ({
+    type: "submenu" as const,
+    label: "",
+    inline: true,
+    multiselectable: true,
+    items: g.rows,
+  }));
+}
 
 /**
  * Header options for a screen's actions. On iOS the right actions are native `UIBarButtonItem`s
@@ -80,8 +161,8 @@ const barIcon = ({ sf }: { sf: SFSymbolName }) => ({ type: "sfSymbol" as const, 
  * Início), shown without the shared glass behind it. On Android both are React views in the bar, the right ones
  * (`lead` first) Material 3's top app bar actions: icon buttons side by side with no container around them
  * (`HeaderCapsule`), a `menu` opening Material 3's menu from its button (`BarMenu`).
- * The options only change when the actions' icons or labels change; presses always reach the latest
- * handlers.
+ * The options only change when what the actions show changes (their icons, labels, counts, menus' words); presses
+ * always reach the latest handlers.
  */
 export function useHeaderActionOptions({
   right,
@@ -96,6 +177,8 @@ export function useHeaderActionOptions({
   /** Native buttons on the left (iOS): unlike a custom `left` view, they keep the large title collapsing. */
   leftActions?: HeaderAction[] | undefined;
 }): NativeStackNavigationOptions {
+  const { i18n } = useTranslation();
+  const { colors } = useTheme();
   const latest = useRef(right);
   const latestLeft = useRef(leftActions);
   useLayoutEffect(() => {
@@ -106,19 +189,34 @@ export function useHeaderActionOptions({
   const hasLeft = left != null;
   const leadSlot = useHeaderSlot(lead ?? null);
   const hasLead = lead != null;
-  const describe = (list: HeaderAction[] | undefined) =>
-    (list ?? []).map(({ icon, sf, label, disabled, menu, menuTitle }) => ({
+  const describe = (list: HeaderAction[] | undefined): Described[] =>
+    (list ?? []).map(({ icon, sf, label, disabled, menu, menuTitle, badge, id, accessibilityLabel }) => ({
       icon,
       sf,
       label,
       disabled,
       menuTitle,
-      menu: menu?.map(({ label: l, icon: i, sf: s, destructive, checked }) => ({
+      id,
+      accessibilityLabel,
+      // Its words and its fill: the bar is set again when what the badge says changes, and only then.
+      badge:
+        badge && badge.count > 0
+          ? {
+              count: badge.count,
+              max: badge.max ?? BADGE_MAX,
+              tone: badge.tone,
+              text: countText(i18n.language, badge.count, badge.max ?? BADGE_MAX),
+              fill: badge.tone === "amber" ? colors.amberInk : undefined,
+            }
+          : undefined,
+      menu: menu?.map(({ label: l, icon: i, sf: s, destructive, checked, sub, section }) => ({
         label: l,
         icon: i,
         sf: s,
         destructive,
         checked,
+        sub,
+        section,
       })),
     }));
   const signature = JSON.stringify([describe(right), describe(leftActions)]);
@@ -147,27 +245,36 @@ export function useHeaderActionOptions({
                   ? {
                       type: "menu" as const,
                       label: a.label,
-                      accessibilityLabel: a.label,
+                      accessibilityLabel: a.accessibilityLabel ?? a.label,
                       icon: barIcon(a),
+                      ...itemExtras(a),
                       menu: {
                         ...(a.menuTitle ? { title: a.menuTitle } : {}),
-                        items: a.menu.map((m, j) => ({
-                          type: "action" as const,
-                          // The menu's row reads its `title` (the item's type has no label of its own).
-                          title: m.label,
-                          label: m.label,
-                          icon: { type: "sfSymbol" as const, name: m.sf },
-                          destructive: m.destructive,
-                          ...(m.checked !== undefined ? { state: m.checked ? ("on" as const) : ("off" as const) } : {}),
-                          onPress: pick(i, j),
-                        })),
+                        items: sectioned(
+                          a.menu,
+                          a.menu.map((m, j) => ({
+                            type: "action" as const,
+                            // The menu's row reads its `title` (the item's type has no label of its own).
+                            title: m.label,
+                            label: m.label,
+                            // Its second line: the navigator's `description`, the row's subtitle.
+                            ...(m.sub ? { description: m.sub } : {}),
+                            icon: { type: "sfSymbol" as const, name: m.sf },
+                            destructive: m.destructive,
+                            ...(m.checked !== undefined
+                              ? { state: m.checked ? ("on" as const) : ("off" as const) }
+                              : {}),
+                            onPress: pick(i, j),
+                          })),
+                        ),
                       },
                     }
                   : {
                       type: "button" as const,
                       label: a.label,
-                      accessibilityLabel: a.label,
+                      accessibilityLabel: a.accessibilityLabel ?? a.label,
                       icon: barIcon(a),
+                      ...itemExtras(a),
                       disabled: a.disabled,
                       onPress: press(i),
                     },
@@ -179,8 +286,9 @@ export function useHeaderActionOptions({
             lefts.map((a, i) => ({
               type: "button" as const,
               label: a.label,
-              accessibilityLabel: a.label,
+              accessibilityLabel: a.accessibilityLabel ?? a.label,
               icon: barIcon(a),
+              ...itemExtras(a),
               onPress: pressLeft(i),
             }))
         : hasLeft
@@ -202,19 +310,32 @@ export function useHeaderActionOptions({
           ? () => (
               <HeaderCapsule>
                 {hasLead ? <HeaderSlot slot={leadSlot} /> : null}
-                {actions.map((a, i) =>
-                  a.menu ? (
+                {actions.map((a, i) => {
+                  const button = a.menu ? (
                     <BarMenu key={`${a.icon}:${a.label}`} action={a} onPick={(j) => pick(i, j)()} />
                   ) : (
                     <IconButton
                       key={`${a.icon}:${a.label}`}
                       icon={a.icon}
-                      label={a.label}
+                      label={a.accessibilityLabel ?? a.label}
                       disabled={a.disabled ?? false}
                       onPress={press(i)}
                     />
-                  ),
-                )}
+                  );
+                  // A count on it: Material 3's badge on its icon, amber for what waits on the person.
+                  return a.badge ? (
+                    <BadgedBarButton
+                      key={`${a.icon}:${a.label}`}
+                      count={a.badge.count}
+                      max={a.badge.max}
+                      tone={a.badge.tone}
+                    >
+                      {button}
+                    </BadgedBarButton>
+                  ) : (
+                    button
+                  );
+                })}
               </HeaderCapsule>
             )
           : undefined;
@@ -333,25 +454,42 @@ export function HeaderCapsule({ children }: { children: ReactNode }) {
  * line), around the button. Material 3's large badge (BadgeTokens): 16 tall and at least as wide, round, the count in
  * Label Small (11/16, medium, +0.5) on the error color, in the page's color (white on the light theme's red, near black
  * on the dark theme's). Where BadgedBox puts it on the 24-point icon centred in the button: its start on the icon's
- * middle, its top 2 over the icon (14 over the button's middle). It takes no touch: the button under it does.
+ * middle, its top 2 over the icon (14 over the button's middle). It takes no touch: the button under it does. `amber`:
+ * it counts what waits on the person, in the app's one color for that (its darker ink, which keeps the page's color
+ * readable on it).
  */
-export function BadgedBarButton({ count, max, children }: { count: number; max?: number; children: ReactNode }) {
+export function BadgedBarButton({
+  count,
+  max,
+  tone,
+  children,
+}: {
+  count: number;
+  max?: number | undefined;
+  tone?: "amber" | undefined;
+  children: ReactNode;
+}) {
   const { colors } = useTheme();
   const { i18n } = useTranslation();
   // In the person's language ("1.284" in Portuguese) and "99+" past `max`, as `Count` says a number.
   const text = max !== undefined && count > max ? `${formatInt(i18n.language, max)}+` : formatInt(i18n.language, count);
+  const words = (
+    <Text variant="caption" maxFontSizeMultiplier={CHROME_MAX_SCALE} style={[styles.badgeText, { color: colors.bg }]}>
+      {text}
+    </Text>
+  );
   return (
     <View>
       {children}
-      <View pointerEvents="none" style={[styles.badge, { backgroundColor: colors.danger }]}>
-        <Text
-          variant="caption"
-          maxFontSizeMultiplier={CHROME_MAX_SCALE}
-          style={[styles.badgeText, { color: colors.bg }]}
-        >
-          {text}
-        </Text>
-      </View>
+      {tone === "amber" ? (
+        <View pointerEvents="none" style={[styles.badge, { backgroundColor: colors.amberInk }]}>
+          {words}
+        </View>
+      ) : (
+        <View pointerEvents="none" style={[styles.badge, { backgroundColor: colors.danger }]}>
+          {words}
+        </View>
+      )}
     </View>
   );
 }

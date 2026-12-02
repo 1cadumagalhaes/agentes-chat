@@ -254,6 +254,12 @@ export interface PushedHeaderProps {
    * (`useHeaderActionOptions`).
    */
   lead?: ReactNode;
+  /**
+   * Buttons beside the back button, as the system's own (iOS: the bar's left items, the back button kept with them).
+   * Where nothing stands beside a back button (a pane's bar, ADR 0212; Android, whose bar starts with the back arrow
+   * and the title) they come first among `actions`.
+   */
+  leading?: HeaderAction[] | undefined;
   /** Over a sky cover: a clear bar, the back button over the art. */
   plate?: boolean;
   solid?: boolean;
@@ -300,13 +306,16 @@ function PaneHeader({
   action,
   plate = false,
   grouped = false,
-  actions,
+  actions: given,
+  leading,
   lead,
   subtitle,
   subtitleColor,
 }: PushedHeaderProps) {
   const { colors } = useTheme();
   const back = usePaneBack();
+  // No back button to stand beside: what would comes first among the bar's buttons.
+  const actions = leading?.length ? [...leading, ...(given ?? [])] : given;
   const leftActions: HeaderAction[] | undefined = back
     ? [{ icon: "back", sf: "chevron.left", label: back.label, onPress: back.onPress }]
     : undefined;
@@ -335,6 +344,7 @@ function NativeHeader({
   grouped = false,
   largeTitle = false,
   actions,
+  leading: beside,
   lead,
   subtitle,
   subtitleColor,
@@ -374,8 +384,15 @@ function NativeHeader({
     text !== "" &&
     titleSide(word, rightCount) > LEADING_FROM &&
     !titleFitsCentred(text, titleSide(word, rightCount), width, fontScale);
-  const actionOptions = useHeaderActionOptions({ right: actions, lead });
-  const hasActions = (actions?.length ?? 0) > 0 || lead != null;
+  // The buttons beside the back button (`leading`): on iOS the bar's left items, the back button kept with them
+  // (`headerBackVisible`: the system adds them beside it rather than in its place); on Android first among the buttons.
+  const besideBack = IOS && (beside?.length ?? 0) > 0;
+  const actionOptions = useHeaderActionOptions({
+    right: IOS || !beside?.length ? actions : [...beside, ...(actions ?? [])],
+    lead,
+    leftActions: besideBack ? beside : undefined,
+  });
+  const hasActions = (actions?.length ?? 0) > 0 || lead != null || (beside?.length ?? 0) > 0;
   // Stable options: `setOptions` runs when the title or the presence of actions change, not on
   // every render of the screen (a conversation re-renders while agents stream).
   const options = useMemo<NativeStackNavigationOptions>(
@@ -388,6 +405,7 @@ function NativeHeader({
       ...(largeTitle && IOS
         ? { headerLargeTitleShadowVisible: false, headerLargeTitleStyle: { color: colors.ink } }
         : null),
+      ...(besideBack ? { headerBackVisible: true } : null),
       title: text,
       headerTitle: leading
         ? () => <LeadingTitle text={text} side={titleSide(word, rightCount)} />
@@ -448,6 +466,7 @@ function NativeHeader({
     [
       hasActions,
       actionOptions,
+      besideBack,
       plate,
       solid,
       scrollUnder,

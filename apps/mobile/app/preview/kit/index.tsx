@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTour } from "@/features/preview/tour";
 import {
@@ -25,18 +26,32 @@ const ROWS = [
  * Measuring builds only: a tab root of the kit, under its large title: the segmented choice, the search field, a
  * section header, conversation rows and a grouped list, as the app's own pieces draw them. It walks itself: the top,
  * then a page pushed over it (`controls`), then a conversation's foot (`chat`).
+ *
+ * `?header=<variant>` (`agenteschat://preview/kit?header=menu`): no walk of its own; it pushes the conversation bar's
+ * review (`header`) over itself, so that page has the system's back button, half of what centres its title. A link
+ * straight to that page opens it alone in its stack, with no back button.
  */
 export default function PreviewKitRoot() {
   const { colors } = useTheme();
   const [view, setView] = useState("all");
   const [q, setQ] = useState("");
   const [on, setOn] = useState(true);
-  useTour([
-    { name: "kit-root", ms: 3000 },
-    { name: "kit-controls", ms: 4500, run: () => router.push("/preview/kit/controls" as never) },
-    { name: "kit-chat", ms: 4500, run: () => router.push("/preview/kit/chat" as never) },
-    { name: "done", ms: 0 },
-  ]);
+  const { header } = useLocalSearchParams<{ header?: string }>();
+  useTour(
+    header
+      ? []
+      : [
+          { name: "kit-root", ms: 3000 },
+          { name: "kit-controls", ms: 4500, run: () => router.push("/preview/kit/controls" as never) },
+          { name: "kit-chat", ms: 4500, run: () => router.push("/preview/kit/chat" as never) },
+          { name: "done", ms: 0 },
+        ],
+  );
+  useEffect(() => {
+    if (!header) return;
+    const timer = setTimeout(() => router.push(`/preview/kit/header?v=${header}` as never), 600);
+    return () => clearTimeout(timer);
+  }, [header]);
   return (
     <LargeTitleScreen title="Ajustes">
       <View style={styles.block}>
