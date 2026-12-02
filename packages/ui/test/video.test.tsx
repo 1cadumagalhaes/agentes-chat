@@ -454,7 +454,19 @@ describe("a viewer opened over a chat tile takes its playback over", () => {
     v.currentTime = 50;
     act(() => close?.());
     expect(t.currentTime).toBe(50);
+    // One playback across both: the first goes on playing from there.
+    expect(t.paused).toBe(false);
+  });
+
+  test("another tile of it paused there, then gone: the first waits at its moment, paused", async () => {
+    const { t, tileVideo, v, viewerVideo, close } = openOver({ time: 42, playing: true }, {}, "tile");
+    await act(async () => viewerVideo.load());
+    v.currentTime = 50;
+    act(() => v.pause());
+    act(() => close?.());
+    expect(t.currentTime).toBe(50);
     expect(t.paused).toBe(true);
+    expect(tileVideo.plays.count).toBe(0);
   });
 
   test("another tile of a paused one starts fresh, and takes nothing", async () => {

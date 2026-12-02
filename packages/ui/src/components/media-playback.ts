@@ -47,7 +47,7 @@ const tiles = new Map<string, Seat[]>();
 /**
  * A chat tile of the file `key` is on screen. Another tile of it playing (the channel's, as its thread opens) stops and
  * this one goes on from its moment, so one copy plays, the one just shown. Returns its leaving, which gives that tile
- * this one's moment, paused.
+ * this one's moment, still playing if this one was: one playback across both, as a voice message's shared element.
  */
 export function seatTile(key: string, seat: Seat): () => void {
   const seats = tiles.get(key) ?? [];
@@ -63,7 +63,7 @@ export function seatTile(key: string, seat: Seat): () => void {
     if (left.length) tiles.set(key, left);
     else tiles.delete(key);
     if (!from || !state || !left.includes(from)) return;
-    from.take(seat.video.readyState >= 1 ? { ...playbackOf(seat.video), playing: false } : state);
+    from.take(seat.video.readyState >= 1 ? playbackOf(seat.video) : state);
   };
 }
 

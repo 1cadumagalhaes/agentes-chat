@@ -343,6 +343,7 @@ function Chat({
     onReply,
     onResend,
     onRetry,
+    onDiscard,
     onSend,
     onType,
     onFocusField,
@@ -356,7 +357,6 @@ function Chat({
     talkable,
     voiceFromField,
     voiceOn,
-    voiceTakeBack,
     voiceAsk,
   } = useChatSend({
     channelId,
@@ -508,8 +508,8 @@ function Chat({
   // What every message row is handed alike (`ChatMessage`), each keeping its identity across the screen's redraws.
   const onOfferDone = useCallback(() => setOfferAt(OFFER_DONE), []);
   const hands = useMemo<RowHands>(
-    () => ({ onReply, onMission, onRemind, onLongPress, onRetry, onQuote, onResend, onOfferDone }),
-    [onReply, onMission, onRemind, onLongPress, onRetry, onQuote, onResend, onOfferDone],
+    () => ({ onReply, onMission, onRemind, onLongPress, onRetry, onDiscard, onQuote, onResend, onOfferDone }),
+    [onReply, onMission, onRemind, onLongPress, onRetry, onDiscard, onQuote, onResend, onOfferDone],
   );
 
   // Pushes about this conversation stay quiet while it is on screen (no banner, no buzz), and so does the island.
@@ -1024,7 +1024,6 @@ function Chat({
                 voiceOn={voiceOn}
                 afterVoice={afterVoice}
                 voiceFromField={voiceFromField}
-                voiceTakeBack={voiceTakeBack}
                 voiceAsk={voiceAsk}
                 onRecording={onRecording}
                 admin={admin}

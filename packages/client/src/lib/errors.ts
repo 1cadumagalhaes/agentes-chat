@@ -614,7 +614,9 @@ const KNOWN = {
   "pins.limit": "errors.said.tooMany",
   "routine.too_many_actions": "errors.said.tooMany",
   token_limit: "errors.said.tooMany",
-  "voice.limit": "errors.said.tooMany",
+  "voice.limit": "voice.limit",
+  // The voice route answers the engine's `voice.limit` as `voice_limit`.
+  voice_limit: "voice.limit",
   "voice.plan": "voice.plan",
   "wiki.folder_depth": "errors.said.tooMany",
   "wiki.import_too_many": "errors.said.tooMany",

@@ -137,17 +137,6 @@ export function voiceFields(item: VoiceSend): [string, string][] {
   return fields;
 }
 
-/** A refused take's typed text and files, for the composer of the conversation it was sent from (null anywhere else). */
-export const takeBack = (
-  item: Pick<VoiceSend, "text" | "artifacts" | "channelId" | "threadId">,
-  here: { channelId: string; threadId: string | null },
-) => {
-  const text = item.text ?? "";
-  const artifacts = item.artifacts ?? [];
-  const same = item.channelId === here.channelId && item.threadId === here.threadId;
-  return same && (text || artifacts.length > 0) ? { text, artifacts } : null;
-};
-
 /** Tries before the bubble says it didn't go (the first miss is often a blip the next try fixes). */
 const FAILED_AFTER = 2;
 
@@ -176,7 +165,8 @@ export const localVoiceMessage = (item: VoiceSend): Message => ({
     ...(item.accepted ? { voiceAccepted: true } : {}),
   },
   clientId: item.clientId,
-  local: (item.tries ?? 0) >= FAILED_AFTER ? "failed" : "pending",
+  ...(item.failure ? { sendFailure: item.failure } : {}),
+  local: item.refused || (item.tries ?? 0) >= FAILED_AFTER ? "failed" : "pending",
   createdAt: item.createdAt,
 });
 

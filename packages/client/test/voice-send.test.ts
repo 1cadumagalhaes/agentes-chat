@@ -82,7 +82,7 @@ test("no connection: it waits, and goes when it comes back", async () => {
   const s = setup(new NetworkError(new TypeError("Failed to fetch")));
   expect(await s.send()).toBe(true);
   expect(s.sent).toHaveLength(2);
-  expect(s.list()[0]?.meta.voiceWaiting).toBe(false);
+  expect(s.list()[0]?.meta?.voiceWaiting).toBe(false);
 });
 
 test("what was selected in the file and the thread panel's reply go with it", async () => {

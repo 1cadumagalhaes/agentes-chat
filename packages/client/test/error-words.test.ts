@@ -691,6 +691,15 @@ describe("a message past the length limit", () => {
     expect(sendNeedsEdit(undefined)).toBe(false);
   });
 
+  test("a voice take past today's limit says so on its row, never a plain 'too many tries'", () => {
+    const t = i18next.createInstance();
+    void t.init({ lng: "pt-BR", resources, initAsync: false, interpolation: { escapeValue: false } });
+    for (const code of ["voice_limit", "voice.limit"])
+      expect(sendFailureText(t.t, sendFailureOf(new ApiError(429, code, "Too many voice messages")), "pt-BR")).toBe(
+        `Não enviada. ${ptBR.voice.limit}`,
+      );
+  });
+
   test("a message shows whole up to a height, then clipped well short of it", () => {
     expect(clippedHeight(LONG_MESSAGE.over)).toBeNull();
     expect(clippedHeight(LONG_MESSAGE.over + 1)).toBe(LONG_MESSAGE.shows);
