@@ -11,6 +11,7 @@ import {
   SearchField,
   SectionHeader,
   Segmented,
+  Sheet,
 } from "@/ui";
 import { router } from "@/ui/navigation";
 import { useTheme } from "@/ui/theme";
@@ -30,14 +31,23 @@ const ROWS = [
  * `?header=<variant>` (`agenteschat://preview/kit?header=menu`): no walk of its own; it pushes the conversation bar's
  * review (`header`) over itself, so that page has the system's back button, half of what centres its title. A link
  * straight to that page opens it alone in its stack, with no back button. `?page=<page>` (`?page=me`) does the same
- * for another page of the kit, with its own walk: You (`me`), as pushed from a tab root's mark.
+ * for another page of the kit, with its own walk: You (`me`), as pushed from a tab root's mark. With `&sheet=1` a
+ * sheet of the app's (`Sheet`: TrueSheet, its list handed to it) opens and closes first, as one does in a day's use
+ * before You is opened, and the page is pushed once it is gone.
  */
 export default function PreviewKitRoot() {
   const { colors } = useTheme();
   const [view, setView] = useState("all");
   const [q, setQ] = useState("");
   const [on, setOn] = useState(true);
-  const { header, page, v } = useLocalSearchParams<{ header?: string; page?: string; v?: string }>();
+  const { header, page, v, sheet } = useLocalSearchParams<{
+    header?: string;
+    page?: string;
+    v?: string;
+    sheet?: string;
+  }>();
+  // Pushed at once, or once the sheet opened first has gone.
+  const [ready, setReady] = useState(!sheet);
   useTour(
     header || page
       ? []
@@ -50,10 +60,10 @@ export default function PreviewKitRoot() {
   );
   useEffect(() => {
     const over = header ? `header?v=${header}` : page ? `${page}${v ? `?v=${v}` : ""}` : null;
-    if (!over) return;
+    if (!over || !ready) return;
     const timer = setTimeout(() => router.push(`/preview/kit/${over}` as never), 600);
     return () => clearTimeout(timer);
-  }, [header, page, v]);
+  }, [header, page, v, ready]);
   return (
     <LargeTitleScreen title="Ajustes">
       <View style={styles.block}>
@@ -91,7 +101,38 @@ export default function PreviewKitRoot() {
         <GroupedRow label="Sair da conta" danger onPress={() => {}} />
       </GroupedList>
       <View style={{ height: 24, backgroundColor: colors.bg }} />
+      {ready ? null : <SheetFirst onGone={() => setReady(true)} />}
     </LargeTitleScreen>
+  );
+}
+
+/** How long the sheet opened first stays up before it closes by itself. */
+const SHEET_UP_MS = 2500;
+
+/**
+ * A sheet of the app's (`Sheet`), up a moment and closed with nobody at the screen: its list is the sheet's own
+ * (TrueSheet's scrollable), as in the app's pickers and menus. Once it is off the screen it is taken out of the tree,
+ * so its list goes too, and `onGone` says so.
+ */
+function SheetFirst({ onGone }: { onGone: () => void }) {
+  const [open, setOpen] = useState(true);
+  const [gone, setGone] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setOpen(false), SHEET_UP_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  useEffect(() => {
+    if (gone) onGone();
+  }, [gone, onGone]);
+  if (gone) return null;
+  return (
+    <Sheet open={open} onClose={() => setOpen(false)} onGone={() => setGone(true)}>
+      <GroupedList>
+        {["Claro", "Escuro", "Automático"].map((label) => (
+          <GroupedRow key={label} label={label} onPress={() => setOpen(false)} />
+        ))}
+      </GroupedList>
+    </Sheet>
   );
 }
 
