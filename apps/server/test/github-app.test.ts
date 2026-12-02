@@ -75,6 +75,7 @@ type Info = {
   installations: { id: string; installationId: number; accountLogin: string; manageUrl: string }[];
   setup: { source: string | null; slug: string | null; canCreate: boolean } | null;
   ownerCreates: boolean;
+  polled: boolean;
 };
 
 const signHook = (body: string, secret: string) => `sha256=${createHmac("sha256", secret).update(body).digest("hex")}`;
@@ -91,6 +92,8 @@ test("install from the app: state, callback binding, list, and the webhook unbin
     installations: [],
     setup: { source: "env", slug: "agentes-chat", htmlUrl: null, state: "ok", canCreate: false },
     ownerCreates: false,
+    // localhost: GitHub's webhook can't reach it, so agents read GitHub every minute.
+    polled: true,
   } as unknown as Info);
 
   const { installUrl } = (await (

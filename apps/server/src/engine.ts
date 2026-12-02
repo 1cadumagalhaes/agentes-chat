@@ -1042,6 +1042,8 @@ export function buildEngine(o: EngineOptions) {
     jevKey,
     /** Likewise: the server's GitHub App (ADR 0156). */
     githubApp,
+    /** That app and GitHub's REST API, for the poller on a server GitHub's webhook doesn't reach. */
+    githubAccess: githubAppAccess,
     /** Likewise: the speech engines, read before the first voice message. */
     speech,
     /** The helper on this computer (null on agentes.chat's servers). */

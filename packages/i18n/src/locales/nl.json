@@ -14060,6 +14060,7 @@
     "misconfigured": "De GitHub-app heeft op de server de verkeerde geheime sleutel, dus de installatie kan niet worden afgerond. Wie de server beheert, moet de sleutel vervangen in de instellingen van de app.",
     "connectAccount": "Een GitHub-account koppelen",
     "ownerHint": "De eigenaar van deze server kan de GitHub-app hier bij Connectors maken.",
+    "polled": "GitHub kan zijn gebeurtenissen niet naar deze server sturen, dus agents kijken elke minuut op GitHub, in de repository's waarin ze hebben gewerkt. Vermeldingen van de app in andere repository's komen niet aan.",
     "viaApp": "Via de agentes.chat-app op {{accounts}}",
     "disconnectApp": "De agentes.chat-app wordt op GitHub ook van {{accounts}} gedeïnstalleerd.",
     "disconnectKeepsApp": "Agents blijven op GitHub via de agentes.chat-app op {{accounts}}.",

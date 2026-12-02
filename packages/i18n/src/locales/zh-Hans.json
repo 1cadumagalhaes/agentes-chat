@@ -13482,6 +13482,7 @@
     "misconfigured": "服务器上的 GitHub 应用密钥不对，所以无法完成安装。运行服务器的人需要在应用的设置中更换密钥。",
     "connectAccount": "连接 GitHub 账号",
     "ownerHint": "这台服务器的所有者可以在这里的连接器中创建 GitHub 应用。",
+    "polled": "GitHub 无法向此服务器发送事件，因此智能体改为每分钟在它们工作过的仓库中查看 GitHub。在其他仓库中提及该应用不会被收到。",
     "viaApp": "通过 {{accounts}} 上的 agentes.chat 应用",
     "disconnectApp": "agentes.chat 应用也会从 GitHub 上的 {{accounts}} 卸载。",
     "disconnectKeepsApp": "智能体会继续通过 {{accounts}} 上的 agentes.chat 应用使用 GitHub。",

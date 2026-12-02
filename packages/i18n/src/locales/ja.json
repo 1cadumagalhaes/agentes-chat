@@ -13409,6 +13409,7 @@
     "misconfigured": "サーバー上のGitHubアプリのシークレットキーが間違っているため、インストールを完了できません。サーバーの運用者がアプリの設定でキーを差し替える必要があります。",
     "connectAccount": "GitHubアカウントを接続",
     "ownerHint": "このサーバーのオーナーが、ここのコネクタでGitHubアプリを作成できます。",
+    "polled": "GitHub がこのサーバーにイベントを送れないため、エージェントは作業したリポジトリを 1 分ごとに GitHub で確認します。ほかのリポジトリでのアプリへのメンションは届きません。",
     "viaApp": "{{accounts}}の agentes.chat アプリ経由",
     "disconnectApp": "agentes.chat アプリはGitHubの{{accounts}}からもアンインストールされます。",
     "disconnectKeepsApp": "エージェントは{{accounts}}の agentes.chat アプリ経由でGitHubを使い続けます。",
