@@ -14109,8 +14109,7 @@
       "oauthOrKey": "Ein Klick oder ein API-Schlüssel",
       "key": "API-Schlüssel",
       "appPassword": "App-Passwort",
-      "addressPassword": "Adresse und Passwort",
-      "composio": "Über Composio"
+      "addressPassword": "Adresse und Passwort"
     },
     "title": "Konnektoren",
     "add": "Konnektor hinzufügen",
@@ -14187,8 +14186,6 @@
     "otherConnect": "Über Adresse verbinden",
     "detail": {
       "can": "Was Agenten tun können",
-      "afterText": "Kein Agent nutzt ihn, bis du es festlegst.",
-      "allText": "Nach dem Verbinden kann jeder Agent ihn nutzen. Das kannst du später anpassen.",
       "addAccount": "Weiteres Konto hinzufügen",
       "accountsText": "Jedes Konto hat seine eigenen Agenten und Stufen.",
       "reconnect": "Erneut verbinden",
@@ -14199,8 +14196,7 @@
       "oauthOrKey": "Du autorisierst auf der Seite des Dienstes oder nutzt einen API-Schlüssel",
       "key": "Braucht einen API-Schlüssel",
       "appPassword": "Braucht ein App-Passwort",
-      "addressPassword": "Braucht die Adresse der Datenbank und ein Passwort",
-      "composio": "Über Composio: Du meldest dich auf dessen Seite an"
+      "addressPassword": "Braucht die Adresse der Datenbank und ein Passwort"
     },
     "can": {
       "github": {
@@ -14638,7 +14634,6 @@
     "disconnected": "{{name}} getrennt.",
     "connectedToast": "{{name}} verbunden.",
     "composio": {
-      "via": "Über Composio",
       "needsReconnect": "Muss neu verbunden werden",
       "off_one": "{{names}} und {{count}} weiterer Dienst verbinden sich über Composio. Um sie zu aktivieren, setzt die Person, die diesen Server betreibt, `COMPOSIO_API_KEY` (siehe `SELF_HOSTING.md`).",
       "off_other": "{{names}} und {{count}} weitere Dienste verbinden sich über Composio. Um sie zu aktivieren, setzt die Person, die diesen Server betreibt, `COMPOSIO_API_KEY` (siehe `SELF_HOSTING.md`).",
@@ -15815,7 +15810,7 @@
       "refused": "Der Server hat diese Header nicht akzeptiert. Prüf ihre Werte oder verbinde ihn mit einem API-Schlüssel."
     },
     "nothingYet": "Bis Schritt 3 ist nichts für Agenten verfügbar.",
-    "allCanUse": "Nach dem Verbinden kann jeder Agent ihn nutzen. Das kannst du später anpassen.",
+    "allCanUse": "Jeder Agent wird ihn nutzen können.",
     "replace": "Ersetzt die aktuelle Anmeldung. Wer sie nutzt, bleibt gleich.",
     "replaceUnchecked": "Melde dich beim selben Konto wie vorher an. Wir können nicht prüfen, welches es ist, und wer es nutzt, bleibt gleich.",
     "newAccountUnchecked": "Melde dich bei einem Konto an, das noch nicht verbunden ist, wir können das nicht prüfen.",

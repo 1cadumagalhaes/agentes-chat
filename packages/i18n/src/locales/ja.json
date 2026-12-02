@@ -13523,8 +13523,7 @@
       "oauthOrKey": "ワンクリックまたはAPIキー",
       "key": "APIキー",
       "appPassword": "アプリパスワード",
-      "addressPassword": "アドレスとパスワード",
-      "composio": "Composio経由"
+      "addressPassword": "アドレスとパスワード"
     },
     "title": "コネクタ",
     "add": "コネクタを追加",
@@ -13601,8 +13600,6 @@
     "otherConnect": "アドレスで接続",
     "detail": {
       "can": "エージェントができること",
-      "afterText": "あなたが選ぶまで、どのエージェントも使いません。",
-      "allText": "接続すると、すべてのエージェントが使えます。あとから調整できます。",
       "addAccount": "別のアカウントを追加",
       "accountsText": "アカウントごとに、エージェントとレベルが分かれます。",
       "reconnect": "再接続",
@@ -13613,8 +13610,7 @@
       "oauthOrKey": "サービスのページで承認するか、APIキーを使います",
       "key": "APIキーが必要です",
       "appPassword": "アプリパスワードが必要です",
-      "addressPassword": "データベースのアドレスとパスワードが必要です",
-      "composio": "Composio経由: そのページでログインします"
+      "addressPassword": "データベースのアドレスとパスワードが必要です"
     },
     "can": {
       "github": {
@@ -14048,7 +14044,6 @@
     "disconnected": "{{name}}の接続を解除しました。",
     "connectedToast": "{{name}}を接続しました。",
     "composio": {
-      "via": "Composio経由",
       "needsReconnect": "再接続が必要",
       "off_other": "{{names}}ほか{{count}}個のサービスはComposio経由で接続します。有効にするには、このサーバーの運用者が`COMPOSIO_API_KEY`を設定してください（`SELF_HOSTING.md`を参照）。",
       "usage": "Composio: {{month}}は{{limit}}回中{{calls}}回を使用",
@@ -15207,7 +15202,7 @@
       "refused": "サーバーがこれらのヘッダーを受け付けませんでした。値を確認するか、APIキーで接続してください。"
     },
     "nothingYet": "ステップ3までは、エージェントは何も使えません。",
-    "allCanUse": "接続すると、すべてのエージェントが使えます。あとから調整できます。",
+    "allCanUse": "すべてのエージェントが使えるようになります。",
     "replace": "現在のログインを置き換えます。使う人はそのままです。",
     "replaceUnchecked": "前と同じアカウントでログインしてください。どのアカウントかは確認できず、使う人はそのままです。",
     "newAccountUnchecked": "まだ接続されていないアカウントでログインしてください（確認はできません）。",

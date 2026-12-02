@@ -14830,7 +14830,6 @@ export const ptBR = {
       key: "Chave de API",
       appPassword: "Senha de app",
       addressPassword: "Endereço e senha",
-      composio: "Pela Composio",
     },
     title: "Conectores",
     add: "Adicionar conector",
@@ -14913,8 +14912,6 @@ export const ptBR = {
     otherConnect: "Conectar pelo endereço",
     detail: {
       can: "O que os agentes poderão fazer",
-      afterText: "Nenhum agente usa até você escolher.",
-      allText: "Ao conectar, todos os agentes podem usar. Dá para ajustar depois.",
       addAccount: "Adicionar outra conta",
       accountsText: "Cada conta tem quem usa e níveis próprios.",
       reconnect: "Reconectar",
@@ -14926,7 +14923,6 @@ export const ptBR = {
       key: "Precisa de uma chave de API",
       appPassword: "Precisa de uma senha de app",
       addressPassword: "Precisa do endereço do banco e de uma senha",
-      composio: "Pela Composio: você entra na página dela",
     },
     can: {
       github: {
@@ -15166,7 +15162,6 @@ export const ptBR = {
     disconnected: "{{name}} desconectado.",
     connectedToast: "{{name}} conectado.",
     composio: {
-      via: "Pela Composio",
       needsReconnect: "Precisa reconectar",
       off_one:
         "{{names}} e mais {{count}} serviço conectam pela Composio. Para ligar, quem administra este servidor define `COMPOSIO_API_KEY` (veja `SELF_HOSTING.md`).",
@@ -16336,7 +16331,7 @@ export const ptBR = {
       refused: "O servidor não aceitou esses cabeçalhos. Confira os valores, ou conecte com uma chave de API.",
     },
     nothingYet: "Nada fica disponível para os agentes até o passo 3.",
-    allCanUse: "Ao conectar, todos os agentes podem usar. Dá para ajustar depois.",
+    allCanUse: "Todos os agentes vão poder usar.",
     replace: "Substitui o login atual. Quem usa continua igual.",
     replaceUnchecked: "Entre na mesma conta de antes. A gente não consegue conferir qual é, e quem usa continua igual.",
     newAccountUnchecked: "Entre numa conta que ainda não está conectada, a gente não consegue conferir.",
