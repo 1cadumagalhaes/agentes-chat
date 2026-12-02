@@ -2332,7 +2332,7 @@ describe("All agents: one plan for the team, a login per agent", () => {
     expect([...panel.querySelectorAll("input")].map((i) => i.getAttribute("aria-label"))).toEqual(["Código do Claude"]);
   });
 
-  test("signing in again as another account: the account stays, both addresses said, Try again signs in to it once more", async () => {
+  test("signing in again as another account: the account stays, both addresses said, Usar offered, Try again signs in to it once more", async () => {
     const out = { ...claudeMax, status: "signed_out" as const, email: "walt@acme.com" };
     const pessoal = { ...claudeMax, id: "acct_pessoal", label: "Pessoal", email: "walt@gmail.com" };
     for (const duplicate of [{ label: "Pessoal", account: pessoal }, undefined]) {
@@ -2350,8 +2350,9 @@ describe("All agents: one plan for the team, a login per agent", () => {
         "O Claude entrou como walt@gmail.com, não como walt@acme.com. Saia na página do Claude e tente de novo.",
       );
       expect(calls(state, "agents.setBrain")).toHaveLength(0);
-      // One the person already connected, free, may think for Ada instead; an account of its own isn't connected.
-      expect(within(dialog).queryByRole("button", { name: "Usar walt@gmail.com" }) !== null).toBe(Boolean(duplicate));
+      // One the person already connected, free, may think for Ada instead; an account of its own is kept for the
+      // account's agents.
+      expect(within(dialog).getByRole("button", { name: "Usar walt@gmail.com" })).toBeTruthy();
       await click(within(dialog).getByRole("button", { name: "Tentar de novo" }));
       await withPopup(() => click(within(dialog).getByRole("button", { name: "Entrar com Claude" })));
       await settle(6);

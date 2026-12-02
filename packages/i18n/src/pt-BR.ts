@@ -12352,6 +12352,10 @@ export const ptBR = {
       disconnectAgents_other:
         "{{agents}} deixam de pensar com ela. O {{computer}} sai da conta e apaga o que guardava.",
       disconnectNone: "O {{computer}} sai da conta e apaga o que guardava dela.",
+      disconnectMoves_one:
+        "{{agents}} passa a pensar com {{next}}. O {{computer}} sai da conta e apaga o que guardava.",
+      disconnectMoves_other:
+        "{{agents}} passam a pensar com {{next}}. O {{computer}} sai da conta e apaga o que guardava.",
       disconnected: "{{label}} desconectada.",
       useFor: "Usar também para o {{name}}",
       useFor_female: "Usar também para a {{name}}",
@@ -17611,6 +17615,7 @@ export const ptBR = {
         "Este computador ainda não conecta o Claude desse jeito. Atualize o programa do agentes.chat nele, ou use uma chave de API.",
       windowsOneGemini:
         "No Windows, um computador usa uma conta do Gemini por vez. Remova a outra conta do Gemini deste computador para entrar com esta.",
+      signedInAsGone: "{{email}} não está mais conectada naquele computador. Entre de novo.",
       brainUnavailable: "Essa IA ainda não está configurada em {{computer}}. Configure lá, ou escolha outra.",
       offline: "{{name}} está fora do ar agora. Tente de novo quando ele voltar.",
       paused: "{{name}} está pausado: nada novo começa nele até ele ser retomado.",

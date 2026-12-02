@@ -28445,6 +28445,12 @@
   "aiAccounts.page.disconnectNone": {
     "value": "{{computer}} signs out and deletes what it kept of it."
   },
+  "aiAccounts.page.disconnectMoves": {
+    "value": {
+      "one": "{{agents}} moves to {{next}}. {{computer}} signs out and deletes what it kept.",
+      "other": "{{agents}} move to {{next}}. {{computer}} signs out and deletes what it kept."
+    }
+  },
   "aiAccounts.page.disconnected": {
     "value": "{{label}} disconnected."
   },
@@ -41765,6 +41771,9 @@
   },
   "errors.machine.windowsOneGemini": {
     "value": "On Windows, a computer uses one Gemini account at a time. Remove the other Gemini account from this computer to sign in with this one."
+  },
+  "errors.machine.signedInAsGone": {
+    "value": "{{email}} isn't signed in on that computer anymore. Sign in again."
   },
   "errors.machine.brainUnavailable": {
     "value": "This AI isn't set up on {{computer}} yet. Set it up there, or choose another one."

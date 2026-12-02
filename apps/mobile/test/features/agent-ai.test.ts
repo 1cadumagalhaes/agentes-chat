@@ -312,6 +312,10 @@ describe("the agent's AI", () => {
     expect(flow).toMatch(/if \(otherThanHint\(hint, result\.account\)\) setOther\(result\.account\);\s+else onAdded/);
     expect(flow).toContain("onPress={() => onAdded(other)}");
     expect(flow).toMatch(/if \(other && !again\) void api\.machines\.removeAccount\(orgId, machineId, other\.id\)/);
+    // Signing in again as an account nobody has here: Usar keeps it for the account's agents, pending while it goes.
+    expect(flow).toContain("const keepAs = keptSignIn(again, result);");
+    expect(flow).toContain("api.machines.keepSignedInAccount(orgId, machineId, again, email)");
+    expect(flow).toMatch(/loading=\{keeping\}\s+disabled=\{keeping\}\s+onPress=\{\(\) => void keep\(keepAs\)\}/);
     const t = await translator("pt-BR");
     expect(t("agentPage.work.brain.add.duplicate.claude_code", { account: "ana@acme.com" })).toBe(
       "O Claude entrou como ana@acme.com, uma conta que você já conectou. Para usar outra, saia na página do Claude e tente de novo.",

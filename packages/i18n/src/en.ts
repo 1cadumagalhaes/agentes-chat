@@ -12374,6 +12374,9 @@ export const en = {
       disconnectAgents_one: "{{agents}} stops thinking with it. {{computer}} signs out and deletes what it kept.",
       disconnectAgents_other: "{{agents}} stop thinking with it. {{computer}} signs out and deletes what it kept.",
       disconnectNone: "{{computer}} signs out and deletes what it kept of it.",
+      /** Another account of its owner's of the same kind there takes its agents (`next`: that account's name). */
+      disconnectMoves_one: "{{agents}} moves to {{next}}. {{computer}} signs out and deletes what it kept.",
+      disconnectMoves_other: "{{agents}} move to {{next}}. {{computer}} signs out and deletes what it kept.",
       disconnected: "{{label}} disconnected.",
       useFor: "Use for {{name}} too",
       useForMenu: "Use for…",
@@ -17687,6 +17690,8 @@ export const en = {
         "This computer can't connect Claude this way yet. Update the agentes.chat program on it, or use an API key.",
       windowsOneGemini:
         "On Windows, a computer uses one Gemini account at a time. Remove the other Gemini account from this computer to sign in with this one.",
+      /** "Use x" after signing in again came back as x, but the computer no longer has x signed in there. */
+      signedInAsGone: "{{email}} isn't signed in on that computer anymore. Sign in again.",
       brainUnavailable: "This AI isn't set up on {{computer}} yet. Set it up there, or choose another one.",
       offline: "{{name}} is offline right now. Try again once it's back.",
       paused: "{{name}} is paused: nothing new starts on it until it's resumed.",

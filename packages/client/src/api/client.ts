@@ -1520,6 +1520,11 @@ export interface ApiClient {
     renameAccount(orgId: string, machineId: string, accountId: string, label: string): Promise<MachineAccount>;
     /** Its owner (or whoever connected the computer) disconnects it; the computer signs it out and deletes it. */
     removeAccount(orgId: string, machineId: string, accountId: string): Promise<void>;
+    /**
+     * Its owner keeps the other account a sign-in again came back as (`signedInAs`) for its agents; refused with
+     * `account.signed_in_as_gone` when the computer no longer has it signed in.
+     */
+    keepSignedInAccount(orgId: string, machineId: string, accountId: string, email: string): Promise<MachineAccount>;
   };
   skills: {
     /** The org library. */

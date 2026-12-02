@@ -652,6 +652,13 @@ export function freeDuplicate(status: AccountLoginStatus | undefined): MachineAc
 }
 
 /**
+ * Signing in again to an account (`again`) came back as another one (`signedInAs`): its email, which "Usar" keeps for
+ * the account's agents (`keepSignedInAccount`). Null otherwise.
+ */
+export const keptSignIn = (again: string | undefined, status: AccountLoginStatus | undefined): string | null =>
+  again && status?.state === "failed" && status.signedInAs ? status.signedInAs : null;
+
+/**
  * A Gemini sign-in for all agents the computer couldn't hand to each of them (`not_kept`: its copy didn't sign in, or
  * the CLI kept it where no copy can be made). Signing in again ends the same way, so the way out is a Gemini API key.
  */
