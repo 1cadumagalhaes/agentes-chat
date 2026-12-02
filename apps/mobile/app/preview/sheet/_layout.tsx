@@ -1,15 +1,18 @@
 import { Sheet } from "@lodev09/react-native-true-sheet/navigation/expo-router";
 import { useMemo } from "react";
+import { Platform } from "react-native";
 import { PERF_BENCH } from "@/lib/perf-bench";
 import { LandOn } from "@/ui/navigation";
 import { useRouteSheetOptions } from "@/ui/Sheet";
 
 /**
- * Measuring builds only: a sheet with a stack of its own inside, as Conectores opens from the bar
+ * Measuring builds only: a sheet with a stack of its own inside, as Conectores opens from the iPhone's bar
  * (`app/(app)/connectors-sheet`), over a plain screen, walked by a script (`-perfOpen agenteschat://preview/sheet`).
+ * iOS only: Android draws no native stack inside a sheet (react-native-screens needs it under the root view), and the
+ * app's Conectores opens there as a pushed screen.
  */
 export default function PreviewSheets() {
-  return PERF_BENCH ? <Sheets /> : <LandOn href="/" />;
+  return PERF_BENCH && Platform.OS === "ios" ? <Sheets /> : <LandOn href="/" />;
 }
 
 function Sheets() {

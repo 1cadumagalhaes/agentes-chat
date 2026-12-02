@@ -1,9 +1,11 @@
-import { Text as RNText, StyleSheet, View } from "react-native";
+import { useState } from "react";
+import { Platform, Text as RNText, StyleSheet, View } from "react-native";
 import { KeyboardStickyView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DOCK_SIDE } from "@/features/chat/screen/constants";
 import { PushedHeader } from "@/features/shared/parts";
 import { Composer, SCREEN_X } from "@/ui";
+import { ToastAnchorInView } from "@/ui/Toast";
 import { useTheme } from "@/ui/theme";
 
 /**
@@ -13,6 +15,8 @@ import { useTheme } from "@/ui/theme";
 export default function PreviewKitChat() {
   const { colors } = useTheme();
   const safe = useSafeAreaInsets();
+  // The dock's height, which Android's snackbar keeps over, as the conversation publishes it (ChatScreen's DockRoom).
+  const [dock, setDock] = useState(0);
   return (
     <View style={[styles.fill, { backgroundColor: colors.bg }]}>
       <PushedHeader title="Atlas" />
@@ -26,9 +30,13 @@ export default function PreviewKitChat() {
       <KeyboardStickyView>
         {/* Inset from the sides and the foot as the conversation's dock does (ChatDock's `composer`, ChatScreen's
             `bottomPad`): the bar has no side inset of its own. */}
-        <View style={[styles.dock, { paddingBottom: Math.max(safe.bottom, 10) }]}>
+        <View
+          style={[styles.dock, { paddingBottom: Math.max(safe.bottom, 10) }]}
+          onLayout={(e) => setDock(Math.round(e.nativeEvent.layout.height))}
+        >
           <Composer placeholder="Mensagem" onSend={() => {}} onPlus={() => {}} />
         </View>
+        {Platform.OS === "android" ? <ToastAnchorInView height={dock} ridesKeyboard /> : null}
       </KeyboardStickyView>
     </View>
   );
