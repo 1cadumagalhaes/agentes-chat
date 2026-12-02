@@ -50,8 +50,9 @@ import {
 } from "./missions";
 import { missionBrain } from "./missions-engine";
 import { resumeRunsWaitingForMachine } from "./run-resume";
-import { type BridgeIdentity, verifyRunToolToken } from "./run-tool-tokens";
+import { type RunToolTokenCheck, verifyRunToolToken } from "./run-tool-tokens";
 import { bridgeToolsFor, invokeToolForRun } from "./run-tools";
+import { addRunStep } from "./runs";
 import { SANDBOX_SCOPE } from "./sandbox";
 import { agentSearchChannels, searchVisible } from "./search";
 import { standingRefusal } from "./standing";
@@ -349,7 +350,7 @@ async function identityOf(
   deps: HookDeps,
   machineId: string,
   frame: { taskId: string; token?: string },
-): Promise<{ ok: true; identity: BridgeIdentity } | { ok: false; error: { code: string; message: string } }> {
+): Promise<RunToolTokenCheck> {
   if (frame.token) return verifyRunToolToken(deps.db, machineId, frame.token);
   // Legacy (protocol 5 to 7): the runner's own token check proves the call came from the task's MCP process.
   const task = /^[0-9a-f-]{36}$/i.test(frame.taskId) ? await getTask(deps.db, frame.taskId) : null;
@@ -379,7 +380,17 @@ export async function handleMissionMcpCall(
   frame: McpCallFrame,
 ): Promise<McpOutcome> {
   const who = await identityOf(deps, machineId, frame);
-  if (!who.ok) return refuse(who.error.code, who.error.message);
+  if (!who.ok) {
+    // Never reaches the gateway, so nothing else records it: the run's trace shows its calls were refused.
+    if (who.run) {
+      await addRunStep(deps.db, who.run, "error", {
+        reason: "bridge_refused",
+        code: who.error.code,
+        tool: frame.tool,
+      }).catch(() => {});
+    }
+    return refuse(who.error.code, who.error.message);
+  }
   const id = who.identity;
   const held = await standingRefusal(deps.db, id.orgId, id.agentId);
   if (held) return refuse(held.code, held.message);
