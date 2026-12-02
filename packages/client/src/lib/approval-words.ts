@@ -414,34 +414,6 @@ export function approvalValues(
   return out.slice(0, max);
 }
 
-/**
- * Its values on one line ("Role: seller · Month: 2026-10 · Revenue: 97.000"): what tells apart two requests
- * for the same tool, on the card while it waits and on the line once decided. The raw call stays in the details.
- */
-export const approvalSummary = (
-  approval: Pick<Approval, "params" | "connector" | "email"> & Partial<Pick<Approval, "tool">>,
-  locale: string,
-  max = 4,
-) =>
-  approvalValues(approval, { max, locale })
-    .map(([label, value]) => `${label}: ${value}`)
-    .join(" · ");
-
-/**
- * A request's line under its title: a connector's values in words (`approvalSummary`); any other's own detail, but
- * not the tool's code name it may start with (`github.merge_pull_request · …`, a call kept after its connection
- * went), which the title already says in words: its values in words instead, else the rest of the line.
- */
-export function approvalDetail(
-  approval: Pick<Approval, "detail" | "tool" | "params" | "connector" | "email">,
-  locale: string,
-) {
-  if (approval.connector) return approvalSummary(approval, locale);
-  const [first = "", ...rest] = approval.detail.split(" · ");
-  if (rest.length === 0 || toolKey(first).key !== toolKey(approval.tool).key) return approval.detail;
-  return approvalSummary(approval, locale) || rest.join(" · ");
-}
-
 /** Articles in an action's slug (`GITHUB_CREATE_AN_ISSUE_COMMENT`) that only make its words longer. */
 const SLUG_ARTICLES = new Set(["a", "an", "the"]);
 

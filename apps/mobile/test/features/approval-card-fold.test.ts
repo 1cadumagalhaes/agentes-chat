@@ -1,9 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { approvalPlace } from "@agenteschat/client/lib/approval-review";
+import { approvalDetail, approvalPlace, whereOnCard } from "@agenteschat/client/lib/approval-review";
 import { approvalTitle } from "@agenteschat/client/lib/approval-words";
-import { whereOnCard } from "../../src/features/approvals/logic";
 import { hasOwnMark } from "../../src/features/connectors/logic";
 import { APPROVAL_STATES, PREVIEW_APPROVALS } from "../../src/features/preview/approval-states";
 import { translator } from "./fixtures";
@@ -214,7 +213,8 @@ describe("the approval card in a conversation", () => {
     const line = fn(src("chat/asks.tsx"), "WhereLine");
     expect(line).toContain('<LineIcon variant="footnote" size={WHERE_MARK}>');
     expect(item).toContain("<WhereLine");
-    // State 9's change to a pull request: "acme/loja" after GitHub's mark.
+    // State 9's change to a pull request: "acme/loja" after GitHub's mark, and the same words from the line every list
+    // of requests reads (its values, "Owner: acme · Repo: loja · Pull number: 131 · Title: …", came from there).
     const change = APPROVAL_STATES.find((s) => s.name === "9-several")?.also?.find((a) => a.connector === "github");
     if (!change) throw new Error("state 9 holds a connector's change");
     const title = approvalTitle(await translator("pt-BR"), change);
@@ -223,6 +223,42 @@ describe("the approval card in a conversation", () => {
       card: "acme/loja",
       marked: true,
     });
+    expect(approvalDetail(change, { title, service: "GitHub" })).toBe("acme/loja");
+    expect(approvalDetail(change)).toBe("acme/loja");
+  });
+
+  test("no phone card shows the values a request runs with: a connector's line says where it acts, in words", async () => {
+    const pt = await translator("pt-BR");
+    // Every connector's request the preview draws: its line is the card's own where, never a list of its values.
+    const github = { kind: "connector" as const, name: "GitHub", logo: true };
+    const connectors = PREVIEW_APPROVALS.filter((a) => a.connector);
+    expect(connectors.length).toBeGreaterThanOrEqual(4);
+    for (const a of connectors) {
+      const title = approvalTitle(pt, a);
+      const line = approvalDetail(a, { title, service: "GitHub" });
+      expect([a.id, line]).toEqual([a.id, whereOnCard(approvalPlace(a), title, github).card]);
+      expect([a.id, /: |=/.test(line)]).toEqual([a.id, false]);
+    }
+    // The one-line list of values is gone, and only these lists read a request's line: a task's screen draws a
+    // connector's where as the conversation's card does (its mark, the place in words), the right hand's digest names
+    // where each acts, and the request's details screen reads it for the app's own tools only, over all its values.
+    const root = join(import.meta.dir, "../../src");
+    const sources = (readdirSync(root, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f));
+    const read = (f: string) => readFileSync(join(root, f), "utf8");
+    for (const f of sources) expect([f, read(f).includes("approvalSummary")]).toEqual([f, false]);
+    expect(sources.filter((f) => read(f).includes("approvalDetail(")).sort()).toEqual([
+      "features/ai/OfferApprovals.tsx",
+      "features/approvals/RequestScreens.tsx",
+      "features/task-manager/TaskScreen.tsx",
+    ]);
+    const ask = fn(src("task-manager/TaskScreen.tsx"), "AskOk");
+    expect(ask).toContain("const where = useApprovalWhere(a, title);");
+    expect(ask).toContain("const detail = a.connector ? null : approvalDetail(a);");
+    expect(ask).toContain("mark={where.marked ? <ApprovalMark approval={a} size={WHERE_MARK} bare /> : null}");
+    expect(ask.indexOf("<WhereLine")).toBeLessThan(ask.indexOf("{detail}"));
+    const details = src("approvals/RequestScreens.tsx");
+    expect(details).toContain("const detail = !a.connector && !a.email ? approvalDetail(a) : null;");
+    expect(details).toContain("const facts = approvalTable(a, Number.POSITIVE_INFINITY, nameOf, true);");
   });
 
   test("the top line wraps instead of cutting: the name keeps its line, the rest goes under it whole", () => {

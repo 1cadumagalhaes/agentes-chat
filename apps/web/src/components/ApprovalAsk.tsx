@@ -22,13 +22,13 @@ import { approvalOriginShort, approvalWords } from "@agenteschat/client/lib/appr
 import {
   type ApprovalWarning,
   approvalChange,
+  approvalDetail,
   approvalPlace,
   approvalWarning,
 } from "@agenteschat/client/lib/approval-review";
 import {
   aheadEndLine,
   approvalAskLine,
-  approvalDetail,
   approvalGroupWaitsFor,
   approvalLetter,
   approvalLetterTo,
@@ -512,9 +512,10 @@ function RunItem({
 }
 
 /**
- * One request on a shared card, one row: its values (and its own why and origin where they differ from the card's lead)
- * with "Ver detalhes" under them, and its own decision at the row's right end while it waits ("Aprovar sempre" on the
- * first of its kind), or how it ended once decided.
+ * One request on a shared card, one row: where it acts in words beside its mark (`approvalDetail`: a connector's place,
+ * else its service's name; never the values it runs with, which "See details" shows), its own why and origin where
+ * they differ from the card's lead, "See details" under them, and its own decision at the row's right end while it
+ * waits ("Always approve" on the first of its kind), or how it ended once decided.
  */
 function GroupItem({
   approval,
@@ -536,12 +537,12 @@ function GroupItem({
 }) {
   const { t, i18n } = useTranslation();
   const { me } = useOrg();
+  const via = useApprovalVia(approval);
   const [refusing, setRefusing] = useState(false);
   const [open, setOpen] = useState(false);
   const email = approval.email;
-  const detail = email
-    ? [email.to.join(", "), email.subject].filter(Boolean).join(" · ")
-    : approvalDetail(approval, i18n.language) || undefined;
+  const title = approvalTitle(t, approval);
+  const detail = approvalDetail(approval, { title, service: via.name }) || undefined;
   const pending = approval.status === "pending";
   const own = itemOwnWords(approval, lead);
   const ahead = aheadPhase(approval);
@@ -557,7 +558,7 @@ function GroupItem({
             <ConnectorMark approval={approval} />
           </span>
           <span className="rq__wt">
-            <b>{approvalTitle(t, approval)}</b>
+            <b>{title}</b>
             <small>
               {[
                 decisionOutcome(t, approval, me.user.id, (id) => members.get(id)?.name),
@@ -581,7 +582,7 @@ function GroupItem({
           <ConnectorMark approval={approval} />
         </span>
         <span className="rq__wt">
-          <b>{approvalTitle(t, approval)}</b>
+          <b>{title}</b>
           {detail && <small>{inlineWords(detail, "it-d")}</small>}
           {letter && (
             <span className="rq-letter">

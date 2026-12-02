@@ -1,5 +1,5 @@
 import { type Approval, type EndedTask, type ManagedTask, useTaskSteps } from "@agenteschat/client";
-import { approvalDetail } from "@agenteschat/client/lib/approval-words";
+import { approvalDetail } from "@agenteschat/client/lib/approval-review";
 import { opensDetails } from "@agenteschat/client/lib/audience";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import { endedState, endedText, linePlace, taskTitle } from "@agenteschat/client/lib/task-manager";
@@ -32,7 +32,8 @@ import {
 } from "@/ui";
 import { router } from "@/ui/navigation";
 import { approvalAction, approvalRisk } from "../approvals/logic";
-import { approvalHeadline, useApproveNow, useRefuseApproval } from "../approvals/parts";
+import { ApprovalMark, approvalHeadline, useApprovalWhere, useApproveNow, useRefuseApproval } from "../approvals/parts";
+import { WHERE_MARK, WhereLine } from "../chat/asks";
 import { chatHref } from "../links/logic";
 import { useOpenQueue } from "../queue/QueueSheet";
 import { AgentFace, Face, OpensAgent } from "../shared/Face";
@@ -324,21 +325,30 @@ function WhoRow({ agentId, working, state }: { agentId: string; working: boolean
 }
 
 /**
- * "O que a Iara pede": the request whole (what, its detail), Aprovar and Recusar as in the conversation's card (a
- * request that leaves the workspace is held to approve), and under them that the agent goes on once approved.
+ * "What Iara asks": the request whole (what, then where a connector's acts as the conversation's card says it, its mark
+ * at the text's size and the place in words, or any other's own detail; never the values it runs with, which its screen
+ * lists), Approve and Decline as in the conversation's card (a request that leaves the workspace is held to approve),
+ * and under them that the agent goes on once approved.
  */
 function AskOk({ approval: a, name }: { approval: Approval; name: string }) {
   const { t, i18n } = useTranslation();
   const { approve, pending } = useApproveNow(a);
   const { refuse, pending: refusing } = useRefuseApproval(a);
-  const detail = approvalDetail(a, i18n.language);
+  const title = approvalHeadline(t, a, i18n.language);
+  const where = useApprovalWhere(a, title);
+  const detail = a.connector ? null : approvalDetail(a);
   return (
     <>
       <GroupedHeader>{t("mobile.taskManager.asks", agentGrammar(name))}</GroupedHeader>
       <GroupedList>
         <View style={styles.ask}>
-          <Text variant="title">{approvalHeadline(t, a, i18n.language)}</Text>
-          {detail ? (
+          <Text variant="title">{title}</Text>
+          {where.card ? (
+            <WhereLine
+              where={where.card}
+              mark={where.marked ? <ApprovalMark approval={a} size={WHERE_MARK} bare /> : null}
+            />
+          ) : detail ? (
             <Text variant="small" tone="muted">
               {detail}
             </Text>
