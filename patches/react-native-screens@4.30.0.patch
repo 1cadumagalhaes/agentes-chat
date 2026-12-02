@@ -281,7 +281,7 @@ index e217b24..dfe1117 100644
    }
  }
 diff --git a/ios/RNSSearchBar.mm b/ios/RNSSearchBar.mm
-index 2345734..fac9a32 100644
+index 2345734..dd0c896 100644
 --- a/ios/RNSSearchBar.mm
 +++ b/ios/RNSSearchBar.mm
 @@ -14,6 +14,10 @@
@@ -319,16 +319,34 @@ index 2345734..fac9a32 100644
  - (void)setObscureBackground:(RNSOptionalBoolean)obscureBackground
  {
    switch (obscureBackground) {
-@@ -291,6 +305,17 @@ - (void)searchBarCancelButtonClicked:(UISearchBar *)searchBar
+@@ -267,6 +281,16 @@ - (void)searchBarTextDidEndEditing:(UISearchBar *)searchBar
+ {
+   [self emitOnBlurEvent];
+   [self hideCancelButton];
++  // agentes: the field's editing ends when the keyboard is put away by a drag, which leaves the search on (on the
++  // iPhone its field kept its search state), and when the search closes. Once this turn is over, a search controller
++  // no longer active means it closed: reported as onClose too, for a close that does not reach the delegate below.
++  __weak auto weakSelf = self;
++  dispatch_async(dispatch_get_main_queue(), ^{
++    auto strongSelf = weakSelf;
++    if (strongSelf && !strongSelf->_controller.active) {
++      [strongSelf emitOnCloseEvent];
++    }
++  });
+ }
+ 
+ - (void)searchBar:(UISearchBar *)searchBar textDidChange:(NSString *)searchText
+@@ -291,6 +315,18 @@ - (void)searchBarCancelButtonClicked:(UISearchBar *)searchBar
  }
  #endif // !TARGET_OS_TV
  
 +#pragma mark - UISearchControllerDelegate
 +
-+// agentes: the search closing (its X, the system closing it on its own, or `active` set to NO by cancelSearch) is
-+// reported as onClose, which iOS never sent. A keyboard put away by a drag only ends the field's editing (onSearchBlur)
-+// and leaves the search on, so a blur cannot tell the two apart. Sent as the dismissal starts, so what the app shows for
-+// the search can leave with the field.
++// agentes: the search controller's own dismissal, reported as onClose, which iOS never sent. UISearchController.h:
++// "These methods are called when automatic presentation or dismissal occurs. They will not be called if you present or
++// dismiss the search controller yourself." The X beside the field and the system closing the search are expected to
++// come here, still to be seen on an iPhone; cancelSearch's `active = NO` may not. Sent as the dismissal starts, so what
++// the app shows for the search can leave with the field.
 +- (void)willDismissSearchController:(UISearchController *)searchController
 +{
 +  [self emitOnCloseEvent];

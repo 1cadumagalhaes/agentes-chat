@@ -137,10 +137,12 @@ function Docked({ section, children }: { section: DockPlace; children: ReactNode
     model.change(e.nativeEvent.text);
   });
   const onSearchButtonPress = useLatest(() => model.remember());
-  // The search ends when the system's closes: its X (the cancel the field reports) or the system closing it on its own
-  // (`onClose`: the search controller's dismissal, which comes with every close, iOS 27's too, which can skip the
-  // cancel). A blur alone ends nothing: the keyboard put away as the list is dragged leaves the system's search on, its
-  // field in its search state, and the search's content stays with it, words or none.
+  // The search ends when the system's closes: its X (the cancel the field reports), or `onClose`, which our patch of
+  // react-native-screens sends when the search controller is dismissed on its own, and when the field's editing has
+  // ended with the controller no longer active. Either is expected to come with a close that skips the cancel (as iOS
+  // 27's could with nothing typed), still to be seen on an iPhone. A blur alone ends nothing: the keyboard put away as
+  // the list is dragged leaves the system's search on, its field in its search state, and the search's content stays
+  // with it, words or none.
   const onClose = useLatest(() => model.cancel());
   // The search's own page always shows it; a root, while it is on.
   const body = useMemo(() => <SearchBody model={model} />, [model]);

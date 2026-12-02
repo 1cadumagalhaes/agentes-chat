@@ -290,8 +290,8 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
     // The lists still put the keyboard away as they are dragged, as the system's own searches do.
     const shell = read("src/ui/LargeTitleScreen.tsx");
     expect(shell.match(/keyboardDismissMode="on-drag"/g)).toHaveLength(2);
-    // The system's search closing ends the app's: its X (the cancel the field reports) and the search controller's
-    // dismissal (`onClose`), each the model's cancel.
+    // The system's search closing ends the app's: its X (the cancel the field reports) and `onClose` (the search
+    // controller dismissed, or no longer active once the field's editing has ended), each the model's cancel.
     expect(bar).toContain("const onClose = useLatest(() => model.cancel());");
     expect(bar).toContain("onCancelButtonPress={onClose}");
     expect(bar).toContain("onClose={onClose}");
@@ -324,8 +324,41 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
       /\n\+- \(void\)willDismissSearchController:\(UISearchController \*\)searchController\n\+\{\n\+ {2}\[self emitOnCloseEvent\];\n\+\}\n/,
     );
     expect(mm).toContain("\n+        ->onClose(react::RNSSearchBarEventEmitter::OnClose{});\n");
+    // A close that doesn't reach the delegate still ends the field's editing: once that turn is over, a search
+    // controller no longer active is reported as onClose too. A drag leaves it active, so its blur sends nothing more.
+    expect(mm).toMatch(
+      /\n {3}\[self emitOnBlurEvent\];\n {3}\[self hideCancelButton\];\n(?:\+ {2}\/\/ .*\n)+\+ {2}__weak auto weakSelf = self;\n\+ {2}dispatch_async\(dispatch_get_main_queue\(\), \^\{\n\+ {4}auto strongSelf = weakSelf;\n\+ {4}if \(strongSelf && !strongSelf->_controller\.active\) \{\n\+ {6}\[strongSelf emitOnCloseEvent\];\n\+ {4}\}\n\+ {2}\}\);\n \}\n/,
+    );
+    // Those two, and nothing else, send it.
+    expect(mm.match(/\[(?:self|strongSelf) emitOnCloseEvent\]/g)).toHaveLength(2);
     // It only adds: the blur, the cancel and the text are reported as before.
     expect(mm).not.toMatch(/^-/m);
+  });
+
+  test("the search bar's part of the patch counts its lines and starts each hunk where the last left off", () => {
+    // This part is edited by hand, and a hunk whose counts are off makes the whole patch corrupt, with every native
+    // change in it.
+    const patch = root("patches/react-native-screens@4.30.0.patch");
+    const start = patch.indexOf("diff --git a/ios/RNSSearchBar.mm b/ios/RNSSearchBar.mm");
+    expect(start).toBeGreaterThan(0);
+    const hunks = patch.slice(start, patch.indexOf("\ndiff --git", start)).split("\n@@ ").slice(1);
+    expect(hunks.length).toBeGreaterThan(0);
+    let shift = 0;
+    for (const hunk of hunks) {
+      const [header = "", ...body] = hunk.split("\n");
+      const counts = /^-(\d+),(\d+) \+(\d+),(\d+) @@/.exec(header);
+      expect(counts).not.toBeNull();
+      const from = Number(counts?.[1]);
+      const before = Number(counts?.[2]);
+      const to = Number(counts?.[3]);
+      const after = Number(counts?.[4]);
+      expect({
+        before: body.filter((line) => line.startsWith(" ") || line.startsWith("-")).length,
+        after: body.filter((line) => line.startsWith(" ") || line.startsWith("+")).length,
+      }).toEqual({ before, after });
+      expect(to).toBe(from + shift);
+      shift += after - before;
+    }
   });
 
   test("the app's own search fields keep the rule: a blur ends nothing on the search tab's page or in the Drive", () => {

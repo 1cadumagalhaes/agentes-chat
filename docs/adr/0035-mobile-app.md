@@ -145,12 +145,13 @@ before iOS 26, and the system's tab bar on a wide window (an iPad, an unfolded i
   the person ends it (the X, that close, a place opened from the menu), the field and the content together: the app's
   ends deactivate the system's search, and the app follows the system's close. A drag puts the keyboard away and the
   search stays, with words or none, as the system's own searches do. UIKit reports the field's editing ending alike
-  for a drag and a close, so the app follows the search controller's dismissal instead, which react-native-screens
-  reported only on Android (`onClose`; on iOS through a patch of ours). The root's content stays mounted and goes back
-  to where it was scrolled when the search ends. The list keeps its refresh control meanwhile, a pull asking for the
-  search's results as on the search tab's page: on iOS React Native's scroll view holds the control as a child before
-  the content, so one that came and went with the search would remount the root's content. The search tab stays for
-  the other layouts and for links to it.
+  for a drag and a close, so the app follows the search controller instead, by `onClose`, which react-native-screens
+  sent only on Android: on iOS a patch of ours sends it when the controller is dismissed on its own, and when the
+  field's editing has ended with the controller no longer active (a drag leaves it active). The root's content stays
+  mounted and goes back to where it was scrolled when the search ends. The list keeps its refresh control meanwhile, a
+  pull asking for the search's results as on the search tab's page: on iOS React Native's scroll view holds the control
+  as a child before the content, so one that came and went with the search would remount the root's content. The
+  search tab stays for the other layouts and for links to it.
 - **The work line.** A capsule of the system's glass over the toolbar (`AlongOverToolbar`); the lists keep its room.
 - **The fade under it.** iOS 26 fades and blurs the content under a bar on the scroll view set or found for that bar's
   edge. Under this toolbar it drew none: a tab root's rows passed sharp between the glass items while the navigation
