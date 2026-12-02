@@ -54,7 +54,8 @@ describe("large titles settle", () => {
       const screen = src(file);
       for (const piece of [
         "useLargeTitleScroll(",
-        "{ snap: !collapsed }",
+        // No settling while the title is folded away, nor while the search's content holds the list.
+        "{ snap: !collapsed && !searching }",
         "<LargeTitleHead y=",
         "ref={scroll.ref}",
         // The head's settle, handed straight or called first by a screen that also hears the scroll come to rest.
@@ -81,9 +82,10 @@ describe("large titles settle", () => {
     expect(system).toContain("const bar = useScrollUnderPushedOptions();");
     expect(system).toMatch(/\.\.\.actionOptions,\s*\.\.\.bar,/);
     expect(system).toContain("headerLargeTitleEnabled: !collapsed,");
-    // The scroll view is the screen's first view, insets left to the system; the system's wheel on a pull.
+    // The scroll view is the screen's first view, insets left to the system; the system's wheel on a pull. Reanimated's,
+    // for the search at the root's foot, which moves it on the UI thread (`SearchSwap`).
     expect(system).toMatch(
-      /<LivePause paused=\{!focused\}>\s*<ScrollView\s+contentInsetAdjustmentBehavior="automatic"/,
+      /<LivePause paused=\{!focused\}>\s*<Animated\.ScrollView\s+ref=\{list\}\s+contentInsetAdjustmentBehavior="automatic"/,
     );
     expect(system).not.toContain("<View style={[styles.screen");
     expect(system).toContain("<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />");
@@ -112,10 +114,15 @@ describe("large titles settle", () => {
   });
 
   test("Android's tab roots end the bar with the workspace's mark, after the buttons, where Material 3 puts an avatar", () => {
-    // The screen hands its `trail` to the bar's options, the system's title and the drawn one alike.
+    // The screen hands its `trail` to the bar's options, the system's title and the drawn one alike (the search's close
+    // takes the bar's items only on the iPhone's toolbar, which has no trail).
     const tabs = src("ui/LargeTitleScreen.tsx");
     expect(tabs).toContain("trail?: ReactNode;");
-    expect(tabs.match(/useHeaderActionOptions\(\{ right: actions, left, leftActions, trail \}\)/g)).toHaveLength(2);
+    expect(
+      tabs.match(
+        /useHeaderActionOptions\(searchItems\(search\) \?\? \{ right: actions, left, leftActions, trail \}\)/g,
+      ),
+    ).toHaveLength(2);
     // Android draws it last, after the lead and the icon buttons, in the same row; a bar with only the mark has it too.
     const bar = src("ui/headerActions.tsx");
     expect(bar).toContain("const trailSlot = useHeaderSlot(trail ?? null);");

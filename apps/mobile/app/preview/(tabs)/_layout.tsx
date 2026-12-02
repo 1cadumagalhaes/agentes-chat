@@ -38,7 +38,9 @@ const TOURS: Record<string, TourStep[]> = {
     { name: "search", ms: 5000, run: () => router.navigate("/preview/search" as never) },
     { name: "done", ms: 0 },
   ],
-  // The system's bottom toolbar (`v=toolbar`): each section, then the search typed in and left, then a list's end.
+  // The system's bottom toolbar (`v=toolbar`): each section, then the search open (the top bar its own: its title and
+  // its close), typed in and left by that close; then a list's end, the search open over it, and the list back at its
+  // end once the search is left.
   toolbar: [
     { name: "tb-chats", ms: 3600 },
     { name: "tb-drive", ms: 3600, run: () => router.navigate("/preview/drive" as never) },
@@ -48,6 +50,8 @@ const TOURS: Record<string, TourStep[]> = {
     { name: "tb-typed", ms: 4200, run: () => stage.search?.type("relatório de vendas") },
     { name: "tb-left", ms: 3600, run: () => stage.search?.cancel() },
     { name: "tb-chats-end", ms: 3600, run: () => stage.scroll?.current?.scrollToEnd({ animated: false }) },
+    { name: "tb-search-end", ms: 4200, run: () => stage.search?.focus() },
+    { name: "tb-left-end", ms: 3600, run: () => stage.search?.cancel() },
     { name: "tb-search-page", ms: 4200, run: () => router.navigate("/preview/search" as never) },
     { name: "done", ms: 0 },
   ],

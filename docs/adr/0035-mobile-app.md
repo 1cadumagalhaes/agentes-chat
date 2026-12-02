@@ -137,9 +137,13 @@ before iOS 26, and the system's tab bar on a wide window (an iPad, an unfolded i
 - **The button.** The section in view's symbol (the system's, our agent for Agentes). Its menu lists Conversas,
   Drive, Agentes and Caixa, the one in view checked and the counts under their names (unread conversations, what
   waits on you: a bottom toolbar takes no badge), then Conectores, which opens as a sheet with its own stack.
-- **The search.** The field searches in place: while it is on, `SearchBody` (the search tab's body, `search/model.ts`)
-  covers the root with the recent searches, the filters in words and the results; cancelling gives the root back. The
-  search tab stays for the other layouts and for links to it.
+- **The search.** The field searches in place, in the root's own list (the one the top bar follows): while it is on,
+  `SearchBody` (the search tab's body, `search/model.ts`) crossfades in over the root's content with the recent
+  searches, the filters in words and the results (`ui/SearchSwap`: on the UI thread, rising a few points; only a fade
+  with Reduce Motion). The top bar stays (UISearchController would hide it) and is the search's own: its title, folded,
+  and one close at its leading side, which ends the search as the X beside the field does. The root's content stays
+  mounted and goes back to where it was scrolled when the search ends. The search tab stays for the other layouts and
+  for links to it.
 - **The work line.** A capsule of the system's glass over the toolbar (`AlongOverToolbar`); the lists keep its room.
 - **Replaced.** The bar drawn by the app (a glass button that opened into a strip of the sections, with its own
   gesture and spring) is gone: its strip was laid out by the app and broke on the phone.
