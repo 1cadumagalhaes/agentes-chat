@@ -43206,10 +43206,10 @@
     "value": "Tasks at once here: {{max}}. Update its app to change that from here."
   },
   "devices.line.tasksNoMemory": {
-    "value": "No room for another task right now: {{gb, number}} GB of memory free. The next one starts when one ends."
+    "value": "No room for another task right now: {{gb, number}} GB of memory free. Another can start once a running task ends or is canceled."
   },
   "devices.line.tasksNoCpu": {
-    "value": "No room for another task right now: the processor is nearly full. The next one starts when it calms down."
+    "value": "The processor is busy right now, so tasks may run slower."
   },
   "devices.line.tasksPushing": {
     "value": "Pushing harder: {{gb, number}} GB of memory free. Your own apps may slow down."

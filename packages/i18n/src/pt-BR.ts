@@ -18173,9 +18173,8 @@ export const ptBR = {
       tasksOwner: "Tarefas ao mesmo tempo aqui: {{max}}. Quem conectou este computador pode mudar isso.",
       tasksUpdate: "Tarefas ao mesmo tempo aqui: {{max}}. Atualize o app dele para mudar isso daqui.",
       tasksNoMemory:
-        "Sem espaço para outra tarefa agora: {{gb, number}} GB de memória livres. A próxima começa quando uma terminar.",
-      tasksNoCpu:
-        "Sem espaço para outra tarefa agora: o processador está quase cheio. A próxima começa quando ele aliviar.",
+        "Sem espaço para outra tarefa agora: {{gb, number}} GB de memória livres. Outra pode começar quando uma tarefa em andamento terminar ou for cancelada.",
+      tasksNoCpu: "O processador está ocupado agora, então as tarefas podem ficar mais lentas.",
       tasksPushing: "Forçando mais: {{gb, number}} GB de memória livres. Os seus apps podem ficar lentos.",
       offline: "Os agentes esperam ele voltar.",
       offlineSeen: "Visto às {{time}}. Os agentes esperam ele voltar.",

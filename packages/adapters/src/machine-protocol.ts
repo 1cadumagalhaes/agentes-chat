@@ -3110,7 +3110,7 @@ export interface TaskRoomReport {
   more: number;
   /** Free memory now, in GB with one decimal. */
   freeGb: number;
-  /** The processor has stayed over 90% busy for the last minute. */
+  /** The processor was at least 90% busy for about the last minute: shown only, never holds a task. */
   cpuBusy: boolean;
   /** The owner's Push harder switch. */
   pushHarder: boolean;
