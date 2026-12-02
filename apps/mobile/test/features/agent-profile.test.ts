@@ -491,7 +491,17 @@ describe("Perfil: agora, cada coisa uma vez", () => {
     expect(screen).toContain("{agent ? <AudienceGroup agent={agent} /> : null}");
     expect(screen).toContain('label={t("mobile.agent.responsible")}');
     expect(screen).toContain('label={t("home.ask.label", agentGrammar(name))}');
-    expect(screen).toContain('kind={{ icon: "shield", label: t("mobile.intentAgents.asksApproval") }}');
+    // The request waiting on you as the conversation's card has it: no kind line (no shield, no "Asks your approval"),
+    // its title first; a screen reader still hears what it is.
+    const waiting = screen.slice(screen.indexOf("<WaitingCard"), screen.indexOf("/>", screen.indexOf("<WaitingCard")));
+    expect(waiting).toContain("title={approvalTitle(t, waitingNow)}");
+    expect(waiting).not.toContain("kind=");
+    expect(waiting).toContain('accessibilityLabel={[t("ask.kind.approval"), approvalTitle(t, waitingNow)].join(", ")}');
+    expect(screen).not.toContain("asksApproval");
+    // A card with no words beside its face has no top line: the title leads it.
+    const card = await read("shared/WaitingCard.tsx");
+    expect(card).toContain("{name || kind || where ? (");
+    expect(card).toContain("kind?: { icon: IconName; label: string };");
     expect(screen).toContain('!(waitingNow && l.href?.kind === "approval" && l.href.id === waitingNow.id)');
     expect(screen).toContain("statusCardShown(statusLine, { working: busy, asking: asking.length > 0 })");
     expect(screen).toContain("<PixelOrbit color={look.color} size={14} />");
@@ -533,7 +543,6 @@ describe("Perfil: agora, cada coisa uma vez", () => {
     const tabs = [t("common.today"), t("agentPage.fields.levels"), t("agentPage.tabs.memory")];
     expect(tabs).toEqual(["Hoje", "Acesso", "Memória"]);
     expect(t("ask.kind.approval")).toBe("Pede sua aprovação");
-    expect(t("mobile.intentAgents.asksApproval")).toBe("Pede sua aprovação");
     expect(t("mobile.agent.canUse")).toBe("Pode usar");
   });
 });

@@ -4557,22 +4557,33 @@ export const en = {
     always: {
       title: "Always ask",
       text: "Asks before changing anything, here, on its computer or in an app.",
+      /** The choice as the value of "Ask before acting" (`whenAsks`), read with it as one sentence. */
+      when: "Always",
     },
     risky: {
       title: "Only what is risky",
       text: "Asks before deleting, sending or paying.",
+      when: "Only when risky",
     },
     never: {
       title: "Never ask",
       text: "Never asks, merge, deploy, payments and routines included.",
+      when: "Never",
     },
     /** The quiet link on a waiting approval that opens its agent's three choices in place. */
     change: "Change when it asks",
     /**
-     * On a request's screen (phone): the row that sets when its agent asks, the choice's title as its value ("Only what
-     * is risky"); a tap opens the three choices.
+     * On a request's screen (phone): the row that sets when its agent asks, with the choices' own verb, its value the
+     * choice in a word or two (`always.when`…): "Ask before acting: Only when risky". A tap opens the three choices.
      */
-    whenAsks: "When {{name}} asks for approval",
+    whenAsks: "Ask before acting",
+    /** After that value while the agent follows the workspace's choice: "Only when risky · like the workspace". */
+    likeWorkspace: "like the workspace",
+    /**
+     * The same row as one line of words, under the right hand's digest of routine requests (phone). {{level}}: the
+     * value, with "like the workspace" after it while the agent follows it.
+     */
+    whenAsksLine: "Ask before acting: {{level}}",
     /** The toast after a choice from that link. {{level}}: the choice's title. */
     now: "{{name}} now: {{level}}.",
     nowEveryAgent: "Every agent now: {{level}}.",

@@ -10135,11 +10135,17 @@
   "approvalsLevel.always.text": {
     "value": "Asks before changing anything, here, on its computer or in an app."
   },
+  "approvalsLevel.always.when": {
+    "value": "Always"
+  },
   "approvalsLevel.risky.title": {
     "value": "Only what is risky"
   },
   "approvalsLevel.risky.text": {
     "value": "Asks before deleting, sending or paying."
+  },
+  "approvalsLevel.risky.when": {
+    "value": "Only when risky"
   },
   "approvalsLevel.never.title": {
     "value": "Never ask"
@@ -10147,11 +10153,20 @@
   "approvalsLevel.never.text": {
     "value": "Never asks, merge, deploy, payments and routines included."
   },
+  "approvalsLevel.never.when": {
+    "value": "Never"
+  },
   "approvalsLevel.change": {
     "value": "Change when it asks"
   },
   "approvalsLevel.whenAsks": {
-    "value": "When {{name}} asks for approval"
+    "value": "Ask before acting"
+  },
+  "approvalsLevel.likeWorkspace": {
+    "value": "like the workspace"
+  },
+  "approvalsLevel.whenAsksLine": {
+    "value": "Ask before acting: {{level}}"
   },
   "approvalsLevel.now": {
     "value": "{{name}} now: {{level}}."

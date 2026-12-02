@@ -4276,18 +4276,23 @@
     "lead": "Cuándo {{name}} pregunta a una persona antes de actuar.",
     "always": {
       "title": "Preguntar siempre",
-      "text": "Pregunta antes de cambiar cualquier cosa, aquí, en su computadora o en una app."
+      "text": "Pregunta antes de cambiar cualquier cosa, aquí, en su computadora o en una app.",
+      "when": "Siempre"
     },
     "risky": {
       "title": "Solo lo arriesgado",
-      "text": "Pregunta antes de borrar, enviar o pagar."
+      "text": "Pregunta antes de borrar, enviar o pagar.",
+      "when": "Solo si es arriesgado"
     },
     "never": {
       "title": "No preguntar nunca",
-      "text": "No pregunta nada, tampoco en merge, deploy, pagos y rutinas."
+      "text": "No pregunta nada, tampoco en merge, deploy, pagos y rutinas.",
+      "when": "Nunca"
     },
     "change": "Cambiar cuándo pregunta",
-    "whenAsks": "Cuándo {{name}} pide aprobación",
+    "whenAsks": "Preguntar antes de actuar",
+    "likeWorkspace": "como el workspace",
+    "whenAsksLine": "Preguntar antes de actuar: {{level}}",
     "now": "{{name}} ahora: {{level}}.",
     "nowEveryAgent": "Todos los agentes ahora: {{level}}.",
     "undo": "Deshacer",

@@ -47,14 +47,18 @@ test("when an agent asks for approval: a row of the request's Next time, with th
   expect(when).toContain("{ agentId: agent.id, level: next, everyAgent }");
   expect(when).toContain('label: t("approvalsLevel.undo")');
   expect(when).toContain("undo.mutate({ before, everyAgent }");
-  // On the request's screen: what it sets as the label ("When Ada asks for approval"), the choice as its value, changed
-  // in its row through the picker (the up-down mark), as the agent's own Approvals row.
+  // On the request's screen: what it sets as the label ("Ask before acting"), the choice as its value ("Only when
+  // risky", "like the workspace" after it while the agent follows it), changed in its row through the picker (the
+  // up-down mark), as the agent's own Approvals row.
   const sheet = read("features/approvals/ApprovalSheet.tsx");
   expect(sheet).toContain("(approveAlwaysOffered(a) || when.shown)");
   expect(sheet).toMatch(
-    /label=\{t\("approvalsLevel\.whenAsks", \{ name \}\)\}[\s\S]*?value=\{t\(`approvalsLevel\.\$\{when\.level\}\.title`\)\}\s*menu[\s\S]*?onPress=\{when\.open\}/,
+    /label=\{t\("approvalsLevel\.whenAsks"\)\}[\s\S]*?value=\{when\.value\}\s*valueNote=\{when\.note\}\s*menu[\s\S]*?onPress=\{when\.open\}/,
   );
   expect(sheet).not.toContain('t("approvalsLevel.change")');
+  // Nor under the right hand's digest: the same words there ("Ask before acting: Only when risky").
+  expect(when).not.toContain("approvalsLevel.change");
+  expect(when).toContain('t("approvalsLevel.whenAsksLine", {');
   // The inbox decides nothing on its rows (ADR 0218 §6): a request opens on its screen, where the row above is.
   const inbox = read("features/activity/ActivityScreen.tsx");
   expect(inbox).not.toContain("WhenAsksLink");

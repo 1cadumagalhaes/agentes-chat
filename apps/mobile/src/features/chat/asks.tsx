@@ -512,8 +512,9 @@ export function AskCard({
   id: string;
   kind: AskKind;
   /**
-   * No kind line over it: its words already say what happened (an applied invite card's "Convites enviados") or what
-   * it asks (an approval's title). Its top line keeps who asks, who else decides and when, while it has any of them.
+   * No kind line over it: its words already say what happened (an applied invite card's "Invitations sent to …") or
+   * what it asks (an approval's title). Its top line keeps who asks, who else decides and when, while it has any of
+   * them.
    */
   headless?: boolean;
   /** Said after the kind on the top line ("sai da empresa" for a request that leaves the workspace). */
@@ -768,9 +769,10 @@ export function AskCard({
                 ) : null}
                 {answer.actions ? <View style={styles.answerActs}>{answer.actions}</View> : null}
               </Animated.View>
-            ) : ended || !foot ? null : (
+            ) : ended || (!foot && (heading || kind === "approval")) ? null : (
               // The decision right under what it decides: the buttons stand apart on their own, no hairline over them.
-              // None at all with nothing to decide here: an empty slot would still take the card's gap.
+              // With nothing to decide here, an approval's card (and a card with a heading) keeps no slot: an empty
+              // one would still take the card's gap. Every other card keeps it, its foot's spacing set with it.
               <Animated.View exiting={reduced ? undefined : FADE_OUT} style={styles.footSlot}>
                 {foot}
               </Animated.View>

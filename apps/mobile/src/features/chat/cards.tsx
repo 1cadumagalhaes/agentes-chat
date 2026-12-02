@@ -189,15 +189,16 @@ function useApprovalAnswer(a: Approval): AskAnswer | null {
 
 /**
  * Several requests of one agent in one conversation on one card, with no kind line, as the card of one (each request's
- * title says what it asks). Waiting requests of one kind in a row fold into one run (`approvalRuns`: "3 pedidos de Ada
- * para Executar sql") with Aprovar todos, "Aprovar sempre" where its kind offers it and "Refuse all", unfolding into
+ * title says what it asks). Waiting requests of one kind in a row fold into one run (`approvalRuns`: "3 requests from
+ * Ada to Run sql") with "Approve all", "Always approve" where its kind offers it and "Refuse all", unfolding into
  * each; a card that is one run is that run, its buttons in the strip. Otherwise each request is a block across the
  * card's width with its own buttons under its words while it waits, its title and how it ended once decided
  * (`ApprovalGroupItem`), then "Approve all" / "Refuse all" over the ones listed now (held when any is high risk); no
- * deadline counts down on it. Someone who may decide only some reads that "Approve all" covers only those. While any
- * waits, the card's time is when it was asked, on the top line; a decided request says when it ended on its own line,
- * and once every one has, the asked time leaves (`ended="dated"`). When to ask, for its agent, is on each request's
- * screen ("See the whole request"), never on the card.
+ * deadline counts down on it. Someone who may decide only some reads that "Approve all" covers only those. One time on
+ * the card at any moment (`dated`): while anything waits, when it was asked, on the top line, a decided request's
+ * result line saying no time; once every request ended with a time of its own, each result line says it, as the card
+ * of one's does, and the asked time leaves (`ended="dated"`). When to ask, for its agent, is on each request's screen
+ * ("See the whole request"), never on the card.
  */
 function ApprovalGroupAsk({ items }: { items: Approval[] }) {
   const { t } = useTranslation();
@@ -217,6 +218,10 @@ function ApprovalGroupAsk({ items }: { items: Approval[] }) {
   const name = dir.agentById.get(first.agentId)?.name ?? "";
   const g = genderOf(name);
   const waiting = items.filter((a) => a.status === "pending");
+  // Every request ended with a time of its own (an expired one by its deadline): each result line says it, and the
+  // asked time leaves the top line. Until then the asked time is the card's one time, and no result line says one
+  // (a request that ended with none keeps it so too: a card always says when, once).
+  const dated = waiting.length === 0 && items.every((a) => approvalEndedAt(a) !== null);
   const { ids, waiting: count, blocked } = approveAllScope(items);
   // The owner it was asked under, else its agent's: a person, or a role by its name (ADR 0085, addendum of 2026-11-21).
   const ownerOf = approvalOwnerOf(first, dir.agentById.get(first.agentId));
@@ -285,6 +290,7 @@ function ApprovalGroupAsk({ items }: { items: Approval[] }) {
       name={name}
       always={!inRun && always.has(a.id)}
       place={line.get(a.id)}
+      timed={dated}
       busy={busy}
       onApprove={() => approveOne(a)}
       onAlways={() => approveAlways(a)}
@@ -400,8 +406,6 @@ function ApprovalGroupAsk({ items }: { items: Approval[] }) {
     ) : null;
   // The card's own decision only over two or more: with one left, its own buttons are the decision.
   const decidesAll = approveAllScope(single ?? items).ids.length > 1;
-  // Every decided request says when it ended: then the card's asked time leaves, as the card of one's does.
-  const dated = items.every((a) => approvalEndedAt(a) !== null);
   return (
     <AskCard
       id={first.id}
@@ -410,7 +414,7 @@ function ApprovalGroupAsk({ items }: { items: Approval[] }) {
       headless
       agentId={first.agentId}
       waitsFor={ids.length > 0 ? "you" : owner ? t("ask.waitingFor", { name: owner }) : null}
-      // Every request decided: the same card, each item saying how it ended and when, and no foot.
+      // Every request decided: the same card, each item saying how it ended (and when, once `dated`), and no foot.
       ended={waiting.length === 0 && (dated ? "dated" : true)}
       lead={approvalWhy(leadItem) ?? approvalAskLine(t, ids.length > 0, waiting.length || items.length)}
       // No mark beside a run or a request: each request names the service it goes through on its own line of where it
@@ -457,8 +461,8 @@ function ApprovalGroupAsk({ items }: { items: Approval[] }) {
  * and the place in words, never the values it runs with); its own why and origin where they differ from the card's
  * lead; when it runs, when approved ahead. Its words open its screen ("See the whole request", with when to ask for
  * its agent); its own buttons stand under them while it waits ("Always approve" on the first of its kind). Decided, it
- * folds as the card of one request does (`useApprovalAnswer`): its title and one line of how it ended and when, in that
- * state's color, then what can still be done about it.
+ * folds as the card of one request does (`useApprovalAnswer`): its title and one line of how it ended in that state's
+ * color, with when only once that is the card's one time (`timed`), then what can still be done about it.
  */
 function ApprovalGroupItem({
   divider,
@@ -467,6 +471,7 @@ function ApprovalGroupItem({
   name,
   always,
   place,
+  timed,
   busy,
   onApprove,
   onAlways,
@@ -479,6 +484,11 @@ function ApprovalGroupItem({
   always: boolean;
   /** Where it stands on the card: an approved one runs after what the agent asked before it (`approvalLine`). */
   place: LinePlace | undefined;
+  /**
+   * Decided, its result line says when it ended: only once every request on the card ended with a time of its own.
+   * Until then the card's top line says when it was asked, its one time.
+   */
+  timed: boolean;
   busy: boolean;
   onApprove: () => void;
   onAlways: () => void;
@@ -499,6 +509,8 @@ function ApprovalGroupItem({
     const replaced = a.status === "canceled" && Boolean(a.supersededById);
     // Approved, but a request asked before it was refused or ran out: it never ran.
     const notRun = !place?.waitsOn && a.result?.notRunAfter ? t("approval.line.notRun") : null;
+    // When it ended only as the card's one time (`timed`).
+    const said = timed ? answer : { ...answer, time: undefined };
     return (
       <View style={[styles.item, divider && [styles.divided, { borderTopColor: c.line2 }], styles.itemDone]}>
         <Text variant="subhead" tone={replaced ? "muted" : "ink"} style={replaced ? undefined : styles.bold}>
@@ -506,7 +518,7 @@ function ApprovalGroupItem({
         </Text>
         {/* Decided while the card shows: how it ended fades in under its title. */}
         <Animated.View entering={reduced ? undefined : FadeIn.duration(160)}>
-          <AskResult answer={notRun ? { ...answer, note: [notRun, answer.note].filter(Boolean).join("\n") } : answer} />
+          <AskResult answer={notRun ? { ...said, note: [notRun, said.note].filter(Boolean).join("\n") } : said} />
         </Animated.View>
       </View>
     );

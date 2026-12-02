@@ -4441,18 +4441,23 @@
     "lead": "Kiedy {{name}} pyta człowieka przed działaniem.",
     "always": {
       "title": "Zawsze pytaj",
-      "text": "Pyta przed każdą zmianą, tutaj, na swoim komputerze i w aplikacji."
+      "text": "Pyta przed każdą zmianą, tutaj, na swoim komputerze i w aplikacji.",
+      "when": "Zawsze"
     },
     "risky": {
       "title": "Tylko to, co ryzykowne",
-      "text": "Pyta przed usunięciem, wysłaniem lub płatnością."
+      "text": "Pyta przed usunięciem, wysłaniem lub płatnością.",
+      "when": "Tylko przy ryzyku"
     },
     "never": {
       "title": "Nigdy nie pytaj",
-      "text": "Nigdy nie pyta, także przy merge, deploy, płatnościach i rutynach."
+      "text": "Nigdy nie pyta, także przy merge, deploy, płatnościach i rutynach.",
+      "when": "Nigdy"
     },
     "change": "Zmień, kiedy pyta",
-    "whenAsks": "Kiedy {{name}} prosi o zatwierdzenie",
+    "whenAsks": "Pytaj przed działaniem",
+    "likeWorkspace": "jak workspace",
+    "whenAsksLine": "Pytaj przed działaniem: {{level}}",
     "now": "{{name}} teraz: {{level}}.",
     "nowEveryAgent": "Wszyscy agenci teraz: {{level}}.",
     "undo": "Cofnij",

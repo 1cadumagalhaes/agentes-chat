@@ -24,7 +24,8 @@ import { OfferShell } from "./OfferShell";
  * (ADR 0177 §4), while the server calls two or more of them routine, is one summary: the line that counts what waits,
  * the routine ones by name with the agent that asked and where they act under it as on the web (the ones of one agent
  * that read the same on one row with how many, the first rows only until "See the other N"), one action that approves
- * them all as whoever taps (the server decides only the ones it still calls routine), and the way to read each.
+ * them all as whoever taps (the server decides only the ones it still calls routine), and the way to read each. When
+ * one agent asked them all, when it asks closes the digest in the words of the request's screen (`WhenAsksLink`).
  */
 export function OfferApprovals({ card }: { card: ApprovalsCard }) {
   const { t, i18n } = useTranslation();
@@ -50,7 +51,8 @@ export function OfferApprovals({ card }: { card: ApprovalsCard }) {
       (a) => approvalDetail(a, { title: approvalTitleText(t, a), service: sourceOf(a).name }),
       all,
     );
-    // "Mudar quando perguntar" names one agent: several agents' requests leave it to each one's sheet.
+    // When to ask is one agent's choice ("Ask before acting: Only when risky", as on the request's screen): several
+    // agents' requests leave it to each request's screen.
     const decider = routine.find((a) => a.canDecide);
     const oneAgent = decider && routine.every((a) => a.agentId === decider.agentId) ? decider : undefined;
     return (

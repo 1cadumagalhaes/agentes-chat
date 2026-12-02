@@ -1822,8 +1822,6 @@ export const featureKeysPtBR = {
       forgotten: "Esquecido",
     },
     thinks: "Pensa com",
-    /** The kind line of the request card on the profile: the agent's name is right above it. */
-    asksApproval: "Pede sua aprovação",
     uses: {
       title: "O que ele pode usar",
       title_female: "O que ela pode usar",

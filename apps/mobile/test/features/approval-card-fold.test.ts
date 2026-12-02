@@ -68,17 +68,26 @@ describe("the approval card in a conversation", () => {
   test("when its agent asks is on the request's own screen: a row that says what it changes, with the choice now", async () => {
     const sheet = src("approvals/ApprovalSheet.tsx");
     const row = between(sheet, "{when.shown ? (", ") : null}");
-    expect(row).toContain('label={t("approvalsLevel.whenAsks", { name })}');
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: the component's own template, read as source text
-    expect(row).toContain("value={t(`approvalsLevel.${when.level}.title`)}");
+    expect(row).toContain('label={t("approvalsLevel.whenAsks")}');
+    expect(row).toContain("value={when.value}");
+    // While the agent follows the workspace's choice, its value says so.
+    expect(row).toContain("valueNote={when.note}");
     // It changes in its row through the picker (the value's up-down mark), never on a screen of its own.
     expect(row).toContain("menu");
     expect(row).not.toContain("chevron");
     expect(row).toContain("onPress={when.open}");
-    // While a choice saves, the row says the one asked for.
-    expect(src("approvals/when-asks.tsx")).toContain(
+    // While a choice saves, the row says the one asked for, a choice for every agent following the workspace; saved,
+    // the agents' list already holds it (`changeWhenAsksMutation`), so the old one never shows again in between.
+    const when = src("approvals/when-asks.tsx");
+    expect(when).toContain(
       "const level = (change.isPending ? change.variables?.level : undefined) ?? approvalsLevelOf(agent);",
     );
+    expect(when).toContain(
+      "const follows = change.isPending ? Boolean(change.variables?.everyAgent) : followsWorkspace(agent);",
+    );
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: the component's own template, read as source text
+    expect(when).toContain("value: t(`approvalsLevel.${level}.when`),");
+    expect(when).toContain('note: follows ? t("approvalsLevel.likeWorkspace") : undefined,');
     // The cards lead there: the card of one request by "See the whole request", each one on a card of several by its
     // words.
     const cards = src("chat/cards.tsx");
@@ -89,17 +98,54 @@ describe("the approval card in a conversation", () => {
     // biome-ignore lint/suspicious/noTemplateCurlyInString: the component's own template, read as source text
     expect(item).toContain("onPress={() => router.push(`/approval/${a.id}`)}");
     expect(item).toContain('accessibilityHint={t("approval.seeRequest")}');
-    // In words a person reads, with the agent's name: what it sets, then the choice.
+    // In words a person reads: the label and the value one plain sentence, with the picker's own verb (its choices
+    // "Always ask" and "Never ask"), the workspace's choice said after it.
     const pt = await translator("pt-BR");
-    expect([pt("approvalsLevel.whenAsks", { name: "Ada" }), pt("approvalsLevel.risky.title")]).toEqual([
-      "Quando Ada pede aprovação",
-      "Só o arriscado",
-    ]);
     const en = await translator("en");
-    expect([en("approvalsLevel.whenAsks", { name: "Ada" }), en("approvalsLevel.risky.title")]).toEqual([
-      "When Ada asks for approval",
-      "Only what is risky",
+    const levels = ["always", "risky", "never"] as const;
+    const said = (tr: typeof pt) =>
+      levels.map((level) => [tr("approvalsLevel.whenAsks"), tr(`approvalsLevel.${level}.when`)]);
+    expect(said(pt)).toEqual([
+      ["Perguntar antes de agir", "Sempre"],
+      ["Perguntar antes de agir", "Só no arriscado"],
+      ["Perguntar antes de agir", "Nunca"],
     ]);
+    expect(said(en)).toEqual([
+      ["Ask before acting", "Always"],
+      ["Ask before acting", "Only when risky"],
+      ["Ask before acting", "Never"],
+    ]);
+    for (const [tr, verb] of [
+      [pt, /pergunt/i],
+      [en, /\bask\b/i],
+    ] as const) {
+      expect(tr("approvalsLevel.whenAsks")).toMatch(verb);
+      for (const level of ["always", "never"] as const) expect(tr(`approvalsLevel.${level}.title`)).toMatch(verb);
+    }
+    expect([pt("approvalsLevel.likeWorkspace"), en("approvalsLevel.likeWorkspace")]).toEqual([
+      "como o workspace",
+      "like the workspace",
+    ]);
+  });
+
+  test("under the right hand's digest, the same words on one line that wraps, with the choice now", async () => {
+    const link = fn(src("approvals/when-asks.tsx"), "WhenAsksLink");
+    expect(link).toContain(
+      't("approvalsLevel.whenAsksLine", { level: [when.value, when.note].filter(Boolean).join(" · ") })',
+    );
+    // The digest's own shape: a line of words as its "See the other N", never a button that cuts a long sentence.
+    expect(link).toContain('<Text variant="footnote" style={styles.semibold}>');
+    expect(link).not.toContain("<Button");
+    expect(link).not.toContain("numberOfLines");
+    expect(link).toContain("onPress={when.open}");
+    expect(link).not.toContain("approvalsLevel.change");
+    expect(src("ai/OfferApprovals.tsx")).toContain("{oneAgent ? <WhenAsksLink approval={oneAgent} /> : null}");
+    const pt = await translator("pt-BR");
+    const en = await translator("en");
+    expect(pt("approvalsLevel.whenAsksLine", { level: "Só no arriscado · como o workspace" })).toBe(
+      "Perguntar antes de agir: Só no arriscado · como o workspace",
+    );
+    expect(en("approvalsLevel.whenAsksLine", { level: "Never" })).toBe("Ask before acting: Never");
   });
 
   test("one time: when it was asked while it waits, when it was decided once it is, never both", () => {
@@ -125,15 +171,26 @@ describe("the approval card in a conversation", () => {
     expect(row).toContain("{inBubble || compact || askOnly ? null : (");
   });
 
-  test("a card of several: each decided request says when it ended; the asked time leaves once every one has", () => {
+  test("a card of several says one time: when it was asked while any waits, each result's own once all ended with one", () => {
     const cards = src("chat/cards.tsx");
     const group = fn(cards, "ApprovalGroupAsk");
-    // Its requests all decided, the card ends with no answer of its own: each item says how it ended, and when.
-    expect(group).toContain("const dated = items.every((a) => approvalEndedAt(a) !== null);");
+    // Every request ended with a time of its own: only then do the result lines say when, and the asked time leaves.
+    expect(group).toContain("const dated = waiting.length === 0 && items.every((a) => approvalEndedAt(a) !== null);");
     expect(group).toContain('ended={waiting.length === 0 && (dated ? "dated" : true)}');
+    expect(group).toContain("timed={dated}");
+    // The card ends with no answer of its own: each item says how it ended.
     expect(group).not.toContain("answer=");
-    // Each one's time is the card of one request's: its decision's, or an expired one's deadline.
-    expect(fn(cards, "ApprovalGroupItem")).toContain("const answer = useApprovalAnswer(a);");
+    // A decided request's line has no time while another waits (the top line's asked time is the card's one), nor
+    // while one ended with no time of its own (the asked time stays, so the card still says when, once). Its time is
+    // the card of one request's: its decision's, or an expired one's deadline.
+    const item = fn(cards, "ApprovalGroupItem");
+    expect(item).toContain("const answer = useApprovalAnswer(a);");
+    expect(item).toContain("const said = timed ? answer : { ...answer, time: undefined };");
+    const decided = between(item, "if (answer) {", "<ApproveAlwaysInfo");
+    expect(decided).toContain(
+      '<AskResult answer={notRun ? { ...said, note: [notRun, said.note].filter(Boolean).join("\\n") } : said} />',
+    );
+    expect(decided).not.toContain("answer={answer}");
   });
 
   test("decided, it folds: its title and one line of how it ended in that state's color, no hairline, no buttons", () => {
@@ -153,9 +210,10 @@ describe("the approval card in a conversation", () => {
     expect(result).toContain("{ color: tone }");
     expect(result).toContain('name={answer.done ? "check" : "x"}');
     expect(result).not.toContain("styles.edge");
-    // Nothing to decide on it any more, and no hairline over the decision while it waits either; no empty slot for a
-    // decision when there is none to make (it would still take the card's gap).
-    expect(card).toContain(") : ended || !foot ? null : (");
+    // Nothing to decide on it any more, and no hairline over the decision while it waits either. An approval's card
+    // keeps no empty slot for a decision when there is none to make (it would still take the card's gap); every other
+    // card keeps the slot, with or without a foot, as its spacing was set with it.
+    expect(card).toContain(') : ended || (!foot && (heading || kind === "approval")) ? null : (');
     expect(card).toContain("<Animated.View exiting={reduced ? undefined : FADE_OUT} style={styles.footSlot}>");
     const cards = src("chat/cards.tsx");
     expect(fn(cards, "useApprovalAnswer")).toContain('refused: a.status === "refused",');
@@ -180,7 +238,7 @@ describe("the approval card in a conversation", () => {
   test("a card of several: each request a block, its own buttons under its words, never in a column beside them", () => {
     const cards = src("chat/cards.tsx");
     // The action line put the buttons beside the words while they fit, and squeezed the words to a letter or two a
-    // line ("Renomea r o PR #131"): no request or run on the card lays out that way.
+    // line ("Rename PR #131" broken inside its words): no request or run on the card lays out that way.
     expect(cards).not.toContain("ACT_LINE");
     const item = fn(cards, "ApprovalGroupItem");
     const live = item.slice(item.indexOf("<ApproveAlwaysInfo"));
