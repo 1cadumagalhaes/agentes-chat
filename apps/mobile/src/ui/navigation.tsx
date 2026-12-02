@@ -24,7 +24,7 @@ import { useTranslation } from "react-i18next";
 import { Platform, type ScrollEvent, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { type AnyHref, withPath } from "@/features/dock/logic";
-import { openSectionLink, placeNow, type SheetOpen } from "@/features/dock/sheets";
+import { afterSheets, leaveSectionSheet, openSectionLink, placeNow, type SheetOpen } from "@/features/dock/sheets";
 import { isStill, landsOnRoot, STILL_PARAM, withConversationUnder } from "@/features/links/landing";
 import { needsHeaderBlur, pushOnce } from "@/lib/nav";
 import { withAlpha } from "./palette";
@@ -64,14 +64,19 @@ const sheetRouter: SheetOpen = {
 /**
  * A link followed where it lives on this phone now (`placeNow`, the iPhone's toolbar and its section sheets,
  * `features/dock`): while a section sheet is up, a conversation (the app's main place, where the lightbox presents)
- * and the tab roots it leaves for open on the screens under it, named with their group, and the sheet closes as they
- * open (TrueSheet's navigator goes back to its base route and hands it the screen); on the docked iPhone a section's
- * tab root opens its sheet, its tab being hidden; anything else as expo-router places it (inside a sheet, in the
- * sheet's copy of the screens).
+ * opens on the screens under it, named with their group, and the sheet closes as it opens (TrueSheet's navigator goes
+ * back to its base route and hands it the screen); a tab's root closes the sheet and is followed from the screens under
+ * it once the sheet is gone; on the docked iPhone a section's tab root opens its sheet, its tab being hidden; anything
+ * else as expo-router places it (inside a sheet, in the sheet's copy of the screens).
  */
 function follow(how: Follow, href: Href, options?: FollowOptions) {
   const place = placeNow(href as AnyHref);
   if (place.kind === "sheet") return openSectionLink(href as AnyHref, place.section, how, sheetRouter);
+  if (place.kind === "leave") {
+    leaveSectionSheet();
+    afterSheets(() => FOLLOW[how](href, options));
+    return;
+  }
   const to = place.kind === "base" ? (withPath(href as AnyHref, place.path) as Href) : href;
   if (how === "push") push(to, options);
   else expoRouter[how](to, options);

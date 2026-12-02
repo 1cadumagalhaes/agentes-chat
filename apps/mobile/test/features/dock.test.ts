@@ -21,6 +21,7 @@ import {
   holdDocked,
   holdSectionSheet,
   isDocked,
+  leaveSectionSheet,
   openSectionLink,
   placeNow,
   type SheetOpen,
@@ -276,8 +277,10 @@ describe("the app's screens twice: under the sheets, and inside a section sheet"
       /`\/\$\{BASE_GROUP\}\$\{isMenuSection\(name\) \? DOCK_HREF\[name\] : name === "connectors" \? "\/connectors" : ""\}`/,
     );
     const sheet = read("src/features/dock/SectionSheet.tsx");
-    // Held from the first frame (a layout effect, before any screen in it follows a link) until it is gone.
-    expect(sheet).toContain("useLayoutEffect(holdSectionSheet, []);");
+    // Held from the first frame (a layout effect, before any screen in it follows a link) until it is gone, with how
+    // it closes: back down to its navigator's base route, every sheet over it closing.
+    expect(sheet).toMatch(/useLayoutEffect\(\s*\(\) =>\s*holdSectionSheet\(\(\) => \{/);
+    expect(sheet).toContain('if (base) sheet.dispatch({ type: "POP_TO", payload: { name: base } });');
     expect(sheet).toContain("sheet.setOptions({ backgroundColor: background } as never);");
     expect(sheet).toContain("follow(backgroundOf(screenOptions({ route: props.route })));");
     expect(sheet).toContain("<InSectionSheet.Provider value>");
@@ -306,14 +309,15 @@ describe("the router follows a link where it lives on this phone", () => {
     expect(placeOf("/drive/x", { docked: true, sheetUp: false })).toEqual({ kind: "as-is" });
   });
 
-  test("while a section sheet is up, a conversation and the tab roots open under it, named with their group", () => {
+  test("while a section sheet is up, a conversation opens under it, named with its group; a tab's root leaves it", () => {
     const up = { docked: true, sheetUp: true };
     expect(placeOf("/chat/c1", up)).toEqual({ kind: "base", path: "/(main)/chat/c1" });
     expect(placeOf("/handoff/h1", up)).toEqual({ kind: "base", path: "/(main)/handoff/h1" });
-    expect(placeOf("/", up)).toEqual({ kind: "base", path: "/(main)" });
-    expect(placeOf("/search", up)).toEqual({ kind: "base", path: "/(main)/search" });
+    // A tab's root leaves the sheet: it closes, and the link is followed from the screens under it once it is gone.
+    expect(placeOf("/", up)).toEqual({ kind: "leave", path: "/(main)" });
+    expect(placeOf("/search", up)).toEqual({ kind: "leave", path: "/(main)/search" });
     // Unfolded with a sheet up (not docked), a section's root is its tab again, under the sheet.
-    expect(placeOf("/agents", { docked: false, sheetUp: true })).toEqual({ kind: "base", path: "/(main)/agents" });
+    expect(placeOf("/agents", { docked: false, sheetUp: true })).toEqual({ kind: "leave", path: "/(main)/agents" });
     // Everything else stays in the sheet: expo-router ranks the sheet's copy of the route first there.
     for (const path of ["/agent/a1", "/file/f1", "/approval/p1", "/mission/m1", "/conversations/threads", "/me"])
       expect(placeOf(path, up)).toEqual({ kind: "as-is" });
@@ -367,10 +371,18 @@ describe("the router follows a link where it lives on this phone", () => {
     expect(nav).toContain(
       'if (place.kind === "sheet") return openSectionLink(href as AnyHref, place.section, how, sheetRouter);',
     );
+    // A tab's root: the sheet closes, and the same link is followed from the screens under it once it is gone.
+    expect(nav).toMatch(
+      /if \(place\.kind === "leave"\) \{\s*leaveSectionSheet\(\);\s*afterSheets\(\(\) => FOLLOW\[how\]\(href, options\)\);/,
+    );
     expect(nav).toContain('const to = place.kind === "base" ? (withPath(href as AnyHref, place.path) as Href) : href;');
     // A link from outside (a universal link, the app's scheme, the agents' island) is placed the same way.
     const intent = read("app/+native-intent.tsx");
     expect(intent).toContain("if (island) return placed(island);");
+    // As a link from outside, a tab's root opens under the sheet at once: expo-router goes back down to it.
+    expect(intent).toContain(
+      'if (place.kind === "base" || place.kind === "leave") return String(withPath(href, place.path));',
+    );
     expect(intent).toContain("return placed(link.href);");
     expect(intent).toContain("const there = own === null ? null : placed(own);");
     // A conversation row's link would follow itself into the sheet: inside one it opens through the app's router.
@@ -406,6 +418,21 @@ describe("the router follows a link where it lives on this phone", () => {
     expect(ran).toEqual(["a", "b", "now"]);
     docked();
     expect(isDocked()).toBe(false);
+  });
+
+  test("a link that leaves the sheet closes the latest one up", () => {
+    const closed: string[] = [];
+    const first = holdSectionSheet(() => closed.push("first"));
+    const second = holdSectionSheet(() => closed.push("second"));
+    leaveSectionSheet();
+    expect(closed).toEqual(["second"]);
+    second();
+    leaveSectionSheet();
+    expect(closed).toEqual(["second", "first"]);
+    first();
+    leaveSectionSheet();
+    expect(closed).toEqual(["second", "first"]);
+    expect(sectionSheetUp()).toBe(false);
   });
 
   test("a section's hidden tab in focus lands on Chats with its sheet up, with no timer", () => {

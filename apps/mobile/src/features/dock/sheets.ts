@@ -21,6 +21,8 @@ let sheets = 0;
 let docked = 0;
 /** What waits for the sheets to be gone (`afterSheets`). */
 let waiting: (() => void)[] = [];
+/** How each sheet up closes itself, the latest last (`leaveSectionSheet`). */
+const closers: (() => void)[] = [];
 
 /** A held count, given back by the returned function (once, however often it is called). */
 function hold(change: (by: number) => void): () => void {
@@ -33,15 +35,29 @@ function hold(change: (by: number) => void): () => void {
   };
 }
 
-/** A section sheet's stack is mounted (its layout's effect: the returned function lets go). */
-export function holdSectionSheet(): () => void {
-  return hold((by) => {
+/**
+ * A section sheet's stack is mounted (its layout's effect: the returned function lets go). `close`: how it closes
+ * itself, for a link that leaves it (`leaveSectionSheet`).
+ */
+export function holdSectionSheet(close: () => void = () => {}): () => void {
+  closers.push(close);
+  const release = hold((by) => {
     sheets = Math.max(0, sheets + by);
     if (sheets > 0) return;
     const run = waiting;
     waiting = [];
     for (const next of run) next();
   });
+  return () => {
+    const at = closers.lastIndexOf(close);
+    if (at >= 0) closers.splice(at, 1);
+    release();
+  };
+}
+
+/** The section sheet up closes (the latest, were there more): a link from it leaves it. */
+export function leaveSectionSheet() {
+  closers[closers.length - 1]?.();
 }
 
 /** A tab root carries the toolbar (its docked form's effect: the returned function lets go). */

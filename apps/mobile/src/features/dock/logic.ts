@@ -96,16 +96,23 @@ export type Place =
   | { kind: "as-is" }
   /** On the screens under the sheets (`path`, with the `(main)` group): the section sheet closes as it opens there. */
   | { kind: "base"; path: string }
+  /** A tab's root: the section sheet closes, then the link is followed from the screens under it. */
+  | { kind: "leave"; path: string }
   /** A section's sheet, in place of its hidden tab. */
   | { kind: "sheet"; section: MenuSection };
+
+/** `path` named with the screens under the sheets' group. */
+const inBase = (path: string) => (path === "/" ? `/${BASE_GROUP}` : `/${BASE_GROUP}${path}`);
 
 /**
  * Where the app's link to `path` (no query) goes on this phone, in place of where expo-router alone would put it:
  * - docked (the toolbar stands in the tab bar's place), a section's tab root opens that section's sheet: its tab is
  *   hidden there;
- * - while a section sheet is up, a conversation and a tab's root (Chats, Search, a section's when not docked) open
- *   on the screens under it, named with their group (without it they would land in the sheet's copy), the sheet
- *   closing as they open;
+ * - while a section sheet is up, a conversation opens on the screens under it, named with their group (without it,
+ *   it would land in the sheet's copy), the sheet closing as it opens;
+ * - while a section sheet is up, a tab's root (Chats, Search, a section's when not docked) leaves it: the sheet
+ *   closes, and the link is followed from the screens under it once it is gone. Followed from the sheet, expo-router
+ *   would resolve the screens under it with a navigation that pushes the tabs again over a screen pushed on them;
  * - everything else as it is: inside a sheet it stays there, the routes of the sheet's copy ranked first.
  * A path that names a group already goes where it says.
  */
@@ -116,8 +123,8 @@ export function placeOf(path: string, at: { docked: boolean; sheetUp: boolean })
     if (section) return { kind: "sheet", section };
   }
   if (!at.sheetUp) return { kind: "as-is" };
-  if (CONVERSATION.test(path) || (TAB_ROOTS as readonly string[]).includes(path))
-    return { kind: "base", path: path === "/" ? `/${BASE_GROUP}` : `/${BASE_GROUP}${path}` };
+  if (CONVERSATION.test(path)) return { kind: "base", path: inBase(path) };
+  if ((TAB_ROOTS as readonly string[]).includes(path)) return { kind: "leave", path: inBase(path) };
   return { kind: "as-is" };
 }
 

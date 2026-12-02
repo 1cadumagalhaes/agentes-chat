@@ -128,9 +128,10 @@ export const InSectionSheet = createContext(false);
 
 /**
  * The stack inside a section sheet (TrueSheet's sheet, `app/(app)/_layout.tsx`): the system's own, its bar, back and
- * edge swipe. The router knows a sheet is up from its first frame until it is gone (`holdSectionSheet`, in a layout
- * effect: before any screen in it follows a link). The sheet's own color follows the screen in front (`screenOptions`'
- * background for it): the screens are the app's own, on their own backgrounds, never the sheets' gray around them.
+ * edge swipe. The router knows a sheet is up from its first frame until it is gone, and how to close it
+ * (`holdSectionSheet`, in a layout effect: before any screen in it follows a link). The sheet's own color follows the
+ * screen in front (`screenOptions`' background for it): the screens are the app's own, on their own backgrounds, never
+ * the sheets' gray around them.
  */
 export function SectionSheetStack({
   screenOptions,
@@ -143,7 +144,15 @@ export function SectionSheetStack({
 }) {
   // The sheet's own route, in the navigator of sheets this layout is a screen of.
   const sheet = useNavigation();
-  useLayoutEffect(holdSectionSheet, []);
+  // A link that leaves it closes it: back down to the navigator's base route, every sheet over it closing (TrueSheet).
+  useLayoutEffect(
+    () =>
+      holdSectionSheet(() => {
+        const base = sheet.getState()?.routes[0]?.name;
+        if (base) sheet.dispatch({ type: "POP_TO", payload: { name: base } });
+      }),
+    [sheet],
+  );
   // Set again only when the color changes.
   const shown = useRef<ColorValue | undefined>(undefined);
   const follow = useCallback(
