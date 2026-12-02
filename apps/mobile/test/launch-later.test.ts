@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { DRIVE_TOP } from "../src/features/drive/logic";
 
 const src = (path: string) => readFileSync(join(import.meta.dir, "..", path), "utf8");
 
@@ -75,6 +76,40 @@ describe("what a launch leaves for after its first screen", () => {
     const sheet = src("src/features/dock/SectionSheet.tsx");
     expect(sheet).toContain('router.navigate((base || "/(main)") as never);');
     expect(sheet).toContain("openSectionSheet(section, base, query);");
+  });
+
+  test("on the iPhone's toolbar the Drive and Inbox sheets' lists are still read after the launch, by the screens' keys", () => {
+    const tabs = src("app/(app)/(main,sheet)/(tabs)/_layout.tsx");
+    // Only where the toolbar stands (elsewhere the roots drawn ahead read them), once the app is in view.
+    expect(tabs).toContain("const docked = DOCK_HERE && !wide;");
+    expect(tabs).toMatch(/\{docked \? \(\s*<AfterLaunch>\s*<SectionListsAhead \/>\s*<\/AfterLaunch>\s*\) : null\}/);
+    // A leaf that draws nothing, with the screens' own hooks and keys.
+    const leaf = tabs.slice(
+      tabs.indexOf("const SectionListsAhead = memo(function SectionListsAhead() {"),
+      tabs.indexOf("/** Material's navigation bar"),
+    );
+    expect(leaf).toContain("const orgId = useOrgId();");
+    expect(leaf).toContain("useArtifacts(orgId, DRIVE_TOP);");
+    expect(leaf).toContain("useDriveFolders(orgId);");
+    expect(leaf).toContain('useNotifications(orgId, "all");');
+    expect(leaf).toContain("return null;");
+    // The Drive as its sheet opens: the top level, nothing searched, every type, by the same filters; its folders.
+    expect(DRIVE_TOP).toEqual({ folderId: null });
+    const drive = src("src/features/drive/DriveScreen.tsx");
+    expect(drive).toContain("function DriveBody({ highlightId = null, folderId = null }");
+    expect(drive).toContain('const [q, setQ] = useState("");');
+    expect(drive).toContain('const [type, setType] = useState<DriveType>("all");');
+    expect(drive).toContain("useMemo(() => driveListFilters(search, type, folderId), [search, type, folderId]);");
+    expect(drive).toContain("const list = useArtifacts(orgId, filters);");
+    expect(src("app/(app)/(main,sheet)/section/[name].tsx")).toContain(
+      'if (name === "drive") return <DriveScreen highlightId={artifact} />;',
+    );
+    expect(src("src/features/drive/folders.tsx")).toContain("const folders = useDriveFolders(orgId);");
+    // The Inbox as its sheet opens from the menu: All (Waiting only from the link that asks for it).
+    const inbox = src("src/features/activity/ActivityScreen.tsx");
+    expect(inbox).toContain('useState<ActivityFilter>(params.filter === "waiting" ? "waiting" : "all");');
+    expect(inbox).toContain('const listFilter = filter === "requests" ? "all" : filter;');
+    expect(inbox).toContain("const list = useNotifications(orgId, listFilter);");
   });
 
   test("the launch never loads the conversation's screen; it is warmed once the app is in view, on a phone too", () => {

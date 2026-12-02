@@ -43,9 +43,10 @@ function takeTurn(draw: () => void): () => void {
  * finds there). A link straight to the tab focuses it: it draws at once.
  *
  * `ahead` false: never drawn ahead, only once shown. On the iPhone's toolbar Drive, Agents and Inbox open in sheets
- * that draw their own screens, their tabs hidden: their roots drawn after the launch were work for nothing there. One
- * that comes into focus all the same (a link that went around the app's router) still draws at once, and its docked
- * form lands on Chats with its sheet up (`useDockedRoot`).
+ * that draw their own screens, their tabs hidden: their roots drawn after the launch were work for nothing there. What
+ * the Drive and Inbox sheets open on is still read after the launch there, by a leaf that draws nothing
+ * (`SectionListsAhead`, in the tabs' layout). A root that comes into focus all the same (a link that went around the
+ * app's router) still draws at once, and its docked form lands on Chats with its sheet up (`useDockedRoot`).
  */
 export function useTabRootShown(ahead = true): boolean {
   const focused = useIsFocused();

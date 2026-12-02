@@ -203,7 +203,11 @@ wide window) the sections are still tabs, and with no sheet up the router leaves
   show. A section's root that comes into focus all the same (a link opened before the app knew, a notification, a
   navigation that went around the app's router) lands on Chats and opens its sheet over it with the root's params,
   such as a file to outline (`useDockedRoot`). The sheets draw those screens, so the hidden Drive, Agents and Inbox
-  roots are not drawn after the launch there (`useTabRootShown`): only a focus draws one.
+  roots are not drawn after the launch there (`useTabRootShown`): only a focus draws one. Drawn ahead, those roots
+  also read their lists. Their drawing stays out, but what the Drive and Inbox sheets open on is still read once the
+  app is in view, by a leaf of the tabs' layout that draws nothing (`SectionListsAhead`: the Drive's top level and its
+  folders, and the Inbox's list, through the screens' own hooks and query keys), so neither sheet waits for the
+  network the first time it opens. The Agents sheet's list comes with the first screen's read.
 - **Connectors** is on the same mechanism: a fourth section sheet (`section/connectors`, its gallery on the grouped
   gray), its links plain, landing in the sheet's copy from inside it and over the app's screens from anywhere else. Its
   own sheet route (`connectors-sheet`) and the indirection that sent links to it are gone.

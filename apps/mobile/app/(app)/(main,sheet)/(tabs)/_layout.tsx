@@ -1,9 +1,13 @@
+import { useArtifacts, useDriveFolders, useNotifications } from "@agenteschat/client";
 import { useIsFocused } from "expo-router";
 import { memo, useLayoutEffect, useMemo, useState } from "react";
 import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DOCK_HERE } from "@/features/dock/here";
 import { DockCounts } from "@/features/dock/SectionBar";
+import { DRIVE_TOP } from "@/features/drive/logic";
+import { AfterLaunch } from "@/features/launch/after-launch";
+import { useOrgId } from "@/features/shared/hooks";
 import { useUnreadConversations, useWaitingCount } from "@/features/shared/queries";
 import { ACCESSORY, SystemTabBar } from "@/features/tabs/SystemTabBar";
 import { ALONG_OVER_TOOLBAR } from "@/features/work-along/logic";
@@ -42,6 +46,21 @@ const BarSources = memo(function BarSources({ onChange }: { onChange: (bar: BarS
   return null;
 });
 
+/**
+ * On the iPhone's toolbar, the lists the Drive and Inbox sheets open on, read once the app is in view (`AfterLaunch`)
+ * in a leaf that draws nothing. Their tabs' roots read them when drawn after the launch, but they are not drawn there
+ * (`useTabRootShown`): without this, each sheet waited for the network the first time it opened. The screens' own
+ * hooks and keys: the Drive's top level (`DRIVE_TOP`) and its folders, and the Inbox's list as it opens (All). The
+ * Agents sheet's list, and the requests the Inbox shows, come with the first screen's read (`useBoot`).
+ */
+const SectionListsAhead = memo(function SectionListsAhead() {
+  const orgId = useOrgId();
+  useArtifacts(orgId, DRIVE_TOP);
+  useDriveFolders(orgId);
+  useNotifications(orgId, "all");
+  return null;
+});
+
 /** Material's navigation bar: 80 over the system's navigation inset. */
 const NAVIGATION_BAR = 80;
 
@@ -70,7 +89,8 @@ function TabsToastAnchor({ foot }: { foot: number }) {
  *   (Conversas) and what waits on you (Caixa).
  * - On the iPhone where the system has Liquid Glass the tab bar is hidden and each root has the system's bottom
  *   toolbar instead (`SectionBar`): a button for the places whose menu lists Drive, Agents and Inbox (what waits on
- *   you under its name) and Connectors, each opening in a sheet over Chats, and the system's search field.
+ *   you under its name) and Connectors, each opening in a sheet over Chats, and the system's search field. The lists
+ *   the Drive and Inbox sheets open on are read once the app is in view (`SectionListsAhead`).
  *
  * The work line goes along: the tab bar's accessory on iOS 26, a strip over the bar elsewhere (Android's 56 tall, a
  * one-line list item), a capsule over the toolbar on the iPhone. On Android the snackbar keeps over the bar and the
@@ -97,6 +117,11 @@ export default function TabsLayout() {
     <DockCounts.Provider value={counts}>
       <TabFoot.Provider value={foot}>
         <BarSources onChange={setBar} />
+        {docked ? (
+          <AfterLaunch>
+            <SectionListsAhead />
+          </AfterLaunch>
+        ) : null}
         {Platform.OS === "android" ? <TabsToastAnchor foot={foot?.height ?? 0} /> : null}
         <SystemTabBar chats={bar.chats} waiting={bar.waiting} along={along && !docked} hidden={docked} />
       </TabFoot.Provider>
