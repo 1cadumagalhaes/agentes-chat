@@ -21127,6 +21127,7 @@
       "pasteBlocked": "Je browser liet niet lezen wat je hebt gekopieerd. Gebruik {{keys}} op de pagina.",
       "inputLost": "Dat is niet bij de pagina aangekomen, dus er is niets geklikt of getypt. Probeer het opnieuw.",
       "noField": "Er is geen veld geselecteerd op de pagina, dus dat is niet getypt. Selecteer het veld en typ opnieuw.",
+      "nothingSelected": "Er is niets geselecteerd op de pagina. Selecteer de tekst en kopieer hem dan.",
       "goLabel": "Adres van de site",
       "goPlaceholder": "Typ een adres, zoals example.com",
       "go": "Openen",

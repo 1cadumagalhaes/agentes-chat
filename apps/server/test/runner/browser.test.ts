@@ -3393,6 +3393,41 @@ test.if(posix)("text with nothing on the page to take it is said, and the pictur
   }
 });
 
+test.if(posix)("copy or cut keys bring the page's selection back, read before the keys go", async () => {
+  const t = setup();
+  let selected: unknown = "Order 1234";
+  const relay = fakeRelay((body) => (body.action === "evaluate" ? { data: { result: selected } } : { success: true }));
+  try {
+    await t.act("open", ["https://shop.example.com"]);
+    t.page({ port: relay.port });
+    await t.manager.streamStart(dev, "control");
+    const copy = (key: string, modifiers: number) => [
+      { kind: "key", type: "keyDown", key, modifiers },
+      { kind: "key", type: "keyUp", key, modifiers },
+    ];
+    relay.received.length = 0;
+    expect(await t.manager.input(dev, copy("x", 2))).toEqual({ accepted: 2, copied: "Order 1234" });
+    // A cut takes the selection away: it is read first.
+    expect(relay.received.map((r) => r.body.action)).toEqual(["evaluate", "press"]);
+    expect(String(relay.received[0]?.body.script)).toContain("password");
+    expect(await t.manager.input(dev, copy("c", 4))).toMatchObject({ copied: "Order 1234" });
+    // Nothing selected, or the page couldn't be asked: empty.
+    selected = undefined;
+    expect(await t.manager.input(dev, copy("c", 2))).toMatchObject({ copied: "" });
+    // A page that answers past the cap (its own `slice` replaced) is cut on the runner too.
+    selected = "a".repeat(BROWSER_LIMITS.copiedText + 10);
+    expect((await t.manager.input(dev, copy("c", 2))).copied).toHaveLength(BROWSER_LIMITS.copiedText);
+    // Not a copy: Ctrl+Alt+C, Ctrl+A, a plain c.
+    relay.received.length = 0;
+    for (const events of [copy("c", 3), copy("a", 2), copy("c", 0)]) {
+      expect(await t.manager.input(dev, events)).not.toHaveProperty("copied");
+    }
+    expect(relay.received.some((r) => r.body.action === "evaluate")).toBe(false);
+  } finally {
+    relay.server.stop(true);
+  }
+});
+
 test.if(posix)("a drag in one batch reaches the page in order, its button held, with its gaps", async () => {
   const t = setup();
   const relay = fakeRelay();

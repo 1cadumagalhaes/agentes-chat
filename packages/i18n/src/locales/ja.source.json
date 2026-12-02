@@ -51509,6 +51509,9 @@
   "browser.inCard.noField": {
     "value": "No field is selected on the page, so that wasn't typed. Select the field and type again."
   },
+  "browser.inCard.nothingSelected": {
+    "value": "Nothing is selected on the page. Select the text, then copy it."
+  },
   "browser.inCard.goLabel": {
     "value": "Site address"
   },

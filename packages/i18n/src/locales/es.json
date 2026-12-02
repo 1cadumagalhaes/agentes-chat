@@ -21567,6 +21567,7 @@
       "pasteBlocked": "Tu navegador no dejó leer lo que copiaste. Usa {{keys}} en la página.",
       "inputLost": "Eso no llegó a la página, así que no se hizo clic ni se escribió nada. Inténtalo de nuevo.",
       "noField": "No hay ningún campo seleccionado en la página, así que eso no se escribió. Selecciona el campo y vuelve a escribir.",
+      "nothingSelected": "No hay nada seleccionado en la página. Selecciona el texto y luego cópialo.",
       "goLabel": "Dirección del sitio",
       "goPlaceholder": "Escribe una dirección, como ejemplo.com",
       "go": "Abrir",

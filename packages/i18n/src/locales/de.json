@@ -21014,6 +21014,7 @@
       "pasteBlocked": "Dein Browser hat die Seite nicht lesen lassen, was du kopiert hast. Nutze {{keys}} auf der Seite.",
       "inputLost": "Das ist nicht auf der Seite angekommen, es wurde also nichts geklickt oder getippt. Versuch es noch einmal.",
       "noField": "Auf der Seite ist kein Feld ausgewählt, das wurde also nicht getippt. Wähle das Feld aus und tippe noch einmal.",
+      "nothingSelected": "Auf der Seite ist nichts ausgewählt. Wähle den Text aus und kopiere ihn dann.",
       "goLabel": "Adresse der Website",
       "goPlaceholder": "Gib eine Adresse ein, z. B. example.com",
       "go": "Öffnen",

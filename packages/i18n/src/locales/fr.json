@@ -21700,6 +21700,7 @@
       "pasteBlocked": "Votre navigateur n’a pas laissé lire ce que vous avez copié. Utilisez {{keys}} sur la page.",
       "inputLost": "Cela n'a pas atteint la page : rien n'a été cliqué ni saisi. Réessaie.",
       "noField": "Aucun champ n'est sélectionné sur la page : rien n'a été saisi. Sélectionne le champ et saisis à nouveau.",
+      "nothingSelected": "Rien n'est sélectionné sur la page. Sélectionne le texte, puis copie-le.",
       "goLabel": "Adresse du site",
       "goPlaceholder": "Saisissez une adresse, comme exemple.com",
       "go": "Ouvrir",

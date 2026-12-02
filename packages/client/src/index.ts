@@ -81,6 +81,7 @@ export {
   type CursorSpot,
   clickEvents,
   controlledBy,
+  copiesSelection,
   createBrowserLiveConnection,
   createBrowserWatches,
   createTouchInput,

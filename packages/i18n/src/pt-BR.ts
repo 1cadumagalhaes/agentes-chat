@@ -21857,6 +21857,7 @@ export const ptBR = {
       inputLost: "Isso não chegou à página, então nada foi clicado nem digitado. Tente de novo.",
       noField:
         "Nenhum campo está selecionado na página, então isso não foi digitado. Selecione o campo e digite de novo.",
+      nothingSelected: "Nada está selecionado na página. Selecione o texto e depois copie.",
       goLabel: "Endereço do site",
       goPlaceholder: "Digite um endereço, como loja.com.br",
       go: "Abrir",

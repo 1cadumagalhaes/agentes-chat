@@ -42,6 +42,7 @@ import {
   CHROMIUM_LINUX,
   chromeExitCause,
   chromeExitText,
+  copiesSelection,
   DESKTOP_SIZE,
   type MachineReplies,
   type MachineRequest,
@@ -1282,6 +1283,12 @@ export function hitCheckScript(at: Point, box: Box, typing: boolean): string {
  * it. A frame's focus is the frame's own, so it counts.
  */
 const TAKES_TEXT = `(() => { let e = document.activeElement; while (e && e.shadowRoot && e.shadowRoot.activeElement) e = e.shadowRoot.activeElement; return !!e && (document.designMode === "on" || /^(I?FRAME|OBJECT|EMBED)$/.test(e.tagName) || ${TEXT_FIELD}); })()`;
+
+/**
+ * What the person's copy or cut keys take on the page: the focused field's selected text (never a password field's,
+ * which the page itself won't copy), else the page's selection, through shadow roots and same-origin frames.
+ */
+const SELECTED_TEXT = `(() => { let d = document; let e = d.activeElement; for (;;) { while (e && e.shadowRoot && e.shadowRoot.activeElement) e = e.shadowRoot.activeElement; const inner = e && /^I?FRAME$/.test(e.tagName) ? e.contentDocument : null; if (!inner) break; d = inner; e = d.activeElement; } if (e && e.type === "password") return ""; const text = e && typeof e.selectionStart === "number" && typeof e.value === "string" ? e.value.slice(e.selectionStart, e.selectionEnd) : String(d.getSelection() ?? ""); return text.slice(0, ${BROWSER_LIMITS.copiedText}); })()`;
 
 /** Whether the focus is on a field, before keys go out: anywhere else they would be the page's shortcuts. */
 const FOCUSED_FIELD = `(() => { const e = document.activeElement; if (!e || !${TEXT_FIELD}) throw new Error("agentes:not_text"); return true; })()`;
@@ -5173,12 +5180,22 @@ export class BrowserManager {
       let failed = 0;
       let asked = false;
       let nowhere = false;
+      let copied: string | undefined;
       for (const e of parsed) {
         const wait = driving() ? dragDelay(e, stream.input, this.now(), until) : 0;
         if (wait > 0) await new Promise((r) => setTimeout(r, wait));
         if (!driving()) {
           failed += 1;
           continue;
+        }
+        // Before the keys: a cut takes the selection away.
+        if (copiesSelection(e)) {
+          const seen = await this.toPage(session, stream, { action: "evaluate", script: SELECTED_TEXT });
+          // Capped here as well: the script runs in the page's own world, where the page can replace `slice`.
+          copied =
+            isRecord(seen?.data) && typeof seen.data.result === "string"
+              ? seen.data.result.slice(0, BROWSER_LIMITS.copiedText)
+              : "";
         }
         let ok = true;
         for (const command of relayCommands(e, stream.input)) {
@@ -5197,7 +5214,12 @@ export class BrowserManager {
         stream.framed = false;
         void this.firstFrame(session, stream);
       }
-      return { accepted, ...(failed > 0 ? { failed } : {}), ...(nowhere ? { nowhere } : {}) };
+      return {
+        accepted,
+        ...(failed > 0 ? { failed } : {}),
+        ...(nowhere ? { nowhere } : {}),
+        ...(copied !== undefined ? { copied } : {}),
+      };
     });
     stream.inputQueue = run.catch(() => undefined);
     return run;

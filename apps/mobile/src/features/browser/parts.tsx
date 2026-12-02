@@ -16,6 +16,7 @@ import {
   pasteEvents,
 } from "@agenteschat/client";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
+import { type CopySlot, nextCopy } from "@agenteschat/client/lib/next-copy";
 import { openRefusalKey } from "@agenteschat/client/lib/sites";
 import { type AgentColorName, gradientOf, mixHex } from "@agenteschat/ui/agent/engine";
 import * as Clipboard from "expo-clipboard";
@@ -161,11 +162,14 @@ const KEYCAP: Record<LiveKey, string> = { Tab: "⇥", Enter: "↵", Backspace: "
 export function TypeBar({
   onText,
   onKey,
+  onCopy,
   autoFocus,
   secret: startSecret = false,
 }: {
   onText: (text: string) => void;
   onKey: (key: LiveKey) => void;
+  /** Copiar: what the page has selected, into the person's clipboard. */
+  onCopy?: () => void;
   autoFocus?: boolean;
   /** Opens in its password mode. */
   secret?: boolean;
@@ -233,6 +237,22 @@ export function TypeBar({
               {t("mobile.browser.live.paste")}
             </Text>
           </PressScale>
+          {onCopy ? (
+            <PressScale
+              to={0.92}
+              fill={false}
+              onPress={onCopy}
+              accessibilityRole="button"
+              accessibilityLabel={t("desktop.clipboard.copy")}
+              hitSlop={KEY_SLOP}
+              style={cap}
+              contentStyle={styles.keyCapIn}
+            >
+              <Text variant="footnote" tone="ink2" style={styles.medium}>
+                {t("desktop.clipboard.copy")}
+              </Text>
+            </PressScale>
+          ) : null}
         </View>
       ) : null}
       <View style={[styles.field, { backgroundColor: c.raised, borderColor: c.line }]}>
@@ -427,6 +447,8 @@ export interface LiveState {
   /** Someone else is in control: no page reaches this view until they hand it back. */
   hidden: boolean;
   sendInput: (events: BrowserInputEvent[]) => void;
+  /** The page's selection the next copy keys sent bring back (rejects when nothing is selected). */
+  nextCopied: () => Promise<string>;
   /** Watches again now (Try again for someone who only watches). */
   retry: () => void;
   /** The app's own socket is open: only then can a page come (its "reconnecting" isn't the computer's). */
@@ -459,6 +481,7 @@ export function useLiveConnection(agentId: string, enabled: boolean, maxFps?: nu
   const [pointer, setPointer] = useState<CountedPointer | null>(null);
   const [endedBy, setEndedBy] = useState<LiveState["endedBy"]>(null);
   const liveRef = useRef<ReturnType<typeof createBrowserLiveConnection> | null>(null);
+  const copies = useRef<CopySlot["current"]>(null);
   // The rate when the watch starts; a change later goes through `setMaxFps` (never a new watch).
   const fps = useRef(maxFps);
   fps.current = maxFps;
@@ -504,6 +527,7 @@ export function useLiveConnection(agentId: string, enabled: boolean, maxFps?: nu
           if (words) setLost({ words });
         }
       },
+      onCopied: (text) => copies.current?.(text),
     });
     liveRef.current = live;
     const offFrames = connection.onBrowserFrame((m) => live.handleMessage(m));
@@ -541,6 +565,7 @@ export function useLiveConnection(agentId: string, enabled: boolean, maxFps?: nu
     liveRef.current?.sendInput(events);
   }, []);
   const retry = useCallback(() => liveRef.current?.retry(), []);
+  const nextCopied = useCallback(() => nextCopy(copies), []);
   return {
     frame,
     unavailable,
@@ -549,6 +574,7 @@ export function useLiveConnection(agentId: string, enabled: boolean, maxFps?: nu
     handoff,
     hidden,
     sendInput,
+    nextCopied,
     retry,
     online,
     lost,

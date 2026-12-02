@@ -6,6 +6,7 @@ import {
   browserSteps,
   type DesktopViewState,
   isOpenHandoff,
+  keyEvents,
   type LiveRun,
   profileLiveKey,
   rememberHeldPlace,
@@ -25,6 +26,7 @@ import { browserNoAnswerMessage, browserOffMessage, profileRefusalLine } from "@
 import { useSeat } from "@agenteschat/client/lib/seat-context";
 import { isBlankPage, siteName } from "@agenteschat/client/lib/sites";
 import { gradientOf } from "@agenteschat/ui/agent/engine";
+import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
 import { useIsFocused } from "expo-router";
 import { memo, useEffect, useRef, useState } from "react";
@@ -298,6 +300,17 @@ export const BrowserCard = memo(function BrowserCard({
   const pageTyping = browserTyping(live.sendInput, () =>
     toast({ title: t("desktop.clipboard.tooLong", grammar), icon: "x" }),
   );
+  /** Copiar: Ctrl+C on the page (the runner reads its selection for Ctrl or ⌘ alike), its text into the clipboard. */
+  const copyPage = async () => {
+    const next = live.nextCopied();
+    live.sendInput(keyEvents("c", 2));
+    const text = await next.catch(() => null);
+    if (!text) return toast({ title: t("browser.inCard.nothingSelected"), icon: "x" });
+    await Clipboard.setStringAsync(text).then(
+      () => toast({ title: t("desktop.clipboard.copied", grammar), icon: "check" }),
+      failedToast,
+    );
+  };
   const finishing = useFinishHandoff(handoff, name, doneLabel, undefined, profile ? undefined : pageTyping.onText);
   const couldnt = finishing.couldnt;
   // A profile's control has no task to report on: Hand back just hands it back.
@@ -427,7 +440,7 @@ export const BrowserCard = memo(function BrowserCard({
       }
     />
   );
-  const typing = <TypeBar {...pageTyping} />;
+  const typing = <TypeBar {...pageTyping} onCopy={() => void copyPage()} />;
   // Codes and passwords go in the page, not in a note nor the chat.
   const typeHint =
     handoff?.kind === "ask" && !profile ? (
