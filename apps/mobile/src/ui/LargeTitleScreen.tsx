@@ -72,7 +72,8 @@ export interface LargeTitleScreenProps {
    * Drawn fixed over the screen's foot, under the bar's band and the tab foot, never scrolling: what shows as the list
    * is pulled past its end (Conversas: the team peeking up from behind the tab bar), handed the list's scroll view to
    * read the pull from on the UI thread. With `drawnTitle`, and on Android, which always draws the title: there it
-   * holds the tab roots' floating action button (`Fab`), which reads the same scroll to fold its label away.
+   * holds the tab roots' floating action button (`Fab`). Only an `extended` one (the chat list's) reads the same
+   * scroll, to fold its label away; the others draw their glyph alone and leave it.
    */
   pastEnd?: (scroll: AnimatedRef<Animated.ScrollView>) => ReactNode;
   /**

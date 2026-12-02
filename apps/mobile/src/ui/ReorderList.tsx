@@ -17,10 +17,35 @@ import { motion, useTheme } from "./theme";
 
 const ANDROID = Platform.OS === "android";
 
+/**
+ * Android's rows are Material 3's segmented list, as `GroupedList` draws it there (ListItemDefaults.segmentedShapes,
+ * SegmentedGap): each row a container of its own, 2 apart, the list's outer corners 16 and the corners between rows 4.
+ */
+const SEGMENT = { gap: 2, outer: 16, inner: 4 } as const;
+/** The room after each row: the segments' gap on Android, none on iOS (its rows touch, a hairline between them). */
+const GAP = ANDROID ? SEGMENT.gap : 0;
+
+/**
+ * A segment's corners where it stands on screen (`slot`, of rows `0` to `last`): the list's round ones at its two ends,
+ * nearly square between rows.
+ */
+function cornersAt(slot: number, last: number) {
+  "worklet";
+  const top = slot === 0 ? SEGMENT.outer : SEGMENT.inner;
+  const bottom = slot === last ? SEGMENT.outer : SEGMENT.inner;
+  return {
+    borderTopLeftRadius: top,
+    borderTopRightRadius: top,
+    borderBottomLeftRadius: bottom,
+    borderBottomRightRadius: bottom,
+  };
+}
+
 interface Drag {
   from: SharedValue<number>;
   to: SharedValue<number>;
   dy: SharedValue<number>;
+  /** Each row's height and the gap after it: how far a row moves to take the next one's place. */
   heights: SharedValue<number[]>;
 }
 
@@ -28,7 +53,9 @@ interface Drag {
  * A list reordered by its handles, as the system's own reorder control: the handle (≡ at the row's end) picks the row
  * up, the others step aside as it passes their middles, and it drops where it is let go (`onMove(from, to)`; the
  * caller shows the new order at once). Rows of any height. Rows with no `handle` stay put and are never passed.
- * Moving up and down by VoiceOver or a menu is the caller's (each row's own actions).
+ * Moving up and down by VoiceOver or a menu is the caller's (each row's own actions). On Android each row is a
+ * segment of Material 3's list, 2 apart on the page's gray, its corners those of the place it shows in: they follow
+ * the rows as they step aside under a held one, and stay with the order a drop lands.
  */
 export function ReorderList<T>({
   items,
@@ -52,6 +79,7 @@ export function ReorderList<T>({
   handleLabel: (item: T) => string;
   renderItem: (item: T, index: number) => ReactNode;
 }) {
+  const { colors } = useTheme();
   const drag: Drag = {
     from: useSharedValue(-1),
     to: useSharedValue(-1),
@@ -79,11 +107,14 @@ export function ReorderList<T>({
     }, 300);
   };
   return (
-    <View>
+    // Android: `GroupedList` holds this list as one row of its own, in one container whose fill would show between
+    // the segments; the page's gray laid over it shows there instead, as between any segmented list's rows.
+    <View style={ANDROID ? [styles.segments, { backgroundColor: colors.grouped }] : null}>
       {items.map((item, i) => (
         <ReorderRow
           key={keyOf(item)}
           index={i}
+          last={items.length - 1}
           drag={drag}
           count={movable}
           handle={i < movable && movable > 1 && (canMove?.(item) ?? true)}
@@ -101,6 +132,7 @@ export function ReorderList<T>({
 
 function ReorderRow({
   index,
+  last,
   drag,
   count,
   handle,
@@ -111,6 +143,8 @@ function ReorderRow({
   children,
 }: {
   index: number;
+  /** The list's last row's index: where a segment takes the list's bottom corners (Android). */
+  last: number;
   drag: Drag;
   count: number;
   handle: boolean;
@@ -119,15 +153,14 @@ function ReorderRow({
   onDrop: (from: number, to: number) => void;
   /**
    * The hairline above it, as a grouped list's rows have, from where the words start. iOS only: Material 3's lists draw
-   * none, and the rows stay in their group's one container (a held row moves past the others, so a container per row
-   * would show the wrong corners mid-drag).
+   * none, their rows apart (`SEGMENT`).
    */
   divider: boolean;
   children: ReactNode;
 }) {
   const { colors, shadows } = useTheme();
   const onLayout = (e: LayoutChangeEvent) => {
-    const h = e.nativeEvent.layout.height;
+    const h = e.nativeEvent.layout.height + GAP;
     drag.heights.modify((all) => {
       "worklet";
       all[index] = h;
@@ -162,16 +195,23 @@ function ReorderRow({
     });
   const style = useAnimatedStyle(() => {
     const from = drag.from.get();
+    const to = drag.to.get();
     const held = from === index;
-    const shift = shiftOf(index, from, drag.to.get(), drag.heights.get()[from] ?? 0);
+    const shift = shiftOf(index, from, to, drag.heights.get()[from] ?? 0);
     return {
       zIndex: held ? 2 : 0,
       transform: [{ translateY: held ? drag.dy.get() : withSpring(shift, motion.sheet) }],
       boxShadow: held ? shadows.e2 : "none",
+      // Android: the corners of the place the row shows in, the held one's where it would land, one it passed a
+      // place up or down (`shiftOf` by a row's single step); with no drag, its own.
+      ...(ANDROID ? cornersAt(held ? to : index + shiftOf(index, from, to, 1), last) : null),
     };
   });
   return (
-    <Animated.View onLayout={onLayout} style={[style, { backgroundColor: colors.raised }]}>
+    <Animated.View
+      onLayout={onLayout}
+      style={[style, { backgroundColor: colors.raised }, ANDROID ? styles.segment : null]}
+    >
       {divider && !ANDROID ? <View style={[styles.divider, { backgroundColor: colors.separator }]} /> : null}
       <View style={styles.row}>
         <View style={styles.grow}>{children}</View>
@@ -194,6 +234,10 @@ function ReorderRow({
 }
 
 const styles = StyleSheet.create({
+  // Android's segments, 2 apart.
+  segments: { gap: SEGMENT.gap },
+  // A row's own container (Android): a press's ripple keeps to its corners.
+  segment: { overflow: "hidden" },
   row: { flexDirection: "row", alignItems: "center" },
   // A row with a leading column (its number): the hairline starts at the words, as `GroupedList` draws it.
   divider: { height: StyleSheet.hairlineWidth, marginLeft: GROUPED_ROW.padX + GROUPED_ROW.lead + 12 },

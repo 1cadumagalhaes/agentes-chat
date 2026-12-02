@@ -114,7 +114,7 @@ describe("Android's tab roots", () => {
 });
 
 describe("choosing is Material 3's contextual bar on Android", () => {
-  test("Agentes: a close button in the mark's place, the count as the title, back ends the choice", () => {
+  test("Agents: a close button at the bar's start and no mark at its end, the count as the title, back ends the choice", () => {
     const agents = src("features/agents/AgentsScreen.tsx");
     expect(agents).toContain('const CONTEXTUAL = Platform.OS === "android";');
     expect(agents).toContain(
@@ -123,6 +123,14 @@ describe("choosing is Material 3's contextual bar on Android", () => {
     expect(agents).toContain('title={contextual ? chosenTitle : t("mobile.agents.title")}');
     expect(agents).toContain(
       '<IconButton icon="x" label={t("mobile.common.close")} onPress={() => setPicked(null)} />',
+    );
+    // The close button starts the bar; the mark, which ends it on a phone (`useTabHeader`'s `trail`), is dropped.
+    expect(flat(agents)).toContain(
+      'left={ contextual ? ( <IconButton icon="x" label={t("mobile.common.close")} onPress={() => setPicked(null)} /> ) : ( header.left ) }',
+    );
+    expect(agents).toContain("trail={contextual ? undefined : header.trail}");
+    expect(src("features/shared/tabHeader.tsx")).toContain(
+      "return { left: trailing ? undefined : button, trail: trailing ? button : undefined, actions };",
     );
     expect(agents).toContain('BackHandler.addEventListener("hardwareBackPress", () => {');
     // iOS keeps its "Pronto".
