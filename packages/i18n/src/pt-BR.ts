@@ -17051,6 +17051,7 @@ export const ptBR = {
       computerUpdatesItself: "O computador do workspace se atualiza sozinho para isso. Tente de novo daqui a pouco.",
       notInvited: "Você não está entre os convidados deste evento.",
       offHere: "Isso está desligado aqui.",
+      storageDown: "O armazenamento de arquivos não respondeu. Tente de novo daqui a pouco.",
       notInConversation: "Não está nesta conversa.",
       accountStart: "O computador não conseguiu iniciar o login. Confira se ele está ligado e tente de novo.",
       accountInUse: "Essa conta já pensa para outro agente.",

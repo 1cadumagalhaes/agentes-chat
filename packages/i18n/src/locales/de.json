@@ -16564,6 +16564,7 @@
       "computerUpdatesItself": "Der Computer des Workspace aktualisiert sich dafür von selbst. Versuch es gleich noch einmal.",
       "notInvited": "Du bist zu diesem Termin nicht eingeladen.",
       "offHere": "Das ist hier ausgeschaltet.",
+      "storageDown": "Der Dateispeicher hat nicht geantwortet. Versuche es gleich noch einmal.",
       "notInConversation": "Nicht in dieser Unterhaltung.",
       "accountStart": "Der Computer konnte die Anmeldung nicht starten. Prüf, ob er an ist, und versuch es noch einmal.",
       "accountInUse": "Dieses Konto denkt schon für einen anderen Agenten.",

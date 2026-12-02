@@ -16004,6 +16004,7 @@
       "computerUpdatesItself": "工作区的电脑会为此自动更新。请稍后再试。",
       "notInvited": "你不在此日程的受邀者之中。",
       "offHere": "此功能在这里已关闭。",
+      "storageDown": "文件存储没有响应。请稍后再试。",
       "notInConversation": "不在这个对话中。",
       "accountStart": "电脑无法开始登录。请确认电脑已开机后重试。",
       "accountInUse": "这个账号已在为另一个智能体思考。",

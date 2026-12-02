@@ -40614,6 +40614,9 @@
   "errors.said.offHere": {
     "value": "This is turned off here."
   },
+  "errors.said.storageDown": {
+    "value": "The file storage didn't answer. Try again in a moment."
+  },
   "errors.said.notInConversation": {
     "value": "They aren't in this conversation."
   },
