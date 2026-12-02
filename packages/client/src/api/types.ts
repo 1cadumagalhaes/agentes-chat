@@ -3044,10 +3044,15 @@ export interface Proposal {
   /** The agent whose review applied it or left it out (ADR 0219); null when a person did. */
   decidedByAgent: { agentId: string; name: string } | null;
   /**
-   * The review's line, in the language of the text it changes: why it was applied or left out; null when a person
-   * decided.
+   * The review's line: why it was applied or left out, in `reviewLocale`; null when a person decided. People read it
+   * through `reviewWords`, never as it is.
    */
   review: string | null;
+  /**
+   * The app language the review wrote `review` in for people (ADR 0219). Null or absent (an older row, an older
+   * server): written for the agent, in English or in the language of the text it changed.
+   */
+  reviewLocale?: string | null;
   /** Decided by the review, not a person (`decidedByAgent` is null for a workspace-wide lesson). */
   reviewed: boolean;
   /** Applied, and the viewer may put it back (`proposals.undo`). */

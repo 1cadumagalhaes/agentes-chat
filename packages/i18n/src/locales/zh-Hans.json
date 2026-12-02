@@ -6936,6 +6936,15 @@
     "leftOutBy": "{{name}} 决定不应用",
     "leftOutBy_female": "{{name}} 决定不应用",
     "leftOut": "未应用",
+    "reviewLine": {
+      "noReview": "未应用：这里没有能审核它的 AI 账号。请在 设置 › AI 和用量 中用 API 密钥添加一个，或自己进行这项更改。",
+      "noAnswer": "审核没有就此给出答复。",
+      "leftOut": "审核认为现在没有理由应用它。",
+      "ruleRefused": "它要添加的规则被内容检查拒绝了。",
+      "noRule": "这条经验没有形成适合当前指令的规则。",
+      "nobodyMay": "工作区里没有人可以做这项更改。",
+      "notApplied": "无法按提议的方式应用。"
+    },
     "undoneBy": "已由 {{name}} 撤销",
     "undoneByYou": "已由你撤销",
     "undo": "撤销",

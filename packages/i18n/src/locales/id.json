@@ -6921,6 +6921,15 @@
     "leftOutBy": "Tidak diterapkan oleh {{name}}",
     "leftOutBy_female": "Tidak diterapkan oleh {{name}}",
     "leftOut": "Tidak diterapkan",
+    "reviewLine": {
+      "noReview": "Tidak diterapkan: tidak ada akun AI di sini yang bisa meninjaunya. Tambahkan satu dengan kunci API di Pengaturan › AI dan pemakaian, atau lakukan perubahannya sendiri.",
+      "noAnswer": "Peninjauan tidak memberi jawaban soal ini.",
+      "leftOut": "Peninjauan tidak melihat alasan untuk menerapkannya sekarang.",
+      "ruleRefused": "Aturan yang akan ditambahkannya ditolak oleh pemeriksaan konten.",
+      "noRule": "Pelajaran ini tidak menghasilkan aturan yang cocok dengan instruksi saat ini.",
+      "nobodyMay": "Tidak ada orang di ruang kerja yang boleh membuat perubahan ini.",
+      "notApplied": "Tidak bisa diterapkan seperti yang diusulkan."
+    },
     "undoneBy": "Diurungkan oleh {{name}}",
     "undoneByYou": "Diurungkan olehmu",
     "undo": "Urungkan",

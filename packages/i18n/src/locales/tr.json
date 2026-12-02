@@ -7153,6 +7153,15 @@
     "leftOutBy": "{{name}} uygulamadı",
     "leftOutBy_female": "{{name}} uygulamadı",
     "leftOut": "Uygulanmadı",
+    "reviewLine": {
+      "noReview": "Uygulanmadı: buradaki hiçbir yapay zeka hesabı bunu inceleyemedi. Ayarlar › Yapay zeka ve kullanım bölümünde API anahtarıyla bir hesap ekleyin ya da değişikliği kendiniz yapın.",
+      "noAnswer": "İnceleme bu konuda yanıt vermedi.",
+      "leftOut": "İnceleme bunu şimdi uygulamak için bir neden görmedi.",
+      "ruleRefused": "Ekleyeceği kural içerik denetimleri tarafından reddedildi.",
+      "noRule": "Bu dersten mevcut talimatlara uyan bir kural çıkmadı.",
+      "nobodyMay": "Çalışma alanında bu değişikliği yapabilecek kimse yok.",
+      "notApplied": "Önerildiği şekilde uygulanamadı."
+    },
     "undoneBy": "{{name}} tarafından geri alındı",
     "undoneByYou": "Sizin tarafınızdan geri alındı",
     "undo": "Geri al",

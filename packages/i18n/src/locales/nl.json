@@ -7233,6 +7233,15 @@
     "leftOutBy": "Niet toegepast door {{name}}",
     "leftOutBy_female": "Niet toegepast door {{name}}",
     "leftOut": "Niet toegepast",
+    "reviewLine": {
+      "noReview": "Niet toegepast: geen enkel AI-account hier kon het beoordelen. Voeg er een toe met een API-sleutel in Instellingen › AI en gebruik, of voer de wijziging zelf door.",
+      "noAnswer": "De beoordeling gaf hierover geen antwoord.",
+      "leftOut": "De beoordeling zag geen reden om het nu toe te passen.",
+      "ruleRefused": "De regel die het zou toevoegen, werd door de inhoudscontroles geweigerd.",
+      "noRule": "De les leverde geen regel op die bij de huidige instructies past.",
+      "nobodyMay": "Niemand in de werkruimte mag deze wijziging doorvoeren.",
+      "notApplied": "Het kon niet worden toegepast zoals voorgesteld."
+    },
     "undoneBy": "Door {{name}} ongedaan gemaakt",
     "undoneByYou": "Door jou ongedaan gemaakt",
     "undo": "Ongedaan maken",

@@ -7481,6 +7481,15 @@
     "leftOutBy": "Scartato da {{name}}",
     "leftOutBy_female": "Scartato da {{name}}",
     "leftOut": "Scartato",
+    "reviewLine": {
+      "noReview": "Non applicato: nessun account IA qui ha potuto valutarlo. Aggiungine uno con una chiave API in Impostazioni › IA e consumi, oppure fai la modifica tu.",
+      "noAnswer": "La valutazione non ha dato una risposta su questo.",
+      "leftOut": "La valutazione non ha visto motivi per applicarlo ora.",
+      "ruleRefused": "La regola che aggiungerebbe è stata rifiutata dai controlli sui contenuti.",
+      "noRule": "La lezione non è diventata una regola adatta alle istruzioni attuali.",
+      "nobodyMay": "Nessuno nello spazio di lavoro può fare questa modifica.",
+      "notApplied": "Non è stato possibile applicarlo come proposto."
+    },
     "undoneBy": "Annullato da {{name}}",
     "undoneByYou": "Annullato da te",
     "undo": "Annulla",

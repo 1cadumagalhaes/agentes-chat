@@ -7475,6 +7475,15 @@
     "leftOutBy": "Écarté par {{name}}",
     "leftOutBy_female": "Écarté par {{name}}",
     "leftOut": "Écarté",
+    "reviewLine": {
+      "noReview": "Non appliqué : aucun compte d'IA ici n'a pu l'examiner. Ajoutez-en un avec une clé d'API dans Paramètres › IA et utilisation, ou faites le changement vous-même.",
+      "noAnswer": "L'examen n'a donné aucune réponse à ce sujet.",
+      "leftOut": "L'examen n'a vu aucune raison de l'appliquer maintenant.",
+      "ruleRefused": "La règle qu'il ajouterait a été refusée par les vérifications de contenu.",
+      "noRule": "La leçon n'a pas donné de règle qui s'accorde avec les instructions actuelles.",
+      "nobodyMay": "Personne dans l'espace de travail ne peut faire ce changement.",
+      "notApplied": "Impossible de l'appliquer tel qu'il a été proposé."
+    },
     "undoneBy": "Annulé par {{name}}",
     "undoneByYou": "Annulé par vous",
     "undo": "Annuler",

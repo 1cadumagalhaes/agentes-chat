@@ -17726,6 +17726,27 @@
   "proposals.leftOut": {
     "value": "Left out"
   },
+  "proposals.reviewLine.noReview": {
+    "value": "Not applied: no AI account here could review it. Add one with an API key in Settings › AI and usage, or make the change yourself."
+  },
+  "proposals.reviewLine.noAnswer": {
+    "value": "The review gave no answer about it."
+  },
+  "proposals.reviewLine.leftOut": {
+    "value": "The review saw no reason to apply it now."
+  },
+  "proposals.reviewLine.ruleRefused": {
+    "value": "The rule it would add was refused by the content checks."
+  },
+  "proposals.reviewLine.noRule": {
+    "value": "The lesson didn't make a rule that fits the current instructions."
+  },
+  "proposals.reviewLine.nobodyMay": {
+    "value": "Nobody in the workspace may make this change."
+  },
+  "proposals.reviewLine.notApplied": {
+    "value": "It couldn't be applied as proposed."
+  },
   "proposals.undoneBy": {
     "value": "Undone by {{name}}"
   },

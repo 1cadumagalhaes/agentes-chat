@@ -7750,6 +7750,16 @@ export const ptBR = {
     leftOutBy: "Não aplicado pelo {{name}}",
     leftOutBy_female: "Não aplicado pela {{name}}",
     leftOut: "Não aplicado",
+    reviewLine: {
+      noReview:
+        "Não aplicado: nenhuma conta de IA daqui pôde revisar. Adicione uma com chave de API em Configurações\u00a0›\u00a0IA e uso, ou faça a mudança por conta própria.",
+      noAnswer: "A revisão não respondeu sobre isso.",
+      leftOut: "A revisão não viu motivo para aplicar agora.",
+      ruleRefused: "A regra que isso adicionaria foi recusada pelas verificações de conteúdo.",
+      noRule: "A lição não virou uma regra que caiba nas instruções atuais.",
+      nobodyMay: "Ninguém no workspace pode fazer essa mudança.",
+      notApplied: "Não deu para aplicar como foi proposto.",
+    },
     undoneBy: "Desfeito por {{name}}",
     undoneByYou: "Desfeito por você",
     undo: "Desfazer",

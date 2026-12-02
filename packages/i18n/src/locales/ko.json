@@ -6894,6 +6894,15 @@
     "leftOutBy": "{{name}}이(가) 적용하지 않음",
     "leftOutBy_female": "{{name}}이(가) 적용하지 않음",
     "leftOut": "적용 안 됨",
+    "reviewLine": {
+      "noReview": "적용 안 됨: 여기에는 이 변경을 검토할 수 있는 AI 계정이 없어요. 설정 › AI와 사용량에서 API 키로 계정을 추가하거나 직접 변경하세요.",
+      "noAnswer": "검토에서 이에 대한 답이 없었어요.",
+      "leftOut": "검토 결과 지금 적용할 이유가 없었어요.",
+      "ruleRefused": "추가될 규칙이 콘텐츠 검사에서 거부됐어요.",
+      "noRule": "이 교훈으로는 현재 지침에 맞는 규칙을 만들지 못했어요.",
+      "nobodyMay": "워크스페이스에 이 변경을 할 수 있는 사람이 없어요.",
+      "notApplied": "제안된 대로 적용할 수 없었어요."
+    },
     "undoneBy": "{{name}}님이 되돌림",
     "undoneByYou": "내가 되돌림",
     "undo": "되돌리기",
