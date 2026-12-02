@@ -2,9 +2,11 @@ import type { BlobStoreResolver } from "@agenteschat/adapters";
 import { and, asc, type Database, eq, inArray, schema } from "@agenteschat/db";
 import { serverText } from "@agenteschat/i18n";
 import { type AppLocale, appLocale, localeInfo } from "@agenteschat/i18n/locale";
+import { modelInfo } from "@agenteschat/providers";
 import type { AgentDeletionDeps } from "../agent-deletion";
 import { getAgent } from "../agents";
 import { agentKeeperIds } from "../audience";
+import { UUID } from "../authority";
 import { sha256 } from "../crypto";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../errors";
 import { cutText, cutTextEnd } from "../format";
@@ -263,8 +265,11 @@ export interface SettingNames {
   agent: (id: unknown) => string | undefined;
 }
 
-/** The names `settingWords` needs for the settings lines among `rows`, read at once. */
-async function settingNames(db: Database, rows: Proposal[]): Promise<SettingNames> {
+/**
+ * The names `settingWords` needs for the settings lines among `rows`, read at once in the workspace (`orgId`). A value
+ * that is no id of the kind is left unnamed: never a query that refuses it.
+ */
+async function settingNames(db: Database, orgId: string, rows: Proposal[]): Promise<SettingNames> {
   const lines = rows.flatMap((r) => (r.target === "agent_settings" ? (r.settings ?? []) : []));
   const ids = (field: SettingLine["field"]) =>
     [
@@ -272,22 +277,22 @@ async function settingNames(db: Database, rows: Proposal[]): Promise<SettingName
         lines.filter((l) => l.field === field).flatMap((l) => [l.from, l.to].filter((v) => typeof v === "string")),
       ),
     ] as string[];
-  const channelIds = [...new Set(lines.flatMap((l) => (l.channelId ? [l.channelId] : [])))];
+  const channelIds = [...new Set(lines.flatMap((l) => (l.channelId && UUID.test(l.channelId) ? [l.channelId] : [])))];
+  const owners = ids("owner");
+  const leads = ids("reports_to").filter((id) => UUID.test(id));
   const [rooms, people, team] = await Promise.all([
     channelIds.length
-      ? db.select({ id: channels.id, name: channels.name }).from(channels).where(inArray(channels.id, channelIds))
-      : [],
-    ids("owner").length
       ? db
-          .select({ id: users.id, name: users.name })
-          .from(users)
-          .where(inArray(users.id, ids("owner")))
+          .select({ id: channels.id, name: channels.name })
+          .from(channels)
+          .where(and(eq(channels.orgId, orgId), inArray(channels.id, channelIds)))
       : [],
-    ids("reports_to").length
+    owners.length ? db.select({ id: users.id, name: users.name }).from(users).where(inArray(users.id, owners)) : [],
+    leads.length
       ? db
           .select({ id: agents.id, name: agents.name })
           .from(agents)
-          .where(inArray(agents.id, ids("reports_to")))
+          .where(and(eq(agents.orgId, orgId), inArray(agents.id, leads)))
       : [],
   ]);
   const by = (list: { id: string; name: string }[]) => new Map(list.map((r) => [r.id, r.name]));
@@ -325,8 +330,11 @@ export function settingWords(l: SettingLine, n: SettingNames): string {
         typeof v === "number" ? `$${Math.round((v / NANO_PER_USD) * 100) / 100} a month` : "the workspace's default";
       return `Monthly budget: ${usd(l.from)} → ${usd(l.to)}${l.pausesNow ? " (at or below what it spent this month: it stops at once)" : ""}`;
     }
-    case "model":
-      return `Model: ${text(side(l.from, "from"), "the default")} → ${text(side(l.to, "to"), "the default")}`;
+    case "model": {
+      // By its name ("Claude Haiku 5.5"), which the review may repeat to people, rather than its id.
+      const model = (v: unknown) => (typeof v === "string" && v ? (modelInfo(v)?.label ?? v) : "the default");
+      return `Model: ${model(side(l.from, "from"))} → ${model(side(l.to, "to"))}`;
+    }
     case "effort":
       return `How hard it thinks: ${text(l.from, "the default")} → ${text(l.to, "the default")}`;
     case "ai_account": {
@@ -491,7 +499,7 @@ export async function settleProposals(
   // Each line in the language of who reads it (the person who asked, else who looks after the agent), whoever wrote it.
   const languages = await Promise.all(rows.map((p) => reviewLanguage(db, p)));
   const languageOf = (p: Proposal) => languages[rows.indexOf(p)] ?? "en";
-  const names = await settingNames(db, rows);
+  const names = await settingNames(db, input.orgId, rows);
 
   // What can't apply without a review: a lesson, an agent's own settings (a person's to weigh, ADR 0139), what came
   // after outside content or from someone who can't make it.

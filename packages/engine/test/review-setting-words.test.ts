@@ -39,6 +39,11 @@ test("every setting reads in words: a channel, a person and an agent by their na
     "Its seat in #vendas: in it, answering only when mentioned → in it, answering without being mentioned",
     "Monthly budget: $20 a month → the workspace's default",
   ]);
+  // A model by its name; one the catalog doesn't know, as it is.
+  expect(words).toContain("Model: big-1 → mid-1");
+  expect(settingWords({ field: "model", from: "claude-sonnet-5-5", to: "claude-haiku-5-5" }, names)).toBe(
+    "Model: Claude Sonnet 5.5 → Claude Haiku 5.5",
+  );
   expect(words).toContain("Who is responsible for it: nobody → Ana");
   expect(words).toContain("Who it reports to: nobody → Theo");
   expect(words).toContain('The skill "deploy": turn on');
