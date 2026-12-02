@@ -251,6 +251,8 @@ fn build(app: &AppHandle, page: Option<Url>) -> Result<(), String> {
     let on_load = app.clone();
     let on_title = app.clone();
     let saved = crate::window_state::load(app);
+    let size = (saved.width.unwrap_or(1240.0), saved.height.unwrap_or(800.0));
+    let place = crate::window_state::restore(app, &saved, size.0, size.1);
     let version = app.package_info().version.to_string();
     // The popover is made at start, so it already knows the system's appearance.
     let theme = app
@@ -261,7 +263,7 @@ fn build(app: &AppHandle, page: Option<Url>) -> Result<(), String> {
         .title("agentes.chat")
         .min_inner_size(960.0, 600.0)
         // As the person left it (window_state.rs), on a screen that is still there.
-        .inner_size(saved.width.unwrap_or(1240.0), saved.height.unwrap_or(800.0))
+        .inner_size(place.map_or(size.0, |p| p.width), place.map_or(size.1, |p| p.height))
         .prevent_overflow()
         // Two web views share the window (the site and the cover): each follows its size.
         .auto_resize()
@@ -362,9 +364,9 @@ fn build(app: &AppHandle, page: Option<Url>) -> Result<(), String> {
             }
             _ => true,
         });
-    let builder = match (saved.x, saved.y) {
-        (Some(x), Some(y)) => builder.position(x, y),
-        _ => builder.center(),
+    let builder = match place {
+        Some(p) => builder.position(p.x, p.y),
+        None => builder.center(),
     };
     #[cfg(target_os = "windows")]
     let builder = builder.zoom_hotkeys_enabled(true);
