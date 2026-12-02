@@ -6,10 +6,10 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import {
   LOCAL_MCP_LIMITS,
-  LOCAL_MCP_NAME,
   LOCAL_MCP_VAR,
   type LocalMcpServerInfo,
   type LocalMcpTurn,
+  localMcpNameOk,
 } from "@agenteschat/adapters/machine-protocol";
 import { parseSecretBox, redactSecrets } from "@agenteschat/adapters/secret-box";
 import { readSmallJson } from "./json-file";
@@ -48,8 +48,7 @@ export function localMcpDefs(configDir = ownClaudeConfigDir()): Map<string, Loca
   const servers = config?.mcpServers;
   if (!servers || typeof servers !== "object" || Array.isArray(servers)) return out;
   for (const [name, def] of Object.entries(servers as Record<string, unknown>)) {
-    if (!LOCAL_MCP_NAME.test(name) || !def || typeof def !== "object" || Array.isArray(def)) continue;
-    if (name === "agentes") continue;
+    if (!localMcpNameOk(name) || !def || typeof def !== "object" || Array.isArray(def)) continue;
     out.set(name, def as LocalMcpDef);
     if (out.size >= LOCAL_MCP_LIMITS.servers) break;
   }
@@ -68,18 +67,12 @@ const values = (v: unknown): [string, string][] =>
     : [];
 
 /**
- * What a server waits for: each `${VAR}` its config names, and each env variable it leaves empty. Names only, never a
- * value: a Vault key of that name can fill it.
+ * What a server waits for: each `${VAR}` its env, URL or headers name, and each env variable it leaves empty. Names
+ * only, never a value: a Vault key of that name can fill it. Not its command or arguments: a key never goes there.
  */
 export function needsOf(def: LocalMcpDef): string[] {
   const out = new Set<string>();
-  const texts = [
-    ...strings(def.command),
-    ...strings(def.args),
-    ...strings(def.url),
-    ...values(def.env).map(([, v]) => v),
-    ...values(def.headers).map(([, v]) => v),
-  ];
+  const texts = [...strings(def.url), ...values(def.env).map(([, v]) => v), ...values(def.headers).map(([, v]) => v)];
   for (const t of texts) for (const m of t.matchAll(VAR_REF)) if (m[1]) out.add(m[1]);
   for (const [k, v] of values(def.env)) if (v === "" && LOCAL_MCP_VAR.test(k)) out.add(k);
   return [...out].slice(0, LOCAL_MCP_LIMITS.needs);
@@ -174,7 +167,7 @@ export function localMcpEntries(
   const spawns = new Map<string, LocalSpawn>();
   for (const s of turn.servers ?? []) {
     const def = defs.get(s.name);
-    if (!def || !LOCAL_MCP_NAME.test(s.name) || s.name === "agentes") continue;
+    if (!def || !localMcpNameOk(s.name)) continue;
     if (!s.keys?.length) {
       entries[s.name] = def;
       continue;
@@ -184,9 +177,10 @@ export function localMcpEntries(
     const vars = { ...process.env, ...opened };
     const env: Record<string, string> = {};
     for (const [k, v] of values(def.env)) env[k] = expand(v, vars);
+    // The command line from the computer's own env only: any local user can read a process's arguments (`ps`).
     spawns.set(s.name, {
-      command: expand(def.command, vars),
-      args: strings(def.args).map((a) => expand(a, vars)),
+      command: expand(def.command, process.env),
+      args: strings(def.args).map((a) => expand(a, process.env)),
       env: { ...env, ...opened },
       secrets: Object.entries(opened).map(([name, value]) => ({ name, value })),
     });

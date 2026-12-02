@@ -2745,7 +2745,8 @@ export class BrainManager {
         secrets: withSignIn(ctx.secrets, signIn),
       };
     }
-    if (!chat && req.localMcp?.keyId) {
+    // Only a `work` turn loads the servers (`runTurn`): a `plan` turn's boxes stay shut.
+    if ((req.permissions?.mode ?? "work") === "work" && req.localMcp?.keyId) {
       ctx = { ...ctx, localKeys: await openLocalKeys(runnerVault, ctx.agent.id, req.localMcp) };
     }
     return { session, cwd, ctx };

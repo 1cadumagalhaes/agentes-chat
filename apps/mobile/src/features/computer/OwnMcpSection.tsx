@@ -124,6 +124,17 @@ export function OwnMcpSection({ agent }: { agent: Agent }) {
                 }
               />,
             );
+          } else if (value.canAdd && value.vaultKeys?.length === 0 && server.keys.length === 0) {
+            rows.push(
+              <GroupedRow
+                key={`${server.name}:none`}
+                depth={1}
+                faint
+                label={keysTitle}
+                sub={t("agentPage.computer.ownMcp.keys.none", { name: agent.name })}
+                subLines={3}
+              />,
+            );
           } else if (value.canAdd && value.vaultKeys === null) {
             rows.push(
               <GroupedRow

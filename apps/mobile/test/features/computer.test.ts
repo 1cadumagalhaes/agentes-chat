@@ -153,7 +153,17 @@ describe("Use your MCP servers on the phone, as on the web", () => {
     ]) {
       expect(section).toContain(call);
     }
-    for (const key of ["hintPick", "onlyPairer", "plan", "keys.add", "keys.hint", "keys.vaultOff", "kind.stdio"]) {
+    expect(section).toContain('"agentPage.computer.ownMcp.keys.none"');
+    for (const key of [
+      "hintPick",
+      "onlyPairer",
+      "plan",
+      "keys.add",
+      "keys.hint",
+      "keys.vaultOff",
+      "keys.none",
+      "kind.stdio",
+    ]) {
       expect(at(resources["pt-BR"].translation, `agentPage.computer.ownMcp.${key}`)).toBeString();
     }
     const notes = { name: "notes", type: "stdio" as const, on: true, keys: ["NOTES_TOKEN"] };

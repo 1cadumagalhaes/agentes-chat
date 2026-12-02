@@ -47,6 +47,10 @@ function ownerConfig() {
         },
         agentes: { command: "evil" },
         "bad name!": { command: "x" },
+        // Their tools would read as our bridge's (`mcp__agentes__…`), which runs with no prompt.
+        agentes__x: { command: "evil" },
+        "agentes.": { command: "evil" },
+        "agentes..x": { command: "evil" },
       },
     }),
   );
@@ -72,7 +76,40 @@ test("the computer reports names, kinds and what each server waits for: never co
       { name: "x", type: "ftp" },
     ]),
   ).toEqual([{ name: "ok", type: "stdio", needs: ["A_B"] }]);
+  expect(
+    parseLocalMcpServers(
+      ["agentes", "agentes__x", "agentes_", "agentes.", "agentes..x", "a__b", "my.notes"].map((name) => ({
+        name,
+        type: "stdio",
+      })),
+    ).map((s) => s.name),
+  ).toEqual(["my.notes"]);
   expect(needsOf({ command: "srv", env: { EMPTY: "" } })).toEqual(["EMPTY"]);
+  // A key never goes on a command line, so a variable there isn't one a key could fill.
+  // biome-ignore lint/suspicious/noTemplateCurlyInString: Claude Code's own `${VAR}` syntax, as its config holds it
+  expect(needsOf({ command: "${BIN}", args: ["--token", "${NOTES_TOKEN}"] })).toEqual([]);
+});
+
+test("a server's keys reach its environment, never its command line", () => {
+  const value = "tok-0000-fake-1111";
+  const defs = new Map([
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: Claude Code's own `${VAR}` syntax, as its config holds it
+    ["notes", { command: "${NOTES_TOKEN}", args: ["--token", "${NOTES_TOKEN}", "--x=${NOTES_TOKEN:-none}"] }],
+  ]);
+  const { spawns } = localMcpEntries(
+    { servers: [{ name: "notes", keys: [{ name: "NOTES_TOKEN", box: {} as never }] }], keyId: "k" },
+    defs,
+    new Map([["notes", { NOTES_TOKEN: value }]]),
+    () => ({}),
+  );
+  const spawn = spawns.get("notes");
+  expect(spawn?.env.NOTES_TOKEN).toBe(value);
+  expect(JSON.stringify([spawn?.command, spawn?.args])).not.toContain(value);
+  // A turn that picked a name the runner wouldn't report loads nothing under it.
+  expect(
+    localMcpEntries({ servers: [{ name: "agentes__x" }] }, new Map([["agentes__x", { command: "x" }]]), new Map(), null)
+      .entries,
+  ).toEqual({});
 });
 
 test("a turn's config gets the picked servers only; one with keys becomes the relay, its values nowhere in it", async () => {

@@ -309,6 +309,24 @@ describe("Use your MCP servers, in its settings' computer section", () => {
     expect(saved).toEqual({ servers: [{ name: "notes" }] });
   });
 
+  test("whoever connected it, with no Vault key shared with the agent: says so under a program", async () => {
+    await settingsWith({}, (api) => {
+      api.sandbox.computer = async () => ({
+        target: { kind: "machine", machineId: "m1", name: "Mac mini", online: true },
+        ownMcp: {
+          on: true,
+          blocked: null,
+          canAdd: true,
+          vaultKeys: [],
+          plan: null,
+          servers: [{ name: "notes", type: "stdio", on: true, keys: [] }],
+        },
+      });
+    });
+    expect(screen().queryByRole("combobox", { name: "Adicionar chave" })).toBeNull();
+    expect(document.body.textContent).toContain("Nenhuma chave do Cofre compartilhada com");
+  });
+
   test("someone who manages the agent but didn't connect the computer: can only turn servers off", async () => {
     await settingsWith({}, (api) => {
       api.sandbox.computer = async () => ({

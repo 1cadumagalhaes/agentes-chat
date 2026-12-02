@@ -548,9 +548,10 @@ export function createClaudeCodeBrain(deps: ClaudeCodeBrainDeps): Brain {
         // Locked down as its turn is (ADR 0137 §4), the same launch, so the turn takes this process. Every runner that
         // warms (`BRAIN_WARM_PROTOCOL`) locks the CLI down.
         const chat = permissions?.mode === "chat";
-        const own: Pick<BrainTurnRequest, "personalMcp" | "localMcp"> | null = chat
-          ? {}
-          : ((await deps.ownMcp?.(turn, agent, true)) ?? (deps.ownMcp ? null : {}));
+        const own: Pick<BrainTurnRequest, "personalMcp" | "localMcp"> | null =
+          (permissions?.mode ?? "work") !== "work"
+            ? {}
+            : ((await deps.ownMcp?.(turn, agent, true)) ?? (deps.ownMcp ? null : {}));
         if (!own) return false;
         const reply = await deps.hub.call<"brain.warm">(
           session.machineId,
@@ -630,11 +631,13 @@ export function createClaudeCodeBrain(deps: ClaudeCodeBrainDeps): Brain {
         }
         const prepared = chat ? null : (turn.code ?? deps.prepare?.(turn, io.signal))?.catch(() => null);
         const code = prepared ? await inPhase(io, "code", prepared) : null;
-        // The right hand's locked turn loads none of the owner's servers (ADR 0137 §4). After `prepare`: a Vault key
-        // sealed here opens on the computer within two minutes.
-        const own: Pick<BrainTurnRequest, "personalMcp" | "localMcp"> = chat
-          ? {}
-          : ((await deps.ownMcp?.(turn, agent, false, io.signal).catch(() => ({}))) ?? {});
+        // Only a `work` turn loads the owner's servers: the right hand's locked turn (ADR 0137 §4) and a `plan` turn
+        // load none, so no Vault key is released for them. After `prepare`: a Vault key sealed here opens on the
+        // computer within two minutes.
+        const own: Pick<BrainTurnRequest, "personalMcp" | "localMcp"> =
+          (permissions?.mode ?? "work") !== "work"
+            ? {}
+            : ((await deps.ownMcp?.(turn, agent, false, io.signal).catch(() => ({}))) ?? {});
         // A runner that takes the conversation apart reads it at the start of the session: the system text stays the
         // agent's, the same in each of its conversations (and its cached prefix with it).
         const apart = (status?.protocol ?? 0) >= CONVERSATION_PROTOCOL;

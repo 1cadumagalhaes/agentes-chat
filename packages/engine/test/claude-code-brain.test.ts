@@ -914,11 +914,11 @@ test("brain.warm: a locked-down turn (the right hand's) warms with its turn's ow
   expect(launch(warm)).toMatchObject({ permissions: { mode: "chat" }, personalMcp: false, codeSession: undefined });
 });
 
-test("the owner's picked MCP servers ride on a work turn and its warm start, never on a locked one", async () => {
+test("the owner's picked MCP servers ride on a work turn and its warm start, never on a locked or plan one", async () => {
   const pubsub = createMemoryPubSub();
   const box = { v: 1, epk: "e", iv: "i", ct: "c" } as never;
   const asked: boolean[] = [];
-  const run = async (mode: "work" | "chat", keyed: boolean) => {
+  const run = async (mode: "work" | "chat" | "plan", keyed: boolean) => {
     const { hub, calls } = fakeHub(pubsub, { status: status({ protocol: BRAIN_WARM_PROTOCOL }) });
     const brain = createClaudeCodeBrain({
       hub,
@@ -952,4 +952,9 @@ test("the owner's picked MCP servers ride on a work turn and its warm start, nev
   const locked = await run("chat", false);
   expect(asked).toEqual([]);
   expect(locked.every((r) => r.localMcp === undefined && r.personalMcp === false)).toBe(true);
+  // A plan turn loads none of them either, so no Vault key is released (or recorded as used) for it.
+  const plan = await run("plan", true);
+  expect(asked).toEqual([]);
+  expect(plan.map((r) => r.op)).toContain("brain.turn");
+  expect(plan.every((r) => r.localMcp === undefined && r.personalMcp === false)).toBe(true);
 });

@@ -278,6 +278,7 @@ function OwnMcpServers({ agent, machine, value }: { agent: Agent; machine: strin
                 keys={server.keys}
                 choices={choices}
                 vaultOff={value.vaultKeys === null && value.canAdd === true}
+                noneShared={value.canAdd === true && value.vaultKeys?.length === 0}
                 pending={set.isPending}
                 onChange={(keys) => save(server.name, { keys })}
               />
@@ -295,6 +296,7 @@ function OwnMcpKeys({
   keys,
   choices,
   vaultOff,
+  noneShared,
   pending,
   onChange,
 }: {
@@ -302,13 +304,15 @@ function OwnMcpKeys({
   keys: string[];
   choices: string[];
   vaultOff: boolean;
+  /** The viewer adds keys, and none is shared with the agent. */
+  noneShared: boolean;
   pending: boolean;
   onChange: (keys: string[]) => void;
 }) {
   const { t } = useTranslation();
   const title = t("agentPage.computer.ownMcp.keys.title");
   const options: SelectOption[] = choices.map((k) => ({ value: k, label: k }));
-  if (keys.length === 0 && options.length === 0 && !vaultOff) return null;
+  if (keys.length === 0 && options.length === 0 && !vaultOff && !noneShared) return null;
   return (
     <SettingRow
       title={title}
@@ -338,7 +342,7 @@ function OwnMcpKeys({
           onValueChange={(k) => onChange([...keys, k])}
         />
       )}
-      {keys.length === 0 && options.length === 0 && !vaultOff && (
+      {keys.length === 0 && noneShared && (
         <span className="small muted">{t("agentPage.computer.ownMcp.keys.none", { name: agent.name })}</span>
       )}
     </SettingRow>
