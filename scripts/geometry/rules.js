@@ -895,15 +895,17 @@
     },
     /**
      * A side pane (`.thread-panel`: a thread, search, an agent's page, a task's conversation, Auditoria's details) on a
-     * desktop window floats 10px in from the window's top, right and bottom, never touching its left, over a scrim
-     * (the element right before it) that covers the whole window, the sidebar included. Phones take the whole screen.
+     * desktop window floats 8px in from the window's top (the sheet's top line), right and bottom, never touching its
+     * left, over a scrim (the element right before it) that covers the whole window, the sidebar included. Phones take
+     * the whole screen.
      */
     floating(out) {
       if (innerWidth < DESKTOP_MIN) return;
-      const GAP = 10;
+      const GAP = 8;
       // An inline position is a test's own stand-in for a narrow window, not the app's layout. A live file's docked
       // conversation is a column of the work area beside the file's page, with no scrim, never over it (ADR 0199).
-      for (const pane of document.querySelectorAll(".thread-panel:not([style], .lf-talk)")) {
+      // A live file opened from a channel (.lf-side) is the same kind of docked card beside the channel.
+      for (const pane of document.querySelectorAll(".thread-panel:not([style], .lf-talk, .lf-side)")) {
         if (!seen(pane)) continue;
         const a = pane.getBoundingClientRect();
         const gaps = { Top: a.top - GAP, Right: innerWidth - a.right - GAP, Bottom: innerHeight - a.bottom - GAP };

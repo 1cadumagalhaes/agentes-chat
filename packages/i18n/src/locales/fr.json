@@ -2550,9 +2550,9 @@
     "createdOn": "Créé le {{date}}",
     "newWorkspace": "Nouvel espace de travail",
     "addWorkspace": "Ajouter un espace de travail",
-    "addWorkspaceHint": "Rejoindre un workspace existant, en créer un ou utiliser le serveur de votre équipe",
-    "addAccount": "Ajouter un compte",
-    "addAccountHint": "Connectez-vous à un autre compte sans quitter celui-ci",
+    "addWorkspaceHint": "Rejoindre un autre espace de travail, en créer un ou se connecter à un serveur par son adresse",
+    "addAccount": "Ajouter un autre compte",
+    "addAccountHint": "La connexion d'une autre personne sur {{host}}, à côté de la vôtre",
     "yourServer": "Votre serveur",
     "serverHere": "L’agentes.chat de ce {{device}}",
     "serverStopped": "arrêté",
@@ -4539,6 +4539,30 @@
     "planOpen": "Les conversations avec {{name}} utiliseront le forfait {{plan}} de {{owner}} et ses limites. {{owner}} recevra un e-mail pour le prévenir.",
     "plansTitle": "Utiliser les forfaits de {{owners}} ?"
   },
+  "talkAsk": {
+    "locked": "{{name}} ne vous répond pas encore.",
+    "ask": "Demander à parler",
+    "sent": "Demande envoyée à {{person}}. {{name}} répondra ici si c’est autorisé.",
+    "sentTeam": "Demande envoyée à qui s’occupe de {{name}}. {{name}} répondra ici si c’est autorisé.",
+    "denied": "{{name}} ne répondra pas à ce message.",
+    "composer": "{{name}} ne vous répond pas encore. Après l’envoi, vous pourrez demander à parler.",
+    "requestTitle": "{{person}} veut parler à {{name}}",
+    "requestSub": "Pas encore dans « Qui peut parler ».",
+    "once": "Répondre cette fois",
+    "always": "Toujours autoriser",
+    "notNow": "Pas maintenant",
+    "onlyYou": "Seuls ceux qui s’occupent de {{name}} voient ceci",
+    "errors": {
+      "decided": "Quelqu’un a déjà répondu à cette demande.",
+      "notDecider": "Seuls ceux qui s’occupent de cet agent décident.",
+      "nobody": "Personne ne s’occupe de cet agent pour l’instant. Demandez à un admin.",
+      "notAudience": "Vos rôles ou ce canal vous empêchent d’appeler des agents. Un admin peut changer cela.",
+      "keptOut": "Les rôles de cette personne ou ce canal l’empêchent maintenant d’appeler des agents. Un admin peut changer cela.",
+      "talks": "Cet agent vous répond déjà.",
+      "notAdded": "Ajoutez d’abord la personne dans « Qui peut parler ».",
+      "notHere": "Cet agent n’est pas dans cette conversation. Ajoutez-le d’abord au canal."
+    }
+  },
   "teamChecks": {
     "group": "Ce que l'agent n'a pas refait",
     "teammate": "Pas refait : <b>{{who}}</b> l'a déjà fait avec {{target}} {{when}}",
@@ -6105,6 +6129,7 @@
       "rightHandDecided": "Demandes approuvées pour vous par <b>{{name}}</b> aujourd'hui : {{count}}",
       "rightHandPaused": "<b>{{name}}</b> n'approuve plus pour vous : vous avez annulé 3 de ses décisions cette semaine",
       "adminAskChannel": "<b>{{name}}</b> vous demande d'ajouter <b>{{agent}}</b> à #{{label}}",
+      "talkRequest": "<b>{{name}}</b> veut parler à <b>{{agent}}</b>",
       "adminAskCreate": "<b>{{name}}</b> demande à pouvoir créer des agents",
       "adminAskWebhook": "<b>{{name}}</b> vous demande de configurer le webhook {{service}} pour les routines",
       "adminAskVoice": "<b>{{name}}</b> vous demande d'activer les messages vocaux",
@@ -7232,7 +7257,7 @@
           "runner": "Mettez à jour le programme agentes.chat sur {{machine}} pour l'utiliser."
         },
         "empty": "Aucun serveur MCP sur {{machine}} pour l'instant. Ajoutez-en un là-bas avec `claude mcp add --scope user`.",
-        "onlyPairer": "Seule la personne qui a connecté {{machine}} active un serveur ou une clé. Vous pouvez les désactiver.",
+        "onlyPairer": "Seule la personne à qui appartient {{machine}} active un serveur ou une clé. Vous pouvez les désactiver.",
         "plan": "Réfléchit avec {{label}}, le forfait de {{owner}} : ce que lisent ces serveurs va à ce compte.",
         "planOwnerless": "Réfléchit avec {{label}} : ce que lisent ces serveurs va à ce compte.",
         "kind": {
@@ -12562,6 +12587,28 @@
     "createKeywords": "créer nouveau ajouter create new",
     "empty": "Rien pour « {{q}} »."
   },
+  "recents": {
+    "title": "Reprendre là où vous en étiez",
+    "palette": "Où vous étiez",
+    "where": {
+      "channel": "Canal",
+      "dm": "Message direct",
+      "thread": "Fil dans #{{channel}}",
+      "threadDm": "Fil avec {{name}}",
+      "task": "Tâche",
+      "file": "Conversation du fichier",
+      "code": "Code"
+    },
+    "wrote": "Vous avez écrit {{when}}",
+    "read": "Vous avez lu {{when}}",
+    "unread": "Nouveaux messages",
+    "wereAt": {
+      "channel": "Vous étiez dans {{name}}",
+      "dm": "Vous discutiez avec {{name}}",
+      "titled": "Vous étiez dans « {{name}} »"
+    },
+    "open": "Ouvrir"
+  },
   "codeSessions": {
     "beta": {
       "title": "Coding mode est en bêta",
@@ -14749,6 +14796,7 @@
     "noneTitle": "Connectez les applications de votre équipe",
     "noneTitlePersonal": "Connectez vos applications",
     "connectedFilter": "Connectés",
+    "setUpFilter": "À configurer",
     "suggested": "Suggestions pour {{org}}",
     "suggestedPersonal": "Suggestions pour vous",
     "more": "Plus de services",
@@ -18181,8 +18229,8 @@
       "tasksChange": "Tâches simultanées ici : {{max}}. Change-le plus bas.",
       "tasksOwner": "Tâches simultanées ici : {{max}}. La personne qui l'a connecté peut le changer.",
       "tasksUpdate": "Tâches simultanées ici : {{max}}. Mets à jour son app pour le changer d'ici.",
-      "tasksNoMemory": "Pas de place pour une autre tâche pour l'instant : {{gb, number}} Go de mémoire libres. La suivante démarre quand une se termine.",
-      "tasksNoCpu": "Pas de place pour une autre tâche pour l'instant : le processeur est presque saturé. La suivante démarre quand il se calme.",
+      "tasksNoMemory": "Pas de place pour une autre tâche pour l'instant : {{gb, number}} Go de mémoire libres. Une autre peut démarrer dès qu'une tâche en cours se termine ou est annulée.",
+      "tasksNoCpu": "Le processeur est occupé en ce moment, les tâches peuvent donc être plus lentes.",
       "tasksPushing": "Pousser plus fort : {{gb, number}} Go de mémoire libres. Vos propres apps peuvent ralentir.",
       "offline": "Les agents attendent son retour.",
       "offlineSeen": "Vu pour la dernière fois {{time}}. Les agents attendent son retour.",
@@ -21618,7 +21666,11 @@
       "backLabel_female": "Note pour {{name}}",
       "backPlaceholder": "Facultatif : quelque chose que {{name}} devrait savoir ?",
       "backPlaceholder_female": "Facultatif : quelque chose que {{name}} devrait savoir ?",
-      "addNote": "Laisser un mot"
+      "addNote": "Laisser un mot",
+      "typeHint": "Les codes et les mots de passe se saisissent directement dans le champ de la page.",
+      "noteSecret": "Cela ressemble à un code ou à un mot de passe. Une note n'arrive pas dans le champ : saisissez-le directement dedans.",
+      "typeInPage": "Saisir dans la page",
+      "sendAnyway": "Envoyer quand même"
     },
     "now": {
       "ready": "Prêt sur {{computer}}",

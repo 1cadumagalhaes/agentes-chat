@@ -2668,10 +2668,14 @@ export const en = {
     newWorkspace: "New workspace",
     /** The desktop app's window to add one (ADR 0154): in place of New workspace on agentes.chat, after it elsewhere. */
     addWorkspace: "Add workspace",
-    addWorkspaceHint: "Join one you already have, create one, or use your team's server",
-    /** Another account on this server, signed in beside the one open (ADR 0183). */
-    addAccount: "Add account",
-    addAccountHint: "Sign in to another account without leaving this one",
+    /** Another workspace: one that exists, a new one, or one on a server someone runs themselves, by its address. */
+    addWorkspaceHint: "Join another workspace, create one, or sign in to a server by its address",
+    /**
+     * Another account on this server, signed in beside the one open (ADR 0183): another person's sign-in to the same
+     * place, never another workspace. `host`: this server's address (app.agentes.chat, agentes.example.com).
+     */
+    addAccount: "Add another account",
+    addAccountHint: "Someone else's sign-in on {{host}}, next to yours",
     /** Beside a server's name above its workspaces, when it isn't agentes.chat. */
     yourServer: "Your server",
     /** A server's line in "Your workspaces" in the desktop app: the one on this computer, and its state (ADR 0158). */
@@ -4827,6 +4831,36 @@ export const en = {
     /** "Usar em outros agentes" opening the plans of several people: then one `planOpen` line per owner. */
     plansTitle: "Use the plans of {{owners}}?",
   },
+  talkAsk: {
+    /** Under my message, for an agent it named that doesn't answer me (its "Quem pode falar" leaves me out). */
+    locked: "{{name}} doesn't answer you yet.",
+    ask: "Ask to talk",
+    /** After asking: whom it went to (the agent's owner). */
+    sent: "Asked {{person}}. {{name}} answers here if allowed.",
+    /** After asking an agent nobody owns: it went to who manages it. */
+    sentTeam: "Asked who looks after {{name}}. {{name}} answers here if allowed.",
+    denied: "{{name}} won't answer this message.",
+    /** Over the composer, while the draft names an agent that doesn't answer me. */
+    composer: "{{name}} doesn't answer you yet. You can ask to talk after sending.",
+    /** Under the person's message, for whoever looks after the agent. */
+    requestTitle: "{{person}} wants to talk to {{name}}",
+    requestSub: "Not in “Who can talk” yet.",
+    once: "Answer this once",
+    always: "Always allow",
+    notNow: "Not now",
+    onlyYou: "Only who looks after {{name}} sees this",
+    errors: {
+      decided: "Someone already answered this request.",
+      notDecider: "Only who looks after this agent can decide this.",
+      nobody: "Nobody looks after this agent right now. Ask an admin.",
+      notAudience: "Your roles or this channel keep you from calling agents. An admin can change that.",
+      /** To who decides: the person who asked can't call agents here now (`talk_ask.kept_out`). */
+      keptOut: "Their roles or this channel keep them from calling agents now. An admin can change that.",
+      talks: "This agent already answers you.",
+      notAdded: "Add them to “Who can talk” first.",
+      notHere: "This agent isn't in this conversation. Add it to the channel first.",
+    },
+  },
   teamChecks: {
     group: "What the agent didn't repeat",
     teammate: "Didn't repeat: <b>{{who}}</b> already did this with {{target}} {{when}}",
@@ -6467,6 +6501,7 @@ export const en = {
       rightHandPaused: "<b>{{name}}</b> stopped approving for you: you undid 3 of its decisions this week",
       /** "Pedir a um admin" (`admin_ask`): who asked, and what. */
       adminAskChannel: "<b>{{name}}</b> asks you to add <b>{{agent}}</b> to #{{label}}",
+      talkRequest: "<b>{{name}}</b> wants to talk to <b>{{agent}}</b>",
       adminAskCreate: "<b>{{name}}</b> asks to be able to create agents",
       adminAskWebhook: "<b>{{name}}</b> asks you to set up the {{service}} webhook for routines",
       adminAskVoice: "<b>{{name}}</b> asks you to turn on voice messages",
@@ -7638,7 +7673,7 @@ export const en = {
           runner: "Update the agentes.chat program on {{machine}} to use it.",
         },
         empty: "No MCP servers on {{machine}} yet. Add one there with `claude mcp add --scope user`.",
-        onlyPairer: "Only whoever connected {{machine}} turns a server or a key on. You can turn them off.",
+        onlyPairer: "Only the owner of {{machine}} turns a server or a key on. You can turn them off.",
         /** The saved sign-in the agent thinks with: the servers' data goes to that plan's account. */
         plan: "Thinks with {{label}}, {{owner}}'s plan: what these servers read goes to that account.",
         planOwnerless: "Thinks with {{label}}: what these servers read goes to that account.",
@@ -12772,6 +12807,30 @@ export const en = {
     createKeywords: "create new add",
     empty: "Nothing for “{{q}}”.",
   },
+  /** Where you were, on any device (`GET …/recents`): Home's card, the phone's Chats and ⌘K's first rows. */
+  recents: {
+    title: "Pick up where you left off",
+    palette: "Where you were",
+    where: {
+      channel: "Channel",
+      dm: "Direct message",
+      thread: "Thread in #{{channel}}",
+      threadDm: "Thread with {{name}}",
+      task: "Task",
+      file: "File conversation",
+      code: "Code",
+    },
+    wrote: "You wrote {{when}}",
+    read: "You read it {{when}}",
+    unread: "New messages",
+    /** The one-time line when the app opens somewhere else than where you were last (on another device). */
+    wereAt: {
+      channel: "You were in {{name}}",
+      dm: "You were talking with {{name}}",
+      titled: "You were in “{{name}}”",
+    },
+    open: "Open",
+  },
   /** Code (ADR 0215): sessions where a request is worked on in its own git worktree on an agent's computer. */
   codeSessions: {
     /** The beta notice, once, the first time the Code page opens: what the mode is, as a diff. */
@@ -14976,6 +15035,8 @@ export const en = {
     noneTitle: "Connect your team's apps",
     noneTitlePersonal: "Connect your apps",
     connectedFilter: "Connected",
+    /** The heading above what still needs a step before it works (this server's GitHub app until it's installed). */
+    setUpFilter: "To set up",
     suggested: "Suggested for {{org}}",
     suggestedPersonal: "Suggested for you",
     more: "More services",
@@ -18300,11 +18361,11 @@ export const en = {
       tasksChange: "Tasks at once here: {{max}}. Change it below.",
       tasksOwner: "Tasks at once here: {{max}}. The person who connected it can change that.",
       tasksUpdate: "Tasks at once here: {{max}}. Update its app to change that from here.",
-      /** Under a busy computer's pill where tasks start on room and none fits now: why, and when the next starts. */
+      /** Under a busy computer's pill where tasks start on room and none fits now: why, and when another can. */
       tasksNoMemory:
-        "No room for another task right now: {{gb, number}} GB of memory free. The next one starts when one ends.",
-      tasksNoCpu:
-        "No room for another task right now: the processor is nearly full. The next one starts when it calms down.",
+        "No room for another task right now: {{gb, number}} GB of memory free. Another can start once a running task ends or is canceled.",
+      /** Only a note: a busy processor never holds a task. */
+      tasksNoCpu: "The processor is busy right now, so tasks may run slower.",
       tasksPushing: "Pushing harder: {{gb, number}} GB of memory free. Your own apps may slow down.",
       offline: "Agents wait for it to come back.",
       offlineSeen: "Last seen {{time}}. Agents wait for it to come back.",
@@ -21938,6 +21999,13 @@ export const en = {
       backPlaceholder: "Optional: anything {{name}} should know?",
       /** Handing back: opens the optional note. */
       addNote: "Leave a note",
+      /** In control of an agent's request: where a code or a password goes (not the note, not the chat). */
+      typeHint: "Codes and passwords go right into the page's field.",
+      /** A hand-back note shaped like a code or a password: it isn't sent until the person chooses. */
+      noteSecret: "This looks like a code or a password. A note doesn't go into the field: type it right there.",
+      /** Types the note into the page's focused field instead of sending it. */
+      typeInPage: "Type it in the page",
+      sendAnyway: "Send anyway",
     },
     now: {
       ready: "Ready on {{computer}}",

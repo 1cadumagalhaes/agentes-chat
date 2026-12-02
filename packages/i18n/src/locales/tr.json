@@ -2468,9 +2468,9 @@
     "createdOn": "{{date}} tarihinde oluşturuldu",
     "newWorkspace": "Yeni çalışma alanı",
     "addWorkspace": "Çalışma alanı ekle",
-    "addWorkspaceHint": "Var olana katıl, yenisini oluştur ya da ekibinin sunucusunu kullan",
-    "addAccount": "Hesap ekle",
-    "addAccountHint": "Bu hesaptan çıkmadan başka bir hesapla giriş yapın",
+    "addWorkspaceHint": "Başka bir çalışma alanına katılın, yeni bir tane oluşturun veya adresiyle bir sunucuya giriş yapın",
+    "addAccount": "Başka bir hesap ekle",
+    "addAccountHint": "Başka birinin {{host}} üzerindeki girişi, sizinkinin yanında",
     "yourServer": "Sunucunuz",
     "serverHere": "Bu {{device}} üzerindeki agentes.chat",
     "serverStopped": "durduruldu",
@@ -4349,6 +4349,30 @@
     "planOpen": "{{name}} ile konuşmalar {{owner}} adlı kişinin {{plan}} planını ve limitlerini kullanacak. {{owner}} bununla ilgili bir e-posta alacak.",
     "plansTitle": "{{owners}} adlı kişilerin planları kullanılsın mı?"
   },
+  "talkAsk": {
+    "locked": "{{name}} henüz size yanıt vermiyor.",
+    "ask": "Konuşmak için iste",
+    "sent": "İstek {{person}} kişisine gönderildi. İzin verilirse {{name}} burada yanıtlar.",
+    "sentTeam": "İstek {{name}} ile ilgilenenlere gönderildi. İzin verilirse {{name}} burada yanıtlar.",
+    "denied": "{{name}} bu mesaja yanıt vermeyecek.",
+    "composer": "{{name}} henüz size yanıt vermiyor. Gönderdikten sonra konuşmak için isteyebilirsiniz.",
+    "requestTitle": "{{person}}, {{name}} ile konuşmak istiyor",
+    "requestSub": "Henüz “Kimler konuşabilir” listesinde değil.",
+    "once": "Bu sefer yanıtla",
+    "always": "Her zaman izin ver",
+    "notNow": "Şimdi değil",
+    "onlyYou": "Bunu yalnızca {{name}} ile ilgilenenler görür",
+    "errors": {
+      "decided": "Bu isteği zaten biri yanıtladı.",
+      "notDecider": "Buna yalnızca bu ajanla ilgilenenler karar verir.",
+      "nobody": "Şu an bu ajanla ilgilenen kimse yok. Bir yöneticiye sorun.",
+      "notAudience": "Rolleriniz ya da bu kanal ajan çağırmanıza izin vermiyor. Bir yönetici bunu değiştirebilir.",
+      "keptOut": "Bu kişinin rolleri ya da bu kanal artık ajan çağırmasına izin vermiyor. Bir yönetici bunu değiştirebilir.",
+      "talks": "Bu ajan size zaten yanıt veriyor.",
+      "notAdded": "Önce kişiyi “Kimler konuşabilir” listesine ekleyin.",
+      "notHere": "Bu ajan bu konuşmada değil. Önce kanala ekleyin."
+    }
+  },
   "teamChecks": {
     "group": "Ajanın tekrarlamadıkları",
     "teammate": "Tekrarlanmadı: <b>{{who}}</b> bunu {{when}} {{target}} ile zaten yaptı",
@@ -5868,6 +5892,7 @@
       "rightHandDecided": "<b>{{name}}</b> adlı yardımcının bugün sizin yerinize onayladığı istekler: {{count}}",
       "rightHandPaused": "<b>{{name}}</b> artık sizin yerinize onaylamıyor: bu hafta 3 kararını geri aldınız",
       "adminAskChannel": "<b>{{name}}</b>, <b>{{agent}}</b> ajanını #{{label}} kanalına eklemenizi istiyor",
+      "talkRequest": "<b>{{name}}</b>, <b>{{agent}}</b> ile konuşmak istiyor",
       "adminAskCreate": "<b>{{name}}</b>, ajan oluşturabilmek istiyor",
       "adminAskWebhook": "<b>{{name}}</b>, rutinler için {{service}} webhook'unu kurmanızı istiyor",
       "adminAskVoice": "<b>{{name}}</b>, sesli mesajları açmanızı istiyor",
@@ -6930,7 +6955,7 @@
           "runner": "Kullanmak için {{machine}} üzerindeki agentes.chat programını güncelleyin."
         },
         "empty": "{{machine}} üzerinde henüz MCP sunucusu yok. Orada `claude mcp add --scope user` ile bir tane ekleyin.",
-        "onlyPairer": "Bir sunucuyu veya anahtarı yalnızca {{machine}} cihazını bağlayan kişi açar. Siz kapatabilirsiniz.",
+        "onlyPairer": "Bir sunucuyu veya anahtarı yalnızca {{machine}} cihazının sahibi açar. Siz kapatabilirsiniz.",
         "plan": "{{owner}} kişisinin planı {{label}} ile düşünür: bu sunucuların okuduğu o hesaba gider.",
         "planOwnerless": "{{label}} ile düşünür: bu sunucuların okuduğu o hesaba gider.",
         "kind": {
@@ -12024,6 +12049,28 @@
     "createKeywords": "oluştur yeni ekle create new",
     "empty": "“{{q}}” için sonuç yok."
   },
+  "recents": {
+    "title": "Kaldığınız yerden devam edin",
+    "palette": "Bulunduğunuz yerler",
+    "where": {
+      "channel": "Kanal",
+      "dm": "Doğrudan mesaj",
+      "thread": "#{{channel}} içinde ileti dizisi",
+      "threadDm": "{{name}} ile ileti dizisi",
+      "task": "Görev",
+      "file": "Dosya sohbeti",
+      "code": "Kod"
+    },
+    "wrote": "{{when}} yazdınız",
+    "read": "{{when}} okudunuz",
+    "unread": "Yeni mesajlar",
+    "wereAt": {
+      "channel": "Son olarak {{name}} kanalındaydınız",
+      "dm": "Son olarak {{name}} ile konuşuyordunuz",
+      "titled": "Son olarak “{{name}}” içindeydiniz"
+    },
+    "open": "Aç"
+  },
   "codeSessions": {
     "beta": {
       "title": "Coding mode beta aşamasında",
@@ -14138,6 +14185,7 @@
     "noneTitle": "Ekibinizin uygulamalarını bağlayın",
     "noneTitlePersonal": "Uygulamalarınızı bağlayın",
     "connectedFilter": "Bağlı",
+    "setUpFilter": "Kurulacaklar",
     "suggested": "{{org}} için önerilenler",
     "suggestedPersonal": "Size önerilenler",
     "more": "Diğer hizmetler",
@@ -17522,8 +17570,8 @@
       "tasksChange": "Burada aynı anda görev: {{max}}. Aşağıdan değiştir.",
       "tasksOwner": "Burada aynı anda görev: {{max}}. Onu bağlayan kişi bunu değiştirebilir.",
       "tasksUpdate": "Burada aynı anda görev: {{max}}. Buradan değiştirmek için uygulamasını güncelle.",
-      "tasksNoMemory": "Şu an başka bir göreve yer yok: {{gb, number}} GB bellek boş. Biri bitince sıradaki başlar.",
-      "tasksNoCpu": "Şu an başka bir göreve yer yok: işlemci neredeyse tamamen dolu. Rahatlayınca sıradaki başlar.",
+      "tasksNoMemory": "Şu an başka bir göreve yer yok: {{gb, number}} GB bellek boş. Çalışan bir görev bitince ya da iptal edilince başka biri başlayabilir.",
+      "tasksNoCpu": "İşlemci şu an meşgul, bu yüzden görevler daha yavaş çalışabilir.",
       "tasksPushing": "Daha fazla zorlanıyor: {{gb, number}} GB bellek boş. Kendi uygulamaların yavaşlayabilir.",
       "offline": "Ajanlar geri gelmesini bekliyor.",
       "offlineSeen": "Son görülme: {{time}}. Ajanlar geri gelmesini bekliyor.",
@@ -20842,7 +20890,11 @@
       "backTitle": "{{name}} ajanına geri ver",
       "backLabel": "{{name}} için not",
       "backPlaceholder": "İsteğe bağlı: {{name}} ajanının bilmesi gereken bir şey var mı?",
-      "addNote": "Not bırak"
+      "addNote": "Not bırak",
+      "typeHint": "Kodlar ve şifreler doğrudan sayfadaki alana yazılır.",
+      "noteSecret": "Bu bir kod ya da şifreye benziyor. Not alana gitmez: doğrudan oraya yazın.",
+      "typeInPage": "Sayfaya yaz",
+      "sendAnyway": "Yine de gönder"
     },
     "now": {
       "ready": "{{computer}} üzerinde hazır",

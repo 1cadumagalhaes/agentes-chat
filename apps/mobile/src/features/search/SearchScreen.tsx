@@ -84,12 +84,16 @@ function useBackCancels(model: SearchModel, focused: boolean) {
   });
 }
 
-/** A pull asks for the conversations and every search again. */
+/** A pull asks for the conversations, where I was and every search again. */
 function useSearchPull(model: SearchModel) {
   const qc = useQueryClient();
   const orgId = useOrgId();
   return usePullRefresh(() =>
-    Promise.all([model.list.refetch(), qc.refetchQueries({ queryKey: searchQueryRoot(orgId), type: "active" })]),
+    Promise.all([
+      model.list.refetch(),
+      model.places.refetch(),
+      qc.refetchQueries({ queryKey: searchQueryRoot(orgId), type: "active" }),
+    ]),
   );
 }
 

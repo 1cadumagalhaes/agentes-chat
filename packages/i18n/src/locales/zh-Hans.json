@@ -2393,9 +2393,9 @@
     "createdOn": "创建于 {{date}}",
     "newWorkspace": "新建工作区",
     "addWorkspace": "添加工作区",
-    "addWorkspaceHint": "加入已有的工作区、创建新的，或使用团队的服务器",
-    "addAccount": "添加账号",
-    "addAccountHint": "登录其他账号，无需退出当前账号",
+    "addWorkspaceHint": "加入另一个工作区、新建一个，或通过地址登录服务器",
+    "addAccount": "添加另一个账户",
+    "addAccountHint": "另一个人在 {{host}} 上的登录，与你的并存",
     "yourServer": "你的服务器",
     "serverHere": "这台 {{device}} 上的 agentes.chat",
     "serverStopped": "已停止",
@@ -4184,6 +4184,30 @@
     "planOpen": "和 {{name}} 的对话会使用 {{owner}} 的 {{plan}} 套餐及其额度。{{owner}} 会收到一封邮件通知。",
     "plansTitle": "使用 {{owners}} 的套餐吗？"
   },
+  "talkAsk": {
+    "locked": "{{name}} 还不会回复你。",
+    "ask": "请求对话",
+    "sent": "已发送给 {{person}}。获准后 {{name}} 会在这里回复。",
+    "sentTeam": "已发送给负责 {{name}} 的人。获准后 {{name}} 会在这里回复。",
+    "denied": "{{name}} 不会回复这条消息。",
+    "composer": "{{name}} 还不会回复你。发送后可以请求对话。",
+    "requestTitle": "{{person}} 想和 {{name}} 对话",
+    "requestSub": "还不在“谁可以对话”中。",
+    "once": "这次回复",
+    "always": "始终允许",
+    "notNow": "暂不",
+    "onlyYou": "只有负责 {{name}} 的人能看到",
+    "errors": {
+      "decided": "已经有人处理了这个请求。",
+      "notDecider": "只有负责这个智能体的人能决定。",
+      "nobody": "现在没有人负责这个智能体。请联系管理员。",
+      "notAudience": "你的角色或这个频道不允许你呼叫智能体。管理员可以更改。",
+      "keptOut": "此人的角色或这个频道现在不允许其呼叫智能体。管理员可以更改。",
+      "talks": "这个智能体已经会回复你。",
+      "notAdded": "请先把此人加入“谁可以对话”。",
+      "notHere": "这个智能体不在这个对话中。请先把它加入频道。"
+    }
+  },
   "teamChecks": {
     "group": "智能体没有重复做的事",
     "teammate": "没有重复：<b>{{who}}</b> 已在{{when}}对 {{target}} 做过这件事",
@@ -5646,6 +5670,7 @@
       "rightHandDecided": "<b>{{name}}</b> 今天替你批准的请求：{{count}}",
       "rightHandPaused": "<b>{{name}}</b> 已停止替你审批：你本周撤销了它的 3 个决定",
       "adminAskChannel": "<b>{{name}}</b> 请你把 <b>{{agent}}</b> 加入 #{{label}}",
+      "talkRequest": "<b>{{name}}</b> 想和 <b>{{agent}}</b> 对话",
       "adminAskCreate": "<b>{{name}}</b> 请求获得创建智能体的权限",
       "adminAskWebhook": "<b>{{name}}</b> 请你为例行任务设置 {{service}} Webhook",
       "adminAskVoice": "<b>{{name}}</b> 请你开启语音消息",
@@ -6703,7 +6728,7 @@
           "runner": "在 {{machine}} 上更新 agentes.chat 程序即可使用。"
         },
         "empty": "{{machine}} 上还没有 MCP 服务器。在那里用 `claude mcp add --scope user` 添加一个。",
-        "onlyPairer": "只有连接 {{machine}} 的人才能打开服务器或密钥。你可以关闭它们。",
+        "onlyPairer": "只有 {{machine}} 的主人才能打开服务器或密钥。你可以关闭它们。",
         "plan": "使用 {{owner}} 的套餐 {{label}} 思考：这些服务器读取的内容会发送到该账号。",
         "planOwnerless": "使用 {{label}} 思考：这些服务器读取的内容会发送到该账号。",
         "kind": {
@@ -11672,6 +11697,28 @@
     "createKeywords": "创建 新建 添加 create new",
     "empty": "没有找到“{{q}}”相关内容。"
   },
+  "recents": {
+    "title": "从上次离开的地方继续",
+    "palette": "最近去过的地方",
+    "where": {
+      "channel": "频道",
+      "dm": "私信",
+      "thread": "#{{channel}} 中的话题",
+      "threadDm": "与 {{name}} 的话题",
+      "task": "任务",
+      "file": "文件对话",
+      "code": "代码"
+    },
+    "wrote": "你{{when}}发过消息",
+    "read": "你{{when}}看过",
+    "unread": "新消息",
+    "wereAt": {
+      "channel": "你刚才在 {{name}}",
+      "dm": "你刚才在和 {{name}} 聊天",
+      "titled": "你刚才在“{{name}}”"
+    },
+    "open": "打开"
+  },
   "codeSessions": {
     "beta": {
       "title": "Coding mode 处于测试阶段",
@@ -13697,6 +13744,7 @@
     "noneTitle": "连接团队的应用",
     "noneTitlePersonal": "连接你的应用",
     "connectedFilter": "已连接",
+    "setUpFilter": "待设置",
     "suggested": "为 {{org}} 推荐",
     "suggestedPersonal": "为你推荐",
     "more": "更多服务",
@@ -17031,8 +17079,8 @@
       "tasksChange": "这里同时运行的任务数：{{max}}。在下方更改。",
       "tasksOwner": "这里同时运行的任务数：{{max}}。连接它的人可以更改。",
       "tasksUpdate": "这里同时运行的任务数：{{max}}。更新它的应用后即可在这里更改。",
-      "tasksNoMemory": "现在没有余量再开一个任务：空闲内存 {{gb, number}} GB。有一个结束后，下一个就会开始。",
-      "tasksNoCpu": "现在没有余量再开一个任务：处理器几乎满载。等它缓下来，下一个就会开始。",
+      "tasksNoMemory": "现在没有余量再开一个任务：可用内存 {{gb, number}} GB。等一个进行中的任务结束或被取消后，就能再开一个。",
+      "tasksNoCpu": "处理器现在很忙，任务可能会变慢。",
       "tasksPushing": "正在加大马力：空闲内存 {{gb, number}} GB。你自己的应用可能会变慢。",
       "offline": "智能体会等它回来。",
       "offlineSeen": "上次在线 {{time}}。智能体会等它回来。",
@@ -20354,7 +20402,11 @@
       "backLabel_female": "给 {{name}} 的备注",
       "backPlaceholder": "可选：有什么需要 {{name}} 知道的吗？",
       "backPlaceholder_female": "可选：有什么需要 {{name}} 知道的吗？",
-      "addNote": "留个言"
+      "addNote": "留个言",
+      "typeHint": "验证码和密码请直接输入到页面的输入框里。",
+      "noteSecret": "这看起来像验证码或密码。留言不会填进输入框，请直接在输入框里输入。",
+      "typeInPage": "输入到页面",
+      "sendAnyway": "仍然发送"
     },
     "now": {
       "ready": "已在 {{computer}} 上就绪",

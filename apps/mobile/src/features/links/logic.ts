@@ -1,4 +1,4 @@
-import type { AiStatus, AppNotification, NotificationKind, NotificationSource } from "@agenteschat/client";
+import type { AiStatus, AppNotification, NotificationKind, NotificationSource, RecentPlace } from "@agenteschat/client";
 import { openTarget, ROUTINE_TROUBLE, targetPath } from "@agenteschat/client/lib/notifications";
 import { deviceHref, deviceNoticeOf } from "../devices/logic";
 import { isSafeId } from "../shared/logic";
@@ -26,6 +26,7 @@ export type AppHref =
   | `/issues/${number}?m=${string}`
   | `/file/${string}`
   | `/file/${string}?m=${string}`
+  | `/coding/${string}`
   | `/routines/${string}`
   | `/settings/computers/${string}`
   | `/settings/devices/${string}`
@@ -70,6 +71,14 @@ export const chatHref = (channelId: string, threadId?: string | null, messageId?
   ].filter(Boolean);
   return params.length ? `/chat/${channelId}?${params.join("&")}` : `/chat/${channelId}`;
 };
+
+/** Where a place I was opens (`GET …/recents`): a task, a file or a code session on its screen, else its conversation. */
+export function recentHref(p: RecentPlace): AppHref {
+  if (p.kind === "task" && p.issueNumber != null) return `/issues/${p.issueNumber}`;
+  if (p.kind === "file" && p.artifactId) return fileHref(p.artifactId);
+  if (p.kind === "code" && p.codeSessionId) return `/coding/${p.codeSessionId}`;
+  return chatHref(p.channelId, p.threadId);
+}
 
 /**
  * Two agents' conversation for a question asked in a conversation, read only. `group`: the questions of a row of

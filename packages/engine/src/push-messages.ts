@@ -210,6 +210,9 @@ function renderOne(locale: PushLocale, input: PushTextInput): { title: string; b
     case "device.folder_request":
       // The folder (`title`) and the computer (`label`): it is allowed there, never from the notification.
       return out(s.deviceFolderTitle(actor, input.title?.trim() ?? "", input.label?.trim() ?? ""), s.deviceFolderBody);
+    // The person (`actor`) and the agent's name (`label`): decided in the app, where the message is in view.
+    case "talk_request":
+      return out(s.talkRequestTitle(actor, input.label?.trim() || s.anAgent), s.talkRequestBody);
     case "admin_ask":
       return out(
         s.adminAskTitle(

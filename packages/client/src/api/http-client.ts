@@ -225,6 +225,7 @@ import type {
   ProblemReportPreview,
   Proposal,
   ReactionCount,
+  RecentPlace,
   Reminder,
   RemovalPreview,
   RightHandApprovals,
@@ -269,6 +270,7 @@ import type {
   SurfaceLinks,
   SurfaceNudge,
   SurfacePage,
+  TalkAsk,
   TaskManagerView,
   TaskOutput,
   TaskSteps,
@@ -415,6 +417,10 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       unreadThreads: async (orgId) => (await request<{ count: number }>(`${org(orgId)}/unread-threads`)).count,
       unreadTasks: async (orgId) => (await request<{ tasks: UnreadTask[] }>(`${org(orgId)}/unread-tasks`)).tasks,
       unreadFiles: async (orgId) => (await request<{ files: UnreadFile[] }>(`${org(orgId)}/unread-files`)).files,
+    },
+    recents: {
+      list: async (orgId, limit) =>
+        (await request<{ places: RecentPlace[] }>(`${org(orgId)}/recents`, { query: { limit } })).places,
     },
     working: {
       list: async (orgId) => (await request<{ runs: WorkingRun[] }>(`${org(orgId)}/active-runs`)).runs,
@@ -1343,8 +1349,9 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         request<{ installation: GitHubAppInstallation }>(`${org(orgId)}/github-app/complete`, { json: input }),
       remove: (orgId, id) =>
         request<{ uninstalled: boolean }>(`${org(orgId)}/github-app/installations/${enc(id)}`, { method: "DELETE" }),
-      startManifest: async (returnTo) =>
-        (await request<{ startUrl: string }>("/api/app/github-app/manifest", { json: { returnTo } })).startUrl,
+      startManifest: async (returnTo, handover) =>
+        (await request<{ startUrl: string }>("/api/app/github-app/manifest", { json: { returnTo, handover } }))
+          .startUrl,
       removeSettings: () => request<GitHubAppSetup>("/api/app/github-app/settings", { method: "DELETE" }),
       repositories: (orgId) => request<GitHubRepositories>(`${org(orgId)}/github/repositories`),
       access: (orgId) => request<GitHubOrgAccess>(`${org(orgId)}/github/access`),
@@ -2129,6 +2136,10 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       setPref: (orgId, category, on) =>
         request<NoticePrefs>(`${org(orgId)}/notification-prefs`, { method: "PUT", json: { category, on } }),
       askAdmins: (orgId, ask) => request<{ sent: number }>(`${org(orgId)}/admin-asks`, { json: ask }),
+      talkAsks: (orgId, channelId) => request<{ asks: TalkAsk[] }>(`${org(orgId)}/channels/${channelId}/talk-asks`),
+      askToTalk: (orgId, input) => request<TalkAsk>(`${org(orgId)}/talk-asks`, { json: input }),
+      decideTalkAsk: (orgId, askId, decision) =>
+        request<TalkAsk>(`${org(orgId)}/talk-asks/${askId}/decide`, { json: { decision } }),
     },
     calendar: {
       range: (orgId, from, to) => request<CalendarRange>(`${org(orgId)}/calendar`, { query: { from, to } }),

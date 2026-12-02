@@ -4506,6 +4506,38 @@ export interface UnreadFile {
   mentions: number;
 }
 
+/**
+ * A place I was (`GET …/recents`), on any device, by my own last action: a channel, a DM, a thread, or the chat of a
+ * task, a file or a code session.
+ */
+export interface RecentPlace {
+  kind: "channel" | "dm" | "thread" | "task" | "file" | "code";
+  channelId: string;
+  /** A thread's root message; null for every other kind. */
+  threadId: string | null;
+  /** The thread's, task's, file's or session's title, or the channel's name; null for a DM (`with` names it). */
+  title: string | null;
+  /** Where a thread lives; null in a DM. */
+  channelName: string | null;
+  /** The other one of a DM, or of the DM a thread lives in. */
+  with: { type: "person" | "agent"; id: string; name: string } | null;
+  issueNumber: number | null;
+  artifactId: string | null;
+  codeSessionId: string | null;
+  at: string;
+  did: "wrote" | "read";
+  lastMessage: {
+    author: { type: "person" | "agent" | "app"; id: string | null };
+    excerpt: string;
+    meta: PreviewMeta | null;
+    mediaKind: string | null;
+    createdAt: string;
+    mine: boolean;
+  } | null;
+  /** Someone wrote there after my last action. */
+  unread: boolean;
+}
+
 /** A Drive folder: every one in the workspace sees it; a file in it keeps its own visibility. */
 export interface DriveFolder {
   id: string;
@@ -5988,6 +6020,25 @@ export interface AgentProxies {
 export type AgentProxyTest =
   | { ok: true; ip: string; country: string | null }
   | { ok: false; reason: "unreachable" | "auth" | "refused" };
+
+/**
+ * "Pedir para falar" (`talk_request`): a person asked to talk to an agent their message named that doesn't answer them
+ * yet. `once` let the agent answer that message, `always` added them to its "Quem pode falar", `denied` kept it quiet.
+ */
+export interface TalkAsk {
+  id: string;
+  agentId: string;
+  channelId: string;
+  messageId: string;
+  requesterUserId: string;
+  status: "pending" | "once" | "always" | "denied";
+  decidedByUserId: string | null;
+  /** On my own asks: whom it went to (the agent's owner, else who manages it). */
+  sentTo: string[];
+  /** I may decide it here. */
+  canDecide: boolean;
+  createdAt: string;
+}
 
 /** "Pedir a um admin" (`POST …/admin-asks`): what the asker can't do here themselves. */
 export type AdminAsk =
@@ -7920,6 +7971,8 @@ export type NotificationKind =
    * `source.channelId` and `agentId`, waiting until added; `create_agents`; `webhook` with the service in `latest.title`).
    */
   | "admin_ask"
+  /** Someone asks to talk to an agent of mine that doesn't answer them (`talk-asks.ts`). `source.requestId` the ask. */
+  | "talk_request"
   /** Someone's agent waits for this person's device to come back. `source.phoneId` or `machineId`. */
   | "device.waiting"
   /** ADR 0040 §6: an agent needs a person in its browser (sign in, a code). `source.handoffId`. */
@@ -8527,6 +8580,8 @@ export type UnreadEvent =
   | { type: "channel.read"; channelId: string; userId: string; lastReadAt: string }
   | { type: "channel.muted"; channelId: string; muted: boolean }
   | { type: "thread.read"; threadId: string; channelId: string; lastReadAt: string }
+  /** I read or wrote somewhere, on any device: "Continuar de onde parou" reads again. */
+  | { type: "place.visited"; channelId: string; threadId: string | null; at: string }
   /** One of my outside chat surface links changed (ADR 0187): `surfaces.list` reads again. */
   | { type: "surface_link.changed"; linkId: string; status: "pending" | "active" | "gone" }
   /** How my conversations look here, changed on another device (`chatPrefs` as the server keeps it). */

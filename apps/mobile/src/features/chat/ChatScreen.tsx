@@ -353,6 +353,7 @@ function Chat({
     onDiscard,
     onSend,
     onType,
+    onText,
     onFocusField,
     openNewMission,
     openRemind,
@@ -645,9 +646,6 @@ function Chat({
             runs,
             consults: lineBase,
             consultData,
-            typing: live.typing,
-            meId,
-            threadId,
             onSeeConsult: seeConsult,
             // The agent's browser card is in the conversation, its page always in view: go to it at the end.
             onOpenBrowser: openBrowserLine,
@@ -656,21 +654,7 @@ function Chat({
             style: lineInList,
           }
         : null,
-    [
-      member,
-      showList,
-      runs,
-      lineBase,
-      consultData,
-      live.typing,
-      meId,
-      threadId,
-      seeConsult,
-      openBrowserLine,
-      lineStop,
-      listReturns,
-      lineInList,
-    ],
+    [member, showList, runs, lineBase, consultData, seeConsult, openBrowserLine, lineStop, listReturns, lineInList],
   );
   // The conversation starts below the clear bar by our own padding, on both platforms (the pinned card, when there
   // is one, already holds that room). iOS's automatic inset made keyboard moves land short at the end.
@@ -1035,6 +1019,7 @@ function Chat({
                 longFromField={longFromField}
                 mentionCard={mentionCard}
                 onType={onType}
+                onText={onText}
                 onFocusField={onFocusField}
                 orgId={orgId}
                 dmAgentId={dmAgentId}

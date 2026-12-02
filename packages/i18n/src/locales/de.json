@@ -2476,9 +2476,9 @@
     "createdOn": "Erstellt am {{date}}",
     "newWorkspace": "Neuer Workspace",
     "addWorkspace": "Workspace hinzufügen",
-    "addWorkspaceHint": "Einem bestehenden beitreten, einen neuen erstellen oder den Server deines Teams nutzen",
-    "addAccount": "Konto hinzufügen",
-    "addAccountHint": "Bei einem weiteren Konto anmelden, ohne dieses zu verlassen",
+    "addWorkspaceHint": "Einem anderen Workspace beitreten, einen erstellen oder dich per Adresse bei einem Server anmelden",
+    "addAccount": "Weiteres Konto hinzufügen",
+    "addAccountHint": "Die Anmeldung einer anderen Person auf {{host}}, neben deiner",
     "yourServer": "Dein Server",
     "serverHere": "agentes.chat auf diesem {{device}}",
     "serverStopped": "gestoppt",
@@ -4379,6 +4379,30 @@
     "planOpen": "Unterhaltungen mit {{name}} nutzen das {{plan}}-Abo von {{owner}} und seine Limits. {{owner}} bekommt dazu eine E-Mail.",
     "plansTitle": "Die Abos von {{owners}} nutzen?"
   },
+  "talkAsk": {
+    "locked": "{{name}} antwortet dir noch nicht.",
+    "ask": "Um Gespräch bitten",
+    "sent": "Anfrage an {{person}} gesendet. {{name}} antwortet hier, wenn es erlaubt wird.",
+    "sentTeam": "Anfrage an alle gesendet, die sich um {{name}} kümmern. {{name}} antwortet hier, wenn es erlaubt wird.",
+    "denied": "{{name}} wird auf diese Nachricht nicht antworten.",
+    "composer": "{{name}} antwortet dir noch nicht. Nach dem Senden kannst du um ein Gespräch bitten.",
+    "requestTitle": "{{person}} möchte mit {{name}} sprechen",
+    "requestSub": "Noch nicht unter „Wer schreiben darf“.",
+    "once": "Dieses Mal antworten",
+    "always": "Immer erlauben",
+    "notNow": "Jetzt nicht",
+    "onlyYou": "Nur wer sich um {{name}} kümmert, sieht das",
+    "errors": {
+      "decided": "Jemand hat diese Anfrage schon beantwortet.",
+      "notDecider": "Nur wer sich um diesen Agenten kümmert, entscheidet das.",
+      "nobody": "Gerade kümmert sich niemand um diesen Agenten. Frag einen Admin.",
+      "notAudience": "Deine Rollen oder dieser Kanal lassen dich keine Agenten rufen. Ein Admin kann das ändern.",
+      "keptOut": "Die Rollen dieser Person oder dieser Kanal lassen sie jetzt keine Agenten rufen. Ein Admin kann das ändern.",
+      "talks": "Dieser Agent antwortet dir schon.",
+      "notAdded": "Füge die Person zuerst unter „Wer schreiben darf“ hinzu.",
+      "notHere": "Dieser Agent ist nicht in diesem Gespräch. Füge ihn zuerst dem Kanal hinzu."
+    }
+  },
   "teamChecks": {
     "group": "Was der Agent nicht wiederholt hat",
     "teammate": "Nicht wiederholt: <b>{{who}}</b> hat das {{when}} schon mit {{target}} gemacht",
@@ -5901,6 +5925,7 @@
       "rightHandDecided": "Heute von <b>{{name}}</b> für dich freigegebene Anfragen: {{count}}",
       "rightHandPaused": "<b>{{name}}</b> gibt nicht mehr für dich frei: Du hast diese Woche 3 Entscheidungen rückgängig gemacht",
       "adminAskChannel": "<b>{{name}}</b> bittet dich, <b>{{agent}}</b> zu #{{label}} hinzuzufügen",
+      "talkRequest": "<b>{{name}}</b> möchte mit <b>{{agent}}</b> sprechen",
       "adminAskCreate": "<b>{{name}}</b> möchte Agenten erstellen dürfen",
       "adminAskWebhook": "<b>{{name}}</b> bittet dich, den {{service}}-Webhook für Routinen einzurichten",
       "adminAskVoice": "<b>{{name}}</b> bittet dich, Sprachnachrichten einzuschalten",
@@ -6964,7 +6989,7 @@
           "runner": "Aktualisiere das agentes.chat-Programm auf {{machine}}, um es zu nutzen."
         },
         "empty": "Noch keine MCP-Server auf {{machine}}. Füge dort einen mit `claude mcp add --scope user` hinzu.",
-        "onlyPairer": "Nur wer {{machine}} verbunden hat, schaltet einen Server oder einen Schlüssel ein. Du kannst sie ausschalten.",
+        "onlyPairer": "Nur wem {{machine}} gehört, schaltet einen Server oder einen Schlüssel ein. Du kannst sie ausschalten.",
         "plan": "Denkt mit {{label}}, dem Plan von {{owner}}: Was diese Server lesen, geht an dieses Konto.",
         "planOwnerless": "Denkt mit {{label}}: Was diese Server lesen, geht an dieses Konto.",
         "kind": {
@@ -12098,6 +12123,28 @@
     "createKeywords": "erstellen neu hinzufügen create new",
     "empty": "Nichts zu „{{q}}“."
   },
+  "recents": {
+    "title": "Weitermachen, wo du aufgehört hast",
+    "palette": "Wo du warst",
+    "where": {
+      "channel": "Kanal",
+      "dm": "Direktnachricht",
+      "thread": "Thread in #{{channel}}",
+      "threadDm": "Thread mit {{name}}",
+      "task": "Aufgabe",
+      "file": "Unterhaltung zur Datei",
+      "code": "Code"
+    },
+    "wrote": "Du hast {{when}} geschrieben",
+    "read": "Du hast {{when}} gelesen",
+    "unread": "Neue Nachrichten",
+    "wereAt": {
+      "channel": "Du warst in {{name}}",
+      "dm": "Du warst im Gespräch mit {{name}}",
+      "titled": "Du warst in „{{name}}“"
+    },
+    "open": "Öffnen"
+  },
   "codeSessions": {
     "beta": {
       "title": "Coding mode ist in der Beta",
@@ -14218,6 +14265,7 @@
     "noneTitle": "Verbinde die Apps deines Teams",
     "noneTitlePersonal": "Verbinde deine Apps",
     "connectedFilter": "Verbunden",
+    "setUpFilter": "Einzurichten",
     "suggested": "Vorschläge für {{org}}",
     "suggestedPersonal": "Vorschläge für dich",
     "more": "Weitere Dienste",
@@ -17602,8 +17650,8 @@
       "tasksChange": "Aufgaben gleichzeitig hier: {{max}}. Unten änderst du das.",
       "tasksOwner": "Aufgaben gleichzeitig hier: {{max}}. Wer ihn verbunden hat, kann das ändern.",
       "tasksUpdate": "Aufgaben gleichzeitig hier: {{max}}. Aktualisiere seine App, um das von hier zu ändern.",
-      "tasksNoMemory": "Gerade kein Platz für eine weitere Aufgabe: {{gb, number}} GB Arbeitsspeicher frei. Die nächste startet, sobald eine fertig ist.",
-      "tasksNoCpu": "Gerade kein Platz für eine weitere Aufgabe: Der Prozessor ist fast voll ausgelastet. Die nächste startet, sobald er sich beruhigt.",
+      "tasksNoMemory": "Gerade kein Platz für eine weitere Aufgabe: {{gb, number}} GB Arbeitsspeicher frei. Eine weitere kann starten, sobald eine laufende Aufgabe endet oder abgebrochen wird.",
+      "tasksNoCpu": "Der Prozessor ist gerade ausgelastet, Aufgaben laufen deshalb eventuell langsamer.",
       "tasksPushing": "Mehr herausholen: {{gb, number}} GB Arbeitsspeicher frei. Deine eigenen Apps können langsamer werden.",
       "offline": "Agenten warten, bis es zurück ist.",
       "offlineSeen": "Zuletzt gesehen {{time}}. Agenten warten, bis es zurück ist.",
@@ -20928,7 +20976,11 @@
       "backTitle": "An {{name}} zurückgeben",
       "backLabel": "Notiz für {{name}}",
       "backPlaceholder": "Optional: Gibt es etwas, das {{name}} wissen sollte?",
-      "addNote": "Notiz hinterlassen"
+      "addNote": "Notiz hinterlassen",
+      "typeHint": "Codes und Passwörter gehören direkt in das Feld der Seite.",
+      "noteSecret": "Das sieht nach einem Code oder Passwort aus. Eine Notiz landet nicht im Feld: Gib es direkt dort ein.",
+      "typeInPage": "Auf der Seite eingeben",
+      "sendAnyway": "Trotzdem senden"
     },
     "now": {
       "ready": "Bereit auf {{computer}}",

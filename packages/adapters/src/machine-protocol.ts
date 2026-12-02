@@ -2426,7 +2426,11 @@ export interface WireSecretBox {
   iv: string;
   ct: string;
 }
-export type WireSecretTarget = { kind: "env" } | { kind: "file"; path: string } | { kind: "site"; site: string };
+/** `code` (site only): asked as a one-time code, so the runner may type it into a plain text field too. */
+export type WireSecretTarget =
+  | { kind: "env" }
+  | { kind: "file"; path: string }
+  | { kind: "site"; site: string; code?: true };
 
 /**
  * Secrets of the request's agent (ADR 0027): `keypair` makes the key for a
@@ -3110,7 +3114,7 @@ export interface TaskRoomReport {
   more: number;
   /** Free memory now, in GB with one decimal. */
   freeGb: number;
-  /** The processor has stayed over 90% busy for the last minute. */
+  /** The processor was at least 90% busy for about the last minute: shown only, never holds a task. */
   cpuBusy: boolean;
   /** The owner's Push harder switch. */
   pushHarder: boolean;

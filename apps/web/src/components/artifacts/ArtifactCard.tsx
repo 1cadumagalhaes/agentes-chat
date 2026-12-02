@@ -12,7 +12,6 @@ import {
   previewKindOfName,
 } from "@agenteschat/client/lib/files";
 import { Button, Icon, type IconName, Menu, Tip } from "@agenteschat/ui";
-import { useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -23,7 +22,7 @@ import { LiveBlockCard } from "@/components/blocks/LiveBlock";
 import { PollCard } from "@/components/blocks/PollCard";
 import { MenuEntries } from "@/components/DesktopMenus";
 import { LiveCover } from "@/components/live/LiveCover";
-import { openLivePage } from "@/components/live/open";
+import { useOpenLive } from "@/components/live/open";
 import { useOrg } from "@/components/org-context";
 import { canCopyImage, contextMenuHandler, copyImage, type MenuEntry } from "@/lib/context-menu";
 import { Markdown } from "@/lib/markdown";
@@ -66,7 +65,7 @@ export function ArtifactCard({ artifact: ref, alone = false }: { artifact: Artif
   const query = useArtifact(org.id, ref.deleted ? null : ref.id, ref.version);
   const full = query.data;
   const a = full ?? quickFile(ref);
-  const navigate = useNavigate();
+  const openLive = useOpenLive();
   // A live file is the file as it is now (ADR 0196 §7), whichever version the message named: its head's preview.
   const live = Boolean(a && isLiveFileKind(a.kind));
   const head = useArtifact(org.id, live && ref.version ? ref.id : null).data;
@@ -91,9 +90,10 @@ export function ArtifactCard({ artifact: ref, alone = false }: { artifact: Artif
   if (a.kind === "block") return <LiveBlockCard id={a.id} version={a.shownVersion} />;
   if (a.kind === "poll") return <PollCard id={a.id} version={a.shownVersion} />;
   if (a.kind === "choices") return <ChoicesCard id={a.id} version={a.shownVersion} />;
-  // A live file opens on its own page, as it is now (ADR 0196 §9); the rest in the viewer, at the version they name.
+  // A live file opens as it is now (ADR 0196 §9), beside the conversation or on its own page; the rest in the viewer,
+  // at the version they name.
   const open = () => {
-    if (live) openLivePage(navigate, org.id, a.id);
+    if (live) openLive(a.id);
     else viewer.open(a.id, full ? (a.shownVersion < a.version ? a.shownVersion : undefined) : a.shownVersion);
   };
   // A live file downloads as it is now (its versions are checkpoints behind it, ADR 0196 §7).

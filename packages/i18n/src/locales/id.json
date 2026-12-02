@@ -2393,9 +2393,9 @@
     "createdOn": "Dibuat pada {{date}}",
     "newWorkspace": "Ruang kerja baru",
     "addWorkspace": "Tambah ruang kerja",
-    "addWorkspaceHint": "Masuk ke yang sudah ada, buat yang baru, atau pakai server tim kamu",
-    "addAccount": "Tambah akun",
-    "addAccountHint": "Masuk ke akun lain tanpa keluar dari akun ini",
+    "addWorkspaceHint": "Gabung ke ruang kerja lain, buat baru, atau masuk ke server lewat alamatnya",
+    "addAccount": "Tambah akun lain",
+    "addAccountHint": "Login orang lain di {{host}}, di samping punyamu",
     "yourServer": "Servermu",
     "serverHere": "agentes.chat di {{device}} ini",
     "serverStopped": "berhenti",
@@ -4202,6 +4202,30 @@
     "planOpen": "Percakapan dengan {{name}} akan memakai paket {{plan}} milik {{owner}} dan batasnya. {{owner}} akan menerima email tentang ini.",
     "plansTitle": "Pakai paket {{owners}}?"
   },
+  "talkAsk": {
+    "locked": "{{name}} belum membalas kamu.",
+    "ask": "Minta bicara",
+    "sent": "Permintaan dikirim ke {{person}}. {{name}} membalas di sini jika diizinkan.",
+    "sentTeam": "Permintaan dikirim ke yang mengurus {{name}}. {{name}} membalas di sini jika diizinkan.",
+    "denied": "{{name}} tidak akan membalas pesan ini.",
+    "composer": "{{name}} belum membalas kamu. Setelah mengirim, kamu bisa minta bicara.",
+    "requestTitle": "{{person}} ingin bicara dengan {{name}}",
+    "requestSub": "Belum ada di “Siapa yang bisa bicara”.",
+    "once": "Balas kali ini",
+    "always": "Selalu izinkan",
+    "notNow": "Jangan sekarang",
+    "onlyYou": "Hanya yang mengurus {{name}} yang melihat ini",
+    "errors": {
+      "decided": "Seseorang sudah menjawab permintaan ini.",
+      "notDecider": "Hanya yang mengurus agen ini yang memutuskan.",
+      "nobody": "Saat ini tidak ada yang mengurus agen ini. Minta ke admin.",
+      "notAudience": "Peranmu atau kanal ini tidak mengizinkanmu memanggil agen. Admin bisa mengubahnya.",
+      "keptOut": "Peran orang ini atau kanal ini tidak mengizinkannya memanggil agen sekarang. Admin bisa mengubahnya.",
+      "talks": "Agen ini sudah membalas kamu.",
+      "notAdded": "Tambahkan orang itu ke “Siapa yang bisa bicara” dulu.",
+      "notHere": "Agen ini tidak ada di percakapan ini. Tambahkan ke kanal dulu."
+    }
+  },
   "teamChecks": {
     "group": "Yang tidak diulangi agen",
     "teammate": "Tidak diulangi: <b>{{who}}</b> sudah melakukan ini dengan {{target}} {{when}}",
@@ -5665,6 +5689,7 @@
       "rightHandDecided": "Permintaan yang disetujui <b>{{name}}</b> untukmu hari ini: {{count}}",
       "rightHandPaused": "<b>{{name}}</b> berhenti menyetujui untukmu: kamu membatalkan 3 keputusannya minggu ini",
       "adminAskChannel": "<b>{{name}}</b> memintamu menambahkan <b>{{agent}}</b> ke #{{label}}",
+      "talkRequest": "<b>{{name}}</b> ingin bicara dengan <b>{{agent}}</b>",
       "adminAskCreate": "<b>{{name}}</b> meminta izin membuat agen",
       "adminAskWebhook": "<b>{{name}}</b> memintamu menyiapkan webhook {{service}} untuk rutinitas",
       "adminAskVoice": "<b>{{name}}</b> memintamu menyalakan pesan suara",
@@ -6693,7 +6718,7 @@
           "runner": "Perbarui program agentes.chat di {{machine}} untuk memakainya."
         },
         "empty": "Belum ada server MCP di {{machine}}. Tambahkan di sana dengan `claude mcp add --scope user`.",
-        "onlyPairer": "Hanya orang yang menghubungkan {{machine}} yang menyalakan server atau kunci. Anda bisa mematikannya.",
+        "onlyPairer": "Hanya pemilik {{machine}} yang menyalakan server atau kunci. Anda bisa mematikannya.",
         "plan": "Berpikir dengan {{label}}, paket milik {{owner}}: apa yang dibaca server ini masuk ke akun itu.",
         "planOwnerless": "Berpikir dengan {{label}}: apa yang dibaca server ini masuk ke akun itu.",
         "kind": {
@@ -11659,6 +11684,28 @@
     "createKeywords": "buat baru tambah create new",
     "empty": "Tidak ada hasil untuk “{{q}}”."
   },
+  "recents": {
+    "title": "Lanjutkan dari terakhir kali",
+    "palette": "Tempat terakhirmu",
+    "where": {
+      "channel": "Kanal",
+      "dm": "Pesan langsung",
+      "thread": "Utas di #{{channel}}",
+      "threadDm": "Utas dengan {{name}}",
+      "task": "Tugas",
+      "file": "Percakapan file",
+      "code": "Kode"
+    },
+    "wrote": "Kamu menulis {{when}}",
+    "read": "Kamu membaca {{when}}",
+    "unread": "Pesan baru",
+    "wereAt": {
+      "channel": "Kamu tadi di {{name}}",
+      "dm": "Kamu tadi mengobrol dengan {{name}}",
+      "titled": "Kamu tadi di “{{name}}”"
+    },
+    "open": "Buka"
+  },
   "codeSessions": {
     "beta": {
       "title": "Coding mode masih beta",
@@ -13688,6 +13735,7 @@
     "noneTitle": "Hubungkan aplikasi timmu",
     "noneTitlePersonal": "Hubungkan aplikasimu",
     "connectedFilter": "Terhubung",
+    "setUpFilter": "Perlu disiapkan",
     "suggested": "Disarankan untuk {{org}}",
     "suggestedPersonal": "Disarankan untukmu",
     "more": "Layanan lainnya",
@@ -17022,8 +17070,8 @@
       "tasksChange": "Tugas sekaligus di sini: {{max}}. Ubah di bawah.",
       "tasksOwner": "Tugas sekaligus di sini: {{max}}. Orang yang menghubungkannya bisa mengubahnya.",
       "tasksUpdate": "Tugas sekaligus di sini: {{max}}. Perbarui aplikasinya untuk mengubahnya dari sini.",
-      "tasksNoMemory": "Belum ada ruang untuk tugas lain: {{gb, number}} GB memori bebas. Tugas berikutnya mulai saat satu selesai.",
-      "tasksNoCpu": "Belum ada ruang untuk tugas lain: prosesor hampir penuh. Tugas berikutnya mulai saat bebannya turun.",
+      "tasksNoMemory": "Belum ada ruang untuk tugas lain: {{gb, number}} GB memori kosong. Tugas lain bisa mulai setelah tugas yang berjalan selesai atau dibatalkan.",
+      "tasksNoCpu": "Prosesor sedang sibuk, jadi tugas mungkin berjalan lebih lambat.",
       "tasksPushing": "Memaksa lebih keras: {{gb, number}} GB memori bebas. Aplikasimu sendiri bisa melambat.",
       "offline": "Agen menunggu sampai perangkat ini kembali.",
       "offlineSeen": "Terakhir terlihat {{time}}. Agen menunggu sampai perangkat ini kembali.",
@@ -20293,7 +20341,11 @@
       "backTitle": "Kembalikan ke {{name}}",
       "backLabel": "Catatan untuk {{name}}",
       "backPlaceholder": "Opsional: ada yang perlu diketahui {{name}}?",
-      "addNote": "Tinggalkan catatan"
+      "addNote": "Tinggalkan catatan",
+      "typeHint": "Kode dan kata sandi diketik langsung di kolom halaman.",
+      "noteSecret": "Ini terlihat seperti kode atau kata sandi. Catatan tidak masuk ke kolom: ketik langsung di sana.",
+      "typeInPage": "Ketik di halaman",
+      "sendAnyway": "Tetap kirim"
     },
     "now": {
       "ready": "Siap di {{computer}}",

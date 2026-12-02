@@ -1,3 +1,4 @@
+import { useRecents } from "@agenteschat/client";
 import {
   dedupe,
   formatSearch,
@@ -36,7 +37,8 @@ export interface SearchWords {
 
 /**
  * The search, apart from where it is drawn: the typed words read into chips (operators, ADR 0123), the sort, the
- * recent searches kept per workspace on this phone, the recent conversations. `SearchBody` draws it; a search screen
+ * recent searches kept per workspace on this phone, where I was on any device (`GET …/recents`) and the recent
+ * conversations (what an older server, without those places, has instead). `SearchBody` draws it; a search screen
  * and the bar at a tab root's foot each keep one.
  */
 export function useSearchModel(words: SearchWords) {
@@ -47,6 +49,7 @@ export function useSearchModel(words: SearchWords) {
   // Null until picked: by relevance with words, newest first without (as on the web).
   const [sort, setSort] = useState<SearchSort | null>(null);
   const orgId = useOrgId();
+  const places = useRecents(orgId);
   const directory = useSearchDirectory();
   const searchingWords = useMemo(() => searchWords(t), [t]);
   const text = parseSearch(q, directory, searchingWords).text;
@@ -111,6 +114,7 @@ export function useSearchModel(words: SearchWords) {
     startOp,
     cancel,
     list,
+    places,
   };
 }
 

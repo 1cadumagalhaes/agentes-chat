@@ -303,6 +303,7 @@ import type {
   PushDeviceInput,
   ReactionCount,
   ReadOnlyOrgSettings,
+  RecentPlace,
   Reminder,
   ReminderInput,
   RemovalPreview,
@@ -369,6 +370,7 @@ import type {
   SurfaceLinks,
   SurfaceNudge,
   SurfacePage,
+  TalkAsk,
   TaskManagerView,
   TaskOutput,
   TaskSteps,
@@ -1319,8 +1321,11 @@ export interface ApiClient {
     ): Promise<{ installation: GitHubAppInstallation }>;
     /** Unbinds an installation and uninstalls the app from that GitHub account; `uninstalled` false: GitHub didn't. */
     remove(orgId: string, id: string): Promise<{ uninstalled: boolean }>;
-    /** The server's owner: this server's page that sends the manifest to GitHub, to open. */
-    startManifest(returnTo: string): Promise<string>;
+    /**
+     * The server's owner: this server's page that sends the manifest to GitHub, to open. `handover`: it opens in a
+     * browser without this session (the desktop app, the phone), so it carries a one-time sign-in.
+     */
+    startManifest(returnTo: string, handover?: boolean): Promise<string>;
     /** The server's owner: removes the app made from Settings. */
     removeSettings(): Promise<GitHubAppSetup>;
     /** Repositories the organization's GitHub reaches, by account. */
@@ -2091,6 +2096,10 @@ export interface ApiClient {
     setPref(orgId: string, category: NoticeCategory, on: boolean): Promise<NoticePrefs>;
     /** "Pedir a um admin": an inbox row for whoever may do it (`admin_ask`); how many it reached. */
     askAdmins(orgId: string, ask: AdminAsk): Promise<{ sent: number }>;
+    /** "Pedir para falar" in a conversation: my own asks and the waiting ones I may decide. */
+    talkAsks(orgId: string, channelId: string): Promise<{ asks: TalkAsk[] }>;
+    askToTalk(orgId: string, input: { messageId: string; agentId: string }): Promise<TalkAsk>;
+    decideTalkAsk(orgId: string, askId: string, decision: "once" | "always" | "denied"): Promise<TalkAsk>;
   };
   calendar: {
     /** Events, routine runs, reminders, issue deadlines and proposals between `from` and `to` (ISO). */
@@ -2335,6 +2344,10 @@ export interface ApiClient {
     unreadTasks?(orgId: string): Promise<UnreadTask[]>;
     /** The live files whose conversation has a reply I haven't read, with the ones that mention me (ADR 0199). */
     unreadFiles?(orgId: string): Promise<UnreadFile[]>;
+  };
+  /** Where I was, on any device (`GET …/recents`): "Continuar de onde parou" and ⌘K's first rows. */
+  recents?: {
+    list(orgId: string, limit?: number): Promise<RecentPlace[]>;
   };
   /** "Trabalhando agora": agent runs in progress in the conversations you are in (any member). */
   working?: {

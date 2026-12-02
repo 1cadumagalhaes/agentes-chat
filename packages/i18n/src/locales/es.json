@@ -2545,9 +2545,9 @@
     "createdOn": "Creado el {{date}}",
     "newWorkspace": "Nuevo espacio de trabajo",
     "addWorkspace": "Añadir espacio de trabajo",
-    "addWorkspaceHint": "Entrar en uno que ya tienes, crear uno nuevo o usar el servidor de tu equipo",
-    "addAccount": "Añadir cuenta",
-    "addAccountHint": "Inicia sesión con otra cuenta sin salir de esta",
+    "addWorkspaceHint": "Unirte a otro espacio de trabajo, crear uno o entrar en un servidor por su dirección",
+    "addAccount": "Añadir otra cuenta",
+    "addAccountHint": "El acceso de otra persona en {{host}}, junto al tuyo",
     "yourServer": "Tu servidor",
     "serverHere": "El agentes.chat de esta {{device}}",
     "serverStopped": "detenido",
@@ -4530,6 +4530,30 @@
     "planOpen": "Las conversaciones con {{name}} usarán el plan de {{plan}} de {{owner}} y sus límites. {{owner}} recibirá un correo avisándole.",
     "plansTitle": "¿Usar los planes de {{owners}}?"
   },
+  "talkAsk": {
+    "locked": "{{name}} todavía no te responde.",
+    "ask": "Pedir para hablar",
+    "sent": "Pedido enviado a {{person}}. {{name}} responde aquí si lo permite.",
+    "sentTeam": "Pedido enviado a quien cuida de {{name}}. {{name}} responde aquí si lo permiten.",
+    "denied": "{{name}} no va a responder este mensaje.",
+    "composer": "{{name}} todavía no te responde. Después de enviar, puedes pedir para hablar.",
+    "requestTitle": "{{person}} quiere hablar con {{name}}",
+    "requestSub": "Todavía no está en “Quién puede hablar”.",
+    "once": "Responder esta vez",
+    "always": "Permitir siempre",
+    "notNow": "Ahora no",
+    "onlyYou": "Solo quien cuida de {{name}} ve esto",
+    "errors": {
+      "decided": "Alguien ya respondió a este pedido.",
+      "notDecider": "Solo quien cuida de este agente decide esto.",
+      "nobody": "Nadie cuida de este agente ahora. Pídeselo a un admin.",
+      "notAudience": "Tus roles o este canal no te dejan llamar agentes. Un admin puede cambiarlo.",
+      "keptOut": "Los roles de esta persona o este canal no le dejan llamar agentes ahora. Un admin puede cambiarlo.",
+      "talks": "Este agente ya te responde.",
+      "notAdded": "Primero añade a la persona en “Quién puede hablar”.",
+      "notHere": "Este agente no está en esta conversación. Añádelo al canal primero."
+    }
+  },
   "teamChecks": {
     "group": "Lo que el agente no repitió",
     "teammate": "No lo repetí: <b>{{who}}</b> ya hizo esto con {{target}} {{when}}",
@@ -6095,6 +6119,7 @@
       "rightHandDecided": "Pedidos que <b>{{name}}</b> aprobó por ti hoy: {{count}}",
       "rightHandPaused": "<b>{{name}}</b> dejó de aprobar por ti: deshiciste 3 de sus decisiones esta semana",
       "adminAskChannel": "<b>{{name}}</b> te pide añadir a <b>{{agent}}</b> a #{{label}}",
+      "talkRequest": "<b>{{name}}</b> quiere hablar con <b>{{agent}}</b>",
       "adminAskCreate": "<b>{{name}}</b> pide poder crear agentes",
       "adminAskWebhook": "<b>{{name}}</b> te pide configurar el webhook de {{service}} para rutinas",
       "adminAskVoice": "<b>{{name}}</b> te pide activar los mensajes de voz",
@@ -7192,7 +7217,7 @@
           "runner": "Actualiza el programa de agentes.chat en {{machine}} para usarlo."
         },
         "empty": "Todavía no hay servidores MCP en {{machine}}. Añade uno allí con `claude mcp add --scope user`.",
-        "onlyPairer": "Solo quien conectó {{machine}} activa un servidor o una clave. Tú puedes desactivarlos.",
+        "onlyPairer": "Solo quien es dueño de {{machine}} activa un servidor o una clave. Tú puedes desactivarlos.",
         "plan": "Piensa con {{label}}, el plan de {{owner}}: lo que leen estos servidores va a esa cuenta.",
         "planOwnerless": "Piensa con {{label}}: lo que leen estos servidores va a esa cuenta.",
         "kind": {
@@ -12485,6 +12510,28 @@
     "createKeywords": "crear nuevo añadir create new",
     "empty": "Nada para “{{q}}”."
   },
+  "recents": {
+    "title": "Continúa donde lo dejaste",
+    "palette": "Dónde estuviste",
+    "where": {
+      "channel": "Canal",
+      "dm": "Mensaje directo",
+      "thread": "Hilo en #{{channel}}",
+      "threadDm": "Hilo con {{name}}",
+      "task": "Tarea",
+      "file": "Conversación del archivo",
+      "code": "Código"
+    },
+    "wrote": "Escribiste {{when}}",
+    "read": "Leíste {{when}}",
+    "unread": "Mensajes nuevos",
+    "wereAt": {
+      "channel": "Estabas en {{name}}",
+      "dm": "Estabas hablando con {{name}}",
+      "titled": "Estabas en “{{name}}”"
+    },
+    "open": "Abrir"
+  },
   "codeSessions": {
     "beta": {
       "title": "Coding mode está en beta",
@@ -14670,6 +14717,7 @@
     "noneTitle": "Conecta las apps de tu equipo",
     "noneTitlePersonal": "Conecta tus apps",
     "connectedFilter": "Conectados",
+    "setUpFilter": "Para configurar",
     "suggested": "Sugeridos para {{org}}",
     "suggestedPersonal": "Sugeridos para ti",
     "more": "Más servicios",
@@ -18102,8 +18150,8 @@
       "tasksChange": "Tareas a la vez aquí: {{max}}. Cámbialo abajo.",
       "tasksOwner": "Tareas a la vez aquí: {{max}}. Quien la conectó puede cambiarlo.",
       "tasksUpdate": "Tareas a la vez aquí: {{max}}. Actualiza su app para cambiarlo desde aquí.",
-      "tasksNoMemory": "No hay espacio para otra tarea ahora: {{gb, number}} GB de memoria libres. La siguiente empieza cuando termine una.",
-      "tasksNoCpu": "No hay espacio para otra tarea ahora: el procesador está casi al máximo. La siguiente empieza cuando se calme.",
+      "tasksNoMemory": "No hay espacio para otra tarea ahora: {{gb, number}} GB de memoria libres. Otra puede empezar cuando una tarea en curso termine o se cancele.",
+      "tasksNoCpu": "El procesador está ocupado ahora, así que las tareas pueden ir más lentas.",
       "tasksPushing": "Exigiendo más: {{gb, number}} GB de memoria libres. Tus propias apps pueden ir más lentas.",
       "offline": "Los agentes esperan a que vuelva.",
       "offlineSeen": "Visto por última vez {{time}}. Los agentes esperan a que vuelva.",
@@ -21481,7 +21529,11 @@
       "backTitle": "Devolverle el control a {{name}}",
       "backLabel": "Nota para {{name}}",
       "backPlaceholder": "Opcional: ¿algo que {{name}} deba saber?",
-      "addNote": "Dejar una nota"
+      "addNote": "Dejar una nota",
+      "typeHint": "Los códigos y las contraseñas van directo en el campo de la página.",
+      "noteSecret": "Esto parece un código o una contraseña. La nota no llega al campo: escríbelo directamente ahí.",
+      "typeInPage": "Escribir en la página",
+      "sendAnyway": "Enviar de todos modos"
     },
     "now": {
       "ready": "Listo en {{computer}}",

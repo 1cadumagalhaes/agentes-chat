@@ -2473,9 +2473,9 @@
     "createdOn": "Gemaakt op {{date}}",
     "newWorkspace": "Nieuwe werkruimte",
     "addWorkspace": "Werkruimte toevoegen",
-    "addWorkspaceHint": "Doe mee met een bestaande, maak een nieuwe of gebruik de server van je team",
-    "addAccount": "Account toevoegen",
-    "addAccountHint": "Log in bij een ander account zonder dit te verlaten",
+    "addWorkspaceHint": "Bij een andere werkruimte aansluiten, er een maken of via het adres inloggen bij een server",
+    "addAccount": "Nog een account toevoegen",
+    "addAccountHint": "De login van iemand anders op {{host}}, naast die van jou",
     "yourServer": "Je server",
     "serverHere": "agentes.chat op deze {{device}}",
     "serverStopped": "gestopt",
@@ -4376,6 +4376,30 @@
     "planOpen": "Gesprekken met {{name}} gebruiken het {{plan}}-abonnement van {{owner}} en de limieten ervan. {{owner}} krijgt hierover een e-mail.",
     "plansTitle": "De abonnementen van {{owners}} gebruiken?"
   },
+  "talkAsk": {
+    "locked": "{{name}} antwoordt je nog niet.",
+    "ask": "Vragen om te praten",
+    "sent": "Verzoek gestuurd naar {{person}}. {{name}} antwoordt hier als het mag.",
+    "sentTeam": "Verzoek gestuurd naar wie voor {{name}} zorgt. {{name}} antwoordt hier als het mag.",
+    "denied": "{{name}} antwoordt niet op dit bericht.",
+    "composer": "{{name}} antwoordt je nog niet. Na het versturen kun je vragen om te praten.",
+    "requestTitle": "{{person}} wil met {{name}} praten",
+    "requestSub": "Nog niet bij ‘Wie mag praten’.",
+    "once": "Deze keer antwoorden",
+    "always": "Altijd toestaan",
+    "notNow": "Nu niet",
+    "onlyYou": "Alleen wie voor {{name}} zorgt ziet dit",
+    "errors": {
+      "decided": "Iemand heeft dit verzoek al beantwoord.",
+      "notDecider": "Alleen wie voor deze agent zorgt beslist dit.",
+      "nobody": "Niemand zorgt nu voor deze agent. Vraag het een admin.",
+      "notAudience": "Je rollen of dit kanaal laten je geen agents oproepen. Een admin kan dat veranderen.",
+      "keptOut": "De rollen van deze persoon of dit kanaal laten hen nu geen agents oproepen. Een admin kan dat veranderen.",
+      "talks": "Deze agent antwoordt je al.",
+      "notAdded": "Voeg de persoon eerst toe bij ‘Wie mag praten’.",
+      "notHere": "Deze agent zit niet in dit gesprek. Voeg hem eerst toe aan het kanaal."
+    }
+  },
   "teamChecks": {
     "group": "Wat de agent niet herhaalde",
     "teammate": "Niet herhaald: <b>{{who}}</b> deed dit al {{when}} met {{target}}",
@@ -5900,6 +5924,7 @@
       "rightHandDecided": "Verzoeken die <b>{{name}}</b> vandaag voor je goedkeurde: {{count}}",
       "rightHandPaused": "<b>{{name}}</b> keurt niet meer voor je goed: je hebt deze week 3 beslissingen ongedaan gemaakt",
       "adminAskChannel": "<b>{{name}}</b> vraagt je <b>{{agent}}</b> toe te voegen aan #{{label}}",
+      "talkRequest": "<b>{{name}}</b> wil met <b>{{agent}}</b> praten",
       "adminAskCreate": "<b>{{name}}</b> vraagt om agents te mogen maken",
       "adminAskWebhook": "<b>{{name}}</b> vraagt je de {{service}}-webhook voor routines in te stellen",
       "adminAskVoice": "<b>{{name}}</b> vraagt je spraakberichten aan te zetten",
@@ -6993,7 +7018,7 @@
           "runner": "Werk het agentes.chat-programma op {{machine}} bij om dit te gebruiken."
         },
         "empty": "Nog geen MCP-servers op {{machine}}. Voeg er daar een toe met `claude mcp add --scope user`.",
-        "onlyPairer": "Alleen wie {{machine}} heeft verbonden, zet een server of een sleutel aan. Jij kunt ze uitzetten.",
+        "onlyPairer": "Alleen de eigenaar van {{machine}} zet een server of een sleutel aan. Jij kunt ze uitzetten.",
         "plan": "Denkt met {{label}}, het abonnement van {{owner}}: wat deze servers lezen, gaat naar dat account.",
         "planOwnerless": "Denkt met {{label}}: wat deze servers lezen, gaat naar dat account.",
         "kind": {
@@ -12166,6 +12191,28 @@
     "createKeywords": "maken nieuw toevoegen create new",
     "empty": "Niets voor “{{q}}”."
   },
+  "recents": {
+    "title": "Verder waar je gebleven was",
+    "palette": "Waar je was",
+    "where": {
+      "channel": "Kanaal",
+      "dm": "Direct bericht",
+      "thread": "Thread in #{{channel}}",
+      "threadDm": "Thread met {{name}}",
+      "task": "Taak",
+      "file": "Gesprek over bestand",
+      "code": "Code"
+    },
+    "wrote": "Je hebt {{when}} geschreven",
+    "read": "Je hebt het {{when}} gelezen",
+    "unread": "Nieuwe berichten",
+    "wereAt": {
+      "channel": "Je was in {{name}}",
+      "dm": "Je was in gesprek met {{name}}",
+      "titled": "Je was in ‘{{name}}’"
+    },
+    "open": "Openen"
+  },
   "codeSessions": {
     "beta": {
       "title": "Coding mode is in bèta",
@@ -14283,6 +14330,7 @@
     "noneTitle": "Verbind de apps van je team",
     "noneTitlePersonal": "Verbind je apps",
     "connectedFilter": "Gekoppeld",
+    "setUpFilter": "Nog in te stellen",
     "suggested": "Aanbevolen voor {{org}}",
     "suggestedPersonal": "Aanbevolen voor jou",
     "more": "Meer diensten",
@@ -17667,8 +17715,8 @@
       "tasksChange": "Taken tegelijk hier: {{max}}. Wijzig het hieronder.",
       "tasksOwner": "Taken tegelijk hier: {{max}}. Wie hem heeft gekoppeld, kan dat wijzigen.",
       "tasksUpdate": "Taken tegelijk hier: {{max}}. Werk zijn app bij om het hiervandaan te wijzigen.",
-      "tasksNoMemory": "Nu geen ruimte voor nog een taak: {{gb, number}} GB geheugen vrij. De volgende start zodra er een klaar is.",
-      "tasksNoCpu": "Nu geen ruimte voor nog een taak: de processor is bijna vol. De volgende start zodra hij rustiger wordt.",
+      "tasksNoMemory": "Nu geen ruimte voor nog een taak: {{gb, number}} GB geheugen vrij. Een volgende kan starten zodra een lopende taak klaar is of geannuleerd wordt.",
+      "tasksNoCpu": "De processor is nu druk bezet, dus taken kunnen trager lopen.",
       "tasksPushing": "Harder pushen: {{gb, number}} GB geheugen vrij. Je eigen apps kunnen trager worden.",
       "offline": "Agents wachten tot het terug is.",
       "offlineSeen": "Laatst gezien {{time}}. Agents wachten tot het terug is.",
@@ -21045,7 +21093,11 @@
       "backLabel_female": "Notitie voor {{name}}",
       "backPlaceholder": "Optioneel: iets wat {{name}} moet weten?",
       "backPlaceholder_female": "Optioneel: iets wat {{name}} moet weten?",
-      "addNote": "Notitie achterlaten"
+      "addNote": "Notitie achterlaten",
+      "typeHint": "Codes en wachtwoorden typ je direct in het veld van de pagina.",
+      "noteSecret": "Dit lijkt een code of wachtwoord. Een notitie komt niet in het veld: typ het daar direct in.",
+      "typeInPage": "Typen op de pagina",
+      "sendAnyway": "Toch versturen"
     },
     "now": {
       "ready": "Klaar op {{computer}}",

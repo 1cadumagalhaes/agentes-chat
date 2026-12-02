@@ -2591,10 +2591,10 @@ export const ptBR = {
     createdOn: "Criado em {{date}}",
     newWorkspace: "Novo workspace",
     addWorkspace: "Adicionar workspace",
-    addWorkspaceHint: "Entrar em um que já existe, criar um novo ou usar o servidor da equipe",
+    addWorkspaceHint: "Entrar em outro workspace, criar um ou entrar em um servidor pelo endereço",
     /** Another account on this server, signed in beside the one open (ADR 0183). */
-    addAccount: "Adicionar conta",
-    addAccountHint: "Entrar com outra conta sem sair desta",
+    addAccount: "Adicionar outra conta",
+    addAccountHint: "O login de outra pessoa em {{host}}, junto com o seu",
     yourServer: "Seu servidor",
     /** A server's line in "Your workspaces" in the desktop app: the one on this computer, and its state (ADR 0158). */
     serverHere: "O agentes.chat neste {{device}}",
@@ -4701,6 +4701,36 @@ export const ptBR = {
       "As conversas com {{name}} vão usar o plano do {{plan}} de {{owner}} e os limites dele. {{owner}} vai receber um email avisando.",
     plansTitle: "Usar os planos de {{owners}}?",
   },
+  talkAsk: {
+    /** Under my message, for an agent it named that doesn't answer me (its "Quem pode falar" leaves me out). */
+    locked: "{{name}} ainda não responde a você.",
+    ask: "Pedir para falar",
+    /** After asking: whom it went to (the agent's owner). */
+    sent: "Pedido enviado a {{person}}. {{name}} responde aqui se for liberado.",
+    /** After asking an agent nobody owns: it went to who manages it. */
+    sentTeam: "Pedido enviado a quem cuida de {{name}}. {{name}} responde aqui se for liberado.",
+    denied: "{{name}} não vai responder esta mensagem.",
+    /** Over the composer, while the draft names an agent that doesn't answer me. */
+    composer: "{{name}} ainda não responde a você. Depois de enviar, você pode pedir para falar.",
+    /** Under the person's message, for whoever looks after the agent. */
+    requestTitle: "{{person}} quer falar com {{name}}",
+    requestSub: "Ainda não está em Quem pode falar.",
+    once: "Responder esta vez",
+    always: "Deixar sempre",
+    notNow: "Agora não",
+    onlyYou: "Só quem cuida de {{name}} vê isto",
+    errors: {
+      decided: "Alguém já respondeu a este pedido.",
+      notDecider: "Só quem cuida deste agente decide isto.",
+      nobody: "Ninguém cuida deste agente agora. Peça a um admin.",
+      notAudience: "Suas funções ou este canal não deixam você chamar agentes. Um admin pode mudar isso.",
+      /** Para quem decide: a pessoa que pediu não pode chamar agentes aqui agora (`talk_ask.kept_out`). */
+      keptOut: "As funções da pessoa ou este canal não deixam ela chamar agentes agora. Um admin pode mudar isso.",
+      talks: "Este agente já responde a você.",
+      notAdded: "Adicione a pessoa em Quem pode falar primeiro.",
+      notHere: "Este agente não está nesta conversa. Adicione-o ao canal primeiro.",
+    },
+  },
   teamChecks: {
     group: "O que o agente não repetiu",
     teammate: "Não repeti: <b>{{who}}</b> já tinha feito isso com {{target}} {{when}}",
@@ -6311,6 +6341,7 @@ export const ptBR = {
       rightHandPaused: "<b>{{name}}</b> parou de aprovar por você: você desfez 3 decisões nesta semana",
       /** "Pedir a um admin" (`admin_ask`): who asked, and what. */
       adminAskChannel: "<b>{{name}}</b> pede para adicionar <b>{{agent}}</b> a #{{label}}",
+      talkRequest: "<b>{{name}}</b> quer falar com <b>{{agent}}</b>",
       adminAskCreate: "<b>{{name}}</b> pede para poder criar agentes",
       adminAskWebhook: "<b>{{name}}</b> pede para ligar o webhook do {{service}} para rotinas",
       adminAskVoice: "<b>{{name}}</b> pede para ligar as mensagens de voz",
@@ -7510,7 +7541,7 @@ export const ptBR = {
           runner: "Atualize o programa do agentes.chat em {{machine}} para usar.",
         },
         empty: "Nenhum servidor MCP em {{machine}} ainda. Adicione lá com `claude mcp add --scope user`.",
-        onlyPairer: "Só quem conectou {{machine}} liga um servidor ou uma chave. Você pode desligar.",
+        onlyPairer: "Só quem é dono de {{machine}} liga um servidor ou uma chave. Você pode desligar.",
         plan: "Pensa com {{label}}, o plano de {{owner}}: o que esses servidores leem vai para essa conta.",
         planOwnerless: "Pensa com {{label}}: o que esses servidores leem vai para essa conta.",
         kind: {
@@ -12765,6 +12796,30 @@ export const ptBR = {
     createKeywords: "criar novo adicionar",
     empty: "Nada com “{{q}}”.",
   },
+  /** Onde você esteve, em qualquer aparelho (`GET …/recents`): o card do Início, o de Conversas no celular e o ⌘K. */
+  recents: {
+    title: "Continuar de onde parou",
+    palette: "Onde você esteve",
+    where: {
+      channel: "Canal",
+      dm: "Mensagem direta",
+      thread: "Thread em #{{channel}}",
+      threadDm: "Thread com {{name}}",
+      task: "Tarefa",
+      file: "Conversa do arquivo",
+      code: "Código",
+    },
+    wrote: "Você escreveu {{when}}",
+    read: "Você leu {{when}}",
+    unread: "Mensagens novas",
+    /** The one-time line when the app opens somewhere else than where you were last (on another device). */
+    wereAt: {
+      channel: "Você estava em {{name}}",
+      dm: "Você estava conversando com {{name}}",
+      titled: "Você estava em “{{name}}”",
+    },
+    open: "Abrir",
+  },
   /** Código (ADR 0215): sessões em que um pedido é trabalhado numa worktree própria no computador de um agente. */
   codeSessions: {
     /** The beta notice, once, the first time the Code page opens: what the mode is, as a diff. */
@@ -14958,6 +15013,7 @@ export const ptBR = {
     noneTitle: "Conecte os apps do seu time",
     noneTitlePersonal: "Conecte os seus apps",
     connectedFilter: "Conectados",
+    setUpFilter: "Para configurar",
     suggested: "Sugeridos para a {{org}}",
     suggestedPersonal: "Sugeridos para você",
     more: "Mais serviços",
@@ -18173,9 +18229,8 @@ export const ptBR = {
       tasksOwner: "Tarefas ao mesmo tempo aqui: {{max}}. Quem conectou este computador pode mudar isso.",
       tasksUpdate: "Tarefas ao mesmo tempo aqui: {{max}}. Atualize o app dele para mudar isso daqui.",
       tasksNoMemory:
-        "Sem espaço para outra tarefa agora: {{gb, number}} GB de memória livres. A próxima começa quando uma terminar.",
-      tasksNoCpu:
-        "Sem espaço para outra tarefa agora: o processador está quase cheio. A próxima começa quando ele aliviar.",
+        "Sem espaço para outra tarefa agora: {{gb, number}} GB de memória livres. Outra pode começar quando uma tarefa em andamento terminar ou for cancelada.",
+      tasksNoCpu: "O processador está ocupado agora, então as tarefas podem ficar mais lentas.",
       tasksPushing: "Forçando mais: {{gb, number}} GB de memória livres. Os seus apps podem ficar lentos.",
       offline: "Os agentes esperam ele voltar.",
       offlineSeen: "Visto às {{time}}. Os agentes esperam ele voltar.",
@@ -21743,6 +21798,13 @@ export const ptBR = {
       backPlaceholder_female: "Opcional: o que a {{name}} precisa saber?",
       /** Handing back: opens the optional note. */
       addNote: "Deixar um recado",
+      /** In control of an agent's request: where a code or a password goes (not the note, not the chat). */
+      typeHint: "Códigos e senhas vão direto no campo da página.",
+      /** A hand-back note shaped like a code or a password: it isn't sent until the person chooses. */
+      noteSecret: "Isso parece um código ou uma senha. O recado não entra no campo: digite direto nele.",
+      /** Types the note into the page's focused field instead of sending it. */
+      typeInPage: "Digitar na página",
+      sendAnyway: "Enviar mesmo assim",
     },
     now: {
       ready: "Pronto no {{computer}}",

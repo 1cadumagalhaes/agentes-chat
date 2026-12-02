@@ -395,7 +395,7 @@ export async function agentComputerInfo(
 /** `GET …/agents/{id}/computer`: which computer the agent uses (ADR 0025). */
 export interface AgentComputerView {
   target: ComputerTarget;
-  /** For whoever owns or manages the agent on a connected computer (`ownMcpOf`); null elsewhere. */
+  /** For whoever owns or manages the agent on a person's own computer (`ownersComputer`); null elsewhere. */
   ownMcp: OwnMcp | null;
 }
 
@@ -439,7 +439,7 @@ export type OwnMcpPick = { name: string; keys?: string[] };
 
 const ownMcpBlock = (
   agent: { brain: string; brainAccountId: string | null },
-  machine: Pick<MachineRow, "executors" | "protocol">,
+  machine: Pick<MachineRow, "kind" | "executors" | "protocol">,
 ): OwnMcpBlock | null =>
   agent.brain !== "claude_code"
     ? "brain"
@@ -447,7 +447,8 @@ const ownMcpBlock = (
       ? "system"
       : agent.brainAccountId && machine.protocol < LOCAL_MCP_PROTOCOL
         ? "sign_in"
-        : machine.protocol < OWN_MCP_PROTOCOL
+        : // The server's own computer only ever gets picked servers, never the owner's settings (`personalMcp`).
+          machine.protocol < (machine.kind === "host" ? LOCAL_MCP_PROTOCOL : OWN_MCP_PROTOCOL)
           ? "runner"
           : null;
 
@@ -475,11 +476,22 @@ export function widens(current: readonly OwnMcpPick[], next: readonly OwnMcpPick
   });
 }
 
-/** The agent and its connected computer, for anyone who owns or manages the agent; else null. */
+/**
+ * A computer that is one person's own, so its user-scope MCP servers are theirs to lend (ADR 0032): one they connected,
+ * or the server's own computer (`host`) whose runner runs every agent as its one OS user (single mode, as on the Mac
+ * the desktop app runs the server on), as its recorded pairer (ADR 0085 §3). A host in system mode, or one whose mode
+ * isn't known yet (no hello), and the workspace's computers (`managed`) are nobody's.
+ */
+const ownersComputer = (machine: Pick<MachineRow, "kind" | "pairedByUserId" | "executors" | "lastSeenAt">) =>
+  machine.pairedByUserId !== null &&
+  (machine.kind === "connected" ||
+    (machine.kind === "host" && machine.lastSeenAt !== null && machine.executors?.mode !== "system"));
+
+/** The agent and its person's own computer (`ownersComputer`), for anyone who owns or manages the agent; else null. */
 async function ownMcpComputer(db: Database, orgId: string, agentId: string) {
   const agent = await getAgent(db, orgId, agentId);
   const machine = agent?.machineId ? await getMachine(db, orgId, agent.machineId) : null;
-  if (!agent || !machine || machine.kind !== "connected" || !machine.pairedByUserId) return null;
+  if (!agent || !machine || !ownersComputer(machine)) return null;
   return { agent, machine };
 }
 
@@ -569,7 +581,12 @@ export async function setAgentOwnMcp(
 ): Promise<OwnMcp> {
   await requireComputerManager(db, actorId, orgId, agentId);
   const at = await ownMcpComputer(db, orgId, agentId);
-  if (!at) throw new ValidationError("This agent has no computer someone connected.", "machine.own_mcp_no_computer");
+  if (!at) {
+    throw new ValidationError(
+      "This agent isn't on a person's own computer, so there are no MCP servers of theirs to use.",
+      "machine.own_mcp_no_computer",
+    );
+  }
   const { agent, machine } = at;
   const asked: OwnMcpChange = typeof change === "boolean" ? { on: change } : change;
   const reported = reportedServers(machine);
@@ -610,7 +627,7 @@ export async function setAgentOwnMcp(
   if (next === null || widens(current, resolved)) {
     if (machine.pairedByUserId !== actorId) {
       throw new ForbiddenError(
-        "Only whoever connected this agent's computer can let it use more of their MCP servers or keys there. Ask them.",
+        "Only the person whose computer this agent uses can let it use more of their MCP servers or keys there. Ask them.",
         "machine.not_owner",
       );
     }
@@ -679,7 +696,7 @@ export async function agentOwnMcp(
   const agent = await getAgentCached(db, turn.orgId, turn.agentId);
   if (!agent?.ownMcpMachineId || agent.ownMcpMachineId !== turn.session.machineId) return null;
   const machine = await getMachine(db, turn.orgId, agent.ownMcpMachineId);
-  if (machine?.kind !== "connected" || machine.pairedByUserId === null || ownMcpBlock(agent, machine)) return null;
+  if (!machine || !ownersComputer(machine) || ownMcpBlock(agent, machine)) return null;
   if (machine.protocol < LOCAL_MCP_PROTOCOL) {
     return turn.account || agent.ownMcpServers !== null ? null : { personal: true };
   }

@@ -19,6 +19,7 @@ import { Button, Chip, Dialog, DialogFooter, Icon, InfoHint, List } from "@agent
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
+import { inDesktopApp } from "@/lib/desktop";
 import { navigateAway } from "@/lib/navigate";
 import { useToast } from "@/lib/toast";
 
@@ -182,13 +183,20 @@ function RemoveInstallationDialog({
   );
 }
 
-/** Starts creating this server's GitHub app on GitHub (its manifest); GitHub sends the owner back to Conectores. */
+/**
+ * Starts creating this server's GitHub app on GitHub (its manifest); GitHub sends the owner back to Conectores. The
+ * desktop app opens that page in the system browser, which has no session of ours: it goes with a one-time sign-in.
+ */
 export function useCreateServerApp() {
   const { org } = useOrg();
   const start = useStartGitHubAppManifest();
   return {
     pending: start.isPending,
-    run: () => start.mutate(connectorsPath(org.id), { onSuccess: (url) => navigateAway(url) }),
+    run: () =>
+      start.mutate(
+        { returnTo: connectorsPath(org.id), handover: inDesktopApp() },
+        { onSuccess: (url) => navigateAway(url) },
+      ),
   };
 }
 

@@ -27,7 +27,7 @@ import type { ChatRows } from "./useChatRows";
 import type { ChatSend } from "./useChatSend";
 import type { ConversationActions } from "./useConversationActions";
 import type { FollowEnd } from "./useFollowEnd";
-import { LineAskBar, LiveWorkingLine } from "./work-line";
+import { LineAskBar, LiveTypingLine, LiveWorkingLine } from "./work-line";
 
 const COMPOSER_INPUT_ID = "chat-composer";
 
@@ -104,6 +104,7 @@ export function ChatDock({
   longFromField,
   mentionCard,
   onType,
+  onText,
   onFocusField,
   orgId,
   dmAgentId,
@@ -156,6 +157,7 @@ export function ChatDock({
     | "longFromField"
     | "mentionCard"
     | "onType"
+    | "onText"
     | "onFocusField"
     | "quote"
     | "voiceOn"
@@ -272,14 +274,15 @@ export function ChatDock({
             runs={runs}
             consults={lineBase}
             consultData={consultData}
-            typing={live.typing}
-            meId={meId}
-            threadId={threadId}
             onSeeConsult={seeConsult}
             onOpenBrowser={openBrowserLine}
             stop={lineStop}
             rest={returnLine}
           />
+        ) : null}
+        {/* People typing or recording, right above the composer: never inside the agents' working line. */}
+        {member && !awayAsk && !waitingFirst ? (
+          <LiveTypingLine typing={live.typing} meId={meId} threadId={threadId} />
         ) : null}
         {org?.deletion ? (
           // Being deleted, it reads as ever and takes no message, nor anyone joining (ADR 0088 §7).
@@ -315,6 +318,7 @@ export function ChatDock({
               {...(canAttach ? { onLongAsFile: longFromField } : {})}
               mention={mentionCard}
               onType={onType}
+              onText={onText}
               onFocusField={onFocusField}
               orgId={orgId}
               channelId={channelId}

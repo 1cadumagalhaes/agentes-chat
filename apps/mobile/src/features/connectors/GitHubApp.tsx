@@ -6,6 +6,7 @@ import {
   useGitHubApp,
   useInstallGitHubApp,
   useRemoveGitHubApp,
+  useStartGitHubAppManifest,
 } from "@agenteschat/client";
 import { GITHUB_APP_AUTH } from "@agenteschat/client/lib/connected";
 import { knownErrorText, oauthReturnText } from "@agenteschat/client/lib/errors";
@@ -19,7 +20,6 @@ import {
 import { can } from "@agenteschat/client/lib/permissions";
 import * as WebBrowser from "expo-web-browser";
 import { useTranslation } from "react-i18next";
-import { serverUrl } from "@/lib/server";
 import { useOrg } from "@/providers/org";
 import { GroupedFooter, GroupedHeader, GroupedList, GroupedRow, useToast } from "@/ui";
 import { openPage } from "../ai/parts";
@@ -71,7 +71,7 @@ export function useInstallGitHubAppHere() {
  * The GitHub connection's screen, as the web's Repositórios do GitHub: the accounts the app is installed on (each
  * opens Gerenciar no GitHub and Remover), installing on another account, an account for GitHub through the app
  * alone; and, for the server's owner only, this server's app, made in the browser (GitHub's manifest flow needs its
- * session).
+ * session, so the page goes with a one-time sign-in of the app's).
  */
 export function GitHubAppGroup({ onConnectAccount }: { onConnectAccount: () => void }) {
   const { t } = useTranslation();
@@ -83,11 +83,23 @@ export function GitHubAppGroup({ onConnectAccount }: { onConnectAccount: () => v
   const connections = useConnections(orgId);
   const remove = useRemoveGitHubApp(orgId);
   const installer = useInstallGitHubAppHere();
+  const startApp = useStartGitHubAppManifest();
   const github = connections.data?.find((c) => c.connector === "github" && !c.revokedAt);
   const panel = githubAppPanel(info.data, admin, github);
   const setup = info.data?.setup;
   if (!panel && !setup) return null;
 
+  const createApp = () =>
+    startApp.mutate(
+      { returnTo: `/org/${orgId}/settings/connectors`, handover: true },
+      {
+        onSuccess: openPage,
+        onError: (error) => {
+          errorHaptic();
+          toast({ title: knownErrorText(t, error) ?? t("mobile.app.failed"), icon: "x" });
+        },
+      },
+    );
   const install = async () => {
     const { error } = await installer.run();
     if (!error) return;
@@ -206,7 +218,8 @@ export function GitHubAppGroup({ onConnectAccount }: { onConnectAccount: () => v
               <GroupedRow
                 icon="globe"
                 label={t("mobile.connectors.githubApp.createInBrowser")}
-                onPress={() => openPage(`${serverUrl()}/org/${orgId}/settings/connectors`)}
+                disabled={startApp.isPending}
+                onPress={createApp}
               />
             ) : null}
             {eventsUrl ? (

@@ -3,17 +3,19 @@ import { View } from "react-native";
 import { SectionHeader } from "@/ui";
 import { ConversationRowView } from "../chats/ConversationRowView";
 import { kindOf } from "../chats/logic";
+import { RecentPlaceRow } from "../chats/RecentPlaceRow";
 import type { SearchModel } from "./model";
 import { FilterChips, FilteredResults, FilterWords, OperatorPicker, RecentSearches } from "./SearchFilters";
 import { SearchResults } from "./SearchResults";
 
-/** Conversations the empty search lists ("Recentes"). */
+/** Places the empty search lists ("Onde você esteve"), or conversations from a server without them. */
 const RECENT = 6;
 
 /**
  * What the search shows under its field: the chips of the typed operators, the picker while one is typed, the
  * results grouped with their counts (by channel and sorted when there are chips); with nothing typed, the recent
- * searches, the filters in words (De, Em, Com arquivo, Data: each starts its operator) and the recent conversations.
+ * searches, the filters in words (De, Em, Com arquivo, Data: each starts its operator) and where I was on any device
+ * (`GET …/recents`; an older server: the recent conversations).
  */
 export function SearchBody({ model }: { model: SearchModel }) {
   const { t } = useTranslation();
@@ -43,7 +45,14 @@ export function SearchBody({ model }: { model: SearchModel }) {
         <View>
           <RecentSearches recent={model.recent} onPick={model.pickRecent} onClear={model.clearRecent} />
           <FilterWords onPick={model.startOp} />
-          {model.list.rows.length > 0 ? (
+          {model.places.data && model.places.data.length > 0 ? (
+            <View>
+              <SectionHeader title={t("recents.palette")} />
+              {model.places.data.slice(0, RECENT).map((p, i) => (
+                <RecentPlaceRow key={`${p.channelId}:${p.threadId ?? ""}`} place={p} divider={i > 0} />
+              ))}
+            </View>
+          ) : model.places.isLoading ? null : model.list.rows.length > 0 ? (
             <View>
               <SectionHeader title={t("mobile.find.conversations")} />
               {model.list.rows

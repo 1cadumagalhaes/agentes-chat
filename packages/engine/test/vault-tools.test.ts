@@ -1495,6 +1495,30 @@ test("sending says the real reason: a closed request, a computer away (still ope
   expect(await requestRow(removed)).toMatchObject({ status: "canceled", endReason: "computer_changed" });
 });
 
+test("a code reaches the computer marked as one, so a plain text field may take it; a password never is", async () => {
+  const v = await vaultSetup();
+  const sent: string[] = [];
+  const hub = {
+    ...v.hub,
+    call: (...args: unknown[]) => {
+      sent.push(JSON.stringify(args));
+      return Promise.reject(new MachineRequestError("timeout", "no answer in this test"));
+    },
+  };
+  const deps = { db: f.db, pubsub: f.pubsub, machines: { hub } } as unknown as Parameters<typeof deliverSecret>[0];
+  const box = { v: 1, epk: "e", iv: "i", ct: "c" };
+  const deliverOf = async (id: string) => {
+    await deliverSecret(deps, f.owner.id, f.org.id, id, box).catch(() => {});
+    return JSON.parse(sent.find((frame) => frame.includes('"deliver"') && frame.includes(id)) ?? "null");
+  };
+  const targetOf = (frame: unknown): unknown =>
+    JSON.parse(JSON.stringify(frame).match(/"target":(\{[^}]*\})/)?.[1] ?? "null");
+  const code = await askFor(await v.runFor(f.owner.id), { name: "ACME_CODE", code: { digits: 6 } });
+  expect(targetOf(await deliverOf(code))).toEqual({ kind: "site", site: "https://accounts.google.com", code: true });
+  const password = await askFor(await v.runFor(f.owner.id), { name: "ACME_PASSWORD" });
+  expect(targetOf(await deliverOf(password))).toEqual({ kind: "site", site: "https://accounts.google.com" });
+});
+
 test("a stopped run leaves its request saying so", async () => {
   const v = await vaultSetup();
   const ana = await v.runFor(f.owner.id);
