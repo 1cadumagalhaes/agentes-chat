@@ -753,7 +753,7 @@ export function AuthPage({
                   <Input
                     className="auth__big auth__codeInput"
                     aria-label={t("auth.code.label")}
-                    placeholder="ABCD-EFGH"
+                    placeholder={"ABCD-EFGH"}
                     autoComplete="one-time-code"
                     autoCapitalize="characters"
                     spellCheck={false}

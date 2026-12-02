@@ -44,7 +44,9 @@ export function ComputerSignInPage() {
   return (
     <Page title={t("mobile.me.computerSignIn.title")}>
       {localOnly ? (
-        <GroupedFooter>{`${t("openOnPhone.localOnlyComputer")} ${t("openOnPhone.localOnlyHow")}`}</GroupedFooter>
+        <GroupedFooter>
+          {t("common.joinSentences", { a: t("openOnPhone.localOnlyComputer"), b: t("openOnPhone.localOnlyHow") })}
+        </GroupedFooter>
       ) : code.isError ? (
         <View style={styles.box}>
           <Text variant="callout" tone="danger" accessibilityLiveRegion="polite">

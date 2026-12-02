@@ -328,7 +328,7 @@ function OwnMcpKeys({
           disabled={pending}
           onClick={() => onChange(keys.filter((x) => x !== k))}
         >
-          <code>{k}</code> ×
+          <code>{k}</code> <Icon name="close" size={14} />
         </Button>
       ))}
       {options.length > 0 && (
