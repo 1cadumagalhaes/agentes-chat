@@ -111,6 +111,9 @@
     "search": "Recherche",
     "withCount": "{{label}}, {{count}}"
   },
+  "dock": {
+    "goTo": "Aller à"
+  },
   "home": {
     "greeting": {
       "morning": "Bonjour, {{name}}",

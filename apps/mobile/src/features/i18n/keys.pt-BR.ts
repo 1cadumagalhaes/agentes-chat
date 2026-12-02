@@ -116,6 +116,9 @@ export const featureKeysPtBR = {
     search: "Buscar",
     withCount: "{{label}}, {{count}}",
   },
+  dock: {
+    goTo: "Ir para",
+  },
   home: {
     greeting: {
       morning: "Bom dia, {{name}}",

@@ -142,7 +142,7 @@ describe("large titles settle", () => {
   });
 
   test("Android's Search tab has no bar from its first frame: its search bar stands in the bar's place", () => {
-    const layout = app("(app)/(main)/(tabs)/search/_layout.tsx");
+    const layout = app("(app)/(main,sheet)/(tabs)/search/_layout.tsx");
     expect(layout).toContain('const ROOT = Platform.OS === "android" ? { headerShown: false } : undefined;');
     expect(layout).toContain('<TabStack title={t("mobile.find.title")} {...(ROOT ? { root: ROOT } : {})} />');
     // The tab's stack sets the root's own options with its title, for the first frame.
@@ -153,7 +153,7 @@ describe("large titles settle", () => {
     expect(nav).toContain('<Stack.Screen name="index" options={root ? { title, ...root } : { title }} />');
     // The other tabs keep their bar: nothing of the root's own set by their stack but its title.
     for (const tab of ["(chats)", "agents", "activity", "drive"]) {
-      const stack = app(`(app)/(main)/(tabs)/${tab}/_layout.tsx`);
+      const stack = app(`(app)/(main,sheet)/(tabs)/${tab}/_layout.tsx`);
       expect({ tab, title: /<TabStack title=\{t\("mobile\.\w+\.title"\)\} \/>/.test(stack) }).toEqual({
         tab,
         title: true,

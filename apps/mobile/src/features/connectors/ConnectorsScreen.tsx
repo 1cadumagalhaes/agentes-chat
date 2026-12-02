@@ -29,7 +29,7 @@ import { choiceOf, MAIL_BRANDS, mailboxName } from "@agenteschat/client/lib/mail
 import { can } from "@agenteschat/client/lib/permissions";
 import { connectorDescription, connectorName } from "@agenteschat/client/lib/scopes";
 import { modeKey } from "@agenteschat/client/lib/workspace-mode";
-import { useLocalSearchParams, usePathname } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -60,7 +60,7 @@ import { chooseAction, confirmAction } from "../settings/parts";
 import { FirstUse, LoadFailed } from "../shared/FirstUse";
 import { useColors, useDirectory, useErrorToast, useMeId, useOrgId, usePullRefresh } from "../shared/hooks";
 import { PushedLargeTitle } from "../shared/PushedLargeTitle";
-import { goBack, useSurface } from "../shared/parts";
+import { useSurface } from "../shared/parts";
 import { SheetHostProvider, useSheet } from "../shared/SheetHost";
 import { openConnection } from "./ConnectionScreen";
 import { ConnectorIcon } from "./ConnectorIcon";
@@ -80,7 +80,7 @@ import {
   suggestionsOf,
 } from "./logic";
 import { MailboxSheet } from "./MailboxSheet";
-import { CONNECTORS_SHEET, connectorsHref } from "./nav";
+import { connectorsHref } from "./nav";
 import { openTools } from "./ToolsScreen";
 
 /** A catalog row's mark; the text column starts after it, where its hairline does. */
@@ -301,17 +301,10 @@ function Gallery() {
     );
   }, [connected, connections.data, servers.data, catalog.data, everything, me, manages, frozen, sheet]);
   const shelfTitle = (shelf: Shelf) => t(`connectors.category.${shelf.key}`);
-  // As a sheet (from the bar at the tabs' foot) it is the sheet's first screen, with no back: × in its bar closes it,
-  // as a flick down does.
-  const inSheet = usePathname().startsWith(CONNECTORS_SHEET);
-  const bar: HeaderAction[] = [
-    ...(mayAdd
-      ? [{ icon: "plus" as const, sf: "plus" as const, label: t("connectors.otherConnect"), onPress: openAddress }]
-      : []),
-    ...(inSheet
-      ? [{ icon: "x" as const, sf: "xmark" as const, label: t("mobile.common.close"), onPress: () => goBack() }]
-      : []),
-  ];
+  // As a section sheet's first screen (the iPhone's toolbar) the sheet's close leads the bar (`SheetClose`).
+  const bar: HeaderAction[] = mayAdd
+    ? [{ icon: "plus", sf: "plus", label: t("connectors.otherConnect"), onPress: openAddress }]
+    : [];
 
   return (
     <PushedLargeTitle

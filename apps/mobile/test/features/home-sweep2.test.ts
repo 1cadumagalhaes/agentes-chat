@@ -88,7 +88,7 @@ describe("headers", () => {
     expect(map).toContain('headerTintColor: "#ffffff", headerTitleStyle: barTitleStyle("#ffffff")');
     expect(map).toContain('{focused ? <StatusBar style="light" /> : null}');
     // Under a clear bar the filters' `headerHeight + 8` is right on both platforms (an opaque one doubled it).
-    const layout = readFileSync(join(import.meta.dir, "../../app/(app)/(main)/_layout.tsx"), "utf8");
+    const layout = readFileSync(join(import.meta.dir, "../../app/(app)/(main,sheet)/_layout.tsx"), "utf8");
     expect(layout).toContain('"wiki-map": cover,');
     expect(layout).not.toContain('"wiki-map": solid,');
   });

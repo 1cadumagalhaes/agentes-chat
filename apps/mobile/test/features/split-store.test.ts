@@ -184,7 +184,7 @@ describe("the pieces every split shares", () => {
   });
 
   test("a page opened in place drops the mark once it is up, so going back slides", () => {
-    const layout = readFileSync(join(import.meta.dir, "../../app/(app)/(main)/_layout.tsx"), "utf8");
+    const layout = readFileSync(join(import.meta.dir, "../../app/(app)/(main,sheet)/_layout.tsx"), "utf8");
     expect(layout).toContain("<Stack screenOptions={screenOptions} screenListeners={stackListeners}>");
     expect(layout).toContain(
       "if (!e.data?.closing && isStill(route.params)) navigation.setParams({ [STILL_PARAM]: undefined });",

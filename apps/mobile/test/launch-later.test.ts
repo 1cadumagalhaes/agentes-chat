@@ -22,7 +22,7 @@ describe("what a launch leaves for after its first screen", () => {
 
   test("Conversas draws at once; the other tabs once shown or once the app has launched", () => {
     // Each root sits in its section's frame (the iPhone's toolbar where it stands, `SectionRoot`), drawn with it.
-    expect(src("app/(app)/(main)/(tabs)/(chats)/index.tsx")).toContain(
+    expect(src("app/(app)/(main,sheet)/(tabs)/(chats)/index.tsx")).toContain(
       '<SectionRoot section="chats">\n      <ChatsScreen />',
     );
     for (const [tab, screen] of [
@@ -30,12 +30,12 @@ describe("what a launch leaves for after its first screen", () => {
       ["agents", "AgentsScreen"],
       ["search", "SearchScreen"],
     ]) {
-      const root = src(`app/(app)/(main)/(tabs)/${tab}/index.tsx`);
+      const root = src(`app/(app)/(main,sheet)/(tabs)/${tab}/index.tsx`);
       expect(root).toContain("const shown = useTabRootShown();");
       expect(root).toContain(`return shown ? (\n    <SectionRoot section="${tab}">\n      <${screen} />`);
     }
     // The Drive's root with the file "Ver no Drive" came from, outlined.
-    expect(src("app/(app)/(main)/(tabs)/drive/index.tsx")).toContain(
+    expect(src("app/(app)/(main,sheet)/(tabs)/drive/index.tsx")).toContain(
       "<DriveScreen highlightId={isSafeId(artifact) ? artifact : null} />",
     );
     const gate = src("src/features/launch/tab-root.ts");

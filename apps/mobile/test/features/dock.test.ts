@@ -1,36 +1,90 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { connectorsBase, connectorsHref, holdConnectorsSheet } from "../../src/features/connectors/nav";
-import { DOCK_HREF, DOCK_LABEL, DOCK_SECTIONS, sectionOf } from "../../src/features/dock/logic";
+import { CONNECTORS, connectorsHref } from "../../src/features/connectors/nav";
+import {
+  DOCK_HREF,
+  DOCK_LABEL,
+  DOCK_SECTIONS,
+  isSheetSection,
+  MENU_SECTIONS,
+  PLACES_SYMBOL,
+  placeOf,
+  SECTION_ROUTE,
+  SECTION_TITLE,
+  SHEET_SECTIONS,
+  sectionSheetHref,
+  withPath,
+} from "../../src/features/dock/logic";
+import {
+  afterSheets,
+  holdDocked,
+  holdSectionSheet,
+  isDocked,
+  leaveSectionSheet,
+  openSectionLink,
+  placeNow,
+  type SheetOpen,
+  sectionSheetUp,
+} from "../../src/features/dock/sheets";
+import { landsOnRoot } from "../../src/features/links/landing";
 import { ALONG_LINE, ALONG_OVER_TOOLBAR } from "../../src/features/work-along/logic";
 
 const APP = join(import.meta.dir, "../..");
 const read = (path: string) => readFileSync(join(APP, path), "utf8");
+const SHARED = "app/(app)/(main,sheet)";
+
+/** What the router was asked to do, in order. */
+function recorder() {
+  const calls: string[] = [];
+  const text = (href: unknown) => (typeof href === "string" ? href : JSON.stringify(href));
+  const router: SheetOpen = {
+    push: (href) => calls.push(`push ${text(href)}`),
+    navigate: (href) => calls.push(`navigate ${text(href)}`),
+    dismissTo: (href) => calls.push(`dismissTo ${text(href)}`),
+  };
+  return { calls, router };
+}
 
 describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot", () => {
-  test("its menu lists the sections in order, each to its root under the tab's own name", () => {
+  test("its menu lists Drive, Agents and Inbox under the tabs' own names, then Connectors; each opens in a sheet", () => {
     expect([...DOCK_SECTIONS]).toEqual(["chats", "drive", "agents", "activity"]);
-    expect(DOCK_HREF).toEqual({ chats: "/", drive: "/drive", agents: "/agents", activity: "/activity" });
-    expect(DOCK_LABEL.drive).toBe("mobile.drive.title");
-    expect(DOCK_LABEL.activity).toBe("mobile.tabs.activity");
-    // The search's own page shows the section last in view; Conversas before any was, or for a name it doesn't know.
-    expect(sectionOf(null)).toBe("chats");
-    expect(sectionOf("drive")).toBe("drive");
-    expect(sectionOf("search")).toBe("chats");
-    expect(sectionOf("threads")).toBe("chats");
+    // Chats is the base under every sheet: not in the menu.
+    expect([...MENU_SECTIONS]).toEqual(["drive", "agents", "activity"]);
+    expect([...SHEET_SECTIONS]).toEqual(["drive", "agents", "activity", "connectors"]);
+    expect(DOCK_HREF).toEqual({ drive: "/drive", agents: "/agents", activity: "/activity" });
+    expect(DOCK_LABEL).toEqual({
+      drive: "mobile.drive.title",
+      agents: "mobile.tabs.agents",
+      activity: "mobile.tabs.activity",
+    });
+    // The sheet's bar says what its tab root's bar says (the screen sets it too), Connectors' for Connectors.
+    expect(SECTION_TITLE).toEqual({
+      drive: "mobile.drive.title",
+      agents: "mobile.agents.title",
+      activity: "mobile.activity.title",
+      connectors: "mobile.connectors.title",
+    });
+    expect(sectionSheetHref("agents")).toBe("/(sheet)/section/agents");
+    expect(sectionSheetHref("drive", "", "artifact=f1")).toBe("/(sheet)/section/drive?artifact=f1");
+    // A measuring build's preview has its own sheets under its base.
+    expect(sectionSheetHref("connectors", "/preview")).toBe("/preview/section/connectors");
+    expect(isSheetSection("connectors")).toBe(true);
+    expect(isSheetSection("chats")).toBe(false);
+    expect(isSheetSection(undefined)).toBe(false);
   });
 
   test("it stands in the tab bar's place only on an iPhone with Liquid Glass; elsewhere the system's tab bar stays", () => {
     const here = read("src/features/dock/here.ts");
     expect(here).toContain("export const DOCK_HERE = liquidHere;");
     expect(here).toContain("return DOCK_HERE && !wide;");
-    const layout = read("app/(app)/(main)/(tabs)/_layout.tsx");
+    const layout = read(`${SHARED}/(tabs)/_layout.tsx`);
     expect(layout).toContain("const docked = DOCK_HERE && !wide;");
     expect(layout).toContain(
       "<SystemTabBar chats={bar.chats} waiting={bar.waiting} along={along && !docked} hidden={docked} />",
     );
     expect(layout).toContain("<DockCounts.Provider value={counts}>");
+    expect(layout).toContain("const counts = useMemo(() => ({ waiting: bar.waiting }), [bar.waiting]);");
     // The bar hides as a whole, its tabs still holding their screens; Material's navigation bar and UIKit's stay.
     const bar = read("src/features/tabs/SystemTabBar.tsx");
     expect(bar).toContain("hidden={hidden}");
@@ -43,7 +97,7 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
       ["activity", "activity"],
       ["search", "search"],
     ])
-      expect(read(`app/(app)/(main)/(tabs)/${dir}/index.tsx`)).toContain(`<SectionRoot section="${section}">`);
+      expect(read(`${SHARED}/(tabs)/${dir}/index.tsx`)).toContain(`<SectionRoot section="${section}">`);
     const root = read("src/features/dock/SectionBar.tsx");
     expect(root.indexOf("{children}")).toBeLessThan(root.indexOf("<Stack.SearchBar"));
   });
@@ -55,16 +109,46 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
     expect(bar).toContain("<Stack.SearchBar");
     expect(bar).toContain('placement="integrated"');
     expect(bar).toContain("hideWhenScrolling={false}");
-    // The menu: the sections, the one in view checked, the counts under their names, then Conectores.
-    expect(bar).toContain("isOn={to === shown}");
-    expect(bar).toContain('t("mobile.chats.unreadLabel", { count: counts.chats })');
-    expect(bar).toContain('t("mobile.mission.waitingYou", { count: counts.waiting })');
-    expect(bar).toContain("<Stack.Toolbar.Menu inline>");
-    expect(bar).toContain("router.push(CONNECTORS_SHEET as never)");
-    // Agentes is our agent's glyph, drawn at the screen's scale for the bar to tint.
-    expect(bar).toContain('rasterize(tabGlyphSvg("agents", false, "#000000", false), AGENT_GLYPH_PT)');
     // No glass, gesture or animation of ours.
     for (const own of ["GestureDetector", "withSpring", "<Glass", "haptics"]) expect(bar).not.toContain(own);
+  });
+
+  test("the button is the places, not the section in view: one symbol, what waits on you said with it", () => {
+    const bar = read("src/features/dock/SectionBar.tsx");
+    expect(PLACES_SYMBOL).toBe("square.grid.2x2");
+    expect(bar).toContain("icon={PLACES_SYMBOL}");
+    // expo-router 58 builds the bottom toolbar's menu item with no badge (its `Stack.Toolbar.Badge` is ignored
+    // there): the count is in its words, and under Inbox's name in the menu.
+    expect(bar).not.toContain("Stack.Toolbar.Badge");
+    expect(bar).toContain(
+      'const waiting = counts.waiting > 0 ? t("mobile.mission.waitingYou", { count: counts.waiting }) : undefined;',
+    );
+    expect(bar).toMatch(
+      /accessibilityLabel=\{waiting \? `\$\{t\("mobile\.dock\.goTo"\)\}, \$\{waiting\}` : t\("mobile\.dock\.goTo"\)\}/,
+    );
+    // Nothing of the section in view: no stored section, no checkmark, no section glyph on the button.
+    for (const gone of ["dockSection", "sectionOf", "isOn=", "shown", "STORED"]) expect(bar).not.toContain(gone);
+    expect(read("src/lib/storage.ts")).not.toContain("dock-section");
+  });
+
+  test("the menu's rows open Drive, Agents and Inbox in sheets, then Connectors in its own group", () => {
+    const bar = read("src/features/dock/SectionBar.tsx");
+    expect(bar).toContain("{MENU_SECTIONS.map((to) => (");
+    expect(bar).toContain('{...(to === "activity" && waiting ? { subtitle: waiting } : {})}');
+    expect(bar).toContain("onPress={() => open(to)}");
+    expect(bar).toContain("<Stack.Toolbar.Menu inline>");
+    expect(bar).toContain('<Stack.Toolbar.MenuAction icon="powerplug" onPress={() => open("connectors")}>');
+    // A row opens its sheet over Chats, once no sheet is still leaving; the search left on the root is over.
+    expect(bar).toMatch(
+      /const open = \(to: SheetSection\) => \{\s*if \(model\.active\) model\.cancel\(\);\s*openSectionSheet\(to, base\);/,
+    );
+    const sheet = read("src/features/dock/SectionSheet.tsx");
+    expect(sheet).toContain("afterSheets(() => router.push(sectionSheetHref(name, base, query) as never));");
+    // Agents keeps our agent's glyph in its row, drawn at the screen's scale for the menu to tint.
+    expect(bar).toContain('rasterize(tabGlyphSvg("agents", false, "#000000", false), AGENT_GLYPH_PT)');
+    expect(bar).toContain(
+      'const glyph = (of: MenuSection) => (of === "agents" ? { image: agent } : { icon: SF[of] });',
+    );
   });
 
   test("the search answers in the root's own list: its title folds, its art and foot step aside, and leaving gives it back", () => {
@@ -76,7 +160,7 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
     expect(bar).toContain("if (!model.hasWords) model.cancel();");
     // The field's handlers keep one identity, so its options are not registered anew on every render.
     expect(bar).toContain("onChangeText={onChangeText}");
-    // Another section from the menu ends the search left on this one.
+    // A place opened from the menu ends the search left on this root.
     expect(bar).toContain("if (model.active) model.cancel();");
     const shell = read("src/ui/LargeTitleScreen.tsx");
     expect(shell).toContain("const slot = useContext(SearchSlot);");
@@ -84,7 +168,7 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
     expect(shell).toContain("collapsed: true,");
     expect(shell).toContain("pastEnd: undefined,");
     expect(shell.match(/\{searching \? null : foot\?\.node\}/g)).toHaveLength(2);
-    // The Drive's own field gives way to the toolbar's at its root.
+    // The Drive's own field gives way to the toolbar's at its root; in a sheet (no toolbar) it keeps its own.
     expect(read("src/features/drive/DriveScreen.tsx")).toContain("{toolbarSearch ? null : (");
     // Every search on the phone shares one copy of the recent searches.
     expect(read("src/features/search/hooks.ts")).toContain("const recentStores = new Map<");
@@ -106,27 +190,311 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
     // The system's glass is not drawn under a view that starts at no opacity: the capsule has no fade.
     expect(line.slice(line.indexOf("export function AlongOverToolbar"))).not.toMatch(/^.*entering=/m);
   });
+});
 
-  test("Conectores opens from the bar as a sheet with its own stack; its screens push inside it", () => {
+describe("the app's screens twice: under the sheets, and inside a section sheet", () => {
+  test("one folder, two groups (expo-router's array group), each with its first screen", () => {
+    expect(existsSync(join(APP, SHARED))).toBe(true);
+    expect(existsSync(join(APP, "app/(app)/(main)"))).toBe(false);
+    const layout = read(`${SHARED}/_layout.tsx`);
+    // The tabs anchor the screens under the sheets; a section's first screen anchors the sheet's copy.
+    expect(layout).toContain(
+      'export const unstable_settings = { anchor: "(tabs)", sheet: { anchor: "section/[name]" } };',
+    );
+    expect(SECTION_ROUTE).toBe("section/[name]");
+    // Which copy is told by the segment expo-router hands a layout: `(main)` or `(sheet)`.
+    expect(layout).toContain("export default function AppScreens({ segment }: { segment?: string }) {");
+    expect(layout).toContain("return segment === SHEET_GROUP ? <SheetCopy /> : <MainStack />;");
+    // The same options and listeners in both, a section's first screen with its tab root's bar.
+    expect(layout).toContain("if (route.name === SECTION_ROUTE) return section(route.params);");
+    expect(layout).toContain(
+      "return <SectionSheetStack screenOptions={screenOptions} screenListeners={stackListeners} />;",
+    );
+    expect(layout).toContain("<Stack screenOptions={screenOptions} screenListeners={stackListeners}>");
+  });
+
+  test("the app's sheets present the sheet's copy full height; Connectors' own sheet is gone", () => {
     const sheets = read("app/(app)/_layout.tsx");
-    expect(sheets).toContain('<Sheet.Screen name="connectors-sheet" options={full} />');
-    // Pushed over the app's screens, its routes are under /connectors.
-    expect(connectorsBase()).toBe("/connectors");
+    expect(sheets).toContain('export const unstable_settings = { anchor: "(main)" };');
+    expect(sheets).toContain('<Sheet.Screen name="(main)" />');
+    expect(sheets).toContain('<Sheet.Screen name="(sheet)" options={full} />');
+    expect(sheets).not.toContain("connectors-sheet");
+    expect(existsSync(join(APP, "app/(app)/connectors-sheet"))).toBe(false);
+  });
+
+  test("a section's first screen: its tab root's screen, its bar, the sheet's close; an unknown one lands on Chats", () => {
+    const route = read(`${SHARED}/section/[name].tsx`);
+    expect(route).toContain('if (!isSheetSection(name)) return <LandOn href="/" />;');
+    expect(route).toContain("<SheetRoot>");
+    expect(route).toContain('if (name === "drive") return <DriveScreen highlightId={artifact} />;');
+    expect(route).toContain('if (name === "agents") return <AgentsScreen />;');
+    expect(route).toContain('if (name === "activity") return <ActivityScreen />;');
+    expect(route).toContain("return <ConnectorsScreen />;");
+    // No toolbar inside a sheet.
+    expect(route).not.toContain("SectionRoot");
+    const sheet = read("src/features/dock/SectionSheet.tsx");
+    // The tab roots' bar (`TabStack`): its large title, its title, its background; Connectors on the grouped gray.
+    expect(sheet).toContain("...largeTitle,");
+    expect(sheet).toContain('title: section ? t(SECTION_TITLE[section]) : "",');
+    expect(sheet).toContain(
+      'contentStyle: { backgroundColor: section === "connectors" ? colors.grouped : colors.bg, ...side },',
+    );
+    // The close only on the sheet's first screen: a section pushed inside a sheet has the system's back.
+    expect(sheet).toContain("const first = navigation.getState()?.routes[0]?.key === route.key;");
+    expect(sheet).toContain(
+      'first ? { icon: "x", sf: "xmark", label: t("mobile.common.close"), onPress: () => goBack() } : null',
+    );
+  });
+
+  test("the close is the system's bar button, first on the leading side, where the screen's own mark stood", () => {
+    const actions = read("src/ui/headerActions.tsx");
+    expect(actions).toContain("export const SheetClose = createContext<HeaderAction | null>(null);");
+    expect(actions).toContain("const close = IOS ? sheetClose : null;");
+    expect(actions).toContain("const leading = close ? [close, ...(leftActions ?? [])] : leftActions;");
+    expect(actions).toContain("const hasLeft = left != null && !close;");
+    // Native left items (`unstable_headerLeftItems`): an SF Symbol bar button, said by its label.
+    expect(actions).toContain("options.unstable_headerLeftItems = lefts.length");
+    expect(actions).toContain("icon: barIcon(a),");
+    // A pushed large title (Connectors) sets its bar's items when only the close is there.
+    expect(read("src/features/shared/parts.tsx")).toContain(
+      "const hasActions = (actions?.length ?? 0) > 0 || lead != null || closes;",
+    );
+    // The tab roots' workspace mark stays under the sheet: in one, a section's leading side is its close, or the
+    // system's back where it is pushed inside the sheet (a leading item of its own would stand in its place).
+    expect(read("src/features/shared/tabHeader.tsx")).toContain(
+      "if (inSheet) return { left: undefined, trail: undefined, actions };",
+    );
+    // Connectors no longer puts a close of its own on the right.
+    const gallery = read("src/features/connectors/ConnectorsScreen.tsx");
+    expect(gallery).not.toContain("xmark");
+    expect(gallery).not.toContain("usePathname");
+  });
+
+  test("the sheet's copy: Android lands under the sheets, the router knows it is up, its color follows the screen", () => {
+    const layout = read(`${SHARED}/_layout.tsx`);
+    expect(layout).toContain('if (Platform.OS === "android") return <LandOn href={androidPlace(name)} />;');
+    expect(layout).toMatch(
+      /`\/\$\{BASE_GROUP\}\$\{isMenuSection\(name\) \? DOCK_HREF\[name\] : name === "connectors" \? "\/connectors" : ""\}`/,
+    );
+    const sheet = read("src/features/dock/SectionSheet.tsx");
+    // Held from the first frame (a layout effect, before any screen in it follows a link) until it is gone, with how
+    // it closes: back down to its navigator's base route, every sheet over it closing.
+    expect(sheet).toMatch(/useLayoutEffect\(\s*\(\) =>\s*holdSectionSheet\(\(\) => \{/);
+    expect(sheet).toContain('if (base) latest.current.dispatch({ type: "POP_TO", payload: { name: base } });');
+    expect(sheet).toContain("sheet.setOptions({ backgroundColor: background } as never);");
+    expect(sheet).toContain("follow(backgroundOf(screenOptions({ route: props.route })));");
+    expect(sheet).toContain("<InSectionSheet.Provider value>");
+  });
+
+  test("Connectors keeps its plain links: inside the sheet they land in the sheet's copy", () => {
+    expect(CONNECTORS).toBe("/connectors");
     expect(connectorsHref("/category", { c: "dev", personal: undefined })).toBe("/connectors/category?c=dev");
     expect(connectorsHref("/a b")).toBe("/connectors/a b");
-    // While the sheet is up, every way between its screens stays inside it.
-    const release = holdConnectorsSheet();
-    expect(connectorsHref("/tools", { id: "c 1" })).toBe("/connectors-sheet/tools?id=c%201");
-    expect(connectorsHref("")).toBe("/connectors-sheet");
-    release();
-    expect(connectorsBase()).toBe("/connectors");
-    // The sheet's stack holds the same screens, and its first one closes the sheet from its bar.
-    for (const name of ["index", "category", "tools", "rename", "[id]", "service/[id]"]) {
-      const route = read(`app/(app)/connectors-sheet/${name}.tsx`);
-      expect(route).toContain("(main)/connectors/");
+    expect(connectorsHref("/tools", { id: "c 1" })).toBe("/connectors/tools?id=c%201");
+    expect(read("src/features/connectors/nav.ts")).not.toContain("connectors-sheet");
+    // Pushed over the app's screens from You, an agent's page or a card, as always.
+    expect(placeOf("/connectors", { docked: true, sheetUp: false })).toEqual({ kind: "as-is" });
+    expect(placeOf("/connectors/tools", { docked: true, sheetUp: true })).toEqual({ kind: "as-is" });
+  });
+});
+
+describe("the router follows a link where it lives on this phone", () => {
+  test("docked, a section's tab root opens its sheet; elsewhere its tab", () => {
+    for (const section of MENU_SECTIONS) {
+      expect(placeOf(DOCK_HREF[section], { docked: true, sheetUp: false })).toEqual({ kind: "sheet", section });
+      expect(placeOf(DOCK_HREF[section], { docked: true, sheetUp: true })).toEqual({ kind: "sheet", section });
+      expect(placeOf(DOCK_HREF[section], { docked: false, sheetUp: false })).toEqual({ kind: "as-is" });
     }
-    expect(read("src/features/connectors/ConnectorsScreen.tsx")).toContain(
-      "const inSheet = usePathname().startsWith(CONNECTORS_SHEET);",
+    // Only the exact root: a page under it is a screen of its own.
+    expect(placeOf("/drive/x", { docked: true, sheetUp: false })).toEqual({ kind: "as-is" });
+  });
+
+  test("while a section sheet is up, a conversation opens under it, named with its group; a tab's root leaves it", () => {
+    const up = { docked: true, sheetUp: true };
+    expect(placeOf("/chat/c1", up)).toEqual({ kind: "base", path: "/(main)/chat/c1" });
+    expect(placeOf("/handoff/h1", up)).toEqual({ kind: "base", path: "/(main)/handoff/h1" });
+    // A tab's root leaves the sheet: it closes, and the link is followed from the screens under it once it is gone.
+    expect(placeOf("/", up)).toEqual({ kind: "leave", path: "/(main)" });
+    expect(placeOf("/search", up)).toEqual({ kind: "leave", path: "/(main)/search" });
+    // Unfolded with a sheet up (not docked), a section's root is its tab again, under the sheet.
+    expect(placeOf("/agents", { docked: false, sheetUp: true })).toEqual({ kind: "leave", path: "/(main)/agents" });
+    // Everything else stays in the sheet: expo-router ranks the sheet's copy of the route first there.
+    for (const path of ["/agent/a1", "/file/f1", "/approval/p1", "/mission/m1", "/conversations/threads", "/me"])
+      expect(placeOf(path, up)).toEqual({ kind: "as-is" });
+    // With no sheet up, nothing moves; a group named in the link is where it goes.
+    expect(placeOf("/chat/c1", { docked: true, sheetUp: false })).toEqual({ kind: "as-is" });
+    expect(placeOf("/(main)/chat/c1", up)).toEqual({ kind: "as-is" });
+    expect(placeOf("/(sheet)/section/drive", up)).toEqual({ kind: "as-is" });
+    // The link keeps its query, and its params when it is expo-router's object.
+    expect(withPath("/chat/c1?thread=t1", "/(main)/chat/c1")).toBe("/(main)/chat/c1?thread=t1");
+    expect(withPath({ pathname: "/drive", params: { artifact: "f1" } }, "/(sheet)/section/drive")).toEqual({
+      pathname: "/(sheet)/section/drive",
+      params: { artifact: "f1" },
+    });
+    // A tab's root named with its group is still one: a screen leaving for it goes down to it.
+    expect(landsOnRoot("/(main)")).toBe(true);
+    expect(landsOnRoot("/(main)/drive")).toBe(true);
+    expect(landsOnRoot({ pathname: "/(main)/search" })).toBe(true);
+    expect(landsOnRoot("/(sheet)/section/drive")).toBe(false);
+  });
+
+  test("a section's root opens its sheet as the link asked: pushed, gone to, or gone down to", () => {
+    const drive = { pathname: "/drive", params: { artifact: "f1" } };
+    // From the screens under the sheets: over the screen in front; a screen leaving for it goes down to Chats.
+    let run = recorder();
+    openSectionLink("/agents", "agents", "navigate", run.router);
+    openSectionLink(drive, "drive", "dismissTo", run.router);
+    expect(run.calls).toEqual([
+      "push /(sheet)/section/agents",
+      "dismissTo /(main)",
+      `push ${JSON.stringify({ pathname: "/(sheet)/section/drive", params: { artifact: "f1" } })}`,
+    ]);
+    // Inside a sheet: pushed in it, gone to in it, or down to its first screen.
+    const release = holdSectionSheet();
+    run = recorder();
+    openSectionLink("/drive?artifact=f1", "drive", "push", run.router);
+    openSectionLink("/drive?artifact=f1", "drive", "navigate", run.router);
+    openSectionLink("/agents", "agents", "replace", run.router);
+    expect(run.calls).toEqual([
+      "push /(sheet)/section/drive?artifact=f1",
+      "navigate /(sheet)/section/drive?artifact=f1",
+      "dismissTo /(sheet)/section/agents",
+    ]);
+    release();
+  });
+
+  test("the app's router places every link it follows; nothing navigates with expo-router's own", () => {
+    const nav = read("src/ui/navigation.tsx");
+    expect(nav).toContain("export const router: typeof expoRouter = new Proxy(expoRouter");
+    expect(nav).toContain('key === "push" || key === "navigate" || key === "replace" || key === "dismissTo";');
+    expect(nav).toContain("const place = placeNow(href as AnyHref);");
+    expect(nav).toContain(
+      'if (place.kind === "sheet") return openSectionLink(href as AnyHref, place.section, how, sheetRouter);',
+    );
+    // A tab's root: the sheet closes, and the same link is followed from the screens under it once it is gone.
+    expect(nav).toMatch(
+      /if \(place\.kind === "leave"\) \{\s*leaveSectionSheet\(\);\s*afterSheets\(\(\) => FOLLOW\[how\]\(href, options\)\);/,
+    );
+    expect(nav).toContain('const to = place.kind === "base" ? (withPath(href as AnyHref, place.path) as Href) : href;');
+    // A link from outside (a universal link, the app's scheme, the agents' island) is placed the same way.
+    const intent = read("app/+native-intent.tsx");
+    expect(intent).toContain("if (island) return placed(island);");
+    // As a link from outside, a tab's root opens under the sheet at once: expo-router goes back down to it.
+    expect(intent).toContain(
+      'if (place.kind === "base" || place.kind === "leave") return String(withPath(href, place.path));',
+    );
+    expect(intent).toContain("return placed(link.href);");
+    expect(intent).toContain("const there = own === null ? null : placed(own);");
+    // A conversation row's link would follow itself into the sheet: inside one it opens through the app's router.
+    const row = read("src/features/chats/ConversationRowView.tsx");
+    expect(row).toContain("const inSheet = useContext(InSectionSheet);");
+    expect(row).toContain('const peeks = Platform.OS === "ios" && peekHref !== null && !opener && !inSheet;');
+    // A widget's link opens its widget: inside a sheet it stays there, as every screen but a conversation does.
+    expect(read("src/features/dashboards/WidgetPeek.tsx")).toContain("<Link href={href} asChild>");
+  });
+
+  test("what the router reads: a sheet up while its stack is mounted, the toolbar while a root carries it", () => {
+    expect(sectionSheetUp()).toBe(false);
+    expect(isDocked()).toBe(false);
+    const docked = holdDocked();
+    expect(isDocked()).toBe(true);
+    expect(placeNow("/drive")).toEqual({ kind: "sheet", section: "drive" });
+    expect(placeNow("/chat/c1")).toEqual({ kind: "as-is" });
+    const first = holdSectionSheet();
+    const second = holdSectionSheet();
+    expect(placeNow("/chat/c1?m=x")).toEqual({ kind: "base", path: "/(main)/chat/c1" });
+    // What waits for the sheets runs once the last one is gone, in order; given back twice, a hold counts once.
+    const ran: string[] = [];
+    afterSheets(() => ran.push("a"));
+    afterSheets(() => ran.push("b"));
+    first();
+    first();
+    expect(ran).toEqual([]);
+    expect(sectionSheetUp()).toBe(true);
+    second();
+    expect(ran).toEqual(["a", "b"]);
+    expect(sectionSheetUp()).toBe(false);
+    afterSheets(() => ran.push("now"));
+    expect(ran).toEqual(["a", "b", "now"]);
+    docked();
+    expect(isDocked()).toBe(false);
+  });
+
+  test("a link that leaves the sheet closes the latest one up", () => {
+    const closed: string[] = [];
+    const first = holdSectionSheet(() => closed.push("first"));
+    const second = holdSectionSheet(() => closed.push("second"));
+    leaveSectionSheet();
+    expect(closed).toEqual(["second"]);
+    second();
+    leaveSectionSheet();
+    expect(closed).toEqual(["second", "first"]);
+    first();
+    leaveSectionSheet();
+    expect(closed).toEqual(["second", "first"]);
+    expect(sectionSheetUp()).toBe(false);
+  });
+
+  test("a section's hidden tab in focus lands on Chats with its sheet up, with no timer", () => {
+    const bar = read("src/features/dock/SectionBar.tsx");
+    expect(bar).toContain("useDockedRoot(section, base);");
+    const sheet = read("src/features/dock/SectionSheet.tsx");
+    const hook = sheet.slice(
+      sheet.indexOf("export function useDockedRoot("),
+      sheet.indexOf("export function useSectionOptions("),
+    );
+    expect(hook).toContain("useEffect(holdDocked, []);");
+    expect(hook).toContain("if (!isMenuSection(section)) return;");
+    expect(hook).toContain('router.navigate((base || "/(main)") as never);');
+    expect(hook).toContain("openSectionSheet(section, base, query);");
+    expect(hook).not.toContain("setTimeout");
+  });
+});
+
+describe("the preview shows the sections' sheets as the app opens them", () => {
+  test("its tabs under a sheet navigator, as the app's screens under theirs", () => {
+    const sheets = read("app/preview/(dock)/_layout.tsx");
+    expect(sheets).toContain('export const unstable_settings = { anchor: "(tabs)" };');
+    expect(sheets).toContain('<Sheet.Screen name="(sheet)" options={full} />');
+    const stack = read("app/preview/(dock)/(sheet)/_layout.tsx");
+    expect(stack).toContain('export const unstable_settings = { anchor: "section/[name]" };');
+    expect(stack).toContain('return PERF_BENCH && Platform.OS === "ios" ? <SheetStack /> : <LandOn href="/" />;');
+    expect(stack).toContain("route.name === SECTION_ROUTE ? section(route.params) : page;");
+    expect(stack).toContain("return <SectionSheetStack screenOptions={screenOptions} />;");
+    const screens = read("src/features/preview/PreviewScreens.tsx");
+    expect(screens).toContain("<SheetRoot>");
+    expect(screens).toContain('export const PREVIEW_PUSHED = "/preview/agent";');
+  });
+
+  test("the toolbar's walk keeps its steps and adds each sheet, a screen pushed in one and back", () => {
+    const tabs = read("app/preview/(dock)/(tabs)/_layout.tsx");
+    const walk = tabs.slice(tabs.indexOf("  toolbar: ["), tabs.indexOf('{ name: "done", ms: 0 },\n  ],\n};'));
+    const steps = [...walk.matchAll(/name: "([^"]+)"/g)].map((m) => m[1]);
+    expect(steps).toEqual([
+      "tb-chats",
+      "tb-drive",
+      "tb-agents",
+      "tb-chats-again",
+      "tb-search",
+      "tb-typed",
+      "tb-left",
+      "tb-chats-end",
+      "tb-sheet-drive",
+      "tb-sheet-agents",
+      "tb-sheet-pushed",
+      "tb-sheet-root",
+      "tb-sheet-activity",
+      "tb-sheet-connectors",
+      "tb-sheet-closed",
+      "tb-search-page",
+    ]);
+    expect(tabs).toContain('{ name: "tb-sheet-drive", ms: 4200, run: () => openSectionSheet("drive", BASE) },');
+    expect(tabs).toContain('{ name: "tb-sheet-pushed", ms: 4200, run: () => router.push(PREVIEW_PUSHED as never) },');
+    expect(tabs).toContain("<DockBase.Provider value={BASE}>");
+    // The pictures' job walks it by default.
+    const ios = readFileSync(join(APP, "../../.github/workflows/ios.yml"), "utf8");
+    expect(ios).toContain(
+      'default: "preview?tour=toolbar&v=toolbar preview/kit preview/kit?header=menu preview/sheet"',
     );
   });
 });

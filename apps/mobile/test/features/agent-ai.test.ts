@@ -1054,7 +1054,7 @@ describe("the agent's AI", () => {
     expect(screen).toContain("<GroupedHeader>{providerLabel(s.maker)}</GroupedHeader>");
     expect(screen).toContain('hint: { name: t("common.about", { label: r.label }), text: r.note }');
     const route = await Bun.file(
-      new URL("../../app/(app)/(main)/agent-model/[id].tsx", import.meta.url).pathname,
+      new URL("../../app/(app)/(main,sheet)/agent-model/[id].tsx", import.meta.url).pathname,
     ).text();
     expect(route).toContain("<AgentModelScreen agentId={id");
   });
@@ -1155,7 +1155,7 @@ describe("the agent's AI", () => {
     expect(screen).toContain("onPress={() => openAgentSetup(agentId)}");
     expect(screen).not.toContain("extraUsage");
     const route = await Bun.file(
-      new URL("../../app/(app)/(main)/agent-setup/[id].tsx", import.meta.url).pathname,
+      new URL("../../app/(app)/(main,sheet)/agent-setup/[id].tsx", import.meta.url).pathname,
     ).text();
     expect(route).toContain("<AgentSetupScreen agentId={id");
   });
@@ -1354,7 +1354,7 @@ describe("the agent's AI", () => {
     const read = (path: string) => Bun.file(new URL(`../../${path}`, import.meta.url).pathname).text();
     const [sheet, route, screen, steps] = await Promise.all([
       read("src/features/ai/ConnectAi.tsx"),
-      read("app/(app)/(main)/new-agent/index.tsx"),
+      read("app/(app)/(main,sheet)/new-agent/index.tsx"),
       read("src/features/agents/NewAgentScreen.tsx"),
       read("src/features/ai/ConnectAiSteps.tsx"),
     ]);
@@ -1575,7 +1575,7 @@ describe("Add account for an agent (the web's add screen on the phone)", () => {
     const read = (f: string) => Bun.file(new URL(`../../${f}`, import.meta.url).pathname).text();
     const [screen, route] = await Promise.all([
       read("src/features/ai/AgentAddAccountScreen.tsx"),
-      read("app/(app)/(main)/agent-add-account/[id].tsx"),
+      read("app/(app)/(main,sheet)/agent-add-account/[id].tsx"),
     ]);
     expect(route).toContain('<AgentAddAccountScreen agentId={id ?? ""} />');
     expect(screen).toContain('const ADD_FIRST: readonly PlanChoice[] = ["claude", "chatgpt", "gemini"];');

@@ -70,7 +70,7 @@ describe("requests to join", () => {
   test("a pushed screen with the system's bar, so each card's choices push over it", () => {
     // Out of the sheets: a choice pushed from a sheet would land under it, or close it with the card's draft.
     expect(route("_layout.tsx")).not.toContain('name="join-requests"');
-    expect(route("(main)/join-requests.tsx")).toContain("<JoinRequestsScreen focus={request} />");
+    expect(route("(main,sheet)/join-requests.tsx")).toContain("<JoinRequestsScreen focus={request} />");
     expect(ownOptionsOf("join-requests")).toBeNull();
     const screen = src("features/members/JoinRequestsScreen.tsx");
     expect(screen).toContain("<SettingsPage");
@@ -104,7 +104,7 @@ describe("a connection's screen", () => {
     expect(rename).toContain("useUnsavedGuard(");
     expect(rename).not.toContain("autoFocus");
     const route = readFileSync(
-      join(import.meta.dir, "..", "..", "app", "(app)", "(main)", "connectors", "rename.tsx"),
+      join(import.meta.dir, "..", "..", "app", "(app)", "(main,sheet)", "connectors", "rename.tsx"),
       "utf8",
     );
     expect(route).toContain('<RenameConnectionScreen id={id ?? ""} />');

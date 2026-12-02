@@ -105,6 +105,9 @@
     "search": "Zoeken",
     "withCount": "{{label}}, {{count}}"
   },
+  "dock": {
+    "goTo": "Ga naar"
+  },
   "home": {
     "greeting": {
       "morning": "Goedemorgen, {{name}}",

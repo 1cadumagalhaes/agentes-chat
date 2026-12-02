@@ -3,7 +3,7 @@ import { groupFaceOf } from "@agenteschat/client/lib/group-conversations";
 import { markTerms } from "@agenteschat/client/lib/search-filters";
 import * as Clipboard from "expo-clipboard";
 import { type NativeStackNavigationOptions, Stack, useIsFocused } from "expo-router";
-import { memo, type ReactNode, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, type ReactNode, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
@@ -26,6 +26,7 @@ import {
   IconTile,
   LivePause,
   RowPressable,
+  SheetClose,
   Text,
   ToggleSwitch,
   textLineOf,
@@ -417,7 +418,9 @@ function NativeHeader({
     titleSide(word, rightCount) > LEADING_FROM &&
     !titleFitsCentred(text, titleSide(word, rightCount), width, fontScale);
   const actionOptions = useHeaderActionOptions({ right: actions, lead });
-  const hasActions = (actions?.length ?? 0) > 0 || lead != null;
+  // A sheet's first screen has its close on the bar's leading side (`SheetClose`), set with the buttons' options.
+  const closes = useContext(SheetClose) !== null;
+  const hasActions = (actions?.length ?? 0) > 0 || lead != null || closes;
   // Stable options: `setOptions` runs when the title or the presence of actions change, not on
   // every render of the screen (a conversation re-renders while agents stream).
   const options = useMemo<NativeStackNavigationOptions>(

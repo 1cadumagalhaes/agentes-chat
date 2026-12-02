@@ -32,7 +32,7 @@ const iara = agent({ id: "a-iara", name: "Iara", ownerUserId: "u-ana", editors: 
 describe("Who can edit on the phone", () => {
   test("a screen pushed over Edit agent, its row after who talks to it and before the budget and the brakes", () => {
     expect(pushedByDefault("agent-editors/[id]")).toBe(true);
-    expect(read("app/(app)/(main)/agent-editors/[id].tsx")).toContain(
+    expect(read("app/(app)/(main,sheet)/agent-editors/[id].tsx")).toContain(
       '<AgentEditorsScreen key={id} agentId={id ?? ""} />',
     );
     expect(flat(SCREEN)).toContain('router.push({ pathname: "/agent-editors/[id]", params: { id: agentId } })');

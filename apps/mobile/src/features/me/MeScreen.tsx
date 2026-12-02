@@ -128,8 +128,8 @@ const pushScreen = (href: string) => router.push(href as never);
 const EDIT_ICON = Platform.OS === "android";
 
 /**
- * Você's own pages as their routes draw them (`app/(app)/(main)/me/*`), so each can stand beside the list on a large
- * screen (ADR 0212; `ME_PAGES` names them).
+ * Você's own pages as their routes draw them (`app/(app)/(main,sheet)/me/*`), so each can stand beside the list on a
+ * large screen (ADR 0212; `ME_PAGES` names them).
  */
 const ME_PAGE_VIEWS = {
   "/me/status": () => <StatusScreen />,

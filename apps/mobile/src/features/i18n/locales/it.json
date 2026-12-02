@@ -111,6 +111,9 @@
     "search": "Cerca",
     "withCount": "{{label}}, {{count}}"
   },
+  "dock": {
+    "goTo": "Vai a"
+  },
   "home": {
     "greeting": {
       "morning": "Buongiorno, {{name}}",

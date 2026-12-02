@@ -153,7 +153,7 @@ describe("a pushed screen's slide has the threads to itself", () => {
       "inPane || arrivesStill(navigation, key, route?.params) || (key !== undefined && hasArrived(key))",
     );
     // The main stack tells every screen's arrival, so a part mounted after it waits for nothing.
-    expect(src("app/(app)/(main)/_layout.tsx")).toContain("if (!e.data?.closing) noteTransitionEnd(route.key);");
+    expect(src("app/(app)/(main,sheet)/_layout.tsx")).toContain("if (!e.data?.closing) noteTransitionEnd(route.key);");
   });
 
   test("only what waited fades in, and not with reduced motion", () => {

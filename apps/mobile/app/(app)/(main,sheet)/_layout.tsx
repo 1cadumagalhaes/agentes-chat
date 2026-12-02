@@ -1,30 +1,30 @@
-import { type ErrorBoundaryProps, type NativeStackNavigationOptions, Stack } from "expo-router";
+import { type ErrorBoundaryProps, type NativeStackNavigationOptions, Stack, useLocalSearchParams } from "expo-router";
 import { useMemo } from "react";
+import { Platform } from "react-native";
 import { slideListeners } from "@/agent/live";
+import { BASE_GROUP, DOCK_HREF, isMenuSection, SECTION_ROUTE, SHEET_GROUP } from "@/features/dock/logic";
+import { SectionSheetStack, useSectionOptions } from "@/features/dock/SectionSheet";
 import { noteScreenMove } from "@/features/lightbox/screen";
 import { isStill, STILL_PARAM } from "@/features/links/landing";
 import { ScreenError } from "@/features/shared/ScreenError";
 import { coverBarOptions, usePushedOptions, useScrollUnderPushedOptions, useSideInsets, useTheme } from "@/ui";
+import { LandOn } from "@/ui/navigation";
 import { noteTransitionEnd } from "@/ui/transition";
 
-/** A link straight to a pushed screen still has the tabs under it (the back button works). */
-export const unstable_settings = { anchor: "(tabs)" };
+/**
+ * Every screen here comes twice (`(main,sheet)`: expo-router's array group, one copy per group, the same files):
+ * `(main)`, the app's screens under its sheets, whose first screen is the tabs (a link straight to a pushed screen
+ * still has them under it, the back button works), and `(sheet)`, the same screens inside a section sheet on the
+ * iPhone, whose first screen is the section's (`section/[name]`). A link without a group lands in the copy it is
+ * followed from.
+ */
+export const unstable_settings = { anchor: "(tabs)", sheet: { anchor: "section/[name]" } };
 
 /** A screen that breaks while drawing shows what happened and a way back, instead of closing the app. */
 export function ErrorBoundary(props: ErrorBoundaryProps) {
   return <ScreenError {...props} />;
 }
 
-/**
- * The app's screens under its sheets: the native tabs, and the screens pushed over them with the platform's push (the
- * tab bar hides there; the native back button and the edge swipe go back), Você and its screens among them. The
- * sheets present over all of it (`../_layout.tsx`). Header options are set here so the first frame of a push already
- * has its bar; `PushedHeader` fills in the title and actions.
- *
- * Every screen is pushed with its bar over content that scrolls under it unless it is listed in `own`: a new route
- * never ships without a bar and a way back. A screen opened in place (`stillHref`: the start screen at launch) comes
- * in without its slide.
- */
 /**
  * The stack's listeners: the slide's hold on the shared clock (`slideListeners`), the lightbox told as a screen
  * starts to come or go (`noteScreenMove`: it comes back as the screen it opened over slides back in), and a screen
@@ -76,12 +76,62 @@ const CODING_GROUPED_ROUTES = [
   "coding/[sessionId]/people",
 ];
 
-export default function MainStack() {
+/**
+ * Which copy this is: expo-router hands a layout its own segment in the navigator above it, `(main)` or `(sheet)`
+ * (`../_layout.tsx` presents the latter as a sheet). The same stack in both: options and listeners, nothing kept.
+ */
+export default function AppScreens({ segment }: { segment?: string }) {
+  return segment === SHEET_GROUP ? <SheetCopy /> : <MainStack />;
+}
+
+/**
+ * The app's screens under its sheets: the native tabs, and the screens pushed over them with the platform's push (the
+ * tab bar hides there; the native back button and the edge swipe go back), Você and its screens among them. The
+ * sheets present over all of it (`../_layout.tsx`). Header options are set here so the first frame of a push already
+ * has its bar; `PushedHeader` fills in the title and actions.
+ *
+ * Every screen is pushed with its bar over content that scrolls under it unless it is listed in `own`: a new route
+ * never ships without a bar and a way back. A screen opened in place (`stillHref`: the start screen at launch) comes
+ * in without its slide. A section's first screen (`SECTION_ROUTE`) has its tab root's bar (`useSectionOptions`).
+ */
+function MainStack() {
+  const screenOptions = useScreenOptions();
+  return (
+    <Stack screenOptions={screenOptions} screenListeners={stackListeners}>
+      <Stack.Screen name="(tabs)" />
+    </Stack>
+  );
+}
+
+/** Where a section opens on Android: its tab, or Connectors pushed over the tabs. */
+const androidPlace = (name: string | undefined) =>
+  `/${BASE_GROUP}${isMenuSection(name) ? DOCK_HREF[name] : name === "connectors" ? "/connectors" : ""}`;
+
+/**
+ * The screens inside a section sheet, the system's stack: the section's first screen, and everything opened from it
+ * pushed inside the sheet with the system's back and edge swipe (`SectionSheetStack`: the router knows a sheet is up,
+ * its color follows the screen in front). Android draws no native stack inside a sheet (react-native-screens: a
+ * ScreenContainer must sit under the root view, and the sheet's is not), and no bar there opens one: a link here lands
+ * on the same place under the sheets instead.
+ */
+function SheetCopy() {
+  const { name } = useLocalSearchParams<{ name?: string }>();
+  if (Platform.OS === "android") return <LandOn href={androidPlace(name)} />;
+  return <SheetStack />;
+}
+
+function SheetStack() {
+  const screenOptions = useScreenOptions();
+  return <SectionSheetStack screenOptions={screenOptions} screenListeners={stackListeners} />;
+}
+
+function useScreenOptions() {
   const { colors } = useTheme();
   const pushed = usePushedOptions();
   const scrollUnder = useScrollUnderPushedOptions();
   const side = useSideInsets();
-  const screenOptions = useMemo(() => {
+  const section = useSectionOptions();
+  return useMemo(() => {
     const base: NativeStackNavigationOptions = {
       headerShown: false,
       contentStyle: { backgroundColor: colors.bg },
@@ -172,14 +222,10 @@ export default function MainStack() {
       "coding/[sessionId]/terminal": solid,
     };
     return ({ route }: { route: { name: string; params?: object } }): NativeStackNavigationOptions => {
+      if (route.name === SECTION_ROUTE) return section(route.params);
       const options = own[route.name] ?? page;
       if (isStill(route.params)) return { ...options, animation: "none" };
       return options;
     };
-  }, [colors, pushed, scrollUnder, side]);
-  return (
-    <Stack screenOptions={screenOptions} screenListeners={stackListeners}>
-      <Stack.Screen name="(tabs)" />
-    </Stack>
-  );
+  }, [colors, pushed, scrollUnder, side, section]);
 }

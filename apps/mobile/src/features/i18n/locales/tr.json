@@ -105,6 +105,9 @@
     "search": "Ara",
     "withCount": "{{label}}, {{count}}"
   },
+  "dock": {
+    "goTo": "Git"
+  },
   "home": {
     "greeting": {
       "morning": "Günaydın {{name}}",

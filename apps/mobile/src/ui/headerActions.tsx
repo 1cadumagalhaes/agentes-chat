@@ -1,6 +1,6 @@
 import { formatInt } from "@agenteschat/client/lib/format";
 import type { NativeStackNavigationOptions } from "expo-router";
-import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createContext, type ReactNode, useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, StyleSheet, View } from "react-native";
 import { ScrollToTopGuard } from "react-native-screens/experimental";
@@ -167,12 +167,21 @@ function sectioned<T>(menu: readonly Pick<HeaderMenuItem, "section">[], rows: T[
 }
 
 /**
+ * The close of the sheet a screen is the first screen of (a section sheet on the iPhone, `features/dock`): on iOS the
+ * system's own bar button with its xmark, first on the bar's leading side, where a screen pushed inside the sheet has
+ * the system's back. The screen's own leading view (the tab roots' workspace mark) gives way to it. Given by the sheet
+ * around its first screen; none anywhere else.
+ */
+export const SheetClose = createContext<HeaderAction | null>(null);
+
+/**
  * Header options for a screen's actions. On iOS the right actions are native `UIBarButtonItem`s
  * (`unstable_headerRightItems`): UIKit places, sizes and groups them in the bar, where a React view in
  * `headerRight` could be laid out in the wrong place on iOS 26. `lead` is a view of our own that has no system form (a
  * count beside a mark: an agent's tasks, a computer's line), first in the same group: a custom item that shares the
  * buttons' glass, so the bar is one capsule whether it shows or not. `left` is a custom element (the avatar on
- * Início), shown without the shared glass behind it. On Android both are React views in the bar, the right ones
+ * Início), shown without the shared glass behind it; on a sheet's first screen its close stands there instead
+ * (`SheetClose`), the system's buttons on the left. On Android both are React views in the bar, the right ones
  * (`lead` first) Material 3's top app bar actions: icon buttons side by side with no container around them
  * (`HeaderCapsule`), a `menu` opening Material 3's menu from its button (`BarMenu`), and `trail` after them, the bar's
  * last (the tab roots' workspace mark, where Material 3 puts a bar's avatar).
@@ -204,14 +213,18 @@ export function useHeaderActionOptions({
 }): NativeStackNavigationOptions {
   const { i18n } = useTranslation();
   const { colors } = useTheme();
+  // A sheet's close leads its first screen's bar (iOS: the sheets that hold a stack are the iPhone's).
+  const sheetClose = useContext(SheetClose);
+  const close = IOS ? sheetClose : null;
+  const leading = close ? [close, ...(leftActions ?? [])] : leftActions;
   const latest = useRef(right);
-  const latestLeft = useRef(leftActions);
+  const latestLeft = useRef(leading);
   useLayoutEffect(() => {
     latest.current = right;
-    latestLeft.current = leftActions;
+    latestLeft.current = leading;
   });
-  const leftSlot = useHeaderSlot(left ?? null);
-  const hasLeft = left != null;
+  const leftSlot = useHeaderSlot(close ? null : (left ?? null));
+  const hasLeft = left != null && !close;
   const leadSlot = useHeaderSlot(lead ?? null);
   const hasLead = lead != null;
   const trailSlot = useHeaderSlot(trail ?? null);
@@ -248,7 +261,7 @@ export function useHeaderActionOptions({
         section,
       })),
     }));
-  const signature = JSON.stringify([describe(right), describe(leftActions)]);
+  const signature = JSON.stringify([describe(right), describe(leading)]);
   return useMemo<NativeStackNavigationOptions>(() => {
     const [actions, lefts] = JSON.parse(signature) as Described[][];
     const press = (i: number) => () => latest.current?.[i]?.onPress();

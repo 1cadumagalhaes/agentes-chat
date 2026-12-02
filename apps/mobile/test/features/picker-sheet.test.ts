@@ -125,12 +125,12 @@ describe("every sheet is the system's own (TrueSheet), and a sheet's next step s
     expect(app).not.toContain('name="approval/[id]"');
     expect(existsSync(join(import.meta.dir, "../../app/(app)/approval/[id].tsx"))).toBe(false);
     for (const route of ["approval/[id].tsx", "question/[id].tsx"]) {
-      expect({ route, pushed: existsSync(join(import.meta.dir, "../../app/(app)/(main)", route)) }).toEqual({
+      expect({ route, pushed: existsSync(join(import.meta.dir, "../../app/(app)/(main,sheet)", route)) }).toEqual({
         route,
         pushed: true,
       });
     }
-    expect(root("(app)/(main)/approval/[id].tsx")).toContain(
+    expect(root("(app)/(main,sheet)/approval/[id].tsx")).toContain(
       '<ApprovalSheet id={id} refuse={mode === "refuse"} onClose={goBack} />',
     );
     expect(root("(auth)/_layout.tsx")).toContain('<Sheet.Screen name="where" options={sheet(["auto"])} />');

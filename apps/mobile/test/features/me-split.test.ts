@@ -5,7 +5,7 @@ import { ME_FALLBACK, ME_PAGES, meSplit } from "../../src/features/me/split";
 import { hrefOfRoute } from "../../src/features/shared/split-store";
 
 const src = (path: string) => readFileSync(join(import.meta.dir, "../../src/features", path), "utf8");
-const MAIN = join(import.meta.dir, "../../app/(app)/(main)");
+const MAIN = join(import.meta.dir, "../../app/(app)/(main,sheet)");
 
 describe("Você in two panes (ADR 0212)", () => {
   test("its own pages, each a route of its own; Notificações while none is chosen, never pushed when it closes", () => {

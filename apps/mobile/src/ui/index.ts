@@ -70,6 +70,7 @@ export {
   HeaderCapsule,
   type HeaderMenuItem,
   type SFSymbolName,
+  SheetClose,
   useHeaderActionOptions,
 } from "./headerActions";
 export { Icon, type IconName, type IconProps, type IconWeight } from "./Icon";
