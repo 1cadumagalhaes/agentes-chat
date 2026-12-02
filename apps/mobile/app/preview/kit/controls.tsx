@@ -338,7 +338,7 @@ function ControlsTwin({ look }: { look: Look }) {
     <View style={[twinStyles.page, { backgroundColor: colors.bg }]}>
       <ScrollView contentContainerStyle={room}>
         <View style={twinStyles.top}>
-          <M3Host matchContents={{ vertical: true }} style={twinStyles.stretch}>
+          <M3Host matchContents={{ vertical: true }} style={twinStyles.choice}>
             <SingleChoiceSegmentedButtonRow modifiers={[mod.fillMaxWidth()]}>
               {VIEWS.map((v) => (
                 <SegmentedButton key={v.key} selected={v.key === view} onClick={() => setView(v.key)}>
@@ -433,6 +433,9 @@ const twinStyles = StyleSheet.create({
   // The choice and the search field under the bar, as on the kit's root.
   top: { paddingHorizontal: SCREEN_X, paddingTop: 8, gap: 12 },
   stretch: { alignSelf: "stretch" },
+  // Compose lays each 40dp segment out in a 48dp touch row: the extra room goes outside, as our group's slop does, so
+  // everything under it lines up with the other look's picture.
+  choice: { alignSelf: "stretch", marginVertical: -(TOUCH - 40) / 2 },
   chips: { alignSelf: "stretch", marginTop: -CHIP_SLOP, marginBottom: 4 - CHIP_SLOP },
   foot: { justifyContent: "flex-end" },
   fab: { position: "absolute", right: FAB_MARGIN },
