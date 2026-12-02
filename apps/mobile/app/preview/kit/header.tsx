@@ -105,6 +105,7 @@ export default function PreviewKitHeader() {
 
   // Where the agent's things stand, as the conversation's bar lays them out.
   const bar = barLayout(v, {
+    agentDm: true,
     tasks: stage.tasks,
     working: stage.working,
     you: stage.you,
@@ -167,17 +168,12 @@ export default function PreviewKitHeader() {
     ),
     { icon: "more", sf: "ellipsis", label: moreLabel, onPress: noop },
   ];
-  // The bar's own: what has no room on it leads "…"'s menu, each saying how it stands (`workRows`).
+  // The bar's own: what has no room on it leads "…"'s menu, each saying what stays until someone acts (`workRows`):
+  // the computer, free or at work in every step of the walk, says nothing under its name.
   const work = workRows(
     t,
     bar.menu,
-    {
-      agent: name,
-      tasks: { total: stage.tasks, working: stage.working, you: stage.you },
-      computer:
-        stage.working > 0 || stage.here ? t("agentComputer.status.workingPlain") : t("agentComputer.status.available"),
-      queue: stage.queue,
-    },
+    { agent: name, you: stage.you, computer: null, queue: stage.queue },
     { search: noop, tasks: noop, computer: noop, queue: noop },
   );
 

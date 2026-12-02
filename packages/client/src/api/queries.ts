@@ -8315,8 +8315,11 @@ export function useSetSidebarOrder(orgId: string, personal = false) {
   });
 }
 
-/** How my sidebar shows the agents, and what I pinned, in this workspace (the default until it loads). */
-export const useSidebarView = (orgId: string): SidebarView => {
+/**
+ * How my sidebar shows the agents, and what I pinned, in this workspace (the default until it loads). `enabled` false:
+ * only what is already read, nothing asked (a list of options that has no row for it).
+ */
+export const useSidebarView = (orgId: string, enabled = true): SidebarView => {
   const api = useApi();
   return (
     useQuery({
@@ -8324,6 +8327,7 @@ export const useSidebarView = (orgId: string): SidebarView => {
       queryFn: () => api.orgs.sidebarView(orgId),
       staleTime: 60_000,
       refetchOnMount: unlessBooting,
+      enabled,
     }).data ?? SIDEBAR_VIEW_DEFAULT
   );
 };

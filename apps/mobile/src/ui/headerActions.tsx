@@ -63,7 +63,10 @@ export interface HeaderAction {
    * counts is said with the button too (its `accessibilityLabel`, its menu's rows).
    */
   badge?: { count: number; tone?: "amber" | undefined; max?: number | undefined } | undefined;
-  /** The item's identity across the bar's rebuilds and pushes (iOS 26: UIKit's `identifier`). */
+  /**
+   * UIKit's `identifier` (iOS 26): it matches the item across a push's or a pop's transition. It doesn't keep the item
+   * when the bar is set again: react-native-screens then makes new items.
+   */
   id?: string | undefined;
   /** What a screen reader says, when it is more than the label (the counts on it); the label otherwise. */
   accessibilityLabel?: string | undefined;
@@ -73,7 +76,8 @@ const IOS = Platform.OS === "ios";
 /**
  * Where a bar button can carry a count (`HeaderAction.badge`): the system's bar on iOS 26 and later
  * (`UIBarButtonItemBadge`), and Android, which draws Material 3's. Before iOS 26 the system's bar items have no badge:
- * none is set there, so a count changing never sets the bar again for nothing.
+ * none is described there. What it counts is still said in the button's `accessibilityLabel` and its menu's rows,
+ * so the bar is set again when that changes, as on iOS 26.
  */
 const BADGES = !IOS || !needsHeaderBlur(Platform.OS, Platform.Version);
 
@@ -123,9 +127,9 @@ const countText = (locale: string, count: number, max: number) =>
   count > max ? `${formatInt(locale, max)}+` : formatInt(locale, count);
 
 /**
- * What iOS 26 adds to a bar item: its identity (`identifier`, the same item across the bar's rebuilds and pushes) and
- * its badge, filled with the navigator's own `notification` color (the theme's ink) unless it has a fill of its own
- * (amber); the navigator picks the words' black or white by the fill's lightness.
+ * What iOS 26 adds to a bar item: its `identifier` (the same item across a push's or a pop's transition) and its badge,
+ * filled with the navigator's own `notification` color (the theme's ink) unless it has a fill of its own (amber); the
+ * navigator picks the words' black or white by the fill's lightness.
  */
 const itemExtras = (a: Pick<Described, "id" | "badge">) => ({
   ...(a.id ? { identifier: a.id } : {}),
@@ -173,7 +177,11 @@ function sectioned<T>(menu: readonly Pick<HeaderMenuItem, "section">[], rows: T[
  * (`HeaderCapsule`), a `menu` opening Material 3's menu from its button (`BarMenu`), and `trail` after them, the bar's
  * last (the tab roots' workspace mark, where Material 3 puts a bar's avatar).
  * The options only change when what the actions show changes (their icons, labels, counts, menus' words); presses
- * always reach the latest handlers.
+ * always reach the latest handlers. Each change sets the bar again, and react-native-screens 4.30 then drops its items
+ * and makes new ones, which may close a menu open from one: a bar's words should change when someone acts, not with
+ * each step of an agent's work. A pick in a menu is resolved by its place: react-native-screens names each row by its
+ * path and calls the row at that path in the items it holds when the finger lifts (`pick`), so a menu keeps its rows in
+ * their places while it may be open (`workRows`).
  */
 export function useHeaderActionOptions({
   right,
@@ -244,6 +252,7 @@ export function useHeaderActionOptions({
   return useMemo<NativeStackNavigationOptions>(() => {
     const [actions, lefts] = JSON.parse(signature) as Described[][];
     const press = (i: number) => () => latest.current?.[i]?.onPress();
+    // The row at that place in the latest menu: the same row as long as the menu keeps its rows in their places.
     const pick = (i: number, j: number) => () => latest.current?.[i]?.menu?.[j]?.onPress();
     const pressLeft = (i: number) => () => latestLeft.current?.[i]?.onPress();
     const options: NativeStackNavigationOptions = {};

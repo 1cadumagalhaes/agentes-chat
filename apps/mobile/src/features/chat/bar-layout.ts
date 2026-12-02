@@ -1,3 +1,4 @@
+import { type EntryState, type EntryWords, entryLine } from "@agenteschat/client/lib/agent-computer";
 import type { TFunction } from "i18next";
 import type { HeaderAction, HeaderMenuItem } from "@/ui/headerActions";
 
@@ -6,10 +7,11 @@ import type { HeaderAction, HeaderMenuItem } from "@/ui/headerActions";
  * lay it out alike.
  *
  * - `menu`, the bar: the system's back button, the conversation's pill and "…", one item a side, so UIKit stands the
- *   pill in the middle of the screen (`centredRoom` for `ONE_A_SIDE`) in every conversation. "…" is the system's menu:
- *   first what has no room on the bar (an agent's tasks and its computer, a channel's search and its computer's line),
- *   each saying how it stands, then the conversation's options. While something waits on the reader it carries their
- *   count in amber (iOS 26). An agent's work shows on its face, which wears the rings (a bar item's image holds still).
+ *   pill in the middle of the screen (`centredRoom` for `ONE_A_SIDE`) in every conversation. "…" is the system's menu
+ *   while something has no room on the bar (an agent's tasks and its computer, a channel's search and its computer's
+ *   line): those first, each saying how it stands, then the conversation's options. While something waits on the reader
+ *   it carries their count in amber (iOS 26). An agent's work shows on its face, which wears the rings (a bar item's
+ *   image holds still).
  * - `today`, the bar before it, kept for the preview to compare: the agent's tasks and its computer's line drawn by us
  *   first in the right group (`lead`), its computer and "…" (the app's sheet) after them, and the pill in the room left
  *   beside them (`pillRoom`), which UIKit lays after the back button, off the middle.
@@ -28,6 +30,11 @@ export type BarThing = "search" | "tasks" | "computer";
 
 /** What the bar knows of the conversation. */
 export interface BarFacts {
+  /**
+   * An agent's DM, whose tasks the reader may see (ADR 0128): their row stays in "…"'s menu whatever their count, as
+   * each reply is a task while it runs.
+   */
+  agentDm?: boolean | undefined;
   /** An agent's tasks, here and elsewhere (none: 0). */
   tasks: number;
   /** How many of them work now. */
@@ -84,10 +91,13 @@ export function barLayout(variant: BarVariant, facts: BarFacts): BarLayout {
   return {
     lead: [],
     right: [],
-    // The computer while one may be opened or turns wait for it: its row is the line then.
+    // The same rows in the same places for as long as the conversation is what it is: react-native-screens resolves a
+    // pick by its place in the menu it holds when the finger lifts, so a menu drawn before the bar was set again picks
+    // the row it showed. A channel's search and an agent's tasks stay; the computer comes last, the one row that may
+    // come and go (its line, while turns wait for a computer the reader may not open), so no other row ever moves.
     menu: [
       ...(facts.search ? (["search"] as const) : []),
-      ...(facts.tasks > 0 ? (["tasks"] as const) : []),
+      ...(facts.agentDm ? (["tasks"] as const) : []),
       ...(facts.computer || facts.queue > 0 ? (["computer"] as const) : []),
     ],
     systemMenu: true,
@@ -102,11 +112,14 @@ export function barLayout(variant: BarVariant, facts: BarFacts): BarLayout {
 export interface WorkWords {
   /** The agent whose tasks they are: its tasks' row is named as its tasks' screen is ("Tasks of Atlas"). */
   agent: string;
-  /** Its tasks: how many, how many work, how many wait on the reader. */
-  tasks: { total: number; working: number; you: number };
-  /** How the computer stands, in its entry's words (`entryLine`); null while that isn't known. */
+  /** How many of its tasks wait on the reader: all its tasks' row says ("1 waits for you"). */
+  you: number;
+  /**
+   * How the computer stands when that is worth a line: someone is needed there or holds it, or it can't be used
+   * (`STANDING`); null otherwise (the agent works on it, it is free) or while that isn't known.
+   */
   computer: string | null;
-  /** Turns waiting for the computer: its row is the line while there are some. */
+  /** Turns waiting for the computer: its row opens the line while there are some. */
   queue: number;
 }
 
@@ -123,69 +136,87 @@ export interface WorkPresses {
 const WORK = "work";
 
 /**
- * An agent's tasks in one line, its menu row's: how many, how many wait on the reader, how many work ("4 tasks ·
- * 1 waits for you · 1 working").
+ * The computer's states "…"'s menu says under "Computer" (`computerStanding`): someone is needed there or holds it, or
+ * it can't be used now. Never that the agent works on it or that it is free: those come and go with each reply. Each
+ * comes before the agent's work in `entryState`, so a reply starting or ending never changes it.
  */
-export const tasksLine = (t: TFunction, tasks: WorkWords["tasks"]) =>
-  [
-    t("taskManager.tasks", { count: tasks.total }),
-    tasks.you > 0 ? t("taskManager.waiting", { count: tasks.you }) : null,
-    tasks.working > 0 ? t("taskManager.working", { count: tasks.working }) : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+export const STANDING: ReadonlySet<EntryState["kind"]> = new Set<EntryState["kind"]>([
+  "needsYou",
+  "needsOther",
+  "you",
+  "other",
+  "offline",
+  "paused",
+  "held",
+]);
 
 /**
- * The rows that lead "…"'s menu, in `things`' order, each saying how it stands under its name: a channel's search, the
- * agent's tasks ("4 tasks · 1 working"), its computer ("Available · nobody's using it") or, while turns wait for it,
- * its line ("3 in line", opening the line's sheet, which leads on to the computer).
+ * The line "…"'s menu says under "Computer": how the computer stands while someone is needed there or holds it, or it
+ * can't be used (`STANDING`), in its entry's words without a request's time left (a countdown would change it by the
+ * minute); null in any other state.
  */
-export function workRows(t: TFunction, things: readonly BarThing[], words: WorkWords, presses: WorkPresses) {
-  return things.map(
-    (thing): HeaderMenuItem =>
-      thing === "search"
-        ? {
-            label: t("searchPage.searchHere"),
-            icon: "search",
-            sf: "magnifyingglass",
-            section: WORK,
-            onPress: presses.search,
-          }
-        : thing === "tasks"
-          ? {
-              label: t("taskManager.agentTasks", { name: words.agent }),
-              icon: "list",
-              sf: "checklist",
-              sub: tasksLine(t, words.tasks),
-              section: WORK,
-              onPress: presses.tasks,
-            }
-          : words.queue > 0
-            ? {
-                label: t("agentComputer.button"),
-                icon: "laptop",
-                sf: "laptopcomputer",
-                sub: t("taskManager.queue.inLine", { count: words.queue }),
-                section: WORK,
-                onPress: presses.queue,
-              }
-            : {
-                label: t("agentComputer.button"),
-                icon: "laptop",
-                sf: "laptopcomputer",
-                ...(words.computer ? { sub: words.computer } : {}),
-                section: WORK,
-                onPress: presses.computer,
-              },
-  );
+export function computerStanding(t: TFunction, entry: EntryState, words: EntryWords): string | null {
+  if (!STANDING.has(entry.kind)) return null;
+  const still: EntryState =
+    entry.kind === "needsYou" || entry.kind === "needsOther"
+      ? { ...entry, handoff: { ...entry.handoff, expiresAt: null } }
+      : entry;
+  return entryLine(t, still, words);
 }
 
 /**
- * "…" on iOS's bar, alone on its side: the system's menu with `work` first (what has no room on the bar) and then the
- * conversation's `options`, each list a section. While something waits on the reader (`waiting`) it carries that count
- * in amber, the system's badge (iOS 26; before it there is none, and the menu's rows say the counts), and says it to a
- * screen reader. It keeps its identity (`more`) as the bar is set again, which happens only when what it shows changes.
- * `onPress`: what it opens where the bar draws its own buttons (a pane, ADR 0212): the app's sheet.
+ * The rows that lead "…"'s menu, in `things`' order. Each says under its name only what stays until someone acts,
+ * never what comes and goes with each reply: every change of the menu's words sets the bar again, and
+ * react-native-screens then makes new items, which may close the menu as it is read (ADR 0128 addendum).
+ * - A channel's search.
+ * - The agent's tasks, with what waits on the reader ("1 waits for you"). How many it has and how many work are on its
+ *   tasks' screen, and its work is the rings on its face.
+ * - Its computer, with how it stands while someone is needed there or holds it, or it can't be used (`STANDING`), and,
+ *   while turns wait for it, its line first ("3 in line · …"), which the row then opens (the line's sheet leads on to
+ *   the computer).
+ */
+export function workRows(t: TFunction, things: readonly BarThing[], words: WorkWords, presses: WorkPresses) {
+  return things.map((thing): HeaderMenuItem => {
+    if (thing === "search")
+      return {
+        label: t("searchPage.searchHere"),
+        icon: "search",
+        sf: "magnifyingglass",
+        section: WORK,
+        onPress: presses.search,
+      };
+    if (thing === "tasks")
+      return {
+        label: t("taskManager.agentTasks", { name: words.agent }),
+        icon: "list",
+        sf: "checklist",
+        ...(words.you > 0 ? { sub: t("taskManager.waiting", { count: words.you }) } : {}),
+        section: WORK,
+        onPress: presses.tasks,
+      };
+    const sub = [words.queue > 0 ? t("taskManager.queue.inLine", { count: words.queue }) : null, words.computer]
+      .filter(Boolean)
+      .join(" · ");
+    return {
+      label: t("agentComputer.button"),
+      icon: "laptop",
+      sf: "laptopcomputer",
+      ...(sub ? { sub } : {}),
+      section: WORK,
+      onPress: words.queue > 0 ? presses.queue : presses.computer,
+    };
+  });
+}
+
+/**
+ * "…" on iOS's bar, alone on its side. With something to list, the system's menu: `work` first (what has no room on
+ * the bar), then the conversation's `options`, each list a section. With nothing (a person's DM, a thread: their
+ * options stay in the app's sheet, which also says what a menu can't, a person's status among them), `onPress` opens
+ * that sheet, as it does where the bar draws its own buttons (a pane, ADR 0212). While something waits on the reader
+ * (`waiting`) it carries that count in amber, the system's badge (iOS 26; before it there is none, and the tasks' row
+ * says it), and says it to a screen reader. Its `id` matches it across a push's or a pop's transition only: when the bar
+ * is set again (what it says changed) react-native-screens makes new items, so what it lists leaves out what changes
+ * with each reply (`workRows`).
  */
 export function moreMenu({
   t,
@@ -202,6 +233,7 @@ export function moreMenu({
   waiting: number;
   onPress: () => void;
 }): HeaderAction {
+  const menu = [...work, ...options];
   return {
     id: "more",
     icon: "more",
@@ -213,7 +245,7 @@ export function moreMenu({
           accessibilityLabel: `${label}, ${t("taskManager.waiting", { count: waiting })}`,
         }
       : {}),
-    menu: [...work, ...options],
+    ...(menu.length > 0 ? { menu } : {}),
     onPress,
   };
 }

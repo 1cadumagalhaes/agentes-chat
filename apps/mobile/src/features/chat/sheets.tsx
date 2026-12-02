@@ -749,14 +749,18 @@ export interface ChannelOptionsOf {
 
 /**
  * A channel's or a DM's options: searching it (a DM), who is in it, its pins, its section, whether agents reply in
- * threads, its wallpaper and the agent's profile, each where it applies. None for `of` null (a thread's bar, which
- * reads its hooks all the same): nothing is asked of the server for it.
+ * threads, its wallpaper and the agent's profile, each where it applies. None for `of` null (a bar that lists no
+ * options, which reads its hooks all the same): its pins, the person's sections and its picks of the lists are not
+ * asked for then (who may change it reads the channel list the conversation holds anyway), and the person's sections
+ * only for a channel, the one whose row says its section.
  */
 export function useChannelOptionRows(of: ChannelOptionsOf | null): OptionRow[] {
   const { t, i18n } = useTranslation();
   const orgId = useOrgId();
   const sheet = useSheet();
   const channelId = of?.channelId ?? "";
+  // A channel's: who is in it, its section, whether agents reply in threads.
+  const channelRows = Boolean(of?.onMembers);
   const pins = usePins(orgId, channelId, of !== null);
   const count = pins.data?.length ?? 0;
   // Who may change the channel (its "reply in threads").
@@ -772,7 +776,7 @@ export function useChannelOptionRows(of: ChannelOptionsOf | null): OptionRow[] {
     },
     [channelId],
   );
-  const replyInThreads = useQuery({ ...channelsQuery(api, orgId), select: threadsOf }).data;
+  const replyInThreads = useQuery({ ...channelsQuery(api, orgId), select: threadsOf, enabled: channelRows }).data;
   const qc = useQueryClient();
   const toast = useToast();
   const setThreads = useMutation({
@@ -781,11 +785,11 @@ export function useChannelOptionRows(of: ChannelOptionsOf | null): OptionRow[] {
     onError: (e) => toast({ title: errorText(t, e, i18n.language), icon: "x" }),
   });
   // The person's own section it sits in (ADR 0260).
-  const ownSections = useSidebarView(orgId).sections ?? [];
+  const ownSections = useSidebarView(orgId, channelRows).sections ?? [];
   const sectionName = ownSections.find((s) => s.id === sectionOfChannel(ownSections, channelId))?.name;
   // This conversation's own background, mine alone; none of its own: it follows the others.
   const { org } = useOrg();
-  const dm = useQuery({ ...dmsQuery(api, orgId), select: isDm }).data === true;
+  const dm = useQuery({ ...dmsQuery(api, orgId), select: isDm, enabled: of !== null }).data === true;
   const ownWallpaper = conversationWallpaperOf(org?.chatPrefs, channelId);
   const nameOf = useWallpaperName();
   if (!of) return [];

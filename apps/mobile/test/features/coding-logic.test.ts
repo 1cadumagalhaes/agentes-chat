@@ -170,16 +170,21 @@ describe("a session suggested in the chat (ADR 0215 §11)", () => {
 });
 
 describe("the session's conversation", () => {
-  test("its root is never shown; its pill opens its code, its bar holds its agent's computer and its menu", () => {
+  test("its root is never shown; its pill opens its code; its computer and menu on the bar or in iOS's '…'", () => {
     expect(src("features/chat/screen/useChatRows.ts")).toContain(
       "root && !taskConversationOf(root.meta) && !codeSessionOf(root.meta)",
     );
     const header = src("features/chat/screen/ChatHeader.tsx");
     expect(header).toContain("onPress={codeId ? pressCode : pressOptions}");
     expect(header).toContain('icon={codeId ? "code" : "reply"}');
-    // One button besides "…" at most (its agent's computer): with two, a 393-point phone left the pill a few letters.
+    // On Android and in a pane: one button besides "…" at most (its agent's computer); with two, a 393-point phone
+    // left the pill a few letters.
     expect(header).toContain("const threadExtra = channelExtra + (codeComputer ? 1 : 0);");
     expect(header).toContain("codeMore ?? {");
+    // On iOS's own bar, "…" alone: its agent's computer leads the session's own menu, in a section of its own.
+    expect(header).toContain("computer: Boolean((dmAgentId && !isThread && computerWords) || codeComputer),");
+    expect(header).toContain("session={codeMore?.menu}");
+    expect(header).toContain('session.map((m) => ({ ...m, section: "session" }))');
     // Its agent's live run says "working" at once (the session is read every 15 s).
     expect(header).toContain('codeBusy ? { ...codeSession, work: "working" } : codeSession');
   });

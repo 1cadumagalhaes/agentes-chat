@@ -65,7 +65,7 @@ export const ThreadPill = memo(function ThreadPill({
  * the header is drawn outside the screen's pause (`FocusLive`), and it moved under every screen pushed over it.
  * With `orbit` told (iOS's own bar, where its tasks are in "…"'s menu), the agent's face wears the rings while any of
  * its tasks works or it works here, and its "working" badge goes: one sign of work on a face, as in the lists. They
- * are drawn small enough to stay inside the pill's curve (`LEAD_RINGS`).
+ * are drawn small enough to stay inside the pill's curve (`LEAD_RINGS`), in a frame the face keeps as they come and go.
  */
 export const DmPill = memo(function DmPill({
   name,
@@ -130,9 +130,13 @@ export const DmPill = memo(function DmPill({
   // The presence badge's ring is what the face stands on: the pill's glass on iOS, the bar itself on Android (its
   // opaque band, in the bars' tone).
   const ring = Platform.OS === "android" ? c.chrome : c.glassSolid;
-  const ringed = Boolean(agentId) && orbit !== undefined && (orbit || busy);
+  // Told (iOS's own bar): the rings come and go with the agent's work, here at the start and end of each reply.
+  const rings = orbit !== undefined;
+  const ringed = Boolean(agentId) && rings && (orbit || busy);
   const lead = useMemo(() => {
     if (!agentId) return <Face who={{ type: withType, id: withId }} size={32} live={false} presence ring={ring} />;
+    // Sized for the pill's curve, the face keeps one frame whether it wears the rings or not (`orbitSize`, `inRings`):
+    // its rings and its "working" badge come and go in it, and it is never made anew.
     const face = (
       <AgentFace
         agentId={agentId}
@@ -143,13 +147,13 @@ export const DmPill = memo(function DmPill({
         ring={ring}
         live={inView}
         orbit={ringed}
-        orbitSize={LEAD_RINGS}
+        orbitSize={rings ? LEAD_RINGS : undefined}
       />
     );
     // The bar draws the pill outside the screen's pause (`FocusLive`): the rings hold still while it doesn't show.
-    // Always in the pause, rings or not, so the face isn't made anew when they come and go.
+    // Always in the pause, rings or not, so the pause itself never comes and goes around the face.
     return <LivePause paused={!inView}>{face}</LivePause>;
-  }, [agentId, busy, ring, inView, ringed, withType, withId]);
+  }, [agentId, busy, ring, inView, ringed, rings, withType, withId]);
   return (
     <HeaderPill
       lead={lead}

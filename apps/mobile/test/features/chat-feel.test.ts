@@ -287,9 +287,10 @@ describe("the working line", () => {
     expect(lines).not.toContain("+{trail.earlier}");
     const orbit = src("agent/OrbitFace.tsx");
     // The web's rings, light and colours, drawn on the UI thread from a clock that runs only while it moves: still
-    // with Reduce Motion and on a screen that isn't showing.
+    // with Reduce Motion and on a screen that isn't showing, and stopped while a face keeps the rings' frame with none
+    // drawn (`on`).
     expect(orbit).toContain('} from "@agenteschat/ui/agent/orbit";');
-    expect(orbit).toContain("const clock = useOrbitClock(!reduced && !paused);");
+    expect(orbit).toContain("const clock = useOrbitClock(on && !reduced && !paused);");
     expect(orbit).not.toMatch(/requestAnimationFrame|setInterval/);
     // Paced: a step 30 times a second, not at the display's rate, and held on the UI thread while a list moves (or a
     // screen slides in, or the app is away), carrying on from where it was.

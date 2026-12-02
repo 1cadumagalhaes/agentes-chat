@@ -253,16 +253,20 @@ function Layer({
  * still with Reduce Motion and on a screen or a part of one that isn't showing (`LivePause`), held while a list moves.
  * Each face starts at its own point of the turn. The rings take no room: they reach past the face. `rings`: the side
  * they are drawn for, the face's own unless they must stay inside something round that clips them (`ringsWithin`).
+ * `on` false: the face stands in the same frame with no rings drawn and no clock running, so a face whose rings come
+ * and go (the conversation's pill) keeps its parent and is never made anew; the rings carry on where they were.
  */
 export function OrbitFace({
   color,
   size,
   rings = size,
+  on = true,
   children,
 }: {
   color: string;
   size: number;
   rings?: number | undefined;
+  on?: boolean | undefined;
   children: ReactNode;
 }) {
   const reduced = useReducedMotion();
@@ -272,34 +276,39 @@ export function OrbitFace({
   const [phases] = useState(() =>
     ORBIT_RINGS.map((ring) => ({ light: Math.random() * ring.turn, roll: Math.random() * Math.abs(ring.spin) })),
   );
-  const clock = useOrbitClock(!reduced && !paused);
+  const clock = useOrbitClock(on && !reduced && !paused);
+  // Each layer keeps its place among the children whether it is drawn or not, so the face's never changes.
   return (
     <View
       style={{ width: size, height: size }}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden={on}
+      importantForAccessibility={on ? "no-hide-descendants" : "auto"}
     >
-      <Layer
-        half="back"
-        size={size}
-        scale={rings}
-        clock={clock}
-        phases={phases}
-        still={reduced}
-        colors={colors}
-        dark={dark}
-      />
+      {on ? (
+        <Layer
+          half="back"
+          size={size}
+          scale={rings}
+          clock={clock}
+          phases={phases}
+          still={reduced}
+          colors={colors}
+          dark={dark}
+        />
+      ) : null}
       {children}
-      <Layer
-        half="front"
-        size={size}
-        scale={rings}
-        clock={clock}
-        phases={phases}
-        still={reduced}
-        colors={colors}
-        dark={dark}
-      />
+      {on ? (
+        <Layer
+          half="front"
+          size={size}
+          scale={rings}
+          clock={clock}
+          phases={phases}
+          still={reduced}
+          colors={colors}
+          dark={dark}
+        />
+      ) : null}
     </View>
   );
 }
