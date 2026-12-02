@@ -56,7 +56,7 @@ import { heldBehind, markNotRun, notRunAfter, notRunText, wakeLine } from "./app
 import { deciderName, publishApproval } from "./approvals";
 import { withFileFacts } from "./artifacts";
 import { judgeAskKind, recordAskKind } from "./asks";
-import { accountablePerson, fedByRoutine, fromApp, personOfMessage, runAuthority } from "./authority";
+import { accountablePerson, fedByRoutine, fedByWebhook, fromApp, personOfMessage, runAuthority } from "./authority";
 import {
   type AutoChoice,
   type AutoLine,
@@ -2901,7 +2901,6 @@ async function executeRunInner(
           searchesWiki ? ["context_item", "wiki"] : ["context_item"],
         )
       : undefined;
-    const personBehind = () => authority().then((a) => a.personId);
     const [pending, skillList, repositories, browsers, workApplies, choicesApply, sayNowHere, codeHere, voiceNow] =
       await Promise.all([
         deps.tools
@@ -2979,8 +2978,14 @@ async function executeRunInner(
         unseal: brainOf(agent.brain) === "model",
       }),
       contextDeps && !appRun
-        ? // A person's own message already names who is behind the run: no read for it.
-          (trigger?.authorUserId ? Promise.resolve(trigger.authorUserId) : personBehind().catch(() => null))
+        ? // A person's own message already names who is behind the run: no read for it. A routine's brief names its
+          // creator, whose preferences a webhook's calls never get (`fedByWebhook`).
+          (trigger?.authorUserId && !run.background
+            ? Promise.resolve(trigger.authorUserId)
+            : authority()
+                .then((a) => (fedByWebhook(a) ? null : (trigger?.authorUserId ?? a.personId)))
+                .catch(() => null)
+          )
             .then((personId) =>
               retrieveForRun(contextDeps, {
                 orgId: run.orgId,

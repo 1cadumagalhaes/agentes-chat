@@ -7,7 +7,7 @@ import type { Agent } from "./agents";
 import { accountOrderSql } from "./ai-accounts/chain";
 import { accountServesSql } from "./ai-accounts/serves";
 import { recordAudit } from "./audit";
-import { accountablePerson, fedByRoutine, fromApp, personOfMessage, runAuthorityById } from "./authority";
+import { accountablePerson, fedByRoutine, fedByWebhook, fromApp, personOfMessage, runAuthorityById } from "./authority";
 import type { BrainUnavailability, ModelScope } from "./brains/select";
 import { isComputerBrain } from "./brains/types";
 import { ForbiddenError } from "./errors";
@@ -278,7 +278,8 @@ export async function scrubRightHandReply(
 /**
  * Who a run of the right hand reads for (ADR 0137 §13): the person behind it, in their own DM with it. A routine's own
  * run reads for its creator where only they read what it says (`readByCreatorAlone`): only they set what it does
- * (`updateRoutine`). Null anywhere else, since others read a reply in a channel, and for any other agent.
+ * (`updateRoutine`), unless a webhook's calls feed it (`fedByWebhook`). Null anywhere else, since others read a reply in
+ * a channel, and for any other agent.
  */
 export async function rightHandReader(
   ctx: Pick<ToolContext, "orgId" | "agentId" | "channelId" | "runId" | "triggerMessageId"> & { db: Executor },
@@ -287,7 +288,7 @@ export async function rightHandReader(
   const behind = await personBehindCall(ctx);
   if (behind) return (await readsAlone(ctx.db, ctx.channelId, behind, ctx.agentId)) ? behind : null;
   const authority = ctx.runId ? await runAuthorityById(ctx.db, ctx.orgId, ctx.runId) : null;
-  const creator = authority ? accountablePerson(authority) : null;
+  const creator = authority && !fedByWebhook(authority) ? accountablePerson(authority) : null;
   if (!creator) return null;
   if (await readsAlone(ctx.db, ctx.channelId, creator, ctx.agentId)) return creator;
   const brief = authority?.kind === "routine" ? authority.brief : null;
