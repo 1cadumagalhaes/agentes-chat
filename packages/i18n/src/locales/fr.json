@@ -14485,6 +14485,7 @@
     "misconfigured": "L'app GitHub a la mauvaise clé secrète sur le serveur, donc l'installation ne peut pas aboutir. La personne qui gère le serveur doit remplacer la clé dans les paramètres de l'app.",
     "connectAccount": "Connecter un compte GitHub",
     "ownerHint": "Le propriétaire de ce serveur peut créer l'app GitHub ici, dans Connecteurs.",
+    "polled": "GitHub ne peut pas envoyer ses événements à ce serveur, donc les agents consultent GitHub chaque minute, sur les dépôts où ils ont travaillé. Les mentions de l'app sur d'autres dépôts ne sont pas reçues.",
     "viaApp": "Via l'app agentes.chat sur {{accounts}}",
     "disconnectApp": "L'app agentes.chat est aussi désinstallée de {{accounts}} sur GitHub.",
     "disconnectKeepsApp": "Les agents restent sur GitHub via l'app agentes.chat sur {{accounts}}.",

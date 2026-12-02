@@ -2605,6 +2605,13 @@
       "when": 1796158082254,
       "tag": "0376_agent_own_mcp",
       "breakpoints": true
+    },
+    {
+      "idx": 374,
+      "version": "7",
+      "when": 1796177740845,
+      "tag": "0377_github_poll_cursors",
+      "breakpoints": true
     }
   ]
 }

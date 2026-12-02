@@ -182,6 +182,7 @@ export const RESET_ERASES = [
   "forum_topics",
   "forum_turns",
   "github_items",
+  "github_poll_cursors",
   "import_items",
   "issue_activity",
   "issue_assignees",

@@ -14509,6 +14509,7 @@
     "misconfigured": "L'app GitHub ha la chiave segreta sbagliata sul server, quindi l'installazione non può finire. Chi gestisce il server deve sostituire la chiave nelle impostazioni dell'app.",
     "connectAccount": "Collega un account GitHub",
     "ownerHint": "Il proprietario di questo server può creare l'app GitHub qui in Connettori.",
+    "polled": "GitHub non riesce a inviare i suoi eventi a questo server, quindi gli agenti controllano GitHub ogni minuto, nei repository in cui hanno lavorato. Le menzioni dell'app in altri repository non arrivano.",
     "viaApp": "Tramite l'app agentes.chat su {{accounts}}",
     "disconnectApp": "L'app agentes.chat viene disinstallata anche da {{accounts}} su GitHub.",
     "disconnectKeepsApp": "Gli agenti restano su GitHub tramite l'app agentes.chat su {{accounts}}.",

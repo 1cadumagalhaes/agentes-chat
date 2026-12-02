@@ -15022,6 +15022,7 @@
     "misconfigured": "Aplikacja GitHub ma na serwerze zły klucz tajny, więc instalacja nie może się zakończyć. Osoba zarządzająca serwerem musi zmienić klucz w ustawieniach aplikacji.",
     "connectAccount": "Połącz konto GitHub",
     "ownerHint": "Właściciel tego serwera może utworzyć aplikację GitHub tutaj, w Konektorach.",
+    "polled": "GitHub nie może wysyłać zdarzeń do tego serwera, więc agenci sprawdzają GitHuba co minutę, w repozytoriach, w których pracowali. Wzmianki o aplikacji w innych repozytoriach nie docierają.",
     "viaApp": "Przez aplikację agentes.chat na kontach {{accounts}}",
     "disconnectApp": "Aplikacja agentes.chat zostanie też odinstalowana z kont {{accounts}} w GitHub.",
     "disconnectKeepsApp": "Agenci zostają w GitHub przez aplikację agentes.chat na kontach {{accounts}}.",

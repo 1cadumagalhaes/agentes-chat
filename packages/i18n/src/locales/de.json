@@ -13966,6 +13966,7 @@
     "misconfigured": "Die GitHub-App hat auf dem Server den falschen geheimen Schlüssel, deshalb kann die Installation nicht abgeschlossen werden. Die Person, die den Server betreibt, muss den Schlüssel in den Einstellungen der App ersetzen.",
     "connectAccount": "GitHub-Konto verbinden",
     "ownerHint": "Der Inhaber dieses Servers kann die GitHub-App hier unter Konnektoren erstellen.",
+    "polled": "GitHub kann seine Ereignisse nicht an diesen Server senden, daher sehen die Agenten stattdessen jede Minute auf GitHub nach, in den Repositorys, in denen sie gearbeitet haben. Erwähnungen der App in anderen Repositorys kommen nicht an.",
     "viaApp": "Über die agentes.chat-App auf {{accounts}}",
     "disconnectApp": "Die agentes.chat-App wird auf GitHub auch von {{accounts}} deinstalliert.",
     "disconnectKeepsApp": "Agenten bleiben über die agentes.chat-App auf {{accounts}} mit GitHub verbunden.",

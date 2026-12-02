@@ -13382,6 +13382,7 @@
     "misconfigured": "서버에 있는 GitHub 앱의 시크릿 키가 잘못돼서 설치를 끝낼 수 없어요. 서버를 운영하는 사람이 앱 설정에서 키를 바꿔야 해요.",
     "connectAccount": "GitHub 계정 연결",
     "ownerHint": "이 서버의 소유자가 여기 커넥터에서 GitHub 앱을 만들 수 있어요.",
+    "polled": "GitHub가 이 서버로 이벤트를 보낼 수 없어서, 에이전트가 작업한 저장소를 1분마다 GitHub에서 확인합니다. 다른 저장소에서 앱을 멘션한 것은 전달되지 않습니다.",
     "viaApp": "{{accounts}}의 agentes.chat 앱으로 연결",
     "disconnectApp": "GitHub의 {{accounts}}에서도 agentes.chat 앱이 제거돼요.",
     "disconnectKeepsApp": "에이전트는 {{accounts}}의 agentes.chat 앱으로 GitHub를 계속 사용해요.",

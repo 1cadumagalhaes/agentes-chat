@@ -18,6 +18,8 @@ export interface GitHubAppPanel {
   connectAccount: boolean;
   /** No app on this server: its owner makes one (a hint for the admins who aren't the owner). */
   ownerHint: boolean;
+  /** Installed, on a server GitHub's webhook doesn't reach: agents read GitHub every minute (`githubApp.polled`). */
+  polled: boolean;
 }
 
 /** What the panel shows, or null when there is nothing: no app here, none installed, nobody to point to. */
@@ -38,6 +40,7 @@ export function githubAppPanel(
       info.installable && installations.length === 0 && github && !appOnly ? (github.accountLabel ?? null) : null,
     connectAccount: admin && appOnly,
     ownerHint,
+    polled: installations.length > 0 && info.polled === true,
   };
 }
 

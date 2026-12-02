@@ -15,6 +15,7 @@ import {
   githubAppInstallationView,
   githubAppManifest,
   githubOrgAccess,
+  githubPolls,
   handleGitHubAppWebhook,
   isAgentesCloud,
   isAppReturn,
@@ -180,6 +181,10 @@ export function githubAppRoutes(deps: AppDeps) {
             installations: z.array(Installation),
             setup: Setup.nullable(),
             ownerCreates: z.boolean(),
+            polled: z.boolean().openapi({
+              description:
+                "GitHub's webhook doesn't reach this server (or the app has no webhook secret), so agents read GitHub every minute instead, on the repositories they worked on.",
+            }),
           }),
         ),
         ...errors,
@@ -202,6 +207,7 @@ export function githubAppRoutes(deps: AppDeps) {
           installations: rows.map(githubAppInstallationView),
           setup: holder ? await setupOf(holder) : null,
           ownerCreates,
+          polled: await githubPolls(install.app, deps.config.PUBLIC_URL),
         },
         200,
       );
