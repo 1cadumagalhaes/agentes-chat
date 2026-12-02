@@ -5899,6 +5899,7 @@
       "computer_one": "{{names}} está sin conexión y hay agentes esperando.",
       "computer_many": "{{names}} están sin conexión y hay agentes esperando.",
       "computer_other": "{{names}} están sin conexión y hay agentes esperando.",
+      "ownSignIn": "{{cli}} en {{computer}}",
       "act": {
         "sign_in": "Iniciar sesión de nuevo",
         "reconnect": "Reconectar",
@@ -13746,6 +13747,7 @@
     "asksMore_other": "y {{count}} más",
     "asksLegend": "pide aprobación",
     "customText": "Concedido herramienta por herramienta. Elige un nivel para simplificarlo.",
+    "lockedShell": "Desactivado: piensa en su computadora, pero actúa solo con las herramientas de agentes.chat, sin terminal ni archivos.",
     "noTools": "Todavía no hay herramientas.",
     "toolsMore_one": "{{tools}} y {{count}} más",
     "toolsMore_many": "{{tools}} y {{count}} más",

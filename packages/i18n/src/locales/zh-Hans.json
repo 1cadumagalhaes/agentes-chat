@@ -5484,6 +5484,7 @@
       "budget_out_other": "{{names}} 的预算已用完。",
       "budget_low_other": "{{names}} 的预算即将用完。",
       "computer_other": "{{names}} 已离线，有智能体在等待。",
+      "ownSignIn": "{{computer}} 上的 {{cli}}",
       "act": {
         "sign_in": "重新登录",
         "reconnect": "重新连接",
@@ -12845,6 +12846,7 @@
     "asksMore_other": "等另外 {{count}} 项",
     "asksLegend": "需要审批",
     "customText": "已逐个工具授权。选择一个级别即可简化。",
+    "lockedShell": "关闭：它在自己的电脑上思考，但只通过 agentes.chat 的工具行动，不使用终端或文件。",
     "noTools": "还没有工具。",
     "toolsMore_other": "{{tools}} 等另外 {{count}} 项",
     "noAgents": "创建智能体后，就能决定它用哪些应用以及在其中做什么。",

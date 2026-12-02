@@ -6130,6 +6130,7 @@
       "computer_few": "{{names}} не в сети, агенты ждут.",
       "computer_many": "{{names}} не в сети, агенты ждут.",
       "computer_other": "{{names}} не в сети, агенты ждут.",
+      "ownSignIn": "{{cli}} на {{computer}}",
       "act": {
         "sign_in": "Войти снова",
         "reconnect": "Переподключить",
@@ -14285,6 +14286,7 @@
     "asksMore_other": "и ещё {{count}}",
     "asksLegend": "требует одобрения",
     "customText": "Выдан по каждому инструменту отдельно. Выберите уровень, чтобы упростить.",
+    "lockedShell": "Выключено: думает на своём компьютере, но действует только через инструменты agentes.chat, без терминала и файлов.",
     "noTools": "Инструментов пока нет.",
     "toolsMore_one": "{{tools}} и ещё {{count}}",
     "toolsMore_few": "{{tools}} и ещё {{count}}",

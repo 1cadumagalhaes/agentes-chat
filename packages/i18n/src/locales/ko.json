@@ -5480,6 +5480,7 @@
       "budget_out_other": "{{names}}의 예산을 다 썼어요.",
       "budget_low_other": "{{names}}의 예산이 곧 바닥나요.",
       "computer_other": "{{names}}이(가) 오프라인이고 에이전트가 기다리고 있어요.",
+      "ownSignIn": "{{computer}}의 {{cli}}",
       "act": {
         "sign_in": "다시 로그인",
         "reconnect": "다시 연결",
@@ -12766,6 +12767,7 @@
     "asksMore_other": "외 {{count}}개",
     "asksLegend": "승인 요청",
     "customText": "도구별로 허용돼 있어요. 수준을 고르면 간단해져요.",
+    "lockedShell": "끄면: 컴퓨터에서 생각하지만 agentes.chat 도구로만 작업하며 셸이나 파일은 쓰지 않습니다.",
     "noTools": "아직 도구가 없어요.",
     "toolsMore_other": "{{tools}} 외 {{count}}개",
     "noAgents": "에이전트를 만들면 쓸 앱과 앱별로 할 일을 정할 수 있어요.",

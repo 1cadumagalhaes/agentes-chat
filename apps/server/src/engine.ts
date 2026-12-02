@@ -751,9 +751,12 @@ export function buildEngine(o: EngineOptions) {
    * (ADR 0173); a mission's turn follows the mission's own setting.
    */
   const turnPermissions = async (turn: BrainTurn): Promise<BrainTurnRequest["permissions"]> =>
-    // The team's right hand on a plan, and a run an app's message started: our tools and nothing else (ADR 0137 §4,
-    // ADR 0252).
-    (await locksTurn(db, await getAgentCached(db, turn.orgId, turn.agentId), turn))
+    // The team's right hand on a plan, a run an app's message started, and an agent whose Run code or computer's
+    // Commands switch is off: our tools and nothing else (ADR 0137 §4, ADR 0252 and its addendum).
+    (await locksTurn(db, await getAgentCached(db, turn.orgId, turn.agentId), {
+      ...turn,
+      machineId: turn.session?.machineId,
+    }))
       ? RIGHT_HAND_TURN
       : ((await missionTurnPermissions(db, turn)) ?? {
           mode: "work",
