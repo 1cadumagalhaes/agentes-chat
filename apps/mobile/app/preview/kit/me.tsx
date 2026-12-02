@@ -9,9 +9,12 @@ import { PreviewOrg } from "@/providers/org";
 
 /**
  * How long each step stays in view: the pictures' script waits 1.5 s after a step, then takes one, and the next step
- * must come after that picture (3 s apart, it missed some).
+ * must come after that picture. On a busy runner a picture of this screen took seconds: 3 and 5 s apart, the script
+ * missed every step.
  */
-const STEP_MS = 5000;
+const STEP_MS = 9000;
+/** When the walk starts, once the push has settled and the page has drawn its lists. */
+const WALK_FROM_MS = 3500;
 
 /**
  * Where the walk takes the page, in points from rest: the photo and the name going under the bar, the workspace's
@@ -33,15 +36,18 @@ export default function PreviewKitMe() {
   const [cache] = useState(meStandInCache);
   const [api] = useState(silentApi);
   useEffect(() => () => cache.clear(), [cache]);
-  useTour([
-    { name: "me-rest", ms: STEP_MS },
-    ...STEPS.map(([name, y]) => ({
-      name,
-      ms: STEP_MS,
-      run: () => stage.scroll?.current?.scrollTo({ y, animated: false }),
-    })),
-    { name: "done", ms: 0 },
-  ]);
+  useTour(
+    [
+      { name: "me-rest", ms: STEP_MS },
+      ...STEPS.map(([name, y]) => ({
+        name,
+        ms: STEP_MS,
+        run: () => stage.scroll?.current?.scrollTo({ y, animated: false }),
+      })),
+      { name: "done", ms: 0 },
+    ],
+    WALK_FROM_MS,
+  );
   return (
     <QueryClientProvider client={cache}>
       <ApiProvider client={api}>
