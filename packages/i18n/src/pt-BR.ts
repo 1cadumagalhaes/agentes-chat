@@ -2591,10 +2591,10 @@ export const ptBR = {
     createdOn: "Criado em {{date}}",
     newWorkspace: "Novo workspace",
     addWorkspace: "Adicionar workspace",
-    addWorkspaceHint: "Entrar em um que já existe, criar um novo ou usar o servidor da equipe",
+    addWorkspaceHint: "Entrar em outro workspace, criar um ou entrar em um servidor pelo endereço",
     /** Another account on this server, signed in beside the one open (ADR 0183). */
-    addAccount: "Adicionar conta",
-    addAccountHint: "Entrar com outra conta sem sair desta",
+    addAccount: "Adicionar outra conta",
+    addAccountHint: "O login de outra pessoa em {{host}}, junto com o seu",
     yourServer: "Seu servidor",
     /** A server's line in "Your workspaces" in the desktop app: the one on this computer, and its state (ADR 0158). */
     serverHere: "O agentes.chat neste {{device}}",

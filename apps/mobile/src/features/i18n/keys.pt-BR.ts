@@ -1262,17 +1262,17 @@ export const featureKeysPtBR = {
     /** The sheet from holding the workspace's mark in the bar, and its shorter words (ADR 0154). */
     workspacesHoldHint: "Segure para trocar de workspace",
     workspacesSheetFoot: "Você fica conectado em todos. Os avisos de cada um chegam aqui.",
-    addWorkspaceTeamShort: "Entrar no servidor da equipe",
+    addWorkspaceTeamShort: "Entrar em um servidor",
     addWorkspaceTeamSubShort: "Endereço ou QR code do computador",
     addWorkspaceFoot: "Você não sai de nenhum workspace.",
     /** Another account on the server the app is on, signed in beside this one (ADR 0183). */
-    addAccount: "Entrar com outra conta",
-    addAccountSub: "Em {{host}}, sem sair desta",
+    addAccount: "Adicionar outra conta",
+    addAccountSub: "O login de outra pessoa em {{host}}, junto com o seu",
     /** In Workspaces, under an account of this phone that has no workspace. */
     accountNoWorkspace: "Sem workspace ainda",
-    teamServerLeadShort: "O que o time abre no navegador.",
+    teamServerLeadShort: "O mesmo que você abre no navegador.",
     /** A tela do servidor da equipe: a pergunta é o título, em duas linhas, na régua do login. */
-    teamServerQuestion: "Qual é o endereço da sua equipe?",
+    teamServerQuestion: "Qual é o endereço do servidor?",
     computerSignIn: {
       title: "Entrar em um computador",
       stepOpen: "No computador, abra {{server}}.",

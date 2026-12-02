@@ -2543,7 +2543,7 @@ function MenuWorkspaces() {
   const addAccount = (
     <MenuItem
       icon="plus"
-      description={t("shell.addAccountHint")}
+      description={t("shell.addAccountHint", { host: window.location.host })}
       onSelect={() => void navigate({ to: "/login", search: { add: true } })}
     >
       {t("shell.addAccount")}
@@ -2790,7 +2790,7 @@ function WorkspaceMenuOptions({ onDone }: { onDone: () => void }) {
   const addAccount = (
     <MenuOverlayItem
       icon="plus"
-      description={t("shell.addAccountHint")}
+      description={t("shell.addAccountHint", { host: window.location.host })}
       onSelect={() => {
         onDone();
         void navigate({ to: "/login", search: { add: true } });
