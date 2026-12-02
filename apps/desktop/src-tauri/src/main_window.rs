@@ -903,9 +903,45 @@ pub fn window_is_key(app: &AppHandle) -> bool {
     app.get_window(LABEL).and_then(|w| w.is_focused().ok()).unwrap_or(false)
 }
 
+/// Which of the site and its cover take the pointer: only the web view on top (the app layer while it shows, else the
+/// cover while it covers, else the site). Pure, for the tests.
+pub fn pointer_takers(layer_shown: bool, covering: bool) -> (bool, bool) {
+    (!layer_shown && !covering, !layer_shown)
+}
+
+/// macOS sends a mouse move to every web view whose tracking area holds the pointer, a web view under another one
+/// too, and each sets the cursor its own page wants at that point: over the app layer's buttons the site under it set
+/// the arrow as the layer set the hand, and the cursor flickered between them. Web views under the top one ignore
+/// the pointer (WebKit's `_setIgnoresNonWheelEvents:`, asked for first, so a WebKit without it only flickers).
+pub fn pointer_to_top(app: &AppHandle) {
+    #[cfg(target_os = "macos")]
+    {
+        use objc2::runtime::AnyObject;
+        use objc2::{msg_send, sel};
+        let (site, cover) = pointer_takers(crate::app_layer::shown(app), crate::cover::covering(app));
+        for (label, takes) in [(LABEL, site), (crate::cover::LABEL, cover)] {
+            let Some(view) = app.get_webview(label) else { continue };
+            let _ = view.with_webview(move |view| {
+                // SAFETY: on the main thread (`with_webview`), `view.inner()` is the live WKWebView.
+                unsafe {
+                    let web_view = view.inner() as *mut AnyObject;
+                    let known: bool = msg_send![web_view, respondsToSelector: sel!(_setIgnoresNonWheelEvents:)];
+                    if known {
+                        let _: () = msg_send![web_view, _setIgnoresNonWheelEvents: !takes];
+                    }
+                }
+            });
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = app;
+}
+
 /// Typing goes to the web view on top: the app layer while it shows, else the cover while it covers, else the site.
+/// The pointer goes to it in any case (`pointer_to_top`); every change of what is on top ends here.
 /// `only_if_key`: nothing while another window is in front (moving focus inside the window never brings it forward).
 pub fn focus_top(app: &AppHandle, only_if_key: bool) {
+    pointer_to_top(app);
     if only_if_key && !window_is_key(app) {
         return;
     }
@@ -1601,6 +1637,29 @@ mod tests {
 
     fn r(url: &str, site: &str) -> Route {
         route(&url.parse().unwrap(), &site.parse().unwrap())
+    }
+
+    #[test]
+    fn only_the_web_view_on_top_takes_the_pointer() {
+        assert_eq!(pointer_takers(false, false), (true, true), "the site alone");
+        assert_eq!(pointer_takers(false, true), (false, true), "the cover over the site");
+        assert_eq!(pointer_takers(true, false), (false, false), "the layer over both");
+        assert_eq!(pointer_takers(true, true), (false, false), "the layer over the cover");
+    }
+
+    #[test]
+    fn only_the_cover_and_the_layer_stack_over_the_site() {
+        // A third web view over the site would fight it for the cursor unless `pointer_takers` hears of it too.
+        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let call = [".add_", "child("].concat(); // split, so this file doesn't find itself
+        let mut found: Vec<String> = std::fs::read_dir(&src)
+            .unwrap()
+            .filter_map(|e| e.ok().map(|e| e.path()))
+            .filter(|p| std::fs::read_to_string(p).is_ok_and(|s| s.contains(&call)))
+            .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
+            .collect();
+        found.sort();
+        assert_eq!(found, ["app_layer.rs", "cover.rs"]);
     }
 
     #[test]
