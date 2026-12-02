@@ -204,14 +204,7 @@ export function ArtifactCard({ artifact: ref, alone = false }: { artifact: Artif
   if (kind === "audio")
     return (
       <>
-        <AudioAttachment
-          artifact={a}
-          content={content}
-          meta={meta}
-          icon={icon}
-          actions={actions}
-          onOpen={open}
-        />
+        <AudioAttachment artifact={a} content={content} meta={meta} icon={icon} actions={actions} onOpen={open} />
         {remove.dialog}
         {share.dialog}
       </>

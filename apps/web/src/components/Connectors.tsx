@@ -884,7 +884,6 @@ function DatabaseRefresh({ connection }: { connection: DatabaseConnection }) {
 function RenameDialog({ item, onClose }: { item: ConnectedItem | null; onClose: () => void }) {
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
-  const toast = useToast();
   const rename = useRenameConnection(org.id);
   const [label, setLabel] = useState("");
   const [error, setError] = useState<string | null>(null);

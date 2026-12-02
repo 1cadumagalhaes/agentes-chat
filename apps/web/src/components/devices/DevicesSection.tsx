@@ -479,9 +479,7 @@ function StatusTip({ status, detail, onFix }: { status: PhoneDevice["status"]; d
 
 /** Rename from a row's menu or a device's page. */
 export function DeviceRenameDialog({ target, onClose }: { target: Target | null; onClose: () => void }) {
-  const { t } = useTranslation();
   const { org } = useOrg();
-  const toast = useToast();
   const computer = useUpdateComputer(org.id);
   const phone = useUpdatePhone(org.id);
   const save = target?.kind === "phone" ? phone : computer;

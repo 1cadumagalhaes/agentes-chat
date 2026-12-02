@@ -243,7 +243,6 @@ function HostOffRow() {
 function RenameDialog({ machine, onClose }: { machine: Machine | null; onClose: () => void }) {
   const { t } = useTranslation();
   const { org } = useOrg();
-  const toast = useToast();
   const action = useMachineAction(org.id);
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);

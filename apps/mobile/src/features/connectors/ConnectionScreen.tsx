@@ -370,7 +370,6 @@ function Connection({ id }: { id: string }) {
  */
 export function RenameConnectionScreen({ id }: { id: string }) {
   const { t } = useTranslation();
-  const toast = useToast();
   const orgId = useOrgId();
   const catalog = useCatalog();
   const connections = useConnections(orgId);
