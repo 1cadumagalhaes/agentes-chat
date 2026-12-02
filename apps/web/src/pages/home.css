@@ -133,8 +133,9 @@ html:not([data-pointer]) :is(a, button).home-row:focus-visible {
   margin-left: 0;
   margin-right: 8px;
 }
-/* The tile head's link ends on the tile's edge inset and takes no height of its own: both tiles' titles on one line. */
-.home-mural .wg--fixed .wg__head .home-sec__more {
+/* A tile's head link (the mural's and Home's sections') ends on the tile's edge inset and takes no height of its own:
+   titles side by side stay on one line. */
+.wg--fixed .wg__head .home-sec__more {
   margin-right: 0;
   font-size: 13px;
   line-height: 20px;

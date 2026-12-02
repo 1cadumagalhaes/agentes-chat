@@ -10,8 +10,11 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-auto-flow: row dense;
+  gap: 12px;
+}
+/* Once its cards are measured (`data-mosaic`): 1px rows, each cell spanning its card's step and the gap under it. */
+.wgrid[data-mosaic] {
   grid-auto-rows: 1px;
-  column-gap: 12px;
   row-gap: 0;
 }
 /* The card keeps its own height (the mosaic stretches it to its step); the 12px under it is the row's gap. */
@@ -112,7 +115,8 @@ html:not([data-pointer]) .wb-pill > button:focus-visible {
 
 /*
  * ── The widget ─────────────────────────────────────────────────────────
- * A soft surface, a shade off the page and no border (a hairline only under the pointer); 20px inside. The small
+ * The app's raised card (white, its fine edge and short shadow, as every card in the app), and every card on Home
+ * is one: widgets, the mural's tiles and Home's sections (ADR 0135); a hairline more under the pointer; 20px inside. The small
  * muted title with when its data was read in its corner; how a number moved on its own line; a chart's unit a quiet
  * word; a number's trend edge to edge; and the agent's foot, one line 48 high on every card: its face, its name and
  * what it says. The time, the numbers and the bars' ends close on one edge, 20px in.
@@ -120,21 +124,17 @@ html:not([data-pointer]) .wb-pill > button:focus-visible {
 .wg {
   position: relative;
   --card-pad: 0;
-  --wg-bg: color-mix(in srgb, var(--sunken) 70%, var(--raised));
+  /* What sits on the card and has to match it ("See more"'s fade, stacked faces' rings). */
+  --wg-bg: var(--surface-raised);
   padding: 0;
   gap: 0;
   min-height: 156px;
-  background: var(--wg-bg);
-  box-shadow: none;
-  transition:
-    box-shadow 0.2s,
-    transform 0.2s var(--out);
-}
-[data-theme="dark"] .wg {
-  --wg-bg: color-mix(in srgb, var(--raised) 78%, var(--bg));
+  transition: box-shadow 0.2s;
 }
 .wg:hover {
-  box-shadow: inset 0 0 0 1px var(--line);
+  box-shadow:
+    var(--card-shadow),
+    inset 0 0 0 1px var(--line);
 }
 .wg__head {
   position: relative;

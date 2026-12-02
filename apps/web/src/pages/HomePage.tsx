@@ -31,7 +31,7 @@ import { isRightHand } from "@agenteschat/client/lib/right-hand";
 import { dayPart } from "@agenteschat/client/lib/welcome";
 import { WORKING_POLL_MS, type WorkItem, workByAgent, workingNow } from "@agenteschat/client/lib/working";
 import { modeKey } from "@agenteschat/client/lib/workspace-mode";
-import { AvatarStack, Composer, EmptyState, GroupHeading, Icon, OrbitGlyph, PageHeader, Select } from "@agenteschat/ui";
+import { AvatarStack, Composer, EmptyState, Icon, OrbitGlyph, PageHeader, Select } from "@agenteschat/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, type RefObject, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -44,6 +44,7 @@ import { Face, Headline, SystemFace } from "@/components/NotificationParts";
 import { useOrg } from "@/components/org-context";
 import { openPalette } from "@/components/palette";
 import { HomeMural } from "@/components/widgets/HomeMural";
+import { BoardTile } from "@/components/widgets/WidgetBoard";
 import { WidgetNoticeActions, widgetNoticeLine } from "@/components/widgets/WidgetNotice";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useNow } from "@/hooks/useNow";
@@ -368,12 +369,15 @@ function Section({
 }) {
   const { t } = useTranslation();
   const { org } = useOrg();
+  // The mural's tile (ADR 0135): its name in its own head, its rows on the card's inset.
   return (
-    <section className="home-sec" aria-label={title}>
-      <GroupHeading
+    <div className="home-sec">
+      <BoardTile
         title={title}
         count={count}
-        aside={
+        organize={null}
+        horizon={false}
+        action={
           to === "taskManager" ? (
             <Link className="home-sec__more" to="/org/$orgId/task-manager" params={{ orgId: org.id }}>
               {t("taskManager.actions.openManager")}
@@ -388,9 +392,10 @@ function Section({
             </Link>
           ) : null
         }
-      />
-      <ul className="list-card home-list">{children}</ul>
-    </section>
+      >
+        <ul className="home-list">{children}</ul>
+      </BoardTile>
+    </div>
   );
 }
 
@@ -409,28 +414,31 @@ function Continue({ now }: { now: number }) {
   const places = useRecents(org.id).data ?? [];
   if (places.length === 0) return null;
   return (
-    <section className="home-sec" aria-label={t("recents.title")}>
-      <GroupHeading
+    <div className="home-sec">
+      <BoardTile
         title={t("recents.title")}
-        aside={
+        organize={null}
+        horizon={false}
+        action={
           places.length > CONTINUE_ROWS ? (
             <button type="button" className="home-sec__more" onClick={openPalette}>
               {t("home.seeAll")}
             </button>
           ) : null
         }
-      />
-      <ul className="list-card home-list">
-        {places.slice(0, CONTINUE_ROWS).map((p, i) => (
-          <RecentRow key={`${p.channelId}:${p.threadId ?? ""}`} p={p} now={now} first={i === 0} />
-        ))}
-      </ul>
-    </section>
+      >
+        <ul className="home-list">
+          {places.slice(0, CONTINUE_ROWS).map((p) => (
+            <RecentRow key={`${p.channelId}:${p.threadId ?? ""}`} p={p} now={now} />
+          ))}
+        </ul>
+      </BoardTile>
+    </div>
   );
 }
 
-/** A place I was: its face, its name, its last line, where it is and what I did there; the first one says Continuar. */
-function RecentRow({ p, now, first }: { p: RecentPlace; now: number; first: boolean }) {
+/** A place I was: its face, its name, its last line, where it is and what I did there; the whole row opens it. */
+function RecentRow({ p, now }: { p: RecentPlace; now: number }) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const navigate = useNavigate();
@@ -461,7 +469,6 @@ function RecentRow({ p, now, first }: { p: RecentPlace; now: number; first: bool
           title={p.unread ? <b>{recentName(p)}</b> : recentName(p)}
           sub={sub}
           meta={[recentWhere(t, p), recentDid(t, p, now)].join(" · ")}
-          action={first ? t("common.continue") : undefined}
         />
       </button>
     </li>
