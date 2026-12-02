@@ -1,13 +1,16 @@
 import { ActivityScreen } from "@/features/activity/ActivityScreen";
+import { useDocked } from "@/features/dock/here";
 import { SectionRoot } from "@/features/dock/SectionBar";
 import { useTabRootShown } from "@/features/launch/tab-root";
 
 /**
  * Atividade (deep link `agenteschat://activity`).
- * Drawn once shown or once the app has launched (`useTabRootShown`).
+ * Drawn once shown or once the app has launched (`useTabRootShown`); on the iPhone's toolbar only once shown, the
+ * Inbox sheet drawing its screen there.
  */
 export default function ActivityTab() {
-  const shown = useTabRootShown();
+  const docked = useDocked();
+  const shown = useTabRootShown(!docked);
   return shown ? (
     <SectionRoot section="activity">
       <ActivityScreen />
