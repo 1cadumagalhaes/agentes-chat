@@ -148,7 +148,7 @@ export function ArtifactCard({ artifact: ref, alone = false }: { artifact: Artif
   ];
   const tile = (props: Pick<TileProps, "icon" | "meta" | "cover" | "media" | "ratio">) => (
     <>
-      <Tile artifact={a} actions={actions} onOpen={open} onDownload={save} {...props} />
+      <Tile artifact={a} actions={actions} onOpen={open} {...props} />
       {remove.dialog}
       {share.dialog}
     </>
@@ -184,14 +184,13 @@ export function ArtifactCard({ artifact: ref, alone = false }: { artifact: Artif
           onOpen={open}
           ratio={pictureRatio(content) ?? pictureRatio(ref)}
           tip={`${a.title} · ${meta}`}
-          actions={<TileActions title={a.title} actions={actions} onDownload={save} />}
+          actions={<TileActions title={a.title} actions={actions} quick="download" />}
           // A video this browser can't play is a file's tile.
           fallback={
             <Tile
               artifact={a}
               actions={actions}
               onOpen={open}
-              onDownload={save}
               icon={icon}
               meta={meta}
               cover={<TypeCover content={content} />}
@@ -212,7 +211,6 @@ export function ArtifactCard({ artifact: ref, alone = false }: { artifact: Artif
           icon={icon}
           actions={actions}
           onOpen={open}
-          onDownload={save}
         />
         {remove.dialog}
         {share.dialog}
@@ -345,10 +343,9 @@ interface TileProps {
   ratio?: number;
   actions: () => MenuEntry[];
   onOpen: () => void;
-  onDownload: () => void;
 }
 
-function Tile({ artifact: a, icon, meta, cover, media, ratio, actions, onOpen, onDownload }: TileProps) {
+function Tile({ artifact: a, icon, meta, cover, media, ratio, actions, onOpen }: TileProps) {
   const { t } = useTranslation();
   const sizeId = useId();
   // The whole tile opens the viewer; the actions sit above it.
@@ -391,13 +388,12 @@ function Tile({ artifact: a, icon, meta, cover, media, ratio, actions, onOpen, o
         </div>
       )}
       <span className="artifact-tile__acts">
-        <TileActions title={a.title} actions={actions} onDownload={onDownload} />
+        <TileActions title={a.title} actions={actions} quick="open" />
       </span>
     </div>
   );
 }
 
-/** Download, then More (the right click's other actions), as small ghost buttons. */
 /**
  * An audio file on a message plays in place, in the voice-message player, with its name under it (which opens it) and
  * the tile's actions. One this browser can't play is its file's tile.
@@ -409,8 +405,7 @@ function AudioAttachment({
   icon,
   actions,
   onOpen,
-  onDownload,
-}: Pick<TileProps, "meta" | "icon" | "actions" | "onOpen" | "onDownload"> & {
+}: Pick<TileProps, "meta" | "icon" | "actions" | "onOpen"> & {
   artifact: Pick<Artifact, "id" | "kind" | "title"> & { shownVersion: number };
   content: ArtifactFileContent;
 }) {
@@ -422,7 +417,6 @@ function AudioAttachment({
         artifact={a}
         actions={actions}
         onOpen={onOpen}
-        onDownload={onDownload}
         icon={icon}
         meta={meta}
         cover={<TypeCover content={content} />}
@@ -454,34 +448,41 @@ function AudioAttachment({
             <span className="tabular">{meta}</span>
           </button>
         </span>
-        <TileActions title={a.title} actions={actions} onDownload={onDownload} />
+        <TileActions title={a.title} actions={actions} quick="download" />
       </div>
     </div>
   );
 }
 
+/**
+ * One of the right click's actions as a button of its own (`quick`), then More with the rest, as small ghost buttons.
+ * A tile whose cover opens it shows Open there, so what the cover does is also named; a player shows Download.
+ */
 function TileActions({
   title,
   actions,
-  onDownload,
+  quick,
 }: {
   title: string;
   actions: () => MenuEntry[];
-  onDownload: () => void;
+  quick: "open" | "download";
 }) {
   const { t } = useTranslation();
   const label = t("artifacts.more", { title });
+  const first = actions().find((e) => e.kind === "item" && e.id === quick);
   return (
     <>
-      <Button
-        size="sm"
-        variant="ghost"
-        iconOnly
-        icon="download"
-        aria-label={t("artifacts.download")}
-        title={t("artifacts.download")}
-        onClick={onDownload}
-      />
+      {first?.kind === "item" && (
+        <Button
+          size="sm"
+          variant="ghost"
+          iconOnly
+          icon={first.icon}
+          aria-label={first.label}
+          title={first.label}
+          onClick={first.run}
+        />
+      )}
       <Menu
         align="end"
         label={label}
@@ -489,7 +490,7 @@ function TileActions({
           <Button size="sm" variant="ghost" iconOnly icon="more" aria-label={label} title={t("artifacts.moreShort")} />
         }
       >
-        <MenuEntries entries={actions().filter((e) => !(e.kind === "item" && e.id === "download"))} />
+        <MenuEntries entries={actions().filter((e) => !(e.kind === "item" && e.id === quick))} />
       </Menu>
     </>
   );

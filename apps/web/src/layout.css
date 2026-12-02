@@ -1825,6 +1825,11 @@ html:not([data-pointer]) .artifact-tile:has(.artifact-tile__open:focus-visible) 
 html:not([data-pointer]) .artifact-tile__open:focus-visible {
   outline: none;
 }
+/* Under the pointer a file's tile takes the rows' plate over its cover and name, as well as its lift: the lift alone
+   is a dark shadow, which a dark page hides. A picture keeps only its zoom cursor. */
+.artifact-tile:not([data-media]) .artifact-tile__open:hover {
+  background: var(--plate-soft);
+}
 .artifact-tile__cover {
   position: relative;
   height: var(--tile-cover);
