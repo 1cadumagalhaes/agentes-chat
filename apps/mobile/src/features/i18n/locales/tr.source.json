@@ -2996,6 +2996,21 @@
   "me.teamServerQuestion": {
     "value": "What's your team's address?"
   },
+  "me.computerSignIn.title": {
+    "value": "Sign in on a computer"
+  },
+  "me.computerSignIn.stepOpen": {
+    "value": "On the computer, open {{server}}."
+  },
+  "me.computerSignIn.stepCode": {
+    "value": "Choose {{ask}} on its sign-in page and type this code."
+  },
+  "me.computerSignIn.stepLink": {
+    "value": "Send yourself this link and open it on the computer."
+  },
+  "me.computerSignIn.share": {
+    "value": "Share the link"
+  },
   "me.account.title": {
     "value": "Account"
   },
@@ -3016,12 +3031,6 @@
   },
   "me.account.noCamera": {
     "value": "No access to the camera"
-  },
-  "me.account.photoSaved": {
-    "value": "Photo saved"
-  },
-  "me.account.photoRemoved": {
-    "value": "Photo removed"
   },
   "me.account.photoFailed": {
     "value": "Couldn't upload the photo"
@@ -4971,9 +4980,6 @@
   },
   "devices.page.name": {
     "value": "Name"
-  },
-  "devices.page.renamed": {
-    "value": "Renamed to {{name}}"
   },
   "devices.page.stop": {
     "value": "Stop {{name}}"

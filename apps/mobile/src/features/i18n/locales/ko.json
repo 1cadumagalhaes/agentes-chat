@@ -1127,6 +1127,13 @@
     "accountNoWorkspace": "아직 워크스페이스가 없습니다",
     "teamServerLeadShort": "팀이 브라우저에서 여는 주소예요.",
     "teamServerQuestion": "팀 주소가 어떻게 되세요?",
+    "computerSignIn": {
+      "title": "컴퓨터에서 로그인",
+      "stepOpen": "컴퓨터에서 {{server}}을(를) 여세요.",
+      "stepCode": "로그인 페이지에서 {{ask}}을(를) 선택하고 이 코드를 입력하세요.",
+      "stepLink": "이 링크를 나에게 보내고 컴퓨터에서 여세요.",
+      "share": "링크 공유"
+    },
     "account": {
       "title": "계정",
       "save": "확인",
@@ -1135,8 +1142,6 @@
       "fromCamera": "사진 찍기",
       "removePhoto": "사진 삭제",
       "noCamera": "카메라에 접근할 수 없어요",
-      "photoSaved": "사진을 저장했어요",
-      "photoRemoved": "사진을 삭제했어요",
       "photoFailed": "사진을 올리지 못했어요",
       "photoTooBig": "사진이 너무 커요. 다른 사진을 골라 주세요.",
       "name": "이름",
@@ -1916,7 +1921,6 @@
       "shareNote": "휴대폰을 공유해도 {{host}}은(는) 공유되지 않아요.",
       "showHow": "방법 보기",
       "name": "이름",
-      "renamed": "이제 이름이 {{name}}이에요",
       "stop": "{{name}} 중지",
       "stopTitle": "{{device}}에서 {{name}}을(를) 중지할까요?",
       "stopText": "그 위에서 실행 중인 작업이 지금 멈춰요. 나중에 다시 요청할 수 있어요.",

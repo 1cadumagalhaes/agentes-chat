@@ -1210,6 +1210,13 @@
     "accountNoWorkspace": "Henüz çalışma alanı yok",
     "teamServerLeadShort": "Ekibinizin tarayıcıda açtığı adres.",
     "teamServerQuestion": "Ekibinizin adresi nedir?",
+    "computerSignIn": {
+      "title": "Bilgisayarda oturum aç",
+      "stepOpen": "Bilgisayarda {{server}} adresini açın.",
+      "stepCode": "Giriş sayfasında {{ask}} seçeneğini seçip bu kodu yazın.",
+      "stepLink": "Bu bağlantıyı kendinize gönderip bilgisayarda açın.",
+      "share": "Bağlantıyı paylaş"
+    },
     "account": {
       "title": "Hesap",
       "save": "Tamam",
@@ -1218,8 +1225,6 @@
       "fromCamera": "Fotoğraf çek",
       "removePhoto": "Fotoğrafı kaldır",
       "noCamera": "Kamera erişimi yok",
-      "photoSaved": "Fotoğraf kaydedildi",
-      "photoRemoved": "Fotoğraf kaldırıldı",
       "photoFailed": "Fotoğraf yüklenemedi",
       "photoTooBig": "Bu fotoğraf çok büyük. Başka birini deneyin.",
       "name": "Ad",
@@ -2021,7 +2026,6 @@
       "shareNote": "Bir telefonu paylaşmak {{host}} bilgisayarını asla paylaşmaz.",
       "showHow": "Nasıl yapılır göster",
       "name": "Ad",
-      "renamed": "Yeni ad: {{name}}",
       "stop": "Durdur: {{name}}",
       "stopTitle": "{{device}} üzerinde {{name}} durdurulsun mu?",
       "stopText": "Üzerinde çalışan şey şimdi durur. Daha sonra yeniden isteyebilirsin.",

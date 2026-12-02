@@ -398,9 +398,11 @@ export interface Instance {
   cloud?: boolean;
 }
 
-/** "Abrir no celular": a sign-in for the phone, single use, a few minutes long. */
+/** "Open on another device": a sign-in for another device of the person's, single use, a few minutes long. */
 export interface PhoneSignIn {
   token: string;
+  /** The same sign-in to type on the other device (`ABCD-EFGH`); absent from servers older than it. */
+  code?: string;
   /** The server's own address (`PUBLIC_URL`). */
   server: string;
   /** Seconds it lasts from the answer: counted on the device's clock, which may disagree with the server's. */
@@ -2833,6 +2835,8 @@ export interface GitHubAppInfo {
   setup?: GitHubAppSetup | null;
   /** The server has no app and its owner can make one in Settings (never on agentes.chat). */
   ownerCreates?: boolean;
+  /** GitHub's webhook doesn't reach the server: agents read GitHub every minute instead (older servers: absent). */
+  polled?: boolean;
 }
 
 /** A repository the organization's GitHub reaches. */
@@ -5659,19 +5663,41 @@ export type SandboxSettingsInput = Partial<Pick<SandboxSettings, "enabled" | "ex
 /** `GET …/agents/{id}/computer`: which computer the agent uses (ADR 0025). */
 export interface AgentComputer {
   target: ComputerTarget;
-  /** Only for whoever connected the agent's computer; absent from an older server. */
+  /** For whoever owns or manages the agent on a connected computer; absent from an older server. */
   ownMcp?: AgentOwnMcp | null;
 }
 
+/** One MCP server of whoever connected the agent's computer (runner protocol 100), as the agent page shows it. */
+export interface AgentOwnMcpServer {
+  name: string;
+  type: "stdio" | "http" | "sse";
+  /** Variables its config leaves empty or as `${VAR}`: what a Vault key could fill. */
+  needs?: string[];
+  on: boolean;
+  /** The Vault keys (variable names) it starts with. */
+  keys: string[];
+}
+
 /**
- * "Use this computer's own MCP servers": the agent's Claude Code also loads them and the settings of whoever connected
- * its computer. `blocked`: why it can't now (not Claude Code, agents work as their own users there, a saved sign-in,
- * an older agentes.chat program there).
+ * "Use this computer's own MCP servers": the agent's Claude Code loads them, picked one by one where the computer
+ * reports them (`servers`), else all or none (`on`). `blocked`: why it can't now (not Claude Code, agents work as
+ * their own users there, a saved sign-in on an older program, an older agentes.chat program there). The fields after
+ * `blocked` are absent from an older server.
  */
 export interface AgentOwnMcp {
   on: boolean;
   blocked: "brain" | "system" | "sign_in" | "runner" | null;
+  servers?: AgentOwnMcpServer[];
+  /** The viewer connected the computer: they add servers and keys; anyone who manages the agent removes. */
+  canAdd?: boolean;
+  /** Vault keys shared with the agent the viewer may pick; null when the agent may not see the Vault. */
+  vaultKeys?: string[] | null;
+  /** The saved sign-in it thinks with (whose plan these servers' data reaches); null: the computer's own. */
+  plan?: { label: string; owner: string | null } | null;
 }
+
+/** `PUT …/computer/own-mcp`: every server or none, or these servers with their keys. */
+export type AgentOwnMcpChange = { on: boolean } | { servers: { name: string; keys?: string[] }[] };
 
 // ── Connected computers (ADR 0025; apps/server/src/routes/machines.ts) ──────
 
@@ -6410,6 +6436,11 @@ export interface BundleAgent {
   appearance: { color?: string; eyes?: string; accessory?: string };
   /** Keys in `skills` this agent had on. */
   skills: string[];
+  /**
+   * How much it asks, from the source's approval mode, when it is made. `never` only from a team file the person
+   * exported themselves, and the server sets it only for who manages agents.
+   */
+  approvals?: "always" | "never";
 }
 
 export interface BundleSkill {
@@ -6456,9 +6487,10 @@ export interface BundleNote {
 export interface BundleTodo {
   /**
    * `webhook`: a routine that now has an address of its own here, to give the app that called the old one. `path`: a
-   * file or folder an agent's instructions point at that the import didn't bring.
+   * file or folder an agent's instructions point at that the import didn't bring. `computer`: something to set up on
+   * the agent's computer: a folder it worked in (`label` an absolute path) or a local MCP server (`label` its name).
    */
-  kind: "connection" | "app" | "secret" | "model" | "file" | "path" | "webhook";
+  kind: "connection" | "app" | "secret" | "model" | "file" | "path" | "webhook" | "computer";
   label: string;
   url?: string;
   /** Keys of the agents it matters to. */
@@ -6498,6 +6530,8 @@ export interface ImportItemResult {
   renamedTo?: string;
   /** The row created or updated (after an apply). */
   targetId?: string;
+  /** A new agent's own approvals level from the bundle; none: it follows the workspace's. */
+  approvals?: "always" | "never";
 }
 
 export interface ImportInput {
@@ -8016,7 +8050,12 @@ export type NotificationKind =
    */
   | "team_watch"
   /** An agent's work stopped on its monthly budget: `source.agentId`, `latest.percent`. */
-  | "budget_paused";
+  | "budget_paused"
+  /**
+   * The person's account signed in on another device with a sign-in one of theirs made ("Open on another device"):
+   * `latest.reason` `link` or `code`, `latest.browser`, `latest.os` and `latest.ip`. Inbox only.
+   */
+  | "new_sign_in";
 
 /** "O Gerente aprova por você" (ADR 0139 §2): what the person let the workspace's right hand approve. */
 export interface RightHandApprovals {
@@ -8202,6 +8241,10 @@ export interface NotificationLatest {
   share?: number;
   /** A reminder of what was left unread: how many things still wait on the person, this one included. */
   still?: number;
+  /** `new_sign_in`: the browser (`chrome 142`, `app` for the phone app), its system (`osName`) and address. */
+  browser?: string;
+  os?: string;
+  ip?: string;
 }
 
 /** A run a `run_failed` row lists: its agent and where it failed (`key` names both). */

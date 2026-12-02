@@ -1193,7 +1193,7 @@ describe("several accounts of one service", () => {
       second.id,
       "Zapier Loja",
     ]);
-    expect(document.body.textContent).toContain("Agora se chama Zapier Loja.");
+    expect(document.body.textContent).not.toContain("Agora se chama Zapier Loja.");
     // Its page takes the new name.
     const page = document.querySelector(".store-page") as HTMLElement;
     expect(page.querySelector(".store-page__title h3")?.textContent).toBe("Zapier Loja");

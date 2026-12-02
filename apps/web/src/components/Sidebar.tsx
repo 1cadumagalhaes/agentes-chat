@@ -2465,7 +2465,16 @@ function AccountMenu({ personal = false }: { personal?: boolean }) {
       <Suspense fallback={null}>
         {mounted.profile && <ProfileDialog focus={profile ? "name" : null} onClose={() => setProfile(false)} />}
         {mounted.photo && <ChangeAvatarDialog open={photo} onClose={() => setPhoto(false)} />}
-        {mounted.phone && <OpenOnPhoneDialog open={phone} onClose={() => setPhone(false)} />}
+        {mounted.phone && (
+          <OpenOnPhoneDialog
+            open={phone}
+            onClose={() => setPhone(false)}
+            onAddPassword={() => {
+              setPhone(false);
+              setAccount("password");
+            }}
+          />
+        )}
         {mounted.email && <EmailDialog open={account === "email"} onClose={() => setAccount(null)} />}
         {mounted.password && <AddPasswordDialog open={account === "password"} onClose={() => setAccount(null)} />}
         {mounted.delete && <DeleteAccountDialog open={account === "delete"} onClose={() => setAccount(null)} />}

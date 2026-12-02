@@ -181,7 +181,9 @@ export function GitHubAppGroup({ onConnectAccount }: { onConnectAccount: () => v
           {/* Nothing installed: who agents are today, or who makes the app, in place of what it does. */}
           <GroupedFooter>
             {panel.installations.length > 0
-              ? t("githubApp.text", { org: org?.name ?? "" })
+              ? [t("githubApp.text", { org: org?.name ?? "" }), ...(panel.polled ? [t("githubApp.polled")] : [])].join(
+                  "\n\n",
+                )
               : panel.ownerHint
                 ? t("githubApp.ownerHint")
                 : panel.usingAccount

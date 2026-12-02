@@ -10,7 +10,10 @@ import {
   liveSubLine,
 } from "@agenteschat/client/lib/agent-computer";
 import {
+  ownMcpKeyChoices,
   ownMcpLocked,
+  ownMcpPicks,
+  ownMcpServerLocked,
   type SetupView,
   setupEta,
   setupNoticeStatusKey,
@@ -139,6 +142,52 @@ describe("Use your MCP servers on the phone, as on the web", () => {
     // Saved on before its sign-in changed: it still goes off.
     expect(ownMcpLocked({ on: true, blocked: "sign_in" })).toBe(false);
     expect(ownMcpLocked({ on: false, blocked: null })).toBe(false);
+  });
+
+  test("one row per server: who adds, who removes, which keys can be picked, saved as the web saves", () => {
+    const section = src("computer", "OwnMcpSection.tsx");
+    for (const call of [
+      "ownMcpServerLocked(value, server)",
+      "ownMcpKeyChoices(value, server)",
+      "ownMcpPicks(servers",
+    ]) {
+      expect(section).toContain(call);
+    }
+    expect(section).toContain('"agentPage.computer.ownMcp.keys.none"');
+    for (const key of [
+      "hintPick",
+      "onlyPairer",
+      "plan",
+      "keys.add",
+      "keys.hint",
+      "keys.vaultOff",
+      "keys.none",
+      "kind.stdio",
+    ]) {
+      expect(at(resources["pt-BR"].translation, `agentPage.computer.ownMcp.${key}`)).toBeString();
+    }
+    const notes = { name: "notes", type: "stdio" as const, on: true, keys: ["NOTES_TOKEN"] };
+    const tracker = { name: "tracker", type: "http" as const, on: false, keys: [] };
+    const view = (canAdd: boolean) => ({
+      on: true,
+      blocked: null,
+      canAdd,
+      vaultKeys: ["NOTES_TOKEN", "OTHER_TOKEN"],
+      servers: [notes, tracker],
+    });
+    // Only whoever connected the computer turns one on; anyone who manages the agent turns one off.
+    expect(ownMcpServerLocked(view(false), tracker)).toBe(true);
+    expect(ownMcpServerLocked(view(false), notes)).toBe(false);
+    expect(ownMcpServerLocked(view(true), tracker)).toBe(false);
+    // Keys: only a program on the computer, only those not given yet, only for whoever connected it.
+    expect(ownMcpKeyChoices(view(true), notes)).toEqual(["OTHER_TOKEN"]);
+    expect(ownMcpKeyChoices(view(true), tracker)).toEqual([]);
+    expect(ownMcpKeyChoices(view(false), notes)).toEqual([]);
+    expect(ownMcpPicks([notes, tracker], "tracker", { on: true })).toEqual([
+      { name: "notes", keys: ["NOTES_TOKEN"] },
+      { name: "tracker" },
+    ]);
+    expect(ownMcpPicks([notes, tracker], "notes", { keys: [] })).toEqual([{ name: "notes" }]);
   });
 });
 

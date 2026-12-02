@@ -9,6 +9,7 @@ import { accountServesSql } from "./ai-accounts/serves";
 import { recordAudit } from "./audit";
 import { accountablePerson, fedByRoutine, fromApp, personOfMessage, runAuthorityById } from "./authority";
 import type { BrainUnavailability, ModelScope } from "./brains/select";
+import { isComputerBrain } from "./brains/types";
 import { ForbiddenError } from "./errors";
 import type { ModelGateway } from "./gateway";
 import type { MachineStatus } from "./machine-hub";
@@ -17,6 +18,7 @@ import { personBehindCall } from "./requester";
 import type { RoutineBrief } from "./routine-brief";
 import { runnerUpdateWay } from "./runner-update";
 import { type AgentRun, isCliFailure } from "./runs";
+import { SANDBOX_SCOPE } from "./sandbox-scope";
 import { scrubSignIns } from "./tool-detail";
 import type { ToolContext } from "./tools/types";
 
@@ -361,16 +363,42 @@ export async function rightHandAwayRun(db: Executor, run: { orgId: string; agent
 export const RIGHT_HAND_TURN = { mode: "chat" } as const;
 
 /**
- * Whether a computer turn is locked to our tools (`RIGHT_HAND_TURN`): the right hand's, and one of a run an integration
+ * Whether a computer turn is locked to our tools (`RIGHT_HAND_TURN`): the right hand's; one of a run an integration
  * app's message started (ADR 0252), where the CLI's own shell and files would read the computer, unasked, for someone
- * outside.
+ * outside; and a computer-brain agent's whose "Run code" (`sandbox:run`) is off, or on a computer whose Commands switch
+ * is off (ADR 0252 addendum), so either switch means no shell for every brain. Grants are read fresh, never cached.
+ * `turn.computer` marks a turn known to think on a computer: a model agent's mission turn runs Claude Code there, so the
+ * Commands switch applies to it too, while Run code stays a computer-brain agent's (the agents migration 0378 covers).
  */
 export async function locksTurn(
   db: Executor,
-  agent: Parameters<typeof isRightHand>[0],
-  turn: { orgId: string; runId: string },
+  agent: { id: string; builtin?: string | null; brain?: string | null; machineId?: string | null } | null | undefined,
+  turn: { orgId: string; runId: string; machineId?: string | null; computer?: boolean },
 ): Promise<boolean> {
-  return isRightHand(agent) || fromApp(await runAuthorityById(db, turn.orgId, turn.runId));
+  if (isRightHand(agent) || fromApp(await runAuthorityById(db, turn.orgId, turn.runId))) return true;
+  if (!agent || !(turn.computer ?? isComputerBrain(agent.brain))) return false;
+  const machineId = turn.machineId ?? agent.machineId;
+  const [[grant], [machine]] = await Promise.all([
+    db
+      .select({ id: schema.agentScopes.id })
+      .from(schema.agentScopes)
+      .where(
+        and(
+          eq(schema.agentScopes.orgId, turn.orgId),
+          eq(schema.agentScopes.agentId, agent.id),
+          isNull(schema.agentScopes.connectionId),
+          eq(schema.agentScopes.scope, SANDBOX_SCOPE),
+        ),
+      )
+      .limit(1),
+    machineId
+      ? db
+          .select({ access: schema.machines.access })
+          .from(schema.machines)
+          .where(and(eq(schema.machines.orgId, turn.orgId), eq(schema.machines.id, machineId)))
+      : [],
+  ]);
+  return (isComputerBrain(agent.brain) && !grant) || machine?.access?.tools.commands === false;
 }
 
 type ThinkingAgent = Pick<Agent, "orgId" | "brainAccountId" | "machineId"> &

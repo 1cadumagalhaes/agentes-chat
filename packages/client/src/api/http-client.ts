@@ -1172,6 +1172,8 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         if (input.language) form.set("language", input.language);
         if (input.text?.trim()) form.set("text", input.text);
         if (input.attachments?.length) form.set("attachments", JSON.stringify(input.attachments));
+        if (input.liveRef) form.set("liveRef", JSON.stringify(input.liveRef));
+        if (input.openThread) form.set("openThread", "true");
         return files.upload<{ clipId: string }>(`${org(orgId)}/channels/${enc(channelId)}/voice`, form);
       },
     },
@@ -1397,8 +1399,11 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
           method: "PUT",
           json: { machineId },
         }),
-      setOwnMcp: (orgId, agentId, on) =>
-        request<AgentOwnMcp>(`${org(orgId)}/agents/${enc(agentId)}/computer/own-mcp`, { method: "PUT", json: { on } }),
+      setOwnMcp: (orgId, agentId, change) =>
+        request<AgentOwnMcp>(`${org(orgId)}/agents/${enc(agentId)}/computer/own-mcp`, {
+          method: "PUT",
+          json: typeof change === "boolean" ? { on: change } : change,
+        }),
     },
     devices: {
       list: (orgId) => request<DevicesList>(`${org(orgId)}/devices`),

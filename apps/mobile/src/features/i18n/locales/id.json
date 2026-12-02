@@ -1127,6 +1127,13 @@
     "accountNoWorkspace": "Belum ada ruang kerja",
     "teamServerLeadShort": "Yang dibuka timmu di browser.",
     "teamServerQuestion": "Apa alamat timmu?",
+    "computerSignIn": {
+      "title": "Masuk di komputer",
+      "stepOpen": "Di komputer, buka {{server}}.",
+      "stepCode": "Pilih {{ask}} di halaman masuk lalu ketik kode ini.",
+      "stepLink": "Kirim tautan ini ke dirimu dan buka di komputer.",
+      "share": "Bagikan tautan"
+    },
     "account": {
       "title": "Akun",
       "save": "OK",
@@ -1135,8 +1142,6 @@
       "fromCamera": "Ambil foto",
       "removePhoto": "Hapus foto",
       "noCamera": "Tidak ada akses ke kamera",
-      "photoSaved": "Foto disimpan",
-      "photoRemoved": "Foto dihapus",
       "photoFailed": "Tidak bisa mengunggah foto",
       "photoTooBig": "Foto itu terlalu besar. Coba yang lain.",
       "name": "Nama",
@@ -1916,7 +1921,6 @@
       "shareNote": "Membagikan ponsel tidak pernah membagikan {{host}}.",
       "showHow": "Tunjukkan caranya",
       "name": "Nama",
-      "renamed": "Nama diganti menjadi {{name}}",
       "stop": "Hentikan {{name}}",
       "stopTitle": "Hentikan {{name}} di {{device}}?",
       "stopText": "Yang sedang berjalan di sana berhenti sekarang. Kamu bisa meminta lagi nanti.",

@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import {
   generateSecretKeyPair,
+  LOCAL_MCP_PROTOCOL,
   type MachineRequest,
   madePasswordAad,
   openSecret,
@@ -13,6 +14,7 @@ import {
 import { and, eq, schema } from "@agenteschat/db";
 import {
   ASK_PERSON_TOOL,
+  caches,
   cancelSecretRequests,
   connectVaultSource,
   createAgent,
@@ -35,6 +37,7 @@ import {
   MachineOfflineError,
   MachineRequestError,
   type MachineStatus,
+  ownMcpFields,
   ROUTINE_KEYS_NOT_LENT,
   releaseVaultKeys,
   runnerFailureText,
@@ -1498,4 +1501,69 @@ test("a stopped run leaves its request saying so", async () => {
   const id = await askFor(ana);
   await f.db.transaction((tx) => cancelSecretRequests(tx, ana.runId));
   expect(await requestRow(id)).toMatchObject({ status: "canceled", endReason: "run_stopped" });
+});
+
+test("a local MCP server's Vault key goes sealed to that server and variable, for the person behind the turn", async () => {
+  const v = await vaultSetup();
+  const ana = await v.runFor(f.owner.id);
+  v.computer.s.protocol = LOCAL_MCP_PROTOCOL;
+  await f.db
+    .update(schema.machines)
+    .set({
+      protocol: LOCAL_MCP_PROTOCOL,
+      executors: { claude: { version: "2.1.0", mcpServers: [{ name: "acme", type: "stdio" }] } },
+    })
+    .where(eq(schema.machines.id, v.machineId));
+  await f.db
+    .update(schema.agents)
+    .set({
+      brain: "claude_code",
+      ownMcpMachineId: v.machineId,
+      ownMcpServers: [{ name: "acme", keys: ["ACME_API_KEY"] }],
+    })
+    .where(eq(schema.agents.id, f.agent.id));
+  caches.agents.delete(`${f.org.id}:${f.agent.id}`);
+  const agent = { id: f.agent.id, handle: "dev" };
+  const turnOf = (ctx: ToolContext) => ({
+    orgId: f.org.id,
+    agentId: f.agent.id,
+    runId: ctx.runId,
+    session: { machineId: v.machineId },
+  });
+  const deps = { db: f.db, vault: v.vault, hub: v.hub };
+
+  // A warm start releases nothing, so it doesn't start a process that would need the key.
+  expect(await ownMcpFields(deps, turnOf(ana), agent, true)).toBeNull();
+  const fields = await ownMcpFields(deps, turnOf(ana), agent, false);
+  const server = fields?.localMcp?.servers[0];
+  expect(server?.name).toBe("acme");
+  expect(server?.keys?.map((k) => k.name)).toEqual(["ACME_API_KEY"]);
+  expect(JSON.stringify(fields)).not.toContain(KEY_VALUE);
+  const keyId = fields?.localMcp?.keyId ?? "";
+  const privateKey = v.computer.keys.get(keyId) ?? "";
+  const box = server?.keys?.[0]?.box as SecretBox;
+  // It opens for that server and variable only: never as a command's env, never for another server.
+  await expect(
+    openSecret(privateKey, box, vaultAad({ keyId, agentId: agent.id, use: { kind: "env", name: "ACME_API_KEY" } })),
+  ).rejects.toThrow();
+  await expect(
+    openSecret(
+      privateKey,
+      box,
+      vaultAad({ keyId, agentId: agent.id, use: { kind: "mcp", server: "other", name: "ACME_API_KEY" } }),
+    ),
+  ).rejects.toThrow();
+  expect(
+    await openSecret(
+      privateKey,
+      box,
+      vaultAad({ keyId, agentId: agent.id, use: { kind: "mcp", server: "acme", name: "ACME_API_KEY" } }),
+    ),
+  ).toBe(KEY_VALUE);
+  expect((await usesOf(v.items.key.id)).filter((u) => u.action === "key")).toHaveLength(1);
+
+  // Ana's personal key in a turn Bruno started: the server loads without it, nothing released.
+  const bruno = await v.runFor(v.bruno.id);
+  expect(await ownMcpFields(deps, turnOf(bruno), agent, false)).toEqual({ localMcp: { servers: [] } });
+  expect((await usesOf(v.items.key.id)).filter((u) => u.action === "key")).toHaveLength(1);
 });

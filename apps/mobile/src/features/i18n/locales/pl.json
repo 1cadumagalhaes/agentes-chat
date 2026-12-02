@@ -1376,6 +1376,13 @@
     "accountNoWorkspace": "Nie ma jeszcze przestrzeni roboczej",
     "teamServerLeadShort": "To, co twój zespół otwiera w przeglądarce.",
     "teamServerQuestion": "Jaki jest adres twojego zespołu?",
+    "computerSignIn": {
+      "title": "Zaloguj się na komputerze",
+      "stepOpen": "Na komputerze otwórz {{server}}.",
+      "stepCode": "Wybierz {{ask}} na stronie logowania i wpisz ten kod.",
+      "stepLink": "Wyślij sobie ten link i otwórz go na komputerze.",
+      "share": "Udostępnij link"
+    },
     "account": {
       "title": "Konto",
       "save": "OK",
@@ -1384,8 +1391,6 @@
       "fromCamera": "Zrób zdjęcie",
       "removePhoto": "Usuń zdjęcie",
       "noCamera": "Brak dostępu do aparatu",
-      "photoSaved": "Zdjęcie zapisane",
-      "photoRemoved": "Zdjęcie usunięte",
       "photoFailed": "Nie udało się wgrać zdjęcia",
       "photoTooBig": "To zdjęcie jest za duże. Spróbuj innego.",
       "name": "Imię",
@@ -2231,7 +2236,6 @@
       "shareNote": "Udostępnienie telefonu nigdy nie udostępnia komputera {{host}}.",
       "showHow": "Pokaż jak",
       "name": "Nazwa",
-      "renamed": "Nowa nazwa: {{name}}",
       "stop": "Zatrzymaj: {{name}}",
       "stopTitle": "Zatrzymać {{name}} na {{device}}?",
       "stopText": "To, co na nim działa, zatrzyma się teraz. Możesz poprosić ponownie później.",

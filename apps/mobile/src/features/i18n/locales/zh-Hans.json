@@ -1127,6 +1127,13 @@
     "accountNoWorkspace": "还没有工作区",
     "teamServerLeadShort": "你的团队在浏览器中打开的地址。",
     "teamServerQuestion": "你团队的地址是什么？",
+    "computerSignIn": {
+      "title": "在电脑上登录",
+      "stepOpen": "在电脑上打开 {{server}}。",
+      "stepCode": "在登录页选择“{{ask}}”并输入这个登录码。",
+      "stepLink": "把这个链接发给自己，在电脑上打开。",
+      "share": "分享链接"
+    },
     "account": {
       "title": "账号",
       "save": "确定",
@@ -1135,8 +1142,6 @@
       "fromCamera": "拍照",
       "removePhoto": "移除照片",
       "noCamera": "无法访问相机",
-      "photoSaved": "照片已保存",
-      "photoRemoved": "照片已移除",
       "photoFailed": "无法上传照片",
       "photoTooBig": "照片太大了，请换一张。",
       "name": "名称",
@@ -1916,7 +1921,6 @@
       "shareNote": "共享手机绝不会共享 {{host}}。",
       "showHow": "告诉我怎么做",
       "name": "名称",
-      "renamed": "已重命名为 {{name}}",
       "stop": "停止 {{name}}",
       "stopTitle": "在 {{device}} 上停止 {{name}}？",
       "stopText": "上面正在运行的内容会立即停止。之后可以再次请求。",

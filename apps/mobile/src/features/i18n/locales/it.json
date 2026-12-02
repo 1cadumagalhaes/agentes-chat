@@ -1290,6 +1290,13 @@
     "accountNoWorkspace": "Ancora nessuno spazio di lavoro",
     "teamServerLeadShort": "Quello che il tuo team apre nel browser.",
     "teamServerQuestion": "Qual è l'indirizzo del tuo team?",
+    "computerSignIn": {
+      "title": "Accedi su un computer",
+      "stepOpen": "Sul computer, apri {{server}}.",
+      "stepCode": "Scegli {{ask}} nella pagina di accesso e scrivi questo codice.",
+      "stepLink": "Mandati questo link e aprilo sul computer.",
+      "share": "Condividi il link"
+    },
     "account": {
       "title": "Account",
       "save": "OK",
@@ -1298,8 +1305,6 @@
       "fromCamera": "Scatta una foto",
       "removePhoto": "Rimuovi foto",
       "noCamera": "Nessun accesso alla fotocamera",
-      "photoSaved": "Foto salvata",
-      "photoRemoved": "Foto rimossa",
       "photoFailed": "Non è stato possibile caricare la foto",
       "photoTooBig": "La foto è troppo grande. Provane un'altra.",
       "name": "Nome",
@@ -2122,7 +2127,6 @@
       "shareNote": "Condividere un telefono non condivide mai {{host}}.",
       "showHow": "Mostrami come",
       "name": "Nome",
-      "renamed": "Ora si chiama {{name}}",
       "stop": "Ferma {{name}}",
       "stopTitle": "Fermare {{name}} su {{device}}?",
       "stopText": "Quello che ci sta girando si ferma ora. Potrai chiederlo di nuovo più tardi.",

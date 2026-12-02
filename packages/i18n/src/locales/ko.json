@@ -598,6 +598,14 @@
     "hidePassword": "비밀번호 숨기기",
     "capsLock": "Caps Lock이 켜져 있어요",
     "tooManyTries": "시도 횟수가 너무 많아요. 몇 분 기다렸다가 다시 시도하세요.",
+    "code": {
+      "ask": "코드가 있나요?",
+      "title": "코드를 입력하세요",
+      "lead": "로그인된 기기에서 내 계정 › 다른 기기에서 열기 › 컴퓨터를 여세요.",
+      "label": "로그인 코드",
+      "invalid": "이 코드는 만료됐거나 이미 사용됐어요. 다른 기기에서 새로 만드세요.",
+      "tries_other": "로그인 코드 시도가 너무 많아요. {{count}}분 후에 다시 시도하세요."
+    },
     "passwordTries_other": "이 계정의 비밀번호 시도 횟수가 너무 많아요. {{count}}분 후에 다시 시도하세요.",
     "accountBlocked": "이 계정은 로그인할 수 없어요.",
     "passwordHelp": "8자 이상이에요.",
@@ -1273,6 +1281,11 @@
       "renamed": "@{{handle}}(으)로 바뀌어요. @{{wanted}}은(는) 이미 여기 있어요.",
       "joins": "에이전트가 기존 #{{name}}에 참여해요.",
       "updates": "지난번 가져온 뒤로 다른 앱에서 바뀌었어요. 여기 있는 버전이 새 버전으로 바뀌어요.",
+      "asks": {
+        "always": "전처럼 변경할 때마다 물어봐요.",
+        "never": "전처럼 묻지 않아요. 그곳에서는 전체 권한이 있었어요.",
+        "dropped": "그곳에서는 전체 권한이 있었어요. 여기서는 워크스페이스 설정대로 물어봐요. 에이전트가 절대 묻지 않게 하는 건 에이전트를 관리하는 사람만 할 수 있어요."
+      },
       "trimmed": "길이에 맞게 줄였어요: {{fields}}.",
       "fields": {
         "name": "이름",
@@ -1299,7 +1312,9 @@
         "model_other": "{{who}}이(가) 여기서 사용할 수 없는 {{label}}을(를) 사용해요.",
         "file_other": "{{who}}이(가) {{label}}을(를) 사용해요.",
         "path_other": "{{who}}의 지침이 {{label}}을(를) 가리키지만 가져오기에 포함되지 않아 에이전트가 열 수 없어요. 그 파일을 Drive에 넣거나 지침에서 그 경로를 빼 주세요.",
-        "webhook_other": "{{who}}의 루틴 {{label}}은(는) 여기서 새 주소를 받아요. 이전 주소를 호출하던 사이트나 앱에서 주소를 바꾸세요."
+        "webhook_other": "{{who}}의 루틴 {{label}}은(는) 여기서 새 주소를 받아요. 이전 주소를 호출하던 사이트나 앱에서 주소를 바꾸세요.",
+        "computer_other": "{{who}}은(는) 컴퓨터에서 MCP 서버 {{label}}을(를) 사용해요. 여기서 에이전트의 컴퓨터에 추가하고 사용하게 해 주세요.",
+        "computerFolder_other": "{{who}}은(는) {{label}} 폴더에서 작업했어요. 그곳에서 다시 작업하려면 컴퓨터에서 그 폴더에 대한 접근 권한을 에이전트에게 주세요."
       },
       "say": {
         "intro": "{{app}}에서 가져온 “{{title}}” 워크플로예요.",
@@ -1403,7 +1418,8 @@
         "model": "모델 고르기",
         "file": "Drive 열기",
         "path": "Drive 열기",
-        "webhook": "루틴 열기"
+        "webhook": "루틴 열기",
+        "computer": "컴퓨터 열기"
       },
       "linkSkipped_other": "링크 한도를 넘은 파일 {{count}}개",
       "linkSkippedHelp": "링크로는 파일 200개, 8MB까지 읽어요. 나머지를 가져오려면 폴더를 다운로드해서 여기에 끌어다 놓으세요.",
@@ -2362,7 +2378,6 @@
       "useCode": "코드 사용"
     },
     "openOnPhone": "휴대폰에서 열기",
-    "openOnPhoneHint": "QR 코드로 앱에 로그인",
     "addPassword": "비밀번호 추가",
     "addPasswordHint": "다른 브라우저와 기기에서 로그인하려면",
     "addPasswordLabel": "새 비밀번호",
@@ -2545,8 +2560,7 @@
     "seeInbox": "받은편지함에서 모두 보기",
     "more_other": "메시지 {{count}}개 더",
     "emptyTitle": "모두 확인했습니다",
-    "emptyText": "새 메시지와 나를 기다리는 일이 여기에 표시됩니다.",
-    "markedAll": "모두 읽음으로 표시했습니다"
+    "emptyText": "새 메시지와 나를 기다리는 일이 여기에 표시됩니다."
   },
   "appsDownload": {
     "computer": "컴퓨터",
@@ -2573,9 +2587,20 @@
     "validFor": "{{time}} 동안 유효해요",
     "private": "이 코드를 스캔하는 사람은 누구나 내 계정으로 로그인해요.",
     "failed": "코드를 만들지 못했어요.",
+    "tooMany_other": "최근 1시간 동안 로그인 코드를 너무 많이 만들었어요. {{count}}분 후에 새 코드를 만들 수 있어요.",
     "localOnly": "이 서버는 실행 중인 컴퓨터에서만 열려서 휴대폰으로는 접속할 수 없어요.",
     "localOnlyHow": "그 컴퓨터의 agentes.chat 앱에서 설정 › 이 {{device}}의 서버의 휴대폰과 팀원이 접속할 수 있게 하기를 켠 다음 여기로 돌아오세요.",
-    "localOnlyHere": "휴대폰과 팀원이 접속할 수 있게 하기를 켠 다음 여기로 돌아오세요."
+    "localOnlyHere": "휴대폰과 팀원이 접속할 수 있게 하기를 켠 다음 여기로 돌아오세요.",
+    "title": "다른 기기에서 열기",
+    "rowHint": "휴대폰이나 다른 컴퓨터에서 로그인",
+    "tabPhone": "휴대폰",
+    "tabComputer": "컴퓨터",
+    "localOnlyComputer": "이 서버는 실행 중인 컴퓨터에서만 열려서 다른 컴퓨터로는 접속할 수 없어요.",
+    "stepOpen": "다른 컴퓨터에서 <b>{{server}}</b>을(를) 여세요.",
+    "stepCode": "{{ask}}을(를) 선택하고 이 코드를 입력하세요. 또는 링크를 복사해서 거기서 여세요.",
+    "stepLink": "링크를 복사해서 거기서 여세요.",
+    "privateComputer": "이 코드나 링크를 가진 사람은 누구나 내 계정으로 로그인할 수 있어요. 한 번만 쓸 수 있어요.",
+    "passwordNudge": "나중에 이메일로 거기서 로그인하려면 <a>비밀번호를 추가</a>하세요."
   },
   "surface": {
     "link": {
@@ -4724,7 +4749,6 @@
     "by": "{{person}} · {{time}}",
     "remove": "삭제",
     "removeLabel": "{{name}} 삭제",
-    "removed": "컴퓨터에서 {{name}}을(를) 삭제했어요.",
     "removeFailed": "삭제하지 못했어요. 컴퓨터가 켜져 있나요?"
   },
   "vault": {
@@ -5480,6 +5504,7 @@
       "budget_out_other": "{{names}}의 예산을 다 썼어요.",
       "budget_low_other": "{{names}}의 예산이 곧 바닥나요.",
       "computer_other": "{{names}}이(가) 오프라인이고 에이전트가 기다리고 있어요.",
+      "ownSignIn": "{{computer}}의 {{cli}}",
       "act": {
         "sign_in": "다시 로그인",
         "reconnect": "다시 연결",
@@ -5551,6 +5576,11 @@
         "draft": "초안 저장"
       },
       "resolved": "{{name}}이(가) 내 답을 받고 다시 일하고 있어요"
+    },
+    "newSignIn": {
+      "line": "내 계정에 새로 로그인했어요: {{device}}",
+      "lineBare": "다른 기기에서 내 계정에 로그인했어요",
+      "app": "agentes 앱"
     },
     "what": {
       "mention": "<b>{{name}}</b>이(가) 나를 멘션했어요",
@@ -6631,11 +6661,30 @@
       "ownMcp": {
         "title": "내 MCP 서버 사용",
         "hint": "Claude Code가 {{machine}}에 사용자 범위로 추가한 MCP 서버(`claude mcp add --scope user`)와 사용자 설정도 불러오며, 그 설정이 허용하는 작업은 채팅에서 묻지 않고 실행됩니다. {{name}}와 대화할 수 있는 사람은 누구나 사용할 수 있습니다.",
+        "hintPick": "{{machine}}의 Claude Code는 그곳에서 사용자 범위(`claude mcp add --scope user`)로 추가된 서버 중 여기서 켠 서버를 불러옵니다. 각 도구는 에이전트의 승인 설정대로 채팅에서 요청하며, 항상 승인으로 도구 하나를 기억합니다. {{name}}와(과) 대화할 수 있는 사람은 누구나 사용할 수 있습니다.",
         "blocked": {
           "brain": "에이전트가 Claude Code를 사용할 때만 작동합니다.",
           "system": "{{machine}}에서는 각 에이전트가 자체 사용자로 작동하므로 내 설정을 읽을 수 없습니다.",
-          "sign_in": "{{machine}}에서 Claude Code 자체 로그인으로만 작동하며, 저장된 계정으로는 작동하지 않습니다.",
+          "sign_in": "저장된 계정으로 쓰려면 먼저 {{machine}}의 agentes.chat 프로그램을 업데이트하세요.",
           "runner": "사용하려면 {{machine}}에서 agentes.chat 프로그램을 업데이트하세요."
+        },
+        "empty": "{{machine}}에 아직 MCP 서버가 없습니다. 그곳에서 `claude mcp add --scope user`로 추가하세요.",
+        "onlyPairer": "{{machine}}을(를) 연결한 사람만 서버나 키를 켤 수 있습니다. 끄는 것은 할 수 있습니다.",
+        "plan": "{{owner}}의 플랜 {{label}}(으)로 생각합니다. 이 서버들이 읽은 내용은 그 계정으로 갑니다.",
+        "planOwnerless": "{{label}}(으)로 생각합니다. 이 서버들이 읽은 내용은 그 계정으로 갑니다.",
+        "kind": {
+          "stdio": "컴퓨터의 프로그램",
+          "http": "네트워크 주소",
+          "sse": "네트워크 주소"
+        },
+        "needs": "{{names}} 필요",
+        "keys": {
+          "title": "Vault 키",
+          "hint": "이 MCP 서버만 자신의 환경에서 받습니다. Claude Code, 파일, 명령에는 절대 가지 않습니다. 에이전트가 자기 사용자로 일하지 않는 곳에서는 에이전트의 작정한 명령이 다른 프로세스의 환경을 읽을 수 있으니, 그곳에서는 믿을 수 있는 에이전트에게만 키를 주세요.",
+          "add": "키 추가",
+          "remove": "{{name}} 제거",
+          "vaultOff": "Vault 키를 주려면 에이전트 도구에서 Vault 보기를 켜세요.",
+          "none": "아직 {{name}}와(과) 공유된 Vault 키가 없습니다."
         }
       }
     },
@@ -6715,7 +6764,6 @@
     "help": "사람들이 모든 에이전트에게 기억해 달라고 한 것으로, 누가 언제 말했는지도 함께 남습니다. 모든 에이전트가 모든 작업에서 읽습니다.",
     "empty": "아직 없습니다. 누군가 모든 에이전트에게 무언가를 기억해 달라고 하면 여기에 표시됩니다.",
     "remove": "삭제",
-    "removed": "팀 메모리에서 삭제했습니다",
     "make": "팀 메모리로 만들기",
     "made": "이제 모든 에이전트가 기억합니다"
   },
@@ -10151,7 +10199,6 @@
       "back": "#{{channel}}(으)로 돌아가기",
       "more": "스레드 작업 더 보기",
       "rename": "이름 변경",
-      "renamed": "스레드 이름을 바꿨어요: {{title}}",
       "titleLabel": "스레드 제목",
       "seeInChannel": "#{{channel}}에서 보기",
       "composer": "스레드에 답장",
@@ -10455,8 +10502,6 @@
     "recurring": "반복 일정",
     "edit": "편집",
     "delete": "삭제",
-    "deleted": "일정을 삭제했어요.",
-    "moved": "일정을 옮겼어요.",
     "saved": "일정을 저장했어요.",
     "grid": "캘린더 그리드",
     "location": "장소",
@@ -11114,7 +11159,6 @@
       "disconnect": "연결 해제",
       "renameTitle": "{{label}} 이름 바꾸기",
       "nameLabel": "이름",
-      "renamed": "이제 이름이 {{label}}이에요.",
       "disconnectTitle": "{{label}} 연결을 해제할까요?",
       "disconnectAgent": "{{agent}}은(는) 더 이상 이걸로 생각하지 않아요. {{computer}}은(는) 로그아웃하고 보관한 정보를 삭제해요.",
       "disconnectAgents_other": "{{agents}}은(는) 더 이상 이걸로 생각하지 않아요. {{computer}}은(는) 로그아웃하고 보관한 정보를 삭제해요.",
@@ -11753,8 +11797,6 @@
     "zoomOut": "축소",
     "other": "다른 이미지",
     "remove": "사진 삭제",
-    "saved": "사진을 업데이트했어요.",
-    "removed": "사진을 삭제했어요.",
     "notImage": "JPG, PNG, WebP 이미지를 선택하세요.",
     "tooBig": "이미지가 8MB를 넘어요."
   },
@@ -11772,7 +11814,6 @@
     "small": "채팅의 작은 크기에서는 얼굴만 보여요.",
     "photoAsk": "사진이 더 좋으세요?",
     "photoUpload": "사진 업로드",
-    "saved": "아바타를 업데이트했어요.",
     "failed": "아바타를 저장하지 못했어요. 다시 시도해 주세요.",
     "showAll": "모든 옵션 보기",
     "showFewer": "옵션 줄이기",
@@ -11951,9 +11992,7 @@
     "change": "로고 변경",
     "title": "워크스페이스 로고",
     "help": "드래그해서 위치를 맞추세요. 정사각형 안쪽이 표시돼요. 배경이 투명한 PNG가 가장 잘 어울려요.",
-    "remove": "로고 삭제",
-    "saved": "로고를 업데이트했어요.",
-    "removed": "로고를 삭제했어요."
+    "remove": "로고 삭제"
   },
   "orgAccent": {
     "label": "강조 색상",
@@ -12766,6 +12805,7 @@
     "asksMore_other": "외 {{count}}개",
     "asksLegend": "승인 요청",
     "customText": "도구별로 허용돼 있어요. 수준을 고르면 간단해져요.",
+    "lockedShell": "끄면: 컴퓨터에서 생각하지만 agentes.chat 도구로만 작업하며 셸이나 파일은 쓰지 않습니다.",
     "noTools": "아직 도구가 없어요.",
     "toolsMore_other": "{{tools}} 외 {{count}}개",
     "noAgents": "에이전트를 만들면 쓸 앱과 앱별로 할 일을 정할 수 있어요.",
@@ -13382,6 +13422,7 @@
     "misconfigured": "서버에 있는 GitHub 앱의 시크릿 키가 잘못돼서 설치를 끝낼 수 없어요. 서버를 운영하는 사람이 앱 설정에서 키를 바꿔야 해요.",
     "connectAccount": "GitHub 계정 연결",
     "ownerHint": "이 서버의 소유자가 여기 커넥터에서 GitHub 앱을 만들 수 있어요.",
+    "polled": "GitHub가 이 서버로 이벤트를 보낼 수 없어서, 에이전트가 작업한 저장소를 1분마다 GitHub에서 확인합니다. 다른 저장소에서 앱을 멘션한 것은 전달되지 않습니다.",
     "viaApp": "{{accounts}}의 agentes.chat 앱으로 연결",
     "disconnectApp": "GitHub의 {{accounts}}에서도 agentes.chat 앱이 제거돼요.",
     "disconnectKeepsApp": "에이전트는 {{accounts}}의 agentes.chat 앱으로 GitHub를 계속 사용해요.",
@@ -14026,7 +14067,6 @@
     "rename": "이름 변경",
     "renameTitle": "{{name}} 이름 변경",
     "renameHelp": "사람과 에이전트가 이 계정을 구분하는 이름이에요.",
-    "renamed": "이름을 {{name}}(으)로 바꿨어요.",
     "outcome": {
       "reconnected": "{{name}}을(를) 다시 연결했어요.",
       "sameAccount": "{{name}}은(는) 이미 연결되어 있었어요. 다른 계정을 추가하려면 {{service}} 화면에서 다른 계정을 선택하세요.",
@@ -16266,6 +16306,8 @@
       "targetPaused": "그 컴퓨터는 일시 중지됐어요. 다른 컴퓨터를 고르세요.",
       "pausePast": "앞으로의 시간을 고르세요.",
       "notOwner": "이 컴퓨터를 연결한 사람만 도구를 켤 수 있습니다. 그분께 요청하세요.",
+      "ownMcpUnknown": "그 MCP 서버는 더 이상 컴퓨터에 없습니다. 페이지를 새로고침해 지금 있는 서버를 확인하세요.",
+      "ownMcpVaultKey": "그 Vault 키는 더 이상 이 에이전트와 공유되지 않습니다. 설정의 Vault에서 공유한 뒤 다시 고르세요.",
       "askSelf": "내 컴퓨터입니다. 버튼으로 켜세요.",
       "adminAskSelf": "여기서 직접 할 수 있어요.",
       "proxyInvalid": "socks5://user:password@host:1080 이나 http://host:3128 같은 프록시 주소를 사용하세요.",
@@ -16548,7 +16590,6 @@
     "actions": "{{name}} 작업",
     "rename": "이름 바꾸기",
     "renameTitle": "컴퓨터 이름 바꾸기",
-    "renamed": "이제 이름이 {{name}}이에요.",
     "remove": "삭제",
     "removeTitle": "“{{name}}”을(를) 삭제할까요?",
     "removeText": "컴퓨터 연결이 즉시 끊기고 접근 권한을 잃어요. 이 컴퓨터를 쓰는 에이전트는 다른 컴퓨터가 필요해요.",
@@ -16778,7 +16819,6 @@
     "rename": "이름 바꾸기",
     "renameName": "{{name}} 이름 바꾸기",
     "renameTitle": "기기 이름 바꾸기",
-    "renamed": "이제 이름이 {{name}}이에요.",
     "name": "이름",
     "nameHelp": "사람과 에이전트에게 이 이름으로 보여요.",
     "remove": "삭제",
@@ -22326,8 +22366,7 @@
         "presentFrom": "여기서부터 발표",
         "moveUp": "위로 이동",
         "moveDown": "아래로 이동",
-        "delete": "슬라이드 삭제",
-        "deleted": "슬라이드를 삭제했어요"
+        "delete": "슬라이드 삭제"
       },
       "stage": {
         "role": "슬라이드",

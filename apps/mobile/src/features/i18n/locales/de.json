@@ -1210,6 +1210,13 @@
     "accountNoWorkspace": "Noch kein Workspace",
     "teamServerLeadShort": "Was dein Team im Browser öffnet.",
     "teamServerQuestion": "Wie lautet die Adresse deines Teams?",
+    "computerSignIn": {
+      "title": "Auf einem Computer anmelden",
+      "stepOpen": "Öffne auf dem Computer {{server}}.",
+      "stepCode": "Wähle auf der Anmeldeseite {{ask}} und gib diesen Code ein.",
+      "stepLink": "Schick dir diesen Link und öffne ihn auf dem Computer.",
+      "share": "Link teilen"
+    },
     "account": {
       "title": "Konto",
       "save": "Fertig",
@@ -1218,8 +1225,6 @@
       "fromCamera": "Foto aufnehmen",
       "removePhoto": "Foto entfernen",
       "noCamera": "Kein Zugriff auf die Kamera",
-      "photoSaved": "Foto gespeichert",
-      "photoRemoved": "Foto entfernt",
       "photoFailed": "Das Foto ließ sich nicht hochladen",
       "photoTooBig": "Das Foto ist zu groß. Versuch ein anderes.",
       "name": "Name",
@@ -2021,7 +2026,6 @@
       "shareNote": "Wer ein Handy freigibt, gibt nie {{host}} frei.",
       "showHow": "Zeig mir, wie",
       "name": "Gerätename",
-      "renamed": "Heißt jetzt {{name}}",
       "stop": "{{name}} stoppen",
       "stopTitle": "{{name}} auf {{device}} stoppen?",
       "stopText": "Was darauf läuft, stoppt jetzt. Du kannst es später erneut anfragen.",

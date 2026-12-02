@@ -33,6 +33,7 @@ import {
   STEER_PROTOCOL,
   type WireBrainEvent,
 } from "@agenteschat/adapters/machine-protocol";
+import { sealSecret, vaultAad } from "@agenteschat/adapters/secret-box";
 import { ACCOUNT_TRANSCRIPT_DAYS, accountSettingsEnv } from "../../runner/accounts";
 import {
   BRAIN_BUILTIN_TOOLS,
@@ -70,6 +71,7 @@ import { chatToolsBreach, delegatedToolsBreach, type IpcReply, McpBridge, McpToo
 import { agentWorkspace } from "../../runner/paths";
 import { withRateLimit } from "../../runner/plan-usage";
 import { claudeSessionFile } from "../../runner/tasks";
+import { runnerVault } from "../../runner/vault";
 import { errorCode, removeDirs, tempDir, waitFor } from "./helpers";
 
 const dirs: string[] = [];
@@ -3886,5 +3888,63 @@ test.if(posix)(
     const b = await turn(2, "there", { system: "S2", model: "opus", session: { id: SESSION(2), resume: true } });
     expect(b.final).toMatchObject({ type: "done", timings: { warm: false } });
     expect(spawns().map((s) => s.system)).toEqual(["S1", "S1", "S1", "S2"]);
+  },
+);
+
+test.if(posix)(
+  "picked local MCP servers: copied into the turn's own config, still strict, never the owner's settings",
+  async () => {
+    const owner = tempDir("owner-claude-");
+    dirs.push(owner);
+    writeFileSync(
+      path.join(owner, ".claude.json"),
+      JSON.stringify({
+        mcpServers: {
+          notes: { command: "notes-server", env: { NOTES_TOKEN: "" } },
+          mail: { command: "mail-server" },
+        },
+      }),
+    );
+    const before = process.env.CLAUDE_CONFIG_DIR;
+    process.env.CLAUDE_CONFIG_DIR = owner;
+    try {
+      const { m, spawns, turn } = setup();
+      const keyed = async (value: string) => {
+        const key = await runnerVault.issueKey(AGENT.id);
+        const box = await sealSecret(
+          key.publicKey,
+          value,
+          vaultAad({ keyId: key.keyId, agentId: AGENT.id, use: { kind: "mcp", server: "notes", name: "NOTES_TOKEN" } }),
+        );
+        return { keyId: key.keyId, servers: [{ name: "notes", keys: [{ name: "NOTES_TOKEN", box }] }] };
+      };
+      const r = await turn(1, "do", { localMcp: await keyed("tok-0000-fake-1111") });
+      expect(r.final).toMatchObject({ type: "done" });
+      const args = spawns()[0]?.args ?? [];
+      expect(args).toContain("--strict-mcp-config");
+      expect(args[args.indexOf("--setting-sources") + 1]).toBe("");
+      const config = readFileSync(args[args.indexOf("--mcp-config") + 1] as string, "utf8");
+      const servers = (JSON.parse(config) as { mcpServers: Record<string, { args?: string[] }> }).mcpServers;
+      // Only what the agent picked; the server with a key starts through the runner, its value nowhere in the file.
+      expect(Object.keys(servers).sort()).toEqual(["agentes", "notes"]);
+      expect(servers.notes?.args).toContain("--relay-local");
+      expect(config).not.toContain("tok-0000");
+      const id = servers.notes?.args?.at(-1) ?? "";
+      expect(m.mcpTask(id)?.local?.get("notes")?.env.NOTES_TOKEN).toBe("tok-0000-fake-1111");
+      // The same pick and key: the same process. Another value: a new one.
+      await turn(2, "again", { localMcp: await keyed("tok-0000-fake-1111") });
+      expect(spawns()).toHaveLength(1);
+      await turn(3, "rotated", { localMcp: await keyed("tok-2222-fake-3333") });
+      expect(spawns()).toHaveLength(2);
+      // A plan turn reads only: none of them.
+      const plan = setup();
+      await plan.turn(1, "look", { permissions: { mode: "plan" }, localMcp: { servers: [{ name: "mail" }] } });
+      const pargs = plan.spawns()[0]?.args ?? [];
+      const pconfig = readFileSync(pargs[pargs.indexOf("--mcp-config") + 1] as string, "utf8");
+      expect(Object.keys((JSON.parse(pconfig) as { mcpServers: object }).mcpServers)).toEqual(["agentes"]);
+    } finally {
+      if (before === undefined) delete process.env.CLAUDE_CONFIG_DIR;
+      else process.env.CLAUDE_CONFIG_DIR = before;
+    }
   },
 );

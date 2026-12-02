@@ -598,6 +598,14 @@
     "hidePassword": "隐藏密码",
     "capsLock": "大写锁定已开启",
     "tooManyTries": "尝试次数过多。请等几分钟后再试。",
+    "code": {
+      "ask": "有登录码吗？",
+      "title": "输入登录码",
+      "lead": "在已登录的设备上，打开 你的账号 › 在其他设备上打开 › 电脑。",
+      "label": "登录码",
+      "invalid": "这个登录码已过期或已被使用。请在你的另一台设备上重新生成。",
+      "tries_other": "登录码尝试次数过多。请在 {{count}} 分钟后重试。"
+    },
     "passwordTries_other": "此账号的密码尝试次数过多。请在 {{count}} 分钟后重试。",
     "accountBlocked": "这个账号无法登录。",
     "passwordHelp": "至少 8 个字符。",
@@ -1273,6 +1281,11 @@
       "renamed": "将改为 @{{handle}}：这里已有 @{{wanted}}。",
       "joins": "智能体会加入现有的 #{{name}}。",
       "updates": "自上次导入后在另一个应用中有改动：这里的版本将被新版本替换。",
+      "asks": {
+        "always": "和之前一样，每次更改前都会询问。",
+        "never": "和之前一样从不询问，它在那边有完全访问权限。",
+        "dropped": "它在那边有完全访问权限。在这里它按工作区的设置询问：只有管理智能体的人才能让智能体从不询问。"
+      },
       "trimmed": "已截短以适应长度：{{fields}}。",
       "fields": {
         "name": "名称",
@@ -1299,7 +1312,9 @@
         "model_other": "{{who}} 使用 {{label}}，但它在这里不可用。",
         "file_other": "{{who}} 使用 {{label}}。",
         "path_other": "{{who}} 的指令提到了 {{label}}，但它没有随导入一起带来，所以智能体打不开。请把这些文件放进 Drive，或从指令中删掉这个路径。",
-        "webhook_other": "{{who}} 的例行工作 {{label}} 在这里会获得新地址：请在调用旧地址的网站或应用中改成新地址。"
+        "webhook_other": "{{who}} 的例行工作 {{label}} 在这里会获得新地址：请在调用旧地址的网站或应用中改成新地址。",
+        "computer_other": "{{who}} 在电脑上使用 MCP 服务器 {{label}}。请在这里把它添加到智能体的电脑上，然后让智能体使用它。",
+        "computerFolder_other": "{{who}} 之前在文件夹 {{label}} 中工作。要再次在那里工作，请在电脑上给智能体访问该文件夹的权限。"
       },
       "say": {
         "intro": "这是从 {{app}} 带过来的工作流“{{title}}”。",
@@ -1403,7 +1418,8 @@
         "model": "选择模型",
         "file": "打开 Drive",
         "path": "打开 Drive",
-        "webhook": "打开例行工作"
+        "webhook": "打开例行工作",
+        "computer": "打开电脑"
       },
       "linkSkipped_other": "{{count}} 个文件超出了链接的上限",
       "linkSkippedHelp": "一个链接最多读取 200 个文件和 8 MB。要带上其余内容，请下载文件夹并拖到这里。",
@@ -2362,7 +2378,6 @@
       "useCode": "使用验证码"
     },
     "openOnPhone": "在手机上打开",
-    "openOnPhoneHint": "用二维码登录应用",
     "addPassword": "设置密码",
     "addPasswordHint": "用于在其他浏览器和设备上登录",
     "addPasswordLabel": "新密码",
@@ -2545,8 +2560,7 @@
     "seeInbox": "在收件箱中查看全部",
     "more_other": "还有 {{count}} 条消息",
     "emptyTitle": "全部看完了",
-    "emptyText": "新消息和等你处理的事项会显示在这里。",
-    "markedAll": "已全部标为已读"
+    "emptyText": "新消息和等你处理的事项会显示在这里。"
   },
   "appsDownload": {
     "computer": "电脑",
@@ -2573,9 +2587,20 @@
     "validFor": "{{time}}内有效",
     "private": "扫描此二维码的人会以你的身份登录。",
     "failed": "无法生成二维码。",
+    "tooMany_other": "过去一小时内创建的登录码过多。{{count}} 分钟后可以创建新的登录码。",
     "localOnly": "这台服务器只能在运行它的电脑上打开，所以你的手机无法访问它。",
     "localOnlyHow": "在那台电脑的 agentes.chat 应用中，打开设置 › 这台 {{device}} 上的服务器里的“从你的手机和队友那里访问”，然后回到这里。",
-    "localOnlyHere": "打开“从你的手机和队友那里访问”，然后回到这里。"
+    "localOnlyHere": "打开“从你的手机和队友那里访问”，然后回到这里。",
+    "title": "在其他设备上打开",
+    "rowHint": "在手机或另一台电脑上登录",
+    "tabPhone": "手机",
+    "tabComputer": "电脑",
+    "localOnlyComputer": "这台服务器只能在运行它的电脑上打开，所以其他电脑无法访问它。",
+    "stepOpen": "在另一台电脑上打开 <b>{{server}}</b>。",
+    "stepCode": "选择“{{ask}}”并输入这个登录码。也可以复制链接，在那台电脑上打开。",
+    "stepLink": "复制链接，在那台电脑上打开。",
+    "privateComputer": "任何拿到这个登录码或链接的人都能以你的身份登录。只能使用一次。",
+    "passwordNudge": "以后想用邮箱在那里登录，<a>请设置密码</a>。"
   },
   "surface": {
     "link": {
@@ -4726,7 +4751,6 @@
     "by": "{{person}} · {{time}}",
     "remove": "移除",
     "removeLabel": "移除 {{name}}",
-    "removed": "已从电脑上移除 {{name}}。",
     "removeFailed": "无法移除。电脑开着吗？"
   },
   "vault": {
@@ -5484,6 +5508,7 @@
       "budget_out_other": "{{names}} 的预算已用完。",
       "budget_low_other": "{{names}} 的预算即将用完。",
       "computer_other": "{{names}} 已离线，有智能体在等待。",
+      "ownSignIn": "{{computer}} 上的 {{cli}}",
       "act": {
         "sign_in": "重新登录",
         "reconnect": "重新连接",
@@ -5555,6 +5580,11 @@
         "draft": "保存草稿"
       },
       "resolved": "{{name}} 收到了你的回复，已继续工作"
+    },
+    "newSignIn": {
+      "line": "你的账号有新的登录：{{device}}",
+      "lineBare": "你的账号在另一台设备上登录了",
+      "app": "agentes 应用"
     },
     "what": {
       "mention": "<b>{{name}}</b> 提及了你",
@@ -6665,11 +6695,30 @@
       "ownMcp": {
         "title": "使用你的 MCP 服务器",
         "hint": "Claude Code 还会加载你在 {{machine}} 上以用户范围添加的 MCP 服务器（`claude mcp add --scope user`）和你的用户设置，它们允许的操作会直接运行，不在聊天中询问。任何能与 {{name}} 对话的人都可以使用它们。",
+        "hintPick": "{{machine}} 上的 Claude Code 会加载在这里打开的服务器，它们来自在那里以用户范围（`claude mcp add --scope user`）添加的服务器。它们的每个工具都会按智能体的审批设置在聊天中请求，“始终批准”会记住一个工具。能和 {{name}} 对话的人都能使用它们。",
         "blocked": {
           "brain": "仅在智能体使用 Claude Code 时可用。",
           "system": "在 {{machine}} 上每个智能体都以自己的用户身份运行，因此无法读取你的设置。",
-          "sign_in": "仅适用于 {{machine}} 上 Claude Code 自己的登录，不适用于已保存的账号。",
+          "sign_in": "使用已保存的账号时，请先更新 {{machine}} 上的 agentes.chat 程序。",
           "runner": "在 {{machine}} 上更新 agentes.chat 程序即可使用。"
+        },
+        "empty": "{{machine}} 上还没有 MCP 服务器。在那里用 `claude mcp add --scope user` 添加一个。",
+        "onlyPairer": "只有连接 {{machine}} 的人才能打开服务器或密钥。你可以关闭它们。",
+        "plan": "使用 {{owner}} 的套餐 {{label}} 思考：这些服务器读取的内容会发送到该账号。",
+        "planOwnerless": "使用 {{label}} 思考：这些服务器读取的内容会发送到该账号。",
+        "kind": {
+          "stdio": "电脑上的程序",
+          "http": "网络上的地址",
+          "sse": "网络上的地址"
+        },
+        "needs": "需要 {{names}}",
+        "keys": {
+          "title": "Vault 密钥",
+          "hint": "只有这个 MCP 服务器在自己的环境中收到它们：绝不会给 Claude Code、文件或命令。在智能体不以各自用户身份工作的地方，智能体刻意执行的命令仍可能读取其他进程的环境，所以在那里只把密钥交给你信任的智能体。",
+          "add": "添加密钥",
+          "remove": "移除 {{name}}",
+          "vaultOff": "要给它 Vault 密钥，请在智能体的工具中打开“查看 Vault”。",
+          "none": "还没有与 {{name}} 共享的 Vault 密钥。"
         }
       }
     },
@@ -6761,7 +6810,6 @@
     "help": "大家要求所有智能体记住的内容，附上是谁在何时说的。每个智能体在所有工作中都会读到。",
     "empty": "还没有内容。有人让所有智能体记住某件事时，会显示在这里。",
     "remove": "移除",
-    "removed": "已从团队记忆中移除",
     "make": "设为团队记忆",
     "made": "现在所有智能体都会记住它"
   },
@@ -10200,7 +10248,6 @@
       "back": "返回 #{{channel}}",
       "more": "更多话题操作",
       "rename": "重命名",
-      "renamed": "话题已重命名：{{title}}",
       "titleLabel": "话题标题",
       "seeInChannel": "在 #{{channel}} 中查看",
       "composer": "在话题中回复",
@@ -10504,8 +10551,6 @@
     "recurring": "重复日程",
     "edit": "编辑",
     "delete": "删除",
-    "deleted": "日程已删除。",
-    "moved": "日程已移动。",
     "saved": "日程已保存。",
     "grid": "日历网格",
     "location": "地点",
@@ -11171,7 +11216,6 @@
       "disconnect": "断开连接",
       "renameTitle": "重命名 {{label}}",
       "nameLabel": "名称",
-      "renamed": "已改名为 {{label}}。",
       "disconnectTitle": "断开 {{label}}？",
       "disconnectAgent": "{{agent}} 将不再用它思考。{{computer}} 会退出登录并删除保存的内容。",
       "disconnectAgents_other": "{{agents}} 将不再用它思考。{{computer}} 会退出登录并删除保存的内容。",
@@ -11831,8 +11875,6 @@
     "zoomOut": "缩小",
     "other": "换一张图片",
     "remove": "移除照片",
-    "saved": "照片已更新。",
-    "removed": "照片已移除。",
     "notImage": "请选择图片（JPG、PNG 或 WebP）。",
     "tooBig": "图片超过 8 MB。"
   },
@@ -11850,7 +11892,6 @@
     "small": "聊天中的小尺寸只显示脸部。",
     "photoAsk": "更想用照片？",
     "photoUpload": "上传照片",
-    "saved": "头像已更新。",
     "failed": "头像保存失败，请重试。",
     "showAll": "显示全部选项",
     "showFewer": "显示较少选项",
@@ -12029,9 +12070,7 @@
     "change": "更换徽标",
     "title": "工作区徽标",
     "help": "拖动以调整位置。方框内的部分会显示出来。透明背景的 PNG 效果最好。",
-    "remove": "移除徽标",
-    "saved": "徽标已更新。",
-    "removed": "徽标已移除。"
+    "remove": "移除徽标"
   },
   "orgAccent": {
     "label": "强调色",
@@ -12845,6 +12884,7 @@
     "asksMore_other": "等另外 {{count}} 项",
     "asksLegend": "需要审批",
     "customText": "已逐个工具授权。选择一个级别即可简化。",
+    "lockedShell": "关闭：它在自己的电脑上思考，但只通过 agentes.chat 的工具行动，不使用终端或文件。",
     "noTools": "还没有工具。",
     "toolsMore_other": "{{tools}} 等另外 {{count}} 项",
     "noAgents": "创建智能体后，就能决定它用哪些应用以及在其中做什么。",
@@ -13461,6 +13501,7 @@
     "misconfigured": "服务器上的 GitHub 应用密钥不对，所以无法完成安装。运行服务器的人需要在应用的设置中更换密钥。",
     "connectAccount": "连接 GitHub 账号",
     "ownerHint": "这台服务器的所有者可以在这里的连接器中创建 GitHub 应用。",
+    "polled": "GitHub 无法向此服务器发送事件，因此智能体改为每分钟在它们工作过的仓库中查看 GitHub。在其他仓库中提及该应用不会被收到。",
     "viaApp": "通过 {{accounts}} 上的 agentes.chat 应用",
     "disconnectApp": "agentes.chat 应用也会从 GitHub 上的 {{accounts}} 卸载。",
     "disconnectKeepsApp": "智能体会继续通过 {{accounts}} 上的 agentes.chat 应用使用 GitHub。",
@@ -14101,7 +14142,6 @@
     "rename": "重命名",
     "renameTitle": "重命名 {{name}}",
     "renameHelp": "成员和智能体靠这个名称区分此账号。",
-    "renamed": "已改名为 {{name}}。",
     "outcome": {
       "reconnected": "{{name}} 已重新连接。",
       "sameAccount": "{{name}} 之前已经连接过。要添加另一个账号，请在 {{service}} 的页面上选择其他账号。",
@@ -16341,6 +16381,8 @@
       "targetPaused": "那台电脑已暂停，请选择另一台。",
       "pausePast": "请选择一个未来的时间。",
       "notOwner": "只有连接这台电脑的人能打开它的工具。请向那个人提出。",
+      "ownMcpUnknown": "这个 MCP 服务器已不在电脑上。重新加载页面查看现在有的服务器。",
+      "ownMcpVaultKey": "这个 Vault 密钥已不再与此智能体共享。请在设置的 Vault 中共享，然后重新选择。",
       "askSelf": "这是你的电脑：用按钮打开它。",
       "adminAskSelf": "你可以在这里自己完成。",
       "proxyInvalid": "请使用类似 socks5://user:password@host:1080 或 http://host:3128 的代理地址。",
@@ -16623,7 +16665,6 @@
     "actions": "{{name}} 的操作",
     "rename": "重命名",
     "renameTitle": "重命名电脑",
-    "renamed": "现在它叫 {{name}}。",
     "remove": "移除",
     "removeTitle": "移除“{{name}}”？",
     "removeText": "这台电脑会立即断开并失去访问权限。使用它的智能体需要换一台电脑。",
@@ -16855,7 +16896,6 @@
     "rename": "重命名",
     "renameName": "重命名 {{name}}",
     "renameTitle": "重命名设备",
-    "renamed": "现在它叫 {{name}}。",
     "name": "名称",
     "nameHelp": "成员和智能体看到的名称。",
     "remove": "移除",
@@ -22517,8 +22557,7 @@
         "presentFrom": "从这里开始演示",
         "moveUp": "上移",
         "moveDown": "下移",
-        "delete": "删除幻灯片",
-        "deleted": "幻灯片已删除"
+        "delete": "删除幻灯片"
       },
       "stage": {
         "role": "幻灯片",

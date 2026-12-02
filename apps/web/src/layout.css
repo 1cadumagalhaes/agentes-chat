@@ -1825,6 +1825,11 @@ html:not([data-pointer]) .artifact-tile:has(.artifact-tile__open:focus-visible) 
 html:not([data-pointer]) .artifact-tile__open:focus-visible {
   outline: none;
 }
+/* Under the pointer a file's tile takes the rows' plate over its cover and name, as well as its lift: the lift alone
+   is a dark shadow, which a dark page hides. A picture keeps only its zoom cursor. */
+.artifact-tile:not([data-media]) .artifact-tile__open:hover {
+  background: var(--plate-soft);
+}
 .artifact-tile__cover {
   position: relative;
   height: var(--tile-cover);
@@ -8037,6 +8042,10 @@ html:not([data-pointer]) .run-continue:focus-visible {
   overflow: visible;
   white-space: normal;
 }
+/* Wrapping, but the leading space of " está digitando…" and " · " is kept: a flex box drops it under `normal`. */
+.working-tail__words:not(:has(.ac-typing__step)) :is(.ac-typing__and, .ac-typing__people) {
+  white-space: pre-wrap;
+}
 /* A phone's line with "Ver código" too: the button takes a second row, there from the first command to the reply, so
    the step keeps its room. The step's width is its words' (up to what is left), never a reason to wrap. */
 .working-tail__body {
@@ -9168,6 +9177,16 @@ html:not([data-pointer]) .izoom__stage:focus-visible {
 }
 .phone-code .machine-pair__steps {
   align-self: stretch;
+}
+/* Another computer's sign-in code, read off this screen and typed there. */
+.phone-code__code {
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
 }
 /* Linking an outside chat app (ADR 0187): the QR code, the code and its time, the steps, the way to open the app.
    The sender's name and display are the surface's untrusted words: they wrap anywhere, never cut. */

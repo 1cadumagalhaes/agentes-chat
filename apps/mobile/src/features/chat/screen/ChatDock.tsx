@@ -111,7 +111,6 @@ export function ChatDock({
   voiceOn,
   afterVoice,
   voiceFromField,
-  voiceTakeBack,
   voiceAsk,
   onRecording,
   admin,
@@ -162,7 +161,6 @@ export function ChatDock({
     | "voiceOn"
     | "afterVoice"
     | "voiceFromField"
-    | "voiceTakeBack"
     | "voiceAsk"
     | "onRecording"
   > & {
@@ -327,7 +325,6 @@ export function ChatDock({
               voiceOn={voiceOn}
               onVoiceSent={afterVoice}
               prepareVoice={voiceFromField}
-              voiceTakeBack={voiceTakeBack}
               voiceAsk={voiceAsk}
               onRecording={onRecording}
             />

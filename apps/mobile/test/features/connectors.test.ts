@@ -492,6 +492,7 @@ describe("GitHub through the agentes.chat app (ADR 0156), as the web shows it", 
       usingAccount: "acme",
       connectAccount: false,
       ownerHint: false,
+      polled: false,
     });
     const two = [install("acme"), install("octo-labs")];
     expect(githubAppPanel(info({ installations: two }), true, appAlone)).toEqual({
@@ -500,7 +501,11 @@ describe("GitHub through the agentes.chat app (ADR 0156), as the web shows it", 
       usingAccount: null,
       connectAccount: true,
       ownerHint: false,
+      polled: false,
     });
+    // GitHub's webhook doesn't reach the server: said once something is installed.
+    expect(githubAppPanel(info({ installations: two, polled: true }), false, appAlone)?.polled).toBe(true);
+    expect(githubAppPanel(info({ polled: true }), true, account)?.polled).toBe(false);
     // Someone who can't manage connectors sees the accounts, never the buttons.
     expect(githubAppPanel(info({ installations: two }), false, appAlone)).toMatchObject({
       install: null,

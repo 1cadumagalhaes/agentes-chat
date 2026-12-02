@@ -628,6 +628,16 @@
     "hidePassword": "Ocultar contraseña",
     "capsLock": "Bloq Mayús está activado",
     "tooManyTries": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+    "code": {
+      "ask": "¿Tienes un código?",
+      "title": "Escribe el código",
+      "lead": "En un dispositivo donde ya iniciaste sesión, abre Tu cuenta › Abrir en otro dispositivo › Computadora.",
+      "label": "Código de inicio de sesión",
+      "invalid": "Este código expiró o ya se usó. Genera otro en tu otro dispositivo.",
+      "tries_one": "Demasiados intentos con un código de inicio de sesión. Inténtalo de nuevo en {{count}} minuto.",
+      "tries_many": "Demasiados intentos con un código de inicio de sesión. Inténtalo de nuevo en {{count}} minutos.",
+      "tries_other": "Demasiados intentos con un código de inicio de sesión. Inténtalo de nuevo en {{count}} minutos."
+    },
     "passwordTries_one": "Demasiados intentos de contraseña en esta cuenta. Inténtalo de nuevo en {{count}} minuto.",
     "passwordTries_many": "Demasiados intentos de contraseña en esta cuenta. Inténtalo de nuevo en {{count}} minutos.",
     "passwordTries_other": "Demasiados intentos de contraseña en esta cuenta. Inténtalo de nuevo en {{count}} minutos.",
@@ -1345,6 +1355,11 @@
       "renamed": "Pasa a ser @{{handle}}: @{{wanted}} ya existe aquí.",
       "joins": "Los agentes entran en el #{{name}} que ya existe.",
       "updates": "Cambió en la otra app desde la última importación: la versión de aquí deja lugar a la nueva.",
+      "asks": {
+        "always": "Pregunta antes de cada cambio, como allá.",
+        "never": "Nunca pregunta, como allá, donde tenía acceso total.",
+        "dropped": "Allá tenía acceso total. Aquí pregunta como el espacio de trabajo: solo quien gestiona agentes puede hacer que un agente nunca pregunte."
+      },
       "trimmed": "Recortado para que entre: {{fields}}.",
       "fields": {
         "name": "nombre",
@@ -1385,7 +1400,13 @@
         "path_other": "{{who}} mencionan {{label}} en sus instrucciones, pero eso no vino en la importación, así que los agentes no pueden abrirlo. Pon esos archivos en el Drive o quita esa ruta de las instrucciones.",
         "webhook_one": "La rutina {{label}}, de {{who}}, recibe una dirección nueva aquí: cámbiala en el sitio o la app que llamaba a la anterior.",
         "webhook_many": "La rutina {{label}}, de {{who}}, recibe una dirección nueva aquí: cámbiala en el sitio o la app que llamaba a la anterior.",
-        "webhook_other": "La rutina {{label}}, de {{who}}, recibe una dirección nueva aquí: cámbiala en el sitio o la app que llamaba a la anterior."
+        "webhook_other": "La rutina {{label}}, de {{who}}, recibe una dirección nueva aquí: cámbiala en el sitio o la app que llamaba a la anterior.",
+        "computer_one": "{{who}} usa el servidor MCP {{label}} en su computadora. Agrégalo en la computadora del agente aquí y deja que el agente lo use.",
+        "computer_many": "{{who}} usan el servidor MCP {{label}} en sus computadoras. Agrégalo en las computadoras de los agentes aquí y deja que lo usen.",
+        "computer_other": "{{who}} usan el servidor MCP {{label}} en sus computadoras. Agrégalo en las computadoras de los agentes aquí y deja que lo usen.",
+        "computerFolder_one": "{{who}} trabajaba en la carpeta {{label}}. Para volver a trabajar ahí, dale al agente acceso a ella en su computadora.",
+        "computerFolder_many": "{{who}} trabajaban en la carpeta {{label}}. Para volver a trabajar ahí, dales a los agentes acceso a ella en sus computadoras.",
+        "computerFolder_other": "{{who}} trabajaban en la carpeta {{label}}. Para volver a trabajar ahí, dales a los agentes acceso a ella en sus computadoras."
       },
       "say": {
         "intro": "Este es el workflow “{{title}}”, traído de {{app}}.",
@@ -1508,7 +1529,8 @@
         "model": "Elegir un modelo",
         "file": "Abrir el Drive",
         "path": "Abrir el Drive",
-        "webhook": "Abrir las rutinas"
+        "webhook": "Abrir las rutinas",
+        "computer": "Abrir computadoras"
       },
       "linkSkipped_one": "{{count}} archivo más allá del límite del enlace",
       "linkSkipped_many": "{{count}} archivos más allá del límite del enlace",
@@ -2508,7 +2530,6 @@
       "useCode": "Usar el código"
     },
     "openOnPhone": "Abrir en tu teléfono",
-    "openOnPhoneHint": "Inicia sesión en la app con un código QR",
     "addPassword": "Agregar una contraseña",
     "addPasswordHint": "Para iniciar sesión desde otros navegadores y dispositivos",
     "addPasswordLabel": "Nueva contraseña",
@@ -2715,8 +2736,7 @@
     "more_many": "{{count}} mensajes más",
     "more_other": "{{count}} mensajes más",
     "emptyTitle": "Todo al día",
-    "emptyText": "Los mensajes nuevos y lo que te espera aparecen aquí.",
-    "markedAll": "Todo marcado como leído"
+    "emptyText": "Los mensajes nuevos y lo que te espera aparecen aquí."
   },
   "appsDownload": {
     "computer": "Computadora",
@@ -2745,9 +2765,22 @@
     "validFor": "Válido por {{time}}",
     "private": "Quien escanee este código inicia sesión como tú.",
     "failed": "No se pudo generar el código.",
+    "tooMany_one": "Demasiados códigos de inicio de sesión en la última hora. Podrás crear otro en {{count}} minuto.",
+    "tooMany_many": "Demasiados códigos de inicio de sesión en la última hora. Podrás crear otro en {{count}} minutos.",
+    "tooMany_other": "Demasiados códigos de inicio de sesión en la última hora. Podrás crear otro en {{count}} minutos.",
     "localOnly": "Este servidor solo se abre en la computadora donde se ejecuta, así que tu teléfono no llega a él.",
     "localOnlyHow": "En la app de agentes.chat de esa computadora, activa Accede desde tu teléfono y tu equipo en Configuración › Servidor en esta {{device}}. Luego vuelve aquí.",
-    "localOnlyHere": "Activa Accede desde tu teléfono y tu equipo. Luego vuelve aquí."
+    "localOnlyHere": "Activa Accede desde tu teléfono y tu equipo. Luego vuelve aquí.",
+    "title": "Abrir en otro dispositivo",
+    "rowHint": "Inicia sesión en tu teléfono o en otra computadora",
+    "tabPhone": "Teléfono",
+    "tabComputer": "Computadora",
+    "localOnlyComputer": "Este servidor solo se abre en la computadora donde se ejecuta, así que ninguna otra computadora llega a él.",
+    "stepOpen": "En la otra computadora, abre <b>{{server}}</b>.",
+    "stepCode": "Elige {{ask}} y escribe este código. O copia el enlace y ábrelo allí.",
+    "stepLink": "Copia el enlace y ábrelo allí.",
+    "privateComputer": "Quien tenga este código o enlace entra con tu cuenta. Funciona una sola vez.",
+    "passwordNudge": "Para entrar allí más tarde con tu correo, <a>agrega una contraseña</a>."
   },
   "surface": {
     "link": {
@@ -5075,7 +5108,6 @@
     "by": "{{person}} · {{time}}",
     "remove": "Quitar",
     "removeLabel": "Quitar {{name}}",
-    "removed": "{{name}} se quitó de la computadora.",
     "removeFailed": "No se pudo quitar. ¿La computadora está encendida?"
   },
   "vault": {
@@ -5899,6 +5931,7 @@
       "computer_one": "{{names}} está sin conexión y hay agentes esperando.",
       "computer_many": "{{names}} están sin conexión y hay agentes esperando.",
       "computer_other": "{{names}} están sin conexión y hay agentes esperando.",
+      "ownSignIn": "{{cli}} en {{computer}}",
       "act": {
         "sign_in": "Iniciar sesión de nuevo",
         "reconnect": "Reconectar",
@@ -5978,6 +6011,11 @@
         "draft": "guardar un borrador"
       },
       "resolved": "{{name}} recibió tu respuesta y volvió al trabajo"
+    },
+    "newSignIn": {
+      "line": "Nuevo inicio de sesión en tu cuenta: {{device}}",
+      "lineBare": "Tu cuenta inició sesión en otro dispositivo",
+      "app": "app de agentes"
     },
     "what": {
       "mention": "<b>{{name}}</b> te mencionó",
@@ -7146,11 +7184,30 @@
       "ownMcp": {
         "title": "Usar tus servidores MCP",
         "hint": "Claude Code también carga los servidores MCP que agregaste en {{machine}} con alcance de usuario (`claude mcp add --scope user`) y tu configuración de usuario allí, y lo que permiten se ejecuta sin preguntar en el chat. Quien pueda hablar con {{name}} también puede usarlos.",
+        "hintPick": "Claude Code en {{machine}} carga los servidores activados aquí, de entre los añadidos allí con alcance de usuario (`claude mcp add --scope user`). Cada una de sus herramientas pide en el chat como dicen las aprobaciones del agente, y Aprobar siempre guarda una herramienta. Quien puede hablar con {{name}} puede usarlos.",
         "blocked": {
           "brain": "Solo funciona cuando el agente usa Claude Code.",
           "system": "En {{machine}} cada agente trabaja como su propio usuario, así que no puede leer los tuyos.",
-          "sign_in": "Solo funciona con el inicio de sesión propio de Claude Code en {{machine}}, no con una cuenta guardada.",
+          "sign_in": "Con una cuenta guardada, actualiza antes el programa de agentes.chat en {{machine}}.",
           "runner": "Actualiza el programa de agentes.chat en {{machine}} para usarlo."
+        },
+        "empty": "Todavía no hay servidores MCP en {{machine}}. Añade uno allí con `claude mcp add --scope user`.",
+        "onlyPairer": "Solo quien conectó {{machine}} activa un servidor o una clave. Tú puedes desactivarlos.",
+        "plan": "Piensa con {{label}}, el plan de {{owner}}: lo que leen estos servidores va a esa cuenta.",
+        "planOwnerless": "Piensa con {{label}}: lo que leen estos servidores va a esa cuenta.",
+        "kind": {
+          "stdio": "Programa en el ordenador",
+          "http": "Dirección en la red",
+          "sse": "Dirección en la red"
+        },
+        "needs": "Espera {{names}}",
+        "keys": {
+          "title": "Claves del Vault",
+          "hint": "Solo este servidor MCP las recibe, en su propio entorno: nunca Claude Code, un archivo ni un comando. Donde los agentes no trabajan como usuarios propios, un comando decidido del agente aún puede leer el entorno de otro proceso, así que allí da claves solo a agentes de confianza.",
+          "add": "Añadir clave",
+          "remove": "Quitar {{name}}",
+          "vaultOff": "Para darle una clave del Vault, activa Ver el Vault en las herramientas del agente.",
+          "none": "Todavía no hay ninguna clave del Vault compartida con {{name}}."
         }
       }
     },
@@ -7232,7 +7289,6 @@
     "help": "Lo que las personas pidieron que todos los agentes guarden, con quién lo dijo y cuándo. Todos los agentes lo leen en todo su trabajo.",
     "empty": "Nada todavía. Cuando alguien pida a todos los agentes que recuerden algo, aparecerá aquí.",
     "remove": "Quitar",
-    "removed": "Quitada de la memoria del equipo",
     "make": "Pasar al equipo",
     "made": "Ahora todos los agentes la guardan"
   },
@@ -10935,7 +10991,6 @@
       "back": "Volver a #{{channel}}",
       "more": "Más acciones del hilo",
       "rename": "Renombrar",
-      "renamed": "Hilo renombrado: {{title}}",
       "titleLabel": "Título del hilo",
       "seeInChannel": "Ver en #{{channel}}",
       "composer": "Responder en el hilo",
@@ -11273,8 +11328,6 @@
     "recurring": "Evento recurrente",
     "edit": "Editar",
     "delete": "Eliminar",
-    "deleted": "Evento eliminado.",
-    "moved": "Evento movido.",
     "saved": "Evento guardado.",
     "grid": "Cuadrícula del calendario",
     "location": "Lugar",
@@ -11976,7 +12029,6 @@
       "disconnect": "Desconectar",
       "renameTitle": "Cambiar el nombre de {{label}}",
       "nameLabel": "Nombre",
-      "renamed": "Ahora se llama {{label}}.",
       "disconnectTitle": "¿Desconectar {{label}}?",
       "disconnectAgent": "{{agent}} deja de pensar con él. {{computer}} cierra la sesión y borra lo que guardó.",
       "disconnectAgents_one": "{{agents}} deja de pensar con él. {{computer}} cierra la sesión y borra lo que guardó.",
@@ -12646,8 +12698,6 @@
     "zoomOut": "Alejar",
     "other": "Otra imagen",
     "remove": "Quitar foto",
-    "saved": "Foto actualizada.",
-    "removed": "Foto quitada.",
     "notImage": "Elige una imagen (JPG, PNG o WebP).",
     "tooBig": "La imagen pesa más de 8 MB."
   },
@@ -12665,7 +12715,6 @@
     "small": "En tamaños pequeños, el chat muestra solo la cara.",
     "photoAsk": "¿Prefieres una foto?",
     "photoUpload": "Subir foto",
-    "saved": "Avatar actualizado.",
     "failed": "No se pudo guardar el avatar. Inténtalo de nuevo.",
     "showAll": "Mostrar todas las opciones",
     "showFewer": "Mostrar menos opciones",
@@ -12844,9 +12893,7 @@
     "change": "Cambiar logo",
     "title": "Logo del espacio de trabajo",
     "help": "Arrastra para encuadrarlo. Lo que se ve es el cuadrado. Un PNG con fondo transparente queda mejor.",
-    "remove": "Quitar logo",
-    "saved": "Logo actualizado.",
-    "removed": "Logo quitado."
+    "remove": "Quitar logo"
   },
   "orgAccent": {
     "label": "Color de acento",
@@ -13746,6 +13793,7 @@
     "asksMore_other": "y {{count}} más",
     "asksLegend": "pide aprobación",
     "customText": "Concedido herramienta por herramienta. Elige un nivel para simplificarlo.",
+    "lockedShell": "Desactivado: piensa en su computadora, pero actúa solo con las herramientas de agentes.chat, sin terminal ni archivos.",
     "noTools": "Todavía no hay herramientas.",
     "toolsMore_one": "{{tools}} y {{count}} más",
     "toolsMore_many": "{{tools}} y {{count}} más",
@@ -14406,6 +14454,7 @@
     "misconfigured": "La app de GitHub tiene la clave secreta equivocada en el servidor, así que la instalación no puede terminar. Quien administra el servidor tiene que cambiar la clave en la configuración de la app.",
     "connectAccount": "Conectar una cuenta de GitHub",
     "ownerHint": "El dueño de este servidor puede crear la app de GitHub aquí en Conectores.",
+    "polled": "GitHub no puede enviar sus eventos a este servidor, así que los agentes revisan GitHub cada minuto, en los repositorios en los que trabajaron. Las menciones a la app en otros repositorios no llegan.",
     "viaApp": "Mediante la app agentes.chat en {{accounts}}",
     "disconnectApp": "La app agentes.chat también se desinstala de {{accounts}} en GitHub.",
     "disconnectKeepsApp": "Los agentes siguen en GitHub mediante la app agentes.chat en {{accounts}}.",
@@ -15072,7 +15121,6 @@
     "rename": "Cambiar nombre",
     "renameTitle": "Cambiar nombre de {{name}}",
     "renameHelp": "Así es como las personas y los agentes distinguen esta cuenta.",
-    "renamed": "Ahora se llama {{name}}.",
     "outcome": {
       "reconnected": "{{name}} se volvió a conectar.",
       "sameAccount": "{{name}} ya estaba conectado. Para agregar otra cuenta, elige una distinta en la pantalla de {{service}}.",
@@ -17390,6 +17438,8 @@
       "targetPaused": "Esa computadora está en pausa. Elige otra.",
       "pausePast": "Elige una hora en el futuro.",
       "notOwner": "Solo quien conectó este ordenador activa sus herramientas. Pídeselo.",
+      "ownMcpUnknown": "Ese servidor MCP ya no está en el ordenador. Recarga la página para ver los que tiene ahora.",
+      "ownMcpVaultKey": "Esa clave del Vault ya no está compartida con este agente. Compártela en Ajustes, Vault, y vuelve a elegirla.",
       "askSelf": "Es tu ordenador: actívalo con el botón.",
       "adminAskSelf": "Puedes hacerlo aquí tú mismo.",
       "proxyInvalid": "Usa una dirección de proxy como socks5://usuario:contraseña@host:1080 o http://host:3128.",
@@ -17674,7 +17724,6 @@
     "actions": "Acciones de {{name}}",
     "rename": "Cambiar nombre",
     "renameTitle": "Cambiar nombre de la computadora",
-    "renamed": "Ahora se llama {{name}}.",
     "remove": "Quitar",
     "removeTitle": "¿Quitar “{{name}}”?",
     "removeText": "La computadora se desconecta de inmediato y pierde el acceso. Los agentes que la usan necesitarán otra computadora.",
@@ -17916,7 +17965,6 @@
     "rename": "Cambiar nombre",
     "renameName": "Cambiar el nombre de {{name}}",
     "renameTitle": "Cambiar el nombre del dispositivo",
-    "renamed": "Ahora se llama {{name}}.",
     "name": "Nombre",
     "nameHelp": "Así lo ven las personas y los agentes.",
     "remove": "Quitar",
@@ -23701,8 +23749,7 @@
         "presentFrom": "Presentar desde aquí",
         "moveUp": "Subir",
         "moveDown": "Bajar",
-        "delete": "Eliminar diapositiva",
-        "deleted": "Diapositiva eliminada"
+        "delete": "Eliminar diapositiva"
       },
       "stage": {
         "role": "diapositiva",

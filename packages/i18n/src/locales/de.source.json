@@ -1454,6 +1454,27 @@
   "auth.tooManyTries": {
     "value": "Too many tries. Wait a few minutes and try again."
   },
+  "auth.code.ask": {
+    "value": "Have a code?"
+  },
+  "auth.code.title": {
+    "value": "Type the code"
+  },
+  "auth.code.lead": {
+    "value": "On a device where you're signed in, open Your account › Open on another device › Computer."
+  },
+  "auth.code.label": {
+    "value": "Sign-in code"
+  },
+  "auth.code.invalid": {
+    "value": "This code expired or was already used. Make a new one on your other device."
+  },
+  "auth.code.tries": {
+    "value": {
+      "one": "Too many tries of a sign-in code. Try again in {{count}} minute.",
+      "other": "Too many tries of a sign-in code. Try again in {{count}} minutes."
+    }
+  },
   "auth.passwordTries": {
     "value": {
       "one": "Too many password tries on this account. Try again in {{count}} minute.",
@@ -3192,6 +3213,15 @@
   "onboarding.import.updates": {
     "value": "Changed in the other app since the last import: the version here makes way for the new one."
   },
+  "onboarding.import.asks.always": {
+    "value": "Asks before every change, as it did there."
+  },
+  "onboarding.import.asks.never": {
+    "value": "Never asks, as it ran with full access there."
+  },
+  "onboarding.import.asks.dropped": {
+    "value": "Ran with full access there. Here it asks as the workspace does: only someone who manages agents can make it never ask."
+  },
   "onboarding.import.trimmed": {
     "value": "Cut to fit: {{fields}}."
   },
@@ -3283,6 +3313,18 @@
     "value": {
       "one": "The routine {{label}}, of {{who}}, gets a new address here: change it in the site or app that called the old one.",
       "other": "The routine {{label}}, of {{who}}, gets a new address here: change it in the site or app that called the old one."
+    }
+  },
+  "onboarding.import.need.computer": {
+    "value": {
+      "one": "{{who}} uses the MCP server {{label}} on its computer. Add it on the agent's computer here, then let the agent use it.",
+      "other": "{{who}} use the MCP server {{label}} on their computers. Add it on the agents' computers here, then let them use it."
+    }
+  },
+  "onboarding.import.need.computerFolder": {
+    "value": {
+      "one": "{{who}} worked in the folder {{label}}. To work there again, give the agent access to it on its computer.",
+      "other": "{{who}} worked in the folder {{label}}. To work there again, give the agents access to it on their computers."
     }
   },
   "onboarding.import.say.intro": {
@@ -3578,6 +3620,9 @@
   },
   "onboarding.import.needDo.webhook": {
     "value": "Open routines"
+  },
+  "onboarding.import.needDo.computer": {
+    "value": "Open computers"
   },
   "onboarding.import.linkSkipped": {
     "value": {
@@ -5998,9 +6043,6 @@
   "shell.openOnPhone": {
     "value": "Open on your phone"
   },
-  "shell.openOnPhoneHint": {
-    "value": "Sign in to the app with a QR code"
-  },
   "shell.addPassword": {
     "value": "Add a password"
   },
@@ -6538,9 +6580,6 @@
   "unreads.emptyText": {
     "value": "New messages and what waits for you show up here."
   },
-  "unreads.markedAll": {
-    "value": "Everything marked as read"
-  },
   "appsDownload.computer": {
     "value": "Computer"
   },
@@ -6604,6 +6643,12 @@
   "openOnPhone.failed": {
     "value": "Couldn't make the code."
   },
+  "openOnPhone.tooMany": {
+    "value": {
+      "one": "Too many sign-in codes in the last hour. You can make a new one in {{count}} minute.",
+      "other": "Too many sign-in codes in the last hour. You can make a new one in {{count}} minutes."
+    }
+  },
   "openOnPhone.localOnly": {
     "value": "This server only opens on the computer it runs on, so your phone can't reach it."
   },
@@ -6612,6 +6657,36 @@
   },
   "openOnPhone.localOnlyHere": {
     "value": "Turn on Reach it from your phone and teammates. Then come back here."
+  },
+  "openOnPhone.title": {
+    "value": "Open on another device"
+  },
+  "openOnPhone.rowHint": {
+    "value": "Sign in on your phone or another computer"
+  },
+  "openOnPhone.tabPhone": {
+    "value": "Phone"
+  },
+  "openOnPhone.tabComputer": {
+    "value": "Computer"
+  },
+  "openOnPhone.localOnlyComputer": {
+    "value": "This server only opens on the computer it runs on, so no other computer can reach it."
+  },
+  "openOnPhone.stepOpen": {
+    "value": "On the other computer, open <b>{{server}}</b>."
+  },
+  "openOnPhone.stepCode": {
+    "value": "Choose {{ask}} and type this code. Or copy the link and open it there."
+  },
+  "openOnPhone.stepLink": {
+    "value": "Copy the link and open it there."
+  },
+  "openOnPhone.privateComputer": {
+    "value": "Whoever has this code or link signs in as you. It works once."
+  },
+  "openOnPhone.passwordNudge": {
+    "value": "To sign in there later with your email, <a>add a password</a>."
   },
   "surface.link.consent": {
     "value": "{{assistant}} by agentes.chat may message you on {{surface}} about your workspaces, and call you only when something is urgent and you allow it. Write stop to turn this off."
@@ -12054,9 +12129,6 @@
   "agentSecrets.removeLabel": {
     "value": "Remove {{name}}"
   },
-  "agentSecrets.removed": {
-    "value": "{{name}} removed from the computer."
-  },
   "agentSecrets.removeFailed": {
     "value": "Couldn't remove it. Is the computer on?"
   },
@@ -13956,6 +14028,9 @@
       "other": "{{names}} are offline with agents waiting."
     }
   },
+  "notifications.teamWatch.ownSignIn": {
+    "value": "{{cli}} on {{computer}}"
+  },
   "notifications.teamWatch.act.sign_in": {
     "value": "Sign in again"
   },
@@ -14144,6 +14219,15 @@
   },
   "notifications.wait.resolved": {
     "value": "{{name}} got your answer and is back at work"
+  },
+  "notifications.newSignIn.line": {
+    "value": "New sign-in to your account: {{device}}"
+  },
+  "notifications.newSignIn.lineBare": {
+    "value": "Your account signed in on another device"
+  },
+  "notifications.newSignIn.app": {
+    "value": "agentes app"
   },
   "notifications.what.mention": {
     "value": "<b>{{name}}</b> mentioned you"
@@ -17080,6 +17164,9 @@
   "agentPage.computer.ownMcp.hint": {
     "value": "Claude Code also loads the MCP servers you added on {{machine}} with user scope (`claude mcp add --scope user`) and your user settings there, and what they allow runs without asking in the chat. Anyone who can talk to {{name}} can use them."
   },
+  "agentPage.computer.ownMcp.hintPick": {
+    "value": "Claude Code on {{machine}} loads the servers turned on here, from those added there with user scope (`claude mcp add --scope user`). Each of their tools asks in the chat as the agent's approvals say, and Always approve keeps one tool. Anyone who can talk to {{name}} can use them."
+  },
   "agentPage.computer.ownMcp.blocked.brain": {
     "value": "Works only when the agent uses Claude Code."
   },
@@ -17087,10 +17174,52 @@
     "value": "Each agent works as its own user on {{machine}}, so it can't read yours."
   },
   "agentPage.computer.ownMcp.blocked.sign_in": {
-    "value": "Works only with Claude Code's own sign-in on {{machine}}, not a saved account."
+    "value": "With a saved account, update the agentes.chat program on {{machine}} first."
   },
   "agentPage.computer.ownMcp.blocked.runner": {
     "value": "Update the agentes.chat program on {{machine}} to use it."
+  },
+  "agentPage.computer.ownMcp.empty": {
+    "value": "No MCP servers on {{machine}} yet. Add one there with `claude mcp add --scope user`."
+  },
+  "agentPage.computer.ownMcp.onlyPairer": {
+    "value": "Only whoever connected {{machine}} turns a server or a key on. You can turn them off."
+  },
+  "agentPage.computer.ownMcp.plan": {
+    "value": "Thinks with {{label}}, {{owner}}'s plan: what these servers read goes to that account."
+  },
+  "agentPage.computer.ownMcp.planOwnerless": {
+    "value": "Thinks with {{label}}: what these servers read goes to that account."
+  },
+  "agentPage.computer.ownMcp.kind.stdio": {
+    "value": "Program on the computer"
+  },
+  "agentPage.computer.ownMcp.kind.http": {
+    "value": "Address on the network"
+  },
+  "agentPage.computer.ownMcp.kind.sse": {
+    "value": "Address on the network"
+  },
+  "agentPage.computer.ownMcp.needs": {
+    "value": "Waits for {{names}}"
+  },
+  "agentPage.computer.ownMcp.keys.title": {
+    "value": "Vault keys"
+  },
+  "agentPage.computer.ownMcp.keys.hint": {
+    "value": "Only this MCP server gets them, in its own environment: never Claude Code, a file or a command. Where agents don't work as their own users, a determined command of the agent can still read another process's environment, so give keys there only to agents you trust."
+  },
+  "agentPage.computer.ownMcp.keys.add": {
+    "value": "Add a key"
+  },
+  "agentPage.computer.ownMcp.keys.remove": {
+    "value": "Remove {{name}}"
+  },
+  "agentPage.computer.ownMcp.keys.vaultOff": {
+    "value": "To give it a Vault key, turn on See the Vault in the agent's tools."
+  },
+  "agentPage.computer.ownMcp.keys.none": {
+    "value": "No Vault key is shared with {{name}} yet."
   },
   "agentPage.settings.sections": {
     "value": "Settings sections"
@@ -17274,9 +17403,6 @@
   },
   "teamMemory.remove": {
     "value": "Remove"
-  },
-  "teamMemory.removed": {
-    "value": "Removed from team memory"
   },
   "teamMemory.make": {
     "value": "Make it the team's"
@@ -25691,9 +25817,6 @@
   "threads.view.rename": {
     "value": "Rename"
   },
-  "threads.view.renamed": {
-    "value": "Thread renamed: {{title}}"
-  },
   "threads.view.titleLabel": {
     "value": "Thread title"
   },
@@ -26482,12 +26605,6 @@
   },
   "calendar.delete": {
     "value": "Delete"
-  },
-  "calendar.deleted": {
-    "value": "Event deleted."
-  },
-  "calendar.moved": {
-    "value": "Event moved."
   },
   "calendar.saved": {
     "value": "Event saved."
@@ -28169,9 +28286,6 @@
   "aiAccounts.page.nameLabel": {
     "value": "Name"
   },
-  "aiAccounts.page.renamed": {
-    "value": "Now called {{label}}."
-  },
   "aiAccounts.page.disconnectTitle": {
     "value": "Disconnect {{label}}?"
   },
@@ -29783,12 +29897,6 @@
   "photo.remove": {
     "value": "Remove photo"
   },
-  "photo.saved": {
-    "value": "Photo updated."
-  },
-  "photo.removed": {
-    "value": "Photo removed."
-  },
   "photo.notImage": {
     "value": "Choose an image (JPG, PNG or WebP)."
   },
@@ -29827,9 +29935,6 @@
   },
   "portrait.photoUpload": {
     "value": "Upload photo"
-  },
-  "portrait.saved": {
-    "value": "Avatar updated."
   },
   "portrait.failed": {
     "value": "The avatar couldn't be saved. Try again."
@@ -30265,12 +30370,6 @@
   },
   "orgLogo.remove": {
     "value": "Remove logo"
-  },
-  "orgLogo.saved": {
-    "value": "Logo updated."
-  },
-  "orgLogo.removed": {
-    "value": "Logo removed."
   },
   "orgAccent.label": {
     "value": "Accent color"
@@ -32483,6 +32582,9 @@
   "access.customText": {
     "value": "Granted tool by tool. Pick a level to simplify it."
   },
+  "access.lockedShell": {
+    "value": "Off: it thinks on its computer but acts only through agentes.chat tools, with no shell or files."
+  },
   "access.noTools": {
     "value": "No tools yet."
   },
@@ -34139,6 +34241,9 @@
   "githubApp.ownerHint": {
     "value": "This server's owner can create its GitHub app here in Connectors."
   },
+  "githubApp.polled": {
+    "value": "GitHub can't send its events to this server, so agents check GitHub every minute instead, on the repositories they worked on. Mentions of the app on other repositories aren't heard."
+  },
   "githubApp.viaApp": {
     "value": "Through the agentes.chat app on {{accounts}}"
   },
@@ -35417,9 +35522,6 @@
   },
   "connectors.renameHelp": {
     "value": "This is how people and agents tell this account apart."
-  },
-  "connectors.renamed": {
-    "value": "Now called {{name}}."
   },
   "connectors.outcome.reconnected": {
     "value": "{{name}} reconnected."
@@ -41439,6 +41541,12 @@
   "errors.machine.notOwner": {
     "value": "Only whoever connected this computer turns its tools on. Ask them."
   },
+  "errors.machine.ownMcpUnknown": {
+    "value": "That MCP server is no longer on the computer. Reload the page to see the ones it has now."
+  },
+  "errors.machine.ownMcpVaultKey": {
+    "value": "That Vault key isn't shared with this agent anymore. Share it in Settings, Vault, then pick it again."
+  },
   "errors.machine.askSelf": {
     "value": "It's your computer: turn it on with the button."
   },
@@ -42141,9 +42249,6 @@
   "machines.renameTitle": {
     "value": "Rename computer"
   },
-  "machines.renamed": {
-    "value": "It's now called {{name}}."
-  },
   "machines.remove": {
     "value": "Remove"
   },
@@ -42724,9 +42829,6 @@
   },
   "devices.renameTitle": {
     "value": "Rename the device"
-  },
-  "devices.renamed": {
-    "value": "Renamed to {{name}}."
   },
   "devices.name": {
     "value": "Name"
@@ -56256,9 +56358,6 @@
   },
   "live.slides.rail.delete": {
     "value": "Delete slide"
-  },
-  "live.slides.rail.deleted": {
-    "value": "Slide deleted"
   },
   "live.slides.stage.role": {
     "value": "slide"

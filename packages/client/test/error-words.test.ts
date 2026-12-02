@@ -409,8 +409,12 @@ test("a provider refused this server's own OAuth app: what's wrong and who fixes
  * hit goes in `KNOWN` instead.
  */
 const PLAIN_LINE = new Set([
-  // "Usar seus servidores MCP": the switch can't be turned on while its line says why.
+  // "Usar seus servidores MCP": the switch can't be turned on while its line says why; a key, a server or a computer
+  // that isn't there to pick, or the Vault off, the rows don't offer.
   "machine.own_mcp_blocked",
+  "machine.own_mcp_invalid",
+  "machine.own_mcp_no_computer",
+  "machine.own_mcp_vault_off",
   // A proxy card saved twice (ADR 0262): once saved, the card shows it and has no Save left.
   "proxy.card_saved",
   // Integration apps (ADR 0251): refusals of the app's own public API and `/mcp`, read by a program, never by the
@@ -689,6 +693,15 @@ describe("a message past the length limit", () => {
     expect(sendFailureText(t.t, undefined)).toBe("Não enviada. Algo deu errado.");
     expect(sendNeedsEdit(kept)).toBe(true);
     expect(sendNeedsEdit(undefined)).toBe(false);
+  });
+
+  test("a voice take past today's limit says so on its row, never a plain 'too many tries'", () => {
+    const t = i18next.createInstance();
+    void t.init({ lng: "pt-BR", resources, initAsync: false, interpolation: { escapeValue: false } });
+    for (const code of ["voice_limit", "voice.limit"])
+      expect(sendFailureText(t.t, sendFailureOf(new ApiError(429, code, "Too many voice messages")), "pt-BR")).toBe(
+        `Não enviada. ${ptBR.voice.limit}`,
+      );
   });
 
   test("a message shows whole up to a height, then clipped well short of it", () => {

@@ -945,6 +945,29 @@ describe("Done, take it to your phone", () => {
     }
   });
 
+  test("an owner with no password is offered one, in the window where they are signed in", () =>
+    firstRun(
+      "first",
+      async (screen) => {
+        const { el, press, step, host } = screen;
+        await toSetup(screen);
+        await until(() => step() === "done");
+        await until(() => el.textContent?.includes("Add a password to sign in from your phone and other computers."));
+        await press("Add a password");
+        await until(() => host.sitePaths.includes("/?open=password"));
+      },
+      {
+        here: { pace: 10 },
+        host: (host) => {
+          const fetch = host.siteFetch;
+          host.siteFetch = (server, method, path, body) =>
+            path === "/api/app/me"
+              ? Promise.resolve({ status: 200, body: JSON.stringify({ user: { hasPassword: false } }) })
+              : fetch(server, method, path, body);
+        },
+      },
+    ));
+
   test("a code that didn't load says so, and tries again", () =>
     firstRun(
       "first",

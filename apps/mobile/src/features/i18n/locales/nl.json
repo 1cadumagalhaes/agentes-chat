@@ -1210,6 +1210,13 @@
     "accountNoWorkspace": "Nog geen werkruimte",
     "teamServerLeadShort": "Wat je team in de browser opent.",
     "teamServerQuestion": "Wat is het adres van je team?",
+    "computerSignIn": {
+      "title": "Inloggen op een computer",
+      "stepOpen": "Open op de computer {{server}}.",
+      "stepCode": "Kies {{ask}} op de inlogpagina en typ deze code.",
+      "stepLink": "Stuur jezelf deze link en open hem op de computer.",
+      "share": "Link delen"
+    },
     "account": {
       "title": "Account",
       "save": "OK",
@@ -1218,8 +1225,6 @@
       "fromCamera": "Foto maken",
       "removePhoto": "Foto verwijderen",
       "noCamera": "Geen toegang tot de camera",
-      "photoSaved": "Foto opgeslagen",
-      "photoRemoved": "Foto verwijderd",
       "photoFailed": "De foto kon niet worden geüpload",
       "photoTooBig": "Die foto is te groot. Probeer een andere.",
       "name": "Naam",
@@ -2021,7 +2026,6 @@
       "shareNote": "Een telefoon delen deelt nooit {{host}}.",
       "showHow": "Laat zien hoe",
       "name": "Naam",
-      "renamed": "Hernoemd naar {{name}}",
       "stop": "{{name}} stoppen",
       "stopTitle": "{{name}} op {{device}} stoppen?",
       "stopText": "Wat erop draait, stopt nu. Je kunt het later opnieuw vragen.",

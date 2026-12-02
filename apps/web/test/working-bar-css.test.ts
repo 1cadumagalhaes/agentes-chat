@@ -149,4 +149,9 @@ test("what ships draws the working row's rings with transforms only, still with 
   expect(last(name, "white-space")).toBe("nowrap");
   // What it did so far wraps: never cut.
   expect(last(".working-tail__trail>li", "overflow-wrap")).toBe("anywhere");
+  // Where the words may wrap, " está digitando…" and " · " keep their leading space: a flex box under `normal` drops
+  // it and the verb runs into the name.
+  expect(
+    last(".working-tail__words:not(:has(.ac-typing__step)) :is(.ac-typing__and,.ac-typing__people)", "white-space"),
+  ).toBe("pre-wrap");
 });
