@@ -22,6 +22,7 @@ import {
   LOCKED_BRAIN_PROTOCOL,
   MACHINE_PROTOCOL_VERSION,
   type MachineRequest,
+  type PlanUsage,
   parseBrainEvent,
   parseExecutors,
   parseRunnerFrame,
@@ -67,6 +68,7 @@ import { claudeAuth } from "../../runner/executors";
 import { handleRequest } from "../../runner/handlers";
 import { chatToolsBreach, delegatedToolsBreach, type IpcReply, McpBridge, McpToolCache } from "../../runner/mcp";
 import { agentWorkspace } from "../../runner/paths";
+import { withRateLimit } from "../../runner/plan-usage";
 import { claudeSessionFile } from "../../runner/tasks";
 import { errorCode, removeDirs, tempDir, waitFor } from "./helpers";
 
@@ -477,6 +479,32 @@ test("parser: today's limit wordings are plan limits, the server's throttle is n
   const throttle = end("API Error: Server is temporarily limiting requests (not your usage limit) · Rate limited");
   expect(throttle.final).toMatchObject({ code: "claude_failed" });
   expect(throttle.rateLimit).toBeUndefined();
+});
+
+test("parser: a turn the plan let through ends a refusal known only from its words; one with its own event adds nothing", () => {
+  const p = new ClaudeStreamParser();
+  const ok = line({ type: "result", subtype: "success", is_error: false, result: "Done." });
+  const now = Date.parse("2026-11-02T18:00:00Z");
+  const limited: PlanUsage = {
+    windows: [{ kind: "five_hour", usedPercent: 60, resetsAt: "2026-11-02T20:00:00Z", at: "2026-11-02T17:00:00Z" }],
+    limited: true,
+    source: "turn",
+    at: "2026-11-02T17:30:00Z",
+  };
+  // A coding plan's endpoint sends no rate_limit_event: the turn's end says the plan let it through.
+  p.beginTurn();
+  const through = p.push(ok);
+  expect(through.final).toMatchObject({ type: "done" });
+  expect(through.rateLimit).toEqual({ status: "allowed" });
+  const cleared = withRateLimit(limited, through.rateLimit, now);
+  expect(cleared?.windows).toEqual(limited.windows);
+  expect(cleared?.limited).toBeUndefined();
+  // Nothing stored at the limit: nothing new.
+  expect(withRateLimit(undefined, through.rateLimit, now)).toBeNull();
+  // A turn whose own event told the usage already says nothing more at its end.
+  p.beginTurn();
+  p.push(line({ type: "rate_limit_event", rate_limit_info: { status: "allowed", rateLimitType: "five_hour" } }));
+  expect(p.push(ok).rateLimit).toBeUndefined();
 });
 
 test("parser: OpenCode Go's 429 after Claude Code's retries is a plan limit that keeps the provider's words", () => {

@@ -395,7 +395,10 @@ export interface ParsedBrainLine {
   task?: ParsedTask;
   /** `system` `init`: a turn starts. */
   turnStart?: boolean;
-  /** A `rate_limit_event`'s `rate_limit_info` (plan usage, protocol 19), whatever its status. */
+  /**
+   * A `rate_limit_event`'s `rate_limit_info` (plan usage, protocol 19), whatever its status; on a turn's end with none,
+   * what the end said of the plan (refused by its words, or let through).
+   */
   rateLimit?: Record<string, unknown>;
   /** Tool results went back to the model (a tool boundary: queued messages and task notices are read there). */
   boundary?: boolean;
@@ -539,6 +542,8 @@ export class ClaudeStreamParser {
   private limited = false;
   /** A `rate_limit_event` said `rejected`: the plan itself refused, whatever the result's text. */
   private rejected = false;
+  /** A `rate_limit_event` came this turn, whatever its status: it told the stored usage already. */
+  private rateLimitSeen = false;
   private limitSent = false;
   /** The turn used a tool (ours or Claude Code's own): a cut now loses work the API couldn't see. */
   private worked = false;
@@ -575,6 +580,7 @@ export class ClaudeStreamParser {
     this.turnModel = undefined;
     this.limited = false;
     this.rejected = false;
+    this.rateLimitSeen = false;
     this.limitSent = false;
     this.worked = false;
     this.resetsAt = undefined;
@@ -744,6 +750,7 @@ export class ClaudeStreamParser {
       }
       case "rate_limit_event": {
         const info = isObj(ev.rate_limit_info) ? ev.rate_limit_info : {};
+        this.rateLimitSeen = true;
         if (info.status !== "rejected") return { events: [], rateLimit: info };
         this.limited = true;
         this.rejected = true;
@@ -939,6 +946,10 @@ export class ClaudeStreamParser {
         text: text.slice(0, BRAIN_LIMITS.doneText),
         ...(session ? { session: { id: session } } : {}),
       },
+      // The plan let this turn through: a refusal the stored usage knew only from its words is over. An endpoint that
+      // never sends a `rate_limit_event` (a coding plan's) would otherwise read as at its limit until a probe, and
+      // forever where no usage can be read (MiniMax). With no refusal stored this changes nothing (`withRateLimit`).
+      ...(this.rateLimitSeen ? {} : { rateLimit: { status: "allowed" } }),
     };
   }
 }
