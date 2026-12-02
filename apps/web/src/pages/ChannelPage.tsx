@@ -2394,6 +2394,17 @@ function ChannelView({
     !chrome?.locked &&
     channel.can?.post !== false;
   const fileDrop = useFileDrop(addFiles, canAttach);
+  // The composer's "+": its tip names what its menu holds here ("Anexar, emoji, agente ou comando").
+  const addTip = useMemo(() => {
+    const words = [
+      canAttach && t("composer.add.tipAttach"),
+      t("composer.add.tipEmoji"),
+      t("composer.add.tipAgent"),
+      commands.length > 0 && t("composer.add.tipCommand"),
+    ].filter((w): w is string => Boolean(w));
+    const list = new Intl.ListFormat(i18n.language, { type: "disjunction" }).format(words);
+    return list.charAt(0).toLocaleUpperCase(i18n.language) + list.slice(1);
+  }, [canAttach, commands.length, t, i18n.language]);
   const column = useRef<HTMLDivElement>(null);
   const addFilesNow = useRef(addFiles);
   addFilesNow.current = addFiles;
@@ -3358,6 +3369,15 @@ function ChannelView({
                                 sendLabel={t("channel.send")}
                                 sendText={t("channel.send")}
                                 attachLabel={t("channel.attach")}
+                                add={{
+                                  button: t("composer.add.button"),
+                                  tip: addTip,
+                                  attachText: t("composer.add.attachText"),
+                                  emojiText: t("composer.add.emojiText"),
+                                  mention: t("composer.add.mention"),
+                                  mentionText: t("composer.add.mentionText"),
+                                  commandsText: t("composer.add.commandsText"),
+                                }}
                                 pills={composerPills}
                                 links={{
                                   listLabel: t("wiki.editor.suggest"),

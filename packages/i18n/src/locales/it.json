@@ -12342,6 +12342,18 @@
     "pcText": "esegui sul PC di {{name}}",
     "pcText_female": "esegui sul PC di {{name}}",
     "pcInsert": "esegui questo sul tuo PC: ",
+    "add": {
+      "button": "Aggiungi",
+      "tipAttach": "allega",
+      "tipEmoji": "emoji",
+      "tipAgent": "agente",
+      "tipCommand": "comando",
+      "attachText": "Dal computer, o trascinalo qui",
+      "emojiText": "Oppure scrivi : e il nome",
+      "mention": "Chiama un agente",
+      "mentionText": "Oppure scrivi @ e il nome",
+      "commandsText": "Oppure scrivi / all'inizio"
+    },
     "format": {
       "toolbar": "Formattazione",
       "bold": "Grassetto",

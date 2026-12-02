@@ -11921,6 +11921,18 @@
     "pcText": "uitvoeren op de pc van {{name}}",
     "pcText_female": "uitvoeren op de pc van {{name}}",
     "pcInsert": "voer dit uit op je pc:",
+    "add": {
+      "button": "Toevoegen",
+      "tipAttach": "bijvoegen",
+      "tipEmoji": "emoji",
+      "tipAgent": "agent",
+      "tipCommand": "opdracht",
+      "attachText": "Van je computer, of sleep het hierheen",
+      "emojiText": "Of typ : en de naam",
+      "mention": "Een agent roepen",
+      "mentionText": "Of typ @ en de naam",
+      "commandsText": "Of typ / aan het begin"
+    },
     "format": {
       "toolbar": "Opmaak",
       "bold": "Vet",

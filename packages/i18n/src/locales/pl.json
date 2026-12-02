@@ -12748,6 +12748,18 @@
     "pc": "/pc",
     "pcText": "uruchom na PC agenta {{name}}",
     "pcInsert": "uruchom to na swoim PC: ",
+    "add": {
+      "button": "Dodaj",
+      "tipAttach": "załącz",
+      "tipEmoji": "emoji",
+      "tipAgent": "agent",
+      "tipCommand": "polecenie",
+      "attachText": "Z komputera albo przeciągnij tutaj",
+      "emojiText": "Albo wpisz : i nazwę",
+      "mention": "Zawołaj agenta",
+      "mentionText": "Albo wpisz @ i nazwę",
+      "commandsText": "Albo wpisz / na początku"
+    },
     "format": {
       "toolbar": "Formatowanie",
       "bold": "Pogrubienie",

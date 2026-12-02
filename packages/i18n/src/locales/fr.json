@@ -12317,6 +12317,18 @@
     "pcText": "exécuter sur le PC de {{name}}",
     "pcText_female": "exécuter sur le PC de {{name}}",
     "pcInsert": "exécutez ceci sur votre PC : ",
+    "add": {
+      "button": "Ajouter",
+      "tipAttach": "joindre",
+      "tipEmoji": "emoji",
+      "tipAgent": "agent",
+      "tipCommand": "commande",
+      "attachText": "Depuis votre ordinateur, ou glissez-le ici",
+      "emojiText": "Ou tapez : et le nom",
+      "mention": "Appeler un agent",
+      "mentionText": "Ou tapez @ et le nom",
+      "commandsText": "Ou tapez / au début"
+    },
     "format": {
       "toolbar": "Mise en forme",
       "bold": "Gras",

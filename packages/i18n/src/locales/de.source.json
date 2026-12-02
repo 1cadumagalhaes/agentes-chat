@@ -28773,6 +28773,36 @@
   "composer.pcInsert": {
     "value": "run this on your PC: "
   },
+  "composer.add.button": {
+    "value": "Add"
+  },
+  "composer.add.tipAttach": {
+    "value": "attach"
+  },
+  "composer.add.tipEmoji": {
+    "value": "emoji"
+  },
+  "composer.add.tipAgent": {
+    "value": "agent"
+  },
+  "composer.add.tipCommand": {
+    "value": "command"
+  },
+  "composer.add.attachText": {
+    "value": "From your computer, or drag it here"
+  },
+  "composer.add.emojiText": {
+    "value": "Or type : and the name"
+  },
+  "composer.add.mention": {
+    "value": "Call an agent"
+  },
+  "composer.add.mentionText": {
+    "value": "Or type @ and the name"
+  },
+  "composer.add.commandsText": {
+    "value": "Or type / at the start"
+  },
   "composer.format.toolbar": {
     "value": "Formatting"
   },

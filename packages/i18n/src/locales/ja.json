@@ -11357,6 +11357,18 @@
     "pc": "/pc",
     "pcText": "{{name}}のPCで実行",
     "pcInsert": "これをあなたのPCで実行して:",
+    "add": {
+      "button": "追加",
+      "tipAttach": "添付",
+      "tipEmoji": "絵文字",
+      "tipAgent": "エージェント",
+      "tipCommand": "コマンド",
+      "attachText": "パソコンから選ぶか、ここにドラッグ",
+      "emojiText": "または : と名前を入力",
+      "mention": "エージェントを呼ぶ",
+      "mentionText": "または @ と名前を入力",
+      "commandsText": "または先頭に / を入力"
+    },
     "format": {
       "toolbar": "書式",
       "bold": "太字",

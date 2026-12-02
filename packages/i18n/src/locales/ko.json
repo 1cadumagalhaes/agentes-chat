@@ -11351,6 +11351,18 @@
     "pc": "/pc",
     "pcText": "{{name}}의 PC에서 실행",
     "pcInsert": "PC에서 실행: ",
+    "add": {
+      "button": "추가",
+      "tipAttach": "첨부",
+      "tipEmoji": "이모지",
+      "tipAgent": "에이전트",
+      "tipCommand": "명령",
+      "attachText": "컴퓨터에서 고르거나 여기로 끌어오기",
+      "emojiText": "또는 : 와 이름 입력",
+      "mention": "에이전트 부르기",
+      "mentionText": "또는 @ 와 이름 입력",
+      "commandsText": "또는 맨 앞에 / 입력"
+    },
     "format": {
       "toolbar": "서식",
       "bold": "굵게",

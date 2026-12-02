@@ -12523,6 +12523,20 @@ export const en = {
     pc: "/pc",
     pcText: "run on {{name}}'s PC",
     pcInsert: "run this on your PC: ",
+    /** The round "+" at the start of the message box and its menu (each item's name comes from elsewhere). */
+    add: {
+      button: "Add",
+      /** Its tip, a list of these words ("Attach, emoji, agent, or command"). */
+      tipAttach: "attach",
+      tipEmoji: "emoji",
+      tipAgent: "agent",
+      tipCommand: "command",
+      attachText: "From your computer, or drag it here",
+      emojiText: "Or type : and the name",
+      mention: "Call an agent",
+      mentionText: "Or type @ and the name",
+      commandsText: "Or type / at the start",
+    },
     format: {
       toolbar: "Formatting",
       bold: "Bold",

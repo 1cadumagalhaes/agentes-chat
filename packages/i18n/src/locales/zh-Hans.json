@@ -11429,6 +11429,18 @@
     "pcText": "在 {{name}} 的电脑上运行",
     "pcText_female": "在 {{name}} 的电脑上运行",
     "pcInsert": "在你的电脑上运行：",
+    "add": {
+      "button": "添加",
+      "tipAttach": "附件",
+      "tipEmoji": "表情",
+      "tipAgent": "智能体",
+      "tipCommand": "命令",
+      "attachText": "从电脑选择，或拖到这里",
+      "emojiText": "或输入 : 和名称",
+      "mention": "呼叫智能体",
+      "mentionText": "或输入 @ 和名称",
+      "commandsText": "或在开头输入 /"
+    },
     "format": {
       "toolbar": "格式",
       "bold": "粗体",

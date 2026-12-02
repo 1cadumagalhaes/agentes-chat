@@ -12240,6 +12240,18 @@
     "pcText": "ejecutar en la PC de {{name}}",
     "pcText_female": "ejecutar en la PC de {{name}}",
     "pcInsert": "ejecuta esto en tu PC: ",
+    "add": {
+      "button": "Añadir",
+      "tipAttach": "adjuntar",
+      "tipEmoji": "emoji",
+      "tipAgent": "agente",
+      "tipCommand": "comando",
+      "attachText": "Desde tu ordenador, o arrástralo aquí",
+      "emojiText": "O escribe : y el nombre",
+      "mention": "Llamar a un agente",
+      "mentionText": "O escribe @ y el nombre",
+      "commandsText": "O escribe / al principio"
+    },
     "format": {
       "toolbar": "Formato",
       "bold": "Negrita",

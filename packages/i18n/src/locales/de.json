@@ -11853,6 +11853,18 @@
     "pc": "/pc",
     "pcText": "auf dem PC von {{name}} ausführen",
     "pcInsert": "führ das auf deinem PC aus: ",
+    "add": {
+      "button": "Hinzufügen",
+      "tipAttach": "anhängen",
+      "tipEmoji": "Emoji",
+      "tipAgent": "Agent",
+      "tipCommand": "Befehl",
+      "attachText": "Vom Computer oder hierher ziehen",
+      "emojiText": "Oder tippe : und den Namen",
+      "mention": "Einen Agenten rufen",
+      "mentionText": "Oder tippe @ und den Namen",
+      "commandsText": "Oder tippe / am Anfang"
+    },
     "format": {
       "toolbar": "Formatierung",
       "bold": "Fett",

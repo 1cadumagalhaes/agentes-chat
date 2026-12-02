@@ -11415,6 +11415,18 @@
     "pcText": "jalankan di PC {{name}}",
     "pcText_female": "jalankan di PC {{name}}",
     "pcInsert": "jalankan ini di PC-mu: ",
+    "add": {
+      "button": "Tambah",
+      "tipAttach": "lampirkan",
+      "tipEmoji": "emoji",
+      "tipAgent": "agen",
+      "tipCommand": "perintah",
+      "attachText": "Dari komputer, atau seret ke sini",
+      "emojiText": "Atau ketik : dan namanya",
+      "mention": "Panggil agen",
+      "mentionText": "Atau ketik @ dan namanya",
+      "commandsText": "Atau ketik / di awal"
+    },
     "format": {
       "toolbar": "Format",
       "bold": "Tebal",
