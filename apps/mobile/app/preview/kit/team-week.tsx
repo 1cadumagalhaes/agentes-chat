@@ -36,12 +36,13 @@ import { PreviewOrg } from "@/providers/org";
 import { useTheme } from "@/ui/theme";
 
 /**
- * How long each part of the card stays in view: the pictures' script waits 1.5 s after a step, then takes one, and on
- * the CI's Simulator finding the step and taking the picture took long enough that 3 s steps lost one of the two.
+ * How long each part of the card stays in view: the pictures' script waits 1.5 s after a step, then takes one. On the
+ * CI's Simulator it began reading the steps 9 to 20 s after the app started, and steps of 3 or 6 s from 2 or 4 s lost
+ * one part of the card, or both: each step starts and lasts past that.
  */
-const STEP_MS = 6000;
-/** When the walk starts: past the first launch's own work, so the script is reading the steps before the first. */
-const TOUR_FROM_MS = 4000;
+const STEP_MS = 12_000;
+/** When the walk starts: past the launch and the script's own start, so it reads the first step while it shows. */
+const TOUR_FROM_MS = 25_000;
 /** The conversation's own room under its last row (`ChatScreen`'s `LIST_END_AIR`). */
 const END_AIR = 22;
 
