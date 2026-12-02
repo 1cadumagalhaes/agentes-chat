@@ -7,8 +7,11 @@ import { stage } from "@/features/preview/stage";
 import { useTour } from "@/features/preview/tour";
 import { PreviewOrg } from "@/providers/org";
 
-/** How long each step stays in view: the pictures' script waits 1.5 s after a step, then takes one. */
-const STEP_MS = 3000;
+/**
+ * How long each step stays in view: the pictures' script waits 1.5 s after a step, then takes one, and the next step
+ * must come after that picture (3 s apart, it missed some).
+ */
+const STEP_MS = 5000;
 
 /**
  * Where the walk takes the page, in points from rest: the photo and the name going under the bar, the workspace's
