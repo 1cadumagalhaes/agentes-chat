@@ -22,6 +22,15 @@ import { ThemeColorsOverride, useTheme } from "./theme";
 const AUTO: SheetDetent[] = ["auto"];
 
 /**
+ * The edges of the list a sheet scrolls (TrueSheet's scrollable, iOS 26 on) left as UIKit has them, the system's
+ * scroll edge effect: TrueSheet hides both on the list it is handed and never gives them back. React Native keeps a
+ * list that leaves the screen to mount it again elsewhere, so after a sheet was closed the next screen to mount a list
+ * could take the sheet's, its top edge still hidden: iOS then drew nothing under that screen's bar (You, an agent's
+ * page), and the page passed sharp under the clear bar and the status bar.
+ */
+export const SHEET_LIST_EDGES = { topScrollEdgeEffect: "automatic", bottomScrollEdgeEffect: "automatic" } as const;
+
+/**
  * Android's sheet is Material 3's modal bottom sheet: its top corners 28 (SheetBottomTokens' CornerExtraLargeTop), the
  * screen behind it dimmed to black at 32% (ScrimTokens), raised 1 (Level1), and its drag handle 32 × 4 with 22 above
  * and below it (SheetDefaults' DragHandleVerticalPadding), so what the sheet holds starts under that band. iOS keeps
@@ -110,9 +119,9 @@ export function Sheet({ open, onClose, children, onGone, header, detents }: Shee
 /**
  * The look every sheet of the app shares, the ones a screen opens and the ones that are routes: the system's grabber
  * (named for screen readers) and corners, on the sheet's own solid gray (`sheetColors`), never see-through: iOS 26
- * would draw Liquid Glass without a color, and a pinned bar on the sheet's gray read as a band over the glass. On
- * Android, Material 3's (`ANDROID_SHEET`): the handle in the muted ink, exactly that color rather than the library's
- * black or white at 40%.
+ * would draw Liquid Glass without a color, and a pinned bar on the sheet's gray read as a band over the glass; the list
+ * it scrolls keeps UIKit's own edges (`SHEET_LIST_EDGES`). On Android, Material 3's (`ANDROID_SHEET`): the handle in
+ * the muted ink, exactly that color rather than the library's black or white at 40%.
  */
 function useSheetLook() {
   const { colors, scheme } = useTheme();
@@ -136,7 +145,7 @@ function useSheetLook() {
               adaptive: false,
             },
           }
-        : {}),
+        : { scrollableOptions: SHEET_LIST_EDGES }),
     }),
     [inside, t],
   );
