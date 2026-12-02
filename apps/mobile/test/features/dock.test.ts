@@ -54,11 +54,90 @@ const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** The values a file imports by name from a module (its types left out), under their own names. */
 const valuesFrom = (text: string, module: string) =>
-  [...text.matchAll(new RegExp(`import \\{([^}]*)\\} from "${literal(module)}";`, "g"))]
+  [...text.matchAll(new RegExp(`import (?:\\w+, )?\\{([^}]*)\\} from "${literal(module)}";`, "g"))]
     .flatMap((m) => (m[1] ?? "").split(","))
     .map((s) => s.trim())
     .filter((s) => s !== "" && !s.startsWith("type "))
     .map((s) => s.split(" as ")[0]?.trim());
+
+/** The modules a file imports a value from by name, each with the names it takes there (as `valuesFrom` reads them). */
+const importsOf = (text: string) =>
+  [...new Set([...text.matchAll(/import (?:\w+, )?\{[^}]*\} from "([^"]+)";/g)].map((m) => m[1] ?? ""))].map(
+    (module) => ({ module, names: valuesFrom(text, module) }),
+  );
+
+/** A JSX element's opening tag: its name, its props at the tag's own level, and the spreads on it whole. */
+interface OpeningTag {
+  name: string;
+  props: string;
+  spreads: string[];
+}
+
+/**
+ * The opening tags in a file (`<Name …>`), read by braces, so neither an arrow's `>` in a prop nor an element passed as
+ * one ends a tag: a value in braces is cut to `{}` (an element in it is a tag of its own), a comment is left out.
+ */
+function openingTags(text: string): OpeningTag[] {
+  return [...text.matchAll(/<([A-Z][\w.]*)(?=[\s/>])/g)].map((m) => {
+    let props = "";
+    const spreads: string[] = [];
+    let depth = 0;
+    let from = 0;
+    for (let i = (m.index ?? 0) + m[0].length; i < text.length; i++) {
+      const c = text[i];
+      if (depth > 0) {
+        if (c === "{") depth += 1;
+        else if (c === "}") depth -= 1;
+        if (depth === 0) {
+          const value = text.slice(from, i).trim();
+          if (value.startsWith("...")) spreads.push(value);
+          props += "{}";
+        }
+        continue;
+      }
+      if (c === ">") break;
+      if (c === "{") {
+        depth = 1;
+        from = i + 1;
+      } else if (c === '"' || c === "'") {
+        const end = text.indexOf(c, i + 1);
+        if (end < 0) break;
+        props += text.slice(i, end + 1);
+        i = end;
+      } else if (text.startsWith("//", i)) {
+        const end = text.indexOf("\n", i);
+        if (end < 0) break;
+        i = end - 1;
+      } else if (text.startsWith("/*", i)) {
+        const end = text.indexOf("*/", i + 2);
+        if (end < 0) break;
+        props += " ";
+        i = end + 1;
+      } else props += c;
+    }
+    return { name: m[1] ?? "", props, spreads };
+  });
+}
+
+/** Whether an element is given `onRefresh`: as a prop, or in an object spread on it. */
+const takesRefresh = ({ props, spreads }: OpeningTag) =>
+  /(?:^|\s)onRefresh\s*=/.test(props) || spreads.some((s) => /(?<![\w$.])onRefresh\s*[:,}]/.test(s));
+
+/**
+ * Whether a file reaches React Native's own RefreshControl past a named import: on a namespace import of React Native
+ * (`RN.RefreshControl`), or through `require("react-native")`.
+ */
+function reachesSystemRefresh(text: string): boolean {
+  const required = String.raw`require\(\s*["']react-native["']\s*\)`;
+  const whole = [
+    required,
+    ...[...text.matchAll(/import \* as (\w+) from ["']react-native["']/g)].map((m) => String.raw`\b${m[1]}\b`),
+    ...[...text.matchAll(new RegExp(String.raw`\b(\w+)\s*=\s*${required}`, "g"))].map((m) => String.raw`\b${m[1]}\b`),
+  ];
+  return whole.some((rn) =>
+    new RegExp(String.raw`${rn}\s*\.\s*RefreshControl\b|\{[^}]*\bRefreshControl\b[^}]*\}\s*=\s*${rn}`).test(text),
+  );
+}
 
 /** What the router was asked to do, in order. */
 function recorder() {
@@ -464,13 +543,55 @@ describe("the app's screens twice: under the sheets, and inside a section sheet"
     expect(lists).toContain("src/features/connectors/ConnectorsScreen.tsx");
     expect(lists).toContain("src/features/drive/DriveScreen.tsx");
     expect(lists.length).toBeGreaterThan(30);
-    expect(SOURCES.filter((file) => valuesFrom(read(file), "react-native").includes("RefreshControl"))).toEqual([
-      "src/ui/RefreshControl.tsx",
-    ]);
     for (const file of lists.filter((f) => f !== "src/ui/RefreshControl.tsx")) {
       const kit = file.startsWith("src/ui/") ? "./RefreshControl" : "@/ui";
       expect({ file, ours: valuesFrom(read(file), kit).includes("RefreshControl") }).toEqual({ file, ours: true });
     }
+    // A refresh control is imported from the kit alone: React Native's own only into the kit's, and none from another
+    // library (the gesture library's RefreshControl and LegacyRefreshControl wrap React Native's).
+    const kitModules = ["@/ui", "@/ui/RefreshControl", "./RefreshControl"];
+    const controls = SOURCES.flatMap((file) =>
+      importsOf(read(file))
+        .filter(({ module, names }) => !kitModules.includes(module) && names.some((n) => n?.endsWith("RefreshControl")))
+        .map(({ module }) => `${file} from ${module}`),
+    );
+    expect(controls).toEqual(["src/ui/RefreshControl.tsx from react-native"]);
+    // Nor is React Native's own reached past a named import: on a namespace import of it, or through `require`.
+    expect(SOURCES.filter((file) => reachesSystemRefresh(read(file)))).toEqual([]);
+    expect(reachesSystemRefresh('import * as RN from "react-native";\nconst pull = <RN.RefreshControl />;')).toBe(true);
+    expect(reachesSystemRefresh('const { RefreshControl } = require("react-native");')).toBe(true);
+    // Nor does a list make React Native's own from `onRefresh`: a FlatList, SectionList or LegendList given it puts one
+    // on its scroll view (unless it is passed a `refreshControl`). Only the kit's control is given `onRefresh`, and the
+    // pages that hand it on to it (`SettingsPage`, the You pages' `Page`); a list takes `refreshControl` with the kit's.
+    const given = SOURCES.flatMap((file) =>
+      openingTags(read(file))
+        .filter(takesRefresh)
+        .map((tag) => `${file}: ${tag.name}`),
+    );
+    expect(given.filter((tag) => !/: (?:RefreshControl|SettingsPage|Page)$/.test(tag))).toEqual([]);
+    expect(given).toContain("src/ui/LargeTitleScreen.tsx: RefreshControl");
+    expect(given).toContain("src/features/members/MembersPage.tsx: Page");
+    expect(given).toContain("src/features/settings/AuditScreen.tsx: SettingsPage");
+    expect(read("src/features/settings/parts.tsx")).toContain(
+      "return onRefresh ? <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} /> : undefined;",
+    );
+    expect(read("src/features/me/parts.tsx")).toContain(
+      "? { refreshControl: <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} /> }",
+    );
+    // How a tag is read: an arrow's `>`, a comment, an element passed as a prop and a spread neither end nor hide one.
+    const sample = [
+      "<FlatList renderItem={({ item }) => <Row item={item} />} // the list's rows",
+      "  onRefresh={read} refreshing={busy} />",
+      "<FlatList refreshControl={<RefreshControl refreshing={busy} onRefresh={read} />} />",
+      "<Animated.FlatList {...(more ? { onRefresh: read, refreshing: busy } : {})} />",
+    ].join("\n");
+    expect(openingTags(sample).map((tag) => `${tag.name} ${takesRefresh(tag)}`)).toEqual([
+      "FlatList true",
+      "Row false",
+      "FlatList false",
+      "RefreshControl true",
+      "Animated.FlatList true",
+    ]);
   });
 
   test("the system's sheet takes that drag from the list itself: TrueSheet is pointed at no scroll view there", () => {
