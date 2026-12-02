@@ -3,7 +3,7 @@ import { activityVerb } from "@agenteschat/client/lib/activity";
 import { capitalize } from "@agenteschat/client/lib/format";
 import { type ComponentProps, memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { markChatOpening, PERF_BENCH } from "@/lib/perf-bench";
 import { Icon, type IconName } from "@/ui";
 import { AgentFace, Face } from "../../shared/Face";
@@ -112,6 +112,9 @@ export const DmPill = memo(function DmPill({
   const line = useDmStatusLine(says ? { type: withType, id: withId } : null, doing, agentId ? roleLine : undefined);
   const isFar = useValueOf(far);
   const busy = Boolean(doing);
+  // The presence badge's ring is what the face stands on: the pill's glass on iOS, the bar itself on Android (its
+  // opaque band, in the bars' tone).
+  const ring = Platform.OS === "android" ? c.chrome : c.glassSolid;
   const lead = useMemo(
     () =>
       agentId ? (
@@ -121,13 +124,13 @@ export const DmPill = memo(function DmPill({
           framed={false}
           mode={busy ? "run" : "idle"}
           presence
-          ring={c.glassSolid}
+          ring={ring}
           live={inView}
         />
       ) : (
-        <Face who={{ type: withType, id: withId }} size={32} live={false} presence ring={c.glassSolid} />
+        <Face who={{ type: withType, id: withId }} size={32} live={false} presence ring={ring} />
       ),
-    [agentId, busy, c.glassSolid, inView, withType, withId],
+    [agentId, busy, ring, inView, withType, withId],
   );
   return (
     <HeaderPill

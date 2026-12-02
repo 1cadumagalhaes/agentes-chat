@@ -30,3 +30,18 @@ test("the top is solid through the bar and fades only under it", () => {
   expect(wall).toContain('const BAND_ALPHA = ["rgba(0,0,0,1)", "rgba(0,0,0,1)", "rgba(0,0,0,0)"];');
   expect(wall).toContain("positions={[0, from, 1]}");
 });
+
+test("on Android the top is Material 3's opaque bar: a solid band in the bars' tone, exactly the bar's height", () => {
+  const chat = chatScreenSource();
+  expect(chat).toContain('const OPAQUE_BAR = Platform.OS === "android";');
+  expect(chat).toMatch(
+    /const barBand = OPAQUE_BAR \? \(\s*<View pointerEvents="none" style=\{\[styles\.topFade, \{ height: headerHeight, backgroundColor: c\.chrome \}\]\} \/>\s*\) : null;/,
+  );
+  // In place of both the fade and a background's band (over a background too, no 28 points of fade under it); iOS
+  // keeps them.
+  const top = chat.slice(chat.indexOf("{!hasPin ? ("), chat.indexOf("styles.topFade, { height: headerHeight + 28 }"));
+  expect(top).toMatch(/OPAQUE_BAR \? \(\s*barBand\s*\) : walled && wallSize \? \(\s*<WallpaperBand/);
+  expect(top).toContain("band={headerHeight + 28}");
+  // A pinned mission's card stands under the same band, the first thing in its box under the bar.
+  expect(chat).toMatch(/paddingTop: headerHeight \}\}>\s*\{barBand\}/);
+});

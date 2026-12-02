@@ -219,6 +219,15 @@ describe("a screen of rows", () => {
     expect(all).toContain("ListEmptyComponent={");
   });
 
+  test("Ver todos on Android, as the other pushed lists with a large title: the bars' tone once rows pass under the bar, a band behind the navigation buttons", () => {
+    const all = src("chats/ConversationListScreen.tsx");
+    // The bar takes the bars' tone as the rows scroll under it; in a pane the bar is the pane's, with nothing to tone.
+    expect(all).toContain("const onScroll = useScrolledBar(usePane() === null);");
+    expect(all).toContain("{...(onScroll ? { onScroll, scrollEventThrottle: 16 } : {})}");
+    // Three-button navigation keeps a band in the list's color over the rows: the screen's last piece, over the list.
+    expect(all).toMatch(/<\/FocusLive>\s*<NavBarScrim color=\{c\.bg\} \/>\s*<\/>/);
+  });
+
   test("a row reads nothing itself: no directory, presence or clock per row, one minute's clock for the list", () => {
     const row = src("chats/ConversationRowView.tsx");
     const item = row.slice(
