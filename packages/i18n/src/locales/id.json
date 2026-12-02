@@ -1273,6 +1273,11 @@
       "renamed": "Menjadi @{{handle}}: @{{wanted}} sudah ada di sini.",
       "joins": "Agen bergabung ke #{{name}} yang sudah ada.",
       "updates": "Berubah di aplikasi lain sejak impor terakhir: versi di sini diganti dengan yang baru.",
+      "asks": {
+        "always": "Bertanya sebelum setiap perubahan, seperti di sana.",
+        "never": "Tidak pernah bertanya, seperti di sana, tempat ia punya akses penuh.",
+        "dropped": "Di sana ia punya akses penuh. Di sini ia bertanya seperti ruang kerja: hanya orang yang mengelola agen yang bisa membuat agen tidak pernah bertanya."
+      },
       "trimmed": "Dipotong agar muat: {{fields}}.",
       "fields": {
         "name": "nama",
@@ -1299,7 +1304,9 @@
         "model_other": "{{who}} memakai {{label}}, yang tidak tersedia di sini.",
         "file_other": "{{who}} memakai {{label}}.",
         "path_other": "Instruksi {{who}} menyebut {{label}}, tetapi itu tidak ikut dalam impor, jadi agen tidak bisa membukanya. Taruh file-file itu di Drive, atau hapus path itu dari instruksi.",
-        "webhook_other": "Rutinitas {{label}} milik {{who}} mendapat alamat baru di sini: ganti di situs atau aplikasi yang memanggil alamat lama."
+        "webhook_other": "Rutinitas {{label}} milik {{who}} mendapat alamat baru di sini: ganti di situs atau aplikasi yang memanggil alamat lama.",
+        "computer_other": "{{who}} memakai server MCP {{label}} di komputernya. Tambahkan di komputer agen di sini, lalu biarkan agen memakainya.",
+        "computerFolder_other": "{{who}} bekerja di folder {{label}}. Agar bisa bekerja di sana lagi, beri agen akses ke folder itu di komputernya."
       },
       "say": {
         "intro": "Ini workflow “{{title}}”, dibawa dari {{app}}.",
@@ -1403,7 +1410,8 @@
         "model": "Pilih model",
         "file": "Buka Drive",
         "path": "Buka Drive",
-        "webhook": "Buka rutinitas"
+        "webhook": "Buka rutinitas",
+        "computer": "Buka komputer"
       },
       "linkSkipped_other": "{{count}} file melewati batas tautan",
       "linkSkippedHelp": "Tautan membaca hingga 200 file dan 8 MB. Untuk membawa sisanya, unduh foldernya lalu letakkan di sini.",

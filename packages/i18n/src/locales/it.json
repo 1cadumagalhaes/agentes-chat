@@ -1345,6 +1345,11 @@
       "renamed": "Diventa @{{handle}}: @{{wanted}} esiste già qui.",
       "joins": "Gli agenti entrano nel #{{name}} esistente.",
       "updates": "Cambiato nell'altra app dall'ultima importazione: la versione qui lascia il posto a quella nuova.",
+      "asks": {
+        "always": "Chiede prima di ogni modifica, come là.",
+        "never": "Non chiede mai, come là, dove aveva accesso completo.",
+        "dropped": "Là aveva accesso completo. Qui chiede come lo spazio di lavoro: solo chi gestisce gli agenti può fare in modo che un agente non chieda mai."
+      },
       "trimmed": "Accorciato per starci: {{fields}}.",
       "fields": {
         "name": "nome",
@@ -1385,7 +1390,13 @@
         "path_other": "{{who}} citano {{label}} nelle istruzioni, ma non è arrivato con l'importazione, quindi gli agenti non possono aprirlo. Metti quei file nel Drive o togli quel percorso dalle istruzioni.",
         "webhook_one": "La routine {{label}}, di {{who}}, riceve qui un nuovo indirizzo: cambialo nel sito o nell'app che chiamava quello vecchio.",
         "webhook_many": "La routine {{label}}, di {{who}}, riceve qui un nuovo indirizzo: cambialo nel sito o nell'app che chiamava quello vecchio.",
-        "webhook_other": "La routine {{label}}, di {{who}}, riceve qui un nuovo indirizzo: cambialo nel sito o nell'app che chiamava quello vecchio."
+        "webhook_other": "La routine {{label}}, di {{who}}, riceve qui un nuovo indirizzo: cambialo nel sito o nell'app che chiamava quello vecchio.",
+        "computer_one": "{{who}} usa il server MCP {{label}} sul suo computer. Aggiungilo qui sul computer dell'agente e lascia che l'agente lo usi.",
+        "computer_many": "{{who}} usano il server MCP {{label}} sui loro computer. Aggiungilo qui sui computer degli agenti e lascia che lo usino.",
+        "computer_other": "{{who}} usano il server MCP {{label}} sui loro computer. Aggiungilo qui sui computer degli agenti e lascia che lo usino.",
+        "computerFolder_one": "{{who}} lavorava nella cartella {{label}}. Per lavorarci di nuovo, dai all'agente l'accesso alla cartella sul suo computer.",
+        "computerFolder_many": "{{who}} lavoravano nella cartella {{label}}. Per lavorarci di nuovo, dai agli agenti l'accesso alla cartella sui loro computer.",
+        "computerFolder_other": "{{who}} lavoravano nella cartella {{label}}. Per lavorarci di nuovo, dai agli agenti l'accesso alla cartella sui loro computer."
       },
       "say": {
         "intro": "Questo è il workflow “{{title}}”, portato da {{app}}.",
@@ -1508,7 +1519,8 @@
         "model": "Scegli un modello",
         "file": "Apri il Drive",
         "path": "Apri il Drive",
-        "webhook": "Apri le routine"
+        "webhook": "Apri le routine",
+        "computer": "Apri i computer"
       },
       "linkSkipped_one": "{{count}} file oltre il limite del link",
       "linkSkipped_many": "{{count}} file oltre il limite del link",

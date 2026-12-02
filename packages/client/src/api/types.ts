@@ -6410,6 +6410,11 @@ export interface BundleAgent {
   appearance: { color?: string; eyes?: string; accessory?: string };
   /** Keys in `skills` this agent had on. */
   skills: string[];
+  /**
+   * How much it asks, from the source's approval mode, when it is made. `never` only from a team file the person
+   * exported themselves, and the server sets it only for who manages agents.
+   */
+  approvals?: "always" | "never";
 }
 
 export interface BundleSkill {
@@ -6456,9 +6461,10 @@ export interface BundleNote {
 export interface BundleTodo {
   /**
    * `webhook`: a routine that now has an address of its own here, to give the app that called the old one. `path`: a
-   * file or folder an agent's instructions point at that the import didn't bring.
+   * file or folder an agent's instructions point at that the import didn't bring. `computer`: something to set up on
+   * the agent's computer: a folder it worked in (`label` an absolute path) or a local MCP server (`label` its name).
    */
-  kind: "connection" | "app" | "secret" | "model" | "file" | "path" | "webhook";
+  kind: "connection" | "app" | "secret" | "model" | "file" | "path" | "webhook" | "computer";
   label: string;
   url?: string;
   /** Keys of the agents it matters to. */
@@ -6498,6 +6504,8 @@ export interface ImportItemResult {
   renamedTo?: string;
   /** The row created or updated (after an apply). */
   targetId?: string;
+  /** A new agent's own approvals level from the bundle; none: it follows the workspace's. */
+  approvals?: "always" | "never";
 }
 
 export interface ImportInput {

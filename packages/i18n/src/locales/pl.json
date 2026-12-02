@@ -1381,6 +1381,11 @@
       "renamed": "Zmieni się na @{{handle}}: @{{wanted}} już tu istnieje.",
       "joins": "Agenci dołączą do istniejącego kanału #{{name}}.",
       "updates": "Zmienione w drugiej aplikacji od ostatniego importu: wersja tutaj ustąpi miejsca nowej.",
+      "asks": {
+        "always": "Pyta przed każdą zmianą, tak jak tam.",
+        "never": "Nigdy nie pyta, tak jak tam, gdzie miał pełny dostęp.",
+        "dropped": "Tam miał pełny dostęp. Tutaj pyta tak jak przestrzeń robocza: tylko ktoś, kto zarządza agentami, może sprawić, że agent nigdy nie pyta."
+      },
       "trimmed": "Skrócono, żeby się zmieściło: {{fields}}.",
       "fields": {
         "name": "nazwa",
@@ -1428,7 +1433,15 @@
         "webhook_one": "Rutyna {{label}} ({{who}}) dostaje tu nowy adres: zmień go na stronie lub w aplikacji, która wywoływała stary.",
         "webhook_few": "Rutyna {{label}} ({{who}}) dostaje tu nowy adres: zmień go na stronie lub w aplikacji, która wywoływała stary.",
         "webhook_many": "Rutyna {{label}} ({{who}}) dostaje tu nowy adres: zmień go na stronie lub w aplikacji, która wywoływała stary.",
-        "webhook_other": "Rutyna {{label}} ({{who}}) dostaje tu nowy adres: zmień go na stronie lub w aplikacji, która wywoływała stary."
+        "webhook_other": "Rutyna {{label}} ({{who}}) dostaje tu nowy adres: zmień go na stronie lub w aplikacji, która wywoływała stary.",
+        "computer_one": "{{who}} używa serwera MCP {{label}} na swoim komputerze. Dodaj go tutaj na komputerze agenta, a potem pozwól agentowi go używać.",
+        "computer_few": "{{who}} używają serwera MCP {{label}} na swoich komputerach. Dodaj go tutaj na komputerach agentów, a potem pozwól im go używać.",
+        "computer_many": "{{who}} używają serwera MCP {{label}} na swoich komputerach. Dodaj go tutaj na komputerach agentów, a potem pozwól im go używać.",
+        "computer_other": "{{who}} używają serwera MCP {{label}} na swoich komputerach. Dodaj go tutaj na komputerach agentów, a potem pozwól im go używać.",
+        "computerFolder_one": "{{who}} pracował w folderze {{label}}. Aby znów tam pracować, daj agentowi dostęp do tego folderu na jego komputerze.",
+        "computerFolder_few": "{{who}} pracowali w folderze {{label}}. Aby znów tam pracować, daj agentom dostęp do tego folderu na ich komputerach.",
+        "computerFolder_many": "{{who}} pracowali w folderze {{label}}. Aby znów tam pracować, daj agentom dostęp do tego folderu na ich komputerach.",
+        "computerFolder_other": "{{who}} pracowali w folderze {{label}}. Aby znów tam pracować, daj agentom dostęp do tego folderu na ich komputerach."
       },
       "say": {
         "intro": "To jest przepływ pracy „{{title}}”, przeniesiony z {{app}}.",
@@ -1562,7 +1575,8 @@
         "model": "Wybierz model",
         "file": "Otwórz Drive",
         "path": "Otwórz Drive",
-        "webhook": "Otwórz Rutyny"
+        "webhook": "Otwórz Rutyny",
+        "computer": "Otwórz komputery"
       },
       "linkSkipped_one": "{{count}} plik ponad limit linku",
       "linkSkipped_few": "{{count}} pliki ponad limit linku",

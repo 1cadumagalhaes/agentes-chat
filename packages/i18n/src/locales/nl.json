@@ -1310,6 +1310,11 @@
       "renamed": "Wordt @{{handle}}: @{{wanted}} bestaat hier al.",
       "joins": "De agents komen in het bestaande #{{name}}.",
       "updates": "Gewijzigd in de andere app sinds de laatste import: de versie hier maakt plaats voor de nieuwe.",
+      "asks": {
+        "always": "Vraagt voor elke wijziging, zoals daar.",
+        "never": "Vraagt nooit, zoals daar, waar hij volledige toegang had.",
+        "dropped": "Had daar volledige toegang. Hier vraagt hij zoals de werkruimte: alleen wie agents beheert, kan een agent nooit laten vragen."
+      },
       "trimmed": "Ingekort om te passen: {{fields}}.",
       "fields": {
         "name": "naam",
@@ -1343,7 +1348,11 @@
         "path_one": "{{who}} verwijst in de instructies naar {{label}}, maar dat kwam niet mee met de import, dus de agent kan het niet openen. Zet die bestanden in de Drive of haal dat pad uit de instructies.",
         "path_other": "{{who}} verwijzen in hun instructies naar {{label}}, maar dat kwam niet mee met de import, dus de agents kunnen het niet openen. Zet die bestanden in de Drive of haal dat pad uit de instructies.",
         "webhook_one": "De routine {{label}} ({{who}}) krijgt hier een nieuw adres: wijzig het in de site of app die het oude aanriep.",
-        "webhook_other": "De routine {{label}} ({{who}}) krijgt hier een nieuw adres: wijzig het in de site of app die het oude aanriep."
+        "webhook_other": "De routine {{label}} ({{who}}) krijgt hier een nieuw adres: wijzig het in de site of app die het oude aanriep.",
+        "computer_one": "{{who}} gebruikt de MCP-server {{label}} op zijn computer. Voeg hem hier toe op de computer van de agent en laat de agent hem gebruiken.",
+        "computer_other": "{{who}} gebruiken de MCP-server {{label}} op hun computers. Voeg hem hier toe op de computers van de agents en laat ze hem gebruiken.",
+        "computerFolder_one": "{{who}} werkte in de map {{label}}. Om daar weer te werken, geef je de agent op zijn computer toegang tot die map.",
+        "computerFolder_other": "{{who}} werkten in de map {{label}}. Om daar weer te werken, geef je de agents op hun computers toegang tot die map."
       },
       "say": {
         "intro": "Dit is de workflow “{{title}}”, meegenomen uit {{app}}.",
@@ -1457,7 +1466,8 @@
         "model": "Kies een model",
         "file": "De Drive openen",
         "path": "De Drive openen",
-        "webhook": "Routines openen"
+        "webhook": "Routines openen",
+        "computer": "Computers openen"
       },
       "linkSkipped_one": "{{count}} bestand voorbij de limiet van de link",
       "linkSkipped_other": "{{count}} bestanden voorbij de limiet van de link",
