@@ -29,10 +29,10 @@ export default function PreviewKitEdge() {
   const lift = v === "auto" || v === "inset" ? headerHeight : 0;
   const band = insets.top + 110;
   useTour([
-    { name: `edge-${v}-rest`, ms: 3000 },
+    { name: `edge-${v}-rest`, ms: 5000 },
     {
       name: `edge-${v}-under`,
-      ms: 3000,
+      ms: 5000,
       run: () => list.current?.scrollTo({ y: band + 120 - lift, animated: false }),
     },
     { name: "done", ms: 0 },

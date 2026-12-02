@@ -51,6 +51,10 @@ on:
         description: "With `screens`: the Simulator devices, separated by commas (a name, or the start of one)"
         type: string
         default: "iPhone 18 Pro Max,iPhone 17"
+      runner:
+        description: "With `screens`: another runner to take the pictures on (macos-26: the iOS 26 Simulator)"
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -282,7 +286,7 @@ jobs:
   # device log; a picture is taken after each. The pictures are the run's artifact.
   screens:
     if: ${{ inputs.screens }}
-    runs-on: ${{ vars.CI_RUNNER_MACOS || 'xcode-27' }}
+    runs-on: ${{ inputs.runner || vars.CI_RUNNER_MACOS || 'xcode-27' }}
     timeout-minutes: 45
     permissions:
       contents: read
