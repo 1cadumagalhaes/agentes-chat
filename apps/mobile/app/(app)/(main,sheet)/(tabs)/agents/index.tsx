@@ -4,7 +4,7 @@ import { SectionRoot } from "@/features/dock/SectionBar";
 import { useTabRootShown } from "@/features/launch/tab-root";
 
 /**
- * Agentes. Drawn once shown or once the app has launched (`useTabRootShown`); on the iPhone's toolbar only once shown,
+ * Agents. Drawn once shown or once the app has launched (`useTabRootShown`); on the iPhone's toolbar only once shown,
  * the Agents sheet drawing its screen there.
  */
 export default function AgentsTab() {

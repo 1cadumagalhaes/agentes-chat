@@ -4,7 +4,7 @@ import { SectionRoot } from "@/features/dock/SectionBar";
 import { useTabRootShown } from "@/features/launch/tab-root";
 
 /**
- * Atividade (deep link `agenteschat://activity`).
+ * Inbox (deep link `agenteschat://activity`).
  * Drawn once shown or once the app has launched (`useTabRootShown`); on the iPhone's toolbar only once shown, the
  * Inbox sheet drawing its screen there.
  */
