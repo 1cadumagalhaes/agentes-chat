@@ -13573,8 +13573,7 @@
       "oauthOrKey": "Satu klik atau kunci API",
       "key": "Kunci API",
       "appPassword": "Kata sandi aplikasi",
-      "addressPassword": "Alamat dan kata sandi",
-      "composio": "Lewat Composio"
+      "addressPassword": "Alamat dan kata sandi"
     },
     "title": "Konektor",
     "add": "Tambah konektor",
@@ -13651,8 +13650,6 @@
     "otherConnect": "Hubungkan lewat alamat",
     "detail": {
       "can": "Apa yang bisa dilakukan agen",
-      "afterText": "Tidak ada agen yang memakainya sampai kamu memilih.",
-      "allText": "Setelah terhubung, semua agen bisa memakainya. Kamu bisa menyesuaikannya nanti.",
       "addAccount": "Tambah akun lain",
       "accountsText": "Tiap akun punya agen dan levelnya sendiri.",
       "reconnect": "Hubungkan ulang",
@@ -13663,8 +13660,7 @@
       "oauthOrKey": "Kamu memberi izin di halaman layanan, atau pakai kunci API",
       "key": "Butuh kunci API",
       "appPassword": "Butuh kata sandi aplikasi",
-      "addressPassword": "Butuh alamat database dan kata sandi",
-      "composio": "Lewat Composio: kamu masuk di halamannya"
+      "addressPassword": "Butuh alamat database dan kata sandi"
     },
     "can": {
       "github": {
@@ -14098,7 +14094,6 @@
     "disconnected": "{{name}} diputuskan.",
     "connectedToast": "{{name}} terhubung.",
     "composio": {
-      "via": "Lewat Composio",
       "needsReconnect": "Perlu dihubungkan ulang",
       "off_other": "{{names}} dan {{count}} layanan lain terhubung lewat Composio. Untuk mengaktifkannya, pengelola server ini mengatur `COMPOSIO_API_KEY` (lihat `SELF_HOSTING.md`).",
       "usage": "Composio: {{calls}} dari {{limit}} panggilan di {{month}}",
@@ -15257,7 +15252,7 @@
       "refused": "Server tidak menerima header ini. Periksa nilainya, atau hubungkan dengan kunci API."
     },
     "nothingYet": "Belum ada yang tersedia untuk agen sampai langkah 3.",
-    "allCanUse": "Setelah terhubung, semua agen bisa memakainya. Kamu bisa menyesuaikannya nanti.",
+    "allCanUse": "Semua agen akan bisa memakainya.",
     "replace": "Menggantikan sesi masuk saat ini. Siapa yang memakainya tetap sama.",
     "replaceUnchecked": "Masuk ke akun yang sama seperti sebelumnya. Kami tidak bisa memeriksa akun yang mana, dan siapa yang memakainya tetap sama.",
     "newAccountUnchecked": "Masuk ke akun yang belum terhubung, kami tidak bisa memeriksanya.",

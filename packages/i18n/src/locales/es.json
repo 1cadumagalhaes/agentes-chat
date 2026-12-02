@@ -14547,8 +14547,7 @@
       "oauthOrKey": "Un clic o una clave de API",
       "key": "Clave de API",
       "appPassword": "Contraseña de app",
-      "addressPassword": "Dirección y contraseña",
-      "composio": "A través de Composio"
+      "addressPassword": "Dirección y contraseña"
     },
     "title": "Conectores",
     "add": "Agregar conector",
@@ -14625,8 +14624,6 @@
     "otherConnect": "Conectar por dirección",
     "detail": {
       "can": "Lo que podrán hacer los agentes",
-      "afterText": "Ningún agente lo usa hasta que tú elijas.",
-      "allText": "Una vez conectado, todos los agentes pueden usarlo. Puedes ajustarlo después.",
       "addAccount": "Agregar otra cuenta",
       "accountsText": "Cada cuenta tiene sus propios agentes y niveles.",
       "reconnect": "Volver a conectar",
@@ -14637,8 +14634,7 @@
       "oauthOrKey": "Autorizas en la página del servicio o usas una clave de API",
       "key": "Necesita una clave de API",
       "appPassword": "Necesita una contraseña de app",
-      "addressPassword": "Necesita la dirección de la base de datos y una contraseña",
-      "composio": "A través de Composio: inicias sesión en su página"
+      "addressPassword": "Necesita la dirección de la base de datos y una contraseña"
     },
     "can": {
       "github": {
@@ -15080,7 +15076,6 @@
     "disconnected": "{{name}} desconectado.",
     "connectedToast": "{{name}} conectado.",
     "composio": {
-      "via": "A través de Composio",
       "needsReconnect": "Hay que volver a conectarlo",
       "off_one": "{{names}} y {{count}} servicio más se conectan a través de Composio. Para activarlos, quien administra este servidor configura `COMPOSIO_API_KEY` (consulta `SELF_HOSTING.md`).",
       "off_many": "{{names}} y {{count}} servicios más se conectan a través de Composio. Para activarlos, quien administra este servidor configura `COMPOSIO_API_KEY` (consulta `SELF_HOSTING.md`).",
@@ -16273,7 +16268,7 @@
       "refused": "El servidor no aceptó estos encabezados. Revisa sus valores, o conéctalo con una clave de API."
     },
     "nothingYet": "Nada queda disponible para los agentes hasta el paso 3.",
-    "allCanUse": "Una vez conectado, todos los agentes pueden usarlo. Puedes ajustarlo después.",
+    "allCanUse": "Todos los agentes podrán usarlo.",
     "replace": "Reemplaza el inicio de sesión actual. Quién lo usa sigue igual.",
     "replaceUnchecked": "Inicia sesión en la misma cuenta que antes. No podemos comprobar cuál es, y quién la usa sigue igual.",
     "newAccountUnchecked": "Inicia sesión en una cuenta que todavía no esté conectada, no podemos comprobarlo.",
