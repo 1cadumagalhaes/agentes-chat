@@ -172,7 +172,8 @@ export function ConnectorsSection({
       search: key ? { service: key } : {},
     });
   const [flow, setFlow] = useState<FlowState | null>(null);
-  const serverApp = useGitHubApp(org.id).data?.setup;
+  const githubApp = useGitHubApp(org.id).data;
+  const serverApp = githubApp?.setup;
   const createApp = useCreateServerApp();
   const [removingApp, setRemovingApp] = useState(false);
   const [removing, setRemoving] = useState<ConnectedItem | null>(null);
@@ -581,7 +582,9 @@ export function ConnectorsSection({
           ? { text: t("githubApp.server.state.invalid") }
           : events
             ? { text: t("connectors.store.appEvents") }
-            : null,
+            : !githubApp?.installations.length
+              ? { text: t("githubApp.none") }
+              : null,
       using: null,
       mayChange: true,
       lines: setup.canCreate
@@ -625,8 +628,11 @@ export function ConnectorsSection({
   const linked = [...listedMail.map(fromMail), ...dbList.map(fromDatabase), ...items.map(fromItem)];
   // Nothing connected yet shows the empty state; this server's GitHub app still lists under it.
   const noneYet = loaded && !mailAccounts.isLoading && !databases.isLoading && ownMail.length + linked.length === 0;
-  const listed = first([...(serverApp && !personal ? [fromServerApp(serverApp)] : []), ...linked]);
-  const everyLinked = [...ownMail, ...listed];
+  // Until it exists and is installed here, this server's app is a step to take, never a connection.
+  const serverAppRow = serverApp && !personal ? fromServerApp(serverApp) : null;
+  const setUp = serverAppRow && (serverApp?.state !== "ok" || !githubApp?.installations.length) ? serverAppRow : null;
+  const listed = first([...(serverAppRow && !setUp ? [serverAppRow] : []), ...linked]);
+  const everyLinked = [...ownMail, ...(setUp ? [setUp] : []), ...listed];
 
   // The store is a page of its own (Browse connectors); a service by its address connects in the dialog right here.
   const openStore = () => void navigate({ to: "/org/$orgId/connectors", params: { orgId: org.id } });
@@ -641,8 +647,8 @@ export function ConnectorsSection({
   const current = service ? (everyLinked.find((l) => l.key === service) ?? null) : null;
   const back = () => openService();
 
-  const linkedRow = (l: Linked) => (
-    <li key={l.key} className="store-item store-item--link">
+  const linkedRow = (l: Linked, step = false) => (
+    <li key={l.key} className={step ? "store-item store-item--link store-item--step" : "store-item store-item--link"}>
       <button type="button" className="store-item__open" onClick={() => openService(l.key)}>
         {l.icon}
         <span className="store-item__text">
@@ -786,7 +792,7 @@ export function ConnectorsSection({
                 <h3 id="sec-own-mail">{t("connectors.personal.mailTitle")}</h3>
               </div>
               <p className="small muted">{t("connectors.personal.mailNote")}</p>
-              <ul className="store-list">{first(ownMail).map(linkedRow)}</ul>
+              <ul className="store-list">{first(ownMail).map((l) => linkedRow(l))}</ul>
             </section>
           )}
           {!loading && personal && items.length > 0 && (
@@ -795,6 +801,14 @@ export function ConnectorsSection({
               <span>{t("connectors.personal.note")}</span>
             </p>
           )}
+          {!loading && setUp && (
+            <section className="store-sec" aria-labelledby="sec-set-up">
+              <div className="store-sec__head">
+                <h3 id="sec-set-up">{t("connectors.setUpFilter")}</h3>
+              </div>
+              <ul className="store-list">{linkedRow(setUp, true)}</ul>
+            </section>
+          )}
           {!loading && listed.length > 0 && (
             <section className="store-sec" aria-labelledby="sec-conn">
               <div className="store-sec__head">
@@ -802,7 +816,7 @@ export function ConnectorsSection({
                   {t("connectors.connectedFilter")}
                 </h3>
               </div>
-              <ul className="store-list">{listed.map(linkedRow)}</ul>
+              <ul className="store-list">{listed.map((l) => linkedRow(l))}</ul>
             </section>
           )}
           {!loading && !personal && (

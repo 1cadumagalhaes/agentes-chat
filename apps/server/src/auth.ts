@@ -1322,6 +1322,15 @@ export async function mintPhoneSignIn(auth: Auth, sessionToken: string) {
 }
 
 /**
+ * A one-time sign-in of this session for the same person's browser on the same device, with no typed code: the
+ * desktop app and the phone hand a page that needs a browser session (GitHub's manifest flow) to the system browser.
+ */
+export async function mintBrowserSignIn(auth: Auth, sessionToken: string) {
+  const { internalAdapter } = await auth.$context;
+  return mintSignIn(internalAdapter, sessionToken);
+}
+
+/**
  * A one-time sign-in for an account an approved request made (ADR 0090), traded by the page that asked through
  * `POST /api/auth/sign-in/one-time-token`, as the phone's.
  */

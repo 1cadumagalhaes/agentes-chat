@@ -13744,6 +13744,7 @@
     "noneTitle": "连接团队的应用",
     "noneTitlePersonal": "连接你的应用",
     "connectedFilter": "已连接",
+    "setUpFilter": "待设置",
     "suggested": "为 {{org}} 推荐",
     "suggestedPersonal": "为你推荐",
     "more": "更多服务",

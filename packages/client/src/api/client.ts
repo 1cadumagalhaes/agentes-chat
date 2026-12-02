@@ -1321,8 +1321,11 @@ export interface ApiClient {
     ): Promise<{ installation: GitHubAppInstallation }>;
     /** Unbinds an installation and uninstalls the app from that GitHub account; `uninstalled` false: GitHub didn't. */
     remove(orgId: string, id: string): Promise<{ uninstalled: boolean }>;
-    /** The server's owner: this server's page that sends the manifest to GitHub, to open. */
-    startManifest(returnTo: string): Promise<string>;
+    /**
+     * The server's owner: this server's page that sends the manifest to GitHub, to open. `handover`: it opens in a
+     * browser without this session (the desktop app, the phone), so it carries a one-time sign-in.
+     */
+    startManifest(returnTo: string, handover?: boolean): Promise<string>;
     /** The server's owner: removes the app made from Settings. */
     removeSettings(): Promise<GitHubAppSetup>;
     /** Repositories the organization's GitHub reaches, by account. */

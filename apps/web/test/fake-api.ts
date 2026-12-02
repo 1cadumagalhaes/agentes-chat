@@ -4235,8 +4235,8 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
           state.githubApp.installations = state.githubApp.installations.filter((i) => i.id !== installId);
         return { uninstalled: !state.githubApp?.uninstallRefused };
       },
-      startManifest: async (returnTo) => {
-        log("githubApp.startManifest", returnTo);
+      startManifest: async (returnTo, handover) => {
+        log("githubApp.startManifest", returnTo, handover);
         return "https://chat.example.com/api/app/github-app/manifest/start?state=s";
       },
       removeSettings: async () => {

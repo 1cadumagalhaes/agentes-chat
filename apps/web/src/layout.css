@@ -16324,6 +16324,37 @@ html:not([data-pointer]) .store-item__open:focus-visible {
   min-width: 104px;
   justify-content: center;
 }
+/* A step still to take reads whole, as a MediaRow: the name's capitals at the mark's top, its line under both at full
+   width and wrapping (a mark never owns a column beside squeezed words); on a phone its button goes under, full width. */
+.store-item--step .store-item__open {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: 14px;
+  row-gap: var(--space-2);
+}
+.store-item--step .store-item__text {
+  display: contents;
+}
+.store-item--step .store-item__text small {
+  white-space: normal;
+  text-wrap: pretty;
+  grid-column: 1 / -1;
+}
+@media (max-width: 560px) {
+  .store-item--step {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-bottom: 14px;
+  }
+  .store-item--step > .store-item__open {
+    flex-basis: calc(100% - 32px);
+  }
+  .store-item--step > .ac-btn {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
 .store-item--link:hover .store-item__text b {
   text-decoration: underline;
   text-underline-offset: 3px;

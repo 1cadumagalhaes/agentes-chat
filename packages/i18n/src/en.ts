@@ -15035,6 +15035,8 @@ export const en = {
     noneTitle: "Connect your team's apps",
     noneTitlePersonal: "Connect your apps",
     connectedFilter: "Connected",
+    /** The heading above what still needs a step before it works (this server's GitHub app until it's installed). */
+    setUpFilter: "To set up",
     suggested: "Suggested for {{org}}",
     suggestedPersonal: "Suggested for you",
     more: "More services",

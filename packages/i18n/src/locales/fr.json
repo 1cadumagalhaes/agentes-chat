@@ -14796,6 +14796,7 @@
     "noneTitle": "Connectez les applications de votre équipe",
     "noneTitlePersonal": "Connectez vos applications",
     "connectedFilter": "Connectés",
+    "setUpFilter": "À configurer",
     "suggested": "Suggestions pour {{org}}",
     "suggestedPersonal": "Suggestions pour vous",
     "more": "Plus de services",

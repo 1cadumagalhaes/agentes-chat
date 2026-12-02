@@ -15013,6 +15013,7 @@ export const ptBR = {
     noneTitle: "Conecte os apps do seu time",
     noneTitlePersonal: "Conecte os seus apps",
     connectedFilter: "Conectados",
+    setUpFilter: "Para configurar",
     suggested: "Sugeridos para a {{org}}",
     suggestedPersonal: "Sugeridos para você",
     more: "Mais serviços",

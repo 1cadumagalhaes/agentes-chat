@@ -3806,7 +3806,10 @@ export function useCompleteGitHubApp(orgId: string) {
 /** The server's owner starts making this server's GitHub App: the page to open, which sends the manifest to GitHub. */
 export function useStartGitHubAppManifest() {
   const api = useApi();
-  return useMutation({ mutationFn: (returnTo: string) => api.githubApp.startManifest(returnTo) });
+  return useMutation({
+    mutationFn: (input: { returnTo: string; handover?: boolean }) =>
+      api.githubApp.startManifest(input.returnTo, input.handover),
+  });
 }
 
 /** The server's owner removes the app made from Settings: every workspace's view of it changes. */

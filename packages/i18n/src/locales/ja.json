@@ -13675,6 +13675,7 @@
     "noneTitle": "チームのアプリを接続しましょう",
     "noneTitlePersonal": "アプリを接続しましょう",
     "connectedFilter": "接続済み",
+    "setUpFilter": "要設定",
     "suggested": "{{org}}へのおすすめ",
     "suggestedPersonal": "あなたへのおすすめ",
     "more": "その他のサービス",
