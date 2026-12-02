@@ -16,12 +16,14 @@ import {
   ensureRightHand,
   ensureRightHands,
   exportBundle,
+  ForbiddenError,
   freshGrantedKeys,
   grantedScopeKeys,
   grantKey,
   insertMessage,
   isAllowed,
   NOT_IN_ALL,
+  openAgentDm,
   openPersonAgentDm,
   postPersonMessage,
   RIGHT_HAND,
@@ -92,7 +94,7 @@ test("its owner follows the workspace's owner", async () => {
   expect((await rightHandOf(f.org.id))[0]?.ownerUserId).toBe(second.id);
 });
 
-test("it can't be archived, deleted or given other instructions; its name, model and budget can change", async () => {
+test("it can't be archived, deleted or given another role; its name, instructions, model and budget can change", async () => {
   f = await setup({ rightHand: true });
   const [lodi] = await rightHandOf(f.org.id);
   if (!lodi) throw new Error("no right hand");
@@ -101,9 +103,18 @@ test("it can't be archived, deleted or given other instructions; its name, model
   await expect(
     deleteAgent({ db: f.db, pubsub: f.pubsub, hub: f.machineHub }, f.owner.id, f.org.id, lodi.id),
   ).rejects.toMatchObject(permanent);
+  await expect(updateAgent(f.db, f.owner.id, f.org.id, lodi.id, { role: "someone else" })).rejects.toMatchObject(
+    permanent,
+  );
+  // Its instructions, as any agent's: whoever manages agents writes them, a member doesn't.
+  const member = await addMember(f.db, f.org.id, "member", "bia");
   await expect(
-    updateAgent(f.db, f.owner.id, f.org.id, lodi.id, { instructions: "be someone else" }),
-  ).rejects.toMatchObject(permanent);
+    updateAgent(f.db, member.id, f.org.id, lodi.id, { instructions: "Page me only for P1s." }),
+  ).rejects.toBeInstanceOf(ForbiddenError);
+  const admin = await addMember(f.db, f.org.id, "admin", "dana");
+  expect(await updateAgent(f.db, admin.id, f.org.id, lodi.id, { instructions: "Page me only for P1s." })).toMatchObject(
+    { instructions: "Page me only for P1s." },
+  );
   await expect(updateAgent(f.db, f.owner.id, f.org.id, lodi.id, { ownerUserId: null })).rejects.toMatchObject(
     permanent,
   );
@@ -370,10 +381,11 @@ test("nothing said to it is reflected into the team's memory", async () => {
   expect((await reflectThread(f.context, { orgId: f.org.id, threadRootId: root.id })).skipped).toBe("right_hand");
 });
 
-test("in its DM its run reads its own block, not an agent's instructions", async () => {
+test("in its DM its run reads its own block, then the instructions people wrote for it", async () => {
   f = await setup({ rightHand: true });
-  const [lodi] = await rightHandOf(f.org.id);
-  if (!lodi) throw new Error("no right hand");
+  const [found] = await rightHandOf(f.org.id);
+  if (!found) throw new Error("no right hand");
+  const lodi = await updateAgent(f.db, f.owner.id, f.org.id, found.id, { instructions: "Answer in two lines." });
   const dm = await openPersonAgentDm(f.db, f.org.id, f.owner.id, lodi.id);
   const trigger = await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, dm.id, {
     body: "preciso de alguém pro suporte",
@@ -383,7 +395,50 @@ test("in its DM its run reads its own block, not an agent's instructions", async
   const text = systemText((await buildRunContext(f.db, run, lodi, { maxMessages: 10 })).system);
   expect(text).toContain("this workspace's assistant: the team's right hand");
   expect(text).toContain("# Where you are\nYour private conversation with this person");
-  expect(text).not.toContain("# Your instructions");
+  // Under the product's block, as an agent's instructions are under the product's rules.
+  expect(text.indexOf("# Your instructions\nAnswer in two lines.")).toBeGreaterThan(text.indexOf("# Who you talk to"));
+});
+
+test("a run nobody typed for (another agent's message in a channel, an agents' room) still reads its block and instructions", async () => {
+  f = await setup({ rightHand: true });
+  const [found] = await rightHandOf(f.org.id);
+  if (!found) throw new Error("no right hand");
+  const lodi = await updateAgent(f.db, f.owner.id, f.org.id, found.id, { instructions: "Answer in two lines." });
+  const runIn = async (channelId: string) => {
+    const trigger = await insertMessage(f.db, {
+      orgId: f.org.id,
+      channelId,
+      author: { type: "agent", agentId: f.agent.id, runId: null, hop: 1, stretchId: null },
+      body: "@lodi the nightly build failed",
+    });
+    const [run] = await f.db
+      .insert(schema.agentRuns)
+      .values({
+        orgId: f.org.id,
+        agentId: lodi.id,
+        channelId,
+        threadRootId: trigger.id,
+        triggerMessageId: trigger.id,
+        trigger: "mention",
+        hop: 2,
+      })
+      .returning();
+    if (!run) throw new Error("no run");
+    return systemText((await buildRunContext(f.db, run, lodi, { maxMessages: 10 })).system);
+  };
+  const inChannel = await runIn(f.general.id);
+  expect(inChannel).toContain("this workspace's assistant: the team's right hand");
+  // Nobody behind it: it acts for no one, never with a stand-in's permissions or view.
+  expect(inChannel).toContain("# Who you talk to\nNo person:");
+  expect(inChannel).not.toContain("You act with their permissions");
+  expect(inChannel).toContain("# Your instructions\nAnswer in two lines.");
+  expect(inChannel).toContain("# Where you are\nA channel");
+  const room = await openAgentDm(f.db, f.org.id, f.agent.id, lodi.id);
+  const inRoom = await runIn(room.id);
+  expect(inRoom).toContain("# Your instructions\nAnswer in two lines.");
+  // No person reads an agents' room: nothing of a DM's, and its own "Where you are" says where it is.
+  expect(inRoom).not.toContain("Your private conversation with this person");
+  expect(inRoom).not.toContain("# Where you are\nA channel");
 });
 
 test("what it and the agents advise about computers follows where the server gets them", async () => {

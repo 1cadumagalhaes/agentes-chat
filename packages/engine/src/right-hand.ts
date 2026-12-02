@@ -211,10 +211,15 @@ export async function ensureRightHands(db: Database, batch = 200): Promise<numbe
 export const rightHandPermanent = (what: string) =>
   new ForbiddenError(`The team's right hand can't be ${what}`, "agent.right_hand_permanent");
 
-/** What admins may change on it (ADR 0137): its name and handle, AI and model, budget, how much it asks. Look and audience have their own calls. */
+/**
+ * What may change on it, as on any agent and by whoever may (ADR 0137, addendum of 2026-12-02): its name and handle,
+ * its instructions, AI and model, budget, how much it asks. Look and audience have their own calls. Its role, owner
+ * and built-in powers are the product's.
+ */
 export const RIGHT_HAND_EDITABLE: ReadonlySet<string> = new Set([
   "name",
   "handle",
+  "instructions",
   "model",
   "credentialId",
   "monthlyBudgetNanoUsd",
@@ -325,16 +330,6 @@ export async function soleReader(db: Executor, channelId: string, agentId?: stri
   const people = members.filter((m) => m.userId);
   const alone = people.length === 1 && (!agentId || members.every((m) => !m.agentId || m.agentId === agentId));
   return alone ? (people[0]?.userId ?? null) : null;
-}
-
-/** The one person who reads the right hand's DM where its run answers, when that run is theirs too (`rightHandPerson`). */
-export async function dmPersonBehind(
-  db: Executor,
-  agent: { builtin?: string | null },
-  run: Pick<AgentRun, "orgId" | "id" | "triggerMessageId" | "channelId">,
-): Promise<string | null> {
-  const reader = await soleReader(db, run.channelId);
-  return reader && (await rightHandPerson(db, agent, run)) === reader ? reader : null;
 }
 
 /** Whether `person` is the one person who reads `channelId` (`soleReader`). */

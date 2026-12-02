@@ -118,3 +118,15 @@ test("Connect for someone else's agent that the person manages signs a plan in f
   // `locked` (who connects it) is only for an agent that left the list: one they neither own nor manage.
   expect(sheet).toContain("agents.length > 0 || bare ? undefined : one ? noAiLockedLine(t, one.name, owner)");
 });
+
+test("Lodi's instructions are any agent's: a row on its profile for who may change them, the same field on Editar", () => {
+  const agents = (path: string) => readFileSync(join(import.meta.dir, "../../src/features/agents", path), "utf8");
+  const profile = agents("AgentProfileScreen.tsx");
+  const how = profile.indexOf('<GroupedHeader>{t("rightHand.profile.how")}</GroupedHeader>');
+  const row = profile.indexOf('label={t("agentPage.overview.does", agentGrammar(name))}');
+  expect(row).toBeGreaterThan(how);
+  expect(profile.slice(how, row)).toContain("{decides || editsAgent(agent) ? (");
+  const edit = agents("AgentEditScreen.tsx");
+  const lodi = edit.slice(edit.indexOf("{rightHand ? ("), edit.indexOf('t("rightHand.settings.lock"'));
+  expect(lodi).toContain("{instructions}");
+});

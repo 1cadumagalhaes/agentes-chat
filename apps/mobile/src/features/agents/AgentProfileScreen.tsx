@@ -978,6 +978,15 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
             <RightHandMine agent={agent} />
             <GroupedHeader>{t("rightHand.profile.how")}</GroupedHeader>
             <GroupedList>
+              {/* Its instructions, as any agent's: on "Editar", for whoever may change them. */}
+              {decides || editsAgent(agent) ? (
+                <GroupedRow
+                  icon="doc"
+                  label={t("agentPage.overview.does", agentGrammar(name))}
+                  chevron
+                  onPress={() => openAgentEdit(id)}
+                />
+              ) : null}
               <GroupedRow icon="shield" label={t("rightHand.profile.permissions")} labelLines={2} />
               <GroupedRow icon="lock" label={t("rightHand.profile.private")} labelLines={2} />
               <GroupedRow icon="hash" label={t("rightHand.profile.channels")} labelLines={2} />

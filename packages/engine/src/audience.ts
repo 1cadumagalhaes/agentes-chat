@@ -941,7 +941,7 @@ export const editorsOf = (a: Pick<Agent, "editorUserIds" | "editorRoleIds">): Ag
  * Changes who edits the agent's instructions, role, skills and routines ("Quem pode editar", ADR 0085, addendum of
  * 2026-11-17): its owner or who manages it, as who talks to it. Its owner always edits, so naming them adds nothing;
  * someone no longer in the workspace drops out, and every role must be one of the workspace's own. The team's right
- * hand is the product's (ADR 0137): nobody edits how it works. `checked`: the caller already decided who may
+ * hand has no list (ADR 0137): who manages agents edits it. `checked`: the caller already decided who may
  * (`audienceEditable`). Audited as `agent.editors_changed`.
  */
 export async function setAgentEditors(
