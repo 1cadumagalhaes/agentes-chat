@@ -106,7 +106,8 @@
     "withCount": "{{label}}, {{count}}"
   },
   "dock": {
-    "goTo": "Git"
+    "goTo": "Git",
+    "goToWaiting": "{{label}}, {{waiting}}"
   },
   "home": {
     "greeting": {

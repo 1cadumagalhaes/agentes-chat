@@ -112,7 +112,8 @@
     "withCount": "{{label}}, {{count}}"
   },
   "dock": {
-    "goTo": "Ir a"
+    "goTo": "Ir a",
+    "goToWaiting": "{{label}}, {{waiting}}"
   },
   "home": {
     "greeting": {

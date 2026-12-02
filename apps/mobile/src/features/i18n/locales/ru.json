@@ -118,7 +118,8 @@
     "withCount": "{{label}}, {{count}}"
   },
   "dock": {
-    "goTo": "Перейти"
+    "goTo": "Перейти",
+    "goToWaiting": "{{label}}, {{waiting}}"
   },
   "home": {
     "greeting": {

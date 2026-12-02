@@ -1,10 +1,11 @@
 import {
   type AnyHref,
   BASE_GROUP,
+  type Conversation,
   type MenuSection,
   type Place,
-  pathOfHref,
   placeOf,
+  routeConversation,
   sectionSheetHref,
   withPath,
 } from "./logic";
@@ -15,10 +16,13 @@ import {
  * - a section sheet is up while its stack is mounted (`holdSectionSheet`), from its first frame until the sheet has
  *   left and its route is gone, including while it slides away: until then expo-router still takes it as the screen
  *   in front, and a link without a group would land in it;
- * - the toolbar stands in the tab bar's place while a tab root carries it (`holdDocked`).
+ * - the toolbar stands in the tab bar's place while a tab root carries it (`holdDocked`);
+ * - which conversation is in front on the screens under the sheets, if one is (`noteBaseStack`).
  */
 let sheets = 0;
 let docked = 0;
+/** The conversation in front on the screens under the sheets, null when another screen is (`noteBaseStack`). */
+let under: Conversation | null = null;
 /** What waits for the sheets to be gone (`afterSheets`). */
 let waiting: (() => void)[] = [];
 /** How each sheet up closes itself, the latest last (`leaveSectionSheet`). */
@@ -70,6 +74,23 @@ export function holdDocked(): () => void {
 export const sectionSheetUp = (): boolean => sheets > 0;
 export const isDocked = (): boolean => docked > 0;
 
+/** A navigator's state, as much of it as the router reads. */
+export interface StackState {
+  index: number;
+  routes: readonly { name: string; params?: object }[];
+}
+
+/**
+ * The stack of the screens under the sheets has a new state (its `state` event, whatever changed it, a link followed
+ * from a sheet included): the conversation in front there, if one is, by its route's params (its channel, and its
+ * thread, which tells a thread from its channel), which places a conversation followed from a section sheet
+ * (`placeOf`'s `under`). Nothing known yet: none.
+ */
+export function noteBaseStack(state: StackState | undefined) {
+  const route = state?.routes[state.index];
+  under = route ? routeConversation(route) : null;
+}
+
 /**
  * `run` once no section sheet is up: now, or as the last one leaving is gone. Opening one from the screens under the
  * sheets waits for one still sliding away: pushed meanwhile, it would land in the sheet that is leaving and go with it.
@@ -79,9 +100,9 @@ export function afterSheets(run: () => void) {
   else waiting.push(run);
 }
 
-/** Where a link the app follows goes on this phone now (`placeOf` with what is up). */
+/** Where a link the app follows goes on this phone now (`placeOf` with what is up, and what is in front under it). */
 export const placeNow = (href: AnyHref): Place =>
-  placeOf(pathOfHref(href), { docked: isDocked(), sheetUp: sectionSheetUp() });
+  placeOf(href, { docked: isDocked(), sheetUp: sectionSheetUp(), under });
 
 /** How the router follows a link that opens a section's sheet. */
 export interface SheetOpen {

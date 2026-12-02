@@ -83,51 +83,6 @@ export function sectionSheetHref(name: SheetSection, base = "", query = ""): str
   return query ? `${path}?${query}` : path;
 }
 
-/**
- * The routes that open a conversation: the conversation itself, and a browser request's bare link, which finds its
- * conversation and takes its place (`handoff/[id]`). A conversation is the app's main place: it opens on the screens
- * under the sheets, where the lightbox of its pictures also presents.
- */
-const CONVERSATION = /^\/(chat|handoff)\//;
-
-/** Where a link goes from the screen it is followed on (`placeOf`). */
-export type Place =
-  /** Where expo-router puts it: in the copy it is followed from. */
-  | { kind: "as-is" }
-  /** On the screens under the sheets (`path`, with the `(main)` group): the section sheet closes as it opens there. */
-  | { kind: "base"; path: string }
-  /** A tab's root: the section sheet closes, then the link is followed from the screens under it. */
-  | { kind: "leave"; path: string }
-  /** A section's sheet, in place of its hidden tab. */
-  | { kind: "sheet"; section: MenuSection };
-
-/** `path` named with the screens under the sheets' group. */
-const inBase = (path: string) => (path === "/" ? `/${BASE_GROUP}` : `/${BASE_GROUP}${path}`);
-
-/**
- * Where the app's link to `path` (no query) goes on this phone, in place of where expo-router alone would put it:
- * - docked (the toolbar stands in the tab bar's place), a section's tab root opens that section's sheet: its tab is
- *   hidden there;
- * - while a section sheet is up, a conversation opens on the screens under it, named with their group (without it,
- *   it would land in the sheet's copy), the sheet closing as it opens;
- * - while a section sheet is up, a tab's root (Chats, Search, a section's when not docked) leaves it: the sheet
- *   closes, and the link is followed from the screens under it once it is gone. Followed from the sheet, expo-router
- *   would resolve the screens under it with a navigation that pushes the tabs again over a screen pushed on them;
- * - everything else as it is: inside a sheet it stays there, the routes of the sheet's copy ranked first.
- * A path that names a group already goes where it says.
- */
-export function placeOf(path: string, at: { docked: boolean; sheetUp: boolean }): Place {
-  if (path.startsWith("/(")) return { kind: "as-is" };
-  if (at.docked) {
-    const section = MENU_SECTIONS.find((s) => DOCK_HREF[s] === path);
-    if (section) return { kind: "sheet", section };
-  }
-  if (!at.sheetUp) return { kind: "as-is" };
-  if (CONVERSATION.test(path)) return { kind: "base", path: inBase(path) };
-  if ((TAB_ROOTS as readonly string[]).includes(path)) return { kind: "leave", path: inBase(path) };
-  return { kind: "as-is" };
-}
-
 /** An href as expo-router takes it: a path with its query, or a pathname with its params. */
 export type AnyHref = string | { pathname?: string; params?: object };
 
@@ -139,4 +94,117 @@ export const pathOfHref = (href: AnyHref): string =>
 export function withPath(href: AnyHref, path: string): AnyHref {
   if (typeof href !== "string") return { ...href, pathname: path };
   return `${path}${href.slice(pathOfHref(href).length)}`;
+}
+
+/** One of a link's params: in its query (a path), or among its params (expo-router's object). */
+function paramOf(href: AnyHref, name: string): unknown {
+  if (typeof href !== "string") return (href.params as Record<string, unknown> | undefined)?.[name];
+  const query = href.split("#")[0]?.split("?")[1] ?? "";
+  return query
+    .split("&")
+    .find((pair) => pair.startsWith(`${name}=`))
+    ?.slice(name.length + 1);
+}
+
+/**
+ * A conversation's link: the app's main place, it opens on the screens under the sheets, where the lightbox of its
+ * pictures also presents. A browser request's bare link (`handoff/[id]`) is none: a screen with nothing to show, it
+ * opens where it is followed (from a sheet, inside it) and its own way on (`landOn`) is placed from there, a
+ * conversation leaving the sheet with the bare screen in it. Sent under the sheet, it mounted while the sheet was
+ * still sliding away, so its way on was placed as if from inside the sheet: the bare screen stayed under the
+ * conversation, or Inbox went into the closing sheet and left a spinner with no bar.
+ */
+const CONVERSATION = /^\/chat\//;
+
+/** A conversation's screen among the app's screens (`app/(app)/(main,sheet)/chat/[channelId].tsx`), by its name. */
+export const CONVERSATION_ROUTE = "chat/[channelId]";
+
+/**
+ * A conversation as the router tells one from another: its channel, and its thread (the `thread` param), null for the
+ * channel itself. A thread and its channel are two conversations.
+ */
+export interface Conversation {
+  channelId: string;
+  threadId: string | null;
+}
+
+/** From a channel and a `thread` param: missing, empty or the channel's own id is the channel (`chatHref` too). */
+const conversation = (channelId: string, thread: unknown): Conversation => ({
+  channelId,
+  threadId: typeof thread === "string" && thread !== "" && thread !== channelId ? thread : null,
+});
+
+const sameConversation = (a: Conversation, b: Conversation) => a.channelId === b.channelId && a.threadId === b.threadId;
+
+/** The conversation a route of the app's screens shows (`CONVERSATION_ROUTE`, by its params); null for any other. */
+export function routeConversation(route: { name: string; params?: object }): Conversation | null {
+  const params = route.params as { channelId?: unknown; thread?: unknown } | undefined;
+  return route.name === CONVERSATION_ROUTE && typeof params?.channelId === "string" && params.channelId !== ""
+    ? conversation(params.channelId, params.thread)
+    : null;
+}
+
+/**
+ * The conversation a link opens (`/chat/<id>`, or `/chat/[channelId]` with the id among its params), its thread from
+ * its query or its params; null for any other link.
+ */
+export function hrefConversation(href: AnyHref): Conversation | null {
+  const id = /^\/chat\/([^/]+)$/.exec(pathOfHref(href))?.[1];
+  const channelId = id === "[channelId]" ? paramOf(href, "channelId") : id;
+  return typeof channelId === "string" && channelId !== "" ? conversation(channelId, paramOf(href, "thread")) : null;
+}
+
+/** Where a link goes from the screen it is followed on (`placeOf`). */
+export type Place =
+  /** Where expo-router puts it: in the copy it is followed from. */
+  | { kind: "as-is" }
+  /** On the screens under the sheets (`path`, with the `(main)` group): the section sheet closes as it opens there. */
+  | { kind: "base"; path: string }
+  /**
+   * The section sheet closes, then the link is followed from the screens under it once it is gone: a tab's root as it
+   * asked, a conversation over another one in front there pushed (`push`) whatever it asked (any other way takes the
+   * place of the conversation in front, and what a replace meant to replace was in the sheet).
+   */
+  | { kind: "leave"; path: string; push?: true }
+  /** A section's sheet, in place of its hidden tab. */
+  | { kind: "sheet"; section: MenuSection };
+
+/** `path` named with the screens under the sheets' group. */
+const inBase = (path: string) => (path === "/" ? `/${BASE_GROUP}` : `/${BASE_GROUP}${path}`);
+
+/**
+ * Where the app's link `href` goes on this phone, in place of where expo-router alone would put it:
+ * - docked (the toolbar stands in the tab bar's place), a section's tab root opens that section's sheet: its tab is
+ *   hidden there;
+ * - while a section sheet is up, a conversation opens on the screens under it, named with their group (without it,
+ *   it would land in the sheet's copy), the sheet closing as it opens. So does a link to the conversation in front
+ *   there (`under`: the same channel and thread): the sheet closes over it, and it takes the link's params (a message
+ *   to open at);
+ * - unless another conversation is in front there (`under`, the conversation in front under the sheets; a thread of
+ *   it is another): then the link leaves the sheet and is pushed from the screens under it. In one action the link's
+ *   way (a push) holds only for TrueSheet's navigator: expo-router reaches the stack under it with a navigation without
+ *   pop, and a conversation in front, whose route has no id of its own, took the new one's params in its place,
+ *   dropping out of the way back;
+ * - while a section sheet is up, a tab's root (Chats, Search, a section's when not docked) leaves it: the sheet
+ *   closes, and the link is followed from the screens under it once it is gone. Followed from the sheet, expo-router
+ *   would resolve the screens under it with a navigation that pushes the tabs again over a screen pushed on them;
+ * - everything else as it is: inside a sheet it stays there, the routes of the sheet's copy ranked first.
+ * A path that names a group already goes where it says.
+ */
+export function placeOf(href: AnyHref, at: { docked: boolean; sheetUp: boolean; under?: Conversation | null }): Place {
+  const path = pathOfHref(href);
+  if (path.startsWith("/(")) return { kind: "as-is" };
+  if (at.docked) {
+    const section = MENU_SECTIONS.find((s) => DOCK_HREF[s] === path);
+    if (section) return { kind: "sheet", section };
+  }
+  if (!at.sheetUp) return { kind: "as-is" };
+  if (CONVERSATION.test(path)) {
+    const to = hrefConversation(href);
+    return at.under && !(to && sameConversation(to, at.under))
+      ? { kind: "leave", path: inBase(path), push: true }
+      : { kind: "base", path: inBase(path) };
+  }
+  if ((TAB_ROOTS as readonly string[]).includes(path)) return { kind: "leave", path: inBase(path) };
+  return { kind: "as-is" };
 }

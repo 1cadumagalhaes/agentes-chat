@@ -100,7 +100,8 @@
     "withCount": "{{label}}, {{count}}"
   },
   "dock": {
-    "goTo": "이동"
+    "goTo": "이동",
+    "goToWaiting": "{{label}}, {{waiting}}"
   },
   "home": {
     "greeting": {

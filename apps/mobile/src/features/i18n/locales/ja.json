@@ -100,7 +100,8 @@
     "withCount": "{{label}}、{{count}}"
   },
   "dock": {
-    "goTo": "移動"
+    "goTo": "移動",
+    "goToWaiting": "{{label}}、{{waiting}}"
   },
   "home": {
     "greeting": {

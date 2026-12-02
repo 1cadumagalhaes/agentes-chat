@@ -4,6 +4,7 @@ import { Platform } from "react-native";
 import { slideListeners } from "@/agent/live";
 import { BASE_GROUP, DOCK_HREF, isMenuSection, SECTION_ROUTE, SHEET_GROUP } from "@/features/dock/logic";
 import { SectionSheetStack, useSectionOptions } from "@/features/dock/SectionSheet";
+import { noteBaseStack, type StackState } from "@/features/dock/sheets";
 import { noteScreenMove } from "@/features/lightbox/screen";
 import { isStill, STILL_PARAM } from "@/features/links/landing";
 import { ScreenError } from "@/features/shared/ScreenError";
@@ -53,6 +54,16 @@ const stackListeners = ({
   },
 });
 
+/**
+ * The listeners of the screens under the sheets: the stack's own, and each new state of it told to the app's router
+ * (`noteBaseStack`, whatever changed it): a conversation followed from a section sheet over another one in front here
+ * is pushed over it (`placeOf`).
+ */
+const mainListeners = (props: Parameters<typeof stackListeners>[0]) => ({
+  ...stackListeners(props),
+  state: (e: { data?: { state?: StackState } }) => noteBaseStack(e.data?.state),
+});
+
 /** Create an agent's steps (`new-agent/*`), one pushed screen each. */
 const NEW_AGENT_ROUTES = [
   "new-agent/index",
@@ -78,7 +89,8 @@ const CODING_GROUPED_ROUTES = [
 
 /**
  * Which copy this is: expo-router hands a layout its own segment in the navigator above it, `(main)` or `(sheet)`
- * (`../_layout.tsx` presents the latter as a sheet). The same stack in both: options and listeners, nothing kept.
+ * (`../_layout.tsx` presents the latter as a sheet). The same stack in both: options and listeners, nothing kept; the
+ * screens under the sheets also tell the app's router what is in front of them (`mainListeners`).
  */
 export default function AppScreens({ segment }: { segment?: string }) {
   return segment === SHEET_GROUP ? <SheetCopy /> : <MainStack />;
@@ -92,12 +104,13 @@ export default function AppScreens({ segment }: { segment?: string }) {
  *
  * Every screen is pushed with its bar over content that scrolls under it unless it is listed in `own`: a new route
  * never ships without a bar and a way back. A screen opened in place (`stillHref`: the start screen at launch) comes
- * in without its slide. A section's first screen (`SECTION_ROUTE`) has its tab root's bar (`useSectionOptions`).
+ * in without its slide. A section's first screen (`SECTION_ROUTE`) has its tab root's bar, over a pushed screen's back
+ * and slide for when it is pushed inside a sheet (`useSectionOptions`).
  */
 function MainStack() {
   const screenOptions = useScreenOptions();
   return (
-    <Stack screenOptions={screenOptions} screenListeners={stackListeners}>
+    <Stack screenOptions={screenOptions} screenListeners={mainListeners}>
       <Stack.Screen name="(tabs)" />
     </Stack>
   );

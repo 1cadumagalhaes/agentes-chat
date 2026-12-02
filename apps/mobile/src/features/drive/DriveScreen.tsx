@@ -39,7 +39,7 @@ import {
   DRIVE_TYPES,
   type DriveDaySection,
   type DriveType,
-  driveFilters,
+  driveListFilters,
   driveSections,
   driveView,
   gridRows,
@@ -101,10 +101,8 @@ function DriveBody({ highlightId = null, folderId = null }: { highlightId?: stri
   const [shown, setShown] = useState(PAGE);
   const search = useDeferredValue(q.trim());
   const browsing = search === "" && type === "all";
-  const filters = useMemo(
-    () => ({ ...driveFilters(search, type), ...(browsing ? { folderId } : {}) }),
-    [search, type, browsing, folderId],
-  );
+  // The top level's first list is also read ahead on the docked iPhone, by the same key (`DRIVE_TOP`).
+  const filters = useMemo(() => driveListFilters(search, type, folderId), [search, type, folderId]);
   const arrange = useFolderActions();
   const trail = folderTrail(arrange.folders, folderId);
   const here = trail.at(-1) ?? null;

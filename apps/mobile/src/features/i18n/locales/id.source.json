@@ -248,6 +248,9 @@
   "dock.goTo": {
     "value": "Go to"
   },
+  "dock.goToWaiting": {
+    "value": "{{label}}, {{waiting}}"
+  },
   "home.greeting.morning": {
     "value": "Good morning, {{name}}"
   },

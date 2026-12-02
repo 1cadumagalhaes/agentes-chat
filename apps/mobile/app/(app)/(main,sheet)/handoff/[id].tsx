@@ -8,9 +8,10 @@ import { landOn } from "@/ui/navigation";
 
 /**
  * A bare link to an agent's request for help in its browser (`agenteschat://handoff/<id>`): the request
- * lives in its conversation, so this finds where its notice in "Esperando você" opens (the conversation with
+ * lives in its conversation, so this finds where its notice in "Waiting for you" opens (the conversation with
  * the card in control, or the agent's computer) and goes there in its place; without it, to the activity tab (back
- * down to the tabs, never a second copy of them).
+ * down to the tabs, never a second copy of them). Followed from a section sheet it opens inside it (`placeOf`): its
+ * conversation then leaves the sheet, this screen going with the sheet, and Inbox is the sheet's own.
  */
 export default function HandoffRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
