@@ -94,12 +94,7 @@ export function TeamMemoryCard() {
                       <Button variant="link" onClick={() => setDraft({ id: m.id, text: m.text })}>
                         {t("agentPage.memory.edit")}
                       </Button>
-                      <Button
-                        variant="link"
-                        onClick={() =>
-                          act.mutate({ type: "archive", id: m.id, archived: true })
-                        }
-                      >
+                      <Button variant="link" onClick={() => act.mutate({ type: "archive", id: m.id, archived: true })}>
                         {t("teamMemory.remove")}
                       </Button>
                     </>

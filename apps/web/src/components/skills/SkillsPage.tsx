@@ -460,11 +460,7 @@ export function SkillsPage({
             disabled={action.isPending}
             loading={action.isPending}
             onClick={() =>
-              removing &&
-              action.mutate(
-                { type: "remove", id: removing.id },
-                { onSuccess: () => setRemoving(null) },
-              )
+              removing && action.mutate({ type: "remove", id: removing.id }, { onSuccess: () => setRemoving(null) })
             }
           >
             {t("skills.remove")}

@@ -293,9 +293,7 @@ describe("a picture beside lines, a bubble beside a face, a row of actions", () 
     const css = await Bun.file(join(ROOT, "packages/ui/src/styles/components.css")).text();
     const pair =
       ".ac-acts > :is(.ac-btn--ghost.ac-btn--icon, .ac-btn--glyph):has(+ :is(.ac-btn--ghost.ac-btn--icon, .ac-btn--glyph)) {";
-    expect(css).toContain(
-      `${pair}\n  margin-inline-end: calc(var(--space-2) - var(--ghost-plate));\n}`,
-    );
+    expect(css).toContain(`${pair}\n  margin-inline-end: calc(var(--space-2) - var(--ghost-plate));\n}`);
     // A glyph's plate is its whole box: after another icon button it reaches out by the plate alone, not its air too,
     // which only its outer edges take. Wrapped to a line of its own it then reaches out less, never past the row.
     const glyphAfter =
