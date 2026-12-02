@@ -95,6 +95,10 @@ export interface LargeTitleScreenProps {
  * material over what passes under it, so the title and the buttons always read. Where art stands behind the bar
  * (`drawnTitle`), and on Android, the title is drawn in the content instead. Agents inside stop moving while the
  * screen is not showing.
+ *
+ * On both paths the scroll view is the screen's first view, and what stands at its foot comes after it: the system
+ * finds the list there for the bar at the top, and on the iPhone the screen sets that same list as the one under its
+ * bottom toolbar (`features/dock`, patches/react-native-screens@4.30.0.patch), where iOS 26 draws its soft edge.
  */
 export function LargeTitleScreen(own: LargeTitleScreenProps) {
   // A pane has no navigation bar to hold the system's large title (ADR 0212): there it is always drawn.
