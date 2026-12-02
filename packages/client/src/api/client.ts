@@ -61,6 +61,7 @@ import type {
   AgentLineChange,
   AgentMailbox,
   AgentMailboxInput,
+  AgentOwnMcp,
   AgentPlanUsage,
   AgentProposal,
   AgentProxies,
@@ -1335,6 +1336,8 @@ export interface ApiClient {
     computer(orgId: string, agentId: string): Promise<AgentComputer>;
     /** Which computer the agent uses: a connected machine, or `null` for none. */
     setTarget(orgId: string, agentId: string, machineId: string | null): Promise<ComputerTarget>;
+    /** Only whoever connected the agent's computer. */
+    setOwnMcp(orgId: string, agentId: string, on: boolean): Promise<AgentOwnMcp>;
   };
   /** Bring your own devices: computers people connect and the phones they reach, as agents' targets. */
   devices: {

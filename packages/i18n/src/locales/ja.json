@@ -6629,7 +6629,17 @@
       "foldersMore_female": "自分のフォルダに加えて、次のフォルダを使います:",
       "foldersUnknown": "{{machine}}はまだ許可フォルダを報告していません。",
       "foldersHidden": "許可フォルダを見られるのは、管理者と{{machine}}を接続した人だけです。",
-      "foldersHint": "別のフォルダを許可するには、接続した人がそのコンピューター本体で操作します。"
+      "foldersHint": "別のフォルダを許可するには、接続した人がそのコンピューター本体で操作します。",
+      "ownMcp": {
+        "title": "自分のMCPサーバーを使う",
+        "hint": "Claude Codeは、{{machine}}でユーザースコープに追加したMCPサーバー（`claude mcp add --scope user`）とユーザー設定も読み込みます。それらが許可する操作はチャットで確認せずに実行されます。{{name}}と話せる人は誰でも使えます。",
+        "blocked": {
+          "brain": "エージェントがClaude Codeを使う場合のみ機能します。",
+          "system": "{{machine}}では各エージェントが専用のユーザーとして動くため、あなたの設定を読めません。",
+          "sign_in": "{{machine}}のClaude Code自体のサインインでのみ機能し、保存されたアカウントでは機能しません。",
+          "runner": "使うには、{{machine}}のagentes.chatプログラムをアップデートしてください。"
+        }
+      }
     },
     "settings": {
       "sections": "設定のセクション",

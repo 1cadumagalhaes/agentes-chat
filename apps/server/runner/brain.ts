@@ -395,7 +395,10 @@ export interface ParsedBrainLine {
   task?: ParsedTask;
   /** `system` `init`: a turn starts. */
   turnStart?: boolean;
-  /** A `rate_limit_event`'s `rate_limit_info` (plan usage, protocol 19), whatever its status. */
+  /**
+   * A `rate_limit_event`'s `rate_limit_info` (plan usage, protocol 19), whatever its status; on a turn's end with none,
+   * what the end said of the plan (refused by its words, or let through).
+   */
   rateLimit?: Record<string, unknown>;
   /** Tool results went back to the model (a tool boundary: queued messages and task notices are read there). */
   boundary?: boolean;
@@ -539,6 +542,8 @@ export class ClaudeStreamParser {
   private limited = false;
   /** A `rate_limit_event` said `rejected`: the plan itself refused, whatever the result's text. */
   private rejected = false;
+  /** A `rate_limit_event` came this turn, whatever its status: it told the stored usage already. */
+  private rateLimitSeen = false;
   private limitSent = false;
   /** The turn used a tool (ours or Claude Code's own): a cut now loses work the API couldn't see. */
   private worked = false;
@@ -575,6 +580,7 @@ export class ClaudeStreamParser {
     this.turnModel = undefined;
     this.limited = false;
     this.rejected = false;
+    this.rateLimitSeen = false;
     this.limitSent = false;
     this.worked = false;
     this.resetsAt = undefined;
@@ -744,6 +750,7 @@ export class ClaudeStreamParser {
       }
       case "rate_limit_event": {
         const info = isObj(ev.rate_limit_info) ? ev.rate_limit_info : {};
+        this.rateLimitSeen = true;
         if (info.status !== "rejected") return { events: [], rateLimit: info };
         this.limited = true;
         this.rejected = true;
@@ -939,6 +946,10 @@ export class ClaudeStreamParser {
         text: text.slice(0, BRAIN_LIMITS.doneText),
         ...(session ? { session: { id: session } } : {}),
       },
+      // The plan let this turn through: a refusal the stored usage knew only from its words is over. An endpoint that
+      // never sends a `rate_limit_event` (a coding plan's) would otherwise read as at its limit until a probe, and
+      // forever where no usage can be read (MiniMax). With no refusal stored this changes nothing (`withRateLimit`).
+      ...(this.rateLimitSeen ? {} : { rateLimit: { status: "allowed" } }),
     };
   }
 }
@@ -1234,9 +1245,10 @@ export function brainProfileLaunch(
     strictMcp: !personalMcp,
     promptTool: true,
     permissionMode: asksFirst ? "default" : "acceptEdits",
-    // With the owner's own MCP servers the owner's settings stay, and so does every tool of Claude Code but the web.
+    // With the owner's own MCP servers their user settings load too, and every tool of Claude Code but the web. Only
+    // "user": the folder's `.claude/settings*.json` and `.mcp.json` stay off (ADR 0117), as the agent can write them.
     ...(personalMcp
-      ? { disallowedTools: WEB_BUILTIN_TOOLS }
+      ? { settingSources: "user", disallowedTools: WEB_BUILTIN_TOOLS }
       : {
           settingSources: "",
           builtinTools: code ? [...BRAIN_BUILTIN_TOOLS, ...CODE_SESSION_TOOLS] : BRAIN_BUILTIN_TOOLS,
@@ -3347,8 +3359,8 @@ export class BrainManager {
     );
     const system = typeof req.system === "string" ? req.system : "";
     const ranKey = ranKeyOf(req, session);
-    // A `chat` turn reads nothing of the folder, its CLAUDE.md included.
-    const withRepo = launch.settingSources === "" && mode !== "chat";
+    // A `chat` turn reads nothing of the folder, its CLAUDE.md included. No settings source loads the folder's.
+    const withRepo = launch.settingSources !== undefined && mode !== "chat";
     const keptSystem = this.keptSystemFile(ctx.agent.id, ranKey, cwd, withRepo);
     // Protocol 40: what holds for the conversation opens the session's first message instead (`turnPrompt`). The
     // checkout's instructions stay at the end of this text, under Claude Code's last cache breakpoint that sessions
@@ -3367,7 +3379,7 @@ export class BrainManager {
     const base: NodeJS.ProcessEnv = {
       ...process.env,
       ...(mode === "chat" ? { ENABLE_CLAUDEAI_MCP_SERVERS: "false" } : (ctx.secrets?.env ?? {})),
-      ...(launch.settingSources === undefined ? {} : { CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1" }),
+      ...(launch.settingSources === "" ? { CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1" } : {}),
     };
     const launched = delegated ? await delegated.launch(cwd) : null;
     // ADR 0041: the account's folder is this process's Claude Code home, and nothing else signs it in. Delegated: all

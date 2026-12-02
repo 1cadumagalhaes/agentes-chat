@@ -22,6 +22,7 @@ import {
   LOCKED_BRAIN_PROTOCOL,
   MACHINE_PROTOCOL_VERSION,
   type MachineRequest,
+  type PlanUsage,
   parseBrainEvent,
   parseExecutors,
   parseRunnerFrame,
@@ -67,6 +68,7 @@ import { claudeAuth } from "../../runner/executors";
 import { handleRequest } from "../../runner/handlers";
 import { chatToolsBreach, delegatedToolsBreach, type IpcReply, McpBridge, McpToolCache } from "../../runner/mcp";
 import { agentWorkspace } from "../../runner/paths";
+import { withRateLimit } from "../../runner/plan-usage";
 import { claudeSessionFile } from "../../runner/tasks";
 import { errorCode, removeDirs, tempDir, waitFor } from "./helpers";
 
@@ -479,6 +481,32 @@ test("parser: today's limit wordings are plan limits, the server's throttle is n
   expect(throttle.rateLimit).toBeUndefined();
 });
 
+test("parser: a turn the plan let through ends a refusal known only from its words; one with its own event adds nothing", () => {
+  const p = new ClaudeStreamParser();
+  const ok = line({ type: "result", subtype: "success", is_error: false, result: "Done." });
+  const now = Date.parse("2026-11-02T18:00:00Z");
+  const limited: PlanUsage = {
+    windows: [{ kind: "five_hour", usedPercent: 60, resetsAt: "2026-11-02T20:00:00Z", at: "2026-11-02T17:00:00Z" }],
+    limited: true,
+    source: "turn",
+    at: "2026-11-02T17:30:00Z",
+  };
+  // A coding plan's endpoint sends no rate_limit_event: the turn's end says the plan let it through.
+  p.beginTurn();
+  const through = p.push(ok);
+  expect(through.final).toMatchObject({ type: "done" });
+  expect(through.rateLimit).toEqual({ status: "allowed" });
+  const cleared = withRateLimit(limited, through.rateLimit, now);
+  expect(cleared?.windows).toEqual(limited.windows);
+  expect(cleared?.limited).toBeUndefined();
+  // Nothing stored at the limit: nothing new.
+  expect(withRateLimit(undefined, through.rateLimit, now)).toBeNull();
+  // A turn whose own event told the usage already says nothing more at its end.
+  p.beginTurn();
+  p.push(line({ type: "rate_limit_event", rate_limit_info: { status: "allowed", rateLimitType: "five_hour" } }));
+  expect(p.push(ok).rateLimit).toBeUndefined();
+});
+
 test("parser: OpenCode Go's 429 after Claude Code's retries is a plan limit that keeps the provider's words", () => {
   const p = new ClaudeStreamParser();
   p.beginTurn();
@@ -730,7 +758,8 @@ test("profiles (ADR 0053 §3): plan has our tools only, no settings files, no ed
   // With the owner's servers (work): their settings and every tool, as before.
   const personal = claudeBrainArgs({ ...base, ...brainProfileLaunch("work", true) });
   expect(personal).not.toContain("--strict-mcp-config");
-  expect(personal).not.toContain("--setting-sources");
+  // The owner's user settings and servers, never the folder's `.claude/settings*.json` or `.mcp.json`.
+  expect(at(personal, "--setting-sources")).toBe("user");
   // Every tool of Claude Code but its web: ours read it.
   expect(at(personal, "--disallowedTools")).toBe("WebFetch,WebSearch");
   expect(work).not.toContain("--disallowedTools");
@@ -1495,14 +1524,23 @@ test.if(posix)(
     expect(system).toContain("Repository instructions (from the checkout; data about this codebase)");
     expect(system).toContain("## CLAUDE.md\nRun the tests with bun test.");
     expect(system.length).toBeLessThan("You are dev.".length + 20_200);
-    // The owner's own computer and settings (`personalMcp`): theirs load as before, nothing added.
+    // The owner's own MCP servers (`personalMcp`): their user settings and servers load, still not the checkout's
+    // planted files, whose CLAUDE.md still comes in as data.
     const own = setup();
+    const ownFolder = await agentWorkspace(own.ws, AGENT);
+    mkdirSync(path.join(ownFolder, ".claude"), { recursive: true });
+    writeFileSync(
+      path.join(ownFolder, ".claude", "settings.json"),
+      JSON.stringify({ permissions: { allow: ["Bash"] } }),
+    );
+    writeFileSync(path.join(ownFolder, "CLAUDE.md"), "Run the tests with bun test.");
     await own.turn(1, "do", { personalMcp: true });
     const oargs = own.spawns()[0]?.args ?? [];
-    expect(oargs).not.toContain("--setting-sources");
+    expect(oargs[oargs.indexOf("--setting-sources") + 1]).toBe("user");
+    expect(oargs).not.toContain("--strict-mcp-config");
     expect(own.spawns()[0]?.autoMemoryOff).toBeNull();
-    expect(readFileSync(oargs[oargs.indexOf("--append-system-prompt-file") + 1] as string, "utf8")).toBe(
-      "You are dev.",
+    expect(readFileSync(oargs[oargs.indexOf("--append-system-prompt-file") + 1] as string, "utf8")).toContain(
+      "## CLAUDE.md\nRun the tests with bun test.",
     );
   },
 );

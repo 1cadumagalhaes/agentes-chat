@@ -976,6 +976,16 @@ server included, to everyone who can add a custom MCP server (admins, and member
 allowed; with `ALLOW_SIGNUP=true`, strangers; with the desktop app's server, your own computer), so do it only with
 sign-up closed. A LAN address listed alone is narrower.
 
+**MCP servers on the computer you connected.** An MCP server that runs as a local program (stdio) on a computer
+you connected, or listens on its `localhost`, is never reached by this server. Its agents' Claude Code can load it
+there instead: on the agent's page, **Settings → (its name)'s PC → Use your MCP servers** (only whoever connected that
+computer sees it). Claude Code then also loads the servers you added there with user scope
+(`claude mcp add --scope user mytool -- node server.js`; the default local scope holds only in the folder where you
+ran it, never the agent's) and your user settings (`~/.claude/settings.json`), and what those settings allow runs
+without asking in the chat. A project's `.mcp.json` and `.claude/settings*.json` in the agent's folder or checkout
+never load. It needs the computer's own Claude Code sign-in, not an account saved in agentes.chat, an up-to-date
+agentes.chat program there, and doesn't work where each agent runs as its own user.
+
 **Sign-up.** The first account is allowed unless an owner link or the desktop app's owner key holds
 it (below). After it, with `ALLOW_SIGNUP=false` (the default), only invited people get in: invited by
 email from **Settings → Members and invitations**. A workspace's invitation link lets nobody in by

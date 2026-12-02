@@ -6651,7 +6651,17 @@
       "foldersMore_female": "Selain foldernya sendiri, dia memakai yang ini:",
       "foldersUnknown": "{{machine}} belum melaporkan folder yang diizinkan.",
       "foldersHidden": "Hanya admin dan orang yang menghubungkan {{machine}} yang melihat folder yang diizinkan.",
-      "foldersHint": "Mengizinkan folder lain dilakukan di komputer itu sendiri, oleh orang yang menghubungkannya."
+      "foldersHint": "Mengizinkan folder lain dilakukan di komputer itu sendiri, oleh orang yang menghubungkannya.",
+      "ownMcp": {
+        "title": "Gunakan server MCP Anda",
+        "hint": "Claude Code juga memuat server MCP yang Anda tambahkan di {{machine}} dengan cakupan pengguna (`claude mcp add --scope user`) dan pengaturan pengguna Anda di sana, dan apa yang diizinkannya berjalan tanpa bertanya di chat. Siapa pun yang bisa berbicara dengan {{name}} bisa menggunakannya.",
+        "blocked": {
+          "brain": "Hanya berfungsi saat agen menggunakan Claude Code.",
+          "system": "Di {{machine}} setiap agen bekerja sebagai penggunanya sendiri, jadi tidak bisa membaca milik Anda.",
+          "sign_in": "Hanya berfungsi dengan login Claude Code sendiri di {{machine}}, bukan akun yang disimpan.",
+          "runner": "Perbarui program agentes.chat di {{machine}} untuk memakainya."
+        }
+      }
     },
     "settings": {
       "sections": "Bagian pengaturan",

@@ -7,7 +7,7 @@ import type { MergeDone } from "./command-policy";
  */
 
 /** Bumped on breaking changes; the server refuses runners older than `MIN_RUNNER_PROTOCOL`. */
-export const MACHINE_PROTOCOL_VERSION = 98;
+export const MACHINE_PROTOCOL_VERSION = 99;
 export const MIN_RUNNER_PROTOCOL = 1;
 /** From this protocol on, requests carry `agent` and each agent works in its own folder. */
 export const AGENT_FOLDERS_PROTOCOL = 2;
@@ -910,6 +910,12 @@ export const EGRESS_PROXY_PROTOCOL = 95;
  * runner's memory; agents' processes are told the loopback address only.
  */
 export const CUSTOM_PROXY_PROTOCOL = 98;
+/**
+ * From this protocol on (ADR 0032, addendum 2026-12-01): a `work` turn with `personalMcp` loads the owner's user
+ * settings only (`--setting-sources user`), never the folder's `.claude/settings*.json` or `.mcp.json`, which the agent
+ * can write. Older runners loaded every source there, so the server asks only this protocol or later for it.
+ */
+export const OWN_MCP_PROTOCOL = 99;
 /**
  * Hosts a borrowing computer's agents reach their own way, never through a lent connection: the AI CLIs' and model
  * providers' services. A lent hop adds latency and gains nothing there, and a key or a sign-in never depends on

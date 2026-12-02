@@ -6947,7 +6947,17 @@
       "foldersMore_female": "Naast haar eigen map gebruikt zij deze:",
       "foldersUnknown": "{{machine}} heeft de toegestane mappen nog niet doorgegeven.",
       "foldersHidden": "Alleen beheerders en wie {{machine}} koppelde, zien de toegestane mappen.",
-      "foldersHint": "Een andere map toestaan doe je op de computer zelf, door wie hem koppelde."
+      "foldersHint": "Een andere map toestaan doe je op de computer zelf, door wie hem koppelde.",
+      "ownMcp": {
+        "title": "Je MCP-servers gebruiken",
+        "hint": "Claude Code laadt ook de MCP-servers die je op {{machine}} met gebruikersbereik hebt toegevoegd (`claude mcp add --scope user`) en je gebruikersinstellingen daar, en wat ze toestaan draait zonder te vragen in de chat. Iedereen die met {{name}} kan praten, kan ze gebruiken.",
+        "blocked": {
+          "brain": "Werkt alleen als de agent Claude Code gebruikt.",
+          "system": "Op {{machine}} werkt elke agent als een eigen gebruiker, dus kan die de jouwe niet lezen.",
+          "sign_in": "Werkt alleen met de eigen aanmelding van Claude Code op {{machine}}, niet met een opgeslagen account.",
+          "runner": "Werk het agentes.chat-programma op {{machine}} bij om dit te gebruiken."
+        }
+      }
     },
     "settings": {
       "sections": "Onderdelen van de instellingen",

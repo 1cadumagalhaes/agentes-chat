@@ -6627,7 +6627,17 @@
       "foldersMore_female": "자기 폴더 외에 다음 폴더도 사용해요:",
       "foldersUnknown": "{{machine}}이(가) 아직 허용된 폴더를 알려 주지 않았어요.",
       "foldersHidden": "허용된 폴더는 관리자와 {{machine}}을(를) 연결한 사람만 볼 수 있어요.",
-      "foldersHint": "다른 폴더 허용은 컴퓨터를 연결한 사람이 그 컴퓨터에서 직접 해요."
+      "foldersHint": "다른 폴더 허용은 컴퓨터를 연결한 사람이 그 컴퓨터에서 직접 해요.",
+      "ownMcp": {
+        "title": "내 MCP 서버 사용",
+        "hint": "Claude Code가 {{machine}}에 사용자 범위로 추가한 MCP 서버(`claude mcp add --scope user`)와 사용자 설정도 불러오며, 그 설정이 허용하는 작업은 채팅에서 묻지 않고 실행됩니다. {{name}}와 대화할 수 있는 사람은 누구나 사용할 수 있습니다.",
+        "blocked": {
+          "brain": "에이전트가 Claude Code를 사용할 때만 작동합니다.",
+          "system": "{{machine}}에서는 각 에이전트가 자체 사용자로 작동하므로 내 설정을 읽을 수 없습니다.",
+          "sign_in": "{{machine}}에서 Claude Code 자체 로그인으로만 작동하며, 저장된 계정으로는 작동하지 않습니다.",
+          "runner": "사용하려면 {{machine}}에서 agentes.chat 프로그램을 업데이트하세요."
+        }
+      }
     },
     "settings": {
       "sections": "설정 섹션",

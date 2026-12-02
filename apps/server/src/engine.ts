@@ -13,6 +13,7 @@ import {
   AntigravityBrain,
   APP_FAULT_HINT,
   type ArtifactDeps,
+  agentOwnMcp,
   agentScopeFromDb,
   approvalsLevelOf,
   asksOf,
@@ -784,6 +785,7 @@ export function buildEngine(o: EngineOptions) {
         permissions: turnPermissions,
         keepAlive: !run.background,
         prepare: prepareCode,
+        personalMcp: (turn) => agentOwnMcp(db, turn),
       }),
     codex: (_agent, run, setup) =>
       new CodexBrain({

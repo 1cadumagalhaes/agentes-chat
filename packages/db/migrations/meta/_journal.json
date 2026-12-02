@@ -2598,6 +2598,13 @@
       "when": 1795949733125,
       "tag": "0375_live_activity_channels",
       "breakpoints": true
+    },
+    {
+      "idx": 373,
+      "version": "7",
+      "when": 1796158082254,
+      "tag": "0376_agent_own_mcp",
+      "breakpoints": true
     }
   ]
 }

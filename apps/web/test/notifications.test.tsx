@@ -24,8 +24,6 @@ const ago = (m: number) => {
   const k = sinceMidnight < 120 ? Math.max(0, sinceMidnight) / 120 : 1;
   return new Date(now - m * k * 60_000).toISOString();
 };
-/** Exactly minutes ago, for a row whose text is read ("há 5 min" is the same across midnight; `ago` squeezes it). */
-const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
 /** A row of the list, and the item open beside it (ADR 0218). */
 const row = (id: string) => document.querySelector(`.ib-list [data-n="${id}"]`) as HTMLElement;
 const read = () => document.querySelector("section.ib-read") as HTMLElement;
@@ -465,8 +463,10 @@ describe("Notificações", () => {
         origin: { kind: "routine", routineId: "rt-1", routineName: "Vigiar erros" },
         expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
       },
-      createdAt: minutesAgo(5),
-      updatedAt: minutesAgo(5),
+      // Exactly 5 minutes, not `ago(5)`: that one squeezes into today after midnight (only the order counts there), and
+      // its row would read "agora". Under an hour the row says minutes, yesterday's or not.
+      createdAt: new Date(Date.now() - 5 * 60_000).toISOString(),
+      updatedAt: new Date(Date.now() - 5 * 60_000).toISOString(),
     });
     await go(seed([asked]));
     // Its row says when it came, as the others do: nothing counts down, even this close to the end (ADR 0273).
