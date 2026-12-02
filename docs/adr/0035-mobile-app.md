@@ -162,8 +162,9 @@ before iOS 26, and the system's tab bar on a wide window (an iPad, an unfolded i
 On the same iPhone (Liquid Glass, compact width) the toolbar's button no longer stands for the section in view: every
 place it lists opens in a sheet over Chats. This replaces the 2026-12-01 addendum's button (the section in view's
 symbol, a menu of Chats, Drive, Agents and Inbox with the one in view checked) and Connectors' sheet of its own; the
-search, the work line and the soft edge stay as that addendum says. Where the tab bar shows (Android, iOS before 26, a
-wide window) the sections are still tabs, and with no sheet up the router leaves every link where expo-router puts it.
+search, the work line and the fade under the toolbar stay as that addendum says. Where the tab bar shows (Android,
+iOS before 26, a wide window) the sections are still tabs, and with no sheet up the router leaves every link where
+expo-router puts it.
 
 - **The places button.** One symbol, the system's four squares (`square.grid.2x2`): the places, not one of them. At the
   bar's size beside the field a list or an ellipsis read as a list's options. Its menu lists Drive, Agents and Inbox
