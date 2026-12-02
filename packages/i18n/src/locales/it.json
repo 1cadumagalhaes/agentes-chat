@@ -5054,6 +5054,7 @@
     "labelFile": "Il file {{path}}",
     "placeholder": "Scrivilo qui",
     "account": "Utente: {{username}}.",
+    "accountShort": "utente {{username}}",
     "private": "Inviato cifrato direttamente al computer. Resta fuori dalla chat e lontano dall'agente.",
     "send": "Invia",
     "decline": "Rifiuta",
@@ -5515,6 +5516,7 @@
     },
     "card": {
       "save": "Salva nel Vault",
+      "saveFor": "Salva nel Vault per {{agent}}",
       "saveText": "La prossima volta i tuoi agenti lo usano senza chiedertelo.",
       "scope": "Salva come",
       "personalText": "Lo vedi solo tu",
@@ -5632,7 +5634,7 @@
     "askManyOther_other": "Mi serve un OK per andare avanti con queste {{count}}:",
     "all": {
       "approve": "Approva tutto",
-      "refuse": "Non ora per tutte",
+      "refuse": "Rifiuta tutto",
       "partial": "Puoi decidere {{mine}} su {{count}}: Approva tutto vale solo per quelle. Le altre aspettano {{who}}.",
       "partialAdmin": "un admin",
       "waitingCount_one": "{{count}} in attesa",
@@ -5731,7 +5733,30 @@
     "refusedByYou": "Rifiutata da te · {{when}}",
     "expiresIn": "Scade tra {{time}}",
     "expired": "Scaduta",
-    "expiresDetail": "scade tra {{time}}",
+    "change": {
+      "description": "Nuova descrizione",
+      "comment": "Commento",
+      "message": "Messaggio",
+      "text": "Testo"
+    },
+    "warning": {
+      "production": "Va in produzione",
+      "leaves": "Esce dall'azienda · non si può annullare",
+      "leavesPersonal": "Va a un'altra persona · non si può annullare",
+      "noUndo": "Non si può annullare",
+      "revert": "Si può annullare con un revert",
+      "unsent": "Resta nelle bozze: non viene inviato nulla"
+    },
+    "seeAll": "Vedi tutto",
+    "seeRequest": "Vedi tutta la richiesta",
+    "seeWholeText": "Vedi tutto il testo",
+    "requestDetails": "Dettagli della richiesta",
+    "validUntil": "Valida fino a {{when}}",
+    "asksYou": "<b>{{name}}</b> chiede la tua approvazione",
+    "asksAny": "<b>{{name}}</b> chiede un'approvazione",
+    "openIn": "Apri in {{service}}",
+    "from": "da {{mailbox}}",
+    "nextTime": "La prossima volta",
     "ahead": {
       "line": "Approva un'azione futura: verrà eseguita da sola {{when}}, senza chiedere di nuovo",
       "scheduled": "Programmata per {{when}}",
@@ -5769,7 +5794,24 @@
         "other": "Approva {{target}}"
       },
       "github": {
-        "merge_pull_request": "Fai il merge della PR #{{number}} in {{repo}}",
+        "merge_pull_request": "Fai il merge della PR #{{number}}",
+        "pull": {
+          "body": "Aggiorna la descrizione della PR #{{number}}",
+          "title": "Rinomina la PR #{{number}}",
+          "close": "Chiudi la PR #{{number}}",
+          "reopen": "Riapri la PR #{{number}}",
+          "other": "Modifica la PR #{{number}}"
+        },
+        "issue": {
+          "body": "Aggiorna la descrizione della issue #{{number}}",
+          "title": "Rinomina la issue #{{number}}",
+          "close": "Chiudi la issue #{{number}}",
+          "reopen": "Riapri la issue #{{number}}",
+          "other": "Modifica la issue #{{number}}"
+        },
+        "comment": "Commenta la issue #{{number}}",
+        "createIssue": "Crea la issue “{{title}}”",
+        "createPull": "Apri la PR “{{title}}”",
         "pull_request_review_write": "Rivedi la PR #{{number}} in {{repo}}",
         "actions_run_trigger": "Esegui {{method}} in {{repo}}",
         "delete_repository": "Elimina il repository {{repo}}"
@@ -5972,6 +6014,7 @@
       "issueStatus": "<b>{{name}}</b> ha spostato un'attività che segui",
       "issueDone": "<b>{{name}}</b> ha completato un'attività che segui",
       "approval": "<b>{{name}}</b> ha chiesto un'approvazione",
+      "approvalDoing": "<b>{{name}}</b> chiede l'approvazione: {{doing}}",
       "missionFinished": "<b>{{name}}</b> ha completato una missione",
       "missionStopped": "<b>{{name}}</b> ha fermato una missione",
       "routineFinished": "<b>{{name}}</b> ha completato una routine",
@@ -6176,7 +6219,6 @@
     "summary_one": "{{count}} richiesta ti aspetta",
     "summary_many": "{{count}} richieste ti aspettano",
     "summary_other": "{{count}} richieste ti aspettano",
-    "urgent": "la più urgente scade tra {{time}}",
     "nothing": "Niente ti aspetta in questo momento.",
     "search": "Cerca richieste",
     "filters": "Filtra",
@@ -6200,8 +6242,6 @@
       "draft": "vuole salvare una bozza di email",
       "other": "chiede l'approvazione"
     },
-    "left": "{{time}} per decidere",
-    "leftUrgent": "scade tra {{time}}",
     "trait": {
       "production": "Produzione",
       "irreversible": "Irreversibile",
@@ -6316,7 +6356,7 @@
         "readsOnly": "Legge soltanto"
       },
       "undo": "Annullare",
-      "deadline": "Tempo rimasto",
+      "deadline": "Valida fino a",
       "decides": "Chi decide",
       "decidesRole": "Chiunque abbia il ruolo {{role}}",
       "state": "Stato",
@@ -7149,7 +7189,17 @@
       "foldersMore_female": "Oltre alla sua cartella, usa queste:",
       "foldersUnknown": "{{machine}} non ha ancora comunicato le cartelle consentite.",
       "foldersHidden": "Solo gli admin e chi ha collegato {{machine}} vedono le cartelle consentite.",
-      "foldersHint": "Un'altra cartella si consente sul computer stesso, da parte di chi l'ha collegato."
+      "foldersHint": "Un'altra cartella si consente sul computer stesso, da parte di chi l'ha collegato.",
+      "ownMcp": {
+        "title": "Usa i tuoi server MCP",
+        "hint": "Claude Code carica anche i server MCP che hai aggiunto su {{machine}} con ambito utente (`claude mcp add --scope user`) e le tue impostazioni utente, e ciò che consentono viene eseguito senza chiedere in chat. Chiunque possa parlare con {{name}} può usarli.",
+        "blocked": {
+          "brain": "Funziona solo quando l'agente usa Claude Code.",
+          "system": "Su {{machine}} ogni agente lavora come un proprio utente, quindi non può leggere i tuoi.",
+          "sign_in": "Funziona solo con l'accesso proprio di Claude Code su {{machine}}, non con un account salvato.",
+          "runner": "Aggiorna il programma agentes.chat su {{machine}} per usarlo."
+        }
+      }
     },
     "settings": {
       "sections": "Sezioni delle impostazioni",
@@ -21333,7 +21383,6 @@
     "card": {
       "group": "Richiesta di aiuto di {{name}} nel browser",
       "group_female": "Richiesta di aiuto di {{name}} nel browser",
-      "left": "{{time}} rimasti",
       "where": "Nel browser di {{name}}",
       "where_female": "Nel browser di {{name}}",
       "open": "Apri",
@@ -22208,10 +22257,10 @@
       "offline": "Offline da {{time}}"
     },
     "ask": {
-      "banner": "{{name}} ha bisogno di te: “{{ask}}” · {{time}}",
-      "banner_female": "{{name}} ha bisogno di te: “{{ask}}” · {{time}}",
-      "bannerOther": "{{name}} ha chiesto a {{person}}: “{{ask}}” · {{time}}",
-      "bannerOther_female": "{{name}} ha chiesto a {{person}}: “{{ask}}” · {{time}}"
+      "banner": "{{name}} ha bisogno di te: “{{ask}}”",
+      "banner_female": "{{name}} ha bisogno di te: “{{ask}}”",
+      "bannerOther": "{{name}} ha chiesto a {{person}}: “{{ask}}”",
+      "bannerOther_female": "{{name}} ha chiesto a {{person}}: “{{ask}}”"
     },
     "state": {
       "opening": "Apertura del computer di {{name}}…",

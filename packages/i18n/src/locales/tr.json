@@ -4858,6 +4858,7 @@
     "labelFile": "{{path}} dosyası",
     "placeholder": "Buraya yazın",
     "account": "Hesap: {{username}}.",
+    "accountShort": "hesap {{username}}",
     "private": "Şifrelenmiş olarak doğrudan bilgisayara gönderilir. Sohbetin dışında ve ajandan uzak kalır.",
     "send": "Gönder",
     "decline": "Reddet",
@@ -5310,6 +5311,7 @@
     },
     "card": {
       "save": "Vault'a kaydet",
+      "saveFor": "{{agent}} için Vault'a kaydet",
       "saveText": "Bir dahaki sefere ajanlarınız size sormadan kullanır.",
       "scope": "Şu şekilde kaydet",
       "personalText": "Yalnızca siz görürsünüz",
@@ -5423,7 +5425,7 @@
     "askManyOther_other": "Bu {{count}} işlemin devam etmesi için bir onay gerekiyor:",
     "all": {
       "approve": "Tümünü onayla",
-      "refuse": "Tümü için şimdi değil",
+      "refuse": "Tümünü reddet",
       "partial": "{{count}} isteğin {{mine}} tanesine karar verebilirsiniz: Tümünü onayla yalnızca bunları kapsar. Kalanlar {{who}} bekliyor.",
       "partialAdmin": "bir yönetici",
       "waitingCount_one": "{{count}} bekliyor",
@@ -5519,7 +5521,30 @@
     "refusedByYou": "Siz reddettiniz · {{when}}",
     "expiresIn": "{{time}} içinde sona erer",
     "expired": "Süresi doldu",
-    "expiresDetail": "{{time}} içinde sona erer",
+    "change": {
+      "description": "Yeni açıklama",
+      "comment": "Yorum",
+      "message": "Mesaj",
+      "text": "Metin"
+    },
+    "warning": {
+      "production": "Üretime gider",
+      "leaves": "Şirketin dışına çıkar · geri alınamaz",
+      "leavesPersonal": "Başka birine gider · geri alınamaz",
+      "noUndo": "Geri alınamaz",
+      "revert": "Bir revert ile geri alınabilir",
+      "unsent": "Taslaklarda kalır: hiçbir şey gönderilmez"
+    },
+    "seeAll": "Tümünü gör",
+    "seeRequest": "Talebin tamamını gör",
+    "seeWholeText": "Metnin tamamını gör",
+    "requestDetails": "Talep ayrıntıları",
+    "validUntil": "Son geçerlilik: {{when}}",
+    "asksYou": "<b>{{name}}</b> onayınızı istiyor",
+    "asksAny": "<b>{{name}}</b> onay istiyor",
+    "openIn": "{{service}} içinde aç",
+    "from": "gönderen: {{mailbox}}",
+    "nextTime": "Bir dahaki sefere",
     "ahead": {
       "line": "İleri tarihli bir işlemi onaylar: {{when}} kendiliğinden çalışır, yeniden sormaz",
       "scheduled": "Planlanan zaman: {{when}}",
@@ -5556,7 +5581,24 @@
         "other": "{{target}} onayla"
       },
       "github": {
-        "merge_pull_request": "{{repo}} içinde PR #{{number}} birleştir",
+        "merge_pull_request": "PR #{{number}} birleştir",
+        "pull": {
+          "body": "PR #{{number}} açıklamasını güncelle",
+          "title": "PR #{{number}} adını değiştir",
+          "close": "PR #{{number}} kapat",
+          "reopen": "PR #{{number}} yeniden aç",
+          "other": "PR #{{number}} değiştir"
+        },
+        "issue": {
+          "body": "Sorun kaydı #{{number}} açıklamasını güncelle",
+          "title": "Sorun kaydı #{{number}} adını değiştir",
+          "close": "Sorun kaydı #{{number}} kapat",
+          "reopen": "Sorun kaydı #{{number}} yeniden aç",
+          "other": "Sorun kaydı #{{number}} değiştir"
+        },
+        "comment": "Sorun kaydı #{{number}} için yorum yap",
+        "createIssue": "“{{title}}” sorun kaydını oluştur",
+        "createPull": "“{{title}}” PR'ını aç",
         "pull_request_review_write": "{{repo}} içinde PR #{{number}} incele",
         "actions_run_trigger": "{{repo}} içinde {{method}} çalıştır",
         "delete_repository": "{{repo}} deposunu sil"
@@ -5741,6 +5783,7 @@
       "issueStatus": "<b>{{name}}</b> takip ettiğiniz bir görevi taşıdı",
       "issueDone": "<b>{{name}}</b> takip ettiğiniz bir görevi bitirdi",
       "approval": "<b>{{name}}</b> onay istedi",
+      "approvalDoing": "<b>{{name}}</b> şunu yapmak istiyor: {{doing}}",
       "missionFinished": "<b>{{name}}</b> bir misyonu bitirdi",
       "missionStopped": "<b>{{name}}</b> bir misyonu durdurdu",
       "routineFinished": "<b>{{name}}</b> bir rutini bitirdi",
@@ -5928,7 +5971,6 @@
     "technical": "Teknik ayrıntılar",
     "summary_one": "Sizi bekleyen {{count}} istek",
     "summary_other": "Sizi bekleyen {{count}} istek",
-    "urgent": "en acil olanın süresi {{time}} içinde doluyor",
     "nothing": "Şu anda sizi bekleyen bir şey yok.",
     "search": "İsteklerde ara",
     "filters": "Filtrele",
@@ -5951,8 +5993,6 @@
       "draft": "e-posta taslağı kaydetmek istiyor",
       "other": "onay istiyor"
     },
-    "left": "Karar için {{time}}",
-    "leftUrgent": "{{time}} içinde sona erer",
     "trait": {
       "production": "Canlı ortam",
       "irreversible": "Geri alınamaz",
@@ -6063,7 +6103,7 @@
         "readsOnly": "Yalnızca okur"
       },
       "undo": "Geri alma",
-      "deadline": "Kalan süre",
+      "deadline": "Son geçerlilik",
       "decides": "Kim karar verir",
       "decidesRole": "{{role}} rolüne sahip herkes",
       "state": "Durum",
@@ -6844,7 +6884,17 @@
       "foldersMore_female": "Kendi klasörünün yanı sıra şunları da kullanır:",
       "foldersUnknown": "{{machine}} izin verilen klasörlerini henüz bildirmedi.",
       "foldersHidden": "İzin verilen klasörleri yalnızca yöneticiler ve {{machine}} bilgisayarını bağlayan kişi görür.",
-      "foldersHint": "Başka bir klasöre izin vermek, bilgisayarın kendisinde, onu bağlayan kişi tarafından yapılır."
+      "foldersHint": "Başka bir klasöre izin vermek, bilgisayarın kendisinde, onu bağlayan kişi tarafından yapılır.",
+      "ownMcp": {
+        "title": "MCP sunucularınızı kullanın",
+        "hint": "Claude Code, {{machine}} üzerinde kullanıcı kapsamıyla eklediğiniz MCP sunucularını (`claude mcp add --scope user`) ve oradaki kullanıcı ayarlarınızı da yükler ve bunların izin verdikleri sohbette sorulmadan çalışır. {{name}} ile konuşabilen herkes bunları kullanabilir.",
+        "blocked": {
+          "brain": "Yalnızca ajan Claude Code kullandığında çalışır.",
+          "system": "{{machine}} üzerinde her ajan kendi kullanıcısı olarak çalışır, bu yüzden sizinkileri okuyamaz.",
+          "sign_in": "Yalnızca {{machine}} üzerindeki Claude Code'un kendi oturum açmasıyla çalışır, kayıtlı bir hesapla çalışmaz.",
+          "runner": "Kullanmak için {{machine}} üzerindeki agentes.chat programını güncelleyin."
+        }
+      }
     },
     "settings": {
       "sections": "Ayar bölümleri",
@@ -20585,7 +20635,6 @@
     },
     "card": {
       "group": "{{name}} ajanının tarayıcıda yardım isteği",
-      "left": "{{time}} kaldı",
       "where": "{{name}} ajanının tarayıcısında",
       "open": "Aç",
       "openHint": "{{name}} ajanının sayfasını canlı açar. İlk açan kişi isteneni yapar ve Bitti'ye basar.",
@@ -21360,8 +21409,8 @@
       "offline": "{{time}} itibarıyla çevrimdışı"
     },
     "ask": {
-      "banner": "{{name}} size ihtiyaç duyuyor: “{{ask}}” · {{time}}",
-      "bannerOther": "{{name}}, {{person}} kişisine sordu: “{{ask}}” · {{time}}"
+      "banner": "{{name}} size ihtiyaç duyuyor: “{{ask}}”",
+      "bannerOther": "{{name}}, {{person}} kişisine sordu: “{{ask}}”"
     },
     "state": {
       "opening": "{{name}} ajanının bilgisayarı açılıyor…",

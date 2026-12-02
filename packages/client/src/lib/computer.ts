@@ -1,7 +1,13 @@
 import type { TFunction } from "i18next";
 import { useSyncExternalStore } from "react";
-import type { ComputerSetup, ComputerSetupStep, Edition, Machine } from "../api/types";
+import type { AgentOwnMcp, ComputerSetup, ComputerSetupStep, Edition, Machine } from "../api/types";
 import { type ComputerState, computerKind, machineTitle } from "./machines";
+
+/**
+ * "Usar seus servidores MCP" can't be pressed: blocked and off. Saved on and blocked since (another sign-in), it can
+ * still go off.
+ */
+export const ownMcpLocked = (v: AgentOwnMcp) => Boolean(v.blocked) && !v.on;
 
 /** "Pronto" stays this long before the step line goes away. */
 export const READY_FLASH_MS = 1500;

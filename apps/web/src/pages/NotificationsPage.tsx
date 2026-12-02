@@ -28,7 +28,7 @@ import { appCreatedLine } from "@agenteschat/client/lib/apps";
 import { computerOutageLine, isComputerOutage } from "@agenteschat/client/lib/computer-outage";
 import { deviceNoticeOf } from "@agenteschat/client/lib/devices";
 import { errorText, restrictionLine } from "@agenteschat/client/lib/errors";
-import { daysBetween, formatShortDate, formatTime, namesText, timeLeft } from "@agenteschat/client/lib/format";
+import { daysBetween, formatShortDate, formatTime, namesText } from "@agenteschat/client/lib/format";
 import { agentGrammar, isFeminineName } from "@agenteschat/client/lib/grammar";
 import { plainLine } from "@agenteschat/client/lib/markdown";
 import { mediaKindOf, mediaWord, messageMediaOf, textOrMedia } from "@agenteschat/client/lib/media";
@@ -86,7 +86,8 @@ import { Fragment, type ReactNode, useCallback, useEffect, useLayoutEffect, useR
 import { useTranslation } from "react-i18next";
 import { AdminAskActions } from "@/components/AdminAsk";
 import { AgentAvatar } from "@/components/AgentAvatar";
-import { ApprovalAsk, ApprovalGroupAsk } from "@/components/ApprovalAsk";
+import { ApprovalGroupAsk } from "@/components/ApprovalAsk";
+import { ApprovalRead } from "@/components/ApprovalRead";
 import { useConnectAi } from "@/components/connect-ai-context";
 import { DeviceNoticeActions, deviceNoticeLine } from "@/components/devices/DeviceNotice";
 import { ErrorState, LoadingCards } from "@/components/Loading";
@@ -119,8 +120,6 @@ const NARROW = "(max-width: 900px)";
 
 /** An agent stopped this long on my answer is late (the chip turns to attention). */
 const LATE_MS = 20 * 60_000;
-/** An approval this close to expiring is urgent. */
-const URGENT_MS = 3 * 3_600_000;
 /** The exit: slide out, then fold the space (approvals use the same timing). */
 const LEAVE_MS = 450;
 
@@ -667,8 +666,8 @@ function ItemFace({
 }
 
 /**
- * One item in the inbox's list: who, what they want in one line, what it is about under it, and when (how long is left
- * to decide, for an approval). No buttons: a click opens it beside the list, where it is answered.
+ * One item in the inbox's list: who, what they want in one line, what it is about under it, and when it came (never
+ * the time left to decide, ADR 0273). No buttons: a click opens it beside the list, where it is answered.
  */
 function InboxRow({
   n,
@@ -703,11 +702,6 @@ function InboxRow({
   const sub = n.waiting
     ? [words.where, waitingWords(t, n, dir)].filter(Boolean).join(" · ")
     : [words.where, words.lead, words.text].filter(Boolean).join(" · ");
-  // What waits with a deadline (an approval, a secret, a hand in the browser) says how long is left; anything else
-  // when it came.
-  const expires = n.waiting ? n.latest.expiresAt : undefined;
-  const left = expires ? timeLeft(t, expires) : null;
-  const urgent = Boolean(expires && left && new Date(expires).getTime() - Date.now() <= URGENT_MS);
   return (
     <button
       type="button"
@@ -741,16 +735,15 @@ function InboxRow({
         </span>
         {sub && <span className="ib-row__sub">{plainLine(sub)}</span>}
       </span>
-      <span className={cx("ib-row__end", urgent && "is-urgent")}>
-        {left ?? whenText(t, i18n.language, n.updatedAt)}
-      </span>
+      {/* When it came, never the time left on a request (ADR 0273). */}
+      <span className="ib-row__end">{whenText(t, i18n.language, n.updatedAt)}</span>
     </button>
   );
 }
 
 /**
- * One inbox item as Não lidas lists it (ADR 0260): the inbox's face, headline and line, and when (or how long is
- * left); a click opens it (`onOpen`), where it is answered.
+ * One inbox item as Não lidas lists it (ADR 0260): the inbox's face, headline and line, and when it came; a click
+ * opens it (`onOpen`), where it is answered.
  */
 export function InboxItemRow({ n, onOpen }: { n: AppNotification; onOpen: (n: AppNotification) => void }) {
   const { t, i18n } = useTranslation();
@@ -762,8 +755,6 @@ export function InboxItemRow({ n, onOpen }: { n: AppNotification; onOpen: (n: Ap
   const sub = n.waiting
     ? [words.where, waitingWords(t, n, dir)].filter(Boolean).join(" · ")
     : [words.where, words.lead, words.text].filter(Boolean).join(" · ");
-  const expires = n.waiting ? n.latest.expiresAt : undefined;
-  const left = expires ? timeLeft(t, expires) : null;
   return (
     <button type="button" className={cx("ib-row", n.readAt === null && "is-unread")} onClick={() => onOpen(n)}>
       <span className="ib-row__face">
@@ -775,7 +766,7 @@ export function InboxItemRow({ n, onOpen }: { n: AppNotification; onOpen: (n: Ap
         </span>
         {sub && <span className="ib-row__sub">{plainLine(sub)}</span>}
       </span>
-      <span className="ib-row__end">{left ?? whenText(t, i18n.language, n.updatedAt)}</span>
+      <span className="ib-row__end">{whenText(t, i18n.language, n.updatedAt)}</span>
     </button>
   );
 }
@@ -821,7 +812,7 @@ function WaitApproval({
   const items = a.messageId ? approvalCardItems(approvals.data, a.messageId, a) : [a];
   if (items.filter((x) => x.status === "pending").length > 1)
     return <ApprovalGroupAsk items={items} agent={agent} members={members} who={who} />;
-  return <ApprovalAsk approval={a} agent={agent} members={members} who={who} />;
+  return <ApprovalRead approval={a} agent={agent} members={members} />;
 }
 
 /** "Mais" on the open item: open where it happened, done (or back to the inbox), and remind me later. */
@@ -1173,7 +1164,7 @@ function RequestRead({ approval, dir, onBack }: { approval: Approval; dir: Dir; 
             <AgentAvatar agentId={approval.agentId} name={name} size="lg" framed={false} />
           </span>
         </header>
-        <ApprovalAsk approval={approval} agent={agent} members={dir.memberById} who={name} />
+        <ApprovalRead approval={approval} agent={agent} members={dir.memberById} />
       </div>
     </section>
   );

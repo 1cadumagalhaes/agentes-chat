@@ -5,7 +5,6 @@ import {
   browserSiteUrl,
   browserSteps,
   type DesktopViewState,
-  handoffFuse,
   isOpenHandoff,
   type LiveRun,
   profileLiveKey,
@@ -36,7 +35,6 @@ import { INACTIVE_GRACE_MS, useAppActive } from "@/lib/useAppActive";
 import { Sky } from "@/sky/Sky";
 import {
   Button,
-  Fuse,
   Glass,
   Icon,
   IconButton,
@@ -57,7 +55,7 @@ import { DEFAULT_DESKTOP } from "../computer/screen-view";
 import { MachineToolButton } from "../devices/ToolOneClick";
 import { ReportProblemButton } from "../report/ReportProblemButton";
 import { withAgentFaces } from "../shared/Face";
-import { useColors, useEdition, useNow, useOrgId, useWhen } from "../shared/hooks";
+import { useColors, useEdition, useOrgId, useWhen } from "../shared/hooks";
 import { agentLook, genderOf } from "../shared/logic";
 import { successHaptic, useSurface } from "../shared/parts";
 import { framesWanted, pageGapKey, pageNoteOf, skyBehind, stepIcon, stepText, waitsForPage } from "./logic";
@@ -146,7 +144,6 @@ export const BrowserCard = memo(function BrowserCard({
   const seat = useSeat(agentId);
   // The Cloud's computer is always on: when it doesn't answer, it says so.
   const cloud = useEdition() === "cloud";
-  const now = useNow(15_000);
   const actions = useBrowserHandoffActions(orgId);
   const profileActions = useBrowserProfileMutations(orgId);
   const chat = !surface;
@@ -833,9 +830,6 @@ export const BrowserCard = memo(function BrowserCard({
           ))}
         </View>
       ) : null}
-      {waiting && handoff?.expiresAt ? (
-        <Fuse color={color} remaining={handoffFuse(handoff, now)} style={styles.fuse} />
-      ) : null}
     </View>
   );
 });
@@ -927,7 +921,6 @@ const styles = StyleSheet.create({
   surfaceWays: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 16 },
   log: { paddingHorizontal: 12, paddingVertical: 6 },
   step: { flexDirection: "row", alignItems: "center", paddingVertical: 6 },
-  fuse: { marginTop: 0 },
   // ── Both ──
   grow: { flex: 1, minWidth: 0 },
   shrink: { flexShrink: 1 },

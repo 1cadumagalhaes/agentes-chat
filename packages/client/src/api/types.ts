@@ -5659,6 +5659,18 @@ export type SandboxSettingsInput = Partial<Pick<SandboxSettings, "enabled" | "ex
 /** `GET …/agents/{id}/computer`: which computer the agent uses (ADR 0025). */
 export interface AgentComputer {
   target: ComputerTarget;
+  /** Only for whoever connected the agent's computer; absent from an older server. */
+  ownMcp?: AgentOwnMcp | null;
+}
+
+/**
+ * "Use this computer's own MCP servers": the agent's Claude Code also loads them and the settings of whoever connected
+ * its computer. `blocked`: why it can't now (not Claude Code, agents work as their own users there, a saved sign-in,
+ * an older agentes.chat program there).
+ */
+export interface AgentOwnMcp {
+  on: boolean;
+  blocked: "brain" | "system" | "sign_in" | "runner" | null;
 }
 
 // ── Connected computers (ADR 0025; apps/server/src/routes/machines.ts) ──────

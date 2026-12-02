@@ -1,11 +1,12 @@
-import { AGENT_FOLDERS_PROTOCOL, type PubSub, type SandboxProvider } from "@agenteschat/adapters";
-import { type Database, eq, schema } from "@agenteschat/db";
+import { AGENT_FOLDERS_PROTOCOL, OWN_MCP_PROTOCOL, type PubSub, type SandboxProvider } from "@agenteschat/adapters";
+import { and, type Database, eq, schema } from "@agenteschat/db";
 import { getAgent, getAgentCached } from "./agents";
 import { managesAgent, ownsAgent } from "./audience";
 import { recordAudit } from "./audit";
+import { caches } from "./cache";
 import type { WorkspaceComputer } from "./context";
 import { checkDeviceUse, noteDeviceInUse, pickDevice, seenAgo, waitHint, workspaceDevices } from "./device-resolve";
-import { ForbiddenError, NotFoundError } from "./errors";
+import { ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { cutText, cutTextEnd } from "./format";
 import { codeCommitAuthor } from "./git/person-account";
 import { computerBackSoon, type MachineCaller } from "./machine-hub";
@@ -14,8 +15,10 @@ import { computerPreparing } from "./machine-provisioning";
 import {
   type ComputerTarget,
   computerTarget,
+  getMachine,
   MachineOfflineError,
   MachinePausedError,
+  type MachineRow,
   REMOVED_COMPUTER_MESSAGE,
   type ShownMaintenance,
 } from "./machines";
@@ -383,6 +386,111 @@ export async function agentComputerInfo(
 /** `GET …/agents/{id}/computer`: which computer the agent uses (ADR 0025). */
 export interface AgentComputerView {
   target: ComputerTarget;
+  /** Only for whoever connected the agent's computer (`ownMcpOf`). */
+  ownMcp: OwnMcp | null;
+}
+
+/**
+ * Why the agent's Claude Code can't load its computer owner's own MCP servers there: another brain; agents that each
+ * work as their own OS user (none of them reads the owner's settings); a saved sign-in, whose folder is that Claude
+ * Code's home instead of the owner's; or a runner older than `OWN_MCP_PROTOCOL`, which would load the folder's settings.
+ */
+export type OwnMcpBlock = "brain" | "system" | "sign_in" | "runner";
+
+/** "Use this computer's own MCP servers" (ADR 0032): saved on, and what keeps it from working now. */
+export interface OwnMcp {
+  on: boolean;
+  blocked: OwnMcpBlock | null;
+}
+
+const ownMcpBlock = (
+  agent: { brain: string; brainAccountId: string | null },
+  machine: Pick<MachineRow, "executors" | "protocol">,
+): OwnMcpBlock | null =>
+  agent.brain !== "claude_code"
+    ? "brain"
+    : machine.executors?.mode === "system"
+      ? "system"
+      : agent.brainAccountId
+        ? "sign_in"
+        : machine.protocol < OWN_MCP_PROTOCOL
+          ? "runner"
+          : null;
+
+/** The agent and its computer when `userId` connected that computer; else null. */
+async function ownMcpComputer(db: Database, userId: string, orgId: string, agentId: string) {
+  const agent = await getAgent(db, orgId, agentId);
+  const machine = agent?.machineId ? await getMachine(db, orgId, agent.machineId) : null;
+  if (!agent || !machine || machine.kind !== "connected" || machine.pairedByUserId !== userId) return null;
+  return { agent, machine };
+}
+
+/** The switch as `viewerId` sees it: only whoever connected the agent's computer has it. */
+export async function ownMcpOf(db: Database, viewerId: string, orgId: string, agentId: string): Promise<OwnMcp | null> {
+  const at = await ownMcpComputer(db, viewerId, orgId, agentId);
+  return at && { on: at.agent.ownMcpMachineId === at.machine.id, blocked: ownMcpBlock(at.agent, at.machine) };
+}
+
+/**
+ * Lets the agent's Claude Code load the MCP servers and settings of whoever connected its computer, there only (ADR
+ * 0032). Theirs to give: they also manage or own the agent, as the computer page asks.
+ */
+export async function setAgentOwnMcp(
+  db: Database,
+  actorId: string,
+  orgId: string,
+  agentId: string,
+  on: boolean,
+): Promise<OwnMcp> {
+  await requireComputerManager(db, actorId, orgId, agentId);
+  const at = await ownMcpComputer(db, actorId, orgId, agentId);
+  if (!at) {
+    throw new ForbiddenError(
+      "Only whoever connected this agent's computer can let it use their own MCP servers there. Ask them.",
+      "machine.not_owner",
+    );
+  }
+  const blocked = ownMcpBlock(at.agent, at.machine);
+  if (on && blocked) {
+    const why = OWN_MCP_BLOCKED[blocked];
+    throw new ValidationError(why, "machine.own_mcp_blocked");
+  }
+  await db
+    .update(schema.agents)
+    .set({ ownMcpMachineId: on ? at.machine.id : null, updatedAt: new Date() })
+    .where(and(eq(schema.agents.orgId, orgId), eq(schema.agents.id, agentId)));
+  caches.agents.delete(`${orgId}:${agentId}`);
+  await recordAudit(db, {
+    orgId,
+    actor: { type: "person", id: actorId },
+    action: "agent.own_mcp",
+    target: { type: "agent", id: agentId },
+    details: { machineId: at.machine.id, on },
+  });
+  return { on, blocked };
+}
+
+const OWN_MCP_BLOCKED: Record<OwnMcpBlock, string> = {
+  brain: "Only Claude Code loads this computer's own MCP servers. Switch the agent to Claude Code first.",
+  system: "On this computer each agent works as its own user, so none of them reads your MCP servers.",
+  sign_in:
+    "This agent signs in with a saved account, whose folder has its own MCP servers. Switch it to the computer's own sign-in first.",
+  runner: "The agentes.chat program on this computer is too old for this. Update it, then turn this on.",
+};
+
+/**
+ * `ClaudeCodeBrainDeps.personalMcp`: on only for a turn on the very computer it was turned on for, with that
+ * computer's own sign-in: on any other computer (a move, a lent one) or with a saved account it is off.
+ */
+export async function agentOwnMcp(
+  db: Database,
+  turn: { orgId: string; agentId: string; session?: { machineId: string }; account?: unknown },
+): Promise<boolean> {
+  if (turn.account || !turn.session) return false;
+  const agent = await getAgentCached(db, turn.orgId, turn.agentId);
+  if (!agent?.ownMcpMachineId || agent.ownMcpMachineId !== turn.session.machineId) return false;
+  const machine = await getMachine(db, turn.orgId, agent.ownMcpMachineId);
+  return machine?.kind === "connected" && machine.pairedByUserId !== null && !ownMcpBlock(agent, machine);
 }
 
 /** The agent's owner or who manages it (`managesAgent`, ADR 0085 addendum of 2026-11-17). */
@@ -403,7 +511,11 @@ export async function getAgentComputer(
   agentId: string,
 ): Promise<AgentComputerView> {
   await requireComputerManager(db, actorId, orgId, agentId);
-  return { target: await computerTarget(db, orgId, agentId) };
+  const [target, ownMcp] = await Promise.all([
+    computerTarget(db, orgId, agentId),
+    ownMcpOf(db, actorId, orgId, agentId),
+  ]);
+  return { target, ownMcp };
 }
 
 /** Keeps the start and end of long output, cutting the middle. */

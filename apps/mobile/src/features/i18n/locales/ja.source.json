@@ -287,12 +287,6 @@
   "approval.asksYou": {
     "value": "asks for your approval"
   },
-  "approval.expiresIn": {
-    "value": {
-      "one": "expires in {{count}} min",
-      "other": "expires in {{count}} min"
-    }
-  },
   "approval.refuse": {
     "value": "Decline"
   },
@@ -343,6 +337,21 @@
   },
   "approval.sheet.nextTime": {
     "value": "Next time"
+  },
+  "approval.fromMailbox": {
+    "value": "from {{from}}"
+  },
+  "approval.details.does": {
+    "value": "What {{name}} will do"
+  },
+  "approval.details.exact": {
+    "value": "Only this once and with these values. The exact call: `{{call}}`"
+  },
+  "approval.details.from": {
+    "value": "Where it came from"
+  },
+  "approval.details.asked": {
+    "value": "Asked"
   },
   "approval.whyPlaceholderF": {
     "value": "Why? Optional, but {{name}} learns from it"

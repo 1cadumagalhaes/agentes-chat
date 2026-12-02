@@ -4889,6 +4889,7 @@
     "labelFile": "Die Datei {{path}}",
     "placeholder": "Hier eingeben",
     "account": "Konto: {{username}}.",
+    "accountShort": "Konto {{username}}",
     "private": "Wird verschlüsselt direkt an den Computer gesendet. Es bleibt aus dem Chat heraus und vom Agenten fern.",
     "send": "Senden",
     "decline": "Ablehnen",
@@ -5341,6 +5342,7 @@
     },
     "card": {
       "save": "Im Vault speichern",
+      "saveFor": "Im Vault für {{agent}} speichern",
       "saveText": "Beim nächsten Mal verwenden deine Agenten es, ohne dich zu fragen.",
       "scope": "Speichern als",
       "personalText": "Nur du siehst es",
@@ -5455,7 +5457,7 @@
     "askManyOther_other": "Ich brauche ein OK, damit diese {{count}} weitergehen:",
     "all": {
       "approve": "Alle freigeben",
-      "refuse": "Für alle nicht jetzt",
+      "refuse": "Alle ablehnen",
       "partial": "Du kannst über {{mine}} von {{count}} entscheiden: Alle freigeben gilt nur für diese. Der Rest wartet auf {{who}}.",
       "partialAdmin": "einen Admin",
       "waitingCount_one": "{{count}} wartet",
@@ -5551,7 +5553,30 @@
     "refusedByYou": "Von dir abgelehnt · {{when}}",
     "expiresIn": "Läuft ab in {{time}}",
     "expired": "Abgelaufen",
-    "expiresDetail": "läuft ab in {{time}}",
+    "change": {
+      "description": "Neue Beschreibung",
+      "comment": "Kommentar",
+      "message": "Nachricht",
+      "text": "Inhalt"
+    },
+    "warning": {
+      "production": "Geht in Produktion",
+      "leaves": "Verlässt die Firma · kann nicht rückgängig gemacht werden",
+      "leavesPersonal": "Geht an jemand anderen · kann nicht rückgängig gemacht werden",
+      "noUndo": "Kann nicht rückgängig gemacht werden",
+      "revert": "Mit einem Revert rückgängig zu machen",
+      "unsent": "Bleibt in den Entwürfen: Es wird nichts gesendet"
+    },
+    "seeAll": "Alles ansehen",
+    "seeRequest": "Ganze Anfrage ansehen",
+    "seeWholeText": "Ganzen Text ansehen",
+    "requestDetails": "Details der Anfrage",
+    "validUntil": "Gültig bis {{when}}",
+    "asksYou": "<b>{{name}}</b> bittet um deine Freigabe",
+    "asksAny": "<b>{{name}}</b> bittet um eine Freigabe",
+    "openIn": "In {{service}} öffnen",
+    "from": "von {{mailbox}}",
+    "nextTime": "Nächstes Mal",
     "ahead": {
       "line": "Gibt eine künftige Aktion frei: Sie läuft {{when}} von selbst, ohne erneut zu fragen",
       "scheduled": "Geplant für {{when}}",
@@ -5588,7 +5613,24 @@
         "other": "{{target}} freigeben"
       },
       "github": {
-        "merge_pull_request": "PR #{{number}} in {{repo}} mergen",
+        "merge_pull_request": "PR #{{number}} mergen",
+        "pull": {
+          "body": "Beschreibung von PR #{{number}} aktualisieren",
+          "title": "PR #{{number}} umbenennen",
+          "close": "PR #{{number}} schließen",
+          "reopen": "PR #{{number}} wieder öffnen",
+          "other": "PR #{{number}} ändern"
+        },
+        "issue": {
+          "body": "Beschreibung von Issue #{{number}} aktualisieren",
+          "title": "Issue #{{number}} umbenennen",
+          "close": "Issue #{{number}} schließen",
+          "reopen": "Issue #{{number}} wieder öffnen",
+          "other": "Issue #{{number}} ändern"
+        },
+        "comment": "Issue #{{number}} kommentieren",
+        "createIssue": "Issue „{{title}}“ erstellen",
+        "createPull": "PR „{{title}}“ öffnen",
         "pull_request_review_write": "PR #{{number}} in {{repo}} prüfen",
         "actions_run_trigger": "{{method}} in {{repo}} ausführen",
         "delete_repository": "Repository {{repo}} löschen"
@@ -5774,6 +5816,7 @@
       "issueStatus": "<b>{{name}}</b> hat eine Aufgabe verschoben, der du folgst",
       "issueDone": "<b>{{name}}</b> hat eine Aufgabe abgeschlossen, der du folgst",
       "approval": "<b>{{name}}</b> hat um eine Freigabe gebeten",
+      "approvalDoing": "<b>{{name}}</b> möchte {{doing}}",
       "missionFinished": "<b>{{name}}</b> hat eine Mission abgeschlossen",
       "missionStopped": "<b>{{name}}</b> hat eine Mission gestoppt",
       "routineFinished": "<b>{{name}}</b> hat eine Routine abgeschlossen",
@@ -5962,7 +6005,6 @@
     "technical": "Technische Details",
     "summary_one": "{{count}} Anfrage wartet auf dich",
     "summary_other": "{{count}} Anfragen warten auf dich",
-    "urgent": "die dringendste läuft in {{time}} ab",
     "nothing": "Gerade wartet nichts auf dich.",
     "search": "Anfragen durchsuchen",
     "filters": "Filtern",
@@ -5985,8 +6027,6 @@
       "draft": "will einen E-Mail-Entwurf speichern",
       "other": "fragt nach einer Freigabe"
     },
-    "left": "{{time}} zum Entscheiden",
-    "leftUrgent": "läuft ab in {{time}}",
     "trait": {
       "production": "Produktion",
       "irreversible": "Nicht umkehrbar",
@@ -6097,7 +6137,7 @@
         "readsOnly": "Liest nur"
       },
       "undo": "Rückgängig",
-      "deadline": "Verbleibende Zeit",
+      "deadline": "Gültig bis",
       "decides": "Wer entscheidet",
       "decidesRole": "Alle mit der Rolle {{role}}",
       "state": "Status",
@@ -6878,7 +6918,17 @@
       "foldersMore_female": "Neben ihrem eigenen Ordner nutzt sie diese:",
       "foldersUnknown": "{{machine}} hat seine erlaubten Ordner noch nicht gemeldet.",
       "foldersHidden": "Nur Admins und wer {{machine}} verbunden hat, sehen die erlaubten Ordner.",
-      "foldersHint": "Einen weiteren Ordner erlaubt die Person, die den Computer verbunden hat, direkt auf dem Computer."
+      "foldersHint": "Einen weiteren Ordner erlaubt die Person, die den Computer verbunden hat, direkt auf dem Computer.",
+      "ownMcp": {
+        "title": "Deine MCP-Server verwenden",
+        "hint": "Claude Code lädt auch die MCP-Server, die du auf {{machine}} mit Benutzer-Scope hinzugefügt hast (`claude mcp add --scope user`), und deine Benutzereinstellungen dort, und was sie erlauben, läuft ohne Rückfrage im Chat. Alle, die mit {{name}} sprechen können, können sie nutzen.",
+        "blocked": {
+          "brain": "Funktioniert nur, wenn der Agent Claude Code verwendet.",
+          "system": "Auf {{machine}} arbeitet jeder Agent als eigener Benutzer und kann deine daher nicht lesen.",
+          "sign_in": "Funktioniert nur mit der eigenen Anmeldung von Claude Code auf {{machine}}, nicht mit einem gespeicherten Konto.",
+          "runner": "Aktualisiere das agentes.chat-Programm auf {{machine}}, um es zu nutzen."
+        }
+      }
     },
     "settings": {
       "sections": "Bereiche der Einstellungen",
@@ -20671,7 +20721,6 @@
     },
     "card": {
       "group": "Hilfeanfrage von {{name}} im Browser",
-      "left": "Noch {{time}}",
       "where": "Im Browser von {{name}}",
       "open": "Öffnen",
       "openHint": "Öffnet die Seite von {{name}} live. Wer sie zuerst öffnet, erledigt die Bitte und drückt auf Fertig.",
@@ -21446,8 +21495,8 @@
       "offline": "Offline seit {{time}}"
     },
     "ask": {
-      "banner": "{{name}} braucht dich: „{{ask}}“ · {{time}}",
-      "bannerOther": "{{name}} hat {{person}} gefragt: „{{ask}}“ · {{time}}"
+      "banner": "{{name}} braucht dich: „{{ask}}“",
+      "bannerOther": "{{name}} hat {{person}} gefragt: „{{ask}}“"
     },
     "state": {
       "opening": "Computer von {{name}} wird geöffnet…",

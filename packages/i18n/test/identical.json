@@ -1220,7 +1220,8 @@
       "machines.maintenance.short.host_maintenance",
       "machines.maintenance.short.other",
       "unreads.conversations",
-      "empty.appVersion"
+      "empty.appVersion",
+      "approval.change.message"
     ],
     "de": [
       "devices.permission.names.automation",
