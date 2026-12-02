@@ -219,7 +219,7 @@ describe("a screen of rows", () => {
     expect(all).toContain("ListEmptyComponent={");
   });
 
-  test("Ver todos on Android, as the other pushed lists with a large title: the bars' tone once rows pass under the bar, a band behind the navigation buttons", () => {
+  test("See all on Android, as the other pushed lists with a large title: the bars' tone once rows pass under the bar, a band behind the navigation buttons", () => {
     const all = src("chats/ConversationListScreen.tsx");
     // The bar takes the bars' tone as the rows scroll under it; in a pane the bar is the pane's, with nothing to tone.
     expect(all).toContain("const onScroll = useScrolledBar(usePane() === null);");
