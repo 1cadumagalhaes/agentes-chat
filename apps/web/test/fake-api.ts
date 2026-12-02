@@ -1782,6 +1782,7 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         log("account.phoneSignIn");
         return {
           token: `tok-${state.calls.filter((c) => c.method === "account.phoneSignIn").length}`,
+          code: "ABCD-EFGH",
           server: state.phoneServer ?? "https://app.agentes.chat",
           expiresIn: 180,
         };

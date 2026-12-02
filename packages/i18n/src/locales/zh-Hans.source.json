@@ -1454,6 +1454,27 @@
   "auth.tooManyTries": {
     "value": "Too many tries. Wait a few minutes and try again."
   },
+  "auth.code.ask": {
+    "value": "Have a code?"
+  },
+  "auth.code.title": {
+    "value": "Type the code"
+  },
+  "auth.code.lead": {
+    "value": "On a device where you're signed in, open Your account › Open on another device › Computer."
+  },
+  "auth.code.label": {
+    "value": "Sign-in code"
+  },
+  "auth.code.invalid": {
+    "value": "This code expired or was already used. Make a new one on your other device."
+  },
+  "auth.code.tries": {
+    "value": {
+      "one": "Too many tries of a sign-in code. Try again in {{count}} minute.",
+      "other": "Too many tries of a sign-in code. Try again in {{count}} minutes."
+    }
+  },
   "auth.passwordTries": {
     "value": {
       "one": "Too many password tries on this account. Try again in {{count}} minute.",
@@ -5998,9 +6019,6 @@
   "shell.openOnPhone": {
     "value": "Open on your phone"
   },
-  "shell.openOnPhoneHint": {
-    "value": "Sign in to the app with a QR code"
-  },
   "shell.addPassword": {
     "value": "Add a password"
   },
@@ -6612,6 +6630,36 @@
   },
   "openOnPhone.localOnlyHere": {
     "value": "Turn on Reach it from your phone and teammates. Then come back here."
+  },
+  "openOnPhone.title": {
+    "value": "Open on another device"
+  },
+  "openOnPhone.rowHint": {
+    "value": "Sign in on your phone or another computer"
+  },
+  "openOnPhone.tabPhone": {
+    "value": "Phone"
+  },
+  "openOnPhone.tabComputer": {
+    "value": "Computer"
+  },
+  "openOnPhone.localOnlyComputer": {
+    "value": "This server only opens on the computer it runs on, so no other computer can reach it."
+  },
+  "openOnPhone.stepOpen": {
+    "value": "On the other computer, open <b>{{server}}</b>."
+  },
+  "openOnPhone.stepCode": {
+    "value": "Choose {{ask}} and type this code. Or copy the link and open it there."
+  },
+  "openOnPhone.stepLink": {
+    "value": "Copy the link and open it there."
+  },
+  "openOnPhone.privateComputer": {
+    "value": "Whoever has this code or link signs in as you. It works once."
+  },
+  "openOnPhone.passwordNudge": {
+    "value": "To sign in there later with your email, <a>add a password</a>."
   },
   "surface.link.consent": {
     "value": "{{assistant}} by agentes.chat may message you on {{surface}} about your workspaces, and call you only when something is urgent and you allow it. Write stop to turn this off."
@@ -14144,6 +14192,15 @@
   },
   "notifications.wait.resolved": {
     "value": "{{name}} got your answer and is back at work"
+  },
+  "notifications.newSignIn.line": {
+    "value": "New sign-in to your account: {{device}}"
+  },
+  "notifications.newSignIn.lineBare": {
+    "value": "Your account signed in on another device"
+  },
+  "notifications.newSignIn.app": {
+    "value": "agentes app"
   },
   "notifications.what.mention": {
     "value": "<b>{{name}}</b> mentioned you"

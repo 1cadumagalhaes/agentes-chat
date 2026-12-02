@@ -8018,7 +8018,12 @@ export type NotificationKind =
    */
   | "team_watch"
   /** An agent's work stopped on its monthly budget: `source.agentId`, `latest.percent`. */
-  | "budget_paused";
+  | "budget_paused"
+  /**
+   * The person's account signed in on another device with a sign-in one of theirs made ("Open on another device"):
+   * `latest.reason` `link` or `code`, `latest.browser`, `latest.os` and `latest.ip`. Inbox only.
+   */
+  | "new_sign_in";
 
 /** "O Gerente aprova por você" (ADR 0139 §2): what the person let the workspace's right hand approve. */
 export interface RightHandApprovals {
@@ -8204,6 +8209,10 @@ export interface NotificationLatest {
   share?: number;
   /** A reminder of what was left unread: how many things still wait on the person, this one included. */
   still?: number;
+  /** `new_sign_in`: the browser (`chrome 142`, `app` for the phone app), its system (`osName`) and address. */
+  browser?: string;
+  os?: string;
+  ip?: string;
 }
 
 /** A run a `run_failed` row lists: its agent and where it failed (`key` names both). */

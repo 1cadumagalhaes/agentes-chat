@@ -1273,6 +1273,13 @@ export const featureKeysPtBR = {
     teamServerLeadShort: "O que o time abre no navegador.",
     /** A tela do servidor da equipe: a pergunta é o título, em duas linhas, na régua do login. */
     teamServerQuestion: "Qual é o endereço da sua equipe?",
+    computerSignIn: {
+      title: "Entrar em um computador",
+      stepOpen: "No computador, abra {{server}}.",
+      stepCode: "Escolha {{ask}} na página de entrada e digite este código.",
+      stepLink: "Mande este link para você e abra no computador.",
+      share: "Compartilhar o link",
+    },
     account: {
       title: "Conta",
       save: "OK",

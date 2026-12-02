@@ -628,6 +628,16 @@
     "hidePassword": "Masquer le mot de passe",
     "capsLock": "Verr. Maj est activé",
     "tooManyTries": "Trop de tentatives. Attendez quelques minutes et réessayez.",
+    "code": {
+      "ask": "Vous avez un code ?",
+      "title": "Saisissez le code",
+      "lead": "Sur un appareil où vous êtes connecté, ouvrez Votre compte › Ouvrir sur un autre appareil › Ordinateur.",
+      "label": "Code de connexion",
+      "invalid": "Ce code a expiré ou a déjà servi. Créez-en un autre sur votre autre appareil.",
+      "tries_one": "Trop d'essais de code de connexion. Réessayez dans {{count}} minute.",
+      "tries_many": "Trop d'essais de code de connexion. Réessayez dans {{count}} minutes.",
+      "tries_other": "Trop d'essais de code de connexion. Réessayez dans {{count}} minutes."
+    },
     "passwordTries_one": "Trop de tentatives de mot de passe sur ce compte. Réessayez dans {{count}} minute.",
     "passwordTries_many": "Trop de tentatives de mot de passe sur ce compte. Réessayez dans {{count}} minutes.",
     "passwordTries_other": "Trop de tentatives de mot de passe sur ce compte. Réessayez dans {{count}} minutes.",
@@ -2513,7 +2523,6 @@
       "useCode": "Utiliser le code"
     },
     "openOnPhone": "Ouvrir sur votre téléphone",
-    "openOnPhoneHint": "Se connecter à l'app avec un QR code",
     "addPassword": "Ajouter un mot de passe",
     "addPasswordHint": "Pour vous connecter depuis d'autres navigateurs et appareils",
     "addPasswordLabel": "Nouveau mot de passe",
@@ -2752,7 +2761,17 @@
     "failed": "Impossible de créer le code.",
     "localOnly": "Ce serveur ne s'ouvre que sur l'ordinateur où il tourne, donc votre téléphone ne peut pas le joindre.",
     "localOnlyHow": "Dans l'app agentes.chat de cet ordinateur, activez Y accéder depuis votre téléphone et vos collègues dans Paramètres › Serveur sur ce {{device}}. Puis revenez ici.",
-    "localOnlyHere": "Activez Y accéder depuis votre téléphone et vos collègues. Puis revenez ici."
+    "localOnlyHere": "Activez Y accéder depuis votre téléphone et vos collègues. Puis revenez ici.",
+    "title": "Ouvrir sur un autre appareil",
+    "rowHint": "Connectez-vous sur votre téléphone ou un autre ordinateur",
+    "tabPhone": "Téléphone",
+    "tabComputer": "Ordinateur",
+    "localOnlyComputer": "Ce serveur ne s'ouvre que sur l'ordinateur où il tourne, donc aucun autre ordinateur ne peut le joindre.",
+    "stepOpen": "Sur l'autre ordinateur, ouvrez <b>{{server}}</b>.",
+    "stepCode": "Choisissez {{ask}} et saisissez ce code. Ou copiez le lien et ouvrez-le là-bas.",
+    "stepLink": "Copiez le lien et ouvrez-le là-bas.",
+    "privateComputer": "Quiconque a ce code ou ce lien se connecte en votre nom. Il ne fonctionne qu'une fois.",
+    "passwordNudge": "Pour vous y connecter plus tard avec votre e-mail, <a>ajoutez un mot de passe</a>."
   },
   "surface": {
     "link": {
@@ -5988,6 +6007,11 @@
         "draft": "enregistrer un brouillon"
       },
       "resolved": "{{name}} a reçu votre réponse et s'est remis au travail"
+    },
+    "newSignIn": {
+      "line": "Nouvelle connexion à votre compte : {{device}}",
+      "lineBare": "Votre compte s'est connecté sur un autre appareil",
+      "app": "app agentes"
     },
     "what": {
       "mention": "<b>{{name}}</b> vous a mentionné",

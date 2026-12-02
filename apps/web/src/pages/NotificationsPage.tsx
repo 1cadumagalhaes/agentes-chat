@@ -186,6 +186,8 @@ function sourceOf(t: TFunction, n: AppNotification, channelName: (id: string) =>
   if (device) [icon, label] = [device.phoneId ? "phone" : "computer", t("devices.notice.source")];
   else if (WIDGET_NOTICES.has(n.kind)) [icon, label] = ["grid", t("notifications.source.dashboard")];
   else if (n.kind === "approval") [icon, label] = ["shield", t("notifications.source.approval")];
+  // A sign-in on another device: Your account, where a new password ends every other session.
+  else if (n.kind === "new_sign_in") [icon, label] = ["lock", t("settings.section.account")];
   else if (n.kind === "approval_cover" || n.kind === "right_hand_paused")
     [icon, label] = ["approve", t("settings.section.approvals")];
   // A request opens People › Convites, where it is answered (ADR 0184); someone who joined, Members.

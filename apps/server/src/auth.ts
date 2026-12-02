@@ -1368,16 +1368,11 @@ const SIGN_IN_CODE_INVALID_MESSAGE = "This code expired or was already used";
  * device would sign out the other. One minted from a session is recorded (audit and the person's inbox): a sign-in
  * they didn't make shows. Neither the token nor the code is ever logged: both come in the body.
  */
-function deviceSignIn(deps: {
-  db: Database;
-  config: Config;
-  log: Logger;
-  rateLimiter: RateLimiter;
-  pubsub?: PubSub;
-}) {
+function deviceSignIn(deps: { db: Database; config: Config; log: Logger; rateLimiter: RateLimiter; pubsub?: PubSub }) {
   const { db, config, log, rateLimiter } = deps;
-  type Ctx = Parameters<Parameters<typeof createAuthEndpoint>[2]>[0];
-  const refuse = () => new APIError("UNAUTHORIZED", { code: SIGN_IN_CODE_INVALID, message: SIGN_IN_CODE_INVALID_MESSAGE });
+  type Ctx = Parameters<typeof setSessionCookie>[0];
+  const refuse = () =>
+    new APIError("UNAUTHORIZED", { code: SIGN_IN_CODE_INVALID, message: SIGN_IN_CODE_INVALID_MESSAGE });
 
   const trade = async (ctx: Ctx, key: string, via: "link" | "code") => {
     const { internalAdapter } = ctx.context;
@@ -1413,7 +1408,7 @@ function deviceSignIn(deps: {
           os: systemOfUserAgent(agent),
           ip: ip === "unknown" ? null : ip,
         },
-      ).catch((error) => log.error({ err: error, userId: user.id }, "new sign-in not recorded"));
+      ).catch((error) => log.error("new sign-in not recorded", { userId: user.id, error }));
     }
     return ctx.json({ user: { id: user.id, name: user.name, email: user.email } });
   };

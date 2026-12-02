@@ -1127,6 +1127,13 @@
     "accountNoWorkspace": "ワークスペースはまだありません",
     "teamServerLeadShort": "チームがブラウザで開いているアドレスです。",
     "teamServerQuestion": "チームのアドレスは？",
+    "computerSignIn": {
+      "title": "コンピューターでサインイン",
+      "stepOpen": "コンピューターで {{server}} を開きます。",
+      "stepCode": "サインインページで {{ask}} を選び、このコードを入力します。",
+      "stepLink": "このリンクを自分に送って、コンピューターで開きます。",
+      "share": "リンクを共有"
+    },
     "account": {
       "title": "アカウント",
       "save": "OK",

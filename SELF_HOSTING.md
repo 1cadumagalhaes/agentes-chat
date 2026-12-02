@@ -163,7 +163,7 @@ one's container (Caddy or Tailscale), which `docker compose up` alone would leav
    **Connected**.
 2. Install the agentes.chat app.
 3. Point the phone's camera at a QR code for your instance. The setup prints one at the end; in the
-   web app, **Open on your phone** (**Abrir no celular** in Portuguese) in **Settings › Your account**
+   web app, **Open on another device › Phone** (**Abrir em outro dispositivo › Celular** in Portuguese) in **Settings › Your account**
    shows one that also signs you in. Or, on the app's sign-in screen, tap the server line
    (**Server: agentes.chat · Change**, or **Servidor: agentes.chat · Trocar**), then
    **Scan QR code** (**Escanear QR code**), or type the address and tap **Use this server**
@@ -177,6 +177,12 @@ If the app can't reach the server, open the Tailscale app, check that it's conne
 The QR code is a link, `agenteschat://connect?server=<the address, URL-encoded>`, the one the setup
 prints as **App**. The web app's adds `&token=<a one-time sign-in>`, which works once, within 3
 minutes, for whoever scans it: show it to your own phone only.
+
+To sign in on another computer without a password, open **Settings › Your account › Open on another
+device › Computer** on a device where you are signed in (or **Sign in on a computer** in the phone
+app's account page). Type its 8-character code at **Have a code?** on the other computer's sign-in
+page, or open its link there. It works once, within 3 minutes, and shows in your inbox and the
+audit log.
 
 </details>
 

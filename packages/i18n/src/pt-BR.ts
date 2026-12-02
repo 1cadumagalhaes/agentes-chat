@@ -636,6 +636,15 @@ export const ptBR = {
     hidePassword: "Esconder senha",
     capsLock: "Caps Lock ligado",
     tooManyTries: "Muitas tentativas. Espere alguns minutos e tente de novo.",
+    code: {
+      ask: "Tem um código?",
+      title: "Digite o código",
+      lead: "Num dispositivo em que você já entrou, abra Sua conta › Abrir em outro dispositivo › Computador.",
+      label: "Código de entrada",
+      invalid: "Este código expirou ou já foi usado. Gere outro no seu outro dispositivo.",
+      tries_one: "Muitas tentativas de código de entrada. Tente de novo em {{count}} minuto.",
+      tries_other: "Muitas tentativas de código de entrada. Tente de novo em {{count}} minutos.",
+    },
     passwordTries_one: "Muitas tentativas de senha nesta conta. Tente de novo em {{count}} minuto.",
     passwordTries_other: "Muitas tentativas de senha nesta conta. Tente de novo em {{count}} minutos.",
     accountBlocked: "Esta conta não pode entrar.",
@@ -2546,7 +2555,6 @@ export const ptBR = {
       useCode: "Usar o código",
     },
     openOnPhone: "Abrir no celular",
-    openOnPhoneHint: "Entre no app com um QR code",
     addPassword: "Adicionar uma senha",
     addPasswordHint: "Para entrar por outros navegadores e aparelhos",
     addPasswordLabel: "Nova senha",
@@ -2794,6 +2802,16 @@ export const ptBR = {
     localOnlyHow:
       "No app do agentes.chat desse computador, ligue Acessar pelo celular e pela equipe em Configurações › Servidor neste {{device}}. Depois volte aqui.",
     localOnlyHere: "Ligue Acessar pelo celular e pela equipe. Depois volte aqui.",
+    title: "Abrir em outro dispositivo",
+    rowHint: "Entre no celular ou em outro computador",
+    tabPhone: "Celular",
+    tabComputer: "Computador",
+    localOnlyComputer: "Este servidor só abre no computador onde ele roda, então nenhum outro computador chega a ele.",
+    stepOpen: "No outro computador, abra <b>{{server}}</b>.",
+    stepCode: "Escolha {{ask}} e digite este código. Ou copie o link e abra lá.",
+    stepLink: "Copie o link e abra lá.",
+    privateComputer: "Quem tiver este código ou link entra na sua conta. Vale uma vez.",
+    passwordNudge: "Para entrar lá depois com seu e-mail, <a>adicione uma senha</a>.",
   },
   surface: {
     link: {
@@ -6185,6 +6203,11 @@ export const ptBR = {
       },
       resolved: "O {{name}} recebeu sua resposta e voltou a trabalhar",
       resolved_female: "A {{name}} recebeu sua resposta e voltou a trabalhar",
+    },
+    newSignIn: {
+      line: "Nova entrada na sua conta: {{device}}",
+      lineBare: "Sua conta entrou em outro dispositivo",
+      app: "app agentes",
     },
     what: {
       mention: "<b>{{name}}</b> mencionou você",

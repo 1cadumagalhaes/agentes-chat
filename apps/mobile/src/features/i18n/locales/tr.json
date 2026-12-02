@@ -1210,6 +1210,13 @@
     "accountNoWorkspace": "Henüz çalışma alanı yok",
     "teamServerLeadShort": "Ekibinizin tarayıcıda açtığı adres.",
     "teamServerQuestion": "Ekibinizin adresi nedir?",
+    "computerSignIn": {
+      "title": "Bilgisayarda oturum aç",
+      "stepOpen": "Bilgisayarda {{server}} adresini açın.",
+      "stepCode": "Giriş sayfasında {{ask}} seçeneğini seçip bu kodu yazın.",
+      "stepLink": "Bu bağlantıyı kendinize gönderip bilgisayarda açın.",
+      "share": "Bağlantıyı paylaş"
+    },
     "account": {
       "title": "Hesap",
       "save": "Tamam",

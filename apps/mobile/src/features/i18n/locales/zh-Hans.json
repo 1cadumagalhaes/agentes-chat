@@ -1127,6 +1127,13 @@
     "accountNoWorkspace": "还没有工作区",
     "teamServerLeadShort": "你的团队在浏览器中打开的地址。",
     "teamServerQuestion": "你团队的地址是什么？",
+    "computerSignIn": {
+      "title": "在电脑上登录",
+      "stepOpen": "在电脑上打开 {{server}}。",
+      "stepCode": "在登录页选择“{{ask}}”并输入这个登录码。",
+      "stepLink": "把这个链接发给自己，在电脑上打开。",
+      "share": "分享链接"
+    },
     "account": {
       "title": "账号",
       "save": "确定",

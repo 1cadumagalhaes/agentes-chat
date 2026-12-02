@@ -598,6 +598,14 @@
     "hidePassword": "隐藏密码",
     "capsLock": "大写锁定已开启",
     "tooManyTries": "尝试次数过多。请等几分钟后再试。",
+    "code": {
+      "ask": "有登录码吗？",
+      "title": "输入登录码",
+      "lead": "在已登录的设备上，打开 你的账号 › 在其他设备上打开 › 电脑。",
+      "label": "登录码",
+      "invalid": "这个登录码已过期或已被使用。请在你的另一台设备上重新生成。",
+      "tries_other": "登录码尝试次数过多。请在 {{count}} 分钟后重试。"
+    },
     "passwordTries_other": "此账号的密码尝试次数过多。请在 {{count}} 分钟后重试。",
     "accountBlocked": "这个账号无法登录。",
     "passwordHelp": "至少 8 个字符。",
@@ -2362,7 +2370,6 @@
       "useCode": "使用验证码"
     },
     "openOnPhone": "在手机上打开",
-    "openOnPhoneHint": "用二维码登录应用",
     "addPassword": "设置密码",
     "addPasswordHint": "用于在其他浏览器和设备上登录",
     "addPasswordLabel": "新密码",
@@ -2575,7 +2582,17 @@
     "failed": "无法生成二维码。",
     "localOnly": "这台服务器只能在运行它的电脑上打开，所以你的手机无法访问它。",
     "localOnlyHow": "在那台电脑的 agentes.chat 应用中，打开设置 › 这台 {{device}} 上的服务器里的“从你的手机和队友那里访问”，然后回到这里。",
-    "localOnlyHere": "打开“从你的手机和队友那里访问”，然后回到这里。"
+    "localOnlyHere": "打开“从你的手机和队友那里访问”，然后回到这里。",
+    "title": "在其他设备上打开",
+    "rowHint": "在手机或另一台电脑上登录",
+    "tabPhone": "手机",
+    "tabComputer": "电脑",
+    "localOnlyComputer": "这台服务器只能在运行它的电脑上打开，所以其他电脑无法访问它。",
+    "stepOpen": "在另一台电脑上打开 <b>{{server}}</b>。",
+    "stepCode": "选择“{{ask}}”并输入这个登录码。也可以复制链接，在那台电脑上打开。",
+    "stepLink": "复制链接，在那台电脑上打开。",
+    "privateComputer": "任何拿到这个登录码或链接的人都能以你的身份登录。只能使用一次。",
+    "passwordNudge": "以后想用邮箱在那里登录，<a>请设置密码</a>。"
   },
   "surface": {
     "link": {
@@ -5555,6 +5572,11 @@
         "draft": "保存草稿"
       },
       "resolved": "{{name}} 收到了你的回复，已继续工作"
+    },
+    "newSignIn": {
+      "line": "你的账号有新的登录：{{device}}",
+      "lineBare": "你的账号在另一台设备上登录了",
+      "app": "agentes 应用"
     },
     "what": {
       "mention": "<b>{{name}}</b> 提及了你",
