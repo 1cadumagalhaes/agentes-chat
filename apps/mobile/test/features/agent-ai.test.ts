@@ -367,7 +367,7 @@ describe("the agent's AI", () => {
     expect(settings).not.toContain("<AddAccount");
     expect(settings).toContain("plan: planOfAccount(a),");
     // For one of the person's agents that thinks with it, else on its own.
-    expect(settings).toContain("agent.ownerUserId === meId || isRightHand(agent)");
+    expect(settings).toContain("ownsAgentMe(agent, meId) || isRightHand(agent)");
     expect(card).toMatch(/forNew\?: string;\s+again\?: string;/);
     // The page signs that login in again: for an agent, as a row's own sign-in; with none, by itself on its computer.
     expect(sheet).toContain("ask.again && againChoice ? { id: ask.again, choice: againChoice");

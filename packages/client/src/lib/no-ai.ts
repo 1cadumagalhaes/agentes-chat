@@ -283,9 +283,20 @@ export const maySetAgentAi = (
   org: Parameters<typeof can>[0],
 ) => ownsAgentMe(agent, meId) || managesAgent(agent) || can(org, "manage_credentials");
 
-/** Who connects an agent's AI, for a person who may not: its owner (`owner`, by first name) or an admin. */
-export const noAiLockedLine = (t: TFunction, name: string, owner: string | null | undefined) =>
-  owner ? t("noAi.locked", { name, owner: owner.split(" ")[0] }) : t("noAi.lockedAdmins");
+/**
+ * Who connects an agent's AI, for a person who may not: an admin, or its owner (`owner`: the person's name, said by
+ * first name, or with `ownerRoleId` the role's, ADR 0085 addendum of 2026-11-21: whoever holds it).
+ */
+export const noAiLockedLine = (
+  t: TFunction,
+  agent: { name: string; ownerRoleId?: string | null },
+  owner: string | null | undefined,
+) =>
+  !owner
+    ? t("noAi.lockedAdmins")
+    : agent.ownerRoleId
+      ? t("noAi.lockedRole", { name: agent.name, role: owner })
+      : t("noAi.locked", { name: agent.name, owner: firstName(owner) });
 
 /**
  * Who can do something about an agent with no AI: who sets its AI, and on the right hand any member, for their own

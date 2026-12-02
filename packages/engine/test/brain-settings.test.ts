@@ -839,7 +839,8 @@ describe("a plan thinks only for its owner's agents, one account each", () => {
     expect((await getAgentBrain(deps, bia.id, fx.org.id, fx.agent.id)).canUsePlans).toBe(true);
     await setAgentBrain(deps, bia.id, fx.org.id, fx.agent.id, { brain: "claude_code", account: ANAS });
     expect(await row()).toMatchObject({ brain: "claude_code", brainAccountId: ANAS });
-    // An admin who doesn't hold it chooses too, and so on an agent nobody answers for.
+    // An admin who doesn't hold it chooses too, their own plans included, and so on an agent nobody answers for.
+    expect((await getAgentBrain(deps, caio.id, fx.org.id, fx.agent.id)).canUsePlans).toBe(true);
     await setAgentBrain(deps, caio.id, fx.org.id, fx.agent.id, { brain: "model" });
     await setAgentBrain(deps, caio.id, fx.org.id, fx.agent.id, { brain: "claude_code", account: ANAS });
     expect(await row()).toMatchObject({ brainAccountId: ANAS });
@@ -847,6 +848,7 @@ describe("a plan thinks only for its owner's agents, one account each", () => {
       .update(schema.agents)
       .set({ ownerRoleId: null, brain: "model", brainAccountId: null })
       .where(eq(schema.agents.id, fx.agent.id));
+    expect((await getAgentBrain(deps, caio.id, fx.org.id, fx.agent.id)).canUsePlans).toBe(true);
     await setAgentBrain(deps, caio.id, fx.org.id, fx.agent.id, { brain: "claude_code", account: ANAS });
     expect(await row()).toMatchObject({ brainAccountId: ANAS });
   });

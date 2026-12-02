@@ -3802,6 +3802,7 @@
     "action": "Verbinden",
     "locked": "Wer die KI von {{name}} verbindet: ein Admin, mit einem API-Schlüssel, oder {{owner}}, mit dem eigenen Abo.",
     "lockedAdmins": "Nur ein Admin kann eine KI verbinden.",
+    "lockedRole": "Wer die KI von {{name}} verbindet: ein Admin oder Personen mit der Rolle {{role}}.",
     "lockedOwner": "Nur die Person, der der Agent gehört, verbindet ein Abo für ihn.",
     "rightHand": {
       "computer_away": "{{name}} kann gerade nicht antworten: Der Computer, auf dem das Abo angemeldet ist, ist nicht erreichbar.",
@@ -17671,7 +17672,8 @@
       "lastSeen": "zuletzt gesehen {{time}}",
       "offlineUnresponsive": "antwortet nicht mehr seit {{time}}",
       "offlineStopped": "agentes.chat beendet um {{time}}",
-      "offlineDropped": "Verbindung abgebrochen um {{time}}"
+      "offlineDropped": "Verbindung abgebrochen um {{time}}",
+      "offlineElsewhere": "mit einem anderen Workspace verbunden"
     },
     "line": {
       "ready": "Agenten können es jetzt nutzen.",
@@ -17689,12 +17691,14 @@
       "offlineUnresponsive": "Antwortet seit {{time}} nicht mehr, vielleicht kein Internet oder überlastet. Prüfe, ob er an und online ist.",
       "offlineStopped": "Die agentes.chat-App wurde um {{time}} auf diesem Computer beendet. Öffne die App wieder.",
       "offlineStoppedCli": "agentes.chat wurde um {{time}} auf diesem Computer beendet. Starte es dort neu.",
-      "offlineDropped": "Die Verbindung brach um {{time}} ab. Sie verbindet sich von selbst neu."
+      "offlineDropped": "Die Verbindung brach um {{time}} ab. Sie verbindet sich von selbst neu.",
+      "offlineElsewhere": "Mit einem anderen Workspace verbunden. Agenten warten, bis es zurück ist."
     },
     "technical": {
       "title": "Technische Details",
       "doctor": "Um den Grund zu sehen, führe dort das aus:"
     },
+    "bringBack": "Um ihn zurückzuholen, führe dort das aus und bestätige den Code:",
     "reason": {
       "locked": "Das Handy ist gesperrt",
       "unauthorized": "USB-Debugging ist für diesen Computer noch nicht zugelassen",
@@ -18255,6 +18259,7 @@
     "lead": "Prüf, ob der Code derselbe ist, der auf dem Computer angezeigt wird.",
     "code": "Code",
     "warning": "Bestätige nur, wenn du das gerade auf deinem Computer geöffnet hast.",
+    "movesAway": "Dieser Computer ist mit einem anderen Workspace verbunden. Wenn du ihn hier verbindest, wird er dort getrennt.",
     "asked": "Angefragt {{when}}",
     "near": "In der Nähe von {{place}}",
     "org": "Workspace",

@@ -3622,6 +3622,7 @@
     "action": "连接",
     "locked": "谁可以为 {{name}} 连接 AI：管理员（使用 API 密钥），或 {{owner}}（使用自己的套餐）。",
     "lockedAdmins": "只有管理员可以连接 AI。",
+    "lockedRole": "谁可以为 {{name}} 连接 AI：管理员，或拥有 {{role}} 角色的人。",
     "lockedOwner": "只有智能体的所有者才能为它连接套餐。",
     "rightHand": {
       "computer_away": "{{name}} 现在无法回答：套餐所在的电脑不可用。",
@@ -17101,7 +17102,8 @@
       "lastSeen": "上次在线 {{time}}",
       "offlineUnresponsive": "{{time}} 起无响应",
       "offlineStopped": "agentes.chat 于 {{time}} 停止",
-      "offlineDropped": "连接于 {{time}} 断开"
+      "offlineDropped": "连接于 {{time}} 断开",
+      "offlineElsewhere": "已连接到另一个工作区"
     },
     "line": {
       "ready": "智能体现在就可以使用它。",
@@ -17118,12 +17120,14 @@
       "offlineUnresponsive": "{{time}} 起无响应，可能没有网络或负载过高。请确认它已开机并连上网络。",
       "offlineStopped": "这台电脑上的 agentes.chat 应用于 {{time}} 停止运行。请重新打开应用。",
       "offlineStoppedCli": "这台电脑上的 agentes.chat 于 {{time}} 停止运行。请在这台电脑上重新启动它。",
-      "offlineDropped": "连接于 {{time}} 断开，会自动重连。"
+      "offlineDropped": "连接于 {{time}} 断开，会自动重连。",
+      "offlineElsewhere": "已连接到另一个工作区。智能体会等它回来。"
     },
     "technical": {
       "title": "技术细节",
       "doctor": "要查看原因，请在这台电脑上运行："
     },
+    "bringBack": "要把它接回来，请在这台电脑上运行以下命令并确认代码：",
     "reason": {
       "locked": "手机已锁定",
       "unauthorized": "还没有允许这台电脑进行 USB 调试",
@@ -17673,6 +17677,7 @@
     "lead": "请确认代码与电脑上显示的一致。",
     "code": "代码",
     "warning": "只有在你刚刚在自己电脑上打开此页面时才确认。",
+    "movesAway": "这台电脑已连接到另一个工作区。在这里连接会让它离开那里。",
     "asked": "请求于 {{when}}",
     "near": "位于 {{place}} 附近",
     "org": "工作区",

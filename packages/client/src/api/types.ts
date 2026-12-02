@@ -5821,6 +5821,8 @@ export interface Machine {
    * (its runner stopped), `dropped` (the link dropped). Null or absent: online, the workspace's own, or unknown.
    */
   offlineCause?: MachineOfflineCause | null;
+  /** Offline because the computer was connected to another workspace, never named (absent: an older server). */
+  movedAway?: boolean;
   lastSeenAt: string | null;
   hostname: string;
   /** `linux`, `darwin`, `windows` or `other` (`MachineOs`). */
@@ -6101,6 +6103,11 @@ export interface DeviceRequest {
   expiresAt: string;
   /** The code brings back this machine (same name, permissions and agents); only for people who may manage it. */
   reconnect?: { machineId: string; name: string; orgId: string; orgName: string };
+  /**
+   * The computer is connected to a workspace now: confirming it in another takes it from there. `orgId` only when the
+   * person is a member of that one (absent: an older server, or not connected).
+   */
+  connected?: { orgId: string | null };
 }
 
 /** `GET /api/desktop/latest?target=&arch=` (ADR 0036 §9): the newest app build. */
@@ -9603,8 +9610,8 @@ export type DeviceStatus =
   | { kind: "paused"; until: string | null }
   /** The workspace's own computer, away for what we do to it (`maintenance` says what; a move without it), since `since`. */
   | { kind: "moving"; since: string; maintenance?: ComputerMaintenance }
-  /** `cause`: a computer's, as `Machine.offlineCause`; absent: unknown. */
-  | { kind: "offline"; lastSeenAt: string | null; withHost?: boolean; cause?: MachineOfflineCause }
+  /** `cause`: a computer's, as `Machine.offlineCause`; absent: unknown. `elsewhere`: as `Machine.movedAway`. */
+  | { kind: "offline"; lastSeenAt: string | null; withHost?: boolean; cause?: MachineOfflineCause; elsewhere?: true }
   | { kind: "unsupported"; reason: string };
 
 export interface PhoneDevice {

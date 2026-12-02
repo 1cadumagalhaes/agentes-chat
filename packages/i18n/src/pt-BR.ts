@@ -4075,6 +4075,8 @@ export const ptBR = {
     action: "Conectar",
     locked: "Quem conecta a IA de {{name}}: um admin, com uma chave de API, ou {{owner}}, com o próprio plano.",
     lockedAdmins: "Só um admin pode conectar uma IA.",
+    /** The agent's owner is a role: whoever holds it connects the AI too. */
+    lockedRole: "Quem conecta a IA de {{name}}: um admin ou quem tem {{role}}.",
     lockedOwner: "Só o dono do agente conecta um plano para ele.",
     rightHand: {
       computer_away: "{{name}} não consegue responder agora: o computador do plano está fora do ar.",
@@ -18276,6 +18278,7 @@ export const ptBR = {
       offlineUnresponsive: "parou de responder às {{time}}",
       offlineStopped: "o agentes.chat parou às {{time}}",
       offlineDropped: "a conexão caiu às {{time}}",
+      offlineElsewhere: "conectado a outro workspace",
     },
     line: {
       ready: "Os agentes já podem usá-lo.",
@@ -18296,11 +18299,13 @@ export const ptBR = {
       offlineStopped: "O app agentes.chat parou neste computador às {{time}}. Abra o app de novo.",
       offlineStoppedCli: "O agentes.chat parou neste computador às {{time}}. Inicie de novo nele.",
       offlineDropped: "A conexão caiu às {{time}}. Ela volta sozinha.",
+      offlineElsewhere: "Conectado a outro workspace. Os agentes esperam ele voltar.",
     },
     technical: {
       title: "Detalhes técnicos",
       doctor: "Para ver o motivo, rode isto nele:",
     },
+    bringBack: "Para trazer de volta, rode isto nele e confirme o código:",
     reason: {
       locked: "O celular está bloqueado",
       unauthorized: "A depuração USB ainda não foi permitida para este computador",
@@ -18896,6 +18901,7 @@ export const ptBR = {
     lead: "Confira se o código é o mesmo que aparece no computador.",
     code: "Código",
     warning: "Só confirme se você acabou de abrir isso no seu computador.",
+    movesAway: "Este computador está conectado a outro workspace. Conectar aqui tira ele de lá.",
     asked: "Pediu {{when}}",
     near: "Perto de {{place}}",
     org: "Workspace",

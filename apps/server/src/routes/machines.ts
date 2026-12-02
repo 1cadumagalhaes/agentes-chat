@@ -167,6 +167,10 @@ export const Machine = z
       description:
         "Why it is offline, from its runner's last close: `unresponsive` (stopped answering: no network, or too busy), `stopped` (its runner stopped), `dropped` (the link dropped). Null: online, the workspace's own computer, or unknown.",
     }),
+    movedAway: z.boolean().openapi({
+      description:
+        "Offline because the computer was connected to another workspace (one runner home holds one connection, ADR 0025). That workspace is never named.",
+    }),
     lastSeenAt: z.string().nullable(),
     hostname: z.string(),
     os: z.string().openapi({ description: "`linux`, `darwin`, `windows` or `other`." }),
@@ -456,6 +460,10 @@ const DeviceCode = z
         description:
           "The code brings back this machine (same name, permissions and agents); only for people who may manage it.",
       }),
+    connected: z.object({ orgId: z.uuid().nullable() }).optional().openapi({
+      description:
+        "The computer is connected to a workspace now: confirming it in another takes it from there. `orgId` only when the person is a member of it.",
+    }),
   })
   .openapi("MachineDeviceCode");
 

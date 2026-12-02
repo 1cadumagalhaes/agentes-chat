@@ -3623,6 +3623,7 @@
     "action": "接続",
     "locked": "{{name}}のAIを接続できるのは、APIキーを使う管理者か、自分のプランを使う{{owner}}です。",
     "lockedAdmins": "AIを接続できるのは管理者だけです。",
+    "lockedRole": "{{name}}のAIを接続できるのは、管理者か{{role}}ロールを持つ人です。",
     "lockedOwner": "エージェントの持ち主だけがプランを接続できます。",
     "rightHand": {
       "computer_away": "{{name}}は今は返信できません。プランのコンピューターが使えません。",
@@ -17032,7 +17033,8 @@
       "lastSeen": "最終接続 {{time}}",
       "offlineUnresponsive": "{{time}} から応答なし",
       "offlineStopped": "{{time}} に agentes.chat が停止",
-      "offlineDropped": "{{time}} に接続が切断"
+      "offlineDropped": "{{time}} に接続が切断",
+      "offlineElsewhere": "別のワークスペースに接続中"
     },
     "line": {
       "ready": "エージェントが今すぐ使えます。",
@@ -17049,12 +17051,14 @@
       "offlineUnresponsive": "{{time}} から応答がありません。インターネットがないか、負荷が高すぎる可能性があります。電源が入っていてインターネットにつながっているか確かめてください。",
       "offlineStopped": "このコンピューターの agentes.chat アプリが {{time}} に停止しました。アプリをもう一度開いてください。",
       "offlineStoppedCli": "このコンピューターの agentes.chat が {{time}} に停止しました。そのコンピューターでもう一度起動してください。",
-      "offlineDropped": "{{time}} に接続が切れました。自動で再接続します。"
+      "offlineDropped": "{{time}} に接続が切れました。自動で再接続します。",
+      "offlineElsewhere": "別のワークスペースに接続されています。エージェントは復帰を待っています。"
     },
     "technical": {
       "title": "技術的な詳細",
       "doctor": "原因を確かめるには、そのコンピューターでこれを実行してください:"
     },
+    "bringBack": "戻すには、そのコンピューターでこれを実行してコードを確認してください:",
     "reason": {
       "locked": "スマートフォンがロックされています",
       "unauthorized": "このコンピューターからのUSB デバッグがまだ許可されていません",
@@ -17604,6 +17608,7 @@
     "lead": "コンピューターに表示されているコードと同じか確認してください。",
     "code": "コード",
     "warning": "自分のコンピューターでこれを開いた直後の場合のみ確認してください。",
+    "movesAway": "このコンピューターは別のワークスペースに接続されています。ここで接続すると、そちらからは外れます。",
     "asked": "{{when}}にリクエスト",
     "near": "{{place}}付近",
     "org": "ワークスペース",

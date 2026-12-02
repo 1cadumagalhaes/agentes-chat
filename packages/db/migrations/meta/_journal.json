@@ -2661,6 +2661,13 @@
       "when": 1796247079778,
       "tag": "0384_right_hand_seat_computer",
       "breakpoints": true
+    },
+    {
+      "idx": 382,
+      "version": "7",
+      "when": 1796252036608,
+      "tag": "0385_machine_moved_to",
+      "breakpoints": true
     }
   ]
 }

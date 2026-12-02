@@ -13,6 +13,7 @@ import {
   useUpdateSettings,
 } from "@agenteschat/client";
 import { CLI_OF_BRAIN } from "@agenteschat/client/lib/activity";
+import { ownsAgentMe } from "@agenteschat/client/lib/agent-owner";
 import {
   accountSub,
   accountTitle,
@@ -374,7 +375,7 @@ export function useAccountActions(
   const signInAgain = (a: Account) => {
     const agentId = a.usedByIds?.find((id) => {
       const agent = dir.agentById.get(id);
-      return agent !== undefined && (agent.ownerUserId === meId || isRightHand(agent));
+      return agent !== undefined && (ownsAgentMe(agent, meId) || isRightHand(agent));
     });
     openConnectAi({
       plan: planOfAccount(a),

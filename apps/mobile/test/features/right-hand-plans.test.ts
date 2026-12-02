@@ -116,7 +116,7 @@ test("Connect for someone else's agent that the person manages signs a plan in f
   const sheet = source("ConnectAi.tsx");
   expect(sheet).toContain("named.includes(a.id) && connectsPlanFor(a, meId)");
   // `locked` (who connects it) is only for an agent that left the list: one they neither own nor manage.
-  expect(sheet).toContain("agents.length > 0 || bare ? undefined : one ? noAiLockedLine(t, one.name, owner)");
+  expect(sheet).toContain("noAiLockedLine(t, one, ownerNameIn(one, dir.memberById, roles))");
 });
 
 test("Lodi's instructions are any agent's: a row on its profile for who may change them, the same field on Editar", () => {

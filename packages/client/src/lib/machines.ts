@@ -52,6 +52,12 @@ export function shellQuote(value: string): string {
   return /^[\w@%+=:,./~-]+$/.test(value) ? value : `'${value.replace(/'/g, `'\\''`)}'`;
 }
 
+/**
+ * Connects a computer installed from the Terminal to this server again: it prints a code to confirm in the browser, and
+ * a computer that left for another workspace comes back as the computer it was.
+ */
+export const pairCommand = (origin: string) => `agentes-runner pair --server ${origin.replace(/\/+$/, "")}`;
+
 /** The terminal installer (servers, Linux): no code; it prints one to confirm in the browser. */
 export const installCommand = (origin: string) =>
   `curl -fsSL ${origin.replace(/\/+$/, "")}/api/machines/install.sh | sh`;

@@ -9396,6 +9396,9 @@
   "noAi.lockedAdmins": {
     "value": "Only an admin can connect an AI."
   },
+  "noAi.lockedRole": {
+    "value": "Who connects {{name}}'s AI: an admin or whoever holds {{role}}."
+  },
   "noAi.lockedOwner": {
     "value": "Only the agent's owner connects a plan for it."
   },
@@ -43379,6 +43382,9 @@
   "devices.detail.offlineDropped": {
     "value": "connection dropped at {{time}}"
   },
+  "devices.detail.offlineElsewhere": {
+    "value": "connected to another workspace"
+  },
   "devices.line.ready": {
     "value": "Agents can use it now."
   },
@@ -43427,11 +43433,17 @@
   "devices.line.offlineDropped": {
     "value": "The connection dropped at {{time}}. It reconnects by itself."
   },
+  "devices.line.offlineElsewhere": {
+    "value": "Connected to another workspace. Agents wait for it to come back."
+  },
   "devices.technical.title": {
     "value": "Technical details"
   },
   "devices.technical.doctor": {
     "value": "To see why, run this on it:"
+  },
+  "devices.bringBack": {
+    "value": "To bring it back, run this on it and confirm the code:"
   },
   "devices.reason.locked": {
     "value": "The phone is locked"
@@ -44836,6 +44848,9 @@
   },
   "connect.warning": {
     "value": "Only confirm if you just opened this on your computer."
+  },
+  "connect.movesAway": {
+    "value": "This computer is connected to another workspace. Connecting it here takes it from there."
   },
   "connect.asked": {
     "value": "Asked {{when}}"

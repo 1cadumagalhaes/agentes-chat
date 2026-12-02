@@ -49,7 +49,8 @@ import { useOrg } from "@/providers/org";
 import { Button, SkeletonList, Text, useToast } from "@/ui";
 import { CoverBarBackdrop, useCoverScroll } from "@/ui/cover";
 import { router } from "@/ui/navigation";
-import { useColors, useDirectory, useMeId } from "../shared/hooks";
+import { useColors, useDirectory, useMeId, useOwnerRoles } from "../shared/hooks";
+import { ownerNameIn } from "../shared/owner";
 import { BottomBar, PushedHeader } from "../shared/parts";
 import { ConnectAiPage, viewOf } from "./ConnectAiSteps";
 import { ConnectScene } from "./ConnectScene";
@@ -237,6 +238,7 @@ function FlowScreen({
   const { orgId, org } = useOrg();
   const meId = useMeId();
   const dir = useDirectory();
+  const roles = useOwnerRoles();
   const c = useColors();
   const status = useAiStatus(orgId);
   const { ask } = flow;
@@ -295,9 +297,12 @@ function FlowScreen({
   // That plan's next step is an agent that thinks with it, for whoever may make one (never over one being made).
   const makeWith = planAccount && ask.forNew !== "1" && makesAgents(org) ? planAccount : undefined;
   // Someone else's agent they don't manage: who connects a plan instead.
-  const owner = one?.ownerUserId ? dir.memberById.get(one.ownerUserId)?.name : undefined;
   const locked =
-    agents.length > 0 || bare ? undefined : one ? noAiLockedLine(t, one.name, owner) : t("noAi.lockedAdmins");
+    agents.length > 0 || bare
+      ? undefined
+      : one
+        ? noAiLockedLine(t, one, ownerNameIn(one, dir.memberById, roles))
+        : t("noAi.lockedAdmins");
   // The next page, pushed over this one: the system's back comes back here.
   const go = (next: PushedPage) => router.push(connectAiHref(flowId, depth + 1, next) as never);
   // Pronto: every page of the flow goes, down to its first, back to where it was opened from.

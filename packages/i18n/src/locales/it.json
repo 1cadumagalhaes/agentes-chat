@@ -3951,6 +3951,7 @@
     "action": "Collega",
     "locked": "Chi collega l'IA di {{name}}: un admin, con una chiave API, oppure {{owner}}, con il proprio piano.",
     "lockedAdmins": "Solo un admin può collegare un'IA.",
+    "lockedRole": "Chi collega l'IA di {{name}}: un admin o chi ha il ruolo {{role}}.",
     "lockedOwner": "Solo il proprietario dell'agente collega un piano per lui.",
     "rightHand": {
       "computer_away": "{{name}} non può rispondere ora: il computer del piano non è disponibile.",
@@ -18270,7 +18271,8 @@
       "lastSeen": "visto l'ultima volta {{time}}",
       "offlineUnresponsive": "non risponde dalle {{time}}",
       "offlineStopped": "agentes.chat fermo dalle {{time}}",
-      "offlineDropped": "connessione caduta alle {{time}}"
+      "offlineDropped": "connessione caduta alle {{time}}",
+      "offlineElsewhere": "collegato a un altro spazio di lavoro"
     },
     "line": {
       "ready": "Gli agenti possono usarlo ora.",
@@ -18289,12 +18291,14 @@
       "offlineUnresponsive": "Non risponde dalle {{time}}, forse senza internet o sovraccarico. Controlla che sia acceso e connesso.",
       "offlineStopped": "L'app agentes.chat si è fermata su questo computer alle {{time}}. Apri di nuovo l'app.",
       "offlineStoppedCli": "agentes.chat si è fermato su questo computer alle {{time}}. Avvialo di nuovo lì.",
-      "offlineDropped": "La connessione è caduta alle {{time}}. Si ricollega da sola."
+      "offlineDropped": "La connessione è caduta alle {{time}}. Si ricollega da sola.",
+      "offlineElsewhere": "Collegato a un altro spazio di lavoro. Gli agenti aspettano che torni."
     },
     "technical": {
       "title": "Dettagli tecnici",
       "doctor": "Per vedere il motivo, esegui questo lì:"
     },
+    "bringBack": "Per riportarlo qui, esegui questo lì e conferma il codice:",
     "reason": {
       "locked": "Il telefono è bloccato",
       "unauthorized": "Il debug USB non è ancora consentito per questo computer",
@@ -18866,6 +18870,7 @@
     "lead": "Verifica che il codice sia lo stesso mostrato sul computer.",
     "code": "Codice",
     "warning": "Conferma solo se l'hai appena aperto sul tuo computer.",
+    "movesAway": "Questo computer è collegato a un altro spazio di lavoro. Collegarlo qui lo toglie da lì.",
     "asked": "Richiesto {{when}}",
     "near": "Vicino a {{place}}",
     "org": "Spazio di lavoro",

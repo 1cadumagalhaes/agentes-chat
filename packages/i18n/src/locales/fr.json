@@ -3947,6 +3947,7 @@
     "action": "Connecter",
     "locked": "Qui connecte l'IA de {{name}} : un admin, avec une clé API, ou {{owner}}, avec son propre abonnement.",
     "lockedAdmins": "Seul un admin peut connecter une IA.",
+    "lockedRole": "Qui connecte l'IA de {{name}} : un admin ou les personnes ayant le rôle {{role}}.",
     "lockedOwner": "Seul le propriétaire de l'agent connecte un forfait pour lui.",
     "rightHand": {
       "computer_away": "{{name}} ne peut pas répondre maintenant : l'ordinateur de l'abonnement n'est pas disponible.",
@@ -18249,7 +18250,8 @@
       "lastSeen": "vu pour la dernière fois {{time}}",
       "offlineUnresponsive": "ne répond plus depuis {{time}}",
       "offlineStopped": "agentes.chat arrêté à {{time}}",
-      "offlineDropped": "connexion perdue à {{time}}"
+      "offlineDropped": "connexion perdue à {{time}}",
+      "offlineElsewhere": "connecté à un autre espace de travail"
     },
     "line": {
       "ready": "Les agents peuvent l'utiliser dès maintenant.",
@@ -18268,12 +18270,14 @@
       "offlineUnresponsive": "Ne répond plus depuis {{time}}, peut-être sans internet ou surchargé. Vérifiez qu'il est allumé et connecté.",
       "offlineStopped": "L'app agentes.chat s'est arrêtée sur cet ordinateur à {{time}}. Rouvrez l'app.",
       "offlineStoppedCli": "agentes.chat s'est arrêté sur cet ordinateur à {{time}}. Relancez-le dessus.",
-      "offlineDropped": "La connexion a été perdue à {{time}}. Elle se rétablit d'elle-même."
+      "offlineDropped": "La connexion a été perdue à {{time}}. Elle se rétablit d'elle-même.",
+      "offlineElsewhere": "Connecté à un autre espace de travail. Les agents attendent son retour."
     },
     "technical": {
       "title": "Détails techniques",
       "doctor": "Pour voir pourquoi, lancez ceci dessus :"
     },
+    "bringBack": "Pour le faire revenir, lancez ceci dessus et confirmez le code :",
     "reason": {
       "locked": "Le téléphone est verrouillé",
       "unauthorized": "Le débogage USB n'est pas encore autorisé pour cet ordinateur",
@@ -18845,6 +18849,7 @@
     "lead": "Vérifiez que le code est bien celui affiché sur l'ordinateur.",
     "code": "Code de vérification",
     "warning": "Ne confirmez que si vous venez d'ouvrir ceci sur votre ordinateur.",
+    "movesAway": "Cet ordinateur est connecté à un autre espace de travail. Le connecter ici le retire de là-bas.",
     "asked": "Demandé {{when}}",
     "near": "Près de {{place}}",
     "org": "Espace de travail",

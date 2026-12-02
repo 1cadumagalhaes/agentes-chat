@@ -4099,6 +4099,7 @@
     "action": "Podłącz",
     "locked": "Kto podłącza AI agenta {{name}}: administrator, kluczem API, albo {{owner}}, własnym planem.",
     "lockedAdmins": "AI może podłączyć tylko administrator.",
+    "lockedRole": "Kto podłącza AI agenta {{name}}: administrator albo osoby z rolą {{role}}.",
     "lockedOwner": "Plan dla agenta łączy tylko jego właściciel.",
     "rightHand": {
       "computer_away": "{{name}} nie może teraz odpowiedzieć: komputer planu jest niedostępny.",
@@ -18846,7 +18847,8 @@
       "lastSeen": "ostatnio online: {{time}}",
       "offlineUnresponsive": "nie odpowiada od {{time}}",
       "offlineStopped": "agentes.chat zatrzymany o {{time}}",
-      "offlineDropped": "połączenie zerwane o {{time}}"
+      "offlineDropped": "połączenie zerwane o {{time}}",
+      "offlineElsewhere": "połączony z inną przestrzenią roboczą"
     },
     "line": {
       "ready": "Agenci mogą go teraz używać.",
@@ -18866,12 +18868,14 @@
       "offlineUnresponsive": "Nie odpowiada od {{time}}, może brak internetu lub przeciążenie. Sprawdź, czy jest włączony i ma internet.",
       "offlineStopped": "Aplikacja agentes.chat zatrzymała się na tym komputerze o {{time}}. Otwórz aplikację ponownie.",
       "offlineStoppedCli": "agentes.chat zatrzymał się na tym komputerze o {{time}}. Uruchom go tam ponownie.",
-      "offlineDropped": "Połączenie zerwało się o {{time}}. Łączy się ponownie samo."
+      "offlineDropped": "Połączenie zerwało się o {{time}}. Łączy się ponownie samo.",
+      "offlineElsewhere": "Połączony z inną przestrzenią roboczą. Agenci czekają, aż wróci."
     },
     "technical": {
       "title": "Szczegóły techniczne",
       "doctor": "Aby zobaczyć powód, uruchom to na nim:"
     },
+    "bringBack": "Aby go przywrócić, uruchom to na nim i potwierdź kod:",
     "reason": {
       "locked": "Telefon jest zablokowany",
       "unauthorized": "Debugowanie USB nie jest jeszcze dozwolone dla tego komputera",
@@ -19454,6 +19458,7 @@
     "lead": "Sprawdź, czy kod jest taki sam jak ten widoczny na komputerze.",
     "code": "Kod",
     "warning": "Potwierdź tylko wtedy, gdy przed chwilą otworzono to na twoim komputerze.",
+    "movesAway": "Ten komputer jest połączony z inną przestrzenią roboczą. Połączenie go tutaj odłączy go stamtąd.",
     "asked": "Prośba: {{when}}",
     "near": "W pobliżu: {{place}}",
     "org": "Przestrzeń robocza",

@@ -3798,6 +3798,7 @@
     "action": "Koppelen",
     "locked": "Wie de AI van {{name}} koppelt: een beheerder, met een API-sleutel, of {{owner}}, met een eigen abonnement.",
     "lockedAdmins": "Alleen een beheerder kan een AI koppelen.",
+    "lockedRole": "Wie de AI van {{name}} koppelt: een beheerder of wie de rol {{role}} heeft.",
     "lockedOwner": "Alleen de eigenaar van de agent koppelt er een abonnement aan.",
     "rightHand": {
       "computer_away": "{{name}} kan nu niet antwoorden: de computer van het abonnement is niet bereikbaar.",
@@ -17736,7 +17737,8 @@
       "lastSeen": "laatst gezien {{time}}",
       "offlineUnresponsive": "reageert niet meer sinds {{time}}",
       "offlineStopped": "agentes.chat gestopt om {{time}}",
-      "offlineDropped": "verbinding verbroken om {{time}}"
+      "offlineDropped": "verbinding verbroken om {{time}}",
+      "offlineElsewhere": "gekoppeld aan een andere werkruimte"
     },
     "line": {
       "ready": "Agents kunnen het nu gebruiken.",
@@ -17754,12 +17756,14 @@
       "offlineUnresponsive": "Reageert niet meer sinds {{time}}, misschien geen internet of overbelast. Kijk of hij aan staat en online is.",
       "offlineStopped": "De agentes.chat-app is om {{time}} op deze computer gestopt. Open de app opnieuw.",
       "offlineStoppedCli": "agentes.chat is om {{time}} op deze computer gestopt. Start het daar opnieuw.",
-      "offlineDropped": "De verbinding werd om {{time}} verbroken. Hij maakt zelf opnieuw verbinding."
+      "offlineDropped": "De verbinding werd om {{time}} verbroken. Hij maakt zelf opnieuw verbinding.",
+      "offlineElsewhere": "Gekoppeld aan een andere werkruimte. Agents wachten tot het terug is."
     },
     "technical": {
       "title": "Technische details",
       "doctor": "Voer dit daar uit om te zien waarom:"
     },
+    "bringBack": "Voer dit daar uit en bevestig de code om hem terug te halen:",
     "reason": {
       "locked": "De telefoon is vergrendeld",
       "unauthorized": "USB-foutopsporing is nog niet toegestaan voor deze computer",
@@ -18320,6 +18324,7 @@
     "lead": "Controleer of de code dezelfde is als die op de computer.",
     "code": "Code",
     "warning": "Bevestig alleen als je dit net op je computer hebt geopend.",
+    "movesAway": "Deze computer is gekoppeld aan een andere werkruimte. Als je hem hier koppelt, verdwijnt hij daar.",
     "asked": "Aangevraagd {{when}}",
     "near": "In de buurt van {{place}}",
     "org": "Werkruimte",
