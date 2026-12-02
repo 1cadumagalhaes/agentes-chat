@@ -10,13 +10,17 @@ import type {
 } from "@agenteschat/client";
 
 /**
- * Measuring builds only (`app/preview/kit/approval`): an approval card in each state it has, as stand-in requests of one
- * stand-in agent in one channel, drawn by the conversation's own rows. Stand-in names and words only.
+ * Measuring builds only (`app/preview/kit/approval`): an approval card in each state it has, as stand-in requests of
+ * stand-in agents in one channel, drawn by the conversation's own rows. Stand-in names and words only.
  */
 
 export const PREVIEW_CHANNEL = "preview-channel";
 export const PREVIEW_AGENT = "preview-agent";
+/** An agent with a longer name, whose request waits on someone else: the top line that doesn't fit one line. */
+export const PREVIEW_AGENT_LONG = "preview-agent-long";
 export const PREVIEW_ME = "preview-me";
+/** Another person of the workspace, who decides the longer-named agent's request. */
+const PREVIEW_OTHER = "preview-other";
 
 /** Today at this hour on the phone's clock, so a card reads the times a conversation shows ("09:30", "10:30"). */
 function today(hour: number, minute: number): string {
@@ -71,6 +75,8 @@ export interface ApprovalState {
   /** The step of the walk that shows it, and its picture's name. */
   name: string;
   approval: Approval;
+  /** Requests the agent asked later in the same conversation, which join its card (one card of several). */
+  also?: readonly Approval[];
 }
 
 /** The states, top to bottom, as `?s=` numbers them from 1. */
@@ -177,7 +183,66 @@ export const APPROVAL_STATES: readonly ApprovalState[] = [
       createdAt: today(9, 41),
     }),
   },
+  {
+    // What the rest of the channel sees: the agent's name, the kind, who decides and the time don't fit one line.
+    name: "8-waiting-someone-else",
+    approval: request(8, {
+      ...asked(
+        "Reembolsar R$ 320 ao cliente do pedido 4471",
+        "Devolver R$ 320 no cartão do cliente do pedido 4471: o frete e o brinde da entrega atrasada.",
+      ),
+      agentId: PREVIEW_AGENT_LONG,
+      why: "O pedido 4471 chegou com uma semana de atraso, e o cliente pediu de volta o frete e o brinde.",
+      canDecide: false,
+      ownerUserId: PREVIEW_OTHER,
+      approvers: { label: "Rui", requestedByUserId: null, requesterDecides: false },
+      createdAt: today(9, 50),
+    }),
+  },
+  {
+    // A card of several requests: the agent asked again in the conversation, and those joined its card.
+    name: "9-several",
+    approval: request(9, {
+      tool: "run_code",
+      scope: "sandbox:run",
+      title: "Run python code",
+      detail: "import pandas as pd",
+      params: { language: "python", code: "import pandas as pd\ndevolucoes = pd.read_csv('devolucoes-novembro.csv')" },
+      why: "Vou cruzar as devoluções de novembro com os pedidos, para conferir o total por região.",
+      createdAt: today(9, 55),
+    }),
+    also: [
+      request(10, {
+        messageId: "preview-message-9",
+        tool: "github_update_pull_request",
+        scope: "github:pulls.write",
+        connector: "github",
+        title: "GitHub: update_pull_request",
+        params: { owner: "acme", repo: "loja", pull_number: 131, title: "Corrige o total por região" },
+        why: "O título do PR #131 ainda fala da versão antiga.",
+        createdAt: today(9, 56),
+      }),
+      request(11, {
+        messageId: "preview-message-9",
+        tool: "post_message",
+        scope: "",
+        title: "Post in #financeiro",
+        detail: "O total por região de novembro já está corrigido.",
+        params: { channel: "financeiro", text: "O total por região de novembro já está corrigido." },
+        why: "Aviso o financeiro de que o total mudou.",
+        createdAt: today(9, 58),
+        status: "refused",
+        canDecide: false,
+        decidedByUserId: PREVIEW_ME,
+        decidedAt: today(10, 5),
+        reason: "Espera o PR entrar.",
+      }),
+    ],
+  },
 ];
+
+/** Every request the states hold, the ones joining a card too: the screen's cache lists them all. */
+export const PREVIEW_APPROVALS: readonly Approval[] = APPROVAL_STATES.flatMap((s) => [s.approval, ...(s.also ?? [])]);
 
 /** The message each request is: the agent's, with no words, carrying the request (`meta.approvalId`). */
 export function messageOf(a: Approval): Message {
@@ -224,6 +289,20 @@ export const PREVIEW_AGENT_ROW: Agent = {
   appearance: { color: "violet", eyes: "round" },
 };
 
+/** The agent with a longer name, owned by someone else: its request waits on that person. */
+export const PREVIEW_AGENT_LONG_ROW: Agent = {
+  ...PREVIEW_AGENT_ROW,
+  id: PREVIEW_AGENT_LONG,
+  name: "Assistente Financeiro",
+  handle: "financeiro",
+  role: "Contas a pagar",
+  ownerUserId: PREVIEW_OTHER,
+  owns: false,
+  canManage: false,
+  canEdit: false,
+  appearance: { color: "teal", eyes: "round" },
+};
+
 /** The person reading, the workspace's owner. */
 export const PREVIEW_MEMBER: Member = {
   userId: PREVIEW_ME,
@@ -234,6 +313,16 @@ export const PREVIEW_MEMBER: Member = {
   joinedAt: today(8, 0),
   handle: "ana",
   timezone: "America/Sao_Paulo",
+};
+
+/** Who decides the longer-named agent's request. */
+export const PREVIEW_OTHER_MEMBER: Member = {
+  ...PREVIEW_MEMBER,
+  userId: PREVIEW_OTHER,
+  name: "Rui",
+  email: "rui@example.com",
+  role: "member",
+  handle: "rui",
 };
 
 export const PREVIEW_ME_ROW: Me = {
