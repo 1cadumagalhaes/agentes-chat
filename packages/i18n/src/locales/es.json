@@ -3548,6 +3548,24 @@
     "computerNoHomeServer": "Todavía sin navegador. Configura <guide>este servidor como la computadora de los agentes</guide> para que tenga uno.",
     "addComputer": "Agregar una computadora",
     "computerOneUser": "Tu propia carpeta y tu navegador en la computadora del workspace. Ejecuta todos los agentes como un solo usuario: los comandos de otros agentes allí pueden leerlos, y solo quien la conectó toma el control. Un servidor Linux instalado con --system mantiene cada espacio separado.",
+    "place": {
+      "label": "Dónde trabaja {{name}}",
+      "workspace": "Computadora del workspace",
+      "workspaceNote": "Tu propio espacio allí. Solo tú puedes verlo o controlarlo.",
+      "online": "En línea",
+      "offline": "Sin conexión ahora",
+      "onlyYou": "solo tú la usas",
+      "people": "compartida con quienes elegiste, cuyos agentes pueden leer la carpeta de {{name}}",
+      "everyone": "abierta a todos aquí, cuyos agentes pueden leer la carpeta de {{name}}",
+      "own": "Su propia carpeta y navegador en {{computer}}, como tu usuario. Los agentes que usan {{computer}} pueden leerlos, y solo lo que pides en su conversación se ejecuta allí.",
+      "offlineLine": "{{computer}} está sin conexión, así que {{name}} no puede usarla hasta que vuelva.",
+      "useWorkspace": "Usar la computadora del workspace",
+      "gone": "{{computer}} se eliminó o cambió, así que {{name}} dejó de usarla.",
+      "role": "Tu rol ya no incluye las computadoras de tus propios agentes, así que {{name}} dejó de usar {{computer}}.",
+      "saved": "{{name}} ahora trabaja en {{computer}} en su conversación.",
+      "savedWorkspace": "{{name}} ahora trabaja en la computadora del workspace.",
+      "open": "Abrir"
+    },
     "powers": {
       "title": "Poderes del workspace",
       "help": "Solo tu mano derecha hace esto.",
@@ -7079,6 +7097,16 @@
       "playbook": "Cómo trabaja {{name}}",
       "playbookNote": "Formas de trabajar que guarda para sí. No aparecen en el chat. Lo que tomó de fuera y no volvió a usar pasa solo a Archivado.",
       "details": "Detalles técnicos",
+      "notebook": {
+        "title": "Cuaderno",
+        "hint": "Lo que {{name}} anota para seguir donde lo dejó. Cada conversación de {{name}} lee esta página.",
+        "fromYourDm": "De tu DM, solo tú lo ves",
+        "empty": "Nada anotado todavía.",
+        "byAgent": "Escrito por {{name}} · {{date}}",
+        "byPerson": "Editado por {{name}} · {{date}}",
+        "fromOutside": "Escrito después de leer contenido de fuera",
+        "saved": "Cuaderno guardado."
+      },
       "learning": {
         "title": "Cómo aprende",
         "fromYou": "Aprende de tus conversaciones",
@@ -7232,6 +7260,7 @@
           "sse": "Dirección en la red"
         },
         "needs": "Espera {{names}}",
+        "optional": "Opcional (tiene un valor predeterminado): {{names}}",
         "keys": {
           "title": "Claves del Vault",
           "hint": "Solo este servidor MCP las recibe, en su propio entorno: nunca Claude Code, un archivo ni un comando. Donde los agentes no trabajan como usuarios propios, un comando decidido del agente aún puede leer el entorno de otro proceso, así que allí da claves solo a agentes de confianza.",
@@ -7427,6 +7456,15 @@
     "leftOutBy": "Descartado por {{name}}",
     "leftOutBy_female": "Descartado por {{name}}",
     "leftOut": "Descartado",
+    "reviewLine": {
+      "noReview": "No aplicado: ninguna cuenta de IA de aquí pudo revisarlo. Añade una con una clave de API en Configuración › IA y uso, o haz el cambio por tu cuenta.",
+      "noAnswer": "La revisión no dio respuesta sobre esto.",
+      "leftOut": "La revisión no vio motivo para aplicarlo ahora.",
+      "ruleRefused": "La regla que añadiría fue rechazada por las comprobaciones de contenido.",
+      "noRule": "La lección no se convirtió en una regla que encaje en las instrucciones actuales.",
+      "nobodyMay": "Nadie en el espacio de trabajo puede hacer este cambio.",
+      "notApplied": "No se pudo aplicar tal como se propuso."
+    },
     "undoneBy": "Deshecho por {{name}}",
     "undoneByYou": "Deshecho por ti",
     "undo": "Deshacer",
@@ -9469,6 +9507,7 @@
       "newNote": "La rutina recibe una dirección propia. Cada POST a ella inicia al agente con lo que se envió. La dirección aparece en la página de la rutina cuando se guarda.",
       "newShort": "La rutina recibe una dirección propia.",
       "hidden": "Solo quien puede cambiar la rutina ve su dirección.",
+      "nobody": "Las ejecuciones iniciadas por una llamada funcionan sin el correo, el Vault ni la memoria de quien creó la rutina.",
       "methods": "Métodos aceptados",
       "methodsHelp": "La dirección solo responde a los métodos marcados. Con GET, los parámetros de la URL son los datos de la llamada.",
       "methodsLine": "Acepta {{methods}}.",
@@ -17552,7 +17591,7 @@
     },
     "rightHand": {
       "permanent": "La mano derecha forma parte del espacio de trabajo y queda fuera de los canales. Una @mención la llama en cualquiera de ellos.",
-      "computer": "La mano derecha siempre usa la computadora propia del espacio de trabajo, así que no se puede elegir otra para ella. Crea un agente para trabajar en esta.",
+      "computer": "Cada persona elige dónde trabaja su propia mano derecha, en Computadora en su página.",
       "updateApp": "Esta app es demasiado antigua para aplicar esta tarjeta. Actualízala o haz el cambio en Configuración.",
       "nobodyNew": "Todas las personas de esta tarjeta ya están aquí o ya tienen invitación. Descarta la tarjeta o reenvía una invitación en Miembros e invitaciones."
     },
@@ -20870,6 +20909,14 @@
       "label": "Recordar",
       "description": "Guarda lo que aprendió: una corrección, una preferencia, un dato."
     },
+    "notebook_read": {
+      "label": "Leer el cuaderno",
+      "description": "Lee su cuaderno tal como está ahora."
+    },
+    "notebook_write": {
+      "label": "Escribir en el cuaderno",
+      "description": "Mantiene su cuaderno al día: en qué trabaja y qué viene después."
+    },
     "save_how_to": {
       "label": "Guardar cómo hacerlo",
       "description": "Guarda cómo hizo algo que le costó descubrir, para reutilizarlo la próxima vez."
@@ -21800,7 +21847,7 @@
     "shareUsed": "{{share}} usado"
   },
   "referrals": {
-    "open": "Recomienda y gana",
+    "open": "Afiliados",
     "failed": "No se pudo abrir ahora. Inténtalo de nuevo en un momento."
   },
   "limits": {

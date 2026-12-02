@@ -13,6 +13,7 @@ import {
   ownMcpKeyChoices,
   ownMcpLocked,
   ownMcpPicks,
+  ownMcpServerLine,
   ownMcpServerLocked,
   type SetupView,
   setupEta,
@@ -188,6 +189,30 @@ describe("Use your MCP servers on the phone, as on the web", () => {
       { name: "tracker" },
     ]);
     expect(ownMcpPicks([notes, tracker], "notes", { keys: [] })).toEqual([{ name: "notes" }]);
+  });
+
+  test("a variable with a default reads as optional, never as a missing key, and locks nothing", async () => {
+    const en = await translator("en");
+    const notes = {
+      name: "notes",
+      type: "stdio" as const,
+      needs: ["NOTES_TOKEN"],
+      optional: ["NOTES_REGION"],
+      on: false,
+      keys: [],
+    };
+    expect(ownMcpServerLine(en, notes)).toBe(
+      "Program on the computer · Waits for NOTES_TOKEN · Optional (has a default): NOTES_REGION",
+    );
+    // An older server or runner: no `optional`, the line as before.
+    expect(ownMcpServerLine(en, { ...notes, optional: undefined })).toBe(
+      "Program on the computer · Waits for NOTES_TOKEN",
+    );
+    expect(ownMcpServerLine(en, { ...notes, needs: undefined })).toBe(
+      "Program on the computer · Optional (has a default): NOTES_REGION",
+    );
+    const view = { on: true, blocked: null, canAdd: true, vaultKeys: [], servers: [notes] };
+    expect(ownMcpServerLocked(view, notes)).toBe(false);
   });
 });
 

@@ -57,7 +57,7 @@ export interface MachineExecutors {
     plan?: string;
     outSince?: string;
     /** The owner's user-scope MCP servers, names only (runner protocol 100, ADR 0032 addendum 2026-12-02). */
-    mcpServers?: { name: string; type: "stdio" | "http" | "sse"; needs?: string[] }[];
+    mcpServers?: { name: string; type: "stdio" | "http" | "sse"; needs?: string[]; optional?: string[] }[];
   };
   /**
    * `path`: the copy its runner starts, the newest it found. `loggedIn`/`authMethod`/`plan`: its own sign-in as its

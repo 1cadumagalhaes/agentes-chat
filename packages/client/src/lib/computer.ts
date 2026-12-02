@@ -37,11 +37,12 @@ export function ownMcpStatus(t: TFunction, v: AgentOwnMcp, machine: string): str
   return [why, plan].filter(Boolean).join(" ");
 }
 
-/** A server's kind and the variables it waits for, on one line. */
+/** A server's kind, the variables it waits for and those it has a default for, on one line. */
 export const ownMcpServerLine = (t: TFunction, s: AgentOwnMcpServer) =>
   [
     t(`agentPage.computer.ownMcp.kind.${s.type}`),
     s.needs?.length ? t("agentPage.computer.ownMcp.needs", { names: s.needs.join(", ") }) : "",
+    s.optional?.length ? t("agentPage.computer.ownMcp.optional", { names: s.optional.join(", ") }) : "",
   ]
     .filter(Boolean)
     .join(" · ");

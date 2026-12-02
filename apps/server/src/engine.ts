@@ -76,6 +76,7 @@ import {
   createMissionToolSource,
   createModelGateway,
   createNativeConnectorToolSource,
+  createNotebookToolSource,
   createPassToolSource,
   createPermissionToolSource,
   createPersonAppsToolSource,
@@ -563,6 +564,7 @@ export function buildEngine(o: EngineOptions) {
       }),
       createWikiToolSource({ pubsub: adapters.pubsub, search: context }),
       createContextToolSource(context),
+      createNotebookToolSource(),
       createConnectorToolSource({
         ...connectorDeps,
         artifacts,

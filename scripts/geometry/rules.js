@@ -1753,7 +1753,10 @@
             ? grown(el.querySelector(".ac-menu__label > :first-child:not(.ac-menu__desc)")) +
               grown(el.querySelector(".ac-menu__desc"))
             : grown(el.querySelector(".ac-menu__label, .ac-filter__label"));
-          const want = (faces ? (roomy ? 44 : 36) : desc ? (roomy ? 58 : 50) : roomy ? 40 : 32) + extra;
+          // A glyph-led action among faces lays its description under its name, as a menu without faces does.
+          const label = desc && el.querySelector(".ac-menu__label");
+          const option = faces && !(label && style(label).flexDirection === "column");
+          const want = (option ? (roomy ? 44 : 36) : desc ? (roomy ? 58 : 50) : roomy ? 40 : 32) + extra;
           const r = el.getBoundingClientRect();
           const base = { rule: "menuitem", node: el, el: sig(el), box: sig(menu) };
           if (Math.abs(r.height - want) > 0.5) out.push({ ...base, side: "height", px: +r.height.toFixed(1), want });

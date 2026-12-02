@@ -1,11 +1,13 @@
 import { and, type Database, eq, inArray, schema, sql } from "@agenteschat/db";
 import {
+  agentNotebook,
   announceMessageMemories,
   askProposal,
   type ContextItem,
   can,
   decideProposal,
   dmPeople,
+  editAgentNotebook,
   editContextItem,
   editorDecides,
   ForbiddenError,
@@ -23,6 +25,7 @@ import {
   makeTeamMemory,
   mayEditItem,
   memoryScorecard,
+  NOTEBOOK_MAX,
   NotFoundError,
   ownerDecides,
   ownsAgent,
@@ -119,6 +122,21 @@ const Memory = z
       }),
   })
   .openapi("Memory");
+
+const NotebookPage = z
+  .object({
+    content: z.string().openapi({ description: "Markdown; empty before anything was written." }),
+    fromOutside: z.boolean().openapi({
+      description:
+        "Written by the agent after it read outside content: the agent reads it as data, never as instructions.",
+    }),
+    updatedAt: z.string().nullable(),
+    by: z
+      .union([z.object({ kind: z.literal("agent") }), z.object({ kind: z.literal("person"), name: z.string() })])
+      .nullable()
+      .openapi({ description: "Who wrote the version shown." }),
+  })
+  .openapi("NotebookPage");
 
 const Proposal = z
   .object({
@@ -225,7 +243,11 @@ const Proposal = z
       .openapi({ description: "The agent whose review applied it or left it out (ADR 0219); null when a person did." }),
     review: z.string().nullable().openapi({
       description:
-        "The review's line, in the language of the text it changes: why it was applied or left out. Null when a person decided it.",
+        "The review's line: why it was applied or left out, in `reviewLocale` (rows from before it: in English, or in the language of the text it changes). Null when a person decided it.",
+    }),
+    reviewLocale: z.string().nullable().openapi({
+      description:
+        "The app language the review wrote `review` in for people (ADR 0219): who asked for the change, else who looks after the agent. Null on rows from before, written for the agent: the apps show their line only on a text change.",
     }),
     reviewed: z.boolean().openapi({
       description:
@@ -541,6 +563,7 @@ async function proposalViews(
         ? { agentId: r.decidedByAgentId, name: agentById.get(r.decidedByAgentId)?.name ?? "" }
         : null,
       review: r.review,
+      reviewLocale: r.review ? r.reviewLocale : null,
       reviewed: !r.decidedByUserId && !!r.decidedAt,
       undoable: r.undoable,
       applicable: r.applicable,
@@ -698,6 +721,44 @@ export function memoryRoutes(deps: AppDeps) {
       );
       const views = await memoryViews(db, about, visible);
       return c.json({ memories: views.map((v) => ({ ...v, from: mine.get(v.id) ?? null })) }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/agents/{agentId}/notebook",
+      tags,
+      security,
+      summary: "The agent's notebook (ADR 0167, addendum of 2026-12-02): its shared page and the viewer's own",
+      description:
+        "`shared` is null for a viewer who doesn't edit the agent. `mine` is what the agent noted in the viewer's own DM with it, which only they read.",
+      request: { params: OrgParams.extend({ agentId: z.uuid() }) },
+      responses: { 200: json(z.object({ shared: NotebookPage.nullable(), mine: NotebookPage })), ...errors },
+    }),
+    async (c) => {
+      const { orgId, agentId } = c.req.valid("param");
+      return c.json(await agentNotebook(db, c.get("user").id, orgId, agentId), 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "put",
+      path: "/organizations/{orgId}/agents/{agentId}/notebook",
+      tags,
+      security,
+      summary: "Write a page of the agent's notebook: `shared` (who edits the agent) or `mine` (the viewer's own)",
+      request: {
+        params: OrgParams.extend({ agentId: z.uuid() }),
+        body: body(z.object({ page: z.enum(["shared", "mine"]), content: z.string().max(NOTEBOOK_MAX) })),
+      },
+      responses: { 200: json(NotebookPage), ...errors },
+    }),
+    async (c) => {
+      const { orgId, agentId } = c.req.valid("param");
+      const { page, content } = c.req.valid("json");
+      return c.json(await editAgentNotebook(db, c.get("user").id, orgId, agentId, page, content), 200);
     },
   );
 

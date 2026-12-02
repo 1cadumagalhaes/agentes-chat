@@ -27,6 +27,10 @@ const OwnMcp = z
           name: z.string(),
           type: z.enum(["stdio", "http", "sse"]),
           needs: z.array(z.string()).optional(),
+          optional: z.array(z.string()).optional().openapi({
+            description:
+              "Variables it names only with a default value (`VAR:-default`): nothing is missing, a Vault key only replaces the default.",
+          }),
           on: z.boolean(),
           keys: z.array(z.string()),
         }),

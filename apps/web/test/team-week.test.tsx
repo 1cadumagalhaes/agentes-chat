@@ -383,12 +383,15 @@ test("Lodi's own fixes are its review's: never marked or applied here; Reviewing
       reviewed: true,
       decidedByAgent: lodi,
       review: "A Ada ainda responde em #eng.",
+      reviewLocale: "pt-BR",
+      applicable: true,
     }),
     proposal("p-model", {
       status: "accepted",
       reviewed: true,
       decidedByAgent: lodi,
       review: "Custa menos e dá conta.",
+      reviewLocale: "pt-BR",
       undoable: true,
     }),
   );
@@ -399,11 +402,53 @@ test("Lodi's own fixes are its review's: never marked or applied here; Reviewing
     ["Arquivar", "Não aplicado pelo Lodi", "A Ada ainda responde em #eng."],
     ["Pode usar o mid-1", "Aplicado pelo Lodi", "Custa menos e dá conta."],
   ]);
+  // Each action starts the line under its row's words ("Aplicar mesmo assim", Desfazer), never beside them.
+  const items = [...within(done).getByRole("group", { name: "Ada" }).querySelectorAll(".tw__item")];
+  expect(items.map((i) => i.hasAttribute("data-stack"))).toEqual([true, true]);
+  expect(items.map((i) => i.querySelector(".tw__end")?.textContent)).toEqual(["Aplicar mesmo assim", "Desfazer"]);
+  expect(items.map((i) => i.querySelector(".tw__why")?.getAttribute("title"))).toEqual([
+    "A Ada ainda responde em #eng.",
+    "Custa menos e dá conta.",
+  ]);
   expect(within(done).getAllByRole("button", { name: "Desfazer" })).toHaveLength(1);
   await click(within(done).getByRole("button", { name: "Desfazer" }));
   expect(ended.calls.filter((c) => c.method === "proposals.undo").map((c) => c.args[1])).toEqual(["p-model"]);
   expect(adaRows(screen.getByRole("group", { name: "Semana da equipe" }))[1]?.[1]).toBe("Desfeito por você");
   expect(ended.calls.some((c) => c.method === "proposals.accept")).toBe(false);
+});
+
+test("a fix's line from before the review wrote for people (English, a setting's id) reads only how it ended", async () => {
+  const s = lodiWeek(
+    card({
+      stats: { done: 3, stuck: 0, waiting: 0, spentNanoUsd: 0, budgetNanoUsd: 0 },
+      worked: [],
+      proposalIds: ["p-channel"],
+      rows: [
+        { id: `channel:${ADA_ID}`, kind: "channel", agentId: ADA_ID, proposalId: "p-channel", channelId: GENERAL_ID },
+      ],
+    }),
+  );
+  s.proposals.push(
+    proposal("p-channel", {
+      status: "refused",
+      reviewed: true,
+      decidedByAgent: { agentId: LODI_ID, name: "Lodi" },
+      review: "Turning on channel_add for Ada is a settings change no person asked for, so it is left out.",
+      applicable: true,
+    }),
+  );
+  await renderApp(`/org/${ORG_ID}/dm/agent/${LODI_ID}`, { api: createFakeApi(s) });
+  await settle(8);
+  const group = screen.getByRole("group", { name: "Semana da equipe" });
+  expect(group.textContent).not.toContain("channel_add");
+  expect(group.querySelector(".tw__why")).toBeNull();
+  const item = within(group).getByRole("group", { name: "Ada" }).querySelector(".tw__item");
+  expect([...(item?.querySelectorAll(".tw__title, .tw__line") ?? [])].map((l) => l.textContent)).toEqual([
+    "Colocar em #general",
+    "Não aplicado pelo Lodi",
+  ]);
+  // Whoever may make it still applies it, from under the words.
+  expect(item?.querySelector(".tw__end")?.textContent).toBe("Aplicar mesmo assim");
 });
 
 test("a suggestion applied from the card: the ok check, how it ended, and Undo while its receipt allows", async () => {

@@ -858,6 +858,45 @@ describe("agent page: memory and proposals", () => {
     expect(card.closest(".agp-cols")).toBe(link.closest(".agp-cols"));
   });
 
+  test("Caderno: the page every conversation of it reads, edited in place, and what it noted in my DM", async () => {
+    const state = seedState();
+    const page = (content: string, fromOutside = false) => ({
+      content,
+      fromOutside,
+      updatedAt: NOW.toISOString(),
+      by: { kind: "agent" as const },
+    });
+    state.notebooks = {
+      [ADA_ID]: {
+        shared: page("**Agora:** a migração do faturamento, passo 2 de 4.", true),
+        mine: page("Prefere respostas curtas."),
+      },
+    };
+    await go("?tab=memory", state);
+    const card = screen().getByRole("region", { name: "Caderno" });
+    expect(card.querySelector("strong")?.textContent).toBe("Agora:");
+    expect(card.textContent).toContain("Escrito depois de ler conteúdo de fora");
+    expect(card.textContent).toContain("Escrito pela Ada");
+    expect(within(card).getByRole("heading", { name: "Da sua DM, só você vê" })).toBeTruthy();
+    expect(card.textContent).toContain("Prefere respostas curtas.");
+    await click(within(card).getAllByRole("button", { name: "Editar" })[0] as HTMLElement);
+    const area = within(card).getByRole("textbox", { name: "Caderno" });
+    await type(area, "Agora: o relatório do trimestre.");
+    await click(within(card).getByRole("button", { name: "Salvar" }));
+    expect(state.notebooks?.[ADA_ID]?.shared?.content).toBe("Agora: o relatório do trimestre.");
+    expect(card.textContent).toContain("Editado por Ana");
+    expect(card.textContent).not.toContain("Escrito depois de ler conteúdo de fora");
+  });
+
+  test("no Caderno card when there is nothing it may show", async () => {
+    const state = seedState();
+    state.notebooks = {
+      [ADA_ID]: { shared: null, mine: { content: "", fromOutside: false, updatedAt: null, by: null } },
+    };
+    await go("?tab=memory", state);
+    expect(screen().queryByRole("region", { name: "Caderno" })).toBeNull();
+  });
+
   test("what it knows: kinds and search", async () => {
     await go("?tab=memory");
     const kinds = screen().getByRole("radiogroup", { name: "Tipo" });
