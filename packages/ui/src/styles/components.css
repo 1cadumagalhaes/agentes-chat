@@ -2819,6 +2819,31 @@ html:not([data-pointer]) .ac-menu__item:focus-visible,
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* An action in a dropdown with faces, led by a bare glyph (Adicionar outra conta, Adicionar workspace): its line goes
+   under its name and wraps at the menu's width, as in a menu without faces, its glyph on the name's line. What that line
+   says (the server's address) is the point of it, so it is never cut. */
+.ac-menu--dropdown:has(.ac-menu__leading > .ac-avatar)
+.ac-menu__item:not(:has(> .ac-menu__leading)):has(> .ac-menu__label > .ac-menu__desc) {
+  align-items: flex-start;
+  padding-block: calc((var(--menu-item-h) - 20px) / 2);
+}
+.ac-menu--dropdown:has(.ac-menu__leading > .ac-avatar)
+  .ac-menu__item:not(:has(> .ac-menu__leading)):has(> .ac-menu__label > .ac-menu__desc)
+  > .ac-menu__label {
+  flex-direction: column;
+  overflow: visible;
+}
+.ac-menu--dropdown:has(.ac-menu__leading > .ac-avatar)
+  .ac-menu__item:not(:has(> .ac-menu__leading)):has(> .ac-menu__label > .ac-menu__desc)
+  .ac-menu__desc {
+  overflow: visible;
+  white-space: normal;
+}
+.ac-menu--dropdown:has(.ac-menu__leading > .ac-avatar)
+  .ac-menu__item:not(:has(> .ac-menu__leading)):has(> .ac-menu__label > .ac-menu__desc)
+  > .ac-icon:first-child {
+  margin-top: 2px;
+}
 .ac-menu__heading {
   padding: 6px var(--menu-item-px) 2px;
   font-size: 12px;
