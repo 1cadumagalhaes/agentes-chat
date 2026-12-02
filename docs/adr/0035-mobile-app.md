@@ -169,7 +169,8 @@ wide window) the sections are still tabs, and with no sheet up the router leaves
   under the tabs' own names and symbols, then Connectors in a group of its own; nothing is checked, and Chats is not
   in it, being the base under every sheet. What waits on you is said under Inbox's name and with the button: expo-router
   58 builds a bottom toolbar's menu item with no badge (`Stack.Toolbar.Badge` does nothing there), so the count is in
-  the button's accessibility label, said as the tab bar says a tab's badge (`mobile.tabs.withCount`: "Go to, 3").
+  the button's accessibility label, in words, after its name and the language's own separator
+  (`mobile.dock.goToWaiting`: "Go to, 3 waiting for you"; a bare "Go to, 3" would not say what it counts).
 - **Sections in sheets.** Each place opens in a full-height sheet over Chats (TrueSheet, as the app's other route
   sheets), holding a stack of its own: the section's first screen (`section/[name]`: the tab root's screen without
   the toolbar, under its tab root's bar), the sheet's close (the system's xmark) at its leading side, and everything

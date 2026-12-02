@@ -118,6 +118,7 @@ export const featureKeysPtBR = {
   },
   dock: {
     goTo: "Ir para",
+    goToWaiting: "{{label}}, {{waiting}}",
   },
   home: {
     greeting: {

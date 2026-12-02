@@ -120,10 +120,10 @@ function Docked({ section, children }: { section: DockPlace; children: ReactNode
     openSectionSheet(to, base);
   };
   const waiting = counts.waiting > 0 ? t("mobile.mission.waitingYou", { count: counts.waiting }) : undefined;
-  // The button's name with that count, said as the tab bar says a tab's badge ("Inbox, 3"): the localized label with
-  // its count, whose separator is each language's.
+  // The button's name with what waits, in words ("Go to, 3 waiting for you"): a bare count after "Go to" would not say
+  // what it counts. The two are joined by each language's own separator.
   const goTo = t("mobile.dock.goTo");
-  const placesLabel = counts.waiting > 0 ? t("mobile.tabs.withCount", { label: goTo, count: counts.waiting }) : goTo;
+  const placesLabel = waiting ? t("mobile.dock.goToWaiting", { label: goTo, waiting }) : goTo;
   const glyph = (of: MenuSection) => (of === "agents" ? { image: agent } : { icon: SF[of] });
 
   // The field's handlers keep one identity: expo-router registers the search bar's options anew whenever one changes.
