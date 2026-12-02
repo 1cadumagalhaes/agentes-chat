@@ -65,11 +65,12 @@ const sheetRouter: SheetOpen = {
  * A link followed where it lives on this phone now (`placeNow`, the iPhone's toolbar and its section sheets,
  * `features/dock`): while a section sheet is up, a conversation (the app's main place, where the lightbox presents)
  * opens on the screens under it, named with their group, and the sheet closes as it opens (TrueSheet's navigator goes
- * back to its base route and hands it the screen); a tab's root closes the sheet and is followed from the screens under
- * it once the sheet is gone, and so is a conversation over one already in front there, pushed: in one action only
- * TrueSheet's navigator gets the link's push, and the conversation in front took the new one's params in its place; on
- * the docked iPhone a section's tab root opens its sheet, its tab being hidden; anything else as expo-router places it
- * (inside a sheet, in the sheet's copy of the screens).
+ * back to its base route and hands it the screen), a link to the conversation in front there too; a tab's root closes
+ * the sheet and is followed from the screens under it once the sheet is gone, and so is a conversation over another
+ * one in front there (a thread of it included), pushed: in one action only TrueSheet's navigator gets the link's push,
+ * and the conversation in front took the new one's params in its place; on the docked iPhone a section's tab root
+ * opens its sheet, its tab being hidden; anything else as expo-router places it (inside a sheet, in the sheet's copy of
+ * the screens).
  */
 function follow(how: Follow, href: Href, options?: FollowOptions) {
   const place = placeNow(href as AnyHref);

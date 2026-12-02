@@ -7,10 +7,12 @@ import {
   DOCK_HREF,
   DOCK_LABEL,
   DOCK_SECTIONS,
+  hrefConversation,
   isSheetSection,
   MENU_SECTIONS,
   PLACES_SYMBOL,
   placeOf,
+  routeConversation,
   SECTION_ROUTE,
   SECTION_TITLE,
   SHEET_SECTIONS,
@@ -486,35 +488,87 @@ describe("the router follows a link where it lives on this phone", () => {
 
   test("a conversation followed from a sheet over another one leaves the sheet and is pushed over it", () => {
     const up = { docked: true, sheetUp: true };
+    const c1 = { channelId: "c1", threadId: null };
+    const t1 = { channelId: "c1", threadId: "t1" };
+    const pushed = (path: string) => ({ kind: "leave", path, push: true });
     expect(CONVERSATION_ROUTE).toBe("chat/[channelId]");
     expect(existsSync(join(APP, SHARED, `${CONVERSATION_ROUTE}.tsx`))).toBe(true);
     // In one action only TrueSheet's navigator gets the link's push: expo-router reaches the stack under it with a
     // navigation without pop, and a conversation in front there (no id of its own) took the new one's params in its
-    // place. So over a conversation the sheet closes and the link is pushed from the screens under it, as it asked or
-    // not: what it would replace (a bare link's own screen) went with the sheet.
-    expect(placeOf("/chat/c2", { ...up, under: CONVERSATION_ROUTE })).toEqual({
+    // place. So over another conversation the sheet closes and the link is pushed from the screens under it, as it
+    // asked or not: what it would replace (a bare link's own screen) went with the sheet.
+    expect(placeOf("/chat/c2", { ...up, under: c1 })).toEqual(pushed("/(main)/chat/c2"));
+    // A thread and its channel are two conversations: a thread of the one in front is pushed over it, and so are its
+    // channel and another of its threads over a thread in front.
+    expect(placeOf("/chat/c1?thread=t1", { ...up, under: c1 })).toEqual(pushed("/(main)/chat/c1"));
+    expect(placeOf("/chat/c1", { ...up, under: t1 })).toEqual(pushed("/(main)/chat/c1"));
+    expect(placeOf("/chat/c1?thread=t2", { ...up, under: t1 })).toEqual(pushed("/(main)/chat/c1"));
+    // Over the tabs or any other screen (no conversation in front) a conversation still opens in one action; a tab's
+    // root leaves as it asked.
+    for (const under of [null, undefined])
+      expect(placeOf("/chat/c2", { ...up, under })).toEqual({ kind: "base", path: "/(main)/chat/c2" });
+    expect(placeOf("/", { ...up, under: c1 })).toEqual({ kind: "leave", path: "/(main)" });
+    expect(placeOf("/agent/a1", { ...up, under: c1 })).toEqual({ kind: "as-is" });
+    // No sheet up: nothing moves.
+    expect(placeOf("/chat/c2", { docked: true, sheetUp: false, under: c1 })).toEqual({ kind: "as-is" });
+  });
+
+  test("a link to the conversation in front under the sheet goes back to it in one action, never a second copy", () => {
+    const up = { docked: true, sheetUp: true };
+    const c1 = { channelId: "c1", threadId: null };
+    const t1 = { channelId: "c1", threadId: "t1" };
+    const back = (path: string) => ({ kind: "base", path });
+    // The same channel and thread: the sheet closes as it lands there, the conversation taking the link's params (a
+    // message to open at, a request's card); a thread that is the channel's own id is the channel, as `chatHref` says.
+    for (const href of ["/chat/c1", "/chat/c1?m=x", "/chat/c1?handoff=h1", "/chat/c1?thread=c1"])
+      expect(placeOf(href, { ...up, under: c1 })).toEqual(back("/(main)/chat/c1"));
+    expect(placeOf("/chat/c1?thread=t1&m=x", { ...up, under: t1 })).toEqual(back("/(main)/chat/c1"));
+    // expo-router's object form: the thread among its params, the channel in its path or among its params.
+    expect(placeOf({ pathname: "/chat/c1", params: { thread: "t1" } }, { ...up, under: t1 })).toEqual(
+      back("/(main)/chat/c1"),
+    );
+    const byParams = (channelId: string) => ({ pathname: "/chat/[channelId]", params: { channelId } });
+    expect(placeOf(byParams("c1"), { ...up, under: c1 })).toEqual(back("/(main)/chat/[channelId]"));
+    expect(placeOf(byParams("c2"), { ...up, under: c1 })).toEqual({
       kind: "leave",
-      path: "/(main)/chat/c2",
+      path: "/(main)/chat/[channelId]",
       push: true,
     });
-    // Over the tabs or any other screen a conversation still opens in one action; a tab's root leaves as it asked.
-    for (const under of ["(tabs)", "file/[id]", "agent/[id]", null, undefined])
-      expect(placeOf("/chat/c2", { ...up, under })).toEqual({ kind: "base", path: "/(main)/chat/c2" });
-    expect(placeOf("/", { ...up, under: CONVERSATION_ROUTE })).toEqual({ kind: "leave", path: "/(main)" });
-    expect(placeOf("/agent/a1", { ...up, under: CONVERSATION_ROUTE })).toEqual({ kind: "as-is" });
-    // No sheet up: nothing moves.
-    expect(placeOf("/chat/c2", { docked: true, sheetUp: false, under: CONVERSATION_ROUTE })).toEqual({ kind: "as-is" });
+    // How the router reads the conversation a link opens, and the one a route in front shows.
+    expect(hrefConversation("/chat/c1?thread=t1&m=x")).toEqual(t1);
+    expect(hrefConversation("/chat/c1?m=x#top")).toEqual(c1);
+    expect(hrefConversation("/chat/c1?thread=c1")).toEqual(c1);
+    expect(hrefConversation("/agent/a1")).toBeNull();
+    expect(hrefConversation({ pathname: "/chat/[channelId]" })).toBeNull();
+    expect(routeConversation({ name: CONVERSATION_ROUTE, params: { channelId: "c1", thread: "t1", m: "x" } })).toEqual(
+      t1,
+    );
+    expect(routeConversation({ name: CONVERSATION_ROUTE, params: { channelId: "c1", m: "t1" } })).toEqual(c1);
+    expect(routeConversation({ name: "file/[id]", params: { id: "f1" } })).toBeNull();
+    expect(routeConversation({ name: "(tabs)" })).toBeNull();
   });
 
   test("the router reads what is in front under the sheets from their stack's every state", () => {
     const release = holdSectionSheet();
+    const chat = (params: object) => ({ name: CONVERSATION_ROUTE, params });
     // A section sheet opened over a conversation (a card in it opened Inbox, View in Drive from a file opened there).
-    noteBaseStack({ index: 1, routes: [{ name: "(tabs)" }, { name: CONVERSATION_ROUTE }] });
+    noteBaseStack({ index: 1, routes: [{ name: "(tabs)" }, chat({ channelId: "c1" })] });
     expect(placeNow("/chat/c2?m=x")).toEqual({ kind: "leave", path: "/(main)/chat/c2", push: true });
+    expect(placeNow("/chat/c1?thread=t1")).toEqual({ kind: "leave", path: "/(main)/chat/c1", push: true });
+    // A link to that same conversation goes back to it in one action, as before: never a second copy of it.
+    expect(placeNow("/chat/c1")).toEqual({ kind: "base", path: "/(main)/chat/c1" });
+    expect(placeNow("/chat/c1?m=x")).toEqual({ kind: "base", path: "/(main)/chat/c1" });
+    // A thread in front, its conversation under it: its own link goes back to it, its channel's is pushed over it.
+    noteBaseStack({
+      index: 2,
+      routes: [{ name: "(tabs)" }, chat({ channelId: "c1", m: "t1" }), chat({ channelId: "c1", thread: "t1" })],
+    });
+    expect(placeNow("/chat/c1?thread=t1&m=x")).toEqual({ kind: "base", path: "/(main)/chat/c1" });
+    expect(placeNow("/chat/c1")).toEqual({ kind: "leave", path: "/(main)/chat/c1", push: true });
     // Over the tabs, or a file opened from a conversation: in one action.
     noteBaseStack({ index: 0, routes: [{ name: "(tabs)" }] });
     expect(placeNow("/chat/c2")).toEqual({ kind: "base", path: "/(main)/chat/c2" });
-    noteBaseStack({ index: 2, routes: [{ name: "(tabs)" }, { name: CONVERSATION_ROUTE }, { name: "file/[id]" }] });
+    noteBaseStack({ index: 2, routes: [{ name: "(tabs)" }, chat({ channelId: "c1" }), { name: "file/[id]" }] });
     expect(placeNow("/chat/c2")).toEqual({ kind: "base", path: "/(main)/chat/c2" });
     noteBaseStack(undefined);
     expect(placeNow("/chat/c2")).toEqual({ kind: "base", path: "/(main)/chat/c2" });
@@ -524,9 +578,9 @@ describe("the router follows a link where it lives on this phone", () => {
     const layout = read(`${SHARED}/_layout.tsx`);
     expect(layout).toContain("state: (e: { data?: { state?: StackState } }) => noteBaseStack(e.data?.state),");
     expect(layout.match(/noteBaseStack\(/g)).toHaveLength(1);
-    expect(read("src/features/dock/sheets.ts")).toContain(
-      "placeOf(pathOfHref(href), { docked: isDocked(), sheetUp: sectionSheetUp(), under });",
-    );
+    const sheets = read("src/features/dock/sheets.ts");
+    expect(sheets).toContain("under = route ? routeConversation(route) : null;");
+    expect(sheets).toContain("placeOf(href, { docked: isDocked(), sheetUp: sectionSheetUp(), under });");
     // The link is followed once the sheet is gone, pushed whatever it asked.
     const nav = read("src/ui/navigation.tsx");
     expect(nav).toMatch(

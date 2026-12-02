@@ -185,12 +185,15 @@ wide window) the sections are still tabs, and with no sheet up the router leaves
 - **Where a link goes.** The app's router (`ui/navigation`, the one every screen uses) places each link it follows
   (`placeOf`, `features/dock`), and a URL from outside is placed by the same rule (`+native-intent`):
   - conversations and tab roots leave the sheet. A conversation opens on the screens under it in one action, named
-    with the `(main)` group, the sheet closing as it opens. A tab's root (Chats, Search, a section's tab where the tab
-    bar shows), and a conversation over one already in front there, close the sheet first and are followed from the
-    screens under it once it is gone, the conversation pushed: in one action expo-router reaches that stack with a
-    navigation without pop, which put the tabs there again over a pushed screen, and gave the conversation in front
-    (its route has no id of its own) the new one's params in its place. A browser request's bare link (`handoff/[id]`)
-    is no conversation: it opens where it is followed, and its own way on is placed from there;
+    with the `(main)` group, the sheet closing as it opens; so does a link to the conversation in front there (the
+    same channel and thread), which goes back to it with the link's params (a message to open at). A tab's root (Chats,
+    Search, a section's tab where the tab bar shows), and a conversation over another one in front there (a thread and
+    its channel are two), close the sheet first and are followed from the screens under it once it is gone, the
+    conversation pushed: in one action expo-router reaches that stack with a navigation without pop, which put the tabs
+    there again over a pushed screen, and gave the conversation in front (its route has no id of its own) the new one's
+    params in its place. The screens under the sheets tell the router each new state of their stack, the conversation
+    in front with its channel and thread (`noteBaseStack`). A browser request's bare link (`handoff/[id]`) is no
+    conversation: it opens where it is followed, and its own way on is placed from there;
   - section roots open their sheet: docked, a link to `/drive`, `/agents` or `/activity` opens that section's sheet
     over the screen in front, or inside the sheet up;
   - everything else stays in the sheet: a link without a group lands in the copy it is followed from, expo-router
