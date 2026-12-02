@@ -34,7 +34,13 @@ import {
 import { sameServer } from "@agenteschat/client/lib/custom-tools";
 import { errorText } from "@agenteschat/client/lib/errors";
 import { relativeTime } from "@agenteschat/client/lib/format";
-import { appAccountsText, githubDisconnectNote, missingEventsText } from "@agenteschat/client/lib/github-app";
+import {
+  appAccountsText,
+  githubDisconnectNote,
+  missingEventsText,
+  serverAppNeedText,
+  serverAppToSetUp,
+} from "@agenteschat/client/lib/github-app";
 import { choiceOf, mailboxName, newestAccount } from "@agenteschat/client/lib/mail";
 import { ownerScopeOf } from "@agenteschat/client/lib/owner-split";
 import { can } from "@agenteschat/client/lib/permissions";
@@ -546,6 +552,7 @@ export function ConnectorsSection({
   const fromServerApp = (setup: NonNullable<typeof serverApp>): Linked => {
     const name = t("githubApp.server.title");
     const events = missingEventsText(t, setup);
+    const needText = serverAppNeedText(t, githubApp);
     const note =
       setup.source === "env"
         ? t("githubApp.server.line.env")
@@ -576,15 +583,9 @@ export function ConnectorsSection({
       icon: <ConnectorIcon def={defs.find((d) => d.id === "github") ?? null} label="GitHub" />,
       name,
       sub: [setup.canCreate ? t("githubApp.server.lead") : (setup.slug ?? "")].filter(Boolean),
-      need: setup.canCreate
-        ? { text: t("connectors.store.appMissing"), label: t("githubApp.server.create"), run: createApp.run }
-        : setup.state === "invalid"
-          ? { text: t("githubApp.server.state.invalid") }
-          : events
-            ? { text: t("connectors.store.appEvents") }
-            : !githubApp?.installations.length
-              ? { text: t("githubApp.none") }
-              : null,
+      need: needText
+        ? { text: needText, ...(setup.canCreate ? { label: t("githubApp.server.create"), run: createApp.run } : {}) }
+        : null,
       using: null,
       mayChange: true,
       lines: setup.canCreate
@@ -630,7 +631,7 @@ export function ConnectorsSection({
   const noneYet = loaded && !mailAccounts.isLoading && !databases.isLoading && ownMail.length + linked.length === 0;
   // Until it exists and is installed here, this server's app is a step to take, never a connection.
   const serverAppRow = serverApp && !personal ? fromServerApp(serverApp) : null;
-  const setUp = serverAppRow && (serverApp?.state !== "ok" || !githubApp?.installations.length) ? serverAppRow : null;
+  const setUp = serverAppRow && serverAppToSetUp(githubApp) ? serverAppRow : null;
   const listed = first([...(serverAppRow && !setUp ? [serverAppRow] : []), ...linked]);
   const everyLinked = [...ownMail, ...(setUp ? [setUp] : []), ...listed];
 
