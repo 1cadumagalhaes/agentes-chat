@@ -46,6 +46,8 @@ describe("a light fade under the iPhone's bottom toolbar (iOS 26)", () => {
     expect(shell.indexOf(fade)).toBeLessThan(shell.indexOf(foot));
     expect(shell.lastIndexOf(fade)).toBeLessThan(shell.lastIndexOf(foot));
     expect(shell.lastIndexOf("</Animated.ScrollView>")).toBeLessThan(shell.lastIndexOf(fade));
+    // Chats: the team standing past the list's end is drawn over the fade, so the agents at the foot stay whole.
+    expect(shell.lastIndexOf(fade)).toBeLessThan(shell.indexOf("{pastEnd?.(scroll.ref)}"));
     const own = read("src/ui/ToolbarFade.tsx");
     // Never in the way of a touch, from the screen's foot up past the toolbar's glass, lighter at its top.
     expect(own).toContain('pointerEvents="none"');

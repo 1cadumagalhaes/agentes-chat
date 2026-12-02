@@ -435,9 +435,11 @@ function DrawnTitleScreen({
           ) : null}
         </Animated.ScrollView>
       </LivePause>
+      {/* Over the list's rows, under the team standing past its end: the rows soften under the toolbar, the agents
+          standing at the foot stay whole. */}
+      {slot ? <ToolbarFade color={grouped ? colors.grouped : colors.bg} /> : null}
       {pastEnd?.(scroll.ref)}
       <CoverBarBackdrop y={y} from={0} to={12} height={headerHeight} />
-      {slot ? <ToolbarFade color={grouped ? colors.grouped : colors.bg} /> : null}
       {searching ? null : foot?.node}
     </View>
   );
