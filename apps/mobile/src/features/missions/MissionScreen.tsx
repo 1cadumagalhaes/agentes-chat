@@ -8,7 +8,7 @@ import {
   useThreadTasks,
 } from "@agenteschat/client";
 import { useTranslation } from "react-i18next";
-import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut, LayoutAnimationConfig, LinearTransition } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ComputerIcon, ComputerPortrait, useComputerKind } from "@/computer/ComputerPortrait";
@@ -23,6 +23,7 @@ import {
   LineIcon,
   PixelOrbit,
   PlanTrack,
+  RefreshControl,
   SCREEN_X,
   Section,
   SkeletonList,

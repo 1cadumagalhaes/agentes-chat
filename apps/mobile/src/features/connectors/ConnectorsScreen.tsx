@@ -32,7 +32,7 @@ import { modeKey } from "@agenteschat/client/lib/workspace-mode";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RefreshControl, StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { useOrg } from "@/providers/org";
 import {
   Button,
@@ -45,6 +45,7 @@ import {
   GroupedRow,
   Locked,
   PressScale,
+  RefreshControl,
   RowPressable,
   SearchField,
   SectionHeader,

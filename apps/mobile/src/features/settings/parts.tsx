@@ -7,7 +7,6 @@ import {
   ActivityIndicator,
   Alert,
   Platform,
-  RefreshControl,
   StyleSheet,
   type TextInputProps,
   View,
@@ -16,7 +15,17 @@ import {
 import { KeyboardAwareScrollView, KeyboardController, KeyboardStickyView } from "react-native-keyboard-controller";
 import { LayoutAnimationConfig } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, GroupedList, GroupedRow, type HeaderAction, type IconName, Locked, Text, useToast } from "@/ui";
+import {
+  Button,
+  GroupedList,
+  GroupedRow,
+  type HeaderAction,
+  type IconName,
+  Locked,
+  RefreshControl,
+  Text,
+  useToast,
+} from "@/ui";
 import { DRAG_DISMISS, KeyboardBar, TOOLBAR_HEIGHT } from "@/ui/auth/AuthScaffold";
 import { NavBarScrim, useScrolledBar } from "@/ui/navigation";
 import { usePane, useReadableSide } from "@/ui/pane";

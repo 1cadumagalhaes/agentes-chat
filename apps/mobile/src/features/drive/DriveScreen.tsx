@@ -3,7 +3,7 @@ import { folderChildren, folderTrail } from "@agenteschat/client/lib/drive";
 import { can } from "@agenteschat/client/lib/permissions";
 import { useContext, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RefreshControl, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut, LayoutAnimationConfig } from "react-native-reanimated";
 import { useOrg } from "@/providers/org";
 import {
@@ -15,6 +15,7 @@ import {
   type HeaderAction,
   type HeaderMenuItem,
   LargeTitleScreen,
+  RefreshControl,
   Refreshing,
   SCREEN_X,
   SearchField,

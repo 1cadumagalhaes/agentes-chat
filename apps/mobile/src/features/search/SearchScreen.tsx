@@ -1,15 +1,7 @@
 import { Stack, useIsFocused } from "expo-router";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  BackHandler,
-  Platform,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  type TextInputInstance,
-  View,
-} from "react-native";
+import { BackHandler, Platform, ScrollView, StyleSheet, type TextInputInstance, View } from "react-native";
 import { useKeyboardHandler } from "react-native-keyboard-controller";
 import Animated, {
   Easing,
@@ -21,7 +13,16 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { LargeTitleScreen, LivePause, SCREEN_X, SearchField, TabFoot, useReducedMotion, useTheme } from "@/ui";
+import {
+  LargeTitleScreen,
+  LivePause,
+  RefreshControl,
+  SCREEN_X,
+  SearchField,
+  TabFoot,
+  useReducedMotion,
+  useTheme,
+} from "@/ui";
 import { ReadableColumn, usePane } from "@/ui/pane";
 import { SEARCH_BAR } from "@/ui/SearchField";
 import { useDocked } from "../dock/here";

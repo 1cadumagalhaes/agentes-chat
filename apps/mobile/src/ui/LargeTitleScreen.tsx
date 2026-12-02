@@ -1,7 +1,7 @@
 import { type NativeStackNavigationOptions, Stack, useIsFocused } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { createContext, type ReactNode, useCallback, useContext, useMemo } from "react";
-import { Platform, RefreshControl, type ScrollEvent, StyleSheet, View } from "react-native";
+import { Platform, type ScrollEvent, StyleSheet, View } from "react-native";
 import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
 import Animated, {
   type AnimatedRef,
@@ -17,6 +17,7 @@ import { LargeTitleHead, useLargeTitleScroll } from "./LargeTitleHead";
 import { useScrollUnderPushedOptions } from "./navigation";
 import { PULL_TINT, PullOrbit } from "./PullOrbit";
 import { ReadableColumn, usePane, usePaneHeader } from "./pane";
+import { RefreshControl } from "./RefreshControl";
 import { SCREEN_X } from "./rhythm";
 import { SearchSwap } from "./SearchSwap";
 import { pullWhileSearching } from "./search-swap";
@@ -68,7 +69,8 @@ export interface LargeTitleScreenProps {
   /**
    * Pull to refresh. Under the system's large title, the system's wheel (as on the pushed screens); where the title is
    * drawn, the pixel orbit in the gap a pull-down opens, the wheel hidden on iOS (`PullOrbit`). While a search at the
-   * root's foot shows its content in the list, a pull asks for the search's results instead (`SearchSlot`).
+   * root's foot shows its content in the list, a pull asks for the search's results instead (`SearchSlot`). In a
+   * section sheet there is none (`RefreshControl`): a drag down from the list's top moves the sheet.
    */
   pull?: PullRefresh;
   /** Room under the content (default 24; the system already keeps content clear of the tab bar). */

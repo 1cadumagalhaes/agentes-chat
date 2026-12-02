@@ -16,7 +16,7 @@ import { memoryLine } from "@agenteschat/client/lib/proposals";
 import { memoryAudienceGroups, rightHandOf } from "@agenteschat/client/lib/right-hand";
 import { useDeferredValue, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useOrg } from "@/providers/org";
@@ -29,6 +29,7 @@ import {
   GroupedRow,
   LIST_AVATAR,
   ListRow,
+  RefreshControl,
   SCREEN_X,
   SearchField,
   SectionHeader,

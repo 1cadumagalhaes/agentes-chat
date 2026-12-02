@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CONNECTORS, connectorsHref } from "../../src/features/connectors/nav";
 import {
@@ -41,6 +41,24 @@ import { mobilePtBR } from "../../src/i18n/keys.pt-BR";
 const APP = join(import.meta.dir, "../..");
 const read = (path: string) => readFileSync(join(APP, path), "utf8");
 const SHARED = "app/(app)/(main,sheet)";
+
+/** The app's source files under a folder of it, as paths from the app's own. */
+const sourcesIn = (dir: string): string[] =>
+  readdirSync(join(APP, dir), { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? sourcesIn(join(dir, e.name)) : /\.tsx?$/.test(e.name) ? [join(dir, e.name)] : [],
+  );
+const SOURCES = [...sourcesIn("src"), ...sourcesIn("app")];
+
+/** Text to match as it is, in a pattern. */
+const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** The values a file imports by name from a module (its types left out), under their own names. */
+const valuesFrom = (text: string, module: string) =>
+  [...text.matchAll(new RegExp(`import \\{([^}]*)\\} from "${literal(module)}";`, "g"))]
+    .flatMap((m) => (m[1] ?? "").split(","))
+    .map((s) => s.trim())
+    .filter((s) => s !== "" && !s.startsWith("type "))
+    .map((s) => s.split(" as ")[0]?.trim());
 
 /** What the router was asked to do, in order. */
 function recorder() {
@@ -420,6 +438,67 @@ describe("the app's screens twice: under the sheets, and inside a section sheet"
     expect(sheet).toContain("sheet.setOptions({ backgroundColor: background } as never);");
     expect(sheet).toContain("follow(backgroundOf(screenOptions({ route: props.route })));");
     expect(sheet).toContain("<InSectionSheet.Provider value>");
+  });
+
+  test("a drag down from the top of a section sheet's list is the sheet's: no list in it has a pull to refresh", () => {
+    // iOS hands a pull at the list's top to the scroll view's refresh control before the sheet (React Native sets it as
+    // the scroll view's `refreshControl`): with one, the list reloaded and the sheet moved only from its bar. Every list
+    // takes the app's control, which draws none inside a section sheet and is the system's everywhere else.
+    const control = read("src/ui/RefreshControl.tsx");
+    expect(control).toContain(
+      'import { type RefreshControlProps, RefreshControl as SystemRefreshControl } from "react-native";',
+    );
+    expect(control).toContain("const inSheet = useContext(InSectionSheet);");
+    expect(control).toContain("if (inSheet) return props.children ?? null;");
+    expect(control).toContain("return <SystemRefreshControl {...props} />;");
+    expect(read("src/ui/index.ts")).toContain('export { RefreshControl } from "./RefreshControl";');
+    // The sheet's stack tells every screen in it, the ones pushed inside it too; the context is a leaf of the kit.
+    expect(read("src/ui/inSectionSheet.ts")).toContain("export const InSectionSheet = createContext(false);");
+    const sheet = read("src/features/dock/SectionSheet.tsx");
+    expect(sheet).toContain('import { InSectionSheet } from "@/ui/inSectionSheet";');
+    expect(sheet).toMatch(/<InSectionSheet\.Provider value>\s*<Stack screenOptions=\{screenOptions\}/);
+    // No list takes React Native's own: not the sections' first screens (the tab roots' large title for Drive, Agents
+    // and Inbox, Connectors' pushed one), nor any screen a sheet pushes.
+    const lists = SOURCES.filter((file) => /<RefreshControl\b/.test(read(file)));
+    expect(lists).toContain("src/ui/LargeTitleScreen.tsx");
+    expect(lists).toContain("src/features/connectors/ConnectorsScreen.tsx");
+    expect(lists).toContain("src/features/drive/DriveScreen.tsx");
+    expect(lists.length).toBeGreaterThan(30);
+    expect(SOURCES.filter((file) => valuesFrom(read(file), "react-native").includes("RefreshControl"))).toEqual([
+      "src/ui/RefreshControl.tsx",
+    ]);
+    for (const file of lists.filter((f) => f !== "src/ui/RefreshControl.tsx")) {
+      const kit = file.startsWith("src/ui/") ? "./RefreshControl" : "@/ui";
+      expect({ file, ours: valuesFrom(read(file), kit).includes("RefreshControl") }).toEqual({ file, ours: true });
+    }
+  });
+
+  test("the system's sheet takes that drag from the list itself: TrueSheet is pointed at no scroll view there", () => {
+    // TrueSheet follows one scroll view per sheet (`scrollableRef`), never a stack's screen in front; on iOS it would add
+    // its own keyboard inset to it, hide iOS 26's scroll edge effects under the bar and report its drags. The drag at
+    // the list's top is UIKit's either way.
+    const sheet = read("src/features/dock/SectionSheet.tsx");
+    expect(sheet).not.toContain("scrollableRef:");
+    expect(sheet).not.toContain("scrollableOptions");
+    // The one option set from inside the sheet is its color, which follows the screen in front.
+    expect(sheet.match(/\.setOptions\(/g)).toHaveLength(1);
+    expect(read("app/(app)/_layout.tsx")).toContain("full: sheet([1]),");
+    const kit = read("src/ui/Sheet.tsx");
+    const route = kit.slice(
+      kit.indexOf("export function useRouteSheetOptions("),
+      kit.indexOf("export function useRouteSheetScrollable("),
+    );
+    expect(route).not.toContain("scrollable");
+    // The section screens' lists hang on no sheet's scrollable either.
+    for (const file of [
+      "src/features/drive/DriveScreen.tsx",
+      "src/features/agents/AgentsScreen.tsx",
+      "src/features/activity/ActivityScreen.tsx",
+      "src/features/connectors/ConnectorsScreen.tsx",
+      "src/ui/LargeTitleScreen.tsx",
+      "src/features/shared/PushedLargeTitle.tsx",
+    ])
+      expect({ file, wired: /scrollableRef|useRouteSheetScrollable/.test(read(file)) }).toEqual({ file, wired: false });
   });
 
   test("Connectors keeps its plain links: inside the sheet they land in the sheet's copy", () => {
