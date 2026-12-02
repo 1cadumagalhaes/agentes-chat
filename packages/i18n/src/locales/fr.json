@@ -17164,6 +17164,7 @@
       "soleOwner": "Vous êtes le seul propriétaire d'un espace de travail avec d'autres membres. Nommez un autre propriétaire ou supprimez l'espace de travail d'abord.",
       "soleOwnerOutside": "Vous êtes le seul propriétaire d'un espace de travail dont les autres personnes sont des collaborateurs externes, qui ne peuvent pas être propriétaires. Invitez d'abord un membre et nommez-le propriétaire, ou supprimez l'espace de travail.",
       "testFirst": "Testez la connexion avec ces réglages avant de l'activer.",
+      "storageDown": "Le stockage des fichiers n'a pas répondu. Réessayez dans un instant.",
       "voiceLength": "L'enregistrement est trop long ou trop court.",
       "sendAgain": "Le fichier n'est pas arrivé entier. Renvoyez-le.",
       "serverKey": "Cette clé est définie dans les réglages du serveur.",

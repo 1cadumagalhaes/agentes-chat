@@ -17750,6 +17750,7 @@
       "soleOwner": "Jesteś jedynym właścicielem przestrzeni roboczej z innymi członkami. Najpierw ustaw kogoś innego jako właściciela albo usuń przestrzeń roboczą.",
       "soleOwnerOutside": "Jesteś jedynym właścicielem przestrzeni roboczej, w której pozostałe osoby to współpracownicy zewnętrzni, a oni nie mogą być właścicielami. Najpierw zaproś członka i ustaw go jako właściciela albo usuń przestrzeń roboczą.",
       "testFirst": "Przetestuj połączenie z tymi ustawieniami, zanim je włączysz.",
+      "storageDown": "Magazyn plików nie odpowiedział. Spróbuj ponownie za chwilę.",
       "voiceLength": "Nagranie jest za długie lub za krótkie.",
       "sendAgain": "Plik nie dotarł w całości. Wyślij go ponownie.",
       "serverKey": "Ten klucz jest w ustawieniach serwera.",

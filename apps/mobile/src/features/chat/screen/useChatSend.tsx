@@ -51,7 +51,7 @@ import type { useDirectory } from "../../shared/hooks";
 import { agentLook } from "../../shared/logic";
 import type { useSheet } from "../../shared/SheetHost";
 import { vaultHref } from "../../vault/logic";
-import { retryVoice } from "../../voice/outbox";
+import { discardVoice, retryVoice } from "../../voice/outbox";
 import { useSayVoiceRefusal } from "../../voice/useVoiceTake";
 import { VoiceSetupSheet } from "../../voice/VoiceSetupSheet";
 import { AttachmentStrip, MAX_PENDING, type PendingFile } from "../AttachmentStrip";
@@ -478,7 +478,10 @@ export function useChatSend({
       artifacts = uploaded;
     }
     if (found) guardKey(typed, found, () => sendFromField(typed, "join", true));
-    return { text, artifacts };
+    // What was selected in the file goes with the take, as with text, and the quote over the field goes.
+    const liveRef = about ?? undefined;
+    if (about) dropTalkAbout(channelId);
+    return { text, artifacts, ...(liveRef ? { liveRef } : {}) };
   };
   const onRecording = useCallback(() => sendTyping(threadId, undefined, "voice"), [sendTyping, threadId]);
   // "recording audio…" goes on for the others while my recording uploads here; the server keeps it from then until the
@@ -546,6 +549,14 @@ export function useChatSend({
     });
     if (files.length > 0) setPending((now) => [...files, ...now].slice(0, MAX_PENDING));
   }, []);
+  // "Apagar gravação" on a voice note that didn't go: the recording goes, what was typed and attached comes back.
+  const onDiscard = useCallback(
+    (m: Message) => {
+      const item = discardVoice(qc, m.clientId);
+      if (item) voiceTakeBack({ text: item.text ?? "", artifacts: item.artifacts ?? [] });
+    },
+    [qc, voiceTakeBack],
+  );
   const addPending = (all: Omit<PendingFile, "id" | "state">[]) => {
     // Past the upload limit a file never goes: said as it is picked, not after a wait at send.
     const files = all.filter((f) => f.size === undefined || f.size <= MAX_UPLOAD_BYTES);
@@ -888,7 +899,7 @@ export function useChatSend({
     talkable,
     voiceFromField,
     voiceOn,
-    voiceTakeBack,
+    onDiscard,
     voiceAsk,
   };
 }
