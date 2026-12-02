@@ -172,13 +172,14 @@ const NO_ORG_CHOICE = () => {};
 /**
  * Measuring builds' preview screens only (`app/preview`, drawn with no one signed in): a stand-in workspace, so the
  * pieces that read the current one (the bar's search: its recent searches and directory) draw there. Their requests
- * find nothing.
+ * find nothing. `org`: what the workspace says of itself and of its reader (an owner's permissions), for a screen
+ * drawn as that reader sees it.
  */
-export function PreviewOrg({ children }: { children: ReactNode }) {
+export function PreviewOrg({ children, org = null }: { children: ReactNode; org?: OrgSummary | null }) {
   const parent = useContext(OrgContext);
   const value = useMemo<OrgGate>(
-    () => ({ ...parent, state: { orgId: "preview", org: null, orgs: [], setOrgId: NO_ORG_CHOICE } }),
-    [parent],
+    () => ({ ...parent, state: { orgId: "preview", org, orgs: org ? [org] : [], setOrgId: NO_ORG_CHOICE } }),
+    [parent, org],
   );
   return (
     <OrgContext.Provider value={value}>
