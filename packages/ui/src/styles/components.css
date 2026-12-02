@@ -6071,7 +6071,9 @@ html:not([data-pointer]) .ac-btn--primary:focus-visible {
   box-shadow:
     inset 0 0 0 1px var(--line),
     inset 0 1px 2px rgba(0, 0, 0, 0.06);
-  /* Never wider than its place: a long choice list scrolls sideways (the pill scrolls with it). */
+  /* Its choices' own width, also in a column that stretches its children (a dialog's body, a page): only a form's
+     choice fills its column, below. Never wider than its place: a long list scrolls sideways (the pill with it). */
+  width: fit-content;
   max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
@@ -6134,12 +6136,20 @@ html:not([data-pointer]) .ac-btn--primary:focus-visible {
 .ac-seg::-webkit-scrollbar {
   display: none;
 }
-/* In a form it fills its column, its options sharing the track evenly while each still fits on its line. */
+/*
+ * In a form it fills its column, its options sharing the track evenly while each still fits on its line. Tabs are no
+ * form choice: they keep their own width, in a dialog's body too.
+ */
 .ac-seg--block,
 .ac-field > .ac-seg,
 .ac-form > .ac-seg,
-.ac-dialog__body > .ac-seg {
+.ac-dialog__body > .ac-seg:not(.ac-tabs--seg) {
   display: flex;
+}
+.ac-field > .ac-seg,
+.ac-form > .ac-seg,
+.ac-dialog__body > .ac-seg:not(.ac-tabs--seg) {
+  width: auto;
 }
 .ac-seg--block {
   flex: 1 1 auto;
@@ -6148,7 +6158,7 @@ html:not([data-pointer]) .ac-btn--primary:focus-visible {
 .ac-seg--block > .ac-seg__item,
 .ac-field > .ac-seg > .ac-seg__item,
 .ac-form > .ac-seg > .ac-seg__item,
-.ac-dialog__body > .ac-seg > .ac-seg__item {
+.ac-dialog__body > .ac-seg:not(.ac-tabs--seg) > .ac-seg__item {
   flex: 1 1 0;
   min-width: max-content;
 }
@@ -6157,14 +6167,14 @@ html:not([data-pointer]) .ac-btn--primary:focus-visible {
   .ac-seg--block,
   .ac-field > .ac-seg,
   .ac-form > .ac-seg,
-  .ac-dialog__body > .ac-seg {
+  .ac-dialog__body > .ac-seg:not(.ac-tabs--seg) {
     height: auto;
     min-height: var(--seg-h);
   }
   .ac-seg--block > .ac-seg__item,
   .ac-field > .ac-seg > .ac-seg__item,
   .ac-form > .ac-seg > .ac-seg__item,
-  .ac-dialog__body > .ac-seg > .ac-seg__item {
+  .ac-dialog__body > .ac-seg:not(.ac-tabs--seg) > .ac-seg__item {
     height: auto;
     min-height: calc(var(--seg-h) - 2 * var(--seg-in));
     min-width: min-content;
@@ -8951,7 +8961,7 @@ html:not([data-pointer]) .ac-emoji__cell:focus-visible {
 
 /*
  * The composer's picker with tabs (ADR 0091): Emojis, GIFs and stickers in one popover of one height, so switching
- * tabs never moves it. The tabs are the segmented control, across its width; each tab's list is its one scroll.
+ * tabs never moves it. The tabs are the segmented control at its own width; each tab's list is its one scroll.
  */
 .ac-emoji-popover.ac-picker {
   width: 376px;
@@ -8966,11 +8976,6 @@ html:not([data-pointer]) .ac-emoji__cell:focus-visible {
   --seg-r: var(--control-r-sm);
   --seg-in: 3px;
   flex: none;
-  display: flex;
-  width: 100%;
-}
-.ac-picker .ac-tabs--seg .ac-seg__item {
-  flex: 1 1 0;
 }
 .ac-picker__panel {
   display: flex;
@@ -10088,6 +10093,7 @@ html:not([data-pointer]) .ac-recur__day:focus-visible {
 }
 .ac-recur__ends.ac-seg {
   align-self: stretch;
+  width: auto;
 }
 .ac-recur__ends .ac-seg__item {
   flex: 1;
