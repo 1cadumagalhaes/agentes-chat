@@ -104,6 +104,7 @@ export function ChatDock({
   longFromField,
   mentionCard,
   onType,
+  onText,
   onFocusField,
   orgId,
   dmAgentId,
@@ -156,6 +157,7 @@ export function ChatDock({
     | "longFromField"
     | "mentionCard"
     | "onType"
+    | "onText"
     | "onFocusField"
     | "quote"
     | "voiceOn"
@@ -316,6 +318,7 @@ export function ChatDock({
               {...(canAttach ? { onLongAsFile: longFromField } : {})}
               mention={mentionCard}
               onType={onType}
+              onText={onText}
               onFocusField={onFocusField}
               orgId={orgId}
               channelId={channelId}

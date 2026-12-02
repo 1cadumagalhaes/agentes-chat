@@ -197,6 +197,7 @@ import { SecretCard } from "./SecretCard";
 import { ModelStandInLine, SpeedFallbackLine, SpilledLine, StopPill } from "./StoppedLine";
 import { useStopMovedOn, useStoppedRun } from "./stopped-runs";
 import { RowLanes, SwipeSlide, SwipeTime } from "./swipe-time";
+import { TalkAskLines } from "./TalkAsks";
 import { TeamChecks } from "./TeamChecks";
 import { SavedTools, TurnTools } from "./ToolCalls";
 import { ThreadBubbleVeil, ThreadRootMark, useLandingEntrance } from "./thread-open";
@@ -1151,6 +1152,7 @@ function RowBody({
                 {isAgent && handedTasksOf(meta).length > 0 ? <HandedTaskChips message={m} /> : null}
                 {isAgent && teamChecksOf(meta).length > 0 ? <TeamChecks message={m} /> : null}
                 {isAgent && reachOf(meta).length > 0 ? <ReachLines message={m} /> : null}
+                {m.author.type === "person" && m.mentionedAgentIds.length > 0 ? <TalkAskLines message={m} /> : null}
                 {isAgent && feedbackOfferOf(meta) ? <FeedbackOfferRow message={m} /> : null}
                 {isAgent && m.longWork ? <MessageWorkLine message={m} threaded={Boolean(thread)} /> : null}
                 {isAgent && !m.local && m.handedWorks?.length ? <HandedWorkLines message={m} /> : null}

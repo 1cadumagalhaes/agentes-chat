@@ -107,6 +107,7 @@ import type {
   StorageUsage,
   SurfaceLink,
   SurfacePage,
+  TalkAsk,
   TaskManagerView,
   TaskSteps,
   TeamProposalCard,
@@ -396,6 +397,8 @@ export interface FakeState {
   teamActions?: SearchHit[];
   /** My inbox (`notifications.*`); empty unless a test fills it. */
   notifications?: AppNotification[];
+  /** "Pedir para falar" asks (`notifications.talkAsks`), as the server lists them to me. */
+  talkAsks?: TalkAsk[];
   /** `actions.undo`/`redo`/`undoMessage` fail for these receipt ids with this error (`action.changed_since`…). */
   actionErrors?: Record<string, ApiError>;
   /** Set by `createFakeApi`: `chat.post` with `openThread` marks the thread (the threads fake). */
@@ -4770,6 +4773,17 @@ export function createFakeApi(state: FakeState = seedState(), options: { seed?: 
           state.notifications ??= [];
           return state.notifications;
         },
+        get talkAsks() {
+          return state.talkAsks;
+        },
+        set talkAsks(asks) {
+          state.talkAsks = asks;
+        },
+        newTalkAsk: (input) => ({
+          channelId: state.messages.find((m) => m.id === input.messageId)?.channelId ?? "",
+          requesterUserId: state.me?.user.id ?? "",
+          sentTo: [state.agents.find((a) => a.id === input.agentId)?.ownerUserId ?? ""].filter(Boolean),
+        }),
       },
       (method, ...args) => state.calls.push({ method, args }),
     ),

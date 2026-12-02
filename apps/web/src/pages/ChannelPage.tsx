@@ -407,6 +407,7 @@ import { SidePanel } from "@/components/SidePanel";
 import { ChannelWelcome, colorOf } from "@/components/Sky";
 import { isStoppable, StopButton, useContinueRun, useStopRun, useWasContinued } from "@/components/StopRun";
 import { SearchResultsPanel } from "@/components/search/SearchResultsPanel";
+import { TalkAskLines, TalkComposerHint, useLockedMentions } from "@/components/TalkAsks";
 import { TeamChecks } from "@/components/TeamChecks";
 import { ReplyChips } from "@/components/TeamPlan";
 import { TeamStalledBanner } from "@/components/TeamStalled";
@@ -637,10 +638,13 @@ function DraftComposer({
   const text = useDraftText(draft);
   const finishing = handed !== undefined && /:\s*$/.test(handed) && text === handed;
   const tooLong = tooLongToSend(text);
+  const locked = useLockedMentions(text);
   return (
     <Composer
       {...props}
-      header={header || (finishing ? finishingHint : undefined)}
+      header={
+        header || (finishing ? finishingHint : locked.length > 0 ? <TalkComposerHint agents={locked} /> : undefined)
+      }
       value={text}
       onChange={(v) => {
         draft.set(v);
@@ -5124,7 +5128,14 @@ export const TimelineMessage = memo(function TimelineMessage({
             </>
           ) : undefined
         }
-        foot={receipted ? <MessageReceipts message={m} part="line" /> : undefined}
+        foot={
+          receipted ? (
+            <>
+              <MessageReceipts message={m} part="line" />
+              {m.author.type === "person" && m.mentionedAgentIds.length > 0 && <TalkAskLines message={m} />}
+            </>
+          ) : undefined
+        }
         menu={
           barred && menu.touch.length > 0
             ? { label: t("channel.actions", { name }), items: <MenuEntries entries={menu.touch} /> }

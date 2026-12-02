@@ -270,6 +270,7 @@ import type {
   SurfaceLinks,
   SurfaceNudge,
   SurfacePage,
+  TalkAsk,
   TaskManagerView,
   TaskOutput,
   TaskSteps,
@@ -2134,6 +2135,10 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       setPref: (orgId, category, on) =>
         request<NoticePrefs>(`${org(orgId)}/notification-prefs`, { method: "PUT", json: { category, on } }),
       askAdmins: (orgId, ask) => request<{ sent: number }>(`${org(orgId)}/admin-asks`, { json: ask }),
+      talkAsks: (orgId, channelId) => request<{ asks: TalkAsk[] }>(`${org(orgId)}/channels/${channelId}/talk-asks`),
+      askToTalk: (orgId, input) => request<TalkAsk>(`${org(orgId)}/talk-asks`, { json: input }),
+      decideTalkAsk: (orgId, askId, decision) =>
+        request<TalkAsk>(`${org(orgId)}/talk-asks/${askId}/decide`, { json: { decision } }),
     },
     calendar: {
       range: (orgId, from, to) => request<CalendarRange>(`${org(orgId)}/calendar`, { query: { from, to } }),

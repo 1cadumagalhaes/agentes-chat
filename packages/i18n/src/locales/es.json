@@ -4530,6 +4530,30 @@
     "planOpen": "Las conversaciones con {{name}} usarán el plan de {{plan}} de {{owner}} y sus límites. {{owner}} recibirá un correo avisándole.",
     "plansTitle": "¿Usar los planes de {{owners}}?"
   },
+  "talkAsk": {
+    "locked": "{{name}} todavía no te responde.",
+    "ask": "Pedir para hablar",
+    "sent": "Pedido enviado a {{person}}. {{name}} responde aquí si lo permite.",
+    "sentTeam": "Pedido enviado a quien cuida de {{name}}. {{name}} responde aquí si lo permiten.",
+    "denied": "{{name}} no va a responder este mensaje.",
+    "composer": "{{name}} todavía no te responde. Después de enviar, puedes pedir para hablar.",
+    "requestTitle": "{{person}} quiere hablar con {{name}}",
+    "requestSub": "Todavía no está en “Quién puede hablar”.",
+    "once": "Responder esta vez",
+    "always": "Permitir siempre",
+    "notNow": "Ahora no",
+    "onlyYou": "Solo quien cuida de {{name}} ve esto",
+    "errors": {
+      "decided": "Alguien ya respondió a este pedido.",
+      "notDecider": "Solo quien cuida de este agente decide esto.",
+      "nobody": "Nadie cuida de este agente ahora. Pídeselo a un admin.",
+      "notAudience": "Tus roles o este canal no te dejan llamar agentes. Un admin puede cambiarlo.",
+      "keptOut": "Los roles de esta persona o este canal no le dejan llamar agentes ahora. Un admin puede cambiarlo.",
+      "talks": "Este agente ya te responde.",
+      "notAdded": "Primero añade a la persona en “Quién puede hablar”.",
+      "notHere": "Este agente no está en esta conversación. Añádelo al canal primero."
+    }
+  },
   "teamChecks": {
     "group": "Lo que el agente no repitió",
     "teammate": "No lo repetí: <b>{{who}}</b> ya hizo esto con {{target}} {{when}}",
@@ -6095,6 +6119,7 @@
       "rightHandDecided": "Pedidos que <b>{{name}}</b> aprobó por ti hoy: {{count}}",
       "rightHandPaused": "<b>{{name}}</b> dejó de aprobar por ti: deshiciste 3 de sus decisiones esta semana",
       "adminAskChannel": "<b>{{name}}</b> te pide añadir a <b>{{agent}}</b> a #{{label}}",
+      "talkRequest": "<b>{{name}}</b> quiere hablar con <b>{{agent}}</b>",
       "adminAskCreate": "<b>{{name}}</b> pide poder crear agentes",
       "adminAskWebhook": "<b>{{name}}</b> te pide configurar el webhook de {{service}} para rutinas",
       "adminAskVoice": "<b>{{name}}</b> te pide activar los mensajes de voz",

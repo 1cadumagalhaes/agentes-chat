@@ -370,6 +370,7 @@ import type {
   SurfaceLinks,
   SurfaceNudge,
   SurfacePage,
+  TalkAsk,
   TaskManagerView,
   TaskOutput,
   TaskSteps,
@@ -2092,6 +2093,10 @@ export interface ApiClient {
     setPref(orgId: string, category: NoticeCategory, on: boolean): Promise<NoticePrefs>;
     /** "Pedir a um admin": an inbox row for whoever may do it (`admin_ask`); how many it reached. */
     askAdmins(orgId: string, ask: AdminAsk): Promise<{ sent: number }>;
+    /** "Pedir para falar" in a conversation: my own asks and the waiting ones I may decide. */
+    talkAsks(orgId: string, channelId: string): Promise<{ asks: TalkAsk[] }>;
+    askToTalk(orgId: string, input: { messageId: string; agentId: string }): Promise<TalkAsk>;
+    decideTalkAsk(orgId: string, askId: string, decision: "once" | "always" | "denied"): Promise<TalkAsk>;
   };
   calendar: {
     /** Events, routine runs, reminders, issue deadlines and proposals between `from` and `to` (ISO). */

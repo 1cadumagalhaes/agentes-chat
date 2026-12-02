@@ -4379,6 +4379,30 @@
     "planOpen": "Unterhaltungen mit {{name}} nutzen das {{plan}}-Abo von {{owner}} und seine Limits. {{owner}} bekommt dazu eine E-Mail.",
     "plansTitle": "Die Abos von {{owners}} nutzen?"
   },
+  "talkAsk": {
+    "locked": "{{name}} antwortet dir noch nicht.",
+    "ask": "Um Gespräch bitten",
+    "sent": "Anfrage an {{person}} gesendet. {{name}} antwortet hier, wenn es erlaubt wird.",
+    "sentTeam": "Anfrage an alle gesendet, die sich um {{name}} kümmern. {{name}} antwortet hier, wenn es erlaubt wird.",
+    "denied": "{{name}} wird auf diese Nachricht nicht antworten.",
+    "composer": "{{name}} antwortet dir noch nicht. Nach dem Senden kannst du um ein Gespräch bitten.",
+    "requestTitle": "{{person}} möchte mit {{name}} sprechen",
+    "requestSub": "Noch nicht unter „Wer schreiben darf“.",
+    "once": "Dieses Mal antworten",
+    "always": "Immer erlauben",
+    "notNow": "Jetzt nicht",
+    "onlyYou": "Nur wer sich um {{name}} kümmert, sieht das",
+    "errors": {
+      "decided": "Jemand hat diese Anfrage schon beantwortet.",
+      "notDecider": "Nur wer sich um diesen Agenten kümmert, entscheidet das.",
+      "nobody": "Gerade kümmert sich niemand um diesen Agenten. Frag einen Admin.",
+      "notAudience": "Deine Rollen oder dieser Kanal lassen dich keine Agenten rufen. Ein Admin kann das ändern.",
+      "keptOut": "Die Rollen dieser Person oder dieser Kanal lassen sie jetzt keine Agenten rufen. Ein Admin kann das ändern.",
+      "talks": "Dieser Agent antwortet dir schon.",
+      "notAdded": "Füge die Person zuerst unter „Wer schreiben darf“ hinzu.",
+      "notHere": "Dieser Agent ist nicht in diesem Gespräch. Füge ihn zuerst dem Kanal hinzu."
+    }
+  },
   "teamChecks": {
     "group": "Was der Agent nicht wiederholt hat",
     "teammate": "Nicht wiederholt: <b>{{who}}</b> hat das {{when}} schon mit {{target}} gemacht",
@@ -5901,6 +5925,7 @@
       "rightHandDecided": "Heute von <b>{{name}}</b> für dich freigegebene Anfragen: {{count}}",
       "rightHandPaused": "<b>{{name}}</b> gibt nicht mehr für dich frei: Du hast diese Woche 3 Entscheidungen rückgängig gemacht",
       "adminAskChannel": "<b>{{name}}</b> bittet dich, <b>{{agent}}</b> zu #{{label}} hinzuzufügen",
+      "talkRequest": "<b>{{name}}</b> möchte mit <b>{{agent}}</b> sprechen",
       "adminAskCreate": "<b>{{name}}</b> möchte Agenten erstellen dürfen",
       "adminAskWebhook": "<b>{{name}}</b> bittet dich, den {{service}}-Webhook für Routinen einzurichten",
       "adminAskVoice": "<b>{{name}}</b> bittet dich, Sprachnachrichten einzuschalten",

@@ -65,6 +65,7 @@ import { newMissionHref } from "../new-mission";
 import { QuoteBar } from "../QuoteLine";
 import { datedBehind } from "../send-order";
 import { MissionSummaryView, PlusActions, type PlusPick } from "../sheets";
+import { lockedIn, TalkComposerHint } from "../TalkAsks";
 import { useLatest } from "./hooks";
 import type { ChatData } from "./useChatData";
 
@@ -835,14 +836,31 @@ export function useChatSend({
   const canAttach = pending.length < MAX_PENDING;
   const dropAbout = useCallback(() => dropTalkAbout(channelId), [channelId]);
   // Whom it answers, over the field; in a live file's conversation, else what the person had selected in the file.
+  // The agents the draft names that don't answer me: said over the field before it goes ("Pedir para falar").
+  const [locked, setLocked] = useState<Agent[]>([]);
+  const talks = can(org, "talk_to_agents");
+  const onText = useCallback(
+    (text: string) => {
+      const next = lockedIn(text, dir.agents, talks);
+      setLocked((before) =>
+        before.length === next.length && before.every((a, i) => a.id === next[i]?.id) ? before : next,
+      );
+    },
+    [dir.agents, talks],
+  );
   const composerBanner = useMemo(
     () =>
-      quoteName !== null ? (
-        <QuoteBar name={quoteName} onCancel={cancelQuote} />
-      ) : about ? (
-        <LiveQuoteBar liveRef={about} onDrop={dropAbout} />
+      quoteName !== null || about || locked.length > 0 ? (
+        <>
+          {quoteName !== null ? (
+            <QuoteBar name={quoteName} onCancel={cancelQuote} />
+          ) : about ? (
+            <LiveQuoteBar liveRef={about} onDrop={dropAbout} />
+          ) : null}
+          <TalkComposerHint agents={locked} />
+        </>
       ) : undefined,
-    [quoteName, cancelQuote, about, dropAbout],
+    [quoteName, cancelQuote, about, dropAbout, locked],
   );
   // Photos and files waiting to go, inside the field over their caption.
   const composerAttachments = useMemo(
@@ -888,6 +906,7 @@ export function useChatSend({
     onRetry,
     onSend,
     onType,
+    onText,
     onFocusField,
     openNewMission,
     openRemind,

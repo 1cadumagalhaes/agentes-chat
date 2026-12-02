@@ -140,6 +140,7 @@ export const RESET_ERASES = [
   "agent_runs",
   "agent_scopes",
   "agent_skills",
+  "agent_talk_asks",
   "agent_works",
   "app_sends",
   "approval_rules",

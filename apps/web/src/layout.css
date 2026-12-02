@@ -7745,6 +7745,17 @@ html:not([data-pointer]) .composer-reply__close:focus-visible {
 .composer-quote > .ac-icon {
   flex: none;
 }
+/* A note over the composer about the draft (an agent it names that doesn't answer me): the quote bar's look, laid out
+   by .ac-iconline so its icon stays on the first of the lines it may wrap to. */
+.composer-hint {
+  gap: var(--icon-gap-sm);
+  padding: 4px 10px;
+  border-radius: var(--radius-item);
+  background: var(--sunken);
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--muted);
+}
 .composer-quote__who {
   flex: 1;
   min-width: 0;

@@ -10726,6 +10726,66 @@
   "reach.plansTitle": {
     "value": "Use the plans of {{owners}}?"
   },
+  "talkAsk.locked": {
+    "value": "{{name}} doesn't answer you yet."
+  },
+  "talkAsk.ask": {
+    "value": "Ask to talk"
+  },
+  "talkAsk.sent": {
+    "value": "Asked {{person}}. {{name}} answers here if allowed."
+  },
+  "talkAsk.sentTeam": {
+    "value": "Asked who looks after {{name}}. {{name}} answers here if allowed."
+  },
+  "talkAsk.denied": {
+    "value": "{{name}} won't answer this message."
+  },
+  "talkAsk.composer": {
+    "value": "{{name}} doesn't answer you yet. You can ask to talk after sending."
+  },
+  "talkAsk.requestTitle": {
+    "value": "{{person}} wants to talk to {{name}}"
+  },
+  "talkAsk.requestSub": {
+    "value": "Not in “Who can talk” yet."
+  },
+  "talkAsk.once": {
+    "value": "Answer this once"
+  },
+  "talkAsk.always": {
+    "value": "Always allow"
+  },
+  "talkAsk.notNow": {
+    "value": "Not now"
+  },
+  "talkAsk.onlyYou": {
+    "value": "Only who looks after {{name}} sees this"
+  },
+  "talkAsk.errors.decided": {
+    "value": "Someone already answered this request."
+  },
+  "talkAsk.errors.notDecider": {
+    "value": "Only who looks after this agent can decide this."
+  },
+  "talkAsk.errors.nobody": {
+    "value": "Nobody looks after this agent right now. Ask an admin."
+  },
+  "talkAsk.errors.notAudience": {
+    "value": "Your roles or this channel keep you from calling agents. An admin can change that."
+  },
+  "talkAsk.errors.keptOut": {
+    "value": "Their roles or this channel keep them from calling agents now. An admin can change that."
+  },
+  "talkAsk.errors.talks": {
+    "value": "This agent already answers you."
+  },
+  "talkAsk.errors.notAdded": {
+    "value": "Add them to “Who can talk” first."
+  },
+  "talkAsk.errors.notHere": {
+    "value": "This agent isn't in this conversation. Add it to the channel first."
+  },
   "teamChecks.group": {
     "value": "What the agent didn't repeat"
   },
@@ -14432,6 +14492,9 @@
   },
   "notifications.what.adminAskChannel": {
     "value": "<b>{{name}}</b> asks you to add <b>{{agent}}</b> to #{{label}}"
+  },
+  "notifications.what.talkRequest": {
+    "value": "<b>{{name}}</b> wants to talk to <b>{{agent}}</b>"
   },
   "notifications.what.adminAskCreate": {
     "value": "<b>{{name}}</b> asks to be able to create agents"

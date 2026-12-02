@@ -346,6 +346,7 @@ function Chat({
     onDiscard,
     onSend,
     onType,
+    onText,
     onFocusField,
     openNewMission,
     openRemind,
@@ -1000,6 +1001,7 @@ function Chat({
                 longFromField={longFromField}
                 mentionCard={mentionCard}
                 onType={onType}
+                onText={onText}
                 onFocusField={onFocusField}
                 orgId={orgId}
                 dmAgentId={dmAgentId}

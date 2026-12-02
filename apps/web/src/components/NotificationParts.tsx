@@ -235,6 +235,7 @@ type WhatKey =
   | "adminAskWebhook"
   | "adminAskVoice"
   | "adminAskConnector"
+  | "talkRequest"
   | "reaction";
 
 /** The line on top of a row: who did what, where. */
@@ -446,6 +447,12 @@ export function Headline({
             : n.latest.reason === "connector"
               ? k("adminAskConnector", { name, service: n.latest.title ?? "" })
               : k("adminAskCreate", { name });
+    case "talk_request":
+      return k("talkRequest", {
+        name,
+        agent:
+          (n.source.agentId && dir.anyAgent(n.source.agentId)?.name) || n.source.label || t("channel.unknownAgent"),
+      });
     case "approval_cover":
       return k(
         n.latest.statusTo === "declined"

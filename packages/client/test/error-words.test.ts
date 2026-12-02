@@ -349,6 +349,15 @@ test("an agent that doesn't answer this person says whom it answers, in the pers
   expect(errorText(instance.t, nobody)).toBe("O Theo não está respondendo a ninguém agora.");
 });
 
+test("a talk ask refused when decided speaks of who asked, not of the decider", () => {
+  const instance = i18next.createInstance();
+  void instance.init({ lng: "pt-BR", fallbackLng: "en", resources, initAsync: false });
+  expect(errorText(instance.t, new ApiError(409, "talk_ask.kept_out", "x"))).toBe(ptBR.talkAsk.errors.keptOut);
+  expect(errorText(instance.t, new ApiError(409, "talk_ask.not_audience", "x"))).toBe(ptBR.talkAsk.errors.notAudience);
+  const plan = new ApiError(409, "audience.plan_owner_only", "x", { agentId: "a", agentName: "Ada" });
+  expect(errorText(instance.t, plan)).toContain("Ada");
+});
+
 test("a password manager's refusal to connect: in its own words when the app has them, else as any refusal", () => {
   const instance = i18next.createInstance();
   void instance.init({ lng: "pt-BR", fallbackLng: "en", resources, initAsync: false });
@@ -409,6 +418,10 @@ test("a provider refused this server's own OAuth app: what's wrong and who fixes
  * hit goes in `KNOWN` instead.
  */
 const PLAIN_LINE = new Set([
+  // "Pedir para falar" (talk asks): `refusalText` words the plan's refusal before `KNOWN`; the apps offer the ask only
+  // on the person's own message.
+  "audience.plan_owner_only",
+  "talk_ask.not_yours",
   // "Usar seus servidores MCP": the switch can't be turned on while its line says why; a key, a server or a computer
   // that isn't there to pick, or the Vault off, the rows don't offer.
   "machine.own_mcp_blocked",

@@ -317,6 +317,13 @@ export const NOTIFICATION_KINDS = [
    */
   "admin_ask",
   /**
+   * "Pedir para falar" (`talk-asks.ts`): a person asks to talk to an agent their message named that doesn't answer them.
+   * To its owner (else who manages it), waiting, one row per ask (`talk-ask:<askId>`), the person as actor,
+   * `source.requestId` the ask, `agentId` and its name in `label`, `channelId`, `threadId` and `messageId` their message.
+   * "Responder esta vez", "Deixar sempre" or "Agora não" on the row; done once anyone decides.
+   */
+  "talk_request",
+  /**
    * The right hand found something that stops the team and only this person can fix (`team-watch.ts`): one open row
    * per person and cause, the right hand as actor, `latest.reason` the cause (`sign_in`, `connector`, `mailbox`,
    * `database`, `budget_out`, `budget_low`, `computer`), `latest.names` the first things it is about and `count` how

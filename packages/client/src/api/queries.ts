@@ -257,6 +257,7 @@ import type {
   StatusInput,
   StorageMigration,
   SurfaceNudge,
+  TalkAsk,
   TaskManagerView,
   Team,
   TeamProposalCard,
@@ -8295,6 +8296,56 @@ export function useSetNoticePref(orgId: string) {
 export function useAskAdmins(orgId: string) {
   const api = useApi();
   return useMutation({ mutationFn: (ask: AdminAsk) => api.notifications.askAdmins(orgId, ask) });
+}
+
+/** "Pedir para falar" in a conversation (`TalkAsk`): my own asks and the waiting ones I may decide. */
+export function useTalkAsks(orgId: string, channelId: string | undefined) {
+  const api = useApi();
+  return useQuery({
+    queryKey: keys.talkAsks(orgId, channelId ?? ""),
+    queryFn: () => api.notifications.talkAsks(orgId, channelId ?? "").then((r) => r.asks),
+    enabled: Boolean(channelId),
+    staleTime: 60_000,
+  });
+}
+
+/** "Pedir para falar" from my message that named the agent: the ask goes to whoever looks after it. */
+export function useAskToTalk(orgId: string, channelId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { messageId: string; agentId: string }) => api.notifications.askToTalk(orgId, input),
+    onSuccess: (ask) => putTalkAsk(qc, orgId, channelId, ask),
+  });
+}
+
+/** Decides an ask: answer this once, always (once added to who talks to the agent), or not now. */
+export function useDecideTalkAsk(orgId: string, channelId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ askId, decision }: { askId: string; decision: "once" | "always" | "denied" }) =>
+      api.notifications.decideTalkAsk(orgId, askId, decision),
+    onSuccess: (ask) => {
+      putTalkAsk(qc, orgId, channelId, ask);
+      void qc.invalidateQueries({ queryKey: keys.notifications(orgId) });
+    },
+  });
+}
+
+/** An ask as the server returned it, in its conversation's list (a decided one I don't own leaves it). */
+function putTalkAsk(qc: QC, orgId: string, channelId: string, ask: TalkAsk) {
+  qc.setQueryData<TalkAsk[]>(keys.talkAsks(orgId, channelId), (list) => {
+    const rest = (list ?? []).filter((a) => a.id !== ask.id);
+    return ask.status === "pending" || ask.sentTo.length > 0 ? [...rest, ask] : rest;
+  });
+  void qc.invalidateQueries({ queryKey: keys.talkAsks(orgId, channelId) });
+}
+
+/** `talk_ask.changed` (my own topic): a conversation's asks changed, so its list is read again. */
+export function applyTalkAskEvent(qc: QC, orgId: string, event: { type: string; channelId?: unknown }) {
+  if (event.type === "talk_ask.changed" && typeof event.channelId === "string")
+    void qc.invalidateQueries({ queryKey: keys.talkAsks(orgId, event.channelId) });
 }
 
 /** Where I put the tools at the top of my sidebar in this workspace (only the ones I moved). */

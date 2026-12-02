@@ -4184,6 +4184,30 @@
     "planOpen": "和 {{name}} 的对话会使用 {{owner}} 的 {{plan}} 套餐及其额度。{{owner}} 会收到一封邮件通知。",
     "plansTitle": "使用 {{owners}} 的套餐吗？"
   },
+  "talkAsk": {
+    "locked": "{{name}} 还不会回复你。",
+    "ask": "请求对话",
+    "sent": "已发送给 {{person}}。获准后 {{name}} 会在这里回复。",
+    "sentTeam": "已发送给负责 {{name}} 的人。获准后 {{name}} 会在这里回复。",
+    "denied": "{{name}} 不会回复这条消息。",
+    "composer": "{{name}} 还不会回复你。发送后可以请求对话。",
+    "requestTitle": "{{person}} 想和 {{name}} 对话",
+    "requestSub": "还不在“谁可以对话”中。",
+    "once": "这次回复",
+    "always": "始终允许",
+    "notNow": "暂不",
+    "onlyYou": "只有负责 {{name}} 的人能看到",
+    "errors": {
+      "decided": "已经有人处理了这个请求。",
+      "notDecider": "只有负责这个智能体的人能决定。",
+      "nobody": "现在没有人负责这个智能体。请联系管理员。",
+      "notAudience": "你的角色或这个频道不允许你呼叫智能体。管理员可以更改。",
+      "keptOut": "此人的角色或这个频道现在不允许其呼叫智能体。管理员可以更改。",
+      "talks": "这个智能体已经会回复你。",
+      "notAdded": "请先把此人加入“谁可以对话”。",
+      "notHere": "这个智能体不在这个对话中。请先把它加入频道。"
+    }
+  },
   "teamChecks": {
     "group": "智能体没有重复做的事",
     "teammate": "没有重复：<b>{{who}}</b> 已在{{when}}对 {{target}} 做过这件事",
@@ -5646,6 +5670,7 @@
       "rightHandDecided": "<b>{{name}}</b> 今天替你批准的请求：{{count}}",
       "rightHandPaused": "<b>{{name}}</b> 已停止替你审批：你本周撤销了它的 3 个决定",
       "adminAskChannel": "<b>{{name}}</b> 请你把 <b>{{agent}}</b> 加入 #{{label}}",
+      "talkRequest": "<b>{{name}}</b> 想和 <b>{{agent}}</b> 对话",
       "adminAskCreate": "<b>{{name}}</b> 请求获得创建智能体的权限",
       "adminAskWebhook": "<b>{{name}}</b> 请你为例行任务设置 {{service}} Webhook",
       "adminAskVoice": "<b>{{name}}</b> 请你开启语音消息",

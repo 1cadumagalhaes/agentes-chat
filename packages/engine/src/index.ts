@@ -387,6 +387,7 @@ export * from "./surfaces/links";
 export * from "./surfaces/nudge";
 export * from "./surfaces/pages";
 export * from "./surfaces/turn";
+export * from "./talk-asks";
 export * from "./talker";
 export * from "./task-access";
 export * from "./task-conversation";
