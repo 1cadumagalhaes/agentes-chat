@@ -884,7 +884,6 @@ function DatabaseRefresh({ connection }: { connection: DatabaseConnection }) {
 function RenameDialog({ item, onClose }: { item: ConnectedItem | null; onClose: () => void }) {
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
-  const toast = useToast();
   const rename = useRenameConnection(org.id);
   const [label, setLabel] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -900,10 +899,7 @@ function RenameDialog({ item, onClose }: { item: ConnectedItem | null; onClose: 
     rename.mutate(
       { id: item.id, label: wanted },
       {
-        onSuccess: (saved) => {
-          toast.show(t("connectors.renamed", { name: saved.label }));
-          onClose();
-        },
+        onSuccess: onClose,
         onError: (failed) => setError(errorText(t, failed, i18n.language)),
       },
     );

@@ -2634,8 +2634,7 @@
     "more_one": "Nog {{count}} bericht",
     "more_other": "Nog {{count}} berichten",
     "emptyTitle": "Helemaal bij",
-    "emptyText": "Nieuwe berichten en wat op je wacht, verschijnen hier.",
-    "markedAll": "Alles gemarkeerd als gelezen"
+    "emptyText": "Nieuwe berichten en wat op je wacht, verschijnen hier."
   },
   "appsDownload": {
     "computer": "Computer",
@@ -4920,7 +4919,6 @@
     "by": "{{person}} · {{time}}",
     "remove": "Verwijderen",
     "removeLabel": "{{name}} verwijderen",
-    "removed": "{{name}} van de computer verwijderd.",
     "removeFailed": "Verwijderen lukte niet. Staat de computer aan?"
   },
   "vault": {
@@ -7049,7 +7047,6 @@
     "help": "Wat mensen alle agents vroegen te onthouden, met wie het zei en wanneer. Elke agent leest het bij al zijn werk.",
     "empty": "Nog niets. Als iemand alle agents vraagt iets te onthouden, verschijnt het hier.",
     "remove": "Verwijderen",
-    "removed": "Uit het teamgeheugen verwijderd",
     "make": "Naar het team",
     "made": "Alle agents onthouden het nu"
   },
@@ -10641,7 +10638,6 @@
       "back": "Terug naar #{{channel}}",
       "more": "Meer threadacties",
       "rename": "Hernoemen",
-      "renamed": "Thread hernoemd: {{title}}",
       "titleLabel": "Titel van de thread",
       "seeInChannel": "Bekijken in #{{channel}}",
       "composer": "Antwoorden in de thread",
@@ -10962,8 +10958,6 @@
     "recurring": "Terugkerende afspraak",
     "edit": "Bewerken",
     "delete": "Verwijderen",
-    "deleted": "Afspraak verwijderd.",
-    "moved": "Afspraak verplaatst.",
     "saved": "Afspraak opgeslagen.",
     "grid": "Agendaraster",
     "location": "Locatie",
@@ -11651,7 +11645,6 @@
       "disconnect": "Ontkoppelen",
       "renameTitle": "{{label}} hernoemen",
       "nameLabel": "Naam",
-      "renamed": "Heet nu {{label}}.",
       "disconnectTitle": "{{label}} ontkoppelen?",
       "disconnectAgent": "{{agent}} denkt er niet meer mee. {{computer}} logt uit en wist wat hij bewaarde.",
       "disconnectAgents_one": "{{agents}} denkt er niet meer mee. {{computer}} logt uit en wist wat hij bewaarde.",
@@ -12326,8 +12319,6 @@
     "zoomOut": "Uitzoomen",
     "other": "Andere afbeelding",
     "remove": "Foto verwijderen",
-    "saved": "Foto bijgewerkt.",
-    "removed": "Foto verwijderd.",
     "notImage": "Kies een afbeelding (JPG, PNG of WebP).",
     "tooBig": "De afbeelding is groter dan 8 MB."
   },
@@ -12345,7 +12336,6 @@
     "small": "In kleine formaten in de chat is alleen het gezicht te zien.",
     "photoAsk": "Liever een foto?",
     "photoUpload": "Foto uploaden",
-    "saved": "Avatar bijgewerkt.",
     "failed": "De avatar kon niet worden opgeslagen. Probeer het opnieuw.",
     "showAll": "Alle opties tonen",
     "showFewer": "Minder opties tonen",
@@ -12524,9 +12514,7 @@
     "change": "Logo wijzigen",
     "title": "Logo van de werkruimte",
     "help": "Sleep om het uit te lijnen. Wat in het vierkant staat, is te zien. Een PNG met een transparante achtergrond werkt het best.",
-    "remove": "Logo verwijderen",
-    "saved": "Logo bijgewerkt.",
-    "removed": "Logo verwijderd."
+    "remove": "Logo verwijderen"
   },
   "orgAccent": {
     "label": "Accentkleur",
@@ -14690,7 +14678,6 @@
     "rename": "Naam wijzigen",
     "renameTitle": "Naam van {{name}} wijzigen",
     "renameHelp": "Zo houden mensen en agents dit account uit elkaar.",
-    "renamed": "Heet nu {{name}}.",
     "outcome": {
       "reconnected": "{{name}} opnieuw gekoppeld.",
       "sameAccount": "{{name}} was al gekoppeld. Kies een ander account op het scherm van {{service}} om er nog een toe te voegen.",
@@ -17255,7 +17242,6 @@
     "actions": "Acties voor {{name}}",
     "rename": "Naam wijzigen",
     "renameTitle": "Computer hernoemen",
-    "renamed": "Hij heet nu {{name}}.",
     "remove": "Verwijderen",
     "removeTitle": "„{{name}}” verwijderen?",
     "removeText": "De computer wordt meteen losgekoppeld en verliest de toegang. Agents die hem gebruiken hebben een andere computer nodig.",
@@ -17492,7 +17478,6 @@
     "rename": "Hernoemen",
     "renameName": "{{name}} hernoemen",
     "renameTitle": "Apparaat hernoemen",
-    "renamed": "Hernoemd naar {{name}}.",
     "name": "Naam",
     "nameHelp": "Zo zien mensen en agents het.",
     "remove": "Verwijderen",
@@ -23256,8 +23241,7 @@
         "presentFrom": "Vanaf hier presenteren",
         "moveUp": "Omhoog",
         "moveDown": "Omlaag",
-        "delete": "Dia verwijderen",
-        "deleted": "Dia verwijderd"
+        "delete": "Dia verwijderen"
       },
       "stage": {
         "role": "dia",

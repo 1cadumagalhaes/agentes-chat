@@ -370,7 +370,6 @@ function Connection({ id }: { id: string }) {
  */
 export function RenameConnectionScreen({ id }: { id: string }) {
   const { t } = useTranslation();
-  const toast = useToast();
   const orgId = useOrgId();
   const catalog = useCatalog();
   const connections = useConnections(orgId);
@@ -392,9 +391,8 @@ export function RenameConnectionScreen({ id }: { id: string }) {
     rename.mutate(
       { id: item.id, label: wanted },
       {
-        onSuccess: (saved) => {
+        onSuccess: () => {
           successHaptic();
-          toast({ title: t("connectors.renamed", { name: saved.label }) });
           leave();
           goBack();
         },

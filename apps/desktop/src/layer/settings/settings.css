@@ -66,8 +66,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* × as a dialog head's: the glyph's own air reaches past the edge, so its ink ends on it; it brightens under the
-   pointer, with no plate. */
+/* × as a dialog head's: the glyph's own air reaches past the edge, so its ink ends on it; under the pointer it takes
+   every icon button's plate. */
 .dk-sx__close {
   flex: none;
 }
@@ -77,9 +77,6 @@
 }
 .dk-sx__close > .ac-btn--glyph:hover {
   color: var(--ink);
-}
-.dk-sx__close > .ac-btn--glyph:hover::before {
-  background: transparent;
 }
 /* What scrolls fades 32 px under the head and over the card's foot. */
 .dk-sx__body {

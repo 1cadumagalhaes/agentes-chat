@@ -64,3 +64,11 @@ test("a toast given no tone is a done confirmation, green like the phone's, neve
   store.show("Pedido enviado", "info");
   expect(store.get().map((x) => x.tone)).toEqual(["success", "info"]);
 });
+
+test("a file's tile shows it opens: the pointer, and under it the rows' plate over the tile, not only a dark lift", async () => {
+  const layout = topLevel(await read("apps/web/src/layout.css"));
+  expect(last(layout, ".artifact-tile__open", "cursor")).toBe("pointer");
+  expect(last(layout, ".artifact-tile:not([data-media]) .artifact-tile__open:hover", "background")).toBe(
+    "var(--plate-soft)",
+  );
+});

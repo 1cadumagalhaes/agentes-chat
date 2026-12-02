@@ -6538,9 +6538,6 @@
   "unreads.emptyText": {
     "value": "New messages and what waits for you show up here."
   },
-  "unreads.markedAll": {
-    "value": "Everything marked as read"
-  },
   "appsDownload.computer": {
     "value": "Computer"
   },
@@ -12054,9 +12051,6 @@
   "agentSecrets.removeLabel": {
     "value": "Remove {{name}}"
   },
-  "agentSecrets.removed": {
-    "value": "{{name}} removed from the computer."
-  },
   "agentSecrets.removeFailed": {
     "value": "Couldn't remove it. Is the computer on?"
   },
@@ -17274,9 +17268,6 @@
   },
   "teamMemory.remove": {
     "value": "Remove"
-  },
-  "teamMemory.removed": {
-    "value": "Removed from team memory"
   },
   "teamMemory.make": {
     "value": "Make it the team's"
@@ -25691,9 +25682,6 @@
   "threads.view.rename": {
     "value": "Rename"
   },
-  "threads.view.renamed": {
-    "value": "Thread renamed: {{title}}"
-  },
   "threads.view.titleLabel": {
     "value": "Thread title"
   },
@@ -26482,12 +26470,6 @@
   },
   "calendar.delete": {
     "value": "Delete"
-  },
-  "calendar.deleted": {
-    "value": "Event deleted."
-  },
-  "calendar.moved": {
-    "value": "Event moved."
   },
   "calendar.saved": {
     "value": "Event saved."
@@ -28169,9 +28151,6 @@
   "aiAccounts.page.nameLabel": {
     "value": "Name"
   },
-  "aiAccounts.page.renamed": {
-    "value": "Now called {{label}}."
-  },
   "aiAccounts.page.disconnectTitle": {
     "value": "Disconnect {{label}}?"
   },
@@ -29783,12 +29762,6 @@
   "photo.remove": {
     "value": "Remove photo"
   },
-  "photo.saved": {
-    "value": "Photo updated."
-  },
-  "photo.removed": {
-    "value": "Photo removed."
-  },
   "photo.notImage": {
     "value": "Choose an image (JPG, PNG or WebP)."
   },
@@ -29827,9 +29800,6 @@
   },
   "portrait.photoUpload": {
     "value": "Upload photo"
-  },
-  "portrait.saved": {
-    "value": "Avatar updated."
   },
   "portrait.failed": {
     "value": "The avatar couldn't be saved. Try again."
@@ -30265,12 +30235,6 @@
   },
   "orgLogo.remove": {
     "value": "Remove logo"
-  },
-  "orgLogo.saved": {
-    "value": "Logo updated."
-  },
-  "orgLogo.removed": {
-    "value": "Logo removed."
   },
   "orgAccent.label": {
     "value": "Accent color"
@@ -35429,9 +35393,6 @@
   },
   "connectors.renameHelp": {
     "value": "This is how people and agents tell this account apart."
-  },
-  "connectors.renamed": {
-    "value": "Now called {{name}}."
   },
   "connectors.outcome.reconnected": {
     "value": "{{name}} reconnected."
@@ -42159,9 +42120,6 @@
   "machines.renameTitle": {
     "value": "Rename computer"
   },
-  "machines.renamed": {
-    "value": "It's now called {{name}}."
-  },
   "machines.remove": {
     "value": "Remove"
   },
@@ -42742,9 +42700,6 @@
   },
   "devices.renameTitle": {
     "value": "Rename the device"
-  },
-  "devices.renamed": {
-    "value": "Renamed to {{name}}."
   },
   "devices.name": {
     "value": "Name"
@@ -56274,9 +56229,6 @@
   },
   "live.slides.rail.delete": {
     "value": "Delete slide"
-  },
-  "live.slides.rail.deleted": {
-    "value": "Slide deleted"
   },
   "live.slides.stage.role": {
     "value": "slide"

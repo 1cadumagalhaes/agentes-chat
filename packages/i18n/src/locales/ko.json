@@ -2545,8 +2545,7 @@
     "seeInbox": "받은편지함에서 모두 보기",
     "more_other": "메시지 {{count}}개 더",
     "emptyTitle": "모두 확인했습니다",
-    "emptyText": "새 메시지와 나를 기다리는 일이 여기에 표시됩니다.",
-    "markedAll": "모두 읽음으로 표시했습니다"
+    "emptyText": "새 메시지와 나를 기다리는 일이 여기에 표시됩니다."
   },
   "appsDownload": {
     "computer": "컴퓨터",
@@ -4724,7 +4723,6 @@
     "by": "{{person}} · {{time}}",
     "remove": "삭제",
     "removeLabel": "{{name}} 삭제",
-    "removed": "컴퓨터에서 {{name}}을(를) 삭제했어요.",
     "removeFailed": "삭제하지 못했어요. 컴퓨터가 켜져 있나요?"
   },
   "vault": {
@@ -6715,7 +6713,6 @@
     "help": "사람들이 모든 에이전트에게 기억해 달라고 한 것으로, 누가 언제 말했는지도 함께 남습니다. 모든 에이전트가 모든 작업에서 읽습니다.",
     "empty": "아직 없습니다. 누군가 모든 에이전트에게 무언가를 기억해 달라고 하면 여기에 표시됩니다.",
     "remove": "삭제",
-    "removed": "팀 메모리에서 삭제했습니다",
     "make": "팀 메모리로 만들기",
     "made": "이제 모든 에이전트가 기억합니다"
   },
@@ -10151,7 +10148,6 @@
       "back": "#{{channel}}(으)로 돌아가기",
       "more": "스레드 작업 더 보기",
       "rename": "이름 변경",
-      "renamed": "스레드 이름을 바꿨어요: {{title}}",
       "titleLabel": "스레드 제목",
       "seeInChannel": "#{{channel}}에서 보기",
       "composer": "스레드에 답장",
@@ -10455,8 +10451,6 @@
     "recurring": "반복 일정",
     "edit": "편집",
     "delete": "삭제",
-    "deleted": "일정을 삭제했어요.",
-    "moved": "일정을 옮겼어요.",
     "saved": "일정을 저장했어요.",
     "grid": "캘린더 그리드",
     "location": "장소",
@@ -11114,7 +11108,6 @@
       "disconnect": "연결 해제",
       "renameTitle": "{{label}} 이름 바꾸기",
       "nameLabel": "이름",
-      "renamed": "이제 이름이 {{label}}이에요.",
       "disconnectTitle": "{{label}} 연결을 해제할까요?",
       "disconnectAgent": "{{agent}}은(는) 더 이상 이걸로 생각하지 않아요. {{computer}}은(는) 로그아웃하고 보관한 정보를 삭제해요.",
       "disconnectAgents_other": "{{agents}}은(는) 더 이상 이걸로 생각하지 않아요. {{computer}}은(는) 로그아웃하고 보관한 정보를 삭제해요.",
@@ -11753,8 +11746,6 @@
     "zoomOut": "축소",
     "other": "다른 이미지",
     "remove": "사진 삭제",
-    "saved": "사진을 업데이트했어요.",
-    "removed": "사진을 삭제했어요.",
     "notImage": "JPG, PNG, WebP 이미지를 선택하세요.",
     "tooBig": "이미지가 8MB를 넘어요."
   },
@@ -11772,7 +11763,6 @@
     "small": "채팅의 작은 크기에서는 얼굴만 보여요.",
     "photoAsk": "사진이 더 좋으세요?",
     "photoUpload": "사진 업로드",
-    "saved": "아바타를 업데이트했어요.",
     "failed": "아바타를 저장하지 못했어요. 다시 시도해 주세요.",
     "showAll": "모든 옵션 보기",
     "showFewer": "옵션 줄이기",
@@ -11951,9 +11941,7 @@
     "change": "로고 변경",
     "title": "워크스페이스 로고",
     "help": "드래그해서 위치를 맞추세요. 정사각형 안쪽이 표시돼요. 배경이 투명한 PNG가 가장 잘 어울려요.",
-    "remove": "로고 삭제",
-    "saved": "로고를 업데이트했어요.",
-    "removed": "로고를 삭제했어요."
+    "remove": "로고 삭제"
   },
   "orgAccent": {
     "label": "강조 색상",
@@ -14030,7 +14018,6 @@
     "rename": "이름 변경",
     "renameTitle": "{{name}} 이름 변경",
     "renameHelp": "사람과 에이전트가 이 계정을 구분하는 이름이에요.",
-    "renamed": "이름을 {{name}}(으)로 바꿨어요.",
     "outcome": {
       "reconnected": "{{name}}을(를) 다시 연결했어요.",
       "sameAccount": "{{name}}은(는) 이미 연결되어 있었어요. 다른 계정을 추가하려면 {{service}} 화면에서 다른 계정을 선택하세요.",
@@ -16554,7 +16541,6 @@
     "actions": "{{name}} 작업",
     "rename": "이름 바꾸기",
     "renameTitle": "컴퓨터 이름 바꾸기",
-    "renamed": "이제 이름이 {{name}}이에요.",
     "remove": "삭제",
     "removeTitle": "“{{name}}”을(를) 삭제할까요?",
     "removeText": "컴퓨터 연결이 즉시 끊기고 접근 권한을 잃어요. 이 컴퓨터를 쓰는 에이전트는 다른 컴퓨터가 필요해요.",
@@ -16784,7 +16770,6 @@
     "rename": "이름 바꾸기",
     "renameName": "{{name}} 이름 바꾸기",
     "renameTitle": "기기 이름 바꾸기",
-    "renamed": "이제 이름이 {{name}}이에요.",
     "name": "이름",
     "nameHelp": "사람과 에이전트에게 이 이름으로 보여요.",
     "remove": "삭제",
@@ -22332,8 +22317,7 @@
         "presentFrom": "여기서부터 발표",
         "moveUp": "위로 이동",
         "moveDown": "아래로 이동",
-        "delete": "슬라이드 삭제",
-        "deleted": "슬라이드를 삭제했어요"
+        "delete": "슬라이드 삭제"
       },
       "stage": {
         "role": "슬라이드",

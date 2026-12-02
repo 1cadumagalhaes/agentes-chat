@@ -3017,12 +3017,6 @@
   "me.account.noCamera": {
     "value": "No access to the camera"
   },
-  "me.account.photoSaved": {
-    "value": "Photo saved"
-  },
-  "me.account.photoRemoved": {
-    "value": "Photo removed"
-  },
   "me.account.photoFailed": {
     "value": "Couldn't upload the photo"
   },
@@ -4971,9 +4965,6 @@
   },
   "devices.page.name": {
     "value": "Name"
-  },
-  "devices.page.renamed": {
-    "value": "Renamed to {{name}}"
   },
   "devices.page.stop": {
     "value": "Stop {{name}}"
