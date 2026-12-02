@@ -51,7 +51,7 @@ import {
   useReducedMotion,
 } from "@/ui";
 import { router } from "@/ui/navigation";
-import { ApplyProposal, UndoProposal } from "../agents/InstructionProposalCard";
+import { ApplyProposal, ReviewWhy, UndoProposal } from "../agents/InstructionProposalCard";
 import { proposalOutcome } from "../agents/logic";
 import { useCardTop, useMessageCardFrame } from "../chat/look";
 import { chatHref } from "../links/logic";
@@ -551,8 +551,10 @@ function MarkRow({
 
 /**
  * One of Lodi's fixes, under its agent's face: never marked, as its review applies it or leaves it out (ADR 0219).
- * "Reviewing…" for the few seconds before, then how it ended with the review's why, and Undo while the reader may put
- * it back. One put back from its receipt (an older card's Undo) reads undone, with nothing left to undo.
+ * "Reviewing…" for the few seconds before, then how it ended with the review's why (at most three lines), and Undo
+ * while the reader may put it back, or "Apply anyway" on one left out: under the words, at their start, never beside
+ * them, where it took half the row and wrapped the words every two or three. One put back from its receipt (an older
+ * card's Undo) reads undone, with nothing left to undo.
  */
 function FixRow({
   message,
@@ -611,23 +613,18 @@ function FixRow({
             <Text variant="footnote" tone={applied ? "ok" : "muted"} style={applied ? styles.semibold : null}>
               {words}
             </Text>
-            {why ? (
-              <Text variant="footnote" tone="faint">
-                {why}
-              </Text>
-            ) : null}
+            <ReviewWhy why={why ?? null} />
           </Animated.View>
+          {/* In the words' column, under them (`row`): the whole row's width stays theirs. */}
+          {proposal?.undoable && !back && state !== "skipped" ? (
+            <Animated.View entering={reduced ? undefined : DONE_IN}>
+              <UndoProposal id={proposal.id} row />
+            </Animated.View>
+          ) : proposal?.applicable && state !== "skipped" ? (
+            <ApplyProposal id={proposal.id} row />
+          ) : null}
         </View>
       </View>
-      {proposal?.undoable && !back && state !== "skipped" ? (
-        <Animated.View entering={reduced ? undefined : DONE_IN} style={styles.side}>
-          <UndoProposal id={proposal.id} row />
-        </Animated.View>
-      ) : proposal?.applicable && state !== "skipped" ? (
-        <View style={styles.side}>
-          <ApplyProposal id={proposal.id} row />
-        </View>
-      ) : null}
     </View>
   );
 }

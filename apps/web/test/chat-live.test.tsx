@@ -1299,6 +1299,7 @@ describe("memory changes and proposals in the chat", () => {
       reviewed: true,
       decidedByAgent: { agentId: ADA_ID, name: "Ada" },
       review: "O João pediu isso três vezes.",
+      reviewLocale: "pt-BR",
       undoable: true,
       decidedAt: new Date().toISOString(),
     });
