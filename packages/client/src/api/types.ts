@@ -1177,6 +1177,8 @@ export interface AgentSetupChecklist {
   apps?: Record<string, "read" | "write">;
   /** Closed on its page (its ×): the page shows it no more, whatever is left; its chat keeps its own. */
   closed?: true;
+  /** It finished work once: in use, its checklist shows nowhere, to nobody. */
+  used?: true;
 }
 
 /** A costly step unrequested work needs a person's go for (ADR 0131 §3). */

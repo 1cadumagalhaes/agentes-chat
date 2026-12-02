@@ -215,6 +215,8 @@ export const agents = pgTable(
       apps?: Record<string, "read" | "write">;
       /** Closed on its page (its ×): the page shows it no more; its chat's stays. */
       closed?: boolean;
+      /** It finished work once: in use, its checklist shows nowhere. */
+      used?: boolean;
     }>(),
     /**
      * Its computer (ADR 0025): the connected machine it works on; null = none yet (the workspace's own computer

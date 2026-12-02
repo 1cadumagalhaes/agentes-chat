@@ -3048,6 +3048,112 @@ html:not([data-pointer]) .artifact-table__sort:focus-visible {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+/* Bars of several series, or columns: plain fills per series, in lanes side by side or stacked on one track. */
+.chart-series {
+  position: relative;
+}
+.chart-series__plot {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.chart-series[data-vertical="false"] .chart-col {
+  display: grid;
+  grid-template-columns: minmax(0, 36%) 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+.chart-series[data-vertical="false"][data-big="true"] .chart-col {
+  gap: 14px;
+  font-size: 14px;
+}
+.chart-col {
+  transition: opacity 0.15s;
+}
+.chart-col[data-dim="true"] {
+  opacity: 0.55;
+}
+.chart-col__track {
+  position: relative;
+  border-radius: 5px;
+}
+.chart-series[data-vertical="false"] .chart-col__track {
+  height: calc(14px + 6px * (var(--lanes, 1) - 1));
+  background: var(--plate);
+}
+.chart-series[data-vertical="false"] .chart-col__track[data-stacked="true"] {
+  overflow: hidden;
+}
+.chart-col__bar {
+  position: absolute;
+  border-radius: 3px;
+  transition:
+    width 0.6s var(--out),
+    height 0.6s var(--out);
+}
+/* Stacked, parts meet square; only the free end of each stack is rounded. */
+.chart-col__track[data-stacked="true"] .chart-col__bar {
+  border-radius: 0;
+}
+.chart-series[data-vertical="false"] .chart-col__track[data-stacked="true"] .chart-col__bar[data-end="true"] {
+  border-radius: 0 3px 3px 0;
+}
+/* Columns: each label a column, its bars going up from a shared floor, the label under it. */
+.chart-series[data-vertical="true"] .chart-series__plot {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.chart-series[data-vertical="true"] .chart-col {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+}
+.chart-series[data-vertical="true"] .chart-col__track {
+  flex: 1;
+}
+/* Room over the tallest stack for its total. */
+.chart-series[data-vertical="true"] .chart-col__track[data-stacked="true"] {
+  margin-top: 20px;
+}
+.chart-series[data-vertical="true"] .chart-col__track[data-stacked="true"] .chart-col__bar[data-end="true"] {
+  border-radius: 3px 3px 0 0;
+}
+/* Many columns leave little room: a total that doesn't fit ends in an ellipsis, its tip says it whole. */
+.chart-col__total {
+  position: absolute;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-bottom: 4px;
+  transition: bottom 0.6s var(--out);
+  font-size: 11.5px;
+  line-height: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--ink2);
+}
+.chart-col__labels {
+  display: flex;
+  gap: 6px;
+  padding-top: 6px;
+}
+.chart-col__labels span {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--faint);
+}
 /* Line: a smooth vector line over a dithered area. */
 .chart-line__plot {
   position: relative;
