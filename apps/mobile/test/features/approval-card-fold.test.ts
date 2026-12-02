@@ -40,13 +40,13 @@ describe("the approval card in a conversation", () => {
       for (const gone of ["kindNote", "asker=", "ASK_ICON", "askKindWords"])
         expect([name, gone, card.includes(gone)]).toEqual([name, gone, false]);
     }
-    // A headless card draws neither the kind's icon nor its words; its top line holds who asks, who else decides and
-    // when it was asked, and goes away when it has none of them (a DM, the compact look).
+    // A headless card draws neither the kind's icon nor its words; its top line holds who asks and when it was asked,
+    // and goes away when it has neither (a DM, the compact look).
     const card = fn(src("chat/asks.tsx"), "AskCard");
-    const kind = between(card, "{headless ? null : (", "{waits || asked ? (");
+    const kind = between(card, "{headless ? null : (", "{asked ? (");
     expect(kind).toContain("name={ASK_ICON[kind]}");
     expect(kind).toContain("kindWords");
-    expect(card).toContain("{headless && !who && !waits && !asked ? null : (");
+    expect(card).toContain("{headless && !who && !asked ? null : (");
     expect(card.indexOf("{who ? <View style={styles.who}>{who}</View> : null}")).toBeLessThan(
       card.indexOf("{headless ? null : ("),
     );
@@ -332,11 +332,23 @@ describe("the approval card in a conversation", () => {
     expect(card.indexOf("<View style={styles.headEnd}>")).toBeGreaterThan(
       card.indexOf("<View style={styles.headRest}>"),
     );
-    // The kind's words are never cut (they wrap at a large text size); who decides keeps no half of the line, and with
-    // no kind the end still sits at the line's end.
+    // The kind's words are never cut (they wrap at a large text size), and with no kind the time still sits at the
+    // line's end.
     expect(card).toContain('<Text variant="cardKind" style={styles.shrink}>');
     expect(style(asks, "headEnd")).not.toContain("maxWidth");
     expect(style(asks, "headEnd")).toContain('marginLeft: "auto"');
+  });
+
+  test("who else decides is said where the buttons would be, never on the top line beside a long name", () => {
+    const card = fn(src("chat/asks.tsx"), "AskCard");
+    const top = between(card, "<View style={styles.head}>", "{heading ? (");
+    // The top line holds the name and the time only.
+    expect(top).not.toContain("{waits");
+    expect(top).toContain("{asked ? (");
+    // In the buttons' place, at the card's left, the first letter up ("Esperando Rui").
+    expect(card).toContain(") : waits && !foot ? (");
+    expect(card).toContain("{capitalize(waits)}");
+    expect(card.indexOf("{capitalize(waits)}")).toBeGreaterThan(card.indexOf("{answer && folded ? ("));
   });
 
   test("no tile and no plate: a connector's mark at the text's size, the app's own tools and a mailbox bare", () => {

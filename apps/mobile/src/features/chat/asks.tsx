@@ -14,6 +14,7 @@ import {
 import { agentProposalOf, proposalStatus } from "@agenteschat/client/lib/action-cards";
 import { questionWaitsOn } from "@agenteschat/client/lib/agent-questions";
 import { askKindWords } from "@agenteschat/client/lib/approval-words";
+import { capitalize } from "@agenteschat/client/lib/format";
 import { can } from "@agenteschat/client/lib/permissions";
 import { secretLabel } from "@agenteschat/client/lib/secret-requests";
 import { LinearGradient } from "expo-linear-gradient";
@@ -638,11 +639,13 @@ export function AskCard({
         <LayoutAnimationConfig skipEntering>
           <View style={[styles.clip, cardCorners]}>
             {part ? null : <Sky color={sky} depth={0.55} fade={0.15} surface="raised" style={styles.sky} />}
-            {headless && !who && !waits && !asked ? null : (
+            {headless && !who && !asked ? null : (
               // Who asks and what, in one quiet line: the message's name, the kind with its icon (the card's one
-              // icon of it; none on a headless card, whose title says it), then at its end who else decides and when
-              // it was asked. When they don't fit one line, the name keeps its own and the rest goes under it, never
-              // cut (`headRest`). With nothing to hold (a headless card in a DM or the compact look) there is no line.
+              // icon of it; none on a headless card, whose title says it), then at its end when it was asked. When
+              // they don't fit one line, the name keeps its own and the rest goes under it, never cut (`headRest`).
+              // Who else decides is said where the buttons would be (`waits`, below), not here: beside a long name it
+              // went under it on a line of its own, flush right. With nothing to hold (a headless card in a DM or the
+              // compact look) there is no line.
               <View style={styles.head}>
                 {who ? <View style={styles.who}>{who}</View> : null}
                 <View style={styles.headRest}>
@@ -654,18 +657,11 @@ export function AskCard({
                       </Text>
                     </View>
                   )}
-                  {waits || asked ? (
+                  {asked ? (
                     <View style={styles.headEnd}>
-                      {waits ? (
-                        <Text variant="footnote" tone="muted" numberOfLines={1} style={styles.shrink}>
-                          {waits}
-                        </Text>
-                      ) : null}
-                      {asked ? (
-                        <Text variant="footnote" tone="faint" numberOfLines={1} style={styles.asked}>
-                          {asked}
-                        </Text>
-                      ) : null}
+                      <Text variant="footnote" tone="faint" numberOfLines={1} style={styles.asked}>
+                        {asked}
+                      </Text>
                     </View>
                   ) : null}
                 </View>
@@ -769,6 +765,11 @@ export function AskCard({
                 ) : null}
                 {answer.actions ? <View style={styles.answerActs}>{answer.actions}</View> : null}
               </Animated.View>
+            ) : waits && !foot ? (
+              // Someone else decides: who, where the buttons would be, at the card's left as the rest of its words.
+              <Text variant="footnote" tone="muted" numberOfLines={2}>
+                {capitalize(waits)}
+              </Text>
             ) : ended || (!foot && (heading || kind === "approval")) ? null : (
               // The decision right under what it decides: the buttons stand apart on their own, no hairline over them.
               // With nothing to decide here, an approval's card (and a card with a heading) keeps no slot: an empty
