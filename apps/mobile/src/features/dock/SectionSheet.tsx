@@ -20,7 +20,7 @@ import { useTranslation } from "react-i18next";
 import type { ColorValue } from "react-native";
 import { Lightbox } from "@/features/lightbox/Lightbox";
 import { type HeaderAction, SheetClose } from "@/ui/headerActions";
-import { goBack, router, useLargeTitleOptions, useSideInsets } from "@/ui/navigation";
+import { goBack, router, useLargeTitleOptions, usePushedOptions, useSideInsets } from "@/ui/navigation";
 import { useTheme } from "@/ui/theme";
 import {
   type DockPlace,
@@ -73,24 +73,32 @@ export function useDockedRoot(section: DockPlace, base: string) {
 
 /**
  * The first frame of a section's first screen (`SECTION_ROUTE`): its tab root's bar (`TabStack`: the large title, the
- * title the screen sets too, the same background), Connectors' on the grouped gray its screen draws on.
+ * title the screen sets too, the same background), Connectors' on the grouped gray its screen draws on. Under them, the
+ * pushed screens' back and slide (`usePushedOptions`): a section pushed inside another section's sheet (View in Drive
+ * from a file in the Agents sheet, a link to Inbox while a sheet is up) goes back as every pushed screen does, the
+ * chevron alone (VoiceOver still reads "Back"), where it showed the title of the screen under it, and comes in with a
+ * fade under Reduce Motion. On the sheet's first screen they do nothing: it has the sheet's close, and the sheet slides.
  */
 export function useSectionOptions(): (params: object | undefined) => NativeStackNavigationOptions {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const side = useSideInsets();
   const largeTitle = useLargeTitleOptions();
+  const { headerBackButtonDisplayMode, headerBackTitle, animation } = usePushedOptions();
   return useCallback(
     (params) => {
       const name = (params as { name?: unknown } | undefined)?.name;
       const section = isSheetSection(name) ? name : null;
       return {
+        headerBackButtonDisplayMode,
+        headerBackTitle,
+        animation,
         ...largeTitle,
         title: section ? t(SECTION_TITLE[section]) : "",
         contentStyle: { backgroundColor: section === "connectors" ? colors.grouped : colors.bg, ...side },
       };
     },
-    [t, colors, side, largeTitle],
+    [t, colors, side, largeTitle, headerBackButtonDisplayMode, headerBackTitle, animation],
   );
 }
 

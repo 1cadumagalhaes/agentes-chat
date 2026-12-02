@@ -325,6 +325,37 @@ describe("the app's screens twice: under the sheets, and inside a section sheet"
     );
   });
 
+  test("a section pushed inside another section's sheet goes back and comes in as every pushed screen does", () => {
+    const sheet = read("src/features/dock/SectionSheet.tsx");
+    const hook = sheet.slice(
+      sheet.indexOf("export function useSectionOptions("),
+      sheet.indexOf("export function SheetRoot("),
+    );
+    // The pushed screens' back and slide, under the section's large-title options (View in Drive from a file in the
+    // Agents sheet, a link to Inbox while a sheet is up): its back showed the title under it, with no Reduce Motion fade.
+    expect(hook).toContain("const { headerBackButtonDisplayMode, headerBackTitle, animation } = usePushedOptions();");
+    expect(hook).toMatch(
+      /return \{\s*headerBackButtonDisplayMode,\s*headerBackTitle,\s*animation,\s*\.\.\.largeTitle,/,
+    );
+    // What they are: the chevron alone, named Back for VoiceOver, and a fade under Reduce Motion.
+    const nav = read("src/ui/navigation.tsx");
+    const pushed = nav.slice(nav.indexOf("export function usePushedOptions("), nav.indexOf("export function goBack("));
+    expect(pushed).toContain('headerBackButtonDisplayMode: "minimal",');
+    expect(pushed).toContain("headerBackTitle: backTitle,");
+    expect(pushed).toContain('animation: reducedMotion ? "fade" : "slide_from_right",');
+    // The large title's options set none of them, so the section's own never undo them.
+    const large = nav.slice(
+      nav.indexOf("export function useLargeTitleOptions("),
+      nav.indexOf("export function TabStack("),
+    );
+    for (const key of ["headerBackButtonDisplayMode", "headerBackTitle", "animation"]) expect(large).not.toContain(key);
+    // The app's sheet copy and the preview's both take a section's options from here.
+    expect(read(`${SHARED}/_layout.tsx`)).toContain("if (route.name === SECTION_ROUTE) return section(route.params);");
+    expect(read("app/preview/(dock)/(sheet)/_layout.tsx")).toContain(
+      "route.name === SECTION_ROUTE ? section(route.params) : page;",
+    );
+  });
+
   test("the close is the system's bar button, first on the leading side, where the screen's own mark stood", () => {
     const actions = read("src/ui/headerActions.tsx");
     expect(actions).toContain("export const SheetClose = createContext<HeaderAction | null>(null);");

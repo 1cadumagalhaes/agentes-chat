@@ -104,7 +104,8 @@ export default function AppScreens({ segment }: { segment?: string }) {
  *
  * Every screen is pushed with its bar over content that scrolls under it unless it is listed in `own`: a new route
  * never ships without a bar and a way back. A screen opened in place (`stillHref`: the start screen at launch) comes
- * in without its slide. A section's first screen (`SECTION_ROUTE`) has its tab root's bar (`useSectionOptions`).
+ * in without its slide. A section's first screen (`SECTION_ROUTE`) has its tab root's bar, over a pushed screen's back
+ * and slide for when it is pushed inside a sheet (`useSectionOptions`).
  */
 function MainStack() {
   const screenOptions = useScreenOptions();
