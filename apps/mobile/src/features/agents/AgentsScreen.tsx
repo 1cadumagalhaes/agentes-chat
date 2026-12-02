@@ -108,8 +108,10 @@ const LEAD_ROWS = 2;
 /** Back from a routine: the body comes back into its sky's frame. */
 const FACE_IN = FadeIn.duration(280).easing(Easing.bezier(0.23, 1, 0.32, 1));
 /**
- * Choosing agents on Android is Material 3's contextual bar: a close button where the mark stands, the count as the
- * title, nothing on the right (the strip under it has the actions), and the system's back ends the choice first.
+ * Choosing agents on Android is Material 3's contextual bar: a close button at the bar's start, the count as the title,
+ * nothing at its end (the strip under it has the actions), and the system's back ends the choice first. The workspace's
+ * mark gives way meanwhile: on a phone, where it ends the bar, it is dropped; in a pane, where it starts the bar, the
+ * close button takes its place.
  */
 const CONTEXTUAL = Platform.OS === "android";
 

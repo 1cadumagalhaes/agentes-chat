@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { shiftOf } from "../src/ui/reorder";
 
 const src = (path: string) => readFileSync(join(import.meta.dir, "../src", path), "utf8");
 /** A function's text, from its signature to the next top-level declaration. */
@@ -45,7 +46,7 @@ describe("Android's grouped lists are Material 3's lists", () => {
     expect(body(grouped, "function MaterialList(", "\ninterface GroupedHeaderProps")).toMatch(/bleed\s*\? null\s*: \[/);
   });
 
-  test("every sheet whose body has the sheet's sides lays its lists flat: a screen's sheets, their steps, route sheets", () => {
+  test("every sheet whose body has the sheet's sides lays its lists flat: a screen's sheets, their steps, route sheets, New and Share", () => {
     const sheet = src("ui/Sheet.tsx");
     expect(sheet).toContain('import { SheetLists } from "./Grouped";');
     expect(body(sheet, "export function Sheet(", "\n}\n")).toContain(
@@ -60,8 +61,22 @@ describe("Android's grouped lists are Material 3's lists", () => {
     expect(host).toContain('import { SheetLists } from "@/ui/Grouped";');
     expect(host).toContain("<SheetLists inset={SHEET_X}>{step.content}</SheetLists>");
     expect(src("ui/SheetSurface.tsx")).not.toContain("SheetLists");
-    // The picker is a `Sheet`: its lists lie flat through it, with no wrapper of its own.
-    expect(src("features/shared/PickerSheet.tsx")).not.toContain("<SheetLists");
+    // The picker is a `Sheet` (the kit's, from `@/ui`): its lists lie flat through it, with no wrapper of its own.
+    const picker = src("features/shared/PickerSheet.tsx");
+    expect(picker).toMatch(/import \{[^}]*\bSheet,[^}]*\} from "@\/ui";/);
+    expect(picker).toMatch(/return \(\s*<Sheet\s+open=\{open\}/);
+    expect(picker).not.toContain("<SheetLists");
+    // New and Share build their own body on `SheetSurface`, at the sheet's sides: each wraps its lists itself.
+    const create = src("features/new/NewScreen.tsx");
+    expect(create).toContain('import { SheetLists } from "@/ui/Grouped";');
+    expect(create).toMatch(/<View style=\{styles\.lists\}>\s*<SheetLists inset=\{SHEET_X\}>/);
+    expect(create).toMatch(/<\/SheetLists>\s*<\/View>\s*<\/View>\s*<\/ScrollView>/);
+    expect(create).toContain("lists: { paddingHorizontal: SHEET_X, paddingBottom: 24 },");
+    const share = src("features/share/ShareScreen.tsx");
+    expect(share).toContain('import { SheetLists } from "@/ui/Grouped";');
+    expect(share).toMatch(/<View style=\{styles\.content\}>\s*<SheetLists inset=\{SHEET_X\}>/);
+    expect(share).toMatch(/<\/SheetLists>\s*<\/View>\s*<\/ScrollView>/);
+    expect(share).toContain("content: { paddingHorizontal: SHEET_X, paddingTop: 8 },");
   });
 
   test("rows are 56, 72 and 88 tall by their lines, 16 at the sides, the lead in a 40 column and 16 before the words", () => {
@@ -243,5 +258,35 @@ describe("Android's other lists and cards", () => {
       ),
     ).toHaveLength(2);
     expect(activity).not.toContain("{divider ? <View");
+  });
+
+  test("a list that reorders is Material 3's segmented list: each row its own container, 2 apart, cornered where it shows", () => {
+    const reorder = src("ui/ReorderList.tsx");
+    // The segments of `GroupedList`'s Android list.
+    expect(reorder).toContain("const SEGMENT = { gap: 2, outer: 16, inner: 4 } as const;");
+    expect(src("ui/Grouped.tsx")).toContain("const SEGMENT = { gap: 2, outer: 16, inner: 4 } as const;");
+    expect(reorder).toContain("const GAP = ANDROID ? SEGMENT.gap : 0;");
+    expect(reorder).toContain("segments: { gap: SEGMENT.gap },");
+    // `GroupedList` holds the whole list in one container: the page's gray laid over its fill shows between the rows.
+    expect(reorder).toContain("<View style={ANDROID ? [styles.segments, { backgroundColor: colors.grouped }] : null}>");
+    expect(reorder).toContain("style={[style, { backgroundColor: colors.raised }, ANDROID ? styles.segment : null]}");
+    expect(reorder).toContain('segment: { overflow: "hidden" },');
+    // A row steps by its height and the gap after it, so a drop lands where the rows it passed stood.
+    expect(reorder).toContain("const h = e.nativeEvent.layout.height + GAP;");
+    // The list's round corners at its two ends and the nearly square ones between, where each row shows on screen.
+    const corners = body(reorder, "function cornersAt(", "\n}\n");
+    expect(corners).toContain("const top = slot === 0 ? SEGMENT.outer : SEGMENT.inner;");
+    expect(corners).toContain("const bottom = slot === last ? SEGMENT.outer : SEGMENT.inner;");
+    expect(reorder).toContain(
+      "...(ANDROID ? cornersAt(held ? to : index + shiftOf(index, from, to, 1), last) : null),",
+    );
+    expect(reorder).toContain("last={items.length - 1}");
+    // Mid-drag the held row shows where it would land and each row it passed a place up or down: every place once.
+    const slots = (count: number, from: number, to: number) =>
+      Array.from({ length: count }, (_, i) => (i === from ? to : i + shiftOf(i, from, to, 1)));
+    expect(slots(4, -1, -1)).toEqual([0, 1, 2, 3]);
+    expect(slots(4, 1, 1)).toEqual([0, 1, 2, 3]);
+    expect(slots(4, 0, 2)).toEqual([2, 0, 1, 3]);
+    expect(slots(4, 3, 1)).toEqual([0, 2, 3, 1]);
   });
 });
