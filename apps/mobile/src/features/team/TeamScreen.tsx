@@ -19,7 +19,7 @@ import {
   supervisorOf,
 } from "@agenteschat/client/lib/team-views";
 import { useTranslation } from "react-i18next";
-import { RefreshControl, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useOrg } from "@/providers/org";
 import {
   Disclosure,
@@ -27,6 +27,7 @@ import {
   Icon,
   ListRow,
   PressScale,
+  RefreshControl,
   RoleMark,
   RowPressable,
   SCREEN_X,

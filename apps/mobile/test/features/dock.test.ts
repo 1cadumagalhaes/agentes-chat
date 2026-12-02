@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CONNECTORS, connectorsHref } from "../../src/features/connectors/nav";
 import {
@@ -41,6 +41,103 @@ import { mobilePtBR } from "../../src/i18n/keys.pt-BR";
 const APP = join(import.meta.dir, "../..");
 const read = (path: string) => readFileSync(join(APP, path), "utf8");
 const SHARED = "app/(app)/(main,sheet)";
+
+/** The app's source files under a folder of it, as paths from the app's own. */
+const sourcesIn = (dir: string): string[] =>
+  readdirSync(join(APP, dir), { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? sourcesIn(join(dir, e.name)) : /\.tsx?$/.test(e.name) ? [join(dir, e.name)] : [],
+  );
+const SOURCES = [...sourcesIn("src"), ...sourcesIn("app")];
+
+/** Text to match as it is, in a pattern. */
+const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** The values a file imports by name from a module (its types left out), under their own names. */
+const valuesFrom = (text: string, module: string) =>
+  [...text.matchAll(new RegExp(`import (?:\\w+, )?\\{([^}]*)\\} from "${literal(module)}";`, "g"))]
+    .flatMap((m) => (m[1] ?? "").split(","))
+    .map((s) => s.trim())
+    .filter((s) => s !== "" && !s.startsWith("type "))
+    .map((s) => s.split(" as ")[0]?.trim());
+
+/** The modules a file imports a value from by name, each with the names it takes there (as `valuesFrom` reads them). */
+const importsOf = (text: string) =>
+  [...new Set([...text.matchAll(/import (?:\w+, )?\{[^}]*\} from "([^"]+)";/g)].map((m) => m[1] ?? ""))].map(
+    (module) => ({ module, names: valuesFrom(text, module) }),
+  );
+
+/** A JSX element's opening tag: its name, its props at the tag's own level, and the spreads on it whole. */
+interface OpeningTag {
+  name: string;
+  props: string;
+  spreads: string[];
+}
+
+/**
+ * The opening tags in a file (`<Name …>`), read by braces, so neither an arrow's `>` in a prop nor an element passed as
+ * one ends a tag: a value in braces is cut to `{}` (an element in it is a tag of its own), a comment is left out.
+ */
+function openingTags(text: string): OpeningTag[] {
+  return [...text.matchAll(/<([A-Z][\w.]*)(?=[\s/>])/g)].map((m) => {
+    let props = "";
+    const spreads: string[] = [];
+    let depth = 0;
+    let from = 0;
+    for (let i = (m.index ?? 0) + m[0].length; i < text.length; i++) {
+      const c = text[i];
+      if (depth > 0) {
+        if (c === "{") depth += 1;
+        else if (c === "}") depth -= 1;
+        if (depth === 0) {
+          const value = text.slice(from, i).trim();
+          if (value.startsWith("...")) spreads.push(value);
+          props += "{}";
+        }
+        continue;
+      }
+      if (c === ">") break;
+      if (c === "{") {
+        depth = 1;
+        from = i + 1;
+      } else if (c === '"' || c === "'") {
+        const end = text.indexOf(c, i + 1);
+        if (end < 0) break;
+        props += text.slice(i, end + 1);
+        i = end;
+      } else if (text.startsWith("//", i)) {
+        const end = text.indexOf("\n", i);
+        if (end < 0) break;
+        i = end - 1;
+      } else if (text.startsWith("/*", i)) {
+        const end = text.indexOf("*/", i + 2);
+        if (end < 0) break;
+        props += " ";
+        i = end + 1;
+      } else props += c;
+    }
+    return { name: m[1] ?? "", props, spreads };
+  });
+}
+
+/** Whether an element is given `onRefresh`: as a prop, or in an object spread on it. */
+const takesRefresh = ({ props, spreads }: OpeningTag) =>
+  /(?:^|\s)onRefresh\s*=/.test(props) || spreads.some((s) => /(?<![\w$.])onRefresh\s*[:,}]/.test(s));
+
+/**
+ * Whether a file reaches React Native's own RefreshControl past a named import: on a namespace import of React Native
+ * (`RN.RefreshControl`), or through `require("react-native")`.
+ */
+function reachesSystemRefresh(text: string): boolean {
+  const required = String.raw`require\(\s*["']react-native["']\s*\)`;
+  const whole = [
+    required,
+    ...[...text.matchAll(/import \* as (\w+) from ["']react-native["']/g)].map((m) => String.raw`\b${m[1]}\b`),
+    ...[...text.matchAll(new RegExp(String.raw`\b(\w+)\s*=\s*${required}`, "g"))].map((m) => String.raw`\b${m[1]}\b`),
+  ];
+  return whole.some((rn) =>
+    new RegExp(String.raw`${rn}\s*\.\s*RefreshControl\b|\{[^}]*\bRefreshControl\b[^}]*\}\s*=\s*${rn}`).test(text),
+  );
+}
 
 /** What the router was asked to do, in order. */
 function recorder() {
@@ -420,6 +517,109 @@ describe("the app's screens twice: under the sheets, and inside a section sheet"
     expect(sheet).toContain("sheet.setOptions({ backgroundColor: background } as never);");
     expect(sheet).toContain("follow(backgroundOf(screenOptions({ route: props.route })));");
     expect(sheet).toContain("<InSectionSheet.Provider value>");
+  });
+
+  test("a drag down from the top of a section sheet's list is the sheet's: no list in it has a pull to refresh", () => {
+    // iOS hands a pull at the list's top to the scroll view's refresh control before the sheet (React Native sets it as
+    // the scroll view's `refreshControl`): with one, the list reloaded and the sheet moved only from its bar. Every list
+    // takes the app's control, which draws none inside a section sheet and is the system's everywhere else.
+    const control = read("src/ui/RefreshControl.tsx");
+    expect(control).toContain(
+      'import { type RefreshControlProps, RefreshControl as SystemRefreshControl } from "react-native";',
+    );
+    expect(control).toContain("const inSheet = useContext(InSectionSheet);");
+    expect(control).toContain("if (inSheet) return props.children ?? null;");
+    expect(control).toContain("return <SystemRefreshControl {...props} />;");
+    expect(read("src/ui/index.ts")).toContain('export { RefreshControl } from "./RefreshControl";');
+    // The sheet's stack tells every screen in it, the ones pushed inside it too; the context is a leaf of the kit.
+    expect(read("src/ui/inSectionSheet.ts")).toContain("export const InSectionSheet = createContext(false);");
+    const sheet = read("src/features/dock/SectionSheet.tsx");
+    expect(sheet).toContain('import { InSectionSheet } from "@/ui/inSectionSheet";');
+    expect(sheet).toMatch(/<InSectionSheet\.Provider value>\s*<Stack screenOptions=\{screenOptions\}/);
+    // No list takes React Native's own: not the sections' first screens (the tab roots' large title for Drive, Agents
+    // and Inbox, Connectors' pushed one), nor any screen a sheet pushes.
+    const lists = SOURCES.filter((file) => /<RefreshControl\b/.test(read(file)));
+    expect(lists).toContain("src/ui/LargeTitleScreen.tsx");
+    expect(lists).toContain("src/features/connectors/ConnectorsScreen.tsx");
+    expect(lists).toContain("src/features/drive/DriveScreen.tsx");
+    expect(lists.length).toBeGreaterThan(30);
+    for (const file of lists.filter((f) => f !== "src/ui/RefreshControl.tsx")) {
+      const kit = file.startsWith("src/ui/") ? "./RefreshControl" : "@/ui";
+      expect({ file, ours: valuesFrom(read(file), kit).includes("RefreshControl") }).toEqual({ file, ours: true });
+    }
+    // A refresh control is imported from the kit alone: React Native's own only into the kit's, and none from another
+    // library (the gesture library's RefreshControl and LegacyRefreshControl wrap React Native's).
+    const kitModules = ["@/ui", "@/ui/RefreshControl", "./RefreshControl"];
+    const controls = SOURCES.flatMap((file) =>
+      importsOf(read(file))
+        .filter(({ module, names }) => !kitModules.includes(module) && names.some((n) => n?.endsWith("RefreshControl")))
+        .map(({ module }) => `${file} from ${module}`),
+    );
+    expect(controls).toEqual(["src/ui/RefreshControl.tsx from react-native"]);
+    // Nor is React Native's own reached past a named import: on a namespace import of it, or through `require`.
+    expect(SOURCES.filter((file) => reachesSystemRefresh(read(file)))).toEqual([]);
+    expect(reachesSystemRefresh('import * as RN from "react-native";\nconst pull = <RN.RefreshControl />;')).toBe(true);
+    expect(reachesSystemRefresh('const { RefreshControl } = require("react-native");')).toBe(true);
+    // Nor does a list make React Native's own from `onRefresh`: a FlatList, SectionList or LegendList given it puts one
+    // on its scroll view (unless it is passed a `refreshControl`). Only the kit's control is given `onRefresh`, and the
+    // pages that hand it on to it (`SettingsPage`, the You pages' `Page`); a list takes `refreshControl` with the kit's.
+    const given = SOURCES.flatMap((file) =>
+      openingTags(read(file))
+        .filter(takesRefresh)
+        .map((tag) => `${file}: ${tag.name}`),
+    );
+    expect(given.filter((tag) => !/: (?:RefreshControl|SettingsPage|Page)$/.test(tag))).toEqual([]);
+    expect(given).toContain("src/ui/LargeTitleScreen.tsx: RefreshControl");
+    expect(given).toContain("src/features/members/MembersPage.tsx: Page");
+    expect(given).toContain("src/features/settings/AuditScreen.tsx: SettingsPage");
+    expect(read("src/features/settings/parts.tsx")).toContain(
+      "return onRefresh ? <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} /> : undefined;",
+    );
+    expect(read("src/features/me/parts.tsx")).toContain(
+      "? { refreshControl: <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} /> }",
+    );
+    // How a tag is read: an arrow's `>`, a comment, an element passed as a prop and a spread neither end nor hide one.
+    const sample = [
+      "<FlatList renderItem={({ item }) => <Row item={item} />} // the list's rows",
+      "  onRefresh={read} refreshing={busy} />",
+      "<FlatList refreshControl={<RefreshControl refreshing={busy} onRefresh={read} />} />",
+      "<Animated.FlatList {...(more ? { onRefresh: read, refreshing: busy } : {})} />",
+    ].join("\n");
+    expect(openingTags(sample).map((tag) => `${tag.name} ${takesRefresh(tag)}`)).toEqual([
+      "FlatList true",
+      "Row false",
+      "FlatList false",
+      "RefreshControl true",
+      "Animated.FlatList true",
+    ]);
+  });
+
+  test("the system's sheet takes that drag from the list itself: TrueSheet is pointed at no scroll view there", () => {
+    // TrueSheet follows one scroll view per sheet (`scrollableRef`), never a stack's screen in front; on iOS it would add
+    // its own keyboard inset to it, hide iOS 26's scroll edge effects under the bar and report its drags. The drag at
+    // the list's top is UIKit's either way.
+    const sheet = read("src/features/dock/SectionSheet.tsx");
+    expect(sheet).not.toContain("scrollableRef:");
+    expect(sheet).not.toContain("scrollableOptions");
+    // The one option set from inside the sheet is its color, which follows the screen in front.
+    expect(sheet.match(/\.setOptions\(/g)).toHaveLength(1);
+    expect(read("app/(app)/_layout.tsx")).toContain("full: sheet([1]),");
+    const kit = read("src/ui/Sheet.tsx");
+    const route = kit.slice(
+      kit.indexOf("export function useRouteSheetOptions("),
+      kit.indexOf("export function useRouteSheetScrollable("),
+    );
+    expect(route).not.toContain("scrollable");
+    // The section screens' lists hang on no sheet's scrollable either.
+    for (const file of [
+      "src/features/drive/DriveScreen.tsx",
+      "src/features/agents/AgentsScreen.tsx",
+      "src/features/activity/ActivityScreen.tsx",
+      "src/features/connectors/ConnectorsScreen.tsx",
+      "src/ui/LargeTitleScreen.tsx",
+      "src/features/shared/PushedLargeTitle.tsx",
+    ])
+      expect({ file, wired: /scrollableRef|useRouteSheetScrollable/.test(read(file)) }).toEqual({ file, wired: false });
   });
 
   test("Connectors keeps its plain links: inside the sheet they land in the sheet's copy", () => {

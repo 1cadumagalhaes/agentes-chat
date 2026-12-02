@@ -25,7 +25,7 @@ import { parseAmount } from "@agenteschat/client/lib/text";
 import { PLAN_ALMOST, PLAN_TONE, planLevel, planLine } from "@agenteschat/ui/plan-state";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Keyboard, Pressable, RefreshControl, StyleSheet, TextInput, View } from "react-native";
+import { Keyboard, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { LayoutAnimationConfig } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -37,6 +37,7 @@ import {
   MEDIA_ROW,
   MediaRow,
   ProviderLogo,
+  RefreshControl,
   Segmented,
   SkeletonList,
   Text,

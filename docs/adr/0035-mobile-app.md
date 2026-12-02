@@ -179,6 +179,17 @@ expo-router puts it.
   opened from it pushed inside the sheet with the system's back and edge swipe; a flick down closes it, and the sheet's
   color follows the screen in front. A section can be pushed inside another's sheet (View in Drive from a file in the
   Agents sheet): it goes back and comes in as any pushed screen does.
+- **A drag down from the list closes it.** As in the system's sheets, a drag down from the top of the list in front
+  moves the sheet and closes it, as its grabber and its bar do: UIKit's sheet takes that drag from the scroll view it
+  starts in, unless the scroll view has a refresh control, which iOS hands the pull first (React Native sets it as the
+  scroll view's `refreshControl`). With one, the list reloaded and the sheet moved only from its bar. So no list in a
+  section sheet has a pull to refresh: every list takes the app's control (`RefreshControl` in `ui`, never React Native's
+  own), which draws none inside a section sheet (`InSectionSheet`, set by the sheet's stack for every screen in it,
+  pushed ones included) and is the system's everywhere else. The lists there are read as the sheet opens (each past its
+  `staleTime` as it mounts) and follow the workspace's live events. TrueSheet is pointed at no scroll view
+  (`scrollableRef`): it follows one per sheet, never the screen in front of a stack, and on iOS it would add its own
+  keyboard inset to that one, hide iOS 26's scroll edge effects under the bar (its default) and report its drags; the
+  drag at the top is UIKit's either way.
 - **One set of screens, two copies.** The app's screens are an expo-router array group, `app/(app)/(main,sheet)`:
   `(main)`, the screens under the sheets, and `(sheet)`, the same files inside a section sheet. Each group has an anchor
   of its own, the first screen of its stack (`unstable_settings`: `anchor: "(tabs)"`, and for the `(sheet)` group

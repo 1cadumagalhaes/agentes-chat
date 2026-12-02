@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { RefreshControl } from "react-native";
 import { STORED } from "@/lib/storage";
-import { Button, SkeletonList } from "@/ui";
+import { Button, RefreshControl, SkeletonList } from "@/ui";
 import { router } from "@/ui/navigation";
 import { LoadFailed } from "../shared/FirstUse";
 import { usePullRefresh } from "../shared/hooks";

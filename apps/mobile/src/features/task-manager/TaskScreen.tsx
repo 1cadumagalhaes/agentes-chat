@@ -7,7 +7,7 @@ import { formatDuration, toolPhrase } from "@agenteschat/client/lib/work";
 import type { AgentColorName } from "@agenteschat/ui/agent/engine";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Button,
@@ -25,6 +25,7 @@ import {
   PixelFail,
   PixelOrbit,
   PixelStopped,
+  RefreshControl,
   RowPressable,
   SCREEN_X,
   SkeletonList,

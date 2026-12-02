@@ -1,9 +1,18 @@
 import { type CodeSession, useCodeSessions } from "@agenteschat/client";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { RefreshControl, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Animated, { FadeIn, LayoutAnimationConfig } from "react-native-reanimated";
-import { GroupedHeader, GroupedList, GroupedRow, MEDIA_ROW, SCREEN_X, SkeletonList, useReducedMotion } from "@/ui";
+import {
+  GroupedHeader,
+  GroupedList,
+  GroupedRow,
+  MEDIA_ROW,
+  RefreshControl,
+  SCREEN_X,
+  SkeletonList,
+  useReducedMotion,
+} from "@/ui";
 import { router } from "@/ui/navigation";
 import { AgentFace } from "../shared/Face";
 import { FirstUse, LoadFailed } from "../shared/FirstUse";

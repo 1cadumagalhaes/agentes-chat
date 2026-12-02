@@ -6,20 +6,12 @@ import {
   useNavigation,
   useRoute,
 } from "expo-router";
-import {
-  type ComponentProps,
-  createContext,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-} from "react";
+import { type ComponentProps, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { ColorValue } from "react-native";
 import { Lightbox } from "@/features/lightbox/Lightbox";
 import { type HeaderAction, SheetClose } from "@/ui/headerActions";
+import { InSectionSheet } from "@/ui/inSectionSheet";
 import { goBack, router, useLargeTitleOptions, usePushedOptions, useSideInsets } from "@/ui/navigation";
 import { useTheme } from "@/ui/theme";
 import {
@@ -129,17 +121,18 @@ const backgroundOf = ({ contentStyle }: NativeStackNavigationOptions): ColorValu
     : undefined;
 
 /**
- * True on the screens inside a section sheet. What follows a link itself, never through the app's router (expo-router's
- * `Link`), reads it: there a link without a group lands inside the sheet.
- */
-export const InSectionSheet = createContext(false);
-
-/**
  * The stack inside a section sheet (TrueSheet's sheet, `app/(app)/_layout.tsx`): the system's own, its bar, back and
  * edge swipe. The router knows a sheet is up from its first frame until it is gone, and how to close it
  * (`holdSectionSheet`, in a layout effect: before any screen in it follows a link). The sheet's own color follows the
  * screen in front (`screenOptions`' background for it): the screens are the app's own, on their own backgrounds, never
  * the sheets' gray around them.
+ *
+ * A drag down from the top of the list in front closes the sheet, as in the system's sheets: UIKit's sheet takes that
+ * drag from the scroll view it starts in, unless the scroll view has a refresh control, which iOS hands the pull first.
+ * So no list here has one (`InSectionSheet`: the app's `RefreshControl` draws none). TrueSheet is pointed at no scroll
+ * view (`scrollableRef`): it follows one per sheet, never a stack's screen in front, and on iOS it would add its own
+ * keyboard inset to that one, hide iOS 26's scroll edge effects under the bar (its default) and report the list's
+ * drags; the drag at the top is UIKit's either way.
  */
 export function SectionSheetStack({
   screenOptions,
