@@ -396,8 +396,11 @@ function lookAtAsks(store: AskStore, view: AskView, look: number, latest: () => 
 export { WaitMark };
 
 export interface AskWell {
-  /** The app or thing it goes through: its mark alone, 20 points (no tile inside the card). */
-  tile: ReactNode;
+  /**
+   * The app or thing it goes through: its mark alone, 20 points (no tile inside the card). None where the card's kind
+   * already says it: the title and its details then start at the card's edge.
+   */
+  tile?: ReactNode;
   title: string;
   detail?: string | null;
   /**
@@ -567,21 +570,23 @@ export function AskCard({
   const more = well?.more;
   // The thing it is about, edge to edge: its mark and its title on one line, its details under them across the whole
   // width (from the title's column to the card's edge), then "Ver …" on their edge, never a column beside the words.
+  // With no mark, all of it from the card's edge.
+  const untiled = well && !well.tile ? styles.untiled : null;
   const line = well ? (
     <>
       <View style={styles.lineTop}>
-        <View style={styles.lineMark}>{well.tile}</View>
+        {well.tile ? <View style={styles.lineMark}>{well.tile}</View> : null}
         <Text variant="subhead" tone="ink" style={[styles.semibold, styles.grow]}>
           {well.title}
         </Text>
       </View>
       {well.detail ? (
-        <Text variant="footnote" tone="faint" style={styles.lineDetail}>
+        <Text variant="footnote" tone="faint" style={[styles.lineDetail, untiled]}>
           <Spans inline={parseInline(well.detail)} />
         </Text>
       ) : null}
       {more ? (
-        <View style={styles.lineMore}>
+        <View style={[styles.lineMore, untiled]}>
           <Text variant="footnote" tone="muted" style={styles.semibold} numberOfLines={1}>
             {more.label}
           </Text>
@@ -608,13 +613,12 @@ export function AskCard({
       : askKindWords(t, kind, waitsFor === "you" && !ended);
   // Decided, a card with a heading folds to its title and how it ended (`answer`).
   const folded = Boolean(heading && answer);
-  // The message's name (in bubbles) and, while it waits, the time it was asked: once it ends, when it ended is the
-  // card's one time (`answer.time`).
+  // The message's name (in bubbles) and the time it was asked: the card's one time, until how it ended brings its own
+  // (`answer.time`). An ending with no time of its own (a card of several requests, each saying how it ended) keeps it,
+  // so a card always says when.
   const who = bubbleHead?.who ?? null;
-  const asked = bubbleHead && !ended ? bubbleHead.time : null;
+  const asked = bubbleHead && !(ended && answer?.time) ? bubbleHead.time : null;
   const waits = waitsFor && waitsFor !== "you" && !ended ? waitsFor : null;
-  // How it ended, in its state's color: green when it went through, red when a person refused it, quiet otherwise.
-  const tone = answer?.done ? c.ok : answer?.refused ? c.danger : c.muted;
   return (
     // A plain view the conversation measures (never flattened away), around the card.
     <View ref={slot} collapsable={false} style={ownTop}>
@@ -626,31 +630,34 @@ export function AskCard({
             {part ? null : <Sky color={sky} depth={0.55} fade={0.15} surface="raised" style={styles.sky} />}
             {headless && !who && !asked ? null : (
               // Who asks and what, in one quiet line: the message's name, the kind with its icon (the card's one
-              // icon of it), then at its end who else decides and when it was asked.
+              // icon of it), then at its end who else decides and when it was asked. When they don't fit one line,
+              // the name keeps its own and the rest goes under it, never cut (`headRest`).
               <View style={styles.head}>
                 {who ? <View style={styles.who}>{who}</View> : null}
-                {headless ? null : (
-                  <View style={styles.kind}>
-                    <Icon name={ASK_ICON[kind]} size={13} color={c.muted} />
-                    <Text variant="cardKind" numberOfLines={1} style={styles.shrink}>
-                      {kindNote ? `${kindWords} · ${kindNote}` : kindWords}
-                    </Text>
-                  </View>
-                )}
-                {waits || asked ? (
-                  <View style={styles.headEnd}>
-                    {waits ? (
-                      <Text variant="footnote" tone="muted" numberOfLines={1} style={styles.shrink}>
-                        {waits}
+                <View style={styles.headRest}>
+                  {headless ? null : (
+                    <View style={styles.kind}>
+                      <LineIcon variant="cardKind" name={ASK_ICON[kind]} size={13} color={c.muted} />
+                      <Text variant="cardKind" style={styles.shrink}>
+                        {kindNote ? `${kindWords} · ${kindNote}` : kindWords}
                       </Text>
-                    ) : null}
-                    {asked ? (
-                      <Text variant="footnote" tone="faint" numberOfLines={1} style={styles.asked}>
-                        {asked}
-                      </Text>
-                    ) : null}
-                  </View>
-                ) : null}
+                    </View>
+                  )}
+                  {waits || asked ? (
+                    <View style={styles.headEnd}>
+                      {waits ? (
+                        <Text variant="footnote" tone="muted" numberOfLines={1} style={styles.shrink}>
+                          {waits}
+                        </Text>
+                      ) : null}
+                      {asked ? (
+                        <Text variant="footnote" tone="faint" numberOfLines={1} style={styles.asked}>
+                          {asked}
+                        </Text>
+                      ) : null}
+                    </View>
+                  ) : null}
+                </View>
               </View>
             )}
             {heading ? (
@@ -730,25 +737,8 @@ export function AskCard({
             ) : null}
             {answer && folded ? (
               // Folded: how it ended, who did it and when on one line in its state's color, right under the title.
-              <Animated.View entering={reduced ? undefined : ANSWER_IN} style={styles.result}>
-                <View style={styles.resultLine}>
-                  {answer.done && answer.celebrate ? (
-                    <LineIcon variant="footnote" size={RESULT_MARK} mark>
-                      <SparkCheck size={RESULT_MARK} color={c.ok} tone={answer.celebrate} />
-                    </LineIcon>
-                  ) : (
-                    <LineIcon variant="footnote" name={answer.done ? "check" : "x"} size={RESULT_MARK} color={tone} />
-                  )}
-                  <Text variant="footnote" style={[styles.shrink, { color: tone }]}>
-                    {pillWords(answer.time ? `${answer.words} · ${answer.time}` : answer.words, tone)}
-                  </Text>
-                </View>
-                {answer.note ? (
-                  <Text variant="caption" tone="faint" style={styles.resultUnder}>
-                    {answer.note}
-                  </Text>
-                ) : null}
-                {answer.actions ? <View style={[styles.answerActs, styles.resultUnder]}>{answer.actions}</View> : null}
+              <Animated.View entering={reduced ? undefined : ANSWER_IN}>
+                <AskResult answer={answer} />
               </Animated.View>
             ) : answer ? (
               <Animated.View
@@ -789,6 +779,39 @@ export function AskCard({
           </View>
         </LayoutAnimationConfig>
       </Animated.View>
+    </View>
+  );
+}
+
+/**
+ * How a request ended, folded under its title: a check or an × and its words in that state's color (green when it
+ * went through, red when a person refused it, quiet when it was canceled or ran out), then the time it ended when the
+ * answer has one; a quiet line under them (the reason, when one approved ahead goes out), then what can still be done
+ * about it. The card of one request (`AskCard`) and each request on a card of several say it the same way.
+ */
+export function AskResult({ answer }: { answer: AskAnswer }) {
+  const c = useColors();
+  const tone = answer.done ? c.ok : answer.refused ? c.danger : c.muted;
+  return (
+    <View style={styles.result}>
+      <View style={styles.resultLine}>
+        {answer.done && answer.celebrate ? (
+          <LineIcon variant="footnote" size={RESULT_MARK} mark>
+            <SparkCheck size={RESULT_MARK} color={c.ok} tone={answer.celebrate} />
+          </LineIcon>
+        ) : (
+          <LineIcon variant="footnote" name={answer.done ? "check" : "x"} size={RESULT_MARK} color={tone} />
+        )}
+        <Text variant="footnote" style={[styles.shrink, { color: tone }]}>
+          {pillWords(answer.time ? `${answer.words} · ${answer.time}` : answer.words, tone)}
+        </Text>
+      </View>
+      {answer.note ? (
+        <Text variant="caption" tone="faint" style={styles.resultUnder}>
+          {answer.note}
+        </Text>
+      ) : null}
+      {answer.actions ? <View style={[styles.answerActs, styles.resultUnder]}>{answer.actions}</View> : null}
     </View>
   );
 }
@@ -1231,13 +1254,26 @@ const styles = StyleSheet.create({
   },
   // Across the top, at half strength, under the kind line (as `WaitingCard`).
   sky: { position: "absolute", top: 0, left: 0, right: 0, height: 56, opacity: 0.5 },
-  // The top line: the message's name (`BubbleHeadContext`), the kind, and at its end who else decides and the time.
-  head: { flexDirection: "row", alignItems: "center", columnGap: 8, minHeight: 18 },
-  // A long name gives way first (its own words end in "…"), then the kind.
+  // The top line: the message's name (`BubbleHeadContext`), then the kind and its end (`headRest`). It wraps rather
+  // than cut: when the rest doesn't fit beside the name, the name keeps the line and the rest goes under it whole.
+  head: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8, rowGap: 4, minHeight: 18 },
+  // Only a name wider than the whole line ends in "…" (its own `numberOfLines`).
   who: { flexShrink: 1, minWidth: 0 },
-  kind: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1, minWidth: 0 },
-  // Who it waits for never takes the kind's room: at most half the line (long words left the kind none).
-  headEnd: { flexDirection: "row", alignItems: "center", gap: 8, marginLeft: "auto", flexShrink: 1, maxWidth: "50%" },
+  // The kind, and at the end of its line who else decides and when it was asked: the end goes under the kind, still
+  // at the line's end, when both don't fit; the kind's words wrap (a large text size) and are never cut.
+  headRest: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    columnGap: 8,
+    rowGap: 2,
+    flexGrow: 1,
+    flexShrink: 1,
+    minWidth: 0,
+  },
+  // The kind's icon on its words' first line.
+  kind: { flexDirection: "row", alignItems: "flex-start", gap: 6, flexShrink: 1, minWidth: 0 },
+  headEnd: { flexDirection: "row", alignItems: "center", gap: 8, marginLeft: "auto", flexShrink: 1, minWidth: 0 },
   asked: { flexShrink: 0, fontVariant: ["tabular-nums"] },
   // A request's head: the action, then where it acts right under it, one block.
   heading: { gap: 2 },
@@ -1266,6 +1302,8 @@ const styles = StyleSheet.create({
   lineMore: { flexDirection: "row", alignItems: "center", gap: 3, alignSelf: "flex-start", marginLeft: 30, height: 22 },
   // Under the title, on its column (the mark and its gap), to the card's edge.
   lineDetail: { marginLeft: 30, marginTop: 1 },
+  // No mark: the details and "See …" from the card's edge, as the title.
+  untiled: { marginLeft: 0 },
   // The deadline under the decision, from the card's edge as everything in it: never floating at the other end.
   pressed: { opacity: 0.7 },
   flip: { transform: [{ rotate: "180deg" }] },

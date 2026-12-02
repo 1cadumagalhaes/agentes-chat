@@ -5,7 +5,7 @@ import { QueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import i18next from "i18next";
 import { ApiError, type Approval, type ApprovalEmail, cacheApproval, keys } from "../src/index";
-import { aheadPhase, approveAlwaysOffered, emailTitleWords } from "../src/lib/approval-kind";
+import { aheadPhase, approvalEndedAt, approveAlwaysOffered, emailTitleWords } from "../src/lib/approval-kind";
 import { approvalOriginShort } from "../src/lib/approval-origin";
 import {
   actionName,
@@ -308,6 +308,43 @@ describe("an approval's title", () => {
     expect(approvalTitle(pt, { ...publish, email: null, connector: "custom" })).not.toBe("Publicar");
     expect(approvalDoing(pt, { ...bare, title: "Aprovar", why } as never, "pt-BR")).not.toContain("client");
   });
+
+  test("another tool's own `details` is one of its inputs: what it does stays its name, never that text", () => {
+    // A connector's tool with no verb in its name, whose input is called `detail`: its name in words, as ever.
+    const ticket = {
+      tool: "acme_ticket",
+      scope: "acme:write",
+      title: "Acme: ticket",
+      params: { detail: "O cliente não consegue entrar. Passos: abrir o app." },
+      email: null,
+      connector: "custom",
+    };
+    expect(approvalDoing(pt, ticket, "pt-BR")).toBe("acme ticket");
+    expect(approvalTitle(pt, ticket)).toBe("Acme: ticket");
+    // A custom server's tool someone named on its review: the name its server says, and what it does by its own name.
+    const named = {
+      tool: "crm_widget_sync",
+      scope: "crm:write",
+      title: "CRM: Atualizar a base de clientes",
+      params: { details: "Linha 3 com erro de formato." },
+      email: null,
+      connector: "custom:0f8fad5b-d9cb-469f-a165-70867728950e",
+    };
+    expect(approvalDoing(pt, named, "pt-BR")).toBe("sincronizar crm widget");
+    expect(approvalTitle(pt, named)).toBe("CRM: Atualizar a base de clientes");
+    // Only an agent's own request reads its details where its title says just the asking.
+    const details = "Corrigir a linha 3 da planilha de clientes. Depois, avisar o time.";
+    const asked = {
+      ...named,
+      tool: "request_approval",
+      scope: "",
+      connector: null,
+      title: "Aprovar",
+      params: { details },
+    };
+    expect(approvalTitle(pt, asked)).toBe("Corrigir a linha 3 da planilha de clientes");
+    expect(approvalDoing(pt, asked, "pt-BR")).toBe("corrigir a linha 3 da planilha de clientes");
+  });
 });
 
 describe("an action prepared ahead", () => {
@@ -329,6 +366,22 @@ describe("an action prepared ahead", () => {
     expect(at("refused", { decidedAt })).toBeNull();
     expect(aheadPhase({ runAt: null, status: "approved", executedAt: null, decidedAt })).toBeNull();
     expect(aheadPhase({ status: "pending", executedAt: null, decidedAt: null })).toBeNull();
+  });
+
+  test("a decided request is dated when it ended: its decision, else (expiring records none) its deadline or its time", () => {
+    const expiresAt = "2026-11-03T09:30:00.000Z";
+    const decidedAt = "2026-11-02T18:00:00.000Z";
+    const runAt = "2026-11-03T13:00:00.000Z";
+    const ended = (status: Approval["status"], over: Partial<Approval> = {}) =>
+      approvalEndedAt({ status, expiresAt, decidedAt: null, runAt: null, executedAt: null, ...over });
+    expect(ended("pending")).toBeNull();
+    for (const status of ["approved", "refused", "canceled"] as const)
+      expect([status, ended(status, { decidedAt })]).toEqual([status, decidedAt]);
+    // Nobody decided it before its deadline: the deadline, never no time at all.
+    expect(ended("expired")).toBe(expiresAt);
+    // Approved ahead, and its run never did it: when it was due, not when it was approved.
+    expect(ended("expired", { decidedAt, runAt })).toBe(runAt);
+    expect(ended("expired", { runAt })).toBe(expiresAt);
   });
 
   test("news about one (it ran, it was withdrawn) makes its routine's page read again", () => {

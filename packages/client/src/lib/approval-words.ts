@@ -115,15 +115,18 @@ function namesAction(t: TFunction, title: string): boolean {
 }
 
 /**
- * A title from what the request carries, for one whose own names no action: what the agent will do once approved (the
- * details it gave), else the tool in words (not the asking tool's: its name says only that it asks), else, where a
- * title may be the agent's reason (`why`), the first sentence of it.
+ * A title from what the request carries, for one whose own names no action: an agent's request (`request_approval`), by
+ * what it will do once approved (the details it gave); any other tool, by its name in words. Then, where a title may be
+ * the agent's reason (`why`), the first sentence of it.
  */
 function carriedTitle(t: TFunction, approval: TitledApproval, why: boolean): string | null {
-  const p = approval.params ?? {};
-  const details = firstSentence(say(p.details) || say(p.detail));
-  if (details && namesAction(t, details)) return details;
-  if (approval.tool !== "request_approval") {
+  if (approval.tool === "request_approval") {
+    // The agent's own words (ADR 0126's `details`, a mission's `detail`). Another tool's `details` is one of its
+    // inputs (a ticket's text, a row's error), never what it does.
+    const p = approval.params ?? {};
+    const details = firstSentence(say(p.details) || say(p.detail));
+    if (details && namesAction(t, details)) return details;
+  } else {
     const own = ownToolName(approval);
     const parts = partsOf(own);
     const words = catalogLabel(t, own) ?? (parts.verb ? toolName(t, parts, own) : null);
@@ -309,8 +312,8 @@ function innerTool(approval: Pick<Approval, "params"> & Partial<Pick<Approval, "
 
 /**
  * What it will do, said after "Ada quer …": the title's own words (`approvalTitle`) with a lower-case start, never the
- * server's English: a tool with no verb in its name goes by that name. Where the title would say only the asking, what
- * the request carries, never its reason (which doesn't follow "wants to").
+ * server's English: a tool with no verb in its name goes by that name. Only where the title would say just the asking
+ * (as `approvalTitle` tells it), what the request carries, never its reason (which doesn't follow "wants to").
  */
 export function approvalDoing(
   t: TFunction,
@@ -319,12 +322,9 @@ export function approvalDoing(
   locale: string,
 ) {
   const worded = wordedTitle(t, approval);
-  const words =
-    (worded && namesAction(t, worded) ? worded : carriedTitle(t, approval, false)) ??
-    worded ??
-    toolName(t, partsOf(approval.tool), approval.tool);
+  const carried = namesAction(t, worded ?? approval.title) ? null : carriedTitle(t, approval, false);
   // "Ver …" → "ver …"; an acronym ("PR #42") stays.
-  return lowerFirst(words, locale);
+  return lowerFirst(carried ?? worded ?? toolName(t, partsOf(approval.tool), approval.tool), locale);
 }
 
 /** It only looks: asked under a read scope, or its tool's name starts with a reading verb. */

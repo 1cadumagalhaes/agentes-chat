@@ -31,7 +31,7 @@ import {
   type LinePlace,
   runKeys,
 } from "@agenteschat/client/lib/approval-card";
-import { aheadPhase } from "@agenteschat/client/lib/approval-kind";
+import { aheadPhase, approvalEndedAt } from "@agenteschat/client/lib/approval-kind";
 import { approvalWhy, approvalWords } from "@agenteschat/client/lib/approval-origin";
 import { approvalChange } from "@agenteschat/client/lib/approval-review";
 import {
@@ -58,6 +58,7 @@ import {
   Disclosure,
   HoldButton,
   Icon,
+  LineIcon,
   MESSAGE_CARD_X,
   PixelOrbit,
   PressScale,
@@ -96,7 +97,7 @@ import { approvalOwnerOf, ownerNameIn } from "../shared/owner";
 import { PromptForm } from "../shared/PromptForm";
 import { successHaptic, tapHaptic, useSurface } from "../shared/parts";
 import { useSheet } from "../shared/SheetHost";
-import { type AskAnswer, AskCard, AskFoot, useAskStore, WHERE_MARK } from "./asks";
+import { type AskAnswer, AskCard, AskFoot, AskResult, useAskStore, WHERE_MARK } from "./asks";
 import { markName, parseInline, threadFaces } from "./logic";
 import { useMessageCardCorners } from "./look";
 import { Spans } from "./MessageSpans";
@@ -149,8 +150,9 @@ function celebrationFor(a: Approval, meId: string | null, color: string): string
 
 /**
  * How one request ended, for its card's result line: who decided ("Approved by you") and when (the card's one time
- * once decided: the message's own leaves it), in its state's color; when it goes out if approved ahead and the reason
- * under it, and "Cancel" while one approved ahead can still be withdrawn. Null while it waits.
+ * once decided: the message's own leaves it; an expired one by its deadline, as the web dates it), in its state's
+ * color; when it goes out if approved ahead and the reason under it, and "Cancel" while one approved ahead can still be
+ * withdrawn. Null while it waits.
  */
 function useApprovalAnswer(a: Approval): AskAnswer | null {
   const { t, i18n } = useTranslation();
@@ -170,12 +172,13 @@ function useApprovalAnswer(a: Approval): AskAnswer | null {
     scheduled ? t("approval.ahead.scheduled", { when: nextLabel(i18n.language, scheduled) }) : null,
     a.reason ? t("approval.reasonLine", { reason: a.reason }) : null,
   ].filter((x): x is string => Boolean(x));
+  const endedAt = approvalEndedAt(a);
   return {
     done: a.status === "approved",
     refused: a.status === "refused",
     words: decisionOutcome(t, a, meId, (id) => dir.memberById.get(id)?.name),
     celebrate: celebrate.current,
-    time: a.decidedAt ? when.short(a.decidedAt) : undefined,
+    time: endedAt ? when.short(endedAt) : undefined,
     note: lines.join("\n") || null,
     actions: waitsOn ? (
       <HeldLine approval={a} waitsOn={waitsOn} />
@@ -195,9 +198,10 @@ function useApprovalAnswer(a: Approval): AskAnswer | null {
  * Several requests of one agent in one conversation on one card. Waiting requests of one kind in a row fold into one
  * run (`approvalRuns`: "3 pedidos de Ada para Executar sql") with Aprovar todos, "Aprovar sempre" where its kind
  * offers it and "Refuse all", unfolding into each; a card that is one run is that run, its buttons in the
- * strip. Otherwise each item has its values and its own buttons in a row under them while it waits, how it ended once
- * decided, then "Approve all" / "Refuse all" over the ones listed now (held when any is high risk); no deadline
- * counts down on it. Someone who may decide only some reads that "Approve all" covers only those.
+ * strip. Otherwise each item has its values and its own buttons in a row under them while it waits, its title and how
+ * it ended once decided (`ApprovalGroupItem`), then "Approve all" / "Refuse all" over the ones listed now (held when any
+ * is high risk); no deadline counts down on it. Someone who may decide only some reads that "Approve all" covers only
+ * those. Its one time is the message's, on the top line: no item carries one of its own.
  */
 function ApprovalGroupAsk({ items }: { items: Approval[] }) {
   const { t } = useTranslation();
@@ -362,10 +366,11 @@ function ApprovalGroupAsk({ items }: { items: Approval[] }) {
       // Every request decided: the same card, each item saying how it ended, and no foot.
       ended={waiting.length === 0}
       lead={approvalWhy(leadItem) ?? approvalAskLine(t, ids.length > 0, waiting.length || items.length)}
+      // No mark beside a run or a request: the kind line's shield says what they are, and each request names the
+      // service it goes through on its own line of values (`ApprovalGroupItem`).
       well={
         single
           ? {
-              tile: <ApprovalMark approval={first} size={20} bare />,
               title: head(single),
               more: {
                 label: t("approval.run.show"),
@@ -394,9 +399,6 @@ function ApprovalGroupAsk({ items }: { items: Approval[] }) {
                     return (
                       <View style={[styles.item, styles.divided, { borderTopColor: c.line2 }]}>
                         <View style={styles.itemRow}>
-                          <View style={styles.itemMark}>
-                            <ApprovalMark approval={lead} size={20} bare />
-                          </View>
                           <View style={[ACT_LINE.row, styles.itemWrap]}>
                             <View style={ACT_LINE.text}>
                               <Text variant="subhead" tone="ink" style={styles.bold}>
@@ -424,7 +426,7 @@ function ApprovalGroupAsk({ items }: { items: Approval[] }) {
                             {parts?.acts}
                           </View>
                         </View>
-                        {parts?.hint ? <View style={styles.itemUnder}>{parts.hint}</View> : null}
+                        {parts?.hint ?? null}
                         {open ? <View style={styles.nested}>{run.map((a) => item(a, true, true))}</View> : null}
                       </View>
                     );
@@ -447,9 +449,12 @@ function ApprovalGroupAsk({ items }: { items: Approval[] }) {
 }
 
 /**
- * One request on a shared card: its values (and its own why and origin where they differ from the card's lead) across
- * the item, then its own buttons in a row under them while it waits ("Aprovar sempre" on the first of its kind), or
- * how it ended once decided.
+ * One request on a shared card, from the card's edge (no mark beside it: the card's kind line says what it is): its
+ * title, its values (a connector's after its mark at the text's size, else after its name: the service once), its own
+ * why and origin where they differ from the card's lead, then its own buttons in a row under them while it waits
+ * ("Always approve" on the first of its kind). Decided, it folds as the card of one request does: its title and one
+ * line of how it ended in that state's color, then what can still be done about it. No time of its own: the card's
+ * top line keeps the one.
  */
 function ApprovalGroupItem({
   divider,
@@ -475,60 +480,78 @@ function ApprovalGroupItem({
   onAlways: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  const when = useWhen();
   const meId = useRowMeId();
   const dir = useRowDirectory();
   const c = useColors();
   const reduced = useReducedMotion();
   const cancelAhead = useCancelAhead();
   const tt = t as unknown as (key: string, options?: Record<string, unknown>) => string;
-  const pending = a.status === "pending";
   const source = useApprovalSource(a);
+  const summary = a.connector ? approvalSummary(a, i18n.language) : "";
+  // The service once: its mark before its values when it has one of its own, else its name in the words.
+  const marked = source.logo && Boolean(summary);
   const detail = a.email
     ? [a.email.to.join(", "), a.email.subject].filter(Boolean).join(" · ")
     : !a.connector
       ? approvalDetail(a, i18n.language)
-      : [source.name, approvalSummary(a, i18n.language)].filter(Boolean).join(" · ");
+      : marked
+        ? summary
+        : [source.name, summary].filter(Boolean).join(" · ");
   const own = itemOwnWords(a, lead);
   const scheduled = aheadPhase(a) === "scheduled" && a.runAt;
   const letter = approvalLetter(a);
   // "Recusar" asks once, in the system's alert, as the card of one request does.
   const { refuse, pending: refusing } = useRefuseApproval(a);
-  // Replaced by the agent's newer request for the same action, on the card under it: one quiet line.
-  if (a.status === "canceled" && a.supersededById) {
+  if (a.status !== "pending") {
+    // Replaced by the agent's newer request for the same action (on the card under it), its title quiet too.
+    const replaced = a.status === "canceled" && Boolean(a.supersededById);
+    const words = [
+      decisionOutcome(t, a, meId, (id) => dir.memberById.get(id)?.name),
+      scheduled && t("approval.ahead.scheduled", { when: nextLabel(i18n.language, scheduled) }),
+      !place?.waitsOn && a.result?.notRunAfter && t("approval.line.notRun"),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const canCancel = Boolean(scheduled && a.canCancel);
     return (
       <View style={[styles.item, divider && [styles.divided, { borderTopColor: c.line2 }], styles.itemDone]}>
-        <View style={styles.itemRow}>
-          <View style={styles.itemMark}>
-            <ApprovalMark approval={a} size={20} bare />
-          </View>
-          <View style={ACT_LINE.text}>
-            <Text variant="subhead" tone="muted">
-              {approvalTitleText(t, a)}
-            </Text>
-            <Text variant="footnote" tone="muted">
-              {[
-                decisionOutcome(t, a, meId, (id) => dir.memberById.get(id)?.name),
-                a.decidedAt && when.time(a.decidedAt),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </Text>
-          </View>
-        </View>
+        <Text variant="subhead" tone={replaced ? "muted" : "ink"} style={replaced ? undefined : styles.bold}>
+          {approvalTitleText(t, a)}
+        </Text>
+        {/* Decided while the card shows: how it ended fades in under its title. */}
+        <Animated.View entering={reduced ? undefined : FadeIn.duration(160)}>
+          <AskResult
+            answer={{
+              done: a.status === "approved",
+              refused: a.status === "refused",
+              words,
+              note: a.reason ? t("approval.reasonLine", { reason: a.reason }) : null,
+              actions:
+                place?.waitsOn || canCancel ? (
+                  <>
+                    {place?.waitsOn ? <HeldLine approval={a} waitsOn={place.waitsOn} /> : null}
+                    {canCancel ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        label={t("approval.ahead.cancel")}
+                        loading={cancelAhead.pending}
+                        onPress={() => cancelAhead.cancel(a.id)}
+                      />
+                    ) : null}
+                  </>
+                ) : null,
+            }}
+          />
+        </Animated.View>
       </View>
     );
   }
   return (
-    <ApproveAlwaysInfo approval={pending && a.canDecide && always ? a : undefined} name={name}>
+    <ApproveAlwaysInfo approval={a.canDecide && always ? a : undefined} name={name}>
       {(info) => (
-        <View
-          style={[styles.item, divider && [styles.divided, { borderTopColor: c.line2 }], !pending && styles.itemDone]}
-        >
+        <View style={[styles.item, divider && [styles.divided, { borderTopColor: c.line2 }]]}>
           <View style={styles.itemRow}>
-            <View style={styles.itemMark}>
-              <ApprovalMark approval={a} size={20} bare />
-            </View>
             {/* Its words, then its buttons at the row's end while the words fit their line beside them; else the buttons
             go under the words, from where they start. The words read whole, code drawn as code. */}
             <View style={[ACT_LINE.row, styles.itemWrap]}>
@@ -537,9 +560,17 @@ function ApprovalGroupItem({
                   {approvalTitleText(t, a)}
                 </Text>
                 {detail ? (
-                  <Text variant="footnote" tone="muted">
-                    <Spans inline={parseInline(detail)} />
-                  </Text>
+                  // The service's mark on the values' first line, also when they wrap.
+                  <View style={styles.itemWhere}>
+                    {marked ? (
+                      <LineIcon variant="footnote" size={WHERE_MARK}>
+                        <ApprovalMark approval={a} size={WHERE_MARK} bare />
+                      </LineIcon>
+                    ) : null}
+                    <Text variant="footnote" tone="muted" style={styles.shrink}>
+                      <Spans inline={parseInline(detail)} />
+                    </Text>
+                  </View>
                 ) : null}
                 {letter ? (
                   <View style={[styles.itemLetter, { backgroundColor: c.sunken, borderColor: c.line2 }]}>
@@ -558,7 +589,7 @@ function ApprovalGroupItem({
                 ) : null}
                 <ApprovalAheadLine approval={a} />
               </View>
-              {pending && a.canDecide ? (
+              {a.canDecide ? (
                 <View style={styles.itemActs}>
                   {approvalRisk(a) === "high" ? (
                     <HoldButton size="card" label={t("mobile.approval.hold")} onConfirm={onApprove} />
@@ -584,39 +615,7 @@ function ApprovalGroupItem({
               ) : null}
             </View>
           </View>
-          {pending ? (
-            info.text ? (
-              <View style={styles.itemUnder}>{info.text}</View>
-            ) : null
-          ) : (
-            // Decided while the card shows: how it ended fades in under its words.
-            <Animated.View
-              entering={reduced ? undefined : FadeIn.duration(160)}
-              style={[styles.item, styles.itemUnder]}
-            >
-              <Text variant="footnote" tone="muted">
-                {[
-                  decisionOutcome(t, a, meId, (id) => dir.memberById.get(id)?.name),
-                  scheduled && t("approval.ahead.scheduled", { when: nextLabel(i18n.language, scheduled) }),
-                  !place?.waitsOn && a.result?.notRunAfter && t("approval.line.notRun"),
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </Text>
-              {place?.waitsOn ? <HeldLine approval={a} waitsOn={place.waitsOn} /> : null}
-              {scheduled && a.canCancel ? (
-                <View style={styles.cancelAhead}>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    label={t("approval.ahead.cancel")}
-                    loading={cancelAhead.pending}
-                    onPress={() => cancelAhead.cancel(a.id)}
-                  />
-                </View>
-              ) : null}
-            </Animated.View>
-          )}
+          {info.text}
         </View>
       )}
     </ApproveAlwaysInfo>
@@ -668,7 +667,8 @@ function ApprovalAsk({ approval: a }: { approval: Approval }) {
       waitsFor={a.canDecide ? "you" : owner ? t("ask.waitingFor", { name: owner }) : null}
       answer={answer}
       // The action as its title; where it acts only when the title doesn't say it, after a connector's mark at the
-      // text's size (the app's own tools go through nothing else: no "where", no mark).
+      // text's size, or with its name when it has no mark of its own (never a monogram on a tile). The app's own tools
+      // go through nothing else: no "where", no mark.
       heading={{
         title,
         where: where.card,
@@ -1109,20 +1109,17 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: StyleSheet.hairlineWidth,
   },
-  // The mark beside the title's first line.
-  itemRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  itemMark: { width: 20, paddingTop: 1, alignItems: "center" },
+  // A request's or a run's line, from the card's edge: no mark beside it (the kind line's says what it is).
+  itemRow: { flexDirection: "row", alignItems: "flex-start" },
   // Its words and its buttons on one line while the words fit theirs; else the buttons under the words, at their start.
   itemWrap: { flex: 1, minWidth: 0, alignItems: "center", columnGap: 16, rowGap: 8 },
-  // Under the words, from where they start (the mark's 20 and the gap's 10).
-  itemUnder: { marginLeft: 30 },
+  // A connector's mark before its values, on their first line.
+  itemWhere: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
   // A request's decision: one row under its values, left-aligned, every button the strip's height.
   itemActs: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
   runMore: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", marginTop: 4 },
   // A question's answers: full-width rows in the card's strip.
   opts: { gap: 8 },
-  // Under its done line, at the left edge where the line's words start.
-  cancelAhead: { alignSelf: "flex-start", marginTop: -4 },
   // A choice: its box (the color, the corner) and the row inside it, which grows with its words.
   optBox: { borderRadius: 14 },
   opt: {

@@ -162,9 +162,9 @@ test("a message that is only a request is a bubble of its own: its name leads th
   );
   expect(row).toContain("{nameLine && !askAlone ? who(false) : null}");
   const asks = src("features/chat/asks.tsx");
-  // One line: the name, the kind, and the time at its end while it waits.
+  // One line: the name, the kind, and the time at its end until how it ended brings a time of its own.
   expect(asks).toContain("{who ? <View style={styles.who}>{who}</View> : null}");
-  expect(asks).toContain("const asked = bubbleHead && !ended ? bubbleHead.time : null;");
+  expect(asks).toContain("const asked = bubbleHead && !(ended && answer?.time) ? bubbleHead.time : null;");
   // A bubble has no sky across its top, and the preview fades into the bubble's own fill.
   expect(asks).toContain(
     '{part ? null : <Sky color={sky} depth={0.55} fade={0.15} surface="raised" style={styles.sky} />}',

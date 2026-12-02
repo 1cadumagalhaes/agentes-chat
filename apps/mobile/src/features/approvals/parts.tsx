@@ -43,6 +43,7 @@ import { parseInline } from "../chat/logic";
 import { Spans } from "../chat/MessageSpans";
 import { MessageText } from "../chat/MessageText";
 import { ConnectorIcon, IconTile } from "../connectors/ConnectorIcon";
+import { hasOwnMark } from "../connectors/logic";
 import { AgentFace } from "../shared/Face";
 import { useColors, useDirectory, useOrgId } from "../shared/hooks";
 import { genderOf } from "../shared/logic";
@@ -115,7 +116,8 @@ export function approvalHeadline(t: TFunction, a: Approval, locale: string) {
 
 /**
  * The app a request goes through: the connector (a server connected by address goes by its preset's mark and its
- * own name), a mailbox for an email, our own tools otherwise. Its name heads the request's source line.
+ * own name), a mailbox for an email, our own tools otherwise. Its name heads the request's source line. `logo`: a
+ * connector with a mark of its own (`hasOwnMark`), which a line of words may carry in place of its name.
  */
 export function useApprovalSource(a: Approval) {
   const { t } = useTranslation();
@@ -123,9 +125,9 @@ export function useApprovalSource(a: Approval) {
   const catalog = useCatalog();
   const customId = a.connector?.startsWith("custom:") ? a.connector.slice("custom:".length) : null;
   const servers = useCustomServers(orgId, customId !== null);
-  if (a.email) return { kind: "mail" as const, name: a.email.mailbox, def: null, image: undefined };
+  if (a.email) return { kind: "mail" as const, name: a.email.mailbox, def: null, image: undefined, logo: false };
   if (!a.connector)
-    return { kind: "builtin" as const, name: t("approvals.panel.builtIn"), def: null, image: undefined };
+    return { kind: "builtin" as const, name: t("approvals.panel.builtIn"), def: null, image: undefined, logo: false };
   const server = customId ? servers.data?.find((s) => s.id === customId) : undefined;
   const custom = server ? fromServer(server, catalog.data?.connectors ?? []) : null;
   const def = custom ? custom.def : (catalog.data?.connectors.find((d) => d.id === a.connector) ?? null);
@@ -136,7 +138,7 @@ export function useApprovalSource(a: Approval) {
       : def
         ? connectorName(t, def)
         : a.connector;
-  return { kind: "connector" as const, name, def, image: custom?.image };
+  return { kind: "connector" as const, name, def, image: custom?.image, logo: hasOwnMark(def, custom?.image) };
 }
 
 /**
@@ -286,8 +288,8 @@ export function ApprovalMark({
 
 /**
  * Where a request acts and through what (ADR 0273). On its card, under `title`, only what the title doesn't already
- * say (`whereOnCard`); an email, the mailbox it goes from. On its screen (`target`), beside the service's mark: the
- * place alone, else the service's name.
+ * say, the service once: its mark when it has one, else its name (`whereOnCard`); an email, the mailbox it goes from.
+ * On its screen (`target`), beside the service's mark: the place alone, else the service's name.
  */
 export function useApprovalWhere(a: Approval, title = ""): { card: string | null; marked: boolean; target: string } {
   const { t } = useTranslation();
