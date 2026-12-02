@@ -6695,11 +6695,30 @@
       "ownMcp": {
         "title": "使用你的 MCP 服务器",
         "hint": "Claude Code 还会加载你在 {{machine}} 上以用户范围添加的 MCP 服务器（`claude mcp add --scope user`）和你的用户设置，它们允许的操作会直接运行，不在聊天中询问。任何能与 {{name}} 对话的人都可以使用它们。",
+        "hintPick": "{{machine}} 上的 Claude Code 会加载在这里打开的服务器，它们来自在那里以用户范围（`claude mcp add --scope user`）添加的服务器。它们的每个工具都会按智能体的审批设置在聊天中请求，“始终批准”会记住一个工具。能和 {{name}} 对话的人都能使用它们。",
         "blocked": {
           "brain": "仅在智能体使用 Claude Code 时可用。",
           "system": "在 {{machine}} 上每个智能体都以自己的用户身份运行，因此无法读取你的设置。",
-          "sign_in": "仅适用于 {{machine}} 上 Claude Code 自己的登录，不适用于已保存的账号。",
+          "sign_in": "使用已保存的账号时，请先更新 {{machine}} 上的 agentes.chat 程序。",
           "runner": "在 {{machine}} 上更新 agentes.chat 程序即可使用。"
+        },
+        "empty": "{{machine}} 上还没有 MCP 服务器。在那里用 `claude mcp add --scope user` 添加一个。",
+        "onlyPairer": "只有连接 {{machine}} 的人才能打开服务器或密钥。你可以关闭它们。",
+        "plan": "使用 {{owner}} 的套餐 {{label}} 思考：这些服务器读取的内容会发送到该账号。",
+        "planOwnerless": "使用 {{label}} 思考：这些服务器读取的内容会发送到该账号。",
+        "kind": {
+          "stdio": "电脑上的程序",
+          "http": "网络上的地址",
+          "sse": "网络上的地址"
+        },
+        "needs": "需要 {{names}}",
+        "keys": {
+          "title": "Vault 密钥",
+          "hint": "只有这个 MCP 服务器在自己的环境中收到它们：绝不会给 Claude Code、文件或命令。在智能体不以各自用户身份工作的地方，智能体刻意执行的命令仍可能读取其他进程的环境，所以在那里只把密钥交给你信任的智能体。",
+          "add": "添加密钥",
+          "remove": "移除 {{name}}",
+          "vaultOff": "要给它 Vault 密钥，请在智能体的工具中打开“查看 Vault”。",
+          "none": "还没有与 {{name}} 共享的 Vault 密钥。"
         }
       }
     },
@@ -16368,6 +16387,8 @@
       "targetPaused": "那台电脑已暂停，请选择另一台。",
       "pausePast": "请选择一个未来的时间。",
       "notOwner": "只有连接这台电脑的人能打开它的工具。请向那个人提出。",
+      "ownMcpUnknown": "这个 MCP 服务器已不在电脑上。重新加载页面查看现在有的服务器。",
+      "ownMcpVaultKey": "这个 Vault 密钥已不再与此智能体共享。请在设置的 Vault 中共享，然后重新选择。",
       "askSelf": "这是你的电脑：用按钮打开它。",
       "adminAskSelf": "你可以在这里自己完成。",
       "proxyInvalid": "请使用类似 socks5://user:password@host:1080 或 http://host:3128 的代理地址。",

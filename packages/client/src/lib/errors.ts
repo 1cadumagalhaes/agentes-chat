@@ -168,6 +168,9 @@ const KNOWN = {
   "machine.target_paused": "errors.machine.targetPaused",
   "machine.pause_past": "errors.machine.pausePast",
   "machine.not_owner": "errors.machine.notOwner",
+  // "Usar seus servidores MCP": the computer or the Vault changed since the page showed its rows.
+  "machine.own_mcp_unknown": "errors.machine.ownMcpUnknown",
+  "machine.own_mcp_vault_key": "errors.machine.ownMcpVaultKey",
   "machine.ask_self": "errors.machine.askSelf",
   "admin_ask.self": "errors.machine.adminAskSelf",
   "proxy.invalid": "errors.machine.proxyInvalid",

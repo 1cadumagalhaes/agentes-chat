@@ -988,13 +988,16 @@ sign-up closed. A LAN address listed alone is narrower.
 
 **MCP servers on the computer you connected.** An MCP server that runs as a local program (stdio) on a computer
 you connected, or listens on its `localhost`, is never reached by this server. Its agents' Claude Code can load it
-there instead: on the agent's page, **Settings → (its name)'s PC → Use your MCP servers** (only whoever connected that
-computer sees it). Claude Code then also loads the servers you added there with user scope
-(`claude mcp add --scope user mytool -- node server.js`; the default local scope holds only in the folder where you
-ran it, never the agent's) and your user settings (`~/.claude/settings.json`), and what those settings allow runs
-without asking in the chat. A project's `.mcp.json` and `.claude/settings*.json` in the agent's folder or checkout
-never load. It needs the computer's own Claude Code sign-in, not an account saved in agentes.chat, an up-to-date
-agentes.chat program there, and doesn't work where each agent runs as its own user.
+there instead: on the agent's page, **Settings → (its name)'s PC → Use your MCP servers**. Add the server on that
+computer with user scope (`claude mcp add --scope user mytool -- node server.js`; the default local scope holds only
+in the folder where you ran it, never the agent's), then turn it on for the agent. Only whoever connected the
+computer turns a server on; anyone who manages the agent turns it off. Each of its tools asks in the chat as the
+agent's approvals say, and "Always approve" keeps one tool. A program-type server can also get Vault keys, which only
+that server receives, in its own environment. Where agents don't work as their own users, a determined command of an
+agent can still read another process's environment, so give keys there only to agents you trust. It works with a
+saved account too (what the servers read then reaches that account's plan), needs an up-to-date agentes.chat program
+there, and doesn't work where each agent runs as its own user. A project's `.mcp.json` and `.claude/settings*.json`,
+and your own `~/.claude/settings.json`, never load.
 
 **Sign-up.** The first account is allowed unless an owner link or the desktop app's owner key holds
 it (below). After it, with `ALLOW_SIGNUP=false` (the default), only invited people get in: invited by

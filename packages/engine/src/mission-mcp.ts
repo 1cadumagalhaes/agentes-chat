@@ -17,6 +17,7 @@ import { getContextItems, personMayRead } from "./context/items";
 import { ValidationError } from "./errors";
 import { cutText } from "./format";
 import { readAtToolBoundary } from "./live-steer";
+import { localToolPrompt } from "./local-mcp";
 import { fullMachinePath } from "./machine-access";
 import type { MachineMissionHooks } from "./machine-hub";
 import { createMachineSandboxProvider } from "./machine-provider";
@@ -293,6 +294,11 @@ export function createMissionRunToolSource(deps: Omit<MissionDeps, "db">): ToolS
             const granted = await grantedScopeKeys(c.db, c.orgId, c.agentId).catch(() => new Set<string>());
             const asksFirst = (await approvalsLevelOf(c.db, c.orgId, c.agentId)) === "always";
             const canRun = granted.has(grantKey(null, SANDBOX_SCOPE));
+            // A tool of the owner's own MCP servers: a card per the agent's approvals level, waited on.
+            const local = canRun
+              ? await localToolPrompt({ db: c.db, pubsub: deps.pubsub }, c, masked(input) as Record<string, unknown>)
+              : null;
+            if (local) return { content: local };
             return { content: runPermissionPrompt(input, { canRun, asksFirst }) };
           }
           if (!live) return refused("mission.not_allowed", "This conversation has no open mission.");

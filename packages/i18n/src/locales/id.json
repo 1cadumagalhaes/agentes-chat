@@ -6685,11 +6685,30 @@
       "ownMcp": {
         "title": "Gunakan server MCP Anda",
         "hint": "Claude Code juga memuat server MCP yang Anda tambahkan di {{machine}} dengan cakupan pengguna (`claude mcp add --scope user`) dan pengaturan pengguna Anda di sana, dan apa yang diizinkannya berjalan tanpa bertanya di chat. Siapa pun yang bisa berbicara dengan {{name}} bisa menggunakannya.",
+        "hintPick": "Claude Code di {{machine}} memuat server yang dinyalakan di sini, dari yang ditambahkan di sana dengan cakupan pengguna (`claude mcp add --scope user`). Setiap alatnya meminta di chat sesuai persetujuan agen, dan Selalu setujui menyimpan satu alat. Siapa pun yang bisa berbicara dengan {{name}} bisa memakainya.",
         "blocked": {
           "brain": "Hanya berfungsi saat agen menggunakan Claude Code.",
           "system": "Di {{machine}} setiap agen bekerja sebagai penggunanya sendiri, jadi tidak bisa membaca milik Anda.",
-          "sign_in": "Hanya berfungsi dengan login Claude Code sendiri di {{machine}}, bukan akun yang disimpan.",
+          "sign_in": "Dengan akun tersimpan, perbarui dulu program agentes.chat di {{machine}}.",
           "runner": "Perbarui program agentes.chat di {{machine}} untuk memakainya."
+        },
+        "empty": "Belum ada server MCP di {{machine}}. Tambahkan di sana dengan `claude mcp add --scope user`.",
+        "onlyPairer": "Hanya orang yang menghubungkan {{machine}} yang menyalakan server atau kunci. Anda bisa mematikannya.",
+        "plan": "Berpikir dengan {{label}}, paket milik {{owner}}: apa yang dibaca server ini masuk ke akun itu.",
+        "planOwnerless": "Berpikir dengan {{label}}: apa yang dibaca server ini masuk ke akun itu.",
+        "kind": {
+          "stdio": "Program di komputer",
+          "http": "Alamat di jaringan",
+          "sse": "Alamat di jaringan"
+        },
+        "needs": "Menunggu {{names}}",
+        "keys": {
+          "title": "Kunci Vault",
+          "hint": "Hanya server MCP ini yang menerimanya, di lingkungannya sendiri: tidak pernah Claude Code, file, atau perintah. Di tempat agen tidak bekerja sebagai pengguna sendiri, perintah agen yang gigih tetap bisa membaca lingkungan proses lain, jadi di sana berikan kunci hanya kepada agen yang Anda percaya.",
+          "add": "Tambahkan kunci",
+          "remove": "Hapus {{name}}",
+          "vaultOff": "Untuk memberinya kunci Vault, nyalakan Melihat Vault di alat agen.",
+          "none": "Belum ada kunci Vault yang dibagikan dengan {{name}}."
         }
       }
     },
@@ -16359,6 +16378,8 @@
       "targetPaused": "Komputer itu sedang dijeda. Pilih yang lain.",
       "pausePast": "Pilih waktu di masa depan.",
       "notOwner": "Hanya orang yang menghubungkan komputer ini yang menyalakan alatnya. Minta kepada orang itu.",
+      "ownMcpUnknown": "Server MCP itu sudah tidak ada di komputer. Muat ulang halaman untuk melihat yang ada sekarang.",
+      "ownMcpVaultKey": "Kunci Vault itu tidak lagi dibagikan dengan agen ini. Bagikan di Pengaturan, Vault, lalu pilih lagi.",
       "askSelf": "Ini komputermu: nyalakan dengan tombolnya.",
       "adminAskSelf": "Kamu bisa melakukannya sendiri di sini.",
       "proxyInvalid": "Gunakan alamat proxy seperti socks5://user:password@host:1080 atau http://host:3128.",

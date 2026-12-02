@@ -5663,19 +5663,41 @@ export type SandboxSettingsInput = Partial<Pick<SandboxSettings, "enabled" | "ex
 /** `GET …/agents/{id}/computer`: which computer the agent uses (ADR 0025). */
 export interface AgentComputer {
   target: ComputerTarget;
-  /** Only for whoever connected the agent's computer; absent from an older server. */
+  /** For whoever owns or manages the agent on a connected computer; absent from an older server. */
   ownMcp?: AgentOwnMcp | null;
 }
 
+/** One MCP server of whoever connected the agent's computer (runner protocol 100), as the agent page shows it. */
+export interface AgentOwnMcpServer {
+  name: string;
+  type: "stdio" | "http" | "sse";
+  /** Variables its config leaves empty or as `${VAR}`: what a Vault key could fill. */
+  needs?: string[];
+  on: boolean;
+  /** The Vault keys (variable names) it starts with. */
+  keys: string[];
+}
+
 /**
- * "Use this computer's own MCP servers": the agent's Claude Code also loads them and the settings of whoever connected
- * its computer. `blocked`: why it can't now (not Claude Code, agents work as their own users there, a saved sign-in,
- * an older agentes.chat program there).
+ * "Use this computer's own MCP servers": the agent's Claude Code loads them, picked one by one where the computer
+ * reports them (`servers`), else all or none (`on`). `blocked`: why it can't now (not Claude Code, agents work as
+ * their own users there, a saved sign-in on an older program, an older agentes.chat program there). The fields after
+ * `blocked` are absent from an older server.
  */
 export interface AgentOwnMcp {
   on: boolean;
   blocked: "brain" | "system" | "sign_in" | "runner" | null;
+  servers?: AgentOwnMcpServer[];
+  /** The viewer connected the computer: they add servers and keys; anyone who manages the agent removes. */
+  canAdd?: boolean;
+  /** Vault keys shared with the agent the viewer may pick; null when the agent may not see the Vault. */
+  vaultKeys?: string[] | null;
+  /** The saved sign-in it thinks with (whose plan these servers' data reaches); null: the computer's own. */
+  plan?: { label: string; owner: string | null } | null;
 }
+
+/** `PUT …/computer/own-mcp`: every server or none, or these servers with their keys. */
+export type AgentOwnMcpChange = { on: boolean } | { servers: { name: string; keys?: string[] }[] };
 
 // ── Connected computers (ADR 0025; apps/server/src/routes/machines.ts) ──────
 

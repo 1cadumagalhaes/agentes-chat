@@ -6661,11 +6661,30 @@
       "ownMcp": {
         "title": "내 MCP 서버 사용",
         "hint": "Claude Code가 {{machine}}에 사용자 범위로 추가한 MCP 서버(`claude mcp add --scope user`)와 사용자 설정도 불러오며, 그 설정이 허용하는 작업은 채팅에서 묻지 않고 실행됩니다. {{name}}와 대화할 수 있는 사람은 누구나 사용할 수 있습니다.",
+        "hintPick": "{{machine}}의 Claude Code는 그곳에서 사용자 범위(`claude mcp add --scope user`)로 추가된 서버 중 여기서 켠 서버를 불러옵니다. 각 도구는 에이전트의 승인 설정대로 채팅에서 요청하며, 항상 승인으로 도구 하나를 기억합니다. {{name}}와(과) 대화할 수 있는 사람은 누구나 사용할 수 있습니다.",
         "blocked": {
           "brain": "에이전트가 Claude Code를 사용할 때만 작동합니다.",
           "system": "{{machine}}에서는 각 에이전트가 자체 사용자로 작동하므로 내 설정을 읽을 수 없습니다.",
-          "sign_in": "{{machine}}에서 Claude Code 자체 로그인으로만 작동하며, 저장된 계정으로는 작동하지 않습니다.",
+          "sign_in": "저장된 계정으로 쓰려면 먼저 {{machine}}의 agentes.chat 프로그램을 업데이트하세요.",
           "runner": "사용하려면 {{machine}}에서 agentes.chat 프로그램을 업데이트하세요."
+        },
+        "empty": "{{machine}}에 아직 MCP 서버가 없습니다. 그곳에서 `claude mcp add --scope user`로 추가하세요.",
+        "onlyPairer": "{{machine}}을(를) 연결한 사람만 서버나 키를 켤 수 있습니다. 끄는 것은 할 수 있습니다.",
+        "plan": "{{owner}}의 플랜 {{label}}(으)로 생각합니다. 이 서버들이 읽은 내용은 그 계정으로 갑니다.",
+        "planOwnerless": "{{label}}(으)로 생각합니다. 이 서버들이 읽은 내용은 그 계정으로 갑니다.",
+        "kind": {
+          "stdio": "컴퓨터의 프로그램",
+          "http": "네트워크 주소",
+          "sse": "네트워크 주소"
+        },
+        "needs": "{{names}} 필요",
+        "keys": {
+          "title": "Vault 키",
+          "hint": "이 MCP 서버만 자신의 환경에서 받습니다. Claude Code, 파일, 명령에는 절대 가지 않습니다. 에이전트가 자기 사용자로 일하지 않는 곳에서는 에이전트의 작정한 명령이 다른 프로세스의 환경을 읽을 수 있으니, 그곳에서는 믿을 수 있는 에이전트에게만 키를 주세요.",
+          "add": "키 추가",
+          "remove": "{{name}} 제거",
+          "vaultOff": "Vault 키를 주려면 에이전트 도구에서 Vault 보기를 켜세요.",
+          "none": "아직 {{name}}와(과) 공유된 Vault 키가 없습니다."
         }
       }
     },
@@ -16293,6 +16312,8 @@
       "targetPaused": "그 컴퓨터는 일시 중지됐어요. 다른 컴퓨터를 고르세요.",
       "pausePast": "앞으로의 시간을 고르세요.",
       "notOwner": "이 컴퓨터를 연결한 사람만 도구를 켤 수 있습니다. 그분께 요청하세요.",
+      "ownMcpUnknown": "그 MCP 서버는 더 이상 컴퓨터에 없습니다. 페이지를 새로고침해 지금 있는 서버를 확인하세요.",
+      "ownMcpVaultKey": "그 Vault 키는 더 이상 이 에이전트와 공유되지 않습니다. 설정의 Vault에서 공유한 뒤 다시 고르세요.",
       "askSelf": "내 컴퓨터입니다. 버튼으로 켜세요.",
       "adminAskSelf": "여기서 직접 할 수 있어요.",
       "proxyInvalid": "socks5://user:password@host:1080 이나 http://host:3128 같은 프록시 주소를 사용하세요.",
