@@ -120,6 +120,10 @@ function Docked({ section, children }: { section: DockPlace; children: ReactNode
     openSectionSheet(to, base);
   };
   const waiting = counts.waiting > 0 ? t("mobile.mission.waitingYou", { count: counts.waiting }) : undefined;
+  // The button's name with that count, said as the tab bar says a tab's badge ("Inbox, 3"): the localized label with
+  // its count, whose separator is each language's.
+  const goTo = t("mobile.dock.goTo");
+  const placesLabel = counts.waiting > 0 ? t("mobile.tabs.withCount", { label: goTo, count: counts.waiting }) : goTo;
   const glyph = (of: MenuSection) => (of === "agents" ? { image: agent } : { icon: SF[of] });
 
   // The field's handlers keep one identity: expo-router registers the search bar's options anew whenever one changes.
@@ -181,7 +185,7 @@ function Docked({ section, children }: { section: DockPlace; children: ReactNode
           icon={PLACES_SYMBOL}
           // What waits on you is said with it: the bottom toolbar's menu has no badge (expo-router 58 builds its item
           // with none), and Inbox's row says it too.
-          accessibilityLabel={waiting ? `${t("mobile.dock.goTo")}, ${waiting}` : t("mobile.dock.goTo")}
+          accessibilityLabel={placesLabel}
         >
           {MENU_SECTIONS.map((to) => (
             <Stack.Toolbar.MenuAction

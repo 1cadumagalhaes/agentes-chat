@@ -129,9 +129,26 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
     expect(bar).toContain(
       'const waiting = counts.waiting > 0 ? t("mobile.mission.waitingYou", { count: counts.waiting }) : undefined;',
     );
-    expect(bar).toMatch(
-      /accessibilityLabel=\{waiting \? `\$\{t\("mobile\.dock\.goTo"\)\}, \$\{waiting\}` : t\("mobile\.dock\.goTo"\)\}/,
+    // Its name with the count, said as the tab bar said the same count on Inbox ("Inbox, 3"): the localized label
+    // with its count, never two translations joined by a comma of ours.
+    expect(bar).toContain('const goTo = t("mobile.dock.goTo");');
+    expect(bar).toContain(
+      'const placesLabel = counts.waiting > 0 ? t("mobile.tabs.withCount", { label: goTo, count: counts.waiting }) : goTo;',
     );
+    expect(bar).toContain("accessibilityLabel={placesLabel}");
+    expect(bar).not.toMatch(/\}, \$\{/);
+    expect(read("src/features/tabs/SystemTabBar.tsx")).toContain(
+      'accessibilityLabel={badge ? t("mobile.tabs.withCount", { label, count }) : label}',
+    );
+    // The separator is each language's.
+    expect([featureKeysEn.tabs.withCount, featureKeysPtBR.tabs.withCount]).toEqual([
+      "{{label}}, {{count}}",
+      "{{label}}, {{count}}",
+    ]);
+    const locale = (code: string) =>
+      (JSON.parse(read(`src/features/i18n/locales/${code}.json`)) as { tabs: { withCount: string } }).tabs.withCount;
+    expect(locale("ja")).toBe("{{label}}、{{count}}");
+    expect(locale("zh-Hans")).toBe("{{label}}，{{count}}");
     // Nothing of the section in view: no stored section, no checkmark, no section glyph on the button.
     for (const gone of ["dockSection", "sectionOf", "isOn=", "shown", "STORED"]) expect(bar).not.toContain(gone);
     expect(read("src/lib/storage.ts")).not.toContain("dock-section");
