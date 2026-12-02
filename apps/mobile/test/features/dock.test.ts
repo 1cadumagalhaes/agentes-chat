@@ -71,11 +71,14 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
     for (const own of ["GestureDetector", "withSpring", "<Glass", "haptics"]) expect(bar).not.toContain(own);
   });
 
-  test("the search answers in the root's own list: the root's content steps aside, its foot and pull too, and comes back", () => {
+  test("the search answers in the root's own list: the root's content and its foot step aside, a pull is the search's", () => {
     const bar = read("src/features/dock/SectionBar.tsx");
     expect(bar).toMatch(
-      /const slot = useMemo\(\s*\(\) => \(\{ active: model\.active \|\| section === "search", body, bar: searchBar \}\),/,
+      /const slot = useMemo\(\s*\(\) => \(\{ active: model\.active \|\| section === "search", body, bar: searchBar, pull \}\),/,
     );
+    // A pull while it is in view asks for the search's results again, as the search tab's own page does.
+    expect(bar).toContain("const pull = useSearchPull(model);");
+    expect(read("src/ui/searchSlot.ts")).toContain("pull: PullRefresh;");
     expect(bar).toContain("<SearchSlot.Provider value={slot}>");
     expect(bar).toContain("const onCancelButtonPress = useLatest(() => model.cancel());");
     // Closed by the system with nothing typed, the search is over; with words, the results stay.
@@ -89,10 +92,12 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
     // The search's content is never swapped in for the root's: both are in the list, the root's kept (`SearchSwap`).
     expect(shell).not.toContain("children: slot.body");
     expect(shell.match(/<SearchSwap active=\{searching\} body=\{slot\.body\}/g)).toHaveLength(2);
-    // Its pull and what it draws past the list's end step aside while the search's content is in view.
-    expect(shell).toContain(
-      "const props: ScreenProps = slot?.active ? { ...base, slot, pull: undefined, pastEnd: undefined } : { ...base, slot };",
+    // What it draws past the list's end steps aside while the search's content is in view; its pull is the search's,
+    // and the list keeps its refresh control (never `pull: undefined`: on iOS that remounted the root's content).
+    expect(shell).toMatch(
+      /const props: ScreenProps = slot\?\.active\s*\?\s*\{ \.\.\.base, slot, pull: pullWhileSearching\(base\.pull, slot\.pull\), pastEnd: undefined \}\s*:\s*\{ \.\.\.base, slot \};/,
     );
+    expect(shell).not.toContain("pull: undefined");
     // Under the system's large title, it folds away for the search's content.
     expect(shell).toContain("const collapsed = folded || searching;");
     expect(shell.match(/\{searching \? null : foot\?\.node\}/g)).toHaveLength(2);

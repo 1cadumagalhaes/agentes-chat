@@ -19,6 +19,7 @@ import { PULL_TINT, PullOrbit } from "./PullOrbit";
 import { ReadableColumn, usePane, usePaneHeader } from "./pane";
 import { SCREEN_X } from "./rhythm";
 import { SearchSwap } from "./SearchSwap";
+import { pullWhileSearching } from "./search-swap";
 import { SearchSlot, type SearchSlotBar, type SearchSlotValue } from "./searchSlot";
 import { os, Text } from "./Text";
 import { useTheme } from "./theme";
@@ -65,7 +66,8 @@ export interface LargeTitleScreenProps {
   children?: ReactNode;
   /**
    * Pull to refresh. Under the system's large title, the system's wheel (as on the pushed screens); where the title is
-   * drawn, the pixel orbit in the gap a pull-down opens, the wheel hidden on iOS (`PullOrbit`).
+   * drawn, the pixel orbit in the gap a pull-down opens, the wheel hidden on iOS (`PullOrbit`). While a search at the
+   * root's foot shows its content in the list, a pull asks for the search's results instead (`SearchSlot`).
    */
   pull?: PullRefresh;
   /** Room under the content (default 24; the system already keeps content clear of the tab bar). */
@@ -108,8 +110,11 @@ export function LargeTitleScreen(own: LargeTitleScreenProps) {
   // A search on at a tab root's foot (`SearchSlot`) answers here, in the root's own list (`SearchSwap`).
   const slot = useContext(SearchSlot);
   const base = pane ? { ...own, drawnTitle: true } : own;
-  // While the search's content is in view, the root's pull and what it draws past the list's end step aside.
-  const props: ScreenProps = slot?.active ? { ...base, slot, pull: undefined, pastEnd: undefined } : { ...base, slot };
+  // While the search's content is in view, a pull asks for the search's again and what the root draws past the list's
+  // end steps aside. The list keeps its refresh control (`pullWhileSearching`): one taken away remounts its content.
+  const props: ScreenProps = slot?.active
+    ? { ...base, slot, pull: pullWhileSearching(base.pull, slot.pull), pastEnd: undefined }
+    : { ...base, slot };
   return IOS && !props.drawnTitle ? <SystemTitleScreen {...props} /> : <DrawnTitleScreen {...props} />;
 }
 

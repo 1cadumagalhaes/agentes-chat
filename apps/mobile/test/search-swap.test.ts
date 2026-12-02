@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { durations } from "@agenteschat/tokens";
-import { rootOpacity, SEARCH_RISE, searchIn, searchLift, searchOut } from "../src/ui/search-swap";
+import { pullWhileSearching, rootOpacity, SEARCH_RISE, searchIn, searchLift, searchOut } from "../src/ui/search-swap";
 
 const APP = join(import.meta.dir, "..");
 const read = (path: string) => readFileSync(join(APP, path), "utf8");
@@ -95,6 +95,32 @@ describe("the search at a tab root's foot crossfades with the root's content, in
     expect(read("src/ui/LargeTitleScreen.tsx")).not.toContain("children: slot.body");
   });
 
+  test("the list keeps its refresh control while the search is on, so neither content is remounted as it comes or goes", () => {
+    // React Native's ScrollView on iOS renders `{refreshControl}{contentContainer}`, or `{contentContainer}` alone with
+    // no refresh control: React matches the unkeyed content by its place, so it keeps its identity (the root's list,
+    // where it was scrolled, the swap itself) only while the refresh control's presence holds.
+    const children = (control: unknown) => (control === undefined ? ["content"] : ["refresh control", "content"]);
+    const own = { refreshing: false, onRefresh: () => {} };
+    const search = { refreshing: true, onRefresh: () => {} };
+    for (const root of [own, undefined]) expect(children(pullWhileSearching(root, search))).toEqual(children(root));
+    // A pull while the search's content is in view asks for the search's results; a root with no pull gets none.
+    expect(pullWhileSearching(own, search)).toBe(search);
+    expect(pullWhileSearching(undefined, search)).toBeUndefined();
+    const shell = read("src/ui/LargeTitleScreen.tsx");
+    expect(shell).toContain("pull: pullWhileSearching(base.pull, slot.pull)");
+    expect(shell).not.toContain("pull: undefined");
+    expect(shell).not.toMatch(/const pull\b/);
+    // Each screen's refresh control hangs on its pull alone, never on the search.
+    const controls = [...shell.matchAll(/refreshControl=\{([\s\S]*?) : undefined\s*\}/g)].map((m) =>
+      (m[1] ?? "").trim(),
+    );
+    expect(controls).toHaveLength(2);
+    for (const control of controls) {
+      expect(control.startsWith("pull ?")).toBe(true);
+      expect(control).not.toMatch(/searching|slot|active/);
+    }
+  });
+
   test("both root screens hold the two contents in the list the bar follows; only the iPhone's toolbar hands a slot", () => {
     const shell = read("src/ui/LargeTitleScreen.tsx");
     const system = shell.slice(
@@ -145,6 +171,16 @@ describe("the search at a tab root's foot crossfades with the root's content, in
     expect(screens).toContain(
       'return stage.v === "toolbar" ? <SectionRoot section={section}>{screen}</SectionRoot> : screen;',
     );
-    expect(screens).toContain("<LargeTitleScreen");
+    // Its lists are built as the app's roots' are, so a swap that remounted the root's content in the app would do so
+    // in the pictures too: each has a pull (the refresh control beside the content), and the lead is Conversas, with
+    // its sky behind the bar and the place under its title.
+    expect(screens).toContain("const pull = usePullRefresh(NOTHING_TO_READ);");
+    expect(screens).toMatch(/<LargeTitleScreen\s+title=\{title\}\s+pull=\{pull\}/);
+    expect(screens).toContain("backdrop: <GreetingSky />,");
+    expect(screens).toContain("below: <Greeting />,");
+    const chats = read("src/features/chats/ChatsScreen.tsx");
+    expect(chats).toContain("backdrop={empty || failed ? undefined : <GreetingSky />}");
+    expect(chats).toContain("below={empty || failed ? undefined : <Greeting after={ask} />}");
+    expect(chats).toContain("pull={pull}");
   });
 });

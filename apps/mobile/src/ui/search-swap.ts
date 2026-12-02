@@ -2,7 +2,8 @@
  * A search at a tab root's foot answers in the root's own scroll view (`SearchSlot`, `SearchSwap`), the one the bar
  * follows: its content takes the list's place while the root's is set aside, still mounted, until the search ends.
  * Where the list goes at each swap, and how far the content leaving is shifted so it stays where it was on the screen
- * as it fades. Pure, so the tests read the rule; worklets, as the swap runs on the UI thread.
+ * as it fades (worklets, as the swap runs on the UI thread); and the list's pull meanwhile, which keeps both mounted.
+ * Pure, so the tests read the rules.
  */
 
 /** How far the search's content rises as it comes in, and sinks as it leaves, in points: a few at most. */
@@ -41,4 +42,14 @@ export function rootOpacity(k: number): number {
 export function searchLift(k: number, rise: number): number {
   "worklet";
   return (1 - k) * rise;
+}
+
+/**
+ * The root's pull while the search's content is in its list: the search's (a pull asks for its results again), and
+ * only where the root has a pull of its own. Whether the list has a refresh control never changes with the search: on
+ * iOS React Native's scroll view holds it as a child before the content, so one that came and went with the search
+ * would remount the root's content (its list and where it was scrolled, and the swap itself, which would never run).
+ */
+export function pullWhileSearching<Pull>(own: Pull | undefined, search: Pull): Pull | undefined {
+  return own === undefined ? undefined : search;
 }

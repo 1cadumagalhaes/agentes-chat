@@ -1,12 +1,13 @@
 import { createContext, type ReactNode } from "react";
 import type { HeaderAction } from "./headerActions";
+import type { PullRefresh } from "./LargeTitleScreen";
 
 /**
  * A search that answers in a tab root's own list (the iPhone's toolbar field, `features/dock/SectionBar`): while it is
  * on, `LargeTitleScreen` shows `body` in the root's own scroll view, the one the bar follows (its scroll edge, the tap on
  * the status bar), crossfading with the root's content (its art and large title with it), which stays mounted and
- * scrolled where it was for when the search ends (`SearchSwap`); the root's foot and pull step aside. No slot, or an
- * inactive one: the root as it is.
+ * scrolled where it was for when the search ends (`SearchSwap`); the root's foot steps aside, and a pull asks for the
+ * search's results instead of the root's. No slot, or an inactive one: the root as it is.
  */
 export interface SearchSlotValue {
   /** The search's content is in view, in place of the root's. */
@@ -14,6 +15,11 @@ export interface SearchSlotValue {
   body: ReactNode;
   /** While the search is on, the bar is its own (`SearchSlotBar`); null: the root's. */
   bar: SearchSlotBar | null;
+  /**
+   * A pull while the search's content is in view: the conversations and every search asked for again, as on the search
+   * tab's own page (`useSearchPull`). It stands in for the root's own pull, never adds one (`pullWhileSearching`).
+   */
+  pull: PullRefresh;
 }
 
 /**

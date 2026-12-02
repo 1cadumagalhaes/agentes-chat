@@ -142,8 +142,10 @@ before iOS 26, and the system's tab bar on a wide window (an iPad, an unfolded i
   searches, the filters in words and the results (`ui/SearchSwap`: on the UI thread, rising a few points; only a fade
   with Reduce Motion). The top bar stays (UISearchController would hide it) and is the search's own: its title, folded,
   and one close at its leading side, which ends the search as the X beside the field does. The root's content stays
-  mounted and goes back to where it was scrolled when the search ends. The search tab stays for the other layouts and
-  for links to it.
+  mounted and goes back to where it was scrolled when the search ends. The list keeps its refresh control meanwhile,
+  a pull asking for the search's results as on the search tab's page: on iOS React Native's scroll view holds the
+  control as a child before the content, so one that came and went with the search would remount the root's content.
+  The search tab stays for the other layouts and for links to it.
 - **The work line.** A capsule of the system's glass over the toolbar (`AlongOverToolbar`); the lists keep its room.
 - **Replaced.** The bar drawn by the app (a glass button that opened into a strip of the sections, with its own
   gesture and spring) is gone: its strip was laid out by the app and broke on the phone.

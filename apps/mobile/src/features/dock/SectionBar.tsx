@@ -13,7 +13,7 @@ import { rasterize } from "@/ui/tabIcons";
 import { useTheme } from "@/ui/theme";
 import { CONNECTORS_SHEET } from "../connectors/nav";
 import { stage } from "../preview/stage";
-import { type SearchWords, useSearchModel } from "../search/model";
+import { type SearchWords, useSearchModel, useSearchPull } from "../search/model";
 import { SearchBody } from "../search/SearchBody";
 import { useLatest } from "../shared/parts";
 import { useDocked } from "./here";
@@ -156,6 +156,8 @@ function Docked({ section, children }: { section: DockPlace; children: ReactNode
   const onCancelButtonPress = useLatest(() => model.cancel());
   // The search's own page always shows it; a root, while it is on.
   const body = useMemo(() => <SearchBody model={model} />, [model]);
+  // While it is in view a pull asks for its results again, in place of the root's (the list keeps its refresh control).
+  const pull = useSearchPull(model);
   // While the search is on, the top bar is the search's (`LargeTitleScreen`): the tab's own name as its title and one
   // close at its leading side, where iOS puts a mode's close, none of the root's items. Kept as long as the search is
   // on, so the bar is set once as it comes and once as it goes, never while typing.
@@ -167,8 +169,8 @@ function Docked({ section, children }: { section: DockPlace; children: ReactNode
     [model.active, searchTitle, closeLabel, end],
   );
   const slot = useMemo(
-    () => ({ active: model.active || section === "search", body, bar: searchBar }),
-    [model.active, section, body, searchBar],
+    () => ({ active: model.active || section === "search", body, bar: searchBar, pull }),
+    [model.active, section, body, searchBar, pull],
   );
   return (
     <SearchSlot.Provider value={slot}>
