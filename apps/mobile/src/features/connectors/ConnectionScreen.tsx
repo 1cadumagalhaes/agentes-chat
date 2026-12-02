@@ -392,9 +392,8 @@ export function RenameConnectionScreen({ id }: { id: string }) {
     rename.mutate(
       { id: item.id, label: wanted },
       {
-        onSuccess: (saved) => {
+        onSuccess: () => {
           successHaptic();
-          toast({ title: t("connectors.renamed", { name: saved.label }) });
           leave();
           goBack();
         },

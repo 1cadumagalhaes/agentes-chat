@@ -1204,7 +1204,6 @@ export function RenameMachineScreen({ machineId }: { machineId: string }) {
       {
         onSuccess: () => {
           successHaptic();
-          toast({ title: t("machines.renamed", { name: clean }), icon: "check" });
           leave();
           goBack();
         },

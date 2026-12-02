@@ -495,7 +495,6 @@ export function DeviceRenameDialog({ target, onClose }: { target: Target | null;
         if (!target) return;
         if (target.kind === "phone") await phone.mutateAsync({ id: target.device.id, name });
         else await computer.mutateAsync({ id: target.device.id, name });
-        toast.show(t("devices.renamed", { name }));
       }}
     />
   );

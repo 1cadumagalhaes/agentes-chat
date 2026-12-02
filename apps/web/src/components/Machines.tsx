@@ -267,10 +267,7 @@ function RenameDialog({ machine, onClose }: { machine: Machine | null; onClose: 
           action.mutate(
             { machineId: machine.id, action: "rename", name: clean },
             {
-              onSuccess: () => {
-                toast.show(t("machines.renamed", { name: clean }));
-                onClose();
-              },
+              onSuccess: onClose,
               onError: (err) => setError(errorText(t, err)),
             },
           );

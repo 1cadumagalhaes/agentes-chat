@@ -900,10 +900,7 @@ function RenameDialog({ item, onClose }: { item: ConnectedItem | null; onClose: 
     rename.mutate(
       { id: item.id, label: wanted },
       {
-        onSuccess: (saved) => {
-          toast.show(t("connectors.renamed", { name: saved.label }));
-          onClose();
-        },
+        onSuccess: onClose,
         onError: (failed) => setError(errorText(t, failed, i18n.language)),
       },
     );
