@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { Icon, Text } from "@/ui";
 import { AgentFace, Face } from "./Face";
 import { useColors } from "./hooks";
@@ -57,7 +57,9 @@ export const GroupFace = memo(function GroupFace({
   tile?: string | undefined;
 }) {
   const c = useColors();
-  const fill = tile ?? c.sunken;
+  // On Android the bar, sheets and lists all sit on surfaces as light as the sunken tone: the tonal fill is a step
+  // off any of them.
+  const fill = tile ?? (Platform.OS === "android" ? c.tonal : c.sunken);
   const members = [
     ...agentIds.map((id) => ({ type: "agent" as const, id })),
     ...personIds.map((id) => ({ type: "person" as const, id })),

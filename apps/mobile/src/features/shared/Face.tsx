@@ -11,6 +11,8 @@ import { OrbitFace } from "@/agent/OrbitFace";
 import { type AgentMode, agentLayout, framedByDefault } from "@/agent/poses";
 import { AgentAvatar, type BadgePresence, PersonAvatar, WithPresence } from "@/ui";
 import { router } from "@/ui/navigation";
+import { os } from "@/ui/Text";
+import { weightOn, weights } from "@/ui/type-scale";
 import { useRowDirectory } from "../chat/row-data";
 import { useAgentPresence, usePersonPresence } from "../status/hooks";
 import { agentLook } from "./logic";
@@ -342,6 +344,7 @@ export function withAgentFaces(
 const NARROW = "\u202F";
 
 const whoStyles = StyleSheet.create({
-  who: { fontWeight: "600" },
+  // Semibold on iOS; Material 3's medium (500) on Android, as the kit's text maps it.
+  who: { fontWeight: weightOn(os, weights.semibold) },
   pressed: { opacity: 0.6 },
 });

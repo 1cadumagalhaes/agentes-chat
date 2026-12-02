@@ -204,7 +204,18 @@ function ReorderRow({
       boxShadow: held ? shadows.e2 : "none",
       // Android: the corners of the place the row shows in, the held one's where it would land, one it passed a
       // place up or down (`shiftOf` by a row's single step); with no drag, its own.
-      ...(ANDROID ? cornersAt(held ? to : index + shiftOf(index, from, to, 1), last) : null),
+      // Android: the corners of the place the row shows in, a row it passed taking its new one; the held row is
+      // Material 3's dragged item, round on all four corners wherever it is (16).
+      ...(ANDROID
+        ? held
+          ? {
+              borderTopLeftRadius: SEGMENT.outer,
+              borderTopRightRadius: SEGMENT.outer,
+              borderBottomLeftRadius: SEGMENT.outer,
+              borderBottomRightRadius: SEGMENT.outer,
+            }
+          : cornersAt(index + shiftOf(index, from, to, 1), last)
+        : null),
     };
   });
   return (

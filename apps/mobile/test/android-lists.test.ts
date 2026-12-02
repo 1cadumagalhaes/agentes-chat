@@ -278,9 +278,11 @@ describe("Android's other lists and cards", () => {
     const corners = body(reorder, "function cornersAt(", "\n}\n");
     expect(corners).toContain("const top = slot === 0 ? SEGMENT.outer : SEGMENT.inner;");
     expect(corners).toContain("const bottom = slot === last ? SEGMENT.outer : SEGMENT.inner;");
-    expect(reorder).toContain(
-      "...(ANDROID ? cornersAt(held ? to : index + shiftOf(index, from, to, 1), last) : null),",
-    );
+    // A row it passed takes its new place's corners; the held row is Material 3's dragged item, round all around.
+    expect(reorder).toContain(": cornersAt(index + shiftOf(index, from, to, 1), last)");
+    const heldCorners = body(reorder, "...(ANDROID", ": cornersAt(");
+    expect(heldCorners).toContain("? held");
+    expect(heldCorners.match(/: SEGMENT\.outer,/g)).toHaveLength(4);
     expect(reorder).toContain("last={items.length - 1}");
     // Mid-drag the held row shows where it would land and each row it passed a place up or down: every place once.
     const slots = (count: number, from: number, to: number) =>

@@ -506,7 +506,7 @@ function AskChange({ widget: w, name }: { widget: WidgetDetail; name: string }) 
           </Locked>
         )}
       </View>
-      {ANDROID ? <ToastAnchorInView height={height} ridesKeyboard /> : null}
+      {ANDROID ? <ToastAnchorInView height={height} ridesKeyboard keyboardLift={insets.bottom} /> : null}
     </KeyboardStickyView>
   );
 }

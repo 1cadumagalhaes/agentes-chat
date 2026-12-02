@@ -223,7 +223,10 @@ describe("docked bars are Material 3's bottom bar on Android", () => {
         "features/approvals/ApprovalSheet.tsx",
         '{Platform.OS === "android" ? <ToastAnchorInView height={dockHeight - 24} /> : null}',
       ],
-      ["features/me/parts.tsx", "{ANDROID ? <ToastAnchorInView height={footerHeight} ridesKeyboard /> : null}"],
+      [
+        "features/me/parts.tsx",
+        "{ANDROID ? <ToastAnchorInView height={footerHeight} ridesKeyboard keyboardLift={behind} /> : null}",
+      ],
       [
         "features/chat/ConsultationScreen.tsx",
         '{Platform.OS === "android" ? <ToastAnchorInView height={footHeight} /> : null}',
@@ -231,7 +234,7 @@ describe("docked bars are Material 3's bottom bar on Android", () => {
       ["features/agents/AgentProfileScreen.tsx", "{ANDROID ? <ToastAnchorInView height={height} /> : null}"],
       [
         "features/dashboards/WidgetScreen.tsx",
-        "{ANDROID ? <ToastAnchorInView height={height} ridesKeyboard /> : null}",
+        "{ANDROID ? <ToastAnchorInView height={height} ridesKeyboard keyboardLift={insets.bottom} /> : null}",
       ],
       // The conversation's composer box, rising with the keyboard by its dock's own `lift`.
       [

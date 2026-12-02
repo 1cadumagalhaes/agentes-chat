@@ -55,7 +55,7 @@ import { Image } from "expo-image";
 import { useNavigation } from "expo-router";
 import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, StyleSheet, TextInput, type TextInputInstance, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, TextInput, type TextInputInstance, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withSequence, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -372,7 +372,7 @@ function StepPage({
   return (
     <View style={[styles.fill, { backgroundColor: c.grouped }]}>
       <PushedHeader title={t("newAgent.title")} subtitle={subtitle} solid={false} grouped />
-      <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+      <KeyboardAvoidingView behavior="padding" automaticOffset={Platform.OS === "android"} style={styles.fill}>
         <ScrollView
           contentInsetAdjustmentBehavior="automatic"
           keyboardShouldPersistTaps="handled"

@@ -523,14 +523,17 @@ function MaterialPaneBar({ state, top }: { state: PaneBarState; top: number }) {
               <PaneButtons buttons={state.actions} lead={state.lead} />
             ) : null}
             {state.word ? (
-              <Button
-                size="bar"
-                variant="primary"
-                label={state.word.label}
-                disabled={state.word.disabled}
-                loading={state.word.busy}
-                onPress={state.word.onPress}
-              />
+              // Its own box, as the native bar's word: the button sits centred on the row, not at its top.
+              <View>
+                <Button
+                  size="bar"
+                  variant="primary"
+                  label={state.word.label}
+                  disabled={state.word.disabled}
+                  loading={state.word.busy}
+                  onPress={state.word.onPress}
+                />
+              </View>
             ) : null}
           </View>
         ) : null}

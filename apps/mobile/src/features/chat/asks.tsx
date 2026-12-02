@@ -56,6 +56,8 @@ import {
 } from "@/ui";
 import { rippleOf } from "@/ui/ripple";
 import { SparkCheck } from "@/ui/SparkCheck";
+import { os } from "@/ui/Text";
+import { weightOn, weights } from "@/ui/type-scale";
 import { approvalTitleText } from "../approvals/parts";
 import { useBubbleHead, useBubblePart } from "../shared/bubble-part";
 import { AgentFace } from "../shared/Face";
@@ -1140,7 +1142,8 @@ const styles = StyleSheet.create({
   // Across the top, at half strength, under the kind line (as `WaitingCard`).
   sky: { position: "absolute", top: 0, left: 0, right: 0, height: 56, opacity: 0.5 },
   head: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 18 },
-  semibold: { fontWeight: "600" },
+  // Semibold on iOS; Material 3's medium (500) on Android, as the working line's names.
+  semibold: { fontWeight: weightOn(os, weights.semibold) },
   grow: { flex: 1, minWidth: 0 },
   shrink: { flexShrink: 1 },
   // Who it waits for never takes the kind's room: at most half the line (long words left the kind none).

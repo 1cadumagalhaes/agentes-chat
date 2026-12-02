@@ -94,7 +94,7 @@ export function Page({
             {footer}
           </View>
           {/* Android: the snackbar keeps over the footer while the page is in view, and rides the keyboard with it. */}
-          {ANDROID ? <ToastAnchorInView height={footerHeight} ridesKeyboard /> : null}
+          {ANDROID ? <ToastAnchorInView height={footerHeight} ridesKeyboard keyboardLift={behind} /> : null}
         </KeyboardStickyView>
       ) : (
         // Android lays the page out under a clear navigation bar: rows scrolling under three-button navigation get the
