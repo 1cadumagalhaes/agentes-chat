@@ -7,6 +7,7 @@ import {
   getThread,
   listRecents,
   listThreads,
+  markAllThreadsRead,
   markThreadRead,
   moveContextIntoThread,
   RECENTS_MAX,
@@ -334,6 +335,23 @@ export function threadRoutes(deps: AppDeps) {
     async (c) => {
       const { orgId } = c.req.valid("param");
       return c.json({ count: await countUnreadThreads(db, c.get("user").id, orgId) }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/unread-threads/read",
+      tags,
+      security,
+      summary: 'Mark every thread you follow read up to now ("Marcar tudo como lido")',
+      description: "The threads the unread-threads count counts. Your devices hear `thread.read` for each one.",
+      request: { params: OrgParams, body: body(z.object({})) },
+      responses: { 200: json(z.object({ count: z.number().int() })), ...errors },
+    }),
+    async (c) => {
+      const { orgId } = c.req.valid("param");
+      return c.json({ count: await markAllThreadsRead(threads(), c.get("user").id, orgId) }, 200);
     },
   );
 

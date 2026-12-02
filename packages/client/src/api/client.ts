@@ -2349,6 +2349,8 @@ export interface ApiClient {
     markThreadRead(orgId: string, threadId: string): Promise<void>;
     /** How many threads I follow have a reply I haven't read (at most 100). */
     unreadThreads(orgId: string): Promise<number>;
+    /** "Marcar tudo como lido" on Threads: every thread that count counts, read now; how many it read. */
+    markAllThreadsRead?(orgId: string): Promise<number>;
     /** The tasks whose conversation has a reply I haven't read, with the ones that mention me (ADR 0145). */
     unreadTasks?(orgId: string): Promise<UnreadTask[]>;
     /** The live files whose conversation has a reply I haven't read, with the ones that mention me (ADR 0199). */

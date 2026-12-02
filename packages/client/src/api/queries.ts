@@ -8242,9 +8242,11 @@ function threadPatch(qc: QueryClient, change: ThreadMutation): ((t: ThreadInfo) 
   }
   const now = new Date().toISOString();
   const me = meUser(qc)?.id ?? null;
-  if (change.action === "close") return (t) => ({ ...t, state: "closed", closedAt: now, closedBy: me });
+  // Closing or archiving reads it for whoever does it (the server's `thread.read` refreshes the other counts).
+  if (change.action === "close") return (t) => ({ ...t, state: "closed", closedAt: now, closedBy: me, unread: 0 });
   if (change.action === "reopen") return (t) => ({ ...t, state: "open", closedAt: null, closedBy: null });
-  if (change.action === "archive") return (t) => ({ ...t, state: "archived", archivedAt: now, archivedBy: me });
+  if (change.action === "archive")
+    return (t) => ({ ...t, state: "archived", archivedAt: now, archivedBy: me, unread: 0 });
   return null;
 }
 
@@ -9137,6 +9139,27 @@ export function useMarkThreadRead(orgId: string) {
     // A client without reads (a test's fake) has nothing to mark.
     mutationFn: async (threadId: string) => api.reads?.markThreadRead(orgId, threadId),
     onMutate: (threadId) => clearThreadUnread(qc, orgId, threadId),
+    onSettled: () => refreshThreadUnread(qc, orgId),
+  });
+}
+
+/**
+ * "Marcar tudo como lido" on Threads: every row's unread and the Threads mark clear at once, then everything that
+ * counts a thread's replies reads again. A failure says why (the app's error toast) and the reads bring the counts back.
+ */
+export function useMarkAllThreadsRead(orgId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => part(api, "reads").markAllThreadsRead?.(orgId) ?? 0,
+    onMutate: () => {
+      qc.setQueryData<number>(keys.unreadThreads(orgId), (n) => (n === undefined ? n : 0));
+      qc.setQueriesData<InfiniteData<ThreadPage>>({ queryKey: [...keys.threads(orgId), "list"] }, (data) =>
+        data
+          ? { ...data, pages: data.pages.map((p) => ({ ...p, threads: p.threads.map((t) => ({ ...t, unread: 0 })) })) }
+          : data,
+      );
+    },
     onSettled: () => refreshThreadUnread(qc, orgId),
   });
 }

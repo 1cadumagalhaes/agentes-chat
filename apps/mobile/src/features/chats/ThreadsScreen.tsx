@@ -1,15 +1,17 @@
+import { useMarkAllThreadsRead } from "@agenteschat/client";
+import { errorText } from "@agenteschat/client/lib/errors";
 import { useTranslation } from "react-i18next";
 import { RefreshControl } from "react-native";
 import { STORED } from "@/lib/storage";
-import { Button, SkeletonList } from "@/ui";
+import { Button, SkeletonList, useToast } from "@/ui";
 import { router } from "@/ui/navigation";
 import { LoadFailed } from "../shared/FirstUse";
-import { usePullRefresh } from "../shared/hooks";
+import { useOrgId, usePullRefresh } from "../shared/hooks";
 import { PushedLargeTitle } from "../shared/PushedLargeTitle";
 import { TeamSkyEmpty } from "../shared/TeamSkyEmpty";
 import { ConversationItem } from "./ConversationRowView";
 import { CollapsibleSection, useCollapsedSections } from "./HomeSection";
-import { THREAD_SECTIONS, threadRows, threadSections } from "./logic";
+import { THREAD_SECTIONS, threadRows, threadSections, unreadThreadCount } from "./logic";
 import { useConversationRows, useRowFacts } from "./useRows";
 
 /** Rows whose agent moves (a long list stays light). */
@@ -23,10 +25,13 @@ const LIVE_ROWS = 8;
  * and its state as words (amber for what waits on you, the orbit for who works); what is closed sits at the end of its
  * section. What waits on you is in Caixa, not repeated here. Loading: rows of its own shape. Empty: the sky with the
  * team, and the way to the conversations. One pane on every screen: a row pushes its thread or mission, on a large
- * screen too (ADR 0212), where the list keeps to the readable column.
+ * screen too (ADR 0212), where the list keeps to the readable column. With replies unread, the bar's "Marcar tudo como
+ * lido" reads every thread the count counts.
  */
 export function ThreadsScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const toast = useToast();
+  const markAllRead = useMarkAllThreadsRead(useOrgId());
   // Rows kept while nothing in them changes, their words worked out once here: a row redraws only when its own did.
   const list = useConversationRows();
   const factsOf = useRowFacts();
@@ -38,6 +43,22 @@ export function ThreadsScreen() {
   return (
     <PushedLargeTitle
       title={t("mobile.threads.title")}
+      {...(unreadThreadCount(list.rows) > 0 || markAllRead.isPending
+        ? {
+            actions: [
+              {
+                icon: "checks" as const,
+                sf: "checkmark.circle" as const,
+                label: t("unreads.markAll"),
+                disabled: markAllRead.isPending,
+                onPress: () =>
+                  markAllRead.mutate(undefined, {
+                    onError: (error) => toast({ title: errorText(t, error, i18n.language), icon: "x" }),
+                  }),
+              },
+            ],
+          }
+        : {})}
       refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />}
     >
       {list.loading ? (

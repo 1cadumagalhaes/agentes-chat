@@ -9,7 +9,7 @@ import { autonomyNoteFor, proposalCardOf } from "./brakes";
 import { readableChannelIds } from "./channels";
 import { codeSessionOfChannel } from "./code-sessions";
 import { confidentialThreadSql, isConfidential } from "./confidential";
-import { threadFollowChoices } from "./follows";
+import { followThread, threadFollowChoices } from "./follows";
 import { type Assignee, assigneesOfIssue } from "./issue-assignees";
 import { fileOfConversation } from "./live/conversation";
 import { type TaskEnd, taskEndLine } from "./machine-task-text";
@@ -434,6 +434,8 @@ export async function notifyQuestion(deps: NotificationDeps, q: QuestionRow) {
   const asked = q.requestedForUserId ?? (await requesterOfRun(deps, q.orgId, q.runId));
   const to = asked ? [asked] : await agentOwners(deps, q.agentId);
   if (to.length === 0) return;
+  // Asked in a thread: the people it waits on follow it, so it counts and shows on their Threads.
+  if (q.threadId) await followThread(deps.db, q.orgId, q.channelId, q.threadId, to);
   const [channel] = await deps.db
     .select({ kind: channels.kind, name: channels.name })
     .from(channels)
@@ -554,8 +556,9 @@ export async function notifyApproval(deps: NotificationDeps, approval: ApprovalR
           .limit(1)
       : Promise.resolve([]),
   ]);
-  // Where its card is (the main timeline has no thread).
+  // Where its card is (the main timeline has no thread). Its deciders follow that thread, as a question's people do.
   const threadId = cardThreads.get(approval.id) ?? null;
+  if (threadId) await followThread(deps.db, approval.orgId, approval.channelId, threadId, deciders);
   await notify(deps, {
     orgId: approval.orgId,
     userIds: deciders,
