@@ -133,6 +133,7 @@ export function AgentFace({
   bodyless,
   radius,
   orbit = false,
+  orbitSize,
 }: {
   agentId: string | null | undefined;
   size: number;
@@ -154,6 +155,8 @@ export function AgentFace({
   radius?: number | undefined;
   /** At work: the rings around it. */
   orbit?: boolean;
+  /** The side its rings are drawn for, when something round around it clips them (`OrbitFace`'s `rings`). */
+  orbitSize?: number | undefined;
 }) {
   const dir = useRowDirectory();
   const look = agentLook(agentId ? dir.anyAgent(agentId) : undefined);
@@ -170,6 +173,7 @@ export function AgentFace({
         ring={ring}
         moment={moment}
         orbit={orbit}
+        orbitSize={orbitSize}
       />
     );
   const face = (
@@ -186,7 +190,7 @@ export function AgentFace({
     />
   );
   return orbit ? (
-    <OrbitFace color={look.color} size={size}>
+    <OrbitFace color={look.color} size={size} rings={orbitSize}>
       {face}
     </OrbitFace>
   ) : (
@@ -204,6 +208,7 @@ function PresentAgentFace({
   ring,
   moment,
   orbit,
+  orbitSize,
 }: {
   agentId: string;
   look: AgentLookInput;
@@ -213,6 +218,7 @@ function PresentAgentFace({
   framed: boolean | undefined;
   ring: string | undefined;
   orbit: boolean;
+  orbitSize: number | undefined;
   moment: {
     gaze?: Gaze | undefined;
     expression?: Expression | undefined;
@@ -241,7 +247,7 @@ function PresentAgentFace({
   return (
     <Badged presence={presence} size={size} ring={ring} inset={agentBadgeInset(look, size, framed)}>
       {orbit ? (
-        <OrbitFace color={look.color} size={size}>
+        <OrbitFace color={look.color} size={size} rings={orbitSize}>
           {face}
         </OrbitFace>
       ) : (
