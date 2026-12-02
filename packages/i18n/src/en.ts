@@ -4568,6 +4568,11 @@ export const en = {
     },
     /** The quiet link on a waiting approval that opens its agent's three choices in place. */
     change: "Change when it asks",
+    /**
+     * On a request's screen (phone): the row that sets when its agent asks, the choice's title as its value ("Only what
+     * is risky"); a tap opens the three choices.
+     */
+    whenAsks: "When {{name}} asks for approval",
     /** The toast after a choice from that link. {{level}}: the choice's title. */
     now: "{{name}} now: {{level}}.",
     nowEveryAgent: "Every agent now: {{level}}.",

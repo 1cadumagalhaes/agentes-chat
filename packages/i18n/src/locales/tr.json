@@ -4116,6 +4116,7 @@
       "text": "Hiç sormaz, merge, deploy, ödemeler ve rutinler dahil."
     },
     "change": "Ne zaman soracağını değiştir",
+    "whenAsks": "{{name}} ne zaman onay ister",
     "now": "{{name}} artık: {{level}}.",
     "nowEveryAgent": "Tüm ajanlar artık: {{level}}.",
     "undo": "Geri al",

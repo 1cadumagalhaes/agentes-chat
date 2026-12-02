@@ -476,11 +476,14 @@ export interface AskAnswer {
  * one warning (`notice`), what will change edge to edge (`preview`), "See the whole request ›" (`see`, a screen of its
  * own), then the decision. No deadline: nothing counts down on an approval. Decided (`answer`), a card with a heading
  * folds to its top line, its title and one line of how it ended, who did it and when, in that state's color: no
- * hairline, no buttons (only what can still be done about it, under it).
+ * hairline, no buttons (only what can still be done about it, under it). An approval has no kind line (`headless`):
+ * its title says what it asks, so its top line holds only who asks, who else decides and when, and goes away when it
+ * would be empty (a DM, the compact look).
  *
  * A message that is only this request carries its one time on the card (`BubbleHeadContext`): while it waits, when it
  * was asked, at the end of its top line, where in bubbles the message's name leads; once it ends, when it ended, on
- * that line (`answer.time`), and the message's time leaves the card. Never both.
+ * that line (`answer.time`), and the message's time leaves the card. Never both. A card whose every request ended
+ * with a time of its own (`ended="dated"`: a card of several) drops the asked time the same way.
  *
  * Decided, any other card stays as it was, and under a hairline a check or an ×, how it ended, who did it and when stand
  * where the decision was. What changes on screen (answered, "Ver …" opened) fades in where it stands; the card's height
@@ -508,7 +511,10 @@ export function AskCard({
 }: {
   id: string;
   kind: AskKind;
-  /** No kind line over it: its words already say what happened (an applied invite card's "Convites enviados"). */
+  /**
+   * No kind line over it: its words already say what happened (an applied invite card's "Convites enviados") or what
+   * it asks (an approval's title). Its top line keeps who asks, who else decides and when, while it has any of them.
+   */
   headless?: boolean;
   /** Said after the kind on the top line ("sai da empresa" for a request that leaves the workspace). */
   kindNote?: string | undefined;
@@ -533,8 +539,11 @@ export function AskCard({
   foot?: ReactNode;
   /** Decided: said in place of `foot`; `body` is then what stays to read. */
   answer?: AskAnswer | null | undefined;
-  /** Decided with nothing to say at the foot (a card of several requests: each says how it ended). */
-  ended?: boolean;
+  /**
+   * Decided with nothing to say at the foot (a card of several requests: each says how it ended). `"dated"`: each says
+   * when too, so the time it was asked leaves the top line, as a card of one request's does once it ends.
+   */
+  ended?: boolean | "dated";
 }) {
   const ownTop = useCardTop(12);
   const { t } = useTranslation();
@@ -560,7 +569,7 @@ export function AskCard({
     if (well?.more?.onToggle) well.more.onToggle();
     else setOpen((o) => !o);
   };
-  const ended = over || Boolean(answer);
+  const ended = Boolean(over) || Boolean(answer);
   // Only a request still waiting tells the conversation where it is.
   useLayoutEffect(() => {
     const card = slot.current;
@@ -614,10 +623,10 @@ export function AskCard({
   // Decided, a card with a heading folds to its title and how it ended (`answer`).
   const folded = Boolean(heading && answer);
   // The message's name (in bubbles) and the time it was asked: the card's one time, until how it ended brings its own
-  // (`answer.time`). An ending with no time of its own (a card of several requests, each saying how it ended) keeps it,
-  // so a card always says when.
+  // (`answer.time`, or each request's on a card of several: `ended="dated"`). An ending with no time of its own keeps
+  // it, so a card always says when.
   const who = bubbleHead?.who ?? null;
-  const asked = bubbleHead && !(ended && answer?.time) ? bubbleHead.time : null;
+  const asked = bubbleHead && !(ended && (answer?.time || over === "dated")) ? bubbleHead.time : null;
   const waits = waitsFor && waitsFor !== "you" && !ended ? waitsFor : null;
   return (
     // A plain view the conversation measures (never flattened away), around the card.
@@ -628,10 +637,11 @@ export function AskCard({
         <LayoutAnimationConfig skipEntering>
           <View style={[styles.clip, cardCorners]}>
             {part ? null : <Sky color={sky} depth={0.55} fade={0.15} surface="raised" style={styles.sky} />}
-            {headless && !who && !asked ? null : (
+            {headless && !who && !waits && !asked ? null : (
               // Who asks and what, in one quiet line: the message's name, the kind with its icon (the card's one
-              // icon of it), then at its end who else decides and when it was asked. When they don't fit one line,
-              // the name keeps its own and the rest goes under it, never cut (`headRest`).
+              // icon of it; none on a headless card, whose title says it), then at its end who else decides and when
+              // it was asked. When they don't fit one line, the name keeps its own and the rest goes under it, never
+              // cut (`headRest`). With nothing to hold (a headless card in a DM or the compact look) there is no line.
               <View style={styles.head}>
                 {who ? <View style={styles.who}>{who}</View> : null}
                 <View style={styles.headRest}>
@@ -663,19 +673,7 @@ export function AskCard({
             {heading ? (
               <View style={styles.heading}>
                 <Text variant="cardTitle">{heading.title}</Text>
-                {heading.where && !folded ? (
-                  // The service's mark on the words' first line, also when they wrap.
-                  <View style={styles.where}>
-                    {heading.mark ? (
-                      <LineIcon variant="footnote" size={WHERE_MARK}>
-                        {heading.mark}
-                      </LineIcon>
-                    ) : null}
-                    <Text variant="footnote" tone="muted" style={styles.shrink}>
-                      {heading.where}
-                    </Text>
-                  </View>
-                ) : null}
+                {heading.where && !folded ? <WhereLine where={heading.where} mark={heading.mark} /> : null}
               </View>
             ) : null}
             {lead ? (
@@ -770,8 +768,9 @@ export function AskCard({
                 ) : null}
                 {answer.actions ? <View style={styles.answerActs}>{answer.actions}</View> : null}
               </Animated.View>
-            ) : ended || (heading && !foot) ? null : (
+            ) : ended || !foot ? null : (
               // The decision right under what it decides: the buttons stand apart on their own, no hairline over them.
+              // None at all with nothing to decide here: an empty slot would still take the card's gap.
               <Animated.View exiting={reduced ? undefined : FADE_OUT} style={styles.footSlot}>
                 {foot}
               </Animated.View>
@@ -779,6 +778,26 @@ export function AskCard({
           </View>
         </LayoutAnimationConfig>
       </Animated.View>
+    </View>
+  );
+}
+
+/**
+ * Where a request acts, under its title (`AskHeading.where`): the service's mark at the text's size on the words' first
+ * line, also when they wrap, then the place in words. The card of one request and each request on a card of several
+ * draw it the same way.
+ */
+export function WhereLine({ where, mark }: { where: string; mark?: ReactNode }) {
+  return (
+    <View style={styles.where}>
+      {mark ? (
+        <LineIcon variant="footnote" size={WHERE_MARK}>
+          {mark}
+        </LineIcon>
+      ) : null}
+      <Text variant="footnote" tone="muted" style={styles.shrink}>
+        {where}
+      </Text>
     </View>
   );
 }

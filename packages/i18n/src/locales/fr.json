@@ -4296,6 +4296,7 @@
       "text": "Ne demande rien, même pour un merge, un deploy, un paiement ou dans une routine."
     },
     "change": "Changer quand il demande",
+    "whenAsks": "Quand {{name}} demande une approbation",
     "now": "{{name}} désormais : {{level}}.",
     "nowEveryAgent": "Tous les agents désormais : {{level}}.",
     "undo": "Annuler",

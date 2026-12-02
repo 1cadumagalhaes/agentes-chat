@@ -3974,6 +3974,7 @@
       "text": "Tidak pernah bertanya, termasuk untuk merge, deploy, pembayaran, dan rutinitas."
     },
     "change": "Ubah kapan bertanya",
+    "whenAsks": "Kapan {{name}} meminta persetujuan",
     "now": "{{name}} sekarang: {{level}}.",
     "nowEveryAgent": "Semua agen sekarang: {{level}}.",
     "undo": "Urungkan",

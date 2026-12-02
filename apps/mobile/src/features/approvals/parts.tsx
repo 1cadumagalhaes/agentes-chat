@@ -287,16 +287,17 @@ export function ApprovalMark({
 }
 
 /**
- * Where a request acts and through what (ADR 0273). On its card, under `title`, only what the title doesn't already
- * say, the service once: its mark when it has one, else its name (`whereOnCard`); an email, the mailbox it goes from.
- * On its screen (`target`), beside the service's mark: the place alone, else the service's name.
+ * Where a request acts and through what (ADR 0273). On its card (`card`), under `title`: only a connector's, only what
+ * the title doesn't already say, the service once (its mark when it has one, else its name: `whereOnCard`); the card
+ * of one request and each request on a card of several read it here, never from the values it runs with. On its screen
+ * (`target`), beside the service's mark: the place alone, else the service's name; an email, the mailbox it goes from.
  */
 export function useApprovalWhere(a: Approval, title = ""): { card: string | null; marked: boolean; target: string } {
   const { t } = useTranslation();
   const source = useApprovalSource(a);
   if (a.email) {
     const from = t("mobile.approval.fromMailbox", { from: a.email.from || a.email.mailbox });
-    return { card: from, marked: false, target: from };
+    return { card: null, marked: false, target: from };
   }
   const place = approvalPlace(a);
   return { ...whereOnCard(place, title, source), target: place ?? source.name };

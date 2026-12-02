@@ -69,8 +69,10 @@ import { useWhenAsks } from "./when-asks";
  * 0273): who asks and where (the agent's face, its name, the channel), the action as the screen's title, the service's
  * mark and where it acts, its one warning and the agent's why, whole; then what will change (the text it writes, as the
  * app draws messages, cut at about twelve lines with "See the whole text" pushing it whole; an email as it goes),
- * "Always approve" as a switch for next time where its kind allows it, and "Request details" pushing the values it
- * runs with, where it came from, who may decide, until when it holds and the run's steps. Nothing counts down here.
+ * "Always approve" as a switch for next time where its kind allows it and, for who manages its agent, when that agent
+ * asks for approval with its choice now (ADR 0173; the conversation's card has no link for it), and "Request details"
+ * pushing the values it runs with, where it came from, who may decide, until when it holds and the run's steps. Nothing
+ * counts down here.
  * The decision is pinned at the screen's foot: Refuse and Approve (held, for high risk). Refuse asks as the cards do:
  * the system's alert with the optional reason on iOS; where alerts take no text (Android) the reason field shows on the
  * screen in answer to the tap (its keyboard up then), with Cancel and Refuse. The deep link's `refuse` (Android's
@@ -313,11 +315,14 @@ export function ApprovalSheet({
                   }}
                 />
               ) : null}
+              {/* When its agent asks for approval, with the choice now: it changes in its row through the picker (the
+                  value's up-down mark), never on a screen. The conversation's card no longer offers it. */}
               {when.shown ? (
                 <GroupedRow
-                  label={t("approvalsLevel.change")}
+                  label={t("approvalsLevel.whenAsks", { name })}
                   labelLines={2}
-                  chevron
+                  value={t(`approvalsLevel.${when.level}.title`)}
+                  menu
                   disabled={decide.isPending || when.pending}
                   onPress={when.open}
                 />

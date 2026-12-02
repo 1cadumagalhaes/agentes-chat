@@ -4301,6 +4301,7 @@
       "text": "Non chiede mai, nemmeno per merge, deploy, pagamenti e routine."
     },
     "change": "Cambia quando chiede",
+    "whenAsks": "Quando {{name}} chiede un'approvazione",
     "now": "{{name}} ora: {{level}}.",
     "nowEveryAgent": "Tutti gli agenti ora: {{level}}.",
     "undo": "Annulla",

@@ -4142,6 +4142,7 @@
       "text": "Vraagt nooit, ook niet bij merge, deploy, betalingen en routines."
     },
     "change": "Wijzigen wanneer hij vraagt",
+    "whenAsks": "Wanneer {{name}} om goedkeuring vraagt",
     "now": "{{name}} nu: {{level}}.",
     "nowEveryAgent": "Alle agents nu: {{level}}.",
     "undo": "Ongedaan maken",

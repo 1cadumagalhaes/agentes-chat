@@ -10,10 +10,11 @@ import { useDirectory, useOrgId } from "../shared/hooks";
 import { pickOne } from "../shared/PickerSheet";
 
 /**
- * "Mudar quando perguntar" on a waiting approval (ADR 0173), as the web's: for who decides it and may set its agent's
- * level (who manages that agent, the server's `canManage`), the agent's three choices in the picker sheet. Choosing
- * approves nothing. Who may set the workspace's level gets "Para todos os agentes do workspace" under them. A toast
- * says the new choice, with Desfazer.
+ * When an agent asks for approval (ADR 0173), changed from one of its waiting requests, as the web's "Change when it
+ * asks": for who decides it and may set its agent's level (who manages that agent, the server's `canManage`), the
+ * agent's three choices in the picker sheet. Choosing approves nothing. Who may set the workspace's level gets "For
+ * every agent in the workspace" under them. A toast says the new choice, with Undo. `level`: the agent's choice now
+ * (the one asked for while it saves), for the row that shows it on the request's screen.
  */
 export function useWhenAsks(approval: Approval | undefined) {
   const { t } = useTranslation();
@@ -68,10 +69,14 @@ export function useWhenAsks(approval: Approval | undefined) {
       },
     );
   };
-  return { shown, open: () => void open(), pending: change.isPending || undo.isPending };
+  const level = (change.isPending ? change.variables?.level : undefined) ?? approvalsLevelOf(agent);
+  return { shown, level, open: () => void open(), pending: change.isPending || undo.isPending };
 }
 
-/** The quiet link under a card's decision (the notifications' cards). */
+/**
+ * The quiet link under the right hand's digest of routine requests, when one agent asked them all. A conversation's
+ * approval card has none: its request's screen holds the row (`ApprovalSheet`).
+ */
 export function WhenAsksLink({ approval }: { approval: Approval }) {
   const { t } = useTranslation();
   const when = useWhenAsks(approval);

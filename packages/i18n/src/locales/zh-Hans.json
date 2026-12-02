@@ -3959,6 +3959,7 @@
       "text": "从不询问，包括合并、部署、付款和例程。"
     },
     "change": "更改何时询问",
+    "whenAsks": "{{name}} 何时请求审批",
     "now": "{{name}} 现在：{{level}}。",
     "nowEveryAgent": "所有智能体现在：{{level}}。",
     "undo": "撤销",

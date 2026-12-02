@@ -4143,6 +4143,7 @@
       "text": "Fragt nie, auch nicht bei Merge, Deploy, Zahlungen und Routinen."
     },
     "change": "Ändern, wann gefragt wird",
+    "whenAsks": "Wann {{name}} um Freigabe bittet",
     "now": "{{name}} jetzt: {{level}}.",
     "nowEveryAgent": "Alle Agenten jetzt: {{level}}.",
     "undo": "Rückgängig",

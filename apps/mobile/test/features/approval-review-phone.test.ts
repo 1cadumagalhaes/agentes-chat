@@ -64,10 +64,12 @@ describe("the phone's request, read in the order it is decided (ADR 0273)", () =
     expect(row).toContain("approvalDoingLine(t, name, approvalDoing(t, request, i18n.language), i18n.language)");
   });
 
-  test("the card: kind, head, why in three lines, warning, the text it writes, the whole request a push away, no fuse", () => {
+  test("the card: no kind line, the head, why in three lines, warning, the text it writes, the whole request a push away, no fuse", () => {
     const cards = read("chat/cards.tsx");
     const ask = fn(cards, "ApprovalAsk");
     expect(cards).not.toContain("ExpiryLine");
+    // Its title says what it asks: no kind line over it.
+    expect(ask).toMatch(/\n\s+headless\n/);
     // The service's mark at the text's size, on the line of where it acts, and only for a connector.
     expect(ask).toContain("mark: where.marked ? <ApprovalMark approval={a} size={WHERE_MARK} bare /> : null,");
     expect(ask).toContain("where: where.card,");

@@ -16,7 +16,10 @@ import type {
 
 export const PREVIEW_CHANNEL = "preview-channel";
 export const PREVIEW_AGENT = "preview-agent";
-/** An agent with a longer name, whose request waits on someone else: the top line that doesn't fit one line. */
+/**
+ * An agent with a longer name, whose request waits on someone else: the card's top line with the most to hold (the
+ * name, who decides, the time), and no buttons under it.
+ */
 export const PREVIEW_AGENT_LONG = "preview-agent-long";
 export const PREVIEW_ME = "preview-me";
 /** Another person of the workspace, who decides the longer-named agent's request. */
@@ -184,7 +187,7 @@ export const APPROVAL_STATES: readonly ApprovalState[] = [
     }),
   },
   {
-    // What the rest of the channel sees: the agent's name, the kind, who decides and the time don't fit one line.
+    // What the rest of the channel sees: the agent's name, who decides and the time on the top line, no buttons.
     name: "8-waiting-someone-else",
     approval: request(8, {
       ...asked(
@@ -200,7 +203,9 @@ export const APPROVAL_STATES: readonly ApprovalState[] = [
     }),
   },
   {
-    // A card of several requests: the agent asked again in the conversation, and those joined its card.
+    // A card of several requests: the agent asked again in the conversation, and those joined its card. One of the
+    // app's own tools and a connector's change wait, each a block with its buttons under its words (the change's line
+    // of where it acts in words: "acme/loja"); a post was refused, folded to its title and how it ended.
     name: "9-several",
     approval: request(9, {
       tool: "run_code",
@@ -272,7 +277,9 @@ export function statesIn(range: string | undefined): readonly ApprovalState[] {
   return from <= to ? all.slice(from - 1, to) : all;
 }
 
-/** The agent asking: its owner is the person reading, who may decide and change when it asks. */
+/**
+ * The agent asking: its owner is the person reading, who may decide and change when it asks (on the request's screen).
+ */
 export const PREVIEW_AGENT_ROW: Agent = {
   id: PREVIEW_AGENT,
   name: "Ada",

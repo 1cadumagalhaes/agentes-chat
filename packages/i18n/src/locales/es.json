@@ -4287,6 +4287,7 @@
       "text": "No pregunta nada, tampoco en merge, deploy, pagos y rutinas."
     },
     "change": "Cambiar cuándo pregunta",
+    "whenAsks": "Cuándo {{name}} pide aprobación",
     "now": "{{name}} ahora: {{level}}.",
     "nowEveryAgent": "Todos los agentes ahora: {{level}}.",
     "undo": "Deshacer",

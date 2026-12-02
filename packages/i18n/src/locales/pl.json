@@ -4452,6 +4452,7 @@
       "text": "Nigdy nie pyta, także przy merge, deploy, płatnościach i rutynach."
     },
     "change": "Zmień, kiedy pyta",
+    "whenAsks": "Kiedy {{name}} prosi o zatwierdzenie",
     "now": "{{name}} teraz: {{level}}.",
     "nowEveryAgent": "Wszyscy agenci teraz: {{level}}.",
     "undo": "Cofnij",

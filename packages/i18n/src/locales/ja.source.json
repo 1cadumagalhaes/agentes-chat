@@ -10150,6 +10150,9 @@
   "approvalsLevel.change": {
     "value": "Change when it asks"
   },
+  "approvalsLevel.whenAsks": {
+    "value": "When {{name}} asks for approval"
+  },
   "approvalsLevel.now": {
     "value": "{{name}} now: {{level}}."
   },

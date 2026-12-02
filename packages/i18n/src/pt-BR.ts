@@ -4453,6 +4453,11 @@ export const ptBR = {
     },
     /** The quiet link on a waiting approval that opens its agent's three choices in place. */
     change: "Mudar quando perguntar",
+    /**
+     * On a request's screen (phone): the row that sets when its agent asks, the choice's title as its value ("Only what
+     * is risky"); a tap opens the three choices.
+     */
+    whenAsks: "Quando {{name}} pede aprovação",
     /** The toast after a choice from that link. {{level}}: the choice's title. */
     now: "{{name}} agora: {{level}}.",
     nowEveryAgent: "Todos os agentes agora: {{level}}.",
