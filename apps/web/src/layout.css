@@ -8,6 +8,12 @@ body,
 #root {
   height: 100%;
 }
+/* The page itself never scrolls (each column scrolls inside the shell): no bounce, no pull past its edge. Up and down
+   only: across, Chrome on a Mac swipes back and forward through it. */
+html,
+body {
+  overscroll-behavior-y: none;
+}
 * {
   box-sizing: border-box;
 }
@@ -171,6 +177,11 @@ p {
   height: 100dvh;
   background: var(--surface);
   color: var(--ink);
+}
+/* Only while the iOS keyboard is up: the room above it (lib/keyboard-viewport.ts). A var() beside the dvh line would
+   leave browsers without dvh no height at all, not the vh fallback. */
+:root[data-keyboard] .shell {
+  height: var(--app-h);
 }
 /*
  * The work area is its own surface (`--pane`: white in light, the page in dark), beside the sidebar's paper
