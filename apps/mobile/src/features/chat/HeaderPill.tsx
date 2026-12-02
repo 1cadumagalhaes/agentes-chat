@@ -15,6 +15,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import { LivePause } from "@/agent/live";
+import { ringsWithin } from "@/agent/OrbitFace";
 import { needsHeaderBlur } from "@/lib/nav";
 import { Dither } from "@/sky/Dither";
 import { softTones } from "@/sky/math";
@@ -36,6 +37,12 @@ const TRAILING_GAP = 2;
 const HEIGHT = 44;
 const BORDER = StyleSheet.hairlineWidth;
 const MIN_WIDTH = 120;
+/**
+ * The side an agent's rings are drawn for on the pill's face (`AgentFace`'s `orbitSize`): the face's middle is the
+ * middle of the capsule's curve (and of its circle, closed), which clips at half the pill's height, so the rings and
+ * their light keep a point inside it rather than lose their edge to it.
+ */
+export const LEAD_RINGS = ringsWithin(HEIGHT / 2 - 1);
 /**
  * The most the pill's words grow with the text size (the system's and the app's together): they are the bar's, and its
  * height is fixed, so a name and its line at this size still fit in it (20 and 16 points grown by 1.2 is 43; Android's
@@ -98,8 +105,9 @@ export interface HeaderPillProps {
   /**
    * How many of the bar's items stand on each side, the back button and "…" included (iOS): the slot is then the room
    * UIKit centres a title view in (`centredRoom`), so the pill stands in the middle of the screen whatever its width.
-   * Without it, the room between the back button and the right buttons (`pillRoom`), which UIKit lays after the back
-   * button when the sides differ. A pane's bar (ADR 0212) is fed the same counts through `extraActions`.
+   * A conversation's bar has one a side (back · pill · "…"). Without it, the room between the back button and the
+   * right buttons (`pillRoom`: a computer's bar), which UIKit lays after the back button when the sides differ. A
+   * pane's bar (ADR 0212), ours, centres it by itself from `extraActions` and `leadRoom`.
    */
   sides?: { left: number; right: number } | undefined;
   onHold?: () => void;

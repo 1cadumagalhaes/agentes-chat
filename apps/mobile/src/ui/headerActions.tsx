@@ -4,6 +4,7 @@ import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "reac
 import { useTranslation } from "react-i18next";
 import { Platform, StyleSheet, View } from "react-native";
 import { ScrollToTopGuard } from "react-native-screens/experimental";
+import { needsHeaderBlur } from "@/lib/nav";
 import { Icon } from "./Icon";
 import { IconButton } from "./IconButton";
 import type { IconName } from "./icons.data";
@@ -26,6 +27,8 @@ export interface HeaderMenuItem {
   destructive?: boolean;
   /** The choice in effect: the system's checkmark beside it. */
   checked?: boolean;
+  /** While what it does is under way (a switch being saved): shown, not pickable (iOS). */
+  disabled?: boolean | undefined;
   /** A second line under the label (iOS: the system's menu row's subtitle): what the choice holds now ("4 in line"). */
   sub?: string | undefined;
   /**
@@ -56,7 +59,8 @@ export interface HeaderAction {
   /**
    * A count on the button: the system's badge on iOS 26 (the theme's ink, or amber for what waits on the person: never
    * red, which is the tab bar's unread), Material 3's on Android (`BadgedBarButton`). In the person's language, past
-   * `max` (99) as "99+"; nothing at zero.
+   * `max` (99) as "99+"; nothing at zero. iOS before 26 has no badge on a bar item, so none is set there: whatever it
+   * counts is said with the button too (its `accessibilityLabel`, its menu's rows).
    */
   badge?: { count: number; tone?: "amber" | undefined; max?: number | undefined } | undefined;
   /** The item's identity across the bar's rebuilds and pushes (iOS 26: UIKit's `identifier`). */
@@ -66,6 +70,12 @@ export interface HeaderAction {
 }
 
 const IOS = Platform.OS === "ios";
+/**
+ * Where a bar button can carry a count (`HeaderAction.badge`): the system's bar on iOS 26 and later
+ * (`UIBarButtonItemBadge`), and Android, which draws Material 3's. Before iOS 26 the system's bar items have no badge:
+ * none is set there, so a count changing never sets the bar again for nothing.
+ */
+const BADGES = !IOS || !needsHeaderBlur(Platform.OS, Platform.Version);
 
 /**
  * Jetpack Compose's Material 3 views through Expo UI, for what Android draws of its own over the screen from a bar
@@ -207,9 +217,10 @@ export function useHeaderActionOptions({
       menuTitle,
       id,
       accessibilityLabel,
-      // Its words and its fill: the bar is set again when what the badge says changes, and only then.
+      // Its words and its fill: the bar is set again when what the badge says changes, and only then (never where
+      // the bar can't draw one: `BADGES`).
       badge:
-        badge && badge.count > 0
+        BADGES && badge && badge.count > 0
           ? {
               count: badge.count,
               max: badge.max ?? BADGE_MAX,
@@ -218,12 +229,13 @@ export function useHeaderActionOptions({
               fill: badge.tone === "amber" ? colors.amberInk : undefined,
             }
           : undefined,
-      menu: menu?.map(({ label: l, icon: i, sf: s, destructive, checked, sub, section }) => ({
+      menu: menu?.map(({ label: l, icon: i, sf: s, destructive, checked, disabled: off, sub, section }) => ({
         label: l,
         icon: i,
         sf: s,
         destructive,
         checked,
+        disabled: off,
         sub,
         section,
       })),
@@ -273,6 +285,7 @@ export function useHeaderActionOptions({
                             ...(m.checked !== undefined
                               ? { state: m.checked ? ("on" as const) : ("off" as const) }
                               : {}),
+                            ...(m.disabled ? { disabled: true } : {}),
                             onPress: pick(i, j),
                           })),
                         ),

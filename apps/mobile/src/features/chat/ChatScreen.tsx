@@ -412,6 +412,7 @@ function Chat({
     openPins,
     openReturns,
     openSearch,
+    options,
     returnLine,
     rowsRef,
     searchPlace,
@@ -760,6 +761,7 @@ function Chat({
             focused={focused}
             peeking={peeking}
             searchPlace={searchPlace}
+            options={options}
             openOptions={openOptions}
             openMembers={openMembers}
             openSearch={openSearch}

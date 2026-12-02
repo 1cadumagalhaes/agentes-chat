@@ -11,7 +11,7 @@ import { AgentFace, Face } from "../../shared/Face";
 import { GroupFace } from "../../shared/GroupFace";
 import { useColors, useDirectory } from "../../shared/hooks";
 import { useDmStatusLine } from "../../status/hooks";
-import { HeaderPill } from "../HeaderPill";
+import { HeaderPill, LEAD_RINGS } from "../HeaderPill";
 import { workingEntries } from "../logic";
 import { useValueOf, type ValueStore } from "./hooks";
 import { useLineConsults } from "./work-line";
@@ -22,8 +22,13 @@ export const who = (name: string, status: string) => (status ? `${name}, ${statu
 /** What every header pill of a conversation is handed: its presses keep their identity (`useLatest`). */
 interface PillHands {
   onPress: () => void;
-  /** Our counted views' width first in the bar's buttons (`pillRoom`). */
+  /** Our counted views' width first in the bar's buttons (`pillRoom`, and a pane's bar's room). */
   leadRoom: number;
+  /**
+   * The bar's items on each side (`HeaderPill`'s `sides`): iOS's own bar holds one a side, the back button and "…",
+   * so it stands every conversation's pill in the middle of the screen.
+   */
+  sides?: { left: number; right: number } | undefined;
   /** The conversation switcher ("Switch conversation"). */
   onHold: () => void;
   holdHint: string;
@@ -58,8 +63,9 @@ export const ThreadPill = memo(function ThreadPill({
  * A DM's pill: who it is with and how they are (ADR 0084), an agent's presence and what it does (its step, from its
  * runs here and the questions it asks), a person's line. The face moves only while the screen shows:
  * the header is drawn outside the screen's pause (`FocusLive`), and it moved under every screen pushed over it.
- * With `orbit` told, the agent's face wears the rings while any of its tasks works or it works here (the bar's items
- * are the system's, whose images hold still), and its "working" badge goes: one sign of work on a face, as in the lists.
+ * With `orbit` told (iOS's own bar, where its tasks are in "…"'s menu), the agent's face wears the rings while any of
+ * its tasks works or it works here, and its "working" badge goes: one sign of work on a face, as in the lists. They
+ * are drawn small enough to stay inside the pill's curve (`LEAD_RINGS`).
  */
 export const DmPill = memo(function DmPill({
   name,
@@ -76,7 +82,6 @@ export const DmPill = memo(function DmPill({
   quietBelow,
   extraActions,
   inView,
-  sides,
   orbit,
   ...hands
 }: PillHands & {
@@ -98,8 +103,6 @@ export const DmPill = memo(function DmPill({
   quietBelow: boolean;
   extraActions: number;
   inView: boolean;
-  /** The bar's items on each side (`HeaderPill`'s `sides`): the pill stands in the middle of the screen. */
-  sides?: { left: number; right: number } | undefined;
   /**
    * Any of the agent's tasks at work, here or elsewhere (ADR 0128), where the bar shows no drawing of its own for them:
    * the face wears the rings then, and while it works here. Not told: the face never wears them.
@@ -140,10 +143,12 @@ export const DmPill = memo(function DmPill({
         ring={ring}
         live={inView}
         orbit={ringed}
+        orbitSize={LEAD_RINGS}
       />
     );
     // The bar draws the pill outside the screen's pause (`FocusLive`): the rings hold still while it doesn't show.
-    return ringed ? <LivePause paused={!inView}>{face}</LivePause> : face;
+    // Always in the pause, rings or not, so the face isn't made anew when they come and go.
+    return <LivePause paused={!inView}>{face}</LivePause>;
   }, [agentId, busy, ring, inView, ringed, withType, withId]);
   return (
     <HeaderPill
@@ -154,7 +159,6 @@ export const DmPill = memo(function DmPill({
       working={busy}
       collapsed={isFar && quietBelow}
       extraActions={extraActions}
-      sides={sides}
       inView={inView}
       label={
         agentId

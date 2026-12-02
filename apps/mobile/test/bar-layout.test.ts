@@ -1,21 +1,80 @@
 import { describe, expect, test } from "bun:test";
-import { BAR_VARIANTS, barLayout, isBarVariant } from "../src/features/chat/bar-layout";
-import { centredRoom } from "../src/features/chat/pill-room";
+import {
+  BAR_VARIANTS,
+  type BarFacts,
+  barLayout,
+  isBarVariant,
+  moreMenu,
+  ONE_A_SIDE,
+  tasksLine,
+  workRows,
+} from "../src/features/chat/bar-layout";
+import { centredRoom, PILL_MIN } from "../src/features/chat/pill-room";
+import { translator } from "./features/fixtures";
 
 /*
- * An agent's DM bar, laid out four ways (`barLayout`): where its tasks and its computer stand, and how many items each
- * side holds, which sets the room the bar centres the conversation's pill in (`centredRoom`).
+ * A conversation's bar on iOS (`barLayout`): the back button, the pill and "…", one item a side, so UIKit centres the
+ * pill (`centredRoom`); what had a button of its own leads "…"'s menu, each saying how it stands (`workRows`), and "…"
+ * carries what waits on the reader (`moreMenu`). The bar before it (`today`) is kept for the preview to compare.
  */
 
 /** Four tasks in line, a computer free. */
-const REST = { tasks: 4, working: 0, you: 0, queue: 0, computer: true };
+const REST: BarFacts = { tasks: 4, working: 0, you: 0, queue: 0, computer: true };
 const PHONES = [375, 390, 393, 402, 420, 440];
+const noop = () => {};
+const PRESSES = { search: noop, tasks: noop, computer: noop, queue: noop };
 
-describe("an agent's DM bar", () => {
+describe("a conversation's bar on iOS: back · pill · '…'", () => {
+  test("one item a side whatever the conversation has, so the pill gets the centred room on every phone", () => {
+    const facts: BarFacts[] = [
+      REST,
+      { ...REST, working: 2, you: 1, queue: 3 },
+      { ...REST, tasks: 0 },
+      { ...REST, computer: false },
+      { tasks: 0, working: 0, you: 0, queue: 0, computer: false },
+      { tasks: 0, working: 0, you: 0, queue: 4, computer: false, search: true },
+    ];
+    for (const f of facts) expect(barLayout("menu", f).sides).toEqual(ONE_A_SIDE);
+    // Room for a face, a name and its line whole on every phone, never under the pill's face and a few letters.
+    const rooms = PHONES.map((w) => centredRoom(w, ONE_A_SIDE.left, ONE_A_SIDE.right));
+    expect(rooms).toEqual([203, 218, 221, 230, 248, 268]);
+    expect(rooms.every((room) => room >= PILL_MIN)).toBe(true);
+  });
+
+  test("'…' lists first what has no room on the bar: a channel's search, the agent's tasks, its computer", () => {
+    expect(barLayout("menu", REST)).toEqual({
+      lead: [],
+      right: [],
+      menu: ["tasks", "computer"],
+      systemMenu: true,
+      moreBadge: 0,
+      sides: ONE_A_SIDE,
+      extraActions: 0,
+      orbit: false,
+    });
+    // Turns waiting for a computer the person may not open: its line still leads the menu (the line's sheet).
+    expect(barLayout("menu", { ...REST, tasks: 0, computer: false, queue: 3 }).menu).toEqual(["computer"]);
+    // A channel: its search, then its computer's line while turns wait.
+    expect(barLayout("menu", { tasks: 0, working: 0, you: 0, queue: 2, computer: false, search: true }).menu).toEqual([
+      "search",
+      "computer",
+    ]);
+    // A person's DM, a thread: nothing but the options.
+    expect(barLayout("menu", { tasks: 0, working: 0, you: 0, queue: 0, computer: false }).menu).toEqual([]);
+  });
+
+  test("only what waits on the reader rides on '…' (in amber); work shows as the rings on the face", () => {
+    expect(barLayout("menu", { ...REST, you: 1 }).moreBadge).toBe(1);
+    expect(barLayout("menu", { ...REST, working: 1 })).toMatchObject({ moreBadge: 0, orbit: true });
+    // Turns waiting for the computer wait on no person: said in the menu, not on "…".
+    expect(barLayout("menu", { ...REST, queue: 3 })).toMatchObject({ moreBadge: 0, orbit: false });
+  });
+});
+
+describe("the bar before it, kept for the preview to compare", () => {
   test("today: the drawn tasks first in the right group, then the computer and '…'; the pill beside them", () => {
-    expect(barLayout("today", REST, 393)).toEqual({
+    expect(barLayout("today", REST)).toEqual({
       lead: ["tasks"],
-      leading: [],
       right: ["computer"],
       menu: [],
       systemMenu: false,
@@ -25,85 +84,68 @@ describe("an agent's DM bar", () => {
       orbit: false,
     });
     // Turns waiting for the computer: its line takes the computer's place.
-    expect(barLayout("today", { ...REST, tasks: 0, queue: 3 }, 393)).toMatchObject({
+    expect(barLayout("today", { ...REST, tasks: 0, queue: 3 })).toMatchObject({
       lead: ["queue"],
       right: [],
       extraActions: 0,
     });
+    // Tasks and turns waiting at once: both drawn counts side by side.
+    expect(barLayout("today", { ...REST, queue: 3 }).lead).toEqual(["tasks", "queue"]);
   });
 
-  test("menu: back · pill · '…' on every phone, the tasks and the computer first in its menu", () => {
-    for (const w of PHONES)
-      expect(barLayout("menu", REST, w)).toMatchObject({
-        leading: [],
-        right: [],
-        menu: ["tasks", "computer"],
-        systemMenu: true,
-        sides: { left: 1, right: 1 },
-      });
-    // Only what waits on you rides on "…" (in amber); work shows as the rings on the face.
-    expect(barLayout("menu", { ...REST, you: 1 }, 393).moreBadge).toBe(1);
-    expect(barLayout("menu", { ...REST, working: 1 }, 393)).toMatchObject({ moreBadge: 0, orbit: true });
-    // No tasks: the computer alone in it.
-    expect(barLayout("menu", { ...REST, tasks: 0, queue: 3 }, 393).menu).toEqual(["computer"]);
-  });
-
-  test("two: one item before '…', the tasks while there are any, else the computer; it folds under 388 points", () => {
-    expect(barLayout("two", REST, 393)).toMatchObject({
-      right: ["tasks"],
-      menu: ["computer"],
-      sides: { left: 1, right: 2 },
-      moreBadge: 0,
-    });
-    expect(barLayout("two", { ...REST, tasks: 0, queue: 3 }, 393)).toMatchObject({ right: ["computer"], menu: [] });
-    expect(barLayout("two", REST, 388).right).toEqual(["tasks"]);
-    expect(barLayout("two", REST, 387).right).toEqual([]);
-    // A 375-point phone: all of it in "…", which carries what waits on you.
-    expect(barLayout("two", { ...REST, you: 1 }, 375)).toMatchObject({
-      right: [],
-      menu: ["tasks", "computer"],
-      sides: { left: 1, right: 1 },
-      moreBadge: 1,
-    });
-  });
-
-  test("split: the tasks beside the back button, the computer and '…' on the right; even sides", () => {
-    expect(barLayout("split", REST, 393)).toMatchObject({
-      leading: ["tasks"],
-      right: ["computer"],
-      menu: [],
-      sides: { left: 2, right: 2 },
-    });
-    // No tasks: the left is the back button again, and the room follows the right.
-    expect(barLayout("split", { ...REST, tasks: 0, queue: 3 }, 393)).toMatchObject({
-      leading: [],
-      right: ["computer"],
-      sides: { left: 1, right: 2 },
-    });
-    expect(barLayout("split", REST, 375)).toMatchObject({
-      leading: [],
-      right: [],
-      menu: ["tasks", "computer"],
-      sides: { left: 1, right: 1 },
-    });
-  });
-
-  test("whatever stands on the bar, the centred room it leaves is never under the pill's face and a few letters", () => {
-    const facts = [REST, { ...REST, tasks: 0 }, { ...REST, computer: false }, { ...REST, tasks: 0, computer: false }];
-    const short: string[] = [];
-    for (const v of BAR_VARIANTS.filter((x) => x !== "today"))
-      for (const w of PHONES)
-        for (const f of facts) {
-          const { sides } = barLayout(v, f, w);
-          const room = sides ? centredRoom(w, sides.left, sides.right) : 0;
-          if (room < 96) short.push(`${v} at ${w}, ${f.tasks} tasks, computer ${f.computer}: ${room}`);
-        }
-    expect(short).toEqual([]);
-  });
-
-  test("a link's variant is one of the four", () => {
+  test("a link's layout is one of the two, the bar's own by default in the preview", () => {
+    expect(BAR_VARIANTS).toEqual(["today", "menu"]);
     expect(BAR_VARIANTS.every(isBarVariant)).toBe(true);
-    expect(isBarVariant("three")).toBe(false);
-    expect(isBarVariant(undefined)).toBe(false);
+    for (const gone of ["two", "split", undefined]) expect(isBarVariant(gone)).toBe(false);
+  });
+});
+
+describe("'…''s menu", () => {
+  test("what had a button leads it, each in the person's words under its name, in a section of its own", async () => {
+    const t = await translator("en");
+    const words = {
+      agent: "Atlas",
+      tasks: { total: 4, working: 1, you: 1 },
+      computer: "Available · nobody's using it",
+      queue: 0,
+    };
+    const rows = workRows(t, ["search", "tasks", "computer"], words, PRESSES);
+    expect(rows.map((r) => [r.label, r.sub ?? null, r.sf, r.section])).toEqual([
+      ["Search in this conversation", null, "magnifyingglass", "work"],
+      ["Tasks of Atlas", "4 tasks · 1 waits for you · 1 working", "checklist", "work"],
+      ["Computer", "Available · nobody's using it", "laptopcomputer", "work"],
+    ]);
+    // While turns wait for the computer its row is the line, which opens the line's sheet (the way on to it inside).
+    let opened = "";
+    const line = workRows(t, ["computer"], { ...words, queue: 3 }, { ...PRESSES, queue: () => (opened = "line") });
+    expect(line.map((r) => [r.label, r.sub])).toEqual([["Computer", "3 in line"]]);
+    line[0]?.onPress();
+    expect(opened).toBe("line");
+    // The tasks' line counts what waits on the reader, never on someone else; all in line: only how many.
+    expect(tasksLine(t, { total: 4, working: 0, you: 0 })).toBe("4 tasks");
+    expect(tasksLine(await translator("pt-BR"), { total: 1, working: 1, you: 0 })).toBe("1 tarefa · 1 trabalhando");
+  });
+
+  test("'…' keeps its identity, carries what waits on the reader in amber and says it to a screen reader", async () => {
+    const t = await translator("en");
+    const work = workRows(
+      t,
+      ["tasks"],
+      { agent: "Atlas", tasks: { total: 2, working: 0, you: 1 }, computer: null, queue: 0 },
+      PRESSES,
+    );
+    const more = moreMenu({ t, label: "Options", work, options: [], waiting: 1, onPress: noop });
+    expect(more).toMatchObject({
+      id: "more",
+      sf: "ellipsis",
+      label: "Options",
+      badge: { count: 1, tone: "amber" },
+      accessibilityLabel: "Options, 1 waits for you",
+    });
+    expect(more.menu?.map((m) => m.label)).toEqual(["Tasks of Atlas"]);
+    // Nothing waits: no badge, its own name.
+    const calm = moreMenu({ t, label: "Options", work, options: [], waiting: 0, onPress: noop });
+    expect(calm.badge).toBeUndefined();
+    expect(calm.accessibilityLabel).toBeUndefined();
   });
 });
