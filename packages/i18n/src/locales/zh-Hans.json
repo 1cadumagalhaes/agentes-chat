@@ -21348,7 +21348,13 @@
       "bars": "柱状图",
       "line": "折线图",
       "list": "列表",
-      "text": "摘要"
+      "text": "摘要",
+      "stats": "并排",
+      "rank": "排行",
+      "days": "按天",
+      "status": "运行状态",
+      "funnel": "漏斗",
+      "share": "占比"
     },
     "schedules": {
       "half": "每 30 分钟",
@@ -21383,9 +21389,9 @@
       "l": "大"
     },
     "sizeHints": {
-      "s": "一格",
+      "s": "一列",
       "m": "两列",
-      "l": "两列两行"
+      "l": "两列，更大的图表"
     },
     "status": {
       "building": "{{name}} 正在创建小组件和负责更新它的例行工作…",
@@ -21393,6 +21399,15 @@
       "failed": "未更新"
     },
     "foot": "{{name}} · {{when}} · {{schedule}}",
+    "doing": {
+      "building": "正在创建…",
+      "updating": "正在更新…"
+    },
+    "kindWords": {
+      "went": "{{pct}} 进入下一步",
+      "fewer": "少",
+      "more": "多"
+    },
     "failure": {
       "resolve": "解决",
       "agent_reported": "{{detail}}",
@@ -21754,7 +21769,13 @@
         "bars": "几个数值并排对比",
         "line": "随时间的变化",
         "list": "一份简短的条目列表",
-        "text": "几句话概括"
+        "text": "几句话概括",
+        "stats": "同一主题的几个数字并排",
+        "rank": "用横向条形展示的排行",
+        "days": "每天一格，持续数周",
+        "status": "每个服务的状态和最近的检查",
+        "funnel": "沿途流失用户的各个步骤",
+        "share": "整体的各个部分"
       }
     },
     "pinTop": "置顶",

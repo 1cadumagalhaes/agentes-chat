@@ -614,7 +614,7 @@ export {
 } from "./widgets/ChartPieces";
 export { formatWidgetNumber, formatWithUnit, seriesTip, useCountUp, widgetDigits } from "./widgets/format";
 export { ditherTile, WIDGET_CELL, widgetTileVars, widgetTones } from "./widgets/tiles";
-export { BuildingDither, WidgetBody, type WidgetBodyProps } from "./widgets/WidgetBody";
+export { BuildingDither, WidgetBody, type WidgetBodyProps, type WidgetWords } from "./widgets/WidgetBody";
 export {
   type CardBoardLabels,
   WidgetBleed,

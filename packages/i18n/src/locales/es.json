@@ -22519,7 +22519,13 @@
       "bars": "Barras",
       "line": "Línea",
       "list": "Lista",
-      "text": "Resumen"
+      "text": "Resumen",
+      "stats": "Lado a lado",
+      "rank": "Clasificación",
+      "days": "Días",
+      "status": "Estado",
+      "funnel": "Embudo",
+      "share": "Partes de un todo"
     },
     "schedules": {
       "half": "Cada 30 minutos",
@@ -22554,9 +22560,9 @@
       "l": "Grande"
     },
     "sizeHints": {
-      "s": "Un cuadrado",
+      "s": "Una columna",
       "m": "Dos columnas",
-      "l": "Dos columnas, dos filas"
+      "l": "Dos columnas, gráficos más grandes"
     },
     "status": {
       "building": "{{name}} está creando el widget y la rutina que lo va a actualizar…",
@@ -22564,6 +22570,15 @@
       "failed": "No se actualizó"
     },
     "foot": "{{name}} · {{when}} · {{schedule}}",
+    "doing": {
+      "building": "creando…",
+      "updating": "actualizando…"
+    },
+    "kindWords": {
+      "went": "{{pct}} siguieron",
+      "fewer": "menos",
+      "more": "más"
+    },
     "failure": {
       "resolve": "Resolver",
       "agent_reported": "{{detail}}",
@@ -22935,7 +22950,13 @@
         "bars": "Algunos valores lado a lado",
         "line": "Cómo cambió con el tiempo",
         "list": "Una lista corta de elementos",
-        "text": "Unas frases que lo resumen"
+        "text": "Unas frases que lo resumen",
+        "stats": "Unos números del mismo tema, lado a lado",
+        "rank": "Una clasificación con barras horizontales",
+        "days": "Un cuadrado por día, a lo largo de semanas",
+        "status": "Cómo está cada servicio, con sus últimas comprobaciones",
+        "funnel": "Pasos que pierden gente en el camino",
+        "share": "Las partes de un todo"
       }
     },
     "pinTop": "Fijar arriba",

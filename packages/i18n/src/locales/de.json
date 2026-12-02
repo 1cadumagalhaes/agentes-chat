@@ -21890,7 +21890,13 @@
       "bars": "Balken",
       "line": "Linie",
       "list": "Liste",
-      "text": "Zusammenfassung"
+      "text": "Zusammenfassung",
+      "stats": "Nebeneinander",
+      "rank": "Rangliste",
+      "days": "Tage",
+      "status": "Zustand",
+      "funnel": "Trichter",
+      "share": "Anteile"
     },
     "schedules": {
       "half": "Alle 30 Minuten",
@@ -21925,9 +21931,9 @@
       "l": "Groß"
     },
     "sizeHints": {
-      "s": "Ein Quadrat",
+      "s": "Eine Spalte",
       "m": "Zwei Spalten",
-      "l": "Zwei Spalten, zwei Zeilen"
+      "l": "Zwei Spalten, größere Diagramme"
     },
     "status": {
       "building": "{{name}} baut das Widget und die Routine, die es aktualisieren wird…",
@@ -21935,6 +21941,15 @@
       "failed": "Nicht aktualisiert"
     },
     "foot": "{{name}} · {{when}} · {{schedule}}",
+    "doing": {
+      "building": "baut…",
+      "updating": "aktualisiert…"
+    },
+    "kindWords": {
+      "went": "{{pct}} machten weiter",
+      "fewer": "weniger",
+      "more": "mehr"
+    },
     "failure": {
       "resolve": "Beheben",
       "agent_reported": "{{detail}}",
@@ -22301,7 +22316,13 @@
         "bars": "Ein paar Werte nebeneinander",
         "line": "Wie es sich im Lauf der Zeit verändert hat",
         "list": "Eine kurze Liste von Einträgen",
-        "text": "Ein paar Sätze, die es zusammenfassen"
+        "text": "Ein paar Sätze, die es zusammenfassen",
+        "stats": "Ein paar Zahlen zu einem Thema, nebeneinander",
+        "rank": "Eine Rangliste mit liegenden Balken",
+        "days": "Ein Quadrat pro Tag, über Wochen",
+        "status": "Wie es jedem Dienst geht, mit den letzten Prüfungen",
+        "funnel": "Schritte, auf denen Leute abspringen",
+        "share": "Die Teile eines Ganzen"
       }
     },
     "pinTop": "Oben anheften",

@@ -2766,6 +2766,28 @@
       "titlePlaceholder": "小组件的简短名称",
       "titleSaved": "标题已保存"
     },
+    "example": {
+      "stats1": "访客",
+      "stats2": "浏览",
+      "stats3": "会话",
+      "rank1": "直接",
+      "rank2": "搜索",
+      "rank3": "社交",
+      "rank4": "邮件",
+      "rank5": "广告",
+      "status1": "网站",
+      "status2": "登录",
+      "status3": "支付",
+      "statusSlow": "已慢 10 分钟",
+      "funnel1": "访问",
+      "funnel2": "注册",
+      "funnel3": "试用",
+      "funnel4": "付费",
+      "share1": "团队",
+      "share2": "个人",
+      "share3": "企业",
+      "share4": "免费"
+    },
     "formatAuto": "{{name}} 会选最合适的",
     "newWidget": {
       "realData": "真实数据",

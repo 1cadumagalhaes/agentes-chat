@@ -3002,6 +3002,28 @@
       "titlePlaceholder": "Un nome breve per il widget",
       "titleSaved": "Titolo salvato"
     },
+    "example": {
+      "stats1": "Visitatori",
+      "stats2": "Visualizzazioni",
+      "stats3": "Sessioni",
+      "rank1": "Diretto",
+      "rank2": "Ricerca",
+      "rank3": "Social",
+      "rank4": "Email",
+      "rank5": "Annunci",
+      "status1": "Sito",
+      "status2": "Accesso",
+      "status3": "Pagamenti",
+      "statusSlow": "lento da 10 min",
+      "funnel1": "Visitato",
+      "funnel2": "Iscritti",
+      "funnel3": "Provato",
+      "funnel4": "Pagato",
+      "share1": "Team",
+      "share2": "Personale",
+      "share3": "Azienda",
+      "share4": "Gratis"
+    },
     "formatAuto": "{{name}} sceglie il migliore",
     "newWidget": {
       "realData": "Dati reali",

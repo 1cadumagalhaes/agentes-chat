@@ -333,6 +333,19 @@ export function exampleWordsOf(say: (key: string) => string): ExampleWords {
     rows: [say("widgets.example.row1"), say("widgets.example.row2"), say("widgets.example.row3")],
     rowMeta: [say("widgets.example.meta1"), say("widgets.example.meta2"), say("widgets.example.meta3")],
     items: [say("widgets.example.item1"), say("widgets.example.item2")],
+    // The newer kinds' names, the phone's own words (`mobile.dashboards.example.*`).
+    stats: [1, 2, 3].map((i) => say(`mobile.dashboards.example.stats${i}`)) as [string, string, string],
+    rank: [1, 2, 3, 4, 5].map((i) => say(`mobile.dashboards.example.rank${i}`)) as [
+      string,
+      string,
+      string,
+      string,
+      string,
+    ],
+    status: [1, 2, 3].map((i) => say(`mobile.dashboards.example.status${i}`)) as [string, string, string],
+    statusSlow: say("mobile.dashboards.example.statusSlow"),
+    funnel: [1, 2, 3, 4].map((i) => say(`mobile.dashboards.example.funnel${i}`)) as [string, string, string, string],
+    share: [1, 2, 3, 4].map((i) => say(`mobile.dashboards.example.share${i}`)) as [string, string, string, string],
   };
 }
 

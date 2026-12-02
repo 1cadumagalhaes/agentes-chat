@@ -22686,7 +22686,13 @@
       "bars": "Barre",
       "line": "Linea",
       "list": "Elenco",
-      "text": "Riepilogo"
+      "text": "Riepilogo",
+      "stats": "Affiancati",
+      "rank": "Classifica",
+      "days": "Giorni",
+      "status": "Stato",
+      "funnel": "Imbuto",
+      "share": "Parti di un tutto"
     },
     "schedules": {
       "half": "Ogni 30 minuti",
@@ -22721,9 +22727,9 @@
       "l": "Grande"
     },
     "sizeHints": {
-      "s": "Un quadrato",
+      "s": "Una colonna",
       "m": "Due colonne",
-      "l": "Due colonne, due righe"
+      "l": "Due colonne, grafici più grandi"
     },
     "status": {
       "building": "{{name}} sta creando il widget e la routine che lo aggiornerà…",
@@ -22731,6 +22737,15 @@
       "failed": "Non aggiornato"
     },
     "foot": "{{name}} · {{when}} · {{schedule}}",
+    "doing": {
+      "building": "sta creando…",
+      "updating": "sta aggiornando…"
+    },
+    "kindWords": {
+      "went": "{{pct}} ha proseguito",
+      "fewer": "meno",
+      "more": "più"
+    },
     "failure": {
       "resolve": "Risolvi",
       "agent_reported": "{{detail}}",
@@ -23102,7 +23117,13 @@
         "bars": "Alcuni valori uno accanto all'altro",
         "line": "Come è cambiato nel tempo",
         "list": "Un breve elenco di voci",
-        "text": "Qualche frase che lo riassume"
+        "text": "Qualche frase che lo riassume",
+        "stats": "Alcuni numeri dello stesso tema, affiancati",
+        "rank": "Una classifica con barre orizzontali",
+        "days": "Un quadrato al giorno, per settimane",
+        "status": "Come sta ogni servizio, con gli ultimi controlli",
+        "funnel": "Passaggi che perdono persone per strada",
+        "share": "Le parti di un tutto"
       }
     },
     "pinTop": "Fissa in alto",

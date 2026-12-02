@@ -22672,7 +22672,13 @@
       "bars": "Barres",
       "line": "Courbe",
       "list": "Liste",
-      "text": "Résumé"
+      "text": "Résumé",
+      "stats": "Côte à côte",
+      "rank": "Classement",
+      "days": "Jours",
+      "status": "État",
+      "funnel": "Entonnoir",
+      "share": "Parts d'un tout"
     },
     "schedules": {
       "half": "Toutes les 30 minutes",
@@ -22707,9 +22713,9 @@
       "l": "Grand"
     },
     "sizeHints": {
-      "s": "Un carré",
+      "s": "Une colonne",
       "m": "Deux colonnes",
-      "l": "Deux colonnes, deux lignes"
+      "l": "Deux colonnes, graphiques plus grands"
     },
     "status": {
       "building": "{{name}} crée le widget et la routine qui le mettra à jour…",
@@ -22717,6 +22723,15 @@
       "failed": "Pas mis à jour"
     },
     "foot": "{{name}} · {{when}} · {{schedule}}",
+    "doing": {
+      "building": "en création…",
+      "updating": "met à jour…"
+    },
+    "kindWords": {
+      "went": "{{pct}} ont continué",
+      "fewer": "moins",
+      "more": "plus"
+    },
     "failure": {
       "resolve": "Résoudre",
       "agent_reported": "{{detail}}",
@@ -23088,7 +23103,13 @@
         "bars": "Quelques valeurs côte à côte",
         "line": "Son évolution dans le temps",
         "list": "Une courte liste d'éléments",
-        "text": "Quelques phrases qui résument"
+        "text": "Quelques phrases qui résument",
+        "stats": "Quelques nombres d'un même sujet, côte à côte",
+        "rank": "Un classement avec des barres couchées",
+        "days": "Un carré par jour, sur des semaines",
+        "status": "L'état de chaque service, avec ses derniers contrôles",
+        "funnel": "Des étapes qui perdent du monde en route",
+        "share": "Les parts d'un tout"
       }
     },
     "pinTop": "Épingler en haut",

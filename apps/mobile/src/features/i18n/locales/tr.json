@@ -2890,6 +2890,28 @@
       "titlePlaceholder": "Widget için kısa bir ad",
       "titleSaved": "Başlık kaydedildi"
     },
+    "example": {
+      "stats1": "Ziyaretçiler",
+      "stats2": "Görüntülemeler",
+      "stats3": "Oturumlar",
+      "rank1": "Doğrudan",
+      "rank2": "Arama",
+      "rank3": "Sosyal",
+      "rank4": "E-posta",
+      "rank5": "Reklamlar",
+      "status1": "Site",
+      "status2": "Giriş",
+      "status3": "Ödemeler",
+      "statusSlow": "10 dk'dır yavaş",
+      "funnel1": "Ziyaret etti",
+      "funnel2": "Kaydoldu",
+      "funnel3": "Denedi",
+      "funnel4": "Ödedi",
+      "share1": "Ekip",
+      "share2": "Kişisel",
+      "share3": "Şirket",
+      "share4": "Ücretsiz"
+    },
     "formatAuto": "En iyisini {{name}} seçer",
     "newWidget": {
       "realData": "Gerçek veriler",

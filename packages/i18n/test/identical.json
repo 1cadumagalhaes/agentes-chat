@@ -362,7 +362,8 @@
       "connectors.names.datadog_ap2",
       "onboarding.areas.list.marketing.title",
       "onboarding.areas.list.marketing.role",
-      "composer.add.tipEmoji"
+      "composer.add.tipEmoji",
+      "widgets.kinds.rank"
     ],
     "es": [
       "surface.nudge.hours",
@@ -4618,6 +4619,7 @@
   },
   "mobile-features": {
     "pt-BR": [
+      "dashboards.example.status2",
       "browser.live.key.Enter",
       "browser.live.key.Escape",
       "browser.live.key.Tab",
@@ -4662,6 +4664,7 @@
       "aiHub.choice.api"
     ],
     "es": [
+      "dashboards.example.share2",
       "devices.os.android",
       "devices.os.ios",
       "devices.cpus",
@@ -4704,6 +4707,8 @@
       "voice.nowPlayingFile"
     ],
     "fr": [
+      "dashboards.example.stats3",
+      "dashboards.example.rank1",
       "devices.os.android",
       "devices.os.ios",
       "devices.cpus",
@@ -4798,6 +4803,8 @@
       "sections.title"
     ],
     "de": [
+      "dashboards.example.status1",
+      "dashboards.example.share1",
       "live.doc.styles.code",
       "devices.status.offline",
       "devices.os.android",
@@ -4881,6 +4888,9 @@
       "taskManager.routine"
     ],
     "it": [
+      "dashboards.example.rank3",
+      "dashboards.example.rank4",
+      "dashboards.example.share1",
       "devices.status.offline",
       "devices.os.android",
       "devices.os.ios",
@@ -4941,6 +4951,10 @@
       "taskManager.routine"
     ],
     "nl": [
+      "dashboards.example.rank1",
+      "dashboards.example.rank3",
+      "dashboards.example.status1",
+      "dashboards.example.share1",
       "devices.status.offline",
       "devices.cpus",
       "devices.connect.computers",
@@ -5089,6 +5103,8 @@
       "aiHub.missionAi"
     ],
     "id": [
+      "dashboards.example.rank4",
+      "dashboards.example.status2",
       "files.type.spreadsheet",
       "drive.kind.spreadsheet",
       "devices.status.offline",

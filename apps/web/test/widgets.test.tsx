@@ -6,6 +6,7 @@ setupDom();
 import type { Dashboard, DashboardLayoutInput, Widget, WidgetSpec } from "@agenteschat/client";
 import { box, place } from "@agenteschat/ui/testing";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
+import { mosaicRows } from "@/components/widgets/WidgetBoard";
 import {
   ADA_ID,
   createFakeApi,
@@ -142,14 +143,15 @@ describe("My Home as a mural (ADR 0135)", () => {
     // The tiles keep their own sections' names and bodies.
     expect(within(mural()).getByRole("region", { name: "Esperando você" })).toBeTruthy();
     expect(within(mural()).getByRole("region", { name: "Trabalhando agora" })).toBeTruthy();
-    // A widget: its title, its number in the app's bold tabular style, who looks after it, when and how often.
+    // A widget: its title with when its data was read, its number in the app's bold tabular style, and its agent's
+    // foot: her face, her name and what she says about it (ADR 0135 §21).
     const card = widget("Vendas hoje");
     expect(card.querySelector(".wk-num")?.textContent).toBe("R$18.420");
-    expect(card.querySelector(".wg__foot")?.textContent).toContain("Ada");
-    expect(card.querySelector(".wg__foot")?.textContent).toContain("a cada hora");
-    // Her face leads the title; the footer only says who and when.
-    expect(card.querySelector(".wg__head > .wg__face .ac-avatar")).toBeTruthy();
-    expect(card.querySelector(".wg__foot .ac-avatar")).toBeNull();
+    expect(card.querySelector(".wg__head .wg__time")?.textContent).toBe("há 12 min");
+    expect(card.querySelector(".wg__head .ac-avatar")).toBeNull();
+    expect(card.querySelector(".wg__say .wg__sayface .ac-avatar")).toBeTruthy();
+    expect(card.querySelector(".wg__say .wg__line")?.textContent).toBe("Ada vs. ontem até agora");
+    expect(card.lastElementChild?.classList.contains("wg__say")).toBe(true);
     expect(card.getAttribute("data-w")).toBe("1");
     // The bars, and the failed one with its reason and Resolve.
     expect(widget("Pedidos por status").querySelectorAll(".wk-bar")).toHaveLength(3);
@@ -162,6 +164,42 @@ describe("My Home as a mural (ADR 0135)", () => {
     expect(within(pill).getByRole("button", { name: "Adicionar widget" }).textContent).toBe("Widget");
     expect(within(mural()).getAllByRole("button", { name: "Adicionar widget" })).toHaveLength(1);
     expect(mural().querySelector(".wgrid")?.querySelector("button[aria-label='Adicionar widget']")).toBeNull();
+  });
+
+  test("the board is a mosaic: each card as tall as it is, in steps of 24, the gap under it (ADR 0135 §21)", async () => {
+    await open(`/org/${ORG_ID}/home`);
+    // Cards that nearly match share a height; a taller one is taller by a step at least.
+    expect(mosaicRows(250)).toBe(264);
+    expect(mosaicRows(240)).toBe(264);
+    expect(mosaicRows(253)).toBe(288);
+    expect(mosaicRows(0)).toBe(24);
+    // Every cell spans its rows and its card fills them but the gap (happy-dom lays nothing out: no height).
+    for (const id of order()) {
+      const cell = cellOf(id ?? "");
+      expect(cell.style.gridRow).toBe("span 24");
+      expect((cell.firstElementChild as HTMLElement).style.minHeight).toBe("12px");
+    }
+  });
+
+  test("a widget being updated: its foot says what its agent is doing; under the pointer it peeks", async () => {
+    const s = setup();
+    Object.assign(s.sales, {
+      status: "updating",
+      step: { tool: "github_list_issues", connector: "GitHub", service: "github", at: ago(1) },
+    });
+    await open(`/org/${ORG_ID}/home`, s);
+    const card = widget("Vendas hoje");
+    expect(card.getAttribute("data-state")).toBe("updating");
+    // The number stays; the foot says who and what, her face in the working orbit.
+    expect(card.querySelector(".wk-num")?.textContent).toBe("R$18.420");
+    const foot = card.querySelector(".wg__say") as HTMLElement;
+    expect(foot.querySelector(".ac-orbit .ac-avatar")).toBeTruthy();
+    expect(foot.querySelector(".wg__line")?.textContent?.startsWith("Ada ")).toBe(true);
+    expect(foot.querySelector(".wg__line")?.textContent).toContain("GitHub");
+    // No time while it works.
+    expect(card.querySelector(".wg__time")).toBeNull();
+    await act(async () => fireEvent.pointerEnter(card, { pointerType: "mouse" }));
+    expect(card.querySelector(".wg__peek .ac-avatar")).toBeTruthy();
   });
 
   test("Resolve runs a failed widget again; Update now runs any", async () => {

@@ -3138,6 +3138,28 @@
       "titlePlaceholder": "Krótka nazwa widżetu",
       "titleSaved": "Zapisano tytuł"
     },
+    "example": {
+      "stats1": "Odwiedzający",
+      "stats2": "Wyświetlenia",
+      "stats3": "Sesje",
+      "rank1": "Bezpośrednio",
+      "rank2": "Wyszukiwanie",
+      "rank3": "Społeczności",
+      "rank4": "E-mail",
+      "rank5": "Reklamy",
+      "status1": "Strona",
+      "status2": "Logowanie",
+      "status3": "Płatności",
+      "statusSlow": "wolno od 10 min",
+      "funnel1": "Odwiedzili",
+      "funnel2": "Zarejestrowali się",
+      "funnel3": "Wypróbowali",
+      "funnel4": "Zapłacili",
+      "share1": "Zespół",
+      "share2": "Osobisty",
+      "share3": "Firma",
+      "share4": "Darmowy"
+    },
     "formatAuto": "{{name}} wybiera najlepszą",
     "newWidget": {
       "realData": "Prawdziwe dane",

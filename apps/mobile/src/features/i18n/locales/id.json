@@ -2766,6 +2766,28 @@
       "titlePlaceholder": "Nama singkat untuk widget",
       "titleSaved": "Judul disimpan"
     },
+    "example": {
+      "stats1": "Pengunjung",
+      "stats2": "Tayangan",
+      "stats3": "Sesi",
+      "rank1": "Langsung",
+      "rank2": "Pencarian",
+      "rank3": "Media sosial",
+      "rank4": "Email",
+      "rank5": "Iklan",
+      "status1": "Situs",
+      "status2": "Login",
+      "status3": "Pembayaran",
+      "statusSlow": "lambat sejak 10 mnt",
+      "funnel1": "Berkunjung",
+      "funnel2": "Mendaftar",
+      "funnel3": "Mencoba",
+      "funnel4": "Membayar",
+      "share1": "Tim",
+      "share2": "Pribadi",
+      "share3": "Perusahaan",
+      "share4": "Gratis"
+    },
     "formatAuto": "{{name}} memilih yang terbaik",
     "newWidget": {
       "realData": "Data sungguhan",

@@ -304,6 +304,38 @@ const KIND_PATHS: Partial<Record<WidgetFormat, { d: string; w?: number }[]>> = {
   kpi: [{ d: "M6.5 8.5 9 6.5v11" }, { d: "M13 8.5a2.6 2.6 0 0 1 5.2 0c0 2.6-5.2 4.6-5.2 9h5.4" }],
   goal: [{ d: "M6 12h7", w: 3.2 }],
   line: [{ d: "M4 16.5 9 11l4 3.2L20 7" }, { d: "M4 20h16" }],
+  // Numbers side by side: two columns of a number and its line, a hairline between them.
+  stats: [{ d: "M5 9h4.5" }, { d: "M5 14h6" }, { d: "M14.5 9h4.5" }, { d: "M14.5 14h5" }, { d: "M12 6v12", w: 1.2 }],
+  // A ranking: bars lying down, longest first.
+  rank: [
+    { d: "M4.5 7h15", w: 2.6 },
+    { d: "M4.5 12h10", w: 2.6 },
+    { d: "M4.5 17h5.5", w: 2.6 },
+  ],
+  // Days: a little calendar of cells.
+  days: [
+    { d: "M5 6.5h3v3H5z" },
+    { d: "M10.5 6.5h3v3h-3z" },
+    { d: "M16 6.5h3v3h-3z" },
+    { d: "M5 14.5h3v3H5z" },
+    { d: "M10.5 14.5h3v3h-3z" },
+    { d: "M16 14.5h3v3h-3z" },
+  ],
+  // Services: a check per row and its line.
+  status: [
+    { d: "M4.5 8l1.7 1.7 3-3.2" },
+    { d: "M12.5 8.2H20" },
+    { d: "M4.5 16l1.7 1.7 3-3.2" },
+    { d: "M12.5 16.2H20" },
+  ],
+  // A funnel: each step shorter, centred.
+  funnel: [
+    { d: "M4 6.5h16", w: 2.6 },
+    { d: "M7 12h10", w: 2.6 },
+    { d: "M10 17.5h4", w: 2.6 },
+  ],
+  // Parts of a whole: one bar cut in parts.
+  share: [{ d: "M4 9h16v6H4z" }, { d: "M11.5 9v6" }, { d: "M16.5 9v6" }],
 };
 const KIND_ICONS: Partial<Record<WidgetFormat, IconName>> = {
   auto: "sparkle",

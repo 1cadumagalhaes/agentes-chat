@@ -57,7 +57,7 @@ import { AgentPickerDialog } from "@/components/agents/AgentPickerDialog";
 import { COMPACT_QUERY } from "@/components/NavDrawer";
 import { useOrg } from "@/components/org-context";
 import { colorOf } from "@/components/Sky";
-import { failureText, useWidgetAiWay } from "@/components/widgets/parts";
+import { failureText, useWidgetAiWay, useWidgetWords } from "@/components/widgets/parts";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useMatchMedia } from "@/hooks/useMatchMedia";
 import { useToast } from "@/lib/toast";
@@ -142,6 +142,7 @@ function NewWidgetBody({
   onClose: () => void;
 }) {
   const { t, i18n } = useTranslation();
+  const words = useWidgetWords();
   const { org } = useOrg();
   const dir = useDirectory(org.id);
   const toast = useToast();
@@ -648,7 +649,15 @@ function NewWidgetBody({
       </div>
       {editing && built?.spec && (
         <div className="nwc-was" data-stale={stale || undefined}>
-          <WidgetBody spec={built.spec} status="ok" color={color} size={layout} locale={i18n.language} sparkApart />
+          <WidgetBody
+            spec={built.spec}
+            status="ok"
+            color={color}
+            size={layout}
+            locale={i18n.language}
+            sparkApart
+            words={words}
+          />
         </div>
       )}
     </>
@@ -658,7 +667,15 @@ function NewWidgetBody({
   const content: ReactNode =
     mode === "pin" ? (
       shownSpec && (
-        <WidgetBody spec={shownSpec} status="ok" color={color} size={layout} locale={i18n.language} sparkApart />
+        <WidgetBody
+          spec={shownSpec}
+          status="ok"
+          color={color}
+          size={layout}
+          locale={i18n.language}
+          sparkApart
+          words={words}
+        />
       )
     ) : phase === "testing" ? (
       <div className="wk-build nw-build">
@@ -716,7 +733,15 @@ function NewWidgetBody({
         </div>
       </div>
     ) : built?.spec ? (
-      <WidgetBody spec={built.spec} status="ok" color={color} size={layout} locale={i18n.language} sparkApart />
+      <WidgetBody
+        spec={built.spec}
+        status="ok"
+        color={color}
+        size={layout}
+        locale={i18n.language}
+        sparkApart
+        words={words}
+      />
     ) : null;
 
   const folded =

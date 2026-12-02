@@ -23312,7 +23312,13 @@
       "bars": "Słupki",
       "line": "Linia",
       "list": "Lista",
-      "text": "Podsumowanie"
+      "text": "Podsumowanie",
+      "stats": "Obok siebie",
+      "rank": "Klasyfikacja",
+      "days": "Dni",
+      "status": "Stan",
+      "funnel": "Lejek",
+      "share": "Części całości"
     },
     "schedules": {
       "half": "Co 30 minut",
@@ -23347,9 +23353,9 @@
       "l": "Duży"
     },
     "sizeHints": {
-      "s": "Jeden kwadrat",
+      "s": "Jedna kolumna",
       "m": "Dwie kolumny",
-      "l": "Dwie kolumny, dwa wiersze"
+      "l": "Dwie kolumny, większe wykresy"
     },
     "status": {
       "building": "{{name}} tworzy widżet i rutynę, która będzie go aktualizować…",
@@ -23357,6 +23363,15 @@
       "failed": "Nie zaktualizowano"
     },
     "foot": "{{name}} · {{when}} · {{schedule}}",
+    "doing": {
+      "building": "tworzy…",
+      "updating": "aktualizuje…"
+    },
+    "kindWords": {
+      "went": "{{pct}} poszło dalej",
+      "fewer": "mniej",
+      "more": "więcej"
+    },
     "failure": {
       "resolve": "Rozwiąż",
       "agent_reported": "{{detail}}",
@@ -23733,7 +23748,13 @@
         "bars": "Kilka wartości obok siebie",
         "line": "Jak to zmieniało się w czasie",
         "list": "Krótka lista pozycji",
-        "text": "Kilka zdań podsumowania"
+        "text": "Kilka zdań podsumowania",
+        "stats": "Kilka liczb z jednego tematu, obok siebie",
+        "rank": "Klasyfikacja z poziomymi słupkami",
+        "days": "Jeden kwadrat na dzień, przez tygodnie",
+        "status": "Stan każdej usługi z ostatnimi sprawdzeniami",
+        "funnel": "Kroki, na których ludzie odpadają",
+        "share": "Części całości"
       }
     },
     "pinTop": "Przypnij na górze",

@@ -53553,6 +53553,24 @@
   "widgets.kinds.text": {
     "value": "Summary"
   },
+  "widgets.kinds.stats": {
+    "value": "Side by side"
+  },
+  "widgets.kinds.rank": {
+    "value": "Ranking"
+  },
+  "widgets.kinds.days": {
+    "value": "Days"
+  },
+  "widgets.kinds.status": {
+    "value": "Health"
+  },
+  "widgets.kinds.funnel": {
+    "value": "Funnel"
+  },
+  "widgets.kinds.share": {
+    "value": "Parts of a whole"
+  },
   "widgets.schedules.half": {
     "value": "Every 30 min"
   },
@@ -53620,13 +53638,13 @@
     "value": "Large"
   },
   "widgets.sizeHints.s": {
-    "value": "One square"
+    "value": "One column"
   },
   "widgets.sizeHints.m": {
     "value": "Two columns"
   },
   "widgets.sizeHints.l": {
-    "value": "Two columns, two rows"
+    "value": "Two columns, bigger charts"
   },
   "widgets.status.building": {
     "value": "{{name}} is building the widget and the routine that will update it…"
@@ -53639,6 +53657,21 @@
   },
   "widgets.foot": {
     "value": "{{name}} · {{when}} · {{schedule}}"
+  },
+  "widgets.doing.building": {
+    "value": "building…"
+  },
+  "widgets.doing.updating": {
+    "value": "updating…"
+  },
+  "widgets.kindWords.went": {
+    "value": "{{pct}} went on"
+  },
+  "widgets.kindWords.fewer": {
+    "value": "fewer"
+  },
+  "widgets.kindWords.more": {
+    "value": "more"
   },
   "widgets.failure.resolve": {
     "value": "Resolve"
@@ -54560,6 +54593,24 @@
   },
   "dashboards.newWidget.formatHints.text": {
     "value": "A few sentences that sum it up"
+  },
+  "dashboards.newWidget.formatHints.stats": {
+    "value": "A few numbers of one subject, side by side"
+  },
+  "dashboards.newWidget.formatHints.rank": {
+    "value": "A ranking with bars lying down"
+  },
+  "dashboards.newWidget.formatHints.days": {
+    "value": "A square per day, over weeks"
+  },
+  "dashboards.newWidget.formatHints.status": {
+    "value": "How each service stands, with its last checks"
+  },
+  "dashboards.newWidget.formatHints.funnel": {
+    "value": "Steps that lose people on the way"
+  },
+  "dashboards.newWidget.formatHints.share": {
+    "value": "The parts of a whole"
   },
   "dashboards.pinTop": {
     "value": "Pin to the top"
