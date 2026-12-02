@@ -3792,17 +3792,26 @@ html:not([data-pointer]) .ac-row:focus-visible {
 }
 
 /* Toast (writes that fail or confirm): neutral surface, overlay shadow */
+/*
+ * A toast arriving or leaving never moves or resizes the ones shown: each stands on the stack's foot at its own width
+ * (no wider than the stack), lifted by `transform` alone over the toasts newer than it, `--toast-y` their heights and
+ * `--toast-n` how many (set by the web app's ToastProvider). A transform is no layout shift, and the lift glides.
+ */
 .ac-toasts {
   position: fixed;
   right: 16px;
   bottom: 16px;
   z-index: var(--z-toast);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  max-width: min(420px, calc(100% - 32px));
+  width: min(420px, calc(100% - 32px));
+  height: 0;
 }
 .ac-toast {
+  --toast-lift: calc(-1 * (var(--toast-y, 0px) + var(--toast-n, 0) * var(--space-2)));
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  max-width: 100%;
+  transform: translateY(var(--toast-lift));
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
@@ -5525,12 +5534,12 @@ html:not([data-pointer]) .ac-switch:focus-visible {
   @starting-style {
     .ac-toast {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(calc(var(--toast-lift) + 8px));
     }
   }
   .ac-toast[data-leaving] {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(calc(var(--toast-lift) + 4px));
     transition-duration: var(--dur-fast);
   }
   /*
@@ -11473,7 +11482,10 @@ html:not([data-pointer]) .ac-filter__option:focus-visible {
     left: 12px;
     right: 12px;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    max-width: none;
+    width: auto;
+  }
+  .ac-toast {
+    left: 0;
   }
   .ac-palette {
     top: calc(env(safe-area-inset-top, 0px) + var(--window-top) + 12px);
