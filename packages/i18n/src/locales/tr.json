@@ -12024,6 +12024,28 @@
     "createKeywords": "oluştur yeni ekle create new",
     "empty": "“{{q}}” için sonuç yok."
   },
+  "recents": {
+    "title": "Kaldığınız yerden devam edin",
+    "palette": "Bulunduğunuz yerler",
+    "where": {
+      "channel": "Kanal",
+      "dm": "Doğrudan mesaj",
+      "thread": "#{{channel}} içinde ileti dizisi",
+      "threadDm": "{{name}} ile ileti dizisi",
+      "task": "Görev",
+      "file": "Dosya sohbeti",
+      "code": "Kod"
+    },
+    "wrote": "{{when}} yazdınız",
+    "read": "{{when}} okudunuz",
+    "unread": "Yeni mesajlar",
+    "wereAt": {
+      "channel": "Son olarak {{name}} kanalındaydınız",
+      "dm": "Son olarak {{name}} ile konuşuyordunuz",
+      "titled": "Son olarak “{{name}}” içindeydiniz"
+    },
+    "open": "Aç"
+  },
   "codeSessions": {
     "beta": {
       "title": "Coding mode beta aşamasında",

@@ -9087,6 +9087,27 @@ export function useTaskUnread(orgId: string, issueId: string) {
 }
 
 /**
+ * Where I was, on any device, newest first (`GET …/recents`): read again whenever the app comes back to the front, the
+ * moment someone who moved between devices looks for it. `enabled`: only while something shows it (⌘K open).
+ */
+export function useRecents(orgId: string, enabled = true) {
+  const api = useApi();
+  return useQuery({
+    ...recentsQuery(api, orgId),
+    enabled: enabled && Boolean(api.recents),
+    refetchOnWindowFocus: true,
+  });
+}
+
+/** `useRecents`'s query, also for where the web opens a workspace (`ensureQueryData`). Live by `place.visited`. */
+export const recentsQuery = (api: ApiClient, orgId: string) =>
+  queryOptions({
+    queryKey: keys.recents(orgId),
+    queryFn: () => api.recents?.list(orgId) ?? Promise.resolve([]),
+    staleTime: 15_000,
+  });
+
+/**
  * The live files whose conversation has a reply I haven't read (ADR 0199), with the ones that mention me. Under the
  * Drive's key, so whatever reads the Drive again reads it too; a notice about a file and my reads refresh it as well.
  */
@@ -9248,6 +9269,8 @@ export function applyUnreadEvent(qc: QueryClient, orgId: string, event: { type: 
     clearThreadUnread(qc, orgId, e.threadId);
     refreshThreadUnread(qc, orgId);
   } else if (e.type === "surface_link.changed") void qc.invalidateQueries({ queryKey: keys.surfaceLinks });
+  else if (e.type === "place.visited")
+    readOncePerBurst(`${orgId}:recents`, () => void qc.invalidateQueries({ queryKey: keys.recents(orgId) }));
 }
 
 /**

@@ -11672,6 +11672,28 @@
     "createKeywords": "创建 新建 添加 create new",
     "empty": "没有找到“{{q}}”相关内容。"
   },
+  "recents": {
+    "title": "从上次离开的地方继续",
+    "palette": "最近去过的地方",
+    "where": {
+      "channel": "频道",
+      "dm": "私信",
+      "thread": "#{{channel}} 中的话题",
+      "threadDm": "与 {{name}} 的话题",
+      "task": "任务",
+      "file": "文件对话",
+      "code": "代码"
+    },
+    "wrote": "你{{when}}发过消息",
+    "read": "你{{when}}看过",
+    "unread": "新消息",
+    "wereAt": {
+      "channel": "你刚才在 {{name}}",
+      "dm": "你刚才在和 {{name}} 聊天",
+      "titled": "你刚才在“{{name}}”"
+    },
+    "open": "打开"
+  },
   "codeSessions": {
     "beta": {
       "title": "Coding mode 处于测试阶段",

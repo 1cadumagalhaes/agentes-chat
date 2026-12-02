@@ -1221,7 +1221,8 @@
       "machines.maintenance.short.other",
       "unreads.conversations",
       "empty.appVersion",
-      "approval.change.message"
+      "approval.change.message",
+      "recents.where.code"
     ],
     "de": [
       "devices.permission.names.automation",
@@ -1751,7 +1752,9 @@
       "empty.appVersion",
       "empty.crashDetails",
       "skills.one.text",
-      "openOnPhone.tabComputer"
+      "openOnPhone.tabComputer",
+      "recents.where.thread",
+      "recents.where.code"
     ],
     "it": [
       "devices.threads",
@@ -2175,7 +2178,8 @@
       "connectors.names.datadog_ap2",
       "onboarding.areas.list.marketing.title",
       "onboarding.areas.list.marketing.role",
-      "openOnPhone.tabComputer"
+      "openOnPhone.tabComputer",
+      "recents.where.thread"
     ],
     "nl": [
       "devices.threads",
@@ -2882,7 +2886,9 @@
       "sidebarColumn.label",
       "sidebarDms.agentTag",
       "empty.crashDetails",
-      "openOnPhone.tabComputer"
+      "openOnPhone.tabComputer",
+      "recents.where.thread",
+      "recents.where.code"
     ],
     "ja": [
       "live.sheet.args.k",

@@ -86,6 +86,7 @@ import type {
   ProblemReportPreview,
   Proposal,
   ReactionCount,
+  RecentPlace,
   RightHandApprovals,
   Role,
   RoleMailLoss,
@@ -254,6 +255,8 @@ export interface FakeState {
   unreadThreads?: number;
   /** Tasks whose conversation has a reply I haven't read (`reads.unreadTasks`). */
   unreadTasks?: UnreadTask[];
+  /** Where I was, on any device (`recents.list`; default none). */
+  recents?: RecentPlace[];
   /** Secrets on agents' computers, by agent id (`secrets.list`). */
   agentSecrets?: Record<string, AgentSecret[]>;
   members: Member[];
@@ -4356,6 +4359,9 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
       markThreadRead: async (orgId, threadId) => log("reads.markThreadRead", orgId, threadId),
       unreadThreads: async () => state.unreadThreads ?? 0,
       unreadTasks: async () => structuredClone(state.unreadTasks ?? []),
+    },
+    recents: {
+      list: async () => structuredClone(state.recents ?? []),
     },
     questions: {
       // Same rules as the server: the choice must be one of the options; answering twice is 409.

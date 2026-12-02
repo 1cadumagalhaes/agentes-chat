@@ -225,6 +225,7 @@ import type {
   ProblemReportPreview,
   Proposal,
   ReactionCount,
+  RecentPlace,
   Reminder,
   RemovalPreview,
   RightHandApprovals,
@@ -415,6 +416,10 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       unreadThreads: async (orgId) => (await request<{ count: number }>(`${org(orgId)}/unread-threads`)).count,
       unreadTasks: async (orgId) => (await request<{ tasks: UnreadTask[] }>(`${org(orgId)}/unread-tasks`)).tasks,
       unreadFiles: async (orgId) => (await request<{ files: UnreadFile[] }>(`${org(orgId)}/unread-files`)).files,
+    },
+    recents: {
+      list: async (orgId, limit) =>
+        (await request<{ places: RecentPlace[] }>(`${org(orgId)}/recents`, { query: { limit } })).places,
     },
     working: {
       list: async (orgId) => (await request<{ runs: WorkingRun[] }>(`${org(orgId)}/active-runs`)).runs,

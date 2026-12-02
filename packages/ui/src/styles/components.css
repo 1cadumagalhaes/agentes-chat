@@ -9349,6 +9349,18 @@ html:not([data-pointer]) .ac-msg:focus-within .ac-react--add,
   flex: none;
   margin-left: auto;
 }
+/* When a place was: on the row's right edge, after ↵ on the active row, so every row's time ends on one edge. */
+.ac-palette__trail {
+  flex: none;
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ac-palette__enter + .ac-palette__trail {
+  margin-left: 0;
+}
 .ac-palette__empty {
   margin: 0;
   padding: 18px 12px;

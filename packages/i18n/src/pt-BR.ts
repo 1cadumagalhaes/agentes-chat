@@ -12765,6 +12765,30 @@ export const ptBR = {
     createKeywords: "criar novo adicionar",
     empty: "Nada com “{{q}}”.",
   },
+  /** Onde você esteve, em qualquer aparelho (`GET …/recents`): o card do Início, o de Conversas no celular e o ⌘K. */
+  recents: {
+    title: "Continuar de onde parou",
+    palette: "Onde você esteve",
+    where: {
+      channel: "Canal",
+      dm: "Mensagem direta",
+      thread: "Thread em #{{channel}}",
+      threadDm: "Thread com {{name}}",
+      task: "Tarefa",
+      file: "Conversa do arquivo",
+      code: "Código",
+    },
+    wrote: "Você escreveu {{when}}",
+    read: "Você leu {{when}}",
+    unread: "Mensagens novas",
+    /** The one-time line when the app opens somewhere else than where you were last (on another device). */
+    wereAt: {
+      channel: "Você estava em {{name}}",
+      dm: "Você estava conversando com {{name}}",
+      titled: "Você estava em “{{name}}”",
+    },
+    open: "Abrir",
+  },
   /** Código (ADR 0215): sessões em que um pedido é trabalhado numa worktree própria no computador de um agente. */
   codeSessions: {
     /** The beta notice, once, the first time the Code page opens: what the mode is, as a diff. */

@@ -11659,6 +11659,28 @@
     "createKeywords": "buat baru tambah create new",
     "empty": "Tidak ada hasil untuk “{{q}}”."
   },
+  "recents": {
+    "title": "Lanjutkan dari terakhir kali",
+    "palette": "Tempat terakhirmu",
+    "where": {
+      "channel": "Kanal",
+      "dm": "Pesan langsung",
+      "thread": "Utas di #{{channel}}",
+      "threadDm": "Utas dengan {{name}}",
+      "task": "Tugas",
+      "file": "Percakapan file",
+      "code": "Kode"
+    },
+    "wrote": "Kamu menulis {{when}}",
+    "read": "Kamu membaca {{when}}",
+    "unread": "Pesan baru",
+    "wereAt": {
+      "channel": "Kamu tadi di {{name}}",
+      "dm": "Kamu tadi mengobrol dengan {{name}}",
+      "titled": "Kamu tadi di “{{name}}”"
+    },
+    "open": "Buka"
+  },
   "codeSessions": {
     "beta": {
       "title": "Coding mode masih beta",

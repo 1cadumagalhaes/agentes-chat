@@ -201,6 +201,7 @@ export const keys = {
   unreadTasks: (orgId: string) => ["org", orgId, "issues", "unread"] as const,
   /** Live files whose conversation has a reply I haven't read (ADR 0199): under the Drive's, read again with it. */
   unreadFiles: (orgId: string) => ["org", orgId, "artifacts", "unread"] as const,
+  recents: (orgId: string) => ["org", orgId, "recents"] as const,
   channelThreads: (orgId: string, channelId: string, tab: string) =>
     ["org", orgId, "threads", "channel", channelId, tab] as const,
   /** The messages of a thread's context range (another channel's, or this one's). */

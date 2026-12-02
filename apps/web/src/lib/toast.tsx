@@ -1,5 +1,5 @@
 import { splitAtNames } from "@agenteschat/client/lib/text";
-import { type AgentAppearance, codeAndBold, Icon } from "@agenteschat/ui";
+import { type AgentAppearance, codeAndBold, Icon, type IconName } from "@agenteschat/ui";
 import {
   createContext,
   type ReactNode,
@@ -27,6 +27,8 @@ export interface Toast {
   actions?: ToastAction[];
   /** The agent the words name: its face goes before its name. */
   who?: ToastWho;
+  /** In place of the tone's icon. */
+  icon?: IconName;
   /** Its time is up: it plays its exit (`.ac-toast[data-leaving]`, `--dur-fast`) before it goes. */
   leaving?: boolean;
 }
@@ -48,7 +50,13 @@ export interface ToastAction {
 }
 
 interface ToastApi {
-  show: (text: ToastText, tone?: Toast["tone"], action?: ToastAction | ToastAction[], detail?: string) => void;
+  show: (
+    text: ToastText,
+    tone?: Toast["tone"],
+    action?: ToastAction | ToastAction[],
+    detail?: string,
+    icon?: IconName,
+  ) => void;
 }
 
 const ToastContext = createContext<ToastApi>({ show: () => {} });
@@ -71,7 +79,13 @@ export function createToastStore() {
     for (const l of listeners) l();
   };
   return {
-    show(words: ToastText, tone: Toast["tone"] = "success", action?: ToastAction | ToastAction[], detail?: string) {
+    show(
+      words: ToastText,
+      tone: Toast["tone"] = "success",
+      action?: ToastAction | ToastAction[],
+      detail?: string,
+      icon?: IconName,
+    ) {
       const actions = action ? (Array.isArray(action) ? action : [action]) : [];
       const text = typeof words === "string" ? words : words.text;
       const toast = {
@@ -80,6 +94,7 @@ export function createToastStore() {
         text,
         ...(typeof words === "string" ? {} : { who: words.who }),
         ...(detail ? { detail } : {}),
+        ...(icon ? { icon } : {}),
         ...(actions.length > 0 ? { actions } : {}),
       };
       // The same words replace the older one ("Salvo" after "Salvo": the newest detail and Desfazer).
@@ -120,8 +135,8 @@ export function ToastProvider({
 }) {
   const toasts = useSyncExternalStore(store.subscribe, store.get, store.get);
   const show = useCallback(
-    (text: ToastText, tone?: Toast["tone"], action?: ToastAction | ToastAction[], detail?: string) =>
-      store.show(text, tone, action, detail),
+    (text: ToastText, tone?: Toast["tone"], action?: ToastAction | ToastAction[], detail?: string, icon?: IconName) =>
+      store.show(text, tone, action, detail, icon),
     [store],
   );
   // Stable: a toast appearing must not re-render everything that can show one.
@@ -139,7 +154,7 @@ export function ToastProvider({
               role={toast.tone === "error" ? "alert" : "status"}
               data-leaving={toast.leaving || undefined}
             >
-              <Icon name={toast.tone === "error" || toast.tone === "warning" ? "alert" : "check"} />
+              <Icon name={toast.icon ?? (toast.tone === "error" || toast.tone === "warning" ? "alert" : "check")} />
               {/* Actions that don't fit beside the words go under them, the × stays beside the first line. */}
               <span className="ac-actline">
                 <span className="ac-toast__text">

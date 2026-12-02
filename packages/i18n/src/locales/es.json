@@ -12485,6 +12485,28 @@
     "createKeywords": "crear nuevo añadir create new",
     "empty": "Nada para “{{q}}”."
   },
+  "recents": {
+    "title": "Continúa donde lo dejaste",
+    "palette": "Dónde estuviste",
+    "where": {
+      "channel": "Canal",
+      "dm": "Mensaje directo",
+      "thread": "Hilo en #{{channel}}",
+      "threadDm": "Hilo con {{name}}",
+      "task": "Tarea",
+      "file": "Conversación del archivo",
+      "code": "Código"
+    },
+    "wrote": "Escribiste {{when}}",
+    "read": "Leíste {{when}}",
+    "unread": "Mensajes nuevos",
+    "wereAt": {
+      "channel": "Estabas en {{name}}",
+      "dm": "Estabas hablando con {{name}}",
+      "titled": "Estabas en “{{name}}”"
+    },
+    "open": "Abrir"
+  },
   "codeSessions": {
     "beta": {
       "title": "Coding mode está en beta",

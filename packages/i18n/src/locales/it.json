@@ -12588,6 +12588,28 @@
     "createKeywords": "crea nuovo aggiungi create new",
     "empty": "Nessun risultato per “{{q}}”."
   },
+  "recents": {
+    "title": "Riprendi da dove avevi lasciato",
+    "palette": "I tuoi ultimi posti",
+    "where": {
+      "channel": "Canale",
+      "dm": "Messaggio diretto",
+      "thread": "Thread in #{{channel}}",
+      "threadDm": "Thread con {{name}}",
+      "task": "Attività",
+      "file": "Conversazione del file",
+      "code": "Codice"
+    },
+    "wrote": "Hai scritto {{when}}",
+    "read": "Hai letto {{when}}",
+    "unread": "Nuovi messaggi",
+    "wereAt": {
+      "channel": "Eri in {{name}}",
+      "dm": "Stavi parlando con {{name}}",
+      "titled": "Eri in “{{name}}”"
+    },
+    "open": "Apri"
+  },
   "codeSessions": {
     "beta": {
       "title": "Coding mode è in beta",

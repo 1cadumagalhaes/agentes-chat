@@ -11594,6 +11594,28 @@
     "createKeywords": "만들기 새로 추가 create new",
     "empty": "“{{q}}”에 대한 결과가 없어요."
   },
+  "recents": {
+    "title": "마지막으로 보던 곳에서 계속",
+    "palette": "최근에 있던 곳",
+    "where": {
+      "channel": "채널",
+      "dm": "다이렉트 메시지",
+      "thread": "#{{channel}}의 스레드",
+      "threadDm": "{{name}}님과의 스레드",
+      "task": "작업",
+      "file": "파일 대화",
+      "code": "코드"
+    },
+    "wrote": "{{when}} 작성",
+    "read": "{{when}} 읽음",
+    "unread": "새 메시지",
+    "wereAt": {
+      "channel": "{{name}}에 있었어요",
+      "dm": "{{name}}님과 대화 중이었어요",
+      "titled": "‘{{name}}’에 있었어요"
+    },
+    "open": "열기"
+  },
   "codeSessions": {
     "beta": {
       "title": "Coding mode는 베타입니다",

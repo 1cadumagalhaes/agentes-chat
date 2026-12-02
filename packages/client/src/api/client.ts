@@ -303,6 +303,7 @@ import type {
   PushDeviceInput,
   ReactionCount,
   ReadOnlyOrgSettings,
+  RecentPlace,
   Reminder,
   ReminderInput,
   RemovalPreview,
@@ -2335,6 +2336,10 @@ export interface ApiClient {
     unreadTasks?(orgId: string): Promise<UnreadTask[]>;
     /** The live files whose conversation has a reply I haven't read, with the ones that mention me (ADR 0199). */
     unreadFiles?(orgId: string): Promise<UnreadFile[]>;
+  };
+  /** Where I was, on any device (`GET …/recents`): "Continuar de onde parou" and ⌘K's first rows. */
+  recents?: {
+    list(orgId: string, limit?: number): Promise<RecentPlace[]>;
   };
   /** "Trabalhando agora": agent runs in progress in the conversations you are in (any member). */
   working?: {

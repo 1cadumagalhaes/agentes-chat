@@ -12940,6 +12940,28 @@
     "createKeywords": "создать новый добавить create new",
     "empty": "По запросу «{{q}}» ничего нет."
   },
+  "recents": {
+    "title": "Продолжить с того же места",
+    "palette": "Где вы были",
+    "where": {
+      "channel": "Канал",
+      "dm": "Личное сообщение",
+      "thread": "Ветка в #{{channel}}",
+      "threadDm": "Ветка: {{name}}",
+      "task": "Задача",
+      "file": "Обсуждение файла",
+      "code": "Код"
+    },
+    "wrote": "Вы написали {{when}}",
+    "read": "Вы прочитали {{when}}",
+    "unread": "Новые сообщения",
+    "wereAt": {
+      "channel": "Вы были в {{name}}",
+      "dm": "Вы общались с {{name}}",
+      "titled": "Вы были в «{{name}}»"
+    },
+    "open": "Открыть"
+  },
   "codeSessions": {
     "beta": {
       "title": "Coding mode в бета-версии",

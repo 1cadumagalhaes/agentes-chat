@@ -46,6 +46,8 @@ export const STORAGE_KEYS = {
   lastOrg: "agentes.lastOrg",
   /** The last page shown in each workspace (JSON, by workspace id): where "Onde você parou" opens (ADR 0108). */
   lastPlace: "agentes.lastPlace",
+  /** JSON list: the visits "Você estava em…" told on this browser, newest first (`withTold`). */
+  toldPlaces: "agentes.toldPlaces",
   /** How this browser signed in last ("google", "github", "apple" or "email"): marked on the sign-in screen. */
   lastSignIn: "agentes.lastSignIn",
   /**
