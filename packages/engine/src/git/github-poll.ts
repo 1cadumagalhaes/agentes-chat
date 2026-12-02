@@ -47,8 +47,12 @@ interface Round {
   token: string;
   installationId: number;
   slug?: string;
-  /** GitHub is near its limit for this workspace, or refused: nothing more this round. */
+  /** The repository has an open code session, so a pull request's head branch is worth one more call. */
+  session: boolean;
+  /** GitHub is near its limit for this workspace: nothing more this round. */
   limited: boolean;
+  /** A stream of this repository was refused (an installation without pull requests): its reviews aren't asked. */
+  refused: boolean;
 }
 
 /** The events polled and queued this round (a duplicate of a webhook's counts too). */
@@ -64,7 +68,7 @@ export async function pollGitHub(deps: GitHubPollDeps): Promise<number> {
   return queued;
 }
 
-/** The repositories to read, most recent work first, and the items agents opened in each. */
+/** The repositories to read, most recent work first, the items agents opened in each, and those with a code session. */
 async function watched(db: Database, orgId: string) {
   const items = await db
     .select({ repo: githubItems.repo, number: githubItems.number, authored: githubItems.authored })
@@ -80,19 +84,21 @@ async function watched(db: Database, orgId: string) {
     .orderBy(desc(codeSessions.updatedAt));
   const repos = new Map<string, number[]>();
   for (const { repo } of sessions) if (parseRepo(repo)) repos.set(repo.toLowerCase(), []);
+  const withSession = new Set(repos.keys());
   for (const i of items) {
     const authored = repos.get(i.repo) ?? [];
     if (i.authored) authored.push(i.number);
     repos.set(i.repo, authored);
   }
-  return repos;
+  return { repos, withSession };
 }
 
 async function pollOrg(deps: GitHubPollDeps, app: GitHubAppConfig, orgId: string) {
   const { db } = deps;
   const read = new Map<number, number>();
   let queued = 0;
-  for (const [repo, authored] of await watched(db, orgId)) {
+  const { repos, withSession } = await watched(db, orgId);
+  for (const [repo, authored] of repos) {
     const named = parseRepo(repo);
     if (!named) continue;
     const got = await appRepoToken(app, deps.github.http, { db, orgId }, named.owner, named.repo, PERMISSIONS);
@@ -100,7 +106,16 @@ async function pollOrg(deps: GitHubPollDeps, app: GitHubAppConfig, orgId: string
     const count = read.get(got.installationId) ?? 0;
     if (count >= GITHUB_POLL_REPOS) continue;
     read.set(got.installationId, count + 1);
-    const round: Round = { db, orgId, http: deps.github.http, ...got, slug: app.slug, limited: false };
+    const round: Round = {
+      db,
+      orgId,
+      http: deps.github.http,
+      ...got,
+      slug: app.slug,
+      session: withSession.has(repo),
+      limited: false,
+      refused: false,
+    };
     queued += await pollRepo(round, repo, authored).catch(() => 0);
     if (round.limited) break;
   }
@@ -149,7 +164,10 @@ async function readStream(
     },
   });
   const left = Number(res.headers.get("x-ratelimit-remaining") ?? RATE_FLOOR);
-  if (left < RATE_FLOOR || res.status === 403 || res.status === 429) r.limited = true;
+  // GitHub also answers 403 for a permission the installation lacks: a limit's 403 has no calls left or a Retry-After.
+  if (left < RATE_FLOOR || res.status === 429 || (res.status === 403 && res.headers.has("retry-after")))
+    r.limited = true;
+  else if (res.status === 403) r.refused = true;
   if (res.status === 404 && stream.startsWith("reviews:")) {
     await r.db.update(githubPollCursors).set({ etag: NOT_PULL, updatedAt: new Date() }).where(where);
     return null;
@@ -223,18 +241,22 @@ async function pollRepo(r: Round, repo: string, authored: number[]) {
     const event = i.pull_request ? "pull_request" : "issues";
     const target = { number: i.number, html_url: i.html_url, body: i.body };
     if (after(i.created_at, since)) {
-      await queue(event, { action: "opened", sender: i.user, [event === "issues" ? "issue" : "pull_request"]: target });
+      // The list leaves out a pull request's head branch, which ties one opened from an agent's branch to its session.
+      const head =
+        event === "pull_request" && r.session ? obj(obj(await readJson(r, repo, `pulls/${i.number}`)).head) : {};
+      const opened = event === "issues" ? { issue: target } : { pull_request: { ...target, head } };
+      await queue(event, { action: "opened", sender: i.user, ...opened });
     }
     // Only an item an agent opened hears its close; who closed it is on the item alone (the app's own isn't news).
     if (i.state !== "closed" || !after(i.closed_at, since) || !authored.includes(Number(i.number))) continue;
-    const closer = await readItem(r, repo, Number(i.number));
-    if (!closer) continue;
+    const closer = obj(obj(await readJson(r, repo, `issues/${Number(i.number)}`)).closed_by);
+    if (typeof closer.id !== "number") continue;
     const closed = { ...target, closed_at: i.closed_at, merged: Boolean(pr.merged_at) };
     await queue(event, { action: "closed", sender: closer, [event === "issues" ? "issue" : "pull_request"]: closed });
   }
 
   for (const n of authored.slice(0, REVIEWED_ITEMS)) {
-    if (r.limited) break;
+    if (r.limited || r.refused) break;
     const reviews = await readStream(
       r,
       repo,
@@ -255,16 +277,14 @@ async function pollRepo(r: Round, repo: string, authored: number[]) {
   return queued;
 }
 
-/** Who closed an item (`closed_by`), which GitHub's list of issues leaves out. */
-async function readItem(r: Round, repo: string, number: number) {
-  const res = await r.http.fetch(`${r.http.apiUrl}/repos/${repo}/issues/${number}`, {
+/** One item of the repository (`issues/12`, `pulls/12`): what GitHub's lists leave out, such as `closed_by`. */
+async function readJson(r: Round, repo: string, path: string): Promise<unknown> {
+  const res = await r.http.fetch(`${r.http.apiUrl}/repos/${repo}/${path}`, {
     headers: {
       authorization: `Bearer ${r.token}`,
       accept: "application/vnd.github+json",
       "user-agent": "agentes.chat",
     },
   });
-  if (!res.ok) return null;
-  const by = obj(((await res.json()) as Record<string, unknown>).closed_by);
-  return typeof by.id === "number" ? by : null;
+  return res.ok ? res.json() : null;
 }

@@ -27,9 +27,9 @@ const REVIEWER = { id: 1001, login: "ana-gh", type: "User" };
 
 /**
  * GitHub's REST API as the poller reads it: `acme/*` is installation 7's. Each list answers what `answers` holds for
- * its path, with an ETag of its query; an `if-none-match` of that same query is a 304.
+ * its path (a function answers as it likes), with an ETag of its query; an `if-none-match` of that same query is a 304.
  */
-function fakeGitHub(answers: Record<string, unknown[]>) {
+function fakeGitHub(answers: Record<string, unknown[] | (() => Response)>) {
   const asked: string[] = [];
   const fake = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(String(input));
@@ -40,6 +40,7 @@ function fakeGitHub(answers: Record<string, unknown[]>) {
     if (url.pathname === "/repos/acme/app/issues/12") return Response.json({ number: 12, closed_by: REVIEWER });
     const body = answers[url.pathname];
     if (!body) return new Response("not found", { status: 404 });
+    if (typeof body === "function") return body();
     const etag = `"${url.search}:${JSON.stringify(body).length}"`;
     if (headers.get("if-none-match") === etag) return new Response(null, { status: 304 });
     return Response.json(body, { headers: { etag, "x-ratelimit-remaining": "4000" } });
@@ -290,4 +291,92 @@ test("nothing is asked where the webhook reaches the server, and at most 25 repo
   await poll(gh.http);
   const repos = new Set((await f.db.select().from(schema.githubPollCursors)).map((c) => c.repo));
   expect(repos.size).toBe(GITHUB_POLL_REPOS);
+});
+
+const EMPTY = {
+  "/repos/acme/app/issues/comments": [],
+  "/repos/acme/app/pulls/comments": [],
+  "/repos/acme/app/issues": [],
+  "/repos/acme/app/pulls/12/reviews": [],
+  "/repos/acme/other/issues/comments": [],
+  "/repos/acme/other/pulls/comments": [],
+  "/repos/acme/other/issues": [],
+};
+const forbidden = (headers: Record<string, string>) => () =>
+  Response.json({ message: "Resource not accessible by integration" }, { status: 403, headers });
+
+test("a 403 for a missing permission skips that repository's reviews only; a rate limit's 403 stops the round", async () => {
+  await world();
+  // An older repository, read after acme/app.
+  await f.db.insert(schema.githubItems).values({
+    orgId: f.org.id,
+    repo: "acme/other",
+    number: 3,
+    agentId: f.agent.id,
+    channelId: f.general.id,
+    updatedAt: new Date(Date.now() - 86_400_000),
+  });
+  const refused = fakeGitHub({
+    ...EMPTY,
+    "/repos/acme/app/pulls/comments": forbidden({ "x-ratelimit-remaining": "4900" }),
+  });
+  await poll(refused.http);
+  await rewind();
+  await poll(refused.http);
+  expect(refused.asked.some((a) => a.startsWith("/repos/acme/other/issues?"))).toBe(true);
+  expect(refused.asked.some((a) => a.startsWith("/repos/acme/app/issues?"))).toBe(true);
+  expect(refused.asked.some((a) => a.includes("/reviews"))).toBe(false);
+
+  const limits: Record<string, string>[] = [{ "x-ratelimit-remaining": "0" }, { "retry-after": "60" }];
+  for (const headers of limits) {
+    const limited = fakeGitHub({ ...EMPTY, "/repos/acme/app/pulls/comments": forbidden(headers) });
+    await rewind();
+    await poll(limited.http);
+    expect(limited.asked.some((a) => a.startsWith("/repos/acme/app/pulls/comments"))).toBe(true);
+    expect(limited.asked.some((a) => a.startsWith("/repos/acme/app/issues?"))).toBe(false);
+    expect(limited.asked.some((a) => a.startsWith("/repos/acme/other/"))).toBe(false);
+  }
+});
+
+test("a pull request opened from an agent's branch on a repository with a code session carries its head branch", async () => {
+  await world();
+  const branch = "agentes/ana/fix-login";
+  await f.db.insert(schema.codeSessions).values({
+    orgId: f.org.id,
+    channelId: f.general.id,
+    rootMessageId: crypto.randomUUID(),
+    agentId: f.agent.id,
+    repo: "acme/app",
+    repoDir: "repos/acme/app",
+    title: "Fix the login",
+    branch,
+    createdBy: f.owner.id,
+  });
+  const at = "2026-06-01T10:00:00Z";
+  const gh = fakeGitHub({
+    ...EMPTY,
+    "/repos/acme/app/issues": [
+      {
+        number: 14,
+        html_url: "https://github.com/acme/app/pull/14",
+        body: "Ship the login fix",
+        user: REVIEWER,
+        state: "open",
+        created_at: at,
+        updated_at: at,
+        pull_request: { merged_at: null },
+      },
+    ],
+    "/repos/acme/app/pulls/14": () => Response.json({ number: 14, head: { ref: branch } }),
+  });
+  await poll(gh.http);
+  await rewind();
+  await poll(gh.http);
+  const rows = await f.db
+    .select({ payload: schema.outbox.payload })
+    .from(schema.outbox)
+    .where(and(eq(schema.outbox.orgId, f.org.id), eq(schema.outbox.kind, GITHUB_EVENT_JOB)));
+  expect(rows.map((r) => r.payload.event)).toEqual([
+    expect.objectContaining({ action: "pr_opened", number: 14, branch }),
+  ]);
 });

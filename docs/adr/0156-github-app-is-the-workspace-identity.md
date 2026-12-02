@@ -246,12 +246,16 @@ servers are reachable and keep the webhook alone.
   `GET /repos/{r}/issues/comments`, `/pulls/comments` and `/issues?state=all`, each with `since`, ascending by update,
   100 at most (the rest comes next minute); and `GET /pulls/{n}/reviews` for the 10 items agents opened there most
   recently (a number that answers 404 is an issue and isn't asked again). A merge or a close of an item an agent
-  opened asks `GET /issues/{n}` once for `closed_by`, which the list leaves out.
+  opened asks `GET /issues/{n}` once for `closed_by`, which the list leaves out. A pull request opened on a repository
+  with an open code session asks `GET /pulls/{n}` once for its head branch, so one opened by hand from an agent's
+  `agentes/*` branch reaches its code session (ADR 0215) as the webhook's would.
 - **Cursors.** `github_poll_cursors` (migration 0377): per workspace, repository and stream, `since` (GitHub's own time
   of the newest item read) and the answer's `etag`. A stream's first look only sets `since` to now, so no backlog
   arrives. `since` is asked inclusively, so an unchanged answer keeps the same URL and comes back as a 304 to its
-  ETag, which GitHub doesn't count against the rate limit. Fewer than 100 calls left in the installation's hour, or a
-  403 or 429, ends the workspace's round.
+  ETag, which GitHub doesn't count against the rate limit. Fewer than 100 calls left in the installation's hour, a 429,
+  or a 403 with `Retry-After` (GitHub's secondary limit) ends the workspace's round. Any other 403 is a permission the
+  installation lacks (an install that hasn't accepted `pull_requests`): that stream is skipped, and so are that
+  repository's reviews this round; the other streams and repositories are still read.
 - **Same path as the webhook.** Each new item is shaped as the webhook's payload and goes through `githubAppEventOf` and
   `queueGitHubAppEvent`, so bots, our agents' signed text, who is behind the run, outside content and the right hand
   stay as above. Only comments new since the cursor count (an edit isn't news, as on the webhook).
