@@ -7,91 +7,7 @@ const REPO = join(APP, "../..");
 const read = (path: string) => readFileSync(join(APP, path), "utf8");
 const root = (path: string) => readFileSync(join(REPO, path), "utf8");
 
-/** One file's part of a patch: from its `diff --git` line to the next file's. */
-function patchOf(patch: string, file: string): string {
-  const start = patch.indexOf(`diff --git a/${file} b/${file}\n`);
-  expect(start).toBeGreaterThan(-1);
-  const end = patch.indexOf("\ndiff --git", start + 1);
-  return patch.slice(start, end === -1 ? undefined : end);
-}
-
-/** The lines a patch adds, without their `+`. */
-const addedLines = (part: string) =>
-  part
-    .split("\n")
-    .filter((line) => line.startsWith("+") && !line.startsWith("+++"))
-    .map((line) => line.slice(1))
-    .join("\n");
-
-describe("the system's soft edge under the iPhone's bottom toolbar (iOS 26)", () => {
-  const patch = root("patches/react-native-screens@4.30.0.patch");
-  const screen = patchOf(patch, "ios/RNSScreen.mm");
-  const added = addedLines(screen);
-
-  test("react-native-screens carries the change at the version installed", () => {
-    expect(JSON.parse(root("package.json")).patchedDependencies["react-native-screens@4.30.0"]).toBe(
-      "patches/react-native-screens@4.30.0.patch",
-    );
-    expect(root("bun.lock")).toContain('"react-native-screens": ["react-native-screens@4.30.0"');
-  });
-
-  test("a screen given toolbar items sets its list as the scroll view under the toolbar, where the system draws the edge", () => {
-    // The toolbar's items go on the screen's view controller (expo-router's `Stack.Toolbar` host): once they are set,
-    // the screen names the scroll view for the bottom edge instead of leaving it to UIKit's own search.
-    expect(added).toMatch(
-      /- \(void\)setToolbarItems:\(nullable NSArray<__kindof UIBarButtonItem \*> \*\)toolbarItems animated:\(BOOL\)animated\n\{\n {2}\[super setToolbarItems:toolbarItems animated:animated\];\n {2}\[self updateToolbarContentScrollView\];\n\}/,
-    );
-    // The list the top edge finds: the end of the screen's first-subview chain.
-    expect(added).toContain("[RNSScrollViewFinder findScrollViewInFirstDescendantChainFrom:self.view]");
-    expect(added).toContain("[self setContentScrollView:scrollView forEdge:NSDirectionalRectEdgeBottom];");
-    // The bottom edge only: the top stays the system's own find, the one the large title folds with.
-    expect(added).not.toMatch(/NSDirectionalRectEdge(Top|All|Leading|Trailing)\b/);
-  });
-
-  test("without toolbar items the choice goes back to the system, so a screen without a toolbar stays as it was", () => {
-    expect(added).toContain("self.toolbarItems.count > 0 ? [RNSScrollViewFinder");
-    expect(added).toContain("} else if (_setsToolbarContentScrollView) {");
-    expect(added).toContain("[self setContentScrollView:nil forEdge:NSDirectionalRectEdgeBottom];");
-    // Only what the screen set itself is taken back.
-    expect(added).toContain("_setsToolbarContentScrollView = YES;");
-    expect(added).toContain("_setsToolbarContentScrollView = NO;");
-  });
-
-  test("it is set again once the screen has appeared, a precaution as the toolbar's items can land mid-transition", () => {
-    const hunks = screen.split("\n@@ ");
-    const appear = hunks.find((hunk) => hunk.split("\n")[0]?.includes("- (void)viewDidAppear:(BOOL)animated"));
-    expect(appear).toBeDefined();
-    expect(appear).toContain("\n+  [self updateToolbarContentScrollView];\n");
-  });
-
-  test("only where the system has Liquid Glass: iOS 26 on, never tvOS nor visionOS", () => {
-    expect(added).toContain("if (@available(iOS 26.0, *)) {");
-    expect(added.match(/^#if !TARGET_OS_TV && !TARGET_OS_VISION$/gm)).toHaveLength(2);
-    expect(added.match(/^#endif \/\/ !TARGET_OS_TV && !TARGET_OS_VISION$/gm)).toHaveLength(2);
-  });
-
-  test("its hunks count their lines and start where the ones before leave off, so the patch applies", () => {
-    // This part of the patch is edited by hand, and a hunk whose counts are off makes the whole patch corrupt.
-    const hunks = screen.split("\n@@ ").slice(1);
-    expect(hunks.length).toBeGreaterThan(0);
-    let shift = 0;
-    for (const hunk of hunks) {
-      const [header = "", ...body] = hunk.split("\n");
-      const counts = /^-(\d+),(\d+) \+(\d+),(\d+) @@/.exec(header);
-      expect(counts).not.toBeNull();
-      const from = Number(counts?.[1]);
-      const before = Number(counts?.[2]);
-      const to = Number(counts?.[3]);
-      const after = Number(counts?.[4]);
-      expect({
-        before: body.filter((line) => line.startsWith(" ") || line.startsWith("-")).length,
-        after: body.filter((line) => line.startsWith(" ") || line.startsWith("+")).length,
-      }).toEqual({ before, after });
-      expect(to).toBe(from + shift);
-      shift += after - before;
-    }
-  });
-
+describe("a light fade under the iPhone's bottom toolbar (iOS 26)", () => {
   test("the list is each docked root's first view, so the chain reaches it; the toolbar and the foot come after it", () => {
     // The root's screen first, then the search field's options and the toolbar's host (a 1×1 view of its own).
     const bar = read("src/features/dock/SectionBar.tsx");
@@ -121,11 +37,30 @@ describe("the system's soft edge under the iPhone's bottom toolbar (iOS 26)", ()
     expect(shell.match(/<SearchSwap active=\{searching\} body=\{slot\.body\}/g)).toHaveLength(2);
   });
 
-  test("the edge is the system's own: nothing at the tabs' foot draws a fade or a blur of ours", () => {
-    const files = ["src/ui/LargeTitleScreen.tsx", "src/features/dock/SectionBar.tsx"];
-    for (const file of files)
-      for (const own of ["LinearGradient", "MaskedView", "BlurView", "expo-blur"])
-        expect({ file, own, there: read(file).includes(own) }).toEqual({ file, own, there: false });
+  test("a root that carries the toolbar lays a light fade over the list's foot, in the screen's own color", () => {
+    const shell = read("src/ui/LargeTitleScreen.tsx");
+    // Both title screens, only where the toolbar is (its search slot), after the list and before the foot's capsule.
+    const fade = "{slot ? <ToolbarFade color={grouped ? colors.grouped : colors.bg} /> : null}";
+    expect(shell.split(fade)).toHaveLength(3);
+    const foot = "{searching ? null : foot?.node}";
+    expect(shell.indexOf(fade)).toBeLessThan(shell.indexOf(foot));
+    expect(shell.lastIndexOf(fade)).toBeLessThan(shell.lastIndexOf(foot));
+    expect(shell.lastIndexOf("</Animated.ScrollView>")).toBeLessThan(shell.lastIndexOf(fade));
+    const own = read("src/ui/ToolbarFade.tsx");
+    // Never in the way of a touch, from the screen's foot up past the toolbar's glass, lighter at its top.
+    expect(own).toContain('pointerEvents="none"');
+    expect(own).toContain("export const TOOLBAR_FADE = 68;");
+    expect(own).toContain("const ALPHAS = [0, 0.62, 0.9] as const;");
+    expect(own).toContain("style={[styles.fade, { height: bottom + TOOLBAR_FADE }]}");
+    expect(own).toContain('fade: { position: "absolute", left: 0, right: 0, bottom: 0 },');
+  });
+
+  test("no native change for it: iOS drew no soft edge under this toolbar, even with the list named to it", () => {
+    // Told the list as the bottom edge's scroll view (a react-native-screens patch), iOS 26 still left the rows sharp
+    // in the Simulator's pictures; the patch went back to what it was.
+    const patch = root("patches/react-native-screens@4.30.0.patch");
+    expect(patch).not.toContain("setContentScrollView");
+    expect(patch).not.toContain("setToolbarItems");
   });
 
   test("the preview's toolbar walk pictures it: a long list at rest under the toolbar, first as Chats", () => {

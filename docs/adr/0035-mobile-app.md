@@ -147,11 +147,12 @@ before iOS 26, and the system's tab bar on a wide window (an iPad, an unfolded i
   control as a child before the content, so one that came and went with the search would remount the root's content.
   The search tab stays for the other layouts and for links to it.
 - **The work line.** A capsule of the system's glass over the toolbar (`AlongOverToolbar`); the lists keep its room.
-- **The soft edge under it.** iOS 26 fades and blurs the content under a bar on the scroll view set or found for that
-  bar's edge. Left to UIKit's own search, a tab root's rows passed sharp under the toolbar while the navigation bar's
-  edge showed over the same list (the screen's first view); the cause inside UIKit was not traced. A screen with
-  toolbar items names that list as the scroll view under its toolbar itself (react-native-screens, patched:
-  `RNSScreen`'s `setToolbarItems:animated:`, and again once the screen has appeared) and gives the choice back to the
-  system when its items go, so the screens without the toolbar and a wide window's tab bar stay as they were.
+- **The fade under it.** iOS 26 fades and blurs the content under a bar on the scroll view set or found for that bar's
+  edge. Under this toolbar it drew none: a tab root's rows passed sharp between the glass items while the navigation
+  bar's edge showed over the same list (the screen's first view), and naming the list as the bottom edge's scroll view
+  through react-native-screens left them sharp in the Simulator too (that patch was dropped). A root that carries the
+  toolbar lays a light fade of the screen's own color over the list's foot instead (`ui/ToolbarFade`, under the work
+  line's capsule, never in the way of a touch); the screens without the toolbar and a wide window's tab bar stay as
+  they were.
 - **Replaced.** The bar drawn by the app (a glass button that opened into a strip of the sections, with its own
   gesture and spring) is gone: its strip was laid out by the app and broke on the phone.
