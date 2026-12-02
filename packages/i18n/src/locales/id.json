@@ -6693,7 +6693,7 @@
           "runner": "Perbarui program agentes.chat di {{machine}} untuk memakainya."
         },
         "empty": "Belum ada server MCP di {{machine}}. Tambahkan di sana dengan `claude mcp add --scope user`.",
-        "onlyPairer": "Hanya orang yang menghubungkan {{machine}} yang menyalakan server atau kunci. Anda bisa mematikannya.",
+        "onlyPairer": "Hanya pemilik {{machine}} yang menyalakan server atau kunci. Anda bisa mematikannya.",
         "plan": "Berpikir dengan {{label}}, paket milik {{owner}}: apa yang dibaca server ini masuk ke akun itu.",
         "planOwnerless": "Berpikir dengan {{label}}: apa yang dibaca server ini masuk ke akun itu.",
         "kind": {

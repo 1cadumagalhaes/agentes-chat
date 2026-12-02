@@ -6703,7 +6703,7 @@
           "runner": "在 {{machine}} 上更新 agentes.chat 程序即可使用。"
         },
         "empty": "{{machine}} 上还没有 MCP 服务器。在那里用 `claude mcp add --scope user` 添加一个。",
-        "onlyPairer": "只有连接 {{machine}} 的人才能打开服务器或密钥。你可以关闭它们。",
+        "onlyPairer": "只有 {{machine}} 的主人才能打开服务器或密钥。你可以关闭它们。",
         "plan": "使用 {{owner}} 的套餐 {{label}} 思考：这些服务器读取的内容会发送到该账号。",
         "planOwnerless": "使用 {{label}} 思考：这些服务器读取的内容会发送到该账号。",
         "kind": {

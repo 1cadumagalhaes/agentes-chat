@@ -7510,7 +7510,7 @@ export const ptBR = {
           runner: "Atualize o programa do agentes.chat em {{machine}} para usar.",
         },
         empty: "Nenhum servidor MCP em {{machine}} ainda. Adicione lá com `claude mcp add --scope user`.",
-        onlyPairer: "Só quem conectou {{machine}} liga um servidor ou uma chave. Você pode desligar.",
+        onlyPairer: "Só quem é dono de {{machine}} liga um servidor ou uma chave. Você pode desligar.",
         plan: "Pensa com {{label}}, o plano de {{owner}}: o que esses servidores leem vai para essa conta.",
         planOwnerless: "Pensa com {{label}}: o que esses servidores leem vai para essa conta.",
         kind: {

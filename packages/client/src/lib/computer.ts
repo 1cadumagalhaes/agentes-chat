@@ -9,7 +9,7 @@ import { type ComputerState, computerKind, machineTitle } from "./machines";
  */
 export const ownMcpLocked = (v: AgentOwnMcp) => Boolean(v.blocked) && !v.on;
 
-/** A server's switch this viewer can't turn on: only whoever connected the computer adds, and not while blocked. */
+/** A server's switch this viewer can't turn on: only the computer's owner adds, and not while blocked. */
 export const ownMcpServerLocked = (v: AgentOwnMcp, s: AgentOwnMcpServer) => !s.on && (!v.canAdd || Boolean(v.blocked));
 
 /** The Vault keys this viewer may still give `s`: a program on the computer only, from those shared with the agent. */
@@ -18,7 +18,7 @@ export const ownMcpKeyChoices = (v: AgentOwnMcp, s: AgentOwnMcpServer) =>
 
 /**
  * The line under "Usar seus servidores MCP" when it picks servers one by one: why nothing can be turned on (blocked,
- * no servers there, only whoever connected the computer adds), then whose plan the agent thinks with, since what these
+ * no servers there, only the computer's owner adds), then whose plan the agent thinks with, since what these
  * servers read reaches that account. Empty when there is nothing to say.
  */
 export function ownMcpStatus(t: TFunction, v: AgentOwnMcp, machine: string): string {

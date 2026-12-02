@@ -6930,7 +6930,7 @@
           "runner": "Kullanmak için {{machine}} üzerindeki agentes.chat programını güncelleyin."
         },
         "empty": "{{machine}} üzerinde henüz MCP sunucusu yok. Orada `claude mcp add --scope user` ile bir tane ekleyin.",
-        "onlyPairer": "Bir sunucuyu veya anahtarı yalnızca {{machine}} cihazını bağlayan kişi açar. Siz kapatabilirsiniz.",
+        "onlyPairer": "Bir sunucuyu veya anahtarı yalnızca {{machine}} cihazının sahibi açar. Siz kapatabilirsiniz.",
         "plan": "{{owner}} kişisinin planı {{label}} ile düşünür: bu sunucuların okuduğu o hesaba gider.",
         "planOwnerless": "{{label}} ile düşünür: bu sunucuların okuduğu o hesaba gider.",
         "kind": {

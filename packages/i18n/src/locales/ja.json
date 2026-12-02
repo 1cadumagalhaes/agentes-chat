@@ -6671,7 +6671,7 @@
           "runner": "使うには、{{machine}}のagentes.chatプログラムをアップデートしてください。"
         },
         "empty": "{{machine}}にはまだMCPサーバーがありません。そこで`claude mcp add --scope user`を使って追加してください。",
-        "onlyPairer": "サーバーやキーをオンにできるのは{{machine}}を接続した人だけです。オフにすることはできます。",
+        "onlyPairer": "サーバーやキーをオンにできるのは{{machine}}の持ち主だけです。オフにすることはできます。",
         "plan": "{{owner}}のプラン{{label}}で考えます。これらのサーバーが読んだ内容はそのアカウントに送られます。",
         "planOwnerless": "{{label}}で考えます。これらのサーバーが読んだ内容はそのアカウントに送られます。",
         "kind": {

@@ -7506,7 +7506,7 @@
           "runner": "Zaktualizuj program agentes.chat na {{machine}}, żeby z tego korzystać."
         },
         "empty": "Na {{machine}} nie ma jeszcze serwerów MCP. Dodaj tam jeden poleceniem `claude mcp add --scope user`.",
-        "onlyPairer": "Tylko osoba, która połączyła {{machine}}, włącza serwer lub klucz. Ty możesz je wyłączyć.",
+        "onlyPairer": "Tylko osoba, do której należy {{machine}}, włącza serwer lub klucz. Ty możesz je wyłączyć.",
         "plan": "Myśli z {{label}}, planem {{owner}}: to, co czytają te serwery, trafia na to konto.",
         "planOwnerless": "Myśli z {{label}}: to, co czytają te serwery, trafia na to konto.",
         "kind": {

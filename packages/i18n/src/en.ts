@@ -7638,7 +7638,7 @@ export const en = {
           runner: "Update the agentes.chat program on {{machine}} to use it.",
         },
         empty: "No MCP servers on {{machine}} yet. Add one there with `claude mcp add --scope user`.",
-        onlyPairer: "Only whoever connected {{machine}} turns a server or a key on. You can turn them off.",
+        onlyPairer: "Only the owner of {{machine}} turns a server or a key on. You can turn them off.",
         /** The saved sign-in the agent thinks with: the servers' data goes to that plan's account. */
         plan: "Thinks with {{label}}, {{owner}}'s plan: what these servers read goes to that account.",
         planOwnerless: "Thinks with {{label}}: what these servers read goes to that account.",

@@ -17183,7 +17183,7 @@
     "value": "No MCP servers on {{machine}} yet. Add one there with `claude mcp add --scope user`."
   },
   "agentPage.computer.ownMcp.onlyPairer": {
-    "value": "Only whoever connected {{machine}} turns a server or a key on. You can turn them off."
+    "value": "Only the owner of {{machine}} turns a server or a key on. You can turn them off."
   },
   "agentPage.computer.ownMcp.plan": {
     "value": "Thinks with {{label}}, {{owner}}'s plan: what these servers read goes to that account."

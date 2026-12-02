@@ -6669,7 +6669,7 @@
           "runner": "사용하려면 {{machine}}에서 agentes.chat 프로그램을 업데이트하세요."
         },
         "empty": "{{machine}}에 아직 MCP 서버가 없습니다. 그곳에서 `claude mcp add --scope user`로 추가하세요.",
-        "onlyPairer": "{{machine}}을(를) 연결한 사람만 서버나 키를 켤 수 있습니다. 끄는 것은 할 수 있습니다.",
+        "onlyPairer": "{{machine}}의 주인만 서버나 키를 켤 수 있습니다. 끄는 것은 할 수 있습니다.",
         "plan": "{{owner}}의 플랜 {{label}}(으)로 생각합니다. 이 서버들이 읽은 내용은 그 계정으로 갑니다.",
         "planOwnerless": "{{label}}(으)로 생각합니다. 이 서버들이 읽은 내용은 그 계정으로 갑니다.",
         "kind": {

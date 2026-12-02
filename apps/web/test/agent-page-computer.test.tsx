@@ -347,6 +347,8 @@ describe("Use your MCP servers, in its settings' computer section", () => {
     expect(screen().getByRole("switch", { name: "notes" }).hasAttribute("disabled")).toBe(false);
     expect(screen().getByRole("switch", { name: "tracker" }).hasAttribute("disabled")).toBe(true);
     expect(screen().queryByRole("combobox", { name: "Adicionar chave" })).toBeNull();
-    expect(document.body.textContent).toContain("Só quem conectou Mac mini liga um servidor ou uma chave.");
+    expect(document.body.textContent).toContain(
+      "Só quem é dono de Mac mini liga um servidor ou uma chave. Você pode desligar.",
+    );
   });
 });

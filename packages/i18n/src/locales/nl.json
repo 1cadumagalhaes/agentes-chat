@@ -6993,7 +6993,7 @@
           "runner": "Werk het agentes.chat-programma op {{machine}} bij om dit te gebruiken."
         },
         "empty": "Nog geen MCP-servers op {{machine}}. Voeg er daar een toe met `claude mcp add --scope user`.",
-        "onlyPairer": "Alleen wie {{machine}} heeft verbonden, zet een server of een sleutel aan. Jij kunt ze uitzetten.",
+        "onlyPairer": "Alleen de eigenaar van {{machine}} zet een server of een sleutel aan. Jij kunt ze uitzetten.",
         "plan": "Denkt met {{label}}, het abonnement van {{owner}}: wat deze servers lezen, gaat naar dat account.",
         "planOwnerless": "Denkt met {{label}}: wat deze servers lezen, gaat naar dat account.",
         "kind": {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { FILE_PULL_PROTOCOL, MAX_INLINE_FILE_BYTES, OWN_MCP_PROTOCOL } from "@agenteschat/adapters";
+import { FILE_PULL_PROTOCOL, LOCAL_MCP_PROTOCOL, MAX_INLINE_FILE_BYTES, OWN_MCP_PROTOCOL } from "@agenteschat/adapters";
 import {
   ASK_AGAIN,
   approvalMessage,
@@ -1025,6 +1025,50 @@ describe("the agent's computer API", () => {
     // All off: anyone who manages the agent.
     expect(await setAgentOwnMcp(f.db, bia.id, f.org.id, f.agent.id, false)).toMatchObject({ on: false });
     expect(await agentOwnMcp(f.db, turn)).toBeNull();
+  });
+
+  test("own MCP servers on the server's own computer: in single mode its pairer's, as one they connected", async () => {
+    f = await setup();
+    const deps = { db: f.db, pubsub: f.pubsub };
+    const bia = await addMember(f.db, f.org.id, "admin", "bia");
+    const mac = await pairMachine(deps, f.owner.id, f.org.id, { name: "Mac", ...RUNNER });
+    await setAgentComputerTarget(deps, f.owner.id, f.org.id, f.agent.id, mac.machineId);
+    await f.db.update(schema.agents).set({ brain: "claude_code" }).where(eq(schema.agents.id, f.agent.id));
+    caches.agents.delete(`${f.org.id}:${f.agent.id}`);
+    const claude = { version: "2.1.0", mcpServers: [{ name: "notes", type: "stdio" as const }] };
+    const machine = (patch: Partial<typeof schema.machines.$inferInsert>) =>
+      f.db.update(schema.machines).set(patch).where(eq(schema.machines.id, mac.machineId));
+    await machine({ kind: "host", lastSeenAt: new Date(), executors: { claude } });
+    const turn = { orgId: f.org.id, agentId: f.agent.id, session: { machineId: mac.machineId } };
+    const view = async (userId: string) => (await getAgentComputer(f.db, userId, f.org.id, f.agent.id)).ownMcp;
+    const put = (userId: string, servers: { name: string }[]) =>
+      setAgentOwnMcp(f.db, userId, f.org.id, f.agent.id, { servers });
+
+    // Single mode: offered to whoever manages the agent; only its recorded pairer turns a server on.
+    expect(await view(bia.id)).toMatchObject({ on: false, blocked: null, canAdd: false });
+    await expect(put(bia.id, [{ name: "notes" }])).rejects.toMatchObject({ code: "machine.not_owner" });
+    expect(await put(f.owner.id, [{ name: "notes" }])).toMatchObject({ on: true, canAdd: true });
+    expect(await agentOwnMcp(f.db, turn)).toEqual({ servers: [{ name: "notes" }] });
+    // A runner before LOCAL_MCP_PROTOCOL would load the owner's settings too: not here.
+    await machine({ protocol: LOCAL_MCP_PROTOCOL - 1 });
+    expect(await view(f.owner.id)).toMatchObject({ blocked: "runner" });
+    expect(await agentOwnMcp(f.db, turn)).toBeNull();
+    await machine({ protocol: LOCAL_MCP_PROTOCOL });
+
+    // Nobody's own: system mode, a mode not known yet (no hello), no recorded pairer, the workspace's computer.
+    for (const patch of [
+      { executors: { mode: "system" as const, claude } },
+      { executors: { claude }, lastSeenAt: null },
+      { lastSeenAt: new Date(), pairedByUserId: null },
+      { kind: "managed" as const, pairedByUserId: f.owner.id },
+    ]) {
+      await machine(patch);
+      expect(await view(f.owner.id)).toBeNull();
+      expect(await agentOwnMcp(f.db, turn)).toBeNull();
+      await expect(put(f.owner.id, [{ name: "notes" }])).rejects.toMatchObject({
+        code: "machine.own_mcp_no_computer",
+      });
+    }
   });
 });
 
