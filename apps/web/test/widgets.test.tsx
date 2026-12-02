@@ -173,11 +173,13 @@ describe("My Home as a mural (ADR 0135)", () => {
     expect(mosaicRows(240)).toBe(264);
     expect(mosaicRows(253)).toBe(288);
     expect(mosaicRows(0)).toBe(24);
-    // Every cell spans its rows and its card fills them but the gap (happy-dom lays nothing out: no height).
+    // Until its cards can be measured (happy-dom lays nothing out) the board is a plain grid: no 1px rows, no spans,
+    // no card held at a step it never measured.
+    expect(mural().querySelector(".wgrid")?.hasAttribute("data-mosaic")).toBe(false);
     for (const id of order()) {
       const cell = cellOf(id ?? "");
-      expect(cell.style.gridRow).toBe("span 24");
-      expect((cell.firstElementChild as HTMLElement).style.minHeight).toBe("12px");
+      expect(cell.style.gridRow).toBe("");
+      expect((cell.firstElementChild as HTMLElement).style.minHeight).toBe("");
     }
   });
 

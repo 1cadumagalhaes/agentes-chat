@@ -390,19 +390,34 @@ function useMosaic(root: RefObject<HTMLDivElement | null>, count: number) {
     const grid = root.current;
     if (!grid) return;
     const lay = () => {
-      for (const cell of grid.querySelectorAll<HTMLElement>(":scope > .wb-cell, :scope > .wb-spot")) {
-        if (cell.hidden) continue;
-        const card = cell.classList.contains("wb-cell") ? (cell.firstElementChild as HTMLElement | null) : null;
-        let natural: number;
-        if (card) {
-          card.style.minHeight = "";
-          natural = card.getBoundingClientRect().height;
-        } else natural = Number.parseFloat(cell.style.minHeight) || cell.getBoundingClientRect().height;
-        const total = mosaicRows(natural);
+      const cells = [...grid.querySelectorAll<HTMLElement>(":scope > .wb-cell, :scope > .wb-spot")].filter(
+        (cell) => !cell.hidden,
+      );
+      const cards = cells.map((cell) =>
+        cell.classList.contains("wb-cell") ? (cell.firstElementChild as HTMLElement | null) : null,
+      );
+      for (const card of cards) if (card) card.style.minHeight = "";
+      const naturals = cells.map((cell, i) => {
+        const card = cards[i];
+        return card
+          ? card.getBoundingClientRect().height
+          : Number.parseFloat(cell.style.minHeight) || cell.getBoundingClientRect().height;
+      });
+      // Nothing laid out yet (off screen, or no layout at all): a plain grid until the cards can be measured, never
+      // 1px rows with every card squeezed into its least step.
+      if (!naturals.some((h) => h > 0)) {
+        delete grid.dataset.mosaic;
+        for (const cell of cells) cell.style.gridRow = "";
+        return;
+      }
+      grid.dataset.mosaic = "";
+      cells.forEach((cell, i) => {
+        const total = mosaicRows(naturals[i] ?? 0);
+        const card = cards[i];
         if (card) card.style.minHeight = `${total - MOSAIC_GAP}px`;
         const span = `span ${total}`;
         if (cell.style.gridRow !== span) cell.style.gridRow = span;
-      }
+      });
     };
     lay();
     if (typeof ResizeObserver !== "function") return;
