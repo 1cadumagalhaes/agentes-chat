@@ -314,8 +314,6 @@ export function ChatHeader({
   });
   const sides = menuBar ? (layout.sides ?? undefined) : undefined;
   const orbit = menuBar ? layout.orbit : undefined;
-  // The channel's sky in the pill, as an agent's DM: the color of the first agent in it.
-  const channelColor = agentLook(dir.agentById.get(roster.data?.find((r) => r.type === "agent")?.id ?? "")).color;
   const dmColor = dmAgentId ? agentLook(dmAgent).color : undefined;
   const hereLine = roster.data ? t("mobile.chat.here", { count: roster.data.length }) : undefined;
   // A personal workspace's group conversation (ADR 0159), from a server that lists its agents: its agents as its face
@@ -374,13 +372,11 @@ export function ChatHeader({
           title={channel.name}
           subtitle={groupLine ?? hereLine}
           group={group}
-          color={channelColor}
           roster={roster.data}
           onPress={pressMembers}
           extraActions={channelExtra}
           leadRoom={leadRoom}
           sides={sides}
-          inView={pillInView}
           onHold={onHoldPill}
           holdHint={holdHint}
           // A channel's pill opens who is in it, and says so (its "…" holds the options).
@@ -416,7 +412,6 @@ export function ChatHeader({
       hereLine,
       group,
       groupLine,
-      channelColor,
       roster.data,
       pressMembers,
       channelExtra,

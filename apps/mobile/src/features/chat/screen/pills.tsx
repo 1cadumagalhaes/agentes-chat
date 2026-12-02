@@ -177,28 +177,24 @@ export const DmPill = memo(function DmPill({
 /**
  * A channel's pill: its name, how many are in it and the first faces; a tap opens who is in it. A personal workspace's
  * group conversation (`group`, ADR 0159) leads with its agents as its face, where a DM's face is, and has no faces after
- * its name.
+ * its name. Plain glass: the sky is an agent's, and a channel is no one agent's (one of its agents' colors read as a
+ * stray tint behind the faces).
  */
 export const ChannelPill = memo(function ChannelPill({
   title,
   subtitle,
   label,
   group,
-  color,
   roster,
   extraActions,
-  inView,
   ...hands
 }: PillHands & {
   title: string;
   subtitle: string | undefined;
   label: string;
   group: { agentIds: string[]; count: number } | null;
-  color: ComponentProps<typeof HeaderPill>["color"];
   roster: RosterMember[] | undefined;
   extraActions: number;
-  /** Its screen shows: the sky in it moves only then. */
-  inView: boolean;
 }) {
   if (PERF_BENCH) markChatOpening("pill");
   const c = useColors();
@@ -242,10 +238,8 @@ export const ChannelPill = memo(function ChannelPill({
       lead={lead}
       title={title}
       subtitle={subtitle}
-      color={color}
       trailing={trailing}
       extraActions={extraActions}
-      inView={inView}
       label={label}
       {...hands}
     />
