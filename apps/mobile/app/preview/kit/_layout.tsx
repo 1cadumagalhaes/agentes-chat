@@ -1,6 +1,7 @@
 import { type NativeStackNavigationOptions, Stack } from "expo-router";
 import { useMemo } from "react";
 import { PERF_BENCH } from "@/lib/perf-bench";
+import { PreviewOrg } from "@/providers/org";
 import { LandOn, useLargeTitleOptions, usePushedOptions, useScrollUnderPushedOptions } from "@/ui/navigation";
 import { useTheme } from "@/ui/theme";
 
@@ -28,11 +29,16 @@ function KitStack() {
     [colors, pushed, scrollUnder],
   );
   const grouped = useMemo(() => ({ ...page, contentStyle: { backgroundColor: colors.grouped } }), [page, colors]);
+  // A stand-in workspace around the whole stack: the navigator draws a bar's title and buttons in its own tree, outside
+  // the screen, and the conversation's pill and the agent's tasks there read the workspace (`header`).
   return (
-    <Stack screenOptions={page}>
-      <Stack.Screen name="index" options={{ ...large, title: "Ajustes" }} />
-      <Stack.Screen name="controls" options={grouped} />
-      <Stack.Screen name="chat" options={page} />
-    </Stack>
+    <PreviewOrg>
+      <Stack screenOptions={page}>
+        <Stack.Screen name="index" options={{ ...large, title: "Ajustes" }} />
+        <Stack.Screen name="controls" options={grouped} />
+        <Stack.Screen name="chat" options={page} />
+        <Stack.Screen name="header" options={page} />
+      </Stack>
+    </PreviewOrg>
   );
 }

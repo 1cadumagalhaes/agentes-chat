@@ -1,7 +1,7 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { materialPanePill, pillRoom } from "../src/features/chat/pill-room";
+import { centredRoom, materialPanePill, pillRoom } from "../src/features/chat/pill-room";
 
 test("iOS 26: the pill stops before the right buttons' glass group, as measured on a 430-point iPhone", () => {
   // An agent's DM with its tasks counted (a 57-point view), its computer and "…": the group measured 179 points (231 to
@@ -18,6 +18,40 @@ test("iOS 26: the pill stops before the right buttons' glass group, as measured 
 test("iOS before 26: 44-point buttons side by side, the counted views as wide as they measure", () => {
   expect(pillRoom(400, 1, 0, false)).toBe(204);
   expect(pillRoom(400, 1, 60, false)).toBe(144);
+});
+
+describe("the room UIKit centres a title in: the wider side mirrored, 2 points of air on each side", () => {
+  // The phones' widths: a 375-point one, 390, 393, 402, 420 and 440.
+  const phones = [375, 390, 393, 402, 420, 440];
+
+  test("one item a side (back · pill · '…'): W − 172, room for a face, a name and its line on every phone", () => {
+    expect(phones.map((w) => centredRoom(w, 1, 1))).toEqual([203, 218, 221, 230, 248, 268]);
+  });
+
+  test("two on the wider side, either side: W − 292, under the pill's 96 on a 375-point phone", () => {
+    expect(phones.map((w) => centredRoom(w, 1, 2))).toEqual([83, 98, 101, 110, 128, 148]);
+    expect(phones.map((w) => centredRoom(w, 2, 1))).toEqual([83, 98, 101, 110, 128, 148]);
+    expect(phones.map((w) => centredRoom(w, 2, 2))).toEqual([83, 98, 101, 110, 128, 148]);
+    // Where a second item stops fitting: 388 points.
+    expect(centredRoom(388, 1, 2)).toBe(96);
+    expect(centredRoom(387, 1, 2)).toBe(95);
+  });
+
+  test("three items: a sliver on the widest phones only, never below zero; each item more costs 120 points", () => {
+    expect(phones.map((w) => centredRoom(w, 1, 3))).toEqual([0, 0, 0, 0, 8, 28]);
+    expect(centredRoom(430, 1, 1) - centredRoom(430, 1, 2)).toBe(120);
+    expect(centredRoom(430, 1, 2) - centredRoom(430, 1, 3)).toBe(120);
+  });
+
+  test("iOS before 26 keeps its own numbers under the same rule: 16 from the edge, 44 a button, 16 to the title", () => {
+    expect(centredRoom(390, 1, 1, false)).toBe(234);
+    expect(centredRoom(390, 1, 2, false)).toBe(146);
+  });
+
+  test("the pill takes it as its slot when told the bar's sides, the bar's width less its side insets", () => {
+    const pill = readFileSync(join(import.meta.dir, "../src/features/chat/HeaderPill.tsx"), "utf8");
+    expect(pill).toContain("centredRoom(screen - inset.left - inset.right, sides.left, sides.right, LIQUID)");
+  });
 });
 
 test("Android's title in the native bar sizes itself in the room the bar gives a title: no pill room to work out there", () => {

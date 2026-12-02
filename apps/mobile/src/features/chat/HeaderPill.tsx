@@ -12,6 +12,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import { LivePause } from "@/agent/live";
 import { needsHeaderBlur } from "@/lib/nav";
@@ -21,7 +22,7 @@ import { Glass, haptics, motion, PressScale, Text, useReducedMotion, useTheme } 
 import { usePane } from "@/ui/pane";
 import { rippleOf } from "@/ui/ripple";
 import { useFontScale } from "@/ui/text-scale";
-import { materialPanePill, panePillRoom, pillRoom } from "./pill-room";
+import { centredRoom, materialPanePill, panePillRoom, pillRoom } from "./pill-room";
 
 /** iOS 26's bar, whose buttons are the system's glass ones; before it our own 44-point buttons side by side. */
 const LIQUID = Platform.OS === "ios" && !needsHeaderBlur(Platform.OS, Platform.Version);
@@ -94,6 +95,13 @@ export interface HeaderPillProps {
   extraActions?: number;
   /** The width of our own counted views first in the buttons' group (an agent's tasks, a computer's line), measured. */
   leadRoom?: number;
+  /**
+   * How many of the bar's items stand on each side, the back button and "…" included (iOS): the slot is then the room
+   * UIKit centres a title view in (`centredRoom`), so the pill stands in the middle of the screen whatever its width.
+   * Without it, the room between the back button and the right buttons (`pillRoom`), which UIKit lays after the back
+   * button when the sides differ. A pane's bar (ADR 0212) is fed the same counts through `extraActions`.
+   */
+  sides?: { left: number; right: number } | undefined;
   onHold?: () => void;
   /** What a screen reader says the hold does. */
   holdHint?: string;
@@ -123,8 +131,9 @@ export const HeaderPill = memo(function HeaderPill(props: HeaderPillProps) {
  * and line, a person's status (ADR 0084). A channel shows who is in on the right. Held (`onHold`), it opens the
  * conversation switcher.
  *
- * The bar lays its title out once: the slot keeps the width of the room beside the buttons, and only the pill
- * inside it changes, on the UI thread, so the native bar never lays out again while it moves.
+ * The bar lays its title out once: the slot keeps the width of the room beside the buttons (with `sides`, the room the
+ * bar centres a title in, the same for as long as the items on the bar stay), and only the pill inside it changes, on
+ * the UI thread, so the native bar never lays out again while it moves.
  *
  * Reading up the conversation (`collapsed`), the pill closes to its lead alone, a glass circle: the screen is only
  * messages. While an agent works its quiet line says each step, many a minute: the pill then holds the room's width
@@ -142,6 +151,7 @@ function GlassPill({
   label,
   extraActions = 0,
   leadRoom = 0,
+  sides,
   onHold,
   holdHint,
   collapsed = false,
@@ -150,11 +160,15 @@ function GlassPill({
   const { colors } = useTheme();
   const reduced = useReducedMotion();
   const { width: screen } = useWindowDimensions();
+  const inset = useSafeAreaInsets();
   // In a pane (ADR 0212) the bar is the pane's: as wide as the pane, with no back button.
   const pane = usePane();
   const room = pane
     ? panePillRoom(pane.width, extraActions, leadRoom)
-    : pillRoom(screen, extraActions, leadRoom, LIQUID);
+    : sides
+      ? // The bar's own width: the window's, less the side insets it keeps clear (a landscape notch, an iPad's edge).
+        centredRoom(screen - inset.left - inset.right, sides.left, sides.right, LIQUID)
+      : pillRoom(screen, extraActions, leadRoom, LIQUID);
 
   const [nameWidth, setNameWidth] = useState<number | null>(null);
   const [lineWidth, setLineWidth] = useState(0);

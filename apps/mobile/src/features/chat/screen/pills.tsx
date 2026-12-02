@@ -4,6 +4,7 @@ import { capitalize } from "@agenteschat/client/lib/format";
 import { type ComponentProps, memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, StyleSheet, View } from "react-native";
+import { LivePause } from "@/agent/live";
 import { markChatOpening, PERF_BENCH } from "@/lib/perf-bench";
 import { Icon, type IconName } from "@/ui";
 import { AgentFace, Face } from "../../shared/Face";
@@ -57,6 +58,8 @@ export const ThreadPill = memo(function ThreadPill({
  * A DM's pill: who it is with and how they are (ADR 0084), an agent's presence and what it does (its step, from its
  * runs here and the questions it asks), a person's line. The face moves only while the screen shows:
  * the header is drawn outside the screen's pause (`FocusLive`), and it moved under every screen pushed over it.
+ * With `orbit` told, the agent's face wears the rings while any of its tasks works or it works here (the bar's items
+ * are the system's, whose images hold still), and its "working" badge goes: one sign of work on a face, as in the lists.
  */
 export const DmPill = memo(function DmPill({
   name,
@@ -73,6 +76,8 @@ export const DmPill = memo(function DmPill({
   quietBelow,
   extraActions,
   inView,
+  sides,
+  orbit,
   ...hands
 }: PillHands & {
   name: string;
@@ -93,6 +98,13 @@ export const DmPill = memo(function DmPill({
   quietBelow: boolean;
   extraActions: number;
   inView: boolean;
+  /** The bar's items on each side (`HeaderPill`'s `sides`): the pill stands in the middle of the screen. */
+  sides?: { left: number; right: number } | undefined;
+  /**
+   * Any of the agent's tasks at work, here or elsewhere (ADR 0128), where the bar shows no drawing of its own for them:
+   * the face wears the rings then, and while it works here. Not told: the face never wears them.
+   */
+  orbit?: boolean | undefined;
 }) {
   // Measuring builds only: the bar draws the pill in its own pass, right after the screen's commit (`perf-bench`).
   if (PERF_BENCH) markChatOpening("pill");
@@ -115,23 +127,24 @@ export const DmPill = memo(function DmPill({
   // The presence badge's ring is what the face stands on: the pill's glass on iOS, the bar itself on Android (its
   // opaque band, in the bars' tone).
   const ring = Platform.OS === "android" ? c.chrome : c.glassSolid;
-  const lead = useMemo(
-    () =>
-      agentId ? (
-        <AgentFace
-          agentId={agentId}
-          size={32}
-          framed={false}
-          mode={busy ? "run" : "idle"}
-          presence
-          ring={ring}
-          live={inView}
-        />
-      ) : (
-        <Face who={{ type: withType, id: withId }} size={32} live={false} presence ring={ring} />
-      ),
-    [agentId, busy, ring, inView, withType, withId],
-  );
+  const ringed = Boolean(agentId) && orbit !== undefined && (orbit || busy);
+  const lead = useMemo(() => {
+    if (!agentId) return <Face who={{ type: withType, id: withId }} size={32} live={false} presence ring={ring} />;
+    const face = (
+      <AgentFace
+        agentId={agentId}
+        size={32}
+        framed={false}
+        mode={busy ? "run" : "idle"}
+        presence
+        ring={ring}
+        live={inView}
+        orbit={ringed}
+      />
+    );
+    // The bar draws the pill outside the screen's pause (`FocusLive`): the rings hold still while it doesn't show.
+    return ringed ? <LivePause paused={!inView}>{face}</LivePause> : face;
+  }, [agentId, busy, ring, inView, ringed, withType, withId]);
   return (
     <HeaderPill
       lead={lead}
@@ -141,6 +154,7 @@ export const DmPill = memo(function DmPill({
       working={busy}
       collapsed={isFar && quietBelow}
       extraActions={extraActions}
+      sides={sides}
       inView={inView}
       label={
         agentId
