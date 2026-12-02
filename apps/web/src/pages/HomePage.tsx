@@ -31,7 +31,7 @@ import { isRightHand } from "@agenteschat/client/lib/right-hand";
 import { dayPart } from "@agenteschat/client/lib/welcome";
 import { WORKING_POLL_MS, type WorkItem, workByAgent, workingNow } from "@agenteschat/client/lib/working";
 import { modeKey } from "@agenteschat/client/lib/workspace-mode";
-import { Composer, EmptyState, GroupHeading, Icon, OrbitGlyph, PageHeader, Select } from "@agenteschat/ui";
+import { AvatarStack, Composer, EmptyState, GroupHeading, Icon, OrbitGlyph, PageHeader, Select } from "@agenteschat/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, type RefObject, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -186,9 +186,15 @@ export function HomePage() {
                 {t("home.calm.text")}
               </EmptyState>
             ) : loaded ? (
-              <p className="wg__empty">{t("home.summary.calm")}</p>
+              <p className="wg__empty">
+                <span className="wg__empty-mark" aria-hidden="true">
+                  <Icon name="check" size={14} />
+                </span>
+                <span>{t("home.summary.calm")}</span>
+              </p>
             ) : null,
-          horizon: !(waitingCount === 0 && calm),
+          // Only rows get the horizon: an empty tile is one line, as tall as it.
+          horizon: waitingCount > 0,
         }}
         working={{
           title: t("home.working.title"),
@@ -206,8 +212,23 @@ export function HomePage() {
                 ))}
               </ul>
             ) : (
-              <p className="wg__empty">{t("home.working.none")}</p>
+              // Nobody at work: the team's faces, free, before the words (the clock when there is no agent yet).
+              <p className="wg__empty">
+                {dir.agents.length > 0 ? (
+                  <AvatarStack className="wg__empty-faces" aria-hidden="true">
+                    {dir.agents.slice(0, HOME_FREE_FACES).map((a) => (
+                      <AgentAvatar key={a.id} agentId={a.id} name={a.name} size="sm" />
+                    ))}
+                  </AvatarStack>
+                ) : (
+                  <span className="wg__empty-mark" aria-hidden="true">
+                    <Icon name="clock" size={14} />
+                  </span>
+                )}
+                <span>{t("home.working.none")}</span>
+              </p>
             ),
+          horizon: working.length > 0,
         }}
       />
 
@@ -375,6 +396,8 @@ function Section({
 
 /** The places "Continuar de onde parou" shows on Início; "Ver tudo" opens ⌘K, which lists more. */
 const CONTINUE_ROWS = 3;
+/** Faces in "Working now" when nobody works: the first few of the team, free. */
+const HOME_FREE_FACES = 5;
 
 /**
  * "Continuar de onde parou": where I was last, on any device (a thread, a DM, a task's chat…), so a person who moves

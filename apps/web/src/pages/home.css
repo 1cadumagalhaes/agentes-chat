@@ -133,9 +133,31 @@ html:not([data-pointer]) :is(a, button).home-row:focus-visible {
   margin-left: 0;
   margin-right: 8px;
 }
+/* The tile head's link ends on the tile's edge inset and takes no height of its own: both tiles' titles on one line. */
 .home-mural .wg--fixed .wg__head .home-sec__more {
-  margin-right: 6px;
+  margin-right: 0;
   font-size: 13px;
+  line-height: 20px;
+}
+/* In a fixed tile the rows sit on its 20px inset, under its title. */
+.wg--fixed .home-row {
+  padding-right: var(--wg-inset);
+  padding-left: var(--wg-inset);
+}
+.wg--fixed .home-row__acts:not(.home-row__acts--side) {
+  padding-right: var(--wg-inset);
+  padding-left: var(--wg-inset);
+}
+.wg--fixed .home-row__acts--side {
+  right: var(--wg-inset);
+}
+@media (max-width: 640px) {
+  .wg--fixed .home-wrow--side:has(.home-row__acts--side) > .home-row {
+    padding-right: var(--wg-inset);
+  }
+  .wg--fixed .home-row__acts--side {
+    padding: 0 var(--wg-inset) 12px;
+  }
 }
 /* A board's notice: the row, then what can be done right here, under its text. */
 .home-wrow > .home-row {
