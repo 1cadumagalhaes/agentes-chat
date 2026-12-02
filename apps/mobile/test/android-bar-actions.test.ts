@@ -102,6 +102,13 @@ describe("the bar's end on Android is Material 3's: 4 from the edge, a last glyp
     );
     expect(header).toMatch(/wordOpens,\s+wordBusy,\s+\],/);
     expect(body(parts, "function withWord(", "\n}\n")).toMatch(/<Button\s+size="bar"/);
+    // Beside icon buttons too: the word's busy reaches its button there, with the same spinner.
+    const word = body(parts, "function withWord(", "\n}\n");
+    expect(word).toMatch(/opens: boolean,\s+busy: boolean,\s+onPress: \(\) => void,/);
+    expect(word).toMatch(
+      /<Button\s+size="bar"\s+variant=\{opens \? "secondary" : "primary"\}\s+label=\{word\}\s+disabled=\{disabled\}\s+loading=\{busy\}/,
+    );
+    expect(header).toContain("withWord(actionOptions, word, wordOff, wordOpens, wordBusy, () => press.current?.())");
     // A settings page: the word's button with its spinner on Android, the spinner in its place on iOS and with no word.
     const page = src("features/settings/parts.tsx");
     expect(page).toContain('const ANDROID = Platform.OS === "android";');
@@ -117,6 +124,16 @@ describe("the bar's end on Android is Material 3's: 4 from the edge, a last glyp
       /variant=\{BAR_SUBTITLE\.variant\}\s+numberOfLines=\{1\}\s+style=\{\[BAR_SUBTITLE\.style, \{ color: lineColor \?\? c\.muted \}\]\}/,
     );
     expect(parts).toContain('import { BAR_SUBTITLE, BAR_TITLE } from "@/ui/cover";');
+  });
+
+  test("a title it draws keeps Material's 4 after it on Android: 8 from the edge alone, 4 before what is on its right", () => {
+    const title = body(parts, "function HeaderTitle({", "\n}\n");
+    // Inside the bar's 4 at its end (TopAppBarHorizontalPadding), as the native title and a pane's title end; iOS keeps
+    // only the width that centres it.
+    expect(title).toContain(
+      "<View style={[styles.headerTitle, IOS ? { maxWidth: width - 2 * side } : styles.titleEnd]}>",
+    );
+    expect(parts).toContain("titleEnd: { marginRight: 4 },");
   });
 
   test("expo-router's first frame and its fix for a height without the status bar start from the 64 bar", () => {
@@ -140,12 +157,44 @@ describe("a sheet's action row on Android is Material 3's list item", () => {
     expect(row).not.toContain("haptics.selection()");
   });
 
-  test("56 tall (72 with a hint), 16 between the lead and the words, an icon's 24 column or a face's 40", () => {
-    expect(row).toContain("ANDROID && [styles.actionMaterial, { minHeight: it.hint ? 72 : 56 }],");
+  test("56 tall (72 with a hint), 12 between the lead and the words as a page's lists, an icon's 24 column or an avatar's 40", () => {
+    expect(row).toContain("ANDROID && { minHeight: it.hint ? 72 : 56 },");
     expect(row).toContain("tall && (ANDROID ? styles.actionMaterialTall : styles.actionTall),");
-    expect(row).toContain("<View style={[styles.actionLead, ANDROID && { width: it.leading ? 40 : ACTION_GLYPH }]}>");
-    expect(parts).toContain("actionMaterial: { gap: 16, paddingVertical: 10 },");
+    // One spec with a page's lists, Material 3's list item (ListTokens): 16 at the sides, 10 above and under and 12
+    // between its slots, the grouped row's numbers (`GROUPED_ROW`, Material's on Android) with no gap of its own.
+    expect(parts).toMatch(
+      /action: \{[^}]*gap: 12,[^}]*paddingHorizontal: GROUPED_ROW\.padX,\s*paddingVertical: GROUPED_ROW\.padY,/,
+    );
+    expect(parts).not.toContain("actionMaterial:");
+    expect(src("ui/Grouped.tsx")).toMatch(/const M3_ROW = \{[^}]*padX: 16,\s*padY: 10,[^}]*gap: 12,\s*\} as const;/);
     expect(parts).toContain('actionMaterialTall: { alignItems: "flex-start", paddingVertical: 10 },');
+    // A lead its caller marks as an avatar stands in the list's avatar column (`GROUPED_ROW.lead`, 40 on Android); an
+    // icon or a small face in the 24 icon column, so their words start together (52; 68 beside an avatar).
+    expect(parts).toContain("  avatar?: boolean;\n");
+    expect(row).toContain("<View style={[styles.actionLead, ANDROID && !it.avatar && { width: ACTION_GLYPH }]}>");
+    expect(parts).toContain("actionLead: { width: GROUPED_ROW.lead,");
+    expect(parts).toContain("const ACTION_GLYPH = 24;");
+  });
+
+  test("its callers mark a lead as an avatar where it is one (the search's faces and tiles); a 20-point face stays with the icons", () => {
+    // Every lead of a search's results and of its filters' suggestions is a face or a tile of 30 points or more.
+    expect(src("features/search/SearchFilters.tsx")).toContain("export const RESULT_LEAD = 32;");
+    for (const file of ["features/search/SearchResults.tsx", "features/search/SearchFilters.tsx"]) {
+      const leads = src(file)
+        .split("leading: ")
+        .slice(1)
+        .map((rest) => rest.slice(0, rest.indexOf("label:")));
+      expect({ file, leads: leads.length > 0 }).toEqual({ file, leads: true });
+      for (const lead of leads) {
+        const sized = /size=\{(RESULT_LEAD|30)\}/.test(lead);
+        expect({ file, sized, avatar: lead.includes("avatar: true,") }).toEqual({ file, sized: true, avatar: true });
+      }
+    }
+    // A conversation's sheets: an agent's 20-point face among icon rows, in their 24 column.
+    const sheets = src("features/chat/sheets.tsx");
+    expect(sheets).toContain("leading: <AgentFace agentId={m.author.id} size={20} live={false} />,");
+    expect(sheets).toContain("leading: <AgentFace agentId={agentId} size={20} live={false} />,");
+    expect(sheets).not.toContain("avatar:");
   });
 
   test("its hint is Material's supporting text, and its 32-point switch sits on the label's line", () => {

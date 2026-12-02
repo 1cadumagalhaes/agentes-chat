@@ -175,6 +175,19 @@ describe("a screen in a pane (ADR 0212)", () => {
     expect(body(pane, "export function usePaneHeader(", "\n}\n")).toContain("busy: spec.word.busy ?? false");
   });
 
+  test("on Android a word or the screen's own view that ends the bar ends 16 in, as on a pushed screen's bar", () => {
+    const bar = body(pane, "function PaneBar(", "\n}\n");
+    const material = body(pane, "function MaterialPaneBar(", "\n}\n");
+    // 12 past the bar's 4 (`MATERIAL_PANE_BAR.edge`), where a last icon's glyph ends; the icon buttons need none.
+    expect(material).toContain("<View style={[styles.end, state.word || state.right ? styles.materialEnd : null]}>");
+    expect(pane).toContain("materialEnd: { marginRight: 12 },");
+    expect(MATERIAL_PANE_BAR.edge + 12).toBe(16);
+    // The same 12 the native bar's word and view get (`barEnd`).
+    expect(src("features/shared/parts.tsx")).toContain("barEnd: { marginRight: 12 },");
+    // iOS's pane bar keeps its own sides.
+    expect(bar).not.toContain("materialEnd");
+  });
+
   test("PushedHeader draws the same title, line and buttons in a pane: clear over a cover or a conversation", () => {
     const parts = src("features/shared/parts.tsx");
     const header = body(parts, "function PaneHeader({", "/** `PushedHeader` as the navigator's bar");
