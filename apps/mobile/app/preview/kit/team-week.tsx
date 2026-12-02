@@ -35,8 +35,13 @@ import { i18n, setLocale } from "@/providers/i18n";
 import { PreviewOrg } from "@/providers/org";
 import { useTheme } from "@/ui/theme";
 
-/** How long each part of the card stays in view: the pictures' script waits 1.5 s after a step, then takes one. */
-const STEP_MS = 3000;
+/**
+ * How long each part of the card stays in view: the pictures' script waits 1.5 s after a step, then takes one, and on
+ * the CI's Simulator finding the step and taking the picture took long enough that 3 s steps lost one of the two.
+ */
+const STEP_MS = 6000;
+/** When the walk starts: past the first launch's own work, so the script is reading the steps before the first. */
+const TOUR_FROM_MS = 4000;
 /** The conversation's own room under its last row (`ChatScreen`'s `LIST_END_AIR`). */
 const END_AIR = 22;
 
@@ -92,11 +97,14 @@ function Conversation() {
   const safe = useSafeAreaInsets();
   const [asks] = useState(() => new AskStore());
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  useTour([
-    { name: "team-week-top", ms: STEP_MS },
-    { name: "team-week-end", ms: STEP_MS, run: () => scroll.current?.scrollToEnd({ animated: false }) },
-    { name: "done", ms: 0 },
-  ]);
+  useTour(
+    [
+      { name: "team-week-top", ms: STEP_MS },
+      { name: "team-week-end", ms: STEP_MS, run: () => scroll.current?.scrollToEnd({ animated: false }) },
+      { name: "done", ms: 0 },
+    ],
+    TOUR_FROM_MS,
+  );
   return (
     <AskStoreProvider store={asks}>
       <RowLookContext.Provider value={look}>
