@@ -168,21 +168,34 @@ export function useOrgId(): string {
 export const useOrgIdMaybe = (): string | null => useContext(OrgIdContext);
 
 const NO_ORG_CHOICE = () => {};
+const NO_ORGS: OrgSummary[] = [];
+
+/** The id of the preview screens' stand-in workspace (`PreviewOrg`). */
+export const PREVIEW_ORG_ID = "preview";
 
 /**
  * Measuring builds' preview screens only (`app/preview`, drawn with no one signed in): a stand-in workspace, so the
  * pieces that read the current one (the bar's search: its recent searches and directory) draw there. Their requests
- * find nothing.
+ * find nothing. `orgs`: the stand-in workspaces the person is in, for a screen that reads them (You's workspace row);
+ * the one whose id is `PREVIEW_ORG_ID` is the current one. None by default: a workspace with nothing known of it.
  */
-export function PreviewOrg({ children }: { children: ReactNode }) {
+export function PreviewOrg({ children, orgs = NO_ORGS }: { children: ReactNode; orgs?: OrgSummary[] }) {
   const parent = useContext(OrgContext);
   const value = useMemo<OrgGate>(
-    () => ({ ...parent, state: { orgId: "preview", org: null, orgs: [], setOrgId: NO_ORG_CHOICE } }),
-    [parent],
+    () => ({
+      ...parent,
+      state: {
+        orgId: PREVIEW_ORG_ID,
+        org: orgs.find((o) => o.id === PREVIEW_ORG_ID) ?? null,
+        orgs,
+        setOrgId: NO_ORG_CHOICE,
+      },
+    }),
+    [parent, orgs],
   );
   return (
     <OrgContext.Provider value={value}>
-      <OrgIdContext.Provider value="preview">{children}</OrgIdContext.Provider>
+      <OrgIdContext.Provider value={PREVIEW_ORG_ID}>{children}</OrgIdContext.Provider>
     </OrgContext.Provider>
   );
 }

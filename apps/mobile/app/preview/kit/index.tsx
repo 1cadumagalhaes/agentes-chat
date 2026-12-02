@@ -29,16 +29,17 @@ const ROWS = [
  *
  * `?header=<variant>` (`agenteschat://preview/kit?header=menu`): no walk of its own; it pushes the conversation bar's
  * review (`header`) over itself, so that page has the system's back button, half of what centres its title. A link
- * straight to that page opens it alone in its stack, with no back button.
+ * straight to that page opens it alone in its stack, with no back button. `?page=<page>` (`?page=me`) does the same
+ * for another page of the kit, with its own walk: You (`me`), as pushed from a tab root's mark.
  */
 export default function PreviewKitRoot() {
   const { colors } = useTheme();
   const [view, setView] = useState("all");
   const [q, setQ] = useState("");
   const [on, setOn] = useState(true);
-  const { header } = useLocalSearchParams<{ header?: string }>();
+  const { header, page, v } = useLocalSearchParams<{ header?: string; page?: string; v?: string }>();
   useTour(
-    header
+    header || page
       ? []
       : [
           { name: "kit-root", ms: 3000 },
@@ -48,10 +49,11 @@ export default function PreviewKitRoot() {
         ],
   );
   useEffect(() => {
-    if (!header) return;
-    const timer = setTimeout(() => router.push(`/preview/kit/header?v=${header}` as never), 600);
+    const over = header ? `header?v=${header}` : page ? `${page}${v ? `?v=${v}` : ""}` : null;
+    if (!over) return;
+    const timer = setTimeout(() => router.push(`/preview/kit/${over}` as never), 600);
     return () => clearTimeout(timer);
-  }, [header]);
+  }, [header, page, v]);
   return (
     <LargeTitleScreen title="Ajustes">
       <View style={styles.block}>
