@@ -22126,7 +22126,7 @@ export const ptBR = {
   /** The referral service (ADR 0192): this server knows nothing of the program, only the way there. */
   referrals: {
     /** In the person's own menu, under Settings. */
-    open: "Indique e ganhe",
+    open: "Afiliados",
     failed: "Não deu para abrir agora. Tente de novo em instantes.",
   },
   /** A workspace's limits, set by the billing service (ADR 0079): people and files. */
