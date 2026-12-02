@@ -249,7 +249,7 @@ servers are reachable and keep the webhook alone.
   opened asks `GET /issues/{n}` once for `closed_by`, which the list leaves out. A pull request opened on a repository
   with an open code session asks `GET /pulls/{n}` once for its head branch, so one opened by hand from an agent's
   `agentes/*` branch reaches its code session (ADR 0215) as the webhook's would.
-- **Cursors.** `github_poll_cursors` (migration 0377): per workspace, repository and stream, `since` (GitHub's own time
+- **Cursors.** `github_poll_cursors` (migration 0379): per workspace, repository and stream, `since` (GitHub's own time
   of the newest item read) and the answer's `etag`. A stream's first look only sets `since` to now, so no backlog
   arrives. `since` is asked inclusively, so an unchanged answer keeps the same URL and comes back as a 304 to its
   ETag, which GitHub doesn't count against the rate limit. Fewer than 100 calls left in the installation's hour, a 429,

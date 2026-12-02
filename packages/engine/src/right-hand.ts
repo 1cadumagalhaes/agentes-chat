@@ -368,7 +368,7 @@ export const RIGHT_HAND_TURN = { mode: "chat" } as const;
  * outside; and a computer-brain agent's whose "Run code" (`sandbox:run`) is off, or on a computer whose Commands switch
  * is off (ADR 0252 addendum), so either switch means no shell for every brain. Grants are read fresh, never cached.
  * `turn.computer` marks a turn known to think on a computer: a model agent's mission turn runs Claude Code there, so the
- * Commands switch applies to it too, while Run code stays a computer-brain agent's (the agents migration 0377 covers).
+ * Commands switch applies to it too, while Run code stays a computer-brain agent's (the agents migration 0378 covers).
  */
 export async function locksTurn(
   db: Executor,

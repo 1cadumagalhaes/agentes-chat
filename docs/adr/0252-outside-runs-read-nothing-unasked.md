@@ -69,7 +69,7 @@ above: our tools only, no checkout, none of the owner's MCP servers.
 
 - Grants and the switch are read from the database on every turn, never from a cache, so a switch turned off holds
   from the next turn.
-- Migration 0377 gives `sandbox:run` to every existing computer-brain agent that lacked it (not the right hand, whose
+- Migration 0378 gives `sandbox:run` to every existing computer-brain agent that lacked it (not the right hand, whose
   tools are fixed), so Run code takes no agent's shell the day this ships; the lock applies to agents people switch off
   from then on. The migration covers Run code only: the Commands switch lives on the device, so an agent on a computer
   whose Commands switch is already off locks from the deploy (no shell, checkout, browser or secrets env), and on a
