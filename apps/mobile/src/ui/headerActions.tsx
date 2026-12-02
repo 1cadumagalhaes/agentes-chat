@@ -79,7 +79,8 @@ const barIcon = ({ sf }: { sf: SFSymbolName }) => ({ type: "sfSymbol" as const, 
  * buttons' glass, so the bar is one capsule whether it shows or not. `left` is a custom element (the avatar on
  * Início), shown without the shared glass behind it. On Android both are React views in the bar, the right ones
  * (`lead` first) Material 3's top app bar actions: icon buttons side by side with no container around them
- * (`HeaderCapsule`), a `menu` opening Material 3's menu from its button (`BarMenu`).
+ * (`HeaderCapsule`), a `menu` opening Material 3's menu from its button (`BarMenu`), and `trail` after them, the bar's
+ * last (the tab roots' workspace mark, where Material 3 puts a bar's avatar).
  * The options only change when the actions' icons or labels change; presses always reach the latest
  * handlers.
  */
@@ -88,6 +89,7 @@ export function useHeaderActionOptions({
   lead,
   left,
   leftActions,
+  trail,
 }: {
   right?: HeaderAction[] | undefined;
   /** Our own view first among the right actions, in their group (see above). */
@@ -95,6 +97,11 @@ export function useHeaderActionOptions({
   left?: ReactNode;
   /** Native buttons on the left (iOS): unlike a custom `left` view, they keep the large title collapsing. */
   leftActions?: HeaderAction[] | undefined;
+  /**
+   * Our own view after the right actions, the bar's last on Android: the tab roots' workspace mark, where Material 3
+   * puts a bar's avatar. iOS ignores it.
+   */
+  trail?: ReactNode;
 }): NativeStackNavigationOptions {
   const latest = useRef(right);
   const latestLeft = useRef(leftActions);
@@ -106,6 +113,8 @@ export function useHeaderActionOptions({
   const hasLeft = left != null;
   const leadSlot = useHeaderSlot(lead ?? null);
   const hasLead = lead != null;
+  const trailSlot = useHeaderSlot(trail ?? null);
+  const hasTrail = trail != null;
   const describe = (list: HeaderAction[] | undefined) =>
     (list ?? []).map(({ icon, sf, label, disabled, menu, menuTitle }) => ({
       icon,
@@ -198,7 +207,7 @@ export function useHeaderActionOptions({
           : undefined;
     } else {
       options.headerRight =
-        actions.length || hasLead
+        actions.length || hasLead || hasTrail
           ? () => (
               <HeaderCapsule>
                 {hasLead ? <HeaderSlot slot={leadSlot} /> : null}
@@ -215,13 +224,14 @@ export function useHeaderActionOptions({
                     />
                   ),
                 )}
+                {hasTrail ? <HeaderSlot slot={trailSlot} /> : null}
               </HeaderCapsule>
             )
           : undefined;
       options.headerLeft = hasLeft ? () => <HeaderSlot slot={leftSlot} /> : undefined;
     }
     return options;
-  }, [signature, hasLeft, leftSlot, hasLead, leadSlot]);
+  }, [signature, hasLeft, leftSlot, hasLead, leadSlot, hasTrail, trailSlot]);
 }
 
 /** A menu row's icon: Material 3's list item leading icon (ListTokens.ItemLeadingIconSize). */

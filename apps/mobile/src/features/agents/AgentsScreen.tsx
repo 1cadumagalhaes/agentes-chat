@@ -362,6 +362,9 @@ function AgentsList() {
           header.left
         )
       }
+      // Android: the workspace's mark ends the bar (`useTabHeader`), and gives way to the choice's bar while agents are
+      // being chosen.
+      trail={contextual ? undefined : header.trail}
       actions={actions}
       pull={pull}
       // Android: the FAB over the list's foot creates (a new agent, else the tabs' "Novo"), in the screen's fixed layer

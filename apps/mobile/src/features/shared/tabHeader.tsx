@@ -6,6 +6,7 @@ import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { useOrg } from "@/providers/org";
 import { type HeaderAction, haptics, PersonAvatar } from "@/ui";
 import { router } from "@/ui/navigation";
+import { usePane } from "@/ui/pane";
 import { rippleOf } from "@/ui/ripple";
 import { useColors, useDirectory, useMeId } from "./hooks";
 import { OrgAvatar } from "./OrgAvatar";
@@ -50,15 +51,19 @@ export function useMyFace(): { name: string; photo: ReturnType<typeof usePersonP
 /**
  * The bar of the tab roots: the workspace you are in (its logo, your photo small on its corner) opens Você; "+" on the
  * right pushes "New" (start a conversation or create something), in the native bar, on iOS. Android has no "+" there:
- * its tab roots create from their FAB (`FAB_HERE`). A personal workspace (ADR 0159) is yours: your photo alone, at the
- * logo's size, and the label names only Você.
+ * its tab roots create from their FAB (`FAB_HERE`), and the mark ends the bar (`trail`), after its buttons, where
+ * Material 3 puts a bar's avatar, so the bar's title starts at the bar's edge; a pane's bar (ADR 0212) has no place
+ * after its buttons, so there it stays at the start (`left`), as on iOS. A personal workspace (ADR 0159) is yours: your
+ * photo alone, at the logo's size, and the label names only Você.
  */
-export function useTabHeader(): { left: ReactNode; actions: HeaderAction[] } {
+export function useTabHeader(): { left: ReactNode; trail: ReactNode; actions: HeaderAction[] } {
   const { t } = useTranslation();
   const { org } = useOrg();
   const personal = isPersonal(org);
   const c = useColors();
   const face = useMyFace();
+  const pane = usePane();
+  const trailing = ANDROID && pane === null;
   const actions: HeaderAction[] = FAB_HERE
     ? []
     : [{ icon: "plus", sf: "plus", label: t("mobile.new.title"), onPress: openNew }];
@@ -72,38 +77,36 @@ export function useTabHeader(): { left: ReactNode; actions: HeaderAction[] } {
       </View>
     </>
   );
-  return {
-    left: (
-      <Pressable
-        onPress={() => router.push("/me")}
-        // Holding the mark opens the workspaces as a sheet (ADR 0154), felt as it commits (a light tap on iOS, the
-        // system's long-press feedback on Android); the sheet is the system's form sheet. A tap still opens Você.
-        onLongPress={() => {
-          if (ANDROID) haptics.medium();
-          else haptics.light();
-          router.push("/workspaces-sheet");
-        }}
-        delayLongPress={350}
-        accessibilityRole="button"
-        accessibilityLabel={org?.name && !personal ? `${t("mobile.me.title")}, ${org.name}` : t("mobile.me.title")}
-        accessibilityHint={t("mobile.me.workspacesHoldHint")}
-        // Android: Material's 48 target around the mark, with the bar's ripple; iOS: the mark itself, its target
-        // grown past it and a fade under the finger.
-        {...(ANDROID
-          ? { android_ripple: rippleOf(c.ripple, { borderless: true, radius: RIPPLE_RADIUS }), style: styles.target }
-          : {
-              hitSlop: 6,
-              style: ({ pressed }: { pressed: boolean }) => [
-                personal ? styles.solo : styles.box,
-                pressed ? styles.pressed : null,
-              ],
-            })}
-      >
-        {ANDROID ? <View style={personal ? styles.solo : styles.box}>{mark}</View> : mark}
-      </Pressable>
-    ),
-    actions,
-  };
+  const button = (
+    <Pressable
+      onPress={() => router.push("/me")}
+      // Holding the mark opens the workspaces as a sheet (ADR 0154), felt as it commits (a light tap on iOS, the
+      // system's long-press feedback on Android); the sheet is the system's form sheet. A tap still opens Você.
+      onLongPress={() => {
+        if (ANDROID) haptics.medium();
+        else haptics.light();
+        router.push("/workspaces-sheet");
+      }}
+      delayLongPress={350}
+      accessibilityRole="button"
+      accessibilityLabel={org?.name && !personal ? `${t("mobile.me.title")}, ${org.name}` : t("mobile.me.title")}
+      accessibilityHint={t("mobile.me.workspacesHoldHint")}
+      // Android: Material's 48 target around the mark, with the bar's ripple; iOS: the mark itself, its target
+      // grown past it and a fade under the finger.
+      {...(ANDROID
+        ? { android_ripple: rippleOf(c.ripple, { borderless: true, radius: RIPPLE_RADIUS }), style: styles.target }
+        : {
+            hitSlop: 6,
+            style: ({ pressed }: { pressed: boolean }) => [
+              personal ? styles.solo : styles.box,
+              pressed ? styles.pressed : null,
+            ],
+          })}
+    >
+      {ANDROID ? <View style={personal ? styles.solo : styles.box}>{mark}</View> : mark}
+    </Pressable>
+  );
+  return { left: trailing ? undefined : button, trail: trailing ? button : undefined, actions };
 }
 
 const styles = StyleSheet.create({

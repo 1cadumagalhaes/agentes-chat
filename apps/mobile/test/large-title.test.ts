@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { BAR_TITLE_FROM, BAR_TITLE_TO, TITLE_GONE, titleFold, titleSnap } from "../src/ui/title-snap";
 
 const src = (path: string) => readFileSync(join(import.meta.dir, "../src", path), "utf8");
+const app = (path: string) => readFileSync(join(import.meta.dir, "../app", path), "utf8");
 
 describe("large titles settle", () => {
   test("a scroll that stops with the title half faded goes on to the nearer of whole and gone", () => {
@@ -108,6 +109,56 @@ describe("large titles settle", () => {
     }
     for (const file of ["features/agents/AgentsScreen.tsx", "features/activity/ActivityScreen.tsx"])
       expect({ file, drawn: src(file).includes("drawnTitle") }).toEqual({ file, drawn: false });
+  });
+
+  test("Android's tab roots end the bar with the workspace's mark, after the buttons, where Material 3 puts an avatar", () => {
+    // The screen hands its `trail` to the bar's options, the system's title and the drawn one alike.
+    const tabs = src("ui/LargeTitleScreen.tsx");
+    expect(tabs).toContain("trail?: ReactNode;");
+    expect(tabs.match(/useHeaderActionOptions\(\{ right: actions, left, leftActions, trail \}\)/g)).toHaveLength(2);
+    // Android draws it last, after the lead and the icon buttons, in the same row; a bar with only the mark has it too.
+    const bar = src("ui/headerActions.tsx");
+    expect(bar).toContain("const trailSlot = useHeaderSlot(trail ?? null);");
+    expect(bar).toContain("actions.length || hasLead || hasTrail");
+    const android = bar.slice(bar.indexOf("options.headerRight ="), bar.indexOf("</HeaderCapsule>"));
+    expect(android.indexOf("{hasTrail ? <HeaderSlot slot={trailSlot} /> : null}")).toBeGreaterThan(
+      android.indexOf("{actions.map("),
+    );
+    expect(bar).toContain("[signature, hasLeft, leftSlot, hasLead, leadSlot, hasTrail, trailSlot]");
+    // iOS's right items never read it: the system's buttons only, the lead first.
+    const ios = bar.slice(bar.indexOf("options.unstable_headerRightItems ="), bar.indexOf("options.headerRight ="));
+    expect(ios).not.toContain("trail");
+    // The tabs' bar gives the mark as `trail` on Android outside a pane; in a pane's bar and on iOS it leads.
+    const header = src("features/shared/tabHeader.tsx");
+    expect(header).toContain("const trailing = ANDROID && pane === null;");
+    expect(header).toContain(
+      "return { left: trailing ? undefined : button, trail: trailing ? button : undefined, actions };",
+    );
+    expect(src("features/drive/DriveScreen.tsx")).toContain("trail={header.trail}");
+    // Agentes' choice bar has its X at the start and no mark at the end.
+    expect(src("features/agents/AgentsScreen.tsx")).toContain("trail={contextual ? undefined : header.trail}");
+    for (const file of ["features/chats/ChatsScreen.tsx", "features/activity/ActivityScreen.tsx"])
+      expect({ file, spread: src(file).includes("{...header}") }).toEqual({ file, spread: true });
+  });
+
+  test("Android's Search tab has no bar from its first frame: its search bar stands in the bar's place", () => {
+    const layout = app("(app)/(main)/(tabs)/search/_layout.tsx");
+    expect(layout).toContain('const ROOT = Platform.OS === "android" ? { headerShown: false } : undefined;');
+    expect(layout).toContain('<TabStack title={t("mobile.find.title")} {...(ROOT ? { root: ROOT } : {})} />');
+    // The tab's stack sets the root's own options with its title, for the first frame.
+    const nav = src("ui/navigation.tsx");
+    expect(nav).toContain(
+      "export function TabStack({ title, root }: { title: string; root?: NativeStackNavigationOptions })",
+    );
+    expect(nav).toContain('<Stack.Screen name="index" options={root ? { title, ...root } : { title }} />');
+    // The other tabs keep their bar: nothing of the root's own set by their stack but its title.
+    for (const tab of ["(chats)", "agents", "activity", "drive"]) {
+      const stack = app(`(app)/(main)/(tabs)/${tab}/_layout.tsx`);
+      expect({ tab, title: /<TabStack title=\{t\("mobile\.\w+\.title"\)\} \/>/.test(stack) }).toEqual({
+        tab,
+        title: true,
+      });
+    }
   });
 
   test("the title's coming and going is built once, on the theme's motion, never while rendering", () => {

@@ -776,9 +776,19 @@ describe("a document's head", () => {
     const viewer = src("features/files/DocumentViewer.tsx");
     const copy = viewer.slice(viewer.indexOf("const copy = () => {"), viewer.indexOf("const inDrive ="));
     expect(copy).toContain("if (ok) successHaptic();");
-    expect(copy).toContain('{ title: t("contextMenu.textCopied"), icon: "copy" }');
-    expect(copy).toContain('{ title: t("mobile.app.failed"), icon: "x" }');
+    // Its word is copyText's to say, only where the system doesn't (Android 13 and later say it themselves).
+    expect(copy).toContain('confirm: () => toast({ title: t("contextMenu.textCopied"), icon: "copy" })');
+    // A refusal is said everywhere.
+    expect(copy).toContain('else toast({ title: t("mobile.app.failed"), icon: "x" });');
     expect(viewer).toContain("...(textual && text.data !== undefined");
+  });
+
+  test("a file's link from its share sheet: the word that it copied is copyText's, a refusal is said everywhere", () => {
+    const sheet = src("features/files/ShareSheet.tsx");
+    const copy = sheet.slice(sheet.indexOf("const copy = async () => {"), sheet.indexOf("const keep = () =>"));
+    expect(copy).toContain('confirm: () => toast({ title: t("share.copied"), icon: "link" }),');
+    expect(copy).toContain("if (ok) successHaptic();");
+    expect(copy).toContain('else toast({ title: t("mobile.app.failed"), icon: "x" });');
   });
 
   test("a picture's head: × on the left, the name and its line centred beside it, a space as wide on the right", () => {
