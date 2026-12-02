@@ -164,10 +164,7 @@ export function SkillsScreen() {
       action: t("skills.remove"),
       cancel: t("common.cancel"),
       onConfirm: () =>
-        action.mutate(
-          { type: "remove", id },
-          { onSuccess: () => toast({ title: t("skills.removed", { name }), icon: "check" }), onError: failed },
-        ),
+        action.mutate({ type: "remove", id }, { onSuccess: successHaptic, onError: failed }),
     });
   // The search shows by the whole library's size, not the shown scope's, so switching Equipe | Pessoal never moves it.
   const searchable = team.length + mine.length > SKILLS_INLINE;

@@ -82,27 +82,31 @@ const OPTION = /^-|[<>]/;
 /** A path or a web address: the only word after an option that can be a command's main argument. */
 const PLACE = /^(?:\.{0,2}\/|~\/|[a-z][a-z0-9+.-]*:\/\/)/i;
 
-/** Programs that only run the command after them (`timeout 30 npm test`, `sudo -u app npm test`): never the label. */
-const RUNS_NEXT = new Set([
-  "timeout",
-  "gtimeout",
-  "sudo",
-  "doas",
-  "nice",
-  "ionice",
-  "nohup",
-  "time",
-  "env",
-  "command",
-  "builtin",
-  "exec",
-  "caffeinate",
-  "stdbuf",
-  "setsid",
-  "unbuffer",
-]);
-/** Their options that take the next word (`timeout -s KILL`, `sudo -u app`, `nice -n 5`). */
-const RUNS_NEXT_VALUE = new Set(["-s", "-k", "-u", "-g", "-n", "-C"]);
+/**
+ * Programs that only run the command after them (`timeout 30 npm test`, `sudo -u app npm test`): never the label. Each
+ * with its options that take the next word (`timeout -s KILL`, `sudo -u app`, `nice -n 5`): per program, since `-n`
+ * takes a count for `nice` but nothing for `sudo`.
+ */
+const RUNS_NEXT = new Map<string, ReadonlySet<string>>(
+  Object.entries({
+    timeout: ["-s", "-k", "--signal", "--kill-after"],
+    gtimeout: ["-s", "-k", "--signal", "--kill-after"],
+    sudo: ["-u", "-g", "-C", "-h", "-p", "-U", "-D", "-r", "-t"],
+    doas: ["-u", "-C"],
+    nice: ["-n"],
+    ionice: ["-c", "-n", "-p"],
+    nohup: [],
+    time: [],
+    env: ["-u", "-C", "-S"],
+    command: [],
+    builtin: [],
+    exec: ["-a"],
+    caffeinate: ["-t", "-w"],
+    stdbuf: ["-i", "-o", "-e"],
+    setsid: [],
+    unbuffer: [],
+  }).map(([program, options]) => [program, new Set(options)]),
+);
 /** What they take before the command: a duration or a count (`30`, `30s`, `1.5m`), an env assignment. */
 const RUNS_NEXT_ARG = /^\d+(?:\.\d+)?[smhd]?$|^[A-Za-z_][A-Za-z0-9_]*=/;
 /** Shells: with `-c` (`bash -lc "…"`) the command they run is that script, read in its turn. */
@@ -125,11 +129,12 @@ function heredoc(args: readonly string[]): string | undefined {
 /** `argv` from the command its wrappers run on: `timeout -s KILL 30 bash …` → `bash …`. */
 function pastWrappers(argv: readonly string[]): string[] {
   let i = 0;
-  while (i < argv.length && RUNS_NEXT.has(argv[i]?.split("/").pop() ?? "")) {
+  const wrapper = () => RUNS_NEXT.get(argv[i]?.split("/").pop() ?? "");
+  for (let takes = wrapper(); takes; takes = wrapper()) {
     i++;
     while (i < argv.length - 1) {
       const w = argv[i] as string;
-      if (RUNS_NEXT_VALUE.has(w)) i += 2;
+      if (takes.has(w)) i += 2;
       else if (w.startsWith("-") || RUNS_NEXT_ARG.test(w)) i++;
       else break;
     }

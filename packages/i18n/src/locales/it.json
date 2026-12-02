@@ -2715,8 +2715,7 @@
     "more_many": "Ancora {{count}} messaggi",
     "more_other": "Ancora {{count}} messaggi",
     "emptyTitle": "Tutto letto",
-    "emptyText": "I nuovi messaggi e ciò che ti aspetta compaiono qui.",
-    "markedAll": "Tutto segnato come letto"
+    "emptyText": "I nuovi messaggi e ciò che ti aspetta compaiono qui."
   },
   "appsDownload": {
     "computer": "Computer",
@@ -5088,7 +5087,6 @@
     "by": "{{person}} · {{time}}",
     "remove": "Rimuovi",
     "removeLabel": "Rimuovi {{name}}",
-    "removed": "{{name}} rimosso dal computer.",
     "removeFailed": "Impossibile rimuoverlo. Il computer è acceso?"
   },
   "vault": {
@@ -7293,7 +7291,6 @@
     "help": "Ciò che le persone hanno chiesto a tutti gli agenti di tenere, con chi l’ha detto e quando. Ogni agente lo legge in tutto il suo lavoro.",
     "empty": "Ancora niente. Quando qualcuno chiede a tutti gli agenti di ricordare qualcosa, compare qui.",
     "remove": "Rimuovi",
-    "removed": "Rimossa dalla memoria del team",
     "make": "Rendi del team",
     "made": "Ora tutti gli agenti la tengono"
   },
@@ -11012,7 +11009,6 @@
       "back": "Torna a #{{channel}}",
       "more": "Altre azioni del thread",
       "rename": "Rinomina",
-      "renamed": "Thread rinominato: {{title}}",
       "titleLabel": "Titolo del thread",
       "seeInChannel": "Vedi in #{{channel}}",
       "composer": "Rispondi nel thread",
@@ -11350,8 +11346,6 @@
     "recurring": "Evento ricorrente",
     "edit": "Modifica",
     "delete": "Elimina",
-    "deleted": "Evento eliminato.",
-    "moved": "Evento spostato.",
     "saved": "Evento salvato.",
     "grid": "Griglia del calendario",
     "location": "Luogo",
@@ -12060,7 +12054,6 @@
       "disconnect": "Scollega",
       "renameTitle": "Rinomina {{label}}",
       "nameLabel": "Nome",
-      "renamed": "Ora si chiama {{label}}.",
       "disconnectTitle": "Scollegare {{label}}?",
       "disconnectAgent": "{{agent}} smette di pensare con questo. {{computer}} esce ed elimina ciò che aveva conservato.",
       "disconnectAgents_one": "{{agents}} smette di pensare con questo. {{computer}} esce ed elimina ciò che aveva conservato.",
@@ -12749,8 +12742,6 @@
     "zoomOut": "Riduci",
     "other": "Un'altra immagine",
     "remove": "Rimuovi foto",
-    "saved": "Foto aggiornata.",
-    "removed": "Foto rimossa.",
     "notImage": "Scegli un'immagine (JPG, PNG o WebP).",
     "tooBig": "L'immagine supera gli 8 MB."
   },
@@ -12768,7 +12759,6 @@
     "small": "Nelle dimensioni piccole in chat si vede solo il viso.",
     "photoAsk": "Preferisci una foto?",
     "photoUpload": "Carica foto",
-    "saved": "Avatar aggiornato.",
     "failed": "Non è stato possibile salvare l'avatar. Riprova.",
     "showAll": "Mostra tutte le opzioni",
     "showFewer": "Mostra meno opzioni",
@@ -12947,9 +12937,7 @@
     "change": "Cambia logo",
     "title": "Logo dello spazio di lavoro",
     "help": "Trascina per inquadrarlo. Si vede ciò che sta nel quadrato. Un PNG con sfondo trasparente rende al meglio.",
-    "remove": "Rimuovi logo",
-    "saved": "Logo aggiornato.",
-    "removed": "Logo rimosso."
+    "remove": "Rimuovi logo"
   },
   "orgAccent": {
     "label": "Colore di accento",
@@ -15175,7 +15163,6 @@
     "rename": "Rinomina",
     "renameTitle": "Rinomina {{name}}",
     "renameHelp": "Così persone e agenti distinguono questo account.",
-    "renamed": "Ora si chiama {{name}}.",
     "outcome": {
       "reconnected": "{{name}} ricollegato.",
       "sameAccount": "{{name}} era già collegato. Per aggiungere un altro account, scegline uno diverso nella schermata di {{service}}.",
@@ -17777,7 +17764,6 @@
     "actions": "Azioni per {{name}}",
     "rename": "Rinomina",
     "renameTitle": "Rinomina computer",
-    "renamed": "Ora si chiama {{name}}.",
     "remove": "Rimuovi",
     "removeTitle": "Rimuovere “{{name}}”?",
     "removeText": "Il computer viene scollegato subito e perde l'accesso. Gli agenti che lo usano avranno bisogno di un altro computer.",
@@ -18019,7 +18005,6 @@
     "rename": "Rinomina",
     "renameName": "Rinomina {{name}}",
     "renameTitle": "Rinomina il dispositivo",
-    "renamed": "Ora si chiama {{name}}.",
     "name": "Nome",
     "nameHelp": "Come lo vedono persone e agenti.",
     "remove": "Rimuovi",
@@ -23872,8 +23857,7 @@
         "presentFrom": "Presenta da qui",
         "moveUp": "Sposta su",
         "moveDown": "Sposta giù",
-        "delete": "Elimina diapositiva",
-        "deleted": "Diapositiva eliminata"
+        "delete": "Elimina diapositiva"
       },
       "stage": {
         "role": "diapositiva",

@@ -97,10 +97,7 @@ export function TeamMemoryCard() {
                       <Button
                         variant="link"
                         onClick={() =>
-                          act.mutate(
-                            { type: "archive", id: m.id, archived: true },
-                            { onSuccess: () => toast.show(t("teamMemory.removed")) },
-                          )
+                          act.mutate({ type: "archive", id: m.id, archived: true })
                         }
                       >
                         {t("teamMemory.remove")}

@@ -2637,8 +2637,7 @@
     "more_one": "{{count}} weitere Nachricht",
     "more_other": "{{count}} weitere Nachrichten",
     "emptyTitle": "Alles erledigt",
-    "emptyText": "Neue Nachrichten und was auf dich wartet, erscheinen hier.",
-    "markedAll": "Alles als gelesen markiert"
+    "emptyText": "Neue Nachrichten und was auf dich wartet, erscheinen hier."
   },
   "appsDownload": {
     "computer": "Rechner",
@@ -4923,7 +4922,6 @@
     "by": "{{person}} · {{time}}",
     "remove": "Entfernen",
     "removeLabel": "{{name}} entfernen",
-    "removed": "{{name}} vom Computer entfernt.",
     "removeFailed": "Entfernen hat nicht geklappt. Ist der Computer an?"
   },
   "vault": {
@@ -7007,7 +7005,6 @@
     "help": "Was alle Agenten auf Wunsch der Leute behalten, mit wer es sagte und wann. Jeder Agent liest es bei all seiner Arbeit.",
     "empty": "Noch nichts. Wenn jemand alle Agenten bittet, sich etwas zu merken, erscheint es hier.",
     "remove": "Entfernen",
-    "removed": "Aus dem Team-Gedächtnis entfernt",
     "make": "Ins Team-Gedächtnis übernehmen",
     "made": "Jetzt behalten es alle Agenten"
   },
@@ -10600,7 +10597,6 @@
       "back": "Zurück zu #{{channel}}",
       "more": "Weitere Thread-Aktionen",
       "rename": "Umbenennen",
-      "renamed": "Thread umbenannt: {{title}}",
       "titleLabel": "Thread-Titel",
       "seeInChannel": "In #{{channel}} ansehen",
       "composer": "Im Thread antworten",
@@ -10921,8 +10917,6 @@
     "recurring": "Wiederkehrender Termin",
     "edit": "Bearbeiten",
     "delete": "Löschen",
-    "deleted": "Termin gelöscht.",
-    "moved": "Termin verschoben.",
     "saved": "Termin gespeichert.",
     "grid": "Kalenderraster",
     "location": "Ort",
@@ -11603,7 +11597,6 @@
       "disconnect": "Trennen",
       "renameTitle": "{{label}} umbenennen",
       "nameLabel": "Name",
-      "renamed": "Heißt jetzt {{label}}.",
       "disconnectTitle": "{{label}} trennen?",
       "disconnectAgent": "{{agent}} denkt nicht mehr damit. {{computer}} meldet sich ab und löscht, was gespeichert war.",
       "disconnectAgents_one": "{{agents}} denkt nicht mehr damit. {{computer}} meldet sich ab und löscht, was gespeichert war.",
@@ -12258,8 +12251,6 @@
     "zoomOut": "Verkleinern",
     "other": "Anderes Bild",
     "remove": "Foto entfernen",
-    "saved": "Foto aktualisiert.",
-    "removed": "Foto entfernt.",
     "notImage": "Wähle ein Bild (JPG, PNG oder WebP).",
     "tooBig": "Das Bild ist größer als 8 MB."
   },
@@ -12277,7 +12268,6 @@
     "small": "In kleinen Größen im Chat ist nur das Gesicht zu sehen.",
     "photoAsk": "Lieber ein Foto?",
     "photoUpload": "Foto hochladen",
-    "saved": "Avatar aktualisiert.",
     "failed": "Der Avatar konnte nicht gespeichert werden. Versuch es noch einmal.",
     "showAll": "Alle Optionen anzeigen",
     "showFewer": "Weniger Optionen anzeigen",
@@ -12456,9 +12446,7 @@
     "change": "Logo ändern",
     "title": "Workspace-Logo",
     "help": "Zieh das Bild zurecht. Sichtbar ist, was im Quadrat liegt. Am besten eignet sich ein PNG mit transparentem Hintergrund.",
-    "remove": "Logo entfernen",
-    "saved": "Logo aktualisiert.",
-    "removed": "Logo entfernt."
+    "remove": "Logo entfernen"
   },
   "orgAccent": {
     "label": "Akzentfarbe",
@@ -14625,7 +14613,6 @@
     "rename": "Umbenennen",
     "renameTitle": "{{name}} umbenennen",
     "renameHelp": "So unterscheiden Personen und Agenten dieses Konto.",
-    "renamed": "Heißt jetzt {{name}}.",
     "outcome": {
       "reconnected": "{{name}} erneut verbunden.",
       "sameAccount": "{{name}} war schon verbunden. Um ein weiteres Konto hinzuzufügen, wähl auf dem Bildschirm von {{service}} ein anderes aus.",
@@ -17188,7 +17175,6 @@
     "actions": "Aktionen für {{name}}",
     "rename": "Umbenennen",
     "renameTitle": "Computer umbenennen",
-    "renamed": "Er heißt jetzt {{name}}.",
     "remove": "Entfernen",
     "removeTitle": "„{{name}}“ entfernen?",
     "removeText": "Der Computer wird sofort getrennt und verliert den Zugriff. Agenten, die ihn nutzen, brauchen einen anderen Computer.",
@@ -17425,7 +17411,6 @@
     "rename": "Umbenennen",
     "renameName": "{{name}} umbenennen",
     "renameTitle": "Gerät umbenennen",
-    "renamed": "Heißt jetzt {{name}}.",
     "name": "Gerätename",
     "nameHelp": "So sehen es Personen und Agenten.",
     "remove": "Entfernen",
@@ -23075,8 +23060,7 @@
         "presentFrom": "Ab hier präsentieren",
         "moveUp": "Nach oben verschieben",
         "moveDown": "Nach unten verschieben",
-        "delete": "Folie löschen",
-        "deleted": "Folie gelöscht"
+        "delete": "Folie löschen"
       },
       "stage": {
         "role": "Folie",

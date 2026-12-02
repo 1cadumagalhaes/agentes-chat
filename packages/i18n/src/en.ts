@@ -2851,7 +2851,6 @@ export const en = {
     more_other: "{{count}} more messages",
     emptyTitle: "All caught up",
     emptyText: "New messages and what waits for you show up here.",
-    markedAll: "Everything marked as read",
   },
   /** Settings › agentes.chat apps (`AppsDownload.tsx`): the desktop app for this computer and the phone apps. */
   appsDownload: {
@@ -5409,7 +5408,6 @@ export const en = {
     by: "{{person}} · {{time}}",
     remove: "Remove",
     removeLabel: "Remove {{name}}",
-    removed: "{{name}} removed from the computer.",
     removeFailed: "Couldn't remove it. Is the computer on?",
   },
   vault: {
@@ -7653,7 +7651,6 @@ export const en = {
     help: "What people asked every agent to keep, with who said it and when. Every agent reads it in all its work.",
     empty: "Nothing yet. When someone asks every agent to remember something, it shows here.",
     remove: "Remove",
-    removed: "Removed from team memory",
     make: "Make it the team's",
     made: "Every agent keeps it now",
   },
@@ -11221,7 +11218,6 @@ export const en = {
       back: "Back to #{{channel}}",
       more: "More thread actions",
       rename: "Rename",
-      renamed: "Thread renamed: {{title}}",
       titleLabel: "Thread title",
       seeInChannel: "See in #{{channel}}",
       composer: "Reply in the thread",
@@ -11501,8 +11497,6 @@ export const en = {
     recurring: "Recurring event",
     edit: "Edit",
     delete: "Delete",
-    deleted: "Event deleted.",
-    moved: "Event moved.",
     saved: "Event saved.",
     grid: "Calendar grid",
     location: "Location",
@@ -12205,7 +12199,6 @@ export const en = {
       disconnect: "Disconnect",
       renameTitle: "Rename {{label}}",
       nameLabel: "Name",
-      renamed: "Now called {{label}}.",
       disconnectTitle: "Disconnect {{label}}?",
       disconnectAgent: "{{agent}} stops thinking with it. {{computer}} signs out and deletes what it kept.",
       disconnectAgents_one: "{{agents}} stops thinking with it. {{computer}} signs out and deletes what it kept.",
@@ -12924,8 +12917,6 @@ export const en = {
     zoomOut: "Zoom out",
     other: "Another image",
     remove: "Remove photo",
-    saved: "Photo updated.",
-    removed: "Photo removed.",
     notImage: "Choose an image (JPG, PNG or WebP).",
     tooBig: "The image is over 8 MB.",
   },
@@ -12945,7 +12936,6 @@ export const en = {
     small: "Small sizes in the chat show the face alone.",
     photoAsk: "Prefer a photo?",
     photoUpload: "Upload photo",
-    saved: "Avatar updated.",
     failed: "The avatar couldn't be saved. Try again.",
     showAll: "Show every option",
     showFewer: "Show fewer options",
@@ -13105,8 +13095,6 @@ export const en = {
     title: "Workspace logo",
     help: "Drag to frame it. The square is what shows. A PNG with a transparent background works best.",
     remove: "Remove logo",
-    saved: "Logo updated.",
-    removed: "Logo removed.",
   },
   orgAccent: {
     label: "Accent color",
@@ -15152,7 +15140,6 @@ export const en = {
     rename: "Rename",
     renameTitle: "Rename {{name}}",
     renameHelp: "This is how people and agents tell this account apart.",
-    renamed: "Now called {{name}}.",
     outcome: {
       reconnected: "{{name}} reconnected.",
       sameAccount:
@@ -17819,7 +17806,6 @@ export const en = {
     actions: "{{name}} actions",
     rename: "Rename",
     renameTitle: "Rename computer",
-    renamed: "It's now called {{name}}.",
     remove: "Remove",
     removeTitle: "Remove “{{name}}”?",
     removeText: "The computer is disconnected at once and loses access. Agents that use it need another computer.",
@@ -18052,7 +18038,6 @@ export const en = {
     rename: "Rename",
     renameName: "Rename {{name}}",
     renameTitle: "Rename the device",
-    renamed: "Renamed to {{name}}.",
     name: "Name",
     nameHelp: "How people and agents see it.",
     remove: "Remove",
@@ -24258,7 +24243,6 @@ export const en = {
         moveUp: "Move up",
         moveDown: "Move down",
         delete: "Delete slide",
-        deleted: "Slide deleted",
       },
       stage: {
         /** What a screen reader calls the stage (`aria-roledescription`). */

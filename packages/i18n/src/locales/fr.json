@@ -2720,8 +2720,7 @@
     "more_many": "{{count}} messages de plus",
     "more_other": "{{count}} messages de plus",
     "emptyTitle": "Vous êtes à jour",
-    "emptyText": "Les nouveaux messages et ce qui vous attend apparaissent ici.",
-    "markedAll": "Tout est marqué comme lu"
+    "emptyText": "Les nouveaux messages et ce qui vous attend apparaissent ici."
   },
   "appsDownload": {
     "computer": "Ordinateur",
@@ -5084,7 +5083,6 @@
     "by": "{{person}} · {{time}}",
     "remove": "Retirer",
     "removeLabel": "Retirer {{name}}",
-    "removed": "{{name}} retiré de l'ordinateur.",
     "removeFailed": "Impossible de le retirer. L'ordinateur est-il allumé ?"
   },
   "vault": {
@@ -7286,7 +7284,6 @@
     "help": "Ce que les gens ont demandé à tous les agents de garder, avec qui l’a dit et quand. Chaque agent le lit dans tout son travail.",
     "empty": "Rien pour l’instant. Quand quelqu’un demande à tous les agents de retenir quelque chose, cela apparaît ici.",
     "remove": "Retirer",
-    "removed": "Retirée de la mémoire de l’équipe",
     "make": "Passer à l’équipe",
     "made": "Tous les agents la gardent maintenant"
   },
@@ -10988,7 +10985,6 @@
       "back": "Retour à #{{channel}}",
       "more": "Plus d'actions sur le fil",
       "rename": "Renommer",
-      "renamed": "Fil renommé : {{title}}",
       "titleLabel": "Titre du fil",
       "seeInChannel": "Voir dans #{{channel}}",
       "composer": "Répondre dans le fil",
@@ -11326,8 +11322,6 @@
     "recurring": "Événement récurrent",
     "edit": "Modifier",
     "delete": "Supprimer",
-    "deleted": "Événement supprimé.",
-    "moved": "Événement déplacé.",
     "saved": "Événement enregistré.",
     "grid": "Grille de l'agenda",
     "location": "Lieu",
@@ -12035,7 +12029,6 @@
       "disconnect": "Déconnecter",
       "renameTitle": "Renommer {{label}}",
       "nameLabel": "Nom",
-      "renamed": "S'appelle maintenant {{label}}.",
       "disconnectTitle": "Déconnecter {{label}} ?",
       "disconnectAgent": "{{agent}} cesse de l'utiliser pour réfléchir. {{computer}} se déconnecte et supprime ce qu'il avait gardé.",
       "disconnectAgents_one": "{{agents}} cesse de l'utiliser pour réfléchir. {{computer}} se déconnecte et supprime ce qu'il avait gardé.",
@@ -12723,8 +12716,6 @@
     "zoomOut": "Zoom arrière",
     "other": "Une autre image",
     "remove": "Retirer la photo",
-    "saved": "Photo mise à jour.",
-    "removed": "Photo retirée.",
     "notImage": "Choisissez une image (JPG, PNG ou WebP).",
     "tooBig": "L'image dépasse 8 Mo."
   },
@@ -12742,7 +12733,6 @@
     "small": "En petit format dans le chat, seul le visage s'affiche.",
     "photoAsk": "Vous préférez une photo ?",
     "photoUpload": "Importer une photo",
-    "saved": "Avatar mis à jour.",
     "failed": "Impossible d'enregistrer l'avatar. Réessayez.",
     "showAll": "Afficher toutes les options",
     "showFewer": "Afficher moins d'options",
@@ -12921,9 +12911,7 @@
     "change": "Changer le logo",
     "title": "Logo de l'espace de travail",
     "help": "Faites glisser pour le cadrer. Seul le carré s'affiche. Un PNG à fond transparent donne le meilleur résultat.",
-    "remove": "Retirer le logo",
-    "saved": "Logo mis à jour.",
-    "removed": "Logo retiré."
+    "remove": "Retirer le logo"
   },
   "orgAccent": {
     "label": "Couleur d’accent",
@@ -15155,7 +15143,6 @@
     "rename": "Renommer",
     "renameTitle": "Renommer {{name}}",
     "renameHelp": "C'est ainsi que les personnes et les agents distinguent ce compte.",
-    "renamed": "S'appelle désormais {{name}}.",
     "outcome": {
       "reconnected": "{{name}} reconnecté.",
       "sameAccount": "{{name}} était déjà connecté. Pour ajouter un autre compte, choisissez-en un différent sur l'écran de {{service}}.",
@@ -17757,7 +17744,6 @@
     "actions": "Actions pour {{name}}",
     "rename": "Renommer",
     "renameTitle": "Renommer l'ordinateur",
-    "renamed": "Il s'appelle maintenant {{name}}.",
     "remove": "Retirer",
     "removeTitle": "Retirer « {{name}} » ?",
     "removeText": "L'ordinateur est déconnecté aussitôt et perd son accès. Les agents qui l'utilisent ont besoin d'un autre ordinateur.",
@@ -17999,7 +17985,6 @@
     "rename": "Renommer",
     "renameName": "Renommer {{name}}",
     "renameTitle": "Renommer l'appareil",
-    "renamed": "Il s'appelle maintenant {{name}}.",
     "name": "Nom",
     "nameHelp": "Le nom que voient les personnes et les agents.",
     "remove": "Retirer",
@@ -23859,8 +23844,7 @@
         "presentFrom": "Présenter à partir d'ici",
         "moveUp": "Monter",
         "moveDown": "Descendre",
-        "delete": "Supprimer la diapositive",
-        "deleted": "Diapositive supprimée"
+        "delete": "Supprimer la diapositive"
       },
       "stage": {
         "role": "diapositive",

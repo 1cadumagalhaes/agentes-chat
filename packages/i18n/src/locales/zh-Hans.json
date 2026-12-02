@@ -2545,8 +2545,7 @@
     "seeInbox": "在收件箱中查看全部",
     "more_other": "还有 {{count}} 条消息",
     "emptyTitle": "全部看完了",
-    "emptyText": "新消息和等你处理的事项会显示在这里。",
-    "markedAll": "已全部标为已读"
+    "emptyText": "新消息和等你处理的事项会显示在这里。"
   },
   "appsDownload": {
     "computer": "电脑",
@@ -4726,7 +4725,6 @@
     "by": "{{person}} · {{time}}",
     "remove": "移除",
     "removeLabel": "移除 {{name}}",
-    "removed": "已从电脑上移除 {{name}}。",
     "removeFailed": "无法移除。电脑开着吗？"
   },
   "vault": {
@@ -6761,7 +6759,6 @@
     "help": "大家要求所有智能体记住的内容，附上是谁在何时说的。每个智能体在所有工作中都会读到。",
     "empty": "还没有内容。有人让所有智能体记住某件事时，会显示在这里。",
     "remove": "移除",
-    "removed": "已从团队记忆中移除",
     "make": "设为团队记忆",
     "made": "现在所有智能体都会记住它"
   },
@@ -10200,7 +10197,6 @@
       "back": "返回 #{{channel}}",
       "more": "更多话题操作",
       "rename": "重命名",
-      "renamed": "话题已重命名：{{title}}",
       "titleLabel": "话题标题",
       "seeInChannel": "在 #{{channel}} 中查看",
       "composer": "在话题中回复",
@@ -10504,8 +10500,6 @@
     "recurring": "重复日程",
     "edit": "编辑",
     "delete": "删除",
-    "deleted": "日程已删除。",
-    "moved": "日程已移动。",
     "saved": "日程已保存。",
     "grid": "日历网格",
     "location": "地点",
@@ -11171,7 +11165,6 @@
       "disconnect": "断开连接",
       "renameTitle": "重命名 {{label}}",
       "nameLabel": "名称",
-      "renamed": "已改名为 {{label}}。",
       "disconnectTitle": "断开 {{label}}？",
       "disconnectAgent": "{{agent}} 将不再用它思考。{{computer}} 会退出登录并删除保存的内容。",
       "disconnectAgents_other": "{{agents}} 将不再用它思考。{{computer}} 会退出登录并删除保存的内容。",
@@ -11831,8 +11824,6 @@
     "zoomOut": "缩小",
     "other": "换一张图片",
     "remove": "移除照片",
-    "saved": "照片已更新。",
-    "removed": "照片已移除。",
     "notImage": "请选择图片（JPG、PNG 或 WebP）。",
     "tooBig": "图片超过 8 MB。"
   },
@@ -11850,7 +11841,6 @@
     "small": "聊天中的小尺寸只显示脸部。",
     "photoAsk": "更想用照片？",
     "photoUpload": "上传照片",
-    "saved": "头像已更新。",
     "failed": "头像保存失败，请重试。",
     "showAll": "显示全部选项",
     "showFewer": "显示较少选项",
@@ -12029,9 +12019,7 @@
     "change": "更换徽标",
     "title": "工作区徽标",
     "help": "拖动以调整位置。方框内的部分会显示出来。透明背景的 PNG 效果最好。",
-    "remove": "移除徽标",
-    "saved": "徽标已更新。",
-    "removed": "徽标已移除。"
+    "remove": "移除徽标"
   },
   "orgAccent": {
     "label": "强调色",
@@ -14105,7 +14093,6 @@
     "rename": "重命名",
     "renameTitle": "重命名 {{name}}",
     "renameHelp": "成员和智能体靠这个名称区分此账号。",
-    "renamed": "已改名为 {{name}}。",
     "outcome": {
       "reconnected": "{{name}} 已重新连接。",
       "sameAccount": "{{name}} 之前已经连接过。要添加另一个账号，请在 {{service}} 的页面上选择其他账号。",
@@ -16627,7 +16614,6 @@
     "actions": "{{name}} 的操作",
     "rename": "重命名",
     "renameTitle": "重命名电脑",
-    "renamed": "现在它叫 {{name}}。",
     "remove": "移除",
     "removeTitle": "移除“{{name}}”？",
     "removeText": "这台电脑会立即断开并失去访问权限。使用它的智能体需要换一台电脑。",
@@ -16859,7 +16845,6 @@
     "rename": "重命名",
     "renameName": "重命名 {{name}}",
     "renameTitle": "重命名设备",
-    "renamed": "现在它叫 {{name}}。",
     "name": "名称",
     "nameHelp": "成员和智能体看到的名称。",
     "remove": "移除",
@@ -22521,8 +22506,7 @@
         "presentFrom": "从这里开始演示",
         "moveUp": "上移",
         "moveDown": "下移",
-        "delete": "删除幻灯片",
-        "deleted": "幻灯片已删除"
+        "delete": "删除幻灯片"
       },
       "stage": {
         "role": "幻灯片",

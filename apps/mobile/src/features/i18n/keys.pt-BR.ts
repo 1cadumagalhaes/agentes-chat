@@ -1281,8 +1281,6 @@ export const featureKeysPtBR = {
       fromCamera: "Tirar foto",
       removePhoto: "Remover foto",
       noCamera: "Sem acesso à câmera",
-      photoSaved: "Foto salva",
-      photoRemoved: "Foto removida",
       photoFailed: "Não deu para enviar a foto",
       photoTooBig: "Foto grande demais. Tente outra.",
       name: "Nome",
@@ -2099,7 +2097,6 @@ export const featureKeysPtBR = {
       shareNote: "Compartilhar um celular nunca compartilha o {{host}}.",
       showHow: "Mostrar como",
       name: "Nome",
-      renamed: "Agora se chama {{name}}",
       stop: "Parar {{name}}",
       /** The system alert before stopping who uses the phone now. */
       stopTitle: "Parar {{name}} no {{device}}?",

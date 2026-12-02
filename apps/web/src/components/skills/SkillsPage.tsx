@@ -463,12 +463,7 @@ export function SkillsPage({
               removing &&
               action.mutate(
                 { type: "remove", id: removing.id },
-                {
-                  onSuccess: () => {
-                    toast.show(t("skills.removed", { name: skillTitle(removing) }));
-                    setRemoving(null);
-                  },
-                },
+                { onSuccess: () => setRemoving(null) },
               )
             }
           >

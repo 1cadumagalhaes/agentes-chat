@@ -1326,8 +1326,6 @@ export const featureKeysEn = {
       fromCamera: "Take photo",
       removePhoto: "Remove photo",
       noCamera: "No access to the camera",
-      photoSaved: "Photo saved",
-      photoRemoved: "Photo removed",
       photoFailed: "Couldn't upload the photo",
       photoTooBig: "That photo is too big. Try another.",
       name: "Name",
@@ -2208,7 +2206,6 @@ export const featureKeysEn = {
       shareNote: "Sharing a phone never shares {{host}}.",
       showHow: "Show me how",
       name: "Name",
-      renamed: "Renamed to {{name}}",
       stop: "Stop {{name}}",
       /** The system alert before stopping who uses the phone now. */
       stopTitle: "Stop {{name}} on {{device}}?",

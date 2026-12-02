@@ -1742,7 +1742,7 @@ describe("the dialog's size (computer.css)", () => {
         kit,
         ".ac-acts > :is(.ac-btn--ghost.ac-btn--icon, .ac-btn--glyph):has(+ :is(.ac-btn--ghost.ac-btn--icon, .ac-btn--glyph))",
       ),
-    ).toContain("margin-inline-end: calc(var(--space-2) - var(--ghost-plate) - var(--glyph-air, 0px))");
+    ).toContain("margin-inline-end: calc(var(--space-2) - var(--ghost-plate))");
     // A head takes away no plate: its icon buttons show the ghost's, a glyph's over its whole box.
     expect(kit).not.toContain(
       ":is(.ac-dialog__head, .ac-details__head) .ac-btn--ghost:is(.ac-btn--icon, .ac-btn--glyph)",

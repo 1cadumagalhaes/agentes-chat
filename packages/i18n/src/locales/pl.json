@@ -2801,8 +2801,7 @@
     "more_many": "Jeszcze {{count}} wiadomości",
     "more_other": "Jeszcze {{count}} wiadomości",
     "emptyTitle": "Wszystko przeczytane",
-    "emptyText": "Tu pojawiają się nowe wiadomości i to, co na ciebie czeka.",
-    "markedAll": "Wszystko oznaczone jako przeczytane"
+    "emptyText": "Tu pojawiają się nowe wiadomości i to, co na ciebie czeka."
   },
   "appsDownload": {
     "computer": "Komputer",
@@ -5247,7 +5246,6 @@
     "by": "{{person}} · {{time}}",
     "remove": "Usuń",
     "removeLabel": "Usuń {{name}}",
-    "removed": "Usunięto {{name}} z komputera.",
     "removeFailed": "Nie udało się usunąć. Czy komputer jest włączony?"
   },
   "vault": {
@@ -7554,7 +7552,6 @@
     "help": "To, co ludzie poprosili wszystkich agentów zapamiętać, z tym, kto to powiedział i kiedy. Każdy agent czyta to w całej swojej pracy.",
     "empty": "Na razie nic. Gdy ktoś poprosi wszystkich agentów, by coś zapamiętali, pojawi się to tutaj.",
     "remove": "Usuń",
-    "removed": "Usunięto z pamięci zespołu",
     "make": "Przenieś do zespołu",
     "made": "Teraz pamiętają to wszyscy agenci"
   },
@@ -11368,7 +11365,6 @@
       "back": "Wróć do #{{channel}}",
       "more": "Więcej akcji wątku",
       "rename": "Zmień nazwę",
-      "renamed": "Zmieniono nazwę wątku: {{title}}",
       "titleLabel": "Tytuł wątku",
       "seeInChannel": "Zobacz na #{{channel}}",
       "composer": "Odpowiedz w wątku",
@@ -11723,8 +11719,6 @@
     "recurring": "Wydarzenie cykliczne",
     "edit": "Edytuj",
     "delete": "Usuń",
-    "deleted": "Usunięto wydarzenie.",
-    "moved": "Przeniesiono wydarzenie.",
     "saved": "Zapisano wydarzenie.",
     "grid": "Siatka kalendarza",
     "location": "Miejsce",
@@ -12456,7 +12450,6 @@
       "disconnect": "Rozłącz",
       "renameTitle": "Zmień nazwę: {{label}}",
       "nameLabel": "Nazwa",
-      "renamed": "Nowa nazwa: {{label}}.",
       "disconnectTitle": "Rozłączyć {{label}}?",
       "disconnectAgent": "{{agent}} przestanie z tym myśleć. {{computer}} wyloguje się i usunie to, co przechowywał.",
       "disconnectAgents_one": "{{agents}} przestanie z tym myśleć. {{computer}} wyloguje się i usunie to, co przechowywał.",
@@ -13156,8 +13149,6 @@
     "zoomOut": "Pomniejsz",
     "other": "Inny obraz",
     "remove": "Usuń zdjęcie",
-    "saved": "Zdjęcie zaktualizowane.",
-    "removed": "Zdjęcie usunięte.",
     "notImage": "Wybierz obraz (JPG, PNG lub WebP).",
     "tooBig": "Obraz ma ponad 8 MB."
   },
@@ -13175,7 +13166,6 @@
     "small": "W małych rozmiarach na czacie widać samą twarz.",
     "photoAsk": "Wolisz zdjęcie?",
     "photoUpload": "Prześlij zdjęcie",
-    "saved": "Awatar zaktualizowany.",
     "failed": "Nie udało się zapisać awatara. Spróbuj ponownie.",
     "showAll": "Pokaż wszystkie opcje",
     "showFewer": "Pokaż mniej opcji",
@@ -13354,9 +13344,7 @@
     "change": "Zmień logo",
     "title": "Logo przestrzeni roboczej",
     "help": "Przeciągnij, aby wykadrować. Widoczne jest to, co w kwadracie. Najlepiej sprawdza się PNG z przezroczystym tłem.",
-    "remove": "Usuń logo",
-    "saved": "Logo zaktualizowane.",
-    "removed": "Logo usunięte."
+    "remove": "Usuń logo"
   },
   "orgAccent": {
     "label": "Kolor akcentu",
@@ -15699,7 +15687,6 @@
     "rename": "Zmień nazwę",
     "renameTitle": "Zmień nazwę {{name}}",
     "renameHelp": "Po tym ludzie i agenci odróżniają to konto.",
-    "renamed": "Nowa nazwa: {{name}}.",
     "outcome": {
       "reconnected": "Połączono ponownie: {{name}}.",
       "sameAccount": "{{name}} jest już połączone. Aby dodać kolejne konto, wybierz inne na ekranie {{service}}.",
@@ -18344,7 +18331,6 @@
     "actions": "Akcje: {{name}}",
     "rename": "Zmień nazwę",
     "renameTitle": "Zmień nazwę komputera",
-    "renamed": "Nowa nazwa: {{name}}.",
     "remove": "Usuń",
     "removeTitle": "Usunąć „{{name}}”?",
     "removeText": "Komputer zostanie od razu odłączony i straci dostęp. Agenci, którzy go używają, będą potrzebować innego komputera.",
@@ -18591,7 +18577,6 @@
     "rename": "Zmień nazwę",
     "renameName": "Zmień nazwę: {{name}}",
     "renameTitle": "Zmień nazwę urządzenia",
-    "renamed": "Nowa nazwa: {{name}}.",
     "name": "Nazwa",
     "nameHelp": "Tak widzą je osoby i agenci.",
     "remove": "Usuń",
@@ -24519,8 +24504,7 @@
         "presentFrom": "Prezentuj od tego miejsca",
         "moveUp": "Przenieś wyżej",
         "moveDown": "Przenieś niżej",
-        "delete": "Usuń slajd",
-        "deleted": "Usunięto slajd"
+        "delete": "Usuń slajd"
       },
       "stage": {
         "role": "slajd",

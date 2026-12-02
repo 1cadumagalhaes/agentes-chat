@@ -381,15 +381,19 @@ html[data-pointer] :focus-visible {
   margin-inline-end: calc(var(--space-2) - 2 * var(--ghost-plate));
 }
 .ac-acts > :is(.ac-btn--ghost.ac-btn--icon, .ac-btn--glyph):has(+ :is(.ac-btn--ghost.ac-btn--icon, .ac-btn--glyph)) {
-  margin-inline-end: calc(var(--space-2) - var(--ghost-plate) - var(--glyph-air, 0px));
+  margin-inline-end: calc(var(--space-2) - var(--ghost-plate));
 }
 /*
  * A ghost whose icon leaves air inside its box (`--glyph-air` on each side, e.g. the ×'s 5.2 of its 20 units) reaches
- * out by that air too, so the row's gap stands between what shows. Its plate and focus ring are its whole box, the
- * same square as every other icon button's.
+ * out by that air too at the row's ends, so the row's edge stands at what shows. Its plate and focus ring are its whole
+ * box, the same square as every other icon button's, so next to another icon button it reaches out by the plate alone:
+ * the two plates stand 8 apart. A neighbour can't read its air, so that side is set on the glyph.
  */
 .ac-acts > .ac-btn--glyph {
   margin-inline: calc(-1 * (var(--ghost-plate) + var(--glyph-air, 0px)));
+}
+.ac-acts > :is(.ac-btn--ghost.ac-btn--icon, .ac-btn--glyph) + .ac-btn--glyph {
+  margin-inline-start: calc(-1 * var(--ghost-plate));
 }
 .ac-btn--ghost.ac-btn--glyph {
   position: relative;
