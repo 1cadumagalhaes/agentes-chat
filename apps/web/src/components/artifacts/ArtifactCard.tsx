@@ -146,7 +146,7 @@ export function ArtifactCard({ artifact: ref, alone = false }: { artifact: Artif
         ] as const)
       : []),
   ];
-  const tile = (props: Pick<TileProps, "icon" | "meta" | "cover" | "media" | "ratio">) => (
+  const tile = (props: Pick<TileProps, "icon" | "meta" | "cover" | "media" | "ratio" | "quick">) => (
     <>
       <Tile artifact={a} actions={actions} onOpen={open} {...props} />
       {remove.dialog}
@@ -231,7 +231,12 @@ export function ArtifactCard({ artifact: ref, alone = false }: { artifact: Artif
         />
       ),
     });
-  return tile({ icon, meta, cover: <FileCover content={content} /> });
+  return tile({
+    icon,
+    meta,
+    cover: <FileCover content={content} />,
+    quick: previewKind(content.contentType, content.name) ? "open" : "download",
+  });
 }
 
 /**
@@ -334,11 +339,13 @@ interface TileProps {
   media?: boolean;
   /** A picture's width over its height: alone on its message, its tile takes that shape. */
   ratio?: number;
+  /** Its own button beside More: Open, unless the viewer has no preview of it (a zip), when Download is the useful one. */
+  quick?: "open" | "download";
   actions: () => MenuEntry[];
   onOpen: () => void;
 }
 
-function Tile({ artifact: a, icon, meta, cover, media, ratio, actions, onOpen }: TileProps) {
+function Tile({ artifact: a, icon, meta, cover, media, ratio, quick = "open", actions, onOpen }: TileProps) {
   const { t } = useTranslation();
   const sizeId = useId();
   // The whole tile opens the viewer; the actions sit above it.
@@ -381,7 +388,7 @@ function Tile({ artifact: a, icon, meta, cover, media, ratio, actions, onOpen }:
         </div>
       )}
       <span className="artifact-tile__acts">
-        <TileActions title={a.title} actions={actions} quick="open" />
+        <TileActions title={a.title} actions={actions} quick={quick} />
       </span>
     </div>
   );
