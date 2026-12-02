@@ -218,7 +218,7 @@
         "body": "Po restarcie agenci nie mogą korzystać z tego urządzenia ({{device}}), dopóki nie otworzysz aplikacji."
       },
       "notifications": {
-        "title": "Powiadomienia są wyłączone",
+        "title": "Powiadomienia są wyłączone w macOS",
         "body": "Nie dowiesz się, kiedy agent cię tu potrzebuje."
       },
       "screen": {

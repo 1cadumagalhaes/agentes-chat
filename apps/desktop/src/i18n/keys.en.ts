@@ -227,7 +227,7 @@ export const desktopEn = {
         body: "After a restart, agents can't use this {{device}} until you open the app.",
       },
       notifications: {
-        title: "Notifications are off",
+        title: "Notifications are off in macOS",
         body: "You won't know when an agent needs you here.",
       },
       screen: { body: "Without it, agents can't see the screen." },

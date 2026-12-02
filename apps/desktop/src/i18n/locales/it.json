@@ -214,7 +214,7 @@
         "body": "Dopo un riavvio, gli agenti non possono usare questo {{device}} finché non apri l'app."
       },
       "notifications": {
-        "title": "Le notifiche sono disattivate",
+        "title": "Le notifiche sono disattivate in macOS",
         "body": "Non saprai quando un agente ha bisogno di te qui."
       },
       "screen": {

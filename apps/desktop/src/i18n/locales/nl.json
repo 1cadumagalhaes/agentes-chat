@@ -210,7 +210,7 @@
         "body": "Na een herstart kunnen agents deze {{device}} pas gebruiken als je de app opent."
       },
       "notifications": {
-        "title": "Meldingen staan uit",
+        "title": "Meldingen staan uit in macOS",
         "body": "Je weet niet wanneer een agent je hier nodig heeft."
       },
       "screen": {

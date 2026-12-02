@@ -206,7 +206,7 @@
         "body": "Setelah dinyalakan ulang, agen tidak bisa memakai {{device}} ini sampai kamu membuka aplikasinya."
       },
       "notifications": {
-        "title": "Notifikasi mati",
+        "title": "Notifikasi mati di macOS",
         "body": "Kamu tidak akan tahu saat agen butuh kamu di sini."
       },
       "screen": {

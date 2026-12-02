@@ -218,7 +218,7 @@ export const desktopPtBR = {
         body: "Depois de reiniciar, os agentes só usam este {{device}} quando você abrir o app.",
       },
       notifications: {
-        title: "As notificações estão desligadas",
+        title: "As notificações estão desligadas no macOS",
         body: "Você não fica sabendo quando um agente precisa de você aqui.",
       },
       screen: { body: "Sem ela, os agentes não veem a tela." },

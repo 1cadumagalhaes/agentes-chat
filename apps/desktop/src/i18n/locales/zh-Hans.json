@@ -206,7 +206,7 @@
         "body": "重启后，在你打开应用之前，智能体无法使用这台 {{device}}。"
       },
       "notifications": {
-        "title": "通知已关闭",
+        "title": "macOS 中的通知已关闭",
         "body": "智能体在这里需要你时，你不会知道。"
       },
       "screen": {

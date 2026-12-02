@@ -210,7 +210,7 @@
         "body": "Nach einem Neustart können Agenten diesen {{device}} erst nutzen, wenn du die App öffnest."
       },
       "notifications": {
-        "title": "Benachrichtigungen sind aus",
+        "title": "Benachrichtigungen sind in macOS aus",
         "body": "Du erfährst nicht, wann ein Agent dich hier braucht."
       },
       "screen": {

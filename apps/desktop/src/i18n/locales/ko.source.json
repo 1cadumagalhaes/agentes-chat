@@ -546,7 +546,7 @@
     "value": "After a restart, agents can't use this {{device}} until you open the app."
   },
   "tray.essential.notifications.title": {
-    "value": "Notifications are off"
+    "value": "Notifications are off in macOS"
   },
   "tray.essential.notifications.body": {
     "value": "You won't know when an agent needs you here."

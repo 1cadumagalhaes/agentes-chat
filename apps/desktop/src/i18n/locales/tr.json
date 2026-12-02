@@ -210,7 +210,7 @@
         "body": "Yeniden başlatmadan sonra, siz uygulamayı açana kadar ajanlar bu {{device}} cihazını kullanamaz."
       },
       "notifications": {
-        "title": "Bildirimler kapalı",
+        "title": "Bildirimler macOS'ta kapalı",
         "body": "Bir ajanın burada size ihtiyacı olduğunda haberiniz olmaz."
       },
       "screen": {
