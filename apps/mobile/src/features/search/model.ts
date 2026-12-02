@@ -12,14 +12,15 @@ import {
   searchWords,
   typingOperator,
 } from "@agenteschat/client/lib/search-filters";
+import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Keyboard } from "react-native";
 import { STORED } from "@/lib/storage";
-import { useOrgId } from "../shared/hooks";
+import { useOrgId, usePullRefresh } from "../shared/hooks";
 import { useConversations } from "../shared/queries";
 import { useRecentSearches, useSearchDirectory } from "./hooks";
-import { typeSearch } from "./logic";
+import { searchQueryRoot, typeSearch } from "./logic";
 
 /**
  * Where the search's words are typed: the search screen's own field under its large title, or the system's search
@@ -119,3 +120,20 @@ export function useSearchModel(words: SearchWords) {
 }
 
 export type SearchModel = ReturnType<typeof useSearchModel>;
+
+/**
+ * A pull on the search's content asks for the conversations, where I was and every search again: on the search tab's
+ * own page, and on the search at a tab root's foot on the iPhone's toolbar, where it stands in for the root's pull
+ * (`SearchSlot`).
+ */
+export function useSearchPull(model: SearchModel) {
+  const qc = useQueryClient();
+  const orgId = useOrgId();
+  return usePullRefresh(() =>
+    Promise.all([
+      model.list.refetch(),
+      model.places.refetch(),
+      qc.refetchQueries({ queryKey: searchQueryRoot(orgId), type: "active" }),
+    ]),
+  );
+}

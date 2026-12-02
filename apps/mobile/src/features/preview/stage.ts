@@ -10,6 +10,7 @@ interface Scrolls {
 interface Search {
   focus(): void;
   type(text: string): void;
+  /** What the top bar's close does while the search is on, the same as the X beside the field. */
   cancel(): void;
 }
 

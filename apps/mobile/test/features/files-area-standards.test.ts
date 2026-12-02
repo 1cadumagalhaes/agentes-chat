@@ -227,9 +227,14 @@ describe("the search tab", () => {
   });
 
   test("a pull asks for the conversations and every search again", () => {
+    const model = src("features/search/model.ts");
+    expect(model).toContain("export function useSearchPull(model: SearchModel) {");
+    expect(model).toContain('qc.refetchQueries({ queryKey: searchQueryRoot(orgId), type: "active" })');
     const search = src("features/search/SearchScreen.tsx");
-    expect(search).toContain('qc.refetchQueries({ queryKey: searchQueryRoot(orgId), type: "active" })');
+    expect(search.match(/const pull = useSearchPull\(model\);/g)).toHaveLength(2);
     expect(search).toContain("pull={pull}");
+    // The same pull on the search at a tab root's foot on the iPhone's toolbar.
+    expect(src("features/dock/SectionBar.tsx")).toContain("const pull = useSearchPull(model);");
   });
 
   test("a search that failed says so with a retry, never as nothing found", () => {

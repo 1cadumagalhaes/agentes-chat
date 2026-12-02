@@ -53,9 +53,10 @@ const TOURS: Record<string, TourStep[]> = {
     { name: "done", ms: 0 },
   ],
   // The system's bottom toolbar (`v=toolbar`): a section's hidden tab reached by a link (Chats, its sheet over it),
-  // the search typed in and left, a list's end, then the menu's places, each in its sheet over Chats (a screen
-  // pushed inside one, and back), and the search's own page. The menu itself has no picture: nothing opens a bar
-  // button's menu but a finger.
+  // the search open (the top bar its own: its title and its close), typed in and left by that close; a list's end,
+  // the search open over it and the list back at its end once the search is left; then the menu's places, each in
+  // its sheet over Chats (a screen pushed inside one, and back), and the search's own page. The menu itself has no
+  // picture: nothing opens a bar button's menu but a finger.
   toolbar: [
     { name: "tb-chats", ms: 3600 },
     { name: "tb-drive", ms: 4200, run: () => router.navigate("/preview/drive" as never) },
@@ -65,6 +66,8 @@ const TOURS: Record<string, TourStep[]> = {
     { name: "tb-typed", ms: 4200, run: () => stage.search?.type("relatório de vendas") },
     { name: "tb-left", ms: 3600, run: () => stage.search?.cancel() },
     { name: "tb-chats-end", ms: 3600, run: () => stage.scroll?.current?.scrollToEnd({ animated: false }) },
+    { name: "tb-search-end", ms: 4200, run: () => stage.search?.focus() },
+    { name: "tb-left-end", ms: 3600, run: () => stage.search?.cancel() },
     { name: "tb-sheet-drive", ms: 4200, run: () => openSectionSheet("drive", BASE) },
     { name: "tb-sheet-agents", ms: 4200, run: () => nextSheet("agents") },
     { name: "tb-sheet-pushed", ms: 4200, run: () => router.push(PREVIEW_PUSHED as never) },

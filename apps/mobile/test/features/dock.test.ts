@@ -27,8 +27,12 @@ import {
   type SheetOpen,
   sectionSheetUp,
 } from "../../src/features/dock/sheets";
+import { featureKeysEn } from "../../src/features/i18n/keys.en";
+import { featureKeysPtBR } from "../../src/features/i18n/keys.pt-BR";
 import { landsOnRoot } from "../../src/features/links/landing";
 import { ALONG_LINE, ALONG_OVER_TOOLBAR } from "../../src/features/work-along/logic";
+import { mobileEn } from "../../src/i18n/keys.en";
+import { mobilePtBR } from "../../src/i18n/keys.pt-BR";
 
 const APP = join(import.meta.dir, "../..");
 const read = (path: string) => readFileSync(join(APP, path), "utf8");
@@ -151,9 +155,14 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
     );
   });
 
-  test("the search answers in the root's own list: its title folds, its art and foot step aside, and leaving gives it back", () => {
+  test("the search answers in the root's own list: the root's content and its foot step aside, a pull is the search's", () => {
     const bar = read("src/features/dock/SectionBar.tsx");
-    expect(bar).toContain('const slot = useMemo(() => ({ active: model.active || section === "search", body })');
+    expect(bar).toMatch(
+      /const slot = useMemo\(\s*\(\) => \(\{ active: model\.active \|\| section === "search", body, bar: searchBar, pull \}\),/,
+    );
+    // A pull while it is in view asks for the search's results again, as the search tab's own page does.
+    expect(bar).toContain("const pull = useSearchPull(model);");
+    expect(read("src/ui/searchSlot.ts")).toContain("pull: PullRefresh;");
     expect(bar).toContain("<SearchSlot.Provider value={slot}>");
     expect(bar).toContain("const onCancelButtonPress = useLatest(() => model.cancel());");
     // Closed by the system with nothing typed, the search is over; with words, the results stay.
@@ -164,9 +173,17 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
     expect(bar).toContain("if (model.active) model.cancel();");
     const shell = read("src/ui/LargeTitleScreen.tsx");
     expect(shell).toContain("const slot = useContext(SearchSlot);");
-    expect(shell).toContain("children: slot.body,");
-    expect(shell).toContain("collapsed: true,");
-    expect(shell).toContain("pastEnd: undefined,");
+    // The search's content is never swapped in for the root's: both are in the list, the root's kept (`SearchSwap`).
+    expect(shell).not.toContain("children: slot.body");
+    expect(shell.match(/<SearchSwap active=\{searching\} body=\{slot\.body\}/g)).toHaveLength(2);
+    // What it draws past the list's end steps aside while the search's content is in view; its pull is the search's,
+    // and the list keeps its refresh control (never `pull: undefined`: on iOS that remounted the root's content).
+    expect(shell).toMatch(
+      /const props: ScreenProps = slot\?\.active\s*\?\s*\{ \.\.\.base, slot, pull: pullWhileSearching\(base\.pull, slot\.pull\), pastEnd: undefined \}\s*:\s*\{ \.\.\.base, slot \};/,
+    );
+    expect(shell).not.toContain("pull: undefined");
+    // Under the system's large title, it folds away for the search's content.
+    expect(shell).toContain("const collapsed = folded || searching;");
     expect(shell.match(/\{searching \? null : foot\?\.node\}/g)).toHaveLength(2);
     // The Drive's own field gives way to the toolbar's at its root; in a sheet (no toolbar) it keeps its own.
     expect(read("src/features/drive/DriveScreen.tsx")).toContain("{toolbarSearch ? null : (");
@@ -179,6 +196,62 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
     expect(screen).toContain('if (docked) return <LargeTitleScreen title={t("mobile.find.title")} />;');
     const model = read("src/features/search/model.ts");
     expect(model).toContain("active: searching || hasWords,");
+  });
+
+  test("the top bar stays while the search is on, and is the search's: its title, and one close at its leading side", () => {
+    const bar = read("src/features/dock/SectionBar.tsx");
+    // UISearchController hides the navigation bar while the field is active, by default: here it stays.
+    expect(bar).toContain("hideNavigationBar={false}");
+    // Its title is the tab's own name (the field's placeholder too), its close the system's xmark, named Close.
+    expect(bar).toContain('const searchTitle = t("mobile.tabs.search");');
+    expect(bar).toContain('placeholder={t("mobile.tabs.search")}');
+    expect(bar).toContain('const closeLabel = t("mobile.common.close");');
+    expect(bar).toContain('close: { icon: "x", sf: "xmark", label: closeLabel, onPress: end }');
+    expect([featureKeysEn.tabs.search, featureKeysPtBR.tabs.search]).toEqual(["Search", "Buscar"]);
+    expect([mobileEn.common.close, mobilePtBR.common.close]).toEqual(["Close", "Fechar"]);
+    // Only while the search is on, and set as it comes and as it goes, never while typing.
+    expect(bar).toContain("model.active ? { title: searchTitle, close:");
+    expect(bar).toContain("[model.active, searchTitle, closeLabel, end]");
+    // The screen gives the bar to the search: its title, its close alone at the leading side (where iOS puts a mode's
+    // close), none of the root's buttons nor its mark.
+    const shell = read("src/ui/LargeTitleScreen.tsx");
+    expect(shell).toContain("return search ? { leftActions: [search.close] } : null;");
+    expect(shell.match(/useHeaderActionOptions\(searchItems\(search\) \?\? \{/g)).toHaveLength(2);
+    const system = shell.slice(
+      shell.indexOf("function SystemTitleScreen("),
+      shell.indexOf("function DrawnTitleScreen("),
+    );
+    expect(system).toContain("const barTitle = search?.title ?? title;");
+    expect(system).toMatch(/title: barTitle,\s*headerTitle: barTitle,/);
+    // Folded while the search's content is in view: the bar keeps one height under it.
+    expect(system).toContain("headerLargeTitleEnabled: !collapsed,");
+    const drawn = shell.slice(shell.indexOf("function DrawnTitleScreen("));
+    // Over Conversas' drawn title the bar's plain title is the search's, never the root's fading one.
+    expect(drawn).toContain("const plainTitle = search?.title ?? (collapsed || searching ? title : null);");
+    expect(drawn).toContain(
+      "headerTitle: plainTitle ?? (() => <FadingHeaderTitle y={y} from={FOLD.barFrom} to={FOLD.barTo} text={title} />),",
+    );
+    // The slot says the bar's shape: a title and one close.
+    const slot = read("src/ui/searchSlot.ts");
+    expect(slot).toContain("bar: SearchSlotBar | null;");
+    expect(slot).toMatch(/export interface SearchSlotBar \{\s*title: string;\s*close: HeaderAction;\s*\}/);
+  });
+
+  test("the close ends the search exactly as the X beside the field does: words cleared, keyboard down, search over", () => {
+    const bar = read("src/features/dock/SectionBar.tsx");
+    // The field's own cancel (react-native-screens' `cancelSearch`: the text cleared, the system's search deactivated,
+    // its cancel and its empty text reported), and the model's cancel at once (words, chips, focus, keyboard).
+    expect(bar).toMatch(
+      /const end = useLatest\(\(\) => \{\s*bar\.current\?\.cancelSearch\(\);\s*model\.cancel\(\);\s*\}\);/,
+    );
+    // The field's X reports its cancel to the same model, so both ways end alike.
+    expect(bar).toContain("onCancelButtonPress={onCancelButtonPress}");
+    const model = read("src/features/search/model.ts");
+    expect(model).toMatch(
+      /const cancel = \(\) => \{\s*setQ\(""\);\s*setChips\(\[\]\);\s*setSearching\(false\);\s*words\.blur\(\);\s*Keyboard\.dismiss\(\);\s*\};/,
+    );
+    // The preview leaves the search the same way, by the close's own action.
+    expect(bar).toContain("cancel: end,");
   });
 
   test("the work line rides over the toolbar in a capsule, and the lists keep its room", () => {
@@ -479,6 +552,8 @@ describe("the preview shows the sections' sheets as the app opens them", () => {
       "tb-typed",
       "tb-left",
       "tb-chats-end",
+      "tb-search-end",
+      "tb-left-end",
       "tb-sheet-drive",
       "tb-sheet-agents",
       "tb-sheet-pushed",

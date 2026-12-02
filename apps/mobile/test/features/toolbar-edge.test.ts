@@ -106,18 +106,19 @@ describe("the system's soft edge under the iPhone's bottom toolbar (iOS 26)", ()
     // Agents, Inbox, Drive and the search's own page: the scroll view straight away (the options and the pause draw
     // no view).
     expect(system).toMatch(
-      /return \(\s*<>\s*<Stack\.Screen options=\{options\} \/>\s*<LivePause paused=\{!focused\}>\s*<ScrollView\b/,
+      /return \(\s*<>\s*<Stack\.Screen options=\{options\} \/>\s*<LivePause paused=\{!focused\}>\s*<Animated\.ScrollView\b/,
     );
     // Chats, its title drawn over the sky: the scroll view first in the screen's view.
     expect(drawn).toMatch(
       /<View style=\{\[styles\.screen, \{ backgroundColor: grouped \? colors\.grouped : colors\.bg \}\]\}>\s*\{pane \? null : <Stack\.Screen options=\{options\} \/>\}\s*<LivePause paused=\{!focused\}>\s*<Animated\.ScrollView\b/,
     );
     // What stands at the foot (the team past the end, the work line's capsule over the toolbar) is laid after it.
-    expect(system.indexOf("</ScrollView>")).toBeLessThan(system.indexOf("{searching ? null : foot?.node}"));
+    expect(system.indexOf("</Animated.ScrollView>")).toBeLessThan(system.indexOf("{searching ? null : foot?.node}"));
     expect(drawn.indexOf("</Animated.ScrollView>")).toBeLessThan(drawn.indexOf("{pastEnd?.(scroll.ref)}"));
     expect(drawn.indexOf("</Animated.ScrollView>")).toBeLessThan(drawn.indexOf("{searching ? null : foot?.node}"));
-    // The search answers inside the same scroll view, so the edge stays on it while the search is on.
-    expect(shell).toContain("children: slot.body,");
+    // The search answers inside the same scroll view (`SearchSwap`, beside the root's own content), so the edge stays on
+    // it while the search is on.
+    expect(shell.match(/<SearchSwap active=\{searching\} body=\{slot\.body\}/g)).toHaveLength(2);
   });
 
   test("the edge is the system's own: nothing at the tabs' foot draws a fade or a blur of ours", () => {
@@ -128,16 +129,16 @@ describe("the system's soft edge under the iPhone's bottom toolbar (iOS 26)", ()
   });
 
   test("the preview's toolbar walk pictures it: a long list at rest under the toolbar, first as Chats", () => {
-    const layout = read("app/preview/(tabs)/_layout.tsx");
+    const layout = read("app/preview/(dock)/(tabs)/_layout.tsx");
     const walk = layout.slice(layout.indexOf("toolbar: ["), layout.indexOf("],", layout.indexOf("toolbar: [")));
     // Its first step rests on Chats as it opens; Agents comes later in the walk.
     expect(walk).toMatch(/^toolbar: \[\s*\{ name: "tb-chats", ms: \d+ \},/);
     expect(walk).toContain('name: "tb-agents"');
     // Chats' 24 rows with the title drawn, as the app's; Agents' 30 under the system's large title.
-    expect(read("app/preview/(tabs)/(chats)/index.tsx")).toContain(
+    expect(read("app/preview/(dock)/(tabs)/(chats)/index.tsx")).toContain(
       '<PreviewRows title="Conversas" count={24} lead section="chats" />',
     );
-    expect(read("app/preview/(tabs)/agents/index.tsx")).toContain(
+    expect(read("app/preview/(dock)/(tabs)/agents/index.tsx")).toContain(
       '<PreviewRows title="Agentes" count={30} section="agents" />',
     );
     // Each preview root sits in the app's own root with its toolbar, over the real large-title screen.

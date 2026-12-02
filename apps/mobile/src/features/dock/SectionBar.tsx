@@ -5,11 +5,11 @@ import { useTranslation } from "react-i18next";
 import type { SearchBarCommands } from "react-native-screens";
 import { PERF_BENCH } from "@/lib/perf-bench";
 import type { SFSymbolName } from "@/ui/icons.sf";
-import { SearchSlot } from "@/ui/searchSlot";
+import { SearchSlot, type SearchSlotBar } from "@/ui/searchSlot";
 import { tabGlyphSvg } from "@/ui/tabGlyphs";
 import { rasterize } from "@/ui/tabIcons";
 import { stage } from "../preview/stage";
-import { type SearchWords, useSearchModel } from "../search/model";
+import { type SearchWords, useSearchModel, useSearchPull } from "../search/model";
 import { SearchBody } from "../search/SearchBody";
 import { useLatest } from "../shared/parts";
 import { useDocked } from "./here";
@@ -91,7 +91,14 @@ function Docked({ section, children }: { section: DockPlace; children: ReactNode
     [q, searching],
   );
   const model = useSearchModel(words);
-  // A measuring build's preview types and leaves the search with nobody at the screen.
+  // The bar's close ends the search as the X beside the field does: the field's words cleared, its cancel reported,
+  // the keyboard down (`cancelSearch` deactivates the system's search), and the search over at once rather than when
+  // the field's events arrive.
+  const end = useLatest(() => {
+    bar.current?.cancelSearch();
+    model.cancel();
+  });
+  // A measuring build's preview types and leaves the search with nobody at the screen: it leaves by the bar's close.
   useFocusEffect(
     useCallback(() => {
       if (!PERF_BENCH) return;
@@ -102,12 +109,9 @@ function Docked({ section, children }: { section: DockPlace; children: ReactNode
           bar.current?.setText(text);
           model.change(text);
         },
-        cancel: () => {
-          bar.current?.cancelSearch();
-          model.cancel();
-        },
+        cancel: end,
       };
-    }, [model]),
+    }, [model, end]),
   );
 
   // Each place opens in a sheet over Chats; the search left on this root is over.
@@ -133,7 +137,22 @@ function Docked({ section, children }: { section: DockPlace; children: ReactNode
   const onCancelButtonPress = useLatest(() => model.cancel());
   // The search's own page always shows it; a root, while it is on.
   const body = useMemo(() => <SearchBody model={model} />, [model]);
-  const slot = useMemo(() => ({ active: model.active || section === "search", body }), [model.active, section, body]);
+  // While it is in view a pull asks for its results again, in place of the root's (the list keeps its refresh control).
+  const pull = useSearchPull(model);
+  // While the search is on, the top bar is the search's (`LargeTitleScreen`): the tab's own name as its title and one
+  // close at its leading side, where iOS puts a mode's close, none of the root's items. Kept as long as the search is
+  // on, so the bar is set once as it comes and once as it goes, never while typing.
+  const searchTitle = t("mobile.tabs.search");
+  const closeLabel = t("mobile.common.close");
+  const searchBar = useMemo<SearchSlotBar | null>(
+    () =>
+      model.active ? { title: searchTitle, close: { icon: "x", sf: "xmark", label: closeLabel, onPress: end } } : null,
+    [model.active, searchTitle, closeLabel, end],
+  );
+  const slot = useMemo(
+    () => ({ active: model.active || section === "search", body, bar: searchBar, pull }),
+    [model.active, section, body, searchBar, pull],
+  );
   return (
     <SearchSlot.Provider value={slot}>
       {children}
@@ -142,6 +161,9 @@ function Docked({ section, children }: { section: DockPlace; children: ReactNode
         placeholder={t("mobile.tabs.search")}
         // The toolbar's slot holds the field where the placement is integrated (UIKit's searchBarPlacementBarButtonItem).
         placement="integrated"
+        // The top bar stays while the field is active (UISearchController hides it by default): it carries the
+        // search's title and its close.
+        hideNavigationBar={false}
         hideWhenScrolling={false}
         obscureBackground={false}
         autoCapitalize="none"

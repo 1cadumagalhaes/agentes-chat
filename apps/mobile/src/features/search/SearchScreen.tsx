@@ -1,4 +1,3 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { Stack, useIsFocused } from "expo-router";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -26,9 +25,7 @@ import { LargeTitleScreen, LivePause, SCREEN_X, SearchField, TabFoot, useReduced
 import { ReadableColumn, usePane } from "@/ui/pane";
 import { SEARCH_BAR } from "@/ui/SearchField";
 import { useDocked } from "../dock/here";
-import { useOrgId, usePullRefresh } from "../shared/hooks";
-import { searchQueryRoot } from "./logic";
-import { type SearchModel, type SearchWords, useSearchModel } from "./model";
+import { type SearchModel, type SearchWords, useSearchModel, useSearchPull } from "./model";
 import { SearchBody } from "./SearchBody";
 
 /** The screen's own field, under its large title: the words and the focus are the screen's. */
@@ -82,19 +79,6 @@ function useBackCancels(model: SearchModel, focused: boolean) {
     });
     return () => sub.remove();
   });
-}
-
-/** A pull asks for the conversations, where I was and every search again. */
-function useSearchPull(model: SearchModel) {
-  const qc = useQueryClient();
-  const orgId = useOrgId();
-  return usePullRefresh(() =>
-    Promise.all([
-      model.list.refetch(),
-      model.places.refetch(),
-      qc.refetchQueries({ queryKey: searchQueryRoot(orgId), type: "active" }),
-    ]),
-  );
 }
 
 function OwnSearch() {
