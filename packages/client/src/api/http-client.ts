@@ -1397,8 +1397,11 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
           method: "PUT",
           json: { machineId },
         }),
-      setOwnMcp: (orgId, agentId, on) =>
-        request<AgentOwnMcp>(`${org(orgId)}/agents/${enc(agentId)}/computer/own-mcp`, { method: "PUT", json: { on } }),
+      setOwnMcp: (orgId, agentId, change) =>
+        request<AgentOwnMcp>(`${org(orgId)}/agents/${enc(agentId)}/computer/own-mcp`, {
+          method: "PUT",
+          json: typeof change === "boolean" ? { on: change } : change,
+        }),
     },
     devices: {
       list: (orgId) => request<DevicesList>(`${org(orgId)}/devices`),

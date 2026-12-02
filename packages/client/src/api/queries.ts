@@ -108,6 +108,7 @@ import type {
   AgentLineChange,
   AgentMailbox,
   AgentMailboxInput,
+  AgentOwnMcpChange,
   AgentProposal,
   AgentProposalDecision,
   AgentSetup,
@@ -7294,12 +7295,12 @@ export function useSetComputerTarget(orgId: string) {
   });
 }
 
-/** "Use this computer's own MCP servers" on or off; the computer view follows the answer. */
+/** "Use this computer's own MCP servers": all or none, or these servers; the computer view follows the answer. */
 export function useSetAgentOwnMcp(orgId: string, agentId: string) {
   const api = useApi();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (on: boolean) => api.sandbox.setOwnMcp(orgId, agentId, on),
+    mutationFn: (change: AgentOwnMcpChange | boolean) => api.sandbox.setOwnMcp(orgId, agentId, change),
     meta: { silent: true },
     onSuccess: (ownMcp) =>
       qc.setQueryData<AgentComputer>(keys.computer(orgId, agentId), (old) => (old ? { ...old, ownMcp } : old)),
