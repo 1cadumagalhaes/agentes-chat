@@ -412,7 +412,7 @@ describe("the connectors store: one page", () => {
     await settle(2);
     expect(screen().getByRole("dialog", { name: "Reconectar GitHub" })).toBe(flow());
     expect(flow().textContent).toContain("Substitui o login atual. Quem usa continua igual.");
-    expect(flow().textContent).not.toContain("todos os agentes podem usar");
+    expect(flow().textContent).not.toContain("Todos os agentes vão poder usar.");
     await click(within(flow()).getByRole("button", { name: "Cancelar" }));
     await settle(2);
 
@@ -824,7 +824,7 @@ describe("the connect flow: conectar → conectado; Ajustar → o que faz → qu
     await click(within(flow()).getByText("Conectar com uma chave de API"));
     await type(within(flow()).getByLabelText("Chave de API"), "ghp_abcdef123456");
     const shown = note();
-    expect(shown).toContain("Ao conectar, todos os agentes podem usar.");
+    expect(shown).toContain("Todos os agentes vão poder usar.");
     await click(within(flow()).getByRole("button", { name: "Conectar com a chave" }));
     // The list is read again while the key is still being answered.
     await act(async () => services.queryClient.invalidateQueries({ queryKey: keys.connections(ORG_ID) }));
