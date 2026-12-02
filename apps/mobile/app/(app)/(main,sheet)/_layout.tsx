@@ -103,7 +103,7 @@ function MainStack() {
   );
 }
 
-/** Where a section opens on Android: its tab, or Conectores pushed over the tabs. */
+/** Where a section opens on Android: its tab, or Connectors pushed over the tabs. */
 const androidPlace = (name: string | undefined) =>
   `/${BASE_GROUP}${isMenuSection(name) ? DOCK_HREF[name] : name === "connectors" ? "/connectors" : ""}`;
 

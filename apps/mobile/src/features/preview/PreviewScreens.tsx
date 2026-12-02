@@ -79,7 +79,7 @@ const SECTION_ROWS: Record<SheetSection, number> = { drive: 6, agents: 30, activ
 
 /**
  * Measuring builds only: a section's first screen in its sheet, as the app's (`section/[name]`): its tab root's
- * large-title screen (Conectores' grouped one) over stand-in rows, with no toolbar, the sheet's close leading its bar
+ * large-title screen (Connectors' grouped one) over stand-in rows, with no toolbar, the sheet's close leading its bar
  * (`SheetRoot`).
  */
 export function PreviewSection({ name }: { name: SheetSection }) {

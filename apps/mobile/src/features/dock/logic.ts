@@ -2,7 +2,7 @@ import { TAB_ROOTS } from "../links/landing";
 
 /**
  * The places the system's bottom toolbar reaches on the iPhone (`SectionBar`): the tab roots that carry it, what its
- * menu opens, each in a sheet over Conversas, and how the app's links reach them there, apart from React Native so it
+ * menu opens, each in a sheet over Chats, and how the app's links reach them there, apart from React Native so it
  * can be tested.
  */
 
@@ -14,13 +14,13 @@ export type DockSection = (typeof DOCK_SECTIONS)[number];
 export type DockPlace = DockSection | "search";
 
 /**
- * What the button's menu opens, in the order it lists them, each in a sheet over Conversas (the base that is always
- * under them); Conectores follows in a group of its own.
+ * What the button's menu opens, in the order it lists them, each in a sheet over Chats (the base that is always
+ * under them); Connectors follows in a group of its own.
  */
 export const MENU_SECTIONS = ["drive", "agents", "activity"] as const;
 export type MenuSection = (typeof MENU_SECTIONS)[number];
 
-/** What a section sheet shows (`/(sheet)/section/<name>`): the menu's sections and Conectores. */
+/** What a section sheet shows (`/(sheet)/section/<name>`): the menu's sections and Connectors. */
 export const SHEET_SECTIONS = [...MENU_SECTIONS, "connectors"] as const;
 export type SheetSection = (typeof SHEET_SECTIONS)[number];
 
@@ -46,7 +46,7 @@ export const DOCK_LABEL = {
 
 /**
  * The bar's title over each section sheet: the one its tab root's bar shows (the tab's stack and the screen itself
- * set it), so the screen setting its own changes nothing; Conectores' for Conectores.
+ * set it), so the screen setting its own changes nothing; Connectors' for Connectors.
  */
 export const SECTION_TITLE = {
   drive: "mobile.drive.title",
@@ -56,7 +56,7 @@ export const SECTION_TITLE = {
 } as const satisfies Record<SheetSection, string>;
 
 /**
- * The button's symbol: the places, not one of them. It shows no section since every section opens over Conversas, and
+ * The button's symbol: the places, not one of them. It shows no section since every section opens over Chats, and
  * the system's four squares read as "the places" at the bar's size beside the field, where a list or an ellipsis read
  * as a list's options.
  */
@@ -103,7 +103,7 @@ export type Place =
  * Where the app's link to `path` (no query) goes on this phone, in place of where expo-router alone would put it:
  * - docked (the toolbar stands in the tab bar's place), a section's tab root opens that section's sheet: its tab is
  *   hidden there;
- * - while a section sheet is up, a conversation and a tab's root (Conversas, Buscar, a section's when not docked) open
+ * - while a section sheet is up, a conversation and a tab's root (Chats, Search, a section's when not docked) open
  *   on the screens under it, named with their group (without it they would land in the sheet's copy), the sheet
  *   closing as they open;
  * - everything else as it is: inside a sheet it stays there, the routes of the sheet's copy ranked first.

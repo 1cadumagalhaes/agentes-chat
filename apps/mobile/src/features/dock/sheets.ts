@@ -73,7 +73,7 @@ export interface SheetOpen {
   push(href: AnyHref): void;
   /** Inside the sheet up: to that section, the screen in front taking it if it is one. */
   navigate(href: AnyHref): void;
-  /** Down to that section: inside the sheet up, its first screen; else Conversas under it first. */
+  /** Down to that section: inside the sheet up, its first screen; else Chats under it first. */
   dismissTo(href: AnyHref): void;
 }
 
@@ -81,7 +81,7 @@ export interface SheetOpen {
  * A link to a section's tab root (`placeOf`'s "sheet") opened as that section's sheet, its query kept. `how`: what the
  * link asked for. A push or a navigation opens the sheet over the screen in front, or in the sheet up. Leaving a screen
  * for the section (a dismiss down to it, a replace, the screens that land on a tab's root: `landOn`) goes down to it:
- * inside the sheet up, to its first screen; from the screens under the sheets, down to Conversas and the sheet over it.
+ * inside the sheet up, to its first screen; from the screens under the sheets, down to Chats and the sheet over it.
  */
 export function openSectionLink(
   href: AnyHref,

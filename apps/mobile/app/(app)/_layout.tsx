@@ -173,7 +173,7 @@ function AppSheets() {
       <Sheet.Screen name="file-share" options={o.fileShare} />
       <Sheet.Screen name="code" options={full} />
       <Sheet.Screen name="chart" options={full} />
-      {/* A section from the iPhone's toolbar (Drive, Agentes, Caixa, Conectores): the app's screens again, inside a
+      {/* A section from the iPhone's toolbar (Drive, Agents, Inbox, Connectors): the app's screens again, inside a
           sheet with a stack of its own, the section's first (`(main,sheet)/_layout`: the `(sheet)` copy). */}
       <Sheet.Screen name="(sheet)" options={full} />
     </Sheet>

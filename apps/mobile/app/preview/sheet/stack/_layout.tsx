@@ -5,7 +5,7 @@ import { usePushedOptions, useScrollUnderPushedOptions, useTheme } from "@/ui";
 
 /**
  * Measuring builds only: the stack inside the preview's sheet, set up as a section sheet's (`SectionSheetStack`), on
- * the grouped gray of Conectores' screens.
+ * the grouped gray of Connectors' screens.
  */
 export default function PreviewSheetStack() {
   const { colors } = useTheme();

@@ -9,11 +9,11 @@ import { isSafeId } from "@/features/shared/logic";
 import { LandOn } from "@/ui/navigation";
 
 /**
- * A section in a sheet over Conversas (`/(sheet)/section/<name>`: Drive, Agentes, Caixa, from the iPhone's toolbar
- * menu, and Conectores): the screen its tab root draws (Conectores' gallery for Conectores), without the toolbar, under
+ * A section in a sheet over Chats (`/(sheet)/section/<name>`: Drive, Agents, Inbox, from the iPhone's toolbar
+ * menu, and Connectors): the screen its tab root draws (Connectors' gallery for Connectors), without the toolbar, under
  * its tab root's bar (`useSectionOptions`), the sheet's close on its leading side while it is the sheet's first screen
  * (`SheetRoot`). Everything it opens is pushed inside the sheet; a conversation opens under it (`placeOf`). The Drive's
- * `?artifact=<id>` outlines that item, as its tab's root does. A name it doesn't know lands on Conversas.
+ * `?artifact=<id>` outlines that item, as its tab's root does. A name it doesn't know lands on Chats.
  */
 export default function SectionRoute() {
   const { name, artifact } = useLocalSearchParams<{ name?: string; artifact?: string }>();

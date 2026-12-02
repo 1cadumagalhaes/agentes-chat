@@ -1,8 +1,9 @@
 import { useMe } from "@agenteschat/client";
 import { isPersonal } from "@agenteschat/client/lib/workspace-mode";
-import type { ReactNode } from "react";
+import { type ReactNode, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
+import { InSectionSheet } from "@/features/dock/SectionSheet";
 import { useOrg } from "@/providers/org";
 import { type HeaderAction, haptics, PersonAvatar } from "@/ui";
 import { router } from "@/ui/navigation";
@@ -54,7 +55,9 @@ export function useMyFace(): { name: string; photo: ReturnType<typeof usePersonP
  * its tab roots create from their FAB (`FAB_HERE`), and the mark ends the bar (`trail`), after its buttons, where
  * Material 3 puts a bar's avatar, so the bar's title starts at the bar's edge; a pane's bar (ADR 0212) has no place
  * after its buttons, so there it stays at the start (`left`), as on iOS. A personal workspace (ADR 0159) is yours: your
- * photo alone, at the logo's size, and the label names only Você.
+ * photo alone, at the logo's size, and the label names only Você. A tab root's screen in a section sheet (the
+ * iPhone's toolbar) has no mark: You opens from Chats, under the sheet, and the sheet's close or the system's back
+ * leads its bar (a leading item of its own would stand in the back button's place).
  */
 export function useTabHeader(): { left: ReactNode; trail: ReactNode; actions: HeaderAction[] } {
   const { t } = useTranslation();
@@ -63,6 +66,7 @@ export function useTabHeader(): { left: ReactNode; trail: ReactNode; actions: He
   const c = useColors();
   const face = useMyFace();
   const pane = usePane();
+  const inSheet = useContext(InSectionSheet);
   const trailing = ANDROID && pane === null;
   const actions: HeaderAction[] = FAB_HERE
     ? []
@@ -106,6 +110,7 @@ export function useTabHeader(): { left: ReactNode; trail: ReactNode; actions: He
       {ANDROID ? <View style={personal ? styles.solo : styles.box}>{mark}</View> : mark}
     </Pressable>
   );
+  if (inSheet) return { left: undefined, trail: undefined, actions };
   return { left: trailing ? undefined : button, trail: trailing ? button : undefined, actions };
 }
 

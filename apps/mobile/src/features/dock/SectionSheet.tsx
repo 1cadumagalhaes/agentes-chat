@@ -55,7 +55,7 @@ const queryOf = (params: Record<string, string | string[] | undefined>) =>
  * A tab root in its docked form (`SectionRoot`): the router knows the toolbar stands in the tab bar's place while one
  * is (`holdDocked`). The sections' tabs are hidden there and open as sheets: one of their roots coming into focus
  * anyway (a link opened before the app knew, a notification, a navigation that went around the app's router) lands on
- * Conversas and opens its sheet over it, with the root's params (a file to outline). No timer: the two navigations
+ * Chats and opens its sheet over it, with the root's params (a file to outline). No timer: the two navigations
  * queue in order, and the sheet waits for one still leaving.
  */
 export function useDockedRoot(section: DockPlace, base: string) {
@@ -73,7 +73,7 @@ export function useDockedRoot(section: DockPlace, base: string) {
 
 /**
  * The first frame of a section's first screen (`SECTION_ROUTE`): its tab root's bar (`TabStack`: the large title, the
- * title the screen sets too, the same background), Conectores' on the grouped gray its screen draws on.
+ * title the screen sets too, the same background), Connectors' on the grouped gray its screen draws on.
  */
 export function useSectionOptions(): (params: object | undefined) => NativeStackNavigationOptions {
   const { t } = useTranslation();

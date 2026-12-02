@@ -46,9 +46,9 @@ function recorder() {
 }
 
 describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot", () => {
-  test("its menu lists Drive, Agentes and Caixa under the tabs' own names, then Conectores; each opens in a sheet", () => {
+  test("its menu lists Drive, Agents and Inbox under the tabs' own names, then Connectors; each opens in a sheet", () => {
     expect([...DOCK_SECTIONS]).toEqual(["chats", "drive", "agents", "activity"]);
-    // Conversas is the base under every sheet: not in the menu.
+    // Chats is the base under every sheet: not in the menu.
     expect([...MENU_SECTIONS]).toEqual(["drive", "agents", "activity"]);
     expect([...SHEET_SECTIONS]).toEqual(["drive", "agents", "activity", "connectors"]);
     expect(DOCK_HREF).toEqual({ drive: "/drive", agents: "/agents", activity: "/activity" });
@@ -57,7 +57,7 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
       agents: "mobile.tabs.agents",
       activity: "mobile.tabs.activity",
     });
-    // The sheet's bar says what its tab root's bar says (the screen sets it too), Conectores' for Conectores.
+    // The sheet's bar says what its tab root's bar says (the screen sets it too), Connectors' for Connectors.
     expect(SECTION_TITLE).toEqual({
       drive: "mobile.drive.title",
       agents: "mobile.agents.title",
@@ -117,7 +117,7 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
     expect(PLACES_SYMBOL).toBe("square.grid.2x2");
     expect(bar).toContain("icon={PLACES_SYMBOL}");
     // expo-router 58 builds the bottom toolbar's menu item with no badge (its `Stack.Toolbar.Badge` is ignored
-    // there): the count is in its words, and under Caixa's name in the menu.
+    // there): the count is in its words, and under Inbox's name in the menu.
     expect(bar).not.toContain("Stack.Toolbar.Badge");
     expect(bar).toContain(
       'const waiting = counts.waiting > 0 ? t("mobile.mission.waitingYou", { count: counts.waiting }) : undefined;',
@@ -130,20 +130,20 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
     expect(read("src/lib/storage.ts")).not.toContain("dock-section");
   });
 
-  test("the menu's rows open Drive, Agentes and Caixa in sheets, then Conectores in its own group", () => {
+  test("the menu's rows open Drive, Agents and Inbox in sheets, then Connectors in its own group", () => {
     const bar = read("src/features/dock/SectionBar.tsx");
     expect(bar).toContain("{MENU_SECTIONS.map((to) => (");
     expect(bar).toContain('{...(to === "activity" && waiting ? { subtitle: waiting } : {})}');
     expect(bar).toContain("onPress={() => open(to)}");
     expect(bar).toContain("<Stack.Toolbar.Menu inline>");
     expect(bar).toContain('<Stack.Toolbar.MenuAction icon="powerplug" onPress={() => open("connectors")}>');
-    // A row opens its sheet over Conversas, once no sheet is still leaving; the search left on the root is over.
+    // A row opens its sheet over Chats, once no sheet is still leaving; the search left on the root is over.
     expect(bar).toMatch(
       /const open = \(to: SheetSection\) => \{\s*if \(model\.active\) model\.cancel\(\);\s*openSectionSheet\(to, base\);/,
     );
     const sheet = read("src/features/dock/SectionSheet.tsx");
     expect(sheet).toContain("afterSheets(() => router.push(sectionSheetHref(name, base, query) as never));");
-    // Agentes keeps our agent's glyph in its row, drawn at the screen's scale for the menu to tint.
+    // Agents keeps our agent's glyph in its row, drawn at the screen's scale for the menu to tint.
     expect(bar).toContain('rasterize(tabGlyphSvg("agents", false, "#000000", false), AGENT_GLYPH_PT)');
     expect(bar).toContain(
       'const glyph = (of: MenuSection) => (of === "agents" ? { image: agent } : { icon: SF[of] });',
@@ -212,7 +212,7 @@ describe("the app's screens twice: under the sheets, and inside a section sheet"
     expect(layout).toContain("<Stack screenOptions={screenOptions} screenListeners={stackListeners}>");
   });
 
-  test("the app's sheets present the sheet's copy full height; Conectores' own sheet is gone", () => {
+  test("the app's sheets present the sheet's copy full height; Connectors' own sheet is gone", () => {
     const sheets = read("app/(app)/_layout.tsx");
     expect(sheets).toContain('export const unstable_settings = { anchor: "(main)" };');
     expect(sheets).toContain('<Sheet.Screen name="(main)" />');
@@ -221,7 +221,7 @@ describe("the app's screens twice: under the sheets, and inside a section sheet"
     expect(existsSync(join(APP, "app/(app)/connectors-sheet"))).toBe(false);
   });
 
-  test("a section's first screen: its tab root's screen, its bar, the sheet's close; an unknown one lands on Conversas", () => {
+  test("a section's first screen: its tab root's screen, its bar, the sheet's close; an unknown one lands on Chats", () => {
     const route = read(`${SHARED}/section/[name].tsx`);
     expect(route).toContain('if (!isSheetSection(name)) return <LandOn href="/" />;');
     expect(route).toContain("<SheetRoot>");
@@ -232,7 +232,7 @@ describe("the app's screens twice: under the sheets, and inside a section sheet"
     // No toolbar inside a sheet.
     expect(route).not.toContain("SectionRoot");
     const sheet = read("src/features/dock/SectionSheet.tsx");
-    // The tab roots' bar (`TabStack`): its large title, its title, its background; Conectores on the grouped gray.
+    // The tab roots' bar (`TabStack`): its large title, its title, its background; Connectors on the grouped gray.
     expect(sheet).toContain("...largeTitle,");
     expect(sheet).toContain('title: section ? t(SECTION_TITLE[section]) : "",');
     expect(sheet).toContain(
@@ -254,11 +254,16 @@ describe("the app's screens twice: under the sheets, and inside a section sheet"
     // Native left items (`unstable_headerLeftItems`): an SF Symbol bar button, said by its label.
     expect(actions).toContain("options.unstable_headerLeftItems = lefts.length");
     expect(actions).toContain("icon: barIcon(a),");
-    // A pushed large title (Conectores) sets its bar's items when only the close is there.
+    // A pushed large title (Connectors) sets its bar's items when only the close is there.
     expect(read("src/features/shared/parts.tsx")).toContain(
       "const hasActions = (actions?.length ?? 0) > 0 || lead != null || closes;",
     );
-    // Conectores no longer puts a close of its own on the right.
+    // The tab roots' workspace mark stays under the sheet: in one, a section's leading side is its close, or the
+    // system's back where it is pushed inside the sheet (a leading item of its own would stand in its place).
+    expect(read("src/features/shared/tabHeader.tsx")).toContain(
+      "if (inSheet) return { left: undefined, trail: undefined, actions };",
+    );
+    // Connectors no longer puts a close of its own on the right.
     const gallery = read("src/features/connectors/ConnectorsScreen.tsx");
     expect(gallery).not.toContain("xmark");
     expect(gallery).not.toContain("usePathname");
@@ -278,13 +283,13 @@ describe("the app's screens twice: under the sheets, and inside a section sheet"
     expect(sheet).toContain("<InSectionSheet.Provider value>");
   });
 
-  test("Conectores keeps its plain links: inside the sheet they land in the sheet's copy", () => {
+  test("Connectors keeps its plain links: inside the sheet they land in the sheet's copy", () => {
     expect(CONNECTORS).toBe("/connectors");
     expect(connectorsHref("/category", { c: "dev", personal: undefined })).toBe("/connectors/category?c=dev");
     expect(connectorsHref("/a b")).toBe("/connectors/a b");
     expect(connectorsHref("/tools", { id: "c 1" })).toBe("/connectors/tools?id=c%201");
     expect(read("src/features/connectors/nav.ts")).not.toContain("connectors-sheet");
-    // Pushed over the app's screens from Você, an agent's page or a card, as always.
+    // Pushed over the app's screens from You, an agent's page or a card, as always.
     expect(placeOf("/connectors", { docked: true, sheetUp: false })).toEqual({ kind: "as-is" });
     expect(placeOf("/connectors/tools", { docked: true, sheetUp: true })).toEqual({ kind: "as-is" });
   });
@@ -331,7 +336,7 @@ describe("the router follows a link where it lives on this phone", () => {
 
   test("a section's root opens its sheet as the link asked: pushed, gone to, or gone down to", () => {
     const drive = { pathname: "/drive", params: { artifact: "f1" } };
-    // From the screens under the sheets: over the screen in front; a screen leaving for it goes down to Conversas.
+    // From the screens under the sheets: over the screen in front; a screen leaving for it goes down to Chats.
     let run = recorder();
     openSectionLink("/agents", "agents", "navigate", run.router);
     openSectionLink(drive, "drive", "dismissTo", run.router);
@@ -403,7 +408,7 @@ describe("the router follows a link where it lives on this phone", () => {
     expect(isDocked()).toBe(false);
   });
 
-  test("a section's hidden tab in focus lands on Conversas with its sheet up, with no timer", () => {
+  test("a section's hidden tab in focus lands on Chats with its sheet up, with no timer", () => {
     const bar = read("src/features/dock/SectionBar.tsx");
     expect(bar).toContain("useDockedRoot(section, base);");
     const sheet = read("src/features/dock/SectionSheet.tsx");

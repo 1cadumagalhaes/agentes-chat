@@ -52,8 +52,8 @@ const TOURS: Record<string, TourStep[]> = {
     { name: "search", ms: 5000, run: () => router.navigate("/preview/search" as never) },
     { name: "done", ms: 0 },
   ],
-  // The system's bottom toolbar (`v=toolbar`): a section's hidden tab reached by a link (Conversas, its sheet over it),
-  // the search typed in and left, a list's end, then the menu's places, each in its sheet over Conversas (a screen
+  // The system's bottom toolbar (`v=toolbar`): a section's hidden tab reached by a link (Chats, its sheet over it),
+  // the search typed in and left, a list's end, then the menu's places, each in its sheet over Chats (a screen
   // pushed inside one, and back), and the search's own page. The menu itself has no picture: nothing opens a bar
   // button's menu but a finger.
   toolbar: [

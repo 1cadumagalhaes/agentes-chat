@@ -16,14 +16,14 @@ import { useDocked } from "./here";
 import { DOCK_LABEL, type DockPlace, MENU_SECTIONS, type MenuSection, PLACES_SYMBOL, type SheetSection } from "./logic";
 import { openSectionSheet, useDockedRoot } from "./SectionSheet";
 
-/** What the bar says besides the places: what waits on you (under Caixa's name in its menu, and with its button). */
+/** What the bar says besides the places: what waits on you (under Inbox's name in its menu, and with its button). */
 export const DockCounts = createContext<{ waiting: number }>({ waiting: 0 });
 
 /** Where the tabs and their sheets stand: the app's, or a measuring build's preview under `/preview`. */
 export const DockBase = createContext("");
 
 /**
- * Each menu row's symbol, outline, as the system's tab bar draws it. Agentes is ours (`agentGlyph`).
+ * Each menu row's symbol, outline, as the system's tab bar draws it. Agents is ours (`agentGlyph`).
  */
 const SF: Record<Exclude<MenuSection, "agents">, SFSymbolName> = {
   drive: "folder",
@@ -48,7 +48,7 @@ const AGENT_GLYPH_PT = 24;
 /**
  * A tab root, and on the iPhone where the system has Liquid Glass (`useDocked`, compact width) the system's own bottom
  * toolbar at its foot (expo-router's `Stack.Toolbar`): a button for the places whose menu lists the sections (what
- * waits on you under Caixa's name) and Conectores, each opening in a sheet over Conversas, and the system's search
+ * waits on you under Inbox's name) and Connectors, each opening in a sheet over Chats, and the system's search
  * field beside it (`Stack.SearchBar` in the toolbar's slot). The search answers in the root's own list (`SearchSlot`):
  * while it is on, the root's content gives way to the search's (`SearchBody`) under the folded title, and leaving it
  * gives the root back. Elsewhere (a wide window, Android, iOS before 26) the system's tab bar holds the tabs and the
@@ -64,7 +64,7 @@ function Docked({ section, children }: { section: DockPlace; children: ReactNode
   const counts = useContext(DockCounts);
   const base = useContext(DockBase);
   const agent = useAgentGlyph();
-  // The sections' tabs are hidden here: one of their roots in focus lands on Conversas with its sheet up.
+  // The sections' tabs are hidden here: one of their roots in focus lands on Chats with its sheet up.
   useDockedRoot(section, base);
 
   // The words are the system field's: it says what is typed, and is told when the search rewrites them (a chip
@@ -110,7 +110,7 @@ function Docked({ section, children }: { section: DockPlace; children: ReactNode
     }, [model]),
   );
 
-  // Each place opens in a sheet over Conversas; the search left on this root is over.
+  // Each place opens in a sheet over Chats; the search left on this root is over.
   const open = (to: SheetSection) => {
     if (model.active) model.cancel();
     openSectionSheet(to, base);
@@ -155,10 +155,10 @@ function Docked({ section, children }: { section: DockPlace; children: ReactNode
         <Stack.Toolbar.Menu
           // Its own glass beside the field's.
           separateBackground
-          // The places, not one of them: every section opens over Conversas.
+          // The places, not one of them: every section opens over Chats.
           icon={PLACES_SYMBOL}
           // What waits on you is said with it: the bottom toolbar's menu has no badge (expo-router 58 builds its item
-          // with none), and Caixa's row says it too.
+          // with none), and Inbox's row says it too.
           accessibilityLabel={waiting ? `${t("mobile.dock.goTo")}, ${waiting}` : t("mobile.dock.goTo")}
         >
           {MENU_SECTIONS.map((to) => (
