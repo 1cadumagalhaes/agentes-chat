@@ -904,7 +904,8 @@
       const GAP = 8;
       // An inline position is a test's own stand-in for a narrow window, not the app's layout. A live file's docked
       // conversation is a column of the work area beside the file's page, with no scrim, never over it (ADR 0199).
-      for (const pane of document.querySelectorAll(".thread-panel:not([style], .lf-talk)")) {
+      // A live file opened from a channel (.lf-side) is the same kind of docked card beside the channel.
+      for (const pane of document.querySelectorAll(".thread-panel:not([style], .lf-talk, .lf-side)")) {
         if (!seen(pane)) continue;
         const a = pane.getBoundingClientRect();
         const gaps = { Top: a.top - GAP, Right: innerWidth - a.right - GAP, Bottom: innerHeight - a.bottom - GAP };

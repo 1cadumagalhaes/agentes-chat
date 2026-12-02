@@ -245,6 +245,7 @@ import {
   memo,
   type ReactElement,
   type ReactNode,
+  Suspense,
   startTransition,
   useCallback,
   useContext,
@@ -350,6 +351,7 @@ import { CodePanel, lastCodeCall } from "@/components/LiveCode";
 import { ErrorState, LoadingConversation } from "@/components/Loading";
 import { ResolveButton, ResolvedLine } from "@/components/live/media/ResolveBits";
 import { ChatCommentsLine } from "@/components/live/media/ViewerBits";
+import { FilePanelContext } from "@/components/live/open";
 import { LiveQuoteBar, LiveRefLine } from "@/components/live/TalkBits";
 import { useFileTalk } from "@/components/live/talk";
 import { AwayPill, WaitingCard } from "@/components/MachineOutages";
@@ -451,11 +453,20 @@ import { desktopPlatform, thisMac, useDocumentTitle } from "@/lib/desktop";
 import { reportError } from "@/lib/error-reports";
 import { holdOnScreen } from "@/lib/island";
 import { composes, typingInField } from "@/lib/keys";
+import { lazyDialog } from "@/lib/lazy-dialog";
 import { lookOf } from "@/lib/look";
-import { type AgentPanelPlace, agentPanelSearch, threadSearch, useAgentPanel, useThreadPanel } from "@/lib/open-param";
+import {
+  type AgentPanelPlace,
+  agentPanelSearch,
+  filePanelSearch,
+  threadSearch,
+  useAgentPanel,
+  useFilePanel,
+  useThreadPanel,
+} from "@/lib/open-param";
 import { reportPainted } from "@/lib/perf";
 import { useToast } from "@/lib/toast";
-import { useValueStore } from "@/lib/value-store";
+import { useValueStore, type ValueStore } from "@/lib/value-store";
 import {
   useChannelRealtime,
   useDismissRun,
@@ -467,6 +478,26 @@ import {
   useTypingSender,
 } from "@/realtime/context";
 import { ThreadPage } from "./ThreadPage";
+
+/** A live file beside the conversation: its editors come when one first opens (or in the background before). */
+const FilePanel = lazyDialog(() => import("@/components/live/FilePanel").then((m) => m.FilePanel));
+
+/** A conversation's threads, and where a live file clicked in it opens (`FilePanelContext`). */
+function ThreadsAndFiles({
+  threads,
+  openFile,
+  children,
+}: {
+  threads: ValueStore<ChannelThreadsView | null>;
+  openFile: ((fileId: string, version?: number) => void) | null;
+  children: ReactNode;
+}) {
+  return (
+    <ChannelThreadsContext.Provider value={threads}>
+      <FilePanelContext.Provider value={openFile}>{children}</FilePanelContext.Provider>
+    </ChannelThreadsContext.Provider>
+  );
+}
 
 /** One clock for every "· 12 s" on screen: the block and the card above the box never differ by a second. */
 const secondClock = (() => {
@@ -748,6 +779,7 @@ export function ChannelPage({
     const search = {
       ...threadSearch(router.state.location.search as Record<string, unknown>),
       ...agentPanelSearch(router.state.location.search as Record<string, unknown>),
+      ...filePanelSearch(router.state.location.search as Record<string, unknown>),
       ...(focusMessageId ? { m: focusMessageId } : {}),
     };
     return dm.with.type === "agent" ? (
@@ -1103,16 +1135,29 @@ function ChannelView({
   const consultId = consult?.id ?? null;
   // A DM with an agent: its tasks (ADR 0128), from the pill in the header; one panel too, any other one closes it.
   const [tasksOpen, setTasksOpen] = useState(false);
+  // A live file opened from a preview here (a thread's over it too): docked beside the conversation, one panel too.
+  const [filePlace, setFilePlace] = useFilePanel(!thread);
+  const outerFile = useContext(FilePanelContext);
+  const openFilePanel = useCallback(
+    (fileId: string, version?: number) => {
+      if (profileKeeps()) return;
+      setSearchOpen(false);
+      setFilePlace({ fileId, ...(version ? { version } : {}) });
+    },
+    [profileKeeps, setFilePlace],
+  );
+  const closeFilePanel = useCallback(() => setFilePlace(null), [setFilePlace]);
   useEffect(() => {
-    if (panel || profile || searchOpen) setTasksOpen(false);
-  }, [panel, profile, searchOpen]);
+    if (panel || profile || searchOpen || filePlace) setTasksOpen(false);
+  }, [panel, profile, searchOpen, filePlace]);
   const toggleTasks = useCallback(() => {
     if (profileKeeps()) return;
     setPanel(null);
     setAgentPlace(null);
+    setFilePlace(null);
     setSearchOpen(false);
     setTasksOpen((open) => !open);
-  }, [profileKeeps, setPanel, setAgentPlace]);
+  }, [profileKeeps, setPanel, setAgentPlace, setFilePlace]);
   const outerPanel = useOpenAgentPanel();
   const openAgentPanel = useCallback(
     (agentId: string, tab?: AgentTab, item?: string) => {
@@ -2796,15 +2841,17 @@ function ChannelView({
     if (profileKeeps()) return;
     setPanel(null);
     setAgentPlace(null);
+    setFilePlace(null);
     setSearchOpen(true);
   };
   // Anything open in the column's place: its toggle closes that and shows the column.
-  const paneOpen = Boolean(panel || profile || searchOpen || tasksOpen);
+  const paneOpen = Boolean(panel || profile || searchOpen || tasksOpen || filePlace);
   const toggleColumn = (column: { open: boolean; toggle: () => void }) => {
     if (!paneOpen) return column.toggle();
     if (profileKeeps()) return;
     setPanel(null);
     setAgentPlace(null);
+    setFilePlace(null);
     setSearchOpen(false);
     setTasksOpen(false);
     if (!column.open) column.toggle();
@@ -2827,7 +2874,8 @@ function ChannelView({
       <AgentPanelContext.Provider value={chrome?.panel ? outerPanel : openAgentPanel}>
         <MessageLookContext.Provider value={look}>
           <ChannelActionsContext.Provider value={actions}>
-            <ChannelThreadsContext.Provider value={threadsStore}>
+            {/* A thread's previews open their file beside its conversation, not inside the thread. */}
+            <ThreadsAndFiles threads={threadsStore} openFile={thread ? outerFile : openFilePanel}>
               {/* A DM with an agent reads as one centered column; channels, threads and DMs between people
             are a left-aligned team chat. */}
               <Tag
@@ -3473,7 +3521,8 @@ function ChannelView({
                     dmAgent &&
                     dmSidebar.sheet && <AgentSidebar agent={dmAgent} onClose={dmSidebar.closeSheet} />
                   )}
-                  {side && dmAgent && side.docked && !dmSidebar.sheet ? (
+                  {/* A file docked beside the conversation takes the column's room. */}
+                  {filePlace ? null : side && dmAgent && side.docked && !dmSidebar.sheet ? (
                     <AgentSidebar agent={dmAgent} />
                   ) : (
                     !chrome &&
@@ -3544,7 +3593,12 @@ function ChannelView({
                   onClose={membersColumn.closeSheet}
                 />
               )}
-            </ChannelThreadsContext.Provider>
+              {filePlace && (
+                <Suspense fallback={null}>
+                  <FilePanel key={filePlace.fileId} place={filePlace} onClose={closeFilePanel} />
+                </Suspense>
+              )}
+            </ThreadsAndFiles>
           </ChannelActionsContext.Provider>
         </MessageLookContext.Provider>
       </AgentPanelContext.Provider>
