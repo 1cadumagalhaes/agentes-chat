@@ -13633,8 +13633,7 @@
       "oauthOrKey": "一键或 API 密钥",
       "key": "API 密钥",
       "appPassword": "应用专用密码",
-      "addressPassword": "地址和密码",
-      "composio": "通过 Composio"
+      "addressPassword": "地址和密码"
     },
     "title": "连接器",
     "add": "添加连接器",
@@ -13711,8 +13710,6 @@
     "otherConnect": "通过地址连接",
     "detail": {
       "can": "智能体将能做什么",
-      "afterText": "在你选择之前，没有智能体会使用它。",
-      "allText": "连接后，所有智能体都可以使用。之后可以调整。",
       "addAccount": "添加另一个账号",
       "accountsText": "每个账号都有自己的智能体和权限级别。",
       "reconnect": "重新连接",
@@ -13723,8 +13720,7 @@
       "oauthOrKey": "在服务的页面上授权，或使用 API 密钥",
       "key": "需要 API 密钥",
       "appPassword": "需要应用专用密码",
-      "addressPassword": "需要数据库地址和密码",
-      "composio": "通过 Composio：在它的页面上登录"
+      "addressPassword": "需要数据库地址和密码"
     },
     "can": {
       "github": {
@@ -14157,7 +14153,6 @@
     "disconnected": "{{name}} 已断开连接。",
     "connectedToast": "{{name}} 已连接。",
     "composio": {
-      "via": "通过 Composio",
       "needsReconnect": "需要重新连接",
       "off_other": "{{names}} 等另外 {{count}} 个服务通过 Composio 连接。要启用它们，请让运行此服务器的人设置 `COMPOSIO_API_KEY`（见 `SELF_HOSTING.md`）。",
       "usage": "Composio：{{month}} 已调用 {{calls}} 次，上限 {{limit}} 次",
@@ -15316,7 +15311,7 @@
       "refused": "服务器没有接受这些标头。请检查它们的值，或用 API 密钥连接。"
     },
     "nothingYet": "到第 3 步之前，智能体都用不了任何功能。",
-    "allCanUse": "连接后，所有智能体都可以使用。之后可以调整。",
+    "allCanUse": "所有智能体都将可以使用。",
     "replace": "替换当前的登录，使用者保持不变。",
     "replaceUnchecked": "请登录与之前相同的账号。我们无法核实是哪个账号，使用者保持不变。",
     "newAccountUnchecked": "请登录一个尚未连接的账号，我们无法核实。",

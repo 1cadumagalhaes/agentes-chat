@@ -14705,8 +14705,7 @@
       "oauthOrKey": "Un clic o una chiave API",
       "key": "Chiave API",
       "appPassword": "Password per app",
-      "addressPassword": "Indirizzo e password",
-      "composio": "Tramite Composio"
+      "addressPassword": "Indirizzo e password"
     },
     "title": "Connettori",
     "add": "Aggiungi connettore",
@@ -14783,8 +14782,6 @@
     "otherConnect": "Collega tramite indirizzo",
     "detail": {
       "can": "Cosa potranno fare gli agenti",
-      "afterText": "Nessun agente lo usa finché non scegli tu.",
-      "allText": "Una volta collegato, ogni agente può usarlo. Puoi regolarlo in seguito.",
       "addAccount": "Aggiungi un altro account",
       "accountsText": "Ogni account ha i suoi agenti e livelli.",
       "reconnect": "Ricollega",
@@ -14795,8 +14792,7 @@
       "oauthOrKey": "Autorizzi nella pagina del servizio, oppure usi una chiave API",
       "key": "Richiede una chiave API",
       "appPassword": "Richiede una password per app",
-      "addressPassword": "Richiede l'indirizzo del database e una password",
-      "composio": "Tramite Composio: accedi nella sua pagina"
+      "addressPassword": "Richiede l'indirizzo del database e una password"
     },
     "can": {
       "github": {
@@ -15237,7 +15233,6 @@
     "disconnected": "{{name}} scollegato.",
     "connectedToast": "{{name}} collegato.",
     "composio": {
-      "via": "Tramite Composio",
       "needsReconnect": "Da ricollegare",
       "off_one": "{{names}} e {{count}} altro servizio si collegano tramite Composio. Per attivarli, chi gestisce questo server imposta `COMPOSIO_API_KEY` (vedi `SELF_HOSTING.md`).",
       "off_many": "{{names}} e altri {{count}} servizi si collegano tramite Composio. Per attivarli, chi gestisce questo server imposta `COMPOSIO_API_KEY` (vedi `SELF_HOSTING.md`).",
@@ -16430,7 +16425,7 @@
       "refused": "Il server non ha accettato queste intestazioni. Controlla i valori, oppure collegalo con una chiave API."
     },
     "nothingYet": "Niente è disponibile per gli agenti fino al passaggio 3.",
-    "allCanUse": "Una volta collegato, ogni agente può usarlo. Puoi regolarlo in seguito.",
+    "allCanUse": "Ogni agente potrà usarlo.",
     "replace": "Sostituisce l'accesso attuale. Chi lo usa resta invariato.",
     "replaceUnchecked": "Accedi allo stesso account di prima. Non possiamo verificare quale sia, e chi lo usa resta invariato.",
     "newAccountUnchecked": "Accedi a un account non ancora collegato, non possiamo verificarlo.",

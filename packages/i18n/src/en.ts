@@ -14906,7 +14906,6 @@ export const en = {
       key: "API key",
       appPassword: "App password",
       addressPassword: "Address and password",
-      composio: "Through Composio",
     },
     title: "Connectors",
     add: "Add connector",
@@ -14990,8 +14989,6 @@ export const en = {
     otherConnect: "Connect by address",
     detail: {
       can: "What agents will be able to do",
-      afterText: "No agent uses it until you choose.",
-      allText: "Once connected, every agent can use it. You can adjust that later.",
       addAccount: "Add another account",
       accountsText: "Each account has its own agents and levels.",
       reconnect: "Reconnect",
@@ -15003,7 +15000,6 @@ export const en = {
       key: "Needs an API key",
       appPassword: "Needs an app password",
       addressPassword: "Needs the database address and a password",
-      composio: "Through Composio: you sign in on its page",
     },
     can: {
       github: {
@@ -15246,7 +15242,6 @@ export const en = {
     disconnected: "{{name}} disconnected.",
     connectedToast: "{{name}} connected.",
     composio: {
-      via: "Through Composio",
       needsReconnect: "Needs reconnecting",
       off_one:
         "{{names}} and {{count}} more service connect through Composio. To turn them on, whoever runs this server sets `COMPOSIO_API_KEY` (see `SELF_HOSTING.md`).",
@@ -16460,7 +16455,7 @@ export const en = {
       refused: "The server didn't accept these headers. Check their values, or connect with an API key.",
     },
     nothingYet: "Nothing is available to agents until step 3.",
-    allCanUse: "Once connected, every agent can use it. You can adjust that later.",
+    allCanUse: "Every agent will be able to use it.",
     replace: "Replaces the current sign-in. Who uses it stays the same.",
     replaceUnchecked:
       "Sign in to the same account as before. We can't check which one it is, and who uses it stays the same.",

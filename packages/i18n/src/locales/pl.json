@@ -15230,8 +15230,7 @@
       "oauthOrKey": "Jedno kliknięcie albo klucz API",
       "key": "Klucz API",
       "appPassword": "Hasło do aplikacji",
-      "addressPassword": "Adres i hasło",
-      "composio": "Przez Composio"
+      "addressPassword": "Adres i hasło"
     },
     "title": "Konektory",
     "add": "Dodaj konektor",
@@ -15308,8 +15307,6 @@
     "otherConnect": "Połącz przez adres",
     "detail": {
       "can": "Co będą mogli robić agenci",
-      "afterText": "Żaden agent z niego nie korzysta, dopóki nie wybierzesz.",
-      "allText": "Po połączeniu każdy agent może z niego korzystać. Możesz to później dostosować.",
       "addAccount": "Dodaj kolejne konto",
       "accountsText": "Każde konto ma własnych agentów i poziomy.",
       "reconnect": "Połącz ponownie",
@@ -15320,8 +15317,7 @@
       "oauthOrKey": "Autoryzujesz na stronie usługi albo używasz klucza API",
       "key": "Wymaga klucza API",
       "appPassword": "Wymaga hasła do aplikacji",
-      "addressPassword": "Wymaga adresu bazy danych i hasła",
-      "composio": "Przez Composio: logujesz się na jego stronie"
+      "addressPassword": "Wymaga adresu bazy danych i hasła"
     },
     "can": {
       "github": {
@@ -15766,7 +15762,6 @@
     "disconnected": "Odłączono: {{name}}.",
     "connectedToast": "Połączono: {{name}}.",
     "composio": {
-      "via": "Przez Composio",
       "needsReconnect": "Wymaga ponownego połączenia",
       "off_one": "{{names}} i jeszcze {{count}} usługa łączą się przez Composio. Aby je włączyć, osoba zarządzająca tym serwerem ustawia `COMPOSIO_API_KEY` (zobacz `SELF_HOSTING.md`).",
       "off_few": "{{names}} i jeszcze {{count}} usługi łączą się przez Composio. Aby je włączyć, osoba zarządzająca tym serwerem ustawia `COMPOSIO_API_KEY` (zobacz `SELF_HOSTING.md`).",
@@ -16979,7 +16974,7 @@
       "refused": "Serwer nie przyjął tych nagłówków. Sprawdź ich wartości albo połącz go kluczem API."
     },
     "nothingYet": "Do kroku 3 nic nie jest dostępne dla agentów.",
-    "allCanUse": "Po połączeniu każdy agent może z niego korzystać. Możesz to później dostosować.",
+    "allCanUse": "Każdy agent będzie mógł z niego korzystać.",
     "replace": "Zastępuje obecne logowanie. Kto z niego korzysta, pozostaje bez zmian.",
     "replaceUnchecked": "Zaloguj się na to samo konto co wcześniej. Nie możemy sprawdzić, które to konto, a kto z niego korzysta, pozostaje bez zmian.",
     "newAccountUnchecked": "Zaloguj się na konto, które nie jest jeszcze połączone, bo nie możemy tego sprawdzić.",

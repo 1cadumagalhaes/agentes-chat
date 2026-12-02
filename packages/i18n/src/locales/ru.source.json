@@ -34599,9 +34599,6 @@
   "connectors.howShort.addressPassword": {
     "value": "Address and password"
   },
-  "connectors.howShort.composio": {
-    "value": "Through Composio"
-  },
   "connectors.title": {
     "value": "Connectors"
   },
@@ -34806,12 +34803,6 @@
   "connectors.detail.can": {
     "value": "What agents will be able to do"
   },
-  "connectors.detail.afterText": {
-    "value": "No agent uses it until you choose."
-  },
-  "connectors.detail.allText": {
-    "value": "Once connected, every agent can use it. You can adjust that later."
-  },
   "connectors.detail.addAccount": {
     "value": "Add another account"
   },
@@ -34838,9 +34829,6 @@
   },
   "connectors.how.addressPassword": {
     "value": "Needs the database address and a password"
-  },
-  "connectors.how.composio": {
-    "value": "Through Composio: you sign in on its page"
   },
   "connectors.can.github.1": {
     "value": "Read code, issues and pull requests"
@@ -35561,9 +35549,6 @@
   },
   "connectors.connectedToast": {
     "value": "{{name}} connected."
-  },
-  "connectors.composio.via": {
-    "value": "Through Composio"
   },
   "connectors.composio.needsReconnect": {
     "value": "Needs reconnecting"
@@ -38959,7 +38944,7 @@
     "value": "Nothing is available to agents until step 3."
   },
   "connectFlow.allCanUse": {
-    "value": "Once connected, every agent can use it. You can adjust that later."
+    "value": "Every agent will be able to use it."
   },
   "connectFlow.replace": {
     "value": "Replaces the current sign-in. Who uses it stays the same."
