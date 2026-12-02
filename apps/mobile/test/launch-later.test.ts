@@ -66,6 +66,12 @@ describe("what a launch leaves for after its first screen", () => {
     // The notification the app was opened with still opens at once.
     expect(push).toContain("open(Notifications.getLastNotificationResponse());");
     expect(push.slice(push.indexOf("// A tapped notification opens its screen"))).toContain("}, [ready, api, qc]);");
+    // Opened before the app's stacks are up (a tap that launches it), the screen still comes with the tabs under it
+    // and the system's back: expo-router builds a stack that isn't up yet with only the pushed screen, without its
+    // anchor. A tab's root needs none.
+    expect(push).toContain("const anchor = landsOnRoot(to) ? undefined : { withAnchor: true };");
+    expect(push).toContain("router.push(to, anchor)");
+    expect(push).not.toContain('router.push(href ?? "/activity")');
     const work = src("src/features/live-activity/LiveActivityWork.tsx");
     expect(work).toContain("<AfterLaunch>\n      <LiveActivityRegistration />\n    </AfterLaunch>");
     expect(work).not.toContain('from "./useLiveActivity"');

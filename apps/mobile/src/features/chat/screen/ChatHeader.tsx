@@ -24,7 +24,7 @@ import { threadTitle } from "../../chats/logic";
 import { sessionCodeHref, sessionStateKey, shortBranch } from "../../coding/logic";
 import { useSessionMenu } from "../../coding/menu";
 import { DmQueueButton, QueueButton, useAgentsQueue, useOpenQueue } from "../../queue/QueueSheet";
-import { type Directory, useDirectory, useOrgId } from "../../shared/hooks";
+import { type Directory, useOrgId } from "../../shared/hooks";
 import { agentLook, previewOf } from "../../shared/logic";
 import { PushedHeader } from "../../shared/parts";
 import { AgentTasksButton, useDmAgentTasks } from "../../task-manager/AgentTasksButton";
@@ -234,7 +234,6 @@ export function ChatHeader({
   // Measuring builds only: where the bar's part of the screen's first render starts (`perf-bench`).
   if (PERF_BENCH) markChatOpening("header");
   const { t } = useTranslation();
-  const dir = useDirectory();
   const orgId = useOrgId();
   // iOS's own bar, outside a pane: back · pill · "…" (`MenuBar`).
   const pane = usePane();
