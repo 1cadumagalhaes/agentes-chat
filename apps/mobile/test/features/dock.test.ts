@@ -385,7 +385,6 @@ describe("the router follows a link where it lives on this phone", () => {
   test("while a section sheet is up, a conversation opens under it, named with its group; a tab's root leaves it", () => {
     const up = { docked: true, sheetUp: true };
     expect(placeOf("/chat/c1", up)).toEqual({ kind: "base", path: "/(main)/chat/c1" });
-    expect(placeOf("/handoff/h1", up)).toEqual({ kind: "base", path: "/(main)/handoff/h1" });
     // A tab's root leaves the sheet: it closes, and the link is followed from the screens under it once it is gone.
     expect(placeOf("/", up)).toEqual({ kind: "leave", path: "/(main)" });
     expect(placeOf("/search", up)).toEqual({ kind: "leave", path: "/(main)/search" });
@@ -409,6 +408,26 @@ describe("the router follows a link where it lives on this phone", () => {
     expect(landsOnRoot("/(main)/drive")).toBe(true);
     expect(landsOnRoot({ pathname: "/(main)/search" })).toBe(true);
     expect(landsOnRoot("/(sheet)/section/drive")).toBe(false);
+  });
+
+  test("a browser request's bare link opens where it is followed; from a sheet, its way on is placed from inside it", () => {
+    const up = { docked: true, sheetUp: true };
+    // No conversation of its own: from a sheet it opens in the sheet's copy. Sent under the sheet, it mounted while
+    // the sheet was still sliding away, and its way on was placed as if from inside the sheet.
+    expect(placeOf("/handoff/h1", up)).toEqual({ kind: "as-is" });
+    expect(placeOf("/handoff/h1", { docked: true, sheetUp: false })).toEqual({ kind: "as-is" });
+    expect(existsSync(join(APP, SHARED, "handoff/[id].tsx"))).toBe(true);
+    const release = holdSectionSheet();
+    expect(placeNow("/handoff/h1")).toEqual({ kind: "as-is" });
+    // Its way on (`landOn`): to its conversation, replacing it, which leaves the sheet in one action (the bare screen
+    // goes with the sheet); with nothing waiting any more, down to Inbox: the sheet's own first screen.
+    const route = read(`${SHARED}/handoff/[id].tsx`);
+    expect(route).toContain('landOn(href && !href.startsWith("/handoff/") ? href : "/activity");');
+    expect(placeNow("/chat/c1")).toEqual({ kind: "base", path: "/(main)/chat/c1" });
+    const run = recorder();
+    openSectionLink("/activity", "activity", "dismissTo", run.router);
+    expect(run.calls).toEqual(["dismissTo /(sheet)/section/activity"]);
+    release();
   });
 
   test("a section's root opens its sheet as the link asked: pushed, gone to, or gone down to", () => {

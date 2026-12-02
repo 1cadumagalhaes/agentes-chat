@@ -84,11 +84,14 @@ export function sectionSheetHref(name: SheetSection, base = "", query = ""): str
 }
 
 /**
- * The routes that open a conversation: the conversation itself, and a browser request's bare link, which finds its
- * conversation and takes its place (`handoff/[id]`). A conversation is the app's main place: it opens on the screens
- * under the sheets, where the lightbox of its pictures also presents.
+ * A conversation's link: the app's main place, it opens on the screens under the sheets, where the lightbox of its
+ * pictures also presents. A browser request's bare link (`handoff/[id]`) is none: a screen with nothing to show, it
+ * opens where it is followed (from a sheet, inside it) and its own way on (`landOn`) is placed from there, a
+ * conversation leaving the sheet in one action with the bare screen in it. Sent under the sheet, it mounted while the
+ * sheet was still sliding away, so its way on was placed as if from inside the sheet: the bare screen stayed under the
+ * conversation, or Inbox went into the closing sheet and left a spinner with no bar.
  */
-const CONVERSATION = /^\/(chat|handoff)\//;
+const CONVERSATION = /^\/chat\//;
 
 /** Where a link goes from the screen it is followed on (`placeOf`). */
 export type Place =
