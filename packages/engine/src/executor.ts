@@ -378,6 +378,8 @@ import {
   bodyCode,
   brainToolOf,
   bridgeToolsFor,
+  filesLeftOff,
+  filesLeftOffNote,
   type HandedTask,
   invokeToolForRun,
   invokeWithChip,
@@ -3671,6 +3673,8 @@ async function executeRunInner(
     absorbBrowserCall(transcript as Transcript, use, outcome.type === "result" && outcome.output.isError === true);
     if (outcome.type !== "result") return;
     const update = absorbToolData(transcript as Transcript, outcome.output.data);
+    const left = filesLeftOff(transcript as Transcript, outcome.output.data);
+    if (left > 0) outcome.output.content = `${outcome.output.content} ${filesLeftOffNote(left)}`;
     if (update) await publishChannelEvent(deps.pubsub, { type: "memory.updated", ...where, update });
   };
 

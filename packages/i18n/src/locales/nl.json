@@ -15693,6 +15693,7 @@
       "request_folder_access": "Een map vragen",
       "create_artifact": "Bestand in Drive maken",
       "update_artifact": "Bestand in Drive bijwerken",
+      "move_files": "Bestanden in Drive verplaatsen",
       "read_artifact": "Bestand in Drive lezen",
       "list_artifacts": "Drive-bestanden weergeven",
       "share_artifact": "Bestand delen",
@@ -20465,6 +20466,10 @@
     "update_artifact": {
       "label": "Bestand bijwerken",
       "description": "Slaat een nieuwe versie van een bestand op."
+    },
+    "move_files": {
+      "label": "Bestanden verplaatsen",
+      "description": "Zet Drive-bestanden in een map, zonder ze te plaatsen."
     },
     "read_spreadsheet": {
       "label": "Spreadsheet lezen",

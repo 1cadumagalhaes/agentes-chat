@@ -1786,6 +1786,14 @@ html:not([data-pointer]) .member-row--add:focus-visible {
   gap: 10px;
   max-width: var(--msg-card-w);
 }
+/* "+ N files" under the first tiles: the rest show in place. */
+.artifact-cards__more {
+  margin-top: var(--space-2);
+}
+.ac-msg--own .artifact-cards__more {
+  display: flex;
+  margin-left: auto;
+}
 /* What isn't a tile (a live block, a vote, a choice) takes the whole row. */
 .artifact-cards > * {
   flex: 1 1 100%;

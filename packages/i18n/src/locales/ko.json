@@ -15027,6 +15027,7 @@
       "request_folder_access": "폴더 권한 요청",
       "create_artifact": "Drive에 파일 생성",
       "update_artifact": "Drive 파일 업데이트",
+      "move_files": "Drive 파일 이동",
       "read_artifact": "Drive 파일 읽기",
       "list_artifacts": "Drive 파일 목록 조회",
       "share_artifact": "파일 공유",
@@ -19694,6 +19695,10 @@
     "update_artifact": {
       "label": "파일 업데이트",
       "description": "파일의 새 버전을 저장해요."
+    },
+    "move_files": {
+      "label": "파일 이동",
+      "description": "Drive 파일을 폴더에 넣어요. 게시하지는 않아요."
     },
     "read_spreadsheet": {
       "label": "스프레드시트 읽기",

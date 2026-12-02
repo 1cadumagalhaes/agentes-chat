@@ -16715,6 +16715,7 @@
       "request_folder_access": "Poproś o dostęp do folderu",
       "create_artifact": "Utwórz plik w Drive",
       "update_artifact": "Zaktualizuj plik w Drive",
+      "move_files": "Przenieś pliki w Drive",
       "read_artifact": "Przeczytaj plik w Drive",
       "list_artifacts": "Wyświetl pliki w Drive",
       "share_artifact": "Udostępnij plik",
@@ -21681,6 +21682,10 @@
     "update_artifact": {
       "label": "Zaktualizuj plik",
       "description": "Zapisuje nową wersję pliku."
+    },
+    "move_files": {
+      "label": "Przenieś pliki",
+      "description": "Umieszcza pliki z Drive w folderze, bez publikowania ich."
     },
     "read_spreadsheet": {
       "label": "Przeczytaj arkusz",

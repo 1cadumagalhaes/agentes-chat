@@ -15628,6 +15628,7 @@
       "request_folder_access": "Ordner anfragen",
       "create_artifact": "Datei in Drive erstellen",
       "update_artifact": "Datei in Drive ändern",
+      "move_files": "Dateien in Drive verschieben",
       "read_artifact": "Datei in Drive lesen",
       "list_artifacts": "Dateien in Drive auflisten",
       "share_artifact": "Datei teilen",
@@ -20393,6 +20394,10 @@
     "update_artifact": {
       "label": "Datei aktualisieren",
       "description": "Speichert eine neue Version einer Datei."
+    },
+    "move_files": {
+      "label": "Dateien verschieben",
+      "description": "Legt Drive-Dateien in einen Ordner, ohne sie zu posten."
     },
     "read_spreadsheet": {
       "label": "Tabelle lesen",

@@ -15033,6 +15033,7 @@
       "request_folder_access": "フォルダへのアクセスを依頼",
       "create_artifact": "Driveにファイルを作成",
       "update_artifact": "Driveのファイルを更新",
+      "move_files": "Driveのファイルを移動",
       "read_artifact": "Driveのファイルを読み取り",
       "list_artifacts": "Driveのファイルを一覧表示",
       "share_artifact": "ファイルを共有",
@@ -19702,6 +19703,10 @@
     "update_artifact": {
       "label": "ファイルを更新",
       "description": "ファイルの新しいバージョンを保存します。"
+    },
+    "move_files": {
+      "label": "ファイルを移動",
+      "description": "Driveのファイルをフォルダーに入れます。投稿はしません。"
     },
     "read_spreadsheet": {
       "label": "スプレッドシートを読む",

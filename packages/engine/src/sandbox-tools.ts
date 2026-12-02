@@ -1441,7 +1441,7 @@ export function createSandboxToolSource(
     },
     {
       name: "upload_file",
-      description: `Share a file from your computer in this conversation: it goes to the Drive as is and is attached to your reply, so people in the channel or chat see it. Send or attach any file this way (an image, a screenshot, a PDF, a zip, Office files, anything), up to ${ARTIFACT_LIMITS.fileBytes / 1024 / 1024} MB; a folder goes as a .zip. The bytes go straight to the Drive and never through you. With artifact_id, saves a new version of that uploaded file (not of an image, a video or a recording, which have no versions: share a new one without artifact_id). The path is relative to your workspace; a file elsewhere on the machine must be copied into the workspace first (run_code, e.g. \`cp ~/x/report.pdf .\`). To turn a text file into a native document, table, page or diagram, use export_file instead.`,
+      description: `Share a file from your computer in this conversation: it goes to the Drive as is and is attached to your reply, so people in the channel or chat see it. Send or attach any file this way (an image, a screenshot, a PDF, a zip, Office files, anything), up to ${ARTIFACT_LIMITS.fileBytes / 1024 / 1024} MB; a folder goes as a .zip. The bytes go straight to the Drive and never through you. With artifact_id, saves a new version of that uploaded file (not of an image, a video or a recording, which have no versions: share a new one without artifact_id). The path is relative to your workspace; a file elsewhere on the machine must be copied into the workspace first (run_code, e.g. \`cp ~/x/report.pdf .\`). To turn a text file into a native document, table, page or diagram, use export_file instead. To file it in the Drive without posting it (organizing, archiving), set folder or shared_drive: filing never attaches the file to your reply unless you also set post.`,
       scope: SANDBOX_SCOPE,
       inputSchema: {
         type: "object",
@@ -1453,6 +1453,11 @@ export function createSandboxToolSource(
           note: { type: "string", maxLength: 500 },
           shared_drive: SHARED_DRIVE_INPUT,
           folder: FOLDER_INPUT,
+          post: {
+            type: "boolean",
+            description:
+              "Attach the file to your reply so people see it here. Default true, and false when folder or shared_drive is set (filing quietly).",
+          },
           ...computerProp(devices),
         },
         required: ["path"],
@@ -1493,9 +1498,11 @@ export function createSandboxToolSource(
           );
           const done = await uploadedFile(deps.db, row);
           if (!done) return { content: `Failed: ${row.error ?? "the upload did not finish"}`, isError: true };
+          const filing = input.shared_drive === true || Boolean(str(input.folder).trim());
+          const post = typeof input.post === "boolean" ? input.post : !filing;
           return {
-            content: `Uploaded ${path} as "${done.title}" (file, ${formatBytes(done.size)}), artifact ${done.id}, version ${done.version}. ${await fileLanded(deps.artifacts, ctx, done.id, input.shared_drive, input.folder)}`,
-            data: { artifact: { id: done.id, version: done.version, title: done.title } },
+            content: `Uploaded ${path} as "${done.title}" (file, ${formatBytes(done.size)}), artifact ${done.id}, version ${done.version}. ${await fileLanded(deps.artifacts, ctx, done.id, input.shared_drive, input.folder)}${post ? "" : " Not attached to your reply."}`,
+            ...(post ? { data: { artifact: { id: done.id, version: done.version, title: done.title } } } : {}),
           };
         } catch (error) {
           return failed(error);

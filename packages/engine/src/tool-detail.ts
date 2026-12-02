@@ -217,6 +217,8 @@ export function toolDetail(name: string, input: Record<string, unknown> | undefi
       return short(i.title);
     case "update_artifact":
       return short(i.title);
+    case "move_files":
+      return short(i.folder);
     case "run_code":
       return short(i.language);
     case "write_file":

@@ -872,3 +872,13 @@ describe("a document's head", () => {
     expect(line).not.toContain("numberOfLines");
   });
 });
+
+describe("a message with many files", () => {
+  test("shows the first MESSAGE_FILES_SHOWN (as the web does), then '+ N files' that shows the rest in place", () => {
+    const message = src("features/files/MessageFiles.tsx");
+    expect(message).toContain("all.slice(0, MESSAGE_FILES_SHOWN)");
+    expect(message).toMatch(
+      /label=\{t\("artifacts\.moreFiles", \{ count: hidden \}\)\}\s+onPress=\{\(\) => setWhole\(true\)\}/,
+    );
+  });
+});

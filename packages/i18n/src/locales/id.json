@@ -15093,6 +15093,7 @@
       "request_folder_access": "Minta akses folder",
       "create_artifact": "Buat file di Drive",
       "update_artifact": "Ubah file di Drive",
+      "move_files": "Pindahkan file di Drive",
       "read_artifact": "Baca file di Drive",
       "list_artifacts": "Daftar file Drive",
       "share_artifact": "Bagikan file",
@@ -19762,6 +19763,10 @@
     "update_artifact": {
       "label": "Perbarui file",
       "description": "Menyimpan versi baru sebuah file."
+    },
+    "move_files": {
+      "label": "Pindahkan file",
+      "description": "Menaruh file Drive ke dalam folder, tanpa mempostingnya."
     },
     "read_spreadsheet": {
       "label": "Baca spreadsheet",

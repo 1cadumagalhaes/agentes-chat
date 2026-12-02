@@ -15102,6 +15102,7 @@
       "request_folder_access": "请求文件夹权限",
       "create_artifact": "在 Drive 中创建文件",
       "update_artifact": "更新 Drive 中的文件",
+      "move_files": "移动 Drive 中的文件",
       "read_artifact": "读取 Drive 中的文件",
       "list_artifacts": "列出 Drive 文件",
       "share_artifact": "分享文件",
@@ -19778,6 +19779,10 @@
     "update_artifact": {
       "label": "更新文件",
       "description": "保存文件的新版本。"
+    },
+    "move_files": {
+      "label": "移动文件",
+      "description": "把 Drive 文件放进文件夹，不发到对话里。"
     },
     "read_spreadsheet": {
       "label": "读取电子表格",

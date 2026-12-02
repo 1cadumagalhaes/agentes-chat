@@ -16085,6 +16085,7 @@
       "request_folder_access": "Pedir una carpeta",
       "create_artifact": "Crear archivo en Drive",
       "update_artifact": "Actualizar archivo en Drive",
+      "move_files": "Mover archivos en Drive",
       "read_artifact": "Leer archivo en Drive",
       "list_artifacts": "Listar archivos de Drive",
       "share_artifact": "Compartir archivo",
@@ -20942,6 +20943,10 @@
     "update_artifact": {
       "label": "Actualizar archivo",
       "description": "Guarda una nueva versión de un archivo."
+    },
+    "move_files": {
+      "label": "Mover archivos",
+      "description": "Pone archivos de Drive en una carpeta, sin publicarlos."
     },
     "read_spreadsheet": {
       "label": "Leer hoja de cálculo",

@@ -16164,6 +16164,7 @@
       "request_folder_access": "Demander l'accès à un dossier",
       "create_artifact": "Créer un fichier dans Drive",
       "update_artifact": "Modifier un fichier dans Drive",
+      "move_files": "Déplacer des fichiers dans Drive",
       "read_artifact": "Lire un fichier dans Drive",
       "list_artifacts": "Lister les fichiers Drive",
       "share_artifact": "Partager un fichier",
@@ -21034,6 +21035,10 @@
     "update_artifact": {
       "label": "Mettre à jour un fichier",
       "description": "Enregistre une nouvelle version d'un fichier."
+    },
+    "move_files": {
+      "label": "Déplacer des fichiers",
+      "description": "Range des fichiers du Drive dans un dossier, sans les publier."
     },
     "read_spreadsheet": {
       "label": "Lire une feuille de calcul",

@@ -16660,6 +16660,7 @@
       "request_folder_access": "Запросить доступ к папке",
       "create_artifact": "Создать файл в Drive",
       "update_artifact": "Изменить файл в Drive",
+      "move_files": "Переместить файлы в Drive",
       "read_artifact": "Прочитать файл в Drive",
       "list_artifacts": "Показать файлы в Drive",
       "share_artifact": "Поделиться файлом",
@@ -21612,6 +21613,10 @@
     "update_artifact": {
       "label": "Обновить файл",
       "description": "Сохраняет новую версию файла."
+    },
+    "move_files": {
+      "label": "Переместить файлы",
+      "description": "Кладёт файлы Drive в папку, не публикуя их."
     },
     "read_spreadsheet": {
       "label": "Прочитать таблицу",

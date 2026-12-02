@@ -38322,6 +38322,9 @@
   "toolNames.label.update_artifact": {
     "value": "Change file in Drive"
   },
+  "toolNames.label.move_files": {
+    "value": "Move files in Drive"
+  },
   "toolNames.label.read_artifact": {
     "value": "Read file in Drive"
   },
@@ -50235,6 +50238,12 @@
   },
   "builtinTools.update_artifact.description": {
     "value": "Saves a new version of a file."
+  },
+  "builtinTools.move_files.label": {
+    "value": "Move files"
+  },
+  "builtinTools.move_files.description": {
+    "value": "Puts Drive files in a folder, without posting them."
   },
   "builtinTools.read_spreadsheet.label": {
     "value": "Read spreadsheet"
