@@ -183,6 +183,20 @@ describe("the conversation's and a computer's title on Android is Material 3's a
     expect(body(title, "onLongPress: () => {", "}")).toContain("haptics.medium();");
     expect(title).not.toContain("haptics.light");
   });
+
+  test("a group's face keeps its \"+N\" and empty tiles on the bar: a tonal step off the bars' tone", () => {
+    // Those tiles take the sunken tone, the bars' own in light, so they vanished on the opaque bar: a group's pill
+    // hands its face the tonal step there (iOS keeps the sunken tone on its glass).
+    const pills = src("features/chat/screen/pills.tsx");
+    const channel = body(pills, "export const ChannelPill = memo(", "\n});\n");
+    expect(channel).toContain('const tile = Platform.OS === "android" ? c.tonal : undefined;');
+    expect(channel).toContain("<GroupFace agentIds={group.agentIds} count={group.count} size={32} tile={tile} />");
+    expect(channel).toContain("[c.muted, group, tile],");
+    const face = src("features/shared/GroupFace.tsx");
+    expect(face).toContain("const fill = tile ?? c.sunken;");
+    expect(face.match(/backgroundColor: fill/g)).toHaveLength(2);
+    expect(face).not.toContain("backgroundColor: c.sunken");
+  });
 });
 
 test("an agent's tasks and the computer's line are icon buttons with Material 3's badge on Android", () => {

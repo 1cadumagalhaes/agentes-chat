@@ -180,14 +180,17 @@ export const ChannelPill = memo(function ChannelPill({
 }) {
   if (PERF_BENCH) markChatOpening("pill");
   const c = useColors();
+  // A group's "+N" and empty tiles take the sunken tone, which in light is the bars' tone too: on Android's opaque bar
+  // they take the tonal step off it instead, as the kit's fills on a bar do.
+  const tile = Platform.OS === "android" ? c.tonal : undefined;
   const lead = useMemo(
     () =>
       group ? (
-        <GroupFace agentIds={group.agentIds} count={group.count} size={32} />
+        <GroupFace agentIds={group.agentIds} count={group.count} size={32} tile={tile} />
       ) : (
         <Icon name="hash" size={18} color={c.muted} />
       ),
-    [c.muted, group],
+    [c.muted, group, tile],
   );
   const trailing = useMemo(
     () =>

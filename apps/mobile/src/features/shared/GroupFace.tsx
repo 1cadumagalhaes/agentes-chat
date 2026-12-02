@@ -41,6 +41,7 @@ export const GroupFace = memo(function GroupFace({
   personIds = [],
   count,
   size,
+  tile,
 }: {
   /** Its agents, in the order they joined (the channel list's `agentIds`). */
   agentIds: readonly string[];
@@ -49,8 +50,14 @@ export const GroupFace = memo(function GroupFace({
   /** How many it has in all, when the ids hold only the first ones. */
   count?: number;
   size: number;
+  /**
+   * The fill of the "+N" tile and of the empty one: the sunken tone, a step off a list's page, unless what it stands on
+   * is in that tone (Android's bar, `ChannelPill`) and hands it one of its own.
+   */
+  tile?: string | undefined;
 }) {
   const c = useColors();
+  const fill = tile ?? c.sunken;
   const members = [
     ...agentIds.map((id) => ({ type: "agent" as const, id })),
     ...personIds.map((id) => ({ type: "person" as const, id })),
@@ -62,7 +69,7 @@ export const GroupFace = memo(function GroupFace({
   if (shown.length === 0)
     return (
       <View
-        style={[styles.empty, box, { borderRadius: Math.round(size * 0.3), backgroundColor: c.sunken }]}
+        style={[styles.empty, box, { borderRadius: Math.round(size * 0.3), backgroundColor: fill }]}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
@@ -95,7 +102,7 @@ export const GroupFace = memo(function GroupFace({
               width: cell,
               height: cell,
               borderRadius: Math.round(cell * 0.3),
-              backgroundColor: c.sunken,
+              backgroundColor: fill,
             },
           ]}
         >

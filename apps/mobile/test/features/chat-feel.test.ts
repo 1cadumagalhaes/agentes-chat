@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ORBIT_LIGHT, ORBIT_RINGS } from "@agenteschat/ui/agent/orbit";
 import { keepSameRows, sameItems } from "../../src/features/chat/logic";
+import { weightOn, weights } from "../../src/ui/type-scale";
 import { chatScreenSource } from "./chat-screen-source";
 
 const src = (file: string) => readFileSync(join(import.meta.dir, "../../src", file), "utf8");
@@ -327,6 +328,25 @@ describe("the working line", () => {
       "hitSlop={{ top: (TOUCH - SEE_LINE) / 2, bottom: (TOUCH - SEE_LINE) / 2, left: 12, right: 12 }}",
     );
     expect(lines).toContain("const SEE_LINE = 16;");
+  });
+
+  test("on Android the line and the return resting in its place are one 48-point row: the dock never jumps", () => {
+    // The 28-point line in the middle of a finger's row on Android; iOS keeps 6 under it. Both the same, so the dock
+    // above the composer keeps its height as one replaces the other.
+    const row = 'dock: Platform.OS === "android" ? { paddingVertical: (TOUCH - 28) / 2 } : { paddingBottom: 6 },';
+    expect(lines).toContain(row);
+    const returns = src("features/chat/Returns.tsx");
+    expect(returns).toContain(row);
+    for (const file of [lines, returns]) expect(file).toContain("<View style={[styles.dock, style]}>");
+  });
+
+  test("its names in ink are semibold on iOS and Material's medium on Android, inside a caption's raw text too", () => {
+    // A name in the line is raw text inside the kit's caption, which the kit's own weight never reaches: the style
+    // says the platform's weight itself.
+    expect(lines).toContain("<RNText key={i} style={[styles.ink, { color: c.ink }]}>");
+    expect(lines).toContain("ink: { fontWeight: weightOn(os, weights.semibold) },");
+    expect(lines).not.toContain('ink: { fontWeight: "600" }');
+    expect([weightOn("ios", weights.semibold), weightOn("android", weights.semibold)]).toEqual(["600", "500"]);
   });
 });
 
