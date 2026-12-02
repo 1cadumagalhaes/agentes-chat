@@ -3548,6 +3548,24 @@
     "computerNoHomeServer": "Todavía sin navegador. Configura <guide>este servidor como la computadora de los agentes</guide> para que tenga uno.",
     "addComputer": "Agregar una computadora",
     "computerOneUser": "Tu propia carpeta y tu navegador en la computadora del workspace. Ejecuta todos los agentes como un solo usuario: los comandos de otros agentes allí pueden leerlos, y solo quien la conectó toma el control. Un servidor Linux instalado con --system mantiene cada espacio separado.",
+    "place": {
+      "label": "Dónde trabaja {{name}}",
+      "workspace": "Computadora del workspace",
+      "workspaceNote": "Tu propio espacio allí. Solo tú puedes verlo o controlarlo.",
+      "online": "En línea",
+      "offline": "Sin conexión ahora",
+      "onlyYou": "solo tú la usas",
+      "people": "compartida con quienes elegiste, cuyos agentes pueden leer la carpeta de {{name}}",
+      "everyone": "abierta a todos aquí, cuyos agentes pueden leer la carpeta de {{name}}",
+      "own": "Su propia carpeta y navegador en {{computer}}, como tu usuario. Los agentes que usan {{computer}} pueden leerlos, y solo lo que pides en su conversación se ejecuta allí.",
+      "offlineLine": "{{computer}} está sin conexión, así que {{name}} no puede usarla hasta que vuelva.",
+      "useWorkspace": "Usar la computadora del workspace",
+      "gone": "{{computer}} se eliminó o cambió, así que {{name}} dejó de usarla.",
+      "role": "Tu rol ya no incluye las computadoras de tus propios agentes, así que {{name}} dejó de usar {{computer}}.",
+      "saved": "{{name}} ahora trabaja en {{computer}} en su conversación.",
+      "savedWorkspace": "{{name}} ahora trabaja en la computadora del workspace.",
+      "open": "Abrir"
+    },
     "powers": {
       "title": "Poderes del workspace",
       "help": "Solo tu mano derecha hace esto.",
@@ -17557,7 +17575,7 @@
     },
     "rightHand": {
       "permanent": "La mano derecha forma parte del espacio de trabajo y queda fuera de los canales. Una @mención la llama en cualquiera de ellos.",
-      "computer": "La mano derecha siempre usa la computadora propia del espacio de trabajo, así que no se puede elegir otra para ella. Crea un agente para trabajar en esta.",
+      "computer": "Cada persona elige dónde trabaja su propia mano derecha, en Computadora en su página.",
       "updateApp": "Esta app es demasiado antigua para aplicar esta tarjeta. Actualízala o haz el cambio en Configuración.",
       "nobodyNew": "Todas las personas de esta tarjeta ya están aquí o ya tienen invitación. Descarta la tarjeta o reenvía una invitación en Miembros e invitaciones."
     },

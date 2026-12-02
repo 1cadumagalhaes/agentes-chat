@@ -3408,6 +3408,24 @@
     "computerNoHomeServer": "Henüz tarayıcı yok. Bir tarayıcı olması için <guide>bu sunucuyu ajanların bilgisayarı olarak</guide> kurun.",
     "addComputer": "Bilgisayar ekle",
     "computerOneUser": "Çalışma alanının bilgisayarında sana ait klasör ve tarayıcı. Bilgisayar tüm ajanları tek bir kullanıcı olarak çalıştırır: oradaki diğer ajanların komutları bunları okuyabilir ve kontrolü yalnızca onu bağlayan kişi alır. --system ile kurulan bir Linux sunucusu her yeri ayrı tutar.",
+    "place": {
+      "label": "{{name}} nerede çalışır",
+      "workspace": "Çalışma alanının bilgisayarı",
+      "workspaceNote": "Orada size ait yer. Yalnızca siz izleyebilir veya kontrol edebilirsiniz.",
+      "online": "Çevrimiçi",
+      "offline": "Şu an çevrimdışı",
+      "onlyYou": "yalnızca siz kullanıyorsunuz",
+      "people": "seçtiğiniz kişilerle paylaşılıyor, ajanları {{name}} klasörünü okuyabilir",
+      "everyone": "buradaki herkese açık, ajanları {{name}} klasörünü okuyabilir",
+      "own": "{{computer}} üzerinde kendi klasörü ve tarayıcısı, sizin kullanıcınız olarak. {{computer}} kullanan ajanlar bunları okuyabilir ve orada yalnızca konuşmanızda istedikleriniz çalışır.",
+      "offlineLine": "{{computer}} çevrimdışı, bu yüzden {{name}} o geri gelene kadar onu kullanamaz.",
+      "useWorkspace": "Çalışma alanının bilgisayarını kullan",
+      "gone": "{{computer}} kaldırıldı veya değişti, bu yüzden {{name}} onu artık kullanmıyor.",
+      "role": "Rolünüz artık kendi ajanlarınızın bilgisayarlarını kapsamıyor, bu yüzden {{name}} artık {{computer}} kullanmıyor.",
+      "saved": "{{name}} artık konuşmanızda {{computer}} üzerinde çalışıyor.",
+      "savedWorkspace": "{{name}} artık çalışma alanının bilgisayarında çalışıyor.",
+      "open": "Aç"
+    },
     "powers": {
       "title": "Çalışma alanı yetkileri",
       "help": "Bunları yalnızca sağ kolun yapar.",
@@ -16983,7 +17001,7 @@
     },
     "rightHand": {
       "permanent": "Sağ kol çalışma alanının bir parçasıdır ve kanalların dışında kalır. Bir @bahsetme onu herhangi bir kanalda çağırır.",
-      "computer": "Sağ kol her zaman çalışma alanının kendi bilgisayarını kullanır, bu yüzden onun için başka bir bilgisayar seçilemez. Bu bilgisayarda çalışmak için bir ajan oluştur.",
+      "computer": "Herkes kendi sağ kolunun nerede çalışacağını, sayfasındaki Bilgisayar bölümünden seçer.",
       "updateApp": "Bu uygulama bu kartı uygulamak için çok eski. Uygulamayı güncelleyin veya değişikliği Ayarlar'dan yapın.",
       "nobodyNew": "Bu karttaki herkes zaten burada ya da zaten davet edilmiş. Karttan vazgeçin veya Üyeler ve davetler bölümünden daveti yeniden gönderin."
     },

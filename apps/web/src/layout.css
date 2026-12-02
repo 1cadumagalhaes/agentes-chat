@@ -15356,8 +15356,10 @@ html:not([data-pointer]) .ac-typing__see:focus-visible {
 .settings-row--acts {
   row-gap: var(--space-2);
 }
-/* Several controls in that group (a button beside its switch) keep a gap between them. */
+/* Several controls in that group (a button beside its switch) keep a gap between them, and wrap rather than squeeze
+   a select's value when they don't fit on one line. */
 .settings-row--acts > .settings-row__end {
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 .settings-row__lead {

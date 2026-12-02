@@ -7398,6 +7398,33 @@ export function useSetAgentOwnMcp(orgId: string, agentId: string) {
 
 // ── Connected computers ─────────────────────────────────────────────────────
 
+/** Where the viewer's own right hand works and where it may move (ADR 0175). */
+export const useRightHandPlace = (orgId: string, enabled = true) => {
+  const api = useApi();
+  return useQuery({
+    queryKey: keys.rightHandPlace(orgId),
+    queryFn: () => api.machines.rightHandPlace(orgId),
+    enabled,
+    retry: false,
+    meta: { quiet: true },
+  });
+};
+
+/** Moves the viewer's own right hand: the computer view and the computers' lists follow. */
+export function useSetRightHandPlace(orgId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (machineId: string | null) => api.machines.setRightHandPlace(orgId, machineId),
+    meta: { silent: true },
+    onSuccess: (place) => {
+      qc.setQueryData(keys.rightHandPlace(orgId), place);
+      void qc.invalidateQueries({ queryKey: keys.machines(orgId) });
+      void qc.invalidateQueries({ queryKey: keys.agentDesktops(orgId) });
+    },
+  });
+}
+
 /** `pollMs`: also refetch this often (while waiting for a new machine to pair); events keep it live otherwise. */
 export const useMachines = (orgId: string, enabled = true, pollMs: number | false = false) => {
   const api = useApi();

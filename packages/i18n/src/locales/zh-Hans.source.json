@@ -8512,6 +8512,54 @@
   "rightHand.computerOneUser": {
     "value": "Your own folder and browser on the workspace's computer. It runs every agent as one user: other agents' commands there can read them, and only who connected it takes control. A Linux server set up with --system keeps each place apart."
   },
+  "rightHand.place.label": {
+    "value": "Where {{name}} works"
+  },
+  "rightHand.place.workspace": {
+    "value": "Workspace's computer"
+  },
+  "rightHand.place.workspaceNote": {
+    "value": "Your own place there. Only you can watch or control it."
+  },
+  "rightHand.place.online": {
+    "value": "Online"
+  },
+  "rightHand.place.offline": {
+    "value": "Offline now"
+  },
+  "rightHand.place.onlyYou": {
+    "value": "only you use it"
+  },
+  "rightHand.place.people": {
+    "value": "shared with people you chose, whose agents can read {{name}}'s folder"
+  },
+  "rightHand.place.everyone": {
+    "value": "open to everyone here, whose agents can read {{name}}'s folder"
+  },
+  "rightHand.place.own": {
+    "value": "Its own folder and browser on {{computer}}, as your user. Agents that use {{computer}} can read them, and only what you ask in your conversation runs there."
+  },
+  "rightHand.place.offlineLine": {
+    "value": "{{computer}} is offline, so {{name}} can't use it until it's back."
+  },
+  "rightHand.place.useWorkspace": {
+    "value": "Use the workspace's computer"
+  },
+  "rightHand.place.gone": {
+    "value": "{{computer}} was removed or changed, so {{name}} stopped using it."
+  },
+  "rightHand.place.role": {
+    "value": "Your role no longer includes your own agents' computers, so {{name}} stopped using {{computer}}."
+  },
+  "rightHand.place.saved": {
+    "value": "{{name}} now works on {{computer}} in your conversation."
+  },
+  "rightHand.place.savedWorkspace": {
+    "value": "{{name}} now works on the workspace's computer."
+  },
+  "rightHand.place.open": {
+    "value": "Open"
+  },
   "rightHand.powers.title": {
     "value": "Workspace powers"
   },
@@ -41836,7 +41884,7 @@
     "value": "The right hand is part of the workspace and stays out of channels. An @mention reaches it in any of them."
   },
   "errors.rightHand.computer": {
-    "value": "The right hand always uses the workspace's own computer, so another can't be chosen for it. Create an agent to work on this one."
+    "value": "Each person picks where their own right hand works, under Computer on its page."
   },
   "errors.rightHand.updateApp": {
     "value": "This app is too old to apply this card. Update it, or make the change in Settings."

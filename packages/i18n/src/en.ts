@@ -3758,6 +3758,36 @@ export const en = {
     /** Its "Computador" row where the workspace's computer runs every agent as one OS user: the place is a folder. */
     computerOneUser:
       "Your own folder and browser on the workspace's computer. It runs every agent as one user: other agents' commands there can read them, and only who connected it takes control. A Linux server set up with --system keeps each place apart.",
+    /**
+     * Where the viewer's own right hand works (ADR 0175, amendment of 2026-12-02): the workspace's computer or one they
+     * connected. Only what they ask in their own conversation with it runs there.
+     */
+    place: {
+      /** The picker's name. */
+      label: "Where {{name}} works",
+      /** The option of the workspace's computer. */
+      workspace: "Workspace's computer",
+      workspaceNote: "Your own place there. Only you can watch or control it.",
+      online: "Online",
+      /** A computer of theirs that isn't reachable now (a laptop closed or off the internet). */
+      offline: "Offline now",
+      /** Who besides the viewer may use a computer of theirs. */
+      onlyYou: "only you use it",
+      people: "shared with people you chose, whose agents can read {{name}}'s folder",
+      everyone: "open to everyone here, whose agents can read {{name}}'s folder",
+      /** The row's line while it works on a computer of theirs. */
+      own: "Its own folder and browser on {{computer}}, as your user. Agents that use {{computer}} can read them, and only what you ask in your conversation runs there.",
+      /** That computer can't be reached now: the cause and, next to it, the way out (`useWorkspace`). */
+      offlineLine: "{{computer}} is offline, so {{name}} can't use it until it's back.",
+      useWorkspace: "Use the workspace's computer",
+      /** Back on the workspace's computer: the one picked was removed, unpaired or set up differently. */
+      gone: "{{computer}} was removed or changed, so {{name}} stopped using it.",
+      /** Back on the workspace's computer: an admin took "own_computers" off the viewer's role. */
+      role: "Your role no longer includes your own agents' computers, so {{name}} stopped using {{computer}}.",
+      saved: "{{name}} now works on {{computer}} in your conversation.",
+      savedWorkspace: "{{name}} now works on the workspace's computer.",
+      open: "Open",
+    },
     /** "Workspace powers" on its page: what only the right hand does, one line each (`RIGHT_HAND_POWERS`). */
     powers: {
       title: "Workspace powers",
@@ -17706,9 +17736,8 @@ export const en = {
     rightHand: {
       permanent:
         "The right hand is part of the workspace and stays out of channels. An @mention reaches it in any of them.",
-      /** `agent.right_hand_computer`: choosing a computer for the right hand, which always uses the workspace's own (ADR 0175). */
-      computer:
-        "The right hand always uses the workspace's own computer, so another can't be chosen for it. Create an agent to work on this one.",
+      /** `agent.right_hand_computer`: choosing the right hand's computer for everyone, where each person picks their own place (ADR 0175). */
+      computer: "Each person picks where their own right hand works, under Computer on its page.",
       /** `action_card.update_app`: a card this app shows without saying all it changes. */
       updateApp: "This app is too old to apply this card. Update it, or make the change in Settings.",
       /** `action_card.nobody_new`: an invite card whose addresses all belong to members or hold an invitation. */

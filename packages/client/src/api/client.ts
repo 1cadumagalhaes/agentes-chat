@@ -311,6 +311,7 @@ import type {
   RequestHeader,
   RightHandApprovals,
   RightHandApprovalsInput,
+  RightHandPlace,
   Role,
   RoleInput,
   RoleMailLoss,
@@ -1412,6 +1413,10 @@ export interface ApiClient {
     hostOn(orgId: string): Promise<HostComputer>;
     /** ADR 0056 §10: whether the workspace gets its own computer, and how far it is (every member). */
     computerSetup(orgId: string): Promise<ComputerSetup>;
+    /** Where the viewer's own right hand works, and the computers of theirs it may move to (ADR 0175). */
+    rightHandPlace(orgId: string): Promise<RightHandPlace>;
+    /** Puts the viewer's own right hand on a computer they connected, or with null on the workspace's. */
+    setRightHandPlace(orgId: string, machineId: string | null): Promise<RightHandPlace>;
     /**
      * ADR 0036 §5, the device flow: the computer made the code; the person sees it here
      * (`machine.device_not_found` once expired, used or unknown).

@@ -457,7 +457,7 @@ function AgentComputerRow({
   const value = current?.id ?? NO_COMPUTER;
   const none = noComputer.choice(value === NO_COMPUTER);
   const choices = machines.filter((m) => admin || m.pairedBy?.id === me.user.id || m.id === value);
-  // The right hand always uses the workspace's own computer (ADR 0175): its row only says which.
+  // Each person picks where their own right hand works on its page (ADR 0175): its row here only says which.
   const canPick = !isRightHand(agent) && (admin || ownsAgentAs(agent, me.user.id, myRoleIds)) && choices.length > 0;
   const iconOf = (id: string) =>
     id === NO_COMPUTER && none ? (

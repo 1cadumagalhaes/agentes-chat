@@ -1,6 +1,7 @@
 {
   "app": {
     "pt-BR": [
+      "rightHand.place.online",
       "devices.threads",
       "surface.nudge.hours",
       "live.kinds.slideCount",
@@ -1225,6 +1226,7 @@
       "recents.where.code"
     ],
     "de": [
+      "rightHand.place.online",
       "devices.permission.names.automation",
       "agentPage.facts.budget",
       "storage.computer.part.system",
@@ -1758,6 +1760,7 @@
       "recents.where.code"
     ],
     "it": [
+      "rightHand.place.online",
       "devices.threads",
       "devices.cores",
       "agentPage.facts.budget",
@@ -2183,6 +2186,7 @@
       "recents.where.thread"
     ],
     "nl": [
+      "rightHand.place.online",
       "devices.threads",
       "devices.permission.names.camera",
       "agentPage.facts.budget",
@@ -3447,6 +3451,7 @@
       "sidebarDms.agentTag"
     ],
     "id": [
+      "rightHand.place.online",
       "drive.folder",
       "drive.folders",
       "drive.moveTo",
@@ -4039,6 +4044,7 @@
       "connectors.names.datadog_ap2"
     ],
     "pl": [
+      "rightHand.place.online",
       "drive.folder",
       "storage.computer.part.system",
       "devices.cpus",

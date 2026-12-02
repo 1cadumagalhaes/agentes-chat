@@ -555,6 +555,11 @@ export const rightHandSeats = pgTable(
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
     userId: text().notNull(),
+    /**
+     * Where a person's place is (ADR 0175, amendment of 2026-12-02): a computer that person connected, or null for the
+     * workspace's own. Saved at first use, so it never moves by itself. The shared place is always the workspace's.
+     */
+    machineId: uuid().references(() => machines.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     removedAt: timestamp({ withTimezone: true }),
   },

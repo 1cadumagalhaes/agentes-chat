@@ -3630,6 +3630,47 @@ export const ptBR = {
     /** Its "Computador" row where the workspace's computer runs every agent as one OS user: the place is a folder. */
     computerOneUser:
       "Sua pasta e seu navegador no computador do workspace. Ele roda todos os agentes como um só usuário: os comandos de outros agentes ali podem lê-los, e só quem o conectou assume o controle. Um servidor Linux instalado com --system separa cada espaço.",
+    /**
+     * Where the viewer's own right hand works (ADR 0175, amendment of 2026-12-02): the workspace's computer or one they
+     * connected. Only what they ask in their own conversation with it runs there.
+     */
+    place: {
+      /** The picker's name. */
+      label: "Onde o {{name}} trabalha",
+      label_female: "Onde a {{name}} trabalha",
+      /** The option of the workspace's computer. */
+      workspace: "Computador do workspace",
+      workspaceNote: "Seu espaço próprio lá. Só você pode ver ou controlar.",
+      online: "Online",
+      /** A computer of theirs that isn't reachable now (a laptop closed or off the internet). */
+      offline: "Offline agora",
+      /** Who besides the viewer may use a computer of theirs. */
+      onlyYou: "só você usa",
+      people: "compartilhado com quem você escolheu, cujos agentes leem a pasta do {{name}}",
+      people_female: "compartilhado com quem você escolheu, cujos agentes leem a pasta da {{name}}",
+      everyone: "aberto a todos aqui, cujos agentes leem a pasta do {{name}}",
+      everyone_female: "aberto a todos aqui, cujos agentes leem a pasta da {{name}}",
+      /** The row's line while it works on a computer of theirs. */
+      own: "A pasta e o navegador dele no {{computer}}, como o seu usuário. Os agentes que usam o {{computer}} conseguem lê-los, e só o que você pede na conversa de vocês roda lá.",
+      own_female:
+        "A pasta e o navegador dela no {{computer}}, como o seu usuário. Os agentes que usam o {{computer}} conseguem lê-los, e só o que você pede na conversa de vocês roda lá.",
+      /** That computer can't be reached now: the cause and, next to it, the way out (`useWorkspace`). */
+      offlineLine: "O {{computer}} está offline, então o {{name}} não consegue usá-lo até ele voltar.",
+      offlineLine_female: "O {{computer}} está offline, então a {{name}} não consegue usá-lo até ele voltar.",
+      useWorkspace: "Usar o computador do workspace",
+      /** Back on the workspace's computer: the one picked was removed, unpaired or set up differently. */
+      gone: "O {{computer}} foi removido ou mudou, então o {{name}} deixou de usá-lo.",
+      gone_female: "O {{computer}} foi removido ou mudou, então a {{name}} deixou de usá-lo.",
+      /** Back on the workspace's computer: an admin took "own_computers" off the viewer's role. */
+      role: "Seu cargo não inclui mais o computador dos próprios agentes, então o {{name}} deixou de usar o {{computer}}.",
+      role_female:
+        "Seu cargo não inclui mais o computador dos próprios agentes, então a {{name}} deixou de usar o {{computer}}.",
+      saved: "O {{name}} agora trabalha no {{computer}} na conversa de vocês.",
+      saved_female: "A {{name}} agora trabalha no {{computer}} na conversa de vocês.",
+      savedWorkspace: "O {{name}} agora trabalha no computador do workspace.",
+      savedWorkspace_female: "A {{name}} agora trabalha no computador do workspace.",
+      open: "Abrir",
+    },
     powers: {
       title: "Poderes do workspace",
       help: "Só o seu braço direito faz isto.",
@@ -17621,8 +17662,7 @@ export const ptBR = {
     rightHand: {
       permanent:
         "O braço direito faz parte do workspace e fica fora dos canais. Uma @menção o chama em qualquer um deles.",
-      computer:
-        "O braço direito sempre usa o computador do próprio workspace, então não dá para escolher outro para ele. Crie um agente para trabalhar neste.",
+      computer: "Cada pessoa escolhe onde o seu braço direito trabalha, em Computador na página dele.",
       updateApp: "Este app é antigo demais para aplicar este card. Atualize o app ou faça a mudança nas Configurações.",
       nobodyNew:
         "Todo mundo deste card já está aqui ou já foi convidado. Descarte o card ou reenvie um convite em Membros e convites.",

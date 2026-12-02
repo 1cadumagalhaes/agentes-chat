@@ -3277,6 +3277,24 @@
     "computerNoHomeServer": "Belum ada browser. Siapkan <guide>server ini sebagai komputer para agen</guide> agar ia punya satu.",
     "addComputer": "Tambahkan komputer",
     "computerOneUser": "Folder dan browser milikmu sendiri di komputer workspace. Komputer ini menjalankan semua agen sebagai satu pengguna: perintah agen lain di sana bisa membacanya, dan hanya orang yang menghubungkannya yang bisa mengambil kendali. Server Linux yang dipasang dengan --system memisahkan setiap tempat.",
+    "place": {
+      "label": "Tempat {{name}} bekerja",
+      "workspace": "Komputer workspace",
+      "workspaceNote": "Tempatmu sendiri di sana. Hanya kamu yang bisa melihat atau mengendalikannya.",
+      "online": "Online",
+      "offline": "Offline sekarang",
+      "onlyYou": "hanya kamu yang memakainya",
+      "people": "dibagikan ke orang yang kamu pilih, yang agennya bisa membaca folder {{name}}",
+      "everyone": "terbuka untuk semua orang di sini, yang agennya bisa membaca folder {{name}}",
+      "own": "Folder dan browser miliknya sendiri di {{computer}}, sebagai penggunamu. Agen yang memakai {{computer}} bisa membacanya, dan hanya yang kamu minta di percakapan kalian yang berjalan di sana.",
+      "offlineLine": "{{computer}} sedang offline, jadi {{name}} tidak bisa memakainya sampai komputer itu kembali.",
+      "useWorkspace": "Pakai komputer workspace",
+      "gone": "{{computer}} dihapus atau diubah, jadi {{name}} berhenti memakainya.",
+      "role": "Peranmu tidak lagi mencakup komputer agenmu sendiri, jadi {{name}} berhenti memakai {{computer}}.",
+      "saved": "{{name}} sekarang bekerja di {{computer}} dalam percakapan kalian.",
+      "savedWorkspace": "{{name}} sekarang bekerja di komputer workspace.",
+      "open": "Buka"
+    },
     "powers": {
       "title": "Kemampuan di workspace",
       "help": "Hanya tangan kanan Anda yang melakukan ini.",
@@ -16489,7 +16507,7 @@
     },
     "rightHand": {
       "permanent": "Tangan kanan adalah bagian dari ruang kerja dan tetap di luar kanal. Sebuah @sebutan menjangkaunya di kanal mana pun.",
-      "computer": "Tangan kanan selalu memakai komputer milik ruang kerja sendiri, jadi komputer lain tidak bisa dipilih untuknya. Buat agen untuk bekerja di komputer ini.",
+      "computer": "Setiap orang memilih tempat tangan kanannya sendiri bekerja, di Komputer pada halamannya.",
       "updateApp": "Aplikasi ini terlalu lama untuk menerapkan kartu ini. Perbarui aplikasinya atau lakukan perubahan di Pengaturan.",
       "nobodyNew": "Semua orang di kartu ini sudah ada di sini atau sudah diundang. Abaikan kartunya atau kirim ulang undangan di Anggota dan undangan."
     },

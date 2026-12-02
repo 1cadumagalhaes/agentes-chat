@@ -3416,6 +3416,24 @@
     "computerNoHomeServer": "Nog geen browser. Stel <guide>deze server in als computer van de agents</guide> om er een te krijgen.",
     "addComputer": "Computer toevoegen",
     "computerOneUser": "Je eigen map en browser op de computer van de workspace. Die draait alle agents als één gebruiker: commando's van andere agents daar kunnen ze lezen, en alleen wie hem heeft gekoppeld neemt de besturing over. Een Linux-server die met --system is ingericht, houdt elke plek gescheiden.",
+    "place": {
+      "label": "Waar {{name}} werkt",
+      "workspace": "Computer van de workspace",
+      "workspaceNote": "Je eigen plek daar. Alleen jij kunt meekijken of de besturing overnemen.",
+      "online": "Online",
+      "offline": "Nu offline",
+      "onlyYou": "alleen jij gebruikt hem",
+      "people": "gedeeld met mensen die je koos, wier agents de map van {{name}} kunnen lezen",
+      "everyone": "open voor iedereen hier, wier agents de map van {{name}} kunnen lezen",
+      "own": "Een eigen map en browser op {{computer}}, als jouw gebruiker. Agents die {{computer}} gebruiken kunnen ze lezen, en alleen wat je in jullie gesprek vraagt draait daar.",
+      "offlineLine": "{{computer}} is offline, dus {{name}} kan hem pas gebruiken als hij terug is.",
+      "useWorkspace": "Computer van de workspace gebruiken",
+      "gone": "{{computer}} is verwijderd of gewijzigd, dus {{name}} gebruikt hem niet meer.",
+      "role": "Je rol omvat de computers van je eigen agents niet meer, dus {{name}} gebruikt {{computer}} niet meer.",
+      "saved": "{{name}} werkt nu op {{computer}} in jullie gesprek.",
+      "savedWorkspace": "{{name}} werkt nu op de computer van de workspace.",
+      "open": "Openen"
+    },
     "powers": {
       "title": "Bevoegdheden in de workspace",
       "help": "Alleen je rechterhand doet dit.",
@@ -17128,7 +17146,7 @@
     },
     "rightHand": {
       "permanent": "De rechterhand hoort bij de werkruimte en blijft buiten de kanalen. Een @vermelding bereikt hem in elk kanaal.",
-      "computer": "De rechterhand gebruikt altijd de eigen computer van de werkruimte, dus je kunt er geen andere voor kiezen. Maak een agent om op deze te werken.",
+      "computer": "Iedereen kiest zelf waar de eigen rechterhand werkt, onder Computer op de pagina ervan.",
       "updateApp": "Deze app is te oud om deze kaart toe te passen. Werk de app bij of maak de wijziging in Instellingen.",
       "nobodyNew": "Iedereen op deze kaart is er al of is al uitgenodigd. Negeer de kaart of stuur een uitnodiging opnieuw in Leden en uitnodigingen."
     },

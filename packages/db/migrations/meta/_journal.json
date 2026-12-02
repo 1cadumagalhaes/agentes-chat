@@ -2654,6 +2654,13 @@
       "when": 1796230467112,
       "tag": "0383_agent_notebook",
       "breakpoints": true
+    },
+    {
+      "idx": 381,
+      "version": "7",
+      "when": 1796247079778,
+      "tag": "0384_right_hand_seat_computer",
+      "breakpoints": true
     }
   ]
 }
