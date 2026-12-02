@@ -339,9 +339,10 @@ function offers(scope: Record<string, unknown> | null, server: string): boolean 
 function localServers(d: Draft, dir: string, scopes: Map<string, Record<string, unknown> | null>) {
   const file = d.file(resolvePath(dir, MCP_SERVERS_FILE));
   const listed = file ? jsonOf(file) : null;
-  const servers = new Map<string, { url: string; env: string[] }>();
+  const servers = new Map<string, { url: string; env: string[]; remote?: boolean }>();
   for (const s of list(listed?.servers).map(obj)) {
-    if (str(s.name)) servers.set(str(s.name), { url: str(s.url), env: list(s.env).map(str).filter(Boolean) });
+    const env = list(s.env).map(str).filter(Boolean);
+    if (str(s.name)) servers.set(str(s.name), { url: str(s.url), env, remote: s.remote === true });
   }
   for (const scope of scopes.values()) {
     for (const sel of list(scope?.allow)) {
@@ -352,7 +353,7 @@ function localServers(d: Draft, dir: string, scopes: Map<string, Record<string, 
   for (const [name, server] of servers) {
     const agents = [...scopes].filter(([, scope]) => offers(scope, name)).map(([key]) => key);
     if (agents.length === 0) continue;
-    if (server.url) d.connection(name, server.url, agents);
+    if (server.url || server.remote) d.connection(name, server.url, agents);
     else d.need("computer", server.env.length ? `${name} (${server.env.join(", ")})` : name, agents);
   }
 }

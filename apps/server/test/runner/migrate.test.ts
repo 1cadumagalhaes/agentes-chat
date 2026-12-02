@@ -607,6 +607,7 @@ test("OpenMausBot's MCP servers come by name only: never a command, an argument,
           headers: { Authorization: "Bearer FAKE-HEADER-SECRET-000" },
           oauth: { clientId: "FAKE-OAUTH-CLIENT-000", scopes: [] },
         },
+        socket: { url: "ws://mcp.example.com/FAKE-WS-SECRET-000" },
         old: { command: "old-mcp", enabled: false },
       },
     };
@@ -619,6 +620,7 @@ test("OpenMausBot's MCP servers come by name only: never a command, an argument,
       servers: [
         { name: "notes", env: ["NOTES_TOKEN"] },
         { name: "crm", url: "https://mcp.example.com" },
+        { name: "socket", remote: true },
       ],
     });
     const everything = [...zip.values()].map((b) => new TextDecoder().decode(b)).join("\n") + run.out.join("\n");

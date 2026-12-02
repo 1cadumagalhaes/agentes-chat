@@ -60,13 +60,13 @@ function packed(source: Collected["source"], where: string, dir: string, top: st
 }
 
 const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,127}$/;
-type ServerName = { name: string; url?: string; env?: string[] };
+type ServerName = { name: string; url?: string; env?: string[]; remote?: true };
 
 /**
  * OpenMausBot's MCP servers (`mcpServers` in its `config.json`, the block Claude Code writes) by name, for the import
  * page's to-dos (`MCP_SERVERS_FILE` in packages/client/src/lib/import/openmausbot.ts). Only a server's name, where a URL
  * one answers and the names of a command one's variables: never a command, its arguments, a variable's value, a
- * header or a sign-in. Servers turned off are left out; an unreadable file is none.
+ * header or a sign-in. A URL one at an address other than http(s) is `remote` with no address, so it is still named. Servers turned off are left out; an unreadable file is none.
  */
 export function mcpServerNames(dataDir: string): ServerName[] {
   let servers: unknown;
@@ -82,7 +82,7 @@ export function mcpServerNames(dataDir: string): ServerName[] {
     if (!name.trim() || name.length > 100 || s.enabled === false) return [];
     if (typeof s.url === "string") {
       const url = originOf(s.url);
-      return url ? [{ name, url }] : [];
+      return [url ? { name, url } : { name, remote: true }];
     }
     const env = s.env && typeof s.env === "object" ? Object.keys(s.env).filter((k) => ENV_NAME.test(k)) : [];
     return [{ name, ...(env.length ? { env } : {}) }];

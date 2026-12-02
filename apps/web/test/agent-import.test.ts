@@ -257,6 +257,7 @@ describe("OpenMausBot", () => {
       servers: [
         { name: "notes", env: ["NOTES_TOKEN"] },
         { name: "crm", url: "https://mcp.example.com" },
+        { name: "socket", remote: true },
       ],
     };
     const b = parseImport([
@@ -276,6 +277,8 @@ describe("OpenMausBot", () => {
       { kind: "computer", label: "notes (NOTES_TOKEN)", agents: ["ada", "theo"] },
       { kind: "connection", label: "crm", agents: ["ada", "lia"], url: "https://mcp.example.com" },
     ]);
+    // One at an address it can't connect to is still named, among the connections that don't come.
+    expect(left(b, "connection")).toEqual(["socket"]);
 
     // A team file dropped by hand has no list: the servers its selections name, to set up on the computer.
     const alone = parseImport([{ name: "team.yaml", text: team }]);

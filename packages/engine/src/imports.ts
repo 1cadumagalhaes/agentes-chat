@@ -847,14 +847,8 @@ export async function applyImport(
           const model = work.model ? { model: work.model } : {};
           const asks = work.approvals && manageAgents ? { approvalsLevel: work.approvals } : {};
           const input = { ...fields, ...model, ...asks, handle: work.handle };
-          agentId = (await createAgent(db, actorId, orgId, input, defaults, { pubsub })).id;
-          // createAgent leaves how much an agent asks to who manages agents; asking more is anyone's to bring.
-          if (work.approvals === "always" && !manageAgents) {
-            await db
-              .update(agents)
-              .set({ approvalsLevel: "always", approvalsLevelOwn: true })
-              .where(and(eq(agents.id, agentId), eq(agents.orgId, orgId)));
-          }
+          const asksAlways = work.approvals === "always";
+          agentId = (await createAgent(db, actorId, orgId, input, defaults, { pubsub, asksAlways })).id;
         } else await updateAgent(db, actorId, orgId, agentId, fields, { pubsub });
         await remember(item, agentId);
         if (work.look) await setAgentAppearance(db, actorId, orgId, agentId, work.look, { pubsub });

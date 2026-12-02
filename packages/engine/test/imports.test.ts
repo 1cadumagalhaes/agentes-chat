@@ -561,6 +561,13 @@ describe("how much an imported agent asks", () => {
     expect(scout?.[1]).toBe(false);
     expect(scout?.[0]).not.toBe("never");
     expect(closer).toEqual(["always", true]);
+    // Set in the agent's own insert, so its creation's audit says it too.
+    const closerId = byKey(plan.items).get("agent:closer")?.targetId ?? "";
+    const [made] = await f.db
+      .select({ details: schema.auditLog.details })
+      .from(schema.auditLog)
+      .where(and(eq(schema.auditLog.action, "agent.created"), eq(schema.auditLog.targetId, closerId)));
+    expect(made?.details).toMatchObject({ approvalsLevel: "always" });
   });
 });
 
