@@ -6755,6 +6755,7 @@
           "sse": "Alamat di jaringan"
         },
         "needs": "Menunggu {{names}}",
+        "optional": "Opsional (punya nilai bawaan): {{names}}",
         "keys": {
           "title": "Kunci Vault",
           "hint": "Hanya server MCP ini yang menerimanya, di lingkungannya sendiri: tidak pernah Claude Code, file, atau perintah. Di tempat agen tidak bekerja sebagai pengguna sendiri, perintah agen yang gigih tetap bisa membaca lingkungan proses lain, jadi di sana berikan kunci hanya kepada agen yang Anda percaya.",

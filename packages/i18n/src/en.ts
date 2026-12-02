@@ -7727,6 +7727,8 @@ export const en = {
         },
         /** Variables its config leaves empty: a Vault key of that name can fill one. */
         needs: "Waits for {{names}}",
+        /** Variables its config names only with a default (`VAR:-default`): nothing is missing, a key would replace it. */
+        optional: "Optional (has a default): {{names}}",
         keys: {
           title: "Vault keys",
           hint: "Only this MCP server gets them, in its own environment: never Claude Code, a file or a command. Where agents don't work as their own users, a determined command of the agent can still read another process's environment, so give keys there only to agents you trust.",

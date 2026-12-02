@@ -7294,6 +7294,7 @@
           "sse": "Adresse sur le réseau"
         },
         "needs": "Attend {{names}}",
+        "optional": "Facultatif (a une valeur par défaut) : {{names}}",
         "keys": {
           "title": "Clés du Vault",
           "hint": "Seul ce serveur MCP les reçoit, dans son propre environnement : jamais Claude Code, un fichier ou une commande. Là où les agents ne travaillent pas comme leurs propres utilisateurs, une commande déterminée de l'agent peut encore lire l'environnement d'un autre processus. N'y donnez donc des clés qu'aux agents de confiance.",

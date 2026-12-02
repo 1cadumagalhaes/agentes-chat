@@ -64,7 +64,8 @@ test("the computer reports names, kinds and what each server waits for: never co
   const dir = ownerConfig();
   const servers = localMcpServers(dir);
   expect(servers).toEqual([
-    { name: "notes", type: "stdio", needs: ["NOTES_REGION", "NOTES_TOKEN"] },
+    // `${NOTES_REGION:-eu}` has a default: nothing is missing, so it is optional, not a need.
+    { name: "notes", type: "stdio", needs: ["NOTES_TOKEN"], optional: ["NOTES_REGION"] },
     { name: "tracker", type: "http", needs: ["TRACKER_KEY"] },
   ]);
   expect(JSON.stringify(servers)).not.toContain("example.com");
@@ -76,6 +77,10 @@ test("the computer reports names, kinds and what each server waits for: never co
       { name: "x", type: "ftp" },
     ]),
   ).toEqual([{ name: "ok", type: "stdio", needs: ["A_B"] }]);
+  // A runner's `optional` list is checked the same way, and a name it also lists in `needs` stays required.
+  expect(
+    parseLocalMcpServers([{ name: "ok", type: "stdio", needs: ["A"], optional: ["A", "B", "not valid", 3] }]),
+  ).toEqual([{ name: "ok", type: "stdio", needs: ["A"], optional: ["B"] }]);
   expect(
     parseLocalMcpServers(
       ["agentes", "agentes__x", "agentes_", "agentes.", "agentes..x", "a__b", "my.notes"].map((name) => ({
@@ -84,10 +89,25 @@ test("the computer reports names, kinds and what each server waits for: never co
       })),
     ).map((s) => s.name),
   ).toEqual(["my.notes"]);
-  expect(needsOf({ command: "srv", env: { EMPTY: "" } })).toEqual(["EMPTY"]);
+  expect(needsOf({ command: "srv", env: { EMPTY: "" } })).toEqual({ needs: ["EMPTY"], optional: [] });
+  expect(
+    needsOf({
+      command: "srv",
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: Claude Code's own `${VAR}` syntax, as its config holds it
+      env: { A: "${REGION:-eu}", B: "${BOTH:-x}", C: "${BOTH}", D: "${BLANK:-}" },
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: Claude Code's own `${VAR}` syntax, as its config holds it
+      headers: { X: "Bearer ${HDR:-anon}" },
+    }),
+    // A default only where it is the only way a variable is named and isn't empty.
+  ).toEqual({ needs: ["BOTH", "BLANK"], optional: ["REGION", "HDR"] });
+  expect(
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: Claude Code's own `${VAR}` syntax, as its config holds it
+    needsOf({ command: "srv", args: ["--region", "${REGION}"], env: { A: "${REGION:-eu}", B: "${X-y}", C: "$Z" } }),
+    // Required on its command line, so not optional; `${X-y}` and `$Z` aren't Claude Code's syntax.
+  ).toEqual({ needs: ["REGION"], optional: [] });
   // A key never goes on a command line, so a variable there isn't one a key could fill.
   // biome-ignore lint/suspicious/noTemplateCurlyInString: Claude Code's own `${VAR}` syntax, as its config holds it
-  expect(needsOf({ command: "${BIN}", args: ["--token", "${NOTES_TOKEN}"] })).toEqual([]);
+  expect(needsOf({ command: "${BIN}", args: ["--token", "${NOTES_TOKEN}"] })).toEqual({ needs: [], optional: [] });
 });
 
 test("a server's keys reach its environment, never its command line", () => {

@@ -17338,6 +17338,9 @@
   "agentPage.computer.ownMcp.needs": {
     "value": "Waits for {{names}}"
   },
+  "agentPage.computer.ownMcp.optional": {
+    "value": "Optional (has a default): {{names}}"
+  },
   "agentPage.computer.ownMcp.keys.title": {
     "value": "Vault keys"
   },

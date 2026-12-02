@@ -7254,6 +7254,7 @@
           "sse": "Dirección en la red"
         },
         "needs": "Espera {{names}}",
+        "optional": "Opcional (tiene un valor predeterminado): {{names}}",
         "keys": {
           "title": "Claves del Vault",
           "hint": "Solo este servidor MCP las recibe, en su propio entorno: nunca Claude Code, un archivo ni un comando. Donde los agentes no trabajan como usuarios propios, un comando decidido del agente aún puede leer el entorno de otro proceso, así que allí da claves solo a agentes de confianza.",

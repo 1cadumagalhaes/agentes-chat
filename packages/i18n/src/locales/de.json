@@ -7026,6 +7026,7 @@
           "sse": "Adresse im Netzwerk"
         },
         "needs": "Wartet auf {{names}}",
+        "optional": "Optional (hat einen Standardwert): {{names}}",
         "keys": {
           "title": "Vault-Schlüssel",
           "hint": "Nur dieser MCP-Server bekommt sie, in seiner eigenen Umgebung: nie Claude Code, eine Datei oder ein Befehl. Wo Agenten nicht als eigene Benutzer arbeiten, kann ein entschlossener Befehl des Agenten trotzdem die Umgebung eines anderen Prozesses lesen. Gib Schlüssel dort also nur Agenten, denen du vertraust.",

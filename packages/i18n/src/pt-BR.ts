@@ -7604,6 +7604,7 @@ export const ptBR = {
           sse: "Endereço na rede",
         },
         needs: "Espera {{names}}",
+        optional: "Opcional (tem um padrão): {{names}}",
         keys: {
           title: "Chaves do Cofre",
           hint: "Só esse servidor MCP recebe, no ambiente dele: nunca o Claude Code, um arquivo ou um comando. Onde os agentes não trabalham como usuários próprios, um comando decidido do agente ainda consegue ler o ambiente de outro processo, então lá dê chaves só a agentes de confiança.",

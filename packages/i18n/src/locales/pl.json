@@ -7569,6 +7569,7 @@
           "sse": "Adres w sieci"
         },
         "needs": "Czeka na {{names}}",
+        "optional": "Opcjonalne (ma wartość domyślną): {{names}}",
         "keys": {
           "title": "Klucze z Vault",
           "hint": "Dostaje je tylko ten serwer MCP, we własnym środowisku: nigdy Claude Code, plik ani polecenie. Tam, gdzie agenci nie pracują jako własni użytkownicy, zdeterminowane polecenie agenta może jednak odczytać środowisko innego procesu, więc tam dawaj klucze tylko zaufanym agentom.",

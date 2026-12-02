@@ -7302,6 +7302,7 @@
           "sse": "Indirizzo in rete"
         },
         "needs": "Attende {{names}}",
+        "optional": "Facoltativo (ha un valore predefinito): {{names}}",
         "keys": {
           "title": "Chiavi del Vault",
           "hint": "Solo questo server MCP le riceve, nel proprio ambiente: mai Claude Code, un file o un comando. Dove gli agenti non lavorano come utenti propri, un comando deciso dell'agente può comunque leggere l'ambiente di un altro processo, quindi lì dai chiavi solo ad agenti di fiducia.",

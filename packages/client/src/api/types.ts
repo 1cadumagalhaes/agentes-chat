@@ -5717,6 +5717,8 @@ export interface AgentOwnMcpServer {
   type: "stdio" | "http" | "sse";
   /** Variables its config leaves empty or as `${VAR}`: what a Vault key could fill. */
   needs?: string[];
+  /** Variables it names only as `${VAR:-default}`: nothing is missing (absent from an older server or runner). */
+  optional?: string[];
   on: boolean;
   /** The Vault keys (variable names) it starts with. */
   keys: string[];
