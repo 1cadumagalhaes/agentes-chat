@@ -498,7 +498,7 @@ describe("the secret card on the phone", () => {
     expect(asks).toContain("lineMark: { flexShrink: 0, width: 20, height: 20,");
     // Nothing counts down on a request (ADR 0273): no fuse and no time left anywhere on the card.
     for (const gone of ["expiry", "ExpiryLine", "<Fuse"]) expect([gone, asks.includes(gone)]).toEqual([gone, false]);
-    expect(asks).toContain('{waitsFor && waitsFor !== "you" && !ended ? (');
+    expect(asks).toContain('const waits = waitsFor && waitsFor !== "you" && !ended ? waitsFor : null;');
   });
 });
 

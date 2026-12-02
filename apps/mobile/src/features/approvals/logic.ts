@@ -81,3 +81,18 @@ export function approvalSaid(a: Pick<Approval, "why" | "trail">): string | null 
   const last = a.trail?.at(-1)?.text;
   return approvalWhy(a) || (last ? plainLine(last) : "") || null;
 }
+
+/**
+ * Where a request acts, as its card says it under the title (ADR 0273): only what the title doesn't already say. The
+ * place it acts ("acme/loja"), else a connector's own name; after the connector's mark (`marked`). The app's own tools
+ * go through nothing else: with no place to tell, nothing ("agentes.chat tool" said nothing).
+ */
+export function whereOnCard(
+  place: string | null,
+  title: string,
+  source: { kind: "mail" | "builtin" | "connector"; name: string },
+): { card: string | null; marked: boolean } {
+  const untold = place && !title.includes(place) ? place : null;
+  const connector = source.kind === "connector";
+  return { card: untold ?? (connector ? source.name : null), marked: connector };
+}

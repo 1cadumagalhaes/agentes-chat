@@ -264,6 +264,50 @@ describe("an approval's title", () => {
     expect(approvalTitle(pt, quirky)).toBe("Acme: Widgets");
     expect(approvalDoing(pt, quirky as never, "pt-BR")).toBe("acme widgets");
   });
+
+  test("never a bare verb: the agent's own request is titled by its summary, not by an empty 'Approve {{target}}'", () => {
+    // `request_approval` (ADR 0126): the summary is what to approve, in the approvers' language, and the server's title.
+    const summary = "Dar 15% de desconto na renovação anual da Loja Exemplo";
+    const asked = {
+      tool: "request_approval",
+      scope: "",
+      title: summary,
+      params: { summary, details: "Aplicar um cupom de 15% na fatura." },
+      email: null,
+      connector: null,
+    };
+    for (const t of [pt, en]) expect(approvalTitle(t, asked)).toBe(summary);
+    expect(approvalDoing(pt, asked, "pt-BR")).toBe("dar 15% de desconto na renovação anual da Loja Exemplo");
+    // A mission's names its action and target, in the person's words, as before.
+    const merge = { ...asked, title: "Merge PR #42", params: { action: "merge", target: "PR #42" } };
+    expect(approvalTitle(pt, merge)).toBe("Fazer merge de PR #42");
+  });
+
+  test("a title that says only the asking takes what the request carries: its details, the tool's words, its why", () => {
+    const bare = { tool: "request_approval", scope: "", params: {}, email: null, connector: null };
+    // Its details' first sentence, short: what will happen once approved.
+    const details = "Aplicar um cupom de 15% na fatura da renovação anual: de R$ 4.800 para R$ 4.080.";
+    expect(approvalTitle(pt, { ...bare, title: "Aprovar", params: { summary: "Aprovar", details } })).toBe(
+      "Aplicar um cupom de 15% na fatura da renovação anual",
+    );
+    // A mission's request with nothing to approve named: its detail, else the agent's why; never "Approve" alone.
+    expect(approvalTitle(en, { ...bare, title: "Approve ", params: { action: "x", detail: "Ship the fix." } })).toBe(
+      "Ship the fix",
+    );
+    const why = "The client asked for it twice. It renews tomorrow.";
+    for (const title of ["Aprovar", "Approve ", "aprovar.", ""])
+      expect([title, approvalTitle(pt, { ...bare, title, why })]).toEqual([title, "The client asked for it twice"]);
+    // A long one is cut on a word, on one line.
+    const long = "Trocar a página de preços do site pela versão revisada ontem pelo time de marketing e avisar";
+    const cut = approvalTitle(pt, { ...bare, title: "", params: { details: long } });
+    expect(cut.endsWith("…")).toBe(true);
+    expect(cut.length).toBeLessThanOrEqual(80);
+    expect(long.startsWith(cut.slice(0, -1))).toBe(true);
+    // "Publish" alone names no thing: the tool's own words do. A reason never follows "wants to".
+    const publish = { tool: "blog_publish_post", scope: "blog:write", title: "Blog: publish_post", params: {} };
+    expect(approvalTitle(pt, { ...publish, email: null, connector: "custom" })).not.toBe("Publicar");
+    expect(approvalDoing(pt, { ...bare, title: "Aprovar", why } as never, "pt-BR")).not.toContain("client");
+  });
 });
 
 describe("an action prepared ahead", () => {

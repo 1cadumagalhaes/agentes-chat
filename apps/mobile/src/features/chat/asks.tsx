@@ -45,6 +45,7 @@ import {
   Icon,
   type IconName,
   InfoHint,
+  LineIcon,
   MESSAGE_CARD_X,
   motion,
   Text,
@@ -407,15 +408,22 @@ export interface AskWell {
 }
 
 /**
- * What an approval is about, right under the kind line (ADR 0273): the service's mark on its plate, the action as the
- * card's title and, under it, where it acts and through what ("acme/loja · GitHub").
+ * What a request is about, right under its top line (ADR 0273): the action as the card's title and, under it, where it
+ * acts, only what the title doesn't already say ("acme/loja").
  */
 export interface AskHeading {
-  /** The service's mark, drawn on the 32-point plate. */
-  tile: ReactNode;
   title: string;
+  /** Null where there is nothing more to say (the app's own tools go through nothing else). */
   where?: string | null;
+  /**
+   * The service it goes through, before `where`: its mark alone, `WHERE_MARK` points (no tile, never a plate inside
+   * the card); none for the app's own tools.
+   */
+  mark?: ReactNode;
 }
+
+/** A service's mark on a card's line of where it acts: the size of its footnote's letters. */
+export const WHERE_MARK = 14;
 
 /** Each kind of request by its icon on the card's top line, quiet (no "waiting for you" mark); Atividade's too. */
 export const ASK_ICON: Record<AskKind, IconName> = {
@@ -433,11 +441,13 @@ export const ASK_ICON: Record<AskKind, IconName> = {
 
 /** How a request ended, where its decision was: the card keeps its box, its words and what it is about. */
 export interface AskAnswer {
-  /** It went through. */
+  /** It went through: said in green. */
   done: boolean;
+  /** A person refused it: said in red, as every refusal. Neither (canceled, expired): said quietly. */
+  refused?: boolean;
   /** How it ended and who did it ("Você respondeu: X", "Aprovado por Ana"); what `markName` wraps reads in bold. */
   words: string;
-  /** When. */
+  /** When it ended: once it has, the card's one time (the message's own leaves the card). */
   time?: string | undefined;
   /** A quiet line under it (when one approved ahead goes out, why it was refused). */
   note?: string | null | undefined;
@@ -458,15 +468,21 @@ export interface AskAnswer {
  * any request (ADR 0273). In a conversation the card tells it where it is (`id`), for the
  * line above the composer.
  *
- * An approval reads in another order (ADR 0273): what it is about first (`heading`: the service's mark on its plate,
- * the action, where it acts), the agent's why under it in three lines, its one warning (`notice`), what will change
- * edge to edge (`preview`), "See the whole request ›" (`see`, a screen of its own), then the decision under its own
- * hairline. No deadline: nothing counts down on an approval.
+ * An approval reads in another order (ADR 0273): what it is about first (`heading`: the action as the title, where it
+ * acts under it after the service's mark at the text's size, never a tile), the agent's why under it in three lines, its
+ * one warning (`notice`), what will change edge to edge (`preview`), "See the whole request ›" (`see`, a screen of its
+ * own), then the decision. No deadline: nothing counts down on an approval. Decided (`answer`), a card with a heading
+ * folds to its top line, its title and one line of how it ended, who did it and when, in that state's color: no
+ * hairline, no buttons (only what can still be done about it, under it).
  *
- * Decided (`answer`), it is the same card: the kind, the words and the name line stay where they were, and under a
- * hairline a check or an ×, how it ended, who did it and when stand where the decision was. What changes on screen
- * (answered, "Ver …" opened) fades in where it stands; the card's height never animates: in a conversation the list
- * sizes the row, and a frame sliding inside a row it had already resized overlapped the rows under it.
+ * A message that is only this request carries its one time on the card (`BubbleHeadContext`): while it waits, when it
+ * was asked, at the end of its top line, where in bubbles the message's name leads; once it ends, when it ended, on
+ * that line (`answer.time`), and the message's time leaves the card. Never both.
+ *
+ * Decided, any other card stays as it was, and under a hairline a check or an ×, how it ended, who did it and when stand
+ * where the decision was. What changes on screen (answered, "Ver …" opened) fades in where it stands; the card's height
+ * never animates: in a conversation the list sizes the row, and a frame sliding inside a row it had already resized
+ * overlapped the rows under it.
  */
 export function AskCard({
   id,
@@ -522,8 +538,8 @@ export function AskCard({
   const c = useColors();
   const dir = useRowDirectory();
   const frame = useMessageCardFrame();
-  // Under someone else's words in a conversation of bubbles: a bubble of that message (its fill, joined to it, no sky),
-  // and, when the message is only this request, its name line at the top and its time at the end, as a bubble's.
+  // Under someone else's words in a conversation of bubbles: a bubble of that message (its fill, joined to it, no sky).
+  // When the message is only this request, its name leads the card's top line (in bubbles) and its time ends it.
   const part = useBubblePart();
   const cardCorners = useMessageCardCorners();
   const bubbleHead = useBubbleHead();
@@ -590,6 +606,15 @@ export function AskCard({
     asker && waitsFor === "you" && !ended
       ? t("chat.request.asksYou", { name: asker })
       : askKindWords(t, kind, waitsFor === "you" && !ended);
+  // Decided, a card with a heading folds to its title and how it ended (`answer`).
+  const folded = Boolean(heading && answer);
+  // The message's name (in bubbles) and, while it waits, the time it was asked: once it ends, when it ended is the
+  // card's one time (`answer.time`).
+  const who = bubbleHead?.who ?? null;
+  const asked = bubbleHead && !ended ? bubbleHead.time : null;
+  const waits = waitsFor && waitsFor !== "you" && !ended ? waitsFor : null;
+  // How it ended, in its state's color: green when it went through, red when a person refused it, quiet otherwise.
+  const tone = answer?.done ? c.ok : answer?.refused ? c.danger : c.muted;
   return (
     // A plain view the conversation measures (never flattened away), around the card.
     <View ref={slot} collapsable={false} style={ownTop}>
@@ -599,33 +624,51 @@ export function AskCard({
         <LayoutAnimationConfig skipEntering>
           <View style={[styles.clip, cardCorners]}>
             {part ? null : <Sky color={sky} depth={0.55} fade={0.15} surface="raised" style={styles.sky} />}
-            {bubbleHead ? <View style={styles.bubbleHead}>{bubbleHead.who}</View> : null}
-            {headless ? null : (
+            {headless && !who && !asked ? null : (
+              // Who asks and what, in one quiet line: the message's name, the kind with its icon (the card's one
+              // icon of it), then at its end who else decides and when it was asked.
               <View style={styles.head}>
-                <Icon name={ASK_ICON[kind]} size={13} color={c.muted} />
-                <Text variant="cardKind" numberOfLines={1} style={styles.grow}>
-                  {kindNote ? `${kindWords} · ${kindNote}` : kindWords}
-                </Text>
-                {waitsFor && waitsFor !== "you" && !ended ? (
-                  <Text variant="footnote" tone="muted" numberOfLines={1} style={styles.waits}>
-                    {waitsFor}
-                  </Text>
+                {who ? <View style={styles.who}>{who}</View> : null}
+                {headless ? null : (
+                  <View style={styles.kind}>
+                    <Icon name={ASK_ICON[kind]} size={13} color={c.muted} />
+                    <Text variant="cardKind" numberOfLines={1} style={styles.shrink}>
+                      {kindNote ? `${kindWords} · ${kindNote}` : kindWords}
+                    </Text>
+                  </View>
+                )}
+                {waits || asked ? (
+                  <View style={styles.headEnd}>
+                    {waits ? (
+                      <Text variant="footnote" tone="muted" numberOfLines={1} style={styles.shrink}>
+                        {waits}
+                      </Text>
+                    ) : null}
+                    {asked ? (
+                      <Text variant="footnote" tone="faint" numberOfLines={1} style={styles.asked}>
+                        {asked}
+                      </Text>
+                    ) : null}
+                  </View>
                 ) : null}
               </View>
             )}
             {heading ? (
               <View style={styles.heading}>
-                <View style={[styles.plate, { backgroundColor: c.plate }]}>{heading.tile}</View>
-                <View style={styles.grow}>
-                  <Text variant="callout" tone="ink" style={styles.semibold}>
-                    {heading.title}
-                  </Text>
-                  {heading.where ? (
-                    <Text variant="footnote" tone="muted">
+                <Text variant="cardTitle">{heading.title}</Text>
+                {heading.where && !folded ? (
+                  // The service's mark on the words' first line, also when they wrap.
+                  <View style={styles.where}>
+                    {heading.mark ? (
+                      <LineIcon variant="footnote" size={WHERE_MARK}>
+                        {heading.mark}
+                      </LineIcon>
+                    ) : null}
+                    <Text variant="footnote" tone="muted" style={styles.shrink}>
                       {heading.where}
                     </Text>
-                  ) : null}
-                </View>
+                  </View>
+                ) : null}
               </View>
             ) : null}
             {lead ? (
@@ -685,7 +728,29 @@ export function AskCard({
                 <Icon name="right" size={13} color={c.faint} />
               </Pressable>
             ) : null}
-            {answer ? (
+            {answer && folded ? (
+              // Folded: how it ended, who did it and when on one line in its state's color, right under the title.
+              <Animated.View entering={reduced ? undefined : ANSWER_IN} style={styles.result}>
+                <View style={styles.resultLine}>
+                  {answer.done && answer.celebrate ? (
+                    <LineIcon variant="footnote" size={RESULT_MARK} mark>
+                      <SparkCheck size={RESULT_MARK} color={c.ok} tone={answer.celebrate} />
+                    </LineIcon>
+                  ) : (
+                    <LineIcon variant="footnote" name={answer.done ? "check" : "x"} size={RESULT_MARK} color={tone} />
+                  )}
+                  <Text variant="footnote" style={[styles.shrink, { color: tone }]}>
+                    {pillWords(answer.time ? `${answer.words} · ${answer.time}` : answer.words, tone)}
+                  </Text>
+                </View>
+                {answer.note ? (
+                  <Text variant="caption" tone="faint" style={styles.resultUnder}>
+                    {answer.note}
+                  </Text>
+                ) : null}
+                {answer.actions ? <View style={[styles.answerActs, styles.resultUnder]}>{answer.actions}</View> : null}
+              </Animated.View>
+            ) : answer ? (
               <Animated.View
                 entering={reduced ? undefined : ANSWER_IN}
                 // Under the name line its hairline is enough: no second one.
@@ -716,19 +781,11 @@ export function AskCard({
                 {answer.actions ? <View style={styles.answerActs}>{answer.actions}</View> : null}
               </Animated.View>
             ) : ended || (heading && !foot) ? null : (
-              <Animated.View
-                exiting={reduced ? undefined : FADE_OUT}
-                // Under a heading nothing else draws a hairline over the decision: it has its own.
-                style={[styles.footSlot, heading ? [styles.edge, styles.footEdge, { borderTopColor: c.line }] : null]}
-              >
+              // The decision right under what it decides: the buttons stand apart on their own, no hairline over them.
+              <Animated.View exiting={reduced ? undefined : FADE_OUT} style={styles.footSlot}>
                 {foot}
               </Animated.View>
             )}
-            {bubbleHead ? (
-              <Text variant="caption" tone="muted" style={styles.bubbleTime}>
-                {bubbleHead.time}
-              </Text>
-            ) : null}
           </View>
         </LayoutAnimationConfig>
       </Animated.View>
@@ -1157,6 +1214,9 @@ const PILL = 28;
 const BAR_SLOP = { top: 8, bottom: 8 };
 /** "See the whole request" is an 18-point line: 13 above and below reach the 44-point target. */
 const SEE_SLOP = { top: 13, bottom: 13 };
+/** A folded card's check or ×, the size of its footnote's letters, and the room between it and the words. */
+const RESULT_MARK = 14;
+const RESULT_GAP = 6;
 
 const styles = StyleSheet.create({
   // The app's card (`useSurface`) with its cut corner at the top left, as the waiting cards.
@@ -1169,31 +1229,26 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     gap: 8,
   },
-  // A bubble's name line at the card's top, and its time at the end (`BubbleHeadContext`).
-  bubbleHead: { marginBottom: 2 },
-  bubbleTime: { alignSelf: "flex-end", fontVariant: ["tabular-nums"], marginTop: -2 },
   // Across the top, at half strength, under the kind line (as `WaitingCard`).
   sky: { position: "absolute", top: 0, left: 0, right: 0, height: 56, opacity: 0.5 },
-  head: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 18 },
-  // An approval's head: its service's mark on a plate (the app's small tiles' corner), beside the title and where it
-  // acts, centered on their two lines.
-  heading: { flexDirection: "row", alignItems: "center", gap: 10 },
-  plate: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    borderCurve: "continuous",
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  // The top line: the message's name (`BubbleHeadContext`), the kind, and at its end who else decides and the time.
+  head: { flexDirection: "row", alignItems: "center", columnGap: 8, minHeight: 18 },
+  // A long name gives way first (its own words end in "…"), then the kind.
+  who: { flexShrink: 1, minWidth: 0 },
+  kind: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1, minWidth: 0 },
+  // Who it waits for never takes the kind's room: at most half the line (long words left the kind none).
+  headEnd: { flexDirection: "row", alignItems: "center", gap: 8, marginLeft: "auto", flexShrink: 1, maxWidth: "50%" },
+  asked: { flexShrink: 0, fontVariant: ["tabular-nums"] },
+  // A request's head: the action, then where it acts right under it, one block.
+  heading: { gap: 2 },
+  // The service's mark beside where it acts, on the words' first line.
+  where: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
   // "See the whole request ›": its words and the chevron, as wide as they are.
   seeLine: { flexDirection: "row", alignItems: "center", gap: 3, alignSelf: "flex-start", minHeight: 18 },
   // Semibold on iOS; Material 3's medium (500) on Android, as the working line's names.
   semibold: { fontWeight: weightOn(os, weights.semibold) },
   grow: { flex: 1, minWidth: 0 },
   shrink: { flexShrink: 1 },
-  // Who it waits for never takes the kind's room: at most half the line (long words left the kind none).
-  waits: { flexShrink: 1, maxWidth: "50%" },
   // Edge to edge across the card (its sides, `MESSAGE_CARD_X`), a hairline above.
   edge: {
     marginHorizontal: -MESSAGE_CARD_X,
@@ -1220,8 +1275,10 @@ const styles = StyleSheet.create({
   foot: { marginTop: 4, gap: 10 },
   // The foot and its deadline, one part that fades out as the card is decided: the card's own gap between them.
   footSlot: { gap: 8 },
-  // Under a heading, the decision on its strip: a hairline above it, as the answer's.
-  footEdge: { paddingTop: 8 },
+  // Folded, how it ended: its mark on the words' first line, the note and what can still be done under the words.
+  result: { gap: 4 },
+  resultLine: { flexDirection: "row", alignItems: "flex-start", gap: RESULT_GAP },
+  resultUnder: { marginLeft: RESULT_MARK + RESULT_GAP },
   // How it ended, where the decision was: a strip edge to edge under a hairline, its mark on the words' first line.
   answer: { paddingTop: 12, gap: 4 },
   answerRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },

@@ -96,7 +96,7 @@ import { approvalOwnerOf, ownerNameIn } from "../shared/owner";
 import { PromptForm } from "../shared/PromptForm";
 import { successHaptic, tapHaptic, useSurface } from "../shared/parts";
 import { useSheet } from "../shared/SheetHost";
-import { type AskAnswer, AskCard, AskFoot, useAskStore } from "./asks";
+import { type AskAnswer, AskCard, AskFoot, useAskStore, WHERE_MARK } from "./asks";
 import { markName, parseInline, threadFaces } from "./logic";
 import { useMessageCardCorners } from "./look";
 import { Spans } from "./MessageSpans";
@@ -148,8 +148,9 @@ function celebrationFor(a: Approval, meId: string | null, color: string): string
 }
 
 /**
- * How one request ended, for its card's foot: who decided ("Approved by you"), when, when it goes out if approved
- * ahead and the reason under it, and "Cancel" while one approved ahead can still be withdrawn. Null while it waits.
+ * How one request ended, for its card's result line: who decided ("Approved by you") and when (the card's one time
+ * once decided: the message's own leaves it), in its state's color; when it goes out if approved ahead and the reason
+ * under it, and "Cancel" while one approved ahead can still be withdrawn. Null while it waits.
  */
 function useApprovalAnswer(a: Approval): AskAnswer | null {
   const { t, i18n } = useTranslation();
@@ -171,6 +172,7 @@ function useApprovalAnswer(a: Approval): AskAnswer | null {
   ].filter((x): x is string => Boolean(x));
   return {
     done: a.status === "approved",
+    refused: a.status === "refused",
     words: decisionOutcome(t, a, meId, (id) => dir.memberById.get(id)?.name),
     celebrate: celebrate.current,
     time: a.decidedAt ? when.short(a.decidedAt) : undefined,
@@ -622,12 +624,13 @@ function ApprovalGroupItem({
 }
 
 /**
- * An approval in the conversation, as the request card in the order it is read (ADR 0273): the kind line, what it is
- * about (the service's mark on its plate, the action as the title, where it acts under it), the agent's why in three
- * lines, its one warning when it has one, what will change (the text it writes, as the app draws messages, or the
- * email as it goes), "See the whole request ›" pushing the request's screen, then "Approve" (held for a second when
- * the risk is high) beside "Refuse" and "Change when it asks". No deadline counts down on it. Who can't decide sees who
- * it waits for. Decided, the same card keeps its kind line and its head, and says how it ended under them.
+ * An approval in the conversation, as the request card in the order it is read (ADR 0273): who asks and what in one
+ * quiet line, the action as the title, where it acts when the title doesn't say it (after a connector's mark at the
+ * text's size; nothing for the app's own tools), the agent's why in three lines, its one warning when it has one, what
+ * will change (the text it writes, as the app draws messages, or the email as it goes), "See the whole request ›"
+ * pushing the request's screen, then "Approve" (held for a second when the risk is high) beside "Refuse" and "Change
+ * when it asks". No deadline counts down on it. Who can't decide sees who it waits for. Decided, it folds to its title
+ * and how it ended in that state's color, with when: the card's one time then.
  */
 function ApprovalAsk({ approval: a }: { approval: Approval }) {
   const { t, i18n } = useTranslation();
@@ -645,7 +648,8 @@ function ApprovalAsk({ approval: a }: { approval: Approval }) {
   const { refuse, pending: refusing } = useRefuseApproval(a, () => asks?.settle(a.id));
   const answer = useApprovalAnswer(a);
   const whenAsks = useWhenAsks(a);
-  const where = useApprovalWhere(a);
+  const title = approvalHeadline(t, a, i18n.language);
+  const where = useApprovalWhere(a, title);
   const decided = Boolean(answer);
   const change = decided ? null : approvalChange(a);
   // What will change: the text it writes, else an email or a message as it goes; nothing once decided.
@@ -663,10 +667,12 @@ function ApprovalAsk({ approval: a }: { approval: Approval }) {
       agentId={a.agentId}
       waitsFor={a.canDecide ? "you" : owner ? t("ask.waitingFor", { name: owner }) : null}
       answer={answer}
+      // The action as its title; where it acts only when the title doesn't say it, after a connector's mark at the
+      // text's size (the app's own tools go through nothing else: no "where", no mark).
       heading={{
-        tile: <ApprovalMark approval={a} size={18} bare />,
-        title: approvalHeadline(t, a, i18n.language),
-        where: where.line,
+        title,
+        where: where.card,
+        mark: where.marked ? <ApprovalMark approval={a} size={WHERE_MARK} bare /> : null,
       }}
       // The agent's why only (its marks kept: code drawn as code), never a generic line under the head.
       lead={decided ? "" : (approvalWords(a) ?? "")}
