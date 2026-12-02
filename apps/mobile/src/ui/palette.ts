@@ -52,7 +52,7 @@ export interface AppColors extends ThemeColors {
   tonal: string;
   /**
    * Android's bars, one tone a step off the page (Material 3's SurfaceContainer): the navigation bar, the top bar
-   * once content scrolls under it, docked action bars, a search bar's fill.
+   * once content scrolls under it, docked action bars.
    */
   chrome: string;
   /** Android's press (Material 3's state layer, which the system draws as a ripple at about half this strength). */

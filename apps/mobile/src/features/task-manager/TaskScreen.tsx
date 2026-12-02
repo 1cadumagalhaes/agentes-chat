@@ -287,7 +287,7 @@ function Page({
         {stop ? (
           <View style={styles.apart}>
             <GroupedList>
-              <GroupedRow label={t("taskManager.actions.stopTask")} danger centered onPress={stop} />
+              <GroupedRow label={t("taskManager.actions.stopTask")} danger centered icon="stop" onPress={stop} />
             </GroupedList>
             {stopNote ? <GroupedFooter>{stopNote}</GroupedFooter> : null}
           </View>

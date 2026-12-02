@@ -441,11 +441,13 @@ function MePage() {
           <HorizonTeam ids={myAgents.slice(0, HORIZON).map((a) => a.id)} />
         </View>
         <View style={styles.cover}>
-          {/* The design system's press (it gives a little under the finger, with its haptic), as every tappable face. */}
+          {/* The design system's press (it gives a little under the finger, with its haptic), as every tappable face;
+              on Android a ripple as round as the photo. */}
           <PressScale
             onPress={changePhoto}
             disabled={uploading}
             fill={false}
+            ripple={{ borderless: true, radius: PHOTO / 2 }}
             accessibilityRole="button"
             accessibilityLabel={t("mobile.me.account.changePhoto")}
             accessibilityState={{ disabled: uploading, busy: uploading }}

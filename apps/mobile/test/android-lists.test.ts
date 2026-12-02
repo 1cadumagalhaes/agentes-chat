@@ -43,10 +43,25 @@ describe("Android's grouped lists are Material 3's lists", () => {
     expect(grouped.match(/const bleed = useSheetBleed\(\);/g)).toHaveLength(4);
     // No container on a sheet: the sheet's own color shows.
     expect(body(grouped, "function MaterialList(", "\ninterface GroupedHeaderProps")).toMatch(/bleed\s*\? null\s*: \[/);
-    // The picker's lists are sheet lists, at the sheet body's sides.
-    const picker = src("features/shared/PickerSheet.tsx");
-    expect(picker).toContain('import { SheetLists } from "@/ui/Grouped";');
-    expect(picker).toContain("<SheetLists inset={SHEET_X}>");
+  });
+
+  test("every sheet whose body has the sheet's sides lays its lists flat: a screen's sheets, their steps, route sheets", () => {
+    const sheet = src("ui/Sheet.tsx");
+    expect(sheet).toContain('import { SheetLists } from "./Grouped";');
+    expect(body(sheet, "export function Sheet(", "\n}\n")).toContain(
+      "<SheetLists inset={SHEET_X}>{children}</SheetLists>",
+    );
+    // Not the bare content: it also holds sheets that lay out their own sides, whose lists would bleed past them.
+    expect(body(sheet, "export function SheetContent(", "\n}\n")).not.toContain("SheetLists");
+    const screen = src("ui/SheetScreen.tsx");
+    expect(screen).toContain('import { SheetLists } from "./Grouped";');
+    expect(screen).toContain("<SheetLists inset={SHEET_X}>{children}</SheetLists>");
+    const host = src("features/shared/SheetHost.tsx");
+    expect(host).toContain('import { SheetLists } from "@/ui/Grouped";');
+    expect(host).toContain("<SheetLists inset={SHEET_X}>{step.content}</SheetLists>");
+    expect(src("ui/SheetSurface.tsx")).not.toContain("SheetLists");
+    // The picker is a `Sheet`: its lists lie flat through it, with no wrapper of its own.
+    expect(src("features/shared/PickerSheet.tsx")).not.toContain("<SheetLists");
   });
 
   test("rows are 56, 72 and 88 tall by their lines, 16 at the sides, the lead in a 40 column and 16 before the words", () => {
@@ -206,5 +221,27 @@ describe("Android's other lists and cards", () => {
     expect(picker).toContain("const CHECK = ANDROID ? 24 : 18;");
     expect(picker).toContain('<Icon name="check" size={CHECK} color={c.ink} />');
     expect(picker).not.toMatch(/onPress: \(\) => \{\s*haptics\.selection\(\);/);
+  });
+
+  test("a picker's note starts at the sheet's side under the bar's title there; iOS keeps it centred", () => {
+    expect(src("features/shared/PickerSheet.tsx")).toMatch(
+      /note: ANDROID\s*\? \{ paddingHorizontal: SHEET_X, paddingBottom: 8 \}\s*: \{ textAlign: "center", paddingHorizontal: 24, paddingBottom: 8 \},/,
+    );
+  });
+
+  test("a list that reorders and Activity's rows draw no hairline between rows, as Material's lists", () => {
+    const reorder = src("ui/ReorderList.tsx");
+    expect(reorder).toContain('const ANDROID = Platform.OS === "android";');
+    expect(reorder).toContain(
+      "{divider && !ANDROID ? <View style={[styles.divider, { backgroundColor: colors.separator }]} /> : null}",
+    );
+    const activity = src("features/activity/ActivityScreen.tsx");
+    expect(activity).toContain('const ANDROID = Platform.OS === "android";');
+    expect(
+      activity.match(
+        /\{divider && !ANDROID \? <View style=\{\[styles\.divider, \{ backgroundColor: c\.separator \}\]\} \/> : null\}/g,
+      ),
+    ).toHaveLength(2);
+    expect(activity).not.toContain("{divider ? <View");
   });
 });

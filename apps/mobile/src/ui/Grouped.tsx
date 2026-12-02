@@ -530,13 +530,14 @@ function Row({
         ? icon
         : undefined
     : undefined;
-  // A switch answers the finger as it flips, as `Toggle` does; an option not yet chosen (`checked` false) ticks as it is
-  // chosen on iOS, as the app's pickers do (`PickerSheet`), where Android's lists give a pick none. The chosen one and
-  // a plain row give none.
+  // A switch answers the finger as it flips, as `Toggle` does: the system's switch feel for where it lands (Android's
+  // on or off, iOS's selection tick). An option not yet chosen (`checked` false) ticks as it is chosen on iOS, as the
+  // app's pickers do (`PickerSheet`), where Android's lists give a pick none. The chosen one and a plain row give none.
   const press =
     (toggle !== undefined || (checked === false && !ANDROID)) && onPress
       ? () => {
-          haptics.selection();
+          if (toggle !== undefined) haptics.toggle(!toggle);
+          else haptics.selection();
           onPress();
         }
       : onPress;
