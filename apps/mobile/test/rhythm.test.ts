@@ -6,6 +6,7 @@ import "./app-state";
 
 const { CARD_PAD, GROUPED_ROW, GROUPED_ROW_OF, SCREEN_X, SHEET_BAR, SHEET_GAP, SHEET_X, TOOL_H, TOUCH, TOUCH_OF } =
   await import("../src/ui/rhythm");
+const { MATERIAL_PANE_BAR } = await import("../src/ui/pane-bar");
 
 const SRC = join(import.meta.dir, "../src");
 const source = (file: string) => readFileSync(new URL(`../src/ui/${file}`, import.meta.url), "utf8");
@@ -127,6 +128,14 @@ test("a chip's label wraps inside it instead of ending in …, its icon on the f
   expect(chip).toContain("const CORNER = ANDROID ? 8 : HEIGHT / 2;");
   expect(chip).toContain("borderRadius: CORNER,");
   expect(chip).toContain('<View style={{ height: line, justifyContent: "center" }}>');
+});
+
+test("Android's pane bar sizes its title by its icon buttons' real width: the finger's target they are laid out in", () => {
+  // pane-bar.ts stays pure (no React Native), so its 48 is a number of its own: held to Android's target, which
+  // `IconButton` lays a bar's buttons out in there (`ICON_BUTTON_SIZE`). If either moved, the pane's title math would
+  // drift from the buttons beside it.
+  expect(MATERIAL_PANE_BAR.button).toBe(TOUCH_OF.android);
+  expect(source("IconButton.tsx")).toContain("export const ICON_BUTTON_SIZE = ANDROID ? TOUCH : CIRCLE;");
 });
 
 test("an icon button in a row or a heading is the toolbar's 32, its target still a finger's", () => {

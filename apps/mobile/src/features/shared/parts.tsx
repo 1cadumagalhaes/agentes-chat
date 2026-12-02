@@ -116,6 +116,12 @@ export interface ActionItem {
   key: string;
   icon?: IconName;
   leading?: ReactNode;
+  /**
+   * `leading` is as large as an avatar (a face or a tile of 30 points or more: a search's results): on Android it
+   * stands in Material 3's 40dp avatar column. Any other lead (an icon, a small face) keeps the list's 24dp icon
+   * column, so its words start where the icons' rows start theirs.
+   */
+  avatar?: boolean;
   label: string;
   /** Search words lit in the label, as the web's results mark them. */
   marks?: readonly string[];
@@ -167,11 +173,12 @@ export function ActionList({ items }: { items: ActionItem[] }) {
 }
 
 /**
- * One action, on a GroupedRow's numbers: 16 pt sides, the 36 pt leading column, 12 apart, 52 tall at least. On Android
- * Material 3's list item (ListTokens): 16 at the sides and between what leads it and its words, 10 above and under, 56
- * tall (72 with a hint under the label); an icon in its own 24 column and a face in the 40 one, so the words start at
- * 56 (72 beside a face). Drawn again only when its item changes: a list that keeps its items (the search's results)
- * redraws none of them.
+ * One action, on a GroupedRow's numbers (`GROUPED_ROW`): 16 pt sides, the 36 pt leading column, 12 apart, 52 tall at
+ * least. On Android those numbers are Material 3's list item's (ListTokens), as a page's lists have them (Grouped's
+ * `M3_ROW`): 16 at the sides, 10 above and under, 12 between its slots, 56 tall (72 with a hint under the label); an
+ * icon or a small face in the list's 24 icon column and a lead as large as an avatar (`avatar`) in its 40 avatar
+ * column, so the words start at 52 (68 beside an avatar). Drawn again only when its item changes: a list that keeps its
+ * items (the search's results) redraws none of them.
  */
 const ActionRow = memo(function ActionRow({ item: it }: { item: ActionItem; leading: boolean }) {
   const c = useColors();
@@ -203,13 +210,16 @@ const ActionRow = memo(function ActionRow({ item: it }: { item: ActionItem; lead
       accessibilityLabel={it.hint ? `${it.label}. ${it.hint}` : it.label}
       style={[
         styles.action,
-        ANDROID && [styles.actionMaterial, { minHeight: it.hint ? 72 : 56 }],
+        // Android: Material's height by the row's lines (its sides, room and gap are `action`'s, `GROUPED_ROW`'s).
+        ANDROID && { minHeight: it.hint ? 72 : 56 },
         tall && (ANDROID ? styles.actionMaterialTall : styles.actionTall),
         it.disabled && { opacity: 0.4 },
       ]}
     >
       {leading ? (
-        <View style={[styles.actionLead, ANDROID && { width: it.leading ? 40 : ACTION_GLYPH }]}>
+        // Android: a lead as large as an avatar in the list's avatar column (`GROUPED_ROW.lead`, 40), any other in its
+        // 24 icon column.
+        <View style={[styles.actionLead, ANDROID && !it.avatar && { width: ACTION_GLYPH }]}>
           {tall && !it.leading ? <View style={onLine(ACTION_GLYPH)}>{leading}</View> : leading}
         </View>
       ) : null}
@@ -476,7 +486,7 @@ function NativeHeader({
               </View>
             )
           : undefined,
-      ...(hasActions ? withWord(actionOptions, word, wordOff, wordOpens, () => press.current?.()) : null),
+      ...(hasActions ? withWord(actionOptions, word, wordOff, wordOpens, wordBusy, () => press.current?.()) : null),
     }),
     [
       hasActions,
@@ -551,15 +561,17 @@ function LeadingTitle({ text, side }: { text: string; side: number }) {
 }
 
 /**
- * A word and buttons together on a bar (a task's "Concluir" beside its "…"): on iOS the word at the bar's end, the
+ * A word and buttons together on a bar (a task's "Mark done" beside its "…"): on iOS the word at the bar's end, the
  * system's own buttons before it. On Android the word's button first, then our icon buttons: Material 3's top app bar
- * ends with its overflow menu, so the "…" stays the last thing in the bar.
+ * ends with its overflow menu, so the "…" stays the last thing in the bar. While what the word does is under way
+ * (`busy`, Android), its button keeps its place with its own spinner and takes no press, as a word alone does.
  */
 function withWord(
   opts: NativeStackNavigationOptions,
   word: string | null,
   disabled: boolean,
   opens: boolean,
+  busy: boolean,
   onPress: () => void,
 ): NativeStackNavigationOptions {
   if (word === null) return opts;
@@ -590,6 +602,7 @@ function withWord(
           variant={opens ? "secondary" : "primary"}
           label={word}
           disabled={disabled}
+          loading={busy}
           onPress={onPress}
         />
         {buttons?.(props)}
@@ -622,7 +635,8 @@ export interface HeaderWordAction {
  * side, the wider side's, so iOS centres it instead of pushing it against the back button. Android takes all the room
  * the bar gives it: the navigator puts a drawn title in a view that already spans from the back arrow to the buttons,
  * and Material 3's title fills that span before it is cut (a width kept for iOS's centring cut it some 45 points early
- * there).
+ * there), less the 4 Material keeps after a title (TopAppBarHorizontalPadding): the bar ends 4 from the edge, so the
+ * title ends 8 from it with nothing on its right and 4 before what is there, as the native title and a pane's do.
  */
 function HeaderTitle({
   text,
@@ -640,7 +654,7 @@ function HeaderTitle({
   const { width } = useWindowDimensions();
   const c = useColors();
   return (
-    <View style={[styles.headerTitle, IOS ? { maxWidth: width - 2 * side } : null]}>
+    <View style={[styles.headerTitle, IOS ? { maxWidth: width - 2 * side } : styles.titleEnd]}>
       {text ? (
         <Text variant={BAR_TITLE.variant} numberOfLines={1} style={BAR_TITLE.style}>
           {text}
@@ -782,9 +796,6 @@ const styles = StyleSheet.create({
   },
   // A wrapping hint: the label starts where a one-line row's does (its 22 points centred in 52), as GroupedRow's.
   actionTall: { alignItems: "flex-start", paddingVertical: GROUPED_ROW.tallPadY },
-  // Android: Material 3's list item, 16 between what leads it and its words, 10 above and under (its 56 or 72 is the
-  // row's own, by its hint).
-  actionMaterial: { gap: 16, paddingVertical: 10 },
   // A wrapping hint on Android: the label's first line 10 from the top, as Material's three-line item.
   actionMaterialTall: { alignItems: "flex-start", paddingVertical: 10 },
   onLine: { justifyContent: "center" },
@@ -793,6 +804,8 @@ const styles = StyleSheet.create({
   actionText: { flex: 1, minWidth: 0 },
   mono: { fontFamily: MONO, fontSize: 13 },
   headerTitle: { alignItems: Platform.OS === "ios" ? "center" : "flex-start", minWidth: 0 },
+  // Android: Material 3's 4 after a drawn title (TopAppBarHorizontalPadding), inside the bar's own 4 at its end.
+  titleEnd: { marginRight: 4 },
   titleText: { fontWeight: "600" },
   headerRight: { flexDirection: "row", alignItems: "center" },
   // Android: the bar ends 4 from the edge, so a word or a view of ours ends 16 in, where a last icon's glyph does.

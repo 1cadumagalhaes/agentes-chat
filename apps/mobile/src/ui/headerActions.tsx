@@ -31,8 +31,8 @@ export interface HeaderMenuItem {
 /**
  * A button in a native header: the system bar button on iOS (glass on iOS 26), our icon button on Android. With
  * `menu`, the button opens that menu from itself: the system's menu on iOS (above any screen, a modal one included),
- * Material 3's on Android (`BarMenu`). A pane's bar (ADR 0212) calls `onPress` instead, where the screen lists the
- * same choices in the app's sheet.
+ * Material 3's on Android (`BarMenu`). A pane's bar (ADR 0212) opens the same Material 3 menu from the button on
+ * Android; on iOS it calls `onPress`, where the screen lists the same choices in the app's sheet.
  */
 export interface HeaderAction {
   /** Our line icon (Android). */

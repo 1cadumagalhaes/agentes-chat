@@ -462,8 +462,9 @@ function PaneBar({ state, top, width }: { state: PaneBarState; top: number; widt
  * The pane's bar on Android: Material 3's small app bar (`MATERIAL_PANE_BAR`), 64 tall. Whatever the screen puts at
  * its start (a back button 4 from the edge, a view of its own at the 16-point keyline), then its title at the start,
  * in Title Large over its line in Label Medium (16 from the edge, 56 after a back button), then its icon buttons side
- * by side with no container (a menu opening from its button), the last 4 from the edge, and the word that saves after
- * them, its end where the glyphs' is (while it saves, the same button with its own spinner). Clear over the screen it
+ * by side with no container (a menu opening from its button), the last 4 from the edge, or the screen's own view in
+ * their place, and the word that saves after them (while it saves, the same button with its own spinner). A word or a
+ * view of the screen's own that ends the bar ends where the glyphs' do, 16 from the edge. Clear over the screen it
  * takes the bars' tone as the list scrolls under it (`PaneBackdrop`); above the screen it is the screen's tone. Its
  * empty parts let touches through to the screen under a clear bar.
  */
@@ -511,7 +512,9 @@ function MaterialPaneBar({ state, top }: { state: PaneBarState; top: number }) {
           ) : null}
         </View>
         {hasEnd ? (
-          <View style={styles.end}>
+          // What ends the bar, the word or else the screen's own view, keeps 12 more past its 4 (`materialEnd`); a last
+          // icon button needs none.
+          <View style={[styles.end, state.word || state.right ? styles.materialEnd : null]}>
             {state.right ? (
               <PaneCapsule>
                 <HeaderSlot slot={state.right} />
@@ -520,16 +523,14 @@ function MaterialPaneBar({ state, top }: { state: PaneBarState; top: number }) {
               <PaneButtons buttons={state.actions} lead={state.lead} />
             ) : null}
             {state.word ? (
-              <View style={styles.materialWord}>
-                <Button
-                  size="bar"
-                  variant="primary"
-                  label={state.word.label}
-                  disabled={state.word.disabled}
-                  loading={state.word.busy}
-                  onPress={state.word.onPress}
-                />
-              </View>
+              <Button
+                size="bar"
+                variant="primary"
+                label={state.word.label}
+                disabled={state.word.disabled}
+                loading={state.word.busy}
+                onPress={state.word.onPress}
+              />
             ) : null}
           </View>
         ) : null}
@@ -595,8 +596,10 @@ const styles = StyleSheet.create({
   // A view of the screen's own at the start (the workspace's mark) at the 16-point keyline, as the native bar's start
   // views stand; a button's 48 points already hold its glyph there.
   materialLead: { marginLeft: MATERIAL_PANE_BAR.titleInset },
-  // The word ends where a last icon's glyph would: 12 past the bar's 4, 16 from the pane's edge.
-  materialWord: { marginRight: 12 },
+  // A word, or a view of the screen's own (an agent's face, a busy page's spinner), that ends the bar ends where a last
+  // icon's glyph would: 12 past the bar's 4, 16 from the pane's edge, as on a pushed screen's bar (`barEnd`). A last
+  // icon button's 48 already holds its glyph there.
+  materialEnd: { marginRight: 12 },
   buttons: { flexDirection: "row", alignItems: "center" },
   over: { position: "absolute", top: 0, left: 0, right: 0 },
   hairline: { position: "absolute", left: 0, right: 0, bottom: 0, height: StyleSheet.hairlineWidth },

@@ -65,7 +65,7 @@ describe("MediaRow", () => {
       /<View style=\{\[styles\.mediaHead, ANDROID \? m3\.mediaHead : null\]\}>\s*\{lead\}\s*<View style=\{styles\.grow\}>\{labelText\}<\/View>\s*\{end\}\s*<\/View>\s*\{hasUnder \? <View>\{under\}<\/View> : null\}/,
     );
     expect(grouped).toContain('media: { flexDirection: "column", alignItems: "stretch", gap: MEDIA_ROW.under }');
-    // 12 apart on iOS; a Material list's 16 between its lead and its words on Android.
+    // 12 apart on iOS; on Android a Material list's 12 between its slots (`M3_ROW.gap`).
     expect(grouped).toContain('mediaHead: { flexDirection: "row", alignItems: "center", gap: 12 }');
     expect(grouped).toContain("mediaHead: { gap: M3_ROW.gap },");
   });

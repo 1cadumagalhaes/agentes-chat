@@ -66,9 +66,11 @@ const LIST_CORNER = 26;
 const SELECTED_TINT = 0.08;
 
 /**
- * Android's list item, Material 3's (ListTokens, ListItem.kt): 56 tall with one line, 72 with a line under its label,
- * 88 with two; 16 at its sides and 10 above and below (content past two lines of text starts at the top); what leads
- * it in the 40 column of the list's avatar, or a 24 one for an icon or a radio, with 16 between it and the text.
+ * Android's list item, Material 3's (ListTokens, ListItem.kt's interactive item): 56 tall with one line, 72 with a line
+ * under its label, 88 with two; 16 at its sides, 10 above and below and 12 between its slots (ItemBetweenSpace: what
+ * leads it and the text, the text and what ends it), content past two lines of text starting at the top; what leads it
+ * in the 40 column of the list's avatar, or a 24 one for an icon or a radio, so the text starts at 68 (52 after an
+ * icon). A sheet's action rows (`ActionRow`) and the kit's other rows (`Row`, `ListRow`) keep the same 12.
  */
 const M3_ROW = {
   oneLine: 56,
@@ -78,7 +80,7 @@ const M3_ROW = {
   padY: 10,
   lead: 40,
   icon: 24,
-  gap: 16,
+  gap: 12,
 } as const;
 /**
  * Material 3's segmented list (ListItemDefaults.segmentedShapes, SegmentedGap): each row a container of its own, 2
@@ -597,7 +599,7 @@ function Row({
       ) : null}
       {/* One column for whatever leads (an icon's tile, a 24 to 36 face, a mark): the text, and the hairline above,
           start at 64 in every row, so a list mixing tiles and faces reads as one column (Android: the 40 column, the
-          text at 72). */}
+          text at 68). */}
       {plainIcon ? (
         <View style={m3.icon}>
           {mark ? (
@@ -1106,7 +1108,8 @@ const styles = StyleSheet.create({
   // The circle around the ×'s glyph overhangs it by 14 on each side: pulled back by as much above, below and at the
   // end (into the row's padding) and by the row's 12 gap before it, the glyph stays where it was (16 from the row's
   // end) and the row stays as tall as a 16-point glyph makes it. On Android the 24 glyph in its 48: pulled back by its
-  // 12 on every side, it sits where a list's trailing icon does, 16 from the words before it and from the row's end.
+  // 12 on every side, it sits where a list's trailing icon does, the row's 12 after the words before it and 16 from the
+  // row's end.
   remove: { margin: -(TOUCH - REMOVE_GLYPH) / 2, marginLeft: -12 },
   buttonOff: { opacity: 0.3 },
   hint: { paddingHorizontal: GROUPED_ROW.padX },
@@ -1124,7 +1127,8 @@ const m3 = StyleSheet.create({
   icon: { width: M3_ROW.icon, alignItems: "center", justifyContent: "center" },
   selected: { borderRadius: SELECTED_CORNER },
   // A row's icon buttons side by side, each a finger's target, pulled in by as much as each overhangs its 24 glyph: the
-  // glyphs sit where a list's trailing icons do (16 from the words and from the row's end) and the row keeps its height.
+  // glyphs sit where a list's trailing icons do (the row's 12 after the words, 16 from the row's end) and the row keeps
+  // its height.
   buttons: {
     gap: 0,
     marginVertical: -(TOUCH - BUTTON_GLYPH) / 2,

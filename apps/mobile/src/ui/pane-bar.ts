@@ -17,10 +17,11 @@ export const PANE_BUTTON = 40;
 export const PANE_CAPSULE_PAD = 2;
 
 /**
- * Android's pane bar is Material 3's small app bar: 64 tall; its icon buttons, 48 wide side by side (`button`), 4 from
- * the pane's edges (`edge`); its title at the start, 16 from the edge with nothing before it (`titleInset` past the
- * edge) and 4 past a button at its start (`titleGap`, the room Material keeps around the title), so 56 after a back
- * button.
+ * Android's pane bar is Material 3's small app bar: 64 tall; its icon buttons, 48 wide side by side (`button`: the
+ * finger's target `IconButton` lays them out in there, `TOUCH_OF.android`, kept as a number so this module stays pure,
+ * and a test holds the two together), 4 from the pane's edges (`edge`); its title at the start, 16 from the edge with
+ * nothing before it (`titleInset` past the edge) and 4 past a button at its start (`titleGap`, the room Material keeps
+ * around the title), so 56 after a back button.
  */
 export const MATERIAL_PANE_BAR = { height: 64, edge: 4, titleInset: 12, titleGap: 4, button: 48 } as const;
 

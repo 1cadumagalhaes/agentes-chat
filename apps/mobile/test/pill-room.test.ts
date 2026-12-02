@@ -25,10 +25,13 @@ test("Android's title in the native bar sizes itself in the room the bar gives a
   expect(pill).toContain('return Platform.OS === "android" ? <BarTitle {...props} /> : <GlassPill {...props} />;');
   const bar = pill.slice(pill.indexOf("function BarTitle("), pill.indexOf("const styles = StyleSheet.create("));
   expect(bar).not.toContain("pillRoom(");
-  // A drawn title on Android fills the bar's span from the back arrow to the buttons: no width kept for iOS's centring.
-  expect(readFileSync(join(import.meta.dir, "../src/features/shared/parts.tsx"), "utf8")).toContain(
-    "<View style={[styles.headerTitle, IOS ? { maxWidth: width - 2 * side } : null]}>",
+  // A drawn title on Android fills the bar's span from the back arrow to the buttons: no width kept for iOS's centring,
+  // only Material's 4 after the title (`titleEnd`).
+  const parts = readFileSync(join(import.meta.dir, "../src/features/shared/parts.tsx"), "utf8");
+  expect(parts).toContain(
+    "<View style={[styles.headerTitle, IOS ? { maxWidth: width - 2 * side } : styles.titleEnd]}>",
   );
+  expect(parts).toContain("titleEnd: { marginRight: 4 },");
 });
 
 test("Android's title in a pane stands in the pane's middle, by Material's numbers, and clear of the buttons when short of room", () => {

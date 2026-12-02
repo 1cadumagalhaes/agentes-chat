@@ -64,9 +64,10 @@ describe("Android's grouped lists are Material 3's lists", () => {
     expect(src("features/shared/PickerSheet.tsx")).not.toContain("<SheetLists");
   });
 
-  test("rows are 56, 72 and 88 tall by their lines, 16 at the sides, the lead in a 40 column and 16 before the words", () => {
+  test("rows are 56, 72 and 88 tall by their lines, 16 at the sides, the lead in a 40 column and 12 before the words", () => {
+    // Material 3's list item (ListTokens): 10 above and below and 12 between its slots, as a sheet's action rows.
     expect(grouped).toMatch(
-      /const M3_ROW = \{\s*oneLine: 56,\s*twoLine: 72,\s*threeLine: 88,\s*padX: 16,\s*padY: 10,\s*lead: 40,\s*icon: 24,\s*gap: 16,\s*\} as const;/,
+      /const M3_ROW = \{\s*oneLine: 56,\s*twoLine: 72,\s*threeLine: 88,\s*padX: 16,\s*padY: 10,\s*lead: 40,\s*icon: 24,\s*gap: 12,\s*\} as const;/,
     );
     expect(grouped).toContain(
       "const m3Height = underLines === 0 ? M3_ROW.oneLine : underLines === 1 ? M3_ROW.twoLine : M3_ROW.threeLine;",
