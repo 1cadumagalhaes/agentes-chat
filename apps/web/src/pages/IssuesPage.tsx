@@ -65,9 +65,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   type CSSProperties,
+  memo,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
+  useCallback,
   useDeferredValue,
   useEffect,
   useId,
@@ -120,7 +122,7 @@ import { IssueDeleteProvider, useIssueDeleting } from "./IssueDelete";
 import { IssueDialog } from "./IssuePage";
 import { DeleteProjectDialog, ProjectChip, ProjectDialog } from "./IssueProjects";
 import { DisplayButton, IssueFilters, PRIORITY_ICON } from "./IssuesToolbar";
-import { type CardMove, type DropResult, type IssueDrag, useIssueDrag } from "./issue-drag";
+import { type CardHandlers, type CardMove, type DropResult, type IssueDrag, useIssueDrag } from "./issue-drag";
 import { NewIssueDialog } from "./NewIssueDialog";
 import "./issues.css";
 
@@ -501,6 +503,12 @@ function IssuesBody({
   const move = useMoveIssue(columns);
   const patch = usePatchIssue();
   const helpId = useId();
+  // One function for every card, whatever task is open: a card renders again only when its own task or place changes.
+  const openRef = useRef(onOpen);
+  useLayoutEffect(() => {
+    openRef.current = onOpen;
+  });
+  const openCard = useCallback((n: number) => openRef.current(n), []);
   const stages = boardStages(columns, view.showCanceled);
   const byColumn = groupByColumn(issues, columns);
   // The board's own order, column by column: the order inside an assignee's or a priority's group.
@@ -636,8 +644,9 @@ function IssuesBody({
     <IssueCard
       issue={i}
       selected={i.number === openNumber}
-      onOpen={() => onOpen(i.number)}
-      drag={{ ...dnd.card(i, group), help: helpId }}
+      onOpen={openCard}
+      drag={dnd.card(i, group)}
+      help={helpId}
       picked={state === "picked"}
       fields={view.fields}
     />
@@ -669,7 +678,7 @@ function IssuesBody({
           columns={columns}
           dnd={dnd}
           openNumber={openNumber}
-          onOpen={onOpen}
+          onOpen={openCard}
           fields={view.fields}
           helpId={helpId}
           sort={view.sort}
@@ -1404,12 +1413,9 @@ function useIssueMenu() {
     ]);
 }
 
-/** What a card takes to move: the pointer and keyboard handlers, and the line that says how. */
-type CardDrag = ReturnType<IssueDrag<Issue>["card"]> & { help: string };
-
 /** A card's or a row's own keys first (the menu key), then Space picks it up. */
-function withMenuKeys(menu: ReturnType<ReturnType<typeof useIssueMenu>>, drag: CardDrag) {
-  return (e: Parameters<CardDrag["onKeyDown"]>[0]) => {
+function withMenuKeys(menu: ReturnType<ReturnType<typeof useIssueMenu>>, drag: CardHandlers) {
+  return (e: Parameters<CardHandlers["onKeyDown"]>[0]) => {
     menu.onKeyDown(e);
     drag.onKeyDown(e);
   };
@@ -1418,19 +1424,25 @@ function withMenuKeys(menu: ReturnType<ReturnType<typeof useIssueMenu>>, drag: C
 /**
  * A task on the board, in three parts on the card's left edge: the title, whole; one line of facts; who has it and
  * the one thing it needs or does now. An agent waiting on a person gives the card its sky; while it works, its sweep.
+ * Memoized, its props the same from render to render (`onOpen` and `drag` included): while a card moves, the board
+ * renders on every place it passes, and a column of a hundred tasks would render each of them every time.
  */
-function IssueCard({
+const IssueCard = memo(function IssueCard({
   issue: i,
   selected,
-  onOpen,
+  onOpen: openNumber,
   drag,
+  help,
   picked,
   fields,
 }: {
   issue: Issue;
   selected: boolean;
-  onOpen: () => void;
-  drag: CardDrag;
+  /** Opens a task by its number. */
+  onOpen: (n: number) => void;
+  drag: CardHandlers;
+  /** The id of the line that says how to move it. */
+  help: string;
   picked: boolean;
   fields: IssuesView["fields"];
 }) {
@@ -1438,6 +1450,7 @@ function IssueCard({
   const { org } = useOrg();
   const color = useAssigneeColor();
   const { state, label, who, describedBy } = useTaskCard(i);
+  const onOpen = () => openNumber(i.number);
   const menu = useIssueMenu()(i, () => !selected && onOpen());
   return (
     <Link
@@ -1447,7 +1460,7 @@ function IssueCard({
       aria-label={label}
       aria-current={selected || undefined}
       aria-roledescription={t("issues.drag.role")}
-      aria-describedby={describedBy(drag.help)}
+      aria-describedby={describedBy(help)}
       draggable={drag.draggable}
       onDragStart={drag.onDragStart}
       onPointerDown={drag.onPointerDown}
@@ -1466,7 +1479,7 @@ function IssueCard({
       {who}
     </Link>
   );
-}
+});
 
 /**
  * The list, a table: one line of column names, then the groups as bands across it, every row's facts in the same
@@ -1668,7 +1681,6 @@ function IssueRows({
   fields: IssuesView["fields"];
   helpId: string;
 }) {
-  const menuOf = useIssueMenu();
   const entries = dnd.entries(g.id).filter((e) => !folded || (e.kind === "card" && e.state === "picked"));
   if (folded && entries.length === 0) return <ul className="issue-list issue-list--folded" data-drop={g.id} />;
   const shown = entries.some((e) => e.kind === "spot" || e.state !== "hidden");
@@ -1689,9 +1701,9 @@ function IssueRows({
               issue={i}
               selected={i.number === openNumber}
               picked={e.state === "picked"}
-              menu={menuOf(i, () => i.number !== openNumber && onOpen(i.number))}
-              drag={{ ...dnd.card(i, g.id), help: helpId }}
-              onOpen={() => onOpen(i.number)}
+              drag={dnd.card(i, g.id)}
+              help={helpId}
+              onOpen={onOpen}
               fields={fields}
             />
           </li>
@@ -1708,29 +1720,33 @@ function IssueRows({
 
 /**
  * A task in the list, from the card's parts: wide, a table's row (its number, its title on one line, each fact in its
- * column, who has it); narrow, stacked as a card, the number among the facts.
+ * column, who has it); narrow, stacked as a card, the number among the facts. Memoized as the card is (`IssueCard`).
  */
-function IssueRow({
+const IssueRow = memo(function IssueRow({
   issue: i,
   selected,
   picked,
-  menu,
   drag,
-  onOpen,
+  help,
+  onOpen: openNumber,
   fields,
 }: {
   issue: Issue;
   selected: boolean;
   picked: boolean;
-  menu: ReturnType<ReturnType<typeof useIssueMenu>>;
-  drag: CardDrag;
-  onOpen: () => void;
+  drag: CardHandlers;
+  /** The id of the line that says how to move it. */
+  help: string;
+  /** Opens a task by its number. */
+  onOpen: (n: number) => void;
   fields: IssuesView["fields"];
 }) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const color = useAssigneeColor();
   const { state, label, who, describedBy } = useTaskCard(i);
+  const onOpen = () => openNumber(i.number);
+  const menu = useIssueMenu()(i, () => !selected && onOpen());
   return (
     <Link
       to="/org/$orgId/issues/$number"
@@ -1738,7 +1754,7 @@ function IssueRow({
       className={cx("issue-list__row", selected && "is-on", picked && "is-picked")}
       aria-label={label}
       aria-roledescription={t("issues.drag.role")}
-      aria-describedby={describedBy(drag.help)}
+      aria-describedby={describedBy(help)}
       draggable={drag.draggable}
       onDragStart={drag.onDragStart}
       onPointerDown={drag.onPointerDown}
@@ -1765,4 +1781,4 @@ function IssueRow({
       {who}
     </Link>
   );
-}
+});
