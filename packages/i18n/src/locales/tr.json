@@ -16515,6 +16515,7 @@
       "soleOwner": "Başka üyeleri olan bir çalışma alanının tek sahibi sizsiniz. Önce başka birini sahip yapın veya çalışma alanını silin.",
       "soleOwnerOutside": "Diğer kişileri harici çalışanlar olan bir çalışma alanının tek sahibi sizsiniz ve harici çalışanlar sahip olamaz. Önce bir üye davet edip onu sahip yapın veya çalışma alanını silin.",
       "testFirst": "Açmadan önce bağlantıyı bu ayarlarla test edin.",
+      "storageDown": "Dosya deposu yanıt vermedi. Birazdan tekrar deneyin.",
       "voiceLength": "Kayıt çok uzun veya çok kısa.",
       "sendAgain": "Dosya tam olarak ulaşmadı. Yeniden gönderin.",
       "serverKey": "Bu anahtar sunucunun ayarlarında tanımlı.",

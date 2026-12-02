@@ -229,6 +229,14 @@ describe("a voice note with typed text and files", () => {
     expect(plain).toEqual({ durationMs: "1200", peaks: "[0.5]", clientId: "k1", language: "pt" });
   });
 
+  test("in a live file's conversation the upload and the bubble carry what was selected in the file", () => {
+    const liveRef = { artifactId: "f1", kind: "spreadsheet", title: "Plano", selection: { label: "C3 em Custos" } };
+    const fields = Object.fromEntries(voiceFields({ ...item, liveRef }));
+    // Only what the server checks: it writes the file's kind and title itself.
+    expect(JSON.parse(fields.liveRef ?? "")).toEqual({ artifactId: "f1", selection: { label: "C3 em Custos" } });
+    expect(localVoiceMessage({ ...item, liveRef }).meta.liveRef).toEqual(liveRef);
+  });
+
   test("a take the server refuses gives its typed text and files back to the composer it was sent from, and nowhere else", () => {
     const here = { channelId: "ch", threadId: null };
     expect(takeBack({ ...item, text: typed }, here)).toEqual({ text: typed, artifacts: [] });

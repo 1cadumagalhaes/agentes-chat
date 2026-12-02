@@ -499,6 +499,10 @@ export interface ApiClient {
         text?: string | null;
         /** Files (artifact ids) sent with the take. */
         attachments?: string[];
+        /** What it is about in the file beside the chat (ADR 0199): the message's `meta.liveRef`, as for text. */
+        liveRef?: { artifactId: string; selection?: unknown };
+        /** Sent from the thread panel ("Responder"): the server marks the thread opened by the reply, as for text. */
+        openThread?: boolean;
       },
     ): Promise<{ clipId: string }>;
   };

@@ -17183,6 +17183,7 @@
       "soleOwner": "Sei l'unico proprietario di uno spazio di lavoro con altri membri. Prima nomina un altro proprietario o elimina lo spazio di lavoro.",
       "soleOwnerOutside": "Sei l'unico proprietario di uno spazio di lavoro in cui le altre persone sono collaboratori esterni, che non possono essere proprietari. Prima invita un membro e rendilo proprietario, o elimina lo spazio di lavoro.",
       "testFirst": "Prova la connessione con queste impostazioni prima di attivarla.",
+      "storageDown": "L'archivio dei file non ha risposto. Riprova tra un attimo.",
       "voiceLength": "La registrazione è troppo lunga o troppo corta.",
       "sendAgain": "Il file non è arrivato intero. Invialo di nuovo.",
       "serverKey": "Questa chiave è nelle impostazioni del server.",

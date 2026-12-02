@@ -1,4 +1,4 @@
-import { type ArtifactRef, keys, type Message } from "@agenteschat/client";
+import { type ArtifactRef, keys, type LiveRef, type Message } from "@agenteschat/client";
 import { upsertMessage } from "@agenteschat/client/lib/timeline";
 import type { QueryClient } from "@tanstack/react-query";
 import { Directory, File, Paths } from "expo-file-system";
@@ -28,6 +28,8 @@ export interface VoiceSend {
   text?: string;
   /** Files sent with it, already uploaded. */
   artifacts?: ArtifactRef[];
+  /** In a live file's conversation (ADR 0199): what was selected in the file, the message's `meta.liveRef`. */
+  liveRef?: LiveRef;
   createdAt: string;
   /** The server it was recorded on: it goes there, with that server's session, whichever is open (ADR 0154). */
   server?: string;

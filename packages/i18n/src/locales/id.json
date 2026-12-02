@@ -16026,6 +16026,7 @@
       "soleOwner": "Kamu satu-satunya pemilik ruang kerja yang punya anggota lain. Jadikan orang lain pemilik, atau hapus ruang kerjanya, lebih dulu.",
       "soleOwnerOutside": "Kamu satu-satunya pemilik ruang kerja yang orang lainnya kolaborator eksternal, dan mereka tidak bisa menjadi pemilik. Undang anggota lalu jadikan pemilik, atau hapus ruang kerjanya, lebih dulu.",
       "testFirst": "Uji koneksi dengan pengaturan ini sebelum menyalakannya.",
+      "storageDown": "Penyimpanan file tidak merespons. Coba lagi sebentar lagi.",
       "voiceLength": "Rekamannya terlalu panjang atau terlalu pendek.",
       "sendAgain": "File tidak sampai utuh. Kirim lagi.",
       "serverKey": "Kunci ini ada di pengaturan server.",

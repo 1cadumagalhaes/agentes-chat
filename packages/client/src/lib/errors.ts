@@ -707,6 +707,8 @@ const KNOWN = {
   "schedule.never": "errors.said.neverHappens",
   sole_owner: "errors.said.soleOwner",
   "storage.test_first": "errors.said.testFirst",
+  // The server's file storage didn't answer (a recording, an upload): it passes.
+  "storage.unavailable": "errors.said.storageDown",
   "voice.bad_duration": "errors.said.voiceLength",
   "voice.too_large": "errors.said.voiceLength",
   "upload.expired": "errors.said.sendAgain",
@@ -918,6 +920,14 @@ export const sendNeedsEdit = (failure: SendFailure | undefined) => failure?.code
  * bug, fails it.
  */
 export const sendWaits = (error: unknown) => error instanceof TypeError || serverUnreachable(error);
+
+/**
+ * A recording the server failed to take on its side (a 5xx, a timeout, too many at once): worth sending again by itself
+ * in a moment. A limit or a refusal (`voice_limit`, `voice.plan`, a 4xx) isn't. The phone's upload reads statuses the
+ * same way (`uploadVerdict` in apps/mobile/src/features/voice/logic.ts).
+ */
+export const voiceSendRetries = (error: unknown) =>
+  error instanceof ApiError && (error.status === 408 || error.status >= 500 || error.code === "rate_limited");
 
 /**
  * `promise`, or a `NetworkError` once `ms` pass with no answer: a request a dead connection holds (after a sleep, a

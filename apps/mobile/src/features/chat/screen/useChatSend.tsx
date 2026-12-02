@@ -478,7 +478,10 @@ export function useChatSend({
       artifacts = uploaded;
     }
     if (found) guardKey(typed, found, () => sendFromField(typed, "join", true));
-    return { text, artifacts };
+    // What was selected in the file goes with the take, as with text, and the quote over the field goes.
+    const liveRef = about ?? undefined;
+    if (about) dropTalkAbout(channelId);
+    return { text, artifacts, ...(liveRef ? { liveRef } : {}) };
   };
   const onRecording = useCallback(() => sendTyping(threadId, undefined, "voice"), [sendTyping, threadId]);
   // "recording audio…" goes on for the others while my recording uploads here; the server keeps it from then until the

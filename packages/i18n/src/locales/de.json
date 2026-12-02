@@ -16595,6 +16595,7 @@
       "soleOwner": "Du bist die einzige Person mit Inhaberrechten in einem Workspace mit weiteren Mitgliedern. Mach zuerst jemand anderen zum Inhaber oder lösch den Workspace.",
       "soleOwnerOutside": "Du bist die einzige Person mit Inhaberrechten in einem Workspace, in dem alle anderen externe Personen sind, die nicht Inhaber sein können. Lad zuerst ein Mitglied ein und mach es zum Inhaber oder lösch den Workspace.",
       "testFirst": "Teste die Verbindung mit diesen Einstellungen, bevor du sie einschaltest.",
+      "storageDown": "Der Dateispeicher hat nicht geantwortet. Versuch es gleich noch einmal.",
       "voiceLength": "Die Aufnahme ist zu lang oder zu kurz.",
       "sendAgain": "Die Datei kam nicht vollständig an. Schick sie noch einmal.",
       "serverKey": "Dieser Schlüssel steht in den Einstellungen des Servers.",

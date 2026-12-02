@@ -1,4 +1,4 @@
-import { type ArtifactRef, newClientId } from "@agenteschat/client";
+import { type ArtifactRef, type LiveRef, newClientId } from "@agenteschat/client";
 import { can } from "@agenteschat/client/lib/permissions";
 import { playSound } from "@agenteschat/client/lib/sounds";
 import { VOICE_MAX_MS, VOICE_MIN_MS } from "@agenteschat/client/lib/voice";
@@ -94,7 +94,7 @@ export interface VoiceTarget {
    * Right before a take goes: what goes with it, the text typed beside it and the files waiting above the field, once
    * they are uploaded. Null when they can't go now: the take stays, paused, and nothing is sent.
    */
-  prepare?: (text: string) => Promise<{ text: string; artifacts: ArtifactRef[] } | null>;
+  prepare?: (text: string) => Promise<{ text: string; artifacts: ArtifactRef[]; liveRef?: LiveRef } | null>;
   /** While it records, held or hands free, never paused: the others see "gravando áudio…" (call it throttled). */
   onRecording?: () => void;
   /** The server refused a take sent from this conversation: the text typed beside it and its files, for the composer. */
@@ -340,7 +340,9 @@ export function useVoiceTake(target: VoiceTarget) {
         void reset();
         return false;
       }
-      const extra = await (prepare ? prepare(typed) : Promise.resolve({ text: typed, artifacts: [] }));
+      const extra: Awaited<ReturnType<NonNullable<VoiceTarget["prepare"]>>> = await (prepare
+        ? prepare(typed)
+        : Promise.resolve({ text: typed, artifacts: [] }));
       if (!extra) {
         await held();
         return false;
@@ -366,6 +368,7 @@ export function useVoiceTake(target: VoiceTarget) {
             // A take that could not be joined goes in pieces: what goes with it, with the first.
             ...(file === files[0] && extra.text ? { text: extra.text } : {}),
             ...(file === files[0] && extra.artifacts.length > 0 ? { artifacts: extra.artifacts } : {}),
+            ...(file === files[0] && extra.liveRef ? { liveRef: extra.liveRef } : {}),
           },
           refused,
         );
