@@ -70,9 +70,13 @@ above: our tools only, no checkout, none of the owner's MCP servers.
 - Grants and the switch are read from the database on every turn, never from a cache, so a switch turned off holds
   from the next turn.
 - Migration 0377 gives `sandbox:run` to every existing computer-brain agent that lacked it (not the right hand, whose
-  tools are fixed), so no agent loses its shell the day this ships. The lock applies to agents people switch off from
-  then on. A model agent that falls back to a plan on a computer is not covered: its grants decide nothing about the
-  CLI yet.
+  tools are fixed), so Run code takes no agent's shell the day this ships; the lock applies to agents people switch off
+  from then on. The migration covers Run code only: the Commands switch lives on the device, so an agent on a computer
+  whose Commands switch is already off locks from the deploy (no shell, checkout, browser or secrets env), and on a
+  runner older than `LOCKED_BRAIN_PROTOCOL` its turns end asking for an update.
+- The Commands switch applies to every turn that thinks on that computer, a model agent's mission turn (Claude Code
+  on the mission's computer) included. Run code stays a computer-brain agent's: a model agent's grants decide nothing
+  about the CLI yet.
 - The "Run code" row says it for a computer-brain agent, on the web and on the phone: off, it thinks on its computer
   but acts only through agentes.chat tools, with no shell or files.
 - No runner change: every runner that locks (`LOCKED_BRAIN_PROTOCOL`) takes it. An older one ends the turn with a way

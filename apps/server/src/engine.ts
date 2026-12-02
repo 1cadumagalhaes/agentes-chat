@@ -756,6 +756,7 @@ export function buildEngine(o: EngineOptions) {
     (await locksTurn(db, await getAgentCached(db, turn.orgId, turn.agentId), {
       ...turn,
       machineId: turn.session?.machineId,
+      computer: true,
     }))
       ? RIGHT_HAND_TURN
       : ((await missionTurnPermissions(db, turn)) ?? {

@@ -165,8 +165,9 @@ const monthShare = (now: Date) => {
  * Queues one check for each open workspace that has the right hand, "Cuidar da equipe" on and something the check
  * would act on: an open row of its own (to close once fixed), a problem as `problemsOf` reads it, a routine it may
  * resume, an ask to remind of today. A workspace with something new (`NEW_FOR_MS`) gets one check per 10-minute
- * window. One where everything only stands as it was, one an hour. With the switch off or the right hand gone, one
- * last check while a row of its own is open, to close it. Returns how many it queued.
+ * window. One where everything only stands as it was, one an hour. With the switch off or the right hand gone, a check
+ * every 10 minutes while a row of its own stays open (to close it), and for a computer's own CLI sign-in that ended,
+ * which is told whatever the switch says. Returns how many it queued.
  */
 export async function enqueueTeamWatches(db: Database, now: Date = new Date()): Promise<number> {
   const at = sql`${now.toISOString()}::timestamptz`;

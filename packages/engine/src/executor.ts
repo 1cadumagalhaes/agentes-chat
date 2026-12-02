@@ -3876,7 +3876,13 @@ async function executeRunInner(
       const names = new Set([...granted, ...tools].map((x) => x.name));
       const own =
         // A locked turn (`locksTurn`): a nudge toward shell or files would get it killed.
-        plan.kind === "model" || (await locksTurn(db, agent, { orgId: run.orgId, runId: run.id }))
+        plan.kind === "model" ||
+        (await locksTurn(db, agent, {
+          orgId: run.orgId,
+          runId: run.id,
+          machineId: plan.session?.machineId,
+          computer: true,
+        }))
           ? []
           : // The web is ours on every brain (`web_search`, `web_fetch`, in `turnMeans`).
             ["your computer's own tools: shell and files"];

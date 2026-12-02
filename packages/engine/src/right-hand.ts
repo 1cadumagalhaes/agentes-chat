@@ -367,14 +367,16 @@ export const RIGHT_HAND_TURN = { mode: "chat" } as const;
  * app's message started (ADR 0252), where the CLI's own shell and files would read the computer, unasked, for someone
  * outside; and a computer-brain agent's whose "Run code" (`sandbox:run`) is off, or on a computer whose Commands switch
  * is off (ADR 0252 addendum), so either switch means no shell for every brain. Grants are read fresh, never cached.
+ * `turn.computer` marks a turn known to think on a computer: a model agent's mission turn runs Claude Code there, so the
+ * Commands switch applies to it too, while Run code stays a computer-brain agent's (the agents migration 0377 covers).
  */
 export async function locksTurn(
   db: Executor,
   agent: { id: string; builtin?: string | null; brain?: string | null; machineId?: string | null } | null | undefined,
-  turn: { orgId: string; runId: string; machineId?: string | null },
+  turn: { orgId: string; runId: string; machineId?: string | null; computer?: boolean },
 ): Promise<boolean> {
   if (isRightHand(agent) || fromApp(await runAuthorityById(db, turn.orgId, turn.runId))) return true;
-  if (!agent || !isComputerBrain(agent.brain)) return false;
+  if (!agent || !(turn.computer ?? isComputerBrain(agent.brain))) return false;
   const machineId = turn.machineId ?? agent.machineId;
   const [[grant], [machine]] = await Promise.all([
     db
@@ -396,7 +398,7 @@ export async function locksTurn(
           .where(and(eq(schema.machines.orgId, turn.orgId), eq(schema.machines.id, machineId)))
       : [],
   ]);
-  return !grant || machine?.access?.tools.commands === false;
+  return (isComputerBrain(agent.brain) && !grant) || machine?.access?.tools.commands === false;
 }
 
 type ThinkingAgent = Pick<Agent, "orgId" | "brainAccountId" | "machineId"> &

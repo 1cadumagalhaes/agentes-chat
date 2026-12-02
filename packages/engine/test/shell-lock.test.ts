@@ -98,6 +98,16 @@ describe("a computer turn's shell lock (ADR 0252 addendum)", () => {
     await grantRunCode();
     expect(await locksTurn(f.db, { ...f.agent, builtin: RIGHT_HAND }, { orgId: f.org.id, runId })).toBe(true);
   });
+
+  test("a model agent's computer turn (a mission's Claude Code) locks when that computer's Commands switch is off", async () => {
+    f = await setup();
+    const on = await computer(true);
+    const off = await computer(false);
+    const turn = { orgId: f.org.id, runId, computer: true };
+    // No Run code grant: that half stays a computer-brain agent's, so nothing it had before is taken away.
+    expect(await locksTurn(f.db, f.agent, { ...turn, machineId: on.id })).toBe(false);
+    expect(await locksTurn(f.db, f.agent, { ...turn, machineId: off.id })).toBe(true);
+  });
 });
 
 describe("migration 0377: existing computer-brain agents keep their shell", () => {

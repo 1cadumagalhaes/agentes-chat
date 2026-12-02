@@ -58,6 +58,7 @@ import {
 import { usageLimitLine } from "@agenteschat/client/lib/person-usage";
 import { routineNotificationWords } from "@agenteschat/client/lib/routine-view";
 import { secretNoticeLine } from "@agenteschat/client/lib/secret-requests";
+import { teamWatchLine } from "@agenteschat/client/lib/team-watch";
 import {
   Button,
   cx,
@@ -697,7 +698,9 @@ function InboxRow({
         ? asked.total > 1
           ? t("notifications.wait.joinRequestNames", { names: namesText(t, asked.names, 2, asked.total) })
           : t("notifications.wait.joinRequest", { count: 1, name: asked.names[0] })
-        : ((n.kind === "invitation_accepted" ? joinerOf(t, dir, n) : undefined) ?? name);
+        : ((n.kind === "invitation_accepted" ? joinerOf(t, dir, n) : undefined) ??
+          // A computer's own sign-in row has no one behind it: its headline is the name.
+          (name || (teamWatchLine(t, n) ?? "")));
   const words = itemWords(t, n, dir, channelName, i18n.language);
   const sub = n.waiting
     ? [words.where, waitingWords(t, n, dir)].filter(Boolean).join(" · ")
