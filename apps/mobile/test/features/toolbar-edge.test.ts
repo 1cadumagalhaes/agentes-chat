@@ -37,7 +37,7 @@ describe("the system's soft edge under the iPhone's bottom toolbar (iOS 26)", ()
 
   test("a screen given toolbar items sets its list as the scroll view under the toolbar, where the system draws the edge", () => {
     // The toolbar's items go on the screen's view controller (expo-router's `Stack.Toolbar` host): once they are set,
-    // the screen names the scroll view for the bottom edge, which UIKit finds none for in a tab's nested stack.
+    // the screen names the scroll view for the bottom edge instead of leaving it to UIKit's own search.
     expect(added).toMatch(
       /- \(void\)setToolbarItems:\(nullable NSArray<__kindof UIBarButtonItem \*> \*\)toolbarItems animated:\(BOOL\)animated\n\{\n {2}\[super setToolbarItems:toolbarItems animated:animated\];\n {2}\[self updateToolbarContentScrollView\];\n\}/,
     );
@@ -57,7 +57,7 @@ describe("the system's soft edge under the iPhone's bottom toolbar (iOS 26)", ()
     expect(added).toContain("_setsToolbarContentScrollView = NO;");
   });
 
-  test("it is set again once the screen has appeared: a scroll view set during a transition is not read", () => {
+  test("it is set again once the screen has appeared, a precaution as the toolbar's items can land mid-transition", () => {
     const hunks = screen.split("\n@@ ");
     const appear = hunks.find((hunk) => hunk.split("\n")[0]?.includes("- (void)viewDidAppear:(BOOL)animated"));
     expect(appear).toBeDefined();
@@ -68,6 +68,28 @@ describe("the system's soft edge under the iPhone's bottom toolbar (iOS 26)", ()
     expect(added).toContain("if (@available(iOS 26.0, *)) {");
     expect(added.match(/^#if !TARGET_OS_TV && !TARGET_OS_VISION$/gm)).toHaveLength(2);
     expect(added.match(/^#endif \/\/ !TARGET_OS_TV && !TARGET_OS_VISION$/gm)).toHaveLength(2);
+  });
+
+  test("its hunks count their lines and start where the ones before leave off, so the patch applies", () => {
+    // This part of the patch is edited by hand, and a hunk whose counts are off makes the whole patch corrupt.
+    const hunks = screen.split("\n@@ ").slice(1);
+    expect(hunks.length).toBeGreaterThan(0);
+    let shift = 0;
+    for (const hunk of hunks) {
+      const [header = "", ...body] = hunk.split("\n");
+      const counts = /^-(\d+),(\d+) \+(\d+),(\d+) @@/.exec(header);
+      expect(counts).not.toBeNull();
+      const from = Number(counts?.[1]);
+      const before = Number(counts?.[2]);
+      const to = Number(counts?.[3]);
+      const after = Number(counts?.[4]);
+      expect({
+        before: body.filter((line) => line.startsWith(" ") || line.startsWith("-")).length,
+        after: body.filter((line) => line.startsWith(" ") || line.startsWith("+")).length,
+      }).toEqual({ before, after });
+      expect(to).toBe(from + shift);
+      shift += after - before;
+    }
   });
 
   test("the list is each docked root's first view, so the chain reaches it; the toolbar and the foot come after it", () => {

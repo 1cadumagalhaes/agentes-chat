@@ -213,7 +213,7 @@ index 8e64c48..986885e 100644
  
  #ifdef ANDROID
 diff --git a/ios/RNSScreen.mm b/ios/RNSScreen.mm
-index 049fd22..27ab2ff 100644
+index 049fd22..3f2a1a1 100644
 --- a/ios/RNSScreen.mm
 +++ b/ios/RNSScreen.mm
 @@ -1465,6 +1465,8 @@ @implementation RNSScreen {
@@ -230,7 +230,7 @@ index 049fd22..27ab2ff 100644
    _isSwiping = NO;
    _shouldNotify = YES;
 +#if !TARGET_OS_TV && !TARGET_OS_VISION
-+  // agentes: set again once the screen is in place, as UIKit doesn't read a scroll view set during a transition.
++  // agentes: set again once the screen is in place, as a precaution: the toolbar's items can land mid-transition.
 +  [self updateToolbarContentScrollView];
 +#endif // !TARGET_OS_TV && !TARGET_OS_VISION
  }
@@ -243,13 +243,13 @@ index 049fd22..27ab2ff 100644
 +#if !TARGET_OS_TV && !TARGET_OS_VISION
 +#pragma mark - Bottom toolbar
 +
-+// agentes: a screen with items in its navigation controller's bottom toolbar (expo-router's `Stack.Toolbar`) sets the
-+// scroll view under that toolbar itself. On iOS 26+ the system draws its soft scroll edge effect under a bar only on
-+// the scroll view set or found for that bar's edge, and for the bottom edge it finds none in a React Native screen in a
-+// tab's nested stack (the tab bar's minimize on scroll misses it the same way, react-native-screens#4145): the rows
-+// passed sharp under the toolbar's glass while the navigation bar's edge, found from the screen itself, was there.
-+// The scroll view is the one at the end of the screen's first-subview chain, the one the top edge finds. Without
-+// toolbar items the screen leaves the choice to UIKit again, so every screen without a toolbar stays as it was.
++// agentes: a screen with items in its navigation controller's bottom toolbar (expo-router's `Stack.Toolbar`) names the
++// scroll view under that toolbar itself. On iOS 26+ the system draws its soft scroll edge effect under a bar on the
++// scroll view set or found for that bar's edge. Left to UIKit's own search, a tab root's rows passed sharp under the
++// toolbar's glass while the navigation bar's edge showed over the same list; the cause inside UIKit was not traced.
++// The scroll view named is the one at the end of the screen's first-subview chain, the one the top edge finds.
++// expo-router sets the items asynchronously, so it is named when they come and again once the screen has appeared.
++// Without toolbar items the screen leaves the choice to UIKit again, so every screen without a toolbar stays as it was.
 +- (void)setToolbarItems:(nullable NSArray<__kindof UIBarButtonItem *> *)toolbarItems animated:(BOOL)animated
 +{
 +  [super setToolbarItems:toolbarItems animated:animated];
