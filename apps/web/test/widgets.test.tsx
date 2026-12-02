@@ -181,6 +181,24 @@ describe("My Home as a mural (ADR 0135)", () => {
     }
   });
 
+  test("a card that gets smaller inside (a first build's wave giving way to its number) goes back down a step", async () => {
+    await open(`/org/${ORG_ID}/home`);
+    const card = widget("Vendas hoje") as HTMLElement;
+    let height = 400;
+    card.getBoundingClientRect = () =>
+      ({ x: 0, y: 0, top: 0, left: 0, width: 300, height, right: 300, bottom: height, toJSON: () => ({}) }) as DOMRect;
+    const body = card.querySelector(".wg__body") as HTMLElement;
+    const extra = document.createElement("i");
+    await act(async () => body.appendChild(extra));
+    await settle(3);
+    expect(card.style.minHeight).toBe(`${mosaicRows(400) - 12}px`);
+    // Its min-height holds the card itself at that step: what changes inside is what the mosaic hears.
+    height = 240;
+    await act(async () => extra.remove());
+    await settle(3);
+    expect(card.style.minHeight).toBe(`${mosaicRows(240) - 12}px`);
+  });
+
   test("a widget being updated: its foot says what its agent is doing; under the pointer it peeks", async () => {
     const s = setup();
     Object.assign(s.sales, {

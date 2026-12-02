@@ -412,8 +412,13 @@ function useMosaic(root: RefObject<HTMLDivElement | null>, count: number) {
       frame = requestAnimationFrame(lay);
     });
     const seen = new WeakSet<Element>();
+    // A card is held at its step's height (its `min-height`, and its body stretches into it), so the card itself never
+    // gets smaller when what it holds does (a first build's wave giving way to its number): what's inside it is
+    // watched, and so is every node coming or going in it.
     const follow = () => {
-      for (const el of grid.querySelectorAll(":scope > .wb-cell > *, :scope > .wb-spot")) {
+      for (const el of grid.querySelectorAll(
+        ":scope > .wb-cell > *, :scope > .wb-spot, :scope > .wb-cell > * > *, :scope > .wb-cell > * > .wg__body > *",
+      )) {
         if (seen.has(el)) continue;
         seen.add(el);
         watch.observe(el);
@@ -422,10 +427,13 @@ function useMosaic(root: RefObject<HTMLDivElement | null>, count: number) {
     follow();
     watch.observe(grid);
     const changes = new MutationObserver(() => {
-      follow();
-      lay();
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        follow();
+        lay();
+      });
     });
-    changes.observe(grid, { childList: true });
+    changes.observe(grid, { childList: true, subtree: true });
     return () => {
       cancelAnimationFrame(frame);
       watch.disconnect();

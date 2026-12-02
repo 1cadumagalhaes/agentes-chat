@@ -70,7 +70,12 @@ export function useWidgetCardParts(
     name,
     color,
     status,
-    agent: { face: <AgentAvatar agentId={widget.agentId} name={name} size="sm" />, name, appearance: lookOf(agent) },
+    agent: {
+      face: <AgentAvatar agentId={widget.agentId} name={name} size="sm" />,
+      peek: <AgentAvatar agentId={widget.agentId} name={name} size="sm" framed={false} />,
+      name,
+      appearance: lookOf(agent),
+    },
     when: widget.refreshedAt ? relativeTime(t, i18n.language, widget.refreshedAt, new Date(now)) : undefined,
     step: widgetStepActivity(t, widget.step) ?? undefined,
     working: { building: t("widgets.doing.building"), updating: t("widgets.doing.updating") },

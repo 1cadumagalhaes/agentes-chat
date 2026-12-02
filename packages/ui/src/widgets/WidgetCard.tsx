@@ -49,7 +49,8 @@ export type WidgetCardProps = {
    * Who looks after it: its face for the foot (an `AgentAvatar` 24 high), its name before what it says, and its look
    * (the working orbit's colours).
    */
-  agent: { face: ReactNode; name: string; appearance?: AgentAppearance | undefined };
+  /** `peek`: the agent alone, with no tile, as it peeks over the card's top edge (the foot keeps `face`). */
+  agent: { face: ReactNode; peek?: ReactNode; name: string; appearance?: AgentAppearance | undefined };
   /** When its data was read ("54 min ago"), in the head's corner; the head's buttons take its place under the pointer. */
   when?: string | undefined;
   /** While it builds or updates: what its agent is doing now ("reading GitHub"), after its name in the foot. */
@@ -87,8 +88,9 @@ const FLASH_MS = 1200;
  * block it shows, a number's trend edge to edge, and its agent's foot: one line 48 high with its face, its name and
  * what it says about the data (the whole sentence on hover). Building or updating, a light in the agent's tone runs
  * round the card's edge and the foot says what the agent is doing, its face in the working orbit; the last data stays
- * readable. New data flashes once in the agent's tone and a number counts up to it. Under the pointer the card lifts a
- * pixel and the agent peeks over its top edge. A failure greys the last data out and its foot says why.
+ * readable. New data flashes once in the agent's tone and a number counts up to it. Under the pointer the card stays
+ * put and its agent, on its own with no tile, peeks over the top edge. A failure greys the last data out and its foot
+ * says why.
  */
 export function WidgetCard({
   title,
@@ -155,7 +157,7 @@ export function WidgetCard({
     >
       {peek !== "none" && !organize && (
         <span className="wg__peek" aria-hidden="true">
-          <span>{agent.face}</span>
+          <span>{agent.peek ?? agent.face}</span>
         </span>
       )}
       <div className="wg__head">

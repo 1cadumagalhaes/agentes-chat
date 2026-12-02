@@ -244,7 +244,7 @@ people than asked.
     and the bars' ends close on one edge. Building or updating, a light in the agent's tone runs round the card's
     edge and the foot says what the agent is doing (`step`, else building/updating), its face in the working orbit; a
     first build shows the agent's dither wave, an update keeps the last data readable and only its trend breathes.
-    Under the pointer a card lifts a pixel and its agent peeks over the top edge. A board is a mosaic: each card as
+    Under the pointer the card stays put and its agent, on its own with no tile, peeks over the top edge. A board is a mosaic: each card as
     tall as what it holds up to a cap (then "See more"), heights in steps of 24 so cards that nearly match side by
     side share one foot line and a taller card is taller by a step at least. The newer kinds draw in the agent's
     tones: `stats` (each number with its move and trend), `rank` (fixed columns, so every bar starts and ends at the

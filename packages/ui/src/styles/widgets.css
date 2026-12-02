@@ -136,11 +136,6 @@ html:not([data-pointer]) .wb-pill > button:focus-visible {
 .wg:hover {
   box-shadow: inset 0 0 0 1px var(--line);
 }
-/* Under the pointer a board's card lifts a pixel (not in Organize, where the grip moves it): its cell is what the
-   pointer is on, so the lifted edge never slips from under it. */
-.wb-cell:hover > .wg:not([data-organize]) {
-  transform: translateY(-1px);
-}
 .wg__head {
   position: relative;
   display: flex;
