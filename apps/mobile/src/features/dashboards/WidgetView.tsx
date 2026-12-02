@@ -12,7 +12,7 @@ import type {
   WidgetStep,
   WidgetWait,
 } from "@agenteschat/client";
-import { widgetCardStatus, widgetStepWords } from "@agenteschat/client";
+import { widgetCardStatus, widgetStepActivity } from "@agenteschat/client";
 import type { ChartSpec } from "@agenteschat/client/lib/chart";
 import type { AgentColorName } from "@agenteschat/ui/agent/engine";
 import {
@@ -1237,10 +1237,6 @@ function NeedsAiFootWords({ agentId }: { agentId: string }) {
   return way && "connect" in way ? `${t("widgets.needsAi.short")} · ${t("noAi.action")}` : t("widgets.needsAi.short");
 }
 
-/** A step's words after the agent's name, in the sentence: "Ada reading the sales sheet". */
-const inSentence = (words: string, locale: string) =>
-  words ? words.charAt(0).toLocaleLowerCase(locale) + words.slice(1) : words;
-
 /**
  * The agent's foot, one height on every card (shorter on the strip), a hairline over it: its face, its name and what it
  * says about the widget on one line ("…" past it; whole on the widget's own screen, `whole`). While it builds or
@@ -1262,7 +1258,7 @@ function AgentFoot({
   whole: boolean;
   padX: number;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { colors: c } = useTheme();
   const look = useAgentLook(w.agentId);
   const words = useWidgetWords();
@@ -1298,10 +1294,9 @@ function AgentFoot({
     );
   }
   const working = status === "building" || status === "updating";
+  // The step already worded to follow the name ("Atlas reading GitHub"), as the web's foot says it.
   const doing = working
-    ? w.step
-      ? inSentence(widgetStepWords(t, w.step, i18n.language), i18n.language)
-      : t(status === "building" ? "widgets.doing.building" : "widgets.doing.updating")
+    ? (widgetStepActivity(t, w.step) ?? t(status === "building" ? "widgets.doing.building" : "widgets.doing.updating"))
     : "";
   const said = working ? doing : noteOf(w.spec);
   return (
