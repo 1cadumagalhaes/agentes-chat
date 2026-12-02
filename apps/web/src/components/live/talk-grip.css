@@ -9,7 +9,7 @@
 .lf-talk-grip {
   position: absolute;
   z-index: var(--z-raised);
-  top: var(--space-2);
+  top: var(--sheet-top);
   bottom: var(--space-2);
   right: calc(var(--lf-talk-w) + 6px);
   width: var(--space-3);

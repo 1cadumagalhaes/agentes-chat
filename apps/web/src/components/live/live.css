@@ -217,7 +217,7 @@
 .thread-panel.lf-talk {
   position: absolute;
   z-index: var(--z-raised);
-  top: var(--space-2);
+  top: var(--sheet-top);
   right: var(--space-2);
   bottom: var(--space-2);
   width: var(--lf-talk-w);

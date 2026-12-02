@@ -1855,9 +1855,9 @@ describe("the dialog's size (computer.css)", () => {
     // ⌘K stays in the sidebar, as on the web.
     expect(desktop).toContain("--titlebar-h: calc(48px / var(--app-zoom, 1))");
     expect(desktop).not.toContain(".titlebar__search");
-    expect(layout.split("\n.shell__work {")[1]?.split("}")[0]).toContain("padding: 8px 8px 8px 0");
+    expect(layout.split("\n.shell__work {")[1]?.split("}")[0]).toContain("padding: var(--sheet-top) 8px 8px 0");
     const wide = desktop.split("@media (min-width: 761px) {\n  html[data-desktop] .titlebar {")[1]?.split("\n}\n")[0];
-    expect(wide).toContain("html[data-desktop] .shell__work {\n    padding-top: 0;");
+    expect(wide).toContain("html[data-desktop] {\n    --sheet-top: 0px;");
   });
 
   test("a tablet keeps room for the Keyboard button: watching or in control, one screen size", async () => {

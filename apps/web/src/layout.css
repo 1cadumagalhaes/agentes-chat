@@ -196,6 +196,11 @@ p {
  * The work area beside the sidebar: an app-wide notice on top when there is one,
  * then the page, laid out as before (a row: the page's main column and anything beside it).
  */
+:root {
+  /* The sheet's top edge in the work area (0 under the desktop app's bar, desktop.css). Every panel beside the sheet or
+     floating over it (live.css `.lf-talk`, threads.css `.thread-panel`) starts on this line. */
+  --sheet-top: 8px;
+}
 .shell__work {
   position: relative;
   flex: 1 1 560px;
@@ -203,7 +208,7 @@ p {
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 8px 8px 8px 0;
+  padding: var(--sheet-top) 8px 8px 0;
   box-sizing: border-box;
   background: var(--side);
 }
