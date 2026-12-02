@@ -202,6 +202,7 @@ import type {
   MoveAgentsResult,
   MySuggestion,
   NewAgentSetup,
+  NotebookPage,
   NoticePrefs,
   NotificationCount,
   NotificationPage,
@@ -1387,6 +1388,13 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       revert: async (orgId, id) => {
         await request<unknown>(`${org(orgId)}/memories/${enc(id)}/revert`, { json: {} });
       },
+      notebook: (orgId, agentId) =>
+        request<{ shared: NotebookPage | null; mine: NotebookPage }>(`${org(orgId)}/agents/${enc(agentId)}/notebook`),
+      saveNotebook: (orgId, agentId, page, content) =>
+        request<NotebookPage>(`${org(orgId)}/agents/${enc(agentId)}/notebook`, {
+          method: "PUT",
+          json: { page, content },
+        }),
     },
     dms: {
       list: async (orgId) => (await request<{ dms: DirectMessage[] }>(`${org(orgId)}/dms`)).dms,

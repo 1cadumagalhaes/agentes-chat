@@ -6560,6 +6560,16 @@
       "playbook": "{{name}}の働き方",
       "playbookNote": "自分のために覚えている仕事のやり方です。チャットには表示されません。外部から得て二度と使わなかったものは、自動でアーカイブ済みに移ります。",
       "details": "技術的な詳細",
+      "notebook": {
+        "title": "ノート",
+        "hint": "{{name}}が続きから再開するために書き留めるメモ。{{name}}のすべての会話がこのページを読みます。",
+        "fromYourDm": "あなたのDMから、あなただけが見られます",
+        "empty": "まだ何も書かれていません。",
+        "byAgent": "{{name}}が記入 · {{date}}",
+        "byPerson": "{{name}}が編集 · {{date}}",
+        "fromOutside": "外部のコンテンツを読んだ後に記入",
+        "saved": "ノートを保存しました。"
+      },
       "learning": {
         "title": "学び方",
         "fromYou": "あなたとの会話から学ぶ",
@@ -19624,6 +19634,14 @@
     "remember": {
       "label": "覚える",
       "description": "学んだことを保存します。修正、好み、事実など。"
+    },
+    "notebook_read": {
+      "label": "ノートを読む",
+      "description": "今のノートを読みます。"
+    },
+    "notebook_write": {
+      "label": "ノートに書く",
+      "description": "ノートを最新に保ちます。取り組んでいることと次にやること。"
     },
     "save_how_to": {
       "label": "やり方を保存",

@@ -7386,6 +7386,19 @@ export const ptBR = {
       playbookNote:
         "Jeitos de trabalhar que guardou para si. Não aparecem na conversa. O que pegou de fora e não voltou a usar vai sozinho para Arquivadas.",
       details: "Detalhes técnicos",
+      /** The agent's notebook (ADR 0167, addendum of 2026-12-02): one Markdown page every conversation of it reads. */
+      notebook: {
+        title: "Caderno",
+        hint: "O que o {{name}} anota para continuar de onde parou. Toda conversa do {{name}} lê esta página.",
+        hint_female: "O que a {{name}} anota para continuar de onde parou. Toda conversa da {{name}} lê esta página.",
+        fromYourDm: "Da sua DM, só você vê",
+        empty: "Nada anotado ainda.",
+        byAgent: "Escrito pelo {{name}} · {{date}}",
+        byAgent_female: "Escrito pela {{name}} · {{date}}",
+        byPerson: "Editado por {{name}} · {{date}}",
+        fromOutside: "Escrito depois de ler conteúdo de fora",
+        saved: "Caderno salvo.",
+      },
       learning: {
         title: "Como aprende",
         fromYou: "Aprende com as suas conversas",
@@ -21081,6 +21094,14 @@ export const ptBR = {
     remember: {
       label: "Lembrar",
       description: "Guarda o que aprendeu: uma correção, uma preferência, um fato.",
+    },
+    notebook_read: {
+      label: "Ler o caderno",
+      description: "Lê o próprio caderno como está agora.",
+    },
+    notebook_write: {
+      label: "Escrever no caderno",
+      description: "Mantém o caderno em dia: no que está trabalhando e o que vem depois.",
     },
     save_how_to: {
       label: "Guardar como fazer",

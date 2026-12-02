@@ -206,6 +206,7 @@ import type {
   ModelTier,
   MoveAgentsInput,
   MySuggestion,
+  NotebookPage,
   NoticeCategory,
   NoticePrefs,
   NotificationCount,
@@ -5631,6 +5632,27 @@ export function useForgetRightHandLearned(orgId: string, agentId: string) {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: keys.memory(orgId, agentId) });
       void qc.invalidateQueries({ queryKey: keys.orgMemories(orgId) });
+    },
+  });
+}
+
+/** The agent's notebook in its Memória tab (ADR 0167, addendum of 2026-12-02). */
+export const useNotebook = (orgId: string, agentId: string) => {
+  const api = useApi();
+  return useQuery({ queryKey: keys.notebook(orgId, agentId), queryFn: () => api.memory.notebook(orgId, agentId) });
+};
+
+/** Saves a page of it; the page shows as saved at once. */
+export function useSaveNotebook(orgId: string, agentId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ page, content }: { page: "shared" | "mine"; content: string }) =>
+      api.memory.saveNotebook(orgId, agentId, page, content),
+    onSuccess: (saved, { page }) => {
+      qc.setQueryData<{ shared: NotebookPage | null; mine: NotebookPage }>(keys.notebook(orgId, agentId), (old) =>
+        old ? { ...old, [page]: saved } : old,
+      );
     },
   });
 }

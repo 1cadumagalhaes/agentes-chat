@@ -6878,6 +6878,16 @@
       "playbook_female": "Hoe {{name}} werkt",
       "playbookNote": "Werkwijzen die het voor zichzelf bewaart. Ze verschijnen niet in de chat. Wat het van buitenaf oppikte en nooit opnieuw gebruikte, gaat vanzelf naar Gearchiveerd.",
       "details": "Technische details",
+      "notebook": {
+        "title": "Notitieboek",
+        "hint": "Wat {{name}} noteert om verder te gaan waar het gebleven was. Elk gesprek van {{name}} leest deze pagina.",
+        "fromYourDm": "Uit je DM, alleen jij ziet het",
+        "empty": "Nog niets genoteerd.",
+        "byAgent": "Geschreven door {{name}} · {{date}}",
+        "byPerson": "Bewerkt door {{name}} · {{date}}",
+        "fromOutside": "Geschreven na het lezen van inhoud van buiten",
+        "saved": "Notitieboek opgeslagen."
+      },
       "learning": {
         "title": "Hoe het leert",
         "fromYou": "Leert van je gesprekken",
@@ -20387,6 +20397,14 @@
     "remember": {
       "label": "Onthouden",
       "description": "Bewaart wat de agent leerde: een correctie, een voorkeur, een feit."
+    },
+    "notebook_read": {
+      "label": "Notitieboek lezen",
+      "description": "Leest zijn notitieboek zoals het nu is."
+    },
+    "notebook_write": {
+      "label": "In notitieboek schrijven",
+      "description": "Houdt zijn notitieboek bij: waar het aan werkt en wat hierna komt."
     },
     "save_how_to": {
       "label": "Werkwijze opslaan",

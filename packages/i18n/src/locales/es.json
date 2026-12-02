@@ -7073,6 +7073,16 @@
       "playbook": "Cómo trabaja {{name}}",
       "playbookNote": "Formas de trabajar que guarda para sí. No aparecen en el chat. Lo que tomó de fuera y no volvió a usar pasa solo a Archivado.",
       "details": "Detalles técnicos",
+      "notebook": {
+        "title": "Cuaderno",
+        "hint": "Lo que {{name}} anota para seguir donde lo dejó. Cada conversación de {{name}} lee esta página.",
+        "fromYourDm": "De tu DM, solo tú lo ves",
+        "empty": "Nada anotado todavía.",
+        "byAgent": "Escrito por {{name}} · {{date}}",
+        "byPerson": "Editado por {{name}} · {{date}}",
+        "fromOutside": "Escrito después de leer contenido de fuera",
+        "saved": "Cuaderno guardado."
+      },
       "learning": {
         "title": "Cómo aprende",
         "fromYou": "Aprende de tus conversaciones",
@@ -20864,6 +20874,14 @@
     "remember": {
       "label": "Recordar",
       "description": "Guarda lo que aprendió: una corrección, una preferencia, un dato."
+    },
+    "notebook_read": {
+      "label": "Leer el cuaderno",
+      "description": "Lee su cuaderno tal como está ahora."
+    },
+    "notebook_write": {
+      "label": "Escribir en el cuaderno",
+      "description": "Mantiene su cuaderno al día: en qué trabaja y qué viene después."
     },
     "save_how_to": {
       "label": "Guardar cómo hacerlo",

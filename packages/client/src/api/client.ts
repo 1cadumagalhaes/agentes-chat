@@ -272,6 +272,7 @@ import type {
   MoveAgentsResult,
   MySuggestion,
   NewAgentSetup,
+  NotebookPage,
   NoticeCategory,
   NoticePrefs,
   NotificationCount,
@@ -1653,6 +1654,9 @@ export interface ApiClient {
     confirm(orgId: string, memoryId: string): Promise<Memory>;
     /** Undoes a change the agent made from the chat (`update.undo.path`). */
     revert(orgId: string, memoryId: string): Promise<void>;
+    /** The agent's notebook: `shared` null for who doesn't edit the agent, `mine` what it noted in the viewer's DM. */
+    notebook(orgId: string, agentId: string): Promise<{ shared: NotebookPage | null; mine: NotebookPage }>;
+    saveNotebook(orgId: string, agentId: string, page: "shared" | "mine", content: string): Promise<NotebookPage>;
   };
   proposals: {
     /** The newest 200, pending ones first; with `ids`, only those (a chat card's rows). */

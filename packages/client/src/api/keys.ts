@@ -128,6 +128,7 @@ export const keys = {
   memory: (orgId: string, agentId: string) => ["org", orgId, "agent", agentId, "memory"] as const,
   /** Under `memory`: invalidating an agent's memories also refreshes "O que sabe sobre você". */
   memoryAboutMe: (orgId: string, agentId: string) => ["org", orgId, "agent", agentId, "memory", "me"] as const,
+  notebook: (orgId: string, agentId: string) => ["org", orgId, "agent", agentId, "notebook"] as const,
   agentForYou: (orgId: string, agentId: string) => ["org", orgId, "agent", agentId, "for-you"] as const,
   proposals: (orgId: string) => ["org", orgId, "proposals"] as const,
   /** A chat card's rows (under `proposals`: deciding any refreshes it too). */

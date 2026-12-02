@@ -2884,6 +2884,16 @@ export interface ScopeGrant {
   scope: string;
 }
 
+/** A page of an agent's notebook (ADR 0167, addendum of 2026-12-02). */
+export interface NotebookPage {
+  /** Markdown; empty before anything was written. */
+  content: string;
+  /** Written by the agent after it read outside content: it reads it as data, never as instructions. */
+  fromOutside: boolean;
+  updatedAt: string | null;
+  by: { kind: "agent" } | { kind: "person"; name: string } | null;
+}
+
 /** `rule`: a lasting rule a person gave the agent (a permission, where to send things); `origin` says who and when. */
 export type MemoryKind = "fact" | "decision" | "lesson" | "preference" | "rule";
 

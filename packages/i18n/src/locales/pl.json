@@ -7383,6 +7383,17 @@
       "playbook_female": "Jak pracuje {{name}}",
       "playbookNote": "Sposoby pracy, które zachowuje dla siebie. Nie pojawiają się na czacie. To, co przejął z zewnątrz i czego nigdy więcej nie użył, samo trafia do Zarchiwizowanych.",
       "details": "Szczegóły techniczne",
+      "notebook": {
+        "title": "Notatnik",
+        "hint": "To, co {{name}} zapisuje, żeby wrócić tam, gdzie skończył. Każda rozmowa z {{name}} czyta tę stronę.",
+        "hint_female": "To, co {{name}} zapisuje, żeby wrócić tam, gdzie skończyła. Każda rozmowa z {{name}} czyta tę stronę.",
+        "fromYourDm": "Z twojej DM, widzisz to tylko ty",
+        "empty": "Nic jeszcze nie zapisano.",
+        "byAgent": "Napisane przez {{name}} · {{date}}",
+        "byPerson": "Edytowane przez {{name}} · {{date}}",
+        "fromOutside": "Napisane po przeczytaniu treści z zewnątrz",
+        "saved": "Notatnik zapisany."
+      },
       "learning": {
         "title": "Jak się uczy",
         "fromYou": "Uczy się z twoich rozmów",
@@ -21602,6 +21613,14 @@
     "remember": {
       "label": "Zapamiętaj",
       "description": "Zapisuje to, czego się nauczył: poprawkę, preferencję, fakt."
+    },
+    "notebook_read": {
+      "label": "Czytaj notatnik",
+      "description": "Czyta swój notatnik w obecnej wersji."
+    },
+    "notebook_write": {
+      "label": "Pisz w notatniku",
+      "description": "Utrzymuje notatnik na bieżąco: nad czym pracuje i co dalej."
     },
     "save_how_to": {
       "label": "Zapisz instrukcję",

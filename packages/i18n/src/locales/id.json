@@ -6582,6 +6582,16 @@
       "playbook": "Cara kerja {{name}}",
       "playbookNote": "Cara kerja yang disimpannya untuk dirinya sendiri. Tidak muncul di obrolan. Yang didapatnya dari luar dan tidak pernah dipakai lagi pindah sendiri ke Diarsipkan.",
       "details": "Detail teknis",
+      "notebook": {
+        "title": "Buku catatan",
+        "hint": "Yang dicatat {{name}} untuk melanjutkan dari terakhir kali. Setiap percakapan {{name}} membaca halaman ini.",
+        "fromYourDm": "Dari DM kamu, hanya kamu yang melihat",
+        "empty": "Belum ada catatan.",
+        "byAgent": "Ditulis oleh {{name}} · {{date}}",
+        "byPerson": "Diedit oleh {{name}} · {{date}}",
+        "fromOutside": "Ditulis setelah membaca konten dari luar",
+        "saved": "Buku catatan disimpan."
+      },
       "learning": {
         "title": "Cara belajarnya",
         "fromYou": "Belajar dari percakapanmu",
@@ -19684,6 +19694,14 @@
     "remember": {
       "label": "Ingat",
       "description": "Menyimpan yang dipelajarinya: koreksi, preferensi, atau fakta."
+    },
+    "notebook_read": {
+      "label": "Baca buku catatan",
+      "description": "Membaca buku catatannya seperti sekarang."
+    },
+    "notebook_write": {
+      "label": "Tulis buku catatan",
+      "description": "Menjaga buku catatannya tetap terbaru: apa yang sedang dikerjakan dan apa berikutnya."
     },
     "save_how_to": {
       "label": "Simpan cara melakukan",

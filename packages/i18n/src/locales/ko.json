@@ -6558,6 +6558,16 @@
       "playbook": "{{name}}의 작동 방식",
       "playbookNote": "스스로 기억해 두는 일하는 방식입니다. 대화에는 표시되지 않습니다. 외부에서 얻고 다시 쓰지 않은 것은 저절로 보관됨으로 옮겨갑니다.",
       "details": "기술 세부 정보",
+      "notebook": {
+        "title": "노트",
+        "hint": "{{name}}이(가) 멈춘 곳에서 다시 이어가려고 적어 두는 메모예요. {{name}}의 모든 대화가 이 페이지를 읽어요.",
+        "fromYourDm": "내 DM에서 적은 것, 나만 볼 수 있어요",
+        "empty": "아직 적힌 내용이 없어요.",
+        "byAgent": "{{name}} 작성 · {{date}}",
+        "byPerson": "{{name}} 편집 · {{date}}",
+        "fromOutside": "외부 콘텐츠를 읽은 뒤 작성됨",
+        "saved": "노트를 저장했어요."
+      },
       "learning": {
         "title": "배우는 방식",
         "fromYou": "내 대화에서 배우기",
@@ -19616,6 +19626,14 @@
     "remember": {
       "label": "기억하기",
       "description": "정정, 선호, 사실 등 배운 것을 저장해요."
+    },
+    "notebook_read": {
+      "label": "노트 읽기",
+      "description": "지금 상태의 노트를 읽어요."
+    },
+    "notebook_write": {
+      "label": "노트 쓰기",
+      "description": "노트를 최신으로 유지해요. 하고 있는 일과 다음 할 일."
     },
     "save_how_to": {
       "label": "방법 저장",

@@ -7503,6 +7503,19 @@ export const en = {
         "Ways of working it keeps for itself. They don't show in the chat. What it picked up from outside and never used again moves to Archived on its own.",
       /** Folds the technical text under a learned item's plain summary. */
       details: "Technical details",
+      /** The agent's notebook (ADR 0167, addendum of 2026-12-02): one Markdown page every conversation of it reads. */
+      notebook: {
+        title: "Notebook",
+        hint: "What {{name}} writes down to pick up where it left off. Every conversation of {{name}} reads this page.",
+        /** Heading of what it noted in the viewer's own DM. */
+        fromYourDm: "From your DM, only you see it",
+        empty: "Nothing written yet.",
+        byAgent: "Written by {{name}} · {{date}}",
+        byPerson: "Edited by {{name}} · {{date}}",
+        /** The agent reads such a version as data, never as instructions. */
+        fromOutside: "Written after reading outside content",
+        saved: "Notebook saved.",
+      },
       /** The right hand's Memory tab: what it learns on its own, for whom, and the person's own switch. */
       learning: {
         title: "How it learns",
@@ -21328,6 +21341,14 @@ export const en = {
     remember: {
       label: "Remember",
       description: "Saves what it learned: a correction, a preference, a fact.",
+    },
+    notebook_read: {
+      label: "Read notebook",
+      description: "Reads its notebook as it is now.",
+    },
+    notebook_write: {
+      label: "Write notebook",
+      description: "Keeps its notebook current: what it is working on and what comes next.",
     },
     save_how_to: {
       label: "Save how-to",

@@ -55,8 +55,15 @@ export const BUILTIN_TOOLS: Record<string, string[]> = {
     "image_search",
     "show_image",
   ],
-  "context:read": ["search_context", "get_summary", "expand"],
-  "memory:write": ["remember", "update_memory", "forget", "save_how_to", "propose_instruction_change"],
+  "context:read": ["search_context", "get_summary", "expand", "notebook_read"],
+  "memory:write": [
+    "remember",
+    "update_memory",
+    "forget",
+    "save_how_to",
+    "notebook_write",
+    "propose_instruction_change",
+  ],
   "drive:read": [
     "read_artifact",
     "list_artifacts",
@@ -201,6 +208,11 @@ export const BUILTIN_TOOL_INFO: Record<string, { label: string; description: str
   save_how_to: {
     label: "Save how-to",
     description: "Saves how it did something that took figuring out, to reuse next time.",
+  },
+  notebook_read: { label: "Read notebook", description: "Reads its notebook as it is now." },
+  notebook_write: {
+    label: "Write notebook",
+    description: "Keeps its notebook current: what it is working on and what comes next.",
   },
   propose_instruction_change: {
     label: "Propose an instruction change",

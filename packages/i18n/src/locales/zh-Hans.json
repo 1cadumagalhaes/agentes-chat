@@ -6592,6 +6592,16 @@
       "playbook_female": "{{name}} 的工作方式",
       "playbookNote": "它为自己保留的工作方法。不会出现在聊天中。从外部获得且再也没用过的会自动移到“已归档”。",
       "details": "技术细节",
+      "notebook": {
+        "title": "笔记本",
+        "hint": "{{name}} 记下的内容，方便从上次停下的地方继续。{{name}} 的每次对话都会读取这一页。",
+        "fromYourDm": "来自你的私信，只有你能看到",
+        "empty": "还没有记下任何内容。",
+        "byAgent": "由 {{name}} 写下 · {{date}}",
+        "byPerson": "由 {{name}} 编辑 · {{date}}",
+        "fromOutside": "读取外部内容后写下",
+        "saved": "笔记本已保存。"
+      },
       "learning": {
         "title": "它如何学习",
         "fromYou": "从你的对话中学习",
@@ -19700,6 +19710,14 @@
     "remember": {
       "label": "记住",
       "description": "保存学到的内容：一次纠正、一个偏好、一个事实。"
+    },
+    "notebook_read": {
+      "label": "读取笔记本",
+      "description": "读取笔记本的当前内容。"
+    },
+    "notebook_write": {
+      "label": "写入笔记本",
+      "description": "让笔记本保持最新：正在做什么，接下来做什么。"
     },
     "save_how_to": {
       "label": "保存操作方法",

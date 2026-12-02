@@ -7113,6 +7113,16 @@
       "playbook_female": "Comment {{name}} travaille",
       "playbookNote": "Des façons de travailler qu'il garde pour lui. Elles n'apparaissent pas dans la conversation. Ce qu'il a pris de l'extérieur et n'a plus jamais utilisé passe tout seul dans Archivés.",
       "details": "Détails techniques",
+      "notebook": {
+        "title": "Carnet",
+        "hint": "Ce que {{name}} note pour reprendre le fil. Chaque conversation de {{name}} lit cette page.",
+        "fromYourDm": "De ta DM, toi seul le vois",
+        "empty": "Rien de noté pour l'instant.",
+        "byAgent": "Écrit par {{name}} · {{date}}",
+        "byPerson": "Modifié par {{name}} · {{date}}",
+        "fromOutside": "Écrit après avoir lu un contenu extérieur",
+        "saved": "Carnet enregistré."
+      },
       "learning": {
         "title": "Comment il apprend",
         "fromYou": "Apprend de vos conversations",
@@ -20956,6 +20966,14 @@
     "remember": {
       "label": "Se souvenir",
       "description": "Enregistre ce qu'il a appris : une correction, une préférence, un fait."
+    },
+    "notebook_read": {
+      "label": "Lire le carnet",
+      "description": "Lit son carnet tel qu'il est maintenant."
+    },
+    "notebook_write": {
+      "label": "Écrire dans le carnet",
+      "description": "Tient son carnet à jour : ce sur quoi il travaille et la suite."
     },
     "save_how_to": {
       "label": "Enregistrer une méthode",

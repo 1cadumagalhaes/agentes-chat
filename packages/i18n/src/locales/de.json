@@ -6849,6 +6849,16 @@
       "playbook": "So arbeitet {{name}}",
       "playbookNote": "Arbeitsweisen, die es für sich behält. Sie erscheinen nicht im Chat. Was es von außen aufgenommen und nie wieder genutzt hat, landet von selbst unter Archiviert.",
       "details": "Technische Details",
+      "notebook": {
+        "title": "Notizbuch",
+        "hint": "Was {{name}} notiert, um dort weiterzumachen, wo es aufgehört hat. Jedes Gespräch von {{name}} liest diese Seite.",
+        "fromYourDm": "Aus deiner DM, nur du siehst es",
+        "empty": "Noch nichts notiert.",
+        "byAgent": "Geschrieben von {{name}} · {{date}}",
+        "byPerson": "Bearbeitet von {{name}} · {{date}}",
+        "fromOutside": "Geschrieben nach dem Lesen von Inhalten von außen",
+        "saved": "Notizbuch gespeichert."
+      },
       "learning": {
         "title": "So lernt es",
         "fromYou": "Lernt aus deinen Unterhaltungen",
@@ -20315,6 +20325,14 @@
     "remember": {
       "label": "Merken",
       "description": "Speichert, was er gelernt hat: eine Korrektur, eine Vorliebe, einen Fakt."
+    },
+    "notebook_read": {
+      "label": "Notizbuch lesen",
+      "description": "Liest sein Notizbuch, wie es gerade ist."
+    },
+    "notebook_write": {
+      "label": "Notizbuch schreiben",
+      "description": "Hält sein Notizbuch aktuell: woran es arbeitet und was als Nächstes kommt."
     },
     "save_how_to": {
       "label": "Anleitung speichern",

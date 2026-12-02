@@ -2647,6 +2647,13 @@
       "when": 1796214500866,
       "tag": "0382_agents_setup_used",
       "breakpoints": true
+    },
+    {
+      "idx": 380,
+      "version": "7",
+      "when": 1796230467112,
+      "tag": "0383_agent_notebook",
+      "breakpoints": true
     }
   ]
 }

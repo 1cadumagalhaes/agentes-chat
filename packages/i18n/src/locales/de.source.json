@@ -16867,6 +16867,30 @@
   "agentPage.memory.details": {
     "value": "Technical details"
   },
+  "agentPage.memory.notebook.title": {
+    "value": "Notebook"
+  },
+  "agentPage.memory.notebook.hint": {
+    "value": "What {{name}} writes down to pick up where it left off. Every conversation of {{name}} reads this page."
+  },
+  "agentPage.memory.notebook.fromYourDm": {
+    "value": "From your DM, only you see it"
+  },
+  "agentPage.memory.notebook.empty": {
+    "value": "Nothing written yet."
+  },
+  "agentPage.memory.notebook.byAgent": {
+    "value": "Written by {{name}} · {{date}}"
+  },
+  "agentPage.memory.notebook.byPerson": {
+    "value": "Edited by {{name}} · {{date}}"
+  },
+  "agentPage.memory.notebook.fromOutside": {
+    "value": "Written after reading outside content"
+  },
+  "agentPage.memory.notebook.saved": {
+    "value": "Notebook saved."
+  },
   "agentPage.memory.learning.title": {
     "value": "How it learns"
   },
@@ -50079,6 +50103,18 @@
   },
   "builtinTools.remember.description": {
     "value": "Saves what it learned: a correction, a preference, a fact."
+  },
+  "builtinTools.notebook_read.label": {
+    "value": "Read notebook"
+  },
+  "builtinTools.notebook_read.description": {
+    "value": "Reads its notebook as it is now."
+  },
+  "builtinTools.notebook_write.label": {
+    "value": "Write notebook"
+  },
+  "builtinTools.notebook_write.description": {
+    "value": "Keeps its notebook current: what it is working on and what comes next."
   },
   "builtinTools.save_how_to.label": {
     "value": "Save how-to"

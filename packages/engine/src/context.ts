@@ -62,6 +62,7 @@ import { relayedPersonMessage } from "./message-origin";
 import { postedBySql } from "./message-place";
 import { type Message, unreachedNote } from "./messages";
 import { missionBrief } from "./mission-brief";
+import { notebookPrompt } from "./notebook";
 import { handoffGuidance, noticeForOthers, noticeText } from "./notices";
 import { openRequestsBlock, openRequestsOf } from "./open-requests";
 import { parkedOnBlock } from "./parked-asks";
@@ -372,6 +373,8 @@ export function collapseRepeats(entries: { key: string; line: string }[], max: n
 }
 
 const QUIET_TOOLS = [
+  "notebook_read",
+  "notebook_write",
   "ask_user",
   "react",
   // The line before slow work (ADR 0207) is in its conversation already.
@@ -841,7 +844,7 @@ export async function buildRunContext(
   // Independent lookups go out together (the database may be remote); org,
   // channel and members come from the per-process cache when enabled.
   const scope = and(eq(messages.orgId, run.orgId), eq(messages.channelId, run.channelId), isNull(messages.deletedAt));
-  const [org, channel, triggerRows, threadInfo, mode, teamMemory] = await Promise.all([
+  const [org, channel, triggerRows, threadInfo, mode, teamMemory, notebook] = await Promise.all([
     getOrgCached(db, run.orgId),
     getChannelCached(db, run.orgId, run.channelId),
     options.trigger
@@ -858,6 +861,8 @@ export async function buildRunContext(
     workspaceMode(db, run.orgId),
     // What people asked every agent to keep (ADR 0167): with the org's context, in the cached prompt.
     teamMemoryForPrompt(db, run.orgId).catch(() => ""),
+    // Its notebook (ADR 0167, addendum of 2026-12-02): the shared page, and in a person's own DM theirs.
+    notebookPrompt(db, { orgId: run.orgId, agentId: agent.id, channelId: run.channelId }).catch(() => null),
   ]);
   const personal = mode === "personal";
   // A range from another channel counts only while everyone here can still see it (re-checked, cached).
@@ -1408,6 +1413,8 @@ export async function buildRunContext(
           .filter(Boolean)
           .join("\n\n"),
     },
+    // Changes as the agent writes it: a computer brain reads it on each run's first turn, not in its cached prefix.
+    ...(notebook ? [{ found: true, text: notebook }] : []),
     // Follows the run's tools (the groups loaded for its message, what it may use there): for a computer brain, read
     // once per session.
     ...(capabilities ? [{ conversation: true, refresh: true, text: capabilities }] : []),
