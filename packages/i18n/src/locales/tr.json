@@ -20842,7 +20842,11 @@
       "backTitle": "{{name}} ajanına geri ver",
       "backLabel": "{{name}} için not",
       "backPlaceholder": "İsteğe bağlı: {{name}} ajanının bilmesi gereken bir şey var mı?",
-      "addNote": "Not bırak"
+      "addNote": "Not bırak",
+      "typeHint": "Kodlar ve şifreler doğrudan sayfadaki alana yazılır.",
+      "noteSecret": "Bu bir kod ya da şifreye benziyor. Not alana gitmez: doğrudan oraya yazın.",
+      "typeInPage": "Sayfaya yaz",
+      "sendAnyway": "Yine de gönder"
     },
     "now": {
       "ready": "{{computer}} üzerinde hazır",

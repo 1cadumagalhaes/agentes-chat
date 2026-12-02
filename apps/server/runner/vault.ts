@@ -80,6 +80,8 @@ export interface SiteSecret {
   name: string;
   /** Its origin (`https://host`). */
   site: string;
+  /** Asked as a one-time code: it may go into a plain text field too. */
+  code?: true;
   value: string | null;
   size: number;
   requestId: string;

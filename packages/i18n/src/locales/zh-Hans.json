@@ -20354,7 +20354,11 @@
       "backLabel_female": "给 {{name}} 的备注",
       "backPlaceholder": "可选：有什么需要 {{name}} 知道的吗？",
       "backPlaceholder_female": "可选：有什么需要 {{name}} 知道的吗？",
-      "addNote": "留个言"
+      "addNote": "留个言",
+      "typeHint": "验证码和密码请直接输入到页面的输入框里。",
+      "noteSecret": "这看起来像验证码或密码。留言不会填进输入框，请直接在输入框里输入。",
+      "typeInPage": "输入到页面",
+      "sendAnyway": "仍然发送"
     },
     "now": {
       "ready": "已在 {{computer}} 上就绪",

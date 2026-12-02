@@ -20928,7 +20928,11 @@
       "backTitle": "An {{name}} zurückgeben",
       "backLabel": "Notiz für {{name}}",
       "backPlaceholder": "Optional: Gibt es etwas, das {{name}} wissen sollte?",
-      "addNote": "Notiz hinterlassen"
+      "addNote": "Notiz hinterlassen",
+      "typeHint": "Codes und Passwörter gehören direkt in das Feld der Seite.",
+      "noteSecret": "Das sieht nach einem Code oder Passwort aus. Eine Notiz landet nicht im Feld: Gib es direkt dort ein.",
+      "typeInPage": "Auf der Seite eingeben",
+      "sendAnyway": "Trotzdem senden"
     },
     "now": {
       "ready": "Bereit auf {{computer}}",

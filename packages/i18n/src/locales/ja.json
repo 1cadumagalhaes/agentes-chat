@@ -20233,7 +20233,11 @@
       "backTitle": "{{name}}に返す",
       "backLabel": "{{name}}へのメモ",
       "backPlaceholder": "任意: {{name}}に伝えておくことはありますか？",
-      "addNote": "メモを残す"
+      "addNote": "メモを残す",
+      "typeHint": "コードやパスワードはページの入力欄に直接入力してください。",
+      "noteSecret": "コードかパスワードのようです。メモは入力欄に入りません。入力欄に直接入力してください。",
+      "typeInPage": "ページに入力",
+      "sendAnyway": "このまま送信"
     },
     "now": {
       "ready": "{{computer}}で準備完了",

@@ -20225,7 +20225,11 @@
       "backTitle": "{{name}}에게 돌려주기",
       "backLabel": "{{name}}에게 남길 메모",
       "backPlaceholder": "선택 사항: {{name}}이(가) 알아야 할 게 있나요?",
-      "addNote": "메모 남기기"
+      "addNote": "메모 남기기",
+      "typeHint": "코드와 비밀번호는 페이지 입력란에 바로 입력하세요.",
+      "noteSecret": "코드나 비밀번호처럼 보여요. 메모는 입력란에 들어가지 않아요. 입력란에 바로 입력하세요.",
+      "typeInPage": "페이지에 입력",
+      "sendAnyway": "그래도 보내기"
     },
     "now": {
       "ready": "{{computer}}에서 준비됨",

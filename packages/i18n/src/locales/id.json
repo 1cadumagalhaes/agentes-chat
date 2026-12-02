@@ -20293,7 +20293,11 @@
       "backTitle": "Kembalikan ke {{name}}",
       "backLabel": "Catatan untuk {{name}}",
       "backPlaceholder": "Opsional: ada yang perlu diketahui {{name}}?",
-      "addNote": "Tinggalkan catatan"
+      "addNote": "Tinggalkan catatan",
+      "typeHint": "Kode dan kata sandi diketik langsung di kolom halaman.",
+      "noteSecret": "Ini terlihat seperti kode atau kata sandi. Catatan tidak masuk ke kolom: ketik langsung di sana.",
+      "typeInPage": "Ketik di halaman",
+      "sendAnyway": "Tetap kirim"
     },
     "now": {
       "ready": "Siap di {{computer}}",

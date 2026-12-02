@@ -21632,7 +21632,11 @@
       "backLabel_female": "Nota per {{name}}",
       "backPlaceholder": "Facoltativo: c'è qualcosa che {{name}} deve sapere?",
       "backPlaceholder_female": "Facoltativo: c'è qualcosa che {{name}} deve sapere?",
-      "addNote": "Lascia una nota"
+      "addNote": "Lascia una nota",
+      "typeHint": "Codici e password vanno direttamente nel campo della pagina.",
+      "noteSecret": "Sembra un codice o una password. La nota non finisce nel campo: digitalo direttamente lì.",
+      "typeInPage": "Digita nella pagina",
+      "sendAnyway": "Invia comunque"
     },
     "now": {
       "ready": "Pronto su {{computer}}",

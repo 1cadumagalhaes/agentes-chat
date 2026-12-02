@@ -51314,6 +51314,18 @@
   "browser.inCard.addNote": {
     "value": "Leave a note"
   },
+  "browser.inCard.typeHint": {
+    "value": "Codes and passwords go right into the page's field."
+  },
+  "browser.inCard.noteSecret": {
+    "value": "This looks like a code or a password. A note doesn't go into the field: type it right there."
+  },
+  "browser.inCard.typeInPage": {
+    "value": "Type it in the page"
+  },
+  "browser.inCard.sendAnyway": {
+    "value": "Send anyway"
+  },
   "browser.now.ready": {
     "value": "Ready on {{computer}}"
   },
