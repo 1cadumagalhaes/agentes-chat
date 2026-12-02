@@ -7294,6 +7294,18 @@ export function useSetComputerTarget(orgId: string) {
   });
 }
 
+/** "Use this computer's own MCP servers" on or off; the computer view follows the answer. */
+export function useSetAgentOwnMcp(orgId: string, agentId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (on: boolean) => api.sandbox.setOwnMcp(orgId, agentId, on),
+    meta: { silent: true },
+    onSuccess: (ownMcp) =>
+      qc.setQueryData<AgentComputer>(keys.computer(orgId, agentId), (old) => (old ? { ...old, ownMcp } : old)),
+  });
+}
+
 // ── Connected computers ─────────────────────────────────────────────────────
 
 /** `pollMs`: also refetch this often (while waiting for a new machine to pair); events keep it live otherwise. */

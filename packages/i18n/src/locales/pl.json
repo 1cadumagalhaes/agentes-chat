@@ -7452,7 +7452,17 @@
       "foldersMore_female": "Oprócz własnego folderu używa tych:",
       "foldersUnknown": "{{machine}} nie zgłosił jeszcze dozwolonych folderów.",
       "foldersHidden": "Dozwolone foldery komputera {{machine}} widzą tylko administratorzy i osoba, która go połączyła.",
-      "foldersHint": "Kolejny folder dodaje się na samym komputerze, robi to osoba, która go połączyła."
+      "foldersHint": "Kolejny folder dodaje się na samym komputerze, robi to osoba, która go połączyła.",
+      "ownMcp": {
+        "title": "Używaj swoich serwerów MCP",
+        "hint": "Claude Code wczytuje też serwery MCP dodane przez Ciebie na {{machine}} z zakresem użytkownika (`claude mcp add --scope user`) i Twoje ustawienia użytkownika, a to, na co pozwalają, działa bez pytania na czacie. Każdy, kto może rozmawiać z {{name}}, może z nich korzystać.",
+        "blocked": {
+          "brain": "Działa tylko wtedy, gdy agent używa Claude Code.",
+          "system": "Na {{machine}} każdy agent działa jako osobny użytkownik, więc nie może odczytać Twoich.",
+          "sign_in": "Działa tylko z własnym logowaniem Claude Code na {{machine}}, a nie z zapisanym kontem.",
+          "runner": "Zaktualizuj program agentes.chat na {{machine}}, żeby z tego korzystać."
+        }
+      }
     },
     "settings": {
       "sections": "Sekcje ustawień",

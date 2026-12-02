@@ -1,9 +1,17 @@
-import type { Agent, ComputerTarget, Machine } from "@agenteschat/client";
-import { useAgents, useComputer, useComputerSetup, useMachines, useSetComputerTarget } from "@agenteschat/client";
+import type { Agent, AgentOwnMcp, ComputerTarget, Machine } from "@agenteschat/client";
+import {
+  useAgents,
+  useComputer,
+  useComputerSetup,
+  useMachines,
+  useSetAgentOwnMcp,
+  useSetComputerTarget,
+} from "@agenteschat/client";
 import { ownsAgentAs } from "@agenteschat/client/lib/agent-owner";
 import {
   type NoComputer,
   noComputerChoice,
+  ownMcpLocked,
   type SetupView,
   setupPending,
   setupPortrait,
@@ -33,6 +41,8 @@ import {
   List,
   Select,
   type SelectOption,
+  SettingRow,
+  Switch,
 } from "@agenteschat/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -177,8 +187,39 @@ export function AgentComputerPanel({ agent, machineNote }: { agent: Agent; machi
           {machineNote}
         </div>
       )}
+      {target.kind === "machine" && pc.data.ownMcp && (
+        <OwnMcpSwitch agent={agent} machine={target.name} value={pc.data.ownMcp} />
+      )}
       {target.kind === "machine" && <AgentMachineFolders agent={agent} machineId={target.machineId} />}
     </div>
+  );
+}
+
+/** "Usar seus servidores MCP": only whoever connected the agent's computer has it (the server says). */
+function OwnMcpSwitch({ agent, machine, value }: { agent: Agent; machine: string; value: AgentOwnMcp }) {
+  const { t } = useTranslation();
+  const { org } = useOrg();
+  const toast = useToast();
+  const set = useSetAgentOwnMcp(org.id, agent.id);
+  const title = t("agentPage.computer.ownMcp.title");
+  const id = `own-mcp-${agent.id}`;
+  return (
+    <SettingRow
+      title={title}
+      htmlFor={id}
+      hint={{
+        name: t("common.about", { label: title }),
+        text: t("agentPage.computer.ownMcp.hint", { machine, name: agent.name }),
+      }}
+      status={value.blocked ? t(`agentPage.computer.ownMcp.blocked.${value.blocked}`, { machine }) : undefined}
+    >
+      <Switch
+        id={id}
+        checked={value.on}
+        disabled={set.isPending || ownMcpLocked(value)}
+        onCheckedChange={(on) => set.mutate(on, { onError: (e) => toast.show(errorText(t, e), "error") })}
+      />
+    </SettingRow>
   );
 }
 

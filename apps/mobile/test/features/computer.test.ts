@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { BrowserHandoff, ComputerSetup } from "@agenteschat/client";
 import {
   type AgentComputerFacts,
@@ -8,6 +10,7 @@ import {
   liveSubLine,
 } from "@agenteschat/client/lib/agent-computer";
 import {
+  ownMcpLocked,
   type SetupView,
   setupEta,
   setupNoticeStatusKey,
@@ -119,6 +122,23 @@ describe("the agent's computer on the phone: its words by edition", () => {
     }
     expect(at(resources["pt-BR"].translation, "agentComputer.button")).toBe("Computador");
     expect(at(resources["pt-BR"].translation, "agentComputer.title")).toBe("Computador do {{name}}");
+  });
+});
+
+describe("Use your MCP servers on the phone, as on the web", () => {
+  const src = (...p: string[]) => readFileSync(join(import.meta.dir, "..", "..", "src", "features", ...p), "utf8");
+
+  test("in the agent's settings, with the web's words and the web's lock: blocked and off can't be pressed", () => {
+    expect(src("agents", "AgentEditScreen.tsx")).toContain("<OwnMcpSection agent={agent} />");
+    const section = src("computer", "OwnMcpSection.tsx");
+    expect(section).toContain("ownMcpLocked(value)");
+    for (const key of ["title", "hint", "blocked.sign_in"]) {
+      expect(at(resources["pt-BR"].translation, `agentPage.computer.ownMcp.${key}`)).toBeString();
+    }
+    expect(ownMcpLocked({ on: false, blocked: "sign_in" })).toBe(true);
+    // Saved on before its sign-in changed: it still goes off.
+    expect(ownMcpLocked({ on: true, blocked: "sign_in" })).toBe(false);
+    expect(ownMcpLocked({ on: false, blocked: null })).toBe(false);
   });
 });
 

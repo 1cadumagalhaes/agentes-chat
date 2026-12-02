@@ -1234,9 +1234,10 @@ export function brainProfileLaunch(
     strictMcp: !personalMcp,
     promptTool: true,
     permissionMode: asksFirst ? "default" : "acceptEdits",
-    // With the owner's own MCP servers the owner's settings stay, and so does every tool of Claude Code but the web.
+    // With the owner's own MCP servers their user settings load too, and every tool of Claude Code but the web. Only
+    // "user": the folder's `.claude/settings*.json` and `.mcp.json` stay off (ADR 0117), as the agent can write them.
     ...(personalMcp
-      ? { disallowedTools: WEB_BUILTIN_TOOLS }
+      ? { settingSources: "user", disallowedTools: WEB_BUILTIN_TOOLS }
       : {
           settingSources: "",
           builtinTools: code ? [...BRAIN_BUILTIN_TOOLS, ...CODE_SESSION_TOOLS] : BRAIN_BUILTIN_TOOLS,
@@ -3347,8 +3348,8 @@ export class BrainManager {
     );
     const system = typeof req.system === "string" ? req.system : "";
     const ranKey = ranKeyOf(req, session);
-    // A `chat` turn reads nothing of the folder, its CLAUDE.md included.
-    const withRepo = launch.settingSources === "" && mode !== "chat";
+    // A `chat` turn reads nothing of the folder, its CLAUDE.md included. No settings source loads the folder's.
+    const withRepo = launch.settingSources !== undefined && mode !== "chat";
     const keptSystem = this.keptSystemFile(ctx.agent.id, ranKey, cwd, withRepo);
     // Protocol 40: what holds for the conversation opens the session's first message instead (`turnPrompt`). The
     // checkout's instructions stay at the end of this text, under Claude Code's last cache breakpoint that sessions
@@ -3367,7 +3368,7 @@ export class BrainManager {
     const base: NodeJS.ProcessEnv = {
       ...process.env,
       ...(mode === "chat" ? { ENABLE_CLAUDEAI_MCP_SERVERS: "false" } : (ctx.secrets?.env ?? {})),
-      ...(launch.settingSources === undefined ? {} : { CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1" }),
+      ...(launch.settingSources === "" ? { CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1" } : {}),
     };
     const launched = delegated ? await delegated.launch(cwd) : null;
     // ADR 0041: the account's folder is this process's Claude Code home, and nothing else signs it in. Delegated: all

@@ -6661,7 +6661,17 @@
       "foldersMore_female": "除了自己的文件夹，她还使用这些：",
       "foldersUnknown": "{{machine}} 还没有报告允许的文件夹。",
       "foldersHidden": "只有管理员和连接 {{machine}} 的人能看到允许的文件夹。",
-      "foldersHint": "要允许其他文件夹，需由连接这台电脑的人在电脑本机上操作。"
+      "foldersHint": "要允许其他文件夹，需由连接这台电脑的人在电脑本机上操作。",
+      "ownMcp": {
+        "title": "使用你的 MCP 服务器",
+        "hint": "Claude Code 还会加载你在 {{machine}} 上以用户范围添加的 MCP 服务器（`claude mcp add --scope user`）和你的用户设置，它们允许的操作会直接运行，不在聊天中询问。任何能与 {{name}} 对话的人都可以使用它们。",
+        "blocked": {
+          "brain": "仅在智能体使用 Claude Code 时可用。",
+          "system": "在 {{machine}} 上每个智能体都以自己的用户身份运行，因此无法读取你的设置。",
+          "sign_in": "仅适用于 {{machine}} 上 Claude Code 自己的登录，不适用于已保存的账号。",
+          "runner": "在 {{machine}} 上更新 agentes.chat 程序即可使用。"
+        }
+      }
     },
     "settings": {
       "sections": "设置分区",

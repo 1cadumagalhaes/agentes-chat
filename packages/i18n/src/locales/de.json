@@ -6918,7 +6918,17 @@
       "foldersMore_female": "Neben ihrem eigenen Ordner nutzt sie diese:",
       "foldersUnknown": "{{machine}} hat seine erlaubten Ordner noch nicht gemeldet.",
       "foldersHidden": "Nur Admins und wer {{machine}} verbunden hat, sehen die erlaubten Ordner.",
-      "foldersHint": "Einen weiteren Ordner erlaubt die Person, die den Computer verbunden hat, direkt auf dem Computer."
+      "foldersHint": "Einen weiteren Ordner erlaubt die Person, die den Computer verbunden hat, direkt auf dem Computer.",
+      "ownMcp": {
+        "title": "Deine MCP-Server verwenden",
+        "hint": "Claude Code lädt auch die MCP-Server, die du auf {{machine}} mit Benutzer-Scope hinzugefügt hast (`claude mcp add --scope user`), und deine Benutzereinstellungen dort, und was sie erlauben, läuft ohne Rückfrage im Chat. Alle, die mit {{name}} sprechen können, können sie nutzen.",
+        "blocked": {
+          "brain": "Funktioniert nur, wenn der Agent Claude Code verwendet.",
+          "system": "Auf {{machine}} arbeitet jeder Agent als eigener Benutzer und kann deine daher nicht lesen.",
+          "sign_in": "Funktioniert nur mit der eigenen Anmeldung von Claude Code auf {{machine}}, nicht mit einem gespeicherten Konto.",
+          "runner": "Aktualisiere das agentes.chat-Programm auf {{machine}}, um es zu nutzen."
+        }
+      }
     },
     "settings": {
       "sections": "Bereiche der Einstellungen",

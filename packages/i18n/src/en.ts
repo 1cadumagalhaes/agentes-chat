@@ -7563,6 +7563,17 @@ export const en = {
       foldersUnknown: "{{machine}} hasn't reported its allowed folders yet.",
       foldersHidden: "Only admins and whoever connected {{machine}} see its allowed folders.",
       foldersHint: "Allowing another folder happens on the computer itself, by whoever connected it.",
+      /** Only whoever connected the agent's computer sees it: Claude Code there also loads their own MCP servers. */
+      ownMcp: {
+        title: "Use your MCP servers",
+        hint: "Claude Code also loads the MCP servers you added on {{machine}} with user scope (`claude mcp add --scope user`) and your user settings there, and what they allow runs without asking in the chat. Anyone who can talk to {{name}} can use them.",
+        blocked: {
+          brain: "Works only when the agent uses Claude Code.",
+          system: "Each agent works as its own user on {{machine}}, so it can't read yours.",
+          sign_in: "Works only with Claude Code's own sign-in on {{machine}}, not a saved account.",
+          runner: "Update the agentes.chat program on {{machine}} to use it.",
+        },
+      },
     },
     settings: {
       sections: "Settings sections",

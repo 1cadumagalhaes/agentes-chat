@@ -41,6 +41,7 @@ import type {
   AgentHolds,
   AgentLineChange,
   AgentMailbox,
+  AgentOwnMcp,
   AgentPlanUsage,
   AgentProposal,
   AgentProxies,
@@ -1396,6 +1397,8 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
           method: "PUT",
           json: { machineId },
         }),
+      setOwnMcp: (orgId, agentId, on) =>
+        request<AgentOwnMcp>(`${org(orgId)}/agents/${enc(agentId)}/computer/own-mcp`, { method: "PUT", json: { on } }),
     },
     devices: {
       list: (orgId) => request<DevicesList>(`${org(orgId)}/devices`),

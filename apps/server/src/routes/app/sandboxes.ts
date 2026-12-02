@@ -6,6 +6,7 @@ import {
   requirePermission,
   SANDBOX_LIMITS,
   setAgentBrowserDomains,
+  setAgentOwnMcp,
   updateSandboxSettings,
 } from "@agenteschat/engine";
 import { createRoute, z } from "@hono/zod-openapi";
@@ -13,11 +14,24 @@ import { ComputerTarget } from "../machines";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 
 const tags = ["Agent computer"];
+const OwnMcp = z
+  .object({
+    on: z.boolean(),
+    blocked: z.enum(["brain", "system", "sign_in", "runner"]).nullable().openapi({
+      description:
+        "Why it can't work now: not Claude Code, agents work as their own OS users there, a saved sign-in, or an agentes.chat program there too old for it.",
+    }),
+  })
+  .openapi("AgentOwnMcp");
 const Computer = z
   .object({
     target: ComputerTarget.openapi({
       description:
         "Which computer the agent uses (ADR 0025): a connected computer, or none. Set with `PUT …/computer/target`.",
+    }),
+    ownMcp: OwnMcp.nullable().openapi({
+      description:
+        "Claude Code also loads the MCP servers and settings of whoever connected its computer (ADR 0032). Only that person sees it (null for anyone else).",
     }),
   })
   .openapi("AgentComputer");
@@ -83,6 +97,23 @@ export function sandboxRoutes(deps: AppDeps) {
     async (c) => {
       const { orgId, agentId } = c.req.valid("param");
       return c.json(await getAgentComputer(db, c.get("user").id, orgId, agentId), 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "put",
+      path: "/organizations/{orgId}/agents/{agentId}/computer/own-mcp",
+      tags,
+      security,
+      summary:
+        "Let the agent's Claude Code use the MCP servers and settings of whoever connected its computer (that person only)",
+      request: { params: AgentParams, body: body(z.object({ on: z.boolean() })) },
+      responses: { 200: json(OwnMcp), ...errors },
+    }),
+    async (c) => {
+      const { orgId, agentId } = c.req.valid("param");
+      return c.json(await setAgentOwnMcp(db, c.get("user").id, orgId, agentId, c.req.valid("json").on), 200);
     },
   );
 

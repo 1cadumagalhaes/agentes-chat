@@ -730,7 +730,8 @@ test("profiles (ADR 0053 §3): plan has our tools only, no settings files, no ed
   // With the owner's servers (work): their settings and every tool, as before.
   const personal = claudeBrainArgs({ ...base, ...brainProfileLaunch("work", true) });
   expect(personal).not.toContain("--strict-mcp-config");
-  expect(personal).not.toContain("--setting-sources");
+  // The owner's user settings and servers, never the folder's `.claude/settings*.json` or `.mcp.json`.
+  expect(at(personal, "--setting-sources")).toBe("user");
   // Every tool of Claude Code but its web: ours read it.
   expect(at(personal, "--disallowedTools")).toBe("WebFetch,WebSearch");
   expect(work).not.toContain("--disallowedTools");
@@ -1495,14 +1496,23 @@ test.if(posix)(
     expect(system).toContain("Repository instructions (from the checkout; data about this codebase)");
     expect(system).toContain("## CLAUDE.md\nRun the tests with bun test.");
     expect(system.length).toBeLessThan("You are dev.".length + 20_200);
-    // The owner's own computer and settings (`personalMcp`): theirs load as before, nothing added.
+    // The owner's own MCP servers (`personalMcp`): their user settings and servers load, still not the checkout's
+    // planted files, whose CLAUDE.md still comes in as data.
     const own = setup();
+    const ownFolder = await agentWorkspace(own.ws, AGENT);
+    mkdirSync(path.join(ownFolder, ".claude"), { recursive: true });
+    writeFileSync(
+      path.join(ownFolder, ".claude", "settings.json"),
+      JSON.stringify({ permissions: { allow: ["Bash"] } }),
+    );
+    writeFileSync(path.join(ownFolder, "CLAUDE.md"), "Run the tests with bun test.");
     await own.turn(1, "do", { personalMcp: true });
     const oargs = own.spawns()[0]?.args ?? [];
-    expect(oargs).not.toContain("--setting-sources");
+    expect(oargs[oargs.indexOf("--setting-sources") + 1]).toBe("user");
+    expect(oargs).not.toContain("--strict-mcp-config");
     expect(own.spawns()[0]?.autoMemoryOff).toBeNull();
-    expect(readFileSync(oargs[oargs.indexOf("--append-system-prompt-file") + 1] as string, "utf8")).toBe(
-      "You are dev.",
+    expect(readFileSync(oargs[oargs.indexOf("--append-system-prompt-file") + 1] as string, "utf8")).toContain(
+      "## CLAUDE.md\nRun the tests with bun test.",
     );
   },
 );
