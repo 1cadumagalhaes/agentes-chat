@@ -144,14 +144,17 @@ export function SectionSheetStack({
 }) {
   // The sheet's own route, in the navigator of sheets this layout is a screen of.
   const sheet = useNavigation();
-  // A link that leaves it closes it: back down to the navigator's base route, every sheet over it closing (TrueSheet).
+  const latest = useRef(sheet);
+  latest.current = sheet;
+  // Held once, for as long as the sheet is mounted (let go, what waits for the sheets runs). A link that leaves it
+  // closes it: back down to the navigator's base route, every sheet over it closing (TrueSheet).
   useLayoutEffect(
     () =>
       holdSectionSheet(() => {
-        const base = sheet.getState()?.routes[0]?.name;
-        if (base) sheet.dispatch({ type: "POP_TO", payload: { name: base } });
+        const base = latest.current.getState()?.routes[0]?.name;
+        if (base) latest.current.dispatch({ type: "POP_TO", payload: { name: base } });
       }),
-    [sheet],
+    [],
   );
   // Set again only when the color changes.
   const shown = useRef<ColorValue | undefined>(undefined);

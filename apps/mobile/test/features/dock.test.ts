@@ -280,7 +280,7 @@ describe("the app's screens twice: under the sheets, and inside a section sheet"
     // Held from the first frame (a layout effect, before any screen in it follows a link) until it is gone, with how
     // it closes: back down to its navigator's base route, every sheet over it closing.
     expect(sheet).toMatch(/useLayoutEffect\(\s*\(\) =>\s*holdSectionSheet\(\(\) => \{/);
-    expect(sheet).toContain('if (base) sheet.dispatch({ type: "POP_TO", payload: { name: base } });');
+    expect(sheet).toContain('if (base) latest.current.dispatch({ type: "POP_TO", payload: { name: base } });');
     expect(sheet).toContain("sheet.setOptions({ backgroundColor: background } as never);");
     expect(sheet).toContain("follow(backgroundOf(screenOptions({ route: props.route })));");
     expect(sheet).toContain("<InSectionSheet.Provider value>");
