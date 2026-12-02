@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CONNECTORS, connectorsHref } from "../../src/features/connectors/nav";
 import {
+  CONVERSATION_ROUTE,
   DOCK_HREF,
   DOCK_LABEL,
   DOCK_SECTIONS,
@@ -22,6 +23,7 @@ import {
   holdSectionSheet,
   isDocked,
   leaveSectionSheet,
+  noteBaseStack,
   openSectionLink,
   placeNow,
   type SheetOpen,
@@ -278,12 +280,16 @@ describe("the app's screens twice: under the sheets, and inside a section sheet"
     // Which copy is told by the segment expo-router hands a layout: `(main)` or `(sheet)`.
     expect(layout).toContain("export default function AppScreens({ segment }: { segment?: string }) {");
     expect(layout).toContain("return segment === SHEET_GROUP ? <SheetCopy /> : <MainStack />;");
-    // The same options and listeners in both, a section's first screen with its tab root's bar.
+    // The same options and listeners in both, a section's first screen with its tab root's bar; the screens under the
+    // sheets also tell the router what is in front of them.
     expect(layout).toContain("if (route.name === SECTION_ROUTE) return section(route.params);");
     expect(layout).toContain(
       "return <SectionSheetStack screenOptions={screenOptions} screenListeners={stackListeners} />;",
     );
-    expect(layout).toContain("<Stack screenOptions={screenOptions} screenListeners={stackListeners}>");
+    expect(layout).toContain("<Stack screenOptions={screenOptions} screenListeners={mainListeners}>");
+    expect(layout).toMatch(
+      /const mainListeners = \(props: Parameters<typeof stackListeners>\[0\]\) => \(\{\s*\.\.\.stackListeners\(props\),/,
+    );
   });
 
   test("the app's sheets present the sheet's copy full height; Connectors' own sheet is gone", () => {
@@ -430,6 +436,56 @@ describe("the router follows a link where it lives on this phone", () => {
     release();
   });
 
+  test("a conversation followed from a sheet over another one leaves the sheet and is pushed over it", () => {
+    const up = { docked: true, sheetUp: true };
+    expect(CONVERSATION_ROUTE).toBe("chat/[channelId]");
+    expect(existsSync(join(APP, SHARED, `${CONVERSATION_ROUTE}.tsx`))).toBe(true);
+    // In one action only TrueSheet's navigator gets the link's push: expo-router reaches the stack under it with a
+    // navigation without pop, and a conversation in front there (no id of its own) took the new one's params in its
+    // place. So over a conversation the sheet closes and the link is pushed from the screens under it, as it asked or
+    // not: what it would replace (a bare link's own screen) went with the sheet.
+    expect(placeOf("/chat/c2", { ...up, under: CONVERSATION_ROUTE })).toEqual({
+      kind: "leave",
+      path: "/(main)/chat/c2",
+      push: true,
+    });
+    // Over the tabs or any other screen a conversation still opens in one action; a tab's root leaves as it asked.
+    for (const under of ["(tabs)", "file/[id]", "agent/[id]", null, undefined])
+      expect(placeOf("/chat/c2", { ...up, under })).toEqual({ kind: "base", path: "/(main)/chat/c2" });
+    expect(placeOf("/", { ...up, under: CONVERSATION_ROUTE })).toEqual({ kind: "leave", path: "/(main)" });
+    expect(placeOf("/agent/a1", { ...up, under: CONVERSATION_ROUTE })).toEqual({ kind: "as-is" });
+    // No sheet up: nothing moves.
+    expect(placeOf("/chat/c2", { docked: true, sheetUp: false, under: CONVERSATION_ROUTE })).toEqual({ kind: "as-is" });
+  });
+
+  test("the router reads what is in front under the sheets from their stack's every state", () => {
+    const release = holdSectionSheet();
+    // A section sheet opened over a conversation (a card in it opened Inbox, View in Drive from a file opened there).
+    noteBaseStack({ index: 1, routes: [{ name: "(tabs)" }, { name: CONVERSATION_ROUTE }] });
+    expect(placeNow("/chat/c2?m=x")).toEqual({ kind: "leave", path: "/(main)/chat/c2", push: true });
+    // Over the tabs, or a file opened from a conversation: in one action.
+    noteBaseStack({ index: 0, routes: [{ name: "(tabs)" }] });
+    expect(placeNow("/chat/c2")).toEqual({ kind: "base", path: "/(main)/chat/c2" });
+    noteBaseStack({ index: 2, routes: [{ name: "(tabs)" }, { name: CONVERSATION_ROUTE }, { name: "file/[id]" }] });
+    expect(placeNow("/chat/c2")).toEqual({ kind: "base", path: "/(main)/chat/c2" });
+    noteBaseStack(undefined);
+    expect(placeNow("/chat/c2")).toEqual({ kind: "base", path: "/(main)/chat/c2" });
+    release();
+    // Told by the screens under the sheets on each new state of their stack, whatever changed it; the sheet's own
+    // stack tells nothing.
+    const layout = read(`${SHARED}/_layout.tsx`);
+    expect(layout).toContain("state: (e: { data?: { state?: StackState } }) => noteBaseStack(e.data?.state),");
+    expect(layout.match(/noteBaseStack\(/g)).toHaveLength(1);
+    expect(read("src/features/dock/sheets.ts")).toContain(
+      "placeOf(pathOfHref(href), { docked: isDocked(), sheetUp: sectionSheetUp(), under });",
+    );
+    // The link is followed once the sheet is gone, pushed whatever it asked.
+    const nav = read("src/ui/navigation.tsx");
+    expect(nav).toMatch(
+      /const then = place\.push \? "push" : how;\s*afterSheets\(\(\) => FOLLOW\[then\]\(href, options\)\);/,
+    );
+  });
+
   test("a section's root opens its sheet as the link asked: pushed, gone to, or gone down to", () => {
     const drive = { pathname: "/drive", params: { artifact: "f1" } };
     // From the screens under the sheets: over the screen in front; a screen leaving for it goes down to Chats.
@@ -465,7 +521,7 @@ describe("the router follows a link where it lives on this phone", () => {
     );
     // A tab's root: the sheet closes, and the same link is followed from the screens under it once it is gone.
     expect(nav).toMatch(
-      /if \(place\.kind === "leave"\) \{\s*leaveSectionSheet\(\);\s*afterSheets\(\(\) => FOLLOW\[how\]\(href, options\)\);/,
+      /if \(place\.kind === "leave"\) \{\s*leaveSectionSheet\(\);[^}]*const then = place\.push \? "push" : how;\s*afterSheets\(\(\) => FOLLOW\[then\]\(href, options\)\);/,
     );
     expect(nav).toContain('const to = place.kind === "base" ? (withPath(href as AnyHref, place.path) as Href) : href;');
     // A link from outside (a universal link, the app's scheme, the agents' island) is placed the same way.

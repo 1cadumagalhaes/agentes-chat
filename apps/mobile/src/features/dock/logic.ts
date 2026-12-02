@@ -93,14 +93,21 @@ export function sectionSheetHref(name: SheetSection, base = "", query = ""): str
  */
 const CONVERSATION = /^\/chat\//;
 
+/** A conversation's screen among the app's screens (`app/(app)/(main,sheet)/chat/[channelId].tsx`), by its name. */
+export const CONVERSATION_ROUTE = "chat/[channelId]";
+
 /** Where a link goes from the screen it is followed on (`placeOf`). */
 export type Place =
   /** Where expo-router puts it: in the copy it is followed from. */
   | { kind: "as-is" }
   /** On the screens under the sheets (`path`, with the `(main)` group): the section sheet closes as it opens there. */
   | { kind: "base"; path: string }
-  /** A tab's root: the section sheet closes, then the link is followed from the screens under it. */
-  | { kind: "leave"; path: string }
+  /**
+   * The section sheet closes, then the link is followed from the screens under it once it is gone: a tab's root as it
+   * asked, a conversation pushed (`push`) whatever it asked, since what it would replace or go down to left with the
+   * sheet.
+   */
+  | { kind: "leave"; path: string; push?: true }
   /** A section's sheet, in place of its hidden tab. */
   | { kind: "sheet"; section: MenuSection };
 
@@ -113,20 +120,27 @@ const inBase = (path: string) => (path === "/" ? `/${BASE_GROUP}` : `/${BASE_GRO
  *   hidden there;
  * - while a section sheet is up, a conversation opens on the screens under it, named with their group (without it,
  *   it would land in the sheet's copy), the sheet closing as it opens;
+ * - unless a conversation is already in front there (`under`, the route in front under the sheets): then it leaves the
+ *   sheet and is pushed from the screens under it. In one action the link's way (a push) holds only for TrueSheet's
+ *   navigator: expo-router reaches the stack under it with a navigation without pop, and a conversation in front,
+ *   whose route has no id of its own, took the new one's params in its place, dropping out of the way back;
  * - while a section sheet is up, a tab's root (Chats, Search, a section's when not docked) leaves it: the sheet
  *   closes, and the link is followed from the screens under it once it is gone. Followed from the sheet, expo-router
  *   would resolve the screens under it with a navigation that pushes the tabs again over a screen pushed on them;
  * - everything else as it is: inside a sheet it stays there, the routes of the sheet's copy ranked first.
  * A path that names a group already goes where it says.
  */
-export function placeOf(path: string, at: { docked: boolean; sheetUp: boolean }): Place {
+export function placeOf(path: string, at: { docked: boolean; sheetUp: boolean; under?: string | null }): Place {
   if (path.startsWith("/(")) return { kind: "as-is" };
   if (at.docked) {
     const section = MENU_SECTIONS.find((s) => DOCK_HREF[s] === path);
     if (section) return { kind: "sheet", section };
   }
   if (!at.sheetUp) return { kind: "as-is" };
-  if (CONVERSATION.test(path)) return { kind: "base", path: inBase(path) };
+  if (CONVERSATION.test(path))
+    return at.under === CONVERSATION_ROUTE
+      ? { kind: "leave", path: inBase(path), push: true }
+      : { kind: "base", path: inBase(path) };
   if ((TAB_ROOTS as readonly string[]).includes(path)) return { kind: "leave", path: inBase(path) };
   return { kind: "as-is" };
 }
