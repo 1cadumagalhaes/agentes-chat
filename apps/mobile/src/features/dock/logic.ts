@@ -104,8 +104,8 @@ export type Place =
   | { kind: "base"; path: string }
   /**
    * The section sheet closes, then the link is followed from the screens under it once it is gone: a tab's root as it
-   * asked, a conversation pushed (`push`) whatever it asked, since what it would replace or go down to left with the
-   * sheet.
+   * asked, a conversation pushed (`push`) whatever it asked (any other way takes the place of the conversation in front
+   * there, and what a replace meant to replace was in the sheet).
    */
   | { kind: "leave"; path: string; push?: true }
   /** A section's sheet, in place of its hidden tab. */
