@@ -1,4 +1,5 @@
 import { TrueSheetOverlay } from "@lodev09/react-native-true-sheet";
+import { useIsFocused } from "expo-router";
 import {
   createContext,
   type ReactNode,
@@ -40,6 +41,7 @@ import { haptics } from "./haptics";
 import { Icon, type IconName } from "./Icon";
 import { PRESS_DELAY } from "./PressScale";
 import { appColors, type Scheme, skyAccent, type ToastTone, toastToneOf, toneColor, withAccent } from "./palette";
+import { usePane } from "./pane";
 import { Text } from "./Text";
 import { useWindowFold } from "./TwoPane";
 import { motion, ThemeColorsOverride, useTheme } from "./theme";
@@ -142,16 +144,16 @@ export function useToast(): ToastFn {
 /**
  * What sits at the bottom of the screen, which Android's snackbar keeps over (Material 3 stacks it over the bottom bar,
  * a FAB and a docked bar). `height`: its top, in points over the window's bottom edge, with the keyboard down (a tab
- * root's: the navigation bar's 80 over the system's navigation inset, the work line on it). `ridesKeyboard`: it rises
- * with the keyboard (a composer's dock), so the snackbar keeps over it there too; otherwise the keyboard covers it and
- * the snackbar keeps over the keyboard.
+ * root's: the navigation bar's 80 over the system's navigation inset, the work line on it; a FAB's: its own top over
+ * all that). `ridesKeyboard`: it rises with the keyboard (a composer's dock), so the snackbar keeps over it there too;
+ * otherwise the keyboard covers it and the snackbar keeps over the keyboard.
  */
 export interface ToastAnchor {
   height: number;
   ridesKeyboard?: boolean;
 }
 
-/** Every anchor published now, the latest last. */
+/** Every anchor published now, in the order they came. */
 const anchors: { anchor: ToastAnchor }[] = [];
 const anchorListeners = new Set<() => void>();
 
@@ -166,11 +168,18 @@ function onAnchors(listener: () => void) {
   };
 }
 
-const latestAnchor = () => anchors[anchors.length - 1]?.anchor ?? null;
+/**
+ * The tallest anchor published: what stands highest at the foot, so the snackbar clears all of it (a FAB over the
+ * navigation bar). Not the latest: which one comes last follows the order effects run in (a parent's after its
+ * children's: the tabs' bar after the FAB of the screen inside them), not which one stands higher. The stored object
+ * itself, so the snapshot stays the same until an anchor comes or goes.
+ */
+const topAnchor = () =>
+  anchors.reduce<ToastAnchor | null>((top, e) => (top === null || e.anchor.height > top.height ? e.anchor : top), null);
 
 /**
  * Publishes what sits at the bottom of the screen while the caller is mounted and passes one; null while it has
- * nothing there (a tab root under a pushed screen). Android's snackbar keeps over the latest one published, and over
+ * nothing there (a tab root under a pushed screen). Android's snackbar keeps over the tallest one published, and over
  * the system's navigation when there is none. iOS's toast comes from the top and reads none.
  */
 export function useToastAnchor(anchor: ToastAnchor | null) {
@@ -187,6 +196,19 @@ export function useToastAnchor(anchor: ToastAnchor | null) {
       anchorsChanged();
     };
   }, [height, rides]);
+}
+
+/**
+ * Android: a bar docked at the foot of the screen it is drawn in, published while that screen is the one in view (a
+ * screen pushed over it, or another tab, takes it back). `height`: the bar's, from that screen's bottom edge, which in
+ * a pane (ADR 0212) stands over the window's by the pane's `below`. Draws nothing; render it only on Android, so iOS's
+ * screens read no focus for it.
+ */
+export function ToastAnchorInView({ height, ridesKeyboard = false }: { height: number; ridesKeyboard?: boolean }) {
+  const inView = useIsFocused();
+  const below = usePane()?.below ?? 0;
+  useToastAnchor(inView && height > 0 ? { height: height + below, ridesKeyboard } : null);
+  return null;
 }
 
 /** What the person's accessibility timeout ("Time to take action") makes of each of the snackbar's times. */
@@ -480,15 +502,15 @@ function rubberband(overshoot: number, dimension = 80, constant = 0.55) {
 
 /**
  * Where Android's snackbar is drawn: TrueSheet's overlay too (above every sheet, touches that miss it going through),
- * at the window's bottom, `SNACK_GAP` over what sits there (`useToastAnchor`; none: the system's navigation) and over
- * the keyboard while it is up, as it moves. The keyboard's height is keyboard-controller's own value, read without its
- * hooks' change of the window's keyboard mode.
+ * at the window's bottom, `SNACK_GAP` over what stands highest there (`useToastAnchor`; none: the system's navigation)
+ * and over the keyboard while it is up, as it moves. The keyboard's height is keyboard-controller's own value, read
+ * without its hooks' change of the window's keyboard mode.
  */
 function SnackbarLayer({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const sides = toastInsets(width, activeWindowFold(useWindowFold()));
-  const anchor = useSyncExternalStore(onAnchors, latestAnchor);
+  const anchor = useSyncExternalStore(onAnchors, topAnchor);
   const keyboard = useKeyboardContext().reanimated.height;
   const navigation = insets.bottom;
   const under = anchor?.height ?? navigation;

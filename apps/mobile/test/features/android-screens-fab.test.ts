@@ -51,6 +51,16 @@ describe("the FAB (Material 3's floating action button)", () => {
     expect(fab).toContain("const EFFECTS_OUT = springOf(1, 3800);");
     expect(fab).toContain("layout={reducedMotion ? undefined : RESIZE}");
   });
+
+  test("the snackbar keeps over it while its screen is in view: its top over the navigation bar and the strip", () => {
+    expect(fab).toContain("const NAVIGATION_BAR = 80;");
+    expect(fab).toContain("const focused = useIsFocused();");
+    expect(flat(fab)).toContain(
+      "useToastAnchor(focused ? { height: NAVIGATION_BAR + insets.bottom + foot + FAB_MARGIN + FAB_SIZE } : null);",
+    );
+    // A FAB set aside (Agentes while choosing) isn't drawn at all, so it takes its anchor back.
+    expect(src("features/agents/AgentsScreen.tsx")).toContain("{...(FAB_HERE && !picked");
+  });
 });
 
 describe("Android's tab roots", () => {
@@ -199,12 +209,50 @@ describe("docked bars are Material 3's bottom bar on Android", () => {
     );
   });
 
-  test("a page with no footer keeps three-button navigation readable with the scrim the system would draw", () => {
+  test("the snackbar keeps over each docked bar while its screen is in view, from Android's leaf alone", () => {
+    const anchors: [string, string][] = [
+      [
+        "features/approvals/ApprovalSheet.tsx",
+        '{Platform.OS === "android" ? <ToastAnchorInView height={dockHeight - 24} /> : null}',
+      ],
+      ["features/me/parts.tsx", "{ANDROID ? <ToastAnchorInView height={footerHeight} ridesKeyboard /> : null}"],
+      [
+        "features/chat/ConsultationScreen.tsx",
+        '{Platform.OS === "android" ? <ToastAnchorInView height={footHeight} /> : null}',
+      ],
+      ["features/agents/AgentProfileScreen.tsx", "{ANDROID ? <ToastAnchorInView height={height} /> : null}"],
+      [
+        "features/dashboards/WidgetScreen.tsx",
+        "{ANDROID ? <ToastAnchorInView height={height} ridesKeyboard /> : null}",
+      ],
+      [
+        "features/chat/screen/ChatDock.tsx",
+        "{ANDROID ? <ToastAnchorInView height={toastRoom} ridesKeyboard /> : null}",
+      ],
+    ];
+    for (const [file, line] of anchors)
+      expect({ file, anchored: src(file).includes(line) }).toEqual({ file, anchored: true });
+    // Measured on Android only: iOS keeps the layouts it had.
+    expect(flat(src("features/agents/AgentProfileScreen.tsx"))).toContain(
+      "onLayout={ANDROID ? (e) => setHeight(Math.round(e.nativeEvent.layout.height)) : undefined}",
+    );
+    expect(flat(src("features/dashboards/WidgetScreen.tsx"))).toContain(
+      "onLayout={ANDROID ? (e) => setHeight(Math.round(e.nativeEvent.layout.height)) : undefined}",
+    );
+    expect(flat(src("features/chat/screen/ChatDock.tsx"))).toContain(
+      "onLayout={(e) => { onComposerBoxLayout(e); if (ANDROID) setToastRoom(Math.round(e.nativeEvent.layout.height)); }}",
+    );
+  });
+
+  test("a Você page with no footer keeps three-button navigation readable with the shared band, and tones its bar", () => {
     const page = src("features/me/parts.tsx");
-    expect(page).toContain("const THREE_BUTTONS = 40;");
-    expect(page).toContain(") : ANDROID && insets.bottom >= THREE_BUTTONS ? (");
-    expect(page).toContain("backgroundColor: withAlpha(c.grouped, NAV_SCRIM)");
-    expect(page).toContain("const NAV_SCRIM = 0.8;");
+    // The band the system would draw behind three-button navigation (none with gesture navigation, nor on iOS).
+    expect(page).toMatch(/\) : \(\s*(?:\/\/[^\n]*\n\s*)*<NavBarScrim color=\{c\.grouped\} \/>\s*\)\}/);
+    for (const own of ["THREE_BUTTONS", "NAV_SCRIM", "styles.navScrim", "withAlpha"])
+      expect({ own, there: page.includes(own) }).toEqual({ own, there: false });
+    // Scrolled under, the bar takes the bars' tone, as `SettingsPage`'s (a page in a pane leaves the pane's bar alone).
+    expect(page).toContain("const onScroll = useScrolledBar(usePane() === null);");
+    expect(page).toContain("{...(onScroll ? { onScroll } : {})}");
   });
 });
 

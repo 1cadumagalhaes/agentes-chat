@@ -112,10 +112,12 @@ describe("the work-along line, the phone's Agora (ADR 0128 addendum)", () => {
     // Under the system's large title the system keeps the list clear of the tab bar; the strip's room is ours.
     expect(shell).toContain("contentContainerStyle={{ paddingBottom: bottomInset + (foot?.height ?? 0) }}");
     const layout = readFileSync(join(import.meta.dir, "../../app/(app)/(main)/(tabs)/_layout.tsx"), "utf8");
-    // On the iPhone's toolbar a capsule over it; the tab bar's accessory on iOS 26; the strip elsewhere.
+    // On the iPhone's toolbar a capsule over it; the tab bar's accessory on iOS 26; the strip elsewhere, the lists
+    // keeping the strip's own height on each system (48 on iOS, Android's 56).
     expect(layout.replace(/\s+/g, " ")).toContain(
-      "!along ? null : docked ? { node: <AlongOverToolbar />, height: ALONG_OVER_TOOLBAR } : ACCESSORY ? null : { node: <AlongStrip />, height: ALONG_STRIP }",
+      "!along ? null : docked ? { node: <AlongOverToolbar />, height: ALONG_OVER_TOOLBAR } : ACCESSORY ? null : { node: <AlongStrip />, height: STRIP_HEIGHT }",
     );
+    expect(layout).not.toContain("ALONG_STRIP");
     expect(readFileSync(join(import.meta.dir, "../../src/features/tabs/SystemTabBar.tsx"), "utf8")).toContain(
       "{along && ACCESSORY ? (",
     );
@@ -138,6 +140,16 @@ describe("the work-along line, the phone's Agora (ADR 0128 addendum)", () => {
     // A tab change is the system's own: no haptic of ours, and no listener on every tab press.
     expect(layout).not.toContain("haptics");
     expect(layout).not.toContain("screenListeners");
+    // Android's snackbar keeps over the navigation bar and the strip while the tabs are in view, from a leaf of its
+    // own: the layout reads no focus, and iOS's none at all.
+    expect(layout).toContain('{Platform.OS === "android" ? <TabsToastAnchor foot={foot?.height ?? 0} /> : null}');
+    const leaf = layout.slice(layout.indexOf("function TabsToastAnchor("), layout.indexOf("export default function"));
+    expect(leaf).toContain("const focused = useIsFocused();");
+    expect(leaf).toContain("useToastAnchor(focused ? { height: NAVIGATION_BAR + insets.bottom + foot } : null);");
+    expect(layout).toContain("const NAVIGATION_BAR = 80;");
+    const tabs = layout.slice(layout.indexOf("export default function TabsLayout("));
+    expect(tabs).not.toContain("useIsFocused");
+    expect(tabs).not.toContain("useSafeAreaInsets");
   });
 
   test("its face and orbit move only while the screen it is on shows", () => {

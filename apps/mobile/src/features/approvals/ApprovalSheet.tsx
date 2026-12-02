@@ -39,6 +39,7 @@ import {
   Text,
   useToast,
 } from "@/ui";
+import { ToastAnchorInView } from "@/ui/Toast";
 import { OpenItemHead } from "../activity/OpenItem";
 import { ExpiryLine } from "../chat/asks";
 import { ApprovalTrail } from "../chat/ToolCalls";
@@ -432,6 +433,8 @@ export function ApprovalSheet({
       ]}
     >
       {decision}
+      {/* Android: the snackbar keeps over the decision (its own height) while the request is in view. */}
+      {Platform.OS === "android" ? <ToastAnchorInView height={dockHeight - 24} /> : null}
     </View>
   ) : null;
   return (

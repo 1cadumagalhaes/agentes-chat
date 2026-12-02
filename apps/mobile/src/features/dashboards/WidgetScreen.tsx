@@ -43,6 +43,7 @@ import {
   useToast,
 } from "@/ui";
 import { router } from "@/ui/navigation";
+import { ToastAnchorInView } from "@/ui/Toast";
 import { openAgentEdit } from "../agents/AgentEditScreen";
 import { openAgentAi } from "../ai/AgentAiScreen";
 import { openComputer } from "../computer/AgentComputerRow";
@@ -416,7 +417,8 @@ function WaitFix({ agentId, wait }: { agentId: string; wait: WidgetWait }) {
 /**
  * "Ask Theo for a change": a field at the bottom; what is sent goes to the agent, who redoes the widget in place. While
  * the workspace is being deleted it says why it takes none, as a conversation does (ADR 0088 §7). Folded like a book,
- * the field keeps to the half past the fold, never across it (ADR 0212); its fade still spans the screen.
+ * the field keeps to the half past the fold, never across it (ADR 0212); its fade still spans the screen. On Android
+ * the snackbar keeps over the bar while the widget is in view, rising with it on the keyboard.
  */
 function AskChange({ widget: w, name }: { widget: WidgetDetail; name: string }) {
   const { t } = useTranslation();
@@ -428,6 +430,8 @@ function AskChange({ widget: w, name }: { widget: WidgetDetail; name: string }) 
   const failed = useFailed();
   const ask = useAskWidgetChange(orgId);
   const [text, setText] = useState("");
+  // Android: the bar's height as last laid out, which the snackbar keeps over.
+  const [height, setHeight] = useState(0);
   const send = () => {
     const words = text.trim();
     if (!words || ask.isPending) return;
@@ -445,7 +449,11 @@ function AskChange({ widget: w, name }: { widget: WidgetDetail; name: string }) 
   };
   const ready = text.trim().length > 0 && !ask.isPending;
   return (
-    <KeyboardStickyView offset={{ opened: insets.bottom }} style={styles.dock}>
+    <KeyboardStickyView
+      offset={{ opened: insets.bottom }}
+      onLayout={ANDROID ? (e) => setHeight(Math.round(e.nativeEvent.layout.height)) : undefined}
+      style={styles.dock}
+    >
       <View
         style={
           ANDROID
@@ -498,6 +506,7 @@ function AskChange({ widget: w, name }: { widget: WidgetDetail; name: string }) 
           </Locked>
         )}
       </View>
+      {ANDROID ? <ToastAnchorInView height={height} ridesKeyboard /> : null}
     </KeyboardStickyView>
   );
 }

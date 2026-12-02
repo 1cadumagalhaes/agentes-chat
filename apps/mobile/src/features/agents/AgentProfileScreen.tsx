@@ -107,6 +107,7 @@ import { CoverBarBackdrop, CoverParallax, useCoverScroll, useScrollFade } from "
 import { router } from "@/ui/navigation";
 import { useReadableSide } from "@/ui/pane";
 import { rippleOf } from "@/ui/ripple";
+import { ToastAnchorInView } from "@/ui/Toast";
 import { openAgentAi } from "../ai/AgentAiScreen";
 import { openConnectAi } from "../ai/NoAiCard";
 import { usePlanHold } from "../ai/parts";
@@ -1080,7 +1081,7 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
         />
       ) : null}
       {/* What the clear bar becomes behind the name once the cover is under it (the system draws it on iOS 26). */}
-      <CoverBarBackdrop y={y} from={underBar - 30} to={underBar + 70} height={barBottom} tone={c.grouped} />
+      <CoverBarBackdrop y={y} from={underBar - 30} to={underBar + 70} height={barBottom} />
       <PushedHeader
         // The bar has no title while the cover shows: the face and the name fade in as the cover's leave under it.
         title={named ? name : ""}
@@ -1543,7 +1544,10 @@ function AudienceGroup({ agent }: { agent: Agent }) {
   );
 }
 
-/** The web card's message field at the screen's foot: a tap opens the conversation, where it is written and sent. */
+/**
+ * The web card's message field at the screen's foot: a tap opens the conversation, where it is written and sent. On
+ * Android the snackbar keeps over it while the profile is in view.
+ */
 function MessageDock({
   side,
   label,
@@ -1559,8 +1563,11 @@ function MessageDock({
   onPress: () => void;
 }) {
   const c = useColors();
+  // Android: the bar's height as last laid out, which the snackbar keeps over.
+  const [height, setHeight] = useState(0);
   return (
     <View
+      onLayout={ANDROID ? (e) => setHeight(Math.round(e.nativeEvent.layout.height)) : undefined}
       style={[
         styles.dock,
         // Android: Material 3's docked bar, 12 over and under its field, in the bars' tone with no line over it.
@@ -1589,6 +1596,7 @@ function MessageDock({
         </Text>
         <Icon name="chat" size={18} color={c.faint} />
       </Pressable>
+      {ANDROID ? <ToastAnchorInView height={height} /> : null}
     </View>
   );
 }

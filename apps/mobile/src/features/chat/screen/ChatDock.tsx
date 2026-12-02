@@ -1,13 +1,14 @@
 import { canTalk } from "@agenteschat/client/lib/audience";
 import { LinearGradient } from "expo-linear-gradient";
-import type { ComponentProps, ComponentRef, RefObject } from "react";
+import { type ComponentProps, type ComponentRef, type RefObject, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type LayoutChangeEvent, StyleSheet, View } from "react-native";
+import { type LayoutChangeEvent, Platform, StyleSheet, View } from "react-native";
 import { KeyboardStickyView, type useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
 import Animated, { type SharedValue } from "react-native-reanimated";
 import { markChatOpening, PERF_BENCH } from "@/lib/perf-bench";
 import { Button, padPastFold, Text, useFoldRoom } from "@/ui";
 import { ComposerFloat, type ComposerFloatSlot } from "@/ui/Composer";
+import { ToastAnchorInView } from "@/ui/Toast";
 import { useColors } from "../../shared/hooks";
 import { type useAwayAsk, WaitingHereBar } from "../asks";
 import { ChatPeek } from "../ChatPeek";
@@ -30,6 +31,7 @@ import type { FollowEnd } from "./useFollowEnd";
 import { LineAskBar, LiveWorkingLine } from "./work-line";
 
 const COMPOSER_INPUT_ID = "chat-composer";
+const ANDROID = Platform.OS === "android";
 
 /** A style handed to an animated view (the capsule's and its neighbours' rest at the dock's sides). */
 type AnimatedViewStyle = ComponentProps<typeof Animated.View>["style"];
@@ -39,7 +41,8 @@ type AnimatedViewStyle = ComponentProps<typeof Animated.View>["style"];
  * the "@" picker, and the composer's box with what stands over the field (the connection, a missing AI, who won't
  * answer, a request out of view, who works while there is no conversation yet) or what stands in its place. A
  * conversation shown over the whole window folded like a book keeps the picker and what is in the box to the half past
- * the fold, the box's background still across the screen (ADR 0212); in a pane they stay as they are.
+ * the fold, the box's background still across the screen (ADR 0212); in a pane they stay as they are. On Android the
+ * snackbar keeps over the box while the conversation is in view, rising with it on the keyboard.
  */
 export function ChatDock({
   lift,
@@ -193,6 +196,8 @@ export function ChatDock({
   const { t } = useTranslation();
   const c = useColors();
   const room = useFoldRoom();
+  // Android: the box's height as last laid out, which the snackbar keeps over (`ToastAnchorInView`).
+  const [toastRoom, setToastRoom] = useState(0);
   return (
     <KeyboardStickyView offset={{ opened: lift }} style={styles.composerDock} pointerEvents="box-none">
       {/* First in the dock, so everything in it draws over the face. Unseen until a pull past the end: it
@@ -223,7 +228,10 @@ export function ChatDock({
       </View>
       <View
         ref={composerRef}
-        onLayout={onComposerBoxLayout}
+        onLayout={(e) => {
+          onComposerBoxLayout(e);
+          if (ANDROID) setToastRoom(Math.round(e.nativeEvent.layout.height));
+        }}
         style={[styles.composer, { paddingBottom: bottomPad }, room && padPastFold(room, DOCK_SIDE)]}
       >
         {/* The conversation fades under the box: no hard edge above it. Over a background, into the
@@ -349,6 +357,8 @@ export function ChatDock({
           </>
         )}
       </View>
+      {/* Android: the snackbar keeps over the box, and over the pane's foot under it in a pane. */}
+      {ANDROID ? <ToastAnchorInView height={toastRoom} ridesKeyboard /> : null}
     </KeyboardStickyView>
   );
 }
