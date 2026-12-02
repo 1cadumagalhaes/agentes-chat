@@ -40797,9 +40797,6 @@
   "errors.said.testFirst": {
     "value": "Test the connection with these settings before turning it on."
   },
-  "errors.said.storageDown": {
-    "value": "The file storage didn't answer. Try again in a moment."
-  },
   "errors.said.voiceLength": {
     "value": "The recording is too long or too short."
   },

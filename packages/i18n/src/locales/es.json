@@ -17128,7 +17128,6 @@
       "soleOwner": "Eres la única persona dueña de un espacio de trabajo con otros miembros. Haz dueña a otra persona, o borra el espacio de trabajo, antes.",
       "soleOwnerOutside": "Eres la única persona dueña de un espacio de trabajo cuyas otras personas son colaboradores externos, que no pueden ser propietarios. Invita a un miembro y hazlo propietario, o borra el espacio de trabajo, antes.",
       "testFirst": "Prueba la conexión con estos datos antes de activarla.",
-      "storageDown": "El almacenamiento de archivos no respondió. Intenta de nuevo en un momento.",
       "voiceLength": "La grabación es demasiado larga o demasiado corta.",
       "sendAgain": "El archivo no llegó completo. Envíalo de nuevo.",
       "serverKey": "Esta clave está en la configuración del servidor.",

@@ -17208,8 +17208,6 @@ export const en = {
       soleOwnerOutside:
         "You're the only owner of a workspace whose other people are outside collaborators, who can't be owners. Invite a member and make them an owner, or delete the workspace, first.",
       testFirst: "Test the connection with these settings before turning it on.",
-      /** The server's file storage didn't answer (`storage.unavailable`): it passes, so try again. */
-      storageDown: "The file storage didn't answer. Try again in a moment.",
       voiceLength: "The recording is too long or too short.",
       sendAgain: "The file didn't arrive whole. Send it again.",
       serverKey: "This key is set in the server's settings.",
