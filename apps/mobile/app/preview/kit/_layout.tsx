@@ -55,6 +55,14 @@ function KitStack() {
         <Stack.Screen name="chat" options={page} />
         <Stack.Screen name="header" options={page} />
         <Stack.Screen name="me" options={cover} />
+        <Stack.Screen
+          name="edge"
+          options={({ route }) =>
+            (route.params as { v?: string } | undefined)?.v === "hard"
+              ? { ...cover, scrollEdgeEffects: { top: "hard" } }
+              : cover
+          }
+        />
       </Stack>
     </PreviewOrg>
   );
