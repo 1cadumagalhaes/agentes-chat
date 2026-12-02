@@ -258,7 +258,7 @@ import {
 } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
-import { anchorShift, anchorsScroll, type RowResize, topInList } from "@/chat/anchor";
+import { anchorShift, anchorsScroll, listMover, type RowResize, topInList } from "@/chat/anchor";
 import { tokenizeBody } from "@/chat/body";
 import { ChatMedia } from "@/chat/ChatMedia";
 import { ChatVoice } from "@/chat/ChatVoice";
@@ -1501,7 +1501,7 @@ function ChannelView({
     // Scroll anchoring already moved a list that isn't at its very top (Chromium, measured: also when only read here).
     if (anchorsScroll() && el.scrollTop > 0) return;
     // By what came above, not back to where the list was: the person may have scrolled on since the page was asked for.
-    if (a.row.isConnected) el.scrollTop += topInList(el, a.row) - a.top;
+    if (a.row.isConnected) listMover(el).by(topInList(el, a.row) - a.top);
   }, [older]);
 
   // Every thread with replies is one line under its root; its replies live in the panel.
@@ -1862,6 +1862,7 @@ function ChannelView({
   useEffect(() => {
     const el = scroller.current;
     if (!el || typeof ResizeObserver === "undefined") return;
+    const move = listMover(el);
     // What grew during a glide down (the activity bar opening as the message goes out, the first words) is
     // followed once the glide ends: the glide stops at the end it was given. It glides on to the new end, never
     // jumps there; what grows during that second glide (words streaming in) is caught up at once after it.
@@ -1902,8 +1903,7 @@ function ChannelView({
           resized.push({ top: target.getBoundingClientRect().top - listTop, before, after });
       }
       if (stick.current || Date.now() < autoScrollUntil.current) return;
-      const shift = anchorShift(resized, el.scrollTop);
-      if (shift !== 0) el.scrollTop += shift;
+      move.by(anchorShift(resized, el.scrollTop));
     };
     // What stands above the list folding away (the day's greeting, a bar) moves its top edge up: read further up, the
     // words on screen stay where they are. Only up: what appears above it as the conversation opens is where the
@@ -1913,7 +1913,7 @@ function ChannelView({
     let top = edge();
     const keep = () => {
       const now = edge();
-      if (now < top && !stick.current && Date.now() >= autoScrollUntil.current) el.scrollTop -= top - now;
+      if (now < top && !stick.current && Date.now() >= autoScrollUntil.current) move.by(now - top);
       top = now;
     };
     const ro = new ResizeObserver((entries) => {
@@ -3021,7 +3021,9 @@ function ChannelView({
                                 (byPerson && selectingIn(e.currentTarget));
                               if (byPerson) datePill.current?.poke();
                               const ahead = e.currentTarget.clientHeight * PAGE_AHEAD_SCREENS;
-                              if (byPerson && e.currentTarget.scrollTop <= ahead) loadOlder();
+                              // Where the person reads, a shift held during a fling included: else each page landing asks for the next.
+                              const readTop = e.currentTarget.scrollTop + listMover(e.currentTarget).held;
+                              if (byPerson && readTop <= ahead) loadOlder();
                               if (upByPerson && previousTop !== null && e.currentTarget.scrollTop < previousTop) {
                                 letGo();
                                 return;

@@ -6982,6 +6982,10 @@ html:not([data-pointer]) .tr-ok:focus-visible {
 .channel__messages[data-manual-anchor] .ac-msg:not([data-sized]) {
   content-visibility: visible;
 }
+/* A shift held back while a touch scroll runs (`listMover`, chat/anchor.ts): writing scrollTop would stop it. */
+.channel__messages[data-anchor-held] > * {
+  translate: 0 var(--anchor-held);
+}
 /*
  * The newest rows are never skipped either (the last three): a row that just came in starts skipped, at the 56px
  * placeholder, until the next frame finds it on screen. The glide down to a message I sent reads the list's end in
