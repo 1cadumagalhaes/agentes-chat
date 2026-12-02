@@ -353,8 +353,9 @@ function useMyChannels(from: AgentProposal | null) {
 }
 
 /**
- * A step's screen: the native bar ("Criar agente", where the step stands under it, the system's back) over the grouped
- * gray, and the step's one action pinned under its scroll, riding the keyboard.
+ * A step's screen: the native bar ("Create agent", where the step stands under it, the system's back) over the grouped
+ * gray, and the step's one action pinned under its scroll, riding the keyboard: the keyboard's padding raises it by the
+ * keyboard's whole height, and Android's snackbar keeps over it there too.
  */
 function StepPage({
   subtitle,
@@ -379,7 +380,11 @@ function StepPage({
         >
           {children}
         </ScrollView>
-        {bar ? <BottomBar bottom={insets.bottom}>{bar}</BottomBar> : null}
+        {bar ? (
+          <BottomBar bottom={insets.bottom} ridesKeyboard>
+            {bar}
+          </BottomBar>
+        ) : null}
       </KeyboardAvoidingView>
     </View>
   );

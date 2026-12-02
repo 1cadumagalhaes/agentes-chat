@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { composerLift } from "../src/features/chat/dock-height";
 import { appColors } from "../src/ui/palette";
+import { onAnchors, publishAnchor, publishedAnchors, snackbarFloor, type ToastAnchor } from "../src/ui/toast-anchors";
 
 const src = (path: string) => readFileSync(join(import.meta.dir, "../src", path), "utf8");
 /** The text with every run of whitespace as one space (lines the formatter may wrap). */
@@ -33,13 +35,14 @@ describe("Android's toast is Material 3's snackbar", () => {
   const view = between(toast, "function SnackbarView(", "\nconst styles = StyleSheet.create(");
   const layer = between(toast, "function SnackbarLayer(", "\n/**");
 
-  test("at the bottom: over what sits there (the safe area's bottom by default) and over the keyboard as it moves", () => {
-    expect(layer).toContain("const anchor = useSyncExternalStore(onAnchors, topAnchor);");
-    expect(layer).toContain("const under = anchor?.height ?? navigation;");
-    // keyboard-controller's own value (negative while up, without the navigation bar), read without its hooks' change
-    // of the window's keyboard mode.
-    expect(layer).toContain("const keyboard = useKeyboardContext().reanimated.height;");
-    expect(layer).toContain("const floor = rides ? under + keyboardUp : Math.max(under, navigation + keyboardUp);");
+  test("at the bottom: over what stands highest there (the safe area's bottom by default) and over the keyboard as they move", () => {
+    // The same list until an anchor comes or goes, so its worklet is made again only then.
+    expect(layer).toContain("const anchors = useSyncExternalStore(onAnchors, publishedAnchors);");
+    // keyboard-controller's own values (the height negative while up, how far it has come in), read without its hooks'
+    // change of the window's keyboard mode.
+    expect(layer).toContain("const { height: keyboard, progress } = useKeyboardContext().reanimated;");
+    expect(layer).toContain("const navigation = insets.bottom;");
+    expect(layer).toContain("const floor = snackbarFloor(anchors, keyboard.get(), progress.get(), navigation);");
     expect(layer).toContain("return { transform: [{ translateY: -(floor + SNACK_GAP) }] };");
     expect(toast).toContain('snackLayer: { position: "absolute", bottom: 0, alignItems: "center" },');
     // Compose pads its snackbar 12 all round: the toast's sides.
@@ -48,28 +51,130 @@ describe("Android's toast is Material 3's snackbar", () => {
     expect(layer).toMatch(/<GestureHandlerRootView pointerEvents="box-none" style=\{styles\.snackRoot\}>/);
   });
 
-  test("the bottom's chrome publishes itself; the tallest one published wins and each takes its own back", () => {
+  test("the bottom's chrome publishes itself and each takes its own back; the list read stays the same until one comes or goes", () => {
     const anchor = between(toast, "export function useToastAnchor(", "\n}\n");
     expect(anchor).toContain("if (!ANDROID || height === undefined) return;");
-    expect(anchor).toContain("anchors.push(entry);");
-    expect(anchor).toMatch(
-      /return \(\) => \{\s*const at = anchors\.indexOf\(entry\);\s*if \(at >= 0\) anchors\.splice\(at, 1\);/,
-    );
-    // What stands highest, whatever order the effects ran in (a tab root's FAB over the navigation bar): the stored
-    // object itself, so the snapshot stays the same until an anchor comes or goes.
-    expect(flat(toast)).toContain(
-      "const topAnchor = () => anchors.reduce<ToastAnchor | null>((top, e) => (top === null || e.anchor.height > top.height ? e.anchor : top), null);",
-    );
+    expect(anchor).toContain("return publishAnchor({ height, ridesKeyboard: rides, keyboardLift: lift });");
+    expect(anchor).toContain("}, [height, rides, lift]);");
     expect(toast).not.toContain("latestAnchor");
-    expect(toast).toMatch(/export interface ToastAnchor \{\s*height: number;\s*ridesKeyboard\?: boolean;\s*\}/);
+    expect(toast).not.toContain("topAnchor");
+    const anchors = src("ui/toast-anchors.ts");
+    expect(anchors).toMatch(
+      /export interface ToastAnchor \{\s*height: number;\s*ridesKeyboard\?: boolean;\s*keyboardLift\?: number;\s*\}/,
+    );
+
+    let heard = 0;
+    const stop = onAnchors(() => {
+      heard += 1;
+    });
+    const before = publishedAnchors();
+    // Read twice with nothing new: the same list, so `useSyncExternalStore` keeps its snapshot.
+    expect(publishedAnchors()).toBe(before);
+    const tab: ToastAnchor = { height: 128 };
+    const takeTabBack = publishAnchor(tab);
+    // Two alike are two publishes: each takes only its own back.
+    const takeTwinBack = publishAnchor(tab);
+    const both = publishedAnchors();
+    expect(both).not.toBe(before);
+    expect(publishedAnchors()).toBe(both);
+    expect(both.length).toBe(before.length + 2);
+    expect(heard).toBe(2);
+    takeTwinBack();
+    expect(publishedAnchors().length).toBe(before.length + 1);
+    expect(publishedAnchors()).toContainEqual(tab);
+    // Taken back twice, the second time changes nothing and tells no one.
+    takeTwinBack();
+    expect(heard).toBe(3);
+    takeTabBack();
+    expect(publishedAnchors()).toEqual(before);
+    expect(heard).toBe(4);
+    stop();
+    publishAnchor(tab)();
+    expect(heard).toBe(4);
+  });
+
+  test("with the keyboard up the snackbar keeps over the keyboard itself: edge to edge its height reaches from the window's edge", () => {
+    const navigation = 48;
+    // Nothing published: over the system's navigation, then over the keyboard (whose height has the navigation under
+    // it already), not the navigation's height over the keyboard's.
+    expect(snackbarFloor([], 0, 0, navigation)).toBe(48);
+    expect(snackbarFloor([], -330, 1, navigation)).toBe(330);
+    // A tab root's navigation bar and its FAB don't ride: the keyboard covers them, and the snackbar keeps over it.
+    const tabs: ToastAnchor = { height: 80 + navigation };
+    const fab: ToastAnchor = { height: 80 + navigation + 16 + 56 };
+    expect(snackbarFloor([tabs, fab], 0, 0, navigation)).toBe(200);
+    expect(snackbarFloor([tabs, fab], -330, 1, navigation)).toBe(330);
+    // A keyboard lower than the FAB's top leaves the FAB the higher.
+    expect(snackbarFloor([tabs, fab], -150, 0.5, navigation)).toBe(200);
+  });
+
+  test("a riding bar's snackbar rises as the bar does: the keyboard's height less its sticky view's offset", () => {
+    const navigation = 48;
+    // A phone's conversation over three-button navigation: the box (its 6, the field's 49, its bottom padding of 48),
+    // its sticky view's `lift` that bottom padding less the 8 kept over the keys.
+    const box: ToastAnchor = { height: 6 + 49 + 48, ridesKeyboard: true, keyboardLift: 48 - 8 };
+    expect(snackbarFloor([box], 0, 0, navigation)).toBe(103);
+    expect(snackbarFloor([box], -330, 1, navigation)).toBe(103 + 330 - 40);
+    // On its way in, as the conversation reads its own dock's rise.
+    for (const [keyboard, progress] of [
+      [-165, 0.5],
+      [-33, 0.1],
+      [-330, 1],
+    ] as const)
+      expect(snackbarFloor([box], keyboard, progress, navigation)).toBe(
+        box.height + composerLift(keyboard, progress, 40),
+      );
+    // A bar a keyboard's padding raises (no offset) rises by the keyboard's whole height.
+    const padded: ToastAnchor = { height: 112, ridesKeyboard: true };
+    expect(snackbarFloor([padded], -330, 1, navigation)).toBe(112 + 330);
+    // An offset is a riding bar's alone: one that doesn't ride stays where the keyboard covers it.
+    expect(snackbarFloor([{ height: 112, keyboardLift: 48 }], -330, 1, navigation)).toBe(330);
+  });
+
+  test("with the keyboard up, a composer that rode up above it wins over a taller FAB the keyboard covers", () => {
+    // A wide screen shows the list's FAB and the open conversation side by side in the same focused tab: the FAB over
+    // the 80 navigation bar, and the composer's one-line box in a pane whose foot stands that bar's height up, its
+    // sticky view's `lift` holding that foot.
+    const navigation = 48;
+    const below = 80 + navigation;
+    const fab: ToastAnchor = { height: 80 + navigation + 16 + 56 };
+    const composer: ToastAnchor = { height: 65 + below, ridesKeyboard: true, keyboardLift: 2 + below };
+    // The keyboard down, the FAB stands higher; up, the composer that rode over it does.
+    expect(snackbarFloor([fab, composer], 0, 0, navigation)).toBe(200);
+    expect(snackbarFloor([fab, composer], -330, 1, navigation)).toBe(65 + below + 330 - (2 + below));
+    // Whichever came first.
+    expect(snackbarFloor([composer, fab], -330, 1, navigation)).toBe(
+      snackbarFloor([fab, composer], -330, 1, navigation),
+    );
+    expect(snackbarFloor([composer, fab], 0, 0, navigation)).toBe(200);
   });
 
   test("a docked bar is published only while its screen is in view, from the window's bottom (a pane's foot under it)", () => {
     const leaf = between(toast, "export function ToastAnchorInView(", "\n}\n");
     expect(leaf).toContain("const inView = useIsFocused();");
     expect(leaf).toContain("const below = usePane()?.below ?? 0;");
-    expect(leaf).toContain("useToastAnchor(inView && height > 0 ? { height: height + below, ridesKeyboard } : null);");
+    // The sticky view's offset goes as it is given: the conversation's `lift` holds a pane's foot already.
+    expect(leaf).toContain(
+      "useToastAnchor(inView && height > 0 ? { height: height + below, ridesKeyboard, keyboardLift } : null);",
+    );
     expect(leaf).toContain("return null;");
+  });
+
+  test("a bar that publishes itself takes the offset of the sticky view around it: a settings form's docked action", () => {
+    const anchor = between(toast, "export function useToastAnchor(", "\n}\n");
+    expect(anchor).toContain("const carried = useContext(KeyboardLiftContext);");
+    expect(anchor).toContain("const lift = rides ? (anchor?.keyboardLift ?? carried) : 0;");
+    expect(toast).toContain("const KeyboardLiftContext = createContext(0);");
+    expect(toast).toContain(
+      "return <KeyboardLiftContext.Provider value={lift}>{children}</KeyboardLiftContext.Provider>;",
+    );
+    // The action rises by the keyboard's height less its home indicator's room (Android has no ‹ › bar under it).
+    const settings = src("features/settings/parts.tsx");
+    expect(settings).toContain("const behind = insets.bottom - toolbarRoom;");
+    expect(flat(settings)).toContain("<KeyboardStickyView offset={{ opened: behind }}");
+    expect(settings).toMatch(
+      /<ToastKeyboardLift lift=\{behind\}>\s*<BottomBar bottom=\{insets\.bottom\} ridesKeyboard>\s*\{bottom\}\s*<\/BottomBar>\s*<\/ToastKeyboardLift>/,
+    );
   });
 
   test("its shape and words are SnackbarTokens': inverse surface, 4 at the corners, 48 for a line, Level3, 600 at most", () => {

@@ -225,9 +225,10 @@ describe("docked bars are Material 3's bottom bar on Android", () => {
         "features/dashboards/WidgetScreen.tsx",
         "{ANDROID ? <ToastAnchorInView height={height} ridesKeyboard /> : null}",
       ],
+      // The conversation's composer box, rising with the keyboard by its dock's own `lift`.
       [
-        "features/chat/screen/ChatDock.tsx",
-        "{ANDROID ? <ToastAnchorInView height={toastRoom} ridesKeyboard /> : null}",
+        "features/chat/ChatScreen.tsx",
+        "{(height) => <ToastAnchorInView height={Math.round(height)} ridesKeyboard keyboardLift={lift} />}",
       ],
     ];
     for (const [file, line] of anchors)
@@ -239,8 +240,15 @@ describe("docked bars are Material 3's bottom bar on Android", () => {
     expect(flat(src("features/dashboards/WidgetScreen.tsx"))).toContain(
       "onLayout={ANDROID ? (e) => setHeight(Math.round(e.nativeEvent.layout.height)) : undefined}",
     );
-    expect(flat(src("features/chat/screen/ChatDock.tsx"))).toContain(
-      "onLayout={(e) => { onComposerBoxLayout(e); if (ANDROID) setToastRoom(Math.round(e.nativeEvent.layout.height)); }}",
+    // The conversation's box height reaches its anchor through the dock's store, read in a leaf of its own: kept in the
+    // dock's state, each layout of the box (a field growing a line, the working line coming and going) drew the whole
+    // dock again.
+    const dock = src("features/chat/screen/ChatDock.tsx");
+    expect(dock).toContain("onLayout={onComposerBoxLayout}");
+    for (const gone of ["toastRoom", "useState", "ToastAnchorInView"])
+      expect({ gone, there: dock.includes(gone) }).toEqual({ gone, there: false });
+    expect(src("features/chat/ChatScreen.tsx")).toMatch(
+      /\{ANDROID && !peeking \? \(\s*<DockRoom dock=\{dock\}>\s*\{\(height\) => <ToastAnchorInView [^}]*\} ridesKeyboard keyboardLift=\{lift\} \/>\}\s*<\/DockRoom>\s*\) : null\}/,
     );
   });
 

@@ -45,6 +45,7 @@ import { usePane } from "./pane";
 import { Text } from "./Text";
 import { useWindowFold } from "./TwoPane";
 import { motion, ThemeColorsOverride, useTheme } from "./theme";
+import { onAnchors, publishAnchor, publishedAnchors, snackbarFloor, type ToastAnchor } from "./toast-anchors";
 import { CHROME_MAX_SCALE, weights } from "./type-scale";
 
 export interface ToastInput {
@@ -142,72 +143,57 @@ export function useToast(): ToastFn {
 }
 
 /**
- * What sits at the bottom of the screen, which Android's snackbar keeps over (Material 3 stacks it over the bottom bar,
- * a FAB and a docked bar). `height`: its top, in points over the window's bottom edge, with the keyboard down (a tab
- * root's: the navigation bar's 80 over the system's navigation inset, the work line on it; a FAB's: its own top over
- * all that). `ridesKeyboard`: it rises with the keyboard (a composer's dock), so the snackbar keeps over it there too;
- * otherwise the keyboard covers it and the snackbar keeps over the keyboard.
+ * How much less than the keyboard's height a riding anchor published inside rises by when it doesn't say itself
+ * (`ToastAnchor.keyboardLift`): the `opened` offset of the `KeyboardStickyView` it is drawn in, for a bar that publishes
+ * itself and knows nothing of the view that carries it (a settings form's docked `BottomBar`). None: the whole height.
  */
-export interface ToastAnchor {
-  height: number;
-  ridesKeyboard?: boolean;
-}
+const KeyboardLiftContext = createContext(0);
 
-/** Every anchor published now, in the order they came. */
-const anchors: { anchor: ToastAnchor }[] = [];
-const anchorListeners = new Set<() => void>();
-
-function anchorsChanged() {
-  for (const listener of anchorListeners) listener();
-}
-
-function onAnchors(listener: () => void) {
-  anchorListeners.add(listener);
-  return () => {
-    anchorListeners.delete(listener);
-  };
+/**
+ * Android: a riding anchor published inside (`useToastAnchor`) rises by the keyboard's height less `lift`, the `opened`
+ * offset of the `KeyboardStickyView` around it, unless it says otherwise. Draws nothing of its own; iOS reads none.
+ */
+export function ToastKeyboardLift({ lift, children }: { lift: number; children: ReactNode }) {
+  return <KeyboardLiftContext.Provider value={lift}>{children}</KeyboardLiftContext.Provider>;
 }
 
 /**
- * The tallest anchor published: what stands highest at the foot, so the snackbar clears all of it (a FAB over the
- * navigation bar). Not the latest: which one comes last follows the order effects run in (a parent's after its
- * children's: the tabs' bar after the FAB of the screen inside them), not which one stands higher. The stored object
- * itself, so the snapshot stays the same until an anchor comes or goes.
- */
-const topAnchor = () =>
-  anchors.reduce<ToastAnchor | null>((top, e) => (top === null || e.anchor.height > top.height ? e.anchor : top), null);
-
-/**
- * Publishes what sits at the bottom of the screen while the caller is mounted and passes one; null while it has
- * nothing there (a tab root under a pushed screen). Android's snackbar keeps over the tallest one published, and over
- * the system's navigation when there is none. iOS's toast comes from the top and reads none.
+ * Publishes what sits at the bottom of the screen (`ToastAnchor`) while the caller is mounted and passes one; null
+ * while it has nothing there (a tab root under a pushed screen). Android's snackbar keeps over the one that stands
+ * highest with the keyboard taken into account (`snackbarFloor`), and over the system's navigation when there is none.
+ * A riding one with no `keyboardLift` of its own takes the sticky view's around it (`ToastKeyboardLift`). iOS's toast
+ * comes from the top and reads none.
  */
 export function useToastAnchor(anchor: ToastAnchor | null) {
+  const carried = useContext(KeyboardLiftContext);
   const height = anchor?.height;
   const rides = anchor?.ridesKeyboard === true;
+  const lift = rides ? (anchor?.keyboardLift ?? carried) : 0;
   useEffect(() => {
     if (!ANDROID || height === undefined) return;
-    const entry = { anchor: { height, ridesKeyboard: rides } };
-    anchors.push(entry);
-    anchorsChanged();
-    return () => {
-      const at = anchors.indexOf(entry);
-      if (at >= 0) anchors.splice(at, 1);
-      anchorsChanged();
-    };
-  }, [height, rides]);
+    return publishAnchor({ height, ridesKeyboard: rides, keyboardLift: lift });
+  }, [height, rides, lift]);
 }
 
 /**
  * Android: a bar docked at the foot of the screen it is drawn in, published while that screen is the one in view (a
  * screen pushed over it, or another tab, takes it back). `height`: the bar's, from that screen's bottom edge, which in
- * a pane (ADR 0212) stands over the window's by the pane's `below`. Draws nothing; render it only on Android, so iOS's
- * screens read no focus for it.
+ * a pane (ADR 0212) stands over the window's by the pane's `below`. `keyboardLift`: a riding bar's, the `opened` offset
+ * its sticky view is given, as it is (no `below` added: the conversation's `lift` holds it already). Draws nothing;
+ * render it only on Android, so iOS's screens read no focus for it.
  */
-export function ToastAnchorInView({ height, ridesKeyboard = false }: { height: number; ridesKeyboard?: boolean }) {
+export function ToastAnchorInView({
+  height,
+  ridesKeyboard = false,
+  keyboardLift,
+}: {
+  height: number;
+  ridesKeyboard?: boolean;
+  keyboardLift?: number;
+}) {
   const inView = useIsFocused();
   const below = usePane()?.below ?? 0;
-  useToastAnchor(inView && height > 0 ? { height: height + below, ridesKeyboard } : null);
+  useToastAnchor(inView && height > 0 ? { height: height + below, ridesKeyboard, keyboardLift } : null);
   return null;
 }
 
@@ -503,22 +489,19 @@ function rubberband(overshoot: number, dimension = 80, constant = 0.55) {
 /**
  * Where Android's snackbar is drawn: TrueSheet's overlay too (above every sheet, touches that miss it going through),
  * at the window's bottom, `SNACK_GAP` over what stands highest there (`useToastAnchor`; none: the system's navigation)
- * and over the keyboard while it is up, as it moves. The keyboard's height is keyboard-controller's own value, read
- * without its hooks' change of the window's keyboard mode.
+ * and over the keyboard while it is up, as they move (`snackbarFloor`). The keyboard's values are keyboard-controller's
+ * own, read without its hooks' change of the window's keyboard mode.
  */
 function SnackbarLayer({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const sides = toastInsets(width, activeWindowFold(useWindowFold()));
-  const anchor = useSyncExternalStore(onAnchors, topAnchor);
-  const keyboard = useKeyboardContext().reanimated.height;
+  // The same list until an anchor comes or goes: the worklet below is made again only then.
+  const anchors = useSyncExternalStore(onAnchors, publishedAnchors);
+  const { height: keyboard, progress } = useKeyboardContext().reanimated;
   const navigation = insets.bottom;
-  const under = anchor?.height ?? navigation;
-  const rides = anchor?.ridesKeyboard === true;
   const lift = useAnimatedStyle(() => {
-    // Negative while the keyboard is up, and without the system's navigation under it.
-    const keyboardUp = -keyboard.get();
-    const floor = rides ? under + keyboardUp : Math.max(under, navigation + keyboardUp);
+    const floor = snackbarFloor(anchors, keyboard.get(), progress.get(), navigation);
     return { transform: [{ translateY: -(floor + SNACK_GAP) }] };
   });
   return (

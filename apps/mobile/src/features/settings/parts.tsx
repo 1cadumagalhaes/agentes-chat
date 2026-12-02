@@ -20,6 +20,7 @@ import { Button, GroupedList, GroupedRow, type HeaderAction, type IconName, Lock
 import { DRAG_DISMISS, KeyboardBar, TOOLBAR_HEIGHT } from "@/ui/auth/AuthScaffold";
 import { NavBarScrim, useScrolledBar } from "@/ui/navigation";
 import { usePane, useReadableSide } from "@/ui/pane";
+import { ToastKeyboardLift } from "@/ui/Toast";
 import { useColors, useNow, usePullRefresh } from "../shared/hooks";
 import { showActionSheet } from "../shared/PickerSheet";
 import { PushedLargeTitle } from "../shared/PushedLargeTitle";
@@ -149,6 +150,9 @@ function CompactPage({
   // (its height less the home indicator's room, which drops behind the keyboard) is kept clear of a focused field.
   const [dockHeight, setDockHeight] = useState(0);
   const toolbarRoom = toolbar ? TOOLBAR_HEIGHT : 0;
+  // With the keyboard up, what of the docked action drops behind it: the home indicator's room, less the ‹ › bar it
+  // stands on with a form's. It rises by the keyboard's height less this.
+  const behind = insets.bottom - toolbarRoom;
   const docked = bottom ? Math.max(0, dockHeight - insets.bottom) : 0;
   const bar = toolbarRoom + docked;
   return (
@@ -192,13 +196,13 @@ function CompactPage({
         </Locked>
       </KeyboardAwareScrollView>
       {bottom ? (
-        <KeyboardStickyView
-          offset={{ opened: insets.bottom - toolbarRoom }}
-          onLayout={(e) => setDockHeight(e.nativeEvent.layout.height)}
-        >
-          <BottomBar bottom={insets.bottom} ridesKeyboard>
-            {bottom}
-          </BottomBar>
+        <KeyboardStickyView offset={{ opened: behind }} onLayout={(e) => setDockHeight(e.nativeEvent.layout.height)}>
+          {/* Android: the snackbar keeps over the action as it rises, the keyboard's height less `behind`. */}
+          <ToastKeyboardLift lift={behind}>
+            <BottomBar bottom={insets.bottom} ridesKeyboard>
+              {bottom}
+            </BottomBar>
+          </ToastKeyboardLift>
         </KeyboardStickyView>
       ) : (
         <NavBarScrim color={c.grouped} />

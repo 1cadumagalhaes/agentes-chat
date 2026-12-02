@@ -12,7 +12,9 @@ describe("the settings and Você page frames", () => {
     expect(page).toContain("keyboardDismissMode={DRAG_DISMISS}");
     // The docked action sits over the keyboard (over the system's ‹ › bar too) and a focused field stays clear of it.
     expect(page).toContain("<KeyboardStickyView");
-    expect(page).toContain("offset={{ opened: insets.bottom - toolbarRoom }}");
+    // With the keyboard up, the home indicator's room drops behind it (less the ‹ › bar the action stands on).
+    expect(page).toContain("const behind = insets.bottom - toolbarRoom;");
+    expect(page).toContain("offset={{ opened: behind }}");
     expect(page).toContain("const bar = toolbarRoom + docked;");
     expect(page).toContain("bottomOffset={bar + FIELD_CLEARANCE}");
     // The home indicator's room is the docked bar's, never added twice under the content.

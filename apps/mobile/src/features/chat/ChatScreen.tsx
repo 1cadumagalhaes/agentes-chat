@@ -26,6 +26,7 @@ import { usePush } from "@/providers/push";
 import { useToast } from "@/ui";
 import { createComposerFloat } from "@/ui/Composer";
 import { usePane } from "@/ui/pane";
+import { ToastAnchorInView } from "@/ui/Toast";
 import { AgentSetupIntro } from "../agents/setup/SetupCard";
 import { OpenHandoffProvider } from "../browser/open";
 import { MissionCardView } from "../missions/cards";
@@ -99,6 +100,7 @@ const LIST_UP_FRAME_MS = 50;
  * tall as the bar, under its clear header. iOS's bar stays clear, the conversation fading under it.
  */
 const OPAQUE_BAR = Platform.OS === "android";
+const ANDROID = Platform.OS === "android";
 
 /** The window's size: what an iPhone's pushed conversation fills, its bar clear over it. */
 const windowSize = () => {
@@ -1045,6 +1047,14 @@ function Chat({
                 join={join}
               />
             )}
+            {/* Android: the snackbar keeps over the composer's box while the conversation is in view, rising with it
+                on the keyboard by the dock's own `lift` (a pane's foot in it). The box's height is read here alone,
+                so a field growing a line or the working line coming and going never draws the dock again for it. */}
+            {ANDROID && !peeking ? (
+              <DockRoom dock={dock}>
+                {(height) => <ToastAnchorInView height={Math.round(height)} ridesKeyboard keyboardLift={lift} />}
+              </DockRoom>
+            ) : null}
           </DockGestureArea>
           <TeamFlight barHeight={headerHeight} />
           {PERF_BENCH ? <OpeningMark at="renderEnd" /> : null}

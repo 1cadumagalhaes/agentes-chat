@@ -28,9 +28,13 @@ test("the dock's height redraws only what is drawn from it, never the whole conv
   expect(chat).not.toContain("setComposerHeight");
   expect(chat).toContain("const [dock] = useState(createDockHeight);");
   expect(chat).toMatch(/boxHeight\.set\(height\);[\s\S]{0,200}dock\.set\(height\);\s*watchList\(\);/);
-  // Read where it is drawn: the keyboard's gesture area, an empty conversation's greeting, the skeleton.
+  // Read where it is drawn: the keyboard's gesture area, an empty conversation's greeting, the skeleton, and the anchor
+  // Android's snackbar keeps over (the dock itself keeps no copy of it in its state).
   expect(chat).toContain("<DockGestureArea dock={dock} lift={lift}>");
-  expect(chat.match(/<DockRoom dock=\{dock\}>/g)).toHaveLength(2);
+  expect(chat.match(/<DockRoom dock=\{dock\}>/g)).toHaveLength(3);
+  expect(chat).toContain(
+    "{(height) => <ToastAnchorInView height={Math.round(height)} ridesKeyboard keyboardLift={lift} />}",
+  );
   expect(chat).toContain(
     "const useDockHeight = (dock: DockHeight) => useSyncExternalStore(dock.subscribe, dock.get, dock.get);",
   );
