@@ -40,6 +40,7 @@ import { mobilePtBR } from "../../src/i18n/keys.pt-BR";
 
 const APP = join(import.meta.dir, "../..");
 const read = (path: string) => readFileSync(join(APP, path), "utf8");
+const root = (path: string) => readFileSync(join(APP, "../..", path), "utf8");
 const SHARED = "app/(app)/(main,sheet)";
 
 /** What the router was asked to do, in order. */
@@ -170,9 +171,10 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
     expect(bar).toContain("onPress={() => open(to)}");
     expect(bar).toContain("<Stack.Toolbar.Menu inline>");
     expect(bar).toContain('<Stack.Toolbar.MenuAction icon="powerplug" onPress={() => open("connectors")}>');
-    // A row opens its sheet over Chats, once no sheet is still leaving; the search left on the root is over.
+    // A row opens its sheet over Chats, once no sheet is still leaving; the search left on the root is over, the
+    // system's field closed with it (the bar's close, `end`).
     expect(bar).toMatch(
-      /const open = \(to: SheetSection\) => \{\s*if \(model\.active\) model\.cancel\(\);\s*openSectionSheet\(to, base\);/,
+      /const open = \(to: SheetSection\) => \{\s*if \(model\.active\) end\(\);\s*openSectionSheet\(to, base\);/,
     );
     const sheet = read("src/features/dock/SectionSheet.tsx");
     expect(sheet).toContain("afterSheets(() => router.push(sectionSheetHref(name, base, query) as never));");
@@ -192,13 +194,10 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
     expect(bar).toContain("const pull = useSearchPull(model);");
     expect(read("src/ui/searchSlot.ts")).toContain("pull: PullRefresh;");
     expect(bar).toContain("<SearchSlot.Provider value={slot}>");
-    expect(bar).toContain("const onCancelButtonPress = useLatest(() => model.cancel());");
-    // Closed by the system with nothing typed, the search is over; with words, the results stay.
-    expect(bar).toContain("if (!model.hasWords) model.cancel();");
     // The field's handlers keep one identity, so its options are not registered anew on every render.
     expect(bar).toContain("onChangeText={onChangeText}");
     // A place opened from the menu ends the search left on this root.
-    expect(bar).toContain("if (model.active) model.cancel();");
+    expect(bar).toContain("if (model.active) end();");
     const shell = read("src/ui/LargeTitleScreen.tsx");
     expect(shell).toContain("const slot = useContext(SearchSlot);");
     // The search's content is never swapped in for the root's: both are in the list, the root's kept (`SearchSwap`).
@@ -273,13 +272,73 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
       /const end = useLatest\(\(\) => \{\s*bar\.current\?\.cancelSearch\(\);\s*model\.cancel\(\);\s*\}\);/,
     );
     // The field's X reports its cancel to the same model, so both ways end alike.
-    expect(bar).toContain("onCancelButtonPress={onCancelButtonPress}");
+    expect(bar).toContain("onCancelButtonPress={onClose}");
     const model = read("src/features/search/model.ts");
     expect(model).toMatch(
       /const cancel = \(\) => \{\s*setQ\(""\);\s*setChips\(\[\]\);\s*setSearching\(false\);\s*words\.blur\(\);\s*Keyboard\.dismiss\(\);\s*\};/,
     );
     // The preview leaves the search the same way, by the close's own action.
     expect(bar).toContain("cancel: end,");
+  });
+
+  test("the search ends only when the person ends it: a drag puts the keyboard away and the search stays", () => {
+    const bar = read("src/features/dock/SectionBar.tsx");
+    // A blur alone (the keyboard put away as the list is dragged) never ends it, with words or none: the field has no
+    // blur handler, and nothing asks whether words are typed to decide it.
+    expect(bar).not.toContain("onBlur");
+    expect(bar).not.toContain("hasWords");
+    // The lists still put the keyboard away as they are dragged, as the system's own searches do.
+    const shell = read("src/ui/LargeTitleScreen.tsx");
+    expect(shell.match(/keyboardDismissMode="on-drag"/g)).toHaveLength(2);
+    // The system's search closing ends the app's: its X (the cancel the field reports) and the search controller's
+    // dismissal (`onClose`), each the model's cancel.
+    expect(bar).toContain("const onClose = useLatest(() => model.cancel());");
+    expect(bar).toContain("onCancelButtonPress={onClose}");
+    expect(bar).toContain("onClose={onClose}");
+    // The app ending it closes the system's too: the top bar's close and a place opened from the menu both go through
+    // `end`, which deactivates the system's search, then cancels the model's.
+    expect(bar).toMatch(/const end = useLatest\(\(\) => \{\s*bar\.current\?\.cancelSearch\(\);\s*model\.cancel\(\);/);
+    expect(bar).toContain('close: { icon: "x", sf: "xmark", label: closeLabel, onPress: end }');
+    expect(bar).toContain("if (model.active) end();");
+    // No other end: the model's cancel runs from `end` and from the system's close, nowhere else.
+    expect(bar.match(/model\.cancel\(\)/g)).toHaveLength(2);
+    // The text the X clears comes with its cancel, before the app draws again: words the field already has are no
+    // change, so the filters the cancel took out don't come back.
+    const change = bar.slice(bar.indexOf("const onChangeText = useLatest("), bar.indexOf("const onSearchButtonPress"));
+    expect(change).toMatch(
+      /if \(e\.nativeEvent\.text === typed\.current\) return;\s*typed\.current = e\.nativeEvent\.text;\s*model\.change\(e\.nativeEvent\.text\);/,
+    );
+  });
+
+  test("react-native-screens reports the system's search closing on iOS (`onClose`), which a blur cannot tell", () => {
+    const patch = root("patches/react-native-screens@4.30.0.patch");
+    const from = patch.indexOf("+++ b/ios/RNSSearchBar.mm");
+    expect(from).toBeGreaterThan(0);
+    const mm = patch.slice(from, patch.indexOf("\ndiff --git", from));
+    // The search bar is its search controller's delegate, only to hear it close: the presentation stays the default.
+    expect(mm).toContain("\n+@interface RNSSearchBar () <UISearchControllerDelegate>\n");
+    expect(mm).toContain("\n+  _controller.delegate = self;\n");
+    expect(mm).not.toContain("presentSearchController:(");
+    // Its dismissal, as it starts, is reported as onClose: the spec's event (Android's), which iOS never sent.
+    expect(mm).toMatch(
+      /\n\+- \(void\)willDismissSearchController:\(UISearchController \*\)searchController\n\+\{\n\+ {2}\[self emitOnCloseEvent\];\n\+\}\n/,
+    );
+    expect(mm).toContain("\n+        ->onClose(react::RNSSearchBarEventEmitter::OnClose{});\n");
+    // It only adds: the blur, the cancel and the text are reported as before.
+    expect(mm).not.toMatch(/^-/m);
+  });
+
+  test("the app's own search fields keep the rule: a blur ends nothing on the search tab's page or in the Drive", () => {
+    // On the toolbar's iPhone the search tab's page is the toolbar's search (above); elsewhere, and in the Drive's
+    // sheet and folders, the field is the app's own, whose blur only lets the focus go.
+    expect(read("src/features/search/SearchScreen.tsx")).toContain(
+      'if (docked) return <LargeTitleScreen title={t("mobile.find.title")} />;',
+    );
+    expect(read("src/ui/SearchField.tsx")).toMatch(
+      /onBlur=\{\(e\) => \{\s*setFocused\(false\);\s*onBlur\?\.\(e\);\s*\}\}/,
+    );
+    for (const screen of ["src/features/search/SearchScreen.tsx", "src/features/drive/DriveScreen.tsx"])
+      expect(read(screen)).not.toContain("onBlur");
   });
 
   test("the work line rides over the toolbar in a capsule, and the lists keep its room", () => {
