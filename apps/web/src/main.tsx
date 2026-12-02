@@ -34,6 +34,7 @@ import {
   loadedBuild,
   loadedEntry,
   reloadForNewVersion,
+  reloadOnNavigation,
   reloadWhenSafe,
   startVersionWatch,
   VERSION_CHECK_MS,
@@ -207,8 +208,8 @@ router.subscribe("onResolved", () => {
   });
 });
 
-// A deploy while this tab is open: say so; the next page change loads the new app, and so does the first moment
-// nothing would be lost and nobody is using the tab.
+// A deploy while this tab is open: say so, and load the new app at the first moment nothing would be lost and nobody
+// is using the tab (`reloadWhenSafe`); an urgent one also at the next page change.
 watchTyping();
 const versionWatch = startVersionWatch(
   createVersionWatch({
@@ -225,7 +226,7 @@ const versionWatch = startVersionWatch(
   }),
 );
 router.subscribe("onBeforeNavigate", ({ toLocation, fromLocation }) => {
-  if (versionWatch.stale && fromLocation && toLocation.href !== fromLocation.href) {
+  if (reloadOnNavigation(versionWatch) && fromLocation && toLocation.href !== fromLocation.href) {
     window.location.assign(toLocation.href);
   }
 });
