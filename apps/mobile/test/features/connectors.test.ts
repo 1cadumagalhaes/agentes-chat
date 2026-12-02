@@ -724,7 +724,7 @@ describe("a service's own page", () => {
     expect(page).toContain('template="pattern"');
     // Nothing of ours in its bar: the system's back over a clear bar.
     expect(page).toContain('<PushedHeader title="" plate solid={false} grouped />');
-    const layout = readFileSync(join(import.meta.dir, "../../app/(app)/(main)/_layout.tsx"), "utf8");
+    const layout = readFileSync(join(import.meta.dir, "../../app/(app)/(main,sheet)/_layout.tsx"), "utf8");
     expect(layout).toContain('"connectors/service/[id]": cover,');
   });
 });

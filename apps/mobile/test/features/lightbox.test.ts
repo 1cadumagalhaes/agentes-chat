@@ -166,7 +166,7 @@ describe("lightbox and the screens pushed from it", () => {
     expect(lightbox).toContain('else if (key === openedOn.current) setReturning(move === "appear");');
     expect(lightbox).toContain("const hidden = aside && !returning;");
     expect(lightbox).toContain("() => (openProgress.value > 0 && shown.value >= 1 ? index : -1),");
-    const stack = src("../app/(app)/(main)/_layout.tsx");
+    const stack = src("../app/(app)/(main,sheet)/_layout.tsx");
     expect(stack).toContain('noteScreenMove(route.key, e.data?.closing ? "disappear" : "appear");');
     expect(stack).toContain('gestureCancel: () => noteScreenMove(route.key, "cancel"),');
     // The conversation itself opens once at a time, wherever it is asked for.

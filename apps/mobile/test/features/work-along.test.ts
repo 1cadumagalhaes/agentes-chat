@@ -111,7 +111,7 @@ describe("the work-along line, the phone's Agora (ADR 0128 addendum)", () => {
     expect(shell).toContain("paddingBottom: bottomInset + (IOS ? 0 : footRoom)");
     // Under the system's large title the system keeps the list clear of the tab bar; the strip's room is ours.
     expect(shell).toContain("contentContainerStyle={{ paddingBottom: bottomInset + (foot?.height ?? 0) }}");
-    const layout = readFileSync(join(import.meta.dir, "../../app/(app)/(main)/(tabs)/_layout.tsx"), "utf8");
+    const layout = readFileSync(join(import.meta.dir, "../../app/(app)/(main,sheet)/(tabs)/_layout.tsx"), "utf8");
     // On the iPhone's toolbar a capsule over it; the tab bar's accessory on iOS 26; the strip elsewhere, the lists
     // keeping the strip's own height on each system (48 on iOS, Android's 56).
     expect(layout.replace(/\s+/g, " ")).toContain(
@@ -124,7 +124,7 @@ describe("the work-along line, the phone's Agora (ADR 0128 addendum)", () => {
   });
 
   test("the tab bar is drawn again only when a line comes or goes; the line reads its own words and clock", () => {
-    const layout = readFileSync(join(import.meta.dir, "../../app/(app)/(main)/(tabs)/_layout.tsx"), "utf8");
+    const layout = readFileSync(join(import.meta.dir, "../../app/(app)/(main,sheet)/(tabs)/_layout.tsx"), "utf8");
     const line = readFileSync(join(import.meta.dir, "../../src/features/work-along/WorkAlong.tsx"), "utf8");
     // The layout knows only whether there is a line, from the line's own clock, so the line's ticks never reach it.
     expect(layout).toContain("const along = useHasWorkAlong();");

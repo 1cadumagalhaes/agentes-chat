@@ -5,7 +5,7 @@ import { join } from "node:path";
 const src = (file: string) => readFileSync(join(import.meta.dir, "../../src", file), "utf8");
 /** The source with every run of white space as one space, for checks across a formatter's line breaks. */
 const flat = (file: string) => src(file).replace(/\s+/g, " ");
-const route = (file: string) => join(import.meta.dir, "../../app/(app)/(main)", file);
+const route = (file: string) => join(import.meta.dir, "../../app/(app)/(main,sheet)", file);
 
 describe("the workspace's settings: one header standard", () => {
   test("a list of places to go takes the pushed lists' large title, a form keeps the compact bar", () => {

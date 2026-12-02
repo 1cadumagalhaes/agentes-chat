@@ -99,6 +99,9 @@
     "search": "Cari",
     "withCount": "{{label}}, {{count}}"
   },
+  "dock": {
+    "goTo": "Pergi ke"
+  },
   "home": {
     "greeting": {
       "morning": "Selamat pagi, {{name}}",

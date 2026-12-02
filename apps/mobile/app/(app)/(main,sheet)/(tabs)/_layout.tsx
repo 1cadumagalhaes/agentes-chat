@@ -69,8 +69,8 @@ function TabsToastAnchor({ foot }: { foot: number }) {
  *   system's symbols on iOS and Google's on Android (Agentes: our agent), badges for unread conversations
  *   (Conversas) and what waits on you (Caixa).
  * - On the iPhone where the system has Liquid Glass the tab bar is hidden and each root has the system's bottom
- *   toolbar instead (`SectionBar`): a button for the section in view whose menu lists the others (with those counts)
- *   and Conectores, and the system's search field.
+ *   toolbar instead (`SectionBar`): a button for the places whose menu lists Drive, Agentes and Caixa (what waits on
+ *   you under its name) and Conectores, each opening in a sheet over Conversas, and the system's search field.
  *
  * The work line goes along: the tab bar's accessory on iOS 26, a strip over the bar elsewhere (Android's 56 tall, a
  * one-line list item), a capsule over the toolbar on the iPhone. On Android the snackbar keeps over the bar and the
@@ -92,7 +92,7 @@ export default function TabsLayout() {
             : { node: <AlongStrip />, height: STRIP_HEIGHT },
     [along, docked],
   );
-  const counts = useMemo(() => ({ chats: bar.chats, waiting: bar.waiting }), [bar.chats, bar.waiting]);
+  const counts = useMemo(() => ({ waiting: bar.waiting }), [bar.waiting]);
   return (
     <DockCounts.Provider value={counts}>
       <TabFoot.Provider value={foot}>

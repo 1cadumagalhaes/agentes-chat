@@ -99,6 +99,9 @@
     "search": "検索",
     "withCount": "{{label}}、{{count}}"
   },
+  "dock": {
+    "goTo": "移動"
+  },
   "home": {
     "greeting": {
       "morning": "おはようございます、{{name}}さん",

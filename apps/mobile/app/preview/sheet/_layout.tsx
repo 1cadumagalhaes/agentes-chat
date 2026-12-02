@@ -6,10 +6,10 @@ import { LandOn } from "@/ui/navigation";
 import { useRouteSheetOptions } from "@/ui/Sheet";
 
 /**
- * Measuring builds only: a sheet with a stack of its own inside, as Conectores opens from the iPhone's bar
- * (`app/(app)/connectors-sheet`), over a plain screen, walked by a script (`-perfOpen agenteschat://preview/sheet`).
- * iOS only: Android draws no native stack inside a sheet (react-native-screens needs it under the root view), and the
- * app's Conectores opens there as a pushed screen.
+ * Measuring builds only: a sheet with a stack of its own inside, as a section opens from the iPhone's toolbar (the
+ * `(sheet)` copy of `app/(app)/(main,sheet)`), over a plain screen, walked by a script
+ * (`-perfOpen agenteschat://preview/sheet`). iOS only: Android draws no native stack inside a sheet
+ * (react-native-screens needs it under the root view), and the app's Conectores opens there as a pushed screen.
  */
 export default function PreviewSheets() {
   return PERF_BENCH && Platform.OS === "ios" ? <Sheets /> : <LandOn href="/" />;

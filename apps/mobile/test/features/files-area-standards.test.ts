@@ -108,7 +108,10 @@ describe("the Vault's flows are real navigation", () => {
     // The review takes the draft as it opens and drops it as it closes; without one it starts over.
     expect(env).toContain("const [draft] = useState(envDraftNow);");
     expect(env).toContain("useEffect(() => () => closeEnvDraft(draft), [draft]);");
-    const route = readFileSync(join(import.meta.dir, "../../app/(app)/(main)/settings/vault-env-review.tsx"), "utf8");
+    const route = readFileSync(
+      join(import.meta.dir, "../../app/(app)/(main,sheet)/settings/vault-env-review.tsx"),
+      "utf8",
+    );
     expect(route).toContain("<VaultEnvReviewScreen />");
   });
 

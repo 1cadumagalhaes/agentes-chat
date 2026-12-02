@@ -245,6 +245,9 @@
   "tabs.withCount": {
     "value": "{{label}}, {{count}}"
   },
+  "dock.goTo": {
+    "value": "Go to"
+  },
   "home.greeting.morning": {
     "value": "Good morning, {{name}}"
   },

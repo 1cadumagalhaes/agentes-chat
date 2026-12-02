@@ -4,6 +4,8 @@ import { useMemo } from "react";
 import { Text as RNText, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DockBase, DockCounts } from "@/features/dock/SectionBar";
+import { openSectionSheet } from "@/features/dock/SectionSheet";
+import { PREVIEW_PUSHED } from "@/features/preview/PreviewScreens";
 import { stage } from "@/features/preview/stage";
 import { type TourStep, useTour } from "@/features/preview/tour";
 import { SystemTabBar } from "@/features/tabs/SystemTabBar";
@@ -24,6 +26,18 @@ const SYSTEM = [
 /** The counts the toolbar's menu and the tab bar's badges say, in the preview. */
 const COUNTS = { chats: 3, waiting: 2 };
 
+/** Where the preview's tabs and their sheets stand (`DockBase`). */
+const BASE = "/preview";
+
+/**
+ * The toolbar's menu row for `name` pressed (`openSectionSheet`, what the row runs), after the sheet up is closed: its
+ * first screen's close does what `back` does. The new sheet waits for the old one to be gone.
+ */
+const nextSheet = (name: Parameters<typeof openSectionSheet>[0]) => {
+  router.back();
+  openSectionSheet(name, BASE);
+};
+
 /**
  * The walks, by the link's `tour`. Each step is said in the device log once done (`[perf] previewStep "<name>"`): the
  * script that takes the pictures waits for it, lets the screen settle and takes one.
@@ -38,16 +52,26 @@ const TOURS: Record<string, TourStep[]> = {
     { name: "search", ms: 5000, run: () => router.navigate("/preview/search" as never) },
     { name: "done", ms: 0 },
   ],
-  // The system's bottom toolbar (`v=toolbar`): each section, then the search typed in and left, then a list's end.
+  // The system's bottom toolbar (`v=toolbar`): a section's hidden tab reached by a link (Conversas, its sheet over it),
+  // the search typed in and left, a list's end, then the menu's places, each in its sheet over Conversas (a screen
+  // pushed inside one, and back), and the search's own page. The menu itself has no picture: nothing opens a bar
+  // button's menu but a finger.
   toolbar: [
     { name: "tb-chats", ms: 3600 },
-    { name: "tb-drive", ms: 3600, run: () => router.navigate("/preview/drive" as never) },
-    { name: "tb-agents", ms: 3600, run: () => router.navigate("/preview/agents" as never) },
+    { name: "tb-drive", ms: 4200, run: () => router.navigate("/preview/drive" as never) },
+    { name: "tb-agents", ms: 4200, run: () => router.navigate("/preview/agents" as never) },
     { name: "tb-chats-again", ms: 3600, run: () => router.navigate("/preview" as never) },
     { name: "tb-search", ms: 4200, run: () => stage.search?.focus() },
     { name: "tb-typed", ms: 4200, run: () => stage.search?.type("relatório de vendas") },
     { name: "tb-left", ms: 3600, run: () => stage.search?.cancel() },
     { name: "tb-chats-end", ms: 3600, run: () => stage.scroll?.current?.scrollToEnd({ animated: false }) },
+    { name: "tb-sheet-drive", ms: 4200, run: () => openSectionSheet("drive", BASE) },
+    { name: "tb-sheet-agents", ms: 4200, run: () => nextSheet("agents") },
+    { name: "tb-sheet-pushed", ms: 4200, run: () => router.push(PREVIEW_PUSHED as never) },
+    { name: "tb-sheet-root", ms: 3600, run: () => router.back() },
+    { name: "tb-sheet-activity", ms: 4200, run: () => nextSheet("activity") },
+    { name: "tb-sheet-connectors", ms: 4200, run: () => nextSheet("connectors") },
+    { name: "tb-sheet-closed", ms: 3600, run: () => router.back() },
     { name: "tb-search-page", ms: 4200, run: () => router.navigate("/preview/search" as never) },
     { name: "done", ms: 0 },
   ],
@@ -60,8 +84,9 @@ let asked: { tour: string; v: string } | null = null;
  * Measuring builds only (the Simulator and emulator builds of CI: `PERF_BENCH`): tabs that stand for the app's, opened
  * with nobody at the screen (`agenteschat://preview?tour=toolbar&v=toolbar`) and walked by a script, so the bars are
  * looked at on a real system before a build reaches anyone: `v=toolbar` the system's bottom toolbar of the iPhone
- * (`SectionBar`), `v=app` the app's own system tab bar, `v=sys` / `v=sys27` the system's tab bar with its search tab
- * as iOS 26 and iOS 27 draw it. A store build has none of this: the route leaves for the app's start.
+ * (`SectionBar`) and the sections' sheets over the tabs (`../_layout`), `v=app` the app's own system tab bar, `v=sys` /
+ * `v=sys27` the system's tab bar with its search tab as iOS 26 and iOS 27 draw it. A store build has none of this: the
+ * route leaves for the app's start.
  */
 export default function PreviewTabs() {
   return PERF_BENCH ? <Preview /> : <LandOn href="/" />;
@@ -91,7 +116,7 @@ function Preview() {
     return (
       <PreviewOrg>
         <DockCounts.Provider value={COUNTS}>
-          <DockBase.Provider value="/preview">
+          <DockBase.Provider value={BASE}>
             <SystemTabBar chats={COUNTS.chats} waiting={COUNTS.waiting} along={false} hidden />
             {note}
           </DockBase.Provider>

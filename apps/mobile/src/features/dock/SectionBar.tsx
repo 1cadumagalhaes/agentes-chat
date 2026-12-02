@@ -4,39 +4,33 @@ import { createContext, type ReactNode, useCallback, useContext, useMemo, useRef
 import { useTranslation } from "react-i18next";
 import type { SearchBarCommands } from "react-native-screens";
 import { PERF_BENCH } from "@/lib/perf-bench";
-import { readValueSync, STORED, writeValue } from "@/lib/storage";
 import type { SFSymbolName } from "@/ui/icons.sf";
-import { router } from "@/ui/navigation";
 import { SearchSlot } from "@/ui/searchSlot";
 import { tabGlyphSvg } from "@/ui/tabGlyphs";
 import { rasterize } from "@/ui/tabIcons";
-import { useTheme } from "@/ui/theme";
-import { CONNECTORS_SHEET } from "../connectors/nav";
 import { stage } from "../preview/stage";
 import { type SearchWords, useSearchModel } from "../search/model";
 import { SearchBody } from "../search/SearchBody";
 import { useLatest } from "../shared/parts";
 import { useDocked } from "./here";
-import { DOCK_HREF, DOCK_LABEL, DOCK_SECTIONS, type DockPlace, type DockSection, sectionOf } from "./logic";
+import { DOCK_LABEL, type DockPlace, MENU_SECTIONS, type MenuSection, PLACES_SYMBOL, type SheetSection } from "./logic";
+import { openSectionSheet, useDockedRoot } from "./SectionSheet";
 
-/** What the bar shows besides the sections: unread conversations and what waits on you (its menu says them). */
-export const DockCounts = createContext<{ chats: number; waiting: number }>({ chats: 0, waiting: 0 });
+/** What the bar says besides the places: what waits on you (under Caixa's name in its menu, and with its button). */
+export const DockCounts = createContext<{ waiting: number }>({ waiting: 0 });
 
-/** Where the tabs it moves between stand: the app's, or a measuring build's preview under `/preview`. */
+/** Where the tabs and their sheets stand: the app's, or a measuring build's preview under `/preview`. */
 export const DockBase = createContext("");
 
 /**
- * Each section's symbol, outline, as the system's tab bar draws it. Conversas is the app's chat bubble: the bar draws
- * its symbols at one size, and the two bubbles came out 31 points wide in the 48-point circle, against 24 for the
- * others. Agentes is ours (`agentGlyph`).
+ * Each menu row's symbol, outline, as the system's tab bar draws it. Agentes is ours (`agentGlyph`).
  */
-const SF: Record<Exclude<DockSection, "agents">, SFSymbolName> = {
-  chats: "bubble.left",
+const SF: Record<Exclude<MenuSection, "agents">, SFSymbolName> = {
   drive: "folder",
   activity: "tray",
 };
 
-/** Our agent, the one glyph the system has no drawing of, as an image the bar tints (drawn at the screen's scale). */
+/** Our agent, the one glyph the system has no drawing of, as an image the menu tints (drawn at the screen's scale). */
 function useAgentGlyph() {
   const source = useMemo(() => {
     try {
@@ -48,17 +42,18 @@ function useAgentGlyph() {
   return useImage((source ?? { uri: "" }) as ImageSource);
 }
 
-/** The agent's glyph beside the system's symbols in the bar and its menu (they draw at about this size). */
+/** The agent's glyph beside the system's symbols in the menu (they draw at about this size). */
 const AGENT_GLYPH_PT = 24;
 
 /**
  * A tab root, and on the iPhone where the system has Liquid Glass (`useDocked`, compact width) the system's own bottom
- * toolbar at its foot (expo-router's `Stack.Toolbar`): a button for the section in view whose menu lists the sections
- * (the one in view checked, the counts under their names) and Conectores, and the system's search field beside it
- * (`Stack.SearchBar` in the toolbar's slot). The search answers in the root's own list (`SearchSlot`): while it is on,
- * the root's content gives way to the search's (`SearchBody`) under the folded title, and leaving it gives the root
- * back. Elsewhere (a wide window, Android, iOS before 26) the system's tab bar holds the tabs and the root is as it is.
- * The toolbar comes after the root's screen: the list stays the screen's first view (the large title folds with it).
+ * toolbar at its foot (expo-router's `Stack.Toolbar`): a button for the places whose menu lists the sections (what
+ * waits on you under Caixa's name) and Conectores, each opening in a sheet over Conversas, and the system's search
+ * field beside it (`Stack.SearchBar` in the toolbar's slot). The search answers in the root's own list (`SearchSlot`):
+ * while it is on, the root's content gives way to the search's (`SearchBody`) under the folded title, and leaving it
+ * gives the root back. Elsewhere (a wide window, Android, iOS before 26) the system's tab bar holds the tabs and the
+ * root is as it is. The toolbar comes after the root's screen: the list stays the screen's first view (the large title
+ * folds with it).
  */
 export function SectionRoot({ section, children }: { section: DockPlace; children: ReactNode }) {
   return useDocked() ? <Docked section={section}>{children}</Docked> : children;
@@ -66,18 +61,11 @@ export function SectionRoot({ section, children }: { section: DockPlace; childre
 
 function Docked({ section, children }: { section: DockPlace; children: ReactNode }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const counts = useContext(DockCounts);
   const base = useContext(DockBase);
   const agent = useAgentGlyph();
-
-  // The section the button shows: this root's; on the search's own page, the last one in view.
-  const shown: DockSection = section === "search" ? sectionOf(readValueSync(STORED.dockSection)) : section;
-  useFocusEffect(
-    useCallback(() => {
-      if (section !== "search") void writeValue(STORED.dockSection, section === "chats" ? null : section);
-    }, [section]),
-  );
+  // The sections' tabs are hidden here: one of their roots in focus lands on Conversas with its sheet up.
+  useDockedRoot(section, base);
 
   // The words are the system field's: it says what is typed, and is told when the search rewrites them (a chip
   // taken out of them, a recent search picked).
@@ -122,20 +110,13 @@ function Docked({ section, children }: { section: DockPlace; children: ReactNode
     }, [model]),
   );
 
-  const go = (to: DockSection) => {
-    if (to === section) return;
-    // Another section: the search left here is over.
+  // Each place opens in a sheet over Conversas; the search left on this root is over.
+  const open = (to: SheetSection) => {
     if (model.active) model.cancel();
-    const href = DOCK_HREF[to] === "/" ? base || "/" : `${base}${DOCK_HREF[to]}`;
-    router.navigate(href as never);
+    openSectionSheet(to, base);
   };
-  const subtitle = (to: DockSection) =>
-    to === "chats" && counts.chats > 0
-      ? t("mobile.chats.unreadLabel", { count: counts.chats })
-      : to === "activity" && counts.waiting > 0
-        ? t("mobile.mission.waitingYou", { count: counts.waiting })
-        : undefined;
-  const glyph = (of: DockSection) => (of === "agents" ? { image: agent } : { icon: SF[of] });
+  const waiting = counts.waiting > 0 ? t("mobile.mission.waitingYou", { count: counts.waiting }) : undefined;
+  const glyph = (of: MenuSection) => (of === "agents" ? { image: agent } : { icon: SF[of] });
 
   // The field's handlers keep one identity: expo-router registers the search bar's options anew whenever one changes.
   const onFocus = useCallback(() => setSearching(true), []);
@@ -174,27 +155,25 @@ function Docked({ section, children }: { section: DockPlace; children: ReactNode
         <Stack.Toolbar.Menu
           // Its own glass beside the field's.
           separateBackground
-          {...glyph(shown)}
-          {...(shown === "agents" ? { iconRenderingMode: "template" as const, tintColor: colors.ink } : {})}
-          accessibilityLabel={t(DOCK_LABEL[shown])}
+          // The places, not one of them: every section opens over Conversas.
+          icon={PLACES_SYMBOL}
+          // What waits on you is said with it: the bottom toolbar's menu has no badge (expo-router 58 builds its item
+          // with none), and Caixa's row says it too.
+          accessibilityLabel={waiting ? `${t("mobile.dock.goTo")}, ${waiting}` : t("mobile.dock.goTo")}
         >
-          {DOCK_SECTIONS.map((to) => {
-            const sub = subtitle(to);
-            return (
-              <Stack.Toolbar.MenuAction
-                key={to}
-                {...glyph(to)}
-                {...(to === "agents" ? { iconRenderingMode: "template" as const } : {})}
-                isOn={to === shown}
-                {...(sub ? { subtitle: sub } : {})}
-                onPress={() => go(to)}
-              >
-                {t(DOCK_LABEL[to])}
-              </Stack.Toolbar.MenuAction>
-            );
-          })}
+          {MENU_SECTIONS.map((to) => (
+            <Stack.Toolbar.MenuAction
+              key={to}
+              {...glyph(to)}
+              {...(to === "agents" ? { iconRenderingMode: "template" as const } : {})}
+              {...(to === "activity" && waiting ? { subtitle: waiting } : {})}
+              onPress={() => open(to)}
+            >
+              {t(DOCK_LABEL[to])}
+            </Stack.Toolbar.MenuAction>
+          ))}
           <Stack.Toolbar.Menu inline>
-            <Stack.Toolbar.MenuAction icon="powerplug" onPress={() => router.push(CONNECTORS_SHEET as never)}>
+            <Stack.Toolbar.MenuAction icon="powerplug" onPress={() => open("connectors")}>
               {t("mobile.connectors.title")}
             </Stack.Toolbar.MenuAction>
           </Stack.Toolbar.Menu>

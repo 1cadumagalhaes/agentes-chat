@@ -99,6 +99,9 @@
     "search": "搜索",
     "withCount": "{{label}}，{{count}}"
   },
+  "dock": {
+    "goTo": "前往"
+  },
   "home": {
     "greeting": {
       "morning": "早上好，{{name}}",

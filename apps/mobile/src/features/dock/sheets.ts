@@ -1,0 +1,98 @@
+import {
+  type AnyHref,
+  BASE_GROUP,
+  type MenuSection,
+  type Place,
+  pathOfHref,
+  placeOf,
+  sectionSheetHref,
+  withPath,
+} from "./logic";
+
+/**
+ * What the app's router needs to know about the section sheets (`/(sheet)/section/<name>`), kept by the views that know
+ * it and read by the router when a link is followed, apart from React Native so it can be tested:
+ * - a section sheet is up while its stack is mounted (`holdSectionSheet`), from its first frame until the sheet has
+ *   left and its route is gone, including while it slides away: until then expo-router still takes it as the screen
+ *   in front, and a link without a group would land in it;
+ * - the toolbar stands in the tab bar's place while a tab root carries it (`holdDocked`).
+ */
+let sheets = 0;
+let docked = 0;
+/** What waits for the sheets to be gone (`afterSheets`). */
+let waiting: (() => void)[] = [];
+
+/** A held count, given back by the returned function (once, however often it is called). */
+function hold(change: (by: number) => void): () => void {
+  change(1);
+  let held = true;
+  return () => {
+    if (!held) return;
+    held = false;
+    change(-1);
+  };
+}
+
+/** A section sheet's stack is mounted (its layout's effect: the returned function lets go). */
+export function holdSectionSheet(): () => void {
+  return hold((by) => {
+    sheets = Math.max(0, sheets + by);
+    if (sheets > 0) return;
+    const run = waiting;
+    waiting = [];
+    for (const next of run) next();
+  });
+}
+
+/** A tab root carries the toolbar (its docked form's effect: the returned function lets go). */
+export function holdDocked(): () => void {
+  return hold((by) => {
+    docked = Math.max(0, docked + by);
+  });
+}
+
+export const sectionSheetUp = (): boolean => sheets > 0;
+export const isDocked = (): boolean => docked > 0;
+
+/**
+ * `run` once no section sheet is up: now, or as the last one leaving is gone. Opening one from the screens under the
+ * sheets waits for one still sliding away: pushed meanwhile, it would land in the sheet that is leaving and go with it.
+ */
+export function afterSheets(run: () => void) {
+  if (sheets === 0) run();
+  else waiting.push(run);
+}
+
+/** Where a link the app follows goes on this phone now (`placeOf` with what is up). */
+export const placeNow = (href: AnyHref): Place =>
+  placeOf(pathOfHref(href), { docked: isDocked(), sheetUp: sectionSheetUp() });
+
+/** How the router follows a link that opens a section's sheet. */
+export interface SheetOpen {
+  /** Over the screen in front, or in the sheet up (a section pushed inside it). */
+  push(href: AnyHref): void;
+  /** Inside the sheet up: to that section, the screen in front taking it if it is one. */
+  navigate(href: AnyHref): void;
+  /** Down to that section: inside the sheet up, its first screen; else Conversas under it first. */
+  dismissTo(href: AnyHref): void;
+}
+
+/**
+ * A link to a section's tab root (`placeOf`'s "sheet") opened as that section's sheet, its query kept. `how`: what the
+ * link asked for. A push or a navigation opens the sheet over the screen in front, or in the sheet up. Leaving a screen
+ * for the section (a dismiss down to it, a replace, the screens that land on a tab's root: `landOn`) goes down to it:
+ * inside the sheet up, to its first screen; from the screens under the sheets, down to Conversas and the sheet over it.
+ */
+export function openSectionLink(
+  href: AnyHref,
+  section: MenuSection,
+  how: "push" | "navigate" | "dismissTo" | "replace",
+  router: SheetOpen,
+) {
+  const sheet = withPath(href, sectionSheetHref(section));
+  if (how === "push") return router.push(sheet);
+  if (how === "navigate") return sectionSheetUp() ? router.navigate(sheet) : router.push(sheet);
+  if (sectionSheetUp()) return router.dismissTo(sheet);
+  router.dismissTo(`/${BASE_GROUP}`);
+  router.push(sheet);
+}

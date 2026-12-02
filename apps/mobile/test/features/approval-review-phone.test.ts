@@ -110,7 +110,7 @@ describe("the phone's request, read in the order it is decided (ADR 0273)", () =
     const decision = between(sheet, "if (!refusing)", "body = refusing ? (");
     expect(decision).not.toContain("approvals.clickNoteAhead");
     for (const route of ["approval-details", "approval-text"])
-      expect(existsSync(join(import.meta.dir, `../../app/(app)/(main)/${route}/[id].tsx`))).toBe(true);
+      expect(existsSync(join(import.meta.dir, `../../app/(app)/(main,sheet)/${route}/[id].tsx`))).toBe(true);
   });
 
   test("Request details: the values with the exact call, where it came from, who decides, until when, then the steps", () => {
