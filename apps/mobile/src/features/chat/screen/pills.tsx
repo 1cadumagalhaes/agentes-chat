@@ -1,7 +1,7 @@
 import type { DirectMessage, LiveConsult, LiveRun, RosterMember, RunConsultation } from "@agenteschat/client";
 import { activityVerb } from "@agenteschat/client/lib/activity";
 import { capitalize } from "@agenteschat/client/lib/format";
-import { type ComponentProps, memo, useMemo } from "react";
+import { memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, StyleSheet, View } from "react-native";
 import { LivePause } from "@/agent/live";
@@ -77,7 +77,6 @@ export const DmPill = memo(function DmPill({
   runs,
   consults,
   consultData,
-  color,
   far,
   quietBelow,
   extraActions,
@@ -97,7 +96,6 @@ export const DmPill = memo(function DmPill({
   runs: LiveRun[];
   consults: LiveConsult[];
   consultData: RunConsultation[] | undefined;
-  color: ComponentProps<typeof HeaderPill>["color"];
   /** More than a screen above the end (`far`) with nothing new below (`quietBelow`): only the face stays. */
   far: ValueStore<boolean>;
   quietBelow: boolean;
@@ -159,11 +157,9 @@ export const DmPill = memo(function DmPill({
       lead={lead}
       title={name}
       subtitle={line ?? doing ?? roleLine}
-      color={color}
       working={busy}
       collapsed={isFar && quietBelow}
       extraActions={extraActions}
-      inView={inView}
       label={
         agentId
           ? t("mobile.chat.headerAgent", { who: who(name, line ?? doing ?? roleLine ?? "") })

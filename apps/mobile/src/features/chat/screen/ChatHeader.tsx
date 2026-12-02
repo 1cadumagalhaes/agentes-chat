@@ -25,7 +25,7 @@ import { sessionCodeHref, sessionStateKey, shortBranch } from "../../coding/logi
 import { useSessionMenu } from "../../coding/menu";
 import { DmQueueButton, QueueButton, useAgentsQueue, useOpenQueue } from "../../queue/QueueSheet";
 import { type Directory, useOrgId } from "../../shared/hooks";
-import { agentLook, previewOf } from "../../shared/logic";
+import { previewOf } from "../../shared/logic";
 import { PushedHeader } from "../../shared/parts";
 import { AgentTasksButton, useDmAgentTasks } from "../../task-manager/AgentTasksButton";
 import { agentTasksHref } from "../../task-manager/logic";
@@ -190,7 +190,6 @@ export function ChatHeader({
   info,
   isThread,
   dm,
-  dmAgent,
   dmAgentId,
   channel,
   roster,
@@ -209,10 +208,7 @@ export function ChatHeader({
   openSearch,
   onHoldPill,
   leavePlace,
-}: Pick<
-  ChatData,
-  "isThread" | "dm" | "dmAgent" | "dmAgentId" | "channel" | "roster" | "member" | "runs" | "focused" | "peeking"
-> &
+}: Pick<ChatData, "isThread" | "dm" | "dmAgentId" | "channel" | "roster" | "member" | "runs" | "focused" | "peeking"> &
   Pick<ChatRows, "lineBase" | "consultData"> &
   Pick<FollowEnd, "far" | "unseen"> & {
     channelId: string;
@@ -313,7 +309,6 @@ export function ChatHeader({
   });
   const sides = menuBar ? (layout.sides ?? undefined) : undefined;
   const orbit = menuBar ? layout.orbit : undefined;
-  const dmColor = dmAgentId ? agentLook(dmAgent).color : undefined;
   const hereLine = roster.data ? t("mobile.chat.here", { count: roster.data.length }) : undefined;
   // A personal workspace's group conversation (ADR 0159), from a server that lists its agents: its agents as its face
   // and who is in it under its name ("Você, Ana, Teo e Rita"), as the web's header.
@@ -354,7 +349,6 @@ export function ChatHeader({
           runs={pillRuns}
           consults={pillConsults}
           consultData={consultData}
-          color={dmColor}
           far={far}
           quietBelow={quietBelow}
           extraActions={dmExtra}
@@ -401,7 +395,6 @@ export function ChatHeader({
       pillRuns,
       pillConsults,
       consultData,
-      dmColor,
       far,
       quietBelow,
       dmExtra,

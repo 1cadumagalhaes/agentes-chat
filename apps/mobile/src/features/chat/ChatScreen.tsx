@@ -732,7 +732,6 @@ function Chat({
             info={info}
             isThread={isThread}
             dm={dm}
-            dmAgent={dmAgent}
             dmAgentId={dmAgentId}
             channel={channel}
             roster={roster}

@@ -184,7 +184,6 @@ function ComputerView({ agentId, onLeave }: { agentId: string; onLeave: (held: B
           lead={<AgentFace agentId={agentId} size={32} framed={false} mode={f?.working ? "run" : "idle"} />}
           title={title}
           subtitle={line || undefined}
-          color={agentLook(agent).color}
           working={Boolean(f?.working)}
           label={[title, line].filter(Boolean).join(", ")}
         />

@@ -200,7 +200,6 @@ export default function PreviewKitHeader() {
           runs={runs}
           consults={NO_CONSULTS}
           consultData={undefined}
-          color="sky"
           far={far}
           quietBelow
           extraActions={extraActions}

@@ -1,4 +1,3 @@
-import type { AgentColorName } from "@agenteschat/ui/agent/engine";
 import { memo, type ReactNode, useEffect, useState } from "react";
 import { type LayoutChangeEvent, Platform, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, {
@@ -14,11 +13,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
-import { LivePause } from "@/agent/live";
 import { ringsWithin } from "@/agent/OrbitFace";
 import { needsHeaderBlur } from "@/lib/nav";
-import { Dither } from "@/sky/Dither";
-import { softTones } from "@/sky/math";
 import { Glass, haptics, motion, PressScale, Text, useReducedMotion, useTheme } from "@/ui";
 import { usePane } from "@/ui/pane";
 import { rippleOf } from "@/ui/ripple";
@@ -53,12 +49,11 @@ const PILL_MAX = 1.2;
 const LINE = 16;
 /*
  * No finger drives any of these, so they are timed, not sprung (springs carry a finger's velocity; there is none):
- * the width morphs on screen (ease-in-out), a line enters and leaves (ease-out), the sky turns on and off (ease-in-out).
+ * the width morphs on screen (ease-in-out), a line enters and leaves (ease-out).
  */
 const WIDTH = { duration: 260, easing: motion.easeInOut };
 const LINE_IN = { duration: 220, easing: motion.easeOut };
 const LINE_OUT = { duration: 140, easing: motion.easeOut };
-const SKY = { duration: 400, easing: motion.easeInOut };
 /** How far a line rolls in and out. */
 const ROLL = 15;
 
@@ -88,8 +83,6 @@ export interface HeaderPillProps {
   lead?: ReactNode;
   title: string;
   subtitle?: string | undefined;
-  /** An agent's color: its sky lives in the pill. */
-  color?: AgentColorName | undefined;
   working?: boolean;
   /** Only the lead, in a circle (reading far up the conversation); the words fade and come back with the width. */
   collapsed?: boolean;
@@ -113,11 +106,6 @@ export interface HeaderPillProps {
   onHold?: () => void;
   /** What a screen reader says the hold does. */
   holdHint?: string;
-  /**
-   * Whether its screen shows: the bar draws the pill outside the screen's own pause (`FocusLive`), so its sky stops
-   * here while a screen is pushed over the conversation.
-   */
-  inView?: boolean;
 }
 
 /**
@@ -133,9 +121,9 @@ export const HeaderPill = memo(function HeaderPill(props: HeaderPillProps) {
 
 /**
  * The conversation's title as a glass pill in the header: who or where on the left, the name and a quiet line
- * under it. It moves instead of jumping: a new line rolls in over the old one, the width follows the words and an
- * agent's sky turns into the pixel sweep that crosses the pill while it works (the sidebar's trail).
- * In a DM the face wears its presence badge and the quiet line says how the other side is: an agent's presence
+ * under it. It moves instead of jumping: a new line rolls in over the old one and the width follows the words. Plain
+ * glass, as the bar's buttons beside it: no agent's sky in it (it read as a tint behind the words), work said by the
+ * line and the face's rings. In a DM the face wears its presence badge and the quiet line says how the other side is: an agent's presence
  * and line, a person's status (ADR 0084). A channel shows who is in on the right. Held (`onHold`), it opens the
  * conversation switcher.
  *
@@ -146,13 +134,12 @@ export const HeaderPill = memo(function HeaderPill(props: HeaderPillProps) {
  * Reading up the conversation (`collapsed`), the pill closes to its lead alone, a glass circle: the screen is only
  * messages. While an agent works its quiet line says each step, many a minute: the pill then holds the room's width
  * (any step fits, cut with "…"), so a step only rolls its line in and never springs the width, and the line never
- * slides to show its end; only a new title or closing moves the width. The sky sweeps meanwhile.
+ * slides to show its end; only a new title or closing moves the width.
  */
 function GlassPill({
   lead,
   title,
   subtitle,
-  color,
   working = false,
   trailing,
   onPress,
@@ -163,7 +150,6 @@ function GlassPill({
   onHold,
   holdHint,
   collapsed = false,
-  inView = true,
 }: HeaderPillProps) {
   const { colors } = useTheme();
   const reduced = useReducedMotion();
@@ -193,16 +179,12 @@ function GlassPill({
 
   // -1 until the words are measured: the first width is set, not sprung.
   const pillWidth = useSharedValue(-1);
-  const work = useSharedValue(working ? 1 : 0);
   // The words' presence: they fade before the width closes on them and come back as it opens.
   const open = useSharedValue(closed ? 0 : 1);
   useEffect(() => {
     if (target === null) return;
     pillWidth.value = reduced || pillWidth.value < 0 ? target : withTiming(target, WIDTH);
   }, [target, reduced, pillWidth]);
-  useEffect(() => {
-    work.value = reduced ? (working ? 1 : 0) : withTiming(working ? 1 : 0, SKY);
-  }, [working, reduced, work]);
   useEffect(() => {
     open.value = withTiming(closed ? 0 : 1, { duration: closed ? 120 : 200, easing: motion.easeOut });
   }, [closed, open]);
@@ -262,19 +244,6 @@ function GlassPill({
       >
         {/* The same Liquid Glass as the bar's own buttons beside it (iOS 26); the blur and a hairline before. */}
         <Glass liquid intensity={70} style={[styles.pill, closed && styles.pillClosed, { borderColor: colors.line2 }]}>
-          {color ? (
-            <LivePause paused={!inView}>
-              <Dither
-                kind="pill"
-                tones={softTones(color, colors.glassSolid)}
-                pixel={3}
-                clear
-                liveWidth={pillWidth}
-                liveWork={work}
-                style={[styles.sky, { width: room }]}
-              />
-            </LivePause>
-          ) : null}
           {lead ? <View style={styles.lead}>{lead}</View> : null}
           <Animated.View
             style={[styles.text, wordsShown]}
@@ -314,8 +283,8 @@ function GlassPill({
  * muted), each on one line and cut at its end. It takes the room the native bar gives a title, from the back arrow to
  * the buttons, so it needs no `pillRoom`; in a pane it stands in the pane's middle (`materialPanePill`). One ripple
  * over the whole block answers a tap, and a hold (the conversation switcher) with the system's long-press tick; a tap
- * gives none. What only the glass pill does stays on iOS: the sky, closing to the face while reading up, a step that
- * rolls in, and a channel's faces after its name (its line here says who is in).
+ * gives none. What only the glass pill does stays on iOS: closing to the face while reading up, a step that rolls in,
+ * and a channel's faces after its name (its line here says who is in).
  */
 function BarTitle({
   lead,
@@ -464,7 +433,6 @@ const styles = StyleSheet.create({
   // A circle: the lead's box centered in the pill's height (the words, clipped, sit outside it).
   pillClosed: { paddingRight: PAD_LEFT },
   // The drawing keeps the room's width and reads the pill's as a uniform: no canvas resize during a spring.
-  sky: { position: "absolute", top: 0, left: 0, height: HEIGHT },
   lead: { alignItems: "center", justifyContent: "center", width: LEAD },
   text: { flex: 1, minWidth: 0 },
   title: { fontWeight: "600", lineHeight: 20 },
