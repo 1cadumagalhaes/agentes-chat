@@ -184,7 +184,7 @@ wide window) the sections are still tabs, and with no sheet up the router leaves
   it. TrueSheet's navigator anchors on `(main)`. On Android, whose native stack cannot be drawn inside a sheet, the
   `(sheet)` copy lands on the same place under the sheets.
 - **Where a link goes.** The app's router (`ui/navigation`, the one every screen uses) places each link it follows
-  (`placeOf`, `features/dock`), and a URL from outside is placed by the same rule (`+native-intent`):
+  (`placeOf`, `features/dock`):
   - conversations and tab roots leave the sheet. A conversation opens on the screens under it in one action, named
     with the `(main)` group, the sheet closing as it opens; so does a link to the conversation in front there (the
     same channel and thread), which goes back to it with the link's params (a message to open at). A tab's root (Chats,
@@ -198,7 +198,12 @@ wide window) the sections are still tabs, and with no sheet up the router leaves
   - section roots open their sheet: docked, a link to `/drive`, `/agents` or `/activity` opens that section's sheet
     over the screen in front, or inside the sheet up;
   - everything else stays in the sheet: a link without a group lands in the copy it is followed from, expo-router
-    ranking the routes whose groups match the screen in front first (its group similarity).
+    ranking the routes whose groups match the screen in front first (its group similarity);
+  - a URL from outside (a universal link, the app's scheme, the agents' island) is placed by the same rule
+    (`+native-intent`), but always in one action: only the app's router closes the sheet first and then follows the
+    link. expo-router follows the URL itself, as a link from outside: it goes back down to a screen already open on
+    its way (a tab's root opens under the sheet at once), and a conversation still takes the place of a conversation
+    in front under the sheet, as it does with no sheet up.
 - **Hidden tab roots.** Docked, the system's hidden tab bar still holds the five stacks, but the sections' tabs never
   show. A section's root that comes into focus all the same (a link opened before the app knew, a notification, a
   navigation that went around the app's router) lands on Chats and opens its sheet over it with the root's params,
@@ -213,5 +218,5 @@ wide window) the sections are still tabs, and with no sheet up the router leaves
   own sheet route (`connectors-sheet`) and the indirection that sent links to it are gone.
 - **Known cost.** The array group doubles the route configs, and expo-router 58 normalizes and sorts them all again
   for every link it resolves (the sort ranks them by the screen in front), so each navigation does that work over twice
-  as many routes. Not yet measured on a device; the Simulator's measuring walk (`-perfTour`) opens and closes each
-  section's sheet (`sheet.*`) where it used to switch tabs.
+  as many routes. Not yet measured on a device; the Simulator's measuring walk (`-perfTour`) opens and closes the
+  Drive, Agents and Inbox sheets (`sheet.*`) where it used to switch tabs. It never opens Connectors' sheet.

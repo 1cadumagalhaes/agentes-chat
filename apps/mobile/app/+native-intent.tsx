@@ -13,8 +13,9 @@ const OWN_SCHEME = /^agenteschat:\/\/\/?/i;
  * A path of the app sent where the app's own link to it goes on this phone now (`placeNow`): while a section sheet is
  * up, a conversation or a tab's root opens under it and the sheet closes; on the iPhone's toolbar a section's tab root
  * opens its sheet. A URL from outside is followed by expo-router itself, never by the app's router
- * (`@/ui/navigation`): as a link from outside, it goes back down to a screen already open on its way, a tab's root
- * included.
+ * (`@/ui/navigation`), so in one action: the sheet is never closed first with the link followed after it. As a link
+ * from outside, it goes back down to a screen already open on its way, a tab's root included, and a conversation takes
+ * the place of one in front under the sheet, as it does with no sheet up.
  */
 function placed(href: string): string {
   const place = placeNow(href);

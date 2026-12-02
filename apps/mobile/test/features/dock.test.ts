@@ -482,11 +482,18 @@ describe("the router follows a link where it lives on this phone", () => {
     expect(existsSync(join(APP, SHARED, "handoff/[id].tsx"))).toBe(true);
     const release = holdSectionSheet();
     expect(placeNow("/handoff/h1")).toEqual({ kind: "as-is" });
-    // Its way on (`landOn`): to its conversation, replacing it, which leaves the sheet in one action (the bare screen
-    // goes with the sheet); with nothing waiting any more, down to Inbox: the sheet's own first screen.
+    // Its way on (`landOn`): to its conversation, replacing it, which leaves the sheet (the bare screen goes with the
+    // sheet), in one action unless another conversation is in front under the sheet; with nothing waiting any more,
+    // down to Inbox: the sheet's own first screen.
     const route = read(`${SHARED}/handoff/[id].tsx`);
     expect(route).toContain('landOn(href && !href.startsWith("/handoff/") ? href : "/activity");');
-    expect(placeNow("/chat/c1")).toEqual({ kind: "base", path: "/(main)/chat/c1" });
+    expect(placeNow("/chat/c1?handoff=h1")).toEqual({ kind: "base", path: "/(main)/chat/c1" });
+    noteBaseStack({
+      index: 1,
+      routes: [{ name: "(tabs)" }, { name: CONVERSATION_ROUTE, params: { channelId: "c2" } }],
+    });
+    expect(placeNow("/chat/c1?handoff=h1")).toEqual({ kind: "leave", path: "/(main)/chat/c1", push: true });
+    noteBaseStack(undefined);
     const run = recorder();
     openSectionLink("/activity", "activity", "dismissTo", run.router);
     expect(run.calls).toEqual(["dismissTo /(sheet)/section/activity"]);
