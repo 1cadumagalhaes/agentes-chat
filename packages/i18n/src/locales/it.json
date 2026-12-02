@@ -5944,6 +5944,7 @@
       "computer_one": "{{names}} è offline con agenti in attesa.",
       "computer_many": "{{names}} sono offline con agenti in attesa.",
       "computer_other": "{{names}} sono offline con agenti in attesa.",
+      "ownSignIn": "{{cli}} su {{computer}}",
       "act": {
         "sign_in": "Accedi di nuovo",
         "reconnect": "Ricollega",
@@ -13876,6 +13877,7 @@
     "asksMore_other": "e altri {{count}}",
     "asksLegend": "chiede l'approvazione",
     "customText": "Concesso strumento per strumento. Scegli un livello per semplificare.",
+    "lockedShell": "Disattivato: ragiona sul suo computer, ma agisce solo con gli strumenti di agentes.chat, senza terminale né file.",
     "noTools": "Ancora nessuno strumento.",
     "toolsMore_one": "{{tools}} e {{count}} altro",
     "toolsMore_many": "{{tools}} e altri {{count}}",

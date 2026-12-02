@@ -6165,6 +6165,7 @@
       "computer_few": "{{names}} są offline, a agenci czekają.",
       "computer_many": "{{names}} są offline, a agenci czekają.",
       "computer_other": "{{names}} są offline, a agenci czekają.",
+      "ownSignIn": "{{cli}} na {{computer}}",
       "act": {
         "sign_in": "Zaloguj się ponownie",
         "reconnect": "Połącz ponownie",
@@ -14371,6 +14372,7 @@
     "asksMore_other": "i jeszcze {{count}}",
     "asksLegend": "prosi o zatwierdzenie",
     "customText": "Nadany narzędzie po narzędziu. Wybierz poziom, żeby to uprościć.",
+    "lockedShell": "Wyłączone: myśli na swoim komputerze, ale działa tylko przez narzędzia agentes.chat, bez terminala i plików.",
     "noTools": "Brak narzędzi.",
     "toolsMore_one": "{{tools}} i jeszcze {{count}}",
     "toolsMore_few": "{{tools}} i jeszcze {{count}}",

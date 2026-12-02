@@ -607,7 +607,7 @@ export function createClaudeCodeBrain(deps: ClaudeCodeBrainDeps): Brain {
         if (chat && (status?.protocol ?? 0) < LOCKED_BRAIN_PROTOCOL) {
           yield err(
             "runner_outdated",
-            `The agentes.chat program on the computer is too old to keep Claude Code to the right hand's tools. ${runnerUpdateWay(status)}`,
+            `The agentes.chat program on the computer is too old to keep Claude Code to agentes.chat's tools alone. ${runnerUpdateWay(status)}`,
             true,
           );
           return;

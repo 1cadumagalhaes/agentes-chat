@@ -14028,6 +14028,9 @@
       "other": "{{names}} are offline with agents waiting."
     }
   },
+  "notifications.teamWatch.ownSignIn": {
+    "value": "{{cli}} on {{computer}}"
+  },
   "notifications.teamWatch.act.sign_in": {
     "value": "Sign in again"
   },
@@ -32533,6 +32536,9 @@
   },
   "access.customText": {
     "value": "Granted tool by tool. Pick a level to simplify it."
+  },
+  "access.lockedShell": {
+    "value": "Off: it thinks on its computer but acts only through agentes.chat tools, with no shell or files."
   },
   "access.noTools": {
     "value": "No tools yet."
