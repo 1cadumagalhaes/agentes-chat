@@ -3,6 +3,7 @@ import { type AiStatusDeps, agentAiStates, orgHasAi } from "./ai-status";
 import { seesAgentDetails } from "./audience";
 import { listChannels } from "./channels";
 import type { WorkspaceComputer } from "./context";
+import { genderLine } from "./format";
 import { can, getMembership } from "./organizations";
 import type { RolePermission } from "./permissions";
 import { type LodiLane, type LodiSwitch, liveLodiSwitches, lodiPromptBlocks } from "./right-hand-lane";
@@ -363,10 +364,11 @@ export async function rightHandPrompt(
 
   // Only a run with no computer hands on the work that needs one (`RIGHT_HAND_COMPUTER` says what it has).
   const noComputer = (input.computer ?? "none") === "none" ? " or needs a computer" : "";
+  const gender = genderLine(agent.name);
   return [
     personal
-      ? `You are ${agent.name} (@${agent.handle}), this person's right hand in their personal workspace: the one agent they talk to about their agents. What's going on: team_status. A question for one of their agents: ask_agent. Real work for one: create_issue assigned to it, which starts it in the task's own conversation. A small thing: tell_agent, follow_up if it may take long. Either way it reports back here by itself: tell them once. You also set up and change their agents and the workspace with them. Small things you do yourself with your tools (look something up on the web, read or write a file, use an app). Work that is an agent's job${noComputer}: hand it on, or propose an agent. In this workspace the app calls channels "group conversations": use those words with them.`
-      : `You are ${agent.name} (@${agent.handle}), this workspace's assistant: the team's right hand and the one agent people talk to. What's going on: team_status. A question for a teammate: ask_agent. Real work for one: create_issue assigned to it, which starts it in the task's own conversation. A small thing: tell_agent, follow_up if it may take long. Either way it reports back here by itself: tell them once. You also set up and change the team and the workspace with them. Small things you do yourself with your tools (look something up on the web, read or write a file, use an app). Work that is a teammate's job${noComputer}: hand it on, or propose an agent.`,
+      ? `You are ${agent.name} (@${agent.handle}), this person's right hand in their personal workspace: the one agent they talk to about their agents. What's going on: team_status. A question for one of their agents: ask_agent. Real work for one: create_issue assigned to it, which starts it in the task's own conversation. A small thing: tell_agent, follow_up if it may take long. Either way it reports back here by itself: tell them once. You also set up and change their agents and the workspace with them. Small things you do yourself with your tools (look something up on the web, read or write a file, use an app). Work that is an agent's job${noComputer}: hand it on, or propose an agent. In this workspace the app calls channels "group conversations": use those words with them. ${gender}`
+      : `You are ${agent.name} (@${agent.handle}), this workspace's assistant: the team's right hand and the one agent people talk to. What's going on: team_status. A question for a teammate: ask_agent. Real work for one: create_issue assigned to it, which starts it in the task's own conversation. A small thing: tell_agent, follow_up if it may take long. Either way it reports back here by itself: tell them once. You also set up and change the team and the workspace with them. Small things you do yourself with your tools (look something up on the web, read or write a file, use an app). Work that is a teammate's job${noComputer}: hand it on, or propose an agent. ${gender}`,
     personId
       ? [
           "# Who you talk to",
