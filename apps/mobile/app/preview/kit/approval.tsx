@@ -12,15 +12,17 @@ import { RowLookContext, useConversationLook } from "@/features/chat/look";
 import { MessageRow } from "@/features/chat/MessageRow";
 import { ConversationRowData, WorkspaceRowData } from "@/features/chat/row-data";
 import {
-  APPROVAL_STATES,
   type ApprovalState,
   messageOf,
+  PREVIEW_AGENT_LONG_ROW,
   PREVIEW_AGENT_ROW,
+  PREVIEW_APPROVALS,
   PREVIEW_CATALOG,
   PREVIEW_CHANNEL,
   PREVIEW_ME,
   PREVIEW_ME_ROW,
   PREVIEW_MEMBER,
+  PREVIEW_OTHER_MEMBER,
   PREVIEW_ROLES,
   statesIn,
 } from "@/features/preview/approval-states";
@@ -39,12 +41,12 @@ const END_AIR = 22;
 /**
  * Measuring builds only: approval cards in a channel, each state the card has (`approval-states.ts`), drawn by the
  * conversation's own rows (`MessageRow`, its bubble, its name line and its face, the request card inside) on the
- * conversation's look and room, over stand-in requests of one agent. Nothing reaches the server: the screen has a cache
- * of its own with those requests in it, and an API that never answers.
+ * conversation's look and room, over stand-in requests of stand-in agents. Nothing reaches the server: the screen has a
+ * cache of its own with those requests in it, and an API that never answers.
  *
- * `?s=1-3` (or `4-7`, or `5`) draws only those states; with none, all seven. It walks itself (`useTour`): a step per
- * card, each scrolled to the top, so the pictures of one card before and after a change compare one to one. `?lang=en`
- * draws it in another of the app's languages (Portuguese by default: the stand-in words are).
+ * `?s=1-3` (or `4-7`, or `8-9`, or `5`) draws only those states; with none, all of them. It walks itself (`useTour`): a
+ * step per card, each scrolled to the top, so the pictures of one card before and after a change compare one to one.
+ * `?lang=en` draws it in another of the app's languages (Portuguese by default: the stand-in words are).
  */
 export default function PreviewKitApproval() {
   const params = useLocalSearchParams<{ s?: string; lang?: string }>();
@@ -135,11 +137,11 @@ function previewCache(orgId: string): QueryClient {
   const cache = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Number.POSITIVE_INFINITY, refetchOnWindowFocus: false } },
   });
-  const approvals = APPROVAL_STATES.map((s) => s.approval);
+  const approvals = PREVIEW_APPROVALS;
   cache.setQueryData(keys.me, PREVIEW_ME_ROW);
-  cache.setQueryData(keys.agents(orgId), [PREVIEW_AGENT_ROW]);
+  cache.setQueryData(keys.agents(orgId), [PREVIEW_AGENT_ROW, PREVIEW_AGENT_LONG_ROW]);
   cache.setQueryData(keys.formerAgents(orgId), []);
-  cache.setQueryData(keys.members(orgId), [PREVIEW_MEMBER]);
+  cache.setQueryData(keys.members(orgId), [PREVIEW_MEMBER, PREVIEW_OTHER_MEMBER]);
   cache.setQueryData(keys.roles(orgId), PREVIEW_ROLES);
   cache.setQueryData(keys.machines(orgId), []);
   cache.setQueryData(keys.consultations(orgId, PREVIEW_CHANNEL), []);
