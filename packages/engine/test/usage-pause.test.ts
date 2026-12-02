@@ -5,11 +5,11 @@ import { autoPlanModel, CODING_PLANS, learnPlanModels } from "@agenteschat/provi
 import {
   addChannelMember,
   archiveAgent,
-  bindingReset,
   type Brain,
   type BrainEvent,
   type BrainTurn,
   BUSY_RETRIES,
+  bindingReset,
   CANCELED_NOTE_QUIET_MS,
   cancelRun,
   cancelUsageQueue,
