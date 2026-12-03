@@ -15181,6 +15181,7 @@
       "title": "Aplikacja GitHub tego serwera",
       "lead": "Dzięki niej agenci widnieją w GitHub jako aplikacja, a nie jako czyjeś konto.",
       "without": "GitHub tworzy aplikację na twoim koncie ze wszystkim wypełnionym i wraca tutaj. Aby należała do organizacji, przenieś ją potem w GitHub.",
+      "permissions": "Aplikacja prosi o szerokie uprawnienia do repozytoriów, ale każde wywołanie dostaje token tylko z tym, czego potrzebuje jego narzędzie.",
       "create": "Utwórz aplikację w GitHub",
       "state": {
         "off": "Wyłączona",

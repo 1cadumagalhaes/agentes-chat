@@ -14662,6 +14662,7 @@
       "title": "App GitHub di questo server",
       "lead": "Con questa, gli agenti compaiono su GitHub come l'app, non come l'account di qualcuno.",
       "without": "GitHub crea l'app nel tuo account con tutto già compilato e torna qui. Per tenerla in un'organizzazione, trasferiscila poi su GitHub.",
+      "permissions": "L'app chiede permessi ampi sui repository, ma ogni chiamata riceve un token con solo ciò che serve al suo strumento.",
       "create": "Crea l'app su GitHub",
       "state": {
         "off": "Disattivata",

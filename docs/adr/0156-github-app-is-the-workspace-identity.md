@@ -350,3 +350,18 @@ runner from 85 on takes either, as an older server sends.
   (a shell command, a task), git inside an agent's containers, and what people type in an agent's terminal or desktop.
   Git runs no `commit-msg` for a rebase, a cherry-pick or a revert: commits of others picked again get no line, and
   neither does a revert.
+
+## Addendum (2026-12-03): GitHub's returns go back to the desktop app's window
+
+Creating the server's app and installing it from the desktop app ran GitHub in the system browser and ended there, on
+the web app, with the desktop window left where it was. Both now start with the window's `desktop:` + Conectores path
+(apps/web `oauthReturnPath`, only in apps that take connector returns), kept in the manifest's signed state and in the
+install's `oauth_states.returnTo`. The callbacks (`/github-app/manifest/callback`, `/github-app/callback` for
+`setup_action=install` and `update`, and every refusal they say) finish in the browser exactly as on the web, then land
+on `/desktop/back` with the app's link `agenteschat://desktop/connectors/oauth?org=…&state=github_app&code=created|installed`
+(or `error=` the web's `github_app_error` reason): the tab says the person went back to the app, with a button when the
+link doesn't open. The window's `/desktop/connector` says it as the web's return does, reads the GitHub app's state
+again and opens Conectores. The manifest has no organization of its own, so the link names the one in its path. No
+desktop release is needed: `deep_link.rs` already passes `org`, `state`, `code` and `error`. An update made on GitHub's
+own page carries no state, so it still lands on the web app. The server app's setup card also says, in one line, that
+the app asks for broad repository permissions while each call's token holds only what its tool needs (above).

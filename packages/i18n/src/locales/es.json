@@ -14558,6 +14558,7 @@
       "title": "App de GitHub de este servidor",
       "lead": "Con ella, los agentes aparecen en GitHub como la app, no como la cuenta de alguien.",
       "without": "GitHub crea la app en tu cuenta con todo completado y vuelve aquí. Para que quede en una organización, transfiérela después en GitHub.",
+      "permissions": "La app pide permisos amplios en los repositorios, pero cada llamada recibe un token solo con lo que su herramienta necesita.",
       "create": "Crear la app en GitHub",
       "state": {
         "off": "Desactivada",

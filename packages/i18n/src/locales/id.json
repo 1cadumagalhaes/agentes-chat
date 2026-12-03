@@ -13588,6 +13588,7 @@
       "title": "Aplikasi GitHub server ini",
       "lead": "Dengan aplikasi ini, agen muncul di GitHub sebagai aplikasi, bukan sebagai akun seseorang.",
       "without": "GitHub membuat aplikasi di akunmu dengan semuanya sudah terisi, lalu kembali ke sini. Agar dimiliki organisasi, pindahkan nanti di GitHub.",
+      "permissions": "Aplikasi meminta izin repositori yang luas, tetapi setiap panggilan mendapat token yang hanya berisi apa yang dibutuhkan alatnya.",
       "create": "Buat aplikasi di GitHub",
       "state": {
         "off": "Mati",

@@ -14112,6 +14112,7 @@
       "title": "GitHub-App dieses Servers",
       "lead": "Damit erscheinen Agenten auf GitHub als die App, nicht als das Konto einer Person.",
       "without": "GitHub erstellt die App in deinem Konto mit allem ausgefüllt und kommt dann hierher zurück. Soll sie einer Organisation gehören, übertrag sie danach auf GitHub.",
+      "permissions": "Die App verlangt weitreichende Rechte für Repositorys, aber jeder Aufruf bekommt ein Token nur mit dem, was sein Werkzeug braucht.",
       "create": "App auf GitHub erstellen",
       "state": {
         "off": "Aus",

@@ -14879,6 +14879,8 @@ export const ptBR = {
       lead: "Com ele, os agentes aparecem no GitHub como o app, não como a conta de alguém.",
       without:
         "O GitHub cria o app na sua conta com tudo preenchido e volta para cá. Para ele ficar numa organização, transfira depois no GitHub.",
+      permissions:
+        "O app pede permissões amplas nos repositórios, mas cada chamada recebe um token só com o que a ferramenta precisa.",
       create: "Criar o app no GitHub",
       state: { off: "Desligado", on: "Ligado", invalid: "Inválido" },
       line: {

@@ -34490,6 +34490,9 @@
   "githubApp.server.without": {
     "value": "GitHub creates the app under your account with everything filled in, then comes back here. To keep it under an organization, transfer it on GitHub afterwards."
   },
+  "githubApp.server.permissions": {
+    "value": "The app asks for broad repository permissions, but each call gets a token for only what its tool needs."
+  },
   "githubApp.server.create": {
     "value": "Create the app on GitHub"
   },
