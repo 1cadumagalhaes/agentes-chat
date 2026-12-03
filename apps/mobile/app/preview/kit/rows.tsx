@@ -15,10 +15,10 @@ import { useTour } from "@/features/preview/tour";
 import { type SearchWords, useSearchModel } from "@/features/search/model";
 import { SearchBody } from "@/features/search/SearchBody";
 import { Face } from "@/features/shared/Face";
-import { PushedHeader } from "@/features/shared/parts";
+import { ActionList, PushedHeader } from "@/features/shared/parts";
 import { i18n, setLocale } from "@/providers/i18n";
 import { useOrgId } from "@/providers/org";
-import { Count, LIST_AVATAR, ListRow, SectionHeader, Text } from "@/ui";
+import { Card, Count, GroupedList, GroupedRow, LIST_AVATAR, ListRow, Row, SCREEN_X, SectionHeader, Text } from "@/ui";
 import { useTheme } from "@/ui/theme";
 
 /**
@@ -30,7 +30,7 @@ const STEP_MS = 9000;
 const WALK_FROM_MS = 3500;
 
 /** The page's parts, in order: each step brings one to the top. */
-const PARTS = ["rows-search", "rows-chats", "rows-inbox", "rows-kit"] as const;
+const PARTS = ["rows-search", "rows-chats", "rows-inbox", "rows-kit", "rows-settings"] as const;
 type Part = (typeof PARTS)[number];
 
 /**
@@ -106,6 +106,7 @@ function Rows() {
         {part("rows-chats", <Chats />)}
         {part("rows-inbox", <Inbox />)}
         {part("rows-kit", <KitRows />)}
+        {part("rows-settings", <OtherRows />)}
       </ScrollView>
     </View>
   );
@@ -196,6 +197,92 @@ function KitRows() {
   );
 }
 
+/**
+ * The app's other rows beside a face, an icon or a tile, with one line or more: a grouped list's (a setting with its
+ * small line and its switch, a person with their address, a label that wraps), a sheet's actions (an agent and what it
+ * does, an action whose name wraps) and a card's row with its subtitle.
+ */
+function OtherRows() {
+  return (
+    <>
+      <SectionHeader title="Ajustes, pessoas e ações" />
+      <View style={styles.inset}>
+        <GroupedList>
+          <GroupedRow icon="bell" label="Notificações" value="Todas" chevron onPress={() => {}} />
+          <GroupedRow
+            icon="moon"
+            label="Tema automático"
+            sub="Segue o claro e o escuro do celular"
+            toggle
+            onPress={() => {}}
+          />
+          <GroupedRow
+            leading={<Face who={{ type: "person", id: "preview-person" }} size={30} live={false} />}
+            label="Bia"
+            sub="bia@example.com"
+            more
+            onPress={() => {}}
+          />
+          <GroupedRow
+            icon="globe"
+            label="Mostrar as conversas de todos os setores na lista de Conversas"
+            labelLines={2}
+            chevron
+            onPress={() => {}}
+          />
+          <GroupedRow
+            icon="shield"
+            label="Aprovações"
+            sub="Os agentes pedem a sua aprovação antes de publicar, apagar ou gastar acima do limite do mês."
+            subLines={3}
+            chevron
+            onPress={() => {}}
+          />
+        </GroupedList>
+      </View>
+      <View style={styles.inset}>
+        <ActionList
+          items={[
+            { key: "copy", icon: "copy", label: "Copiar link", onPress: () => {} },
+            {
+              key: "atlas",
+              leading: <Face who={{ type: "agent", id: "preview-agent-atlas" }} size={32} live={false} />,
+              avatar: true,
+              label: "Atlas",
+              hint: "Analista de vendas",
+              oneLine: true,
+              onPress: () => {},
+            },
+            {
+              key: "long",
+              icon: "chat",
+              label: "Mandar a conversa inteira para outra pessoa do workspace",
+              onPress: () => {},
+            },
+          ]}
+        />
+      </View>
+      <View style={styles.inset}>
+        <Card>
+          <Row
+            leading={<Face who={{ type: "agent", id: "preview-agent-leo" }} size={36} live={false} />}
+            title="Leo"
+            subtitle="Finanças da casa"
+            meta={
+              <Text variant="footnote" tone="faint">
+                9:41
+              </Text>
+            }
+            chevron
+            onPress={() => {}}
+          />
+        </Card>
+      </View>
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  inset: { paddingHorizontal: SCREEN_X, paddingBottom: 16 },
 });
