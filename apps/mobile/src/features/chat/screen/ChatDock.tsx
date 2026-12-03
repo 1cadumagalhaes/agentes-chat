@@ -1,8 +1,9 @@
 import { canTalk } from "@agenteschat/client/lib/audience";
+import type { Wallpaper } from "@agenteschat/client/lib/wallpaper";
 import { LinearGradient } from "expo-linear-gradient";
-import type { ComponentProps, ComponentRef, RefObject } from "react";
+import type { ComponentProps, ComponentRef, ReactNode, RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { type LayoutChangeEvent, StyleSheet, View } from "react-native";
+import { type LayoutChangeEvent, type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 import { KeyboardStickyView, type useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
 import Animated, { type SharedValue } from "react-native-reanimated";
 import { markChatOpening, PERF_BENCH } from "@/lib/perf-bench";
@@ -13,6 +14,7 @@ import { type useAwayAsk, WaitingHereBar } from "../asks";
 import { ChatPeek } from "../ChatPeek";
 import { DOCK_FADE, WallpaperUnder } from "../ChatWallpaper";
 import type { useComposerRequest } from "../composer-request";
+import type { KeyboardValues } from "../list-end";
 import { insertRef, refQuery } from "../mentions";
 import { NoAiBanner } from "../NoAiBanner";
 import type { noAiBanner } from "../no-ai-banner";
@@ -191,7 +193,6 @@ export function ChatDock({
   // Measuring builds only: where the dock's part of the screen's first render starts (`perf-bench`).
   if (PERF_BENCH) markChatOpening("dock");
   const { t } = useTranslation();
-  const c = useColors();
   const room = useFoldRoom();
   return (
     <KeyboardStickyView offset={{ opened: lift }} style={styles.composerDock} pointerEvents="box-none">
@@ -221,30 +222,16 @@ export function ChatDock({
           <ComposerFloat slot={composerFloat} />
         </Animated.View>
       </View>
-      <View
+      <DockBox
         ref={composerRef}
         onLayout={onComposerBoxLayout}
-        style={[styles.composer, { paddingBottom: bottomPad }, room && padPastFold(room, DOCK_SIDE)]}
+        bottomPad={bottomPad}
+        side={room && padPastFold(room, DOCK_SIDE)}
+        wall={walled && wallSize ? { ...backdrop, size: wallSize } : null}
+        boxHeight={boxHeight}
+        keyboardAt={keyboardAt}
+        lift={lift}
       >
-        {/* The conversation fades under the box: no hard edge above it. Over a background, into the
-            background itself. */}
-        {walled && wallSize ? (
-          <WallpaperUnder
-            wallpaper={backdrop.wallpaper}
-            strength={backdrop.strength}
-            width={wallSize.width}
-            height={wallSize.height}
-            box={boxHeight}
-            keyboard={keyboardAt}
-            lift={lift}
-          />
-        ) : (
-          // A short fade at the box's top (`DOCK_FADE`), then the page: its first line never sits over words.
-          <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-            <LinearGradient colors={[withOpacity(c.bg, 0), c.bg]} style={styles.dockFade} />
-            <View style={[styles.grow, { backgroundColor: c.bg }]} />
-          </View>
-        )}
         {banner && !org?.deletion ? <NoAiBanner banner={banner} /> : null}
         {channel?.name === "general" && !threadId && !dmAgentId && !org?.deletion ? <TeamStalledLine /> : null}
         <UnavailableLines notices={notices} />
@@ -349,8 +336,63 @@ export function ChatDock({
             />
           </>
         )}
-      </View>
+      </DockBox>
     </KeyboardStickyView>
+  );
+}
+
+/**
+ * The composer's box: what stands over the field and the field (or what stands in its place), on the conversation's
+ * own ground. The conversation fades under the box, no hard edge above it: over a background, into the background
+ * itself (`wall`), lined up with the one behind as the keyboard moves the box; without one, a short fade at the box's
+ * top (`DOCK_FADE`), then the page: its first line never sits over words. Its own piece, so a preview draws the box
+ * the conversation draws.
+ */
+export function DockBox({
+  ref,
+  onLayout,
+  bottomPad,
+  side,
+  wall,
+  boxHeight,
+  keyboardAt,
+  lift,
+  children,
+}: {
+  ref?: RefObject<ComponentRef<typeof View> | null>;
+  onLayout?: (e: LayoutChangeEvent) => void;
+  /** Under the field: the home indicator's room (part of it hides behind the open keyboard, `lift`). */
+  bottomPad: number;
+  /** The box's sides past the fold (ADR 0212), when the conversation spans it. */
+  side?: StyleProp<ViewStyle>;
+  /** The conversation's background and the screen's size it is painted at; null without one. */
+  wall: { wallpaper: Wallpaper; strength: number; size: { width: number; height: number } } | null;
+  boxHeight: SharedValue<number>;
+  keyboardAt: KeyboardValues;
+  lift: number;
+  children: ReactNode;
+}) {
+  const c = useColors();
+  return (
+    <View ref={ref} onLayout={onLayout} style={[styles.composer, { paddingBottom: bottomPad }, side]}>
+      {wall ? (
+        <WallpaperUnder
+          wallpaper={wall.wallpaper}
+          strength={wall.strength}
+          width={wall.size.width}
+          height={wall.size.height}
+          box={boxHeight}
+          keyboard={keyboardAt}
+          lift={lift}
+        />
+      ) : (
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <LinearGradient colors={[withOpacity(c.bg, 0), c.bg]} style={styles.dockFade} />
+          <View style={[styles.grow, { backgroundColor: c.bg }]} />
+        </View>
+      )}
+      {children}
+    </View>
   );
 }
 
