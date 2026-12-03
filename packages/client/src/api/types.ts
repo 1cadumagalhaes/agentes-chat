@@ -1926,6 +1926,23 @@ export type ConsultationStatus = "answered" | "expired" | "failed";
  */
 export type ConsultationKind = "question" | "note";
 
+/**
+ * How a question or a hand-off closed (packages/engine/src/consultations.ts `ConsultationCloseReason`): `delivered`, a
+ * note that needed no answer; `run_failed` and `stopped` come with the run's own `failure`; `never_started` and
+ * `waited_*` (its computer, its plan or budget, its AI, its own long work): no run of it ever got going.
+ */
+export type ConsultationCloseReason =
+  | "delivered"
+  | "no_reply"
+  | "run_failed"
+  | "stopped"
+  | "chain_stopped"
+  | "never_started"
+  | "waited_computer"
+  | "waited_plan"
+  | "waited_ai"
+  | "waited_work";
+
 /** `message.meta.consulted` on the asking agent's reply: one entry per agent it asked. */
 export interface MessageConsultation {
   agentId: string;
@@ -2101,6 +2118,10 @@ export interface RunConsultation {
   question: string;
   /** The answer once answered; why it couldn't once failed. */
   answer: string | null;
+  /** How it closed; null while open. Older servers send none. */
+  closeReason?: ConsultationCloseReason | null;
+  /** `run_failed` or `stopped`: the run's error, as a failed run's (`runErrorText`). */
+  failure?: { errorCode: string; errorParams?: Record<string, string> } | null;
   /** Open: what the consulted agent posted in the agents' DM so far (ADR 0097). Older servers send none. */
   progress?: { posts: number; latest: string; at: string } | null;
   createdAt: string;

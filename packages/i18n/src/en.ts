@@ -20714,11 +20714,35 @@ export const en = {
       failed: "{{name}} couldn't answer",
       /** Work handed off (`tell_agent`) that its agent couldn't finish. */
       failedNote: "{{name}} couldn't finish",
+      /** A note that reached its agent and needed no answer (news, a heads-up). */
+      delivered: "{{name}} got it: nothing to answer",
+      /** A person stopped the agent's work on it, or the work that asked for it. */
+      stopped: "{{name}} stopped before finishing",
+      /** No work of the agent ever started on it. */
+      neverStarted: "{{name}} never started on it",
+      /** A question or a hand-off whose agent's work ended without replying to it. */
+      noReply: "{{name}} ended without replying",
       asked: "{{name}} asked",
       /** Over the work an agent handed off, as it went to the other agent. */
       wrote: "{{name}} wrote",
       answerOf: "{{name}}'s answer",
       private: "A talk only between {{from}} and {{to}}",
+    },
+    /**
+     * Why a question or a hand-off came back with nothing, under its state in the conversation between the two agents.
+     */
+    consultReason: {
+      noReply: "It ended without an answer.",
+      stopped: "Someone stopped the work on purpose.",
+      chainStopped: "It stopped together with the work that asked for it.",
+      neverStarted: "No work on it ever started.",
+      /** Its turn waited for room on its computer for hours. */
+      waitedComputer: "Its computer couldn't take it for hours.",
+      waitedPlan: "Its AI plan or budget stayed at its limit for hours.",
+      waitedAi: "Its AI stayed unavailable for hours.",
+      waitedWork: "It stayed behind a long task it was already doing.",
+      /** `why`: one of the reasons above, or why its work failed; `name`: the agent that asked. */
+      again: "{{why}} To try again, talk to {{name}}.",
     },
     /** The words of each question an agent asked other agents (or work it handed them), by where it is. */
     consultGroup: {
@@ -20759,6 +20783,11 @@ export const en = {
       noAnswer: "didn't answer",
       /** Work handed off that its agent couldn't finish. */
       notFinished: "didn't finish",
+      /** A note that reached its agent and needed no answer. */
+      delivered: "delivered",
+      stopped: "stopped",
+      neverStarted: "never started",
+      noReply: "ended without replying",
       /** Several asked, some never answered. */
       someAnswered: "{{done}} of {{total}} answered",
       /** Its tip when several were asked: "Theo's talks with Atlas, Rio and Iris". */

@@ -20473,12 +20473,40 @@ export const ptBR = {
       /** Work handed off (`tell_agent`) that its agent couldn't finish. */
       failedNote: "O {{name}} não conseguiu terminar",
       failedNote_female: "A {{name}} não conseguiu terminar",
+      /** A note that reached its agent and needed no answer (news, a heads-up). */
+      delivered: "O {{name}} recebeu: nada a responder",
+      delivered_female: "A {{name}} recebeu: nada a responder",
+      /** A person stopped the agent's work on it, or the work that asked for it. */
+      stopped: "O {{name}} parou antes de terminar",
+      stopped_female: "A {{name}} parou antes de terminar",
+      /** No work of the agent ever started on it. */
+      neverStarted: "O {{name}} nem chegou a começar",
+      neverStarted_female: "A {{name}} nem chegou a começar",
+      /** A question or a hand-off whose agent's work ended without replying to it. */
+      noReply: "O {{name}} terminou sem responder",
+      noReply_female: "A {{name}} terminou sem responder",
       asked: "{{name}} perguntou",
       /** Over the work an agent handed off, as it went to the other agent. */
       wrote: "{{name}} escreveu",
       answerOf: "Resposta do {{name}}",
       answerOf_female: "Resposta da {{name}}",
       private: "Conversa só entre {{from}} e {{to}}",
+    },
+    /**
+     * Why a question or a hand-off came back with nothing, under its state in the conversation between the two agents.
+     */
+    consultReason: {
+      noReply: "Terminou sem resposta.",
+      stopped: "Alguém parou o trabalho de propósito.",
+      chainStopped: "Parou junto com o trabalho que pediu isso.",
+      neverStarted: "Nenhum trabalho nisso chegou a começar.",
+      /** Its turn waited for room on its computer for hours. */
+      waitedComputer: "O computador não conseguiu pegar isso por horas.",
+      waitedPlan: "O plano ou o orçamento de IA ficou no limite por horas.",
+      waitedAi: "A IA ficou indisponível por horas.",
+      waitedWork: "Ficou atrás de uma tarefa longa que já fazia.",
+      /** `why`: one of the reasons above, or why its work failed; `name`: the agent that asked. */
+      again: "{{why}} Para tentar de novo, fale com {{name}}.",
     },
     /** The words of each question an agent asked other agents (or work it handed them), by where it is. */
     consultGroup: {
@@ -20523,6 +20551,11 @@ export const ptBR = {
       noAnswer: "não respondeu",
       /** Work handed off that its agent couldn't finish. */
       notFinished: "não terminou",
+      /** A note that reached its agent and needed no answer. */
+      delivered: "entregue",
+      stopped: "parou",
+      neverStarted: "não começou",
+      noReply: "terminou sem responder",
       /** Several asked, some never answered. */
       someAnswered: "{{done}} de {{total}} responderam",
       /** Its tip when several were asked: "Theo's talks with Atlas, Rio and Iris". */

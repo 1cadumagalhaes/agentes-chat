@@ -2696,6 +2696,13 @@
       "when": 1796269300000,
       "tag": "0389_proposal_review_locale",
       "breakpoints": true
+    },
+    {
+      "idx": 387,
+      "version": "7",
+      "when": 1796325001288,
+      "tag": "0390_consultation_close_reason",
+      "breakpoints": true
     }
   ]
 }

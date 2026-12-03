@@ -48569,6 +48569,18 @@
   "chat.consultation.failedNote": {
     "value": "{{name}} couldn't finish"
   },
+  "chat.consultation.delivered": {
+    "value": "{{name}} got it: nothing to answer"
+  },
+  "chat.consultation.stopped": {
+    "value": "{{name}} stopped before finishing"
+  },
+  "chat.consultation.neverStarted": {
+    "value": "{{name}} never started on it"
+  },
+  "chat.consultation.noReply": {
+    "value": "{{name}} ended without replying"
+  },
   "chat.consultation.asked": {
     "value": "{{name}} asked"
   },
@@ -48580,6 +48592,33 @@
   },
   "chat.consultation.private": {
     "value": "A talk only between {{from}} and {{to}}"
+  },
+  "chat.consultReason.noReply": {
+    "value": "It ended without an answer."
+  },
+  "chat.consultReason.stopped": {
+    "value": "Someone stopped the work on purpose."
+  },
+  "chat.consultReason.chainStopped": {
+    "value": "It stopped together with the work that asked for it."
+  },
+  "chat.consultReason.neverStarted": {
+    "value": "No work on it ever started."
+  },
+  "chat.consultReason.waitedComputer": {
+    "value": "Its computer couldn't take it for hours."
+  },
+  "chat.consultReason.waitedPlan": {
+    "value": "Its AI plan or budget stayed at its limit for hours."
+  },
+  "chat.consultReason.waitedAi": {
+    "value": "Its AI stayed unavailable for hours."
+  },
+  "chat.consultReason.waitedWork": {
+    "value": "It stayed behind a long task it was already doing."
+  },
+  "chat.consultReason.again": {
+    "value": "{{why}} To try again, talk to {{name}}."
   },
   "chat.consultGroup.progress": {
     "value": "{{done}} of {{total}}"
@@ -48646,6 +48685,18 @@
   },
   "chat.consultPair.notFinished": {
     "value": "didn't finish"
+  },
+  "chat.consultPair.delivered": {
+    "value": "delivered"
+  },
+  "chat.consultPair.stopped": {
+    "value": "stopped"
+  },
+  "chat.consultPair.neverStarted": {
+    "value": "never started"
+  },
+  "chat.consultPair.noReply": {
+    "value": "ended without replying"
   },
   "chat.consultPair.someAnswered": {
     "value": "{{done}} of {{total}} answered"
