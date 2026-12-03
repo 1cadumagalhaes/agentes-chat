@@ -86,7 +86,14 @@ const NONE: ReadonlySet<string> = new Set();
  * (`APP_TEXT_SCALE`).
  */
 export default function PreviewKitRows() {
-  const params = useLocalSearchParams<{ lang?: string; text?: string; from?: string; ms?: string }>();
+  const params = useLocalSearchParams<{
+    lang?: string;
+    text?: string;
+    from?: string;
+    count?: string;
+    wait?: string;
+    ms?: string;
+  }>();
   const text: AppTextSize = params.text && params.text in APP_TEXT_SCALE ? (params.text as AppTextSize) : "md";
   const [cache] = useState(rowsStandInCache);
   const [api] = useState(silentApi);
@@ -105,7 +112,12 @@ export default function PreviewKitRows() {
       <ApiProvider client={api}>
         <WorkspaceRowData>
           <TextScaleProvider size={text}>
-            <Rows from={params.from} ms={Number(params.ms) || STEP_MS} />
+            <Rows
+              from={params.from}
+              count={Number(params.count) || PARTS.length}
+              wait={Number(params.wait) || WALK_FROM_MS}
+              ms={Number(params.ms) || STEP_MS}
+            />
           </TextScaleProvider>
         </WorkspaceRowData>
       </ApiProvider>
@@ -114,11 +126,13 @@ export default function PreviewKitRows() {
 }
 
 /**
- * The page and its walk. `from` (`?from=rows-task`): the part the walk starts at, the ones before it left out; `ms`
- * (`&ms=30000`): how long each stays, for a runner whose pictures come slowly (the iOS 26 Simulator's took up to 30 s
- * each, and a step shorter than that went by unseen).
+ * The page and its walk. `from` (`?from=rows-task`): the part the walk starts at, the ones before it left out; `count`
+ * (`&count=1`): how many parts it walks; `wait` (`&wait=30000`): when it starts; `ms` (`&ms=70000`): how long each part
+ * stays. For a runner whose pictures come slowly: on the iOS 26 Simulator a picture took up to 30 s and the app's
+ * launch came back to the script a minute or more late, so a walk of several parts lost the first ones (the script
+ * read a later step, or "done"). One part per launch, started late and held long, is seen whenever the script looks.
  */
-function Rows({ from, ms }: { from: string | undefined; ms: number }) {
+function Rows({ from, count, wait, ms }: { from: string | undefined; count: number; wait: number; ms: number }) {
   const { colors } = useTheme();
   const headerHeight = useHeaderHeight();
   const safe = useSafeAreaInsets();
@@ -131,8 +145,9 @@ function Rows({ from, ms }: { from: string | undefined; ms: number }) {
     if (at !== undefined && first !== undefined)
       scroll.current?.scrollTo({ y: Math.max(0, at - first), animated: false });
   };
-  const walked = PARTS.slice(Math.max(0, PARTS.indexOf(from as Part)));
-  useTour([...walked.map((name) => ({ name, ms, run: () => toTop(name) })), { name: "done", ms: 0 }], WALK_FROM_MS);
+  const start = Math.max(0, PARTS.indexOf(from as Part));
+  const walked = PARTS.slice(start, start + count);
+  useTour([...walked.map((name) => ({ name, ms, run: () => toTop(name) })), { name: "done", ms: 0 }], wait);
   const part = (name: Part, children: ReactNode) => (
     <View
       onLayout={(e) => {
