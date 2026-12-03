@@ -259,6 +259,30 @@ describe("the app's other rows keep what leads them on the first line of words t
     expect(reorder).toContain('handleTop: { justifyContent: "flex-start" },');
   });
 
+  test("a card's rows: the week card's places and a setup card's asks keep their lead and chevron on the first line", () => {
+    // A place: its title (15/20) over its line (13/18), both wrapping. The 32 face's top with the title's line once the
+    // words are taller than it; the kind's 18 icon on the title's middle, where the eye reads it.
+    const title = line("ios", "small");
+    const twoLine = title.height + line("ios", "footnote").height;
+    for (const words of [twoLine, twoLine + 20, twoLine + 38])
+      expect(listRowPlaces(32, words, listRowBand("ios", 32, { title, twoLine, lines: 3 })).lead).toBe(0);
+    const icon = listRowPlaces(18, twoLine + 20, listRowBand("ios", 18, { title, twoLine, lines: 3 }));
+    expect(icon.lead + 18 / 2).toBeCloseTo(title.middle, 6);
+    const week = src("features/right-hand/TeamWeekCard.tsx");
+    expect(week).toContain(
+      "maxHeight: listRowBand(os, agentId ? FACE : KIND_ICON, { title: titleLine, twoLine, lines: pastTwo ? 3 : 2 }),",
+    );
+    expect(week).toContain("<View style={[styles.lead, styles.leadBand, band]}>");
+    expect(week).toContain('leadBand: { alignSelf: "stretch", justifyContent: "center" },');
+    expect(week).toContain("<View style={[styles.onFirst, leadBox(titleLine, ROW_MARK.disclosure)]}>");
+    // An ask: past one line (Android past two) the icon and the chevron on its first; one line stays centred.
+    const setup = src("features/agents/setup/SetupCard.tsx");
+    expect(setup).toContain('const top = lines > (Platform.OS === "android" ? 2 : 1);');
+    expect(setup).toContain("contentStyle={[styles.taskIn, top ? styles.taskTop : null]}");
+    expect(setup).toContain("<View style={top ? leadBox(line, ASK_ICON) : null}>");
+    expect(setup).toContain('taskTop: { alignItems: "flex-start" },');
+  });
+
   test("a board's row on iOS: the thumbnail's top with the name's line, the chevron on it", () => {
     const parts = src("features/dashboards/parts.tsx");
     expect(parts).toContain("style={[styles.boardRow, IOS ? styles.boardRowTop : null]}");
