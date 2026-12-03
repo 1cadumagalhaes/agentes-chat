@@ -568,9 +568,9 @@ function useClearAll(
 /**
  * One item, in Conversas' row: the faces, who did what (the names bold)
  * and when, the snippet and where; a red dot on the right while unread. Swipe right to mark read or unread,
- * left for "Feito"; tapping opens where it happened.
+ * left for "Feito"; tapping opens where it happened. Exported for the preview's rows (`app/preview/kit/rows`).
  */
-const ActivityRow = memo(function ActivityRow({
+export const ActivityRow = memo(function ActivityRow({
   item: n,
   approval,
   divider,

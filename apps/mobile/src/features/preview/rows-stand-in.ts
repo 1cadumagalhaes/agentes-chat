@@ -1,0 +1,379 @@
+import { type Agent, type AppNotification, keys, type Me, type Member, type RecentPlace } from "@agenteschat/client";
+import { QueryClient } from "@tanstack/react-query";
+import { PREVIEW_ORG_ID } from "@/providers/org";
+import type { ConversationRow } from "../chats/logic";
+import type { RowFacts } from "../chats/rowFacts";
+
+/**
+ * Measuring builds only (`app/preview/kit/rows`): the rows the app draws beside a face, with one to four lines of
+ * words: the places I was (the search's empty state), Conversas' rows and the inbox's, on stand-in agents, people and
+ * conversations. Stand-in names and words only.
+ */
+
+const ME = "preview-me";
+const BIA = "preview-person";
+const LEO = "preview-agent-leo";
+const ATLAS = "preview-agent-atlas";
+const NINA = "preview-agent-nina";
+const JOINED = "2026-01-05T12:00:00.000Z";
+
+/** So many minutes before the walk began. */
+const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+
+const ME_ROW: Me = {
+  user: { id: ME, name: "Ana", email: "ana@example.com", image: null },
+  organizations: [],
+};
+
+const member = (userId: string, name: string): Member => ({
+  userId,
+  name,
+  email: `${name.toLowerCase()}@example.com`,
+  image: null,
+  role: userId === ME ? "owner" : "member",
+  joinedAt: JOINED,
+  handle: name.toLowerCase(),
+  timezone: "America/Sao_Paulo",
+});
+
+const agent = (id: string, name: string, role: string, color: string): Agent => ({
+  id,
+  name,
+  handle: name.toLowerCase(),
+  role,
+  instructions: "",
+  model: "m",
+  ownerUserId: ME,
+  hasCredential: true,
+  createdAt: JOINED,
+  owns: true,
+  canManage: true,
+  canEdit: true,
+  appearance: { color, eyes: "round" },
+});
+
+const AGENTS: Agent[] = [
+  agent(LEO, "Leo", "Finanças da casa", "green"),
+  agent(ATLAS, "Atlas", "Analista de vendas", "violet"),
+  agent(NINA, "Nina", "Conteúdo", "sky"),
+];
+
+/** A place's fields that most places leave empty. */
+const PLACE = {
+  threadId: null,
+  title: null,
+  channelName: null,
+  with: null,
+  issueNumber: null,
+  artifactId: null,
+  codeSessionId: null,
+  lastMessage: null,
+  unread: false,
+} as const;
+
+/**
+ * "Onde você esteve": a DM whose last line is the agent's (three lines: its name, where and what I did, the line), a
+ * thread someone wrote in after me (three, bold), a channel with no line (two) and a task whose last line is mine.
+ */
+export const PREVIEW_PLACES: RecentPlace[] = [
+  {
+    ...PLACE,
+    kind: "dm",
+    channelId: "preview-dm-leo",
+    with: { type: "agent", id: LEO, name: "Leo" },
+    at: ago(34),
+    did: "wrote",
+    lastMessage: {
+      author: { type: "agent", id: LEO },
+      excerpt: "Seis pacotes pra três pessoas dá 2 pra cada um, sem sobrar nenhum.",
+      meta: null,
+      mediaKind: null,
+      createdAt: ago(33),
+      mine: false,
+    },
+  },
+  {
+    ...PLACE,
+    kind: "thread",
+    channelId: "preview-sales",
+    threadId: "preview-thread",
+    title: "Relatório de vendas de novembro",
+    channelName: "vendas",
+    at: ago(140),
+    did: "read",
+    lastMessage: {
+      author: { type: "person", id: BIA },
+      excerpt: "Fechei a planilha com os números da semana.",
+      meta: null,
+      mediaKind: null,
+      createdAt: ago(90),
+      mine: false,
+    },
+    unread: true,
+  },
+  { ...PLACE, kind: "channel", channelId: "preview-product", title: "produto", at: ago(26 * 60), did: "read" },
+  {
+    ...PLACE,
+    kind: "task",
+    channelId: "preview-task",
+    title: "Revisar o contrato do fornecedor",
+    issueNumber: 42,
+    at: ago(50 * 60),
+    did: "wrote",
+    lastMessage: {
+      author: { type: "person", id: ME },
+      excerpt: "Mandei os comentários na cláusula de multa.",
+      meta: null,
+      mediaKind: null,
+      createdAt: ago(50 * 60),
+      mine: true,
+    },
+  },
+];
+
+/** A conversation's row and what it says, as Conversas works them out. */
+export interface PreviewChat {
+  row: ConversationRow;
+  facts: RowFacts;
+  /** Not opened yet on this phone: the dot. */
+  fresh?: boolean;
+}
+
+/** What a row says that most rows leave out. */
+const FACTS = {
+  face: "idle",
+  orbit: "green",
+  place: null,
+  role: null,
+  presence: null,
+  status: null,
+  badge: 0,
+  mention: false,
+} as const;
+
+const last = (lead: string, text: string) => ({ kind: "last", lead, text }) as const;
+
+/**
+ * Conversas: two DMs (an agent's with its role beside its name, a person's with two unread), a channel not opened yet
+ * (the dot), a thread and a mission, each with where it lives over its line (three lines).
+ */
+export const PREVIEW_CHATS: PreviewChat[] = [
+  {
+    row: {
+      kind: "dm",
+      key: "dm:leo",
+      channelId: "preview-dm-leo",
+      with: { type: "agent", id: LEO, name: "Leo", handle: "leo" },
+      last: null,
+      at: ago(34),
+      unread: 0,
+      working: false,
+    },
+    facts: {
+      ...FACTS,
+      role: "Finanças da casa",
+      line: last("", "Seis pacotes pra três pessoas dá 2 pra cada um."),
+      label: "Seis pacotes pra três pessoas dá 2 pra cada um.",
+      time: "9:41",
+    },
+  },
+  {
+    row: {
+      kind: "dm",
+      key: "dm:bia",
+      channelId: "preview-dm-bia",
+      with: { type: "person", id: BIA, name: "Bia", handle: "bia" },
+      last: null,
+      at: ago(60),
+      unread: 2,
+      working: false,
+    },
+    facts: {
+      ...FACTS,
+      line: last("", "Pode ser amanhã às 10h? Aí eu levo os números."),
+      label: "Pode ser amanhã às 10h? Aí eu levo os números.",
+      badge: 2,
+      time: "9:12",
+    },
+  },
+  {
+    row: {
+      kind: "channel",
+      key: "channel:sales",
+      channelId: "preview-sales",
+      name: "vendas",
+      topic: "",
+      groupId: null,
+      last: null,
+      at: ago(26 * 60),
+      unread: 0,
+      mentions: 0,
+      face: { agentIds: [ATLAS], personIds: [BIA], count: 4 },
+    },
+    facts: {
+      ...FACTS,
+      line: last("Atlas", "Subi o relatório da semana no Drive."),
+      label: "Atlas: Subi o relatório da semana no Drive.",
+      time: "Ontem",
+    },
+    fresh: true,
+  },
+  {
+    row: {
+      kind: "thread",
+      key: "thread:report",
+      channelId: "preview-sales",
+      threadId: "preview-thread",
+      title: "Relatório de vendas de novembro",
+      channelName: "vendas",
+      channelKind: "channel",
+      dmWith: null,
+      closed: false,
+      working: false,
+      needsYou: false,
+      wait: null,
+      since: null,
+      worker: null,
+      laterAt: null,
+      face: { type: "person", id: BIA },
+      last: null,
+      at: ago(90),
+      unread: 0,
+      mission: null,
+    },
+    facts: {
+      ...FACTS,
+      place: "Thread · #vendas",
+      line: last("Bia", "Fechei a planilha com os números da semana."),
+      label: "Bia: Fechei a planilha com os números da semana.",
+      time: "8:30",
+    },
+  },
+  {
+    row: {
+      kind: "mission",
+      key: "mission:launch",
+      channelId: "preview-product",
+      threadId: "preview-mission",
+      title: "Lançar a página de preços",
+      channelName: "produto",
+      channelKind: "channel",
+      dmWith: null,
+      closed: false,
+      working: false,
+      needsYou: true,
+      wait: null,
+      since: null,
+      worker: null,
+      laterAt: null,
+      face: { type: "agent", id: ATLAS },
+      last: null,
+      at: ago(20),
+      unread: 0,
+      mission: { id: "preview-mission", agentId: ATLAS, status: "active", planDone: 4, planTotal: 9, waitingYou: 1 },
+    },
+    facts: {
+      ...FACTS,
+      orbit: "violet",
+      place: "Missão · #produto",
+      line: {
+        kind: "state",
+        mark: "wait",
+        word: "Esperando você",
+        strong: true,
+        em: false,
+        amber: true,
+        rest: " · 4 de 9 itens",
+      },
+      label: "Esperando você · 4 de 9 itens",
+      badge: 1,
+      time: "9:50",
+    },
+  },
+];
+
+/** What an inbox item leaves out most of the time. */
+const ITEM = {
+  waiting: false,
+  count: 1,
+  readAt: null,
+  doneAt: null,
+  snoozedUntil: null,
+} as const;
+
+/**
+ * The inbox: what the right hand found (one line), a DM (two), a mention whose words take two lines (three), a reply by
+ * two (their faces stacked) and the workspace's restriction, its whole line under it (four and more).
+ */
+export const PREVIEW_INBOX: AppNotification[] = [
+  {
+    ...ITEM,
+    id: "preview-n-watch",
+    kind: "team_watch",
+    actors: [{ type: "agent", id: NINA }],
+    source: {},
+    latest: { reason: "budget_low", names: ["Atlas"], text: "O orçamento de Atlas está quase no fim." },
+    createdAt: ago(5),
+    updatedAt: ago(5),
+  },
+  {
+    ...ITEM,
+    id: "preview-n-dm",
+    kind: "dm",
+    actors: [{ type: "agent", id: LEO }],
+    source: { channelId: "preview-dm-leo" },
+    latest: { text: "Pronto, já mandei a lista pra você." },
+    createdAt: ago(12),
+    updatedAt: ago(12),
+  },
+  {
+    ...ITEM,
+    id: "preview-n-mention",
+    kind: "mention",
+    actors: [{ type: "user", id: BIA }],
+    source: { channelId: "preview-sales", label: "vendas" },
+    latest: {
+      text: "Você consegue revisar os números de novembro antes da reunião de amanhã? Falta só a parte das devoluções.",
+    },
+    createdAt: ago(40),
+    updatedAt: ago(40),
+  },
+  {
+    ...ITEM,
+    id: "preview-n-reply",
+    kind: "thread_reply",
+    count: 2,
+    actors: [
+      { type: "agent", id: ATLAS },
+      { type: "user", id: BIA },
+    ],
+    source: { channelId: "preview-sales", threadId: "preview-thread", label: "Relatório de vendas de novembro" },
+    latest: { text: "Fechei a planilha com os números da semana e deixei os comentários na aba de resumo." },
+    readAt: ago(30),
+    createdAt: ago(80),
+    updatedAt: ago(80),
+  },
+  {
+    ...ITEM,
+    id: "preview-n-standing",
+    kind: "org_standing",
+    actors: [],
+    source: {},
+    latest: { statusTo: "hold", cloud: true, text: "review" },
+    createdAt: ago(100),
+    updatedAt: ago(100),
+  },
+];
+
+/** A cache of the screen's own, holding the person, the workspace's people, agents and places, never read again. */
+export function rowsStandInCache(): QueryClient {
+  const cache = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Number.POSITIVE_INFINITY, refetchOnWindowFocus: false } },
+  });
+  cache.setQueryData(keys.me, ME_ROW);
+  cache.setQueryData(keys.members(PREVIEW_ORG_ID), [member(ME, "Ana"), member(BIA, "Bia")]);
+  cache.setQueryData(keys.agents(PREVIEW_ORG_ID), AGENTS);
+  cache.setQueryData(keys.formerAgents(PREVIEW_ORG_ID), []);
+  cache.setQueryData(keys.recents(PREVIEW_ORG_ID), PREVIEW_PLACES);
+  return cache;
+}
