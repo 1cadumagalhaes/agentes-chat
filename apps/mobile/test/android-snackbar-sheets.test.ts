@@ -279,8 +279,8 @@ describe("Android's sheets are Material 3's modal bottom sheet", () => {
     expect(look).toContain("topMargin: ANDROID_SHEET.handle.space,");
     expect(look).toContain("color: inside.muted,");
     expect(look).toContain("adaptive: false,");
-    // iOS keeps the system's sheet: nothing more than before.
-    expect(look).toMatch(/: \{\}\),\s*\}\),\s*\[inside, t\],/);
+    // iOS keeps the system's sheet, and the list it scrolls UIKit's own edges (`SHEET_LIST_EDGES`).
+    expect(look).toMatch(/: \{ scrollableOptions: SHEET_LIST_EDGES \}\),\s*\}\),\s*\[inside, t\],/);
   });
 
   test("what a sheet holds starts under the handle's band, 48 down (iOS keeps its 24)", () => {
