@@ -4,11 +4,31 @@ import { join } from "node:path";
 // React Native as the tests run it (iOS), mocked before the rhythm loads.
 import "./app-state";
 
-const { BAR_BUTTON, BAR_GLASS_TINT_26, barGlassTint, barSymbolOf } = await import("../src/ui/bar-button");
+const { BAR_BUTTON, BAR_GLASS_TINT_26, BAR_SYMBOL_LIGHT, barGlassTint, barSymbolInk, barSymbolOf } = await import(
+  "../src/ui/bar-button"
+);
 const { SHEET_BAR, SHEET_X } = await import("../src/ui/rhythm");
 const { SF_SYMBOLS } = await import("../src/ui/icons.sf");
 
 const src = (path: string) => readFileSync(join(import.meta.dir, "../src", path), "utf8");
+
+/**
+ * Each `<IconButton …>` opening tag in `source`, whole: the braces of its props (an arrow's `=>`, an element) are
+ * stepped over as they nest, so a prop written after them is still in the tag.
+ */
+function iconButtonTags(source: string): string[] {
+  return [...source.matchAll(/<IconButton\b/g)].map(({ index: at = 0 }) => {
+    let depth = 0;
+    let end = at;
+    for (; end < source.length; end++) {
+      const c = source[end];
+      if (c === "{") depth++;
+      else if (c === "}") depth--;
+      else if (c === ">" && depth === 0) break;
+    }
+    return source.slice(at, end + 1);
+  });
+}
 
 describe("a sheet's close is the system's bar button, wherever the bar is drawn", () => {
   test("the bar button as the system draws it in a sheet: a 44 circle 16 from the top and side, a 17 large symbol", () => {
@@ -41,8 +61,8 @@ describe("a sheet's close is the system's bar button, wherever the bar is drawn"
     expect(button).toContain(
       "const symbolAt = [font({ size: symbol.size, weight: symbol.weight }), imageScale(symbol.scale)];",
     );
-    // iOS 26: a 44 circle of the system's interactive glass, tinted as a bar's is on iOS 26; the symbol in the color the
-    // system gives what stands on glass (no color of ours), as a bar's.
+    // iOS 26: a 44 circle of the system's interactive glass, tinted as a bar's is on iOS 26, the whole circle taking the
+    // touch; the symbol in the color the system gives what stands on glass, but for the bar's own in light mode.
     expect(button).toContain("const target = frame({ width: BAR_BUTTON.size, height: BAR_BUTTON.size });");
     expect(button).toContain("{liquidHere ? (");
     expect(button).toContain(
@@ -50,12 +70,25 @@ describe("a sheet's close is the system's bar button, wherever the bar is drawn"
     );
     expect(button).toContain('shape: "circle",');
     expect(button).toContain("const GLASS_TINT = barGlassTint(Platform.OS, Platform.Version);");
+    expect(button).toContain("const ink = barSymbolInk(Platform.OS, Platform.Version, scheme);");
     const glass = button.slice(button.indexOf("{liquidHere ? ("), button.indexOf(") : ("));
-    expect(glass).not.toContain("foregroundStyle");
+    expect(glass.match(/foregroundStyle\([^)]*\)/g)).toEqual(["foregroundStyle(ink)"]);
+    expect(glass).toContain("...(ink ? [foregroundStyle(ink)] : []),");
+    expect(glass).toContain("target,\n            contentShape(shapes.circle()),");
     expect(glass).toContain("...(disabled ? [] : [onTapGesture(onPress)]),");
-    // Before iOS 26 the symbol alone in the bar's tint (the native bars' `headerTintColor`), fading while pressed.
-    expect(button).toContain('modifiers={[buttonStyle("plain"), mods.disabled(disabled), accessibilityLabel(label)]}');
-    expect(button).toContain("modifiers={[...symbolAt, foregroundStyle(colors.ink), target]}");
+    // Before iOS 26 the symbol alone in the bar's tint (the native bars' `headerTintColor`), fading while pressed, its
+    // leading edge where a bar's first button starts, and the whole 44 target taking the touch (a plain button's label
+    // takes it only where it draws, its symbol, without a content shape).
+    const plain = button.slice(button.indexOf(") : ("));
+    expect(plain).toContain('modifiers={[buttonStyle("plain"), mods.disabled(disabled), accessibilityLabel(label)]}');
+    expect(plain).toContain(
+      [
+        "...symbolAt,",
+        "foregroundStyle(colors.ink),",
+        'frame({ width: BAR_BUTTON.size, height: BAR_BUTTON.size, alignment: "leading" }),',
+        "contentShape(shapes.rectangle()),",
+      ].join("\n              "),
+    );
     expect(src("ui/navigation.tsx")).toContain("headerTintColor: colors.ink,");
     // No second answer to a press on top of the glass's: no scale of ours, no haptic. Said as a button, with our words.
     expect(button).not.toContain("PressScale");
@@ -77,6 +110,19 @@ describe("a sheet's close is the system's bar button, wherever the bar is drawn"
     expect(icon).toContain("const GLASS_TINT = barGlassTint(Platform.OS, Platform.Version);");
     expect(icon).toContain("<Glass liquid tint={GLASS_TINT} style={styles.smallGlass}>");
     expect(src("ui/Glass.tsx")).toContain("{...(tint ? { tintColor: tint } : {})}");
+  });
+
+  test("in light mode a bar's symbol is a little lifted from black, as measured on each system; dark keeps its own", () => {
+    // The middle of the xmark's strokes on a section sheet's close: 26 on iOS 26.5, 14 on 27.2.
+    expect(BAR_SYMBOL_LIGHT).toEqual({ 26: "#1a1919", 27: "#0e0e0e" });
+    expect(barSymbolInk("ios", "26.5", "light")).toBe("#1a1919");
+    expect(barSymbolInk("ios", "27.2", "light")).toBe("#0e0e0e");
+    expect(barSymbolInk("ios", "26.5", "dark")).toBeUndefined();
+    expect(barSymbolInk("ios", "27.2", "dark")).toBeUndefined();
+    // A system nobody measured keeps SwiftUI's own; so does every other.
+    expect(barSymbolInk("ios", "28.0", "light")).toBeUndefined();
+    expect(barSymbolInk("ios", "18.6", "light")).toBeUndefined();
+    expect(barSymbolInk("android", 36, "light")).toBeUndefined();
   });
 
   test("a sheet's bar and a floating plate draw that button; a small plate keeps the toolbar's 32 in its glass", () => {
@@ -105,7 +151,13 @@ describe("a sheet's close is the system's bar button, wherever the bar is drawn"
     expect(src("ui/SheetScreen.tsx")).toContain("const body = useSheetBody();");
     // The zones sheet's header is such a body on both systems (on iOS it had no room over its bar).
     expect(src("features/me/AccountPage.tsx")).toContain("paddingTop: SHEET_TOP,");
-    // Every task sheet's close goes through the bar: none draws a plate of its own.
+    // Every task sheet's close goes through the bar: none draws a plate of its own, wherever the prop stands in the tag.
+    expect(iconButtonTags('<IconButton icon="x" onPress={() => close()} plate label="Close" />')).toEqual([
+      '<IconButton icon="x" onPress={() => close()} plate label="Close" />',
+    ]);
+    expect(iconButtonTags('<IconButton icon="x" mark={<Logo />} plate onPress={onClose} />')[0]).toMatch(
+      /\splate(?=[\s=/>])/,
+    );
     for (const file of [
       "features/new/NewScreen.tsx",
       "features/share/ShareScreen.tsx",
@@ -117,7 +169,8 @@ describe("a sheet's close is the system's bar button, wherever the bar is drawn"
       "features/new/parts.tsx",
       "features/me/AccountPage.tsx",
     ]) {
-      expect({ file, own: /<IconButton[^>]*\bplate\b/.test(src(file)) }).toEqual({ file, own: false });
+      const own = iconButtonTags(src(file)).some((tag) => /\splate(?=[\s=/>])/.test(tag));
+      expect({ file, own }).toEqual({ file, own: false });
     }
   });
 });

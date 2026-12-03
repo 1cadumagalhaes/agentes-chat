@@ -32,3 +32,17 @@ export function barGlassTint(os: string, version: string | number): string | und
   if (os !== "ios") return undefined;
   return Number.parseInt(String(version), 10) === 26 ? BAR_GLASS_TINT_26 : undefined;
 }
+
+/**
+ * In light mode a bar draws its symbol a little lifted from black, where SwiftUI draws a view's symbol on the same
+ * glass pure black: measured at the middle of the xmark's strokes, a section sheet's close over the light sheet, 26
+ * (#1a1919) on iOS 26.5 and 14 (#0e0e0e) on 27.2. In dark mode the two are the same (244 on 26.5, 254 and 255 on
+ * 27.2), so they keep the system's color there, as on a system this doesn't know.
+ */
+export const BAR_SYMBOL_LIGHT: Readonly<Record<number, string>> = { 26: "#1a1919", 27: "#0e0e0e" };
+
+/** The bar's symbol color for a drawn bar button on this system in `scheme`, where it isn't SwiftUI's own. */
+export function barSymbolInk(os: string, version: string | number, scheme: "light" | "dark"): string | undefined {
+  if (os !== "ios" || scheme !== "light") return undefined;
+  return BAR_SYMBOL_LIGHT[Number.parseInt(String(version), 10)];
+}

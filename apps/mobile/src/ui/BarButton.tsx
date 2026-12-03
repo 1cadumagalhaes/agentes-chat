@@ -1,5 +1,5 @@
 import { Platform, StyleSheet } from "react-native";
-import { BAR_BUTTON, barGlassTint, barSymbolOf } from "./bar-button";
+import { BAR_BUTTON, barGlassTint, barSymbolInk, barSymbolOf } from "./bar-button";
 import { liquidHere } from "./Glass";
 import type { IconName } from "./Icon";
 import { sfSymbolOf } from "./icons.sf";
@@ -32,17 +32,19 @@ export interface BarButtonProps {
  * The system's bar button where no native bar stands (a task sheet's bar, a button floating over a sheet or the sky),
  * drawn with the system's own pieces through SwiftUI, measured against a native bar's (`BAR_BUTTON`): on iOS 26 the
  * symbol at a bar's configuration (the close's xmark medium, the back's chevron semibold, both 17 at the large scale) in
- * the color the system gives what stands on glass, in a 44-point circle of the system's interactive glass (tinted as a
- * bar's is on iOS 26, `barGlassTint`), whose answer to a touch is the press's only one (no scale of ours, no haptic: a
- * bar button gives none). Before iOS 26 a bar draws its buttons with no glass: the symbol alone, in the bar's tint (the
- * theme's ink, the native bars' `headerTintColor`), in the same 44 target, fading while pressed (SwiftUI's plain
- * button), as a bar's did. Said as a button, with its label.
+ * the bar's color (the system's on glass; in light mode the bar's measured one, `barSymbolInk`), in a 44-point circle of
+ * the system's interactive glass (tinted as a bar's is on iOS 26, `barGlassTint`), the whole circle answering a touch,
+ * the glass's answer the press's only one (no scale of ours, no haptic: a bar button gives none). Before iOS 26 a bar
+ * draws its buttons with no glass: the symbol alone, in the bar's tint (the theme's ink, the native bars'
+ * `headerTintColor`), its leading edge where the bar's first button starts (the 44 target's), the whole target taking
+ * the touch, fading while pressed (SwiftUI's plain button), as a bar's did. Said as a button, with its label.
  */
 export function BarButton({ icon, label, onPress, disabled = false }: BarButtonProps) {
   const { colors, scheme } = useTheme();
   const sf = sfSymbolOf(icon);
   if (!swift || !mods || !sf) return null;
   const symbol = barSymbolOf(icon);
+  const ink = barSymbolInk(Platform.OS, Platform.Version, scheme);
   const { accessibilityAddTraits, accessibilityLabel, accessibilityRemoveTraits, buttonStyle, contentShape } = mods;
   const { font, foregroundStyle, frame, glassEffect, imageScale, onTapGesture, opacity, shapes } = mods;
   const symbolAt = [font({ size: symbol.size, weight: symbol.weight }), imageScale(symbol.scale)];
@@ -54,6 +56,7 @@ export function BarButton({ icon, label, onPress, disabled = false }: BarButtonP
           systemName={sf as never}
           modifiers={[
             ...symbolAt,
+            ...(ink ? [foregroundStyle(ink)] : []),
             ...(disabled ? [opacity(0.35)] : []),
             target,
             contentShape(shapes.circle()),
@@ -72,7 +75,15 @@ export function BarButton({ icon, label, onPress, disabled = false }: BarButtonP
           onPress={onPress}
           modifiers={[buttonStyle("plain"), mods.disabled(disabled), accessibilityLabel(label)]}
         >
-          <swift.Image systemName={sf as never} modifiers={[...symbolAt, foregroundStyle(colors.ink), target]} />
+          <swift.Image
+            systemName={sf as never}
+            modifiers={[
+              ...symbolAt,
+              foregroundStyle(colors.ink),
+              frame({ width: BAR_BUTTON.size, height: BAR_BUTTON.size, alignment: "leading" }),
+              contentShape(shapes.rectangle()),
+            ]}
+          />
         </swift.Button>
       )}
     </swift.Host>
