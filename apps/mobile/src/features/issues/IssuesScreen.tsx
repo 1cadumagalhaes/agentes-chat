@@ -278,6 +278,7 @@ const TaskRow = memo(function TaskRow({
     <ListRow
       divider={divider}
       leading={<Icon name={done ? "checkc" : "circle"} size={CHECK} color={done ? c.ok : c.faint} />}
+      leadingSize={CHECK}
       title={title}
       titleLines={2}
       sub={

@@ -38,6 +38,7 @@ import {
   Icon,
   IconButton,
   type IconName,
+  LIST_AVATAR,
   ListRow,
   Locked,
   padPastFold,
@@ -464,8 +465,8 @@ export function WikiScreen({ folder = "" }: { folder?: string }) {
 /** Choosing pages on Android is Material 3's contextual bar (`WikiScreen`); iOS keeps its bar's word. */
 const CONTEXTUAL = Platform.OS === "android";
 
-/** The rows' tile, in the 52 column of a list row (the text at 80). */
-const ROW_TILE = 52;
+/** The rows' tile: the list row's face column, filled as a face fills it (`LIST_AVATAR`; the text at 68). */
+const ROW_TILE = LIST_AVATAR;
 /** The home's graph: tall enough to read a cluster, short enough that the list starts above the fold. */
 const GRAPH_HEIGHT = 220;
 /** How many pages the home's graph draws: past this, names collide and stars crowd the card. */

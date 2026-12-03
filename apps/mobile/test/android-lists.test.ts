@@ -189,7 +189,8 @@ describe("Android's other lists and cards", () => {
     expect(row).toContain(
       "{divider && !ANDROID ? <View style={[styles.divider, { backgroundColor: c.separator }]} /> : null}",
     );
-    expect(row).toContain("{chevron && !ANDROID ? <Disclosure /> : null}");
+    // No chevron on Android; on iOS it stands on the face's band (`listRowBand`).
+    expect(row).toMatch(/\{chevron && !ANDROID \? \(\s*<View style=\{\[styles\.end, band\]\}>\s*<Disclosure \/>/);
     // The secondary ink on Android, as Material's trailing text; darker when unread on both.
     expect(row).toContain('tone={unread ? "ink2" : ANDROID ? "muted" : "faint"}');
   });
