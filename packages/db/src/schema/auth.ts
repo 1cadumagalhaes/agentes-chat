@@ -45,6 +45,12 @@ export const users = pgTable("users", {
    * the operator API's account (which kinds of people stay). Not a Better Auth field.
    */
   workArea: text(),
+  /**
+   * The person's browsers send product analytics (`ANALYTICS_PROVIDER`: the onboarding's steps and a few events, under
+   * this account's id, with its e-mail and language). On until they turn it off, in the onboarding or under Settings › Your
+   * account; a server without the key sends nothing whatever this says. Not a Better Auth field.
+   */
+  productAnalytics: boolean().notNull().default(true),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });

@@ -167,6 +167,7 @@
         "@fontsource-variable/martian-mono": "^5.3.0",
         "@fontsource-variable/onest": "^5.3.1",
         "@fontsource-variable/source-sans-3": "^5.3.1",
+        "@himetrica/tracker-js": "0.1.36",
         "@lezer/highlight": "1.2.5",
         "@novnc/novnc": "1.7.0",
         "@sentry/browser": "10.76.2",
@@ -216,6 +217,7 @@
       "dependencies": {
         "@1password/sdk": "0.5.0",
         "@agenteschat/db": "workspace:*",
+        "@agenteschat/tokens": "workspace:*",
         "@noble/ciphers": "^2.4.0",
         "@noble/hashes": "^2.4.0",
         "@sentry/core": "10.76.2",
@@ -261,6 +263,7 @@
       "name": "@agenteschat/config",
       "version": "0.0.0",
       "dependencies": {
+        "@agenteschat/tokens": "workspace:*",
         "zod": "^4.6.5",
       },
     },
@@ -835,6 +838,8 @@
     "@fontsource-variable/onest": ["@fontsource-variable/onest@5.3.1", "", {}, "sha512-xaaw6G4HDB2/RczsWLD/2bnib4ykmQlTlBUN3GOEOiyErilZukQWVJG95h9zwAy0i8KY+QzDa+COPfqhI72Acw=="],
 
     "@fontsource-variable/source-sans-3": ["@fontsource-variable/source-sans-3@5.3.1", "", {}, "sha512-u0p5Z/PM2e1uxYOMiodLM6NVzxHwULcB6Oi7QSr2WU/sdoLBFP/BeOZ3YYHeJ6rHsjPZA1nZweZVaV7sf2MAyQ=="],
+
+    "@himetrica/tracker-js": ["@himetrica/tracker-js@0.1.36", "", { "peerDependencies": { "react": ">=18", "react-dom": ">=18", "web-vitals": "^4.0.0" }, "optionalPeers": ["react", "react-dom", "web-vitals"] }, "sha512-mouxjAa4AcvSKMtnp8FbWh4XYBkFUKMbXxo0JxvNM/gAO00iqinshjIv3Wp8ZqcfY9f+FjGp2sfHt03BgtsCyQ=="],
 
     "@hono/node-server": ["@hono/node-server@2.1.5", "", { "peerDependencies": { "hono": "^4 || ^5.0.0-0" } }, "sha512-MgP/I06GdvsilDspMk/qmRzpk8LOUStP6jFAbSRi40W09DhoyUn+Mj7eyKICPqeYKybOjVFLVIAQzvu1bfIa7Q=="],
 

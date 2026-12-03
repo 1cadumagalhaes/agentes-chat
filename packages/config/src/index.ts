@@ -1,4 +1,5 @@
 import { createECDH } from "node:crypto";
+import { ANALYTICS_PROVIDERS, type AnalyticsProviderId, analyticsUrlOf } from "@agenteschat/tokens/analytics";
 import type { z } from "zod";
 import { type Config, configSchema, envVars } from "./schema";
 
@@ -125,6 +126,21 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
       "SERVER_ROLE=worker needs a PostgreSQL DATABASE_URL: the built-in database serves one process",
     ]);
   }
+  // Product analytics: each provider with what it can't send without (its line in `@agenteschat/tokens/analytics`); a
+  // key or an address alone means it was meant on.
+  const analytics = config.ANALYTICS_PROVIDER ? ANALYTICS_PROVIDERS[config.ANALYTICS_PROVIDER] : null;
+  if (analytics?.needsKey && !config.ANALYTICS_API_KEY) {
+    throw new ConfigError([`ANALYTICS_PROVIDER=${config.ANALYTICS_PROVIDER} needs ANALYTICS_API_KEY`]);
+  }
+  if (analytics?.needsUrl && !config.ANALYTICS_API_URL) {
+    throw new ConfigError([`ANALYTICS_PROVIDER=${config.ANALYTICS_PROVIDER} needs ANALYTICS_API_URL`]);
+  }
+  if (
+    !config.ANALYTICS_PROVIDER &&
+    (config.ANALYTICS_API_KEY || config.ANALYTICS_API_URL || config.ANALYTICS_SECRET_KEY)
+  ) {
+    throw new ConfigError(["ANALYTICS_API_KEY, ANALYTICS_API_URL and ANALYTICS_SECRET_KEY need ANALYTICS_PROVIDER"]);
+  }
   // Half a pair means the bot check was meant to be on: it never runs quietly off.
   if (Boolean(config.TURNSTILE_SITE_KEY) !== Boolean(config.TURNSTILE_SECRET_KEY)) {
     throw new ConfigError(["TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY go together: set both, or neither"]);
@@ -150,6 +166,30 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     config.EMAIL_FROM ??= "agentes.chat <ping@agentes.chat>";
   }
   return config;
+}
+
+/**
+ * Product analytics as this server runs it (`ANALYTICS_*`): the provider, its public key (the browsers'), its secret
+ * key (the server's own events, never sent to an app) and where events go, its own address when unset. Null: none.
+ */
+export function productAnalyticsOf(
+  config: Pick<Config, "ANALYTICS_PROVIDER" | "ANALYTICS_API_KEY" | "ANALYTICS_SECRET_KEY" | "ANALYTICS_API_URL">,
+): ProductAnalyticsSetup | null {
+  const provider = config.ANALYTICS_PROVIDER;
+  if (!provider) return null;
+  return {
+    provider,
+    key: config.ANALYTICS_API_KEY ?? null,
+    secretKey: config.ANALYTICS_SECRET_KEY ?? null,
+    url: analyticsUrlOf(provider, config.ANALYTICS_API_URL),
+  };
+}
+
+export interface ProductAnalyticsSetup {
+  provider: AnalyticsProviderId;
+  key: string | null;
+  secretKey: string | null;
+  url: string | null;
 }
 
 /** What signs the link to the referral service (ADR 0192): its own secret, else the billing link's. */

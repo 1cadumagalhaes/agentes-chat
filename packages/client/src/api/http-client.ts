@@ -699,6 +699,7 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         }),
       updateMe: (input) => request<void>("/api/app/me", { method: "PATCH", json: input }),
       setWorkArea: (area) => request<void>("/api/app/me/work-area", { method: "PUT", json: { area } }),
+      setProductAnalytics: (on) => request<void>("/api/app/me/product-analytics", { method: "PUT", json: { on } }),
       phoneSignIn: () => request<PhoneSignIn>("/api/app/phone-sign-in", { json: {} }),
       addPassword: (password) => request<void>("/api/app/me/password", { json: { password } }),
       deletionPlan: () => request<AccountDeletionPlan>("/api/app/account/deletion"),

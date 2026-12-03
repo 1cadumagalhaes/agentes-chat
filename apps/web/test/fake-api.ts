@@ -1746,6 +1746,10 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         log("account.setWorkArea", area);
         if (state.me) state.me.user.workArea = area;
       },
+      setProductAnalytics: async (on) => {
+        log("account.setProductAnalytics", on);
+        if (state.me) state.me.user.productAnalytics = on;
+      },
       addPassword: async (password) => {
         log("account.addPassword", { password });
         if (state.me) state.me.user.hasPassword = true;

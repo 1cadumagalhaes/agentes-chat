@@ -1,4 +1,5 @@
 import { isIP } from "node:net";
+import { ANALYTICS_PROVIDER_IDS, ANALYTICS_PROVIDERS } from "@agenteschat/tokens/analytics";
 import { z } from "zod";
 import { parseFirebaseServiceAccount, parsePemKey } from "./pem";
 
@@ -35,6 +36,7 @@ export interface EnvVarDefinition {
     | "Operator"
     | "Chat surfaces"
     | "Usage report"
+    | "Product analytics"
     | "Observability";
   /** Example value for docs. Never a real secret. */
   example?: string;
@@ -1499,6 +1501,31 @@ export const envVars = {
     description:
       "How this server was installed, as the usage report says it: `docker`, `native` or `desktop`. The desktop app sets it, and `agentes-server` (no Docker) when it isn't set. Unset: `docker` inside a container, else `native`.",
     section: "Usage report",
+  },
+  ANALYTICS_PROVIDER: {
+    schema: z.enum(ANALYTICS_PROVIDER_IDS).optional(),
+    // The providers' lines come from their list (`@agenteschat/tokens/analytics`), as the apps and the server read it.
+    description: `Product analytics, sent by each signed-in person's browser (the onboarding's steps and a few of its events) and, with \`ANALYTICS_SECRET_KEY\`, by this server (what happens inside the workspaces), under their account id (the browser also says their e-mail and language, so a provider can match them with their payments), never a name or anything anyone writes. Analytics is on by default; the onboarding says so, and each person turns it off there or under Settings › Your account. ${ANALYTICS_PROVIDER_IDS.map((id) => `\`${id}\`: ${ANALYTICS_PROVIDERS[id].about}.`).join(" ")} Unset (default): nothing is sent and no analytics code loads.`,
+    section: "Product analytics",
+  },
+  ANALYTICS_API_KEY: {
+    schema: z.string().min(1).max(500).optional(),
+    description:
+      "The analytics project's public key (`ANALYTICS_PROVIDER`), which every browser that opens this server gets: a tracking key is public by design. With `http`, sent as `Authorization: Bearer <key>` when set.",
+    section: "Product analytics",
+  },
+  ANALYTICS_API_URL: {
+    schema: z.url().optional(),
+    description:
+      "Where product analytics goes (`ANALYTICS_PROVIDER`). Unset: the provider's own address, for one that has it; a provider without one needs it.",
+    section: "Product analytics",
+  },
+  ANALYTICS_SECRET_KEY: {
+    schema: z.string().min(1).max(500).optional(),
+    description:
+      "The analytics project's secret key, for the events this server sends itself (`ANALYTICS_PROVIDER`): what happens inside the workspaces, whatever app it was done from, such as a connector connected, a skill added or an agent created, and each workspace's first of them. Under the account id only, never a name or anything anyone wrote, and never for a person who turned analytics off. What it is for each provider is in its line under `ANALYTICS_PROVIDER`; `http` sends it as `Authorization: Bearer <key>` (unset: `ANALYTICS_API_KEY`). Unset: only the browsers' events are sent, where the provider needs a key of its own for the server's.",
+    section: "Product analytics",
+    secret: true,
   },
   LOG_LEVEL: {
     schema: z.enum(["debug", "info", "warn", "error"]).default("info"),

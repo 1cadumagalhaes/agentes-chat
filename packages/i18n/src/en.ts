@@ -1089,6 +1089,16 @@ export const en = {
       account: "Your account",
       /** Beside Continue on the first question: the workspace's mode changes later in Settings. */
       switchNote: "You can switch later without losing anything.",
+      /**
+       * Under the first question (and in the footer of a member's first step): product analytics is on from the start,
+       * and this is where the person hears of it and turns it off (or on again).
+       */
+      usage: {
+        on: "To improve the app, we record how you use it, along with your email. Never what you write.",
+        off: "Usage data is off.",
+        turnOff: "Turn off",
+        turnOn: "Turn on",
+      },
     },
     back: "Back",
     /** The onboarding rail's back arrow, for someone with another workspace: this one stays, to finish later. */
@@ -19908,6 +19918,10 @@ export const en = {
       activity: "Show what agents did under each reply",
       activityHelp: "The tools they used and how long it took. While they work, you still see what they're doing.",
       activityFailed: "Couldn't save that. Try again.",
+      /** Product analytics, about the person on every device: shown only where the server sends it. */
+      usage: "Send usage data",
+      usageHelp:
+        "Helps improve the app: how you use it, along with your email, never what you write. Applies on all your devices.",
       /** Yours in this workspace, for every agent (ADR 0147). */
       chat: {
         title: "Conversations",

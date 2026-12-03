@@ -1,6 +1,7 @@
 import { retryInSeconds } from "@agenteschat/adapters";
 import { isLoopback } from "@agenteschat/client/lib/server";
 import { isWorkAreaAnswer, WORK_AREA_ANSWERS } from "@agenteschat/client/lib/work-area";
+import { productAnalyticsOf } from "@agenteschat/config";
 import {
   acceptInvitation,
   accountDeletionPlan,
@@ -66,6 +67,7 @@ import {
   sendDeletionCode,
   setAvatar,
   setMyLocale,
+  setMyProductAnalytics,
   setMyWorkArea,
   setOrgAccent,
   setOrgLogo,
@@ -89,6 +91,7 @@ import {
   workspaceDeletions,
   workspaceMode,
 } from "@agenteschat/engine";
+import { ANALYTICS_PROVIDER_IDS } from "@agenteschat/tokens/analytics";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   authUiConfig,
@@ -207,6 +210,10 @@ const Me = z
         description:
           "The person's own area (`PUT /me/work-area`), asked once during the onboarding, or `skipped`; null until asked.",
       }),
+      productAnalytics: z.boolean().openapi({
+        description:
+          "Their browsers send product analytics where the server has it (`auth-config`'s `productAnalytics`): on until they turn it off (`PUT /me/product-analytics`).",
+      }),
       canCreateWorkspace: z.boolean().openapi({
         description:
           "`POST /organizations` would make a workspace for them. False on agentes.chat Cloud while sign-up is by invitation, unless early access allowed their account and its address is confirmed (ADR 0078). `org.create_refused` and `org.create_unpaid` (ADR 0079) can still refuse it.",
@@ -290,6 +297,7 @@ export function accountRoutes(deps: AppDeps) {
         locale: account.locale,
         localeAuto: account.localeAuto,
         workArea: isWorkAreaAnswer(account.workArea) ? account.workArea : null,
+        productAnalytics: account.productAnalytics,
         canCreateWorkspace: creates && !account.deletionDueAt,
         ...(account.deletionDueAt
           ? {
@@ -457,6 +465,17 @@ export function accountRoutes(deps: AppDeps) {
                 description:
                   "The same for the phone app (`SENTRY_MOBILE_DSN`, else `SENTRY_WEB_DSN`); `release` is the server's, the app files its reports under its own.",
               }),
+            productAnalytics: z
+              .object({
+                provider: z.enum(ANALYTICS_PROVIDER_IDS),
+                key: z.string().nullable().openapi({ description: "The project's public key; null: none." }),
+                url: z.string().nullable().openapi({ description: "Where events go; null: the provider's own." }),
+              })
+              .nullable()
+              .openapi({
+                description:
+                  "Where the web app sends product analytics (`ANALYTICS_PROVIDER`, `ANALYTICS_API_KEY`, `ANALYTICS_API_URL`): signed in, unless the person turned it off (`me`'s `productAnalytics`). Each provider is an adapter of the web app's; `http` posts each event as JSON in the Segment spec's shape. Null: nothing is sent and no analytics code loads.",
+              }),
             localOnly: z.boolean().openapi({
               description:
                 "A computer's own install (`INSTALL_MODE` desktop or native) whose `PUBLIC_URL` only that computer answers: invitation links and other links it hands out open nowhere else, so the apps say so where people invite.",
@@ -492,6 +511,7 @@ export function accountRoutes(deps: AppDeps) {
         dsn ? { dsn, environment: config.SENTRY_ENVIRONMENT, release: releaseOf(config) } : null;
       const host = c.req.header("host");
       const look = await hostLook(db, host);
+      const analytics = productAnalyticsOf(config);
       return c.json(
         {
           // Sign-in by email alone where a provider's return can't land: a registered host, or a native server's
@@ -509,6 +529,8 @@ export function accountRoutes(deps: AppDeps) {
           turnstileSiteKey: look ? null : (deps.adapters.humanCheck?.siteKey ?? null),
           errorReports: reportsTo(config.SENTRY_WEB_DSN),
           mobileErrorReports: reportsTo(config.SENTRY_MOBILE_DSN ?? config.SENTRY_WEB_DSN),
+          // Never its secret key: that one is the server's alone.
+          productAnalytics: analytics && { provider: analytics.provider, key: analytics.key, url: analytics.url },
           surface: surfaceOn() !== null,
           localOnly: localOnly(config),
           host: look && {
@@ -953,6 +975,24 @@ export function accountRoutes(deps: AppDeps) {
     }),
     async (c) => {
       await setMyWorkArea(db, c.get("user").id, c.req.valid("json").area);
+      return c.body(null, 204);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "put",
+      path: "/me/product-analytics",
+      tags,
+      security,
+      summary: "Turn product analytics off or on",
+      description:
+        "Whether your browsers send product analytics where this server has it (`auth-config`'s `productAnalytics`): the onboarding's steps and a few events, under your account's id, with its e-mail and language. On until you turn it off; it follows the account on every device.",
+      request: { body: body(z.object({ on: z.boolean() })) },
+      responses: { 204: noContent[204], ...errors },
+    }),
+    async (c) => {
+      await setMyProductAnalytics(db, c.get("user").id, c.req.valid("json").on);
       return c.body(null, 204);
     },
   );

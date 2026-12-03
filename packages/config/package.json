@@ -13,6 +13,7 @@
     "docs": "bun scripts/generate-docs.ts"
   },
   "dependencies": {
+    "@agenteschat/tokens": "workspace:*",
     "zod": "^4.6.5"
   },
   "devDependencies": {},

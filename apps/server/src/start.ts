@@ -26,6 +26,7 @@ import {
   createPostgresPubSub,
   createPostgresRateLimiter,
   createPostgresSearchResolver,
+  createProductAnalyticsSender,
   createRelayPushSender,
   createS3BlobStore,
   createSmtpEmailSender,
@@ -40,7 +41,14 @@ import {
   postgresJsNotifier,
   type WebPushSender,
 } from "@agenteschat/adapters";
-import { type Config, ConfigError, composioAuthConfigs, loadConfig, redactConfig } from "@agenteschat/config";
+import {
+  type Config,
+  ConfigError,
+  composioAuthConfigs,
+  loadConfig,
+  productAnalyticsOf,
+  redactConfig,
+} from "@agenteschat/config";
 import {
   createDatabase,
   type Database,
@@ -65,6 +73,7 @@ import {
   enableAccountContacts,
   enableCaches,
   enableOperatorEvents,
+  enableProductEvents,
   enableSvgRasterizer,
   ensureRightHands,
   friendlyMachineNames,
@@ -344,6 +353,9 @@ async function boot(
         source,
       ]),
     ),
+    // Product analytics this server sends itself (what happens in the workspaces), only with a provider and the key
+    // its server API takes; the browsers' own events don't come through here.
+    productAnalytics: createProductAnalyticsSender(productAnalyticsOf(config)),
   };
   log.info("platform file storage", { kind: defaults.platformBlobs.kind });
   log.info("transactional email", { sender: defaults.email.id });
@@ -446,6 +458,8 @@ async function boot(
   enableOpenRouterModels(fetch);
   applyBootSwitches(config, log);
   enableAccountContacts(config.PUBLIC_URL, adapters.email);
+  // Product analytics the server sends (what happens in the workspaces): queued only with a sender to send it.
+  enableProductEvents(Boolean(adapters.productAnalytics));
   if (config.OPERATOR_API_TOKEN) {
     // Before the API serves a page: a caller restarting after a restore must find these rows first.
     const adopted = await adoptRestoredOperatorEvents(database.db);

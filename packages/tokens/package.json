@@ -11,6 +11,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./accent": "./src/accent.ts",
+    "./analytics": "./src/analytics.ts",
     "./channel-refs": "./src/channel-refs.ts",
     "./data": "./src/data.ts",
     "./look": "./src/look.ts",
