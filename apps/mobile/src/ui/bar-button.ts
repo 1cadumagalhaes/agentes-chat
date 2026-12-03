@@ -2,8 +2,8 @@
  * The system's bar button on iOS 26 and later: the glass circle a native bar draws around a button's symbol (a section
  * sheet's close, a pushed screen's back), as measured in the Simulator (iPhone 17, iOS 26.5 and 27.2): 44 points
  * across, 16 under a sheet's top edge and 16 from its side, its symbol drawn at 17 points at the large scale (an xmark
- * 17 points across, its strokes 2.07 wide: medium; the back's chevron 11 by 18.7, 2.55 wide: semibold) in the bar's
- * tint, the theme's ink. Pure data, so the tests read it.
+ * 17 points across, its strokes 2.07 wide: medium; the back's chevron 11 by 18.7, 2.55 wide: semibold). Pure data, so
+ * the tests read it.
  */
 export const BAR_BUTTON = {
   /** The glass circle's diameter, and the button's target. */
@@ -18,3 +18,17 @@ export const BAR_BUTTON = {
 
 /** The configuration a bar draws `icon`'s symbol at: the back's chevron, or any other bar button's. */
 export const barSymbolOf = (icon: string) => (icon === "back" ? BAR_BUTTON.back : BAR_BUTTON.symbol);
+
+/**
+ * On iOS 26 a bar's glass draws a little lighter than the regular glass SwiftUI gives a view, over the same backdrop
+ * (measured on 26.5 over the dark sheet's #0f0f0e: the bar's circle 31 inside and its rim 58, a view's 22 and 48; over
+ * white 255 and 253): a 4% white tint on the view's brings it to the bar's (31 and 59). On iOS 27 the two are the same
+ * (46 and 61 over that dark, 250 over white): no tint.
+ */
+export const BAR_GLASS_TINT_26 = "#ffffff0a";
+
+/** The tint that makes a view's glass a bar's on this system (`Platform.OS`, `Platform.Version`), if any. */
+export function barGlassTint(os: string, version: string | number): string | undefined {
+  if (os !== "ios") return undefined;
+  return Number.parseInt(String(version), 10) === 26 ? BAR_GLASS_TINT_26 : undefined;
+}

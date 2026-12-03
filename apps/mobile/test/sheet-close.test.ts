@@ -4,7 +4,7 @@ import { join } from "node:path";
 // React Native as the tests run it (iOS), mocked before the rhythm loads.
 import "./app-state";
 
-const { BAR_BUTTON, barSymbolOf } = await import("../src/ui/bar-button");
+const { BAR_BUTTON, BAR_GLASS_TINT_26, barGlassTint, barSymbolOf } = await import("../src/ui/bar-button");
 const { SHEET_BAR, SHEET_X } = await import("../src/ui/rhythm");
 const { SF_SYMBOLS } = await import("../src/ui/icons.sf");
 
@@ -34,30 +34,49 @@ describe("a sheet's close is the system's bar button, wherever the bar is drawn"
     );
   });
 
-  test("the drawn one is the system's own control: SwiftUI's round glass button at the bar's 44, the bar's symbol", () => {
+  test("the drawn one is the system's own pieces: the bar's symbol on the system's glass, its answer the only one", () => {
     const button = src("ui/BarButton.tsx");
     // SwiftUI's symbol at the bar's configuration: the close's xmark medium, the back's chevron semibold.
     expect(button).toContain("const symbol = barSymbolOf(icon);");
-    expect(button).toContain("font({ size: symbol.size, weight: symbol.weight }), mods.imageScale(symbol.scale)");
-    // iOS 26: the system's glass button, round, its label sized so the button is the bar's 44 (the style keeps 7 around
-    // it at the regular size); its content in the color the system gives a glass button's, as a bar's.
-    expect(button).toContain("const GLASS_ROOM = 7;");
-    expect(button).toContain("const LABEL = BAR_BUTTON.size - 2 * GLASS_ROOM;");
-    expect(button).toContain('buttonStyle("glass"),');
-    expect(button).toContain('buttonBorderShape("circle"),');
-    expect(button).toContain('controlSize("regular"),');
-    expect(button).toContain("frame({ width: LABEL, height: LABEL })");
+    expect(button).toContain(
+      "const symbolAt = [font({ size: symbol.size, weight: symbol.weight }), imageScale(symbol.scale)];",
+    );
+    // iOS 26: a 44 circle of the system's interactive glass, tinted as a bar's is on iOS 26; the symbol in the color the
+    // system gives what stands on glass (no color of ours), as a bar's.
+    expect(button).toContain("const target = frame({ width: BAR_BUTTON.size, height: BAR_BUTTON.size });");
     expect(button).toContain("{liquidHere ? (");
+    expect(button).toContain(
+      'glass: { variant: "regular", interactive: !disabled, ...(GLASS_TINT ? { tint: GLASS_TINT } : {}) },',
+    );
+    expect(button).toContain('shape: "circle",');
+    expect(button).toContain("const GLASS_TINT = barGlassTint(Platform.OS, Platform.Version);");
+    const glass = button.slice(button.indexOf("{liquidHere ? ("), button.indexOf(") : ("));
+    expect(glass).not.toContain("foregroundStyle");
+    expect(glass).toContain("...(disabled ? [] : [onTapGesture(onPress)]),");
     // Before iOS 26 the symbol alone in the bar's tint (the native bars' `headerTintColor`), fading while pressed.
     expect(button).toContain('modifiers={[buttonStyle("plain"), mods.disabled(disabled), accessibilityLabel(label)]}');
-    expect(button).toContain("foregroundStyle(colors.ink),");
+    expect(button).toContain("modifiers={[...symbolAt, foregroundStyle(colors.ink), target]}");
     expect(src("ui/navigation.tsx")).toContain("headerTintColor: colors.ink,");
-    expect(button).toContain("frame({ width: BAR_BUTTON.size, height: BAR_BUTTON.size }),");
-    // No second answer to a press on top of the system's: no scale of ours, no haptic. Said with our words.
+    // No second answer to a press on top of the glass's: no scale of ours, no haptic. Said as a button, with our words.
     expect(button).not.toContain("PressScale");
     expect(button).not.toContain("haptics");
     expect(button).toContain("accessibilityLabel(label),");
-    expect(BAR_BUTTON.size - 2 * 7).toBe(30);
+    expect(button).toContain('accessibilityAddTraits(["isButton"]),');
+  });
+
+  test("iOS 26's bar glass draws a little lighter than a view's: a 4% white tint there, none on iOS 27 or elsewhere", () => {
+    expect(BAR_GLASS_TINT_26).toBe("#ffffff0a");
+    expect(Math.round((0x0a / 255) * 1000) / 10).toBe(3.9);
+    expect(barGlassTint("ios", "26.5")).toBe(BAR_GLASS_TINT_26);
+    expect(barGlassTint("ios", "26.0")).toBe(BAR_GLASS_TINT_26);
+    expect(barGlassTint("ios", "27.2")).toBeUndefined();
+    expect(barGlassTint("ios", "18.6")).toBeUndefined();
+    expect(barGlassTint("android", 36)).toBeUndefined();
+    // The small plate's glass is the bar buttons', tinted the same.
+    const icon = src("ui/IconButton.tsx");
+    expect(icon).toContain("const GLASS_TINT = barGlassTint(Platform.OS, Platform.Version);");
+    expect(icon).toContain("<Glass liquid tint={GLASS_TINT} style={styles.smallGlass}>");
+    expect(src("ui/Glass.tsx")).toContain("{...(tint ? { tintColor: tint } : {})}");
   });
 
   test("a sheet's bar and a floating plate draw that button; a small plate keeps the toolbar's 32 in its glass", () => {
@@ -66,7 +85,7 @@ describe("a sheet's close is the system's bar button, wherever the bar is drawn"
     expect(icon).toContain("return <BarButton icon={icon} label={label} onPress={onPress} disabled={disabled} />;");
     // A card's tool over a picture: the same glass answering the press alone (no scale), the bars' tint and weight.
     const small = icon.slice(icon.indexOf("if (plate && small && liquidHere) {"));
-    expect(small).toContain("<Glass liquid style={styles.smallGlass}>");
+    expect(small).toContain("<Glass liquid tint={GLASS_TINT} style={styles.smallGlass}>");
     expect(small).toContain("color={colors.ink} weight={BAR_BUTTON.symbol.weight}");
     expect(small.slice(0, small.indexOf("</Pressable>"))).not.toContain("PressScale");
     const bar = src("ui/SheetBar.tsx");

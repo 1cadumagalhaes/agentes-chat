@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { BarButton, drawsBarButton } from "./BarButton";
-import { BAR_BUTTON } from "./bar-button";
+import { BAR_BUTTON, barGlassTint } from "./bar-button";
 import { Glass, liquidHere } from "./Glass";
 import { Icon, type IconName } from "./Icon";
 import { PressScale } from "./PressScale";
@@ -9,6 +9,8 @@ import { TOOL_H, TOUCH } from "./rhythm";
 import { useTheme } from "./theme";
 
 const ANDROID = Platform.OS === "android";
+/** A bar button's glass on this system (`barGlassTint`), for the small plate's. */
+const GLASS_TINT = barGlassTint(Platform.OS, Platform.Version);
 
 export interface IconButtonProps {
   icon: IconName;
@@ -98,8 +100,9 @@ export function IconButton({
     return <BarButton icon={icon} label={label} onPress={onPress} disabled={disabled} />;
   }
   const glyph = small ? 18 : 20;
-  // A small plate on iOS 26 (a card's tool over a picture, in the toolbar's 32): the bar buttons' glass, whose own
-  // answer is the press's only one, and their tint and weight on the kit's small glyph; its target still a finger's.
+  // A small plate on iOS 26 (a card's tool over a picture, in the toolbar's 32): the bar buttons' glass (tinted as
+  // theirs), whose own answer is the press's only one, and their ink and weight on the kit's small glyph; its target
+  // still a finger's.
   if (plate && small && liquidHere) {
     return (
       <Pressable
@@ -110,7 +113,7 @@ export function IconButton({
         hitSlop={(TOUCH - TOOL_H) / 2}
         style={[styles.small, disabled ? styles.dim : null]}
       >
-        <Glass liquid style={styles.smallGlass}>
+        <Glass liquid tint={GLASS_TINT} style={styles.smallGlass}>
           {mark ?? <Icon name={icon} size={glyph} color={colors.ink} weight={BAR_BUTTON.symbol.weight} />}
         </Glass>
       </Pressable>
@@ -149,7 +152,7 @@ const styles = StyleSheet.create({
   middle: { alignItems: "center", justifyContent: "center" },
   small: { width: TOOL_H, height: TOOL_H },
   smallGlass: { flexGrow: 1, borderRadius: TOOL_H / 2, alignItems: "center", justifyContent: "center" },
-  // A bar button's disabled symbol, as `BarButton`'s.
+  // Disabled: faded, as the system fades a disabled bar button.
   dim: { opacity: 0.35 },
   // Material's disabled icon (DisabledOpacity 0.38).
   off: { opacity: 0.38 },

@@ -24,10 +24,10 @@ test("a row's remove × is a finger's target that lights under the finger, and t
 
 test("a plate button answers a press once: the system glass's own on iOS 26, else the kit's scale and a still glass", () => {
   const button = src("ui/IconButton.tsx");
-  // iOS 26: the system's bar button, SwiftUI's glass button, whose own answer is the only one (no scale of ours).
+  // iOS 26: the system's bar button, whose interactive glass is the only answer (no scale of ours around it).
   expect(button).toContain("if ((bar || (plate && liquidHere)) && !small && !mark && drawsBarButton(icon)) {");
   const bar = src("ui/BarButton.tsx");
-  expect(bar).toContain('buttonStyle("glass"),');
+  expect(bar).toContain('glass: { variant: "regular", interactive: !disabled,');
   expect(bar).not.toContain("PressScale");
   // Otherwise the kit's scale over a glass that doesn't answer too.
   expect(button).toMatch(/<Glass\s+liquid\s+interactive=\{false\}/);
