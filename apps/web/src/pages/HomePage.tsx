@@ -150,104 +150,107 @@ export function HomePage() {
 
       <Continue now={now} />
 
-      <HomeMural
-        orgId={org.id}
-        waiting={{
-          title: t("home.waiting.title"),
-          count: waitingCount,
-          action:
-            waitingCount > HOME_ROWS ? (
-              <Link className="home-sec__more" to="/org/$orgId/notifications" params={{ orgId: org.id }}>
-                {t("home.seeAll")}
-              </Link>
-            ) : null,
-          body:
-            waitingCount > 0 ? (
-              <ul className="home-list">
-                {[
-                  ...waiting.map((n) =>
-                    widgetNoticeOf(n) ? (
-                      <WidgetNoticeRow key={n.id} n={n} dir={dir} now={now} />
-                    ) : (
-                      <InboxRow key={n.id} n={n} dir={dir} now={now} />
+      {/* Under the mural's head, every card as far from the next as the mural's own. */}
+      <div className="home-cards">
+        <HomeMural
+          orgId={org.id}
+          waiting={{
+            title: t("home.waiting.title"),
+            count: waitingCount,
+            action:
+              waitingCount > HOME_ROWS ? (
+                <Link className="home-sec__more" to="/org/$orgId/notifications" params={{ orgId: org.id }}>
+                  {t("home.seeAll")}
+                </Link>
+              ) : null,
+            body:
+              waitingCount > 0 ? (
+                <ul className="home-list">
+                  {[
+                    ...waiting.map((n) =>
+                      widgetNoticeOf(n) ? (
+                        <WidgetNoticeRow key={n.id} n={n} dir={dir} now={now} />
+                      ) : (
+                        <InboxRow key={n.id} n={n} dir={dir} now={now} />
+                      ),
                     ),
-                  ),
-                  ...failures.map((n) => <WidgetNoticeRow key={n.id} n={n} dir={dir} now={now} />),
-                  ...missions.map((m) => <MissionRow key={m.id} m={m} dir={dir} />),
-                  ...mentions.map((n) => <InboxRow key={n.id} n={n} dir={dir} now={now} />),
-                ].slice(0, HOME_ROWS)}
-              </ul>
-            ) : calm ? (
-              <EmptyState
-                size="panel"
-                agent={lookOf(askable[0] ?? dir.agents[0]) ?? true}
-                mood="deal"
-                title={t("home.calm.title")}
-              >
-                {t("home.calm.text")}
-              </EmptyState>
-            ) : loaded ? (
-              <p className="wg__empty">
-                <span className="wg__empty-mark" aria-hidden="true">
-                  <Icon name="check" size={14} />
-                </span>
-                <span>{t("home.summary.calm")}</span>
-              </p>
-            ) : null,
-          // Only rows get the horizon: an empty tile is one line, as tall as it.
-          horizon: waitingCount > 0,
-        }}
-        working={{
-          title: t("home.working.title"),
-          count: working.length,
-          action: (
-            <Link className="home-sec__more" to="/org/$orgId/task-manager" params={{ orgId: org.id }}>
-              {t("taskManager.actions.openManager")}
-            </Link>
-          ),
-          body:
-            working.length > 0 ? (
-              <ul className="home-list">
-                {working.slice(0, HOME_ROWS).map((w) => (
-                  <WorkRow key={w.key} w={w} dir={dir} now={now} />
-                ))}
-              </ul>
-            ) : (
-              // Nobody at work: the team's faces, free, before the words (the clock when there is no agent yet).
-              <p className="wg__empty">
-                {dir.agents.length > 0 ? (
-                  <AvatarStack className="wg__empty-faces" aria-hidden="true">
-                    {dir.agents.slice(0, HOME_FREE_FACES).map((a) => (
-                      <AgentAvatar key={a.id} agentId={a.id} name={a.name} size="sm" />
-                    ))}
-                  </AvatarStack>
-                ) : (
+                    ...failures.map((n) => <WidgetNoticeRow key={n.id} n={n} dir={dir} now={now} />),
+                    ...missions.map((m) => <MissionRow key={m.id} m={m} dir={dir} />),
+                    ...mentions.map((n) => <InboxRow key={n.id} n={n} dir={dir} now={now} />),
+                  ].slice(0, HOME_ROWS)}
+                </ul>
+              ) : calm ? (
+                <EmptyState
+                  size="panel"
+                  agent={lookOf(askable[0] ?? dir.agents[0]) ?? true}
+                  mood="deal"
+                  title={t("home.calm.title")}
+                >
+                  {t("home.calm.text")}
+                </EmptyState>
+              ) : loaded ? (
+                <p className="wg__empty">
                   <span className="wg__empty-mark" aria-hidden="true">
-                    <Icon name="clock" size={14} />
+                    <Icon name="check" size={14} />
                   </span>
-                )}
-                <span>{t("home.working.none")}</span>
-              </p>
+                  <span>{t("home.summary.calm")}</span>
+                </p>
+              ) : null,
+            // Only rows get the horizon: an empty tile is one line, as tall as it.
+            horizon: waitingCount > 0,
+          }}
+          working={{
+            title: t("home.working.title"),
+            count: working.length,
+            action: (
+              <Link className="home-sec__more" to="/org/$orgId/task-manager" params={{ orgId: org.id }}>
+                {t("taskManager.actions.openManager")}
+              </Link>
             ),
-          horizon: working.length > 0,
-        }}
-      />
+            body:
+              working.length > 0 ? (
+                <ul className="home-list">
+                  {working.slice(0, HOME_ROWS).map((w) => (
+                    <WorkRow key={w.key} w={w} dir={dir} now={now} />
+                  ))}
+                </ul>
+              ) : (
+                // Nobody at work: the team's faces, free, before the words (the clock when there is no agent yet).
+                <p className="wg__empty">
+                  {dir.agents.length > 0 ? (
+                    <AvatarStack className="wg__empty-faces" aria-hidden="true">
+                      {dir.agents.slice(0, HOME_FREE_FACES).map((a) => (
+                        <AgentAvatar key={a.id} agentId={a.id} name={a.name} size="sm" />
+                      ))}
+                    </AvatarStack>
+                  ) : (
+                    <span className="wg__empty-mark" aria-hidden="true">
+                      <Icon name="clock" size={14} />
+                    </span>
+                  )}
+                  <span>{t("home.working.none")}</span>
+                </p>
+              ),
+            horizon: working.length > 0,
+          }}
+        />
 
-      {done.length > 0 && (
-        <Section title={t("home.done.title")} count={done.length} more={done.length > HOME_ROWS}>
-          {done.slice(0, HOME_ROWS).map((n) => (
-            <InboxRow key={n.id} n={n} dir={dir} now={now} />
-          ))}
-        </Section>
-      )}
+        {done.length > 0 && (
+          <Section title={t("home.done.title")} count={done.length} more={done.length > HOME_ROWS}>
+            {done.slice(0, HOME_ROWS).map((n) => (
+              <InboxRow key={n.id} n={n} dir={dir} now={now} />
+            ))}
+          </Section>
+        )}
 
-      {upcoming.length > 0 && (
-        <Section title={t("home.routines.title")} to="routines">
-          {upcoming.map((r) => (
-            <RoutineRow key={r.id} r={r} dir={dir} now={now} />
-          ))}
-        </Section>
-      )}
+        {upcoming.length > 0 && (
+          <Section title={t("home.routines.title")} to="routines">
+            {upcoming.map((r) => (
+              <RoutineRow key={r.id} r={r} dir={dir} now={now} />
+            ))}
+          </Section>
+        )}
+      </div>
     </div>
   );
 }

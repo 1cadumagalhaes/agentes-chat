@@ -25,6 +25,12 @@
   display: flex;
   flex-direction: column;
 }
+/* The mural and the sections under it: one stack of cards, as far apart as the mural's (the board's 12px gap). */
+.home-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 /* "Ver tudo" and "Ocultar": quiet, at the head's end. */
 .home-sec__more {
   margin-left: auto;

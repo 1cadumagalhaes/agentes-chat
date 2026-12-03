@@ -7837,6 +7837,11 @@ html:not([data-pointer]) .ac-react:focus-visible {
   min-width: 0;
   padding: var(--space-2) var(--space-2) 0;
 }
+/* What sits on the pills' line, `--space-2` in from the composer's corner, is concentric with it (its files' radius,
+   a pill at a control's height): a context chip, a picker (Início's agent). */
+.ac-composer__pills :is(.ac-composer__pill, .ac-select__trigger) {
+  border-radius: var(--composer-file-r);
+}
 /* Context chips: neutral. Compact controls of the ruler. */
 .ac-composer__pill {
   display: inline-flex;

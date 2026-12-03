@@ -12,10 +12,12 @@
   grid-auto-flow: row dense;
   gap: 12px;
 }
-/* Once its cards are measured (`data-mosaic`): 1px rows, each cell spanning its card's step and the gap under it. */
+/* Once its cards are measured (`data-mosaic`): 1px rows, each cell spanning its card's step and the gap under it. The
+   last row's gap isn't the board's: what follows it starts from the cards. */
 .wgrid[data-mosaic] {
   grid-auto-rows: 1px;
   row-gap: 0;
+  margin-bottom: -12px;
 }
 /* The card keeps its own height (the mosaic stretches it to its step); the 12px under it is the row's gap. */
 .wgrid > .wb-cell {
@@ -409,26 +411,31 @@ html:not([data-pointer]) .wg__resolve:focus-visible {
     --wg-turn: 360deg;
   }
 }
-/* The agent peeks over the card's top edge under the pointer, from behind it (a 16px window above the card). */
+/*
+ * The agent peeks over the card's top edge under the pointer, from behind it. Its window ends a pixel over the card, so
+ * the card's hairline stays drawn across the agent, and is tall enough for what it wears: a face with no tile draws its
+ * accessories up to 9/16 of its side over its box (`.ac-avatar__canvas`), 14px at 24. At rest the whole drawing waits
+ * under the window's edge; under the pointer 14px of the face rise over the card, on the title's 20px inset.
+ */
 .wg__peek {
   position: absolute;
   z-index: 4;
-  bottom: 100%;
-  left: 18px;
-  width: 28px;
-  height: 16px;
+  bottom: calc(100% + 1px);
+  left: 16px;
+  width: 36px;
+  height: 40px;
   overflow: hidden;
   pointer-events: none;
 }
 .wg__peek > span {
   position: absolute;
-  top: 100%;
-  left: 2px;
+  top: calc(100% + 14px);
+  left: 4px;
   display: inline-flex;
   transition: transform 0.45s var(--spring);
 }
 .wg[data-peek]:hover .wg__peek > span {
-  transform: translateY(-15px);
+  transform: translateY(-28px);
 }
 /* A new widget's first build (New widget's card): a dither sweep along its top edge. */
 .wg__sweep {
@@ -1432,8 +1439,7 @@ html:not([data-pointer]) :is(.wg__size, .wg__grip):focus-visible {
     background: color-mix(in srgb, var(--wg-s) 30%, transparent);
   }
   .wb-cell.is-picked > *,
-  .wg__size:active,
-  .wb-cell:hover > .wg:not([data-organize]) {
+  .wg__size:active {
     transform: none;
   }
   .wg__peek > span {
