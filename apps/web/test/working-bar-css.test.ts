@@ -109,7 +109,9 @@ test("what ships draws an agent's aura with a transform and opacity only, its li
   expect(last(".ac-aura", "padding")).toBe("var(--aura-width)");
   expect(last(".ac-aura", "z-index")).toBe("var(--z-under)");
   expect(last(".ac-aura", "border-radius")).toBe("inherit");
-  expect(declarations(css, ".ac-aura").some(([p, v]) => p.endsWith("mask") && v.includes("content-box"))).toBe(true);
+  // The minifier may write the mask's shorthand as its longhands (`mask-clip: content-box, border-box`).
+  expect(declarations(css, ".ac-aura").some(([p, v]) => p.includes("mask") && v.includes("content-box"))).toBe(true);
+  expect(last(".ac-aura", "mask-composite")).toBe("exclude");
   expect(last(".ac-aura", "filter")).toBeUndefined();
   // Its box reaches past the row: the row clips it, or the conversation would scroll by it.
   expect(last(".working-tail", "overflow")).toBe("clip");
