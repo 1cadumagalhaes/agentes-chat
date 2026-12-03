@@ -6086,7 +6086,8 @@
     "newSignIn": {
       "line": "Nouvelle connexion à votre compte : {{device}}",
       "lineBare": "Votre compte s'est connecté sur un autre appareil",
-      "app": "app agentes"
+      "app": "app agentes",
+      "github": "Le compte GitHub @{{login}} a été associé à votre compte. Ce n’était pas vous ? Dissociez-le dans votre compte."
     },
     "what": {
       "mention": "<b>{{name}}</b> vous a mentionné",
@@ -14707,6 +14708,46 @@
       "forPerson": "{{agent}}, agent de {{person}} sur agentes.chat",
       "alone": "{{agent}}, un agent sur agentes.chat"
     },
+    "create": {
+      "title": "Créer l'app GitHub",
+      "owner": "À qui elle appartient sur GitHub",
+      "mine": "Mon compte",
+      "org": "Une organisation",
+      "orgLabel": "Organisation",
+      "orgHelp": "Son nom sur GitHub, comme dans github.com/acme. Vous devez en être l'un des propriétaires.",
+      "name": "Agents {{workspace}}"
+    },
+    "face": {
+      "title": "Son visage sur GitHub",
+      "text": "Tant que l'app n'a pas de logo, GitHub affiche la photo de {{owner}} sur tout ce que les agents y écrivent. Envoyez le nôtre dans Display information.",
+      "download": "Télécharger le logo"
+    },
+    "transfer": {
+      "title": "La déplacer vers {{org}}",
+      "text": "Elle appartient au compte personnel de {{owner}}. Sur GitHub, ouvrez Advanced, puis Transfer ownership. Elle garde ses installations et ses clés."
+    },
+    "me": {
+      "linkedAs": "Votre compte GitHub : lié en tant que @{{login}}.",
+      "linked": "Votre compte GitHub : lié.",
+      "notLinked": "Votre compte GitHub n'est pas lié, donc vos commentaires sur GitHub ne réveillent pas les agents.",
+      "link": "Lier mon compte GitHub",
+      "isYou": "Êtes-vous {{owner}} ?",
+      "isYouText": "Liez votre compte GitHub pour que vos commentaires sur les pull requests des agents les réveillent.",
+      "thisIsMe": "C'est moi"
+    },
+    "linked": "Compte GitHub lié. Vos commentaires sur GitHub réveillent désormais les agents.",
+    "linkOtherUser": "Ce compte est déjà lié à un autre compte ici. Déliez-le d'abord là-bas.",
+    "undo": {
+      "title": "Dissocier le compte GitHub ?",
+      "lead": "Un compte GitHub vient d’être associé à votre compte. Si ce n’était pas vous, dissociez-le ici. Toutes les sessions de votre compte sont aussi fermées.",
+      "button": "Dissocier",
+      "done": "@{{login}} dissocié",
+      "doneLead": "Ses commentaires sur GitHub ne réveillent plus d’agents en votre nom. Toutes les sessions de votre compte ont été fermées, au cas où quelqu’un d’autre en aurait une. Reconnectez-vous.",
+      "ended": "Déjà dissocié",
+      "endedLead": "@{{login}} avait déjà été dissocié. Toutes les sessions de votre compte ont été fermées, au cas où quelqu’un d’autre en aurait une. Reconnectez-vous.",
+      "gone": "Ce lien ne fonctionne plus",
+      "goneLead": "Il a déjà été utilisé ou a expiré. Dissociez GitHub depuis les méthodes de connexion de votre compte."
+    },
     "manifestPage": {
       "title": "Création de l'app GitHub",
       "continue": "Continuer sur GitHub"
@@ -14714,7 +14755,7 @@
     "server": {
       "title": "App GitHub de ce serveur",
       "lead": "Avec elle, les agents apparaissent sur GitHub en tant que l'app, pas en tant que le compte de quelqu'un.",
-      "without": "GitHub crée l'app sur votre compte avec tout déjà rempli, puis revient ici. Pour qu'elle appartienne à une organisation, transférez-la ensuite sur GitHub.",
+      "without": "GitHub crée l'app avec tout déjà rempli, puis revient ici.",
       "permissions": "L'app demande des autorisations étendues sur les dépôts, mais chaque appel reçoit un jeton limité à ce dont son outil a besoin.",
       "create": "Créer l'app sur GitHub",
       "state": {
@@ -14735,6 +14776,20 @@
       "created": "App GitHub créée. Les espaces de travail d'ici peuvent maintenant l'installer.",
       "removed": "App GitHub retirée de ce serveur."
     }
+  },
+  "signIns": {
+    "title": "Moyens de connexion",
+    "linked": "Lié",
+    "linkedAs": "Lié en tant que @{{login}}",
+    "notLinked": "Non lié",
+    "link": "Lier",
+    "unlink": "Délier",
+    "linkName": "Lier {{provider}}",
+    "unlinkName": "Délier {{provider}}",
+    "unlinked": "{{provider}} délié.",
+    "linkedToast": "Lié. Vous pouvez maintenant vous connecter avec.",
+    "last": "C'est votre seul moyen de connexion. Ajoutez un mot de passe ou liez-en un autre d'abord.",
+    "emailMismatch": "Ce compte utilise une autre adresse e-mail. Liez-en un avec l'adresse de ce compte."
   },
   "oauthReturn": {
     "cancelled": "La connexion a été annulée. Rien n'a changé.",

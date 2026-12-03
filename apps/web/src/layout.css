@@ -16935,6 +16935,10 @@ html:not([data-pointer]) .store-back:focus-visible {
 .store-item--tall > .store-item__text {
   flex: 1 1 240px;
 }
+/* Two or more actions on a line take too much of it beside the words: they go under them, from their start. */
+.store-item--tall:has(> .ac-acts) > .store-item__text {
+  flex-basis: 100%;
+}
 @media (max-width: 760px) {
   .store-page__icon .connector-icon {
     width: 56px;

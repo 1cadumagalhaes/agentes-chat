@@ -5889,7 +5889,8 @@
     "newSignIn": {
       "line": "Nieuwe login op je account: {{device}}",
       "lineBare": "Je account is ingelogd op een ander apparaat",
-      "app": "agentes-app"
+      "app": "agentes-app",
+      "github": "GitHub-account @{{login}} is aan je account gekoppeld. Was jij het niet? Ontkoppel het in je account."
     },
     "what": {
       "mention": "<b>{{name}}</b> heeft je vermeld",
@@ -14251,6 +14252,46 @@
       "forPerson": "{{agent}}, agent van {{person}} op agentes.chat",
       "alone": "{{agent}}, een agent op agentes.chat"
     },
+    "create": {
+      "title": "De GitHub-app maken",
+      "owner": "Van wie hij is op GitHub",
+      "mine": "Mijn account",
+      "org": "Een organisatie",
+      "orgLabel": "Organisatie",
+      "orgHelp": "De naam op GitHub, zoals in github.com/acme. Je moet een van de eigenaren zijn.",
+      "name": "{{workspace}} agenten"
+    },
+    "face": {
+      "title": "Zijn gezicht op GitHub",
+      "text": "Zolang de app geen logo heeft, toont GitHub de foto van {{owner}} bij alles wat agents daar schrijven. Upload het onze onder Display information.",
+      "download": "Logo downloaden"
+    },
+    "transfer": {
+      "title": "Verplaatsen naar {{org}}",
+      "text": "Hij hoort bij het persoonlijke account van {{owner}}. Open op GitHub Advanced en dan Transfer ownership. Installaties en sleutels blijven behouden."
+    },
+    "me": {
+      "linkedAs": "Je GitHub-account: gekoppeld als @{{login}}.",
+      "linked": "Je GitHub-account: gekoppeld.",
+      "notLinked": "Je GitHub-account is niet gekoppeld, dus je reacties op GitHub wekken geen agents.",
+      "link": "Mijn GitHub-account koppelen",
+      "isYou": "Ben jij {{owner}}?",
+      "isYouText": "Koppel je GitHub-account zodat je reacties op de pull requests van agents ze wekken.",
+      "thisIsMe": "Dat ben ik"
+    },
+    "linked": "GitHub-account gekoppeld. Je reacties op GitHub wekken nu agents.",
+    "linkOtherUser": "Dat account is hier al aan een ander account gekoppeld. Ontkoppel het daar eerst.",
+    "undo": {
+      "title": "GitHub-account ontkoppelen?",
+      "lead": "Er is net een GitHub-account aan je account gekoppeld. Was jij het niet, ontkoppel het dan hier. Elke sessie van je account wordt ook afgemeld.",
+      "button": "Ontkoppelen",
+      "done": "@{{login}} ontkoppeld",
+      "doneLead": "Reacties ervan op GitHub wekken geen agents meer namens jou. Elke sessie van je account is afgemeld, voor het geval iemand anders er een had. Log opnieuw in.",
+      "ended": "Al ontkoppeld",
+      "endedLead": "@{{login}} was al ontkoppeld. Elke sessie van je account is afgemeld, voor het geval iemand anders er een had. Log opnieuw in.",
+      "gone": "Deze link werkt niet meer",
+      "goneLead": "Hij is al gebruikt of verlopen. Ontkoppel GitHub bij de inlogmethoden van je account."
+    },
     "manifestPage": {
       "title": "GitHub-app wordt gemaakt",
       "continue": "Doorgaan op GitHub"
@@ -14258,7 +14299,7 @@
     "server": {
       "title": "GitHub-app van deze server",
       "lead": "Hiermee verschijnen agents op GitHub als de app, niet als het account van iemand.",
-      "without": "GitHub maakt de app in je account met alles ingevuld en komt daarna hier terug. Wil je hem onder een organisatie, draag hem daarna over op GitHub.",
+      "without": "GitHub maakt de app met alles ingevuld en komt dan hier terug.",
       "permissions": "De app vraagt brede rechten op repository's, maar elke aanroep krijgt een token met alleen wat zijn tool nodig heeft.",
       "create": "De app maken op GitHub",
       "state": {
@@ -14279,6 +14320,20 @@
       "created": "GitHub-app gemaakt. De werkruimtes hier kunnen hem nu installeren.",
       "removed": "GitHub-app van deze server verwijderd."
     }
+  },
+  "signIns": {
+    "title": "Manieren om in te loggen",
+    "linked": "Gekoppeld",
+    "linkedAs": "Gekoppeld als @{{login}}",
+    "notLinked": "Niet gekoppeld",
+    "link": "Koppelen",
+    "unlink": "Ontkoppelen",
+    "linkName": "{{provider}} koppelen",
+    "unlinkName": "{{provider}} ontkoppelen",
+    "unlinked": "{{provider}} ontkoppeld.",
+    "linkedToast": "Gekoppeld. Je kunt er nu mee inloggen.",
+    "last": "Dit is je enige manier om in te loggen. Voeg eerst een wachtwoord toe of koppel een andere.",
+    "emailMismatch": "Dat account gebruikt een ander e-mailadres. Koppel er een met het adres van dit account."
   },
   "oauthReturn": {
     "cancelled": "Het koppelen is geannuleerd. Er is niets veranderd.",

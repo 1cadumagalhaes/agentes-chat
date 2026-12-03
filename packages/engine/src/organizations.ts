@@ -653,6 +653,40 @@ export async function hasPassword(db: Database, userId: string): Promise<boolean
   return row !== undefined;
 }
 
+/** The providers the account is linked to (Google, GitHub, Apple). */
+export async function linkedSignIns(db: Database, userId: string): Promise<SignInProvider[]> {
+  const rows = await db.select({ providerId: accounts.providerId }).from(accounts).where(eq(accounts.userId, userId));
+  return rows.map((r) => r.providerId).filter((id): id is SignInProvider => SIGN_IN_PROVIDERS.has(id));
+}
+
+/**
+ * Unlinks a provider, never the account's last way in (`sign_in.last`): a password, or another provider this server
+ * signs in with (`signsIn`). A GitHub account linked through the GitHub App doesn't sign in where GitHub sign-in is off,
+ * so it never counts as the way left.
+ */
+export async function unlinkSignIn(
+  db: Database,
+  userId: string,
+  provider: SignInProvider,
+  signsIn: (provider: SignInProvider) => boolean,
+) {
+  await db.transaction(async (tx) => {
+    const rows = await tx
+      .select({ providerId: accounts.providerId, password: accounts.password })
+      .from(accounts)
+      .where(eq(accounts.userId, userId))
+      .for("update");
+    if (!rows.some((r) => r.providerId === provider)) throw new NotFoundError("Not linked", "sign_in.not_linked");
+    const left = rows.some((r) =>
+      r.providerId === "credential"
+        ? r.password !== null
+        : r.providerId !== provider && SIGN_IN_PROVIDERS.has(r.providerId) && signsIn(r.providerId as SignInProvider),
+    );
+    if (!left) throw new ConflictError("This is the only way this account signs in", "sign_in.last");
+    await tx.delete(accounts).where(and(eq(accounts.userId, userId), eq(accounts.providerId, provider)));
+  });
+}
+
 /**
  * Runs after a user is created. The very first account of an installation
  * becomes owner of every organization that already exists, so a self-hoster

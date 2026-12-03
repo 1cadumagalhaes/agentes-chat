@@ -9,16 +9,20 @@ import {
   useRemoveGitHubApp,
   useRemoveGitHubAppSettings,
   useStartGitHubAppManifest,
+  useStartGitHubLink,
 } from "@agenteschat/client";
 import { GITHUB_APP_AUTH } from "@agenteschat/client/lib/connected";
 import { knownErrorText, oauthReturnText } from "@agenteschat/client/lib/errors";
 import {
+  githubAppName,
   githubAppPanel,
+  githubMeText,
   installationReach,
   missingEventsText,
   removedText,
   removeInstallationText,
   serverAppNeedText,
+  serverAppSteps,
   serverAppToSetUp,
 } from "@agenteschat/client/lib/github-app";
 import { can } from "@agenteschat/client/lib/permissions";
@@ -78,12 +82,40 @@ export function useInstallGitHubAppHere() {
  */
 function useCreateServerAppHere() {
   const { t } = useTranslation();
+  const { org } = useOrg();
   const orgId = useOrgId();
   const toast = useToast();
   const start = useStartGitHubAppManifest();
   const run = () =>
     start.mutate(
-      { returnTo: `/org/${orgId}/settings/connectors`, handover: true },
+      {
+        returnTo: `/org/${orgId}/settings/connectors?service=on:github-app`,
+        handover: true,
+        name: githubAppName(t, org?.name ?? ""),
+      },
+      {
+        onSuccess: openPage,
+        onError: (error) => {
+          errorHaptic();
+          toast({ title: knownErrorText(t, error) ?? t("mobile.app.failed"), icon: "x" });
+        },
+      },
+    );
+  return { run, busy: start.isPending };
+}
+
+/**
+ * Linking the person's GitHub account through the server's GitHub App (so their comments on GitHub wake agents):
+ * GitHub's page in the system browser, with a one-time sign-in of the app's; it finishes on the web.
+ */
+export function useLinkGitHubHere(page: "connectors" | "account" = "connectors") {
+  const { t } = useTranslation();
+  const orgId = useOrgId();
+  const toast = useToast();
+  const start = useStartGitHubLink();
+  const run = () =>
+    start.mutate(
+      { returnTo: `/org/${orgId}/settings/${page}`, handover: true },
       {
         onSuccess: openPage,
         onError: (error) => {
@@ -202,10 +234,15 @@ export function GitHubAppGroup({ onConnectAccount }: { onConnectAccount: () => v
   const remove = useRemoveGitHubApp(orgId);
   const installer = useInstallGitHubAppHere();
   const createApp = useCreateServerAppHere();
+  const link = useLinkGitHubHere();
   const github = connections.data?.find((c) => c.connector === "github" && !c.revokedAt);
   const panel = githubAppPanel(info.data, admin, github);
   const setup = info.data?.setup;
+  const steps = serverAppSteps(info.data);
   if (!panel && !setup) return null;
+  const me = info.data?.me;
+  const meText = panel?.installations.length ? githubMeText(t, me) : null;
+  const canLink = Boolean(meText && me?.linked === false && info.data?.installable);
 
   const install = async () => {
     const { error } = await installer.run();
@@ -295,14 +332,25 @@ export function GitHubAppGroup({ onConnectAccount }: { onConnectAccount: () => v
               {panel.connectAccount ? (
                 <GroupedRow icon="plus" label={t("githubApp.connectAccount")} onPress={onConnectAccount} />
               ) : null}
+              {canLink ? (
+                <GroupedRow
+                  icon="globe"
+                  label={t("githubApp.me.link")}
+                  labelLines={0}
+                  disabled={link.busy}
+                  onPress={link.run}
+                />
+              ) : null}
             </GroupedList>
           ) : null}
           {/* Nothing installed: who agents are today, or who makes the app, in place of what it does. */}
           <GroupedFooter>
             {panel.installations.length > 0
-              ? [t("githubApp.text", { org: org?.name ?? "" }), ...(panel.polled ? [t("githubApp.polled")] : [])].join(
-                  "\n\n",
-                )
+              ? [
+                  t("githubApp.text", { org: org?.name ?? "" }),
+                  ...(panel.polled ? [t("githubApp.polled")] : []),
+                  ...(meText ? [meText] : []),
+                ].join("\n\n")
               : panel.ownerHint
                 ? t("githubApp.ownerHint")
                 : panel.usingAccount
@@ -331,6 +379,36 @@ export function GitHubAppGroup({ onConnectAccount }: { onConnectAccount: () => v
             ) : null}
             {eventsUrl ? (
               <GroupedRow icon="globe" label={t("githubApp.server.events")} onPress={() => openPage(eventsUrl)} />
+            ) : null}
+            {/* What the app still asks on GitHub: a logo of its own, moving a person's app to its organization. */}
+            {steps ? (
+              <GroupedRow
+                icon="globe"
+                label={t("githubApp.face.title")}
+                sub={t("githubApp.face.text", { owner: steps.owner })}
+                subLines={0}
+                onPress={() => openPage(steps.settingsUrl)}
+              />
+            ) : null}
+            {steps?.transfer ? (
+              <GroupedRow
+                icon="globe"
+                label={t("githubApp.transfer.title", { org: steps.transfer.org })}
+                sub={t("githubApp.transfer.text", { owner: steps.owner })}
+                subLines={0}
+                onPress={() => openPage(steps.transfer?.url ?? "")}
+              />
+            ) : null}
+            {steps?.isYou ? (
+              <GroupedRow
+                icon="person"
+                label={t("githubApp.me.isYou", { owner: steps.owner })}
+                sub={t("githubApp.me.isYouText")}
+                subLines={0}
+                value={t("githubApp.me.thisIsMe")}
+                disabled={link.busy}
+                onPress={link.run}
+              />
             ) : null}
           </GroupedList>
           {serverNote ? <GroupedFooter>{serverNote}</GroupedFooter> : null}

@@ -347,7 +347,9 @@ import type {
   SidebarPlace,
   SidebarSection,
   SidebarView,
+  SignInMethod,
   SignInOptions,
+  SignInProvider,
   Skill,
   SkillDetail,
   SkillDraft,
@@ -553,6 +555,10 @@ export interface ApiClient {
      * `reauth.sign_in` (403) without a sign-in in the last 10 minutes.
      */
     addPassword(password: string): Promise<void>;
+    /** The providers I sign in with, and the ones I may link. */
+    signIns(): Promise<{ providers: SignInMethod[] }>;
+    /** Unlinks one; `sign_in.last` (409) when nothing else would sign me in. */
+    unlinkSignIn(provider: SignInProvider): Promise<void>;
     /** What deleting my account would close, leave and remove. */
     deletionPlan(): Promise<AccountDeletionPlan>;
     /**
@@ -1330,7 +1336,11 @@ export interface ApiClient {
      * The server's owner: this server's page that sends the manifest to GitHub, to open. `handover`: it opens in a
      * browser without this session (the desktop app, the phone), so it carries a one-time sign-in.
      */
-    startManifest(returnTo: string, handover?: boolean): Promise<string>;
+    startManifest(returnTo: string, handover?: boolean, owner?: { org?: string; name?: string }): Promise<string>;
+    /** This server's page that sends the person to GitHub to link their GitHub account through the app. */
+    startLink(returnTo: string, handover?: boolean): Promise<string>;
+    /** "This wasn't me" from the "linked" email, by its token; works signed out. */
+    undoLink(token: string): Promise<{ unlinked: boolean; login: string }>;
     /** The server's owner: removes the app made from Settings. */
     removeSettings(): Promise<GitHubAppSetup>;
     /** Repositories the organization's GitHub reaches, by account. */

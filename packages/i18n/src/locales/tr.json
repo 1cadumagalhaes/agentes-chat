@@ -5857,7 +5857,8 @@
     "newSignIn": {
       "line": "Hesabınızda yeni oturum açıldı: {{device}}",
       "lineBare": "Hesabınızda başka bir cihazdan oturum açıldı",
-      "app": "agentes uygulaması"
+      "app": "agentes uygulaması",
+      "github": "@{{login}} GitHub hesabı hesabınıza bağlandı. Siz değil miydiniz? Hesabınızdan bağlantıyı kaldırın."
     },
     "what": {
       "mention": "<b>{{name}}</b> sizden bahsetti",
@@ -14106,6 +14107,46 @@
       "forPerson": "{{agent}}, agentes.chat üzerinde {{person}} için çalışan ajan",
       "alone": "{{agent}}, agentes.chat üzerinde bir ajan"
     },
+    "create": {
+      "title": "GitHub uygulamasını oluştur",
+      "owner": "GitHub'da sahibi kim",
+      "mine": "Hesabım",
+      "org": "Bir kuruluş",
+      "orgLabel": "Kuruluş",
+      "orgHelp": "GitHub'daki adı, github.com/acme'deki gibi. Sahiplerinden biri olmalısınız.",
+      "name": "{{workspace}} ajanları"
+    },
+    "face": {
+      "title": "GitHub'daki yüzü",
+      "text": "Uygulamanın logosu olmadığı sürece GitHub, ajanların orada yazdığı her şeyde {{owner}} fotoğrafını gösterir. Bizimkini Display information bölümüne yükleyin.",
+      "download": "Logoyu indir"
+    },
+    "transfer": {
+      "title": "{{org}} kuruluşuna taşı",
+      "text": "{{owner}} kişisel hesabına ait. GitHub'da Advanced'i, ardından Transfer ownership'i açın. Kurulumları ve anahtarları korunur."
+    },
+    "me": {
+      "linkedAs": "GitHub hesabınız: @{{login}} olarak bağlı.",
+      "linked": "GitHub hesabınız: bağlı.",
+      "notLinked": "GitHub hesabınız bağlı değil, bu yüzden GitHub'daki yorumlarınız ajanları uyandırmaz.",
+      "link": "GitHub hesabımı bağla",
+      "isYou": "{{owner}} siz misiniz?",
+      "isYouText": "GitHub hesabınızı bağlayın, böylece ajanların pull request'lerine yazdığınız yorumlar onları uyandırır.",
+      "thisIsMe": "Benim"
+    },
+    "linked": "GitHub hesabı bağlandı. GitHub'daki yorumlarınız artık ajanları uyandırıyor.",
+    "linkOtherUser": "Bu hesap burada zaten başka bir hesaba bağlı. Önce oradan bağlantısını kaldırın.",
+    "undo": {
+      "title": "GitHub hesabının bağlantısı kaldırılsın mı?",
+      "lead": "Az önce hesabınıza bir GitHub hesabı bağlandı. Siz değilseniz bağlantıyı buradan kaldırın. Hesabınızın tüm oturumları da kapatılır.",
+      "button": "Bağlantıyı kaldır",
+      "done": "@{{login}} bağlantısı kaldırıldı",
+      "doneLead": "Bu hesabın GitHub'daki yorumları artık sizin adınıza ajanları uyandırmıyor. Başka biri oturum açmış olabilir diye hesabınızın tüm oturumları kapatıldı. Yeniden giriş yapın.",
+      "ended": "Bağlantı zaten kaldırılmış",
+      "endedLead": "@{{login}} bağlantısı daha önce kaldırılmıştı. Başka biri oturum açmış olabilir diye hesabınızın tüm oturumları kapatıldı. Yeniden giriş yapın.",
+      "gone": "Bu bağlantı artık çalışmıyor",
+      "goneLead": "Zaten kullanılmış ya da süresi dolmuş. GitHub bağlantısını hesabınızın giriş yöntemlerinden kaldırın."
+    },
     "manifestPage": {
       "title": "GitHub uygulaması oluşturuluyor",
       "continue": "GitHub üzerinde devam et"
@@ -14113,7 +14154,7 @@
     "server": {
       "title": "Bu sunucunun GitHub uygulaması",
       "lead": "Bununla ajanlar GitHub'da birinin hesabı olarak değil, uygulama olarak görünür.",
-      "without": "GitHub, her şeyi doldurulmuş uygulamayı hesabınızda oluşturur ve buraya geri döner. Bir kuruluşa ait olması için daha sonra GitHub'da aktarın.",
+      "without": "GitHub uygulamayı her şey doldurulmuş olarak oluşturur ve buraya geri döner.",
       "permissions": "Uygulama depolar için geniş izinler ister, ancak her çağrı yalnızca aracının ihtiyaç duyduğu izinleri içeren bir token alır.",
       "create": "Uygulamayı GitHub'da oluştur",
       "state": {
@@ -14134,6 +14175,20 @@
       "created": "GitHub uygulaması oluşturuldu. Buradaki çalışma alanları artık yükleyebilir.",
       "removed": "GitHub uygulaması bu sunucudan kaldırıldı."
     }
+  },
+  "signIns": {
+    "title": "Giriş yolları",
+    "linked": "Bağlı",
+    "linkedAs": "@{{login}} olarak bağlı",
+    "notLinked": "Bağlı değil",
+    "link": "Bağla",
+    "unlink": "Bağlantıyı kaldır",
+    "linkName": "{{provider}} bağla",
+    "unlinkName": "{{provider}} bağlantısını kaldır",
+    "unlinked": "{{provider}} bağlantısı kaldırıldı.",
+    "linkedToast": "Bağlandı. Artık bununla giriş yapabilirsiniz.",
+    "last": "Bu tek giriş yolunuz. Önce bir parola ekleyin veya başka bir yol bağlayın.",
+    "emailMismatch": "Bu hesap başka bir e-posta adresi kullanıyor. Bu hesabın adresiyle olan birini bağlayın."
   },
   "oauthReturn": {
     "cancelled": "Bağlantı iptal edildi. Hiçbir şey değişmedi.",

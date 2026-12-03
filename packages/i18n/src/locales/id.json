@@ -5662,7 +5662,8 @@
     "newSignIn": {
       "line": "Login baru ke akunmu: {{device}}",
       "lineBare": "Akunmu masuk di perangkat lain",
-      "app": "aplikasi agentes"
+      "app": "aplikasi agentes",
+      "github": "Akun GitHub @{{login}} ditautkan ke akunmu. Bukan kamu? Lepas tautannya di akunmu."
     },
     "what": {
       "mention": "<b>{{name}}</b> menyebutmu",
@@ -13658,6 +13659,46 @@
       "forPerson": "{{agent}}, agen {{person}} di agentes.chat",
       "alone": "{{agent}}, agen di agentes.chat"
     },
+    "create": {
+      "title": "Buat app GitHub",
+      "owner": "Siapa pemiliknya di GitHub",
+      "mine": "Akun saya",
+      "org": "Sebuah organisasi",
+      "orgLabel": "Organisasi",
+      "orgHelp": "Namanya di GitHub, seperti di github.com/acme. Anda harus menjadi salah satu pemiliknya.",
+      "name": "Agen {{workspace}}"
+    },
+    "face": {
+      "title": "Wajahnya di GitHub",
+      "text": "Selama app belum punya logo, GitHub menampilkan foto {{owner}} di semua yang ditulis agen di sana. Unggah logo kami di Display information.",
+      "download": "Unduh logo"
+    },
+    "transfer": {
+      "title": "Pindahkan ke {{org}}",
+      "text": "App ini milik akun pribadi {{owner}}. Di GitHub, buka Advanced, lalu Transfer ownership. Instalasi dan kuncinya tetap ada."
+    },
+    "me": {
+      "linkedAs": "Akun GitHub Anda: tertaut sebagai @{{login}}.",
+      "linked": "Akun GitHub Anda: tertaut.",
+      "notLinked": "Akun GitHub Anda belum tertaut, jadi komentar Anda di GitHub tidak membangunkan agen.",
+      "link": "Tautkan akun GitHub saya",
+      "isYou": "Apakah {{owner}} Anda?",
+      "isYouText": "Tautkan akun GitHub Anda agar komentar Anda di pull request agen membangunkan mereka.",
+      "thisIsMe": "Ini saya"
+    },
+    "linked": "Akun GitHub tertaut. Komentar Anda di GitHub sekarang membangunkan agen.",
+    "linkOtherUser": "Akun itu sudah tertaut ke akun lain di sini. Lepaskan tautannya di sana dulu.",
+    "undo": {
+      "title": "Lepas tautan akun GitHub?",
+      "lead": "Sebuah akun GitHub baru saja ditautkan ke akunmu. Kalau bukan kamu, lepas tautannya di sini. Semua sesi akunmu juga dikeluarkan.",
+      "button": "Lepas tautan",
+      "done": "Tautan @{{login}} dilepas",
+      "doneLead": "Komentarnya di GitHub tidak lagi membangunkan agen atas namamu. Semua sesi akunmu sudah dikeluarkan, kalau-kalau ada orang lain yang punya sesi. Masuk lagi.",
+      "ended": "Tautan sudah dilepas",
+      "endedLead": "Tautan @{{login}} sudah dilepas sebelumnya. Semua sesi akunmu sudah dikeluarkan, kalau-kalau ada orang lain yang punya sesi. Masuk lagi.",
+      "gone": "Tautan ini sudah tidak berlaku",
+      "goneLead": "Tautan ini sudah dipakai atau kedaluwarsa. Lepas tautan GitHub dari cara masuk di akunmu."
+    },
     "manifestPage": {
       "title": "Membuat aplikasi GitHub",
       "continue": "Lanjutkan di GitHub"
@@ -13665,7 +13706,7 @@
     "server": {
       "title": "Aplikasi GitHub server ini",
       "lead": "Dengan aplikasi ini, agen muncul di GitHub sebagai aplikasi, bukan sebagai akun seseorang.",
-      "without": "GitHub membuat aplikasi di akunmu dengan semuanya sudah terisi, lalu kembali ke sini. Agar dimiliki organisasi, pindahkan nanti di GitHub.",
+      "without": "GitHub membuat app dengan semua sudah terisi, lalu kembali ke sini.",
       "permissions": "Aplikasi meminta izin repositori yang luas, tetapi setiap panggilan mendapat token yang hanya berisi apa yang dibutuhkan alatnya.",
       "create": "Buat aplikasi di GitHub",
       "state": {
@@ -13686,6 +13727,20 @@
       "created": "Aplikasi GitHub dibuat. Ruang kerja di sini sekarang bisa memasangnya.",
       "removed": "Aplikasi GitHub dihapus dari server ini."
     }
+  },
+  "signIns": {
+    "title": "Cara masuk",
+    "linked": "Tertaut",
+    "linkedAs": "Tertaut sebagai @{{login}}",
+    "notLinked": "Belum tertaut",
+    "link": "Tautkan",
+    "unlink": "Lepaskan",
+    "linkName": "Tautkan {{provider}}",
+    "unlinkName": "Lepaskan {{provider}}",
+    "unlinked": "{{provider}} dilepas.",
+    "linkedToast": "Tertaut. Sekarang Anda bisa masuk dengannya.",
+    "last": "Ini satu-satunya cara Anda masuk. Tambahkan kata sandi atau tautkan cara lain dulu.",
+    "emailMismatch": "Akun itu memakai alamat email lain. Tautkan akun dengan alamat akun ini."
   },
   "oauthReturn": {
     "cancelled": "Koneksi dibatalkan. Tidak ada yang berubah.",

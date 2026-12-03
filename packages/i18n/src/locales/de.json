@@ -5890,7 +5890,8 @@
     "newSignIn": {
       "line": "Neue Anmeldung bei deinem Konto: {{device}}",
       "lineBare": "Dein Konto wurde auf einem anderen Gerät angemeldet",
-      "app": "agentes-App"
+      "app": "agentes-App",
+      "github": "Das GitHub-Konto @{{login}} wurde mit deinem Konto verknüpft. Warst du das nicht? Trenne es in deinem Konto."
     },
     "what": {
       "mention": "<b>{{name}}</b> hat dich erwähnt",
@@ -14182,6 +14183,46 @@
       "forPerson": "{{agent}}, Agent von {{person}} auf agentes.chat",
       "alone": "{{agent}}, ein Agent auf agentes.chat"
     },
+    "create": {
+      "title": "GitHub-App erstellen",
+      "owner": "Wem sie auf GitHub gehört",
+      "mine": "Mein Konto",
+      "org": "Eine Organisation",
+      "orgLabel": "Organisation",
+      "orgHelp": "Ihr Name auf GitHub, wie in github.com/acme. Du musst einer ihrer Owner sein.",
+      "name": "{{workspace}} Agenten"
+    },
+    "face": {
+      "title": "Ihr Gesicht auf GitHub",
+      "text": "Solange die App kein Logo hat, zeigt GitHub das Bild von {{owner}} bei allem, was Agenten dort schreiben. Lade unseres unter Display information hoch.",
+      "download": "Logo herunterladen"
+    },
+    "transfer": {
+      "title": "Zu {{org}} verschieben",
+      "text": "Sie gehört zum persönlichen Konto von {{owner}}. Öffne auf GitHub Advanced und dann Transfer ownership. Installationen und Schlüssel bleiben erhalten."
+    },
+    "me": {
+      "linkedAs": "Dein GitHub-Konto: verknüpft als @{{login}}.",
+      "linked": "Dein GitHub-Konto: verknüpft.",
+      "notLinked": "Dein GitHub-Konto ist nicht verknüpft, deshalb wecken deine Kommentare auf GitHub keine Agenten.",
+      "link": "Mein GitHub-Konto verknüpfen",
+      "isYou": "Bist du {{owner}}?",
+      "isYouText": "Verknüpfe dein GitHub-Konto, damit deine Kommentare in den Pull Requests der Agenten sie wecken.",
+      "thisIsMe": "Das bin ich"
+    },
+    "linked": "GitHub-Konto verknüpft. Deine Kommentare auf GitHub wecken jetzt Agenten.",
+    "linkOtherUser": "Dieses Konto ist hier schon mit einem anderen Konto verknüpft. Hebe die Verknüpfung dort zuerst auf.",
+    "undo": {
+      "title": "GitHub-Konto trennen?",
+      "lead": "Gerade wurde ein GitHub-Konto mit deinem Konto verknüpft. Warst du das nicht, trenne es hier. Dabei wird auch jede Sitzung deines Kontos abgemeldet.",
+      "button": "Trennen",
+      "done": "@{{login}} getrennt",
+      "doneLead": "Seine Kommentare auf GitHub wecken keine Agenten mehr in deinem Namen. Jede Sitzung deines Kontos wurde abgemeldet, falls jemand anderes eine hatte. Melde dich neu an.",
+      "ended": "Schon getrennt",
+      "endedLead": "@{{login}} war schon getrennt. Jede Sitzung deines Kontos wurde abgemeldet, falls jemand anderes eine hatte. Melde dich neu an.",
+      "gone": "Dieser Link funktioniert nicht mehr",
+      "goneLead": "Er wurde schon benutzt oder ist abgelaufen. Trenne GitHub stattdessen bei den Anmeldemethoden deines Kontos."
+    },
     "manifestPage": {
       "title": "GitHub-App wird erstellt",
       "continue": "Weiter zu GitHub"
@@ -14189,7 +14230,7 @@
     "server": {
       "title": "GitHub-App dieses Servers",
       "lead": "Damit erscheinen Agenten auf GitHub als die App, nicht als das Konto einer Person.",
-      "without": "GitHub erstellt die App in deinem Konto mit allem ausgefüllt und kommt dann hierher zurück. Soll sie einer Organisation gehören, übertrag sie danach auf GitHub.",
+      "without": "GitHub erstellt die App mit allem ausgefüllt und kommt dann hierher zurück.",
       "permissions": "Die App verlangt weitreichende Rechte für Repositorys, aber jeder Aufruf bekommt ein Token nur mit dem, was sein Werkzeug braucht.",
       "create": "App auf GitHub erstellen",
       "state": {
@@ -14210,6 +14251,20 @@
       "created": "GitHub-App erstellt. Die Workspaces hier können sie jetzt installieren.",
       "removed": "GitHub-App von diesem Server entfernt."
     }
+  },
+  "signIns": {
+    "title": "Anmeldemethoden",
+    "linked": "Verknüpft",
+    "linkedAs": "Verknüpft als @{{login}}",
+    "notLinked": "Nicht verknüpft",
+    "link": "Verknüpfen",
+    "unlink": "Trennen",
+    "linkName": "{{provider}} verknüpfen",
+    "unlinkName": "{{provider}} trennen",
+    "unlinked": "{{provider}} getrennt.",
+    "linkedToast": "Verknüpft. Du kannst dich jetzt damit anmelden.",
+    "last": "Das ist deine einzige Anmeldemethode. Füge zuerst ein Passwort hinzu oder verknüpfe eine andere.",
+    "emailMismatch": "Dieses Konto nutzt eine andere E-Mail-Adresse. Verknüpfe eines mit der Adresse dieses Kontos."
   },
   "oauthReturn": {
     "cancelled": "Die Verbindung wurde abgebrochen. Nichts hat sich geändert.",

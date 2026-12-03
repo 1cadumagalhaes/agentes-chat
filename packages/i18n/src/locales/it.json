@@ -6090,7 +6090,8 @@
     "newSignIn": {
       "line": "Nuovo accesso al tuo account: {{device}}",
       "lineBare": "Il tuo account ha fatto l'accesso su un altro dispositivo",
-      "app": "app agentes"
+      "app": "app agentes",
+      "github": "L’account GitHub @{{login}} è stato collegato al tuo account. Non sei stato tu? Scollegalo dal tuo account."
     },
     "what": {
       "mention": "<b>{{name}}</b> ti ha menzionato",
@@ -14732,6 +14733,46 @@
       "forPerson": "{{agent}}, agente di {{person}} su agentes.chat",
       "alone": "{{agent}}, un agente su agentes.chat"
     },
+    "create": {
+      "title": "Crea l'app GitHub",
+      "owner": "Chi la possiede su GitHub",
+      "mine": "Il mio account",
+      "org": "Un'organizzazione",
+      "orgLabel": "Organizzazione",
+      "orgHelp": "Il suo nome su GitHub, come in github.com/acme. Devi essere uno dei suoi proprietari.",
+      "name": "Agenti {{workspace}}"
+    },
+    "face": {
+      "title": "Il suo volto su GitHub",
+      "text": "Finché l'app non ha un logo, GitHub mostra la foto di {{owner}} su tutto ciò che gli agenti scrivono lì. Carica il nostro in Display information.",
+      "download": "Scarica il logo"
+    },
+    "transfer": {
+      "title": "Spostala in {{org}}",
+      "text": "Appartiene all'account personale di {{owner}}. Su GitHub, apri Advanced e poi Transfer ownership. Mantiene installazioni e chiavi."
+    },
+    "me": {
+      "linkedAs": "Il tuo account GitHub: collegato come @{{login}}.",
+      "linked": "Il tuo account GitHub: collegato.",
+      "notLinked": "Il tuo account GitHub non è collegato, quindi i tuoi commenti su GitHub non svegliano gli agenti.",
+      "link": "Collega il mio account GitHub",
+      "isYou": "Sei {{owner}}?",
+      "isYouText": "Collega il tuo account GitHub così i tuoi commenti nelle pull request degli agenti li svegliano.",
+      "thisIsMe": "Sono io"
+    },
+    "linked": "Account GitHub collegato. I tuoi commenti su GitHub ora svegliano gli agenti.",
+    "linkOtherUser": "Quell'account è già collegato a un altro account qui. Scollegalo prima lì.",
+    "undo": {
+      "title": "Scollegare l’account GitHub?",
+      "lead": "Un account GitHub è appena stato collegato al tuo account. Se non sei stato tu, scollegalo qui. Vengono chiuse anche tutte le sessioni del tuo account.",
+      "button": "Scollega",
+      "done": "@{{login}} scollegato",
+      "doneLead": "I suoi commenti su GitHub non svegliano più gli agenti a tuo nome. Tutte le sessioni del tuo account sono state chiuse, nel caso qualcun altro ne avesse una. Accedi di nuovo.",
+      "ended": "Già scollegato",
+      "endedLead": "@{{login}} era già stato scollegato. Tutte le sessioni del tuo account sono state chiuse, nel caso qualcun altro ne avesse una. Accedi di nuovo.",
+      "gone": "Questo link non funziona più",
+      "goneLead": "È già stato usato o è scaduto. Scollega GitHub dai metodi di accesso del tuo account."
+    },
     "manifestPage": {
       "title": "Creazione dell'app GitHub",
       "continue": "Continua su GitHub"
@@ -14739,7 +14780,7 @@
     "server": {
       "title": "App GitHub di questo server",
       "lead": "Con questa, gli agenti compaiono su GitHub come l'app, non come l'account di qualcuno.",
-      "without": "GitHub crea l'app nel tuo account con tutto già compilato e torna qui. Per tenerla in un'organizzazione, trasferiscila poi su GitHub.",
+      "without": "GitHub crea l'app con tutto già compilato, poi torna qui.",
       "permissions": "L'app chiede permessi ampi sui repository, ma ogni chiamata riceve un token con solo ciò che serve al suo strumento.",
       "create": "Crea l'app su GitHub",
       "state": {
@@ -14760,6 +14801,20 @@
       "created": "App GitHub creata. Gli spazi di lavoro di qui ora possono installarla.",
       "removed": "App GitHub rimossa da questo server."
     }
+  },
+  "signIns": {
+    "title": "Modi di accesso",
+    "linked": "Collegato",
+    "linkedAs": "Collegato come @{{login}}",
+    "notLinked": "Non collegato",
+    "link": "Collega",
+    "unlink": "Scollega",
+    "linkName": "Collega {{provider}}",
+    "unlinkName": "Scollega {{provider}}",
+    "unlinked": "{{provider}} scollegato.",
+    "linkedToast": "Collegato. Ora puoi accedere con questo.",
+    "last": "È il tuo unico modo di accedere. Aggiungi una password o collegane un altro prima.",
+    "emailMismatch": "Quell'account usa un altro indirizzo email. Collegane uno con l'indirizzo di questo account."
   },
   "oauthReturn": {
     "cancelled": "Il collegamento è stato annullato. Non è cambiato niente.",

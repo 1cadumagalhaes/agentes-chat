@@ -23,6 +23,7 @@ import {
   deriveSecret,
   emailConfirmation,
   getOrganization,
+  githubAppInstallable,
   HOST_LOGO_PATH,
   hasPassword,
   hostLook,
@@ -34,6 +35,8 @@ import {
   isEmailVerified,
   isValidTimeZone,
   joinStatus,
+  linkedGitHub,
+  linkedSignIns,
   listInvitations,
   listMembers,
   listMemberships,
@@ -79,6 +82,7 @@ import {
   undoEmailChange,
   undoneSince,
   unfinishedWorkspaces,
+  unlinkSignIn,
   updateMyProfile,
   updateOrganization,
   updateOrgSettings,
@@ -114,6 +118,7 @@ import { humanPassesFor } from "../../http/human-pass";
 import { imageFile } from "../../http/image-file";
 import { atLoopbackBesidePublic } from "../../http/native-hosts";
 import { releaseOf } from "../../version";
+import { githubAccess, githubAppOf } from "../github-app";
 import {
   type AppDeps,
   body,
@@ -369,6 +374,8 @@ export function accountRoutes(deps: AppDeps) {
     "/me/unread",
     "/me/password",
     "/me/work-area",
+    "/me/sign-ins",
+    "/me/sign-ins/*",
     "/phone-sign-in",
     "/account",
     "/account/*",
@@ -988,6 +995,69 @@ export function accountRoutes(deps: AppDeps) {
         await clearPassword(db, userId);
         return apiError(c, 401, "unauthorized", "Sign in to continue");
       }
+      return c.body(null, 204);
+    },
+  );
+
+  const SignInId = z.enum(["google", "github", "apple"]);
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/me/sign-ins",
+      tags,
+      security,
+      summary: "The ways you sign in besides a password, and the ones you can link",
+      description:
+        "Each provider the account is linked to, or that this server lets it link. `link`: how to link it, `social` (Better Auth's `/api/auth/link-social`, the same email only) or `app` (GitHub through this server's GitHub App, `POST /github-app/link`, any GitHub account); null: it can't be linked here. `login`: the linked GitHub account's, null when GitHub didn't say. A linked GitHub account is what lets your comments on GitHub wake agents.",
+      responses: {
+        200: json(
+          z.object({
+            providers: z.array(
+              z.object({
+                id: SignInId,
+                linked: z.boolean(),
+                login: z.string().nullable(),
+                link: z.enum(["social", "app"]).nullable(),
+              }),
+            ),
+          }),
+        ),
+        401: errors[401],
+      },
+    }),
+    async (c) => {
+      const userId = c.get("user").id;
+      const linked = new Set(await linkedSignIns(db, userId));
+      const social = authUiConfig(config).socialProviders;
+      const viaApp = githubAppInstallable(githubAppOf(deps));
+      const github = linked.has("github") ? await linkedGitHub(db, githubAccess(deps).http, userId) : null;
+      const providers = SignInId.options
+        .map((id) => ({
+          id,
+          linked: linked.has(id),
+          login: id === "github" ? (github?.login ?? null) : null,
+          link: id === "github" && viaApp ? ("app" as const) : social[id] ? ("social" as const) : null,
+        }))
+        .filter((p) => p.linked || p.link);
+      return c.json({ providers }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "delete",
+      path: "/me/sign-ins/{provider}",
+      tags,
+      security,
+      summary: "Unlink a way you sign in",
+      description:
+        "409 `sign_in.last` when nothing else would sign you in: a password, or another provider this server signs in with. 404 `sign_in.not_linked`.",
+      request: { params: z.object({ provider: SignInId }) },
+      responses: { 204: noContent[204], ...errors },
+    }),
+    async (c) => {
+      const social = authUiConfig(config).socialProviders;
+      await unlinkSignIn(db, c.get("user").id, c.req.valid("param").provider, (p) => social[p]);
       return c.body(null, 204);
     },
   );
