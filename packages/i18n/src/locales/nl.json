@@ -2500,6 +2500,8 @@
     "profileSaved": "Profiel opgeslagen.",
     "nav": "Navigatie van de werkruimte",
     "openNav": "Menu openen",
+    "navWaiting_one": "{{count}} ding wacht op jou in het menu",
+    "navWaiting_other": "{{count}} dingen wachten op jou in het menu",
     "closeNav": "Menu sluiten",
     "collapseNav": "Zijbalk inklappen",
     "expandNav": "Zijbalk uitklappen",

@@ -2503,6 +2503,8 @@
     "profileSaved": "Profil gespeichert.",
     "nav": "Workspace-Navigation",
     "openNav": "Menü öffnen",
+    "navWaiting_one": "{{count}} Sache wartet im Menü auf dich",
+    "navWaiting_other": "{{count}} Sachen warten im Menü auf dich",
     "closeNav": "Menü schließen",
     "collapseNav": "Seitenleiste einklappen",
     "expandNav": "Seitenleiste ausklappen",

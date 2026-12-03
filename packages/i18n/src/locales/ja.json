@@ -2420,6 +2420,7 @@
     "profileSaved": "プロフィールを保存しました。",
     "nav": "ワークスペースのナビゲーション",
     "openNav": "メニューを開く",
+    "navWaiting_other": "メニューにあなたの対応待ち{{count}}件",
     "closeNav": "メニューを閉じる",
     "collapseNav": "サイドバーを折りたたむ",
     "expandNav": "サイドバーを展開",

@@ -2702,6 +2702,9 @@ export const en = {
     profileSaved: "Profile saved.",
     nav: "Workspace navigation",
     openNav: "Open menu",
+    /** The phone-width menu button's count: the inbox's waiting items, unread DM messages and mentions of me. */
+    navWaiting_one: "{{count}} waiting for you in the menu",
+    navWaiting_other: "{{count}} waiting for you in the menu",
     closeNav: "Close menu",
     collapseNav: "Collapse sidebar",
     expandNav: "Expand sidebar",

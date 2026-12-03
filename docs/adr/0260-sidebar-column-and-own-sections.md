@@ -145,3 +145,20 @@ Code: engine `chat-prefs.ts` (`CHAT_AGENT_LISTS`); server `routes/app/schemas.ts
 
 Code: web `SidebarLines.tsx` (`ListLines`, `RowName`), `ChatSamples.tsx` (`ListSample`), `chat/looks.css`; mobile
 `ui/Tag.tsx`, `ui/ListRow.tsx`.
+
+## Addendum (2026-12-02): the web at phone width keeps its menu in a top bar, with a count
+
+The web app at phone width (≤ 760px) has no bottom tab bar. In a phone's browser the browser's own bar already takes
+the bottom of the screen (Safari's address bar), so a tab bar of ours would stack on it, take room from the
+conversation and have to hide whenever the keyboard opens. The phone app keeps its tabs.
+
+1. **The ☰ is always on screen, in the same place.** Every page has a top bar with the ☰ at its left: the shell's
+   bar (menu, workspace, search) on pages that aren't a conversation, the conversation's own header on chat pages
+   (channel, DM, thread, mission, a task's conversation). The keyboard no longer pushes it off (`lib/keyboard-viewport.ts`
+   holds the shell at the visual viewport's height while a field has focus).
+2. **The ☰ counts what waits for me behind it.** One red count: the inbox's waiting items (the inbox row's count) plus
+   the tab title's unread total (unread DM messages and mentions of me), plus mentions of me in tasks (Tarefas' red
+   count), plus what Lodi's cursor dropped into the closed menu. Nothing waiting, no count.
+
+Code: web `NavDrawer.tsx` (`NavToggle`, `NavCount`), `hooks/useInboxWaiting.ts` (`useWaitingTotal`), `responsive.css`
+(`.nav-toggle`).

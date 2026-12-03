@@ -2420,6 +2420,7 @@
     "profileSaved": "个人资料已保存。",
     "nav": "工作区导航",
     "openNav": "打开菜单",
+    "navWaiting_other": "菜单中有 {{count}} 件事等你处理",
     "closeNav": "关闭菜单",
     "collapseNav": "收起侧边栏",
     "expandNav": "展开侧边栏",

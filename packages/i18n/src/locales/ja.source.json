@@ -6169,6 +6169,12 @@
   "shell.openNav": {
     "value": "Open menu"
   },
+  "shell.navWaiting": {
+    "value": {
+      "one": "{{count}} waiting for you in the menu",
+      "other": "{{count}} waiting for you in the menu"
+    }
+  },
   "shell.closeNav": {
     "value": "Close menu"
   },

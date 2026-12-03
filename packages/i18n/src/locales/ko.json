@@ -2420,6 +2420,7 @@
     "profileSaved": "프로필을 저장했어요.",
     "nav": "워크스페이스 탐색",
     "openNav": "메뉴 열기",
+    "navWaiting_other": "메뉴에서 나를 기다리는 항목 {{count}}개",
     "closeNav": "메뉴 닫기",
     "collapseNav": "사이드바 접기",
     "expandNav": "사이드바 펼치기",

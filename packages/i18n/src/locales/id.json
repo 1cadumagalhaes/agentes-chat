@@ -2420,6 +2420,7 @@
     "profileSaved": "Profil disimpan.",
     "nav": "Navigasi ruang kerja",
     "openNav": "Buka menu",
+    "navWaiting_other": "{{count}} hal menunggumu di menu",
     "closeNav": "Tutup menu",
     "collapseNav": "Ciutkan sidebar",
     "expandNav": "Bentangkan sidebar",

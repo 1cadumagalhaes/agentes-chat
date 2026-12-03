@@ -2620,6 +2620,8 @@ export const ptBR = {
     profileSaved: "Perfil salvo.",
     nav: "Navegação do workspace",
     openNav: "Abrir menu",
+    navWaiting_one: "{{count}} esperando por você no menu",
+    navWaiting_other: "{{count}} esperando por você no menu",
     closeNav: "Fechar menu",
     collapseNav: "Minimizar barra lateral",
     expandNav: "Expandir barra lateral",
