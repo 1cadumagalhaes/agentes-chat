@@ -9,25 +9,32 @@ test("the '+' in a circle beside the capsule, the quiet buttons inside it on the
   const composer = src("ui/Composer.tsx");
   // The "+" beside the field in its row, a circle on the capsule's own surface.
   const row = composer.slice(composer.indexOf("<View style={styles.row}>"), composer.indexOf("styles.field,"));
-  expect(row).toContain('{onPlus ? <PlusButton label={t("mobile.a11y.attach")} onPress={onPlus} /> : null}');
-  const field = composer.slice(composer.indexOf("styles.field,"), composer.indexOf("<View style={styles.inputBox}>"));
+  expect(row).toContain(
+    '{onPlus ? <PlusButton label={t("mobile.a11y.attach")} onPress={onPlus} glass={glass} /> : null}',
+  );
+  const field = composer.slice(
+    composer.indexOf("styles.field,"),
+    composer.indexOf("<Animated.View style={[styles.inputBox, veil.style]}>"),
+  );
   expect(field).not.toContain("PlusButton");
   expect(field).toContain("paddingLeft: 16,");
-  expect(field).toContain("fieldSurface(colors),");
+  expect(field).toContain("fieldSurface(colors, glass),");
   // iOS: a circle of the capsule's height.
   expect(composer).toContain(": { width: FIELD, height: FIELD, borderRadius: FIELD / 2 },");
-  expect(composer).toContain("style={[styles.plus, fieldSurface(colors)]}");
-  // The quiet buttons inside the capsule: the send button's size, the neutral fill.
-  expect(composer).toContain("style={[styles.media, { backgroundColor: colors.chip }]}");
+  expect(composer).toContain("style={[styles.plus, fieldSurface(colors, glass)]}");
+  // The quiet buttons inside the capsule: the send button's size, the neutral fill (none on iOS 26's glass).
+  expect(composer).toContain("style={[styles.media, { backgroundColor: quietFill(colors, glass) }, veil.style]}");
+  expect(composer).toContain('(glass ? "transparent" : colors.chip)');
   expect(src("features/voice/useVoiceComposer.tsx")).toContain(
-    'style={[styles.button, { backgroundColor: phase === "hold" ? c.ink : c.chip }, micStyle]}',
+    'style={[styles.button, { backgroundColor: phase === "hold" ? c.ink : quietFill(c, glass) }, micStyle]}',
   );
-  // One surface for the capsule, the "+" and a take's bar: on iOS raised, its edge reading on any ground (the system's
-  // separator); no glass.
+  // One surface for the capsule, the "+" and a take's bar: on iOS before 26 raised, its edge reading on any ground
+  // (the system's separator); the glass only where the system has it (`composer-glass.test.ts`).
   expect(composer).toContain(": { backgroundColor: colors.raised, boxShadow: FIELD_SHADOW(colors.separator) };");
-  expect(composer.match(/fieldSurface\(colors\)/g)).toHaveLength(3);
-  expect(composer).toContain("style={[styles.bar, fieldSurface(colors)]}");
-  expect(composer).not.toContain("<Glass");
+  expect(composer.match(/fieldSurface\(colors, glass\)/g)).toHaveLength(3);
+  expect(composer).toContain("style={[styles.bar, fieldSurface(colors, glass)]}");
+  expect(composer.match(/<Glass\b/g)).toHaveLength(1);
+  expect(composer).toContain("if (!on) return null;");
 });
 
 test("on Android the capsule is Material's text field and its buttons Material's icon buttons", () => {
@@ -52,8 +59,11 @@ test("on Android the capsule is Material's text field and its buttons Material's
   expect(voice).toContain("const MIC = ANDROID ? 40 : 36;");
   expect(voice).toContain("const GLYPH = ANDROID ? 24 : 20;");
   expect(voice).toContain("const INSET = (LEAD - MIC) / 2;");
-  expect(voice).toContain("const surface = ANDROID ? c.chrome : c.raised;");
-  expect(voice).toContain("style={[styles.overlay, styles.overlayLive, { backgroundColor: surface }]}");
+  expect(voice).toContain("const surface = takeSurface(c, glass);");
+  expect(composer).toContain("ANDROID ? colors.chrome : glass ? null : colors.raised;");
+  expect(voice).toContain(
+    "style={[styles.overlay, styles.overlayLive, surface ? { backgroundColor: surface } : null]}",
+  );
   // The way back to the latest messages: Material's 24dp glyph.
   expect(src("features/chat/screen/parts.tsx")).toContain(
     '<Icon name="down" size={ANDROID ? 24 : 20} color={colors.ink2} />',
@@ -99,7 +109,7 @@ test("the hold's ring on Android is plain vector drawing, never a Skia texture v
 test("the capsule sits 16 from the screen's sides, and what lines up with it follows", () => {
   const chat = chatScreenSource();
   expect(chat).toContain("const DOCK_SIDE = 16;");
-  expect(chat).toContain("composer: { paddingHorizontal: DOCK_SIDE, paddingTop: 6 },");
+  expect(chat).toContain("composer: { paddingHorizontal: DOCK_SIDE, paddingTop: BOX_TOP },");
   expect(chat).toContain("float: { paddingHorizontal: DOCK_SIDE },");
   // The way back to the latest messages, centered over the capsule's last button.
   expect(chat).toContain('jumpAt: { alignSelf: "flex-end", marginRight: DOCK_SIDE + 4, marginBottom: 10 },');

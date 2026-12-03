@@ -5,17 +5,23 @@ import { chatScreenSource } from "./chat-screen-source";
 
 const src = (path: string) => readFileSync(join(import.meta.dir, "../../src", path), "utf8");
 
-test("the composer's box is solid under its first line: the fade is a short band at its top", () => {
+test("the composer's box fades in in a short band at its top, solid under its first line, unless the field is glass with nothing over it", () => {
   const wall = src("features/chat/ChatWallpaper.tsx");
   expect(wall).toContain("export const DOCK_FADE = 16;");
-  // Over a background: clear to solid in the box's first points, never down a third of it.
-  expect(wall).toContain('const UNDER_ALPHA = ["rgba(0,0,0,0)", "rgba(0,0,0,1)", "rgba(0,0,0,1)"];');
-  expect(wall).toContain("positions={[0, Math.min(1, DOCK_FADE / tall), 1]}");
+  // Over a background: clear to solid in the ground's first points (from the box's top, or where the box says its
+  // ground starts on the glass), never down a third of the box.
+  expect(wall).toContain('const UNDER_ALPHA = ["rgba(0,0,0,0)", "rgba(0,0,0,1)"];');
+  expect(wall).toContain("const fadeFrom = useDerivedValue(() => vec(0, from ? from.get() : 0), [from]);");
+  expect(wall).toContain("() => vec(0, (from ? from.get() : 0) + (fade ? fade.get() : DOCK_FADE)),");
+  expect(wall).toContain("<LinearGradient start={fadeFrom} end={fadeTo} colors={UNDER_ALPHA} />");
   expect(wall).not.toContain("positions={[0, 0.3, 1]}");
-  // On the page's own color: the band, then the page.
+  // On the page's own color: the band (`DOCK_FADE` unless the field is glass with nothing over it), then the page.
   const chat = chatScreenSource();
-  expect(chat).toContain("<LinearGradient colors={[withOpacity(c.bg, 0), c.bg]} style={styles.dockFade} />");
-  expect(chat).toContain("dockFade: { height: DOCK_FADE },");
+  expect(chat).toMatch(
+    /<Animated\.View style=\{fadeBand\}>\s*<LinearGradient colors=\{\[withOpacity\(c\.bg, 0\), c\.bg\]\} style=\{styles\.grow\} \/>\s*<\/Animated\.View>/,
+  );
+  expect(chat).toContain("const fade = useSharedValue(DOCK_FADE);");
+  expect(chat).toContain("const fadeBand = useAnimatedStyle(() => ({ height: fade.get() }));");
   expect(chat).not.toContain("locations={[0, 0.3, 1]}");
 });
 

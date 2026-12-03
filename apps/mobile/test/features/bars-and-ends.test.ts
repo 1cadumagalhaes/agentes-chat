@@ -187,9 +187,9 @@ test("who is working is the conversation's last line, scrolling with it: above t
     /const lineInList = useMemo\(\s*\(\) => \(\{\s*paddingHorizontal: DOCK_SIDE,\s*paddingTop: rhythm\.turn,\s*paddingBottom: 0,\s*marginBottom: rhythm\.turn - LIST_END_AIR - DOCK_TOP,\s*\}\),\s*\[rhythm\.turn\],\s*\);/,
   );
   expect(chat).toContain("const DOCK_TOP = 6;");
-  expect(src("features/chat/screen/ChatDock.tsx")).toContain(
-    "composer: { paddingHorizontal: DOCK_SIDE, paddingTop: 6 },",
-  );
+  const dock = src("features/chat/screen/ChatDock.tsx");
+  expect(dock).toContain("const BOX_TOP = 6;");
+  expect(dock).toContain("composer: { paddingHorizontal: DOCK_SIDE, paddingTop: BOX_TOP },");
   expect(chat).toContain("onOpen={openReturns} style={lineInList} />");
   expect(src("features/chat/LiveRows.tsx")).toContain("<View style={[styles.dock, style]}>");
   expect(src("features/chat/Returns.tsx")).toContain("<View style={[styles.dock, style]}>");

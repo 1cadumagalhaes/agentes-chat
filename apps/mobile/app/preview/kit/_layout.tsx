@@ -53,6 +53,8 @@ function KitStack() {
         <Stack.Screen name="index" options={{ ...large, title: "Ajustes" }} />
         <Stack.Screen name="controls" options={grouped} />
         <Stack.Screen name="chat" options={page} />
+        <Stack.Screen name="dock" options={page} />
+        <Stack.Screen name="widget" options={grouped} />
         <Stack.Screen name="header" options={page} />
         <Stack.Screen name="approval" options={page} />
         <Stack.Screen name="team-week" options={page} />
