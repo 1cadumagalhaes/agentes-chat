@@ -1786,14 +1786,6 @@ html:not([data-pointer]) .member-row--add:focus-visible {
   gap: 10px;
   max-width: var(--msg-card-w);
 }
-/* "+ N files" under the first tiles: the rest show in place. */
-.artifact-cards__more {
-  margin-top: var(--space-2);
-}
-.ac-msg--own .artifact-cards__more {
-  display: flex;
-  margin-left: auto;
-}
 /* What isn't a tile (a live block, a vote, a choice) takes the whole row. */
 .artifact-cards > * {
   flex: 1 1 100%;
@@ -1835,6 +1827,30 @@ html:not([data-pointer]) .artifact-tile:has(.artifact-tile__open:focus-visible) 
 .artifact-cards > .artifact-tile:only-child {
   --tile-w: 320px;
   --tile-cover: 180px;
+}
+/* "+ N files" after the first tiles, a tile of their size: it opens the viewer on the rest. */
+.artifact-tile--more {
+  align-self: stretch;
+  min-height: var(--tile-cover);
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3);
+  border: 0;
+  background: var(--plate);
+  box-shadow: inset 0 0 0 1px var(--line2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink);
+  cursor: pointer;
+}
+.artifact-tile--more:hover {
+  background: color-mix(in srgb, var(--ink) 8%, var(--plate));
+  box-shadow: inset 0 0 0 1px var(--line2);
+}
+html:not([data-pointer]) .artifact-tile--more:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 /* Before its details arrive: the same cover and name (`LoadingTile`), so it has its final size already. */
 .artifact-tile--loading {
@@ -2228,6 +2244,9 @@ html:not([data-pointer]) .artifact-tile__open:focus-visible {
   }
   .artifact-tile:not([data-media]) {
     --tile-w: 100%;
+  }
+  .artifact-tile--more {
+    min-height: var(--control-h-md);
   }
   .artifact-tile__table :is(th, td):nth-child(n + 3) {
     display: none;

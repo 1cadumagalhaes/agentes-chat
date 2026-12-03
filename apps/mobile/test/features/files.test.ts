@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ArtifactDetail } from "@agenteschat/client";
+import { filesShown, MESSAGE_VIDEOS_SHOWN } from "@agenteschat/client/lib/artifacts";
 import { pictureRatio } from "@agenteschat/client/lib/files";
 import { tileWidth } from "../../src/features/chat/attachment-size";
 import {
@@ -874,11 +875,16 @@ describe("a document's head", () => {
 });
 
 describe("a message with many files", () => {
-  test("shows the first MESSAGE_FILES_SHOWN (as the web does), then '+ N files' that shows the rest in place", () => {
+  test("folds as the web does: five and '+ N', and past three videos (full width) two", () => {
+    expect([1, 5, 6, 7, 97].map((n) => filesShown(n))).toEqual([1, 5, 6, 5, 5]);
+    expect([3, 4, 97].map((n) => filesShown(n, MESSAGE_VIDEOS_SHOWN))).toEqual([3, 2, 2]);
     const message = src("features/files/MessageFiles.tsx");
-    expect(message).toContain("all.slice(0, MESSAGE_FILES_SHOWN)");
-    expect(message).toMatch(
-      /label=\{t\("artifacts\.moreFiles", \{ count: hidden \}\)\}\s+onPress=\{\(\) => setWhole\(true\)\}/,
-    );
+    expect(message).toContain("videoNames > MESSAGE_VIDEOS_SHOWN + 1 ? MESSAGE_VIDEOS_SHOWN : MESSAGE_FILES_SHOWN");
+    // Only the shown files mount (and read their details, a video its first frame); "+ N" opens the viewer on the rest.
+    expect(message).toContain("const live = files.filter((f) => !f.deleted);");
+    expect(message).toMatch(/label=\{t\("artifacts\.moreFiles", \{ count: hidden \}\)\} onPress=\{openRest\}/);
+    // The phone's viewer pages through pictures and videos only: a rest holding anything else shows in place.
+    expect(message).toContain("!rest.every((f) => isMediaFile({ id: f.id, title: f.title }))");
+    expect(message).toContain("const files = whole\n    ? all");
   });
 });

@@ -1,5 +1,5 @@
 import type { ArtifactDetail } from "@agenteschat/client";
-import { MESSAGE_FILES_SHOWN } from "@agenteschat/client/lib/artifacts";
+import { filesShown, MESSAGE_FILES_SHOWN, MESSAGE_VIDEOS_SHOWN } from "@agenteschat/client/lib/artifacts";
 import { formatBytes, mediaKindOfArtifact, pictureRatio, previewKindOfName } from "@agenteschat/client/lib/files";
 import { keepWhole } from "@agenteschat/client/lib/format";
 import { Image } from "expo-image";
@@ -30,13 +30,14 @@ import {
   fileInfo,
   IMAGE_EXT,
   isLocalPdf,
+  isMediaFile,
   makesSmall,
   singleImageBox,
   VIDEO_EXT,
   videoBox,
   videoClock,
 } from "./logic";
-import { openFile } from "./open";
+import { openFile, useOpenFile } from "./open";
 import { LocalPdfPage } from "./pdf-preview";
 import { pictureFade, pictureKey, rememberLocalCopy, useArtifacts, useRemoteFile, useTilePicture } from "./source";
 import { VideoFirstFrame, VideoPlayer } from "./VideoPlayer";
@@ -68,10 +69,29 @@ const GAP = 8;
 export function MessageFiles({ files: all, align = "start" }: { files: MessageFile[]; align?: "start" | "end" }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
-  // The first `MESSAGE_FILES_SHOWN`, then "+ N files" that shows the rest in place (each loads its own details).
+  const openOne = useOpenFile();
+  // The first `MESSAGE_FILES_SHOWN` (two when the names say more than three videos, which run the full width), then
+  // "+ N files" that opens the viewer on the rest: folded files load nothing, not even their details. The phone's
+  // viewer pages through pictures and videos only, so when the rest holds anything else they show in place instead.
   const [whole, setWhole] = useState(false);
-  const hidden = whole ? 0 : Math.max(0, all.length - MESSAGE_FILES_SHOWN);
-  const files = hidden > 0 ? all.slice(0, MESSAGE_FILES_SHOWN) : all;
+  const videoNames = all.filter((f) => VIDEO_EXT.has(extensionOf(f.title))).length;
+  const files = whole
+    ? all
+    : all.slice(
+        0,
+        filesShown(all.length, videoNames > MESSAGE_VIDEOS_SHOWN + 1 ? MESSAGE_VIDEOS_SHOWN : MESSAGE_FILES_SHOWN),
+      );
+  const hidden = all.length - files.length;
+  const openRest = () => {
+    const rest = all.slice(files.length).filter((f) => !f.deleted);
+    const first = rest[0];
+    if (!first || !rest.every((f) => isMediaFile({ id: f.id, title: f.title }))) {
+      setWhole(true);
+      return;
+    }
+    const refs = all.flatMap((f) => (f.deleted ? [] : [{ id: f.id, version: f.version, title: f.title }]));
+    void openOne({ id: first.id, version: first.version, title: first.title }, refs);
+  };
   const live = files.filter((f) => !f.deleted);
   const queries = useArtifacts(
     orgId,
@@ -211,14 +231,8 @@ export function MessageFiles({ files: all, align = "start" }: { files: MessageFi
         <RemovedCard key={file.id} />
       ))}
       {hidden > 0 ? (
-        // Its own box: the wrap's alignment places it (start or end), the capsule keeps its own width.
-        <View>
-          <Button
-            variant="secondary"
-            size="sm"
-            label={t("artifacts.moreFiles", { count: hidden })}
-            onPress={() => setWhole(true)}
-          />
+        <View style={{ width: blockWidth }}>
+          <Button variant="secondary" wide label={t("artifacts.moreFiles", { count: hidden })} onPress={openRest} />
         </View>
       ) : null}
     </View>
