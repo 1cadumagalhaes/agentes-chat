@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { isFeminineName } from "@agenteschat/i18n/format";
 import { type AppLocale, localeInfo } from "@agenteschat/i18n/locale";
 /**
  * At most `max` UTF-16 units of `text`, never half of a pair (an emoji) at the end: Postgres refuses jsonb that
@@ -51,6 +52,12 @@ export const plainWords = (s: string) =>
 
 /** "Ana's", for the English the agents read. */
 export const possessive = (name: string) => `${name}'s`;
+
+/** An agent's grammatical gender as the apps' copy reads it from the name ("o Lodi", "a Ada"), so its replies agree. */
+export const genderLine = (name: string) =>
+  isFeminineName(name)
+    ? `In languages with grammatical gender you are feminine ("a ${name}", "ela", "pronta").`
+    : `In languages with grammatical gender you are masculine ("o ${name}", "ele", "pronto").`;
 
 /** "in 3 h", "in 2 days": how soon `at` comes, for the English the agents read. */
 export function fromNow(at: Date, now = Date.now()) {

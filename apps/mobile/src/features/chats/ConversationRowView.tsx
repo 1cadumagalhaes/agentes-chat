@@ -1,10 +1,11 @@
 import { usePrefetchConversation } from "@agenteschat/client";
 import { Link } from "expo-router";
-import { memo, type ReactNode } from "react";
+import { memo, type ReactNode, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, StyleSheet, View } from "react-native";
 import { TAB_BADGE } from "@/lib/nav";
 import { Count, haptics, LIST_AVATAR, LIST_PREVIEW, LineIcon, ListRow, PixelOrbit, Tag, Text } from "@/ui";
+import { InSectionSheet } from "@/ui/inSectionSheet";
 import { router } from "@/ui/navigation";
 import { withAlpha } from "@/ui/palette";
 import type { RowAction } from "../channel-sectors/menus";
@@ -307,7 +308,10 @@ export function OpensConversation({
   };
   const peekHref = starts && r.kind === "dm" ? (`/agent/${r.with.id}` as const) : href;
   // Beside the list (ADR 0212) the conversation opens next to it: no preview to peek at, the long press is the menu.
-  const peeks = Platform.OS === "ios" && peekHref !== null && !opener;
+  // Inside a section sheet (the iPhone's toolbar) it opens under the sheet, through the app's router: the link's own
+  // press and its preview would open it inside the sheet.
+  const inSheet = useContext(InSectionSheet);
+  const peeks = Platform.OS === "ios" && peekHref !== null && !opener && !inSheet;
   // The menu is felt as the hold takes, as the system's own long press is (iOS's preview gives its own).
   const hold: HoldProps =
     onHold && !peeks

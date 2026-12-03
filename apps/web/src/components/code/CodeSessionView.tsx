@@ -41,6 +41,7 @@ import { CodeFileTab } from "./CodeFileTab";
 import { GitDiff, type GitOpened } from "./CodeGit";
 import { CodeGutter, useStoredSize } from "./CodeGutter";
 import { CodePanel, useCodeTab } from "./CodePanel";
+import { CodePlanCard } from "./CodePlan";
 import { CodeDockSky } from "./CodeSky";
 import { useCodeKey } from "./shortcuts";
 import { endKeptTerminal, TerminalPane } from "./TerminalPane";
@@ -79,6 +80,7 @@ export function CodeSessionView({ sessionId }: { sessionId: string }) {
           <SessionTabs session={s} tabs={tabs} />
           {s.worktree.state === "failed" && <FailedBar session={s} />}
           <div className="code-tabview" hidden={tabs.active !== TALK}>
+            <CodePlanCard session={s} />
             <ScreenPanelContext.Provider value={screen}>
               <CodeConversation session={s} />
             </ScreenPanelContext.Provider>

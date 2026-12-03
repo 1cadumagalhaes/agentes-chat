@@ -245,6 +245,12 @@
   "tabs.withCount": {
     "value": "{{label}}, {{count}}"
   },
+  "dock.goTo": {
+    "value": "Go to"
+  },
+  "dock.goToWaiting": {
+    "value": "{{label}}, {{waiting}}"
+  },
   "home.greeting.morning": {
     "value": "Good morning, {{name}}"
   },
@@ -286,12 +292,6 @@
   },
   "approval.asksYou": {
     "value": "asks for your approval"
-  },
-  "approval.expiresIn": {
-    "value": {
-      "one": "expires in {{count}} min",
-      "other": "expires in {{count}} min"
-    }
   },
   "approval.refuse": {
     "value": "Decline"
@@ -343,6 +343,21 @@
   },
   "approval.sheet.nextTime": {
     "value": "Next time"
+  },
+  "approval.fromMailbox": {
+    "value": "from {{from}}"
+  },
+  "approval.details.does": {
+    "value": "What {{name}} will do"
+  },
+  "approval.details.exact": {
+    "value": "Only this once and with these values. The exact call: `{{call}}`"
+  },
+  "approval.details.from": {
+    "value": "Where it came from"
+  },
+  "approval.details.asked": {
+    "value": "Asked"
   },
   "approval.whyPlaceholderF": {
     "value": "Why? Optional, but {{name}} learns from it"
@@ -2964,7 +2979,7 @@
     "value": "You stay signed in to all of them. Each one's notices reach you here."
   },
   "me.addWorkspaceTeamShort": {
-    "value": "Join your team's server"
+    "value": "Sign in to a server"
   },
   "me.addWorkspaceTeamSubShort": {
     "value": "Address or the computer's QR code"
@@ -2973,19 +2988,34 @@
     "value": "You don't leave any workspace."
   },
   "me.addAccount": {
-    "value": "Sign in to another account"
+    "value": "Add another account"
   },
   "me.addAccountSub": {
-    "value": "On {{host}}, without leaving this one"
+    "value": "Someone else's sign-in on {{host}}, next to yours"
   },
   "me.accountNoWorkspace": {
     "value": "No workspace yet"
   },
   "me.teamServerLeadShort": {
-    "value": "What your team opens in the browser."
+    "value": "The one you open in the browser."
   },
   "me.teamServerQuestion": {
-    "value": "What's your team's address?"
+    "value": "What's the server's address?"
+  },
+  "me.computerSignIn.title": {
+    "value": "Sign in on a computer"
+  },
+  "me.computerSignIn.stepOpen": {
+    "value": "On the computer, open {{server}}."
+  },
+  "me.computerSignIn.stepCode": {
+    "value": "Choose {{ask}} on its sign-in page and type this code."
+  },
+  "me.computerSignIn.stepLink": {
+    "value": "Send yourself this link and open it on the computer."
+  },
+  "me.computerSignIn.share": {
+    "value": "Share the link"
   },
   "me.account.title": {
     "value": "Account"
@@ -3007,12 +3037,6 @@
   },
   "me.account.noCamera": {
     "value": "No access to the camera"
-  },
-  "me.account.photoSaved": {
-    "value": "Photo saved"
-  },
-  "me.account.photoRemoved": {
-    "value": "Photo removed"
   },
   "me.account.photoFailed": {
     "value": "Couldn't upload the photo"
@@ -4260,9 +4284,6 @@
   "intentAgents.thinks": {
     "value": "Thinks with"
   },
-  "intentAgents.asksApproval": {
-    "value": "Asks your approval"
-  },
   "intentAgents.uses.title": {
     "value": "What he can use",
     "female": "What she can use"
@@ -4962,9 +4983,6 @@
   },
   "devices.page.name": {
     "value": "Name"
-  },
-  "devices.page.renamed": {
-    "value": "Renamed to {{name}}"
   },
   "devices.page.stop": {
     "value": "Stop {{name}}"
@@ -7084,6 +7102,66 @@
   },
   "dashboards.widget.titleSaved": {
     "value": "Title saved"
+  },
+  "dashboards.example.stats1": {
+    "value": "Visitors"
+  },
+  "dashboards.example.stats2": {
+    "value": "Views"
+  },
+  "dashboards.example.stats3": {
+    "value": "Sessions"
+  },
+  "dashboards.example.rank1": {
+    "value": "Direct"
+  },
+  "dashboards.example.rank2": {
+    "value": "Search"
+  },
+  "dashboards.example.rank3": {
+    "value": "Social"
+  },
+  "dashboards.example.rank4": {
+    "value": "Email"
+  },
+  "dashboards.example.rank5": {
+    "value": "Ads"
+  },
+  "dashboards.example.status1": {
+    "value": "Website"
+  },
+  "dashboards.example.status2": {
+    "value": "Login"
+  },
+  "dashboards.example.status3": {
+    "value": "Payments"
+  },
+  "dashboards.example.statusSlow": {
+    "value": "slow for 10 min"
+  },
+  "dashboards.example.funnel1": {
+    "value": "Visited"
+  },
+  "dashboards.example.funnel2": {
+    "value": "Signed up"
+  },
+  "dashboards.example.funnel3": {
+    "value": "Tried it"
+  },
+  "dashboards.example.funnel4": {
+    "value": "Paid"
+  },
+  "dashboards.example.share1": {
+    "value": "Team"
+  },
+  "dashboards.example.share2": {
+    "value": "Personal"
+  },
+  "dashboards.example.share3": {
+    "value": "Company"
+  },
+  "dashboards.example.share4": {
+    "value": "Free"
   },
   "dashboards.formatAuto": {
     "value": "{{name}} picks the best one"

@@ -381,15 +381,19 @@ html[data-pointer] :focus-visible {
   margin-inline-end: calc(var(--space-2) - 2 * var(--ghost-plate));
 }
 .ac-acts > :is(.ac-btn--ghost.ac-btn--icon, .ac-btn--glyph):has(+ :is(.ac-btn--ghost.ac-btn--icon, .ac-btn--glyph)) {
-  margin-inline-end: calc(var(--space-2) - var(--ghost-plate) - var(--glyph-air, 0px));
+  margin-inline-end: calc(var(--space-2) - var(--ghost-plate));
 }
 /*
  * A ghost whose icon leaves air inside its box (`--glyph-air` on each side, e.g. the ×'s 5.2 of its 20 units) reaches
- * out by that air too, so the row's gap stands between what shows. Its plate and focus ring keep to the box less that
- * air: they end where a neighbour's plate starts, under its glyph.
+ * out by that air too at the row's ends, so the row's edge stands at what shows. Its plate and focus ring are its whole
+ * box, the same square as every other icon button's, so next to another icon button it reaches out by the plate alone:
+ * the two plates stand 8 apart. A neighbour can't read its air, so that side is set on the glyph.
  */
 .ac-acts > .ac-btn--glyph {
   margin-inline: calc(-1 * (var(--ghost-plate) + var(--glyph-air, 0px)));
+}
+.ac-acts > :is(.ac-btn--ghost.ac-btn--icon, .ac-btn--glyph) + .ac-btn--glyph {
+  margin-inline-start: calc(-1 * var(--ghost-plate));
 }
 .ac-btn--ghost.ac-btn--glyph {
   position: relative;
@@ -397,8 +401,8 @@ html[data-pointer] :focus-visible {
 .ac-btn--ghost.ac-btn--glyph::before {
   content: "";
   position: absolute;
-  /* Square, as every icon button: set in by the glyph's air on all four sides. */
-  inset: var(--glyph-air, 0px);
+  /* The whole box, as every icon button's plate: the glyph's air moves its ink, never shrinks its square. */
+  inset: 0;
   border-radius: inherit;
   transition: inherit;
 }
@@ -2815,6 +2819,31 @@ html:not([data-pointer]) .ac-menu__item:focus-visible,
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* An action in a dropdown with faces, led by a bare glyph (Adicionar outra conta, Adicionar workspace): its line goes
+   under its name and wraps at the menu's width, as in a menu without faces, its glyph on the name's line. What that line
+   says (the server's address) is the point of it, so it is never cut. */
+.ac-menu--dropdown:has(.ac-menu__leading > .ac-avatar)
+.ac-menu__item:not(:has(> .ac-menu__leading)):has(> .ac-menu__label > .ac-menu__desc) {
+  align-items: flex-start;
+  padding-block: calc((var(--menu-item-h) - 20px) / 2);
+}
+.ac-menu--dropdown:has(.ac-menu__leading > .ac-avatar)
+  .ac-menu__item:not(:has(> .ac-menu__leading)):has(> .ac-menu__label > .ac-menu__desc)
+  > .ac-menu__label {
+  flex-direction: column;
+  overflow: visible;
+}
+.ac-menu--dropdown:has(.ac-menu__leading > .ac-avatar)
+  .ac-menu__item:not(:has(> .ac-menu__leading)):has(> .ac-menu__label > .ac-menu__desc)
+  .ac-menu__desc {
+  overflow: visible;
+  white-space: normal;
+}
+.ac-menu--dropdown:has(.ac-menu__leading > .ac-avatar)
+  .ac-menu__item:not(:has(> .ac-menu__leading)):has(> .ac-menu__label > .ac-menu__desc)
+  > .ac-icon:first-child {
+  margin-top: 2px;
+}
 .ac-menu__heading {
   padding: 6px var(--menu-item-px) 2px;
   font-size: 12px;
@@ -3202,18 +3231,6 @@ html:not([data-pointer]) .ac-tab:focus-visible {
  */
 .ac-dialog__close > .ac-btn--glyph {
   --glyph-air: calc(var(--control-icon-sm) * 5.2 / 20);
-}
-/* A head's icon buttons take no plate under the pointer (rule 8): only their icon brightens. */
-:is(.ac-dialog__head, .ac-details__head) .ac-btn--ghost:is(.ac-btn--icon, .ac-btn--glyph) {
-  color: var(--ink-muted);
-}
-:is(.ac-dialog__head, .ac-details__head)
-  .ac-btn--ghost:is(.ac-btn--icon, .ac-btn--glyph):is(:hover, [aria-pressed="true"], [data-state="open"]) {
-  background: transparent;
-  color: var(--ink);
-}
-:is(.ac-dialog__head, .ac-details__head) .ac-btn--ghost.ac-btn--glyph:hover::before {
-  background: transparent;
 }
 /* A cover over the head (a service's brand art), edge to edge under the dialog's top corners: the close sits on it, on
    a round glass of its own so it reads over any art. */
@@ -3800,17 +3817,26 @@ html:not([data-pointer]) .ac-row:focus-visible {
 }
 
 /* Toast (writes that fail or confirm): neutral surface, overlay shadow */
+/*
+ * A toast arriving or leaving never moves or resizes the ones shown: each stands on the stack's foot at its own width
+ * (no wider than the stack), lifted by `transform` alone over the toasts newer than it, `--toast-y` their heights and
+ * `--toast-n` how many (set by the web app's ToastProvider). A transform is no layout shift, and the lift glides.
+ */
 .ac-toasts {
   position: fixed;
   right: 16px;
   bottom: 16px;
   z-index: var(--z-toast);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  max-width: min(420px, calc(100% - 32px));
+  width: min(420px, calc(100% - 32px));
+  height: 0;
 }
 .ac-toast {
+  --toast-lift: calc(-1 * (var(--toast-y, 0px) + var(--toast-n, 0) * var(--space-2)));
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  max-width: 100%;
+  transform: translateY(var(--toast-lift));
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
@@ -5533,12 +5559,12 @@ html:not([data-pointer]) .ac-switch:focus-visible {
   @starting-style {
     .ac-toast {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(calc(var(--toast-lift) + 8px));
     }
   }
   .ac-toast[data-leaving] {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(calc(var(--toast-lift) + 4px));
     transition-duration: var(--dur-fast);
   }
   /*
@@ -6079,7 +6105,9 @@ html:not([data-pointer]) .ac-btn--primary:focus-visible {
   box-shadow:
     inset 0 0 0 1px var(--line),
     inset 0 1px 2px rgba(0, 0, 0, 0.06);
-  /* Never wider than its place: a long choice list scrolls sideways (the pill scrolls with it). */
+  /* Its choices' own width, also in a column that stretches its children (a dialog's body, a page): only a form's
+     choice fills its column, below. Never wider than its place: a long list scrolls sideways (the pill with it). */
+  width: fit-content;
   max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
@@ -6142,12 +6170,20 @@ html:not([data-pointer]) .ac-btn--primary:focus-visible {
 .ac-seg::-webkit-scrollbar {
   display: none;
 }
-/* In a form it fills its column, its options sharing the track evenly while each still fits on its line. */
+/*
+ * In a form it fills its column, its options sharing the track evenly while each still fits on its line. Tabs are no
+ * form choice: they keep their own width, in a dialog's body too.
+ */
 .ac-seg--block,
 .ac-field > .ac-seg,
 .ac-form > .ac-seg,
-.ac-dialog__body > .ac-seg {
+.ac-dialog__body > .ac-seg:not(.ac-tabs--seg) {
   display: flex;
+}
+.ac-field > .ac-seg,
+.ac-form > .ac-seg,
+.ac-dialog__body > .ac-seg:not(.ac-tabs--seg) {
+  width: auto;
 }
 .ac-seg--block {
   flex: 1 1 auto;
@@ -6156,7 +6192,7 @@ html:not([data-pointer]) .ac-btn--primary:focus-visible {
 .ac-seg--block > .ac-seg__item,
 .ac-field > .ac-seg > .ac-seg__item,
 .ac-form > .ac-seg > .ac-seg__item,
-.ac-dialog__body > .ac-seg > .ac-seg__item {
+.ac-dialog__body > .ac-seg:not(.ac-tabs--seg) > .ac-seg__item {
   flex: 1 1 0;
   min-width: max-content;
 }
@@ -6165,14 +6201,14 @@ html:not([data-pointer]) .ac-btn--primary:focus-visible {
   .ac-seg--block,
   .ac-field > .ac-seg,
   .ac-form > .ac-seg,
-  .ac-dialog__body > .ac-seg {
+  .ac-dialog__body > .ac-seg:not(.ac-tabs--seg) {
     height: auto;
     min-height: var(--seg-h);
   }
   .ac-seg--block > .ac-seg__item,
   .ac-field > .ac-seg > .ac-seg__item,
   .ac-form > .ac-seg > .ac-seg__item,
-  .ac-dialog__body > .ac-seg > .ac-seg__item {
+  .ac-dialog__body > .ac-seg:not(.ac-tabs--seg) > .ac-seg__item {
     height: auto;
     min-height: calc(var(--seg-h) - 2 * var(--seg-in));
     min-width: min-content;
@@ -7668,35 +7704,72 @@ html:not([data-pointer]) .ac-react:focus-visible {
   box-shadow: var(--focus-ring);
 }
 
-/* Composer: the floating card at the center of the app. Its buttons are a step under the kit's small ones (28, glyphs
-   14), so the box reads as a line of text with tools, not a toolbar; on touch they keep the kit's 32 (below). */
+/* Composer: the floating card at the center of the app, a capsule on one line. Its buttons are circles (36, glyphs 18)
+   with a soft face of their own, so each reads as a button at rest; send is the one in the ink. The card's corner is a
+   circle's plus the room around it (26), so the corners follow the buttons, and it keeps it as two bands. */
 .ac-composer {
-  --composer-btn: 28px;
-  --composer-icon: 14px;
+  --composer-btn: 36px;
+  --composer-icon: 18px;
   /* The words are a message's (the person's Tamanho do texto), on a line 6 taller: 20 at the default 14. */
   --composer-line: calc(var(--msg-text) + 6px);
-  /* One line of text, and the send square: the row's buttons centre on it. */
+  /* One line of text, and the send circle: the row's buttons centre on it. */
   --composer-row: var(--composer-btn);
+  --composer-r: calc(var(--composer-btn) / 2 + var(--space-2));
+  /* Its files' tiles, `--space-2` in from the corner, and their icons 6 in from theirs. */
+  --composer-file-r: calc(var(--composer-r) - var(--space-2));
+  --composer-file-icon-r: calc(var(--composer-file-r) - 6px);
+  /* A crisp hairline and a short shadow; with the focus the line darkens and the card doesn't balloon. */
+  --composer-edge: rgba(23, 23, 22, 0.1);
+  --composer-edge-focus: rgba(23, 23, 22, 0.17);
+  --composer-shadow: 0 1px 2px rgba(23, 23, 22, 0.05), 0 12px 32px -16px rgba(23, 23, 22, 0.18);
+  --composer-shadow-focus: 0 1px 2px rgba(23, 23, 22, 0.06), 0 16px 40px -18px rgba(23, 23, 22, 0.26);
+  /* The buttons' face, and send: a key in the ink with something to send, a quiet circle without. */
+  --composer-face: rgba(23, 23, 22, 0.05);
+  --composer-face-hover: rgba(23, 23, 22, 0.09);
+  --composer-key: linear-gradient(180deg, #2c2c29 0%, #1a1a18 100%);
+  --composer-key-ink: #fbfbfa;
+  --composer-key-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.18), 0 3px 8px -3px rgba(0, 0, 0, 0.25);
+  --composer-rest: rgba(23, 23, 22, 0.06);
+  --composer-rest-ink: rgba(23, 23, 22, 0.34);
   flex-direction: column;
   align-items: stretch;
   gap: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-xl);
+  border-radius: var(--composer-r);
   background: var(--raised);
-  box-shadow: var(--e2), var(--top);
+  box-shadow:
+    0 0 0 1px var(--composer-edge),
+    var(--composer-shadow),
+    var(--top);
   transition: box-shadow 0.2s var(--out);
 }
+[data-theme="dark"] .ac-composer {
+  --composer-edge: rgba(255, 255, 255, 0.1);
+  --composer-edge-focus: rgba(255, 255, 255, 0.17);
+  --composer-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -16px rgba(0, 0, 0, 0.7);
+  --composer-shadow-focus: 0 1px 2px rgba(0, 0, 0, 0.45), 0 16px 40px -18px rgba(0, 0, 0, 0.85);
+  --composer-face: rgba(255, 255, 255, 0.07);
+  --composer-face-hover: rgba(255, 255, 255, 0.12);
+  --composer-key: linear-gradient(180deg, #fbfbf9 0%, #e4e4e0 100%);
+  --composer-key-ink: #151514;
+  --composer-key-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(0, 0, 0, 0.45);
+  --composer-rest: rgba(255, 255, 255, 0.07);
+  --composer-rest-ink: rgba(255, 255, 255, 0.34);
+}
 .ac-composer:focus-within {
-  box-shadow: var(--e3), var(--top);
+  box-shadow:
+    0 0 0 1px var(--composer-edge-focus),
+    var(--composer-shadow-focus),
+    var(--top);
 }
 .ac-composer:is([data-disabled], :has(textarea:disabled)) {
   background: var(--sunken);
   box-shadow: var(--e1);
 }
-/* One row: attach and emoji, the text, the microphone and send, `--space-2` from the card on every side so the
-   buttons' corners are concentric with the card's. One line of text is a button tall; more lines grow the row and
-   the buttons stay at its bottom. */
+/* One row: the "+", the text, the microphone and send, `--space-2` from the card on every side so the circles are
+   concentric with the card's corners. One line of text is a button tall. */
 .ac-composer__row {
   display: flex;
   align-items: flex-end;
@@ -7706,12 +7779,34 @@ html:not([data-pointer]) .ac-react:focus-visible {
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--space-1);
+  gap: 6px;
 }
-/* Send is its own square (below): on touch it is taller than the tools. */
+/* The "+" and the microphone: circles with a soft face (send has its own, below). */
 .ac-composer__tools .ac-btn--icon:not(.ac-composer__send) {
   width: var(--composer-btn);
   height: var(--composer-btn);
+  border-radius: 50%;
+}
+.ac-composer__tools .ac-btn--ghost {
+  background: var(--composer-face);
+  color: var(--ink2);
+}
+.ac-composer__tools .ac-btn--ghost:not([data-on]):is(:hover, [data-state="open"]) {
+  background: var(--composer-face-hover);
+  color: var(--ink);
+}
+.ac-composer__tools .ac-btn--ghost:disabled {
+  color: var(--faint);
+}
+/* The "+" and, while its menu sends there, the emoji picker's place (`trigger` of the popover, never clicked). */
+.ac-composer__add {
+  position: relative;
+  display: inline-flex;
+}
+.ac-composer__anchor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 .ac-composer__tools .ac-btn--icon .ac-icon {
   width: var(--composer-icon);
@@ -7720,8 +7815,8 @@ html:not([data-pointer]) .ac-react:focus-visible {
 .ac-composer__tools:empty {
   display: none;
 }
-/* More than one line (`data-wide`): the text takes the card's whole width, the tools a row of their own under it, at
-   its two ends, the text's edge on the attach button's. */
+/* More than one line (`data-wide`): the text takes the card's whole width, the tools a band of their own under it, at
+   its two ends, the text's edge on the "+"'s glyph. */
 .ac-composer[data-wide] .ac-composer__row {
   flex-wrap: wrap;
   row-gap: var(--space-1);
@@ -7732,6 +7827,9 @@ html:not([data-pointer]) .ac-react:focus-visible {
 }
 .ac-composer[data-wide] .ac-composer__text ~ .ac-composer__tools {
   margin-left: auto;
+}
+.ac-composer[data-wide] textarea {
+  padding-inline: calc((var(--composer-btn) - var(--composer-icon)) / 2);
 }
 /* In the column the height comes from the text (Composer measures it); `flex: 1` from the row layout above would
    pin it to its minimum. */
@@ -7764,6 +7862,11 @@ html:not([data-pointer]) .ac-react:focus-visible {
   min-width: 0;
   padding: var(--space-2) var(--space-2) 0;
 }
+/* What sits on the pills' line, `--space-2` in from the composer's corner, is concentric with it (its files' radius,
+   a pill at a control's height): a context chip, a picker (Início's agent). */
+.ac-composer__pills :is(.ac-composer__pill, .ac-select__trigger) {
+  border-radius: var(--composer-file-r);
+}
 /* Context chips: neutral. Compact controls of the ruler. */
 .ac-composer__pill {
   display: inline-flex;
@@ -7793,15 +7896,15 @@ html:not([data-pointer]) .ac-react:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* Send: the composer's primary square (its buttons' size, r10 concentric with the card), dim until there is something
-   to send. */
+/* Send: the composer's primary circle (its buttons' size, concentric with the card): a key in the ink once there is
+   something to send (or an agent to stop), a quiet circle with a faint arrow until then. */
 .ac-composer__send {
   margin-left: auto;
   flex: none;
   height: var(--composer-row);
   min-width: var(--composer-row);
   padding: 0;
-  border-radius: var(--control-r-sm);
+  border-radius: 50%;
   border: 0;
   display: inline-flex;
   align-items: center;
@@ -7811,18 +7914,14 @@ html:not([data-pointer]) .ac-react:focus-visible {
   font-size: var(--control-fs-sm);
   font-weight: 600;
   cursor: pointer;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 82%, var(--bg)) 0%, var(--ink) 100%);
-  color: var(--bg);
-  box-shadow:
-    inset 0 1px 0 var(--b1-light),
-    0 1px 2px rgba(0, 0, 0, 0.18);
-  opacity: 0.32;
+  background: var(--composer-key);
+  color: var(--composer-key-ink);
+  box-shadow: var(--composer-key-shadow);
   transition:
-    opacity 0.25s var(--spring),
     padding 0.25s var(--spring),
     transform 0.18s var(--spring);
 }
-/* Its square at the composer's size, not the kit's small icon button's width. */
+/* Its circle at the composer's size, not the kit's small icon button's width. */
 .ac-composer__send.ac-btn--icon {
   width: var(--composer-row);
 }
@@ -7831,16 +7930,21 @@ html:not([data-pointer]) .ac-react:focus-visible {
   height: var(--composer-icon);
 }
 .ac-composer__send[data-ready] {
-  opacity: 1;
   cursor: pointer;
 }
 .ac-composer__send:disabled {
   cursor: default;
 }
-/* Off, it stays the primary square, only dimmed (not the generic disabled gray). */
+/* Nothing to send: the quiet circle, not the generic disabled gray. */
 .ac-composer__send.ac-btn:disabled {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 82%, var(--bg)) 0%, var(--ink) 100%);
-  color: var(--bg);
+  background: var(--composer-rest);
+  color: var(--composer-rest-ink);
+  box-shadow: none;
+}
+/* The kit's primary hover keeps the key's face (only lighter). */
+.ac-composer__send.ac-btn:hover:not(:disabled) {
+  background: var(--composer-key);
+  box-shadow: var(--composer-key-shadow);
 }
 .ac-composer__send:active:not(:disabled) {
   transform: scale(0.96);
@@ -7854,7 +7958,6 @@ html:not([data-pointer]) .ac-composer__send:focus-visible {
   position: relative;
 }
 .ac-composer__send[data-mode="stop"] {
-  opacity: 1;
   cursor: pointer;
 }
 .ac-composer__send[data-press] {
@@ -8689,7 +8792,8 @@ html:not([data-pointer]) .ac-formatbar__btn:focus-visible {
   width: 200px;
   max-width: 100%;
   padding: 0 4px 0 6px;
-  border-radius: var(--radius-md);
+  /* In a composer, concentric with the card's corner; elsewhere (a task's files) the kit's. */
+  border-radius: var(--composer-file-r, var(--radius-md));
   background: var(--raised);
   box-shadow:
     0 0 0 1px var(--line),
@@ -8704,7 +8808,7 @@ html:not([data-pointer]) .ac-formatbar__btn:focus-visible {
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--composer-file-icon-r, var(--radius-sm));
   background: var(--sunken);
 }
 .ac-composer__file-text {
@@ -8959,7 +9063,7 @@ html:not([data-pointer]) .ac-emoji__cell:focus-visible {
 
 /*
  * The composer's picker with tabs (ADR 0091): Emojis, GIFs and stickers in one popover of one height, so switching
- * tabs never moves it. The tabs are the segmented control, across its width; each tab's list is its one scroll.
+ * tabs never moves it. The tabs are the segmented control at its own width; each tab's list is its one scroll.
  */
 .ac-emoji-popover.ac-picker {
   width: 376px;
@@ -8974,11 +9078,6 @@ html:not([data-pointer]) .ac-emoji__cell:focus-visible {
   --seg-r: var(--control-r-sm);
   --seg-in: 3px;
   flex: none;
-  display: flex;
-  width: 100%;
-}
-.ac-picker .ac-tabs--seg .ac-seg__item {
-  flex: 1 1 0;
 }
 .ac-picker__panel {
   display: flex;
@@ -9356,6 +9455,18 @@ html:not([data-pointer]) .ac-msg:focus-within .ac-react--add,
 .ac-palette__enter {
   flex: none;
   margin-left: auto;
+}
+/* When a place was: on the row's right edge, after ↵ on the active row, so every row's time ends on one edge. */
+.ac-palette__trail {
+  flex: none;
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ac-palette__enter + .ac-palette__trail {
+  margin-left: 0;
 }
 .ac-palette__empty {
   margin: 0;
@@ -10049,6 +10160,7 @@ html:not([data-pointer]) .ac-recur__day:focus-visible {
 }
 .ac-recur__ends.ac-seg {
   align-self: stretch;
+  width: auto;
 }
 .ac-recur__ends .ac-seg__item {
   flex: 1;
@@ -11316,6 +11428,15 @@ html:not([data-pointer]) .ac-filter__option:focus-visible {
   .ac-btn--sm.ac-btn--icon::after {
     inset: calc((var(--control-h-sm) - var(--touch-target)) / 2) calc(-1 * var(--space-1));
   }
+  /* A small select's trigger the same way, up and down only. */
+  :where(.ac-select--sm .ac-select__trigger, .ac-date__trigger--sm) {
+    position: relative;
+  }
+  :is(.ac-select--sm .ac-select__trigger, .ac-date__trigger--sm)::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--control-h-sm) - var(--touch-target)) / 2) 0;
+  }
   /* A dialog's scroll area ends past that target too: a small button at its end would make it scroll by a sliver. */
   :is(.ac-dialog__body, .ac-dialog__list) {
     padding-bottom: calc((var(--touch-target) - var(--control-h-sm)) / 2);
@@ -11343,12 +11464,9 @@ html:not([data-pointer]) .ac-filter__option:focus-visible {
     position: absolute;
     inset: calc((var(--fmt-btn) - var(--touch-target)) / 2) 0;
   }
-  /* The kit's touch plates (32, glyphs 16), on a row as tall as its send button (36). */
+  /* The same circles (36, glyphs 18), the words on a line of 22. */
   .ac-composer {
-    --composer-btn: var(--control-h-sm);
-    --composer-icon: var(--control-icon-sm);
     --composer-line: 22px;
-    --composer-row: 36px;
   }
   /* 8 apart: each icon's target grows 4 past its sides, so two targets touch and never overlap. */
   .ac-composer__tools {
@@ -11428,7 +11546,10 @@ html:not([data-pointer]) .ac-filter__option:focus-visible {
     left: 12px;
     right: 12px;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    max-width: none;
+    width: auto;
+  }
+  .ac-toast {
+    left: 0;
   }
   .ac-palette {
     top: calc(env(safe-area-inset-top, 0px) + var(--window-top) + 12px);

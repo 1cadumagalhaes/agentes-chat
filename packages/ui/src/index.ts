@@ -343,7 +343,6 @@ export {
   type BrowserPixelKind,
   BrowserStrip,
   CriteriaPixels,
-  ExpiryFuse,
   type MonthDay,
   MonthRuns,
   PageSilhouette,
@@ -497,6 +496,7 @@ export {
   useHoverCard,
 } from "./hooks/useHoverCard";
 export { HOVERLESS, matchesNow, TOUCH, useMatchMedia } from "./hooks/useMatchMedia";
+export { useNearScreen } from "./hooks/useNearScreen";
 export { useNow } from "./hooks/useNow";
 export { useScrollEdges } from "./hooks/useScrollEdges";
 export { type ScrollSides, useScrollSides } from "./hooks/useScrollSides";
@@ -615,7 +615,7 @@ export {
 } from "./widgets/ChartPieces";
 export { formatWidgetNumber, formatWithUnit, seriesTip, useCountUp, widgetDigits } from "./widgets/format";
 export { ditherTile, WIDGET_CELL, widgetTileVars, widgetTones } from "./widgets/tiles";
-export { BuildingDither, WidgetBody, type WidgetBodyProps } from "./widgets/WidgetBody";
+export { BuildingDither, WidgetBody, type WidgetBodyProps, type WidgetWords } from "./widgets/WidgetBody";
 export {
   type CardBoardLabels,
   WidgetBleed,

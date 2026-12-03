@@ -106,8 +106,8 @@ describe("settings found by name (Você's magnifier, the Buscar tab)", () => {
     const me = src("src/features/me/MeScreen.tsx");
     expect(me).toContain('sf: "magnifyingglass",');
     expect(me).toContain('onPress: () => pushScreen("/me/search"),');
-    expect(me).toContain('action={{ label: t("mobile.me.edit"), onPress: () => open("/me/account"), opens: true }}');
-    expect(src("app/(app)/(main)/me/search.tsx")).toContain("<SettingsSearchScreen />");
+    expect(me).toContain('{ action: { label: t("mobile.me.edit"), onPress: () => open("/me/account"), opens: true } }');
+    expect(src("app/(app)/(main,sheet)/me/search.tsx")).toContain("<SettingsSearchScreen />");
     const results = src("src/features/search/SearchResults.tsx");
     expect(results.indexOf('t("settings.title")')).toBeLessThan(results.indexOf('t("mobile.find.conversations")'));
     expect(results).toContain("isEmpty(r) && settingItems.length === 0");

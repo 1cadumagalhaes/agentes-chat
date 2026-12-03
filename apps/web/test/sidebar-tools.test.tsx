@@ -96,6 +96,19 @@ describe("the tools on top", () => {
     await click(within(nav()).getByRole("button", { name: "Expandir barra lateral" }));
   });
 
+  test("Threads counts only what waits on me in red; followed threads with unread replies are a dot alone", async () => {
+    const threads = () => within(nav()).getByRole("link", { name: /^Threads/ });
+    await go({ ...seedState(), unreadThreads: 7 });
+    expect(threads().getAttribute("data-mark")).toBe("dot");
+    expect(threads().querySelector(".sidebar__tile-dot")).toBeTruthy();
+    expect(threads().querySelector(".sidebar__tile-count")).toBeNull();
+    cleanup();
+    await go({ ...seedState(), unreadThreads: 7, waitingThreads: 2 });
+    expect(threads().getAttribute("data-mark")).toBe("you");
+    expect(threads().querySelector(".sidebar__tile-count")?.textContent).toBe("2");
+    expect(threads().getAttribute("aria-label")).toContain("2 para você");
+  });
+
   test("↑ and ↓ move between the column's tiles, Home and End to its ends", async () => {
     await go();
     const column = within(nav()).getByRole("toolbar", { name: "Ferramentas" });

@@ -207,6 +207,8 @@ export interface LiveActivityInput {
   widgetsDir: string;
   appId?: string | null;
   sandbox?: boolean;
+  /** The phone takes a start on a broadcast channel (iOS 18 or later, ADR 0210 addendum of 2026-12-01). */
+  broadcast?: boolean;
   locale?: string;
 }
 
@@ -287,7 +289,7 @@ export interface AuthConfig {
   workspaceComputer?: boolean;
   /** The billing service (ADR 0079): owners and admins open a workspace's plan there; null or absent: no billing. */
   billingUrl?: string | null;
-  /** The referral service (ADR 0192): "Refer and earn" opens it (`account.referralsLink`); null or absent: none. */
+  /** The referral service (ADR 0192): "Affiliates" opens it (`account.referralsLink`); null or absent: none. */
   referralsUrl?: string | null;
   /** One of agentes.chat's own servers (`Instance.cloud`); absent: a self-hosted server too old to say. */
   cloud?: boolean;
@@ -396,9 +398,11 @@ export interface Instance {
   cloud?: boolean;
 }
 
-/** "Abrir no celular": a sign-in for the phone, single use, a few minutes long. */
+/** "Open on another device": a sign-in for another device of the person's, single use, a few minutes long. */
 export interface PhoneSignIn {
   token: string;
+  /** The same sign-in to type on the other device (`ABCD-EFGH`); absent from servers older than it. */
+  code?: string;
   /** The server's own address (`PUBLIC_URL`). */
   server: string;
   /** Seconds it lasts from the answer: counted on the device's clock, which may disagree with the server's. */
@@ -1173,6 +1177,8 @@ export interface AgentSetupChecklist {
   apps?: Record<string, "read" | "write">;
   /** Closed on its page (its ×): the page shows it no more, whatever is left; its chat keeps its own. */
   closed?: true;
+  /** It finished work once: in use, its checklist shows nowhere, to nobody. */
+  used?: true;
 }
 
 /** A costly step unrequested work needs a person's go for (ADR 0131 §3). */
@@ -2831,6 +2837,8 @@ export interface GitHubAppInfo {
   setup?: GitHubAppSetup | null;
   /** The server has no app and its owner can make one in Settings (never on agentes.chat). */
   ownerCreates?: boolean;
+  /** GitHub's webhook doesn't reach the server: agents read GitHub every minute instead (older servers: absent). */
+  polled?: boolean;
 }
 
 /** A repository the organization's GitHub reaches. */
@@ -2874,6 +2882,16 @@ export interface GitHubOrgAccess {
 export interface ScopeGrant {
   connectionId: string | null;
   scope: string;
+}
+
+/** A page of an agent's notebook (ADR 0167, addendum of 2026-12-02). */
+export interface NotebookPage {
+  /** Markdown; empty before anything was written. */
+  content: string;
+  /** Written by the agent after it read outside content: it reads it as data, never as instructions. */
+  fromOutside: boolean;
+  updatedAt: string | null;
+  by: { kind: "agent" } | { kind: "person"; name: string } | null;
 }
 
 /** `rule`: a lasting rule a person gave the agent (a permission, where to send things); `origin` says who and when. */
@@ -3038,10 +3056,15 @@ export interface Proposal {
   /** The agent whose review applied it or left it out (ADR 0219); null when a person did. */
   decidedByAgent: { agentId: string; name: string } | null;
   /**
-   * The review's line, in the language of the text it changes: why it was applied or left out; null when a person
-   * decided.
+   * The review's line: why it was applied or left out, in `reviewLocale`; null when a person decided. People read it
+   * through `reviewWords`, never as it is.
    */
   review: string | null;
+  /**
+   * The app language the review wrote `review` in for people (ADR 0219). Null or absent (an older row, an older
+   * server): written for the agent, in English or in the language of the text it changed.
+   */
+  reviewLocale?: string | null;
   /** Decided by the review, not a person (`decidedByAgent` is null for a workspace-wide lesson). */
   reviewed: boolean;
   /** Applied, and the viewer may put it back (`proposals.undo`). */
@@ -4500,6 +4523,38 @@ export interface UnreadFile {
   mentions: number;
 }
 
+/**
+ * A place I was (`GET …/recents`), on any device, by my own last action: a channel, a DM, a thread, or the chat of a
+ * task, a file or a code session.
+ */
+export interface RecentPlace {
+  kind: "channel" | "dm" | "thread" | "task" | "file" | "code";
+  channelId: string;
+  /** A thread's root message; null for every other kind. */
+  threadId: string | null;
+  /** The thread's, task's, file's or session's title, or the channel's name; null for a DM (`with` names it). */
+  title: string | null;
+  /** Where a thread lives; null in a DM. */
+  channelName: string | null;
+  /** The other one of a DM, or of the DM a thread lives in. */
+  with: { type: "person" | "agent"; id: string; name: string } | null;
+  issueNumber: number | null;
+  artifactId: string | null;
+  codeSessionId: string | null;
+  at: string;
+  did: "wrote" | "read";
+  lastMessage: {
+    author: { type: "person" | "agent" | "app"; id: string | null };
+    excerpt: string;
+    meta: PreviewMeta | null;
+    mediaKind: string | null;
+    createdAt: string;
+    mine: boolean;
+  } | null;
+  /** Someone wrote there after my last action. */
+  unread: boolean;
+}
+
 /** A Drive folder: every one in the workspace sees it; a file in it keeps its own visibility. */
 export interface DriveFolder {
   id: string;
@@ -5657,12 +5712,67 @@ export type SandboxSettingsInput = Partial<Pick<SandboxSettings, "enabled" | "ex
 /** `GET …/agents/{id}/computer`: which computer the agent uses (ADR 0025). */
 export interface AgentComputer {
   target: ComputerTarget;
+  /** For whoever owns or manages the agent on a connected computer; absent from an older server. */
+  ownMcp?: AgentOwnMcp | null;
 }
+
+/** One MCP server of whoever connected the agent's computer (runner protocol 100), as the agent page shows it. */
+export interface AgentOwnMcpServer {
+  name: string;
+  type: "stdio" | "http" | "sse";
+  /** Variables its config leaves empty or as `${VAR}`: what a Vault key could fill. */
+  needs?: string[];
+  /** Variables it names only as `${VAR:-default}`: nothing is missing (absent from an older server or runner). */
+  optional?: string[];
+  on: boolean;
+  /** The Vault keys (variable names) it starts with. */
+  keys: string[];
+}
+
+/**
+ * "Use this computer's own MCP servers": the agent's Claude Code loads them, picked one by one where the computer
+ * reports them (`servers`), else all or none (`on`). `blocked`: why it can't now (not Claude Code, agents work as
+ * their own users there, a saved sign-in on an older program, an older agentes.chat program there). The fields after
+ * `blocked` are absent from an older server.
+ */
+export interface AgentOwnMcp {
+  on: boolean;
+  blocked: "brain" | "system" | "sign_in" | "runner" | null;
+  servers?: AgentOwnMcpServer[];
+  /** The viewer connected the computer: they add servers and keys; anyone who manages the agent removes. */
+  canAdd?: boolean;
+  /** Vault keys shared with the agent the viewer may pick; null when the agent may not see the Vault. */
+  vaultKeys?: string[] | null;
+  /** The saved sign-in it thinks with (whose plan these servers' data reaches); null: the computer's own. */
+  plan?: { label: string; owner: string | null } | null;
+}
+
+/** `PUT …/computer/own-mcp`: every server or none, or these servers with their keys. */
+export type AgentOwnMcpChange = { on: boolean } | { servers: { name: string; keys?: string[] }[] };
 
 // ── Connected computers (ADR 0025; apps/server/src/routes/machines.ts) ──────
 
 /** No computer, or a machine someone connected with the runner. */
 export type ComputerTarget = { kind: "none" } | { kind: "machine"; machineId: string; name: string; online: boolean };
+
+/**
+ * Where the viewer's own right hand works (ADR 0175, amendment of 2026-12-02): the workspace's computer, or one they
+ * connected. `fallback`: back on the workspace's because the one picked is `gone` or their `role` lost the key.
+ */
+export interface RightHandPlace {
+  current: { machineId: string; own: boolean } | null;
+  fallback: { reason: "gone" | "role"; name: string | null } | null;
+  workspace: { machineId: string; name: string; online: boolean } | null;
+  canPick: boolean;
+  computers: {
+    machineId: string;
+    name: string;
+    os: string;
+    online: boolean;
+    /** Who besides the viewer may use it. */
+    audience: "owner" | "people" | "everyone";
+  }[];
+}
 
 export type MachineOs = "linux" | "darwin" | "windows" | "other";
 
@@ -5716,6 +5826,8 @@ export interface Machine {
    * (its runner stopped), `dropped` (the link dropped). Null or absent: online, the workspace's own, or unknown.
    */
   offlineCause?: MachineOfflineCause | null;
+  /** Offline because the computer was connected to another workspace, never named (absent: an older server). */
+  movedAway?: boolean;
   lastSeenAt: string | null;
   hostname: string;
   /** `linux`, `darwin`, `windows` or `other` (`MachineOs`). */
@@ -5949,6 +6061,25 @@ export type AgentProxyTest =
   | { ok: true; ip: string; country: string | null }
   | { ok: false; reason: "unreachable" | "auth" | "refused" };
 
+/**
+ * "Pedir para falar" (`talk_request`): a person asked to talk to an agent their message named that doesn't answer them
+ * yet. `once` let the agent answer that message, `always` added them to its "Quem pode falar", `denied` kept it quiet.
+ */
+export interface TalkAsk {
+  id: string;
+  agentId: string;
+  channelId: string;
+  messageId: string;
+  requesterUserId: string;
+  status: "pending" | "once" | "always" | "denied";
+  decidedByUserId: string | null;
+  /** On my own asks: whom it went to (the agent's owner, else who manages it). */
+  sentTo: string[];
+  /** I may decide it here. */
+  canDecide: boolean;
+  createdAt: string;
+}
+
 /** "Pedir a um admin" (`POST …/admin-asks`): what the asker can't do here themselves. */
 export type AdminAsk =
   | { what: "channel_agent"; channelId: string; agentId: string }
@@ -5977,6 +6108,11 @@ export interface DeviceRequest {
   expiresAt: string;
   /** The code brings back this machine (same name, permissions and agents); only for people who may manage it. */
   reconnect?: { machineId: string; name: string; orgId: string; orgName: string };
+  /**
+   * The computer is connected to a workspace now: confirming it in another takes it from there. `orgId` only when the
+   * person is a member of that one (absent: an older server, or not connected).
+   */
+  connected?: { orgId: string | null };
 }
 
 /** `GET /api/desktop/latest?target=&arch=` (ADR 0036 §9): the newest app build. */
@@ -6396,6 +6532,11 @@ export interface BundleAgent {
   appearance: { color?: string; eyes?: string; accessory?: string };
   /** Keys in `skills` this agent had on. */
   skills: string[];
+  /**
+   * How much it asks, from the source's approval mode, when it is made. `never` only from a team file the person
+   * exported themselves, and the server sets it only for who manages agents.
+   */
+  approvals?: "always" | "never";
 }
 
 export interface BundleSkill {
@@ -6442,9 +6583,10 @@ export interface BundleNote {
 export interface BundleTodo {
   /**
    * `webhook`: a routine that now has an address of its own here, to give the app that called the old one. `path`: a
-   * file or folder an agent's instructions point at that the import didn't bring.
+   * file or folder an agent's instructions point at that the import didn't bring. `computer`: something to set up on
+   * the agent's computer: a folder it worked in (`label` an absolute path) or a local MCP server (`label` its name).
    */
-  kind: "connection" | "app" | "secret" | "model" | "file" | "path" | "webhook";
+  kind: "connection" | "app" | "secret" | "model" | "file" | "path" | "webhook" | "computer";
   label: string;
   url?: string;
   /** Keys of the agents it matters to. */
@@ -6484,6 +6626,8 @@ export interface ImportItemResult {
   renamedTo?: string;
   /** The row created or updated (after an apply). */
   targetId?: string;
+  /** A new agent's own approvals level from the bundle; none: it follows the workspace's. */
+  approvals?: "always" | "never";
 }
 
 export interface ImportInput {
@@ -7872,6 +8016,8 @@ export type NotificationKind =
    * `source.channelId` and `agentId`, waiting until added; `create_agents`; `webhook` with the service in `latest.title`).
    */
   | "admin_ask"
+  /** Someone asks to talk to an agent of mine that doesn't answer them (`talk-asks.ts`). `source.requestId` the ask. */
+  | "talk_request"
   /** Someone's agent waits for this person's device to come back. `source.phoneId` or `machineId`. */
   | "device.waiting"
   /** ADR 0040 §6: an agent needs a person in its browser (sign in, a code). `source.handoffId`. */
@@ -8002,7 +8148,12 @@ export type NotificationKind =
    */
   | "team_watch"
   /** An agent's work stopped on its monthly budget: `source.agentId`, `latest.percent`. */
-  | "budget_paused";
+  | "budget_paused"
+  /**
+   * The person's account signed in on another device with a sign-in one of theirs made ("Open on another device"):
+   * `latest.reason` `link` or `code`, `latest.browser`, `latest.os` and `latest.ip`. Inbox only.
+   */
+  | "new_sign_in";
 
 /** "O Gerente aprova por você" (ADR 0139 §2): what the person let the workspace's right hand approve. */
 export interface RightHandApprovals {
@@ -8188,6 +8339,10 @@ export interface NotificationLatest {
   share?: number;
   /** A reminder of what was left unread: how many things still wait on the person, this one included. */
   still?: number;
+  /** `new_sign_in`: the browser (`chrome 142`, `app` for the phone app), its system (`osName`) and address. */
+  browser?: string;
+  os?: string;
+  ip?: string;
 }
 
 /** A run a `run_failed` row lists: its agent and where it failed (`key` names both). */
@@ -8470,6 +8625,8 @@ export type UnreadEvent =
   | { type: "channel.read"; channelId: string; userId: string; lastReadAt: string }
   | { type: "channel.muted"; channelId: string; muted: boolean }
   | { type: "thread.read"; threadId: string; channelId: string; lastReadAt: string }
+  /** I read or wrote somewhere, on any device: "Continuar de onde parou" reads again. */
+  | { type: "place.visited"; channelId: string; threadId: string | null; at: string }
   /** One of my outside chat surface links changed (ADR 0187): `surfaces.list` reads again. */
   | { type: "surface_link.changed"; linkId: string; status: "pending" | "active" | "gone" }
   /** How my conversations look here, changed on another device (`chatPrefs` as the server keeps it). */
@@ -9458,8 +9615,8 @@ export type DeviceStatus =
   | { kind: "paused"; until: string | null }
   /** The workspace's own computer, away for what we do to it (`maintenance` says what; a move without it), since `since`. */
   | { kind: "moving"; since: string; maintenance?: ComputerMaintenance }
-  /** `cause`: a computer's, as `Machine.offlineCause`; absent: unknown. */
-  | { kind: "offline"; lastSeenAt: string | null; withHost?: boolean; cause?: MachineOfflineCause }
+  /** `cause`: a computer's, as `Machine.offlineCause`; absent: unknown. `elsewhere`: as `Machine.movedAway`. */
+  | { kind: "offline"; lastSeenAt: string | null; withHost?: boolean; cause?: MachineOfflineCause; elsewhere?: true }
   | { kind: "unsupported"; reason: string };
 
 export interface PhoneDevice {

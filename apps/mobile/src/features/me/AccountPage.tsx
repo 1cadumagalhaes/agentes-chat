@@ -34,6 +34,7 @@ import {
 } from "@/ui";
 import { router } from "@/ui/navigation";
 import { sheetColors } from "@/ui/palette";
+import { SHEET_TOP } from "@/ui/Sheet";
 import { ThemeColorsOverride } from "@/ui/theme";
 import { openOwnPage } from "../ai/parts";
 import { SheetHeader } from "../new/parts";
@@ -56,8 +57,8 @@ const zoneName = (zone: string, locale: string) =>
 /**
  * Conta: the photo and "Alterar foto", Nome (editable), E-mail (read only),
  * then in this workspace your @ and the time zone (Fuso, pushed over it), as the web's Perfil. "OK" in the bar
- * saves and goes back (beside a list on a large screen, ADR 0212: it stays, showing what was saved); Apagar conta at
- * the end.
+ * saves and goes back (beside a list on a large screen, ADR 0212: it stays, showing what was saved); "Sign in on a
+ * computer" (a code for another computer's sign-in page), then Apagar conta at the end.
  */
 export function AccountPage() {
   const { t, i18n } = useTranslation();
@@ -226,6 +227,15 @@ export function AccountPage() {
           {shownProblem ?? error}
         </Text>
       ) : null}
+      <View style={styles.gapBig} />
+      <GroupedList>
+        <GroupedRow
+          icon="laptop"
+          label={t("mobile.me.computerSignIn.title")}
+          chevron
+          onPress={() => router.push("/me/computer-sign-in")}
+        />
+      </GroupedList>
       <View style={styles.gapBig} />
       <GroupedList>
         <GroupedRow
@@ -733,8 +743,15 @@ const ZoneRow = memo(function ZoneRow({
 });
 
 const styles = StyleSheet.create({
-  // The zones sheet's bar and search, on every sheet's side margin, over the list.
-  sheetHead: { paddingHorizontal: SHEET_X, paddingBottom: 8, gap: 4 },
+  // The zones sheet's bar and search, on every sheet's side margin, over the list: a sheet's padded body, its room
+  // under the grabber (Android: the handle's band) its own, so the bar draws only its row here and its close stands
+  // where every sheet's does.
+  sheetHead: {
+    paddingHorizontal: SHEET_X,
+    paddingTop: SHEET_TOP,
+    paddingBottom: 8,
+    gap: 4,
+  },
   // A sheet's body under a pinned header (`useSheetBody(8)`); its gap between blocks is the headers' own room here.
   zoneSheetList: { paddingHorizontal: SHEET_X, paddingTop: 8, paddingBottom: 24 },
   zoneHeadFirst: { paddingBottom: SHEET_GAP },

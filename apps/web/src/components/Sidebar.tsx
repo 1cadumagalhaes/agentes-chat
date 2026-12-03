@@ -46,7 +46,7 @@ import {
   hiddenAgentIds,
   listsAllAgents,
   managesAgent,
-  opensDm,
+  startsDm,
 } from "@agenteschat/client/lib/audience";
 import { agentListOf, type ChatListStyle, listStyleOf } from "@agenteschat/client/lib/chat-look";
 import { workspaceNotes } from "@agenteschat/client/lib/deletion";
@@ -273,13 +273,16 @@ export function Sidebar() {
   const missionsWaiting = missionList.data?.counts.waitingYou ?? 0;
   // Tarefas: bold (a dot in the column) for a reply I haven't read in a task's conversation, red for a mention of me.
   const { unread: unreadTasks, mentions: taskMentions } = useTasksUnread(orgId);
-  // …and whether a thread I follow has a reply I haven't read: the entry lights like an unread channel.
-  const unreadThreads = useUnreadThreads(orgId).data ?? 0;
+  // …and the threads: those that wait on me (a question, an approval, a mention of me) are its red count with the
+  // missions waiting for me; a thread I follow with a reply I haven't read only lights the entry (a dot on the tile).
+  const threadMarks = useUnreadThreads(orgId).data;
+  const unreadThreads = threadMarks?.count ?? 0;
+  const threadsWaiting = (threadMarks?.waiting ?? 0) + missionsWaiting;
   // The tools, each where I put it (the rest in More); one there "when there's something" while its count is.
   const sidebarItems = useSidebarItems(orgId).data;
   const counts: Partial<Record<SidebarItem, number>> = {
     waiting: waitingOnMe,
-    threads: missionsWaiting + unreadThreads,
+    threads: threadsWaiting + unreadThreads,
   };
   // The mode's defaults and order (ADR 0159). Code only where it has anything for me (ADR 0215 §12). A team's column
   // holds every tool but the inbox, the first row of its list.
@@ -293,15 +296,10 @@ export function Sidebar() {
       <CountBadge aria-label={t("notifications.summaryWaiting", { count: waitingOnMe })}>
         {badgeCount(waitingOnMe)}
       </CountBadge>
-    ) : id === "threads" && missionsWaiting > 0 ? (
-      // Missões is a tab of Threads: the missions waiting for me as a neutral count.
-      <CountChip
-        className="sidebar__count"
-        role="img"
-        aria-label={t("shell.missionsWaiting", { count: missionsWaiting })}
-      >
-        {missionsWaiting}
-      </CountChip>
+    ) : id === "threads" && threadsWaiting > 0 ? (
+      <CountBadge aria-label={t("notifications.summaryWaiting", { count: threadsWaiting })}>
+        {badgeCount(threadsWaiting)}
+      </CountBadge>
     ) : id === "issues" && taskMentions > 0 ? (
       <UnreadCount count={taskMentions} mentions />
     ) : null;
@@ -327,18 +325,12 @@ export function Sidebar() {
   );
   // A tile of the column: its name in the tip, and on its corner how many wait, as the list counts them: red for what
   // is for me (a mention, something waiting on me), neutral for what is only unread. Said in its label.
-  // Threads: the threads I follow with an unread reply and the missions waiting for me.
-  const markOf = (id: SidebarItem): { kind: "you" | "unread"; count: number } | undefined => {
-    const you = id === "issues" ? taskMentions : id === "waiting" ? waitingOnMe : 0;
+  // Threads: red for the threads and missions waiting on me, a dot alone for followed threads with an unread reply.
+  const markOf = (id: SidebarItem): { kind: "you" | "unread" | "dot"; count: number } | undefined => {
+    const you = id === "issues" ? taskMentions : id === "waiting" ? waitingOnMe : id === "threads" ? threadsWaiting : 0;
     if (you > 0) return { kind: "you", count: you };
-    const unread =
-      id === "issues"
-        ? unreadTasks
-        : id === "waiting"
-          ? unreadNotifications
-          : id === "threads"
-            ? unreadThreads + missionsWaiting
-            : 0;
+    if (id === "threads") return unreadThreads > 0 ? { kind: "dot", count: unreadThreads } : undefined;
+    const unread = id === "issues" ? unreadTasks : id === "waiting" ? unreadNotifications : 0;
     return unread > 0 ? { kind: "unread", count: unread } : undefined;
   };
   const toolTile = (id: SidebarItem) => {
@@ -350,12 +342,18 @@ export function Sidebar() {
         to={SIDEBAR_TOOLS[id].to}
         params={{ orgId }}
         className="sidebar__tile"
-        aria-label={mark ? t(`sidebarColumn.${mark.kind}Count`, { name, count: mark.count }) : name}
+        aria-label={
+          mark
+            ? t(`sidebarColumn.${mark.kind === "dot" ? "unread" : mark.kind}Count`, { name, count: mark.count })
+            : name
+        }
         data-mark={mark?.kind}
       >
         <Icon name={SIDEBAR_TOOLS[id].icon} />
         {mark &&
-          (mark.kind === "you" ? (
+          (mark.kind === "dot" ? (
+            <span className="sidebar__tile-dot" aria-hidden="true" />
+          ) : mark.kind === "you" ? (
             <CountBadge className="sidebar__tile-count" aria-hidden="true">
               {badgeCount(mark.count)}
             </CountBadge>
@@ -655,7 +653,7 @@ export function Sidebar() {
         const move = favoriteDrag.row(key);
         if (f.kind === "agent") {
           const a = dir.agentById.get(f.id);
-          return a && (opensDm(a) || dmHoldsMessages(dmOf.get(a.id) ?? {})) ? [agentRow(a, { move })] : [];
+          return a && (startsDm(org, a) || dmHoldsMessages(dmOf.get(a.id) ?? {})) ? [agentRow(a, { move })] : [];
         }
         if (f.kind === "person") {
           const m = f.id === me.user.id ? undefined : dir.memberById.get(f.id);
@@ -2221,7 +2219,7 @@ function useFaceCount(count: number) {
  * The number on a row: in red what calls on me (a DM's unread messages, mentions of me in a channel), as Discord
  * counts; a channel's other unread messages in the kit's neutral count (`quiet`).
  */
-function UnreadCount({
+export function UnreadCount({
   count,
   mentions = false,
   quiet = false,
@@ -2465,7 +2463,16 @@ function AccountMenu({ personal = false }: { personal?: boolean }) {
       <Suspense fallback={null}>
         {mounted.profile && <ProfileDialog focus={profile ? "name" : null} onClose={() => setProfile(false)} />}
         {mounted.photo && <ChangeAvatarDialog open={photo} onClose={() => setPhoto(false)} />}
-        {mounted.phone && <OpenOnPhoneDialog open={phone} onClose={() => setPhone(false)} />}
+        {mounted.phone && (
+          <OpenOnPhoneDialog
+            open={phone}
+            onClose={() => setPhone(false)}
+            onAddPassword={() => {
+              setPhone(false);
+              setAccount("password");
+            }}
+          />
+        )}
         {mounted.email && <EmailDialog open={account === "email"} onClose={() => setAccount(null)} />}
         {mounted.password && <AddPasswordDialog open={account === "password"} onClose={() => setAccount(null)} />}
         {mounted.delete && <DeleteAccountDialog open={account === "delete"} onClose={() => setAccount(null)} />}
@@ -2534,7 +2541,7 @@ function MenuWorkspaces() {
   const addAccount = (
     <MenuItem
       icon="plus"
-      description={t("shell.addAccountHint")}
+      description={t("shell.addAccountHint", { host: window.location.host })}
       onSelect={() => void navigate({ to: "/login", search: { add: true } })}
     >
       {t("shell.addAccount")}
@@ -2781,7 +2788,7 @@ function WorkspaceMenuOptions({ onDone }: { onDone: () => void }) {
   const addAccount = (
     <MenuOverlayItem
       icon="plus"
-      description={t("shell.addAccountHint")}
+      description={t("shell.addAccountHint", { host: window.location.host })}
       onSelect={() => {
         onDone();
         void navigate({ to: "/login", search: { add: true } });

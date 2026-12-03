@@ -42,10 +42,12 @@ describe("Requests in the inbox (ADR 0218)", () => {
     seedState({ notifications: [asked("ap-merge", ADA_ID), asked("ap-deploy", ATLAS_ID)], proposals: [] });
   /** A request's row in the inbox's list. */
   const row = (approvalId: string) => document.querySelector(`.ib-row[data-n="n-${approvalId}"]`) as HTMLElement;
-  /** The request open beside the list: the conversation's own card. */
-  const card = () => document.querySelector(".ib-read .rq") as HTMLElement;
+  /** The request open beside the list: the inbox's own read of it (ADR 0273). */
+  const card = () => document.querySelector(".ib-read .rqp") as HTMLElement;
+  /** Which request is open: its Approve button says so. */
+  const openId = () => card()?.querySelector("[data-approve]")?.getAttribute("data-approve") ?? null;
   const refuse = async (open: HTMLElement) => {
-    await click(within(open).getByRole("button", { name: "Agora não" }));
+    await click(within(open).getByRole("button", { name: "Recusar" }));
     await click(within(open).getByRole("button", { name: "Falta teste" }));
     await click(within(open).getByRole("button", { name: /Recusar e avisar/ }));
     await settle(4);
@@ -69,20 +71,20 @@ describe("Requests in the inbox (ADR 0218)", () => {
     expect(list.contains(row("ap-merge"))).toBe(true);
     expect(list.contains(row("ap-deploy"))).toBe(true);
     expect(row("ap-merge").textContent).toContain("Ada");
-    // How long is left to decide, where anything else says when it came.
-    expect(row("ap-merge").querySelector(".ib-row__end")?.textContent).toMatch(/^\d+ h$/);
+    // When it came, never how long is left to decide (ADR 0273).
+    expect(row("ap-merge").querySelector(".ib-row__end")?.textContent).toBe("agora");
     // The deploy is high risk: the button asks for a hold.
     await click(row("ap-deploy"));
     await settle(2);
     expect(row("ap-deploy").getAttribute("aria-current")).toBe("true");
-    expect(card().getAttribute("data-ask-id")).toBe("ap-deploy");
+    expect(openId()).toBe("ap-deploy");
     expect(within(card()).getByRole("button", { name: "Aprovar deploy: segure para confirmar" })).toBeTruthy();
 
     await click(row("ap-merge"));
     await settle(2);
     expect(row("ap-merge").getAttribute("aria-current")).toBe("true");
     expect(row("ap-deploy").getAttribute("aria-current")).toBeNull();
-    expect(card().getAttribute("data-ask-id")).toBe("ap-merge");
+    expect(openId()).toBe("ap-merge");
     expect(within(card()).getByRole("button", { name: "Aprovar merge" })).toBeTruthy();
     // Beside the list, never over it.
     expect(screen().queryByRole("dialog")).toBeNull();
@@ -99,7 +101,7 @@ describe("Requests in the inbox (ADR 0218)", () => {
   test("refusing asks why, optional, and says the agent learns from it", async () => {
     await go("approvals?open=ap-merge", waiting());
     const open = card();
-    await click(within(open).getByRole("button", { name: "Agora não" }));
+    await click(within(open).getByRole("button", { name: "Recusar" }));
     await settle(2);
     const why = within(open).getByLabelText("Por que não?");
     expect(why.getAttribute("placeholder")).toBe("Opcional");
@@ -123,7 +125,7 @@ describe("Requests in the inbox (ADR 0218)", () => {
       expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/notifications`);
       expect(router.state.location.search).toMatchObject({ approval: id });
       expect(row(id).getAttribute("aria-current")).toBe("true");
-      expect(card().getAttribute("data-ask-id")).toBe(id);
+      expect(openId()).toBe(id);
       await refuse(card());
       expect(state.calls.find((c) => c.method === "approvals.refuse")?.args).toEqual([ORG_ID, id, "Falta teste"]);
       cleanup();
@@ -147,11 +149,11 @@ describe("Requests in the inbox (ADR 0218)", () => {
     ];
     await go("notifications", state);
     const open = card();
-    expect(open.querySelector(".rq__well b")?.textContent).toBe("Ver stack trace do evento");
+    expect(open.querySelector(".ib-read__title")?.textContent).toBe("Ver stack trace do evento");
     expect(open.textContent).not.toContain("custom:");
     expect(open.textContent).not.toContain("get_event_stacktrace");
-    await click(within(open).getByRole("button", { name: "Ver detalhes" }));
-    const details = open.querySelector(".rq__details") as HTMLElement;
+    await click(within(open).getByRole("button", { name: "Detalhes do pedido" }));
+    const details = open.querySelector(".rqp__details") as HTMLElement;
     expect(details.querySelector(".ap-exact__via")?.textContent).toContain("Só lê");
     expect(details.querySelector(".ap-exact__via")?.textContent).not.toContain("custom:");
     const values = [...details.querySelectorAll(".ap-exact__rows > div")].map((d) => [
@@ -167,9 +169,9 @@ describe("Requests in the inbox (ADR 0218)", () => {
     for (const a of state.approvals) a.canDecide = false;
     await go("approvals?open=ap-merge", state);
     const open = card();
-    expect(open.getAttribute("data-ask-id")).toBe("ap-merge");
-    expect(open.querySelector(".rq__state--other")?.textContent).toBe("esperando João");
-    expect(within(open).queryByRole("button", { name: "Agora não" })).toBeNull();
+    expect(row("ap-merge").getAttribute("aria-current")).toBe("true");
+    expect(open.querySelector(".rqp__note")?.textContent).toBe("Esperando João");
+    expect(within(open).queryByRole("button", { name: "Recusar" })).toBeNull();
     expect(open.querySelector("[data-approve]")).toBeNull();
   });
 });
@@ -251,6 +253,7 @@ describe("Memória e propostas (fase 5)", () => {
     reviewed: true,
     decidedByAgent: { agentId: ADA_ID, name: "Ada" },
     review: "Uma correção que se repetiu.",
+    reviewLocale: "pt-BR",
     undoable: true,
     decidedAt: new Date().toISOString(),
     ...patch,

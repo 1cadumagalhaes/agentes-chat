@@ -99,6 +99,10 @@
     "search": "搜索",
     "withCount": "{{label}}，{{count}}"
   },
+  "dock": {
+    "goTo": "前往",
+    "goToWaiting": "{{label}}，{{waiting}}"
+  },
   "home": {
     "greeting": {
       "morning": "早上好，{{name}}",
@@ -120,7 +124,6 @@
     "cancelAheadText": "它不会在预定时间运行。若要稍后执行，请在智能体请求时再次批准。",
     "asksIn": "请求你审批 · #{{channel}}",
     "asksYou": "请求你审批",
-    "expiresIn_other": "{{count}} 分钟后过期",
     "refuse": "拒绝",
     "approve": "批准",
     "hold": "长按以批准",
@@ -139,6 +142,13 @@
       "why": "原因",
       "service": "服务",
       "nextTime": "下次"
+    },
+    "fromMailbox": "来自 {{from}}",
+    "details": {
+      "does": "{{name}} 将要做什么",
+      "exact": "仅此一次，使用这些值。确切调用：`{{call}}`",
+      "from": "来源",
+      "asked": "请求时间"
     },
     "whyPlaceholderF": "为什么？可选，但 {{name}} 会从中学习",
     "whyPlaceholderM": "为什么？可选，但 {{name}} 会从中学习",
@@ -1113,14 +1123,21 @@
     "teamServerFoot": "你不会退出任何工作区:团队的服务器会加入你的列表,使用你在那里的账号。",
     "workspacesHoldHint": "长按以切换工作区",
     "workspacesSheetFoot": "你在所有工作区都保持登录。每个工作区的通知都会发到这里。",
-    "addWorkspaceTeamShort": "加入团队的服务器",
+    "addWorkspaceTeamShort": "登录服务器",
     "addWorkspaceTeamSubShort": "地址或电脑上的二维码",
     "addWorkspaceFoot": "你不会退出任何工作区。",
-    "addAccount": "登录其他账号",
-    "addAccountSub": "在 {{host}} 上，无需退出当前账号",
+    "addAccount": "添加另一个账户",
+    "addAccountSub": "另一个人在 {{host}} 上的登录，与你的并存",
     "accountNoWorkspace": "还没有工作区",
-    "teamServerLeadShort": "你的团队在浏览器中打开的地址。",
-    "teamServerQuestion": "你团队的地址是什么？",
+    "teamServerLeadShort": "与你在浏览器中打开的相同。",
+    "teamServerQuestion": "服务器的地址是什么？",
+    "computerSignIn": {
+      "title": "在电脑上登录",
+      "stepOpen": "在电脑上打开 {{server}}。",
+      "stepCode": "在登录页选择“{{ask}}”并输入这个登录码。",
+      "stepLink": "把这个链接发给自己，在电脑上打开。",
+      "share": "分享链接"
+    },
     "account": {
       "title": "账号",
       "save": "确定",
@@ -1129,8 +1146,6 @@
       "fromCamera": "拍照",
       "removePhoto": "移除照片",
       "noCamera": "无法访问相机",
-      "photoSaved": "照片已保存",
-      "photoRemoved": "照片已移除",
       "photoFailed": "无法上传照片",
       "photoTooBig": "照片太大了，请换一张。",
       "name": "名称",
@@ -1630,7 +1645,6 @@
       "forgotten": "已忘记"
     },
     "thinks": "使用的模型",
-    "asksApproval": "请求你审批",
     "uses": {
       "title": "他可以使用的内容",
       "title_female": "她可以使用的内容",
@@ -1910,7 +1924,6 @@
       "shareNote": "共享手机绝不会共享 {{host}}。",
       "showHow": "告诉我怎么做",
       "name": "名称",
-      "renamed": "已重命名为 {{name}}",
       "stop": "停止 {{name}}",
       "stopTitle": "在 {{device}} 上停止 {{name}}？",
       "stopText": "上面正在运行的内容会立即停止。之后可以再次请求。",
@@ -2755,6 +2768,28 @@
       "title": "标题",
       "titlePlaceholder": "小组件的简短名称",
       "titleSaved": "标题已保存"
+    },
+    "example": {
+      "stats1": "访客",
+      "stats2": "浏览",
+      "stats3": "会话",
+      "rank1": "直接",
+      "rank2": "搜索",
+      "rank3": "社交",
+      "rank4": "邮件",
+      "rank5": "广告",
+      "status1": "网站",
+      "status2": "登录",
+      "status3": "支付",
+      "statusSlow": "已慢 10 分钟",
+      "funnel1": "访问",
+      "funnel2": "注册",
+      "funnel3": "试用",
+      "funnel4": "付费",
+      "share1": "团队",
+      "share2": "个人",
+      "share3": "企业",
+      "share4": "免费"
     },
     "formatAuto": "{{name}} 会选最合适的",
     "newWidget": {

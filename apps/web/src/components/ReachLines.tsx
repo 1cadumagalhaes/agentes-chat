@@ -4,6 +4,7 @@ import {
   type ForeignMailbox,
   type Message,
   useAddChannelMember,
+  useAgentCallChannel,
   useChannelName,
   useWidenAudience,
 } from "@agenteschat/client";
@@ -195,6 +196,34 @@ export function WorksForNote({ agent, owner }: { agent: Agent; owner: { userId: 
       >
         {t("audience.messageOwner", { owner: name })}
       </Button>
+    </div>
+  );
+}
+
+/**
+ * In place of the composer, in a DM with an agent my roles don't write to (`audience.no_dm`, ADR 0085 addendum of
+ * 2026-12-02): why, and the channel to call it in. The history above stays readable.
+ */
+export function NoDmNote({ agent }: { agent: Agent }) {
+  const { t } = useTranslation();
+  const { org } = useOrg();
+  const navigate = useNavigate();
+  const channel = useAgentCallChannel(org.id, agent.id);
+  return (
+    <div className="agent-owner-note" role="note">
+      <span>{t("audience.notice.noDm", agentGrammar(agent.name))}</span>
+      {channel && (
+        <Button
+          size="sm"
+          variant="primary"
+          icon="channel"
+          onClick={() =>
+            void navigate({ to: "/org/$orgId/c/$channelId", params: { orgId: org.id, channelId: channel.id } })
+          }
+        >
+          {t("audience.goToChannel", { channel: channel.name })}
+        </Button>
+      )}
     </div>
   );
 }

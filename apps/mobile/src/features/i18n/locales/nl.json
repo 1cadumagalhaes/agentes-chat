@@ -105,6 +105,10 @@
     "search": "Zoeken",
     "withCount": "{{label}}, {{count}}"
   },
+  "dock": {
+    "goTo": "Ga naar",
+    "goToWaiting": "{{label}}, {{waiting}}"
+  },
   "home": {
     "greeting": {
       "morning": "Goedemorgen, {{name}}",
@@ -126,8 +130,6 @@
     "cancelAheadText": "Ze loopt niet op het geplande tijdstip. Wil je ze later uitvoeren, keur ze dan opnieuw goed als de agent erom vraagt.",
     "asksIn": "vraagt je goedkeuring · #{{channel}}",
     "asksYou": "vraagt je goedkeuring",
-    "expiresIn_one": "verloopt over {{count}} min",
-    "expiresIn_other": "verloopt over {{count}} min",
     "refuse": "Weigeren",
     "approve": "Goedkeuren",
     "hold": "Ingedrukt houden om goed te keuren",
@@ -146,6 +148,13 @@
       "why": "Waarom",
       "service": "Dienst",
       "nextTime": "Volgende keer"
+    },
+    "fromMailbox": "vanaf {{from}}",
+    "details": {
+      "does": "Wat {{name}} gaat doen",
+      "exact": "Alleen deze keer en met deze waarden. De exacte aanroep: `{{call}}`",
+      "from": "Waar het vandaan komt",
+      "asked": "Gevraagd"
     },
     "whyPlaceholderF": "Waarom? Optioneel, maar {{name}} leert ervan",
     "whyPlaceholderM": "Waarom? Optioneel, maar {{name}} leert ervan",
@@ -1197,14 +1206,21 @@
     "teamServerFoot": "Je verlaat geen enkele workspace: de server van je team komt in je lijst, met je account daar.",
     "workspacesHoldHint": "Ingedrukt houden om van werkruimte te wisselen",
     "workspacesSheetFoot": "Je blijft bij allemaal ingelogd. De meldingen van elk komen hier binnen.",
-    "addWorkspaceTeamShort": "Naar de server van je team",
+    "addWorkspaceTeamShort": "Inloggen bij een server",
     "addWorkspaceTeamSubShort": "Adres of QR-code van de computer",
     "addWorkspaceFoot": "Je verlaat geen enkele werkruimte.",
-    "addAccount": "Inloggen bij een ander account",
-    "addAccountSub": "Op {{host}}, zonder dit te verlaten",
+    "addAccount": "Nog een account toevoegen",
+    "addAccountSub": "De login van iemand anders op {{host}}, naast die van jou",
     "accountNoWorkspace": "Nog geen werkruimte",
-    "teamServerLeadShort": "Wat je team in de browser opent.",
-    "teamServerQuestion": "Wat is het adres van je team?",
+    "teamServerLeadShort": "Hetzelfde dat je in de browser opent.",
+    "teamServerQuestion": "Wat is het adres van de server?",
+    "computerSignIn": {
+      "title": "Inloggen op een computer",
+      "stepOpen": "Open op de computer {{server}}.",
+      "stepCode": "Kies {{ask}} op de inlogpagina en typ deze code.",
+      "stepLink": "Stuur jezelf deze link en open hem op de computer.",
+      "share": "Link delen"
+    },
     "account": {
       "title": "Account",
       "save": "OK",
@@ -1213,8 +1229,6 @@
       "fromCamera": "Foto maken",
       "removePhoto": "Foto verwijderen",
       "noCamera": "Geen toegang tot de camera",
-      "photoSaved": "Foto opgeslagen",
-      "photoRemoved": "Foto verwijderd",
       "photoFailed": "De foto kon niet worden geüpload",
       "photoTooBig": "Die foto is te groot. Probeer een andere.",
       "name": "Naam",
@@ -1726,7 +1740,6 @@
       "forgotten": "Vergeten"
     },
     "thinks": "Denkt met",
-    "asksApproval": "Vraagt je goedkeuring",
     "uses": {
       "title": "Wat hij kan gebruiken",
       "title_female": "Wat zij kan gebruiken",
@@ -2016,7 +2029,6 @@
       "shareNote": "Een telefoon delen deelt nooit {{host}}.",
       "showHow": "Laat zien hoe",
       "name": "Naam",
-      "renamed": "Hernoemd naar {{name}}",
       "stop": "{{name}} stoppen",
       "stopTitle": "{{name}} op {{device}} stoppen?",
       "stopText": "Wat erop draait, stopt nu. Je kunt het later opnieuw vragen.",
@@ -2880,6 +2892,28 @@
       "title": "Titel",
       "titlePlaceholder": "Een korte naam voor de widget",
       "titleSaved": "Titel opgeslagen"
+    },
+    "example": {
+      "stats1": "Bezoekers",
+      "stats2": "Weergaven",
+      "stats3": "Sessies",
+      "rank1": "Direct",
+      "rank2": "Zoeken",
+      "rank3": "Social",
+      "rank4": "E-mail",
+      "rank5": "Advertenties",
+      "status1": "Website",
+      "status2": "Inloggen",
+      "status3": "Betalingen",
+      "statusSlow": "al 10 min traag",
+      "funnel1": "Bezocht",
+      "funnel2": "Aangemeld",
+      "funnel3": "Geprobeerd",
+      "funnel4": "Betaald",
+      "share1": "Team",
+      "share2": "Persoonlijk",
+      "share3": "Bedrijf",
+      "share4": "Gratis"
     },
     "formatAuto": "{{name}} kiest de beste",
     "newWidget": {

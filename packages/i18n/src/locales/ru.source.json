@@ -999,13 +999,25 @@
     "value": "Talk to agents"
   },
   "permissions.talk_to_agents.desc": {
-    "value": "Call them by name and message them directly."
+    "value": "Call them by name in channels."
   },
   "permissions.talk_to_agents.short": {
     "value": "talk"
   },
   "permissions.talk_to_agents.say": {
     "value": "talks to the agents"
+  },
+  "permissions.dm_agents.title": {
+    "value": "Talk to agents in DMs"
+  },
+  "permissions.dm_agents.desc": {
+    "value": "Open a direct conversation with an agent. Without this, the person calls agents in channels. Lodi isn't covered by this rule."
+  },
+  "permissions.dm_agents.short": {
+    "value": "talk in DMs"
+  },
+  "permissions.dm_agents.say": {
+    "value": "talks to the agents in DMs"
   },
   "permissions.view_all_agents.title": {
     "value": "See all agents"
@@ -1453,6 +1465,27 @@
   },
   "auth.tooManyTries": {
     "value": "Too many tries. Wait a few minutes and try again."
+  },
+  "auth.code.ask": {
+    "value": "Have a code?"
+  },
+  "auth.code.title": {
+    "value": "Type the code"
+  },
+  "auth.code.lead": {
+    "value": "On a device where you're signed in, open Your account › Open on another device › Computer."
+  },
+  "auth.code.label": {
+    "value": "Sign-in code"
+  },
+  "auth.code.invalid": {
+    "value": "This code expired or was already used. Make a new one on your other device."
+  },
+  "auth.code.tries": {
+    "value": {
+      "one": "Too many tries of a sign-in code. Try again in {{count}} minute.",
+      "other": "Too many tries of a sign-in code. Try again in {{count}} minutes."
+    }
   },
   "auth.passwordTries": {
     "value": {
@@ -3192,6 +3225,15 @@
   "onboarding.import.updates": {
     "value": "Changed in the other app since the last import: the version here makes way for the new one."
   },
+  "onboarding.import.asks.always": {
+    "value": "Asks before every change, as it did there."
+  },
+  "onboarding.import.asks.never": {
+    "value": "Never asks, as it ran with full access there."
+  },
+  "onboarding.import.asks.dropped": {
+    "value": "Ran with full access there. Here it asks as the workspace does: only someone who manages agents can make it never ask."
+  },
   "onboarding.import.trimmed": {
     "value": "Cut to fit: {{fields}}."
   },
@@ -3283,6 +3325,18 @@
     "value": {
       "one": "The routine {{label}}, of {{who}}, gets a new address here: change it in the site or app that called the old one.",
       "other": "The routine {{label}}, of {{who}}, gets a new address here: change it in the site or app that called the old one."
+    }
+  },
+  "onboarding.import.need.computer": {
+    "value": {
+      "one": "{{who}} uses the MCP server {{label}} on its computer. Add it on the agent's computer here, then let the agent use it.",
+      "other": "{{who}} use the MCP server {{label}} on their computers. Add it on the agents' computers here, then let them use it."
+    }
+  },
+  "onboarding.import.need.computerFolder": {
+    "value": {
+      "one": "{{who}} worked in the folder {{label}}. To work there again, give the agent access to it on its computer.",
+      "other": "{{who}} worked in the folder {{label}}. To work there again, give the agents access to it on their computers."
     }
   },
   "onboarding.import.say.intro": {
@@ -3578,6 +3632,9 @@
   },
   "onboarding.import.needDo.webhook": {
     "value": "Open routines"
+  },
+  "onboarding.import.needDo.computer": {
+    "value": "Open computers"
   },
   "onboarding.import.linkSkipped": {
     "value": {
@@ -5035,6 +5092,9 @@
   "contextMenu.saveToWiki": {
     "value": "Save to wiki"
   },
+  "contextMenu.quote": {
+    "value": "Quote"
+  },
   "contextMenu.pin": {
     "value": "Pin message"
   },
@@ -5998,9 +6058,6 @@
   "shell.openOnPhone": {
     "value": "Open on your phone"
   },
-  "shell.openOnPhoneHint": {
-    "value": "Sign in to the app with a QR code"
-  },
   "shell.addPassword": {
     "value": "Add a password"
   },
@@ -6047,13 +6104,13 @@
     "value": "Add workspace"
   },
   "shell.addWorkspaceHint": {
-    "value": "Join one you already have, create one, or use your team's server"
+    "value": "Join another workspace, create one, or sign in to a server by its address"
   },
   "shell.addAccount": {
-    "value": "Add account"
+    "value": "Add another account"
   },
   "shell.addAccountHint": {
-    "value": "Sign in to another account without leaving this one"
+    "value": "Someone else's sign-in on {{host}}, next to yours"
   },
   "shell.yourServer": {
     "value": "Your server"
@@ -6126,6 +6183,12 @@
   },
   "shell.openNav": {
     "value": "Open menu"
+  },
+  "shell.navWaiting": {
+    "value": {
+      "one": "{{count}} waiting for you in the menu",
+      "other": "{{count}} waiting for you in the menu"
+    }
   },
   "shell.closeNav": {
     "value": "Close menu"
@@ -6538,9 +6601,6 @@
   "unreads.emptyText": {
     "value": "New messages and what waits for you show up here."
   },
-  "unreads.markedAll": {
-    "value": "Everything marked as read"
-  },
   "appsDownload.computer": {
     "value": "Computer"
   },
@@ -6604,6 +6664,12 @@
   "openOnPhone.failed": {
     "value": "Couldn't make the code."
   },
+  "openOnPhone.tooMany": {
+    "value": {
+      "one": "Too many sign-in codes in the last hour. You can make a new one in {{count}} minute.",
+      "other": "Too many sign-in codes in the last hour. You can make a new one in {{count}} minutes."
+    }
+  },
   "openOnPhone.localOnly": {
     "value": "This server only opens on the computer it runs on, so your phone can't reach it."
   },
@@ -6612,6 +6678,36 @@
   },
   "openOnPhone.localOnlyHere": {
     "value": "Turn on Reach it from your phone and teammates. Then come back here."
+  },
+  "openOnPhone.title": {
+    "value": "Open on another device"
+  },
+  "openOnPhone.rowHint": {
+    "value": "Sign in on your phone or another computer"
+  },
+  "openOnPhone.tabPhone": {
+    "value": "Phone"
+  },
+  "openOnPhone.tabComputer": {
+    "value": "Computer"
+  },
+  "openOnPhone.localOnlyComputer": {
+    "value": "This server only opens on the computer it runs on, so no other computer can reach it."
+  },
+  "openOnPhone.stepOpen": {
+    "value": "On the other computer, open <b>{{server}}</b>."
+  },
+  "openOnPhone.stepCode": {
+    "value": "Choose {{ask}} and type this code. Or copy the link and open it there."
+  },
+  "openOnPhone.stepLink": {
+    "value": "Copy the link and open it there."
+  },
+  "openOnPhone.privateComputer": {
+    "value": "Whoever has this code or link signs in as you. It works once."
+  },
+  "openOnPhone.passwordNudge": {
+    "value": "To sign in there later with your email, <a>add a password</a>."
   },
   "surface.link.consent": {
     "value": "{{assistant}} by agentes.chat may message you on {{surface}} about your workspaces, and call you only when something is urgent and you allow it. Write stop to turn this off."
@@ -7540,6 +7636,12 @@
   "channel.replyingTo": {
     "value": "Replying to {{name}}"
   },
+  "channel.quoteFull": {
+    "value": "This message already has {{max}} quotes. Send it and continue in the next one."
+  },
+  "channel.selectText": {
+    "value": "Select text"
+  },
   "channel.cancelReply": {
     "value": "Cancel reply"
   },
@@ -8437,6 +8539,54 @@
   "rightHand.computerOneUser": {
     "value": "Your own folder and browser on the workspace's computer. It runs every agent as one user: other agents' commands there can read them, and only who connected it takes control. A Linux server set up with --system keeps each place apart."
   },
+  "rightHand.place.label": {
+    "value": "Where {{name}} works"
+  },
+  "rightHand.place.workspace": {
+    "value": "Workspace's computer"
+  },
+  "rightHand.place.workspaceNote": {
+    "value": "Your own place there. Only you can watch or control it."
+  },
+  "rightHand.place.online": {
+    "value": "Online"
+  },
+  "rightHand.place.offline": {
+    "value": "Offline now"
+  },
+  "rightHand.place.onlyYou": {
+    "value": "only you use it"
+  },
+  "rightHand.place.people": {
+    "value": "shared with people you chose, whose agents can read {{name}}'s folder"
+  },
+  "rightHand.place.everyone": {
+    "value": "open to everyone here, whose agents can read {{name}}'s folder"
+  },
+  "rightHand.place.own": {
+    "value": "Its own folder and browser on {{computer}}, as your user. Agents that use {{computer}} can read them, and only what you ask in your conversation runs there."
+  },
+  "rightHand.place.offlineLine": {
+    "value": "{{computer}} is offline, so {{name}} can't use it until it's back."
+  },
+  "rightHand.place.useWorkspace": {
+    "value": "Use the workspace's computer"
+  },
+  "rightHand.place.gone": {
+    "value": "{{computer}} was removed or changed, so {{name}} stopped using it."
+  },
+  "rightHand.place.role": {
+    "value": "Your role no longer includes your own agents' computers, so {{name}} stopped using {{computer}}."
+  },
+  "rightHand.place.saved": {
+    "value": "{{name}} now works on {{computer}} in your conversation."
+  },
+  "rightHand.place.savedWorkspace": {
+    "value": "{{name}} now works on the workspace's computer."
+  },
+  "rightHand.place.open": {
+    "value": "Open"
+  },
   "rightHand.powers.title": {
     "value": "Workspace powers"
   },
@@ -9273,6 +9423,9 @@
   "noAi.lockedAdmins": {
     "value": "Only an admin can connect an AI."
   },
+  "noAi.lockedRole": {
+    "value": "Who connects {{name}}'s AI: an admin or whoever holds {{role}}."
+  },
   "noAi.lockedOwner": {
     "value": "Only the agent's owner connects a plan for it."
   },
@@ -10060,11 +10213,17 @@
   "approvalsLevel.always.text": {
     "value": "Asks before changing anything, here, on its computer or in an app."
   },
+  "approvalsLevel.always.when": {
+    "value": "Always"
+  },
   "approvalsLevel.risky.title": {
     "value": "Only what is risky"
   },
   "approvalsLevel.risky.text": {
     "value": "Asks before deleting, sending or paying."
+  },
+  "approvalsLevel.risky.when": {
+    "value": "Only when risky"
   },
   "approvalsLevel.never.title": {
     "value": "Never ask"
@@ -10072,8 +10231,20 @@
   "approvalsLevel.never.text": {
     "value": "Never asks, merge, deploy, payments and routines included."
   },
+  "approvalsLevel.never.when": {
+    "value": "Never"
+  },
   "approvalsLevel.change": {
     "value": "Change when it asks"
+  },
+  "approvalsLevel.whenAsks": {
+    "value": "Ask before acting"
+  },
+  "approvalsLevel.likeWorkspace": {
+    "value": "like the workspace"
+  },
+  "approvalsLevel.whenAsksLine": {
+    "value": "Ask before acting: {{level}}"
   },
   "approvalsLevel.now": {
     "value": "{{name}} now: {{level}}."
@@ -10650,6 +10821,66 @@
   },
   "reach.plansTitle": {
     "value": "Use the plans of {{owners}}?"
+  },
+  "talkAsk.locked": {
+    "value": "{{name}} doesn't answer you yet."
+  },
+  "talkAsk.ask": {
+    "value": "Ask to talk"
+  },
+  "talkAsk.sent": {
+    "value": "Asked {{person}}. {{name}} answers here if allowed."
+  },
+  "talkAsk.sentTeam": {
+    "value": "Asked who looks after {{name}}. {{name}} answers here if allowed."
+  },
+  "talkAsk.denied": {
+    "value": "{{name}} won't answer this message."
+  },
+  "talkAsk.composer": {
+    "value": "{{name}} doesn't answer you yet. You can ask to talk after sending."
+  },
+  "talkAsk.requestTitle": {
+    "value": "{{person}} wants to talk to {{name}}"
+  },
+  "talkAsk.requestSub": {
+    "value": "Not in “Who can talk” yet."
+  },
+  "talkAsk.once": {
+    "value": "Answer this once"
+  },
+  "talkAsk.always": {
+    "value": "Always allow"
+  },
+  "talkAsk.notNow": {
+    "value": "Not now"
+  },
+  "talkAsk.onlyYou": {
+    "value": "Only who looks after {{name}} sees this"
+  },
+  "talkAsk.errors.decided": {
+    "value": "Someone already answered this request."
+  },
+  "talkAsk.errors.notDecider": {
+    "value": "Only who looks after this agent can decide this."
+  },
+  "talkAsk.errors.nobody": {
+    "value": "Nobody looks after this agent right now. Ask an admin."
+  },
+  "talkAsk.errors.notAudience": {
+    "value": "Your roles or this channel keep you from calling agents. An admin can change that."
+  },
+  "talkAsk.errors.keptOut": {
+    "value": "Their roles or this channel keep them from calling agents now. An admin can change that."
+  },
+  "talkAsk.errors.talks": {
+    "value": "This agent already answers you."
+  },
+  "talkAsk.errors.notAdded": {
+    "value": "Add them to “Who can talk” first."
+  },
+  "talkAsk.errors.notHere": {
+    "value": "This agent isn't in this conversation. Add it to the channel first."
   },
   "teamChecks.group": {
     "value": "What the agent didn't repeat"
@@ -11958,6 +12189,9 @@
   "secret.account": {
     "value": "Account: {{username}}."
   },
+  "secret.accountShort": {
+    "value": "account {{username}}"
+  },
   "secret.private": {
     "value": "Sent encrypted straight to the computer. It stays out of the chat and away from the agent."
   },
@@ -12050,9 +12284,6 @@
   },
   "agentSecrets.removeLabel": {
     "value": "Remove {{name}}"
-  },
-  "agentSecrets.removed": {
-    "value": "{{name}} removed from the computer."
   },
   "agentSecrets.removeFailed": {
     "value": "Couldn't remove it. Is the computer on?"
@@ -13071,6 +13302,9 @@
   "vault.card.save": {
     "value": "Save to the Vault"
   },
+  "vault.card.saveFor": {
+    "value": "Save to the Vault for {{agent}}"
+  },
   "vault.card.saveText": {
     "value": "Next time your agents use it without asking you."
   },
@@ -13339,7 +13573,7 @@
     "value": "Approve all"
   },
   "approval.all.refuse": {
-    "value": "Not now for all"
+    "value": "Refuse all"
   },
   "approval.all.partial": {
     "value": "You can decide {{mine}} of {{count}}: Approve all covers only those. The rest wait for {{who}}."
@@ -13593,8 +13827,65 @@
   "approval.expired": {
     "value": "Expired"
   },
-  "approval.expiresDetail": {
-    "value": "expires in {{time}}"
+  "approval.change.description": {
+    "value": "New description"
+  },
+  "approval.change.comment": {
+    "value": "Comment"
+  },
+  "approval.change.message": {
+    "value": "Message"
+  },
+  "approval.change.text": {
+    "value": "Text"
+  },
+  "approval.warning.production": {
+    "value": "Goes to production"
+  },
+  "approval.warning.leaves": {
+    "value": "Leaves the company · can't be undone"
+  },
+  "approval.warning.leavesPersonal": {
+    "value": "Goes to someone else · can't be undone"
+  },
+  "approval.warning.noUndo": {
+    "value": "Can't be undone"
+  },
+  "approval.warning.revert": {
+    "value": "Can be undone with a revert"
+  },
+  "approval.warning.unsent": {
+    "value": "Stays in drafts: nothing is sent"
+  },
+  "approval.seeAll": {
+    "value": "See all"
+  },
+  "approval.seeRequest": {
+    "value": "See the whole request"
+  },
+  "approval.seeWholeText": {
+    "value": "See the whole text"
+  },
+  "approval.requestDetails": {
+    "value": "Request details"
+  },
+  "approval.validUntil": {
+    "value": "Valid until {{when}}"
+  },
+  "approval.asksYou": {
+    "value": "<b>{{name}}</b> asks for your approval"
+  },
+  "approval.asksAny": {
+    "value": "<b>{{name}}</b> asks for an approval"
+  },
+  "approval.openIn": {
+    "value": "Open in {{service}}"
+  },
+  "approval.from": {
+    "value": "from {{mailbox}}"
+  },
+  "approval.nextTime": {
+    "value": "Next time"
   },
   "approval.ahead.line": {
     "value": "Approves a future action: it runs by itself {{when}}, without asking again"
@@ -13681,7 +13972,46 @@
     "value": "Approve {{target}}"
   },
   "approval.titles.github.merge_pull_request": {
-    "value": "Merge PR #{{number}} in {{repo}}"
+    "value": "Merge PR #{{number}}"
+  },
+  "approval.titles.github.pull.body": {
+    "value": "Update the description of PR #{{number}}"
+  },
+  "approval.titles.github.pull.title": {
+    "value": "Rename PR #{{number}}"
+  },
+  "approval.titles.github.pull.close": {
+    "value": "Close PR #{{number}}"
+  },
+  "approval.titles.github.pull.reopen": {
+    "value": "Reopen PR #{{number}}"
+  },
+  "approval.titles.github.pull.other": {
+    "value": "Change PR #{{number}}"
+  },
+  "approval.titles.github.issue.body": {
+    "value": "Update the description of issue #{{number}}"
+  },
+  "approval.titles.github.issue.title": {
+    "value": "Rename issue #{{number}}"
+  },
+  "approval.titles.github.issue.close": {
+    "value": "Close issue #{{number}}"
+  },
+  "approval.titles.github.issue.reopen": {
+    "value": "Reopen issue #{{number}}"
+  },
+  "approval.titles.github.issue.other": {
+    "value": "Change issue #{{number}}"
+  },
+  "approval.titles.github.comment": {
+    "value": "Comment on issue #{{number}}"
+  },
+  "approval.titles.github.createIssue": {
+    "value": "Create the issue “{{title}}”"
+  },
+  "approval.titles.github.createPull": {
+    "value": "Open the PR “{{title}}”"
   },
   "approval.titles.github.pull_request_review_write": {
     "value": "Review PR #{{number}} in {{repo}}"
@@ -13710,11 +14040,11 @@
   "home.summary.calm": {
     "value": "Nothing waiting on you right now."
   },
-  "home.summary.new": {
-    "value": "Your workspace is ready. Start here."
+  "home.summary.ready": {
+    "value": "Your workspace is ready."
   },
-  "home.summary.newPersonal": {
-    "value": "Everything's ready. Start here."
+  "home.summary.readyPersonal": {
+    "value": "Everything's ready."
   },
   "home.start.label": {
     "value": "When the app opens"
@@ -13789,7 +14119,7 @@
     "value": "Your agents will tell you here when they need you."
   },
   "home.firstRun": {
-    "value": "Pick up where you left off · {{done}} of {{total}}"
+    "value": "First steps · {{done}} of {{total}}"
   },
   "notifications.title": {
     "value": "Inbox"
@@ -13853,6 +14183,9 @@
       "one": "{{names}} is offline with agents waiting.",
       "other": "{{names}} are offline with agents waiting."
     }
+  },
+  "notifications.teamWatch.ownSignIn": {
+    "value": "{{cli}} on {{computer}}"
   },
   "notifications.teamWatch.act.sign_in": {
     "value": "Sign in again"
@@ -14043,6 +14376,15 @@
   "notifications.wait.resolved": {
     "value": "{{name}} got your answer and is back at work"
   },
+  "notifications.newSignIn.line": {
+    "value": "New sign-in to your account: {{device}}"
+  },
+  "notifications.newSignIn.lineBare": {
+    "value": "Your account signed in on another device"
+  },
+  "notifications.newSignIn.app": {
+    "value": "agentes app"
+  },
   "notifications.what.mention": {
     "value": "<b>{{name}}</b> mentioned you"
   },
@@ -14093,6 +14435,9 @@
   },
   "notifications.what.approval": {
     "value": "<b>{{name}}</b> asked for an approval"
+  },
+  "notifications.what.approvalDoing": {
+    "value": "<b>{{name}}</b> wants to {{doing}}"
   },
   "notifications.what.missionFinished": {
     "value": "<b>{{name}}</b> finished a mission"
@@ -14243,6 +14588,9 @@
   },
   "notifications.what.adminAskChannel": {
     "value": "<b>{{name}}</b> asks you to add <b>{{agent}}</b> to #{{label}}"
+  },
+  "notifications.what.talkRequest": {
+    "value": "<b>{{name}}</b> wants to talk to <b>{{agent}}</b>"
   },
   "notifications.what.adminAskCreate": {
     "value": "<b>{{name}}</b> asks to be able to create agents"
@@ -14604,9 +14952,6 @@
       "other": "{{count}} requests waiting for you"
     }
   },
-  "approvals.urgent": {
-    "value": "the most urgent expires in {{time}}"
-  },
   "approvals.nothing": {
     "value": "Nothing waiting for you right now."
   },
@@ -14660,12 +15005,6 @@
   },
   "approvals.verb.other": {
     "value": "asks for approval"
-  },
-  "approvals.left": {
-    "value": "{{time}} to decide"
-  },
-  "approvals.leftUrgent": {
-    "value": "expires in {{time}}"
   },
   "approvals.trait.production": {
     "value": "Production"
@@ -14953,7 +15292,7 @@
     "value": "Undo"
   },
   "approvals.review.deadline": {
-    "value": "Time left"
+    "value": "Valid until"
   },
   "approvals.review.decides": {
     "value": "Who decides"
@@ -16624,6 +16963,30 @@
   "agentPage.memory.details": {
     "value": "Technical details"
   },
+  "agentPage.memory.notebook.title": {
+    "value": "Notebook"
+  },
+  "agentPage.memory.notebook.hint": {
+    "value": "What {{name}} writes down to pick up where it left off. Every conversation of {{name}} reads this page."
+  },
+  "agentPage.memory.notebook.fromYourDm": {
+    "value": "From your DM, only you see it"
+  },
+  "agentPage.memory.notebook.empty": {
+    "value": "Nothing written yet."
+  },
+  "agentPage.memory.notebook.byAgent": {
+    "value": "Written by {{name}} · {{date}}"
+  },
+  "agentPage.memory.notebook.byPerson": {
+    "value": "Edited by {{name}} · {{date}}"
+  },
+  "agentPage.memory.notebook.fromOutside": {
+    "value": "Written after reading outside content"
+  },
+  "agentPage.memory.notebook.saved": {
+    "value": "Notebook saved."
+  },
   "agentPage.memory.learning.title": {
     "value": "How it learns"
   },
@@ -16978,6 +17341,72 @@
   "agentPage.computer.foldersHint": {
     "value": "Allowing another folder happens on the computer itself, by whoever connected it."
   },
+  "agentPage.computer.ownMcp.title": {
+    "value": "Use your MCP servers"
+  },
+  "agentPage.computer.ownMcp.hint": {
+    "value": "Claude Code also loads the MCP servers you added on {{machine}} with user scope (`claude mcp add --scope user`) and your user settings there, and what they allow runs without asking in the chat. Anyone who can talk to {{name}} can use them."
+  },
+  "agentPage.computer.ownMcp.hintPick": {
+    "value": "Claude Code on {{machine}} loads the servers turned on here, from those added there with user scope (`claude mcp add --scope user`). Each of their tools asks in the chat as the agent's approvals say, and Always approve keeps one tool. Anyone who can talk to {{name}} can use them."
+  },
+  "agentPage.computer.ownMcp.blocked.brain": {
+    "value": "Works only when the agent uses Claude Code."
+  },
+  "agentPage.computer.ownMcp.blocked.system": {
+    "value": "Each agent works as its own user on {{machine}}, so it can't read yours."
+  },
+  "agentPage.computer.ownMcp.blocked.sign_in": {
+    "value": "With a saved account, update the agentes.chat program on {{machine}} first."
+  },
+  "agentPage.computer.ownMcp.blocked.runner": {
+    "value": "Update the agentes.chat program on {{machine}} to use it."
+  },
+  "agentPage.computer.ownMcp.empty": {
+    "value": "No MCP servers on {{machine}} yet. Add one there with `claude mcp add --scope user`."
+  },
+  "agentPage.computer.ownMcp.onlyPairer": {
+    "value": "Only the owner of {{machine}} turns a server or a key on. You can turn them off."
+  },
+  "agentPage.computer.ownMcp.plan": {
+    "value": "Thinks with {{label}}, {{owner}}'s plan: what these servers read goes to that account."
+  },
+  "agentPage.computer.ownMcp.planOwnerless": {
+    "value": "Thinks with {{label}}: what these servers read goes to that account."
+  },
+  "agentPage.computer.ownMcp.kind.stdio": {
+    "value": "Program on the computer"
+  },
+  "agentPage.computer.ownMcp.kind.http": {
+    "value": "Address on the network"
+  },
+  "agentPage.computer.ownMcp.kind.sse": {
+    "value": "Address on the network"
+  },
+  "agentPage.computer.ownMcp.needs": {
+    "value": "Waits for {{names}}"
+  },
+  "agentPage.computer.ownMcp.optional": {
+    "value": "Optional (has a default): {{names}}"
+  },
+  "agentPage.computer.ownMcp.keys.title": {
+    "value": "Vault keys"
+  },
+  "agentPage.computer.ownMcp.keys.hint": {
+    "value": "Only this MCP server gets them, in its own environment: never Claude Code, a file or a command. Where agents don't work as their own users, a determined command of the agent can still read another process's environment, so give keys there only to agents you trust."
+  },
+  "agentPage.computer.ownMcp.keys.add": {
+    "value": "Add a key"
+  },
+  "agentPage.computer.ownMcp.keys.remove": {
+    "value": "Remove {{name}}"
+  },
+  "agentPage.computer.ownMcp.keys.vaultOff": {
+    "value": "To give it a Vault key, turn on See the Vault in the agent's tools."
+  },
+  "agentPage.computer.ownMcp.keys.none": {
+    "value": "No Vault key is shared with {{name}} yet."
+  },
   "agentPage.settings.sections": {
     "value": "Settings sections"
   },
@@ -17160,9 +17589,6 @@
   },
   "teamMemory.remove": {
     "value": "Remove"
-  },
-  "teamMemory.removed": {
-    "value": "Removed from team memory"
   },
   "teamMemory.make": {
     "value": "Make it the team's"
@@ -17422,6 +17848,27 @@
   },
   "proposals.leftOut": {
     "value": "Left out"
+  },
+  "proposals.reviewLine.noReview": {
+    "value": "Not applied: no AI account here could review it. Add one with an API key in Settings › AI and usage, or make the change yourself."
+  },
+  "proposals.reviewLine.noAnswer": {
+    "value": "The review gave no answer about it."
+  },
+  "proposals.reviewLine.leftOut": {
+    "value": "The review saw no reason to apply it now."
+  },
+  "proposals.reviewLine.ruleRefused": {
+    "value": "The rule it would add was refused by the content checks."
+  },
+  "proposals.reviewLine.noRule": {
+    "value": "The lesson didn't make a rule that fits the current instructions."
+  },
+  "proposals.reviewLine.nobodyMay": {
+    "value": "Nobody in the workspace may make this change."
+  },
+  "proposals.reviewLine.notApplied": {
+    "value": "It couldn't be applied as proposed."
   },
   "proposals.undoneBy": {
     "value": "Undone by {{name}}"
@@ -21985,6 +22432,9 @@
   "routines.webhook.hidden": {
     "value": "Only who can change the routine sees its address."
   },
+  "routines.webhook.nobody": {
+    "value": "Runs started by a call work without the creator's mail, Vault and memory."
+  },
   "routines.webhook.methods": {
     "value": "Accepted methods"
   },
@@ -25577,9 +26027,6 @@
   "threads.view.rename": {
     "value": "Rename"
   },
-  "threads.view.renamed": {
-    "value": "Thread renamed: {{title}}"
-  },
   "threads.view.titleLabel": {
     "value": "Thread title"
   },
@@ -26368,12 +26815,6 @@
   },
   "calendar.delete": {
     "value": "Delete"
-  },
-  "calendar.deleted": {
-    "value": "Event deleted."
-  },
-  "calendar.moved": {
-    "value": "Event moved."
   },
   "calendar.saved": {
     "value": "Event saved."
@@ -28055,9 +28496,6 @@
   "aiAccounts.page.nameLabel": {
     "value": "Name"
   },
-  "aiAccounts.page.renamed": {
-    "value": "Now called {{label}}."
-  },
   "aiAccounts.page.disconnectTitle": {
     "value": "Disconnect {{label}}?"
   },
@@ -28072,6 +28510,12 @@
   },
   "aiAccounts.page.disconnectNone": {
     "value": "{{computer}} signs out and deletes what it kept of it."
+  },
+  "aiAccounts.page.disconnectMoves": {
+    "value": {
+      "one": "{{agents}} moves to {{next}}. {{computer}} signs out and deletes what it kept.",
+      "other": "{{agents}} move to {{next}}. {{computer}} signs out and deletes what it kept."
+    }
   },
   "aiAccounts.page.disconnected": {
     "value": "{{label}} disconnected."
@@ -28410,6 +28854,9 @@
   "audience.notice.noTalk": {
     "value": "Your roles don't include “Talk to agents”. An admin can add it to one of them."
   },
+  "audience.notice.noDm": {
+    "value": "Your roles don't include direct conversations with agents. Call {{name}} in a channel, where the team follows along."
+  },
   "audience.notice.planOwnerOnly": {
     "value": "{{name}} thinks with a plan that answers only its owner. Whoever looks after {{name}} can turn on “Answers other people” on its page."
   },
@@ -28418,6 +28865,9 @@
   },
   "audience.messageOwner": {
     "value": "Message {{owner}}"
+  },
+  "audience.goToChannel": {
+    "value": "Go to #{{channel}}"
   },
   "editors.section": {
     "value": "Who can edit"
@@ -28478,6 +28928,36 @@
   },
   "composer.pcInsert": {
     "value": "run this on your PC: "
+  },
+  "composer.add.button": {
+    "value": "Add"
+  },
+  "composer.add.tipAttach": {
+    "value": "attach"
+  },
+  "composer.add.tipEmoji": {
+    "value": "emoji"
+  },
+  "composer.add.tipAgent": {
+    "value": "agent"
+  },
+  "composer.add.tipCommand": {
+    "value": "command"
+  },
+  "composer.add.attachText": {
+    "value": "From your computer, or drag it here"
+  },
+  "composer.add.emojiText": {
+    "value": "Or type : and the name"
+  },
+  "composer.add.mention": {
+    "value": "Call an agent"
+  },
+  "composer.add.mentionText": {
+    "value": "Or type @ and the name"
+  },
+  "composer.add.commandsText": {
+    "value": "Or type / at the start"
   },
   "composer.format.toolbar": {
     "value": "Formatting"
@@ -29172,6 +29652,54 @@
   "palette.empty": {
     "value": "Nothing for “{{q}}”."
   },
+  "recents.title": {
+    "value": "Pick up where you left off"
+  },
+  "recents.palette": {
+    "value": "Where you were"
+  },
+  "recents.where.channel": {
+    "value": "Channel"
+  },
+  "recents.where.dm": {
+    "value": "Direct message"
+  },
+  "recents.where.thread": {
+    "value": "Thread in #{{channel}}"
+  },
+  "recents.where.threadDm": {
+    "value": "Thread with {{name}}"
+  },
+  "recents.where.task": {
+    "value": "Task"
+  },
+  "recents.where.file": {
+    "value": "File conversation"
+  },
+  "recents.where.code": {
+    "value": "Code"
+  },
+  "recents.wrote": {
+    "value": "You wrote {{when}}"
+  },
+  "recents.read": {
+    "value": "You read it {{when}}"
+  },
+  "recents.unread": {
+    "value": "New messages"
+  },
+  "recents.wereAt.channel": {
+    "value": "You were in {{name}}"
+  },
+  "recents.wereAt.dm": {
+    "value": "You were talking with {{name}}"
+  },
+  "recents.wereAt.titled": {
+    "value": "You were in “{{name}}”"
+  },
+  "recents.open": {
+    "value": "Open"
+  },
   "codeSessions.beta.title": {
     "value": "Coding mode is in beta"
   },
@@ -29669,12 +30197,6 @@
   "photo.remove": {
     "value": "Remove photo"
   },
-  "photo.saved": {
-    "value": "Photo updated."
-  },
-  "photo.removed": {
-    "value": "Photo removed."
-  },
   "photo.notImage": {
     "value": "Choose an image (JPG, PNG or WebP)."
   },
@@ -29713,9 +30235,6 @@
   },
   "portrait.photoUpload": {
     "value": "Upload photo"
-  },
-  "portrait.saved": {
-    "value": "Avatar updated."
   },
   "portrait.failed": {
     "value": "The avatar couldn't be saved. Try again."
@@ -30151,12 +30670,6 @@
   },
   "orgLogo.remove": {
     "value": "Remove logo"
-  },
-  "orgLogo.saved": {
-    "value": "Logo updated."
-  },
-  "orgLogo.removed": {
-    "value": "Logo removed."
   },
   "orgAccent.label": {
     "value": "Accent color"
@@ -32369,6 +32882,9 @@
   "access.customText": {
     "value": "Granted tool by tool. Pick a level to simplify it."
   },
+  "access.lockedShell": {
+    "value": "Off: it thinks on its computer but acts only through agentes.chat tools, with no shell or files."
+  },
   "access.noTools": {
     "value": "No tools yet."
   },
@@ -34025,6 +34541,9 @@
   "githubApp.ownerHint": {
     "value": "This server's owner can create its GitHub app here in Connectors."
   },
+  "githubApp.polled": {
+    "value": "GitHub can't send its events to this server, so agents check GitHub every minute instead, on the repositories they worked on. Mentions of the app on other repositories aren't heard."
+  },
   "githubApp.viaApp": {
     "value": "Through the agentes.chat app on {{accounts}}"
   },
@@ -34057,6 +34576,9 @@
   },
   "githubApp.server.without": {
     "value": "GitHub creates the app under your account with everything filled in, then comes back here. To keep it under an organization, transfer it on GitHub afterwards."
+  },
+  "githubApp.server.permissions": {
+    "value": "The app asks for broad repository permissions, but each call gets a token for only what its tool needs."
   },
   "githubApp.server.create": {
     "value": "Create the app on GitHub"
@@ -34380,9 +34902,6 @@
   "connectors.howShort.addressPassword": {
     "value": "Address and password"
   },
-  "connectors.howShort.composio": {
-    "value": "Through Composio"
-  },
   "connectors.title": {
     "value": "Connectors"
   },
@@ -34557,6 +35076,9 @@
   "connectors.connectedFilter": {
     "value": "Connected"
   },
+  "connectors.setUpFilter": {
+    "value": "To set up"
+  },
   "connectors.suggested": {
     "value": "Suggested for {{org}}"
   },
@@ -34587,12 +35109,6 @@
   "connectors.detail.can": {
     "value": "What agents will be able to do"
   },
-  "connectors.detail.afterText": {
-    "value": "No agent uses it until you choose."
-  },
-  "connectors.detail.allText": {
-    "value": "Once connected, every agent can use it. You can adjust that later."
-  },
   "connectors.detail.addAccount": {
     "value": "Add another account"
   },
@@ -34619,9 +35135,6 @@
   },
   "connectors.how.addressPassword": {
     "value": "Needs the database address and a password"
-  },
-  "connectors.how.composio": {
-    "value": "Through Composio: you sign in on its page"
   },
   "connectors.can.github.1": {
     "value": "Read code, issues and pull requests"
@@ -35316,9 +35829,6 @@
   "connectors.renameHelp": {
     "value": "This is how people and agents tell this account apart."
   },
-  "connectors.renamed": {
-    "value": "Now called {{name}}."
-  },
   "connectors.outcome.reconnected": {
     "value": "{{name}} reconnected."
   },
@@ -35345,9 +35855,6 @@
   },
   "connectors.connectedToast": {
     "value": "{{name}} connected."
-  },
-  "connectors.composio.via": {
-    "value": "Through Composio"
   },
   "connectors.composio.needsReconnect": {
     "value": "Needs reconnecting"
@@ -37926,6 +38433,9 @@
   "toolNames.label.update_artifact": {
     "value": "Change file in Drive"
   },
+  "toolNames.label.move_files": {
+    "value": "Move files in Drive"
+  },
   "toolNames.label.read_artifact": {
     "value": "Read file in Drive"
   },
@@ -38743,7 +39253,7 @@
     "value": "Nothing is available to agents until step 3."
   },
   "connectFlow.allCanUse": {
-    "value": "Once connected, every agent can use it. You can adjust that later."
+    "value": "Every agent will be able to use it."
   },
   "connectFlow.replace": {
     "value": "Replaces the current sign-in. Who uses it stays the same."
@@ -40479,6 +40989,9 @@
   "errors.said.privateNetwork": {
     "value": "This address is on a private network. Use a public address, or on a self-hosted server allow it with `OUTBOUND_ALLOW_CIDRS`."
   },
+  "errors.said.httpNotListed": {
+    "value": "Use an https:// address. A self-hosted server reaches http:// only on private hosts its operator lists in `OUTBOUND_ALLOW_HOSTS` or `OUTBOUND_ALLOW_CIDRS`."
+  },
   "errors.said.tooLong": {
     "value": "That's too long. Shorten it and try again."
   },
@@ -40496,6 +41009,9 @@
   },
   "errors.said.offHere": {
     "value": "This is turned off here."
+  },
+  "errors.said.storageDown": {
+    "value": "The file storage didn't answer. Try again in a moment."
   },
   "errors.said.notInConversation": {
     "value": "They aren't in this conversation."
@@ -41334,6 +41850,12 @@
   "errors.machine.notOwner": {
     "value": "Only whoever connected this computer turns its tools on. Ask them."
   },
+  "errors.machine.ownMcpUnknown": {
+    "value": "That MCP server is no longer on the computer. Reload the page to see the ones it has now."
+  },
+  "errors.machine.ownMcpVaultKey": {
+    "value": "That Vault key isn't shared with this agent anymore. Share it in Settings, Vault, then pick it again."
+  },
   "errors.machine.askSelf": {
     "value": "It's your computer: turn it on with the button."
   },
@@ -41354,6 +41876,9 @@
   },
   "errors.machine.windowsOneGemini": {
     "value": "On Windows, a computer uses one Gemini account at a time. Remove the other Gemini account from this computer to sign in with this one."
+  },
+  "errors.machine.signedInAsGone": {
+    "value": "{{email}} isn't signed in on that computer anymore. Sign in again."
   },
   "errors.machine.brainUnavailable": {
     "value": "This AI isn't set up on {{computer}} yet. Set it up there, or choose another one."
@@ -41482,7 +42007,7 @@
     "value": "The right hand is part of the workspace and stays out of channels. An @mention reaches it in any of them."
   },
   "errors.rightHand.computer": {
-    "value": "The right hand always uses the workspace's own computer, so another can't be chosen for it. Create an agent to work on this one."
+    "value": "Each person picks where their own right hand works, under Computer on its page."
   },
   "errors.rightHand.updateApp": {
     "value": "This app is too old to apply this card. Update it, or make the change in Settings."
@@ -42035,9 +42560,6 @@
   },
   "machines.renameTitle": {
     "value": "Rename computer"
-  },
-  "machines.renamed": {
-    "value": "It's now called {{name}}."
   },
   "machines.remove": {
     "value": "Remove"
@@ -42620,9 +43142,6 @@
   "devices.renameTitle": {
     "value": "Rename the device"
   },
-  "devices.renamed": {
-    "value": "Renamed to {{name}}."
-  },
   "devices.name": {
     "value": "Name"
   },
@@ -42980,6 +43499,9 @@
   "devices.detail.offlineDropped": {
     "value": "connection dropped at {{time}}"
   },
+  "devices.detail.offlineElsewhere": {
+    "value": "connected to another workspace"
+  },
   "devices.line.ready": {
     "value": "Agents can use it now."
   },
@@ -42999,10 +43521,10 @@
     "value": "Tasks at once here: {{max}}. Update its app to change that from here."
   },
   "devices.line.tasksNoMemory": {
-    "value": "No room for another task right now: {{gb, number}} GB of memory free. The next one starts when one ends."
+    "value": "No room for another task right now: {{gb, number}} GB of memory free. Another can start once a running task ends or is canceled."
   },
   "devices.line.tasksNoCpu": {
-    "value": "No room for another task right now: the processor is nearly full. The next one starts when it calms down."
+    "value": "The processor is busy right now, so tasks may run slower."
   },
   "devices.line.tasksPushing": {
     "value": "Pushing harder: {{gb, number}} GB of memory free. Your own apps may slow down."
@@ -43028,11 +43550,17 @@
   "devices.line.offlineDropped": {
     "value": "The connection dropped at {{time}}. It reconnects by itself."
   },
+  "devices.line.offlineElsewhere": {
+    "value": "Connected to another workspace. Agents wait for it to come back."
+  },
   "devices.technical.title": {
     "value": "Technical details"
   },
   "devices.technical.doctor": {
     "value": "To see why, run this on it:"
+  },
+  "devices.bringBack": {
+    "value": "To bring it back, run this on it and confirm the code:"
   },
   "devices.reason.locked": {
     "value": "The phone is locked"
@@ -44437,6 +44965,9 @@
   },
   "connect.warning": {
     "value": "Only confirm if you just opened this on your computer."
+  },
+  "connect.movesAway": {
+    "value": "This computer is connected to another workspace. Connecting it here takes it from there."
   },
   "connect.asked": {
     "value": "Asked {{when}}"
@@ -49756,6 +50287,24 @@
   "builtinTools.remember.description": {
     "value": "Saves what it learned: a correction, a preference, a fact."
   },
+  "builtinTools.notebook_read.label": {
+    "value": "Read notebook"
+  },
+  "builtinTools.notebook_read.description": {
+    "value": "Reads its notebook as it is now."
+  },
+  "builtinTools.product_help.label": {
+    "value": "Read the help pages"
+  },
+  "builtinTools.product_help.description": {
+    "value": "Looks up how agentes.chat works in its help pages, to answer questions about the app."
+  },
+  "builtinTools.notebook_write.label": {
+    "value": "Write notebook"
+  },
+  "builtinTools.notebook_write.description": {
+    "value": "Keeps its notebook current: what it is working on and what comes next."
+  },
   "builtinTools.save_how_to.label": {
     "value": "Save how-to"
   },
@@ -49809,6 +50358,12 @@
   },
   "builtinTools.update_artifact.description": {
     "value": "Saves a new version of a file."
+  },
+  "builtinTools.move_files.label": {
+    "value": "Move files"
+  },
+  "builtinTools.move_files.description": {
+    "value": "Puts Drive files in a folder, without posting them."
   },
   "builtinTools.read_spreadsheet.label": {
     "value": "Read spreadsheet"
@@ -50639,9 +51194,6 @@
   "browser.card.group": {
     "value": "{{name}}'s request for help in the browser"
   },
-  "browser.card.left": {
-    "value": "{{time}} left"
-  },
   "browser.card.where": {
     "value": "In {{name}}'s browser"
   },
@@ -51077,6 +51629,9 @@
   "browser.inCard.noField": {
     "value": "No field is selected on the page, so that wasn't typed. Select the field and type again."
   },
+  "browser.inCard.nothingSelected": {
+    "value": "Nothing is selected on the page. Select the text, then copy it."
+  },
   "browser.inCard.goLabel": {
     "value": "Site address"
   },
@@ -51109,6 +51664,18 @@
   },
   "browser.inCard.addNote": {
     "value": "Leave a note"
+  },
+  "browser.inCard.typeHint": {
+    "value": "Codes and passwords go right into the page's field."
+  },
+  "browser.inCard.noteSecret": {
+    "value": "This looks like a code or a password. A note doesn't go into the field: type it right there."
+  },
+  "browser.inCard.typeInPage": {
+    "value": "Type it in the page"
+  },
+  "browser.inCard.sendAnyway": {
+    "value": "Send anyway"
   },
   "browser.now.ready": {
     "value": "Ready on {{computer}}"
@@ -51720,7 +52287,7 @@
     "value": "{{share}} used"
   },
   "referrals.open": {
-    "value": "Refer and earn"
+    "value": "Affiliates"
   },
   "referrals.failed": {
     "value": "Couldn't open it now. Try again in a moment."
@@ -52492,10 +53059,10 @@
     "value": "Offline since {{time}}"
   },
   "agentComputer.ask.banner": {
-    "value": "{{name}} needs you: “{{ask}}” · {{time}}"
+    "value": "{{name}} needs you: “{{ask}}”"
   },
   "agentComputer.ask.bannerOther": {
-    "value": "{{name}} asked {{person}}: “{{ask}}” · {{time}}"
+    "value": "{{name}} asked {{person}}: “{{ask}}”"
   },
   "agentComputer.state.opening": {
     "value": "Opening {{name}}'s computer…"
@@ -53190,6 +53757,24 @@
   "widgets.kinds.text": {
     "value": "Summary"
   },
+  "widgets.kinds.stats": {
+    "value": "Side by side"
+  },
+  "widgets.kinds.rank": {
+    "value": "Ranking"
+  },
+  "widgets.kinds.days": {
+    "value": "Days"
+  },
+  "widgets.kinds.status": {
+    "value": "Health"
+  },
+  "widgets.kinds.funnel": {
+    "value": "Funnel"
+  },
+  "widgets.kinds.share": {
+    "value": "Parts of a whole"
+  },
   "widgets.schedules.half": {
     "value": "Every 30 min"
   },
@@ -53257,13 +53842,13 @@
     "value": "Large"
   },
   "widgets.sizeHints.s": {
-    "value": "One square"
+    "value": "One column"
   },
   "widgets.sizeHints.m": {
     "value": "Two columns"
   },
   "widgets.sizeHints.l": {
-    "value": "Two columns, two rows"
+    "value": "Two columns, bigger charts"
   },
   "widgets.status.building": {
     "value": "{{name}} is building the widget and the routine that will update it…"
@@ -53276,6 +53861,21 @@
   },
   "widgets.foot": {
     "value": "{{name}} · {{when}} · {{schedule}}"
+  },
+  "widgets.doing.building": {
+    "value": "building…"
+  },
+  "widgets.doing.updating": {
+    "value": "updating…"
+  },
+  "widgets.kindWords.went": {
+    "value": "{{pct}} went on"
+  },
+  "widgets.kindWords.fewer": {
+    "value": "fewer"
+  },
+  "widgets.kindWords.more": {
+    "value": "more"
   },
   "widgets.failure.resolve": {
     "value": "Resolve"
@@ -54197,6 +54797,24 @@
   },
   "dashboards.newWidget.formatHints.text": {
     "value": "A few sentences that sum it up"
+  },
+  "dashboards.newWidget.formatHints.stats": {
+    "value": "A few numbers of one subject, side by side"
+  },
+  "dashboards.newWidget.formatHints.rank": {
+    "value": "A ranking with bars lying down"
+  },
+  "dashboards.newWidget.formatHints.days": {
+    "value": "A square per day, over weeks"
+  },
+  "dashboards.newWidget.formatHints.status": {
+    "value": "How each service stands, with its last checks"
+  },
+  "dashboards.newWidget.formatHints.funnel": {
+    "value": "Steps that lose people on the way"
+  },
+  "dashboards.newWidget.formatHints.share": {
+    "value": "The parts of a whole"
   },
   "dashboards.pinTop": {
     "value": "Pin to the top"
@@ -56154,9 +56772,6 @@
   },
   "live.slides.rail.delete": {
     "value": "Delete slide"
-  },
-  "live.slides.rail.deleted": {
-    "value": "Slide deleted"
   },
   "live.slides.stage.role": {
     "value": "slide"

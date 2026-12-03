@@ -12,7 +12,7 @@ import { liveProjectFilter, NO_PROJECT } from "@agenteschat/client/lib/issue-pro
 import { assigneeNames } from "@agenteschat/client/lib/issues";
 import { Fragment, memo, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RefreshControl, ScrollView, type ScrollViewInstance, StyleSheet, View } from "react-native";
+import { ScrollView, type ScrollViewInstance, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut, LayoutAnimationConfig, LinearTransition } from "react-native-reanimated";
 import { useOrg } from "@/providers/org";
 import {
@@ -22,6 +22,7 @@ import {
   Icon,
   LIST_PREVIEW,
   ListRow,
+  RefreshControl,
   Refreshing,
   SCREEN_X,
   SearchField,
@@ -277,6 +278,7 @@ const TaskRow = memo(function TaskRow({
     <ListRow
       divider={divider}
       leading={<Icon name={done ? "checkc" : "circle"} size={CHECK} color={done ? c.ok : c.faint} />}
+      leadingSize={CHECK}
       title={title}
       titleLines={2}
       sub={

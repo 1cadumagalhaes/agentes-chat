@@ -42,7 +42,6 @@ import {
   waitingCount,
   waitingInThreads,
   waitingItems,
-  waitingMinutes,
   waitingStack,
   waitingVerbKey,
 } from "../../src/features/chats/waiting";
@@ -386,8 +385,13 @@ describe("the home's Recentes", () => {
       { id: "a-B", canTalk: true },
     ];
     const dms = [dm("d0", "A", 1, 5), dm("d1", "B", 0, 9), person("p1", "Ana", 1)];
-    const member: OrgSummary = { id: "o1", name: "Acme", role: "member", permissions: ["read", "talk_to_agents"] };
-    const manager: OrgSummary = { ...member, permissions: ["read", "talk_to_agents", "manage_agents"] };
+    const member: OrgSummary = {
+      id: "o1",
+      name: "Acme",
+      role: "member",
+      permissions: ["read", "talk_to_agents", "dm_agents"],
+    };
+    const manager: OrgSummary = { ...member, permissions: ["read", "talk_to_agents", "dm_agents", "manage_agents"] };
     const hiddenOf = { member: hiddenAgentIds(member, forMember), manager: hiddenAgentIds(manager, forManager) };
     expect([...hiddenOf.member]).toEqual(["a-A"]);
     expect([...hiddenOf.manager]).toEqual([]);
@@ -511,10 +515,6 @@ describe("the Esperando você strip", () => {
       "mobile.chats.wait.verb.question",
     ]);
     expect(waitingChipKey("question")).toBe("mobile.chats.wait.chip.question");
-  });
-
-  test("'expira em' only for a request, in minutes", () => {
-    expect(items.map((i) => waitingMinutes(i, now))).toEqual([46, null, null]);
   });
 
   test("the copies behind show only while more waits; 'e mais N' and the next agents' faces", () => {

@@ -236,7 +236,7 @@ describe("what agents did under each reply: the person's own setting, off by def
   test("Você has the row and its page, and a secret request's card shows without its text", () => {
     const me = readFileSync(join(import.meta.dir, "../../src/features/me/MeScreen.tsx"), "utf8");
     expect(me).toContain('onPress={() => open("/me/activity")}');
-    const route = readFileSync(join(import.meta.dir, "../../app/(app)/(main)/me/activity.tsx"), "utf8");
+    const route = readFileSync(join(import.meta.dir, "../../app/(app)/(main,sheet)/me/activity.tsx"), "utf8");
     expect(route).toContain("<ActivityPage />");
     expect(source("logic.ts")).toMatch(/hidesBody = [^;]*secretRequestOf\(m\.meta\)/);
   });
@@ -316,8 +316,14 @@ describe("a shared approval card with actions approved ahead", () => {
     const start = cards.indexOf("function ApprovalGroupItem(");
     const group = cards.slice(start, cards.indexOf("\nfunction ", start + 1));
     expect(group).toContain("<ApprovalAheadLine approval={a} />");
-    expect(group).toContain('t("approval.ahead.scheduled"');
-    expect(group).toContain("cancelAhead.cancel(a.id)");
+    // Decided, it says how it ended as the card of one request does: when it runs, and Cancel while it can be.
+    expect(group).toContain("const answer = useApprovalAnswer(a);");
+    const answer = cards.slice(
+      cards.indexOf("function useApprovalAnswer("),
+      cards.indexOf("function ApprovalGroupAsk("),
+    );
+    expect(answer).toContain('t("approval.ahead.scheduled"');
+    expect(answer).toContain("cancelAhead.cancel(a.id)");
   });
 });
 
@@ -394,7 +400,7 @@ describe("an approval card's layout", () => {
     return cards.slice(start, cards.indexOf("\nfunction ", start + 1));
   };
 
-  test("the buttons sit in one row (a grouped request's at its row's end), Aprovar, Aprovar sempre and its ⓘ on a grouped request, Recusar, and only buttons there: what it covers opens from the ⓘ, under them", () => {
+  test("the buttons sit in one row under the words, Approve, Always approve and its ⓘ on a grouped request, Decline, and only buttons there: what it covers opens from the ⓘ, under them", () => {
     const rows: [string, string[]][] = [
       ["ApprovalAsk", ['variant="primary"', 't("mobile.approval.refuse")', "</View>"]],
       [
@@ -420,25 +426,20 @@ describe("an approval card's layout", () => {
     const ask = fn("ApprovalAsk");
     expect(ask.slice(...at(ask, ["foot={", "</AskFoot>"]))).not.toContain("ApproveAlways");
     expect(cards).toContain('itemActs: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 }');
-    // A grouped request: its words and its buttons on one line while the words fit theirs, the buttons under the
-    // words otherwise (the action line), its words whole and their code drawn as code.
+    // A grouped request: its words across the card's width, then its buttons under them, never beside (beside, its
+    // words were squeezed to a letter or two a line); its words whole and their code drawn as code.
     const item = fn("ApprovalGroupItem");
-    // A replaced request returns its one quiet line first; the line with buttons is the main return.
+    // A decided request returns its folded lines first; the block with buttons is the main return.
     const live = item.slice(item.indexOf("<ApproveAlwaysInfo"));
     expect(
-      ascending(
-        at(live, [
-          "<View style={[ACT_LINE.row, styles.itemWrap]}>",
-          "<View style={ACT_LINE.text}>",
-          "<View style={styles.itemActs}>",
-        ]),
-      ),
+      ascending(at(live, ["<Pressable", "styles.itemWords", "</Pressable>", "<View style={styles.itemActs}>"])),
     ).toBe(true);
     expect(item.slice(0, item.indexOf("<View style={styles.itemActs}>"))).not.toContain("numberOfLines");
-    expect(item).toContain("<Spans inline={parseInline(detail)} />");
     expect(item).toContain("<Spans inline={parseInline(own.why)} />");
-    // A run's head too.
-    expect(fn("ApprovalGroupAsk")).toContain("<View style={[ACT_LINE.row, styles.itemWrap]}>");
+    // A run's head too: its words and "See each one" over its buttons.
+    const run = fn("ApprovalGroupAsk");
+    expect(ascending(at(run, ["{head(run)}", 't("approval.run.show")', "{parts?.acts}"]))).toBe(true);
+    expect(cards).not.toContain("ACT_LINE");
     expect(cards).not.toContain("flexBasis: 160");
   });
 
@@ -475,7 +476,7 @@ describe("the secret card on the phone", () => {
     expect(card).toContain('t("secret.seeNewer")');
   });
 
-  test('the name line reads whole (never cut mid-sentence), its mark on the title\'s line, "Ver …" under the words, the deadline at the foot', () => {
+  test('the name line reads whole (never cut mid-sentence), its mark on the title\'s line, "Ver …" under the words, no deadline', () => {
     const asks = source("asks.tsx");
     const line = asks.slice(asks.indexOf("const line = well ? ("), asks.indexOf("const opened ="));
     // The title and the detail wrap whole ("Ver …" is one word on one line).
@@ -496,11 +497,9 @@ describe("the secret card on the phone", () => {
     expect(line).toContain("<Spans inline={parseInline(well.detail)} />");
     expect(asks).toContain("<Spans inline={parseInline(lead)} />");
     expect(asks).toContain("lineMark: { flexShrink: 0, width: 20, height: 20,");
-    // The fuse and the time left under the decision, never on the card's top line.
-    expect(asks).toContain('{waitsFor === "you" && expiry ? <View style={styles.expiryRow}>{expiry}</View> : null}');
-    // From the card's edge, as the buttons above it: never floating at the other end on a line of its own.
-    expect(asks).toContain('expiryRow: { flexDirection: "row", marginTop: 10 },');
-    expect(asks).toContain('{waitsFor && waitsFor !== "you" && !ended ? (');
+    // Nothing counts down on a request (ADR 0273): no fuse and no time left anywhere on the card.
+    for (const gone of ["expiry", "ExpiryLine", "<Fuse"]) expect([gone, asks.includes(gone)]).toEqual([gone, false]);
+    expect(asks).toContain('const waits = waitsFor && waitsFor !== "you" && !ended ? waitsFor : null;');
   });
 });
 
@@ -550,7 +549,7 @@ describe("an agent's offer card is done for everyone once it's done", () => {
     expect(routeAgent(link, "a-other")).toBeUndefined();
     expect(routeAgent(link, undefined)).toBeUndefined();
     // The route hands the screen only what `routeAgent` keeps.
-    const route = readFileSync(join(import.meta.dir, "../../app/(app)/(main)/settings/skills/new.tsx"), "utf8");
+    const route = readFileSync(join(import.meta.dir, "../../app/(app)/(main,sheet)/settings/skills/new.tsx"), "utf8");
     expect(route).toContain("forAgentId={routeAgent(file ?? url, agent)}");
     // A .zip sent in the conversation: read on the server from Drive, the agent kept the same way.
     openedFromCard({ url: "f-kit", agentId: "a-dev" });

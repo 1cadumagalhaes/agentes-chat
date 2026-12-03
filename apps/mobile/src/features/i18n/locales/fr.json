@@ -111,6 +111,10 @@
     "search": "Recherche",
     "withCount": "{{label}}, {{count}}"
   },
+  "dock": {
+    "goTo": "Aller à",
+    "goToWaiting": "{{label}}, {{waiting}}"
+  },
   "home": {
     "greeting": {
       "morning": "Bonjour, {{name}}",
@@ -132,9 +136,6 @@
     "cancelAheadText": "Elle ne s’exécute pas à l’heure prévue. Pour la faire plus tard, approuvez-la à nouveau quand l’agent le demande.",
     "asksIn": "demande votre approbation · #{{channel}}",
     "asksYou": "demande votre approbation",
-    "expiresIn_one": "expire dans {{count}} min",
-    "expiresIn_many": "expire dans {{count}} min",
-    "expiresIn_other": "expire dans {{count}} min",
     "refuse": "Refuser",
     "approve": "Approuver",
     "hold": "Maintenir pour approuver",
@@ -153,6 +154,13 @@
       "why": "Pourquoi",
       "service": "Service",
       "nextTime": "La prochaine fois"
+    },
+    "fromMailbox": "depuis {{from}}",
+    "details": {
+      "does": "Ce que {{name}} va faire",
+      "exact": "Seulement cette fois et avec ces valeurs. L'appel exact : `{{call}}`",
+      "from": "D'où ça vient",
+      "asked": "Demandée"
     },
     "whyPlaceholderF": "Pourquoi ? Facultatif, mais {{name}} en tire des leçons",
     "whyPlaceholderM": "Pourquoi ? Facultatif, mais {{name}} en tire des leçons",
@@ -1278,14 +1286,21 @@
     "teamServerFoot": "Vous ne quittez aucun workspace : le serveur de votre équipe rejoint votre liste, avec votre compte là-bas.",
     "workspacesHoldHint": "Maintenez pour changer d'espace de travail",
     "workspacesSheetFoot": "Vous restez connecté à tous. Les notifications de chacun vous arrivent ici.",
-    "addWorkspaceTeamShort": "Rejoindre le serveur de l'équipe",
+    "addWorkspaceTeamShort": "Se connecter à un serveur",
     "addWorkspaceTeamSubShort": "Adresse ou QR code de l'ordinateur",
     "addWorkspaceFoot": "Vous ne quittez aucun espace de travail.",
-    "addAccount": "Se connecter à un autre compte",
-    "addAccountSub": "Sur {{host}}, sans quitter celui-ci",
+    "addAccount": "Ajouter un autre compte",
+    "addAccountSub": "La connexion d'une autre personne sur {{host}}, à côté de la vôtre",
     "accountNoWorkspace": "Pas encore d'espace de travail",
-    "teamServerLeadShort": "Ce que votre équipe ouvre dans le navigateur.",
-    "teamServerQuestion": "Quelle est l'adresse de votre équipe ?",
+    "teamServerLeadShort": "La même que vous ouvrez dans le navigateur.",
+    "teamServerQuestion": "Quelle est l'adresse du serveur ?",
+    "computerSignIn": {
+      "title": "Se connecter sur un ordinateur",
+      "stepOpen": "Sur l'ordinateur, ouvrez {{server}}.",
+      "stepCode": "Choisissez {{ask}} sur la page de connexion et saisissez ce code.",
+      "stepLink": "Envoyez-vous ce lien et ouvrez-le sur l'ordinateur.",
+      "share": "Partager le lien"
+    },
     "account": {
       "title": "Compte",
       "save": "OK",
@@ -1294,8 +1309,6 @@
       "fromCamera": "Prendre une photo",
       "removePhoto": "Supprimer la photo",
       "noCamera": "Pas d'accès à l'appareil photo",
-      "photoSaved": "Photo enregistrée",
-      "photoRemoved": "Photo supprimée",
       "photoFailed": "Impossible d'envoyer la photo",
       "photoTooBig": "Cette photo est trop lourde. Essayez-en une autre.",
       "name": "Nom",
@@ -1818,7 +1831,6 @@
       "forgotten": "Oublié"
     },
     "thinks": "Réfléchit avec",
-    "asksApproval": "Demande votre approbation",
     "uses": {
       "title": "Ce qu'il peut utiliser",
       "title_female": "Ce qu'elle peut utiliser",
@@ -2118,7 +2130,6 @@
       "shareNote": "Partager un téléphone ne partage jamais {{host}}.",
       "showHow": "Montrez-moi comment",
       "name": "Nom",
-      "renamed": "Il s'appelle maintenant {{name}}",
       "stop": "Arrêter {{name}}",
       "stopTitle": "Arrêter {{name}} sur {{device}} ?",
       "stopText": "Ce qui s’y exécute s’arrête maintenant. Vous pourrez redemander plus tard.",
@@ -2993,6 +3004,28 @@
       "title": "Titre",
       "titlePlaceholder": "Un nom court pour le widget",
       "titleSaved": "Titre enregistré"
+    },
+    "example": {
+      "stats1": "Visiteurs",
+      "stats2": "Vues",
+      "stats3": "Sessions",
+      "rank1": "Direct",
+      "rank2": "Recherche",
+      "rank3": "Réseaux",
+      "rank4": "E-mail",
+      "rank5": "Publicités",
+      "status1": "Site",
+      "status2": "Connexion",
+      "status3": "Paiements",
+      "statusSlow": "lent depuis 10 min",
+      "funnel1": "Visité",
+      "funnel2": "Inscrits",
+      "funnel3": "Essayé",
+      "funnel4": "Payé",
+      "share1": "Équipe",
+      "share2": "Personnel",
+      "share3": "Entreprise",
+      "share4": "Gratuit"
     },
     "formatAuto": "{{name}} choisit le meilleur",
     "newWidget": {

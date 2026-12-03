@@ -999,9 +999,11 @@ export const clientRefused = (error: unknown) => error === "invalid_client" || e
 /**
  * The fetch for a token endpoint an authorization server's metadata named (MCP OAuth), where a built-in connector's
  * fixed one goes straight: checked and pinned at every exchange and refresh, and a redirect is never followed, so
- * the form (the code, the refresh token, the client's secret) only goes to a public address.
+ * the form (the code, the refresh token, the client's secret) only goes to a public address, or to one on the
+ * operator's lists (`localMcp`, as the MCP server it signs in to).
  */
-const namedTokenFetch = (deps: ConnectorDeps) => deps.http ?? outboundFetch({ resolveHost: deps.resolveHost });
+const namedTokenFetch = (deps: ConnectorDeps) =>
+  deps.http ?? outboundFetch({ resolveHost: deps.resolveHost, localMcp: true });
 
 /** `ownApp`: the connector, when the client is this server's own OAuth app for it (`oauthApps`). */
 async function tokenRequest(

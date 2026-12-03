@@ -14,6 +14,17 @@ export function workRingSize(side: number): { gap: number; width: number } {
 }
 
 /**
+ * How far the ring drawn for a face of `side` px reaches from the face's centre: its outline is the tile grown by the
+ * gap and half the width (corners 30% of its side, as the tile's), and the farthest point is a corner's outer edge.
+ */
+export function workRingReach(side: number): number {
+  const { gap, width } = workRingSize(side);
+  const ring = side + (gap + width / 2) * 2;
+  const corner = ring * 0.3;
+  return (ring / 2 - corner) * Math.SQRT2 + corner + width / 2;
+}
+
+/**
  * The ring's colours, all the agent's own body tones: the track, and the light from the end of its trail to its head.
  * On a dark ground the light runs to the lightest tone; on a light one to the deepest, so the head always stands out
  * from the ground it moves on.

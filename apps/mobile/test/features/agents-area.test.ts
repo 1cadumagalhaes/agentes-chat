@@ -275,8 +275,13 @@ describe("the agents' pages on the phone's standards", () => {
     expect(imp).not.toContain("<Toggle");
     const create = src("agents/NewAgentScreen.tsx");
     expect(create).toMatch(/label=\{t\("approval\.refuse"\)\}\s+danger/);
-    // Back and Continue pinned under the step's scroll in the app's bottom bar, as a settings page's one action.
-    expect(create).toContain("<BottomBar bottom={insets.bottom}>");
+    // Back and Continue pinned under the step's scroll in the app's bottom bar, as a settings page's one action. The
+    // keyboard's padding raises it by the keyboard's whole height (measured where the view sits, under Android's opaque
+    // bar): Android's snackbar keeps over it there too.
+    expect(create).toContain(
+      '<KeyboardAvoidingView behavior="padding" automaticOffset={Platform.OS === "android"} style={styles.fill}>',
+    );
+    expect(create).toContain("<BottomBar bottom={insets.bottom} ridesKeyboard>");
     expect(src("agents/LookPicker.tsx")).not.toContain("export function LookPicker(");
     // The fields are only ever rows of a grouped list: no loose bordered look-alike left behind.
     for (const field of ["agents/RoleInput.tsx", "agents/HandleInput.tsx"])

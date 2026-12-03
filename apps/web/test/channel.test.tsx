@@ -230,8 +230,11 @@ describe("Canal", () => {
     });
     await open(state);
     const card = screen().getByRole("group", { name: "Pedido de aprovação" });
-    expect(card.textContent).toContain("Role: seller · Month: 2026-10 · Revenue goal: 97.000");
-    // The raw call stays under "Ver detalhes" only.
+    // Its values in words are a step away, under "Ver detalhes" (ADR 0273); the raw call never shows as `key=value`.
+    expect(card.textContent).not.toContain("2026-10");
+    await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Ver detalhes" })));
+    await settle(2);
+    expect(card.textContent).toContain("2026-10");
     expect(card.textContent).not.toContain("role=seller");
     const approve = within(card)
       .getAllByRole("button")
@@ -241,7 +244,6 @@ describe("Canal", () => {
     await settle(4);
     const done = screen().getByRole("group", { name: "Aprovação concluída" });
     expect(done.textContent).toContain("Aprovado por você");
-    expect(done.textContent).toContain("Month: 2026-10");
   });
 
   test("several requests of one kind on one card: one run, 'Aprovar todos' for exactly those listed, a new one joining live", async () => {
@@ -270,13 +272,23 @@ describe("Canal", () => {
     expect(card.querySelectorAll(".rq__item")).toHaveLength(0);
     expect([...(card.querySelector(".rq__foot")?.querySelectorAll("button") ?? [])].map((b) => b.textContent)).toEqual([
       "Aprovar todos",
-      "Agora não para todos",
+      "Recusar todos",
       // Under the decision, on its own line.
       "Mudar quando perguntar",
     ]);
     await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Ver cada um" })));
-    expect(card.querySelectorAll(".rq__item")).toHaveLength(3);
-    expect(card.textContent).toContain("Month: 2026-12");
+    const items = () => [...card.querySelectorAll(".rq__item")] as HTMLElement[];
+    expect(items()).toHaveLength(3);
+    // Each says where it acts in words (here its service, beside its mark), never the values it runs with
+    // ("Month: 2026-12"): its own details show them.
+    expect(items().map((li) => li.querySelector(".rq__wt small")?.textContent)).toEqual(["panel", "panel", "panel"]);
+    expect(card.textContent).not.toContain("Month");
+    const details = async (li: HTMLElement | undefined) => {
+      if (!li) throw new Error("no request");
+      await act(async () => fireEvent.click(within(li).getByRole("button", { name: "Ver detalhes" })));
+      return li.querySelector(".ap-exact__rows")?.textContent ?? "";
+    };
+    expect(await details(items()[1])).toContain("2026-12");
     // A fourth joins the open card over realtime, not a card of its own.
     const fourth = { ...goal("ap-g4", "2027-02", 0), canDecide: false };
     state.approvals.push(fourth);
@@ -288,9 +300,9 @@ describe("Canal", () => {
       }),
     );
     await settle();
-    expect(card.querySelectorAll(".rq__item")).toHaveLength(4);
+    expect(items()).toHaveLength(4);
     expect(card.querySelector(".rq__well b")?.textContent).toMatch(/^4 pedidos de Ada para /);
-    expect(card.textContent).toContain("Month: 2027-02");
+    expect(await details(items()[3])).toContain("2027-02");
     // Ana may decide three of the four (only an admin decides the new one): it says so.
     expect(card.textContent).toContain("Você pode decidir 3 de 4");
     await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Aprovar todos" })));
@@ -337,10 +349,10 @@ describe("Canal", () => {
     }
     const labels = (el: Element | null) =>
       [...(el?.querySelectorAll(":scope > button") ?? [])].map((b) => b.textContent);
-    expect(labels(run.querySelector(".rq__item-acts"))).toEqual(["Aprovar todos", "Agora não para todos"]);
-    expect(labels(single.querySelector(".rq__item-acts")).at(-1)).toBe("Agora não");
+    expect(labels(run.querySelector(".rq__item-acts"))).toEqual(["Aprovar todos", "Recusar todos"]);
+    expect(labels(single.querySelector(".rq__item-acts")).at(-1)).toBe("Recusar");
     // The card's own footer decides all three.
-    expect(labels(card.querySelector(".rq__foot"))).toEqual(["Aprovar tudo", "Agora não para todos"]);
+    expect(labels(card.querySelector(".rq__foot"))).toEqual(["Aprovar tudo", "Recusar todos"]);
     await act(async () => fireEvent.click(within(run).getByRole("button", { name: "Aprovar todos" })));
     await settle(4);
     expect(state.calls.find((c) => c.method === "approvals.decideMany")?.args).toEqual([
@@ -382,7 +394,7 @@ describe("Canal", () => {
     expect([...foot.querySelectorAll(":scope > button")].map((b) => b.textContent)).toEqual([
       "Aprovar todos",
       "Aprovar sempre",
-      "Agora não para todos",
+      "Recusar todos",
     ]);
     // Only buttons, and the quiet link under them: what it covers is the button's tip and description.
     expect([...foot.children].every((el) => el.matches("button, .rq__end, .rq__under"))).toBe(true);
@@ -435,9 +447,16 @@ describe("Canal", () => {
     expect(state.calls.some((c) => c.method === "approvals.list" && JSON.stringify(c.args).includes("msg-card"))).toBe(
       true,
     );
-    const text = document.body.textContent ?? "";
-    expect(text).toContain("Month: 2026-11");
-    expect(text).toContain("Month: 2026-12");
+    // Both its requests, each by where it acts (its service) and, in its own details, by its values.
+    const items = [...document.querySelectorAll(".rq__item")] as HTMLElement[];
+    expect(items).toHaveLength(2);
+    const values = async (li: HTMLElement | undefined) => {
+      if (!li) throw new Error("no request");
+      await act(async () => fireEvent.click(within(li).getByRole("button", { name: "Ver detalhes" })));
+      return li.querySelector(".ap-exact__rows")?.textContent ?? "";
+    };
+    expect(await values(items[0])).toContain("2026-11");
+    expect(await values(items[1])).toContain("2026-12");
   });
 
   test("a request in the conversation: approve calls the API, the card stays and says who approved; events update it", async () => {
@@ -446,11 +465,11 @@ describe("Canal", () => {
     // It lives on the agent message with meta.approvalId: the agent asking, the action in one line.
     const card = screen().getByRole("group", { name: "Pedido de aprovação" });
     expect(card.closest("article")?.textContent).toContain("Ada");
-    expect(card.textContent).toContain("Preciso do seu ok para seguir:");
-    expect(card.textContent).toContain("Fazer um merge");
+    // What it does is the card's head (ADR 0273).
+    expect(card.querySelector(".rq__heading b")?.textContent).toBe("Fazer um merge");
     // Its text isn't repeated above it ("Pedido de aprovação: …").
     expect(card.closest("article")?.querySelector(".ac-msg__text")).toBeNull();
-    expect(within(card).getByRole("button", { name: "Agora não" })).toBeTruthy();
+    expect(within(card).getByRole("button", { name: "Recusar" })).toBeTruthy();
     await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Aprovar merge" })));
     await settle(4);
     expect(state.calls.find((c) => c.method === "approvals.approve")?.args).toEqual([ORG_ID, "ap-merge", undefined]);
@@ -458,8 +477,7 @@ describe("Canal", () => {
     const done = screen().getByRole("group", { name: "Aprovação concluída" });
     expect(done.classList.contains("rq")).toBe(true);
     expect(done.classList.contains("rq--ended")).toBe(true);
-    expect(done.querySelector(".rq__lead")?.textContent).toBe("Preciso de um ok para seguir:");
-    expect(done.querySelector(".rq__wt b")?.textContent).toBe("Fazer um merge");
+    expect(done.querySelector(".rq__heading b")?.textContent).toBe("Fazer um merge");
     const answer = done.querySelector(".rq__foot.rq__answer") as HTMLElement;
     expect(answer.querySelector(".rq__answer-text")?.textContent).toBe("Aprovado por você");
     expect(answer.querySelector(".rq__answer-time")?.textContent).toBe("agora");
@@ -570,7 +588,7 @@ describe("Canal", () => {
     await open(state);
     await settle(2);
     const line = screen().getByRole("group", { name: "Pedido recusado" });
-    expect(line.querySelector(".rq__wt b")?.textContent).toBe("Fazer um merge");
+    expect(line.querySelector(".rq__heading b")?.textContent).toBe("Fazer um merge");
     expect(line.querySelector(".rq__answer-text")?.textContent).toBe("Recusado por você");
     expect(line.querySelector(".rq-done__mark[data-done]")).toBeNull();
     expect(line.textContent).not.toContain("Falta a revisão.");
@@ -591,7 +609,7 @@ describe("Canal", () => {
     await open(state);
     await settle(2);
     const line = screen().getByRole("group", { name: "Pedido cancelado" });
-    expect(line.querySelector(".rq__wt b")?.textContent).toBe("Fazer um merge");
+    expect(line.querySelector(".rq__heading b")?.textContent).toBe("Fazer um merge");
     expect(line.querySelector(".rq__answer-text")?.textContent).toBe("Cancelado");
     expect(line.querySelector(".rq-done__mark[data-done]")).toBeNull();
   });

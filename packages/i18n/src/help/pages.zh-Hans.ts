@@ -432,7 +432,7 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "tool-levels",
         heading: "已连接应用的每个工具",
         blocks: [
-          "通过地址连接的应用，每个工具都有自己的级别，在 **设置\u00a0›\u00a0连接器** 中该连接的工具里选择。在智能体页面，**工具和权限** 会显示它可以使用哪些应用和工具。",
+          "通过地址连接的应用，每个工具都有自己的级别，在 **设置\u00a0›\u00a0连接器和 MCP** 中该连接的工具里选择。在智能体页面，**工具和权限** 会显示它可以使用哪些应用和工具。",
           {
             list: [
               "**只查看**：只读取，不做任何修改。从不询问。",
@@ -477,7 +477,7 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
             ],
           },
           "某人自己邮箱里的操作只等那个人本人。给智能体的新权限要等管理智能体的人。",
-          "你的得力助手 Lodi 也可以替你批准其他智能体提议的新智能体，以及对某个智能体的模型、预算和频道的更改，但仅限你自己提出的请求。谁替你审批、Lodi 批准什么，都在 **设置\u00a0›\u00a0你\u00a0›\u00a0审批** 中选择。",
+          "你的得力助手 Lodi 也可以替你批准其他智能体提议的新智能体，以及对某个智能体的模型、预算和频道的更改，但仅限你自己提出的请求。谁替你审批、Lodi 批准什么，都在 **设置\u00a0›\u00a0你的账号\u00a0›\u00a0审批** 中选择。",
         ],
       },
       {
@@ -793,7 +793,7 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "owner",
         heading: "你的账号",
         blocks: [
-          "打开服务器的地址并注册：第一个账号就是所有者。之后注册会关闭，其他人通过邀请加入，邀请在 **设置\u00a0›\u00a0成员和邀请** 里发出。",
+          "打开服务器的地址并注册：第一个账号就是所有者。之后注册会关闭，其他人通过邀请加入，邀请在 **设置\u00a0›\u00a0成员\u00a0›\u00a0邀请** 里发出。",
           "在 Tailscale 上，你邀请的人也需要加入你的 tailnet。先在 https://console.tailscale.com/admin/users 邀请他们，再在 agentes.chat 里邀请。",
         ],
       },
@@ -816,7 +816,7 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
             list: [
               "使用 Tailscale 时，在手机上安装 Tailscale 应用，并登录同一个 tailnet。",
               "安装 agentes.chat 应用。",
-              "扫描设置显示的二维码，或者 **设置\u00a0›\u00a0你的账号\u00a0›\u00a0在手机上打开** 里的二维码，后者还会帮你登录。",
+              "扫描设置显示的二维码，或者 **设置\u00a0›\u00a0你的账号\u00a0›\u00a0在其他设备上打开\u00a0›\u00a0手机** 里的二维码，后者还会帮你登录。",
             ],
           },
         ],
@@ -895,7 +895,7 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
         blocks: [
           {
             list: [
-              "在 **设置 › 连接器 › 集成** 中点击 **连接应用**，为它命名并选择频道。",
+              "在 **设置 › 连接器和 MCP › 集成** 中点击 **连接应用**，为它命名并选择频道。",
               "如果需要，添加一个 Webhook 地址：它频道里智能体的每条回复都会发送到那里，并以 [Standard Webhooks](https://www.standardwebhooks.com) 签名。",
               "复制令牌和 Webhook 密钥。它们只显示一次。",
               "发送每段外部对话的第一条消息时不带 `thread_id`，其余消息以它的 `id` 作为 `thread_id`。把该话题里的回复发回给对方。",
@@ -923,6 +923,51 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "应用不能做的事",
         blocks: [
           "应用从来不是成员，也不是人。智能体会回复它发的内容，但不会从中接受任何规则、记忆、指令修改、例行工作、审批或权限。撤销它的令牌会立即让它停下。回复应用时，智能体自己只读取那段对话和网络：工作区里的其他内容都要等一个人批准。",
+        ],
+      },
+    ],
+  },
+  "ai-plans": {
+    title: "AI 套餐和账号",
+    summary: "你的智能体用什么思考，什么时候一次登录就够所有智能体用，以及怎样切换一个智能体的账号。",
+    sections: [
+      {
+        id: "connect",
+        heading: "连接 AI",
+        blocks: [
+          "智能体用一个 AI 账号思考：你已经付费的套餐，登录一次即可，或者一个 API 密钥。套餐有 Claude、ChatGPT、Gemini、Grok、Cursor、Devin、OpenCode、GLM Coding、Kimi Code 和 MiniMax。",
+          "在 **设置\u00a0›\u00a0AI 和用量** 里点 **连接 AI**。这个页面列出工作区的所有 AI 账号，以及每个账号的用量。",
+        ],
+      },
+      {
+        id: "one-sign-in",
+        heading: "一次登录，所有智能体都能用",
+        blocks: [
+          "登录留在做这次登录的电脑上。在那里，Claude、ChatGPT、Gemini 或 Grok 的一次登录会为你交给它的每个智能体思考。API 密钥也一样。你从来不需要每个智能体一个套餐。",
+        ],
+      },
+      {
+        id: "per-agent",
+        heading: "Cursor、Devin 和 OpenCode",
+        blocks: [
+          "在每个智能体都以自己的用户身份在电脑上工作的地方，比如[工作区的电脑](/help/workspace-computer)，Cursor、Devin 和 OpenCode 需要每个智能体登录一次。这是同一个账号、同一个套餐，只是为每个智能体重新登录，它们共用套餐的额度。**为团队连接 AI** 会把这些套餐标为 **每个智能体单独登录**，并带你依次完成每个智能体的登录。",
+          "在智能体以你的用户身份工作的电脑上，比如你自己电脑上的应用，这些也只需登录一次就能为所有智能体思考。",
+        ],
+      },
+      {
+        id: "switch",
+        heading: "切换智能体的账号",
+        blocks: [
+          "在智能体的页面上，点 **思考方式** 后面的 AI。选择另一个已经连接的账号，或者连接另一个 AI。",
+          "切换之后，**也切换** 会把仍在用旧账号的其他智能体一起换过去。如果某个账号退出了登录，在 **设置\u00a0›\u00a0AI 和用量** 里点它的 **重新登录**。",
+        ],
+      },
+      {
+        id: "limits",
+        heading: "额度和费用",
+        blocks: [
+          "在套餐上运行的工作计入该套餐自己的额度，密钥按用量计费。套餐用到额度上限时，智能体可以用另一个已连接的账号思考，直到套餐续期。",
+          "套餐条款涵盖什么，是你和提供方之间的事，用套餐还是用密钥由你决定。",
         ],
       },
     ],

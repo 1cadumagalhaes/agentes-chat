@@ -2,7 +2,7 @@ import { mixHex } from "@agenteschat/ui/agent/engine";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, Text as RNText, StyleSheet, View } from "react-native";
+import { Platform, Pressable, Text as RNText, StyleSheet, View } from "react-native";
 import Animated, {
   cancelAnimation,
   Easing,
@@ -10,12 +10,14 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
-import { BUTTON_SIZES, type ButtonSize, primaryLook, slopOf } from "./Button";
+import { BUTTON_SIZES, type ButtonSize, buttonLabel, disabledLook, primaryLook, slopOf } from "./Button";
 import { haptics } from "./haptics";
 import { PRESS_IN, PRESS_OUT } from "./PressScale";
-import { systemText } from "./Text";
 import { motion, useTheme } from "./theme";
-import { CHROME_MAX_SCALE, weights } from "./type-scale";
+import { CHROME_MAX_SCALE } from "./type-scale";
+
+/** Android keeps the button's size under the finger (Material's controls don't shrink): its fill is the press. */
+const ANDROID = Platform.OS === "android";
 
 /** Let go early, the fill snaps back fast; once confirmed it drains a little slower, the decision made. */
 const LET_GO = { duration: motion.base, easing: motion.easeOut };
@@ -48,12 +50,15 @@ export const OWN_HOLD = "own-hold";
  * Hold to confirm (high-risk approvals): the button rests a shade lighter and fills from the left in the ink's own
  * tone while held, slowly then faster, with light taps that come closer together and a success one when full.
  * Released early it snaps back fast on an ease-out, the taps stop, nothing asked. With reduced motion the fill is
- * linear (it shows time passing) with one tap at the start. No icon: the words are the button.
+ * linear (it shows time passing) with one tap at the start. No icon: the words are the button. On Android it keeps its
+ * size (the fill alone answers the finger), the taps are the success one alone (`haptics.light` plays nothing there),
+ * and disabled it takes Material's colors as `Button` does.
  */
 export function HoldButton({ label, onConfirm, durationMs = 700, disabled = false, size = "md" }: HoldButtonProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const look = primaryLook(theme);
+  const off = ANDROID && disabled ? disabledLook(theme.colors) : null;
   const s = BUTTON_SIZES[size];
   const fill = useSharedValue(0);
   const press = useSharedValue(0);
@@ -79,11 +84,11 @@ export function HoldButton({ label, onConfirm, durationMs = 700, disabled = fals
     stopTicks();
     if (!theme.reducedMotion) ticks.current = TICKS.map((share) => setTimeout(haptics.light, share * durationMs));
     fill.value = withTiming(1, { duration: durationMs, easing: theme.reducedMotion ? Easing.linear : HOLD_EASE });
-    press.value = theme.reducedMotion ? 1 : withTiming(1, PRESS_IN);
+    if (!ANDROID) press.value = theme.reducedMotion ? 1 : withTiming(1, PRESS_IN);
     timer.current = setTimeout(() => {
       timer.current = null;
       ticks.current = [];
-      press.value = theme.reducedMotion ? 0 : withTiming(0, PRESS_OUT);
+      if (!ANDROID) press.value = theme.reducedMotion ? 0 : withTiming(0, PRESS_OUT);
       fill.value = withTiming(0, DRAIN);
       haptics.success();
       confirmRef.current();
@@ -96,7 +101,7 @@ export function HoldButton({ label, onConfirm, durationMs = 700, disabled = fals
     stopTicks();
     cancelAnimation(fill);
     fill.value = withTiming(0, LET_GO);
-    press.value = theme.reducedMotion ? 0 : withTiming(0, PRESS_OUT);
+    if (!ANDROID) press.value = theme.reducedMotion ? 0 : withTiming(0, PRESS_OUT);
   };
 
   const fillStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: fill.value }] }));
@@ -111,7 +116,7 @@ export function HoldButton({ label, onConfirm, durationMs = 700, disabled = fals
           borderRadius: s.radius,
           boxShadow: look.shadow,
           alignSelf: "stretch",
-          opacity: disabled ? 0.5 : 1,
+          opacity: disabled && !ANDROID ? 0.5 : 1,
         },
         pressStyle,
       ]}
@@ -128,10 +133,14 @@ export function HoldButton({ label, onConfirm, durationMs = 700, disabled = fals
         hitSlop={slopOf(s.height)}
         style={[styles.face, { borderRadius: s.radius }]}
       >
-        <LinearGradient
-          colors={[mixHex(look.gradient[0], bg, 0.3), mixHex(look.gradient[1], bg, 0.3)] as const}
-          style={StyleSheet.absoluteFill}
-        />
+        {off ? (
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: off.fill }]} />
+        ) : (
+          <LinearGradient
+            colors={[mixHex(look.gradient[0], bg, 0.3), mixHex(look.gradient[1], bg, 0.3)] as const}
+            style={StyleSheet.absoluteFill}
+          />
+        )}
         <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: "left" }, fillStyle]} pointerEvents="none">
           <LinearGradient colors={look.gradient} style={StyleSheet.absoluteFill} />
         </Animated.View>
@@ -139,7 +148,7 @@ export function HoldButton({ label, onConfirm, durationMs = 700, disabled = fals
         <RNText
           numberOfLines={1}
           maxFontSizeMultiplier={CHROME_MAX_SCALE}
-          style={[systemText(s.text, weights.semibold), { color: look.text }]}
+          style={[buttonLabel(s), { color: off ? off.text : look.text }]}
         >
           {label}
         </RNText>

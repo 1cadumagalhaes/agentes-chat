@@ -56,7 +56,7 @@ import { heldBehind, markNotRun, notRunAfter, notRunText, wakeLine } from "./app
 import { deciderName, publishApproval } from "./approvals";
 import { withFileFacts } from "./artifacts";
 import { judgeAskKind, recordAskKind } from "./asks";
-import { accountablePerson, fedByRoutine, fromApp, personOfMessage, runAuthority } from "./authority";
+import { accountablePerson, fedByRoutine, fedByWebhook, fromApp, personOfMessage, runAuthority } from "./authority";
 import {
   type AutoChoice,
   type AutoLine,
@@ -155,13 +155,14 @@ import { REACT_TOOL } from "./chat-tools";
 import {
   type CliToolStep,
   type CliToolSummary,
+  cliPlanOf,
   cliProgress,
   cliToolShown,
   cliToolStep,
   cliToolSummary,
   verbOfTool,
 } from "./cli-tools";
-import { type CodeSessionContext, codeSessionContext, loseCodeWorktree } from "./code-sessions";
+import { type CodeSessionContext, codeSessionContext, loseCodeWorktree, recordCodeSessionPlan } from "./code-sessions";
 import { type CodeSuggestion, codeSuggestionApplies, SUGGEST_CODE_SESSION_TOOL } from "./code-suggestions";
 import {
   fullSignIns,
@@ -342,6 +343,7 @@ import {
 import { routineCreatorOf, wikiPersonOf } from "./requester";
 import {
   isRightHand,
+  locksTurn,
   RIGHT_HAND_AUTO,
   type RightHandStandIn,
   rightHandNoAiReason,
@@ -377,6 +379,8 @@ import {
   bodyCode,
   brainToolOf,
   bridgeToolsFor,
+  filesLeftOff,
+  filesLeftOffNote,
   type HandedTask,
   invokeToolForRun,
   invokeWithChip,
@@ -467,7 +471,7 @@ import {
 import { type Approval, type InvokeResult, isSensitive, type ToolGateway } from "./tools/gateway";
 import { grantedScopeKeys, grantKey } from "./tools/scopes";
 import type { ToolContext, ToolDefinition, ToolOutput } from "./tools/types";
-import { closeEmptyTurnThread, openTurnThread } from "./turn-thread";
+import { closeDoneTurnThread, closeEmptyTurnThread, openTurnThread } from "./turn-thread";
 import { slowMarks, type TurnTrace, turnRecorder } from "./turn-trace";
 import {
   budgetUsedPercent,
@@ -1735,8 +1739,11 @@ async function executeRunInner(
       reportMessage = null;
       await recordRoutineReportMessage({ db, pubsub: deps.pubsub }, { orgId: run.orgId, ...posted }).catch(() => {});
     }
-    // The turn's bridge tokens die with it (a resumed turn gets a new one).
-    if (brainPlan && brainPlan.kind !== "model") await revokeRunToolTokens(db, { runId: run.id }).catch(() => {});
+    // The turn's bridge tokens die with it (a resumed turn gets a new one). Not on a dropped computer: the runner
+    // holds that turn and takes it over when the run is claimed again, still calling with the token it started with.
+    if (brainPlan && brainPlan.kind !== "model" && computer !== "away") {
+      await revokeRunToolTokens(db, { runId: run.id }).catch(() => {});
+    }
     if (status === "done" || status === "failed" || status === "canceled") {
       await deps.releaseRunPhones?.(run).catch(() => {});
       // Its one message was its answer: it ends in the main timeline, as it was asked (ADR 0261).
@@ -1749,6 +1756,8 @@ async function executeRunInner(
         addRunStep(db, run, "error", { reason: "stand_in_line", message: String(error) }),
       );
     }
+    // Done in a thread of its own with nothing waiting there: the thread closes itself, after its last line.
+    if (status === "done" && run.replyInThread) await closeDoneTurnThread(db, deps.pubsub, run.id).catch(() => null);
     await publishChannelEvent(deps.pubsub, { type: "agent.idle", ...where, ...bg });
     await publishChannelEvent(deps.pubsub, {
       type: "run.finished",
@@ -2897,7 +2906,6 @@ async function executeRunInner(
           searchesWiki ? ["context_item", "wiki"] : ["context_item"],
         )
       : undefined;
-    const personBehind = () => authority().then((a) => a.personId);
     const [pending, skillList, repositories, browsers, workApplies, choicesApply, sayNowHere, codeHere, voiceNow] =
       await Promise.all([
         deps.tools
@@ -2975,8 +2983,14 @@ async function executeRunInner(
         unseal: brainOf(agent.brain) === "model",
       }),
       contextDeps && !appRun
-        ? // A person's own message already names who is behind the run: no read for it.
-          (trigger?.authorUserId ? Promise.resolve(trigger.authorUserId) : personBehind().catch(() => null))
+        ? // A person's own message already names who is behind the run: no read for it. A routine's brief names its
+          // creator, whose preferences a webhook's calls never get (`fedByWebhook`).
+          (trigger?.authorUserId && !run.background
+            ? Promise.resolve(trigger.authorUserId)
+            : authority()
+                .then((a) => (fedByWebhook(a) ? null : (trigger?.authorUserId ?? a.personId)))
+                .catch(() => null)
+          )
             .then((personId) =>
               retrieveForRun(contextDeps, {
                 orgId: run.orgId,
@@ -3662,6 +3676,8 @@ async function executeRunInner(
     absorbBrowserCall(transcript as Transcript, use, outcome.type === "result" && outcome.output.isError === true);
     if (outcome.type !== "result") return;
     const update = absorbToolData(transcript as Transcript, outcome.output.data);
+    const left = filesLeftOff(transcript as Transcript, outcome.output.data);
+    if (left > 0) outcome.output.content = `${outcome.output.content} ${filesLeftOffNote(left)}`;
     if (update) await publishChannelEvent(deps.pubsub, { type: "memory.updated", ...where, update });
   };
 
@@ -3874,8 +3890,14 @@ async function executeRunInner(
     const read = async () => {
       const names = new Set([...granted, ...tools].map((x) => x.name));
       const own =
-        // The right hand's turn is locked (`RIGHT_HAND_TURN`): a nudge toward shell or files would get it killed.
-        plan.kind === "model" || isRightHand(agent)
+        // A locked turn (`locksTurn`): a nudge toward shell or files would get it killed.
+        plan.kind === "model" ||
+        (await locksTurn(db, agent, {
+          orgId: run.orgId,
+          runId: run.id,
+          machineId: plan.session?.machineId,
+          computer: true,
+        }))
           ? []
           : // The web is ours on every brain (`web_search`, `web_fetch`, in `turnMeans`).
             ["your computer's own tools: shell and files"];
@@ -5890,6 +5912,15 @@ async function executeRunInner(
           ...(cli && ended ? { ended: true as const, ...(call.result?.isError ? { failed: true as const } : {}) } : {}),
         }).catch(() => {});
       };
+      /** Its CLI's plan, kept on the session as each `TodoWrite` lands (ADR 0215 §14), one write after the other. */
+      let planKept: Promise<unknown> = Promise.resolve();
+      const keepPlan = (call: OwnCall) => {
+        const items = cliLines ? cliPlanOf(call.name, call.input) : null;
+        if (!items) return;
+        planKept = planKept
+          .then(() => recordCodeSessionPlan({ db, pubsub: deps.pubsub }, run.orgId, run.channelId, items))
+          .catch(() => {});
+      };
       /** A call of its own in a code session on the run's trail (`cliTool`), timed from its start. */
       const cliStepNow = (call: OwnCall, startedAt: number | undefined, background = false) => {
         const ms = startedAt === undefined ? undefined : Date.now() - startedAt;
@@ -6041,6 +6072,7 @@ async function executeRunInner(
             onExecuted: (call) => {
               // Its line on the way (`say_now`) is talk, not work: a turn that fails after it did nothing to keep.
               if (!isSayNow(call.name)) executedNow.push(call);
+              keepPlan(call);
               const startedAt = stepTold.get(call.id);
               // Ours through the bridge are timed by their steps (`bridgeToolSpans`): never twice.
               if (startedAt !== undefined && !turnTools.some((t) => t.name === call.name))
@@ -8017,6 +8049,9 @@ function heardSaidNow(t: Transcript, from: number, at?: number) {
   const fresh = (t.saidNow ?? []).slice(from);
   if (fresh.length === 0) return;
   if (at !== undefined) for (const said of fresh) said.at = at;
+  // Its first words in a channel's main timeline, as its own first message would be: the next go under them.
+  const main = fresh.find((said) => said.main);
+  if (main && !t.turnLine) t.turnLine = main.messageId;
   t.lastPosted = fresh.at(-1)?.text.trim();
   t.answerOwed = true;
 }

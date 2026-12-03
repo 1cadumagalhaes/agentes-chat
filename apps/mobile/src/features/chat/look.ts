@@ -23,6 +23,7 @@ import { useTheme } from "@/ui";
 import { cardEdge, type Scheme } from "@/ui/palette";
 import { usePane } from "@/ui/pane";
 import { type Corners, RADIUS } from "@/ui/radius";
+import { os } from "@/ui/Text";
 import { BUBBLE_PART_CORNERS, MESSAGE_CARD_CORNERS, useBubblePart } from "../shared/bubble-part";
 import { BUBBLE_PAD_V } from "./bubble-cap";
 import { keepSize, keptSize } from "./kept-sizes";
@@ -211,10 +212,11 @@ export const useQuietInset = () => quietInset(useRowLook());
 /**
  * A bubble's edge over a background (`RowLook.wallpaper`): the cards' light edge (`cardEdge`), outside the bubble as
  * their ring is, so nothing in it moves. The shadow's blurred layer barely shows over a background, and as a
- * `boxShadow` it cost each bubble two masked layers, drawn again on every frame of a scroll.
+ * `boxShadow` it cost each bubble two masked layers, drawn again on every frame of a scroll. None on Android, whose
+ * cards carry no ring.
  */
 export function liftedEdge(scheme: Scheme): ViewStyle | null {
-  return cardEdge(scheme);
+  return cardEdge(scheme, os);
 }
 
 /**

@@ -252,7 +252,8 @@ describe("a workspace being deleted opens as ever, read-only, under a line on to
 
   test("what would change it is greyed out or gone, and the line stays on top in Criar agente; the person's own stays", async () => {
     const frozen = () => document.querySelector("fieldset.settings__frozen");
-    const pill = () => screen().queryByRole("group", { name: "Meu Início" });
+    // Início's header: Organizar and + Widget, as a board's page has them.
+    const pill = () => screen().queryByRole("button", { name: "Organizar" });
     // As ever first: Novo agente under the agents, Organizar and Widget on Início, Geral's fields.
     await open(`/org/${ORG_ID}`);
     expect(document.querySelector(".sidebar__new-agent")).toBeTruthy();
@@ -486,7 +487,7 @@ describe("the desktop app lists every server's workspaces (ADR 0154)", () => {
       expect.stringMatching(/Oficina.*4/),
       expect.stringContaining("Adicionar workspace"),
       // Another account beside this one (ADR 0183).
-      expect.stringContaining("Adicionar conta"),
+      expect.stringContaining("Adicionar outra conta"),
     ]);
     expect(menu.queryByText("Novo workspace")).toBeNull();
     await click(menu.getAllByRole("menuitem")[2] as Element);
@@ -508,7 +509,7 @@ describe("the desktop app lists every server's workspaces (ADR 0154)", () => {
       "agentes.chat",
       expect.stringMatching(/Oficina.*4/),
       expect.stringContaining("Adicionar workspace"),
-      expect.stringContaining("Adicionar conta"),
+      expect.stringContaining("Adicionar outra conta"),
     ]);
     await click(menu.getByText("Novo workspace"));
     await settle(4);
@@ -530,7 +531,7 @@ describe("the desktop app lists every server's workspaces (ADR 0154)", () => {
       expect(all.slice(all.indexOf("Seus workspaces") + 1)).toEqual([
         ...servers,
         expect.stringContaining("Adicionar workspace"),
-        expect.stringContaining("Adicionar conta"),
+        expect.stringContaining("Adicionar outra conta"),
         "Sair",
       ]);
       if (here === OWN) {
@@ -550,7 +551,7 @@ describe("the desktop app lists every server's workspaces (ADR 0154)", () => {
       expect.stringContaining("Beta"),
       expect.stringContaining("Novo workspace"),
       // The one thing new in a browser: another account beside this one (ADR 0183).
-      expect.stringContaining("Adicionar conta"),
+      expect.stringContaining("Adicionar outra conta"),
     ]);
     expect(menu.queryByText("Adicionar workspace")).toBeNull();
   });

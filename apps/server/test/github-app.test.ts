@@ -2,6 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { createHmac, generateKeyPairSync } from "node:crypto";
 import { createFakeErrorReporter } from "@agenteschat/adapters";
 import { eq, schema } from "@agenteschat/db";
+import { desktopBackLink } from "@agenteschat/engine";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;
@@ -75,6 +76,7 @@ type Info = {
   installations: { id: string; installationId: number; accountLogin: string; manageUrl: string }[];
   setup: { source: string | null; slug: string | null; canCreate: boolean } | null;
   ownerCreates: boolean;
+  polled: boolean;
 };
 
 const signHook = (body: string, secret: string) => `sha256=${createHmac("sha256", secret).update(body).digest("hex")}`;
@@ -91,6 +93,8 @@ test("install from the app: state, callback binding, list, and the webhook unbin
     installations: [],
     setup: { source: "env", slug: "agentes-chat", htmlUrl: null, state: "ok", canCreate: false },
     ownerCreates: false,
+    // localhost: GitHub's webhook can't reach it, so agents read GitHub every minute.
+    polled: true,
   } as unknown as Info);
 
   const { installUrl } = (await (
@@ -529,6 +533,119 @@ test("the server's own app: its owner creates it on GitHub with the manifest, th
   const removed = await owner("/api/app/github-app/settings", { method: "DELETE" });
   expect(await removed.json()).toMatchObject({ source: null, canCreate: true });
   expect(((await (await owner(`/api/app/organizations/${orgId}/github-app`)).json()) as Info).installable).toBe(false);
+});
+
+test("from the desktop app or the phone: the system browser signs in with a one-time token, once, then creates the app", async () => {
+  t = await createTestServer({ http, env: { ALLOW_SIGNUP: "true" } });
+  const app = browser(t);
+  await signUp(app, "owner@example.com");
+  const started = await app("/api/app/github-app/manifest", {
+    json: { returnTo: "/settings/connectors", handover: true },
+  });
+  const { startUrl } = (await started.json()) as { startUrl: string };
+  const start = new URL(startUrl);
+  const token = new URLSearchParams(start.hash.slice(1)).get("token") ?? "";
+  // The token rides in the fragment alone, which no server or log receives.
+  expect(token).toMatch(/^[A-Za-z0-9_-]{40,}$/);
+  expect(start.search).not.toContain(token);
+  expect(start.searchParams.get("handover")).toBe("1");
+  const state = start.searchParams.get("state") ?? "";
+  const path = `${start.pathname}?state=${encodeURIComponent(state)}`;
+
+  // The system browser, with no session of ours: off to the web app's handover page, which trades the token and
+  // comes back (the browser keeps the fragment across the redirect).
+  const system = browser(t);
+  expect((await system(path)).headers.get("location")).toStartWith("/login?");
+  const handover = await system(start.pathname + start.search);
+  expect(handover.status).toBe(302);
+  const to = new URL(handover.headers.get("location") ?? "");
+  expect(to.pathname).toBe("/desktop/handover");
+  expect(to.searchParams.get("to")).toBe(path);
+
+  // A forged token, then the real one twice: only the first trade signs in.
+  const forged = await system("/api/auth/sign-in/one-time-token", { json: { token: "x".repeat(43) } });
+  expect(forged.status).toBe(401);
+  expect(((await forged.json()) as { code: string }).code).toBe("SIGN_IN_CODE_INVALID");
+  expect((await system("/api/auth/sign-in/one-time-token", { json: { token } })).status).toBe(200);
+  const page = await system(path);
+  expect(page.status).toBe(200);
+  expect(await page.text()).toContain(
+    `action="https://github.com/settings/apps/new?state=${encodeURIComponent(state)}"`,
+  );
+  const used = await browser(t)("/api/auth/sign-in/one-time-token", { json: { token } });
+  expect(used.status).toBe(401);
+  expect(((await used.json()) as { code: string }).code).toBe("SIGN_IN_CODE_INVALID");
+
+  // GitHub comes back to that browser, now signed in: the app is saved, and it lands on Connectors.
+  const back = await system(`/api/app/github-app/manifest/callback?code=made-code&state=${encodeURIComponent(state)}`);
+  expect(back.headers.get("location")).toBe("http://localhost:3000/settings/connectors?github_app=created");
+
+  // A token past its few minutes signs nobody in.
+  await app("/api/app/github-app/settings", { method: "DELETE" });
+  const later = (await (await app("/api/app/github-app/manifest", { json: { handover: true } })).json()) as {
+    startUrl: string;
+  };
+  await t.db.update(schema.verifications).set({ expiresAt: new Date(Date.now() - 1000) });
+  const stale = new URLSearchParams(new URL(later.startUrl).hash.slice(1)).get("token") ?? "";
+  expect((await browser(t)("/api/auth/sign-in/one-time-token", { json: { token: stale } })).status).toBe(401);
+
+  // Without `handover`, the web app's own start carries no token.
+  const plain = (await (await app("/api/app/github-app/manifest", { json: {} })).json()) as { startUrl: string };
+  expect(new URL(plain.startUrl).hash).toBe("");
+});
+
+test("from the desktop app's window: GitHub's returns finish in the browser, then go back to the app", async () => {
+  t = await createTestServer({ http, env: { ALLOW_SIGNUP: "true" } });
+  const app = browser(t);
+  await signUp(app, "owner@example.com");
+  const { orgId } = await seedOrg(app);
+  const returnTo = `desktop:/org/${orgId}/settings/connectors`;
+  const handBack = (res: Response) => {
+    const location = res.headers.get("location") ?? "";
+    expect(new URL(location).pathname).toBe("/desktop/back");
+    const link = new URL(desktopBackLink(location));
+    expect(`${link.protocol}//${link.host}${link.pathname}`).toBe("agenteschat://desktop/connectors/oauth");
+    return Object.fromEntries(link.searchParams);
+  };
+  const link = (result: string) => ({
+    org: orgId,
+    state: "github_app",
+    ...Object.fromEntries(new URLSearchParams(result)),
+  });
+
+  // Creating the server's app: the org rides in the link, read from the path the window started on.
+  const { startUrl } = (await (await app("/api/app/github-app/manifest", { json: { returnTo } })).json()) as {
+    startUrl: string;
+  };
+  const state = encodeURIComponent(new URL(startUrl).searchParams.get("state") ?? "");
+  const stranger = browser(t);
+  await signUp(stranger, "stranger@example.com");
+  expect(handBack(await stranger(`/api/app/github-app/manifest/callback?code=made-code&state=${state}`))).toEqual(
+    link("error=other_account"),
+  );
+  expect(handBack(await app(`/api/app/github-app/manifest/callback?state=${state}`))).toEqual(link("error=failed"));
+  expect(handBack(await app(`/api/app/github-app/manifest/callback?code=made-code&state=${state}`))).toEqual(
+    link("code=created"),
+  );
+
+  // Installing it: finished in the browser as on the web, then the app hears how it went.
+  const start = async (to: string) => {
+    const res = await app(`/api/app/organizations/${orgId}/github-app/install`, { json: { returnTo: to } });
+    return new URL(((await res.json()) as { installUrl: string }).installUrl).searchParams.get("state") ?? "";
+  };
+  const back = async (query: string, to = returnTo) =>
+    app(`/api/app/github-app/callback?state=${await start(to)}&${query}`);
+  expect(handBack(await back("setup_action=request"))).toEqual(link("error=requested"));
+  expect(handBack(await back("code=c&installation_id=8&setup_action=install"))).toEqual(link("error=not_visible"));
+  expect(handBack(await back("code=c&installation_id=7&setup_action=install"))).toEqual(link("code=installed"));
+  expect(handBack(await back("code=c&installation_id=7&setup_action=update"))).toEqual(link("code=installed"));
+  const listed = (await (await app(`/api/app/organizations/${orgId}/github-app`)).json()) as Info;
+  expect(listed.installations.map((i) => i.installationId)).toEqual([7]);
+
+  // Started on the web: back to the web app, as before.
+  expect((await back("code=c&installation_id=7&setup_action=update", "/c")).headers.get("location")).toBe(
+    "http://localhost:3000/c?github_app=installed",
+  );
 });
 
 test("the server's app is the environment's when set (409), and nobody's on agentes.chat (404)", async () => {

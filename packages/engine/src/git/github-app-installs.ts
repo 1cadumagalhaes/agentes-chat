@@ -9,7 +9,7 @@ import {
   type OAuthApps,
   syncGitHubAppConnection,
 } from "../connectors/connections";
-import { desktopReturnPath, isDesktopReturn, oauthReturnTo } from "../connectors/oauth-return";
+import { oauthReturnTo } from "../connectors/oauth-return";
 import { randomToken, sealSecret, sha256 } from "../crypto";
 import { ConflictError, ForbiddenError, MisconfiguredError, NotFoundError, ValidationError } from "../errors";
 import { requireChangePermission, requirePermission } from "../organizations";
@@ -84,8 +84,8 @@ const notConfigured = () =>
 /**
  * Starts installing the GitHub App for an organization (admins). Returns GitHub's install URL; its `state` is random,
  * single use, 10 minutes, bound to this person and organization (only its hash is stored). `returnTo`: a path on our
- * site, or the phone app's `app:connectors` (the callback then hands the return to the app). The desktop app's window
- * finishes in the browser, as it always did.
+ * site, the phone app's `app:connectors` (the callback then hands the return to the app), or the desktop app's
+ * `desktop:` + a path (the callback finishes in the browser, then hands how it went to the app).
  */
 export async function startGitHubAppInstall(
   deps: GitHubAppInstallDeps,
@@ -96,8 +96,7 @@ export async function startGitHubAppInstall(
   await requirePermission(deps.db, actorId, orgId, "manage_connectors");
   const app = deps.app;
   if (!githubAppInstallable(app)) throw notConfigured();
-  const asked = oauthReturnTo(options.returnTo);
-  const returnTo = isDesktopReturn(asked) ? desktopReturnPath(asked) : asked;
+  const returnTo = oauthReturnTo(options.returnTo);
   const state = randomToken(32);
   const wrapper = deps.keyWrappers[0];
   if (!wrapper) throw new Error("no key wrapper");

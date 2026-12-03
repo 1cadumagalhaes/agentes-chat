@@ -6,6 +6,7 @@ import type {
   AgentEditors,
   AgentSetupResult,
   AudienceMode,
+  Channel,
   ForeignMailbox,
   OrgRole,
   OrgSummary,
@@ -15,6 +16,7 @@ import { engineOfBrain } from "./brain";
 import { firstName, joinNames } from "./format";
 import { agentGrammar } from "./grammar";
 import { can } from "./permissions";
+import { isRightHand } from "./right-hand";
 import { isEveryone, sortRoles } from "./roles";
 import { modeKey } from "./workspace-mode";
 
@@ -119,6 +121,32 @@ export const opensDm = (agent: Pick<Agent, "canTalk" | "canManage"> | undefined)
   canTalk(agent) || managesAgent(agent);
 
 /**
+ * Whether I may write to it in our DM (the server's `noDmRefusal`, ADR 0085 addendum of 2026-12-02): my roles hold
+ * `dm_agents`, or it is my right hand. Without it the DM stays readable and agents still write to me there.
+ *
+ * An owner and an `administrator` always hold it (the server's `resolvePermissions` gives them every key), so they
+ * pass here whatever the list says: a server from before the key lists it for nobody, and the apps would otherwise
+ * stop them from writing where that server lets them.
+ */
+export const writesDm = (org: OrgSummary | null | undefined, agent: Pick<Agent, "builtin"> | undefined) =>
+  isRightHand(agent) || org?.role === "owner" || can(org, "administrator") || can(org, "dm_agents");
+
+/**
+ * Where to call an agent instead of our DM (`audience.no_dm`): of the channels it works in (`theirs`, in their order),
+ * the first one I'm in, else the first one in my channel list. None when we share no channel I see.
+ */
+export const callChannelOf = (theirs: readonly { id: string }[] | undefined, mine: readonly Channel[] | undefined) => {
+  const seen = (theirs ?? []).flatMap((a) => mine?.find((c) => c.id === a.id) ?? []);
+  return seen.find((c) => c.isMember) ?? seen[0];
+};
+
+/** Whether a row, item or button may lead to its DM to write there: it opens for me (`opensDm`) and I write in it. */
+export const startsDm = (
+  org: OrgSummary | null | undefined,
+  agent: Pick<Agent, "canTalk" | "canManage" | "builtin"> | undefined,
+) => opensDm(agent) && writesDm(org, agent);
+
+/**
  * Whether my lists and pickers show the agent (the server's `listsAgentTo`, short of `listsAllAgents`): the ones whose
  * DM opens for me (`opensDm`: that answer me, or that I manage, the lock saying who they answer) and the ones whose
  * workings I edit (`canEdit`, its "Who can edit", ADR 0085 addendum of 2026-11-17). From the server's flags, so a later
@@ -139,14 +167,14 @@ export const listsAllAgents = (org: OrgSummary | null | undefined) =>
   can(org, "view_all_agents") || can(org, "manage_agents");
 
 /**
- * The agents whose empty DMs my lists leave out (`hiddenDm`): the ones whose DM wouldn't open for me (`opensDm`). An
- * agent I only edit is no exception: its workings are on its page, never in a DM it won't answer (ADR 0085 addendum of
- * 2026-11-17).
+ * The agents whose empty DMs my lists leave out (`hiddenDm`): the ones whose DM wouldn't open for me to write in
+ * (`startsDm`). An agent I only edit is no exception: its workings are on its page, never in a DM it won't answer (ADR
+ * 0085 addendum of 2026-11-17).
  */
 export const hiddenAgentIds = (
-  _org: OrgSummary | null | undefined,
-  agents: readonly Pick<Agent, "id" | "canTalk" | "canManage">[],
-) => new Set(agents.filter((a) => !opensDm(a)).map((a) => a.id));
+  org: OrgSummary | null | undefined,
+  agents: readonly Pick<Agent, "id" | "canTalk" | "canManage" | "builtin">[],
+) => new Set(agents.filter((a) => !startsDm(org, a)).map((a) => a.id));
 
 /**
  * Whether a DM holds something: one an agent wrote me in lists and counts whoever it answers, as a teammate's private
@@ -463,10 +491,12 @@ export const isAgentUnavailable = (e: { type: string }): e is AgentUnavailableEv
 
 /**
  * The server's refusal past the agent's audience (`audienceDetail`), in my language: my roles don't talk to agents, or
- * the plan it thinks with answers only its owner. Null for any other code.
+ * the plan it thinks with answers only its owner, or my roles don't write to agents in DMs. Null for any other code.
  */
 export function refusalText(t: TFunction, code: string | undefined, params: Record<string, unknown> | undefined) {
   if (code === "audience.no_talk") return t("audience.notice.noTalk");
+  if (code === "audience.no_dm")
+    return t("audience.notice.noDm", agentGrammar(typeof params?.agentName === "string" ? params.agentName : ""));
   if (code !== "audience.plan_owner_only") return null;
   return t(
     "audience.notice.planOwnerOnly",

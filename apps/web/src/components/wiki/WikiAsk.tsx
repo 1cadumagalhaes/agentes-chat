@@ -1,4 +1,4 @@
-import { canTalk } from "@agenteschat/client/lib/audience";
+import { canTalk, writesDm } from "@agenteschat/client/lib/audience";
 import { errorText } from "@agenteschat/client/lib/errors";
 import { Button, Dialog, DialogBody, DialogFooter, Field, Locked, Select, Textarea } from "@agenteschat/ui";
 import { useState } from "react";
@@ -32,7 +32,7 @@ export function WikiAskDialog({
   const api = useApi();
   const toast = useToast();
   const dir = useDirectory(org.id);
-  const agents = dir.agents.filter((a) => canTalk(a));
+  const agents = dir.agents.filter((a) => canTalk(a) && writesDm(org, a));
   const first = suggested.find((id) => agents.some((a) => a.id === id)) ?? agents[0]?.id ?? "";
   const [agentId, setAgentId] = useState(first);
   const [text, setText] = useState("");

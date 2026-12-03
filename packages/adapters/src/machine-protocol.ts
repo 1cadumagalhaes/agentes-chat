@@ -7,7 +7,7 @@ import type { MergeDone } from "./command-policy";
  */
 
 /** Bumped on breaking changes; the server refuses runners older than `MIN_RUNNER_PROTOCOL`. */
-export const MACHINE_PROTOCOL_VERSION = 98;
+export const MACHINE_PROTOCOL_VERSION = 100;
 export const MIN_RUNNER_PROTOCOL = 1;
 /** From this protocol on, requests carry `agent` and each agent works in its own folder. */
 export const AGENT_FOLDERS_PROTOCOL = 2;
@@ -911,6 +911,84 @@ export const EGRESS_PROXY_PROTOCOL = 95;
  */
 export const CUSTOM_PROXY_PROTOCOL = 98;
 /**
+ * From this protocol on (ADR 0032, addendum 2026-12-01): a `work` turn with `personalMcp` loads the owner's user
+ * settings only (`--setting-sources user`), never the folder's `.claude/settings*.json` or `.mcp.json`, which the agent
+ * can write. Older runners loaded every source there, so the server asks only this protocol or later for it.
+ */
+export const OWN_MCP_PROTOCOL = 99;
+/**
+ * From this protocol on (ADR 0032, addendum 2026-12-02): the runner reports the names of the owner's user-scope MCP
+ * servers (`executors.claude.mcpServers`, never their commands, env or headers) and a `work` turn takes `localMcp`, the
+ * agent's picked servers, which the runner copies from the owner's `~/.claude.json` into the turn's own MCP config. The
+ * turn keeps `--strict-mcp-config` and no settings source, so the owner's allow rules and hooks never load, and every
+ * tool of those servers reaches our permission prompt. A server with Vault keys starts through the runner
+ * (`mcp --relay-local`), with the keys in its own environment only (ADR 0144 addendum 2026-12-02). A saved sign-in
+ * takes them too. Older runners keep `personalMcp`, every server or none.
+ */
+export const LOCAL_MCP_PROTOCOL = 100;
+/** Most servers a computer reports, and most Vault keys one server takes. */
+export const LOCAL_MCP_LIMITS = { servers: 40, keys: 10, needs: 20 } as const;
+/** A server's name as `claude mcp add` takes it, and a variable's name. */
+export const LOCAL_MCP_NAME = /^[A-Za-z0-9_.-]{1,64}$/;
+export const LOCAL_MCP_VAR = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
+
+/**
+ * A server name its tools can't pass for another server's. Claude Code names them `mcp__<name>__<tool>`, with each
+ * character outside `[A-Za-z0-9_-]` turned into `_`, and splits on `__`: `agentes__x`, `agentes_` or `agentes..` would
+ * read as our bridge, which the launch allows with no prompt (`--allowedTools mcp__agentes`).
+ */
+export function localMcpNameOk(name: string): boolean {
+  if (!LOCAL_MCP_NAME.test(name)) return false;
+  const tool = name.replace(/[^A-Za-z0-9_-]/g, "_");
+  return tool !== "agentes" && !tool.includes("__") && !tool.endsWith("_");
+}
+
+/** One of the owner's user-scope MCP servers as the runner reports it: its name, kind and the variables it waits for. */
+export interface LocalMcpServerInfo {
+  name: string;
+  type: "stdio" | "http" | "sse";
+  /** `env` (stdio) or `headers` values that are empty or only `${VAR}`: what a Vault key could fill. */
+  needs?: string[];
+  /**
+   * Variables it names only as `${VAR:-default}`: nothing is missing, a Vault key would only replace the default. A
+   * runner before this field lists them in `needs`; a server before it ignores it.
+   */
+  optional?: string[];
+}
+
+/** `brain.turn.localMcp`: the servers this turn loads, by name, each with its sealed Vault keys. */
+export interface LocalMcpTurn {
+  servers: { name: string; keys?: { name: string; box: WireSecretBox }[] }[];
+  /** The one-use key (`vault.key`) every box is sealed to (`vaultAad` with use `mcp`); absent when no server has keys. */
+  keyId?: string;
+}
+
+const varNames = (v: unknown): string[] =>
+  Array.isArray(v)
+    ? [...new Set(v.filter((n): n is string => isString(n) && LOCAL_MCP_VAR.test(n)))].slice(0, LOCAL_MCP_LIMITS.needs)
+    : [];
+
+/** `executors.claude.mcpServers` as a runner reported it, checked; anything else is dropped. */
+export function parseLocalMcpServers(v: unknown): LocalMcpServerInfo[] {
+  if (!Array.isArray(v)) return [];
+  const out: LocalMcpServerInfo[] = [];
+  for (const s of v) {
+    if (!isObject(s) || !isString(s.name) || !localMcpNameOk(s.name)) continue;
+    if (s.type !== "stdio" && s.type !== "http" && s.type !== "sse") continue;
+    if (out.some((x) => x.name === s.name)) continue;
+    const needs = varNames(s.needs);
+    const optional = varNames(s.optional).filter((n) => !needs.includes(n));
+    out.push({
+      name: s.name,
+      type: s.type,
+      ...(needs.length ? { needs } : {}),
+      ...(optional.length ? { optional } : {}),
+    });
+    if (out.length >= LOCAL_MCP_LIMITS.servers) break;
+  }
+  return out;
+}
+/**
  * Hosts a borrowing computer's agents reach their own way, never through a lent connection: the AI CLIs' and model
  * providers' services. A lent hop adds latency and gains nothing there, and a key or a sign-in never depends on
  * someone's home connection. A self-hosted borrower puts them in `NO_PROXY`; the Cloud's guard reads them in
@@ -1759,6 +1837,8 @@ export const BROWSER_LIMITS = {
   inputEvents: 100,
   /** A `text` input event (pasted or typed through the app's field). */
   inputText: 10_000,
+  /** The page's selection sent back after copy or cut keys, in UTF-16 units. */
+  copiedText: 256 * 1024,
   /** A `browser.act` command name, and its arguments as JSON characters. */
   command: 64,
   args: 64 * 1024,
@@ -2359,7 +2439,11 @@ export interface WireSecretBox {
   iv: string;
   ct: string;
 }
-export type WireSecretTarget = { kind: "env" } | { kind: "file"; path: string } | { kind: "site"; site: string };
+/** `code` (site only): asked as a one-time code, so the runner may type it into a plain text field too. */
+export type WireSecretTarget =
+  | { kind: "env" }
+  | { kind: "file"; path: string }
+  | { kind: "site"; site: string; code?: true };
 
 /**
  * Secrets of the request's agent (ADR 0027): `keypair` makes the key for a
@@ -2516,6 +2600,8 @@ export interface RunnerExecutorInfo {
    * Protocol 89, `devin`: the model families `devin models list` lists to the accounts signed in here.
    */
   models?: CursorModelInfo[];
+  /** `LOCAL_MCP_PROTOCOL`, `claude`: the owner's user-scope MCP servers (`~/.claude.json`), names only. */
+  mcpServers?: LocalMcpServerInfo[];
 }
 
 /** A model Cursor's CLI (`agent models`) or OpenCode's (`opencode models`) lists. */
@@ -2850,6 +2936,8 @@ export interface BrainTurnRequest {
   keepAlive?: boolean;
   /** Also load the machine owner's own MCP servers (default false: `--strict-mcp-config`; never in a `plan` turn). */
   personalMcp?: boolean;
+  /** `LOCAL_MCP_PROTOCOL`: these of the owner's MCP servers only, in the turn's own config (`work` turns only). */
+  localMcp?: LocalMcpTurn;
   /**
    * A code session's turn (ADR 0215), Claude Code: its own subagents and skills too, and the worktree's `.claude`
    * agents, skills and commands as a plugin, without their hooks, MCP servers or allowed tools. An older runner
@@ -3039,7 +3127,7 @@ export interface TaskRoomReport {
   more: number;
   /** Free memory now, in GB with one decimal. */
   freeGb: number;
-  /** The processor has stayed over 90% busy for the last minute. */
+  /** The processor was at least 90% busy for about the last minute: shown only, never holds a task. */
   cpuBusy: boolean;
   /** The owner's Push harder switch. */
   pushHarder: boolean;
@@ -3105,6 +3193,7 @@ export type BrainWarmRequest = Pick<
   | "cwd"
   | "model"
   | "personalMcp"
+  | "localMcp"
   | "permissions"
   | "account"
   | "effort"
@@ -3860,9 +3949,10 @@ export interface MachineReplies {
   /** Events sent to the page. */
   /**
    * `failed`: events the browser didn't confirm (absent when all went through). `nowhere`: text went to a page with
-   * nothing focused that takes it.
+   * nothing focused that takes it. `copied`: the page's selection as copy or cut keys reached it (`copiesSelection`;
+   * empty when nothing was selected, absent from a runner that doesn't read it).
    */
-  "browser.input": { accepted: number; failed?: number; nowhere?: boolean };
+  "browser.input": { accepted: number; failed?: number; nowhere?: boolean; copied?: string };
   /** One answer per command run, in order: fewer than asked when one failed without `tolerate`. */
   "browser.batch": {
     answers: { success: boolean; data: unknown; error?: string; code?: string }[];
@@ -4447,6 +4537,8 @@ export function parseExecutors(v: Record<string, unknown>): NonNullable<RunnerIn
     };
     const models = name === "claude" || name === "codex" ? [] : parseCursorModels(e.models);
     if (models.length) out[name] = { ...out[name], models } as RunnerExecutorInfo;
+    const mcpServers = name === "claude" ? parseLocalMcpServers(e.mcpServers) : [];
+    if (mcpServers.length) out[name] = { ...out[name], mcpServers } as RunnerExecutorInfo;
   }
   if (isObject(v.broken)) {
     const broken: Partial<Record<CliName, string>> = {};
@@ -5777,6 +5869,14 @@ const coord = (v: unknown) => {
   const n = finite(v);
   return n !== undefined && Math.abs(n) <= 100_000 ? n : undefined;
 };
+
+/** A key down of C or X with Control or Meta and no Alt: the page's copy or cut, whose selection the runner reads. */
+export const copiesSelection = (e: BrowserInputEvent) =>
+  e.kind === "key" &&
+  e.type === "keyDown" &&
+  /^[cx]$/i.test(e.key) &&
+  ((e.modifiers ?? 0) & 6) !== 0 &&
+  ((e.modifiers ?? 0) & 1) === 0;
 
 /** One `browser.input` event, checked and cut; null when it isn't one (runner side). */
 export function parseBrowserInputEvent(v: unknown): BrowserInputEvent | null {

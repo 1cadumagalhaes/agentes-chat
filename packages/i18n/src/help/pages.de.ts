@@ -446,7 +446,7 @@ export const helpDe: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "tool-levels",
         heading: "Jedes Tool einer verbundenen App",
         blocks: [
-          "Jedes Tool einer per Adresse verbundenen App hat eine eigene Stufe, die du in **Einstellungen\u00a0›\u00a0Konnektoren** bei den Tools dieser Verbindung wählst. Auf der Seite des Agenten zeigt **Tools und Zugriff**, welche Apps und Tools er nutzen darf.",
+          "Jedes Tool einer per Adresse verbundenen App hat eine eigene Stufe, die du in **Einstellungen\u00a0›\u00a0Konnektoren und MCP** bei den Tools dieser Verbindung wählst. Auf der Seite des Agenten zeigt **Tools und Zugriff**, welche Apps und Tools er nutzen darf.",
           {
             list: [
               "**Schaut nur**: liest und ändert nichts. Fragt nie.",
@@ -493,7 +493,7 @@ export const helpDe: Partial<Record<HelpSlug, HelpDocument>> = {
             ],
           },
           "Eine Aktion im eigenen Postfach von jemandem wartet nur auf diese Person. Neuer Zugriff für einen Agenten wartet auf die, die Agenten verwalten.",
-          "Lodi, deine rechte Hand, kann außerdem für dich neue Agenten freigeben, die andere Agenten vorschlagen, und Änderungen an Modell, Budget und Kanälen eines Agenten, nur wenn du darum gebeten hast. Wer dich vertritt und was Lodi freigibt, legst du unter **Einstellungen\u00a0›\u00a0Du\u00a0›\u00a0Freigaben** fest.",
+          "Lodi, deine rechte Hand, kann außerdem für dich neue Agenten freigeben, die andere Agenten vorschlagen, und Änderungen an Modell, Budget und Kanälen eines Agenten, nur wenn du darum gebeten hast. Wer dich vertritt und was Lodi freigibt, legst du unter **Einstellungen\u00a0›\u00a0Dein Konto\u00a0›\u00a0Freigaben** fest.",
         ],
       },
       {
@@ -816,7 +816,7 @@ export const helpDe: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "owner",
         heading: "Dein Konto",
         blocks: [
-          "Öffne die Adresse deines Servers und registriere dich: Das erste Konto wird Inhaber. Danach ist die Registrierung zu, und Leute kommen per Einladung dazu, über **Einstellungen\u00a0›\u00a0Mitglieder und Einladungen**.",
+          "Öffne die Adresse deines Servers und registriere dich: Das erste Konto wird Inhaber. Danach ist die Registrierung zu, und Leute kommen per Einladung dazu, über **Einstellungen\u00a0›\u00a0Mitglieder\u00a0›\u00a0Einladungen**.",
           "Bei Tailscale brauchen die Leute, die du einlädst, auch dein Tailnet. Lade sie zuerst unter https://console.tailscale.com/admin/users ein und dann in agentes.chat.",
         ],
       },
@@ -839,7 +839,7 @@ export const helpDe: Partial<Record<HelpSlug, HelpDocument>> = {
             list: [
               "Bei Tailscale installiere die Tailscale-App auf deinem Handy und melde dich im selben Tailnet an.",
               "Installiere die agentes.chat-App.",
-              "Scanne den QR-Code, den die Einrichtung gezeigt hat, oder den unter **Einstellungen\u00a0›\u00a0Dein Konto\u00a0›\u00a0Auf dem Handy öffnen**, der dich auch gleich anmeldet.",
+              "Scanne den QR-Code, den die Einrichtung gezeigt hat, oder den unter **Einstellungen\u00a0›\u00a0Dein Konto\u00a0›\u00a0Auf einem anderen Gerät öffnen\u00a0›\u00a0Handy**, der dich auch gleich anmeldet.",
             ],
           },
         ],
@@ -919,7 +919,7 @@ export const helpDe: Partial<Record<HelpSlug, HelpDocument>> = {
         blocks: [
           {
             list: [
-              "Klicke in **Einstellungen › Konnektoren › Integrationen** auf **App verbinden**, gib ihr einen Namen und wähle ihre Kanäle.",
+              "Klicke in **Einstellungen › Konnektoren und MCP › Integrationen** auf **App verbinden**, gib ihr einen Namen und wähle ihre Kanäle.",
               "Füge bei Bedarf eine Webhook-Adresse hinzu: Jede Antwort eines Agenten in ihren Kanälen geht dorthin, signiert mit [Standard Webhooks](https://www.standardwebhooks.com).",
               "Kopiere den Token und das Webhook-Secret. Sie werden nur einmal angezeigt.",
               "Poste die erste Nachricht jedes Gesprächs von außen ohne `thread_id` und den Rest mit ihrer `id` als `thread_id`. Schicke die Antworten in diesem Thread an die Person zurück.",
@@ -947,6 +947,52 @@ export const helpDe: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "Was eine App nicht kann",
         blocks: [
           "Eine App ist nie ein Mitglied und nie eine Person. Agenten beantworten, was sie postet, übernehmen daraus aber keine Regel, keine Erinnerung, keine Änderung der Anweisungen, keine Routine, keine Freigabe und keine Berechtigung. Ihren Token zu widerrufen stoppt sie sofort. Wenn ein Agent einer App antwortet, liest er von sich aus nur diese Unterhaltung und das Web: alles andere aus deinem Workspace wartet auf die Freigabe einer Person.",
+        ],
+      },
+    ],
+  },
+  "ai-plans": {
+    title: "KI-Tarife und -Konten",
+    summary:
+      "Womit deine Agenten denken, wann eine Anmeldung für alle reicht und wie du das Konto eines Agenten wechselst.",
+    sections: [
+      {
+        id: "connect",
+        heading: "Eine KI verbinden",
+        blocks: [
+          "Ein Agent denkt mit einem KI-Konto: einem Tarif, den du schon bezahlst, einmal angemeldet, oder einem API-Schlüssel. Die Tarife sind Claude, ChatGPT, Gemini, Grok, Cursor, Devin, OpenCode, GLM Coding, Kimi Code und MiniMax.",
+          "Drück auf **KI verbinden** in **Einstellungen\u00a0›\u00a0KI und Verbrauch**. Diese Seite listet alle KI-Konten des Workspace mit dem Verbrauch jedes Kontos.",
+        ],
+      },
+      {
+        id: "one-sign-in",
+        heading: "Eine Anmeldung für alle deine Agenten",
+        blocks: [
+          "Eine Anmeldung bleibt auf dem Computer, auf dem sie gemacht wurde. Dort denkt eine Anmeldung bei Claude, ChatGPT, Gemini oder Grok für jeden deiner Agenten, dem du sie gibst. Ein API-Schlüssel auch. Du brauchst nie einen Tarif pro Agent.",
+        ],
+      },
+      {
+        id: "per-agent",
+        heading: "Cursor, Devin und OpenCode",
+        blocks: [
+          "Wo jeder Agent als eigener Benutzer auf dem Computer arbeitet, wie auf dem [Computer des Workspace](/help/workspace-computer), verlangen Cursor, Devin und OpenCode eine Anmeldung pro Agent. Es ist dasselbe Konto und derselbe Tarif, für jeden Agenten neu angemeldet, und sie teilen sich seine Limits. **Eine KI für das Team verbinden** kennzeichnet diese Tarife mit **Eine Anmeldung pro Agent** und führt dich nacheinander durch die Anmeldung jedes Agenten.",
+          "Auf einem Computer, auf dem die Agenten als du arbeiten, etwa in der App auf deinem eigenen Computer, denkt auch hier eine Anmeldung für alle.",
+        ],
+      },
+      {
+        id: "switch",
+        heading: "Das Konto eines Agenten wechseln",
+        blocks: [
+          "Drück auf der Seite des Agenten auf die KI nach **Denkt mit**. Wähl ein anderes Konto, das schon verbunden ist, oder verbinde eine andere KI.",
+          "Nach einem Wechsel stellt **Auch wechseln** deine anderen Agenten um, die noch am alten Konto hängen. Wurde ein Konto abgemeldet, drück dort auf **Erneut anmelden** in **Einstellungen\u00a0›\u00a0KI und Verbrauch**.",
+        ],
+      },
+      {
+        id: "limits",
+        heading: "Limits und Kosten",
+        blocks: [
+          "Was auf einem Tarif läuft, zählt gegen dessen eigene Limits, und ein Schlüssel wird pro Nutzung abgerechnet. Erreicht ein Tarif sein Limit, kann der Agent mit einem anderen, schon verbundenen Konto denken, bis sich der Tarif erneuert.",
+          "Was die Bedingungen eines Tarifs abdecken, klärst du mit seinem Anbieter, und die Wahl zwischen Tarif und Schlüssel liegt bei dir.",
         ],
       },
     ],

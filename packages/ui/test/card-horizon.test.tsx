@@ -20,7 +20,7 @@ const card = (spec: WidgetSpec | null, over: Partial<Parameters<typeof WidgetCar
       color="green"
       size={{ w: 2, h: 1 }}
       locale="en"
-      footer={<span>Rui · 5 min ago</span>}
+      agent={{ face: <span>R</span>, name: "Rui" }}
       onOpen={() => {}}
       {...over}
     />,
@@ -61,16 +61,12 @@ describe("a card's horizon", () => {
 });
 
 describe("a widget on a board", () => {
-  test("is capped and has the horizon under its text", () => {
+  test("is capped, and no horizon under its text: its agent's foot closes it (ADR 0135 §21)", () => {
     const { container } = card({ kind: "text", items: ["All orders shipped."] }, { board: labels });
     const el = container.querySelector(".wg");
     expect(el?.hasAttribute("data-capped")).toBe(true);
-    expect(container.querySelector("canvas.ac-card-horizon")?.getAttribute("aria-hidden")).toBe("true");
-  });
-
-  test("a number with its trend keeps the trend at its foot, no horizon", () => {
-    const { container } = card({ kind: "kpi", value: 7, spark: [1, 3, 2, 5] }, { board: labels });
     expect(container.querySelector(".ac-card-horizon")).toBeNull();
+    expect(container.querySelector(".wg__say .wg__line")?.textContent).toBe("Rui");
   });
 
   test("off a board (a panel, a preview) and in Organize: neither cap nor horizon", () => {

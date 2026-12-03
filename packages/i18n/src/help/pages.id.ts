@@ -444,7 +444,7 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "tool-levels",
         heading: "Setiap alat dari aplikasi yang terhubung",
         blocks: [
-          "Setiap alat dari aplikasi yang terhubung lewat alamatnya punya level sendiri, yang dipilih di **Pengaturan\u00a0›\u00a0Konektor**, pada alat koneksi itu. Di halaman agen, **Alat dan akses** menunjukkan aplikasi dan alat mana yang boleh dipakainya.",
+          "Setiap alat dari aplikasi yang terhubung lewat alamatnya punya level sendiri, yang dipilih di **Pengaturan\u00a0›\u00a0Konektor dan MCP**, pada alat koneksi itu. Di halaman agen, **Alat dan akses** menunjukkan aplikasi dan alat mana yang boleh dipakainya.",
           {
             list: [
               "**Hanya melihat**: membaca dan tidak mengubah apa pun. Tidak pernah bertanya.",
@@ -491,7 +491,7 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
             ],
           },
           "Tindakan di kotak surat milik seseorang hanya menunggu orang itu. Akses baru untuk agen menunggu orang yang mengelola agen.",
-          "Lodi, tangan kananmu, juga bisa menyetujui untukmu agen baru yang diusulkan agen lain dan perubahan model, anggaran, serta kanal sebuah agen, hanya kalau kamu yang memintanya. Siapa yang menggantikanmu dan apa yang disetujui Lodi dipilih di **Pengaturan\u00a0›\u00a0Kamu\u00a0›\u00a0Persetujuan**.",
+          "Lodi, tangan kananmu, juga bisa menyetujui untukmu agen baru yang diusulkan agen lain dan perubahan model, anggaran, serta kanal sebuah agen, hanya kalau kamu yang memintanya. Siapa yang menggantikanmu dan apa yang disetujui Lodi dipilih di **Pengaturan\u00a0›\u00a0Akunmu\u00a0›\u00a0Persetujuan**.",
         ],
       },
       {
@@ -812,7 +812,7 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "owner",
         heading: "Akunmu",
         blocks: [
-          "Buka alamat servermu dan daftar: akun pertama menjadi pemilik. Setelah itu pendaftaran ditutup, dan orang masuk lewat undangan, dari **Pengaturan\u00a0›\u00a0Anggota dan undangan**.",
+          "Buka alamat servermu dan daftar: akun pertama menjadi pemilik. Setelah itu pendaftaran ditutup, dan orang masuk lewat undangan, dari **Pengaturan\u00a0›\u00a0Anggota\u00a0›\u00a0Undangan**.",
           "Di Tailscale, orang yang kamu undang juga perlu masuk ke tailnet-mu. Undang mereka dulu di https://console.tailscale.com/admin/users lalu di agentes.chat.",
         ],
       },
@@ -835,7 +835,7 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
             list: [
               "Di Tailscale, pasang aplikasi Tailscale di ponselmu dan masuk ke tailnet yang sama.",
               "Pasang aplikasi agentes.chat.",
-              "Pindai kode QR yang ditampilkan penyiapan, atau yang ada di **Pengaturan\u00a0›\u00a0Akunmu\u00a0›\u00a0Buka di ponselmu**, yang juga langsung memasukkanmu.",
+              "Pindai kode QR yang ditampilkan penyiapan, atau yang ada di **Pengaturan\u00a0›\u00a0Akunmu\u00a0›\u00a0Buka di perangkat lain\u00a0›\u00a0Ponsel**, yang juga langsung memasukkanmu.",
             ],
           },
         ],
@@ -915,7 +915,7 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
         blocks: [
           {
             list: [
-              "Di **Pengaturan › Konektor › Integrasi**, klik **Hubungkan app**, beri nama, lalu pilih kanalnya.",
+              "Di **Pengaturan › Konektor dan MCP › Integrasi**, klik **Hubungkan app**, beri nama, lalu pilih kanalnya.",
               "Jika mau, tambahkan alamat webhook: setiap balasan agen di kanalnya dikirim ke sana, ditandatangani dengan [Standard Webhooks](https://www.standardwebhooks.com).",
               "Salin token dan rahasia webhook. Keduanya hanya ditampilkan sekali.",
               "Posting pesan pertama setiap percakapan dari luar tanpa `thread_id`, dan sisanya dengan `id` pesan itu sebagai `thread_id`. Kirim balasan di utas itu kembali ke orangnya.",
@@ -943,6 +943,52 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "Yang tidak bisa dilakukan app",
         blocks: [
           "App tidak pernah menjadi anggota atau orang. Agen menjawab yang diposting app, tetapi tidak mengambil aturan, memori, perubahan instruksi, rutinitas, persetujuan, atau izin darinya. Mencabut tokennya langsung menghentikannya. Saat menjawab app, agen hanya membaca percakapan itu dan web dengan sendirinya: hal lain dari ruang kerjamu menunggu persetujuan seseorang.",
+        ],
+      },
+    ],
+  },
+  "ai-plans": {
+    title: "Paket dan akun AI",
+    summary:
+      "Dengan apa agenmu berpikir, kapan satu kali masuk cukup untuk semuanya, dan cara mengganti akun sebuah agen.",
+    sections: [
+      {
+        id: "connect",
+        heading: "Menghubungkan AI",
+        blocks: [
+          "Agen berpikir dengan akun AI: paket yang sudah kamu bayar, cukup masuk sekali, atau kunci API. Paketnya adalah Claude, ChatGPT, Gemini, Grok, Cursor, Devin, OpenCode, GLM Coding, Kimi Code, dan MiniMax.",
+          "Tekan **Hubungkan AI** di **Pengaturan\u00a0›\u00a0AI dan pemakaian**. Halaman itu menampilkan semua akun AI di ruang kerja, beserta pemakaian masing-masing.",
+        ],
+      },
+      {
+        id: "one-sign-in",
+        heading: "Satu kali masuk untuk semua agenmu",
+        blocks: [
+          "Proses masuk tetap di komputer tempat ia dilakukan. Di sana, satu kali masuk ke Claude, ChatGPT, Gemini, atau Grok berpikir untuk setiap agenmu yang kamu berikan. Kunci API juga begitu. Kamu tidak pernah butuh satu paket per agen.",
+        ],
+      },
+      {
+        id: "per-agent",
+        heading: "Cursor, Devin, dan OpenCode",
+        blocks: [
+          "Di tempat setiap agen bekerja sebagai pengguna tersendiri di komputer, seperti di [komputer ruang kerja](/help/workspace-computer), Cursor, Devin, dan OpenCode meminta satu proses masuk per agen. Akunnya sama dan paketnya sama, hanya masuk lagi untuk setiap agen, dan mereka berbagi batasnya. **Hubungkan AI untuk tim** menandai paket ini dengan **Satu proses masuk per agen** dan memandumu masuk untuk setiap agen secara bergiliran.",
+          "Di komputer tempat agen bekerja sebagai penggunamu, seperti aplikasi di komputermu sendiri, satu kali masuk ke paket ini juga berpikir untuk semuanya.",
+        ],
+      },
+      {
+        id: "switch",
+        heading: "Mengganti akun sebuah agen",
+        blocks: [
+          "Di halaman agen, tekan AI setelah **Berpikir dengan**. Pilih akun lain yang sudah terhubung, atau hubungkan AI lain.",
+          "Setelah mengganti, **Ganti juga** memindahkan agenmu yang lain yang masih memakai akun lama. Jika sebuah akun keluar, tekan **Masuk lagi** pada akun itu di **Pengaturan\u00a0›\u00a0AI dan pemakaian**.",
+        ],
+      },
+      {
+        id: "limits",
+        heading: "Batas dan biaya",
+        blocks: [
+          "Pekerjaan di sebuah paket dihitung ke batas paket itu sendiri, dan kunci ditagih sesuai pemakaian. Saat paket mencapai batasnya, agen bisa berpikir dengan akun lain yang sudah terhubung sampai paket diperbarui.",
+          "Apa yang dicakup ketentuan sebuah paket adalah urusanmu dengan penyedianya, dan pilihan antara paket dan kunci ada di tanganmu.",
         ],
       },
     ],

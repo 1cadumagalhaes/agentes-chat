@@ -191,7 +191,7 @@ describe("IA e uso: the viewer's own accounts", () => {
     expect(await action(row, "Entrar de novo")).toBeTruthy();
   });
 
-  test("Sign in again: the account's own email goes to Claude's sign-in unseen; another account coming back is said, with Try again only", async () => {
+  test("Sign in again: the account's own email goes to Claude's sign-in unseen; another account coming back is said, and Usar keeps it for the account's agents", async () => {
     const out = { ...WORK, status: "signed_out" as const };
     const free = { ...WORK, id: "acct_pessoal", label: "Pessoal", email: "walt@gmail.com", usedBy: [], usage: null };
     const { state, api } = await page([out, free]);
@@ -216,9 +216,26 @@ describe("IA e uso: the viewer's own accounts", () => {
     expect(shownText(dialog)).toContain(
       "O Claude entrou como walt@gmail.com, não como walt@acme.com. Saia na página do Claude e tente de novo.",
     );
-    // No agent here to think with the one that came back: nothing to use it for.
-    expect(within(dialog).queryByRole("button", { name: /^Usar / })).toBeNull();
     expect(within(dialog).getByRole("button", { name: "Tentar de novo" })).toBeTruthy();
+    // Usar keeps the one that came back for this account's agents; signed out there meanwhile, it says so.
+    const keep = api.machines.keepSignedInAccount;
+    api.machines.keepSignedInAccount = async () => {
+      throw new ApiError(409, "account.signed_in_as_gone", "gone", { email: "walt@gmail.com" });
+    };
+    await click(within(dialog).getByRole("button", { name: "Usar walt@gmail.com" }));
+    await settle(4);
+    expect(shownText(dialog)).toContain("walt@gmail.com não está mais conectada naquele computador. Entre de novo.");
+    api.machines.keepSignedInAccount = keep;
+    await click(within(dialog).getByRole("button", { name: "Usar walt@gmail.com" }));
+    await settle(4);
+    expect(state.calls.find((c) => c.method === "machines.keepSignedInAccount")?.args).toEqual([
+      ORG_ID,
+      "machine_1",
+      "acct_work",
+      "walt@gmail.com",
+    ]);
+    // Done: the sign-in's dialog closes.
+    expect(screen().queryByRole("button", { name: "Usar walt@gmail.com" })).toBeNull();
   });
 
   test("a sign-in the server refuses says why, not that the computer didn't answer; one it can't explain still does", async () => {
@@ -257,6 +274,23 @@ describe("IA e uso: the viewer's own accounts", () => {
     } finally {
       window.open = realOpen;
     }
+  });
+
+  test("disconnecting where its owner has another of its kind there, signed in for all agents: the agents move to it", async () => {
+    const pessoal = {
+      ...WORK,
+      id: "acct_pessoal",
+      label: "Pessoal",
+      email: "walt@gmail.com",
+      usedBy: [],
+      shared: true,
+    };
+    await page([{ ...WORK, shared: true }, pessoal]);
+    await click(await action(await opened(rows()[0]), "Desconectar"));
+    const confirm = screen().getAllByRole("dialog", { name: "Desconectar Trabalho?" }).at(-1) as HTMLElement;
+    expect(confirm.textContent).toContain(
+      "Ada passa a pensar com Pessoal. O MacBook sai da conta e apaga o que guardava.",
+    );
   });
 
   test("disconnecting names the agent that thinks with it; renaming saves the new name", async () => {

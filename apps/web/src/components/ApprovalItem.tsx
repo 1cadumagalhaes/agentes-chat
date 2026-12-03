@@ -4,6 +4,7 @@ import {
   type ApprovalAction,
   aheadPhase,
   approvalAction,
+  approvalEndedAt,
   approvalRisk,
   approvalTraits,
   approveAlwaysOffered,
@@ -46,12 +47,7 @@ export function decisionLabel(
   now = new Date(),
 ) {
   // Expired at its deadline (one approved ahead, at its time), not when someone decided it.
-  const at =
-    approval.status !== "expired"
-      ? approval.decidedAt
-      : aheadPhase(approval) === "lapsed"
-        ? approval.runAt
-        : approval.expiresAt;
+  const at = approvalEndedAt(approval);
   const when = at ? whenAt(t, locale, at, now) : t("common.now");
   if (approval.status === "expired") return t("approval.expiredChip", { when });
   if (approval.status === "canceled") return t("approval.canceledChip", { when });

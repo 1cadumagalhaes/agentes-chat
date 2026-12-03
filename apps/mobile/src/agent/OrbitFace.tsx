@@ -1,4 +1,4 @@
-import { WORK_RING, workRingColors, workRingSize, workRingStops } from "@agenteschat/ui/agent/orbit";
+import { WORK_RING, workRingColors, workRingReach, workRingSize, workRingStops } from "@agenteschat/ui/agent/orbit";
 import {
   Canvas,
   createPicture,
@@ -109,20 +109,43 @@ function useOrbitClock(moving: boolean): SharedValue<number> {
  * on the UI thread from a clock that runs only while it moves: still on a screen or a part of one that isn't showing
  * (`LivePause`), held while a list moves. Each face starts at its own point of the turn. The ring takes no room.
  */
-export function OrbitFace({ color, size, children }: { color: string; size: number; children: ReactNode }) {
+/**
+ * An agent at work (the web's `OrbitGlyph`): its face with one ring around it that follows the tile's outline, a gap
+ * away so it never blends into the face, and a light with a fading trail running round it, in its own colours. The
+ * track stays drawn, so the sign reads at a glance and with Reduce Motion (stronger then, the light gone). Drawn by Skia
+ * on the UI thread from a clock that runs only while it moves: still on a screen or a part of one that isn't showing
+ * (`LivePause`), held while a list moves. Each face starts at its own point of the turn. The ring takes no room: it
+ * reaches past the face. `rings`: the side it is drawn for, the face's own unless it must stay inside something round
+ * that clips it (`ringsWithin`). `on` false: the face stands in the same frame with no ring drawn and no clock running,
+ * so a face whose ring comes and goes (the conversation's pill) keeps its parent and is never made anew; the light
+ * carries on where it was.
+ */
+export function OrbitFace({
+  color,
+  size,
+  rings = size,
+  on = true,
+  children,
+}: {
+  color: string;
+  size: number;
+  rings?: number | undefined;
+  on?: boolean | undefined;
+  children: ReactNode;
+}) {
   const reduced = useReducedMotion();
   const paused = useLivePaused();
   const dark = useTheme().scheme === "dark";
   const [phase] = useState(() => Math.random() * WORK_RING.lap);
-  const clock = useOrbitClock(!reduced && !paused);
-  const { gap, width } = workRingSize(size);
+  const clock = useOrbitClock(on && !reduced && !paused);
+  const { gap, width } = workRingSize(rings);
   const reach = gap + width;
-  const box = size + reach * 2;
+  const box = rings + reach * 2;
   const ring = useMemo((): Ring => {
     const tones = workRingColors(color, dark);
     const stops = workRingStops(tones);
     const out = gap + width / 2;
-    const side = size + out * 2;
+    const side = rings + out * 2;
     const track = Skia.Paint();
     track.setAntiAlias(true);
     track.setStyle(PaintStyle.Stroke);
@@ -140,7 +163,7 @@ export function OrbitFace({ color, size, children }: { color: string; size: numb
       width,
       c: box / 2,
     };
-  }, [color, dark, size, gap, width, reach, box, reduced]);
+  }, [color, dark, rings, gap, width, reach, box, reduced]);
   const bounds = useMemo(() => Skia.XYWHRect(0, 0, box, box), [box]);
   // Nothing at all, for a step whose recording failed: nothing on the UI thread may throw.
   const [blank] = useState<SkPicture>(() => createPicture(() => undefined, { width: 1, height: 1 }));
@@ -152,18 +175,35 @@ export function OrbitFace({ color, size, children }: { color: string; size: numb
       return blank;
     }
   });
+  // The ring keeps its place among the children whether it is drawn or not, so the face's never changes.
   return (
     <View
       style={{ width: size, height: size }}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden={on}
+      importantForAccessibility={on ? "no-hide-descendants" : "auto"}
     >
       {children}
-      <Canvas pointerEvents="none" style={[styles.ring, { width: box, height: box, left: -reach, top: -reach }]}>
-        <Picture picture={picture} />
-      </Canvas>
+      {on ? (
+        <Canvas
+          pointerEvents="none"
+          style={[styles.ring, { width: box, height: box, left: (size - box) / 2, top: (size - box) / 2 }]}
+        >
+          <Picture picture={picture} />
+        </Canvas>
+      ) : null}
     </View>
   );
+}
+
+/**
+ * The largest side to draw the ring for (`OrbitFace`'s `rings`) that keeps it within `radius` of the face's centre
+ * (`workRingReach`): a face inside something round that clips (the conversation's pill, its circle when closed) wears
+ * it a little closer rather than cut at the curve.
+ */
+export function ringsWithin(radius: number): number {
+  let side = Math.floor(radius * 2);
+  while (side > 1 && workRingReach(side) > radius) side -= 1;
+  return side;
 }
 
 const styles = StyleSheet.create({

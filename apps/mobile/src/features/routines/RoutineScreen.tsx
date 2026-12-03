@@ -35,7 +35,7 @@ import {
 import { runCallText } from "@agenteschat/client/lib/routine-webhooks";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut, LayoutAnimationConfig, LinearTransition } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useOrg } from "@/providers/org";
@@ -48,6 +48,7 @@ import {
   Icon,
   type IconName,
   LineIcon,
+  RefreshControl,
   SCREEN_X,
   SkeletonList,
   Text,
@@ -431,7 +432,9 @@ function Details({ routine: r, refetch }: { routine: Routine; refetch: () => Pro
             ) : (
               <>
                 <GroupedHeader>{t("routines.form.kind.webhook")}</GroupedHeader>
-                <GroupedFooter>{t("routines.webhook.hidden")}</GroupedFooter>
+                <GroupedFooter>
+                  {t("common.joinSentences", { a: t("routines.webhook.hidden"), b: t("routines.webhook.nobody") })}
+                </GroupedFooter>
               </>
             )
           ) : null}

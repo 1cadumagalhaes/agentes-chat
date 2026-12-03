@@ -48,7 +48,7 @@ import { formatTime } from "@agenteschat/client/lib/format";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import { can } from "@agenteschat/client/lib/permissions";
 import { settingsSectionNameKey } from "@agenteschat/client/lib/personal-view";
-import { proposalWhy, removalOf, settingLineText } from "@agenteschat/client/lib/proposals";
+import { proposalWhy, removalOf, reviewWords, settingLineText } from "@agenteschat/client/lib/proposals";
 import { Button, EventPillAction, Icon } from "@agenteschat/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -167,6 +167,7 @@ function RemovalCard({
           {rows.map((p) => {
             const agent = dir.anyAgent(p.agentId);
             const name = nameOf(p);
+            const why = reviewWords(t, p);
             return (
               <li key={p.id} className="proposal-row ac-mediarow ac-mediarow--row">
                 <span className="ac-mediarow__face">
@@ -184,9 +185,9 @@ function RemovalCard({
                   <span className="proposal-row__status">{proposalOutcome(t, p, me.user.id)}</span>
                   {p.reviewed && <ProposalAction p={p} />}
                 </span>
-                {p.review && (
+                {why && (
                   <span className="ac-mediarow__body">
-                    <span className="proposal-change">{p.review}</span>
+                    <span className="proposal-change">{why}</span>
                   </span>
                 )}
               </li>
@@ -273,7 +274,7 @@ function SettingsRow({
     answer = {
       done: p.status === "accepted" && !receipt?.undoneAt && delegate?.state !== "undone",
       text: receipt?.undoneAt ? `${who} · ${t("rightHand.card.undone")}` : who,
-      note: byRightHand && delegate?.reason ? inlineWords(delegate.reason) : reviewed ? p.review : undefined,
+      note: byRightHand && delegate?.reason ? inlineWords(delegate.reason) : reviewed ? reviewWords(t, p) : undefined,
       time: at ? formatTime(i18n.language, at) : undefined,
       action: byRightHand
         ? (first && <DelegateUndo d={delegate} agentId={p.agentId} />) || undefined
@@ -377,12 +378,7 @@ function ChangeRequestProposal({ n }: { n: AppNotification }) {
   if (p) return <SettingsRow p={p} />;
   if (!agentCard) return null;
   return (
-    <AgentProposalCardView
-      messageId={agentCard.messageId}
-      proposerId={agentCard.proposedByAgentId}
-      sentAt={n.createdAt}
-      card={agentCard}
-    />
+    <AgentProposalCardView messageId={agentCard.messageId} proposerId={agentCard.proposedByAgentId} card={agentCard} />
   );
 }
 

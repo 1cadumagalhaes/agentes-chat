@@ -112,6 +112,15 @@ export const featureKeysEn = {
     search: "Search",
     withCount: "{{label}}, {{count}}",
   },
+  /** The iPhone's bottom toolbar (iOS 26 on): the button whose menu opens the places, each in a sheet. */
+  dock: {
+    goTo: "Go to",
+    /**
+     * The button's name for VoiceOver with what waits on you ("Go to, 3 waiting for you"): `label` is goTo, `waiting`
+     * the count in words (mission.waitingYou). The separator is the language's own, as in tabs.withCount.
+     */
+    goToWaiting: "{{label}}, {{waiting}}",
+  },
   home: {
     greeting: {
       morning: "Good morning, {{name}}",
@@ -134,8 +143,6 @@ export const featureKeysEn = {
     cancelAheadText: "It won't run at its time. To do it later, approve it again when the agent asks.",
     asksIn: "asks for your approval · #{{channel}}",
     asksYou: "asks for your approval",
-    expiresIn_one: "expires in {{count}} min",
-    expiresIn_other: "expires in {{count}} min",
     refuse: "Decline",
     approve: "Approve",
     hold: "Hold to approve",
@@ -158,6 +165,16 @@ export const featureKeysEn = {
       why: "Why",
       service: "Service",
       nextTime: "Next time",
+    },
+    /** Under an email's title on its card and its screen: the mailbox it goes from. */
+    fromMailbox: "from {{from}}",
+    /** "Request details", pushed from the request's screen: what it runs with and where it came from. */
+    details: {
+      does: "What {{name}} will do",
+      /** Under the values: the exact call, between backticks so it reads as code. */
+      exact: "Only this once and with these values. The exact call: `{{call}}`",
+      from: "Where it came from",
+      asked: "Asked",
     },
     whyPlaceholderF: "Why? Optional, but {{name}} learns from it",
     whyPlaceholderM: "Why? Optional, but {{name}} learns from it",
@@ -1299,17 +1316,28 @@ export const featureKeysEn = {
     /** The sheet from holding the workspace's mark in the bar, and its shorter words (ADR 0154). */
     workspacesHoldHint: "Hold to switch workspace",
     workspacesSheetFoot: "You stay signed in to all of them. Each one's notices reach you here.",
-    addWorkspaceTeamShort: "Join your team's server",
+    addWorkspaceTeamShort: "Sign in to a server",
     addWorkspaceTeamSubShort: "Address or the computer's QR code",
     addWorkspaceFoot: "You don't leave any workspace.",
-    /** Another account on the server the app is on, signed in beside this one (ADR 0183). */
-    addAccount: "Sign in to another account",
-    addAccountSub: "On {{host}}, without leaving this one",
+    /** Another account on the server the app is on, signed in beside this one (ADR 0183): another person's sign-in. */
+    addAccount: "Add another account",
+    addAccountSub: "Someone else's sign-in on {{host}}, next to yours",
     /** In Workspaces, under an account of this phone that has no workspace. */
     accountNoWorkspace: "No workspace yet",
-    teamServerLeadShort: "What your team opens in the browser.",
-    /** The team server's screen: the question is the title, in two lines on the sign-in's ruler. */
-    teamServerQuestion: "What's your team's address?",
+    teamServerLeadShort: "The one you open in the browser.",
+    /**
+     * The screen to sign in to a server by its address (the person's own or their team's, never "your team's"): the
+     * question is the title, in two lines on the sign-in's ruler.
+     */
+    teamServerQuestion: "What's the server's address?",
+    /** Conta's "Sign in on a computer" (the web's Open on another device › Computer). {{ask}}: `auth.code.ask`. */
+    computerSignIn: {
+      title: "Sign in on a computer",
+      stepOpen: "On the computer, open {{server}}.",
+      stepCode: "Choose {{ask}} on its sign-in page and type this code.",
+      stepLink: "Send yourself this link and open it on the computer.",
+      share: "Share the link",
+    },
     account: {
       title: "Account",
       save: "OK",
@@ -1318,8 +1346,6 @@ export const featureKeysEn = {
       fromCamera: "Take photo",
       removePhoto: "Remove photo",
       noCamera: "No access to the camera",
-      photoSaved: "Photo saved",
-      photoRemoved: "Photo removed",
       photoFailed: "Couldn't upload the photo",
       photoTooBig: "That photo is too big. Try another.",
       name: "Name",
@@ -1913,8 +1939,6 @@ export const featureKeysEn = {
       forgotten: "Forgotten",
     },
     thinks: "Thinks with",
-    /** The kind line of the request card on the profile: the agent's name is right above it. */
-    asksApproval: "Asks your approval",
     uses: {
       title: "What he can use",
       title_female: "What she can use",
@@ -2200,7 +2224,6 @@ export const featureKeysEn = {
       shareNote: "Sharing a phone never shares {{host}}.",
       showHow: "Show me how",
       name: "Name",
-      renamed: "Renamed to {{name}}",
       stop: "Stop {{name}}",
       /** The system alert before stopping who uses the phone now. */
       stopTitle: "Stop {{name}} on {{device}}?",
@@ -3153,6 +3176,29 @@ export const featureKeysEn = {
       title: "Title",
       titlePlaceholder: "A short name for the widget",
       titleSaved: "Title saved",
+    },
+    /** New widget's preview of the newer kinds: example names, never real data. */
+    example: {
+      stats1: "Visitors",
+      stats2: "Views",
+      stats3: "Sessions",
+      rank1: "Direct",
+      rank2: "Search",
+      rank3: "Social",
+      rank4: "Email",
+      rank5: "Ads",
+      status1: "Website",
+      status2: "Login",
+      status3: "Payments",
+      statusSlow: "slow for 10 min",
+      funnel1: "Visited",
+      funnel2: "Signed up",
+      funnel3: "Tried it",
+      funnel4: "Paid",
+      share1: "Team",
+      share2: "Personal",
+      share3: "Company",
+      share4: "Free",
     },
     /** The second line of "Automatic" in New widget's Format menu. */
     formatAuto: "{{name}} picks the best one",

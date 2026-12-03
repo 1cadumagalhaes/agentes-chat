@@ -7,6 +7,8 @@ import {
   appOAuthRedirect,
   completeGitHubAppInstall,
   convertGitHubAppManifest,
+  desktopBackPage,
+  desktopGitHubAppRedirect,
   desktopReturnPath,
   emailLocale,
   type GitHubAppInstallDeps,
@@ -15,6 +17,7 @@ import {
   githubAppInstallationView,
   githubAppManifest,
   githubOrgAccess,
+  githubPolls,
   handleGitHubAppWebhook,
   isAgentesCloud,
   isAppReturn,
@@ -25,6 +28,7 @@ import {
   missingGitHubAppEvents,
   NotFoundError,
   oauthReturnTo,
+  orgInPath,
   peekOAuthState,
   pinnedOwner,
   queueGitHubAppEvent,
@@ -38,7 +42,7 @@ import {
 } from "@agenteschat/engine";
 import { serverText } from "@agenteschat/i18n";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
-import { sessionUser } from "../auth";
+import { mintBrowserSignIn, sessionOf, sessionUser } from "../auth";
 import { apiError, errorResponse, isExpectedError } from "../http/errors";
 import {
   type AppDeps,
@@ -145,14 +149,38 @@ export function githubAppRoutes(deps: AppDeps) {
   // GitHub's returns are browser navigations: the sign-in page first where there's no session. The install return
   // started on the phone needs none: it only hands what GitHub sent back to the app.
   const navigation = signInFirst(deps.auth);
+  const base = deps.config.PUBLIC_URL.replace(/\/$/, "");
   app.use("/organizations/*", session);
-  app.use("/github-app/*", (c, next) => {
+  app.use("/github-app/*", async (c, next) => {
     if (c.req.path.endsWith("/github-app/callback")) return next();
+    // Opened by the desktop app or the phone in the system browser, with their one-time sign-in in the fragment:
+    // the web app's handover page trades it, whatever session this browser has, then comes back here. Browsers
+    // keep the fragment across a redirect that names none, so the token never reaches a server or a log.
+    if (c.req.path.endsWith("/github-app/manifest/start") && c.req.query("handover") === "1") {
+      const back = `${c.req.path}?${new URLSearchParams({ state: c.req.query("state") ?? "" })}`;
+      return c.redirect(`${base}/desktop/handover?${new URLSearchParams({ to: back })}`, 302);
+    }
     return /\/github-app\/manifest\/(start|callback)$/.test(c.req.path) ? navigation(c, next) : session(c, next);
   });
   const install = githubAppInstallDeps(deps);
-  const base = deps.config.PUBLIC_URL.replace(/\/$/, "");
   const settings = deps.extras?.githubApp;
+
+  /**
+   * Back from GitHub with how it went (`github_app=` or `github_app_error=`): the web app's page that started it, or,
+   * started in the desktop app's window, the browser's page that hands it to the app, which lands on Conectores there.
+   */
+  const backFromGitHub = (
+    returnTo: string,
+    param: "github_app" | "github_app_error",
+    value: string,
+    org = orgInPath(desktopReturnPath(returnTo)),
+  ) =>
+    isDesktopReturn(returnTo)
+      ? desktopBackPage(
+          base,
+          desktopGitHubAppRedirect(org, param === "github_app" ? { code: value } : { error: value }),
+        )
+      : oauthFailedUrl(base, returnTo, param, value);
 
   /** The holder for the server's owner, off agentes.chat; null for anyone else. */
   const ownerSettings = async (userId: string): Promise<GitHubAppSettings | null> =>
@@ -180,6 +208,10 @@ export function githubAppRoutes(deps: AppDeps) {
             installations: z.array(Installation),
             setup: Setup.nullable(),
             ownerCreates: z.boolean(),
+            polled: z.boolean().openapi({
+              description:
+                "GitHub's webhook doesn't reach this server (or the app has no webhook secret), so agents read GitHub every minute instead, on the repositories they worked on.",
+            }),
           }),
         ),
         ...errors,
@@ -202,6 +234,7 @@ export function githubAppRoutes(deps: AppDeps) {
           installations: rows.map(githubAppInstallationView),
           setup: holder ? await setupOf(holder) : null,
           ownerCreates,
+          polled: await githubPolls(install.app, deps.config.PUBLIC_URL),
         },
         200,
       );
@@ -221,7 +254,7 @@ export function githubAppRoutes(deps: AppDeps) {
           z.object({
             returnTo: z.string().max(500).optional().openapi({
               description:
-                'Path to land on afterwards; "app:connectors" from the phone app (the callback hands the return back to the app, which finishes with `…/github-app/complete`).',
+                'Path to land on afterwards; "app:connectors" from the phone app (the callback hands the return back to the app, which finishes with `…/github-app/complete`); `"desktop:"` + the path from the desktop app\'s window (the callback finishes in the browser, then hands how it went to the app).',
             }),
           }),
         ),
@@ -373,7 +406,7 @@ export function githubAppRoutes(deps: AppDeps) {
       security,
       summary: "GitHub's redirect after installing (browser navigation)",
       description:
-        "Checks the state and that the person's GitHub account can see the installation, binds it to the organization (its GitHub when it had none), then redirects to the web app with `github_app=installed`, or `github_app_error=` `requested`, `cancelled`, `expired`, `used`, `other_account`, `not_visible`, `other_workspace`, `installed_outside`, `owner_required`, `owner_unknown`, `not_allowed`, `misconfigured` (GitHub refused this server's app: its client id or secret is wrong, which is logged as an error) or `failed`. A new binding needs an installation GitHub made after the state was issued (`installed_outside` otherwise, also for `setup_action=update` of one not bound here, and for `setup_action=install` without a state: installed from GitHub's own page). `setup_action=update` without a state (repositories changed on GitHub's own page) lands on the web app with nothing to finish. Started by the phone app: no session needed, it redirects to `agenteschat://connectors/oauth` with `state`, `code` and `installation_id` (or `error`).",
+        "Checks the state and that the person's GitHub account can see the installation, binds it to the organization (its GitHub when it had none), then redirects to the web app with `github_app=installed`, or `github_app_error=` `requested`, `cancelled`, `expired`, `used`, `other_account`, `not_visible`, `other_workspace`, `installed_outside`, `owner_required`, `owner_unknown`, `not_allowed`, `misconfigured` (GitHub refused this server's app: its client id or secret is wrong, which is logged as an error) or `failed`. A new binding needs an installation GitHub made after the state was issued (`installed_outside` otherwise, also for `setup_action=update` of one not bound here, and for `setup_action=install` without a state: installed from GitHub's own page). `setup_action=update` without a state (repositories changed on GitHub's own page) lands on the web app with nothing to finish. Started by the phone app: no session needed, it redirects to `agenteschat://connectors/oauth` with `state`, `code` and `installation_id` (or `error`). Started in the desktop app's window (`returnTo: \"desktop:\"` + a path): finished here the same way, then to the browser page `/desktop/back`, whose fragment carries the app's link `agenteschat://desktop/connectors/oauth` with `org`, `state=github_app` and `code=installed` (or `error=` the reason above).",
       request: {
         query: z.object({
           state: z.string().optional(),
@@ -400,7 +433,7 @@ export function githubAppRoutes(deps: AppDeps) {
       // Repositories changed on GitHub's own page (the app redirects on update): nothing of ours to finish or to fail.
       if (!q.state && q.setup_action === "update" && !q.error) return c.redirect(`${base}/`, 302);
       const fail = (reason: string) =>
-        c.redirect(oauthFailedUrl(base, started?.returnTo ?? "/", "github_app_error", reason), 302);
+        c.redirect(backFromGitHub(started?.returnTo ?? "/", "github_app_error", reason, started?.orgId), 302);
       if (refused) return fail(refused);
       // Installed from GitHub's own page, or approved there from a request: no install of ours started it.
       if (!q.state && q.installation_id && q.setup_action === "install") return fail("installed_outside");
@@ -414,8 +447,7 @@ export function githubAppRoutes(deps: AppDeps) {
           installationId: q.installation_id,
           setupAction: q.setup_action,
         });
-        const sep = returnTo.includes("?") ? "&" : "?";
-        return c.redirect(`${base}${returnTo}${sep}github_app=installed`, 302);
+        return c.redirect(backFromGitHub(returnTo, "github_app", "installed", started?.orgId), 302);
       } catch (error) {
         const reason = oauthFailure(error);
         if (reason === "failed" || reason === "misconfigured") {
@@ -456,9 +488,17 @@ export function githubAppRoutes(deps: AppDeps) {
       tags,
       security,
       summary: "Start creating this server's GitHub App on GitHub (the server's owner); open `startUrl`",
-      description: `${ownerOnly} 409 \`github_app_env\` while \`GITHUB_APP_ID\` is set. \`startUrl\` is this server's page that sends the manifest to GitHub, valid for an hour and only for this person: GitHub creates the app under their account and comes back to \`/github-app/manifest/callback\`, which keeps it sealed and lands on \`returnTo\` with \`github_app=created\` or \`github_app_error=\`.`,
+      description: `${ownerOnly} 409 \`github_app_env\` while \`GITHUB_APP_ID\` is set. \`startUrl\` is this server's page that sends the manifest to GitHub, valid for an hour and only for this person: GitHub creates the app under their account and comes back to \`/github-app/manifest/callback\`, which keeps it sealed and lands on \`returnTo\` with \`github_app=created\` or \`github_app_error=\`. \`handover\`: the page opens in a browser without this session (the desktop app, the phone), so \`startUrl\` also carries a one-time sign-in of this session in its fragment (single use, a few minutes), which the web app's \`/desktop/handover\` trades first.`,
       request: {
-        body: body(z.object({ returnTo: z.string().max(500).optional().openapi({ description: "Path to land on." }) })),
+        body: body(
+          z.object({
+            returnTo: z.string().max(500).optional().openapi({
+              description:
+                'Path to land on; `"desktop:"` + the path from the desktop app\'s window (handed back to it).',
+            }),
+            handover: z.boolean().optional().openapi({ description: "Sign the system browser in on the way." }),
+          }),
+        ),
       },
       responses: {
         200: json(z.object({ startUrl: z.string() })),
@@ -477,9 +517,14 @@ export function githubAppRoutes(deps: AppDeps) {
         return apiError(c, 429, "rate_limited", "Too many tries. Wait a minute.");
       }
       const asked = oauthReturnTo(c.req.valid("json").returnTo);
-      const returnTo = isDesktopReturn(asked) ? desktopReturnPath(asked) : asked.startsWith("/") ? asked : "/";
+      const returnTo = isDesktopReturn(asked) || asked.startsWith("/") ? asked : "/";
       const state = issueManifestState(deps.config.AGENTES_SECRET, { userId: user.id, returnTo });
-      return c.json({ startUrl: `${base}/api/app/github-app/manifest/start?state=${encodeURIComponent(state)}` }, 200);
+      const startUrl = `${base}/api/app/github-app/manifest/start?state=${encodeURIComponent(state)}`;
+      if (!c.req.valid("json").handover) return c.json({ startUrl }, 200);
+      const current = await sessionOf(deps.auth, c.req.raw.headers);
+      if (!current) return apiError(c, 401, "unauthorized", "Sign in to continue");
+      const { token } = await mintBrowserSignIn(deps.auth, current.session.token);
+      return c.json({ startUrl: `${startUrl}&handover=1#token=${token}` }, 200);
     },
   );
 
@@ -516,7 +561,7 @@ export function githubAppRoutes(deps: AppDeps) {
       const { state } = c.req.valid("query");
       const checked = await manifestState(state, user.id);
       if (checked.refused) {
-        return c.redirect(oauthFailedUrl(base, checked.returnTo, "github_app_error", checked.refused), 302);
+        return c.redirect(backFromGitHub(checked.returnTo, "github_app_error", checked.refused), 302);
       }
       const [row] = await deps.db
         .select({ locale: schema.users.locale })
@@ -545,7 +590,7 @@ export function githubAppRoutes(deps: AppDeps) {
       security,
       summary: "GitHub's redirect after creating this server's GitHub App (browser navigation)",
       description:
-        "Same person and still the server's owner: GitHub's app for the code (`POST /app-manifests/{code}/conversions`) is kept sealed, then back to the web app with `github_app=created`, or `github_app_error=` `expired`, `other_account`, `not_allowed` or `failed`.",
+        "Same person and still the server's owner: GitHub's app for the code (`POST /app-manifests/{code}/conversions`) is kept sealed, then back to the web app with `github_app=created`, or `github_app_error=` `expired`, `other_account`, `not_allowed` or `failed`. Started in the desktop app's window (`returnTo: \"desktop:\"` + a path): to the browser page `/desktop/back`, whose fragment carries the app's link `agenteschat://desktop/connectors/oauth` with the path's `org`, `state=github_app` and `code=created` (or `error=`).",
       request: { query: z.object({ code: z.string().max(200).optional(), state: z.string().max(1000).optional() }) },
       responses: { 302: { description: "Back to the web app" }, ...errors },
     }),
@@ -553,8 +598,8 @@ export function githubAppRoutes(deps: AppDeps) {
       const user = c.get("user");
       const q = c.req.valid("query");
       const checked = await manifestState(q.state, user.id);
-      const back = (returnTo: string, param: string, value: string) =>
-        c.redirect(oauthFailedUrl(base, returnTo, param, value), 302);
+      const back = (returnTo: string, param: "github_app" | "github_app_error", value: string) =>
+        c.redirect(backFromGitHub(returnTo, param, value), 302);
       if (checked.refused) return back(checked.returnTo, "github_app_error", checked.refused);
       if (!q.code) return back(checked.returnTo, "github_app_error", "failed");
       try {

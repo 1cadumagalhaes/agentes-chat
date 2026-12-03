@@ -8,6 +8,7 @@ import type { LegacyPrefsPatch, LodiPrefs, LodiPrefsPatch } from "../lib/right-h
 import type { Seat } from "../lib/seat";
 import type { ServerRelease } from "../lib/server-release";
 import type { TeamWeekAct } from "../lib/team-week";
+import type { UnreadThreads } from "../lib/unread";
 import type { Wallpaper } from "../lib/wallpaper";
 import type { AudienceChoice } from "../lib/who-sees";
 import type { WikiAccess } from "../lib/wiki";
@@ -61,6 +62,8 @@ import type {
   AgentLineChange,
   AgentMailbox,
   AgentMailboxInput,
+  AgentOwnMcp,
+  AgentOwnMcpChange,
   AgentPlanUsage,
   AgentProposal,
   AgentProxies,
@@ -270,6 +273,7 @@ import type {
   MoveAgentsResult,
   MySuggestion,
   NewAgentSetup,
+  NotebookPage,
   NoticeCategory,
   NoticePrefs,
   NotificationCount,
@@ -301,12 +305,14 @@ import type {
   PushDeviceInput,
   ReactionCount,
   ReadOnlyOrgSettings,
+  RecentPlace,
   Reminder,
   ReminderInput,
   RemovalPreview,
   RequestHeader,
   RightHandApprovals,
   RightHandApprovalsInput,
+  RightHandPlace,
   Role,
   RoleInput,
   RoleMailLoss,
@@ -367,6 +373,7 @@ import type {
   SurfaceLinks,
   SurfaceNudge,
   SurfacePage,
+  TalkAsk,
   TaskManagerView,
   TaskOutput,
   TaskSteps,
@@ -498,6 +505,10 @@ export interface ApiClient {
         text?: string | null;
         /** Files (artifact ids) sent with the take. */
         attachments?: string[];
+        /** What it is about in the file beside the chat (ADR 0199): the message's `meta.liveRef`, as for text. */
+        liveRef?: { artifactId: string; selection?: unknown };
+        /** Sent from the thread panel ("Responder"): the server marks the thread opened by the reply, as for text. */
+        openThread?: boolean;
       },
     ): Promise<{ clipId: string }>;
   };
@@ -1190,6 +1201,8 @@ export interface ApiClient {
          * another file or another conversation.
          */
         liveRef?: LiveRefInput;
+        /** "Citar": the passages quoted in `body`, in order, each with its message or file. Stored as `meta.quotes`. */
+        quotes?: { text: string; messageId?: string; artifactId?: string }[];
       },
     ): Promise<Message>;
     reactions(orgId: string, messageId: string): Promise<ReactionCount[]>;
@@ -1313,8 +1326,11 @@ export interface ApiClient {
     ): Promise<{ installation: GitHubAppInstallation }>;
     /** Unbinds an installation and uninstalls the app from that GitHub account; `uninstalled` false: GitHub didn't. */
     remove(orgId: string, id: string): Promise<{ uninstalled: boolean }>;
-    /** The server's owner: this server's page that sends the manifest to GitHub, to open. */
-    startManifest(returnTo: string): Promise<string>;
+    /**
+     * The server's owner: this server's page that sends the manifest to GitHub, to open. `handover`: it opens in a
+     * browser without this session (the desktop app, the phone), so it carries a one-time sign-in.
+     */
+    startManifest(returnTo: string, handover?: boolean): Promise<string>;
     /** The server's owner: removes the app made from Settings. */
     removeSettings(): Promise<GitHubAppSetup>;
     /** Repositories the organization's GitHub reaches, by account. */
@@ -1335,6 +1351,8 @@ export interface ApiClient {
     computer(orgId: string, agentId: string): Promise<AgentComputer>;
     /** Which computer the agent uses: a connected machine, or `null` for none. */
     setTarget(orgId: string, agentId: string, machineId: string | null): Promise<ComputerTarget>;
+    /** Adding takes whoever connected the agent's computer; removing, anyone who manages the agent. */
+    setOwnMcp(orgId: string, agentId: string, change: AgentOwnMcpChange | boolean): Promise<AgentOwnMcp>;
   };
   /** Bring your own devices: computers people connect and the phones they reach, as agents' targets. */
   devices: {
@@ -1398,6 +1416,10 @@ export interface ApiClient {
     hostOn(orgId: string): Promise<HostComputer>;
     /** ADR 0056 §10: whether the workspace gets its own computer, and how far it is (every member). */
     computerSetup(orgId: string): Promise<ComputerSetup>;
+    /** Where the viewer's own right hand works, and the computers of theirs it may move to (ADR 0175). */
+    rightHandPlace(orgId: string): Promise<RightHandPlace>;
+    /** Puts the viewer's own right hand on a computer they connected, or with null on the workspace's. */
+    setRightHandPlace(orgId: string, machineId: string | null): Promise<RightHandPlace>;
     /**
      * ADR 0036 §5, the device flow: the computer made the code; the person sees it here
      * (`machine.device_not_found` once expired, used or unknown).
@@ -1501,6 +1523,11 @@ export interface ApiClient {
     renameAccount(orgId: string, machineId: string, accountId: string, label: string): Promise<MachineAccount>;
     /** Its owner (or whoever connected the computer) disconnects it; the computer signs it out and deletes it. */
     removeAccount(orgId: string, machineId: string, accountId: string): Promise<void>;
+    /**
+     * Its owner keeps the other account a sign-in again came back as (`signedInAs`) for its agents; refused with
+     * `account.signed_in_as_gone` when the computer no longer has it signed in.
+     */
+    keepSignedInAccount(orgId: string, machineId: string, accountId: string, email: string): Promise<MachineAccount>;
   };
   skills: {
     /** The org library. */
@@ -1640,6 +1667,9 @@ export interface ApiClient {
     confirm(orgId: string, memoryId: string): Promise<Memory>;
     /** Undoes a change the agent made from the chat (`update.undo.path`). */
     revert(orgId: string, memoryId: string): Promise<void>;
+    /** The agent's notebook: `shared` null for who doesn't edit the agent, `mine` what it noted in the viewer's DM. */
+    notebook(orgId: string, agentId: string): Promise<{ shared: NotebookPage | null; mine: NotebookPage }>;
+    saveNotebook(orgId: string, agentId: string, page: "shared" | "mine", content: string): Promise<NotebookPage>;
   };
   proposals: {
     /** The newest 200, pending ones first; with `ids`, only those (a chat card's rows). */
@@ -2083,6 +2113,10 @@ export interface ApiClient {
     setPref(orgId: string, category: NoticeCategory, on: boolean): Promise<NoticePrefs>;
     /** "Pedir a um admin": an inbox row for whoever may do it (`admin_ask`); how many it reached. */
     askAdmins(orgId: string, ask: AdminAsk): Promise<{ sent: number }>;
+    /** "Pedir para falar" in a conversation: my own asks and the waiting ones I may decide. */
+    talkAsks(orgId: string, channelId: string): Promise<{ asks: TalkAsk[] }>;
+    askToTalk(orgId: string, input: { messageId: string; agentId: string }): Promise<TalkAsk>;
+    decideTalkAsk(orgId: string, askId: string, decision: "once" | "always" | "denied"): Promise<TalkAsk>;
   };
   calendar: {
     /** Events, routine runs, reminders, issue deadlines and proposals between `from` and `to` (ISO). */
@@ -2321,12 +2355,18 @@ export interface ApiClient {
   reads?: {
     mute(orgId: string, channelId: string, muted: boolean): Promise<void>;
     markThreadRead(orgId: string, threadId: string): Promise<void>;
-    /** How many threads I follow have a reply I haven't read (at most 100). */
-    unreadThreads(orgId: string): Promise<number>;
+    /** How many threads I follow have a reply I haven't read, and how many wait on me (at most 100 each). */
+    unreadThreads(orgId: string): Promise<UnreadThreads>;
+    /** "Marcar tudo como lido" on Threads: every thread that count counts, read now; how many it read. */
+    markAllThreadsRead?(orgId: string): Promise<number>;
     /** The tasks whose conversation has a reply I haven't read, with the ones that mention me (ADR 0145). */
     unreadTasks?(orgId: string): Promise<UnreadTask[]>;
     /** The live files whose conversation has a reply I haven't read, with the ones that mention me (ADR 0199). */
     unreadFiles?(orgId: string): Promise<UnreadFile[]>;
+  };
+  /** Where I was, on any device (`GET …/recents`): "Continuar de onde parou" and ⌘K's first rows. */
+  recents?: {
+    list(orgId: string, limit?: number): Promise<RecentPlace[]>;
   };
   /** "Trabalhando agora": agent runs in progress in the conversations you are in (any member). */
   working?: {

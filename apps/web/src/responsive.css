@@ -26,7 +26,8 @@
     overflow-x: hidden;
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-  .shell__main--chat {
+  .shell__main--chat,
+  :root[data-keyboard] .shell__main {
     padding-bottom: 0;
   }
   /* A phone has no room for the sheet's margin: the page fills the screen, square, as before. */
@@ -84,8 +85,27 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* The menu button and its count of what waits for me behind it (NavToggle): red, as the sidebar's count of what
+     calls on me, on the rail's 16px count (`.channel__icon-count`'s type), ringed in the bar's colour. */
   .nav-toggle {
+    position: relative;
+    display: inline-flex;
     flex: none;
+  }
+  .nav-toggle > .ac-count {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 var(--space-1);
+    font-size: 10px;
+    font-weight: 700;
+    font-variant-numeric: normal;
+    background: var(--danger);
+    color: var(--raised);
+    box-shadow: 0 0 0 2px var(--surface);
+    pointer-events: none;
   }
 
   /* The drawer: same sidebar, off-canvas. Hidden (and out of the tab order) while closed.
@@ -209,6 +229,10 @@
   }
   .channel__composer {
     padding: 0 10px calc(env(safe-area-inset-bottom, 0px) + 10px);
+  }
+  /* The keyboard covers the home bar: no gap above it. */
+  :root[data-keyboard] .channel__composer {
+    padding-bottom: 10px;
   }
   .channel__notice {
     margin-right: 12px;

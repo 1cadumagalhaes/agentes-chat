@@ -1,4 +1,4 @@
-import { keys, useChannels, useMuteChannel, useSidebarView } from "@agenteschat/client";
+import { keys, useChannels, useMuteChannel, useRecents, useSidebarView } from "@agenteschat/client";
 import { canTalk, listsAgent } from "@agenteschat/client/lib/audience";
 import { waitingComputerByAgent } from "@agenteschat/client/lib/machine-outages";
 import { isRightHand, rightHandOf } from "@agenteschat/client/lib/right-hand";
@@ -14,6 +14,8 @@ import { readValueSync, STORED, writeValue } from "@/lib/storage";
 import { useOrg } from "@/providers/org";
 import { useRealtime } from "@/providers/realtime";
 import {
+  FAB_ROOM,
+  Fab,
   type HeaderAction,
   LargeTitleScreen,
   LIST_AVATAR,
@@ -39,7 +41,7 @@ import { pickOne } from "../shared/PickerSheet";
 import { ChannelTile } from "../shared/parts";
 import { useHiddenAgents, useWorkingNow } from "../shared/queries";
 import { SheetHostProvider } from "../shared/SheetHost";
-import { useTabHeader } from "../shared/tabHeader";
+import { FAB_HERE, openNew, useTabHeader } from "../shared/tabHeader";
 import { alongInAccessory } from "../work-along/logic";
 import { useHasWorkAlong } from "../work-along/WorkAlong";
 import { ChatsSplit, OpenFirstChat, SplitHandoff } from "./ChatsSplit";
@@ -70,6 +72,7 @@ import {
 } from "./logic";
 import { type PinnedItem, PinnedStrip } from "./PinnedStrip";
 import { usePins } from "./pins";
+import { RecentPlaceRow } from "./RecentPlaceRow";
 import { firstChatOf, useChatOpener } from "./split";
 import { TeamPeek } from "./TeamPeek";
 import { teamPeekers } from "./team-peek";
@@ -91,6 +94,11 @@ const MOVING_ROWS = 30;
 const PEEK = Platform.OS === "ios";
 /** iOS 26 holds the work-along line in the tab bar's accessory, over the bar: the faces would rise behind it. */
 const ACCESSORY = alongInAccessory(Platform.OS, Platform.Version);
+/**
+ * The view's menu in the bar: Material's filter mark on Android (the bulleted list read as "show as a list"), the
+ * list's own glyph where iOS draws it in a pane (its bar's button is the system's symbol).
+ */
+const VIEW_ICON = Platform.OS === "android" ? "filter" : "list";
 
 /**
  * How Conversas lists a team's conversations (`HomeView`), remembered on this phone: Recentes, or Seções, the person's
@@ -120,9 +128,10 @@ export function useHidesQuietGeneral(): boolean {
 }
 
 /**
- * Conversas, the home: the large title with Você and "+" (Novo) in the bar, over a light sky, and the right hand's own
- * field under it (no greeting: the home stays clean). Under the field, the workspace's own computer while it is being
- * prepared, and a notice per computer that went offline with agents waiting for it. Then Início's widgets (the way to
+ * Conversas, the home: the large title with Você and "+" (Novo) in the bar (on Android "Novo" is the extended FAB
+ * over the list instead), over a light sky, and the right hand's own field under it (no greeting: the home stays
+ * clean). Under the field, the workspace's own computer while it is being prepared, and a notice per computer that went
+ * offline with agents waiting for it. Then Início's widgets (the way to
  * Dashboards, ADR 0135 §15), what is pinned on a strip that scrolls sideways (`PinnedStrip`), and Recentes: every
  * conversation by its latest activity with no grouping, the first ones and "See all". Each part is collapsible
  * (remembered). An agent's row and face say it waits on your ok, waits for its computer, or what it is doing. A row
@@ -183,8 +192,9 @@ function Home() {
   const tabHeader = useTabHeader();
   const dir = useDirectory();
   // A team's Conversas lists its conversations by latest activity or by the person's sections: the choice is a glass button beside
-  // "+" that opens the system's menu (Android: the app's picker). Its icon stays the same whichever view is on (one
-  // that changed with the choice read as a different button each time); the menu's check says which.
+  // "+" that opens the system's menu (Android: the app's picker, beside the mark, "+" being the FAB). Its icon stays
+  // the same whichever view is on (one that changed with the choice read as a different button each time); the menu's
+  // check says which.
   const personal = isPersonal(org);
   const [view, setView] = useHomeView(personal);
   const viewTitle = t("mobile.chats.view.title");
@@ -193,7 +203,7 @@ function Home() {
   const header = useMemo(() => {
     if (personal) return tabHeader;
     const viewAction: HeaderAction = {
-      icon: "list",
+      icon: VIEW_ICON,
       sf: "line.3.horizontal.decrease",
       label: viewTitle,
       menuTitle: viewTitle,
@@ -242,6 +252,8 @@ function Home() {
   const toggleWidgets = useCallback(() => toggle("widgets"), [toggle]);
   // An administrator reads every channel (ADR 0151): the ones they aren't in wait at the end of the home.
   const others = (useChannels(orgId).data ?? []).filter((c) => c.seenAsAdmin);
+  // "Continuar de onde parou": the one place I was last, on any device (the web's card on Início shows three).
+  const resume = useRecents(orgId).data?.[0];
   // Beside the open conversation (ADR 0212) a conversation opens in the split's pane rather than pushed.
   const opener = useChatOpener();
   const menus = useRowMenus();
@@ -354,7 +366,19 @@ function Home() {
       backdrop={empty || failed ? undefined : <GreetingSky />}
       below={empty || failed ? undefined : <Greeting after={ask} />}
       pull={pull}
-      {...(peekers ? { pastEnd: (scroll) => <TeamPeek scroll={scroll} agents={peekers} /> } : {})}
+      // Android: "Novo" is the extended FAB over the list's foot (no "+" in the bar), in the screen's fixed layer over
+      // its foot, which hands it the list: it folds to its glyph once the large title has scrolled away. The list keeps
+      // its room at its end.
+      {...(FAB_HERE
+        ? {
+            bottomInset: FAB_ROOM,
+            pastEnd: (scroll) => (
+              <Fab icon="plus" label={t("mobile.new.title")} extended scroll={scroll} onPress={openNew} />
+            ),
+          }
+        : peekers
+          ? { pastEnd: (scroll) => <TeamPeek scroll={scroll} agents={peekers} /> }
+          : {})}
     >
       {opener ? <OpenFirstChat channelId={first?.channelId ?? null} threadId={first?.threadId ?? null} /> : null}
       {/* Being deleted, its line comes first and alone: its work stopped, nothing else is news (ADR 0088 §7). */}
@@ -391,6 +415,17 @@ function Home() {
           ) : null}
           {list.loading ? null : (
             <>
+              {resume ? (
+                <LandRow land={load.landing} fresh>
+                  <CollapsibleSection
+                    title={t("recents.title")}
+                    collapsed={collapsed.includes("continue")}
+                    onToggle={() => toggle("continue")}
+                  >
+                    <RecentPlaceRow place={resume} />
+                  </CollapsibleSection>
+                </LandRow>
+              ) : null}
               {/* Início's widgets, and the way to Dashboards ("See all"), not a tab (ADR 0135 §15). */}
               <LandRow land={load.landing}>
                 <HomeWidgets collapsed={collapsed.includes("widgets")} onToggle={toggleWidgets} />

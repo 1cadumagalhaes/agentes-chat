@@ -33,6 +33,13 @@ function returnCode(
  */
 export function showReturnNotices(t: TFunction, show: ToastStore["show"], location: Location = window.location) {
   const url = new URL(location.href);
+  showNoticesIn(t, show, url);
+  const next = url.pathname + url.search + url.hash;
+  if (next !== location.pathname + location.search + location.hash) window.history.replaceState(null, "", next);
+}
+
+/** What `url`'s parameters say, as toasts; takes them out of `url`. */
+export function showNoticesIn(t: TFunction, show: ToastStore["show"], url: URL) {
   for (const param of OAUTH_ERRORS) {
     const code = url.searchParams.get(param);
     if (code === null) continue;
@@ -51,6 +58,4 @@ export function showReturnNotices(t: TFunction, show: ToastStore["show"], locati
     url.searchParams.delete("mail");
     url.searchParams.delete("account");
   }
-  const next = url.pathname + url.search + url.hash;
-  if (next !== location.pathname + location.search + location.hash) window.history.replaceState(null, "", next);
 }

@@ -1,6 +1,7 @@
 import type { AgentBrain, BrainScope, MachineAccount } from "@agenteschat/client";
 import { keys, useAgentBrain, useAiAccounts, useApi, useMachines, useModels } from "@agenteschat/client";
 import { CLI_OF_BRAIN } from "@agenteschat/client/lib/activity";
+import { ownsAgentMe } from "@agenteschat/client/lib/agent-owner";
 import {
   accountChoices,
   accountInLine,
@@ -33,7 +34,7 @@ import { limitOffers, planState } from "@agenteschat/ui/plan-state";
 import { useQueryClient } from "@tanstack/react-query";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useOrg } from "@/providers/org";
@@ -48,6 +49,8 @@ import {
   insetPastFold,
   motion,
   ProviderLogo,
+  padPastFold,
+  RefreshControl,
   SCREEN_X,
   SkeletonList,
   Text,
@@ -151,7 +154,7 @@ export function AgentAiScreen({ agentId }: { agentId: string }) {
   const g = agentGrammar(name);
   const ownerFirst = agent?.ownerUserId ? dir.memberById.get(agent.ownerUserId)?.name.split(" ")[0] : undefined;
   // As on the web: its owner and who manages it (the server's `canManage`) load it, members don't.
-  const allowed = (meId !== null && agent?.ownerUserId === meId) || managesAgent(agent);
+  const allowed = ownsAgentMe(agent, meId) || managesAgent(agent);
   const brain = useAgentBrain(orgId, agentId, allowed);
   const { pending, save } = useSaveBrain(agentId);
   const qc = useQueryClient();
@@ -643,11 +646,18 @@ const CHANGE_FACE = 28;
 
 /** How far the dock travels to leave the screen, past its own height. */
 const DOCK_OUT = 28;
+/**
+ * Android docks the effort in Material 3's bottom bar (16 at its sides, 12 over it and under it, the bars' tone, across
+ * the screen's foot) instead of a capsule floating over the list.
+ */
+const DOCKED = Platform.OS === "android";
+/** Between the list's last row and the effort's bar over it. */
+const DOCK_CLEAR = 16;
 
 /**
- * The effort, floating over the model list in the thumb's reach, whatever is scrolled under it. It slides away with
- * "Automático", which picks the effort too. Folded like a book, the ramp keeps to the half past the fold, so its thumb
- * never slides through the curve (ADR 0212).
+ * The effort, floating over the model list in the thumb's reach, whatever is scrolled under it (on Android docked in
+ * the bottom bar across the screen's foot, `DOCKED`). It slides away with "Automático", which picks the effort too.
+ * Folded like a book, the ramp keeps to the half past the fold, so its thumb never slides through the curve (ADR 0212).
  */
 function EffortDock({
   agentId,
@@ -677,6 +687,24 @@ function EffortDock({
   const slid = useAnimatedStyle(() => ({
     transform: [{ translateY: out.get() * (height.get() + insets.bottom + DOCK_OUT) }],
   }));
+  const ramp = (
+    <EffortRamp
+      value={effort.value}
+      onChange={effort.change}
+      levels={
+        view
+          ? effortLevelsFor(
+              view.brain,
+              view.brain === "model" ? dir.agentById.get(agentId)?.model : view.effectiveModel,
+              view.options,
+            )
+          : []
+      }
+      kind={view?.brain}
+      color={agentLook(dir.agentById.get(agentId)).color}
+      disabled={view?.canEdit !== true}
+    />
+  );
   return (
     <Animated.View
       pointerEvents={shown ? "auto" : "none"}
@@ -687,30 +715,27 @@ function EffortDock({
         onHeight(e.nativeEvent.layout.height);
       }}
       style={[
-        styles.dock,
-        { bottom: insets.bottom + 8, boxShadow: shadows.e2 },
-        foldSide && insetPastFold(foldSide, SCREEN_X),
+        ...(DOCKED
+          ? [
+              styles.docked,
+              { paddingBottom: insets.bottom + 12, backgroundColor: colors.chrome },
+              foldSide && padPastFold(foldSide, SCREEN_X),
+            ]
+          : [
+              styles.dock,
+              { bottom: insets.bottom + 8, boxShadow: shadows.e2 },
+              foldSide && insetPastFold(foldSide, SCREEN_X),
+            ]),
         slid,
       ]}
     >
-      <Glass liquid intensity={70} style={[styles.dockGlass, { borderColor: colors.line2 }]}>
-        <EffortRamp
-          value={effort.value}
-          onChange={effort.change}
-          levels={
-            view
-              ? effortLevelsFor(
-                  view.brain,
-                  view.brain === "model" ? dir.agentById.get(agentId)?.model : view.effectiveModel,
-                  view.options,
-                )
-              : []
-          }
-          kind={view?.brain}
-          color={agentLook(dir.agentById.get(agentId)).color}
-          disabled={view?.canEdit !== true}
-        />
-      </Glass>
+      {DOCKED ? (
+        ramp
+      ) : (
+        <Glass liquid intensity={70} style={[styles.dockGlass, { borderColor: colors.line2 }]}>
+          {ramp}
+        </Glass>
+      )}
     </Animated.View>
   );
 }
@@ -754,7 +779,12 @@ export function AgentModelScreen({ agentId, scope }: { agentId: string; scope?: 
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />}
-        contentContainerStyle={[styles.in, { paddingBottom: insets.bottom + 24 + (fixed ? dock : 0) }]}
+        // The list's end clears the effort over it: the floating capsule's room (iOS), or the docked bar's whole height
+        // (Android, the navigation bar's inset in it).
+        contentContainerStyle={[
+          styles.in,
+          { paddingBottom: fixed && DOCKED ? dock + DOCK_CLEAR : insets.bottom + 24 + (fixed ? dock : 0) },
+        ]}
       >
         {brain.isPending ? (
           <SkeletonList rows={4} />
@@ -830,4 +860,6 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     overflow: "hidden",
   },
+  // Android's docked bar across the screen's foot (its bottom room, the navigation bar's inset and 12, set inline).
+  docked: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: SCREEN_X, paddingTop: 12 },
 });

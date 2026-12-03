@@ -58,6 +58,7 @@ import { PrefRow } from "@/components/NoticePrefs";
 import { OpenOnPhoneDialog } from "@/components/OpenOnPhone";
 import { useOrg } from "@/components/org-context";
 import { MyFace } from "@/components/ProfilePhoto";
+import { StartChoice } from "@/components/StartChoice";
 import { ZoneSelect } from "@/components/ZoneSelect";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useSignInAgain } from "@/hooks/useSignInAgain";
@@ -177,11 +178,12 @@ export function AccountSection() {
               }
             />
           )}
+          <PrefRow id="account-start" icon="home" label={t("home.start.label")} control={<StartChoice />} />
           <PrefRow
             id="account-phone"
             icon="phone"
-            label={t("shell.openOnPhone")}
-            status={t("shell.openOnPhoneHint")}
+            label={t("openOnPhone.title")}
+            status={t("openOnPhone.rowHint")}
             onOpen={() => setPhone(true)}
           />
           <PrefRow
@@ -359,7 +361,14 @@ export function AccountSection() {
         )}
       </Card>
       <ProfileDialog focus={profile} onClose={() => setProfile(null)} />
-      <OpenOnPhoneDialog open={phone} onClose={() => setPhone(false)} />
+      <OpenOnPhoneDialog
+        open={phone}
+        onClose={() => setPhone(false)}
+        onAddPassword={() => {
+          setPhone(false);
+          setAccount("password");
+        }}
+      />
     </>
   );
 }

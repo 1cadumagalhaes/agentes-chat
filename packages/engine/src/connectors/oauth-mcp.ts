@@ -42,13 +42,15 @@ export interface AuthServerMetadata {
 
 const AUTH_METHODS: readonly string[] = ["none", "client_secret_post", "client_secret_basic"];
 
+/** A custom MCP server and the sign-in it names may be on the operator's listed network, over http:// there. */
+const LOCAL_MCP = { localMcp: true } as const;
 /** Every address here is one a server's own answers named: checked and pinned as each request connects. */
-const http = (deps: McpOAuthDeps) => deps.http ?? outboundFetch({ resolveHost: deps.resolveHost });
+const http = (deps: McpOAuthDeps) => deps.http ?? outboundFetch({ resolveHost: deps.resolveHost, ...LOCAL_MCP });
 /** The pinned fetch has no time limit of its own: a server that never answers ends the discovery here. */
 const waitMs = () => AbortSignal.timeout(15_000);
 
 async function getJson(deps: McpOAuthDeps, url: string): Promise<Record<string, unknown> | null> {
-  await assertPublicHttpsUrl(url, deps.resolveHost);
+  await assertPublicHttpsUrl(url, deps.resolveHost, LOCAL_MCP);
   try {
     const res = await http(deps)(url, {
       headers: { accept: "application/json" },
@@ -95,7 +97,7 @@ export async function probeMcpServer(
   serverUrl: string,
   headers: Record<string, string> = {},
 ): Promise<ServerProbe> {
-  await assertPublicHttpsUrl(serverUrl, deps.resolveHost);
+  await assertPublicHttpsUrl(serverUrl, deps.resolveHost, LOCAL_MCP);
   let res: Response;
   try {
     res = await http(deps)(serverUrl, {
@@ -197,8 +199,8 @@ export async function authServerMetadata(deps: McpOAuthDeps, issuer: string): Pr
   for (const url of candidates) {
     const meta = await getJson(deps, url).catch(() => null);
     if (meta && typeof meta.authorization_endpoint === "string" && typeof meta.token_endpoint === "string") {
-      await assertPublicHttpsUrl(meta.authorization_endpoint, deps.resolveHost);
-      await assertPublicHttpsUrl(meta.token_endpoint, deps.resolveHost);
+      await assertPublicHttpsUrl(meta.authorization_endpoint, deps.resolveHost, LOCAL_MCP);
+      await assertPublicHttpsUrl(meta.token_endpoint, deps.resolveHost, LOCAL_MCP);
       return meta as unknown as AuthServerMetadata;
     }
   }
@@ -281,7 +283,7 @@ export async function ensureOAuthClient(
   if (methods && !methods.includes("S256")) return null;
   const endpoint = meta.registration_endpoint;
   if (!endpoint) return { notApproved: true };
-  await assertPublicHttpsUrl(endpoint, deps.resolveHost);
+  await assertPublicHttpsUrl(endpoint, deps.resolveHost, LOCAL_MCP);
   const { scope } = input;
   // A public client with PKCE where it takes one (or doesn't say), else one with the secret it gives us.
   const supported = meta.token_endpoint_auth_methods_supported;

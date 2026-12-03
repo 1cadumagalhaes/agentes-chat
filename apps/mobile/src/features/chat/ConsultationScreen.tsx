@@ -11,7 +11,7 @@ import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import { groupsWith } from "@agenteschat/client/lib/timeline";
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, type ScrollViewInstance, StyleSheet, View } from "react-native";
+import { Platform, ScrollView, type ScrollViewInstance, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Button,
@@ -27,6 +27,8 @@ import {
   useRouteSheetHeader,
   useRouteSheetScrollable,
 } from "@/ui";
+import { SHEET_TOP } from "@/ui/Sheet";
+import { ToastAnchorInView } from "@/ui/Toast";
 import { Lightbox } from "../lightbox/Lightbox";
 import { chatHref } from "../links/logic";
 import { LoadFailed } from "../shared/FirstUse";
@@ -237,7 +239,13 @@ function Consultation({
         ) : null}
       </ScrollView>
       <View
-        style={[styles.foot, { paddingBottom: insets.bottom + 8, backgroundColor: c.bg }]}
+        style={[
+          styles.foot,
+          // Android: Material 3's docked bar, 12 over and under what it holds, in the bars' tone.
+          Platform.OS === "android"
+            ? { paddingTop: 12, paddingBottom: insets.bottom + 12, backgroundColor: c.chrome }
+            : { paddingBottom: insets.bottom + 8, backgroundColor: c.bg },
+        ]}
         onLayout={(e) => setFootHeight(e.nativeEvent.layout.height)}
       >
         <View style={[styles.note, { backgroundColor: c.sunken }]}>
@@ -260,6 +268,8 @@ function Consultation({
           />
         ) : null}
       </View>
+      {/* Android: the snackbar keeps over the foot while the sheet is in view. */}
+      {Platform.OS === "android" ? <ToastAnchorInView height={footHeight} /> : null}
     </>
   );
 }
@@ -267,11 +277,12 @@ function Consultation({
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   // The sheet's header: the two agents' names in its middle, at every sheet's sides, with the task sheets' room under
-  // the grabber and their bar's height (a comfortable place to take the sheet by).
+  // the grabber and their bar's height (a comfortable place to take the sheet by). Android's starts under the sheet's
+  // handle band (48), its row a top app bar's 48.
   head: {
     paddingHorizontal: SHEET_X,
-    paddingTop: SHEET_BAR.top,
-    minHeight: SHEET_BAR.top + SHEET_BAR.height,
+    paddingTop: Platform.OS === "android" ? SHEET_TOP : SHEET_BAR.top,
+    minHeight: Platform.OS === "android" ? SHEET_TOP + 48 : SHEET_BAR.top + SHEET_BAR.height,
     justifyContent: "center",
   },
   title: { textAlign: "center" },

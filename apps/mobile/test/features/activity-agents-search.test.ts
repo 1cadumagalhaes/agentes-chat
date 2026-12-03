@@ -67,7 +67,7 @@ describe("Atividade", () => {
     ]);
   });
 
-  test("what waits is rows of the list: who asks, how long is left, what and where; nothing is decided on them", () => {
+  test("what waits is rows of the list: who asks, when it came, what and where; nothing is decided on them", () => {
     const screen = readFileSync(join(import.meta.dir, "../../src/features/activity/ActivityScreen.tsx"), "utf8");
     const start = screen.indexOf("function WaitingRow(");
     const end = screen.indexOf("function DecidedRequests(");
@@ -77,18 +77,17 @@ describe("Atividade", () => {
     // ADR 0218 §6: the list's own row, no card and no buttons. Who asks is the title; the request in words (the
     // chat's, with how many wait on its card) and where it happened are the line under it.
     expect(row).toContain("<ListRow");
-    expect(row).toContain("title={name || title}");
-    expect(row).toContain(
-      '[approvalTitle(t, request), onCard > 1 ? t("approval.all.waitingCount", { count: onCard }) : null]',
-    );
+    expect(row).toContain("title={wants?.title || name || title}");
+    expect(row).toContain('[wants?.action, onCard > 1 ? t("approval.all.waitingCount", { count: onCard }) : null]');
     expect(row).toContain('const sub = [title, placeOf(n)].filter(Boolean).join(" · ");');
-    // How long is left to decide, else when it came; in the waiting color within three hours of the deadline.
-    expect(row).toContain("time={left ?? when.short(n.updatedAt)}");
-    expect(row).toContain("timeWaiting={urgent}");
-    expect(row).toContain("new Date(card.expiresAt).getTime() - now <= URGENT_MS");
-    expect(screen).toContain("const URGENT_MS = 3 * 3_600_000;");
-    // The row reads whole to a screen reader: who, what and where, the time left.
-    expect(row).toContain('accessibilityLabel={[name, sub, left].filter(Boolean).join(", ")}');
+    // When it came, never the time left (ADR 0273): nothing counts down, nothing turns amber near the deadline.
+    expect(row).toContain("time={when.short(asked)}");
+    for (const gone of ["timeLeft(", "timeWaiting", "URGENT_MS"])
+      expect([gone, screen.includes(gone)]).toEqual([gone, false]);
+    // The row reads whole to a screen reader: who, what and where.
+    expect(row).toContain(
+      'accessibilityLabel={[wants?.whole ?? name, wants ? placeOf(n) : sub].filter(Boolean).join(", ")}',
+    );
     // No request is approved or refused from the list.
     for (const gone of ["<Button", "<HoldButton", "decision="])
       expect([gone, row.includes(gone)]).toEqual([gone, false]);
@@ -111,7 +110,7 @@ describe("Atividade", () => {
     const request = notification({ id: "n1", kind: "approval", waiting: true, source: { approvalId: "ap1" } });
     expect(notificationHref(request)).toBe("/approval/ap1");
     for (const route of ["approval/[id].tsx", "question/[id].tsx"])
-      expect({ route, there: existsSync(join(import.meta.dir, "../../app/(app)/(main)", route)) }).toEqual({
+      expect({ route, there: existsSync(join(import.meta.dir, "../../app/(app)/(main,sheet)", route)) }).toEqual({
         route,
         there: true,
       });
@@ -164,7 +163,7 @@ describe("Atividade", () => {
     const keys = { "pt-BR": featureKeysPtBR, en: featureKeysEn };
     expect([keys["pt-BR"].activity.title, keys.en.activity.title]).toEqual(["Caixa de entrada", "Inbox"]);
     expect([keys["pt-BR"].tabs.activity, keys.en.tabs.activity]).toEqual(["Caixa", "Inbox"]);
-    const tabs = readFileSync(join(import.meta.dir, "../../app/(app)/(main)/(tabs)/_layout.tsx"), "utf8");
+    const tabs = readFileSync(join(import.meta.dir, "../../src/features/tabs/SystemTabBar.tsx"), "utf8");
     expect(tabs).toContain('sf: { default: "tray", selected: "tray.fill" },');
   });
 

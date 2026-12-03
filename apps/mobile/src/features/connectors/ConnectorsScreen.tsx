@@ -7,6 +7,7 @@ import {
   useCustomServerAction,
   useCustomServers,
   useDisconnect,
+  useGitHubApp,
   useMailAccounts,
   useMailAction,
   useMembers,
@@ -23,7 +24,9 @@ import {
   personalOfText,
   personalServesAgents,
 } from "@agenteschat/client/lib/connected";
+import { isServerUrl } from "@agenteschat/client/lib/custom-tools";
 import { settingsFrozen } from "@agenteschat/client/lib/deletion";
+import { serverAppToSetUp } from "@agenteschat/client/lib/github-app";
 import { choiceOf, MAIL_BRANDS, mailboxName } from "@agenteschat/client/lib/mail";
 import { can } from "@agenteschat/client/lib/permissions";
 import { connectorDescription, connectorName } from "@agenteschat/client/lib/scopes";
@@ -31,7 +34,7 @@ import { modeKey } from "@agenteschat/client/lib/workspace-mode";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RefreshControl, StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { useOrg } from "@/providers/org";
 import {
   Button,
@@ -44,6 +47,7 @@ import {
   GroupedRow,
   Locked,
   PressScale,
+  RefreshControl,
   RowPressable,
   SearchField,
   SectionHeader,
@@ -53,6 +57,7 @@ import {
   Text,
   useToast,
 } from "@/ui";
+import type { HeaderAction } from "@/ui/headerActions";
 import { router } from "@/ui/navigation";
 import { chooseAction, confirmAction } from "../settings/parts";
 import { FirstUse, LoadFailed } from "../shared/FirstUse";
@@ -64,12 +69,12 @@ import { openConnection } from "./ConnectionScreen";
 import { ConnectorIcon } from "./ConnectorIcon";
 import { AddressSheet, ConnectSheet, ServerSheet } from "./ConnectSheet";
 import { FeaturedCards } from "./FeaturedCards";
+import { ServerAppStep } from "./GitHubApp";
 import {
   type ConnectionTab,
   catalogShelves,
   connectionTabs,
   galleryTiles,
-  isHttpsUrl,
   SHELF_ROWS,
   type Shelf,
   SUGGESTED,
@@ -79,6 +84,7 @@ import {
   suggestionsOf,
 } from "./logic";
 import { MailboxSheet } from "./MailboxSheet";
+import { connectorsHref } from "./nav";
 import { openTools } from "./ToolsScreen";
 
 /** A catalog row's mark; the text column starts after it, where its hairline does. */
@@ -96,7 +102,11 @@ const SHELF_MAX = 360;
 
 /** A service's own page (`ServicePage`), from Pessoal (`personal`) or the team's. */
 export const openService = (id: string, personal: boolean) =>
-  router.push({ pathname: "/connectors/service/[id]", params: { id, ...(personal ? { personal: "1" } : {}) } });
+  router.push(connectorsHref(`/service/${encodeURIComponent(id)}`, { personal: personal ? "1" : undefined }) as never);
+
+/** A category's every service, from its shelf's "See all". */
+export const openCategory = (category: string, personal: boolean) =>
+  router.push(connectorsHref("/category", { c: category, personal: personal ? "1" : undefined }) as never);
 
 /**
  * Conectores on the phone, the large title and the search of the system with "+" in the bar, on the grouped gray of
@@ -180,6 +190,7 @@ function Gallery() {
   const { t, i18n } = useTranslation();
   const orgId = useOrgId();
   const composio = useComposioUsage(orgId);
+  const serverApp = useGitHubApp(orgId);
   const [picked, setPicked] = useState<ConnectionTab | null>(null);
   const {
     org,
@@ -198,7 +209,13 @@ function Gallery() {
     open,
   } = useGallery(picked);
   const pull = usePullRefresh(async () => {
-    await Promise.all([catalog.refetch(), connections.refetch(), servers.refetch(), mailAccounts.refetch()]);
+    await Promise.all([
+      catalog.refetch(),
+      connections.refetch(),
+      servers.refetch(),
+      mailAccounts.refetch(),
+      serverApp.refetch(),
+    ]);
   });
   const [q, setQ] = useState("");
   const { items, mailboxes } = tabs;
@@ -243,7 +260,7 @@ function Gallery() {
   const composioOff = admin ? composioOffText(t, list, SUGGESTED) : null;
   // Connecting by an address: the one typed in the search when it is one.
   const openAddress = () =>
-    sheet.open(<AddressSheet personal={personal} {...(isHttpsUrl(q.trim()) ? { url: q.trim() } : {})} />);
+    sheet.open(<AddressSheet personal={personal} {...(isServerUrl(q.trim()) ? { url: q.trim() } : {})} />);
   // A connection opens its own screen (a server connected by an address we don't know included); tools waiting on the
   // person open where they are decided.
   const openItem = (item: ConnectedItem) =>
@@ -295,15 +312,17 @@ function Gallery() {
     );
   }, [connected, connections.data, servers.data, catalog.data, everything, me, manages, frozen, sheet]);
   const shelfTitle = (shelf: Shelf) => t(`connectors.category.${shelf.key}`);
+  // As a section sheet's first screen (the iPhone's toolbar) the sheet's close leads the bar (`SheetClose`).
+  const bar: HeaderAction[] = mayAdd
+    ? [{ icon: "plus", sf: "plus", label: t("connectors.otherConnect"), onPress: openAddress }]
+    : [];
 
   return (
     <PushedLargeTitle
       title={t("mobile.connectors.title")}
       grouped
       // Adding by an address lives in the bar, as every list's "+".
-      {...(mayAdd
-        ? { actions: [{ icon: "plus", sf: "plus", label: t("connectors.otherConnect"), onPress: openAddress }] }
-        : {})}
+      {...(bar.length > 0 ? { actions: bar } : {})}
       refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />}
       // The search's results make room for the keyboard, which a drag takes away.
       keyboard
@@ -344,7 +363,7 @@ function Gallery() {
       ) : searching ? (
         <>
           {/* A pasted address connects a server by it, from the search itself. */}
-          {mayAdd && isHttpsUrl(q.trim()) ? <AddressRow url={q.trim()} onPress={openAddress} /> : null}
+          {mayAdd && isServerUrl(q.trim()) ? <AddressRow url={q.trim()} onPress={openAddress} /> : null}
           {results.length === 0 ? (
             <EmptyState
               size="inline"
@@ -385,6 +404,12 @@ function Gallery() {
               <GroupedHeader>{`${t("connectors.personal.mailTitle")} · ${mailboxes.length}`}</GroupedHeader>
               <GroupedList>{mailboxes.map(mailRow)}</GroupedList>
               <GroupedFooter>{t("connectors.personal.mailNote")}</GroupedFooter>
+            </View>
+          ) : null}
+          {/* The server's owner: its GitHub app, until it exists and is installed here, as the web's "To set up". */}
+          {!personal && serverAppToSetUp(serverApp.data) ? (
+            <View style={styles.group}>
+              <ServerAppStep def={catalog.data?.connectors.find((d) => d.id === "github") ?? null} />
             </View>
           ) : null}
           {connectedCount > 0 ? (
@@ -436,11 +461,7 @@ function Gallery() {
                 // The whole category on a screen of its own, when the shelf has more than its first column.
                 {...(shelf.defs.length > SHELF_ROWS
                   ? {
-                      onAll: () =>
-                        router.push({
-                          pathname: "/connectors/category",
-                          params: { c: shelf.key, ...(personal ? { personal: "1" } : {}) },
-                        }),
+                      onAll: () => openCategory(shelf.key, personal),
                     }
                   : {})}
               />

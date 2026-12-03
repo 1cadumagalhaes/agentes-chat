@@ -111,6 +111,10 @@
     "search": "Cerca",
     "withCount": "{{label}}, {{count}}"
   },
+  "dock": {
+    "goTo": "Vai a",
+    "goToWaiting": "{{label}}, {{waiting}}"
+  },
   "home": {
     "greeting": {
       "morning": "Buongiorno, {{name}}",
@@ -132,9 +136,6 @@
     "cancelAheadText": "Non viene eseguita all’ora prevista. Per farla più tardi, approvala di nuovo quando l’agente lo chiede.",
     "asksIn": "chiede la tua approvazione · #{{channel}}",
     "asksYou": "chiede la tua approvazione",
-    "expiresIn_one": "scade tra {{count}} min",
-    "expiresIn_many": "scade tra {{count}} min",
-    "expiresIn_other": "scade tra {{count}} min",
     "refuse": "Rifiuta",
     "approve": "Approva",
     "hold": "Tieni premuto per approvare",
@@ -153,6 +154,13 @@
       "why": "Perché",
       "service": "Servizio",
       "nextTime": "La prossima volta"
+    },
+    "fromMailbox": "da {{from}}",
+    "details": {
+      "does": "Cosa farà {{name}}",
+      "exact": "Solo questa volta e con questi valori. La chiamata esatta: `{{call}}`",
+      "from": "Da dove arriva",
+      "asked": "Richiesta"
     },
     "whyPlaceholderF": "Perché? Facoltativo, ma {{name}} impara da questo",
     "whyPlaceholderM": "Perché? Facoltativo, ma {{name}} impara da questo",
@@ -1278,14 +1286,21 @@
     "teamServerFoot": "Non esci da nessun workspace: il server del tuo team entra nella tua lista, con il tuo account lì.",
     "workspacesHoldHint": "Tieni premuto per cambiare spazio di lavoro",
     "workspacesSheetFoot": "Resti connesso a tutti. Le notifiche di ciascuno ti arrivano qui.",
-    "addWorkspaceTeamShort": "Entra nel server del tuo team",
+    "addWorkspaceTeamShort": "Accedi a un server",
     "addWorkspaceTeamSubShort": "Indirizzo o codice QR del computer",
     "addWorkspaceFoot": "Non esci da nessuno spazio di lavoro.",
-    "addAccount": "Accedi a un altro account",
-    "addAccountSub": "Su {{host}}, senza uscire da questo",
+    "addAccount": "Aggiungi un altro account",
+    "addAccountSub": "L'accesso di un'altra persona su {{host}}, accanto al tuo",
     "accountNoWorkspace": "Ancora nessuno spazio di lavoro",
-    "teamServerLeadShort": "Quello che il tuo team apre nel browser.",
-    "teamServerQuestion": "Qual è l'indirizzo del tuo team?",
+    "teamServerLeadShort": "Lo stesso che apri nel browser.",
+    "teamServerQuestion": "Qual è l'indirizzo del server?",
+    "computerSignIn": {
+      "title": "Accedi su un computer",
+      "stepOpen": "Sul computer, apri {{server}}.",
+      "stepCode": "Scegli {{ask}} nella pagina di accesso e scrivi questo codice.",
+      "stepLink": "Mandati questo link e aprilo sul computer.",
+      "share": "Condividi il link"
+    },
     "account": {
       "title": "Account",
       "save": "OK",
@@ -1294,8 +1309,6 @@
       "fromCamera": "Scatta una foto",
       "removePhoto": "Rimuovi foto",
       "noCamera": "Nessun accesso alla fotocamera",
-      "photoSaved": "Foto salvata",
-      "photoRemoved": "Foto rimossa",
       "photoFailed": "Non è stato possibile caricare la foto",
       "photoTooBig": "La foto è troppo grande. Provane un'altra.",
       "name": "Nome",
@@ -1818,7 +1831,6 @@
       "forgotten": "Dimenticato"
     },
     "thinks": "Pensa con",
-    "asksApproval": "Chiede la tua approvazione",
     "uses": {
       "title": "Cosa può usare",
       "title_female": "Cosa può usare",
@@ -2118,7 +2130,6 @@
       "shareNote": "Condividere un telefono non condivide mai {{host}}.",
       "showHow": "Mostrami come",
       "name": "Nome",
-      "renamed": "Ora si chiama {{name}}",
       "stop": "Ferma {{name}}",
       "stopTitle": "Fermare {{name}} su {{device}}?",
       "stopText": "Quello che ci sta girando si ferma ora. Potrai chiederlo di nuovo più tardi.",
@@ -2993,6 +3004,28 @@
       "title": "Titolo",
       "titlePlaceholder": "Un nome breve per il widget",
       "titleSaved": "Titolo salvato"
+    },
+    "example": {
+      "stats1": "Visitatori",
+      "stats2": "Visualizzazioni",
+      "stats3": "Sessioni",
+      "rank1": "Diretto",
+      "rank2": "Ricerca",
+      "rank3": "Social",
+      "rank4": "Email",
+      "rank5": "Annunci",
+      "status1": "Sito",
+      "status2": "Accesso",
+      "status3": "Pagamenti",
+      "statusSlow": "lento da 10 min",
+      "funnel1": "Visitato",
+      "funnel2": "Iscritti",
+      "funnel3": "Provato",
+      "funnel4": "Pagato",
+      "share1": "Team",
+      "share2": "Personale",
+      "share3": "Azienda",
+      "share4": "Gratis"
     },
     "formatAuto": "{{name}} sceglie il migliore",
     "newWidget": {

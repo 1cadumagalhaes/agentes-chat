@@ -23,6 +23,7 @@ import { createBetterAuthClient } from "./auth/better-auth";
 import { copyPillAddresses } from "./chat/link-pill-copy";
 import { ErrorScreen } from "./components/ErrorScreen";
 import { onUnknownHost, showUnknownHost } from "./components/UnknownHost";
+import { overlayEntries } from "./hooks/useBackCloses";
 import { withComposerDraftsSignOut } from "./hooks/useComposerDraft";
 import { brandTabTitle, loadI18n, savedLocale, translateTabTitle } from "./i18n";
 import { accountInLink, followAccountChanges, takeAccountMove, watchAccount, withoutAccount } from "./lib/accounts";
@@ -34,6 +35,7 @@ import {
   loadedBuild,
   loadedEntry,
   reloadForNewVersion,
+  reloadOnNavigation,
   reloadWhenSafe,
   startVersionWatch,
   VERSION_CHECK_MS,
@@ -178,6 +180,8 @@ window.addEventListener("pagehide", () => void snapshot.flush());
 const SNAPSHOT_WAIT_MS = 300;
 
 const pageScroll = pageScrollReset();
+// Before the router: its history listens for popstate after this.
+overlayEntries();
 const router = createRouter({
   routeTree,
   context: { queryClient, api },
@@ -207,8 +211,8 @@ router.subscribe("onResolved", () => {
   });
 });
 
-// A deploy while this tab is open: say so; the next page change loads the new app, and so does the first moment
-// nothing would be lost and nobody is using the tab.
+// A deploy while this tab is open: say so, and load the new app at the first moment nothing would be lost and nobody
+// is using the tab (`reloadWhenSafe`); an urgent one also at the next page change.
 watchTyping();
 const versionWatch = startVersionWatch(
   createVersionWatch({
@@ -225,7 +229,7 @@ const versionWatch = startVersionWatch(
   }),
 );
 router.subscribe("onBeforeNavigate", ({ toLocation, fromLocation }) => {
-  if (versionWatch.stale && fromLocation && toLocation.href !== fromLocation.href) {
+  if (reloadOnNavigation(versionWatch) && fromLocation && toLocation.href !== fromLocation.href) {
     window.location.assign(toLocation.href);
   }
 });

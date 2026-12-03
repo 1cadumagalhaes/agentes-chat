@@ -396,7 +396,8 @@ describe("New widget (ADR 0135 §3)", () => {
   test("Test builds the card in place with real data; Create widget puts it on the board as titled", async () => {
     const { state, fake, dialog } = await start();
     await click(within(dialog).getByRole("button", { name: "PRs esperando revisão" }));
-    await pick(combo(dialog, "Formato"), /^Número/);
+    // "Número", not "Números lado a lado".
+    await pick(combo(dialog, "Formato"), /^Número(?!s)/);
     await pick(combo(dialog, "Atualiza"), "Todo dia às 8h");
     await pick(combo(dialog, "Tamanho"), /^Grande/);
     await settle(3);

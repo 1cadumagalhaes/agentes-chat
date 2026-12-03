@@ -35,12 +35,13 @@ import {
   thinksWithLine,
 } from "@agenteschat/client/lib/right-hand";
 import { useQueryClient } from "@tanstack/react-query";
-import { useIsFocused, useLocalSearchParams } from "expo-router";
+import { Stack, useIsFocused, useLocalSearchParams } from "expo-router";
+import { useHeaderHeight } from "expo-router/react-navigation";
 import { StatusBar } from "expo-status-bar";
 import type { TFunction } from "i18next";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import Animated, { useAnimatedReaction } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -48,8 +49,10 @@ import { scheduleOnRN } from "react-native-worklets";
 import { useOrg } from "@/providers/org";
 import { Button, SkeletonList, Text, useToast } from "@/ui";
 import { CoverBarBackdrop, useCoverScroll } from "@/ui/cover";
-import { router } from "@/ui/navigation";
-import { useColors, useDirectory, useMeId } from "../shared/hooks";
+import { NavBarScrim, router, useScrolledBar } from "@/ui/navigation";
+import { usePane } from "@/ui/pane";
+import { useColors, useDirectory, useMeId, useOwnerRoles } from "../shared/hooks";
+import { ownerNameIn } from "../shared/owner";
 import { BottomBar, PushedHeader } from "../shared/parts";
 import { ConnectAiPage, viewOf } from "./ConnectAiSteps";
 import { ConnectScene } from "./ConnectScene";
@@ -237,6 +240,7 @@ function FlowScreen({
   const { orgId, org } = useOrg();
   const meId = useMeId();
   const dir = useDirectory();
+  const roles = useOwnerRoles();
   const c = useColors();
   const status = useAiStatus(orgId);
   const { ask } = flow;
@@ -295,14 +299,20 @@ function FlowScreen({
   // That plan's next step is an agent that thinks with it, for whoever may make one (never over one being made).
   const makeWith = planAccount && ask.forNew !== "1" && makesAgents(org) ? planAccount : undefined;
   // Someone else's agent they don't manage: who connects a plan instead.
-  const owner = one?.ownerUserId ? dir.memberById.get(one.ownerUserId)?.name : undefined;
   const locked =
-    agents.length > 0 || bare ? undefined : one ? noAiLockedLine(t, one.name, owner) : t("noAi.lockedAdmins");
+    agents.length > 0 || bare
+      ? undefined
+      : one
+        ? noAiLockedLine(t, one, ownerNameIn(one, dir.memberById, roles))
+        : t("noAi.lockedAdmins");
   // The next page, pushed over this one: the system's back comes back here.
   const go = (next: PushedPage) => router.push(connectAiHref(flowId, depth + 1, next) as never);
   // Pronto: every page of the flow goes, down to its first, back to where it was opened from.
   const leave = () => router.dismiss(depth);
   const insets = useSafeAreaInsets();
+  // Where the bar ends: on Android the navigator's own (Material 3's 64-point bar under the status bar), on iOS its 44.
+  const headerHeight = useHeaderHeight();
+  const barBottom = ANDROID ? headerHeight : insets.top + BAR_HEIGHT;
   // The first page's cover: its scroll, and the bar's title once the question under it has gone under the bar (set
   // when the scroll crosses that line, never per frame).
   const { y, onScroll } = useCoverScroll();
@@ -313,10 +323,27 @@ function FlowScreen({
       if (now !== before) scheduleOnRN(setTitled, now);
     },
   );
+  // Android: whether the bar still stands over the night, its band (`CoverBarBackdrop`) less than half in: until then
+  // the clock and the back arrow are white over it, then the theme's over the band.
+  const [overNight, setOverNight] = useState(true);
+  useAnimatedReaction(
+    () => y.value < SCENE_HEIGHT,
+    (now, before) => {
+      if (now !== before) scheduleOnRN(setOverNight, now);
+    },
+  );
+  // The steps' opaque bar takes the bars' tone once their page scrolls under it (Android); in a pane (ADR 0212) the
+  // bar is the pane's.
+  const onPageScroll = useScrolledBar(usePane() === null);
   const focused = useIsFocused();
   const done = keySaved || planDone || accountAdded || hasPlan;
   const step = flowStep(view, done);
   const home = view.page === "home" && !done;
+  // The back arrow's color on Android, set on every page: the bar keeps the last one set, so a first page that
+  // finishes (the steps' layout, an opaque bar) never keeps the white of its night.
+  const night = home && overNight;
+  const tint = useMemo(() => ({ headerTintColor: night ? NIGHT_INK : c.ink }), [night, c.ink]);
+  const barTint = ANDROID ? <Stack.Screen options={tint} /> : null;
   // Where the flow stands, a line of the page (the system's bar has no line under its title): the steps alone on the
   // first page, whose question names the agent; past it, the agent it is for too ("2 of 3 · Dora").
   const stepLine = [t("mobile.ai.stepOf", { step, total: FLOW_STEPS }), home ? null : (one?.name ?? null)]
@@ -406,7 +433,7 @@ function FlowScreen({
           automaticallyAdjustKeyboardInsets
           contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
         >
-          <ConnectScene y={y} height={insets.top + BAR_HEIGHT + SCENE_HEIGHT} />
+          <ConnectScene y={y} height={barBottom + SCENE_HEIGHT} />
           <View style={styles.body}>
             {/* The question under the cover, with what it leaves open, then the ways. */}
             <View style={styles.intro}>
@@ -426,28 +453,27 @@ function FlowScreen({
           </View>
         </Animated.ScrollView>
         {/* What the clear bar becomes once the cover is under it (the system draws it on iOS 26). */}
-        <CoverBarBackdrop
-          y={y}
-          from={SCENE_HEIGHT - 30}
-          to={SCENE_HEIGHT + 30}
-          height={insets.top + BAR_HEIGHT}
-          tone={c.grouped}
-        />
-        {/* The clock over the night reads in white, in both themes, until the bar takes the question. */}
-        {focused && !titled ? <StatusBar style="light" /> : null}
+        <CoverBarBackdrop y={y} from={SCENE_HEIGHT - 30} to={SCENE_HEIGHT + 30} height={barBottom} />
+        <NavBarScrim color={c.grouped} />
+        {/* The clock over the night reads in white, in both themes: until the bar takes the question on iOS, until
+            the band comes over the night on Android. */}
+        {focused && (ANDROID ? night : !titled) ? <StatusBar style="light" /> : null}
         {/* The system's bar, clear over the cover: no title while the question shows under it. */}
         <PushedHeader title={titled ? title : ""} plate solid={false} />
+        {barTint}
       </View>
     );
   return (
     <View style={[styles.screen, { backgroundColor: c.grouped }]}>
       <PushedHeader title={title} solid={false} grouped />
+      {barTint}
       {/* A key, an address or a sign-in's code low on the page scrolls clear of the keyboard on both systems (the
           keyboard library's provider keeps Android's window from shrinking for it, and iOS's inset is iOS's alone). */}
       <KeyboardAwareScrollView
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         bottomOffset={FIELD_CLEARANCE}
+        {...(onPageScroll ? { onScroll: onPageScroll } : {})}
         contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 32 }]}
       >
         {/* A plan's page opens on its mark, centred: its line is too. */}
@@ -475,14 +501,19 @@ function FlowScreen({
             <Button variant={makeWith ? "secondary" : "primary"} wide label={t("connectAi.done")} onPress={leave} />
           </View>
         </BottomBar>
-      ) : null}
+      ) : (
+        <NavBarScrim color={c.grouped} />
+      )}
     </View>
   );
 }
 
-/** The bar's height, and the first page's cover under it (the scene at its foot). */
+const ANDROID = Platform.OS === "android";
+/** The bar's height on iOS (Android's is the navigator's), and the first page's cover under it (the scene at its foot). */
 const BAR_HEIGHT = 44;
 const SCENE_HEIGHT = 150;
+/** The back arrow over the night, in both themes (the clock over it is white too). */
+const NIGHT_INK = "#ffffff";
 /** How far the question scrolls past the cover's foot before the bar takes it as its title. */
 const QUESTION_UNDER_BAR = 70;
 /** Between a focused field and the keyboard when a step's page scrolls it into view. */

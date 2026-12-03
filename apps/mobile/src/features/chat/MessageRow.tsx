@@ -197,6 +197,7 @@ import { SecretCard } from "./SecretCard";
 import { ModelStandInLine, SpeedFallbackLine, SpilledLine, StopPill } from "./StoppedLine";
 import { useStopMovedOn, useStoppedRun } from "./stopped-runs";
 import { RowLanes, SwipeSlide, SwipeTime } from "./swipe-time";
+import { TalkAskLines } from "./TalkAsks";
 import { TeamChecks } from "./TeamChecks";
 import { SavedTools, TurnTools } from "./ToolCalls";
 import { ThreadBubbleVeil, ThreadRootMark, useLandingEntrance } from "./thread-open";
@@ -258,6 +259,8 @@ interface RowProps {
   /** Absent where it is read only. */
   onLongPress?: (m: Message) => void;
   onRetry?: (m: Message) => void;
+  /** "Apagar gravação" on a voice note that didn't go. */
+  onDiscard?: (m: Message) => void;
   /** A tap on what it answers. */
   onQuote?: (reply: ReplyRef) => void;
   /** The agents' receipt its mark shows: the latest person's message's, on it or on its turn's first row. */
@@ -279,6 +282,7 @@ function RowBody({
   replying,
   onLongPress,
   onRetry,
+  onDiscard,
   onQuote,
   receipt,
   seenBy,
@@ -613,18 +617,9 @@ function RowBody({
         (m.local === "failed" && offline) ? (
         <Sending offline={offline} end={onRight} />
       ) : m.local === "failed" ? (
-        // A 16-point caption: 14 of slop gives the retry its 44-point target.
-        <Pressable
-          onPress={() => onRetry?.(m)}
-          accessibilityRole="button"
-          hitSlop={14}
-          style={({ pressed }) => pressed && styles.pressedDim}
-        >
+        <View>
           <Text variant="caption" tone="danger" style={onRight ? styles.meStatus : undefined}>
             {sendFailureText(t, m.sendFailure, language)}
-          </Text>
-          <Text variant="caption" tone="ink" style={[styles.retry, onRight ? styles.meStatus : undefined]}>
-            {t(sendNeedsEdit(m.sendFailure) ? "channel.editSend" : "channel.retrySend")}
           </Text>
           {/* Why, as it came: a voice note that never left says what stopped it instead of waiting in silence. */}
           {typeof meta?.sendError === "string" ? (
@@ -632,7 +627,33 @@ function RowBody({
               {meta.sendError}
             </Text>
           ) : null}
-        </Pressable>
+          <View style={[styles.unsentActs, onRight ? styles.meEnd : undefined]}>
+            {/* 16-point captions: 14 of slop above and below gives each its 44-point target. */}
+            <Pressable
+              onPress={() => onRetry?.(m)}
+              accessibilityRole="button"
+              hitSlop={UNSENT_SLOP}
+              style={({ pressed }) => pressed && styles.pressedDim}
+            >
+              <Text variant="caption" tone="ink" style={styles.retry}>
+                {t(sendNeedsEdit(m.sendFailure) ? "channel.editSend" : "channel.retrySend")}
+              </Text>
+            </Pressable>
+            {/* A recording that didn't go stays until it goes or the person lets it go. */}
+            {onDiscard && voiceOf(meta) && !sendNeedsEdit(m.sendFailure) ? (
+              <Pressable
+                onPress={() => onDiscard(m)}
+                accessibilityRole="button"
+                hitSlop={UNSENT_SLOP}
+                style={({ pressed }) => pressed && styles.pressedDim}
+              >
+                <Text variant="caption" tone="ink" style={styles.retry}>
+                  {t("voice.discard")}
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
+        </View>
       ) : null}
     </>
   );
@@ -867,7 +888,8 @@ function RowBody({
           {agent.role}
         </Text>
       ) : null}
-      {inBubble || compact ? null : (
+      {/* A message that is only a request dates itself on its card (`askOnly`). */}
+      {inBubble || compact || askOnly ? null : (
         <Text
           variant="footnote"
           tone="faint"
@@ -966,18 +988,19 @@ function RowBody({
   // A DM's bubbles name nobody (`look.names` off): a card that comes alone (a question, the browser) carries no name
   // line either, unless a tag has something to say.
   const nameLine = !grouped && !(bubbled && !look.names && !tagged);
-  // In bubbles, a message that is only a request (an approval, a question, a secret) is a bubble of its own: its name
-  // line goes inside the card, at its top, and its time at the card's end (`BubbleHeadContext`), not on a line of the
-  // other looks above it.
-  const askAlone =
-    bubbled &&
+  // A message that is only a request (an approval, a question, a secret) dates itself on its card
+  // (`BubbleHeadContext`): the time it was asked while it waits, when it ended once it has, never both, so its name
+  // line keeps none. In bubbles it is a bubble of its own: its name leads the card's top line, not a line above it.
+  // Compact keeps its times on the pull, as every row of it.
+  const askOnly =
     nameLine &&
     !body &&
     !media &&
     !words &&
     !voiceOf(meta) &&
     [approvalId, question, secret].filter(Boolean).length === 1;
-  const bubbleHead = askAlone ? { who: who(true), time: when.time(m.createdAt) } : null;
+  const askAlone = bubbled && askOnly;
+  const bubbleHead = askOnly && !compact ? { who: askAlone ? who(true) : null, time: when.time(m.createdAt) } : null;
   const nameOrWords = Boolean(inBubble || (nameLine && !askAlone) || pinLine || reportOpened || opener || words);
   // In bubbles, the cards under these words are bubbles of the same message: its fill (`BubblePartContext`), the one
   // gap under it (`cardTop`).
@@ -1131,6 +1154,7 @@ function RowBody({
                 {isAgent && handedTasksOf(meta).length > 0 ? <HandedTaskChips message={m} /> : null}
                 {isAgent && teamChecksOf(meta).length > 0 ? <TeamChecks message={m} /> : null}
                 {isAgent && reachOf(meta).length > 0 ? <ReachLines message={m} /> : null}
+                {m.author.type === "person" && m.mentionedAgentIds.length > 0 ? <TalkAskLines message={m} /> : null}
                 {isAgent && feedbackOfferOf(meta) ? <FeedbackOfferRow message={m} /> : null}
                 {isAgent && m.longWork ? <MessageWorkLine message={m} threaded={Boolean(thread)} /> : null}
                 {isAgent && !m.local && m.handedWorks?.length ? <HandedWorkLines message={m} /> : null}
@@ -1614,6 +1638,7 @@ function Reactions({
 }
 
 const REACT_SLOP = { top: 7, bottom: 7 };
+const UNSENT_SLOP = { top: 14, bottom: 14, left: 12, right: 12 };
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 /** A pill arriving: from 0.95 and clear to whole, in 150 ms (never from nothing). */
 const PILL_IN: EntryExitAnimationFunction = () => {
@@ -1653,8 +1678,8 @@ const PIN_GAP = 2;
 const AMBER_TINT = 0x21 / 0xff;
 
 /**
- * A row's parts' context: how far a card stands off what is above it (`RowPartContext`), and in bubbles that it is a
- * bubble of this message (`BubblePartContext`) and, for a request alone, the message's name and time
+ * A row's parts' context: how far a card stands off what is above it (`RowPartContext`), in bubbles that it is a
+ * bubble of this message (`BubblePartContext`), and for a request alone the message's time and, in bubbles, its name
  * (`BubbleHeadContext`).
  */
 function RowParts({
@@ -1711,6 +1736,8 @@ const styles = StyleSheet.create({
   whoTight: { marginBottom: 0 },
   bubbleEnd: { alignSelf: "flex-end" },
   retry: { fontWeight: "600", textDecorationLine: "underline" },
+  // A row of actions on touch: 24 apart.
+  unsentActs: { flexDirection: "row", flexWrap: "wrap", columnGap: 24, rowGap: 8 },
   compactLine: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 6 },
   name: { fontWeight: "600", fontSize: 14, lineHeight: 19, flexShrink: 1 },
   me: { paddingLeft: 64, paddingRight: BUBBLES_EDGE, alignItems: "flex-end" },

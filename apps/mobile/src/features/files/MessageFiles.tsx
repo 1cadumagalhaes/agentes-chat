@@ -1,4 +1,5 @@
 import type { ArtifactDetail } from "@agenteschat/client";
+import { filesShown, MESSAGE_FILES_SHOWN, MESSAGE_VIDEOS_SHOWN } from "@agenteschat/client/lib/artifacts";
 import { formatBytes, mediaKindOfArtifact, pictureRatio, previewKindOfName } from "@agenteschat/client/lib/files";
 import { keepWhole } from "@agenteschat/client/lib/format";
 import { Image } from "expo-image";
@@ -6,7 +7,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Text as RNText, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
-import { CHROME_MAX_SCALE, Icon, MESSAGE_CARD_X, PressScale, RADIUS, Text } from "@/ui";
+import { Button, CHROME_MAX_SCALE, Icon, MESSAGE_CARD_X, PressScale, RADIUS, Text } from "@/ui";
 import { ChoicesCard } from "../blocks/ChoicesCard";
 import { LiveBlockCard } from "../blocks/LiveBlock";
 import { PollCard } from "../blocks/PollCard";
@@ -29,13 +30,14 @@ import {
   fileInfo,
   IMAGE_EXT,
   isLocalPdf,
+  isMediaFile,
   makesSmall,
   singleImageBox,
   VIDEO_EXT,
   videoBox,
   videoClock,
 } from "./logic";
-import { openFile } from "./open";
+import { openFile, useOpenFile } from "./open";
 import { LocalPdfPage } from "./pdf-preview";
 import { pictureFade, pictureKey, rememberLocalCopy, useArtifacts, useRemoteFile, useTilePicture } from "./source";
 import { VideoFirstFrame, VideoPlayer } from "./VideoPlayer";
@@ -64,8 +66,32 @@ const MAX_WIDTH = 300;
 /** Between two tiles in a row. */
 const GAP = 8;
 
-export function MessageFiles({ files, align = "start" }: { files: MessageFile[]; align?: "start" | "end" }) {
+export function MessageFiles({ files: all, align = "start" }: { files: MessageFile[]; align?: "start" | "end" }) {
+  const { t } = useTranslation();
   const orgId = useOrgId();
+  const openOne = useOpenFile();
+  // The first `MESSAGE_FILES_SHOWN` (two when the names say more than three videos, which run the full width), then
+  // "+ N files" that opens the viewer on the rest: folded files load nothing, not even their details. The phone's
+  // viewer pages through pictures and videos only, so when the rest holds anything else they show in place instead.
+  const [whole, setWhole] = useState(false);
+  const videoNames = all.filter((f) => VIDEO_EXT.has(extensionOf(f.title))).length;
+  const files = whole
+    ? all
+    : all.slice(
+        0,
+        filesShown(all.length, videoNames > MESSAGE_VIDEOS_SHOWN + 1 ? MESSAGE_VIDEOS_SHOWN : MESSAGE_FILES_SHOWN),
+      );
+  const hidden = all.length - files.length;
+  const openRest = () => {
+    const rest = all.slice(files.length).filter((f) => !f.deleted);
+    const first = rest[0];
+    if (!first || !rest.every((f) => isMediaFile({ id: f.id, title: f.title }))) {
+      setWhole(true);
+      return;
+    }
+    const refs = all.flatMap((f) => (f.deleted ? [] : [{ id: f.id, version: f.version, title: f.title }]));
+    void openOne({ id: first.id, version: first.version, title: first.title }, refs);
+  };
   const live = files.filter((f) => !f.deleted);
   const queries = useArtifacts(
     orgId,
@@ -204,6 +230,11 @@ export function MessageFiles({ files, align = "start" }: { files: MessageFile[];
       {removed.map((file) => (
         <RemovedCard key={file.id} />
       ))}
+      {hidden > 0 ? (
+        <View style={{ width: blockWidth }}>
+          <Button variant="secondary" wide label={t("artifacts.moreFiles", { count: hidden })} onPress={openRest} />
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -562,12 +593,16 @@ export function useFileLine() {
       .join(" · ");
 }
 
-/** The file type's tile: the extension in capitals on a folded page (or the file icon without one). */
-export function FileTile({ ext }: { ext: string }) {
+/**
+ * The file type's tile: the extension in capitals on a folded page (or the file icon without one), on the quiet sunken
+ * fill; `clear`, on none of its own (a file waiting in the field on iOS 26's glass, its card's translucent fill under
+ * it: `AttachmentStrip`).
+ */
+export function FileTile({ ext, clear = false }: { ext: string; clear?: boolean }) {
   const c = useColors();
   return (
     <View
-      style={[styles.tile, { backgroundColor: c.sunken }]}
+      style={[styles.tile, { backgroundColor: clear ? "transparent" : c.sunken }]}
       accessible={false}
       importantForAccessibility="no-hide-descendants"
     >

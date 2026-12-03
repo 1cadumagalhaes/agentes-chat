@@ -38,7 +38,14 @@ import {
 } from "@agenteschat/client/lib/devices";
 import { errorText } from "@agenteschat/client/lib/errors";
 import { clockAt } from "@agenteschat/client/lib/format";
-import { isPaused, PAUSE_CHOICES, pauseChoiceText, pausedByText, pauseUntil } from "@agenteschat/client/lib/machines";
+import {
+  isPaused,
+  PAUSE_CHOICES,
+  pairCommand,
+  pauseChoiceText,
+  pausedByText,
+  pauseUntil,
+} from "@agenteschat/client/lib/machines";
 import { can } from "@agenteschat/client/lib/permissions";
 import { isPersonal } from "@agenteschat/client/lib/workspace-mode";
 import {
@@ -370,6 +377,7 @@ function ComputerPage({ machineId }: { machineId: string }) {
             kind: "offline",
             lastSeenAt: machine.lastSeenAt,
             ...(machine.offlineCause ? { cause: machine.offlineCause } : {}),
+            ...(machine.movedAway ? { elsewhere: true as const } : {}),
           }
         : d.status;
   const owner = d.ownerUserId === me.user.id;
@@ -480,6 +488,12 @@ function ComputerPage({ machineId }: { machineId: string }) {
           <>
             <span className="small muted">{t(`machines.runnerBehind.${machine.update}`, { computer: d.name })}</span>
             {machine.update === "command" && <CommandBlock command={RUNNER_UPDATE_COMMAND} />}
+          </>
+        )}
+        {machine?.canManage && status.kind === "offline" && status.elsewhere && terminalInstall(machine) && (
+          <>
+            <span className="small muted">{t("devices.bringBack")}</span>
+            <CommandBlock command={pairCommand(window.location.origin)} />
           </>
         )}
         {machine?.canManage && doctorShown(status, machine) && (

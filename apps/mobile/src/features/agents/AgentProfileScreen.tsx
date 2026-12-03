@@ -2,6 +2,7 @@ import {
   type Agent,
   keys,
   type Memory,
+  type NotebookPage,
   useAgentAccess,
   useAgentBrain,
   useAgentDetail,
@@ -16,8 +17,10 @@ import {
   useMemoryAction,
   useModelLabel,
   useModels,
+  useNotebook,
   useRemoveApprovalRule,
   useRoles,
+  useSaveNotebook,
   useTakeConnectionOffAgent,
   useUsage,
 } from "@agenteschat/client";
@@ -30,15 +33,17 @@ import {
   editsAgent,
   managesAgent,
   seesDetails,
+  writesDm,
 } from "@agenteschat/client/lib/audience";
 import { brainLine } from "@agenteschat/client/lib/brain";
 import { effortLevel } from "@agenteschat/client/lib/brain-advanced";
 import { personalOfText } from "@agenteschat/client/lib/connected";
 import { modelUnpriced } from "@agenteschat/client/lib/endpoints";
 import { FIELD_LIMITS } from "@agenteschat/client/lib/field-limits";
-import { formatPercent, timeLeft } from "@agenteschat/client/lib/format";
+import { formatPercent } from "@agenteschat/client/lib/format";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import { agentPlan, aiStateOf, planLabel, planOfAccount } from "@agenteschat/client/lib/no-ai";
+import { notebookPages } from "@agenteschat/client/lib/notebook";
 import { can } from "@agenteschat/client/lib/permissions";
 import { planMeterText, usageShown } from "@agenteschat/client/lib/plan-usage";
 import { memoryLine } from "@agenteschat/client/lib/proposals";
@@ -60,7 +65,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Pressable, StyleSheet, View } from "react-native";
+import { Alert, Platform, Pressable, StyleSheet, View } from "react-native";
 import Animated, {
   type SharedValue,
   useAnimatedReaction,
@@ -106,10 +111,12 @@ import {
 import { CoverBarBackdrop, CoverParallax, useCoverScroll, useScrollFade } from "@/ui/cover";
 import { router } from "@/ui/navigation";
 import { useReadableSide } from "@/ui/pane";
+import { rippleOf } from "@/ui/ripple";
+import { ToastAnchorInView } from "@/ui/Toast";
 import { openAgentAi } from "../ai/AgentAiScreen";
 import { openConnectAi } from "../ai/NoAiCard";
 import { usePlanHold } from "../ai/parts";
-import { LetMeTalkButton } from "../chat/ReachLines";
+import { AgentNoDm, LetMeTalkButton } from "../chat/ReachLines";
 import { LandRow } from "../chats/HomeSection";
 import { AgentComputerCard } from "../computer/AgentComputerRow";
 import { KeptRunningList } from "../computer/KeptRunning";
@@ -171,6 +178,7 @@ import { useMemoryOriginText } from "./useMemoryOriginText";
 import { agoShort, workTitle, workWhere } from "./work";
 
 const MEMORY_LIMIT = { max: FIELD_LIMITS.memory };
+const NOTEBOOK_LIMIT = { max: FIELD_LIMITS.notebook };
 
 /** Built-in areas in "Can use": their tile. */
 const AREA_ICON: Record<string, IconName> = {
@@ -522,7 +530,6 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
 
   // What it is on now, each thing said once: the request waiting on you as its card (it leaves "What it did for
   // you"), its status card only where no job row or request says it, then the jobs themselves.
-  const left = waitingNow ? timeLeft(t, waitingNow.expiresAt, new Date(now)) : null;
   const review = () => {
     if (waitingNow) router.push(`/approval/${waitingNow.id}`);
   };
@@ -547,10 +554,10 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
         <View style={styles.block}>
           <WaitingCard
             agentId={id}
-            // Its name is right above the card: the kind line says what it asks, not who.
-            kind={{ icon: "shield", label: t("mobile.intentAgents.asksApproval") }}
+            // No kind line, as the conversation's card: its title says what it asks, and its name is right above the
+            // card, so its title leads it. A screen reader still hears what it is first (its label).
             title={approvalTitle(t, waitingNow)}
-            expires={left ? { createdAt: waitingNow.createdAt, expiresAt: waitingNow.expiresAt } : null}
+            // No deadline counts down on an approval (ADR 0273).
             action={{ label: t("mobile.chats.wait.review"), onPress: review }}
             onPress={review}
             accessibilityLabel={[t("ask.kind.approval"), approvalTitle(t, waitingNow)].join(", ")}
@@ -878,6 +885,7 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
   );
   const memoryView = (
     <TabPage loading={knows.isLoading} bones={2}>
+      <Notebook agentId={id} name={name} />
       {knows.data ? memoryKnows : knows.isError ? memoryFailed : null}
       {/* What people told it to always do, under what it learned, as the web's Memória. */}
       <GivenRules agentId={id} name={name} rightHand={rightHand} />
@@ -905,7 +913,16 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
     Boolean(dms.data?.some((d) => d.with.type === "agent" && d.with.id === id));
   // The message field at the foot (the web card's), where the conversation opens; asking for access stays a button.
   const talksHere = details || !ownerId;
-  const docked = talksHere && talkable;
+  // My roles don't write to agents in DMs (ADR 0085 addendum of 2026-12-02): the way to its channel instead of the field.
+  const noDm = Boolean(agent) && canTalk(agent) && !writesDm(org, agent);
+  const docked = talksHere && talkable && !noDm;
+  // Its person changes its look; who edits it, its role and instructions; who manages it, everything ("Editar", as the
+  // web's Configurações). The right hand's settings open for everyone: each person has their own there.
+  const edit = rightHand
+    ? { label: t("rightHand.profile.configure"), onPress: openRightHandSettings }
+    : (decides || editsAgent(agent)) && agent
+      ? { label: t("agent.edit"), onPress: () => openAgentEdit(id) }
+      : null;
 
   return (
     <View style={[styles.screen, { backgroundColor: c.grouped }]}>
@@ -968,6 +985,7 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
             </Text>
           ) : null}
           {agent ? <LetMeTalkButton agent={agent} /> : null}
+          {agent && noDm ? <AgentNoDm agent={agent} /> : null}
         </View>
 
         {rightHand && agent ? (
@@ -979,6 +997,15 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
             <RightHandMine agent={agent} />
             <GroupedHeader>{t("rightHand.profile.how")}</GroupedHeader>
             <GroupedList>
+              {/* Its instructions, as any agent's: on "Editar", for whoever may change them. */}
+              {decides || editsAgent(agent) ? (
+                <GroupedRow
+                  icon="doc"
+                  label={t("agentPage.overview.does", agentGrammar(name))}
+                  chevron
+                  onPress={() => openAgentEdit(id)}
+                />
+              ) : null}
               <GroupedRow icon="shield" label={t("rightHand.profile.permissions")} labelLines={2} />
               <GroupedRow icon="lock" label={t("rightHand.profile.private")} labelLines={2} />
               <GroupedRow icon="hash" label={t("rightHand.profile.channels")} labelLines={2} />
@@ -1072,19 +1099,19 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
         />
       ) : null}
       {/* What the clear bar becomes behind the name once the cover is under it (the system draws it on iOS 26). */}
-      <CoverBarBackdrop y={y} from={underBar - 30} to={underBar + 70} height={barBottom} tone={c.grouped} />
-      {/* Its person changes its look; who edits it, its role and instructions; who manages it, everything ("Editar",
-          as the web's Configurações). The right hand's settings open for everyone: each person has their own there. */}
+      <CoverBarBackdrop y={y} from={underBar - 30} to={underBar + 70} height={barBottom} />
       <PushedHeader
         // The bar has no title while the cover shows: the face and the name fade in as the cover's leave under it.
         title={named ? name : ""}
         plate
         solid={false}
-        {...(rightHand
-          ? { action: { label: t("rightHand.profile.configure"), onPress: openRightHandSettings, opens: true } }
-          : (decides || editsAgent(agent)) && agent
-            ? { action: { label: t("agent.edit"), onPress: () => openAgentEdit(id), opens: true } }
-            : {})}
+        // "Editar" (`edit`) opens a screen: the bar's word on iOS, Material's edit icon button on Android (a word there
+        // saves).
+        {...(edit
+          ? EDIT_ICON
+            ? { actions: [{ icon: "pen" as const, sf: "pencil" as const, ...edit }] }
+            : { action: { ...edit, opens: true } }
+          : {})}
       />
     </View>
   );
@@ -1356,6 +1383,115 @@ function GivenRules({ agentId, name, rightHand }: { agentId: string; name: strin
   );
 }
 
+/**
+ * Caderno (ADR 0167, addendum of 2026-12-02), as the web's Memória: the page every conversation of the agent reads, for
+ * who edits it, and what it noted in the viewer's own DM. A tap edits a page in a sheet. Nothing to show: nothing.
+ */
+function Notebook({ agentId, name }: { agentId: string; name: string }) {
+  const { t } = useTranslation();
+  const orgId = useOrgId();
+  const sheet = useSheet();
+  const when = useWhen();
+  const notebook = useNotebook(orgId, agentId);
+  const g = agentGrammar(name);
+  const title = t("agentPage.memory.notebook.title");
+  if (notebook.isError && !notebook.data)
+    return (
+      <>
+        <GroupedHeader>{title}</GroupedHeader>
+        <LoadFailed onRetry={() => void notebook.refetch()} />
+      </>
+    );
+  const pages = notebookPages(notebook.data);
+  if (pages.length === 0) return null;
+  const byLine = (page: NotebookPage) => {
+    const date = page.updatedAt ? when.short(page.updatedAt) : "";
+    if (!page.by) return "";
+    return page.by.kind === "person"
+      ? t("agentPage.memory.notebook.byPerson", { name: page.by.name, date })
+      : t("agentPage.memory.notebook.byAgent", { ...g, date });
+  };
+  return (
+    <>
+      <GroupedHeader hint={{ name: t("common.about", { label: title }), text: t("agentPage.memory.notebook.hint", g) }}>
+        {title}
+      </GroupedHeader>
+      <GroupedList>
+        {pages.map(({ which, page }) => (
+          <GroupedRow
+            key={which}
+            icon="note"
+            media
+            label={page.content || t("agentPage.memory.notebook.empty")}
+            labelLines={4}
+            faint={!page.content}
+            sub={[which === "mine" ? t("agentPage.memory.notebook.fromYourDm") : "", byLine(page)]
+              .filter(Boolean)
+              .join(" · ")}
+            subLines={2}
+            belowText={page.fromOutside ? t("agentPage.memory.notebook.fromOutside") : undefined}
+            onPress={() =>
+              sheet.open(
+                <NotebookEdit agentId={agentId} which={which} page={page} title={title} onDone={() => sheet.close()} />,
+              )
+            }
+          />
+        ))}
+      </GroupedList>
+    </>
+  );
+}
+
+/** A notebook page's text in a sheet: Salvar keeps it as a new version (the agent reads it next run). */
+function NotebookEdit({
+  agentId,
+  which,
+  page,
+  title,
+  onDone,
+}: {
+  agentId: string;
+  which: "shared" | "mine";
+  page: NotebookPage;
+  title: string;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation();
+  const orgId = useOrgId();
+  const toast = useToast();
+  const failed = useErrorToast();
+  const save = useSaveNotebook(orgId, agentId);
+  const [text, setText] = useState(page.content);
+  const changed = text.trim() !== page.content.trim() && !overLimit(text, NOTEBOOK_LIMIT);
+  return (
+    <>
+      <SheetTitle title={title} />
+      <Locked when={save.isPending}>
+        <TextArea value={text} onChangeText={setText} autoFocus limit={NOTEBOOK_LIMIT} />
+      </Locked>
+      <Button
+        variant="primary"
+        wide
+        icon="check"
+        label={t("agentPage.memory.save")}
+        disabled={!changed || save.isPending}
+        onPress={() =>
+          save.mutate(
+            { page: which, content: text },
+            {
+              onSuccess: () => {
+                toast({ title: t("agentPage.memory.notebook.saved"), agentId });
+                onDone();
+              },
+              onError: failed,
+            },
+          )
+        }
+      />
+    </>
+  );
+}
+
 /** "Corrigir uma memória": edit the text (the old one stays in the history) or forget it (archived). */
 export function MemoryFix({
   memory: m,
@@ -1535,7 +1671,10 @@ function AudienceGroup({ agent }: { agent: Agent }) {
   );
 }
 
-/** The web card's message field at the screen's foot: a tap opens the conversation, where it is written and sent. */
+/**
+ * The web card's message field at the screen's foot: a tap opens the conversation, where it is written and sent. On
+ * Android the snackbar keeps over it while the profile is in view.
+ */
 function MessageDock({
   side,
   label,
@@ -1551,11 +1690,17 @@ function MessageDock({
   onPress: () => void;
 }) {
   const c = useColors();
+  // Android: the bar's height as last laid out, which the snackbar keeps over.
+  const [height, setHeight] = useState(0);
   return (
     <View
+      onLayout={ANDROID ? (e) => setHeight(Math.round(e.nativeEvent.layout.height)) : undefined}
       style={[
         styles.dock,
-        { paddingBottom: bottom + 8, backgroundColor: c.grouped },
+        // Android: Material 3's docked bar, 12 over and under its field, in the bars' tone with no line over it.
+        ANDROID
+          ? { paddingTop: DOCK_PAD, paddingBottom: bottom + DOCK_PAD, backgroundColor: c.chrome }
+          : { paddingBottom: bottom + 8, backgroundColor: c.grouped },
         side > 0 ? { paddingHorizontal: SCREEN_X + side } : null,
       ]}
     >
@@ -1565,10 +1710,12 @@ function MessageDock({
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityState={{ busy }}
+        // Android presses with Material's ripple, kept to the field's round ends.
+        android_ripple={rippleOf(c.ripple)}
         style={({ pressed }) => [
           styles.dockField,
           { backgroundColor: c.raised, borderColor: c.line2 },
-          pressed && styles.pressed,
+          ANDROID ? styles.clip : pressed && styles.pressed,
         ]}
       >
         <Text variant="body" tone="faint" numberOfLines={1} style={styles.grow}>
@@ -1576,12 +1723,18 @@ function MessageDock({
         </Text>
         <Icon name="chat" size={18} color={c.faint} />
       </Pressable>
+      {ANDROID ? <ToastAnchorInView height={height} /> : null}
     </View>
   );
 }
 
 /** Room under the page for the message field at its foot (its 48, 8 above it and 8 over the home indicator's room). */
 const DOCK_ROOM = 96;
+const ANDROID = Platform.OS === "android";
+/** A bar's word that opens a screen ("Editar", "Configurar") is Material's edit icon button on Android. */
+const EDIT_ICON = ANDROID;
+/** Android's docked bar (Material 3's bottom app bar): 12 over and under what it holds. */
+const DOCK_PAD = 12;
 
 /** How long the face holds its smile when the profile opens, and after a touch. */
 const HELLO_MS = 900;
@@ -1624,6 +1777,7 @@ const styles = StyleSheet.create({
   grow: { flex: 1, minWidth: 0 },
   bold: { fontWeight: "600" },
   pressed: { opacity: 0.6 },
+  clip: { overflow: "hidden" },
   // The head, the computer, the views and the lists 24 apart: the same step between each block of the page.
   computer: { marginTop: 24 },
   page: { paddingHorizontal: SCREEN_X },

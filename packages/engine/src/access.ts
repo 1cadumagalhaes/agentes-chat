@@ -55,8 +55,15 @@ export const BUILTIN_TOOLS: Record<string, string[]> = {
     "image_search",
     "show_image",
   ],
-  "context:read": ["search_context", "get_summary", "expand"],
-  "memory:write": ["remember", "update_memory", "forget", "save_how_to", "propose_instruction_change"],
+  "context:read": ["search_context", "get_summary", "expand", "notebook_read", "product_help"],
+  "memory:write": [
+    "remember",
+    "update_memory",
+    "forget",
+    "save_how_to",
+    "notebook_write",
+    "propose_instruction_change",
+  ],
   "drive:read": [
     "read_artifact",
     "list_artifacts",
@@ -69,6 +76,7 @@ export const BUILTIN_TOOLS: Record<string, string[]> = {
   "drive:write": [
     "create_artifact",
     "update_artifact",
+    "move_files",
     "create_spreadsheet",
     "edit_spreadsheet",
     "create_presentation",
@@ -202,6 +210,15 @@ export const BUILTIN_TOOL_INFO: Record<string, { label: string; description: str
     label: "Save how-to",
     description: "Saves how it did something that took figuring out, to reuse next time.",
   },
+  notebook_read: { label: "Read notebook", description: "Reads its notebook as it is now." },
+  product_help: {
+    label: "Read the help pages",
+    description: "Looks up how agentes.chat works in its help pages, to answer questions about the app.",
+  },
+  notebook_write: {
+    label: "Write notebook",
+    description: "Keeps its notebook current: what it is working on and what comes next.",
+  },
   propose_instruction_change: {
     label: "Propose an instruction change",
     description:
@@ -216,6 +233,7 @@ export const BUILTIN_TOOL_INFO: Record<string, { label: string; description: str
   },
   create_artifact: { label: "Create file", description: "Creates a document, table, diff, diagram or page." },
   update_artifact: { label: "Update file", description: "Saves a new version of a file." },
+  move_files: { label: "Move files", description: "Puts Drive files in a folder, without posting them." },
   // Live files (ADR 0196 §6) and images onto a canvas (ADR 0197).
   read_spreadsheet: { label: "Read spreadsheet", description: "Reads a spreadsheet's cells and formulas." },
   read_presentation: { label: "Read presentation", description: "Reads a presentation's slides and notes." },

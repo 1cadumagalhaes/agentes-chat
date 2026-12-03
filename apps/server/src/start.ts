@@ -635,6 +635,7 @@ async function boot(
     approvalDigest: { publicUrl: config.PUBLIC_URL, afterHours: config.APPROVAL_REMINDER_HOURS },
     mail: { deps: engine.mail, pollSeconds: config.MAIL_POLL_SECONDS },
     connectors: engine.connectorDeps,
+    github: { db: database.db, github: engine.githubAccess, publicUrl: config.PUBLIC_URL },
     browserLive: engine.browserLive,
     desktops: engine.desktops,
     machines: engine.machineHub,
@@ -646,6 +647,8 @@ async function boot(
     role: config.SERVER_ROLE,
     bootTasks,
     errors,
+    // The channels its push relay opened are its own sender's to close (ADR 0210 addendum of 2026-12-01).
+    liveActivityChannels: { push: adapters.push, relay: relayServeSender(direct) },
     log,
   });
   const telemetry = worker ? null : startTelemetry({ db: database.db, config, log });

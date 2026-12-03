@@ -186,7 +186,7 @@ export function applyMachineEvent(qc: QueryClient, orgId: string, event: { type:
                 online,
                 egress: null,
                 lastSeenAt: e.online === true ? now : m.lastSeenAt,
-                ...(online ? { offlineCause: null } : {}),
+                ...(online ? { offlineCause: null, movedAway: false } : {}),
                 ...(e.online === true && m.standby ? { standby: false } : {}),
                 // Back on the new server: it moved.
                 ...(e.online === true && m.moving ? { moving: false } : {}),

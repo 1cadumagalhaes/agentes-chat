@@ -331,6 +331,8 @@ export function GalleryPage() {
           placeholder="Mensagem para #eng · use @ para chamar um agente"
           sendLabel="Enviar"
           attachLabel="Anexar arquivo"
+          onFiles={() => {}}
+          add={{ button: "Adicionar", tip: "Anexar", attachText: "Do computador, ou arraste para cá" }}
         />
       </Section>
 

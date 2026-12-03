@@ -41,7 +41,17 @@ import { publishOrgEvent } from "./events";
 import { can, requireActiveMembership, requirePermission } from "./organizations";
 import { maySql } from "./permissions";
 import { isRightHand, RIGHT_HAND } from "./right-hand";
-import { liveSeats, oneUserComputer, removedSeatIds, removeSeat, SHARED_SEAT, seatName } from "./right-hand-seats";
+import {
+  oneUserComputer,
+  ownPlaceComputers,
+  removedSeatIds,
+  removeSeat,
+  SHARED_SEAT,
+  seatName,
+  seatPlaceOf,
+  seatPlaces,
+  setSeatPlace,
+} from "./right-hand-seats";
 import { folderPickable, runByApp, runnerUpdateOf } from "./runner-update";
 
 const { machines, agents, users, organizationMembers } = schema;
@@ -531,7 +541,7 @@ export async function computerDriving(db: Database, userId: string, orgId: strin
   // key that gives a person their own agents' computers, and reached only as themselves (`viewerScope`). Where every
   // agent there is one OS user, driving a seat is driving that user, which reads every other seat and agent: the rule
   // of any agent's there (`driveRefusal`), so only who connected the computer.
-  const home = isRightHand(agent) ? await workspaceHomeId(db, orgId) : null;
+  const home = isRightHand(agent) ? (await seatPlaceOf(db, orgId, shared ? SHARED_SEAT : userId)).machineId : null;
   const machineId = home ?? agent.machineId;
   const machine = machineId ? await getMachine(db, orgId, machineId) : null;
   if (!machine) throw new NotFoundError("This agent has no computer");
@@ -747,16 +757,20 @@ async function machineViews(db: Database, actorId: string, orgId: string, only?:
         .orderBy(agents.createdAt)
     : [];
   // The right hand uses the workspace's own computer, as each person's own seat there and a shared one (ADR 0175):
-  // listed on it, so the apps show whoever looks their own.
+  // listed on the computer the viewer's own place is on (theirs when they picked one they connected), so the apps
+  // show whoever looks their own.
   const home = await workspaceHomeId(db, orgId);
   const homeRow = rows.find((r) => r.machine.id === home)?.machine;
-  const [rightHand] = homeRow
-    ? await db
-        .select({ id: agents.id, name: agents.name, handle: agents.handle, owner: agents.ownerUserId })
-        .from(agents)
-        .where(and(eq(agents.orgId, orgId), eq(agents.builtin, RIGHT_HAND), isNull(agents.archivedAt)))
-    : [];
-  if (rightHand && homeRow) using.push({ ...rightHand, machineId: homeRow.id, listed: true });
+  const placeId = (await seatPlaceOf(db, orgId, actorId)).machineId;
+  const placeRow = rows.find((r) => r.machine.id === placeId)?.machine;
+  const [rightHand] =
+    homeRow || placeRow
+      ? await db
+          .select({ id: agents.id, name: agents.name, handle: agents.handle, owner: agents.ownerUserId })
+          .from(agents)
+          .where(and(eq(agents.orgId, orgId), eq(agents.builtin, RIGHT_HAND), isNull(agents.archivedAt)))
+      : [];
+  if (rightHand && placeRow) using.push({ ...rightHand, machineId: placeRow.id, listed: true });
   // Its shared seat there is opened like any agent's computer, by the admins of computers and its owner
   // (`computerDriving` with `shared`): only they are shown it.
   const sharedSeat =
@@ -787,6 +801,8 @@ async function machineViews(db: Database, actorId: string, orgId: string, only?:
       kind: m.kind,
       online,
       offlineCause: offlineCause(m, online),
+      /** Offline because the computer was connected to another workspace (ADR 0025), which is never named here. */
+      movedAway: !online && m.movedToMachineId !== null,
       /** The workspace's own computer is asleep in standby (ADR 0161) and wakes as it should: nothing is wrong. */
       standby: shownStandby(m, now),
       /** Away for what we do to it (`shownMoving`): apps from before `maintenance` read this alone. */
@@ -1141,10 +1157,12 @@ export async function machineAgents(db: Database, orgId: string, machineId: stri
       ...(a.builtin !== RIGHT_HAND && !isSandboxedBrain(a.brain) ? { containers: true } : {}),
     };
   });
-  // The right hand's seats (ADR 0175) live on the workspace's own computer, each listed like an agent of its own.
-  const rightHand = (await workspaceHomeId(db, orgId)) === machineId ? await rightHandRow(db, orgId) : null;
+  // The right hand's seats (ADR 0175), each listed like an agent of its own on the computer it sits on: the
+  // workspace's own, or a computer its person connected and picked.
+  const here = (await seatPlaces(db, orgId)).filter((seat) => seat.place === machineId);
+  const rightHand = here.length > 0 ? await rightHandRow(db, orgId) : null;
   if (!rightHand) return listed;
-  return [...listed, ...(await liveSeats(db, orgId)).map((seat) => seatListed(rightHand, seat))];
+  return [...listed, ...here.map((seat) => seatListed(rightHand, seat))];
 }
 
 type RightHandRow = NonNullable<Awaited<ReturnType<typeof rightHandRow>>>;
@@ -1163,7 +1181,7 @@ async function rightHandRow(db: Database, orgId: string) {
  * A seat as the `agents` frame lists it: the right hand's look, whose it is beside its name (`seatName`), the
  * person's language (the shared seat's has none of its own).
  */
-const seatListed = (a: RightHandRow, seat: Awaited<ReturnType<typeof liveSeats>>[number]): MachineAgent => ({
+const seatListed = (a: RightHandRow, seat: Awaited<ReturnType<typeof seatPlaces>>[number]): MachineAgent => ({
   id: seat.id,
   handle: a.handle,
   name: seatName(a.name, seat),
@@ -1346,6 +1364,69 @@ export async function computerTarget(db: Database, orgId: string, agentId: strin
   return { kind: "machine", machineId: machine.id, name: machine.name, online: shownOnline(machine) };
 }
 
+/** Who besides its owner may use a computer they connected, as the right hand's place picker says it. */
+export type PlaceAudience = "owner" | "people" | "everyone";
+
+/**
+ * Where the viewer's own right hand works (ADR 0175, amendment of 2026-12-02), for its "Computador" row: the place
+ * now (`current`, null with none), why it went back to the workspace's (`fallback`, with the computer that was picked),
+ * the workspace's computer, and the computers of theirs it may move to, each with who else may use it. `canPick`: their
+ * role lets them use their own agents' computers. Nobody reads another person's.
+ */
+export async function rightHandPlaceView(db: Database, actorId: string, orgId: string) {
+  const membership = await requirePermission(db, actorId, orgId, "read");
+  const place = await seatPlaceOf(db, orgId, actorId);
+  const homeId = await workspaceHomeId(db, orgId);
+  const home = homeId ? await getMachine(db, orgId, homeId) : null;
+  const theirs = await ownPlaceComputers(db, orgId, actorId);
+  const chosen =
+    place.fallback && place.chosen
+      ? await db.select({ name: machines.name }).from(machines).where(eq(machines.id, place.chosen))
+      : [];
+  return {
+    current: place.machineId ? { machineId: place.machineId, own: place.own } : null,
+    fallback: place.fallback ? { reason: place.fallback, name: chosen[0]?.name ?? null } : null,
+    workspace: home ? { machineId: home.id, name: home.name, online: shownOnline(home) } : null,
+    canPick: can(membership, "own_computers"),
+    computers: theirs.map((m) => ({
+      machineId: m.id,
+      name: m.name,
+      os: m.os,
+      online: machineOnline(m),
+      audience: (m.audienceMode === "people" &&
+      m.audienceUserIds.every((id) => id === actorId) &&
+      m.audienceRoleIds.length === 0
+        ? "owner"
+        : m.audienceMode) as PlaceAudience,
+    })),
+  };
+}
+
+export type RightHandPlaceView = Awaited<ReturnType<typeof rightHandPlaceView>>;
+
+/**
+ * The viewer puts their own right hand on a computer they connected, or with null back on the workspace's
+ * (`setSeatPlace`). Audited; the computers hear who they serve now.
+ */
+export async function setRightHandPlace(
+  deps: Pick<MachineDeps, "db" | "pubsub">,
+  actorId: string,
+  orgId: string,
+  machineId: string | null,
+): Promise<RightHandPlaceView> {
+  await requirePermission(deps.db, actorId, orgId, "read");
+  const before = await seatPlaceOf(deps.db, orgId, actorId);
+  await setSeatPlace(deps.db, orgId, actorId, machineId, (org) => publishMachineAgentsChanged(deps.pubsub, org));
+  await recordAudit(deps.db, {
+    orgId,
+    actor: { type: "person", id: actorId },
+    action: "right_hand.place",
+    target: { type: "machine", id: machineId },
+    details: { from: before.own ? before.machineId : null, to: machineId },
+  });
+  return rightHandPlaceView(deps.db, actorId, orgId);
+}
+
 let workspaceComputers = false;
 
 /**
@@ -1378,7 +1459,7 @@ export async function setAgentComputerTarget(
   if (!agent || agent.archivedAt) throw new NotFoundError("Agent not found");
   if (machineId && isRightHand(agent)) {
     throw new ForbiddenError(
-      "The team's right hand always uses the workspace's own computer, so no other can be chosen for it.",
+      "Each person picks where their own right hand works, on its page (PUT …/me/right-hand-place), not here.",
       "agent.right_hand_computer",
     );
   }

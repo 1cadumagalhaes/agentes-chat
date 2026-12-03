@@ -2591,6 +2591,111 @@
       "when": 1795939733125,
       "tag": "0374_oauth_loopback_return",
       "breakpoints": true
+    },
+    {
+      "idx": 372,
+      "version": "7",
+      "when": 1795949733125,
+      "tag": "0375_live_activity_channels",
+      "breakpoints": true
+    },
+    {
+      "idx": 373,
+      "version": "7",
+      "when": 1796158082254,
+      "tag": "0376_agent_own_mcp",
+      "breakpoints": true
+    },
+    {
+      "idx": 374,
+      "version": "7",
+      "when": 1796176535799,
+      "tag": "0377_voice_live_ref",
+      "breakpoints": true
+    },
+    {
+      "idx": 375,
+      "version": "7",
+      "when": 1796180410428,
+      "tag": "0378_keep_computer_shell",
+      "breakpoints": true
+    },
+    {
+      "idx": 376,
+      "version": "7",
+      "when": 1796180439271,
+      "tag": "0379_github_poll_cursors",
+      "breakpoints": true
+    },
+    {
+      "idx": 377,
+      "version": "7",
+      "when": 1796180463324,
+      "tag": "0380_agent_own_mcp_servers",
+      "breakpoints": true
+    },
+    {
+      "idx": 378,
+      "version": "7",
+      "when": 1796214499866,
+      "tag": "0381_agent_talk_asks",
+      "breakpoints": true
+    },
+    {
+      "idx": 379,
+      "version": "7",
+      "when": 1796214500866,
+      "tag": "0382_agents_setup_used",
+      "breakpoints": true
+    },
+    {
+      "idx": 380,
+      "version": "7",
+      "when": 1796230467112,
+      "tag": "0383_agent_notebook",
+      "breakpoints": true
+    },
+    {
+      "idx": 381,
+      "version": "7",
+      "when": 1796247079778,
+      "tag": "0384_right_hand_seat_computer",
+      "breakpoints": true
+    },
+    {
+      "idx": 382,
+      "version": "7",
+      "when": 1796252036608,
+      "tag": "0385_machine_moved_to",
+      "breakpoints": true
+    },
+    {
+      "idx": 383,
+      "version": "7",
+      "when": 1796259018939,
+      "tag": "0386_dm_agents",
+      "breakpoints": true
+    },
+    {
+      "idx": 384,
+      "version": "7",
+      "when": 1796259262518,
+      "tag": "0387_channels_reply_in_channel_by_default",
+      "breakpoints": true
+    },
+    {
+      "idx": 385,
+      "version": "7",
+      "when": 1796259300000,
+      "tag": "0388_code_session_plan",
+      "breakpoints": true
+    },
+    {
+      "idx": 386,
+      "version": "7",
+      "when": 1796269300000,
+      "tag": "0389_proposal_review_locale",
+      "breakpoints": true
     }
   ]
 }
