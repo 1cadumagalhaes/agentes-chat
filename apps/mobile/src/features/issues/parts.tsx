@@ -159,11 +159,7 @@ export function AssigneeFace({
       who={who}
       size={who.type === "agent" ? side : side - 4}
       mode={
-        working(who) && (running ?? state === "running")
-          ? "run"
-          : working(who) && state === "stalled"
-            ? "rest"
-            : "idle"
+        working(who) && (running ?? state === "running") ? "run" : working(who) && state === "stalled" ? "rest" : "idle"
       }
       live={live}
     />

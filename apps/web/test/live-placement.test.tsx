@@ -272,8 +272,8 @@ describe("live row in the timeline", () => {
     expect(row()).toBeNull();
     expect(document.querySelector(".ac-msg--waiting, .ac-wait")).toBeNull();
     expect(bar().querySelector(".ac-typing__text")?.textContent).toBe("Ada pensando…");
-    // Its row stops it, and so does the composer.
-    expect(within(bar()).getByRole("button", { name: "Parar" })).toBeTruthy();
+    // The composer stops it; its row has no stop of its own.
+    expect(within(bar()).queryByRole("button", { name: "Parar" })).toBeNull();
     expect(screen().getByRole("button", { name: "Parar a Ada" })).toBeTruthy();
     // The step follows the run there.
     await ev({

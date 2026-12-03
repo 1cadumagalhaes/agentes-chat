@@ -258,9 +258,7 @@ export function MissionThreadHeader({ thread, mission: m }: { thread: ThreadInfo
             {t("missions.pinned.interrupted", { count: interrupted })}
           </span>
         )}
-        {!offline && preparing && (
-          <span className="mi-pill">{t("missions.setup.preparing")}</span>
-        )}
+        {!offline && preparing && <span className="mi-pill">{t("missions.setup.preparing")}</span>}
         {setupFailed && (
           <span className={m.canAct ? "mi-pill mi-pill--need" : "mi-pill"} title={m.worktreeError ?? undefined}>
             <Icon name="alert" size={14} />

@@ -302,9 +302,7 @@ describe("the working line", () => {
     expect(aura).toContain("const next = Math.floor(exact.value / AURA_STEP_MS) * AURA_STEP_MS;");
     // One value for the aura, recorded in one picture, what it is drawn with made once on the JS thread.
     expect(aura.match(/useDerivedValue\(/g)).toHaveLength(1);
-    expect(aura).toContain(
-      "return createPicture((canvas) => drawAura(canvas, aura, phase, reduced, ms), bounds);",
-    );
+    expect(aura).toContain("return createPicture((canvas) => drawAura(canvas, aura, phase, reduced, ms), bounds);");
     expect(aura).not.toMatch(/<(Path|Circle|Oval|Group)\b/);
     // Drawn under the face. The light is a sweep turned round the face (the web's conic), both lights soft at the edge;
     // with Reduce Motion the soft light alone, stronger.

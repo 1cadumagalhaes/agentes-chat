@@ -9775,7 +9775,7 @@ html:not([data-pointer]) button.ac-tools__row:focus-visible {
   --aura-blur: 1px;
   position: absolute;
   inset: calc(-1 * var(--aura-reach));
-  z-index: -1;
+  z-index: var(--z-under);
   overflow: hidden;
   pointer-events: none;
   border-radius: inherit;

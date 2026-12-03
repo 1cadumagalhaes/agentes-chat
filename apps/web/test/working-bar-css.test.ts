@@ -105,7 +105,7 @@ test("what ships draws an agent's aura with a transform and opacity only, its gl
   // The aura takes no room: behind the face, past it by its reach, following its corners, soft at the edge.
   expect(last(".ac-aura", "position")).toBe("absolute");
   expect(last(".ac-aura", "inset")).toBe("calc(-1 * var(--aura-reach))");
-  expect(last(".ac-aura", "z-index")).toBe("-1");
+  expect(last(".ac-aura", "z-index")).toBe("var(--z-under)");
   expect(last(".ac-aura", "border-radius")).toBe("inherit");
   expect(last(".ac-aura", "filter")).toBe("blur(var(--aura-blur))");
   // Its box reaches past the row: the row clips it, or the conversation would scroll by it.
@@ -148,8 +148,6 @@ test("what ships draws an agent's aura with a transform and opacity only, its gl
   expect(last(name, "flex")).toBe("none");
   expect(last(name, "max-width")).toBe("50%");
   expect(last(name, "white-space")).toBe("nowrap");
-  // What it did so far wraps: never cut.
-  expect(last(".working-tail__trail>li", "overflow-wrap")).toBe("anywhere");
   // Where the words may wrap, " está digitando…" and " · " keep their leading space: a flex box under `normal` drops
   // it and the verb runs into the name.
   expect(

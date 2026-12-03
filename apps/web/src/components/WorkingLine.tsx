@@ -185,11 +185,7 @@ export function WorkingStack({
     <span className="ac-typing__avatars" aria-hidden="true">
       {faces.map((e) => {
         if (e.type === "person")
-          return tok(
-            `p:${e.id}`,
-            <Avatar size="xs" name={e.name} imageUrl={dir.memberById.get(e.id)?.image} />,
-            false,
-          );
+          return tok(`p:${e.id}`, <Avatar size="xs" name={e.name} imageUrl={dir.memberById.get(e.id)?.image} />, false);
         if (asking && e.consult === asking)
           return (
             <Fragment key={`c:${e.id}`}>

@@ -2,13 +2,7 @@ import type { Actor } from "@agenteschat/client";
 import { agentStateIn } from "@agenteschat/client";
 import { type AgentFace, agentFaceWord, isOutOfOffice } from "@agenteschat/client/lib/presence";
 import { splitAtNames } from "@agenteschat/client/lib/text";
-import {
-  type AgentAppearance,
-  type AgentState,
-  Avatar,
-  type AvatarProps,
-  PixelSpinner,
-} from "@agenteschat/ui";
+import { type AgentAppearance, type AgentState, Avatar, type AvatarProps, PixelSpinner } from "@agenteschat/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

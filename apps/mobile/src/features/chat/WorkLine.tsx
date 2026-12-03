@@ -244,12 +244,7 @@ function Line({
           style={({ pressed }) => [frame, pressed && go && styles.pressed]}
         >
           <View style={styles.handedRow}>
-            <AgentFace
-              agentId={work.agentId}
-              size={HANDED_FACE}
-              live={false}
-              mode={working ? "run" : "idle"}
-            />
+            <AgentFace agentId={work.agentId} size={HANDED_FACE} live={false} mode={working ? "run" : "idle"} />
             <View style={styles.handedWords}>
               <Text variant="cardTitle" numberOfLines={1}>
                 {title}

@@ -32,16 +32,7 @@ import { type LayoutChangeEvent, PixelRatio, Pressable, StyleSheet, View } from 
 import Animated, { Easing, FadeIn, useAnimatedStyle } from "react-native-reanimated";
 import { useLivePaused } from "@/agent/live";
 import { useDrawingClock } from "@/sky/clock";
-import {
-  CardHorizon,
-  CHROME_MAX_SCALE,
-  Icon,
-  LineIcon,
-  PressScale,
-  Text,
-  useReducedMotion,
-  useTheme,
-} from "@/ui";
+import { CardHorizon, CHROME_MAX_SCALE, Icon, LineIcon, PressScale, Text, useReducedMotion, useTheme } from "@/ui";
 import { withAlpha } from "@/ui/palette";
 import { Line, Picked } from "../chat/ChartCard";
 import { AgentFace } from "../shared/Face";

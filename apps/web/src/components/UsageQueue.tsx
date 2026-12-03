@@ -227,15 +227,7 @@ function useOpenConversation(onLeave: () => void) {
  * In the order it picks them up, one line each: "1 #suporte · Ana e Bruno · há 40 min", with "Não rodar" only where the
  * viewer may use it and "Respondendo" on the one it answers now. The whole row opens the conversation.
  */
-function WaitingRows({
-  queue,
-  now,
-  onLeave,
-}: {
-  queue: UsageQueue;
-  now: number;
-  onLeave: () => void;
-}) {
+function WaitingRows({ queue, now, onLeave }: { queue: UsageQueue; now: number; onLeave: () => void }) {
   const { t, i18n } = useTranslation();
   const { org, me } = useOrg();
   const dir = useDirectory(org.id);
