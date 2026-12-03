@@ -61,7 +61,7 @@ permissions:
 
 concurrency:
   # Pictures and builds don't cancel each other.
-  group: ios-${{ github.ref }}${{ inputs.screens && '-screens' || '' }}${{ inputs.runner }}
+  group: ios-${{ github.ref }}${{ inputs.screens && '-screens' || '' }}${{ inputs.runner }}${{ inputs.devices }}
   cancel-in-progress: true
 
 defaults:
