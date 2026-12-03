@@ -353,9 +353,10 @@ const kindIcon = (row: TeamWeekRow): IconName =>
 
 /**
  * A row that opens where it is (approvals, what waits on the reader, an agent that stopped): one tap on the whole
- * row, a chevron at its end and no button. Once done, the check and what was done in its line's place.
+ * row, a chevron at its end and no button. Once done, the check and what was done in its line's place. Exported for
+ * the preview's rows (`app/preview/kit/rows`).
  */
-function PlaceRow({
+export function PlaceRow({
   divider,
   row,
   state,

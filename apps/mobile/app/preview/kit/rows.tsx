@@ -7,20 +7,24 @@ import { type ComponentRef, type ReactNode, useEffect, useMemo, useRef, useState
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ActivityRow } from "@/features/activity/ActivityScreen";
+import { SetupAsks } from "@/features/agents/setup/SetupCard";
 import { WorkspaceRowData } from "@/features/chat/row-data";
 import { ConversationItem } from "@/features/chats/ConversationRowView";
 import { BoardRow } from "@/features/dashboards/parts";
 import { silentApi } from "@/features/preview/me-stand-in";
 import {
   PREVIEW_ACCOUNTS,
+  PREVIEW_ASKS,
   PREVIEW_CHATS,
   PREVIEW_GUEST,
   PREVIEW_INBOX,
+  PREVIEW_PLACE_ROWS,
   PREVIEW_STEPS,
   PREVIEW_TASKS,
   rowsStandInCache,
 } from "@/features/preview/rows-stand-in";
 import { useTour } from "@/features/preview/tour";
+import { PlaceRow } from "@/features/right-hand/TeamWeekCard";
 import { type SearchWords, useSearchModel } from "@/features/search/model";
 import { SearchBody } from "@/features/search/SearchBody";
 import { Face } from "@/features/shared/Face";
@@ -68,6 +72,7 @@ const PARTS = [
   "rows-task",
   "rows-people",
   "rows-order",
+  "rows-cards",
 ] as const;
 type Part = (typeof PARTS)[number];
 
@@ -175,6 +180,7 @@ function Rows({ from, count, wait, ms }: { from: string | undefined; count: numb
         {part("rows-task", <TaskRows />)}
         {part("rows-people", <PeopleRows />)}
         {part("rows-order", <OrderRows />)}
+        {part("rows-cards", <CardRows />)}
       </ScrollView>
     </View>
   );
@@ -530,9 +536,48 @@ function OrderRows() {
   );
 }
 
+/**
+ * Cards' rows beside a face or an icon: the week card's places (`PlaceRow`: a face with a title over a line that
+ * wraps, a kind's icon with a title that wraps) and a setup card's asks (`SetupAsks`: an icon, a label that wraps, the
+ * chevron).
+ */
+function CardRows() {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.grouped, { backgroundColor: colors.grouped }]}>
+      <View style={styles.group}>
+        <Card>
+          <View style={styles.cardBody}>
+            {PREVIEW_PLACE_ROWS.map((p, i) => (
+              <PlaceRow
+                key={p.row.id}
+                divider={i > 0}
+                row={p.row}
+                state="open"
+                title={p.title}
+                line={p.line}
+                action="Abrir"
+                doneText=""
+                onOpen={() => {}}
+              />
+            ))}
+          </View>
+        </Card>
+      </View>
+      <Card>
+        <View style={styles.cardBody}>
+          <SetupAsks lead="Peça uma destas" asks={PREVIEW_ASKS.map((label) => ({ label, onPress: () => {} }))} />
+        </View>
+      </Card>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   inset: { paddingHorizontal: SCREEN_X, paddingBottom: 16 },
+  // A card's own room around its rows, as the week card's.
+  cardBody: { paddingHorizontal: 14, paddingVertical: 12, gap: 8 },
   // A grouped screen's gray under its lists, the screen's side room around them.
   grouped: { paddingHorizontal: SCREEN_X, paddingTop: 12, paddingBottom: 24 },
   group: { paddingBottom: 12 },

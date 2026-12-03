@@ -7,6 +7,7 @@ import {
   type Member,
   type RecentPlace,
 } from "@agenteschat/client";
+import type { TeamWeekRow } from "@agenteschat/client/lib/team-week";
 import { QueryClient } from "@tanstack/react-query";
 import { PREVIEW_ORG_ID } from "@/providers/org";
 import type { ConversationRow } from "../chats/logic";
@@ -473,6 +474,29 @@ export const PREVIEW_ACCOUNTS = [
   { id: "home", place: 2, label: "Pessoal", sub: "Plano Max · da Bia", state: "" },
   { id: "team", place: 3, label: "Time", sub: "Plano Pro · do Leo", state: "Semana em 88%" },
 ] as const;
+
+/**
+ * The week card's places (`PlaceRow`): an agent's approvals, its title over a line that wraps (three lines beside the
+ * face), and questions nobody answered, led by the kind's icon, whose title wraps (three lines too).
+ */
+export const PREVIEW_PLACE_ROWS: { row: TeamWeekRow; title: string; line: string }[] = [
+  {
+    row: { id: "preview-week-approvals", kind: "approvals", agentId: ATLAS, approvalIds: ["a"], since: ago(60 * 26) },
+    title: "Atlas espera 3 aprovações",
+    line: "A mais antiga é de ontem às 9:40: publicar o relatório de vendas no canal da diretoria",
+  },
+  {
+    row: { id: "preview-week-unanswered", kind: "unanswered", channelId: "preview-sales", count: 4 },
+    title: "4 perguntas sem resposta em #vendas desde segunda-feira de manhã",
+    line: "Ninguém respondeu ainda",
+  },
+];
+
+/** A setup card's asks (`SetupAsks`): one long enough to wrap, one short. */
+export const PREVIEW_ASKS = [
+  "Monte o resumo das vendas da semana com os números de cada vendedor e mande no canal",
+  "Revise o contrato do fornecedor",
+];
 
 /** A cache of the screen's own, holding the person, the workspace's people, agents and places, never read again. */
 export function rowsStandInCache(): QueryClient {
