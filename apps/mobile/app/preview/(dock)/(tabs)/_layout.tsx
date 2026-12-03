@@ -3,6 +3,7 @@ import { NativeTabs } from "expo-router/native-tabs";
 import { useMemo } from "react";
 import { Text as RNText, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PEEK_AT } from "@/features/chat/peek";
 import { DockBase, DockCounts } from "@/features/dock/SectionBar";
 import { openSectionSheet } from "@/features/dock/SectionSheet";
 import { PREVIEW_PUSHED } from "@/features/preview/PreviewScreens";
@@ -25,6 +26,9 @@ const SYSTEM = [
 
 /** The counts the toolbar's menu and the tab bar's badges say, in the preview. */
 const COUNTS = { chats: 3, waiting: 2 };
+
+/** How far past its end the peek's walk holds Chats: past the line where the last face of the team is up. */
+const TEAM_UP = PEEK_AT + 24;
 
 /** Where the preview's tabs and their sheets stand (`DockBase`). */
 const BASE = "/preview";
@@ -50,6 +54,15 @@ const TOURS: Record<string, TourStep[]> = {
     { name: "tabs-chats", ms: 3200, run: () => router.navigate("/preview" as never) },
     { name: "tabs-end", ms: 3200, run: () => stage.scroll?.current?.scrollToEnd({ animated: true }) },
     { name: "search", ms: 5000, run: () => router.navigate("/preview/search" as never) },
+    { name: "done", ms: 0 },
+  ],
+  // Chats' team past its end (`v=toolbar`: over the system's bottom toolbar): at rest, at the list's end, then held
+  // pulled past it as a finger holds it, far enough that the whole team is up. Each step stays 9 s: on a busy runner a
+  // picture took seconds, and the next step came before it.
+  peek: [
+    { name: "peek-rest", ms: 9000 },
+    { name: "peek-end", ms: 9000, run: () => stage.scroll?.current?.scrollToEnd({ animated: false }) },
+    { name: "peek-pulled", ms: 9000, run: () => stage.pullPastEnd?.(TEAM_UP) },
     { name: "done", ms: 0 },
   ],
   // The system's bottom toolbar (`v=toolbar`): a section's hidden tab reached by a link (Chats, its sheet over it),
