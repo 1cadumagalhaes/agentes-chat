@@ -825,6 +825,7 @@ export function SecretCard({
     ? undefined
     : {
         done: current.status === "delivered",
+        refused: current.status === "declined",
         text: (
           <>
             {secretOutcome(t, current, mine, person, agentName)}
@@ -854,8 +855,9 @@ export function SecretCard({
         lead={pending ? current.purpose : undefined}
         // What it is, and where it's typed only when that's a place the person knows (a site, a file): nothing about
         // how it travels or that it's encrypted (ADR 0273).
+        // The site's mark at the text's size before where it's typed; no icon beside the title.
         heading={{
-          logo: host ? <SiteIcon host={host} /> : <Icon name="lock" size={16} />,
+          mark: host ? <SiteIcon host={host} /> : undefined,
           title: label,
           where:
             [
