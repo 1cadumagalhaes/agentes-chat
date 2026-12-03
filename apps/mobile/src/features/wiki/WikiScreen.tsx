@@ -107,8 +107,9 @@ export const openWikiLink = (title: string, page: WikiPageSummary | undefined) =
  * and "…" for the rest (who sees it, choosing pages, the trash). Under the search, the wiki's connections as the
  * web's graph draws them (pages and their [[links]], the most linked bigger): it lights up the first time it is seen,
  * a tap lights a page's links and a second tap opens it, "Ver o grafo" opens it whole. Then one list, each page once:
- * Continuar lendo (the last pages opened here), Fixadas, Pastas (with how many pages), Páginas; every row a tile of 52
- * with its text at 80, who changed it last and when. `folder`: the same screen for one folder (its folders and pages).
+ * Continuar lendo (the last pages opened here), Fixadas, Pastas (with how many pages), Páginas; every row a tile in
+ * the list's 40 face column with its text at 68, who changed it last and when. `folder`: the same screen for one
+ * folder (its folders and pages).
  */
 export function WikiScreen({ folder = "" }: { folder?: string }) {
   const { t, i18n } = useTranslation();
@@ -1012,7 +1013,7 @@ function PageSkeleton() {
 const backlinkKey = (b: WikiBacklink) =>
   b.kind === "page" ? `page:${b.slug}` : b.kind === "message" ? `message:${b.messageId}` : `issue:${b.number}`;
 
-/** Where a page is mentioned: another page, a conversation (opens there) or a task; the list's 52 rows. */
+/** Where a page is mentioned: another page, a conversation (opens there) or a task; the list's rows, a tile of 40. */
 function BacklinkRow({ link: b, divider }: { link: WikiBacklink; divider: boolean }) {
   switch (b.kind) {
     case "page":
