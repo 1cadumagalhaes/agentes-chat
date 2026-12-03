@@ -43,7 +43,7 @@ import { goToTarget, useNotificationOpener } from "@/components/NotificationOpen
 import { Face, Headline, SystemFace } from "@/components/NotificationParts";
 import { useOrg } from "@/components/org-context";
 import { openPalette } from "@/components/palette";
-import { HomeMural } from "@/components/widgets/HomeMural";
+import { HomeMural, HomeMuralActions, useHomeMural } from "@/components/widgets/HomeMural";
 import { BoardTile } from "@/components/widgets/WidgetBoard";
 import { WidgetNoticeActions, widgetNoticeLine } from "@/components/widgets/WidgetNotice";
 import { useDirectory } from "@/hooks/useDirectory";
@@ -103,6 +103,8 @@ export function HomePage() {
   // a second list.
   const lodi = dir.agents.find(isRightHand);
   const firstRun = useFirstRun(lodi);
+  // The mural's state: its actions sit in the page header, its grid under the cards (one title, the greeting's).
+  const mural = useHomeMural(org.id);
   const showSteps = firstRun.ready && firstRun.state === "open";
   const loaded = waitingList.isSuccess && inbox.isSuccess && missionList.isSuccess && !runs.isLoading;
   const calm = loaded && !showSteps && waitingCount === 0 && working.length === 0 && done.length === 0;
@@ -141,18 +143,23 @@ export function HomePage() {
             loaded && summary
           )
         }
-        actions={<StartChoice />}
+        actions={
+          <>
+            <StartChoice />
+            <HomeMuralActions orgId={org.id} mural={mural} />
+          </>
+        }
       />
 
       {/* Being deleted, the workspace takes no message: the line on top says why. */}
       {askable.length > 0 && !org.deletion && <AskAgent agents={askable} composer={composer} />}
 
-      <Continue now={now} />
-
-      {/* Under the mural's head, every card as far from the next as the mural's own. */}
+      {/* One title on the page, the greeting: what I left, the mural and what comes next are cards under it. */}
       <div className="home-cards">
+        <Continue now={now} />
         <HomeMural
           orgId={org.id}
+          mural={mural}
           waiting={{
             title: t("home.waiting.title"),
             count: waitingCount,

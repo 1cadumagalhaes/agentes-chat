@@ -49,37 +49,6 @@
   }
 }
 
-/* A board's head actions in a group's heading (Home's mural): links as quiet as its "See all", their icon first. */
-.wb-acts {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  gap: 20px;
-}
-.wb-act {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 20px;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: none;
-  font: inherit;
-  font-weight: 600;
-  color: var(--muted);
-  cursor: pointer;
-  transition: color 0.15s;
-}
-.wb-act:hover,
-.wb-act[aria-pressed="true"] {
-  color: var(--ink);
-}
-html:not([data-pointer]) .wb-act:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
 /*
  * ── The widget ─────────────────────────────────────────────────────────
  * The app's raised card (white, its fine edge and short shadow, as every card in the app), and every card on Home

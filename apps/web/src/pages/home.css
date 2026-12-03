@@ -32,7 +32,8 @@
   display: flex;
   flex-direction: column;
 }
-/* The mural and the sections under it: one stack of cards, as far apart as the mural's (the board's 12px gap). */
+/* "Continuar de onde parou", the mural and the sections under it: one stack of cards under the greeting, the page's one
+   title, as far apart as the mural's (the board's 12px gap). */
 .home-cards {
   display: flex;
   flex-direction: column;
@@ -135,34 +136,6 @@ html:not([data-pointer]) :is(a, button).home-row:focus-visible {
   color: var(--muted);
 }
 
-/*
- * The mural's head: its name a step over the titles in its cards (17 to their 13), 40 under the card above and 16
- * over its own, its words and its links (Organize and + as links, `.wb-acts`, then "Ver todos" last) on the cards'
- * 20px inset, where their titles and rows start and end.
- */
-.home-mural > .ac-grouphead {
-  min-height: 28px;
-  margin: 24px 0 16px;
-  padding-inline: 20px;
-  font-size: 17px;
-  line-height: 28px;
-  font-weight: 650;
-  letter-spacing: -0.015em;
-  color: var(--ink);
-}
-.home-mural > .ac-grouphead .ac-grouphead__aside {
-  font-size: 14px;
-  letter-spacing: 0;
-}
-.home-sec__acts {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  margin-left: auto;
-}
-.home-sec__acts .home-sec__more {
-  margin-left: 0;
-}
 /* A tile's head link (the mural's and Home's sections') ends on the tile's edge inset and takes no height of its own:
    titles side by side stay on one line. */
 .wg--fixed .wg__head .home-sec__more {

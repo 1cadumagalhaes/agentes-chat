@@ -158,11 +158,14 @@ describe("My Home as a mural (ADR 0135)", () => {
     const failed = widget("Tempo de build");
     expect(failed.getAttribute("data-state")).toBe("failed");
     expect(failed.textContent).toContain("A última atualização terminou sem dados.");
-    // A widget is added from the header's pill (Organize and + Widget, one control): the board has no add tile.
-    const pill = within(mural()).getByRole("group", { name: "Meu Início" });
-    expect(within(pill).getByRole("button", { name: "Organizar" }).getAttribute("aria-pressed")).toBe("false");
-    expect(within(pill).getByRole("button", { name: "Adicionar widget" }).textContent).toBe("Widget");
-    expect(within(mural()).getAllByRole("button", { name: "Adicionar widget" })).toHaveLength(1);
+    // A widget is added from Início's page header (Organize and + Widget, as a board's page has them, then Painéis):
+    // the board has no add tile, and the mural no title of its own (the greeting is the page's one).
+    const head = document.querySelector(".ac-pagehead__actions") as HTMLElement;
+    expect(within(head).getByRole("button", { name: "Organizar" }).getAttribute("aria-pressed")).toBe("false");
+    expect(within(head).getByRole("button", { name: "Adicionar widget" }).textContent).toBe("Widget");
+    expect(within(head).getByRole("link", { name: "Painéis" }).getAttribute("href")).toBe(`/org/${ORG_ID}/dashboards`);
+    expect(screen().getAllByRole("button", { name: "Adicionar widget" })).toHaveLength(1);
+    expect(mural().querySelector(".ac-grouphead")).toBeNull();
     expect(mural().querySelector(".wgrid")?.querySelector("button[aria-label='Adicionar widget']")).toBeNull();
   });
 
@@ -488,7 +491,7 @@ describe("My Home as a mural (ADR 0135)", () => {
 
   test("Organize: size, grip arrows and drag, each saved at once; Remove takes it off", async () => {
     const { state, home, sales, orders, builds } = await open(`/org/${ORG_ID}/home`);
-    await click(within(mural()).getByRole("button", { name: "Organizar" }));
+    await click(screen().getByRole("button", { name: "Organizar" }));
     // The fixed tiles say so; widgets show their size, remove and grip instead of their actions.
     expect(within(mural()).getAllByText("Fixo")).toHaveLength(2);
     expect(within(widget("Vendas hoje")).queryByRole("button", { name: "Atualizar agora" })).toBeNull();
@@ -552,8 +555,8 @@ describe("My Home as a mural (ADR 0135)", () => {
     expect(within(mural()).queryByRole("article", { name: "Pedidos por status" })).toBeNull();
     expect(document.body.textContent).toContain("“Pedidos por status” saiu do Início e a rotina de Ada parou");
 
-    await click(within(mural()).getByRole("button", { name: "Pronto" }));
-    expect(within(mural()).getByRole("button", { name: "Organizar" })).toBeTruthy();
+    await click(screen().getByRole("button", { name: "Pronto" }));
+    expect(screen().getByRole("button", { name: "Organizar" })).toBeTruthy();
   });
 
   test("Remove from a card's menu asks first; Cancel keeps the widget", async () => {
@@ -579,7 +582,7 @@ describe("My Home as a mural (ADR 0135)", () => {
 
   test("Organize with the keys: Space picks a widget up, the arrows carry it, Enter drops it and saves", async () => {
     const { state, sales, orders, builds } = await open(`/org/${ORG_ID}/home`);
-    await click(within(mural()).getByRole("button", { name: "Organizar" }));
+    await click(screen().getByRole("button", { name: "Organizar" }));
     const grip = gripIn("Pedidos por status");
     grip.focus();
     await press(" ", grip);
@@ -614,7 +617,7 @@ describe("My Home as a mural (ADR 0135)", () => {
 
   test("Organize: Esc while dragging sends the widget back and saves nothing", async () => {
     const { state, sales, orders, builds } = await open(`/org/${ORG_ID}/home`);
-    await click(within(mural()).getByRole("button", { name: "Organizar" }));
+    await click(screen().getByRole("button", { name: "Organizar" }));
     layGrid();
     await dragTo(cellOf(builds.id), 110, 380);
     expect(mural().querySelector("[data-spot]")).toBeTruthy();
@@ -628,7 +631,7 @@ describe("My Home as a mural (ADR 0135)", () => {
     await settle(4);
     expect(calls(state, "dashboards.saveLayout")).toHaveLength(0);
     // Outside Organize nothing lifts.
-    await click(within(mural()).getByRole("button", { name: "Pronto" }));
+    await click(screen().getByRole("button", { name: "Pronto" }));
     await dragTo(cellOf(builds.id), 110, 380);
     expect(document.querySelector(".wb-ghost")).toBeNull();
     await act(async () => fireEvent.pointerUp(document, at(110, 380)));

@@ -279,20 +279,14 @@ function WaitFix({ agentId, wait }: { agentId: string; wait: WidgetWait }) {
 }
 
 /**
- * A board's head actions (ADR 0135): "Organize" (pressed while organizing, then "Done") and "+ Widget", in the
- * standard of the head they sit in: in a group's heading (Home's mural) links as quiet as its "See all", in a page's
- * header (a board's page) the header's small buttons, as Share.
+ * A board's actions in a page header (ADR 0135), Início's or a board's: "Organize" (pressed while organizing, then
+ * "Done") and "+ Widget", the header's small buttons, as Share.
  */
 export function BoardActions({
-  label,
-  look,
   arranging,
   onArrange,
   onAdd,
 }: {
-  /** The group's name ("My Home", the board's title). */
-  label: string;
-  look: "links" | "buttons";
   arranging: boolean;
   /** Absent: no Organize (an empty board has nothing to move). */
   onArrange?: () => void;
@@ -300,55 +294,30 @@ export function BoardActions({
   onAdd?: () => void;
 }) {
   const { t } = useTranslation();
-  const organize = arranging ? t("widgets.organize.done") : t("widgets.organize.start");
-  if (look === "buttons")
-    return (
-      <>
-        {onArrange && (
-          <Button
-            size="sm"
-            variant={arranging ? "primary" : "default"}
-            icon={arranging ? "check" : "grid"}
-            aria-pressed={arranging}
-            onClick={onArrange}
-          >
-            {organize}
-          </Button>
-        )}
-        {onAdd && (
-          <Button
-            size="sm"
-            icon="plus"
-            aria-label={t("widgets.add.label")}
-            title={t("widgets.add.label")}
-            onClick={onAdd}
-          >
-            {t("widgets.add.short")}
-          </Button>
-        )}
-      </>
-    );
   return (
-    // biome-ignore lint/a11y/useSemanticElements: two buttons that read as one control, not a fieldset
-    <span className="wb-acts" role="group" aria-label={label}>
+    <>
       {onArrange && (
-        <button type="button" className="wb-act" aria-pressed={arranging} onClick={onArrange}>
-          <Icon name={arranging ? "check" : "grid"} size={14} />
-          {organize}
-        </button>
+        <Button
+          size="sm"
+          variant={arranging ? "primary" : "default"}
+          icon={arranging ? "check" : "grid"}
+          aria-pressed={arranging}
+          onClick={onArrange}
+        >
+          {arranging ? t("widgets.organize.done") : t("widgets.organize.start")}
+        </Button>
       )}
       {onAdd && (
-        <button
-          type="button"
-          className="wb-act"
+        <Button
+          size="sm"
+          icon="plus"
           aria-label={t("widgets.add.label")}
           title={t("widgets.add.label")}
           onClick={onAdd}
         >
-          <Icon name="plus" size={14} />
           {t("widgets.add.short")}
-        </button>
+        </Button>
       )}
-    </span>
+    </>
   );
 }

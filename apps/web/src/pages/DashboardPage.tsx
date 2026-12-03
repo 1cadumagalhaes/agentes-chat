@@ -166,8 +166,6 @@ function Board({
               )}
               {board.canEdit && (
                 <BoardActions
-                  label={title}
-                  look="buttons"
                   arranging={arranging}
                   onArrange={empty ? undefined : () => setArranging((a) => !a)}
                   onAdd={() => setAdding(true)}

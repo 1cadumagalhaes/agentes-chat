@@ -37,7 +37,7 @@ people than asked.
    mosaic (§21): every card as tall as what it holds, never stretched to its row. "Organize" drags to reorder and
    changes sizes; the phone shows a 2-wide widget across the row. A board holds at most 24 widgets; a workspace at most
    200 boards (people's home boards apart).
-3. **Where a widget comes from.** "+ Widget" (beside "Organize" in the board's head, in that head's standard: links in Home's group heading, small buttons in a board page's header): the dialog is the
+3. **Where a widget comes from.** "+ Widget" (beside "Organize", small buttons in the page header: Início's and a board's): the dialog is the
    widget itself, and the card is the form. What to follow is written in its body (with three suggestions per agent,
    asked once a day of the workspace's cheap model from the agent's role and the connections it may read); the
    agent's face in its footer opens a dialog of the agents the person can talk to (each with its role and the
@@ -139,7 +139,8 @@ people than asked.
 13. **Live.** Ids only go out (`dashboard.changed`, `dashboard.widget` with the widget's status): a private or home
     board's events to its owner alone, any other's to the workspace, and a change that took a board away from people
     to everyone; the apps fetch what they may see again.
-14. **On the web.** Home shows "My Home" as the mural (§9) with Organize and "+" (a new widget) in its header; a
+14. **On the web.** Home shows "My Home" as the mural (§9) under no title of its own (the greeting is the page's one):
+    Organize, "+" (a new widget) and "Painéis" (Dashboards) sit in Início's page header; a
     board has no add tile of its own. "Dashboards" is always in the sidebar's "More" menu, like the task manager (no
     fixed row; the open page shows under "More" while you are on it), and in ⌘K; it opens the Dashboards page: "My
     Home", then the boards grouped "Workspace", "Your roles" and "Only yours", each with a dithered thumbnail of its

@@ -252,7 +252,8 @@ describe("a workspace being deleted opens as ever, read-only, under a line on to
 
   test("what would change it is greyed out or gone, and the line stays on top in Criar agente; the person's own stays", async () => {
     const frozen = () => document.querySelector("fieldset.settings__frozen");
-    const pill = () => screen().queryByRole("group", { name: "Meu Início" });
+    // Início's header: Organizar and + Widget, as a board's page has them.
+    const pill = () => screen().queryByRole("button", { name: "Organizar" });
     // As ever first: Novo agente under the agents, Organizar and Widget on Início, Geral's fields.
     await open(`/org/${ORG_ID}`);
     expect(document.querySelector(".sidebar__new-agent")).toBeTruthy();

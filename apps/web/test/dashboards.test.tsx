@@ -349,7 +349,7 @@ describe("a board on Início (ADR 0135 §18)", () => {
     expect(within(screen().getByRole("menu")).getByRole("menuitem", { name: "Tirar do Início" })).toBeTruthy();
   });
 
-  test("Início shows the board with See all; Dashboards marks it and My Home is a page", async () => {
+  test("Início shows the board, Painéis in its header; Dashboards marks it and My Home is a page", async () => {
     await open(`/org/${ORG_ID}/home`, (fake) => {
       metas(fake);
       fake.homeDashboardId = "dash-m";
@@ -361,9 +361,8 @@ describe("a board on Início (ADR 0135 §18)", () => {
     expect(grids).toHaveLength(1);
     expect(grids[0]?.textContent).toContain("Esperando você");
     expect(grids[0]?.textContent).toContain("Receita hoje");
-    expect(within(mural).getByRole("link", { name: "Ver todos" }).getAttribute("href")).toBe(
-      `/org/${ORG_ID}/dashboards`,
-    );
+    const head = document.querySelector(".ac-pagehead__actions") as HTMLElement;
+    expect(within(head).getByRole("link", { name: "Painéis" }).getAttribute("href")).toBe(`/org/${ORG_ID}/dashboards`);
     cleanup();
     await open(`/org/${ORG_ID}/dashboards`, (fake) => {
       metas(fake);
