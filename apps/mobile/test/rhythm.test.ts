@@ -38,10 +38,11 @@ test("the phone's page rhythm: sides 16, cards 16 inside, a toolbar's controls 3
   );
 });
 
-test("every sheet's body has one rhythm: a screen's sides, 12 between its blocks, the bar 50 tall 14 under the top", () => {
+test("every sheet's body has one rhythm: a screen's sides, 12 between its blocks, the bar 44 tall 16 under the top", () => {
   expect(SHEET_X).toBe(SCREEN_X);
   expect(SHEET_GAP).toBe(12);
-  expect(SHEET_BAR).toEqual({ height: 50, top: 14 });
+  // The system bar's row in a sheet: its 44 buttons 16 under the sheet's top edge (`BAR_BUTTON`).
+  expect(SHEET_BAR).toEqual({ height: 44, top: 16 });
   const sheet = source("Sheet.tsx");
   const body = sheet.slice(sheet.indexOf("export function useSheetBody("));
   expect(body).toContain("paddingHorizontal: SHEET_X,");

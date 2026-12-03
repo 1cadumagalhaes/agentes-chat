@@ -1,4 +1,5 @@
 import { Platform } from "react-native";
+import { BAR_BUTTON } from "./bar-button";
 import type { OS } from "./type-scale";
 
 /**
@@ -46,7 +47,8 @@ export const SHEET_X = SCREEN_X;
 export const SHEET_GAP = 12;
 
 /**
- * The bar of a task sheet (`SheetBar`): 50 tall, so its 40-point close plate has room around it, and 14 under the
- * sheet's top edge, clear of the system's grabber (5 tall, 5 from the top).
+ * The bar of a task sheet (`SheetBar`): the system's bar button's row (`BAR_BUTTON`), as the system's own bar lays it
+ * out in a sheet: 44 tall, 16 under the sheet's top edge (clear of the grabber, 5 tall and 5 from the top), so its close
+ * stands where a section sheet's does and its title sits on the same middle line.
  */
-export const SHEET_BAR = { height: 50, top: 14 } as const;
+export const SHEET_BAR = { height: BAR_BUTTON.size, top: BAR_BUTTON.edge } as const;

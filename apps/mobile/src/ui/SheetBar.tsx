@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, StyleSheet, View } from "react-native";
-import { ICON_BUTTON_SIZE, IconButton } from "./IconButton";
+import { BAR_BUTTON } from "./bar-button";
+import { IconButton } from "./IconButton";
 import { SHEET_BAR, SHEET_X } from "./rhythm";
 import { SHEET_TOP } from "./Sheet";
 import { Text } from "./Text";
@@ -15,17 +16,19 @@ export interface SheetBarProps {
    */
   title?: string;
   /**
-   * The close plate (Android: a plain icon button): × closes the sheet, ‹ (`icon="back"`) goes back to the page before
-   * inside it. Left out, no plate: a short choice's sheet goes with a pull down or a tap outside, as the system's do.
+   * The close (iOS: the system's bar button, `IconButton`'s `bar`; Android: a plain icon button): × closes the sheet, ‹
+   * (`icon="back"`) goes back to the page before inside it. Left out, no button: a short choice's sheet goes with a
+   * pull down or a tap outside, as the system's do.
    */
   onClose?: () => void;
   icon?: "x" | "back";
-  /** An action at the right end (copy); the title stays centered while it is no wider than the close plate. */
+  /** An action at the right end (copy); the title stays centered while it is no wider than the close. */
   trailing?: ReactNode;
   /**
    * Inside a sheet's padded body (`SheetScreen`, a sheet's steps): the body brings the sides and the room under the
-   * grabber, and the bar draws only its row. By default the bar sits at the sheet's top edge with that room and those
-   * sides of its own, on the sheet's color, so a list pinned under it passes under it and never shows above it.
+   * grabber, and the bar draws only its row (on iOS drawn up into that room, to where the system's bar puts its
+   * buttons). By default the bar sits at the sheet's top edge with that room and those sides of its own, on the sheet's
+   * color, so a list pinned under it passes under it and never shows above it.
    */
   inset?: boolean;
 }
@@ -40,9 +43,12 @@ const TARGET = 48;
 const BAR_EDGE = 4;
 
 /**
- * The bar of a task sheet (the code or the chart opened whole, Novo, Compartilhar, a picker): the close plate at the
- * left, the title centered, an optional action at the right; one height and one padding on every sheet. A menu of
- * actions has no bar: its title leads its list (`SheetTitle`), and the scrim or a flick down closes it.
+ * The bar of a task sheet (the code or the chart opened whole, Novo, Compartilhar, a picker): the close at the left,
+ * the title centered, an optional action at the right; one height and one padding on every sheet. On iOS the close is
+ * the system's bar button where the system's own bar puts it (`BAR_BUTTON`: its 44 circle 16 under the sheet's top edge
+ * and 16 from its side), so a task sheet's × and a section sheet's (the native bar's, `SheetClose`) are the same
+ * button in the same place; the title sits on its middle line. A menu of actions has no bar: its title leads its list
+ * (`SheetTitle`), and the scrim or a flick down closes it.
  *
  * On Android, Material 3's: under the drag handle's band, the close a plain icon button, the title start-aligned after
  * it in Title Large (22/28, regular), the action at the end; nothing to balance, since nothing is centered.
@@ -89,12 +95,12 @@ export function SheetBar({ title, onClose, icon = "x", trailing, inset = false }
     );
   }
   return (
-    <View style={inset ? null : [styles.edge, { backgroundColor: colors.grouped }]}>
+    <View style={inset ? styles.insetEdge : [styles.edge, { backgroundColor: colors.grouped }]}>
       <View style={styles.row}>
         {onClose ? (
           <IconButton
             icon={icon}
-            plate
+            bar
             label={icon === "x" ? t("mobile.common.close") : t("mobile.common.back")}
             onPress={onClose}
           />
@@ -106,7 +112,7 @@ export function SheetBar({ title, onClose, icon = "x", trailing, inset = false }
         ) : (
           <View style={styles.grow} />
         )}
-        {/* As wide as the plate at least, so the title sits in the bar's middle (no plate: no side to balance). */}
+        {/* As wide as the close at least, so the title sits in the bar's middle (no close: no side to balance). */}
         {onClose || trailing ? <View style={styles.side}>{trailing}</View> : null}
       </View>
     </View>
@@ -114,11 +120,15 @@ export function SheetBar({ title, onClose, icon = "x", trailing, inset = false }
 }
 
 const styles = StyleSheet.create({
+  // The system bar's room over its buttons and at its sides: the close's circle 16 from the sheet's top and side.
   edge: { paddingTop: SHEET_BAR.top, paddingHorizontal: SHEET_X },
+  // In a padded body, the room under the grabber is the body's (`SHEET_TOP`): the bar is drawn up into it, so its
+  // close lands where the system's does on every sheet.
+  insetEdge: { marginTop: SHEET_BAR.top - SHEET_TOP },
   row: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: SHEET_BAR.height },
   title: { flex: 1, textAlign: "center" },
   grow: { flex: 1 },
-  side: { minWidth: ICON_BUTTON_SIZE, alignItems: "flex-end" },
+  side: { minWidth: BAR_BUTTON.size, alignItems: "flex-end" },
   // Android: the row starts where every sheet's content does, under the handle's band.
   androidEdge: { paddingTop: SHEET_TOP },
   androidRow: { flexDirection: "row", alignItems: "center", gap: BAR_EDGE, minHeight: TARGET },

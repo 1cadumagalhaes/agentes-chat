@@ -56,8 +56,8 @@ describe("one bar for the task sheets", () => {
     // The close's glyph (24, centred in its 48) sits on the content's 16, and the title starts at a top app bar's 56.
     expect(4 + (48 - 24) / 2).toBe(16);
     expect(4 + 48 + 4).toBe(56);
-    // iOS keeps its plate, its centered title and the side that balances it.
-    expect(ios).toMatch(/<IconButton\s+icon=\{icon\}\s+plate\s+label=/);
+    // iOS's close is the system's bar button (`bar`), with its centered title and the side that balances it.
+    expect(ios).toMatch(/<IconButton\s+icon=\{icon\}\s+bar\s+label=/);
     expect(ios).toContain('<Text variant="title" style={styles.title} accessibilityRole="header" numberOfLines={1}>');
     expect(ios).toContain("<View style={styles.side}>{trailing}</View>");
   });
