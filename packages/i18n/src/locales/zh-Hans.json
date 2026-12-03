@@ -385,9 +385,15 @@
     },
     "talk_to_agents": {
       "title": "与智能体对话",
-      "desc": "点名呼叫它们，或直接给它们发消息。",
+      "desc": "在频道中点名呼叫它们。",
       "short": "对话",
       "say": "与智能体对话"
+    },
+    "dm_agents": {
+      "title": "私信与智能体对话",
+      "desc": "与智能体开启私信对话。没有此权限时，此人在频道中呼叫智能体。Lodi 不受此规则限制。",
+      "short": "私信对话",
+      "say": "私信与智能体对话"
     },
     "view_all_agents": {
       "title": "查看所有智能体",
@@ -11419,11 +11425,13 @@
       "nobody": "{{name}} 目前不回复任何人。",
       "nobody_female": "{{name}} 目前不回复任何人。",
       "noTalk": "你的角色不包含“与智能体对话”。管理员可以把它加到你的某个角色中。",
+      "noDm": "你的角色不包含与智能体的私信对话。请在频道中呼叫 {{name}}，团队都能看到。",
       "planOwnerOnly": "{{name}} 使用的套餐只回复其所有者。负责 {{name}} 的人可以在 {{name}} 的页面上打开“回复其他成员”。"
     },
     "worksFor": "{{name}} 只为 {{owner}} 工作。要回复，请联系 {{owner}}。",
     "worksFor_female": "{{name}} 只为 {{owner}} 工作。要回复，请联系 {{owner}}。",
-    "messageOwner": "给 {{owner}} 发消息"
+    "messageOwner": "给 {{owner}} 发消息",
+    "goToChannel": "前往 #{{channel}}"
   },
   "editors": {
     "section": "谁可以编辑",

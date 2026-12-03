@@ -999,13 +999,25 @@
     "value": "Talk to agents"
   },
   "permissions.talk_to_agents.desc": {
-    "value": "Call them by name and message them directly."
+    "value": "Call them by name in channels."
   },
   "permissions.talk_to_agents.short": {
     "value": "talk"
   },
   "permissions.talk_to_agents.say": {
     "value": "talks to the agents"
+  },
+  "permissions.dm_agents.title": {
+    "value": "Talk to agents in DMs"
+  },
+  "permissions.dm_agents.desc": {
+    "value": "Open a direct conversation with an agent. Without this, the person calls agents in channels. Lodi isn't covered by this rule."
+  },
+  "permissions.dm_agents.short": {
+    "value": "talk in DMs"
+  },
+  "permissions.dm_agents.say": {
+    "value": "talks to the agents in DMs"
   },
   "permissions.view_all_agents.title": {
     "value": "See all agents"
@@ -28803,6 +28815,9 @@
   "audience.notice.noTalk": {
     "value": "Your roles don't include “Talk to agents”. An admin can add it to one of them."
   },
+  "audience.notice.noDm": {
+    "value": "Your roles don't include direct conversations with agents. Call {{name}} in a channel, where the team follows along."
+  },
   "audience.notice.planOwnerOnly": {
     "value": "{{name}} thinks with a plan that answers only its owner. Whoever looks after {{name}} can turn on “Answers other people” on its page."
   },
@@ -28811,6 +28826,9 @@
   },
   "audience.messageOwner": {
     "value": "Message {{owner}}"
+  },
+  "audience.goToChannel": {
+    "value": "Go to #{{channel}}"
   },
   "editors.section": {
     "value": "Who can edit"

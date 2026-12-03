@@ -1,4 +1,4 @@
-import { createsRoutinesFor } from "@agenteschat/client/lib/audience";
+import { createsRoutinesFor, writesDm } from "@agenteschat/client/lib/audience";
 import { markTerms } from "@agenteschat/client/lib/search-filters";
 import { isPersonal, modeKey } from "@agenteschat/client/lib/workspace-mode";
 import { useTrueSheetNavigation } from "@lodev09/react-native-true-sheet/navigation/expo-router";
@@ -74,10 +74,12 @@ export function NewScreen() {
   const [q, setQ] = useState("");
   const [typing, setTyping] = useState(false);
   const typed = q.trim();
-  const recent = useMemo(() => askTargets(dir.agents, list.rows), [dir.agents, list.rows]);
+  // Only the agents my roles write to in DMs (ADR 0085 addendum of 2026-12-02).
+  const dmAgents = useMemo(() => dir.agents.filter((a) => writesDm(org, a)), [dir.agents, org]);
+  const recent = useMemo(() => askTargets(dmAgents, list.rows), [dmAgents, list.rows]);
   const found = useMemo(
-    () => chatMatches(typed, dir.agents, dir.memberById.values(), meId),
-    [typed, dir.agents, dir.memberById, meId],
+    () => chatMatches(typed, dmAgents, dir.memberById.values(), meId),
+    [typed, dmAgents, dir.memberById, meId],
   );
   // No words: the agents in the order you talk to them; words: the matches.
   const agents = typed ? found.agents : recent;

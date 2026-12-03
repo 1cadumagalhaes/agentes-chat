@@ -430,9 +430,15 @@
     },
     "talk_to_agents": {
       "title": "Rozmowa z agentami",
-      "desc": "Wołanie ich po imieniu i pisanie do nich bezpośrednio.",
+      "desc": "Wołanie ich po imieniu na kanałach.",
       "short": "rozmowa",
       "say": "rozmawia z agentami"
+    },
+    "dm_agents": {
+      "title": "Rozmowa z agentami w DM",
+      "desc": "Otwieranie rozmowy bezpośredniej z agentem. Bez tego osoba woła agentów na kanałach. Lodi nie podlega tej zasadzie.",
+      "short": "rozmowa w DM",
+      "say": "rozmawia z agentami w DM"
     },
     "view_all_agents": {
       "title": "Widok wszystkich agentów",
@@ -12747,11 +12753,13 @@
       "nobody": "{{name}} nikomu teraz nie odpowiada.",
       "nobody_female": "{{name}} nikomu teraz nie odpowiada.",
       "noTalk": "Twoje role nie obejmują „Rozmowa z agentami”. Administrator może dodać to do jednej z nich.",
+      "noDm": "Twoje role nie obejmują rozmów bezpośrednich z agentami. Zawołaj agenta {{name}} na kanale, gdzie zespół wszystko widzi.",
       "planOwnerOnly": "{{name}} myśli z planem, który odpowiada tylko właścicielowi. Osoba, która opiekuje się agentem {{name}}, może włączyć „Odpowiada innym osobom” na stronie agenta {{name}}."
     },
     "worksFor": "{{name}} pracuje tylko dla właściciela, {{owner}}. Aby odpowiedzieć, napisz do właściciela.",
     "worksFor_female": "{{name}} pracuje tylko dla właściciela, {{owner}}. Aby odpowiedzieć, napisz do właściciela.",
-    "messageOwner": "Otwórz czat: {{owner}}"
+    "messageOwner": "Otwórz czat: {{owner}}",
+    "goToChannel": "Przejdź do #{{channel}}"
   },
   "editors": {
     "section": "Kto może edytować",

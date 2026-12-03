@@ -400,9 +400,15 @@
     },
     "talk_to_agents": {
       "title": "Ajanlarla konuşma",
-      "desc": "Onları adıyla çağırma ve doğrudan mesaj atma.",
+      "desc": "Onları kanallarda adıyla çağırma.",
       "short": "konuşma",
       "say": "ajanlarla konuşur"
+    },
+    "dm_agents": {
+      "title": "Ajanlarla DM'den konuşma",
+      "desc": "Bir ajanla doğrudan sohbet açma. Bu olmadan kişi ajanları kanallarda çağırır. Lodi bu kurala dahil değil.",
+      "short": "DM'den konuşma",
+      "say": "ajanlarla DM'den konuşur"
     },
     "view_all_agents": {
       "title": "Tüm ajanları görme",
@@ -11782,10 +11788,12 @@
       "some": "{{name}} yalnızca bazı kişilere yanıt verir.",
       "nobody": "{{name}} şu anda kimseye yanıt vermiyor.",
       "noTalk": "Rollerin “Ajanlarla konuşma” iznini içermiyor. Bir yönetici bunu rollerinden birine ekleyebilir.",
+      "noDm": "Rollerin ajanlarla doğrudan sohbeti içermiyor. {{name}} ajanını ekibin takip ettiği bir kanalda çağır.",
       "planOwnerOnly": "{{name}}, yalnızca sahibine yanıt veren bir planla düşünüyor. {{name}} ile ilgilenen kişi, {{name}} sayfasında “Başka kişilere de yanıt verir” seçeneğini açabilir."
     },
     "worksFor": "{{name}} yalnızca {{owner}} için çalışır. Yanıtlamak için {{owner}} ile konuşun.",
-    "messageOwner": "{{owner}} ile sohbeti aç"
+    "messageOwner": "{{owner}} ile sohbeti aç",
+    "goToChannel": "#{{channel}} kanalına git"
   },
   "editors": {
     "section": "Kimler düzenleyebilir",

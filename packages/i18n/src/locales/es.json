@@ -415,9 +415,15 @@
     },
     "talk_to_agents": {
       "title": "Hablar con agentes",
-      "desc": "Llamarlos por su nombre y escribirles directamente.",
+      "desc": "Llamarlos por su nombre en los canales.",
       "short": "hablar",
       "say": "habla con los agentes"
+    },
+    "dm_agents": {
+      "title": "Hablar con agentes por DM",
+      "desc": "Abrir una conversación directa con un agente. Sin esto, la persona llama a los agentes en los canales. Lodi no entra en esta regla.",
+      "short": "hablar por DM",
+      "say": "habla con los agentes por DM"
     },
     "view_all_agents": {
       "title": "Ver todos los agentes",
@@ -12241,10 +12247,12 @@
       "some": "{{name}} solo responde a algunas personas.",
       "nobody": "{{name}} no le responde a nadie ahora.",
       "noTalk": "Tus cargos no incluyen “Hablar con agentes”. Un administrador puede agregarlo a uno de ellos.",
+      "noDm": "Tus cargos no incluyen conversaciones directas con agentes. Llama a {{name}} en un canal, donde el equipo lo sigue.",
       "planOwnerOnly": "{{name}} piensa con un plan que solo atiende a su dueño. Quien se encarga de {{name}} puede activar “Responde a otras personas” en la página de {{name}}."
     },
     "worksFor": "{{name}} trabaja solo para {{owner}}. Para responder, habla con {{owner}}.",
-    "messageOwner": "Abrir chat con {{owner}}"
+    "messageOwner": "Abrir chat con {{owner}}",
+    "goToChannel": "Ir a #{{channel}}"
   },
   "editors": {
     "section": "Quién puede editar",

@@ -33,6 +33,7 @@ import {
   editsAgent,
   managesAgent,
   seesDetails,
+  writesDm,
 } from "@agenteschat/client/lib/audience";
 import { brainLine } from "@agenteschat/client/lib/brain";
 import { effortLevel } from "@agenteschat/client/lib/brain-advanced";
@@ -113,7 +114,7 @@ import { useReadableSide } from "@/ui/pane";
 import { openAgentAi } from "../ai/AgentAiScreen";
 import { openConnectAi } from "../ai/NoAiCard";
 import { usePlanHold } from "../ai/parts";
-import { LetMeTalkButton } from "../chat/ReachLines";
+import { AgentNoDm, LetMeTalkButton } from "../chat/ReachLines";
 import { LandRow } from "../chats/HomeSection";
 import { AgentComputerCard } from "../computer/AgentComputerRow";
 import { KeptRunningList } from "../computer/KeptRunning";
@@ -910,7 +911,9 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
     Boolean(dms.data?.some((d) => d.with.type === "agent" && d.with.id === id));
   // The message field at the foot (the web card's), where the conversation opens; asking for access stays a button.
   const talksHere = details || !ownerId;
-  const docked = talksHere && talkable;
+  // My roles don't write to agents in DMs (ADR 0085 addendum of 2026-12-02): the way to its channel instead of the field.
+  const noDm = Boolean(agent) && canTalk(agent) && !writesDm(org, agent);
+  const docked = talksHere && talkable && !noDm;
 
   return (
     <View style={[styles.screen, { backgroundColor: c.grouped }]}>
@@ -973,6 +976,7 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
             </Text>
           ) : null}
           {agent ? <LetMeTalkButton agent={agent} /> : null}
+          {agent && noDm ? <AgentNoDm agent={agent} /> : null}
         </View>
 
         {rightHand && agent ? (

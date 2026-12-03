@@ -12,7 +12,7 @@ import {
   useSetStart,
   useWorkingRuns,
 } from "@agenteschat/client";
-import { canTalk, listsAgent } from "@agenteschat/client/lib/audience";
+import { canTalk, listsAgent, writesDm } from "@agenteschat/client/lib/audience";
 import { firstName, relativeTime, upcomingAt } from "@agenteschat/client/lib/format";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import {
@@ -92,10 +92,10 @@ export function HomePage() {
   const upcoming = org.deletion ? [] : upcomingRoutines(routines.data ?? [], now);
   const waitingCount = waiting.length + failures.length + missions.length + mentions.length;
 
-  // Who I may ask, the one I talked to last first.
+  // Who I may ask in our DM, the one I talked to last first.
   const lastTalk = new Map((dms.data ?? []).map((d) => [d.with.id, d.lastMessage?.createdAt ?? ""]));
   const askable = dir.agents
-    .filter((a) => listsAgent(org, a) && canTalk(a))
+    .filter((a) => listsAgent(org, a) && canTalk(a) && writesDm(org, a))
     .sort((a, b) => (lastTalk.get(b.id) ?? "").localeCompare(lastTalk.get(a.id) ?? ""));
 
   // The right hand's first-run checklist (ADR 0155 §6), while a row is left: one line back to it, never a second list.

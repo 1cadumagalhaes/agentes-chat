@@ -385,8 +385,13 @@ describe("the home's Recentes", () => {
       { id: "a-B", canTalk: true },
     ];
     const dms = [dm("d0", "A", 1, 5), dm("d1", "B", 0, 9), person("p1", "Ana", 1)];
-    const member: OrgSummary = { id: "o1", name: "Acme", role: "member", permissions: ["read", "talk_to_agents"] };
-    const manager: OrgSummary = { ...member, permissions: ["read", "talk_to_agents", "manage_agents"] };
+    const member: OrgSummary = {
+      id: "o1",
+      name: "Acme",
+      role: "member",
+      permissions: ["read", "talk_to_agents", "dm_agents"],
+    };
+    const manager: OrgSummary = { ...member, permissions: ["read", "talk_to_agents", "dm_agents", "manage_agents"] };
     const hiddenOf = { member: hiddenAgentIds(member, forMember), manager: hiddenAgentIds(manager, forManager) };
     expect([...hiddenOf.member]).toEqual(["a-A"]);
     expect([...hiddenOf.manager]).toEqual([]);

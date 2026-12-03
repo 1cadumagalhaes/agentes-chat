@@ -163,7 +163,7 @@ describe("the finger landing asks for what a row opens", () => {
     expect(inbox).toMatch(/onTouchStart=\{\(\) => warm\(`\/approval\/\$\{a\.id\}`\)\}/);
     // An agent's row warms its page when the tap opens its page; a tap that opens its DM warms nothing here.
     expect(src("src/features/agents/AgentsScreen.tsx")).toContain(
-      "onTouchStart={opener || !opensDm(a) ? () => warm(`/agent/${a.id}`) : undefined}",
+      "onTouchStart={opener || !startsDm(org, a) ? () => warm(`/agent/${a.id}`) : undefined}",
     );
     expect(src("src/features/shared/parts.tsx")).toContain("onTouchStart={it.onWarm}");
     expect(src("src/features/search/SearchResults.tsx").match(/onWarm: \(\) => warm\(/g)).toHaveLength(5);

@@ -13,7 +13,7 @@ import {
 } from "@agenteschat/client";
 import { seesFactsOnly } from "@agenteschat/client/lib/agent-facts";
 import { type WorkLine, workLine, workLineText } from "@agenteschat/client/lib/agent-work";
-import { listsAgent, opensDm } from "@agenteschat/client/lib/audience";
+import { listsAgent, startsDm } from "@agenteschat/client/lib/audience";
 import { errorText } from "@agenteschat/client/lib/errors";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import { waitingComputerByAgent } from "@agenteschat/client/lib/machine-outages";
@@ -656,6 +656,7 @@ const AgentRow = memo(function AgentRow({
   gaze?: Gaze | undefined;
 }) {
   const { t } = useTranslation();
+  const { org } = useOrg();
   const c = useColors();
   const reduced = useReducedMotion();
   // Beside the list (ADR 0212) a press opens its page there, and the row stays lit while that page shows.
@@ -767,16 +768,16 @@ const AgentRow = memo(function AgentRow({
     // Only the newcomer's row carries a style; the rest stay plain views.
     <Animated.View style={arriving ? entrance : undefined}>
       <ListRow
-        // One tap to talk: its DM where it opens for me (`opensDm`), else its page; beside the list, its page there.
+        // One tap to talk: its DM where it opens for me to write (`startsDm`), else its page; beside the list, its page there.
         onPress={() =>
           opener
             ? opener.open(a.id)
-            : opensDm(a)
+            : startsDm(org, a)
               ? void openDm({ agentId: a.id }, { push: true })
               : router.push(`/agent/${a.id}`)
         }
         // Its page's reads start on the touch when the tap opens its page (its DM warms as it opens).
-        onTouchStart={opener || !opensDm(a) ? () => warm(`/agent/${a.id}`) : undefined}
+        onTouchStart={opener || !startsDm(org, a) ? () => warm(`/agent/${a.id}`) : undefined}
         opens={!opener}
         {...(chosen ? { background: withAlpha(c.ink, CHOSEN_TINT), accessibilityState: { selected: true } } : {})}
         accessibilityRole="button"

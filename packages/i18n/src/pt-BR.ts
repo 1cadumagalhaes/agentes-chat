@@ -429,9 +429,16 @@ export const ptBR = {
     },
     talk_to_agents: {
       title: "Conversar com agentes",
-      desc: "Chamar pelo nome e mandar mensagem direta.",
+      desc: "Chamar pelo nome nos canais.",
       short: "conversar",
       say: "conversa com os agentes",
+    },
+    /** ADR 0085, adendo de 2026-12-02: escrever a um agente em DM. O Lodi (o braço direito) nunca entra. */
+    dm_agents: {
+      title: "Conversar com agentes em DM",
+      desc: "Abrir conversa direta com um agente. Sem isto, a pessoa chama os agentes nos canais. O Lodi não entra nesta regra.",
+      short: "conversar em DM",
+      say: "conversa com os agentes em DM",
     },
     view_all_agents: {
       title: "Ver todos os agentes",
@@ -12525,6 +12532,10 @@ export const ptBR = {
       nobody_female: "A {{name}} não está respondendo a ninguém agora.",
       /** Na audiência, mas nenhum dos meus cargos tem "Conversar com agentes" (`audience.no_talk`). */
       noTalk: "Seus cargos não incluem “Conversar com agentes”. Um administrador pode incluir em um deles.",
+      /** No lugar do campo de mensagem numa DM com agente, quando nenhum cargo meu tem "Conversar com agentes em DM" (`audience.no_dm`). */
+      noDm: "Seus cargos não incluem conversa direta com agentes. Chame o {{name}} num canal, onde o time acompanha.",
+      noDm_female:
+        "Seus cargos não incluem conversa direta com agentes. Chame a {{name}} num canal, onde o time acompanha.",
       /** Na audiência, mas o plano com que ele pensa está com "Atende outras pessoas" desligado (`audience.plan_owner_only`). */
       planOwnerOnly:
         "O {{name}} pensa com um plano que só atende o próprio dono. Quem cuida do {{name}} pode ligar “Atende outras pessoas” na página dele.",
@@ -12534,6 +12545,7 @@ export const ptBR = {
     worksFor: "O {{name}} trabalha só para {{owner}}. Para responder, fale com {{owner}}.",
     worksFor_female: "A {{name}} trabalha só para {{owner}}. Para responder, fale com {{owner}}.",
     messageOwner: "Abrir conversa com {{owner}}",
+    goToChannel: "Ir para #{{channel}}",
   },
   /** "Quem pode editar" (ADR 0085 addendum of 2026-11-17): who else changes how an agent works. */
   editors: {

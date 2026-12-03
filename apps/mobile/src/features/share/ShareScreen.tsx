@@ -1,4 +1,5 @@
 import { keys, useApi } from "@agenteschat/client";
+import { writesDm } from "@agenteschat/client/lib/audience";
 import { makesAgents } from "@agenteschat/client/lib/permissions";
 import { useTrueSheetNavigation } from "@lodev09/react-native-true-sheet/navigation/expo-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -73,13 +74,22 @@ export function ShareScreen() {
   const { colors } = useTheme();
   const api = useApi();
   const orgId = useOrgId();
-  const creates = makesAgents(useOrg().org);
+  const { org } = useOrg();
+  const creates = makesAgents(org);
   const qc = useQueryClient();
   const failed = useErrorToast();
   const dir = useDirectory();
   const list = useConversations();
   const shared = useShared();
-  const agents = useMemo(() => askTargets(dir.agents, list.rows), [dir.agents, list.rows]);
+  // Only the agents my roles write to in DMs (ADR 0085 addendum of 2026-12-02).
+  const agents = useMemo(
+    () =>
+      askTargets(
+        dir.agents.filter((a) => writesDm(org, a)),
+        list.rows,
+      ),
+    [dir.agents, list.rows, org],
+  );
   const [to, setTo] = useState<string | null>(null);
   const [line, setLine] = useState("");
   const [typing, setTyping] = useState(false);

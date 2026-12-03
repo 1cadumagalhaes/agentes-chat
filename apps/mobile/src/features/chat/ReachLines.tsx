@@ -5,6 +5,7 @@ import {
   channelsQuery,
   type ForeignMailbox,
   type Message,
+  useAgentCallChannel,
   useApi,
   useWidenAudience,
 } from "@agenteschat/client";
@@ -31,6 +32,8 @@ import { useTranslation } from "react-i18next";
 import { Alert, StyleSheet, View } from "react-native";
 import { useOrg } from "@/providers/org";
 import { Button, LineIcon, ROW_CARD_INSET, RowAction, Text, useTheme, useToast } from "@/ui";
+import { router } from "@/ui/navigation";
+import { chatHref } from "../links/logic";
 import { useOpenDm } from "../new/useOpenDm";
 import { useOrgId } from "../shared/hooks";
 import { roleIdsOf } from "../shared/owner";
@@ -244,6 +247,36 @@ export function AgentLocked({ agent }: { agent: Agent }) {
         {notice}
       </Text>
       <LetMeTalkButton agent={agent} />
+    </View>
+  );
+}
+
+/**
+ * In place of the composer, in a DM with an agent my roles don't write to (`audience.no_dm`, ADR 0085 addendum of
+ * 2026-12-02), and on its page: why, and the channel to call it in (full width, the card's one button).
+ */
+export function AgentNoDm({ agent }: { agent: Agent }) {
+  const { t } = useTranslation();
+  const orgId = useOrgId();
+  const channel = useAgentCallChannel(orgId, agent.id);
+  return (
+    <View style={styles.locked}>
+      <Text variant="small" tone="muted" style={styles.lockedText}>
+        {t("audience.notice.noDm", agentGrammar(agent.name))}
+      </Text>
+      {channel ? (
+        <Button
+          variant="primary"
+          size="sm"
+          wide
+          wrap
+          label={t("audience.goToChannel", { channel: channel.name })}
+          onPress={() => {
+            tapHaptic();
+            router.push(chatHref(channel.id));
+          }}
+        />
+      ) : null}
     </View>
   );
 }
