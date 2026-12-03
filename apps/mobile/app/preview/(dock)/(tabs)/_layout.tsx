@@ -57,7 +57,7 @@ const TOURS: Record<string, TourStep[]> = {
   ],
   // The sheets' close and back side by side: "New" at its two thirds (its bar drawn by the kit, `SheetBar`), Inbox's
   // sheet (the system's own bar: its close), a screen pushed inside it (the system's back), the same section at New's
-  // height (the system's close in a sheet that stands in from the screen's sides), and "Compartilhar com…". Each rests
+  // height (the system's close in a sheet that stands in from the screen's sides), and "Share". Each rests
   // long enough for its picture on a busy runner; a sheet closes before the next opens, quietly (no picture of that).
   close: [
     { name: "cl-new", ms: SHEET_REST, run: () => router.push("/preview/new" as never) },

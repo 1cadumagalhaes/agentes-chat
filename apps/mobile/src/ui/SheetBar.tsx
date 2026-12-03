@@ -43,7 +43,7 @@ const TARGET = 48;
 const BAR_EDGE = 4;
 
 /**
- * The bar of a task sheet (the code or the chart opened whole, Novo, Compartilhar, a picker): the close at the left,
+ * The bar of a task sheet (the code or the chart opened whole, New, Share, a picker): the close at the left,
  * the title centered, an optional action at the right; one height and one padding on every sheet. On iOS the close is
  * the system's bar button where the system's own bar puts it (`BAR_BUTTON`: its 44 circle 16 under the sheet's top edge
  * and 16 from its side), so a task sheet's × and a section sheet's (the native bar's, `SheetClose`) are the same
