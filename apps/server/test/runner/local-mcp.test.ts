@@ -1,4 +1,6 @@
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, expect, spyOn, test } from "bun:test";
+import { spawn } from "node:child_process";
+import type { EventEmitter } from "node:events";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { PassThrough } from "node:stream";
@@ -222,15 +224,29 @@ test("relay-local: the runner starts the server with its keys and hides them in 
   closers.push(() => bridge.close());
   await bridge.listen();
 
-  // Another token, or a server this process doesn't have: nothing starts.
+  // Another token, or a server this process doesn't have: nothing starts, and the relay fails saying why on stderr.
   const refused = async (token: string, local: string) => {
     const output = new PassThrough();
     let said = "";
     output.on("data", (c: Buffer) => {
       said += c.toString();
     });
-    await runMcpRelay({ socketPath, taskId: "proc-0001", token, local, input: new PassThrough(), output });
-    return said;
+    const stderr = spyOn(process.stderr, "write").mockImplementation(() => true);
+    try {
+      const code = await runMcpRelay({
+        socketPath,
+        taskId: "proc-0001",
+        token,
+        local,
+        input: new PassThrough(),
+        output,
+      });
+      expect(code).toBe(1);
+      expect(said).toBe("");
+      return String(stderr.mock.calls[0]?.[0]);
+    } finally {
+      stderr.mockRestore();
+    }
   };
   expect(await refused("wrong-token", "notes")).toContain("Not allowed");
   expect(await refused("bridge-token", "tracker")).toContain("Not allowed");
@@ -256,6 +272,68 @@ test("relay-local: the runner starts the server with its keys and hides them in 
   input.end();
   expect(await done).toBe(0);
 });
+
+/** `agentes-runner mcp …` from source, as Claude Code starts it from a turn's mcp.json. */
+function runnerMcp(args: string[], env: Record<string, string>) {
+  const child = spawn(process.execPath, [path.join(import.meta.dir, "../../runner/main.ts"), "mcp", ...args], {
+    env: { ...process.env, ...env },
+    stdio: ["pipe", "pipe", "pipe"],
+  });
+  let out = "";
+  let err = "";
+  child.stdout.on("data", (c: Buffer) => {
+    out += c.toString();
+  });
+  child.stderr.on("data", (c: Buffer) => {
+    err += c.toString();
+  });
+  const exit = new Promise<number | null>((resolve) => (child as unknown as EventEmitter).once("exit", resolve));
+  return { child, out: () => out, err: () => err, exit };
+}
+
+test("the CLI: mcp --relay-local <name> --task <id> reaches the owner's server, never the runner's own tools", async () => {
+  const defs = localMcpDefs(ownerConfig());
+  const value = "tok-0000-fake-1111";
+  const { spawns } = localMcpEntries(
+    { servers: [{ name: "notes", keys: [{ name: "NOTES_TOKEN", box: {} as never }] }], keyId: "k" },
+    defs,
+    new Map([["notes", { NOTES_TOKEN: value }]]),
+    () => ({}),
+  );
+  const none = tempDir("none-");
+  dirs.push(none);
+  spawns.set("broken", { command: path.join(none, "no-such-server"), args: [], env: {}, secrets: [] });
+  const cwd = tempDir("agent-");
+  dirs.push(cwd);
+  const socketPath = path.join(tempDir("sock-"), "mcp.sock");
+  const info: McpTaskInfo = { token: "bridge-token", missionId: "", running: false, idle: true, cwd, local: spawns };
+  const bridge = new McpBridge({ socketPath, task: (id) => (id === "proc-0001" ? info : null) });
+  closers.push(() => bridge.close());
+  await bridge.listen();
+  const env = { AGENTES_MCP_SOCKET: socketPath, AGENTES_MCP_TOKEN: "bridge-token" };
+
+  // The args exactly as a turn's mcp.json has them (brain.ts): the name comes before --task.
+  const notes = runnerMcp(["--relay-local", "notes", "--task", "proc-0001"], env);
+  notes.child.stdin.write(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n`);
+  await waitFor(() => notes.out().includes("\n"), 20_000);
+  const answer = JSON.parse(notes.out().split("\n")[0] as string);
+  expect(answer.got).toContain('"initialize"');
+  expect(answer.token).toBe("[secret:NOTES_TOKEN]");
+  notes.child.stdin.end();
+  expect(await notes.exit).toBe(0);
+
+  // A server that can't start, or one this process doesn't have: an error the CLI logs, never an MCP server.
+  for (const [name, why] of [
+    ["broken", "didn't start"],
+    ["tracker", "Not allowed"],
+  ] as const) {
+    const relay = runnerMcp(["--relay-local", name, "--task", "proc-0001"], env);
+    relay.child.stdin.write(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n`);
+    expect(await relay.exit).toBe(1);
+    expect(relay.out()).toBe("");
+    expect(relay.err()).toContain(why);
+  }
+}, 60_000);
 
 test("hiding catches a value JSON escaped", () => {
   const hide = hidden([{ name: "K", value: 'a"b\\c-1234' }]);
