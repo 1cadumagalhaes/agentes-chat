@@ -16,8 +16,30 @@ export const BAR_BUTTON = {
   back: { size: 17, scale: "large", weight: "semibold" },
 } as const;
 
-/** The configuration a bar draws `icon`'s symbol at: the back's chevron, or any other bar button's. */
-export const barSymbolOf = (icon: string) => (icon === "back" ? BAR_BUTTON.back : BAR_BUTTON.symbol);
+/**
+ * Before iOS 26 a sheet's bar has no glass: a navigation bar 56 tall from the sheet's top edge, its buttons on its
+ * middle line, the first one's symbol starting at the bar's 16, the close's xmark at the regular weight. Measured in the
+ * Simulator (iPhone 16, iOS 18.6) on a section sheet's close: 17 by 17, its strokes 1.62 wide (2.07 at the medium
+ * weight), its middle 28 under the sheet's top edge and 27.2 from its side; the back's chevron as on iOS 26 (11 by
+ * 18.7).
+ */
+export const BAR_BEFORE_26 = {
+  /** The bar's height, from the sheet's top edge: its buttons and its title on its middle line. */
+  row: 56,
+  /** The close's xmark. */
+  symbol: { size: 17, scale: "large", weight: "regular" },
+} as const;
+
+/** Whether this system draws its bars' buttons on glass (iOS 26 and later): `BAR_BUTTON`, else `BAR_BEFORE_26`. */
+export const glassBars = (os: string, version: string | number | undefined): boolean =>
+  os === "ios" && Number.parseInt(String(version), 10) >= 26;
+
+/**
+ * The configuration a bar draws `icon`'s symbol at: the back's chevron, or any other bar button's, on a bar of glass
+ * (iOS 26) or before it.
+ */
+export const barSymbolOf = (icon: string, glass = true) =>
+  icon === "back" ? BAR_BUTTON.back : glass ? BAR_BUTTON.symbol : BAR_BEFORE_26.symbol;
 
 /**
  * On iOS 26 a bar's glass draws a little lighter than the regular glass SwiftUI gives a view, over the same backdrop

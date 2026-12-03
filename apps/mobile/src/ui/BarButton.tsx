@@ -35,15 +35,16 @@ export interface BarButtonProps {
  * the bar's color (the system's on glass; in light mode the bar's measured one, `barSymbolInk`), in a 44-point circle of
  * the system's interactive glass (tinted as a bar's is on iOS 26, `barGlassTint`), the whole circle answering a touch,
  * the glass's answer the press's only one (no scale of ours, no haptic: a bar button gives none). Before iOS 26 a bar
- * draws its buttons with no glass: the symbol alone, in the bar's tint (the theme's ink, the native bars'
- * `headerTintColor`), its leading edge where the bar's first button starts (the 44 target's), the whole target taking
- * the touch, fading while pressed (SwiftUI's plain button), as a bar's did. Said as a button, with its label.
+ * draws its buttons with no glass (`BAR_BEFORE_26`): the symbol alone (the close's xmark regular), in the bar's tint
+ * (the theme's ink, the native bars' `headerTintColor`), its leading edge where the bar's first button starts (the 44
+ * target's), the whole target taking the touch, fading while pressed (SwiftUI's plain button), as a bar's did. Said as
+ * a button, with its label.
  */
 export function BarButton({ icon, label, onPress, disabled = false }: BarButtonProps) {
   const { colors, scheme } = useTheme();
   const sf = sfSymbolOf(icon);
   if (!swift || !mods || !sf) return null;
-  const symbol = barSymbolOf(icon);
+  const symbol = barSymbolOf(icon, liquidHere);
   const ink = barSymbolInk(Platform.OS, Platform.Version, scheme);
   const { accessibilityAddTraits, accessibilityLabel, accessibilityRemoveTraits, buttonStyle, contentShape } = mods;
   const { font, foregroundStyle, frame, glassEffect, imageScale, onTapGesture, opacity, shapes } = mods;

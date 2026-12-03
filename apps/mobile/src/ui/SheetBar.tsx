@@ -45,10 +45,11 @@ const BAR_EDGE = 4;
 /**
  * The bar of a task sheet (the code or the chart opened whole, New, Share, a picker): the close at the left,
  * the title centered, an optional action at the right; one height and one padding on every sheet. On iOS the close is
- * the system's bar button where the system's own bar puts it (`BAR_BUTTON`: its 44 circle 16 under the sheet's top edge
- * and 16 from its side), so a task sheet's × and a section sheet's (the native bar's, `SheetClose`) are the same
- * button in the same place; the title sits on its middle line. A menu of actions has no bar: its title leads its list
- * (`SheetTitle`), and the scrim or a flick down closes it.
+ * the system's bar button where the system's own bar puts it (`SHEET_BAR`: on iOS 26 its 44 circle 16 under the
+ * sheet's top edge and 16 from its side; before it the symbol alone from the 16, on the middle line of a 56 bar), so a
+ * task sheet's × and a section sheet's (the native bar's, `SheetClose`) are the same button in the same place; the
+ * title sits on its middle line. A menu of actions has no bar: its title leads its list (`SheetTitle`), and the scrim
+ * or a flick down closes it.
  *
  * On Android, Material 3's: under the drag handle's band, the close a plain icon button, the title start-aligned after
  * it in Title Large (22/28, regular), the action at the end; nothing to balance, since nothing is centered.
@@ -120,7 +121,8 @@ export function SheetBar({ title, onClose, icon = "x", trailing, inset = false }
 }
 
 const styles = StyleSheet.create({
-  // The system bar's room over its buttons and at its sides: the close's circle 16 from the sheet's top and side.
+  // The system bar's room over its buttons and at its sides: on iOS 26 the close's circle 16 from the sheet's top and
+  // side; before it a 56 bar from the top edge, its symbol from the side's 16.
   edge: { paddingTop: SHEET_BAR.top, paddingHorizontal: SHEET_X },
   // In a padded body, the room under the grabber is the body's (`SHEET_TOP`): the bar is drawn up into it, so its
   // close lands where the system's does on every sheet.

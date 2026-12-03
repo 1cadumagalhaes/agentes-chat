@@ -4,8 +4,19 @@ import { join, relative } from "node:path";
 // React Native as the tests run it (iOS), mocked before the rhythm loads: `TOUCH` is the running system's.
 import "./app-state";
 
-const { CARD_PAD, GROUPED_ROW, GROUPED_ROW_OF, SCREEN_X, SHEET_BAR, SHEET_GAP, SHEET_X, TOOL_H, TOUCH, TOUCH_OF } =
-  await import("../src/ui/rhythm");
+const {
+  CARD_PAD,
+  GROUPED_ROW,
+  GROUPED_ROW_OF,
+  SCREEN_X,
+  SHEET_BAR,
+  SHEET_BAR_OF,
+  SHEET_GAP,
+  SHEET_X,
+  TOOL_H,
+  TOUCH,
+  TOUCH_OF,
+} = await import("../src/ui/rhythm");
 const { MATERIAL_PANE_BAR } = await import("../src/ui/pane-bar");
 
 const SRC = join(import.meta.dir, "../src");
@@ -38,11 +49,13 @@ test("the phone's page rhythm: sides 16, cards 16 inside, a toolbar's controls 3
   );
 });
 
-test("every sheet's body has one rhythm: a screen's sides, 12 between its blocks, the bar 44 tall 16 under the top", () => {
+test("every sheet's body has one rhythm: a screen's sides, 12 between its blocks, the system bar's row on top", () => {
   expect(SHEET_X).toBe(SCREEN_X);
   expect(SHEET_GAP).toBe(12);
-  // The system bar's row in a sheet: its 44 buttons 16 under the sheet's top edge (`BAR_BUTTON`).
-  expect(SHEET_BAR).toEqual({ height: 44, top: 16 });
+  // The system bar's row in a sheet: on iOS 26 its 44 buttons 16 under the sheet's top edge (`BAR_BUTTON`); before it
+  // a 56 navigation bar from the edge (`BAR_BEFORE_26`). The running system's is one of the two.
+  expect(SHEET_BAR_OF).toEqual({ glass: { height: 44, top: 16 }, before26: { height: 56, top: 0 } });
+  expect([SHEET_BAR_OF.glass, SHEET_BAR_OF.before26]).toContain(SHEET_BAR);
   const sheet = source("Sheet.tsx");
   const body = sheet.slice(sheet.indexOf("export function useSheetBody("));
   expect(body).toContain("paddingHorizontal: SHEET_X,");

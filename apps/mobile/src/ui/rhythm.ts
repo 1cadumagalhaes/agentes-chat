@@ -1,5 +1,5 @@
 import { Platform } from "react-native";
-import { BAR_BUTTON } from "./bar-button";
+import { BAR_BEFORE_26, BAR_BUTTON, glassBars } from "./bar-button";
 import type { OS } from "./type-scale";
 
 /**
@@ -47,8 +47,14 @@ export const SHEET_X = SCREEN_X;
 export const SHEET_GAP = 12;
 
 /**
- * The bar of a task sheet (`SheetBar`): the system's bar button's row (`BAR_BUTTON`), as the system's own bar lays it
- * out in a sheet: 44 tall, 16 under the sheet's top edge (clear of the grabber, 5 tall and 5 from the top), so its close
- * stands where a section sheet's does and its title sits on the same middle line.
+ * The bar of a task sheet (`SheetBar`), as the system's own bar lays it out in a sheet, so its close stands where a
+ * section sheet's does and its title sits on the same middle line: on iOS 26 the bar button's row (`BAR_BUTTON`), 44
+ * tall and 16 under the sheet's top edge (clear of the grabber, 5 tall and 5 from the top); before it the navigation
+ * bar's (`BAR_BEFORE_26`), 56 tall from the edge, its middle 28 under it.
  */
-export const SHEET_BAR = { height: BAR_BUTTON.size, top: BAR_BUTTON.edge } as const;
+export const SHEET_BAR_OF = {
+  glass: { height: BAR_BUTTON.size, top: BAR_BUTTON.edge },
+  before26: { height: BAR_BEFORE_26.row, top: 0 },
+} as const;
+/** The running system's `SHEET_BAR_OF`. */
+export const SHEET_BAR = glassBars(Platform.OS, Platform.Version) ? SHEET_BAR_OF.glass : SHEET_BAR_OF.before26;
