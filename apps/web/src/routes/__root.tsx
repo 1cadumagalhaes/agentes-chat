@@ -8,7 +8,7 @@ import { ErrorScreen, NotFoundScreen } from "@/components/ErrorScreen";
 import { AccountDeletingScreen } from "@/components/Standing";
 import { useBackCloses } from "@/hooks/useBackCloses";
 import { switchAccount } from "@/lib/accounts";
-import { useAnalytics } from "@/lib/analytics";
+import { useAnalytics } from "@/lib/analytics/root";
 import { askForPhone, asksForPhone, inDesktopApp, routeNewWindowLinks } from "@/lib/desktop";
 import { dispatchPushOpen } from "@/lib/push-open";
 import { firstScreenPainted } from "@/lib/vitals";

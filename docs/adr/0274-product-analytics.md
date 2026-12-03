@@ -5,9 +5,10 @@
 - Code: names `packages/tokens/src/analytics.ts` (`ANALYTICS_EVENTS`, `ANALYTICS_PAGES`, the batch limits); config
   `packages/config/src/schema.ts` (`ANALYTICS_API_URL`, `ANALYTICS_API_KEY`, `ANALYTICS_VISITOR_COOKIE`), `index.ts`
   (`productAnalyticsOf`); the apps' controller `packages/client/src/lib/analytics.ts` (`createAnalytics`) and its call
-  (`account.sendEvents`, `keepalive`); web `apps/web/src/lib/analytics/index.ts` (`analytics`, `useAnalytics`,
-  `useAnalyticsSwitch`), the note `pages/onboarding/UsageNote.tsx`, the switch in `components/AccountSettings.tsx`;
-  queue and job `packages/engine/src/product-events.ts` (`productEvent`, `firstIn`, `queueAppEvents`,
+  (`account.sendEvents`, `keepalive`); web `apps/web/src/lib/analytics/index.ts` (`analytics`, `useAnalyticsSwitch`)
+  and `root.ts` (`useAnalytics`, which loads the controller only where the server collects), the note
+  `pages/onboarding/UsageNote.tsx`, the switch in `components/AccountSettings.tsx`; queue and job
+  `packages/engine/src/product-events.ts` (`productEvent`, `firstIn`, `queueAppEvents`,
   `sendProductEvents`, job `product_analytics.track`); sender `packages/adapters/src/product-analytics.ts`
   (`createProductAnalyticsSender`, `AnalyticsCall`); routes `apps/server/src/routes/app/account.ts` (`auth-config`'s
   `productAnalytics`, `me`'s `productAnalytics`, `PUT /me/product-analytics`, `POST /me/events`); column
@@ -58,7 +59,9 @@ code the page, its cookies and the person's clicks, and is cut off by content bl
    answer and the person are known, then sends them in batches every 10 s, at once when 50 wait, and as the page hides
    (`keepalive`, not counted as a write a reload would cut). A batch that didn't get through goes again after a backoff
    (30 s, doubling up to 5 min); another account on the same device drops what the one before left. The app's clock
-   stands only when it is near the server's (within 24 hours behind and 5 minutes ahead).
+   stands only when it is near the server's (within 24 hours behind and 5 minutes ahead). The web's first load carries
+   none of it: the controller loads with the screens that say something, and at the root only where the server
+   collects.
 7. **The workspaces' events go through the outbox, never in a request.** `productEvent` queues after the thing it
    describes (a failure to queue is swallowed); with no collector at boot nothing is queued (`enableProductEvents`).
    `once` keys an event (a member joining a workspace counts once); `first` adds a workspace's first of its kind
