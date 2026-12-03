@@ -21,8 +21,13 @@ import { useOrgId } from "@/providers/org";
 import { Count, LIST_AVATAR, ListRow, SectionHeader, Text } from "@/ui";
 import { useTheme } from "@/ui/theme";
 
-/** How long each part stays in view: the pictures' script waits 1.5 s after a step, then takes one. */
-const STEP_MS = 4000;
+/**
+ * How long each part stays in view: the pictures' script waits 1.5 s after a step, then takes one, and on a busy runner
+ * a picture took seconds (4 s apart, the script missed most steps), as You's preview found.
+ */
+const STEP_MS = 9000;
+/** When the walk starts, once the page has drawn its lists. */
+const WALK_FROM_MS = 3500;
 
 /** The page's parts, in order: each step brings one to the top. */
 const PARTS = ["rows-search", "rows-chats", "rows-inbox", "rows-kit"] as const;
@@ -66,13 +71,18 @@ function Rows() {
   const headerHeight = useHeaderHeight();
   const safe = useSafeAreaInsets();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  // Where each part starts in the page: a step scrolls it to the top.
+  // Where each part starts in the page: a step scrolls it to where the first one stands, under the bar.
   const tops = useRef(new Map<Part, number>());
   const toTop = (part: Part) => {
     const at = tops.current.get(part);
-    if (at !== undefined) scroll.current?.scrollTo({ y: at, animated: false });
+    const first = tops.current.get(PARTS[0]);
+    if (at !== undefined && first !== undefined)
+      scroll.current?.scrollTo({ y: Math.max(0, at - first), animated: false });
   };
-  useTour([...PARTS.map((name) => ({ name, ms: STEP_MS, run: () => toTop(name) })), { name: "done", ms: 0 }]);
+  useTour(
+    [...PARTS.map((name) => ({ name, ms: STEP_MS, run: () => toTop(name) })), { name: "done", ms: 0 }],
+    WALK_FROM_MS,
+  );
   const part = (name: Part, children: ReactNode) => (
     <View
       onLayout={(e) => {
