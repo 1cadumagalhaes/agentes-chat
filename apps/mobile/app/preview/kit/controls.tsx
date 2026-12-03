@@ -24,7 +24,15 @@ import {
 export default function PreviewKitControls() {
   const toast = useToast();
   const [on, setOn] = useState(false);
-  useTour([{ name: "controls-toast", ms: 2200, run: () => toast({ title: "Link copiado", icon: "check" }) }], 3000);
+  // Lab: then the script touches the floating "+" (`tap-plate`), which says so.
+  useTour(
+    [
+      { name: "controls-toast", ms: 6000, run: () => toast({ title: "Link copiado", icon: "check" }) },
+      { name: "tap-plate", ms: 14000 },
+      { name: "done", ms: 0 },
+    ],
+    3000,
+  );
   return (
     <>
       <PushedHeader
@@ -70,7 +78,12 @@ export default function PreviewKitControls() {
         </View>
         <View style={[styles.row, styles.pad]}>
           <IconButton icon="search" label="Buscar" onPress={() => {}} />
-          <IconButton icon="plus" label="Novo" plate onPress={() => {}} />
+          <IconButton
+            icon="plus"
+            label="Novo"
+            plate
+            onPress={() => toast({ title: "O + recebeu o toque", icon: "check" })}
+          />
           <IconButton icon="more" label="Mais" small onPress={() => {}} />
         </View>
         <View style={styles.pad}>
