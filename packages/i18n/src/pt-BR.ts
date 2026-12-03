@@ -21611,6 +21611,10 @@ export const ptBR = {
   /** The agent browser (ADR 0040): the agent's page, the computer's page, the chat card, the live view. */
   browser: {
     title: "Navegador",
+    chrome: {
+      get: "Baixar o Google Chrome",
+      notFound: "Precisa do Google Chrome: não encontrado em {{computer}}",
+    },
     agent: {
       description: "Um navegador só do {{name}}, neste computador. Ele abre sites, lê páginas e preenche formulários.",
       description_female:
@@ -21715,6 +21719,11 @@ export const ptBR = {
         "Quem conectou o computador liga aqui ou no app do agentes.chat nele: Configurações\u00a0›\u00a0Este {{device}}\u00a0›\u00a0Pastas e ferramentas.",
       needsCommand: "Precisa de um comando",
       notReady: "Ainda não pronto",
+      needsChrome: "Precisa do Google Chrome",
+      noChrome:
+        "O Google Chrome não foi encontrado em {{computer}}, então o navegador dos agentes não abre lá. Instale e ele passa a ser usado sem reiniciar nada.",
+      chromeForTesting:
+        "Este computador não tem o Google Chrome, então os agentes usam o Chrome for Testing, que não se atualiza sozinho.",
       turnOff: "Desligar",
       turnOffLabel: "Desligar o navegador neste computador",
       inUse: "Em uso agora",
@@ -21934,6 +21943,13 @@ export const ptBR = {
       goNotAllowed_female: "Fora dos sites que a {{name}} pode abrir.",
       goBadAddress: "Isso não parece um endereço. Tente loja.com.br.",
       goFailed: "O site não abriu. Confira o endereço.",
+      chromeMissing: "{{computer}} não tem o Google Chrome, que o navegador usa. Instale lá e tente de novo.",
+      chromeMissingAdmin:
+        "{{computer}} não tem o Google Chrome, que o navegador usa. Quem administra precisa rodar o instalador do agentes.chat nele de novo.",
+      chromeMissingCloud:
+        "Falta o Google Chrome em {{computer}}, e quem resolve é o agentes.chat. Tente de novo mais tarde.",
+      chromeOutdated:
+        "O Google Chrome em {{computer}} é mais antigo que o último em que este navegador rodou. Atualize lá e tente de novo.",
       backTitle: "Devolver ao {{name}}",
       backTitle_female: "Devolver à {{name}}",
       backLabel: "Recado para o {{name}}",

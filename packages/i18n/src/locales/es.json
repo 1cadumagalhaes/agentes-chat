@@ -21341,6 +21341,10 @@
   },
   "browser": {
     "title": "Navegador",
+    "chrome": {
+      "get": "Descargar Google Chrome",
+      "notFound": "Necesita Google Chrome: no está en {{computer}}"
+    },
     "agent": {
       "description": "Un navegador solo para {{name}}, en esta computadora. Abre sitios, lee páginas y completa formularios.",
       "use": "Puede usar el navegador",
@@ -21437,6 +21441,9 @@
       "offHelp": "Quien conectó la computadora lo activa aquí o en la app de agentes.chat de esa computadora: Configuración › Esta {{device}} › Carpetas y herramientas.",
       "needsCommand": "Necesita un comando",
       "notReady": "Todavía no está listo",
+      "needsChrome": "Necesita Google Chrome",
+      "noChrome": "No se encontró Google Chrome en {{computer}}, así que los navegadores de los agentes no pueden abrirse allí. Instálalo y se usará sin reiniciar nada.",
+      "chromeForTesting": "Esta computadora no tiene Google Chrome, así que los agentes usan Chrome for Testing, que no se actualiza solo.",
       "turnOff": "Desactivar",
       "turnOffLabel": "Desactivar el navegador en esta computadora",
       "inUse": "En uso ahora",
@@ -21625,6 +21632,10 @@
       "goNotAllowed": "Eso está fuera de los sitios que {{name}} puede abrir.",
       "goBadAddress": "Eso no parece una dirección. Prueba ejemplo.com.",
       "goFailed": "El sitio no se abrió. Revisa la dirección.",
+      "chromeMissing": "{{computer}} no tiene Google Chrome, que es lo que usa el navegador. Instálalo allí y vuelve a intentarlo.",
+      "chromeMissingAdmin": "{{computer}} no tiene Google Chrome, que es lo que usa el navegador. Quien la administra debe volver a ejecutar en ella el instalador de agentes.chat.",
+      "chromeMissingCloud": "A {{computer}} le falta Google Chrome, y eso lo resuelve agentes.chat. Vuelve a intentarlo más tarde.",
+      "chromeOutdated": "Google Chrome en {{computer}} es más antiguo que el último con el que funcionó este navegador. Actualízalo allí y vuelve a intentarlo.",
       "backTitle": "Devolverle el control a {{name}}",
       "backLabel": "Nota para {{name}}",
       "backPlaceholder": "Opcional: ¿algo que {{name}} deba saber?",

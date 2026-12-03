@@ -660,6 +660,37 @@ describe("a runner that dies mid-request (brain turns never stay working)", () =
     });
   });
 
+  test("browser.changed: what the computer's browser runs on is kept, and a Chrome that went missing is told", async () => {
+    f = await setup();
+    const hub = createMachineHub({ db: f.db, pubsub: f.pubsub });
+    hubs.push(hub);
+    const paired = await pair();
+    const notices = async () =>
+      (await listNotifications({ db: f.db }, f.owner.id, f.org.id, { limit: 50 })).items.filter(
+        (n) => n.kind === "computer_no_chrome",
+      );
+    const browserOn = { folders: [], tools: { claude: true, codex: false, commands: true, browser: true } };
+    const runner = fakeRunner(hub);
+    await runner.hello(paired.token, {
+      browser: { available: true, chrome: "Google Chrome 156.0.8078.79" },
+      access: browserOn,
+    });
+    const view = async () => (await listMachines(f.db, f.owner.id, f.org.id))[0]?.browser;
+    expect(await view()).toMatchObject({ chromeMissing: false, chromeForTesting: false });
+
+    await runner.frame({ type: "browser.changed", browser: { available: true, chromeMissing: true } });
+    expect(await view()).toMatchObject({ chrome: null, chromeMissing: true });
+    expect(await notices()).toHaveLength(1);
+    // Said again while still missing: nobody hears it twice.
+    await runner.frame({ type: "browser.changed", browser: { available: true, chromeMissing: true } });
+    expect(await notices()).toHaveLength(1);
+
+    const cft = { available: true, chrome: "Chrome for Testing 158.0.8127.107", chromeForTesting: true };
+    await runner.frame({ type: "browser.changed", browser: cft });
+    expect(await view()).toMatchObject({ chrome: cft.chrome, chromeMissing: false, chromeForTesting: true });
+    runner.disconnect();
+  });
+
   test("a Claude login self-check that fails is reported once per reason, with the computer's tags", async () => {
     f = await setup();
     const errors = createFakeErrorReporter();

@@ -94,6 +94,10 @@ const AgentBrowser = z
       .uuid()
       .nullable()
       .openapi({ description: "Its default browser: a shared browser profile it may use (ADR 0110); null = its own." }),
+    chromeMissing: z.boolean().openapi({
+      description:
+        "On, but its computer has no Google Chrome (nor the runner's own Chrome for Testing): every command fails until one is installed (ADR 0133).",
+    }),
   })
   .openapi("AgentBrowser");
 

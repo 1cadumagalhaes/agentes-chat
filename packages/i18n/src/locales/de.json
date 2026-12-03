@@ -20790,6 +20790,10 @@
   },
   "browser": {
     "title": "Browser",
+    "chrome": {
+      "get": "Google Chrome herunterladen",
+      "notFound": "Braucht Google Chrome: auf {{computer}} nicht gefunden"
+    },
     "agent": {
       "description": "Ein Browser nur für {{name}}, auf diesem Computer. Er öffnet Websites, liest Seiten und füllt Formulare aus.",
       "use": "Darf den Browser nutzen",
@@ -20883,6 +20887,9 @@
       "offHelp": "Wer den Computer verbunden hat, schaltet es hier ein oder in der agentes.chat-App dort: Einstellungen › Dieser {{device}} › Ordner und Werkzeuge.",
       "needsCommand": "Braucht einen Befehl",
       "notReady": "Noch nicht bereit",
+      "needsChrome": "Braucht Google Chrome",
+      "noChrome": "Google Chrome wurde auf {{computer}} nicht gefunden, deshalb starten die Browser der Agenten dort nicht. Installiere es, dann wird es ohne Neustart verwendet.",
+      "chromeForTesting": "Dieser Computer hat kein Google Chrome, deshalb nutzen die Agenten Chrome for Testing, das sich nicht selbst aktualisiert.",
       "turnOff": "Ausschalten",
       "turnOffLabel": "Browser auf diesem Computer ausschalten",
       "inUse": "Gerade in Gebrauch",
@@ -21070,6 +21077,10 @@
       "goNotAllowed": "Das liegt außerhalb der Websites, die {{name}} öffnen darf.",
       "goBadAddress": "Das sieht nicht nach einer Adresse aus. Versuch example.com.",
       "goFailed": "Die Website ließ sich nicht öffnen. Prüf die Adresse.",
+      "chromeMissing": "{{computer}} hat kein Google Chrome, auf dem der Browser läuft. Installiere es dort und versuch es dann noch einmal.",
+      "chromeMissingAdmin": "{{computer}} hat kein Google Chrome, auf dem der Browser läuft. Die Person, die ihn verwaltet, sollte den Installer von agentes.chat dort noch einmal ausführen.",
+      "chromeMissingCloud": "Auf {{computer}} fehlt Google Chrome, und das behebt agentes.chat. Versuch es später noch einmal.",
+      "chromeOutdated": "Google Chrome auf {{computer}} ist älter als das, auf dem dieser Browser zuletzt lief. Aktualisiere es dort und versuch es dann noch einmal.",
       "backTitle": "An {{name}} zurückgeben",
       "backLabel": "Notiz für {{name}}",
       "backPlaceholder": "Optional: Gibt es etwas, das {{name}} wissen sollte?",

@@ -20173,6 +20173,10 @@
   },
   "browser": {
     "title": "浏览器",
+    "chrome": {
+      "get": "获取 Google Chrome",
+      "notFound": "需要 Google Chrome：{{computer}} 上未找到"
+    },
     "agent": {
       "description": "这台电脑上专供 {{name}} 使用的浏览器。它可以打开网站、阅读网页和填写表单。",
       "description_female": "这台电脑上专供 {{name}} 使用的浏览器。它可以打开网站、阅读网页和填写表单。",
@@ -20269,6 +20273,9 @@
       "offHelp": "由连接这台电脑的人在这里或在它上面的 agentes.chat 应用中开启：设置 › 这台 {{device}} › 文件夹和工具。",
       "needsCommand": "需要运行命令",
       "notReady": "尚未就绪",
+      "needsChrome": "需要 Google Chrome",
+      "noChrome": "{{computer}} 上未找到 Google Chrome，因此智能体的浏览器无法在那里启动。安装后无需重启即可使用。",
+      "chromeForTesting": "这台电脑没有 Google Chrome，因此智能体使用不会自动更新的 Chrome for Testing。",
       "turnOff": "关闭",
       "turnOffLabel": "关闭这台电脑上的浏览器",
       "inUse": "正在使用",
@@ -20491,6 +20498,10 @@
       "goNotAllowed_female": "这不在 {{name}} 可以打开的网站范围内。",
       "goBadAddress": "这看起来不像地址。试试 example.com。",
       "goFailed": "网站没有打开。请检查地址。",
+      "chromeMissing": "{{computer}} 没有浏览器运行所需的 Google Chrome。请在那台电脑上安装后再试。",
+      "chromeMissingAdmin": "{{computer}} 没有浏览器运行所需的 Google Chrome。需要由管理员在那台电脑上重新运行 agentes.chat 安装程序。",
+      "chromeMissingCloud": "{{computer}} 缺少 Google Chrome，这由 agentes.chat 负责修复。请稍后再试。",
+      "chromeOutdated": "{{computer}} 上的 Google Chrome 比这个浏览器上次运行时的版本旧。请在那台电脑上更新后再试。",
       "backTitle": "交还给 {{name}}",
       "backTitle_female": "交还给 {{name}}",
       "backLabel": "给 {{name}} 的备注",

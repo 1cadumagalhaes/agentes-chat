@@ -21860,6 +21860,13 @@ export const en = {
   },
   browser: {
     title: "Browser",
+    /** Google Chrome, which the agents' browsers run on (ADR 0133). */
+    chrome: {
+      /** A link to Google's download page. */
+      get: "Get Google Chrome",
+      /** On the browser's row of an agent's access. */
+      notFound: "Needs Google Chrome: not found on {{computer}}",
+    },
     agent: {
       description: "A browser just for {{name}}, on this computer. It opens sites, reads pages and fills in forms.",
       use: "Can use the browser",
@@ -21956,6 +21963,12 @@ export const en = {
         "Whoever connected the computer turns it on here or in the agentes.chat app on it: Settings\u00a0›\u00a0This {{device}}\u00a0›\u00a0Folders and tools.",
       needsCommand: "Needs a command",
       notReady: "Not ready yet",
+      needsChrome: "Needs Google Chrome",
+      noChrome:
+        "Google Chrome wasn't found on {{computer}}, so the agents' browsers can't start there. Install it, and it's used without a restart.",
+      /** Followed by the link to get Google Chrome. */
+      chromeForTesting:
+        "This computer has no Google Chrome, so the agents use Chrome for Testing, which doesn't update itself.",
       turnOff: "Turn off",
       turnOffLabel: "Turn off the browser on this computer",
       inUse: "In use now",
@@ -22141,6 +22154,13 @@ export const en = {
       goNotAllowed: "That's outside the sites {{name}} may open.",
       goBadAddress: "That doesn't look like an address. Try example.com.",
       goFailed: "The site didn't open. Check the address.",
+      /** Followed by the link to get Google Chrome. */
+      chromeMissing: "{{computer}} has no Google Chrome, which the browser runs on. Install it there, then try again.",
+      chromeMissingAdmin:
+        "{{computer}} has no Google Chrome, which the browser runs on. Its admin should run the agentes.chat installer on it again.",
+      chromeMissingCloud: "{{computer}} is missing Google Chrome, which agentes.chat fixes. Try again later.",
+      chromeOutdated:
+        "Google Chrome on {{computer}} is older than the one this browser last ran on. Update it there, then try again.",
       backTitle: "Hand back to {{name}}",
       backLabel: "Note for {{name}}",
       backPlaceholder: "Optional: anything {{name}} should know?",

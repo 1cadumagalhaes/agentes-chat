@@ -20097,6 +20097,10 @@
   },
   "browser": {
     "title": "ブラウザ",
+    "chrome": {
+      "get": "Google Chromeを入手",
+      "notFound": "Google Chromeが必要です: {{computer}}に見つかりません"
+    },
     "agent": {
       "description": "このコンピューター上の{{name}}専用のブラウザです。サイトを開き、ページを読み、フォームに入力します。",
       "use": "ブラウザを使える",
@@ -20187,6 +20191,9 @@
       "offHelp": "コンピューターを接続した人が、ここで、またはそのコンピューターの agentes.chat アプリでオンにします: 設定 › この{{device}} › フォルダとツール。",
       "needsCommand": "コマンドが必要",
       "notReady": "まだ準備ができていません",
+      "needsChrome": "Google Chromeが必要です",
+      "noChrome": "{{computer}}にGoogle Chromeが見つからないため、エージェントのブラウザを起動できません。インストールすれば、再起動なしで使われます。",
+      "chromeForTesting": "このコンピューターにはGoogle Chromeがないため、エージェントは自動で更新されないChrome for Testingを使っています。",
       "turnOff": "オフにする",
       "turnOffLabel": "このコンピューターのブラウザをオフにする",
       "inUse": "使用中",
@@ -20373,6 +20380,10 @@
       "goNotAllowed": "{{name}}が開けるサイトの範囲外です。",
       "goBadAddress": "アドレスではないようです。example.comのように入力してください。",
       "goFailed": "サイトが開きませんでした。アドレスを確認してください。",
+      "chromeMissing": "{{computer}}には、ブラウザの動作に必要なGoogle Chromeがありません。そちらにインストールしてから、もう一度お試しください。",
+      "chromeMissingAdmin": "{{computer}}には、ブラウザの動作に必要なGoogle Chromeがありません。管理者がそのコンピューターでagentes.chatのインストーラーをもう一度実行する必要があります。",
+      "chromeMissingCloud": "{{computer}}にGoogle Chromeがありません。これはagentes.chat側で対応します。しばらくしてからもう一度お試しください。",
+      "chromeOutdated": "{{computer}}のGoogle Chromeは、このブラウザが前回動いていたものより古いバージョンです。そちらで更新してから、もう一度お試しください。",
       "backTitle": "{{name}}に返す",
       "backLabel": "{{name}}へのメモ",
       "backPlaceholder": "任意: {{name}}に伝えておくことはありますか？",

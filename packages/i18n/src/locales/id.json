@@ -20157,6 +20157,10 @@
   },
   "browser": {
     "title": "Browser",
+    "chrome": {
+      "get": "Unduh Google Chrome",
+      "notFound": "Perlu Google Chrome: tidak ditemukan di {{computer}}"
+    },
     "agent": {
       "description": "Browser khusus untuk {{name}}, di komputer ini. Browser ini membuka situs, membaca halaman, dan mengisi formulir.",
       "use": "Bisa memakai browser",
@@ -20247,6 +20251,9 @@
       "offHelp": "Orang yang menghubungkan komputer menyalakannya di sini atau di aplikasi agentes.chat di komputer itu: Pengaturan › {{device}} ini › Folder dan alat.",
       "needsCommand": "Butuh perintah",
       "notReady": "Belum siap",
+      "needsChrome": "Perlu Google Chrome",
+      "noChrome": "Google Chrome tidak ditemukan di {{computer}}, jadi browser agen tidak bisa dibuka di sana. Instal, lalu Chrome langsung dipakai tanpa memulai ulang.",
+      "chromeForTesting": "Komputer ini tidak punya Google Chrome, jadi agen memakai Chrome for Testing, yang tidak memperbarui dirinya sendiri.",
       "turnOff": "Matikan",
       "turnOffLabel": "Matikan browser di komputer ini",
       "inUse": "Sedang dipakai",
@@ -20433,6 +20440,10 @@
       "goNotAllowed": "Itu di luar situs yang boleh dibuka {{name}}.",
       "goBadAddress": "Itu sepertinya bukan alamat. Coba example.com.",
       "goFailed": "Situs tidak terbuka. Periksa alamatnya.",
+      "chromeMissing": "{{computer}} tidak punya Google Chrome, yang dipakai browser. Instal di sana, lalu coba lagi.",
+      "chromeMissingAdmin": "{{computer}} tidak punya Google Chrome, yang dipakai browser. Admin-nya perlu menjalankan lagi penginstal agentes.chat di komputer itu.",
+      "chromeMissingCloud": "Google Chrome tidak ada di {{computer}}, dan agentes.chat yang memperbaikinya. Coba lagi nanti.",
+      "chromeOutdated": "Google Chrome di {{computer}} lebih lama dari versi terakhir yang dipakai browser ini. Perbarui di sana, lalu coba lagi.",
       "backTitle": "Kembalikan ke {{name}}",
       "backLabel": "Catatan untuk {{name}}",
       "backPlaceholder": "Opsional: ada yang perlu diketahui {{name}}?",

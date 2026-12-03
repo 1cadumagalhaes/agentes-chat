@@ -50878,6 +50878,12 @@
   "browser.title": {
     "value": "Browser"
   },
+  "browser.chrome.get": {
+    "value": "Get Google Chrome"
+  },
+  "browser.chrome.notFound": {
+    "value": "Needs Google Chrome: not found on {{computer}}"
+  },
   "browser.agent.description": {
     "value": "A browser just for {{name}}, on this computer. It opens sites, reads pages and fills in forms."
   },
@@ -51135,6 +51141,15 @@
   },
   "browser.machine.notReady": {
     "value": "Not ready yet"
+  },
+  "browser.machine.needsChrome": {
+    "value": "Needs Google Chrome"
+  },
+  "browser.machine.noChrome": {
+    "value": "Google Chrome wasn't found on {{computer}}, so the agents' browsers can't start there. Install it, and it's used without a restart."
+  },
+  "browser.machine.chromeForTesting": {
+    "value": "This computer has no Google Chrome, so the agents use Chrome for Testing, which doesn't update itself."
   },
   "browser.machine.turnOff": {
     "value": "Turn off"
@@ -51652,6 +51667,18 @@
   },
   "browser.inCard.goFailed": {
     "value": "The site didn't open. Check the address."
+  },
+  "browser.inCard.chromeMissing": {
+    "value": "{{computer}} has no Google Chrome, which the browser runs on. Install it there, then try again."
+  },
+  "browser.inCard.chromeMissingAdmin": {
+    "value": "{{computer}} has no Google Chrome, which the browser runs on. Its admin should run the agentes.chat installer on it again."
+  },
+  "browser.inCard.chromeMissingCloud": {
+    "value": "{{computer}} is missing Google Chrome, which agentes.chat fixes. Try again later."
+  },
+  "browser.inCard.chromeOutdated": {
+    "value": "Google Chrome on {{computer}} is older than the one this browser last ran on. Update it there, then try again."
   },
   "browser.inCard.backTitle": {
     "value": "Hand back to {{name}}"

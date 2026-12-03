@@ -1,3 +1,4 @@
+import { CHROME_DOWNLOAD_URL } from "@agenteschat/adapters/machine-protocol";
 import type { Machine, ScopeGrant } from "@agenteschat/client";
 import {
   BROWSER_TOOL_SCOPE,
@@ -836,7 +837,7 @@ function BrowserSection({ machine: m, onTurnOff }: { machine: Machine; onTurnOff
   const { t } = useTranslation();
   const api = useApi();
   const toast = useToast();
-  const orgId = useOrgId();
+  const { orgId, org } = useOrg();
   const oneClick = toolOneClick(m, useMeId());
   const actions = useBrowserHandoffMutations(orgId);
   const agentIds = m.agents.map((a) => a.id);
@@ -861,8 +862,18 @@ function BrowserSection({ machine: m, onTurnOff }: { machine: Machine; onTurnOff
   if (!access && !m.browser) return null;
   const switchedOn = access?.tools.browser === true;
   const ready = switchedOn && m.browser?.available === true;
+  // Ready to start, but every start fails: the computer has no Google Chrome, nor a Chrome for Testing of the runner's.
+  const noChrome = switchedOn && m.browser?.chromeMissing === true;
   const command = commandInReason(m.browser?.reason);
-  const status = ready ? "ready" : !switchedOn ? "off" : command ? "needsCommand" : "notReady";
+  const status = noChrome
+    ? "needsChrome"
+    : ready
+      ? "ready"
+      : !switchedOn
+        ? "off"
+        : command
+          ? "needsCommand"
+          : "notReady";
   const uses = m.agents.flatMap((a, i) => {
     const h = handoffs[i];
     return h && isOpenHandoff(h) ? [{ agent: a, open: h }] : [];
@@ -901,7 +912,7 @@ function BrowserSection({ machine: m, onTurnOff }: { machine: Machine; onTurnOff
         <GroupedRow
           icon="globe"
           label={t(`browser.machine.${status}`)}
-          {...(ready && m.browser?.chrome ? { value: m.browser.chrome } : {})}
+          {...(ready && !noChrome && m.browser?.chrome ? { value: m.browser.chrome } : {})}
         />
         {switchedOn && canReduceAccess(m) ? (
           <GroupedRow icon="x" label={t("browser.machine.turnOffLabel")} labelLines={2} danger onPress={onTurnOff} />
@@ -931,6 +942,31 @@ function BrowserSection({ machine: m, onTurnOff }: { machine: Machine; onTurnOff
             <CommandBlock command={toolOnCommand(m, "browser")} />
           </>
         )
+      ) : null}
+      {noChrome ? (
+        <>
+          <GroupedFooter>
+            {t("browser.machine.noChrome", { computer: computerName(t, org?.name ?? "", m, isPersonal(org)) })}
+          </GroupedFooter>
+          <Gap />
+          <Button
+            variant="secondary"
+            size="sm"
+            label={t("browser.chrome.get")}
+            onPress={() => openPage(CHROME_DOWNLOAD_URL)}
+          />
+        </>
+      ) : ready && m.browser?.chromeForTesting ? (
+        <>
+          <GroupedFooter>{t("browser.machine.chromeForTesting")}</GroupedFooter>
+          <Gap />
+          <Button
+            variant="secondary"
+            size="sm"
+            label={t("browser.chrome.get")}
+            onPress={() => openPage(CHROME_DOWNLOAD_URL)}
+          />
+        </>
       ) : null}
       {switchedOn && !ready && m.browser?.reason ? (
         <>

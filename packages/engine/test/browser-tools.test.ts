@@ -27,10 +27,12 @@ import {
   getAgentBrowser,
   grantScopes,
   type Judge,
+  listNotifications,
   type MachineCaller,
   MachineRequestError,
   type MachineStatus,
   normalizeRef,
+  openRefusal,
   setAgentBrowserDomains,
   startTakeover,
   type ToolSideEffects,
@@ -571,14 +573,38 @@ test("a computer's Google Chrome failing: the agent tells the person plainly, an
   await b.call("browser_open", { url: "https://shop.example/" });
   expect(errors.reports).toHaveLength(1);
   b.s.error = new MachineRequestError("browser_unavailable", CHROME_FAILURES.missing);
+  b.s.status = { ...b.s.status, pairedByUserId: f.owner.id };
   expect((await b.call("browser_open", { url: "https://shop.example/" })).content).toContain(
     "Install it from google.com/chrome, then try again. Tell the person.",
   );
   expect(errors.reports.map((r) => r.tags.browser_failure)).toEqual(["start", "missing"]);
+  // A routine needing the browser fails loudly: whoever connected the computer hears it, once a day.
+  await b.call("browser_open", { url: "https://shop.example/" });
+  const notices = (await listNotifications({ db: f.db }, f.owner.id, f.org.id, { limit: 50 })).items.filter(
+    (n) => n.kind === "computer_no_chrome",
+  );
+  expect(notices).toHaveLength(1);
+  expect(notices[0]?.source).toMatchObject({ machineId: b.machineId, label: "MacBook" });
   // A busy computer isn't Chrome failing.
   b.s.error = new MachineRequestError("browser_unavailable", "This computer already has 8 browsers open (its limit).");
   await b.call("browser_open", { url: "https://shop.example/" });
   expect(errors.reports).toHaveLength(2);
+});
+
+test("a person's open on a computer without Google Chrome is refused with a code the apps word, naming the way out", () => {
+  const code = (e: unknown) => (e as { code?: string }).code;
+  expect(code(openRefusal(new MachineRequestError("browser_unavailable", CHROME_FAILURES.missing)))).toBe(
+    "browser.chrome_missing",
+  );
+  expect(code(openRefusal(new MachineRequestError("browser_unavailable", CHROME_FAILURES.missingServer)))).toBe(
+    "browser.chrome_missing_admin",
+  );
+  expect(code(openRefusal(new MachineRequestError("browser_unavailable", CHROME_FAILURES.outdated)))).toBe(
+    "browser.chrome_outdated",
+  );
+  expect(code(openRefusal(new MachineRequestError("not_allowed", "outside")))).toBe("browser.not_allowed");
+  const busy = new MachineRequestError("browser_unavailable", "This computer already has 8 browsers open.");
+  expect(openRefusal(busy)).toBe(busy);
 });
 
 test("after a person had the browser, the agent must read the page before acting again", async () => {

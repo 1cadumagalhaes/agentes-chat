@@ -20862,6 +20862,10 @@
   },
   "browser": {
     "title": "Browser",
+    "chrome": {
+      "get": "Google Chrome downloaden",
+      "notFound": "Heeft Google Chrome nodig: niet gevonden op {{computer}}"
+    },
     "agent": {
       "description": "Een browser alleen voor {{name}}, op deze computer. Opent sites, leest pagina's en vult formulieren in.",
       "description_female": "Een browser alleen voor {{name}}, op deze computer. Opent sites, leest pagina's en vult formulieren in.",
@@ -20961,6 +20965,9 @@
       "offHelp": "Wie de computer heeft gekoppeld zet het hier aan of in de agentes.chat-app daarop: Instellingen › Deze {{device}} › Mappen en tools.",
       "needsCommand": "Heeft een opdracht nodig",
       "notReady": "Nog niet klaar",
+      "needsChrome": "Heeft Google Chrome nodig",
+      "noChrome": "Google Chrome is niet gevonden op {{computer}}, dus de browsers van de agents kunnen daar niet starten. Installeer het en het wordt gebruikt zonder herstart.",
+      "chromeForTesting": "Deze computer heeft geen Google Chrome, dus de agents gebruiken Chrome for Testing, dat zichzelf niet bijwerkt.",
       "turnOff": "Uitzetten",
       "turnOffLabel": "De browser op deze computer uitzetten",
       "inUse": "Nu in gebruik",
@@ -21184,6 +21191,10 @@
       "goNotAllowed_female": "Dat valt buiten de sites die {{name}} mag openen.",
       "goBadAddress": "Dat lijkt geen adres. Probeer example.com.",
       "goFailed": "De site ging niet open. Controleer het adres.",
+      "chromeMissing": "{{computer}} heeft geen Google Chrome, waar de browser op draait. Installeer het daar en probeer het opnieuw.",
+      "chromeMissingAdmin": "{{computer}} heeft geen Google Chrome, waar de browser op draait. De beheerder moet het installatieprogramma van agentes.chat daar opnieuw uitvoeren.",
+      "chromeMissingCloud": "Op {{computer}} ontbreekt Google Chrome, en agentes.chat lost dat op. Probeer het later opnieuw.",
+      "chromeOutdated": "Google Chrome op {{computer}} is ouder dan de versie waarop deze browser het laatst draaide. Werk het daar bij en probeer het opnieuw.",
       "backTitle": "Teruggeven aan {{name}}",
       "backTitle_female": "Teruggeven aan {{name}}",
       "backLabel": "Notitie voor {{name}}",

@@ -1,6 +1,7 @@
-import { useAgentAccess, useCatalog, useTakeConnectionOffAgent } from "@agenteschat/client";
+import { useAgentAccess, useAgentBrowserSettings, useCatalog, useTakeConnectionOffAgent } from "@agenteschat/client";
 import { type AccessResource, asksAt, LEVELS, type Level } from "@agenteschat/client/lib/access-levels";
 import { runCodeLocksShell } from "@agenteschat/client/lib/brain";
+import { computerNameOf } from "@agenteschat/client/lib/computer";
 import { errorText } from "@agenteschat/client/lib/errors";
 import { can as orgCan } from "@agenteschat/client/lib/permissions";
 import { isPersonal } from "@agenteschat/client/lib/workspace-mode";
@@ -56,6 +57,12 @@ export function AccessTab({ part = "all" }: { part?: "all" | "basic" | "advanced
     ? (othersTree.data?.connectors ?? []).filter((c) => c.ownerUserId && c.ownerUserId !== me.user.id)
     : [];
   const items = useConnectedById();
+  // Its browser is on, but its computer has no Google Chrome: said on the browser's row, where it is turned on.
+  const browser = useAgentBrowserSettings(org.id, agent.id).data;
+  const noChromeOn =
+    browser?.chromeMissing && browser.machine
+      ? computerNameOf(t, org.name, browser.machine.name, isPersonal(org))
+      : null;
   const personalOf = (r: AccessResource) => Boolean(r.connectionId && items.get(r.connectionId)?.ownerUserId);
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<AccessFilter>("all");
@@ -110,6 +117,11 @@ export function AccessTab({ part = "all" }: { part?: "all" | "basic" | "advanced
             </span>
           ) : locksShell(r) ? (
             t("access.lockedShell")
+          ) : r.kind === "builtin" && r.area === "browser" && noChromeOn && level(r) !== "none" ? (
+            <span className="level-row__owner ac-iconline">
+              <Icon name="alert" size={14} />
+              <span>{t("browser.chrome.notFound", { computer: noChromeOn })}</span>
+            </span>
           ) : undefined
         }
         extra={changed ? <WasLine changeKey={key} /> : undefined}

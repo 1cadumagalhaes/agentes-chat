@@ -20704,6 +20704,10 @@
   },
   "browser": {
     "title": "Tarayıcı",
+    "chrome": {
+      "get": "Google Chrome'u indir",
+      "notFound": "Google Chrome gerekli: {{computer}} üzerinde bulunamadı"
+    },
     "agent": {
       "description": "Bu bilgisayarda yalnızca {{name}} için bir tarayıcı. Siteleri açar, sayfaları okur ve form doldurur.",
       "use": "Tarayıcıyı kullanabilir",
@@ -20797,6 +20801,9 @@
       "offHelp": "Bilgisayarı bağlayan kişi burada ya da oradaki agentes.chat uygulamasında açar: Ayarlar › Bu {{device}} › Klasörler ve araçlar.",
       "needsCommand": "Bir komut gerekiyor",
       "notReady": "Henüz hazır değil",
+      "needsChrome": "Google Chrome gerekli",
+      "noChrome": "Google Chrome {{computer}} üzerinde bulunamadı, bu yüzden ajanların tarayıcıları orada açılamıyor. Yükleyin, yeniden başlatmaya gerek kalmadan kullanılır.",
+      "chromeForTesting": "Bu bilgisayarda Google Chrome yok, bu yüzden ajanlar kendi kendine güncellenmeyen Chrome for Testing'i kullanıyor.",
       "turnOff": "Kapat",
       "turnOffLabel": "Bu bilgisayardaki tarayıcıyı kapat",
       "inUse": "Şu anda kullanımda",
@@ -20984,6 +20991,10 @@
       "goNotAllowed": "Bu, {{name}} ajanının açabileceği sitelerin dışında.",
       "goBadAddress": "Bu bir adres gibi görünmüyor. ornek.com deneyin.",
       "goFailed": "Site açılmadı. Adresi kontrol edin.",
+      "chromeMissing": "{{computer}} üzerinde tarayıcının çalıştığı Google Chrome yok. Oraya yükleyin, sonra tekrar deneyin.",
+      "chromeMissingAdmin": "{{computer}} üzerinde tarayıcının çalıştığı Google Chrome yok. Yöneticisinin agentes.chat yükleyicisini orada yeniden çalıştırması gerekiyor.",
+      "chromeMissingCloud": "{{computer}} üzerinde Google Chrome eksik ve bunu agentes.chat düzeltir. Daha sonra tekrar deneyin.",
+      "chromeOutdated": "{{computer}} üzerindeki Google Chrome, bu tarayıcının en son çalıştığı sürümden daha eski. Orada güncelleyin, sonra tekrar deneyin.",
       "backTitle": "{{name}} ajanına geri ver",
       "backLabel": "{{name}} için not",
       "backPlaceholder": "İsteğe bağlı: {{name}} ajanının bilmesi gereken bir şey var mı?",

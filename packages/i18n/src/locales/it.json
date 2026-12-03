@@ -21448,6 +21448,10 @@
   },
   "browser": {
     "title": "Browser",
+    "chrome": {
+      "get": "Scarica Google Chrome",
+      "notFound": "Serve Google Chrome: non trovato su {{computer}}"
+    },
     "agent": {
       "description": "Un browser solo per {{name}}, su questo computer. Apre siti, legge pagine e compila moduli.",
       "description_female": "Un browser solo per {{name}}, su questo computer. Apre siti, legge pagine e compila moduli.",
@@ -21550,6 +21554,9 @@
       "offHelp": "Chi ha collegato il computer lo attiva qui o nell'app agentes.chat su quel computer: Impostazioni › Questo {{device}} › Cartelle e strumenti.",
       "needsCommand": "Serve un comando",
       "notReady": "Non ancora pronto",
+      "needsChrome": "Serve Google Chrome",
+      "noChrome": "Google Chrome non è stato trovato su {{computer}}, quindi i browser degli agenti non si aprono lì. Installalo e verrà usato senza riavviare nulla.",
+      "chromeForTesting": "Questo computer non ha Google Chrome, quindi gli agenti usano Chrome for Testing, che non si aggiorna da solo.",
       "turnOff": "Disattiva",
       "turnOffLabel": "Disattiva il browser su questo computer",
       "inUse": "In uso ora",
@@ -21774,6 +21781,10 @@
       "goNotAllowed_female": "È fuori dai siti che {{name}} può aprire.",
       "goBadAddress": "Non sembra un indirizzo. Prova example.com.",
       "goFailed": "Il sito non si è aperto. Controlla l'indirizzo.",
+      "chromeMissing": "{{computer}} non ha Google Chrome, su cui funziona il browser. Installalo lì e riprova.",
+      "chromeMissingAdmin": "{{computer}} non ha Google Chrome, su cui funziona il browser. Chi lo amministra deve eseguire di nuovo l'installer di agentes.chat su quel computer.",
+      "chromeMissingCloud": "Su {{computer}} manca Google Chrome, e a sistemarlo ci pensa agentes.chat. Riprova più tardi.",
+      "chromeOutdated": "Google Chrome su {{computer}} è più vecchio di quello con cui questo browser ha funzionato l'ultima volta. Aggiornalo lì e riprova.",
       "backTitle": "Restituisci a {{name}}",
       "backTitle_female": "Restituisci a {{name}}",
       "backLabel": "Nota per {{name}}",

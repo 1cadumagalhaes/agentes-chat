@@ -22082,6 +22082,10 @@
   },
   "browser": {
     "title": "Przeglądarka",
+    "chrome": {
+      "get": "Pobierz Google Chrome",
+      "notFound": "Wymaga Google Chrome: nie znaleziono na {{computer}}"
+    },
     "agent": {
       "description": "Przeglądarka tylko dla agenta {{name}}, na tym komputerze. Otwiera strony, czyta je i wypełnia formularze.",
       "description_female": "Przeglądarka tylko dla agentki {{name}}, na tym komputerze. Otwiera strony, czyta je i wypełnia formularze.",
@@ -22187,6 +22191,9 @@
       "offHelp": "Osoba, która podłączyła komputer, włącza to tutaj albo w aplikacji agentes.chat na nim: Ustawienia › Ten {{device}} › Foldery i narzędzia.",
       "needsCommand": "Wymaga polecenia",
       "notReady": "Jeszcze niegotowa",
+      "needsChrome": "Wymaga Google Chrome",
+      "noChrome": "Na {{computer}} nie znaleziono Google Chrome, więc przeglądarki agentów nie mogą się tam uruchomić. Zainstaluj go, a zostanie użyty bez restartu.",
+      "chromeForTesting": "Ten komputer nie ma Google Chrome, więc agenci używają Chrome for Testing, który sam się nie aktualizuje.",
       "turnOff": "Wyłącz",
       "turnOffLabel": "Wyłącz przeglądarkę na tym komputerze",
       "inUse": "Teraz w użyciu",
@@ -22411,6 +22418,10 @@
       "goNotAllowed_female": "To jest poza stronami, które {{name}} może otwierać.",
       "goBadAddress": "To nie wygląda na adres. Spróbuj example.com.",
       "goFailed": "Strona się nie otworzyła. Sprawdź adres.",
+      "chromeMissing": "{{computer}} nie ma Google Chrome, na którym działa przeglądarka. Zainstaluj go tam i spróbuj ponownie.",
+      "chromeMissingAdmin": "{{computer}} nie ma Google Chrome, na którym działa przeglądarka. Administrator musi ponownie uruchomić na nim instalator agentes.chat.",
+      "chromeMissingCloud": "Na {{computer}} brakuje Google Chrome, a naprawia to agentes.chat. Spróbuj ponownie później.",
+      "chromeOutdated": "Google Chrome na {{computer}} jest starszy niż ten, na którym ta przeglądarka działała ostatnio. Zaktualizuj go tam i spróbuj ponownie.",
       "backTitle": "Oddaj agentowi {{name}}",
       "backTitle_female": "Oddaj agentce {{name}}",
       "backLabel": "Notatka dla {{name}}",

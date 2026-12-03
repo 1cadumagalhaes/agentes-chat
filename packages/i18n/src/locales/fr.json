@@ -21433,6 +21433,10 @@
   },
   "browser": {
     "title": "Navigateur",
+    "chrome": {
+      "get": "Télécharger Google Chrome",
+      "notFound": "Google Chrome requis : introuvable sur {{computer}}"
+    },
     "agent": {
       "description": "Un navigateur rien que pour {{name}}, sur cet ordinateur. Il ouvre des sites, lit des pages et remplit des formulaires.",
       "description_female": "Un navigateur rien que pour {{name}}, sur cet ordinateur. Il ouvre des sites, lit des pages et remplit des formulaires.",
@@ -21535,6 +21539,9 @@
       "offHelp": "La personne qui a connecté l'ordinateur l'active ici ou dans l'app agentes.chat de cet ordinateur : Paramètres › Ce {{device}} › Dossiers et outils.",
       "needsCommand": "Nécessite une commande",
       "notReady": "Pas encore prêt",
+      "needsChrome": "Google Chrome requis",
+      "noChrome": "Google Chrome est introuvable sur {{computer}}, donc les navigateurs des agents ne peuvent pas s'y ouvrir. Installez-le, il sera utilisé sans redémarrage.",
+      "chromeForTesting": "Cet ordinateur n'a pas Google Chrome, donc les agents utilisent Chrome for Testing, qui ne se met pas à jour tout seul.",
       "turnOff": "Désactiver",
       "turnOffLabel": "Désactiver le navigateur sur cet ordinateur",
       "inUse": "Utilisé en ce moment",
@@ -21759,6 +21766,10 @@
       "goNotAllowed_female": "Ce site ne fait pas partie de ceux que {{name}} peut ouvrir.",
       "goBadAddress": "Cela ne ressemble pas à une adresse. Essayez exemple.com.",
       "goFailed": "Le site ne s'est pas ouvert. Vérifiez l'adresse.",
+      "chromeMissing": "{{computer}} n'a pas Google Chrome, sur lequel fonctionne le navigateur. Installez-le là-bas, puis réessayez.",
+      "chromeMissingAdmin": "{{computer}} n'a pas Google Chrome, sur lequel fonctionne le navigateur. Son administrateur doit relancer l'installateur d'agentes.chat dessus.",
+      "chromeMissingCloud": "Il manque Google Chrome sur {{computer}}, et c'est à agentes.chat de le corriger. Réessayez plus tard.",
+      "chromeOutdated": "Google Chrome sur {{computer}} est plus ancien que celui sur lequel ce navigateur a fonctionné pour la dernière fois. Mettez-le à jour là-bas, puis réessayez.",
       "backTitle": "Rendre la main à {{name}}",
       "backTitle_female": "Rendre la main à {{name}}",
       "backLabel": "Note pour {{name}}",
