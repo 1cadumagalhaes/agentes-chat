@@ -51,17 +51,13 @@ on:
         description: "With `screens`: the Simulator devices, separated by commas (a name, or the start of one)"
         type: string
         default: "iPhone 18 Pro Max,iPhone 17"
-      runner:
-        description: "With `screens`: another runner to take the pictures on (macos-26: the iOS 26 Simulator)"
-        type: string
-        required: false
 
 permissions:
   contents: read
 
 concurrency:
   # Pictures and builds don't cancel each other.
-  group: ios-${{ github.ref }}${{ inputs.screens && '-screens' || '' }}${{ inputs.runner }}${{ inputs.devices }}
+  group: ios-${{ github.ref }}${{ inputs.screens && '-screens' || '' }}
   cancel-in-progress: true
 
 defaults:
@@ -286,7 +282,7 @@ jobs:
   # device log; a picture is taken after each. The pictures are the run's artifact.
   screens:
     if: ${{ inputs.screens }}
-    runs-on: ${{ inputs.runner || vars.CI_RUNNER_MACOS || 'xcode-27' }}
+    runs-on: ${{ vars.CI_RUNNER_MACOS || 'xcode-27' }}
     timeout-minutes: 45
     permissions:
       contents: read
@@ -355,26 +351,9 @@ jobs:
                       found.append((name == want, version, -len(name), d["udid"]))
           print(sorted(found)[-1][3] if found else "")' "$1"
           }
-          # lab: a device the runner has no Simulator of is made, of that device type, on the newest iOS that runs it.
-          xcrun simctl list runtimes available -j > "$out/runtimes.json"
-          create_device() {
-            runtime=$(python3 -c '
-          import json, sys
-          want = sys.argv[1].strip().lower()
-          found = []
-          for r in json.load(open(sys.argv[2]))["runtimes"]:
-              if not r.get("name", "").startswith("iOS"):
-                  continue
-              if any(t.get("name", "").lower() == want for t in r.get("supportedDeviceTypes", [])):
-                  found.append((tuple(int(n) for n in r["version"].split(".")), r["identifier"]))
-          print(sorted(found)[-1][1] if found else "")' "$1" "$out/runtimes.json")
-            echo "lab: $1 on ${runtime:-no runtime}" >> "$out/devices.txt"
-            [ -n "$runtime" ] && xcrun simctl create "$1" "$1" "$runtime" 2>> "$out/devices.txt"
-          }
           IFS=, read -ra devices <<< "$DEVICES"
           for device in "${devices[@]}"; do
             udid=$(pick "$device")
-            [ -n "$udid" ] || udid=$(create_device "$device" || true)
             if [ -z "$udid" ]; then echo "::warning::No Simulator device named $device"; continue; fi
             name=$(echo "$device" | tr ' ' '-' | tr -cd 'A-Za-z0-9-')
             xcrun simctl boot "$udid" || true
