@@ -13,9 +13,6 @@ const TEAM: OrgSummary = {
   permissions: ["read", "post", "create_channels", "create_agents", "edit_wiki", "upload_files", "invite_people"],
 };
 
-/** Lab: how many of these sheets are up, so a walk closes one a touch left open before it opens the next. */
-export const standIns = { up: 0 };
-
 /**
  * Measuring builds only (`app/preview/(dock)`): a sheet of the app's drawn on stand-in data, its agents and people
  * (`me-stand-in`) in a team workspace, with a cache of its own and an API that never answers: nothing reaches a server.
@@ -24,12 +21,6 @@ export function SheetStandIn({ children }: { children: ReactNode }) {
   const [cache] = useState(meStandInCache);
   const [api] = useState(silentApi);
   useEffect(() => () => cache.clear(), [cache]);
-  useEffect(() => {
-    standIns.up += 1;
-    return () => {
-      standIns.up -= 1;
-    };
-  }, []);
   return (
     <QueryClientProvider client={cache}>
       <ApiProvider client={api}>

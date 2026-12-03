@@ -8,7 +8,8 @@ import { SCREEN_X, Text } from "@/ui";
 
 /**
  * Lab: the agent screen's typing row (`ScreenKeys`) as the screen lays it out, at the foot of a keyboard-avoiding
- * view, its × the floating close; the script touches the × (`tap-keys`) and the page says what the touch did.
+ * view, its × the floating close; the script touches the × (`tap-keys`) and the page says what the touch did. The
+ * password row: the keys' row also closes when the keyboard goes down, which the Simulator's keyboard did by itself.
  */
 export default function PreviewKitKeys() {
   const insets = useSafeAreaInsets();
@@ -16,7 +17,7 @@ export default function PreviewKitKeys() {
   const [closes, setCloses] = useState(0);
   useTour(
     [
-      { name: "tap-keys", ms: 18000 },
+      { name: "tap-keys", ms: 40000 },
       { name: "done", ms: 0 },
     ],
     4000,
@@ -30,7 +31,7 @@ export default function PreviewKitKeys() {
       </View>
       {open ? (
         <ScreenKeys
-          password={false}
+          password
           label="Teclado da tela"
           bottom={insets.bottom}
           sides={0}

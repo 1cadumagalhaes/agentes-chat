@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DockBase, DockCounts } from "@/features/dock/SectionBar";
 import { openSectionSheet } from "@/features/dock/SectionSheet";
 import { PREVIEW_PUSHED } from "@/features/preview/PreviewScreens";
-import { standIns } from "@/features/preview/SheetStandIn";
 import { stage } from "@/features/preview/stage";
 import { type TourStep, useTour } from "@/features/preview/tour";
 import { SystemTabBar } from "@/features/tabs/SystemTabBar";
@@ -42,14 +41,12 @@ const nextSheet = (name: Parameters<typeof openSectionSheet>[0]) => {
 /** How long a sheet of the close walk rests: a picture on the slowest runner took up to ten seconds to land. */
 const SHEET_REST = 14000;
 
-/** Lab: a sheet whose close the script touches rests for its picture, the touch, and a picture after it. */
-const TAP_REST = 18000;
-/** Lab: the same with VoiceOver turned on, its first alert taken, the close found and pressed, and turned off. */
-const VO_REST = 40000;
-/** Lab: a sheet the touch left open is closed before the next one opens (none when the touch closed it). */
-const closeLeft = () => {
-  if (standIns.up > 0) router.back();
-};
+/**
+ * Lab: a sheet whose close the script touches rests for its picture, the accessibility read, the touch and a picture
+ * after it, with nothing of the walk's own in between: only the touch can close it. A touch that doesn't leaves it
+ * open under the next sheet.
+ */
+const TAP_REST = 45000;
 
 /**
  * The walks, by the link's `tour`. Each step is said in the device log once done (`[perf] previewStep "<name>"`): the
@@ -82,18 +79,12 @@ const TOURS: Record<string, TourStep[]> = {
     { name: "done", ms: 0 },
   ],
   // Lab: the script touches each sheet's close (`tap-…`) and pictures what follows: "New" (its bar at the sheet's top
-  // edge) and "New channel" (its bar in a padded body, drawn up into it).
+  // edge) and "New channel" (its bar in a padded body, drawn up into it); then it presses New's close through
+  // accessibility, as a VoiceOver double tap does (`press-…`).
   taps: [
     { name: "tap-new", ms: TAP_REST, run: () => router.push("/preview/new" as never) },
-    { name: "tap-new-left", ms: 2000, run: closeLeft, quiet: true },
     { name: "tap-channel", ms: TAP_REST, run: () => router.push("/preview/new-channel" as never) },
-    { name: "tap-channel-left", ms: 2000, run: closeLeft, quiet: true },
-    { name: "done", ms: 0 },
-  ],
-  // Lab: VoiceOver on, "New"'s close found by a touch and pressed by a double tap (`vo-…`).
-  vo: [
-    { name: "vo-new", ms: VO_REST, run: () => router.push("/preview/new" as never) },
-    { name: "vo-new-left", ms: 2000, run: closeLeft, quiet: true },
+    { name: "press-new", ms: TAP_REST, run: () => router.push("/preview/new" as never) },
     { name: "done", ms: 0 },
   ],
   // The system's bottom toolbar (`v=toolbar`): a section's hidden tab reached by a link (Chats, its sheet over it),
@@ -125,7 +116,7 @@ const TOURS: Record<string, TourStep[]> = {
 };
 
 /** When a walk starts: the close walk waits for a slow runner's script to be watching before its first sheet. */
-const START: Record<string, number> = { close: 5000, taps: 5000, vo: 5000 };
+const START: Record<string, number> = { close: 5000, taps: 5000 };
 
 /** The link's choices, kept from the first screen: moving between the preview's tabs drops them from the route. */
 let asked: { tour: string; v: string } | null = null;

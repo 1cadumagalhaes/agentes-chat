@@ -360,11 +360,12 @@ jobs:
                       found.append((name == want, version, -len(name), d["udid"]))
           print(sorted(found)[-1][3] if found else "")' "$1"
           }
-          # Lab: touches and VoiceOver through AXe (a step named tap-… or vo-…): the button is found by its label in the
-          # accessibility tree and touched inside its circle, off its symbol, 8 points under its top; a picture follows.
+          # Lab: touches through AXe (a step named tap-…): the button is found by its label in the accessibility tree and
+          # touched inside its circle, off its symbol, 8 points under its top; a picture follows. A step named press-…
+          # presses the bar button (`bar-x`) through accessibility, the AXPress a VoiceOver double tap sends.
           axe_ok=""
           case "$TOURS" in
-            *tap*|*vo*)
+            *tap*|*press*)
               if HOMEBREW_NO_AUTO_UPDATE=1 brew install cameroncooke/axe/axe > "$out/axe-install.txt" 2>&1; then
                 axe_ok=1
                 axe --version >> "$out/axe-install.txt" 2>&1 || true
@@ -404,6 +405,12 @@ jobs:
             xcrun simctl boot "$udid" || true
             xcrun simctl bootstatus "$udid" -b > /dev/null
             xcrun simctl install "$udid" "$APP"
+            # Lab: AXe's first read loads the system's accessibility, which once ran past the next steps: done here.
+            if [ -n "$axe_ok" ]; then
+              for warm in 1 2; do
+                axe describe-ui --udid "$udid" > /dev/null 2>> "$out/axe-warm.txt" || true
+              done
+            fi
             for look in light dark; do
               xcrun simctl ui "$udid" appearance "$look"
               for tour in $TOURS; do
@@ -432,56 +439,47 @@ jobs:
                     step=${now#* }
                     if [ "$step" = done ]; then break; fi
                     sleep 1.5
-                    xcrun simctl io "$udid" screenshot "$out/$label-$(printf '%02d' "$count")-$step.png" > /dev/null 2>&1
+                    xcrun simctl io "$udid" screenshot "$out/$label-$(printf '%02d' "$count")-$step.png" > /dev/null 2>&1 || true
                     at="$out/$label-$(printf '%02d' "$count")-$step"
                     case "$step" in
                       tap-*)
                         if [ -n "$axe_ok" ]; then
                           want=Close
                           case "$step" in tap-plate*) want=Novo ;; esac
+                          {
+                            echo "step noted at ${now%% *} ms; picture done at $(date +%s) s"
+                          } > "$at-tap.txt"
                           axe describe-ui --udid "$udid" > "$at-ui.json" 2> "$at-ui.err" || true
                           point=$(spot "$at-ui.json" "$want" 2> "$at-frames.txt" || true)
                           if [ -n "$point" ]; then
-                            echo "touch at $point" > "$at-tap.txt"
+                            echo "touch at $point, $(date +%s) s" >> "$at-tap.txt"
                             axe tap -x "${point% *}" -y "${point#* }" --udid "$udid" >> "$at-tap.txt" 2>&1 || true
                           else
-                            echo "touch by label $want" > "$at-tap.txt"
+                            echo "touch by label $want, $(date +%s) s" >> "$at-tap.txt"
                             axe tap --label "$want" --udid "$udid" >> "$at-tap.txt" 2>&1 || true
                           fi
                           sleep 2.5
-                          xcrun simctl io "$udid" screenshot "$at-tapped.png" > /dev/null 2>&1
+                          echo "picture after at $(date +%s) s" >> "$at-tap.txt"
+                          xcrun simctl io "$udid" screenshot "$at-tapped.png" > /dev/null 2>&1 || true
+                          cat "$steps" >> "$at-tap.txt" 2> /dev/null || true
                         fi
                         ;;
-                      vo-*)
+                      press-*)
                         if [ -n "$axe_ok" ]; then
-                          vo="$at-vo.txt"
-                          axe settings set --udid "$udid" --voiceover on >> "$vo" 2>&1 || true
-                          sleep 3
-                          xcrun simctl io "$udid" screenshot "$at-vo1.png" > /dev/null 2>&1
-                          # The one-time "VoiceOver Gestures" alert: its OK found by a touch, taken by a double tap.
-                          if axe tap --label OK --udid "$udid" >> "$vo" 2>&1; then
-                            sleep 1.5
-                            axe tap -x 201 -y 600 --count 2 --udid "$udid" >> "$vo" 2>&1 || true
-                            sleep 2
-                          fi
-                          xcrun simctl io "$udid" screenshot "$at-vo2.png" > /dev/null 2>&1
+                          echo "step noted at ${now%% *} ms; press at $(date +%s) s" > "$at-press.txt"
                           axe describe-ui --udid "$udid" > "$at-ui.json" 2> "$at-ui.err" || true
-                          # The close found by a touch (VoiceOver says it), then a double tap anywhere: VoiceOver's press.
-                          if axe tap --label Close --udid "$udid" >> "$vo" 2>&1; then
-                            sleep 2
-                            xcrun simctl io "$udid" screenshot "$at-vo3.png" > /dev/null 2>&1
-                            axe tap -x 201 -y 600 --count 2 --udid "$udid" >> "$vo" 2>&1 || true
-                            sleep 2.5
-                          fi
-                          xcrun simctl io "$udid" screenshot "$at-vo4.png" > /dev/null 2>&1
-                          axe settings set --udid "$udid" --voiceover off >> "$vo" 2>&1 || true
+                          axe tap --semantic-press --id bar-x --input-mode selected --udid "$udid" >> "$at-press.txt" 2>&1 || true
+                          sleep 2.5
+                          echo "picture after at $(date +%s) s" >> "$at-press.txt"
+                          xcrun simctl io "$udid" screenshot "$at-pressed.png" > /dev/null 2>&1 || true
+                          cat "$steps" >> "$at-press.txt" 2> /dev/null || true
                         fi
                         ;;
                     esac
                   else
                     sleep 0.15
                     if [ "$count" = 0 ] && [ "$SECONDS" -gt "$((deadline - 130))" ]; then
-                      xcrun simctl io "$udid" screenshot "$out/$label-00-silent.png" > /dev/null 2>&1
+                      xcrun simctl io "$udid" screenshot "$out/$label-00-silent.png" > /dev/null 2>&1 || true
                       break
                     fi
                   fi
