@@ -551,12 +551,10 @@ html:not([data-pointer]) .consult-pair__row:focus-visible {
   color: var(--warn);
   font-weight: 550;
 }
-.consult-pair__wait {
-  display: inline-grid;
-  place-items: center;
-}
-.consult-pair__wait > .rq-wait {
-  vertical-align: top;
+/* The mark itself, on the capitals' middle by its own `vertical-align` (`.rq-wait`): a box around it took its baseline
+   from the mark's line and sat 1.5px low. The 12px mark and these margins fill the arrows' 15px and theirs. */
+.consult-pair__lead > .rq-wait {
+  margin-inline: 7.5px;
 }
 .consult-pair__row--wait .consult-pair__word {
   color: var(--muted);

@@ -541,26 +541,44 @@ describe("a consulted agent's words its asker passes on (relayedAnswers)", () =>
     ...(meta ? { meta } : {}),
   });
   const relayOf = (rows: ReturnType<typeof row>[], list = [asked]) => {
-    const { relays, relayed } = relayedAnswers(rows, list);
-    return { relayed: [...relayed], relays: [...relays].map(([id, r]) => [id, r.message.id, r.consultation.id]) };
+    const { relays, relayed, standIns } = relayedAnswers(rows, list);
+    return {
+      relayed: [...relayed],
+      relays: [...relays].map(([id, r]) => [id, r.message.id, r.consultation.id]),
+      standIns: [...standIns].map(([id, c]) => [id, c.id]),
+    };
   };
 
   test("the asker's next message quotes them, and they take no row", () => {
     expect(relayOf([row("p", "ana", null), row("a", "atlas", "atlas-run"), row("t", "theo", "theo-run-2")])).toEqual({
       relayed: ["a"],
       relays: [["t", "a", "q1"]],
+      standIns: [],
     });
   });
 
-  test("until the asker writes, or with it farther than a few rows, they keep their row", () => {
-    expect(relayOf([row("p", "ana", null), row("a", "atlas", "atlas-run")]).relayed).toEqual([]);
+  test("until the asker writes, or with it farther than a few rows, the question's pair row stands in for them", () => {
+    expect(relayOf([row("p", "ana", null), row("a", "atlas", "atlas-run")])).toEqual({
+      relayed: ["a"],
+      relays: [],
+      standIns: [["a", "q1"]],
+    });
     const far = [
       row("a", "atlas", "atlas-run"),
       row("p1", "ana", null),
       row("p2", "ana", null),
       row("p3", "ana", null),
     ];
-    expect(relayOf([...far, row("t", "theo", "theo-run")]).relayed).toEqual([]);
+    expect(relayOf([...far, row("t", "theo", "theo-run")])).toEqual({
+      relayed: ["a"],
+      relays: [],
+      standIns: [["a", "q1"]],
+    });
+  });
+
+  test("one pair row per question: its later words draw nothing", () => {
+    const rows = [row("a1", "atlas", "atlas-run"), row("p", "ana", null), row("a2", "atlas", "atlas-run")];
+    expect(relayOf(rows)).toEqual({ relayed: ["a1", "a2"], relays: [], standIns: [["a1", "q1"]] });
   });
 
   test("what the consulted run posts for the person stays: a request, a file, a card", () => {
@@ -581,6 +599,7 @@ describe("a consulted agent's words its asker passes on (relayedAnswers)", () =>
     expect(relayOf([row("a1", "atlas", "atlas-run"), row("a2", "atlas", "atlas-run"), row("t", "theo", "r")])).toEqual({
       relayed: ["a1", "a2"],
       relays: [["t", "a2", "q1"]],
+      standIns: [],
     });
   });
 });

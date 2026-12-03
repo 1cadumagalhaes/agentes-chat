@@ -59,8 +59,10 @@ export interface ConsultGroups {
   helping: ReadonlyMap<string, RunConsultation>;
   /** By the asking agent's message: the consulted agent's words it passes on, quoted at its top (`relayedAnswers`). */
   relays: ReadonlyMap<string, RelayedAnswer<Message>>;
-  /** The consulted agents' messages those quotes stand for: no row of their own. */
+  /** The consulted agents' messages here: no row of their own (a quote, a pair row in place of one, or nothing). */
   relayed: ReadonlySet<string>;
+  /** By a consulted agent's message no asker's message quotes: the question whose pair row takes its place. */
+  standIns: ReadonlyMap<string, RunConsultation>;
 }
 
 const EMPTY: ConsultGroups = {
@@ -73,6 +75,7 @@ const EMPTY: ConsultGroups = {
   helping: new Map(),
   relays: new Map(),
   relayed: new Set(),
+  standIns: new Map(),
 };
 const ConsultGroupsContext = createContext<ConsultGroups>(EMPTY);
 export const ConsultGroupsProvider = ConsultGroupsContext.Provider;
@@ -264,9 +267,7 @@ export function ConsultPairRow({
                 {t("chat.consultPair.askedHere", { context: agentGrammar(names[0] ?? "").context })}
               </span>
             ) : pair.tone === "you" ? (
-              <span className="consult-pair__swap consult-pair__wait">
-                <WaitMark />
-              </span>
+              <WaitMark />
             ) : (
               <Icon name="swap" size={16} className="consult-pair__swap" label={t("newAgent.and")} />
             )}
@@ -358,17 +359,11 @@ function ConsultInPlace({
 }
 
 /**
- * An answer to a question asked in a reply farther up (`consultNoticeFolds`): the same pair row where the answer
- * arrived, opening the two agents' conversation. The words of the answer stay there, not here.
+ * An answer to a question asked in a reply farther up (`consultNoticeFolds`), or a consulted agent's words posted
+ * here that no message of its asker quotes (`relayedAnswers`): the same pair row where they arrived, opening the two
+ * agents' conversation. Their words stay there, not here.
  */
-export function ConsultAnswerLine({
-  message,
-  fold,
-}: {
-  message: Message;
-  fold: Extract<ConsultNoticeFold, { fold: "line" }>;
-}) {
-  const c = fold.consultation;
+export function ConsultAnswerLine({ message, consultation: c }: { message: Message; consultation: RunConsultation }) {
   return (
     <div data-message-id={message.id}>
       <ConsultPairRow askerId={c.agentId} items={[c]} />

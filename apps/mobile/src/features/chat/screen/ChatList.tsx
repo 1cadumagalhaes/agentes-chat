@@ -44,6 +44,7 @@ import type { AskStore } from "../ask-store";
 import { useAskWatch } from "../asks";
 import { usePullPastEnd } from "../ChatPeek";
 import { OpenedMessagesContext } from "../ClippedMessage";
+import { ConsultPairRow } from "../ConsultGroup";
 import { DATE_PILL_IDLE_MS, DatePill } from "../DatePill";
 import { composerLift } from "../dock-height";
 import { EventLine } from "../EventLine";
@@ -816,6 +817,17 @@ export function ChatList({
             </Animated.View>
           );
         case "message":
+          // A consulted agent's words no message of its asker quotes: its question's pair row in their place.
+          if (item.standIn)
+            return (
+              <View style={{ marginTop: item.afterLine ? rhythm.part : rhythm.turn }}>
+                <ConsultPairRow
+                  askerId={item.standIn.agentId}
+                  channelId={item.message.channelId}
+                  items={[item.standIn]}
+                />
+              </View>
+            );
           // What reached an agent's conversation (a routine's report, another agent's answer) and a routine
           // that ran in the background: quiet lines, never a person's or the agent's own voice.
           if (isEventLine(item.message.meta))

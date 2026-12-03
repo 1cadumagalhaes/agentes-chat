@@ -8,6 +8,7 @@ import type {
   MessageConsultation,
   MessagePin,
   ReactionCount,
+  RunConsultation,
   TypingWho,
 } from "@agenteschat/client";
 import { agentProposalOf, costlyProposalOf, stretchCardOf } from "@agenteschat/client/lib/action-cards";
@@ -236,6 +237,8 @@ export type ChatRow =
       above?: Message;
       /** Another agent's words it passes on (`relayedAnswers`): quoted at its top, their own row folded away. */
       relay?: RelayedAnswer<Message>;
+      /** A consulted agent's words no message of its asker quotes: its question's pair row in their place. */
+      standIn?: RunConsultation;
     };
 
 /** A row's key: an optimistic message keeps it when the server copy (same `clientId`) replaces it. */
