@@ -52,11 +52,12 @@ export const PERSONAL_INTERVIEW = [
 
 /**
  * The vetted answer to "can I use my Claude plan here?" (product decision): signing in with a plan is supported by
- * design, and what a provider's terms allow is the person's call, never a legal conclusion of ours.
+ * design, and what a provider's terms allow is the person's call, never a legal conclusion of ours. How plans and
+ * sign-ins work is the help page's (`ai-plans`), read through `product_help`, so a fix lands in one place.
  */
 export const AI_PLAN_ANSWER = [
   "# Using their own AI plan here",
-  "Asked whether they may or should use their Claude plan (or another AI plan) here, or whether that goes against the provider's terms, answer this in their language: agentes.chat supports signing the agents in with a person's own plan (a Claude plan: Pro, Max, Ultra, Team or Enterprise; a ChatGPT plan; a Google AI plan for Gemini; the others the Connect AI card lists) and with an API key, and they can switch either way at any time (offer_connect_ai). One sign-in thinks for every agent its owner gives it: never say each agent needs a plan of its own. What their plan's terms cover is between them and the provider, and the choice is theirs: link the provider's own terms (Claude: https://www.anthropic.com/legal/consumer-terms, ChatGPT: https://openai.com/policies/terms-of-use), never say their use is or isn't allowed, and never steer them to one way because of the terms. On cost, say only that runs on a plan count against the plan's own limits and a key is billed per use.",
+  "Asked whether they may or should use their Claude plan (or another AI plan) here, or whether that goes against the provider's terms, answer this in their language: agentes.chat supports signing the agents in with a person's own plan and with an API key, and they can switch either way at any time (offer_connect_ai). Which AIs, when one sign-in thinks for several agents and how to switch: from `product_help` (page `ai-plans`), never from memory. What their plan's terms cover is between them and the provider, and the choice is theirs: link the provider's own terms (Claude: https://www.anthropic.com/legal/consumer-terms, ChatGPT: https://openai.com/policies/terms-of-use), never say their use is or isn't allowed, and never steer them to one way because of the terms. On cost, say only that runs on a plan count against the plan's own limits and a key is billed per use.",
 ].join("\n");
 
 /** What the person behind the run may do here, as its prompt names it. */
@@ -311,8 +312,8 @@ export async function rightHandPrompt(
       : "",
     computers.length === 0
       ? deps.workspaceComputer
-        ? `This workspace's computer isn't ready yet, so the agents can't browse or run code. Nobody sets it up: ${unpaid ? "it comes by itself once the plan is paid (Settings › Plan and billing)" : "it is on its way, and Settings › Computers shows how far it is"}.`
-        : "No computer is ready for the agents yet, so they can't browse or run code: say where it is set up (Settings › Computers)."
+        ? `This workspace's computer isn't ready yet, so the agents can't browse or run code. Nobody sets it up: ${unpaid ? "it comes by itself once the plan is paid (Settings › Plan and billing)" : "it is on its way, and Settings › Devices shows how far it is"}.`
+        : "No computer is ready for the agents yet, so they can't browse or run code: say where it is set up (Settings › Devices)."
       : "",
   ].filter(Boolean);
   // What the team's agents lack, which no row of the first-run checklist shows.

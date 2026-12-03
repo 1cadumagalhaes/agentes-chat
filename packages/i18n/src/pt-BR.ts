@@ -21152,6 +21152,10 @@ export const ptBR = {
       label: "Ler o caderno",
       description: "Lê o próprio caderno como está agora.",
     },
+    product_help: {
+      label: "Ler as páginas de ajuda",
+      description: "Consulta como o agentes.chat funciona nas páginas de ajuda, para responder perguntas sobre o app.",
+    },
     notebook_write: {
       label: "Escrever no caderno",
       description: "Mantém o caderno em dia: no que está trabalhando e o que vem depois.",

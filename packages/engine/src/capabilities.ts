@@ -1,5 +1,6 @@
 import { UNDOABLE_TOOLS } from "./agent-actions";
 import { NOTEBOOK_GUIDANCE } from "./notebook";
+import { productHelpGuidance } from "./product-help";
 import {
   type DirectoryRole,
   deferrableGroups,
@@ -208,6 +209,7 @@ export function describeCapabilities(
       );
     }
     if (names.has("notebook_write")) lines.push(NOTEBOOK_GUIDANCE);
+    if (names.has("product_help")) lines.push(productHelpGuidance(names.has("offer_open_page")));
     if (names.has("update_skill")) {
       lines.push(
         "- A skill you used was wrong, missed a step or hit a pitfall: fix it with `update_skill` before your turn ends, in its language (only skills you used).",

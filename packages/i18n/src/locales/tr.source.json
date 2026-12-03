@@ -50188,6 +50188,12 @@
   "builtinTools.notebook_read.description": {
     "value": "Reads its notebook as it is now."
   },
+  "builtinTools.product_help.label": {
+    "value": "Read the help pages"
+  },
+  "builtinTools.product_help.description": {
+    "value": "Looks up how agentes.chat works in its help pages, to answer questions about the app."
+  },
   "builtinTools.notebook_write.label": {
     "value": "Write notebook"
   },

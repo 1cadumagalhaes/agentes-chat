@@ -80,6 +80,7 @@ import {
   createPassToolSource,
   createPermissionToolSource,
   createPersonAppsToolSource,
+  createProductHelpToolSource,
   createReactToolSource,
   createReleaseAsksToolSource,
   createSandboxToolSource,
@@ -565,6 +566,7 @@ export function buildEngine(o: EngineOptions) {
       createWikiToolSource({ pubsub: adapters.pubsub, search: context }),
       createContextToolSource(context),
       createNotebookToolSource(),
+      createProductHelpToolSource(isAgentesCloud(config.PUBLIC_URL) ? "cloud" : "selfhost"),
       createConnectorToolSource({
         ...connectorDeps,
         artifacts,

@@ -374,6 +374,7 @@ export function collapseRepeats(entries: { key: string; line: string }[], max: n
 
 const QUIET_TOOLS = [
   "notebook_read",
+  "product_help",
   "notebook_write",
   "ask_user",
   "react",
@@ -2552,7 +2553,7 @@ export function workspaceComputerText({ billing }: WorkspaceComputer) {
       billing
         ? "Past that: a bigger plan may bring a bigger one (Settings › Plan and billing); another workspace, on its own plan, has its own."
         : "Past that: only whoever runs this server can give it a bigger one."
-    } People may connect their own devices (computers, phones) under Settings › Devices; suggest it when a task needs a phone, a Mac or more power.`,
+    } People may connect their own devices (computers, phones, a server or a VPS) under Settings › Devices; suggest it when a task needs a phone, a Mac or more power.`,
   ].join("\n");
 }
 

@@ -19742,6 +19742,10 @@
       "label": "读取笔记本",
       "description": "读取笔记本的当前内容。"
     },
+    "product_help": {
+      "label": "阅读帮助页面",
+      "description": "在帮助页面中查找 agentes.chat 的用法，用来回答关于应用的问题。"
+    },
     "notebook_write": {
       "label": "写入笔记本",
       "description": "让笔记本保持最新：正在做什么，接下来做什么。"

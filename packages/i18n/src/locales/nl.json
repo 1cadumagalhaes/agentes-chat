@@ -20430,6 +20430,10 @@
       "label": "Notitieboek lezen",
       "description": "Leest zijn notitieboek zoals het nu is."
     },
+    "product_help": {
+      "label": "Helppagina's lezen",
+      "description": "Zoekt in de helppagina's op hoe agentes.chat werkt, om vragen over de app te beantwoorden."
+    },
     "notebook_write": {
       "label": "In notitieboek schrijven",
       "description": "Houdt zijn notitieboek bij: waar het aan werkt en wat hierna komt."

@@ -19666,6 +19666,10 @@
       "label": "ノートを読む",
       "description": "今のノートを読みます。"
     },
+    "product_help": {
+      "label": "ヘルプページを読む",
+      "description": "アプリについての質問に答えるため、agentes.chatの仕組みをヘルプページで調べます。"
+    },
     "notebook_write": {
       "label": "ノートに書く",
       "description": "ノートを最新に保ちます。取り組んでいることと次にやること。"

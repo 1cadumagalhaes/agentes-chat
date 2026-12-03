@@ -21015,6 +21015,10 @@
       "label": "Leggere il quaderno",
       "description": "Legge il suo quaderno com'è adesso."
     },
+    "product_help": {
+      "label": "Leggi le pagine di aiuto",
+      "description": "Cerca come funziona agentes.chat nelle sue pagine di aiuto, per rispondere a domande sull'app."
+    },
     "notebook_write": {
       "label": "Scrivere nel quaderno",
       "description": "Tiene aggiornato il suo quaderno: a cosa sta lavorando e cosa viene dopo."

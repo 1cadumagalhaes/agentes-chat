@@ -21393,6 +21393,10 @@ export const en = {
       label: "Read notebook",
       description: "Reads its notebook as it is now.",
     },
+    product_help: {
+      label: "Read the help pages",
+      description: "Looks up how agentes.chat works in its help pages, to answer questions about the app.",
+    },
     notebook_write: {
       label: "Write notebook",
       description: "Keeps its notebook current: what it is working on and what comes next.",

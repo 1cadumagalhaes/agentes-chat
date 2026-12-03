@@ -21648,6 +21648,10 @@
       "label": "Czytaj notatnik",
       "description": "Czyta swój notatnik w obecnej wersji."
     },
+    "product_help": {
+      "label": "Czytaj strony pomocy",
+      "description": "Sprawdza na stronach pomocy, jak działa agentes.chat, by odpowiadać na pytania o aplikację."
+    },
     "notebook_write": {
       "label": "Pisz w notatniku",
       "description": "Utrzymuje notatnik na bieżąco: nad czym pracuje i co dalej."

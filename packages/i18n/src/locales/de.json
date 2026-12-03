@@ -20358,6 +20358,10 @@
       "label": "Notizbuch lesen",
       "description": "Liest sein Notizbuch, wie es gerade ist."
     },
+    "product_help": {
+      "label": "Hilfeseiten lesen",
+      "description": "Schlägt in den Hilfeseiten nach, wie agentes.chat funktioniert, um Fragen zur App zu beantworten."
+    },
     "notebook_write": {
       "label": "Notizbuch schreiben",
       "description": "Hält sein Notizbuch aktuell: woran es arbeitet und was als Nächstes kommt."

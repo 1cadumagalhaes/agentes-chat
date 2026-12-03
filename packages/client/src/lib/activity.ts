@@ -222,6 +222,7 @@ const BUILTIN: Record<string, ActivityKind> = {
   expand: "searchingMemory",
   get_summary: "searchingMemory",
   notebook_read: "searchingMemory",
+  product_help: "readingWiki",
   remember: "updatingMemory",
   forget: "updatingMemory",
   update_memory: "updatingMemory",

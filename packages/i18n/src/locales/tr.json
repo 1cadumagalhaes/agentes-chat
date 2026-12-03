@@ -20272,6 +20272,10 @@
       "label": "Defteri oku",
       "description": "Defterini şu anki haliyle okur."
     },
+    "product_help": {
+      "label": "Yardım sayfalarını oku",
+      "description": "Uygulamayla ilgili soruları yanıtlamak için agentes.chat'in nasıl çalıştığına yardım sayfalarından bakar."
+    },
     "notebook_write": {
       "label": "Deftere yaz",
       "description": "Defterini güncel tutar: üzerinde çalıştığı şey ve sıradaki adım."

@@ -20908,6 +20908,10 @@
       "label": "Leer el cuaderno",
       "description": "Lee su cuaderno tal como está ahora."
     },
+    "product_help": {
+      "label": "Leer las páginas de ayuda",
+      "description": "Consulta cómo funciona agentes.chat en sus páginas de ayuda, para responder preguntas sobre la app."
+    },
     "notebook_write": {
       "label": "Escribir en el cuaderno",
       "description": "Mantiene su cuaderno al día: en qué trabaja y qué viene después."

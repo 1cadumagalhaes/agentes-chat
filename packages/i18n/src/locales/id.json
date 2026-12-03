@@ -19726,6 +19726,10 @@
       "label": "Baca buku catatan",
       "description": "Membaca buku catatannya seperti sekarang."
     },
+    "product_help": {
+      "label": "Baca halaman bantuan",
+      "description": "Mencari cara kerja agentes.chat di halaman bantuannya, untuk menjawab pertanyaan tentang aplikasi."
+    },
     "notebook_write": {
       "label": "Tulis buku catatan",
       "description": "Menjaga buku catatannya tetap terbaru: apa yang sedang dikerjakan dan apa berikutnya."

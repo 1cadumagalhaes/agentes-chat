@@ -21000,6 +21000,10 @@
       "label": "Lire le carnet",
       "description": "Lit son carnet tel qu'il est maintenant."
     },
+    "product_help": {
+      "label": "Lire les pages d'aide",
+      "description": "Cherche comment fonctionne agentes.chat dans ses pages d'aide, pour répondre aux questions sur l'app."
+    },
     "notebook_write": {
       "label": "Écrire dans le carnet",
       "description": "Tient son carnet à jour : ce sur quoi il travaille et la suite."

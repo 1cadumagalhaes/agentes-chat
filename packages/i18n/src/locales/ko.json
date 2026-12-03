@@ -19658,6 +19658,10 @@
       "label": "노트 읽기",
       "description": "지금 상태의 노트를 읽어요."
     },
+    "product_help": {
+      "label": "도움말 페이지 읽기",
+      "description": "앱에 관한 질문에 답하려고 도움말 페이지에서 agentes.chat의 작동 방식을 찾아봅니다."
+    },
     "notebook_write": {
       "label": "노트 쓰기",
       "description": "노트를 최신으로 유지해요. 하고 있는 일과 다음 할 일."
