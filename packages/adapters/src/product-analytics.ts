@@ -51,6 +51,16 @@ const postJson = (fetchFn: typeof fetch, url: string, headers: Record<string, st
     signal: AbortSignal.timeout(TIMEOUT_MS),
   }).then(answer);
 
+/**
+ * `address` without the slashes it ends with, read from the end: not by `/\/+$/`, which reads each run of slashes that
+ * doesn't end it again from each of its slashes, quadratic in its length.
+ */
+function withoutTrailingSlashes(address: string): string {
+  let end = address.length;
+  while (end > 0 && address.charAt(end - 1) === "/") end--;
+  return address.slice(0, end);
+}
+
 type MakeSender = (config: ProductAnalyticsSenderConfig, fetchFn: typeof fetch) => ProductAnalyticsSender | null;
 
 /**
@@ -62,7 +72,7 @@ const SENDERS: Record<AnalyticsProviderId, MakeSender | null> = {
   himetrica: (config, fetchFn) => {
     const { secretKey, url } = config;
     if (!secretKey || !url) return null;
-    const endpoint = `${url.replace(/\/+$/, "")}/api/v1/track`;
+    const endpoint = `${withoutTrailingSlashes(url)}/api/v1/track`;
     return {
       provider: "himetrica",
       send: (m) =>
