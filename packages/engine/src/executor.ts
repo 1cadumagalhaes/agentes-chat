@@ -155,13 +155,14 @@ import { REACT_TOOL } from "./chat-tools";
 import {
   type CliToolStep,
   type CliToolSummary,
+  cliPlanOf,
   cliProgress,
   cliToolShown,
   cliToolStep,
   cliToolSummary,
   verbOfTool,
 } from "./cli-tools";
-import { type CodeSessionContext, codeSessionContext, loseCodeWorktree } from "./code-sessions";
+import { type CodeSessionContext, codeSessionContext, loseCodeWorktree, recordCodeSessionPlan } from "./code-sessions";
 import { type CodeSuggestion, codeSuggestionApplies, SUGGEST_CODE_SESSION_TOOL } from "./code-suggestions";
 import {
   fullSignIns,
@@ -5911,6 +5912,15 @@ async function executeRunInner(
           ...(cli && ended ? { ended: true as const, ...(call.result?.isError ? { failed: true as const } : {}) } : {}),
         }).catch(() => {});
       };
+      /** Its CLI's plan, kept on the session as each `TodoWrite` lands (ADR 0215 §14), one write after the other. */
+      let planKept: Promise<unknown> = Promise.resolve();
+      const keepPlan = (call: OwnCall) => {
+        const items = cliLines ? cliPlanOf(call.name, call.input) : null;
+        if (!items) return;
+        planKept = planKept
+          .then(() => recordCodeSessionPlan({ db, pubsub: deps.pubsub }, run.orgId, run.channelId, items))
+          .catch(() => {});
+      };
       /** A call of its own in a code session on the run's trail (`cliTool`), timed from its start. */
       const cliStepNow = (call: OwnCall, startedAt: number | undefined, background = false) => {
         const ms = startedAt === undefined ? undefined : Date.now() - startedAt;
@@ -6062,6 +6072,7 @@ async function executeRunInner(
             onExecuted: (call) => {
               // Its line on the way (`say_now`) is talk, not work: a turn that fails after it did nothing to keep.
               if (!isSayNow(call.name)) executedNow.push(call);
+              keepPlan(call);
               const startedAt = stepTold.get(call.id);
               // Ours through the bridge are timed by their steps (`bridgeToolSpans`): never twice.
               if (startedAt !== undefined && !turnTools.some((t) => t.name === call.name))

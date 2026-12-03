@@ -21,7 +21,7 @@ describe("the tabs of a personal workspace", () => {
     expect(read("src/features/chats/ThreadsScreen.tsx")).toContain("<PushedLargeTitle");
     const me = read("src/features/me/MeScreen.tsx");
     expect(me).toContain('onPress={() => open("/conversations/threads")}');
-    expect(me).toContain("{...(unreadThreads > 0 ? { value: String(unreadThreads) } : {})}");
+    expect(me).toContain("{...(threadMarks.waiting > 0");
   });
 
   test("the bar's mark is the person's own photo, and its label names no workspace", () => {

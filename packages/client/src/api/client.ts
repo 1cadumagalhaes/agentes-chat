@@ -8,6 +8,7 @@ import type { LegacyPrefsPatch, LodiPrefs, LodiPrefsPatch } from "../lib/right-h
 import type { Seat } from "../lib/seat";
 import type { ServerRelease } from "../lib/server-release";
 import type { TeamWeekAct } from "../lib/team-week";
+import type { UnreadThreads } from "../lib/unread";
 import type { Wallpaper } from "../lib/wallpaper";
 import type { AudienceChoice } from "../lib/who-sees";
 import type { WikiAccess } from "../lib/wiki";
@@ -2354,8 +2355,8 @@ export interface ApiClient {
   reads?: {
     mute(orgId: string, channelId: string, muted: boolean): Promise<void>;
     markThreadRead(orgId: string, threadId: string): Promise<void>;
-    /** How many threads I follow have a reply I haven't read (at most 100). */
-    unreadThreads(orgId: string): Promise<number>;
+    /** How many threads I follow have a reply I haven't read, and how many wait on me (at most 100 each). */
+    unreadThreads(orgId: string): Promise<UnreadThreads>;
     /** "Marcar tudo como lido" on Threads: every thread that count counts, read now; how many it read. */
     markAllThreadsRead?(orgId: string): Promise<number>;
     /** The tasks whose conversation has a reply I haven't read, with the ones that mention me (ADR 0145). */

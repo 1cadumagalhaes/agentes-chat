@@ -2682,6 +2682,13 @@
       "when": 1796259262518,
       "tag": "0387_channels_reply_in_channel_by_default",
       "breakpoints": true
+    },
+    {
+      "idx": 385,
+      "version": "7",
+      "when": 1796259300000,
+      "tag": "0388_code_session_plan",
+      "breakpoints": true
     }
   ]
 }

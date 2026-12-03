@@ -90,6 +90,7 @@ import {
   executorOptions,
   MissionHead,
   MissionStatusChip,
+  PlanBoxes,
   useMissionPanel,
 } from "./MissionBits";
 import { BlockedCommands } from "./MissionCommandCard";
@@ -236,16 +237,7 @@ export function MissionPlanCard({ plan: meta }: { plan: MissionPlanMeta }) {
           <Skeleton width="45%" />
         </div>
       ) : items.length > 0 ? (
-        <ul className="mi-plan__list">
-          {items.slice(0, PLAN_SHOWN).map((i) => (
-            <li key={i.id}>
-              <span className={i.status === "done" ? "mi-box mi-box--on" : "mi-box"} aria-hidden="true">
-                {i.status === "done" && <Icon name="check" size={14} />}
-              </span>
-              {i.title}
-            </li>
-          ))}
-        </ul>
+        <PlanBoxes items={items.slice(0, PLAN_SHOWN)} />
       ) : waitPlan ? (
         <div className="mi-plan__drafting" role="status">
           <p>

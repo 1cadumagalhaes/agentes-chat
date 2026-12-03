@@ -162,3 +162,23 @@ conversation and have to hide whenever the keyboard opens. The phone app keeps i
 
 Code: web `NavDrawer.tsx` (`NavToggle`, `NavCount`), `hooks/useInboxWaiting.ts` (`useWaitingTotal`), `responsive.css`
 (`.nav-toggle`).
+
+## Addendum (2026-12-02): Threads counts what waits on the person
+
+The Threads tile read 99+ for anyone who follows many threads: every followed thread with an unread reply counted,
+whatever it held. It now counts only what waits on the person, as the inbox does.
+
+1. **Red for what waits.** The tile's red count, and the list row's, is the threads waiting on the person plus the
+   missions waiting for them. A thread waits on someone when an agent's open question is for them (as "Precisa de
+   você" reads it), an approval in it is one they may decide, or a reply in it mentions them and they haven't read it
+   there. Missions' threads are left out of the thread count: the missions' own count holds what waits there.
+2. **A dot for what is only unread.** A followed thread with an unread reply and nothing for the person is a dot on
+   the tile with no number (§3 of the 2026-11-29 addendum, for Threads only); the list row goes bold, as before.
+   "Marcar tudo como lido" clears the dot, never the red count.
+3. **The phone the same.** Você › Trabalho's Threads row shows the same red count, or the dot, from the same read
+   instead of counting the first page of the thread list.
+
+Code: engine `threads.ts` (`countWaitingThreads`); server `routes/app/threads.ts` (`GET …/unread-threads` answers
+`{ count, waiting }`; an older server's answer reads as none waiting); client `lib/unread.ts` (`UnreadThreads`,
+`unreadThreadsOf`); web `Sidebar.tsx` (`markOf`'s `dot`), `layout.css` (`.sidebar__tile-dot`); phone
+`features/shared/queries.ts` (`useThreadMarks`), `MeScreen.tsx`, `shared/parts.tsx` (`UnreadDot`).

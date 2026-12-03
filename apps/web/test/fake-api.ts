@@ -258,6 +258,8 @@ export interface FakeState {
   deviceAccounts?: DeviceAccount[];
   /** Threads I follow with an unread reply (`reads.unreadThreads`). */
   unreadThreads?: number;
+  /** Threads waiting on me (`reads.unreadThreads`'s `waiting`). */
+  waitingThreads?: number;
   /** Tasks whose conversation has a reply I haven't read (`reads.unreadTasks`). */
   unreadTasks?: UnreadTask[];
   /** Where I was, on any device (`recents.list`; default none). */
@@ -4383,7 +4385,7 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         if (c) c.muted = muted;
       },
       markThreadRead: async (orgId, threadId) => log("reads.markThreadRead", orgId, threadId),
-      unreadThreads: async () => state.unreadThreads ?? 0,
+      unreadThreads: async () => ({ count: state.unreadThreads ?? 0, waiting: state.waitingThreads ?? 0 }),
       markAllThreadsRead: async (orgId) => {
         log("reads.markAllThreadsRead", orgId);
         const n = state.unreadThreads ?? 0;
@@ -5145,6 +5147,7 @@ export function createFakeApi(state: FakeState = seedState(), options: { seed?: 
           local: !s.repo.includes("/"),
           pr: null,
           stat: { files: 0, added: 0, removed: 0, at: null },
+          plan: null,
           work: "preparing" as const,
           createdBy: state.me?.user.id ?? null,
           createdAt: now,

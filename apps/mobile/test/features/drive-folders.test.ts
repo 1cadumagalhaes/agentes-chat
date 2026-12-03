@@ -96,8 +96,8 @@ describe("the Drive is a tab (ADR 0035, addendum of 2026-11-29)", () => {
     expect(tabs).not.toContain("useUnreadThreads");
     expect(tabs).toContain('const counts: Record<string, number> = { "(chats)": bar.chats, activity: bar.waiting };');
     const me = read("src/features/me/MeScreen.tsx");
-    expect(me).toContain("const unreadThreads = useUnreadThreads();");
-    expect(me).toContain("{...(unreadThreads > 0 ? { value: String(unreadThreads) } : {})}");
+    expect(me).toContain("const threadMarks = useThreadMarks();");
+    expect(me).toContain("{...(threadMarks.waiting > 0");
   });
 
   test("the top level is the tab's root; a folder is pushed over the tabs, and /drive is only ever the tab", () => {

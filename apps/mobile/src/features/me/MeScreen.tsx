@@ -37,9 +37,9 @@ import { confirmAction, Uploading } from "../settings/parts";
 import { AgentFace } from "../shared/Face";
 import { useColors, useDirectory, useMeId, useOwnsAgent } from "../shared/hooks";
 import { agentLook } from "../shared/logic";
-import { FocusLive, goBack, MentionCount, PushedHeader } from "../shared/parts";
+import { FocusLive, goBack, MentionCount, PushedHeader, UnreadDot } from "../shared/parts";
 import { usePersonPhoto } from "../shared/photo";
-import { useTasksUnreadMarks, useUnreadThreads } from "../shared/queries";
+import { useTasksUnreadMarks, useThreadMarks } from "../shared/queries";
 import { RowWorkingLine } from "../shared/RowWorkingLine";
 import { PageSplitScreen, type SplitPages, useLitPage, useOpenPage } from "../shared/SplitPanes";
 import { useMyPerson, usePresenceOf } from "../status/hooks";
@@ -255,9 +255,8 @@ function MePage() {
   const withMe = openIssuesWithMe(issues.data, meId);
   // Mentions of me not read in a task's conversation: the red badge before the value, as on Conversas.
   const tasksUnread = useTasksUnreadMarks();
-  // Threads and missions with something new: on their row, the count the tab bar's Threads badge had until the Drive
-  // took that tab (ADR 0035, addendum of 2026-11-29).
-  const unreadThreads = useUnreadThreads();
+  // Threads and missions waiting on me: red on their row, as on the web's Threads entry; only unread replies, a dot.
+  const threadMarks = useThreadMarks();
   // The app's version and its build ("0.1.0 (104)"): what someone reporting a problem reads out.
   const build =
     Platform.OS === "ios" ? Constants.expoConfig?.ios?.buildNumber : Constants.expoConfig?.android?.versionCode;
@@ -356,7 +355,18 @@ function MePage() {
         key="threads"
         icon="reply"
         label={t("mobile.threads.title")}
-        {...(unreadThreads > 0 ? { value: String(unreadThreads) } : {})}
+        {...(threadMarks.waiting > 0
+          ? {
+              valueLeading: (
+                <MentionCount
+                  count={threadMarks.waiting}
+                  said={t("notifications.summaryWaiting", { count: threadMarks.waiting })}
+                />
+              ),
+            }
+          : threadMarks.unread > 0
+            ? { valueLeading: <UnreadDot said={t("shell.unreadThreads", { count: threadMarks.unread })} /> }
+            : {})}
         chevron
         onPress={() => open("/conversations/threads")}
       />

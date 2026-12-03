@@ -8,7 +8,7 @@ import type {
 import { engineOfExecutor } from "@agenteschat/client/lib/brain";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import { executorOnText, type PlanCell, tickFor } from "@agenteschat/client/lib/missions";
-import { Chip, type IconName, PlanStrip, ProviderLogo, Select, useNow as useClock } from "@agenteschat/ui";
+import { Chip, Icon, type IconName, PlanStrip, ProviderLogo, Select, useNow as useClock } from "@agenteschat/ui";
 import type { TFunction } from "i18next";
 import { createContext, type ReactNode, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -150,6 +150,23 @@ export function MissionStrip({
     return title ? t("missions.strip.cell", { title, status }) : status;
   });
   return <PlanStrip cells={cells} color={colorOf(dir.agentById.get(agentId))} label={label} titles={hints} />;
+}
+
+/** A plan's items as boxes, a done one ticked: the mission's plan card and a code session's pinned plan. */
+export function PlanBoxes({ items }: { items: { title: string; status: string }[] }) {
+  return (
+    <ul className="mi-plan__list">
+      {items.map((i, n) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: a plan's items in its order; titles may repeat
+        <li key={n}>
+          <span className={i.status === "done" ? "mi-box mi-box--on" : "mi-box"} aria-hidden="true">
+            {i.status === "done" && <Icon name="check" size={14} />}
+          </span>
+          {i.title}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export type MissionStatusKey =

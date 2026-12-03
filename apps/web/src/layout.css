@@ -17100,6 +17100,17 @@ html:not([data-pointer]) .sidebar__tile:focus-visible {
   background: var(--ink);
   color: var(--side);
 }
+/* Only unread, nothing for me (Threads): a dot on the count's corner, no number. */
+.sidebar__tile > .sidebar__tile-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--side);
+}
 /* The tools keep their order by dragging and Alt+Shift+↑/↓ (ToolList): no grip on a tile, the tile is what moves. */
 .sidebar__col .sidebar__tool-grip {
   display: none;

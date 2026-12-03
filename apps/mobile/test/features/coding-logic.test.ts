@@ -34,6 +34,7 @@ const session = (over: Partial<CodeSession> = {}): CodeSession => ({
   local: false,
   pr: null,
   stat: { files: 3, added: 52, removed: 10, at: "2026-11-20T10:00:00Z" },
+  plan: null,
   work: "idle",
   createdBy: "u1",
   createdAt: "2026-11-20T09:00:00Z",

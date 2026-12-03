@@ -1,4 +1,4 @@
-import { isMediaKind, MESSAGES_PAGE, useAiStatus, useApi } from "@agenteschat/client";
+import { isMediaKind, MESSAGES_PAGE, useAiStatus, useApi, useCodeSession } from "@agenteschat/client";
 import { workIsOver } from "@agenteschat/client/lib/long-work";
 import { pinsIn } from "@agenteschat/client/lib/pins";
 import { CodeConversation } from "@agenteschat/client/lib/work-context";
@@ -28,6 +28,7 @@ import { createComposerFloat } from "@/ui/Composer";
 import { usePane } from "@/ui/pane";
 import { AgentSetupIntro } from "../agents/setup/SetupCard";
 import { OpenHandoffProvider } from "../browser/open";
+import { CodePlanCard } from "../coding/PlanCard";
 import { MissionCardView } from "../missions/cards";
 import { isOpenMission } from "../missions/logic";
 import { RightHandIntro } from "../right-hand/Intro";
@@ -460,6 +461,9 @@ function Chat({
   // Where the person reads, for this conversation opened on the other display (ADR 0212); in a pane, kept as it leaves.
   useReadingPlace(placeKey(channelId, threadId), () => placeMessage(placeNow(), rowsRef.current), pane !== null);
   const pinned = mission && isOpenMission(mission) ? mission : null;
+  // A code session's plan stands where an open mission's card does (ADR 0215 §14).
+  const codeSession = useCodeSession(orgId, codeId).data;
+  const codePlan = codeSession?.plan?.items.length ? codeSession : null;
   const hasPins = useMemo(() => pinsIn(pinsData ?? [], threadId).length > 0, [pinsData, threadId]);
 
   const { receiptId, receipt, markAt, receipts } = useRowReceipts({
@@ -661,7 +665,7 @@ function Chat({
   );
   // The conversation starts below the clear bar by our own padding, on both platforms (the pinned card, when there
   // is one, already holds that room). iOS's automatic inset made keyboard moves land short at the end.
-  const hasPin = pinned !== null;
+  const hasPin = pinned !== null || codePlan !== null;
   band.current = { top: hasPin ? 0 : headerHeight, lift };
   // The conversation's first message is loaded (a thread loads whole): what sits above it can show.
   const atStart = isThread || olderDone || (top.data?.length ?? 0) < MESSAGES_PAGE;
@@ -761,6 +765,10 @@ function Chat({
               {pinned ? (
                 <View style={styles.pin}>
                   <MissionCardView mission={pinned} pinned />
+                </View>
+              ) : codePlan ? (
+                <View style={styles.pin}>
+                  <CodePlanCard session={codePlan} />
                 </View>
               ) : null}
             </View>

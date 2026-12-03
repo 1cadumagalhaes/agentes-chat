@@ -111,7 +111,7 @@ export function ThreadsPage({ initialTab, initialChannel }: { initialTab?: Threa
   const threads = useMemo(() => list.data?.pages.flatMap((p) => p.threads) ?? [], [list.data]);
   const controls = useThreadControls();
   const toast = useToast();
-  const unread = useUnreadThreads(org.id).data ?? 0;
+  const unread = useUnreadThreads(org.id).data?.count ?? 0;
   const markAllRead = useMarkAllThreadsRead(org.id);
   const selected = threads.filter((x) => picked.has(x.id));
   const filtered = Boolean(channel.length || agent.length || needsYou || mine || query);
