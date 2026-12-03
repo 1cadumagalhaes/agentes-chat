@@ -48,7 +48,11 @@ import { useTheme } from "@/ui/theme";
 
 /** The stand-in channel (its name in the bar) and the stand-in DM with the agent. */
 const CHANNEL = "preview-dock";
-/** How long each step stays in view: the pictures' script waits 1.5 s after a step, then takes one. */
+/**
+ * How long each step stays in view: the pictures' script waits 1.5 s after a step, then takes one. `?ms=` holds each
+ * longer where pictures come slowly (the iOS 26 runner's Simulator); the link straight to the page takes it
+ * (`preview/kit/dock?v=sky&ms=14000`).
+ */
 const STEP_MS = 6000;
 /** The conversation's own room under its last row and its dock's numbers (`ChatScreen`'s). */
 const END_AIR = 22;
@@ -125,7 +129,7 @@ type Step = "end" | "under" | "text" | "reply" | "mention" | "working" | "noai" 
  * no AI) and, in the DM, the line that stands in the field's place for an agent that doesn't answer the reader.
  */
 export default function PreviewKitDock() {
-  const { v } = useLocalSearchParams<{ v?: string }>();
+  const { v, ms } = useLocalSearchParams<{ v?: string; ms?: string }>();
   const orgId = useOrgId();
   const [cache] = useState(() => previewCache(orgId));
   const [api] = useState(silentApi);
@@ -136,7 +140,7 @@ export default function PreviewKitDock() {
         <WorkspaceRowData>
           <ConversationRowData channelId={CHANNEL}>
             <SheetHostProvider>
-              <Dock dm={v === "dm"} />
+              <Dock dm={v === "dm"} step={Number(ms) > 0 ? Number(ms) : STEP_MS} />
             </SheetHostProvider>
           </ConversationRowData>
         </WorkspaceRowData>
@@ -145,7 +149,7 @@ export default function PreviewKitDock() {
   );
 }
 
-function Dock({ dm }: { dm: boolean }) {
+function Dock({ dm, step: stepMs }: { dm: boolean; step: number }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const orgId = useOrgId();
@@ -178,22 +182,22 @@ function Dock({ dm }: { dm: boolean }) {
   const under = () => list.current?.scrollTo({ y: Math.max(0, endY() - UNDER), animated: false });
   const tag = dm ? "dm" : "sky";
   useTour([
-    { name: `dock-${tag}-end`, ms: STEP_MS, run: () => list.current?.scrollToEnd({ animated: false }) },
+    { name: `dock-${tag}-end`, ms: stepMs, run: () => list.current?.scrollToEnd({ animated: false }) },
     {
       name: `dock-${tag}-under`,
-      ms: STEP_MS,
+      ms: stepMs,
       run: () => {
         under();
         go("under");
       },
     },
-    { name: `dock-${tag}-text`, ms: STEP_MS, run: () => go("text", "Pode mandar a lista para o time de vendas hoje?") },
-    { name: `dock-${tag}-reply`, ms: STEP_MS, run: () => go("reply") },
-    { name: `dock-${tag}-mention`, ms: STEP_MS, run: () => go("mention", "Combinado, @a") },
-    { name: `dock-${tag}-working`, ms: STEP_MS, run: () => go("working") },
-    { name: `dock-${tag}-noai`, ms: STEP_MS, run: () => go("noai") },
+    { name: `dock-${tag}-text`, ms: stepMs, run: () => go("text", "Pode mandar a lista para o time de vendas hoje?") },
+    { name: `dock-${tag}-reply`, ms: stepMs, run: () => go("reply") },
+    { name: `dock-${tag}-mention`, ms: stepMs, run: () => go("mention", "Combinado, @a") },
+    { name: `dock-${tag}-working`, ms: stepMs, run: () => go("working") },
+    { name: `dock-${tag}-noai`, ms: stepMs, run: () => go("noai") },
     // An agent that doesn't answer the reader: the box holds no field.
-    ...(dm ? [{ name: "dock-dm-locked", ms: STEP_MS, run: () => go("locked") }] : []),
+    ...(dm ? [{ name: "dock-dm-locked", ms: stepMs, run: () => go("locked") }] : []),
     { name: "done", ms: 0 },
   ]);
   const onBox = (e: LayoutChangeEvent) => {
