@@ -5080,6 +5080,9 @@
   "contextMenu.saveToWiki": {
     "value": "Save to wiki"
   },
+  "contextMenu.quote": {
+    "value": "Quote"
+  },
   "contextMenu.pin": {
     "value": "Pin message"
   },
@@ -7620,6 +7623,12 @@
   },
   "channel.replyingTo": {
     "value": "Replying to {{name}}"
+  },
+  "channel.quoteFull": {
+    "value": "This message already has {{max}} quotes. Send it and continue in the next one."
+  },
+  "channel.selectText": {
+    "value": "Select text"
   },
   "channel.cancelReply": {
     "value": "Cancel reply"

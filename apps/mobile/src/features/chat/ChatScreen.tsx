@@ -353,6 +353,8 @@ function Chat({
     pending,
     plusFromField,
     quote,
+    quoteInsert,
+    quoteText,
     replyAt,
     sendFromField,
     talkable,
@@ -400,6 +402,7 @@ function Chat({
     onMission,
     onQuote,
     onRemind,
+    onSelectText,
     openBrowserLine,
     openMembers,
     openOptions,
@@ -429,6 +432,7 @@ function Chat({
     personDm,
     leavePlace,
     onReply,
+    onQuoteText: quoteText,
     openNewMission,
     openRemind,
     follow,
@@ -509,8 +513,19 @@ function Chat({
   // What every message row is handed alike (`ChatMessage`), each keeping its identity across the screen's redraws.
   const onOfferDone = useCallback(() => setOfferAt(OFFER_DONE), []);
   const hands = useMemo<RowHands>(
-    () => ({ onReply, onMission, onRemind, onLongPress, onRetry, onDiscard, onQuote, onResend, onOfferDone }),
-    [onReply, onMission, onRemind, onLongPress, onRetry, onDiscard, onQuote, onResend, onOfferDone],
+    () => ({
+      onReply,
+      onSelectText,
+      onMission,
+      onRemind,
+      onLongPress,
+      onRetry,
+      onDiscard,
+      onQuote,
+      onResend,
+      onOfferDone,
+    }),
+    [onReply, onSelectText, onMission, onRemind, onLongPress, onRetry, onDiscard, onQuote, onResend, onOfferDone],
   );
 
   // Pushes about this conversation stay quiet while it is on screen (no banner, no buzz), and so does the island.
@@ -993,6 +1008,7 @@ function Chat({
                 channelId={channelId}
                 prefill={prefill}
                 captionBack={captionBack}
+                quoteInsert={quoteInsert}
                 replyAt={replyAt}
                 composerBanner={composerBanner}
                 composerAttachments={composerAttachments}

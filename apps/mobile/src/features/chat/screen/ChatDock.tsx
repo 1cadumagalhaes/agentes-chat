@@ -96,6 +96,7 @@ export function ChatDock({
   channelId,
   prefill,
   captionBack,
+  quoteInsert,
   replyAt,
   composerBanner,
   composerAttachments,
@@ -149,6 +150,7 @@ export function ChatDock({
     | "plusFromField"
     | "composerMedia"
     | "captionBack"
+    | "quoteInsert"
     | "replyAt"
     | "composerBanner"
     | "composerAttachments"
@@ -311,6 +313,7 @@ export function ChatDock({
               mentionAt={refQuery}
               insertMention={insertRef}
               prefill={prefill ?? captionBack}
+              insert={quoteInsert}
               focusAt={replyAt}
               banner={composerBanner}
               attachments={composerAttachments}

@@ -67,6 +67,7 @@ import {
 import { type CacheEdit, edit, editAll, editWhere, optimistic, patchIn, without } from "../lib/optimistic";
 import { workspaceUsesApi } from "../lib/plan-usage";
 import { learnPlanModels } from "../lib/plans";
+import { postedQuotes } from "../lib/quotes";
 import { setMyReaction } from "../lib/reactions";
 import { recentConversations } from "../lib/recent";
 import { replyOf } from "../lib/reply";
@@ -2916,6 +2917,8 @@ function postBody({ body, clientId, threadId, meta, steer }: PostInput) {
   const media = messageMediaOf(meta);
   // The quote bar of a live file's conversation (ADR 0199): the server adds the file's kind and title.
   const about = liveRefOf(meta);
+  // "Citar" (several passages): each with its source's id; the server checks them and writes `meta.quotes`.
+  const quotes = postedQuotes(meta);
   return {
     body,
     clientId,
@@ -2925,6 +2928,7 @@ function postBody({ body, clientId, threadId, meta, steer }: PostInput) {
     ...(threadId && meta?.[OPEN_THREAD] === true ? { openThread: true } : {}),
     ...(steer ? { steer } : {}),
     ...(media ? { media: postedMedia(media) } : {}),
+    ...(quotes.length > 0 ? { quotes } : {}),
     ...(about
       ? { liveRef: { artifactId: about.artifactId, ...(about.selection ? { selection: about.selection } : {}) } }
       : {}),

@@ -15,6 +15,7 @@ import {
   listMessages,
   listWorkingRuns,
   MAX_MESSAGE_LENGTH,
+  MAX_MESSAGE_QUOTES,
   MEDIA_REFUSALS,
   type MessageView,
   messageCard,
@@ -22,6 +23,7 @@ import {
   openConsultationsIn,
   pendingReturns,
   postPersonMessage,
+  QUOTE_TEXT_CHARS,
   requireChannelAccess,
   STICKER_MOODS,
   ValidationError,
@@ -719,6 +721,19 @@ export function chatRoutes(deps: AppDeps) {
               .openapi({
                 description:
                   "In a live file's conversation (ADR 0199): what you had selected in the file. Stored as `meta.liveRef` ({ artifactId, kind, title, selection? }) and shown as the message's `liveRef`. Only that conversation's own file (400 `message.live_ref`).",
+              }),
+            quotes: z
+              .array(
+                z.object({
+                  text: z.string().max(QUOTE_TEXT_CHARS * 2),
+                  messageId: z.uuid().optional(),
+                  artifactId: z.uuid().optional(),
+                }),
+              )
+              .max(MAX_MESSAGE_QUOTES)
+              .optional()
+              .openapi({
+                description: `"Citar": the passages quoted in \`body\` as Markdown quote lines, in order, each with its source: \`messageId\` (a message of this channel and, from a thread, of that thread, as \`replyTo\`) or \`artifactId\` (this conversation's own file, ADR 0199). Stored as \`meta.quotes\` ({ text, source: { kind: "message", messageId, threadId, author, authorName } | { kind: "file", artifactId, title } }), up to ${MAX_MESSAGE_QUOTES}, ${QUOTE_TEXT_CHARS} characters each; a passage its message doesn't hold, or a source that can't be quoted here, is left out (its words stay in \`body\`). A message quoting only one agent's words is for that agent, as a quote reply is.`,
               }),
             clientId: z
               .string()

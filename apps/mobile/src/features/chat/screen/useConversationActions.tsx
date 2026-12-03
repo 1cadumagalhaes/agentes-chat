@@ -27,6 +27,7 @@ import { pinTarget } from "../logic";
 import { channelMembersHrefs } from "../members";
 import { PinsSheet } from "../PinsSheet";
 import { ReturnsSheet } from "../Returns";
+import { SelectTextSheet } from "../SelectTextSheet";
 import { ChannelOptions, MessageActions, ThreadOptions } from "../sheets";
 import { NATIVE_MENU } from "./constants";
 import { useLatest } from "./hooks";
@@ -61,6 +62,7 @@ export function useConversationActions({
   personDm,
   leavePlace,
   onReply,
+  onQuoteText,
   openNewMission,
   openRemind,
   follow,
@@ -87,6 +89,8 @@ export function useConversationActions({
   personDm: string | null;
   leavePlace: () => void;
   onReply: (m: Message) => void;
+  /** "Citar" on a passage of a message's words: into the field as a quote (`useChatSend`'s `quoteText`). */
+  onQuoteText: (text: string, messageId: string) => void;
   openNewMission: (goal?: string, homeThreadId?: string | null) => void;
   openRemind: (input?: { text?: string; message?: Message }) => void;
   follow: Pick<FollowEnd, "aimAt" | "letGo" | "listRef" | "shownRows" | "toEnd">;
@@ -138,6 +142,18 @@ export function useConversationActions({
   // (Android) list the same actions. What it calls keeps its identity, reading the screen as it is when called.
   const onMission = useLatest((goal: string, rootId: string) => openNewMission(goal, rootId));
   const onRemind = useLatest((message: Message) => openRemind({ message }));
+  // "Selecionar texto": the words in a sheet to select from, then "Citar" puts the passage in the field.
+  const onSelectText = useLatest((m: Message) =>
+    sheet.open(
+      <SelectTextSheet
+        message={m}
+        onQuote={(text) => {
+          sheet.close();
+          onQuoteText(text, m.id);
+        }}
+      />,
+    ),
+  );
   // The app's own sheet only where the platform has no menu of its own: on iOS a hold is the system's.
   const openActions = useLatest((m: Message) =>
     sheet.open(
@@ -149,6 +165,7 @@ export function useConversationActions({
         onMission={onMission}
         onRemind={onRemind}
         onReply={canReply ? onReply : undefined}
+        onSelectText={canReply ? onSelectText : undefined}
       />,
     ),
   );
@@ -395,6 +412,7 @@ export function useConversationActions({
     onMission,
     onQuote,
     onRemind,
+    onSelectText,
     openBrowserLine,
     openMembers,
     openOptions,

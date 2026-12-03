@@ -1200,6 +1200,8 @@ export interface ApiClient {
          * another file or another conversation.
          */
         liveRef?: LiveRefInput;
+        /** "Citar": the passages quoted in `body`, in order, each with its message or file. Stored as `meta.quotes`. */
+        quotes?: { text: string; messageId?: string; artifactId?: string }[];
       },
     ): Promise<Message>;
     reactions(orgId: string, messageId: string): Promise<ReactionCount[]>;

@@ -64,7 +64,9 @@ describe("the conversation's rows", () => {
     const chat = chatScreenSource();
     // Each message row is one memoized piece, handed what is its own and callbacks that keep their identity.
     expect(chat).toContain("const ChatMessage = memo(function ChatMessage({");
-    expect(chat).toMatch(/const hands = useMemo<RowHands>\(\s*\(\) => \(\{ onReply, onMission, onRemind, onLongPress,/);
+    expect(chat).toMatch(
+      /const hands = useMemo<RowHands>\(\s*\(\) => \(\{\s*onReply,\s*onSelectText,\s*onMission,\s*onRemind,\s*onLongPress,/,
+    );
     expect(chat).toContain("lit={item.message.id === flashId}");
     expect(chat).toContain("markReceipt={item.message.id === markAt ? receipt : undefined}");
     expect(chat).toContain("lineReceipt={item.message.id === receiptId ? receipt : undefined}");

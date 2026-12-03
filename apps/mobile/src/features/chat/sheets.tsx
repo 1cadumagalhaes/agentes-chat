@@ -74,6 +74,8 @@ export interface MessageActionsContext {
   onRemind: (m: Message) => void;
   /** "Responder": the next message answers this one, in the conversation (a quote). Absent where nothing can be written. */
   onReply?: ((m: Message) => void) | undefined;
+  /** "Selecionar texto": its words open to pick a passage and quote it ("Citar"). Absent where nothing can be written. */
+  onSelectText?: ((m: Message) => void) | undefined;
 }
 
 /** One action of a message's menu: the sheet's row, with the system's symbol for the native menu. */
@@ -121,7 +123,7 @@ export function useMessageActions(context: MessageActionsContext, close: () => v
  * row (`MessageMenuFor`). A reaction reads the message's reactions as they are when it is picked.
  */
 export function messageActionsOf(context: MessageActionsContext, close: () => void, hands: MessageActionHands) {
-  const { message: m, canMission, inThread, thread, onMission, onRemind, onReply } = context;
+  const { message: m, canMission, inThread, thread, onMission, onRemind, onReply, onSelectText } = context;
   const { t, orgId, meId, dir, toast, qc, toggle, pin, resolve } = hands;
   const pinned = Boolean(m.pinned);
   const togglePin = () => {
@@ -215,6 +217,18 @@ export function messageActionsOf(context: MessageActionsContext, close: () => vo
               close();
               void copyText(m.body).then((ok) => copied(ok, t("mobile.chat.copied")));
             },
+          },
+        ]
+      : []),
+    ...(text && onSelectText && !m.local
+      ? [
+          {
+            key: "select",
+            icon: "quote" as const,
+            symbol: "text.quote" as const,
+            label: t("channel.selectText"),
+            // Its sheet takes this one's place (no close in between).
+            onPress: () => onSelectText(m),
           },
         ]
       : []),
