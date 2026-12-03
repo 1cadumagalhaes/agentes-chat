@@ -1005,7 +1005,13 @@
         "connectNow": "Şimdi bağla"
       },
       "account": "Hesabın",
-      "switchNote": "Daha sonra hiçbir şey kaybetmeden değiştirebilirsiniz."
+      "switchNote": "Daha sonra hiçbir şey kaybetmeden değiştirebilirsiniz.",
+      "usage": {
+        "on": "Uygulamayı geliştirmek için onu nasıl kullandığınızı e-⁠posta adresinizle birlikte kaydediyoruz. Yazdıklarınızı asla kaydetmeyiz.",
+        "off": "Kullanım verileri kapalı.",
+        "turnOff": "Kapat",
+        "turnOn": "Aç"
+      }
     },
     "back": "Geri",
     "leaveLater": "{{name}} sayfasına dön, sonra bitir",
@@ -18919,6 +18925,8 @@
       "activity": "Ajanların yaptıklarını her yanıtın altında göster",
       "activityHelp": "Kullandıkları araçlar ve ne kadar sürdüğü. Çalışırken ne yaptıklarını yine görürsünüz.",
       "activityFailed": "Kaydedilemedi. Yeniden deneyin.",
+      "usage": "Kullanım verilerini gönder",
+      "usageHelp": "Uygulamayı geliştirmeye yardımcı olur: nasıl kullandığınızı e-⁠posta adresinizle birlikte gönderir, yazdıklarınızı asla göndermez. Tüm cihazlarınızda geçerlidir.",
       "chat": {
         "title": "Sohbetler",
         "density": "Sohbet yoğunluğu",
