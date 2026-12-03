@@ -149,12 +149,21 @@ describe("the wiring", () => {
 
   test("the preview pictures it under the toolbar: Chats held past its end, the whole team up", () => {
     const tabs = app("app/preview/(dock)/(tabs)/_layout.tsx");
-    expect(tabs).toContain(
-      '{ name: "peek-end", ms: 9000, run: () => stage.scroll?.current?.scrollToEnd({ animated: false }) },',
+    const walk = tabs.slice(tabs.indexOf("  peek: ["), tabs.indexOf("  ],", tabs.indexOf("  peek: [")));
+    expect([...walk.matchAll(/name: "([^"]+)"/g)].map((m) => m[1])).toEqual([
+      "peek-rest",
+      "peek-end",
+      "peek-pulled",
+      "peek-held",
+      "done",
+    ]);
+    expect(walk).toContain(
+      '{ name: "peek-end", ms: PEEK_STEP_MS, run: () => stage.scroll?.current?.scrollToEnd({ animated: false }) },',
     );
-    expect(tabs).toContain('{ name: "peek-pulled", ms: 9000, run: () => stage.pullPastEnd?.(TEAM_UP) },');
-    // Past the line where the outermost face is up.
+    expect(walk).toContain('{ name: "peek-pulled", ms: PEEK_STEP_MS, run: () => stage.pullPastEnd?.(TEAM_UP) },');
+    // Past the line where the outermost face is up, each step long enough for the slower runner's pictures.
     expect(tabs).toContain("const TEAM_UP = PEEK_AT + 24;");
+    expect(tabs).toContain("const PEEK_STEP_MS = 20000;");
     const screens = src("features/preview/PreviewScreens.tsx");
     expect(screens).toContain("<TeamPeek scroll={scroll} agents={TEAM} />");
     expect(screens).toContain("stage.hold?.(true);");
