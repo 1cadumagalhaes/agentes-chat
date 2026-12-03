@@ -385,9 +385,15 @@
     },
     "talk_to_agents": {
       "title": "에이전트와 대화",
-      "desc": "이름으로 부르고 다이렉트 메시지를 보내요.",
+      "desc": "채널에서 이름으로 불러요.",
       "short": "대화",
       "say": "에이전트와 대화"
+    },
+    "dm_agents": {
+      "title": "DM으로 에이전트와 대화",
+      "desc": "에이전트와 다이렉트 대화를 열어요. 이게 없으면 채널에서 에이전트를 불러요. Lodi는 이 규칙에 해당하지 않아요.",
+      "short": "DM 대화",
+      "say": "DM으로 에이전트와 대화"
     },
     "view_all_agents": {
       "title": "모든 에이전트 보기",
@@ -1989,6 +1995,7 @@
     "openComputer": "컴퓨터 열기",
     "linkCopied": "링크를 복사했어요.",
     "saveToWiki": "Wiki에 저장",
+    "quote": "인용",
     "pin": "메시지 고정",
     "unpin": "메시지 고정 해제",
     "pinned": "메시지를 고정했어요.",
@@ -2420,6 +2427,7 @@
     "profileSaved": "프로필을 저장했어요.",
     "nav": "워크스페이스 탐색",
     "openNav": "메뉴 열기",
+    "navWaiting_other": "메뉴에서 나를 기다리는 항목 {{count}}개",
     "closeNav": "메뉴 닫기",
     "collapseNav": "사이드바 접기",
     "expandNav": "사이드바 펼치기",
@@ -2955,6 +2963,8 @@
     "quoteGone": "원본 메시지가 삭제되었습니다",
     "quoteNoWords": "텍스트 없는 메시지",
     "replyingTo": "{{name}}님에게 답장 중",
+    "quoteFull": "이 메시지에는 이미 인용이 {{max}}개 있습니다. 보낸 뒤 다음 메시지에서 이어서 작성하세요.",
+    "selectText": "텍스트 선택",
     "cancelReply": "답장 취소",
     "jumpMissing": "이 메시지를 볼 수 없어요. 삭제되었거나 볼 수 있는 권한이 없어요.",
     "emoji": "이모지",
@@ -11362,10 +11372,12 @@
       "some": "{{name}}은(는) 일부 사람에게만 답해요.",
       "nobody": "{{name}}은(는) 지금 아무에게도 답하지 않아요.",
       "noTalk": "내 역할에 “에이전트와 대화”가 없어요. 관리자가 역할 중 하나에 추가할 수 있어요.",
+      "noDm": "내 역할에 에이전트와의 다이렉트 대화가 없어요. 팀이 함께 보는 채널에서 {{name}}을(를) 불러 주세요.",
       "planOwnerOnly": "{{name}}은(는) 소유자에게만 답하는 플랜으로 생각해요. {{name}}을(를) 관리하는 사람이 {{name}} 페이지에서 “다른 사람에게도 답해요”를 켤 수 있어요."
     },
     "worksFor": "{{name}}은(는) {{owner}}님만을 위해 일해요. 답하려면 {{owner}}님과 대화하세요.",
-    "messageOwner": "{{owner}}님과 대화 열기"
+    "messageOwner": "{{owner}}님과 대화 열기",
+    "goToChannel": "#{{channel}}(으)로 이동"
   },
   "editors": {
     "section": "편집할 수 있는 사람",
@@ -13533,6 +13545,7 @@
       "title": "이 서버의 GitHub 앱",
       "lead": "이 앱이 있으면 에이전트가 GitHub에서 누군가의 계정이 아니라 앱으로 표시돼요.",
       "without": "GitHub가 모든 항목을 채운 앱을 내 계정에 만들고 여기로 돌아와요. 조직 소유로 두려면 나중에 GitHub에서 이전하세요.",
+      "permissions": "앱은 저장소에 대한 넓은 권한을 요청하지만, 호출마다 받는 토큰에는 그 도구에 필요한 권한만 들어갑니다.",
       "create": "GitHub에서 앱 만들기",
       "state": {
         "off": "꺼짐",

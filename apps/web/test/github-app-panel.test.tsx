@@ -265,6 +265,9 @@ describe("Conectores › App do GitHub deste servidor (its owner, off agentes.ch
     expect(page.textContent).toContain(
       "O GitHub cria o app na sua conta com tudo preenchido e volta para cá. Para ele ficar numa organização, transfira depois no GitHub.",
     );
+    expect(page.textContent).toContain(
+      "O app pede permissões amplas nos repositórios, mas cada chamada recebe um token só com o que a ferramenta precisa.",
+    );
     await backToList();
     await click(within(connectionLine(NAME)).getByRole("button", { name: "Criar o app no GitHub" }));
     await settle(4);
@@ -281,6 +284,47 @@ describe("Conectores › App do GitHub deste servidor (its owner, off agentes.ch
       await click(within(connectionLine(NAME)).getByRole("button", { name: "Criar o app no GitHub" }));
       await settle(4);
       expect(state.calls.find((c) => c.method === "githubApp.startManifest")?.args).toEqual([CONNECTORS, true]);
+    } finally {
+      delete w.__agentesDesktop;
+    }
+  });
+
+  test("in a desktop app that takes returns, creating and installing come back to its window, which says how it went", async () => {
+    const w = window as { __agentesDesktop?: unknown };
+    w.__agentesDesktop = { version: "0.6.0", connectorReturn: true };
+    try {
+      setNavigateAway(() => {});
+      const made = await go(seedState({ githubApp: { installable: false, installations: [], setup: NO_APP } }));
+      await click(within(connectionLine(NAME)).getByRole("button", { name: "Criar o app no GitHub" }));
+      await settle(4);
+      expect(made.state.calls.find((c) => c.method === "githubApp.startManifest")?.args).toEqual([
+        `desktop:${CONNECTORS}`,
+        true,
+      ]);
+      cleanup();
+      const { state } = await go(seedState({ githubApp: { installable: true, installations: [] } }));
+      await click(within(panel()).getByRole("button", { name: "Instalar o app agentes.chat" }));
+      await settle(4);
+      expect(state.calls.find((c) => c.method === "githubApp.install")?.args).toEqual([
+        ORG_ID,
+        `desktop:${CONNECTORS}`,
+      ]);
+      cleanup();
+
+      // Back in the window: Conectores, the toast, and the app's state read again.
+      const back = createFakeApi(seedState({ githubApp: { installable: true, installations: [ACME] } }));
+      await renderApp(`/desktop/connector?org=${ORG_ID}&state=github_app&code=installed`, { api: back });
+      await settle(8);
+      expect(window.location.pathname).toBe(CONNECTORS);
+      expect(toasts()).toContain("App agentes.chat instalado.");
+      expect(within(panel()).getByText("acme")).toBeTruthy();
+      cleanup();
+      await renderApp(`/desktop/connector?org=${ORG_ID}&state=github_app&error=not_visible`, {
+        api: createFakeApi(seedState({ githubApp: { installable: true, installations: [] } })),
+      });
+      await settle(8);
+      expect(window.location.pathname).toBe(CONNECTORS);
+      expect(toasts().join(" ")).toContain("Sua conta do GitHub não vê essa instalação.");
     } finally {
       delete w.__agentesDesktop;
     }

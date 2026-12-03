@@ -185,6 +185,7 @@ export {
   type CodeGitStep,
   type CodeSession,
   type CodeSessionOrigin,
+  type CodeSessionPlan,
   type CodeSessionRoot,
   type CodeSessionWork,
   type CodeStartOptions,

@@ -53,14 +53,20 @@ import { useColors, useOrgId } from "./hooks";
  */
 
 /** Mentions of me not read yet: the tab bar's red badge, as a channel's on the web. Nothing at zero. */
-export function MentionCount({ count }: { count: number }) {
+export function MentionCount({ count, said }: { count: number; said?: string }) {
   const { t } = useTranslation();
   if (count <= 0) return null;
   return (
-    <View accessible accessibilityLabel={t("shell.unreadMentions", { count })}>
+    <View accessible accessibilityLabel={said ?? t("shell.unreadMentions", { count })}>
       <Count value={count} max={99} inverted fill={TAB_BADGE.background} color={TAB_BADGE.text} />
     </View>
   );
+}
+
+/** Something unread and nothing for you (the web's dot on a column tile): a small dot in the ink, said as `said`. */
+export function UnreadDot({ said }: { said: string }) {
+  const c = useColors();
+  return <View accessible accessibilityLabel={said} style={[styles.unreadDot, { backgroundColor: c.ink }]} />;
 }
 
 /**
@@ -805,6 +811,7 @@ export function BottomBar({
 }
 
 const styles = StyleSheet.create({
+  unreadDot: { width: 8, height: 8, borderRadius: 4 },
   bar: { paddingTop: BAR_ROOM, borderTopWidth: IOS ? StyleSheet.hairlineWidth : 0 },
   tile: { alignItems: "center", justifyContent: "center" },
   channelTile: { alignItems: "center", justifyContent: "center", borderCurve: "continuous" },

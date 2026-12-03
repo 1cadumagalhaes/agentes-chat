@@ -166,6 +166,7 @@ import { isTalkerReply, noticeOf, routineReportText, talkerWaited } from "@agent
 import { brainUnavailableOf, isOfflineNotice } from "@agenteschat/client/lib/outages";
 import { can, leavesChannel, makesAgents, managesChannel, setsAutoReply } from "@agenteschat/client/lib/permissions";
 import { modelStandInText } from "@agenteschat/client/lib/plan-usage";
+import { draftQuotes, forgetQuotes, insertQuote, MAX_QUOTES, rememberQuote } from "@agenteschat/client/lib/quotes";
 import { reachHandoffs } from "@agenteschat/client/lib/reach";
 import { localMeta, replyOf } from "@agenteschat/client/lib/reply";
 import { isRightHand } from "@agenteschat/client/lib/right-hand";
@@ -174,7 +175,7 @@ import { picksForMe, replyAloneKey } from "@agenteschat/client/lib/routing";
 import { ConversationSeat } from "@agenteschat/client/lib/seat-context";
 import { seenMessageId } from "@agenteschat/client/lib/seen";
 import { hiddenCount, tasksOf, todayStart } from "@agenteschat/client/lib/task-manager";
-import { hiddenByThreads, rangeCandidates, threadStartOf } from "@agenteschat/client/lib/threads";
+import { closedByItself, hiddenByThreads, rangeCandidates, threadStartOf } from "@agenteschat/client/lib/threads";
 import { buildTimeline, lastPostedId, mergeTimeline, type TimelineItem } from "@agenteschat/client/lib/timeline";
 import { type TrailLine, usePacedTrail, workTrail } from "@agenteschat/client/lib/trail";
 import { usageWaitOf } from "@agenteschat/client/lib/usage-pause";
@@ -387,6 +388,7 @@ import { OpensAgent } from "@/components/OpensAgent";
 import { useOrg } from "@/components/org-context";
 import { AuthorStatus } from "@/components/Presence";
 import { ProfileTrigger } from "@/components/ProfileCard";
+import { QuoteSelection } from "@/components/QuoteSelection";
 import { ReachLines } from "@/components/ReachLines";
 import { MessageReactions, useEmojiLabels } from "@/components/Reactions";
 import {
@@ -1001,6 +1003,7 @@ function ChannelView({
     draftKey ? peekDraft(draftKey) : undefined,
   );
   const setDraft = draft.set;
+  const quoteKey = draftKeyOf(channel.id, thread?.id);
   // A first task handed with a blank at its end ("…para este cliente:"): a hint to finish it, gone at the first key.
   const [handed] = useState(() => (draftKey ? peekDraft(draftKey) : undefined));
   // Stopping is immediate, nothing asked (what it did stays, "Continuar" picks it up): the composer's
@@ -1271,6 +1274,14 @@ function ChannelView({
       box.setSelectionRange(box.value.length, box.value.length);
     });
   }, [prefill?.key]);
+  // "Citar" in the file (a document's words): a quote of it in this composer, once per request (its key).
+  const fileQuote = fileHere?.quoted ?? null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once per request (its key)
+  useEffect(() => {
+    if (!fileQuote || !fileHere) return;
+    fileHere.tookQuote?.();
+    latestActions.current.quote(fileQuote.text, { kind: "file", artifactId: fileHere.artifactId });
+  }, [fileQuote?.key]);
   // "Sobre C2:D6 em Custos" over the composer, as "Respondendo a" shows; × drops it.
   const aboutBar = fileHere?.about ? (
     <LiveQuoteBar
@@ -1508,8 +1519,9 @@ function ChannelView({
   const threadLines = useMemo(() => {
     const lines = new Map<string, { thread: ThreadInfo; count: number }>();
     for (const x of threadList) {
-      // A range thread has its marker, a mission its card, a closed thread its own line.
-      if (x.state !== "open" || x.context || x.mission || x.replyCount === 0) continue;
+      // A range thread has its marker, a mission its card, a closed thread its own line (under its root when it
+      // closed by itself).
+      if ((x.state !== "open" && !closedByItself(x)) || x.context || x.mission || x.replyCount === 0) continue;
       lines.set(x.id, { thread: x, count: x.replyCount });
     }
     return lines;
@@ -2449,6 +2461,10 @@ function ChannelView({
     setDraft("");
     const meta = localMeta(quote, quote ? dir.authorName(quote.author, quote.meta) : "", attached);
     setQuote(null);
+    // "Citar": the passages still quoted in the words, each with where it came from.
+    const quotes = draftQuotes(quoteKey, text);
+    if (quotes.length > 0) meta.quotes = quotes;
+    forgetQuotes(quoteKey);
     withAbout((liveRef) => {
       if (liveRef) meta.liveRef = liveRef;
       // From the thread panel or page: the reply makes it a "Responder" thread (out of the channel's timeline).
@@ -2725,6 +2741,24 @@ function ChannelView({
       setDraft((d) => `${d.trim() ? `${d.trim()} ` : ""}@${handle} `);
       composer.current?.focus();
     },
+    quote: (passage, source) => {
+      const box = composer.current;
+      if (!box) return;
+      const now = draft.get();
+      if (draftQuotes(quoteKey, now).length >= MAX_QUOTES) {
+        toast.show(t("channel.quoteFull", { max: MAX_QUOTES }), "error");
+        return;
+      }
+      // At the caret the box kept; a box never typed in (its caret at 0 with words) takes it at the end.
+      const caret = box.selectionEnd === 0 && now ? now.length : box.selectionEnd;
+      const next = insertQuote(now, caret, passage);
+      rememberQuote(quoteKey, passage, source);
+      setDraft(next.text);
+      requestAnimationFrame(() => {
+        box.focus({ preventScroll: true });
+        box.setSelectionRange(next.caret, next.caret);
+      });
+    },
     retry: (local) => {
       stick.current = true;
       // A recording goes again from this tab's copy of it, never as text.
@@ -2807,6 +2841,7 @@ function ChannelView({
     const now = () => latestActions.current;
     return {
       insertMention: (handle) => now().insertMention(handle),
+      quote: canAttach ? (text, source) => now().quote(text, source) : undefined,
       retry: (local) => now().retry(local),
       editUnsent: (local) => now().editUnsent(local),
       resend: (body) => now().resend(body),
@@ -2825,7 +2860,7 @@ function ChannelView({
       jumpTo: (messageId) => now().jumpTo(messageId),
       replyToMission: (missionId, label) => now().replyToMission(missionId, label),
     };
-  }, [channelAgents, channel.name, inThread, replies]);
+  }, [channelAgents, channel.name, inThread, replies, canAttach]);
 
   // A DM with an agent (not one of its threads): its side column.
   const agentDm = Boolean(chrome?.dmAgentId) && !thread;
@@ -3265,6 +3300,12 @@ function ChannelView({
                             </p>
                           ) : (
                             <>
+                              {actions.quote && (
+                                <QuoteSelection
+                                  scope={scroller}
+                                  onQuote={(text, messageId) => actions.quote?.(text, { kind: "message", messageId })}
+                                />
+                              )}
                               <DraftComposer
                                 draft={draft}
                                 handed={handed}
@@ -3734,7 +3775,7 @@ const Timeline = memo(function Timeline({
       // one line leading to it when it is farther up.
       const fold = consultGroups.folds.get(m.id);
       if (fold?.fold === "hide") return <Fragment key={key} />;
-      if (fold?.fold === "line") return <ConsultAnswerLine key={key} message={m} fold={fold} />;
+      if (fold?.fold === "line") return <ConsultAnswerLine key={key} message={m} consultation={fold.consultation} />;
       return <NoticeLine key={key} message={m} />;
     }
     // A mission's automatic lines (the plan changed, the computer went offline, a task ended): not a voice.
@@ -3747,7 +3788,7 @@ const Timeline = memo(function Timeline({
     if (autoGroup) return <AutoApprovedLine key={key} messages={autoGroup} />;
     if (!threadsView) return null;
     const info = threadsView.byId.get(m.id);
-    if (info?.state === "closed") return <ClosedThreadLine key={key} thread={info} />;
+    if (info?.state === "closed" && !closedByItself(info)) return <ClosedThreadLine key={key} thread={info} />;
     const start = threadStartOf(m.meta);
     if (start && !start.moved && linked.has(m.id)) return <Fragment key={key} />;
     // A thread that has a mission (also ones proposed before the link card existed): the same mission card.
@@ -3824,8 +3865,11 @@ const Timeline = memo(function Timeline({
   let afterRelayed = false;
   for (const [at, item] of items.entries()) {
     if (at < from) continue;
-    // A consulted agent's words its asker passes on right below: they are the quote at the top of that message.
+    // A consulted agent's words: the quote at the top of its asker's message right below, else its question's pair
+    // row in their place (agents' talk never takes a row of its own here).
     if (item.kind === "message" && consultGroups.relayed.has(item.message.id)) {
+      const standIn = consultGroups.standIns.get(item.message.id);
+      if (standIn) rows.push(<ConsultAnswerLine key={item.key} message={item.message} consultation={standIn} />);
       afterRelayed = true;
       continue;
     }
@@ -5418,7 +5462,12 @@ export const TimelineMessage = memo(function TimelineMessage({
             {/* Work this run handed over, reporting here: its lines under the reply that handed it. */}
             {handedWorks.length > 0 && <HandedWorkLines works={handedWorks} />}
             {/* A "Responder" thread went on from here: its line (opens the panel). */}
-            {threadLine && <ThreadReplyLine thread={threadLine.thread} count={threadLine.count} />}
+            {threadLine &&
+              (closedByItself(threadLine.thread) ? (
+                <ClosedThreadLine thread={threadLine.thread} under />
+              ) : (
+                <ThreadReplyLine thread={threadLine.thread} count={threadLine.count} />
+              ))}
             {/* Its agents answer in its thread (ADR 0214) and no reply is there yet: who is replying. */}
             {inChannel && !threadLine && !m.threadId && !m.local && !threadKnown && (
               <ThreadReplyingLine messageId={m.id} channelId={m.channelId} />

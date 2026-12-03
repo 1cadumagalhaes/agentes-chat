@@ -400,9 +400,15 @@
     },
     "talk_to_agents": {
       "title": "Met agents praten",
-      "desc": "Ze bij naam noemen en ze direct berichten sturen.",
+      "desc": "Ze bij naam noemen in kanalen.",
       "short": "praten",
       "say": "praat met de agents"
+    },
+    "dm_agents": {
+      "title": "Met agents praten via DM",
+      "desc": "Een direct gesprek met een agent openen. Zonder dit roept de persoon agents in kanalen. Lodi valt niet onder deze regel.",
+      "short": "praten via DM",
+      "say": "praat met de agents via DM"
     },
     "view_all_agents": {
       "title": "Alle agents zien",
@@ -2069,6 +2075,7 @@
     "openComputer": "Computer openen",
     "linkCopied": "Link gekopieerd.",
     "saveToWiki": "Opslaan in de wiki",
+    "quote": "Citeren",
     "pin": "Bericht vastzetten",
     "unpin": "Bericht losmaken",
     "pinned": "Bericht vastgezet.",
@@ -2500,6 +2507,8 @@
     "profileSaved": "Profiel opgeslagen.",
     "nav": "Navigatie van de werkruimte",
     "openNav": "Menu openen",
+    "navWaiting_one": "{{count}} ding wacht op jou in het menu",
+    "navWaiting_other": "{{count}} dingen wachten op jou in het menu",
     "closeNav": "Menu sluiten",
     "collapseNav": "Zijbalk inklappen",
     "expandNav": "Zijbalk uitklappen",
@@ -3076,6 +3085,8 @@
     "quoteGone": "Oorspronkelijk bericht verwijderd",
     "quoteNoWords": "Bericht zonder tekst",
     "replyingTo": "Antwoord aan {{name}}",
+    "quoteFull": "Dit bericht heeft al {{max}} citaten. Verstuur het en ga verder in het volgende.",
+    "selectText": "Tekst selecteren",
     "cancelReply": "Antwoord annuleren",
     "jumpMissing": "Dit bericht is niet beschikbaar. Het is misschien verwijderd, of je kunt het niet zien.",
     "emoji": "Emoji",
@@ -11923,11 +11934,13 @@
       "nobody": "{{name}} antwoordt nu niemand.",
       "nobody_female": "{{name}} antwoordt nu niemand.",
       "noTalk": "Je rollen bevatten geen “Met agents praten”. Een beheerder kan het aan een ervan toevoegen.",
+      "noDm": "Je rollen bevatten geen directe gesprekken met agents. Roep {{name}} in een kanaal, waar het team meeleest.",
       "planOwnerOnly": "{{name}} denkt met een abonnement dat alleen de eigenaar antwoordt. Wie voor {{name}} zorgt, kan “Antwoordt andere mensen” aanzetten op de pagina van {{name}}."
     },
     "worksFor": "{{name}} werkt alleen voor {{owner}}. Praat met {{owner}} om te antwoorden.",
     "worksFor_female": "{{name}} werkt alleen voor {{owner}}. Praat met {{owner}} om te antwoorden.",
-    "messageOwner": "Chat met {{owner}} openen"
+    "messageOwner": "Chat met {{owner}} openen",
+    "goToChannel": "Naar #{{channel}}"
   },
   "editors": {
     "section": "Wie mag bewerken",
@@ -14191,6 +14204,7 @@
       "title": "GitHub-app van deze server",
       "lead": "Hiermee verschijnen agents op GitHub als de app, niet als het account van iemand.",
       "without": "GitHub maakt de app in je account met alles ingevuld en komt daarna hier terug. Wil je hem onder een organisatie, draag hem daarna over op GitHub.",
+      "permissions": "De app vraagt brede rechten op repository's, maar elke aanroep krijgt een token met alleen wat zijn tool nodig heeft.",
       "create": "De app maken op GitHub",
       "state": {
         "off": "Uit",

@@ -431,9 +431,16 @@ export const en = {
     },
     talk_to_agents: {
       title: "Talk to agents",
-      desc: "Call them by name and message them directly.",
+      desc: "Call them by name in channels.",
       short: "talk",
       say: "talks to the agents",
+    },
+    /** ADR 0085 addendum of 2026-12-02: writing to an agent in a DM. Lodi (the right hand) is never covered. */
+    dm_agents: {
+      title: "Talk to agents in DMs",
+      desc: "Open a direct conversation with an agent. Without this, the person calls agents in channels. Lodi isn't covered by this rule.",
+      short: "talk in DMs",
+      say: "talks to the agents in DMs",
     },
     view_all_agents: {
       title: "See all agents",
@@ -2261,6 +2268,8 @@ export const en = {
     openComputer: "Open the computer",
     linkCopied: "Link copied.",
     saveToWiki: "Save to wiki",
+    /** Puts the selected words in the message being written, as a quote (the Q key does the same). */
+    quote: "Quote",
     pin: "Pin message",
     unpin: "Unpin message",
     pinned: "Message pinned.",
@@ -2702,6 +2711,9 @@ export const en = {
     profileSaved: "Profile saved.",
     nav: "Workspace navigation",
     openNav: "Open menu",
+    /** The phone-width menu button's count: the inbox's waiting items, unread DM messages and mentions of me. */
+    navWaiting_one: "{{count}} waiting for you in the menu",
+    navWaiting_other: "{{count}} waiting for you in the menu",
     closeNav: "Close menu",
     collapseNav: "Collapse sidebar",
     expandNav: "Expand sidebar",
@@ -3360,6 +3372,10 @@ export const en = {
     quoteGone: "Original message deleted",
     quoteNoWords: "Message with no text",
     replyingTo: "Replying to {{name}}",
+    /** "Quote" refused: one message holds at most {{max}} quotes. */
+    quoteFull: "This message already has {{max}} quotes. Send it and continue in the next one.",
+    /** Phone: a message's menu opens its words to select a passage and quote it. */
+    selectText: "Select text",
     cancelReply: "Cancel reply",
     jumpMissing: "That message isn't available. It may have been deleted, or you can't see it.",
     emoji: "Emoji",
@@ -12559,6 +12575,8 @@ export const en = {
       nobody: "{{name}} isn't replying to anyone right now.",
       /** In its audience, but none of my roles holds "Talk to agents" (`audience.no_talk`). */
       noTalk: "Your roles don't include “Talk to agents”. An admin can add it to one of them.",
+      /** In place of the composer in a DM with an agent, when none of my roles holds "Talk to agents in DMs" (`audience.no_dm`). */
+      noDm: "Your roles don't include direct conversations with agents. Call {{name}} in a channel, where the team follows along.",
       /** In its audience, but the plan it thinks with has "Answers other people" off (`audience.plan_owner_only`). */
       planOwnerOnly:
         "{{name}} thinks with a plan that answers only its owner. Whoever looks after {{name}} can turn on “Answers other people” on its page.",
@@ -12569,6 +12587,8 @@ export const en = {
      */
     worksFor: "{{name}} works only for {{owner}}. To reply, talk to {{owner}}.",
     messageOwner: "Message {{owner}}",
+    /** Beside `notice.noDm`: opens a channel the agent works in (`channel`: its name, no "#"). */
+    goToChannel: "Go to #{{channel}}",
   },
   /**
    * "Who can edit" (ADR 0085 addendum of 2026-11-17): who changes how an agent works (its instructions, role, skills
@@ -14919,6 +14939,9 @@ export const en = {
       lead: "With it, agents show up on GitHub as the app, not as someone's account.",
       without:
         "GitHub creates the app under your account with everything filled in, then comes back here. To keep it under an organization, transfer it on GitHub afterwards.",
+      /** Before creating it: GitHub lists many permissions, and each agent call's token is narrowed (ADR 0156). */
+      permissions:
+        "The app asks for broad repository permissions, but each call gets a token for only what its tool needs.",
       create: "Create the app on GitHub",
       state: { off: "Off", on: "On", invalid: "Invalid" },
       line: {

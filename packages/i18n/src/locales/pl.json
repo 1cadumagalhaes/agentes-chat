@@ -430,9 +430,15 @@
     },
     "talk_to_agents": {
       "title": "Rozmowa z agentami",
-      "desc": "Wołanie ich po imieniu i pisanie do nich bezpośrednio.",
+      "desc": "Wołanie ich po imieniu na kanałach.",
       "short": "rozmowa",
       "say": "rozmawia z agentami"
+    },
+    "dm_agents": {
+      "title": "Rozmowa z agentami w DM",
+      "desc": "Otwieranie rozmowy bezpośredniej z agentem. Bez tego osoba woła agentów na kanałach. Lodi nie podlega tej zasadzie.",
+      "short": "rozmowa w DM",
+      "say": "rozmawia z agentami w DM"
     },
     "view_all_agents": {
       "title": "Widok wszystkich agentów",
@@ -2218,6 +2224,7 @@
     "openComputer": "Otwórz komputer",
     "linkCopied": "Skopiowano link.",
     "saveToWiki": "Zapisz w wiki",
+    "quote": "Cytuj",
     "pin": "Przypnij wiadomość",
     "unpin": "Odepnij wiadomość",
     "pinned": "Przypięto wiadomość.",
@@ -2649,6 +2656,10 @@
     "profileSaved": "Profil zapisany.",
     "nav": "Nawigacja przestrzeni roboczej",
     "openNav": "Otwórz menu",
+    "navWaiting_one": "{{count}} rzecz czeka na ciebie w menu",
+    "navWaiting_few": "{{count}} rzeczy czekają na ciebie w menu",
+    "navWaiting_many": "{{count}} rzeczy czeka na ciebie w menu",
+    "navWaiting_other": "{{count}} rzeczy czeka na ciebie w menu",
     "closeNav": "Zamknij menu",
     "collapseNav": "Zwiń pasek boczny",
     "expandNav": "Rozwiń pasek boczny",
@@ -3309,6 +3320,8 @@
     "quoteGone": "Pierwotna wiadomość została usunięta",
     "quoteNoWords": "Wiadomość bez tekstu",
     "replyingTo": "Odpowiadasz: {{name}}",
+    "quoteFull": "Ta wiadomość ma już {{max}} cytatów. Wyślij ją i kontynuuj w następnej.",
+    "selectText": "Zaznacz tekst",
     "cancelReply": "Anuluj odpowiedź",
     "jumpMissing": "Ta wiadomość jest niedostępna. Mogła zostać usunięta albo nie masz do niej dostępu.",
     "emoji": "Emoji",
@@ -12755,11 +12768,13 @@
       "nobody": "{{name}} nikomu teraz nie odpowiada.",
       "nobody_female": "{{name}} nikomu teraz nie odpowiada.",
       "noTalk": "Twoje role nie obejmują „Rozmowa z agentami”. Administrator może dodać to do jednej z nich.",
+      "noDm": "Twoje role nie obejmują rozmów bezpośrednich z agentami. Zawołaj agenta {{name}} na kanale, gdzie zespół wszystko widzi.",
       "planOwnerOnly": "{{name}} myśli z planem, który odpowiada tylko właścicielowi. Osoba, która opiekuje się agentem {{name}}, może włączyć „Odpowiada innym osobom” na stronie agenta {{name}}."
     },
     "worksFor": "{{name}} pracuje tylko dla właściciela, {{owner}}. Aby odpowiedzieć, napisz do właściciela.",
     "worksFor_female": "{{name}} pracuje tylko dla właściciela, {{owner}}. Aby odpowiedzieć, napisz do właściciela.",
-    "messageOwner": "Otwórz czat: {{owner}}"
+    "messageOwner": "Otwórz czat: {{owner}}",
+    "goToChannel": "Przejdź do #{{channel}}"
   },
   "editors": {
     "section": "Kto może edytować",
@@ -15189,6 +15204,7 @@
       "title": "Aplikacja GitHub tego serwera",
       "lead": "Dzięki niej agenci widnieją w GitHub jako aplikacja, a nie jako czyjeś konto.",
       "without": "GitHub tworzy aplikację na twoim koncie ze wszystkim wypełnionym i wraca tutaj. Aby należała do organizacji, przenieś ją potem w GitHub.",
+      "permissions": "Aplikacja prosi o szerokie uprawnienia do repozytoriów, ale każde wywołanie dostaje token tylko z tym, czego potrzebuje jego narzędzie.",
       "create": "Utwórz aplikację w GitHub",
       "state": {
         "off": "Wyłączona",

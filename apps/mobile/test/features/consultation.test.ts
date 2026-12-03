@@ -76,6 +76,12 @@ test("an agent's reply that passes on another agent's words quotes them, and the
   const rows = readFileSync(join(import.meta.dir, "../../src/features/chat/screen/useChatRows.ts"), "utf8");
   expect(rows).toContain("relayedAnswers(");
   expect(rows).toContain("relays.relayed.has(m.id)");
+  // Words no message of the asker quotes: the question's pair row in their place, never a message row.
+  expect(rows).toContain("if (standIn) return { ...row, standIn, grouped: false };");
+  // The same agent's card right under it keeps its face and name.
+  expect(rows).toContain("relays.standIns.has(prev.message.id)");
+  const list = readFileSync(join(import.meta.dir, "../../src/features/chat/screen/ChatList.tsx"), "utf8");
+  expect(list).toContain("askerId={item.standIn.agentId}");
   const row = readFileSync(join(import.meta.dir, "../../src/features/chat/MessageRow.tsx"), "utf8");
   expect(row).toContain("<RelayQuote relay={relay} channelId={m.channelId} />");
   expect(row).toContain("c.id !== relay?.consultation.id");

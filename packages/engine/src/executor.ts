@@ -155,13 +155,14 @@ import { REACT_TOOL } from "./chat-tools";
 import {
   type CliToolStep,
   type CliToolSummary,
+  cliPlanOf,
   cliProgress,
   cliToolShown,
   cliToolStep,
   cliToolSummary,
   verbOfTool,
 } from "./cli-tools";
-import { type CodeSessionContext, codeSessionContext, loseCodeWorktree } from "./code-sessions";
+import { type CodeSessionContext, codeSessionContext, loseCodeWorktree, recordCodeSessionPlan } from "./code-sessions";
 import { type CodeSuggestion, codeSuggestionApplies, SUGGEST_CODE_SESSION_TOOL } from "./code-suggestions";
 import {
   fullSignIns,
@@ -470,7 +471,7 @@ import {
 import { type Approval, type InvokeResult, isSensitive, type ToolGateway } from "./tools/gateway";
 import { grantedScopeKeys, grantKey } from "./tools/scopes";
 import type { ToolContext, ToolDefinition, ToolOutput } from "./tools/types";
-import { closeEmptyTurnThread, openTurnThread } from "./turn-thread";
+import { closeDoneTurnThread, closeEmptyTurnThread, openTurnThread } from "./turn-thread";
 import { slowMarks, type TurnTrace, turnRecorder } from "./turn-trace";
 import {
   budgetUsedPercent,
@@ -1755,6 +1756,8 @@ async function executeRunInner(
         addRunStep(db, run, "error", { reason: "stand_in_line", message: String(error) }),
       );
     }
+    // Done in a thread of its own with nothing waiting there: the thread closes itself, after its last line.
+    if (status === "done" && run.replyInThread) await closeDoneTurnThread(db, deps.pubsub, run.id).catch(() => null);
     await publishChannelEvent(deps.pubsub, { type: "agent.idle", ...where, ...bg });
     await publishChannelEvent(deps.pubsub, {
       type: "run.finished",
@@ -5909,6 +5912,15 @@ async function executeRunInner(
           ...(cli && ended ? { ended: true as const, ...(call.result?.isError ? { failed: true as const } : {}) } : {}),
         }).catch(() => {});
       };
+      /** Its CLI's plan, kept on the session as each `TodoWrite` lands (ADR 0215 §14), one write after the other. */
+      let planKept: Promise<unknown> = Promise.resolve();
+      const keepPlan = (call: OwnCall) => {
+        const items = cliLines ? cliPlanOf(call.name, call.input) : null;
+        if (!items) return;
+        planKept = planKept
+          .then(() => recordCodeSessionPlan({ db, pubsub: deps.pubsub }, run.orgId, run.channelId, items))
+          .catch(() => {});
+      };
       /** A call of its own in a code session on the run's trail (`cliTool`), timed from its start. */
       const cliStepNow = (call: OwnCall, startedAt: number | undefined, background = false) => {
         const ms = startedAt === undefined ? undefined : Date.now() - startedAt;
@@ -6060,6 +6072,7 @@ async function executeRunInner(
             onExecuted: (call) => {
               // Its line on the way (`say_now`) is talk, not work: a turn that fails after it did nothing to keep.
               if (!isSayNow(call.name)) executedNow.push(call);
+              keepPlan(call);
               const startedAt = stepTold.get(call.id);
               // Ours through the bridge are timed by their steps (`bridgeToolSpans`): never twice.
               if (startedAt !== undefined && !turnTools.some((t) => t.name === call.name))
@@ -8036,6 +8049,9 @@ function heardSaidNow(t: Transcript, from: number, at?: number) {
   const fresh = (t.saidNow ?? []).slice(from);
   if (fresh.length === 0) return;
   if (at !== undefined) for (const said of fresh) said.at = at;
+  // Its first words in a channel's main timeline, as its own first message would be: the next go under them.
+  const main = fresh.find((said) => said.main);
+  if (main && !t.turnLine) t.turnLine = main.messageId;
   t.lastPosted = fresh.at(-1)?.text.trim();
   t.answerOwed = true;
 }

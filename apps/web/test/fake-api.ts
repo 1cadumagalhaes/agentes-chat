@@ -258,6 +258,8 @@ export interface FakeState {
   deviceAccounts?: DeviceAccount[];
   /** Threads I follow with an unread reply (`reads.unreadThreads`). */
   unreadThreads?: number;
+  /** Threads waiting on me (`reads.unreadThreads`'s `waiting`). */
+  waitingThreads?: number;
   /** Tasks whose conversation has a reply I haven't read (`reads.unreadTasks`). */
   unreadTasks?: UnreadTask[];
   /** Where I was, on any device (`recents.list`; default none). */
@@ -409,6 +411,8 @@ export interface FakeState {
   actionErrors?: Record<string, ApiError>;
   /** Set by `createFakeApi`: `chat.post` with `openThread` marks the thread (the threads fake). */
   openThread?: (orgId: string, threadId: string, at: string) => Promise<void>;
+  /** Set by `createFakeApi`: the server closing a thread by itself (the threads fake). */
+  closeThreadByItself?: (orgId: string, threadId: string) => Promise<void>;
   /** Set by `createFakeApi`: the Drive an import copies the agents' files into (the artifacts fake). */
   drive?: ApiClient["artifacts"];
   /** Make `chat.post` fail (optimistic send tests): `true` is the server refusing it, or this error. */
@@ -595,6 +599,7 @@ export function seedRoles(): OrgRole[] {
         "post",
         "create_channels",
         "talk_to_agents",
+        "dm_agents",
         "view_all_agents",
         "assign_work",
         "pair_computers",
@@ -634,9 +639,10 @@ const PERMISSION_AREAS = [
   },
   {
     id: "agents",
-    use: ["talk_to_agents", "view_all_agents", "assign_work", "manage_routines"],
+    use: ["talk_to_agents", "dm_agents", "view_all_agents", "assign_work", "manage_routines"],
     keys: [
       "talk_to_agents",
+      "dm_agents",
       "view_all_agents",
       "assign_work",
       "manage_routines",
@@ -4381,7 +4387,7 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         if (c) c.muted = muted;
       },
       markThreadRead: async (orgId, threadId) => log("reads.markThreadRead", orgId, threadId),
-      unreadThreads: async () => state.unreadThreads ?? 0,
+      unreadThreads: async () => ({ count: state.unreadThreads ?? 0, waiting: state.waitingThreads ?? 0 }),
       markAllThreadsRead: async (orgId) => {
         log("reads.markAllThreadsRead", orgId);
         const n = state.unreadThreads ?? 0;
@@ -4743,6 +4749,7 @@ export function createFakeApi(state: FakeState = seedState(), options: { seed?: 
   const threads = createFakeThreads(ctx, (method, ...args) => state.calls.push({ method, args }));
   const missions = createFakeMissions(ctx, (method, ...args) => state.calls.push({ method, args }));
   state.openThread = threads.openByReply;
+  state.closeThreadByItself = threads.closeByItself;
   const machines = createFakeMachines(ctx, (method, ...args) => state.calls.push({ method, args }));
   const devices = createFakeDevices(
     (method, ...args) => state.calls.push({ method, args }),
@@ -5142,6 +5149,7 @@ export function createFakeApi(state: FakeState = seedState(), options: { seed?: 
           local: !s.repo.includes("/"),
           pr: null,
           stat: { files: 0, added: 0, removed: 0, at: null },
+          plan: null,
           work: "preparing" as const,
           createdBy: state.me?.user.id ?? null,
           createdAt: now,

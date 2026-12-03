@@ -29,7 +29,8 @@ export type Row =
 
 export const rowKey = (r: Row) => r.key;
 export const isQuietLine = (r: Row | undefined) =>
-  r?.kind === "message" && (isEventLine(r.message.meta) || issueTakenOf(r.message.meta) !== null);
+  r?.kind === "message" &&
+  (r.standIn !== undefined || isEventLine(r.message.meta) || issueTakenOf(r.message.meta) !== null);
 /**
  * A row's type for the list, which keeps sizes per type: messages by how long they are and whether they carry a card,
  * so a row not measured yet is guessed close to its size and older pages land without a jump. Worked out once per
@@ -37,6 +38,7 @@ export const isQuietLine = (r: Row | undefined) =>
  */
 export const rowType = (r: Row) => {
   if (r.kind !== "message") return r.kind;
+  if (r.standIn) return "consult-line";
   const kept = typesKept.get(r.message);
   if (kept !== undefined) return kept;
   const type = messageType(r.message);

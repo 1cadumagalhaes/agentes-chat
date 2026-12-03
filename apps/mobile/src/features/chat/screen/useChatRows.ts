@@ -123,20 +123,33 @@ export function useChatRows({
     const shown = isThread && threadId ? list.filter((m) => m.id !== threadId) : list.filter((m) => !m.threadId);
     return relayedAnswers(inTimeOrder(shown), consultData ?? NO_CONSULTATIONS);
   }, [isThread, threadId, list, consultData]);
-  const relaysKey = [...relaysNow.relays].map(([id, r]) => `${id}:${r.message.id}`).join(" ");
+  const relaysKey = [
+    ...[...relaysNow.relays].map(([id, r]) => `${id}:${r.message.id}`),
+    ...[...relaysNow.standIns].map(([id, c]) => `${id}:${c.id}`),
+  ].join(" ");
   // biome-ignore lint/correctness/useExhaustiveDependencies: `relaysKey` stands for the folds
   const relays = useMemo(() => relaysNow, [relaysKey]);
   // The messages' rows, built again only when the messages (or the thread's head) change: an agent's run events, many a
   // second while it works, touch only the live rows after them.
   const messageRows = useMemo<Row[]>(() => {
-    // The asker's message that passes another agent's words on carries them, for its quote.
+    // The asker's message that passes another agent's words on carries them, for its quote; words no message of
+    // its asker quotes carry their question, for the pair row drawn in their place.
     const withRelays = (rows: Row[]): Row[] =>
-      relays.relays.size === 0
+      relays.relays.size === 0 && relays.standIns.size === 0
         ? rows
-        : rows.map((row) => {
-            const relay = row.kind === "message" ? relays.relays.get(row.message.id) : undefined;
-            return relay && row.kind === "message" ? { ...row, relay } : row;
+        : rows.map((row, i) => {
+            if (row.kind !== "message") return row;
+            const relay = relays.relays.get(row.message.id);
+            const standIn = relays.standIns.get(row.message.id);
+            if (relay) return { ...row, relay };
+            if (standIn) return { ...row, standIn, grouped: false };
+            // Under a pair row, a card of the same agent shows its face and name again, as on the web.
+            const prev = rows[i - 1];
+            return row.grouped && prev?.kind === "message" && relays.standIns.has(prev.message.id)
+              ? { ...row, grouped: false, above: undefined }
+              : row;
           });
+    const folded = (m: Message) => relays.relayed.has(m.id) && !relays.standIns.has(m.id);
     if (isThread && threadId) {
       const root = list.find((m) => m.id === threadId);
       const replies = list.filter((m) => m.id !== threadId);
@@ -166,11 +179,11 @@ export function useChatRows({
                 },
               ]
             : [];
-      const hidden = (m: Message) => superseded.has(m.id) || relays.relayed.has(m.id);
+      const hidden = (m: Message) => superseded.has(m.id) || folded(m);
       return withRelays([...head, ...buildRows(replies, hidden, timeLines)]);
     }
     // A thread's replies live in the thread; the channel shows its link.
-    const hidden = (m: Message) => superseded.has(m.id) || Boolean(m.threadId) || relays.relayed.has(m.id);
+    const hidden = (m: Message) => superseded.has(m.id) || Boolean(m.threadId) || folded(m);
     return withRelays(buildRows(list, hidden, timeLines));
   }, [isThread, threadId, list, startedText, replyCount, superseded, timeLines, relays, t]);
   // What agents do here now, after the messages: browser cards, a picture on its way, turns waiting for a computer.

@@ -19,12 +19,15 @@ import { Button, Chip, Dialog, DialogFooter, Icon, InfoHint, List } from "@agent
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
-import { inDesktopApp } from "@/lib/desktop";
+import { inDesktopApp, oauthReturnPath } from "@/lib/desktop";
 import { navigateAway } from "@/lib/navigate";
 import { useToast } from "@/lib/toast";
 
-/** Where GitHub sends the person back: the install's and the manifest's returns land on Conectores. */
-const connectorsPath = (orgId: string) => `/org/${orgId}/settings/connectors`;
+/**
+ * Where GitHub sends the person back: the install's and the manifest's returns land on Conectores, in the desktop app's
+ * window when it started there.
+ */
+const connectorsPath = (orgId: string) => oauthReturnPath(`/org/${orgId}/settings/connectors`);
 
 /**
  * Settings → Conectores: the GitHub accounts where the organization installed the agentes.chat app (ADR 0033, 0156).

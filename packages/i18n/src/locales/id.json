@@ -385,9 +385,15 @@
     },
     "talk_to_agents": {
       "title": "Bicara dengan agen",
-      "desc": "Panggil nama mereka dan kirim pesan langsung.",
+      "desc": "Panggil nama mereka di kanal.",
       "short": "bicara",
       "say": "berbicara dengan agen"
+    },
+    "dm_agents": {
+      "title": "Bicara dengan agen lewat DM",
+      "desc": "Membuka percakapan langsung dengan agen. Tanpa ini, orang tersebut memanggil agen di kanal. Lodi tidak termasuk aturan ini.",
+      "short": "bicara lewat DM",
+      "say": "berbicara dengan agen lewat DM"
     },
     "view_all_agents": {
       "title": "Lihat semua agen",
@@ -1989,6 +1995,7 @@
     "openComputer": "Buka komputer",
     "linkCopied": "Tautan disalin.",
     "saveToWiki": "Simpan ke Wiki",
+    "quote": "Kutip",
     "pin": "Sematkan pesan",
     "unpin": "Lepas sematan pesan",
     "pinned": "Pesan disematkan.",
@@ -2420,6 +2427,7 @@
     "profileSaved": "Profil disimpan.",
     "nav": "Navigasi ruang kerja",
     "openNav": "Buka menu",
+    "navWaiting_other": "{{count}} hal menunggumu di menu",
     "closeNav": "Tutup menu",
     "collapseNav": "Ciutkan sidebar",
     "expandNav": "Bentangkan sidebar",
@@ -2955,6 +2963,8 @@
     "quoteGone": "Pesan asli dihapus",
     "quoteNoWords": "Pesan tanpa teks",
     "replyingTo": "Membalas {{name}}",
+    "quoteFull": "Pesan ini sudah berisi {{max}} kutipan. Kirim dulu, lalu lanjutkan di pesan berikutnya.",
+    "selectText": "Pilih teks",
     "cancelReply": "Batalkan balasan",
     "jumpMissing": "Pesan itu tidak tersedia. Mungkin sudah dihapus, atau kamu tidak bisa melihatnya.",
     "emoji": "Emoji",
@@ -11424,10 +11434,12 @@
       "some": "{{name}} hanya membalas beberapa orang.",
       "nobody": "{{name}} sedang tidak membalas siapa pun.",
       "noTalk": "Peranmu tidak mencakup “Bicara dengan agen”. Admin bisa menambahkannya ke salah satu peranmu.",
+      "noDm": "Peranmu tidak mencakup percakapan langsung dengan agen. Panggil {{name}} di kanal, tempat tim ikut mengikuti.",
       "planOwnerOnly": "{{name}} berpikir dengan paket yang hanya menjawab pemiliknya. Orang yang mengurus {{name}} bisa menyalakan “Menjawab orang lain” di halaman {{name}}."
     },
     "worksFor": "{{name}} hanya bekerja untuk {{owner}}. Untuk membalas, bicaralah dengan {{owner}}.",
-    "messageOwner": "Buka obrolan dengan {{owner}}"
+    "messageOwner": "Buka obrolan dengan {{owner}}",
+    "goToChannel": "Buka #{{channel}}"
   },
   "editors": {
     "section": "Siapa yang bisa mengedit",
@@ -13599,6 +13611,7 @@
       "title": "Aplikasi GitHub server ini",
       "lead": "Dengan aplikasi ini, agen muncul di GitHub sebagai aplikasi, bukan sebagai akun seseorang.",
       "without": "GitHub membuat aplikasi di akunmu dengan semuanya sudah terisi, lalu kembali ke sini. Agar dimiliki organisasi, pindahkan nanti di GitHub.",
+      "permissions": "Aplikasi meminta izin repositori yang luas, tetapi setiap panggilan mendapat token yang hanya berisi apa yang dibutuhkan alatnya.",
       "create": "Buat aplikasi di GitHub",
       "state": {
         "off": "Mati",

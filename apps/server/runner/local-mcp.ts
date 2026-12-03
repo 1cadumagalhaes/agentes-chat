@@ -219,8 +219,10 @@ export function serveLocal(socket: Socket, spawnDef: LocalSpawn, cwd: string, re
   });
   const hide = hidden(spawnDef.secrets);
   let buf = "";
+  let spoke = false;
   child.stdout?.setEncoding("utf8");
   child.stdout?.on("data", (chunk: string) => {
+    spoke = true;
     buf += chunk;
     const nl = buf.lastIndexOf("\n");
     if (nl < 0) return;
@@ -228,16 +230,20 @@ export function serveLocal(socket: Socket, spawnDef: LocalSpawn, cwd: string, re
     buf = buf.slice(nl + 1);
   });
   let ended = false;
-  const done = () => {
+  const done = (why: string | null) => {
     if (ended) return;
     ended = true;
     if (buf) socket.write(hide(buf));
     buf = "";
-    socket.end();
+    // Never a word from it: the relay says why and fails (`runMcpRelay`), instead of the CLI seeing a quiet close.
+    if (!spoke && why && !socket.destroyed) socket.end(`${JSON.stringify({ ok: false, error: hide(why) })}\n`);
+    else socket.end();
   };
   const events = child as unknown as EventEmitter;
-  events.on("error", done);
-  events.on("exit", done);
+  events.on("error", (err: Error) => done(`This MCP server didn't start: ${err.message}`));
+  events.on("exit", (code: number | null) =>
+    done(code ? `This MCP server stopped before answering (exit code ${code}).` : null),
+  );
   socket.on("error", () => {});
   socket.once("close", () => {
     if (child.exitCode === null) child.kill();

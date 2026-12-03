@@ -487,7 +487,22 @@ describe("the pair row before the reply that asked (ConsultPairRow)", () => {
       body: "Posso usar a fonte paga para a curva?",
       mentionedAgentIds: [],
       agentRunId: "atlas-run",
-      meta: {},
+      // A card for the person (words alone would fold into the pair row).
+      meta: {
+        question: {
+          id: "aq2",
+          agentId: ATLAS_ID,
+          channelId: ENG_ID,
+          threadId: null,
+          messageId: "msg-atlas-asks",
+          runId: "atlas-run",
+          text: "Posso usar a fonte paga para a curva?",
+          choices: null,
+          status: "open",
+          answer: null,
+          answeredByUserId: null,
+        },
+      },
       createdAt: ago(20),
     });
     await open(state);
@@ -536,6 +551,35 @@ describe("the pair row before the reply that asked (ConsultPairRow)", () => {
     expect(quote.className).toBe("msg-quote");
     expect(quote.textContent).toContain("@Atlas");
     await act(async () => fireEvent.click(quote));
+    await settle(3);
+    expect(panelLabel()).toBe("Conversa entre Ada e Atlas");
+  });
+
+  test("the consulted agent's words no message of the asker passes on: its question's pair row in their place", async () => {
+    const c = consultation({ status: "answered", answer: ANSWER, answeredAt: ago(15) });
+    const state = withTalk(withAsk([c]), c);
+    state.messages.push({
+      id: "msg-atlas-said",
+      channelId: ENG_ID,
+      threadId: null,
+      author: { type: "agent", id: ATLAS_ID },
+      body: "Ada, a curva de 2 anos subiu 6 pb desde ontem.",
+      mentionedAgentIds: [],
+      agentRunId: "atlas-run",
+      meta: {},
+      createdAt: ago(5),
+    });
+    await open(state);
+    // Agents' talk takes no message row of its own here: the slim row opens their conversation.
+    expect(
+      screen()
+        .getAllByRole("article")
+        .filter((a) => a.textContent?.includes("Ada, a curva")),
+    ).toEqual([]);
+    const stand = document.querySelector('[data-message-id="msg-atlas-said"] .consult-pair') as HTMLElement;
+    expect([...stand.querySelectorAll(".consult-pair__name")].map((n) => n.textContent)).toEqual(["Ada", "Atlas"]);
+    expect(stand.textContent).not.toContain("subiu 6 pb");
+    await act(async () => fireEvent.click(stand.querySelector("button") as HTMLElement));
     await settle(3);
     expect(panelLabel()).toBe("Conversa entre Ada e Atlas");
   });

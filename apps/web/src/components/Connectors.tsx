@@ -589,7 +589,20 @@ export function ConnectorsSection({
       using: null,
       mayChange: true,
       lines: setup.canCreate
-        ? [{ id: "app", title: t("connectors.store.appLine"), text: t("githubApp.server.without"), action: create }]
+        ? [
+            {
+              id: "app",
+              title: t("connectors.store.appLine"),
+              text: (
+                <>
+                  {t("githubApp.server.without")}
+                  <br />
+                  {t("githubApp.server.permissions")}
+                </>
+              ),
+              action: create,
+            },
+          ]
         : [
             {
               id: "app",

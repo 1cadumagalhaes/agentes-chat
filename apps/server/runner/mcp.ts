@@ -683,6 +683,7 @@ export class McpBridge {
     const info = typeof req.taskId === "string" ? this.opts.task(req.taskId) : null;
     const def = typeof req.tool === "string" ? info?.local?.get(req.tool) : undefined;
     if (!info || !def || typeof req.token !== "string" || !sameToken(info.token, req.token)) {
+      this.opts.log?.(`mcp local ${String(req.tool)} refused: no such server for this process`);
       socket.end(`${JSON.stringify({ ok: false, error: "Not allowed: no such MCP server for this process." })}\n`);
       return;
     }
@@ -1296,17 +1297,42 @@ export function runMcpRelay(options: {
 }): Promise<number> {
   return new Promise((resolve) => {
     const socket = createConnection(options.socketPath);
+    const output = options.output ?? process.stdout;
+    let code = 0;
     socket.once("error", () => resolve(1));
-    socket.once("close", () => resolve(0));
+    socket.once("close", () => resolve(code));
     socket.once("connect", () => {
       const hello: IpcRequest = options.local
         ? { kind: "local", taskId: options.taskId, token: options.token, tool: options.local, args: {} }
         : { kind: "session", taskId: options.taskId, token: options.token, tool: "", args: {} };
       socket.write(`${JSON.stringify(hello)}\n`);
       (options.input ?? process.stdin).pipe(socket);
-      socket.pipe(options.output ?? process.stdout);
+      // The daemon's refusal (or a local server that never started) is no MCP: said on stderr, which the CLI logs, and
+      // the relay fails, so the CLI shows the server as failed rather than reading the line as its answer.
+      socket.once("data", (first: Buffer) => {
+        const refused = relayRefusal(first.toString("utf8"));
+        if (refused) {
+          process.stderr.write(`agentes-runner mcp: ${refused}\n`);
+          code = 1;
+          socket.destroy();
+          return;
+        }
+        output.write(first);
+        socket.pipe(output);
+      });
     });
   });
+}
+
+/** The error of a `{ ok: false }` line the daemon ends a relay with, or null for the MCP server's own bytes. */
+function relayRefusal(chunk: string): string | null {
+  if (!chunk.startsWith('{"ok":false')) return null;
+  try {
+    const line = JSON.parse(chunk.split("\n")[0] as string) as { ok?: unknown; error?: unknown };
+    return line.ok === false ? String(line.error ?? "refused") : null;
+  } catch {
+    return null;
+  }
 }
 
 // ── How executors get it ─────────────────────────────────────────────────────

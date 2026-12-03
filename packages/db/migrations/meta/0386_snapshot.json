@@ -1,5 +1,5 @@
 {
-  "id": "08236036-4a96-4e24-9a7a-99ec9e834793",
+  "id": "fc8881d5-867b-4d8b-9223-7a5dd84b1ddd",
   "prevId": "b4f18507-5dcb-4caf-960b-c1ebada2de6b",
   "version": "7",
   "dialect": "postgresql",
@@ -7859,12 +7859,6 @@
         },
         "review": {
           "name": "review",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "review_locale": {
-          "name": "review_locale",
           "type": "text",
           "primaryKey": false,
           "notNull": false

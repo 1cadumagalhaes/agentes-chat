@@ -415,9 +415,15 @@
     },
     "talk_to_agents": {
       "title": "Parler aux agents",
-      "desc": "Les appeler par leur nom et leur écrire directement.",
+      "desc": "Les appeler par leur nom dans les canaux.",
       "short": "parler",
       "say": "parle aux agents"
+    },
+    "dm_agents": {
+      "title": "Parler aux agents en DM",
+      "desc": "Ouvrir une conversation directe avec un agent. Sans cela, la personne appelle les agents dans les canaux. Lodi n'est pas concerné par cette règle.",
+      "short": "parler en DM",
+      "say": "parle aux agents en DM"
     },
     "view_all_agents": {
       "title": "Voir tous les agents",
@@ -2146,6 +2152,7 @@
     "openComputer": "Ouvrir l'ordinateur",
     "linkCopied": "Lien copié.",
     "saveToWiki": "Enregistrer dans le wiki",
+    "quote": "Citer",
     "pin": "Épingler le message",
     "unpin": "Désépingler le message",
     "pinned": "Message épinglé.",
@@ -2577,6 +2584,9 @@
     "profileSaved": "Profil enregistré.",
     "nav": "Navigation de l'espace de travail",
     "openNav": "Ouvrir le menu",
+    "navWaiting_one": "{{count}} chose vous attend dans le menu",
+    "navWaiting_many": "{{count}} choses vous attendent dans le menu",
+    "navWaiting_other": "{{count}} choses vous attendent dans le menu",
     "closeNav": "Fermer le menu",
     "collapseNav": "Réduire la barre latérale",
     "expandNav": "Déplier la barre latérale",
@@ -3195,6 +3205,8 @@
     "quoteGone": "Message d'origine supprimé",
     "quoteNoWords": "Message sans texte",
     "replyingTo": "Réponse à {{name}}",
+    "quoteFull": "Ce message contient déjà {{max}} citations. Envoyez-le et continuez dans le suivant.",
+    "selectText": "Sélectionner le texte",
     "cancelReply": "Annuler la réponse",
     "jumpMissing": "Ce message n'est pas disponible. Il a peut-être été supprimé, ou vous ne pouvez pas le voir.",
     "emoji": "Emoji",
@@ -12320,11 +12332,13 @@
       "nobody": "{{name}} ne répond à personne pour le moment.",
       "nobody_female": "{{name}} ne répond à personne pour le moment.",
       "noTalk": "Vos rôles n'incluent pas « Parler aux agents ». Un administrateur peut l'ajouter à l'un d'eux.",
+      "noDm": "Vos rôles n'incluent pas les conversations directes avec les agents. Appelez {{name}} dans un canal, où l'équipe suit.",
       "planOwnerOnly": "{{name}} pense avec un forfait qui ne répond qu'à son propriétaire. La personne qui s'occupe de {{name}} peut activer « Répond aux autres personnes » sur la page de {{name}}."
     },
     "worksFor": "{{name}} travaille uniquement pour {{owner}}. Pour répondre, écrivez à {{owner}}.",
     "worksFor_female": "{{name}} travaille uniquement pour {{owner}}. Pour répondre, écrivez à {{owner}}.",
-    "messageOwner": "Écrire à {{owner}}"
+    "messageOwner": "Écrire à {{owner}}",
+    "goToChannel": "Aller dans #{{channel}}"
   },
   "editors": {
     "section": "Qui peut modifier",
@@ -14646,6 +14660,7 @@
       "title": "App GitHub de ce serveur",
       "lead": "Avec elle, les agents apparaissent sur GitHub en tant que l'app, pas en tant que le compte de quelqu'un.",
       "without": "GitHub crée l'app sur votre compte avec tout déjà rempli, puis revient ici. Pour qu'elle appartienne à une organisation, transférez-la ensuite sur GitHub.",
+      "permissions": "L'app demande des autorisations étendues sur les dépôts, mais chaque appel reçoit un jeton limité à ce dont son outil a besoin.",
       "create": "Créer l'app sur GitHub",
       "state": {
         "off": "Désactivée",

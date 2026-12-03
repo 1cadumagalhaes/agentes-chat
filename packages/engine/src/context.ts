@@ -60,7 +60,7 @@ import { type MessageMedia, mediaOf } from "./media";
 import { type DescribedMessage, describeMessages } from "./message-links";
 import { relayedPersonMessage } from "./message-origin";
 import { postedBySql } from "./message-place";
-import { type Message, unreachedNote } from "./messages";
+import { type Message, type QuoteRef, unreachedNote } from "./messages";
 import { missionBrief } from "./mission-brief";
 import { notebookPrompt } from "./notebook";
 import { handoffGuidance, noticeForOthers, noticeText } from "./notices";
@@ -2370,6 +2370,27 @@ export function quotedLine(meta: Record<string, unknown> | null | undefined): st
   return `(replying to ${who}: "${r.excerpt}")\n`;
 }
 
+/** How much of each quoted passage the line naming its source repeats (the passage itself is in the words). */
+const QUOTE_HEAD = 60;
+
+/**
+ * `meta.quotes` ("Citar", several passages in one message) as a line before the text: where each quoted passage came
+ * from, in the order the words quote them, so the agent can answer each point.
+ */
+export function quotesLine(meta: Record<string, unknown> | null | undefined): string {
+  const quotes = Array.isArray(meta?.quotes) ? (meta.quotes as QuoteRef[]) : [];
+  const parts = quotes.flatMap((q, i) => {
+    if (!q || typeof q.text !== "string" || !q.source) return [];
+    const head = cutText(q.text.replace(/\s+/g, " ").trim(), QUOTE_HEAD);
+    const from =
+      q.source.kind === "file"
+        ? `the file "${fileTitle(q.source.title)}" (artifact ${q.source.artifactId})`
+        : `${q.source.authorName || "someone"}'s message (id ${q.source.messageId})`;
+    return [`[${i + 1}] "${head}" from ${from}`];
+  });
+  return parts.length > 0 ? `(quoted passages, in order: ${parts.join("; ")})\n` : "";
+}
+
 /** Longest GIF title a model reads. */
 const GIF_TITLE_MAX = 200;
 
@@ -2935,7 +2956,7 @@ export function toTurns(
     // Quote reply, files and a GIF or a sticker (ADR 0091): from the meta written at post time (no query here).
     const media = mediaOf(m.meta);
     const text = cutIds.has(m.id) ? cutOld(m) : m.body;
-    const said = `${quotedLine(m.meta)}${outsideWords ? neutralizeUntrusted(text) : text}${own ? "" : attachedLine(m)}`;
+    const said = `${quotedLine(m.meta)}${quotesLine(m.meta)}${outsideWords ? neutralizeUntrusted(text) : text}${own ? "" : attachedLine(m)}`;
     const body = media && !own ? [said, mediaLine(media, names)].filter(Boolean).join("\n") : said;
     const notes = undoNotes(m.meta);
     // The agent's own sticker or GIF with no text (the silent one after its reply) has no turn of its own: below.

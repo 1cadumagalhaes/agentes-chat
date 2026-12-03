@@ -4,7 +4,8 @@
 - Date: 2026-11-27
 - Extends: 0214 (agents reply in threads: `reply_in_thread`, `joinsRun`, `askedBy`, `placeAfter`), 0207 (`say_now`),
   0121 (moving a run mid-way: `adoptWork`, `moveRun`)
-- Code: engine `turn-thread.ts` (`openTurnThread`, `closeEmptyTurnThread`), `executor.ts` (`post`, `placeTurn`,
+- Code: engine `turn-thread.ts` (`openTurnThread`, `openTurnThreadAfterWork`, `closeEmptyTurnThread`,
+  `closeDoneTurnThread`), `executor.ts` (`post`, `placeTurn`,
   `adoptWork`, `finished`), `say-now.ts`, `run-scope.ts` (`askedBy`), `works.ts` (`moveRun`), `chat-tools.ts`
   (`post_message`'s `move_here`); tests `packages/engine/test/turn-thread.test.ts`, `apps/web/test/turn-thread.test.tsx`
 
@@ -55,3 +56,34 @@ message in the channel. Long agent text fills the channel that everyone reads.
 A question or approval a run asks in a thread under an agent's message waited on a person who didn't follow that
 thread, so it never counted on their Threads tile. Now the people a card waits on follow its thread
 (`followThread`), as the asker does here, and an explicit mute stays. ADR 0029's addendum of 2026-12-02 has the rest.
+
+## Addendum (2026-12-02): calmer threads, inline by default
+
+Every channel message opened a thread: channels replied in threads by default (ADR 0214), and a `say_now` line moved
+its run under it at once. Short answers became one-message threads, follow-ups opened threads of their own, and
+nothing ever closed them, so the Threads tile only grew.
+
+1. **Inline by default.** `channels.reply_in_threads` defaults to off, and migration 0387 turns it off for every
+   existing channel (the reverse of 0325). A channel that wants every answer in a thread turns the switch on. With it
+   off, a one-message answer lands in the channel, and so does the answer to a follow-up from the same person to the
+   agent that just answered (its run starts on that message, in the main timeline). `createChannel` and
+   `createOrganization` no longer write the value: the default is what they wrote. Test databases now match
+   production (the override in `packages/db/test/pglite.ts` is gone).
+2. **A thread only for a turn with steps.** A turn opens its thread under its first line only when it has more than one
+   step: a second message (its own, or a second `say_now` line on long work), or work still going
+   `TURN_THREAD_AFTER_MS` (30 s) after the line. A `say_now` line no longer moves the run at once: the line is the
+   turn's first line (`Transcript.turnLine`, from `saidNow[].main`), and an in-process timer set when it goes out
+   calls `openTurnThreadAfterWork`, which moves the run, moves its live row and tells the executor (`run.moved`). A
+   timer lost to a restart only delays the move to the second message. `openTurnThread` answers true when the run
+   already answers under that message, so the timer and the second message may race.
+3. **A turn's thread closes itself.** A run that answered in a thread of its own (`reply_in_thread`: under its first
+   line here, or under the message that asked it in a channel that replies in threads) and ends `done` closes that
+   thread when nothing there waits: no other run queued, at work or waiting, no open question, no pending approval, no
+   open request to another agent and no return (`follow_up`) still to come (`closeDoneTurnThread`, from the
+   executor's `finished`). The row says `closed` with `closed_by` null, and `thread.updated` tells the apps. A person's
+   reply reopens it as before, and so does an agent's reply in a thread that closed by itself. A thread a person
+   started with "Responder" is never closed this way: runs there answer in it without `reply_in_thread`. A failed or
+   stopped run leaves its thread open, since a retry or Continuar may follow.
+4. **The apps.** On the web a thread that closed by itself keeps its first message in the channel, with the existing
+   "Thread fechada" line under it in place of its replies' line (`closedByItself`, client `lib/threads.ts`); one a
+   person closed still becomes that line alone. The phone already keeps the root and marks its thread link closed.

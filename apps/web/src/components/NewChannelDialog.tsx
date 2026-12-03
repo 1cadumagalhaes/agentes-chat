@@ -285,7 +285,6 @@ export function NewChannelDialog({
   const [touched, setTouched] = useState(false);
   const create = useMutation({
     mutationFn: async () => {
-      // Who it starts with goes along: the server decides from them whether its agents answer in threads.
       return api.chat.createChannel(org.id, {
         name: name.trim(),
         topic: topic.trim() || undefined,
