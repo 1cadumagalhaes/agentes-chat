@@ -121,9 +121,10 @@ describe("a list row's face, dot and chevron stand on its words' first line, nev
     // Android counts the lines its title and preview take (Material tops a three-line item); iOS needs no count.
     expect(row).toContain("ANDROID && drawn && lines !== 1");
     expect(row).toContain("(over ? 1 : 0) +");
-    // The time and the preview's badge stay on their own lines' first rows.
+    // The time and the preview's badge stay on their own lines' first rows; the badge, taller than its line, overhangs
+    // it, so an unread row's words are as tall as a read one's and its face sits where theirs does.
     expect(row).toContain("styles.time, styles.timeRow, { minHeight: titleLine }");
-    expect(row).toContain("styles.trailing, { minHeight: previewLine }");
+    expect(row).toContain("styles.trailing, { height: previewLine }");
   });
 
   test("every lead fills the face column or says how tall it is, so the band keeps it on the first line", () => {

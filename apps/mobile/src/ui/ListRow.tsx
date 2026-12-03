@@ -69,7 +69,10 @@ export interface ListRowProps extends Omit<PressableProps, "style" | "children">
   sub?: ReactNode;
   /** Lines of a string `sub` (default 2, 0: all of it). */
   subLines?: number;
-  /** On the right of line 2 (a count badge, a state). */
+  /**
+   * On the right of line 2 (a count badge, a state), centred on it: a taller one (the 22-point badge) overhangs it, so
+   * line 2 stays the preview's height and an unread row's face sits where a read one's does.
+   */
   trailing?: ReactNode;
   /** A hairline above, inset to the text column (every row but the first; none on Android, whose lists have none). */
   divider?: boolean;
@@ -124,7 +127,8 @@ export function ListRow({
 }: ListRowProps) {
   const { colors: c } = useTheme();
   const fontScale = useFontScale();
-  // The badge or state stays on the preview's first line: centred on a two-line preview it sat between lines.
+  // The badge or state stays on the preview's first line: centred on a two-line preview it sat between lines. It takes
+  // that line's height, no more: as tall as itself it made an unread row's words 2 taller than a read one's.
   const previewLine = textLineOf("small", fontScale, LIST_PREVIEW).height;
   // The time likewise stays on the title's first line when the title takes two (Activity's sentences).
   const titleBox = textLineOf(TITLE_VARIANT, fontScale);
@@ -222,7 +226,7 @@ export function ListRow({
                   sub
                 )}
               </View>
-              {trailing ? <View style={[styles.trailing, { minHeight: previewLine }]}>{trailing}</View> : null}
+              {trailing ? <View style={[styles.trailing, { height: previewLine }]}>{trailing}</View> : null}
             </View>
           ) : null}
         </View>
