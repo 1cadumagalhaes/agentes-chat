@@ -44,8 +44,9 @@ export const barSymbolOf = (icon: string, glass = true) =>
 /**
  * On iOS 26 a bar's glass draws a little lighter than the regular glass SwiftUI gives a view, over the same backdrop
  * (measured on 26.5 over the dark sheet's #0f0f0e: the bar's circle 31 inside and its rim 58, a view's 22 and 48; over
- * white 255 and 253): a 4% white tint on the view's brings it to the bar's (31 and 59). On iOS 27 the two are the same
- * (46 and 61 over that dark, 250 over white): no tint.
+ * white 255 and 253): a 4% white tint on the view's brings it to the bar's (31 and 59). 26.0 to 26.4 draw both glasses
+ * as 26.5 does (the same pixels over the same sheets), but for 26.0's bar's rim, a little dimmer (45 where 26.5's is 53
+ * over a sheet). On iOS 27 the two are the same (46 and 61 over that dark, 250 over white): no tint.
  */
 export const BAR_GLASS_TINT_26 = "#ffffff0a";
 
@@ -56,15 +57,22 @@ export function barGlassTint(os: string, version: string | number): string | und
 }
 
 /**
- * In light mode a bar draws its symbol a little lifted from black, where SwiftUI draws a view's symbol on the same
- * glass pure black: measured at the middle of the xmark's strokes, a section sheet's close over the light sheet, 26
- * (#1a1919) on iOS 26.5 and 14 (#0e0e0e) on 27.2. In dark mode the two are the same (244 on 26.5, 254 and 255 on
- * 27.2), so they keep the system's color there, as on a system this doesn't know.
+ * Where a bar draws its symbol in another color than SwiftUI gives a view's on the same glass, by system and look
+ * (`"<major> <look>"`, or `"<major>.<minor> <look>"` for one release): measured at the middle of the xmark's strokes on
+ * a section sheet's close. In light mode a bar's is a little lifted from black, where SwiftUI's is pure black: 26
+ * (#1a1919) on iOS 26.0 to 26.5, 14 (#0e0e0e) on 27.2. In dark mode the two are the same (244 on 26.1 to 26.5, 254
+ * and 255 on 27.2), but on 26.0, where SwiftUI's is pure white and a bar's 244 (#f4f4f3). A system this doesn't know
+ * keeps SwiftUI's.
  */
-export const BAR_SYMBOL_LIGHT: Readonly<Record<number, string>> = { 26: "#1a1919", 27: "#0e0e0e" };
+export const BAR_SYMBOL_INK: Readonly<Record<string, string>> = {
+  "26 light": "#1a1919",
+  "27 light": "#0e0e0e",
+  "26.0 dark": "#f4f4f3",
+};
 
 /** The bar's symbol color for a drawn bar button on this system in `scheme`, where it isn't SwiftUI's own. */
 export function barSymbolInk(os: string, version: string | number, scheme: "light" | "dark"): string | undefined {
-  if (os !== "ios" || scheme !== "light") return undefined;
-  return BAR_SYMBOL_LIGHT[Number.parseInt(String(version), 10)];
+  if (os !== "ios") return undefined;
+  const [major, minor = "0"] = String(version).split(".");
+  return BAR_SYMBOL_INK[`${major}.${minor} ${scheme}`] ?? BAR_SYMBOL_INK[`${major} ${scheme}`];
 }

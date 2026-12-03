@@ -8,7 +8,7 @@ const {
   BAR_BEFORE_26,
   BAR_BUTTON,
   BAR_GLASS_TINT_26,
-  BAR_SYMBOL_LIGHT,
+  BAR_SYMBOL_INK,
   barGlassTint,
   barSymbolInk,
   barSymbolOf,
@@ -127,8 +127,10 @@ describe("a sheet's close is the system's bar button, wherever the bar is drawn"
   test("iOS 26's bar glass draws a little lighter than a view's: a 4% white tint there, none on iOS 27 or elsewhere", () => {
     expect(BAR_GLASS_TINT_26).toBe("#ffffff0a");
     expect(Math.round((0x0a / 255) * 1000) / 10).toBe(3.9);
-    expect(barGlassTint("ios", "26.5")).toBe(BAR_GLASS_TINT_26);
-    expect(barGlassTint("ios", "26.0")).toBe(BAR_GLASS_TINT_26);
+    // Every iOS 26 the Simulators have: 26.0 to 26.5 draw the bar's glass and ours (tinted) alike.
+    for (const version of ["26.0", "26.1", "26.2", "26.4", "26.5"]) {
+      expect(barGlassTint("ios", version)).toBe(BAR_GLASS_TINT_26);
+    }
     expect(barGlassTint("ios", "27.2")).toBeUndefined();
     expect(barGlassTint("ios", "18.6")).toBeUndefined();
     expect(barGlassTint("android", 36)).toBeUndefined();
@@ -139,13 +141,19 @@ describe("a sheet's close is the system's bar button, wherever the bar is drawn"
     expect(src("ui/Glass.tsx")).toContain("{...(tint ? { tintColor: tint } : {})}");
   });
 
-  test("in light mode a bar's symbol is a little lifted from black, as measured on each system; dark keeps its own", () => {
-    // The middle of the xmark's strokes on a section sheet's close: 26 on iOS 26.5, 14 on 27.2.
-    expect(BAR_SYMBOL_LIGHT).toEqual({ 26: "#1a1919", 27: "#0e0e0e" });
-    expect(barSymbolInk("ios", "26.5", "light")).toBe("#1a1919");
+  test("a bar's symbol color where SwiftUI's differs, as measured on each system: light's lift, 26.0's dark", () => {
+    // The middle of the xmark's strokes on a section sheet's close: 26 in light mode on iOS 26.0 to 26.5, 14 on 27.2;
+    // in dark mode 244 on 26.0, where SwiftUI's own is pure white (on 26.1 and later the two are the same).
+    expect(BAR_SYMBOL_INK).toEqual({ "26 light": "#1a1919", "27 light": "#0e0e0e", "26.0 dark": "#f4f4f3" });
+    for (const version of ["26.0", "26.1", "26.2", "26.4", "26.5", "26.5.1"]) {
+      expect(barSymbolInk("ios", version, "light")).toBe("#1a1919");
+    }
     expect(barSymbolInk("ios", "27.2", "light")).toBe("#0e0e0e");
-    expect(barSymbolInk("ios", "26.5", "dark")).toBeUndefined();
-    expect(barSymbolInk("ios", "27.2", "dark")).toBeUndefined();
+    expect(barSymbolInk("ios", "26.0", "dark")).toBe("#f4f4f3");
+    expect(barSymbolInk("ios", "26.0.1", "dark")).toBe("#f4f4f3");
+    for (const version of ["26.1", "26.2", "26.4", "26.5", "27.2"]) {
+      expect(barSymbolInk("ios", version, "dark")).toBeUndefined();
+    }
     // A system nobody measured keeps SwiftUI's own; so does every other.
     expect(barSymbolInk("ios", "28.0", "light")).toBeUndefined();
     expect(barSymbolInk("ios", "18.6", "light")).toBeUndefined();

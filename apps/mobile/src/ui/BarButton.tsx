@@ -32,13 +32,13 @@ export interface BarButtonProps {
  * The system's bar button where no native bar stands (a task sheet's bar, a button floating over a sheet or the sky),
  * drawn with the system's own pieces through SwiftUI, measured against a native bar's (`BAR_BUTTON`): on iOS 26 the
  * symbol at a bar's configuration (the close's xmark medium, the back's chevron semibold, both 17 at the large scale) in
- * the bar's color (the system's on glass; in light mode the bar's measured one, `barSymbolInk`), in a 44-point circle of
- * the system's interactive glass (tinted as a bar's is on iOS 26, `barGlassTint`), the whole circle answering a touch,
- * the glass's answer the press's only one (no scale of ours, no haptic: a bar button gives none). Before iOS 26 a bar
- * draws its buttons with no glass (`BAR_BEFORE_26`): the symbol alone (the close's xmark regular), in the bar's tint
- * (the theme's ink, the native bars' `headerTintColor`), its leading edge where the bar's first button starts (the 44
- * target's), the whole target taking the touch, fading while pressed (SwiftUI's plain button), as a bar's did. Said as
- * a button, with its label.
+ * the bar's color (the system's on glass; the bar's measured one where it differs, `barSymbolInk`), in a 44-point
+ * circle of the system's interactive glass (tinted as a bar's is on iOS 26, `barGlassTint`), the whole circle answering
+ * a touch, the glass's answer the press's only one (no scale of ours, no haptic: a bar button gives none). Before iOS
+ * 26 a bar draws its buttons with no glass (`BAR_BEFORE_26`): the symbol alone (the close's xmark regular), in the
+ * bar's tint (the theme's ink, the native bars' `headerTintColor`), its leading edge where the bar's first button
+ * starts (the 44 target's), the whole target taking the touch, fading while pressed (SwiftUI's plain button), as a
+ * bar's did. Said as a button, with its label.
  */
 export function BarButton({ icon, label, onPress, disabled = false }: BarButtonProps) {
   const { colors, scheme } = useTheme();
