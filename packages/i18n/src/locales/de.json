@@ -22259,7 +22259,7 @@
       "alerted": "Alarm: {{text}}",
       "changed": "Geändert: {{text}}",
       "ask": "Um eine Änderung bitten",
-      "askPlaceholder": "Z. B.: nach Kanal aufteilen oder mit derselben Woche im Vorjahr vergleichen",
+      "askPlaceholder": "Z. B.: ein anderer Zeitraum oder ein anderer Vergleich",
       "askTo": "an {{name}}",
       "send": "Senden",
       "sent": "{{name}} baut das Widget neu.",

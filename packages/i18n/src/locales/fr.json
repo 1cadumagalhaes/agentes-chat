@@ -23042,7 +23042,7 @@
       "alerted": "alerte : {{text}}",
       "changed": "Modifié : {{text}}",
       "ask": "Demander une modification",
-      "askPlaceholder": "Ex. : sépare par canal, ou compare avec la même semaine l'an dernier",
+      "askPlaceholder": "Ex. : une autre période ou une autre comparaison",
       "askTo": "à {{name}}",
       "send": "Envoyer",
       "sent": "{{name}} refait le widget.",

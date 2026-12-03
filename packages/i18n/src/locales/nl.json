@@ -22438,7 +22438,7 @@
       "alerted": "gemeld: {{text}}",
       "changed": "Gewijzigd: {{text}}",
       "ask": "Om een wijziging vragen",
-      "askPlaceholder": "Bijv.: splits het per kanaal, of vergelijk met dezelfde week vorig jaar",
+      "askPlaceholder": "Bijv.: een andere periode of een andere vergelijking",
       "askTo": "aan {{name}}",
       "send": "Versturen",
       "sent": "{{name}} maakt de widget opnieuw.",

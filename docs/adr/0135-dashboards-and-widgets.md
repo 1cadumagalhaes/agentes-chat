@@ -240,9 +240,14 @@ people than asked.
     `no_update`.
 21. **The card (2026-12).** Every card has the same parts in the same places, on the web and the phone: the small
     title with when its data was read in its corner (the card's buttons take that corner under the pointer, the time
-    gone first); how a number moved on its own line; a chart's unit as a quiet word; a number's trend edge to edge;
-    and the agent's foot, one line 56 high in the light tone of its chart, last on every card: its face, its name and its note. The time, the numbers
-    and the bars' ends close on one edge. Building or updating, a light in the agent's tone runs round the card's
+    gone first); how a number moved on its own line; a chart's unit as a quiet word; a number's trend edge to edge,
+    as tall as the card's free height (no empty band between the number and its line), its dither faded out 10 over
+    the foot; and the agent's foot, one line on the card itself under a hairline, last on every card: its face, its
+    name and its note. The face has the same room over, under and beside it, the foot's height kept (16 on the web,
+    14 on a phone's board, 12 on its strip). Every line's dither, the chat's charts' too, starts in the line's own
+    cell, solid a few cells deep, and is cut on the curve, so it meets the stroke with no gap and no steps; a widget's
+    last point is a square ringed in the card's color. "Ask for a change" names its agent in the field's own chip.
+    The time, the numbers and the bars' ends close on one edge. Building or updating, a light in the agent's tone runs round the card's
     edge and the foot says what the agent is doing (`step`, else building/updating), its face in its aura (ADR 0084 §25); a
     first build shows the agent's dither wave, an update keeps the last data readable and only its trend breathes.
     Under the pointer the card stays put and its agent, on its own with no tile, peeks over the top edge. A board is a mosaic: each card as

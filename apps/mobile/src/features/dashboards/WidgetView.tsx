@@ -17,6 +17,7 @@ import type { ChartSpec } from "@agenteschat/client/lib/chart";
 import type { AgentColorName } from "@agenteschat/ui/agent/engine";
 import {
   areaCells,
+  areaClip,
   CHART_CELL,
   cellPaths,
   chartAreaTones,
@@ -33,7 +34,6 @@ import Animated, { Easing, FadeIn, useAnimatedStyle } from "react-native-reanima
 import { useLivePaused } from "@/agent/live";
 import { useDrawingClock } from "@/sky/clock";
 import { CardHorizon, CHROME_MAX_SCALE, Icon, LineIcon, PressScale, Text, useReducedMotion, useTheme } from "@/ui";
-import { withAlpha } from "@/ui/palette";
 import { Line, Picked } from "../chat/ChartCard";
 import { AgentFace } from "../shared/Face";
 import { useSurface } from "../shared/parts";
@@ -74,16 +74,14 @@ import { Days, Funnel, Rank, Share, Stats, Status } from "./WidgetKinds";
 /** The card's corners: three round ones and the design system's cut one (bottom left). */
 const CARD_ROUND = 20;
 const CARD_CUT = 6;
-/** The agent's foot under every card (its face, its name, what it says), one height on a board, one on the strip. */
+/**
+ * The agent's foot under every card (its face, its name, what it says), one height on a board, one on the strip, under
+ * its hairline: the face has as much room beside it as over and under it, as on the web.
+ */
 const FOOT_HEIGHT = 48;
 const FOOT_HEIGHT_COMPACT = 40;
-/**
- * The foot in the light tone of its chart (the dither's `fill`), as the web's `--wg-foot`: 20% of it over the card; in
- * dark, 12% over a veil a shade under the card.
- */
-const FOOT_TINT = 0.2;
-const FOOT_TINT_DARK = 0.12;
-const FOOT_WELL_DARK = "rgba(0, 0, 0, 0.28)";
+/** A trend over the agent's foot ends this far over its hairline, its dither faded out by then. */
+const TREND_GAP = 10;
 
 /** The card's padding: the edge-to-edge chart cancels it. */
 const PAD_X = 18;
@@ -93,6 +91,19 @@ const COMPACT_PAD = 16;
 /** The build's band crosses the field once in this long, easing in and out. */
 const SWEEP_MS = 1400;
 const SWEEP_EASE = Easing.inOut(Easing.quad);
+
+/** A view's laid-out width and height. */
+function useBox(): [{ width: number; height: number }, (e: LayoutChangeEvent) => void] {
+  const [box, setBox] = useState({ width: 0, height: 0 });
+  return [
+    box,
+    (e) => {
+      const width = Math.round(e.nativeEvent.layout.width);
+      const height = Math.round(e.nativeEvent.layout.height);
+      setBox((b) => (b.width === width && b.height === height ? b : { width, height }));
+    },
+  ];
+}
 
 function useWidth(): [number, (e: LayoutChangeEvent) => void] {
   const [width, setWidth] = useState(0);
@@ -698,27 +709,32 @@ function Note({ text }: { text?: string | undefined }) {
 
 /**
  * A trend along the card's bottom, edge to edge (the card's rounded corners clip it): the chat's clean stroke in the
- * agent's deep tone over its dither, which fades out toward the bottom edge, and a square on the last point. Given
- * `tip` (the widget's own screen, where the card is no button), a tap marks the nearest point with a crosshair and
- * its square and says its value above it; a screen reader steps through the points (swipe up or down).
+ * agent's deep tone over its dither, which starts on the curve and fades out toward the bottom, and a square on the
+ * last point. `fill` makes it as tall as its room (`height` at least), as it takes a card's free height. Given `tip`
+ * (the widget's own screen, where the card is no button), a tap marks the nearest point with a crosshair and its
+ * square and says its value above it; a screen reader steps through the points (swipe up or down).
  */
 function BleedLine({
   values,
   color,
-  height,
+  height: least,
+  fill = false,
   tip,
   label,
 }: {
   values: number[];
   color: AgentColorName;
   height: number;
+  fill?: boolean;
   tip?: ((i: number) => string) | null;
   label?: string;
 }) {
   const { colors: c, scheme } = useTheme();
   const dark = scheme === "dark";
   const reduced = useReducedMotion();
-  const [width, onLayout] = useWidth();
+  const [box, onLayout] = useBox();
+  const width = box.width;
+  const height = fill ? Math.max(least, box.height) : least;
   const [picked, setPicked] = useState<number | null>(null);
   const [pill, setPill] = useState(0);
   const points = useMemo(() => (width > 10 ? bleedPoints(values, width, height) : []), [values, width, height]);
@@ -733,6 +749,11 @@ function BleedLine({
       return path ? [{ v, path }] : [];
     });
   }, [points, width, height]);
+  // The dither cut on the curve itself, so it meets the stroke with no gap and no steps.
+  const clip = useMemo(
+    () => (points.length > 1 ? Skia.Path.MakeFromSVGString(areaClip(points, width, height)) : null),
+    [points, width, height],
+  );
   const [near, far] = chartAreaTones(color, dark);
   const ink = chartInk(color, dark);
   const last = points[points.length - 1];
@@ -750,9 +771,11 @@ function BleedLine({
   const canvas =
     width > 0 && stroke ? (
       <Canvas style={{ width, height }}>
-        {area.map((p) => (
-          <Path key={p.v} path={p.path} color={p.v === 1 ? near : far} />
-        ))}
+        <Group clip={clip ?? undefined}>
+          {area.map((p) => (
+            <Path key={p.v} path={p.path} color={p.v === 1 ? near : far} />
+          ))}
+        </Group>
         {on ? (
           <SkiaLine p1={{ x: on[0], y: 0 }} p2={{ x: on[0], y: height }} color={c.faint} strokeWidth={1}>
             <DashPathEffect intervals={[2, 3]} />
@@ -763,9 +786,10 @@ function BleedLine({
         {on ? square(on, 9) : null}
       </Canvas>
     ) : null;
+  const size = fill ? { flexGrow: 1, minHeight: least } : { height };
   if (!tip) {
     return (
-      <View onLayout={onLayout} style={[styles.bleed, { height }]} accessible={false}>
+      <View onLayout={onLayout} style={[styles.bleed, size]} accessible={false}>
         {canvas}
       </View>
     );
@@ -774,7 +798,7 @@ function BleedLine({
   return (
     <Pressable
       onLayout={onLayout}
-      style={[styles.bleed, { height }]}
+      style={[styles.bleed, size]}
       onPress={(e) => {
         const i = nearestPoint(points, e.nativeEvent.locationX);
         setPicked((p) => (i < 0 || p === i ? null : i));
@@ -1058,6 +1082,9 @@ export function WidgetCard({
   const drawn = shownBody === undefined && (status === "ok" || status === "updating" || status === "failed");
   const kind = w.spec?.kind;
   const bleed = drawn ? bleedSeries(w.spec, large, compact) : null;
+  // On a board a trend over the agent's foot takes the card's free height (two cards side by side stand as tall as
+  // each other), so no empty band stands between the number and its line; the strip's cards have a fixed height.
+  const grows = agentFoot && Boolean(bleed) && !compact;
   const bleedHeight = compact ? (kind === "line" ? 56 : 34) : kind === "line" ? (large ? 120 : 76) : large ? 72 : 48;
   // A card with no foot of the agent's (a preview) keeps its marks: on the strip a state shows beside the number or at
   // the title line's end, an update as the agent's face in its aura (ADR 0084 §26). With the foot, the foot says it.
@@ -1094,12 +1121,18 @@ export function WidgetCard({
   const [dataHeight, setDataHeight] = useState(0);
   // From where the data ends to the card's bottom edge, its padding included (as the web measures it).
   const room = frame.height + PAD_Y - (bodyTop + dataHeight);
+  const trendBox = grows
+    ? styles.trendGrows
+    : agentFoot
+      ? null
+      : [styles.bleedBox, compact ? styles.bleedBoxCompact : null];
   const trend = bleed ? (
-    <View style={agentFoot ? null : [styles.bleedBox, compact ? styles.bleedBoxCompact : null]}>
+    <View style={trendBox}>
       <BleedLine
         values={bleed}
         color={look.color}
         height={bleedHeight}
+        fill={grows}
         tip={onPress ? null : bleedTip(w.spec, i18n.language)}
         label={title}
       />
@@ -1167,7 +1200,7 @@ export function WidgetCard({
       )}
       {above}
       <View
-        style={compact ? styles.bodyCompact : styles.body}
+        style={compact ? styles.bodyCompact : grows ? styles.bodyKept : styles.body}
         onLayout={horizon ? (e) => setBodyTop(e.nativeEvent.layout.y) : undefined}
       >
         {shownBody === undefined ? (
@@ -1191,7 +1224,7 @@ export function WidgetCard({
       </View>
       {agentFoot ? (
         // The trend over the agent's foot, both out to the card's edges and its bottom.
-        <View style={[styles.bottom, { marginHorizontal: -padX }]}>
+        <View style={[styles.bottom, grows ? styles.bottomGrows : null, { marginHorizontal: -padX }]}>
           {trend}
           {foot}
         </View>
@@ -1236,8 +1269,9 @@ function NeedsAiFootWords({ agentId }: { agentId: string }) {
 }
 
 /**
- * The agent's foot, one height on every card (shorter on the strip), in its chart's light tone, a hairline over it: its face, its name and what it
- * says about the widget on one line ("…" past it; whole on the widget's own screen, `whole`). While it builds or
+ * The agent's foot, one height on every card (shorter on the strip), on the card under a hairline: its face, its name and what it
+ * says about the widget on one line ("…" past it; whole on the widget's own screen, `whole`). The face has the same
+ * room over it, under it and beside it; the words keep the card's padding on the right. While it builds or
  * updates, the face wears its ring and the line says the call it is in; what a refresh waits for, or why it failed and
  * Resolve, in their place. On the strip the face and the line alone, the name left to the face.
  */
@@ -1257,38 +1291,22 @@ function AgentFoot({
   padX: number;
 }) {
   const { t } = useTranslation();
-  const { colors: c, scheme } = useTheme();
+  const { colors: c } = useTheme();
   const look = useAgentLook(w.agentId);
   const words = useWidgetWords();
   const size = compact ? 16 : 20;
+  const tall = compact ? FOOT_HEIGHT_COMPACT : FOOT_HEIGHT;
+  // The hairline on top of the foot's height, so the room under it is the whole height.
+  const outer = tall + StyleSheet.hairlineWidth;
   const box = [
     styles.agentFoot,
-    {
-      paddingHorizontal: padX,
-      borderTopColor: c.line2,
-      backgroundColor: scheme === "dark" ? FOOT_WELL_DARK : undefined,
-    },
-    whole ? { minHeight: FOOT_HEIGHT } : { height: compact ? FOOT_HEIGHT_COMPACT : FOOT_HEIGHT },
+    { paddingLeft: (tall - size) / 2, paddingRight: padX, borderTopColor: c.line2 },
+    whole ? { minHeight: outer } : { height: outer },
   ];
   const lines = whole ? undefined : 1;
-  const tint = (
-    <View
-      pointerEvents="none"
-      style={[
-        StyleSheet.absoluteFill,
-        {
-          backgroundColor: withAlpha(
-            widgetTones(look.color, scheme === "dark").fill,
-            scheme === "dark" ? FOOT_TINT_DARK : FOOT_TINT,
-          ),
-        },
-      ]}
-    />
-  );
   if (waits) {
     return (
       <View style={box}>
-        {tint}
         <LineIcon variant="caption" name="pause" size={13} color={c.muted} />
         <Text variant="caption" tone="muted" numberOfLines={whole ? undefined : 2} style={styles.grow}>
           {words.wait(w)}
@@ -1299,7 +1317,6 @@ function AgentFoot({
   if (status === "failed") {
     return (
       <View style={box}>
-        {tint}
         <Icon name={w.needsAi ? "bolt" : "info"} size={13} color={c.warn} />
         <Text variant="caption" numberOfLines={whole ? undefined : 2} style={[styles.grow, { color: c.warn }]}>
           {w.needsAi ? (
@@ -1319,7 +1336,6 @@ function AgentFoot({
   const said = working ? doing : noteOf(w.spec);
   return (
     <View style={box} accessibilityRole={working ? "progressbar" : undefined}>
-      {tint}
       <AgentFace agentId={w.agentId} size={size} live={false} aura={working} />
       <Text variant={compact ? "caption" : "footnote"} tone="ink2" numberOfLines={lines} style={styles.grow}>
         {compact ? null : <Text style={[styles.footName, { color: c.ink }]}>{look.name}</Text>}
@@ -1353,6 +1369,8 @@ const styles = StyleSheet.create({
   headTop: { alignItems: "flex-start" },
   title: { fontWeight: "600", letterSpacing: 0.1 },
   body: { flexGrow: 1, minWidth: 0 },
+  // Its own height: a trend under it takes the card's free height.
+  bodyKept: { minWidth: 0 },
   num: { fontSize: 30, lineHeight: 34, fontWeight: "700", letterSpacing: -0.9, fontVariant: ["tabular-nums"] },
   numBig: { fontSize: 40, lineHeight: 44, letterSpacing: -1.2 },
   affix: { fontSize: 15, fontWeight: "600", letterSpacing: 0 },
@@ -1392,6 +1410,8 @@ const styles = StyleSheet.create({
   band: { position: "absolute", top: 0, bottom: 0 },
   // The trend and the agent's foot, out to the card's sides and bottom edge (its padding cancelled).
   bottom: { marginBottom: -PAD_Y },
+  bottomGrows: { flexGrow: 1 },
+  trendGrows: { flexGrow: 1, marginBottom: TREND_GAP },
   agentFoot: {
     flexDirection: "row",
     alignItems: "center",

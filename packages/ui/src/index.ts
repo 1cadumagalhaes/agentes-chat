@@ -607,9 +607,11 @@ export {
   type ChartTipAt,
   DitherLine,
   fillEnds,
+  lineAreaClip,
   paintCells,
   paintLineArea,
   useChartCursor,
+  useElementSize,
   useElementWidth,
 } from "./widgets/ChartPieces";
 export { formatWidgetNumber, formatWithUnit, seriesTip, useCountUp, widgetDigits } from "./widgets/format";

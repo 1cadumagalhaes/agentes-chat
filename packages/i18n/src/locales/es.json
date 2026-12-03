@@ -22889,7 +22889,7 @@
       "alerted": "alertó: {{text}}",
       "changed": "Cambió: {{text}}",
       "ask": "Pedir un cambio",
-      "askPlaceholder": "Ej.: sepáralo por canal, o compáralo con la misma semana del año pasado",
+      "askPlaceholder": "Ej.: otro período u otra comparación",
       "askTo": "a {{name}}",
       "send": "Enviar",
       "sent": "{{name}} está rehaciendo el widget.",

@@ -23499,7 +23499,7 @@ export const en = {
       alerted: "alerted: {{text}}",
       changed: "Changed: {{text}}",
       ask: "Ask for a change",
-      askPlaceholder: "E.g.: split it by channel, or compare with the same week last year",
+      askPlaceholder: "E.g.: another period or another comparison",
       askTo: "to {{name}}",
       send: "Send",
       sent: "{{name}} is redoing the widget.",

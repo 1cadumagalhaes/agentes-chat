@@ -54442,7 +54442,7 @@
     "value": "Ask for a change"
   },
   "widgets.panel.askPlaceholder": {
-    "value": "E.g.: split it by channel, or compare with the same week last year"
+    "value": "E.g.: another period or another comparison"
   },
   "widgets.panel.askTo": {
     "value": "to {{name}}"

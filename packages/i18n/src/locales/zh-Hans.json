@@ -21716,7 +21716,7 @@
       "alerted": "提醒：{{text}}",
       "changed": "已更改：{{text}}",
       "ask": "要求修改",
-      "askPlaceholder": "例如：按频道拆分，或与去年同一周对比",
+      "askPlaceholder": "例如：换个时间段，或换种对比",
       "askTo": "发给 {{name}}",
       "send": "发送",
       "sent": "{{name}} 正在重做小组件。",
