@@ -43,7 +43,6 @@ import {
   useTheme,
   useToast,
 } from "@/ui";
-import { FieldGlass, useFieldGlass } from "@/ui/Composer";
 import { router } from "@/ui/navigation";
 import { ToastAnchorInView } from "@/ui/Toast";
 import { openAgentEdit } from "../agents/AgentEditScreen";
@@ -61,8 +60,6 @@ import { widgetEditHref } from "./WidgetEditScreen";
 import { WidgetCard } from "./WidgetView";
 
 const ANDROID = Platform.OS === "android";
-/** "Ask … for a change": a conversation's field, 48 tall and round, its glass as round (`FieldGlass`). */
-const FIELD_RADIUS = 24;
 
 /** Rows of the history shown (the server keeps the latest 20). */
 const HISTORY_SHOWN = 10;
@@ -422,14 +419,11 @@ function WaitFix({ agentId, wait }: { agentId: string; wait: WidgetWait }) {
  * "Ask Theo for a change": a field at the bottom; what is sent goes to the agent, who redoes the widget in place. While
  * the workspace is being deleted it says why it takes none, as a conversation does (ADR 0088 §7). Folded like a book,
  * the field keeps to the half past the fold, never across it (ADR 0212); its fade still spans the screen. On Android
- * the snackbar keeps over the bar while the widget is in view, rising with it on the keyboard. On iOS 26 and later, in
- * a phone's window, it is a conversation's field (`useFieldGlass`): the system's glass (`FieldGlass`), send a plain
- * glyph until there are words to send, then the ink circle; raised elsewhere.
+ * the snackbar keeps over the bar while the widget is in view, rising with it on the keyboard.
  */
 function AskChange({ widget: w, name }: { widget: WidgetDetail; name: string }) {
   const { t } = useTranslation();
   const { colors: c, shadows } = useTheme();
-  const glass = useFieldGlass();
   const insets = useSafeAreaInsets();
   const foldSide = useFoldRoom();
   const { orgId, org } = useOrg();
@@ -487,13 +481,7 @@ function AskChange({ widget: w, name }: { widget: WidgetDetail; name: string }) 
           </Text>
         ) : (
           <Locked when={ask.isPending}>
-            <View
-              style={[
-                styles.field,
-                glass ? null : { backgroundColor: c.raised, boxShadow: `${shadows.e1}, ${shadows.top}` },
-              ]}
-            >
-              <FieldGlass on={glass} radius={FIELD_RADIUS} />
+            <View style={[styles.field, { backgroundColor: c.raised, boxShadow: `${shadows.e1}, ${shadows.top}` }]}>
               <TextInput
                 value={text}
                 onChangeText={setText}
@@ -510,7 +498,7 @@ function AskChange({ widget: w, name }: { widget: WidgetDetail; name: string }) 
                 disabled={!ready}
                 accessibilityRole="button"
                 accessibilityLabel={t("widgets.panel.send")}
-                style={[styles.send, { backgroundColor: ready ? c.ink : glass ? "transparent" : c.plate }]}
+                style={[styles.send, { backgroundColor: ready ? c.ink : c.plate }]}
                 contentStyle={styles.sendIn}
               >
                 <Icon name="send" size={18} color={ready ? c.bg : c.faint} />
@@ -542,7 +530,7 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
     gap: 6,
     minHeight: 48,
-    borderRadius: FIELD_RADIUS,
+    borderRadius: 24,
     paddingLeft: 16,
     paddingRight: 6,
     paddingVertical: 6,

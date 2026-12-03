@@ -29,7 +29,6 @@ import {
   useTheme,
   useToast,
 } from "@/ui";
-import { quietFill, takeSurface, useFieldGlass } from "@/ui/Composer";
 import { withOpacity } from "../chat/turn";
 import { Face } from "../shared/Face";
 import { useColors, useDirectory } from "../shared/hooks";
@@ -175,10 +174,8 @@ export function useVoiceComposer(
   const binned = useSharedValue(0);
 
   const agent = agentId ? dir.agentById.get(agentId) : undefined;
-  // What the take is drawn on: the field's own surface (`Composer`), raised on iOS, Android's tonal fill there; none on
-  // iOS 26's glass, which shows through it (the field's words go out of sight under it, `takeSurface`).
-  const glass = useFieldGlass();
-  const surface = takeSurface(c, glass);
+  // What the take is drawn on: the field's own surface (`Composer`), raised on iOS, Android's tonal fill there.
+  const surface = ANDROID ? c.chrome : c.raised;
   // The agent's sky, deep inside and light at the ends; in the dark the light tone and a paler one. Ink without one.
   const tones: readonly [string, string] = (() => {
     if (!agent) return [c.ink, c.ink];
@@ -315,9 +312,8 @@ export function useVoiceComposer(
           accessibilityLabel={t("voice.holdToRecord")}
           // The gestures' slop counts only for a touch that reaches this view: on iOS the view's own takes it there.
           hitSlop={MIC_SLOP}
-          // At rest one of the capsule's quiet buttons (the neutral fill, a plain glyph on iOS 26's glass); held, ink,
-          // as the one that acts.
-          style={[styles.button, { backgroundColor: phase === "hold" ? c.ink : quietFill(c, glass) }, micStyle]}
+          // At rest one of the capsule's quiet buttons (the neutral fill); held, ink, as the one that acts.
+          style={[styles.button, { backgroundColor: phase === "hold" ? c.ink : c.chip }, micStyle]}
         >
           <View style={styles.center}>
             <Icon name="mic" size={GLYPH} color={phase === "hold" ? c.bg : c.muted} />
@@ -379,7 +375,7 @@ export function useVoiceComposer(
     <Animated.View
       entering={reducedMotion ? undefined : FADE_IN}
       exiting={reducedMotion ? undefined : FADE_OUT}
-      style={[styles.overlay, styles.overlayLive, surface ? { backgroundColor: surface } : null]}
+      style={[styles.overlay, styles.overlayLive, { backgroundColor: surface }]}
     >
       {folding ? null : (
         <Animated.View
@@ -389,8 +385,7 @@ export function useVoiceComposer(
           pointerEvents="none"
         >
           <Animated.View style={lockStyle}>
-            {/* The system's glass where the field is (`useFieldGlass`), the blur elsewhere on iOS. */}
-            <Glass liquid={glass} interactive={false} style={styles.capsule} intensity={50}>
+            <Glass style={styles.capsule} intensity={50}>
               <Icon name="lock" size={14} color={c.muted} />
               <Text variant="footnote" tone="muted" numberOfLines={1}>
                 {t("mobile.voice.slideUpToLock")}
@@ -482,7 +477,7 @@ export function useVoiceComposer(
       pointerEvents="none"
       accessibilityLiveRegion="polite"
     >
-      <Glass liquid={glass} interactive={false} style={styles.lineGlass} intensity={50}>
+      <Glass style={styles.lineGlass} intensity={50}>
         <View style={[styles.dot, { backgroundColor: c.danger }]} />
         <Text variant="footnote" numberOfLines={1} style={styles.lineText}>
           <Text variant="footnote" style={styles.lineBold}>
