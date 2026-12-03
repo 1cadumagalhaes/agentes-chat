@@ -5703,8 +5703,8 @@
       "waiting_one": "Sizi bekleyen {{count}} şey var",
       "waiting_other": "Sizi bekleyen {{count}} şey var",
       "calm": "Şu anda sizi bekleyen bir şey yok.",
-      "new": "Çalışma alanınız hazır. Buradan başlayın.",
-      "newPersonal": "Her şey hazır. Buradan başlayın."
+      "ready": "Çalışma alanınız hazır.",
+      "readyPersonal": "Her şey hazır."
     },
     "start": {
       "label": "Uygulama açıldığında",
@@ -5746,7 +5746,7 @@
       "title": "Her şey yolunda",
       "text": "Ajanlarınız size ihtiyaç duyduklarında burada haber verecek."
     },
-    "firstRun": "Kaldığın yerden devam et · {{total}} adımdan {{done}}"
+    "firstRun": "İlk adımlar · {{total}} adımdan {{done}}"
   },
   "notifications": {
     "title": "Gelen kutusu",
@@ -11840,6 +11840,18 @@
     "pc": "/pc",
     "pcText": "{{name}} bilgisayarında çalıştır",
     "pcInsert": "bunu bilgisayarında çalıştır: ",
+    "add": {
+      "button": "Ekle",
+      "tipAttach": "dosya ekle",
+      "tipEmoji": "emoji",
+      "tipAgent": "ajan",
+      "tipCommand": "komut",
+      "attachText": "Bilgisayarından seç ya da buraya sürükle",
+      "emojiText": "Ya da : ve adını yaz",
+      "mention": "Bir ajan çağır",
+      "mentionText": "Ya da @ ve adını yaz",
+      "commandsText": "Ya da başa / yaz"
+    },
     "format": {
       "toolbar": "Biçimlendirme",
       "bold": "Kalın",
@@ -21876,7 +21888,13 @@
       "bars": "Çubuklar",
       "line": "Çizgi",
       "list": "Liste",
-      "text": "Özet"
+      "text": "Özet",
+      "stats": "Yan yana",
+      "rank": "Sıralama",
+      "days": "Günler",
+      "status": "Durum",
+      "funnel": "Huni",
+      "share": "Bütünün parçaları"
     },
     "schedules": {
       "half": "30 dakikada bir",
@@ -21911,9 +21929,9 @@
       "l": "Büyük"
     },
     "sizeHints": {
-      "s": "Bir kare",
+      "s": "Tek sütun",
       "m": "İki sütun",
-      "l": "İki sütun, iki satır"
+      "l": "İki sütun, daha büyük grafikler"
     },
     "status": {
       "building": "{{name}} widget'ı ve onu güncelleyecek rutini oluşturuyor…",
@@ -21921,6 +21939,15 @@
       "failed": "Güncellenmedi"
     },
     "foot": "{{name}} · {{when}} · {{schedule}}",
+    "doing": {
+      "building": "oluşturuyor…",
+      "updating": "güncelliyor…"
+    },
+    "kindWords": {
+      "went": "{{pct}} devam etti",
+      "fewer": "az",
+      "more": "çok"
+    },
     "failure": {
       "resolve": "Çöz",
       "agent_reported": "{{detail}}",
@@ -22287,7 +22314,13 @@
         "bars": "Yan yana birkaç değer",
         "line": "Zaman içinde nasıl değiştiği",
         "list": "Kısa bir öğe listesi",
-        "text": "Özetleyen birkaç cümle"
+        "text": "Özetleyen birkaç cümle",
+        "stats": "Aynı konudan birkaç sayı, yan yana",
+        "rank": "Yatay çubuklu bir sıralama",
+        "days": "Haftalar boyunca günde bir kare",
+        "status": "Her hizmetin durumu ve son kontrolleri",
+        "funnel": "Yolda insan kaybeden adımlar",
+        "share": "Bir bütünün parçaları"
       }
     },
     "pinTop": "En üste sabitle",

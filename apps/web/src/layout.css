@@ -6850,7 +6850,7 @@ html:not([data-pointer]) .tr-ok:focus-visible {
   flex: 1;
   min-height: 0;
 }
-/* The composer at rest: its one row, the text line (the textarea's padding and line) and the send square. */
+/* The composer at rest: its one row, the text line (the textarea's padding and line) and the send circle. */
 .ac-composer.channel__composer-skeleton {
   flex-direction: row;
   align-items: center;
@@ -6870,7 +6870,7 @@ html:not([data-pointer]) .tr-ok:focus-visible {
   width: var(--composer-row);
   height: var(--composer-row);
   margin-left: auto;
-  border-radius: var(--control-r-sm);
+  border-radius: 50%;
 }
 /* A thread's header in the panel: the title's and the meta's own lines. */
 .channel__skeleton-title,

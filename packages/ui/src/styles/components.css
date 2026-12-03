@@ -7704,35 +7704,72 @@ html:not([data-pointer]) .ac-react:focus-visible {
   box-shadow: var(--focus-ring);
 }
 
-/* Composer: the floating card at the center of the app. Its buttons are a step under the kit's small ones (28, glyphs
-   14), so the box reads as a line of text with tools, not a toolbar; on touch they keep the kit's 32 (below). */
+/* Composer: the floating card at the center of the app, a capsule on one line. Its buttons are circles (36, glyphs 18)
+   with a soft face of their own, so each reads as a button at rest; send is the one in the ink. The card's corner is a
+   circle's plus the room around it (26), so the corners follow the buttons, and it keeps it as two bands. */
 .ac-composer {
-  --composer-btn: 28px;
-  --composer-icon: 14px;
+  --composer-btn: 36px;
+  --composer-icon: 18px;
   /* The words are a message's (the person's Tamanho do texto), on a line 6 taller: 20 at the default 14. */
   --composer-line: calc(var(--msg-text) + 6px);
-  /* One line of text, and the send square: the row's buttons centre on it. */
+  /* One line of text, and the send circle: the row's buttons centre on it. */
   --composer-row: var(--composer-btn);
+  --composer-r: calc(var(--composer-btn) / 2 + var(--space-2));
+  /* Its files' tiles, `--space-2` in from the corner, and their icons 6 in from theirs. */
+  --composer-file-r: calc(var(--composer-r) - var(--space-2));
+  --composer-file-icon-r: calc(var(--composer-file-r) - 6px);
+  /* A crisp hairline and a short shadow; with the focus the line darkens and the card doesn't balloon. */
+  --composer-edge: rgba(23, 23, 22, 0.1);
+  --composer-edge-focus: rgba(23, 23, 22, 0.17);
+  --composer-shadow: 0 1px 2px rgba(23, 23, 22, 0.05), 0 12px 32px -16px rgba(23, 23, 22, 0.18);
+  --composer-shadow-focus: 0 1px 2px rgba(23, 23, 22, 0.06), 0 16px 40px -18px rgba(23, 23, 22, 0.26);
+  /* The buttons' face, and send: a key in the ink with something to send, a quiet circle without. */
+  --composer-face: rgba(23, 23, 22, 0.05);
+  --composer-face-hover: rgba(23, 23, 22, 0.09);
+  --composer-key: linear-gradient(180deg, #2c2c29 0%, #1a1a18 100%);
+  --composer-key-ink: #fbfbfa;
+  --composer-key-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.18), 0 3px 8px -3px rgba(0, 0, 0, 0.25);
+  --composer-rest: rgba(23, 23, 22, 0.06);
+  --composer-rest-ink: rgba(23, 23, 22, 0.34);
   flex-direction: column;
   align-items: stretch;
   gap: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-xl);
+  border-radius: var(--composer-r);
   background: var(--raised);
-  box-shadow: var(--e2), var(--top);
+  box-shadow:
+    0 0 0 1px var(--composer-edge),
+    var(--composer-shadow),
+    var(--top);
   transition: box-shadow 0.2s var(--out);
 }
+[data-theme="dark"] .ac-composer {
+  --composer-edge: rgba(255, 255, 255, 0.1);
+  --composer-edge-focus: rgba(255, 255, 255, 0.17);
+  --composer-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -16px rgba(0, 0, 0, 0.7);
+  --composer-shadow-focus: 0 1px 2px rgba(0, 0, 0, 0.45), 0 16px 40px -18px rgba(0, 0, 0, 0.85);
+  --composer-face: rgba(255, 255, 255, 0.07);
+  --composer-face-hover: rgba(255, 255, 255, 0.12);
+  --composer-key: linear-gradient(180deg, #fbfbf9 0%, #e4e4e0 100%);
+  --composer-key-ink: #151514;
+  --composer-key-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(0, 0, 0, 0.45);
+  --composer-rest: rgba(255, 255, 255, 0.07);
+  --composer-rest-ink: rgba(255, 255, 255, 0.34);
+}
 .ac-composer:focus-within {
-  box-shadow: var(--e3), var(--top);
+  box-shadow:
+    0 0 0 1px var(--composer-edge-focus),
+    var(--composer-shadow-focus),
+    var(--top);
 }
 .ac-composer:is([data-disabled], :has(textarea:disabled)) {
   background: var(--sunken);
   box-shadow: var(--e1);
 }
-/* One row: attach and emoji, the text, the microphone and send, `--space-2` from the card on every side so the
-   buttons' corners are concentric with the card's. One line of text is a button tall; more lines grow the row and
-   the buttons stay at its bottom. */
+/* One row: the "+", the text, the microphone and send, `--space-2` from the card on every side so the circles are
+   concentric with the card's corners. One line of text is a button tall. */
 .ac-composer__row {
   display: flex;
   align-items: flex-end;
@@ -7742,12 +7779,34 @@ html:not([data-pointer]) .ac-react:focus-visible {
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--space-1);
+  gap: 6px;
 }
-/* Send is its own square (below): on touch it is taller than the tools. */
+/* The "+" and the microphone: circles with a soft face (send has its own, below). */
 .ac-composer__tools .ac-btn--icon:not(.ac-composer__send) {
   width: var(--composer-btn);
   height: var(--composer-btn);
+  border-radius: 50%;
+}
+.ac-composer__tools .ac-btn--ghost {
+  background: var(--composer-face);
+  color: var(--ink2);
+}
+.ac-composer__tools .ac-btn--ghost:not([data-on]):is(:hover, [data-state="open"]) {
+  background: var(--composer-face-hover);
+  color: var(--ink);
+}
+.ac-composer__tools .ac-btn--ghost:disabled {
+  color: var(--faint);
+}
+/* The "+" and, while its menu sends there, the emoji picker's place (`trigger` of the popover, never clicked). */
+.ac-composer__add {
+  position: relative;
+  display: inline-flex;
+}
+.ac-composer__anchor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 .ac-composer__tools .ac-btn--icon .ac-icon {
   width: var(--composer-icon);
@@ -7756,8 +7815,8 @@ html:not([data-pointer]) .ac-react:focus-visible {
 .ac-composer__tools:empty {
   display: none;
 }
-/* More than one line (`data-wide`): the text takes the card's whole width, the tools a row of their own under it, at
-   its two ends, the text's edge on the attach button's. */
+/* More than one line (`data-wide`): the text takes the card's whole width, the tools a band of their own under it, at
+   its two ends, the text's edge on the "+"'s glyph. */
 .ac-composer[data-wide] .ac-composer__row {
   flex-wrap: wrap;
   row-gap: var(--space-1);
@@ -7768,6 +7827,9 @@ html:not([data-pointer]) .ac-react:focus-visible {
 }
 .ac-composer[data-wide] .ac-composer__text ~ .ac-composer__tools {
   margin-left: auto;
+}
+.ac-composer[data-wide] textarea {
+  padding-inline: calc((var(--composer-btn) - var(--composer-icon)) / 2);
 }
 /* In the column the height comes from the text (Composer measures it); `flex: 1` from the row layout above would
    pin it to its minimum. */
@@ -7800,6 +7862,11 @@ html:not([data-pointer]) .ac-react:focus-visible {
   min-width: 0;
   padding: var(--space-2) var(--space-2) 0;
 }
+/* What sits on the pills' line, `--space-2` in from the composer's corner, is concentric with it (its files' radius,
+   a pill at a control's height): a context chip, a picker (Início's agent). */
+.ac-composer__pills :is(.ac-composer__pill, .ac-select__trigger) {
+  border-radius: var(--composer-file-r);
+}
 /* Context chips: neutral. Compact controls of the ruler. */
 .ac-composer__pill {
   display: inline-flex;
@@ -7829,15 +7896,15 @@ html:not([data-pointer]) .ac-react:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* Send: the composer's primary square (its buttons' size, r10 concentric with the card), dim until there is something
-   to send. */
+/* Send: the composer's primary circle (its buttons' size, concentric with the card): a key in the ink once there is
+   something to send (or an agent to stop), a quiet circle with a faint arrow until then. */
 .ac-composer__send {
   margin-left: auto;
   flex: none;
   height: var(--composer-row);
   min-width: var(--composer-row);
   padding: 0;
-  border-radius: var(--control-r-sm);
+  border-radius: 50%;
   border: 0;
   display: inline-flex;
   align-items: center;
@@ -7847,18 +7914,14 @@ html:not([data-pointer]) .ac-react:focus-visible {
   font-size: var(--control-fs-sm);
   font-weight: 600;
   cursor: pointer;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 82%, var(--bg)) 0%, var(--ink) 100%);
-  color: var(--bg);
-  box-shadow:
-    inset 0 1px 0 var(--b1-light),
-    0 1px 2px rgba(0, 0, 0, 0.18);
-  opacity: 0.32;
+  background: var(--composer-key);
+  color: var(--composer-key-ink);
+  box-shadow: var(--composer-key-shadow);
   transition:
-    opacity 0.25s var(--spring),
     padding 0.25s var(--spring),
     transform 0.18s var(--spring);
 }
-/* Its square at the composer's size, not the kit's small icon button's width. */
+/* Its circle at the composer's size, not the kit's small icon button's width. */
 .ac-composer__send.ac-btn--icon {
   width: var(--composer-row);
 }
@@ -7867,16 +7930,21 @@ html:not([data-pointer]) .ac-react:focus-visible {
   height: var(--composer-icon);
 }
 .ac-composer__send[data-ready] {
-  opacity: 1;
   cursor: pointer;
 }
 .ac-composer__send:disabled {
   cursor: default;
 }
-/* Off, it stays the primary square, only dimmed (not the generic disabled gray). */
+/* Nothing to send: the quiet circle, not the generic disabled gray. */
 .ac-composer__send.ac-btn:disabled {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 82%, var(--bg)) 0%, var(--ink) 100%);
-  color: var(--bg);
+  background: var(--composer-rest);
+  color: var(--composer-rest-ink);
+  box-shadow: none;
+}
+/* The kit's primary hover keeps the key's face (only lighter). */
+.ac-composer__send.ac-btn:hover:not(:disabled) {
+  background: var(--composer-key);
+  box-shadow: var(--composer-key-shadow);
 }
 .ac-composer__send:active:not(:disabled) {
   transform: scale(0.96);
@@ -7890,7 +7958,6 @@ html:not([data-pointer]) .ac-composer__send:focus-visible {
   position: relative;
 }
 .ac-composer__send[data-mode="stop"] {
-  opacity: 1;
   cursor: pointer;
 }
 .ac-composer__send[data-press] {
@@ -8725,7 +8792,8 @@ html:not([data-pointer]) .ac-formatbar__btn:focus-visible {
   width: 200px;
   max-width: 100%;
   padding: 0 4px 0 6px;
-  border-radius: var(--radius-md);
+  /* In a composer, concentric with the card's corner; elsewhere (a task's files) the kit's. */
+  border-radius: var(--composer-file-r, var(--radius-md));
   background: var(--raised);
   box-shadow:
     0 0 0 1px var(--line),
@@ -8740,7 +8808,7 @@ html:not([data-pointer]) .ac-formatbar__btn:focus-visible {
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--composer-file-icon-r, var(--radius-sm));
   background: var(--sunken);
 }
 .ac-composer__file-text {
@@ -11431,12 +11499,9 @@ html:not([data-pointer]) .ac-filter__option:focus-visible {
     position: absolute;
     inset: calc((var(--fmt-btn) - var(--touch-target)) / 2) 0;
   }
-  /* The kit's touch plates (32, glyphs 16), on a row as tall as its send button (36). */
+  /* The same circles (36, glyphs 18), the words on a line of 22. */
   .ac-composer {
-    --composer-btn: var(--control-h-sm);
-    --composer-icon: var(--control-icon-sm);
     --composer-line: 22px;
-    --composer-row: 36px;
   }
   /* 8 apart: each icon's target grows 4 past its sides, so two targets touch and never overlap. */
   .ac-composer__tools {

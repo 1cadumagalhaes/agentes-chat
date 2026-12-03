@@ -362,7 +362,9 @@
       "connectors.names.datadog_ap1",
       "connectors.names.datadog_ap2",
       "onboarding.areas.list.marketing.title",
-      "onboarding.areas.list.marketing.role"
+      "onboarding.areas.list.marketing.role",
+      "composer.add.tipEmoji",
+      "widgets.kinds.rank"
     ],
     "es": [
       "surface.nudge.hours",
@@ -672,7 +674,8 @@
       "connectors.names.datadog_ap1",
       "connectors.names.datadog_ap2",
       "onboarding.areas.list.marketing.title",
-      "onboarding.areas.list.marketing.role"
+      "onboarding.areas.list.marketing.role",
+      "composer.add.tipEmoji"
     ],
     "fr": [
       "devices.threads",
@@ -1223,7 +1226,9 @@
       "unreads.conversations",
       "empty.appVersion",
       "approval.change.message",
-      "recents.where.code"
+      "recents.where.code",
+      "composer.add.tipEmoji",
+      "composer.add.tipAgent"
     ],
     "de": [
       "rightHand.place.online",
@@ -2183,7 +2188,8 @@
       "onboarding.areas.list.marketing.title",
       "onboarding.areas.list.marketing.role",
       "openOnPhone.tabComputer",
-      "recents.where.thread"
+      "recents.where.thread",
+      "composer.add.tipEmoji"
     ],
     "nl": [
       "rightHand.place.online",
@@ -2894,7 +2900,9 @@
       "openOnPhone.tabComputer",
       "referrals.open",
       "recents.where.thread",
-      "recents.where.code"
+      "recents.where.code",
+      "composer.add.tipEmoji",
+      "composer.add.tipAgent"
     ],
     "ja": [
       "live.sheet.args.k",
@@ -3810,7 +3818,8 @@
       "onboarding.areas.list.marketing.title",
       "onboarding.areas.list.marketing.role",
       "sidebarDms.agentTag",
-      "skills.one.edit"
+      "skills.one.edit",
+      "composer.add.tipEmoji"
     ],
     "tr": [
       "live.canvas.inspector.model",
@@ -4041,7 +4050,8 @@
       "connectors.names.datadog_us5",
       "connectors.names.datadog_eu",
       "connectors.names.datadog_ap1",
-      "connectors.names.datadog_ap2"
+      "connectors.names.datadog_ap2",
+      "composer.add.tipEmoji"
     ],
     "pl": [
       "rightHand.place.online",
@@ -4399,7 +4409,9 @@
       "connectors.names.datadog_ap2",
       "onboarding.areas.list.marketing.title",
       "onboarding.areas.list.marketing.role",
-      "sidebarDms.agentTag"
+      "sidebarDms.agentTag",
+      "composer.add.tipEmoji",
+      "composer.add.tipAgent"
     ],
     "ru": [
       "live.canvas.sizes.short.s",
@@ -4615,6 +4627,7 @@
   },
   "mobile-features": {
     "pt-BR": [
+      "dashboards.example.status2",
       "browser.live.key.Enter",
       "browser.live.key.Escape",
       "browser.live.key.Tab",
@@ -4659,6 +4672,7 @@
       "aiHub.choice.api"
     ],
     "es": [
+      "dashboards.example.share2",
       "devices.os.android",
       "devices.os.ios",
       "devices.cpus",
@@ -4701,6 +4715,8 @@
       "voice.nowPlayingFile"
     ],
     "fr": [
+      "dashboards.example.stats3",
+      "dashboards.example.rank1",
       "devices.os.android",
       "devices.os.ios",
       "devices.cpus",
@@ -4795,6 +4811,8 @@
       "sections.title"
     ],
     "de": [
+      "dashboards.example.status1",
+      "dashboards.example.share1",
       "live.doc.styles.code",
       "devices.status.offline",
       "devices.os.android",
@@ -4878,6 +4896,9 @@
       "taskManager.routine"
     ],
     "it": [
+      "dashboards.example.rank3",
+      "dashboards.example.rank4",
+      "dashboards.example.share1",
       "devices.status.offline",
       "devices.os.android",
       "devices.os.ios",
@@ -4938,6 +4959,10 @@
       "taskManager.routine"
     ],
     "nl": [
+      "dashboards.example.rank1",
+      "dashboards.example.rank3",
+      "dashboards.example.status1",
+      "dashboards.example.share1",
       "devices.status.offline",
       "devices.cpus",
       "devices.connect.computers",
@@ -5086,6 +5111,8 @@
       "aiHub.missionAi"
     ],
     "id": [
+      "dashboards.example.rank4",
+      "dashboards.example.status2",
       "files.type.spreadsheet",
       "drive.kind.spreadsheet",
       "devices.status.offline",

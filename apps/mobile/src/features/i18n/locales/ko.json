@@ -2769,6 +2769,28 @@
       "titlePlaceholder": "위젯의 짧은 이름",
       "titleSaved": "제목을 저장했어요"
     },
+    "example": {
+      "stats1": "방문자",
+      "stats2": "조회",
+      "stats3": "세션",
+      "rank1": "직접",
+      "rank2": "검색",
+      "rank3": "소셜",
+      "rank4": "이메일",
+      "rank5": "광고",
+      "status1": "웹사이트",
+      "status2": "로그인",
+      "status3": "결제",
+      "statusSlow": "10분째 느림",
+      "funnel1": "방문",
+      "funnel2": "가입",
+      "funnel3": "체험",
+      "funnel4": "결제 완료",
+      "share1": "팀",
+      "share2": "개인",
+      "share3": "기업",
+      "share4": "무료"
+    },
     "formatAuto": "{{name}}이(가) 가장 좋은 걸 골라요",
     "newWidget": {
       "realData": "실제 데이터",

@@ -7,17 +7,18 @@ import {
   useRef,
   useState,
 } from "react";
+import type { AgentAppearance } from "../components/AgentLook";
 import { Button } from "../components/Button";
-import { CardHorizon } from "../components/CardHorizon";
 import { CardMore, useCardCut } from "../components/CardMore";
+import { OrbitGlyph } from "../components/OrbitGlyph";
 import { cx } from "../cx";
 import { useDarkTheme } from "../hooks/useDarkTheme";
 import { Icon } from "../icons/Icon";
 import { DitherLine } from "./ChartPieces";
 import { formatWidgetNumber, seriesTip } from "./format";
-import { type KpiWidgetSpec, kpiText, type WidgetSpec, type WidgetStatus } from "./spec";
+import { type KpiWidgetSpec, kpiText, noteOfSpec, type WidgetSpec, type WidgetStatus } from "./spec";
 import { widgetTileVars } from "./tiles";
-import { WidgetBody } from "./WidgetBody";
+import { WidgetBody, type WidgetWords } from "./WidgetBody";
 
 /** "Organize" on a board: the size button, remove, and the grip to drag (or move with the arrow keys). */
 export interface WidgetOrganize {
@@ -44,11 +45,22 @@ export type WidgetCardProps = {
   color: string;
   size: { w: 1 | 2; h: 1 | 2 };
   locale: string;
-  /** Under the body: who updated it and when, "updating…", or why it failed with Resolve. */
-  footer: ReactNode;
-  /** Before the title: the face of the agent who looks after it (the footer then only says when). */
-  face?: ReactNode;
-  buildingText?: string;
+  /**
+   * Who looks after it: its face for the foot (an `AgentAvatar` 24 high), its name before what it says, and its look
+   * (the working orbit's colours).
+   */
+  /** `peek`: the agent alone, with no tile, as it peeks over the card's top edge (the foot keeps `face`). */
+  agent: { face: ReactNode; peek?: ReactNode; name: string; appearance?: AgentAppearance | undefined };
+  /** When its data was read ("54 min ago"), in the head's corner; the head's buttons take its place under the pointer. */
+  when?: string | undefined;
+  /** While it builds or updates: what its agent is doing now ("reading GitHub"), after its name in the foot. */
+  step?: string | undefined;
+  /** The foot's words while it works and no step is known. */
+  working?: { building: string; updating: string };
+  /** In the foot in place of the agent's line: why it failed (with Resolve), or what its update waits on. */
+  footer?: ReactNode;
+  /** The words a few kinds draw with (a funnel's "went on", the days' key). */
+  words?: WidgetWords;
   /** The head's own buttons (Update now, its menu), shown on hover and focus. */
   actions?: ReactNode;
   /** The title opens the widget (its panel). */
@@ -57,7 +69,7 @@ export type WidgetCardProps = {
   organize?: WidgetOrganize | null;
   /**
    * On a board: the card's height is capped (S and M one row, L two) and content past it fades out under "See more",
-   * which opens the widget (`onOpen`); a card with room to spare gets the horizon at its foot.
+   * which opens the widget (`onOpen`).
    */
   board?: CardBoardLabels;
   className?: string;
@@ -72,9 +84,13 @@ export interface CardBoardLabels {
 const FLASH_MS = 1200;
 
 /**
- * A widget on a board (ADR 0135): a neutral card with the cut corner, its title, the block it shows, and a footer.
- * A refresh draws a dither sweep along its top edge and dims the last data under it; new data flashes once in the
- * agent's tone and a number counts up to it. A failure greys the last data out.
+ * A widget on a board (ADR 0135): a neutral card with the cut corner, its title with when its data was read, the
+ * block it shows, a number's trend edge to edge, and its agent's foot: one line 56 high in its chart's light tone, with its face, its name and
+ * what it says about the data (the whole sentence on hover). Building or updating, a light in the agent's tone runs
+ * round the card's edge and the foot says what the agent is doing, its face in the working orbit; the last data stays
+ * readable. New data flashes once in the agent's tone and a number counts up to it. Under the pointer the card stays
+ * put and its agent, on its own with no tile, peeks over the top edge. A failure greys the last data out and its foot
+ * says why.
  */
 export function WidgetCard({
   title,
@@ -83,15 +99,19 @@ export function WidgetCard({
   color,
   size,
   locale,
+  agent,
+  when,
+  step,
+  working,
   footer,
-  face,
-  buildingText,
+  words,
   actions,
   onOpen,
   organize,
   board,
   className,
   style,
+  onPointerEnter,
   ...rest
 }: WidgetCardProps) {
   const dark = useDarkTheme();
@@ -99,8 +119,15 @@ export function WidgetCard({
   const body = useRef<HTMLDivElement>(null);
   const capped = Boolean(board) && !organize;
   const cut = useCardCut(body, capped && Boolean(onOpen));
-  // A number's trend already runs along the foot: no horizon under it.
-  const horizon = capped && status !== "building" && !sparkOf(spec);
+  // The peeking face is drawn once the pointer first comes (a frame later, so its first rise animates too).
+  const [peek, setPeek] = useState<"none" | "mounted" | "on">("none");
+  useEffect(() => {
+    if (peek !== "mounted") return;
+    const frame = requestAnimationFrame(() => setPeek("on"));
+    return () => cancelAnimationFrame(frame);
+  }, [peek]);
+  const busy = status === "building" || status === "updating";
+  const line = busy ? (step ?? (status === "building" ? working?.building : working?.updating)) : noteOfSpec(spec);
   const grip = (e: KeyboardEvent<HTMLButtonElement>) => {
     const delta =
       e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : 0;
@@ -118,14 +145,22 @@ export function WidgetCard({
       data-organize={organize ? "" : undefined}
       data-capped={capped || undefined}
       data-cut={cut.cut || undefined}
+      data-peek={peek === "on" || undefined}
       aria-label={title}
-      aria-busy={status === "building" || status === "updating" || undefined}
+      aria-busy={busy || undefined}
       style={{ ...widgetTileVars(color, dark), ...style }}
+      onPointerEnter={(e) => {
+        if (peek === "none" && !organize && e.pointerType === "mouse") setPeek("mounted");
+        onPointerEnter?.(e);
+      }}
       {...rest}
     >
-      <span className="wg__sweep" aria-hidden="true" />
+      {peek !== "none" && !organize && (
+        <span className="wg__peek" aria-hidden="true">
+          <span>{agent.peek ?? agent.face}</span>
+        </span>
+      )}
       <div className="wg__head">
-        {face && <span className="wg__face">{face}</span>}
         {onOpen && !organize ? (
           <button type="button" className="wg__title" onClick={onOpen}>
             {title}
@@ -133,6 +168,7 @@ export function WidgetCard({
         ) : (
           <span className="wg__title">{title}</span>
         )}
+        {when && status === "ok" && !organize && <span className="wg__time">{when}</span>}
         {organize ? (
           <span className="wg__arr">
             <button
@@ -181,9 +217,10 @@ export function WidgetCard({
           color={color}
           size={size}
           locale={locale}
-          buildingText={buildingText}
           sparkApart
           label={title}
+          withNote={false}
+          words={words}
         />
         {board && cut.cut && onOpen && (
           <CardMore
@@ -194,9 +231,20 @@ export function WidgetCard({
           />
         )}
       </div>
-      <div className="wg__foot">{footer}</div>
       <WidgetBleed spec={status === "building" ? null : spec} color={color} size={size} locale={locale} label={title} />
-      {horizon && <CardHorizon content={body} />}
+      {footer ? (
+        <div className="wg__foot wg__foot--note">{footer}</div>
+      ) : (
+        <div className="wg__foot wg__say" role={busy ? "status" : undefined}>
+          <span className="wg__sayface">
+            {busy ? <OrbitGlyph appearance={agent.appearance}>{agent.face}</OrbitGlyph> : agent.face}
+          </span>
+          <span className="wg__line" title={!busy && line ? line : undefined}>
+            <b>{agent.name}</b>
+            {line ? ` ${line}` : null}
+          </span>
+        </div>
+      )}
     </article>
   );
 }
@@ -207,8 +255,8 @@ function sparkOf(spec: WidgetSpec | null): (KpiWidgetSpec & { spark: number[] })
 }
 
 /**
- * A number's trend at the card's bottom, edge to edge under the footer and clipped by the card's corners: the line's
- * dither runs out at the bottom edge and the last point keeps its square inside the card. Hover, tap or the arrow
+ * A number's trend edge to edge over the agent's foot (or at a preview's bottom), clipped by the card's corners: the
+ * line's dither runs down to the foot's hairline and the last point keeps its square inside the card. Hover, tap or the arrow
  * keys show a point's value (and its date, given `sparkLabels`) in the chat's tip. Null for any other kind.
  */
 export function WidgetBleed({

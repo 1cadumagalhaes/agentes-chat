@@ -5922,8 +5922,8 @@
       "waiting_many": "{{count}} cose ti aspettano",
       "waiting_other": "{{count}} cose ti aspettano",
       "calm": "Niente ti aspetta al momento.",
-      "new": "Il tuo spazio di lavoro è pronto. Inizia da qui.",
-      "newPersonal": "Tutto pronto. Inizia da qui."
+      "ready": "Il tuo spazio di lavoro è pronto.",
+      "readyPersonal": "Tutto pronto."
     },
     "start": {
       "label": "All'apertura dell'app",
@@ -5967,7 +5967,7 @@
       "title": "Tutto in pari",
       "text": "I tuoi agenti ti avviseranno qui quando avranno bisogno di te."
     },
-    "firstRun": "Riprendi da dove eri · {{done}} di {{total}}"
+    "firstRun": "Primi passi · {{done}} di {{total}}"
   },
   "notifications": {
     "title": "Posta in arrivo",
@@ -12405,6 +12405,18 @@
     "pcText": "esegui sul PC di {{name}}",
     "pcText_female": "esegui sul PC di {{name}}",
     "pcInsert": "esegui questo sul tuo PC: ",
+    "add": {
+      "button": "Aggiungi",
+      "tipAttach": "allega",
+      "tipEmoji": "emoji",
+      "tipAgent": "agente",
+      "tipCommand": "comando",
+      "attachText": "Dal computer, o trascinalo qui",
+      "emojiText": "Oppure scrivi : e il nome",
+      "mention": "Chiama un agente",
+      "mentionText": "Oppure scrivi @ e il nome",
+      "commandsText": "Oppure scrivi / all'inizio"
+    },
     "format": {
       "toolbar": "Formattazione",
       "bold": "Grassetto",
@@ -22761,7 +22773,13 @@
       "bars": "Barre",
       "line": "Linea",
       "list": "Elenco",
-      "text": "Riepilogo"
+      "text": "Riepilogo",
+      "stats": "Affiancati",
+      "rank": "Classifica",
+      "days": "Giorni",
+      "status": "Stato",
+      "funnel": "Imbuto",
+      "share": "Parti di un tutto"
     },
     "schedules": {
       "half": "Ogni 30 minuti",
@@ -22796,9 +22814,9 @@
       "l": "Grande"
     },
     "sizeHints": {
-      "s": "Un quadrato",
+      "s": "Una colonna",
       "m": "Due colonne",
-      "l": "Due colonne, due righe"
+      "l": "Due colonne, grafici più grandi"
     },
     "status": {
       "building": "{{name}} sta creando il widget e la routine che lo aggiornerà…",
@@ -22806,6 +22824,15 @@
       "failed": "Non aggiornato"
     },
     "foot": "{{name}} · {{when}} · {{schedule}}",
+    "doing": {
+      "building": "sta creando…",
+      "updating": "sta aggiornando…"
+    },
+    "kindWords": {
+      "went": "{{pct}} ha proseguito",
+      "fewer": "meno",
+      "more": "più"
+    },
     "failure": {
       "resolve": "Risolvi",
       "agent_reported": "{{detail}}",
@@ -23177,7 +23204,13 @@
         "bars": "Alcuni valori uno accanto all'altro",
         "line": "Come è cambiato nel tempo",
         "list": "Un breve elenco di voci",
-        "text": "Qualche frase che lo riassume"
+        "text": "Qualche frase che lo riassume",
+        "stats": "Alcuni numeri dello stesso tema, affiancati",
+        "rank": "Una classifica con barre orizzontali",
+        "days": "Un quadrato al giorno, per settimane",
+        "status": "Come sta ogni servizio, con gli ultimi controlli",
+        "funnel": "Passaggi che perdono persone per strada",
+        "share": "Le parti di un tutto"
       }
     },
     "pinTop": "Fissa in alto",

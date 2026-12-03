@@ -5496,8 +5496,8 @@
     "summary": {
       "waiting_other": "나를 기다리는 항목 {{count}}개",
       "calm": "지금은 나를 기다리는 항목이 없어요.",
-      "new": "워크스페이스가 준비됐어요. 여기서 시작하세요.",
-      "newPersonal": "모두 준비됐어요. 여기서 시작하세요."
+      "ready": "워크스페이스가 준비됐어요.",
+      "readyPersonal": "모두 준비됐어요."
     },
     "start": {
       "label": "앱을 열 때",
@@ -5539,7 +5539,7 @@
       "title": "모두 확인했어요",
       "text": "에이전트가 나를 필요로 하면 여기서 알려 줄 거예요."
     },
-    "firstRun": "하던 곳에서 이어서 · {{total}}개 중 {{done}}개"
+    "firstRun": "첫 단계 · {{total}}개 중 {{done}}개"
   },
   "notifications": {
     "title": "받은편지함",
@@ -11409,6 +11409,18 @@
     "pc": "/pc",
     "pcText": "{{name}}의 PC에서 실행",
     "pcInsert": "PC에서 실행: ",
+    "add": {
+      "button": "추가",
+      "tipAttach": "첨부",
+      "tipEmoji": "이모지",
+      "tipAgent": "에이전트",
+      "tipCommand": "명령",
+      "attachText": "컴퓨터에서 고르거나 여기로 끌어오기",
+      "emojiText": "또는 : 와 이름 입력",
+      "mention": "에이전트 부르기",
+      "mentionText": "또는 @ 와 이름 입력",
+      "commandsText": "또는 맨 앞에 / 입력"
+    },
     "format": {
       "toolbar": "서식",
       "bold": "굵게",
@@ -21227,7 +21239,13 @@
       "bars": "막대",
       "line": "선",
       "list": "목록",
-      "text": "요약"
+      "text": "요약",
+      "stats": "나란히",
+      "rank": "순위",
+      "days": "일별",
+      "status": "상태",
+      "funnel": "퍼널",
+      "share": "구성 비율"
     },
     "schedules": {
       "half": "30분마다",
@@ -21262,9 +21280,9 @@
       "l": "크게"
     },
     "sizeHints": {
-      "s": "한 칸",
+      "s": "한 열",
       "m": "두 열",
-      "l": "두 열, 두 행"
+      "l": "두 열, 더 큰 차트"
     },
     "status": {
       "building": "{{name}}이(가) 위젯과 이를 업데이트할 루틴을 만들고 있어요…",
@@ -21272,6 +21290,15 @@
       "failed": "업데이트되지 않음"
     },
     "foot": "{{name}} · {{when}} · {{schedule}}",
+    "doing": {
+      "building": "만드는 중…",
+      "updating": "업데이트 중…"
+    },
+    "kindWords": {
+      "went": "{{pct}} 다음 단계로",
+      "fewer": "적음",
+      "more": "많음"
+    },
     "failure": {
       "resolve": "해결",
       "agent_reported": "{{detail}}",
@@ -21633,7 +21660,13 @@
         "bars": "몇 가지 값을 나란히",
         "line": "시간에 따라 어떻게 바뀌었는지",
         "list": "짧은 항목 목록",
-        "text": "요약하는 몇 문장"
+        "text": "요약하는 몇 문장",
+        "stats": "같은 주제의 숫자 몇 개를 나란히",
+        "rank": "가로 막대로 보는 순위",
+        "days": "하루 한 칸, 몇 주 동안",
+        "status": "서비스별 상태와 최근 점검",
+        "funnel": "중간에 사람이 빠져나가는 단계",
+        "share": "전체를 이루는 부분"
       }
     },
     "pinTop": "맨 위에 고정",

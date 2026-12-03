@@ -2893,6 +2893,28 @@
       "titlePlaceholder": "Een korte naam voor de widget",
       "titleSaved": "Titel opgeslagen"
     },
+    "example": {
+      "stats1": "Bezoekers",
+      "stats2": "Weergaven",
+      "stats3": "Sessies",
+      "rank1": "Direct",
+      "rank2": "Zoeken",
+      "rank3": "Social",
+      "rank4": "E-mail",
+      "rank5": "Advertenties",
+      "status1": "Website",
+      "status2": "Inloggen",
+      "status3": "Betalingen",
+      "statusSlow": "al 10 min traag",
+      "funnel1": "Bezocht",
+      "funnel2": "Aangemeld",
+      "funnel3": "Geprobeerd",
+      "funnel4": "Betaald",
+      "share1": "Team",
+      "share2": "Persoonlijk",
+      "share3": "Bedrijf",
+      "share4": "Gratis"
+    },
     "formatAuto": "{{name}} kiest de beste",
     "newWidget": {
       "realData": "Echte gegevens",

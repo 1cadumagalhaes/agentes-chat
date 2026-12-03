@@ -29,9 +29,20 @@ const click = (el: Element) => act(async () => fireEvent.click(el));
 const row = (id: string) => document.querySelector(`article[data-message-id="${id}"]`) as HTMLElement;
 const minutesAgo = (m: number) => new Date(NOW.getTime() - m * 60_000).toISOString();
 
-/** The composer's one picker (ADR 0091), opened from its button. */
+/** The composer's "+" menu, opened with the keys as a person would. */
+const openAdd = async () => {
+  const plus = screen().getByRole("button", { name: "Adicionar" });
+  plus.focus();
+  await act(async () => {
+    fireEvent.keyDown(plus, { key: "Enter" });
+    fireEvent.keyUp(plus, { key: "Enter" });
+  });
+  await settle(1);
+  return screen().getByRole("menu", { name: "Adicionar" });
+};
+/** The composer's one picker (ADR 0091), opened from its "+" menu. */
 const openPicker = async () => {
-  await click(screen().getByRole("button", { name: "Emojis, GIFs e figurinhas" }));
+  await click(within(await openAdd()).getByRole("menuitem", { name: /^Emojis, GIFs e figurinhas/ }));
   await settle(3);
   return screen().getByRole("dialog", { name: "Emojis, GIFs e figurinhas" });
 };
@@ -102,7 +113,7 @@ describe("the composer's picker: Emojis, GIFs and Figurinhas (ADR 0091)", () => 
     const empty = seedState({ media: { gifs: false } });
     empty.agents = [];
     await open(empty);
-    await click(screen().getByRole("button", { name: "Emoji" }));
+    await click(within(await openAdd()).getByRole("menuitem", { name: /^Emoji/ }));
     await settle(3);
     const plain = screen().getByRole("dialog", { name: "Emojis" });
     expect(within(plain).queryByRole("tablist")).toBeNull();

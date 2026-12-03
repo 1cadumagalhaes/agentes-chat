@@ -5498,8 +5498,8 @@
     "summary": {
       "waiting_other": "有 {{count}} 件事在等你处理",
       "calm": "目前没有需要你处理的事。",
-      "new": "你的工作区已准备就绪，从这里开始吧。",
-      "newPersonal": "一切就绪，从这里开始吧。"
+      "ready": "你的工作区已准备就绪。",
+      "readyPersonal": "一切就绪。"
     },
     "start": {
       "label": "打开应用时",
@@ -5543,7 +5543,7 @@
       "title": "全部处理完了",
       "text": "当你的智能体需要你时，会在这里告诉你。"
     },
-    "firstRun": "从上次的地方继续 · {{done}}/{{total}}"
+    "firstRun": "入门步骤 · {{done}}/{{total}}"
   },
   "notifications": {
     "title": "收件箱",
@@ -11487,6 +11487,18 @@
     "pcText": "在 {{name}} 的电脑上运行",
     "pcText_female": "在 {{name}} 的电脑上运行",
     "pcInsert": "在你的电脑上运行：",
+    "add": {
+      "button": "添加",
+      "tipAttach": "附件",
+      "tipEmoji": "表情",
+      "tipAgent": "智能体",
+      "tipCommand": "命令",
+      "attachText": "从电脑选择，或拖到这里",
+      "emojiText": "或输入 : 和名称",
+      "mention": "呼叫智能体",
+      "mentionText": "或输入 @ 和名称",
+      "commandsText": "或在开头输入 /"
+    },
     "format": {
       "toolbar": "格式",
       "bold": "粗体",
@@ -21418,7 +21430,13 @@
       "bars": "柱状图",
       "line": "折线图",
       "list": "列表",
-      "text": "摘要"
+      "text": "摘要",
+      "stats": "并排",
+      "rank": "排行",
+      "days": "按天",
+      "status": "运行状态",
+      "funnel": "漏斗",
+      "share": "占比"
     },
     "schedules": {
       "half": "每 30 分钟",
@@ -21453,9 +21471,9 @@
       "l": "大"
     },
     "sizeHints": {
-      "s": "一格",
+      "s": "一列",
       "m": "两列",
-      "l": "两列两行"
+      "l": "两列，更大的图表"
     },
     "status": {
       "building": "{{name}} 正在创建小组件和负责更新它的例行工作…",
@@ -21463,6 +21481,15 @@
       "failed": "未更新"
     },
     "foot": "{{name}} · {{when}} · {{schedule}}",
+    "doing": {
+      "building": "正在创建…",
+      "updating": "正在更新…"
+    },
+    "kindWords": {
+      "went": "{{pct}} 进入下一步",
+      "fewer": "少",
+      "more": "多"
+    },
     "failure": {
       "resolve": "解决",
       "agent_reported": "{{detail}}",
@@ -21824,7 +21851,13 @@
         "bars": "几个数值并排对比",
         "line": "随时间的变化",
         "list": "一份简短的条目列表",
-        "text": "几句话概括"
+        "text": "几句话概括",
+        "stats": "同一主题的几个数字并排",
+        "rank": "用横向条形展示的排行",
+        "days": "每天一格，持续数周",
+        "status": "每个服务的状态和最近的检查",
+        "funnel": "沿途流失用户的各个步骤",
+        "share": "整体的各个部分"
       }
     },
     "pinTop": "置顶",

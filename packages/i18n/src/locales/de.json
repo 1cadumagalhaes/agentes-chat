@@ -5735,8 +5735,8 @@
       "waiting_one": "{{count}} Sache wartet auf dich",
       "waiting_other": "{{count}} Sachen warten auf dich",
       "calm": "Gerade wartet nichts auf dich.",
-      "new": "Dein Workspace ist bereit. Fang hier an.",
-      "newPersonal": "Alles ist bereit. Fang hier an."
+      "ready": "Dein Workspace ist bereit.",
+      "readyPersonal": "Alles ist bereit."
     },
     "start": {
       "label": "Wenn die App startet",
@@ -5778,7 +5778,7 @@
       "title": "Alles erledigt",
       "text": "Deine Agenten sagen dir hier Bescheid, wenn sie dich brauchen."
     },
-    "firstRun": "Mach weiter, wo du aufgehört hast · {{done}} von {{total}}"
+    "firstRun": "Erste Schritte · {{done}} von {{total}}"
   },
   "notifications": {
     "title": "Posteingang",
@@ -11913,6 +11913,18 @@
     "pc": "/pc",
     "pcText": "auf dem PC von {{name}} ausführen",
     "pcInsert": "führ das auf deinem PC aus: ",
+    "add": {
+      "button": "Hinzufügen",
+      "tipAttach": "anhängen",
+      "tipEmoji": "Emoji",
+      "tipAgent": "Agent",
+      "tipCommand": "Befehl",
+      "attachText": "Vom Computer oder hierher ziehen",
+      "emojiText": "Oder tippe : und den Namen",
+      "mention": "Einen Agenten rufen",
+      "mentionText": "Oder tippe @ und den Namen",
+      "commandsText": "Oder tippe / am Anfang"
+    },
     "format": {
       "toolbar": "Formatierung",
       "bold": "Fett",
@@ -21962,7 +21974,13 @@
       "bars": "Balken",
       "line": "Linie",
       "list": "Liste",
-      "text": "Zusammenfassung"
+      "text": "Zusammenfassung",
+      "stats": "Nebeneinander",
+      "rank": "Rangliste",
+      "days": "Tage",
+      "status": "Zustand",
+      "funnel": "Trichter",
+      "share": "Anteile"
     },
     "schedules": {
       "half": "Alle 30 Minuten",
@@ -21997,9 +22015,9 @@
       "l": "Groß"
     },
     "sizeHints": {
-      "s": "Ein Quadrat",
+      "s": "Eine Spalte",
       "m": "Zwei Spalten",
-      "l": "Zwei Spalten, zwei Zeilen"
+      "l": "Zwei Spalten, größere Diagramme"
     },
     "status": {
       "building": "{{name}} baut das Widget und die Routine, die es aktualisieren wird…",
@@ -22007,6 +22025,15 @@
       "failed": "Nicht aktualisiert"
     },
     "foot": "{{name}} · {{when}} · {{schedule}}",
+    "doing": {
+      "building": "baut…",
+      "updating": "aktualisiert…"
+    },
+    "kindWords": {
+      "went": "{{pct}} machten weiter",
+      "fewer": "weniger",
+      "more": "mehr"
+    },
     "failure": {
       "resolve": "Beheben",
       "agent_reported": "{{detail}}",
@@ -22373,7 +22400,13 @@
         "bars": "Ein paar Werte nebeneinander",
         "line": "Wie es sich im Lauf der Zeit verändert hat",
         "list": "Eine kurze Liste von Einträgen",
-        "text": "Ein paar Sätze, die es zusammenfassen"
+        "text": "Ein paar Sätze, die es zusammenfassen",
+        "stats": "Ein paar Zahlen zu einem Thema, nebeneinander",
+        "rank": "Eine Rangliste mit liegenden Balken",
+        "days": "Ein Quadrat pro Tag, über Wochen",
+        "status": "Wie es jedem Dienst geht, mit den letzten Prüfungen",
+        "funnel": "Schritte, auf denen Leute abspringen",
+        "share": "Die Teile eines Ganzen"
       }
     },
     "pinTop": "Oben anheften",

@@ -6183,8 +6183,8 @@ export const ptBR = {
       waiting_one: "{{count}} coisa esperando você",
       waiting_other: "{{count}} coisas esperando você",
       calm: "Nada esperando você agora.",
-      new: "Seu workspace está pronto. Comece por aqui.",
-      newPersonal: "Tudo pronto. Comece por aqui.",
+      ready: "Seu workspace está pronto.",
+      readyPersonal: "Tudo pronto.",
     },
     start: {
       label: "Ao abrir o app",
@@ -6216,7 +6216,7 @@ export const ptBR = {
     action: { review: "Revisar", answer: "Responder", open: "Abrir" },
     calm: { title: "Tudo em dia", text: "Seus agentes avisam aqui quando precisarem de você." },
     /** One line back to the right hand's first-run checklist while a row is left (ADR 0155 §6). */
-    firstRun: "Continue de onde parou · {{done}} de {{total}}",
+    firstRun: "Primeiros passos · {{done}} de {{total}}",
   },
   notifications: {
     title: "Caixa de entrada",
@@ -12618,6 +12618,20 @@ export const ptBR = {
     pcText: "rodar no PC do {{name}}",
     pcText_female: "rodar no PC da {{name}}",
     pcInsert: "rode no seu PC: ",
+    /** The round "+" at the start of the message box and its menu (each item's name comes from elsewhere). */
+    add: {
+      button: "Adicionar",
+      /** Its tip, a list of these words ("Anexar, emoji, agente ou comando"). */
+      tipAttach: "anexar",
+      tipEmoji: "emoji",
+      tipAgent: "agente",
+      tipCommand: "comando",
+      attachText: "Do computador, ou arraste para cá",
+      emojiText: "Ou digite : e o nome",
+      mention: "Chamar um agente",
+      mentionText: "Ou digite @ e o nome",
+      commandsText: "Ou digite / no começo",
+    },
     format: {
       toolbar: "Formatação",
       bold: "Negrito",
@@ -22996,6 +23010,12 @@ export const ptBR = {
       line: "Linha",
       list: "Lista",
       text: "Resumo",
+      stats: "Números lado a lado",
+      rank: "Ranking",
+      days: "Dias",
+      status: "Saúde",
+      funnel: "Funil",
+      share: "Partes do todo",
     },
     schedules: {
       half: "A cada 30 min",
@@ -23020,13 +23040,17 @@ export const ptBR = {
     },
     sizes: { label: "Tamanho", s: "P", m: "M", l: "G" },
     sizeNames: { s: "Pequeno", m: "Médio", l: "Grande" },
-    sizeHints: { s: "Um quadrado", m: "Duas colunas", l: "Duas colunas, duas linhas" },
+    sizeHints: { s: "Uma coluna", m: "Duas colunas", l: "Duas colunas, gráficos maiores" },
     status: {
       building: "{{name}} está montando o widget e a rotina que vai atualizar…",
       updating: "{{name}} atualizando…",
       failed: "Não atualizou",
     },
     foot: "{{name}} · {{when}} · {{schedule}}",
+    /** In a card's foot while its agent works and no step is known, after its name ("Ada montando…"). */
+    doing: { building: "montando…", updating: "atualizando…" },
+    /** Words some kinds draw with: a funnel step's share that went on from the one before, the ends of the days' key. */
+    kindWords: { went: "{{pct}} seguiram", fewer: "menos", more: "mais" },
     failure: {
       resolve: "Resolver",
       agent_reported: "{{detail}}",
@@ -23386,6 +23410,12 @@ export const ptBR = {
         line: "Como mudou ao longo do tempo",
         list: "Uma lista curta de itens",
         text: "Algumas frases que resumem",
+        stats: "Alguns números do mesmo assunto, lado a lado",
+        rank: "Um ranking com barras deitadas",
+        days: "Um quadradinho por dia, ao longo de semanas",
+        status: "Como cada serviço está, com as últimas checagens",
+        funnel: "Etapas que perdem gente pelo caminho",
+        share: "As partes de um todo",
       },
     },
     pinTop: "Fixar no topo",

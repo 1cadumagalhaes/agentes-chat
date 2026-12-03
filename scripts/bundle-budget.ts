@@ -10,12 +10,12 @@ import { join } from "node:path";
 export const BUDGET = {
   /** The entry and every chunk index.html preloads with it: what runs before anything shows. */
   startJs: 780,
-  /** The stylesheets index.html loads. */
-  startCss: 116,
+  /** The stylesheets index.html loads (119: the widgets' six kinds and their agent's foot, ADR 0135). */
+  startCss: 119,
   /** Any one script of the app, a page's or a library's (not the diagram frame's own files). */
   chunk: 225,
-  /** One language's words (loaded with the app, the person's language only). */
-  locale: 360,
+  /** One language's words (loaded with the app, the person's language only; 365: the widgets' six kinds, ADR 0135). */
+  locale: 365,
 } as const;
 
 const kib = (bytes: number) => Math.round(bytes / 1024);

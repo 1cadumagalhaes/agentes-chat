@@ -5516,8 +5516,8 @@
     "summary": {
       "waiting_other": "{{count}} hal menunggumu",
       "calm": "Tidak ada yang menunggumu saat ini.",
-      "new": "Ruang kerjamu sudah siap. Mulai dari sini.",
-      "newPersonal": "Semua sudah siap. Mulai dari sini."
+      "ready": "Ruang kerjamu sudah siap.",
+      "readyPersonal": "Semua sudah siap."
     },
     "start": {
       "label": "Saat aplikasi dibuka",
@@ -5561,7 +5561,7 @@
       "title": "Semua beres",
       "text": "Agenmu akan memberi tahu di sini saat mereka membutuhkanmu."
     },
-    "firstRun": "Lanjutkan dari terakhir · {{done}} dari {{total}}"
+    "firstRun": "Langkah pertama · {{done}} dari {{total}}"
   },
   "notifications": {
     "title": "Kotak masuk",
@@ -11473,6 +11473,18 @@
     "pcText": "jalankan di PC {{name}}",
     "pcText_female": "jalankan di PC {{name}}",
     "pcInsert": "jalankan ini di PC-mu: ",
+    "add": {
+      "button": "Tambah",
+      "tipAttach": "lampirkan",
+      "tipEmoji": "emoji",
+      "tipAgent": "agen",
+      "tipCommand": "perintah",
+      "attachText": "Dari komputer, atau seret ke sini",
+      "emojiText": "Atau ketik : dan namanya",
+      "mention": "Panggil agen",
+      "mentionText": "Atau ketik @ dan namanya",
+      "commandsText": "Atau ketik / di awal"
+    },
     "format": {
       "toolbar": "Format",
       "bold": "Tebal",
@@ -21341,7 +21353,13 @@
       "bars": "Batang",
       "line": "Garis",
       "list": "Daftar",
-      "text": "Ringkasan"
+      "text": "Ringkasan",
+      "stats": "Berdampingan",
+      "rank": "Peringkat",
+      "days": "Hari",
+      "status": "Kesehatan",
+      "funnel": "Corong",
+      "share": "Bagian dari keseluruhan"
     },
     "schedules": {
       "half": "Setiap 30 menit",
@@ -21376,9 +21394,9 @@
       "l": "Besar"
     },
     "sizeHints": {
-      "s": "Satu kotak",
+      "s": "Satu kolom",
       "m": "Dua kolom",
-      "l": "Dua kolom, dua baris"
+      "l": "Dua kolom, grafik lebih besar"
     },
     "status": {
       "building": "{{name}} sedang membuat widget dan rutinitas yang akan memperbaruinya…",
@@ -21386,6 +21404,15 @@
       "failed": "Tidak diperbarui"
     },
     "foot": "{{name}} · {{when}} · {{schedule}}",
+    "doing": {
+      "building": "sedang membuat…",
+      "updating": "sedang memperbarui…"
+    },
+    "kindWords": {
+      "went": "{{pct}} lanjut",
+      "fewer": "lebih sedikit",
+      "more": "lebih banyak"
+    },
     "failure": {
       "resolve": "Selesaikan",
       "agent_reported": "{{detail}}",
@@ -21747,7 +21774,13 @@
         "bars": "Beberapa nilai berdampingan",
         "line": "Perubahannya dari waktu ke waktu",
         "list": "Daftar singkat berisi beberapa item",
-        "text": "Beberapa kalimat yang merangkumnya"
+        "text": "Beberapa kalimat yang merangkumnya",
+        "stats": "Beberapa angka dari satu topik, berdampingan",
+        "rank": "Peringkat dengan batang mendatar",
+        "days": "Satu kotak per hari, selama berminggu-minggu",
+        "status": "Kondisi tiap layanan, dengan pemeriksaan terakhirnya",
+        "funnel": "Langkah yang kehilangan orang di tengah jalan",
+        "share": "Bagian-bagian dari keseluruhan"
       }
     },
     "pinTop": "Sematkan di atas",
