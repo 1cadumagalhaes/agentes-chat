@@ -69,6 +69,9 @@ const AGENTS: Agent[] = AGENT_ROWS.map(([name, role, color], i) => ({
   appearance: { color, eyes: "round" },
 }));
 
+/** Their ids, for a screen that draws their faces (the team past Chats' end, `PreviewRows`), in the same order. */
+export const STAND_IN_AGENT_IDS = AGENTS.map((agent) => agent.id);
+
 /** A cache of the screen's own, holding the person, their workspace's people and agents, never read again. */
 export function meStandInCache(): QueryClient {
   const cache = new QueryClient({

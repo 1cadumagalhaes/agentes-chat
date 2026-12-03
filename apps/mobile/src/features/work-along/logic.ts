@@ -4,6 +4,7 @@ import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import type { WorkItem } from "@agenteschat/client/lib/working";
 import type { TFunction } from "i18next";
 import { needsHeaderBlur } from "@/lib/nav";
+import { TOOLBAR_TOP } from "@/ui/toolbar-glass";
 import { latestFirst } from "../chats/logic";
 import { type AppHref, chatHref } from "../links/logic";
 
@@ -104,11 +105,10 @@ export const alongStripBottom = (os: string, safeBottom: number) => (os === "ios
 export const ALONG_LINE = 44;
 
 /**
- * Where the toolbar's glass ends over the home indicator's room: the capsule stands this far over the bottom safe
- * area, with a gap above the toolbar. Seen on the iPhone's simulator (iOS 27): the bar's items are 48 tall, 8 over
- * the safe area's top.
+ * How far the capsule's foot stands over the screen's bottom edge: 22 over the top of the toolbar's glass
+ * (`TOOLBAR_TOP`), which the system places from that edge whatever the bottom safe area (the iPhone SE has none).
  */
-export const TOOLBAR_RISE = 64;
+export const TOOLBAR_RISE = TOOLBAR_TOP + 22;
 
 /** The room the tab roots' lists keep at their end for the capsule over the toolbar (the toolbar's own is the system's). */
 export const ALONG_OVER_TOOLBAR = ALONG_LINE + 12;

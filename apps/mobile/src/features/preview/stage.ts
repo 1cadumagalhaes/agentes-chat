@@ -4,8 +4,8 @@ import { PERF_BENCH } from "@/lib/perf-bench";
 
 /**
  * Measuring builds only (`PERF_BENCH`): what the scripted preview (`app/preview`) reaches on the screens under the
- * bar. The first tab's list hands its scroll view here, so the script can take it to its end; a page in front hands
- * its own (`useStageScroll`), so the script can take it under the bar.
+ * bar. The first tab's list hands its scroll view here, so the script can take it to its end and hold it pulled past
+ * it; a page in front hands its own (`useStageScroll`), so the script can take it under the bar.
  */
 interface Scrolls {
   scrollToEnd(options?: { animated?: boolean }): void;
@@ -20,10 +20,23 @@ interface Search {
   cancel(): void;
 }
 
-export const stage: { scroll: { current: Scrolls | null } | null; v: string; search: Search | null } = {
+export const stage: {
+  scroll: { current: Scrolls | null } | null;
+  v: string;
+  search: Search | null;
+  /**
+   * The list under a peek held as a finger holds it, or let go (`usePullPastEnd`): held, an offset the walk sets past
+   * the list's end reads as a pull, so the pictures show what a pull raises.
+   */
+  hold: ((on: boolean) => void) | null;
+  /** Chats held this many points past its end, its team up (the preview's `PreviewRows`). */
+  pullPastEnd: ((by: number) => void) | null;
+} = {
   scroll: null,
   v: "",
   search: null,
+  hold: null,
+  pullPastEnd: null,
 };
 
 /**
