@@ -36,6 +36,8 @@ import { callWhenBack, type MachineCaller, MachineRequestError } from "../machin
 import { requestMadePassword, requestVaultKey, vaultUpdateText } from "../machine-provider";
 import { MachineOfflineError, MachinePausedError } from "../machines";
 import { missionOfRun } from "../mission-context";
+import { notifyComputerNoChrome } from "../notification-producers";
+import type { NotificationDeps } from "../notifications";
 import { isRightHand } from "../right-hand";
 import { machineScope, screenKey } from "../right-hand-seats";
 import { getSandboxSettings, SANDBOX_SCOPE, SandboxUnavailableError, withConnectedMachine } from "../sandbox";
@@ -325,10 +327,24 @@ export async function reportChromeFailure(
   error: unknown,
   at: { orgId: string; agentId: string; runId?: string; machineId: string },
   now = Date.now(),
+  /** A Chrome missing on a person's computer is also told to them (`notifyComputerNoChrome`, once a day). */
+  tell?: NotificationDeps,
 ) {
-  if (!errors || !(error instanceof MachineRequestError) || error.code !== "browser_unavailable") return;
+  if (!(error instanceof MachineRequestError) || error.code !== "browser_unavailable") return;
   const kind = chromeFailureKind(error.message);
   if (!kind) return;
+  if (tell && kind === "missing") {
+    const machine = await hub?.status(at.machineId).catch(() => null);
+    if (machine && machine.kind !== "managed") {
+      await notifyComputerNoChrome(
+        tell,
+        { id: machine.id, orgId: machine.orgId, name: machine.name, pairedByUserId: machine.pairedByUserId ?? null },
+        new Date(now),
+        true,
+      ).catch(() => undefined);
+    }
+  }
+  if (!errors) return;
   const key = `${at.machineId}:${kind}`;
   if (now - (chromeReported.get(key) ?? Number.NEGATIVE_INFINITY) < CHROME_REPORT_EVERY_MS) return;
   // ponytail: per-process memory, so each replica reports once; a shared table if replicas multiply.
@@ -950,7 +966,10 @@ export function createBrowserToolSource(deps: BrowserToolDeps): ToolSource & { r
           ctx.signal,
         );
       } catch (error) {
-        await reportChromeFailure(deps.errors, hub, error, { ...ids(ctx), machineId: status.machineId });
+        await reportChromeFailure(deps.errors, hub, error, { ...ids(ctx), machineId: status.machineId }, undefined, {
+          db: ctx.db,
+          pubsub: deps.pubsub,
+        });
         refuseIfOff(error, status);
         return { ok: false, text: explain(error, status.machineName) };
       }
@@ -993,7 +1012,10 @@ export function createBrowserToolSource(deps: BrowserToolDeps): ToolSource & { r
             ctx.signal,
           );
         } catch (error) {
-          await reportChromeFailure(deps.errors, hub, error, { ...ids(ctx), machineId: status.machineId });
+          await reportChromeFailure(deps.errors, hub, error, { ...ids(ctx), machineId: status.machineId }, undefined, {
+            db: ctx.db,
+            pubsub: deps.pubsub,
+          });
           refuseIfOff(error, status);
           return [{ ok: false, text: explain(error, status.machineName) }];
         }

@@ -19142,10 +19142,25 @@
       "expired": "{{name}} tidak menjawab tepat waktu",
       "failed": "{{name}} tidak bisa menjawab",
       "failedNote": "{{name}} tidak bisa menyelesaikan",
+      "delivered": "{{name}} sudah menerimanya: tidak ada yang perlu dijawab",
+      "stopped": "{{name}} berhenti sebelum selesai",
+      "neverStarted": "{{name}} tidak pernah memulainya",
+      "noReply": "{{name}} selesai tanpa membalas",
       "asked": "{{name}} bertanya",
       "wrote": "{{name}} menulis",
       "answerOf": "Jawaban {{name}}",
       "private": "Obrolan khusus antara {{from}} dan {{to}}"
+    },
+    "consultReason": {
+      "noReply": "Berakhir tanpa jawaban.",
+      "stopped": "Seseorang sengaja menghentikan pekerjaannya.",
+      "chainStopped": "Berhenti bersama pekerjaan yang memintanya.",
+      "neverStarted": "Tidak ada pekerjaan untuk ini yang sempat dimulai.",
+      "waitedComputer": "Komputernya tidak bisa mengambilnya selama berjam-jam.",
+      "waitedPlan": "Paket atau anggaran AI-nya tetap di batas selama berjam-jam.",
+      "waitedAi": "AI-nya tetap tidak tersedia selama berjam-jam.",
+      "waitedWork": "Tertahan di belakang tugas panjang yang sedang dikerjakannya.",
+      "again": "{{why}} Untuk mencoba lagi, bicaralah dengan {{name}}."
     },
     "consultGroup": {
       "progress": "{{done}} dari {{total}}",
@@ -19172,6 +19187,10 @@
       "answered": "sudah menjawab",
       "noAnswer": "tidak menjawab",
       "notFinished": "tidak selesai",
+      "delivered": "terkirim",
+      "stopped": "berhenti",
+      "neverStarted": "tidak dimulai",
+      "noReply": "selesai tanpa membalas",
       "someAnswered": "{{done}} dari {{total}} menjawab",
       "labelMany": "Percakapan {{from}} dengan {{to}}",
       "askedHere": "meminta",
@@ -20153,6 +20172,10 @@
   },
   "browser": {
     "title": "Browser",
+    "chrome": {
+      "get": "Unduh Google Chrome",
+      "notFound": "Perlu Google Chrome: tidak ditemukan di {{computer}}"
+    },
     "agent": {
       "description": "Browser khusus untuk {{name}}, di komputer ini. Browser ini membuka situs, membaca halaman, dan mengisi formulir.",
       "use": "Bisa memakai browser",
@@ -20243,6 +20266,9 @@
       "offHelp": "Orang yang menghubungkan komputer menyalakannya di sini atau di aplikasi agentes.chat di komputer itu: Pengaturan › {{device}} ini › Folder dan alat.",
       "needsCommand": "Butuh perintah",
       "notReady": "Belum siap",
+      "needsChrome": "Perlu Google Chrome",
+      "noChrome": "Google Chrome tidak ditemukan di {{computer}}, jadi browser agen tidak bisa dibuka di sana. Instal, lalu Chrome langsung dipakai tanpa memulai ulang.",
+      "chromeForTesting": "Komputer ini tidak punya Google Chrome, jadi agen memakai Chrome for Testing, yang tidak memperbarui dirinya sendiri.",
       "turnOff": "Matikan",
       "turnOffLabel": "Matikan browser di komputer ini",
       "inUse": "Sedang dipakai",
@@ -20429,6 +20455,10 @@
       "goNotAllowed": "Itu di luar situs yang boleh dibuka {{name}}.",
       "goBadAddress": "Itu sepertinya bukan alamat. Coba example.com.",
       "goFailed": "Situs tidak terbuka. Periksa alamatnya.",
+      "chromeMissing": "{{computer}} tidak punya Google Chrome, yang dipakai browser. Instal di sana, lalu coba lagi.",
+      "chromeMissingAdmin": "{{computer}} tidak punya Google Chrome, yang dipakai browser. Admin-nya perlu menjalankan lagi penginstal agentes.chat di komputer itu.",
+      "chromeMissingCloud": "Google Chrome tidak ada di {{computer}}, dan agentes.chat yang memperbaikinya. Coba lagi nanti.",
+      "chromeOutdated": "Google Chrome di {{computer}} lebih lama dari versi terakhir yang dipakai browser ini. Perbarui di sana, lalu coba lagi.",
       "backTitle": "Kembalikan ke {{name}}",
       "backLabel": "Catatan untuk {{name}}",
       "backPlaceholder": "Opsional: ada yang perlu diketahui {{name}}?",

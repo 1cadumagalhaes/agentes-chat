@@ -61,6 +61,7 @@ import {
   stampSignOuts,
   storedExecutors,
   storeMachineAccess,
+  storeMachineBrowser,
   storeMachineExecutors,
   storeMachinePermissions,
   storeMachineToolchains,
@@ -769,25 +770,25 @@ export function createMachineHub(deps: MachineHubDeps) {
 
   /**
    * ADR 0133: the computer's runner drives its own Google Chrome now and found none (one that updated itself, say),
-   * so its agents' browsers fail until someone installs it. The Cloud's computers are ours to fix: an error report.
+   * nor could fetch Chrome for Testing instead (protocol 101), so its agents' browsers fail until someone installs it. The Cloud's computers are ours to fix: an error report.
    * Elsewhere, with the browser on, the person who can install it hears it once. The agent also says so when it
    * tries.
    */
   async function chromeWentMissing(
-    machine: Pick<MachineRow, "id" | "orgId" | "name" | "kind" | "pairedByUserId">,
-    frame: Extract<RunnerFrame, { type: "hello" }>,
+    machine: Pick<MachineRow, "id" | "orgId" | "name" | "kind" | "pairedByUserId" | "os">,
+    browserOn: boolean,
   ) {
     if (machine.kind === "managed") {
       deps.errors?.capture(new Error("Google Chrome failed an agent's browser (missing)"), {
         org_id: machine.orgId,
         machine_id: machine.id,
-        os: frame.os,
+        os: machine.os,
         browser_failure: "missing",
-        reason: "agentes.chat found no Google Chrome on this computer when it connected.",
+        reason: "agentes.chat found no Google Chrome on this computer.",
       });
       return;
     }
-    if (frame.access?.tools.browser !== true) return;
+    if (!browserOn) return;
     await notifyComputerNoChrome({ db, pubsub }, machine, new Date());
   }
 
@@ -1008,7 +1009,7 @@ export function createMachineHub(deps: MachineHubDeps) {
       deps.log?.warn("managed machine hello failed", { machineId: machine.id, error: String(error) }),
     );
     if (frame.browser?.chromeMissing && !machine.executors?.browser?.chromeMissing) {
-      await chromeWentMissing(machine, frame).catch((error) =>
+      await chromeWentMissing({ ...machine, os: frame.os }, frame.access?.tools.browser === true).catch((error) =>
         deps.log?.warn("missing Chrome notice failed", { machineId: machine.id, error: String(error) }),
       );
     }
@@ -1848,6 +1849,17 @@ export function createMachineHub(deps: MachineHubDeps) {
         await storeMachineToolchains({ db, pubsub }, conn.machineId, frame.toolchains).catch((error) =>
           deps.log?.warn("toolchains.changed failed", { machineId: conn.machineId, error: String(error) }),
         );
+      } else if (frame.type === "browser.changed") {
+        const machineId = conn.machineId;
+        try {
+          const before = await storeMachineBrowser({ db, pubsub }, machineId, frame.browser);
+          if (frame.browser.chromeMissing && !before?.chromeMissing) {
+            const row = await getMachineById(db, machineId);
+            if (row && !row.deletedAt) await chromeWentMissing(row, row.access?.tools.browser === true);
+          }
+        } catch (error) {
+          deps.log?.warn("browser.changed failed", { machineId, error: String(error) });
+        }
       } else if (frame.type === "permissions.changed") {
         await storeMachinePermissions({ db, pubsub }, conn.machineId, frame.permissions, frame.allowed).catch((error) =>
           deps.log?.warn("permissions.changed failed", { machineId: conn.machineId, error: String(error) }),

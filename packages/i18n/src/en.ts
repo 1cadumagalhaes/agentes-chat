@@ -20708,11 +20708,35 @@ export const en = {
       failed: "{{name}} couldn't answer",
       /** Work handed off (`tell_agent`) that its agent couldn't finish. */
       failedNote: "{{name}} couldn't finish",
+      /** A note that reached its agent and needed no answer (news, a heads-up). */
+      delivered: "{{name}} got it: nothing to answer",
+      /** A person stopped the agent's work on it, or the work that asked for it. */
+      stopped: "{{name}} stopped before finishing",
+      /** No work of the agent ever started on it. */
+      neverStarted: "{{name}} never started on it",
+      /** A question or a hand-off whose agent's work ended without replying to it. */
+      noReply: "{{name}} ended without replying",
       asked: "{{name}} asked",
       /** Over the work an agent handed off, as it went to the other agent. */
       wrote: "{{name}} wrote",
       answerOf: "{{name}}'s answer",
       private: "A talk only between {{from}} and {{to}}",
+    },
+    /**
+     * Why a question or a hand-off came back with nothing, under its state in the conversation between the two agents.
+     */
+    consultReason: {
+      noReply: "It ended without an answer.",
+      stopped: "Someone stopped the work on purpose.",
+      chainStopped: "It stopped together with the work that asked for it.",
+      neverStarted: "No work on it ever started.",
+      /** Its turn waited for room on its computer for hours. */
+      waitedComputer: "Its computer couldn't take it for hours.",
+      waitedPlan: "Its AI plan or budget stayed at its limit for hours.",
+      waitedAi: "Its AI stayed unavailable for hours.",
+      waitedWork: "It stayed behind a long task it was already doing.",
+      /** `why`: one of the reasons above, or why its work failed; `name`: the agent that asked. */
+      again: "{{why}} To try again, talk to {{name}}.",
     },
     /** The words of each question an agent asked other agents (or work it handed them), by where it is. */
     consultGroup: {
@@ -20753,6 +20777,11 @@ export const en = {
       noAnswer: "didn't answer",
       /** Work handed off that its agent couldn't finish. */
       notFinished: "didn't finish",
+      /** A note that reached its agent and needed no answer. */
+      delivered: "delivered",
+      stopped: "stopped",
+      neverStarted: "never started",
+      noReply: "ended without replying",
       /** Several asked, some never answered. */
       someAnswered: "{{done}} of {{total}} answered",
       /** Its tip when several were asked: "Theo's talks with Atlas, Rio and Iris". */
@@ -21854,6 +21883,13 @@ export const en = {
   },
   browser: {
     title: "Browser",
+    /** Google Chrome, which the agents' browsers run on (ADR 0133). */
+    chrome: {
+      /** A link to Google's download page. */
+      get: "Get Google Chrome",
+      /** On the browser's row of an agent's access. */
+      notFound: "Needs Google Chrome: not found on {{computer}}",
+    },
     agent: {
       description: "A browser just for {{name}}, on this computer. It opens sites, reads pages and fills in forms.",
       use: "Can use the browser",
@@ -21950,6 +21986,12 @@ export const en = {
         "Whoever connected the computer turns it on here or in the agentes.chat app on it: Settings\u00a0›\u00a0This {{device}}\u00a0›\u00a0Folders and tools.",
       needsCommand: "Needs a command",
       notReady: "Not ready yet",
+      needsChrome: "Needs Google Chrome",
+      noChrome:
+        "Google Chrome wasn't found on {{computer}}, so the agents' browsers can't start there. Install it, and it's used without a restart.",
+      /** Followed by the link to get Google Chrome. */
+      chromeForTesting:
+        "This computer has no Google Chrome, so the agents use Chrome for Testing, which doesn't update itself.",
       turnOff: "Turn off",
       turnOffLabel: "Turn off the browser on this computer",
       inUse: "In use now",
@@ -22135,6 +22177,13 @@ export const en = {
       goNotAllowed: "That's outside the sites {{name}} may open.",
       goBadAddress: "That doesn't look like an address. Try example.com.",
       goFailed: "The site didn't open. Check the address.",
+      /** Followed by the link to get Google Chrome. */
+      chromeMissing: "{{computer}} has no Google Chrome, which the browser runs on. Install it there, then try again.",
+      chromeMissingAdmin:
+        "{{computer}} has no Google Chrome, which the browser runs on. Its admin should run the agentes.chat installer on it again.",
+      chromeMissingCloud: "{{computer}} is missing Google Chrome, which agentes.chat fixes. Try again later.",
+      chromeOutdated:
+        "Google Chrome on {{computer}} is older than the one this browser last ran on. Update it there, then try again.",
       backTitle: "Hand back to {{name}}",
       backLabel: "Note for {{name}}",
       backPlaceholder: "Optional: anything {{name}} should know?",

@@ -27,7 +27,7 @@ import { isSandboxedBrain } from "./brains/types";
 import { caches } from "./cache";
 import { summarizeScopes } from "./capabilities";
 import { peopleAllIn } from "./channels";
-import { codeSessionBrief } from "./code-sessions";
+import { agentFolderOf, codeSessionBrief } from "./code-sessions";
 import {
   CONFIDENTIAL_NOT_SHOWN,
   confidentialThreadSql,
@@ -878,7 +878,7 @@ export async function buildRunContext(
   const briefing = threadInfo?.missionId ? missionBrief(db, threadInfo.missionId).catch(() => null) : null;
   // Its connected computer's folders (ADR 0036 §8): the absolute paths it may use there, when the machine reports them.
   const machineAccess = agent.machineId
-    ? machineAccessOf(db, run.orgId, agent.id, agent.machineId).catch(() => null)
+    ? machineAccessOf(db, run.orgId, agent, agent.machineId).catch(() => null)
     : null;
   // The secrets people already gave it (names only), so it uses them instead of asking again. In a mission's
   // thread its tools act on the mission's computer (ADR 0029): that one's secrets, none when it has no computer.
@@ -2453,10 +2453,11 @@ export function ownFilesNote(meta: Message["meta"] | undefined): string {
 }
 
 /** What the agent's computer allows it (protocol 10); null when it doesn't say (an older runner) or is gone. */
-async function machineAccessOf(db: Database, orgId: string, agentId: string, machineId: string) {
+async function machineAccessOf(db: Database, orgId: string, agent: { id: string; handle: string }, machineId: string) {
   const [m] = await db
     .select({
       name: schema.machines.name,
+      workspace: schema.machines.workspace,
       kind: schema.machines.kind,
       os: schema.machines.os,
       access: schema.machines.access,
@@ -2472,7 +2473,8 @@ async function machineAccessOf(db: Database, orgId: string, agentId: string, mac
   return {
     name: m.name,
     managed: m.kind === "managed",
-    folders: m.access.folders.filter((f) => f.path !== shared && grantedTo(f, agentId)).map((f) => f.path),
+    own: ownFolderPath(m, agent),
+    folders: m.access.folders.filter((f) => f.path !== shared && grantedTo(f, agent.id)).map((f) => f.path),
     tools: m.access.tools,
     shared: shared ? { dir: shared, system, os: m.os } : null,
     // Its agents share it (`sharingText`), with `agentes-runner computer` to see who uses it.
@@ -2481,6 +2483,23 @@ async function machineAccessOf(db: Database, orgId: string, agentId: string, mac
     // Each agent its own containers service there (ADR 0169).
     containers: system && Boolean(m.executors?.toolchains?.podman),
   };
+}
+
+/**
+ * The agent's own folder on its computer, as its runner makes it (`agentWorkspace`): in its own home `/home/ag-<id8>`
+ * where each agent is its own user (system mode), else in the computer's workspace. Null when the runner never said
+ * where its workspace is.
+ */
+export function ownFolderPath(
+  m: { workspace: string; os: string | null; executors: { mode?: string } | null },
+  agent: { id: string; handle: string },
+) {
+  const folder = agentFolderOf(agent);
+  if (m.executors?.mode === "system") return `/home/ag-${folder.slice(-8)}/${folder}`;
+  let root = m.workspace.trim();
+  while (root.endsWith("/") || root.endsWith("\\")) root = root.slice(0, -1);
+  if (!root) return null;
+  return `${root}${m.os === "windows" || /^[A-Za-z]:/.test(root) ? "\\" : "/"}${folder}`;
 }
 
 /**
@@ -2536,12 +2555,17 @@ export function machineAccessText(a: {
   name: string;
   /** The workspace's own computer: nobody there can allow a folder. */
   managed?: boolean;
+  /** The agent's own folder's absolute path there (`ownFolderPath`). */
+  own?: string | null;
   folders: string[];
   tools: { claude: boolean; codex: boolean; commands: boolean };
 }) {
   const off = switchesOff(a.tools).map((s) => s.name);
   return [
     `# Your folders on the computer "${a.name}"`,
+    a.own
+      ? `Your own folder there is ${a.own}. When an instruction names your folder another way (\`<your handle>/\`), it means this one.`
+      : "",
     a.folders.length > 0
       ? `Besides your own folder there, its owner allowed you these folders; use their absolute paths:\n${a.folders
           .slice(0, 30)

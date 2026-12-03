@@ -370,6 +370,64 @@ describe("the pair row before the reply that asked (ConsultPairRow)", () => {
     expect(r.querySelector(".consult-pair__time")).toBeNull();
   });
 
+  test("a note of news delivered with nothing to answer: 'entregue', never 'não terminou', the face lit", async () => {
+    await open(
+      withAsk([
+        consultation({ kind: "note", status: "answered", answer: null, closeReason: "delivered", answeredAt: ago(30) }),
+      ]),
+    );
+    const r = row() as HTMLElement;
+    expect(r.querySelector(".consult-pair__word")?.textContent).toBe("entregue");
+    expect(r.querySelector(".consult-pair__row--bad")).toBeNull();
+    expect(r.querySelectorAll(".consult-pair__off")).toHaveLength(0);
+  });
+
+  test("a hand-off whose run failed: 'não terminou' on the row, and the dialog says why and the way out", async () => {
+    const c = consultation({
+      kind: "note",
+      status: "failed",
+      answer: "no_ai",
+      closeReason: "run_failed",
+      failure: { errorCode: "run.no_ai" },
+      answeredAt: ago(30),
+    });
+    await open(withTalk(withAsk([c]), c));
+    expect((row() as HTMLElement).querySelector(".consult-pair__word")?.textContent).toBe("não terminou");
+    await act(async () => fireEvent.click(rowButton()));
+    await settle(3);
+    const side = panel() as HTMLElement;
+    expect(side.textContent).toContain("não conseguiu terminar");
+    expect(side.textContent).toContain("Para tentar de novo, fale com Ada.");
+  });
+
+  test("a hand-off its colleague ended without replying to: its own word, never 'entregue' or 'não terminou'", async () => {
+    const c = consultation({
+      kind: "note",
+      status: "failed",
+      answer: "no reply",
+      closeReason: "no_reply",
+      answeredAt: ago(30),
+    });
+    await open(withTalk(withAsk([c]), c));
+    const r = row() as HTMLElement;
+    expect(r.querySelector(".consult-pair__row--bad .consult-pair__word")?.textContent).toBe("terminou sem responder");
+    await act(async () => fireEvent.click(rowButton()));
+    await settle(3);
+    const side = panel() as HTMLElement;
+    expect(side.textContent).toContain("O Atlas terminou sem responder");
+    expect(side.textContent).not.toContain("não conseguiu terminar");
+    expect(side.textContent).not.toContain("recebeu");
+  });
+
+  test("an answer kept with the agents: no word on the row, and the dialog says it came", async () => {
+    const c = consultation({ status: "answered", answer: null, answeredAt: ago(30) });
+    await open(withTalk(withAsk([c]), c));
+    expect((row() as HTMLElement).querySelector(".consult-pair__word")).toBeNull();
+    await act(async () => fireEvent.click(rowButton()));
+    await settle(3);
+    expect(panel()?.querySelector(".cn-line")?.textContent).toContain("Atlas respondeu");
+  });
+
   test("answered: how long it took, no answer in the channel; a click opens the conversation in the dialog", async () => {
     const c = consultation({ status: "answered", answer: ANSWER, answeredAt: ago(5) });
     await open(withTalk(withAsk([c], true), c));

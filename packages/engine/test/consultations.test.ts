@@ -1064,7 +1064,7 @@ describe("ask_agent", () => {
     await park(target.id, { waitingForBrain: busy, roomWaitSince: later.getTime() - CONSULTATION_HUNG_MS });
     expect(await expireConsultations({ db: f.db }, later)).toBe(1);
     const [row] = await consultations();
-    expect(row?.status).toBe("failed");
+    expect(row).toMatchObject({ status: "failed", closeReason: "waited_computer" });
     expect(row?.answer).toContain("it stayed in line for room on its computer for over 2 hours");
     expect((await runs()).find((r) => r.id === target.id)?.status).toBe("canceled");
     await drainOutbox(f.db, handlers);
@@ -1229,7 +1229,7 @@ describe("ask_agent", () => {
       reason: "Mudou a prioridade",
     });
 
-    expect((await consultations())[0]).toMatchObject({ status: "failed" });
+    expect((await consultations())[0]).toMatchObject({ status: "failed", closeReason: "chain_stopped" });
     expect((await consultations())[0]?.reportedAt).not.toBeNull();
     const ended = await runs();
     expect(ended.find((r) => r.id === target.id)?.status).toBe("canceled");
@@ -1520,7 +1520,7 @@ describe("tell_agent: what comes of work handed off comes back by itself (ADR 00
       .where(eq(schema.agentRuns.id, run.id));
   };
   /** The end hook of a run in an agents' DM (`executor.ts` runs it after the end commits). */
-  const endHook = (run: AgentRun, status: "done" | "failed" = "done", error?: string) =>
+  const endHook = (run: AgentRun, status: "done" | "failed" | "canceled" = "done", error?: string) =>
     onConsultedRunFinished({ db: f.db, pubsub: f.pubsub, judge: f.context.judge }, run, status, error);
   /** `agent` answered `run`'s note with `body`: its last message there, and its run ends. */
   const answered = async (run: AgentRun, body: string) => {
@@ -1659,6 +1659,101 @@ describe("tell_agent: what comes of work handed off comes back by itself (ADR 00
     expect(row?.reportedAt).toBeInstanceOf(Date);
     expect(await notesBack()).toEqual([]);
     expect(await runsOf(f.agent.id)).toHaveLength(1);
+  });
+
+  test("two notes of news in one turn: the heads-up reads as delivered in the conversation's list, never as unfinished", async () => {
+    f = await setup({ askAgent: true, judge: notesMatter });
+    const infra = await addInfra();
+    const ops = await addAgent("Ops");
+    const dev = await devRun("@dev avisa o infra e o ops dos ids do lote");
+    await tell(dev, "@infra", "Os ids do lote são 11, 12 e 13.");
+    await tell(dev, "@ops", "Para saber: os ids do lote de ontem são 21 e 22.", { heads_up: true });
+    await answered(await runFor((await consultations())[0]), "Anotado.");
+
+    const list = await consultationsIn(f.db, f.org.id, f.general.id);
+    expect(list.find((c) => c.consultedAgentId === infra.id)).toMatchObject({
+      status: "answered",
+      answer: "Anotado.",
+      closeReason: null,
+    });
+    // No run of Ops: the note went in as it was written, with nothing to answer.
+    expect(list.find((c) => c.consultedAgentId === ops.id)).toMatchObject({
+      status: "answered",
+      answer: null,
+      consultedRunId: null,
+      closeReason: "delivered",
+      failure: null,
+    });
+    expect(await runsOf(ops.id)).toHaveLength(0);
+  });
+
+  test("a hand-off its colleague's run ended without replying to: no reply, never delivered, and the sender hears it", async () => {
+    f = await setup({ askAgent: true, judge: notesMatter });
+    const infra = await addInfra();
+    const dev = await devRun("@dev passa o lote ao infra");
+    await ended(dev.id);
+    await tell(dev, "@infra", "Processa o lote 11 e me diz quantos falharam.");
+    const run = await runFor((await consultations())[0]);
+    // Its run ends done with no message of its own.
+    await f.db.update(schema.agentRuns).set({ status: "done" }).where(eq(schema.agentRuns.id, run.id));
+    await endHook(run);
+    const [row] = await consultations();
+    expect(row).toMatchObject({ status: "failed", answer: "no reply", closeReason: "no_reply" });
+    const [back, ...more] = await notesBack();
+    expect(more).toEqual([]);
+    expect(refsOf(back as { meta: Record<string, unknown> })).toMatchObject({ status: "failed", wake: "1" });
+    expect(await runsOf(f.agent.id)).toHaveLength(2);
+    expect((await consultationsIn(f.db, f.org.id, f.general.id))[0]).toMatchObject({
+      consultedAgentId: infra.id,
+      status: "failed",
+      closeReason: "no_reply",
+      failure: null,
+    });
+  });
+
+  test("a note whose colleague's run failed or was stopped says how, with the run's own reason", async () => {
+    f = await setup({ askAgent: true, judge: notesMatter });
+    const infra = await addInfra();
+    const ops = await addAgent("Ops");
+    const dev = await devRun("@dev passa o lote ao infra e ao ops");
+    await ended(dev.id);
+    await tell(dev, "@infra", "Processa o lote 11.");
+    await tell(dev, "@ops", "Confere o lote 11 depois.");
+    const rows = await consultations();
+    const infraRun = await runFor(rows.find((c) => c.targetAgentId === infra.id));
+    await f.db
+      .update(schema.agentRuns)
+      .set({ status: "failed", error: "no_ai" })
+      .where(eq(schema.agentRuns.id, infraRun.id));
+    await endHook(infraRun, "failed", "no_ai");
+    const opsRun = await runFor(rows.find((c) => c.targetAgentId === ops.id));
+    await cancelRun({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, opsRun.id);
+    // Stopped by the system, not a person: its failure, never "stopped on purpose".
+    const rio = await addAgent("Rio");
+    await tell(dev, "@rio", "Arquiva o lote 11.");
+    const rioRun = await runFor((await consultations()).find((c) => c.targetAgentId === rio.id));
+    await f.db
+      .update(schema.agentRuns)
+      .set({ status: "canceled", error: "agent_archived" })
+      .where(eq(schema.agentRuns.id, rioRun.id));
+    await endHook(rioRun, "canceled", "agent_archived");
+
+    const list = await consultationsIn(f.db, f.org.id, f.general.id);
+    expect(list.find((c) => c.consultedAgentId === infra.id)).toMatchObject({
+      status: "failed",
+      closeReason: "run_failed",
+      failure: { errorCode: "run.no_ai" },
+    });
+    expect(list.find((c) => c.consultedAgentId === ops.id)).toMatchObject({
+      status: "failed",
+      closeReason: "stopped",
+      failure: { errorCode: "run.canceled", errorParams: { byUserId: f.owner.id } },
+    });
+    expect(list.find((c) => c.consultedAgentId === rio.id)).toMatchObject({
+      status: "failed",
+      closeReason: "run_failed",
+      failure: { errorCode: "run.agent_archived" },
+    });
   });
 
   test("two notes of one turn come back together: the first close writes nothing, the second notes both, waking nobody", async () => {

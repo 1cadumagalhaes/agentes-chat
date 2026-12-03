@@ -6,6 +6,7 @@ import {
   consultChoiceOf,
   consultChoices,
   consultLineState,
+  consultReasonText,
   openableConsultation,
 } from "@agenteschat/client/lib/consult-group";
 import { dayLabel, joinNames, namesText } from "@agenteschat/client/lib/format";
@@ -97,6 +98,7 @@ export function ConsultationDialog({
   });
   const nameOf = (id: string) => dir.agentById.get(id)?.name ?? t("channel.unknownAgent");
   const state = c ? consultLineState(c, now) : null;
+  const reason = c ? consultReasonText(t, c, from.name) : null;
   // The cards keep their buttons (a question answers in its own field); nothing else acts
   // here: no reply, no thread, no quote (the messages live in the agents' DM). Stable: rows don't redraw for it.
   const latest = useRef({ onTalk, onAnswer });
@@ -224,16 +226,24 @@ export function ConsultationDialog({
               </div>
             </div>
           )}
-          {/* At work, the consulted agent's face over it wears its aura (ADR 0084 §26): the words alone. */}
-          {c && state && state !== "answered" && (
+          {/* At work, the consulted agent's face over it wears its aura (ADR 0084 §26): the words alone. An answer kept
+              with the agents (its run answers agents only) still says it came. */}
+          {c && state && (state !== "answered" || !c.answer) && (
             <p className={cx("cn-line", state !== "working" && "ac-iconline")} aria-live="polite">
               {state !== "working" && (
                 <Icon
-                  name={state === "waiting" || state === "offline" || state === "handedOn" ? "waiting" : "clock"}
+                  name={
+                    state === "delivered" || state === "answered"
+                      ? "check"
+                      : state === "waiting" || state === "offline" || state === "handedOn"
+                        ? "waiting"
+                        : "clock"
+                  }
                   size={14}
                 />
               )}
               <span className="cn-line__text">{consultLineLabel(t, state, c, to)}</span>
+              {reason && <span className="cn-line__text">{reason}</span>}
             </p>
           )}
         </section>

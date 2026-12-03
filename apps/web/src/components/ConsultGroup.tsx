@@ -18,6 +18,7 @@ import {
   consultLineState,
   consultNoticeFolds,
   consultPair,
+  consultReasonText,
   groupsByRun,
   openableConsultation,
   pairItemOf,
@@ -228,13 +229,21 @@ export function ConsultPairRow({
   const subject = consultSubject(opened?.question);
   // The whole question, which the row's one line cuts: in its tip and, for screen readers, its description.
   const question = previewOf(opened?.question ?? "");
+  const reason = opened ? consultReasonText(t, opened, from) : null;
   const title =
     names.length === 1
       ? t("chat.consultPanel.label", { from, to: names[0] })
       : t("chat.consultPair.labelMany", { from, to: joinNames(names, t) });
   return (
     <div className="consult-pair">
-      <Tip button look="ac-msg__tip tm-tip" tip={rowTip(title, question ? [question] : [])}>
+      <Tip
+        button
+        look="ac-msg__tip tm-tip"
+        tip={rowTip(
+          title,
+          [question, reason].filter((l): l is string => !!l),
+        )}
+      >
         <button
           type="button"
           className={cx(
@@ -329,6 +338,7 @@ function ConsultInPlace({
   const from = agentGrammar(dir.agentById.get(askedBy)?.name ?? t("channel.unknownAgent"));
   const to = agentGrammar(dir.agentById.get(c.consultedAgentId)?.name ?? t("channel.unknownAgent"));
   const state = consultLineState(c, now);
+  const reason = consultReasonText(t, c, from.name);
   // Its answer arriving: the waiting line fades out over it as the box glides to the answer's height.
   const box = useRef<HTMLDivElement>(null);
   useMorph(box, { live: state !== "answered" });
@@ -343,12 +353,20 @@ function ConsultInPlace({
         />
       </div>
       <small>{t("chat.consultation.answerOf", { name: to.name, context: to.context })}</small>
-      {state === "answered" ? (
+      {state === "answered" && c.answer ? (
         <div className="ac-consult__text">
           <MessageBody body={c.answer ?? ""} resolveMention={dir.mentionName} mentionTone={dir.mentionTone} />
         </div>
       ) : (
-        <p className="ac-consult__text ac-consult__text--q">{consultLineLabel(t, state, c, to)}</p>
+        <p className="ac-consult__text ac-consult__text--q">
+          {consultLineLabel(t, state, c, to)}
+          {reason && (
+            <>
+              <br />
+              {reason}
+            </>
+          )}
+        </p>
       )}
       <p className="ac-consult__foot ac-iconline">
         <Icon name="eyeOff" size={14} />

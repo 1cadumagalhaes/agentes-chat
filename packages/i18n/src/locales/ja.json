@@ -19082,10 +19082,25 @@
       "expired": "{{name}}は時間内に回答しませんでした",
       "failed": "{{name}}は回答できませんでした",
       "failedNote": "{{name}}は完了できませんでした",
+      "delivered": "{{name}}は受け取りました：返答は不要です",
+      "stopped": "{{name}}は完了前に停止しました",
+      "neverStarted": "{{name}}は着手しませんでした",
+      "noReply": "{{name}}は返信せずに終了しました",
       "asked": "{{name}}の質問",
       "wrote": "{{name}}の依頼",
       "answerOf": "{{name}}の回答",
       "private": "{{from}}と{{to}}だけの会話"
+    },
+    "consultReason": {
+      "noReply": "回答なしで終了しました。",
+      "stopped": "誰かが意図的に作業を止めました。",
+      "chainStopped": "依頼元の作業と一緒に停止しました。",
+      "neverStarted": "この作業は一度も始まりませんでした。",
+      "waitedComputer": "コンピューターが何時間も引き受けられませんでした。",
+      "waitedPlan": "AIのプランまたは予算が何時間も上限のままでした。",
+      "waitedAi": "AIが何時間も使えないままでした。",
+      "waitedWork": "すでに進めていた長い作業の後ろで止まっていました。",
+      "again": "{{why}}もう一度試すには、{{name}}と話してください。"
     },
     "consultGroup": {
       "progress": "{{done}} / {{total}}",
@@ -19112,6 +19127,10 @@
       "answered": "回答済み",
       "noAnswer": "回答なし",
       "notFinished": "完了せず",
+      "delivered": "届きました",
+      "stopped": "停止",
+      "neverStarted": "未着手",
+      "noReply": "返信せずに終了",
       "someAnswered": "{{total}}件中{{done}}件回答",
       "labelMany": "{{from}}と{{to}}の会話",
       "askedHere": "→",
@@ -20093,6 +20112,10 @@
   },
   "browser": {
     "title": "ブラウザ",
+    "chrome": {
+      "get": "Google Chromeを入手",
+      "notFound": "Google Chromeが必要です: {{computer}}に見つかりません"
+    },
     "agent": {
       "description": "このコンピューター上の{{name}}専用のブラウザです。サイトを開き、ページを読み、フォームに入力します。",
       "use": "ブラウザを使える",
@@ -20183,6 +20206,9 @@
       "offHelp": "コンピューターを接続した人が、ここで、またはそのコンピューターの agentes.chat アプリでオンにします: 設定 › この{{device}} › フォルダとツール。",
       "needsCommand": "コマンドが必要",
       "notReady": "まだ準備ができていません",
+      "needsChrome": "Google Chromeが必要です",
+      "noChrome": "{{computer}}にGoogle Chromeが見つからないため、エージェントのブラウザを起動できません。インストールすれば、再起動なしで使われます。",
+      "chromeForTesting": "このコンピューターにはGoogle Chromeがないため、エージェントは自動で更新されないChrome for Testingを使っています。",
       "turnOff": "オフにする",
       "turnOffLabel": "このコンピューターのブラウザをオフにする",
       "inUse": "使用中",
@@ -20369,6 +20395,10 @@
       "goNotAllowed": "{{name}}が開けるサイトの範囲外です。",
       "goBadAddress": "アドレスではないようです。example.comのように入力してください。",
       "goFailed": "サイトが開きませんでした。アドレスを確認してください。",
+      "chromeMissing": "{{computer}}には、ブラウザの動作に必要なGoogle Chromeがありません。そちらにインストールしてから、もう一度お試しください。",
+      "chromeMissingAdmin": "{{computer}}には、ブラウザの動作に必要なGoogle Chromeがありません。管理者がそのコンピューターでagentes.chatのインストーラーをもう一度実行する必要があります。",
+      "chromeMissingCloud": "{{computer}}にGoogle Chromeがありません。これはagentes.chat側で対応します。しばらくしてからもう一度お試しください。",
+      "chromeOutdated": "{{computer}}のGoogle Chromeは、このブラウザが前回動いていたものより古いバージョンです。そちらで更新してから、もう一度お試しください。",
       "backTitle": "{{name}}に返す",
       "backLabel": "{{name}}へのメモ",
       "backPlaceholder": "任意: {{name}}に伝えておくことはありますか？",

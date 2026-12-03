@@ -432,6 +432,9 @@ const PLAIN_LINE = new Set([
   "machine.own_mcp_vault_off",
   // A proxy card saved twice (ADR 0262): once saved, the card shows it and has no Save left.
   "proxy.card_saved",
+  // A person's open on a computer whose Google Chrome is too old: the address bar words it (`openRefusalKey`), with
+  // the computer's name.
+  "browser.chrome_outdated",
   // Integration apps (ADR 0251): refusals of the app's own public API and `/mcp`, read by a program, never by the
   // apps (a color comes from the swatches, a new webhook secret is offered only with a webhook); a rate limit says
   // `common.tooMany` by its status.

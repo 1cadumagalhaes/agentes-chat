@@ -110,6 +110,7 @@ export interface MachineExecutors {
     /** `reason` as a code the apps word (protocol frames from older runners have none). */
     code?: string;
     chromeMissing?: true;
+    chromeForTesting?: true;
   };
   /** `hello.desktop` (ADR 0058): whether the agents' desktops can run there; absent = not reported. */
   desktop?: { available: boolean; reason?: string; code?: string; width?: number; height?: number };
