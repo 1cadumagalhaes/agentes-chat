@@ -470,7 +470,7 @@ import {
 import { type Approval, type InvokeResult, isSensitive, type ToolGateway } from "./tools/gateway";
 import { grantedScopeKeys, grantKey } from "./tools/scopes";
 import type { ToolContext, ToolDefinition, ToolOutput } from "./tools/types";
-import { closeEmptyTurnThread, openTurnThread } from "./turn-thread";
+import { closeDoneTurnThread, closeEmptyTurnThread, openTurnThread } from "./turn-thread";
 import { slowMarks, type TurnTrace, turnRecorder } from "./turn-trace";
 import {
   budgetUsedPercent,
@@ -1755,6 +1755,8 @@ async function executeRunInner(
         addRunStep(db, run, "error", { reason: "stand_in_line", message: String(error) }),
       );
     }
+    // Done in a thread of its own with nothing waiting there: the thread closes itself, after its last line.
+    if (status === "done" && run.replyInThread) await closeDoneTurnThread(db, deps.pubsub, run.id).catch(() => null);
     await publishChannelEvent(deps.pubsub, { type: "agent.idle", ...where, ...bg });
     await publishChannelEvent(deps.pubsub, {
       type: "run.finished",
@@ -8036,6 +8038,9 @@ function heardSaidNow(t: Transcript, from: number, at?: number) {
   const fresh = (t.saidNow ?? []).slice(from);
   if (fresh.length === 0) return;
   if (at !== undefined) for (const said of fresh) said.at = at;
+  // Its first words in a channel's main timeline, as its own first message would be: the next go under them.
+  const main = fresh.find((said) => said.main);
+  if (main && !t.turnLine) t.turnLine = main.messageId;
   t.lastPosted = fresh.at(-1)?.text.trim();
   t.answerOwed = true;
 }

@@ -174,7 +174,7 @@ import { picksForMe, replyAloneKey } from "@agenteschat/client/lib/routing";
 import { ConversationSeat } from "@agenteschat/client/lib/seat-context";
 import { seenMessageId } from "@agenteschat/client/lib/seen";
 import { hiddenCount, tasksOf, todayStart } from "@agenteschat/client/lib/task-manager";
-import { hiddenByThreads, rangeCandidates, threadStartOf } from "@agenteschat/client/lib/threads";
+import { closedByItself, hiddenByThreads, rangeCandidates, threadStartOf } from "@agenteschat/client/lib/threads";
 import { buildTimeline, lastPostedId, mergeTimeline, type TimelineItem } from "@agenteschat/client/lib/timeline";
 import { type TrailLine, usePacedTrail, workTrail } from "@agenteschat/client/lib/trail";
 import { usageWaitOf } from "@agenteschat/client/lib/usage-pause";
@@ -1508,8 +1508,9 @@ function ChannelView({
   const threadLines = useMemo(() => {
     const lines = new Map<string, { thread: ThreadInfo; count: number }>();
     for (const x of threadList) {
-      // A range thread has its marker, a mission its card, a closed thread its own line.
-      if (x.state !== "open" || x.context || x.mission || x.replyCount === 0) continue;
+      // A range thread has its marker, a mission its card, a closed thread its own line (under its root when it
+      // closed by itself).
+      if ((x.state !== "open" && !closedByItself(x)) || x.context || x.mission || x.replyCount === 0) continue;
       lines.set(x.id, { thread: x, count: x.replyCount });
     }
     return lines;
@@ -3747,7 +3748,7 @@ const Timeline = memo(function Timeline({
     if (autoGroup) return <AutoApprovedLine key={key} messages={autoGroup} />;
     if (!threadsView) return null;
     const info = threadsView.byId.get(m.id);
-    if (info?.state === "closed") return <ClosedThreadLine key={key} thread={info} />;
+    if (info?.state === "closed" && !closedByItself(info)) return <ClosedThreadLine key={key} thread={info} />;
     const start = threadStartOf(m.meta);
     if (start && !start.moved && linked.has(m.id)) return <Fragment key={key} />;
     // A thread that has a mission (also ones proposed before the link card existed): the same mission card.
@@ -5418,7 +5419,12 @@ export const TimelineMessage = memo(function TimelineMessage({
             {/* Work this run handed over, reporting here: its lines under the reply that handed it. */}
             {handedWorks.length > 0 && <HandedWorkLines works={handedWorks} />}
             {/* A "Responder" thread went on from here: its line (opens the panel). */}
-            {threadLine && <ThreadReplyLine thread={threadLine.thread} count={threadLine.count} />}
+            {threadLine &&
+              (closedByItself(threadLine.thread) ? (
+                <ClosedThreadLine thread={threadLine.thread} under />
+              ) : (
+                <ThreadReplyLine thread={threadLine.thread} count={threadLine.count} />
+              ))}
             {/* Its agents answer in its thread (ADR 0214) and no reply is there yet: who is replying. */}
             {inChannel && !threadLine && !m.threadId && !m.local && !threadKnown && (
               <ThreadReplyingLine messageId={m.id} channelId={m.channelId} />

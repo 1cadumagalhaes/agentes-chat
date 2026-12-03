@@ -320,11 +320,17 @@ export function ThreadStartLine({
   );
 }
 
-/** A closed thread is one compact line in its channel: "Thread fechada · título · N mensagens". */
-export function ClosedThreadLine({ thread }: { thread: ThreadInfo }) {
+/**
+ * A closed thread is one compact line in its channel: "Thread fechada · título · N mensagens". `under`: under its
+ * root, which stays (a thread that closed by itself), in place of its replies' line.
+ */
+export function ClosedThreadLine({ thread, under }: { thread: ThreadInfo; under?: boolean }) {
   const { t } = useTranslation();
   return (
-    <div className="thread-closed" data-message-id={thread.id}>
+    <div
+      className={under ? "thread-closed thread-closed--under" : "thread-closed"}
+      {...(under ? {} : { "data-message-id": thread.id })}
+    >
       <span className="thread-closed__text ac-iconline">
         <Icon name="check" size={16} />
         <span>{t("threads.line.closed", { title: threadTitle(thread), count: threadMessageCount(thread) })}</span>
