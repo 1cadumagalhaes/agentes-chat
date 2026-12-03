@@ -546,11 +546,6 @@ export interface OrgSummary {
    * (lib/permissions). Absent: nothing past reading.
    */
   permissions?: string[];
-  /**
-   * The server has the `dm_agents` key, so `permissions` without it means I don't write to agents in DMs. Absent from
-   * an older server, which has no such key: there DMs follow the agent alone (`writesDm`).
-   */
-  dmAgentsKey?: true;
   /** Their highest role's position (0 the top), null with none: they manage the roles and people below it. */
   rank?: number | null;
   /** The workspace logo (`/api/app/org-logos/…`, `#ink=light` after a light-ink one); null or absent = the agent mark. */

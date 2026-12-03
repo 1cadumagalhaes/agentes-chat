@@ -264,10 +264,6 @@ export const Organization = z
     name: z.string(),
     role: Role,
     permissions: Permissions,
-    dmAgentsKey: z.literal(true).optional().openapi({
-      description:
-        "This server has the `dm_agents` key (ADR 0085 addendum of 2026-12-02), so `permissions` without it means the person doesn't write to agents in DMs. Absent from older servers, which have no such key.",
-    }),
     rank: Rank,
     context: z
       .string()

@@ -308,7 +308,6 @@ export function accountRoutes(deps: AppDeps) {
           name: m.orgName,
           role: m.role,
           permissions: [...m.permissions],
-          dmAgentsKey: true as const,
           rank: m.rank,
           logo: m.orgLogo ?? null,
           accent: m.orgAccent ?? null,
@@ -1622,7 +1621,6 @@ export function accountRoutes(deps: AppDeps) {
           name: organization.name,
           role: "owner" as const,
           permissions: [...resolvePermissions(true, [])],
-          dmAgentsKey: true as const,
           rank: null,
           context: organization.context,
           mode: existing ? await workspaceMode(db, organization.id) : (input.mode ?? "team"),
@@ -1688,7 +1686,6 @@ export function accountRoutes(deps: AppDeps) {
           name: membership.orgName,
           role: membership.role,
           permissions: [...membership.permissions],
-          dmAgentsKey: true as const,
           rank: membership.rank,
           // What the agents know of the workspace: only for who configures it.
           context: can(membership, "configure") ? (org?.context ?? "") : "",
