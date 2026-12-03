@@ -49,68 +49,33 @@
   }
 }
 
-/* A board's head: "Organize" and "+ Widget" as one raised bar, a hairline between them (gone under the pointer). */
-.wb-pill {
+/* A board's head actions in a group's heading (Home's mural): links as quiet as its "See all", their icon first. */
+.wb-acts {
   display: inline-flex;
   align-items: center;
   flex: none;
-  height: 32px;
-  box-sizing: border-box;
-  padding: 2px;
-  /* Buttons, not a label: the ruler's 30% corner (a pill is only for what you don't press), its two buttons inside
-     it concentric. */
-  border-radius: var(--control-r-sm);
-  background: var(--raised);
-  box-shadow: var(--e1), var(--top);
+  gap: 16px;
 }
-.wb-pill > button {
-  position: relative;
+.wb-act {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 28px;
-  box-sizing: border-box;
-  padding: 0 10px;
+  gap: 4px;
+  height: 20px;
+  padding: 0;
   border: 0;
-  border-radius: calc(var(--control-r-sm) - 2px);
+  border-radius: 4px;
   background: none;
   font: inherit;
-  font-size: 13px;
   font-weight: 600;
-  color: var(--ink2);
+  color: var(--muted);
   cursor: pointer;
-  transition:
-    background 0.15s,
-    color 0.15s;
+  transition: color 0.15s;
 }
-.wb-pill > button + button::before {
-  content: "";
-  position: absolute;
-  top: 7px;
-  bottom: 7px;
-  left: -1px;
-  width: 1px;
-  background: var(--line2);
-  transition: opacity 0.15s;
-}
-.wb-pill > button:hover {
-  background: var(--plate);
+.wb-act:hover,
+.wb-act[aria-pressed="true"] {
   color: var(--ink);
 }
-.wb-pill > button:hover::before,
-.wb-pill > button:hover + button::before,
-.wb-pill > button[aria-pressed="true"]::before,
-.wb-pill > button[aria-pressed="true"] + button::before {
-  opacity: 0;
-}
-.wb-pill > button:active {
-  background: color-mix(in srgb, var(--ink) 12%, transparent);
-}
-.wb-pill > button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--bg);
-}
-html:not([data-pointer]) .wb-pill > button:focus-visible {
+html:not([data-pointer]) .wb-act:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
@@ -120,7 +85,7 @@ html:not([data-pointer]) .wb-pill > button:focus-visible {
  * The app's raised card (white, its fine edge and short shadow, as every card in the app), and every card on Home
  * is one: widgets, the mural's tiles and Home's sections (ADR 0135); a hairline more under the pointer; 20px inside. The small
  * muted title with when its data was read in its corner; how a number moved on its own line; a chart's unit a quiet
- * word; a number's trend edge to edge; and the agent's foot, one line 48 high on every card: its face, its name and
+ * word; a number's trend edge to edge; and the agent's foot, one line 56 high on every card, a shade darker: its face, its name and
  * what it says. The time, the numbers and the bars' ends close on one edge, 20px in.
  */
 .wg {
@@ -240,17 +205,21 @@ html:not([data-pointer]) button.wg__title:focus-visible {
   color: var(--faint);
 }
 /*
- * The agent's foot: one line 48 high on every card, last, a hairline over it (an inset shadow, so the face stands on a
- * whole pixel): its face, its name and what it says, the rest in "…" (the whole sentence on hover). The face sits a
- * pixel over the middle: its body is darker at the bottom, so that is where the words' middle meets it.
+ * The agent's foot: one line 56 high on every card, last, in the card's well (a shade darker, its lower corners the
+ * card's), a hairline over it (an inset shadow, so the face stands on a whole pixel): its face, its name and what it
+ * says, the rest in "…" (the whole sentence on hover). The face is 16 from its top and bottom and on the card's 20px
+ * inset, and sits a pixel over the middle: its body is darker at the bottom, so that is where the words' middle meets
+ * it.
  */
 .wg__say {
   flex: none;
   box-sizing: border-box;
-  height: 48px;
+  height: 56px;
   min-height: 0;
   padding: 0 20px;
   gap: 10px;
+  border-radius: 0 0 var(--radius-section) 4px;
+  background: var(--card-well);
   box-shadow: inset 0 1px 0 var(--line2);
   font-size: 13px;
   line-height: 18px;
@@ -273,12 +242,15 @@ html:not([data-pointer]) button.wg__title:focus-visible {
   font-weight: 600;
   color: var(--ink);
 }
-/* A failure with Resolve, or what an update waits on, in the foot's place: as tall as its words need, 48 at least. */
+/* A failure with Resolve, or what an update waits on, in the foot's place and its well: as tall as its words need, 56 at
+   least. */
 .wg__foot--note {
   flex: none;
   box-sizing: border-box;
-  min-height: 48px;
-  padding: 14px 20px;
+  min-height: 56px;
+  padding: 16px 20px;
+  border-radius: 0 0 var(--radius-section) 4px;
+  background: var(--card-well);
   box-shadow: inset 0 1px 0 var(--line2);
 }
 .wg__foot .ac-avatar {

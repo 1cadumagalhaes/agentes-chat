@@ -37,7 +37,7 @@ people than asked.
    mosaic (§21): every card as tall as what it holds, never stretched to its row. "Organize" drags to reorder and
    changes sizes; the phone shows a 2-wide widget across the row. A board holds at most 24 widgets; a workspace at most
    200 boards (people's home boards apart).
-3. **Where a widget comes from.** "+ Widget" (beside "Organize", one pill in the board's head): the dialog is the
+3. **Where a widget comes from.** "+ Widget" (beside "Organize" in the board's head, in that head's standard: links in Home's group heading, small buttons in a board page's header): the dialog is the
    widget itself, and the card is the form. What to follow is written in its body (with three suggestions per agent,
    asked once a day of the workspace's cheap model from the agent's role and the connections it may read); the
    agent's face in its footer opens a dialog of the agents the person can talk to (each with its role and the
@@ -240,7 +240,7 @@ people than asked.
 21. **The card (2026-12).** Every card has the same parts in the same places, on the web and the phone: the small
     title with when its data was read in its corner (the card's buttons take that corner under the pointer, the time
     gone first); how a number moved on its own line; a chart's unit as a quiet word; a number's trend edge to edge;
-    and the agent's foot, one line 48 high, last on every card: its face, its name and its note. The time, the numbers
+    and the agent's foot, one line 56 high in the card's well (a shade darker), last on every card: its face, its name and its note. The time, the numbers
     and the bars' ends close on one edge. Building or updating, a light in the agent's tone runs round the card's
     edge and the foot says what the agent is doing (`step`, else building/updating), its face in the working orbit; a
     first build shows the agent's dither wave, an update keeps the last data readable and only its trend breathes.

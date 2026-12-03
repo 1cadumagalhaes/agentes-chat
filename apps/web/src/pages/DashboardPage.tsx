@@ -34,7 +34,7 @@ import { OwnerLine, VisibilityChip } from "@/components/dashboards/parts";
 import { ShareDashboardDialog } from "@/components/dashboards/ShareDialog";
 import { ErrorState, LoadingCards } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";
-import { BoardActionsPill } from "@/components/widgets/parts";
+import { BoardActions } from "@/components/widgets/parts";
 import { WidgetBoard } from "@/components/widgets/WidgetBoard";
 import { WidgetPanel } from "@/components/widgets/WidgetPanel";
 import { useDirectory } from "@/hooks/useDirectory";
@@ -165,8 +165,9 @@ function Board({
                 </Button>
               )}
               {board.canEdit && (
-                <BoardActionsPill
+                <BoardActions
                   label={title}
+                  look="buttons"
                   arranging={arranging}
                   onArrange={empty ? undefined : () => setArranging((a) => !a)}
                   onAdd={() => setAdding(true)}

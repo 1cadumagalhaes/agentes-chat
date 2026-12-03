@@ -301,7 +301,8 @@ describe("a board in a workspace being deleted (ADR 0088 §7)", () => {
       );
       const page = {
         share: screen().queryByRole("button", { name: "Compartilhar" }) !== null,
-        organize: screen().queryByRole("group", { name: "Metas" }) !== null,
+        // The page header's own small buttons, as Share (the mural's head has them as links).
+        organize: screen().queryByRole("button", { name: "Organizar" }) !== null,
         refresh: screen().queryAllByRole("button", { name: "Atualizar agora" }).length > 0,
       };
       // The open menu hides the page from these queries: it is read last.

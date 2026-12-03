@@ -6,6 +6,13 @@
   max-width: 1120px;
 }
 
+/* Início's ask box stands among cards: their shape, and its pills' line concentric with it (20 - 8). It always has its
+   two bands (the agent's picker over the text), so it is never the chat's one-line capsule. */
+.home-ask .ac-composer {
+  --composer-r: var(--radius-section);
+  border-bottom-left-radius: 4px;
+}
+
 .home-start {
   display: flex;
   align-items: center;
@@ -128,16 +135,15 @@ html:not([data-pointer]) :is(a, button).home-row:focus-visible {
   color: var(--muted);
 }
 
-/* The mural's head: its title and count, Organize and + at its end. */
+/* The mural's head: its title and count, "Ver todos", Organize and + at its end, all links (`.wb-acts`). */
 .home-sec__acts {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 16px;
   margin-left: auto;
 }
 .home-sec__acts .home-sec__more {
   margin-left: 0;
-  margin-right: 8px;
 }
 /* A tile's head link (the mural's and Home's sections') ends on the tile's edge inset and takes no height of its own:
    titles side by side stay on one line. */
@@ -213,7 +219,8 @@ html:not([data-pointer]) :is(a, button).home-row:focus-visible {
   align-content: center;
   min-height: 48px;
   padding: 8px 14px;
-  border-radius: var(--radius-md);
+  /* Every surface on Início in one shape: the card's (its cut corner too). */
+  border-radius: var(--radius-section) var(--radius-section) var(--radius-section) 4px;
   background: var(--surface-raised);
   box-shadow: var(--card-shadow);
   color: var(--ink);

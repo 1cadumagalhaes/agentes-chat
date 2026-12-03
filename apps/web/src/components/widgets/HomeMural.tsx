@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { NewWidgetDialog } from "@/components/dashboards/NewWidgetDialog";
 import { useOrg } from "@/components/org-context";
 import { useOpenParam } from "@/lib/open-param";
-import { BoardActionsPill } from "./parts";
+import { BoardActions } from "./parts";
 import { BoardTile, type TileOrganize, WidgetBoard } from "./WidgetBoard";
 import { WidgetPanel } from "./WidgetPanel";
 import "./widgets.css";
@@ -70,8 +70,9 @@ export function HomeMural({ orgId, waiting, working }: { orgId: string; waiting:
               {t("dashboards.seeAll")}
             </Link>
             {editable && (
-              <BoardActionsPill
+              <BoardActions
                 label={title}
+                look="links"
                 arranging={arranging}
                 onArrange={() => setArranging((v) => !v)}
                 onAdd={!chosen || chosen.canEdit ? () => setAdding(true) : undefined}
