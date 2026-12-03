@@ -8,7 +8,6 @@ setupDom();
 import type { AgentStatus, AgentWork, ManagedTask, PendingReturn, TaskManagerView } from "@agenteschat/client";
 import { formatTime } from "@agenteschat/client/lib/format";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
-import { colorOf } from "@/components/Sky";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, type FakeState, GENERAL_ID, ORG_ID, seedState } from "./fake-api";
 import { notification } from "./fakes/notifications";
 import { renderApp, screen, settle, showIn } from "./render";
@@ -199,7 +198,7 @@ describe("the button", () => {
     expect(agora().querySelector(".ac-count, .ac-badge")).toBeNull();
   });
 
-  test("work running: the orbit in the longest-running agent's tones; amber wins once something waits on you", async () => {
+  test("work running: the faces at work, each in its own aura; amber wins once something waits on you", async () => {
     const state = seedState();
     state.agentStatuses = [
       status(ADA_ID, { working: true, work: work({ since: ago(5) }) }),
@@ -207,8 +206,11 @@ describe("the button", () => {
     ];
     await go(state);
     expect(agora().dataset.mark).toBe("working");
-    const orbit = agora().querySelector("canvas.ac-pixspin") as HTMLElement;
-    expect(orbit.dataset.color).toBe(colorOf(state.agents.find((a) => a.id === ATLAS_ID)));
+    // Each agent at work its own face and aura (ADR 0084 §26), never one loader in the first one's tones.
+    expect(agora().querySelector(".ac-pixspin")).toBeNull();
+    const faces = agora().querySelectorAll(".agora-btn__faces > .ac-avatar");
+    expect(faces).toHaveLength(2);
+    for (const face of faces) expect(face.querySelector(".ac-aura")).not.toBeNull();
     expect(agora().getAttribute("title")).toBe("2 agentes trabalhando");
     cleanup();
 
@@ -341,7 +343,7 @@ describe("the list", () => {
     expect(within(list()).queryAllByRole("heading")).toEqual([]);
   });
 
-  test("work only where the reader can't list it: never 'nobody works' under an orbiting button", async () => {
+  test("work only where the reader can't list it: never 'nobody works' under a button showing faces at work", async () => {
     const state = seedState({
       taskManager: {
         tasks: [],

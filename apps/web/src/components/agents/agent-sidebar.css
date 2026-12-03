@@ -83,10 +83,6 @@
   max-width: 100%;
   margin-top: 2px;
 }
-/* Its face's word under its face: the badge at work wears the face's blue (the kit gives it on faces only). */
-.dm-side__status .ac-presence[data-presence="working"] {
-  --presence: var(--agent);
-}
 /* The sections under the head (`Sections`): laid out but unseen until each has its data, then shown together. */
 .dm-side__secs {
   display: contents;

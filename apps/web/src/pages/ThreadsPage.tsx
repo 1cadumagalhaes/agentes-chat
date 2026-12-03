@@ -452,13 +452,14 @@ function ThreadRow({
   const lead = leadOf(thread);
   const status = threadStatus(thread);
   const unread = thread.unread ?? 0;
+  // The agent at it wears its aura on its face here, the row's lead's or else its own in the stack, and the tag says
+  // it in words (ADR 0084 §26).
+  const worker = thread.working ? (thread.worker ?? thread.mission?.agentId ?? null) : null;
+  const leadWorks = lead.type === "agent" && lead.id === worker;
   // The tag shows only what asks for something: open and quiet shows nothing.
   const tag =
     thread.mission && thread.state === "open" ? (
-      <MissionStatusChip
-        status={missionSummaryStatusKey(thread.mission, thread.working)}
-        agentId={thread.mission.agentId}
-      />
+      <MissionStatusChip status={missionSummaryStatusKey(thread.mission, thread.working)} />
     ) : status !== "open" || thread.wait ? (
       <ThreadStatusChip thread={thread} />
     ) : thread.suggestedResolved && thread.canManage ? (
@@ -487,7 +488,7 @@ function ThreadRow({
       {/* Who carries the thread; the checkbox takes its place on hover or while selecting. */}
       <span className="thread-row__lead">
         <span className="thread-row__face" aria-hidden="true">
-          <ActorAvatar actor={lead} name={actors.name(lead)} size="sm" />
+          <ActorAvatar actor={lead} name={actors.name(lead)} size="sm" running={leadWorks} />
         </span>
         <Checkbox
           className="thread-row__check"
@@ -525,7 +526,13 @@ function ThreadRow({
         <span className="thread-row__who">
           <AvatarStack aria-label={people.map((p) => actors.name(p)).join(", ")}>
             {people.slice(0, 3).map((p) => (
-              <ActorAvatar key={`${p.type}:${p.id}`} actor={p} name={actors.name(p)} size="xs" />
+              <ActorAvatar
+                key={`${p.type}:${p.id}`}
+                actor={p}
+                name={actors.name(p)}
+                size="xs"
+                running={!leadWorks && p.type === "agent" && p.id === worker}
+              />
             ))}
           </AvatarStack>
           {people.length > 3 && <span className="thread-row__more">+{people.length - 3}</span>}

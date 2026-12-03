@@ -64,8 +64,8 @@ export interface BarLayout {
   sides: { left: number; right: number } | null;
   /** `today`: the system's buttons besides "…" (`pillRoom`). */
   extraActions: number;
-  /** The agent's face wears the ring for its tasks at work, here or elsewhere. */
-  orbit: boolean;
+  /** The agent's face wears its aura for its tasks at work, here or elsewhere. */
+  aura: boolean;
 }
 
 /** Where the conversation's things stand on its bar, laid out as `variant`. */
@@ -85,7 +85,7 @@ export function barLayout(variant: BarVariant, facts: BarFacts): BarLayout {
       moreBadge: 0,
       sides: null,
       extraActions: right.length,
-      orbit: false,
+      aura: facts.working > 0,
     };
   }
   return {
@@ -104,7 +104,7 @@ export function barLayout(variant: BarVariant, facts: BarFacts): BarLayout {
     moreBadge: facts.you,
     sides: ONE_A_SIDE,
     extraActions: 0,
-    orbit: facts.working > 0,
+    aura: facts.working > 0,
   };
 }
 

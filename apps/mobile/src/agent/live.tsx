@@ -43,7 +43,7 @@ export function LiveRow({ rows, id, children }: { rows: RowsOnScreen; id: string
 
 /**
  * On the UI thread: living things hold still now (a list moving, a screen sliding in, the app in the background), as
- * the shared frame clock does. What moves on the UI thread's own clock (an agent's rings, `OrbitFace`) reads it on each
+ * the shared frame clock does. What moves on the UI thread's own clock (an agent's aura, `AuraFace`) reads it on each
  * frame, so a list's scroll holds it with no message to the JS thread and no render.
  */
 export const livingStill = makeMutable(false);

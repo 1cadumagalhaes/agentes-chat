@@ -7,10 +7,8 @@ import {
   useRef,
   useState,
 } from "react";
-import type { AgentAppearance } from "../components/AgentLook";
 import { Button } from "../components/Button";
 import { CardMore, useCardCut } from "../components/CardMore";
-import { OrbitGlyph } from "../components/OrbitGlyph";
 import { cx } from "../cx";
 import { useDarkTheme } from "../hooks/useDarkTheme";
 import { Icon } from "../icons/Icon";
@@ -46,11 +44,11 @@ export type WidgetCardProps = {
   size: { w: 1 | 2; h: 1 | 2 };
   locale: string;
   /**
-   * Who looks after it: its face for the foot (an `AgentAvatar` 24 high), its name before what it says, and its look
-   * (the working orbit's colours).
+   * Who looks after it: its face for the foot (an `AgentAvatar` 24 high, wearing its aura while it works on the
+   * widget) and its name before what it says.
    */
   /** `peek`: the agent alone, with no tile, as it peeks over the card's top edge (the foot keeps `face`). */
-  agent: { face: ReactNode; peek?: ReactNode; name: string; appearance?: AgentAppearance | undefined };
+  agent: { face: ReactNode; peek?: ReactNode; name: string };
   /** When its data was read ("54 min ago"), in the head's corner; the head's buttons take its place under the pointer. */
   when?: string | undefined;
   /** While it builds or updates: what its agent is doing now ("reading GitHub"), after its name in the foot. */
@@ -87,7 +85,7 @@ const FLASH_MS = 1200;
  * A widget on a board (ADR 0135): a neutral card with the cut corner, its title with when its data was read, the
  * block it shows, a number's trend edge to edge, and its agent's foot: one line 56 high in its chart's light tone, with its face, its name and
  * what it says about the data (the whole sentence on hover). Building or updating, a light in the agent's tone runs
- * round the card's edge and the foot says what the agent is doing, its face in the working orbit; the last data stays
+ * round the card's edge and the foot says what the agent is doing, its face in its aura; the last data stays
  * readable. New data flashes once in the agent's tone and a number counts up to it. Under the pointer the card stays
  * put and its agent, on its own with no tile, peeks over the top edge. A failure greys the last data out and its foot
  * says why.
@@ -236,9 +234,7 @@ export function WidgetCard({
         <div className="wg__foot wg__foot--note">{footer}</div>
       ) : (
         <div className="wg__foot wg__say" role={busy ? "status" : undefined}>
-          <span className="wg__sayface">
-            {busy ? <OrbitGlyph appearance={agent.appearance}>{agent.face}</OrbitGlyph> : agent.face}
-          </span>
+          <span className="wg__sayface">{agent.face}</span>
           <span className="wg__line" title={!busy && line ? line : undefined}>
             <b>{agent.name}</b>
             {line ? ` ${line}` : null}

@@ -151,8 +151,8 @@ export function taskHref(
 
 /**
  * What an agent's DM header shows of its tasks: how many there are, and how many wait on you when some also work; its
- * mark is the orbit while some work, else the waiting mark (or queued). `room` is its width in the bar's buttons (44
- * points each), which the conversation's title gives up.
+ * mark is the list's glyph while some work (its face wears its aura), else the waiting mark (or queued). `room` is its
+ * width in the bar's buttons (44 points each), which the conversation's title gives up.
  */
 export function tasksBadge(view: Pick<AgentTaskView, "rows" | "working" | "waiting">) {
   const both = view.working > 0 && view.waiting > 0;

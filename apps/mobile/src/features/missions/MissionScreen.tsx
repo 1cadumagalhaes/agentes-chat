@@ -20,7 +20,6 @@ import {
   Count,
   EmptyState,
   Icon,
-  PixelOrbit,
   PlanTrack,
   RefreshControl,
   SCREEN_X,
@@ -209,20 +208,16 @@ function Mission({ id }: { id: string }) {
               <AgentFace agentId={m.agentId} size={30} mode={m.status === "active" ? "run" : "idle"} />
             </View>
             <PlanTrack color={color} items={missionTrack(m)} />
+            {/* Its face over them wears its aura at work (ADR 0084 §26): the chips say what goes on in words. */}
             {where || preparing || setupFailed || m.runningTasks > 0 ? (
               <View style={styles.chips}>
                 {where ? (
                   <Chip leading={<ComputerIcon kind={computer} size={13} color={c.muted} />} label={where} />
                 ) : null}
-                {preparing ? (
-                  <Chip leading={<PixelOrbit color={color} size={10} />} label={t("mobile.mission.setup.preparing")} />
-                ) : null}
+                {preparing ? <Chip label={t("mobile.mission.setup.preparing")} /> : null}
                 {setupFailed ? <Chip icon="flag" label={t("mobile.mission.setup.failedShort")} /> : null}
                 {!preparing && m.runningTasks > 0 ? (
-                  <Chip
-                    leading={<PixelOrbit color={color} size={10} />}
-                    label={t("mobile.mission.running", { count: m.runningTasks })}
-                  />
+                  <Chip label={t("mobile.mission.running", { count: m.runningTasks })} />
                 ) : null}
               </View>
             ) : null}
@@ -320,7 +315,7 @@ function Mission({ id }: { id: string }) {
         {rows.length > 0 ? (
           <Section title={t("mobile.mission.plan.section")} count={rows.length}>
             <Card>
-              <PlanSteps items={rows} color={color} />
+              <PlanSteps items={rows} agentId={m.agentId} />
             </Card>
           </Section>
         ) : null}

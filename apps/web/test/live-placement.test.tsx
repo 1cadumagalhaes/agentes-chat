@@ -266,7 +266,7 @@ describe("live row in the timeline", () => {
     await ev({ type: "agent.run", ...ids, status: "running" });
     await settle(2);
     expect(row()).toBeNull();
-    expect(document.querySelector(".working-tail__face .ac-orbit")).not.toBeNull();
+    expect(document.querySelector(".working-tail__face .ac-aura")).not.toBeNull();
     await act(() => new Promise((r) => setTimeout(r, 2100)));
     // Still no row of its own, no pixels, no step line in the conversation: only the last row.
     expect(row()).toBeNull();

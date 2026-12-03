@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { workRingReach } from "@agenteschat/ui/agent/orbit";
+import { workAuraReach } from "@agenteschat/ui/agent/aura";
 
 /*
  * The conversation's bar on iOS (ADR 0128 addendum of 2026-12-02): the system's back button, the pill in the middle of
@@ -124,35 +124,39 @@ describe("a bar button's count and its menu's rows", () => {
 });
 
 describe("the agent's face on the pill", () => {
-  test("its ring stays inside the pill's curve, and the face keeps one frame as it and its badge come and go", () => {
-    // The largest side whose ring keeps a point inside the pill's 22-point curve (the face's middle is the curve's),
-    // where a 32-point face's own ring reached past it.
-    let rings = 44 - 2;
-    while (workRingReach(rings) > 44 / 2 - 1) rings -= 1;
-    expect(rings).toBe(28);
-    expect(workRingReach(rings)).toBeLessThanOrEqual(21);
-    expect(workRingReach(32)).toBeGreaterThan(22);
-    expect(src("features/chat/HeaderPill.tsx")).toContain("export const LEAD_RINGS = ringsWithin(HEIGHT / 2 - 1);");
-    expect(src("agent/OrbitFace.tsx")).toContain("while (side > 1 && workRingReach(side) > radius) side -= 1;");
+  test("its aura stays inside the pill's curve, and the face keeps one frame as it and its badge come and go", () => {
+    // The largest side whose aura keeps inside the pill's 22-point curve (the face's middle is the curve's), where a
+    // 32-point face's own aura reached past it. The pill's face stands bare, so the aura shows behind its body.
+    let side = 44 - 2;
+    while (workAuraReach(side) > 44 / 2 - 1) side -= 1;
+    expect(side).toBe(26);
+    expect(workAuraReach(side)).toBeLessThanOrEqual(21);
+    expect(workAuraReach(32)).toBeGreaterThan(22);
+    expect(src("features/chat/HeaderPill.tsx")).toContain("export const LEAD_AURA = auraWithin(HEIGHT / 2 - 1);");
+    expect(src("agent/AuraFace.tsx")).toContain("while (side > 1 && workAuraReach(side) > radius) side -= 1;");
     const pills = src("features/chat/screen/pills.tsx");
-    // Sized for the pill only on iOS's own bar, where the ring comes and goes with each reply.
-    expect(pills).toContain("orbitSize={rings ? LEAD_RINGS : undefined}");
+    // Sized for the pill on every bar, where the aura comes and goes with each reply and its tasks' work.
+    expect(pills).toContain("auraSize={LEAD_AURA}");
+    expect(pills).toContain("const glowing = Boolean(agentId) && (aura || busy);");
+    expect(src("features/chat/screen/ChatHeader.tsx")).toContain("const aura = layout.aura;");
     expect(pills).toContain("return <LivePause paused={!inView}>{face}</LivePause>;");
-    // A face sized for its ring always stands in its frame, which draws it only while it works (`on`), in both of an
-    // agent's faces: no swap of the face for the face in its ring.
+    // A face sized for its aura always stands in its frame, which draws it only while it works (`on`), in both of an
+    // agent's faces: no swap of the face for the face in its aura.
     const face = src("features/shared/Face.tsx");
-    expect(face.match(/<OrbitFace /g)).toHaveLength(1);
-    expect(face).toContain("return orbit || orbitSize !== undefined ? (");
-    expect(face).toContain("<OrbitFace color={color} size={size} rings={orbitSize} on={orbit}>");
-    expect(face.match(/inRings\(face, look\.color, size, orbit, orbitSize\)/g)).toHaveLength(2);
-    expect(face).not.toMatch(/orbit \? \(\s*<OrbitFace/);
-    // Its "working" badge gives way to the ring in the same frame.
-    expect(face).toContain("keep={orbitSize !== undefined}");
+    expect(face.match(/<AuraFace /g)).toHaveLength(1);
+    expect(face).toContain("return aura || auraSize !== undefined ? (");
+    expect(face).toContain("<AuraFace color={color} size={size} side={auraSize} on={aura}>");
+    expect(face.match(/inAura\(face, look\.color, size, aura, auraSize\)/g)).toHaveLength(2);
+    expect(face).not.toMatch(/aura \? \(\s*<AuraFace/);
+    // At work by default: a face in "run" or "think" wears its aura wherever it is drawn.
+    expect(face).toContain('aura = mode === "run" || mode === "think",');
+    // Its "working" badge gives way to the aura in the same frame.
+    expect(face).toContain("keep={auraSize !== undefined}");
     const badge = src("ui/PresenceBadge.tsx");
     expect(badge).toContain("if (!presence && !keep) return <>{children}</>;");
-    // Off, the frame draws no ring and runs no clock; the ring keeps its place among the children.
-    const orbit = src("agent/OrbitFace.tsx");
-    expect(orbit).toContain("const clock = useOrbitClock(on && !reduced && !paused);");
-    expect(orbit.match(/\{on \? \(\s*<Canvas/g)).toHaveLength(1);
+    // Off, the frame draws no aura and runs no clock; the aura keeps its place among the children.
+    const aura = src("agent/AuraFace.tsx");
+    expect(aura).toContain("const clock = useAuraClock(on && !reduced && !paused);");
+    expect(aura.match(/\{on \? \(\s*<Canvas/g)).toHaveLength(1);
   });
 });

@@ -11,7 +11,7 @@ import {
 import { dayLabel, joinNames, namesText } from "@agenteschat/client/lib/format";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import { buildTimeline } from "@agenteschat/client/lib/timeline";
-import { AvatarStack, Button, DayDivider, Dialog, DialogFooter, Icon, PixelSpinner, Segmented } from "@agenteschat/ui";
+import { AvatarStack, Button, cx, DayDivider, Dialog, DialogFooter, Icon, Segmented } from "@agenteschat/ui";
 import { Fragment, type ReactNode, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { anchorsScroll } from "@/chat/anchor";
@@ -23,7 +23,6 @@ import { ErrorState, LoadingConversation } from "@/components/Loading";
 import { MetaLine } from "@/components/MetaLine";
 import { useNow } from "@/components/missions/MissionBits";
 import { useOrg } from "@/components/org-context";
-import { colorOf } from "@/components/Sky";
 import { useDirectory } from "@/hooks/useDirectory";
 
 /**
@@ -225,11 +224,10 @@ export function ConsultationDialog({
               </div>
             </div>
           )}
+          {/* At work, the consulted agent's face over it wears its aura (ADR 0084 §26): the words alone. */}
           {c && state && state !== "answered" && (
-            <p className="cn-line ac-iconline" aria-live="polite">
-              {state === "working" ? (
-                <PixelSpinner size={14} color={colorOf(consulted)} />
-              ) : (
+            <p className={cx("cn-line", state !== "working" && "ac-iconline")} aria-live="polite">
+              {state !== "working" && (
                 <Icon
                   name={state === "waiting" || state === "offline" || state === "handedOn" ? "waiting" : "clock"}
                   size={14}

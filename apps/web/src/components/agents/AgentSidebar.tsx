@@ -187,8 +187,10 @@ function AgentHead({ agent }: { agent: Agent }) {
   const { t, i18n } = useTranslation();
   const shown = useAgentPresence(agent.id);
   const busy = useStreams((s) => agentStateIn(s, agent.id) !== "idle");
+  // At work here or anywhere: its face wears its aura, the one sign of it (ADR 0084 §26).
+  const working = busy || shown?.presence === "working";
   const line = agentLine(t, shown?.line ?? null, i18n.language);
-  const word = busy ? t("team.workingNow") : shown ? agentFaceWord(t, shown.presence) : null;
+  const word = working ? t("team.workingNow") : shown ? agentFaceWord(t, shown.presence) : null;
   // The right hand's one role name, as the sidebar and its DM's header say it.
   const role = isRightHand(agent) ? t("rightHand.labelCapitalized") : agent.role || `@${agent.handle}`;
   return (
@@ -198,7 +200,7 @@ function AgentHead({ agent }: { agent: Agent }) {
       </div>
       <span className="dm-side__face">
         <OpensAgent agentId={agent.id}>
-          <AgentAvatar agentId={agent.id} name={agent.name} size="lg" />
+          <AgentAvatar agentId={agent.id} name={agent.name} size="lg" running={working} />
         </OpensAgent>
       </span>
       <h2 className="dm-side__name">{agent.name}</h2>
@@ -208,8 +210,8 @@ function AgentHead({ agent }: { agent: Agent }) {
       ) : (
         word && (
           <p className="dm-side__status">
-            {/* The face's own badge, as beside its face everywhere: at work its dots, offline its outline. */}
-            <PresenceBadge presence={busy ? "working" : (shown?.presence ?? "offline")} ring={false} />
+            {/* The face's own badge, as beside its face everywhere (offline its outline); at work, the aura says it. */}
+            {!working && <PresenceBadge presence={shown?.presence ?? "offline"} ring={false} />}
             {word}
           </p>
         )

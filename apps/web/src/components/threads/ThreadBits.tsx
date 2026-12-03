@@ -9,6 +9,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
+import { WorkingFace } from "@/components/AgentAvatar";
 import { useOrg } from "@/components/org-context";
 import { useToast } from "@/lib/toast";
 
@@ -18,9 +19,9 @@ import { useToast } from "@/lib/toast";
  * question when an agent is still working there).
  */
 
-const STATUS_ICON: Record<ThreadStatus, IconName> = {
+/** At work, no icon: its agent's face says it (ADR 0084 §26), beside the chip or leading it (`face`). */
+const STATUS_ICON: Record<Exclude<ThreadStatus, "working">, IconName> = {
   needsYou: "waiting",
-  working: "spinner",
   open: "thread",
   closed: "check",
   archived: "archiveBox",
@@ -37,14 +38,17 @@ const WAIT_ICON: Partial<Record<ThreadWorkState, IconName>> = {
 
 /**
  * "Esperando você", "Trabalhando", what its work waits on ("Esperando aprovação", "Na fila"), "Aberta", "Fechada",
- * "Arquivada": an icon and a word, never a dot.
+ * "Arquivada": an icon and a word, never a dot. "Trabalhando" is the word alone where the face of the agent at it is
+ * beside the chip; `face` where none is: its small face at work leads it.
  */
 export function ThreadStatusChip({
   thread,
   className,
+  face = false,
 }: {
-  thread: Pick<ThreadInfo, "state" | "working" | "needsYou" | "wait" | "laterAt">;
+  thread: Pick<ThreadInfo, "state" | "working" | "needsYou" | "wait" | "laterAt" | "worker">;
   className?: string;
+  face?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const status = threadStatus(thread);
@@ -59,7 +63,12 @@ export function ThreadStatusChip({
     );
   }
   return (
-    <Chip icon={STATUS_ICON[status]} tone={status === "needsYou" ? "waiting" : "neutral"} className={className}>
+    <Chip
+      icon={status === "working" ? undefined : STATUS_ICON[status]}
+      lead={status === "working" && face ? <WorkingFace agentId={thread.worker} /> : undefined}
+      tone={status === "needsYou" ? "waiting" : "neutral"}
+      className={className}
+    >
       {t(`threads.status.${status}`)}
     </Chip>
   );

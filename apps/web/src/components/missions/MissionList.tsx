@@ -7,7 +7,6 @@ import { Button, EmptyState, GroupHeading, Icon, Menu, Refreshing } from "@agent
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AgentSpinner } from "@/components/AgentAvatar";
 import { MenuEntries } from "@/components/DesktopMenus";
 import { ErrorState, LoadingList } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";
@@ -202,10 +201,7 @@ function MissionCard({ mission: m }: { mission: Mission }) {
             </button>
           )}
           {m.runningTasks > 0 && (
-            <span className="mi-pill">
-              <AgentSpinner agentId={m.agentId} />
-              {t("missions.list.running", { count: m.runningTasks })}
-            </span>
+            <span className="mi-pill">{t("missions.list.running", { count: m.runningTasks })}</span>
           )}
           {m.machine ? <ExecutorChip mission={m} agentName={agent?.name ?? ""} /> : <MachineChip machine={m.machine} />}
           {m.status === "paused" && m.pausedAt && (

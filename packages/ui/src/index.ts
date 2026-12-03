@@ -281,7 +281,7 @@ export {
   type OptionListItem,
   type OptionListProps,
 } from "./components/OptionList";
-export { OrbitGlyph } from "./components/OrbitGlyph";
+export { AgentAura } from "./components/Aura";
 export { PageHeader, type PageHeaderProps } from "./components/PageHeader";
 export {
   PixelDone,
@@ -358,7 +358,6 @@ export {
   RunStrip,
   SkyStrip,
   STRIP_CELL,
-  WorkSweep,
 } from "./components/RunPixels";
 export { SavedNote } from "./components/SavedNote";
 export { ScrollArea, type ScrollAreaProps } from "./components/ScrollArea";

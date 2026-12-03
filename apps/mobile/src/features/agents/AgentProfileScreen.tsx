@@ -94,7 +94,6 @@ import {
   type IconName,
   LivePause,
   Locked,
-  PixelOrbit,
   ProviderLogo,
   RoleMark,
   SCREEN_X,
@@ -590,15 +589,12 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
       {work.length > 0 ? (
         <>
           <GroupedHeader>{t("mobile.home.workingNow")}</GroupedHeader>
+          {/* Each piece of its work led by its face in its aura (ADR 0084 §26), not a spinner in its colour. */}
           <GroupedList>
             {work.map((w) => (
               <GroupedRow
                 key={w.key}
-                leading={
-                  <View style={styles.orbit}>
-                    <PixelOrbit color={look.color} size={14} />
-                  </View>
-                }
+                leading={<Face who={{ type: "agent", id }} size={36} mode="run" live={false} />}
                 label={workTitle(t, w)}
                 sub={[w.what ? workWhere(t, w) : null, agoShort(t, agoOf(w.since, now))].filter(Boolean).join(" · ")}
                 chevron
@@ -1795,8 +1791,6 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
   },
   block: { marginTop: 16 },
-  // The orbit centered in the row's 36 leading column, where a tile would sit.
-  orbit: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   pixels: { marginBottom: 12 },
   apart: { marginTop: 24 },
   src: { flexDirection: "row", alignItems: "center", gap: 6 },

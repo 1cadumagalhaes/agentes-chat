@@ -213,10 +213,10 @@ describe("My Home as a mural (ADR 0135)", () => {
     await open(`/org/${ORG_ID}/home`, s);
     const card = widget("Vendas hoje");
     expect(card.getAttribute("data-state")).toBe("updating");
-    // The number stays; the foot says who and what, her face in the working orbit.
+    // The number stays; the foot says who and what, her face in its aura.
     expect(card.querySelector(".wk-num")?.textContent).toBe("R$18.420");
     const foot = card.querySelector(".wg__say") as HTMLElement;
-    expect(foot.querySelector(".ac-orbit .ac-avatar")).toBeTruthy();
+    expect(foot.querySelector(".ac-avatar--running > .ac-aura")).toBeTruthy();
     expect(foot.querySelector(".wg__line")?.textContent?.startsWith("Ada ")).toBe(true);
     expect(foot.querySelector(".wg__line")?.textContent).toContain("GitHub");
     // No time while it works.

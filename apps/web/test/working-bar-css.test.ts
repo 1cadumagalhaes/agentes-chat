@@ -92,36 +92,44 @@ test("what ships draws who records a voice message: three still bars at every wi
   expect(last('.ac-typing[data-typing="true"] .ac-typing__text', "white-space")).toBe("nowrap");
 });
 
-test("what ships draws the working row's ring with a transform only, its track still with reduced motion, paused off screen", async () => {
+test("what ships draws an agent's aura with a transform and opacity only, its glow still with reduced motion, paused off screen", async () => {
   const all = await builtCss();
   const css = topLevel(all);
   const last = (selector: string, property: string) =>
     declarations(css, selector)
       .filter(([p]) => p === property)
       .at(-1)?.[1];
-  // Still everywhere: the light turns only where motion is welcome.
-  expect(last(".ac-orbit__light", "animation")).toBeUndefined();
-  // The ring takes no room: it reaches past the face by its gap and width, over it, masked to a band.
-  expect(last(".ac-orbit__ring", "position")).toBe("absolute");
-  expect(last(".ac-orbit__ring", "inset")).toBe("calc(-1 * (var(--orbit-gap) + var(--orbit-w)))");
-  expect(last(".ac-orbit__ring", "padding")).toBe("var(--orbit-w)");
+  // Still everywhere: the light turns and the aura breathes only where motion is welcome.
+  expect(last(".ac-aura__light", "animation")).toBeUndefined();
+  expect(last(".ac-aura", "animation")).toBeUndefined();
+  // The aura takes no room: behind the face, past it by its reach, following its corners, soft at the edge.
+  expect(last(".ac-aura", "position")).toBe("absolute");
+  expect(last(".ac-aura", "inset")).toBe("calc(-1 * var(--aura-reach))");
+  expect(last(".ac-aura", "z-index")).toBe("-1");
+  expect(last(".ac-aura", "border-radius")).toBe("inherit");
+  expect(last(".ac-aura", "filter")).toBe("blur(var(--aura-blur))");
   // Its box reaches past the row: the row clips it, or the conversation would scroll by it.
   expect(last(".working-tail", "overflow")).toBe("clip");
-  // Turning only where motion is welcome, and paused off screen.
+  // Moving only where motion is welcome, and paused off screen.
   const moving = atRule(all, "@media (prefers-reduced-motion: no-preference)");
-  expect(declarations(moving, ".ac-orbit__light").find(([p]) => p === "animation")?.[1]).toContain("ac-orbit-lap");
+  expect(declarations(moving, ".ac-aura__light").find(([p]) => p === "animation")?.[1]).toContain("ac-aura-lap");
+  expect(declarations(moving, ".ac-aura").find(([p]) => p === "animation")?.[1]).toContain("ac-aura-breathe");
   expect(
-    declarations(moving, '.ac-orbit[data-paused="true"] .ac-orbit__light').find(
+    declarations(moving, '.ac-aura[data-paused="true"] .ac-aura__light').find(
       ([p]) => p === "animation-play-state",
     )?.[1],
   ).toBe("paused");
-  // With reduced motion no light at all, and the track says it, stronger.
+  // With reduced motion no light at all, and the soft glow says it, stronger.
   const still = atRule(all, "@media (prefers-reduced-motion: reduce)");
-  expect(declarations(still, ".ac-orbit__light").find(([p]) => p === "display")?.[1]).toBe("none");
-  // Its keyframes move only a transform (the compositor's), never layout or paint.
-  const frames = all.match(/@keyframes ac-orbit-lap\{[^}]*\{[^}]*\}\}/)?.[0] ?? "";
-  expect(frames).toContain("rotate(360deg)");
-  expect(frames.replace(/transform:[^;}]*/g, "")).not.toMatch(/[a-z-]+:/);
+  expect(declarations(still, ".ac-aura__light").find(([p]) => p === "display")?.[1]).toBe("none");
+  expect(Number(declarations(still, ".ac-aura").find(([p]) => p === "--aura-glow-alpha")?.[1])).toBe(0.5);
+  // Its keyframes move only a transform and the opacity (the compositor's), never layout or paint.
+  const lap = all.match(/@keyframes ac-aura-lap\{[^}]*\{[^}]*\}\}/)?.[0] ?? "";
+  expect(lap).toContain("rotate(360deg)");
+  expect(lap.replace(/transform:[^;}]*/g, "")).not.toMatch(/[a-z-]+:/);
+  const breathe = all.match(/@keyframes ac-aura-breathe\{(?:[^{}]*\{[^}]*\})+\}/)?.[0] ?? "";
+  expect(breathe).toContain("opacity");
+  expect(breathe.replace(/opacity:[^;}]*/g, "")).not.toMatch(/[a-z-]+:/);
   // The row's line is a row's, not the bar's: no height cap, the message's size.
   const line = ".working-tail>.working-tail__body>.working-tail__line.ac-typing[data-active]";
   expect(last(line, "max-height")).toBe("none");

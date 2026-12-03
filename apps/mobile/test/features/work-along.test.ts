@@ -152,7 +152,7 @@ describe("the work-along line, the phone's Agora (ADR 0128 addendum)", () => {
     expect(tabs).not.toContain("useSafeAreaInsets");
   });
 
-  test("its face and orbit move only while the screen it is on shows", () => {
+  test("its face and its aura move only while the screen it is on shows", () => {
     const line = readFileSync(join(import.meta.dir, "../../src/features/work-along/WorkAlong.tsx"), "utf8");
     expect(line).toContain("const focused = useIsFocused();");
     expect(line).toContain("<LivePause paused={!focused}>");

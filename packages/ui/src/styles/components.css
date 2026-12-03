@@ -1286,14 +1286,6 @@ html:not([data-pointer]) .ac-face-edit:focus-visible {
     box-shadow: 0 0 0 2px var(--presence-ring, var(--raised));
   }
 }
-.ac-avatar--running::after {
-  content: "";
-  position: absolute;
-  inset: -4px;
-  border: 2px solid var(--agent);
-  border-radius: inherit;
-  border-bottom-left-radius: var(--radius-cut);
-}
 /* Overlapping avatars */
 .ac-avatar-stack {
   display: flex;
@@ -2202,6 +2194,15 @@ html:not([data-pointer]) .ac-eventpill__action:focus-visible {
 }
 .ac-chip > :not(.ac-chip__text) {
   flex: none;
+}
+/* An agent's small face at work leading a chip where no face of its says it (ADR 0084 §26): 16px in the 22px pill,
+   3px from its edge, its aura reaching past the pill as it does past every face. */
+.ac-chip:has(> .ac-avatar:first-child) {
+  padding-left: 3px;
+}
+.ac-chip > .ac-avatar:first-child {
+  width: 16px;
+  height: 16px;
 }
 .ac-chip__text {
   min-width: 0;
@@ -7008,12 +7009,6 @@ html:not([data-pointer]) .ac-hint:focus-visible {
 .ac-avatar--agent {
   contain: layout;
 }
-.ac-avatar--running::after {
-  inset: -4px;
-  border: 2px solid color-mix(in srgb, var(--agent) 45%, transparent);
-  border-radius: inherit;
-  border-bottom-left-radius: inherit;
-}
 /*
  * The tile, agents and people alike:
  * radius 30% of the side, an inset hairline and a faint top highlight. The
@@ -7042,31 +7037,12 @@ html:not([data-pointer]) .ac-hint:focus-visible {
     inset 0 0 0 1px var(--line),
     inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
-/* The tile already holds the agent at work (its face moves): no halo around it, which looked like a bigger box. */
-.ac-avatar--framed.ac-avatar--running::after {
-  content: none;
-}
 .ac-avatar--framed .ac-avatar__canvas {
   left: 0;
   top: 0;
   width: 100%;
   height: 100%;
   border-radius: inherit;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .ac-avatar--running::after {
-    animation: ac-halo 1.6s var(--out) infinite;
-  }
-}
-@keyframes ac-halo {
-  0% {
-    opacity: 0.9;
-    transform: scale(0.96);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.12);
-  }
 }
 
 /* Messages: a faint hover plate; the action bar fades in */
@@ -9785,94 +9761,89 @@ html:not([data-pointer]) button.ac-tools__row:focus-visible {
 }
 
 /*
- * An agent at work (`OrbitGlyph`): one ring round its glyph that follows the tile's own outline, a gap away so it never
- * blends into the face, and a light with a fading trail running round it, in the agent's own colours (`workRingColors`,
- * `WORK_RING`). The track stays drawn, so the sign reads at a glance and with reduced motion. The ring is a box past the
- * glyph masked to a band (`padding` is its width); the light a conic sweep turning inside it, a transform only, paused
- * off screen. It reaches `gap + width` past the glyph and takes no room.
+ * An agent at work wears its aura (`AgentAura`, drawn by `Avatar`; `WORK_AURA`), the one sign of an agent at work
+ * everywhere: a soft light in its own tones behind the face, reaching `--aura-reach` past it and following its corners
+ * (the tile's 30%, or the cut corner of an agent standing on its own), softened by `--aura-blur`, that breathes; inside
+ * it a brighter light with a fading trail circles the face once a lap (a conic sweep turning, a transform only), paused
+ * off screen. It sits under the face's own drawing (the agent's box is a stacking context, `contain: layout`) and takes
+ * no room. With reduced motion only the soft light stays, stronger, still.
  */
-.ac-orbit {
-  --orbit-track: var(--orbit-track-l);
-  --orbit-sweep: var(--orbit-sweep-l);
-  --orbit-gap: 2px;
-  --orbit-w: 2px;
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  isolation: isolate;
-}
-[data-theme="dark"] .ac-orbit {
-  --orbit-track: var(--orbit-track-d);
-  --orbit-sweep: var(--orbit-sweep-d);
-}
-.ac-orbit:has(> .ac-avatar--md) {
-  --orbit-gap: 3px;
-}
-.ac-orbit:has(> .ac-avatar--lg, > .ac-avatar--xl) {
-  --orbit-gap: 4.5px;
-  --orbit-w: 2.5px;
-}
-.ac-orbit > :not(.ac-orbit__ring) {
-  position: relative;
-}
-.ac-orbit__ring {
+.ac-aura {
+  --aura-glow: var(--aura-glow-l);
+  --aura-sweep: var(--aura-sweep-l);
+  --aura-reach: 5px;
+  --aura-blur: 1px;
   position: absolute;
-  inset: calc(-1 * (var(--orbit-gap) + var(--orbit-w)));
-  z-index: var(--z-raised);
-  padding: var(--orbit-w);
+  inset: calc(-1 * var(--aura-reach));
+  z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  /* The tile's own corners, grown by the gap so the ring stays parallel to it. */
-  border-radius: calc(30% - 1px);
-  background: color-mix(in srgb, var(--orbit-track) calc(var(--orbit-track-alpha, 0.3) * 100%), transparent);
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--aura-glow) calc(var(--aura-glow-alpha, 0.34) * 100%), transparent);
+  filter: blur(var(--aura-blur));
 }
-.ac-orbit:has(> .ac-avatar--agent:not(.ac-avatar--framed)) > .ac-orbit__ring {
-  border-radius: var(--radius-agent);
+[data-theme="dark"] .ac-aura {
+  --aura-glow: var(--aura-glow-d);
+  --aura-sweep: var(--aura-sweep-d);
 }
-.ac-orbit__light {
+:is(.ac-avatar--xs, .ac-avatar--sm) > .ac-aura {
+  --aura-reach: 4px;
+}
+.ac-avatar--lg > .ac-aura {
+  --aura-reach: 7px;
+  --aura-blur: 1.25px;
+}
+.ac-avatar--xl > .ac-aura {
+  --aura-reach: 11.5px;
+  --aura-blur: 1.25px;
+}
+.ac-aura__light {
   position: absolute;
-  /* A square wider than the ring's diagonal, centred on it, so turning never shows its corners. */
+  /* A square wider than the aura's diagonal, centred on it, so turning never shows its corners. */
   inset: -50%;
-  background: conic-gradient(var(--orbit-sweep));
+  background: conic-gradient(var(--aura-sweep));
 }
 @media (prefers-reduced-motion: no-preference) {
-  .ac-orbit__light {
-    animation: ac-orbit-lap var(--orbit-lap) linear infinite;
-    animation-delay: var(--orbit-phase);
+  .ac-aura {
+    animation: ac-aura-breathe var(--aura-lap) ease-in-out infinite;
+    animation-delay: var(--aura-phase);
   }
-  .ac-orbit[data-paused="true"] .ac-orbit__light {
+  .ac-aura__light {
+    animation: ac-aura-lap var(--aura-lap) linear infinite;
+    animation-delay: var(--aura-phase);
+  }
+  .ac-aura[data-paused="true"],
+  .ac-aura[data-paused="true"] .ac-aura__light {
     animation-play-state: paused;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  /* No light moves: the track alone says it, stronger. */
-  .ac-orbit {
-    --orbit-track-alpha: 0.7;
+  /* Nothing moves: the soft light alone says it, stronger. */
+  .ac-aura {
+    --aura-glow-alpha: 0.5;
   }
-  .ac-orbit__light {
+  .ac-aura__light {
     display: none;
   }
 }
-@keyframes ac-orbit-lap {
+@keyframes ac-aura-lap {
   to {
     transform: rotate(360deg);
   }
 }
-/* The glyph's own working halo would be a second ring: the orbit says it. */
-.ac-orbit .ac-avatar--running::after {
-  display: none;
+/* `WORK_AURA.breathe`: the whole aura between 75% and full, once a lap. */
+@keyframes ac-aura-breathe {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
 }
-
-/* Agent look: the halo takes the agent's color. */
-.ac-avatar--agent[style*="--av-top"].ac-avatar--running::after {
-  border-color: color-mix(in srgb, var(--av-bottom) 45%, transparent);
+/* The aura says it: a face at work shows no "working" badge too. */
+.ac-avatar--running > .ac-avatar__badge:has(> .ac-presence[data-presence="working"]) {
+  display: none;
 }
 .ac-avatar--xl {
   width: 112px;
@@ -11710,17 +11681,6 @@ html:not([data-pointer]) .ac-run-bars__bar:focus-visible {
 .ac-crit-pixels {
   display: block;
   image-rendering: pixelated;
-}
-/* An agent at work: a 4px dithered line along the bottom of its holder. */
-.ac-work-sweep {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 4px;
-  image-rendering: pixelated;
-  pointer-events: none;
 }
 /* The agent's pixel-sky edge along the top of a card (SkyStrip). */
 .ac-sky-strip {

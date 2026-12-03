@@ -468,7 +468,7 @@ describe("a widget's charts answer the pointer, a tap and the keys, as the chat'
 });
 
 describe("a widget's states", () => {
-  test("being built: the agent's dither wave alone; the foot says it, the face in the working orbit", () => {
+  test("being built: the agent's dither wave alone; the foot says it, beside the face it was given (in its aura)", () => {
     const { container, getByRole } = card(null, { status: "building" });
     expect(container.querySelector(".wk-build__dither")).toBeTruthy();
     expect(container.querySelector(".wk-build p")).toBeNull();
@@ -477,7 +477,7 @@ describe("a widget's states", () => {
     expect(article.getAttribute("aria-busy")).toBe("true");
     const foot = getByRole("status");
     expect(foot.querySelector(".wg__line")?.textContent).toBe("Theo montando…");
-    expect(foot.querySelector(".ac-orbit .face")).toBeTruthy();
+    expect(foot.querySelector(".wg__sayface > .face")).toBeTruthy();
     // No time yet, and what the agent is doing when it is known.
     expect(container.querySelector(".wg__time")).toBeNull();
     cleanup();

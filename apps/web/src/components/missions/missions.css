@@ -94,6 +94,10 @@
   color: var(--ink2);
   white-space: nowrap;
 }
+/* Words alone (the agent's work, said by its face in its aura: ADR 0084 §26): even air both sides. */
+.mi-pill:not(:has(> *)) {
+  padding-left: 10px;
+}
 /* Pills are labels; a pressable one is a compact control of the ruler. */
 button.mi-pill {
   height: var(--control-h-sm);
@@ -649,7 +653,7 @@ a.mi-ref:hover code {
   background: var(--ink);
   color: var(--bg);
 }
-/* Running: the agent's own pixel orbit, no ring around it. */
+/* Running: the agent's small face at work (ADR 0084 §26), on no plate. */
 .mi-session__icon[data-state="running"] {
   background: transparent;
 }

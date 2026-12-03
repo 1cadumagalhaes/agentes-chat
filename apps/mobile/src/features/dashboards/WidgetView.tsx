@@ -37,7 +37,6 @@ import {
   CHROME_MAX_SCALE,
   Icon,
   LineIcon,
-  PixelOrbit,
   PressScale,
   Text,
   useReducedMotion,
@@ -1069,12 +1068,12 @@ export function WidgetCard({
   const kind = w.spec?.kind;
   const bleed = drawn ? bleedSeries(w.spec, large, compact) : null;
   const bleedHeight = compact ? (kind === "line" ? 56 : 34) : kind === "line" ? (large ? 120 : 76) : large ? 72 : 48;
-  // A card with no foot of the agent's (a preview) keeps its marks: on the strip a state shows beside the number or
-  // at the title line's end. With the foot, the foot says it.
+  // A card with no foot of the agent's (a preview) keeps its marks: on the strip a state shows beside the number or at
+  // the title line's end, an update as the agent's face in its aura (ADR 0084 §26). With the foot, the foot says it.
   const mark =
     compact && !agentFoot ? (
       <>
-        {status === "updating" ? <PixelOrbit color={look.color} size={16} /> : null}
+        {status === "updating" ? <AgentFace agentId={w.agentId} size={16} mode="run" live={false} /> : null}
         {waits ? <Icon name="pause" size={14} color={c.muted} /> : null}
         {status === "failed" ? <Icon name={w.needsAi ? "bolt" : "info"} size={14} color={c.warn} /> : null}
       </>
@@ -1330,7 +1329,7 @@ function AgentFoot({
   return (
     <View style={box} accessibilityRole={working ? "progressbar" : undefined}>
       {tint}
-      <AgentFace agentId={w.agentId} size={size} live={false} orbit={working} />
+      <AgentFace agentId={w.agentId} size={size} live={false} aura={working} />
       <Text variant={compact ? "caption" : "footnote"} tone="ink2" numberOfLines={lines} style={styles.grow}>
         {compact ? null : <Text style={[styles.footName, { color: c.ink }]}>{look.name}</Text>}
         {compact || !said ? "" : " "}

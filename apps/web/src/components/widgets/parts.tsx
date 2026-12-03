@@ -25,7 +25,6 @@ import { useConnectAi } from "@/components/connect-ai-context";
 import { useOrg } from "@/components/org-context";
 import { colorOf } from "@/components/Sky";
 import { useDirectory } from "@/hooks/useDirectory";
-import { lookOf } from "@/lib/look";
 
 /** The widget's agent as a board shows it: its name and its color (sky when it is gone). */
 export function useWidgetAgent(agentId: string) {
@@ -51,7 +50,7 @@ export function useWidgetWords(): WidgetWords {
 
 /**
  * What a widget's card shows of its agent and its state, on a board and in its panel alike (ADR 0135): the status it
- * draws (an update asked now counts as updating), the agent's face, name and look for the foot, when its data was
+ * draws (an update asked now counts as updating), the agent's face and name for the foot, when its data was
  * read, what the agent is doing while it works, and in the foot's place a failure with Resolve or what its update
  * waits on (`WidgetFoot`).
  */
@@ -60,7 +59,7 @@ export function useWidgetCardParts(
   { now, resolving = false, onResolve }: { now: number; resolving?: boolean; onResolve?: (() => void) | undefined },
 ) {
   const { t, i18n } = useTranslation();
-  const { agent, name, color } = useWidgetAgent(widget.agentId);
+  const { name, color } = useWidgetAgent(widget.agentId);
   const words = useWidgetWords();
   const waiting = resolving ? null : widgetWaiting(widget, now);
   const shown = widgetCardStatus(widget, now);
@@ -71,10 +70,17 @@ export function useWidgetCardParts(
     color,
     status,
     agent: {
-      face: <AgentAvatar agentId={widget.agentId} name={name} size="sm" />,
+      // At work on it (making or updating it), its face wears its aura.
+      face: (
+        <AgentAvatar
+          agentId={widget.agentId}
+          name={name}
+          size="sm"
+          running={status === "building" || status === "updating"}
+        />
+      ),
       peek: <AgentAvatar agentId={widget.agentId} name={name} size="sm" framed={false} />,
       name,
-      appearance: lookOf(agent),
     },
     when: widget.refreshedAt ? relativeTime(t, i18n.language, widget.refreshedAt, new Date(now)) : undefined,
     step: widgetStepActivity(t, widget.step) ?? undefined,

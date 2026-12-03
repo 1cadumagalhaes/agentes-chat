@@ -106,7 +106,7 @@ describe("Recentes", () => {
 });
 
 describe("a face's mark stands for its row's second line", () => {
-  const state = (over: { mark?: "orbit" | "wait" | "clock" | null; amber?: boolean }) => ({
+  const state = (over: { mark?: "wait" | "clock" | null; amber?: boolean }) => ({
     kind: "state" as const,
     mark: over.mark ?? null,
     word: "w",
@@ -116,9 +116,9 @@ describe("a face's mark stands for its row's second line", () => {
     rest: "",
   });
 
-  test("at work the orbit, waiting on you the amber square, a wait elsewhere the clock, a last message none", () => {
-    expect(faceMark({ kind: "doing", text: "Writing the report" })).toBe("orbit");
-    expect(faceMark(state({ mark: "orbit" }))).toBe("orbit");
+  test("at work none (its face wears its aura), waiting on you the amber square, a wait elsewhere the clock", () => {
+    expect(faceMark({ kind: "doing", text: "Writing the report" })).toBeNull();
+    expect(faceMark(state({}))).toBeNull();
     expect(faceMark(state({ amber: true }))).toBe("wait");
     expect(faceMark(state({ mark: "clock" }))).toBe("clock");
     expect(faceMark({ kind: "away", text: "Waiting for the laptop" })).toBe("clock");
@@ -185,14 +185,11 @@ describe("Conversas with the strip and one list", () => {
   });
 
   test("the app's faces, the kit's press and badge, the screen's sides, and nothing that moves for show", () => {
-    // At work it wears the orbit, as its row's face does.
-    expect(strip).toContain(
-      "<AgentFace agentId={r.with.id} size={FACE} mode={facts.face} live={live} presence orbit={ringed} />",
-    );
-    expect(strip).toContain('const ringed = r.kind === "dm" && r.with.type === "agent" && facts.face === "run";');
-    // A channel: who is in it, never a "#" (ADR 0159, amendment of 2026-11-29).
-    expect(strip).toContain(
-      "<GroupFace agentIds={r.face.agentIds} personIds={r.face.personIds} count={r.face.count} size={FACE} />",
+    // At work it wears its aura (its face in "run"), as its row's face does.
+    expect(strip).toContain("<AgentFace agentId={r.with.id} size={FACE} mode={facts.face} live={live} presence />");
+    // A channel: who is in it, never a "#" (ADR 0159, amendment of 2026-11-29), each agent at work in its aura.
+    expect(strip).toMatch(
+      /<GroupFace\s+agentIds=\{r\.face\.agentIds\}\s+personIds=\{r\.face\.personIds\}\s+count=\{r\.face\.count\}\s+size=\{FACE\}\s+working=\{facts\.working\}\s+\/>/,
     );
     expect(strip).toMatch(/<PressScale\s+haptic=\{false\}/);
     expect(strip).toContain("<Count");
