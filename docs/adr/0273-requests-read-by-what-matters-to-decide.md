@@ -1,13 +1,16 @@
 # 0273. Requests read by what matters to decide, and nothing counts down on them
 
-- Status: Accepted. Amended 2026-12-02: no card or list shows the values a request runs with (addendum)
+- Status: Accepted. Amended 2026-12-02: no card or list shows the values a request runs with (addendum). Amended
+  2026-12-03: a request in a conversation is its message's card, with one time, and folds once decided (addendum)
 - Date: 2026-12-01
 - Code: client `lib/approval-words.ts` (`approvalTitle`, `approvalDoing`, GitHub titles), `lib/approval-review.ts`
   (`approvalPlace`, `whereOnCard`, `approvalDetail`, `approvalChange`, `approvalWarning`), `lib/approval-kind.ts`
   (`approvalTraits`), `lib/agent-computer.ts`;
   web `components/RequestCard.tsx` (`heading`, `notice`, "See all"), `ApprovalAsk.tsx`, `ApprovalRead.tsx`,
-  `RightHandApprovalsCard.tsx`, `ChatCards.tsx` (`SecretCard`), `vault/VaultSave.tsx`, `ActionCard.tsx`,
-  `browser/BrowserHandoffCard.tsx`, `pages/NotificationsPage.tsx`, `pages/ApprovalsPage.tsx`; phone
+  `RightHandApprovalsCard.tsx`, `ChatCards.tsx` (`SecretCard`), `request-card.css`, `over-pages.css` (cards as
+  bubbles), `vault/VaultSave.tsx`, `ActionCard.tsx`, `browser/BrowserHandoffCard.tsx`, `pages/NotificationsPage.tsx`,
+  `pages/ApprovalsPage.tsx`, `pages/ChannelPage.tsx` (`RequestHeadContext`); ui `components/Message.tsx` (`cardHead`);
+  phone
   `features/chat/asks.tsx` (`AskCard`), `chat/cards.tsx`, `chat/SecretCard.tsx`, `approvals/ApprovalSheet.tsx`,
   `approvals/RequestScreens.tsx` (routes `approval-details/[id]`, `approval-text/[id]`), `activity/ActivityScreen.tsx`,
   `shared/WaitingCard.tsx`, `ai/OfferApprovals.tsx`, `task-manager/TaskScreen.tsx`; tests
@@ -66,3 +69,29 @@ One helper writes that line for the web and the phone (`approvalDetail`). It nev
 with, neither labeled ("Owner: acme · Repo: loja · Pull number: 131") nor as a call kept after its connection went
 wrote them (`owner=acme`): only a request's details show them, whole. Two requests for one tool with different values
 read alike on a card of several until one is opened; its details, a tap away, tell them apart.
+
+## Addendum (2026-12-03): a request in a conversation is its message's card, with one time, and folds once decided
+
+The approval card in a conversation reads the same on the phone and the web:
+
+1. **No kind line.** "Asks for your approval" and its shield leave the card of one request and the card of several:
+   the title says what is asked. Where it acts follows the title only for a connector, its mark at the text's size
+   (no tile or plate) before the place, or the service's name when it has no mark; a mailbox's "from" line leaves the
+   card (the request's details keep it).
+2. **One time.** While a request waits, the card says when it was asked; once decided, only when it was decided
+   ("Approved by you · 10:30", the clock alone on the day it was asked). An expired request is dated by its deadline,
+   one approved ahead that never ran by when it was due (`approvalEndedAt`). A message that is only a request dates
+   itself on its card, so its name line keeps no time of its own.
+3. **Decided, it folds** to its title and one result line in its state's color: green approved, red refused, quiet
+   canceled or expired, with the reason under it and what can still be done about it. A request decided on a card of
+   several folds the same way.
+4. **Who else decides is said where the buttons would be** ("Waiting for Rui"), not on the card's top line.
+5. **No hairline over the decision.**
+6. **In the bubbles look the card is its message's bubble**: the bubble's color, corners and width, the agent's name
+   inside it (where the look shows names) with the asked time at the line's end, and no name line over it. A message
+   that is only a request hides its row's head; one with words keeps them above the card.
+
+Why the web drew the card outside the bubble: the bubbles look's card rules lived in the app's base layer
+(`chat/looks.css`, `@layer base`), and a component's own sheet (`request-card.css`) is unlayered, so it won whatever
+the selectors' weight, and the rules never applied to a request's card or an agent's reply card. They now live in
+`over-pages.css`, the unlayered sheet for app rules that must win over a component's.

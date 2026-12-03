@@ -447,16 +447,14 @@ describe("Canal", () => {
     expect(state.calls.some((c) => c.method === "approvals.list" && JSON.stringify(c.args).includes("msg-card"))).toBe(
       true,
     );
-    // Both its requests, each by where it acts (its service) and, in its own details, by its values.
+    // Both its requests, each folded to its title and how it ended (ADR 0273, addendum of 2026-12-03).
     const items = [...document.querySelectorAll(".rq__item")] as HTMLElement[];
-    expect(items).toHaveLength(2);
-    const values = async (li: HTMLElement | undefined) => {
-      if (!li) throw new Error("no request");
-      await act(async () => fireEvent.click(within(li).getByRole("button", { name: "Ver detalhes" })));
-      return li.querySelector(".ap-exact__rows")?.textContent ?? "";
-    };
-    expect(await values(items[0])).toContain("2026-11");
-    expect(await values(items[1])).toContain("2026-12");
+    expect(items.map((li) => li.dataset.status)).toEqual(["approved", "approved"]);
+    for (const li of items) {
+      expect(li.querySelector(".rq__result[data-tone='ok'] .rq__result-line")?.textContent).toContain(
+        "Aprovado por você",
+      );
+    }
   });
 
   test("a request in the conversation: approve calls the API, the card stays and says who approved; events update it", async () => {
@@ -473,21 +471,18 @@ describe("Canal", () => {
     await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Aprovar merge" })));
     await settle(4);
     expect(state.calls.find((c) => c.method === "approvals.approve")?.args).toEqual([ORG_ID, "ap-merge", undefined]);
-    // The same card: what it asked and its action stay, and who approved, and when, stand where the buttons were.
+    // The same card, folded (ADR 0273, addendum of 2026-12-03): its title, then who approved and when, in green, the
+    // card's one time.
     const done = screen().getByRole("group", { name: "Aprovação concluída" });
     expect(done.classList.contains("rq")).toBe(true);
     expect(done.classList.contains("rq--ended")).toBe(true);
+    expect(done.classList.contains("rq--folded")).toBe(true);
     expect(done.querySelector(".rq__heading b")?.textContent).toBe("Fazer um merge");
-    const answer = done.querySelector(".rq__foot.rq__answer") as HTMLElement;
-    expect(answer.querySelector(".rq__answer-text")?.textContent).toBe("Aprovado por você");
-    expect(answer.querySelector(".rq__answer-time")?.textContent).toBe("agora");
+    const answer = done.querySelector(".rq__result[data-tone='ok']") as HTMLElement;
+    expect(answer.querySelector(".rq__result-line")?.textContent).toMatch(/^Aprovado por você · \d{2}:\d{2}$/);
     expect(answer.querySelector(".rq-done__mark[data-done]")).not.toBeNull();
-    // Nothing left to decide: no button but the one that opens its details, and the bar never brings it back.
-    expect(
-      within(done)
-        .getAllByRole("button")
-        .map((b) => b.textContent),
-    ).toEqual(["Ver detalhes"]);
+    // Nothing left to decide: no button, and the bar never brings it back.
+    expect(within(done).queryAllByRole("button")).toEqual([]);
     expect(done.hasAttribute("data-ask-id")).toBe(false);
     expect(done.hasAttribute("data-ask-mine")).toBe(false);
     // Someone else refuses another approval: the event updates the card live.
@@ -575,7 +570,7 @@ describe("Canal", () => {
     expect(expired.querySelector(".rq-done__mark[data-done]")).toBeNull();
   }, 15_000);
 
-  test("a refused request keeps its card: 'Ver detalhes' opens its reason with the action and closes it", async () => {
+  test("a refused request folds to its title, who refused it in red, and the reason under it", async () => {
     const state = seedState();
     const merge = state.approvals.find((a) => a.id === "ap-merge");
     if (merge)
@@ -589,17 +584,11 @@ describe("Canal", () => {
     await settle(2);
     const line = screen().getByRole("group", { name: "Pedido recusado" });
     expect(line.querySelector(".rq__heading b")?.textContent).toBe("Fazer um merge");
-    expect(line.querySelector(".rq__answer-text")?.textContent).toBe("Recusado por você");
-    expect(line.querySelector(".rq-done__mark[data-done]")).toBeNull();
-    expect(line.textContent).not.toContain("Falta a revisão.");
-    const see = within(line).getByRole("button", { name: "Ver detalhes" });
-    expect(see.getAttribute("aria-expanded")).toBe("false");
-    await act(async () => fireEvent.click(see));
-    expect(see.getAttribute("aria-expanded")).toBe("true");
-    expect(line.querySelector(".rq__details")?.textContent).toContain("Motivo: Falta a revisão.");
-    await act(async () => fireEvent.click(see));
-    expect(see.getAttribute("aria-expanded")).toBe("false");
-    expect(line.querySelector(".rq__details")).toBeNull();
+    const result = line.querySelector(".rq__result[data-tone='danger']") as HTMLElement;
+    expect(result.querySelector(".rq__result-line")?.textContent).toMatch(/^Recusado por você · \d{2}:\d{2}$/);
+    expect(result.querySelector(".rq-done__mark[data-done]")).toBeNull();
+    expect(result.querySelector(".rq__result-note")?.textContent).toBe("Motivo: Falta a revisão.");
+    expect(within(line).queryAllByRole("button")).toEqual([]);
   });
 
   test("a request whose run stopped reads as canceled, not as refused by no one", async () => {
@@ -610,8 +599,10 @@ describe("Canal", () => {
     await settle(2);
     const line = screen().getByRole("group", { name: "Pedido cancelado" });
     expect(line.querySelector(".rq__heading b")?.textContent).toBe("Fazer um merge");
-    expect(line.querySelector(".rq__answer-text")?.textContent).toBe("Cancelado");
-    expect(line.querySelector(".rq-done__mark[data-done]")).toBeNull();
+    // Quiet: no color of its own.
+    const result = line.querySelector(".rq__result:not([data-tone])") as HTMLElement;
+    expect(result.querySelector(".rq__result-line")?.textContent).toMatch(/^Cancelado · \d{2}:\d{2}$/);
+    expect(result.querySelector(".rq-done__mark[data-done]")).toBeNull();
   });
 
   test("not a member of a public channel: join instead of the composer", async () => {
