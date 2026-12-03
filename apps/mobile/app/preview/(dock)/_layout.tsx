@@ -9,7 +9,8 @@ export const unstable_settings = { anchor: "(tabs)" };
  * Measuring builds only: the preview's tabs (`(tabs)`) and, presented over them as the app presents its own
  * (`app/(app)/_layout.tsx`: TrueSheet's navigator, full height), a section's sheet with its stack (`(sheet)`), so the
  * pictures show the iPhone's toolbar opening each section where the app opens it. "New" and "Compartilhar com…" come
- * up at the app's heights (`new`, `share`), so their bars are pictured beside a section's.
+ * up at the app's heights (`new`, `share`), so their bars are pictured beside a section's, and a section at New's
+ * height (`mid`) shows the system's own bar in a sheet that stands in from the screen's sides.
  */
 export default function PreviewSheets() {
   const sheet = useRouteSheetOptions();
@@ -20,6 +21,7 @@ export default function PreviewSheets() {
       <Sheet.Screen name="(sheet)" options={o.full} />
       <Sheet.Screen name="new" options={o.newMessage} />
       <Sheet.Screen name="share" options={o.shareTo} />
+      <Sheet.Screen name="mid" options={o.newMessage} />
     </Sheet>
   );
 }
