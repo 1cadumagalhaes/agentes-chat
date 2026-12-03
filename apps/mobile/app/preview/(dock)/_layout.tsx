@@ -14,11 +14,13 @@ export const unstable_settings = { anchor: "(tabs)" };
  */
 export default function PreviewSheets() {
   const sheet = useRouteSheetOptions();
-  const o = useMemo(() => ({ full: sheet([1]), newMessage: sheet([0.66, 1]), shareTo: sheet([0.72, 1]) }), [sheet]);
+  const full = useMemo(() => sheet([1]), [sheet]);
+  // The app's heights for "New" and "Compartilhar com…" (`app/(app)/_layout.tsx`).
+  const o = useMemo(() => ({ newMessage: sheet([0.66, 1]), shareTo: sheet([0.72, 1]) }), [sheet]);
   return (
-    <Sheet screenOptions={o.full}>
+    <Sheet screenOptions={full}>
       <Sheet.Screen name="(tabs)" />
-      <Sheet.Screen name="(sheet)" options={o.full} />
+      <Sheet.Screen name="(sheet)" options={full} />
       <Sheet.Screen name="new" options={o.newMessage} />
       <Sheet.Screen name="share" options={o.shareTo} />
       <Sheet.Screen name="mid" options={o.newMessage} />

@@ -38,6 +38,9 @@ const nextSheet = (name: Parameters<typeof openSectionSheet>[0]) => {
   openSectionSheet(name, BASE);
 };
 
+/** How long a sheet of the close walk rests: a picture on the slowest runner took up to ten seconds to land. */
+const SHEET_REST = 14000;
+
 /**
  * The walks, by the link's `tour`. Each step is said in the device log once done (`[perf] previewStep "<name>"`): the
  * script that takes the pictures waits for it, lets the screen settle and takes one.
@@ -50,6 +53,22 @@ const TOURS: Record<string, TourStep[]> = {
     { name: "tabs-chats", ms: 3200, run: () => router.navigate("/preview" as never) },
     { name: "tabs-end", ms: 3200, run: () => stage.scroll?.current?.scrollToEnd({ animated: true }) },
     { name: "search", ms: 5000, run: () => router.navigate("/preview/search" as never) },
+    { name: "done", ms: 0 },
+  ],
+  // The sheets' close and back side by side: "New" at its two thirds (its bar drawn by the kit, `SheetBar`), Inbox's
+  // sheet (the system's own bar: its close), a screen pushed inside it (the system's back), the same section at New's
+  // height (the system's close in a sheet that stands in from the screen's sides), and "Compartilhar com…". Each rests
+  // long enough for its picture on a busy runner; a sheet closes before the next opens, quietly (no picture of that).
+  close: [
+    { name: "cl-new", ms: SHEET_REST, run: () => router.push("/preview/new" as never) },
+    { name: "cl-new-closed", ms: 1500, run: () => router.back(), quiet: true },
+    { name: "cl-inbox", ms: SHEET_REST, run: () => openSectionSheet("activity", BASE) },
+    { name: "cl-pushed", ms: SHEET_REST, run: () => router.push(PREVIEW_PUSHED as never) },
+    { name: "cl-pushed-back", ms: 1200, run: () => router.back(), quiet: true },
+    { name: "cl-inbox-closed", ms: 1500, run: () => router.back(), quiet: true },
+    { name: "cl-mid", ms: SHEET_REST, run: () => router.push("/preview/mid" as never) },
+    { name: "cl-mid-closed", ms: 1500, run: () => router.back(), quiet: true },
+    { name: "cl-share", ms: SHEET_REST, run: () => router.push("/preview/share" as never) },
     { name: "done", ms: 0 },
   ],
   // The system's bottom toolbar (`v=toolbar`): a section's hidden tab reached by a link (Chats, its sheet over it),
@@ -76,22 +95,6 @@ const TOURS: Record<string, TourStep[]> = {
     { name: "tb-sheet-connectors", ms: 4200, run: () => nextSheet("connectors") },
     { name: "tb-sheet-closed", ms: 3600, run: () => router.back() },
     { name: "tb-search-page", ms: 4200, run: () => router.navigate("/preview/search" as never) },
-    { name: "done", ms: 0 },
-  ],
-  // The sheets' close and back side by side: "New" at its two thirds (its bar drawn by the kit, `SheetBar`), Inbox's
-  // sheet (the system's own bar: its close), a screen pushed inside it (the system's back), the same section at New's
-  // height (the system's close in a sheet that stands in from the screen's sides), and "Compartilhar com…". Each rests
-  // long enough for its picture on a busy runner; a sheet closes before the next opens, quietly (no picture of that).
-  close: [
-    { name: "cl-new", ms: 10000, run: () => router.push("/preview/new" as never) },
-    { name: "cl-new-closed", ms: 1500, run: () => router.back(), quiet: true },
-    { name: "cl-inbox", ms: 10000, run: () => openSectionSheet("activity", BASE) },
-    { name: "cl-lab", ms: 10000, run: () => router.push("/preview/lab" as never) },
-    { name: "cl-lab-closed", ms: 1200, run: () => router.back(), quiet: true },
-    { name: "cl-inbox-closed", ms: 1500, run: () => router.back(), quiet: true },
-    { name: "cl-mid", ms: 10000, run: () => router.push("/preview/mid" as never) },
-    { name: "cl-mid-closed", ms: 1500, run: () => router.back(), quiet: true },
-    { name: "cl-share", ms: 10000, run: () => router.push("/preview/share" as never) },
     { name: "done", ms: 0 },
   ],
 };
