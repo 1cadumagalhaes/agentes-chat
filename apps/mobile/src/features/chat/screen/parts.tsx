@@ -278,7 +278,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   jumpIcon: { flex: 1, alignItems: "center", justifyContent: "center" },
-  jumpGlass: { flexGrow: 1, borderRadius: JUMP / 2, alignItems: "center", justifyContent: "center" },
+  // Not clipped to its box, as the field's glass (`Composer`'s `FieldGlass`): its shadow sets it off a plain page.
+  jumpGlass: {
+    flexGrow: 1,
+    borderRadius: JUMP / 2,
+    overflow: "visible",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   jumpCount: { position: "absolute", top: -6, right: -6, borderWidth: 2, borderRadius: 999 },
   // The count where it sits on the circle, from the larger box.
   jumpCountInBox: { top: -6 + JUMP_SLOP, right: -6 + JUMP_SLOP },

@@ -30,7 +30,8 @@ describe("the message field is the system's Liquid Glass on iOS 26 and later", (
     const glass = composer.slice(composer.indexOf("function FieldGlass("), composer.indexOf("const DRAFTS = new Map"));
     expect(glass).toContain("if (!on) return null;");
     expect(glass).toMatch(/<Glass\s+liquid\s+interactive=\{false\}/);
-    expect(glass).toContain('{ borderRadius: radius, pointerEvents: "none" }');
+    // Not clipped to its box: the glass's own shadow sets it off a plain page.
+    expect(glass).toContain('{ borderRadius: radius, overflow: "visible", pointerEvents: "none" }');
     expect(composer.match(/<FieldGlass on=\{glass\} radius=\{FIELD \/ 2\} \/>/g)).toHaveLength(3);
     expect(composer).toContain("<FieldGlass on={glass} radius={(SEND + 8) / 2} />");
     // On the glass the field has no surface of its own; Android's tonal fill and the raised capsule stay elsewhere.

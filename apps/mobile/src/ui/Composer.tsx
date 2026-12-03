@@ -250,7 +250,7 @@ export const takeSurface = (colors: AppColors, glass: boolean): string | null =>
 /**
  * The system's Liquid Glass under the pill, the "+" and a voice take's bar where the field stands on it (`on`), as
  * round as they are; nothing elsewhere. Behind what they hold, and it takes no touch: a touch on the field lands where
- * it always did.
+ * it always did. Not clipped to its box: the glass's own shadow around it is what sets it off a plain page.
  */
 function FieldGlass({ on, radius }: { on: boolean; radius: number }) {
   if (!on) return null;
@@ -258,7 +258,7 @@ function FieldGlass({ on, radius }: { on: boolean; radius: number }) {
     <Glass
       liquid
       interactive={false}
-      style={[StyleSheet.absoluteFill, { borderRadius: radius, pointerEvents: "none" }]}
+      style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: "visible", pointerEvents: "none" }]}
     />
   );
 }
