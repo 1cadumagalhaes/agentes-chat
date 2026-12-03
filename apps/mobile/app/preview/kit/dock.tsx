@@ -1,4 +1,4 @@
-import { type ApiClient, ApiProvider, keys, type Message } from "@agenteschat/client";
+import { type Agent, type ApiClient, ApiProvider, keys, type Message } from "@agenteschat/client";
 import type { Wallpaper } from "@agenteschat/client/lib/wallpaper";
 import { wallpaperStrength } from "@agenteschat/ui/sky/wallpaper";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -102,8 +102,14 @@ function messagesOf(dm: boolean): Message[] {
   }));
 }
 
-/** The agent as someone it doesn't answer sees it (only its owner talks to it). */
-const LOCKED = { ...PREVIEW_AGENT_ROW, canTalk: false };
+/** The agent as someone it doesn't answer sees it: another person's own, only they talk to it. */
+const LOCKED: Agent = {
+  ...PREVIEW_AGENT_ROW,
+  canTalk: false,
+  audienceMode: "owner",
+  ownerUserId: PREVIEW_OTHER_MEMBER.userId,
+  owns: false,
+};
 
 /** A spreadsheet waiting to go with the message (no picture to read from the phone). */
 const WAITING: PendingFile[] = [

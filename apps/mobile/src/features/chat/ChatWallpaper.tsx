@@ -396,8 +396,8 @@ function WallpaperBandView({
 export const WallpaperBand = memo(WallpaperBandView);
 
 /**
- * From clear to solid in the first `DOCK_FADE` points of the composer's box's ground (from the box's top, or lower on
- * iOS 26's glass: `DockBox`), as the conversation's own fade under it; solid past them.
+ * From clear to solid in the first points of the composer's box's ground (`DOCK_FADE` from the box's top, or down the
+ * field's last line on iOS 26's glass: `DockBox`), as the conversation's own fade under it; solid past them.
  */
 const UNDER_ALPHA = ["rgba(0,0,0,0)", "rgba(0,0,0,1)"];
 
@@ -410,6 +410,7 @@ function WallpaperUnderView({
   keyboard,
   lift,
   from,
+  fade,
 }: {
   wallpaper: Wallpaper;
   /** The screen's size: what shows under the box is the same picture, cut where the box is. */
@@ -424,6 +425,8 @@ function WallpaperUnderView({
   lift: number;
   /** Where the ground starts, in points from the box's top (`DockBox`); the box's top when not given. */
   from?: SharedValue<number>;
+  /** How long it fades in from there (`DockBox`); `DOCK_FADE` when not given. */
+  fade?: SharedValue<number>;
 }) {
   const { scheme, colors } = useTheme();
   const picture = useWallpaperPicture(wallpaper, width, height, scheme === "dark", strength, false, AUTO_BANDS);
@@ -435,7 +438,7 @@ function WallpaperUnderView({
     [height, lift],
   );
   const fadeFrom = useDerivedValue(() => vec(0, from ? from.get() : 0), [from]);
-  const fadeTo = useDerivedValue(() => vec(0, (from ? from.get() : 0) + DOCK_FADE), [from]);
+  const fadeTo = useDerivedValue(() => vec(0, (from ? from.get() : 0) + (fade ? fade.get() : DOCK_FADE)), [from, fade]);
   return (
     <View
       pointerEvents="none"

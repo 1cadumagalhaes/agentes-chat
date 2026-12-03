@@ -367,9 +367,10 @@ export function ChatDock({
  *
  * Where the ground starts: at the box's top. Where the field is glass (iOS 26 and later, `useFieldGlass`),
  * the conversation already runs under the box (its end room is the box's height) and the ground starts lower when
- * nothing stands over the field (`dockGroundTop`): from the middle of the field's last line, so the rows passing under
- * the box show through the glass and fade out under it. A line, a bar or a banner over the field, or no field, takes
- * it back to the box's top, a short ease each way. Its own piece, so a preview draws the box the conversation draws.
+ * nothing stands over the field (`dockGroundTop`): from the top of the field's last line, fading in down it, so the
+ * rows passing under the box show through the glass and dissolve as they go under (the system's soft edge under its
+ * bars, in the ground's own colors). A line, a bar or a banner over the field, or no field, takes it back to the box's
+ * top and its short fade, a short ease each way. Its own piece, so a preview draws the box the conversation draws.
  */
 export function DockBox({
   ref,
@@ -401,17 +402,26 @@ export function DockBox({
 }) {
   const c = useColors();
   const glass = useFieldGlass();
+  // Where the ground starts and how long it fades in: the box's top and `DOCK_FADE`, or the field's last line, down it.
   const from = useSharedValue(0);
+  const fade = useSharedValue(DOCK_FADE);
   useAnimatedReaction(
     () => (glass && field ? dockGroundTop(boxHeight.get(), field.get(), bottomPad, BOX_TOP, COMPOSER_FIELD) : 0),
     (now, was) => {
+      const length = now > 0 ? COMPOSER_FIELD : DOCK_FADE;
       // Something coming over the field or going: eased. The field growing a line: with it, at once.
-      if (was === null || was > 0 === now > 0) from.set(now);
-      else from.set(withTiming(now, GROUND_MOVE));
+      if (was === null || was > 0 === now > 0) {
+        from.set(now);
+        fade.set(length);
+      } else {
+        from.set(withTiming(now, GROUND_MOVE));
+        fade.set(withTiming(length, GROUND_MOVE));
+      }
     },
     [glass, field, bottomPad],
   );
   const ground = useAnimatedStyle(() => ({ top: from.get() }));
+  const fadeBand = useAnimatedStyle(() => ({ height: fade.get() }));
   return (
     <View ref={ref} onLayout={onLayout} style={[styles.composer, { paddingBottom: bottomPad }, side]}>
       {wall ? (
@@ -424,10 +434,13 @@ export function DockBox({
           keyboard={keyboardAt}
           lift={lift}
           from={from}
+          fade={fade}
         />
       ) : (
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, ground]}>
-          <LinearGradient colors={[withOpacity(c.bg, 0), c.bg]} style={styles.dockFade} />
+          <Animated.View style={fadeBand}>
+            <LinearGradient colors={[withOpacity(c.bg, 0), c.bg]} style={styles.grow} />
+          </Animated.View>
           <View style={[styles.grow, { backgroundColor: c.bg }]} />
         </Animated.View>
       )}
@@ -437,7 +450,6 @@ export function DockBox({
 }
 
 const styles = StyleSheet.create({
-  dockFade: { height: DOCK_FADE },
   grow: { flex: 1 },
   composer: { paddingHorizontal: DOCK_SIDE, paddingTop: BOX_TOP },
   readOnly: { textAlign: "center", paddingHorizontal: 16, paddingVertical: 12 },

@@ -91,13 +91,13 @@ describe("the message field is the system's Liquid Glass on iOS 26 and later", (
 });
 
 describe("the conversation passes under the glass", () => {
-  test("nothing over the field: the box's ground starts at the middle of the field's last line", () => {
-    // 6 + 48 + 34: from the box's top, the field's middle.
-    expect(ground(88, 48)).toBe(30);
-    // A field of three lines (92): the middle of its last line, the rows passing behind its first lines.
-    expect(ground(132, 92)).toBe(74);
+  test("nothing over the field: the box's ground fades in down the field's last line", () => {
+    // 6 + 48 + 34: from the box's top, the field's top; solid at its bottom, over the home indicator.
+    expect(ground(88, 48)).toBe(6);
+    // A field of three lines (92): its last line, the rows passing behind its first lines.
+    expect(ground(132, 92)).toBe(50);
     // Files over the words (a taller field) count as the field.
-    expect(ground(150, 110)).toBe(92);
+    expect(ground(150, 110)).toBe(68);
   });
 
   test("a line, a bar or a banner over the field, or no field measured yet: the ground from the box's top", () => {
@@ -121,6 +121,8 @@ describe("the conversation passes under the glass", () => {
     // The page's fade and the background's own both start where the box says.
     expect(dock).toContain('<Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, ground]}>');
     expect(dock).toContain("from={from}");
+    expect(dock).toContain("const length = now > 0 ? COMPOSER_FIELD : DOCK_FADE;");
+    expect(dock).toContain("fade={fade}");
     expect(src("ui/Composer.tsx")).toContain(
       "onLayout={onFieldHeight ? (e) => onFieldHeight(e.nativeEvent.layout.height) : undefined}",
     );
