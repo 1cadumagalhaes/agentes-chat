@@ -2,6 +2,7 @@ import type { ReplyRef } from "@agenteschat/client";
 import { quoteText } from "@agenteschat/client/lib/media";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { Icon, Text, TOUCH } from "@/ui";
+import { linePlate, useFieldGlass } from "@/ui/Composer";
 import { RADIUS } from "@/ui/radius";
 import { rippleOf } from "@/ui/ripple";
 import { Face } from "../shared/Face";
@@ -113,15 +114,17 @@ export function QuotePlate({
 }
 
 /**
- * "Respondendo a Ana" above the field; its × drops it. On Android the bar is a finger's target tall and the × a
+ * "Replying to Ana" above the field; its × drops it. On Android the bar is a finger's target tall and the × a
  * Material icon button in that square at the bar's end, its press the system's round ripple: a touch outside a view's
- * box never reaches what is inside it there, so the slop past the bar was lost.
+ * box never reaches what is inside it there, so the slop past the bar was lost. On iOS 26's glass it is a plain line
+ * on the box's ground, its words and × where they were (`linePlate`).
  */
 export function QuoteBar({ name, onCancel }: { name: string; onCancel: () => void }) {
   const { t } = useRowEnv();
   const c = useColors();
+  const glass = useFieldGlass();
   return (
-    <View style={[styles.bar, ANDROID && styles.barTall, { backgroundColor: c.sunken }]}>
+    <View style={[styles.bar, ANDROID && styles.barTall, linePlate(c, glass)]}>
       <Icon name="reply" size={16} color={c.muted} />
       <Text variant="footnote" tone="ink2" numberOfLines={1} style={styles.barName}>
         {t("channel.replyingTo", { name })}

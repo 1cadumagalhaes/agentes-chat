@@ -579,12 +579,16 @@ export function useFileLine() {
       .join(" · ");
 }
 
-/** The file type's tile: the extension in capitals on a folded page (or the file icon without one). */
-export function FileTile({ ext }: { ext: string }) {
+/**
+ * The file type's tile: the extension in capitals on a folded page (or the file icon without one), on the quiet sunken
+ * fill; `clear`, on none of its own (a file waiting in the field on iOS 26's glass, its card's translucent fill under
+ * it: `AttachmentStrip`).
+ */
+export function FileTile({ ext, clear = false }: { ext: string; clear?: boolean }) {
   const c = useColors();
   return (
     <View
-      style={[styles.tile, { backgroundColor: c.sunken }]}
+      style={[styles.tile, { backgroundColor: clear ? "transparent" : c.sunken }]}
       accessible={false}
       importantForAccessibility="no-hide-descendants"
     >
