@@ -180,6 +180,9 @@ const TOOL_EVENTS: readonly RoutineEvent[] = ROUTINE_EVENTS.filter(
 const EVENT_WORDS: Record<RoutineEvent, string> = {
   "sentry.issue_created": "a new error comes in from Sentry",
   "github.pr_opened": "a pull request is opened on GitHub",
+  "github.pr_updated": "new commits are pushed to a pull request on GitHub",
+  "github.pr_comment": "someone comments on a pull request on GitHub",
+  "github.pr_closed": "a pull request is merged or closed on GitHub",
   "issue.created": "a task is created here",
   "deploy.succeeded": "a deploy succeeds",
   "email.received": "new mail arrives",

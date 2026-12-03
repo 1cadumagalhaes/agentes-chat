@@ -419,7 +419,7 @@ function checkLine(e: GitHubCheckEvent, pr: number | null) {
 }
 
 /** The member whose GitHub sign-in is this GitHub account, while they belong to the workspace. */
-async function linkedMember(db: Database, orgId: string, githubId: number) {
+export async function linkedMember(db: Database, orgId: string, githubId: number) {
   const [row] = await db
     .select({ id: users.id, name: users.name })
     .from(accounts)

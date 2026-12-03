@@ -82,6 +82,7 @@ import { FOLLOW_UP_JOB, wakeFollowUp } from "./follow-through";
 import { cutText } from "./format";
 import type { GitHubAppAccess } from "./git/github-call";
 import { GITHUB_EVENT_JOB, type GitHubAppEvent, handleGitHubAppEvent } from "./git/github-events";
+import { GITHUB_ROUTINE_JOB, type GitHubPrEvent, handleGitHubRoutineEvent } from "./git/github-routines";
 import { FILE_JOIN_REQUEST_JOB, fileJoinRequest } from "./invite-requests";
 import { announceTaskConversation } from "./issues";
 import type { JevKey, JevKeySource } from "./jev-key";
@@ -1364,6 +1365,14 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
     // What happened on GitHub to an item an agent worked on, or naming the app (ADR 0156).
     [GITHUB_EVENT_JOB]: async (job) => {
       await handleGitHubAppEvent({ db: deps.db, pubsub: deps.pubsub }, orgOf(job), job.payload.event as GitHubAppEvent);
+    },
+    // A pull request event for the workspace's GitHub routines, from a webhook or the poller.
+    [GITHUB_ROUTINE_JOB]: async (job) => {
+      await handleGitHubRoutineEvent(
+        { db: deps.db, github: deps.githubApp, connectors: deps.connectors },
+        orgOf(job),
+        job.payload.event as GitHubPrEvent,
+      );
     },
   };
   // A waiting run whose ask may have just been handled here checks early (`parked-asks.ts`). After the routing, not

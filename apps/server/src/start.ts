@@ -635,7 +635,12 @@ async function boot(
     approvalDigest: { publicUrl: config.PUBLIC_URL, afterHours: config.APPROVAL_REMINDER_HOURS },
     mail: { deps: engine.mail, pollSeconds: config.MAIL_POLL_SECONDS },
     connectors: engine.connectorDeps,
-    github: { db: database.db, github: engine.githubAccess, publicUrl: config.PUBLIC_URL },
+    github: {
+      db: database.db,
+      github: engine.githubAccess,
+      publicUrl: config.PUBLIC_URL,
+      connectors: engine.connectorDeps,
+    },
     browserLive: engine.browserLive,
     desktops: engine.desktops,
     machines: engine.machineHub,

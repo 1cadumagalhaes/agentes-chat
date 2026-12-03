@@ -10329,7 +10329,10 @@
         "issue_created": "Nowy błąd w Sentry"
       },
       "github": {
-        "pr_opened": "Otwarty PR na GitHubie"
+        "pr_opened": "Otwarty PR na GitHubie",
+        "pr_updated": "Nowe commity w PR na GitHubie",
+        "pr_comment": "Komentarz do PR na GitHubie",
+        "pr_closed": "PR scalony lub zamknięty na GitHubie"
       },
       "issue": {
         "created": "Zadanie utworzone w agentes"
@@ -10343,6 +10346,31 @@
     },
     "when": {
       "event": "Kiedy: {{event}}"
+    },
+    "github": {
+      "title": "Które pull requesty",
+      "repos": "Repozytoria",
+      "reposExample": "właściciel/nazwa lub właściciel/*. Puste: wszystkie repozytoria, których agent może używać.",
+      "reposInvalid": "Wpisz każde repozytorium jako właściciel/nazwa, na przykład octo-org/app.",
+      "reposPlaceholder": "octo-org/app",
+      "byOurAgents": "Tylko pull requesty otwarte przez naszych agentów",
+      "authors": "Otwarte przez",
+      "authorsExample": "Nazwy użytkowników GitHub. Puste: każdy.",
+      "authorsInvalid": "Wpisz nazwy użytkowników GitHub, na przykład octocat.",
+      "authorsPlaceholder": "octocat",
+      "commenters": "Komentarze od",
+      "commentersHint": "Członkowie liczą się według konta GitHub, którym się logują. Nikt nie zaznaczony: tylko osoby z prawem zapisu do repozytorium.",
+      "commentersSearch": "Szukaj członków",
+      "paths": "Tylko gdy zmienią się te pliki",
+      "pathsExample": "Wzorce takie jak src/** lub *.md. Puste: dowolny plik.",
+      "ignorePaths": "Ignoruj zmiany w",
+      "ignorePathsExample": "Wzorce takie jak docs/ lub *.lock.",
+      "pathsInvalid": "Każdy wzorzec musi mieć mniej niż 200 znaków.",
+      "pathsPlaceholder": "src/**",
+      "sameRepoOnly": "Pomijaj pull requesty z forków",
+      "cap": "Uruchomienia na pull request dziennie",
+      "capExample": "Najwyżej tyle. Od 1 do {{max}}.",
+      "capInvalid": "Wybierz liczbę całkowitą od 1 do {{max}}."
     },
     "form": {
       "active": "Aktywna: działa według harmonogramu",
@@ -18164,6 +18192,9 @@
       "actTakeOver": "Przejmij rutynę, zanim zmienisz jej instrukcje lub agenta.",
       "takeOverNoAccess": "Dołącz do rozmowy rutyny, zanim ją przejmiesz.",
       "agentNotInChannel": "Najpierw dodaj agenta do rozmowy.",
+      "githubRepoInvalid": "Wpisz każde repozytorium jako właściciel/nazwa ({{repo}} nim nie jest).",
+      "githubAuthorInvalid": "{{login}} to nie nazwa użytkownika GitHub. Sprawdź pisownię.",
+      "githubRepoNotAllowed": "Agent nie może używać {{repo}}. Dodaj je do repozytoriów agenta albo usuń stąd.",
       "webhookPaused": "Włącz rutynę, żeby ją przetestować.",
       "groupByInvalid": "Wpisz ścieżkę taką jak conversation.id, z nazwą pola między każdą kropką.",
       "continueExtraOff": "Okno tego planu jest wykorzystane, a długa praca tego agenta nie korzysta z płatnego dodatkowego użycia planu. Agent wznowi pracę po resecie.",

@@ -9315,7 +9315,10 @@
         "issue_created": "Sentryの新しいエラー"
       },
       "github": {
-        "pr_opened": "GitHubでPRが作成されたとき"
+        "pr_opened": "GitHubでPRが作成されたとき",
+        "pr_updated": "GitHubのPRに新しいコミットがあったとき",
+        "pr_comment": "GitHubのPRにコメントがあったとき",
+        "pr_closed": "GitHubでPRがマージまたはクローズされたとき"
       },
       "issue": {
         "created": "agentesでタスクが作成されたとき"
@@ -9329,6 +9332,31 @@
     },
     "when": {
       "event": "タイミング: {{event}}"
+    },
+    "github": {
+      "title": "対象のプルリクエスト",
+      "repos": "リポジトリ",
+      "reposExample": "owner/name または owner/*。空欄: エージェントが使えるすべてのリポジトリ。",
+      "reposInvalid": "各リポジトリを owner/name の形で書いてください (例: octo-org/app)。",
+      "reposPlaceholder": "octo-org/app",
+      "byOurAgents": "エージェントが作成したプルリクエストのみ",
+      "authors": "作成者",
+      "authorsExample": "GitHubのユーザー名。空欄: 誰でも。",
+      "authorsInvalid": "GitHubのユーザー名を書いてください (例: octocat)。",
+      "authorsPlaceholder": "octocat",
+      "commenters": "コメントした人",
+      "commentersHint": "メンバーはサインインに使うGitHubアカウントで判定されます。誰も選ばない場合: リポジトリへの書き込み権限がある人だけ。",
+      "commentersSearch": "メンバーを検索",
+      "paths": "これらのファイルが変わったときのみ",
+      "pathsExample": "src/** や *.md などのパターン。空欄: どのファイルでも。",
+      "ignorePaths": "変更を無視するファイル",
+      "ignorePathsExample": "docs/ や *.lock などのパターン。",
+      "pathsInvalid": "各パターンは200文字未満にしてください。",
+      "pathsPlaceholder": "src/**",
+      "sameRepoOnly": "フォークからのプルリクエストを除外",
+      "cap": "プルリクエストごとの1日の実行回数",
+      "capExample": "この回数まで。1から{{max}}まで。",
+      "capInvalid": "1から{{max}}までの整数を選んでください。"
     },
     "form": {
       "active": "有効: スケジュールどおりに実行",
@@ -16362,6 +16390,9 @@
       "actTakeOver": "指示やエージェントを変更する前に、ルーティンを引き継いでください。",
       "takeOverNoAccess": "引き継ぐ前に、ルーティンの会話に参加してください。",
       "agentNotInChannel": "先にエージェントを会話に追加してください。",
+      "githubRepoInvalid": "各リポジトリを owner/name の形で書いてください ({{repo}} は違います)。",
+      "githubAuthorInvalid": "{{login}} はGitHubのユーザー名ではありません。表記を確認してください。",
+      "githubRepoNotAllowed": "エージェントは {{repo}} を使えません。エージェントのリポジトリに追加するか、ここから外してください。",
       "webhookPaused": "テストするにはルーティンをオンにしてください。",
       "groupByInvalid": "conversation.id のように、各ドットの間にフィールド名があるパスを入力してください。",
       "continueExtraOff": "このプランの利用枠を使い切りました。このエージェントの長い作業にはプランの有料の追加利用が使われません。リセット後に再開します。",

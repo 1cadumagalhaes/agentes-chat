@@ -9680,7 +9680,10 @@
         "issue_created": "Neuer Sentry-Fehler"
       },
       "github": {
-        "pr_opened": "PR auf GitHub geöffnet"
+        "pr_opened": "PR auf GitHub geöffnet",
+        "pr_updated": "Neue Commits in einem PR auf GitHub",
+        "pr_comment": "Kommentar zu einem PR auf GitHub",
+        "pr_closed": "PR auf GitHub gemergt oder geschlossen"
       },
       "issue": {
         "created": "Aufgabe in agentes erstellt"
@@ -9694,6 +9697,31 @@
     },
     "when": {
       "event": "Wann: {{event}}"
+    },
+    "github": {
+      "title": "Welche Pull Requests",
+      "repos": "Repositorys",
+      "reposExample": "inhaber/name oder inhaber/*. Leer: alle Repositorys, die der Agent nutzen darf.",
+      "reposInvalid": "Schreib jedes Repository als inhaber/name, zum Beispiel octo-org/app.",
+      "reposPlaceholder": "octo-org/app",
+      "byOurAgents": "Nur Pull Requests, die unsere Agenten geöffnet haben",
+      "authors": "Geöffnet von",
+      "authorsExample": "GitHub-Benutzernamen. Leer: alle.",
+      "authorsInvalid": "Schreib GitHub-Benutzernamen, zum Beispiel octocat.",
+      "authorsPlaceholder": "octocat",
+      "commenters": "Kommentare von",
+      "commentersHint": "Mitglieder zählen über das GitHub-Konto, mit dem sie sich anmelden. Niemand ausgewählt: nur Personen mit Schreibzugriff auf das Repository.",
+      "commentersSearch": "Mitglieder suchen",
+      "paths": "Nur wenn sich diese Dateien ändern",
+      "pathsExample": "Muster wie src/** oder *.md. Leer: jede Datei.",
+      "ignorePaths": "Änderungen ignorieren an",
+      "ignorePathsExample": "Muster wie docs/ oder *.lock.",
+      "pathsInvalid": "Halte jedes Muster unter 200 Zeichen.",
+      "pathsPlaceholder": "src/**",
+      "sameRepoOnly": "Pull Requests aus Forks überspringen",
+      "cap": "Läufe pro Pull Request und Tag",
+      "capExample": "Höchstens so viele. Von 1 bis {{max}}.",
+      "capInvalid": "Wähle eine ganze Zahl von 1 bis {{max}}."
     },
     "form": {
       "active": "Aktiv: läuft nach Zeitplan",
@@ -16997,6 +17025,9 @@
       "actTakeOver": "Übernimm die Routine, bevor du ihre Anweisungen oder ihren Agent änderst.",
       "takeOverNoAccess": "Tritt der Unterhaltung der Routine bei, bevor du sie übernimmst.",
       "agentNotInChannel": "Füg den Agent zuerst zur Unterhaltung hinzu.",
+      "githubRepoInvalid": "Schreib jedes Repository als inhaber/name ({{repo}} ist keins).",
+      "githubAuthorInvalid": "{{login}} ist kein GitHub-Benutzername. Prüf die Schreibweise.",
+      "githubRepoNotAllowed": "Der Agent darf {{repo}} nicht nutzen. Füg es zu den Repositorys des Agenten hinzu oder nimm es hier heraus.",
       "webhookPaused": "Schalte die Routine ein, um sie zu testen.",
       "groupByInvalid": "Gib einen Pfad wie conversation.id ein, mit einem Feldnamen zwischen jedem Punkt.",
       "continueExtraOff": "Das Zeitfenster dieses Abos ist aufgebraucht, und die lange Arbeit dieses Agenten nutzt keine bezahlte Zusatznutzung des Abos. Sie geht nach dem Zurücksetzen weiter.",

@@ -9961,7 +9961,10 @@
         "issue_created": "Nuevo error en Sentry"
       },
       "github": {
-        "pr_opened": "PR abierto en GitHub"
+        "pr_opened": "PR abierto en GitHub",
+        "pr_updated": "Commits nuevos en un PR de GitHub",
+        "pr_comment": "Comentario en un PR de GitHub",
+        "pr_closed": "PR fusionado o cerrado en GitHub"
       },
       "issue": {
         "created": "Tarea creada en agentes"
@@ -9975,6 +9978,31 @@
     },
     "when": {
       "event": "Cuándo: {{event}}"
+    },
+    "github": {
+      "title": "Qué pull requests",
+      "repos": "Repositorios",
+      "reposExample": "propietario/nombre o propietario/*. Vacío: todos los repositorios que el agente puede usar.",
+      "reposInvalid": "Escribe cada repositorio como propietario/nombre, por ejemplo octo-org/app.",
+      "reposPlaceholder": "octo-org/app",
+      "byOurAgents": "Solo pull requests abiertos por nuestros agentes",
+      "authors": "Abiertos por",
+      "authorsExample": "Usuarios de GitHub. Vacío: cualquiera.",
+      "authorsInvalid": "Escribe usuarios de GitHub, por ejemplo octocat.",
+      "authorsPlaceholder": "octocat",
+      "commenters": "Comentarios de",
+      "commentersHint": "Cada miembro cuenta por la cuenta de GitHub con la que inicia sesión. Nadie marcado: solo quienes tienen acceso de escritura al repositorio.",
+      "commentersSearch": "Buscar miembros",
+      "paths": "Solo cuando cambien estos archivos",
+      "pathsExample": "Patrones como src/** o *.md. Vacío: cualquier archivo.",
+      "ignorePaths": "Ignorar cambios en",
+      "ignorePathsExample": "Patrones como docs/ o *.lock.",
+      "pathsInvalid": "Deja cada patrón en menos de 200 caracteres.",
+      "pathsPlaceholder": "src/**",
+      "sameRepoOnly": "Omitir pull requests de forks",
+      "cap": "Ejecuciones por pull request al día",
+      "capExample": "Como máximo este número. De 1 a {{max}}.",
+      "capInvalid": "Elige un número entero de 1 a {{max}}."
     },
     "form": {
       "active": "Activa: se ejecuta según el horario",
@@ -17492,6 +17520,9 @@
       "actTakeOver": "Hazte cargo de la rutina antes de cambiar sus instrucciones o su agente.",
       "takeOverNoAccess": "Únete a la conversación de la rutina antes de hacerte cargo de ella.",
       "agentNotInChannel": "Primero agrega el agente a la conversación.",
+      "githubRepoInvalid": "Escribe cada repositorio como propietario/nombre ({{repo}} no lo es).",
+      "githubAuthorInvalid": "{{login}} no es un usuario de GitHub. Revisa cómo está escrito.",
+      "githubRepoNotAllowed": "El agente no puede usar {{repo}}. Añádelo a los repositorios del agente o quítalo de aquí.",
       "webhookPaused": "Activa la rutina para probarla.",
       "groupByInvalid": "Escribe una ruta como conversation.id, con un nombre de campo entre cada punto.",
       "continueExtraOff": "La ventana de este plan se agotó y el trabajo largo de este agente no usa el uso extra pagado del plan. Seguirá después del reinicio.",

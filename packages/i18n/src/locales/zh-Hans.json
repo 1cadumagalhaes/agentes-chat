@@ -9358,7 +9358,10 @@
         "issue_created": "Sentry 出现新错误"
       },
       "github": {
-        "pr_opened": "GitHub 上创建了 PR"
+        "pr_opened": "GitHub 上创建了 PR",
+        "pr_updated": "GitHub 上的 PR 有新提交",
+        "pr_comment": "GitHub 上的 PR 有新评论",
+        "pr_closed": "GitHub 上的 PR 已合并或关闭"
       },
       "issue": {
         "created": "在 agentes 中创建了任务"
@@ -9372,6 +9375,31 @@
     },
     "when": {
       "event": "时间：{{event}}"
+    },
+    "github": {
+      "title": "哪些拉取请求",
+      "repos": "仓库",
+      "reposExample": "owner/name 或 owner/*。留空：智能体可用的所有仓库。",
+      "reposInvalid": "请按 owner/name 的格式填写每个仓库，例如 octo-org/app。",
+      "reposPlaceholder": "octo-org/app",
+      "byOurAgents": "仅限我们的智能体创建的拉取请求",
+      "authors": "创建者",
+      "authorsExample": "GitHub 用户名。留空：任何人。",
+      "authorsInvalid": "请填写 GitHub 用户名，例如 octocat。",
+      "authorsPlaceholder": "octocat",
+      "commenters": "评论者",
+      "commentersHint": "成员按其登录所用的 GitHub 账号识别。未选择任何人：只算对仓库有写入权限的人。",
+      "commentersSearch": "搜索成员",
+      "paths": "仅当这些文件变化时",
+      "pathsExample": "如 src/** 或 *.md 的模式。留空：任何文件。",
+      "ignorePaths": "忽略这些文件的变化",
+      "ignorePathsExample": "如 docs/ 或 *.lock 的模式。",
+      "pathsInvalid": "每个模式请少于 200 个字符。",
+      "pathsPlaceholder": "src/**",
+      "sameRepoOnly": "跳过来自分叉的拉取请求",
+      "cap": "每个拉取请求每天的运行次数",
+      "capExample": "最多这么多次。1 到 {{max}}。",
+      "capInvalid": "请选择 1 到 {{max}} 之间的整数。"
     },
     "form": {
       "active": "运行中：按计划运行",
@@ -16431,6 +16459,9 @@
       "actTakeOver": "修改例行工作的指令或智能体之前，请先接手它。",
       "takeOverNoAccess": "接手例行工作之前，请先加入它所在的对话。",
       "agentNotInChannel": "请先把智能体添加到对话中。",
+      "githubRepoInvalid": "请按 owner/name 的格式填写每个仓库（{{repo}} 不是）。",
+      "githubAuthorInvalid": "{{login}} 不是 GitHub 用户名。请检查拼写。",
+      "githubRepoNotAllowed": "智能体不能使用 {{repo}}。请把它加入智能体的仓库，或从这里移除。",
       "webhookPaused": "请开启例行工作后再测试。",
       "groupByInvalid": "请输入类似 conversation.id 的路径，每个点之间都要有字段名。",
       "continueExtraOff": "这个套餐的时间窗口额度已用完，而这个智能体的长时间工作不使用套餐的付费额外用量。会在额度重置后继续。",

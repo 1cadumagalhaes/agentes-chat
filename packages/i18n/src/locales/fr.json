@@ -10014,7 +10014,10 @@
         "issue_created": "Nouvelle erreur Sentry"
       },
       "github": {
-        "pr_opened": "PR ouverte sur GitHub"
+        "pr_opened": "PR ouverte sur GitHub",
+        "pr_updated": "Nouveaux commits sur une PR sur GitHub",
+        "pr_comment": "Commentaire sur une PR sur GitHub",
+        "pr_closed": "PR fusionnée ou fermée sur GitHub"
       },
       "issue": {
         "created": "Tâche créée dans agentes"
@@ -10028,6 +10031,31 @@
     },
     "when": {
       "event": "Quand : {{event}}"
+    },
+    "github": {
+      "title": "Quelles pull requests",
+      "repos": "Dépôts",
+      "reposExample": "propriétaire/nom ou propriétaire/*. Vide : tous les dépôts que l'agent peut utiliser.",
+      "reposInvalid": "Écrivez chaque dépôt sous la forme propriétaire/nom, par exemple octo-org/app.",
+      "reposPlaceholder": "octo-org/app",
+      "byOurAgents": "Seulement les pull requests ouvertes par nos agents",
+      "authors": "Ouvertes par",
+      "authorsExample": "Noms d'utilisateur GitHub. Vide : n'importe qui.",
+      "authorsInvalid": "Écrivez des noms d'utilisateur GitHub, par exemple octocat.",
+      "authorsPlaceholder": "octocat",
+      "commenters": "Commentaires de",
+      "commentersHint": "Chaque membre compte par le compte GitHub avec lequel il se connecte. Personne de coché : seulement les personnes avec un accès en écriture au dépôt.",
+      "commentersSearch": "Rechercher des membres",
+      "paths": "Seulement quand ces fichiers changent",
+      "pathsExample": "Motifs comme src/** ou *.md. Vide : n'importe quel fichier.",
+      "ignorePaths": "Ignorer les changements dans",
+      "ignorePathsExample": "Motifs comme docs/ ou *.lock.",
+      "pathsInvalid": "Gardez chaque motif sous 200 caractères.",
+      "pathsPlaceholder": "src/**",
+      "sameRepoOnly": "Ignorer les pull requests venant de forks",
+      "cap": "Exécutions par pull request et par jour",
+      "capExample": "Au plus ce nombre. De 1 à {{max}}.",
+      "capInvalid": "Choisissez un nombre entier de 1 à {{max}}."
     },
     "form": {
       "active": "Active : s'exécute selon l'horaire",
@@ -17571,6 +17599,9 @@
       "actTakeOver": "Reprenez la routine avant de modifier ses instructions ou son agent.",
       "takeOverNoAccess": "Rejoignez la conversation de la routine avant de la reprendre.",
       "agentNotInChannel": "Ajoutez d'abord l'agent à la conversation.",
+      "githubRepoInvalid": "Écrivez chaque dépôt sous la forme propriétaire/nom ({{repo}} n'en est pas un).",
+      "githubAuthorInvalid": "{{login}} n'est pas un nom d'utilisateur GitHub. Vérifiez l'orthographe.",
+      "githubRepoNotAllowed": "L'agent ne peut pas utiliser {{repo}}. Ajoutez-le aux dépôts de l'agent, ou retirez-le d'ici.",
       "webhookPaused": "Activez la routine pour la tester.",
       "groupByInvalid": "Saisissez un chemin comme conversation.id, avec un nom de champ entre chaque point.",
       "continueExtraOff": "La fenêtre de cet abonnement est épuisée et le travail long de cet agent n'utilise pas l'usage supplémentaire payant de l'abonnement. Il reprendra après la réinitialisation.",

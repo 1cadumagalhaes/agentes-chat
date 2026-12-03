@@ -9721,7 +9721,10 @@
         "issue_created": "Nieuwe Sentry-fout"
       },
       "github": {
-        "pr_opened": "PR geopend op GitHub"
+        "pr_opened": "PR geopend op GitHub",
+        "pr_updated": "Nieuwe commits op een PR op GitHub",
+        "pr_comment": "Reactie op een PR op GitHub",
+        "pr_closed": "PR samengevoegd of gesloten op GitHub"
       },
       "issue": {
         "created": "Taak gemaakt in agentes"
@@ -9735,6 +9738,31 @@
     },
     "when": {
       "event": "Wanneer: {{event}}"
+    },
+    "github": {
+      "title": "Welke pull requests",
+      "repos": "Repository's",
+      "reposExample": "eigenaar/naam of eigenaar/*. Leeg: alle repository's die de agent mag gebruiken.",
+      "reposInvalid": "Schrijf elke repository als eigenaar/naam, bijvoorbeeld octo-org/app.",
+      "reposPlaceholder": "octo-org/app",
+      "byOurAgents": "Alleen pull requests die onze agents openden",
+      "authors": "Geopend door",
+      "authorsExample": "GitHub-gebruikersnamen. Leeg: iedereen.",
+      "authorsInvalid": "Schrijf GitHub-gebruikersnamen, bijvoorbeeld octocat.",
+      "authorsPlaceholder": "octocat",
+      "commenters": "Reacties van",
+      "commentersHint": "Leden tellen via het GitHub-account waarmee ze inloggen. Niemand aangevinkt: alleen mensen met schrijftoegang tot de repository.",
+      "commentersSearch": "Leden zoeken",
+      "paths": "Alleen als deze bestanden veranderen",
+      "pathsExample": "Patronen zoals src/** of *.md. Leeg: elk bestand.",
+      "ignorePaths": "Wijzigingen negeren in",
+      "ignorePathsExample": "Patronen zoals docs/ of *.lock.",
+      "pathsInvalid": "Houd elk patroon onder de 200 tekens.",
+      "pathsPlaceholder": "src/**",
+      "sameRepoOnly": "Pull requests uit forks overslaan",
+      "cap": "Runs per pull request per dag",
+      "capExample": "Hooguit zoveel. Van 1 tot {{max}}.",
+      "capInvalid": "Kies een geheel getal van 1 tot {{max}}."
     },
     "form": {
       "active": "Actief: draait volgens schema",
@@ -17062,6 +17090,9 @@
       "actTakeOver": "Neem de routine over voordat je de instructies of de agent wijzigt.",
       "takeOverNoAccess": "Ga in het gesprek van de routine zitten voordat je hem overneemt.",
       "agentNotInChannel": "Voeg de agent eerst toe aan het gesprek.",
+      "githubRepoInvalid": "Schrijf elke repository als eigenaar/naam ({{repo}} is er geen).",
+      "githubAuthorInvalid": "{{login}} is geen GitHub-gebruikersnaam. Controleer hoe het geschreven is.",
+      "githubRepoNotAllowed": "De agent mag {{repo}} niet gebruiken. Voeg het toe aan de repository's van de agent, of haal het hier weg.",
       "webhookPaused": "Zet de routine aan om hem te testen.",
       "groupByInvalid": "Typ een pad zoals conversation.id, met een veldnaam tussen elke punt.",
       "continueExtraOff": "Het venster van dit abonnement is op en het lange werk van deze agent gebruikt geen betaald extra gebruik van het abonnement. Hij gaat verder na de reset.",
