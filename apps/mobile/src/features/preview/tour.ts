@@ -7,6 +7,11 @@ export interface TourStep {
   name: string;
   ms: number;
   run?: () => void;
+  /**
+   * Only readies the next step (a sheet closing before another opens): not said, so the script takes no picture of it,
+   * and a slow picture of it can't make the script miss the next step.
+   */
+  quiet?: boolean;
 }
 
 /**
@@ -53,7 +58,7 @@ export function useTour(steps: readonly TourStep[], from = 1800): string {
         setTimeout(() => {
           next.run?.();
           setStep(next.name);
-          noteStep(next.name);
+          if (!next.quiet) noteStep(next.name);
         }, at),
       );
       at += next.ms;

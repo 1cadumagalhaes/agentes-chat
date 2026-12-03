@@ -44,6 +44,9 @@ const nextSheet = (name: Parameters<typeof openSectionSheet>[0]) => {
   openSectionSheet(name, BASE);
 };
 
+/** How long a sheet of the close walk rests: a picture on the slowest runner took up to ten seconds to land. */
+const SHEET_REST = 14000;
+
 /**
  * The walks, by the link's `tour`. Each step is said in the device log once done (`[perf] previewStep "<name>"`): the
  * script that takes the pictures waits for it, lets the screen settle and takes one.
@@ -66,6 +69,22 @@ const TOURS: Record<string, TourStep[]> = {
     { name: "peek-end", ms: PEEK_STEP_MS, run: () => stage.scroll?.current?.scrollToEnd({ animated: false }) },
     { name: "peek-pulled", ms: PEEK_STEP_MS, run: () => stage.pullPastEnd?.(TEAM_UP) },
     { name: "peek-held", ms: PEEK_STEP_MS },
+    { name: "done", ms: 0 },
+  ],
+  // The sheets' close and back side by side: "New" at its two thirds (its bar drawn by the kit, `SheetBar`), Inbox's
+  // sheet (the system's own bar: its close), a screen pushed inside it (the system's back), the same section at New's
+  // height (the system's close in a sheet that stands in from the screen's sides), and "Share". Each rests
+  // long enough for its picture on a busy runner; a sheet closes before the next opens, quietly (no picture of that).
+  close: [
+    { name: "cl-new", ms: SHEET_REST, run: () => router.push("/preview/new" as never) },
+    { name: "cl-new-closed", ms: 1500, run: () => router.back(), quiet: true },
+    { name: "cl-inbox", ms: SHEET_REST, run: () => openSectionSheet("activity", BASE) },
+    { name: "cl-pushed", ms: SHEET_REST, run: () => router.push(PREVIEW_PUSHED as never) },
+    { name: "cl-pushed-back", ms: 1200, run: () => router.back(), quiet: true },
+    { name: "cl-inbox-closed", ms: 1500, run: () => router.back(), quiet: true },
+    { name: "cl-mid", ms: SHEET_REST, run: () => router.push("/preview/mid" as never) },
+    { name: "cl-mid-closed", ms: 1500, run: () => router.back(), quiet: true },
+    { name: "cl-share", ms: SHEET_REST, run: () => router.push("/preview/share" as never) },
     { name: "done", ms: 0 },
   ],
   // The system's bottom toolbar (`v=toolbar`): a section's hidden tab reached by a link (Chats, its sheet over it),
@@ -96,6 +115,9 @@ const TOURS: Record<string, TourStep[]> = {
   ],
 };
 
+/** When a walk starts: the close walk waits for a slow runner's script to be watching before its first sheet. */
+const START: Record<string, number> = { close: 5000 };
+
 /** The link's choices, kept from the first screen: moving between the preview's tabs drops them from the route. */
 let asked: { tour: string; v: string } | null = null;
 
@@ -119,7 +141,7 @@ function Preview() {
     asked = { tour: params.tour ?? "system", v: params.v ?? "app" };
     stage.v = asked.v;
   }
-  const step = useTour(TOURS[asked?.tour ?? "system"] ?? TOURS.system ?? []);
+  const step = useTour(TOURS[asked?.tour ?? "system"] ?? TOURS.system ?? [], START[asked?.tour ?? ""]);
   const content = useMemo(() => ({ backgroundColor: colors.bg }), [colors.bg]);
   const v = asked?.v ?? "app";
   const note = (

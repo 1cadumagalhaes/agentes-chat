@@ -255,7 +255,7 @@ function Form({
     );
   return (
     <SheetScreen>
-      {/* A task sheet: the close plate and the title in its bar, as every task sheet has them (no "Concluído" under it). */}
+      {/* A task sheet: the close and the title in its bar, as every task sheet has them (no "Done" under it). */}
       <SheetBar inset title={t("share.title", { name: a.title })} onClose={onClose} />
       <Locked when={save.isPending} style={styles.fields}>
         {readOnly ? <GroupedFooter>{t(drive ? "share.readOnlyDrive" : "share.readOnly")}</GroupedFooter> : null}
