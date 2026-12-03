@@ -7,7 +7,7 @@ import { formatDuration, toolPhrase } from "@agenteschat/client/lib/work";
 import type { AgentColorName } from "@agenteschat/ui/agent/engine";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { type LayoutChangeEvent, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Button,
@@ -26,12 +26,18 @@ import {
   PixelOrbit,
   PixelStopped,
   RefreshControl,
+  ROW_MARK,
   RowPressable,
   SCREEN_X,
   SkeletonList,
   Text,
+  textLineOf,
 } from "@/ui";
+import { listRowBand, pastTwoLines } from "@/ui/list-row";
 import { router } from "@/ui/navigation";
+import { os } from "@/ui/Text";
+import { useFontScale } from "@/ui/text-scale";
+import { leadBox } from "@/ui/type-scale";
 import { approvalAction, approvalRisk } from "../approvals/logic";
 import { ApprovalMark, approvalHeadline, useApprovalWhere, useApproveNow, useRefuseApproval } from "../approvals/parts";
 import { WHERE_MARK, WhereLine } from "../chat/asks";
@@ -46,6 +52,8 @@ import { SheetHostProvider } from "../shared/SheetHost";
 import { askToStop, useStopper, useTasksToday } from "./hooks";
 import { requestWords, rowState, taskHref, taskNowWords, taskSection, taskStepLines } from "./logic";
 import { StateLine, useAgentColor } from "./parts";
+
+const ANDROID = Platform.OS === "android";
 
 /**
  * A task's screen (ADR 0128), pushed from the task manager or an agent's tasks: its title whole at the top; a group
@@ -302,12 +310,24 @@ function Page({
 /**
  * The agent's row: its face (its rings while it works), its name, how the task stands; it opens the agent. Exported for
  * the preview's rows (`app/preview/kit/rows`).
+ *
+ * Its words take two lines or more (the name over how the task stands, which wraps whole, with what comes next under
+ * it), so nothing stands on their middle: the face's top is with the name's line, as a list's rows have it
+ * (`listRowBand`), and the chevron is on the name's line, as a grouped row's beside more than one line. Android's face
+ * is centred on two lines and at the top past them, as Material's list item.
  */
 export function WhoRow({ agentId, working, state }: { agentId: string; working: boolean; state: ReactNode }) {
   const { t } = useTranslation();
   const dir = useDirectory();
   const agent = dir.anyAgent(agentId);
   const opens = opensDetails(agent);
+  const fontScale = useFontScale();
+  const name = textLineOf("body", fontScale);
+  const stateLine = textLineOf("small", fontScale).height;
+  const twoLine = name.height + WHO_GAP + stateLine;
+  // Android reads how tall the words came out (a wait that wraps, what comes next under it).
+  const [pastTwo, setPastTwo] = useState(false);
+  const band = { maxHeight: listRowBand(os, WHO_FACE, { title: name, twoLine, lines: pastTwo ? 3 : 2 }) };
   return (
     <RowPressable
       hold={opens}
@@ -316,14 +336,29 @@ export function WhoRow({ agentId, working, state }: { agentId: string; working: 
       accessibilityRole="button"
       style={styles.who}
     >
-      <AgentFace agentId={agentId} size={36} mode={working ? "run" : "idle"} orbit={working} />
-      <View style={styles.grow}>
+      <View style={[styles.whoFace, band]}>
+        <AgentFace agentId={agentId} size={WHO_FACE} mode={working ? "run" : "idle"} orbit={working} />
+      </View>
+      <View
+        style={styles.grow}
+        {...(ANDROID
+          ? {
+              onLayout: (e: LayoutChangeEvent) =>
+                setPastTwo(pastTwoLines(e.nativeEvent.layout.height, twoLine, stateLine)),
+            }
+          : {})}
+      >
         <Text variant="body" numberOfLines={1}>
           {agent?.name ?? t("channel.unknownAgent")}
         </Text>
         {state}
       </View>
-      {opens ? <Disclosure /> : null}
+      {/* iOS's chevron (Android marks none, and an empty box would still take the row's gap). */}
+      {opens && !ANDROID ? (
+        <View style={[styles.firstLine, leadBox(name, ROW_MARK.disclosure)]}>
+          <Disclosure />
+        </View>
+      ) : null}
     </RowPressable>
   );
 }
@@ -514,6 +549,9 @@ export function StepMark({
 /**
  * A step as a row of its group: its mark in the rows' leading column (so the hairline under it starts at its words),
  * what it did (15) and when on the right. Exported for the preview's rows.
+ *
+ * What it did wraps whole: past one line its mark and its time stand on the first, never on the words' middle; one line
+ * stays centred in the row (Android: past two lines, as Material's list item).
  */
 export function StepRow({
   leading,
@@ -527,10 +565,23 @@ export function StepRow({
   held: boolean;
 }) {
   const c = useColors();
+  // The mark's box: as tall as the words' line, the mark on its middle (the capitals', where a mark beside words sits).
+  const line = textLineOf("small", useFontScale()).height;
+  const [lines, setLines] = useState(1);
+  const top = lines > (ANDROID ? 2 : 1);
   return (
-    <View style={styles.step} accessible accessibilityLabel={[label, time].filter(Boolean).join(", ")}>
-      <View style={styles.lead}>{leading}</View>
-      <Text variant="small" tone="ink2" style={[styles.grow, held ? { color: c.amber } : null]}>
+    <View
+      style={[styles.step, top ? styles.stepTop : null]}
+      accessible
+      accessibilityLabel={[label, time].filter(Boolean).join(", ")}
+    >
+      <View style={[styles.lead, { height: line }]}>{leading}</View>
+      <Text
+        variant="small"
+        tone="ink2"
+        onTextLayout={(e) => setLines(Math.max(1, e.nativeEvent.lines.length))}
+        style={[styles.grow, held ? { color: c.amber } : null]}
+      >
         {label}
       </Text>
       {time ? (
@@ -560,6 +611,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: GROUPED_ROW.padX,
     paddingVertical: 12,
   },
+  // The face's column, down the words as far as its band, the face in the band's middle: their first lines.
+  whoFace: { alignSelf: "stretch", justifyContent: "center" },
+  // On the words' first line, not their middle.
+  firstLine: { alignSelf: "flex-start" },
   ask: { gap: 4, paddingHorizontal: GROUPED_ROW.padX, paddingTop: 14, paddingBottom: 16 },
   acts: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 8 },
   step: {
@@ -570,5 +625,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: GROUPED_ROW.padX,
     paddingVertical: 10,
   },
-  lead: { width: GROUPED_ROW.lead, alignItems: "center" },
+  // Words past one line: the mark and the time on the first, the row's room unchanged.
+  stepTop: { alignItems: "flex-start" },
+  lead: { width: GROUPED_ROW.lead, alignItems: "center", justifyContent: "center" },
 });
+
+/** The agent's face on its row. */
+const WHO_FACE = 36;
+/** The gap between the agent's name and how the task stands (`styles.grow`). */
+const WHO_GAP = 2;

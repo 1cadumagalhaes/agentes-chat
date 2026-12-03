@@ -12,7 +12,7 @@ import { WIDGET_SCHEDULES, WIDGET_SIZES, type WidgetSize } from "@agenteschat/ui
 import { Canvas } from "@shopify/react-native-skia";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import Svg, { Path, Rect } from "react-native-svg";
 import {
   Button,
@@ -27,15 +27,19 @@ import {
   type IconName,
   MEDIA_ROW,
   MediaRow,
+  ROW_MARK,
   RoleMark,
   RowPressable,
   Segmented,
   SkeletonList,
   Text,
+  textLineOf,
   useTheme,
   useToast,
 } from "@/ui";
 import { router } from "@/ui/navigation";
+import { useFontScale } from "@/ui/text-scale";
+import { leadBox } from "@/ui/type-scale";
 import { useFailed } from "../routines/hooks";
 import { Gap } from "../settings/parts";
 import { AgentFace } from "../shared/Face";
@@ -153,7 +157,9 @@ export function useBoardByline() {
 /**
  * A board in the Dashboards list: its thumbnail, its name (a lock when not the whole workspace's), who made it, and the
  * chevron, on a grouped row's measures (`GROUPED_ROW`). Its own row because the thumbnail is wider than a row's
- * leading column; it lights a beat after the finger lands, as the grouped rows do.
+ * leading column; it lights a beat after the finger lands, as the grouped rows do. On iOS, as a grouped row of two
+ * lines, nothing stands on the middle of the name and who made it: the thumbnail's top is with the name's line and the
+ * chevron on it. Android centres them on the two lines, as Material's list item.
  */
 export function BoardRow({
   board,
@@ -169,13 +175,14 @@ export function BoardRow({
   locked: boolean;
 }) {
   const { colors: c } = useTheme();
+  const titleLine = textLineOf("body", useFontScale());
   return (
     <RowPressable
       hold
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={[title, sub].join(", ")}
-      style={styles.boardRow}
+      style={[styles.boardRow, IOS ? styles.boardRowTop : null]}
     >
       <BoardThumb thumbs={board.thumbs} />
       <View style={styles.grow}>
@@ -189,10 +196,17 @@ export function BoardRow({
           {sub}
         </Text>
       </View>
-      <Disclosure />
+      {/* iOS's chevron (Android marks none, and an empty box would still take the row's gap). */}
+      {IOS ? (
+        <View style={leadBox(titleLine, ROW_MARK.disclosure)}>
+          <Disclosure />
+        </View>
+      ) : null}
     </RowPressable>
   );
 }
+
+const IOS = Platform.OS === "ios";
 
 /** Who sees a board, as its meta line says it: the whole workspace, its roles (each with its mark), or only you. */
 export function AudienceLine({ board, after }: { board: Pick<Dashboard, "audience" | "roleIds">; after?: string }) {
@@ -526,6 +540,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: GROUPED_ROW.padX,
     paddingVertical: GROUPED_ROW.padY,
   },
+  // iOS: the thumbnail, the words and the chevron from the name's line down, the row's room unchanged.
+  boardRowTop: { alignItems: "flex-start" },
   titleLine: { flexDirection: "row", alignItems: "center", gap: 6 },
   audience: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 },
   role: { flexDirection: "row", alignItems: "center", gap: 4 },
