@@ -124,12 +124,11 @@ export const opensDm = (agent: Pick<Agent, "canTalk" | "canManage"> | undefined)
  * Whether I may write to it in our DM (the server's `noDmRefusal`, ADR 0085 addendum of 2026-12-02): my roles hold
  * `dm_agents`, or it is my right hand. Without it the DM stays readable and agents still write to me there.
  *
- * An owner and an `administrator` always hold it (the server's `resolvePermissions` gives them every key), so they
- * pass here whatever the list says: a server from before the key lists it for nobody, and the apps would otherwise
- * stop them from writing where that server lets them.
+ * A server from before the key (no `dmAgentsKey`) lists it for nobody and refuses no DM for it, so there everyone
+ * writes. An owner and an `administrator` always hold it (the server's `resolvePermissions` gives them every key).
  */
 export const writesDm = (org: OrgSummary | null | undefined, agent: Pick<Agent, "builtin"> | undefined) =>
-  isRightHand(agent) || org?.role === "owner" || can(org, "administrator") || can(org, "dm_agents");
+  isRightHand(agent) || !org?.dmAgentsKey || org.role === "owner" || can(org, "administrator") || can(org, "dm_agents");
 
 /**
  * Where to call an agent instead of our DM (`audience.no_dm`): of the channels it works in (`theirs`, in their order),

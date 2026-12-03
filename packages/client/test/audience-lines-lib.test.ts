@@ -254,8 +254,8 @@ describe("unavailableNotice (an agent I named won't answer me)", () => {
 describe("DMs with agents (`dm_agents`, ADR 0085 addendum of 2026-12-02)", () => {
   const theo = { id: "a-theo", canTalk: true } as Agent;
   const lodi = { id: "a-lodi", canTalk: true, builtin: "right_hand" } as Agent;
-  const writer = { permissions: ["talk_to_agents", "dm_agents"] } as unknown as OrgSummary;
-  const caller = { permissions: ["talk_to_agents"] } as unknown as OrgSummary;
+  const writer = { dmAgentsKey: true, permissions: ["talk_to_agents", "dm_agents"] } as unknown as OrgSummary;
+  const caller = { dmAgentsKey: true, permissions: ["talk_to_agents"] } as unknown as OrgSummary;
 
   test("without it I write only to my right hand, and the other agents' empty DMs leave my lists", () => {
     expect([writesDm(writer, theo), writesDm(caller, theo), writesDm(caller, lodi)]).toEqual([true, false, true]);
@@ -265,12 +265,25 @@ describe("DMs with agents (`dm_agents`, ADR 0085 addendum of 2026-12-02)", () =>
   });
 
   test("an owner and an administrator write to every agent, even where the server's list leaves the key out", () => {
-    // A server from before the key lists `dm_agents` for nobody; it still lets an owner and an administrator write.
-    const owner = { role: "owner", permissions: ["read", "talk_to_agents", "manage_roles"] } as unknown as OrgSummary;
-    const admin = { role: "member", permissions: ["read", "administrator", "talk_to_agents"] } as unknown as OrgSummary;
+    const owner = {
+      role: "owner",
+      dmAgentsKey: true,
+      permissions: ["read", "talk_to_agents", "manage_roles"],
+    } as unknown as OrgSummary;
+    const admin = {
+      role: "member",
+      dmAgentsKey: true,
+      permissions: ["read", "administrator", "talk_to_agents"],
+    } as unknown as OrgSummary;
     expect([writesDm(owner, theo), writesDm(admin, theo), writesDm(caller, theo)]).toEqual([true, true, false]);
     expect([startsDm(owner, theo), startsDm(admin, theo)]).toEqual([true, true]);
     expect([...hiddenAgentIds(owner, [theo, lodi])]).toEqual([]);
+  });
+
+  test("on a server from before the key (no `dmAgentsKey`) everyone writes, as that server lets them", () => {
+    const older = { role: "member", permissions: ["read", "talk_to_agents"] } as unknown as OrgSummary;
+    expect([writesDm(older, theo), startsDm(older, theo)]).toEqual([true, true]);
+    expect([...hiddenAgentIds(older, [theo, lodi])]).toEqual([]);
   });
 
   test("the channel to call it in: one I'm in first, else one I see, never one I don't", () => {

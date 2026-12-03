@@ -27,7 +27,7 @@ async function start() {
 }
 
 test("GET /me: an owner may do everything; a member what the base role gives", async () => {
-  const { owner, ana, orgId } = await start();
+  const { owner, ana, orgId, workspace } = await start();
   const here = async (b: Browser) => {
     const { organizations } = (await (await b("/api/app/me")).json()) as { organizations: Workspace[] };
     return organizations.find((o) => o.id === orgId);
@@ -36,7 +36,9 @@ test("GET /me: an owner may do everything; a member what the base role gives", a
   expect(owners).toMatchObject({ role: "owner", rank: null });
   expect([...(owners?.permissions ?? [])].sort()).toEqual(["read", "manage_owners", ...ROLE_PERMISSIONS].sort());
   const members = await here(ana);
-  expect(members).toMatchObject({ role: "member", rank: null });
+  // `dmAgentsKey` tells the apps this server has `dm_agents`, so its absence from `permissions` is a real "no".
+  expect(members).toMatchObject({ role: "member", rank: null, dmAgentsKey: true });
+  expect(await workspace(ana)).toMatchObject({ dmAgentsKey: true });
   expect([...(members?.permissions ?? [])].sort()).toEqual([
     "assign_work",
     "create_agents",
