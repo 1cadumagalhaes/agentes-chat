@@ -264,6 +264,15 @@ describe("DMs with agents (`dm_agents`, ADR 0085 addendum of 2026-12-02)", () =>
     expect([...hiddenAgentIds(writer, [theo, lodi])]).toEqual([]);
   });
 
+  test("an owner and an administrator write to every agent, even where the server's list leaves the key out", () => {
+    // A server from before the key lists `dm_agents` for nobody; it still lets an owner and an administrator write.
+    const owner = { role: "owner", permissions: ["read", "talk_to_agents", "manage_roles"] } as unknown as OrgSummary;
+    const admin = { role: "member", permissions: ["read", "administrator", "talk_to_agents"] } as unknown as OrgSummary;
+    expect([writesDm(owner, theo), writesDm(admin, theo), writesDm(caller, theo)]).toEqual([true, true, false]);
+    expect([startsDm(owner, theo), startsDm(admin, theo)]).toEqual([true, true]);
+    expect([...hiddenAgentIds(owner, [theo, lodi])]).toEqual([]);
+  });
+
   test("the channel to call it in: one I'm in first, else one I see, never one I don't", () => {
     const mine = [
       { id: "c-geral", name: "geral", isMember: false },
