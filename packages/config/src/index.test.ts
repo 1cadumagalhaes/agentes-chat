@@ -5,6 +5,7 @@ import {
   envVars,
   loadConfig,
   mcpCallerIdentity,
+  productAnalyticsOf,
   redactConfig,
   referralsLinkSecret,
   testConfig,
@@ -349,6 +350,36 @@ describe("loadConfig", () => {
     expect(() => loadConfig({ ...valid, TELEMETRY: "sometimes" })).toThrow(/TELEMETRY/);
     expect(loadConfig(valid).INSTALL_MODE).toBeUndefined();
     expect(() => loadConfig({ ...valid, INSTALL_MODE: "kubernetes" })).toThrow(/INSTALL_MODE/);
+  });
+
+  test("product analytics: off unless a provider is named, each with what it needs, and the secret key redacted", () => {
+    expect(loadConfig(valid).ANALYTICS_PROVIDER).toBeUndefined();
+    expect(productAnalyticsOf(loadConfig(valid))).toBeNull();
+    const himetrica = loadConfig({
+      ...valid,
+      ANALYTICS_PROVIDER: "himetrica",
+      ANALYTICS_API_KEY: "pub",
+      ANALYTICS_SECRET_KEY: "hm_sk_test",
+    });
+    expect(productAnalyticsOf(himetrica)).toEqual({
+      provider: "himetrica",
+      key: "pub",
+      secretKey: "hm_sk_test",
+      url: "https://app.himetrica.com",
+    });
+    expect(redactConfig(himetrica).ANALYTICS_SECRET_KEY).toBe("********");
+    const http = loadConfig({ ...valid, ANALYTICS_PROVIDER: "http", ANALYTICS_API_URL: "https://collector.example/v1" });
+    expect(productAnalyticsOf(http)).toEqual({
+      provider: "http",
+      key: null,
+      secretKey: null,
+      url: "https://collector.example/v1",
+    });
+    expect(() => loadConfig({ ...valid, ANALYTICS_PROVIDER: "himetrica" })).toThrow(/needs ANALYTICS_API_KEY/);
+    expect(() => loadConfig({ ...valid, ANALYTICS_PROVIDER: "http" })).toThrow(/needs ANALYTICS_API_URL/);
+    expect(() => loadConfig({ ...valid, ANALYTICS_API_KEY: "pub" })).toThrow(/need ANALYTICS_PROVIDER/);
+    expect(() => loadConfig({ ...valid, ANALYTICS_SECRET_KEY: "hm_sk_test" })).toThrow(/need ANALYTICS_PROVIDER/);
+    expect(() => loadConfig({ ...valid, ANALYTICS_PROVIDER: "elsewhere" })).toThrow(/ANALYTICS_PROVIDER/);
   });
 
   test("the bot check's two keys go together, and unset there is none", () => {
