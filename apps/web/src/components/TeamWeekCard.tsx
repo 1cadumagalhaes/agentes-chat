@@ -14,6 +14,7 @@ import {
 import { errorText } from "@agenteschat/client/lib/errors";
 import { clockAt, formatUsd, joinNames } from "@agenteschat/client/lib/format";
 import { can } from "@agenteschat/client/lib/permissions";
+import { reviewWords } from "@agenteschat/client/lib/proposals";
 import { isRightHand, RIGHT_HAND_DEFAULT } from "@agenteschat/client/lib/right-hand";
 import { type TeamWeekPeriod, teamWeekOn, teamWeekWhen } from "@agenteschat/client/lib/right-hand-prefs";
 import {
@@ -454,11 +455,13 @@ function MarkRow({
   const toast = useToast();
   const [skipping, setSkipping] = useState(false);
   const id = useId();
-  // Weighed by the agents, or put back since (a row a person applied keeps its receipt's Undo, below).
+  // Weighed by the agents, or put back since (a row a person applied keeps its receipt's Undo, below). Its why is at
+  // most three lines and its action goes under the words (`data-stack`): beside them, a long why squeezed the words.
   if (change && (!proposal || isReviewing(proposal) || proposal.reviewed || proposal.status === "undone")) {
     const applied = proposal?.status === "accepted" && !proposal.stale;
+    const why = proposal ? reviewWords(t, proposal) : null;
     return (
-      <div className="tw__item" data-ended={proposal && !isReviewing(proposal) ? "" : undefined}>
+      <div className="tw__item" data-stack="" data-ended={proposal && !isReviewing(proposal) ? "" : undefined}>
         <div className="tw__mark">
           <span className="tw__ok">{applied && <Icon name="check" size={16} />}</span>
           <span className="tw__text">
@@ -466,7 +469,11 @@ function MarkRow({
             <span className="tw__line" data-ok={applied || undefined}>
               {proposal ? proposalOutcome(t, proposal, me.user.id) : t("proposals.reviewing")}
             </span>
-            {proposal?.review && <span className="tw__line">{proposal.review}</span>}
+            {why && (
+              <span className="tw__line tw__why" title={why}>
+                {why}
+              </span>
+            )}
           </span>
         </div>
         {proposal && <ProposalAction p={proposal} variant="link" className="tw__end" />}

@@ -251,6 +251,18 @@ label.tw__mark {
   margin-inline-start: calc(18px + 10px);
   line-height: 20px;
 }
+/* A fix the agents weighed: its words take the row whole, and its action ("Apply anyway", Undo) always starts the line
+   under them, on their edge. Beside them, a long why kept to a narrow column. */
+.tw__item[data-stack] > .tw__mark {
+  flex-basis: 100%;
+}
+/* The review's why: three lines at most, the whole of it where the change shows alone (Agent improvements). */
+.tw__why {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 /* Round, on the title's first line: in ink with the check in the card's color while marked, a thin ring while not. */
 .ac-check.tw__check {
   margin: 1px 0 0;

@@ -277,8 +277,18 @@ describe("Canal", () => {
       "Mudar quando perguntar",
     ]);
     await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Ver cada um" })));
-    expect(card.querySelectorAll(".rq__item")).toHaveLength(3);
-    expect(card.textContent).toContain("Month: 2026-12");
+    const items = () => [...card.querySelectorAll(".rq__item")] as HTMLElement[];
+    expect(items()).toHaveLength(3);
+    // Each says where it acts in words (here its service, beside its mark), never the values it runs with
+    // ("Month: 2026-12"): its own details show them.
+    expect(items().map((li) => li.querySelector(".rq__wt small")?.textContent)).toEqual(["panel", "panel", "panel"]);
+    expect(card.textContent).not.toContain("Month");
+    const details = async (li: HTMLElement | undefined) => {
+      if (!li) throw new Error("no request");
+      await act(async () => fireEvent.click(within(li).getByRole("button", { name: "Ver detalhes" })));
+      return li.querySelector(".ap-exact__rows")?.textContent ?? "";
+    };
+    expect(await details(items()[1])).toContain("2026-12");
     // A fourth joins the open card over realtime, not a card of its own.
     const fourth = { ...goal("ap-g4", "2027-02", 0), canDecide: false };
     state.approvals.push(fourth);
@@ -290,9 +300,9 @@ describe("Canal", () => {
       }),
     );
     await settle();
-    expect(card.querySelectorAll(".rq__item")).toHaveLength(4);
+    expect(items()).toHaveLength(4);
     expect(card.querySelector(".rq__well b")?.textContent).toMatch(/^4 pedidos de Ada para /);
-    expect(card.textContent).toContain("Month: 2027-02");
+    expect(await details(items()[3])).toContain("2027-02");
     // Ana may decide three of the four (only an admin decides the new one): it says so.
     expect(card.textContent).toContain("Você pode decidir 3 de 4");
     await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Aprovar todos" })));
@@ -437,9 +447,16 @@ describe("Canal", () => {
     expect(state.calls.some((c) => c.method === "approvals.list" && JSON.stringify(c.args).includes("msg-card"))).toBe(
       true,
     );
-    const text = document.body.textContent ?? "";
-    expect(text).toContain("Month: 2026-11");
-    expect(text).toContain("Month: 2026-12");
+    // Both its requests, each by where it acts (its service) and, in its own details, by its values.
+    const items = [...document.querySelectorAll(".rq__item")] as HTMLElement[];
+    expect(items).toHaveLength(2);
+    const values = async (li: HTMLElement | undefined) => {
+      if (!li) throw new Error("no request");
+      await act(async () => fireEvent.click(within(li).getByRole("button", { name: "Ver detalhes" })));
+      return li.querySelector(".ap-exact__rows")?.textContent ?? "";
+    };
+    expect(await values(items[0])).toContain("2026-11");
+    expect(await values(items[1])).toContain("2026-12");
   });
 
   test("a request in the conversation: approve calls the API, the card stays and says who approved; events update it", async () => {

@@ -4473,17 +4473,23 @@
     "lead": "Kiedy {{name}} pyta człowieka przed działaniem.",
     "always": {
       "title": "Zawsze pytaj",
-      "text": "Pyta przed każdą zmianą, tutaj, na swoim komputerze i w aplikacji."
+      "text": "Pyta przed każdą zmianą, tutaj, na swoim komputerze i w aplikacji.",
+      "when": "Zawsze"
     },
     "risky": {
       "title": "Tylko to, co ryzykowne",
-      "text": "Pyta przed usunięciem, wysłaniem lub płatnością."
+      "text": "Pyta przed usunięciem, wysłaniem lub płatnością.",
+      "when": "Tylko przy ryzyku"
     },
     "never": {
       "title": "Nigdy nie pytaj",
-      "text": "Nigdy nie pyta, także przy merge, deploy, płatnościach i rutynach."
+      "text": "Nigdy nie pyta, także przy merge, deploy, płatnościach i rutynach.",
+      "when": "Nigdy"
     },
     "change": "Zmień, kiedy pyta",
+    "whenAsks": "Pytaj przed działaniem",
+    "likeWorkspace": "jak workspace",
+    "whenAsksLine": "Pytaj przed działaniem: {{level}}",
     "now": "{{name}} teraz: {{level}}.",
     "nowEveryAgent": "Wszyscy agenci teraz: {{level}}.",
     "undo": "Cofnij",
@@ -7788,6 +7794,15 @@
     "leftOutBy": "Pominął {{name}}",
     "leftOutBy_female": "Pominęła {{name}}",
     "leftOut": "Pominięte",
+    "reviewLine": {
+      "noReview": "Nie zastosowano: żadne konto AI tutaj nie mogło tego ocenić. Dodaj je z kluczem API w Ustawienia › AI i zużycie albo wprowadź zmianę samodzielnie.",
+      "noAnswer": "Ocena nie dała w tej sprawie odpowiedzi.",
+      "leftOut": "Ocena nie znalazła powodu, by zastosować to teraz.",
+      "ruleRefused": "Reguła, którą by to dodało, została odrzucona przez kontrole treści.",
+      "noRule": "Z tej lekcji nie powstała reguła pasująca do obecnych instrukcji.",
+      "nobodyMay": "Nikt w przestrzeni roboczej nie może wprowadzić tej zmiany.",
+      "notApplied": "Nie udało się tego zastosować w zaproponowanej formie."
+    },
     "undoneBy": "Cofnięte przez: {{name}}",
     "undoneByYou": "Cofnięte przez ciebie",
     "undo": "Cofnij",

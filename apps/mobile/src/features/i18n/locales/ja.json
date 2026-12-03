@@ -99,6 +99,10 @@
     "search": "検索",
     "withCount": "{{label}}、{{count}}"
   },
+  "dock": {
+    "goTo": "移動",
+    "goToWaiting": "{{label}}、{{waiting}}"
+  },
   "home": {
     "greeting": {
       "morning": "おはようございます、{{name}}さん",
@@ -1641,7 +1645,6 @@
       "forgotten": "忘れました"
     },
     "thinks": "使用しているAI",
-    "asksApproval": "あなたの承認を求めています",
     "uses": {
       "title": "使えるもの",
       "title_female": "使えるもの",

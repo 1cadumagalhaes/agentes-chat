@@ -4316,17 +4316,23 @@
     "lead": "Quand {{name}} demande à une personne avant d’agir.",
     "always": {
       "title": "Toujours demander",
-      "text": "Demande avant de modifier quoi que ce soit, ici, sur son ordinateur ou dans une app."
+      "text": "Demande avant de modifier quoi que ce soit, ici, sur son ordinateur ou dans une app.",
+      "when": "Toujours"
     },
     "risky": {
       "title": "Seulement ce qui est risqué",
-      "text": "Demande avant de supprimer, envoyer ou payer."
+      "text": "Demande avant de supprimer, envoyer ou payer.",
+      "when": "Seulement si c’est risqué"
     },
     "never": {
       "title": "Ne jamais demander",
-      "text": "Ne demande rien, même pour un merge, un deploy, un paiement ou dans une routine."
+      "text": "Ne demande rien, même pour un merge, un deploy, un paiement ou dans une routine.",
+      "when": "Jamais"
     },
     "change": "Changer quand il demande",
+    "whenAsks": "Demander avant d’agir",
+    "likeWorkspace": "comme le workspace",
+    "whenAsksLine": "Demander avant d’agir : {{level}}",
     "now": "{{name}} désormais : {{level}}.",
     "nowEveryAgent": "Tous les agents désormais : {{level}}.",
     "undo": "Annuler",
@@ -7517,6 +7523,15 @@
     "leftOutBy": "Écarté par {{name}}",
     "leftOutBy_female": "Écarté par {{name}}",
     "leftOut": "Écarté",
+    "reviewLine": {
+      "noReview": "Non appliqué : aucun compte d'IA ici n'a pu l'examiner. Ajoutez-en un avec une clé d'API dans Paramètres › IA et utilisation, ou faites le changement vous-même.",
+      "noAnswer": "L'examen n'a donné aucune réponse à ce sujet.",
+      "leftOut": "L'examen n'a vu aucune raison de l'appliquer maintenant.",
+      "ruleRefused": "La règle qu'il ajouterait a été refusée par les vérifications de contenu.",
+      "noRule": "La leçon n'a pas donné de règle qui s'accorde avec les instructions actuelles.",
+      "nobodyMay": "Personne dans l'espace de travail ne peut faire ce changement.",
+      "notApplied": "Impossible de l'appliquer tel qu'il a été proposé."
+    },
     "undoneBy": "Annulé par {{name}}",
     "undoneByYou": "Annulé par vous",
     "undo": "Annuler",

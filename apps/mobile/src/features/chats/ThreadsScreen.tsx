@@ -1,9 +1,8 @@
 import { useMarkAllThreadsRead } from "@agenteschat/client";
 import { errorText } from "@agenteschat/client/lib/errors";
 import { useTranslation } from "react-i18next";
-import { RefreshControl } from "react-native";
 import { STORED } from "@/lib/storage";
-import { Button, SkeletonList, useToast } from "@/ui";
+import { Button, RefreshControl, SkeletonList, useToast } from "@/ui";
 import { router } from "@/ui/navigation";
 import { LoadFailed } from "../shared/FirstUse";
 import { useOrgId, usePullRefresh } from "../shared/hooks";

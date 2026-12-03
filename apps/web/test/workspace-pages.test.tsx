@@ -253,6 +253,7 @@ describe("Memória e propostas (fase 5)", () => {
     reviewed: true,
     decidedByAgent: { agentId: ADA_ID, name: "Ada" },
     review: "Uma correção que se repetiu.",
+    reviewLocale: "pt-BR",
     undoable: true,
     decidedAt: new Date().toISOString(),
     ...patch,

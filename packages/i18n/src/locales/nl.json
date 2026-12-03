@@ -4161,17 +4161,23 @@
     "lead": "Wanneer {{name}} iemand vraagt voordat er iets gebeurt.",
     "always": {
       "title": "Altijd vragen",
-      "text": "Vraagt voordat er iets verandert, hier, op zijn computer of in een app."
+      "text": "Vraagt voordat er iets verandert, hier, op zijn computer of in een app.",
+      "when": "Altijd"
     },
     "risky": {
       "title": "Alleen wat riskant is",
-      "text": "Vraagt voor verwijderen, verzenden of betalen."
+      "text": "Vraagt voor verwijderen, verzenden of betalen.",
+      "when": "Alleen bij risico"
     },
     "never": {
       "title": "Nooit vragen",
-      "text": "Vraagt nooit, ook niet bij merge, deploy, betalingen en routines."
+      "text": "Vraagt nooit, ook niet bij merge, deploy, betalingen en routines.",
+      "when": "Nooit"
     },
     "change": "Wijzigen wanneer hij vraagt",
+    "whenAsks": "Vragen voordat er iets gebeurt",
+    "likeWorkspace": "zoals de workspace",
+    "whenAsksLine": "Vragen voordat er iets gebeurt: {{level}}",
     "now": "{{name}} nu: {{level}}.",
     "nowEveryAgent": "Alle agents nu: {{level}}.",
     "undo": "Ongedaan maken",
@@ -7274,6 +7280,15 @@
     "leftOutBy": "Niet toegepast door {{name}}",
     "leftOutBy_female": "Niet toegepast door {{name}}",
     "leftOut": "Niet toegepast",
+    "reviewLine": {
+      "noReview": "Niet toegepast: geen enkel AI-account hier kon het beoordelen. Voeg er een toe met een API-sleutel in Instellingen › AI en gebruik, of voer de wijziging zelf door.",
+      "noAnswer": "De beoordeling gaf hierover geen antwoord.",
+      "leftOut": "De beoordeling zag geen reden om het nu toe te passen.",
+      "ruleRefused": "De regel die het zou toevoegen, werd door de inhoudscontroles geweigerd.",
+      "noRule": "De les leverde geen regel op die bij de huidige instructies past.",
+      "nobodyMay": "Niemand in de werkruimte mag deze wijziging doorvoeren.",
+      "notApplied": "Het kon niet worden toegepast zoals voorgesteld."
+    },
     "undoneBy": "Door {{name}} ongedaan gemaakt",
     "undoneByYou": "Door jou ongedaan gemaakt",
     "undo": "Ongedaan maken",

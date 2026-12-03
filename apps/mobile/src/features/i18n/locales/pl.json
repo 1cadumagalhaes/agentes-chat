@@ -117,6 +117,10 @@
     "search": "Szukaj",
     "withCount": "{{label}}, {{count}}"
   },
+  "dock": {
+    "goTo": "Przejdź do",
+    "goToWaiting": "{{label}}, {{waiting}}"
+  },
   "home": {
     "greeting": {
       "morning": "Dzień dobry, {{name}}",
@@ -1926,7 +1930,6 @@
       "forgotten": "Zapomniane"
     },
     "thinks": "Myśli za pomocą",
-    "asksApproval": "Prosi o twoje zatwierdzenie",
     "uses": {
       "title": "Czego może używać",
       "title_female": "Czego może używać",

@@ -4162,23 +4162,23 @@ export function useSetWorkspaceApprovalsLevel(orgId: string) {
   });
 }
 
+/** A change of when an agent asks: its own level, or with `everyAgent` the workspace's for every agent. */
+export interface WhenAsksChange {
+  agentId: string;
+  level: ApprovalsLevel;
+  everyAgent?: boolean;
+}
+
 /**
- * "Mudar quando perguntar": one agent's own level, or with `everyAgent` the workspace's for every agent (their own
- * choices cleared). Resolves to the levels before, for "Desfazer" (`useUndoWhenAsks`).
+ * When an agent asks ("Change when it asks" on the web, the request's screen on the phone): one agent's own level, or
+ * with `everyAgent` the workspace's for every agent (their own choices cleared). Resolves to the levels before, for
+ * "Undo" (`undoWhenAsksMutation`). Saved, the new levels are in the agents' list before it is read again
+ * (`showLevels`): between the save and that read, a row showing the level went back to the old one. For a
+ * `MutationObserver` outside React (tests); `useChangeWhenAsks` in the apps.
  */
-export function useChangeWhenAsks(orgId: string) {
-  const api = useApi();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async ({
-      agentId,
-      level,
-      everyAgent,
-    }: {
-      agentId: string;
-      level: ApprovalsLevel;
-      everyAgent?: boolean;
-    }) => {
+export function changeWhenAsksMutation(api: ApiClient, qc: QueryClient, orgId: string) {
+  return mutationOptions({
+    mutationFn: async ({ agentId, level, everyAgent }: WhenAsksChange) => {
       const [agents, settings] = await Promise.all([
         qc.ensureQueryData({ queryKey: keys.agents(orgId), queryFn: () => api.agents.list(orgId) }),
         everyAgent
@@ -4190,22 +4190,85 @@ export function useChangeWhenAsks(orgId: string) {
       else await api.agents.update(orgId, agentId, { approvalsLevel: level });
       return before;
     },
-    onSuccess: () => levelsChanged(qc, orgId),
+    onSuccess: (_before: LevelsBefore, { agentId, level, everyAgent }: WhenAsksChange) => {
+      // As the server saved it: the agent's own choice, or every agent following the workspace's new level.
+      showLevels(
+        qc,
+        orgId,
+        (a) =>
+          everyAgent
+            ? { approvalsLevel: level, approvalsLevelOwn: false }
+            : a.id === agentId
+              ? { approvalsLevel: level, approvalsLevelOwn: true }
+              : undefined,
+        everyAgent ? level : undefined,
+      );
+      levelsChanged(qc, orgId);
+    },
   });
 }
 
-/** "Desfazer" after `useChangeWhenAsks`: the workspace's level (for every agent) and each agent's choice come back. */
+export function useChangeWhenAsks(orgId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation(changeWhenAsksMutation(api, qc, orgId));
+}
+
+/**
+ * "Undo" after a change of when an agent asks: the workspace's level (for every agent) and each agent's choice come
+ * back, in the agents' list at once as the server answered each one (`showLevels`), before it is read again.
+ */
+export function undoWhenAsksMutation(api: ApiClient, qc: QueryClient, orgId: string) {
+  return mutationOptions({
+    mutationFn: async ({ before, everyAgent }: { before: LevelsBefore; everyAgent?: boolean }) => {
+      if (everyAgent) await api.orgs.setApprovalsLevel(orgId, { level: before.workspace });
+      const saved: Agent[] = [];
+      // ponytail: one request per agent that had its own choice, a batch call if workspaces with many appear.
+      for (const a of before.agents) saved.push(await api.agents.update(orgId, a.id, { approvalsLevel: a.level }));
+      return saved;
+    },
+    onSuccess: (saved: Agent[], { before, everyAgent }: { before: LevelsBefore; everyAgent?: boolean }) => {
+      const back = new Map(saved.map((a) => [a.id, a]));
+      showLevels(
+        qc,
+        orgId,
+        (a) => {
+          const own = back.get(a.id);
+          if (own) return { approvalsLevel: own.approvalsLevel, approvalsLevelOwn: own.approvalsLevelOwn };
+          // For every agent, the ones given no choice of their own back follow the workspace's level, put back too.
+          return everyAgent && a.approvalsLevelOwn === false ? { approvalsLevel: before.workspace } : undefined;
+        },
+        everyAgent ? before.workspace : undefined,
+      );
+      levelsChanged(qc, orgId);
+    },
+  });
+}
+
 export function useUndoWhenAsks(orgId: string) {
   const api = useApi();
   const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ before, everyAgent }: { before: LevelsBefore; everyAgent?: boolean }) => {
-      if (everyAgent) await api.orgs.setApprovalsLevel(orgId, { level: before.workspace });
-      // ponytail: one request per agent that had its own choice, a batch call if workspaces with many appear.
-      for (const a of before.agents) await api.agents.update(orgId, a.id, { approvalsLevel: a.level });
-    },
-    onSuccess: () => levelsChanged(qc, orgId),
-  });
+  return useMutation(undoWhenAsksMutation(api, qc, orgId));
+}
+
+/**
+ * Saved levels in the agents' list (`level`: an agent's level and whether it is its own, undefined to leave it as
+ * listed) and the workspace's in its settings, before `levelsChanged` reads them again.
+ */
+function showLevels(
+  qc: QueryClient,
+  orgId: string,
+  level: (a: Agent) => Pick<Agent, "approvalsLevel" | "approvalsLevelOwn"> | undefined,
+  workspace?: ApprovalsLevel,
+) {
+  qc.setQueryData<Agent[]>(keys.agents(orgId), (list) =>
+    list?.map((a) => {
+      const now = level(a);
+      return now ? { ...a, ...now } : a;
+    }),
+  );
+  if (workspace)
+    qc.setQueryData<OrgSettings>(keys.settings(orgId), (s) => (s ? { ...s, approvalsLevel: workspace } : s));
 }
 
 function levelsChanged(qc: QueryClient, orgId: string) {
@@ -8517,8 +8580,11 @@ export function useSetSidebarOrder(orgId: string, personal = false) {
   });
 }
 
-/** How my sidebar shows the agents, and what I pinned, in this workspace (the default until it loads). */
-export const useSidebarView = (orgId: string): SidebarView => {
+/**
+ * How my sidebar shows the agents, and what I pinned, in this workspace (the default until it loads). `enabled` false:
+ * only what is already read, nothing asked (a list of options that has no row for it).
+ */
+export const useSidebarView = (orgId: string, enabled = true): SidebarView => {
   const api = useApi();
   return (
     useQuery({
@@ -8526,6 +8592,7 @@ export const useSidebarView = (orgId: string): SidebarView => {
       queryFn: () => api.orgs.sidebarView(orgId),
       staleTime: 60_000,
       refetchOnMount: unlessBooting,
+      enabled,
     }).data ?? SIDEBAR_VIEW_DEFAULT
   );
 };

@@ -4135,17 +4135,23 @@
     "lead": "{{name}} harekete geçmeden önce birine ne zaman sorar.",
     "always": {
       "title": "Her zaman sor",
-      "text": "Burada, bilgisayarında veya bir uygulamada bir şeyi değiştirmeden önce sorar."
+      "text": "Burada, bilgisayarında veya bir uygulamada bir şeyi değiştirmeden önce sorar.",
+      "when": "Her zaman"
     },
     "risky": {
       "title": "Yalnızca riskli olanlar",
-      "text": "Silmeden, göndermeden veya ödemeden önce sorar."
+      "text": "Silmeden, göndermeden veya ödemeden önce sorar.",
+      "when": "Yalnızca riskliyse"
     },
     "never": {
       "title": "Hiç sorma",
-      "text": "Hiç sormaz, merge, deploy, ödemeler ve rutinler dahil."
+      "text": "Hiç sormaz, merge, deploy, ödemeler ve rutinler dahil.",
+      "when": "Hiçbir zaman"
     },
     "change": "Ne zaman soracağını değiştir",
+    "whenAsks": "Harekete geçmeden önce sor",
+    "likeWorkspace": "workspace’teki gibi",
+    "whenAsksLine": "Harekete geçmeden önce sor: {{level}}",
     "now": "{{name}} artık: {{level}}.",
     "nowEveryAgent": "Tüm ajanlar artık: {{level}}.",
     "undo": "Geri al",
@@ -7194,6 +7200,15 @@
     "leftOutBy": "{{name}} uygulamadı",
     "leftOutBy_female": "{{name}} uygulamadı",
     "leftOut": "Uygulanmadı",
+    "reviewLine": {
+      "noReview": "Uygulanmadı: buradaki hiçbir yapay zeka hesabı bunu inceleyemedi. Ayarlar › Yapay zeka ve kullanım bölümünde API anahtarıyla bir hesap ekleyin ya da değişikliği kendiniz yapın.",
+      "noAnswer": "İnceleme bu konuda yanıt vermedi.",
+      "leftOut": "İnceleme bunu şimdi uygulamak için bir neden görmedi.",
+      "ruleRefused": "Ekleyeceği kural içerik denetimleri tarafından reddedildi.",
+      "noRule": "Bu dersten mevcut talimatlara uyan bir kural çıkmadı.",
+      "nobodyMay": "Çalışma alanında bu değişikliği yapabilecek kimse yok.",
+      "notApplied": "Önerildiği şekilde uygulanamadı."
+    },
     "undoneBy": "{{name}} tarafından geri alındı",
     "undoneByYou": "Sizin tarafınızdan geri alındı",
     "undo": "Geri al",

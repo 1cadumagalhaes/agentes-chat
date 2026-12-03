@@ -245,6 +245,12 @@
   "tabs.withCount": {
     "value": "{{label}}, {{count}}"
   },
+  "dock.goTo": {
+    "value": "Go to"
+  },
+  "dock.goToWaiting": {
+    "value": "{{label}}, {{waiting}}"
+  },
   "home.greeting.morning": {
     "value": "Good morning, {{name}}"
   },
@@ -4277,9 +4283,6 @@
   },
   "intentAgents.thinks": {
     "value": "Thinks with"
-  },
-  "intentAgents.asksApproval": {
-    "value": "Asks your approval"
   },
   "intentAgents.uses.title": {
     "value": "What he can use",

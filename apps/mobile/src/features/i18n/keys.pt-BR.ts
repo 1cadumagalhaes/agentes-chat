@@ -116,6 +116,10 @@ export const featureKeysPtBR = {
     search: "Buscar",
     withCount: "{{label}}, {{count}}",
   },
+  dock: {
+    goTo: "Ir para",
+    goToWaiting: "{{label}}, {{waiting}}",
+  },
   home: {
     greeting: {
       morning: "Bom dia, {{name}}",
@@ -1822,8 +1826,6 @@ export const featureKeysPtBR = {
       forgotten: "Esquecido",
     },
     thinks: "Pensa com",
-    /** The kind line of the request card on the profile: the agent's name is right above it. */
-    asksApproval: "Pede sua aprovação",
     uses: {
       title: "O que ele pode usar",
       title_female: "O que ela pode usar",

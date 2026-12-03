@@ -105,6 +105,10 @@
     "search": "Zoeken",
     "withCount": "{{label}}, {{count}}"
   },
+  "dock": {
+    "goTo": "Ga naar",
+    "goToWaiting": "{{label}}, {{waiting}}"
+  },
   "home": {
     "greeting": {
       "morning": "Goedemorgen, {{name}}",
@@ -1736,7 +1740,6 @@
       "forgotten": "Vergeten"
     },
     "thinks": "Denkt met",
-    "asksApproval": "Vraagt je goedkeuring",
     "uses": {
       "title": "Wat hij kan gebruiken",
       "title_female": "Wat zij kan gebruiken",

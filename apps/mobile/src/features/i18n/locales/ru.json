@@ -117,6 +117,10 @@
     "search": "Поиск",
     "withCount": "{{label}}, {{count}}"
   },
+  "dock": {
+    "goTo": "Перейти",
+    "goToWaiting": "{{label}}, {{waiting}}"
+  },
   "home": {
     "greeting": {
       "morning": "Доброе утро, {{name}}",
@@ -1926,7 +1930,6 @@
       "forgotten": "Забыто"
     },
     "thinks": "Думает с помощью",
-    "asksApproval": "Просит вашего одобрения",
     "uses": {
       "title": "Чем он может пользоваться",
       "title_female": "Чем она может пользоваться",

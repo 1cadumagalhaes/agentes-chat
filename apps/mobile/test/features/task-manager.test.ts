@@ -254,7 +254,10 @@ describe("by how each stands (direction A)", () => {
     const page = read("TaskScreen.tsx");
     expect(page).toContain('<Text variant="display2" style={styles.title}>');
     expect(page).toContain('<PushedHeader title="" solid={false} grouped />');
-    expect(page).toContain('<AgentFace agentId={agentId} size={36} mode={working ? "run" : "idle"} orbit={working} />');
+    expect(page).toContain(
+      '<AgentFace agentId={agentId} size={WHO_FACE} mode={working ? "run" : "idle"} orbit={working} />',
+    );
+    expect(page).toContain("const WHO_FACE = 36;");
     expect(page).toContain('<GroupedField label={t("taskManager.now")} stacked>');
     // What it asks: the server's own request and its actions, no new endpoint.
     expect(page).toContain("useApproveNow(a)");
@@ -263,9 +266,12 @@ describe("by how each stands (direction A)", () => {
     // Steps as rows of a group, the last few and the rest in place.
     expect(page).toContain("taskStepLines(run.data, live)");
     expect(page).toContain('t("mobile.taskManager.allSteps", { count: lines.length })');
-    // "Parar tarefa": a centred red row alone in its group, asked first, its note under it.
+    // "Stop task": a centred red row alone in its group, asked first, its note under it. On Android it is a list item
+    // at the start led by the stop glyph (iOS draws no glyph beside a centred row's words).
     expect(page).toContain("const ask = () => askToStop(t, task, title, name, stop);");
-    expect(page).toContain('<GroupedRow label={t("taskManager.actions.stopTask")} danger centered onPress={stop} />');
+    expect(page).toContain(
+      '<GroupedRow label={t("taskManager.actions.stopTask")} danger centered icon="stop" onPress={stop} />',
+    );
     expect(page).toContain("{stopNote ? <GroupedFooter>{stopNote}</GroupedFooter> : null}");
     // Its computer's line opens from here.
     expect(page).toContain("onPress={() => openQueue(line)}");

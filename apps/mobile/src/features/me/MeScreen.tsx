@@ -10,9 +10,10 @@ import { useHeaderHeight } from "expo-router/react-navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, StyleSheet, View } from "react-native";
-import Animated, { Easing, FadeIn, FadeInUp } from "react-native-reanimated";
+import Animated, { Easing, FadeIn, FadeInUp, useAnimatedRef } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { signOut } from "@/features/account";
+import { useStageScroll } from "@/features/preview/stage";
 import { useOrg } from "@/providers/org";
 import { WorkspaceSky } from "@/sky/Sky";
 import {
@@ -124,9 +125,12 @@ const PERSONAL_WORK: WorkRow[] = [
 /** Opens a screen over this page with the platform's push (back comes here), in either size. */
 const pushScreen = (href: string) => router.push(href as never);
 
+/** A bar's word that opens a screen ("Editar") is Material's edit icon button on Android. */
+const EDIT_ICON = Platform.OS === "android";
+
 /**
- * Você's own pages as their routes draw them (`app/(app)/(main)/me/*`), so each can stand beside the list on a large
- * screen (ADR 0212; `ME_PAGES` names them).
+ * Você's own pages as their routes draw them (`app/(app)/(main,sheet)/me/*`), so each can stand beside the list on a
+ * large screen (ADR 0212; `ME_PAGES` names them).
  */
 const ME_PAGE_VIEWS = {
   "/me/status": () => <StatusScreen />,
@@ -226,6 +230,9 @@ function MePage() {
   const lit = useLitPage();
   // The bar is clear over the sky and becomes its own once the page scrolls under it (as an agent's page).
   const { y, onScroll } = useCoverScroll();
+  // A measuring build's preview takes the page under the bar (`useStageScroll`); nothing in any other build.
+  const list = useAnimatedRef<Animated.ScrollView>();
+  useStageScroll(list);
   // The sky's band: from the screen's top (behind the status bar and the clear bar) to the photo's middle. It reaches
   // `PULL_ROOM` higher, out of sight, so a pull down shows more sky (it clips its foot, where the photo hangs).
   const band = insets.top + 62 + PHOTO_OVERLAP;
@@ -406,7 +413,11 @@ function MePage() {
         plate
         solid={false}
         grouped
-        action={{ label: t("mobile.me.edit"), onPress: () => open("/me/account"), opens: true }}
+        // "Editar" opens your account: the bar's word on iOS, Material's edit icon button on Android (a word there only
+        // saves).
+        {...(EDIT_ICON
+          ? {}
+          : { action: { label: t("mobile.me.edit"), onPress: () => open("/me/account"), opens: true } })}
         // Your settings and the workspace's, found by name: a screen of its own, pushed in either size.
         actions={[
           {
@@ -415,9 +426,20 @@ function MePage() {
             label: t("mobile.settingsSearch.open"),
             onPress: () => pushScreen("/me/search"),
           },
+          ...(EDIT_ICON
+            ? [
+                {
+                  icon: "pen" as const,
+                  sf: "pencil" as const,
+                  label: t("mobile.me.edit"),
+                  onPress: () => open("/me/account"),
+                },
+              ]
+            : []),
         ]}
       />
       <Animated.ScrollView
+        ref={list}
         style={styles.fill}
         onScroll={onScroll}
         scrollEventThrottle={16}
@@ -434,11 +456,13 @@ function MePage() {
           <HorizonTeam ids={myAgents.slice(0, HORIZON).map((a) => a.id)} />
         </View>
         <View style={styles.cover}>
-          {/* The design system's press (it gives a little under the finger, with its haptic), as every tappable face. */}
+          {/* The design system's press (it gives a little under the finger, with its haptic), as every tappable face;
+              on Android a ripple as round as the photo. */}
           <PressScale
             onPress={changePhoto}
             disabled={uploading}
             fill={false}
+            ripple={{ borderless: true, radius: PHOTO / 2 }}
             accessibilityRole="button"
             accessibilityLabel={t("mobile.me.account.changePhoto")}
             accessibilityState={{ disabled: uploading, busy: uploading }}

@@ -4307,17 +4307,23 @@
     "lead": "Cuándo {{name}} pregunta a una persona antes de actuar.",
     "always": {
       "title": "Preguntar siempre",
-      "text": "Pregunta antes de cambiar cualquier cosa, aquí, en su computadora o en una app."
+      "text": "Pregunta antes de cambiar cualquier cosa, aquí, en su computadora o en una app.",
+      "when": "Siempre"
     },
     "risky": {
       "title": "Solo lo arriesgado",
-      "text": "Pregunta antes de borrar, enviar o pagar."
+      "text": "Pregunta antes de borrar, enviar o pagar.",
+      "when": "Solo si es arriesgado"
     },
     "never": {
       "title": "No preguntar nunca",
-      "text": "No pregunta nada, tampoco en merge, deploy, pagos y rutinas."
+      "text": "No pregunta nada, tampoco en merge, deploy, pagos y rutinas.",
+      "when": "Nunca"
     },
     "change": "Cambiar cuándo pregunta",
+    "whenAsks": "Preguntar antes de actuar",
+    "likeWorkspace": "como el workspace",
+    "whenAsksLine": "Preguntar antes de actuar: {{level}}",
     "now": "{{name}} ahora: {{level}}.",
     "nowEveryAgent": "Todos los agentes ahora: {{level}}.",
     "undo": "Deshacer",
@@ -7463,6 +7469,15 @@
     "leftOutBy": "Descartado por {{name}}",
     "leftOutBy_female": "Descartado por {{name}}",
     "leftOut": "Descartado",
+    "reviewLine": {
+      "noReview": "No aplicado: ninguna cuenta de IA de aquí pudo revisarlo. Añade una con una clave de API en Configuración › IA y uso, o haz el cambio por tu cuenta.",
+      "noAnswer": "La revisión no dio respuesta sobre esto.",
+      "leftOut": "La revisión no vio motivo para aplicarlo ahora.",
+      "ruleRefused": "La regla que añadiría fue rechazada por las comprobaciones de contenido.",
+      "noRule": "La lección no se convirtió en una regla que encaje en las instrucciones actuales.",
+      "nobodyMay": "Nadie en el espacio de trabajo puede hacer este cambio.",
+      "notApplied": "No se pudo aplicar tal como se propuso."
+    },
     "undoneBy": "Deshecho por {{name}}",
     "undoneByYou": "Deshecho por ti",
     "undo": "Deshacer",

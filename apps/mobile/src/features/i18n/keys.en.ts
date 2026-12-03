@@ -112,6 +112,15 @@ export const featureKeysEn = {
     search: "Search",
     withCount: "{{label}}, {{count}}",
   },
+  /** The iPhone's bottom toolbar (iOS 26 on): the button whose menu opens the places, each in a sheet. */
+  dock: {
+    goTo: "Go to",
+    /**
+     * The button's name for VoiceOver with what waits on you ("Go to, 3 waiting for you"): `label` is goTo, `waiting`
+     * the count in words (mission.waitingYou). The separator is the language's own, as in tabs.withCount.
+     */
+    goToWaiting: "{{label}}, {{waiting}}",
+  },
   home: {
     greeting: {
       morning: "Good morning, {{name}}",
@@ -1930,8 +1939,6 @@ export const featureKeysEn = {
       forgotten: "Forgotten",
     },
     thinks: "Thinks with",
-    /** The kind line of the request card on the profile: the agent's name is right above it. */
-    asksApproval: "Asks your approval",
     uses: {
       title: "What he can use",
       title_female: "What she can use",

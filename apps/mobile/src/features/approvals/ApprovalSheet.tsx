@@ -30,6 +30,7 @@ import {
   useToast,
 } from "@/ui";
 import { router } from "@/ui/navigation";
+import { ToastAnchorInView } from "@/ui/Toast";
 import { MessageText } from "../chat/MessageText";
 import { withOpacity } from "../chat/turn";
 import { AgentFace } from "../shared/Face";
@@ -68,8 +69,10 @@ import { useWhenAsks } from "./when-asks";
  * 0273): who asks and where (the agent's face, its name, the channel), the action as the screen's title, the service's
  * mark and where it acts, its one warning and the agent's why, whole; then what will change (the text it writes, as the
  * app draws messages, cut at about twelve lines with "See the whole text" pushing it whole; an email as it goes),
- * "Always approve" as a switch for next time where its kind allows it, and "Request details" pushing the values it
- * runs with, where it came from, who may decide, until when it holds and the run's steps. Nothing counts down here.
+ * "Always approve" as a switch for next time where its kind allows it and, for who manages its agent, "Ask before
+ * acting" with that agent's choice now (ADR 0173; the conversation's card has no link for it), and "Request details"
+ * pushing the values it runs with, where it came from, who may decide, until when it holds and the run's steps. Nothing
+ * counts down here.
  * The decision is pinned at the screen's foot: Refuse and Approve (held, for high risk). Refuse asks as the cards do:
  * the system's alert with the optional reason on iOS; where alerts take no text (Android) the reason field shows on the
  * screen in answer to the tap (its keyboard up then), with Cancel and Refuse. The deep link's `refuse` (Android's
@@ -312,11 +315,17 @@ export function ApprovalSheet({
                   }}
                 />
               ) : null}
+              {/* When its agent asks, the label and the value one sentence with the picker's verb ("Ask before acting:
+                  Only when risky"), "like the workspace" after the value while it follows the workspace's choice. It
+                  changes in its row through the picker (the value's up-down mark), never on a screen. The
+                  conversation's card no longer offers it. */}
               {when.shown ? (
                 <GroupedRow
-                  label={t("approvalsLevel.change")}
+                  label={t("approvalsLevel.whenAsks")}
                   labelLines={2}
-                  chevron
+                  value={when.value}
+                  valueNote={when.note}
+                  menu
                   disabled={decide.isPending || when.pending}
                   onPress={when.open}
                 />
@@ -341,9 +350,18 @@ export function ApprovalSheet({
   const dock = decision ? (
     <View
       onLayout={(e) => setDockHeight(Math.ceil(e.nativeEvent.layout.height) + 24)}
-      style={[styles.dock, { paddingBottom: insets.bottom + 12, backgroundColor: c.grouped, borderColor: c.line }]}
+      style={[
+        styles.dock,
+        { paddingBottom: insets.bottom + 12 },
+        // Android: Material 3's docked bar, in the bars' tone with no line over it.
+        Platform.OS === "android"
+          ? { backgroundColor: c.chrome, borderTopWidth: 0 }
+          : { backgroundColor: c.grouped, borderColor: c.line },
+      ]}
     >
       {decision}
+      {/* Android: the snackbar keeps over the decision (its own height) while the request is in view. */}
+      {Platform.OS === "android" ? <ToastAnchorInView height={dockHeight - 24} /> : null}
     </View>
   ) : null;
   return (

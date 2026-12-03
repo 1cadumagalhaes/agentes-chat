@@ -63,7 +63,9 @@ describe("headers: the native bar's, never one drawn in the content", () => {
     expect(sheet).toContain("<PushedHeader title={title} solid={false} grouped />");
     // The first page: the night edge to edge behind the clear bar, stretching on a pull; its question in the page, which
     // the bar takes as its title once it has gone under it.
-    expect(sheet).toContain("<ConnectScene y={y} height={insets.top + BAR_HEIGHT + SCENE_HEIGHT} />");
+    expect(sheet).toContain("<ConnectScene y={y} height={barBottom + SCENE_HEIGHT} />");
+    // Under the bar the navigator reports on Android (its 64-point bar), iOS's 44 under the clock there.
+    expect(sheet).toContain("const barBottom = ANDROID ? headerHeight : insets.top + BAR_HEIGHT;");
     expect(sheet).toContain('<PushedHeader title={titled ? title : ""} plate solid={false} />');
     expect(sheet).toContain('<Text variant="display2" accessibilityRole="header">');
     expect(source("ai/ConnectScene.tsx")).toContain("<CoverParallax y={y} style={StyleSheet.absoluteFill}>");
@@ -97,7 +99,7 @@ describe("headers: the native bar's, never one drawn in the content", () => {
 
 describe("pickers are the screen, never a list opening in place", () => {
   test("Usar em todos os agentes is Usar em outros agentes on the key, every agent that can take it picked", () => {
-    const route = readFileSync(join(import.meta.dir, "../../app/(app)/(main)/key-for-all/[id].tsx"), "utf8");
+    const route = readFileSync(join(import.meta.dir, "../../app/(app)/(main,sheet)/key-for-all/[id].tsx"), "utf8");
     expect(route).toContain('<AgentSetupScreen account={{ id: id ?? "", machineId: machineId ?? "", model }} />');
     const screen = source("ai/AgentSetupScreen.tsx");
     expect(screen).toContain("const chosenSet = agentsPicked ?? new Set(account || agentIds ? can : []);");

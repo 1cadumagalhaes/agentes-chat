@@ -25,7 +25,7 @@ import { parseAmount } from "@agenteschat/client/lib/text";
 import { PLAN_ALMOST, PLAN_TONE, planLevel, planLine } from "@agenteschat/ui/plan-state";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Keyboard, Pressable, RefreshControl, StyleSheet, TextInput, View } from "react-native";
+import { Keyboard, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { LayoutAnimationConfig } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -37,14 +37,16 @@ import {
   MEDIA_ROW,
   MediaRow,
   ProviderLogo,
+  RefreshControl,
   Segmented,
   SkeletonList,
   Text,
   useTheme,
   useToast,
 } from "@/ui";
-import { KeyboardBar, TOOLBAR_HEIGHT } from "@/ui/auth/AuthScaffold";
-import { router } from "@/ui/navigation";
+import { DRAG_DISMISS, KeyboardBar, TOOLBAR_HEIGHT } from "@/ui/auth/AuthScaffold";
+import { NavBarScrim, router, useScrolledBar } from "@/ui/navigation";
+import { usePane } from "@/ui/pane";
 import { LOGO_SIZES } from "@/ui/provider-marks";
 import { PlanHoldNote, usePlanHold } from "../ai/parts";
 import { AgentFace } from "../shared/Face";
@@ -101,6 +103,8 @@ export function UsageScreen({ initialView = "summary" }: { initialView?: "summar
     ]);
   });
   const data = usage.data ? { ...usage.data, accounts: groupUsageAccounts(usage.data.accounts, mine.data) } : undefined;
+  // Android's bar takes the bars' tone once the page scrolls under it; in a pane (ADR 0212) the bar is the pane's.
+  const onScroll = useScrolledBar(usePane() === null);
   return (
     <View style={[styles.screen, { backgroundColor: c.grouped }]}>
       <PushedHeader title={t("settings.section.usage")} solid={false} grouped />
@@ -109,10 +113,12 @@ export function UsageScreen({ initialView = "summary" }: { initialView?: "summar
       <KeyboardAwareScrollView
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
-        // A drag down the page takes the number pad with it, as every page with a field.
-        keyboardDismissMode="interactive"
+        // A drag down the page takes the number pad with it, as every page with a field (as the drag starts on
+        // Android, which has no "interactive").
+        keyboardDismissMode={DRAG_DISMISS}
         bottomOffset={TOOLBAR_HEIGHT + 24}
         extraKeyboardSpace={TOOLBAR_HEIGHT}
+        {...(onScroll ? { onScroll } : {})}
         refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />}
         contentContainerStyle={[styles.in, { paddingBottom: insets.bottom + 24 }]}
       >
@@ -218,7 +224,8 @@ export function UsageScreen({ initialView = "summary" }: { initialView?: "summar
           {view === "summary" && allowed && usesApi ? <DefaultBudgetCard /> : null}
         </LayoutAnimationConfig>
       </KeyboardAwareScrollView>
-      {/* The budget's number pad has no return key: Done over it closes it. */}
+      <NavBarScrim color={c.grouped} />
+      {/* iOS's number pad has no return key: Done over it closes it. Android's has its own done key. */}
       <KeyboardBar arrows={false} />
     </View>
   );

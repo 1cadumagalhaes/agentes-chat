@@ -2689,6 +2689,13 @@
       "when": 1796259300000,
       "tag": "0388_code_session_plan",
       "breakpoints": true
+    },
+    {
+      "idx": 386,
+      "version": "7",
+      "when": 1796269300000,
+      "tag": "0389_proposal_review_locale",
+      "breakpoints": true
     }
   ]
 }

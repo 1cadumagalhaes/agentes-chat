@@ -122,3 +122,120 @@ place it is one tap away from anywhere in the app, and Threads moves to You › 
 - **Its badge.** The tab bar no longer counts threads and missions with something new; their row in You › Work shows
   that count instead. Conversas' badge (channels and DMs) and Caixa's (what waits on you) stay.
 - **You › Work** loses its Drive row: the Drive is a tab.
+
+## Addendum (2026-12-01): the iPhone's tabs are the system's bottom toolbar
+
+On an iPhone where the system has Liquid Glass (iOS 26 on) at compact width, the tab bar is hidden and each tab root
+has the system's own bottom toolbar instead: a round button for the section in view and the system's search field
+beside it. Everywhere else the system's tab bar stays as it was: Material's navigation bar on Android, UIKit's tab bar
+before iOS 26, and the system's tab bar on a wide window (an iPad, an unfolded iPhone Duo).
+
+- **What draws it.** expo-router's `Stack.Toolbar placement="bottom"` on each root page (`features/dock/SectionBar`):
+  a `Stack.Toolbar.Menu` and a `Stack.Toolbar.SearchBarSlot` holding the root's `Stack.SearchBar`. UIKit draws the
+  glass, the menu, the field and the keyboard's handling; the app draws nothing of the bar. The system tab bar
+  (`NativeTabs hidden`) keeps holding the five stacks, so each tab keeps its screen and place as before.
+- **The button.** The section in view's symbol (the system's, our agent for Agentes). Its menu lists Conversas,
+  Drive, Agentes and Caixa, the one in view checked and the counts under their names (unread conversations, what
+  waits on you: a bottom toolbar takes no badge), then Conectores, which opens as a sheet with its own stack.
+- **The search.** The field searches in place, in the root's own list (the one the top bar follows): while it is on,
+  `SearchBody` (the search tab's body, `search/model.ts`) crossfades in over the root's content with the recent
+  searches, the filters in words and the results (`ui/SearchSwap`: on the UI thread, rising a few points; only a fade
+  with Reduce Motion). The top bar stays (UISearchController would hide it) and is the search's own: its title, folded,
+  and one close at its leading side, which ends the search as the X beside the field does. The search ends only when
+  the person ends it (the X, that close, a place opened from the menu), the field and the content together: the app's
+  ends deactivate the system's search, and the app follows the system's close. A drag puts the keyboard away and the
+  search stays, with words or none, as the system's own searches do. UIKit reports the field's editing ending alike
+  for a drag and a close, so the app follows the search controller instead, by `onClose`, which react-native-screens
+  sent only on Android: on iOS a patch of ours sends it when the controller is dismissed on its own, and when the
+  field's editing has ended with the controller no longer active (a drag leaves it active). The root's content stays
+  mounted and goes back to where it was scrolled when the search ends. The list keeps its refresh control meanwhile, a
+  pull asking for the search's results as on the search tab's page: on iOS React Native's scroll view holds the control
+  as a child before the content, so one that came and went with the search would remount the root's content. The
+  search tab stays for the other layouts and for links to it.
+- **The work line.** A capsule of the system's glass over the toolbar (`AlongOverToolbar`); the lists keep its room.
+- **The fade under it.** iOS 26 fades and blurs the content under a bar on the scroll view set or found for that bar's
+  edge. Under this toolbar it drew none: a tab root's rows passed sharp between the glass items while the navigation
+  bar's edge showed over the same list (the screen's first view), and naming the list as the bottom edge's scroll view
+  through react-native-screens left them sharp in the Simulator too (that patch was dropped). A root that carries the
+  toolbar lays a light fade of the screen's own color over the list's foot instead (`ui/ToolbarFade`, under the work
+  line's capsule, never in the way of a touch); the screens without the toolbar and a wide window's tab bar stay as
+  they were.
+- **Replaced.** The bar drawn by the app (a glass button that opened into a strip of the sections, with its own
+  gesture and spring) is gone: its strip was laid out by the app and broke on the phone.
+
+## Addendum (2026-12-02): the toolbar's places open in sheets over Chats
+
+On the same iPhone (Liquid Glass, compact width) the toolbar's button no longer stands for the section in view: every
+place it lists opens in a sheet over Chats. This replaces the 2026-12-01 addendum's button (the section in view's
+symbol, a menu of Chats, Drive, Agents and Inbox with the one in view checked) and Connectors' sheet of its own; the
+search, the work line and the fade under the toolbar stay as that addendum says. Where the tab bar shows (Android,
+iOS before 26, a wide window) the sections are still tabs, and with no sheet up the router leaves every link where
+expo-router puts it.
+
+- **The places button.** One symbol, the system's four squares (`square.grid.2x2`): the places, not one of them. At the
+  bar's size beside the field a list or an ellipsis read as a list's options. Its menu lists Drive, Agents and Inbox
+  under the tabs' own names and symbols, then Connectors in a group of its own; nothing is checked, and Chats is not
+  in it, being the base under every sheet. What waits on you is said under Inbox's name and with the button: expo-router
+  58 builds a bottom toolbar's menu item with no badge (`Stack.Toolbar.Badge` does nothing there), so the count is in
+  the button's accessibility label, in words, after its name and the language's own separator
+  (`mobile.dock.goToWaiting`: "Go to, 3 waiting for you"; a bare "Go to, 3" would not say what it counts).
+- **Sections in sheets.** Each place opens in a full-height sheet over Chats (TrueSheet, as the app's other route
+  sheets), holding a stack of its own: the section's first screen (`section/[name]`: the tab root's screen without
+  the toolbar, under its tab root's bar), the sheet's close (the system's xmark) at its leading side, and everything
+  opened from it pushed inside the sheet with the system's back and edge swipe; a flick down closes it, and the sheet's
+  color follows the screen in front. A section can be pushed inside another's sheet (View in Drive from a file in the
+  Agents sheet): it goes back and comes in as any pushed screen does.
+- **A drag down from the list closes it.** As in the system's sheets, a drag down from the top of the list in front
+  moves the sheet and closes it, as its grabber and its bar do: UIKit's sheet takes that drag from the scroll view it
+  starts in, unless the scroll view has a refresh control, which iOS hands the pull first (React Native sets it as the
+  scroll view's `refreshControl`). With one, the list reloaded and the sheet moved only from its bar. So no list in a
+  section sheet has a pull to refresh: every list takes the app's control (`RefreshControl` in `ui`, never React Native's
+  own), which draws none inside a section sheet (`InSectionSheet`, set by the sheet's stack for every screen in it,
+  pushed ones included) and is the system's everywhere else. The lists there are read as the sheet opens (each past its
+  `staleTime` as it mounts) and follow the workspace's live events. TrueSheet is pointed at no scroll view
+  (`scrollableRef`): it follows one per sheet, never the screen in front of a stack, and on iOS it would add its own
+  keyboard inset to that one, hide iOS 26's scroll edge effects under the bar (its default) and report its drags; the
+  drag at the top is UIKit's either way.
+- **One set of screens, two copies.** The app's screens are an expo-router array group, `app/(app)/(main,sheet)`:
+  `(main)`, the screens under the sheets, and `(sheet)`, the same files inside a section sheet. Each group has an anchor
+  of its own, the first screen of its stack (`unstable_settings`: `anchor: "(tabs)"`, and for the `(sheet)` group
+  `sheet: { anchor: "section/[name]" }`), and the shared layout tells the copies apart by the segment expo-router hands
+  it. TrueSheet's navigator anchors on `(main)`. On Android, whose native stack cannot be drawn inside a sheet, the
+  `(sheet)` copy lands on the same place under the sheets.
+- **Where a link goes.** The app's router (`ui/navigation`, the one every screen uses) places each link it follows
+  (`placeOf`, `features/dock`):
+  - conversations and tab roots leave the sheet. A conversation opens on the screens under it in one action, named
+    with the `(main)` group, the sheet closing as it opens; so does a link to the conversation in front there (the
+    same channel and thread), which goes back to it with the link's params (a message to open at). A tab's root (Chats,
+    Search, a section's tab where the tab bar shows), and a conversation over another one in front there (a thread and
+    its channel are two), close the sheet first and are followed from the screens under it once it is gone, the
+    conversation pushed: in one action expo-router reaches that stack with a navigation without pop, which put the tabs
+    there again over a pushed screen, and gave the conversation in front (its route has no id of its own) the new one's
+    params in its place. The screens under the sheets tell the router each new state of their stack, the conversation
+    in front with its channel and thread (`noteBaseStack`). A browser request's bare link (`handoff/[id]`) is no
+    conversation: it opens where it is followed, and its own way on is placed from there;
+  - section roots open their sheet: docked, a link to `/drive`, `/agents` or `/activity` opens that section's sheet
+    over the screen in front, or inside the sheet up;
+  - everything else stays in the sheet: a link without a group lands in the copy it is followed from, expo-router
+    ranking the routes whose groups match the screen in front first (its group similarity);
+  - a URL from outside (a universal link, the app's scheme, the agents' island) is placed by the same rule
+    (`+native-intent`), but always in one action: only the app's router closes the sheet first and then follows the
+    link. expo-router follows the URL itself, as a link from outside: it goes back down to a screen already open on
+    its way (a tab's root opens under the sheet at once), and a conversation still takes the place of a conversation
+    in front under the sheet, as it does with no sheet up.
+- **Hidden tab roots.** Docked, the system's hidden tab bar still holds the five stacks, but the sections' tabs never
+  show. A section's root that comes into focus all the same (a link opened before the app knew, a notification, a
+  navigation that went around the app's router) lands on Chats and opens its sheet over it with the root's params,
+  such as a file to outline (`useDockedRoot`). The sheets draw those screens, so the hidden Drive, Agents and Inbox
+  roots are not drawn after the launch there (`useTabRootShown`): only a focus draws one. Drawn ahead, those roots
+  also read their lists. Their drawing stays out, but what the Drive and Inbox sheets open on is still read once the
+  app is in view, by a leaf of the tabs' layout that draws nothing (`SectionListsAhead`: the Drive's top level and its
+  folders, and the Inbox's list, through the screens' own hooks and query keys), so neither sheet waits for the
+  network the first time it opens. The Agents sheet's list comes with the first screen's read.
+- **Connectors** is on the same mechanism: a fourth section sheet (`section/connectors`, its gallery on the grouped
+  gray), its links plain, landing in the sheet's copy from inside it and over the app's screens from anywhere else. Its
+  own sheet route (`connectors-sheet`) and the indirection that sent links to it are gone.
+- **Known cost.** The array group doubles the route configs, and expo-router 58 normalizes and sorts them all again
+  for every link it resolves (the sort ranks them by the screen in front), so each navigation does that work over twice
+  as many routes. Not yet measured on a device; the Simulator's measuring walk (`-perfTour`) opens and closes the
+  Drive, Agents and Inbox sheets (`sheet.*`) where it used to switch tabs. It never opens Connectors' sheet.

@@ -174,6 +174,7 @@ function useOrbitClock(moving: boolean): SharedValue<number> {
 function Layer({
   half,
   size,
+  scale,
   clock,
   phases,
   still,
@@ -181,20 +182,23 @@ function Layer({
   dark,
 }: {
   half: "back" | "front";
+  /** The face's side: the layer is centred on it. */
   size: number;
+  /** The side the rings are drawn for (`OrbitFace`'s `rings`). */
+  scale: number;
   clock: SharedValue<number>;
   phases: readonly Phase[];
   still: boolean;
   colors: Colors;
   dark: boolean;
 }) {
-  const box = size * ORBIT_SPAN;
+  const box = scale * ORBIT_SPAN;
   const c = box / 2;
   const back = half === "back";
   const rings = useMemo((): LayerRing[] => {
-    const width = size > 36 ? 2.6 : 2.2;
+    const width = scale > 36 ? 2.6 : 2.2;
     return ORBIT_RINGS.map((ring, i) => {
-      const rx = (ring.r * size) / 2;
+      const rx = (ring.r * scale) / 2;
       const ry = rx * ring.flat;
       const ringColor = colors.rings[i] ?? colors.head;
       return {
@@ -206,7 +210,7 @@ function Layer({
         oval: back
           ? {
               rect: Skia.XYWHRect(-rx, -ry, rx * 2, ry * 2),
-              paint: paintOf(ringColor, dark ? 0.55 : 0.45, { width: size > 36 ? 1.5 : 1.25, cap: StrokeCap.Butt }),
+              paint: paintOf(ringColor, dark ? 0.55 : 0.45, { width: scale > 36 ? 1.5 : 1.25, cap: StrokeCap.Butt }),
             }
           : null,
         pieces: Array.from({ length: ORBIT_LIGHT.steps }, (_, step) =>
@@ -216,10 +220,10 @@ function Layer({
           }),
         ),
         head: paintOf(colors.head, back ? 0.7 : 1),
-        dot: (ORBIT_LIGHT.dot * size) / 100,
+        dot: (ORBIT_LIGHT.dot * scale) / 100,
       };
     });
-  }, [size, phases, colors, dark, back]);
+  }, [scale, phases, colors, dark, back]);
   const bounds = useMemo(() => Skia.XYWHRect(0, 0, box, box), [box]);
   // Nothing at all, for a step whose recording failed: nothing on the UI thread may throw.
   const [blank] = useState<SkPicture>(() => createPicture(() => undefined, { width: 1, height: 1 }));
@@ -247,9 +251,24 @@ function Layer({
  * stay behind the face; on each a light runs round, a fading arc with a small dot at its head, over the face on the
  * near half and behind it on the far one. Drawn by Skia on the UI thread from a clock that runs only while it moves:
  * still with Reduce Motion and on a screen or a part of one that isn't showing (`LivePause`), held while a list moves.
- * Each face starts at its own point of the turn. The rings take no room: they reach past the face.
+ * Each face starts at its own point of the turn. The rings take no room: they reach past the face. `rings`: the side
+ * they are drawn for, the face's own unless they must stay inside something round that clips them (`ringsWithin`).
+ * `on` false: the face stands in the same frame with no rings drawn and no clock running, so a face whose rings come
+ * and go (the conversation's pill) keeps its parent and is never made anew; the rings carry on where they were.
  */
-export function OrbitFace({ color, size, children }: { color: string; size: number; children: ReactNode }) {
+export function OrbitFace({
+  color,
+  size,
+  rings = size,
+  on = true,
+  children,
+}: {
+  color: string;
+  size: number;
+  rings?: number | undefined;
+  on?: boolean | undefined;
+  children: ReactNode;
+}) {
   const reduced = useReducedMotion();
   const paused = useLivePaused();
   const dark = useTheme().scheme === "dark";
@@ -257,19 +276,55 @@ export function OrbitFace({ color, size, children }: { color: string; size: numb
   const [phases] = useState(() =>
     ORBIT_RINGS.map((ring) => ({ light: Math.random() * ring.turn, roll: Math.random() * Math.abs(ring.spin) })),
   );
-  const clock = useOrbitClock(!reduced && !paused);
+  const clock = useOrbitClock(on && !reduced && !paused);
+  // Each layer keeps its place among the children whether it is drawn or not, so the face's never changes.
   return (
     <View
       style={{ width: size, height: size }}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden={on}
+      importantForAccessibility={on ? "no-hide-descendants" : "auto"}
     >
-      <Layer half="back" size={size} clock={clock} phases={phases} still={reduced} colors={colors} dark={dark} />
+      {on ? (
+        <Layer
+          half="back"
+          size={size}
+          scale={rings}
+          clock={clock}
+          phases={phases}
+          still={reduced}
+          colors={colors}
+          dark={dark}
+        />
+      ) : null}
       {children}
-      <Layer half="front" size={size} clock={clock} phases={phases} still={reduced} colors={colors} dark={dark} />
+      {on ? (
+        <Layer
+          half="front"
+          size={size}
+          scale={rings}
+          clock={clock}
+          phases={phases}
+          still={reduced}
+          colors={colors}
+          dark={dark}
+        />
+      ) : null}
     </View>
   );
 }
+
+/**
+ * How far the rings reach from the face's centre, in the sides they are drawn for: the wider ring's half axis and the
+ * dot at its light's head. Each ring turns all the way round the face, so that far in every direction.
+ */
+const ORBIT_REACH = Math.max(...ORBIT_RINGS.map((ring) => ring.r)) / 2 + ORBIT_LIGHT.dot / 100;
+
+/**
+ * The largest side to draw the rings for (`OrbitFace`'s `rings`) that keeps them, the dot included, within `radius` of
+ * the face's centre: a face inside something round that clips (the conversation's pill, its circle when closed) wears
+ * them a little smaller rather than cut at the curve.
+ */
+export const ringsWithin = (radius: number) => Math.floor(radius / ORBIT_REACH);
 
 const styles = StyleSheet.create({
   layer: { position: "absolute" },

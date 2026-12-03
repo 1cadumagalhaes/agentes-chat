@@ -20,6 +20,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   Text as RNText,
   type StyleProp,
@@ -44,6 +45,8 @@ import { useLivePaused } from "@/agent/live";
 import { loopStyle } from "@/agent/loop";
 import { OrbitFace } from "@/agent/OrbitFace";
 import { CHROME_MAX_SCALE, haptics, Icon, PixelStop, Text, TOUCH, useReducedMotion, useTheme } from "@/ui";
+import { os } from "@/ui/Text";
+import { weightOn, weights } from "@/ui/type-scale";
 import { AgentFace, AgentWho, Face } from "../shared/Face";
 import { useNow } from "../shared/hooks";
 import { agentLook } from "../shared/logic";
@@ -729,8 +732,11 @@ function TypingDots({ color }: { color: string }) {
 
 const styles = StyleSheet.create({
   // As wide as the box under it, its edges on the box's, whatever it says: a turning phrase or a face coming and going
-  // never moves its edge. Bare, as the return that rests in it (`Returns` `line`).
-  dock: { paddingBottom: 6 },
+  // never moves its edge. Bare, as the return that rests in it (`Returns` `line`). On Android a finger's 48-point row
+  // with the 28-point line in its middle, as the waiting bars' (`asks.tsx` `BarRow`) and the return's (`Returns`
+  // `dock`): "View" and "Stop" keep their touch room around the line (a touch outside the dock's box never reaches
+  // them), and the line, the return and the bars keep one height as they replace each other.
+  dock: Platform.OS === "android" ? { paddingVertical: (TOUCH - 28) / 2 } : { paddingBottom: 6 },
   pill: {
     flexDirection: "row",
     alignItems: "center",
@@ -788,7 +794,9 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 999,
   },
-  ink: { fontWeight: "600" },
+  // Names in ink: semibold on iOS, Material's medium on Android (it has no semibold). Said here, not left to the kit's
+  // text: a name in the line is raw text inside a caption, which the kit's own weight never reaches.
+  ink: { fontWeight: weightOn(os, weights.semibold) },
   took: { fontVariant: ["tabular-nums"] },
   // The calls' pixels keep their size: the words before them give way.
   steps: { flexDirection: "row", alignItems: "center", gap: 2, flexShrink: 0 },

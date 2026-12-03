@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ORBIT_LIGHT, ORBIT_RINGS } from "@agenteschat/ui/agent/orbit";
 import { keepSameRows, sameItems } from "../../src/features/chat/logic";
+import { weightOn, weights } from "../../src/ui/type-scale";
 import { chatScreenSource } from "./chat-screen-source";
 
 const src = (file: string) => readFileSync(join(import.meta.dir, "../../src", file), "utf8");
@@ -288,9 +289,10 @@ describe("the working line", () => {
     expect(lines).not.toContain("+{trail.earlier}");
     const orbit = src("agent/OrbitFace.tsx");
     // The web's rings, light and colours, drawn on the UI thread from a clock that runs only while it moves: still
-    // with Reduce Motion and on a screen that isn't showing.
+    // with Reduce Motion and on a screen that isn't showing, and stopped while a face keeps the rings' frame with none
+    // drawn (`on`).
     expect(orbit).toContain('} from "@agenteschat/ui/agent/orbit";');
-    expect(orbit).toContain("const clock = useOrbitClock(!reduced && !paused);");
+    expect(orbit).toContain("const clock = useOrbitClock(on && !reduced && !paused);");
     expect(orbit).not.toMatch(/requestAnimationFrame|setInterval/);
     // Paced: a step 30 times a second, not at the display's rate, and held on the UI thread while a list moves (or a
     // screen slides in, or the app is away), carrying on from where it was.
@@ -330,15 +332,44 @@ describe("the working line", () => {
     );
     expect(lines).toContain("const SEE_LINE = 16;");
   });
+
+  test("on Android the line and the return resting in its place are one 48-point row: the dock never jumps", () => {
+    // The 28-point line in the middle of a finger's row on Android; iOS keeps 6 under it. Both the same, so the dock
+    // above the composer keeps its height as one replaces the other.
+    const row = 'dock: Platform.OS === "android" ? { paddingVertical: (TOUCH - 28) / 2 } : { paddingBottom: 6 },';
+    expect(lines).toContain(row);
+    const returns = src("features/chat/Returns.tsx");
+    expect(returns).toContain(row);
+    for (const file of [lines, returns]) expect(file).toContain("<View style={[styles.dock, style]}>");
+  });
+
+  test("its names in ink are semibold on iOS and Material's medium on Android, inside a caption's raw text too", () => {
+    // A name in the line is raw text inside the kit's caption, which the kit's own weight never reaches: the style
+    // says the platform's weight itself.
+    expect(lines).toContain("<RNText key={i} style={[styles.ink, { color: c.ink }]}>");
+    expect(lines).toContain("ink: { fontWeight: weightOn(os, weights.semibold) },");
+    expect(lines).not.toContain('ink: { fontWeight: "600" }');
+    expect([weightOn("ios", weights.semibold), weightOn("android", weights.semibold)]).toEqual(["600", "500"]);
+  });
 });
 
 describe("small targets", () => {
-  test("the reply bar's × and the quote's line reach 44 points", () => {
+  test("the reply bar's × and the quote's line reach a finger's target", () => {
     const quote = src("features/chat/QuoteLine.tsx");
-    expect(quote).toContain("hitSlop={(TOUCH - X) / 2}");
+    // iOS: the × reaches it with slop.
+    expect(quote).toContain("hitSlop={ANDROID ? undefined : (TOUCH - X) / 2}");
     expect(quote).toContain("hitSlop={{ top: (TOUCH - LINE) / 2, bottom: (TOUCH - LINE) / 2 }}");
     expect(quote).toContain("const LINE = 20;");
     expect(quote).toContain("const X = 16;");
+    // Android: slop past the bar never reached the ×, so the bar is a finger's target tall and the × a square of it at
+    // the bar's end, pressed with Material's round ripple instead of a fade.
+    expect(quote).toContain("<View style={[styles.bar, ANDROID && styles.barTall, linePlate(c, glass)]}>");
+    expect(quote).toContain("barTall: { minHeight: TOUCH },");
+    expect(quote).toContain(
+      'xBox: { width: TOUCH, height: TOUCH, marginRight: -BAR_X, alignItems: "center", justifyContent: "center" },',
+    );
+    expect(quote).toContain("android_ripple={rippleOf(c.ripple, { borderless: true, radius: 20 })}");
+    expect(quote).toContain("style={({ pressed }) => (ANDROID ? styles.xBox : pressed && styles.pressed)}");
   });
 });
 

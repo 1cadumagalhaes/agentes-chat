@@ -104,6 +104,7 @@ const Results = memo(function Results({ q }: { q: string }) {
       settings.map((f) => ({
         key: `s:${f.entry.id}`,
         leading: <Tile icon={f.entry.icon} size={RESULT_LEAD} />,
+        avatar: true,
         label: f.name,
         marks: terms,
         oneLine: true,
@@ -117,6 +118,7 @@ const Results = memo(function Results({ q }: { q: string }) {
       ...local.agents.map((a) => ({
         key: `a:${a.id}`,
         leading: <AgentFace agentId={a.id} size={RESULT_LEAD} live={false} />,
+        avatar: true,
         label: a.name,
         marks: terms,
         oneLine: true,
@@ -127,6 +129,7 @@ const Results = memo(function Results({ q }: { q: string }) {
       ...local.dms.map((d) => ({
         key: `d:${d.channelId}`,
         leading: <Face who={{ type: d.with.type, id: d.with.id }} size={RESULT_LEAD} live={false} />,
+        avatar: true,
         label: d.with.name,
         marks: terms,
         oneLine: true,
@@ -141,6 +144,7 @@ const Results = memo(function Results({ q }: { q: string }) {
       ...local.channels.map((ch) => ({
         key: `c:${ch.id}`,
         leading: <ChannelTile channelId={ch.id} size={RESULT_LEAD} />,
+        avatar: true,
         label: `#${ch.name}`,
         marks: terms,
         oneLine: true,
@@ -163,6 +167,7 @@ const Results = memo(function Results({ q }: { q: string }) {
           ) : (
             <Tile icon="reply" size={RESULT_LEAD} />
           ),
+          avatar: true,
           label: previewOf(h.snippet || h.title),
           marks: terms,
           hint: [
@@ -190,6 +195,7 @@ const Results = memo(function Results({ q }: { q: string }) {
           ) : (
             <Tile icon="chat" size={RESULT_LEAD} />
           ),
+          avatar: true,
           label: previewOf(hitText(t, h) || h.title),
           marks: terms,
           hint: [
@@ -213,6 +219,7 @@ const Results = memo(function Results({ q }: { q: string }) {
         return {
           key: h.sourceId,
           leading: <Tile icon="doc" size={RESULT_LEAD} />,
+          avatar: true,
           label: h.title || t("mobile.chat.file"),
           marks: terms,
           hint: [where ? t("mobile.chats.waitIn", { where: `#${where}` }) : null, when.short(h.createdAt)]

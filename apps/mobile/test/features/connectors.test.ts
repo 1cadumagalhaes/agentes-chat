@@ -751,9 +751,9 @@ describe("a service's own page", () => {
   test("a catalog row pushes the page; the page connects straight, or says who does, and leads to the connection", () => {
     const gallery = readFileSync(join(import.meta.dir, "../../src/features/connectors/ConnectorsScreen.tsx"), "utf8");
     expect(gallery).toContain("const open = (def: ConnectorDef) => openService(def.id, personal);");
-    expect(gallery).toContain(
-      'router.push({ pathname: "/connectors/service/[id]", params: { id, ...(personal ? { personal: "1" } : {}) } });',
-    );
+    // Under the base in use: pushed over the app's screens, or inside the sheet the bar opens.
+    expect(gallery).toContain("router.push(connectorsHref(`/service/");
+    expect(gallery).toContain('{ personal: personal ? "1" : undefined }) as never);');
     const page = readFileSync(join(import.meta.dir, "../../src/features/connectors/ServicePage.tsx"), "utf8");
     expect(page).toContain("sheet.open(<ConnectSheet def={def} personal={personal} fromPage />)");
     // The sheet skips what the page already said: a new one starts on connecting.
@@ -765,7 +765,7 @@ describe("a service's own page", () => {
     expect(page).toContain('template="pattern"');
     // Nothing of ours in its bar: the system's back over a clear bar.
     expect(page).toContain('<PushedHeader title="" plate solid={false} grouped />');
-    const layout = readFileSync(join(import.meta.dir, "../../app/(app)/(main)/_layout.tsx"), "utf8");
+    const layout = readFileSync(join(import.meta.dir, "../../app/(app)/(main,sheet)/_layout.tsx"), "utf8");
     expect(layout).toContain('"connectors/service/[id]": cover,');
   });
 });

@@ -1,7 +1,8 @@
 import { busyWidgets } from "@agenteschat/client";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { RefreshControl, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { RefreshControl } from "@/ui";
 import { router } from "@/ui/navigation";
 import { FirstUse } from "../shared/FirstUse";
 import { usePullRefresh } from "../shared/hooks";

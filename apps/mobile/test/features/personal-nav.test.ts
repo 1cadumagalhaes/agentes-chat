@@ -10,12 +10,13 @@ const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
 describe("the tabs of a personal workspace", () => {
   test("the same five as a team's: no tab is hidden by the mode, and Threads is pushed from You › Work in both", () => {
-    const tabs = read("app/(app)/(main)/(tabs)/_layout.tsx");
+    const tabs = read("app/(app)/(main,sheet)/(tabs)/_layout.tsx");
     expect(tabs).not.toContain("teamOnly");
-    expect(tabs).not.toContain("hidden=");
+    // The bar may hide (the iPhone's toolbar takes its place), never a tab of it.
+    expect(read("src/features/tabs/SystemTabBar.tsx")).not.toMatch(/Trigger[^>]*\bhidden/);
     expect(tabs).not.toContain("isPersonal");
     // The list, pushed over the tabs in every workspace, at /conversations/threads.
-    const route = read("app/(app)/(main)/conversations/[kind].tsx");
+    const route = read("app/(app)/(main,sheet)/conversations/[kind].tsx");
     expect(route).toContain('if (kind === "threads") return <ThreadsScreen />;');
     expect(route).not.toContain("isPersonal");
     expect(read("src/features/chats/ThreadsScreen.tsx")).toContain("<PushedLargeTitle");

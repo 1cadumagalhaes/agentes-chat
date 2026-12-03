@@ -35,7 +35,7 @@ import {
 } from "@agenteschat/client/lib/team-week";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View } from "react-native";
+import { type LayoutChangeEvent, Platform, Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, LayoutAnimationConfig } from "react-native-reanimated";
 import { useOrg } from "@/providers/org";
 import {
@@ -45,13 +45,19 @@ import {
   type IconName,
   LineIcon,
   PressScale,
+  ROW_MARK,
   RowAction,
   Text,
   TOUCH,
+  textLineOf,
   useReducedMotion,
 } from "@/ui";
+import { listRowBand, pastTwoLines } from "@/ui/list-row";
 import { router } from "@/ui/navigation";
-import { ApplyProposal, UndoProposal } from "../agents/InstructionProposalCard";
+import { os } from "@/ui/Text";
+import { useFontScale } from "@/ui/text-scale";
+import { leadBox } from "@/ui/type-scale";
+import { ApplyProposal, ReviewWhy, UndoProposal } from "../agents/InstructionProposalCard";
 import { proposalOutcome } from "../agents/logic";
 import { useCardTop, useMessageCardFrame } from "../chat/look";
 import { chatHref } from "../links/logic";
@@ -61,8 +67,11 @@ import { useColors, useDirectory, useMeId } from "../shared/hooks";
 import { openRightHandSettings } from "./SettingsScreen";
 
 const NANO = 1_000_000_000;
+const ANDROID = Platform.OS === "android";
 /** An agent's face beside its rows. */
 const FACE = 32;
+/** A place's kind icon, where a face would be (a row about no agent). */
+const KIND_ICON = 18;
 /** The face and its gap: where a group's words start, so each of its marks starts there too. */
 const INDENT = FACE + 10;
 /** A suggestion's round mark. */
@@ -353,9 +362,14 @@ const kindIcon = (row: TeamWeekRow): IconName =>
 
 /**
  * A row that opens where it is (approvals, what waits on the reader, an agent that stopped): one tap on the whole
- * row, a chevron at its end and no button. Once done, the check and what was done in its line's place.
+ * row, a chevron at its end and no button. Once done, the check and what was done in its line's place. Exported for
+ * the preview's rows (`app/preview/kit/rows`).
+ *
+ * Its title and its line both wrap whole, so nothing stands on their middle: the face (or the kind's icon) stands on
+ * their first lines as a list's rows have it (`listRowBand`: a face's top with the title's line, an icon on its
+ * middle) and the chevron on the title's line. Android's are centred on two lines and at the top past them.
  */
-function PlaceRow({
+export function PlaceRow({
   divider,
   row,
   state,
@@ -380,13 +394,25 @@ function PlaceRow({
   const c = useColors();
   const reduced = useReducedMotion();
   const agentId = "agentId" in row ? row.agentId : null;
+  const fontScale = useFontScale();
+  const titleLine = textLineOf("subhead", fontScale);
+  const lineHeight = textLineOf("footnote", fontScale).height;
+  const twoLine = titleLine.height + lineHeight;
+  // Android reads how tall the words came out (a title or a line that wraps).
+  const [pastTwo, setPastTwo] = useState(false);
+  const measure = ANDROID
+    ? { onLayout: (e: LayoutChangeEvent) => setPastTwo(pastTwoLines(e.nativeEvent.layout.height, twoLine, lineHeight)) }
+    : {};
+  const band = {
+    maxHeight: listRowBand(os, agentId ? FACE : KIND_ICON, { title: titleLine, twoLine, lines: pastTwo ? 3 : 2 }),
+  };
   const lead = (
-    <View style={styles.lead}>
+    <View style={[styles.lead, styles.leadBand, band]}>
       {agentId ? (
         <AgentFace agentId={agentId} size={FACE} live={false} />
       ) : (
         // What waits on the reader in amber, as its number above.
-        <Icon name={kindIcon(row)} size={18} color={row.kind === "waiting" ? c.amber : c.muted} />
+        <Icon name={kindIcon(row)} size={KIND_ICON} color={row.kind === "waiting" ? c.amber : c.muted} />
       )}
     </View>
   );
@@ -405,7 +431,7 @@ function PlaceRow({
           contentStyle={styles.place}
         >
           {lead}
-          <View style={styles.fill}>
+          <View style={styles.fill} {...measure}>
             <Text variant="subhead" style={styles.semibold}>
               {title}
             </Text>
@@ -413,12 +439,17 @@ function PlaceRow({
               {line}
             </Text>
           </View>
-          <Disclosure color={c.faint} />
+          {/* iOS's chevron (Android marks none, and an empty box would still take the row's gap). */}
+          {ANDROID ? null : (
+            <View style={[styles.onFirst, leadBox(titleLine, ROW_MARK.disclosure)]}>
+              <Disclosure color={c.faint} />
+            </View>
+          )}
         </PressScale>
       ) : (
         <View style={[styles.placeReach, styles.place]}>
           {lead}
-          <View style={styles.fill}>
+          <View style={styles.fill} {...measure}>
             <Text variant="subhead" tone="muted" style={styles.semibold}>
               {title}
             </Text>
@@ -551,8 +582,10 @@ function MarkRow({
 
 /**
  * One of Lodi's fixes, under its agent's face: never marked, as its review applies it or leaves it out (ADR 0219).
- * "Reviewing…" for the few seconds before, then how it ended with the review's why, and Undo while the reader may put
- * it back. One put back from its receipt (an older card's Undo) reads undone, with nothing left to undo.
+ * "Reviewing…" for the few seconds before, then how it ended with the review's why (at most three lines), and Undo
+ * while the reader may put it back, or "Apply anyway" on one left out: under the words, at their start, never beside
+ * them, where it took half the row and wrapped the words every two or three. One put back from its receipt (an older
+ * card's Undo) reads undone, with nothing left to undo.
  */
 function FixRow({
   message,
@@ -611,23 +644,18 @@ function FixRow({
             <Text variant="footnote" tone={applied ? "ok" : "muted"} style={applied ? styles.semibold : null}>
               {words}
             </Text>
-            {why ? (
-              <Text variant="footnote" tone="faint">
-                {why}
-              </Text>
-            ) : null}
+            <ReviewWhy why={why ?? null} />
           </Animated.View>
+          {/* In the words' column, under them (`row`): the whole row's width stays theirs. */}
+          {proposal?.undoable && !back && state !== "skipped" ? (
+            <Animated.View entering={reduced ? undefined : DONE_IN}>
+              <UndoProposal id={proposal.id} row />
+            </Animated.View>
+          ) : proposal?.applicable && state !== "skipped" ? (
+            <ApplyProposal id={proposal.id} row />
+          ) : null}
         </View>
       </View>
-      {proposal?.undoable && !back && state !== "skipped" ? (
-        <Animated.View entering={reduced ? undefined : DONE_IN} style={styles.side}>
-          <UndoProposal id={proposal.id} row />
-        </Animated.View>
-      ) : proposal?.applicable && state !== "skipped" ? (
-        <View style={styles.side}>
-          <ApplyProposal id={proposal.id} row />
-        </View>
-      ) : null}
     </View>
   );
 }
@@ -682,10 +710,14 @@ const styles = StyleSheet.create({
   fill: { flex: 1, minWidth: 0 },
   // 12 above the hairline (with the section's gap) and 12 under it.
   divided: { marginTop: 4, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
-  // A face (or the kind's icon) centred on the words beside it, 2 above and below as laid out.
+  // A face (or the kind's icon) beside the words, 2 above and below as laid out: on their first lines (`leadBand`).
   placeReach: { marginVertical: -REACH },
   place: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 2 + REACH },
   lead: { width: FACE, alignItems: "center" },
+  // The lead's column, down the words as far as its band, the lead in the band's middle: their first lines.
+  leadBand: { alignSelf: "stretch", justifyContent: "center" },
+  // On the title's line, not the words' middle.
+  onFirst: { alignSelf: "flex-start" },
   group: { gap: 12 },
   // Beside a face the title centres on it.
   groupHead: { flexDirection: "row", alignItems: "center", gap: 10 },

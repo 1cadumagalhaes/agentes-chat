@@ -11,6 +11,8 @@ import { OrbitFace } from "@/agent/OrbitFace";
 import { type AgentMode, agentLayout, framedByDefault } from "@/agent/poses";
 import { AgentAvatar, type BadgePresence, PersonAvatar, WithPresence } from "@/ui";
 import { router } from "@/ui/navigation";
+import { os } from "@/ui/Text";
+import { weightOn, weights } from "@/ui/type-scale";
 import { useRowDirectory } from "../chat/row-data";
 import { useAgentPresence, usePersonPresence } from "../status/hooks";
 import { agentLook } from "./logic";
@@ -115,6 +117,21 @@ export function OpensAgent({ agentId, children }: { agentId: string; children: R
 }
 
 /**
+ * `face` in its rings while `orbit` (`OrbitFace`). Sized for them (`orbitSize`: the conversation's pill, whose rings come
+ * and go with its agent's work) it always stands in their frame, drawn only while `orbit`, so it keeps its parent and
+ * is never made anew (a blink, its animation started over); elsewhere it stands bare while it wears none.
+ */
+function inRings(face: ReactNode, color: string, size: number, orbit: boolean, orbitSize: number | undefined) {
+  return orbit || orbitSize !== undefined ? (
+    <OrbitFace color={color} size={size} rings={orbitSize} on={orbit}>
+      {face}
+    </OrbitFace>
+  ) : (
+    face
+  );
+}
+
+/**
  * An agent by id (its look from the directory); with `presence`, asleep while it is out of office. With `orbit` (at work
  * in a list) it wears the rings (`OrbitFace`, the web's `OrbitGlyph`), and its "working" badge goes: the rings say it.
  */
@@ -131,6 +148,7 @@ export function AgentFace({
   bodyless,
   radius,
   orbit = false,
+  orbitSize,
 }: {
   agentId: string | null | undefined;
   size: number;
@@ -152,6 +170,11 @@ export function AgentFace({
   radius?: number | undefined;
   /** At work: the rings around it. */
   orbit?: boolean;
+  /**
+   * The side its rings are drawn for, when something round around it clips them (`OrbitFace`'s `rings`). Given, the
+   * face and its badge keep their frame as the rings come and go (`inRings`).
+   */
+  orbitSize?: number | undefined;
 }) {
   const dir = useRowDirectory();
   const look = agentLook(agentId ? dir.anyAgent(agentId) : undefined);
@@ -168,6 +191,7 @@ export function AgentFace({
         ring={ring}
         moment={moment}
         orbit={orbit}
+        orbitSize={orbitSize}
       />
     );
   const face = (
@@ -183,13 +207,7 @@ export function AgentFace({
       radius={radius}
     />
   );
-  return orbit ? (
-    <OrbitFace color={look.color} size={size}>
-      {face}
-    </OrbitFace>
-  ) : (
-    face
-  );
+  return inRings(face, look.color, size, orbit, orbitSize);
 }
 
 function PresentAgentFace({
@@ -202,6 +220,7 @@ function PresentAgentFace({
   ring,
   moment,
   orbit,
+  orbitSize,
 }: {
   agentId: string;
   look: AgentLookInput;
@@ -211,6 +230,7 @@ function PresentAgentFace({
   framed: boolean | undefined;
   ring: string | undefined;
   orbit: boolean;
+  orbitSize: number | undefined;
   moment: {
     gaze?: Gaze | undefined;
     expression?: Expression | undefined;
@@ -234,17 +254,18 @@ function PresentAgentFace({
       radius={moment.radius}
     />
   );
-  // Wearing the rings, its "working" badge goes (the web's lists): one sign of work on the face, never two.
+  // Wearing the rings, its "working" badge goes (the web's lists): one sign of work on the face, never two. A face sized
+  // for its rings keeps the badge's frame as it comes and goes too.
   const presence = orbit && shown?.presence === "working" ? undefined : shown?.presence;
   return (
-    <Badged presence={presence} size={size} ring={ring} inset={agentBadgeInset(look, size, framed)}>
-      {orbit ? (
-        <OrbitFace color={look.color} size={size}>
-          {face}
-        </OrbitFace>
-      ) : (
-        face
-      )}
+    <Badged
+      presence={presence}
+      size={size}
+      ring={ring}
+      inset={agentBadgeInset(look, size, framed)}
+      keep={orbitSize !== undefined}
+    >
+      {inRings(face, look.color, size, orbit, orbitSize)}
     </Badged>
   );
 }
@@ -268,16 +289,19 @@ function Badged({
   size,
   ring,
   inset,
+  keep = false,
   children,
 }: {
   presence: BadgePresence | undefined;
   size: number;
   ring: string | undefined;
   inset: number;
+  /** In its frame with no presence too (`WithPresence`'s `keep`). */
+  keep?: boolean;
   children: ReactNode;
 }) {
   return (
-    <WithPresence size={size} presence={presence} inset={inset} {...(ring !== undefined ? { ring } : {})}>
+    <WithPresence size={size} presence={presence} inset={inset} keep={keep} {...(ring !== undefined ? { ring } : {})}>
       {children}
     </WithPresence>
   );
@@ -342,6 +366,7 @@ export function withAgentFaces(
 const NARROW = "\u202F";
 
 const whoStyles = StyleSheet.create({
-  who: { fontWeight: "600" },
+  // Semibold on iOS; Material 3's medium (500) on Android, as the kit's text maps it.
+  who: { fontWeight: weightOn(os, weights.semibold) },
   pressed: { opacity: 0.6 },
 });

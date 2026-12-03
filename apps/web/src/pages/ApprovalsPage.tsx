@@ -167,25 +167,38 @@ type ApprovalVia = {
 
 /** What an approval goes through: a mailbox, a server connected by address, a catalog connector, or the app itself. */
 export function useApprovalVia(approval: Approval): ApprovalVia {
+  return useApprovalVias([approval])(approval);
+}
+
+/**
+ * What each request goes through, as `useApprovalVia` says it, for a list read at once (a digest's rows): the servers
+ * connected by address are asked for only when one of the requests goes through one.
+ */
+export function useApprovalVias(list: readonly Pick<Approval, "connector">[]): (approval: Approval) => ApprovalVia {
   const { t } = useTranslation();
   const { org } = useOrg();
   const catalog = useCatalog();
-  // A server connected by address (`custom:{connectionId}`): its own name, and the preset's icon when it came from one.
-  const customId = approval.connector?.startsWith("custom:") ? approval.connector.slice("custom:".length) : null;
-  const servers = useCustomServers(org.id, customId !== null);
-  // An email goes through a mailbox, not a catalog connector ("email" has no entry): the box and its provider.
-  if (approval.email)
-    return { kind: "mail", name: approval.email.mailbox, account: approval.email.provider, def: null };
-  if (!approval.connector) return { kind: "own", name: t("approvals.panel.builtIn"), account: null, def: null };
-  const server = customId ? servers.data?.find((s) => s.id === customId) : undefined;
-  const custom = server ? fromServer(server, catalog.data?.connectors ?? []) : null;
-  const def = custom ? custom.def : (catalog.data?.connectors.find((c) => c.id === approval.connector) ?? null);
-  const name = custom
-    ? itemName(t, custom)
-    : customId
-      ? t("approvals.panel.orgConnector")
-      : connectorName(t, def ?? { id: approval.connector, label: approval.connector });
-  return { kind: "connector", name, account: approval.connectorAccount ?? null, def, image: custom?.image };
+  const servers = useCustomServers(
+    org.id,
+    list.some((a) => a.connector?.startsWith("custom:")),
+  );
+  return (approval) => {
+    // An email goes through a mailbox, not a catalog connector ("email" has no entry): the box and its provider.
+    if (approval.email)
+      return { kind: "mail", name: approval.email.mailbox, account: approval.email.provider, def: null };
+    if (!approval.connector) return { kind: "own", name: t("approvals.panel.builtIn"), account: null, def: null };
+    // A server connected by address (`custom:{connectionId}`): its own name, and its preset's icon when it has one.
+    const customId = approval.connector.startsWith("custom:") ? approval.connector.slice("custom:".length) : null;
+    const server = customId ? servers.data?.find((s) => s.id === customId) : undefined;
+    const custom = server ? fromServer(server, catalog.data?.connectors ?? []) : null;
+    const def = custom ? custom.def : (catalog.data?.connectors.find((c) => c.id === approval.connector) ?? null);
+    const name = custom
+      ? itemName(t, custom)
+      : customId
+        ? t("approvals.panel.orgConnector")
+        : connectorName(t, def ?? { id: approval.connector, label: approval.connector });
+    return { kind: "connector", name, account: approval.connectorAccount ?? null, def, image: custom?.image };
+  };
 }
 
 function ViaGlyph({ via }: { via: ApprovalVia }) {

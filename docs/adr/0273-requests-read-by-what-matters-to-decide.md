@@ -1,15 +1,18 @@
 # 0273. Requests read by what matters to decide, and nothing counts down on them
 
-- Status: Accepted
+- Status: Accepted. Amended 2026-12-02: no card or list shows the values a request runs with (addendum)
 - Date: 2026-12-01
 - Code: client `lib/approval-words.ts` (`approvalTitle`, `approvalDoing`, GitHub titles), `lib/approval-review.ts`
-  (`approvalPlace`, `approvalChange`, `approvalWarning`), `lib/approval-kind.ts` (`approvalTraits`), `lib/agent-computer.ts`;
+  (`approvalPlace`, `whereOnCard`, `approvalDetail`, `approvalChange`, `approvalWarning`), `lib/approval-kind.ts`
+  (`approvalTraits`), `lib/agent-computer.ts`;
   web `components/RequestCard.tsx` (`heading`, `notice`, "See all"), `ApprovalAsk.tsx`, `ApprovalRead.tsx`,
-  `ChatCards.tsx` (`SecretCard`), `vault/VaultSave.tsx`, `ActionCard.tsx`, `browser/BrowserHandoffCard.tsx`,
-  `pages/NotificationsPage.tsx`, `pages/ApprovalsPage.tsx`; phone `features/chat/asks.tsx` (`AskCard`),
-  `chat/cards.tsx`, `chat/SecretCard.tsx`, `approvals/ApprovalSheet.tsx`, `approvals/RequestScreens.tsx` (routes
-  `approval-details/[id]`, `approval-text/[id]`), `activity/ActivityScreen.tsx`, `shared/WaitingCard.tsx`; tests
-  `apps/web/test/approval-cards.test.tsx`, `vault.test.tsx`, `agent-proposal.test.tsx`, `apps/mobile/test/features/approval-review-phone.test.ts`
+  `RightHandApprovalsCard.tsx`, `ChatCards.tsx` (`SecretCard`), `vault/VaultSave.tsx`, `ActionCard.tsx`,
+  `browser/BrowserHandoffCard.tsx`, `pages/NotificationsPage.tsx`, `pages/ApprovalsPage.tsx`; phone
+  `features/chat/asks.tsx` (`AskCard`), `chat/cards.tsx`, `chat/SecretCard.tsx`, `approvals/ApprovalSheet.tsx`,
+  `approvals/RequestScreens.tsx` (routes `approval-details/[id]`, `approval-text/[id]`), `activity/ActivityScreen.tsx`,
+  `shared/WaitingCard.tsx`, `ai/OfferApprovals.tsx`, `task-manager/TaskScreen.tsx`; tests
+  `apps/web/test/approval-cards.test.tsx`, `vault.test.tsx`, `agent-proposal.test.tsx`, `apps/mobile/test/features/approval-review-phone.test.ts`,
+  `approval-card-fold.test.ts`, `packages/client/test/approval-review.test.ts`
 
 ## Context
 
@@ -53,3 +56,13 @@ one that asked.
 - A team copy of a secret can no longer be chosen on its card; it is one step on the Vault afterwards.
 - The countdown's pieces are gone (`ExpiryFuse` in the design system, `ExpiryLine` and the time-left helpers); a later
   need for urgency has to come from the request itself, not from its clock.
+
+## Addendum (2026-12-02): no card or list shows the values a request runs with
+
+Where a request is listed with others (a card of several requests, the right hand's digest, a task's screen on the
+phone), the line under its title says where it acts by the card's own rule (`whereOnCard`): a connector's place in
+words that the title doesn't already say ("acme/loja"), else its service's name; an email, to whom and its subject.
+One helper writes that line for the web and the phone (`approvalDetail`). It never lists the values the request runs
+with, neither labeled ("Owner: acme · Repo: loja · Pull number: 131") nor as a call kept after its connection went
+wrote them (`owner=acme`): only a request's details show them, whole. Two requests for one tool with different values
+read alike on a card of several until one is opened; its details, a tap away, tell them apart.
