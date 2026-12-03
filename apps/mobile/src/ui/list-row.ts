@@ -20,8 +20,19 @@ export interface ListRowWords {
   title: LineBox;
   /** The common two-line row's words, as tall as they are drawn: the title's line, the gap, the preview's line. */
   twoLine: number;
-  /** Lines the words take as laid out (the title's, the faint line over the preview, the preview's). */
+  /** Lines the words take as laid out (the title's, the faint line over the preview, the preview's); 3 or more. */
   lines: number;
+}
+
+/**
+ * Whether words laid out `height` tall take three lines or more, read off their height whatever draws them (a title or
+ * a preview that wraps, the faint line over the preview, a line of the caller's own): past the common two lines
+ * (`twoLine`) by more than half a preview line (`previewLine`). A name over its preview, or a name that wraps once, is
+ * under it; the name over the faint line and the preview, or a preview that wraps, is past it. Android reads it (its
+ * three-line item tops what leads and ends it); iOS has no need.
+ */
+export function pastTwoLines(height: number, twoLine: number, previewLine: number): boolean {
+  return height > twoLine + previewLine / 2;
 }
 
 /**

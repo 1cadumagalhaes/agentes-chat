@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type LineBox, listRowBand, listRowPlaces } from "../src/ui/list-row";
-import { type OS, readingMiddle, type TextVariant, variantMetrics } from "../src/ui/type-scale";
+import { type LineBox, listRowBand, listRowPlaces, pastTwoLines } from "../src/ui/list-row";
+import { leadBox, type OS, readingMiddle, type TextVariant, variantMetrics } from "../src/ui/type-scale";
 
 const src = (path: string) => readFileSync(join(import.meta.dir, "../src", path), "utf8");
 
@@ -104,10 +104,35 @@ describe("a list row's face, dot and chevron stand on its words' first line, nev
     expect(places.lead + check / 2).toBeCloseTo(w.title.middle, 6);
   });
 
+  test("Android reads three lines off the words' height, whatever draws them: a line of the caller's own counts", () => {
+    for (const k of [1, 1.25, 1.5, 2]) {
+      const w = rowWords("android", k);
+      const preview = line("android", "small", k, 20).height;
+      const past = (height: number) => pastTwoLines(height, w.twoLine, preview);
+      const [one, two, three, four] = w.heights as [number, number, number, number];
+      // One line, the name over its preview, the name wrapping once (Activity's sentences), the name over the faint
+      // line: two lines at most, centred as Material's two-line item.
+      expect(
+        [one, two, 2 * w.title.height, w.title.height + 2 + line("android", "footnote", k).height].map(past),
+      ).toEqual([false, false, false, false]);
+      // The name, the faint line and the preview; a preview that wraps: three and more, at the top.
+      expect([three, four].map(past)).toEqual([true, true]);
+      // Tasks' row: its title over a line of its own (who has it, its state) that wraps, two of the preview's lines
+      // 2 apart. Counted as one line, it was centred as a two-line item, the 24 check between the title and that line.
+      const own = w.title.height + 2 + preview + 2 + preview;
+      expect(past(own)).toBe(true);
+      const check = 24;
+      const topped = listRowPlaces(check, own, listRowBand("android", check, { ...w, lines: 3 }));
+      expect(topped.lead + check / 2).toBeCloseTo(Math.max(check / 2, w.title.middle), 6);
+      const counted = listRowPlaces(check, own, listRowBand("android", check, { ...w, lines: 2 }));
+      expect(counted.lead + check / 2 - w.title.middle).toBeGreaterThan(8 * k);
+    }
+  });
+
   test("ListRow lays it out so: the row centres one line of parts, each lead and end a column down its band", () => {
     const row = src("ui/ListRow.tsx");
     expect(row).toContain("maxHeight: listRowBand(os, leadingSize, {");
-    expect(row).toContain("twoLine: titleLine + LINE_GAP + previewLine,");
+    expect(row).toContain("const twoLine = titleLine + LINE_GAP + previewLine;");
     // The parts' line, centred in the row's 72; the words centred in it, the face's column stretched down its band.
     expect(row).toMatch(/<View style=\{styles\.line\}>\s*<View style=\{\[styles\.avatar, band\]\}>\{leading\}<\/View>/);
     expect(row).toContain('line: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: GAP },');
@@ -118,9 +143,12 @@ describe("a list row's face, dot and chevron stand on its words' first line, nev
     expect(row).toMatch(/\{dot \? \(\s*<View style=\{\[styles\.end, styles\.dotEnd, band\]\}>/);
     // The face's column no longer stands a fixed 40 in the middle of the row.
     expect(row).not.toContain("height: LIST_AVATAR");
-    // Android counts the lines its title and preview take (Material tops a three-line item); iOS needs no count.
-    expect(row).toContain("ANDROID && drawn && lines !== 1");
-    expect(row).toContain("(over ? 1 : 0) +");
+    // Android reads its words' height as laid out (Material tops a three-line item), whatever draws them, a line of
+    // the caller's own included; iOS needs no count.
+    expect(row).toContain("setPastTwo(pastTwoLines(e.nativeEvent.layout.height, twoLine, previewLine))");
+    expect(row).toContain("<View style={styles.tx} {...measure}>");
+    expect(row).toContain("lines: pastTwo ? 3 : 2");
+    expect(row).not.toContain("onTextLayout");
     // The time and the preview's badge stay on their own lines' first rows; the badge, taller than its line, overhangs
     // it, so an unread row's words are as tall as a read one's and its face sits where theirs does.
     expect(row).toContain("styles.time, styles.timeRow, { minHeight: titleLine }");
@@ -171,6 +199,71 @@ describe("the app's other rows keep what leads them on the first line of words t
       "{(tall || firstLine) && !it.leading ? <View style={onLine(ACTION_GLYPH)}>{leading}</View> : leading}",
     );
     expect(parts).toContain('actionFirstLine: { alignItems: "flex-start" },');
+  });
+
+  test("a task's screen: the agent's face tops its name and the wait that wraps, the chevron on the name's line", () => {
+    // iOS: the 36 face beside the name over the state (44), and over a wait that wraps with what comes next (84).
+    const ios = rowWords("ios");
+    const iosBand = (lines: number) => listRowBand("ios", 36, { title: ios.title, twoLine: ios.twoLine, lines });
+    for (const words of [44, 64, 84]) expect(listRowPlaces(36, words, iosBand(3)).lead).toBe(0);
+    // Android: centred on its two lines (Material's two-line item), at the top past them.
+    const android = rowWords("android");
+    const androidBand = (lines: number) =>
+      listRowBand("android", 36, { title: android.title, twoLine: android.twoLine, lines });
+    expect(listRowPlaces(36, 46, androidBand(2)).lead).toBe((46 - 36) / 2);
+    expect(listRowPlaces(36, 66, androidBand(3)).lead).toBe(0);
+    // The chevron's box on the name's line: its middle where the eye reads it.
+    const box = leadBox(ios.title, 17);
+    expect(box.paddingTop + 17 / 2).toBeCloseTo(ios.title.middle, 6);
+    const screen = src("features/task-manager/TaskScreen.tsx");
+    expect(screen).toContain("maxHeight: listRowBand(os, WHO_FACE, { title: name, twoLine, lines: pastTwo ? 3 : 2 })");
+    expect(screen).toMatch(
+      /<View style=\{\[styles\.whoFace, band\]\}>\s*<AgentFace agentId=\{agentId\} size=\{WHO_FACE\}/,
+    );
+    expect(screen).toContain('whoFace: { alignSelf: "stretch", justifyContent: "center" },');
+    expect(screen).toContain("<View style={[styles.firstLine, leadBox(name, ROW_MARK.disclosure)]}>");
+    expect(screen).toContain("setPastTwo(pastTwoLines(e.nativeEvent.layout.height, twoLine, stateLine))");
+  });
+
+  test("a task's step: past one line its mark and its time stand on the first (Android past two)", () => {
+    const screen = src("features/task-manager/TaskScreen.tsx");
+    expect(screen).toContain("const top = lines > (ANDROID ? 2 : 1);");
+    expect(screen).toContain("style={[styles.step, top ? styles.stepTop : null]}");
+    expect(screen).toContain('stepTop: { alignItems: "flex-start" },');
+    // The mark's box as tall as the words' line, the mark in its middle; one line stays centred in the row.
+    expect(screen).toContain("<View style={[styles.lead, { height: line }]}>{leading}</View>");
+    expect(screen).toContain('lead: { width: GROUPED_ROW.lead, alignItems: "center", justifyContent: "center" },');
+    expect(screen).toContain("onTextLayout={(e) => setLines(Math.max(1, e.nativeEvent.lines.length))}");
+  });
+
+  test("a grouped row's × and buttons stand on the label's line with its marks; a reorder grip too", () => {
+    const grouped = src("ui/Grouped.tsx");
+    // Each finger circle's middle on the line's: the glyph in it lands where the eye reads the label (12.4 under the
+    // line's top), not 4 over it (the ×) or 3 under it (a button), as the circles' own margins put them.
+    const ios = rowWords("ios");
+    const circle = { marginTop: ios.title.middle - 44 / 2 };
+    expect(circle.marginTop + 44 / 2).toBeCloseTo(ios.title.middle, 6);
+    expect(-14 + 44 / 2 - ios.title.middle).toBeLessThan(-4);
+    expect(-7 + 44 / 2 - ios.title.middle).toBeGreaterThan(2);
+    expect(grouped).toContain(
+      "? { marginTop: line.middle - TOUCH / 2, marginBottom: line.height - line.middle - TOUCH / 2 }",
+    );
+    expect(grouped).toContain("[styles.button, styles.remove, buttonOnLine, pressed ? pressedFill : null]");
+    expect(grouped).toContain("<View style={[styles.buttons, ANDROID ? m3.buttons : null, buttonOnLine]}>");
+    // A list's handle beside the row (`ReorderList`) is told where the label reads while the row tops its marks.
+    expect(grouped).toContain("const tellLine = useContext(RowFirstLine);");
+    expect(grouped).toContain("(tall && !ANDROID ? GROUPED_ROW.tallPadY : GROUPED_ROW.padY)");
+    const reorder = src("ui/ReorderList.tsx");
+    expect(reorder).toContain("<RowFirstLine.Provider value={setLineAt}>");
+    expect(reorder).toContain("lineAt === null ? null : [styles.handleTop, { paddingTop: lineAt - GRIP / 2 }]");
+    expect(reorder).toContain('handleTop: { justifyContent: "flex-start" },');
+  });
+
+  test("a board's row on iOS: the thumbnail's top with the name's line, the chevron on it", () => {
+    const parts = src("features/dashboards/parts.tsx");
+    expect(parts).toContain("style={[styles.boardRow, IOS ? styles.boardRowTop : null]}");
+    expect(parts).toContain('boardRowTop: { alignItems: "flex-start" },');
+    expect(parts).toContain("<View style={leadBox(titleLine, ROW_MARK.disclosure)}>");
   });
 
   test("a task's row in the task manager and an approval's agent keep their face on the first line", () => {

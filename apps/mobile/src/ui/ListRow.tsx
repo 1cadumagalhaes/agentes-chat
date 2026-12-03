@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from "react";
-import { Platform, type PressableProps, StyleSheet, type TextLayoutEvent, type TextStyle, View } from "react-native";
+import { type LayoutChangeEvent, Platform, type PressableProps, StyleSheet, type TextStyle, View } from "react-native";
 import { Icon } from "./Icon";
-import { listRowBand } from "./list-row";
+import { listRowBand, pastTwoLines } from "./list-row";
 import { Disclosure } from "./RowMarks";
 import { RowPressable } from "./RowPressable";
 import { rippleOf } from "./ripple";
@@ -133,31 +133,17 @@ export function ListRow({
   // The time likewise stays on the title's first line when the title takes two (Activity's sentences).
   const titleBox = textLineOf(TITLE_VARIANT, fontScale);
   const titleLine = titleBox.height;
-  // Android counts the lines its title and preview take as laid out (Material's three-line item tops its face); iOS
-  // needs no count: its face's band is the same whatever the words take.
-  const [laid, setLaid] = useState({ title: 1, sub: 1 });
-  const count = (part: "title" | "sub", lines: number, drawn: boolean) =>
-    ANDROID && drawn && lines !== 1
-      ? {
-          onTextLayout: (e: TextLayoutEvent) => {
-            const n = Math.max(1, e.nativeEvent.lines.length);
-            setLaid((was) => (was[part] === n ? was : { ...was, [part]: n }));
-          },
-        }
-      : {};
-  const titleCounted = typeof title === "string" && !titleAside;
-  const subCounted = typeof sub === "string";
-  const lines =
-    (titleCounted && titleLines !== 1 ? laid.title : 1) +
-    (over ? 1 : 0) +
-    (sub || trailing ? (subCounted && subLines !== 1 ? laid.sub : 1) : 0);
-  const band = {
-    maxHeight: listRowBand(os, leadingSize, {
-      title: titleBox,
-      twoLine: titleLine + LINE_GAP + previewLine,
-      lines,
-    }),
-  };
+  const twoLine = titleLine + LINE_GAP + previewLine;
+  // Android reads whether its words take three lines or more off their height as laid out (Material's three-line item
+  // tops its face), so a line of the caller's own that wraps counts as a string's does (a task's line in Tasks: who has
+  // it, its state under them). iOS needs none: its face's band is the same whatever the words take.
+  const [pastTwo, setPastTwo] = useState(false);
+  const measure = ANDROID
+    ? {
+        onLayout: (e: LayoutChangeEvent) => setPastTwo(pastTwoLines(e.nativeEvent.layout.height, twoLine, previewLine)),
+      }
+    : {};
+  const band = { maxHeight: listRowBand(os, leadingSize, { title: titleBox, twoLine, lines: pastTwo ? 3 : 2 }) };
   return (
     <RowPressable
       android_ripple={rippleOf(c.ripple)}
@@ -169,7 +155,7 @@ export function ListRow({
       {/* The row's parts on one line, as tall as the taller of the face and the words, centred in the row's 72. */}
       <View style={styles.line}>
         <View style={[styles.avatar, band]}>{leading}</View>
-        <View style={styles.tx}>
+        <View style={styles.tx} {...measure}>
           <View style={styles.l1}>
             {typeof title === "string" && titleAside ? (
               <View style={[styles.shrink, styles.titleRow, { height: titleLine }]}>
@@ -186,7 +172,6 @@ export function ListRow({
               <Text
                 variant={TITLE_VARIANT}
                 numberOfLines={titleLines}
-                {...count("title", titleLines, titleCounted)}
                 style={[styles.shrink, unread && styles.unreadName]}
               >
                 {title}
@@ -213,13 +198,7 @@ export function ListRow({
             <View style={styles.l2}>
               <View style={styles.grow}>
                 {typeof sub === "string" ? (
-                  <Text
-                    variant="small"
-                    tone={unread ? "ink2" : "muted"}
-                    numberOfLines={subLines}
-                    {...count("sub", subLines, subCounted)}
-                    style={LIST_PREVIEW}
-                  >
+                  <Text variant="small" tone={unread ? "ink2" : "muted"} numberOfLines={subLines} style={LIST_PREVIEW}>
                     {sub}
                   </Text>
                 ) : (
