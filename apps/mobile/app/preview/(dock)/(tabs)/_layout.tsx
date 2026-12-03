@@ -78,6 +78,21 @@ const TOURS: Record<string, TourStep[]> = {
     { name: "tb-search-page", ms: 4200, run: () => router.navigate("/preview/search" as never) },
     { name: "done", ms: 0 },
   ],
+  // The sheets' close and back side by side: "New" at its two thirds (its bar drawn by the kit, `SheetBar`), Inbox's
+  // sheet (the system's own bar: its close), a screen pushed inside it (the system's back), and "Compartilhar com…".
+  // Each rests long enough for its picture on a busy runner; a sheet closes before the next opens.
+  close: [
+    { name: "cl-chats", ms: 4000 },
+    { name: "cl-new", ms: 8000, run: () => router.push("/preview/new" as never) },
+    { name: "cl-new-closed", ms: 3500, run: () => router.back() },
+    { name: "cl-inbox", ms: 8000, run: () => openSectionSheet("activity", BASE) },
+    { name: "cl-lab", ms: 9000, run: () => router.push("/preview/lab" as never) },
+    { name: "cl-lab-closed", ms: 3500, run: () => router.back() },
+    { name: "cl-inbox-closed", ms: 3500, run: () => router.back() },
+    { name: "cl-share", ms: 8000, run: () => router.push("/preview/share" as never) },
+    { name: "cl-share-closed", ms: 3500, run: () => router.back() },
+    { name: "done", ms: 0 },
+  ],
 };
 
 /** The link's choices, kept from the first screen: moving between the preview's tabs drops them from the route. */
