@@ -6,6 +6,7 @@ import {
   type ReactElement,
   type ReactNode,
   useContext,
+  useLayoutEffect,
   useState,
 } from "react";
 import {
@@ -137,6 +138,13 @@ const SheetInset = createContext<number | null>(null);
 export function SheetLists({ inset, children }: { inset: number; children: ReactNode }) {
   return <SheetInset.Provider value={ANDROID ? inset : null}>{children}</SheetInset.Provider>;
 }
+
+/**
+ * Told where a row's label reads (its first line's middle, from the row's top) while the row stands what ends it on
+ * that line, and null while it centres it on the row: for what a list draws at a row's end beside it rather than in it
+ * (`ReorderList`'s handle), so it stands where the row's own marks do.
+ */
+export const RowFirstLine = createContext<((middle: number | null) => void) | null>(null);
 
 /** The margin that takes a list's parts to the sheet's edges (Android, on a sheet); none elsewhere. */
 function useSheetBleed() {
@@ -587,6 +595,21 @@ function Row({
   const tileOnLine = line
     ? { marginTop: line.middle - TILE / 2, marginBottom: line.height - line.middle - TILE / 2 }
     : null;
+  // The ×'s and the row buttons' finger circles likewise: the glyph in each circle's middle, so on the label's line with
+  // the row's own marks (from the line's top the circles left the × 4 points over the label and a button 3 under it).
+  const buttonOnLine = line
+    ? { marginTop: line.middle - TOUCH / 2, marginBottom: line.height - line.middle - TOUCH / 2 }
+    : null;
+  // Where the label's first line reads from the row's top, for a handle a list draws beside the row (`RowFirstLine`):
+  // while the row tops what ends it (iOS past one line; Android past two, as Material's list item), or null.
+  const tellLine = useContext(RowFirstLine);
+  const lineMiddle =
+    tellLine && (tall || firstLine || headFirst)
+      ? (tall && !ANDROID ? GROUPED_ROW.tallPadY : GROUPED_ROW.padY) + (line ?? textLineOf("body", fontScale)).middle
+      : null;
+  useLayoutEffect(() => {
+    tellLine?.(lineMiddle);
+  }, [tellLine, lineMiddle]);
   // A pressed row button: the sunken fill on iOS; Android's press is its ripple.
   const pressedFill = ANDROID ? null : { backgroundColor: c.sunken };
   const plainColor = centered ? tone : danger ? c.danger : c.muted;
@@ -760,13 +783,13 @@ function Row({
           android_ripple={rippleOf(c.ripple, ICON_RIPPLE)}
           accessibilityRole="button"
           accessibilityLabel={remove.label}
-          style={({ pressed }) => [styles.button, styles.remove, pressed ? pressedFill : null]}
+          style={({ pressed }) => [styles.button, styles.remove, buttonOnLine, pressed ? pressedFill : null]}
         >
           <Icon name="x" size={REMOVE_GLYPH} color={ANDROID ? c.muted : c.faint} />
         </Pressable>
       ) : null}
       {buttons?.length ? (
-        <View style={[styles.buttons, ANDROID ? m3.buttons : null]}>
+        <View style={[styles.buttons, ANDROID ? m3.buttons : null, buttonOnLine]}>
           {buttons.map((b) => (
             <Pressable
               key={b.label}
