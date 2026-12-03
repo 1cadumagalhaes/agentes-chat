@@ -1,7 +1,7 @@
 import { TASK_LIMIT_BOUNDS } from "@agenteschat/adapters/machine-protocol";
 import type { ControlConfig, ControlConfigPatch } from "@agenteschat/adapters/runner-control";
 import { Button, Segmented } from "@agenteschat/ui";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost, useSnapshot, useStore } from "../../app";
 import type { Platform } from "../../control/platform";
@@ -64,6 +64,15 @@ export function Advanced() {
       live = false;
     };
   }, [load]);
+  // Whether the screen is still up. A change can fail after it closed (the store stopping fails every open request),
+  // and the limits it would read back then have no screen to land in.
+  const shown = useRef(false);
+  useEffect(() => {
+    shown.current = true;
+    return () => {
+      shown.current = false;
+    };
+  }, []);
 
   const config = configs.find(Boolean) ?? null;
   const defaults = defaultLimits(host.platform, config?.defaultMaxConcurrentTasks);
@@ -96,7 +105,9 @@ export function Advanced() {
       if (done) toast(done);
     } catch {
       toast(t("desktop.common.error"), "alert");
-      setConfigs(await load());
+      if (!shown.current) return;
+      const fresh = await load();
+      if (shown.current) setConfigs(fresh);
     }
   };
 
