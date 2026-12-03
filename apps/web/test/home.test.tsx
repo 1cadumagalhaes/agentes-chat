@@ -425,9 +425,13 @@ describe("what opens when the app starts", () => {
     expect(screen().getByRole("dialog", { name: "Conectar uma IA" })).toBeTruthy();
   });
 
-  test("chosen on Início's header, kept on the server for every device", async () => {
+  test("chosen in Settings › Account, not on Início, kept on the server for every device", async () => {
     const state = seedState();
     await renderApp(`/org/${ORG_ID}/home`, { api: backend(state) });
+    await settle(4);
+    expect(screen().queryByRole("combobox", { name: "Ao abrir o app" })).toBeNull();
+    cleanup();
+    await renderApp(`/org/${ORG_ID}/settings/account`, { api: backend(state) });
     await settle(4);
     const choice = screen().getByRole("combobox", { name: "Ao abrir o app" });
     expect(choice.textContent).toBe("Início");

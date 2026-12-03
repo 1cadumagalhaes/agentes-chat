@@ -13,14 +13,6 @@
   border-bottom-left-radius: 4px;
 }
 
-.home-start {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
 .home-ask__agent {
   display: inline-flex;
   align-items: center;
@@ -196,10 +188,6 @@ html:not([data-pointer]) :is(a, button).home-row:focus-visible {
   .home-row__acts--side {
     position: static;
     padding: 0 16px 12px;
-  }
-  .home-start {
-    width: 100%;
-    justify-content: space-between;
   }
 }
 

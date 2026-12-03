@@ -9,7 +9,6 @@ import {
   useRecents,
   useRoutines,
   useSendDm,
-  useSetStart,
   useWorkingRuns,
 } from "@agenteschat/client";
 import { canTalk, listsAgent } from "@agenteschat/client/lib/audience";
@@ -143,12 +142,7 @@ export function HomePage() {
             loaded && summary
           )
         }
-        actions={
-          <>
-            <StartChoice />
-            <HomeMuralActions orgId={org.id} mural={mural} />
-          </>
-        }
+        actions={<HomeMuralActions orgId={org.id} mural={mural} />}
       />
 
       {/* Being deleted, the workspace takes no message: the line on top says why. */}
@@ -257,48 +251,6 @@ export function HomePage() {
           </Section>
         )}
       </div>
-    </div>
-  );
-}
-
-/** "Ao abrir o app": Início, where I left off, or one of my channels (ADR 0108). */
-function StartChoice() {
-  const { t } = useTranslation();
-  const { org } = useOrg();
-  const channels = useChannels(org.id);
-  const dms = useDms(org.id);
-  const set = useSetStart(org.id);
-  const dmIds = new Set((dms.data ?? []).map((d) => d.channelId));
-  const options = [
-    { value: "home", label: t("home.start.home") },
-    { value: "last", label: t("home.start.last") },
-    ...(channels.data ?? [])
-      .filter((c) => c.isMember && !dmIds.has(c.id))
-      .map((c) => ({ value: `c:${c.id}`, label: `#${c.name}`, group: t("home.start.channels") })),
-  ];
-  const start = org.start;
-  const chosen = start?.page === "channel" ? `c:${start.channelId}` : (start?.page ?? "home");
-  // A channel I'm no longer in opens Início: the choice says so.
-  const value = options.some((o) => o.value === chosen) ? chosen : "home";
-  return (
-    <div className="home-start">
-      <span className="home-start__label" aria-hidden="true">
-        {t("home.start.label")}
-      </span>
-      <Select
-        size="sm"
-        align="end"
-        aria-label={t("home.start.label")}
-        value={value}
-        options={options}
-        onValueChange={(v) =>
-          set.mutate(
-            v.startsWith("c:")
-              ? { page: "channel", channelId: v.slice(2) }
-              : { page: v === "last" ? "last" : "home", channelId: null },
-          )
-        }
-      />
     </div>
   );
 }
