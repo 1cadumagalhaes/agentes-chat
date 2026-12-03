@@ -50,8 +50,8 @@ import { useTheme } from "@/ui/theme";
 const CHANNEL = "preview-dock";
 /**
  * How long each step stays in view: the pictures' script waits 1.5 s after a step, then takes one. `?ms=` holds each
- * longer where pictures come slowly (the iOS 26 runner's Simulator); the link straight to the page takes it
- * (`preview/kit/dock?v=sky&ms=14000`).
+ * longer where pictures come slowly (a Simulator busy with the keyboard and the moving marks took one late, so its file
+ * showed the next step): `preview/kit?page=dock&v=sky&ms=25000`, or the link straight to the page.
  */
 const STEP_MS = 6000;
 /** The conversation's own room under its last row and its dock's numbers (`ChatScreen`'s). */
@@ -127,6 +127,10 @@ const WAITING: PendingFile[] = [
 ];
 
 type Step = "end" | "under" | "text" | "reply" | "mention" | "working" | "noai" | "locked";
+/** The walk, in order (the DM's ends on `locked`). */
+const WALK: readonly Step[] = ["end", "under", "text", "reply", "mention", "working", "noai"];
+/** What a step types in the field: words enough for three lines, the rows passing behind every one; the "@" picker. */
+const TYPES: Partial<Record<Step, string>> = { text: TYPED, mention: "Combinado, @a" };
 
 /**
  * Measuring builds only: a conversation's foot over its rows, as the conversation draws it: the stand-in rows by the
@@ -136,9 +140,11 @@ type Step = "end" | "under" | "text" | "reply" | "mention" | "working" | "noai" 
  * DM with an agent, no background. It walks itself: at the end, then scrolled up so rows pass under the dock, then
  * the field's states over them (words typed, a reply with a file and someone typing, the "@" picker, an agent at work,
  * no AI) and, in the DM, the line that stands in the field's place for an agent that doesn't answer the reader.
+ * `?only=reply,mention` walks those steps alone, each as the whole walk shows it: a Simulator slow to picture a step
+ * holds each one longer within the time the pictures give a walk.
  */
 export default function PreviewKitDock() {
-  const { v, ms } = useLocalSearchParams<{ v?: string; ms?: string }>();
+  const { v, ms, only } = useLocalSearchParams<{ v?: string; ms?: string; only?: string }>();
   const orgId = useOrgId();
   const [cache] = useState(() => previewCache(orgId));
   const [api] = useState(silentApi);
@@ -149,7 +155,7 @@ export default function PreviewKitDock() {
         <WorkspaceRowData>
           <ConversationRowData channelId={CHANNEL}>
             <SheetHostProvider>
-              <Dock dm={v === "dm"} step={Number(ms) > 0 ? Number(ms) : STEP_MS} />
+              <Dock dm={v === "dm"} step={Number(ms) > 0 ? Number(ms) : STEP_MS} only={only ? only.split(",") : null} />
             </SheetHostProvider>
           </ConversationRowData>
         </WorkspaceRowData>
@@ -158,7 +164,7 @@ export default function PreviewKitDock() {
   );
 }
 
-function Dock({ dm, step: stepMs }: { dm: boolean; step: number }) {
+function Dock({ dm, step: stepMs, only }: { dm: boolean; step: number; only: string[] | null }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const orgId = useOrgId();
@@ -190,24 +196,16 @@ function Dock({ dm, step: stepMs }: { dm: boolean; step: number }) {
   const go = (name: Step, text?: string) => setStep({ name, prefill: text ? { text, at: Date.now() } : null });
   const under = () => list.current?.scrollTo({ y: Math.max(0, endY() - UNDER), animated: false });
   const tag = dm ? "dm" : "sky";
+  // In the DM, last, an agent that doesn't answer the reader: the box holds no field.
+  const walk = (dm ? [...WALK, "locked" as const] : WALK).filter((name) => !only || only.includes(name));
+  // At the end, or scrolled up so the last rows pass under the dock; then the step's own state.
+  const show = (name: Step) => {
+    if (name === "end") list.current?.scrollToEnd({ animated: false });
+    else under();
+    go(name, TYPES[name]);
+  };
   useTour([
-    { name: `dock-${tag}-end`, ms: stepMs, run: () => list.current?.scrollToEnd({ animated: false }) },
-    {
-      name: `dock-${tag}-under`,
-      ms: stepMs,
-      run: () => {
-        under();
-        go("under");
-      },
-    },
-    // Words enough for three lines, the rows passing behind every one of them.
-    { name: `dock-${tag}-text`, ms: stepMs, run: () => go("text", TYPED) },
-    { name: `dock-${tag}-reply`, ms: stepMs, run: () => go("reply") },
-    { name: `dock-${tag}-mention`, ms: stepMs, run: () => go("mention", "Combinado, @a") },
-    { name: `dock-${tag}-working`, ms: stepMs, run: () => go("working") },
-    { name: `dock-${tag}-noai`, ms: stepMs, run: () => go("noai") },
-    // An agent that doesn't answer the reader: the box holds no field.
-    ...(dm ? [{ name: "dock-dm-locked", ms: stepMs, run: () => go("locked") }] : []),
+    ...walk.map((name) => ({ name: `dock-${tag}-${name}`, ms: stepMs, run: () => show(name) })),
     { name: "done", ms: 0 },
   ]);
   const onBox = (e: LayoutChangeEvent) => {
