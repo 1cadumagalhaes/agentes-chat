@@ -48,7 +48,7 @@ import { useTheme } from "@/ui/theme";
 /** The stand-in channel (its name in the bar) and the stand-in DM with the agent. */
 const CHANNEL = "preview-dock";
 /** How long each step stays in view: the pictures' script waits 1.5 s after a step, then takes one. */
-const STEP_MS = 4000;
+const STEP_MS = 6000;
 /** The conversation's own room under its last row and its dock's numbers (`ChatScreen`'s). */
 const END_AIR = 22;
 const KEYBOARD_GAP = 8;
@@ -159,6 +159,7 @@ function Dock({ dm }: { dm: boolean }) {
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const [dockHeight, setDockHeight] = useState(0);
   const boxHeight = useSharedValue(0);
+  const fieldRow = useSharedValue(0);
   const bottomPad = Math.max(safe.bottom, 10);
   const lift = Math.max(0, bottomPad - KEYBOARD_GAP);
   const capsuleRest = useAnimatedStyle(() => ({ marginHorizontal: DOCK_REST * (1 - keyboardAt.progress.get()) }));
@@ -207,9 +208,10 @@ function Dock({ dm }: { dm: boolean }) {
     mentionAt: refQuery,
     insertMention: insertRef,
     prefill: step.prefill,
+    onFieldHeight: (height) => fieldRow.set(height),
     ...(s === "reply"
       ? {
-          banner: <QuoteBar name={PREVIEW_OTHER_MEMBER.name} onCancel={noop} />,
+          banner: <QuoteBar name={dm ? PREVIEW_AGENT_ROW.name : PREVIEW_OTHER_MEMBER.name} onCancel={noop} />,
           attachments: <AttachmentStrip files={WAITING} onRemove={noop} />,
           sendEmpty: true,
         }
@@ -308,6 +310,7 @@ function Dock({ dm }: { dm: boolean }) {
               bottomPad={bottomPad}
               wall={wallpaper && size ? { wallpaper, strength, size } : null}
               boxHeight={boxHeight}
+              field={fieldRow}
               keyboardAt={keyboardAt}
               lift={lift}
             >

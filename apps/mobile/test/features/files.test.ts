@@ -360,7 +360,7 @@ describe("viewer", () => {
     expect(strip).not.toMatch(/rgba\(2\d\d, ?\d{1,2}, ?\d{1,2}/);
     // Inside the field, on a row of its own across it.
     expect(src("ui/Composer.tsx")).toContain(
-      "{attachments ? <View style={styles.attachRow}>{attachments}</View> : null}",
+      "{attachments ? <View style={[styles.attachRow, veiled && styles.veiled]}>{attachments}</View> : null}",
     );
   });
 

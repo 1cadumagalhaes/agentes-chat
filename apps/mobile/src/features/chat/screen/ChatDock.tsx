@@ -1,19 +1,27 @@
 import { canTalk } from "@agenteschat/client/lib/audience";
 import type { Wallpaper } from "@agenteschat/client/lib/wallpaper";
 import { LinearGradient } from "expo-linear-gradient";
-import type { ComponentProps, ComponentRef, ReactNode, RefObject } from "react";
+import { type ComponentProps, type ComponentRef, type ReactNode, type RefObject, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { type LayoutChangeEvent, type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 import { KeyboardStickyView, type useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
-import Animated, { type SharedValue } from "react-native-reanimated";
+import Animated, {
+  Easing,
+  type SharedValue,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { markChatOpening, PERF_BENCH } from "@/lib/perf-bench";
 import { Button, padPastFold, Text, useFoldRoom } from "@/ui";
-import { ComposerFloat, type ComposerFloatSlot } from "@/ui/Composer";
+import { COMPOSER_FIELD, ComposerFloat, type ComposerFloatSlot, useFieldGlass } from "@/ui/Composer";
 import { useColors } from "../../shared/hooks";
 import { type useAwayAsk, WaitingHereBar } from "../asks";
 import { ChatPeek } from "../ChatPeek";
 import { DOCK_FADE, WallpaperUnder } from "../ChatWallpaper";
 import type { useComposerRequest } from "../composer-request";
+import { dockGroundTop } from "../dock-height";
 import type { KeyboardValues } from "../list-end";
 import { insertRef, refQuery } from "../mentions";
 import { NoAiBanner } from "../NoAiBanner";
@@ -32,6 +40,10 @@ import type { FollowEnd } from "./useFollowEnd";
 import { LineAskBar, LiveTypingLine, LiveWorkingLine } from "./work-line";
 
 const COMPOSER_INPUT_ID = "chat-composer";
+/** The box's room over the field (its top padding). */
+const BOX_TOP = 6;
+/** The ground going up for something over the field, or back down under the field's last line. */
+const GROUND_MOVE = { duration: 180, easing: Easing.out(Easing.cubic) };
 
 /** A style handed to an animated view (the capsule's and its neighbours' rest at the dock's sides). */
 type AnimatedViewStyle = ComponentProps<typeof Animated.View>["style"];
@@ -194,6 +206,10 @@ export function ChatDock({
   if (PERF_BENCH) markChatOpening("dock");
   const { t } = useTranslation();
   const room = useFoldRoom();
+  // The field's row as laid out, for the box's ground (`DockBox`); only while the box holds the field.
+  const fieldRow = useSharedValue(0);
+  const onFieldHeight = useCallback((height: number) => fieldRow.set(height), [fieldRow]);
+  const fieldShown = !org?.deletion && member && !(dmAgent && !canTalk(dmAgent)) && channel?.can?.post !== false;
   return (
     <KeyboardStickyView offset={{ opened: lift }} style={styles.composerDock} pointerEvents="box-none">
       {/* First in the dock, so everything in it draws over the face. Unseen until a pull past the end: it
@@ -229,6 +245,7 @@ export function ChatDock({
         side={room && padPastFold(room, DOCK_SIDE)}
         wall={walled && wallSize ? { ...backdrop, size: wallSize } : null}
         boxHeight={boxHeight}
+        field={fieldShown ? fieldRow : null}
         keyboardAt={keyboardAt}
         lift={lift}
       >
@@ -307,6 +324,7 @@ export function ChatDock({
               onType={onType}
               onText={onText}
               onFocusField={onFocusField}
+              onFieldHeight={onFieldHeight}
               orgId={orgId}
               channelId={channelId}
               threadId={threadId}
@@ -344,9 +362,14 @@ export function ChatDock({
 /**
  * The composer's box: what stands over the field and the field (or what stands in its place), on the conversation's
  * own ground. The conversation fades under the box, no hard edge above it: over a background, into the background
- * itself (`wall`), lined up with the one behind as the keyboard moves the box; without one, a short fade at the box's
- * top (`DOCK_FADE`), then the page: its first line never sits over words. Its own piece, so a preview draws the box
- * the conversation draws.
+ * itself (`wall`), lined up with the one behind as the keyboard moves the box; without one, a short fade (`DOCK_FADE`),
+ * then the page: the first line over the field never sits over words.
+ *
+ * Where the ground starts: at the box's top. Where the field is glass (iOS 26 and later, `useFieldGlass`),
+ * the conversation already runs under the box (its end room is the box's height) and the ground starts lower when
+ * nothing stands over the field (`dockGroundTop`): from the middle of the field's last line, so the rows passing under
+ * the box show through the glass and fade out under it. A line, a bar or a banner over the field, or no field, takes
+ * it back to the box's top, a short ease each way. Its own piece, so a preview draws the box the conversation draws.
  */
 export function DockBox({
   ref,
@@ -355,6 +378,7 @@ export function DockBox({
   side,
   wall,
   boxHeight,
+  field,
   keyboardAt,
   lift,
   children,
@@ -367,12 +391,27 @@ export function DockBox({
   side?: StyleProp<ViewStyle>;
   /** The conversation's background and the screen's size it is painted at; null without one. */
   wall: { wallpaper: Wallpaper; strength: number; size: { width: number; height: number } } | null;
+  /** The box's height as laid out (`onLayout` sets it). */
   boxHeight: SharedValue<number>;
+  /** The field's row height (`Composer`'s `onFieldHeight`); null where the box holds no field. */
+  field: SharedValue<number> | null;
   keyboardAt: KeyboardValues;
   lift: number;
   children: ReactNode;
 }) {
   const c = useColors();
+  const glass = useFieldGlass();
+  const from = useSharedValue(0);
+  useAnimatedReaction(
+    () => (glass && field ? dockGroundTop(boxHeight.get(), field.get(), bottomPad, BOX_TOP, COMPOSER_FIELD) : 0),
+    (now, was) => {
+      // Something coming over the field or going: eased. The field growing a line: with it, at once.
+      if (was === null || was > 0 === now > 0) from.set(now);
+      else from.set(withTiming(now, GROUND_MOVE));
+    },
+    [glass, field, bottomPad],
+  );
+  const ground = useAnimatedStyle(() => ({ top: from.get() }));
   return (
     <View ref={ref} onLayout={onLayout} style={[styles.composer, { paddingBottom: bottomPad }, side]}>
       {wall ? (
@@ -384,12 +423,13 @@ export function DockBox({
           box={boxHeight}
           keyboard={keyboardAt}
           lift={lift}
+          from={from}
         />
       ) : (
-        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, ground]}>
           <LinearGradient colors={[withOpacity(c.bg, 0), c.bg]} style={styles.dockFade} />
           <View style={[styles.grow, { backgroundColor: c.bg }]} />
-        </View>
+        </Animated.View>
       )}
       {children}
     </View>
@@ -399,7 +439,7 @@ export function DockBox({
 const styles = StyleSheet.create({
   dockFade: { height: DOCK_FADE },
   grow: { flex: 1 },
-  composer: { paddingHorizontal: DOCK_SIDE, paddingTop: 6 },
+  composer: { paddingHorizontal: DOCK_SIDE, paddingTop: BOX_TOP },
   readOnly: { textAlign: "center", paddingHorizontal: 16, paddingVertical: 12 },
   composerDock: { position: "absolute", left: 0, right: 0, bottom: 0 },
   // Over the list, at the dock's top right, centered over the capsule's last button (its 6 inset and half its 36)

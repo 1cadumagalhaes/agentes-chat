@@ -53,6 +53,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import { PixelStop } from "@/agent/PixelMarks";
 import { readValueSync, STORED, writeValueSync } from "@/lib/storage";
 import { FADE_OUT, RISE_IN } from "./entrances";
+import { Glass, liquidHere } from "./Glass";
 import { haptics } from "./haptics";
 import { Icon } from "./Icon";
 import { PRESS_IN, PRESS_OUT, PressScale } from "./PressScale";
@@ -61,6 +62,7 @@ import { TOUCH } from "./rhythm";
 import { rippleOf } from "./ripple";
 import { systemText } from "./Text";
 import { useToast } from "./Toast";
+import { useWide } from "./TwoPane";
 import { useTheme } from "./theme";
 import { CHROME_MAX_SCALE, weights } from "./type-scale";
 
@@ -148,6 +150,11 @@ export interface ComposerProps {
   /** The field took the focus. */
   onFocusField?: () => void;
   /**
+   * The field's height as laid out, which is its row's (`COMPOSER_FIELD` on one line, more with more lines or files):
+   * the conversation's dock lays the ground under its box from it (`DockBox`).
+   */
+  onFieldHeight?: (height: number) => void;
+  /**
    * Where the words wait when the person leaves before sending (a conversation, a thread): they are back in the field
    * when the person returns, until sent or erased. Kept while the app runs.
    */
@@ -174,9 +181,27 @@ export interface ComposerProps {
 }
 
 const ANDROID = Platform.OS === "android";
+/**
+ * iOS 26 and later: the field, the "+" and a voice take's bar are the system's Liquid Glass, as the toolbar's search
+ * field is, with what passes under them showing through (`FieldGlass`). On the glass the quiet buttons are plain
+ * glyphs, as the system's own field draws its microphone: no disc. The one that acts (send, stop) stays a filled
+ * circle. iOS before it and Android keep their surfaces (`fieldSurface`), and so do wide windows (`useFieldGlass`).
+ */
+const LIQUID = liquidHere;
+
+/**
+ * Whether the field stands on the glass here (`LIQUID`): in a phone's window. A wide one (an iPad, the iPhone Duo's
+ * inner display, ADR 0212) keeps the raised field.
+ */
+export function useFieldGlass(): boolean {
+  const wide = useWide();
+  return LIQUID && !wide;
+}
 
 /** The pill's height, and the "+"'s room beside it. */
 const FIELD = 48;
+/** The field's one-line height: the dock reads where its last line's middle is from it. */
+export const COMPOSER_FIELD = FIELD;
 /**
  * The round buttons in the pill (send, stop, the stickers, the mic) and the formatting bar's: 36 on iOS; on Android
  * Material's icon button, a 40dp container in the field's 48 (IconButtonSmallTokens).
@@ -199,15 +224,45 @@ const BOX_SLOP = ANDROID ? INSET : undefined;
  * take's bar wears the same.
  */
 const FIELD_SHADOW = (line: string) => `0px 0px 0px 0.5px ${line}, 0px 6px 18px -10px rgba(0, 0, 0, 0.25)`;
+/** The field on the glass: nothing of its own over it. */
+const GLASS_SURFACE: ViewStyle = {};
 /**
- * The surface of the pill, the "+" and a voice take's bar. iOS: raised, with its ring and shadow (`FIELD_SHADOW`).
- * Android: Material's text field, a tonal fill one step off the page with no elevation (FilledTextFieldTokens), the
- * tone of Android's bars.
+ * The surface of the pill, the "+" and a voice take's bar. iOS: raised, with its ring and shadow (`FIELD_SHADOW`); on
+ * the glass (`glass`, `useFieldGlass`), none of its own: the glass under it (`FieldGlass`). Android: Material's text
+ * field, a tonal fill one step off the page with no elevation (FilledTextFieldTokens), the tone of Android's bars.
  */
-const fieldSurface = (colors: AppColors): ViewStyle =>
+const fieldSurface = (colors: AppColors, glass: boolean): ViewStyle =>
   ANDROID
     ? { backgroundColor: colors.chrome }
-    : { backgroundColor: colors.raised, boxShadow: FIELD_SHADOW(colors.separator) };
+    : glass
+      ? GLASS_SURFACE
+      : { backgroundColor: colors.raised, boxShadow: FIELD_SHADOW(colors.separator) };
+
+/** A quiet button's fill in the field (the stickers, the mic at rest): the neutral one, none on the glass. */
+export const quietFill = (colors: AppColors, glass: boolean): string => (glass ? "transparent" : colors.chip);
+/**
+ * What a voice take is drawn on in the field (`useVoiceComposer`): the field's own surface, or none on the glass, which
+ * shows through while the field's words are out of sight under the take.
+ */
+export const takeSurface = (colors: AppColors, glass: boolean): string | null =>
+  ANDROID ? colors.chrome : glass ? null : colors.raised;
+
+/**
+ * The system's Liquid Glass under the pill, the "+" and a voice take's bar where the field stands on it (`on`), as
+ * round as they are; nothing elsewhere. Behind what they hold, and it takes no touch: a touch on the field lands where
+ * it always did.
+ */
+function FieldGlass({ on, radius }: { on: boolean; radius: number }) {
+  if (!on) return null;
+  return (
+    <Glass
+      liquid
+      interactive={false}
+      style={[StyleSheet.absoluteFill, { borderRadius: radius, pointerEvents: "none" }]}
+    />
+  );
+}
+
 /** Words left in a conversation's field, by `draftKey`, while the app runs. */
 const DRAFTS = new Map<string, string>();
 
@@ -353,6 +408,10 @@ function useShake(count: number, reduced: boolean) {
  *
  * On Android the pill is Material's text field (a tonal fill, no shadow) and its buttons Material's icon buttons: 40dp
  * in the field's 48, 24dp glyphs, the "+" a 40dp tonal circle in its 48 beside it.
+ *
+ * On iOS 26 and later, in a phone's window, the pill, the "+" and the formatting bar are the system's Liquid Glass
+ * (`useFieldGlass`), as the toolbar's search field: the stickers and the mic are plain glyphs on it, send and stop the
+ * one filled circle.
  */
 export function Composer({
   placeholder,
@@ -373,6 +432,7 @@ export function Composer({
   onType,
   onText,
   onFocusField,
+  onFieldHeight,
   draftKey,
   media,
   voice,
@@ -383,6 +443,7 @@ export function Composer({
   // kept the height of the words that had gone (its height is measured from the text the native side last reported,
   // and a late report of the old words won over the empty value: an empty five-line field after a long message).
   const { fontScale } = useWindowDimensions();
+  const glass = useFieldGlass();
   const emptyCap = Platform.OS === "ios" ? { maxHeight: oneLineIos(fontScale) } : null;
   const toast = useToast();
   const [text, setText] = useState(() => (draftKey ? (DRAFTS.get(draftKey) ?? "") : ""));
@@ -439,6 +500,9 @@ export function Composer({
   const has = typed || sendEmpty || Boolean(take);
   // The mic held: the field is the recording, nothing else shows around it.
   const holding = Boolean(voice?.overlay);
+  // Held on the glass, where the take has no surface of its own (`takeSurface`): what the field holds goes out of
+  // sight under it, as the field's own surface hides it elsewhere.
+  const veiled = holding && glass;
   const shownToken = focused && mention ? token : null;
   const stopMode = Boolean(working?.stop) && !has && !voice?.active;
   const button = has || stopMode;
@@ -580,8 +644,13 @@ export function Composer({
             <View
               accessibilityRole="toolbar"
               accessibilityLabel={t("composer.format.toolbar")}
-              style={[styles.format, { backgroundColor: colors.raised, boxShadow: `${shadows.e1}, ${shadows.top}` }]}
+              // On the glass as the field under it (iOS 26 and later), raised elsewhere.
+              style={[
+                styles.format,
+                glass ? null : { backgroundColor: colors.raised, boxShadow: `${shadows.e1}, ${shadows.top}` },
+              ]}
             >
+              <FieldGlass on={glass} radius={(SEND + 8) / 2} />
               {FORMAT_KINDS.map((kind) => (
                 <PressScale
                   key={kind}
@@ -603,7 +672,7 @@ export function Composer({
           </ScrollView>
         </Animated.View>
       ) : null,
-    [formatting, reducedMotion, colors, shadows, t, format],
+    [formatting, reducedMotion, colors, shadows, t, format, glass],
   );
   const picker = useMemo(
     () => (shownToken && mention ? mention({ query: shownToken.query, sigil: shownToken.sigil, pick }) : null),
@@ -657,26 +726,30 @@ export function Composer({
         <Animated.View
           entering={reducedMotion ? undefined : RISE_IN}
           exiting={reducedMotion ? undefined : FADE_OUT}
-          style={[styles.bar, fieldSurface(colors)]}
+          style={[styles.bar, fieldSurface(colors, glass)]}
         >
+          <FieldGlass on={glass} radius={FIELD / 2} />
           {voice.bar}
         </Animated.View>
       ) : null}
       <View style={styles.row}>
         {/* Beside the capsule, a circle on the same surface, on the words' last line. */}
-        {onPlus ? <PlusButton label={t("mobile.a11y.attach")} onPress={onPlus} /> : null}
+        {onPlus ? <PlusButton label={t("mobile.a11y.attach")} onPress={onPlus} glass={glass} /> : null}
         <Animated.View
           style={[
             styles.field,
-            fieldSurface(colors),
+            fieldSurface(colors, glass),
             { paddingLeft: 16, paddingRight: button || mediaButton || mic ? INSET : 14 },
             shakeStyle,
           ]}
+          // The row's height: the field is its tallest (the "+" is one line of it).
+          onLayout={onFieldHeight ? (e) => onFieldHeight(e.nativeEvent.layout.height) : undefined}
         >
+          <FieldGlass on={glass} radius={FIELD / 2} />
           {/* What goes with the message: a row of its own across the field, over the words and the send button. */}
-          {attachments ? <View style={styles.attachRow}>{attachments}</View> : null}
+          {attachments ? <View style={[styles.attachRow, veiled && styles.veiled]}>{attachments}</View> : null}
           {/* The placeholder is ours, on one line (cut with "…"): a long one wrapped and grew the empty field. */}
-          <View style={styles.inputBox}>
+          <View style={[styles.inputBox, veiled && styles.veiled]}>
             {!text ? (
               <View style={styles.placeholder} pointerEvents="none">
                 <RNText numberOfLines={1} style={[placeholderText, { color: colors.faint }]}>
@@ -723,7 +796,7 @@ export function Composer({
               entering={reducedMotion ? undefined : BAR_IN}
               exiting={reducedMotion ? undefined : BAR_OUT}
               hitSlop={BOX_SLOP}
-              style={styles.sendBox}
+              style={[styles.sendBox, veiled && styles.veiled]}
             >
               <PressScale
                 to={0.9}
@@ -731,7 +804,7 @@ export function Composer({
                 accessibilityRole="button"
                 accessibilityLabel={mediaButton.label}
                 hitSlop={INSET}
-                style={[styles.media, { backgroundColor: colors.chip }]}
+                style={[styles.media, { backgroundColor: quietFill(colors, glass) }]}
               >
                 <View style={styles.center}>
                   <Icon name="sticker" size={ANDROID ? ANDROID_GLYPH : 20} color={colors.muted} />
@@ -746,6 +819,7 @@ export function Composer({
               onPress={onButton}
               holdHint={holdHint}
               onHold={onHold}
+              veiled={veiled}
             />
           ) : null}
           {voice?.overlay ?? null}
@@ -766,10 +840,19 @@ export function Composer({
 
 /**
  * The "+" beside the capsule, on the capsule's surface (`fieldSurface`), so the two read as one pair: on iOS a circle of
- * the capsule's height; on Android Material's 40dp tonal icon button centered in the same 48, which its slop fills. A
- * piece of its own, so the keys typed in the field never draw it again.
+ * the capsule's height (a glass one on iOS 26 and later, `FieldGlass`); on Android Material's 40dp tonal icon button
+ * centered in the same 48, which its slop fills. A piece of its own, so the keys typed in the field never draw it
+ * again.
  */
-const PlusButton = memo(function PlusButton({ label, onPress }: { label: string; onPress: () => void }) {
+const PlusButton = memo(function PlusButton({
+  label,
+  onPress,
+  glass,
+}: {
+  label: string;
+  onPress: () => void;
+  glass: boolean;
+}) {
   const { colors } = useTheme();
   return (
     <PressScale
@@ -778,8 +861,9 @@ const PlusButton = memo(function PlusButton({ label, onPress }: { label: string;
       accessibilityRole="button"
       accessibilityLabel={label}
       hitSlop={BOX_SLOP}
-      style={[styles.plus, fieldSurface(colors)]}
+      style={[styles.plus, fieldSurface(colors, glass)]}
     >
+      <FieldGlass on={glass} radius={FIELD / 2} />
       <View style={styles.center}>
         <Icon name="plus" size={ANDROID ? ANDROID_GLYPH : 22} color={colors.ink} />
       </View>
@@ -851,6 +935,7 @@ const SendButton = memo(function SendButton({
   onPress,
   holdHint,
   onHold,
+  veiled = false,
 }: {
   stop: boolean;
   label: string;
@@ -858,6 +943,8 @@ const SendButton = memo(function SendButton({
   /** What holding does, said to a screen reader; null when holding does nothing more than a tap. */
   holdHint: string | null;
   onHold: () => void;
+  /** Out of sight under a voice take held on the glass (files waiting keep it in the field). */
+  veiled?: boolean;
 }) {
   const { colors, reducedMotion } = useTheme();
   const hold = holdHint !== null;
@@ -939,7 +1026,7 @@ const SendButton = memo(function SendButton({
       entering={reducedMotion ? SEND_FADE_IN : SEND_IN}
       exiting={reducedMotion ? SEND_FADE_OUT : SEND_OUT}
       hitSlop={BOX_SLOP}
-      style={styles.sendBox}
+      style={[styles.sendBox, veiled && styles.veiled]}
     >
       {holdHint !== null ? (
         <>
@@ -1103,4 +1190,6 @@ const styles = StyleSheet.create({
   send: { width: SEND, height: SEND, borderRadius: SEND / 2, ...(ANDROID ? { overflow: "hidden" as const } : null) },
   media: { width: SEND, height: SEND, borderRadius: SEND / 2 },
   glyph: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center" },
+  // Under a voice take held on the glass: kept in place, out of sight.
+  veiled: { opacity: 0 },
 });
