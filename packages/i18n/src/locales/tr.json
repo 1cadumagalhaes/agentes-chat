@@ -8627,6 +8627,10 @@
       "label": "Kod çalıştırma",
       "description": "Ajanın bilgisayarında kod ve beceri betikleri çalıştırma. Dosyalar konuşmalar arasında kalır."
     },
+    "sandbox_files": {
+      "label": "Yalnızca dosyalar",
+      "description": "Ajanın bilgisayarındaki klasörlerde bulunan dosyaları komut çalıştırmadan okuma ve düzenleme."
+    },
     "browser_use": {
       "label": "Tarayıcı kullanma",
       "description": "Bilgisayarındaki kendi tarayıcısında web sitelerinde gezinme (oturumlar her ajan için ayrı saklanır)."
@@ -9623,7 +9627,10 @@
         "issue_created": "Yeni Sentry hatası"
       },
       "github": {
-        "pr_opened": "GitHub'da PR açıldı"
+        "pr_opened": "GitHub'da PR açıldı",
+        "pr_updated": "GitHub'daki bir PR'a yeni commit'ler",
+        "pr_comment": "GitHub'daki bir PR'a yorum",
+        "pr_closed": "GitHub'da PR birleştirildi veya kapatıldı"
       },
       "issue": {
         "created": "agentes'te görev oluşturuldu"
@@ -9637,6 +9644,31 @@
     },
     "when": {
       "event": "Ne zaman: {{event}}"
+    },
+    "github": {
+      "title": "Hangi pull request'ler",
+      "repos": "Depolar",
+      "reposExample": "sahip/ad veya sahip/*. Boş: ajanın kullanabildiği tüm depolar.",
+      "reposInvalid": "Her depoyu sahip/ad biçiminde yazın, örneğin octo-org/app.",
+      "reposPlaceholder": "octo-org/app",
+      "byOurAgents": "Yalnızca ajanlarımızın açtığı pull request'ler",
+      "authors": "Açan",
+      "authorsExample": "GitHub kullanıcı adları. Boş: herkes.",
+      "authorsInvalid": "GitHub kullanıcı adları yazın, örneğin octocat.",
+      "authorsPlaceholder": "octocat",
+      "commenters": "Yorum yapan",
+      "commentersHint": "Üyeler, giriş yaptıkları GitHub hesabıyla sayılır. Kimse seçilmezse: yalnızca depoya yazma erişimi olanlar.",
+      "commentersSearch": "Üye ara",
+      "paths": "Yalnızca bu dosyalar değiştiğinde",
+      "pathsExample": "src/** veya *.md gibi kalıplar. Boş: herhangi bir dosya.",
+      "ignorePaths": "Şu değişiklikleri yok say",
+      "ignorePathsExample": "docs/ veya *.lock gibi kalıplar.",
+      "pathsInvalid": "Her kalıbı 200 karakterin altında tutun.",
+      "pathsPlaceholder": "src/**",
+      "sameRepoOnly": "Fork'lardan gelen pull request'leri atla",
+      "cap": "Pull request başına günlük çalışma",
+      "capExample": "En fazla bu kadar. 1 ile {{max}} arası.",
+      "capInvalid": "1 ile {{max}} arasında bir tam sayı seçin."
     },
     "form": {
       "active": "Etkin: zamanlamaya göre çalışır",
@@ -13411,7 +13443,8 @@
       "none": "Erişim yok",
       "read": "Okuma",
       "write": "Okuma ve yazma",
-      "custom": "Özel"
+      "custom": "Özel",
+      "files": "Yalnızca dosyalar"
     },
     "levelOf": "{{name}} içindeki düzey",
     "cell": "{{agent}}, {{resource}} içinde: {{level}}",
@@ -13422,6 +13455,15 @@
     "asksLegend": "onay ister",
     "customText": "Araç araç verildi. Sadeleştirmek için bir düzey seçin.",
     "lockedShell": "Kapalı: bilgisayarında düşünür ama yalnızca agentes.chat araçlarıyla çalışır, terminal ya da dosya kullanmaz.",
+    "filesOnlyShell": "Yalnızca dosyalar: klasörlerindeki dosyaları kendi programının dosya araçlarıyla okur ve düzenler, terminal kullanmaz.",
+    "filesOnlyLocked": "Yalnızca dosyalar: bu ajanın programı dosya araçlarıyla sınırlanamıyor, bu yüzden dosyaları agentes.chat araçlarıyla okur ve düzenler, terminal kullanmaz.",
+    "ownMcp": {
+      "title": "{{machine}} üzerindeki MCP sunucuları",
+      "off": "Kapalı",
+      "every": "Oradaki tüm sunucular",
+      "note": "Kod çalıştırmadan ayrı bir ayar: terminal olmadan da açık kalırlar ve her araç onay ayarlarına göre sorar.",
+      "change": "Değiştir"
+    },
     "noTools": "Henüz araç yok.",
     "toolsMore_one": "{{tools}} ve {{count}} tane daha",
     "toolsMore_other": "{{tools}} ve {{count}} tane daha",
@@ -13475,6 +13517,7 @@
         "write": "İsteyen kişi için hatırlatıcılar ve rutinler oluşturur."
       },
       "sandbox": {
+        "read": "Bilgisayarındaki klasörlerde bulunan dosyaları okur ve düzenler, komut çalıştırmaz.",
         "write": "Ajanın bilgisayarında kod çalıştırır."
       },
       "browser": {
@@ -16908,6 +16951,9 @@
       "actTakeOver": "Talimatlarını veya ajanını değiştirmeden önce rutini devralın.",
       "takeOverNoAccess": "Rutini devralmadan önce onun konuşmasına katılın.",
       "agentNotInChannel": "Önce ajanı konuşmaya ekleyin.",
+      "githubRepoInvalid": "Her depoyu sahip/ad biçiminde yazın ({{repo}} öyle değil).",
+      "githubAuthorInvalid": "{{login}} bir GitHub kullanıcı adı değil. Yazılışını kontrol edin.",
+      "githubRepoNotAllowed": "Ajan {{repo}} deposunu kullanamaz. Ajanın depolarına ekleyin veya buradan çıkarın.",
       "webhookPaused": "Test etmek için rutini açın.",
       "groupByInvalid": "conversation.id gibi, her noktanın arasında bir alan adı olan bir yol yazın.",
       "continueExtraOff": "Bu planın kullanım dönemi doldu ve bu ajanın uzun işleri planın ücretli ek kullanımını kullanmıyor. Sıfırlamadan sonra kaldığı yerden sürer.",
@@ -19668,11 +19714,6 @@
       "code": "Kodu güncelliyor…",
       "held": "Onay bekleniyor…",
       "said": "“{{text}}”"
-    },
-    "trail": {
-      "label": "{{name}} şimdiye kadar ne yaptı",
-      "earlier_one": "{{count}} önceki adım",
-      "earlier_other": "{{count}} önceki adım"
     },
     "consult": {
       "asking": "{{from}}, {{to}} ajanına soruyor",

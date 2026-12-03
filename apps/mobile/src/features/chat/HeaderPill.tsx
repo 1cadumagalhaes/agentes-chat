@@ -13,7 +13,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
-import { ringsWithin } from "@/agent/OrbitFace";
+import { auraWithin } from "@/agent/AuraFace";
 import { needsHeaderBlur } from "@/lib/nav";
 import { Glass, haptics, motion, PressScale, Text, useReducedMotion, useTheme } from "@/ui";
 import { usePane } from "@/ui/pane";
@@ -34,11 +34,11 @@ const HEIGHT = 44;
 const BORDER = StyleSheet.hairlineWidth;
 const MIN_WIDTH = 120;
 /**
- * The side an agent's rings are drawn for on the pill's face (`AgentFace`'s `orbitSize`): the face's middle is the
- * middle of the capsule's curve (and of its circle, closed), which clips at half the pill's height, so the rings and
- * their light keep a point inside it rather than lose their edge to it.
+ * The side an agent's aura is drawn for on the pill's face (`AgentFace`'s `auraSize`): the face's middle is the
+ * middle of the capsule's curve (and of its circle, closed), which clips at half the pill's height, so the aura and
+ * its light keep a point inside it rather than lose their edge to it.
  */
-export const LEAD_RINGS = ringsWithin(HEIGHT / 2 - 1);
+export const LEAD_AURA = auraWithin(HEIGHT / 2 - 1);
 /**
  * The most the pill's words grow with the text size (the system's and the app's together): they are the bar's, and its
  * height is fixed, so a name and its line at this size still fit in it (20 and 16 points grown by 1.2 is 43; Android's

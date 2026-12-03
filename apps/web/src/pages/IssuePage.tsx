@@ -47,7 +47,6 @@ import {
   TabPanel,
   Tabs,
   useAutoGrow,
-  WorkSweep,
 } from "@agenteschat/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -682,7 +681,6 @@ function WorkBox({ issue: i }: { issue: Issue }) {
   const qc = useQueryClient();
   const toast = useToast();
   const action = useIssueAction(org.id);
-  const color = useAssigneeColor();
   const stepText = useStepText();
   const stop = useMutation({
     mutationFn: (runId: string) => api.agents.cancelRun(org.id, runId),
@@ -774,7 +772,6 @@ function WorkBox({ issue: i }: { issue: Issue }) {
         )
       )}
       {handed?.question && w.state === "waiting_input" && <HandedAsk work={handed} />}
-      {!stalled && <WorkSweep color={color(i) ?? "sky"} waiting={waiting} />}
     </section>
   );
 }

@@ -130,9 +130,6 @@ export const BUILTIN_TOOLS: Record<string, string[]> = {
   ],
   "sandbox:run": [
     "run_code",
-    "write_file",
-    "read_file",
-    "list_files",
     "export_file",
     "upload_file",
     "import_file",
@@ -140,6 +137,7 @@ export const BUILTIN_TOOLS: Record<string, string[]> = {
     "computer_status",
     "vault_make_password",
   ],
+  "sandbox:files": ["read_file", "write_file", "list_files"],
   [BROWSER_SCOPE]: [...BROWSER_TOOLS],
   [DESKTOP_SCOPE]: Object.keys(DESKTOP_TOOL_INFO),
 };
@@ -150,7 +148,7 @@ export const BUILTIN_TOOLS: Record<string, string[]> = {
 const UNLISTED_TOOLS: Record<string, string[]> = {
   "context:read": ["read_conversation"],
   "schedule:write": ["delete_routine", "run_routine_now"],
-  "sandbox:run": ["review_media"],
+  "sandbox:files": ["review_media"],
   // The person's own apps (ADR 0258): on with the desktop, for a computer whose runner serves them.
   [DESKTOP_SCOPE]: [...APPS_TOOLS],
 };

@@ -64,7 +64,6 @@ import {
   StepTrack,
   type StepTrackStep,
   Tip,
-  WorkSweep,
 } from "@agenteschat/ui";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
@@ -1077,7 +1076,6 @@ function DecisionBar({
     return (
       <div className={cx("ap-bar", floating && "ap-bar--float")}>
         <p className="ap-bar__text ap-card__running">{t("approvals.running", { context: g.context, name })}</p>
-        <WorkSweep color={colorOf(agent)} />
       </div>
     );
   if (p !== "waiting" || !a.canDecide) {
@@ -1355,7 +1353,6 @@ function Outcome({ approval: a, agent }: { approval: Approval; agent: Agent | un
           </button>
         </p>
       )}
-      {p === "running" && <WorkSweep color={colorOf(agent)} />}
     </Card>
   );
 }

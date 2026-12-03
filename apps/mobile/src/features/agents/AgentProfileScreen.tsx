@@ -12,6 +12,7 @@ import {
   useApi,
   useApprovalRules,
   useCatalog,
+  useComputer,
   useDms,
   useMemory,
   useMemoryAboutMe,
@@ -25,6 +26,7 @@ import {
   useTakeConnectionOffAgent,
   useUsage,
 } from "@agenteschat/client";
+import { levelWord } from "@agenteschat/client/lib/access-levels";
 import { hidesAgentPage, seesFactsOnly } from "@agenteschat/client/lib/agent-facts";
 import { approvalRuleServer, approvalRuleWords, approvalTitle } from "@agenteschat/client/lib/approval-words";
 import {
@@ -36,9 +38,9 @@ import {
   seesDetails,
   writesDm,
 } from "@agenteschat/client/lib/audience";
-import { brainLine } from "@agenteschat/client/lib/brain";
+import { brainLine, runCodeNote } from "@agenteschat/client/lib/brain";
 import { effortLevel } from "@agenteschat/client/lib/brain-advanced";
-import { computerNameOf } from "@agenteschat/client/lib/computer";
+import { computerNameOf, ownMcpSummary } from "@agenteschat/client/lib/computer";
 import { personalOfText } from "@agenteschat/client/lib/connected";
 import { modelUnpriced } from "@agenteschat/client/lib/endpoints";
 import { FIELD_LIMITS } from "@agenteschat/client/lib/field-limits";
@@ -96,7 +98,6 @@ import {
   type IconName,
   LivePause,
   Locked,
-  PixelOrbit,
   ProviderLogo,
   RoleMark,
   SCREEN_X,
@@ -342,6 +343,15 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
   const memories = knownAboutMe(knows.data);
   const learned = byPlaybook(memories);
   const uses = usesOf(access.data);
+  // The MCP servers on its person's computer: a setting of their own, apart from Run code (ADR 0252 addendum).
+  const pc = useComputer(orgId, id, decides && details);
+  const ownMcp = pc.data?.target.kind === "machine" ? pc.data.ownMcp : null;
+  const ownMcpMachine = pc.data?.target.kind === "machine" ? pc.data.target.name : "";
+  // Its CLI's own shell and files go with "Run code", its files alone with "Files only", as the web's row says.
+  const shellSub = (area: string, level: string) => {
+    const note = runCodeNote(t, area, agent?.brain?.kind, level);
+    return note ? { sub: note, subLines: 3 } : {};
+  };
   const connected = useConnectedById();
   // Other people's personal connections it holds: who manages connectors or agents and its owner may only turn them off.
   const takesOff = details && (decides || can(org, "manage_connectors"));
@@ -598,15 +608,12 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
       {work.length > 0 ? (
         <>
           <GroupedHeader>{t("mobile.home.workingNow")}</GroupedHeader>
+          {/* Each piece of its work led by its face in its aura (ADR 0084 §26), not a spinner in its colour. */}
           <GroupedList>
             {work.map((w) => (
               <GroupedRow
                 key={w.key}
-                leading={
-                  <View style={styles.orbit}>
-                    <PixelOrbit color={look.color} size={14} />
-                  </View>
-                }
+                leading={<Face who={{ type: "agent", id }} size={36} mode="run" live={false} />}
                 label={workTitle(t, w)}
                 sub={[w.what ? workWhere(t, w) : null, agoShort(t, agoOf(w.since, now))].filter(Boolean).join(" · ")}
                 chevron
@@ -714,10 +721,15 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
                   key={u.key}
                   icon={AREA_ICON[u.label.area] ?? "doc"}
                   label={t(`mobile.intentAgents.uses.area.${u.label.area}`, { defaultValue: u.label.area })}
+                  {...shellSub(u.label.area, u.level)}
                   {...(u.label.area === "browser" && noChromeOn
                     ? { sub: t("browser.chrome.notFound", { computer: noChromeOn }), subLines: 2 }
                     : {})}
-                  value={t(`mobile.intentAgents.uses.level.${u.level}`)}
+                  value={
+                    u.level === "read" && levelWord(u.label.area, "read") === "files"
+                      ? t("access.level.files")
+                      : t(`mobile.intentAgents.uses.level.${u.level}`)
+                  }
                 />
               ) : (
                 <GroupedRow
@@ -800,6 +812,23 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
                   : {})}
               />
             ))}
+            {ownMcp ? (
+              // Changed where the computer is set up (`OwnMcpSection`, the agent's edit screen).
+              <GroupedRow
+                key="own-mcp"
+                icon="plug"
+                label={t("access.ownMcp.title", { machine: ownMcpMachine })}
+                labelLines={2}
+                hint={{
+                  name: t("common.about", { label: t("access.ownMcp.title", { machine: ownMcpMachine }) }),
+                  text: t("access.ownMcp.note"),
+                }}
+                sub={ownMcpSummary(t, ownMcp)}
+                subLines={2}
+                chevron
+                onPress={() => openAgentEdit(id)}
+              />
+            ) : null}
             {decides ? (
               // A new service for this agent starts in Conectores (who uses it is chosen there).
               <GroupedRow
@@ -1806,8 +1835,6 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
   },
   block: { marginTop: 16 },
-  // The orbit centered in the row's 36 leading column, where a tile would sit.
-  orbit: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   pixels: { marginBottom: 12 },
   apart: { marginTop: 24 },
   src: { flexDirection: "row", alignItems: "center", gap: 6 },

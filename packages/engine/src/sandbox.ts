@@ -36,13 +36,13 @@ import { requirePermission } from "./organizations";
 import { isRightHand } from "./right-hand";
 import { machineScope, NO_HOME_MESSAGE, type RunRef, type ScopeContext, toolMachineId } from "./right-hand-seats";
 import { runnerUpdateWay } from "./runner-update";
-import { SANDBOX_SCOPE } from "./sandbox-scope";
+import { SANDBOX_FILES_SCOPE, SANDBOX_SCOPE } from "./sandbox-scope";
 import { grantedScopeKeys, isAllowed, toolAccess, VAULT_LIST_TOOL, VAULT_READ_SCOPE } from "./tools/scopes";
 import type { ToolContext } from "./tools/types";
 
 const { orgSandboxSettings } = schema;
 
-export { SANDBOX_SCOPE };
+export { SANDBOX_FILES_SCOPE, SANDBOX_SCOPE };
 
 export const SANDBOX_LIMITS = {
   /** The most an organization's default command timeout (`execTimeoutSeconds`) can be. */
@@ -696,7 +696,8 @@ export async function agentOwnMcp(
 ): Promise<OwnMcpTurn | null> {
   if (!turn.session) return null;
   const agent = await getAgentCached(db, turn.orgId, turn.agentId);
-  if (!agent?.ownMcpMachineId || agent.ownMcpMachineId !== turn.session.machineId) return null;
+  // The right hand's locked turn loads nobody's servers (ADR 0137 §4).
+  if (!agent?.ownMcpMachineId || agent.ownMcpMachineId !== turn.session.machineId || isRightHand(agent)) return null;
   const machine = await getMachine(db, turn.orgId, agent.ownMcpMachineId);
   if (!machine || !ownersComputer(machine) || ownMcpBlock(agent, machine)) return null;
   if (machine.protocol < LOCAL_MCP_PROTOCOL) {

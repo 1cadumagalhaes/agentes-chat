@@ -296,8 +296,8 @@ export function ChatHeader({
   const codeComputer = codeSession && codeComputerWords ? codeSession.agentId : null;
   const threadExtra = channelExtra + (codeComputer ? 1 : 0);
   // iOS's bar (`barLayout`): one item a side, so the pill stands in the middle of the screen; what has no room on it
-  // leads "…"'s menu, the agent's tasks whatever their count (whoever reads its DM sees them); the agent's face wears
-  // its rings while any of its tasks works (the menu's images hold still), and "…" carries what waits on the reader.
+  // leads "…"'s menu, the agent's tasks whatever their count (whoever reads its DM sees them), and "…" carries what
+  // waits on the reader. On every bar the agent's face wears its aura while any of its tasks works (ADR 0084 §26).
   const layout = barLayout("menu", {
     agentDm: Boolean(dmAgentId && member && !isThread),
     tasks: agentTasks?.rows.length ?? 0,
@@ -308,7 +308,7 @@ export function ChatHeader({
     search: Boolean(searchPlace && !dm),
   });
   const sides = menuBar ? (layout.sides ?? undefined) : undefined;
-  const orbit = menuBar ? layout.orbit : undefined;
+  const aura = layout.aura;
   const hereLine = roster.data ? t("mobile.chat.here", { count: roster.data.length }) : undefined;
   // A personal workspace's group conversation (ADR 0159), from a server that lists its agents: its agents as its face
   // and who is in it under its name ("Você, Ana, Teo e Rita"), as the web's header.
@@ -354,7 +354,7 @@ export function ChatHeader({
           extraActions={dmExtra}
           leadRoom={leadRoom}
           sides={sides}
-          orbit={orbit}
+          aura={aura}
           inView={pillInView}
           onPress={dmAgentId ? pressAgent : pressOptions}
           onHold={onHoldPill}
@@ -409,7 +409,7 @@ export function ChatHeader({
       channelExtra,
       leadRoom,
       sides,
-      orbit,
+      aura,
     ],
   );
   // An agent's DM also opens its tasks (ADR 0128), pushed like a thread (a button while it has some, on Android and in

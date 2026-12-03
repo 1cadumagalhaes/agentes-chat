@@ -25,7 +25,6 @@ import {
   GroupedList,
   GroupedRow,
   type IconName,
-  PixelOrbit,
   SHEET_X,
   SheetBar,
   SheetSurface,
@@ -39,7 +38,6 @@ import { busyAgents } from "../agents/logic";
 import { useCreateLive } from "../live-files/shared/useCreateLive";
 import { AgentFace, Face } from "../shared/Face";
 import { useDirectory, useMeId } from "../shared/hooks";
-import { agentLook } from "../shared/logic";
 import { goBack } from "../shared/parts";
 import { useConversations, useWorkingNow } from "../shared/queries";
 import { newWikiPage } from "../wiki/WikiScreen";
@@ -168,7 +166,7 @@ export function NewScreen() {
                   <GroupedList>
                     {agents.map((a) => {
                       const working = busy.has(a.id);
-                      // Who works shows the orbit and the word in the value's place; nobody gets a tag.
+                      // Who works wears its aura and has the word in the value's place; nobody gets a tag.
                       return (
                         <GroupedRow
                           key={a.id}
@@ -178,12 +176,7 @@ export function NewScreen() {
                           label={a.name}
                           {...(typed ? { labelParts: markTerms(a.name, [typed]) } : {})}
                           {...(a.role?.trim() ? { sub: a.role.trim() } : {})}
-                          {...(working
-                            ? {
-                                value: t("taskManager.state.working"),
-                                valueLeading: <PixelOrbit color={agentLook(a).color} size={12} />,
-                              }
-                            : {})}
+                          {...(working ? { value: t("taskManager.state.working") } : {})}
                           chevron
                           onPress={() => talkTo(a.id)}
                         />

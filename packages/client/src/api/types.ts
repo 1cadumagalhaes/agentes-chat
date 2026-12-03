@@ -4936,9 +4936,32 @@ export interface IssueColumn {
 export type RoutineEvent =
   | "sentry.issue_created"
   | "github.pr_opened"
+  | "github.pr_updated"
+  | "github.pr_comment"
+  | "github.pr_closed"
   | "issue.created"
   | "deploy.succeeded"
   | "telegram.message";
+
+/** Which pull requests and comments fire a GitHub pull request routine (the engine's `GitHubRoutineFilter`). */
+export interface GitHubRoutineFilter {
+  /** `owner/name` or `owner/*`; empty: every repository the agent may use. */
+  repos: string[];
+  /** Pull requests our agents opened (with `prAuthors`: either). */
+  byOurAgents: boolean;
+  /** GitHub usernames whose pull requests count; empty: anyone's. */
+  prAuthors: string[];
+  /** Members (user ids) whose comments count, by their GitHub sign-in; empty: people with write access to the repository. */
+  commentAuthors: string[];
+  /** At least one changed file matches one of these; empty: any file. */
+  paths: string[];
+  /** Changed files that don't count. */
+  ignorePaths: string[];
+  /** A fork's pull requests are left out. */
+  sameRepoOnly: boolean;
+  /** Runs per pull request a day, at most. */
+  maxRunsPerPr: number;
+}
 
 /**
  * The rule as the API sends it: monthly/yearly positions are in `byWeekday`
@@ -4974,7 +4997,8 @@ export type RoutineTrigger =
       timezone: string;
       description: string;
     }
-  | { type: "event"; event: RoutineEvent }
+  /** `github`: a pull request event's filters, the defaults filled in. */
+  | { type: "event"; event: RoutineEvent; github?: GitHubRoutineFilter }
   /** A one-off (reminders, "amanhã às 9h"): fires once at `at`, then the routine is inactive. */
   | { type: "once"; at: string; timezone: string; description: string }
   | RoutineEmailTrigger
@@ -5268,7 +5292,7 @@ export interface RoutineInput {
   trigger:
     | { type: "schedule"; phrase: string; timezone?: string }
     | { type: "schedule"; rule: ApiRule }
-    | { type: "event"; event: RoutineEvent }
+    | { type: "event"; event: RoutineEvent; github?: GitHubRoutineFilter }
     | { type: "once"; at: string; timezone?: string }
     | Omit<RoutineEmailTrigger, "status">
     | { type: "webhook"; methods?: RoutineHookMethod[]; groupBy?: string | null }

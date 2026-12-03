@@ -9330,6 +9330,10 @@ export const ptBR = {
       description:
         "Rodar código e scripts de skills no computador do agente. Os arquivos ficam entre uma conversa e outra.",
     },
+    sandbox_files: {
+      label: "Só arquivos",
+      description: "Ler e editar arquivos nas suas pastas no computador do agente, sem rodar comandos.",
+    },
     browser_use: {
       label: "Usar um navegador",
       description:
@@ -10346,11 +10350,41 @@ export const ptBR = {
     event: {
       "sentry.issue_created": "Erro novo no Sentry",
       "github.pr_opened": "PR aberto no GitHub",
+      "github.pr_updated": "Commits novos num PR no GitHub",
+      "github.pr_comment": "Comentário num PR no GitHub",
+      "github.pr_closed": "PR mesclado ou fechado no GitHub",
       "issue.created": "Tarefa criada no agentes",
       "deploy.succeeded": "Deploy concluído",
       "telegram.message": "Mensagem para o bot do Telegram",
     },
     when: { event: "Quando: {{event}}" },
+    /** A GitHub pull request routine's filters, under its event in the form. */
+    github: {
+      title: "Quais pull requests",
+      repos: "Repositórios",
+      reposExample: "dono/nome ou dono/*. Vazio: todos os repositórios que o agente pode usar.",
+      reposInvalid: "Escreva cada repositório como dono/nome, por exemplo octo-org/app.",
+      reposPlaceholder: "octo-org/app",
+      byOurAgents: "Só pull requests abertos pelos nossos agentes",
+      authors: "Abertos por",
+      authorsExample: "Usuários do GitHub. Vazio: qualquer pessoa.",
+      authorsInvalid: "Escreva usuários do GitHub, por exemplo octocat.",
+      authorsPlaceholder: "octocat",
+      commenters: "Comentários de",
+      commentersHint:
+        "Cada membro conta pela conta do GitHub com que entra. Ninguém marcado: só quem tem acesso de escrita ao repositório.",
+      commentersSearch: "Buscar membros",
+      paths: "Só quando estes arquivos mudarem",
+      pathsExample: "Padrões como src/** ou *.md. Vazio: qualquer arquivo.",
+      ignorePaths: "Ignorar mudanças em",
+      ignorePathsExample: "Padrões como docs/ ou *.lock.",
+      pathsInvalid: "Deixe cada padrão com menos de 200 caracteres.",
+      pathsPlaceholder: "src/**",
+      sameRepoOnly: "Pular pull requests de forks",
+      cap: "Execuções por pull request por dia",
+      capExample: "No máximo isto. De 1 a {{max}}.",
+      capInvalid: "Escolha um número inteiro de 1 a {{max}}.",
+    },
     form: {
       active: "Ativa: dispara nos horários",
       title: "Título",
@@ -14233,7 +14267,7 @@ export const ptBR = {
     kindLabel: "Mostrar",
     kind: { connectors: "Conectores", builtin: "Nativos" },
     agentCol: "Agente",
-    level: { none: "Sem acesso", read: "Ler", write: "Ler e escrever", custom: "Personalizado" },
+    level: { none: "Sem acesso", read: "Ler", write: "Ler e escrever", custom: "Personalizado", files: "Só arquivos" },
     levelOf: "Nível em {{name}}",
     cell: "{{agent}} em {{resource}}: {{level}}",
     cellAsks: "{{agent}} em {{resource}}: {{level}}, ações sensíveis pedem aprovação",
@@ -14246,6 +14280,20 @@ export const ptBR = {
     /** Under "Rodar código" for an agent that thinks with a coding CLI on its computer: what turning it off does. */
     lockedShell:
       "Desligado: pensa no computador, mas age só pelas ferramentas do agentes.chat, sem terminal nem arquivos.",
+    /** Under "Rodar código" at "Só arquivos" for an agent on Claude Code, which is held to its own file tools. */
+    filesOnlyShell:
+      "Só arquivos: lê e edita arquivos nas suas pastas com as ferramentas de arquivo do próprio programa, sem terminal.",
+    /** The same for a coding program that can't be held to its file tools: it gets agentes.chat's instead. */
+    filesOnlyLocked:
+      "Só arquivos: o programa deste agente não se limita às ferramentas de arquivo, então lê e edita arquivos pelas ferramentas do agentes.chat, sem terminal.",
+    /** A row of the agent's Access tab: the MCP servers on its person's computer, a setting of their own. */
+    ownMcp: {
+      title: "Servidores MCP em {{machine}}",
+      off: "Desligados",
+      every: "Todos os servidores de lá",
+      note: "Uma configuração à parte de Rodar código: continuam ligados sem terminal, e cada ferramenta pede aprovação como as aprovações mandam.",
+      change: "Alterar",
+    },
     noTools: "Nenhuma ferramenta ainda.",
     toolsMore_one: "{{tools}} e mais {{count}}",
     toolsMore_other: "{{tools}} e mais {{count}}",
@@ -14281,7 +14329,10 @@ export const ptBR = {
       wiki: { read: "Busca e lê a wiki.", write: "Lê a wiki e edita quando alguém pede." },
       skills: { read: "Usa as skills ligadas para o agente." },
       schedule: { write: "Cria lembretes e rotinas para quem pediu." },
-      sandbox: { write: "Roda código no computador do agente." },
+      sandbox: {
+        read: "Lê e edita arquivos nas suas pastas no computador, sem rodar comandos.",
+        write: "Roda código no computador do agente.",
+      },
       browser: {
         write: "Navega em sites com o próprio navegador, no computador dele. Os logins ficam por agente.",
         write_female: "Navega em sites com o próprio navegador, no computador dela. Os logins ficam por agente.",
@@ -17576,6 +17627,9 @@ export const ptBR = {
       actTakeOver: "Assuma a rotina antes de mudar as instruções ou o agente dela.",
       takeOverNoAccess: "Entre na conversa da rotina antes de assumi-la.",
       agentNotInChannel: "Adicione o agente à conversa antes.",
+      githubRepoInvalid: "Escreva cada repositório como dono/nome ({{repo}} não é um).",
+      githubAuthorInvalid: "{{login}} não é um usuário do GitHub. Confira como está escrito.",
+      githubRepoNotAllowed: "O agente não pode usar {{repo}}. Adicione-o aos repositórios do agente, ou tire daqui.",
       webhookPaused: "Ligue a rotina para testar.",
       groupByInvalid: "Escreva um caminho como conversation.id, com um nome de campo entre cada ponto.",
       continueExtraOff:
@@ -20445,13 +20499,6 @@ export const ptBR = {
       held: "Esperando aprovação…",
       /** The agent's own words for its step (what it wrote before the call), quoted. */
       said: "“{{text}}”",
-    },
-    /** Under an agent at work, the last row of the conversation: what it did so far, a few lines, older ones as "+N". */
-    trail: {
-      label: "O que o {{name}} fez até agora",
-      label_female: "O que a {{name}} fez até agora",
-      earlier_one: "{{count}} passo antes",
-      earlier_other: "{{count}} passos antes",
     },
     /** The working line while an agent asks another one (names come in bold). */
     consult: {

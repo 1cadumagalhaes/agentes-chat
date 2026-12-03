@@ -409,6 +409,7 @@ function WorkingRow({
     <ActiveLine row={w} act={act}>
       <QueueLine
         agentId={w.agentId}
+        working
         position={null}
         name={words.agentName(w.agentId)}
         line={`${words.line(w)} · ${elapsed}`}
@@ -451,9 +452,11 @@ function WaitingRow({
 /**
  * One turn, two lines: the agent's face and name, its place in line ("1º") and the time, then what for and where
  * (wrapping). `mine` highlights my own request; `first` (waiting, a person waits on it) also says "You go first".
+ * `working`: the turn the computer runs now, its face in its aura (ADR 0084 §26).
  */
 export function QueueLine({
   agentId,
+  working = false,
   position,
   name,
   line,
@@ -463,6 +466,7 @@ export function QueueLine({
   onOpen,
 }: {
   agentId: string;
+  working?: boolean;
   position: number | null;
   name: string;
   line: string;
@@ -478,7 +482,7 @@ export function QueueLine({
   return (
     <View style={[styles.row, mine && { backgroundColor: c.sunken }]}>
       <OpensAgent agentId={agentId}>
-        <AgentFace agentId={agentId} size={20} live={false} />
+        <AgentFace agentId={agentId} size={20} live={false} mode={working ? "run" : "idle"} />
       </OpensAgent>
       <Pressable
         style={styles.text}

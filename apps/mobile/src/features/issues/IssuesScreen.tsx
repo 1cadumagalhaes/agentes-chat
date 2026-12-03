@@ -286,7 +286,7 @@ const TaskRow = memo(function TaskRow({
           <View style={styles.person}>
             {i.assignees.length > 1 ? (
               <View style={{ marginTop: axis.face }}>
-                <AssigneeFace issue={i} size={20} live={live} ring={c.bg} />
+                <AssigneeFace issue={i} size={20} live={live} ring={c.bg} running={running} />
               </View>
             ) : i.assignees[0] ? (
               <View style={{ marginTop: axis.face }}>
@@ -299,7 +299,7 @@ const TaskRow = memo(function TaskRow({
             </Text>
           </View>
           {project && i.project ? <ProjectName project={i.project} variant="small" /> : null}
-          {state && words ? <StateWords issue={i} state={state} words={words} /> : null}
+          {state && words ? <StateWords state={state} words={words} /> : null}
         </View>
       }
       accessibilityRole="button"

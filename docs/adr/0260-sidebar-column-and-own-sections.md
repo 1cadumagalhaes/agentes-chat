@@ -62,7 +62,7 @@ list.
    it), then every channel and DM with unread messages, mentions and DMs first, each with its unread messages, an
    Abrir and a Marcar como lida, and Marcar tudo como lido. The inbox page stays (links, pushes, "Ver tudo").
 7. **The usual marks.** An unread channel is bold with no count; a red count only for mentions and DMs. A muted
-   channel rests dim. An agent at work shows it in its face alone (it moves, with its orbit): no light behind its row,
+   channel rests dim. An agent at work shows it in its face alone (it moves, in its aura: ADR 0084 §25): no light behind its row,
    which read as the row chosen.
 8. **The phone.** Conversas' strip of pins becomes Favoritos, reading and changing the same `view.favorites` in its
    order; its grouped view (Seções) lists the person's own sections, then the channels in none, then the DMs, with no

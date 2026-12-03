@@ -2021,11 +2021,10 @@ body[data-window="notch"] {
 .dk-notch__wing > * {
   flex: none;
 }
+/* Two faces apart, so each one's aura has its room (ADR 0084 §26): a 1.5 px line right outside an 18 px face. */
 .dk-notch__wing--l {
   left: 12px;
-}
-.dk-notch__wing--l > * + * {
-  margin-left: -6px;
+  gap: 9px;
 }
 .dk-notch__wing--r {
   right: 12px;

@@ -235,11 +235,9 @@ describe("by how each stands (direction A)", () => {
     expect(rows).toContain("collapsed={!endedOpen}");
   });
 
-  test("a row, two lines: the face (its rings at work), the title with its time and a chevron, how it stands", () => {
+  test("a row, two lines: the face (its aura at work), the title with its time and a chevron, how it stands", () => {
     const rows = read("rows.tsx");
-    expect(rows).toContain(
-      '<AgentFace agentId={agentId} size={FACE} mode={working ? "run" : "idle"} live={live} orbit={working} />',
-    );
+    expect(rows).toContain('<AgentFace agentId={agentId} size={FACE} mode={working ? "run" : "idle"} live={live} />');
     expect(rows).toMatch(/<Text variant="body" numberOfLines=\{1\} style=\{styles\.grow\}>\s*\{title\}/);
     expect(rows).toContain('<Text variant="small" tone="faint" style={styles.num}>');
     expect(rows).toContain("{chevron ? <Disclosure /> : null}");
@@ -254,9 +252,7 @@ describe("by how each stands (direction A)", () => {
     const page = read("TaskScreen.tsx");
     expect(page).toContain('<Text variant="display2" style={styles.title}>');
     expect(page).toContain('<PushedHeader title="" solid={false} grouped />');
-    expect(page).toContain(
-      '<AgentFace agentId={agentId} size={WHO_FACE} mode={working ? "run" : "idle"} orbit={working} />',
-    );
+    expect(page).toContain('<AgentFace agentId={agentId} size={WHO_FACE} mode={working ? "run" : "idle"} />');
     expect(page).toContain("const WHO_FACE = 36;");
     expect(page).toContain('<GroupedField label={t("taskManager.now")} stacked>');
     // What it asks: the server's own request and its actions, no new endpoint.
@@ -367,7 +363,7 @@ describe("an agent's tasks, from its DM's header", () => {
     expect(view?.rows.filter((r) => r.here).map((r) => r.task.runId)).toEqual(["thread"]);
   });
 
-  test("the header's count: the orbit while some work, the waiting mark otherwise, and who waits when both", () => {
+  test("the header's count: the clock in ink while some work, the waiting mark otherwise, and who waits when both", () => {
     const both = agentTasksOf([here, review], "dev", place, NONE);
     expect(both && tasksBadge(both)).toEqual({ count: 2, mark: "working", waiting: 1, room: 1.9 });
     const waits = agentTasksOf([review], "dev", place, NONE);

@@ -364,7 +364,10 @@
       "onboarding.areas.list.marketing.title",
       "onboarding.areas.list.marketing.role",
       "composer.add.tipEmoji",
-      "widgets.kinds.rank"
+      "widgets.kinds.rank",
+      "routines.github.reposPlaceholder",
+      "routines.github.authorsPlaceholder",
+      "routines.github.pathsPlaceholder"
     ],
     "es": [
       "surface.nudge.hours",
@@ -675,7 +678,10 @@
       "connectors.names.datadog_ap2",
       "onboarding.areas.list.marketing.title",
       "onboarding.areas.list.marketing.role",
-      "composer.add.tipEmoji"
+      "composer.add.tipEmoji",
+      "routines.github.reposPlaceholder",
+      "routines.github.authorsPlaceholder",
+      "routines.github.pathsPlaceholder"
     ],
     "fr": [
       "devices.threads",
@@ -1228,7 +1234,10 @@
       "approval.change.message",
       "recents.where.code",
       "composer.add.tipEmoji",
-      "composer.add.tipAgent"
+      "composer.add.tipAgent",
+      "routines.github.reposPlaceholder",
+      "routines.github.authorsPlaceholder",
+      "routines.github.pathsPlaceholder"
     ],
     "de": [
       "rightHand.place.online",
@@ -1762,7 +1771,10 @@
       "openOnPhone.tabComputer",
       "referrals.open",
       "recents.where.thread",
-      "recents.where.code"
+      "recents.where.code",
+      "routines.github.reposPlaceholder",
+      "routines.github.authorsPlaceholder",
+      "routines.github.pathsPlaceholder"
     ],
     "it": [
       "rightHand.place.online",
@@ -2189,7 +2201,10 @@
       "onboarding.areas.list.marketing.role",
       "openOnPhone.tabComputer",
       "recents.where.thread",
-      "composer.add.tipEmoji"
+      "composer.add.tipEmoji",
+      "routines.github.reposPlaceholder",
+      "routines.github.authorsPlaceholder",
+      "routines.github.pathsPlaceholder"
     ],
     "nl": [
       "rightHand.place.online",
@@ -2902,7 +2917,10 @@
       "recents.where.thread",
       "recents.where.code",
       "composer.add.tipEmoji",
-      "composer.add.tipAgent"
+      "composer.add.tipAgent",
+      "routines.github.reposPlaceholder",
+      "routines.github.authorsPlaceholder",
+      "routines.github.pathsPlaceholder"
     ],
     "ja": [
       "live.sheet.args.k",
@@ -3095,7 +3113,10 @@
       "connectors.names.datadog_eu",
       "connectors.names.datadog_ap1",
       "connectors.names.datadog_ap2",
-      "sidebarDms.agentTag"
+      "sidebarDms.agentTag",
+      "routines.github.reposPlaceholder",
+      "routines.github.authorsPlaceholder",
+      "routines.github.pathsPlaceholder"
     ],
     "ko": [
       "live.sheet.args.k",
@@ -3281,7 +3302,10 @@
       "connectors.names.datadog_eu",
       "connectors.names.datadog_ap1",
       "connectors.names.datadog_ap2",
-      "sidebarDms.agentTag"
+      "sidebarDms.agentTag",
+      "routines.github.reposPlaceholder",
+      "routines.github.authorsPlaceholder",
+      "routines.github.pathsPlaceholder"
     ],
     "zh-Hans": [
       "channel.tooLong.fileName",
@@ -3456,7 +3480,10 @@
       "connectors.names.datadog_eu",
       "connectors.names.datadog_ap1",
       "connectors.names.datadog_ap2",
-      "sidebarDms.agentTag"
+      "sidebarDms.agentTag",
+      "routines.github.reposPlaceholder",
+      "routines.github.authorsPlaceholder",
+      "routines.github.pathsPlaceholder"
     ],
     "id": [
       "rightHand.place.online",
@@ -3819,7 +3846,10 @@
       "onboarding.areas.list.marketing.role",
       "sidebarDms.agentTag",
       "skills.one.edit",
-      "composer.add.tipEmoji"
+      "composer.add.tipEmoji",
+      "routines.github.reposPlaceholder",
+      "routines.github.authorsPlaceholder",
+      "routines.github.pathsPlaceholder"
     ],
     "tr": [
       "live.canvas.inspector.model",
@@ -4051,7 +4081,10 @@
       "connectors.names.datadog_eu",
       "connectors.names.datadog_ap1",
       "connectors.names.datadog_ap2",
-      "composer.add.tipEmoji"
+      "composer.add.tipEmoji",
+      "routines.github.reposPlaceholder",
+      "routines.github.authorsPlaceholder",
+      "routines.github.pathsPlaceholder"
     ],
     "pl": [
       "rightHand.place.online",
@@ -4411,7 +4444,10 @@
       "onboarding.areas.list.marketing.role",
       "sidebarDms.agentTag",
       "composer.add.tipEmoji",
-      "composer.add.tipAgent"
+      "composer.add.tipAgent",
+      "routines.github.reposPlaceholder",
+      "routines.github.authorsPlaceholder",
+      "routines.github.pathsPlaceholder"
     ],
     "ru": [
       "live.canvas.sizes.short.s",
@@ -4600,7 +4636,10 @@
       "connectors.names.datadog_us5",
       "connectors.names.datadog_eu",
       "connectors.names.datadog_ap1",
-      "connectors.names.datadog_ap2"
+      "connectors.names.datadog_ap2",
+      "routines.github.reposPlaceholder",
+      "routines.github.authorsPlaceholder",
+      "routines.github.pathsPlaceholder"
     ]
   },
   "mobile-base": {

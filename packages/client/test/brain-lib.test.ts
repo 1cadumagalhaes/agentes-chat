@@ -7,6 +7,7 @@ import {
   engineOfExecutor,
   engineStateOfOption,
   runCodeLocksShell,
+  runCodeNote,
   thinksWith,
 } from "../src/lib/brain";
 import {
@@ -262,5 +263,16 @@ describe("Run code on a computer brain (ADR 0252 addendum)", () => {
     for (const kind of ["model", null, undefined]) expect(runCodeLocksShell("sandbox", kind)).toBe(false);
     expect(runCodeLocksShell("browser", "claude_code")).toBe(false);
     expect(runCodeLocksShell(undefined, "claude_code")).toBe(false);
+  });
+
+  test("at Files only, Claude Code keeps its own file tools; any other CLI says plainly it works through ours", () => {
+    const say = (key: string) => key;
+    const tt = say as unknown as Parameters<typeof runCodeNote>[0];
+    expect(runCodeNote(tt, "sandbox", "claude_code", "read")).toBe("access.filesOnlyShell");
+    for (const kind of ["codex", "cursor", "opencode", "grok", "antigravity", "devin"])
+      expect(runCodeNote(tt, "sandbox", kind, "read")).toBe("access.filesOnlyLocked");
+    expect(runCodeNote(tt, "sandbox", "codex", "none")).toBe("access.lockedShell");
+    expect(runCodeNote(tt, "sandbox", "model", "read")).toBeNull();
+    expect(runCodeNote(tt, "drive", "claude_code", "read")).toBeNull();
   });
 });

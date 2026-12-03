@@ -1344,7 +1344,7 @@ html:not([data-pointer]) .sidebar__user:focus-visible {
   color: var(--ink2);
 }
 /* An agent's work in a list's line (`AgentWorkLine`, ADR 0084 addendum): its status in bold words, first letter up,
-   amber while it waits on you and the ink otherwise (working, the face's orbit has its colours), then the time in
+   amber while it waits on you and the ink otherwise (working, the face's aura has its colours), then the time in
    --faint and tabular. No plate: the role it replaces is the line's one badge. One line: short of room it drops its
    time, then says its short form; only a short form that still doesn't fit ends in "…". In the role's box, so the row
    keeps its height (`span.` outranks the members column's own line box). */
@@ -2197,7 +2197,7 @@ html:not([data-pointer]) .artifact-tile__open:focus-visible {
   }
 }
 /* Where a picture an agent is making will show (`ImageMaking`): a lone picture's box, the agent's sky forming in it
-   (`ImageSky`, its canvas filling the box), the pixel orbit and the words over it at the bottom left. */
+   (`ImageSky`, its canvas filling the box), and the words over it at the bottom left. */
 .artifact-cards > .image-making {
   flex: none;
 }
@@ -8128,17 +8128,18 @@ html:not([data-pointer]) .run-continue:focus-visible {
 }
 /*
  * The conversation's last row while someone works here (`WorkingTail`), as a reply on its way: the agent at work in a
- * face's column with its rings, a message's padding and gap, then its line in the message's text size and what it did
- * so far under it. One line beside the face centres on it; with the trail under it, its capitals start at the face's
- * top (`.ac-captop`), as a name does in a message.
+ * face's column in its aura, the app it is in on the face's corner, a message's padding and gap, then one line in the
+ * message's text size, centred on the face, that says only what it does now.
  */
 .working-tail {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
   padding: var(--msg-block) var(--space-4);
-  /* The rings' box reaches past the row: as the conversation's end, it would scroll the list by it. */
+  /* The auras reach past the faces: as the conversation's end, the row would scroll the list by them. Clipped, with
+     room for them to show. */
   overflow: clip;
+  overflow-clip-margin: 8px;
 }
 /* An agent in its browser: the whole row opens the live view; the globe says so. */
 .working-tail[data-browser="true"] {
@@ -8152,11 +8153,114 @@ html:not([data-pointer]) .run-continue:focus-visible {
   width: var(--name-face);
   height: var(--name-face);
 }
-/* The agent at work a step smaller than a message's face (24, the small face), its orbit with it, centred in the
+/* The agent at work a step smaller than a message's face (24, the small face), its aura with it, centred in the
    faces' column so its words keep the messages' text column. */
 .working-tail__face .ac-avatar:not(.ac-avatar--xs) {
   width: 24px;
   height: 24px;
+}
+.working-tail__who {
+  position: relative;
+  display: inline-flex;
+}
+/* The app it is in (`AppMark`): its logo on a small tile stuck to the face's corner, over the face. */
+.working-tail__app {
+  position: absolute;
+  right: -6px;
+  bottom: -5px;
+  z-index: calc(var(--z-raised) + 1);
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  background: var(--raised);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 2px 6px rgba(0, 0, 0, 0.18);
+}
+[data-theme="dark"] .working-tail__app {
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.working-tail__app > :is(.connector-icon, .tool-logo) {
+  width: 11px;
+  height: 11px;
+  background: transparent;
+  box-shadow: none;
+}
+.working-tail__app > .connector-icon > :is(.connector-icon__mark, .connector-icon__img),
+.working-tail__app > .tool-logo > svg {
+  width: 11px;
+  height: 11px;
+}
+.working-tail__app > .connector-icon--mono {
+  font-size: 7px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .working-tail__app {
+    transform-origin: 70% 70%;
+    animation: working-tail-app 360ms cubic-bezier(0.34, 1.5, 0.64, 1) both;
+  }
+}
+@keyframes working-tail-app {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+/* The others at work stand in their own tile (no plate: the tile is its own), side by side so their auras never
+   overlap. */
+.working-tail .ac-typing__tok[data-agent] {
+  padding: 0;
+  background: none;
+}
+.working-tail .ac-typing__tok + .ac-typing__tok[data-agent],
+.working-tail .ac-typing__tok[data-agent] + .ac-typing__tok {
+  margin-left: 6px;
+}
+.working-tail .ac-typing__avatars:has(> .ac-typing__tok[data-agent]) {
+  margin-right: 2px;
+}
+/* What it does now in a light that runs across the words once a lap of the aura (2.8 s): the same light, so a line
+   with no "…" still reads as going on. Several at work: the names stay in ink, the light runs over the rest. Still,
+   with reduced motion. */
+.working-tail .ac-typing__step .ac-turn__in,
+.working-tail__words:not(:has(.ac-typing__step)) > .ac-typing__text {
+  background:
+    linear-gradient(100deg, var(--muted) 0%, var(--muted) 38%, var(--ink) 50%, var(--muted) 62%, var(--muted) 100%) 100%
+    0 / 300% 100% no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.working-tail__words:not(:has(.ac-typing__step)) > .ac-typing__text b {
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .working-tail .ac-typing__step .ac-turn__in {
+    animation:
+      ac-turn-in var(--dur-panel) var(--out) both,
+      working-tail-shine 2.8s linear infinite;
+  }
+  .working-tail .ac-typing__step .ac-turn__in[data-first] {
+    animation:
+      ac-fade-in 160ms ease-out both,
+      working-tail-shine 2.8s linear infinite;
+  }
+  .working-tail__words:not(:has(.ac-typing__step)) > .ac-typing__text {
+    animation: working-tail-shine 2.8s linear infinite;
+  }
+}
+@keyframes working-tail-shine {
+  0% {
+    background-position: 100% 0;
+  }
+  70%,
+  100% {
+    background-position: 0% 0;
+  }
 }
 .working-tail__body {
   display: flex;
@@ -8164,9 +8268,6 @@ html:not([data-pointer]) .run-continue:focus-visible {
   flex-direction: column;
   align-self: center;
   min-width: 0;
-}
-.working-tail__body:has(> .working-tail__trail) {
-  align-self: flex-start;
 }
 /* Over the bar's own box (its height cap, its padding, its faces' inset): this line is a row's, not the bar's. */
 .working-tail > .working-tail__body > .working-tail__line.ac-typing[data-active] {
@@ -8243,45 +8344,15 @@ html:not([data-pointer]) .run-continue:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* What it did so far: the newest last, older ones as "+N". Each line wraps, never cut. */
-.working-tail__trail {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: var(--space-1) 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: max(12px, calc(var(--msg-text) - 2px));
-  line-height: 1.45;
-  color: var(--muted);
-}
-.working-tail__trail > li {
-  overflow-wrap: anywhere;
-}
 /* Its time as quiet as its step: the seconds never the loudest thing on the line. */
 .working-tail .run-tail__clock {
   color: var(--faint);
   font-weight: 400;
 }
-.working-tail__more {
-  color: var(--faint);
-  font-variant-numeric: tabular-nums;
-}
 /* The code it runs, opened from "See code" on its line: as wide as a card in a message. */
 .working-tail__code {
   max-width: var(--msg-card-w);
   margin-top: var(--space-2);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .working-tail__trail > li {
-    animation: working-tail-line 200ms ease-out both;
-  }
-}
-@keyframes working-tail-line {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
 }
 /* The line's buttons are round and fit it; the last one sits 2px from its end. */
 .ac-typing__browser.ac-btn,
@@ -13437,9 +13508,8 @@ html[data-menu-overlay] .shell {
   --sidebar-agent-face: var(--name-face);
   --sidebar-agent-gap: 12px;
 }
-/* Faces on the rail (an agent at work's inside its orbit). */
-.sidebar__item > .ac-avatar--sm,
-.sidebar__item > .ac-orbit > .ac-avatar--sm {
+/* Faces on the rail. */
+.sidebar__item > .ac-avatar--sm {
   width: var(--sidebar-rail-face);
   height: var(--sidebar-rail-face);
   font-size: 12px;
@@ -13449,14 +13519,12 @@ html[data-menu-overlay] .shell {
  * its face; a name over a role is a face line: the name's capitals on the face's top (`.ac-captop`), the role under
  * it, what ends the row on its middle.
  */
-.sidebar:not([data-rail="true"]) .sidebar__item > .ac-avatar--sm,
-.sidebar:not([data-rail="true"]) .sidebar__item > .ac-orbit > .ac-avatar--sm {
+.sidebar:not([data-rail="true"]) .sidebar__item > .ac-avatar--sm {
   width: var(--name-face);
   height: var(--name-face);
   font-size: 13px;
 }
-.sidebar:not([data-rail="true"]) .sidebar__item:has(> .ac-avatar),
-.sidebar:not([data-rail="true"]) .sidebar__item:has(> .ac-orbit) {
+.sidebar:not([data-rail="true"]) .sidebar__item:has(> .ac-avatar) {
   padding-block: 8px;
 }
 /* An agent's row breathes: the face 12px from its words, a little air between the name and its line. Its face keeps
@@ -13466,8 +13534,7 @@ html[data-menu-overlay] .shell {
 }
 .sidebar:not([data-rail="true"])
   :is([data-agent-row] > .sidebar__item, .sidebar__item[data-right-hand])
-  > .ac-avatar--sm,
-.sidebar:not([data-rail="true"]) [data-agent-row] > .sidebar__item > .ac-orbit > .ac-avatar--sm {
+  > .ac-avatar--sm {
   width: var(--sidebar-agent-face);
   height: var(--sidebar-agent-face);
 }
@@ -13476,23 +13543,19 @@ html[data-menu-overlay] .shell {
   .sidebar__item-text {
   gap: 2px;
 }
-.sidebar:not([data-rail="true"]) .sidebar__item:has(> .ac-avatar + .sidebar__item-text > .sidebar__item-role),
-.sidebar:not([data-rail="true"]) .sidebar__item:has(> .ac-orbit + .sidebar__item-text > .sidebar__item-role) {
+.sidebar:not([data-rail="true"]) .sidebar__item:has(> .ac-avatar + .sidebar__item-text > .sidebar__item-role) {
   align-items: flex-start;
 }
 .sidebar:not([data-rail="true"])
   .sidebar__item:has(> .ac-avatar + .sidebar__item-text > .sidebar__item-role)
-  > :not(.ac-avatar, .sidebar__item-text),
-.sidebar:not([data-rail="true"])
-  .sidebar__item:has(> .ac-orbit + .sidebar__item-text > .sidebar__item-role)
-  > :not(.ac-orbit, .sidebar__item-text) {
+  > :not(.ac-avatar, .sidebar__item-text) {
   align-self: center;
 }
-/* An agent at work: its orbit reaches a few pixels past its face, inside the row's padding; the rings' box would count
+/* An agent at work: its aura is a line right outside its face, inside the row's padding; the aura's box would count
    as overflow in the scrolling list. */
-.sidebar [data-agent-row] > .sidebar__item:has(> .ac-orbit) {
+.sidebar [data-agent-row] > .sidebar__item:has(> .ac-avatar--running) {
   overflow: clip;
-  overflow-clip-margin: 4px;
+  overflow-clip-margin: 6px;
 }
 .sidebar:not([data-rail="true"]) .sidebar__item-text > .sidebar__item-label {
   line-height: 20px;
@@ -17160,8 +17223,7 @@ html:not([data-pointer]) .sidebar__tile:focus-visible {
 .sidebar__col-list > .sidebar__row > .sidebar__item {
   flex: none;
 }
-.sidebar[data-layout="column"][data-rail="true"] .sidebar__item > .ac-avatar--sm,
-.sidebar[data-layout="column"][data-rail="true"] .sidebar__item > .ac-orbit > .ac-avatar--sm {
+.sidebar[data-layout="column"][data-rail="true"] .sidebar__item > .ac-avatar--sm {
   width: var(--sidebar-rail-face);
   height: var(--sidebar-rail-face);
   font-size: 12px;
@@ -17278,8 +17340,7 @@ html:not([data-pointer]) .sidebar__resize:focus-visible::after {
   :is(.sidebar__unread, .sidebar__time) {
   visibility: hidden;
 }
-.sidebar[data-layout="column"] .sidebar__item > .ac-avatar--sm,
-.sidebar[data-layout="column"] .sidebar__item > .ac-orbit > .ac-avatar--sm {
+.sidebar[data-layout="column"] .sidebar__item > .ac-avatar--sm {
   width: 24px;
   height: 24px;
   font-size: 11px;
@@ -17288,7 +17349,6 @@ html:not([data-pointer]) .sidebar__resize:focus-visible::after {
   gap: var(--sidebar-agent-gap);
 }
 .sidebar[data-layout="column"] .sidebar__item:has(> .ac-avatar),
-.sidebar[data-layout="column"] .sidebar__item:has(> .ac-orbit),
 .sidebar[data-layout="column"] .sidebar__new-agent {
   gap: var(--sidebar-agent-gap);
   padding-block: 8px;
@@ -17307,17 +17367,12 @@ html:not([data-pointer]) .sidebar__resize:focus-visible::after {
   --sidebar-agent-face: 24px;
   --sidebar-agent-gap: var(--space-2);
 }
-.sidebar[data-list="detailed"]:not([data-rail="true"]) .sidebar__item.sidebar__item--lines > .ac-avatar--sm,
-.sidebar[data-list="detailed"]:not([data-rail="true"])
-  .sidebar__item.sidebar__item--lines
-  > .ac-orbit
-  > .ac-avatar--sm {
+.sidebar[data-list="detailed"]:not([data-rail="true"]) .sidebar__item.sidebar__item--lines > .ac-avatar--sm {
   width: var(--sidebar-agent-face);
   height: var(--sidebar-agent-face);
   font-size: 13px;
 }
-.sidebar[data-list="compact"]:not([data-rail="true"]) .sidebar__item.sidebar__item--line > .ac-avatar--sm,
-.sidebar[data-list="compact"]:not([data-rail="true"]) .sidebar__item.sidebar__item--line > .ac-orbit > .ac-avatar--sm {
+.sidebar[data-list="compact"]:not([data-rail="true"]) .sidebar__item.sidebar__item--line > .ac-avatar--sm {
   width: 24px;
   height: 24px;
   font-size: 11px;

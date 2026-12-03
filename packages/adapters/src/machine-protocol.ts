@@ -7,7 +7,7 @@ import type { MergeDone } from "./command-policy";
  */
 
 /** Bumped on breaking changes; the server refuses runners older than `MIN_RUNNER_PROTOCOL`. */
-export const MACHINE_PROTOCOL_VERSION = 101;
+export const MACHINE_PROTOCOL_VERSION = 102;
 export const MIN_RUNNER_PROTOCOL = 1;
 /** From this protocol on, requests carry `agent` and each agent works in its own folder. */
 export const AGENT_FOLDERS_PROTOCOL = 2;
@@ -933,6 +933,15 @@ export const LOCAL_MCP_PROTOCOL = 100;
  * fetched or failing). An older server drops the frame: its next `hello` carries the same.
  */
 export const BROWSER_CHANGED_PROTOCOL = 101;
+/**
+ * From this protocol on (ADR 0252, addendum 2026-12-03): a Claude Code `brain.turn` takes `permissions.mode: "files"`,
+ * an agent at "Files only": Claude Code's own Read, Edit, Write, Glob and Grep in the agent's folders and its granted
+ * ones, never a shell, no settings files, skills or slash commands, none of the agent's secrets, checked on `init` as
+ * a `chat` turn is. A `chat` or `files` turn also takes `localMcp`: the owner's servers the agent picked follow their
+ * own setting, not Run code, and each of their tools reaches our permission prompt. An older runner reads `files` as
+ * `work`: the server sends it a `chat` turn instead, without `localMcp`.
+ */
+export const FILES_TURN_PROTOCOL = 102;
 /** Most servers a computer reports, and most Vault keys one server takes. */
 export const LOCAL_MCP_LIMITS = { servers: 40, keys: 10, needs: 20 } as const;
 /** A server's name as `claude mcp add` takes it, and a variable's name. */
@@ -2963,7 +2972,10 @@ export interface BrainTurnRequest {
   keepAlive?: boolean;
   /** Also load the machine owner's own MCP servers (default false: `--strict-mcp-config`; never in a `plan` turn). */
   personalMcp?: boolean;
-  /** `LOCAL_MCP_PROTOCOL`: these of the owner's MCP servers only, in the turn's own config (`work` turns only). */
+  /**
+   * `LOCAL_MCP_PROTOCOL`: these of the owner's MCP servers only, in the turn's own config (`work` turns; from
+   * `FILES_TURN_PROTOCOL` `chat` and `files` turns too, never `plan`).
+   */
   localMcp?: LocalMcpTurn;
   /**
    * A code session's turn (ADR 0215), Claude Code: its own subagents and skills too, and the worktree's `.claude`
@@ -2976,7 +2988,7 @@ export interface BrainTurnRequest {
    * rules) for the rest; `plan` reads only. Codex honours it from `BRAIN_PROFILES_PROTOCOL` on.
    */
   permissions?: {
-    mode?: "plan" | "work" | "chat";
+    mode?: "plan" | "work" | "chat" | "files";
     branchPrefix?: string;
     allow?: string[];
     /**

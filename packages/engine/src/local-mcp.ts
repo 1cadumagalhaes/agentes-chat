@@ -12,7 +12,7 @@ import {
 import { and, type Database, eq, gt, like, schema, sql } from "@agenteschat/db";
 import { coveringRules } from "./approval-rules";
 import { NO_OWNER, OWNER_COLUMNS } from "./audience";
-import { fedByRoutine, runAuthorityById } from "./authority";
+import { fedByRoutine, fromApp, runAuthorityById } from "./authority";
 import { cutMarked } from "./format";
 import type { MachineCaller } from "./machine-hub";
 import { requestVaultKey } from "./machine-provider";
@@ -48,6 +48,9 @@ export async function ownMcpFields(
   warm: boolean,
   signal?: AbortSignal,
 ): Promise<Pick<BrainTurnRequest, "personalMcp" | "localMcp"> | null> {
+  // A run an app's message started (ADR 0252) loads none, whatever the approvals level: a person outside the workspace
+  // never drives the owner's servers.
+  if (fromApp(await runAuthorityById(deps.db, turn.orgId, turn.runId))) return {};
   const own = await agentOwnMcp(deps.db, turn);
   if (!own) return {};
   if ("personal" in own) return { personalMcp: true };

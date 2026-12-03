@@ -32,6 +32,7 @@ import {
   peekOAuthState,
   pinnedOwner,
   queueGitHubAppEvent,
+  queueGitHubAppRoutineEvent,
   readManifestState,
   reconcileGitHubAppInstallations,
   removeGitHubAppInstallation,
@@ -665,7 +666,9 @@ export function registerGitHubAppWebhook(api: OpenAPIHono, deps: AppDeps) {
     }
     // What happens on the items: queued once per delivery, so GitHub hears back at once and a redelivery adds nothing.
     const delivery = c.req.header("x-github-delivery") ?? null;
-    const queued = await queueGitHubAppEvent(deps.db, { event, delivery, payload, slug: app.slug });
+    const notice = await queueGitHubAppEvent(deps.db, { event, delivery, payload, slug: app.slug });
+    const routine = await queueGitHubAppRoutineEvent(deps.db, event, payload);
+    const queued = notice || routine;
     if (queued) deps.wakeWorkers?.();
     return c.json({ ok: true, result: queued ? "queued" : "ignored" }, 202);
   });

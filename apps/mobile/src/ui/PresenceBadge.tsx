@@ -53,7 +53,7 @@ export function PresenceBadge({ presence, cell = 1.1, ring }: PresenceBadgeProps
 /**
  * An avatar of `size` points with its presence on the bottom right corner, hanging a little past it (the ring
  * cuts into the avatar's edge). No presence: the avatar alone. `keep`: in its frame even with no presence, for a face
- * whose badge comes and goes in place (the conversation's pill, whose agent's "working" badge gives way to its rings),
+ * whose badge comes and goes in place (the conversation's pill, whose agent's "working" badge gives way to its ring),
  * so the avatar keeps its parent and is never made anew.
  */
 export function WithPresence({

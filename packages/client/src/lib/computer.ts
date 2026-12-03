@@ -37,6 +37,16 @@ export function ownMcpStatus(t: TFunction, v: AgentOwnMcp, machine: string): str
   return [why, plan].filter(Boolean).join(" ");
 }
 
+/**
+ * The owner's MCP servers on the Access page, in a few words: the ones on, every one (a runner before protocol 100
+ * picks none by name), or off. They follow their own setting, not Run code (ADR 0252 addendum 2026-12-03).
+ */
+export function ownMcpSummary(t: TFunction, v: AgentOwnMcp): string {
+  if (!v.on) return t("access.ownMcp.off");
+  const on = (v.servers ?? []).filter((s) => s.on).map((s) => s.name);
+  return on.length > 0 ? on.join(", ") : t("access.ownMcp.every");
+}
+
 /** A server's kind, the variables it waits for and those it has a default for, on one line. */
 export const ownMcpServerLine = (t: TFunction, s: AgentOwnMcpServer) =>
   [

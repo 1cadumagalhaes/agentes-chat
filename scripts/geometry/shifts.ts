@@ -171,20 +171,36 @@ export const MEASURE = String.raw`(() => {
  * - `off`: how far rows on screen moved beyond what the scroll moved them, summed over the frames off by over 1 px.
  * - `wall`: frames spent at the top with older messages still to come (the list stopped there, waiting).
  * - `resized`: rows whose height changed in a frame where none came or went: drawn late, at another height.
+ * - `asks`: each older page the app asked for: how far from the top the list was then (px), how long its answer took
+ *   (ms), and the frames from its answer to its rows on screen.
  */
 export const SCROLL = `(() => {
   const frame = () => new Promise((ok) => requestAnimationFrame(() => {
     const ro = new ResizeObserver(() => { ro.disconnect(); ok(); });
     ro.observe(document.documentElement);
   }));
+  let frameNo = 0;
+  let asks = [];
+  const send = window.fetch;
+  window.fetch = function (input, init) {
+    const url = String(input instanceof Request ? input.url : input);
+    if (!url.includes('/messages?') || !url.includes('before=')) return send.call(this, input, init);
+    const list = document.querySelector('.channel__messages');
+    const ask = { top: list ? Math.round(list.scrollTop) : -1, at: performance.now(), ms: -1, answered: -1, drawn: -1 };
+    asks.push(ask);
+    const done = () => { ask.ms = Math.round(performance.now() - ask.at); ask.answered = frameNo; };
+    return send.call(this, input, init).then((r) => { done(); return r; }, (e) => { done(); throw e; });
+  };
   window.__scroll = async (step, frames, total) => {
     const list = document.querySelector('.channel__messages');
-    const out = { off: 0, worst: 0, wall: 0, resized: 0, frames: 0 };
+    const out = { off: 0, worst: 0, wall: 0, resized: 0, frames: 0, asks: [] };
     if (!list) return out;
+    asks = [];
     let changed = false;
     const mo = new MutationObserver(() => { changed = true; });
     mo.observe(list, { childList: true });
     const count = () => list.querySelectorAll('.ac-msg').length;
+    let rows = count();
     for (let f = 0; f < frames; f++) {
       const at = list.scrollTop;
       if (step > 0 && at === 0 && count() >= total) break;
@@ -197,7 +213,11 @@ export const SCROLL = `(() => {
       const asked = at - list.scrollTop;
       changed = false;
       await frame();
+      frameNo += 1;
       out.frames += 1;
+      const now = count();
+      if (now > rows) for (const a of asks) if (a.answered >= 0 && a.drawn < 0) a.drawn = frameNo - a.answered;
+      rows = now;
       let off = 0;
       for (const [row, was] of before) {
         if (!row.isConnected) continue;
@@ -208,6 +228,7 @@ export const SCROLL = `(() => {
       if (off > 1) { out.off += Math.round(off); out.worst = Math.max(out.worst, Math.round(off)); }
     }
     mo.disconnect();
+    out.asks = asks.map(({ top, ms, drawn }) => ({ top, ms, drawn }));
     return out;
   };
 })();`;
@@ -232,6 +253,8 @@ export interface ScrollScore {
   wall: number;
   resized: number;
   frames: number;
+  /** Older pages asked for: px from the top then, ms to answer, frames from the answer to its rows on screen. */
+  asks?: { top: number; ms: number; drawn: number }[];
 }
 
 /** What a scroll through got wrong: rows moving by themselves, a wait at the top, and (no anchoring) rows drawn late. */
@@ -523,6 +546,7 @@ async function scrolling(tab: Tab, app: string, ids: Awaited<ReturnType<typeof s
     wall: up.wall,
     resized: up.resized + down.resized,
     frames: up.frames + down.frames,
+    asks: up.asks,
   };
 }
 
@@ -578,24 +602,39 @@ async function main() {
       const scrolls: { size: string; manualAnchor: boolean; score: ScrollScore }[] = [];
       const runs = [...SIZES.map((size) => ({ size, manualAnchor: false })), { size: SIZES[0], manualAnchor: true }];
       for (const { size, manualAnchor } of runs) {
-        const tab = await openTab(browser, size, {
-          cookies: ids.cookie,
-          origin: "http://localhost:3999",
-          manualAnchor,
-        });
+        const options = { cookies: ids.cookie, origin: "http://localhost:3999", manualAnchor };
+        const tab = await openTab(browser, size, options);
+        let score: ScrollScore;
         try {
           if (!manualAnchor) results.push(...(await screens(tab, size, "http://localhost:3999", ids)));
-          scrolls.push({ size: size.name, manualAnchor, score: await scrolling(tab, "http://localhost:3999", ids) });
+          score = await scrolling(tab, "http://localhost:3999", ids);
         } finally {
           await tab.close();
         }
+        // Drawing an older page takes about half the frames the app's three screens ahead leave, and frames follow the
+        // runner's CPU while the scroll goes a fixed 60 px a frame: on a busy shared runner the same commit waited at the
+        // top and passed on a rerun. A wait counts when it comes back in a fresh tab; the first try's pages are logged.
+        if (score.wall > 0) {
+          const pages = (score.asks ?? []).map((a) => `${a.top} px, ${a.ms} ms, ${a.drawn} frames`).join("; ");
+          console.error(
+            `SCROLL ${size.name}${manualAnchor ? " (no anchoring)" : ""}: waited ${score.wall} frames at the top (${pages}); once more`,
+          );
+          const again = await openTab(browser, size, options);
+          try {
+            const retry = await scrolling(again, "http://localhost:3999", ids);
+            score = { ...score, wall: retry.wall, asks: retry.asks };
+          } finally {
+            await again.close();
+          }
+        }
+        scrolls.push({ size: size.name, manualAnchor, score });
       }
       const scrollTable = [
-        "| Size | Scroll anchoring | Frames | Moved by itself (px) | Waits at the top (frames) | Rows drawn late | Never skipped |",
-        "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
+        "| Size | Scroll anchoring | Frames | Moved by itself (px) | Waits at the top (frames) | Rows drawn late | Never skipped | Older pages: asked at (px from the top), answered in (ms), drawn after (frames) |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |",
         ...scrolls.map(
           (r) =>
-            `| ${r.size} | ${r.manualAnchor ? "none (as Safari)" : "Chromium's"} | ${r.score.frames} | ${r.score.off} | ${r.score.wall} | ${r.score.resized} | ${r.manualAnchor ? r.score.whole : "-"} |`,
+            `| ${r.size} | ${r.manualAnchor ? "none (as Safari)" : "Chromium's"} | ${r.score.frames} | ${r.score.off} | ${r.score.wall} | ${r.score.resized} | ${r.manualAnchor ? r.score.whole : "-"} | ${(r.score.asks ?? []).map((a) => `${a.top}, ${a.ms}, ${a.drawn}`).join("; ")} |`,
         ),
       ].join("\n");
       const table = `${report(results)}\n\n## Scrolling a long channel\n\n${scrollTable}`;

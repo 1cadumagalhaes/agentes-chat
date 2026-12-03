@@ -327,3 +327,30 @@ A routine that reports several times a day (tests every few hours, a watch that 
 3. **When it is a new message.** A text that mentions someone (it is meant to reach them), one with a GIF, one where the post is sealed (a confidential thread, ADR 0190), the first post of the day, or one that would grow the post past `ROUTINE_POST_MAX` (four `hand_off` messages, 32,000 characters): that one is a new message, and the next repeats add to it.
 4. **Unchanged.** `wake_me` (the `routine_handoff` notice and the run it wakes), the routine run's own record, and what the routine's tag on the message shows.
 
+
+## Addendum (2026-12-03): GitHub pull request routines without a public webhook
+
+A routine can wait on a pull request opened (`github.pr_opened`), given new commits (`github.pr_updated`, GitHub's
+`synchronize`), commented on (`github.pr_comment`: a comment on its conversation or on its code) or merged or closed
+(`github.pr_closed`, with `merged`). Each event comes from three places: the workspace's webhook, the GitHub App's
+webhook, and the minute poller (`git/github-poll.ts`), which reads the repositories GitHub routines watch where no
+webhook reaches them, with the app's token or else the workspace's GitHub connection's, so the routines work on a
+server with a private address and on one with no GitHub App. A routine naming no repository, or an `owner/*`, reads
+the most recently pushed repositories of the workspace's listing that its agent may use (`orgRepositories`). Each path queues the event once
+(`queueGitHubRoutineEvent`, job `github.routine_event`) under GitHub's own ids (a comment's id, the head commit of a
+push, the close's time), so whichever path sees it second adds nothing. A routine on them needs no webhook once the app
+is installed or GitHub connected (`githubEventsReach`); otherwise it is `needs_webhook` as before.
+
+The job reads the pull request (where its branch lives, its changed files) and checks each routine's filters
+(`routines.event_filter`, `git/github-routines.ts`): repositories (empty: the agent's), pull requests our agents opened
+or these GitHub accounts', comments from these members (by their GitHub sign-in; with nobody picked, only from
+people with write access to the repository, GitHub's `author_association` `OWNER`, `MEMBER` or `COLLABORATOR`, since
+anyone can comment on a public repository; the poller reads the same field from GitHub's comment listings, and a
+comment whose association isn't known doesn't pass), changed files to include and ignore, and same-repository branches only (on by default: a fork's pull request fires nothing). What a filter asks and
+the job couldn't learn doesn't pass. A repository the routine's agent may not use (`agent_repositories`) fires
+nothing, and a filter can't name one. A pull request's events run in a line of their own, at most `maxRunsPerPr` new
+runs of it a day (5 by default), so an agent pushing to the pull request its routine watches stops there; what our
+agents wrote is never a comment event. The run gets the server's facts (who opened it, their association, whether
+they are one of our agents or a member here (the agents' mark in a body counts only from an account with write access
+to the repository: anyone can type it), a fork or not, who commented) in its own words, and what people wrote
+(title, comment, branch and file names) as outside data.

@@ -235,6 +235,8 @@ export const routines = pgTable(
     timezone: text(),
     description: text(),
     event: text(),
+    /** A GitHub pull request event's filters (`GitHubRoutineFilter`); null: the defaults. */
+    eventFilter: jsonb().$type<Record<string, unknown>>(),
     /** A structured schedule (`ScheduleRule`): wins over `cron`, which is kept when it can express it. */
     rule: jsonb().$type<Record<string, unknown>>(),
     active: boolean().notNull().default(true),

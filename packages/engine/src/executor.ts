@@ -420,7 +420,7 @@ import {
   stopNote,
   transitionRun,
 } from "./runs";
-import { SANDBOX_SCOPE, truncateOutput } from "./sandbox";
+import { SANDBOX_FILES_SCOPE, SANDBOX_SCOPE, truncateOutput } from "./sandbox";
 import { isSayNow, linesSaid, SAY_NOW_TOOL, type SaidNow, sayNowApplies, sayNowText, withoutSaidNow } from "./say-now";
 import { RUN_QUERY_CHARS, sharedQueryEmbedding } from "./search";
 import { secretResult } from "./secrets";
@@ -7092,7 +7092,12 @@ async function executeRunInner(
         granted.some((g) => g.name === "upload_file") &&
         !granted.some((g) => /(^|_)git_clone$/.test(g.name))
           ? localPathsCited(fresh, request, () =>
-              computerWork(t.messages, new Set(listed.filter((x) => x.scope === SANDBOX_SCOPE).map((x) => x.name))),
+              computerWork(
+                t.messages,
+                new Set(
+                  listed.filter((x) => x.scope === SANDBOX_SCOPE || x.scope === SANDBOX_FILES_SCOPE).map((x) => x.name),
+                ),
+              ),
             )
           : [];
       // The person who connected that computer as their own can open them; a server's own computer is nobody's.

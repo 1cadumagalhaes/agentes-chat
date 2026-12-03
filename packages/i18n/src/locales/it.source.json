@@ -21116,6 +21116,12 @@
   "scopes.sandbox_run.description": {
     "value": "Run code and skill scripts on the agent's computer. Files stay between conversations."
   },
+  "scopes.sandbox_files.label": {
+    "value": "Files only"
+  },
+  "scopes.sandbox_files.description": {
+    "value": "Read and edit files in its folders on the agent's computer, with no commands."
+  },
   "scopes.browser_use.label": {
     "value": "Use a browser"
   },
@@ -23425,6 +23431,15 @@
   "routines.event.github.pr_opened": {
     "value": "PR opened on GitHub"
   },
+  "routines.event.github.pr_updated": {
+    "value": "New commits on a PR on GitHub"
+  },
+  "routines.event.github.pr_comment": {
+    "value": "Comment on a PR on GitHub"
+  },
+  "routines.event.github.pr_closed": {
+    "value": "PR merged or closed on GitHub"
+  },
   "routines.event.issue.created": {
     "value": "Task created in agentes"
   },
@@ -23436,6 +23451,75 @@
   },
   "routines.when.event": {
     "value": "When: {{event}}"
+  },
+  "routines.github.title": {
+    "value": "Which pull requests"
+  },
+  "routines.github.repos": {
+    "value": "Repositories"
+  },
+  "routines.github.reposExample": {
+    "value": "owner/name or owner/*. Empty: every repository the agent may use."
+  },
+  "routines.github.reposInvalid": {
+    "value": "Write each repository as owner/name, such as octo-org/app."
+  },
+  "routines.github.reposPlaceholder": {
+    "value": "octo-org/app"
+  },
+  "routines.github.byOurAgents": {
+    "value": "Only pull requests our agents opened"
+  },
+  "routines.github.authors": {
+    "value": "Opened by"
+  },
+  "routines.github.authorsExample": {
+    "value": "GitHub usernames. Empty: anyone."
+  },
+  "routines.github.authorsInvalid": {
+    "value": "Write GitHub usernames, such as octocat."
+  },
+  "routines.github.authorsPlaceholder": {
+    "value": "octocat"
+  },
+  "routines.github.commenters": {
+    "value": "Comments from"
+  },
+  "routines.github.commentersHint": {
+    "value": "Members count by the GitHub account they sign in with. Nobody picked: only people with write access to the repository."
+  },
+  "routines.github.commentersSearch": {
+    "value": "Search members"
+  },
+  "routines.github.paths": {
+    "value": "Only when these files change"
+  },
+  "routines.github.pathsExample": {
+    "value": "Patterns such as src/** or *.md. Empty: any file."
+  },
+  "routines.github.ignorePaths": {
+    "value": "Ignore changes to"
+  },
+  "routines.github.ignorePathsExample": {
+    "value": "Patterns such as docs/ or *.lock."
+  },
+  "routines.github.pathsInvalid": {
+    "value": "Keep each pattern under 200 characters."
+  },
+  "routines.github.pathsPlaceholder": {
+    "value": "src/**"
+  },
+  "routines.github.sameRepoOnly": {
+    "value": "Skip pull requests from forks"
+  },
+  "routines.github.cap": {
+    "value": "Runs per pull request a day"
+  },
+  "routines.github.capExample": {
+    "value": "At most this many. From 1 to {{max}}."
+  },
+  "routines.github.capInvalid": {
+    "value": "Pick a whole number from 1 to {{max}}."
   },
   "routines.form.active": {
     "value": "Active: runs on schedule"
@@ -32870,6 +32954,9 @@
   "access.level.custom": {
     "value": "Custom"
   },
+  "access.level.files": {
+    "value": "Files only"
+  },
   "access.levelOf": {
     "value": "Level in {{name}}"
   },
@@ -32896,6 +32983,27 @@
   },
   "access.lockedShell": {
     "value": "Off: it thinks on its computer but acts only through agentes.chat tools, with no shell or files."
+  },
+  "access.filesOnlyShell": {
+    "value": "Files only: it reads and edits files in its folders with its program's own file tools, with no shell."
+  },
+  "access.filesOnlyLocked": {
+    "value": "Files only: this agent's program can't be limited to its file tools, so it reads and edits files through agentes.chat tools instead, with no shell."
+  },
+  "access.ownMcp.title": {
+    "value": "MCP servers on {{machine}}"
+  },
+  "access.ownMcp.off": {
+    "value": "Off"
+  },
+  "access.ownMcp.every": {
+    "value": "Every server there"
+  },
+  "access.ownMcp.note": {
+    "value": "A setting of their own, apart from Run code: they stay on with no shell, and each tool asks as the approvals say."
+  },
+  "access.ownMcp.change": {
+    "value": "Change"
   },
   "access.noTools": {
     "value": "No tools yet."
@@ -32999,6 +33107,9 @@
   },
   "access.areaText.schedule.write": {
     "value": "Creates reminders and routines for whoever asked."
+  },
+  "access.areaText.sandbox.read": {
+    "value": "Reads and edits files in its folders on its computer, with no commands."
   },
   "access.areaText.sandbox.write": {
     "value": "Runs code on the agent's computer."
@@ -41652,6 +41763,15 @@
   "errors.routine.agentNotInChannel": {
     "value": "Add the agent to the conversation first."
   },
+  "errors.routine.githubRepoInvalid": {
+    "value": "Write each repository as owner/name ({{repo}} isn't one)."
+  },
+  "errors.routine.githubAuthorInvalid": {
+    "value": "{{login}} isn't a GitHub username. Check how it's written."
+  },
+  "errors.routine.githubRepoNotAllowed": {
+    "value": "The agent can't use {{repo}}. Add it to the agent's repositories, or take it out here."
+  },
   "errors.routine.webhookPaused": {
     "value": "Turn the routine on to test it."
   },
@@ -48532,15 +48652,6 @@
   },
   "chat.wait.said": {
     "value": "“{{text}}”"
-  },
-  "chat.trail.label": {
-    "value": "What {{name}} did so far"
-  },
-  "chat.trail.earlier": {
-    "value": {
-      "one": "{{count}} earlier step",
-      "other": "{{count}} earlier steps"
-    }
   },
   "chat.consult.asking": {
     "value": "{{from}} is asking {{to}}"

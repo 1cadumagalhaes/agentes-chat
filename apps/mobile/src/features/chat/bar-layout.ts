@@ -10,7 +10,7 @@ import type { HeaderAction, HeaderMenuItem } from "@/ui/headerActions";
  *   pill in the middle of the screen (`centredRoom` for `ONE_A_SIDE`) in every conversation. "…" is the system's menu
  *   while something has no room on the bar (an agent's tasks and its computer, a channel's search and its computer's
  *   line): those first, each saying how it stands, then the conversation's options. While something waits on the reader
- *   it carries their count in amber (iOS 26). An agent's work shows on its face, which wears the rings (a bar item's
+ *   it carries their count in amber (iOS 26). An agent's work shows on its face, which wears the ring (a bar item's
  *   image holds still).
  * - `today`, the bar before it, kept for the preview to compare: the agent's tasks and its computer's line drawn by us
  *   first in the right group (`lead`), its computer and "…" (the app's sheet) after them, and the pill in the room left
@@ -64,8 +64,8 @@ export interface BarLayout {
   sides: { left: number; right: number } | null;
   /** `today`: the system's buttons besides "…" (`pillRoom`). */
   extraActions: number;
-  /** The agent's face wears the rings for its tasks at work, here or elsewhere. */
-  orbit: boolean;
+  /** The agent's face wears its aura for its tasks at work, here or elsewhere. */
+  aura: boolean;
 }
 
 /** Where the conversation's things stand on its bar, laid out as `variant`. */
@@ -85,7 +85,7 @@ export function barLayout(variant: BarVariant, facts: BarFacts): BarLayout {
       moreBadge: 0,
       sides: null,
       extraActions: right.length,
-      orbit: false,
+      aura: facts.working > 0,
     };
   }
   return {
@@ -104,7 +104,7 @@ export function barLayout(variant: BarVariant, facts: BarFacts): BarLayout {
     moreBadge: facts.you,
     sides: ONE_A_SIDE,
     extraActions: 0,
-    orbit: facts.working > 0,
+    aura: facts.working > 0,
   };
 }
 
@@ -170,7 +170,7 @@ export function computerStanding(t: TFunction, entry: EntryState, words: EntryWo
  * react-native-screens then makes new items, which may close the menu as it is read (ADR 0128 addendum).
  * - A channel's search.
  * - The agent's tasks, with what waits on the reader ("1 waits for you"). How many it has and how many work are on its
- *   tasks' screen, and its work is the rings on its face.
+ *   tasks' screen, and its work is the ring on its face.
  * - Its computer, with how it stands while someone is needed there or holds it, or it can't be used (`STANDING`), and,
  *   while turns wait for it, its line first ("3 in line · …"), which the row then opens (the line's sheet leads on to
  *   the computer).

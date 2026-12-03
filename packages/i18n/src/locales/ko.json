@@ -8334,6 +8334,10 @@
       "label": "코드 실행",
       "description": "에이전트의 컴퓨터에서 코드와 스킬 스크립트를 실행해요. 파일은 대화가 바뀌어도 남아 있어요."
     },
+    "sandbox_files": {
+      "label": "파일만",
+      "description": "에이전트 컴퓨터의 자기 폴더에 있는 파일을 명령 없이 읽고 편집합니다."
+    },
     "browser_use": {
       "label": "브라우저 사용",
       "description": "자기 컴퓨터의 자체 브라우저로 웹사이트를 탐색해요(로그인은 에이전트별로 유지)."
@@ -9314,7 +9318,10 @@
         "issue_created": "새 Sentry 오류"
       },
       "github": {
-        "pr_opened": "GitHub에서 PR 열림"
+        "pr_opened": "GitHub에서 PR 열림",
+        "pr_updated": "GitHub PR에 새 커밋이 올라왔을 때",
+        "pr_comment": "GitHub PR에 댓글이 달렸을 때",
+        "pr_closed": "GitHub에서 PR이 병합되거나 닫혔을 때"
       },
       "issue": {
         "created": "agentes에서 작업 생성됨"
@@ -9328,6 +9335,31 @@
     },
     "when": {
       "event": "실행 시점: {{event}}"
+    },
+    "github": {
+      "title": "대상 풀 리퀘스트",
+      "repos": "저장소",
+      "reposExample": "owner/name 또는 owner/*. 비워 두면: 에이전트가 쓸 수 있는 모든 저장소.",
+      "reposInvalid": "각 저장소를 owner/name 형식으로 쓰세요(예: octo-org/app).",
+      "reposPlaceholder": "octo-org/app",
+      "byOurAgents": "우리 에이전트가 연 풀 리퀘스트만",
+      "authors": "연 사람",
+      "authorsExample": "GitHub 사용자 이름. 비워 두면: 누구나.",
+      "authorsInvalid": "GitHub 사용자 이름을 쓰세요(예: octocat).",
+      "authorsPlaceholder": "octocat",
+      "commenters": "댓글 작성자",
+      "commentersHint": "멤버는 로그인에 쓰는 GitHub 계정으로 판단해요. 아무도 고르지 않으면: 저장소에 쓰기 권한이 있는 사람만.",
+      "commentersSearch": "멤버 검색",
+      "paths": "이 파일이 바뀔 때만",
+      "pathsExample": "src/** 또는 *.md 같은 패턴. 비워 두면: 모든 파일.",
+      "ignorePaths": "변경을 무시할 파일",
+      "ignorePathsExample": "docs/ 또는 *.lock 같은 패턴.",
+      "pathsInvalid": "각 패턴은 200자 미만으로 쓰세요.",
+      "pathsPlaceholder": "src/**",
+      "sameRepoOnly": "포크에서 온 풀 리퀘스트 건너뛰기",
+      "cap": "풀 리퀘스트당 하루 실행 횟수",
+      "capExample": "최대 이 횟수까지. 1부터 {{max}}까지.",
+      "capInvalid": "1부터 {{max}}까지의 정수를 고르세요."
     },
     "form": {
       "active": "활성: 일정에 따라 실행",
@@ -12920,7 +12952,8 @@
       "none": "접근 안 함",
       "read": "읽기",
       "write": "읽기 및 쓰기",
-      "custom": "사용자 지정"
+      "custom": "사용자 지정",
+      "files": "파일만"
     },
     "levelOf": "{{name}}의 수준",
     "cell": "{{resource}}의 {{agent}}: {{level}}",
@@ -12930,6 +12963,15 @@
     "asksLegend": "승인 요청",
     "customText": "도구별로 허용돼 있어요. 수준을 고르면 간단해져요.",
     "lockedShell": "끄면: 컴퓨터에서 생각하지만 agentes.chat 도구로만 작업하며 셸이나 파일은 쓰지 않습니다.",
+    "filesOnlyShell": "파일만: 자기 폴더의 파일을 프로그램 자체의 파일 도구로 읽고 편집하며, 셸은 쓰지 않습니다.",
+    "filesOnlyLocked": "파일만: 이 에이전트의 프로그램은 파일 도구로만 제한할 수 없어서, agentes.chat 도구로 파일을 읽고 편집하며 셸은 쓰지 않습니다.",
+    "ownMcp": {
+      "title": "{{machine}}의 MCP 서버",
+      "off": "꺼짐",
+      "every": "그곳의 모든 서버",
+      "note": "코드 실행과는 별개의 설정이에요. 셸이 없어도 켜져 있고, 각 도구는 승인 설정에 따라 물어봐요.",
+      "change": "변경"
+    },
     "noTools": "아직 도구가 없어요.",
     "toolsMore_other": "{{tools}} 외 {{count}}개",
     "noAgents": "에이전트를 만들면 쓸 앱과 앱별로 할 일을 정할 수 있어요.",
@@ -12982,6 +13024,7 @@
         "write": "요청한 사람을 위해 리마인더와 루틴을 만들어요."
       },
       "sandbox": {
+        "read": "컴퓨터의 자기 폴더에 있는 파일을 읽고 편집해요. 명령은 실행하지 않아요.",
         "write": "에이전트의 컴퓨터에서 코드를 실행해요."
       },
       "browser": {
@@ -16347,6 +16390,9 @@
       "actTakeOver": "지시나 에이전트를 바꾸려면 먼저 루틴을 넘겨받으세요.",
       "takeOverNoAccess": "루틴을 넘겨받으려면 먼저 루틴의 대화에 참여하세요.",
       "agentNotInChannel": "먼저 에이전트를 대화에 추가하세요.",
+      "githubRepoInvalid": "각 저장소를 owner/name 형식으로 쓰세요({{repo}}는 아니에요).",
+      "githubAuthorInvalid": "{{login}}은 GitHub 사용자 이름이 아니에요. 철자를 확인하세요.",
+      "githubRepoNotAllowed": "에이전트는 {{repo}}를 쓸 수 없어요. 에이전트의 저장소에 추가하거나 여기서 빼세요.",
       "webhookPaused": "테스트하려면 루틴을 켜세요.",
       "groupByInvalid": "conversation.id처럼 점 사이마다 필드 이름이 있는 경로를 입력하세요.",
       "continueExtraOff": "이 요금제의 사용 기간 한도를 다 썼고, 이 에이전트의 긴 작업은 요금제의 유료 추가 사용량을 쓰지 않아요. 초기화 후에 이어서 해요.",
@@ -19063,10 +19109,6 @@
       "code": "코드 업데이트 중…",
       "held": "승인 대기 중…",
       "said": "“{{text}}”"
-    },
-    "trail": {
-      "label": "{{name}}이(가) 지금까지 한 일",
-      "earlier_other": "이전 단계 {{count}}개"
     },
     "consult": {
       "asking": "{{from}}이(가) {{to}}에게 묻는 중",

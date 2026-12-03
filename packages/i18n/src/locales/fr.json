@@ -8989,6 +8989,10 @@
       "label": "Exécuter du code",
       "description": "Exécuter du code et des scripts de compétences sur l'ordinateur de l'agent. Les fichiers restent d'une conversation à l'autre."
     },
+    "sandbox_files": {
+      "label": "Fichiers seulement",
+      "description": "Lire et modifier les fichiers de ses dossiers sur l'ordinateur de l'agent, sans commandes."
+    },
     "browser_use": {
       "label": "Utiliser un navigateur",
       "description": "Naviguer sur des sites dans son propre navigateur, sur son ordinateur (connexions conservées par agent)."
@@ -10016,7 +10020,10 @@
         "issue_created": "Nouvelle erreur Sentry"
       },
       "github": {
-        "pr_opened": "PR ouverte sur GitHub"
+        "pr_opened": "PR ouverte sur GitHub",
+        "pr_updated": "Nouveaux commits sur une PR sur GitHub",
+        "pr_comment": "Commentaire sur une PR sur GitHub",
+        "pr_closed": "PR fusionnée ou fermée sur GitHub"
       },
       "issue": {
         "created": "Tâche créée dans agentes"
@@ -10030,6 +10037,31 @@
     },
     "when": {
       "event": "Quand : {{event}}"
+    },
+    "github": {
+      "title": "Quelles pull requests",
+      "repos": "Dépôts",
+      "reposExample": "propriétaire/nom ou propriétaire/*. Vide : tous les dépôts que l'agent peut utiliser.",
+      "reposInvalid": "Écrivez chaque dépôt sous la forme propriétaire/nom, par exemple octo-org/app.",
+      "reposPlaceholder": "octo-org/app",
+      "byOurAgents": "Seulement les pull requests ouvertes par nos agents",
+      "authors": "Ouvertes par",
+      "authorsExample": "Noms d'utilisateur GitHub. Vide : n'importe qui.",
+      "authorsInvalid": "Écrivez des noms d'utilisateur GitHub, par exemple octocat.",
+      "authorsPlaceholder": "octocat",
+      "commenters": "Commentaires de",
+      "commentersHint": "Chaque membre compte par le compte GitHub avec lequel il se connecte. Personne de coché : seulement les personnes avec un accès en écriture au dépôt.",
+      "commentersSearch": "Rechercher des membres",
+      "paths": "Seulement quand ces fichiers changent",
+      "pathsExample": "Motifs comme src/** ou *.md. Vide : n'importe quel fichier.",
+      "ignorePaths": "Ignorer les changements dans",
+      "ignorePathsExample": "Motifs comme docs/ ou *.lock.",
+      "pathsInvalid": "Gardez chaque motif sous 200 caractères.",
+      "pathsPlaceholder": "src/**",
+      "sameRepoOnly": "Ignorer les pull requests venant de forks",
+      "cap": "Exécutions par pull request et par jour",
+      "capExample": "Au plus ce nombre. De 1 à {{max}}.",
+      "capInvalid": "Choisissez un nombre entier de 1 à {{max}}."
     },
     "form": {
       "active": "Active : s'exécute selon l'horaire",
@@ -13989,7 +14021,8 @@
       "none": "Aucun accès",
       "read": "Lecture",
       "write": "Lecture et écriture",
-      "custom": "Personnalisé"
+      "custom": "Personnalisé",
+      "files": "Fichiers seulement"
     },
     "levelOf": "Niveau dans {{name}}",
     "cell": "{{agent}} dans {{resource}} : {{level}}",
@@ -14001,6 +14034,15 @@
     "asksLegend": "demande une approbation",
     "customText": "Accordé outil par outil. Choisissez un niveau pour simplifier.",
     "lockedShell": "Désactivé : il réfléchit sur son ordinateur, mais n’agit qu’avec les outils d’agentes.chat, sans terminal ni fichiers.",
+    "filesOnlyShell": "Fichiers seulement : il lit et modifie les fichiers de ses dossiers avec les outils de fichiers de son propre programme, sans terminal.",
+    "filesOnlyLocked": "Fichiers seulement : le programme de cet agent ne peut pas se limiter à ses outils de fichiers, il lit et modifie donc les fichiers avec les outils d’agentes.chat, sans terminal.",
+    "ownMcp": {
+      "title": "Serveurs MCP sur {{machine}}",
+      "off": "Désactivés",
+      "every": "Tous les serveurs de cet ordinateur",
+      "note": "Un réglage à part, distinct d’Exécuter du code : ils restent actifs sans terminal, et chaque outil demande selon les approbations.",
+      "change": "Modifier"
+    },
     "noTools": "Aucun outil pour l'instant.",
     "toolsMore_one": "{{tools}} et {{count}} autre",
     "toolsMore_many": "{{tools}} et {{count}} autres",
@@ -14055,6 +14097,7 @@
         "write": "Crée des rappels et des routines pour la personne qui l'a demandé."
       },
       "sandbox": {
+        "read": "Lit et modifie les fichiers de ses dossiers sur son ordinateur, sans commandes.",
         "write": "Exécute du code sur l'ordinateur de l'agent."
       },
       "browser": {
@@ -17562,6 +17605,9 @@
       "actTakeOver": "Reprenez la routine avant de modifier ses instructions ou son agent.",
       "takeOverNoAccess": "Rejoignez la conversation de la routine avant de la reprendre.",
       "agentNotInChannel": "Ajoutez d'abord l'agent à la conversation.",
+      "githubRepoInvalid": "Écrivez chaque dépôt sous la forme propriétaire/nom ({{repo}} n'en est pas un).",
+      "githubAuthorInvalid": "{{login}} n'est pas un nom d'utilisateur GitHub. Vérifiez l'orthographe.",
+      "githubRepoNotAllowed": "L'agent ne peut pas utiliser {{repo}}. Ajoutez-le aux dépôts de l'agent, ou retirez-le d'ici.",
       "webhookPaused": "Activez la routine pour la tester.",
       "groupByInvalid": "Saisissez un chemin comme conversation.id, avec un nom de champ entre chaque point.",
       "continueExtraOff": "La fenêtre de cet abonnement est épuisée et le travail long de cet agent n'utilise pas l'usage supplémentaire payant de l'abonnement. Il reprendra après la réinitialisation.",
@@ -20374,12 +20420,6 @@
       "code": "Mise à jour du code…",
       "held": "En attente d'approbation…",
       "said": "« {{text}} »"
-    },
-    "trail": {
-      "label": "Ce que {{name}} a fait jusqu’ici",
-      "earlier_one": "{{count}} étape précédente",
-      "earlier_many": "{{count}} étapes précédentes",
-      "earlier_other": "{{count}} étapes précédentes"
     },
     "consult": {
       "asking": "{{from}} interroge {{to}}",

@@ -9,6 +9,7 @@ import {
   CONTEXT_LIMIT_PROTOCOL,
   CONVERSATION_PROTOCOL,
   createMemoryPubSub,
+  FILES_TURN_PROTOCOL,
   HELD_TURN_PROTOCOL,
   MACHINE_PROTOCOL_VERSION,
   type MachineReplies,
@@ -914,12 +915,12 @@ test("brain.warm: a locked-down turn (the right hand's) warms with its turn's ow
   expect(launch(warm)).toMatchObject({ permissions: { mode: "chat" }, personalMcp: false, codeSession: undefined });
 });
 
-test("the owner's picked MCP servers ride on a work turn and its warm start, never on a locked or plan one", async () => {
+test("the owner's picked MCP servers ride on a work turn and its warm start, on a locked one from protocol 102, never on a plan one", async () => {
   const pubsub = createMemoryPubSub();
   const box = { v: 1, epk: "e", iv: "i", ct: "c" } as never;
   const asked: boolean[] = [];
-  const run = async (mode: "work" | "chat" | "plan", keyed: boolean) => {
-    const { hub, calls } = fakeHub(pubsub, { status: status({ protocol: BRAIN_WARM_PROTOCOL }) });
+  const run = async (mode: "work" | "chat" | "plan" | "files", keyed: boolean, protocol = BRAIN_WARM_PROTOCOL) => {
+    const { hub, calls } = fakeHub(pubsub, { status: status({ protocol }) });
     const brain = createClaudeCodeBrain({
       hub,
       pubsub,
@@ -947,11 +948,21 @@ test("the owner's picked MCP servers ride on a work turn and its warm start, nev
   const keyed = await run("work", true);
   expect(keyed.map((r) => r.op)).toEqual(["brain.turn"]);
   expect(keyed[0]?.localMcp).toMatchObject({ keyId: "k" });
-  // The right hand's locked turn: never asked, never sent.
+  // A locked turn on a runner before `FILES_TURN_PROTOCOL`: never asked, never sent; "Files only" is locked there.
   asked.length = 0;
   const locked = await run("chat", false);
   expect(asked).toEqual([]);
   expect(locked.every((r) => r.localMcp === undefined && r.personalMcp === false)).toBe(true);
+  const oldFiles = await run("files", false);
+  expect(asked).toEqual([]);
+  expect(oldFiles.every((r) => (r.permissions as { mode?: string }).mode === "chat" && !r.localMcp)).toBe(true);
+  // From it, they follow their own setting, not Run code: a locked turn and a files one load them too.
+  for (const mode of ["chat", "files"] as const) {
+    const sent = await run(mode, false, FILES_TURN_PROTOCOL);
+    expect(sent.every((r) => (r.permissions as { mode?: string }).mode === mode)).toBe(true);
+    expect(sent.every((r) => (r.localMcp as { servers?: unknown[] } | undefined)?.servers?.length === 1)).toBe(true);
+  }
+  asked.length = 0;
   // A plan turn loads none of them either, so no Vault key is released (or recorded as used) for it.
   const plan = await run("plan", true);
   expect(asked).toEqual([]);

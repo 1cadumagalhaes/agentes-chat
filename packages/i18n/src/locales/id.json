@@ -8372,6 +8372,10 @@
       "label": "Jalankan kode",
       "description": "Jalankan kode dan skrip skill di komputer agen. File tetap tersimpan antarpercakapan."
     },
+    "sandbox_files": {
+      "label": "Hanya file",
+      "description": "Membaca dan mengedit file di foldernya di komputer agen, tanpa perintah."
+    },
     "browser_use": {
       "label": "Pakai browser",
       "description": "Menjelajah situs di browsernya sendiri di komputernya (login disimpan per agen)."
@@ -9361,7 +9365,10 @@
         "issue_created": "Error Sentry baru"
       },
       "github": {
-        "pr_opened": "PR dibuka di GitHub"
+        "pr_opened": "PR dibuka di GitHub",
+        "pr_updated": "Commit baru di PR GitHub",
+        "pr_comment": "Komentar di PR GitHub",
+        "pr_closed": "PR digabung atau ditutup di GitHub"
       },
       "issue": {
         "created": "Tugas dibuat di agentes"
@@ -9375,6 +9382,31 @@
     },
     "when": {
       "event": "Kapan: {{event}}"
+    },
+    "github": {
+      "title": "Pull request yang mana",
+      "repos": "Repositori",
+      "reposExample": "pemilik/nama atau pemilik/*. Kosong: semua repositori yang boleh dipakai agen.",
+      "reposInvalid": "Tulis setiap repositori sebagai pemilik/nama, misalnya octo-org/app.",
+      "reposPlaceholder": "octo-org/app",
+      "byOurAgents": "Hanya pull request yang dibuka agen kami",
+      "authors": "Dibuka oleh",
+      "authorsExample": "Nama pengguna GitHub. Kosong: siapa saja.",
+      "authorsInvalid": "Tulis nama pengguna GitHub, misalnya octocat.",
+      "authorsPlaceholder": "octocat",
+      "commenters": "Komentar dari",
+      "commentersHint": "Anggota dihitung dari akun GitHub yang mereka pakai untuk masuk. Tidak ada yang dipilih: hanya orang dengan akses tulis ke repositori.",
+      "commentersSearch": "Cari anggota",
+      "paths": "Hanya saat file ini berubah",
+      "pathsExample": "Pola seperti src/** atau *.md. Kosong: file apa saja.",
+      "ignorePaths": "Abaikan perubahan pada",
+      "ignorePathsExample": "Pola seperti docs/ atau *.lock.",
+      "pathsInvalid": "Buat setiap pola kurang dari 200 karakter.",
+      "pathsPlaceholder": "src/**",
+      "sameRepoOnly": "Lewati pull request dari fork",
+      "cap": "Jalankan per pull request per hari",
+      "capExample": "Paling banyak segini. Dari 1 sampai {{max}}.",
+      "capInvalid": "Pilih bilangan bulat dari 1 sampai {{max}}."
     },
     "form": {
       "active": "Aktif: berjalan sesuai jadwal",
@@ -12986,7 +13018,8 @@
       "none": "Tanpa akses",
       "read": "Baca",
       "write": "Baca dan tulis",
-      "custom": "Kustom"
+      "custom": "Kustom",
+      "files": "Hanya file"
     },
     "levelOf": "Level di {{name}}",
     "cell": "{{agent}} di {{resource}}: {{level}}",
@@ -12996,6 +13029,15 @@
     "asksLegend": "meminta persetujuan",
     "customText": "Diberikan per alat. Pilih level untuk menyederhanakannya.",
     "lockedShell": "Mati: berpikir di komputernya, tetapi hanya bertindak lewat alat agentes.chat, tanpa terminal atau file.",
+    "filesOnlyShell": "Hanya file: membaca dan mengedit file di foldernya dengan alat file milik programnya sendiri, tanpa terminal.",
+    "filesOnlyLocked": "Hanya file: program agen ini tidak bisa dibatasi ke alat filenya, jadi ia membaca dan mengedit file lewat alat agentes.chat, tanpa terminal.",
+    "ownMcp": {
+      "title": "Server MCP di {{machine}}",
+      "off": "Mati",
+      "every": "Semua server di sana",
+      "note": "Pengaturan tersendiri, terpisah dari Jalankan kode: tetap aktif tanpa terminal, dan setiap alat meminta persetujuan sesuai aturan persetujuan.",
+      "change": "Ubah"
+    },
     "noTools": "Belum ada alat.",
     "toolsMore_other": "{{tools}} dan {{count}} lainnya",
     "noAgents": "Buat agen untuk menentukan aplikasi yang dipakainya dan apa yang dilakukannya di tiap aplikasi.",
@@ -13048,6 +13090,7 @@
         "write": "Membuat pengingat dan rutinitas untuk siapa pun yang meminta."
       },
       "sandbox": {
+        "read": "Membaca dan mengedit file di foldernya di komputernya, tanpa perintah.",
         "write": "Menjalankan kode di komputer agen."
       },
       "browser": {
@@ -16413,6 +16456,9 @@
       "actTakeOver": "Ambil alih rutinitas sebelum mengubah instruksi atau agennya.",
       "takeOverNoAccess": "Bergabunglah ke percakapan rutinitas sebelum mengambil alihnya.",
       "agentNotInChannel": "Tambahkan agen ke percakapan dulu.",
+      "githubRepoInvalid": "Tulis setiap repositori sebagai pemilik/nama ({{repo}} bukan).",
+      "githubAuthorInvalid": "{{login}} bukan nama pengguna GitHub. Periksa penulisannya.",
+      "githubRepoNotAllowed": "Agen tidak boleh memakai {{repo}}. Tambahkan ke repositori agen, atau hapus dari sini.",
       "webhookPaused": "Aktifkan rutinitas untuk mengujinya.",
       "groupByInvalid": "Tulis jalur seperti conversation.id, dengan nama kolom di antara setiap titik.",
       "continueExtraOff": "Jatah periode paket ini sudah habis dan pekerjaan panjang agen ini tidak memakai pemakaian tambahan berbayar dari paket. Agen melanjutkan setelah reset.",
@@ -19131,10 +19177,6 @@
       "code": "Memperbarui kode…",
       "held": "Menunggu persetujuan…",
       "said": "“{{text}}”"
-    },
-    "trail": {
-      "label": "Yang sudah dikerjakan {{name}}",
-      "earlier_other": "{{count}} langkah sebelumnya"
     },
     "consult": {
       "asking": "{{from}} sedang bertanya ke {{to}}",

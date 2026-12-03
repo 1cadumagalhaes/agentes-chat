@@ -12,7 +12,7 @@ import { Chip, Icon, type IconName, PlanStrip, ProviderLogo, Select, useNow as u
 import type { TFunction } from "i18next";
 import { createContext, type ReactNode, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AgentAvatar, AgentSpinner } from "@/components/AgentAvatar";
+import { AgentAvatar } from "@/components/AgentAvatar";
 import { MachineIcon } from "@/components/machine-bits";
 import { useOrg } from "@/components/org-context";
 import { colorOf } from "@/components/Sky";
@@ -201,10 +201,10 @@ export function missionSummaryStatusKey(m: Pick<ThreadMissionSummary, "status" |
   return working ? "working" : "active";
 }
 
-const STATUS_ICON: Record<MissionStatusKey, IconName> = {
+/** At work, no icon: the face of the mission's agent beside the chip wears its aura (ADR 0084 §26). */
+const STATUS_ICON: Record<Exclude<MissionStatusKey, "working">, IconName> = {
   needsYou: "waiting",
   proposed: "document",
-  working: "spinner",
   active: "play",
   paused: "pause",
   awaitingClose: "flag",
@@ -216,21 +216,16 @@ const STATUS_ICON: Record<MissionStatusKey, IconName> = {
 export function MissionStatusChip({
   mission,
   status,
-  agentId,
 }: {
-  mission?: Pick<Mission, "status" | "runningTasks" | "pending" | "canAct" | "agentId">;
+  mission?: Pick<Mission, "status" | "runningTasks" | "pending" | "canAct">;
   /** A state already known (a thread row's summary). */
   status?: MissionStatusKey;
-  /** Whose work it is ("Trabalhando" in that agent's tones); the mission's agent by default. */
-  agentId?: string;
 }) {
   const { t } = useTranslation();
   const key = status ?? (mission ? missionStatusKey(mission) : "active");
-  const who = agentId ?? mission?.agentId;
   return (
     <Chip
-      icon={STATUS_ICON[key]}
-      lead={key === "working" && who ? <AgentSpinner agentId={who} /> : undefined}
+      icon={key === "working" ? undefined : STATUS_ICON[key]}
       tone={key === "needsYou" || key === "awaitingClose" ? "waiting" : "neutral"}
     >
       {t(`missions.status.${key}`)}

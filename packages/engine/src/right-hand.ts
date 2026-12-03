@@ -18,7 +18,7 @@ import { personBehindCall } from "./requester";
 import type { RoutineBrief } from "./routine-brief";
 import { runnerUpdateWay } from "./runner-update";
 import { type AgentRun, isCliFailure } from "./runs";
-import { SANDBOX_SCOPE } from "./sandbox-scope";
+import { SANDBOX_FILES_SCOPE, SANDBOX_SCOPE } from "./sandbox-scope";
 import { scrubSignIns } from "./tool-detail";
 import type { ToolContext } from "./tools/types";
 
@@ -100,7 +100,7 @@ export const RIGHT_HAND_NOT_OFFERED: ReadonlySet<string> = new Set([
 ]);
 
 /** The grant rows it is made with: its computer's scopes, used in a seat there, a person's own or the shared one (ADR 0175). */
-export const RIGHT_HAND_COMPUTER_GRANTS = ["sandbox:run", "browser:use", "desktop:use"] as const;
+export const RIGHT_HAND_COMPUTER_GRANTS = ["sandbox:run", "sandbox:files", "browser:use", "desktop:use"] as const;
 
 /**
  * Its owner (the person accountable for it) is the workspace's longest-standing owner who can still sign in: set
@@ -359,34 +359,41 @@ export async function rightHandAwayRun(db: Executor, run: { orgId: string; agent
 export const RIGHT_HAND_TURN = { mode: "chat" } as const;
 
 /**
+ * How a computer turn is locked (`turnLock`): `chat` to our tools only (`RIGHT_HAND_TURN`), `files` to our tools and
+ * the CLI's own file tools in the agent's folders (ADR 0252 addendum 2026-12-03); null for a turn with its shell.
+ */
+export type TurnLock = "chat" | "files" | null;
+
+/**
  * Whether a computer turn is locked to our tools (`RIGHT_HAND_TURN`): the right hand's; one of a run an integration
  * app's message started (ADR 0252), where the CLI's own shell and files would read the computer, unasked, for someone
  * outside; and a computer-brain agent's whose "Run code" (`sandbox:run`) is off, or on a computer whose Commands switch
- * is off (ADR 0252 addendum), so either switch means no shell for every brain. Grants are read fresh, never cached.
+ * is off (ADR 0252 addendum), so either switch means no shell for every brain. A computer-brain agent at "Files only"
+ * (`sandbox:files` without `sandbox:run`) is locked to `files`: no shell, its CLI's file tools kept where the brain
+ * can be held to them (the caller's to downgrade to `chat` where it can't). Grants are read fresh, never cached.
  * `turn.computer` marks a turn known to think on a computer: a model agent's mission turn runs Claude Code there, so the
  * Commands switch applies to it too, while Run code stays a computer-brain agent's (the agents migration 0378 covers).
  */
-export async function locksTurn(
+export async function turnLock(
   db: Executor,
   agent: { id: string; builtin?: string | null; brain?: string | null; machineId?: string | null } | null | undefined,
   turn: { orgId: string; runId: string; machineId?: string | null; computer?: boolean },
-): Promise<boolean> {
-  if (isRightHand(agent) || fromApp(await runAuthorityById(db, turn.orgId, turn.runId))) return true;
-  if (!agent || !(turn.computer ?? isComputerBrain(agent.brain))) return false;
+): Promise<TurnLock> {
+  if (isRightHand(agent) || fromApp(await runAuthorityById(db, turn.orgId, turn.runId))) return "chat";
+  if (!agent || !(turn.computer ?? isComputerBrain(agent.brain))) return null;
   const machineId = turn.machineId ?? agent.machineId;
-  const [[grant], [machine]] = await Promise.all([
+  const [grants, [machine]] = await Promise.all([
     db
-      .select({ id: schema.agentScopes.id })
+      .select({ scope: schema.agentScopes.scope })
       .from(schema.agentScopes)
       .where(
         and(
           eq(schema.agentScopes.orgId, turn.orgId),
           eq(schema.agentScopes.agentId, agent.id),
           isNull(schema.agentScopes.connectionId),
-          eq(schema.agentScopes.scope, SANDBOX_SCOPE),
+          inArray(schema.agentScopes.scope, [SANDBOX_SCOPE, SANDBOX_FILES_SCOPE]),
         ),
-      )
-      .limit(1),
+      ),
     machineId
       ? db
           .select({ access: schema.machines.access })
@@ -394,8 +401,13 @@ export async function locksTurn(
           .where(and(eq(schema.machines.orgId, turn.orgId), eq(schema.machines.id, machineId)))
       : [],
   ]);
-  return (isComputerBrain(agent.brain) && !grant) || machine?.access?.tools.commands === false;
+  if (machine?.access?.tools.commands === false) return "chat";
+  if (!isComputerBrain(agent.brain) || grants.some((g) => g.scope === SANDBOX_SCOPE)) return null;
+  return grants.length > 0 ? "files" : "chat";
 }
+
+/** Whether a computer turn has no shell of its own (`turnLock`: `chat` or `files`). */
+export const locksTurn = async (...args: Parameters<typeof turnLock>) => (await turnLock(...args)) !== null;
 
 type ThinkingAgent = Pick<Agent, "orgId" | "brainAccountId" | "machineId"> &
   Partial<Pick<Agent, "builtin" | "ownerUserId" | "brain" | "brainModel" | "brainEffort" | "brainAccountLentBy">> &

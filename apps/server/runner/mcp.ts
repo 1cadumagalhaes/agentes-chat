@@ -1596,22 +1596,49 @@ export const CHAT_DENIED_TOOLS = [
 ] as const;
 
 /**
+ * A `files` turn's own tools (ADR 0252 addendum 2026-12-03): its files in its folders, and ToolSearch for ours. Never a
+ * shell.
+ */
+export const FILES_TOOLS = ["Read", "Edit", "Write", "Glob", "Grep", "ToolSearch"] as const;
+/** Everything a `chat` turn is denied but a `files` turn's own tools. */
+export const FILES_DENIED_TOOLS = CHAT_DENIED_TOOLS.filter((t) => !(FILES_TOOLS as readonly string[]).includes(t));
+
+/**
  * A `chat` turn's guard, read on Claude Code's `system` `init` (it lists every tool the model gets, and the MCP
  * servers): anything but our bridge (`mcp__agentes__…`, server `agentes`) is a breach, and so is an `init` without
  * the lists. A tool a new version adds that `--tools ""` doesn't take away stops the turn before it can run.
+ * `servers`: the owner's servers the turn loads (`localMcp`, named as in its MCP config), with their tools.
  */
-export const chatToolsBreach = (init: Record<string, unknown>) => toolsBreach(init, []);
+export const chatToolsBreach = (init: Record<string, unknown>, servers: readonly string[] = []) =>
+  toolsBreach(init, [], servers);
+
+/** A `files` turn's (ADR 0252 addendum 2026-12-03): `chatToolsBreach` with Claude Code's own file tools too. */
+export const filesToolsBreach = (init: Record<string, unknown>, servers: readonly string[] = []) =>
+  toolsBreach(init, FILES_TOOLS, servers);
 
 /** The same for a delegated CLI, which keeps ToolSearch to load our tools and nothing else of its own. */
 export const delegatedToolsBreach = (init: Record<string, unknown>) => toolsBreach(init, ["ToolSearch"]);
 
-function toolsBreach(init: Record<string, unknown>, own: readonly string[]): string | null {
+/** Claude Code's name for a server's tools: each character outside `[A-Za-z0-9_-]` becomes `_` (`localMcpNameOk`). */
+const toolPrefixOf = (server: string) => `mcp__${server.replace(/[^A-Za-z0-9_-]/g, "_")}__`;
+
+function toolsBreach(
+  init: Record<string, unknown>,
+  own: readonly string[],
+  local: readonly string[] = [],
+): string | null {
   const version = typeof init.claude_code_version === "string" ? ` ${init.claude_code_version.slice(0, 40)}` : "";
   if (!Array.isArray(init.tools) || !Array.isArray(init.mcp_servers)) {
     return `Claude Code${version} didn't list its tools, so the turn stopped before it began.`;
   }
-  const tools = init.tools.filter((t) => typeof t !== "string" || !(t.startsWith("mcp__agentes__") || own.includes(t)));
-  const servers = init.mcp_servers.filter((s) => (s as { name?: unknown } | null)?.name !== "agentes");
+  const prefixes = ["mcp__agentes__", ...local.map(toolPrefixOf)];
+  const tools = init.tools.filter(
+    (t) => typeof t !== "string" || !(prefixes.some((p) => t.startsWith(p)) || own.includes(t)),
+  );
+  const servers = init.mcp_servers.filter((s) => {
+    const name = (s as { name?: unknown } | null)?.name;
+    return name !== "agentes" && !(typeof name === "string" && local.includes(name));
+  });
   if (tools.length === 0 && servers.length === 0) return null;
   const names = [
     ...tools.map((t) => String(t)),
@@ -1652,7 +1679,7 @@ const PLAN_DENY = ["Edit", "Write", "NotebookEdit"];
  * rules), so the prompt tool reads where it goes; `plan` and `chat` deny inline code.
  */
 export function claudePermissionSettings(
-  mode: "plan" | "work" | "chat",
+  mode: "plan" | "work" | "chat" | "files",
   missionAllow: string[] = [],
   /** An item's mission folder when it runs elsewhere (its worktree or subfolder). */
   missionFolder?: string,
@@ -1680,6 +1707,16 @@ export function claudePermissionSettings(
       permissions: {
         allow: ["mcp__agentes"],
         deny: [...CHAT_DENIED_TOOLS, ...ALWAYS_DENY_RULES, ...INLINE_CODE_DENY_RULES, ...homeDeny],
+      },
+    };
+  }
+  // "Files only" (ADR 0252 addendum 2026-12-03): its file tools in its folders, edits accepted there by the launch's
+  // mode; any other of its own tools refused, and an edit elsewhere reaches our prompt tool, which refuses it.
+  if (mode === "files") {
+    return {
+      permissions: {
+        allow: ["mcp__agentes"],
+        deny: [...FILES_DENIED_TOOLS, ...ALWAYS_DENY_RULES, ...INLINE_CODE_DENY_RULES, ...homeDeny],
       },
     };
   }
