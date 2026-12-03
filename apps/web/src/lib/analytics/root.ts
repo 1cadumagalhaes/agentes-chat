@@ -1,28 +1,15 @@
 import { useApi, useAuthConfig, useMe } from "@agenteschat/client";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import type { analytics as Controller } from "./index";
+
+/** The controller (`./index`), loaded apart from the first load (`scripts/bundle-budget.ts`). */
+const controller = () => import("./index").then((m) => m.analytics);
 
 /**
- * The app root's side of product analytics (ADR 0274). The controller (`./index`) stays out of the first load
- * (`scripts/bundle-budget.ts`): the screens that say something (the onboarding, the welcome) import it, and this hook
- * only where the server collects. Where it doesn't, the controller never learns a server, so whatever a screen said
- * waits in it and goes nowhere.
- */
-let ready: typeof Controller | null = null;
-let loading: Promise<typeof Controller> | null = null;
-const controller = () => {
-  loading ??= import("./index").then((m) => {
-    ready = m.analytics;
-    return m.analytics;
-  });
-  return loading;
-};
-
-/**
- * Keeps the controller on the server and the signed-in person, once at the app's root: signed out, or with analytics
- * turned off (`productAnalytics`), what waits is dropped and nothing more is said. What waits goes as the page hides, so
- * a tab closed right after a step still says it.
+ * Product analytics at the app's root (ADR 0274), only where the server collects: keeps the controller on this server
+ * and the signed-in person; signed out, or with analytics turned off (`productAnalytics`), what waits is dropped and
+ * nothing more is said. Where the server doesn't collect, the controller never loads here or learns a server, so
+ * whatever a screen said waits in it and goes nowhere.
  */
 export function useAnalytics() {
   const api = useApi();
@@ -53,17 +40,4 @@ export function useAnalytics() {
       gone = true;
     };
   }, [collects, id, language]);
-  useEffect(() => {
-    // As the page hides, at once: a send started after the event may never leave.
-    const flush = () => ready?.flush();
-    const hidden = () => {
-      if (document.visibilityState === "hidden") flush();
-    };
-    document.addEventListener("visibilitychange", hidden);
-    window.addEventListener("pagehide", flush);
-    return () => {
-      document.removeEventListener("visibilitychange", hidden);
-      window.removeEventListener("pagehide", flush);
-    };
-  }, []);
 }

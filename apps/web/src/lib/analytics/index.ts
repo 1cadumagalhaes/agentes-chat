@@ -5,10 +5,19 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 /**
  * The web app's product analytics (`@agenteschat/client/lib/analytics`, ADR 0274), apart from the installation's
  * usage report (`TELEMETRY`): what the person does goes to this server, which sends it on where it collects. Imported
- * by the screens that say something and, once the server answered, by the root (`./root`), never by the first screen's
+ * by the screens that say something and by the root where the server collects (`./root`), never by the first load's
  * code.
  */
 export const analytics = createAnalytics();
+
+// What waits goes as the page hides, at once (a send started later may never leave): a tab closed right after a step
+// still says it.
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") analytics.flush();
+  });
+  window.addEventListener("pagehide", analytics.flush);
+}
 
 /**
  * The person's switch (the onboarding's line, Settings › Your account): `shown` only where the server collects, `on`
