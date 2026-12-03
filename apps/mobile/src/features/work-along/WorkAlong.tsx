@@ -230,15 +230,16 @@ export function AlongStrip() {
 /**
  * On the iPhone where the system's bottom toolbar stands in the tab bar's place (`features/dock/SectionBar`): the same
  * line in a capsule of the system's glass over the toolbar, the screen's width less its margins. It is simply there,
- * with no fade: the system's glass is not drawn at all under a view that starts at no opacity. It reads the line
- * itself, so its clock redraws only it; the lists keep its room at their end (`ALONG_OVER_TOOLBAR`).
+ * with no fade: the system's glass is not drawn at all under a view that starts at no opacity. It stands over the
+ * toolbar's glass by the screen's bottom edge, as the system places the toolbar (`TOOLBAR_RISE`), not by the bottom
+ * safe area. It reads the line itself, so its clock redraws only it; the lists keep its room at their end
+ * (`ALONG_OVER_TOOLBAR`).
  */
 export function AlongOverToolbar() {
-  const safe = useSafeAreaInsets();
   const along = useWorkAlong();
   if (!along) return null;
   return (
-    <View pointerEvents="box-none" style={[styles.over, { bottom: safe.bottom + TOOLBAR_RISE }]}>
+    <View pointerEvents="box-none" style={[styles.over, { bottom: TOOLBAR_RISE }]}>
       <Glass liquid interactive={false} style={styles.capsule}>
         <WorkAlongLine lead={along.lead} others={along.others} />
       </Glass>

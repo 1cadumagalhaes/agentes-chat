@@ -105,8 +105,8 @@ export const alongStripBottom = (os: string, safeBottom: number) => (os === "ios
 export const ALONG_LINE = 44;
 
 /**
- * How far the capsule's foot stands over the bottom safe area, which doesn't hold the toolbar: 22 over the top of the
- * toolbar's glass (`TOOLBAR_TOP`).
+ * How far the capsule's foot stands over the screen's bottom edge: 22 over the top of the toolbar's glass
+ * (`TOOLBAR_TOP`), which the system places from that edge whatever the bottom safe area (the iPhone SE has none).
  */
 export const TOOLBAR_RISE = TOOLBAR_TOP + 22;
 
