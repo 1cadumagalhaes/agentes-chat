@@ -16,10 +16,7 @@ export default function PreviewSheets() {
   const sheet = useRouteSheetOptions();
   const full = useMemo(() => sheet([1]), [sheet]);
   // The app's heights for "New" and "Share" (`app/(app)/_layout.tsx`).
-  const o = useMemo(
-    () => ({ newMessage: sheet([0.66, 1]), shareTo: sheet([0.72, 1]), newChannel: sheet([0.45, 1]) }),
-    [sheet],
-  );
+  const o = useMemo(() => ({ newMessage: sheet([0.66, 1]), shareTo: sheet([0.72, 1]) }), [sheet]);
   return (
     <Sheet screenOptions={full}>
       <Sheet.Screen name="(tabs)" />
@@ -27,7 +24,6 @@ export default function PreviewSheets() {
       <Sheet.Screen name="new" options={o.newMessage} />
       <Sheet.Screen name="share" options={o.shareTo} />
       <Sheet.Screen name="mid" options={o.newMessage} />
-      <Sheet.Screen name="new-channel" options={o.newChannel} />
     </Sheet>
   );
 }

@@ -42,13 +42,6 @@ const nextSheet = (name: Parameters<typeof openSectionSheet>[0]) => {
 const SHEET_REST = 14000;
 
 /**
- * Lab: a sheet whose close the script touches rests for its picture, the accessibility read, the touch and a picture
- * after it, with nothing of the walk's own in between: only the touch can close it. A touch that doesn't leaves it
- * open under the next sheet.
- */
-const TAP_REST = 45000;
-
-/**
  * The walks, by the link's `tour`. Each step is said in the device log once done (`[perf] previewStep "<name>"`): the
  * script that takes the pictures waits for it, lets the screen settle and takes one.
  */
@@ -76,15 +69,6 @@ const TOURS: Record<string, TourStep[]> = {
     { name: "cl-mid", ms: SHEET_REST, run: () => router.push("/preview/mid" as never) },
     { name: "cl-mid-closed", ms: 1500, run: () => router.back(), quiet: true },
     { name: "cl-share", ms: SHEET_REST, run: () => router.push("/preview/share" as never) },
-    { name: "done", ms: 0 },
-  ],
-  // Lab: the script touches each sheet's close (`tap-…`) and pictures what follows: "New" (its bar at the sheet's top
-  // edge) and "New channel" (its bar in a padded body, drawn up into it); then it presses New's close through
-  // accessibility, as a VoiceOver double tap does (`press-…`).
-  taps: [
-    { name: "tap-new", ms: TAP_REST, run: () => router.push("/preview/new" as never) },
-    { name: "tap-channel", ms: TAP_REST, run: () => router.push("/preview/new-channel" as never) },
-    { name: "press-new", ms: TAP_REST, run: () => router.push("/preview/new" as never) },
     { name: "done", ms: 0 },
   ],
   // The system's bottom toolbar (`v=toolbar`): a section's hidden tab reached by a link (Chats, its sheet over it),
@@ -116,7 +100,7 @@ const TOURS: Record<string, TourStep[]> = {
 };
 
 /** When a walk starts: the close walk waits for a slow runner's script to be watching before its first sheet. */
-const START: Record<string, number> = { close: 5000, taps: 5000 };
+const START: Record<string, number> = { close: 5000 };
 
 /** The link's choices, kept from the first screen: moving between the preview's tabs drops them from the route. */
 let asked: { tour: string; v: string } | null = null;

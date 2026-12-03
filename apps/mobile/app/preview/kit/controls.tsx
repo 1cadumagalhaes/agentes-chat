@@ -24,16 +24,7 @@ import {
 export default function PreviewKitControls() {
   const toast = useToast();
   const [on, setOn] = useState(false);
-  // Lab: then the script touches the floating "+" (`tap-plate`); the heading over it counts its presses.
-  const [plateTaps, setPlateTaps] = useState(0);
-  useTour(
-    [
-      { name: "controls-toast", ms: 6000, run: () => toast({ title: "Link copiado", icon: "check" }) },
-      { name: "tap-plate", ms: 40000 },
-      { name: "done", ms: 0 },
-    ],
-    3000,
-  );
+  useTour([{ name: "controls-toast", ms: 2200, run: () => toast({ title: "Link copiado", icon: "check" }) }], 3000);
   return (
     <>
       <PushedHeader
@@ -69,7 +60,7 @@ export default function PreviewKitControls() {
             <Button variant="primary" size="sm" label="Salvar" onPress={() => {}} />
           </View>
         </View>
-        <SectionHeader title={plateTaps ? `O + recebeu ${plateTaps} toque(s)` : "Marcas"} />
+        <SectionHeader title="Marcas" />
         <View style={[styles.row, styles.pad]}>
           <Chip icon="agent" label="Atlas" />
           <Chip icon="clock" label="Esperando" tone="wait" />
@@ -79,7 +70,7 @@ export default function PreviewKitControls() {
         </View>
         <View style={[styles.row, styles.pad]}>
           <IconButton icon="search" label="Buscar" onPress={() => {}} />
-          <IconButton icon="plus" label="Novo" plate onPress={() => setPlateTaps((n) => n + 1)} />
+          <IconButton icon="plus" label="Novo" plate onPress={() => {}} />
           <IconButton icon="more" label="Mais" small onPress={() => {}} />
         </View>
         <View style={styles.pad}>

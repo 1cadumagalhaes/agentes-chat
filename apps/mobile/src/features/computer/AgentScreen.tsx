@@ -1295,10 +1295,9 @@ const ROW_CAP: Record<ScreenRowKey, string> = {
  * between. The keys go to a field nobody sees (as the web's `useScreenKeys`), read as what changed in it
  * (`typedSince`); the row over the keyboard holds what a phone keyboard lacks (Esc, Tab, the arrows), Paste, Password
  * and the way back. The keyboard closing by itself (Android's back) closes it too. Password opens the app's `TypeBar`
- * in its password mode instead (ADR 0098 §4): a whole text, with the system's saved passwords. Exported for the lab's
- * kit page (`app/preview/kit/keys`).
+ * in its password mode instead (ADR 0098 §4): a whole text, with the system's saved passwords.
  */
-export function ScreenKeys({
+function ScreenKeys({
   password,
   label,
   bottom,

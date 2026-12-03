@@ -69,19 +69,12 @@ export function BarButton({ icon, label, onPress, disabled = false }: BarButtonP
             accessibilityLabel(label),
             accessibilityAddTraits(["isButton"]),
             accessibilityRemoveTraits(["isImage"]),
-            // Lab: found by the script that presses it through accessibility.
-            mods.accessibilityIdentifier(`bar-${icon}`),
           ]}
         />
       ) : (
         <swift.Button
           onPress={onPress}
-          modifiers={[
-            buttonStyle("plain"),
-            mods.disabled(disabled),
-            accessibilityLabel(label),
-            mods.accessibilityIdentifier(`bar-${icon}`),
-          ]}
+          modifiers={[buttonStyle("plain"), mods.disabled(disabled), accessibilityLabel(label)]}
         >
           <swift.Image
             systemName={sf as never}
