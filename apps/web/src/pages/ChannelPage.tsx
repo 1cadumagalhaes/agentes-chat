@@ -4687,7 +4687,7 @@ function WorkingTail({ onSeeAsk, ...here }: WorkHere & { onSeeAsk: (id: string) 
               name={worker.name}
               state={atWork ? (consult ? "thinking" : "writing") : consult?.yours ? "waiting" : "idle"}
             />
-            {app && <AppMark key={app.service ?? app.app} app={app} />}
+            {app && <WorkingApp key={app.service ?? app.app} app={app} />}
           </span>
         )}
       </div>
@@ -4759,7 +4759,7 @@ function WorkingTail({ onSeeAsk, ...here }: WorkHere & { onSeeAsk: (id: string) 
  * The app an agent is in now (`barApp`), as a mark on its face's corner: the app's logo on a small tile, popping in
  * when the app changes and staying through a burst of calls. Its name is in the line beside it.
  */
-function AppMark({ app }: { app: ToolLine }) {
+function WorkingApp({ app }: { app: ToolLine }) {
   const logoOf = useCallLogo();
   return (
     <span className="working-tail__app" title={app.app}>
