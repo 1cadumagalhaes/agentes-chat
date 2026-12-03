@@ -19,7 +19,9 @@ import { ActionList, PushedHeader } from "@/features/shared/parts";
 import { i18n, setLocale } from "@/providers/i18n";
 import { useOrgId } from "@/providers/org";
 import { Card, Count, GroupedList, GroupedRow, LIST_AVATAR, ListRow, Row, SCREEN_X, SectionHeader, Text } from "@/ui";
+import { TextScaleProvider } from "@/ui/text-scale";
 import { useTheme } from "@/ui/theme";
+import { APP_TEXT_SCALE, type AppTextSize } from "@/ui/type-scale";
 
 /**
  * How long each part stays in view: the pictures' script waits 1.5 s after a step, then takes one, and on a busy runner
@@ -39,10 +41,12 @@ type Part = (typeof PARTS)[number];
  * (`ConversationItem`), the inbox's (`ActivityRow`) and the kit's row (`ListRow`) with its dot and its chevron. On
  * stand-in agents, people and conversations (`rows-stand-in`); nothing reaches the server: the page has a cache of its
  * own and an API that never answers. It walks itself (`useTour`): a step per list, each scrolled to the top.
- * `?lang=en` draws it in another of the app's languages (Portuguese by default: the stand-in words are).
+ * `?lang=en` draws it in another of the app's languages (Portuguese by default: the stand-in words are); `?text=xl`
+ * at another of the person's text sizes (`APP_TEXT_SCALE`).
  */
 export default function PreviewKitRows() {
-  const params = useLocalSearchParams<{ lang?: string }>();
+  const params = useLocalSearchParams<{ lang?: string; text?: string }>();
+  const text: AppTextSize = params.text && params.text in APP_TEXT_SCALE ? (params.text as AppTextSize) : "md";
   const [cache] = useState(rowsStandInCache);
   const [api] = useState(silentApi);
   const lang = params.lang ?? "pt-BR";
@@ -59,7 +63,9 @@ export default function PreviewKitRows() {
     <QueryClientProvider client={cache}>
       <ApiProvider client={api}>
         <WorkspaceRowData>
-          <Rows />
+          <TextScaleProvider size={text}>
+            <Rows />
+          </TextScaleProvider>
         </WorkspaceRowData>
       </ApiProvider>
     </QueryClientProvider>
