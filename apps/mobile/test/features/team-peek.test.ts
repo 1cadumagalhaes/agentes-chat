@@ -2,9 +2,19 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PEEK_AT, PEEK_RISE, PEEK_SIZE } from "../../src/features/chat/peek";
-import { TEAM_PEEK_MAX, TEAM_PEEK_STEP, teamFacePose, teamPeekers, teamRow } from "../../src/features/chats/team-peek";
+import {
+  TEAM_PEEK_MAX,
+  TEAM_PEEK_STEP,
+  teamFacePose,
+  teamPeekers,
+  teamPeekFloor,
+  teamRow,
+} from "../../src/features/chats/team-peek";
+import { alongInAccessory } from "../../src/features/work-along/logic";
+import { TOOLBAR_ITEMS, TOOLBAR_TOP, toolbarTop } from "../../src/ui/toolbar-glass";
 
 const src = (file: string) => readFileSync(join(import.meta.dir, "../../src", file), "utf8");
+const app = (file: string) => readFileSync(join(import.meta.dir, "../..", file), "utf8");
 
 const dm = (id: string, type = "agent") => ({ kind: "dm", with: { type, id } });
 const channel = { kind: "channel" };
@@ -63,6 +73,49 @@ describe("where each face stands", () => {
   });
 });
 
+describe("where the row stands at the foot", () => {
+  /** An iPhone's bottom safe area under the toolbar (the iPhone 17's): the home indicator's room, nothing more. */
+  const INDICATOR = 34;
+  /** Where a face shows, over the screen's bottom edge, for a pull: from the box's bottom edge up to the face's top. */
+  const shown = (floor: number, pull: number, rank: number) => ({
+    from: floor,
+    to: floor + PEEK_SIZE - teamFacePose(pull, rank, 2, false).y,
+  });
+
+  test("inside a tab, on the tab bar's top, where the tab's bottom safe area ends; over the work-along strip", () => {
+    expect(teamPeekFloor(83, 0, false)).toBe(83);
+    expect(teamPeekFloor(83, 48, false)).toBe(131);
+  });
+
+  test("on the iPhone's bottom toolbar, on the top of its glass, which the root's safe area doesn't hold", () => {
+    // The glass items in the Simulator's pictures (iOS 26.5 and 27.2): 48 tall, their top 42 over the inset.
+    expect(TOOLBAR_ITEMS).toBe(48);
+    expect(TOOLBAR_TOP).toBe(42);
+    const floor = teamPeekFloor(INDICATOR, 0, true);
+    expect(floor).toBe(toolbarTop(INDICATOR));
+    expect(floor).toBe(76);
+    // At the safe area's edge the faces stood inside the glass's band, seen through the field and cut by the button.
+    const glass = { from: toolbarTop(INDICATOR) - TOOLBAR_ITEMS, to: toolbarTop(INDICATOR) };
+    const before = shown(INDICATOR, PEEK_AT, 0);
+    expect(before.from).toBeGreaterThan(glass.from);
+    expect(before.to).toBeLessThan(glass.to);
+    // Now every face, at every pull, shows only over the glass's top: whole, and none of it under the glass.
+    for (let pull = 0; pull <= PEEK_AT + 40; pull += 4)
+      for (const rank of [0, 1, 2]) expect(shown(floor, pull, rank).from).toBeGreaterThanOrEqual(glass.to);
+    expect(shown(floor, PEEK_AT, 2)).toEqual({ from: glass.to, to: glass.to + PEEK_RISE });
+  });
+
+  test("nothing else stands over the toolbar while the team peeks: a work line's capsule keeps the peek off", () => {
+    // The toolbar's iPhone has Liquid Glass (iOS 26 on), where a work line goes in the tab bar's accessory or in a
+    // capsule over the toolbar; Chats has no peek while one goes along.
+    expect(alongInAccessory("ios", "26.5")).toBe(true);
+    expect(alongInAccessory("ios", "27.2")).toBe(true);
+    expect(src("features/chats/ChatsScreen.tsx")).toContain(
+      "PEEK && !(ACCESSORY && along) && !list.loading && !failed",
+    );
+  });
+});
+
 describe("the wiring", () => {
   const home = src("features/chats/ChatsScreen.tsx");
   const peek = src("features/chats/TeamPeek.tsx");
@@ -84,9 +137,31 @@ describe("the wiring", () => {
     expect(peek).toContain('<AgentFace agentId={agentId} size={PEEK_SIZE} live={false} framed={false} gaze="up" />');
     expect(peek).toContain('pointerEvents="none"');
     expect(peek).toContain('overflow: "hidden",');
-    // The tab bar's top is where a tab's bottom safe area ends: nothing added for the bar, or they float above it.
-    expect(peek).toContain("bottom: safe.bottom + (foot?.height ?? 0)");
+    // The box stands on what stands at the foot: the tab bar (where a tab's bottom safe area ends, so nothing is added
+    // for it) with the strip on it, or the iPhone's toolbar, known by its search's slot, as the fade under it is.
+    expect(peek).toContain("const toolbar = useContext(SearchSlot) !== null;");
+    expect(peek).toContain("bottom: teamPeekFloor(safe.bottom, foot?.height ?? 0, toolbar)");
+    expect(src("ui/LargeTitleScreen.tsx")).toContain(
+      "{slot ? <ToolbarFade color={grouped ? colors.grouped : colors.bg} /> : null}",
+    );
     expect(math.match(/"worklet";/g)?.length).toBe(1);
+  });
+
+  test("the preview pictures it under the toolbar: Chats held past its end, the whole team up", () => {
+    const tabs = app("app/preview/(dock)/(tabs)/_layout.tsx");
+    expect(tabs).toContain(
+      '{ name: "peek-end", ms: 9000, run: () => stage.scroll?.current?.scrollToEnd({ animated: false }) },',
+    );
+    expect(tabs).toContain('{ name: "peek-pulled", ms: 9000, run: () => stage.pullPastEnd?.(TEAM_UP) },');
+    // Past the line where the outermost face is up.
+    expect(tabs).toContain("const TEAM_UP = PEEK_AT + 24;");
+    const screens = src("features/preview/PreviewScreens.tsx");
+    expect(screens).toContain("<TeamPeek scroll={scroll} agents={TEAM} />");
+    expect(screens).toContain("stage.hold?.(true);");
+    // Held as a finger holds it, which only a measuring build lends.
+    const hold = src("features/chat/ChatPeek.tsx");
+    expect(hold).toContain("if (!PERF_BENCH || !enabled) return;");
+    expect(hold).toContain("const hold = (on: boolean) => dragging.set(on);");
   });
 
   test("the screen hands its list's scroll view over, drawn fixed under the bar's band", () => {

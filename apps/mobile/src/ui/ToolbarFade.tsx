@@ -2,12 +2,13 @@ import { LinearGradient } from "expo-linear-gradient";
 import { StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withAlpha } from "./palette";
+import { TOOLBAR_TOP } from "./toolbar-glass";
 
 /**
- * How far the fade reaches above the home indicator: the bottom toolbar's glass items (about 48 points, 24 over the
- * indicator's inset) and 30 more above them, so a row goes soft before it reaches the glass instead of at its edge.
+ * How far the fade reaches above the home indicator: up to the top of the bottom toolbar's glass (`TOOLBAR_TOP`) and
+ * 26 more above it, so a row goes soft before it reaches the glass instead of at its edge.
  */
-export const TOOLBAR_FADE = 68;
+export const TOOLBAR_FADE = TOOLBAR_TOP + 26;
 
 /** Where it starts to show and how strong it gets at the screen's foot: a light touch, the rows still read under it. */
 const STOPS = [0, 0.45, 1] as const;

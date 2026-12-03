@@ -34,9 +34,10 @@ import {
 import { featureKeysEn } from "../../src/features/i18n/keys.en";
 import { featureKeysPtBR } from "../../src/features/i18n/keys.pt-BR";
 import { landsOnRoot } from "../../src/features/links/landing";
-import { ALONG_LINE, ALONG_OVER_TOOLBAR } from "../../src/features/work-along/logic";
+import { ALONG_LINE, ALONG_OVER_TOOLBAR, TOOLBAR_RISE } from "../../src/features/work-along/logic";
 import { mobileEn } from "../../src/i18n/keys.en";
 import { mobilePtBR } from "../../src/i18n/keys.pt-BR";
+import { TOOLBAR_TOP } from "../../src/ui/toolbar-glass";
 
 const APP = join(import.meta.dir, "../..");
 const read = (path: string) => readFileSync(join(APP, path), "utf8");
@@ -474,6 +475,10 @@ describe("the iPhone's bar: the system's bottom toolbar at each tab root's foot"
   test("the work line rides over the toolbar in a capsule, and the lists keep its room", () => {
     expect(ALONG_LINE).toBe(44);
     expect(ALONG_OVER_TOOLBAR).toBe(ALONG_LINE + 12);
+    // Its foot 22 over the toolbar's glass, by the number everything at the toolbar stands on (the root's bottom safe
+    // area doesn't hold the toolbar): 64 over that inset, as it stood.
+    expect(TOOLBAR_RISE).toBe(TOOLBAR_TOP + 22);
+    expect(TOOLBAR_RISE).toBe(64);
     const line = read("src/features/work-along/WorkAlong.tsx");
     expect(line).toContain("export function AlongOverToolbar() {");
     expect(line).toContain("bottom: safe.bottom + TOOLBAR_RISE");

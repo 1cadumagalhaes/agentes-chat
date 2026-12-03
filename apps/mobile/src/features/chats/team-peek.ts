@@ -1,8 +1,10 @@
 /**
- * The team peeking up from behind the tab bar as Conversas is pulled past its last row (`TeamPeek`): the conversation's
- * own peek (`../chat/peek.ts`) with a row of faces. Who peeks, where each one stands and how it rises with the pull.
- * Pure, so the pose runs on the UI thread (a worklet) and in tests.
+ * The team peeking up from behind the tab bar (on the iPhone's bottom toolbar, its glass) as Chats is pulled past
+ * its last row (`TeamPeek`): the conversation's own peek (`../chat/peek.ts`) with a row of faces. Who peeks, where the
+ * row stands, where each face stands in it and how it rises with the pull. Pure, so the pose runs on the UI thread (a
+ * worklet) and in tests.
  */
+import { toolbarTop } from "@/ui/toolbar-glass";
 import { PEEK_AT, PEEK_RISE, PEEK_SIZE } from "../chat/peek";
 
 /** At most this many faces: the right hand in the middle, two on each side. */
@@ -48,6 +50,18 @@ export function teamRow(ids: readonly string[]): { id: string; rank: number }[] 
     row[slot] = { id: ids[i] ?? "", rank: Math.floor(Math.abs(slot - middle)) };
   });
   return row;
+}
+
+/**
+ * Where the row's box stands: its bottom edge, in points over the screen's bottom edge. The faces come up from there,
+ * cut below it, so it is the top of what stands at the foot. Inside a tab the bottom safe area (`safeBottom`) already
+ * ends at the tab bar's top, as it holds the bar; the work-along strip stands on the bar (`foot`, its height). On the
+ * iPhone's bottom toolbar (`toolbar`) the safe area is the home indicator's alone: the box stands on the toolbar's
+ * glass (`toolbarTop`), so no face is ever under it. Nothing stands over the toolbar while the team peeks: a work
+ * line's capsule there keeps the peek off, as the tab bar's accessory does (`ChatsScreen`).
+ */
+export function teamPeekFloor(safeBottom: number, foot: number, toolbar: boolean): number {
+  return toolbar ? toolbarTop(safeBottom) : safeBottom + foot;
 }
 
 /**

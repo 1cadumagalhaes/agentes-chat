@@ -141,13 +141,18 @@ describe("the search at a tab root's foot crossfades with the root's content, in
     expect(read("src/features/dock/SectionBar.tsx")).toContain(
       "return useDocked() ? <Docked section={section}>{children}</Docked> : children;",
     );
-    // Every list that reads the slot: the tab roots' screen, and the Drive, whose own field gives way to the toolbar's.
+    // Everything that reads the slot: the tab roots' screen; the Drive, whose own field gives way to the toolbar's; and
+    // the team past Chats' end, which stands on the toolbar's glass where the toolbar is.
     const src = join(APP, "src");
     const readers = files(src)
       .filter((file) => readFileSync(file, "utf8").includes("useContext(SearchSlot)"))
       .map((file) => relative(src, file))
       .sort();
-    expect(readers).toEqual(["features/drive/DriveScreen.tsx", "ui/LargeTitleScreen.tsx"]);
+    expect(readers).toEqual([
+      "features/chats/TeamPeek.tsx",
+      "features/drive/DriveScreen.tsx",
+      "ui/LargeTitleScreen.tsx",
+    ]);
   });
 
   test("the preview photographs the search open with its bar, and the list back where it was once the search is left", () => {

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { TOOLBAR_TOP } from "../../src/ui/toolbar-glass";
 
 const APP = join(import.meta.dir, "../..");
 const REPO = join(APP, "../..");
@@ -49,9 +50,11 @@ describe("a light fade under the iPhone's bottom toolbar (iOS 26)", () => {
     // Chats: the team standing past the list's end is drawn over the fade, so the agents at the foot stay whole.
     expect(shell.lastIndexOf(fade)).toBeLessThan(shell.indexOf("{pastEnd?.(scroll.ref)}"));
     const own = read("src/ui/ToolbarFade.tsx");
-    // Never in the way of a touch, from the screen's foot up past the toolbar's glass, lighter at its top.
+    // Never in the way of a touch, from the screen's foot up past the toolbar's glass, lighter at its top: 26 over the
+    // glass's top, by the number everything at the toolbar stands on (`toolbar-glass`), so 68 over the safe area.
     expect(own).toContain('pointerEvents="none"');
-    expect(own).toContain("export const TOOLBAR_FADE = 68;");
+    expect(own).toContain("export const TOOLBAR_FADE = TOOLBAR_TOP + 26;");
+    expect(TOOLBAR_TOP + 26).toBe(68);
     expect(own).toContain("const ALPHAS = [0, 0.62, 0.9] as const;");
     expect(own).toContain("style={[styles.fade, { height: bottom + TOOLBAR_FADE }]}");
     expect(own).toContain('fade: { position: "absolute", left: 0, right: 0, bottom: 0 },');
