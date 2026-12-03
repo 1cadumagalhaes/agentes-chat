@@ -259,10 +259,11 @@ export const takeSurface = (colors: AppColors, glass: boolean): string | null =>
 /**
  * How much of the system's thinnest material lies under the field's glass (`FieldGlass`, expo-blur's 0 to 100): enough
  * that the words of a message passing behind the field never read behind the words typed in it, only its colors, as
- * the system's soft edge blurs what scrolls under its bars; short of the material's full tint, so the glass stays
- * clear.
+ * the system's soft edge blurs what scrolls under its bars. Its tint lifts a dark ground: at 45 the field over the dark
+ * page or sky is the tone of the bar's own glass buttons over the same ground (60 read lighter than them, a gray fill);
+ * on a light ground it changes next to nothing.
  */
-const FROST = 60;
+const FROST = 45;
 
 /**
  * The system's Liquid Glass under the pill, the "+", a voice take's bar and the formatting bar where the field stands

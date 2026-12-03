@@ -64,7 +64,7 @@ describe("the message field is the system's Liquid Glass on iOS 26 and later", (
       'tint={scheme === "dark" ? "systemUltraThinMaterialDark" : "systemUltraThinMaterialLight"}',
     );
     expect(glass).toContain("intensity={FROST}");
-    expect(composer).toContain("const FROST = 60;");
+    expect(composer).toContain("const FROST = 45;");
     expect(composer).toContain('import { BlurView } from "expo-blur";');
     // Every piece of the field's glass is this one, the widget screen's field too: none draws the glass alone.
     expect(composer.match(/<Glass\b/g)).toHaveLength(1);
