@@ -21584,7 +21584,7 @@
       "alerted": "memperingatkan: {{text}}",
       "changed": "Diubah: {{text}}",
       "ask": "Minta perubahan",
-      "askPlaceholder": "Mis.: pisahkan per kanal, atau bandingkan dengan minggu yang sama tahun lalu",
+      "askPlaceholder": "Mis.: periode lain atau perbandingan lain",
       "askTo": "ke {{name}}",
       "send": "Kirim",
       "sent": "{{name}} sedang membuat ulang widget-nya.",

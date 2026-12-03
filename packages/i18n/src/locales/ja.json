@@ -21478,7 +21478,7 @@
       "alerted": "アラート: {{text}}",
       "changed": "変更: {{text}}",
       "ask": "変更を頼む",
-      "askPlaceholder": "例: チャネル別に分ける、または昨年の同じ週と比べる",
+      "askPlaceholder": "例: 別の期間、または別の比較",
       "askTo": "宛先: {{name}}",
       "send": "送信",
       "sent": "{{name}}がウィジェットを作り直しています。",

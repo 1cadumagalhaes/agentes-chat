@@ -23629,7 +23629,7 @@
       "alerted": "alert: {{text}}",
       "changed": "Zmieniono: {{text}}",
       "ask": "Poproś o zmianę",
-      "askPlaceholder": "Np.: podziel według kanału albo porównaj z tym samym tygodniem w zeszłym roku",
+      "askPlaceholder": "Np.: inny okres albo inne porównanie",
       "askTo": "do: {{name}}",
       "send": "Wyślij",
       "sent": "{{name}} tworzy widżet od nowa.",

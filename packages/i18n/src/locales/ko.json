@@ -21470,7 +21470,7 @@
       "alerted": "알림: {{text}}",
       "changed": "변경: {{text}}",
       "ask": "변경 요청",
-      "askPlaceholder": "예: 채널별로 나눠 줘, 또는 작년 같은 주와 비교해 줘",
+      "askPlaceholder": "예: 다른 기간이나 다른 비교",
       "askTo": "받는 사람: {{name}}",
       "send": "보내기",
       "sent": "{{name}}이(가) 위젯을 다시 만들고 있어요.",

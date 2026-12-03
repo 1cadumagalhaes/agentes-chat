@@ -9,6 +9,7 @@ import {
 import type { AgentColorName } from "@agenteschat/ui/agent/engine";
 import {
   areaCells,
+  areaClip,
   barCells,
   CHART_CELL,
   cellPaths,
@@ -576,6 +577,11 @@ export function Line({
       ? cellPaths(areaCells(cols, rows, lineTops(points, cols)), cols, rows, CHART_CELL, true)
       : new Map();
   }, [points, width, h]);
+  // The dither cut on the curve itself, so it meets the stroke with no gap and no steps.
+  const clip = useMemo(
+    () => (points.length > 1 ? Skia.Path.MakeFromSVGString(areaClip(points, width, h)) : null),
+    [points, width, h],
+  );
   const [near, far] = chartAreaTones(accent, dark);
   const tone = useMemo(() => (v: number) => (v === 1 ? near : far), [near, far]);
   const ink = chartInk(accent, dark);
@@ -601,7 +607,9 @@ export function Line({
       >
         {width > 0 && stroke ? (
           <Canvas style={{ width, height: h }}>
-            <Cells paths={area} tone={tone} />
+            <Group clip={clip ?? undefined}>
+              <Cells paths={area} tone={tone} />
+            </Group>
             {others.map((path, k) =>
               path ? (
                 <Path

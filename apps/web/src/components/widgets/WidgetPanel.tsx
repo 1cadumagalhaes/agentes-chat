@@ -461,9 +461,10 @@ function AskChange({ orgId, widget, name }: { orgId: string; widget: WidgetDetai
           );
         }}
         pills={
-          <span className="wd__to">
-            <AgentAvatar agentId={widget.agentId} name={name} size="xs" />
-            {t("widgets.panel.askTo", { name })}
+          // Who the change goes to, in the field's own chip (as in a conversation), the face in its tile as on Home.
+          <span className="ac-composer__pill">
+            <AgentAvatar agentId={widget.agentId} name={name} size="xs" framed />
+            <span className="ac-composer__pill-text">{t("widgets.panel.askTo", { name })}</span>
           </span>
         }
       />

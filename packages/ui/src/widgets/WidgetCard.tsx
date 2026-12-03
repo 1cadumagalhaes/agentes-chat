@@ -83,8 +83,8 @@ const FLASH_MS = 1200;
 
 /**
  * A widget on a board (ADR 0135): a neutral card with the cut corner, its title with when its data was read, the
- * block it shows, a number's trend edge to edge, and its agent's foot: one line 56 high in its chart's light tone, with its face, its name and
- * what it says about the data (the whole sentence on hover). Building or updating, a light in the agent's tone runs
+ * block it shows, a number's trend edge to edge, and its agent's foot: one line under a hairline, with its face, its
+ * name and what it says about the data (the whole sentence on hover). Building or updating, a light in the agent's tone runs
  * round the card's edge and the foot says what the agent is doing, its face in its aura; the last data stays
  * readable. New data flashes once in the agent's tone and a number counts up to it. Under the pointer the card stays
  * put and its agent, on its own with no tile, peeks over the top edge. A failure greys the last data out and its foot
@@ -251,9 +251,10 @@ function sparkOf(spec: WidgetSpec | null): (KpiWidgetSpec & { spark: number[] })
 }
 
 /**
- * A number's trend edge to edge over the agent's foot (or at a preview's bottom), clipped by the card's corners: the
- * line's dither runs down to the foot's hairline and the last point keeps its square inside the card. Hover, tap or the arrow
- * keys show a point's value (and its date, given `sparkLabels`) in the chat's tip. Null for any other kind.
+ * A number's trend edge to edge over the agent's foot (or at a preview's bottom): as tall as the card's free height,
+ * so no empty band stands between the number and its line, its dither fading out a little over the foot's hairline,
+ * its last point's square inside the card. Hover, tap or the arrow keys show a point's value (and its date, given
+ * `sparkLabels`) in the chat's tip. Null for any other kind.
  */
 export function WidgetBleed({
   spec,
@@ -280,6 +281,7 @@ export function WidgetBleed({
         height={size.h === 2 ? 120 : 56}
         bleed
         dot
+        fill
         tip={seriesTip(kpi.sparkLabels, kpi.spark, (v) => kpiText(kpi, formatWidgetNumber(v, locale)))}
         label={label}
       />

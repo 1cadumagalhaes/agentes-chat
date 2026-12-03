@@ -73,22 +73,44 @@ export function barCells(cols: number, rows: number, lead: boolean): Uint8Array 
   return out;
 }
 
+/** How many cells under the line the area stays solid in the near tone before it starts thinning out. */
+const AREA_SOLID = 3;
+
 /**
  * The area under a line: `tops[x]` is the line's height at each column, in cells (NaN where there is none).
- * 0 = empty, 1 = the near tone, 2 = the far tone; it thins out going down.
+ * 0 = empty, 1 = the near tone, 2 = the far tone. It starts in the line's own cell, solid for a few cells, then thins
+ * out going down to nothing at the last row: drawn clipped by the curve (`areaClip`), it meets the stroke with no gap
+ * and no steps.
  */
 export function areaCells(cols: number, rows: number, tops: readonly number[]): Uint8Array {
   const out = new Uint8Array(cols * rows);
   for (let x = 0; x < cols; x++) {
     const top = tops[x];
     if (top === undefined || Number.isNaN(top)) continue;
-    const y0 = Math.round(top) + 2;
+    const y0 = Math.floor(top);
     for (let y = Math.max(0, y0); y < rows; y++) {
-      const f = 1 - (y - y0) / (rows - y0 + 1);
+      const d = y - y0;
+      if (d < AREA_SOLID) {
+        out[y * cols + x] = 1;
+        continue;
+      }
+      const f = 1 - (d - AREA_SOLID) / Math.max(1, rows - y0 - 2);
       if (f * 0.85 > bayerAt(x, y) + 0.1) out[y * cols + x] = f > 0.6 ? 1 : 2;
     }
   }
   return out;
+}
+
+/**
+ * What clips a line's area, as SVG path data in the box's points (a CSS `clip-path: path()` on the web, a Skia clip on
+ * the phone): along the curve `smoothPath` draws, level out to the box's sides, then round its bottom. The area's
+ * cells start in the line's own cell (`areaCells`); this cuts them on the curve itself.
+ */
+export function areaClip(points: readonly (readonly [number, number])[], width: number, height: number): string {
+  const first = points[0];
+  const last = points[points.length - 1];
+  if (!first || !last) return "";
+  return `M0,${first[1]} L${smoothPath(points).slice(1)} L${width},${last[1]} L${width},${height} L0,${height} Z`;
 }
 
 /**

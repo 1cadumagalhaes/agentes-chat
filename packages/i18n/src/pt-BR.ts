@@ -23244,7 +23244,7 @@ export const ptBR = {
       alerted: "avisou: {{text}}",
       changed: "Mudou: {{text}}",
       ask: "Pedir mudança",
-      askPlaceholder: "Ex.: separa por canal, ou compara com a mesma semana do ano passado",
+      askPlaceholder: "Ex.: outro período ou outra comparação",
       askTo: "para {{name}}",
       send: "Enviar",
       sent: "{{name}} está refazendo o widget.",

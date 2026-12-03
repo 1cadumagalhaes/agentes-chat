@@ -54,25 +54,18 @@
  * The app's raised card (white, its fine edge and short shadow, as every card in the app), and every card on Home
  * is one: widgets, the mural's tiles and Home's sections (ADR 0135); a hairline more under the pointer; 20px inside.
  * The small muted title with when its data was read in its corner; how a number moved on its own line; a chart's unit
- * a quiet word; a number's trend edge to edge; and the agent's foot, one line 56 high on every card in the light tone
- * of its chart (`--wg-foot`): its face, its name and what it says. The time, the numbers and the bars' ends close on
- * one edge, 20px in.
+ * a quiet word; a number's trend edge to edge; and the agent's foot, one line under a hairline on every card: its
+ * face, its name and what it says. The time, the numbers and the bars' ends close on one edge, 20px in.
  */
 .wg {
   position: relative;
   --card-pad: 0;
   /* What sits on the card and has to match it ("See more"'s fade, stacked faces' rings). */
   --wg-bg: var(--surface-raised);
-  /* The agent's foot: the light tone its chart's dither is drawn in (`--wg-f`), 20% over the card; in dark, 12% over
-     the card's well, a shade under the card. */
-  --wg-foot: color-mix(in srgb, var(--wg-f, var(--surface-raised)) 20%, var(--surface-raised));
   padding: 0;
   gap: 0;
   min-height: 156px;
   transition: box-shadow 0.2s;
-}
-[data-theme="dark"] .wg {
-  --wg-foot: color-mix(in srgb, var(--wg-f, var(--card-well)) 12%, var(--card-well));
 }
 .wg:hover {
   box-shadow:
@@ -181,21 +174,18 @@ html:not([data-pointer]) button.wg__title:focus-visible {
   color: var(--faint);
 }
 /*
- * The agent's foot: one line 56 high on every card, last, in the light tone of its chart (`--wg-foot`, its lower
- * corners the card's), a hairline over it (an inset shadow, so the face stands on a whole pixel): its face, its name
- * and what it says, the rest in "…" (the whole sentence on hover). The face is 16 from its top and bottom and on the card's 20px
- * inset, and sits a pixel over the middle: its body is darker at the bottom, so that is where the words' middle meets
- * it.
+ * The agent's foot: one line on every card, last, on the card itself under a hairline (an inset shadow: the foot's
+ * first pixel, so the face stands on a whole one): its face, its name and what it says, the rest in "…" (the whole
+ * sentence on hover). The face has the same room over it, under it and beside it, 16 from the hairline, the card's
+ * bottom edge and its left side; the words keep the card's 20 on the right.
  */
 .wg__say {
   flex: none;
   box-sizing: border-box;
-  height: 56px;
+  height: 57px;
   min-height: 0;
-  padding: 0 20px;
+  padding: 1px 20px 0 16px;
   gap: 10px;
-  border-radius: 0 0 var(--radius-section) 4px;
-  background: var(--wg-foot);
   box-shadow: inset 0 1px 0 var(--line2);
   font-size: 13px;
   line-height: 18px;
@@ -204,8 +194,6 @@ html:not([data-pointer]) button.wg__title:focus-visible {
 .wg__sayface {
   display: inline-flex;
   flex: none;
-  position: relative;
-  top: -1px;
 }
 .wg__line {
   flex: 1;
@@ -218,15 +206,13 @@ html:not([data-pointer]) button.wg__title:focus-visible {
   font-weight: 600;
   color: var(--ink);
 }
-/* A failure with Resolve, or what an update waits on, in the foot's place and tone: as tall as its words need, 56 at
-   least. */
+/* A failure with Resolve, or what an update waits on, in the foot's place and with its room: as tall as its words
+   need, the foot's height at least. */
 .wg__foot--note {
   flex: none;
   box-sizing: border-box;
-  min-height: 56px;
-  padding: 16px 20px;
-  border-radius: 0 0 var(--radius-section) 4px;
-  background: var(--wg-foot);
+  min-height: 57px;
+  padding: 17px 20px 16px 16px;
   box-shadow: inset 0 1px 0 var(--line2);
 }
 .wg__foot .ac-avatar {
@@ -237,22 +223,28 @@ html:not([data-pointer]) button.wg__title:focus-visible {
   color: var(--muted);
 }
 /*
- * A number's trend, edge to edge at the bottom under the footer (`WidgetBleed`): clipped by the card's lower
- * corners (the cut one included), its dither running out at the bottom edge.
+ * A number's trend, edge to edge over the agent's foot (`WidgetBleed`): it takes the card's free height (the number
+ * over it keeps its own), and its dither has faded out by its bottom, 10 over the foot's hairline.
  */
+.wg__body:has(+ .wg__bleed) {
+  flex: none;
+}
 .wg__bleed {
-  --bleed-clip: inset(0);
-  margin-top: 4px;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  margin: 8px 0 10px;
   transition:
     opacity 0.25s,
     filter 0.25s;
 }
 .wg__bleed .wk-spark {
+  flex: 1 1 auto;
   margin: 0;
 }
-/* The line and its dither are clipped by the card's corners; the tip over them is not. */
-.wg__bleed :is(.ac-dline__area, svg) {
-  clip-path: var(--bleed-clip);
+/* The last point's square and its ring stay inside the card; the tip over them does not have to. */
+.wg__bleed svg {
+  clip-path: inset(0);
 }
 /* Updating: the last data stays readable; its trend breathes. */
 .wg[data-state="updating"] .wg__bleed .ac-dline__area {
