@@ -5,7 +5,7 @@ import * as Clipboard from "expo-clipboard";
 import { type NativeStackNavigationOptions, Stack, useIsFocused } from "expo-router";
 import { memo, type ReactNode, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Platform, StyleSheet, type TextLayoutEvent, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { needsHeaderBlur, TAB_BADGE } from "@/lib/nav";
 import {
@@ -189,7 +189,13 @@ const ActionRow = memo(function ActionRow({ item: it }: { item: ActionItem; lead
   const line = textLineOf("body", fontScale);
   // A hint that may wrap: the icon and what is on the right stay on the label's line, not the row's middle.
   const tall = Boolean(it.hint) && !it.oneLine;
-  const onLine = (size: number) => (tall ? leadBox(line, size) : null);
+  // How many lines the label took as laid out, where it may wrap (iOS): beside more than one line nothing is centred.
+  const [labelLines, setLabelLines] = useState(1);
+  const countsLines = !ANDROID && !it.oneLine;
+  // iOS, more than one line that keeps the row's room (a label and its one-line hint, a label that wraps): the icon
+  // and what is on the right on the label's first line too, a face's top with that line's.
+  const firstLine = !ANDROID && !tall && (Boolean(it.hint) || labelLines > 1);
+  const onLine = (size: number) => (tall || firstLine ? leadBox(line, size) : null);
   const press = it.onPress;
   return (
     <RowPressable
@@ -214,6 +220,7 @@ const ActionRow = memo(function ActionRow({ item: it }: { item: ActionItem; lead
         // Android: Material's height by the row's lines (its sides, room and gap are `action`'s, `GROUPED_ROW`'s).
         ANDROID && { minHeight: it.hint ? 72 : 56 },
         tall && (ANDROID ? styles.actionMaterialTall : styles.actionTall),
+        firstLine && styles.actionFirstLine,
         it.disabled && { opacity: 0.4 },
       ]}
     >
@@ -221,11 +228,23 @@ const ActionRow = memo(function ActionRow({ item: it }: { item: ActionItem; lead
         // Android: a lead as large as an avatar in the list's avatar column (`GROUPED_ROW.lead`, 40), any other in its
         // 24 icon column.
         <View style={[styles.actionLead, ANDROID && !it.avatar && { width: ACTION_GLYPH }]}>
-          {tall && !it.leading ? <View style={onLine(ACTION_GLYPH)}>{leading}</View> : leading}
+          {(tall || firstLine) && !it.leading ? <View style={onLine(ACTION_GLYPH)}>{leading}</View> : leading}
         </View>
       ) : null}
       <View style={styles.actionText}>
-        <Text variant="body" tone={it.danger ? "danger" : "ink"} {...(it.oneLine ? { numberOfLines: 1 } : {})}>
+        <Text
+          variant="body"
+          tone={it.danger ? "danger" : "ink"}
+          {...(it.oneLine ? { numberOfLines: 1 } : {})}
+          {...(countsLines
+            ? {
+                onTextLayout: (e: TextLayoutEvent) => {
+                  const n = Math.max(1, e.nativeEvent.lines.length);
+                  setLabelLines((was) => (was === n ? was : n));
+                },
+              }
+            : {})}
+        >
           {it.marks
             ? markTerms(it.label, it.marks).map((part, k) =>
                 part.mark ? (
@@ -246,18 +265,18 @@ const ActionRow = memo(function ActionRow({ item: it }: { item: ActionItem; lead
         ) : null}
       </View>
       {it.code ? (
-        <View style={tall ? [styles.onLine, { minHeight: line.height }] : null}>
+        <View style={tall || firstLine ? [styles.onLine, { minHeight: line.height }] : null}>
           <Text style={[styles.mono, { color: c.faint }]}>{it.code}</Text>
         </View>
       ) : null}
       {it.trailing ? (
-        <View style={tall ? [styles.onLine, { minHeight: line.height }] : null}>{it.trailing}</View>
+        <View style={tall || firstLine ? [styles.onLine, { minHeight: line.height }] : null}>{it.trailing}</View>
       ) : null}
       {it.checked === undefined ? null : (
         // Taller than the label's line: its middle on the line's, as `GroupedRow`'s switch.
         <View
           style={
-            tall
+            tall || firstLine
               ? { marginTop: line.middle - SWITCH_HALF, marginBottom: line.height - line.middle - SWITCH_HALF }
               : null
           }
@@ -801,6 +820,8 @@ const styles = StyleSheet.create({
   actionTall: { alignItems: "flex-start", paddingVertical: GROUPED_ROW.tallPadY },
   // A wrapping hint on Android: the label's first line 10 from the top, as Material's three-line item.
   actionMaterialTall: { alignItems: "flex-start", paddingVertical: 10 },
+  // Two lines that keep the row's room (iOS): what leads and ends it on the label's first line (`onLine`).
+  actionFirstLine: { alignItems: "flex-start" },
   onLine: { justifyContent: "center" },
   // GroupedRow's leading column: the text starts where GroupedList's hairline does.
   actionLead: { width: GROUPED_ROW.lead, alignItems: "center", justifyContent: "center" },

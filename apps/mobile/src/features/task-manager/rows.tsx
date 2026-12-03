@@ -37,11 +37,15 @@ import {
   SectionHeader,
   Text,
   type TextTone,
+  textLineOf,
   useReducedMotion,
   useToast,
   weights,
 } from "@/ui";
+import { listRowBand } from "@/ui/list-row";
 import { router } from "@/ui/navigation";
+import { os } from "@/ui/Text";
+import { useFontScale } from "@/ui/text-scale";
 import { approvalHeadline } from "../approvals/parts";
 import { CollapsibleSection, useCollapsedSections } from "../chats/HomeSection";
 import { latestFirst } from "../chats/logic";
@@ -298,6 +302,17 @@ function TwoLineRow({
 }) {
   const c = useColors();
   const color = TONE[tone];
+  // The face on the words' first line, as the list's rows (`listRowBand`): its top with the title's beside the two
+  // lines (on Android centred on them, as Material's two-line item), at a large text size on the title's middle.
+  const fontScale = useFontScale();
+  const title1 = textLineOf("body", fontScale);
+  const band = {
+    maxHeight: listRowBand(os, FACE, {
+      title: title1,
+      twoLine: title1.height + 2 + textLineOf("small", fontScale, LIST_PREVIEW).height,
+      lines: 2,
+    }),
+  };
   return (
     <RowPressable
       hold={chevron}
@@ -310,33 +325,37 @@ function TwoLineRow({
       {divider ? (
         <View style={[styles.divider, face ? styles.faceDivider : null, { backgroundColor: c.separator }]} />
       ) : null}
-      {face ? (
-        <OpensAgent agentId={agentId}>
-          <AgentFace agentId={agentId} size={FACE} mode={working ? "run" : "idle"} live={live} orbit={working} />
-        </OpensAgent>
-      ) : null}
-      <View style={styles.words}>
-        <View style={styles.line}>
-          <Text variant="body" numberOfLines={1} style={styles.grow}>
-            {title}
-          </Text>
-          {time ? (
-            <Text variant="small" tone="faint" style={styles.num}>
-              {time}
+      <View style={styles.parts}>
+        {face ? (
+          <View style={[styles.face, band]}>
+            <OpensAgent agentId={agentId}>
+              <AgentFace agentId={agentId} size={FACE} mode={working ? "run" : "idle"} live={live} orbit={working} />
+            </OpensAgent>
+          </View>
+        ) : null}
+        <View style={styles.words}>
+          <View style={styles.line}>
+            <Text variant="body" numberOfLines={1} style={styles.grow}>
+              {title}
             </Text>
-          ) : null}
-          {chevron ? <Disclosure /> : null}
-        </View>
-        <View style={styles.state}>
-          {mark}
-          <Text
-            variant="small"
-            numberOfLines={1}
-            {...(color === "amber" ? {} : { tone: color })}
-            style={[LIST_PREVIEW, styles.shrink, color === "amber" ? { color: c.amber } : null]}
-          >
-            {words}
-          </Text>
+            {time ? (
+              <Text variant="small" tone="faint" style={styles.num}>
+                {time}
+              </Text>
+            ) : null}
+            {chevron ? <Disclosure /> : null}
+          </View>
+          <View style={styles.state}>
+            {mark}
+            <Text
+              variant="small"
+              numberOfLines={1}
+              {...(color === "amber" ? {} : { tone: color })}
+              style={[LIST_PREVIEW, styles.shrink, color === "amber" ? { color: c.amber } : null]}
+            >
+              {words}
+            </Text>
+          </View>
         </View>
       </View>
     </RowPressable>
@@ -627,12 +646,15 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
     minHeight: 64,
     paddingVertical: 10,
     paddingHorizontal: 16,
   },
   bare: { minHeight: 60 },
+  // The face and the words, as tall as the taller of them, centred in the row; the words centred in it.
+  parts: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 12 },
+  // The face's column, down the words as far as its band: their first line, never their middle.
+  face: { alignSelf: "stretch", justifyContent: "center" },
   words: { flex: 1, minWidth: 0, gap: 2 },
   line: { flexDirection: "row", alignItems: "center", gap: 8, minWidth: 0 },
   // How it stands: its mark 6 before its words.

@@ -139,3 +139,48 @@ describe("a list row's face, dot and chevron stand on its words' first line, nev
   });
 });
 
+describe("the app's other rows keep what leads them on the first line of words that take more than one", () => {
+  test("a grouped row (settings, members): on iOS a label with its small line, or one that wraps, tops its lead", () => {
+    const grouped = src("ui/Grouped.tsx");
+    // Two lines keep their room (10 above and below); the lead, the tile and the ends go to the label's first line.
+    expect(grouped).toContain("const firstLine = !ANDROID && !flat && !tall && laid.label + (sub ? laid.sub : 0) > 1;");
+    expect(grouped).toContain(
+      "flat ? styles.media : tall ? (ANDROID ? m3.tall : styles.tall) : firstLine ? styles.firstLine : null,",
+    );
+    expect(grouped).toContain('firstLine: { alignItems: "flex-start" },');
+    // A media row's head with a label that wraps (an invitation's address): on its first line too.
+    expect(grouped).toContain("const headFirst = flat && laid.label > (ANDROID ? 2 : 1);");
+    // The tile's middle on the label's line, what ends the row there too, whichever made `line`.
+    expect(grouped).toContain("<View style={[styles.lead, tileOnLine]}>");
+    expect(grouped).toMatch(/\{chevron && !ANDROID \? \(\s*<View style=\{onLine\(ROW_MARK\.disclosure\)\}>/);
+  });
+
+  test("a card's row on iOS: a subtitle tops the lead and keeps the meta and the chevron on the title's line", () => {
+    const row = src("ui/Row.tsx");
+    expect(row).toContain("const tall = subtitleLines > 1 || Boolean(below) || (!ANDROID && Boolean(subtitle));");
+    expect(row).toContain('alignItems: tall ? "flex-start" : "center",');
+    expect(row).toContain("<View style={line ? leadBox(line, ROW_MARK.disclosure) : null}>");
+  });
+
+  test("a sheet's action and a search's result: a hint or a label that wraps puts the lead on the label's line", () => {
+    const parts = src("features/shared/parts.tsx");
+    expect(parts).toContain("const firstLine = !ANDROID && !tall && (Boolean(it.hint) || labelLines > 1);");
+    expect(parts).toContain("const countsLines = !ANDROID && !it.oneLine;");
+    expect(parts).toContain(
+      "{(tall || firstLine) && !it.leading ? <View style={onLine(ACTION_GLYPH)}>{leading}</View> : leading}",
+    );
+    expect(parts).toContain('actionFirstLine: { alignItems: "flex-start" },');
+  });
+
+  test("a task's row in the task manager and an approval's agent keep their face on the first line", () => {
+    const tasks = src("features/task-manager/rows.tsx");
+    expect(tasks).toContain("maxHeight: listRowBand(os, FACE, {");
+    expect(tasks).toMatch(/<View style=\{styles\.parts\}>\s*\{face \? \(\s*<View style=\{\[styles\.face, band\]\}>/);
+    expect(tasks).toContain('face: { alignSelf: "stretch", justifyContent: "center" },');
+    const approvals = src("features/approvals/parts.tsx");
+    expect(approvals).toMatch(
+      /<LineIcon variant="subhead" size=\{20\}>\s*<AgentFace agentId=\{g\.agentId\} size=\{20\} \/>/,
+    );
+    expect(approvals).toContain('byAgentWho: { flexDirection: "row", alignItems: "flex-start", gap: 8 },');
+  });
+});

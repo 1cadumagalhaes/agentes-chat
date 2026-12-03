@@ -95,7 +95,12 @@ describe("Android's grouped lists are Material 3's lists", () => {
     expect(grouped).toContain('lead: { width: LEAD_COLUMN, alignItems: "center", justifyContent: "center" },');
     // Past two lines of text everything starts at the top, 10 down, as Material's list has it.
     expect(grouped).toContain('tall: { alignItems: "flex-start", paddingVertical: M3_ROW.padY },');
-    expect(grouped).toContain('const line = tall && !ANDROID ? textLineOf("body", fontScale) : null;');
+    // Android centres one and two lines (Material's two-line item); iOS's own first-line rows don't touch it.
+    expect(grouped).toContain(
+      'const line = (tall || firstLine || headFirst) && !ANDROID ? textLineOf("body", fontScale) : null;',
+    );
+    expect(grouped).toContain("const firstLine = !ANDROID && !flat && !tall && laid.label + (sub ? laid.sub : 0) > 1;");
+    expect(grouped).toContain("const headFirst = flat && laid.label > (ANDROID ? 2 : 1);");
     // A tree's portrait starts at that top too, where its lines meet it.
     expect(grouped).toContain("const TREE_TOP = ANDROID ? M3_ROW.padY : GROUPED_ROW.tallPadY;");
   });
