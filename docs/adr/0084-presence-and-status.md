@@ -116,12 +116,14 @@ a 3×3 pixel spinner beside a face or in its place, the "working" badge, and a g
 colour. Two agents at work side by side read differently, and a row's steps and its failed calls crowded what it does
 now.
 
-25. **One sign, the aura** (`WORK_AURA`, `packages/ui/src/agent/aura.ts`): a soft light in the agent's own body tones a
-    few pixels past its face's tile, following its corners, that breathes once a lap, with a brighter light circling
-    the face. The face draws it itself: the web's `Avatar` (`AgentAura`) while thinking or writing (or `running`), the
-    phone's `AgentFace` (`AuraFace`, Skia on the UI thread) in "run" or "think" (or `aura`). Its "working" badge goes
-    while it wears it. Still under reduced motion (the soft light alone, stronger); paused off screen. It replaces the
-    ring and the halo.
+25. **One sign, the aura** (`WORK_AURA`, `packages/ui/src/agent/aura.ts`): a fine line in the agent's own body tones
+    right outside its face's tile, following its corners, `workAuraWidth` wide (1.5 px on the small faces up to 3 on
+    the largest), crisp, no blur and no gap, that breathes once a lap, with a brighter light running round it. A
+    blurred band a few pixels past the face read as a smudge round it, warm tones most of all, so the sign is a line.
+    The face draws it itself: the web's `Avatar` (`AgentAura`, a box past the face by the width with its middle masked
+    out) while thinking or writing (or `running`), the phone's `AgentFace` (`AuraFace`, the tile and the grown tile as
+    one Skia shape on the UI thread) in "run" or "think" (or `aura`). Its "working" badge goes while it wears it. Still
+    under reduced motion (the line alone, stronger); paused off screen. It replaces the ring and the halo.
 26. **One sign per agent.** A spinner, a turning chip or a band beside a face that already says it goes. In a group each
     face wears its own, never one sign in the first agent's colour. Where an agent's work showed only as a spinner, its
     face in its aura takes its place. What is no agent's work (sending a file, a button waiting, a page loading) keeps a

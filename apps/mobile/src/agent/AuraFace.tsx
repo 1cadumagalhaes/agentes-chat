@@ -1,12 +1,10 @@
-import { WORK_AURA, workAuraColors, workAuraReach, workAuraSize, workAuraStops } from "@agenteschat/ui/agent/aura";
+import { WORK_AURA, workAuraColors, workAuraReach, workAuraStops, workAuraWidth } from "@agenteschat/ui/agent/aura";
 import {
-  BlurStyle,
   Canvas,
   createPicture,
   Picture,
   type SkCanvas,
   Skia,
-  type SkMaskFilter,
   type SkPicture,
   type SkRRect,
   TileMode,
@@ -34,14 +32,13 @@ const MAX_STEP_MS = 100;
 
 /** What the aura is drawn with, made once on the JS thread. */
 interface Aura {
-  /** Its outline: the face's tile grown by the aura's reach, its corners grown with it. */
-  rrect: SkRRect;
-  /** The soft edge, on the soft light and the circling one alike. */
-  blur: SkMaskFilter;
-  /** The soft light's colour (Skia's) and opacity. */
+  /** The line's outer edge (the face's tile grown by its width, the corners with it) and its inner one, the tile's. */
+  outer: SkRRect;
+  inner: SkRRect;
+  /** The line's colour (Skia's) and opacity. */
   glow: number[];
   glowAlpha: number;
-  /** The circling light's sweep, as Skia's colours and positions. */
+  /** The running light's sweep, as Skia's colours and positions. */
   colors: number[][];
   positions: number[];
   /** The canvas's centre. */
@@ -49,19 +46,18 @@ interface Aura {
 }
 
 /**
- * The aura at `ms`, drawn into `canvas`: the soft light, then the circling one as a sweep turned round the centre (a
- * turn every `lap` seconds from where this face's starts) filling the same outline, both blurred at the edge and
- * breathing between `WORK_AURA.breathe` once a lap. `still` draws the soft light alone, stronger and steady.
+ * The aura at `ms`, drawn into `canvas`: the line, then the running light on it as a sweep turned round the centre (a
+ * turn every `lap` seconds from where this face's starts), both crisp and breathing between `WORK_AURA.breathe` once a
+ * lap. `still` draws the line alone, stronger and steady.
  */
 function drawAura(canvas: SkCanvas, a: Aura, phase: number, still: boolean, ms: number) {
   "worklet";
   const glow = Skia.Paint();
   glow.setAntiAlias(true);
   glow.setColor(Float32Array.from(a.glow));
-  glow.setMaskFilter(a.blur);
   if (still) {
     glow.setAlphaf(WORK_AURA.stillGlow);
-    canvas.drawRRect(a.rrect, glow);
+    canvas.drawDRRect(a.outer, a.inner, glow);
     return;
   }
   const turn = ((ms / 1000 + phase) / WORK_AURA.lap) % 1;
@@ -70,7 +66,7 @@ function drawAura(canvas: SkCanvas, a: Aura, phase: number, still: boolean, ms: 
   const high = WORK_AURA.breathe[1];
   const breath = low + (high - low) * (0.5 - 0.5 * Math.cos(turn * 2 * Math.PI));
   glow.setAlphaf(a.glowAlpha * breath);
-  canvas.drawRRect(a.rrect, glow);
+  canvas.drawDRRect(a.outer, a.inner, glow);
   const m = Skia.Matrix();
   m.translate(a.c, a.c);
   m.rotate(turn * 2 * Math.PI);
@@ -78,7 +74,6 @@ function drawAura(canvas: SkCanvas, a: Aura, phase: number, still: boolean, ms: 
   const light = Skia.Paint();
   light.setAntiAlias(true);
   light.setAlphaf(breath);
-  light.setMaskFilter(a.blur);
   light.setShader(
     Skia.Shader.MakeSweepGradient(
       a.c,
@@ -89,7 +84,7 @@ function drawAura(canvas: SkCanvas, a: Aura, phase: number, still: boolean, ms: 
       m,
     ),
   );
-  canvas.drawRRect(a.rrect, light);
+  canvas.drawDRRect(a.outer, a.inner, light);
 }
 
 /**
@@ -119,12 +114,12 @@ function useAuraClock(moving: boolean): SharedValue<number> {
 }
 
 /**
- * An agent at work (the web's `AgentAura`, `WORK_AURA`): its face in its aura, a soft light in its own tones behind it
- * reaching a few points past the tile and following its corners, that breathes, with a brighter light circling it. With
- * Reduce Motion only the soft light stays, stronger. Drawn by Skia on the UI thread, under the face, from a clock that
- * runs only while it moves: still on a screen or a part of one that isn't showing (`LivePause`), held while a list
- * moves. Each face starts at its own point of the lap. The aura takes no room: it reaches past the face. `side`: the
- * side it is drawn for, the face's own unless it must stay inside something round that clips it (`auraWithin`). `on`
+ * An agent at work (the web's `AgentAura`, `WORK_AURA`): its face in its aura, a fine line in its own tones right
+ * outside the tile's edge, following its corners, that breathes, with a brighter light running round it. With Reduce
+ * Motion only the line stays, stronger. Drawn by Skia on the UI thread, under the face, from a clock that runs only
+ * while it moves: still on a screen or a part of one that isn't showing (`LivePause`), held while a list moves. Each
+ * face starts at its own point of the lap. The aura takes no room: it sits right outside the face. `side`: the side it
+ * is drawn for, the face's own unless it must stay inside something round that clips it (`auraWithin`). `on`
  * false: the face stands in the same frame with no aura drawn and no clock running, so a face whose aura comes and goes
  * (the conversation's pill) keeps its parent and is never made anew; the light carries on where it was.
  */
@@ -146,28 +141,32 @@ export function AuraFace({
   const dark = useTheme().scheme === "dark";
   const [phase] = useState(() => Math.random() * WORK_AURA.lap);
   const clock = useAuraClock(on && !reduced && !paused);
-  const { reach, blur } = workAuraSize(side);
-  // Room past the outline for the soft edge to fade out in.
-  const pad = Math.ceil(blur * 3);
-  const box = side + (reach + pad) * 2;
+  const width = workAuraWidth(side);
+  // A point past the line on each side for its smoothed edge.
+  const box = Math.ceil(side + width * 2) + 2;
   const aura = useMemo((): Aura => {
     const tones = workAuraColors(color, dark);
     const stops = workAuraStops(tones);
-    const tile = side + reach * 2;
+    // The face's tile grown by `by`, its corners with it (30% of the side, as the face's), in the canvas's middle.
+    const tile = (by: number) => {
+      const s = side + by * 2;
+      const r = side * 0.3 + by;
+      return Skia.RRectXY(Skia.XYWHRect((box - s) / 2, (box - s) / 2, s, s), r, r);
+    };
     const rgba = (hex: string, alpha: number) => {
       const c = Skia.Color(hex);
       return [c[0] ?? 0, c[1] ?? 0, c[2] ?? 0, (c[3] ?? 1) * alpha];
     };
     return {
-      rrect: Skia.RRectXY(Skia.XYWHRect(pad, pad, tile, tile), tile * 0.3, tile * 0.3),
-      blur: Skia.MaskFilter.MakeBlur(BlurStyle.Normal, blur, true),
+      outer: tile(width),
+      inner: tile(0),
       glow: rgba(tones.glow, 1),
       glowAlpha: WORK_AURA.glow,
       colors: stops.map((s) => rgba(s.color, s.alpha)),
       positions: stops.map((s) => s.at),
       c: box / 2,
     };
-  }, [color, dark, side, reach, blur, pad, box]);
+  }, [color, dark, side, width, box]);
   const bounds = useMemo(() => Skia.XYWHRect(0, 0, box, box), [box]);
   // Nothing at all, for a step whose recording failed: nothing on the UI thread may throw.
   const [blank] = useState<SkPicture>(() => createPicture(() => undefined, { width: 1, height: 1 }));

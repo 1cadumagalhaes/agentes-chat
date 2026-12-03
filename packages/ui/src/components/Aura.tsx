@@ -3,7 +3,7 @@ import { WORK_AURA, workAuraColors, workAuraStops } from "../agent/aura";
 import { onScreenNow } from "../device";
 import type { AgentAppearance } from "./AgentLook";
 
-/** The circling light's sweep as a `conic-gradient`'s stops, each colour at its opacity. */
+/** The running light's sweep as a `conic-gradient`'s stops, each colour at its opacity. */
 function sweep(dark: boolean, color: AgentAppearance["color"] | undefined): string {
   return workAuraStops(workAuraColors(color, dark))
     .map((s) => `color-mix(in srgb, ${s.color} ${Math.round(s.alpha * 100)}%, transparent) ${s.at * 360}deg`)
@@ -11,10 +11,11 @@ function sweep(dark: boolean, color: AgentAppearance["color"] | undefined): stri
 }
 
 /**
- * The aura of an agent at work (`WORK_AURA`), drawn by `Avatar` behind the face: a soft light in the agent's own tones
- * a few pixels past the tile, following its corners, that breathes, and a brighter light circling it (a turning
- * gradient inside it, a transform on the compositor), paused off screen. With reduced motion only the soft light stays,
- * stronger. Each face starts at its own point of the lap, so faces side by side never move in step. It takes no room.
+ * The aura of an agent at work (`WORK_AURA`), drawn by `Avatar` round the face: a fine line in the agent's own tones
+ * right outside the tile's edge, following its corners, that breathes, and a brighter light running round it (a
+ * turning gradient the line shows through, a transform on the compositor), paused off screen. With reduced motion only
+ * the line stays, stronger. Each face starts at its own point of the lap, so faces side by side never move in step. It
+ * takes no room.
  */
 export function AgentAura({ color }: { color: AgentAppearance["color"] | undefined }) {
   const host = useRef<HTMLSpanElement>(null);

@@ -92,7 +92,7 @@ test("what ships draws who records a voice message: three still bars at every wi
   expect(last('.ac-typing[data-typing="true"] .ac-typing__text', "white-space")).toBe("nowrap");
 });
 
-test("what ships draws an agent's aura with a transform and opacity only, its glow still with reduced motion, paused off screen", async () => {
+test("what ships draws an agent's aura with a transform and opacity only, its line still with reduced motion, paused off screen", async () => {
   const all = await builtCss();
   const css = topLevel(all);
   const last = (selector: string, property: string) =>
@@ -102,12 +102,15 @@ test("what ships draws an agent's aura with a transform and opacity only, its gl
   // Still everywhere: the light turns and the aura breathes only where motion is welcome.
   expect(last(".ac-aura__light", "animation")).toBeUndefined();
   expect(last(".ac-aura", "animation")).toBeUndefined();
-  // The aura takes no room: behind the face, past it by its reach, following its corners, soft at the edge.
+  // The aura takes no room: under the face, a fine line right outside it following its corners (a box past it by the
+  // line's width, its middle masked out), crisp.
   expect(last(".ac-aura", "position")).toBe("absolute");
-  expect(last(".ac-aura", "inset")).toBe("calc(-1 * var(--aura-reach))");
+  expect(last(".ac-aura", "inset")).toBe("calc(-1 * var(--aura-width))");
+  expect(last(".ac-aura", "padding")).toBe("var(--aura-width)");
   expect(last(".ac-aura", "z-index")).toBe("var(--z-under)");
   expect(last(".ac-aura", "border-radius")).toBe("inherit");
-  expect(last(".ac-aura", "filter")).toBe("blur(var(--aura-blur))");
+  expect(declarations(css, ".ac-aura").some(([p, v]) => p.endsWith("mask") && v.includes("content-box"))).toBe(true);
+  expect(last(".ac-aura", "filter")).toBeUndefined();
   // Its box reaches past the row: the row clips it, or the conversation would scroll by it.
   expect(last(".working-tail", "overflow")).toBe("clip");
   // Moving only where motion is welcome, and paused off screen.
@@ -119,7 +122,7 @@ test("what ships draws an agent's aura with a transform and opacity only, its gl
       ([p]) => p === "animation-play-state",
     )?.[1],
   ).toBe("paused");
-  // With reduced motion no light at all, and the soft glow says it, stronger.
+  // With reduced motion no light at all, and the line says it, stronger.
   const still = atRule(all, "@media (prefers-reduced-motion: reduce)");
   expect(declarations(still, ".ac-aura__light").find(([p]) => p === "display")?.[1]).toBe("none");
   expect(Number(declarations(still, ".ac-aura").find(([p]) => p === "--aura-glow-alpha")?.[1])).toBe(0.5);

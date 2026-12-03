@@ -5,7 +5,7 @@ setupDom();
 
 import { render } from "@testing-library/react";
 import { type AgentState, Avatar } from "../src";
-import { WORK_AURA, workAuraColors, workAuraReach, workAuraSize, workAuraStops } from "../src/agent/aura";
+import { WORK_AURA, workAuraColors, workAuraReach, workAuraStops, workAuraWidth } from "../src/agent/aura";
 
 /** An agent's face in `state`, and the aura it wears, if any. */
 function face(state: AgentState) {
@@ -63,27 +63,26 @@ test("the light fades in from nothing behind its trail to the head, and the head
   expect(workAuraColors("violet", true).head).not.toBe(workAuraColors("violet").head);
 });
 
-test("a few pixels past the face at every size, the web's sizes the shared ones", async () => {
+test("a fine line right outside the face at every size, the web's widths the shared ones", async () => {
+  let last = 0;
   for (const side of [18, 24, 32, 36, 56, 112]) {
-    const { reach, blur } = workAuraSize(side);
-    expect(reach).toBeGreaterThanOrEqual(4);
-    expect(reach).toBeLessThanOrEqual(Math.max(5, side * 0.125));
-    expect(blur).toBeLessThan(reach / 2);
+    const width = workAuraWidth(side);
+    // Never a band: 1.5 to 3 px, finer on a smaller face.
+    expect(width).toBeGreaterThanOrEqual(1.5);
+    expect(width).toBeLessThanOrEqual(3);
+    expect(width).toBeGreaterThanOrEqual(last);
+    last = width;
     // From the centre, its farthest point is a corner's, past the face's own.
-    expect(workAuraReach(side)).toBeGreaterThan(side / 2 + reach);
+    expect(workAuraReach(side)).toBeGreaterThan(side / 2 + width);
   }
-  // The stylesheet's reach and blur per avatar size are `workAuraSize`'s: 36 by default, 24 and 18, 56, 112.
+  // The stylesheet's width per avatar size is `workAuraWidth`'s: 36 by default, 24 and 18, 56, 112; no blur.
   const css = await Bun.file(new URL("../src/styles/components.css", import.meta.url).pathname).text();
-  const px = (side: number) => workAuraSize(side);
   expect(css).toContain(
-    `--aura-reach: ${px(36).reach}px;\n  --aura-blur: ${px(36).blur}px;\n  position: absolute;\n  inset: calc(-1 * var(--aura-reach));`,
+    `--aura-width: ${workAuraWidth(36)}px;\n  position: absolute;\n  inset: calc(-1 * var(--aura-width));`,
   );
-  expect(px(18)).toEqual(px(24));
-  expect(css).toContain(`:is(.ac-avatar--xs, .ac-avatar--sm) > .ac-aura {\n  --aura-reach: ${px(24).reach}px;\n}`);
-  expect(css).toContain(
-    `.ac-avatar--lg > .ac-aura {\n  --aura-reach: ${px(56).reach}px;\n  --aura-blur: ${px(56).blur}px;`,
-  );
-  expect(css).toContain(
-    `.ac-avatar--xl > .ac-aura {\n  --aura-reach: ${px(112).reach}px;\n  --aura-blur: ${px(112).blur}px;`,
-  );
+  expect(workAuraWidth(18)).toBe(workAuraWidth(24));
+  expect(css).toContain(`:is(.ac-avatar--xs, .ac-avatar--sm) > .ac-aura {\n  --aura-width: ${workAuraWidth(24)}px;\n}`);
+  expect(css).toContain(`.ac-avatar--lg > .ac-aura {\n  --aura-width: ${workAuraWidth(56)}px;\n}`);
+  expect(css).toContain(`.ac-avatar--xl > .ac-aura {\n  --aura-width: ${workAuraWidth(112)}px;\n}`);
+  expect(css).not.toContain("--aura-blur");
 });

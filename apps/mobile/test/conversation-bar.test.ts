@@ -125,13 +125,12 @@ describe("a bar button's count and its menu's rows", () => {
 
 describe("the agent's face on the pill", () => {
   test("its aura stays inside the pill's curve, and the face keeps one frame as it and its badge come and go", () => {
-    // The largest side whose aura keeps inside the pill's 22-point curve (the face's middle is the curve's), where a
-    // 32-point face's own aura reached past it. The pill's face stands bare, so the aura shows behind its body.
+    // The largest side whose aura keeps inside the pill's 22-point curve (the face's middle is the curve's): a fine
+    // line right outside the face, so the 32-point face's own. The pill's face stands bare, the line round its tile.
     let side = 44 - 2;
     while (workAuraReach(side) > 44 / 2 - 1) side -= 1;
-    expect(side).toBe(26);
+    expect(side).toBe(32);
     expect(workAuraReach(side)).toBeLessThanOrEqual(21);
-    expect(workAuraReach(32)).toBeGreaterThan(22);
     expect(src("features/chat/HeaderPill.tsx")).toContain("export const LEAD_AURA = auraWithin(HEIGHT / 2 - 1);");
     expect(src("agent/AuraFace.tsx")).toContain("while (side > 1 && workAuraReach(side) > radius) side -= 1;");
     const pills = src("features/chat/screen/pills.tsx");

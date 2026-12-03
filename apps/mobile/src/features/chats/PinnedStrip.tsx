@@ -191,8 +191,8 @@ const PinnedFace = memo(function PinnedFace({
 });
 
 const styles = StyleSheet.create({
-  // Room above for a badge standing over a face's corner and for a face's aura (`workAuraSize`: 6.5 points and its soft
-  // edge past a 48-point face): a strip that scrolls clips what passes its top.
+  // Room above for a badge standing over a face's corner and for a face's aura (`workAuraWidth`: a 2.5-point line right
+  // outside a 48-point face): a strip that scrolls clips what passes its top.
   strip: { paddingHorizontal: SIDE, gap: GAP, paddingTop: 11, paddingBottom: 4 },
   item: { width: ITEM },
   // The name far enough under the face that its aura stays above its letters.

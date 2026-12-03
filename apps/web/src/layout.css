@@ -13551,7 +13551,7 @@ html[data-menu-overlay] .shell {
   > :not(.ac-avatar, .sidebar__item-text) {
   align-self: center;
 }
-/* An agent at work: its aura reaches a few pixels past its face, inside the row's padding; the aura's box would count
+/* An agent at work: its aura is a line right outside its face, inside the row's padding; the aura's box would count
    as overflow in the scrolling list. */
 .sidebar [data-agent-row] > .sidebar__item:has(> .ac-avatar--running) {
   overflow: clip;

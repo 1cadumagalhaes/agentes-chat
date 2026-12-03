@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { workAuraSize } from "@agenteschat/ui/agent/aura";
+import { workAuraWidth } from "@agenteschat/ui/agent/aura";
 import { keepSameRows, sameItems } from "../../src/features/chat/logic";
 import { weightOn, weights } from "../../src/ui/type-scale";
 import { chatScreenSource } from "./chat-screen-source";
@@ -304,10 +304,12 @@ describe("the working line", () => {
     expect(aura.match(/useDerivedValue\(/g)).toHaveLength(1);
     expect(aura).toContain("return createPicture((canvas) => drawAura(canvas, aura, phase, reduced, ms), bounds);");
     expect(aura).not.toMatch(/<(Path|Circle|Oval|Group)\b/);
-    // Drawn under the face. The light is a sweep turned round the face (the web's conic), both lights soft at the edge;
-    // with Reduce Motion the soft light alone, stronger.
+    // Drawn under the face: a crisp line right outside it (the tile and the tile grown by the line's width, no blur),
+    // the light a sweep turned round the face on it (the web's conic); with Reduce Motion the line alone, stronger.
     expect(aura).toContain("Skia.Shader.MakeSweepGradient(");
-    expect(aura).toContain("Skia.MaskFilter.MakeBlur(BlurStyle.Normal, blur, true)");
+    expect(aura).toContain("canvas.drawDRRect(a.outer, a.inner, light);");
+    expect(aura).toContain("outer: tile(width),");
+    expect(aura).not.toContain("MaskFilter");
     expect(aura).toContain("glow.setAlphaf(WORK_AURA.stillGlow);");
     expect(aura.indexOf("<Canvas")).toBeLessThan(aura.indexOf("{children}"));
   });
@@ -319,12 +321,12 @@ describe("the working line", () => {
     // The pinned strip scrolls (it clips at its top) and its names sit under the faces.
     const strip = src("features/chats/PinnedStrip.tsx");
     const num = (re: RegExp) => Number(strip.match(re)?.[1]);
-    // How far past the face its aura reaches: its outline and its soft edge, twice its blur.
-    const { reach, blur } = workAuraSize(num(/const FACE = (\d+);/));
+    // How far past the face its aura reaches: its line's width.
+    const width = workAuraWidth(num(/const FACE = (\d+);/));
     const above = num(/strip: \{[^}]*paddingTop: (\d+)/) + num(/itemIn: \{[^}]*paddingVertical: (\d+)/);
-    expect(above).toBeGreaterThanOrEqual(reach + blur * 2);
+    expect(above).toBeGreaterThanOrEqual(width);
     // Under the face: the gap and the footnote's room over its capitals (18-point line, 13-point text) clear it.
-    expect(num(/itemIn: \{[^}]*gap: (\d+)/) + 4).toBeGreaterThanOrEqual(reach + blur * 2);
+    expect(num(/itemIn: \{[^}]*gap: (\d+)/) + 4).toBeGreaterThanOrEqual(width);
   });
 
   test('"View" reaches 44 points', () => {
