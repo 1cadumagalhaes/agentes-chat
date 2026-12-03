@@ -43,6 +43,7 @@ import {
   useReducedMotion,
   useTheme,
 } from "@/ui";
+import { withAlpha } from "@/ui/palette";
 import { Line, Picked } from "../chat/ChartCard";
 import { AgentFace } from "../shared/Face";
 import { useSurface } from "../shared/parts";
@@ -86,9 +87,13 @@ const CARD_CUT = 6;
 /** The agent's foot under every card (its face, its name, what it says), one height on a board, one on the strip. */
 const FOOT_HEIGHT = 48;
 const FOOT_HEIGHT_COMPACT = 40;
-/** The foot a shade darker than its card, whatever the card's tone (the web's `--card-well`): a veil over it. */
+/**
+ * The foot a shade darker than its card, whatever the card's tone (the web's `--card-well`): a veil over it, and a
+ * touch of the agent's stroke over that (`FOOT_TINT`), as the web mixes it in.
+ */
 const FOOT_WELL = "rgba(23, 23, 22, 0.035)";
 const FOOT_WELL_DARK = "rgba(0, 0, 0, 0.28)";
+const FOOT_TINT = 0.07;
 
 /** The card's padding: the edge-to-edge chart cancels it. */
 const PAD_X = 18;
@@ -1276,9 +1281,19 @@ function AgentFoot({
     whole ? { minHeight: FOOT_HEIGHT } : { height: compact ? FOOT_HEIGHT_COMPACT : FOOT_HEIGHT },
   ];
   const lines = whole ? undefined : 1;
+  const tint = (
+    <View
+      pointerEvents="none"
+      style={[
+        StyleSheet.absoluteFill,
+        { backgroundColor: withAlpha(widgetTones(look.color, scheme === "dark").stroke, FOOT_TINT) },
+      ]}
+    />
+  );
   if (waits) {
     return (
       <View style={box}>
+        {tint}
         <LineIcon variant="caption" name="pause" size={13} color={c.muted} />
         <Text variant="caption" tone="muted" numberOfLines={whole ? undefined : 2} style={styles.grow}>
           {words.wait(w)}
@@ -1289,6 +1304,7 @@ function AgentFoot({
   if (status === "failed") {
     return (
       <View style={box}>
+        {tint}
         <Icon name={w.needsAi ? "bolt" : "info"} size={13} color={c.warn} />
         <Text variant="caption" numberOfLines={whole ? undefined : 2} style={[styles.grow, { color: c.warn }]}>
           {w.needsAi ? (
@@ -1308,6 +1324,7 @@ function AgentFoot({
   const said = working ? doing : noteOf(w.spec);
   return (
     <View style={box} accessibilityRole={working ? "progressbar" : undefined}>
+      {tint}
       <AgentFace agentId={w.agentId} size={size} live={false} orbit={working} />
       <Text variant={compact ? "caption" : "footnote"} tone="ink2" numberOfLines={lines} style={styles.grow}>
         {compact ? null : <Text style={[styles.footName, { color: c.ink }]}>{look.name}</Text>}

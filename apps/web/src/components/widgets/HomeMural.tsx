@@ -66,9 +66,6 @@ export function HomeMural({ orgId, waiting, working }: { orgId: string; waiting:
         count={count > 0 ? count : undefined}
         aside={
           <span className="home-sec__acts">
-            <Link className="home-sec__more" to="/org/$orgId/dashboards" params={{ orgId }}>
-              {t("dashboards.seeAll")}
-            </Link>
             {editable && (
               <BoardActions
                 label={title}
@@ -78,6 +75,9 @@ export function HomeMural({ orgId, waiting, working }: { orgId: string; waiting:
                 onAdd={!chosen || chosen.canEdit ? () => setAdding(true) : undefined}
               />
             )}
+            <Link className="home-sec__more" to="/org/$orgId/dashboards" params={{ orgId }}>
+              {t("dashboards.seeAll")}
+            </Link>
           </span>
         }
       />
