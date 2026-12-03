@@ -62,8 +62,9 @@ describe("a request card at its worst", () => {
     await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(worst("approved")) });
     await settle(4);
     const pill = screen().getByRole("group", { name: "Aprovação concluída" });
-    expect(pill.querySelector(".rq__answer-note")?.textContent).toMatch(/^Agendado para /);
-    expect(pill.querySelector(".rq__answer-time")?.textContent).not.toMatch(/Agendado/);
+    // Folded to its title and how it ended (ADR 0273, addendum of 2026-12-03): when it runs is the note under it.
+    expect(pill.querySelector(".rq__result-note")?.textContent).toMatch(/^Agendado para /);
+    expect(pill.querySelector(".rq__result-line")?.textContent).not.toMatch(/Agendado/);
     expect(within(pill).getByRole("button", { name: "Cancelar" })).toBeTruthy();
   });
 
