@@ -75,7 +75,9 @@ export function UsageQueueSheet({ agentId, tab: initialTab = "queued" }: { agent
   const queuedList = (
     <>
       <View>
-        {queue.rows.map((row, i) => <WaitingRow key={row.runId} n={i + 1} row={row} now={now} />)}
+        {queue.rows.map((row, i) => (
+          <WaitingRow key={row.runId} n={i + 1} row={row} now={now} />
+        ))}
         {queue.hidden > 0 ? (
           <Text variant="footnote" tone="faint" style={styles.hidden}>
             {t("usageQueue.hidden", { count: queue.hidden })}
