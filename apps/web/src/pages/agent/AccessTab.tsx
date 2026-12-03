@@ -1,11 +1,29 @@
-import { useAgentAccess, useAgentBrowserSettings, useCatalog, useTakeConnectionOffAgent } from "@agenteschat/client";
+import {
+  type Agent,
+  useAgentAccess,
+  useAgentBrowserSettings,
+  useCatalog,
+  useComputer,
+  useTakeConnectionOffAgent,
+} from "@agenteschat/client";
 import { type AccessResource, asksAt, LEVELS, type Level } from "@agenteschat/client/lib/access-levels";
-import { runCodeLocksShell } from "@agenteschat/client/lib/brain";
-import { computerNameOf } from "@agenteschat/client/lib/computer";
+import { runCodeNote } from "@agenteschat/client/lib/brain";
+import { computerNameOf, ownMcpSummary } from "@agenteschat/client/lib/computer";
 import { errorText } from "@agenteschat/client/lib/errors";
 import { can as orgCan } from "@agenteschat/client/lib/permissions";
 import { isPersonal } from "@agenteschat/client/lib/workspace-mode";
-import { Button, Card, EmptyState, Icon, Menu, MenuItem, SearchField, Segmented, Toolbar } from "@agenteschat/ui";
+import {
+  Button,
+  Card,
+  EmptyState,
+  Icon,
+  InfoHint,
+  Menu,
+  MenuItem,
+  SearchField,
+  Segmented,
+  Toolbar,
+} from "@agenteschat/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -24,6 +42,7 @@ import { PersonalOf } from "@/components/OwnerScope";
 import { useOrg } from "@/components/org-context";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useFocusHome } from "@/hooks/useFocusHome";
+import { ownsOrManages } from "@/lib/agent-edit";
 import { lookOf } from "@/lib/look";
 import { useToast } from "@/lib/toast";
 import { ApprovalRulesCard } from "./ApprovalRulesCard";
@@ -69,8 +88,9 @@ export function AccessTab({ part = "all" }: { part?: "all" | "basic" | "advanced
   const editable = can("levels");
   const level = (r: AccessResource) => draft.levels[r.id] ?? "none";
   const isGithub = (r: AccessResource) => r.kind === "connector" && r.connector === "github";
-  // Its CLI's own shell and files go with "Run code" (ADR 0252 addendum).
-  const locksShell = (r: AccessResource) => r.kind === "builtin" && runCodeLocksShell(r.area, agent.brain?.kind);
+  // Its CLI's own shell and files go with "Run code", its files alone with "Files only" (ADR 0252 addendum).
+  const shellNote = (r: AccessResource) =>
+    r.kind === "builtin" ? runCodeNote(t, r.area, agent.brain?.kind, level(r)) : null;
   const asksOf = (r: AccessResource) => asksAt(r, level(r)).map((x) => toolLabel(t, r, x));
   const needle = q.trim().toLowerCase();
   const shown = resources.filter((r) => {
@@ -100,6 +120,7 @@ export function AccessTab({ part = "all" }: { part?: "all" | "basic" | "advanced
       <LevelRow
         key={r.id}
         icon={<ResourceIcon resource={r} items={items} name={name} />}
+        area={r.area}
         name={name}
         hint={personalOf(r) ? t("connectors.personal.worksWhenAsked") : levelText(t, r, level(r), g)}
         asks={asksOf(r)}
@@ -115,14 +136,15 @@ export function AccessTab({ part = "all" }: { part?: "all" | "basic" | "advanced
               <Icon name="lock" size={14} />
               <span>{t("vault.tab.personal")}</span>
             </span>
-          ) : locksShell(r) ? (
-            t("access.lockedShell")
-          ) : r.kind === "builtin" && r.area === "browser" && noChromeOn && level(r) !== "none" ? (
-            <span className="level-row__owner ac-iconline">
-              <Icon name="alert" size={14} />
-              <span>{t("browser.chrome.notFound", { computer: noChromeOn })}</span>
-            </span>
-          ) : undefined
+          ) : (
+            (shellNote(r) ??
+            (r.kind === "builtin" && r.area === "browser" && noChromeOn && level(r) !== "none" ? (
+              <span className="level-row__owner ac-iconline">
+                <Icon name="alert" size={14} />
+                <span>{t("browser.chrome.notFound", { computer: noChromeOn })}</span>
+              </span>
+            ) : undefined))
+          )
         }
         extra={changed ? <WasLine changeKey={key} /> : undefined}
         below={
@@ -265,6 +287,7 @@ export function AccessTab({ part = "all" }: { part?: "all" | "basic" | "advanced
                   {builtins.length ? (
                     <ul className="level-list" aria-label={t("access.kind.builtin")}>
                       {builtins.map(row)}
+                      {!needle && filter === "all" && ownsOrManages(viewer) && <OwnMcpRow agent={agent} />}
                     </ul>
                   ) : (
                     empty
@@ -280,6 +303,49 @@ export function AccessTab({ part = "all" }: { part?: "all" | "basic" | "advanced
         </div>
       </div>
     </>
+  );
+}
+
+/**
+ * The MCP servers of the person whose computer the agent works on, as a row of their own: they follow their own
+ * setting (Settings › Computer), not Run code, so they stay on with its shell off (ADR 0252 addendum 2026-12-03).
+ * Nothing for an agent on no such computer.
+ */
+function OwnMcpRow({ agent }: { agent: Agent }) {
+  const { t } = useTranslation();
+  const { org } = useOrg();
+  const pc = useComputer(org.id, agent.id);
+  const own = pc.data?.ownMcp;
+  const target = pc.data?.target;
+  if (!own || target?.kind !== "machine") return null;
+  const title = t("access.ownMcp.title", { machine: target.name });
+  return (
+    <li className="level-row level-row--meta ac-mediarow">
+      <span className="ac-mediarow__face">
+        <span className="connector-icon connector-icon--mono" aria-hidden="true">
+          <Icon name="plug" />
+        </span>
+      </span>
+      <span className="ac-mediarow__head">
+        <span className="level-row__name">
+          <span className="ac-hintline">
+            <span>{title}</span>
+            <InfoHint name={t("common.about", { label: title })}>{t("access.ownMcp.note")}</InfoHint>
+          </span>
+        </span>
+        <span className="ac-mediarow__meta">{ownMcpSummary(t, own)}</span>
+      </span>
+      <span className="ac-mediarow__end">
+        <Link
+          className="ac-link level-row__link"
+          to="/org/$orgId/agents/$agentId"
+          params={{ orgId: org.id, agentId: agent.id }}
+          search={{ tab: "settings", sec: "computer" }}
+        >
+          {t("access.ownMcp.change")}
+        </Link>
+      </span>
+    </li>
   );
 }
 

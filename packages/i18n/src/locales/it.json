@@ -8999,6 +8999,10 @@
       "label": "Eseguire codice",
       "description": "Eseguire codice e script delle skill sul computer dell'agente. I file restano tra una conversazione e l'altra."
     },
+    "sandbox_files": {
+      "label": "Solo file",
+      "description": "Leggere e modificare i file nelle sue cartelle sul computer dell'agente, senza comandi."
+    },
     "browser_use": {
       "label": "Usare un browser",
       "description": "Navigare sui siti con il proprio browser sul proprio computer (accessi salvati per ogni agente)."
@@ -14008,7 +14012,8 @@
       "none": "Nessun accesso",
       "read": "Lettura",
       "write": "Lettura e scrittura",
-      "custom": "Personalizzato"
+      "custom": "Personalizzato",
+      "files": "Solo file"
     },
     "levelOf": "Livello in {{name}}",
     "cell": "{{agent}} in {{resource}}: {{level}}",
@@ -14020,6 +14025,15 @@
     "asksLegend": "chiede l'approvazione",
     "customText": "Concesso strumento per strumento. Scegli un livello per semplificare.",
     "lockedShell": "Disattivato: ragiona sul suo computer, ma agisce solo con gli strumenti di agentes.chat, senza terminale né file.",
+    "filesOnlyShell": "Solo file: legge e modifica i file nelle sue cartelle con gli strumenti per i file del suo programma, senza terminale.",
+    "filesOnlyLocked": "Solo file: il programma di questo agente non si può limitare ai suoi strumenti per i file, quindi legge e modifica i file con gli strumenti di agentes.chat, senza terminale.",
+    "ownMcp": {
+      "title": "Server MCP su {{machine}}",
+      "off": "Disattivati",
+      "every": "Tutti i server lì",
+      "note": "Un'impostazione a sé, separata da Eseguire codice: restano attivi senza terminale, e ogni strumento chiede come dicono le approvazioni.",
+      "change": "Modifica"
+    },
     "noTools": "Ancora nessuno strumento.",
     "toolsMore_one": "{{tools}} e {{count}} altro",
     "toolsMore_many": "{{tools}} e altri {{count}}",
@@ -14074,6 +14088,7 @@
         "write": "Crea promemoria e routine per chi li ha chiesti."
       },
       "sandbox": {
+        "read": "Legge e modifica i file nelle sue cartelle sul suo computer, senza comandi.",
         "write": "Esegue codice sul computer dell'agente."
       },
       "browser": {

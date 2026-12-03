@@ -8930,6 +8930,10 @@
       "label": "Ejecutar código",
       "description": "Ejecutar código y scripts de habilidades en la computadora del agente. Los archivos se quedan entre conversaciones."
     },
+    "sandbox_files": {
+      "label": "Solo archivos",
+      "description": "Leer y editar archivos en sus carpetas de la computadora del agente, sin comandos."
+    },
     "browser_use": {
       "label": "Usar un navegador",
       "description": "Navegar por sitios web en su propio navegador, en su computadora (las sesiones se guardan por agente)."
@@ -13904,7 +13908,8 @@
       "none": "Sin acceso",
       "read": "Lectura",
       "write": "Lectura y escritura",
-      "custom": "Personalizado"
+      "custom": "Personalizado",
+      "files": "Solo archivos"
     },
     "levelOf": "Nivel en {{name}}",
     "cell": "{{agent}} en {{resource}}: {{level}}",
@@ -13916,6 +13921,15 @@
     "asksLegend": "pide aprobación",
     "customText": "Concedido herramienta por herramienta. Elige un nivel para simplificarlo.",
     "lockedShell": "Desactivado: piensa en su computadora, pero actúa solo con las herramientas de agentes.chat, sin terminal ni archivos.",
+    "filesOnlyShell": "Solo archivos: lee y edita archivos en sus carpetas con las herramientas de archivos de su propio programa, sin terminal.",
+    "filesOnlyLocked": "Solo archivos: el programa de este agente no se puede limitar a sus herramientas de archivos, así que lee y edita archivos con las herramientas de agentes.chat, sin terminal.",
+    "ownMcp": {
+      "title": "Servidores MCP en {{machine}}",
+      "off": "Desactivados",
+      "every": "Todos los servidores de allí",
+      "note": "Un ajuste propio, aparte de Ejecutar código: siguen activos sin terminal, y cada herramienta pide aprobación según las aprobaciones.",
+      "change": "Cambiar"
+    },
     "noTools": "Todavía no hay herramientas.",
     "toolsMore_one": "{{tools}} y {{count}} más",
     "toolsMore_many": "{{tools}} y {{count}} más",
@@ -13970,6 +13984,7 @@
         "write": "Crea recordatorios y rutinas para quien lo pidió."
       },
       "sandbox": {
+        "read": "Lee y edita archivos en sus carpetas de su computadora, sin comandos.",
         "write": "Ejecuta código en la computadora del agente."
       },
       "browser": {

@@ -31,7 +31,7 @@ import { getMembership, requirePermission } from "./organizations";
 import { maySql } from "./permissions";
 import { personBehindCall, routineCreatorOfCall } from "./requester";
 import { getSandboxSettings } from "./sandbox";
-import { SANDBOX_SCOPE } from "./sandbox-scope";
+import { SANDBOX_FILES_SCOPE, SANDBOX_SCOPE } from "./sandbox-scope";
 import { enabledSkills } from "./skills";
 import type { ToolContext, ToolDefinition, ToolSource } from "./tools/types";
 import { inWorkspaceWords, isPersonalWorkspace } from "./workspace-mode";
@@ -75,7 +75,12 @@ export async function agentScopeNames(db: Database, orgId: string, agentIds: str
 }
 
 /** Granted to every new agent, but each works only where the agent's computer serves it. */
-const COMPUTER_SCOPES: ReadonlySet<string> = new Set([SANDBOX_SCOPE, BROWSER_SCOPE, DESKTOP_SCOPE]);
+const COMPUTER_SCOPES: ReadonlySet<string> = new Set([
+  SANDBOX_SCOPE,
+  SANDBOX_FILES_SCOPE,
+  BROWSER_SCOPE,
+  DESKTOP_SCOPE,
+]);
 
 /**
  * Each agent's scopes as the other agents read them (the roster in a run's
@@ -120,6 +125,7 @@ export async function rosterScopeNames(
       const code = sandbox.enabled && computer && rows.some((r) => r.agentId === agentId && r.scope === SANDBOX_SCOPE);
       const scopes = [
         ...(code ? [SANDBOX_SCOPE] : []),
+        ...(sandbox.enabled && computer ? [SANDBOX_FILES_SCOPE] : []),
         ...(browser.available ? [BROWSER_SCOPE] : []),
         ...(code && desktop.available ? [DESKTOP_SCOPE] : []),
       ];

@@ -158,6 +158,20 @@ describe("access", () => {
   });
 });
 
+describe("Files only (sandbox:files)", () => {
+  test("its file tools and the way to ask for a folder, never a command", async () => {
+    f = await setup({ machines: true, reply: () => ({ chunks: ["ok"] }) });
+    await connectedComputer(f, {});
+    await f.db.delete(schema.agentScopes).where(eq(schema.agentScopes.agentId, f.agent.id));
+    await grantScopes(f.db, f.org.id, f.agent.id, [{ connectionId: null, scope: "sandbox:files" }]);
+    const names = (await f.tools?.list(await runCtx()))?.map((t) => t.name) ?? [];
+    expect(names).toEqual(
+      expect.arrayContaining(["read_file", "write_file", "list_files", "review_media", "request_folder_access"]),
+    );
+    for (const off of ["run_code", "run_skill_script", "start_task", "keep_running"]) expect(names).not.toContain(off);
+  });
+});
+
 describe("limits", () => {
   test("a command the system killed (137) most likely ran out of memory; one a person stopped didn't", async () => {
     f = await setup({ machines: true, reply: () => ({ chunks: ["ok"] }) });
@@ -879,6 +893,10 @@ describe("the agent's computer API", () => {
     });
     expect(await view()).toEqual({ on: true, blocked: null });
     expect(await agentOwnMcp(f.db, turn)).toEqual({ personal: true });
+    // The right hand's locked turn loads nobody's servers (ADR 0137 §4); the brain asks this for every chat turn.
+    await set({ builtin: "right_hand" });
+    expect(await agentOwnMcp(f.db, turn)).toBeNull();
+    await set({ builtin: null });
     // A saved sign-in keeps its own folder there, another computer (lent) isn't the one it was turned on for.
     expect(await agentOwnMcp(f.db, { ...turn, account: { id: "a", label: "Max", status: "active" } })).toBeNull();
     const other = await pairMachine(deps, f.owner.id, f.org.id, { name: "Linux box", ...RUNNER });

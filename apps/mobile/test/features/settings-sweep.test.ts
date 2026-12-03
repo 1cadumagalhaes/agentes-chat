@@ -69,7 +69,7 @@ describe("choosing: pushed pickers and the app's short menu, never a list grown 
   test("an agent's level of access is picked from its levels, the one in use checked", () => {
     const access = flat("features/settings/AccessScreen.tsx");
     expect(access).toMatch(
-      /r\.levels\.map\(\(level\) => \(\{ label: t\(`access\.level\.\$\{level\}`\), checked: level === current,/,
+      /r\.levels\.map\(\(level\) => \(\{ label: t\(`access\.level\.\$\{levelWord\(r\.area, level\)\}`\), checked: level === current,/,
     );
     expect(access).toContain("menu disabled={busyAgents.has(a.id)} onPress={() => chooseLevel(a, r, name, level)}");
     expect(access).not.toContain("nextLevel");

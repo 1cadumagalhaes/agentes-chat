@@ -8368,6 +8368,10 @@
       "label": "运行代码",
       "description": "在智能体的电脑上运行代码和技能脚本。文件会在对话之间保留。"
     },
+    "sandbox_files": {
+      "label": "仅文件",
+      "description": "读取和编辑智能体电脑上自己文件夹中的文件，不运行命令。"
+    },
     "browser_use": {
       "label": "使用浏览器",
       "description": "在自己电脑上的浏览器中浏览网站（每个智能体的登录状态单独保存）。"
@@ -12993,7 +12997,8 @@
       "none": "无权限",
       "read": "读取",
       "write": "读写",
-      "custom": "自定义"
+      "custom": "自定义",
+      "files": "仅文件"
     },
     "levelOf": "在 {{name}} 中的级别",
     "cell": "{{agent}} 在 {{resource}}：{{level}}",
@@ -13003,6 +13008,15 @@
     "asksLegend": "需要审批",
     "customText": "已逐个工具授权。选择一个级别即可简化。",
     "lockedShell": "关闭：它在自己的电脑上思考，但只通过 agentes.chat 的工具行动，不使用终端或文件。",
+    "filesOnlyShell": "仅文件：用其程序自带的文件工具读取和编辑自己文件夹中的文件，不使用终端。",
+    "filesOnlyLocked": "仅文件：此智能体的程序无法只限于文件工具，因此通过 agentes.chat 的工具读取和编辑文件，不使用终端。",
+    "ownMcp": {
+      "title": "{{machine}} 上的 MCP 服务器",
+      "off": "已关闭",
+      "every": "那里的所有服务器",
+      "note": "独立于“运行代码”的单独设置：没有终端时也保持开启，每个工具按审批设置询问。",
+      "change": "更改"
+    },
     "noTools": "还没有工具。",
     "toolsMore_other": "{{tools}} 等另外 {{count}} 项",
     "noAgents": "创建智能体后，就能决定它用哪些应用以及在其中做什么。",
@@ -13055,6 +13069,7 @@
         "write": "为提出请求的人创建提醒和例行工作。"
       },
       "sandbox": {
+        "read": "读取和编辑其电脑上自己文件夹中的文件，不运行命令。",
         "write": "在智能体的电脑上运行代码。"
       },
       "browser": {

@@ -9323,6 +9323,10 @@ export const ptBR = {
       description:
         "Rodar código e scripts de skills no computador do agente. Os arquivos ficam entre uma conversa e outra.",
     },
+    sandbox_files: {
+      label: "Só arquivos",
+      description: "Ler e editar arquivos nas suas pastas no computador do agente, sem rodar comandos.",
+    },
     browser_use: {
       label: "Usar um navegador",
       description:
@@ -14226,7 +14230,7 @@ export const ptBR = {
     kindLabel: "Mostrar",
     kind: { connectors: "Conectores", builtin: "Nativos" },
     agentCol: "Agente",
-    level: { none: "Sem acesso", read: "Ler", write: "Ler e escrever", custom: "Personalizado" },
+    level: { none: "Sem acesso", read: "Ler", write: "Ler e escrever", custom: "Personalizado", files: "Só arquivos" },
     levelOf: "Nível em {{name}}",
     cell: "{{agent}} em {{resource}}: {{level}}",
     cellAsks: "{{agent}} em {{resource}}: {{level}}, ações sensíveis pedem aprovação",
@@ -14239,6 +14243,20 @@ export const ptBR = {
     /** Under "Rodar código" for an agent that thinks with a coding CLI on its computer: what turning it off does. */
     lockedShell:
       "Desligado: pensa no computador, mas age só pelas ferramentas do agentes.chat, sem terminal nem arquivos.",
+    /** Under "Rodar código" at "Só arquivos" for an agent on Claude Code, which is held to its own file tools. */
+    filesOnlyShell:
+      "Só arquivos: lê e edita arquivos nas suas pastas com as ferramentas de arquivo do próprio programa, sem terminal.",
+    /** The same for a coding program that can't be held to its file tools: it gets agentes.chat's instead. */
+    filesOnlyLocked:
+      "Só arquivos: o programa deste agente não se limita às ferramentas de arquivo, então lê e edita arquivos pelas ferramentas do agentes.chat, sem terminal.",
+    /** A row of the agent's Access tab: the MCP servers on its person's computer, a setting of their own. */
+    ownMcp: {
+      title: "Servidores MCP em {{machine}}",
+      off: "Desligados",
+      every: "Todos os servidores de lá",
+      note: "Uma configuração à parte de Rodar código: continuam ligados sem terminal, e cada ferramenta pede aprovação como as aprovações mandam.",
+      change: "Alterar",
+    },
     noTools: "Nenhuma ferramenta ainda.",
     toolsMore_one: "{{tools}} e mais {{count}}",
     toolsMore_other: "{{tools}} e mais {{count}}",
@@ -14274,7 +14292,10 @@ export const ptBR = {
       wiki: { read: "Busca e lê a wiki.", write: "Lê a wiki e edita quando alguém pede." },
       skills: { read: "Usa as skills ligadas para o agente." },
       schedule: { write: "Cria lembretes e rotinas para quem pediu." },
-      sandbox: { write: "Roda código no computador do agente." },
+      sandbox: {
+        read: "Lê e edita arquivos nas suas pastas no computador, sem rodar comandos.",
+        write: "Roda código no computador do agente.",
+      },
       browser: {
         write: "Navega em sites com o próprio navegador, no computador dele. Os logins ficam por agente.",
         write_female: "Navega em sites com o próprio navegador, no computador dela. Os logins ficam por agente.",

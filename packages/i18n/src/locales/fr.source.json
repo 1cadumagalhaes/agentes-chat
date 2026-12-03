@@ -21104,6 +21104,12 @@
   "scopes.sandbox_run.description": {
     "value": "Run code and skill scripts on the agent's computer. Files stay between conversations."
   },
+  "scopes.sandbox_files.label": {
+    "value": "Files only"
+  },
+  "scopes.sandbox_files.description": {
+    "value": "Read and edit files in its folders on the agent's computer, with no commands."
+  },
   "scopes.browser_use.label": {
     "value": "Use a browser"
   },
@@ -32858,6 +32864,9 @@
   "access.level.custom": {
     "value": "Custom"
   },
+  "access.level.files": {
+    "value": "Files only"
+  },
   "access.levelOf": {
     "value": "Level in {{name}}"
   },
@@ -32884,6 +32893,27 @@
   },
   "access.lockedShell": {
     "value": "Off: it thinks on its computer but acts only through agentes.chat tools, with no shell or files."
+  },
+  "access.filesOnlyShell": {
+    "value": "Files only: it reads and edits files in its folders with its program's own file tools, with no shell."
+  },
+  "access.filesOnlyLocked": {
+    "value": "Files only: this agent's program can't be limited to its file tools, so it reads and edits files through agentes.chat tools instead, with no shell."
+  },
+  "access.ownMcp.title": {
+    "value": "MCP servers on {{machine}}"
+  },
+  "access.ownMcp.off": {
+    "value": "Off"
+  },
+  "access.ownMcp.every": {
+    "value": "Every server there"
+  },
+  "access.ownMcp.note": {
+    "value": "A setting of their own, apart from Run code: they stay on with no shell, and each tool asks as the approvals say."
+  },
+  "access.ownMcp.change": {
+    "value": "Change"
   },
   "access.noTools": {
     "value": "No tools yet."
@@ -32987,6 +33017,9 @@
   },
   "access.areaText.schedule.write": {
     "value": "Creates reminders and routines for whoever asked."
+  },
+  "access.areaText.sandbox.read": {
+    "value": "Reads and edits files in its folders on its computer, with no commands."
   },
   "access.areaText.sandbox.write": {
     "value": "Runs code on the agent's computer."

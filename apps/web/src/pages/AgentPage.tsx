@@ -12,7 +12,7 @@ import {
   useSettings,
   useUpdateAgent,
 } from "@agenteschat/client";
-import { type Level, levelsOf, resourcesOf } from "@agenteschat/client/lib/access-levels";
+import { type Level, levelsOf, levelWord, resourcesOf } from "@agenteschat/client/lib/access-levels";
 import { hidesAgentPage } from "@agenteschat/client/lib/agent-facts";
 import { groupOf, NO_GROUP } from "@agenteschat/client/lib/agent-groups";
 import { ownerPatchOf, ownerValueOf, ownsAgentAs, roleOfOwnerValue } from "@agenteschat/client/lib/agent-owner";
@@ -416,8 +416,8 @@ function AgentProfile({
         return {
           ...base,
           label: r ? resourceName(t, r, items) : label("levels"),
-          was: t(`access.level.${saved.levels?.[resource ?? ""] ?? "none"}`),
-          now: t(`access.level.${draft.levels[resource ?? ""] ?? "none"}`),
+          was: t(`access.level.${levelWord(r?.area, saved.levels?.[resource ?? ""] ?? "none")}`),
+          now: t(`access.level.${levelWord(r?.area, draft.levels[resource ?? ""] ?? "none")}`),
         };
       }
       case "repos":

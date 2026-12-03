@@ -8366,6 +8366,10 @@
       "label": "Jalankan kode",
       "description": "Jalankan kode dan skrip skill di komputer agen. File tetap tersimpan antarpercakapan."
     },
+    "sandbox_files": {
+      "label": "Hanya file",
+      "description": "Membaca dan mengedit file di foldernya di komputer agen, tanpa perintah."
+    },
     "browser_use": {
       "label": "Pakai browser",
       "description": "Menjelajah situs di browsernya sendiri di komputernya (login disimpan per agen)."
@@ -12980,7 +12984,8 @@
       "none": "Tanpa akses",
       "read": "Baca",
       "write": "Baca dan tulis",
-      "custom": "Kustom"
+      "custom": "Kustom",
+      "files": "Hanya file"
     },
     "levelOf": "Level di {{name}}",
     "cell": "{{agent}} di {{resource}}: {{level}}",
@@ -12990,6 +12995,15 @@
     "asksLegend": "meminta persetujuan",
     "customText": "Diberikan per alat. Pilih level untuk menyederhanakannya.",
     "lockedShell": "Mati: berpikir di komputernya, tetapi hanya bertindak lewat alat agentes.chat, tanpa terminal atau file.",
+    "filesOnlyShell": "Hanya file: membaca dan mengedit file di foldernya dengan alat file milik programnya sendiri, tanpa terminal.",
+    "filesOnlyLocked": "Hanya file: program agen ini tidak bisa dibatasi ke alat filenya, jadi ia membaca dan mengedit file lewat alat agentes.chat, tanpa terminal.",
+    "ownMcp": {
+      "title": "Server MCP di {{machine}}",
+      "off": "Mati",
+      "every": "Semua server di sana",
+      "note": "Pengaturan tersendiri, terpisah dari Jalankan kode: tetap aktif tanpa terminal, dan setiap alat meminta persetujuan sesuai aturan persetujuan.",
+      "change": "Ubah"
+    },
     "noTools": "Belum ada alat.",
     "toolsMore_other": "{{tools}} dan {{count}} lainnya",
     "noAgents": "Buat agen untuk menentukan aplikasi yang dipakainya dan apa yang dilakukannya di tiap aplikasi.",
@@ -13042,6 +13056,7 @@
         "write": "Membuat pengingat dan rutinitas untuk siapa pun yang meminta."
       },
       "sandbox": {
+        "read": "Membaca dan mengedit file di foldernya di komputernya, tanpa perintah.",
         "write": "Menjalankan kode di komputer agen."
       },
       "browser": {

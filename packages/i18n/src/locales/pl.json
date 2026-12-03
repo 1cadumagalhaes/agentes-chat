@@ -9289,6 +9289,10 @@
       "label": "Uruchamianie kodu",
       "description": "Uruchamianie kodu i skryptów umiejętności na komputerze agenta. Pliki zostają między rozmowami."
     },
+    "sandbox_files": {
+      "label": "Tylko pliki",
+      "description": "Czytanie i edytowanie plików w swoich folderach na komputerze agenta, bez poleceń."
+    },
     "browser_use": {
       "label": "Korzystanie z przeglądarki",
       "description": "Przeglądanie stron we własnej przeglądarce na swoim komputerze (logowania zachowane osobno dla każdego agenta)."
@@ -14504,7 +14508,8 @@
       "none": "Brak dostępu",
       "read": "Odczyt",
       "write": "Odczyt i zapis",
-      "custom": "Własny"
+      "custom": "Własny",
+      "files": "Tylko pliki"
     },
     "levelOf": "Poziom w {{name}}",
     "cell": "{{agent}} w {{resource}}: {{level}}",
@@ -14517,6 +14522,15 @@
     "asksLegend": "prosi o zatwierdzenie",
     "customText": "Nadany narzędzie po narzędziu. Wybierz poziom, żeby to uprościć.",
     "lockedShell": "Wyłączone: myśli na swoim komputerze, ale działa tylko przez narzędzia agentes.chat, bez terminala i plików.",
+    "filesOnlyShell": "Tylko pliki: czyta i edytuje pliki w swoich folderach narzędziami do plików własnego programu, bez terminala.",
+    "filesOnlyLocked": "Tylko pliki: programu tego agenta nie da się ograniczyć do narzędzi do plików, więc czyta i edytuje pliki przez narzędzia agentes.chat, bez terminala.",
+    "ownMcp": {
+      "title": "Serwery MCP na {{machine}}",
+      "off": "Wyłączone",
+      "every": "Wszystkie serwery stamtąd",
+      "note": "Osobne ustawienie, niezależne od Uruchamiania kodu: działają bez terminala, a każde narzędzie pyta zgodnie z zatwierdzeniami.",
+      "change": "Zmień"
+    },
     "noTools": "Brak narzędzi.",
     "toolsMore_one": "{{tools}} i jeszcze {{count}}",
     "toolsMore_few": "{{tools}} i jeszcze {{count}}",
@@ -14572,6 +14586,7 @@
         "write": "Tworzy przypomnienia i rutyny dla osoby, która prosiła."
       },
       "sandbox": {
+        "read": "Czyta i edytuje pliki w swoich folderach na swoim komputerze, bez poleceń.",
         "write": "Uruchamia kod na komputerze agenta."
       },
       "browser": {

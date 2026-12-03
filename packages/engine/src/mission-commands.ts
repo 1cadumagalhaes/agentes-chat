@@ -623,6 +623,8 @@ export function runPermissionPrompt(
     canRun: boolean;
     /** The agent always asks (ADR 0173): what isn't a plain read is sent to `run_code`, whose call asks a person. */
     asksFirst?: boolean;
+    /** "Files only": the CLI edits in its folders by itself; anything else that reaches here is outside them. */
+    filesOnly?: boolean;
   },
 ): string {
   const refused = refusedOnComputer(args);
@@ -642,6 +644,16 @@ export function runPermissionPrompt(
   const scope = scopeOf(args.scope);
   if (secretRead(tool, input, scope ?? undefined)) return deny(SECRET_MESSAGE, "secret");
   if (scope && readOnlyCall(tool, input, scope)) return allow();
+  if (!opts.canRun && opts.filesOnly) {
+    // Edits in its folders pass on the computer by themselves; with an agent that always asks, each comes here.
+    if (opts.asksFirst && !commandCall(tool, input)) {
+      return deny(approvalMessage("This agent is set to ask before every change", ASK_WITH_WRITE_FILE), "asks");
+    }
+    return deny(
+      `You may edit files only in your own folders and the ones people gave you, and running commands is turned off for you. For another folder, ask with request_folder_access; for commands, ask with request_permission (sandbox:run). ${NO_TERMINAL_COMMANDS}`,
+      "off",
+    );
+  }
   if (!opts.canRun) {
     return deny(
       `Running commands on this computer is turned off for you. If the request needs it, ask for it with request_permission (sandbox:run). ${NO_TERMINAL_COMMANDS}`,

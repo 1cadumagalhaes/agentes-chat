@@ -8983,6 +8983,10 @@
       "label": "Exécuter du code",
       "description": "Exécuter du code et des scripts de compétences sur l'ordinateur de l'agent. Les fichiers restent d'une conversation à l'autre."
     },
+    "sandbox_files": {
+      "label": "Fichiers seulement",
+      "description": "Lire et modifier les fichiers de ses dossiers sur l'ordinateur de l'agent, sans commandes."
+    },
     "browser_use": {
       "label": "Utiliser un navigateur",
       "description": "Naviguer sur des sites dans son propre navigateur, sur son ordinateur (connexions conservées par agent)."
@@ -13983,7 +13987,8 @@
       "none": "Aucun accès",
       "read": "Lecture",
       "write": "Lecture et écriture",
-      "custom": "Personnalisé"
+      "custom": "Personnalisé",
+      "files": "Fichiers seulement"
     },
     "levelOf": "Niveau dans {{name}}",
     "cell": "{{agent}} dans {{resource}} : {{level}}",
@@ -13995,6 +14000,15 @@
     "asksLegend": "demande une approbation",
     "customText": "Accordé outil par outil. Choisissez un niveau pour simplifier.",
     "lockedShell": "Désactivé : il réfléchit sur son ordinateur, mais n’agit qu’avec les outils d’agentes.chat, sans terminal ni fichiers.",
+    "filesOnlyShell": "Fichiers seulement : il lit et modifie les fichiers de ses dossiers avec les outils de fichiers de son propre programme, sans terminal.",
+    "filesOnlyLocked": "Fichiers seulement : le programme de cet agent ne peut pas se limiter à ses outils de fichiers, il lit et modifie donc les fichiers avec les outils d’agentes.chat, sans terminal.",
+    "ownMcp": {
+      "title": "Serveurs MCP sur {{machine}}",
+      "off": "Désactivés",
+      "every": "Tous les serveurs de cet ordinateur",
+      "note": "Un réglage à part, distinct d’Exécuter du code : ils restent actifs sans terminal, et chaque outil demande selon les approbations.",
+      "change": "Modifier"
+    },
     "noTools": "Aucun outil pour l'instant.",
     "toolsMore_one": "{{tools}} et {{count}} autre",
     "toolsMore_many": "{{tools}} et {{count}} autres",
@@ -14049,6 +14063,7 @@
         "write": "Crée des rappels et des routines pour la personne qui l'a demandé."
       },
       "sandbox": {
+        "read": "Lit et modifie les fichiers de ses dossiers sur son ordinateur, sans commandes.",
         "write": "Exécute du code sur l'ordinateur de l'agent."
       },
       "browser": {

@@ -8677,6 +8677,10 @@
       "label": "Code ausführen",
       "description": "Code und Skript-Skills auf dem Computer des Agenten ausführen. Dateien bleiben zwischen Unterhaltungen erhalten."
     },
+    "sandbox_files": {
+      "label": "Nur Dateien",
+      "description": "Dateien in seinen Ordnern auf dem Computer des Agenten lesen und bearbeiten, ohne Befehle."
+    },
     "browser_use": {
       "label": "Einen Browser nutzen",
       "description": "Websites im eigenen Browser auf seinem Computer aufrufen (Anmeldungen bleiben pro Agent erhalten)."
@@ -13481,7 +13485,8 @@
       "none": "Kein Zugriff",
       "read": "Lesen",
       "write": "Lesen und schreiben",
-      "custom": "Individuell"
+      "custom": "Individuell",
+      "files": "Nur Dateien"
     },
     "levelOf": "Stufe in {{name}}",
     "cell": "{{agent}} in {{resource}}: {{level}}",
@@ -13492,6 +13497,15 @@
     "asksLegend": "fragt nach einer Freigabe",
     "customText": "Pro Tool vergeben. Wähle eine Stufe, um es zu vereinfachen.",
     "lockedShell": "Aus: Er denkt auf seinem Computer, handelt aber nur über die Tools von agentes.chat, ohne Shell und ohne Dateien.",
+    "filesOnlyShell": "Nur Dateien: Er liest und bearbeitet Dateien in seinen Ordnern mit den Datei-Tools seines eigenen Programms, ohne Shell.",
+    "filesOnlyLocked": "Nur Dateien: Das Programm dieses Agenten lässt sich nicht auf seine Datei-Tools beschränken, also liest und bearbeitet er Dateien stattdessen über die Tools von agentes.chat, ohne Shell.",
+    "ownMcp": {
+      "title": "MCP-Server auf {{machine}}",
+      "off": "Aus",
+      "every": "Alle Server dort",
+      "note": "Eine eigene Einstellung, getrennt von Code ausführen: Sie bleiben ohne Shell an, und jedes Tool fragt so, wie es die Freigaben vorsehen.",
+      "change": "Ändern"
+    },
     "noTools": "Noch keine Tools.",
     "toolsMore_one": "{{tools}} und {{count}} weiteres",
     "toolsMore_other": "{{tools}} und {{count}} weitere",
@@ -13545,6 +13559,7 @@
         "write": "Erstellt Erinnerungen und Routinen für die Person, die gefragt hat."
       },
       "sandbox": {
+        "read": "Liest und bearbeitet Dateien in seinen Ordnern auf seinem Computer, ohne Befehle.",
         "write": "Führt Code auf dem Computer des Agenten aus."
       },
       "browser": {

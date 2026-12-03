@@ -308,6 +308,7 @@ const INTERNAL_BY_SCOPE: Readonly<Record<string, InternalArea>> = {
   "drive:write": "drive",
   "wiki:write": "wiki",
   "sandbox:run": "code",
+  "sandbox:files": "code",
   "browser:use": "browser",
   "desktop:use": "desktop",
   // Contacts and descriptions in the Vault (ADR 0144): never a value, and an agent deletes only what it saved.

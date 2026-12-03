@@ -8712,6 +8712,10 @@
       "label": "Code uitvoeren",
       "description": "Code en skillscripts uitvoeren op de computer van de agent. Bestanden blijven bewaard tussen gesprekken."
     },
+    "sandbox_files": {
+      "label": "Alleen bestanden",
+      "description": "Bestanden in zijn mappen op de computer van de agent lezen en bewerken, zonder opdrachten."
+    },
     "browser_use": {
       "label": "Een browser gebruiken",
       "description": "Websites bezoeken in een eigen browser op de eigen computer (logins bewaard per agent)."
@@ -13550,7 +13554,8 @@
       "none": "Geen toegang",
       "read": "Lezen",
       "write": "Lezen en schrijven",
-      "custom": "Aangepast"
+      "custom": "Aangepast",
+      "files": "Alleen bestanden"
     },
     "levelOf": "Niveau in {{name}}",
     "cell": "{{agent}} in {{resource}}: {{level}}",
@@ -13561,6 +13566,15 @@
     "asksLegend": "vraagt om goedkeuring",
     "customText": "Per tool toegekend. Kies een niveau om het te vereenvoudigen.",
     "lockedShell": "Uit: het denkt op zijn computer, maar handelt alleen via de tools van agentes.chat, zonder shell of bestanden.",
+    "filesOnlyShell": "Alleen bestanden: het leest en bewerkt bestanden in zijn mappen met de bestandstools van zijn eigen programma, zonder shell.",
+    "filesOnlyLocked": "Alleen bestanden: het programma van deze agent kan niet tot zijn bestandstools worden beperkt, dus leest en bewerkt het bestanden via de tools van agentes.chat, zonder shell.",
+    "ownMcp": {
+      "title": "MCP-servers op {{machine}}",
+      "off": "Uit",
+      "every": "Alle servers daar",
+      "note": "Een eigen instelling, los van Code uitvoeren: ze blijven aan zonder shell, en elke tool vraagt zoals de goedkeuringen zeggen.",
+      "change": "Wijzigen"
+    },
     "noTools": "Nog geen tools.",
     "toolsMore_one": "{{tools}} en nog {{count}}",
     "toolsMore_other": "{{tools}} en nog {{count}}",
@@ -13614,6 +13628,7 @@
         "write": "Maakt herinneringen en routines voor wie erom vroeg."
       },
       "sandbox": {
+        "read": "Leest en bewerkt bestanden in zijn mappen op zijn computer, zonder opdrachten.",
         "write": "Voert code uit op de computer van de agent."
       },
       "browser": {

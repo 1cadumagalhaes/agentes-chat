@@ -124,7 +124,6 @@ import {
   type JobDeps,
   type Judge,
   type LiveDeps,
-  locksTurn,
   type MailDeps,
   type McpConnect,
   messageRouter,
@@ -162,6 +161,7 @@ import {
   standingJudge,
   streamClosed,
   type ToolSource,
+  turnLock,
   type VaultDeps,
   type VoiceDeps,
   warmAgentBrowser,
@@ -754,20 +754,24 @@ export function buildEngine(o: EngineOptions) {
    * agentes/<handle>/… (what the git proxy accepts). It carries how much the agent asks when that isn't the default
    * (ADR 0173); a mission's turn follows the mission's own setting.
    */
-  const turnPermissions = async (turn: BrainTurn): Promise<BrainTurnRequest["permissions"]> =>
+  const turnPermissions = async (turn: BrainTurn): Promise<BrainTurnRequest["permissions"]> => {
+    const agent = await getAgentCached(db, turn.orgId, turn.agentId);
+    const lock = await turnLock(db, agent, { ...turn, machineId: turn.session?.machineId, computer: true });
+    const asks = () => approvalsLevelOf(db, turn.orgId, turn.agentId).then(asksOf);
+    // "Files only" keeps Claude Code's file tools (its `--tools` allowlist); a CLI that can't be held to its files
+    // gets the locked turn, with our file tools (ADR 0252 addendum 2026-12-03).
+    if (lock === "files" && agent?.brain === "claude_code") return { mode: "files", ...(await asks()) };
     // The team's right hand on a plan, a run an app's message started, and an agent whose Run code or computer's
     // Commands switch is off: our tools and nothing else (ADR 0137 §4, ADR 0252 and its addendum).
-    (await locksTurn(db, await getAgentCached(db, turn.orgId, turn.agentId), {
-      ...turn,
-      machineId: turn.session?.machineId,
-      computer: true,
-    }))
-      ? RIGHT_HAND_TURN
-      : ((await missionTurnPermissions(db, turn)) ?? {
-          mode: "work",
-          branchPrefix: `agentes/${(await agentScope(turn)).handle}/`,
-          ...asksOf(await approvalsLevelOf(db, turn.orgId, turn.agentId)),
-        });
+    if (lock) return RIGHT_HAND_TURN;
+    return (
+      (await missionTurnPermissions(db, turn)) ?? {
+        mode: "work",
+        branchPrefix: `agentes/${(await agentScope(turn)).handle}/`,
+        ...(await asks()),
+      }
+    );
+  };
   // Before a chat turn on a connected machine: the agent's checkouts updated through the git proxy, the turn
   // started in the repository it is about, and the "# Your code" block (ADR 0024 addendum).
   const prepareCode = (turn: Parameters<typeof prepareAgentCode>[1]) => {
