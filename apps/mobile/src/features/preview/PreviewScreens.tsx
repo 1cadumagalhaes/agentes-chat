@@ -70,7 +70,7 @@ export function PreviewRows({
       pull={pull}
       {...(lead
         ? {
-            // As Conversas with its rows: the title drawn in the content over the workspace's sky, the place under it
+            // As Chats with its rows: the title drawn in the content over the workspace's sky, the place under it
             // for the right hand's field (empty here, as before one is pinned), its scroll view handed over, and its
             // team past the end.
             drawnTitle: true,
@@ -89,11 +89,11 @@ export function PreviewRows({
   return stage.v === "toolbar" ? <SectionRoot section={section}>{screen}</SectionRoot> : screen;
 }
 
-/** Who stands past Conversas' end in the preview: the stand-in agents, as many as the row holds. */
+/** Who stands past Chats' end in the preview: the stand-in agents, as many as the row holds. */
 const TEAM = STAND_IN_AGENT_IDS.slice(0, TEAM_PEEK_MAX).join(" ");
 
 /**
- * Measuring builds only: the team past Conversas' end (`TeamPeek`, the app's own), in the stand-in agents' looks (a
+ * Measuring builds only: the team past Chats' end (`TeamPeek`, the app's own), in the stand-in agents' looks (a
  * cache of its own and an API that never answers, as You's preview). It gives the walk a pull past the list's end
  * (`stage.pullPastEnd`): the list held as a finger holds it (`stage.hold`) and set that far past where it ends, which
  * UIKit keeps (under the iPhone's toolbar the list may be scrolled past its content; elsewhere it stops at its end).

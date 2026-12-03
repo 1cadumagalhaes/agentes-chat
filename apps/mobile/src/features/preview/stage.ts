@@ -29,7 +29,7 @@ export const stage: {
    * the list's end reads as a pull, so the pictures show what a pull raises.
    */
   hold: ((on: boolean) => void) | null;
-  /** Conversas held this many points past its end, its team up (the preview's `PreviewRows`). */
+  /** Chats held this many points past its end, its team up (the preview's `PreviewRows`). */
   pullPastEnd: ((by: number) => void) | null;
 } = {
   scroll: null,
