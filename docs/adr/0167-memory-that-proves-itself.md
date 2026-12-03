@@ -163,6 +163,9 @@ for the text first (`vouchedText` in `context/tools.ts`, words compared without 
 - in the agent's message they answered (the one they quoted, else its message right before theirs, a thread's root
   included): the proposed text
   is kept, high trust, not a quote, since they agreed to it;
+- in a card of this run (`ask_user`) the person answered with its first choice, the yes, its question or this run's
+  message right above it in its conversation holding the text (`agreedOnCard`), kept the same way: a card's answer
+  comes back inside the run, after its trigger message; another choice or a typed answer agrees to nothing;
 - neither, after a quote reply to the agent or in a message with fewer words than the text: refused, and the agent is
   told to copy their words or show them the exact text first;
 - otherwise their whole message is kept, as before.
