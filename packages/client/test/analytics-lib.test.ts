@@ -124,7 +124,12 @@ describe("createAnalytics", () => {
     analytics.configure({ ...CONFIG, key: "other" });
     await settle();
     expect(loads()).toBe(2);
-    expect(log).toEqual(["identify u-ana ana@example.com pt-BR", "reset", "stop", "identify u-ana ana@example.com pt-BR"]);
+    expect(log).toEqual([
+      "identify u-ana ana@example.com pt-BR",
+      "reset",
+      "stop",
+      "identify u-ana ana@example.com pt-BR",
+    ]);
   });
 
   test("an adapter that throws never reaches the app", async () => {

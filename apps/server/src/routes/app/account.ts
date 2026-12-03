@@ -377,6 +377,7 @@ export function accountRoutes(deps: AppDeps) {
     "/me/unread",
     "/me/password",
     "/me/work-area",
+    "/me/product-analytics",
     "/phone-sign-in",
     "/account",
     "/account/*",

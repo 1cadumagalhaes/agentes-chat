@@ -375,7 +375,7 @@ export async function createSkillAsAgent(
     throw new ValidationError("You already made skills in this turn: put the rest in one of them with update_skill.");
   if ((made?.day ?? 0) >= SKILL_CREATE_LIMITS.perDay)
     throw new ValidationError("You made enough skills today: save this one with save_how_to and make it tomorrow.");
-  const made = await ctx.db.transaction(async (tx) => {
+  const created = await ctx.db.transaction(async (tx) => {
     const db = tx as unknown as Database;
     const [skill] = await db
       .insert(skills)
@@ -413,7 +413,7 @@ export async function createSkillAsAgent(
     props: { source: "agent", personal: owner !== null },
     first: { event: "first_skill_added", is: firstIn.skill(ctx.orgId) },
   });
-  return made;
+  return created;
 }
 
 /**

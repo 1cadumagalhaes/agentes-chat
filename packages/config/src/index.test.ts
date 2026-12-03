@@ -368,7 +368,11 @@ describe("loadConfig", () => {
       url: "https://app.himetrica.com",
     });
     expect(redactConfig(himetrica).ANALYTICS_SECRET_KEY).toBe("********");
-    const http = loadConfig({ ...valid, ANALYTICS_PROVIDER: "http", ANALYTICS_API_URL: "https://collector.example/v1" });
+    const http = loadConfig({
+      ...valid,
+      ANALYTICS_PROVIDER: "http",
+      ANALYTICS_API_URL: "https://collector.example/v1",
+    });
     expect(productAnalyticsOf(http)).toEqual({
       provider: "http",
       key: null,
