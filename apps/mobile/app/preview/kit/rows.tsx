@@ -78,14 +78,15 @@ const NONE: ReadonlySet<string> = new Set();
  * Measuring builds only: the rows the app draws beside a face, with one to four lines of words, each list as its screen
  * draws it: the search's empty state with the places I was ("Where you were", `SearchBody`), Chats' rows
  * (`ConversationItem`), the Inbox's (`ActivityRow`) and the kit's row (`ListRow`) with its dot and its chevron; a
- * grouped list's, a sheet's and a card's rows; a task's screen (its agent's row and its steps), people, pinned messages,
- * boards and an order that moves by its handles. On stand-in agents, people and conversations (`rows-stand-in`);
- * nothing reaches the server: the page has a cache of its own and an API that never answers. It walks itself
- * (`useTour`): a step per list, each scrolled to the top. `?lang=en` draws it in another of the app's languages
- * (Portuguese by default: the stand-in words are); `?text=xl` at another of the person's text sizes (`APP_TEXT_SCALE`).
+ * grouped list's, a sheet's and a card's rows; a task's screen (its agent's row and its steps), people, pinned
+ * messages, boards and an order that moves by its handles. On stand-in agents, people and conversations
+ * (`rows-stand-in`); nothing reaches the server: the page has a cache of its own and an API that never answers. It
+ * walks itself (`useTour`): a step per list, each scrolled to the top. `?lang=en` draws it in another of the app's
+ * languages (Portuguese by default: the stand-in words are); `?text=xl` at another of the person's text sizes
+ * (`APP_TEXT_SCALE`).
  */
 export default function PreviewKitRows() {
-  const params = useLocalSearchParams<{ lang?: string; text?: string }>();
+  const params = useLocalSearchParams<{ lang?: string; text?: string; from?: string; ms?: string }>();
   const text: AppTextSize = params.text && params.text in APP_TEXT_SCALE ? (params.text as AppTextSize) : "md";
   const [cache] = useState(rowsStandInCache);
   const [api] = useState(silentApi);
@@ -104,7 +105,7 @@ export default function PreviewKitRows() {
       <ApiProvider client={api}>
         <WorkspaceRowData>
           <TextScaleProvider size={text}>
-            <Rows />
+            <Rows from={params.from} ms={Number(params.ms) || STEP_MS} />
           </TextScaleProvider>
         </WorkspaceRowData>
       </ApiProvider>
@@ -112,7 +113,12 @@ export default function PreviewKitRows() {
   );
 }
 
-function Rows() {
+/**
+ * The page and its walk. `from` (`?from=rows-task`): the part the walk starts at, the ones before it left out; `ms`
+ * (`&ms=30000`): how long each stays, for a runner whose pictures come slowly (the iOS 26 Simulator's took up to 30 s
+ * each, and a step shorter than that went by unseen).
+ */
+function Rows({ from, ms }: { from: string | undefined; ms: number }) {
   const { colors } = useTheme();
   const headerHeight = useHeaderHeight();
   const safe = useSafeAreaInsets();
@@ -125,10 +131,8 @@ function Rows() {
     if (at !== undefined && first !== undefined)
       scroll.current?.scrollTo({ y: Math.max(0, at - first), animated: false });
   };
-  useTour(
-    [...PARTS.map((name) => ({ name, ms: STEP_MS, run: () => toTop(name) })), { name: "done", ms: 0 }],
-    WALK_FROM_MS,
-  );
+  const walked = PARTS.slice(Math.max(0, PARTS.indexOf(from as Part)));
+  useTour([...walked.map((name) => ({ name, ms, run: () => toTop(name) })), { name: "done", ms: 0 }], WALK_FROM_MS);
   const part = (name: Part, children: ReactNode) => (
     <View
       onLayout={(e) => {
@@ -182,7 +186,7 @@ function Chats() {
   );
 }
 
-/** The inbox's rows, as its day lists them: one line, two, three, and the workspace's restriction whole under its title. */
+/** The Inbox's rows, as its day lists them: one line, two, three, and the workspace's restriction under its title. */
 function Inbox() {
   const act = useNotificationAction(useOrgId()).mutate;
   return (
@@ -357,9 +361,9 @@ function OtherRows() {
 }
 
 /**
- * A task's screen as its rows stand (`TaskScreen`): its agent's row at work (two lines), waiting on its computer (three)
- * and paused near its plan's limit, the state wrapping (four); then its steps: one line, a long one, one waiting on
- * you and the one running.
+ * A task's screen as its rows stand (`TaskScreen`): its agent's row at work (two lines), waiting on its computer
+ * (three) and paused near its plan's limit, the state wrapping (four); then its steps: one line, a long one, one
+ * waiting on you and the one running.
  */
 function TaskRows() {
   const { colors } = useTheme();
