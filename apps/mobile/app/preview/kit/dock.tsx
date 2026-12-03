@@ -60,6 +60,9 @@ const KEYBOARD_GAP = 8;
 const DOCK_REST = 16;
 /** Scrolled up this far from the end, the last rows pass under the dock. */
 const UNDER = 170;
+/** Typed in the field: three lines of it on a phone. */
+const TYPED =
+  "Pode mandar a lista para o time de vendas hoje? Quero revisar os dez maiores antes da reunião de amanhã cedo.";
 const noop = () => {};
 const notNow = () => false;
 const nothingToSend = () => Promise.resolve(null);
@@ -197,7 +200,8 @@ function Dock({ dm, step: stepMs }: { dm: boolean; step: number }) {
         go("under");
       },
     },
-    { name: `dock-${tag}-text`, ms: stepMs, run: () => go("text", "Pode mandar a lista para o time de vendas hoje?") },
+    // Words enough for three lines, the rows passing behind every one of them.
+    { name: `dock-${tag}-text`, ms: stepMs, run: () => go("text", TYPED) },
     { name: `dock-${tag}-reply`, ms: stepMs, run: () => go("reply") },
     { name: `dock-${tag}-mention`, ms: stepMs, run: () => go("mention", "Combinado, @a") },
     { name: `dock-${tag}-working`, ms: stepMs, run: () => go("working") },
