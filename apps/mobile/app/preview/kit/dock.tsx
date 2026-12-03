@@ -23,6 +23,7 @@ import { MessageRow } from "@/features/chat/MessageRow";
 import { insertRef, refQuery } from "@/features/chat/mentions";
 import { NoAiBanner } from "@/features/chat/NoAiBanner";
 import { QuoteBar } from "@/features/chat/QuoteLine";
+import { AgentLocked } from "@/features/chat/ReachLines";
 import { ConversationRowData, WorkspaceRowData } from "@/features/chat/row-data";
 import { DockBox } from "@/features/chat/screen/ChatDock";
 import { DOCK_SIDE } from "@/features/chat/screen/constants";
@@ -97,6 +98,9 @@ function messagesOf(dm: boolean): Message[] {
   }));
 }
 
+/** The agent as someone it doesn't answer sees it (only its owner talks to it). */
+const LOCKED = { ...PREVIEW_AGENT_ROW, canTalk: false };
+
 /** A spreadsheet waiting to go with the message (no picture to read from the phone). */
 const WAITING: PendingFile[] = [
   {
@@ -109,7 +113,7 @@ const WAITING: PendingFile[] = [
   },
 ];
 
-type Step = "end" | "under" | "text" | "reply" | "mention" | "working" | "noai";
+type Step = "end" | "under" | "text" | "reply" | "mention" | "working" | "noai" | "locked";
 
 /**
  * Measuring builds only: a conversation's foot over its rows, as the conversation draws it: the stand-in rows by the
@@ -118,7 +122,7 @@ type Step = "end" | "under" | "text" | "reply" | "mention" | "working" | "noai";
  * the stickers, the mic, send) and the way back to the latest messages. `?v=sky`: a channel over its sky; `?v=dm`: a
  * DM with an agent, no background. It walks itself: at the end, then scrolled up so rows pass under the dock, then
  * the field's states over them (words typed, a reply with a file and someone typing, the "@" picker, an agent at work,
- * no AI).
+ * no AI) and, in the DM, the line that stands in the field's place for an agent that doesn't answer the reader.
  */
 export default function PreviewKitDock() {
   const { v } = useLocalSearchParams<{ v?: string }>();
@@ -188,6 +192,8 @@ function Dock({ dm }: { dm: boolean }) {
     { name: `dock-${tag}-mention`, ms: STEP_MS, run: () => go("mention", "Combinado, @a") },
     { name: `dock-${tag}-working`, ms: STEP_MS, run: () => go("working") },
     { name: `dock-${tag}-noai`, ms: STEP_MS, run: () => go("noai") },
+    // An agent that doesn't answer the reader: the box holds no field.
+    ...(dm ? [{ name: "dock-dm-locked", ms: STEP_MS, run: () => go("locked") }] : []),
     { name: "done", ms: 0 },
   ]);
   const onBox = (e: LayoutChangeEvent) => {
@@ -310,7 +316,7 @@ function Dock({ dm }: { dm: boolean }) {
               bottomPad={bottomPad}
               wall={wallpaper && size ? { wallpaper, strength, size } : null}
               boxHeight={boxHeight}
-              field={fieldRow}
+              field={s === "locked" ? null : fieldRow}
               keyboardAt={keyboardAt}
               lift={lift}
             >
@@ -318,23 +324,27 @@ function Dock({ dm }: { dm: boolean }) {
               {s === "reply" && !dm ? (
                 <TypingLine typing={[{ id: PREVIEW_OTHER_MEMBER.userId, kind: "typing" }]} />
               ) : null}
-              <Animated.View style={capsuleRest}>
-                <ChatComposer
-                  key={s}
-                  {...composer}
-                  orgId={orgId}
-                  channelId={CHANNEL}
-                  threadId={null}
-                  agentId={dm ? PREVIEW_AGENT : null}
-                  replyTo={null}
-                  authorId={PREVIEW_ME}
-                  voiceOn
-                  onVoiceSent={noop}
-                  prepareVoice={nothingToSend}
-                  voiceAsk={notNow}
-                  onRecording={noop}
-                />
-              </Animated.View>
+              {s === "locked" ? (
+                <AgentLocked agent={LOCKED} />
+              ) : (
+                <Animated.View style={capsuleRest}>
+                  <ChatComposer
+                    key={s}
+                    {...composer}
+                    orgId={orgId}
+                    channelId={CHANNEL}
+                    threadId={null}
+                    agentId={dm ? PREVIEW_AGENT : null}
+                    replyTo={null}
+                    authorId={PREVIEW_ME}
+                    voiceOn
+                    onVoiceSent={noop}
+                    prepareVoice={nothingToSend}
+                    voiceAsk={notNow}
+                    onRecording={noop}
+                  />
+                </Animated.View>
+              )}
             </DockBox>
           </KeyboardStickyView>
         </View>
