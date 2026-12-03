@@ -369,8 +369,9 @@ export function ChatDock({
  * the conversation already runs under the box (its end room is the box's height) and the ground starts lower when
  * nothing stands over the field (`dockGroundTop`): from the top of the field's last line, fading in down it, so the
  * rows passing under the box show through the glass and dissolve as they go under (the system's soft edge under its
- * bars, in the ground's own colors). A line, a bar or a banner over the field, or no field, takes it back to the box's
- * top and its short fade, a short ease each way. Its own piece, so a preview draws the box the conversation draws.
+ * bars, in the ground's own colors), blurred behind the field itself so their words never read behind the ones typed
+ * (`FieldGlass`). A line, a bar or a banner over the field, or no field, takes it back to the box's top and its short
+ * fade, a short ease each way. Its own piece, so a preview draws the box the conversation draws.
  */
 export function DockBox({
   ref,

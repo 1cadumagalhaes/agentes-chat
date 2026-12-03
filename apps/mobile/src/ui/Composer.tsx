@@ -1,6 +1,7 @@
 import { joinDrafts, tooLongText, tooLongToSend } from "@agenteschat/client/lib/message-length";
 import { applyFormat, FORMAT_KINDS, type FormatKind } from "@agenteschat/ui/format";
 import { Canvas, Group, Path, Skia, vec } from "@shopify/react-native-skia";
+import { BlurView } from "expo-blur";
 import {
   memo,
   type ReactNode,
@@ -63,7 +64,7 @@ import { rippleOf } from "./ripple";
 import { systemText } from "./Text";
 import { useToast } from "./Toast";
 import { useWide } from "./TwoPane";
-import { useTheme } from "./theme";
+import { motion, useTheme } from "./theme";
 import { CHROME_MAX_SCALE, weights } from "./type-scale";
 
 /** The "@" (or, with `sigil: "#"`, the channel) being typed right before the caret. */
@@ -200,7 +201,7 @@ export function useFieldGlass(): boolean {
 
 /** The pill's height, and the "+"'s room beside it. */
 const FIELD = 48;
-/** The field's one-line height: the dock reads where its last line's middle is from it. */
+/** The field's one-line height: the dock reads where the top of its last line is from it (`dockGroundTop`). */
 export const COMPOSER_FIELD = FIELD;
 /**
  * The round buttons in the pill (send, stop, the stickers, the mic) and the formatting bar's: 36 on iOS; on Android
@@ -241,6 +242,14 @@ const fieldSurface = (colors: AppColors, glass: boolean): ViewStyle =>
 /** A quiet button's fill in the field (the stickers, the mic at rest): the neutral one, none on the glass. */
 export const quietFill = (colors: AppColors, glass: boolean): string => (glass ? "transparent" : colors.chip);
 /**
+ * The quiet plate of a line over the field (the reply bar, the no-AI line, the stalled team's line): the sunken fill;
+ * none on the glass, where they stand on the box's own ground as its other lines do (who is typing, who won't answer),
+ * never a dark plate beside the glass. The box's ground goes solid behind whatever stands over the field (`DockBox`),
+ * so their words never sit over a message's.
+ */
+export const linePlate = (colors: AppColors, glass: boolean): ViewStyle | null =>
+  glass ? null : { backgroundColor: colors.sunken };
+/**
  * What a voice take is drawn on in the field (`useVoiceComposer`): the field's own surface, or none on the glass, which
  * shows through while the field's words are out of sight under the take.
  */
@@ -248,19 +257,60 @@ export const takeSurface = (colors: AppColors, glass: boolean): string | null =>
   ANDROID ? colors.chrome : glass ? null : colors.raised;
 
 /**
- * The system's Liquid Glass under the pill, the "+" and a voice take's bar where the field stands on it (`on`), as
- * round as they are; nothing elsewhere. Behind what they hold, and it takes no touch: a touch on the field lands where
- * it always did. Not clipped to its box: the glass's own shadow around it is what sets it off a plain page.
+ * How much of the system's thinnest material lies under the field's glass (`FieldGlass`, expo-blur's 0 to 100): enough
+ * that the words of a message passing behind the field never read behind the words typed in it, only its colors, as
+ * the system's soft edge blurs what scrolls under its bars; short of the material's full tint, so the glass stays
+ * clear.
  */
-function FieldGlass({ on, radius }: { on: boolean; radius: number }) {
+const FROST = 60;
+
+/**
+ * The system's Liquid Glass under the pill, the "+", a voice take's bar and the formatting bar where the field stands
+ * on it (`on`), as round as they are; nothing elsewhere. Under the glass, cut to the same shape, a blur of what passes
+ * behind (`FROST`): the glass alone bent the words of a message passing under the field and left them readable behind
+ * the words being typed. Behind what they hold, and it takes no touch: a touch on the field lands where it always did.
+ * The glass isn't clipped to its box: its own shadow around it is what sets it off a plain page.
+ */
+export function FieldGlass({ on, radius }: { on: boolean; radius: number }) {
+  const { scheme } = useTheme();
   if (!on) return null;
   return (
-    <Glass
-      liquid
-      interactive={false}
-      style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: "visible", pointerEvents: "none" }]}
-    />
+    <>
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: "hidden" }]}>
+        <BlurView
+          intensity={FROST}
+          tint={scheme === "dark" ? "systemUltraThinMaterialDark" : "systemUltraThinMaterialLight"}
+          style={StyleSheet.absoluteFill}
+        />
+      </View>
+      <Glass
+        liquid
+        interactive={false}
+        style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: "visible", pointerEvents: "none" }]}
+      />
+    </>
   );
+}
+
+/** Out of sight as a held take comes in (its `FADE_IN`: `motion.base` on the strong ease-out). */
+const VEIL_IN = { duration: motion.base, easing: motion.easeOut };
+/** Back as the take goes (its `FADE_OUT`: `motion.fast` on the timing's own ease, which a fade out keeps). */
+const VEIL_OUT = { duration: motion.fast, easing: Easing.inOut(Easing.quad) };
+
+/**
+ * The field's own parts under a take held on the glass (`veiled`), where the take has no surface to cover them: they
+ * fade out as the take fades in over them and back in as it fades out, on the take's own timings (`VEIL_IN`,
+ * `VEIL_OUT`), each the other's complement, so the two cross and are never drawn over each other whole. At once with
+ * Reduce Motion, as the take comes and goes then.
+ */
+function useVeil(veiled: boolean, reduced: boolean) {
+  const shown = useSharedValue(veiled ? 0 : 1);
+  useEffect(() => {
+    const to = veiled ? 0 : 1;
+    shown.set(reduced ? to : withTiming(to, veiled ? VEIL_IN : VEIL_OUT));
+  }, [veiled, reduced, shown]);
+  const style = useAnimatedStyle(() => ({ opacity: shown.get() }));
+  return { shown, style };
 }
 
 /** Words left in a conversation's field, by `draftKey`, while the app runs. */
@@ -410,8 +460,8 @@ function useShake(count: number, reduced: boolean) {
  * in the field's 48, 24dp glyphs, the "+" a 40dp tonal circle in its 48 beside it.
  *
  * On iOS 26 and later, in a phone's window, the pill, the "+" and the formatting bar are the system's Liquid Glass
- * (`useFieldGlass`), as the toolbar's search field: the stickers and the mic are plain glyphs on it, send and stop the
- * one filled circle.
+ * (`useFieldGlass`), as the toolbar's search field, over a blur of what passes behind them (`FieldGlass`): the stickers
+ * and the mic are plain glyphs on it, send and stop the one filled circle.
  */
 export function Composer({
   placeholder,
@@ -501,8 +551,9 @@ export function Composer({
   // The mic held: the field is the recording, nothing else shows around it.
   const holding = Boolean(voice?.overlay);
   // Held on the glass, where the take has no surface of its own (`takeSurface`): what the field holds goes out of
-  // sight under it, as the field's own surface hides it elsewhere.
+  // sight under it, as the field's own surface hides it elsewhere, crossing with the take as it comes and goes.
   const veiled = holding && glass;
+  const veil = useVeil(veiled, reducedMotion);
   const shownToken = focused && mention ? token : null;
   const stopMode = Boolean(working?.stop) && !has && !voice?.active;
   const button = has || stopMode;
@@ -747,9 +798,9 @@ export function Composer({
         >
           <FieldGlass on={glass} radius={FIELD / 2} />
           {/* What goes with the message: a row of its own across the field, over the words and the send button. */}
-          {attachments ? <View style={[styles.attachRow, veiled && styles.veiled]}>{attachments}</View> : null}
+          {attachments ? <Animated.View style={[styles.attachRow, veil.style]}>{attachments}</Animated.View> : null}
           {/* The placeholder is ours, on one line (cut with "…"): a long one wrapped and grew the empty field. */}
-          <View style={[styles.inputBox, veiled && styles.veiled]}>
+          <Animated.View style={[styles.inputBox, veil.style]}>
             {!text ? (
               <View style={styles.placeholder} pointerEvents="none">
                 <RNText numberOfLines={1} style={[placeholderText, { color: colors.faint }]}>
@@ -790,21 +841,22 @@ export function Composer({
               accessibilityLabel={placeholder}
               style={[inputText, styles.inputFill, { color: colors.ink }, text ? null : emptyCap]}
             />
-          </View>
+          </Animated.View>
           {mediaButton ? (
             <Animated.View
               entering={reducedMotion ? undefined : BAR_IN}
               exiting={reducedMotion ? undefined : BAR_OUT}
               hitSlop={BOX_SLOP}
-              style={[styles.sendBox, veiled && styles.veiled]}
+              style={styles.sendBox}
             >
+              {/* The veil on the button inside: the box's own opacity is its entrance's and its exit's. */}
               <PressScale
                 to={0.9}
                 onPress={mediaButton.onPress}
                 accessibilityRole="button"
                 accessibilityLabel={mediaButton.label}
                 hitSlop={INSET}
-                style={[styles.media, { backgroundColor: quietFill(colors, glass) }]}
+                style={[styles.media, { backgroundColor: quietFill(colors, glass) }, veil.style]}
               >
                 <View style={styles.center}>
                   <Icon name="sticker" size={ANDROID ? ANDROID_GLYPH : 20} color={colors.muted} />
@@ -819,7 +871,7 @@ export function Composer({
               onPress={onButton}
               holdHint={holdHint}
               onHold={onHold}
-              veiled={veiled}
+              shown={veil.shown}
             />
           ) : null}
           {voice?.overlay ?? null}
@@ -935,7 +987,7 @@ const SendButton = memo(function SendButton({
   onPress,
   holdHint,
   onHold,
-  veiled = false,
+  shown,
 }: {
   stop: boolean;
   label: string;
@@ -943,11 +995,15 @@ const SendButton = memo(function SendButton({
   /** What holding does, said to a screen reader; null when holding does nothing more than a tap. */
   holdHint: string | null;
   onHold: () => void;
-  /** Out of sight under a voice take held on the glass (files waiting keep it in the field). */
-  veiled?: boolean;
+  /**
+   * How much of it shows (`useVeil`): out of sight under a voice take held on the glass (files waiting keep it in the
+   * field), crossing with the take as it comes and goes. On the button itself: its box's opacity is its entrance's.
+   */
+  shown?: SharedValue<number>;
 }) {
   const { colors, reducedMotion } = useTheme();
   const hold = holdHint !== null;
+  const veilStyle = useAnimatedStyle(() => ({ opacity: shown ? shown.get() : 1 }));
   const mode = useSharedValue(stop ? 1 : 0);
   const ring = useSharedValue(0);
   const pressed = useSharedValue(0);
@@ -1026,7 +1082,7 @@ const SendButton = memo(function SendButton({
       entering={reducedMotion ? SEND_FADE_IN : SEND_IN}
       exiting={reducedMotion ? SEND_FADE_OUT : SEND_OUT}
       hitSlop={BOX_SLOP}
-      style={[styles.sendBox, veiled && styles.veiled]}
+      style={styles.sendBox}
     >
       {holdHint !== null ? (
         <>
@@ -1055,7 +1111,7 @@ const SendButton = memo(function SendButton({
               accessibilityLabel={label}
               accessibilityHint={holdHint}
               hitSlop={INSET}
-              style={[styles.send, { backgroundColor: colors.ink }, pressStyle]}
+              style={[styles.send, { backgroundColor: colors.ink }, pressStyle, veilStyle]}
             >
               {glyphs}
             </Animated.View>
@@ -1071,7 +1127,7 @@ const SendButton = memo(function SendButton({
           hitSlop={INSET}
           // Android: Material's state layer in the glyph's color, on the ink (the theme's ripple vanishes on it).
           android_ripple={rippleOf(withAlpha(colors.bg, 0.2), { foreground: true })}
-          style={[styles.send, { backgroundColor: colors.ink }]}
+          style={[styles.send, { backgroundColor: colors.ink }, veilStyle]}
         >
           {glyphs}
         </PressScale>
@@ -1190,6 +1246,4 @@ const styles = StyleSheet.create({
   send: { width: SEND, height: SEND, borderRadius: SEND / 2, ...(ANDROID ? { overflow: "hidden" as const } : null) },
   media: { width: SEND, height: SEND, borderRadius: SEND / 2 },
   glyph: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center" },
-  // Under a voice take held on the glass: kept in place, out of sight.
-  veiled: { opacity: 0 },
 });

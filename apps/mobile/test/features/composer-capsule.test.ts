@@ -14,7 +14,7 @@ test("the '+' in a circle beside the capsule, the quiet buttons inside it on the
   );
   const field = composer.slice(
     composer.indexOf("styles.field,"),
-    composer.indexOf("<View style={[styles.inputBox, veiled && styles.veiled]}>"),
+    composer.indexOf("<Animated.View style={[styles.inputBox, veil.style]}>"),
   );
   expect(field).not.toContain("PlusButton");
   expect(field).toContain("paddingLeft: 16,");
@@ -23,7 +23,7 @@ test("the '+' in a circle beside the capsule, the quiet buttons inside it on the
   expect(composer).toContain(": { width: FIELD, height: FIELD, borderRadius: FIELD / 2 },");
   expect(composer).toContain("style={[styles.plus, fieldSurface(colors, glass)]}");
   // The quiet buttons inside the capsule: the send button's size, the neutral fill (none on iOS 26's glass).
-  expect(composer).toContain("style={[styles.media, { backgroundColor: quietFill(colors, glass) }]}");
+  expect(composer).toContain("style={[styles.media, { backgroundColor: quietFill(colors, glass) }, veil.style]}");
   expect(composer).toContain('(glass ? "transparent" : colors.chip)');
   expect(src("features/voice/useVoiceComposer.tsx")).toContain(
     'style={[styles.button, { backgroundColor: phase === "hold" ? c.ink : quietFill(c, glass) }, micStyle]}',

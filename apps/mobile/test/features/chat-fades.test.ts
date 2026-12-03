@@ -5,7 +5,7 @@ import { chatScreenSource } from "./chat-screen-source";
 
 const src = (path: string) => readFileSync(join(import.meta.dir, "../../src", path), "utf8");
 
-test("the composer's box is solid under its first line: the fade is a short band at its top", () => {
+test("the composer's box fades in in a short band at its top, solid under its first line, unless the field is glass with nothing over it", () => {
   const wall = src("features/chat/ChatWallpaper.tsx");
   expect(wall).toContain("export const DOCK_FADE = 16;");
   // Over a background: clear to solid in the ground's first points (from the box's top, or where the box says its
