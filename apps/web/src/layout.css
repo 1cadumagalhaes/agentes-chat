@@ -13315,8 +13315,25 @@ html[data-menu-overlay] .shell {
   filter: blur(22px) saturate(1.15);
   transform: scale(0.96);
 }
+/* A phone: the drawer is fixed inside the shell, and a transformed or filtered shell would carry it along. Only the
+   page and its bar blur, the shell stays put. */
+@media (max-width: 760px) {
+  html[data-menu-overlay] .shell {
+    filter: none;
+    transform: none;
+  }
+  .shell__work,
+  .shell__bar {
+    transition: filter 0.5s var(--out);
+  }
+  html[data-menu-overlay] :is(.shell__work, .shell__bar) {
+    filter: blur(22px) saturate(1.15);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .shell {
+  .shell,
+  .shell__work,
+  .shell__bar {
     transition: none;
   }
 }
