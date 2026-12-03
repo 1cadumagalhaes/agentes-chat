@@ -3776,6 +3776,7 @@
     "action": "Bağla",
     "locked": "{{name}} için yapay zekayı kim bağlar: API anahtarıyla bir yönetici ya da kendi planıyla {{owner}}.",
     "lockedAdmins": "Yapay zekayı yalnızca bir yönetici bağlayabilir.",
+    "lockedRole": "{{name}} için yapay zekayı kim bağlar: bir yönetici ya da {{role}} rolüne sahip olanlar.",
     "lockedOwner": "Ajana planı yalnızca sahibi bağlar.",
     "rightHand": {
       "computer_away": "{{name}} şu an yanıt veremiyor: planın bilgisayarına ulaşılamıyor.",
@@ -11655,6 +11656,8 @@
       "disconnectAgents_one": "{{agents}} artık bununla düşünmez. {{computer}} oturumu kapatır ve sakladıklarını siler.",
       "disconnectAgents_other": "{{agents}} artık bununla düşünmez. {{computer}} oturumu kapatır ve sakladıklarını siler.",
       "disconnectNone": "{{computer}} oturumu kapatır ve bununla ilgili sakladıklarını siler.",
+      "disconnectMoves_one": "{{agents}} {{next}} hesabına geçer. {{computer}} oturumu kapatır ve sakladıklarını siler.",
+      "disconnectMoves_other": "{{agents}} {{next}} hesabına geçer. {{computer}} oturumu kapatır ve sakladıklarını siler.",
       "disconnected": "{{label}} bağlantısı kesildi.",
       "useFor": "{{name}} için de kullan",
       "useForMenu": "Şunun için kullan…",
@@ -15562,6 +15565,7 @@
       "request_folder_access": "Klasör erişimi iste",
       "create_artifact": "Drive'da dosya oluştur",
       "update_artifact": "Drive'daki dosyayı güncelle",
+      "move_files": "Drive'daki dosyaları taşı",
       "read_artifact": "Drive'daki dosyayı oku",
       "list_artifacts": "Drive dosyalarını listele",
       "share_artifact": "Dosyayı paylaş",
@@ -16967,6 +16971,7 @@
       "proxySourceGone": "Proxy adresinin olduğu mesaj artık yok. Yeniden gönder.",
       "accountMethodUnsupported": "Bu bilgisayar Claude'u henüz bu şekilde bağlayamıyor. Üzerindeki agentes.chat programını güncelleyin ya da bir API anahtarı kullanın.",
       "windowsOneGemini": "Windows'ta bir bilgisayar aynı anda tek bir Gemini hesabı kullanır. Bu hesapla giriş yapmak için diğer Gemini hesabını bu bilgisayardan kaldırın.",
+      "signedInAsGone": "{{email}} o bilgisayarda artık oturum açık değil. Yeniden oturum açın.",
       "brainUnavailable": "Bu yapay zekâ {{computer}} üzerinde henüz kurulmadı. Orada kurun ya da başka birini seçin.",
       "offline": "{{name}} şu an çevrimdışı. Geri geldiğinde tekrar deneyin.",
       "paused": "{{name}} duraklatıldı: devam ettirilene kadar üzerinde yeni bir şey başlamaz.",
@@ -17606,7 +17611,8 @@
       "lastSeen": "son görülme: {{time}}",
       "offlineUnresponsive": "{{time}} itibarıyla yanıt vermiyor",
       "offlineStopped": "agentes.chat {{time}} saatinde durdu",
-      "offlineDropped": "bağlantı {{time}} saatinde koptu"
+      "offlineDropped": "bağlantı {{time}} saatinde koptu",
+      "offlineElsewhere": "başka bir çalışma alanına bağlı"
     },
     "line": {
       "ready": "Ajanlar onu şimdi kullanabilir.",
@@ -17624,12 +17630,14 @@
       "offlineUnresponsive": "{{time}} itibarıyla yanıt vermiyor, internet yok ya da aşırı yüklü olabilir. Açık ve internete bağlı olduğunu kontrol edin.",
       "offlineStopped": "agentes.chat uygulaması bu bilgisayarda {{time}} saatinde durdu. Uygulamayı yeniden açın.",
       "offlineStoppedCli": "agentes.chat bu bilgisayarda {{time}} saatinde durdu. Orada yeniden başlatın.",
-      "offlineDropped": "Bağlantı {{time}} saatinde koptu. Kendiliğinden yeniden bağlanır."
+      "offlineDropped": "Bağlantı {{time}} saatinde koptu. Kendiliğinden yeniden bağlanır.",
+      "offlineElsewhere": "Başka bir çalışma alanına bağlı. Ajanlar geri gelmesini bekliyor."
     },
     "technical": {
       "title": "Teknik ayrıntılar",
       "doctor": "Nedenini görmek için bunu orada çalıştırın:"
     },
+    "bringBack": "Geri getirmek için bunu orada çalıştırın ve kodu onaylayın:",
     "reason": {
       "locked": "Telefon kilitli",
       "unauthorized": "Bu bilgisayar için USB hata ayıklamaya henüz izin verilmedi",
@@ -18190,6 +18198,7 @@
     "lead": "Kodun bilgisayarda gösterilenle aynı olduğunu kontrol edin.",
     "code": "Kod",
     "warning": "Yalnızca bunu az önce kendi bilgisayarınızda açtıysanız onaylayın.",
+    "movesAway": "Bu bilgisayar başka bir çalışma alanına bağlı. Burada bağlamak onu oradan çıkarır.",
     "asked": "İstenme zamanı: {{when}}",
     "near": "Konum: {{place}} yakınları",
     "org": "Çalışma alanı",
@@ -20278,6 +20287,10 @@
       "label": "Defteri oku",
       "description": "Defterini şu anki haliyle okur."
     },
+    "product_help": {
+      "label": "Yardım sayfalarını oku",
+      "description": "Uygulamayla ilgili soruları yanıtlamak için agentes.chat'in nasıl çalıştığına yardım sayfalarından bakar."
+    },
     "notebook_write": {
       "label": "Deftere yaz",
       "description": "Defterini güncel tutar: üzerinde çalıştığı şey ve sıradaki adım."
@@ -20317,6 +20330,10 @@
     "update_artifact": {
       "label": "Dosyayı güncelle",
       "description": "Bir dosyanın yeni sürümünü kaydeder."
+    },
+    "move_files": {
+      "label": "Dosyaları taşı",
+      "description": "Drive dosyalarını bir klasöre koyar, paylaşmadan."
     },
     "read_spreadsheet": {
       "label": "E-tabloyu oku",
@@ -20933,6 +20950,7 @@
       "pasteBlocked": "Tarayıcın kopyaladığını okumaya izin vermedi. Sayfada {{keys}} kullan.",
       "inputLost": "Bu sayfaya ulaşmadı, bu yüzden hiçbir şey tıklanmadı veya yazılmadı. Tekrar dene.",
       "noField": "Sayfada seçili bir alan yok, bu yüzden yazılmadı. Alanı seç ve tekrar yaz.",
+      "nothingSelected": "Sayfada seçili bir şey yok. Metni seç, sonra kopyala.",
       "goLabel": "Site adresi",
       "goPlaceholder": "ornek.com gibi bir adres yazın",
       "go": "Aç",

@@ -1,5 +1,5 @@
 {
-  "id": "08236036-4a96-4e24-9a7a-99ec9e834793",
+  "id": "b4f18507-5dcb-4caf-960b-c1ebada2de6b",
   "prevId": "f1cdd5de-0fe7-48fe-b7dc-eb425e077108",
   "version": "7",
   "dialect": "postgresql",
@@ -7863,12 +7863,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "review_locale": {
-          "name": "review_locale",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "decided_at": {
           "name": "decided_at",
           "type": "timestamp with time zone",
@@ -14533,6 +14527,12 @@
           "notNull": true,
           "default": "'{}'::uuid[]"
         },
+        "moved_to_machine_id": {
+          "name": "moved_to_machine_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "audience_mode": {
           "name": "audience_mode",
           "type": "text",
@@ -14744,6 +14744,22 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "machines_moved_to": {
+          "name": "machines_moved_to",
+          "columns": [
+            {
+              "expression": "moved_to_machine_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"machines\".\"moved_to_machine_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -14779,6 +14795,19 @@
           "tableTo": "users",
           "columnsFrom": [
             "paused_by_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "machines_moved_to_machine_id_machines_id_fk": {
+          "name": "machines_moved_to_machine_id_machines_id_fk",
+          "tableFrom": "machines",
+          "tableTo": "machines",
+          "columnsFrom": [
+            "moved_to_machine_id"
           ],
           "columnsTo": [
             "id"

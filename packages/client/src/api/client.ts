@@ -1520,6 +1520,11 @@ export interface ApiClient {
     renameAccount(orgId: string, machineId: string, accountId: string, label: string): Promise<MachineAccount>;
     /** Its owner (or whoever connected the computer) disconnects it; the computer signs it out and deletes it. */
     removeAccount(orgId: string, machineId: string, accountId: string): Promise<void>;
+    /**
+     * Its owner keeps the other account a sign-in again came back as (`signedInAs`) for its agents; refused with
+     * `account.signed_in_as_gone` when the computer no longer has it signed in.
+     */
+    keepSignedInAccount(orgId: string, machineId: string, accountId: string, email: string): Promise<MachineAccount>;
   };
   skills: {
     /** The org library. */
@@ -2349,6 +2354,8 @@ export interface ApiClient {
     markThreadRead(orgId: string, threadId: string): Promise<void>;
     /** How many threads I follow have a reply I haven't read (at most 100). */
     unreadThreads(orgId: string): Promise<number>;
+    /** "Marcar tudo como lido" on Threads: every thread that count counts, read now; how many it read. */
+    markAllThreadsRead?(orgId: string): Promise<number>;
     /** The tasks whose conversation has a reply I haven't read, with the ones that mention me (ADR 0145). */
     unreadTasks?(orgId: string): Promise<UnreadTask[]>;
     /** The live files whose conversation has a reply I haven't read, with the ones that mention me (ADR 0199). */

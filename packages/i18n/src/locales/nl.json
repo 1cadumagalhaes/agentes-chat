@@ -3798,6 +3798,7 @@
     "action": "Koppelen",
     "locked": "Wie de AI van {{name}} koppelt: een beheerder, met een API-sleutel, of {{owner}}, met een eigen abonnement.",
     "lockedAdmins": "Alleen een beheerder kan een AI koppelen.",
+    "lockedRole": "Wie de AI van {{name}} koppelt: een beheerder of wie de rol {{role}} heeft.",
     "lockedOwner": "Alleen de eigenaar van de agent koppelt er een abonnement aan.",
     "rightHand": {
       "computer_away": "{{name}} kan nu niet antwoorden: de computer van het abonnement is niet bereikbaar.",
@@ -11775,6 +11776,8 @@
       "disconnectAgents_one": "{{agents}} denkt er niet meer mee. {{computer}} logt uit en wist wat hij bewaarde.",
       "disconnectAgents_other": "{{agents}} denken er niet meer mee. {{computer}} logt uit en wist wat hij bewaarde.",
       "disconnectNone": "{{computer}} logt uit en wist wat hij ervan bewaarde.",
+      "disconnectMoves_one": "{{agents}} gaat over naar {{next}}. {{computer}} logt uit en wist wat hij bewaarde.",
+      "disconnectMoves_other": "{{agents}} gaan over naar {{next}}. {{computer}} logt uit en wist wat hij bewaarde.",
       "disconnected": "{{label}} ontkoppeld.",
       "useFor": "Ook gebruiken voor {{name}}",
       "useFor_female": "Ook gebruiken voor {{name}}",
@@ -15707,6 +15710,7 @@
       "request_folder_access": "Een map vragen",
       "create_artifact": "Bestand in Drive maken",
       "update_artifact": "Bestand in Drive bijwerken",
+      "move_files": "Bestanden in Drive verplaatsen",
       "read_artifact": "Bestand in Drive lezen",
       "list_artifacts": "Drive-bestanden weergeven",
       "share_artifact": "Bestand delen",
@@ -17112,6 +17116,7 @@
       "proxySourceGone": "Het bericht met het proxyadres is weg. Stuur het opnieuw.",
       "accountMethodUnsupported": "Deze computer kan Claude nog niet op deze manier koppelen. Werk het agentes.chat-programma erop bij, of gebruik een API-sleutel.",
       "windowsOneGemini": "Op Windows gebruikt een computer één Gemini-account tegelijk. Verwijder het andere Gemini-account van deze computer om met dit account in te loggen.",
+      "signedInAsGone": "{{email}} is niet meer aangemeld op die computer. Meld je opnieuw aan.",
       "brainUnavailable": "Deze AI is nog niet ingesteld op {{computer}}. Stel hem daar in, of kies een andere.",
       "offline": "{{name}} is nu offline. Probeer het opnieuw zodra hij terug is.",
       "paused": "{{name}} is gepauzeerd: er start niets nieuws op tot hij wordt hervat.",
@@ -17751,7 +17756,8 @@
       "lastSeen": "laatst gezien {{time}}",
       "offlineUnresponsive": "reageert niet meer sinds {{time}}",
       "offlineStopped": "agentes.chat gestopt om {{time}}",
-      "offlineDropped": "verbinding verbroken om {{time}}"
+      "offlineDropped": "verbinding verbroken om {{time}}",
+      "offlineElsewhere": "gekoppeld aan een andere werkruimte"
     },
     "line": {
       "ready": "Agents kunnen het nu gebruiken.",
@@ -17769,12 +17775,14 @@
       "offlineUnresponsive": "Reageert niet meer sinds {{time}}, misschien geen internet of overbelast. Kijk of hij aan staat en online is.",
       "offlineStopped": "De agentes.chat-app is om {{time}} op deze computer gestopt. Open de app opnieuw.",
       "offlineStoppedCli": "agentes.chat is om {{time}} op deze computer gestopt. Start het daar opnieuw.",
-      "offlineDropped": "De verbinding werd om {{time}} verbroken. Hij maakt zelf opnieuw verbinding."
+      "offlineDropped": "De verbinding werd om {{time}} verbroken. Hij maakt zelf opnieuw verbinding.",
+      "offlineElsewhere": "Gekoppeld aan een andere werkruimte. Agents wachten tot het terug is."
     },
     "technical": {
       "title": "Technische details",
       "doctor": "Voer dit daar uit om te zien waarom:"
     },
+    "bringBack": "Voer dit daar uit en bevestig de code om hem terug te halen:",
     "reason": {
       "locked": "De telefoon is vergrendeld",
       "unauthorized": "USB-foutopsporing is nog niet toegestaan voor deze computer",
@@ -18335,6 +18343,7 @@
     "lead": "Controleer of de code dezelfde is als die op de computer.",
     "code": "Code",
     "warning": "Bevestig alleen als je dit net op je computer hebt geopend.",
+    "movesAway": "Deze computer is gekoppeld aan een andere werkruimte. Als je hem hier koppelt, verdwijnt hij daar.",
     "asked": "Aangevraagd {{when}}",
     "near": "In de buurt van {{place}}",
     "org": "Werkruimte",
@@ -20436,6 +20445,10 @@
       "label": "Notitieboek lezen",
       "description": "Leest zijn notitieboek zoals het nu is."
     },
+    "product_help": {
+      "label": "Helppagina's lezen",
+      "description": "Zoekt in de helppagina's op hoe agentes.chat werkt, om vragen over de app te beantwoorden."
+    },
     "notebook_write": {
       "label": "In notitieboek schrijven",
       "description": "Houdt zijn notitieboek bij: waar het aan werkt en wat hierna komt."
@@ -20475,6 +20488,10 @@
     "update_artifact": {
       "label": "Bestand bijwerken",
       "description": "Slaat een nieuwe versie van een bestand op."
+    },
+    "move_files": {
+      "label": "Bestanden verplaatsen",
+      "description": "Zet Drive-bestanden in een map, zonder ze te plaatsen."
     },
     "read_spreadsheet": {
       "label": "Spreadsheet lezen",
@@ -21132,6 +21149,7 @@
       "pasteBlocked": "Je browser liet niet lezen wat je hebt gekopieerd. Gebruik {{keys}} op de pagina.",
       "inputLost": "Dat is niet bij de pagina aangekomen, dus er is niets geklikt of getypt. Probeer het opnieuw.",
       "noField": "Er is geen veld geselecteerd op de pagina, dus dat is niet getypt. Selecteer het veld en typ opnieuw.",
+      "nothingSelected": "Er is niets geselecteerd op de pagina. Selecteer de tekst en kopieer hem dan.",
       "goLabel": "Adres van de site",
       "goPlaceholder": "Typ een adres, zoals example.com",
       "go": "Openen",

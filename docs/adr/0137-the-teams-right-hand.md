@@ -630,6 +630,27 @@ it is the best fit.
 This replaces "the router never picks it" in §2 and in the 2026-11-12 amendment. Its channel runs work in the shared
 seat (ADR 0175) and think with the AI of the person behind the message, as a mention's do.
 
+## Amendment (2026-12-02): Lodi is masculine in languages with grammatical gender
+
+### Context
+
+Like every agent, the right hand stores no gender: the copy picks it from the name (`isFeminineName` in
+`@agenteschat/i18n/format`), and "Lodi" reads as masculine. Its own replies had no such hint, so in Portuguese a model
+could write about itself as "a Lodi" or "pronta" while the app around it says "o Lodi".
+
+### Decision
+
+- Lodi is masculine: "o Lodi", "do Lodi", "pelo Lodi", "ele" in Portuguese, and the same agreement in the other
+  gendered languages. A workspace that renames it gets the gender of the new name, as any agent does.
+- Its prompt states that gender (`genderLine` in `packages/engine/src/format.ts`, from the same `isFeminineName` the
+  apps use), also when it answers another agent. Other agents' prompts leave it out: every run would pay for the words.
+- The email that waits on a plan reads an agent's gender through that same function instead of a copy of it.
+
+### Consequences
+
+`packages/i18n/test/lodi-gender.test.ts` fails when "Lodi" reads as feminine or when a Portuguese file (apps, help,
+legal, emails, push) writes "a/da/na/pela Lodi".
+
 ## Amendment (2026-12-02): its "Computador" row picks where it works (§4, §13)
 
 The 2026-11-18 amendment kept its computer unchosen. Now, like any agent's, its "Computador" row picks where the
@@ -680,3 +701,21 @@ A routine's run reads for its creator only where they alone read what it says (`
 
 - **What follows.** No personal mailbox (`personalUseCheck`), no personal Vault item (`vaultPersonOfRun`), and `search_context` keeps the reach of a run nobody is behind. The creator's person-scoped memory isn't retrieved for it and their rules aren't applied (`ruleReaderOf`). Its prompt is the block of a run nobody is behind, not one built for the creator. The web asks first unless it never asks (ADR 0144 addendum of this date).
 - **What stays.** It still posts only where its creator can, and approvals still go to them. Scheduled, manual, email and connector routines read for their creator as before.
+
+## Addendum (2026-12-02): product answers come from the help pages (§3)
+
+Every agent, the right hand included, answers questions about agentes.chat itself from the help pages the server already
+ships (`@agenteschat/i18n/help`), not from facts copied into prompts.
+
+- **`product_help`** (`packages/engine/src/product-help.ts`, `context:read`, read-only): a word match over the pages in
+  the language of the person behind the run, with English beside it. Rarer words weigh more, a heading's twice. It
+  returns the best three sections at most, each with its public docs link. No network, no database. A miss lists the
+  pages and says not to guess. Only the pages of the server's edition (`HELP_PAGES`): a Cloud agent never
+  answers from the self-host install, a self-hosted one never from the Cloud's managed computer.
+- **One line in "What you can do"** for every run that has the tool: answer from it and link the page (or open the
+  screen with `offer_open_page` when the run has it), say you're not sure rather than guess, and a computer, a server or
+  a VPS is connected under Settings › Devices.
+- **`AI_PLAN_ANSWER` is a pointer now.** It keeps the vetted stance on a provider's terms. Which AIs, when one sign-in
+  thinks for several agents and how to switch come from the `ai-plans` page. Its old line "one sign-in thinks for every
+  agent" was false for Cursor, Devin and OpenCode where each agent is its own OS user.
+- The right hand's own lines point at Settings › Devices, where computers moved.

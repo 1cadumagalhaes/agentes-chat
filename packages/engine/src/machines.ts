@@ -801,6 +801,8 @@ async function machineViews(db: Database, actorId: string, orgId: string, only?:
       kind: m.kind,
       online,
       offlineCause: offlineCause(m, online),
+      /** Offline because the computer was connected to another workspace (ADR 0025), which is never named here. */
+      movedAway: !online && m.movedToMachineId !== null,
       /** The workspace's own computer is asleep in standby (ADR 0161) and wakes as it should: nothing is wrong. */
       standby: shownStandby(m, now),
       /** Away for what we do to it (`shownMoving`): apps from before `maintenance` read this alone. */

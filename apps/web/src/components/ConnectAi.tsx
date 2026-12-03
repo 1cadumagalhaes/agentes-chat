@@ -666,10 +666,9 @@ export function ConnectAiDialog({
   };
 
   // Someone else's agent they don't manage, or no agent of theirs among those: who connects a plan instead.
-  const owner = one?.ownerUserId ? dir.memberById.get(one.ownerUserId)?.name : undefined;
   const locked =
     theirs && !mayUseKeys
-      ? noAiLockedLine(t, one.name, owner)
+      ? noAiLockedLine(t, one, dir.ownerName(one))
       : named && agents.length === 0
         ? t("noAi.lockedAdmins")
         : undefined;

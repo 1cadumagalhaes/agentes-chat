@@ -203,6 +203,7 @@ const BUILTIN: Record<string, ActivityKind> = {
   list_artifacts: "readingDrive",
   create_artifact: "writingDrive",
   update_artifact: "writingDrive",
+  move_files: "writingDrive",
   // Live files (ADR 0196 §6): the file's own page shows where the agent works; the bar says it is in the Drive.
   read_spreadsheet: "readingDrive",
   read_presentation: "readingDrive",
@@ -221,6 +222,7 @@ const BUILTIN: Record<string, ActivityKind> = {
   expand: "searchingMemory",
   get_summary: "searchingMemory",
   notebook_read: "searchingMemory",
+  product_help: "readingWiki",
   remember: "updatingMemory",
   forget: "updatingMemory",
   update_memory: "updatingMemory",

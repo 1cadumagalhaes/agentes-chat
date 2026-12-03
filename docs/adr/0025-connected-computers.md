@@ -1,6 +1,6 @@
 # 0025. Connected computers, provider-agnostic computers, and binary files in the Drive
 
-- Status: Accepted. Superseded in part by ADR 0077 (2026-10-28): §1's lifecycle half of `SandboxProvider`, §2's server-side upload fallback and, in §6, a null `agents.machine_id` as the cloud computer (now no computer), the `cloud` target, the organization's network mode and the tools only with Daytona. Amended 2026-11-12 by ADR 0032 ("spill-over" addendum): a computer's owner may let replies people wait on think there while an agent's own computer is full (`machines.spill_own`, `spill_others`).
+- Status: Accepted. Superseded in part by ADR 0077 (2026-10-28): §1's lifecycle half of `SandboxProvider`, §2's server-side upload fallback and, in §6, a null `agents.machine_id` as the cloud computer (now no computer), the `cloud` target, the organization's network mode and the tools only with Daytona. Amended 2026-11-12 by ADR 0032 ("spill-over" addendum): a computer's owner may let replies people wait on think there while an agent's own computer is full (`machines.spill_own`, `spill_others`). Amended 2026-12-02: a computer that left for another workspace says so there and comes back as itself (the addendum below).
 - Date: 2026-10-15
 
 ## Context
@@ -171,3 +171,24 @@ the shared one ever reaches it. A computer set up to keep users apart (`system` 
 one where agents never live on brought computers (`mayBeHome`) never host one. `GET …/me/right-hand-place` and
 `PUT …/me/right-hand-place` `{ machineId: uuid | null }` read and set it.
 
+
+## Addendum (2026-12-02): a computer that left for another workspace
+
+A computer installed from the Terminal and confirmed in a second workspace left the first one with no word there (one
+runner home holds one connection, §5's amendment of 2026-11-12): the first workspace showed it "Offline" with no reason,
+and only the terminal said it had moved, in English, after the fact.
+
+1. **Said before.** When the code proves a computer that is connected now (`previousMachineId` and its token), the
+   confirm page (`GET /api/app/machines/device/{userCode}`, `connected`) says it is connected to another workspace and
+   that connecting it here takes it from there. The workspace is never named; its id is given only to a member of it,
+   so the page stays quiet when they confirm it where it already is.
+2. **Said after.** Once the computer takes its new token, its old row gets `machines.moved_to_machine_id` (migration
+   `0385_machine_moved_to`). That workspace's computer page and devices list read "Connected to another workspace"
+   (`Machine.movedAway`, the device status's `elsewhere`) in place of the last close, and to whoever manages it the
+   command that brings it back, `agentes-runner pair --server <url>`. The other workspace is never named.
+3. **Back as itself.** Paired again from that computer, it proves the machine it is now; a row in another workspace
+   marked moved to that machine comes back (its name, permissions and agents), the same as a reconnect, and wins over
+   staying where it is. Its mark goes when it takes its token, and the row it left is marked in turn. Rows it left
+   earlier follow it on each move, so every workspace it left can still bring it back. A come-back's
+   confirm that is never collected keeps the row, as any reconnect.
+4. **Still one connection.** Several workspaces on one computer remain the app's (one home each) or a second runner home.

@@ -1,4 +1,5 @@
 import type { ArtifactDetail } from "@agenteschat/client";
+import { MESSAGE_FILES_SHOWN } from "@agenteschat/client/lib/artifacts";
 import { formatBytes, mediaKindOfArtifact, pictureRatio, previewKindOfName } from "@agenteschat/client/lib/files";
 import { keepWhole } from "@agenteschat/client/lib/format";
 import { Image } from "expo-image";
@@ -6,7 +7,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Text as RNText, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
-import { CHROME_MAX_SCALE, Icon, MESSAGE_CARD_X, PressScale, RADIUS, Text } from "@/ui";
+import { Button, CHROME_MAX_SCALE, Icon, MESSAGE_CARD_X, PressScale, RADIUS, Text } from "@/ui";
 import { ChoicesCard } from "../blocks/ChoicesCard";
 import { LiveBlockCard } from "../blocks/LiveBlock";
 import { PollCard } from "../blocks/PollCard";
@@ -64,8 +65,13 @@ const MAX_WIDTH = 300;
 /** Between two tiles in a row. */
 const GAP = 8;
 
-export function MessageFiles({ files, align = "start" }: { files: MessageFile[]; align?: "start" | "end" }) {
+export function MessageFiles({ files: all, align = "start" }: { files: MessageFile[]; align?: "start" | "end" }) {
+  const { t } = useTranslation();
   const orgId = useOrgId();
+  // The first `MESSAGE_FILES_SHOWN`, then "+ N files" that shows the rest in place (each loads its own details).
+  const [whole, setWhole] = useState(false);
+  const hidden = whole ? 0 : Math.max(0, all.length - MESSAGE_FILES_SHOWN);
+  const files = hidden > 0 ? all.slice(0, MESSAGE_FILES_SHOWN) : all;
   const live = files.filter((f) => !f.deleted);
   const queries = useArtifacts(
     orgId,
@@ -204,6 +210,17 @@ export function MessageFiles({ files, align = "start" }: { files: MessageFile[];
       {removed.map((file) => (
         <RemovedCard key={file.id} />
       ))}
+      {hidden > 0 ? (
+        // Its own box: the wrap's alignment places it (start or end), the capsule keeps its own width.
+        <View>
+          <Button
+            variant="secondary"
+            size="sm"
+            label={t("artifacts.moreFiles", { count: hidden })}
+            onPress={() => setWhole(true)}
+          />
+        </View>
+      ) : null}
     </View>
   );
 }

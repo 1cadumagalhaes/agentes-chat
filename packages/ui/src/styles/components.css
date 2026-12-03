@@ -11395,6 +11395,15 @@ html:not([data-pointer]) .ac-filter__option:focus-visible {
   .ac-btn--sm.ac-btn--icon::after {
     inset: calc((var(--control-h-sm) - var(--touch-target)) / 2) calc(-1 * var(--space-1));
   }
+  /* A small select's trigger the same way, up and down only. */
+  :where(.ac-select--sm .ac-select__trigger, .ac-date__trigger--sm) {
+    position: relative;
+  }
+  :is(.ac-select--sm .ac-select__trigger, .ac-date__trigger--sm)::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--control-h-sm) - var(--touch-target)) / 2) 0;
+  }
   /* A dialog's scroll area ends past that target too: a small button at its end would make it scroll by a sliver. */
   :is(.ac-dialog__body, .ac-dialog__list) {
     padding-bottom: calc((var(--touch-target) - var(--control-h-sm)) / 2);

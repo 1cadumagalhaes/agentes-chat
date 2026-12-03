@@ -4099,6 +4099,7 @@
     "action": "Podłącz",
     "locked": "Kto podłącza AI agenta {{name}}: administrator, kluczem API, albo {{owner}}, własnym planem.",
     "lockedAdmins": "AI może podłączyć tylko administrator.",
+    "lockedRole": "Kto podłącza AI agenta {{name}}: administrator albo osoby z rolą {{role}}.",
     "lockedOwner": "Plan dla agenta łączy tylko jego właściciel.",
     "rightHand": {
       "computer_away": "{{name}} nie może teraz odpowiedzieć: komputer planu jest niedostępny.",
@@ -12591,6 +12592,10 @@
       "disconnectAgents_many": "{{agents}} przestaną z tym myśleć. {{computer}} wyloguje się i usunie to, co przechowywał.",
       "disconnectAgents_other": "{{agents}} przestaną z tym myśleć. {{computer}} wyloguje się i usunie to, co przechowywał.",
       "disconnectNone": "{{computer}} wyloguje się i usunie to, co z niego przechowywał.",
+      "disconnectMoves_one": "{{agents}} przejdzie na {{next}}. {{computer}} wyloguje się i usunie to, co przechowywał.",
+      "disconnectMoves_few": "{{agents}} przejdą na {{next}}. {{computer}} wyloguje się i usunie to, co przechowywał.",
+      "disconnectMoves_many": "{{agents}} przejdą na {{next}}. {{computer}} wyloguje się i usunie to, co przechowywał.",
+      "disconnectMoves_other": "{{agents}} przejdą na {{next}}. {{computer}} wyloguje się i usunie to, co przechowywał.",
       "disconnected": "Rozłączono {{label}}.",
       "useFor": "Użyj też dla agenta {{name}}",
       "useFor_female": "Użyj też dla agentki {{name}}",
@@ -16729,6 +16734,7 @@
       "request_folder_access": "Poproś o dostęp do folderu",
       "create_artifact": "Utwórz plik w Drive",
       "update_artifact": "Zaktualizuj plik w Drive",
+      "move_files": "Przenieś pliki w Drive",
       "read_artifact": "Przeczytaj plik w Drive",
       "list_artifacts": "Wyświetl pliki w Drive",
       "share_artifact": "Udostępnij plik",
@@ -18210,6 +18216,7 @@
       "proxySourceGone": "Wiadomości z adresem proxy już nie ma. Wyślij go ponownie.",
       "accountMethodUnsupported": "Ten komputer nie może jeszcze połączyć Claude w ten sposób. Zaktualizuj na nim program agentes.chat albo użyj klucza API.",
       "windowsOneGemini": "W systemie Windows komputer używa jednego konta Gemini naraz. Usuń drugie konto Gemini z tego komputera, aby zalogować się tym.",
+      "signedInAsGone": "{{email}} nie jest już zalogowane na tym komputerze. Zaloguj się ponownie.",
       "brainUnavailable": "Ta AI nie jest jeszcze skonfigurowana na {{computer}}. Skonfiguruj ją tam albo wybierz inną.",
       "offline": "{{name}} jest teraz offline. Spróbuj ponownie, gdy wróci.",
       "paused": "{{name}} jest wstrzymany: nic nowego na nim nie ruszy, dopóki nie zostanie wznowiony.",
@@ -18861,7 +18868,8 @@
       "lastSeen": "ostatnio online: {{time}}",
       "offlineUnresponsive": "nie odpowiada od {{time}}",
       "offlineStopped": "agentes.chat zatrzymany o {{time}}",
-      "offlineDropped": "połączenie zerwane o {{time}}"
+      "offlineDropped": "połączenie zerwane o {{time}}",
+      "offlineElsewhere": "połączony z inną przestrzenią roboczą"
     },
     "line": {
       "ready": "Agenci mogą go teraz używać.",
@@ -18881,12 +18889,14 @@
       "offlineUnresponsive": "Nie odpowiada od {{time}}, może brak internetu lub przeciążenie. Sprawdź, czy jest włączony i ma internet.",
       "offlineStopped": "Aplikacja agentes.chat zatrzymała się na tym komputerze o {{time}}. Otwórz aplikację ponownie.",
       "offlineStoppedCli": "agentes.chat zatrzymał się na tym komputerze o {{time}}. Uruchom go tam ponownie.",
-      "offlineDropped": "Połączenie zerwało się o {{time}}. Łączy się ponownie samo."
+      "offlineDropped": "Połączenie zerwało się o {{time}}. Łączy się ponownie samo.",
+      "offlineElsewhere": "Połączony z inną przestrzenią roboczą. Agenci czekają, aż wróci."
     },
     "technical": {
       "title": "Szczegóły techniczne",
       "doctor": "Aby zobaczyć powód, uruchom to na nim:"
     },
+    "bringBack": "Aby go przywrócić, uruchom to na nim i potwierdź kod:",
     "reason": {
       "locked": "Telefon jest zablokowany",
       "unauthorized": "Debugowanie USB nie jest jeszcze dozwolone dla tego komputera",
@@ -19469,6 +19479,7 @@
     "lead": "Sprawdź, czy kod jest taki sam jak ten widoczny na komputerze.",
     "code": "Kod",
     "warning": "Potwierdź tylko wtedy, gdy przed chwilą otworzono to na twoim komputerze.",
+    "movesAway": "Ten komputer jest połączony z inną przestrzenią roboczą. Połączenie go tutaj odłączy go stamtąd.",
     "asked": "Prośba: {{when}}",
     "near": "W pobliżu: {{place}}",
     "org": "Przestrzeń robocza",
@@ -21652,6 +21663,10 @@
       "label": "Czytaj notatnik",
       "description": "Czyta swój notatnik w obecnej wersji."
     },
+    "product_help": {
+      "label": "Czytaj strony pomocy",
+      "description": "Sprawdza na stronach pomocy, jak działa agentes.chat, by odpowiadać na pytania o aplikację."
+    },
     "notebook_write": {
       "label": "Pisz w notatniku",
       "description": "Utrzymuje notatnik na bieżąco: nad czym pracuje i co dalej."
@@ -21691,6 +21706,10 @@
     "update_artifact": {
       "label": "Zaktualizuj plik",
       "description": "Zapisuje nową wersję pliku."
+    },
+    "move_files": {
+      "label": "Przenieś pliki",
+      "description": "Umieszcza pliki z Drive w folderze, bez publikowania ich."
     },
     "read_spreadsheet": {
       "label": "Przeczytaj arkusz",
@@ -22355,6 +22374,7 @@
       "pasteBlocked": "Przeglądarka nie pozwoliła odczytać tego, co skopiowano. Użyj {{keys}} na stronie.",
       "inputLost": "To nie dotarło do strony, więc nic nie zostało kliknięte ani wpisane. Spróbuj ponownie.",
       "noField": "Na stronie nie wybrano żadnego pola, więc to nie zostało wpisane. Wybierz pole i wpisz ponownie.",
+      "nothingSelected": "Na stronie nic nie jest zaznaczone. Zaznacz tekst, a potem go skopiuj.",
       "goLabel": "Adres strony",
       "goPlaceholder": "Wpisz adres, np. example.com",
       "go": "Otwórz",

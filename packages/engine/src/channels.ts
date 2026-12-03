@@ -455,7 +455,7 @@ export async function listChannels(db: Database, userId: string, orgId: string):
     and not ${quietNoticeSql(sql`u.meta`)}
     and (u.thread_id is null or ((${userId} = any(u.mentioned_user_ids)
         or ${followsThreadSql(orgId, userId, sql`u.thread_id`)})
-      and ${landedAfterSql(u, threadReadAtSql(userId, sql`u.thread_id`))}))
+      and ${landedAfterSql(u, threadReadAtSql(orgId, userId, sql`u.thread_id`))}))
     -- Nor one more unread (ADR 0091): it is silent.
     and u.meta->>'mediaAfter' is null`;
   const rows = rowsOf<ChannelListRow>(

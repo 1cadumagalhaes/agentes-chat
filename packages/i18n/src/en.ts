@@ -4179,6 +4179,8 @@ export const en = {
     action: "Connect",
     locked: "Who connects {{name}}'s AI: an admin, with an API key, or {{owner}}, with their own plan.",
     lockedAdmins: "Only an admin can connect an AI.",
+    /** The agent's owner is a role: whoever holds it connects the AI too. */
+    lockedRole: "Who connects {{name}}'s AI: an admin or whoever holds {{role}}.",
     /** A plan signs in only for its own agents: whoever opened this isn't the agent's owner. */
     lockedOwner: "Only the agent's owner connects a plan for it.",
     /** The team's right hand on a plan that can't think now (ADR 0137 §7): one line, and the way to an API key. */
@@ -12403,6 +12405,9 @@ export const en = {
       disconnectAgents_one: "{{agents}} stops thinking with it. {{computer}} signs out and deletes what it kept.",
       disconnectAgents_other: "{{agents}} stop thinking with it. {{computer}} signs out and deletes what it kept.",
       disconnectNone: "{{computer}} signs out and deletes what it kept of it.",
+      /** Another account of its owner's of the same kind there takes its agents (`next`: that account's name). */
+      disconnectMoves_one: "{{agents}} moves to {{next}}. {{computer}} signs out and deletes what it kept.",
+      disconnectMoves_other: "{{agents}} move to {{next}}. {{computer}} signs out and deletes what it kept.",
       disconnected: "{{label}} disconnected.",
       useFor: "Use for {{name}} too",
       useForMenu: "Use for…",
@@ -16286,6 +16291,7 @@ export const en = {
       request_folder_access: "Ask for a folder",
       create_artifact: "Create file in Drive",
       update_artifact: "Change file in Drive",
+      move_files: "Move files in Drive",
       read_artifact: "Read file in Drive",
       list_artifacts: "List Drive files",
       share_artifact: "Share file",
@@ -17715,6 +17721,8 @@ export const en = {
         "This computer can't connect Claude this way yet. Update the agentes.chat program on it, or use an API key.",
       windowsOneGemini:
         "On Windows, a computer uses one Gemini account at a time. Remove the other Gemini account from this computer to sign in with this one.",
+      /** "Use x" after signing in again came back as x, but the computer no longer has x signed in there. */
+      signedInAsGone: "{{email}} isn't signed in on that computer anymore. Sign in again.",
       brainUnavailable: "This AI isn't set up on {{computer}} yet. Set it up there, or choose another one.",
       offline: "{{name}} is offline right now. Try again once it's back.",
       paused: "{{name}} is paused: nothing new starts on it until it's resumed.",
@@ -18429,6 +18437,8 @@ export const en = {
       offlineStopped: "agentes.chat stopped at {{time}}",
       /** The connection dropped. */
       offlineDropped: "connection dropped at {{time}}",
+      /** It was connected to another workspace, never named. */
+      offlineElsewhere: "connected to another workspace",
     },
     line: {
       ready: "Agents can use it now.",
@@ -18455,12 +18465,16 @@ export const en = {
       /** agentes.chat installed from the Terminal (no app) stopped there. */
       offlineStoppedCli: "agentes.chat stopped on this computer at {{time}}. Start it again there.",
       offlineDropped: "The connection dropped at {{time}}. It reconnects by itself.",
+      /** It was connected to another workspace, never named. */
+      offlineElsewhere: "Connected to another workspace. Agents wait for it to come back.",
     },
     /** Under an offline computer installed from the Terminal, collapsed: the command that tells why. */
     technical: {
       title: "Technical details",
       doctor: "To see why, run this on it:",
     },
+    /** Above the command that connects a computer that left for another workspace here again. */
+    bringBack: "To bring it back, run this on it and confirm the code:",
     /** Why a device isn't ready, by the code its computer reports. */
     reason: {
       locked: "The phone is locked",
@@ -19104,6 +19118,8 @@ export const en = {
     lead: "Check that the code is the same one shown on the computer.",
     code: "Code",
     warning: "Only confirm if you just opened this on your computer.",
+    /** The computer is connected to another workspace now (never named): one runner connection serves one workspace. */
+    movesAway: "This computer is connected to another workspace. Connecting it here takes it from there.",
     asked: "Asked {{when}}",
     near: "Near {{place}}",
     org: "Workspace",
@@ -21408,6 +21424,10 @@ export const en = {
       label: "Read notebook",
       description: "Reads its notebook as it is now.",
     },
+    product_help: {
+      label: "Read the help pages",
+      description: "Looks up how agentes.chat works in its help pages, to answer questions about the app.",
+    },
     notebook_write: {
       label: "Write notebook",
       description: "Keeps its notebook current: what it is working on and what comes next.",
@@ -21449,6 +21469,10 @@ export const en = {
     update_artifact: {
       label: "Update file",
       description: "Saves a new version of a file.",
+    },
+    move_files: {
+      label: "Move files",
+      description: "Puts Drive files in a folder, without posting them.",
     },
     read_spreadsheet: {
       label: "Read spreadsheet",
@@ -22072,6 +22096,7 @@ export const en = {
       pasteBlocked: "Your browser didn't let the page read what you copied. Use {{keys}} on the page.",
       inputLost: "That didn't reach the page, so nothing was clicked or typed. Try again.",
       noField: "No field is selected on the page, so that wasn't typed. Select the field and type again.",
+      nothingSelected: "Nothing is selected on the page. Select the text, then copy it.",
       goLabel: "Site address",
       goPlaceholder: "Type an address, like example.com",
       go: "Open",

@@ -3637,6 +3637,7 @@
     "action": "Hubungkan",
     "locked": "Siapa yang menghubungkan AI {{name}}: admin, dengan kunci API, atau {{owner}}, dengan paketnya sendiri.",
     "lockedAdmins": "Hanya admin yang bisa menghubungkan AI.",
+    "lockedRole": "Siapa yang menghubungkan AI {{name}}: admin atau yang punya peran {{role}}.",
     "lockedOwner": "Hanya pemilik agen yang menghubungkan paket untuknya.",
     "rightHand": {
       "computer_away": "{{name}} tidak bisa menjawab sekarang: komputer paketnya sedang tidak tersedia.",
@@ -11295,6 +11296,7 @@
       "disconnectAgent": "{{agent}} berhenti berpikir dengannya. {{computer}} keluar dan menghapus yang disimpannya.",
       "disconnectAgents_other": "{{agents}} berhenti berpikir dengannya. {{computer}} keluar dan menghapus yang disimpannya.",
       "disconnectNone": "{{computer}} keluar dan menghapus yang disimpannya dari akun ini.",
+      "disconnectMoves_other": "{{agents}} pindah ke {{next}}. {{computer}} keluar dan menghapus yang disimpannya.",
       "disconnected": "{{label}} diputuskan.",
       "useFor": "Pakai untuk {{name}} juga",
       "useForMenu": "Pakai untuk…",
@@ -15107,6 +15109,7 @@
       "request_folder_access": "Minta akses folder",
       "create_artifact": "Buat file di Drive",
       "update_artifact": "Ubah file di Drive",
+      "move_files": "Pindahkan file di Drive",
       "read_artifact": "Baca file di Drive",
       "list_artifacts": "Daftar file Drive",
       "share_artifact": "Bagikan file",
@@ -16474,6 +16477,7 @@
       "proxySourceGone": "Pesan berisi alamat proxy sudah tidak ada. Kirim lagi.",
       "accountMethodUnsupported": "Komputer ini belum bisa menghubungkan Claude dengan cara ini. Perbarui program agentes.chat di komputer ini, atau pakai kunci API.",
       "windowsOneGemini": "Di Windows, satu komputer memakai satu akun Gemini dalam satu waktu. Hapus akun Gemini yang lain dari komputer ini untuk masuk dengan akun ini.",
+      "signedInAsGone": "{{email}} tidak lagi masuk di komputer itu. Masuk lagi.",
       "brainUnavailable": "AI ini belum disiapkan di {{computer}}. Siapkan di sana, atau pilih yang lain.",
       "offline": "{{name}} sedang offline. Coba lagi setelah ia kembali.",
       "paused": "{{name}} dijeda: tidak ada yang baru dimulai di sana sampai dilanjutkan.",
@@ -17107,7 +17111,8 @@
       "lastSeen": "terakhir terlihat {{time}}",
       "offlineUnresponsive": "berhenti merespons pukul {{time}}",
       "offlineStopped": "agentes.chat berhenti pukul {{time}}",
-      "offlineDropped": "koneksi terputus pukul {{time}}"
+      "offlineDropped": "koneksi terputus pukul {{time}}",
+      "offlineElsewhere": "terhubung ke ruang kerja lain"
     },
     "line": {
       "ready": "Agen bisa memakainya sekarang.",
@@ -17124,12 +17129,14 @@
       "offlineUnresponsive": "Berhenti merespons pukul {{time}}, mungkin tanpa internet atau kelebihan beban. Pastikan komputernya menyala dan terhubung ke internet.",
       "offlineStopped": "Aplikasi agentes.chat berhenti di komputer ini pukul {{time}}. Buka aplikasinya lagi.",
       "offlineStoppedCli": "agentes.chat berhenti di komputer ini pukul {{time}}. Jalankan lagi di sana.",
-      "offlineDropped": "Koneksi terputus pukul {{time}}. Ia tersambung lagi sendiri."
+      "offlineDropped": "Koneksi terputus pukul {{time}}. Ia tersambung lagi sendiri.",
+      "offlineElsewhere": "Terhubung ke ruang kerja lain. Agen menunggu sampai perangkat ini kembali."
     },
     "technical": {
       "title": "Detail teknis",
       "doctor": "Untuk melihat alasannya, jalankan ini di sana:"
     },
+    "bringBack": "Untuk membawanya kembali, jalankan ini di sana dan konfirmasi kodenya:",
     "reason": {
       "locked": "Ponselnya terkunci",
       "unauthorized": "Proses debug USB belum diizinkan untuk komputer ini",
@@ -17679,6 +17686,7 @@
     "lead": "Pastikan kodenya sama dengan yang tampil di komputer.",
     "code": "Kode",
     "warning": "Konfirmasi hanya jika kamu baru saja membuka ini di komputermu.",
+    "movesAway": "Komputer ini terhubung ke ruang kerja lain. Menghubungkannya di sini akan melepasnya dari sana.",
     "asked": "Diminta {{when}}",
     "near": "Dekat {{place}}",
     "org": "Ruang kerja",
@@ -19733,6 +19741,10 @@
       "label": "Baca buku catatan",
       "description": "Membaca buku catatannya seperti sekarang."
     },
+    "product_help": {
+      "label": "Baca halaman bantuan",
+      "description": "Mencari cara kerja agentes.chat di halaman bantuannya, untuk menjawab pertanyaan tentang aplikasi."
+    },
     "notebook_write": {
       "label": "Tulis buku catatan",
       "description": "Menjaga buku catatannya tetap terbaru: apa yang sedang dikerjakan dan apa berikutnya."
@@ -19772,6 +19784,10 @@
     "update_artifact": {
       "label": "Perbarui file",
       "description": "Menyimpan versi baru sebuah file."
+    },
+    "move_files": {
+      "label": "Pindahkan file",
+      "description": "Menaruh file Drive ke dalam folder, tanpa mempostingnya."
     },
     "read_spreadsheet": {
       "label": "Baca spreadsheet",
@@ -20384,6 +20400,7 @@
       "pasteBlocked": "Browsermu tidak mengizinkan membaca yang kamu salin. Gunakan {{keys}} di halaman.",
       "inputLost": "Itu tidak sampai ke halaman, jadi tidak ada yang diklik atau diketik. Coba lagi.",
       "noField": "Tidak ada kolom yang dipilih di halaman, jadi itu tidak diketik. Pilih kolomnya lalu ketik lagi.",
+      "nothingSelected": "Tidak ada yang dipilih di halaman. Pilih teksnya, lalu salin.",
       "goLabel": "Alamat situs",
       "goPlaceholder": "Ketik alamat, misalnya example.com",
       "go": "Buka",

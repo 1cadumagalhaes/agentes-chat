@@ -4075,6 +4075,8 @@ export const ptBR = {
     action: "Conectar",
     locked: "Quem conecta a IA de {{name}}: um admin, com uma chave de API, ou {{owner}}, com o próprio plano.",
     lockedAdmins: "Só um admin pode conectar uma IA.",
+    /** The agent's owner is a role: whoever holds it connects the AI too. */
+    lockedRole: "Quem conecta a IA de {{name}}: um admin ou quem tem {{role}}.",
     lockedOwner: "Só o dono do agente conecta um plano para ele.",
     rightHand: {
       computer_away: "{{name}} não consegue responder agora: o computador do plano está fora do ar.",
@@ -12376,6 +12378,10 @@ export const ptBR = {
       disconnectAgents_other:
         "{{agents}} deixam de pensar com ela. O {{computer}} sai da conta e apaga o que guardava.",
       disconnectNone: "O {{computer}} sai da conta e apaga o que guardava dela.",
+      disconnectMoves_one:
+        "{{agents}} passa a pensar com {{next}}. O {{computer}} sai da conta e apaga o que guardava.",
+      disconnectMoves_other:
+        "{{agents}} passam a pensar com {{next}}. O {{computer}} sai da conta e apaga o que guardava.",
       disconnected: "{{label}} desconectada.",
       useFor: "Usar também para o {{name}}",
       useFor_female: "Usar também para a {{name}}",
@@ -16234,6 +16240,7 @@ export const ptBR = {
       request_folder_access: "Pedir acesso a uma pasta",
       create_artifact: "Criar arquivo no Drive",
       update_artifact: "Alterar arquivo no Drive",
+      move_files: "Mover arquivos no Drive",
       read_artifact: "Ler arquivo do Drive",
       list_artifacts: "Listar arquivos do Drive",
       share_artifact: "Compartilhar arquivo",
@@ -17634,6 +17641,7 @@ export const ptBR = {
         "Este computador ainda não conecta o Claude desse jeito. Atualize o programa do agentes.chat nele, ou use uma chave de API.",
       windowsOneGemini:
         "No Windows, um computador usa uma conta do Gemini por vez. Remova a outra conta do Gemini deste computador para entrar com esta.",
+      signedInAsGone: "{{email}} não está mais conectada naquele computador. Entre de novo.",
       brainUnavailable: "Essa IA ainda não está configurada em {{computer}}. Configure lá, ou escolha outra.",
       offline: "{{name}} está fora do ar agora. Tente de novo quando ele voltar.",
       paused: "{{name}} está pausado: nada novo começa nele até ele ser retomado.",
@@ -18302,6 +18310,7 @@ export const ptBR = {
       offlineUnresponsive: "parou de responder às {{time}}",
       offlineStopped: "o agentes.chat parou às {{time}}",
       offlineDropped: "a conexão caiu às {{time}}",
+      offlineElsewhere: "conectado a outro workspace",
     },
     line: {
       ready: "Os agentes já podem usá-lo.",
@@ -18322,11 +18331,13 @@ export const ptBR = {
       offlineStopped: "O app agentes.chat parou neste computador às {{time}}. Abra o app de novo.",
       offlineStoppedCli: "O agentes.chat parou neste computador às {{time}}. Inicie de novo nele.",
       offlineDropped: "A conexão caiu às {{time}}. Ela volta sozinha.",
+      offlineElsewhere: "Conectado a outro workspace. Os agentes esperam ele voltar.",
     },
     technical: {
       title: "Detalhes técnicos",
       doctor: "Para ver o motivo, rode isto nele:",
     },
+    bringBack: "Para trazer de volta, rode isto nele e confirme o código:",
     reason: {
       locked: "O celular está bloqueado",
       unauthorized: "A depuração USB ainda não foi permitida para este computador",
@@ -18922,6 +18933,7 @@ export const ptBR = {
     lead: "Confira se o código é o mesmo que aparece no computador.",
     code: "Código",
     warning: "Só confirme se você acabou de abrir isso no seu computador.",
+    movesAway: "Este computador está conectado a outro workspace. Conectar aqui tira ele de lá.",
     asked: "Pediu {{when}}",
     near: "Perto de {{place}}",
     org: "Workspace",
@@ -21166,6 +21178,10 @@ export const ptBR = {
       label: "Ler o caderno",
       description: "Lê o próprio caderno como está agora.",
     },
+    product_help: {
+      label: "Ler as páginas de ajuda",
+      description: "Consulta como o agentes.chat funciona nas páginas de ajuda, para responder perguntas sobre o app.",
+    },
     notebook_write: {
       label: "Escrever no caderno",
       description: "Mantém o caderno em dia: no que está trabalhando e o que vem depois.",
@@ -21206,6 +21222,10 @@ export const ptBR = {
     update_artifact: {
       label: "Atualizar arquivo",
       description: "Salva uma nova versão de um arquivo.",
+    },
+    move_files: {
+      label: "Mover arquivos",
+      description: "Coloca arquivos do Drive numa pasta, sem postá-los.",
     },
     read_spreadsheet: {
       label: "Ler planilha",
@@ -21872,6 +21892,7 @@ export const ptBR = {
       inputLost: "Isso não chegou à página, então nada foi clicado nem digitado. Tente de novo.",
       noField:
         "Nenhum campo está selecionado na página, então isso não foi digitado. Selecione o campo e digite de novo.",
+      nothingSelected: "Nada está selecionado na página. Selecione o texto e depois copie.",
       goLabel: "Endereço do site",
       goPlaceholder: "Digite um endereço, como loja.com.br",
       go: "Abrir",

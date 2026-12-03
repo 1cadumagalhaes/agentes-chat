@@ -3623,6 +3623,7 @@
     "action": "接続",
     "locked": "{{name}}のAIを接続できるのは、APIキーを使う管理者か、自分のプランを使う{{owner}}です。",
     "lockedAdmins": "AIを接続できるのは管理者だけです。",
+    "lockedRole": "{{name}}のAIを接続できるのは、管理者か{{role}}ロールを持つ人です。",
     "lockedOwner": "エージェントの持ち主だけがプランを接続できます。",
     "rightHand": {
       "computer_away": "{{name}}は今は返信できません。プランのコンピューターが使えません。",
@@ -11239,6 +11240,7 @@
       "disconnectAgent": "{{agent}}はこれで考えなくなります。{{computer}}はログアウトし、保存していたデータを削除します。",
       "disconnectAgents_other": "{{agents}}はこれで考えなくなります。{{computer}}はログアウトし、保存していたデータを削除します。",
       "disconnectNone": "{{computer}}はログアウトし、保存していたデータを削除します。",
+      "disconnectMoves_other": "{{agents}}は{{next}}に切り替わります。{{computer}}はログアウトし、保存していたデータを削除します。",
       "disconnected": "{{label}}の接続を解除しました。",
       "useFor": "{{name}}にも使う",
       "useForMenu": "ほかにも使う…",
@@ -15047,6 +15049,7 @@
       "request_folder_access": "フォルダへのアクセスを依頼",
       "create_artifact": "Driveにファイルを作成",
       "update_artifact": "Driveのファイルを更新",
+      "move_files": "Driveのファイルを移動",
       "read_artifact": "Driveのファイルを読み取り",
       "list_artifacts": "Driveのファイルを一覧表示",
       "share_artifact": "ファイルを共有",
@@ -16414,6 +16417,7 @@
       "proxySourceGone": "プロキシのアドレスがあったメッセージがありません。もう一度送ってください。",
       "accountMethodUnsupported": "このコンピューターでは、まだこの方法でClaudeを接続できません。コンピューターのagentes.chatプログラムを更新するか、APIキーを使ってください。",
       "windowsOneGemini": "WindowsではGeminiアカウントは1台のコンピューターで一度に1つしか使えません。このアカウントでサインインするには、このコンピューターからもう一方のGeminiアカウントを削除してください。",
+      "signedInAsGone": "{{email}}はそのコンピューターでもうログインしていません。もう一度ログインしてください。",
       "brainUnavailable": "このAIは{{computer}}でまだ設定されていません。そちらで設定するか、別のAIを選んでください。",
       "offline": "{{name}}は現在オフラインです。戻ったらもう一度お試しください。",
       "paused": "{{name}}は一時停止中です。再開されるまで新しいものは始まりません。",
@@ -17047,7 +17051,8 @@
       "lastSeen": "最終接続 {{time}}",
       "offlineUnresponsive": "{{time}} から応答なし",
       "offlineStopped": "{{time}} に agentes.chat が停止",
-      "offlineDropped": "{{time}} に接続が切断"
+      "offlineDropped": "{{time}} に接続が切断",
+      "offlineElsewhere": "別のワークスペースに接続中"
     },
     "line": {
       "ready": "エージェントが今すぐ使えます。",
@@ -17064,12 +17069,14 @@
       "offlineUnresponsive": "{{time}} から応答がありません。インターネットがないか、負荷が高すぎる可能性があります。電源が入っていてインターネットにつながっているか確かめてください。",
       "offlineStopped": "このコンピューターの agentes.chat アプリが {{time}} に停止しました。アプリをもう一度開いてください。",
       "offlineStoppedCli": "このコンピューターの agentes.chat が {{time}} に停止しました。そのコンピューターでもう一度起動してください。",
-      "offlineDropped": "{{time}} に接続が切れました。自動で再接続します。"
+      "offlineDropped": "{{time}} に接続が切れました。自動で再接続します。",
+      "offlineElsewhere": "別のワークスペースに接続されています。エージェントは復帰を待っています。"
     },
     "technical": {
       "title": "技術的な詳細",
       "doctor": "原因を確かめるには、そのコンピューターでこれを実行してください:"
     },
+    "bringBack": "戻すには、そのコンピューターでこれを実行してコードを確認してください:",
     "reason": {
       "locked": "スマートフォンがロックされています",
       "unauthorized": "このコンピューターからのUSB デバッグがまだ許可されていません",
@@ -17619,6 +17626,7 @@
     "lead": "コンピューターに表示されているコードと同じか確認してください。",
     "code": "コード",
     "warning": "自分のコンピューターでこれを開いた直後の場合のみ確認してください。",
+    "movesAway": "このコンピューターは別のワークスペースに接続されています。ここで接続すると、そちらからは外れます。",
     "asked": "{{when}}にリクエスト",
     "near": "{{place}}付近",
     "org": "ワークスペース",
@@ -19673,6 +19681,10 @@
       "label": "ノートを読む",
       "description": "今のノートを読みます。"
     },
+    "product_help": {
+      "label": "ヘルプページを読む",
+      "description": "アプリについての質問に答えるため、agentes.chatの仕組みをヘルプページで調べます。"
+    },
     "notebook_write": {
       "label": "ノートに書く",
       "description": "ノートを最新に保ちます。取り組んでいることと次にやること。"
@@ -19712,6 +19724,10 @@
     "update_artifact": {
       "label": "ファイルを更新",
       "description": "ファイルの新しいバージョンを保存します。"
+    },
+    "move_files": {
+      "label": "ファイルを移動",
+      "description": "Driveのファイルをフォルダーに入れます。投稿はしません。"
     },
     "read_spreadsheet": {
       "label": "スプレッドシートを読む",
@@ -20324,6 +20340,7 @@
       "pasteBlocked": "ブラウザーがコピーした内容の読み取りを許可しませんでした。ページで {{keys}} を使ってください。",
       "inputLost": "ページに届かなかったため、クリックも入力もされていません。もう一度お試しください。",
       "noField": "ページで入力欄が選択されていないため、入力されませんでした。入力欄を選択して、もう一度入力してください。",
+      "nothingSelected": "ページで何も選択されていません。テキストを選択してから、コピーしてください。",
       "goLabel": "サイトのアドレス",
       "goPlaceholder": "example.comのようにアドレスを入力",
       "go": "開く",

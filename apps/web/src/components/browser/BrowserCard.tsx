@@ -15,6 +15,7 @@ import {
   browserSiteUrl,
   browserSteps,
   controlledBy,
+  copiesSelection,
   createTouchInput,
   dragEvent,
   frameMetadata,
@@ -50,6 +51,7 @@ import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import { browserNoAnswerMessage, browserOffMessage, profileRefusalLine } from "@agenteschat/client/lib/machines";
 import { MAX_MESSAGE_LENGTH } from "@agenteschat/client/lib/message-length";
 import { can as canDo } from "@agenteschat/client/lib/permissions";
+import { quoteExcerpt } from "@agenteschat/client/lib/reply";
 import { useSeat } from "@agenteschat/client/lib/seat-context";
 import { isBlankPage, siteName } from "@agenteschat/client/lib/sites";
 import {
@@ -89,6 +91,7 @@ import { useDirectory } from "@/hooks/useDirectory";
 import { TOUCH, useMatchMedia } from "@/hooks/useMatchMedia";
 import { useTextLimit } from "@/hooks/useTextLimit";
 import { usePageVisible } from "@/hooks/useWindowActive";
+import { copyBack } from "@/lib/copy-back";
 import { pastes } from "@/lib/keys";
 import { useToast } from "@/lib/toast";
 import { useBrowserLive, useConnectionStatus, useStreams } from "@/realtime/context";
@@ -744,10 +747,28 @@ export function BrowserCard({
       pasteRef.current?.focus({ preventScroll: true });
       return;
     }
-    const events = keyboardEvents(e, remoteIsMac);
+    const events = keyboardEvents(e, remoteIsMac, isApple());
     if (!events) return;
     e.preventDefault();
+    // Copy or cut there: what the page had selected goes to the person's clipboard too.
+    if (inControl && events.some(copiesSelection)) copyBack(live.nextCopied(), copiedHere);
     send(events);
+  };
+
+  const copied = () => toast.show(t("desktop.clipboard.copied", g), "success");
+  /** The page's selection after the person's copy keys; offered in the toast when the browser kept it out. */
+  const copiedHere = (text: string, written: boolean) => {
+    if (written) return copied();
+    toast.show(
+      t("desktop.clipboard.got", g),
+      "info",
+      {
+        label: t("desktop.clipboard.copy"),
+        run: () =>
+          void navigator.clipboard?.writeText(text).then(copied, () => sayFailed(t("browser.live.actionFailed"))),
+      },
+      quoteExcerpt(text, 120),
+    );
   };
 
   /** What the person pasted, typed into the page's focused field as text (CDP `Input.insertText`). */

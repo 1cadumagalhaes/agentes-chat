@@ -60,6 +60,8 @@ export const STORAGE_KEYS = {
    * "Create a new password" (ADR 0158).
    */
   newPasswordAsk: "agentes.newPasswordAsk",
+  /** sessionStorage: the address typed on the sign-in page before opening the Terms or Privacy, filled in again on Back. */
+  signInEmail: "agentes.signIn.email",
   /**
    * sessionStorage: the new address typed in Sua conta › E-mail before signing in again instead of typing the code,
    * filled in again when the dialog comes back.

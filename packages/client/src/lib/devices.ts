@@ -188,6 +188,7 @@ export function statusDetail(
       return s.until ? t("devices.detail.until", { time: clockAt(locale, s.until, now) }) : null;
     case "offline":
       if (s.withHost && options.host) return t("devices.detail.withHost", { host: options.host });
+      if (s.elsewhere) return t("devices.detail.offlineElsewhere");
       if (s.cause && s.lastSeenAt) return offlineCauseText(t, s.cause, clockAt(locale, s.lastSeenAt, now), "detail");
       return s.lastSeenAt ? t("devices.detail.lastSeen", { time: clockAt(locale, s.lastSeenAt, now) }) : null;
     case "unsupported":
@@ -220,6 +221,7 @@ export function statusSentence(
       return maintenanceLine(t, maintenanceOf(s) ?? LEGACY_MOVE, now);
     case "offline":
       if (s.withHost && options.host) return t("devices.line.offlineWithHost", { host: options.host });
+      if (s.elsewhere) return t("devices.line.offlineElsewhere");
       if (s.cause && s.lastSeenAt)
         return offlineCauseText(t, s.cause, clockAt(locale, s.lastSeenAt, now), "line", options.cli);
       return s.lastSeenAt
@@ -848,7 +850,7 @@ export const terminalInstall = (m: { kind?: string; app?: boolean } | null | und
 export const doctorShown = (
   s: DeviceStatus | null | undefined,
   m: { kind?: string; app?: boolean } | null | undefined,
-) => s?.kind === "offline" && !s.withHost && Boolean(s.cause) && terminalInstall(m);
+) => s?.kind === "offline" && !s.withHost && !s.elsewhere && Boolean(s.cause) && terminalInstall(m);
 
 /** How often the iPhone guide asks where a fix of the Mac's Xcode stands while it runs. */
 export const XCODE_FIX_POLL_MS = 1500;

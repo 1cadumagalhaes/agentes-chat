@@ -3622,6 +3622,7 @@
     "action": "连接",
     "locked": "谁可以为 {{name}} 连接 AI：管理员（使用 API 密钥），或 {{owner}}（使用自己的套餐）。",
     "lockedAdmins": "只有管理员可以连接 AI。",
+    "lockedRole": "谁可以为 {{name}} 连接 AI：管理员，或拥有 {{role}} 角色的人。",
     "lockedOwner": "只有智能体的所有者才能为它连接套餐。",
     "rightHand": {
       "computer_away": "{{name}} 现在无法回答：套餐所在的电脑不可用。",
@@ -11290,6 +11291,7 @@
       "disconnectAgent": "{{agent}} 将不再用它思考。{{computer}} 会退出登录并删除保存的内容。",
       "disconnectAgents_other": "{{agents}} 将不再用它思考。{{computer}} 会退出登录并删除保存的内容。",
       "disconnectNone": "{{computer}} 会退出登录并删除保存的相关内容。",
+      "disconnectMoves_other": "{{agents}} 将改用 {{next}}。{{computer}} 会退出登录并删除保存的内容。",
       "disconnected": "{{label}} 已断开。",
       "useFor": "也用于 {{name}}",
       "useFor_female": "也用于 {{name}}",
@@ -15116,6 +15118,7 @@
       "request_folder_access": "请求文件夹权限",
       "create_artifact": "在 Drive 中创建文件",
       "update_artifact": "更新 Drive 中的文件",
+      "move_files": "移动 Drive 中的文件",
       "read_artifact": "读取 Drive 中的文件",
       "list_artifacts": "列出 Drive 文件",
       "share_artifact": "分享文件",
@@ -16483,6 +16486,7 @@
       "proxySourceGone": "包含代理地址的消息已不在了。请重新发送。",
       "accountMethodUnsupported": "这台电脑暂时无法用这种方式连接 Claude。请更新电脑上的 agentes.chat 程序，或使用 API 密钥。",
       "windowsOneGemini": "在 Windows 上，一台电脑一次只能使用一个 Gemini 账号。要用这个账号登录，请先从这台电脑移除另一个 Gemini 账号。",
+      "signedInAsGone": "{{email}} 已不在那台电脑上登录。请重新登录。",
       "brainUnavailable": "{{computer}} 上还没有设置这个 AI。请在那里设置，或选择另一个。",
       "offline": "{{name}} 现在离线，等它恢复后再试。",
       "paused": "{{name}} 已暂停：恢复之前不会在上面开始新的工作。",
@@ -17116,7 +17120,8 @@
       "lastSeen": "上次在线 {{time}}",
       "offlineUnresponsive": "{{time}} 起无响应",
       "offlineStopped": "agentes.chat 于 {{time}} 停止",
-      "offlineDropped": "连接于 {{time}} 断开"
+      "offlineDropped": "连接于 {{time}} 断开",
+      "offlineElsewhere": "已连接到另一个工作区"
     },
     "line": {
       "ready": "智能体现在就可以使用它。",
@@ -17133,12 +17138,14 @@
       "offlineUnresponsive": "{{time}} 起无响应，可能没有网络或负载过高。请确认它已开机并连上网络。",
       "offlineStopped": "这台电脑上的 agentes.chat 应用于 {{time}} 停止运行。请重新打开应用。",
       "offlineStoppedCli": "这台电脑上的 agentes.chat 于 {{time}} 停止运行。请在这台电脑上重新启动它。",
-      "offlineDropped": "连接于 {{time}} 断开，会自动重连。"
+      "offlineDropped": "连接于 {{time}} 断开，会自动重连。",
+      "offlineElsewhere": "已连接到另一个工作区。智能体会等它回来。"
     },
     "technical": {
       "title": "技术细节",
       "doctor": "要查看原因，请在这台电脑上运行："
     },
+    "bringBack": "要把它接回来，请在这台电脑上运行以下命令并确认代码：",
     "reason": {
       "locked": "手机已锁定",
       "unauthorized": "还没有允许这台电脑进行 USB 调试",
@@ -17688,6 +17695,7 @@
     "lead": "请确认代码与电脑上显示的一致。",
     "code": "代码",
     "warning": "只有在你刚刚在自己电脑上打开此页面时才确认。",
+    "movesAway": "这台电脑已连接到另一个工作区。在这里连接会让它离开那里。",
     "asked": "请求于 {{when}}",
     "near": "位于 {{place}} 附近",
     "org": "工作区",
@@ -19749,6 +19757,10 @@
       "label": "读取笔记本",
       "description": "读取笔记本的当前内容。"
     },
+    "product_help": {
+      "label": "阅读帮助页面",
+      "description": "在帮助页面中查找 agentes.chat 的用法，用来回答关于应用的问题。"
+    },
     "notebook_write": {
       "label": "写入笔记本",
       "description": "让笔记本保持最新：正在做什么，接下来做什么。"
@@ -19788,6 +19800,10 @@
     "update_artifact": {
       "label": "更新文件",
       "description": "保存文件的新版本。"
+    },
+    "move_files": {
+      "label": "移动文件",
+      "description": "把 Drive 文件放进文件夹，不发到对话里。"
     },
     "read_spreadsheet": {
       "label": "读取电子表格",
@@ -20441,6 +20457,7 @@
       "pasteBlocked": "浏览器不允许读取你复制的内容。请在页面上使用 {{keys}}。",
       "inputLost": "操作没有传到页面，所以没有点击或输入任何内容。请重试。",
       "noField": "页面上没有选中输入框，所以没有输入内容。请选中输入框后重新输入。",
+      "nothingSelected": "页面上没有选中任何内容。请先选中文本，再复制。",
       "goLabel": "网站地址",
       "goPlaceholder": "输入地址，例如 example.com",
       "go": "打开",

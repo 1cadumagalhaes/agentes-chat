@@ -44,6 +44,7 @@ import {
   noAiCardOf,
   noAiCardShown,
   noAiLineKey,
+  noAiLockedLine,
   noAiReceiptLine,
   noAiStatusKey,
   onlyOwnerReplies,
@@ -134,6 +135,17 @@ const MAC: AiComputer = {
 
 const gate = (patch: Partial<Parameters<typeof planGate>[0]> = {}) =>
   planGate({ choice: "claude", edition: "selfhost", setup: null, brain: brain(), computer: MAC, ...patch });
+
+test("noAiLockedLine: who connects an agent's AI names its owner, or the role that owns it, or the admins", () => {
+  expect(noAiLockedLine(enT, { name: "Leo" }, "Ana Souza")).toBe(
+    "Who connects Leo's AI: an admin, with an API key, or Ana, with their own plan.",
+  );
+  expect(noAiLockedLine(enT, { name: "Leo", ownerRoleId: "r1" }, "Support Team")).toBe(
+    "Who connects Leo's AI: an admin or whoever holds Support Team.",
+  );
+  // A role not loaded yet, or no owner: the admins.
+  expect(noAiLockedLine(enT, { name: "Leo", ownerRoleId: "r1" }, undefined)).toBe("Only an admin can connect an AI.");
+});
 
 describe("planGate: what a plan's panel can do now", () => {
   test("the Cloud's computer on its way (preparing, a capacity wait, a problem) waits in place, before anything loads", () => {

@@ -11,6 +11,7 @@ import {
   browserSiteUrl,
   browserSteps,
   clickEvents,
+  copiesSelection,
   createBrowserLiveConnection,
   createBrowserWatches,
   createTouchInput,
@@ -35,6 +36,7 @@ import {
 } from "../src/browser";
 import { PASTE_MAX_BYTES, pasteBytes } from "../src/desktop";
 import { toolActivity } from "../src/lib/activity";
+import { type CopySlot, nextCopy } from "../src/lib/next-copy";
 import { shownAddress } from "../src/lib/sites";
 
 const AGENT = "11111111-1111-4111-8111-111111111111";
@@ -100,6 +102,47 @@ describe("agent browser input (ADR 0040)", () => {
       "mousePressed",
       "mouseReleased",
     ]);
+  });
+
+  test("a character made with AltGr or the Mac's Option is typed, not sent as a chord", () => {
+    const altGr = (key: string) => ({
+      key,
+      ctrlKey: true,
+      altKey: true,
+      getModifierState: (m: string) => m === "AltGraph",
+    });
+    // Windows reports AltGr as Ctrl+Alt: "@" on a Portuguese keyboard, and the others on AltGr.
+    for (const key of ["@", "€", "[", "]", "{", "}", "\\", "|", "~"]) {
+      expect(keyboardEvents(altGr(key), false)).toEqual([{ kind: "text", text: key }]);
+    }
+    // A real Ctrl+Alt shortcut, with no AltGraph, stays a chord.
+    expect(keyboardEvents({ key: "t", ctrlKey: true, altKey: true, getModifierState: () => false }, false)).toEqual(
+      keyEvents("t", 3),
+    );
+    // Option alone on the person's Mac makes characters ("@" on a German Mac); elsewhere Alt+F stays a shortcut.
+    expect(keyboardEvents({ key: "@", altKey: true }, false, true)).toEqual([{ kind: "text", text: "@" }]);
+    expect(keyboardEvents({ key: "f", altKey: true }, false, false)).toEqual(keyEvents("f", 1));
+    expect(keyboardEvents({ key: "c", altKey: true, metaKey: true }, false, true)).toEqual(keyEvents("c", 3));
+  });
+
+  test("the next copy is the text handed in; nothing selected rejects, and the slot is free again", async () => {
+    const slot: CopySlot = { current: null };
+    const first = nextCopy(slot);
+    slot.current?.("Order 1234");
+    expect(await first).toBe("Order 1234");
+    expect(slot.current).toBeNull();
+    const empty = nextCopy(slot);
+    slot.current?.("");
+    expect(await empty.catch(() => "rejected")).toBe("rejected");
+    expect(slot.current).toBeNull();
+  });
+
+  test("copy and cut keys are told apart from other chords", () => {
+    expect(keyEvents("c", 2).map(copiesSelection)).toEqual([true, false]);
+    expect(keyEvents("X", 4).map(copiesSelection)).toEqual([true, false]);
+    expect(keyEvents("c", 3).some(copiesSelection)).toBe(false);
+    expect(keyEvents("v", 2).some(copiesSelection)).toBe(false);
+    expect(copiesSelection({ kind: "text", text: "c" })).toBe(false);
   });
 
   test("a click on a letterboxed frame lands on the page; the bands around it don't", () => {
@@ -403,6 +446,24 @@ describe("agent browser live connection (ADR 0040)", () => {
 
   test("messages are checked", () => {
     expect(parseBrowserLiveMessage({ type: "browser.frame", agentId: AGENT, seq: 1 })).toBeNull();
+    expect(parseBrowserLiveMessage({ type: "browser.copied", agentId: AGENT, text: "Order 1234" })).toEqual({
+      type: "browser.copied",
+      agentId: AGENT,
+      text: "Order 1234",
+    });
+    expect(parseBrowserLiveMessage({ type: "browser.copied", agentId: AGENT })).toBeNull();
+    const copied: string[] = [];
+    const live = createBrowserLiveConnection({
+      send: () => {},
+      agentId: AGENT,
+      onFrame: () => {},
+      onStatus: () => {},
+      onCopied: (text) => copied.push(text),
+    });
+    live.start();
+    live.handleMessage({ type: "browser.copied", agentId: AGENT, text: "" });
+    expect(copied).toEqual([""]);
+    live.close();
     expect(parseBrowserLiveMessage({ type: "error", agentId: AGENT, code: "forbidden" })).toEqual({
       type: "error",
       agentId: AGENT,

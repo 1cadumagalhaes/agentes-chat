@@ -15,7 +15,7 @@ import {
   schema,
   sql,
 } from "@agenteschat/db";
-import { formatMoneyUsd } from "@agenteschat/i18n/format";
+import { formatMoneyUsd, isFeminineName } from "@agenteschat/i18n/format";
 import { appLocale, localeInfo } from "@agenteschat/i18n/locale";
 import { deepMerge } from "@agenteschat/i18n/tree";
 import { nanoUsdToUsd } from "@agenteschat/providers";
@@ -579,22 +579,6 @@ export const modeStamp = async (db: Executor, orgId: string): Promise<{ personal
  */
 const inMode = <G extends { personal: object }>(group: G, personal: boolean | undefined): G =>
   personal ? deepMerge(group, group.personal) : group;
-
-/** The app's starter names that are feminine without ending in "a". */
-const FEMININE_NAMES = new Set(["iris"]);
-
-/**
- * An agent's name read as feminine for the words that agree with it ("a Ada", "o Caio"), as the apps read it: names
- * ending in "a" are (`isFeminineName` in `@agenteschat/client`, which the engine doesn't import).
- */
-function feminineName(name: string) {
-  const plain = name
-    .trim()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
-  return plain.endsWith("a") || FEMININE_NAMES.has(plain);
-}
 
 /**
  * A role inside a sentence ("for billing"): lower case, unless it reads as an acronym ("SEO"). German keeps it as
@@ -1251,7 +1235,7 @@ function docOf(t: EmailTemplate, sender: string | null): EmailDoc {
       if (p?.agentName) {
         // The agent's name, its role and its first day are typed words: only in the body, made inert (ADR 0069).
         const agent = inertText(p.agentName);
-        const feminine = feminineName(p.agentName);
+        const feminine = isFeminineName(p.agentName);
         const today = p.today
           .map((item) => inertText(item, TODAY_SHOWN))
           .filter(Boolean)
