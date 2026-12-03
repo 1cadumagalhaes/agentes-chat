@@ -5,6 +5,7 @@ import {
   type NotebookPage,
   useAgentAccess,
   useAgentBrain,
+  useAgentBrowserSettings,
   useAgentDetail,
   useAgentForYou,
   useAiStatus,
@@ -37,6 +38,7 @@ import {
 } from "@agenteschat/client/lib/audience";
 import { brainLine } from "@agenteschat/client/lib/brain";
 import { effortLevel } from "@agenteschat/client/lib/brain-advanced";
+import { computerNameOf } from "@agenteschat/client/lib/computer";
 import { personalOfText } from "@agenteschat/client/lib/connected";
 import { modelUnpriced } from "@agenteschat/client/lib/endpoints";
 import { FIELD_LIMITS } from "@agenteschat/client/lib/field-limits";
@@ -295,6 +297,12 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
   const modelLabel = useModelLabel();
   const detail = useAgentDetail(orgId, id);
   const access = useAgentAccess(orgId, id, details);
+  // Its browser is on, but its computer has no Google Chrome: said on the browser's row.
+  const browserNow = useAgentBrowserSettings(orgId, id, details).data;
+  const noChromeOn =
+    browserNow?.chromeMissing && browserNow.machine
+      ? computerNameOf(t, org?.name ?? "", browserNow.machine.name, personal)
+      : null;
   const usage = useUsage(orgId);
   const forYou = useAgentForYou(orgId, id);
   const knows = useMemoryAboutMe(orgId, id);
@@ -706,6 +714,9 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
                   key={u.key}
                   icon={AREA_ICON[u.label.area] ?? "doc"}
                   label={t(`mobile.intentAgents.uses.area.${u.label.area}`, { defaultValue: u.label.area })}
+                  {...(u.label.area === "browser" && noChromeOn
+                    ? { sub: t("browser.chrome.notFound", { computer: noChromeOn }), subLines: 2 }
+                    : {})}
                   value={t(`mobile.intentAgents.uses.level.${u.level}`)}
                 />
               ) : (

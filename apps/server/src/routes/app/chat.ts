@@ -75,6 +75,28 @@ const Consultation = z.object({
     .openapi({ description: "Since when it waits (`waiting`), for the row's clock; null while it works." }),
   question: z.string(),
   answer: z.string().nullable().openapi({ description: "The answer once answered; why it couldn't once failed." }),
+  closeReason: z
+    .enum([
+      "delivered",
+      "no_reply",
+      "run_failed",
+      "stopped",
+      "chain_stopped",
+      "never_started",
+      "waited_computer",
+      "waited_plan",
+      "waited_ai",
+      "waited_work",
+    ])
+    .nullable()
+    .openapi({
+      description:
+        "How it closed: `delivered` (a heads-up: a note that needed no answer), `no_reply` (its run ended without replying), `run_failed` (see `failure`), `stopped` (a person stopped its run; see `failure`), `chain_stopped` (stopped with the work that asked), `never_started`, or `waited_*` (its run never got going: its computer, its plan or budget, its AI, its own long work). Null while open and on older rows.",
+    }),
+  failure: z
+    .object({ errorCode: z.string(), errorParams: z.record(z.string(), z.string()).optional() })
+    .nullable()
+    .openapi({ description: "`run_failed` or `stopped`: the run's error, as a failed run's `errorCode`." }),
   progress: z.object({ posts: z.number().int(), latest: z.string(), at: z.string() }).nullable().openapi({
     description:
       "Open: what the consulted agent posted in the agents' DM so far (how many messages, the start of the latest, when). Null when nothing yet.",

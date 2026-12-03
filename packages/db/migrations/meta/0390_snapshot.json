@@ -1,5 +1,5 @@
 {
-  "id": "920ef85f-d542-4b61-908f-981b2b5a3421",
+  "id": "9b7b762b-18ec-421f-bd85-3ad427314120",
   "prevId": "08236036-4a96-4e24-9a7a-99ec9e834793",
   "version": "7",
   "dialect": "postgresql",
@@ -2507,13 +2507,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
-        },
-        "product_analytics": {
-          "name": "product_analytics",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
         },
         "created_at": {
           "name": "created_at",
@@ -18424,6 +18417,12 @@
         },
         "answer": {
           "name": "answer",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "close_reason": {
+          "name": "close_reason",
           "type": "text",
           "primaryKey": false,
           "notNull": false

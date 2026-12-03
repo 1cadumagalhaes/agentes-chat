@@ -910,6 +910,10 @@ async function machineViews(db: Database, actorId: string, orgId: string, only?:
             chrome: m.executors.browser.chrome ?? null,
             reason: m.executors.browser.reason ?? null,
             code: m.executors.browser.code ?? null,
+            /** No Google Chrome there, nor the runner's Chrome for Testing: its agents' browsers fail (ADR 0133). */
+            chromeMissing: m.executors.browser.chromeMissing === true,
+            /** `chrome` is the runner's own Chrome for Testing, since the computer has no browser of its own. */
+            chromeForTesting: m.executors.browser.chromeForTesting === true,
           }
         : null,
       /** Whether agents can use their desktops there (protocol 21, ADR 0062); null when its runner doesn't say. */

@@ -45,6 +45,7 @@ import {
   wheelEvent,
 } from "@agenteschat/client";
 import { browserCardLine, hostAndPath, titleKind } from "@agenteschat/client/lib/browser-card";
+import { computerName } from "@agenteschat/client/lib/computer";
 import { LEGACY_MOVE, maintenanceNamed, maintenanceOf } from "@agenteschat/client/lib/computer-maintenance";
 import { formatTime, lowerFirst } from "@agenteschat/client/lib/format";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
@@ -54,6 +55,7 @@ import { can as canDo } from "@agenteschat/client/lib/permissions";
 import { quoteExcerpt } from "@agenteschat/client/lib/reply";
 import { useSeat } from "@agenteschat/client/lib/seat-context";
 import { isBlankPage, siteName } from "@agenteschat/client/lib/sites";
+import { isPersonal } from "@agenteschat/client/lib/workspace-mode";
 import {
   agentGradient,
   Button,
@@ -1369,6 +1371,7 @@ export function BrowserCard({
           focus={inControl && goFocus}
           onOpen={openSite}
           cloud={cloud}
+          computer={computerName(t, org.name, machine, isPersonal(org))}
           end={
             inControl &&
             !touch && (

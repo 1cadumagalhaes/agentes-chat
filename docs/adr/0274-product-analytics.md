@@ -11,7 +11,7 @@
   `sendProductEvents`, job `product_analytics.track`); sender `packages/adapters/src/product-analytics.ts`
   (`createProductAnalyticsSender`, `AnalyticsCall`); routes `apps/server/src/routes/app/account.ts` (`auth-config`'s
   `productAnalytics`, `me`'s `productAnalytics`, `PUT /me/product-analytics`, `POST /me/events`); column
-  `users.product_analytics` (migration 0390); tests `packages/client/test/analytics-lib.test.ts`,
+  `users.product_analytics` (migration 0391); tests `packages/client/test/analytics-lib.test.ts`,
   `packages/adapters/test/product-analytics.test.ts`, `packages/engine/test/product-events.test.ts`,
   `apps/server/test/product-analytics.test.ts`, `packages/config/src/index.test.ts`
 

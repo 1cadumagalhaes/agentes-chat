@@ -1623,6 +1623,10 @@ export class RunnerDaemon implements RequestObserver {
         egress: this.egress.current,
       }),
       locale: (agent) => this.agents.find((a) => a.id === agent.id)?.locale,
+      // System mode: the agents' workers serve the browser on the Chrome root installed, never a copy in root's home.
+      ...(config.mode === "system" ? { chromeForTesting: false as const } : {}),
+      // An older server drops it: its next hello carries the same.
+      infoChanged: (info) => this.send({ type: "browser.changed", browser: info }),
     });
     // Browsers a previous run of this runner left open (a crash, a kill) close now.
     void browser.closeAll();

@@ -7,7 +7,7 @@ import type { MergeDone } from "./command-policy";
  */
 
 /** Bumped on breaking changes; the server refuses runners older than `MIN_RUNNER_PROTOCOL`. */
-export const MACHINE_PROTOCOL_VERSION = 100;
+export const MACHINE_PROTOCOL_VERSION = 101;
 export const MIN_RUNNER_PROTOCOL = 1;
 /** From this protocol on, requests carry `agent` and each agent works in its own folder. */
 export const AGENT_FOLDERS_PROTOCOL = 2;
@@ -926,6 +926,13 @@ export const OWN_MCP_PROTOCOL = 99;
  * takes them too. Older runners keep `personalMcp`, every server or none.
  */
 export const LOCAL_MCP_PROTOCOL = 100;
+/**
+ * From this protocol on (ADR 0133, addendum 2026-12-03): a computer with no Google Chrome of its own runs its agents'
+ * browsers on a pinned Chrome for Testing the runner fetches into its home (`hello.browser.chromeForTesting`), and
+ * the runner says when what `hello.browser` said changed (`browser.changed`: Chrome installed or removed, that copy
+ * fetched or failing). An older server drops the frame: its next `hello` carries the same.
+ */
+export const BROWSER_CHANGED_PROTOCOL = 101;
 /** Most servers a computer reports, and most Vault keys one server takes. */
 export const LOCAL_MCP_LIMITS = { servers: 40, keys: 10, needs: 20 } as const;
 /** A server's name as `claude mcp add` takes it, and a variable's name. */
@@ -1889,7 +1896,25 @@ export function browserTabsOf(v: unknown): BrowserTabs | undefined {
 export const CHROME_DOWNLOAD_URL = "https://www.google.com/chrome/";
 
 /** What a runner's update or install says on a computer without Google Chrome (no root to install it). */
-export const CHROME_NEEDED = `The agents' browser needs Google Chrome, which this computer doesn't have: install it from ${CHROME_DOWNLOAD_URL}`;
+export const CHROME_NEEDED = `This computer has no Google Chrome, so the agents' browser runs on Chrome for Testing, which agentes.chat fetches and which doesn't update itself. For a browser that does, install Google Chrome from ${CHROME_DOWNLOAD_URL}`;
+
+/**
+ * The Chrome for Testing build a runner outside system mode fetches into its home when the computer has no browser of
+ * its own (ADR 0133, addendum 2026-12-03): one version, each system's zip checked against its SHA-256 before it is
+ * unpacked. It never updates itself: the pin moves with the runner.
+ */
+export const CHROME_FOR_TESTING_VERSION = "158.0.8127.107";
+/** Chrome for Testing's names for the systems it is built for (the zip is `chrome-<target>.zip`). */
+export type ChromeForTestingTarget = "linux-arm64" | "linux64" | "mac-arm64" | "mac-x64" | "win64";
+export const CHROME_FOR_TESTING_SHA256: Record<ChromeForTestingTarget, string> = {
+  "linux-arm64": "18368baabebfa6cef247752a0c2778f431ed03c3940f64befea8b8fe2cee6d10",
+  linux64: "6cd5523dce2a8fe69e1578f36602afcee2ddda3d89ca8030abe25d60929353f7",
+  "mac-arm64": "e4d6b2ed13ff288fc7500bb6e7398a20c173e74457f8514c0fb930811952f300",
+  "mac-x64": "49db2fdd120d18f9ca856ddffd1c99e4308ae839e52898c44e1652b0b65a686e",
+  win64: "d0a7815ae8a34213d3ebf1a212f012b19465d85d2d1518158e3fe27126214337",
+};
+export const chromeForTestingUrl = (target: ChromeForTestingTarget) =>
+  `https://storage.googleapis.com/chrome-for-testing-public/${CHROME_FOR_TESTING_VERSION}/${target}/chrome-${target}.zip`;
 
 /**
  * Linux on ARM, where Google makes no Chrome, runs the distribution's Chromium instead (ADR 0153): Debian's package
@@ -1991,6 +2016,8 @@ export interface RunnerBrowserInfo {
    * computer of the Cloud's). Absent from runners before ADR 0133, which fetched Chrome for Testing themselves.
    */
   chromeMissing?: true;
+  /** `chrome` is the runner's own Chrome for Testing, fetched since the computer has no browser of its own (protocol 101). */
+  chromeForTesting?: true;
 }
 
 /** `hello.desktop` (protocol 18): whether this machine can run the agents' desktops. */
@@ -4260,6 +4287,8 @@ export type RunnerFrame =
   | { type: "executors.changed"; executors: NonNullable<RunnerInfo["executors"]> }
   /** What `hello.toolchains` said changed (an Apple team found, Xcode updated), whole. An older server drops it. */
   | { type: "toolchains.changed"; toolchains: RunnerToolchains }
+  /** `BROWSER_CHANGED_PROTOCOL`: what `hello.browser` said changed, whole. An older server drops it. */
+  | { type: "browser.changed"; browser: RunnerBrowserInfo }
   /**
    * `OS_PERMISSIONS_PROTOCOL`: the permissions it waits on changed (one asked, one allowed), whole. `allowed`: the
    * ones that just ended because the person allowed them, so the agents that waited go on. An older runner omits it.
@@ -5012,6 +5041,8 @@ export function parseRunnerFrame(raw: string): RunnerFrame | null {
       return isObject(f.executors) ? { type: "executors.changed", executors: parseExecutors(f.executors) } : null;
     case "toolchains.changed":
       return isObject(f.toolchains) ? { type: "toolchains.changed", toolchains: parseToolchains(f.toolchains) } : null;
+    case "browser.changed":
+      return isObject(f.browser) ? { type: "browser.changed", browser: parseBrowserInfo(f.browser) } : null;
     case "permissions.changed":
       return Array.isArray(f.permissions)
         ? {
@@ -5645,6 +5676,7 @@ export function parseBrowserInfo(v: Record<string, unknown>): RunnerBrowserInfo 
     ...(reason !== undefined ? { reason } : {}),
     ...(code !== undefined ? { code } : {}),
     ...(v.chromeMissing === true ? { chromeMissing: true as const } : {}),
+    ...(v.chromeForTesting === true ? { chromeForTesting: true as const } : {}),
   };
 }
 
