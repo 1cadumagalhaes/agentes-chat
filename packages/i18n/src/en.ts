@@ -6493,6 +6493,8 @@ export const en = {
       lineBare: "Your account signed in on another device",
       /** The phone app, in place of a browser's name. */
       app: "agentes app",
+      /** A GitHub account linked to the person through the server's GitHub App, on a server that sends no email. */
+      github: "GitHub account @{{login}} was linked to your account. Not you? Unlink it in your account.",
     },
     what: {
       mention: "<b>{{name}}</b> mentioned you",
@@ -15003,6 +15005,55 @@ export const en = {
       forPerson: "{{agent}}, agent for {{person}} on agentes.chat",
       alone: "{{agent}}, an agent on agentes.chat",
     },
+    /** Creating this server's app: who owns it on GitHub, the person's own account or an organization of theirs. */
+    create: {
+      title: "Create the GitHub app",
+      owner: "Who owns it on GitHub",
+      mine: "My account",
+      org: "An organization",
+      orgLabel: "Organization",
+      orgHelp: "Its name on GitHub, as in github.com/acme. You must be one of its owners.",
+      /** The app's name on GitHub (34 characters at most), which GitHub lets the person change. */
+      name: "{{workspace}} agents",
+    },
+    /** GitHub has no way to set an app's logo but its own page: ours to download, and where to upload it. */
+    face: {
+      title: "Its face on GitHub",
+      text: "Until the app has a logo, GitHub shows {{owner}}'s picture on everything agents write there. Upload ours under Display information.",
+      download: "Download the logo",
+    },
+    /** The app is a person's but installed on an organization: GitHub moves it there, keeping its id, keys and installations. */
+    transfer: {
+      title: "Move it to {{org}}",
+      text: "It belongs to {{owner}}'s own account. On GitHub, open Advanced, then Transfer ownership. It keeps its installations and keys.",
+    },
+    /** The reader's own GitHub account: only a linked one's comments on GitHub wake agents. */
+    me: {
+      linkedAs: "Your GitHub account: linked as @{{login}}.",
+      linked: "Your GitHub account: linked.",
+      notLinked: "Your GitHub account isn't linked, so your comments on GitHub don't wake agents.",
+      link: "Link my GitHub account",
+      /** The app was made under a person's GitHub account: the owner who made it links it in one step. */
+      isYou: "Is {{owner}} you?",
+      isYouText: "Link your GitHub account so your comments on agents' pull requests wake them.",
+      thisIsMe: "This is me",
+    },
+    linked: "GitHub account linked. Your comments on GitHub now wake agents.",
+    linkOtherUser: "That account is already linked to another account here. Unlink it there first.",
+    /** The page the "linked" email's "This wasn't me" opens (`/email-undo?kind=github`). Signed out: the login comes with the answer. */
+    undo: {
+      title: "Unlink the GitHub account?",
+      lead: "A GitHub account was just linked to your account. If that wasn't you, unlink it here. Every session of your account is signed out too.",
+      button: "Unlink it",
+      done: "@{{login}} unlinked",
+      doneLead:
+        "Its comments on GitHub no longer wake agents as you. Every session of your account was signed out, in case someone else had one. Sign in again.",
+      ended: "Already unlinked",
+      endedLead:
+        "@{{login}} was unlinked before. Every session of your account was signed out, in case someone else had one. Sign in again.",
+      gone: "This link no longer works",
+      goneLead: "It was already used or ran out. Unlink GitHub from your account's sign-in methods instead.",
+    },
     /** The server's page that sends its owner to GitHub to create the app (it goes on by itself). */
     manifestPage: {
       title: "Creating the GitHub app",
@@ -15012,8 +15063,7 @@ export const en = {
     server: {
       title: "This server's GitHub app",
       lead: "With it, agents show up on GitHub as the app, not as someone's account.",
-      without:
-        "GitHub creates the app under your account with everything filled in, then comes back here. To keep it under an organization, transfer it on GitHub afterwards.",
+      without: "GitHub creates the app with everything filled in, then comes back here.",
       /** Before creating it: GitHub lists many permissions, and each agent call's token is narrowed (ADR 0156). */
       permissions:
         "The app asks for broad repository permissions, but each call gets a token for only what its tool needs.",
@@ -15035,6 +15085,23 @@ export const en = {
       created: "GitHub app created. Workspaces here can install it now.",
       removed: "GitHub app removed from this server.",
     },
+  },
+  /** Sua conta › the ways the account signs in besides its password: each linked, or one to link. */
+  signIns: {
+    title: "Ways to sign in",
+    linked: "Linked",
+    linkedAs: "Linked as @{{login}}",
+    notLinked: "Not linked",
+    link: "Link",
+    unlink: "Unlink",
+    linkName: "Link {{provider}}",
+    unlinkName: "Unlink {{provider}}",
+    unlinked: "{{provider}} unlinked.",
+    /** Back from the provider after linking it (`?signin_link=linked`). */
+    linkedToast: "Linked. You can sign in with it now.",
+    last: "This is your only way to sign in. Add a password or link another one first.",
+    /** The provider's account has another email address: only the same address links (`email_does_not_match`). */
+    emailMismatch: "That account uses another email address. Link one with this account's address.",
   },
   oauthReturn: {
     cancelled: "The connection was cancelled. Nothing changed.",

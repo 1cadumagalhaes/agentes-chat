@@ -1,7 +1,14 @@
-import { ApiError, keys, useApi, useMe, useSettings } from "@agenteschat/client";
-import { emailChangeRefusal, errorCode, errorText, REAUTH_SIGN_IN } from "@agenteschat/client/lib/errors";
+import { ApiError, keys, useApi, useMe, useSettings, useSignIns, useUnlinkSignIn } from "@agenteschat/client";
+import {
+  emailChangeRefusal,
+  errorCode,
+  errorText,
+  knownErrorText,
+  REAUTH_SIGN_IN,
+} from "@agenteschat/client/lib/errors";
 import { CODE_LENGTH, typedCode } from "@agenteschat/client/lib/join-requests";
 import { browserTimezone, zoneDisplayName } from "@agenteschat/client/lib/routines";
+import { SIGN_IN_NAMES, signInStatus } from "@agenteschat/client/lib/sign-ins";
 import { isEmail } from "@agenteschat/client/lib/text";
 import { filterZones, type ZoneOption, zoneOptions } from "@agenteschat/ui/timezones";
 import { type SheetDetent, TrueSheet } from "@lodev09/react-native-true-sheet";
@@ -32,13 +39,15 @@ import {
   useTheme,
   useToast,
 } from "@/ui";
+import { SocialMark } from "@/ui/auth/SocialMarks";
 import { router } from "@/ui/navigation";
 import { sheetColors } from "@/ui/palette";
 import { SHEET_TOP } from "@/ui/Sheet";
 import { ThemeColorsOverride } from "@/ui/theme";
 import { openOwnPage } from "../ai/parts";
+import { useLinkGitHubHere } from "../connectors/GitHubApp";
 import { SheetHeader } from "../new/parts";
-import { ResendCode, Uploading, useUnsavedGuard } from "../settings/parts";
+import { confirmAction, ResendCode, Uploading, useUnsavedGuard } from "../settings/parts";
 import { confirmDeleteWorkspace } from "../settings/WorkspaceScreen";
 import { useColors, useDirectory, useMeId } from "../shared/hooks";
 import { goBack, PushedHeader } from "../shared/parts";
@@ -227,6 +236,7 @@ export function AccountPage() {
           {shownProblem ?? error}
         </Text>
       ) : null}
+      <SignInRows />
       <View style={styles.gapBig} />
       <GroupedList>
         <GroupedRow
@@ -262,6 +272,57 @@ export function AccountPage() {
         </>
       ) : null}
     </Page>
+  );
+}
+
+/**
+ * Ways to sign in, as on the web's Sua conta: each linked provider with Unlink (never the last way in, `sign_in.last`),
+ * and GitHub to link through the server's GitHub App (so the person's comments on GitHub wake agents). Linking Google or
+ * Apple goes through their own sign-in in a browser session, which the phone doesn't have: on the web.
+ */
+function SignInRows() {
+  const { t } = useTranslation();
+  const c = useColors();
+  const toast = useToast();
+  const list = useSignIns();
+  const unlink = useUnlinkSignIn();
+  const link = useLinkGitHubHere("account");
+  const providers = (list.data?.providers ?? []).filter((p) => p.linked || p.link === "app");
+  if (providers.length === 0) return null;
+  return (
+    <>
+      <GroupedHeader>{t("signIns.title")}</GroupedHeader>
+      <GroupedList>
+        {providers.map((p) => {
+          const provider = SIGN_IN_NAMES[p.id];
+          const drop = () =>
+            unlink.mutate(p.id, {
+              onSuccess: () => toast({ title: t("signIns.unlinked", { provider }) }),
+              onError: (error) => toast({ title: knownErrorText(t, error) ?? t("mobile.app.failed"), icon: "x" }),
+            });
+          return (
+            <GroupedRow
+              key={p.id}
+              leading={<SocialMark provider={p.id} color={c.ink} />}
+              label={provider}
+              sub={signInStatus(t, p)}
+              value={t(p.linked ? "signIns.unlink" : "signIns.link")}
+              disabled={unlink.isPending || link.busy}
+              onPress={() =>
+                p.linked
+                  ? confirmAction({
+                      title: t("signIns.unlinkName", { provider }),
+                      action: t("signIns.unlink"),
+                      cancel: t("common.cancel"),
+                      onConfirm: drop,
+                    })
+                  : link.run()
+              }
+            />
+          );
+        })}
+      </GroupedList>
+    </>
   );
 }
 

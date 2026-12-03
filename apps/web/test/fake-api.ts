@@ -102,6 +102,7 @@ import type {
   SidebarItems,
   SidebarSection,
   SidebarView,
+  SignInMethod,
   SignInOptions,
   SpeechKey,
   StoragePlatform,
@@ -308,6 +309,9 @@ export interface FakeState {
    * installable. `uninstallRefused`: GitHub doesn't confirm a removal's uninstall.
    */
   githubApp?: GitHubAppInfo & { uninstallRefused?: boolean };
+  /** Sua conta › Formas de entrar (`GET /me/sign-ins`), and the server's refusal to unlink one. */
+  signIns?: SignInMethod[];
+  signInRefusal?: Error;
   githubAccess?: { orgs: string[] | null; manageUrl: string | null };
   /** The workspace's Composio calls this month (default: none counted, no cap). */
   composioUsage?: ComposioUsage;
@@ -1756,6 +1760,14 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
       addPassword: async (password) => {
         log("account.addPassword", { password });
         if (state.me) state.me.user.hasPassword = true;
+      },
+      signIns: async () => ({ providers: state.signIns ?? [] }),
+      unlinkSignIn: async (provider) => {
+        log("account.unlinkSignIn", provider);
+        if (state.signInRefusal) throw state.signInRefusal;
+        state.signIns = (state.signIns ?? []).map((p) =>
+          p.id === provider ? { ...p, linked: false, login: null } : p,
+        );
       },
       deletionCode: async () => {
         log("account.deletionCode");
@@ -4254,8 +4266,16 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
           state.githubApp.installations = state.githubApp.installations.filter((i) => i.id !== installId);
         return { uninstalled: !state.githubApp?.uninstallRefused };
       },
-      startManifest: async (returnTo, handover) => {
-        log("githubApp.startManifest", returnTo, handover);
+      startLink: async (returnTo, handover) => {
+        log("githubApp.startLink", returnTo, handover);
+        return "https://chat.example.com/api/app/github-app/link/start?state=l";
+      },
+      undoLink: async (token) => {
+        log("githubApp.undoLink", token);
+        return { unlinked: true, login: "ana-gh" };
+      },
+      startManifest: async (returnTo, handover, owner) => {
+        log("githubApp.startManifest", returnTo, handover, ...(owner ? [owner] : []));
         return "https://chat.example.com/api/app/github-app/manifest/start?state=s";
       },
       removeSettings: async () => {

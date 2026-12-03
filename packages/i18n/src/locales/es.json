@@ -6082,7 +6082,8 @@
     "newSignIn": {
       "line": "Nuevo inicio de sesión en tu cuenta: {{device}}",
       "lineBare": "Tu cuenta inició sesión en otro dispositivo",
-      "app": "app de agentes"
+      "app": "app de agentes",
+      "github": "La cuenta de GitHub @{{login}} se vinculó a tu cuenta. ¿No fuiste tú? Desvincúlala en tu cuenta."
     },
     "what": {
       "mention": "<b>{{name}}</b> te mencionó",
@@ -14634,6 +14635,46 @@
       "forPerson": "{{agent}}, agente de {{person}} en agentes.chat",
       "alone": "{{agent}}, un agente en agentes.chat"
     },
+    "create": {
+      "title": "Crear la app de GitHub",
+      "owner": "Quién es el dueño en GitHub",
+      "mine": "Mi cuenta",
+      "org": "Una organización",
+      "orgLabel": "Organización",
+      "orgHelp": "Su nombre en GitHub, como en github.com/acme. Tienes que ser uno de sus dueños.",
+      "name": "Agentes {{workspace}}"
+    },
+    "face": {
+      "title": "Su cara en GitHub",
+      "text": "Mientras la app no tenga logo, GitHub muestra la foto de {{owner}} en todo lo que los agentes escriben allí. Sube el nuestro en Display information.",
+      "download": "Descargar el logo"
+    },
+    "transfer": {
+      "title": "Moverla a {{org}}",
+      "text": "Pertenece a la cuenta personal de {{owner}}. En GitHub, abre Advanced y luego Transfer ownership. Conserva sus instalaciones y claves."
+    },
+    "me": {
+      "linkedAs": "Tu cuenta de GitHub: vinculada como @{{login}}.",
+      "linked": "Tu cuenta de GitHub: vinculada.",
+      "notLinked": "Tu cuenta de GitHub no está vinculada, así que tus comentarios en GitHub no despiertan a los agentes.",
+      "link": "Vincular mi cuenta de GitHub",
+      "isYou": "¿Eres {{owner}}?",
+      "isYouText": "Vincula tu cuenta de GitHub para que tus comentarios en los pull requests de los agentes los despierten.",
+      "thisIsMe": "Soy yo"
+    },
+    "linked": "Cuenta de GitHub vinculada. Tus comentarios en GitHub ahora despiertan a los agentes.",
+    "linkOtherUser": "Esa cuenta ya está vinculada a otra cuenta aquí. Desvincúlala allí primero.",
+    "undo": {
+      "title": "¿Desvincular la cuenta de GitHub?",
+      "lead": "Se acaba de vincular una cuenta de GitHub a tu cuenta. Si no fuiste tú, desvincúlala aquí. También se cierran todas las sesiones de tu cuenta.",
+      "button": "Desvincular",
+      "done": "@{{login}} desvinculada",
+      "doneLead": "Sus comentarios en GitHub ya no despiertan agentes en tu nombre. Se cerraron todas las sesiones de tu cuenta, por si otra persona tenía una. Vuelve a entrar.",
+      "ended": "Ya estaba desvinculada",
+      "endedLead": "@{{login}} ya se había desvinculado. Se cerraron todas las sesiones de tu cuenta, por si otra persona tenía una. Vuelve a entrar.",
+      "gone": "Este enlace ya no funciona",
+      "goneLead": "Ya se usó o caducó. Desvincula GitHub desde las formas de entrar de tu cuenta."
+    },
     "manifestPage": {
       "title": "Creando la app de GitHub",
       "continue": "Continuar en GitHub"
@@ -14641,7 +14682,7 @@
     "server": {
       "title": "App de GitHub de este servidor",
       "lead": "Con ella, los agentes aparecen en GitHub como la app, no como la cuenta de alguien.",
-      "without": "GitHub crea la app en tu cuenta con todo completado y vuelve aquí. Para que quede en una organización, transfiérela después en GitHub.",
+      "without": "GitHub crea la app con todo completado y vuelve aquí.",
       "permissions": "La app pide permisos amplios en los repositorios, pero cada llamada recibe un token solo con lo que su herramienta necesita.",
       "create": "Crear la app en GitHub",
       "state": {
@@ -14662,6 +14703,20 @@
       "created": "App de GitHub creada. Los espacios de trabajo de aquí ya pueden instalarla.",
       "removed": "App de GitHub quitada de este servidor."
     }
+  },
+  "signIns": {
+    "title": "Formas de entrar",
+    "linked": "Vinculada",
+    "linkedAs": "Vinculada como @{{login}}",
+    "notLinked": "No vinculada",
+    "link": "Vincular",
+    "unlink": "Desvincular",
+    "linkName": "Vincular {{provider}}",
+    "unlinkName": "Desvincular {{provider}}",
+    "unlinked": "{{provider}} desvinculado.",
+    "linkedToast": "Vinculada. Ahora puedes entrar con ella.",
+    "last": "Es tu única forma de entrar. Añade una contraseña o vincula otra antes.",
+    "emailMismatch": "Esa cuenta usa otro email. Vincula una con la dirección de esta cuenta."
   },
   "oauthReturn": {
     "cancelled": "Se canceló la conexión. No cambió nada.",

@@ -14397,6 +14397,9 @@
   "notifications.newSignIn.app": {
     "value": "agentes app"
   },
+  "notifications.newSignIn.github": {
+    "value": "GitHub account @{{login}} was linked to your account. Not you? Unlink it in your account."
+  },
   "notifications.what.mention": {
     "value": "<b>{{name}}</b> mentioned you"
   },
@@ -34685,6 +34688,96 @@
   "githubApp.signature.alone": {
     "value": "{{agent}}, an agent on agentes.chat"
   },
+  "githubApp.create.title": {
+    "value": "Create the GitHub app"
+  },
+  "githubApp.create.owner": {
+    "value": "Who owns it on GitHub"
+  },
+  "githubApp.create.mine": {
+    "value": "My account"
+  },
+  "githubApp.create.org": {
+    "value": "An organization"
+  },
+  "githubApp.create.orgLabel": {
+    "value": "Organization"
+  },
+  "githubApp.create.orgHelp": {
+    "value": "Its name on GitHub, as in github.com/acme. You must be one of its owners."
+  },
+  "githubApp.create.name": {
+    "value": "{{workspace}} agents"
+  },
+  "githubApp.face.title": {
+    "value": "Its face on GitHub"
+  },
+  "githubApp.face.text": {
+    "value": "Until the app has a logo, GitHub shows {{owner}}'s picture on everything agents write there. Upload ours under Display information."
+  },
+  "githubApp.face.download": {
+    "value": "Download the logo"
+  },
+  "githubApp.transfer.title": {
+    "value": "Move it to {{org}}"
+  },
+  "githubApp.transfer.text": {
+    "value": "It belongs to {{owner}}'s own account. On GitHub, open Advanced, then Transfer ownership. It keeps its installations and keys."
+  },
+  "githubApp.me.linkedAs": {
+    "value": "Your GitHub account: linked as @{{login}}."
+  },
+  "githubApp.me.linked": {
+    "value": "Your GitHub account: linked."
+  },
+  "githubApp.me.notLinked": {
+    "value": "Your GitHub account isn't linked, so your comments on GitHub don't wake agents."
+  },
+  "githubApp.me.link": {
+    "value": "Link my GitHub account"
+  },
+  "githubApp.me.isYou": {
+    "value": "Is {{owner}} you?"
+  },
+  "githubApp.me.isYouText": {
+    "value": "Link your GitHub account so your comments on agents' pull requests wake them."
+  },
+  "githubApp.me.thisIsMe": {
+    "value": "This is me"
+  },
+  "githubApp.linked": {
+    "value": "GitHub account linked. Your comments on GitHub now wake agents."
+  },
+  "githubApp.linkOtherUser": {
+    "value": "That account is already linked to another account here. Unlink it there first."
+  },
+  "githubApp.undo.title": {
+    "value": "Unlink the GitHub account?"
+  },
+  "githubApp.undo.lead": {
+    "value": "A GitHub account was just linked to your account. If that wasn't you, unlink it here. Every session of your account is signed out too."
+  },
+  "githubApp.undo.button": {
+    "value": "Unlink it"
+  },
+  "githubApp.undo.done": {
+    "value": "@{{login}} unlinked"
+  },
+  "githubApp.undo.doneLead": {
+    "value": "Its comments on GitHub no longer wake agents as you. Every session of your account was signed out, in case someone else had one. Sign in again."
+  },
+  "githubApp.undo.ended": {
+    "value": "Already unlinked"
+  },
+  "githubApp.undo.endedLead": {
+    "value": "@{{login}} was unlinked before. Every session of your account was signed out, in case someone else had one. Sign in again."
+  },
+  "githubApp.undo.gone": {
+    "value": "This link no longer works"
+  },
+  "githubApp.undo.goneLead": {
+    "value": "It was already used or ran out. Unlink GitHub from your account's sign-in methods instead."
+  },
   "githubApp.manifestPage.title": {
     "value": "Creating the GitHub app"
   },
@@ -34698,7 +34791,7 @@
     "value": "With it, agents show up on GitHub as the app, not as someone's account."
   },
   "githubApp.server.without": {
-    "value": "GitHub creates the app under your account with everything filled in, then comes back here. To keep it under an organization, transfer it on GitHub afterwards."
+    "value": "GitHub creates the app with everything filled in, then comes back here."
   },
   "githubApp.server.permissions": {
     "value": "The app asks for broad repository permissions, but each call gets a token for only what its tool needs."
@@ -34744,6 +34837,42 @@
   },
   "githubApp.server.removed": {
     "value": "GitHub app removed from this server."
+  },
+  "signIns.title": {
+    "value": "Ways to sign in"
+  },
+  "signIns.linked": {
+    "value": "Linked"
+  },
+  "signIns.linkedAs": {
+    "value": "Linked as @{{login}}"
+  },
+  "signIns.notLinked": {
+    "value": "Not linked"
+  },
+  "signIns.link": {
+    "value": "Link"
+  },
+  "signIns.unlink": {
+    "value": "Unlink"
+  },
+  "signIns.linkName": {
+    "value": "Link {{provider}}"
+  },
+  "signIns.unlinkName": {
+    "value": "Unlink {{provider}}"
+  },
+  "signIns.unlinked": {
+    "value": "{{provider}} unlinked."
+  },
+  "signIns.linkedToast": {
+    "value": "Linked. You can sign in with it now."
+  },
+  "signIns.last": {
+    "value": "This is your only way to sign in. Add a password or link another one first."
+  },
+  "signIns.emailMismatch": {
+    "value": "That account uses another email address. Link one with this account's address."
   },
   "oauthReturn.cancelled": {
     "value": "The connection was cancelled. Nothing changed."

@@ -223,6 +223,11 @@ export type EmailTemplate =
    */
   | { kind: "email_changed"; locale: EmailLocale; email: string; newEmail: string; url: string }
   /**
+   * A GitHub account, `login`, was linked to the account at `at` (ISO), shown in the reader's `timeZone`: `url` is "This
+   * wasn't me", a page whose button unlinks it for 7 days (`GITHUB_UNDO_MS`).
+   */
+  | { kind: "github_linked"; locale: EmailLocale; login: string; at: string; timeZone: string; url: string }
+  /**
    * An outside chat surface was linked to the account (ADR 0187): `display` is how the surface shows the sender, `url`
    * the undo page that unlinks it, for 7 days.
    */
@@ -1001,6 +1006,23 @@ function docOf(t: EmailTemplate, sender: string | null): EmailDoc {
         c.headline,
         [
           { p: c.body(inertText(t.email), inertText(t.newEmail)) },
+          { note: c.notYou },
+          { button: c.button, url: t.url },
+          { small: c.small },
+          fallback(t.url),
+        ],
+        c.why,
+      );
+    }
+    case "github_linked": {
+      const c = w.githubLinked;
+      const { day, time } = dayAndTime(new Date(t.at), t.timeZone, lang);
+      return doc(
+        c.subject,
+        c.preheader,
+        c.headline,
+        [
+          { p: c.body(inertText(t.login), day, time) },
           { note: c.notYou },
           { button: c.button, url: t.url },
           { small: c.small },

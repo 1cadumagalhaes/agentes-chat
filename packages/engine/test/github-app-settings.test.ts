@@ -9,8 +9,10 @@ import {
   createLocalKeyWrapper,
   type GitHubAppConfig,
   githubAppManifest,
+  issueGitHubLinkState,
   issueManifestState,
   missingGitHubAppEvents,
+  readGitHubLinkState,
   readManifestState,
   startGitHubAppInstall,
 } from "../src";
@@ -242,6 +244,18 @@ describe("GitHub's manifest flow", () => {
     expect(readManifestState(SECRET, `${forged}.${mac}`, now)).toBeNull();
     expect(readManifestState(SECRET, `${body}.`, now)).toBeNull();
     expect(readManifestState(SECRET, "garbage", now)).toBeNull();
+  });
+
+  test("its state carries the organization that owns the app and its name; a link's state is never a manifest's", () => {
+    const now = Date.now();
+    const claims = { userId: "u1", returnTo: "/settings/connectors", org: "acme-labs", name: "Acme agents" };
+    expect(readManifestState(SECRET, issueManifestState(SECRET, claims, now), now)).toEqual(claims);
+    expect(githubAppManifest("https://chat.example.com", "Acme agents").name).toBe("Acme agents");
+    const link = issueGitHubLinkState(SECRET, { userId: "u1", returnTo: "/" }, now);
+    expect(readGitHubLinkState(SECRET, link, now)).toEqual({ userId: "u1", returnTo: "/" });
+    expect(readGitHubLinkState(SECRET, link, now + 601_000)).toBeNull();
+    expect(readManifestState(SECRET, link, now)).toBeNull();
+    expect(readGitHubLinkState(SECRET, issueManifestState(SECRET, claims, now), now)).toBeNull();
   });
 
   test("GitHub's conversion gives the app; a refused code is a clear failure", async () => {

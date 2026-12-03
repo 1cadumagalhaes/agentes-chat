@@ -195,6 +195,27 @@ describe("Conectores › GitHub with the agentes.chat app", () => {
   });
 });
 
+describe("Conectores › your own GitHub account", () => {
+  test("not linked: your comments don't wake agents, and Link goes to GitHub; linked: as whom", async () => {
+    const left: string[] = [];
+    setNavigateAway((url) => left.push(url));
+    const { state } = await go(
+      seedState({ githubApp: { installable: true, installations: [ACME], me: { linked: false, login: null } } }),
+    );
+    expect(panel().textContent).toContain("seus comentários no GitHub não acordam os agentes");
+    await click(within(panel()).getByRole("button", { name: "Vincular minha conta do GitHub" }));
+    await settle(4);
+    expect(state.calls.find((c) => c.method === "githubApp.startLink")?.args).toEqual([CONNECTORS, false]);
+    expect(left).toEqual(["https://chat.example.com/api/app/github-app/link/start?state=l"]);
+    cleanup();
+    await go(
+      seedState({ githubApp: { installable: true, installations: [ACME], me: { linked: true, login: "ana-gh" } } }),
+    );
+    expect(panel().textContent).toContain("Sua conta do GitHub: vinculada como @ana-gh.");
+    expect(within(panel()).queryByRole("button", { name: "Vincular minha conta do GitHub" })).toBeNull();
+  });
+});
+
 describe("Conectar GitHub: the agentes.chat app first", () => {
   /** Browse connectors, then GitHub's own Connect in the store. */
   const connect = async (state: FakeState) => {
@@ -245,6 +266,75 @@ describe("Conectar GitHub: the agentes.chat app first", () => {
 
 describe("Conectores › App do GitHub deste servidor (its owner, off agentes.chat)", () => {
   const NAME = "App do GitHub deste servidor";
+  /** Criar o app no GitHub, then who owns it (`org`: an organization's login), then Continuar no GitHub. */
+  const create = async (org?: string) => {
+    await click(within(connectionLine(NAME)).getByRole("button", { name: "Criar o app no GitHub" }));
+    const dialog = screen().getByRole("dialog", { name: "Criar o app do GitHub" });
+    if (org !== undefined) {
+      await click(within(dialog).getByRole("radio", { name: "Uma organização" }));
+      await act(async () =>
+        fireEvent.change(within(dialog).getByRole("textbox", { name: "Organização" }), { target: { value: org } }),
+      );
+    }
+    await click(within(dialog).getByRole("button", { name: "Continuar no GitHub" }));
+    await settle(4);
+    return dialog;
+  };
+
+  test("an organization of the owner's owns the app when they say so; a login GitHub can't have is said, not sent", async () => {
+    setNavigateAway(() => {});
+    const { state } = await go(seedState({ githubApp: { installable: false, installations: [], setup: NO_APP } }));
+    const dialog = await create("not an org!");
+    expect(dialog.textContent).toContain("Você precisa ser um dos donos.");
+    expect(state.calls.some((c) => c.method === "githubApp.startManifest")).toBe(false);
+    await act(async () =>
+      fireEvent.change(within(dialog).getByRole("textbox", { name: "Organização" }), {
+        target: { value: "acme-labs" },
+      }),
+    );
+    await click(within(dialog).getByRole("button", { name: "Continuar no GitHub" }));
+    await settle(4);
+    expect(state.calls.find((c) => c.method === "githubApp.startManifest")?.args).toEqual([
+      `${CONNECTORS}?service=on:github-app`,
+      false,
+      { org: "acme-labs", name: "Agentes Acme" },
+    ]);
+  });
+
+  test("made under a person's account and installed on an organization: its logo, moving it there, and This is me", async () => {
+    const left: string[] = [];
+    setNavigateAway((url) => left.push(url));
+    const setup: GitHubAppSetup = {
+      source: "settings",
+      slug: "acme-agents",
+      htmlUrl: "https://github.com/apps/acme-agents",
+      state: "ok",
+      canCreate: false,
+      owner: { login: "ana-gh", type: "User" },
+      settingsUrl: "https://github.com/settings/apps/acme-agents",
+    };
+    const { state } = await go(
+      seedState({
+        githubApp: { installable: true, installations: [ACME], setup, me: { linked: false, login: null } },
+      }),
+    );
+    const page = await openConnection(NAME);
+    expect(page.textContent).toContain("Enquanto o app não tem logo, o GitHub mostra a foto de ana-gh");
+    expect(within(page).getByRole("link", { name: "Baixar o logo" }).getAttribute("href")).toBe("/icon-512.png");
+    expect(page.textContent).toContain("Mover para acme");
+    const pages = within(page)
+      .getAllByRole("link", { name: "Abrir no GitHub" })
+      .map((a) => a.getAttribute("href"));
+    expect(pages).toContain("https://github.com/settings/apps/acme-agents/advanced");
+    expect(page.textContent).toContain("ana-gh é você?");
+    await click(within(page).getByRole("button", { name: "Sou eu" }));
+    await settle(4);
+    expect(state.calls.find((c) => c.method === "githubApp.startLink")?.args).toEqual([
+      `${CONNECTORS}?service=on:github-app`,
+      false,
+    ]);
+    expect(left).toEqual(["https://chat.example.com/api/app/github-app/link/start?state=l"]);
+  });
 
   test("none yet: a line that needs the owner, and Create the app on GitHub opens this server's page that sends GitHub the manifest", async () => {
     const left: string[] = [];
@@ -262,16 +352,18 @@ describe("Conectores › App do GitHub deste servidor (its owner, off agentes.ch
     expect(screen().queryByRole("region", { name: "Repositórios do GitHub" })).toBeNull();
     // Its page says how GitHub makes it.
     const page = await openConnection(NAME);
-    expect(page.textContent).toContain(
-      "O GitHub cria o app na sua conta com tudo preenchido e volta para cá. Para ele ficar numa organização, transfira depois no GitHub.",
-    );
+    expect(page.textContent).toContain("O GitHub cria o app com tudo preenchido e volta para cá.");
     expect(page.textContent).toContain(
       "O app pede permissões amplas nos repositórios, mas cada chamada recebe um token só com o que a ferramenta precisa.",
     );
     await backToList();
-    await click(within(connectionLine(NAME)).getByRole("button", { name: "Criar o app no GitHub" }));
-    await settle(4);
-    expect(state.calls.find((c) => c.method === "githubApp.startManifest")?.args).toEqual([CONNECTORS, false]);
+    await create();
+    // Back on the app's own page, which asks for its logo next; named after the workspace, under the owner's account.
+    expect(state.calls.find((c) => c.method === "githubApp.startManifest")?.args).toEqual([
+      `${CONNECTORS}?service=on:github-app`,
+      false,
+      { name: "Agentes Acme" },
+    ]);
     expect(left).toEqual(["https://chat.example.com/api/app/github-app/manifest/start?state=s"]);
   });
 
@@ -281,9 +373,11 @@ describe("Conectores › App do GitHub deste servidor (its owner, off agentes.ch
     try {
       setNavigateAway(() => {});
       const { state } = await go(seedState({ githubApp: { installable: false, installations: [], setup: NO_APP } }));
-      await click(within(connectionLine(NAME)).getByRole("button", { name: "Criar o app no GitHub" }));
-      await settle(4);
-      expect(state.calls.find((c) => c.method === "githubApp.startManifest")?.args).toEqual([CONNECTORS, true]);
+      await create();
+      expect(state.calls.find((c) => c.method === "githubApp.startManifest")?.args?.slice(0, 2)).toEqual([
+        `${CONNECTORS}?service=on:github-app`,
+        true,
+      ]);
     } finally {
       delete w.__agentesDesktop;
     }
@@ -295,10 +389,9 @@ describe("Conectores › App do GitHub deste servidor (its owner, off agentes.ch
     try {
       setNavigateAway(() => {});
       const made = await go(seedState({ githubApp: { installable: false, installations: [], setup: NO_APP } }));
-      await click(within(connectionLine(NAME)).getByRole("button", { name: "Criar o app no GitHub" }));
-      await settle(4);
-      expect(made.state.calls.find((c) => c.method === "githubApp.startManifest")?.args).toEqual([
-        `desktop:${CONNECTORS}`,
+      await create();
+      expect(made.state.calls.find((c) => c.method === "githubApp.startManifest")?.args?.slice(0, 2)).toEqual([
+        `desktop:${CONNECTORS}?service=on:github-app`,
         true,
       ]);
       cleanup();

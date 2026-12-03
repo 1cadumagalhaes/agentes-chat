@@ -633,6 +633,8 @@ const PLAIN_LINE = new Set([
   "schedule.unknown_freq",
   "schedule.unknown_timezone",
   "setup.invalid",
+  // Sua conta offers Unlink only on a provider that is linked.
+  "sign_in.not_linked",
   "skill.auto_update_owner_gone",
   "skill.duplicate_path",
   "skill.no_dismissed_update",
