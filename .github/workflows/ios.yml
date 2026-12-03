@@ -468,7 +468,10 @@ jobs:
                         if [ -n "$axe_ok" ]; then
                           echo "step noted at ${now%% *} ms; press at $(date +%s) s" > "$at-press.txt"
                           axe describe-ui --udid "$udid" > "$at-ui.json" 2> "$at-ui.err" || true
-                          axe tap --semantic-press --id bar-x --input-mode selected --udid "$udid" >> "$at-press.txt" 2>&1 || true
+                          axe tap --semantic-press --id bar-x --input-mode selected --verbose --udid "$udid" >> "$at-press.txt" 2>&1 || true
+                          echo "--- agent mode, $(date +%s) s" >> "$at-press.txt"
+                          axe describe-ui --agent --udid "$udid" >> "$at-press.txt" 2>&1 || true
+                          axe tap --agent --semantic-press --id bar-x --verbose --udid "$udid" >> "$at-press.txt" 2>&1 || true
                           sleep 2.5
                           echo "picture after at $(date +%s) s" >> "$at-press.txt"
                           xcrun simctl io "$udid" screenshot "$at-pressed.png" > /dev/null 2>&1 || true
