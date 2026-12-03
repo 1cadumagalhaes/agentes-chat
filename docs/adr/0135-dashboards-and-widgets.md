@@ -241,7 +241,7 @@ people than asked.
 21. **The card (2026-12).** Every card has the same parts in the same places, on the web and the phone: the small
     title with when its data was read in its corner (the card's buttons take that corner under the pointer, the time
     gone first); how a number moved on its own line; a chart's unit as a quiet word; a number's trend edge to edge;
-    and the agent's foot, one line 56 high in the card's well (a shade darker), last on every card: its face, its name and its note. The time, the numbers
+    and the agent's foot, one line 56 high in the light tone of its chart, last on every card: its face, its name and its note. The time, the numbers
     and the bars' ends close on one edge. Building or updating, a light in the agent's tone runs round the card's
     edge and the foot says what the agent is doing (`step`, else building/updating), its face in the working orbit; a
     first build shows the agent's dither wave, an update keeps the last data readable and only its trend breathes.

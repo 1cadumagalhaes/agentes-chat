@@ -88,12 +88,12 @@ const CARD_CUT = 6;
 const FOOT_HEIGHT = 48;
 const FOOT_HEIGHT_COMPACT = 40;
 /**
- * The foot a shade darker than its card, whatever the card's tone (the web's `--card-well`): a veil over it, and a
- * touch of the agent's stroke over that (`FOOT_TINT`), as the web mixes it in.
+ * The foot in the light tone of its chart (the dither's `fill`), as the web's `--wg-foot`: 20% of it over the card; in
+ * dark, 12% over a veil a shade under the card.
  */
-const FOOT_WELL = "rgba(23, 23, 22, 0.035)";
+const FOOT_TINT = 0.2;
+const FOOT_TINT_DARK = 0.12;
 const FOOT_WELL_DARK = "rgba(0, 0, 0, 0.28)";
-const FOOT_TINT = 0.07;
 
 /** The card's padding: the edge-to-edge chart cancels it. */
 const PAD_X = 18;
@@ -1246,7 +1246,7 @@ function NeedsAiFootWords({ agentId }: { agentId: string }) {
 }
 
 /**
- * The agent's foot, one height on every card (shorter on the strip), a shade darker, a hairline over it: its face, its name and what it
+ * The agent's foot, one height on every card (shorter on the strip), in its chart's light tone, a hairline over it: its face, its name and what it
  * says about the widget on one line ("…" past it; whole on the widget's own screen, `whole`). While it builds or
  * updates, the face wears its rings and the line says the call it is in; what a refresh waits for, or why it failed and
  * Resolve, in their place. On the strip the face and the line alone, the name left to the face.
@@ -1276,7 +1276,7 @@ function AgentFoot({
     {
       paddingHorizontal: padX,
       borderTopColor: c.line2,
-      backgroundColor: scheme === "dark" ? FOOT_WELL_DARK : FOOT_WELL,
+      backgroundColor: scheme === "dark" ? FOOT_WELL_DARK : undefined,
     },
     whole ? { minHeight: FOOT_HEIGHT } : { height: compact ? FOOT_HEIGHT_COMPACT : FOOT_HEIGHT },
   ];
@@ -1286,7 +1286,12 @@ function AgentFoot({
       pointerEvents="none"
       style={[
         StyleSheet.absoluteFill,
-        { backgroundColor: withAlpha(widgetTones(look.color, scheme === "dark").stroke, FOOT_TINT) },
+        {
+          backgroundColor: withAlpha(
+            widgetTones(look.color, scheme === "dark").fill,
+            scheme === "dark" ? FOOT_TINT_DARK : FOOT_TINT,
+          ),
+        },
       ]}
     />
   );

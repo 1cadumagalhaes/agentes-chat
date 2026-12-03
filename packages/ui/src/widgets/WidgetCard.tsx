@@ -85,7 +85,7 @@ const FLASH_MS = 1200;
 
 /**
  * A widget on a board (ADR 0135): a neutral card with the cut corner, its title with when its data was read, the
- * block it shows, a number's trend edge to edge, and its agent's foot: one line 56 high, a shade darker, with its face, its name and
+ * block it shows, a number's trend edge to edge, and its agent's foot: one line 56 high in its chart's light tone, with its face, its name and
  * what it says about the data (the whole sentence on hover). Building or updating, a light in the agent's tone runs
  * round the card's edge and the foot says what the agent is doing, its face in the working orbit; the last data stays
  * readable. New data flashes once in the agent's tone and a number counts up to it. Under the pointer the card stays
