@@ -156,7 +156,8 @@ export function AgentHero({
         {/* The face over the cover's bottom edge, cut out by a ring of the page; who it is beside it. */}
         <div className="agp-idrow">
           <span className="agp-face" ref={face}>
-            <AgentAvatar agentId={agent.id} appearance={draft.look} size="xl" name={name} />
+            {/* At work, in its aura (ADR 0084 §26), as its cover's sky moves. */}
+            <AgentAvatar agentId={agent.id} appearance={draft.look} size="xl" name={name} running={busy} />
           </span>
           <div className="agp-ident">
             <h1 className="agp-name">{name}</h1>

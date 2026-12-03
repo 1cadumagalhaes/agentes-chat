@@ -26,7 +26,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
-import { ActorAvatar, AgentAvatar, AgentSpinner } from "@/components/AgentAvatar";
+import { ActorAvatar, AgentAvatar } from "@/components/AgentAvatar";
 import { NavToggle } from "@/components/NavDrawer";
 import { useOrg } from "@/components/org-context";
 import { useThreadWhere } from "@/components/threads/ThreadView";
@@ -51,7 +51,7 @@ import { MissionSettingsDialog } from "./MissionSettings";
  * "Missão · DM com Theo" / "Missão · #canal", then who takes part, Arquivos
  * and ⋯ (actions only: Pausar / Retomar, Parar agora, Compartilhar, Fechar
  * missão; then "Configurações da missão…" with the autonomy on the right). Row 2: the plan strip ("4 de 12 itens"), what runs (the
- * pixel orbit; nothing when nothing runs), what waits for you, how long, and
+ * words, the face wearing its aura; nothing when nothing runs), what waits for you, how long, and
  * "N sessões ›" (the sessions dialog). Reading back through the conversation
  * folds it into one compact row (title, state, strip). It is the column's
  * header, above the messages: it never covers them.
@@ -133,7 +133,14 @@ export function MissionThreadHeader({ thread, mission: m }: { thread: ThreadInfo
             title={t("threads.view.backTo", { where })}
             onClick={back}
           />
-          <AgentAvatar agentId={m.agentId} name={agentName} size="sm" running={running > 0 && !offline} />
+          {/* At work (its tasks, or its workspace getting ready), in its aura: the strip's words need no sign of their
+              own (ADR 0084 §26). */}
+          <AgentAvatar
+            agentId={m.agentId}
+            name={agentName}
+            size="sm"
+            running={(running > 0 || preparing) && !offline}
+          />
         </div>
         {/* The title and the header's buttons: the buttons go under a title that can't keep its line beside them. */}
         <div className="mh__main ac-actline">
@@ -251,12 +258,7 @@ export function MissionThreadHeader({ thread, mission: m }: { thread: ThreadInfo
             {t("missions.pinned.interrupted", { count: interrupted })}
           </span>
         )}
-        {!offline && preparing && (
-          <span className="mi-pill">
-            <AgentSpinner agentId={m.agentId} />
-            {t("missions.setup.preparing")}
-          </span>
-        )}
+        {!offline && preparing && <span className="mi-pill">{t("missions.setup.preparing")}</span>}
         {setupFailed && (
           <span className={m.canAct ? "mi-pill mi-pill--need" : "mi-pill"} title={m.worktreeError ?? undefined}>
             <Icon name="alert" size={14} />
@@ -264,10 +266,7 @@ export function MissionThreadHeader({ thread, mission: m }: { thread: ThreadInfo
           </span>
         )}
         {!offline && !preparing && running > 0 && (
-          <span className="mi-pill">
-            <AgentSpinner agentId={m.agentId} />
-            {t("missions.pinned.running", { count: running })}
-          </span>
+          <span className="mi-pill">{t("missions.pinned.running", { count: running })}</span>
         )}
         {waiting > 0 && (
           <span className={m.canAct ? "mi-pill mi-pill--need" : "mi-pill"}>

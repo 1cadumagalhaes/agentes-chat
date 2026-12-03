@@ -3,6 +3,10 @@
  * bar's buttons (desktop.css). Its popover: 360 wide (the window less its room on a phone), as tall as the window lets
  * it (`.ac-popover`, its list scrolls past that), the menu's concentric corner (its rows' 10 plus its 8 of room).
  */
+/* The faces of the agents at work in its button (ADR 0084 §26), cut out of the sidebar's paper it sits on. */
+.sidebar .agora-btn__faces {
+  --stack-ring: var(--side);
+}
 .agora.ac-popover {
   --menu-pad: var(--space-2);
   width: min(360px, calc(100vw - 24px));

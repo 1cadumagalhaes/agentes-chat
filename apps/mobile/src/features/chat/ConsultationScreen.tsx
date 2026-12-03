@@ -18,7 +18,6 @@ import {
   Button,
   EmptyState,
   LineIcon,
-  PixelOrbit,
   SCREEN_X,
   Segmented,
   SHEET_BAR,
@@ -32,9 +31,9 @@ import { SHEET_TOP } from "@/ui/Sheet";
 import { ToastAnchorInView } from "@/ui/Toast";
 import { Lightbox } from "../lightbox/Lightbox";
 import { chatHref } from "../links/logic";
+import { AgentFace } from "../shared/Face";
 import { LoadFailed } from "../shared/FirstUse";
 import { useColors, useDirectory, useMeId, useOrgId } from "../shared/hooks";
-import { agentLook } from "../shared/logic";
 import { FocusLive, goBack } from "../shared/parts";
 import { SheetHostProvider } from "../shared/SheetHost";
 import { ChatSkeleton } from "./ChatSkeleton";
@@ -224,8 +223,9 @@ function Consultation({
         {q && state && (state !== "answered" || !q.answer) ? (
           <View style={[styles.line, styles.pad]} accessibilityLiveRegion="polite">
             {state === "working" ? (
-              <LineIcon variant="caption" size={12} mark>
-                <PixelOrbit color={agentLook(consulted).color} size={12} />
+              // The consulted agent at work: its face in its aura, not a spinner in its colour (ADR 0084 §26).
+              <LineIcon variant="caption" size={16} mark>
+                <AgentFace agentId={q.consultedAgentId} size={16} mode="run" live={false} />
               </LineIcon>
             ) : (
               <LineIcon

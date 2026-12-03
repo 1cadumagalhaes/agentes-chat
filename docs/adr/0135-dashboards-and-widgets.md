@@ -243,7 +243,7 @@ people than asked.
     gone first); how a number moved on its own line; a chart's unit as a quiet word; a number's trend edge to edge;
     and the agent's foot, one line 56 high in the light tone of its chart, last on every card: its face, its name and its note. The time, the numbers
     and the bars' ends close on one edge. Building or updating, a light in the agent's tone runs round the card's
-    edge and the foot says what the agent is doing (`step`, else building/updating), its face in the working orbit; a
+    edge and the foot says what the agent is doing (`step`, else building/updating), its face in its aura (ADR 0084 §25); a
     first build shows the agent's dither wave, an update keeps the last data readable and only its trend breathes.
     Under the pointer the card stays put and its agent, on its own with no tile, peeks over the top edge. A board is a mosaic: each card as
     tall as what it holds up to a cap (then "See more"), heights in steps of 24 so cards that nearly match side by

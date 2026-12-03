@@ -157,7 +157,7 @@ function AgentsTable({ agents, groups }: { agents: TeamAgent[]; groups: AgentGro
         )}
         <td>
           <Link to="/org/$orgId/agents/$agentId" params={{ orgId: org.id, agentId: a.id }} className="team-who">
-            <AgentAvatar agentId={a.id} name={a.name} size="sm" />
+            <AgentAvatar agentId={a.id} name={a.name} size="sm" running={a.busy} />
             <span className="team-who__text">
               <b>{a.name}</b>
               <span className="muted">

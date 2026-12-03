@@ -148,12 +148,12 @@ describe("Canal", () => {
     await settle();
     expect(document.querySelector(".ac-msg--streaming")).toBeNull();
     expect(document.body.textContent).not.toContain("Os 401 no Sentry caíram de 312 para");
-    // The conversation's last row says it: its face with its rings, its name and what it does.
+    // The conversation's last row says it: its face in its aura, its name and what it does.
     const tail = document.querySelector(".working-tail") as HTMLElement;
     expect(tail.textContent).toContain("Atlas");
     expect(tail.textContent).toContain("escrevendo…");
-    expect(tail.querySelector(".ac-orbit .ac-avatar--running")).not.toBeNull();
-    // Its DM in the sidebar shows the ring too.
+    expect(tail.querySelector(".ac-avatar--running > .ac-aura")).not.toBeNull();
+    // Its DM in the sidebar shows its aura too.
     const nav = screen().getByRole("navigation", { name: "Navegação do workspace" });
     expect(nav.querySelector(".ac-avatar--running")).not.toBeNull();
 

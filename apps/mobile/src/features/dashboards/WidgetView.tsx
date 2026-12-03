@@ -32,17 +32,7 @@ import { type LayoutChangeEvent, PixelRatio, Pressable, StyleSheet, View } from 
 import Animated, { Easing, FadeIn, useAnimatedStyle } from "react-native-reanimated";
 import { useLivePaused } from "@/agent/live";
 import { useDrawingClock } from "@/sky/clock";
-import {
-  CardHorizon,
-  CHROME_MAX_SCALE,
-  Icon,
-  LineIcon,
-  PixelOrbit,
-  PressScale,
-  Text,
-  useReducedMotion,
-  useTheme,
-} from "@/ui";
+import { CardHorizon, CHROME_MAX_SCALE, Icon, LineIcon, PressScale, Text, useReducedMotion, useTheme } from "@/ui";
 import { withAlpha } from "@/ui/palette";
 import { Line, Picked } from "../chat/ChartCard";
 import { AgentFace } from "../shared/Face";
@@ -1069,12 +1059,12 @@ export function WidgetCard({
   const kind = w.spec?.kind;
   const bleed = drawn ? bleedSeries(w.spec, large, compact) : null;
   const bleedHeight = compact ? (kind === "line" ? 56 : 34) : kind === "line" ? (large ? 120 : 76) : large ? 72 : 48;
-  // A card with no foot of the agent's (a preview) keeps its marks: on the strip a state shows beside the number or
-  // at the title line's end. With the foot, the foot says it.
+  // A card with no foot of the agent's (a preview) keeps its marks: on the strip a state shows beside the number or at
+  // the title line's end, an update as the agent's face in its aura (ADR 0084 §26). With the foot, the foot says it.
   const mark =
     compact && !agentFoot ? (
       <>
-        {status === "updating" ? <PixelOrbit color={look.color} size={16} /> : null}
+        {status === "updating" ? <AgentFace agentId={w.agentId} size={16} mode="run" live={false} /> : null}
         {waits ? <Icon name="pause" size={14} color={c.muted} /> : null}
         {status === "failed" ? <Icon name={w.needsAi ? "bolt" : "info"} size={14} color={c.warn} /> : null}
       </>
@@ -1248,7 +1238,7 @@ function NeedsAiFootWords({ agentId }: { agentId: string }) {
 /**
  * The agent's foot, one height on every card (shorter on the strip), in its chart's light tone, a hairline over it: its face, its name and what it
  * says about the widget on one line ("…" past it; whole on the widget's own screen, `whole`). While it builds or
- * updates, the face wears its rings and the line says the call it is in; what a refresh waits for, or why it failed and
+ * updates, the face wears its ring and the line says the call it is in; what a refresh waits for, or why it failed and
  * Resolve, in their place. On the strip the face and the line alone, the name left to the face.
  */
 function AgentFoot({
@@ -1330,7 +1320,7 @@ function AgentFoot({
   return (
     <View style={box} accessibilityRole={working ? "progressbar" : undefined}>
       {tint}
-      <AgentFace agentId={w.agentId} size={size} live={false} orbit={working} />
+      <AgentFace agentId={w.agentId} size={size} live={false} aura={working} />
       <Text variant={compact ? "caption" : "footnote"} tone="ink2" numberOfLines={lines} style={styles.grow}>
         {compact ? null : <Text style={[styles.footName, { color: c.ink }]}>{look.name}</Text>}
         {compact || !said ? "" : " "}

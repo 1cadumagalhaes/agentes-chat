@@ -95,6 +95,7 @@ export {
 export { AgentSticker, type AgentStickerProps } from "./components/AgentSticker";
 export { AppMark } from "./components/AppMark";
 export { ApprovalCard, type ApprovalCardProps, type ApprovalStatus } from "./components/ApprovalCard";
+export { AgentAura } from "./components/Aura";
 export { type AutonomyKind, AutonomyPixels, drawAutonomy } from "./components/AutonomyPixels";
 export {
   type AgentState,
@@ -281,7 +282,6 @@ export {
   type OptionListItem,
   type OptionListProps,
 } from "./components/OptionList";
-export { OrbitGlyph } from "./components/OrbitGlyph";
 export { PageHeader, type PageHeaderProps } from "./components/PageHeader";
 export {
   PixelDone,
@@ -358,7 +358,6 @@ export {
   RunStrip,
   SkyStrip,
   STRIP_CELL,
-  WorkSweep,
 } from "./components/RunPixels";
 export { SavedNote } from "./components/SavedNote";
 export { ScrollArea, type ScrollAreaProps } from "./components/ScrollArea";

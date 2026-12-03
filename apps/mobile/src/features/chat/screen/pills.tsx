@@ -11,7 +11,7 @@ import { AgentFace, Face } from "../../shared/Face";
 import { GroupFace } from "../../shared/GroupFace";
 import { useColors, useDirectory } from "../../shared/hooks";
 import { useDmStatusLine } from "../../status/hooks";
-import { HeaderPill, LEAD_RINGS } from "../HeaderPill";
+import { HeaderPill, LEAD_AURA } from "../HeaderPill";
 import { workingEntries } from "../logic";
 import { useValueOf, type ValueStore } from "./hooks";
 import { useLineConsults } from "./work-line";
@@ -63,9 +63,9 @@ export const ThreadPill = memo(function ThreadPill({
  * A DM's pill: who it is with and how they are (ADR 0084), an agent's presence and what it does (its step, from its
  * runs here and the questions it asks), a person's line. The face moves only while the screen shows:
  * the header is drawn outside the screen's pause (`FocusLive`), and it moved under every screen pushed over it.
- * With `orbit` told (iOS's own bar, where its tasks are in "…"'s menu), the agent's face wears the rings while any of
- * its tasks works or it works here, and its "working" badge goes: one sign of work on a face, as in the lists. They
- * are drawn small enough to stay inside the pill's curve (`LEAD_RINGS`), in a frame the face keeps as they come and go.
+ * The agent's face wears its aura while any of its tasks works (`aura`) or it works here, and its "working" badge goes:
+ * one sign of work on a face, as in the lists, on every bar (ADR 0084 §26). It is drawn close enough to stay inside
+ * the pill's curve (`LEAD_AURA`), in a frame the face keeps as it comes and goes.
  */
 export const DmPill = memo(function DmPill({
   name,
@@ -81,7 +81,7 @@ export const DmPill = memo(function DmPill({
   quietBelow,
   extraActions,
   inView,
-  orbit,
+  aura,
   ...hands
 }: PillHands & {
   name: string;
@@ -101,11 +101,8 @@ export const DmPill = memo(function DmPill({
   quietBelow: boolean;
   extraActions: number;
   inView: boolean;
-  /**
-   * Any of the agent's tasks at work, here or elsewhere (ADR 0128), where the bar shows no drawing of its own for them:
-   * the face wears the rings then, and while it works here. Not told: the face never wears them.
-   */
-  orbit?: boolean | undefined;
+  /** Any of the agent's tasks at work here or elsewhere (ADR 0128): its face wears its aura, as at work here. */
+  aura: boolean;
 }) {
   // Measuring builds only: the bar draws the pill in its own pass, right after the screen's commit (`perf-bench`).
   if (PERF_BENCH) markChatOpening("pill");
@@ -128,13 +125,12 @@ export const DmPill = memo(function DmPill({
   // The presence badge's ring is what the face stands on: the pill's glass on iOS, the bar itself on Android (its
   // opaque band, in the bars' tone).
   const ring = Platform.OS === "android" ? c.chrome : c.glassSolid;
-  // Told (iOS's own bar): the rings come and go with the agent's work, here at the start and end of each reply.
-  const rings = orbit !== undefined;
-  const ringed = Boolean(agentId) && rings && (orbit || busy);
+  // The aura comes and goes with the agent's work, here at the start and end of each reply.
+  const glowing = Boolean(agentId) && (aura || busy);
   const lead = useMemo(() => {
     if (!agentId) return <Face who={{ type: withType, id: withId }} size={32} live={false} presence ring={ring} />;
-    // Sized for the pill's curve, the face keeps one frame whether it wears the rings or not (`orbitSize`, `inRings`):
-    // its rings and its "working" badge come and go in it, and it is never made anew.
+    // Sized for the pill's curve, the face keeps one frame whether it wears its aura or not (`auraSize`, `inAura`):
+    // its aura and its "working" badge come and go in it, and it is never made anew.
     const face = (
       <AgentFace
         agentId={agentId}
@@ -144,14 +140,14 @@ export const DmPill = memo(function DmPill({
         presence
         ring={ring}
         live={inView}
-        orbit={ringed}
-        orbitSize={rings ? LEAD_RINGS : undefined}
+        aura={glowing}
+        auraSize={LEAD_AURA}
       />
     );
-    // The bar draws the pill outside the screen's pause (`FocusLive`): the rings hold still while it doesn't show.
-    // Always in the pause, rings or not, so the pause itself never comes and goes around the face.
+    // The bar draws the pill outside the screen's pause (`FocusLive`): the aura holds still while it doesn't show.
+    // Always in the pause, aura or not, so the pause itself never comes and goes around the face.
     return <LivePause paused={!inView}>{face}</LivePause>;
-  }, [agentId, busy, ring, inView, ringed, rings, withType, withId]);
+  }, [agentId, busy, ring, inView, glowing, withType, withId]);
   return (
     <HeaderPill
       lead={lead}

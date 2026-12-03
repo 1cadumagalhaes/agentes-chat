@@ -304,8 +304,8 @@ describe("the working line while an agent asks another", () => {
     await settle();
     expect(bar()).toBe("Ada está perguntando para Atlas…");
     expect(typingBar().querySelectorAll(".ac-typing__text b")).toHaveLength(2);
-    // The one asked does the work: its face leads the row with its orbit, thinking; no face twice on the line.
-    const worker = document.querySelector(".working-tail__face .ac-orbit .ac-avatar--agent");
+    // The one asked does the work: its face leads the row in its aura, thinking; no face twice on the line.
+    const worker = document.querySelector(".working-tail__face .ac-avatar--agent > .ac-aura")?.parentElement;
     expect(worker?.classList.contains("ac-avatar--thinking")).toBe(true);
     expect(typingBar().querySelectorAll(".ac-typing__tok")).toHaveLength(0);
     const clock = typingBar().querySelector(".ac-typing__clock") as HTMLElement;
@@ -331,8 +331,8 @@ describe("the working line while an agent asks another", () => {
     await push(socket, { type: "agent.thinking", threadId: null, runId: "r-b", agentId: ATLAS_ID });
     await settle();
     expect(bar()).toBe("Ada e Atlas estão trabalhando…");
-    // The first leads the conversation's last row with its rings; the other's small face is on the line.
-    const orbits = () => document.querySelectorAll(".working-tail__face .ac-orbit");
+    // The first leads the conversation's last row in its aura; the other's small face is on the line.
+    const orbits = () => document.querySelectorAll(".working-tail__face .ac-aura");
     expect(orbits()).toHaveLength(1);
     expect(typingBar().querySelectorAll(".ac-typing__tok")).toHaveLength(1);
     await push(socket, { type: "agent.idle", threadId: null, runId: "r-b", agentId: ATLAS_ID });

@@ -1,19 +1,21 @@
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut, LayoutAnimationConfig } from "react-native-reanimated";
-import { Icon, LineIcon, PixelOrbit, type PixelOrbitProps, Text, useReducedMotion } from "@/ui";
+import { Icon, LineIcon, Text, useReducedMotion } from "@/ui";
+import { AgentFace } from "../shared/Face";
 import { useColors } from "../shared/hooks";
 
 /**
- * A plan's steps, one row each: done ticked, the one at work orbiting in its agent's colour, one waiting on you a
- * clock, the rest a circle. The mission screen's plan and a code session's pinned plan (ADR 0215 §14).
+ * A plan's steps, one row each: done ticked, the one at work led by its agent's face in its aura (ADR 0084 §26), one
+ * waiting on you a clock, the rest a circle. The mission screen's plan and a code session's pinned plan (ADR 0215 §14).
  */
 export function PlanSteps({
   items,
-  color,
+  agentId,
 }: {
   items: readonly { id?: string; title: string; status: string }[];
-  color: PixelOrbitProps["color"];
+  /** Whose plan it is: its face leads the step at work. */
+  agentId: string | null;
 }) {
   const { t } = useTranslation();
   const c = useColors();
@@ -28,14 +30,14 @@ export function PlanSteps({
           key={it.id ?? i}
           style={[styles.row, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }]}
         >
-          {/* On the item's first line, however many lines it takes; the orbit on its capitals. */}
+          {/* On the item's first line, however many lines it takes; the face on its capitals. */}
           <LineIcon variant="body" size={18} mark={it.status === "doing"}>
             {/* Keyed by the step's state: a step moving on cross-fades its mark. */}
             <Animated.View key={it.status} {...fade} style={styles.st}>
               {it.status === "done" ? (
                 <Icon name="check" size={18} color={c.ok} />
               ) : it.status === "doing" ? (
-                <PixelOrbit color={color} size={14} />
+                <AgentFace agentId={agentId} size={18} mode="run" live={false} />
               ) : it.status === "waiting_you" ? (
                 <Icon name="clock" size={18} color={c.muted} />
               ) : (

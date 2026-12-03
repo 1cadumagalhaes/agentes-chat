@@ -153,7 +153,7 @@ export interface PreviewChat {
 /** What a row says that most rows leave out. */
 const FACTS = {
   face: "idle",
-  orbit: "green",
+  working: [],
   place: null,
   role: null,
   presence: null,
@@ -285,7 +285,6 @@ export const PREVIEW_CHATS: PreviewChat[] = [
     },
     facts: {
       ...FACTS,
-      orbit: "violet",
       place: "Missão · #produto",
       line: {
         kind: "state",

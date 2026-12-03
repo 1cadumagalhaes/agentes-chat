@@ -322,8 +322,8 @@ html:not([data-pointer]) .wg__resolve:focus-visible {
   filter: grayscale(1);
 }
 /*
- * Building or updating: a light in the agent's tone runs round the card's whole edge, a head and a fading trail as on
- * the working orbit, over a faint edge in its tone. Still under reduced motion: the faint edge alone.
+ * Building or updating: a light in the agent's tone runs round the card's whole edge, a head and a fading trail as an
+ * agent's aura's light does, over a faint edge in its tone. Still under reduced motion: the faint edge alone.
  */
 @property --wg-turn {
   syntax: "<angle>";

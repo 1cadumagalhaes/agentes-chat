@@ -20,7 +20,7 @@ import { createContext, type ReactNode, useCallback, useContext, useState } from
 import { Trans, useTranslation } from "react-i18next";
 import { Alert, Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 import { useOrg } from "@/providers/org";
-import { Button, haptics, Icon, IconButton, LineIcon, MESSAGE_CARD_X, PixelOrbit, Text, useToast } from "@/ui";
+import { Button, haptics, Icon, IconButton, LineIcon, MESSAGE_CARD_X, Text, useToast } from "@/ui";
 import { router } from "@/ui/navigation";
 import { chatHref, consultationHref } from "../links/logic";
 import { AgentFace } from "../shared/Face";
@@ -203,10 +203,11 @@ function Line({
     ) : (
       view.text
     );
+  // At work, the agent's face in its aura is the line's mark (ADR 0084 §26); otherwise the state's own.
   const markOf = (variant: "small" | "footnote" | "caption", size: number) =>
     view.tone === "working" ? (
       <LineIcon variant={variant} size={size} mark>
-        <PixelOrbit color="sky" size={size - 2} />
+        <AgentFace agentId={work.agentId} size={size} live={false} mode="run" />
       </LineIcon>
     ) : (
       <LineIcon variant={variant} name={mark.icon} size={size} color={mark.color} />
@@ -243,13 +244,7 @@ function Line({
           style={({ pressed }) => [frame, pressed && go && styles.pressed]}
         >
           <View style={styles.handedRow}>
-            <AgentFace
-              agentId={work.agentId}
-              size={HANDED_FACE}
-              live={false}
-              mode={working ? "run" : "idle"}
-              orbit={working}
-            />
+            <AgentFace agentId={work.agentId} size={HANDED_FACE} live={false} mode={working ? "run" : "idle"} />
             <View style={styles.handedWords}>
               <Text variant="cardTitle" numberOfLines={1}>
                 {title}

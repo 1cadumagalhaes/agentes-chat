@@ -140,7 +140,7 @@ import type { TFunction } from "i18next";
 import { type CSSProperties, type ReactNode, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FoldedBody } from "@/chat/FoldedBody";
-import { AgentAvatar, AgentSpinner } from "@/components/AgentAvatar";
+import { AgentAvatar } from "@/components/AgentAvatar";
 import { CancelAhead } from "@/components/ApprovalItem";
 import { AskAgentButton } from "@/components/AskAgentButton";
 import { useActors } from "@/components/actors";
@@ -717,7 +717,10 @@ export function useRoutineControls(r: Routine) {
   };
 }
 
-/** The state as a chip ("Pausada: o agente não está mais no canal", "Falhando (3 seguidas)"…). */
+/**
+ * The state as a chip ("Pausada: o agente não está mais no canal", "Falhando (3 seguidas)"…). Running, its words alone:
+ * the agent's face beside it wears its aura (ADR 0084 §26).
+ */
 function RoutineStateChip({ routine: r, className }: { routine: Routine; className?: string }) {
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
@@ -725,12 +728,7 @@ function RoutineStateChip({ routine: r, className }: { routine: Routine; classNa
   const names = useNamesComputers(org.id);
   const state = routineStateWords(r, routineStateTime(t, i18n.language, r), names);
   return (
-    <Chip
-      icon={state.icon}
-      tone={state.tone}
-      className={className}
-      lead={r.state === "running" ? <AgentSpinner agentId={r.agentId} /> : undefined}
-    >
+    <Chip icon={r.state === "running" ? undefined : state.icon} tone={state.tone} className={className}>
       {say(state)}
     </Chip>
   );
@@ -981,7 +979,7 @@ function RoutineRow({
       }}
     >
       <span className="routine-row__who">
-        {actors.avatar(agent, "sm")}
+        <AgentAvatar agentId={r.agentId} name={actors.name(agent)} size="sm" running={running} />
         {/* Its agent, for a screen reader: the face says it to the eye. */}
         <span className="ac-visually-hidden">{actors.name(agent)}</span>
       </span>

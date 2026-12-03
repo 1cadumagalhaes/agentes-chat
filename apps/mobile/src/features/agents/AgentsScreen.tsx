@@ -671,7 +671,7 @@ const sameWorkLine = (a: WorkLine, b: WorkLine) =>
   a.text === b.text && a.short === b.short && a.time === b.time && a.tone === b.tone;
 
 /**
- * One agent: its living body at 40 (running at work and wearing the orbit, asleep when it can't work), its name, the
+ * One agent: its living body at 40 (running at work and wearing its aura, asleep when it can't work), its name, the
  * time at the right (how long since it asked or started; when you last talked, free), then its state as text: what
  * waits on you in amber, working in the ink, its computer away or no AI in the quiet color, what its work waits on with
  * how long, else its role in plain words. Pinned ones come first, with no mark.
@@ -870,7 +870,6 @@ const AgentRow = memo(function AgentRow({
                 }
                 live={live}
                 gaze={gaze}
-                orbit={state === "works"}
                 {...(arriving ? { expression: "happy" as const } : {})}
               />
             </Animated.View>

@@ -11,7 +11,7 @@ import {
   agentWhyKey,
   isOutOfOffice,
 } from "@agenteschat/client/lib/presence";
-import { Avatar, Button, Icon, matchesWords, OPEN_LAYER, OrbitGlyph, RoleMark, SearchField } from "@agenteschat/ui";
+import { Avatar, Button, Icon, matchesWords, OPEN_LAYER, RoleMark, SearchField } from "@agenteschat/ui";
 import { type KeyboardEvent, type TouchEvent, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -38,7 +38,6 @@ import {
   usePresences,
   usePresencesLoaded,
 } from "@/hooks/usePresence";
-import { lookOf } from "@/lib/look";
 import { useStreams } from "@/realtime/context";
 import "./members.css";
 
@@ -385,7 +384,7 @@ function AgentRow({
   const under = agentMemberLine(now, line, shown ? agentWhyKey(shown.presence, shown.noAi) : null);
   // Its work in words, where it is included ("Working · here · 3 min"): the line under the name only says the status.
   const workWords = now ? [now.text, now.place, now.time].filter(Boolean).join(" · ") : null;
-  // What it does here now (a run this tab hears), else its work's words: the orbit's label and the row's title.
+  // What it does here now (a run this tab hears), else its work's words: the aura's label and the row's title.
   const doing =
     state !== "idle"
       ? t(`channel.agentState.${state}`)
@@ -393,7 +392,7 @@ function AgentRow({
         ? workWords || agentFaceWord(t, "working")
         : null;
   // Under the name, one line of one height: `agentMemberLine`, else its role (the agent's fixed label) as a tag, else its
-  // presence. Working, its face wears the orbit, so the row never jumps; the orbit says it, so its "working" badge goes.
+  // presence. Working, its face wears its aura, so the row never jumps; the aura says it, so its "working" badge goes.
   const atWork = doing !== null || shown?.presence === "working";
   const face = (
     <AgentAvatar
@@ -401,6 +400,7 @@ function AgentRow({
       channelId={channelId}
       size="sm"
       name={agent.name}
+      running={atWork}
       presence={atWork && shown?.presence === "working" ? null : (shown?.presence ?? null)}
       presenceLabel={word ?? undefined}
       asleep={isOutOfOffice(shown?.line)}
@@ -424,12 +424,12 @@ function AgentRow({
         data-busy={busy || undefined}
         title={[doing ?? workWords ?? full ?? word, agent.role].filter(Boolean).join(" · ") || undefined}
       >
-        {atWork ? <OrbitGlyph appearance={lookOf(agent)}>{face}</OrbitGlyph> : face}
+        {face}
         <span className="members-side__text">
           <span className="members-side__name">
             <span className="members-side__label">{agent.name}</span>
           </span>
-          {/* What it does, for screen readers, after its name (the orbit before it says it to the eye). */}
+          {/* What it does, for screen readers, after its name (the aura before it says it to the eye). */}
           {atWork && (doing ?? word) && <span className="ac-visually-hidden">{doing ?? word}</span>}
           {under?.work ? (
             <AgentWorkLine line={under.work} className="members-side__line" />

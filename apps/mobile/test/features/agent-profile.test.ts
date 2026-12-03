@@ -504,7 +504,9 @@ describe("Perfil: agora, cada coisa uma vez", () => {
     expect(card).toContain("kind?: { icon: IconName; label: string };");
     expect(screen).toContain('!(waitingNow && l.href?.kind === "approval" && l.href.id === waitingNow.id)');
     expect(screen).toContain("statusCardShown(statusLine, { working: busy, asking: asking.length > 0 })");
-    expect(screen).toContain("<PixelOrbit color={look.color} size={14} />");
+    // What it works on now: each row led by its face in its aura, never a spinner beside it (ADR 0084 §26).
+    expect(screen).toContain('leading={<Face who={{ type: "agent", id }} size={36} mode="run" live={false} />}');
+    expect(screen).not.toContain("PixelOrbit");
     // One surface level: grouped lists on the gray, no pills, sections or cards of its own.
     expect(screen).not.toContain("NowPill");
     expect(screen).not.toMatch(/<(Section|Card|Row)\b/);

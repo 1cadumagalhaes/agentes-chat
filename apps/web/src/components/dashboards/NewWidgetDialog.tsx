@@ -30,7 +30,6 @@ import {
   Icon,
   Input,
   Locked,
-  PixelSpinner,
   Popover,
   Select,
   Switch,
@@ -793,7 +792,8 @@ function NewWidgetBody({
   const foot: ReactNode =
     phase === "testing" ? (
       <>
-        {waiting ? <Icon name="pause" size={14} /> : <PixelSpinner size={14} color={color} />}
+        {/* Building, the face in its head wears its aura (ADR 0084 §26): the words alone. */}
+        {waiting && <Icon name="pause" size={14} />}
         <span className="wg__when nwc-building">
           {waiting ? name : t("dashboards.newWidget.buildingFoot", { name })}
         </span>
@@ -855,7 +855,7 @@ function NewWidgetBody({
       <div className="wg__head">
         {face && (
           <span className="wg__face">
-            <AgentAvatar agentId={face.id} name={face.name} size="xs" />
+            <AgentAvatar agentId={face.id} name={face.name} size="xs" running={phase === "testing" && !waiting} />
           </span>
         )}
         <input

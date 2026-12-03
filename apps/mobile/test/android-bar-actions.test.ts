@@ -263,7 +263,7 @@ test("an agent's tasks and the computer's line are icon buttons with Material 3'
   );
   const tasks = src("features/task-manager/AgentTasksButton.tsx");
   expect(tasks).toContain("<BadgedBarButton count={badge.count}>");
-  expect(tasks).toContain("mark={<TaskMark state={badge.mark} color={color} size={BAR_MARK} />}");
+  expect(tasks).toContain("mark={<TaskMark state={badge.mark} size={BAR_MARK} />}");
   const queue = src("features/queue/QueueSheet.tsx");
   expect(queue).toMatch(
     /<BadgedBarButton count=\{queue\.waiting\.length\} max=\{99\}>\s*<IconButton icon=\{icon\} label=\{label\} onPress=\{onPress\} \/>/,

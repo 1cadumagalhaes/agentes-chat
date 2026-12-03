@@ -8,8 +8,12 @@ import { join } from "node:path";
 
 /** KiB, gzip. */
 export const BUDGET = {
-  /** The entry and every chunk index.html preloads with it: what runs before anything shows. */
-  startJs: 780,
+  /**
+   * The entry and every chunk index.html preloads with it: what runs before anything shows (785: an agent's face no
+   * longer imports the sky's module, which imports the face, so the bundler splits the sky's code into chunks of its
+   * own; the same code in more files, ADR 0084 §26).
+   */
+  startJs: 785,
   /** The stylesheets index.html loads (119: the widgets' six kinds and their agent's foot, ADR 0135). */
   startCss: 119,
   /** Any one script of the app, a page's or a library's (not the diagram frame's own files). */

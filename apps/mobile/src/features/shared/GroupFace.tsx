@@ -35,6 +35,7 @@ function places(count: number, side: number, cell: number, gap: number): [number
  * of 2026-11-26) and, on the phone, every channel in place of a # (amendment of 2026-11-29). Its agents' own tiles
  * first, then its people's faces, in the box of one face: two on a diagonal, three as two over one, four as two by two,
  * more as three and "+N". With no one, an empty tile with the people mark. Still frames: it sits in lists and bars.
+ * Each agent at work in it (`working`) wears its own aura, never one sign for the group (ADR 0084 §26).
  */
 export const GroupFace = memo(function GroupFace({
   agentIds,
@@ -42,6 +43,7 @@ export const GroupFace = memo(function GroupFace({
   count,
   size,
   tile,
+  working,
 }: {
   /** Its agents, in the order they joined (the channel list's `agentIds`). */
   agentIds: readonly string[];
@@ -55,6 +57,8 @@ export const GroupFace = memo(function GroupFace({
    * is in that tone (Android's bar, `ChannelPill`) and hands it one of its own.
    */
   tile?: string | undefined;
+  /** Its agents at work now: their faces wear their aura. */
+  working?: readonly string[] | undefined;
 }) {
   const c = useColors();
   // On Android the bar, sheets and lists all sit on surfaces as light as the sunken tone: the tonal fill is a step
@@ -87,7 +91,7 @@ export const GroupFace = memo(function GroupFace({
       {shown.map((m, i) => (
         <View key={`${m.type}:${m.id}`} style={[styles.cell, { left: at[i]?.[0] ?? 0, top: at[i]?.[1] ?? 0 }]}>
           {m.type === "agent" ? (
-            <AgentFace agentId={m.id} size={cell} live={false} framed />
+            <AgentFace agentId={m.id} size={cell} live={false} framed aura={working?.includes(m.id) ?? false} />
           ) : (
             <Face who={m} size={cell} live={false} />
           )}

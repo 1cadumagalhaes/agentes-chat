@@ -652,12 +652,14 @@ function AgentCardBody({ agent, onDone }: { agent: Agent; onDone: () => void }) 
     <CardShell
       agent
       sky={<ProfileSky color={colorOf(agent)} busy={busy} />}
+      // At work here or anywhere, in its aura (ADR 0084 §26): its "working" badge steps aside for it.
       face={
         <OpensAgent agentId={agent.id} onOpen={onDone}>
           <AgentAvatar
             agentId={agent.id}
             size="lg"
             name={agent.name}
+            running={busy || shown?.presence === "working"}
             presence={shown?.presence ?? null}
             presenceLabel={shown ? agentFaceWord(t, shown.presence) : undefined}
             asleep={isOutOfOffice(shown?.line)}

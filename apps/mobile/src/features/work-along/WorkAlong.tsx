@@ -10,7 +10,7 @@ import { AppState, Platform, Pressable, StyleSheet, View } from "react-native";
 import Animated, { Easing, SlideInDown, SlideOutDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LivePause } from "@/agent/live";
-import { haptics, PixelOrbit, SCREEN_X, Text, useReducedMotion, useTheme, weights } from "@/ui";
+import { haptics, SCREEN_X, Text, useReducedMotion, useTheme, weights } from "@/ui";
 import { Glass } from "@/ui/Glass";
 import { router } from "@/ui/navigation";
 import { rippleOf } from "@/ui/ripple";
@@ -18,7 +18,6 @@ import { useWaitingItems } from "../chats/useWaitingItems";
 import { chooseAction } from "../settings/parts";
 import { AgentFace } from "../shared/Face";
 import { useDirectory, useOrgId } from "../shared/hooks";
-import { agentLook } from "../shared/logic";
 import { useActiveWork } from "../shared/queries";
 import { askToStop, useStopper } from "../task-manager/hooks";
 import {
@@ -171,15 +170,11 @@ export function WorkAlongLine({ lead, others, inline = false }: { lead: WorkItem
             </Text>
           ))}
         </View>
-        {!inline ? (
-          <View style={styles.end}>
-            {lead.waiting ? null : <PixelOrbit color={agentLook(agent).color} size={14} />}
-            {others > 0 ? (
-              <Text variant="footnote" tone="muted" style={styles.count}>
-                {t("mobile.along.more", { count: others })}
-              </Text>
-            ) : null}
-          </View>
+        {/* Its face in its aura says it works (ADR 0084 §26): after the words, only how many more. */}
+        {!inline && others > 0 ? (
+          <Text variant="footnote" tone="muted" style={styles.count}>
+            {t("mobile.along.more", { count: others })}
+          </Text>
         ) : null}
       </Pressable>
     </LivePause>
@@ -300,7 +295,6 @@ const styles = StyleSheet.create({
   words: { flex: 1, minWidth: 0, flexDirection: "row" },
   give: { flexShrink: 1 },
   keep: { flexShrink: 0 },
-  end: { flexDirection: "row", alignItems: "center", gap: 8 },
   count: { fontVariant: ["tabular-nums"] },
   // Clips the strip while it slides up from behind the tab bar.
   room: { position: "absolute", left: 0, right: 0, height: STRIP_HEIGHT, overflow: "hidden" },

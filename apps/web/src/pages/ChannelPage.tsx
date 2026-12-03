@@ -177,12 +177,11 @@ import { seenMessageId } from "@agenteschat/client/lib/seen";
 import { hiddenCount, tasksOf, todayStart } from "@agenteschat/client/lib/task-manager";
 import { closedByItself, hiddenByThreads, rangeCandidates, threadStartOf } from "@agenteschat/client/lib/threads";
 import { buildTimeline, lastPostedId, mergeTimeline, type TimelineItem } from "@agenteschat/client/lib/timeline";
-import { type TrailLine, usePacedTrail, workTrail } from "@agenteschat/client/lib/trail";
 import { usageWaitOf } from "@agenteschat/client/lib/usage-pause";
 import { appAuthor, appVia, surfaceVia } from "@agenteschat/client/lib/via";
 import { listedText, micShown, voiceOf } from "@agenteschat/client/lib/voice";
 import { waitingAway, waitingNotification } from "@agenteschat/client/lib/waiting";
-import { barStep, makingImage, splitCanceled } from "@agenteschat/client/lib/work";
+import { barApp, barStep, makingImage, splitCanceled, type ToolLine } from "@agenteschat/client/lib/work";
 import { CodeConversation, useShowsWork } from "@agenteschat/client/lib/work-context";
 import { isPersonal, modeKey } from "@agenteschat/client/lib/workspace-mode";
 import {
@@ -224,7 +223,6 @@ import {
   MessageText,
   mayTakeFocus,
   OPEN_LAYER,
-  OrbitGlyph,
   PixelSpinner,
   pastedFiles,
   SavedNote,
@@ -415,7 +413,7 @@ import { TeamChecks } from "@/components/TeamChecks";
 import { ReplyChips } from "@/components/TeamPlan";
 import { TeamStalledBanner } from "@/components/TeamStalled";
 import { ToLatest } from "@/components/ToLatest";
-import { LiveSubagents, LiveTools, SavedTools } from "@/components/ToolCalls";
+import { LiveSubagents, LiveTools, SavedTools, useCallLogo } from "@/components/ToolCalls";
 import { AgentTasksPanel } from "@/components/tasks/AgentTasksPanel";
 import { AgentTasksContext } from "@/components/tasks/agent-tasks-context";
 import { RangeBar, RangeRows, useRangeAdjust } from "@/components/threads/RangeSelect";
@@ -4199,13 +4197,15 @@ function RowsProvider({
 
 /**
  * The end of an agent's live row: "· 2 min" (the bar's clock, from a minute on) and its stop. The bar says neither
- * while the row is on screen, so they sit where the eye already is.
+ * while the row is on screen, so they sit where the eye already is. `canStop` false: the clock alone (the working row,
+ * which only says what the agent does; the composer's stop is there).
  */
-function RunTail({ run }: { run: LiveRun }) {
+function RunTail({ run, canStop = true }: { run: LiveRun; canStop?: boolean }) {
   const { t } = useTranslation();
   const atWork = run.status === "thinking" || run.status === "queued" || run.status === "running";
   const now = useSecond(atWork);
-  const stoppable = useContext(RowStopContext) === run.runId;
+  const rowStop = useContext(RowStopContext);
+  const stoppable = canStop && rowStop === run.runId;
   const { stop } = useStopRun();
   if (!atWork && !stoppable) return null;
   return (
@@ -4617,23 +4617,22 @@ function ActivityBar({
 
 /**
  * The conversation's last row while an agent works here, as a reply on its way (the phone's working line is the same):
- * the agent at work in its face's column, its rings orbiting it, then one line that says it all ("Nina consultando o
- * Email · 12 s", its stop) and under it what it did so far (`workTrail`), a few lines at most. With several at work the
- * line says them all. Only agents: people typing are the line above the composer (`ActivityBar`). When its reply
- * posts, the row goes and the reply shows the same work in its block, in the same order. A question or hand-off out
- * keeps its own phrase, time and "Ver".
+ * the agent at work in its face's column, in its aura, with the app it is in now as a mark on the face's corner
+ * (`barApp`), then one line that says only what it does now ("Nina consultando o Email · 12 s"), a light running
+ * across its words. No stop (the composer's is there) and no trail of what it did: its reply's block shows that once
+ * it posts. With several at work the line says them all and each face wears its own aura, all in the same tile. Only
+ * agents: people typing are the line above the composer (`ActivityBar`). A question or hand-off out keeps its own
+ * phrase, time and "Ver".
  */
 function WorkingTail({ onSeeAsk, ...here }: WorkHere & { onSeeAsk: (id: string) => void }) {
   const { t, i18n } = useTranslation();
-  const { org } = useOrg();
-  const dir = useDirectory(org.id);
   const { runs, entries, now } = useWorkHere(here);
   const agents = entries.filter((e) => e.type === "agent");
   const lead = agents[0];
-  // The time, the step, the stop and the trail are one agent's: with several, the line can't say whose.
+  // The time, the step and the app are one agent's: with several, the line can't say whose.
   const solo = agents.length === 1 && lead ? runs.find((r) => r.agentId === lead.id) : undefined;
   const step = solo && lead && !lead.consult ? barStep(t, solo, i18n.language, now) : null;
-  const trail = usePacedTrail(solo && step !== null ? workTrail(t, solo, i18n.language) : NO_TRAIL);
+  const app = solo && step !== null ? barApp(solo, now) : null;
   // One agent's question or hand-off still out (ADR 0095 addendum): the consulted agent's state, its time, and "Ver",
   // which opens their talk (or, when its card waits on me, goes to the card). No stop: that is theirs.
   const consult = agents.length === 1 && lead?.consult?.status === "asking" ? lead.consult : undefined;
@@ -4658,13 +4657,12 @@ function WorkingTail({ onSeeAsk, ...here }: WorkHere & { onSeeAsk: (id: string) 
   const [codeOpenFor, setCodeOpenFor] = useState<string | null>(null);
   const codeOpen = Boolean(code) && codeOpenFor === solo?.runId;
   if (entries.length === 0) return null;
-  // The face's column holds whoever does the work, with its orbit while it works: the agent at work, or the one a
+  // The face's column holds whoever does the work, in its aura while it works: the agent at work, or the one a
   // question or hand-off went to (its own wait holds it still). The line names both and never repeats a face: its
   // small faces are the others at it.
   const worker = consult ? { id: consult.to, name: consult.toName } : lead;
   const atWork = consult ? !consult.yours && !consult.wait : Boolean(lead);
   const faces = barFaces(entries).filter((e) => e !== lead);
-  const agent = worker ? dir.agentById.get(worker.id) : undefined;
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: the globe button inside is the keyboard way; the row is a bigger target
     // biome-ignore lint/a11y/useKeyWithClickEvents: same
@@ -4682,17 +4680,20 @@ function WorkingTail({ onSeeAsk, ...here }: WorkHere & { onSeeAsk: (id: string) 
       }
     >
       <div className="working-tail__face" aria-hidden="true">
-        {worker && atWork ? (
-          <OrbitGlyph appearance={lookOf(agent)}>
-            <AgentAvatar agentId={worker.id} name={worker.name} state={consult ? "thinking" : "writing"} />
-          </OrbitGlyph>
-        ) : worker ? (
-          <AgentAvatar agentId={worker.id} name={worker.name} state={consult?.yours ? "waiting" : "idle"} />
-        ) : null}
+        {worker && (
+          <span className="working-tail__who">
+            <AgentAvatar
+              agentId={worker.id}
+              name={worker.name}
+              state={atWork ? (consult ? "thinking" : "writing") : consult?.yours ? "waiting" : "idle"}
+            />
+            {app && <WorkingApp key={app.service ?? app.app} app={app} />}
+          </span>
+        )}
       </div>
       <div className="working-tail__body">
         <div
-          className={cx("ac-typing working-tail__line", trail.lines.length > 0 && "ac-captop")}
+          className="ac-typing working-tail__line"
           aria-live="polite"
           data-active="true"
           data-consult={consult ? (consult.yours ? "you" : consult.wait ? "wait" : "work") : undefined}
@@ -4705,8 +4706,8 @@ function WorkingTail({ onSeeAsk, ...here }: WorkHere & { onSeeAsk: (id: string) 
             <span className="ac-typing__text" title={consultTip}>
               {step !== null && lead ? <BarStep name={lead.name} step={step} /> : <BarPhrase entries={entries} />}
             </span>
-            {/* Its time and its stop right after its words. */}
-            {solo && step !== null && <RunTail run={solo} />}
+            {/* Its time right after its words. */}
+            {solo && step !== null && <RunTail run={solo} canStop={false} />}
             {solo && code && (
               <>
                 <span className="ac-typing__sep" aria-hidden="true" />
@@ -4744,22 +4745,6 @@ function WorkingTail({ onSeeAsk, ...here }: WorkHere & { onSeeAsk: (id: string) 
             </>
           )}
         </div>
-        {trail.lines.length > 0 && (
-          <ol
-            className="working-tail__trail"
-            aria-label={t("chat.trail.label", {
-              name: lead?.name ?? "",
-              context: agentGrammar(lead?.name ?? "").context,
-            })}
-          >
-            {trail.earlier > 0 && (
-              <li className="working-tail__more">{t("chat.trail.earlier", { count: trail.earlier })}</li>
-            )}
-            {trail.lines.map((l) => (
-              <li key={l.key}>{l.text}</li>
-            ))}
-          </ol>
-        )}
         {code && codeOpen && (
           <div className="working-tail__code">
             <CodePanel code={code.code} output={code.output} live={code.running} header={code.code.language} />
@@ -4770,7 +4755,18 @@ function WorkingTail({ onSeeAsk, ...here }: WorkHere & { onSeeAsk: (id: string) 
   );
 }
 
-const NO_TRAIL: TrailLine[] = [];
+/**
+ * The app an agent is in now (`barApp`), as a mark on its face's corner: the app's logo on a small tile, popping in
+ * when the app changes and staying through a burst of calls. Its name is in the line beside it.
+ */
+function WorkingApp({ app }: { app: ToolLine }) {
+  const logoOf = useCallLogo();
+  return (
+    <span className="working-tail__app" title={app.app}>
+      {logoOf(app)}
+    </span>
+  );
+}
 
 /**
  * One row; agent replies get feedback actions, people's messages get receipts. With `live`, the agent's

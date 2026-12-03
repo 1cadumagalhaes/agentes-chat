@@ -933,6 +933,29 @@ export function barStep(
   return lowerFirst(waitStep(t, run.work, long ? run.step : undefined, run.intent, locale, run.phase), locale);
 }
 
+/** A call to an app that just ended keeps its mark on the face this long (`barApp`): a burst of calls reads as one. */
+export const BAR_APP_HOLD_MS = 2500;
+
+/**
+ * The app an agent is in now, for the mark on its face in the working row (web and phone alike): its last listed call
+ * when that is to an app (`consulting`, with the app's name and service for its logo), running or ended under
+ * `BAR_APP_HOLD_MS` ago; none while it writes its words, and none for a call that failed (the row goes on to what it
+ * does next, never to the error).
+ */
+export function barApp(run: Pick<LiveRun, "status" | "work">, now = Date.now()): ToolLine | null {
+  const work = run.work ?? [];
+  const calls = work.filter((w): w is Extract<LiveWork, { kind: "call" }> => w.kind === "call");
+  if (run.status === "running" && !calls.some((w) => w.running)) return null;
+  const last = toolItemsLive(work)
+    .flatMap((i) => (i.kind === "call" ? [i.line] : []))
+    .at(-1);
+  if (!last || last.kind !== "consulting" || last.state === "fail" || last.state === "stop") return null;
+  if (last.state === "run") return last;
+  const call = calls.at(-1);
+  const ended = call?.since === undefined ? undefined : call.since + (call.ms ?? 0);
+  return ended !== undefined && now - ended < BAR_APP_HOLD_MS ? last : null;
+}
+
 export { formatLineTime } from "./format";
 
 // ───────────────────────────── one call on its own ─────────────────────────────

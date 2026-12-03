@@ -57,7 +57,7 @@ const ANDROID = Platform.OS === "android";
 
 /**
  * A task's screen (ADR 0128), pushed from the task manager or an agent's tasks: its title whole at the top; a group
- * with its agent (its face with its rings while it works, how it stands, a chevron to its profile), what it does now
+ * with its agent (its face in its aura while it works, how it stands, a chevron to its profile), what it does now
  * and how far its plan got; what it asks of you, with Aprovar and Recusar, while it waits on you; "Pedido", who asked
  * and where, opening the conversation; its steps; its place in its computer's line, when it waits for room; and
  * "Parar tarefa", a red row alone in its group, confirmed by a system alert that says what happens. Once it ended,
@@ -308,8 +308,8 @@ function Page({
 }
 
 /**
- * The agent's row: its face (its rings while it works), its name, how the task stands; it opens the agent. Exported for
- * the preview's rows (`app/preview/kit/rows`).
+ * The agent's row: its face (in its aura while it works), its name, how the task stands; it opens the agent.
+ * Exported for the preview's rows (`app/preview/kit/rows`).
  *
  * Its words take two lines or more (the name over how the task stands, which wraps whole, with what comes next under
  * it), so nothing stands on their middle: the face's top is with the name's line, as a list's rows have it
@@ -337,7 +337,7 @@ export function WhoRow({ agentId, working, state }: { agentId: string; working: 
       style={styles.who}
     >
       <View style={[styles.whoFace, band]}>
-        <AgentFace agentId={agentId} size={WHO_FACE} mode={working ? "run" : "idle"} orbit={working} />
+        <AgentFace agentId={agentId} size={WHO_FACE} mode={working ? "run" : "idle"} />
       </View>
       <View
         style={styles.grow}

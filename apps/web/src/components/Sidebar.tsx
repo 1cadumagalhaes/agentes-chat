@@ -102,7 +102,6 @@ import {
   MenuSub,
   modKey,
   OPEN_LAYER,
-  OrbitGlyph,
   Popover,
   PresenceBadge,
   ProviderLogo,
@@ -147,7 +146,6 @@ import { desktopHasSettingsLayer, onPhoneAsk, openThisDeviceSettings, takePhoneA
 import { entityMenu } from "@/lib/entity-menu";
 import { keysInTurn, moveStep } from "@/lib/keys";
 import { lazyDialog } from "@/lib/lazy-dialog";
-import { lookOf } from "@/lib/look";
 import { navigateAway } from "@/lib/navigate";
 import { useOpenParam } from "@/lib/open-param";
 import { markOpen } from "@/lib/perf";
@@ -1839,7 +1837,7 @@ function PinnedMark() {
 }
 
 /**
- * An agent's row (its row is its DM). While it works its face moves and wears the orbit, and nothing else on the row
+ * An agent's row (its row is its DM). While it works its face moves and wears its aura, and nothing else on the row
  * changes (ADR 0260 §7): what it is on, for whom and how long is in the row's title, workspace-wide (its work for me,
  * ADR 0084 addendum of 2026-11-13). The person's list style (`listStyleOf`): `detailed`, the phone's home, its role as a
  * tag and the time over its last message (or what it is on, why it is out, what it waits for); `compact`, one line, its
@@ -1900,8 +1898,8 @@ function AgentRow({
   const rowMenu = entityMenu(() => agentEntries(a));
   // Its owner and who manages it (ADR 0085 addendum of 2026-11-17): its settings on hover, like a channel's.
   const edits = managesAgent(a) || ownsAgentAs(a, me.user.id, dir.rolesOf(me.user.id));
-  // Working: its face wears the orbit (what it is on is in the row's title), so the row never changes height; the
-  // orbit says it, so the face's "working" badge steps aside.
+  // Working: its face wears its aura (what it is on is in the row's title), so the row never changes height; the aura
+  // says it, so the face's "working" badge steps aside.
   const working = busy || shown?.line?.kind === "work" || shown?.presence === "working";
   const now = busy
     ? here
@@ -1943,6 +1941,7 @@ function AgentRow({
       agentId={a.id}
       name={a.name}
       size="sm"
+      running={working}
       presence={working && shown?.presence === "working" ? null : (shown?.presence ?? null)}
       presenceLabel={word ?? undefined}
       badge={count.badge}
@@ -1973,7 +1972,7 @@ function AgentRow({
         {...drag}
         onKeyDown={keysInTurn(drag?.onKeyDown, rowMenu.onKeyDown)}
       >
-        {working ? <OrbitGlyph appearance={lookOf(a)}>{face}</OrbitGlyph> : face}
+        {face}
         {list === "detailed" ? (
           <ListLines
             name={a.name}
@@ -1997,7 +1996,7 @@ function AgentRow({
             {count.end}
           </>
         )}
-        {/* What it is on, for screen readers, after its name (the orbit before it says it to the eye). */}
+        {/* What it is on, for screen readers, after its name (the aura before it says it to the eye). */}
         {working && (state === "idle" && doingTitle ? doingTitle : now) && (
           <span className="ac-visually-hidden">{state === "idle" && doingTitle ? doingTitle : now}</span>
         )}
@@ -2059,7 +2058,15 @@ function RightHandRow({
       data-unread={unread > 0}
       data-right-hand=""
     >
-      <AgentAvatar agentId={a.id} name={a.name} size="sm" presence={shown?.presence ?? null} badge={count.badge} />
+      {/* At work, in its aura (ADR 0084 §26): its "working" badge steps aside for it. */}
+      <AgentAvatar
+        agentId={a.id}
+        name={a.name}
+        size="sm"
+        running={shown?.presence === "working"}
+        presence={shown?.presence === "working" ? null : (shown?.presence ?? null)}
+        badge={count.badge}
+      />
       {list === "detailed" ? (
         <ListLines name={a.name} tag={tag} time={lastLine?.time} line={<LastLine last={lastLine} />} />
       ) : (

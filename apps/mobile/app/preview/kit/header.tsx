@@ -57,7 +57,7 @@ const REST: Stage = { tasks: 4, working: 0, you: 0, queue: 0, here: false, long:
 const WALK: [string, Partial<Stage>][] = [
   // Four tasks in line, the computer free.
   ["rest", {}],
-  // One of them runs elsewhere: the rings on the face (today: the tasks' mark turns to them).
+  // One of them runs elsewhere: the aura on the face, on both bars (today's tasks count beside it, no mark of work).
   ["working", { working: 1 }],
   // It runs here: the pill takes its whole slot, the sky sweeps, the line says the step.
   ["here", { working: 1, here: true }],
@@ -71,7 +71,7 @@ const WALK: [string, Partial<Stage>][] = [
   ["tasks-queue", { queue: 3 }],
   // How the slot cuts a long name and line.
   ["long", { long: true }],
-  // The pill closed to its face while a task runs: the rings in the circle, still in the middle.
+  // The pill closed to its face while a task runs: the aura in the circle, still in the middle.
   ["far", { far: true, working: 1 }],
 ];
 
@@ -182,7 +182,7 @@ export default function PreviewKitHeader() {
   const room = sides
     ? centredRoom(width - inset.left - inset.right, sides.left, sides.right, LIQUID)
     : pillRoom(width, bar.extraActions, leadRoom, LIQUID);
-  const orbit = v === "today" ? undefined : bar.orbit;
+  const aura = bar.aura;
   const extraActions = bar.extraActions;
   const holdHint = t("mobile.chat.switchHint");
   const probe = useRef<ComponentRef<typeof View>>(null);
@@ -205,7 +205,7 @@ export default function PreviewKitHeader() {
           extraActions={extraActions}
           leadRoom={leadRoom}
           sides={sides}
-          orbit={orbit}
+          aura={aura}
           inView
           onPress={noop}
           onHold={noop}
@@ -213,7 +213,7 @@ export default function PreviewKitHeader() {
         />
       </View>
     ),
-    [name, roleLine, runs, far, extraActions, leadRoom, sides, orbit, holdHint],
+    [name, roleLine, runs, far, extraActions, leadRoom, sides, aura, holdHint],
   );
 
   // Where the slot stands once the bar has laid it out: its middle less the screen's.

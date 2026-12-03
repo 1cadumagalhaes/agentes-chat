@@ -50,7 +50,7 @@ export function CodePlanCard({ session }: { session: CodeSession }) {
       </View>
       {open ? (
         <ScrollView style={styles.steps}>
-          <PlanSteps items={items} color={color} />
+          <PlanSteps items={items} agentId={session.agentId} />
         </ScrollView>
       ) : null}
     </View>

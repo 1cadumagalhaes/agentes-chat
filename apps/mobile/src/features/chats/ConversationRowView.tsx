@@ -4,7 +4,7 @@ import { memo, type ReactNode, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, StyleSheet, View } from "react-native";
 import { TAB_BADGE } from "@/lib/nav";
-import { Count, haptics, LIST_AVATAR, LIST_PREVIEW, LineIcon, ListRow, PixelOrbit, Tag, Text } from "@/ui";
+import { Count, haptics, LIST_AVATAR, LIST_PREVIEW, LineIcon, ListRow, Tag, Text } from "@/ui";
 import { InSectionSheet } from "@/ui/inSectionSheet";
 import { router } from "@/ui/navigation";
 import { withAlpha } from "@/ui/palette";
@@ -26,8 +26,6 @@ import { useRowFacts } from "./useRows";
 const AVATAR = LIST_AVATAR;
 /** The open conversation's row beside the list (ADR 0212): the ink this faint over the page, in both themes. */
 const CHOSEN_TINT = 0.08;
-/** The orbit before what an agent does: the preview line's own height, so it reads as a word of it. */
-const ORBIT = 16;
 
 export interface ConversationItemProps {
   row: ConversationRow;
@@ -35,7 +33,7 @@ export interface ConversationItemProps {
   facts: RowFacts;
   /** A hairline above (every row but the first). */
   divider?: boolean;
-  /** Its agent's face moves (the first rows only); further down it holds still. The orbit turns on every row. */
+  /** Its agent's face moves (the first rows only); further down it holds still. An aura turns on every row. */
   live?: boolean;
   /** A row on the home: its menu (Fixar no topo, or Tirar do topo, a channel's Mover para…), given the row. */
   onHold?: (row: ConversationRow) => void;
@@ -54,18 +52,17 @@ export interface ConversationItemProps {
 }
 
 /**
- * One conversation in the list, in the shared
- * `ListRow`: the agent's living body (moving while it works), a person's face, or the tile of a channel;
- * the name and the time; the last line ("Nome: …", one line, cut where it runs out: the conversation has the
- * rest, and the list stays one row per conversation). An agent's row says what matters instead
- * (`facts`): it waits on your ok (amber, "espera seu ok · PR #128"), it waits for its offline computer
- * (dozing, "Esperando o MacBook Air"), or what it is doing with the pixel orbit. Unread: bold name, darker time and preview, the count. Threads and missions
- * add a faint line with what and where ("Missão · #canal"): a mission shows its agent, its state
- * and items ("Esperando você · 4 de 9 itens") and what waits on you in it; a thread shows the face and the
- * line of its last reply. `live`: the agent's face moves (the first rows only; the orbit always turns). A DM's face
- * carries the presence badge (ADR 0084; no status emoji in the list); an agent with a line says it in place of its last
- * message. Drawn from plain values the screen worked out once (`facts`): memoized, it draws again only when its row or
- * its words change.
+ * One conversation in the list, in the shared `ListRow`: the agent's living body (moving while it works), a person's
+ * face, or the tile of a channel; the name and the time; the last line ("Nome: …", one line, cut where it runs out: the
+ * conversation has the rest, and the list stays one row per conversation). An agent's row says what matters instead
+ * (`facts`): it waits on your ok (amber, "espera seu ok · PR #128"), it waits for its offline computer (dozing,
+ * "Esperando o MacBook Air"), or what it is doing, its face in its aura. Unread: bold name, darker time and preview,
+ * the count. Threads and missions add a faint line with what and where ("Missão · #canal"): a mission shows its agent,
+ * its state and items ("Esperando você · 4 de 9 itens") and what waits on you in it; a thread shows the face and the
+ * line of its last reply, its worker's face while it works. `live`: the agent's face moves (the first rows only; an
+ * aura always turns). A DM's face carries the presence badge (ADR 0084; no status emoji in the list); an agent with a
+ * line says it in place of its last message. Drawn from plain values the screen worked out once (`facts`): memoized, it
+ * draws again only when its row or its words change.
  */
 export const ConversationItem = memo(function ConversationItem({
   row: r,
@@ -90,31 +87,37 @@ export const ConversationItem = memo(function ConversationItem({
   // An agent's role (its Função, "Ops") beside its name as a tag, as the web's lists show it: read once for the list
   // with the row's other facts, never by the row itself. The row's one badge: its status under it is words.
   const role = facts.role;
-  // At work, an agent's face wears the orbit (the web's lists' `OrbitGlyph`): the line's own small orbit goes.
-  const ringed = facts.face === "run" && (agentDm || (r.kind === "mission" && Boolean(r.mission)));
+  // At work, an agent's face wears its aura (`AgentFace` in "run", the web's lists' too), the one sign of work on a row
+  // (ADR 0084 §26): a DM's and a mission's agent, a thread's worker in its last reply's place, a channel's agents in
+  // its group's face, each its own.
+  const worker = r.kind === "thread" ? (facts.working[0] ?? null) : null;
   const leading =
     r.kind === "dm" ? (
       agentDm ? (
-        <AgentFace agentId={r.with.id} size={AVATAR} mode={facts.face} live={live} presence orbit={ringed} />
+        <AgentFace agentId={r.with.id} size={AVATAR} mode={facts.face} live={live} presence />
       ) : (
         <Face who={{ type: r.with.type, id: r.with.id }} size={AVATAR} live={false} presence />
       )
     ) : r.kind === "mission" && r.mission ? (
-      <AgentFace agentId={r.mission.agentId} size={AVATAR} mode={facts.face} live={live} orbit={ringed} />
+      <AgentFace agentId={r.mission.agentId} size={AVATAR} mode={facts.face} live={live} />
+    ) : worker ? (
+      <AgentFace agentId={worker} size={AVATAR} mode="run" live={live} />
     ) : r.kind === "thread" || r.kind === "mission" ? (
       <Face who={r.face} size={AVATAR} live={live} />
     ) : r.kind === "channel" && r.face ? (
       // Who is in it, agents first, in place of a # (ADR 0159, amendment of 2026-11-29).
-      <GroupFace agentIds={r.face.agentIds} personIds={r.face.personIds} count={r.face.count} size={AVATAR} />
+      <GroupFace
+        agentIds={r.face.agentIds}
+        personIds={r.face.personIds}
+        count={r.face.count}
+        size={AVATAR}
+        working={facts.working}
+      />
     ) : (
       <ChannelTile size={AVATAR} />
     );
   // A thread on a GIF or a sticker has no words of its own to title it (ADR 0091).
   const name = r.kind === "channel" ? r.name : r.kind === "dm" ? r.with.name : r.title || t("mobile.chat.thread");
-  // The orbit turns on every row at work, past the moving faces too: held on one frame it read as work that hung.
-  // It turns on the UI thread, in step with the others, and stops with the screen (`PixelOrbit`). None where the face
-  // already wears it.
-  const orbit = ringed ? null : <PixelOrbit color={facts.orbit} size={ORBIT} />;
   const l = facts.line;
   const line =
     l.kind === "state" && l.status ? (
@@ -124,9 +127,7 @@ export const ConversationItem = memo(function ConversationItem({
       </View>
     ) : l.kind === "state" ? (
       <View style={styles.work}>
-        {l.mark === "orbit" ? (
-          orbit
-        ) : l.mark === "wait" ? (
+        {l.mark === "wait" ? (
           <WaitMark size={8} still />
         ) : l.mark === "clock" ? (
           <LineIcon name="clock" size={15} color={c.faint} variant="small" text={LIST_PREVIEW} />
@@ -151,7 +152,6 @@ export const ConversationItem = memo(function ConversationItem({
       </View>
     ) : l.kind === "doing" ? (
       <View style={styles.work}>
-        {orbit}
         <Text variant="small" tone="ink2" numberOfLines={1} style={[LIST_PREVIEW, styles.em, styles.shrink]}>
           {l.text}
         </Text>
