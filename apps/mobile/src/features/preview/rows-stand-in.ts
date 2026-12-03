@@ -1,4 +1,12 @@
-import { type Agent, type AppNotification, keys, type Me, type Member, type RecentPlace } from "@agenteschat/client";
+import {
+  type Agent,
+  type AppNotification,
+  keys,
+  type ManagedTask,
+  type Me,
+  type Member,
+  type RecentPlace,
+} from "@agenteschat/client";
 import { QueryClient } from "@tanstack/react-query";
 import { PREVIEW_ORG_ID } from "@/providers/org";
 import type { ConversationRow } from "../chats/logic";
@@ -6,12 +14,14 @@ import type { RowFacts } from "../chats/rowFacts";
 
 /**
  * Measuring builds only (`app/preview/kit/rows`): the rows the app draws beside a face, with one to four lines of
- * words: the places I was (the search's empty state), Conversas' rows and the inbox's, on stand-in agents, people and
- * conversations. Stand-in names and words only.
+ * words: the places I was (the search's empty state), Chats' rows and the Inbox's, a task's screen, on stand-in agents,
+ * people and conversations. Stand-in names and words only.
  */
 
 const ME = "preview-me";
 const BIA = "preview-person";
+/** Someone from outside the workspace, on the members' list. */
+export const PREVIEW_GUEST = "preview-person-guest";
 const LEO = "preview-agent-leo";
 const ATLAS = "preview-agent-atlas";
 const NINA = "preview-agent-nina";
@@ -72,7 +82,7 @@ const PLACE = {
 } as const;
 
 /**
- * "Onde você esteve": a DM whose last line is the agent's (three lines: its name, where and what I did, the line), a
+ * "Where you were": a DM whose last line is the agent's (three lines: its name, where and what I did, the line), a
  * thread someone wrote in after me (three, bold), a channel with no line (two) and a task whose last line is mine.
  */
 export const PREVIEW_PLACES: RecentPlace[] = [
@@ -131,7 +141,7 @@ export const PREVIEW_PLACES: RecentPlace[] = [
   },
 ];
 
-/** A conversation's row and what it says, as Conversas works them out. */
+/** A conversation's row and what it says, as Chats works them out. */
 export interface PreviewChat {
   row: ConversationRow;
   facts: RowFacts;
@@ -154,8 +164,8 @@ const FACTS = {
 const last = (lead: string, text: string) => ({ kind: "last", lead, text }) as const;
 
 /**
- * Conversas: two DMs (an agent's with its role beside its name, a person's with two unread), a channel not opened yet
- * (the dot), a thread and a mission, each with where it lives over its line (three lines).
+ * Chats: two DMs (an agent's with its role beside its name, a person's with two unread), a channel not opened yet (the
+ * dot), a thread and a mission, each with where it lives over its line (three lines).
  */
 export const PREVIEW_CHATS: PreviewChat[] = [
   {
@@ -365,13 +375,116 @@ export const PREVIEW_INBOX: AppNotification[] = [
   },
 ];
 
+/** What a task's row leaves out most of the time. */
+const TASK: Omit<ManagedTask, "runId" | "agentId" | "status" | "startedAt" | "createdAt"> = {
+  channelId: "preview-sales",
+  channelKind: "channel",
+  channelName: "vendas",
+  threadId: null,
+  label: null,
+  background: false,
+  routine: null,
+  plan: null,
+  requester: null,
+  brain: "model",
+  machine: null,
+  now: null,
+  steps: 6,
+  pendingMessageIds: [],
+  canStop: true,
+  line: null,
+  work: null,
+};
+
+/** A wait's fields that most waits leave empty. */
+const WAIT: Omit<NonNullable<ManagedTask["wait"]>, "code"> = {
+  key: null,
+  plan: null,
+  model: null,
+  scope: null,
+  percent: null,
+  window: null,
+  resetsAt: null,
+  canContinue: false,
+};
+
+/**
+ * A task's screen, its agent's row (`WhoRow`): at work (its name over how it stands: two lines), waiting on its
+ * computer (what comes next under it: three) and paused near its plan's limit (the state wrapping: four).
+ */
+export const PREVIEW_TASKS: ManagedTask[] = [
+  { ...TASK, runId: "preview-run-working", agentId: LEO, status: "running", startedAt: ago(6), createdAt: ago(6) },
+  {
+    ...TASK,
+    runId: "preview-run-computer",
+    agentId: NINA,
+    status: "waiting_input",
+    startedAt: ago(20),
+    createdAt: ago(20),
+    held: "computer_offline",
+    wait: { ...WAIT, code: "machine_signed_out", since: ago(12) },
+  },
+  {
+    ...TASK,
+    runId: "preview-run-paused",
+    agentId: ATLAS,
+    status: "waiting_input",
+    startedAt: ago(45),
+    createdAt: ago(45),
+    held: "plan",
+    wait: {
+      ...WAIT,
+      code: "usage_pause",
+      key: "preview-plan",
+      percent: 95,
+      window: "seven_day",
+      resetsAt: ago(-26 * 60),
+      since: ago(30),
+    },
+  },
+];
+
+/** A task's steps (`StepRow`): one line, a long one that wraps, one waiting on you, the one it runs now. */
+export const PREVIEW_STEPS = [
+  { key: "read", state: "done", held: false, label: "Leu as mensagens de #vendas", time: "9:12" },
+  {
+    key: "search",
+    state: "done",
+    held: false,
+    label: "Buscou os preços da concorrência para o relatório de novembro e salvou a tabela nos arquivos do canal",
+    time: "9:14",
+  },
+  {
+    key: "mail",
+    state: "stop",
+    held: true,
+    label: "Quer mandar um e-mail para o time de vendas com o resumo da semana",
+    time: "9:20",
+  },
+  { key: "chart", state: "run", held: false, label: "Montando o gráfico", time: "agora" },
+] as const;
+
+/**
+ * An order of AI accounts (`ReorderList`, as the AI accounts' order draws it): one with only its name (one line), one
+ * with its plan and owner (two), one with what holds it under them (three).
+ */
+export const PREVIEW_ACCOUNTS = [
+  { id: "work", place: 1, label: "Trabalho", sub: "", state: "" },
+  { id: "home", place: 2, label: "Pessoal", sub: "Plano Max · da Bia", state: "" },
+  { id: "team", place: 3, label: "Time", sub: "Plano Pro · do Leo", state: "Semana em 88%" },
+] as const;
+
 /** A cache of the screen's own, holding the person, the workspace's people, agents and places, never read again. */
 export function rowsStandInCache(): QueryClient {
   const cache = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Number.POSITIVE_INFINITY, refetchOnWindowFocus: false } },
   });
   cache.setQueryData(keys.me, ME_ROW);
-  cache.setQueryData(keys.members(PREVIEW_ORG_ID), [member(ME, "Ana"), member(BIA, "Bia")]);
+  cache.setQueryData(keys.members(PREVIEW_ORG_ID), [
+    member(ME, "Ana"),
+    member(BIA, "Bia"),
+    member(PREVIEW_GUEST, "Caio"),
+  ]);
   cache.setQueryData(keys.agents(PREVIEW_ORG_ID), AGENTS);
   cache.setQueryData(keys.formerAgents(PREVIEW_ORG_ID), []);
   cache.setQueryData(keys.recents(PREVIEW_ORG_ID), PREVIEW_PLACES);

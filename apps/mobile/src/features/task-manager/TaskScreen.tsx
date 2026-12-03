@@ -299,8 +299,11 @@ function Page({
   );
 }
 
-/** The agent's row: its face (its rings while it works), its name, how the task stands; it opens the agent. */
-function WhoRow({ agentId, working, state }: { agentId: string; working: boolean; state: ReactNode }) {
+/**
+ * The agent's row: its face (its rings while it works), its name, how the task stands; it opens the agent. Exported for
+ * the preview's rows (`app/preview/kit/rows`).
+ */
+export function WhoRow({ agentId, working, state }: { agentId: string; working: boolean; state: ReactNode }) {
   const { t } = useTranslation();
   const dir = useDirectory();
   const agent = dir.anyAgent(agentId);
@@ -491,7 +494,7 @@ function TaskSteps({
 }
 
 /** A step's mark: done, the orbit while it runs, amber while it waits on you, stopped, or failed. */
-function StepMark({
+export function StepMark({
   state,
   held,
   color,
@@ -510,9 +513,9 @@ function StepMark({
 
 /**
  * A step as a row of its group: its mark in the rows' leading column (so the hairline under it starts at its words),
- * what it did (15) and when on the right.
+ * what it did (15) and when on the right. Exported for the preview's rows.
  */
-function StepRow({
+export function StepRow({
   leading,
   label,
   time,

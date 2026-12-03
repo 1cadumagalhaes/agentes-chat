@@ -9,16 +9,43 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ActivityRow } from "@/features/activity/ActivityScreen";
 import { WorkspaceRowData } from "@/features/chat/row-data";
 import { ConversationItem } from "@/features/chats/ConversationRowView";
+import { BoardRow } from "@/features/dashboards/parts";
 import { silentApi } from "@/features/preview/me-stand-in";
-import { PREVIEW_CHATS, PREVIEW_INBOX, rowsStandInCache } from "@/features/preview/rows-stand-in";
+import {
+  PREVIEW_ACCOUNTS,
+  PREVIEW_CHATS,
+  PREVIEW_GUEST,
+  PREVIEW_INBOX,
+  PREVIEW_STEPS,
+  PREVIEW_TASKS,
+  rowsStandInCache,
+} from "@/features/preview/rows-stand-in";
 import { useTour } from "@/features/preview/tour";
 import { type SearchWords, useSearchModel } from "@/features/search/model";
 import { SearchBody } from "@/features/search/SearchBody";
 import { Face } from "@/features/shared/Face";
 import { ActionList, PushedHeader } from "@/features/shared/parts";
+import { rowState } from "@/features/task-manager/logic";
+import { StateLine } from "@/features/task-manager/parts";
+import { StepMark, StepRow, WhoRow } from "@/features/task-manager/TaskScreen";
 import { i18n, setLocale } from "@/providers/i18n";
 import { useOrgId } from "@/providers/org";
-import { Card, Count, GroupedList, GroupedRow, LIST_AVATAR, ListRow, Row, SCREEN_X, SectionHeader, Text } from "@/ui";
+import {
+  Card,
+  Count,
+  GroupedHeader,
+  GroupedList,
+  GroupedRow,
+  Icon,
+  LIST_AVATAR,
+  LIST_PREVIEW,
+  ListRow,
+  Row,
+  SCREEN_X,
+  SectionHeader,
+  Text,
+} from "@/ui";
+import { ReorderList } from "@/ui/ReorderList";
 import { TextScaleProvider } from "@/ui/text-scale";
 import { useTheme } from "@/ui/theme";
 import { APP_TEXT_SCALE, type AppTextSize } from "@/ui/type-scale";
@@ -32,17 +59,30 @@ const STEP_MS = 9000;
 const WALK_FROM_MS = 3500;
 
 /** The page's parts, in order: each step brings one to the top. */
-const PARTS = ["rows-search", "rows-chats", "rows-inbox", "rows-kit", "rows-settings"] as const;
+const PARTS = [
+  "rows-search",
+  "rows-chats",
+  "rows-inbox",
+  "rows-kit",
+  "rows-settings",
+  "rows-task",
+  "rows-people",
+  "rows-order",
+] as const;
 type Part = (typeof PARTS)[number];
+
+/** No task is being stopped here. */
+const NONE: ReadonlySet<string> = new Set();
 
 /**
  * Measuring builds only: the rows the app draws beside a face, with one to four lines of words, each list as its screen
- * draws it: the search's empty state with the places I was ("Onde você esteve", `SearchBody`), Conversas' rows
- * (`ConversationItem`), the inbox's (`ActivityRow`) and the kit's row (`ListRow`) with its dot and its chevron. On
- * stand-in agents, people and conversations (`rows-stand-in`); nothing reaches the server: the page has a cache of its
- * own and an API that never answers. It walks itself (`useTour`): a step per list, each scrolled to the top.
- * `?lang=en` draws it in another of the app's languages (Portuguese by default: the stand-in words are); `?text=xl`
- * at another of the person's text sizes (`APP_TEXT_SCALE`).
+ * draws it: the search's empty state with the places I was ("Where you were", `SearchBody`), Chats' rows
+ * (`ConversationItem`), the Inbox's (`ActivityRow`) and the kit's row (`ListRow`) with its dot and its chevron; a
+ * grouped list's, a sheet's and a card's rows; a task's screen (its agent's row and its steps), people, pinned messages,
+ * boards and an order that moves by its handles. On stand-in agents, people and conversations (`rows-stand-in`);
+ * nothing reaches the server: the page has a cache of its own and an API that never answers. It walks itself
+ * (`useTour`): a step per list, each scrolled to the top. `?lang=en` draws it in another of the app's languages
+ * (Portuguese by default: the stand-in words are); `?text=xl` at another of the person's text sizes (`APP_TEXT_SCALE`).
  */
 export default function PreviewKitRows() {
   const params = useLocalSearchParams<{ lang?: string; text?: string }>();
@@ -113,6 +153,9 @@ function Rows() {
         {part("rows-inbox", <Inbox />)}
         {part("rows-kit", <KitRows />)}
         {part("rows-settings", <OtherRows />)}
+        {part("rows-task", <TaskRows />)}
+        {part("rows-people", <PeopleRows />)}
+        {part("rows-order", <OrderRows />)}
       </ScrollView>
     </View>
   );
@@ -127,7 +170,7 @@ function EmptySearch() {
   return <SearchBody model={useSearchModel(words)} />;
 }
 
-/** Conversas' rows: two lines (a DM, a channel), three with where it lives over the line (a thread, a mission). */
+/** Chats' rows: two lines (a DM, a channel), three with where it lives over the line (a thread, a mission). */
 function Chats() {
   return (
     <>
@@ -152,8 +195,12 @@ function Inbox() {
   );
 }
 
-/** The kit's row with one to four lines, each with the time, the unread dot and the chevron at its end. */
+/**
+ * The kit's row with one to four lines, each with the time, the unread dot and the chevron at its end; then a task's
+ * row (Tasks: its check, its title and a line of its own that wraps: who has it and its state).
+ */
 function KitRows() {
+  const { colors } = useTheme();
   const face = (id: string) => <Face who={{ type: "agent", id }} size={LIST_AVATAR} live={false} />;
   return (
     <>
@@ -199,9 +246,30 @@ function KitRows() {
         chevron
         onPress={() => {}}
       />
+      <ListRow
+        divider
+        leading={<Icon name="circle" size={TASK_CHECK} color={colors.faint} />}
+        leadingSize={TASK_CHECK}
+        title="Revisar o contrato do fornecedor"
+        titleLines={2}
+        sub={
+          <View style={styles.subLine}>
+            <Text variant="small" tone="muted" style={LIST_PREVIEW}>
+              Atlas, Bia e Leo · vence amanhã às 18:00
+            </Text>
+            <Text variant="small" style={[LIST_PREVIEW, { color: colors.amber }]}>
+              Pergunta algo
+            </Text>
+          </View>
+        }
+        onPress={() => {}}
+      />
     </>
   );
 }
+
+/** A task's check in Tasks' list (`IssuesScreen`). */
+const TASK_CHECK = 24;
 
 /**
  * The app's other rows beside a face, an icon or a tile, with one line or more: a grouped list's (a setting with its
@@ -288,7 +356,169 @@ function OtherRows() {
   );
 }
 
+/**
+ * A task's screen as its rows stand (`TaskScreen`): its agent's row at work (two lines), waiting on its computer (three)
+ * and paused near its plan's limit, the state wrapping (four); then its steps: one line, a long one, one waiting on
+ * you and the one running.
+ */
+function TaskRows() {
+  const { colors } = useTheme();
+  const now = Date.now();
+  return (
+    <View style={[styles.grouped, { backgroundColor: colors.grouped }]}>
+      {PREVIEW_TASKS.map((task) => (
+        <View key={task.runId} style={styles.group}>
+          <GroupedList>
+            <WhoRow
+              agentId={task.agentId}
+              working={task.status === "running"}
+              state={<StateLine task={task} state={rowState(task, NONE)} now={now} />}
+            />
+          </GroupedList>
+        </View>
+      ))}
+      <GroupedHeader>{`Passos · ${PREVIEW_STEPS.length}`}</GroupedHeader>
+      <GroupedList>
+        {PREVIEW_STEPS.map((s) => (
+          <StepRow
+            key={s.key}
+            leading={<StepMark state={s.state} held={s.held} color="violet" />}
+            label={s.label}
+            time={s.time}
+            held={s.held}
+          />
+        ))}
+      </GroupedList>
+    </View>
+  );
+}
+
+/**
+ * A grouped list's rows with buttons at their end: the members' (a face, the name over the address, the chat button and
+ * ···; with who is from outside under them, three lines), pinned messages' (the time and the ×) and boards' (the
+ * thumbnail, the name over who made it).
+ */
+function PeopleRows() {
+  const { colors } = useTheme();
+  const person = (id: string) => <Face who={{ type: "person", id }} size={30} live={false} />;
+  const chat = (name: string) => [{ icon: "chat" as const, label: `Mensagem para ${name}`, onPress: () => {} }];
+  const unpin = (name: string) => ({ label: `Desafixar a mensagem de ${name}`, onPress: () => {} });
+  return (
+    <View style={[styles.grouped, { backgroundColor: colors.grouped }]}>
+      <GroupedHeader>Membros</GroupedHeader>
+      <GroupedList>
+        <GroupedRow
+          leading={person("preview-person")}
+          label="Bia"
+          sub="bia@example.com"
+          buttons={chat("Bia")}
+          more
+          onPress={() => {}}
+        />
+        <GroupedRow
+          leading={person(PREVIEW_GUEST)}
+          label="Caio"
+          sub="caio@example.com"
+          belowText="Convidado de fora do workspace"
+          buttons={chat("Caio")}
+          more
+          onPress={() => {}}
+        />
+      </GroupedList>
+      <GroupedHeader>Mensagens fixadas</GroupedHeader>
+      <GroupedList>
+        <GroupedRow
+          leading={<Face who={{ type: "agent", id: "preview-agent-leo" }} size={30} live={false} />}
+          label="Leo"
+          sub="Seis pacotes pra três pessoas dá 2 pra cada um."
+          value="9:41"
+          remove={unpin("Leo")}
+          onPress={() => {}}
+        />
+        <GroupedRow
+          leading={person("preview-person")}
+          label="Bia"
+          sub="Fechei a planilha com os números da semana."
+          value="Ontem"
+          remove={unpin("Bia")}
+          onPress={() => {}}
+        />
+      </GroupedList>
+      <GroupedHeader>Painéis</GroupedHeader>
+      <GroupedList>
+        <BoardRow
+          board={{
+            thumbs: [
+              { agentId: "preview-agent-atlas", w: 2 },
+              { agentId: "preview-agent-leo", w: 1 },
+              { agentId: "preview-agent-nina", w: 1 },
+            ],
+          }}
+          title="Vendas da semana"
+          sub="Criado por você · 4 widgets"
+          locked={false}
+          onPress={() => {}}
+        />
+        <BoardRow
+          board={{ thumbs: [{ agentId: "preview-agent-nina", w: 2 }] }}
+          title="Metas do time"
+          sub="Criado por Atlas · 2 widgets"
+          locked
+          onPress={() => {}}
+        />
+      </GroupedList>
+    </View>
+  );
+}
+
+/** An order moved by its handles (`ReorderList`), as the AI accounts' order: one, two and three lines. */
+function OrderRows() {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.grouped, { backgroundColor: colors.grouped }]}>
+      <GroupedHeader>Ordem de uso</GroupedHeader>
+      <GroupedList>
+        <ReorderList
+          items={PREVIEW_ACCOUNTS}
+          keyOf={(a) => a.id}
+          movable={PREVIEW_ACCOUNTS.length}
+          onMove={() => {}}
+          handleLabel={(a) => `Mover ${a.label}`}
+          renderItem={(a) => (
+            <GroupedRow
+              leading={
+                <Text variant="callout" tone="muted" style={styles.place}>
+                  {a.place}
+                </Text>
+              }
+              label={a.label}
+              {...(a.sub ? { sub: a.sub } : {})}
+              {...(a.state
+                ? {
+                    below: (
+                      <Text variant="footnote" numberOfLines={1} style={{ color: colors.amber }}>
+                        {a.state}
+                      </Text>
+                    ),
+                  }
+                : {})}
+              onPress={() => {}}
+            />
+          )}
+        />
+      </GroupedList>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   inset: { paddingHorizontal: SCREEN_X, paddingBottom: 16 },
+  // A grouped screen's gray under its lists, the screen's side room around them.
+  grouped: { paddingHorizontal: SCREEN_X, paddingTop: 12, paddingBottom: 24 },
+  group: { paddingBottom: 12 },
+  // As Tasks' line under a task's title: who has it and its state, the state under them when it doesn't fit.
+  subLine: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8, rowGap: 2, minWidth: 0 },
+  // As the AI accounts' order: the account's place, in figures of one width.
+  place: { minWidth: 24, textAlign: "center", fontVariant: ["tabular-nums"], fontWeight: "600" },
 });
