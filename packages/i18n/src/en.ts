@@ -6268,8 +6268,8 @@ export const en = {
       waiting_one: "{{count}} thing waiting on you",
       waiting_other: "{{count}} things waiting on you",
       calm: "Nothing waiting on you right now.",
-      new: "Your workspace is ready. Start here.",
-      newPersonal: "Everything's ready. Start here.",
+      ready: "Your workspace is ready.",
+      readyPersonal: "Everything's ready.",
     },
     start: {
       label: "When the app opens",
@@ -6299,7 +6299,7 @@ export const en = {
     action: { review: "Review", answer: "Answer", open: "Open" },
     calm: { title: "All caught up", text: "Your agents will tell you here when they need you." },
     /** One line back to the right hand's first-run checklist while a row is left (ADR 0155 §6). */
-    firstRun: "Pick up where you left off · {{done}} of {{total}}",
+    firstRun: "First steps · {{done}} of {{total}}",
   },
   notifications: {
     title: "Inbox",

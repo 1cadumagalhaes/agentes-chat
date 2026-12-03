@@ -5463,8 +5463,8 @@
     "summary": {
       "waiting_other": "有 {{count}} 件事在等你处理",
       "calm": "目前没有需要你处理的事。",
-      "new": "你的工作区已准备就绪，从这里开始吧。",
-      "newPersonal": "一切就绪，从这里开始吧。"
+      "ready": "你的工作区已准备就绪。",
+      "readyPersonal": "一切就绪。"
     },
     "start": {
       "label": "打开应用时",
@@ -5508,7 +5508,7 @@
       "title": "全部处理完了",
       "text": "当你的智能体需要你时，会在这里告诉你。"
     },
-    "firstRun": "从上次的地方继续 · {{done}}/{{total}}"
+    "firstRun": "入门步骤 · {{done}}/{{total}}"
   },
   "notifications": {
     "title": "收件箱",

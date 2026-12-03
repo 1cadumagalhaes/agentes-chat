@@ -5699,8 +5699,8 @@
       "waiting_one": "{{count}} Sache wartet auf dich",
       "waiting_other": "{{count}} Sachen warten auf dich",
       "calm": "Gerade wartet nichts auf dich.",
-      "new": "Dein Workspace ist bereit. Fang hier an.",
-      "newPersonal": "Alles ist bereit. Fang hier an."
+      "ready": "Dein Workspace ist bereit.",
+      "readyPersonal": "Alles ist bereit."
     },
     "start": {
       "label": "Wenn die App startet",
@@ -5742,7 +5742,7 @@
       "title": "Alles erledigt",
       "text": "Deine Agenten sagen dir hier Bescheid, wenn sie dich brauchen."
     },
-    "firstRun": "Mach weiter, wo du aufgehört hast · {{done}} von {{total}}"
+    "firstRun": "Erste Schritte · {{done}} von {{total}}"
   },
   "notifications": {
     "title": "Posteingang",

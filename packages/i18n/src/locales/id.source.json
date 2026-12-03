@@ -13944,11 +13944,11 @@
   "home.summary.calm": {
     "value": "Nothing waiting on you right now."
   },
-  "home.summary.new": {
-    "value": "Your workspace is ready. Start here."
+  "home.summary.ready": {
+    "value": "Your workspace is ready."
   },
-  "home.summary.newPersonal": {
-    "value": "Everything's ready. Start here."
+  "home.summary.readyPersonal": {
+    "value": "Everything's ready."
   },
   "home.start.label": {
     "value": "When the app opens"
@@ -14023,7 +14023,7 @@
     "value": "Your agents will tell you here when they need you."
   },
   "home.firstRun": {
-    "value": "Pick up where you left off · {{done}} of {{total}}"
+    "value": "First steps · {{done}} of {{total}}"
   },
   "notifications.title": {
     "value": "Inbox"

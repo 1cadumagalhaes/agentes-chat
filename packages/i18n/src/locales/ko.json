@@ -5461,8 +5461,8 @@
     "summary": {
       "waiting_other": "나를 기다리는 항목 {{count}}개",
       "calm": "지금은 나를 기다리는 항목이 없어요.",
-      "new": "워크스페이스가 준비됐어요. 여기서 시작하세요.",
-      "newPersonal": "모두 준비됐어요. 여기서 시작하세요."
+      "ready": "워크스페이스가 준비됐어요.",
+      "readyPersonal": "모두 준비됐어요."
     },
     "start": {
       "label": "앱을 열 때",
@@ -5504,7 +5504,7 @@
       "title": "모두 확인했어요",
       "text": "에이전트가 나를 필요로 하면 여기서 알려 줄 거예요."
     },
-    "firstRun": "하던 곳에서 이어서 · {{total}}개 중 {{done}}개"
+    "firstRun": "첫 단계 · {{total}}개 중 {{done}}개"
   },
   "notifications": {
     "title": "받은편지함",

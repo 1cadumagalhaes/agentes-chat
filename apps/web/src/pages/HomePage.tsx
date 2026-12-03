@@ -99,7 +99,8 @@ export function HomePage() {
     .filter((a) => listsAgent(org, a) && canTalk(a))
     .sort((a, b) => (lastTalk.get(b.id) ?? "").localeCompare(lastTalk.get(a.id) ?? ""));
 
-  // The right hand's first-run checklist (ADR 0155 §6), while a row is left: one line back to it, never a second list.
+  // The right hand's first-run checklist (ADR 0155 §6), while a row is left: the greeting's line leads back to it, never
+  // a second list.
   const lodi = dir.agents.find(isRightHand);
   const firstRun = useFirstRun(lodi);
   const showSteps = firstRun.ready && firstRun.state === "open";
@@ -108,7 +109,7 @@ export function HomePage() {
 
   const summary =
     waitingCount === 0 && working.length === 0
-      ? t(showSteps ? modeKey(org, "home.summary.new") : "home.summary.calm")
+      ? t(showSteps ? modeKey(org, "home.summary.ready") : "home.summary.calm")
       : [
           waitingCount > 0 ? t("home.summary.waiting", { count: waitingCount }) : "",
           working.length > 0 ? t("sky.working", { count: working.length }) : "",
@@ -120,30 +121,28 @@ export function HomePage() {
     <div className="page page--list home">
       <PageHeader
         title={t(`home.greeting.${dayPart(new Date(now).getHours())}`, { name: firstName(me.user.name) })}
-        meta={loaded && summary}
+        meta={
+          showSteps && lodi ? (
+            <>
+              {loaded && summary}{" "}
+              <Link
+                className="home-steps"
+                to="/org/$orgId/dm/agent/$agentId"
+                params={{ orgId: org.id, agentId: lodi.id }}
+              >
+                {t("home.firstRun", {
+                  done: firstRun.steps.filter((s) => firstRun.done.has(s)).length,
+                  total: firstRun.steps.length,
+                })}
+                <Icon name="chevronRight" size={14} />
+              </Link>
+            </>
+          ) : (
+            loaded && summary
+          )
+        }
         actions={<StartChoice />}
       />
-
-      {showSteps && lodi && (
-        <Link
-          className="home-continue ac-mediarow ac-mediarow--row"
-          to="/org/$orgId/dm/agent/$agentId"
-          params={{ orgId: org.id, agentId: lodi.id }}
-        >
-          <span className="ac-mediarow__face">
-            <AgentAvatar agentId={lodi.id} name={lodi.name} size="sm" />
-          </span>
-          <span className="ac-mediarow__head">
-            {t("home.firstRun", {
-              done: firstRun.steps.filter((s) => firstRun.done.has(s)).length,
-              total: firstRun.steps.length,
-            })}
-          </span>
-          <span className="ac-mediarow__end">
-            <Icon name="chevronRight" size={16} />
-          </span>
-        </Link>
-      )}
 
       {/* Being deleted, the workspace takes no message: the line on top says why. */}
       {askable.length > 0 && !org.deletion && <AskAgent agents={askable} composer={composer} />}

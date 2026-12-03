@@ -230,29 +230,28 @@ html:not([data-pointer]) :is(a, button).home-row:focus-visible {
   }
 }
 
-/* The right hand's first run while a row is left (ADR 0155 §6): one line back to its checklist. */
-/* A MediaRow (the kit's `.ac-mediarow`): Lodi's face on the first line of words that wrap on a phone, the chevron at
-   that line's end; one line sits in the middle of the row. */
-.home-continue {
-  align-content: center;
-  min-height: 48px;
-  padding: 8px 14px;
-  /* Every surface on Início in one shape: the card's (its cut corner too). */
-  border-radius: var(--radius-section) var(--radius-section) var(--radius-section) 4px;
-  background: var(--surface-raised);
-  box-shadow: var(--card-shadow);
+/* The right hand's first run while a row is left (ADR 0155 §6): in the greeting's line, the way back to its checklist. */
+.home-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
   color: var(--ink);
-  font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
 }
-.home-continue > .ac-mediarow__head {
-  font-weight: 600;
+.home-steps > .ac-icon {
+  flex: none;
 }
-.home-continue > .ac-mediarow__end > .ac-icon {
-  color: var(--ink-muted);
+.home-steps:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--line2);
+  text-underline-offset: 3px;
 }
-html:not([data-pointer]) .home-continue:focus-visible {
-  box-shadow: var(--field-ring);
+html:not([data-pointer]) .home-steps:focus-visible {
+  outline: none;
+  border-radius: 4px;
+  box-shadow: var(--focus-ring);
 }
 
 /* "Continuar de onde parou": a place where someone wrote after I left shows the sidebar's unread pill at its edge. */

@@ -5481,8 +5481,8 @@
     "summary": {
       "waiting_other": "{{count}} hal menunggumu",
       "calm": "Tidak ada yang menunggumu saat ini.",
-      "new": "Ruang kerjamu sudah siap. Mulai dari sini.",
-      "newPersonal": "Semua sudah siap. Mulai dari sini."
+      "ready": "Ruang kerjamu sudah siap.",
+      "readyPersonal": "Semua sudah siap."
     },
     "start": {
       "label": "Saat aplikasi dibuka",
@@ -5526,7 +5526,7 @@
       "title": "Semua beres",
       "text": "Agenmu akan memberi tahu di sini saat mereka membutuhkanmu."
     },
-    "firstRun": "Lanjutkan dari terakhir · {{done}} dari {{total}}"
+    "firstRun": "Langkah pertama · {{done}} dari {{total}}"
   },
   "notifications": {
     "title": "Kotak masuk",

@@ -5885,8 +5885,8 @@
       "waiting_many": "{{count}} cose ti aspettano",
       "waiting_other": "{{count}} cose ti aspettano",
       "calm": "Niente ti aspetta al momento.",
-      "new": "Il tuo spazio di lavoro è pronto. Inizia da qui.",
-      "newPersonal": "Tutto pronto. Inizia da qui."
+      "ready": "Il tuo spazio di lavoro è pronto.",
+      "readyPersonal": "Tutto pronto."
     },
     "start": {
       "label": "All'apertura dell'app",
@@ -5930,7 +5930,7 @@
       "title": "Tutto in pari",
       "text": "I tuoi agenti ti avviseranno qui quando avranno bisogno di te."
     },
-    "firstRun": "Riprendi da dove eri · {{done}} di {{total}}"
+    "firstRun": "Primi passi · {{done}} di {{total}}"
   },
   "notifications": {
     "title": "Posta in arrivo",

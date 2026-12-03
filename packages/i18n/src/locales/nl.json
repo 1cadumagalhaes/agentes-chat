@@ -5696,8 +5696,8 @@
       "waiting_one": "{{count}} ding wacht op jou",
       "waiting_other": "{{count}} dingen wachten op jou",
       "calm": "Er wacht nu niets op jou.",
-      "new": "Je werkruimte is klaar. Begin hier.",
-      "newPersonal": "Alles is klaar. Begin hier."
+      "ready": "Je werkruimte is klaar.",
+      "readyPersonal": "Alles is klaar."
     },
     "start": {
       "label": "Als de app opent",
@@ -5741,7 +5741,7 @@
       "title": "Je bent helemaal bij",
       "text": "Je agents laten je hier weten als ze je nodig hebben."
     },
-    "firstRun": "Ga verder waar je was · {{done}} van {{total}}"
+    "firstRun": "Eerste stappen · {{done}} van {{total}}"
   },
   "notifications": {
     "title": "Postvak IN",
