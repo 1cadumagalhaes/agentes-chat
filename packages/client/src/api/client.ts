@@ -79,6 +79,7 @@ import type {
   AgentUsage,
   AiAccounts,
   AiStatus,
+  AnalyticsBatch,
   ApiRule,
   AppConsent,
   AppConsentDecision,
@@ -546,8 +547,13 @@ export interface ApiClient {
     updateMe(input: { locale: AppLocale; auto?: boolean }): Promise<void>;
     /** My own area, asked once during the onboarding, or `skipped` (`PUT /me/work-area`). */
     setWorkArea(area: WorkAreaAnswer): Promise<void>;
-    /** Whether my browsers send product analytics (`PUT /me/product-analytics`), on every device. */
+    /** Whether the server sends product analytics about me (`PUT /me/product-analytics`), on every device. */
     setProductAnalytics(on: boolean): Promise<void>;
+    /**
+     * What I did, for product analytics (`POST /me/events`, ADR 0274): sent even as the page closes. The server takes it
+     * whether or not it goes anywhere.
+     */
+    sendEvents(batch: AnalyticsBatch): Promise<void>;
     /** A one-time sign-in for the phone app, shown as a QR code. */
     phoneSignIn(): Promise<PhoneSignIn>;
     /**

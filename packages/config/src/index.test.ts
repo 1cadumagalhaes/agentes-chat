@@ -352,38 +352,32 @@ describe("loadConfig", () => {
     expect(() => loadConfig({ ...valid, INSTALL_MODE: "kubernetes" })).toThrow(/INSTALL_MODE/);
   });
 
-  test("product analytics: off unless a provider is named, each with what it needs, and the secret key redacted", () => {
-    expect(loadConfig(valid).ANALYTICS_PROVIDER).toBeUndefined();
+  test("product analytics: off unless a collector is named, its key redacted, and a key alone refused", () => {
+    expect(loadConfig(valid).ANALYTICS_API_URL).toBeUndefined();
     expect(productAnalyticsOf(loadConfig(valid))).toBeNull();
-    const himetrica = loadConfig({
+    const on = loadConfig({
       ...valid,
-      ANALYTICS_PROVIDER: "himetrica",
-      ANALYTICS_API_KEY: "pub",
-      ANALYTICS_SECRET_KEY: "hm_sk_test",
+      ANALYTICS_API_URL: "https://collector.example/v1/batch",
+      ANALYTICS_API_KEY: "collector-key",
+      ANALYTICS_VISITOR_COOKIE: "site_vid",
     });
-    expect(productAnalyticsOf(himetrica)).toEqual({
-      provider: "himetrica",
-      key: "pub",
-      secretKey: "hm_sk_test",
-      url: "https://app.himetrica.com",
+    expect(productAnalyticsOf(on)).toEqual({
+      url: "https://collector.example/v1/batch",
+      key: "collector-key",
+      visitorCookie: "site_vid",
     });
-    expect(redactConfig(himetrica).ANALYTICS_SECRET_KEY).toBe("********");
-    const http = loadConfig({
-      ...valid,
-      ANALYTICS_PROVIDER: "http",
-      ANALYTICS_API_URL: "https://collector.example/v1",
-    });
-    expect(productAnalyticsOf(http)).toEqual({
-      provider: "http",
+    expect(redactConfig(on).ANALYTICS_API_KEY).toBe("********");
+    expect(productAnalyticsOf(loadConfig({ ...valid, ANALYTICS_API_URL: "https://collector.example" }))).toEqual({
+      url: "https://collector.example",
       key: null,
-      secretKey: null,
-      url: "https://collector.example/v1",
+      visitorCookie: null,
     });
-    expect(() => loadConfig({ ...valid, ANALYTICS_PROVIDER: "himetrica" })).toThrow(/needs ANALYTICS_API_KEY/);
-    expect(() => loadConfig({ ...valid, ANALYTICS_PROVIDER: "http" })).toThrow(/needs ANALYTICS_API_URL/);
-    expect(() => loadConfig({ ...valid, ANALYTICS_API_KEY: "pub" })).toThrow(/need ANALYTICS_PROVIDER/);
-    expect(() => loadConfig({ ...valid, ANALYTICS_SECRET_KEY: "hm_sk_test" })).toThrow(/need ANALYTICS_PROVIDER/);
-    expect(() => loadConfig({ ...valid, ANALYTICS_PROVIDER: "elsewhere" })).toThrow(/ANALYTICS_PROVIDER/);
+    expect(() => loadConfig({ ...valid, ANALYTICS_API_KEY: "collector-key" })).toThrow(/need ANALYTICS_API_URL/);
+    expect(() => loadConfig({ ...valid, ANALYTICS_VISITOR_COOKIE: "site_vid" })).toThrow(/need ANALYTICS_API_URL/);
+    expect(() => loadConfig({ ...valid, ANALYTICS_API_URL: "not an address" })).toThrow(/ANALYTICS_API_URL/);
+    expect(() =>
+      loadConfig({ ...valid, ANALYTICS_API_URL: "https://collector.example", ANALYTICS_VISITOR_COOKIE: "a b" }),
+    ).toThrow(/ANALYTICS_VISITOR_COOKIE/);
   });
 
   test("the bot check's two keys go together, and unset there is none", () => {

@@ -1750,6 +1750,9 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         log("account.setProductAnalytics", on);
         if (state.me) state.me.user.productAnalytics = on;
       },
+      sendEvents: async (batch) => {
+        log("account.sendEvents", batch);
+      },
       addPassword: async (password) => {
         log("account.addPassword", { password });
         if (state.me) state.me.user.hasPassword = true;

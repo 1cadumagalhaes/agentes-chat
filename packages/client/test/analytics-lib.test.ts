@@ -1,170 +1,174 @@
 import { describe, expect, test } from "bun:test";
-import type { ProductAnalyticsConfig } from "../src/api/types";
-import { type AnalyticsAdapter, type AnalyticsLoader, createAnalytics } from "../src/lib/analytics";
+import type { AnalyticsBatch } from "../src/api/types";
+import { type AnalyticsSend, createAnalytics } from "../src/lib/analytics";
 
-const CONFIG: ProductAnalyticsConfig = { provider: "http", key: "pub", url: "https://collector.example/v1/events" };
-const ANA = { id: "u-ana", email: "ana@example.com", language: "pt-BR" };
-const BEN = { id: "u-ben", email: "ben@example.com", language: "en" };
+const ANA = { id: "u-ana", language: "pt-BR" };
+const BEN = { id: "u-ben", language: "en" };
 
-/** A loader whose adapters write every call to one log, and how many times it loaded. */
+/** A send that keeps each batch, as names, and fails while `failing` says so. */
 function recorder() {
-  const log: string[] = [];
-  let loads = 0;
-  const adapter: AnalyticsAdapter = {
-    identify: (p) => log.push(`identify ${p.id} ${p.email} ${p.language}`),
-    page: (path) => log.push(`page ${path}`),
-    track: (event, props) => log.push(`track ${event}${props ? ` ${JSON.stringify(props)}` : ""}`),
-    reset: () => log.push("reset"),
-    stop: () => log.push("stop"),
+  const batches: AnalyticsBatch[] = [];
+  let failing = false;
+  const send: AnalyticsSend = async (batch) => {
+    if (failing) throw new Error("offline");
+    batches.push(batch);
   };
-  const load: AnalyticsLoader = async () => {
-    loads += 1;
-    return adapter;
+  const names = () => batches.map((b) => b.events.map((e) => (e.type === "page" ? e.path : e.event)));
+  return {
+    batches,
+    send,
+    names,
+    fail: (on: boolean) => {
+      failing = on;
+    },
   };
-  return { log, load, loads: () => loads };
 }
 
-/** Lets the loader's promise land. */
+/** Lets a send's promise land. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Long enough that only `flush` sends, unless a test waits for it. */
+const SLOW = { flushMs: 60_000 };
 
 describe("createAnalytics", () => {
-  test("calls made before the config and the person are known wait, then go after the identify", async () => {
-    const { log, load } = recorder();
-    const analytics = createAnalytics(load);
+  test("calls made before the server and the person are known wait, then go together with the app's language", async () => {
+    const r = recorder();
+    const analytics = createAnalytics(SLOW);
     analytics.track("onboarding_started");
     analytics.page("/onboarding/purpose");
-    analytics.configure(CONFIG);
+    analytics.configure(r.send);
+    analytics.flush();
     await settle();
-    expect(log).toEqual([]);
+    expect(r.batches).toEqual([]);
     analytics.setPerson(ANA);
+    analytics.flush();
     await settle();
-    expect(log).toEqual([
-      "identify u-ana ana@example.com pt-BR",
-      "track onboarding_started",
-      "page /onboarding/purpose",
-    ]);
+    expect(r.names()).toEqual([["onboarding_started", "/onboarding/purpose"]]);
+    expect(r.batches[0]?.locale).toBe("pt-BR");
+    expect(Number.isNaN(Date.parse(r.batches[0]?.events[0]?.at ?? ""))).toBe(false);
     expect(analytics.on()).toBe(true);
   });
 
-  test("with no provider, or the person turned it off, nothing loads and the waiting calls are dropped", async () => {
-    const none = recorder();
-    const noProvider = createAnalytics(none.load);
-    noProvider.track("onboarding_started");
-    noProvider.configure(null);
-    noProvider.setPerson(ANA);
-    noProvider.track("onboarding_finished");
-    await settle();
-    expect(none.loads()).toBe(0);
-    expect(none.log).toEqual([]);
-    expect(noProvider.on()).toBe(false);
-
-    const off = recorder();
-    const turnedOff = createAnalytics(off.load);
-    turnedOff.page("/onboarding/purpose");
-    turnedOff.configure(CONFIG);
-    turnedOff.setPerson(null);
-    turnedOff.track("onboarding_finished");
-    await settle();
-    expect(off.loads()).toBe(0);
-    expect(off.log).toEqual([]);
+  test("they go by themselves after a while", async () => {
+    const r = recorder();
+    const analytics = createAnalytics({ flushMs: 5 });
+    analytics.configure(r.send);
+    analytics.setPerson(ANA);
+    analytics.track("onboarding_area_picked", { area: "sales" });
+    await sleep(30);
+    expect(r.batches).toEqual([
+      {
+        events: [{ type: "track", event: "onboarding_area_picked", props: { area: "sales" }, at: expect.any(String) }],
+        locale: "pt-BR",
+      },
+    ]);
   });
 
-  test("turning it off forgets the person and stops the adapter; later calls go nowhere", async () => {
-    const { log, load } = recorder();
-    const analytics = createAnalytics(load);
-    analytics.configure(CONFIG);
-    analytics.setPerson(ANA);
+  test("where the server doesn't collect, or the person turned it off, nothing goes and what waited is dropped", async () => {
+    const none = recorder();
+    const noServer = createAnalytics(SLOW);
+    noServer.track("onboarding_started");
+    noServer.configure(null);
+    noServer.setPerson(ANA);
+    noServer.track("onboarding_finished");
+    noServer.flush();
     await settle();
+    expect(none.batches).toEqual([]);
+    expect(noServer.on()).toBe(false);
+
+    const off = recorder();
+    const turnedOff = createAnalytics(SLOW);
+    turnedOff.page("/onboarding/purpose");
+    turnedOff.configure(off.send);
+    turnedOff.setPerson(null);
+    turnedOff.track("onboarding_finished");
+    turnedOff.flush();
+    await settle();
+    expect(off.batches).toEqual([]);
+  });
+
+  test("turning it off drops what waits; later calls go nowhere", async () => {
+    const r = recorder();
+    const analytics = createAnalytics(SLOW);
+    analytics.configure(r.send);
+    analytics.setPerson(ANA);
+    analytics.track("onboarding_started");
     analytics.setPerson(null);
     analytics.track("onboarding_finished");
-    analytics.page("/welcome");
+    analytics.flush();
     await settle();
-    expect(log).toEqual(["identify u-ana ana@example.com pt-BR", "reset", "stop"]);
+    expect(r.batches).toEqual([]);
     expect(analytics.on()).toBe(false);
   });
 
-  test("a new e-mail or language says the same person again; another account starts after a reset", async () => {
-    const { log, load, loads } = recorder();
-    const analytics = createAnalytics(load);
-    analytics.configure(CONFIG);
+  test("another account on the device drops what the one before left waiting", async () => {
+    const r = recorder();
+    const analytics = createAnalytics(SLOW);
+    analytics.configure(r.send);
     analytics.setPerson(ANA);
-    await settle();
-    analytics.setPerson({ ...ANA, email: "ana@new.example.com" });
-    analytics.setPerson({ ...ANA, email: "ana@new.example.com" });
+    analytics.track("onboarding_started");
     analytics.setPerson(BEN);
+    analytics.track("member_onboarding_started");
+    analytics.flush();
     await settle();
-    expect(log).toEqual([
-      "identify u-ana ana@example.com pt-BR",
-      "identify u-ana ana@new.example.com pt-BR",
-      "reset",
-      "identify u-ben ben@example.com en",
-    ]);
-    expect(loads()).toBe(1);
+    expect(r.names()).toEqual([["member_onboarding_started"]]);
+    expect(r.batches[0]?.locale).toBe("en");
   });
 
   test("the same page twice in a row is said once", async () => {
-    const { log, load } = recorder();
-    const analytics = createAnalytics(load);
-    analytics.configure(CONFIG);
+    const r = recorder();
+    const analytics = createAnalytics(SLOW);
+    analytics.configure(r.send);
     analytics.setPerson(ANA);
-    await settle();
     analytics.page("/onboarding/name");
     analytics.page("/onboarding/name");
     analytics.page("/onboarding/area");
-    expect(log.filter((line) => line.startsWith("page"))).toEqual(["page /onboarding/name", "page /onboarding/area"]);
+    analytics.flush();
+    await settle();
+    expect(r.names()).toEqual([["/onboarding/name", "/onboarding/area"]]);
   });
 
-  test("another provider stops the one running and loads the new one", async () => {
-    const { log, load, loads } = recorder();
-    const analytics = createAnalytics(load);
-    analytics.configure(CONFIG);
+  test("a batch that didn't get through waits and goes again, before what came after", async () => {
+    const r = recorder();
+    const analytics = createAnalytics(SLOW);
+    analytics.configure(r.send);
     analytics.setPerson(ANA);
-    await settle();
-    analytics.configure(CONFIG);
-    analytics.configure({ ...CONFIG, key: "other" });
-    await settle();
-    expect(loads()).toBe(2);
-    expect(log).toEqual([
-      "identify u-ana ana@example.com pt-BR",
-      "reset",
-      "stop",
-      "identify u-ana ana@example.com pt-BR",
-    ]);
-  });
-
-  test("an adapter that throws never reaches the app", async () => {
-    const throwing: AnalyticsAdapter = {
-      identify: () => {
-        throw new Error("down");
-      },
-      page: () => {
-        throw new Error("down");
-      },
-      track: () => {
-        throw new Error("down");
-      },
-      reset: () => {
-        throw new Error("down");
-      },
-      stop: () => {
-        throw new Error("down");
-      },
-    };
-    const analytics = createAnalytics(async () => throwing);
-    analytics.configure(CONFIG);
-    analytics.setPerson(ANA);
-    await settle();
-    expect(() => analytics.track("onboarding_started")).not.toThrow();
-    expect(() => analytics.page("/welcome")).not.toThrow();
-    expect(() => analytics.setPerson(null)).not.toThrow();
-  });
-
-  test("a loader that fails drops the waiting calls", async () => {
-    const analytics = createAnalytics(() => Promise.reject(new Error("no script")));
+    r.fail(true);
     analytics.track("onboarding_started");
-    analytics.configure(CONFIG);
-    analytics.setPerson(ANA);
+    analytics.flush();
     await settle();
-    expect(() => analytics.track("onboarding_finished")).not.toThrow();
+    expect(r.batches).toEqual([]);
+    r.fail(false);
+    analytics.track("onboarding_finished");
+    // Still waiting after the failure: a flush now doesn't hammer the server.
+    analytics.flush();
+    await settle();
+    expect(r.batches).toEqual([]);
+    expect(analytics.on()).toBe(true);
+    analytics.configure(null);
+  });
+
+  test("a full batch goes at once, the rest after it", async () => {
+    const r = recorder();
+    const analytics = createAnalytics(SLOW);
+    analytics.configure(r.send);
+    analytics.setPerson(ANA);
+    for (let i = 0; i < 50; i++) analytics.track("onboarding_app_connect", { n: i });
+    await settle();
+    expect(r.batches.map((b) => b.events.length)).toEqual([50]);
+  });
+
+  test("a send that throws never reaches the app", async () => {
+    const analytics = createAnalytics(SLOW);
+    analytics.configure(() => {
+      throw new Error("down");
+    });
+    analytics.setPerson(ANA);
+    expect(() => analytics.track("onboarding_started")).not.toThrow();
+    expect(() => analytics.flush()).not.toThrow();
+    await settle();
+    expect(() => analytics.page("/welcome")).not.toThrow();
+    analytics.configure(null);
   });
 });

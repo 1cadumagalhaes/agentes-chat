@@ -1,5 +1,4 @@
 import { isIP } from "node:net";
-import { ANALYTICS_PROVIDER_IDS, ANALYTICS_PROVIDERS } from "@agenteschat/tokens/analytics";
 import { z } from "zod";
 import { parseFirebaseServiceAccount, parsePemKey } from "./pem";
 
@@ -1502,30 +1501,27 @@ export const envVars = {
       "How this server was installed, as the usage report says it: `docker`, `native` or `desktop`. The desktop app sets it, and `agentes-server` (no Docker) when it isn't set. Unset: `docker` inside a container, else `native`.",
     section: "Usage report",
   },
-  ANALYTICS_PROVIDER: {
-    schema: z.enum(ANALYTICS_PROVIDER_IDS).optional(),
-    // The providers' lines come from their list (`@agenteschat/tokens/analytics`), as the apps and the server read it.
-    description: `Product analytics, sent by each signed-in person's browser (the onboarding's steps and a few of its events) and, with \`ANALYTICS_SECRET_KEY\`, by this server (what happens inside the workspaces), under their account id (the browser also says their e-mail and language, so a provider can match them with their payments), never a name or anything anyone writes. Analytics is on by default; the onboarding says so, and each person turns it off there or under Settings › Your account. ${ANALYTICS_PROVIDER_IDS.map((id) => `\`${id}\`: ${ANALYTICS_PROVIDERS[id].about}.`).join(" ")} Unset (default): nothing is sent and no analytics code loads.`,
+  ANALYTICS_API_URL: {
+    schema: z.url().optional(),
+    description:
+      "Where product analytics goes: a collector that takes a JSON batch in the Segment spec's shape (`{ batch: [...] }` of `identify`, `track` and `page` calls) by `POST`. It holds what each signed-in person's app does in the onboarding and what happens inside the workspaces (a connector connected, a skill added, each workspace's first of them), under their account id, with their e-mail and language in `identify` (so a collector can match them with their payments), never a name or anything anyone writes. The apps send to this server, which forwards from its job queue: no browser talks to the collector, and no analytics code of anyone else's loads. On by default for each person; the onboarding says so, and each person turns it off there or under Settings › Your account. Unset (default): nothing is sent, and the apps neither say it nor show the switch.",
     section: "Product analytics",
   },
   ANALYTICS_API_KEY: {
     schema: z.string().min(1).max(500).optional(),
     description:
-      "The analytics project's public key (`ANALYTICS_PROVIDER`), which every browser that opens this server gets: a tracking key is public by design. With `http`, sent as `Authorization: Bearer <key>` when set.",
-    section: "Product analytics",
-  },
-  ANALYTICS_API_URL: {
-    schema: z.url().optional(),
-    description:
-      "Where product analytics goes (`ANALYTICS_PROVIDER`). Unset: the provider's own address, for one that has it; a provider without one needs it.",
-    section: "Product analytics",
-  },
-  ANALYTICS_SECRET_KEY: {
-    schema: z.string().min(1).max(500).optional(),
-    description:
-      "The analytics project's secret key, for the events this server sends itself (`ANALYTICS_PROVIDER`): what happens inside the workspaces, whatever app it was done from, such as a connector connected, a skill added or an agent created, and each workspace's first of them. Under the account id only, never a name or anything anyone wrote, and never for a person who turned analytics off. What it is for each provider is in its line under `ANALYTICS_PROVIDER`; `http` sends it as `Authorization: Bearer <key>` (unset: `ANALYTICS_API_KEY`). Unset: only the browsers' events are sent, where the provider needs a key of its own for the server's.",
+      "The collector's key (`ANALYTICS_API_URL`), sent as `Authorization: Bearer <key>`. This server's alone: no app ever gets it.",
     section: "Product analytics",
     secret: true,
+  },
+  ANALYTICS_VISITOR_COOKIE: {
+    schema: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{1,64}$/)
+      .optional(),
+    description:
+      "The name of a cookie a site on this server's domain sets with its visitor's id (an analytics tag on the website, with its cookie on the parent domain): sent with `identify` as `anonymousId`, so the collector can put a visit to the website before sign-up with the account. Unset: no `anonymousId`.",
+    section: "Product analytics",
   },
   LOG_LEVEL: {
     schema: z.enum(["debug", "info", "warn", "error"]).default("info"),

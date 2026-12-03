@@ -956,8 +956,8 @@ export async function setMyWorkArea(db: Database, userId: string, area: string) 
 }
 
 /**
- * Whether the person's browsers send product analytics (`ANALYTICS_PROVIDER`): turned off or on again by the person, in
- * the onboarding or under Settings › Your account. About the person, on every device.
+ * Whether this server sends product analytics about the person (`ANALYTICS_API_URL`, ADR 0274): turned off or on again
+ * by the person, in the onboarding or under Settings › Your account. About the person, on every device.
  */
 export async function setMyProductAnalytics(db: Database, userId: string, on: boolean) {
   await db.update(users).set({ productAnalytics: on }).where(eq(users.id, userId));

@@ -353,8 +353,7 @@ async function boot(
         source,
       ]),
     ),
-    // Product analytics this server sends itself (what happens in the workspaces), only with a provider and the key
-    // its server API takes; the browsers' own events don't come through here.
+    // Product analytics' collector (ADR 0274): the apps' events and the workspaces' own, only with `ANALYTICS_API_URL`.
     productAnalytics: createProductAnalyticsSender(productAnalyticsOf(config)),
   };
   log.info("platform file storage", { kind: defaults.platformBlobs.kind });
@@ -458,7 +457,7 @@ async function boot(
   enableOpenRouterModels(fetch);
   applyBootSwitches(config, log);
   enableAccountContacts(config.PUBLIC_URL, adapters.email);
-  // Product analytics the server sends (what happens in the workspaces): queued only with a sender to send it.
+  // Product analytics: queued only with a collector to send it to.
   enableProductEvents(Boolean(adapters.productAnalytics));
   if (config.OPERATOR_API_TOKEN) {
     // Before the API serves a page: a caller restarting after a restore must find these rows first.

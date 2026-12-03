@@ -48,6 +48,7 @@ import {
   orgLogoFile,
   pinnedOwner,
   previewInvitation,
+  queueAppEvents,
   queueInvitationEmail,
   removalPreview,
   removeAvatar,
@@ -91,8 +92,15 @@ import {
   workspaceDeletions,
   workspaceMode,
 } from "@agenteschat/engine";
-import { ANALYTICS_PROVIDER_IDS } from "@agenteschat/tokens/analytics";
+import {
+  ANALYTICS_BATCH_MAX,
+  ANALYTICS_EVENTS,
+  ANALYTICS_PAGES,
+  ANALYTICS_PROP_TEXT_MAX,
+  ANALYTICS_PROPS_MAX,
+} from "@agenteschat/tokens/analytics";
 import { createRoute, z } from "@hono/zod-openapi";
+import { getCookie } from "hono/cookie";
 import {
   authUiConfig,
   changeAccountEmail,
@@ -133,6 +141,10 @@ import {
 import { AccentColor, Invitation, Member, Organization, Role } from "./schemas";
 
 const tags = ["Account"];
+/** An app sends a batch every few seconds while someone works: more than this in a minute is a loop, dropped. */
+const APP_EVENTS_PER_MINUTE = { limit: 30, windowMs: 60_000 };
+/** A visitor id as a website's analytics tag writes it: letters, digits and a few marks, nothing long. */
+const VISITOR_ID = /^[A-Za-z0-9._:-]{1,128}$/;
 /** E-mail lookups on the sign-in screen: enough for typos and a few accounts, not for listing who has one. */
 const SIGN_IN_OPTIONS_PER_IP = { limit: 30, windowMs: 10 * 60_000 };
 /** The same on registered hosts, which run no bot check (ADR 0194), counted apart. */
@@ -378,6 +390,7 @@ export function accountRoutes(deps: AppDeps) {
     "/me/password",
     "/me/work-area",
     "/me/product-analytics",
+    "/me/events",
     "/phone-sign-in",
     "/account",
     "/account/*",
@@ -466,17 +479,10 @@ export function accountRoutes(deps: AppDeps) {
                 description:
                   "The same for the phone app (`SENTRY_MOBILE_DSN`, else `SENTRY_WEB_DSN`); `release` is the server's, the app files its reports under its own.",
               }),
-            productAnalytics: z
-              .object({
-                provider: z.enum(ANALYTICS_PROVIDER_IDS),
-                key: z.string().nullable().openapi({ description: "The project's public key; null: none." }),
-                url: z.string().nullable().openapi({ description: "Where events go; null: the provider's own." }),
-              })
-              .nullable()
-              .openapi({
-                description:
-                  "Where the web app sends product analytics (`ANALYTICS_PROVIDER`, `ANALYTICS_API_KEY`, `ANALYTICS_API_URL`): signed in, unless the person turned it off (`me`'s `productAnalytics`). Each provider is an adapter of the web app's; `http` posts each event as JSON in the Segment spec's shape. Null: nothing is sent and no analytics code loads.",
-              }),
+            productAnalytics: z.boolean().openapi({
+              description:
+                "This server sends product analytics (`ANALYTICS_API_URL`, ADR 0274): the apps say the onboarding's steps and a few events (`POST /me/events`) and show the person's switch (`me`'s `productAnalytics`). False: nothing is sent, and the apps neither say it nor show the switch.",
+            }),
             localOnly: z.boolean().openapi({
               description:
                 "A computer's own install (`INSTALL_MODE` desktop or native) whose `PUBLIC_URL` only that computer answers: invitation links and other links it hands out open nowhere else, so the apps say so where people invite.",
@@ -512,7 +518,6 @@ export function accountRoutes(deps: AppDeps) {
         dsn ? { dsn, environment: config.SENTRY_ENVIRONMENT, release: releaseOf(config) } : null;
       const host = c.req.header("host");
       const look = await hostLook(db, host);
-      const analytics = productAnalyticsOf(config);
       return c.json(
         {
           // Sign-in by email alone where a provider's return can't land: a registered host, or a native server's
@@ -530,8 +535,8 @@ export function accountRoutes(deps: AppDeps) {
           turnstileSiteKey: look ? null : (deps.adapters.humanCheck?.siteKey ?? null),
           errorReports: reportsTo(config.SENTRY_WEB_DSN),
           mobileErrorReports: reportsTo(config.SENTRY_MOBILE_DSN ?? config.SENTRY_WEB_DSN),
-          // Never its secret key: that one is the server's alone.
-          productAnalytics: analytics && { provider: analytics.provider, key: analytics.key, url: analytics.url },
+          // Whether it is on, never where it goes nor its key: the apps send to this server alone.
+          productAnalytics: productAnalyticsOf(config) !== null,
           surface: surfaceOn() !== null,
           localOnly: localOnly(config),
           host: look && {
@@ -988,12 +993,67 @@ export function accountRoutes(deps: AppDeps) {
       security,
       summary: "Turn product analytics off or on",
       description:
-        "Whether your browsers send product analytics where this server has it (`auth-config`'s `productAnalytics`): the onboarding's steps and a few events, under your account's id, with its e-mail and language. On until you turn it off; it follows the account on every device.",
+        "Whether this server sends product analytics about you where it has it (`auth-config`'s `productAnalytics`): the onboarding's steps and what you do in the workspaces, under your account's id, with its e-mail and language. On until you turn it off; it follows the account on every device.",
       request: { body: body(z.object({ on: z.boolean() })) },
       responses: { 204: noContent[204], ...errors },
     }),
     async (c) => {
       await setMyProductAnalytics(db, c.get("user").id, c.req.valid("json").on);
+      return c.body(null, 204);
+    },
+  );
+
+  const AppEventAt = z.iso.datetime({ offset: true }).optional().openapi({
+    description: "When it happened, by the app's clock; the server's time stands in for one far off.",
+  });
+  const AppEvent = z.discriminatedUnion("type", [
+    z.object({
+      type: z.literal("track"),
+      event: z.enum(ANALYTICS_EVENTS),
+      props: z
+        .record(z.string().max(64), z.union([z.string().max(ANALYTICS_PROP_TEXT_MAX), z.number(), z.boolean()]))
+        .refine((props) => Object.keys(props).length <= ANALYTICS_PROPS_MAX, "Too many properties")
+        .optional(),
+      at: AppEventAt,
+    }),
+    z.object({ type: z.literal("page"), path: z.enum(ANALYTICS_PAGES), at: AppEventAt }),
+  ]);
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/me/events",
+      tags,
+      security,
+      summary: "Say what you did, for product analytics",
+      description:
+        "The apps' product analytics (ADR 0274): the onboarding's steps (`page`) and a few events (`track`), by the names of `@agenteschat/tokens/analytics`, with ids, counts and choices, never text anyone typed. This server sends them on to its collector under your account's id, with its e-mail and language, while you allow it (`PUT /me/product-analytics`). Taken (204) whether or not it goes anywhere: an app needn't know.",
+      request: {
+        body: body(
+          z.object({
+            events: z.array(AppEvent).min(1).max(ANALYTICS_BATCH_MAX),
+            locale: z.string().max(35).optional().openapi({ description: "The app's language." }),
+          }),
+        ),
+      },
+      responses: { 204: noContent[204], ...errors },
+    }),
+    async (c) => {
+      const user = c.get("user");
+      const setup = productAnalyticsOf(config);
+      if (!setup) return c.body(null, 204);
+      const limit = await deps.adapters.rateLimiter.consume(`app-events:${user.id}`, APP_EVENTS_PER_MINUTE);
+      if (!limit.allowed) return c.body(null, 204);
+      const { events, locale } = c.req.valid("json");
+      const visitor = setup.visitorCookie ? getCookie(c, setup.visitorCookie) : undefined;
+      const userAgent = c.req.header("user-agent")?.slice(0, 500);
+      await queueAppEvents(db, {
+        userId: user.id,
+        events,
+        ...(visitor && VISITOR_ID.test(visitor) ? { anonymousId: visitor } : {}),
+        ...(userAgent ? { userAgent } : {}),
+        ...(locale ? { locale } : {}),
+      });
       return c.body(null, 204);
     },
   );

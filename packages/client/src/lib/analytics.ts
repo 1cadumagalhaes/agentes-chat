@@ -1,241 +1,175 @@
-import type { ProductAnalyticsConfig } from "../api/types";
+import {
+  ANALYTICS_BATCH_MAX,
+  type AnalyticsEvent,
+  type AnalyticsPage,
+  type AnalyticsProps,
+} from "@agenteschat/tokens/analytics";
+import type { AnalyticsAppEvent, AnalyticsBatch } from "../api/types";
 
 /**
- * Product analytics, whatever the provider (`ANALYTICS_PROVIDER`), apart from the installation's usage report
- * (`TELEMETRY`): the apps speak to one `AnalyticsAdapter`, and each provider is an adapter of its own that a platform
- * loads only when the server names it. Nothing leaves before the person is signed in, and nothing at all once they
- * turned it off (`User.productAnalytics`, on by default): the onboarding says so in its first step, with the way to
- * turn it off, and Settings › Your account keeps the switch.
+ * Product analytics in the apps (ADR 0274), apart from the installation's usage report (`TELEMETRY`): the apps tell
+ * their own server what the person did (`POST /me/events`), and the server alone sends it on to its collector, with the
+ * person's e-mail and language. No app talks to the collector or loads anyone else's code. Nothing is said before the
+ * person is signed in, and nothing at all once they turned it off (`User.productAnalytics`, on by default): the
+ * onboarding says so in its first step, with the way to turn it off, and Settings › Your account keeps the switch.
  *
- * What goes is small on purpose: the person's account id, e-mail (for the provider to match them with their payments)
- * and language, no name; the onboarding's steps as pages; and the events of `AnalyticsEvent` with properties that are
- * ids, counts and choices, never text anyone typed.
+ * What an app says is small on purpose: the onboarding's steps as pages, and the events of `AnalyticsEvent` with
+ * properties that are ids, counts and choices, never text anyone typed.
  */
 
-// The providers' one list, for the apps' adapters (`ANALYTICS_PROVIDER`).
 export {
-  ANALYTICS_PROVIDER_IDS,
-  ANALYTICS_PROVIDERS,
-  type AnalyticsProviderId,
-  isAnalyticsProvider,
+  ANALYTICS_EVENTS,
+  ANALYTICS_PAGES,
+  type AnalyticsEvent,
+  type AnalyticsPage,
+  type AnalyticsProps,
 } from "@agenteschat/tokens/analytics";
 
-/** The steps of a flow, sent as pages: a funnel reads them in order. */
-export type AnalyticsPage =
-  | "/onboarding/purpose"
-  | "/onboarding/name"
-  | "/onboarding/area"
-  | "/onboarding/agent"
-  | "/onboarding/plan"
-  | "/onboarding/ai"
-  | "/onboarding/jev"
-  | "/onboarding/celebrate"
-  | "/member-onboarding/area"
-  | "/member-onboarding/agent"
-  | "/member-onboarding/ai"
-  | "/welcome";
+/** Sends one batch to the server (`account.sendEvents`); rejects when it didn't get there. */
+export type AnalyticsSend = (batch: AnalyticsBatch) => Promise<void>;
 
-/** Every event the apps send, by name: one list, so a provider's dashboards can be set up from it. */
-export type AnalyticsEvent =
-  | "onboarding_started"
-  | "onboarding_area_picked"
-  | "onboarding_agent_created"
-  | "onboarding_app_connect"
-  | "onboarding_agent_done"
-  | "onboarding_checkout_opened"
-  | "onboarding_plan_skipped"
-  | "onboarding_ai_connected"
-  | "onboarding_ai_skipped"
-  | "onboarding_finished"
-  | "member_onboarding_started"
-  | "member_onboarding_finished"
-  | "welcome_tour_done";
-
-/** An event's properties: ids, counts and choices only, never words someone typed. */
-export type AnalyticsProps = Record<string, string | number | boolean>;
-
-/**
- * Who the events are about: the account's id, its e-mail (the payment provider knows the person by it, so the
- * analytics provider can put their payments with their use) and the app's language, nothing else.
- */
+/** Who is signed in: their account's id (another account starts afresh) and the app's language. */
 export interface AnalyticsPerson {
   id: string;
-  email: string;
   language: string;
 }
 
-/**
- * One provider. Calls never throw and never wait: an adapter that can't send drops the call. `reset` forgets the person
- * on this device (the next account starts anonymous); `stop` ends it for good, its listeners and timers gone.
- */
-export interface AnalyticsAdapter {
-  identify(person: AnalyticsPerson): void;
-  page(path: AnalyticsPage): void;
-  track(event: AnalyticsEvent, props?: AnalyticsProps): void;
-  reset(): void;
-  stop(): void;
+export interface AnalyticsOptions {
+  /** How long events wait to go together. */
+  flushMs?: number;
 }
 
-/** Makes the adapter the server's config names; null where this platform has none for it. */
-export type AnalyticsLoader = (config: ProductAnalyticsConfig) => Promise<AnalyticsAdapter | null>;
-
-/** Calls made while the adapter loads wait, up to this many (the oldest go first). */
-const WAITING_MAX = 50;
-
-type Call = (adapter: AnalyticsAdapter) => void;
+const FLUSH_MS = 10_000;
+/** Events kept while they wait or can't get through: the oldest go first. */
+const QUEUE_MAX = 100;
+/** After a batch that didn't get through, the next try waits this long, doubled each time up to the most. */
+const BACKOFF_MIN_MS = 30_000;
+const BACKOFF_MAX_MS = 5 * 60_000;
 
 /**
- * The apps' one handle on analytics. `configure` takes the server's config (null: none), `setPerson` the signed-in
- * person who allows it (null: signed out or turned off). Only with both is the adapter loaded; losing either forgets
- * the person on this device and stops it. Calls made before both were first said (a screen's effects run before the
- * root's) wait for them, and go only if analytics is on; after that, with it off, `page` and `track` do nothing.
+ * The apps' one handle on analytics. `configure` takes how to reach the server where it collects (null: it doesn't),
+ * `setPerson` the signed-in person who allows it (null: signed out or turned off). Events wait in a queue and go
+ * together every few seconds, or when the app calls `flush` (as its page hides); losing the server or the person drops
+ * them. Calls made before both were first said (a screen's effects run before the root's) wait for them, and go only
+ * if analytics is on; after that, with it off, `page` and `track` do nothing.
  */
-export function createAnalytics(load: AnalyticsLoader) {
-  let config: ProductAnalyticsConfig | null = null;
+export function createAnalytics(options: AnalyticsOptions = {}) {
+  const flushMs = options.flushMs ?? FLUSH_MS;
+  let send: AnalyticsSend | null = null;
   let person: AnalyticsPerson | null = null;
   let configured = false;
   let personKnown = false;
-  let adapter: AnalyticsAdapter | null = null;
-  // Each load is a generation: one that lands after its config or person changed is stopped at once.
-  let generation = 0;
-  let loading = false;
-  let waiting: Call[] = [];
-  let identified: string | null = null;
+  let queue: AnalyticsAppEvent[] = [];
   // The page last said: a screen that renders again doesn't say it twice.
   let lastPage: AnalyticsPage | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let sending = false;
+  let backoffMs = 0;
+  let backoffUntil = 0;
 
   const decided = () => configured && personKnown;
-  const wanted = () => config !== null && person !== null;
+  const wanted = () => send !== null && person !== null;
+
+  const stopTimer = () => {
+    if (timer) clearTimeout(timer);
+    timer = null;
+  };
 
   const drop = () => {
-    waiting = [];
-    identified = null;
+    queue = [];
     lastPage = null;
-    if (!adapter) return;
-    const was = adapter;
-    adapter = null;
+    backoffMs = 0;
+    backoffUntil = 0;
+    stopTimer();
+  };
+
+  const schedule = (inMs = flushMs) => {
+    if (timer || queue.length === 0 || !decided() || !wanted()) return;
+    timer = setTimeout(() => {
+      timer = null;
+      flush();
+    }, inMs);
+  };
+
+  const keep = (events: AnalyticsAppEvent[]) => {
+    queue = events.length > QUEUE_MAX ? events.slice(events.length - QUEUE_MAX) : events;
+  };
+
+  function flush() {
+    if (!decided() || !wanted() || sending || queue.length === 0) return;
+    const to = send;
+    const who = person;
+    if (!to || !who) return;
+    const wait = backoffUntil - Date.now();
+    if (wait > 0) {
+      schedule(wait);
+      return;
+    }
+    stopTimer();
+    const events = queue.slice(0, ANALYTICS_BATCH_MAX);
+    queue = queue.slice(events.length);
+    sending = true;
+    let done: Promise<void>;
     try {
-      was.reset();
-      was.stop();
-    } catch {
-      // An adapter's failure never reaches the app.
+      done = to({ events, ...(who.language ? { locale: who.language } : {}) });
+    } catch (error) {
+      done = Promise.reject(error);
     }
-  };
-
-  const run = (call: Call) => {
-    if (adapter) {
-      try {
-        call(adapter);
-      } catch {
-        // As above.
-      }
-      return;
-    }
-    if (decided() && !(loading && wanted())) return;
-    waiting.push(call);
-    if (waiting.length > WAITING_MAX) waiting.shift();
-  };
-
-  const identify = () => {
-    if (!adapter || !person || identified === person.id) return;
-    // Another account on this device: the one before is forgotten first.
-    if (identified !== null) adapter.reset();
-    identified = person.id;
-    adapter.identify(person);
-  };
-
-  const sync = () => {
-    if (!decided()) return;
-    if (!wanted()) {
-      generation += 1;
-      loading = false;
-      drop();
-      return;
-    }
-    if (adapter) {
-      try {
-        identify();
-      } catch {
-        // As above.
-      }
-      return;
-    }
-    if (loading || !config) return;
-    loading = true;
-    const mine = ++generation;
-    load(config).then(
-      (made) => {
-        if (mine !== generation) {
-          made?.stop();
-          return;
-        }
-        loading = false;
-        if (!made) {
-          waiting = [];
-          return;
-        }
-        adapter = made;
-        try {
-          identify();
-        } catch {
-          // As above.
-        }
-        const calls = waiting;
-        waiting = [];
-        for (const call of calls) run(call);
+    done.then(
+      () => {
+        sending = false;
+        backoffMs = 0;
+        backoffUntil = 0;
+        if (queue.length >= ANALYTICS_BATCH_MAX) flush();
+        else schedule();
       },
       () => {
-        if (mine !== generation) return;
-        loading = false;
-        waiting = [];
+        sending = false;
+        // Another account or server meanwhile: what this one said isn't theirs to send.
+        if (send !== to || person?.id !== who.id) return;
+        keep([...events, ...queue]);
+        backoffMs = Math.min(backoffMs === 0 ? BACKOFF_MIN_MS : backoffMs * 2, BACKOFF_MAX_MS);
+        backoffUntil = Date.now() + backoffMs;
+        schedule(backoffMs);
       },
     );
+  }
+
+  const add = (event: AnalyticsAppEvent) => {
+    if (decided() && !wanted()) return;
+    keep([...queue, event]);
+    if (queue.length >= ANALYTICS_BATCH_MAX) flush();
+    else schedule();
   };
 
-  const sameConfig = (a: ProductAnalyticsConfig | null, b: ProductAnalyticsConfig | null) =>
-    a === b || (a !== null && b !== null && a.provider === b.provider && a.key === b.key && a.url === b.url);
-
   return {
-    configure(next: ProductAnalyticsConfig | null) {
-      if (configured && sameConfig(config, next)) return;
-      // Another provider or project: the one running stops (its calls with it), and the new one loads.
-      if (adapter || loading) {
-        generation += 1;
-        loading = false;
-        drop();
-      }
+    configure(next: AnalyticsSend | null) {
+      if (configured && next === send) return;
       configured = true;
-      config = next;
-      sync();
+      send = next;
+      if (!next) drop();
+      else schedule();
     },
     setPerson(next: AnalyticsPerson | null) {
-      const same = next?.id === person?.id && next?.email === person?.email && next?.language === person?.language;
-      if (personKnown && same) return;
+      if (personKnown && next?.id === person?.id && next?.language === person?.language) return;
+      // Another account on this device: what the one before said waited for them, not for this one.
+      if (personKnown && next?.id !== person?.id) drop();
       personKnown = true;
-      const samePerson = next !== null && person !== null && next.id === person.id;
       person = next;
-      // Only the e-mail or the language changed: the same person, said again with them.
-      if (samePerson && adapter && next) {
-        identified = null;
-        try {
-          adapter.identify(next);
-          identified = next.id;
-        } catch {
-          // As above.
-        }
-        return;
-      }
-      sync();
+      if (!next) drop();
+      else schedule();
     },
     page(path: AnalyticsPage) {
       if (path === lastPage) return;
       lastPage = path;
-      run((a) => a.page(path));
+      add({ type: "page", path, at: new Date().toISOString() });
     },
     track(event: AnalyticsEvent, props?: AnalyticsProps) {
-      run((a) => a.track(event, props));
+      add({ type: "track", event, ...(props ? { props } : {}), at: new Date().toISOString() });
     },
-    /** Whether events go anywhere now (or will, once the adapter loads). */
+    /** Sends what waits now (the page is hiding, or a test wants it); a send still on its way goes first. */
+    flush,
+    /** Whether events go anywhere now. */
     on: () => wanted(),
   };
 }

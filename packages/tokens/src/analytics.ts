@@ -1,47 +1,52 @@
 /**
- * The product analytics providers an installation can send to (`ANALYTICS_PROVIDER`): the one list the server's
- * config and its sender (`@agenteschat/adapters`), the auth-config the apps get, and the web app's adapters
- * (`apps/web/src/lib/analytics/`) read. A provider added here is refused by the type checker until the web app has its
- * adapter and the server says whether it sends events itself; `bun run docs:env` then writes it into `.env.example`.
+ * What the apps may say to product analytics (ADR 0274): the onboarding's steps, sent as pages, and the events, each by
+ * name. One list for the apps that send them and the server that takes them (`POST /api/app/events` refuses any other),
+ * so a collector's dashboards can be set up from it.
  */
-export interface AnalyticsProviderSpec {
-  /** For the docs: who it is and what it needs, in one line. */
-  about: string;
-  /** Needs `ANALYTICS_API_KEY`, the project's public key that the browsers get. */
-  needsKey: boolean;
-  /** Needs `ANALYTICS_API_URL`: it has no address of its own. */
-  needsUrl: boolean;
-  /** Its own address, when `ANALYTICS_API_URL` is unset; null: none. */
-  defaultUrl: string | null;
-}
 
-export const ANALYTICS_PROVIDERS = {
-  himetrica: {
-    about:
-      "Himetrica: needs `ANALYTICS_API_KEY`; the server's own events need its server key (`hm_sk_…`) in `ANALYTICS_SECRET_KEY`",
-    needsKey: true,
-    needsUrl: false,
-    defaultUrl: "https://app.himetrica.com",
-  },
-  http: {
-    about:
-      "any collector: each event posted as JSON in the Segment spec's shape (`type`, `event`, `properties`, `userId`, `timestamp`) to `ANALYTICS_API_URL`, which must accept this server's address (CORS)",
-    needsKey: false,
-    needsUrl: true,
-    defaultUrl: null,
-  },
-} as const satisfies Record<string, AnalyticsProviderSpec>;
+/** The steps of a flow, sent as pages: a funnel reads them in order. */
+export const ANALYTICS_PAGES = [
+  "/onboarding/purpose",
+  "/onboarding/name",
+  "/onboarding/area",
+  "/onboarding/agent",
+  "/onboarding/plan",
+  "/onboarding/ai",
+  "/onboarding/jev",
+  "/onboarding/celebrate",
+  "/member-onboarding/area",
+  "/member-onboarding/agent",
+  "/member-onboarding/ai",
+  "/welcome",
+] as const;
 
-export type AnalyticsProviderId = keyof typeof ANALYTICS_PROVIDERS;
+export type AnalyticsPage = (typeof ANALYTICS_PAGES)[number];
 
-/** The providers' ids, for a schema's enum. */
-export const ANALYTICS_PROVIDER_IDS = Object.keys(ANALYTICS_PROVIDERS) as [
-  AnalyticsProviderId,
-  ...AnalyticsProviderId[],
-];
+/** Every event the apps send. */
+export const ANALYTICS_EVENTS = [
+  "onboarding_started",
+  "onboarding_area_picked",
+  "onboarding_agent_created",
+  "onboarding_app_connect",
+  "onboarding_agent_done",
+  "onboarding_checkout_opened",
+  "onboarding_plan_skipped",
+  "onboarding_ai_connected",
+  "onboarding_ai_skipped",
+  "onboarding_finished",
+  "member_onboarding_started",
+  "member_onboarding_finished",
+  "welcome_tour_done",
+] as const;
 
-export const isAnalyticsProvider = (id: string): id is AnalyticsProviderId => Object.hasOwn(ANALYTICS_PROVIDERS, id);
+export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];
 
-/** Where a provider's events go: `ANALYTICS_API_URL`, else its own address; null when it has neither. */
-export const analyticsUrlOf = (provider: AnalyticsProviderId, url: string | null | undefined): string | null =>
-  url || ANALYTICS_PROVIDERS[provider].defaultUrl;
+/** An event's properties: ids, counts and choices only, never words someone typed. */
+export type AnalyticsProps = Record<string, string | number | boolean>;
+
+/** What one request from an app may carry: more waits for the next one. */
+export const ANALYTICS_BATCH_MAX = 50;
+/** An event's properties, at most. */
+export const ANALYTICS_PROPS_MAX = 20;
+/** A property's text, at most: ids and choices, never anything long. */
+export const ANALYTICS_PROP_TEXT_MAX = 200;

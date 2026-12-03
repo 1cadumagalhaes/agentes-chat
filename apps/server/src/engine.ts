@@ -918,7 +918,7 @@ export function buildEngine(o: EngineOptions) {
     email: adapters.email,
     emailArt: o.emailArt ?? emailArtAt(config.PUBLIC_URL),
     push: adapters.push,
-    // Product analytics this server sends itself, only with a provider and its server key.
+    // Product analytics' collector (ADR 0274), only with `ANALYTICS_API_URL`.
     productAnalytics: adapters.productAnalytics,
     // Browsers (ADR 0071): full text, encrypted to the browser.
     webPush: adapters.webPush,

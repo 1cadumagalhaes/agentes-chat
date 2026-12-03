@@ -117,7 +117,7 @@ import { enqueue, type JobHandlers, type OutboxJob, PermanentJobError } from "./
 import { checkParkedRun, EARLY_CHECK_JOB, scheduleParkedChecks } from "./parked-asks";
 import { PARTNER_WAITLIST_CONTACT_JOB, savePartnerWaitlistContact } from "./partner-waitlist";
 import { notifyPersonLimit, PERSON_LIMIT_JOB } from "./person-usage";
-import { PRODUCT_EVENT_JOB, type ProductEventPayload, sendProductEvent } from "./product-events";
+import { PRODUCT_EVENT_JOB, type ProductEventPayload, sendProductEvents } from "./product-events";
 import { deliverPush } from "./push";
 import { reachOf, settleReach } from "./reach";
 import { routineCreatorOf } from "./requester";
@@ -197,7 +197,7 @@ export interface JobDeps extends RunExecutorDeps {
   emailArt?: EmailArt;
   /** Push to the phone app (job `push.send`); absent = push off. */
   push?: PushSender | null;
-  /** Product analytics this server sends itself (job `product_analytics.track`); absent = none. */
+  /** Product analytics' collector (job `product_analytics.track`, ADR 0274); absent = none. */
   productAnalytics?: ProductAnalyticsSender | null;
   /** Web Push to browsers (job `push.send`, ADR 0071); absent = off. */
   webPush?: WebPushSender | null;
@@ -1178,9 +1178,9 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
       if (!deps.email) throw new PermanentJobError("no email sender configured");
       await savePartnerWaitlistContact(deps.db, deps.email, String(job.payload.entryId));
     },
-    // Product analytics (`product-events.ts`): sent only while the person allows it.
+    // Product analytics (`product-events.ts`, ADR 0274): sent only while the person allows it.
     [PRODUCT_EVENT_JOB]: async (job) => {
-      await sendProductEvent(
+      await sendProductEvents(
         { db: deps.db, sender: deps.productAnalytics },
         job.payload as unknown as ProductEventPayload,
       );

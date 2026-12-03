@@ -1,7 +1,7 @@
 /** Types of the private web-app API (`/api/app/*`, apps/server/src/routes/app). */
 
 import type { CanvasPreview, DocumentPreview, SheetPreview, SlidesPreview } from "@agenteschat/live";
-import type { AnalyticsProviderId } from "@agenteschat/tokens/analytics";
+import type { AnalyticsEvent, AnalyticsPage, AnalyticsProps } from "@agenteschat/tokens/analytics";
 import type { CodeSuggestion } from "../code/types";
 import type { ChatPrefs } from "../lib/chat-look";
 import type { RoleId } from "../lib/new-agent";
@@ -301,10 +301,10 @@ export interface AuthConfig {
   /** The same for the phone app; null or absent (a server from before it): nowhere. */
   mobileErrorReports?: ErrorReportsConfig | null;
   /**
-   * Where the app sends product analytics (`ANALYTICS_PROVIDER`), unless the person turned it off
-   * (`User.productAnalytics`); null or absent: nowhere, and no analytics code loads.
+   * The server sends product analytics (ADR 0274): the app says what it does (`account.sendEvents`) and shows the
+   * person's switch (`User.productAnalytics`). False or absent: nothing goes, and the app shows neither.
    */
-  productAnalytics?: ProductAnalyticsConfig | null;
+  productAnalytics?: boolean;
   /** An outside chat surface is bridged (ADR 0187); whether I may link it is `surfaces.list().allowed`. */
   surface?: boolean;
   /** A computer's own install at an address only that computer opens: its invitation links work nowhere else. */
@@ -333,16 +333,17 @@ export interface ErrorReportsConfig {
   release: string;
 }
 
-/**
- * Product analytics as the server sets it (`AuthConfig.productAnalytics`): which provider of
- * `@agenteschat/tokens/analytics` sends it, the project's public key (null: none) and where events go (null: nowhere
- * the server knows; the adapter's own default, if any).
- */
-export interface ProductAnalyticsConfig {
-  provider: AnalyticsProviderId;
-  key: string | null;
-  url: string | null;
+/** What an app says for product analytics (`POST /me/events`, ADR 0274), its oldest first. */
+export interface AnalyticsBatch {
+  events: AnalyticsAppEvent[];
+  /** The app's language. */
+  locale?: string;
 }
+
+/** A step reached (`page`) or an event (`track`), with when it happened by the app's clock. */
+export type AnalyticsAppEvent =
+  | { type: "track"; event: AnalyticsEvent; props?: AnalyticsProps; at: string }
+  | { type: "page"; path: AnalyticsPage; at: string };
 
 /** A workspace's use against its limits (ADR 0079, `GET …/limits`), for any member; a null limit: none. */
 export interface WorkspaceLimits {
@@ -542,7 +543,7 @@ export interface User {
   /** Their own area, asked once during the onboarding (`WORK_AREAS`), or `skipped`; null until asked. */
   workArea?: string | null;
   /**
-   * Their browsers send product analytics where the server has it (`AuthConfig.productAnalytics`): on until they turn
+   * The server sends product analytics about them where it has it (`AuthConfig.productAnalytics`): on until they turn
    * it off. Absent (a server from before it): on.
    */
   productAnalytics?: boolean;

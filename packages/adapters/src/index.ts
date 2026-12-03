@@ -102,8 +102,8 @@ export interface Adapters {
    */
   vaultSources?: VaultSources | null;
   /**
-   * Product analytics this server sends itself (`ANALYTICS_PROVIDER` with `ANALYTICS_SECRET_KEY`), from the
-   * `product_analytics.track` outbox job; null/absent = only the browsers' events, or none.
+   * Product analytics (`ANALYTICS_API_URL`, ADR 0274): the apps' events and the workspaces' own, from the
+   * `product_analytics.track` outbox job; null/absent = none.
    */
   productAnalytics?: ProductAnalyticsSender | null;
 }

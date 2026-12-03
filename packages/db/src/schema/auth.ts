@@ -46,9 +46,10 @@ export const users = pgTable("users", {
    */
   workArea: text(),
   /**
-   * The person's browsers send product analytics (`ANALYTICS_PROVIDER`: the onboarding's steps and a few events, under
-   * this account's id, with its e-mail and language). On until they turn it off, in the onboarding or under Settings › Your
-   * account; a server without the key sends nothing whatever this says. Not a Better Auth field.
+   * This server sends product analytics about the person (`ANALYTICS_API_URL`, ADR 0274: the onboarding's steps and
+   * what they do in the workspaces, under this account's id, with its e-mail and language). On until they turn it off,
+   * in the onboarding or under Settings › Your account; a server without a collector sends nothing whatever this says.
+   * Not a Better Auth field.
    */
   productAnalytics: boolean().notNull().default(true),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
