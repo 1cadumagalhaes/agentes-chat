@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type LayoutChangeEvent, Platform, StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
@@ -9,6 +9,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
+import { RowFirstLine } from "./Grouped";
 import { haptics } from "./haptics";
 import { Icon } from "./Icon";
 import { reorderTarget, shiftOf } from "./reorder";
@@ -24,6 +25,8 @@ const ANDROID = Platform.OS === "android";
 const SEGMENT = { gap: 2, outer: 16, inner: 4 } as const;
 /** The room after each row: the segments' gap on Android, none on iOS (its rows touch, a hairline between them). */
 const GAP = ANDROID ? SEGMENT.gap : 0;
+/** The handle's grip. */
+const GRIP = 20;
 
 /**
  * A segment's corners where it stands on screen (`slot`, of rows `0` to `last`): the list's round ones at its two ends,
@@ -159,6 +162,10 @@ function ReorderRow({
   children: ReactNode;
 }) {
   const { colors, shadows } = useTheme();
+  // Where the row's label reads while the row stands its own marks on that line (a grouped row of more lines than
+  // one), so the grip stands there too, never on the middle of three lines; null: the row centres them, the grip too.
+  // The handle still reaches the row's whole height for the finger.
+  const [lineAt, setLineAt] = useState<number | null>(null);
   const onLayout = (e: LayoutChangeEvent) => {
     const h = e.nativeEvent.layout.height + GAP;
     drag.heights.modify((all) => {
@@ -225,17 +232,19 @@ function ReorderRow({
     >
       {divider && !ANDROID ? <View style={[styles.divider, { backgroundColor: colors.separator }]} /> : null}
       <View style={styles.row}>
-        <View style={styles.grow}>{children}</View>
+        <RowFirstLine.Provider value={setLineAt}>
+          <View style={styles.grow}>{children}</View>
+        </RowFirstLine.Provider>
         {handle ? (
           <GestureDetector gesture={pan}>
             <View
-              style={styles.handle}
+              style={[styles.handle, lineAt === null ? null : [styles.handleTop, { paddingTop: lineAt - GRIP / 2 }]]}
               accessible
               accessibilityLabel={label}
               accessibilityState={{ disabled }}
               hitSlop={8}
             >
-              <Icon name="grip" size={20} color={colors.faint} />
+              <Icon name="grip" size={GRIP} color={colors.faint} />
             </View>
           </GestureDetector>
         ) : null}
@@ -255,4 +264,6 @@ const styles = StyleSheet.create({
   grow: { flex: 1, minWidth: 0 },
   // The system's reorder control: a 44-point column at the row's end.
   handle: { width: 44, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
+  // Beside a row of more lines than one, the grip on its label's line (`lineAt`), the column still the row's height.
+  handleTop: { justifyContent: "flex-start" },
 });

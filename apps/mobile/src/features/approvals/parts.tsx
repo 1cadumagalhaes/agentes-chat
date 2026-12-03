@@ -778,7 +778,10 @@ export function ApproveAllByAgent() {
             style={[styles.byAgentRow, i > 0 && [styles.byAgentDivided, { borderTopColor: c.line2 }]]}
           >
             <View style={styles.byAgentWho}>
-              <AgentFace agentId={g.agentId} size={20} />
+              {/* On the words' first line when they wrap (a long name), not on their middle. */}
+              <LineIcon variant="subhead" size={20}>
+                <AgentFace agentId={g.agentId} size={20} />
+              </LineIcon>
               <Text variant="subhead" tone="ink" style={styles.byAgentName}>
                 {t("approval.byAgent.head", { count: g.ids.length, name })}
               </Text>
@@ -895,7 +898,7 @@ const styles = StyleSheet.create({
   byAgent: { paddingHorizontal: 16, marginBottom: 8 },
   byAgentRow: { gap: 8, paddingVertical: 12 },
   byAgentDivided: { borderTopWidth: StyleSheet.hairlineWidth },
-  byAgentWho: { flexDirection: "row", alignItems: "center", gap: 8 },
+  byAgentWho: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
   byAgentName: { flexShrink: 1 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   facts: { borderRadius: 14, paddingHorizontal: 12, paddingVertical: 4 },

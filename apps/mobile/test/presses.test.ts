@@ -8,8 +8,9 @@ test("a row's remove × is a finger's target that lights under the finger, and t
   const grouped = src("ui/Grouped.tsx");
   const remove = grouped.slice(grouped.indexOf("{remove ? ("), grouped.indexOf("{buttons?.length ? ("));
   expect(remove).toContain("unstable_pressDelay={PRESS_DELAY}");
-  // Lit in the sunken fill on iOS; on Android Material's ripple around the glyph instead (its 40dp circle).
-  expect(remove).toContain("[styles.button, styles.remove, pressed ? pressedFill : null]");
+  // Lit in the sunken fill on iOS; on Android Material's ripple around the glyph instead (its 40dp circle). Beside more
+  // than one line on iOS its circle stands on the label's line (`buttonOnLine`).
+  expect(remove).toContain("[styles.button, styles.remove, buttonOnLine, pressed ? pressedFill : null]");
   expect(grouped).toContain("const pressedFill = ANDROID ? null : { backgroundColor: c.sunken };");
   expect(remove).toContain("android_ripple={rippleOf(c.ripple, ICON_RIPPLE)}");
   expect(grouped).toContain("const ICON_RIPPLE = { borderless: true, radius: 20 } as const;");

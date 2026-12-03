@@ -83,7 +83,7 @@ export function MemoryScreen({ agent: initialAgent }: { agent?: string } = {}) {
   const reduced = useReducedMotion();
   const fade = reduced ? {} : { entering: FadeIn.duration(160), exiting: FadeOut.duration(120) };
   const when = (iso: string) => relativeTime(t, i18n.language, iso);
-  // The list's own rows, as the wiki's beside it: the agent's face in the 52 column, what it learned (two lines at
+  // The list's own rows, as the wiki's beside it: the agent's face in the 40 column, what it learned (two lines at
   // most), whose memory it is and when.
   const row = (m: Memory, i: number) => (
     <ListRow

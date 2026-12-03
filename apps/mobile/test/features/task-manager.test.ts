@@ -254,7 +254,10 @@ describe("by how each stands (direction A)", () => {
     const page = read("TaskScreen.tsx");
     expect(page).toContain('<Text variant="display2" style={styles.title}>');
     expect(page).toContain('<PushedHeader title="" solid={false} grouped />');
-    expect(page).toContain('<AgentFace agentId={agentId} size={36} mode={working ? "run" : "idle"} orbit={working} />');
+    expect(page).toContain(
+      '<AgentFace agentId={agentId} size={WHO_FACE} mode={working ? "run" : "idle"} orbit={working} />',
+    );
+    expect(page).toContain("const WHO_FACE = 36;");
     expect(page).toContain('<GroupedField label={t("taskManager.now")} stacked>');
     // What it asks: the server's own request and its actions, no new endpoint.
     expect(page).toContain("useApproveNow(a)");

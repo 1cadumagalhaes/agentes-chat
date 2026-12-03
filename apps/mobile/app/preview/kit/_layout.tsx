@@ -58,6 +58,7 @@ function KitStack() {
         <Stack.Screen name="header" options={page} />
         <Stack.Screen name="approval" options={page} />
         <Stack.Screen name="team-week" options={page} />
+        <Stack.Screen name="rows" options={page} />
         <Stack.Screen name="me" options={cover} />
       </Stack>
     </PreviewOrg>
