@@ -117,6 +117,7 @@ import {
   hiddenToolsBreach,
   type McpTaskInfo,
   missionBranchPrefix,
+  NO_MCP_RESULT_FILES_ENV,
   newMcpToken,
   redactDeep,
   turnAsks,
@@ -3465,6 +3466,7 @@ export class BrainManager {
       ...process.env,
       ...(mode === "chat" || mode === "files" ? { ENABLE_CLAUDEAI_MCP_SERVERS: "false" } : (ctx.secrets?.env ?? {})),
       ...(launch.settingSources === "" ? { CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1" } : {}),
+      ...NO_MCP_RESULT_FILES_ENV,
     };
     const launched = delegated ? await delegated.launch(cwd) : null;
     // ADR 0041: the account's folder is this process's Claude Code home, and nothing else signs it in. Delegated: all
