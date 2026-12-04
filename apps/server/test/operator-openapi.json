@@ -7854,7 +7854,7 @@
               "properties": {
                 "group": {
                   "type": ["string", "null"],
-                  "description": "What `groupBy` names: an agent's id (null: calls made for the workspace, like routing), a UTC day (`2026-01-31`), the start of a UTC hour, a model, a provider, or who it is billed to."
+                  "description": "What `groupBy` names: an agent's id (null: calls made for the workspace, like routing), a UTC day (`2026-01-31`), the start of a UTC hour, a model, a provider, who it is billed to, or what it was for."
                 },
                 "billedTo": {
                   "type": "string",
@@ -14708,11 +14708,11 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["agent", "day", "hour", "model", "provider", "payer"],
-              "description": "`payer`: who it is billed to. Absent: the total alone."
+              "enum": ["agent", "day", "hour", "model", "provider", "payer", "purpose"],
+              "description": "`payer`: who it is billed to. `purpose`: what a call was for: a platform judgment's kind (`follow_through`, `router`; judgments asked together are joined with `+`), else the model asked for. Absent: the total alone."
             },
             "required": false,
-            "description": "`payer`: who it is billed to. Absent: the total alone.",
+            "description": "`payer`: who it is billed to. `purpose`: what a call was for: a platform judgment's kind (`follow_through`, `router`; judgments asked together are joined with `+`), else the model asked for. Absent: the total alone.",
             "name": "groupBy",
             "in": "query"
           },

@@ -2402,6 +2402,11 @@ async function executeRunInner(
             previous: previous?.toolGroups,
             group: startGroup,
             lean: Boolean(channelRow && isAgentOnlyDm(channelRow)),
+            ...(typeof routineCalled === "string"
+              ? {
+                  cacheKey: `${run.orgId}:${agent.id}:${routineCalled}:${sha256(JSON.stringify([agent.name, agent.role, agent.instructions, trigger?.body ?? ""]))}`,
+                }
+              : {}),
           });
           toolChoice = choice;
           ctx.loadedGroups = choice.groups;
