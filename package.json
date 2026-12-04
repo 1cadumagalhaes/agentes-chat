@@ -26,6 +26,7 @@
     "i18n:missing": "bun scripts/i18n.ts missing",
     "i18n:apply": "bun scripts/i18n.ts apply",
     "i18n:status": "bun scripts/i18n.ts status",
+    "ato": "bun scripts/ato.ts",
     "report:autonomy": "bun --env-file=.env apps/server/scripts/autonomy-report.ts",
     "report:speed": "bun --env-file=.env apps/server/scripts/speed-report.ts",
     "probe:speed": "bun --env-file=.env apps/server/scripts/speed-probe.ts",
