@@ -445,7 +445,7 @@ function AskChange({ orgId, widget, name }: { orgId: string; widget: WidgetDetai
         label={t("widgets.panel.ask")}
         placeholder={t("widgets.panel.askPlaceholder")}
         sendLabel={t("widgets.panel.send")}
-        sendBlocked={ask.isPending}
+        sending={ask.isPending}
         onSend={(body) => {
           const words = body.trim();
           if (!words) return;

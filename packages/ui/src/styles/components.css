@@ -3214,6 +3214,14 @@ html:not([data-pointer]) .ac-tab:focus-visible {
 .ac-dialog__lead:has(+ .ac-actline > .ac-dialog__titles) {
   translate: 0 calc(12px - var(--cap-mid) - 50%);
 }
+/* A back key before the title reaches out by its plate: its arrow on the body's edge, as the close's × ends on it and
+   a page's back arrow starts on it (`.ac-pagehead__lead`). */
+.ac-dialog__lead > .ac-btn--ghost.ac-btn--icon:first-child {
+  margin-inline-start: calc((var(--control-icon-md) - var(--control-h-md)) / 2);
+}
+.ac-dialog__lead > .ac-btn--ghost.ac-btn--sm.ac-btn--icon:first-child {
+  margin-inline-start: calc(-1 * var(--ghost-plate));
+}
 .ac-dialog__acts,
 .ac-dialog__close {
   flex: none;
@@ -7939,6 +7947,58 @@ html:not([data-pointer]) .ac-composer__send:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
+/* Saving what was sent (`sending`): the key stays in the ink, its spinner where the arrow was. */
+.ac-composer__send.ac-btn--loading:disabled {
+  background: var(--composer-key);
+  color: var(--composer-key-ink);
+  box-shadow: var(--composer-key-shadow);
+}
+.ac-composer__send.ac-btn--loading .ac-btn__spinner {
+  color: var(--composer-key-ink);
+}
+/*
+ * A screen's text box (`look="field"`): at one line an input's height, corner, edge and focus, its words at an input's
+ * size and start; send a key of the small ruler inside it at the end, concentric with its corner, on the last line as
+ * the text grows to its cap (then it scrolls). It never takes a band of its own, as the chat's card does past a line.
+ */
+.ac-composer--field {
+  --composer-btn: var(--control-h-sm);
+  --composer-icon: var(--control-icon-sm);
+  --composer-line: 20px;
+  /* From the box's edge to the key: its 40px less the border on both sides and the key, halved. */
+  --field-inset: calc((var(--control-h-md) - 2px - var(--control-h-sm)) / 2);
+  border: 1px solid var(--field-line);
+  border-radius: var(--control-r-md);
+  background: var(--field-bg);
+  box-shadow: none;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.18s var(--out);
+}
+.ac-composer--field:hover {
+  border-color: var(--line-strong);
+}
+.ac-composer--field:focus-within {
+  background: var(--raised);
+  border-color: var(--field-line);
+  box-shadow: var(--e2), var(--field-ring);
+}
+.ac-composer--field:is([data-disabled], :has(textarea:disabled)) {
+  border-color: var(--line);
+  box-shadow: none;
+}
+.ac-composer--field .ac-composer__row {
+  padding: var(--field-inset);
+}
+.ac-composer--field textarea {
+  font-size: var(--control-fs-md);
+  max-height: 160px;
+  padding-inline: calc(var(--control-px-md) - var(--field-inset)) var(--space-2);
+}
+.ac-composer--field .ac-composer__send {
+  border-radius: calc(var(--control-r-md) - 1px - var(--field-inset));
+}
 /* Send ↔ stop (an agent at work, the box empty): the glyphs swap with a little spin; the button stays full. */
 .ac-composer__send[data-mode] {
   position: relative;
@@ -10205,6 +10265,29 @@ html:not([data-pointer]) .ac-recur__day:focus-visible {
   flex: 1 1 auto;
   min-width: 0;
 }
+/* A lead (the way back out of a folder or a record) on the title's line, centred on it, its glyph on the page's edge as
+   a ghost at a row's edge is (its plate reaching out); the title and the line under it start together after it. */
+.ac-pagehead__text--led {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ac-pagehead__lead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: var(--control-h-md);
+}
+.ac-pagehead__lead > .ac-btn--ghost.ac-btn--icon:first-child {
+  margin-inline-start: calc((var(--control-icon-md) - var(--control-h-md)) / 2);
+}
+.ac-pagehead__lead > .ac-btn--ghost.ac-btn--sm.ac-btn--icon:first-child {
+  margin-inline-start: calc(-1 * var(--ghost-plate));
+}
+.ac-pagehead__titled {
+  flex: 1 1 auto;
+  min-width: 0;
+}
 .ac-pagehead__titleline {
   display: flex;
   align-items: center;
@@ -10256,6 +10339,13 @@ html:not([data-pointer]) .ac-recur__day:focus-visible {
   min-height: var(--control-h-md);
   margin-left: auto;
 }
+/* A ghost icon that ends them (the page's "More"): its glyph on the page's end edge, as the lead's is on its start. */
+.ac-pagehead__actions > .ac-btn--ghost.ac-btn--icon:last-child {
+  margin-inline-end: calc((var(--control-icon-md) - var(--control-h-md)) / 2);
+}
+.ac-pagehead__actions > .ac-btn--ghost.ac-btn--sm.ac-btn--icon:last-child {
+  margin-inline-end: calc(-1 * var(--ghost-plate));
+}
 /* The line under the title with a control at its end (`metaActions`): the words where they'd be under the title alone
    (the row's gap and the control's taller box taken back), the control on the header's end edge, under the title's. */
 /* Baseline, not center: a count that wraps to a second line grows downward and its first line stays where a single
@@ -10292,6 +10382,9 @@ html:not([data-pointer]) .ac-recur__day:focus-visible {
   .ac-pagehead__title {
     font-size: 24px;
     line-height: 36px;
+  }
+  .ac-pagehead__lead {
+    height: 36px;
   }
   .ac-pagehead__actions {
     flex-basis: 100%;
@@ -13766,6 +13859,11 @@ html:not([data-pointer]) .ac-carousel__arrow:focus-visible {
 /* A row of actions keeps its own gap (`.ac-acts`: its ghosts' words as far apart as two boxes). */
 .ac-mediarow__end.ac-acts {
   column-gap: calc(2 * var(--ghost-plate));
+}
+/* A ghost icon that ends a list row's name line (its actions' menu) reaches out by its plate, as on any list row: its
+   icon on the row's padding line, as far in as the face. */
+.ac-list__row.ac-mediarow > .ac-mediarow__end > .ac-btn--ghost.ac-btn--icon:last-child {
+  margin-inline-end: calc(-1 * var(--ghost-plate));
 }
 .ac-mediarow__body {
   grid-column: 1 / -1;

@@ -15,6 +15,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  ActivityIndicator,
   Platform,
   Pressable,
   Text as RNText,
@@ -938,6 +939,75 @@ const PlusButton = memo(function PlusButton({
     </PressScale>
   );
 });
+
+/**
+ * A screen's text box (an extension's note or reply, ADR 0275 §8) in the chat's capsule: its height, corner, surface,
+ * words and placeholder, send a circle inside it at the end on the last line. Off (a quiet circle) while it holds no
+ * words; while the screen saves what was sent it shows working and the words stay, the screen emptying them once the
+ * save succeeds. Never on the glass: it stands in a screen's content, not over a conversation.
+ */
+export function FieldComposer({
+  value,
+  onChangeText,
+  placeholder,
+  sendLabel,
+  onSend,
+  sending = false,
+}: {
+  value: string;
+  onChangeText: (text: string) => void;
+  placeholder: string;
+  sendLabel: string;
+  onSend: (text: string) => void;
+  sending?: boolean;
+}) {
+  const { colors } = useTheme();
+  const { fontScale } = useWindowDimensions();
+  const emptyCap = Platform.OS === "ios" ? { maxHeight: oneLineIos(fontScale) } : null;
+  const has = value.trim().length > 0;
+  const ready = has && !sending;
+  return (
+    <View style={[styles.field, fieldSurface(colors, false), { paddingLeft: 16, paddingRight: INSET }]}>
+      <View style={styles.inputBox}>
+        {!value ? (
+          <View style={styles.placeholder} pointerEvents="none">
+            <RNText numberOfLines={1} style={[placeholderText, { color: colors.faint }]}>
+              {placeholder}
+            </RNText>
+          </View>
+        ) : null}
+        <TextInput
+          value={value}
+          onChangeText={onChangeText}
+          multiline
+          accessibilityLabel={placeholder}
+          style={[inputText, styles.inputFill, { color: colors.ink }, value ? null : emptyCap]}
+        />
+      </View>
+      <View hitSlop={BOX_SLOP} style={styles.sendBox}>
+        <PressScale
+          to={0.9}
+          disabled={!ready}
+          onPress={() => onSend(value.trim())}
+          accessibilityRole="button"
+          accessibilityLabel={sendLabel}
+          accessibilityState={{ disabled: !ready, busy: sending }}
+          hitSlop={INSET}
+          android_ripple={ready ? rippleOf(withAlpha(colors.bg, 0.2), { foreground: true }) : undefined}
+          style={[styles.send, { backgroundColor: has || sending ? colors.ink : quietFill(colors, false) }]}
+        >
+          <View style={styles.glyph}>
+            {sending ? (
+              <ActivityIndicator size="small" color={colors.bg} />
+            ) : (
+              <Icon name="send" size={ANDROID ? ANDROID_GLYPH : 18} color={has ? colors.bg : colors.faint} />
+            )}
+          </View>
+        </PressScale>
+      </View>
+    </View>
+  );
+}
 
 /** The ring's circle on Android: its radius (the stroke's middle, 2 inside the ring's box) and its length. */
 const RING_R = RING / 2 - 2;

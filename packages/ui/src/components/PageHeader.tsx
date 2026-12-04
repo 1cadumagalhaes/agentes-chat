@@ -63,21 +63,31 @@ export function PageHeader({
       {meta}
     </p>
   );
+  const titled = (
+    <>
+      {count !== undefined ? (
+        <div className="ac-pagehead__titleline">
+          {heading}
+          {count ? <p className="ac-pagehead__count">{count}</p> : null}
+        </div>
+      ) : (
+        heading
+      )}
+      {meta !== undefined && !metaActions && metaLine}
+    </>
+  );
   return (
     <header className={cx("ac-pagehead", className)} {...rest}>
       <div className="ac-pagehead__row">
-        <div className="ac-pagehead__text">
-          {lead || count !== undefined ? (
-            <div className="ac-pagehead__titleline">
-              {lead}
-              {heading}
-              {count ? <p className="ac-pagehead__count">{count}</p> : null}
-            </div>
-          ) : (
-            heading
-          )}
-          {meta !== undefined && !metaActions && metaLine}
-        </div>
+        {/* A lead stands before the title and its line both: the line starts under the title's words, not the lead. */}
+        {lead ? (
+          <div className="ac-pagehead__text ac-pagehead__text--led">
+            <div className="ac-pagehead__lead">{lead}</div>
+            <div className="ac-pagehead__titled">{titled}</div>
+          </div>
+        ) : (
+          <div className="ac-pagehead__text">{titled}</div>
+        )}
         {actions && <div className="ac-pagehead__actions">{actions}</div>}
       </div>
       {metaActions && (

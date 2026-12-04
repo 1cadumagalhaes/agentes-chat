@@ -222,6 +222,16 @@ export interface ComposerProps {
   /** Not yet (e.g. uploads still running): Enter and the send button wait. */
   sendBlocked?: boolean;
   /**
+   * What was sent is being saved: Enter and the send button wait, the key shows it working, and the text stays (the
+   * caller empties it once the save succeeds).
+   */
+  sending?: boolean;
+  /**
+   * `card` (default): the chat's floating card, whose buttons go to a band of their own past one line. `field`: a
+   * screen's text box, an input's height, corner and edge at one line, send in it at the end, on the last line.
+   */
+  look?: "card" | "field";
+  /**
    * Inside the card, above the text's row: why this text can't go and the way out (a draft past the length limit,
    * with "Enviar como arquivo"). Given together with `sendBlocked`.
    */
@@ -651,7 +661,9 @@ export function Composer({
   attachments,
   notice,
   canSendEmpty,
-  sendBlocked,
+  sendBlocked: held,
+  sending,
+  look = "card",
   working,
   agentBusy,
   voice,
@@ -659,6 +671,7 @@ export function Composer({
 }: ComposerProps) {
   const locked = useLocked();
   const disabled = off || locked;
+  const sendBlocked = Boolean(held || sending);
   const ref = useRef<HTMLTextAreaElement>(null);
   const shownPlaceholder = useOneLinePlaceholder(ref, placeholder);
   const wave = useRef<HTMLCanvasElement>(null);
@@ -1275,8 +1288,8 @@ export function Composer({
         {/* biome-ignore lint/a11y/noStaticElementInteractions: files dropped anywhere on the card (the "+" menu's attach item is the accessible way), and its empty room is part of the text box, as a mouse sees it */}
         <div
           ref={box}
-          className={cx("ac-composer", className)}
-          data-wide={wide || undefined}
+          className={cx("ac-composer", look === "field" && "ac-composer--field", className)}
+          data-wide={(wide && look === "card") || undefined}
           data-disabled={disabled || undefined}
           data-dragging={dragging || undefined}
           data-voice={recording ? rec.phase : undefined}
@@ -1422,6 +1435,7 @@ export function Composer({
                   title={sendTitle}
                   onClick={() => send()}
                   disabled={!ready && !takeReady}
+                  loading={sending}
                 />
               )}
             </div>

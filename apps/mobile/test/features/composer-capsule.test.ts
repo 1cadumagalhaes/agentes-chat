@@ -72,9 +72,9 @@ test("on Android the capsule is Material's text field and its buttons Material's
 
 test("on Android each control's own box holds its slop: a touch outside a view's box never reaches inside it there", () => {
   const composer = src("ui/Composer.tsx");
-  // The send button's, the stickers' and the mic's boxes in the field, and the "+".
+  // The send button's, the stickers' and the mic's boxes in the field, the "+", and a screen's field's send button.
   expect(composer).toContain("const BOX_SLOP = ANDROID ? INSET : undefined;");
-  expect(composer.match(/hitSlop=\{BOX_SLOP\}/g)).toHaveLength(4);
+  expect(composer.match(/hitSlop=\{BOX_SLOP\}/g)).toHaveLength(5);
   // The formatting bar: 40dp buttons 8 apart in a 48dp bar, each a 48dp target of its own.
   expect(composer).toContain("const FORMAT_GAP = ANDROID ? 8 : 2;");
   expect(composer).toContain("const FORMAT_SLOP = ANDROID ? 4 : { top: 4, bottom: 4 };");
