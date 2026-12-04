@@ -7206,9 +7206,18 @@ export const en = {
           /** Beside the sign-in button: its link, to open in another browser or profile. */
           copyLink: "Copy link",
           openAgain: "Open again",
-          stepTwo: "Paste the code Claude shows",
+          stepTwo: "Paste the code Claude shows after you sign in",
+          /** Claude's own button is named as its page shows it, in English, in every language. */
+          codeHint:
+            "A long code with a # in the middle. If Claude shows a 6-digit verification code, type it on the Claude page that opened from here, and that page shows the long code. If that page is gone, choose “Sign in here instead” and finish there.",
           codeLabel: "Claude code",
           notCode: "That doesn't look like Claude's code.",
+          /** Digits only: Claude's email verification code, which goes on the Claude page this dialog opened. */
+          notCodeEmail:
+            "That's Claude's 6-digit verification code. Type it on the Claude page that opened from here, then paste the long code it shows. If that page is gone, choose “Sign in here instead” and finish there.",
+          /** No code a few minutes after Claude's page opened, with Try again beside it. */
+          stalled:
+            "Still no code? If Claude showed a 6-digit verification code, type it on the Claude page that opened from here, then paste the long code here. If that page is gone, choose “Sign in here instead”, or try again.",
           /** The Gemini sign-in's second step: Google's page shows a code and takes it out of its own address. */
           stepTwoGoogle: "Paste the code Google shows",
           codeLabelGoogle: "Google's code",

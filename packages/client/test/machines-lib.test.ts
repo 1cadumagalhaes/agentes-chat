@@ -35,6 +35,7 @@ import {
   geminiNotShared,
   installableCli,
   installCommand,
+  isEmailVerificationCode,
   isHandheld,
   isPaused,
   isUrlWithoutCode,
@@ -583,6 +584,15 @@ describe("the shared folder (ADR 0115)", () => {
     // An older runner sends no code, a newer one may send one this app doesn't know: the plain line.
     for (const code of [undefined, null, "", "something_new", "toString"]) {
       expect(loginFailureLine(code)).toEqual({ key: `${add}.failed`, detail: false });
+    }
+  });
+
+  test("Claude's email verification code is told from the sign-in code, as Claude Code's login tells it", () => {
+    for (const digits of ["482913", " 482 913 ", "482-913", "1234", "1234567890"]) {
+      expect(isEmailVerificationCode(digits)).toBe(true);
+    }
+    for (const other of ["", "123", "12345678901", "c0de-from-claude#st4te", "482913#st4te", "hunter2"]) {
+      expect(isEmailVerificationCode(other)).toBe(false);
     }
   });
 

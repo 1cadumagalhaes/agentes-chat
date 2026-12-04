@@ -16129,13 +16129,22 @@
     "value": "Open again"
   },
   "agentPage.work.brain.add.stepTwo": {
-    "value": "Paste the code Claude shows"
+    "value": "Paste the code Claude shows after you sign in"
+  },
+  "agentPage.work.brain.add.codeHint": {
+    "value": "A long code with a # in the middle. If Claude shows a 6-digit verification code, type it on the Claude page that opened from here, and that page shows the long code. If that page is gone, choose “Sign in here instead” and finish there."
   },
   "agentPage.work.brain.add.codeLabel": {
     "value": "Claude code"
   },
   "agentPage.work.brain.add.notCode": {
     "value": "That doesn't look like Claude's code."
+  },
+  "agentPage.work.brain.add.notCodeEmail": {
+    "value": "That's Claude's 6-digit verification code. Type it on the Claude page that opened from here, then paste the long code it shows. If that page is gone, choose “Sign in here instead” and finish there."
+  },
+  "agentPage.work.brain.add.stalled": {
+    "value": "Still no code? If Claude showed a 6-digit verification code, type it on the Claude page that opened from here, then paste the long code here. If that page is gone, choose “Sign in here instead”, or try again."
   },
   "agentPage.work.brain.add.stepTwoGoogle": {
     "value": "Paste the code Google shows"

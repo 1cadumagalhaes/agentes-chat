@@ -572,6 +572,19 @@ export function isSignInCode(text: string, signInUrl: string): boolean {
 }
 
 /**
+ * A paste that is only digits: the verification code Claude shows when its email link opens in another browser, meant
+ * for Claude's own sign-in page. Claude Code's login refuses it the same way (`^\d{4,10}$` once spaces and dashes go),
+ * so it is never sent.
+ */
+export const isEmailVerificationCode = (text: string) => /^\d{4,10}$/.test(text.replace(/[\s-]/g, ""));
+
+/**
+ * A Claude sign-in whose page opened this long ago with no code back is most likely stuck at the verification code of
+ * an email link opened in another browser.
+ */
+export const SIGN_IN_STALL_MS = 3 * 60_000;
+
+/**
  * A pasted address that carries no sign-in code (no `code` in its query): Google's page shows the code and takes it
  * out of its own address, so that address signs nobody in. Said before sending, never sent.
  */
