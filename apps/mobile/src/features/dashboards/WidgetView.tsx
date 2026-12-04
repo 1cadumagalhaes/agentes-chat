@@ -1099,14 +1099,28 @@ export function WidgetCard({
   const markByNumber = drawn && (kind === "kpi" || kind === "goal");
   // What a strip's columns count, in words at the title line's end.
   const unitEnd = compact && w.spec?.kind === "bars" ? w.spec.unit?.trim() : undefined;
+  // On the strip the foot names no one: with nothing to say about the data it says when the data was read, on every
+  // card, in place of the title line's corner.
+  const footTime =
+    agentFoot && compact && !working && !waits && status === "ok" && w.refreshedAt && !noteOf(w.spec)
+      ? words.ago(w.refreshedAt)
+      : "";
   // When it last updated, at the title line's end where there's room (a wide card, its own screen): a half-width
   // card's title stays whole, its time is on its screen.
   const when =
-    agentFoot && !working && !waits && status === "ok" && w.refreshedAt && (w.w === 2 || big) && !unitEnd
+    agentFoot && !working && !waits && status === "ok" && w.refreshedAt && (w.w === 2 || big) && !unitEnd && !footTime
       ? words.ago(w.refreshedAt)
       : "";
   const foot = agentFoot ? (
-    <AgentFoot widget={w} status={status} waits={waits} compact={compact} whole={!onPress} padX={padX} />
+    <AgentFoot
+      widget={w}
+      status={status}
+      waits={waits}
+      compact={compact}
+      whole={!onPress}
+      padX={padX}
+      time={footTime}
+    />
   ) : (
     footer
   );
@@ -1273,7 +1287,8 @@ function NeedsAiFootWords({ agentId }: { agentId: string }) {
  * says about the widget on one line ("…" past it; whole on the widget's own screen, `whole`). The face has the same
  * room over it, under it and beside it; the words keep the card's padding on the right. While it builds or
  * updates, the face wears its ring and the line says the call it is in; what a refresh waits for, or why it failed and
- * Resolve, in their place. On the strip the face and the line alone, the name left to the face.
+ * Resolve, in their place, on one line too. On the strip the face and the line alone, the name left to the face; with
+ * nothing to say, `time` (when the data was read).
  */
 function AgentFoot({
   widget: w,
@@ -1282,6 +1297,7 @@ function AgentFoot({
   compact,
   whole,
   padX,
+  time,
 }: {
   widget: WidgetCardData;
   status: WidgetStatus;
@@ -1289,6 +1305,7 @@ function AgentFoot({
   compact: boolean;
   whole: boolean;
   padX: number;
+  time: string;
 }) {
   const { t } = useTranslation();
   const { colors: c } = useTheme();
@@ -1308,7 +1325,7 @@ function AgentFoot({
     return (
       <View style={box}>
         <LineIcon variant="caption" name="pause" size={13} color={c.muted} />
-        <Text variant="caption" tone="muted" numberOfLines={whole ? undefined : 2} style={styles.grow}>
+        <Text variant="caption" tone="muted" numberOfLines={lines} style={styles.grow}>
           {words.wait(w)}
         </Text>
       </View>
@@ -1318,7 +1335,7 @@ function AgentFoot({
     return (
       <View style={box}>
         <Icon name={w.needsAi ? "bolt" : "info"} size={13} color={c.warn} />
-        <Text variant="caption" numberOfLines={whole ? undefined : 2} style={[styles.grow, { color: c.warn }]}>
+        <Text variant="caption" numberOfLines={lines} style={[styles.grow, { color: c.warn }]}>
           {w.needsAi ? (
             <NeedsAiFootWords agentId={w.agentId} />
           ) : (
@@ -1337,11 +1354,23 @@ function AgentFoot({
   return (
     <View style={box} accessibilityRole={working ? "progressbar" : undefined}>
       <AgentFace agentId={w.agentId} size={size} live={false} aura={working} />
-      <Text variant={compact ? "caption" : "footnote"} tone="ink2" numberOfLines={lines} style={styles.grow}>
-        {compact ? null : <Text style={[styles.footName, { color: c.ink }]}>{look.name}</Text>}
-        {compact || !said ? "" : " "}
-        {said}
-      </Text>
+      {said || !time ? (
+        <Text variant={compact ? "caption" : "footnote"} tone="ink2" numberOfLines={lines} style={styles.grow}>
+          {compact ? null : <Text style={[styles.footName, { color: c.ink }]}>{look.name}</Text>}
+          {compact || !said ? "" : " "}
+          {said}
+        </Text>
+      ) : (
+        <Text
+          variant="caption"
+          tone="faint"
+          numberOfLines={1}
+          maxFontSizeMultiplier={CHROME_MAX_SCALE}
+          style={[styles.grow, styles.tabular]}
+        >
+          {time}
+        </Text>
+      )}
     </View>
   );
 }
@@ -1419,6 +1448,7 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   footName: { fontWeight: "600" },
+  tabular: { fontVariant: ["tabular-nums"] },
   edgeOut: { position: "absolute", top: -PAD_Y, bottom: -PAD_Y },
   // When it last updated, at the title line's end: the title gives way first.
   when: { flexShrink: 0, fontVariant: ["tabular-nums"] },
