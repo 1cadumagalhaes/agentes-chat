@@ -604,9 +604,6 @@
     "minuteMore": "{{n}} menit lebih lambat",
     "submit": "Ingatkan aku pada waktu ini",
     "done": "Pengingat dipasang",
-    "forYou": "Untukmu",
-    "forName": "Untuk {{name}}",
-    "openTip": "Buka pengingat",
     "error": {
       "noAgent": "Tidak ada agen di sini yang bisa mengingatkanmu",
       "past": "Waktu itu sudah lewat",

@@ -653,11 +653,6 @@ export const featureKeysPtBR = {
     minuteMore: "{{n}} minutos depois",
     submit: "Lembrar neste horário",
     done: "Lembrete marcado",
-    /** Under "Reminder" at the top of a reminder's message (`RoutineHead`): whom it is for. */
-    forYou: "Para você",
-    forName: "Para {{name}}",
-    /** What a tap on that head does: opens the reminder in Routines. */
-    openTip: "Abrir o lembrete",
     error: {
       noAgent: "Nenhum agente aqui pode te lembrar",
       past: "Esse horário já passou",
@@ -1695,10 +1690,7 @@ export const featureKeysPtBR = {
     /** A task's second line while it waits on you: a request (its words follow after " · "), a question. */
     wantsOk: "Quer seu ok",
     asked: "Fez uma pergunta para você",
-    /**
-     * Before what a routine's run does now: "Rotina · escrevendo o resumo"; and under a routine's name at the top of
-     * the message its run left (`RoutineHead`).
-     */
+    /** Before what a routine's run does now: "Rotina · escrevendo o resumo". */
     routine: "Rotina",
     /** The group over what it asks of you, on a task's screen. */
     asks: "O que o {{name}} pede",

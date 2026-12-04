@@ -604,9 +604,6 @@
     "minuteMore": "{{n}}분 뒤로",
     "submit": "이 시간에 알려 줘",
     "done": "리마인더 설정됨",
-    "forYou": "받는 사람: 나",
-    "forName": "받는 사람: {{name}}",
-    "openTip": "리마인더 열기",
     "error": {
       "noAgent": "여기에는 알려 줄 에이전트가 없어요",
       "past": "이미 지난 시간이에요",

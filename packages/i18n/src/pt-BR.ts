@@ -3264,6 +3264,13 @@ export const ptBR = {
     routineTagTip: "Abrir a rotina",
     routineReport: "Ver relatório",
     routineReportHide: "Ocultar relatório",
+    /** At the top of a routine's message (its head, on the phone and the web): what it is, under the routine's name. */
+    routineKind: "Rotina",
+    /** At the top of a reminder's message, under "Reminder": whom it is for. */
+    reminderForYou: "Para você",
+    reminderFor: "Para {{name}}",
+    /** What a click or a tap on a reminder's head does: opens it in Routines. */
+    reminderTip: "Abrir o lembrete",
     messages: "Mensagens",
     members: "Membros: {{names}}",
     details: "Detalhes do canal",

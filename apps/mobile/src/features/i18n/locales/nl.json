@@ -620,9 +620,6 @@
     "minuteMore": "{{n}} minuten later",
     "submit": "Herinner me op dit tijdstip",
     "done": "Herinnering ingesteld",
-    "forYou": "Voor jou",
-    "forName": "Voor {{name}}",
-    "openTip": "Herinnering openen",
     "error": {
       "noAgent": "Geen agent hier kan je herinneren",
       "past": "Dat tijdstip is al voorbij",

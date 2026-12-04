@@ -683,11 +683,6 @@ export const featureKeysEn = {
     minuteMore: "{{n}} minutes later",
     submit: "Remind me at this time",
     done: "Reminder set",
-    /** Under "Reminder" at the top of a reminder's message (`RoutineHead`): whom it is for. */
-    forYou: "For you",
-    forName: "For {{name}}",
-    /** What a tap on that head does: opens the reminder in Routines. */
-    openTip: "Open the reminder",
     error: {
       noAgent: "No agent here can remind you",
       past: "That time has already passed",
@@ -1808,10 +1803,7 @@ export const featureKeysEn = {
     /** A task's second line while it waits on you: a request (its words follow after " · "), a question. */
     wantsOk: "Wants your OK",
     asked: "Asked you a question",
-    /**
-     * Before what a routine's run does now: "Routine · writing the summary"; and under a routine's name at the top of
-     * the message its run left (`RoutineHead`).
-     */
+    /** Before what a routine's run does now: "Routine · writing the summary". */
     routine: "Routine",
     /** The group over what it asks of you, on a task's screen. */
     asks: "What {{name}} asks",

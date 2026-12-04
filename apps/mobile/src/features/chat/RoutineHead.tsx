@@ -38,14 +38,13 @@ export function RoutineHead({ of, onOpen }: { of: HeadOf; onOpen: (() => void) |
   const tile = routineTileFit(scaled(variantMetrics(os, NAME), k), scaled(variantMetrics(os, KIND), k));
   const routine = of.kind === "routine";
   const report = routine ? of.report : null;
-  // A routine's name, with the word the task manager says before a routine's run under it; a reminder's kind, with
-  // whom it is for.
+  // A routine's name with what it is under it; a reminder's kind with whom it is for.
   const title = routine ? of.name : t("channel.reminder");
   const kind = routine
-    ? t("mobile.taskManager.routine")
+    ? t("channel.routineKind")
     : of.forName
-      ? t("mobile.remind.forName", { name: of.forName })
-      : t("mobile.remind.forYou");
+      ? t("channel.reminderFor", { name: of.forName })
+      : t("channel.reminderForYou");
   const reportWord = report ? t(report.open ? "channel.routineReportHide" : "channel.routineReport") : "";
   return (
     <View>
@@ -54,7 +53,7 @@ export function RoutineHead({ of, onOpen }: { of: HeadOf; onOpen: (() => void) |
         disabled={!onOpen}
         accessibilityRole={onOpen ? "button" : undefined}
         accessibilityLabel={`${title}, ${kind}`}
-        accessibilityHint={onOpen ? t(routine ? "channel.routineTagTip" : "mobile.remind.openTip") : undefined}
+        accessibilityHint={onOpen ? t(routine ? "channel.routineTagTip" : "channel.reminderTip") : undefined}
         accessibilityActions={report ? [{ name: "report", label: reportWord }] : undefined}
         onAccessibilityAction={report ? () => report.onToggle() : undefined}
         style={({ pressed }) => [styles.head, pressed && styles.pressed]}

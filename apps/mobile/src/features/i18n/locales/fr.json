@@ -636,9 +636,6 @@
     "minuteMore": "{{n}} minutes plus tard",
     "submit": "Me le rappeler à cette heure",
     "done": "Rappel programmé",
-    "forYou": "Pour vous",
-    "forName": "Pour {{name}}",
-    "openTip": "Ouvrir le rappel",
     "error": {
       "noAgent": "Aucun agent ici ne peut vous le rappeler",
       "past": "Cette heure est déjà passée",

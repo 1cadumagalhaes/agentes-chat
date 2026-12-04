@@ -636,9 +636,6 @@
     "minuteMore": "{{n}} minuti dopo",
     "submit": "Ricordamelo a quest'ora",
     "done": "Promemoria impostato",
-    "forYou": "Per te",
-    "forName": "Per {{name}}",
-    "openTip": "Apri il promemoria",
     "error": {
       "noAgent": "Nessun agente qui può ricordartelo",
       "past": "Quell'orario è già passato",

@@ -3413,6 +3413,13 @@ export const en = {
     routineTagTip: "Open the routine",
     routineReport: "See the report",
     routineReportHide: "Hide the report",
+    /** At the top of a routine's message (its head, on the phone and the web): what it is, under the routine's name. */
+    routineKind: "Routine",
+    /** At the top of a reminder's message, under "Reminder": whom it is for. */
+    reminderForYou: "For you",
+    reminderFor: "For {{name}}",
+    /** What a click or a tap on a reminder's head does: opens it in Routines. */
+    reminderTip: "Open the reminder",
     messages: "Messages",
     members: "Members: {{names}}",
     details: "Channel details",

@@ -56,7 +56,13 @@ import { modelStandInText } from "@agenteschat/client/lib/plan-usage";
 import { messageProposalCards } from "@agenteschat/client/lib/proposals";
 import { reachHandoffs, reachOf } from "@agenteschat/client/lib/reach";
 import { replyOf } from "@agenteschat/client/lib/reply";
-import { isReminderMessage, routineReplyOf } from "@agenteschat/client/lib/routines";
+import {
+  isReminderMessage,
+  leadingMention,
+  reminderOf,
+  reminderWords,
+  routineReplyOf,
+} from "@agenteschat/client/lib/routines";
 import { teamChecksOf } from "@agenteschat/client/lib/team-checks";
 import { replyChipsOf } from "@agenteschat/client/lib/team-plan";
 import { teamWeekCardOf } from "@agenteschat/client/lib/team-week";
@@ -184,7 +190,6 @@ import { ReachLines } from "./ReachLines";
 import { Receipts } from "./Receipts";
 import { RelayQuote } from "./RelayQuote";
 import { type HeadOf, RoutineHead } from "./RoutineHead";
-import { leadingMention, reminderOf, reminderWords } from "./routine-head";
 import {
   useRowConsultsPart,
   useRowDirectory,
@@ -991,7 +996,7 @@ function RowBody({
       ? { kind: "routine", name: routine.name, report: report ? { open: reportOpen, onToggle: toggleReport } : null }
       : {
           kind: "reminder",
-          forName: remindsMe ? null : reminds || leadingMention(rowBody) || t("mobile.chat.someone"),
+          forName: remindsMe ? null : reminds || leadingMention(rowBody) || t("channel.unknownPerson"),
         };
   const headRoutine = routine?.id ?? reminding?.routineId ?? null;
   const routineHead = headOf ? (

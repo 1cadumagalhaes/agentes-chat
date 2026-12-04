@@ -604,9 +604,6 @@
     "minuteMore": "推后 {{n}} 分钟",
     "submit": "在这个时间提醒我",
     "done": "提醒已设置",
-    "forYou": "给你的",
-    "forName": "给 {{name}} 的",
-    "openTip": "打开提醒",
     "error": {
       "noAgent": "这里没有能提醒你的智能体",
       "past": "这个时间已经过去了",

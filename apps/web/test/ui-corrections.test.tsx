@@ -69,6 +69,17 @@ describe("a message that mentions me", () => {
     const me = ".channel__messages .ac-msg--mentions-me";
     expect(value(css, me, "box-shadow")).toBeUndefined();
     expect(value(css, me, "background")).toContain("var(--attention) 9%");
+    // Its plate reaches half a turn over and under the words (the row's own block, paid back by the list), and on a
+    // narrow screen it stands 6 off the edges while its words keep their place.
+    const plate = '.channel__messages > .ac-msg--mentions-me:not([data-look="bubbles"])';
+    expect(value(css, plate, "--msg-block")).toBe("calc(var(--msg-turn-gap) / 2)");
+    const narrow = atRule(
+      await Bun.file(join(ROOT, "apps/web/src/responsive.css")).text(),
+      "@media (max-width: 760px)",
+    );
+    expect(value(narrow, plate, "margin-inline")).toBe("6px");
+    expect(value(narrow, plate, "--msg-inline")).toBe("6px");
+    expect(value(narrow, ".channel__messages .ac-msg", "--msg-inline")).toBe("12px");
     expect(value(css, ".ac-mention", "padding")).toBe("0 4px");
     expect(value(css, ".ac-mention", "border-radius")).toBe("var(--radius-sm)");
     expect(value(css, ".ac-mention--me", "color")).toBe("var(--attention)");

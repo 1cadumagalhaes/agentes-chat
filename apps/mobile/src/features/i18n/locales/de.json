@@ -620,9 +620,6 @@
     "minuteMore": "{{n}} Minuten später",
     "submit": "Zu dieser Zeit erinnern",
     "done": "Erinnerung eingestellt",
-    "forYou": "Für dich",
-    "forName": "Für {{name}}",
-    "openTip": "Erinnerung öffnen",
     "error": {
       "noAgent": "Kein Agent hier kann dich erinnern",
       "past": "Diese Zeit ist schon vorbei",
