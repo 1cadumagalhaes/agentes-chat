@@ -325,6 +325,9 @@ export interface RFrame {
   /** A query failed and nothing is shown yet; `retry` runs them again. */
   error: string | null;
   retry: () => void;
+  /** Reads what it shows again now (a pull to refresh); settles once every read has answered. */
+  refresh: () => Promise<void>;
+  /** Closes it and every frame over it; the page asks the host to go back. A frame closed already stays closed. */
   close: () => void;
   root: RNode | null;
 }

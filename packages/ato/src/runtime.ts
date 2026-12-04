@@ -106,6 +106,8 @@ interface QueryState {
   status: "idle" | "loading" | "ready" | "error";
   loadedOnce: boolean;
   timer: ReturnType<typeof setTimeout> | null;
+  /** Settles the read the timer holds back, when it won't run (a newer one took its place, the frame closed). */
+  dropped: (() => void) | null;
 }
 
 interface FormState {
@@ -141,6 +143,14 @@ const asRecord = (v: Value): Record<string, Value> | null =>
   v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, Value>) : null;
 
 const isBlank = (v: unknown) => v === null || v === undefined || (typeof v === "string" && v.trim() === "");
+
+/** Stops a read held back by its timer and settles whoever waits on it. */
+function dropTimer(q: QueryState) {
+  if (q.timer) clearTimeout(q.timer);
+  q.timer = null;
+  q.dropped?.();
+  q.dropped = null;
+}
 
 export class AtoController {
   private frames: Frame[] = [];
@@ -210,7 +220,7 @@ export class AtoController {
   invalidate(table?: string) {
     for (const frame of this.frames) {
       for (const [name, q] of frame.queries) {
-        if (table === undefined || q.table === table) this.refetch(frame, name, 150);
+        if (table === undefined || q.table === table) void this.refetch(frame, name, 150);
       }
     }
   }
@@ -252,14 +262,17 @@ export class AtoController {
 
   private stopFrame(frame: Frame) {
     for (const q of frame.queries.values()) {
-      if (q.timer) clearTimeout(q.timer);
+      dropTimer(q);
       q.seq++;
     }
   }
 
   private close(frame: Frame) {
     const i = this.frames.indexOf(frame);
-    if (i <= 0) {
+    // Closed already (its own close ran twice, or a frame under it closed first, as a system back does on a phone):
+    // nothing to close, and never the page under it.
+    if (i < 0) return;
+    if (i === 0) {
       this.host.back?.();
       return;
     }
@@ -315,7 +328,16 @@ export class AtoController {
     for (const [name, spec] of Object.entries(frame.spec.data ?? {})) {
       let q = frame.queries.get(name);
       if (!q) {
-        q = { table: spec.from, key: null, seq: 0, value: null, status: "idle", loadedOnce: false, timer: null };
+        q = {
+          table: spec.from,
+          key: null,
+          seq: 0,
+          value: null,
+          status: "idle",
+          loadedOnce: false,
+          timer: null,
+          dropped: null,
+        };
         frame.queries.set(name, q);
       }
       const input = this.queryInput(spec, frame);
@@ -323,64 +345,83 @@ export class AtoController {
       if (key === q.key) continue;
       q.key = key;
       if (!input) {
-        if (q.timer) clearTimeout(q.timer);
+        dropTimer(q);
         q.seq++;
         q.value = null;
         q.status = "ready";
         q.loadedOnce = true;
         continue;
       }
-      this.schedule(frame, name, input, first || !q.loadedOnce ? 0 : QUERY_DEBOUNCE_MS);
+      void this.schedule(frame, name, input, first || !q.loadedOnce ? 0 : QUERY_DEBOUNCE_MS);
     }
   }
 
-  private refetch(frame: Frame, name: string, delay: number) {
+  private refetch(frame: Frame, name: string, delay: number): Promise<void> {
     const spec = frame.spec.data?.[name];
-    if (!spec) return;
+    if (!spec) return Promise.resolve();
     const input = this.queryInput(spec, frame);
-    if (input) this.schedule(frame, name, input, delay);
+    return input ? this.schedule(frame, name, input, delay) : Promise.resolve();
   }
 
-  private schedule(frame: Frame, name: string, input: QueryInput, delay: number) {
+  /**
+   * Reads a query, at once or after `delay` (a newer read in that time takes its place). Settles once the read has
+   * answered, or once it won't run: only a pull to refresh waits on it (`refresh`).
+   */
+  private schedule(frame: Frame, name: string, input: QueryInput, delay: number): Promise<void> {
     const q = frame.queries.get(name);
-    if (!q) return;
-    if (q.timer) clearTimeout(q.timer);
+    if (!q) return Promise.resolve();
+    dropTimer(q);
     const seq = ++q.seq;
-    const go = () => {
-      q.timer = null;
-      if (seq !== q.seq || this.disposed) return;
-      if (!q.loadedOnce) q.status = "loading";
-      this.host.query(input).then(
-        (res) => {
-          if (seq !== q.seq || this.disposed) return;
-          q.value =
-            "rows" in res
-              ? (res.rows as unknown as Value)
-              : "record" in res
-                ? ((res.record ?? null) as unknown as Value)
-                : res.value;
-          q.status = "ready";
-          q.loadedOnce = true;
-          frame.error = null;
-          this.changed();
-        },
-        (error: unknown) => {
-          if (seq !== q.seq || this.disposed) return;
-          q.status = "error";
-          if (!q.loadedOnce) frame.error = error instanceof Error ? error.message : "query failed";
-          else this.host.failed("query", error);
-          this.changed();
-        },
-      );
-    };
-    if (delay > 0) q.timer = setTimeout(go, delay);
-    else go();
+    return new Promise<void>((settle) => {
+      const go = () => {
+        q.timer = null;
+        q.dropped = null;
+        if (seq !== q.seq || this.disposed) return settle();
+        if (!q.loadedOnce) q.status = "loading";
+        this.host.query(input).then(
+          (res) => {
+            if (seq === q.seq && !this.disposed) {
+              q.value =
+                "rows" in res
+                  ? (res.rows as unknown as Value)
+                  : "record" in res
+                    ? ((res.record ?? null) as unknown as Value)
+                    : res.value;
+              q.status = "ready";
+              q.loadedOnce = true;
+              frame.error = null;
+              this.changed();
+            }
+            settle();
+          },
+          (error: unknown) => {
+            if (seq === q.seq && !this.disposed) {
+              q.status = "error";
+              if (!q.loadedOnce) frame.error = error instanceof Error ? error.message : "query failed";
+              else this.host.failed("query", error);
+              this.changed();
+            }
+            settle();
+          },
+        );
+      };
+      if (delay > 0) {
+        q.timer = setTimeout(go, delay);
+        q.dropped = settle;
+      } else go();
+    });
   }
 
   private retry(frame: Frame) {
     frame.error = null;
-    for (const name of frame.queries.keys()) this.refetch(frame, name, 0);
+    for (const name of frame.queries.keys()) void this.refetch(frame, name, 0);
     this.changed();
+  }
+
+  /** Reads what a frame shows again now (a pull to refresh); settles once every read has answered. */
+  private refresh(frame: Frame): Promise<void> {
+    if (!this.frames.includes(frame)) return Promise.resolve();
+    return Promise.all([...frame.queries.keys()].map((name) => this.refetch(frame, name, 0))).then(() => undefined);
   }
 
   /** Shows a write before the server answers: an update merged into the rows shown, a delete taken out. */
@@ -554,7 +595,7 @@ export class AtoController {
         return true;
       case "refresh": {
         const names = Array.isArray(a.refresh) ? (a.refresh as string[]) : [...frame.queries.keys()];
-        for (const n of names) this.refetch(frame, n, 0);
+        for (const n of names) void this.refetch(frame, n, 0);
         return true;
       }
       case "if": {
@@ -697,6 +738,7 @@ export class AtoController {
       loading: loading && !frame.error,
       error: frame.error,
       retry: () => this.retry(frame),
+      refresh: () => this.refresh(frame),
       close: () => this.close(frame),
       root: loading ? null : resolveNode(frame.spec.root, scope, "root", ctx),
     };

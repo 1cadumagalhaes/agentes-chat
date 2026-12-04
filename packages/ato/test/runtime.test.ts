@@ -326,4 +326,48 @@ describe("runtime", () => {
     expect(find(top(c).root, "Chart")).toMatchObject({ unit: "%", points: [{ value: 25 }, { value: 50 }] });
     c.dispose();
   });
+
+  test("a frame closed already stays closed: closing it again never takes the page back", async () => {
+    // A phone closes a sheet with the system's back, and its screen then closes the frame too: the second close must
+    // not reach the page under it.
+    const f = fakeHost(deals());
+    let backs = 0;
+    const c = new AtoController(crm(), { ...f.host, back: () => backs++ }, { view: "pipeline" });
+    await settle();
+    const newDeal = (top(c).root as RPage).actions[0];
+    if (newDeal?.type !== "Button") throw new Error("expected the New deal button");
+    newDeal.press();
+    await settle();
+    const sheet = top(c);
+    expect(c.getSnapshot().length).toBe(2);
+    sheet.close();
+    sheet.close();
+    await settle();
+    expect(c.getSnapshot().length).toBe(1);
+    expect(backs).toBe(0);
+    // The page's own close is the host's back.
+    top(c).close();
+    expect(backs).toBe(1);
+    c.dispose();
+  });
+
+  test("a pull to refresh reads the frame's data again and settles once it has answered", async () => {
+    const rows = deals();
+    const f = fakeHost(rows);
+    const c = new AtoController(crm(), f.host, { view: "pipeline" });
+    await settle();
+    const asked = f.queries.length;
+    rows.push(record("d3", { company: "Initech", value: 30000, stage: "lead" }));
+    await top(c).refresh();
+    expect(f.queries.length).toBeGreaterThan(asked);
+    // Settled means drawn: what the read brought is on screen once the promise resolves.
+    const board = find(top(c).root, "Kanban") as RKanban;
+    expect(board.columns.find((col) => col.id === "lead")?.cards.map((x) => x.title)).toEqual(["Acme", "Initech"]);
+    // A frame gone settles at once, reading nothing.
+    const gone = top(c);
+    c.dispose();
+    const after = f.queries.length;
+    await gone.refresh();
+    expect(f.queries.length).toBe(after);
+  });
 });
