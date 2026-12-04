@@ -607,6 +607,28 @@ function addOp(ctx: Ctx, table: string, op: "insert" | "update" | "delete", fiel
   ctx.info.ops.set(key, set);
 }
 
+/**
+ * What any action may carry to ask the person first: `confirm` (the question), and with it `confirmText` (one
+ * sentence under it, what will happen), `confirmLabel` (the confirm button's words) and `confirmTone` (`danger` or
+ * `neutral`; a delete is `danger` unless it says otherwise). The three need the question (ADR 0275 §4).
+ */
+export const CONFIRM_KEYS: readonly string[] = ["confirm", "confirmText", "confirmLabel", "confirmTone"];
+export const CONFIRM_TONES = ["danger", "neutral"] as const;
+
+function confirmOf(ctx: Ctx, a: Record<string, unknown>, roots: Roots, path: string) {
+  text(ctx, a.confirm, roots, pathOf(path, "confirm"));
+  for (const k of ["confirmText", "confirmLabel", "confirmTone"]) {
+    if (a[k] !== undefined && a.confirm === undefined) {
+      ctx.issues.add(ctx.file, pathOf(path, k), "ato.bad_action", `${k} goes with confirm (the question)`);
+    }
+  }
+  text(ctx, a.confirmText, roots, pathOf(path, "confirmText"));
+  text(ctx, a.confirmLabel, roots, pathOf(path, "confirmLabel"));
+  if (a.confirmTone !== undefined && !(CONFIRM_TONES as readonly unknown[]).includes(a.confirmTone)) {
+    ctx.issues.add(ctx.file, pathOf(path, "confirmTone"), "ato.bad_value", "confirmTone is danger or neutral");
+  }
+}
+
 function actionsOf(ctx: Ctx, raw: unknown, roots: Roots, path: string, form?: FormInfo) {
   const list = Array.isArray(raw) ? raw : [raw];
   if (list.length === 0) ctx.issues.add(ctx.file, path, "ato.bad_action", "an empty list of actions");
@@ -631,10 +653,10 @@ function action(ctx: Ctx, raw: unknown, roots: Roots, path: string, form?: FormI
     return null;
   }
   for (const k of Object.keys(a)) {
-    if (k === verb || k === "confirm" || ACTION_OPTIONS[verb].includes(k)) continue;
+    if (k === verb || CONFIRM_KEYS.includes(k) || ACTION_OPTIONS[verb].includes(k)) continue;
     ctx.issues.add(ctx.file, pathOf(path, k), "ato.unknown_key", `${verb} takes no "${k}"`);
   }
-  text(ctx, a.confirm, roots, pathOf(path, "confirm"));
+  confirmOf(ctx, a, roots, path);
   const at = pathOf(path, verb);
   const v = a[verb];
   switch (verb) {

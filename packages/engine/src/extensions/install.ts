@@ -5,6 +5,7 @@ import {
   capabilitiesOf,
   capabilityChanges,
   LIMITS,
+  readmeFor,
   updateProblem,
 } from "@agenteschat/ato";
 import { and, count, type Database, eq, schema } from "@agenteschat/db";
@@ -81,6 +82,8 @@ export interface ExtensionSummary {
   pages: ExtensionPage[];
   /** The levels its tools come in for agents (ADR 0275 §7): none when it gives agents nothing. */
   agentLevels: ("read" | "write")[];
+  /** Some table lets agents delete records: its write level deletes too, and the apps say so. */
+  agentDeletes: boolean;
   installedAt: string;
   updatedAt: string;
 }
@@ -116,6 +119,7 @@ export interface ExtensionPreview {
   changes: string[];
   /** Why it can't be installed as it is, or null. */
   blocked: { code: string; message: string } | null;
+  /** Its README in the person's language when it has one (`README.<tag>.md`), else `README.md` (`readmeFor`). */
   readme: string | null;
 }
 
@@ -191,6 +195,7 @@ export function extensionSummary(row: ExtensionRow, locale?: string | null): Ext
   const bundle = bundleOf(row);
   const text = textsOf(bundle, locale);
   const m = bundle.manifest;
+  const capabilities = capabilitiesOfRow(row);
   return {
     id: row.id,
     key: row.key,
@@ -204,10 +209,16 @@ export function extensionSummary(row: ExtensionRow, locale?: string | null): Ext
     source: row.source,
     sourceUrl: row.sourceUrl,
     pages: pagesOf(bundle, locale),
-    agentLevels: agentLevelsOf(capabilitiesOfRow(row)),
+    agentLevels: agentLevelsOf(capabilities),
+    agentDeletes: capabilities.tables.some((t) => t.agents.delete),
     installedAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
+}
+
+/** The README a person reads, in their language when the package has one in it (ADR 0275 §3). */
+function readmeOf(bundle: Bundle, locale: string | null | undefined): string | null {
+  return readmeFor(bundle, locale ? [locale] : []);
 }
 
 /** `POST …/extensions/preview`: what the package is and what it would be allowed to do. Stores nothing. */
@@ -245,7 +256,7 @@ export async function previewExtension(
     current: current ? { id: current.id, version: current.version, signed: fingerprintOf(current.signingKey) } : null,
     changes: capabilityChanges(current ? capabilitiesOfRow(current) : null, capabilities),
     blocked: current ? blockedUpdate(current, checked) : null,
-    readme: bundle.readme,
+    readme: readmeOf(bundle, input.locale),
   };
 }
 
@@ -382,6 +393,8 @@ export interface ExtensionDetail extends ExtensionSummary {
   capabilities: Capabilities;
   /** ISO 4217: what a money field that names no currency is in (`workspaceCurrency`). */
   currency: string;
+  /** Its README in the person's language when it has one, else `README.md` (`readmeFor`). */
+  readme: string | null;
 }
 
 /** `GET …/extensions/{id}`: an install with its package, for its screens (or its settings, for who manages it). */
@@ -400,10 +413,12 @@ export async function getExtension(
   const bundle = bundleOf(row);
   return {
     ...extensionSummary(row, locale),
-    bundle: { ...bundle, guide: null },
+    // Its READMEs in every language aren't sent: the person's own is `readme`.
+    bundle: { ...bundle, guide: null, readmes: {} },
     tables: tablesOf(bundle, locale),
     capabilities: capabilitiesOfRow(row),
     currency: await workspaceCurrency(db, orgId),
+    readme: readmeOf(bundle, locale),
   };
 }
 

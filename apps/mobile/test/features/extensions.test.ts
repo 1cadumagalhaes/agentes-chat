@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { ATO_ICONS, type Presentation } from "@agenteschat/ato";
 import type { RButton, RFrame, RMenu, RNode, RStack, RTable, RValue } from "@agenteschat/ato/runtime";
+import { askTarget } from "@agenteschat/client/lib/extensions";
 import {
+  askCandidates,
   atoIcon,
   barOf,
   DATE_MONTHS,
@@ -231,6 +233,36 @@ describe("the page's buttons in the bar", () => {
   test("with no primary button the first one leads; with none, nothing does", () => {
     expect(barOf([button("One"), button("Two")]).main?.key).toBe("One");
     expect(barOf([node("Select")]).main).toBeNull();
+  });
+});
+
+describe("asking an agent", () => {
+  const agents = new Map([
+    ["a-hand", { id: "a-hand", name: "Helper", talks: true }],
+    ["a-intake", { id: "a-intake", name: "Intake", talks: true }],
+    ["a-quiet", { id: "a-quiet", name: "Archive", talks: false }],
+  ]);
+  const writes = (a: { talks: boolean }) => a.talks;
+
+  test("only agents the person may write to, by their names in the app; one no longer in the workspace is out", () => {
+    const granted = [
+      { agentId: "a-intake", level: "read" as const },
+      { agentId: "a-quiet", level: "write" as const },
+      { agentId: "a-gone", level: "write" as const },
+    ];
+    expect(askCandidates(granted, agents, writes)).toEqual([{ agentId: "a-intake", level: "read", name: "Intake" }]);
+  });
+
+  test("the words go to an agent that can read the records, else to the right hand, which can't yet", () => {
+    const levels = askCandidates([{ agentId: "a-intake", level: "read" }], agents, writes);
+    expect(askTarget({ named: null, current: null, rightHand: "a-hand", levels })).toEqual({
+      agentId: "a-intake",
+      hasAccess: true,
+    });
+    expect(askTarget({ named: null, current: null, rightHand: "a-hand", levels: [] })).toEqual({
+      agentId: "a-hand",
+      hasAccess: false,
+    });
   });
 });
 

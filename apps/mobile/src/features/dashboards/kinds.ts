@@ -114,8 +114,31 @@ export function shareParts(
   }));
 }
 
-/** The dither's density for the parts of a whole, the largest densest; and a calendar's levels, faint to full. */
-export const PART_DENSITY = [0.9, 0.55, 0.3, 0.16, 0.07] as const;
+/**
+ * Where each part of a whole sits on its bar, `width` wide with `gap` between parts: its share of what the gaps leave,
+ * a sliver at the least; a part of nothing takes no room (its key still says 0%), as the web's.
+ */
+export function shareSegments(
+  parts: readonly { share: number }[],
+  width: number,
+  gap: number,
+): { i: number; at: number; w: number }[] {
+  const shown = parts.flatMap((p, i) => (p.share > 0 ? [{ i, share: p.share }] : []));
+  const room = Math.max(0, width - gap * (shown.length - 1));
+  let x = 0;
+  return shown.map(({ i, share }) => {
+    const w = Math.max(4, Math.round(room * share));
+    const at = x;
+    x += w + gap;
+    return { i, at, w };
+  });
+}
+
+/**
+ * The parts of a whole each in their own tone of the agent's ramp (`seriesTone`), every other one a lighter dither, so
+ * two neighbours never look alike (the web's `useShareTones`); and a calendar's levels, faint to full.
+ */
+export const SHARE_DENSITY = [0.9, 0.5] as const;
 export const DAY_DENSITY = [0.16, 0.3, 0.55, 0.9] as const;
 
 // ── Days ─────────────────────────────────────────────────────────────────────

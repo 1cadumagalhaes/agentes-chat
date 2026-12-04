@@ -51,6 +51,7 @@ import {
   formatWithUnit,
   goalShare,
   isTall,
+  pointMarks,
   pointTip,
   roundRectPath,
   shownWidgetTitle,
@@ -226,11 +227,30 @@ export const WidgetBody = memo(function WidgetBody({
 
 /**
  * A widget's data in one of the agents' colors with no agent behind it (an extension's chart, ADR 0275 §8): the same
- * parts as a widget's own screen, a tapped bar saying its value.
+ * parts as a widget's own screen, a tapped bar saying its value. `pointValues`: a line with its points, their numbers
+ * over them and its labels under it, as a page's chart has no scale beside it (the web's `pointValues`).
  */
-export function SpecView({ spec, color }: { spec: WidgetSpec; color: AgentColorName }) {
+export function SpecView({
+  spec,
+  color,
+  pointValues = false,
+}: {
+  spec: WidgetSpec;
+  color: AgentColorName;
+  pointValues?: boolean;
+}) {
   return (
-    <SpecBody spec={spec} color={color} big={false} bleed={false} compact={false} wide pickable showNote={false} />
+    <SpecBody
+      spec={spec}
+      color={color}
+      big={false}
+      bleed={false}
+      compact={false}
+      wide
+      pickable
+      showNote={false}
+      pointValues={pointValues}
+    />
   );
 }
 
@@ -244,6 +264,7 @@ function SpecBody({
   mark,
   pickable,
   showNote,
+  pointValues = false,
 }: {
   spec: WidgetSpec;
   color: AgentColorName;
@@ -254,6 +275,7 @@ function SpecBody({
   mark?: ReactNode;
   pickable: boolean;
   showNote: boolean;
+  pointValues?: boolean;
 }) {
   switch (spec.kind) {
     case "kpi":
@@ -272,7 +294,7 @@ function SpecBody({
       return compact ? (
         <CompactLine spec={spec} wide={wide} showNote={showNote} />
       ) : (
-        <LineBody spec={spec} color={color} big={big} bleed={bleed} showNote={showNote} />
+        <LineBody spec={spec} color={color} big={big} bleed={bleed} showNote={showNote} pointValues={pointValues} />
       );
     case "list":
       return <List spec={spec} compact={compact} />;
@@ -490,7 +512,8 @@ function Bars({
   const max = Math.max(0, ...spec.values) || 1;
   const [picked, setPicked] = useState<number | null>(null);
   const tip = pointTip(spec.labels, spec.values, (v) => formatWithUnit(v, spec.unit, i18n.language));
-  const barHeight = (v: number) => Math.max(4, Math.round((Math.max(0, v) / max) * room));
+  // Nothing is drawn for nothing: a 0 is its number on the axis, not a sliver that reads as some (as the web's).
+  const barHeight = (v: number) => (v > 0 ? Math.max(4, Math.round((v / max) * room)) : 0);
   const dimmed = (i: number) => picked !== null && picked !== i;
   // A bar's own dimming in the canvas, as the column's view dims its value: the bar and its outline faded as one.
   const dimLayer = useMemo(() => {
@@ -508,6 +531,7 @@ function Bars({
           <Canvas pointerEvents="none" style={[styles.barsCanvas, { height: room }]}>
             {spec.values.map((v, i) => {
               const h = barHeight(v);
+              if (h === 0) return null;
               return (
                 // biome-ignore lint/suspicious/noArrayIndexKey: the bars of one widget, in order
                 <Group key={i} layer={dimmed(i) ? dimLayer : false}>
@@ -665,26 +689,40 @@ function CompactLine({ spec, wide, showNote }: { spec: LineWidgetSpec; wide: boo
   );
 }
 
-/** The chat's line: bare on a card, with its points and labels (tap one for its value) on the widget's screen. */
+/**
+ * The chat's line: bare on a card, with its points and labels (tap one for its value) on the widget's screen; with
+ * `pointValues` (a page's chart), its points, labels and the numbers over the points.
+ */
 function LineBody({
   spec,
   color,
   big,
   bleed,
   showNote = true,
+  pointValues = false,
 }: {
   spec: LineWidgetSpec;
   color: AgentColorName;
   big: boolean;
   bleed: boolean;
   showNote?: boolean;
+  pointValues?: boolean;
 }) {
+  const { i18n } = useTranslation();
   // The unit is the tag above: a tapped point reads only its number.
   const chart = useMemo(() => lineSpec(spec.labels, spec.values), [spec.labels, spec.values]);
+  const marks = useMemo(
+    () => (pointValues ? pointMarks(spec.values, i18n.language) : undefined),
+    [pointValues, spec.values, i18n.language],
+  );
   return (
     <View>
       <UnitTag unit={spec.unit} />
-      {bleed ? null : <Line spec={chart} accent={color} big={big} spark={!big} height={big ? 160 : 80} />}
+      {bleed ? null : marks ? (
+        <Line spec={chart} accent={color} big={false} height={160} marks={marks} />
+      ) : (
+        <Line spec={chart} accent={color} big={big} spark={!big} height={big ? 160 : 80} />
+      )}
       {showNote ? <Note text={spec.note} /> : null}
     </View>
   );

@@ -1,6 +1,8 @@
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { AgentColorName } from "../agent/engine.js";
 import { useDarkTheme } from "../hooks/useDarkTheme";
 import { Icon } from "../icons/Icon";
+import { chartSlices, seriesTone } from "../sky/chart";
 import { prefersReducedMotion } from "../sky/engine";
 import { bayerAt, parseColor } from "../sky/math";
 import { ChartTip, type ChartTipAt, DitherLine, useChartCursor, useElementWidth } from "./ChartPieces";
@@ -53,6 +55,11 @@ export interface WidgetBodyProps {
    * agent's name.
    */
   withNote?: boolean;
+  /**
+   * A line's numbers over its points, as bars carry theirs (a page's chart, with no scale beside it), instead of the
+   * last value under the line (a home card's).
+   */
+  pointValues?: boolean;
   words?: WidgetWords;
 }
 
@@ -73,6 +80,7 @@ export function WidgetBody({
   sparkApart = false,
   label,
   withNote = true,
+  pointValues = false,
   words,
 }: WidgetBodyProps) {
   if (status === "building" || !spec) {
@@ -109,7 +117,7 @@ export function WidgetBody({
     case "line":
       return (
         <>
-          <LineBody spec={spec} color={color} size={size} locale={locale} label={label} />
+          <LineBody spec={spec} color={color} size={size} locale={locale} label={label} pointValues={pointValues} />
           {note}
         </>
       );
@@ -263,7 +271,8 @@ function BarsBody({ spec, size, locale }: { spec: BarsWidgetSpec; size: { w: 1 |
             >
               {/* Only the number: the unit is the tag above the bars, said once (and in the tip). */}
               <span className="wk-bar__v">{formatWidgetNumber(value, locale)}</span>
-              <span className="wk-bar__b" style={{ height: `${Math.max(4, (Math.max(0, value) / max) * 100)}%` }} />
+              {/* Nothing is drawn for nothing: a 0 is its number on the axis, not a sliver that reads as some. */}
+              {value > 0 && <span className="wk-bar__b" style={{ height: `${Math.max(4, (value / max) * 100)}%` }} />}
             </div>
           );
         })}
@@ -288,12 +297,14 @@ function LineBody({
   size,
   locale,
   label,
+  pointValues,
 }: {
   spec: LineWidgetSpec;
   color: string;
   size: { w: 1 | 2; h: 1 | 2 };
   locale: string;
   label?: string | undefined;
+  pointValues: boolean;
 }) {
   const last = spec.values[spec.values.length - 1];
   // Seven labels at most under the line: the first, the last and evenly between.
@@ -308,6 +319,7 @@ function LineBody({
         height={size.h === 2 ? 210 : 96}
         dot
         tip={seriesTip(spec.labels, spec.values, (v) => formatWithUnit(v, spec.unit, locale))}
+        marks={pointValues ? pointMarks(spec.values, locale) : undefined}
         label={label}
       />
       <div className="wk-axis wk-axis--line">
@@ -318,9 +330,25 @@ function LineBody({
           ) : null,
         )}
       </div>
-      {!spec.note && last !== undefined && <div className="wk-sub">{formatWithUnit(last, spec.unit, locale)}</div>}
+      {!pointValues && !spec.note && last !== undefined && (
+        <div className="wk-sub">{formatWithUnit(last, spec.unit, locale)}</div>
+      )}
     </>
   );
+}
+
+/** Past this many points their numbers would crowd: only the highest and the last say theirs. */
+const MAX_MARKS = 12;
+
+/** The numbers over a line's points: each one's while they fit, else the highest and the last. */
+function pointMarks(values: readonly number[], locale: string): (i: number) => string | null {
+  const peak = values.indexOf(Math.max(...values));
+  return (i) => {
+    const v = values[i];
+    if (v === undefined) return null;
+    if (values.length > MAX_MARKS && i !== peak && i !== values.length - 1) return null;
+    return formatWidgetNumber(v, locale);
+  };
 }
 
 function ListBody({ spec }: { spec: ListWidgetSpec }) {
@@ -353,8 +381,25 @@ function TextBody({ spec }: { spec: TextWidgetSpec }) {
   );
 }
 
-/** Densities of the agent's dither, from the strongest part to the faintest (shares, days). */
+/** Densities of the agent's dither, from the strongest part to the faintest (days). */
 const DENSITY = [0.9, 0.55, 0.3, 0.14];
+
+/** A part's dither density, every other part a step lighter, so two neighbours never look alike. */
+const SHARE_DENSITY = [0.9, 0.5];
+
+/**
+ * Each part of a whole in its own tone of the agent's ramp (as the chat's pie: `chartSlices`, `seriesTone`) and its
+ * own density: the fill and the outline a part and its key share, told apart from every other part's.
+ */
+function useShareTones(color: string, n: number): (i: number) => { fill: string; stroke: string } {
+  const dark = useDarkTheme();
+  const slices = chartSlices(color as AgentColorName, dark);
+  return (i) => {
+    const tone = seriesTone(slices, i, n);
+    const density = SHARE_DENSITY[i % SHARE_DENSITY.length] ?? 0.9;
+    return { fill: `${ditherTile(tone, density)} 0 0 / 8px 8px`, stroke: tone };
+  };
+}
 
 /** The agent's dither tile at each density, as a CSS background. */
 function useDensityTiles(color: string): (i: number) => string {
@@ -558,7 +603,8 @@ function FunnelBody({
             </span>
             <span className="wk-funnel__v">{formatWidgetNumber(step.value, locale)}</span>
             <span className="wk-funnel__bar" aria-hidden="true">
-              <span className="wk-funnel__kept" style={{ width: `${Math.min(100, kept)}%` }} />
+              {/* A step nobody reached draws no sliver (a small one still does: `.wk-funnel__kept`'s least width). */}
+              {step.value > 0 && <span className="wk-funnel__kept" style={{ width: `${Math.min(100, kept)}%` }} />}
               {lost > 0 && <span className="wk-funnel__lost" style={{ width: `${lost}%`, background: tile(2) }} />}
             </span>
           </li>
@@ -568,28 +614,37 @@ function FunnelBody({
   );
 }
 
-/** Parts of a whole: one bar cut in the agent's dither, densest first, and the legend with each part's share. */
+/**
+ * Parts of a whole: one bar cut in the agent's tones, each part its own (`useShareTones`), and the legend with each
+ * part's share. A part of nothing takes no room in the bar (its key still says 0%).
+ */
 function ShareBody({ spec, color, locale }: { spec: ShareWidgetSpec; color: string; locale: string }) {
-  const tile = useDensityTiles(color);
+  const tone = useShareTones(color, spec.parts.length);
   const total = spec.parts.reduce((sum, p) => sum + Math.max(0, p.value), 0) || 1;
   const pct = (v: number) => `${formatWidgetNumber((Math.max(0, v) / total) * 100, locale, 0)}%`;
+  const paint = (i: number) => {
+    const { fill, stroke } = tone(i);
+    return { background: fill, "--share-s": stroke } as CSSProperties;
+  };
   return (
     <>
       <div className="wk-share" aria-hidden="true">
-        {spec.parts.map((p, i) => (
-          <span
-            // biome-ignore lint/suspicious/noArrayIndexKey: the parts, in order
-            key={i}
-            className="wk-share__seg"
-            style={{ flexGrow: Math.max(0, p.value), background: tile(i) }}
-          />
-        ))}
+        {spec.parts.map((p, i) =>
+          p.value > 0 ? (
+            <span
+              // biome-ignore lint/suspicious/noArrayIndexKey: the parts, in order
+              key={i}
+              className="wk-share__seg"
+              style={{ flexGrow: p.value, ...paint(i) }}
+            />
+          ) : null,
+        )}
       </div>
       <ul className="wk-share__legend">
         {spec.parts.map((p, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: the parts, in order
           <li key={i}>
-            <i style={{ background: tile(i) }} />
+            <i style={paint(i)} />
             <span title={p.label}>{p.label}</span>
             <b>{pct(p.value)}</b>
           </li>

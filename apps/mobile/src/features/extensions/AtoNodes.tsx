@@ -24,7 +24,7 @@ import type {
   RThread,
   RValue,
 } from "@agenteschat/ato/runtime";
-import { chartSpecOf, hostOf } from "@agenteschat/client/lib/extensions";
+import { chartSpecOf, hostOf, threadTime } from "@agenteschat/client/lib/extensions";
 import { formatInt } from "@agenteschat/client/lib/format";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -381,7 +381,12 @@ function ValueLine({ value, variant = "body" }: { value: RValue; variant?: TextV
         </Text>
       );
     case "status":
-      return <ToneWords tone={value.tone} text={value.text} variant={variant} />;
+      // A choice at the other values' weight, colored only by a tone of its own (a stage's): never semibold.
+      return (
+        <Text variant={variant} style={value.tone === "neutral" ? null : { color: toneColor(colors, value.tone) }}>
+          {value.text}
+        </Text>
+      );
     case "person":
       return <PersonLine id={value.id} agent={value.agent} name={value.name} caption={null} variant={variant} />;
     case "link":
@@ -528,7 +533,8 @@ function ChartNode({ node }: { node: RChart }) {
       {node.title ? <GroupedHeader>{node.title}</GroupedHeader> : null}
       <GroupedList>
         <View style={styles.chart}>
-          <SpecView spec={chartSpecOf(node)} color={CHART_COLOR} />
+          {/* A page's line carries its numbers over its points, as the web's: there is no scale beside it. */}
+          <SpecView spec={chartSpecOf(node)} color={CHART_COLOR} pointValues />
         </View>
       </GroupedList>
       {node.note ? <GroupedFooter>{node.note}</GroupedFooter> : null}
@@ -671,29 +677,32 @@ function KanbanNode({ node }: { node: RKanban }) {
   );
 }
 
-/** A conversation: each message a row with its author's face, name and time over its words at the row's width. */
+/**
+ * A conversation: each message a row with its author's face, name and time over its words at the row's width. The
+ * face is always the author's own (a view's `name` changes only the words), so the same person looks the same in
+ * every message; its `tag` ("Call") follows the name on its line in faint, as on the web ("Ana Souza · Call"), and
+ * the time is the chat's ("10:54", "Dec 4, 10:54").
+ */
 function ThreadNode({ node }: { node: RThread }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   if (node.messages.length === 0) return node.empty ? <AtoNode node={node.empty} /> : null;
-  const time = new Intl.DateTimeFormat(i18n.language, { dateStyle: "short", timeStyle: "short" });
   return (
     <GroupedList>
       {node.messages.map((m) => {
-        const at = m.at ? new Date(m.at) : null;
-        const when = at && !Number.isNaN(at.getTime()) ? time.format(at) : null;
-        const name = m.author.name ?? "";
+        const when = m.at ? threadTime(i18n.language, m.at) : "";
         const face =
           m.author.id && m.author.kind !== "contact" ? (
             <Face who={{ type: m.author.kind, id: m.author.id }} size={GROUPED_ROW.lead} live={false} />
           ) : (
-            <PersonAvatar name={name} size={GROUPED_ROW.lead} />
+            <PersonAvatar name={m.author.name ?? m.label ?? ""} size={GROUPED_ROW.lead} />
           );
         return (
           <GroupedRow
             key={m.key}
             media
-            label={name}
+            label={m.label ?? t("channel.unknownPerson")}
             leading={face}
+            {...(m.tag ? { labelSuffix: m.tag } : {})}
             {...(when ? { value: when } : {})}
             below={
               <Text variant="body" selectable style={styles.message}>

@@ -1,6 +1,6 @@
 import { useAgentExtensions, useExtensions, useSetAgentExtension } from "@agenteschat/client";
 import { errorText } from "@agenteschat/client/lib/errors";
-import { levelsOffered } from "@agenteschat/client/lib/extensions";
+import { levelsOffered, levelTextKey } from "@agenteschat/client/lib/extensions";
 import { useTranslation } from "react-i18next";
 import { useOrgId } from "@/providers/org";
 import { type IconName, useToast } from "@/ui";
@@ -70,7 +70,8 @@ export function useAgentExtensionLines(
         name: ext.name,
         icon: atoIcon(ext.icon),
         level: t(`access.level.${shown}`),
-        sub: shown === "none" ? null : t(`extensions.agent.levelText.${shown}`, { name: ext.name }),
+        // Its write level deletes too where a table lets agents delete, and then says so.
+        sub: shown === "none" ? null : t(levelTextKey(shown, ext.agentDeletes), { name: ext.name }),
         onPress: decides && !set.isPending ? () => void pick() : null,
       },
     ];

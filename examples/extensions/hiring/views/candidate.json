@@ -18,7 +18,7 @@
   "root": {
     "type": "Page",
     "title": "=data.candidate.name ?? ''",
-    "subtitle": "=data.candidate ? join(filter([first(data.jobs, it.id == data.candidate.job).title, label('candidates', 'source', data.candidate.source)], it), ' · ') : ''",
+    "subtitle": "=data.candidate ? (first(data.jobs, it.id == data.candidate.job).title ?? '') : ''",
     "actions": [
       {
         "type": "Button",
@@ -60,7 +60,9 @@
               "data.update": "candidates",
               "id": "=params.id",
               "values": { "stage": "hired", "stageSince": "=today()" },
-              "confirm": { "t": "candidate.hireConfirm", "name": "=data.candidate.name" }
+              "confirm": { "t": "candidate.hireConfirm", "name": "=data.candidate.name" },
+              "confirmText": { "t": "candidate.hireConfirmText" },
+              "confirmLabel": { "t": "candidate.hire" }
             },
             { "toast": { "t": "candidate.hired", "name": "=result.name" }, "tone": "success" }
           ]
@@ -147,7 +149,10 @@
                     "data.update": "candidates",
                     "id": "=params.id",
                     "values": { "stage": "offer", "stageSince": "=today()" },
-                    "confirm": { "t": "candidate.unhireConfirm", "name": "=data.candidate.name" }
+                    "confirm": { "t": "candidate.unhireConfirm", "name": "=data.candidate.name" },
+                    "confirmText": { "t": "candidate.unhireConfirmText" },
+                    "confirmLabel": { "t": "candidate.unhire" },
+                    "confirmTone": "danger"
                   },
                   {
                     "toast": {
@@ -184,7 +189,9 @@
                   "data.update": "candidates",
                   "id": "=params.id",
                   "values": { "stage": "hired", "stageSince": "=today()" },
-                  "confirm": { "t": "candidate.hireConfirm", "name": "=data.candidate.name" }
+                  "confirm": { "t": "candidate.hireConfirm", "name": "=data.candidate.name" },
+                  "confirmText": { "t": "candidate.hireConfirmText" },
+                  "confirmLabel": { "t": "candidate.hire" }
                 },
                 { "toast": { "t": "candidate.hired", "name": "=result.name" }, "tone": "success" }
               ]
@@ -212,7 +219,9 @@
                     "t": "candidate.bringBackConfirm",
                     "name": "=data.candidate.name",
                     "stage": "=label('candidates', 'stage', data.candidate.rejectedStage ?? 'applied')"
-                  }
+                  },
+                  "confirmText": { "t": "candidate.bringBackConfirmText" },
+                  "confirmLabel": { "t": "candidate.bringBackLabel" }
                 },
                 {
                   "toast": {
@@ -352,8 +361,8 @@
         "type": "Notice",
         "visible": "=data.candidate.stage == 'rejected'",
         "tone": "neutral",
-        "title": { "t": "candidate.rejectedTitle" },
-        "text": "=join(filter([data.candidate.rejectedStage ? t('candidate.rejectedAt', { stage: label('candidates', 'stage', data.candidate.rejectedStage) }) : '', label('candidates', 'rejectReason', data.candidate.rejectReason)], it), ' · ') || t('candidate.rejectedText')"
+        "title": "=data.candidate.rejectReason ? label('candidates', 'rejectReason', data.candidate.rejectReason) : t('candidate.noReason')",
+        "text": "=data.candidate.rejectedStage ? t('candidate.leftAt', { stage: label('candidates', 'stage', data.candidate.rejectedStage), date: date(data.candidate.stageSince ?? data.candidate.updatedAt) }) : t('candidate.leftOn', { date: date(data.candidate.stageSince ?? data.candidate.updatedAt) })"
       },
       {
         "type": "Notice",
@@ -430,7 +439,7 @@
                   "items": "=data.notes",
                   "text": "=item.body",
                   "author": "=item.createdBy",
-                  "name": "=(item.kind && item.kind != 'note') || item.updatedBy != item.createdBy ? join(filter([person(item.createdBy), item.kind && item.kind != 'note' ? label('notes', 'kind', item.kind) : null, item.updatedBy != item.createdBy ? t('notes.editedBy', { name: person(item.updatedBy) }) : null], it), ' · ') : null",
+                  "tag": "=join(filter([item.kind && item.kind != 'note' ? label('notes', 'kind', item.kind) : null, item.updatedBy != item.createdBy ? t('notes.editedBy', { name: person(item.updatedBy) }) : null], it), ' · ')",
                   "time": "=item.createdAt",
                   "mine": "=item.createdBy == 'user:' + user.id",
                   "empty": {
@@ -488,8 +497,8 @@
                   "meta": "=date(item.when, 'datetime')",
                   "leading": { "person": "=item.interviewer" },
                   "status": {
-                    "text": "=item.result != 'pending' ? label('interviews', 'result', item.result) : (item.when < now() ? t('interview.needsFeedback') : t('interview.upcoming'))",
-                    "tone": "=item.result != 'pending' ? tone('interviews', 'result', item.result) : (item.when < now() ? 'warning' : 'info')"
+                    "text": "=item.result != 'pending' ? label('interviews', 'result', item.result) : (item.when >= now() ? t('interview.upcoming') : (includes(['applied', 'screening', 'interview', 'offer'], data.candidate.stage) ? t('interview.needsFeedback') : ''))",
+                    "tone": "=item.result != 'pending' ? tone('interviews', 'result', item.result) : (item.when >= now() ? 'info' : 'warning')"
                   },
                   "on": {
                     "press": {
@@ -531,7 +540,7 @@
               "type": "Detail",
               "record": "=data.candidate",
               "table": "candidates",
-              "fields": ["profile", "stage", "stageSince", "source", "owner", "createdAt"]
+              "fields": ["source", "profile", "createdAt"]
             }
           ]
         }

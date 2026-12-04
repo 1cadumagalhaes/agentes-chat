@@ -2491,6 +2491,10 @@ html:not([data-pointer]) .ac-select__trigger:focus-visible,
 .ac-select__trigger[aria-expanded="true"] .ac-select__chev {
   transform: rotate(180deg);
 }
+/* A date's calendar isn't a chevron: it never turns over while its month is open. */
+.ac-date__trigger[aria-expanded="true"] .ac-select__chev {
+  transform: none;
+}
 .ac-select--sm .ac-select__trigger,
 .ac-date__trigger--sm {
   height: var(--control-h-sm);
@@ -3126,6 +3130,8 @@ html:not([data-pointer]) .ac-pill:has(:focus-visible) .ac-check {
   border: 0;
   border-bottom: 2px solid transparent;
   color: var(--ink-muted);
+  /* A tab that is a link (a page's tabs) draws no link underline: its own line under it says which one is on. */
+  text-decoration: none;
   cursor: pointer;
 }
 .ac-tab[data-state="active"] {
@@ -6433,6 +6439,10 @@ html:not([data-pointer]) .ac-seg__item:focus-visible {
     -webkit-backdrop-filter: blur(18px) saturate(1.6);
     backdrop-filter: blur(18px) saturate(1.6);
   }
+}
+/* Over a dialog a menu is solid: through the glass, the dialog's own buttons (a dark primary) smudge its rows. */
+body:has(.ac-dialog) .ac-menu {
+  background: var(--glass-solid);
 }
 /* Concentric: the box is its rows' corner (--radius-item) plus the room around them. */
 .ac-menu {

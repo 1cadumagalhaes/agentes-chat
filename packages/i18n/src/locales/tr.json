@@ -18484,7 +18484,8 @@
       "saved": "{{agent}}: {{name}} üzerinde {{level}}",
       "levelText": {
         "read": "{{name}} kayıtlarına bakabilir.",
-        "write": "{{name}} kayıtlarına bakabilir, kayıt oluşturabilir ve düzenleyebilir. Hassas işlemler onay ister."
+        "write": "{{name}} kayıtlarına bakabilir, kayıt oluşturabilir ve düzenleyebilir. Hassas işlemler onay ister.",
+        "writeDelete": "{{name}} kayıtlarına bakabilir, kayıt oluşturabilir, düzenleyebilir ve silebilir. Hassas işlemler onay ister."
       }
     },
     "page": {
@@ -18522,6 +18523,12 @@
       "copied": "Kopyalandı",
       "copyFailed": "Kopyalanamadı",
       "cantAsk": "Bu ajana burada yazamazsın.",
+      "askNoAccess": {
+        "title": "{{agent}} için henüz {{name}} erişimi yok",
+        "text": "Erişim olmadan ajan kayıtları okuyamaz.",
+        "grant": "Erişim ver",
+        "anyway": "Yine de iste"
+      },
       "linkTitle": "{{host}} açılsın mı?",
       "linkText": "Bu adres uygulamanın dışında. Yalnızca beklediysen aç.",
       "linkOpen": "Aç",

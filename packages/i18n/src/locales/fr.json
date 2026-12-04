@@ -19160,7 +19160,8 @@
       "saved": "{{agent}} : {{level}} sur {{name}}",
       "levelText": {
         "read": "Il peut consulter les enregistrements de {{name}}.",
-        "write": "Il peut consulter, créer et modifier les enregistrements de {{name}}. Les actions sensibles demandent une approbation."
+        "write": "Il peut consulter, créer et modifier les enregistrements de {{name}}. Les actions sensibles demandent une approbation.",
+        "writeDelete": "Il peut consulter, créer, modifier et supprimer les enregistrements de {{name}}. Les actions sensibles demandent une approbation."
       }
     },
     "page": {
@@ -19198,6 +19199,12 @@
       "copied": "Copié",
       "copyFailed": "Copie impossible",
       "cantAsk": "Vous ne pouvez pas écrire à cet agent ici.",
+      "askNoAccess": {
+        "title": "{{agent}} n'a pas encore accès à {{name}}",
+        "text": "Sans accès, l'agent ne peut pas lire les enregistrements.",
+        "grant": "Donner l'accès",
+        "anyway": "Demander quand même"
+      },
       "linkTitle": "Ouvrir {{host}} ?",
       "linkText": "Cette adresse est en dehors de l'app. Ouvrez-la seulement si vous l'attendiez.",
       "linkOpen": "Ouvrir",

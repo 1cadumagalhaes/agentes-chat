@@ -235,6 +235,23 @@ export const pointTip =
     return label ? `${label} · ${value}` : value;
   };
 
+/** Past this many points their numbers would crowd a line: only the highest and the last say theirs. */
+const MAX_MARKS = 12;
+
+/**
+ * The numbers over a page's line points, as the web writes them (the kit's `pointMarks`): each one's while they fit,
+ * else the highest and the last.
+ */
+export function pointMarks(values: readonly number[], locale: string): (i: number) => string | null {
+  const peak = values.indexOf(Math.max(...values));
+  return (i) => {
+    const v = values[i];
+    if (v === undefined) return null;
+    if (values.length > MAX_MARKS && i !== peak && i !== values.length - 1) return null;
+    return formatWidgetNumber(v, locale);
+  };
+}
+
 /**
  * Which bars keep their words in a box `width` wide: every label while each bar has room for one (`minWidth`
  * points), else every n-th (the last always). The values over the bars show only with room.

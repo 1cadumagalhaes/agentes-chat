@@ -63,8 +63,17 @@ export class AtoWriteError extends Error {
 export interface ConfirmRequest {
   /** The package's own question (an action's `confirm`), in the person's language. */
   text: string | null;
-  /** When the package wrote none: what the action does, for the host's own words ("Delete this deal?"). */
-  op: { verb: "insert" | "update" | "delete"; item: string } | null;
+  /** The package's sentence under the question (`confirmText`): what will happen. */
+  body: string | null;
+  /** The package's words for the confirm button (`confirmLabel`); without them the host's own. */
+  action: string | null;
+  /**
+   * When the package wrote none: what the action does, for the host's own words ("Delete this deal?", the item
+   * lowercased in the sentence), and the record's title (its table's `title` field) when a query of the screen has
+   * the record, so the dialog names what goes.
+   */
+  op: { verb: "insert" | "update" | "delete"; item: string; title: string | null } | null;
+  /** `confirmTone: "danger"`, or with no tone a delete; the platform's own confirmation always is. */
   danger: boolean;
 }
 
@@ -129,6 +138,8 @@ interface Frame {
   ui: Map<string, Value>;
   queries: Map<string, QueryState>;
   busy: Set<string>;
+  /** Controls whose actions wait on the person's yes: they take no second press but show no work yet. */
+  waiting: Set<string>;
   forms: Map<string, FormState>;
   error: string | null;
   problems: FieldProblem[] | null;
@@ -143,6 +154,9 @@ const asRecord = (v: Value): Record<string, Value> | null =>
   v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, Value>) : null;
 
 const isBlank = (v: unknown) => v === null || v === undefined || (typeof v === "string" && v.trim() === "");
+
+/** A form's submit as a control that started work (`run`'s busy key), so a confirmation it waits on shows none. */
+const formBusyKey = (key: string) => `form:${key}`;
 
 /** Stops a read held back by its timer and settles whoever waits on it. */
 function dropTimer(q: QueryState) {
@@ -248,6 +262,7 @@ export class AtoController {
       ui: new Map(),
       queries: new Map(),
       busy: new Set(),
+      waiting: new Set(),
       forms: new Map(),
       error: null,
       problems: null,
@@ -451,7 +466,7 @@ export class AtoController {
       this.changed();
     }
     try {
-      return await this.sequence(frame, actions, scope);
+      return await this.sequence(frame, actions, scope, busyKey);
     } catch (error) {
       this.host.failed("write", error);
       return false;
@@ -463,11 +478,11 @@ export class AtoController {
     }
   }
 
-  private async sequence(frame: Frame, actions: unknown, scope: Scope): Promise<boolean> {
+  private async sequence(frame: Frame, actions: unknown, scope: Scope, busyKey: string | null): Promise<boolean> {
     let s = scope;
     for (const a of actionList(actions)) {
       if (this.disposed) return false;
-      const step = await this.action(frame, a, s);
+      const step = await this.action(frame, a, s, busyKey);
       if (step === false) return false;
       if (typeof step === "object") s = { ...s, result: step.result };
     }
@@ -479,17 +494,63 @@ export class AtoController {
     return t ? staticText(t.item, translationsOf(this.bundle), this.chain) : table;
   }
 
-  private async action(frame: Frame, a: Record<string, unknown>, scope: Scope): Promise<Step> {
+  /** A record's title (its table's `title` field) when a query of an open frame has it; null otherwise. */
+  private titleOf(table: string, id: string): string | null {
+    const field = this.bundle.schema.tables[table]?.title;
+    if (!field) return null;
+    for (const frame of this.frames) {
+      for (const q of frame.queries.values()) {
+        if (q.table !== table) continue;
+        const rec = Array.isArray(q.value)
+          ? q.value.map(asRecord).find((r) => r?.id === id)
+          : asRecord(q.value)?.id === id
+            ? asRecord(q.value)
+            : null;
+        const title = rec ? text(rec[field] ?? null).trim() : "";
+        if (title) return title;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Asks the person before an action. The control that started it takes no second press meanwhile, but shows no
+   * work: nothing runs until they say yes.
+   */
+  private async ask(frame: Frame, busyKey: string | null, request: ConfirmRequest): Promise<boolean> {
+    const held = busyKey !== null && frame.busy.has(busyKey) ? busyKey : null;
+    if (held !== null) {
+      frame.waiting.add(held);
+      this.changed();
+    }
+    try {
+      return await this.host.confirm(request);
+    } finally {
+      if (held !== null) {
+        frame.waiting.delete(held);
+        this.changed();
+      }
+    }
+  }
+
+  private async action(frame: Frame, a: Record<string, unknown>, scope: Scope, busyKey: string | null): Promise<Step> {
     const verb = verbOf(a);
     if (!verb) return false;
     const ctx = this.context(frame);
     const live = () => ({ ...scope, state: frame.state });
+    const words = (t: unknown) => {
+      if (t === undefined) return null;
+      const s = evalText(t, live(), ctx).trim();
+      return s === "" ? null : s;
+    };
     let confirmed = false;
     if (a.confirm !== undefined) {
-      const ok = await this.host.confirm({
+      const ok = await this.ask(frame, busyKey, {
         text: evalText(a.confirm, live(), ctx),
+        body: words(a.confirmText),
+        action: words(a.confirmLabel),
         op: null,
-        danger: verb === "data.delete",
+        danger: a.confirmTone === "danger" || (a.confirmTone === undefined && verb === "data.delete"),
       });
       if (!ok) return false;
       confirmed = true;
@@ -550,9 +611,11 @@ export class AtoController {
         }
         const sensitive = this.bundle.manifest.sensitive.includes(`${table}.${op}`);
         if (!confirmed && (sensitive || op === "delete")) {
-          const ok = await this.host.confirm({
+          const ok = await this.ask(frame, busyKey, {
             text: null,
-            op: { verb: op, item: this.itemName(table) },
+            body: null,
+            action: null,
+            op: { verb: op, item: this.itemName(table), title: id ? this.titleOf(table, id) : null },
             danger: true,
           });
           if (!ok) return false;
@@ -600,7 +663,7 @@ export class AtoController {
       }
       case "if": {
         const branch = truthy(evalValue(a.if, live(), ctx)) ? a.then : a.else;
-        return branch === undefined ? true : this.sequence(frame, branch, scope);
+        return branch === undefined ? true : this.sequence(frame, branch, scope, busyKey);
       }
     }
   }
@@ -624,7 +687,8 @@ export class AtoController {
     return {
       values: state.values,
       errors: state.errors,
-      busy: state.busy,
+      // Waiting on the person's yes is no work yet: the form keeps its words until its write starts.
+      busy: state.busy && !frame.waiting.has(formBusyKey(key)),
       set: (k, v) => {
         state.values = { ...state.values, [k]: v };
         state.dirty = true;
@@ -635,7 +699,7 @@ export class AtoController {
         this.changed();
       },
       submit: () => {
-        void this.submitForm(frame, state);
+        void this.submitForm(frame, state, key);
       },
     };
   }
@@ -646,7 +710,7 @@ export class AtoController {
     return own ?? { type: f.type, label: f.label };
   }
 
-  private async submitForm(frame: Frame, st: FormState) {
+  private async submitForm(frame: Frame, st: FormState, key: string) {
     if (st.busy) return;
     const errors: Record<string, string> = {};
     const out: Record<string, unknown> = {};
@@ -679,7 +743,7 @@ export class AtoController {
     const ok =
       st.model.onSubmit === undefined
         ? false
-        : await this.run(frame, st.model.onSubmit, { ...st.model.scope, form: out as Value }, null);
+        : await this.run(frame, st.model.onSubmit, { ...st.model.scope, form: out as Value }, formBusyKey(key));
     st.busy = false;
     if (ok) {
       st.values = { ...st.model.initial };
@@ -699,7 +763,8 @@ export class AtoController {
   private context(frame: Frame): ResolveContext {
     const api: FrameApi = {
       run: (actions, scope, busyKey) => this.run(frame, actions, scope, busyKey),
-      busy: (key) => frame.busy.has(key),
+      // Waiting on the person's yes is no work yet: the control keeps its words (`run` still refuses a second press).
+      busy: (key) => frame.busy.has(key) && !frame.waiting.has(key),
       setState: (key, value) => {
         frame.state = { ...frame.state, [key]: value };
         this.syncQueries(frame, false);

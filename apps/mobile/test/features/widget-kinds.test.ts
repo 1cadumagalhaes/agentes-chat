@@ -11,6 +11,7 @@ import {
   parseDay,
   rankShares,
   shareParts,
+  shareSegments,
   snapHeight,
   statColumns,
   statSize,
@@ -82,6 +83,16 @@ describe("the newer widget kinds on the phone (ADR 0135)", () => {
     expect(thirds.map((p) => p.pct)).toEqual([34, 33, 33]);
     expect(thirds.reduce((s, p) => s + p.pct, 0)).toBe(100);
     expect(shareParts([{ label: "a", value: 0 }]).map((p) => p.pct)).toEqual([0]);
+  });
+
+  test("parts on their bar: a part of nothing takes no room, the others share what the gaps leave", () => {
+    expect(shareSegments([{ share: 0.5 }, { share: 0 }, { share: 0.5 }], 203, 3)).toEqual([
+      { i: 0, at: 0, w: 100 },
+      { i: 2, at: 103, w: 100 },
+    ]);
+    // A sliver at the least, so a tiny part still shows.
+    expect(shareSegments([{ share: 0.999 }, { share: 0.001 }], 100, 3)[1]?.w).toBe(4);
+    expect(shareSegments([{ share: 0 }], 100, 3)).toEqual([]);
   });
 
   test("a calendar of days: a column a week, Monday on top, levels by quarters of the busiest day, the last marked", () => {

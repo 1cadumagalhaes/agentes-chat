@@ -18564,7 +18564,8 @@
       "saved": "{{agent}}: {{level}} bei {{name}}",
       "levelText": {
         "read": "Er kann die Datensätze von {{name}} nachschlagen.",
-        "write": "Er kann die Datensätze von {{name}} nachschlagen, erstellen und bearbeiten. Heikle Aktionen fragen nach Freigabe."
+        "write": "Er kann die Datensätze von {{name}} nachschlagen, erstellen und bearbeiten. Heikle Aktionen fragen nach Freigabe.",
+        "writeDelete": "Er kann die Datensätze von {{name}} nachschlagen, erstellen, bearbeiten und löschen. Heikle Aktionen fragen nach Freigabe."
       }
     },
     "page": {
@@ -18602,6 +18603,12 @@
       "copied": "Kopiert",
       "copyFailed": "Kopieren fehlgeschlagen",
       "cantAsk": "Du kannst diesem Agent hier nicht schreiben.",
+      "askNoAccess": {
+        "title": "{{agent}} hat noch keinen Zugriff auf {{name}}",
+        "text": "Ohne Zugriff kann der Agent die Datensätze nicht lesen.",
+        "grant": "Zugriff geben",
+        "anyway": "Trotzdem fragen"
+      },
       "linkTitle": "{{host}} öffnen?",
       "linkText": "Diese Adresse liegt außerhalb der App. Öffne sie nur, wenn du sie erwartet hast.",
       "linkOpen": "Öffnen",

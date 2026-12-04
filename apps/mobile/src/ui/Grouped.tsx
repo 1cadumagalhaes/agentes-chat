@@ -371,6 +371,11 @@ export interface GroupedRowProps {
   labelParts?: readonly { text: string; mark?: boolean }[];
   /** Lines the label may take (default 1): a setting's long name beside its switch. 0: as many as it needs. */
   labelLines?: number;
+  /**
+   * A word after the label on its line, in faint after a " · " (a message's kind: "Ana Souza · Call"), cut with the
+   * label when the line is full.
+   */
+  labelSuffix?: string;
   /** A small line under the label. */
   sub?: string;
   /** Lines the small line may take (default 1). 0: as many as it needs. */
@@ -487,6 +492,7 @@ function Row({
   label,
   labelParts,
   labelLines = 1,
+  labelSuffix,
   sub,
   subLines = 1,
   subTone = "faint",
@@ -652,6 +658,8 @@ function Row({
       {leading ? <View style={styles.lead}>{leading}</View> : null}
     </>
   );
+  // In the label's own text, so the line cuts the two as one.
+  const suffix = labelSuffix ? <Text variant="body" style={{ color: c.faint }}>{` · ${labelSuffix}`}</Text> : null;
   const labelText = (
     <>
       {labelAfter ? (
@@ -674,6 +682,7 @@ function Row({
                   ),
                 )
               : label}
+            {suffix}
           </Text>
           {labelAfter}
         </View>
@@ -696,6 +705,7 @@ function Row({
                 ),
               )
             : label}
+          {suffix}
         </Text>
       )}
     </>
@@ -838,7 +848,9 @@ function Row({
       disabled={disabled || (!onPress && !actions.length)}
       accessibilityRole={toggle !== undefined ? "switch" : radio ? "radio" : "button"}
       // The row is one element to VoiceOver: its own label stands for every word inside, its small line too.
-      accessibilityLabel={[leadingSaid, label, sub, belowText, said, value, valueNote].filter(Boolean).join(", ")}
+      accessibilityLabel={[leadingSaid, label, labelSuffix, sub, belowText, said, value, valueNote]
+        .filter(Boolean)
+        .join(", ")}
       {...(actions.length
         ? {
             accessibilityActions: actions.map(({ name, label }) => ({ name, label })),

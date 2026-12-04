@@ -499,10 +499,12 @@ export function resolveNode(raw: unknown, scope: Scope, path: string, ctx: Resol
         type: "Detail",
         key,
         missing: !record,
+        // A field with nothing in it is no row: a record's page says what it has, not a dash per blank (ADR 0275 §4).
         rows: record
-          ? names.map((name) => {
+          ? names.flatMap((name) => {
               const field = fieldOf(table, name);
-              return { key: name, label: fieldLabel(ctx, field, name), value: displayValue(field, record[name], ctx) };
+              const value = displayValue(field, record[name], ctx);
+              return value.kind === "empty" ? [] : [{ key: name, label: fieldLabel(ctx, field, name), value }];
             })
           : [],
       };
@@ -584,15 +586,16 @@ export function resolveNode(raw: unknown, scope: Scope, path: string, ctx: Resol
         const author = text(evalValue(n.author, s, ctx)) || null;
         const p = author && kind !== "contact" ? personOf(author, kind === "agent") : null;
         const named = evalTextOrNull(n.name, s, ctx);
+        // The face is the author's own, whatever the view writes as the label (`name`): the same person always looks
+        // the same. A contact is no one in the directory: the view's name is all there is of them.
+        const own = p ? ctx.directory.name(p.id, p.agent) : kind === "contact" ? named : null;
         const at = evalValue(n.time, s, ctx);
         return {
           key: itemKey(path, item, index),
           text: evalText(n.text, s, ctx),
-          author: {
-            id: p?.id ?? author,
-            kind: p ? (p.agent ? "agent" : "person") : kind,
-            name: named ?? (p ? ctx.directory.name(p.id, p.agent) : null),
-          },
+          author: { id: p?.id ?? author, kind: p ? (p.agent ? "agent" : "person") : kind, name: own },
+          label: named ?? own,
+          tag: evalTextOrNull(n.tag, s, ctx),
           at: typeof at === "string" ? at : null,
           mine: evalBool(n.mine, s, ctx, false),
         };
@@ -698,6 +701,7 @@ export function resolveNode(raw: unknown, scope: Scope, path: string, ctx: Resol
         values: handle.values,
         errors: handle.errors,
         submitLabel: evalTextOrNull(n.submit, scope, ctx),
+        submitTone: n.submitTone === "danger" ? "danger" : "primary",
         busy: handle.busy,
         set: handle.set,
         submit: handle.submit,

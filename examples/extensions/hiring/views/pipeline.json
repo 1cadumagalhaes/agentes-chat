@@ -66,7 +66,7 @@
         "card": {
           "title": "=item.name",
           "subtitle": "=first(data.jobs, it.id == item.job).title",
-          "meta": "=item.stage == 'hired' ? ago(item.stageSince ?? item.updatedAt) : t('card.days', { count: daysBetween(item.stageSince ?? item.createdAt, today()) ?? 0 })",
+          "meta": "=item.stage == 'hired' ? t('card.hired', { when: ago(item.stageSince ?? item.updatedAt) }) : t('card.days', { count: daysBetween(item.stageSince ?? item.createdAt, today()) ?? 0 })",
           "person": "=item.owner"
         },
         "total": "=column.id == 'hired' ? t('board.recentHires') : (count(column.items, daysBetween(it.stageSince ?? it.createdAt, today()) > 7) ? t('board.waiting', { count: count(column.items, daysBetween(it.stageSince ?? it.createdAt, today()) > 7) }) : '')",
@@ -78,7 +78,9 @@
               "data.update": "candidates",
               "id": "=item.id",
               "values": { "stage": "hired", "stageSince": "=today()" },
-              "confirm": { "t": "candidate.hireConfirm", "name": "=item.name" }
+              "confirm": { "t": "candidate.hireConfirm", "name": "=item.name" },
+              "confirmText": { "t": "candidate.hireConfirmText" },
+              "confirmLabel": { "t": "candidate.hire" }
             },
             "else": {
               "if": "=item.stage == 'hired'",
@@ -86,7 +88,10 @@
                 "data.update": "candidates",
                 "id": "=item.id",
                 "values": { "stage": "=to", "stageSince": "=today()" },
-                "confirm": { "t": "candidate.unhireConfirm", "name": "=item.name" }
+                "confirm": { "t": "candidate.unhireConfirm", "name": "=item.name" },
+                "confirmText": { "t": "candidate.unhireConfirmText" },
+                "confirmLabel": { "t": "candidate.unhire" },
+                "confirmTone": "danger"
               },
               "else": {
                 "data.update": "candidates",

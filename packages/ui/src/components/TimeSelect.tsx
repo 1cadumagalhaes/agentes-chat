@@ -80,15 +80,37 @@ export function TimeSelect({ value, onChange, step = 15, id, disabled, className
       const i = options.findIndex((o) => o.replace(":", "").startsWith(typed.padStart(typed.length > 2 ? 4 : 2, "0")));
       if (i >= 0) return i;
     }
-    return Math.max(0, options.indexOf(value));
+    const at = options.indexOf(value);
+    // Nothing chosen yet: the list opens on a working hour, not at midnight.
+    return at >= 0 ? at : Math.max(0, options.indexOf("09:00"));
   })();
   useEffect(() => {
     if (!open) return;
     const i = active >= 0 ? active : anchorIndex;
-    const box = list.current?.parentElement;
-    // Only scroll a list that actually scrolls (never in layout-less test DOMs).
-    if (!box || box.scrollHeight <= box.clientHeight) return;
-    list.current?.querySelector(`[data-index="${i}"]`)?.scrollIntoView?.({ block: "nearest" });
+    // The list scrolls only once the popover is placed and gets its height, a frame or a few after it opens: try
+    // until then (a list that never scrolls, as in layout-less test DOMs, gives up after a few frames). Opening, the
+    // value stands in the middle of the list, which alone scrolls (`scrollIntoView` would move every box around it too:
+    // the page, a dialog's body under the popover); moving with the keys, the row just comes into view.
+    let frame = 0;
+    let tries = 0;
+    const scroll = () => {
+      const box = list.current?.parentElement;
+      if (box && box.scrollHeight > box.clientHeight) {
+        const row = list.current?.querySelector<HTMLElement>(`[data-index="${i}"]`);
+        if (!row) return;
+        if (active >= 0) {
+          row.scrollIntoView?.({ block: "nearest" });
+          return;
+        }
+        const offset = row.getBoundingClientRect().top - box.getBoundingClientRect().top;
+        box.scrollTop += offset - (box.clientHeight - row.offsetHeight) / 2;
+        return;
+      }
+      tries += 1;
+      if (tries < 10) frame = requestAnimationFrame(scroll);
+    };
+    scroll();
+    return () => cancelAnimationFrame(frame);
   }, [open, active, anchorIndex]);
 
   const commit = (next: string | null) => {

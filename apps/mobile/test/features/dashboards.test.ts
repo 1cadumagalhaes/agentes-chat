@@ -39,6 +39,7 @@ import {
   phoneRows,
   pickMenuLabel,
   pinDraftNow,
+  pointMarks,
   previewKind,
   realBoardId,
   roleNamesOf,
@@ -261,6 +262,19 @@ describe("dashboards on the phone (ADR 0135)", () => {
     expect(barWords(24, 150).every).toBeGreaterThan(1);
     expect(barWords(24, 150).values).toBe(false);
     expect(barWords(0, 300)).toEqual({ every: 1, values: false });
+  });
+
+  test("a line's numbers over its points: each one while they fit, else the highest and the last", () => {
+    const few = pointMarks([3, 8, 5], "pt-BR");
+    expect([0, 1, 2, 3].map(few)).toEqual([
+      formatWidgetNumber(3, "pt-BR"),
+      formatWidgetNumber(8, "pt-BR"),
+      formatWidgetNumber(5, "pt-BR"),
+      null,
+    ]);
+    const many = Array.from({ length: 20 }, (_, i) => (i === 7 ? 90 : i));
+    const marks = pointMarks(many, "en");
+    expect(many.flatMap((_, i) => (marks(i) === null ? [] : [i]))).toEqual([7, 19]);
   });
 
   test("a goal fills 0 to 1", () => {

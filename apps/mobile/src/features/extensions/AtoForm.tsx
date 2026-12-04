@@ -62,8 +62,11 @@ export function AtoForm({ node }: { node: RForm }) {
         </GroupedList>
       </Locked>
       <View style={styles.submit}>
+        {/* A step that takes something away (`submitTone: "danger"`, "Reject"): a plain button in red, as a danger
+            Button node's, never the filled primary. */}
         <Button
-          variant="primary"
+          variant={node.submitTone === "danger" ? "secondary" : "primary"}
+          danger={node.submitTone === "danger"}
           wide
           label={node.submitLabel ?? t("extensions.screen.save")}
           onPress={node.submit}

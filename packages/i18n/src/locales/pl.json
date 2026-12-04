@@ -19775,7 +19775,8 @@
       "saved": "{{agent}}: {{level}} w {{name}}",
       "levelText": {
         "read": "Może przeglądać dane z: {{name}}.",
-        "write": "Może przeglądać, tworzyć i edytować dane z: {{name}}. Wrażliwe działania wymagają zatwierdzenia."
+        "write": "Może przeglądać, tworzyć i edytować dane z: {{name}}. Wrażliwe działania wymagają zatwierdzenia.",
+        "writeDelete": "Może przeglądać, tworzyć, edytować i usuwać dane z: {{name}}. Wrażliwe działania wymagają zatwierdzenia."
       }
     },
     "page": {
@@ -19813,6 +19814,12 @@
       "copied": "Skopiowano",
       "copyFailed": "Nie udało się skopiować",
       "cantAsk": "Nie możesz tu pisać do tego agenta.",
+      "askNoAccess": {
+        "title": "{{agent}} nie ma jeszcze dostępu do: {{name}}",
+        "text": "Bez dostępu agent nie może odczytać danych.",
+        "grant": "Daj dostęp",
+        "anyway": "Poproś mimo to"
+      },
       "linkTitle": "Otworzyć {{host}}?",
       "linkText": "Ten adres jest poza aplikacją. Otwórz go tylko wtedy, gdy się go spodziewasz.",
       "linkOpen": "Otwórz",

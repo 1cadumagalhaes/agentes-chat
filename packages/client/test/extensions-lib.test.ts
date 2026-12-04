@@ -1,14 +1,18 @@
 import { describe, expect, test } from "bun:test";
-import type { RChart } from "@agenteschat/ato/runtime";
+import type { ConfirmRequest, RChart } from "@agenteschat/ato/runtime";
 import type { TFunction } from "i18next";
 import {
+  askTarget,
   chartSpecOf,
+  confirmWords,
   extensionsSettingsUrl,
   fieldProblemText,
   hostOf,
   isWebAddress,
   levelsOffered,
+  levelTextKey,
   paramsForView,
+  threadTime,
   viewParamsOf,
 } from "../src/lib/extensions";
 
@@ -80,6 +84,121 @@ test("an agent is offered none, the levels the tables allow, and the one it has 
   expect(levelsOffered({ agentLevels: ["read", "write"] }, "none")).toEqual(["none", "read", "write"]);
   expect(levelsOffered({ agentLevels: ["read"] }, "write")).toEqual(["none", "read", "write"]);
   expect(levelsOffered({ agentLevels: [] }, "none")).toEqual(["none"]);
+});
+
+test("an agent's write level says it deletes when a table lets agents delete", () => {
+  expect(levelTextKey("read", true)).toBe("extensions.agent.levelText.read");
+  expect(levelTextKey("write", false)).toBe("extensions.agent.levelText.write");
+  expect(levelTextKey("write", true)).toBe("extensions.agent.levelText.writeDelete");
+});
+
+describe("who a screen's ask goes to", () => {
+  const levels = [
+    { agentId: "a-sales", level: "write", name: "Sales" },
+    { agentId: "a-intake", level: "read", name: "Intake" },
+    { agentId: "a-off", level: "none", name: "Archive" },
+  ] as const;
+
+  test("the agent the view names, whether it can read the extension or not", () => {
+    expect(askTarget({ named: "a-sales", current: "a-intake", rightHand: "a-hand", levels })).toEqual({
+      agentId: "a-sales",
+      hasAccess: true,
+    });
+    expect(askTarget({ named: "a-off", current: null, rightHand: "a-hand", levels })).toEqual({
+      agentId: "a-off",
+      hasAccess: false,
+    });
+  });
+
+  test("else the conversation's agent, the right hand or the first by name, whichever can read it", () => {
+    expect(askTarget({ named: null, current: "a-sales", rightHand: "a-intake", levels })).toEqual({
+      agentId: "a-sales",
+      hasAccess: true,
+    });
+    expect(askTarget({ named: null, current: "a-off", rightHand: "a-sales", levels })).toEqual({
+      agentId: "a-sales",
+      hasAccess: true,
+    });
+    // Neither reads it: "Intake" comes before "Sales", and "Archive" can't read it.
+    expect(askTarget({ named: null, current: "a-other", rightHand: "a-hand", levels })).toEqual({
+      agentId: "a-intake",
+      hasAccess: true,
+    });
+  });
+
+  test("no agent can read it: the right hand, which the app offers to give access", () => {
+    expect(askTarget({ named: null, current: null, rightHand: "a-hand", levels: [] })).toEqual({
+      agentId: "a-hand",
+      hasAccess: false,
+    });
+    expect(askTarget({ named: null, current: null, rightHand: null, levels: [levels[2]] })).toEqual({
+      agentId: null,
+      hasAccess: false,
+    });
+  });
+});
+
+describe("a message's time in an extension's conversation", () => {
+  const now = new Date(2026, 11, 4, 15, 0);
+  const at = (y: number, m: number, d: number) => new Date(y, m, d, 10, 54).toISOString();
+
+  test("the clock today, the day and the clock this year, the year too before that", () => {
+    expect(threadTime("pt-BR", at(2026, 11, 4), now)).toBe("10:54");
+    const thisYear = threadTime("pt-BR", at(2026, 2, 4), now);
+    expect(thisYear).toContain("10:54");
+    expect(thisYear).toContain("4");
+    expect(thisYear).not.toContain("2026");
+    const before = threadTime("en", at(2025, 2, 4), now);
+    expect(before).toContain("2025");
+    expect(before).toContain("Mar");
+  });
+
+  test("a time that isn't one says nothing", () => {
+    expect(threadTime("en", "not a time", now)).toBe("");
+  });
+});
+
+describe("a screen's question in the person's words", () => {
+  const t = ((key: string, params?: { item?: string }) => (params?.item ? `${key}:${params.item}` : key)) as TFunction;
+  const ask = (over: Partial<ConfirmRequest>): ConfirmRequest => ({
+    text: null,
+    body: null,
+    action: null,
+    op: null,
+    danger: false,
+    ...over,
+  });
+
+  test("the package's own question, sentence and button, in its tone", () => {
+    const own = ask({ text: "Reject Sam?", body: "Sam gets an email.", action: "Reject", danger: true });
+    expect(confirmWords(t, "en", own)).toEqual({
+      title: "Reject Sam?",
+      body: "Sam gets an email.",
+      action: "Reject",
+      danger: true,
+    });
+    expect(confirmWords(t, "en", ask({ text: "Send it?" }))).toEqual({
+      title: "Send it?",
+      body: null,
+      action: "extensions.screen.confirm.action",
+      danger: false,
+    });
+  });
+
+  test("the platform's own: the item in lower case in the sentence, the record's name under it", () => {
+    const op = { verb: "delete", item: "Interview", title: "Sam · Final round" } as const;
+    expect(confirmWords(t, "pt-BR", ask({ op, danger: true }))).toEqual({
+      title: "extensions.screen.confirm.delete:interview",
+      body: "Sam · Final round",
+      action: "extensions.screen.confirm.deleteAction",
+      danger: true,
+    });
+    // A name stays as it is written.
+    expect(confirmWords(t, "en", ask({ op: { verb: "update", item: "NPS", title: null } })).title).toBe(
+      "extensions.screen.confirm.update:NPS",
+    );
+    expect(confirmWords(t, "en", ask({})).title).toBe("extensions.screen.confirm.generic");
+  });
 });
 
 describe("a page's address", () => {

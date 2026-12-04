@@ -1,9 +1,10 @@
 import { type FieldProblem, isKey, isScalar, type ViewParams } from "@agenteschat/ato";
-import type { RChart } from "@agenteschat/ato/runtime";
+import type { ConfirmRequest, RChart } from "@agenteschat/ato/runtime";
 import type { TFunction } from "i18next";
 import type { WidgetSpec } from "../dashboards/types";
-import type { ExtensionSummary } from "../extensions/types";
+import type { ExtensionLevel, ExtensionSummary } from "../extensions/types";
 import { LEVELS, type Level } from "./access-levels";
+import { clockHour, dateFormat, daysBetween, formatTime, lowerFirst } from "./format";
 import { webSettingsUrl } from "./server";
 
 /**
@@ -70,6 +71,86 @@ export function fieldProblemText(t: TFunction, problem: FieldProblem): string {
  */
 export function levelsOffered(ext: Pick<ExtensionSummary, "agentLevels">, current: Level): Level[] {
   return LEVELS.filter((l) => l === "none" || l === current || ext.agentLevels.some((x) => x === l));
+}
+
+const LEVEL_TEXT = {
+  read: "extensions.agent.levelText.read",
+  write: "extensions.agent.levelText.write",
+  writeDelete: "extensions.agent.levelText.writeDelete",
+} as const;
+
+/**
+ * The key of what an agent may do in an extension, in words: its write level deletes too when a table lets agents
+ * delete (`agentDeletes`), and then says so.
+ */
+export const levelTextKey = (level: "read" | "write", deletes: boolean) =>
+  LEVEL_TEXT[level === "write" && deletes ? "writeDelete" : level];
+
+/** An agent's level in an extension, with the name it is picked by when more than one could answer. */
+export interface AskCandidate {
+  agentId: string;
+  level: ExtensionLevel;
+  name: string;
+}
+
+/**
+ * Who a screen's "ask" goes to (ADR 0275 §8): the agent the view names; else the first that can read the extension of
+ * the conversation's own agent, the workspace's right hand and the others by name; else the right hand, which can't
+ * read it yet (`hasAccess` false: the app offers to give it access before the words go). An agent missing from
+ * `levels` can't read it.
+ */
+export function askTarget(input: {
+  named: string | null;
+  current: string | null;
+  rightHand: string | null;
+  levels: readonly AskCandidate[];
+}): { agentId: string | null; hasAccess: boolean } {
+  const reads = (id: string | null) => id !== null && input.levels.some((l) => l.agentId === id && l.level !== "none");
+  if (input.named) return { agentId: input.named, hasAccess: reads(input.named) };
+  for (const id of [input.current, input.rightHand]) if (reads(id)) return { agentId: id, hasAccess: true };
+  const first = input.levels
+    .filter((l) => l.level !== "none")
+    .sort((a, b) => a.name.localeCompare(b.name) || a.agentId.localeCompare(b.agentId))[0];
+  if (first) return { agentId: first.agentId, hasAccess: true };
+  return { agentId: input.rightHand, hasAccess: false };
+}
+
+/**
+ * When a message of an extension's conversation was written, as the chat says it: the clock today ("10:54"), the day
+ * and the clock this year ("Dec 4, 10:54"), the year too before that. Nothing for a time that isn't one.
+ */
+export function threadTime(locale: string, iso: string, now = new Date()): string {
+  const at = new Date(iso);
+  if (Number.isNaN(at.getTime())) return "";
+  if (daysBetween(iso, now) === 0) return formatTime(locale, iso);
+  return dateFormat(locale, {
+    day: "numeric",
+    month: "short",
+    ...(at.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}),
+    hour: clockHour(locale),
+    minute: "2-digit",
+  }).format(at);
+}
+
+/**
+ * A screen's question as both apps ask it: the package's own words (`confirm`, `confirmText`, `confirmLabel`), or ours
+ * for what the platform does ("Delete interview?", the record's name under it); `danger` puts the button in red.
+ */
+export function confirmWords(
+  t: TFunction,
+  locale: string,
+  request: ConfirmRequest,
+): { title: string; body: string | null; action: string; danger: boolean } {
+  const op = request.op;
+  const title =
+    request.text ??
+    (op
+      ? t(`extensions.screen.confirm.${op.verb}`, { item: lowerFirst(op.item, locale) })
+      : t("extensions.screen.confirm.generic"));
+  const action =
+    request.action ??
+    (op?.verb === "delete" ? t("extensions.screen.confirm.deleteAction") : t("extensions.screen.confirm.action"));
+  return { title, body: request.body ?? op?.title ?? null, action, danger: request.danger };
 }
 
 /** Only plain web addresses leave the app (the runtime refuses the rest): checked again where a link opens. */

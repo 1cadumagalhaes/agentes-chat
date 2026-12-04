@@ -18629,7 +18629,8 @@
       "saved": "{{agent}}: {{level}} op {{name}}",
       "levelText": {
         "read": "Kan de gegevens van {{name}} opzoeken.",
-        "write": "Kan de gegevens van {{name}} opzoeken, aanmaken en bewerken. Gevoelige acties vragen om goedkeuring."
+        "write": "Kan de gegevens van {{name}} opzoeken, aanmaken en bewerken. Gevoelige acties vragen om goedkeuring.",
+        "writeDelete": "Kan de gegevens van {{name}} opzoeken, aanmaken, bewerken en verwijderen. Gevoelige acties vragen om goedkeuring."
       }
     },
     "page": {
@@ -18667,6 +18668,12 @@
       "copied": "Gekopieerd",
       "copyFailed": "Kopiëren is niet gelukt",
       "cantAsk": "Je kunt deze agent hier geen bericht sturen.",
+      "askNoAccess": {
+        "title": "{{agent}} heeft nog geen toegang tot {{name}}",
+        "text": "Zonder toegang kan de agent de gegevens niet lezen.",
+        "grant": "Toegang geven",
+        "anyway": "Toch vragen"
+      },
       "linkTitle": "{{host}} openen?",
       "linkText": "Dit adres staat buiten de app. Open het alleen als je het verwachtte.",
       "linkOpen": "Openen",

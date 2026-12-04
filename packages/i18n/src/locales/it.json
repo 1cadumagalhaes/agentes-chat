@@ -19181,7 +19181,8 @@
       "saved": "{{agent}}: {{level}} su {{name}}",
       "levelText": {
         "read": "Può consultare i dati di {{name}}.",
-        "write": "Può consultare, creare e modificare i dati di {{name}}. Le azioni sensibili chiedono approvazione."
+        "write": "Può consultare, creare e modificare i dati di {{name}}. Le azioni sensibili chiedono approvazione.",
+        "writeDelete": "Può consultare, creare, modificare ed eliminare i dati di {{name}}. Le azioni sensibili chiedono approvazione."
       }
     },
     "page": {
@@ -19219,6 +19220,12 @@
       "copied": "Copiato",
       "copyFailed": "Non è stato possibile copiare",
       "cantAsk": "Qui non puoi scrivere a questo agente.",
+      "askNoAccess": {
+        "title": "{{agent}} non ha ancora accesso a {{name}}",
+        "text": "Senza accesso, l'agente non può leggere i dati.",
+        "grant": "Dai accesso",
+        "anyway": "Chiedi comunque"
+      },
       "linkTitle": "Aprire {{host}}?",
       "linkText": "Questo indirizzo è fuori dall'app. Aprilo solo se te lo aspettavi.",
       "linkOpen": "Apri",

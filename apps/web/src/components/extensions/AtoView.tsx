@@ -13,7 +13,8 @@ import type {
   RThread,
   RValue,
 } from "@agenteschat/ato/runtime";
-import { chartSpecOf } from "@agenteschat/client/lib/extensions";
+import { chartSpecOf, threadTime } from "@agenteschat/client/lib/extensions";
+import { formatFullDate } from "@agenteschat/client/lib/format";
 import {
   Avatar,
   Button,
@@ -358,14 +359,16 @@ function ChartNode({ node }: { node: Extract<RNode, { type: "Chart" }> }) {
     // The kit's chart reads its stroke and dither from the box around it (`widgetTileVars`), as a widget's card sets.
     <Card className="ext-chart" aria-label={node.title ?? undefined} style={widgetTileVars(CHART_COLOR, dark)}>
       {node.title && <h3 className="ext-chart__title">{node.title}</h3>}
+      {/* A page's line is a large chart, its numbers over its points: there is no scale beside it. */}
       <WidgetBody
         spec={spec}
         status="ok"
         color={CHART_COLOR}
-        size={{ w: 2, h: 1 }}
+        size={{ w: 2, h: node.kind === "line" ? 2 : 1 }}
         locale={i18n.language}
         label={node.title ?? undefined}
         withNote={false}
+        pointValues
         words={words}
       />
       {node.note && <p className="ext-chart__note">{node.note}</p>}
@@ -527,7 +530,11 @@ function KanbanNode({ node }: { node: RKanban }) {
               {column.label}
             </span>
             <span className="ext-kanban__count">{column.count}</span>
-            {column.total && <span className="ext-kanban__total">{column.total}</span>}
+            {column.total && (
+              <span className="ext-kanban__total" title={column.total}>
+                {column.total}
+              </span>
+            )}
           </header>
           <div className="ext-kanban__cards">
             {column.cards.map((card) => (
@@ -625,31 +632,42 @@ function KanbanCard({
 function ThreadNode({ node }: { node: RThread }) {
   const { i18n } = useTranslation();
   if (node.messages.length === 0) return node.empty ? <AtoNode node={node.empty} /> : null;
-  const time = new Intl.DateTimeFormat(i18n.language, { dateStyle: "short", timeStyle: "short" });
+  const locale = i18n.language;
   return (
     <ol className="ext-thread">
       {node.messages.map((m) => {
-        const name = m.author.name ?? "";
-        const at = m.at ? new Date(m.at) : null;
+        // The face is the author's own (a person's or an agent's name from the directory); the line may say another
+        // name the view gives (`label`), and a word after it (`tag`).
+        const own = m.author.name ?? m.label ?? "";
+        const label = m.label ?? own;
+        const at = m.at && !Number.isNaN(new Date(m.at).getTime()) ? m.at : null;
         return (
           <li key={m.key} className="ext-msg" data-mine={m.mine || undefined}>
             <span className="ext-msg__face">
               {m.author.id && m.author.kind !== "contact" ? (
                 <ActorAvatar
                   actor={{ type: m.author.kind === "agent" ? "agent" : "person", id: m.author.id }}
-                  name={name}
+                  name={own}
                   size="sm"
                 />
               ) : (
-                <Avatar kind="person" name={name} size="sm" />
+                <Avatar kind="person" name={own} size="sm" />
               )}
             </span>
             <span className="ext-msg__body">
               <span className="ext-msg__head">
-                <b className="ext-msg__name">{name}</b>
-                {at && !Number.isNaN(at.getTime()) && (
-                  <time className="ext-msg__time" dateTime={at.toISOString()}>
-                    {time.format(at)}
+                <span className="ext-msg__who">
+                  <b className="ext-msg__name">{label}</b>
+                  {m.tag && <span className="ext-msg__tag"> · {m.tag}</span>}
+                </span>
+                {/* The chat's message time ("10:54", "Dec 4, 10:54"), the whole date on hover. */}
+                {at && (
+                  <time
+                    className="ext-msg__time"
+                    dateTime={new Date(at).toISOString()}
+                    title={formatFullDate(locale, at)}
+                  >
+                    {threadTime(locale, at)}
                   </time>
                 )}
               </span>
@@ -837,6 +855,12 @@ function FormNode({ node }: { node: RForm }) {
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
+        // An address typed without its scheme is completed, as a browser's address bar does, not refused.
+        for (const field of node.fields) {
+          const value = node.values[field.key];
+          if (field.type === "url" && typeof value === "string" && withScheme(value) !== value)
+            node.set(field.key, withScheme(value));
+        }
         node.submit();
       }}
     >
@@ -854,7 +878,12 @@ function FormNode({ node }: { node: RForm }) {
         </FormStack>
       </Locked>
       <div className="ext-form__actions">
-        <Button type="submit" variant="primary" loading={node.busy} disabled={node.busy}>
+        <Button
+          type="submit"
+          variant={node.submitTone === "danger" ? "danger" : "primary"}
+          loading={node.busy}
+          disabled={node.busy}
+        >
           {node.submitLabel ?? t("extensions.screen.save")}
         </Button>
       </div>
@@ -863,6 +892,12 @@ function FormNode({ node }: { node: RForm }) {
 }
 
 const asText = (v: unknown) => (v === null || v === undefined ? "" : String(v));
+
+/** "acme.example/jobs" → "https://acme.example/jobs": a host with a dot and no scheme; anything else as it is. */
+export const withScheme = (v: string) => {
+  const s = v.trim();
+  return s && !/^[a-z][a-z\d+.-]*:\/\//i.test(s) && /^[^\s/:]+\.[^\s]+$/.test(s) ? `https://${s}` : v;
+};
 
 function FormFieldNode({
   field,
@@ -936,7 +971,8 @@ function FieldControl({ field, value, set }: { field: RFormField; value: unknown
         onChange={(v) => set(v || null)}
         onClear={() => set(null)}
         locale={i18n.language}
-        placeholder={field.placeholder ?? undefined}
+        // Before a day is picked the field says what it is for, not an empty box.
+        placeholder={field.placeholder ?? t("extensions.screen.chooseDate")}
         labels={{
           previousMonth: t("extensions.screen.previousMonth"),
           nextMonth: t("extensions.screen.nextMonth"),
@@ -967,6 +1003,7 @@ function FieldControl({ field, value, set }: { field: RFormField; value: unknown
       type={field.type === "email" ? "email" : field.type === "url" ? "url" : field.type === "phone" ? "tel" : "text"}
       inputMode={field.type === "phone" ? "tel" : undefined}
       placeholder={field.placeholder ?? undefined}
+      complete={field.type === "url" ? withScheme : undefined}
     />
   );
 }
@@ -974,6 +1011,7 @@ function FieldControl({ field, value, set }: { field: RFormField; value: unknown
 function TypedInput({
   value,
   set,
+  complete,
   ...rest
 }: {
   value: string;
@@ -981,9 +1019,15 @@ function TypedInput({
   type?: string;
   inputMode?: "decimal" | "tel";
   placeholder?: string;
+  /** What leaving the field makes of its text (a web address's missing https://), shown before it's sent. */
+  complete?: ((v: string) => string) | undefined;
 }) {
   const [text, setText] = useTyped(value, set);
-  return <Input value={text} autoComplete="off" onChange={(e) => setText(e.target.value)} {...rest} />;
+  const finish = () => {
+    const done = complete ? complete(text) : text;
+    if (done !== text) setText(done);
+  };
+  return <Input value={text} autoComplete="off" onChange={(e) => setText(e.target.value)} onBlur={finish} {...rest} />;
 }
 
 function TypedTextarea({ value, set, placeholder }: { value: string; set: (v: string) => void; placeholder?: string }) {
@@ -1012,6 +1056,7 @@ function DateTimeControl({ value, set }: { value: unknown; set: (v: unknown) => 
         onChange={(d) => put(d, time)}
         onClear={() => set(null)}
         locale={i18n.language}
+        placeholder={t("extensions.screen.chooseDate")}
         labels={{
           previousMonth: t("extensions.screen.previousMonth"),
           nextMonth: t("extensions.screen.nextMonth"),

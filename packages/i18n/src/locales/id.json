@@ -17967,7 +17967,8 @@
       "saved": "{{agent}}: {{level}} pada {{name}}",
       "levelText": {
         "read": "Bisa mencari catatan {{name}}.",
-        "write": "Bisa mencari, membuat, dan mengedit catatan {{name}}. Tindakan sensitif meminta persetujuan."
+        "write": "Bisa mencari, membuat, dan mengedit catatan {{name}}. Tindakan sensitif meminta persetujuan.",
+        "writeDelete": "Bisa mencari, membuat, mengedit, dan menghapus catatan {{name}}. Tindakan sensitif meminta persetujuan."
       }
     },
     "page": {
@@ -18005,6 +18006,12 @@
       "copied": "Tersalin",
       "copyFailed": "Gagal menyalin",
       "cantAsk": "Anda tidak bisa menulis ke agen ini di sini.",
+      "askNoAccess": {
+        "title": "{{agent}} belum punya akses ke {{name}}",
+        "text": "Tanpa akses, agen tidak bisa membaca catatan.",
+        "grant": "Beri akses",
+        "anyway": "Tetap minta"
+      },
       "linkTitle": "Buka {{host}}?",
       "linkText": "Alamat ini berada di luar aplikasi. Buka hanya jika Anda memang menunggunya.",
       "linkOpen": "Buka",

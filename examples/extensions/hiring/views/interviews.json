@@ -16,7 +16,8 @@
       "from": "candidates",
       "where": { "stage": { "in": ["applied", "screening", "interview", "offer"] } },
       "limit": 500
-    }
+    },
+    "openJobs": { "from": "jobs", "where": { "status": { "ne": "closed" } }, "count": true }
   },
   "root": {
     "type": "Page",
@@ -25,6 +26,7 @@
     "actions": [
       {
         "type": "Button",
+        "visible": "=count(data.inProgress) > 0",
         "label": { "t": "interview.schedule" },
         "icon": "calendar",
         "variant": "primary",
@@ -55,6 +57,10 @@
         "subtitle": "=join(filter([label('interviews', 'kind', item.kind), person(item.interviewer)], it), ' · ')",
         "meta": "=date(item.when, 'datetime')",
         "leading": { "icon": "calendar" },
+        "status": {
+          "field": "candidates.stage",
+          "value": "=includes(['hired', 'rejected'], first(data.names, it.id == item.candidate).stage) ? first(data.names, it.id == item.candidate).stage : null"
+        },
         "on": {
           "press": { "open": "interview", "params": { "id": "=item.id", "candidate": "=item.candidate" } }
         },
@@ -62,7 +68,17 @@
           "type": "Empty",
           "icon": "calendar",
           "title": { "t": "interviewList.emptyUpcoming" },
-          "text": { "t": "interviewList.emptyUpcomingText" }
+          "text": "=count(data.inProgress) ? t('interviewList.emptyUpcomingText') : (data.openJobs ? t('schedule.noCandidatesText') : t('schedule.noJobsText'))",
+          "action": {
+            "type": "Button",
+            "visible": "=count(data.inProgress) == 0",
+            "label": "=data.openJobs ? t('candidate.new') : t('job.new')",
+            "icon": "plus",
+            "variant": "primary",
+            "on": {
+              "press": { "if": "=data.openJobs", "then": { "open": "new-candidate" }, "else": { "open": "new-job" } }
+            }
+          }
         }
       },
       {

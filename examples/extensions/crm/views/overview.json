@@ -2,14 +2,18 @@
   "ato": "2026-12",
   "title": { "t": "overview.title" },
   "data": {
-    "deals": { "from": "deals", "order": "updatedAt", "desc": true, "limit": 500 }
+    "deals": { "from": "deals", "order": "updatedAt", "desc": true, "limit": 500 },
+    "open": { "from": "deals", "where": { "stage": { "in": ["lead", "qualified", "proposal"] } }, "count": true },
+    "openValue": { "from": "deals", "where": { "stage": { "in": ["lead", "qualified", "proposal"] } }, "sum": "value" }
   },
   "root": {
     "type": "Page",
     "title": { "t": "overview.title" },
+    "subtitle": "=data.openValue ? t('pipeline.subtitle', { count: data.open ?? 0, total: money(data.openValue) }) : t('pipeline.subtitleCount', { count: data.open ?? 0 })",
     "children": [
       {
         "type": "Stats",
+        "visible": "=count(data.deals) > 0",
         "items": [
           {
             "label": { "t": "overview.open" },
@@ -20,7 +24,7 @@
             "label": { "t": "overview.won" },
             "value": "=money(sum(filter(data.deals, it.stage == 'won'), 'value'))",
             "note": { "t": "overview.deals", "count": "=count(data.deals, it.stage == 'won')" },
-            "tone": "success"
+            "tone": "=count(data.deals, it.stage == 'won') > 0 ? 'success' : 'neutral'"
           },
           {
             "label": { "t": "overview.winRate" },
@@ -30,7 +34,15 @@
         ]
       },
       {
+        "type": "Empty",
+        "visible": "=count(data.deals) == 0",
+        "icon": "chart",
+        "title": { "t": "overview.empty" },
+        "text": { "t": "overview.emptyText" }
+      },
+      {
         "type": "Columns",
+        "visible": "=count(data.deals) > 0",
         "children": [
           {
             "type": "Section",
@@ -40,9 +52,17 @@
                 "type": "Chart",
                 "kind": "bars",
                 "format": "money",
+                "visible": "=sum(filter(data.deals, it.stage != 'lost'), 'value') > 0",
                 "items": "=sort(group(filter(data.deals, it.stage != 'lost'), 'stage', 'value'), order('deals', 'stage', it.key))",
                 "label": "=label('deals', 'stage', item.key)",
                 "value": "=item.value"
+              },
+              {
+                "type": "Empty",
+                "visible": "=!(sum(filter(data.deals, it.stage != 'lost'), 'value') > 0)",
+                "icon": "chart",
+                "title": { "t": "overview.noValues" },
+                "text": { "t": "overview.noValuesText" }
               }
             ]
           },

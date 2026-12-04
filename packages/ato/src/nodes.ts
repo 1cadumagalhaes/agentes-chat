@@ -185,7 +185,15 @@ export interface RKanban extends Base {
 export interface RMessage {
   key: string;
   text: string;
+  /**
+   * Who wrote it (`author`, `authorKind`), what its face is drawn from: a person's or an agent's own name from the
+   * directory, never the view's `name`. A contact has no one in the directory: its name is the view's.
+   */
   author: { id: string | null; kind: "person" | "agent" | "contact"; name: string | null };
+  /** What the line shows as the author: the view's `name`, else the author's own name. */
+  label: string | null;
+  /** A word after the name, muted ("Call"). */
+  tag: string | null;
   at: string | null;
   mine: boolean;
 }
@@ -270,6 +278,8 @@ export interface RForm extends Base {
   /** Field → what's wrong with it (in the person's language when the host gave the words, else English). */
   errors: Readonly<Record<string, string>>;
   submitLabel: string | null;
+  /** The submit button's tone: `danger` for a step that takes something away. */
+  submitTone: "primary" | "danger";
   busy: boolean;
   set: (key: string, value: unknown) => void;
   submit: () => void;

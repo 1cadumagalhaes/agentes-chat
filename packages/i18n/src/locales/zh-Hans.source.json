@@ -45623,6 +45623,9 @@
   "extensions.agent.levelText.write": {
     "value": "It can look up, create and edit the records of {{name}}. Sensitive actions ask for approval."
   },
+  "extensions.agent.levelText.writeDelete": {
+    "value": "It can look up, create, edit and delete the records of {{name}}. Sensitive actions ask for approval."
+  },
   "extensions.page.goneTitle": {
     "value": "This extension isn't here"
   },
@@ -45718,6 +45721,18 @@
   },
   "extensions.screen.cantAsk": {
     "value": "You can't write to this agent here."
+  },
+  "extensions.screen.askNoAccess.title": {
+    "value": "{{agent}} doesn't have access to {{name}} yet"
+  },
+  "extensions.screen.askNoAccess.text": {
+    "value": "Without access, the agent can't read the records."
+  },
+  "extensions.screen.askNoAccess.grant": {
+    "value": "Give access"
+  },
+  "extensions.screen.askNoAccess.anyway": {
+    "value": "Ask anyway"
   },
   "extensions.screen.linkTitle": {
     "value": "Open {{host}}?"

@@ -9,7 +9,7 @@
   "root": {
     "type": "Page",
     "title": "=data.ticket.subject ?? ''",
-    "subtitle": "=data.ticket ? join(filter([data.ticket.customer, data.ticket.email], it), ' · ') : ''",
+    "subtitle": "=data.ticket.customer || data.ticket.email || ''",
     "actions": [
       {
         "type": "Button",
@@ -71,6 +71,7 @@
               "author": "=item.direction == 'in' ? null : item.createdBy",
               "authorKind": "=item.direction == 'in' ? 'contact' : 'person'",
               "name": "=item.direction == 'in' ? (data.ticket.customer ?? data.ticket.email) : null",
+              "tag": "=item.direction == 'note' ? label('messages', 'direction', 'note') : ''",
               "time": "=item.createdAt",
               "mine": "=item.direction != 'in'",
               "empty": { "type": "Empty", "icon": "message", "title": { "t": "ticket.noMessages" } }

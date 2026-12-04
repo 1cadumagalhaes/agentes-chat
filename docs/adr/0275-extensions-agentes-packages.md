@@ -50,7 +50,8 @@ runtime for others' code nor the publisher's server.
 
 2. **The package.** Its layout is fixed: `extension.json` (required: an id like `acme.crm`, a semantic version, the
    name, the publisher, the default language, the pages and the sensitive operations), `data/schema.json`,
-   `views/<name>.json`, `locales/<tag>.json`, `agents.md`, `README.md`, `LICENSE` and `signature.json`. Any other file
+   `views/<name>.json`, `locales/<tag>.json`, `agents.md`, `README.md`, `README.<tag>.md` (the README in one of the
+   package's languages, else `ato.unknown_locale`), `LICENSE` and `signature.json`. Any other file
    is refused (`ato.unknown_file`), not ignored, so a package carries nothing we don't read; what an operating system
    adds to an archive (`__MACOSX/`, `.DS_Store`, `._*`) is dropped, and one folder around everything is taken off.
    The archive is read within its limits before anything is inflated (its size, the number of files, no links, the
@@ -69,7 +70,8 @@ runtime for others' code nor the publisher's server.
 3. **Installing asks once, for what it can do.** Who connects apps installs (`manage_connectors`, ADR 0016), from a
    file or from a public https address the server fetches (no redirects, no private addresses, no credentials in it,
    5 MB and 20 s at most). It takes two steps, both stateless on the server: the preview reads the package and says
-   what it is (name, publisher, version, license, the key's fingerprint, its README) and what it may do; the install
+   what it is (name, publisher, version, license, the key's fingerprint, its README in the person's language through
+   the package's languages, else `README.md`: `readmeFor`) and what it may do; the install
    receives the same package again with the SHA-256 the person saw and the changes they agreed to, and is refused if
    either moved (`extension.package_changed`, `extension.consent_needed`). What it may do is never declared: it is
    computed from its content (`capabilitiesOf`): its tables and what agents may do in each, what people may write from
@@ -91,8 +93,13 @@ runtime for others' code nor the publisher's server.
    params) are the extension's entries in the sidebar. Events (`press`, `submit`, `change`, `move`) run up to 20
    actions: `set` state, `open` a view (as a page, sheet or dialog), `close`, `toast`, `data.insert`, `data.update`,
    `data.delete`, `ask` (an agent), `link`, `copy`, `refresh` and `if`/`then`/`else`. Any action may carry `confirm`,
-   a question asked before it runs; a delete, or an operation the extension marked sensitive, asks in our words when
-   it carries none. A view opens with plain values (text, a number, true or false, null): a page keeps them in its
+   a question asked before it runs, and with it `confirmText` (what happens), `confirmLabel` (the button's verb) and
+   `confirmTone` (`danger` or `neutral`; a delete is `danger` unless it says otherwise), refused without it
+   (`ato.bad_action`); a delete, or an operation the extension marked sensitive, asks in our words when it carries
+   none, naming the record by its table's `title` field when the screen has it. While a question is open the control
+   that asked takes no second press but shows no work. A form's submit may be `danger` (`submitTone`); a thread's
+   message may carry a `tag` after its author's name, whose face is always the author's own, never drawn from the
+   view's `name`. A view opens with plain values (text, a number, true or false, null): a page keeps them in its
    address, which a link copies and history keeps, so they name a record (its id), never carry one. A list or a record
    written as a param is refused at install, and one a formula gives opens as null. Every component, prop, field,
    state key, view, param, text key and formula is checked when the package is read.
@@ -161,17 +168,23 @@ runtime for others' code nor the publisher's server.
    over the page, up to six deep. Its texts follow the person's language through the package's languages, then its
    default one. Queries are live: when a table's records change, the screens that read it read again
    (`extension.records`, at most every 200 ms). A link shows its whole address before it opens in a new tab; `ask`
-   puts the text in the agent's message field for the person to send, never sending it by itself; a confirmation
-   shows the package's question with our buttons. Settings › Extensions lists the installs, installs from a file or an
-   address with the review of §3, updates, turns off and on, removes and picks the agents; an agent's page sets its
-   level in each extension.
+   puts the text in the agent's message field for the person to send, never sending it by itself. With no agent
+   named it goes to one that can read the extension (`askTarget`: the conversation's agent, the right hand, then the
+   first by name), and to an agent that can't, only after the person hears so and chooses to give it access (who may
+   grant) or to ask anyway. A confirmation shows the package's question, sentence and button words, or ours, with the
+   item lowercased in the sentence and the record's name under it (`confirmWords`). An agent's write level says it
+   deletes where a table lets agents delete (`agentDeletes`). Settings › Extensions lists the installs, installs from
+   a file or an address with the review of §3, updates, turns off and on, removes and picks the agents; an agent's
+   page sets its level in each extension.
 
    The phone draws the same views with its own parts, as its own screens are: an extension's pages are a group of
    rows in You, one group per extension; a page is a pushed screen with its buttons in the bar (the main one as its
    icon, the rest in one "…" menu), a sheet a screen pushed over it, a dialog the system's sheet (and anything opened
    over a dialog a sheet over that one). The system's back, the edge swipe and pulling a sheet down close the frame,
    as "close" does. A table becomes list rows (its first column the title, a status or an amount at the end), a board's
-   card moves with a long press, a date is picked in two steps (its month, then its day), and a pull refreshes. Its
+   card moves with a long press, a date is picked in two steps (its month, then its day), and a pull refreshes. A
+   confirmation, and the question before words go to an agent that can't read the extension, are the system's
+   alerts; a thread's tag follows the author's name on its line, muted, as on the web. Its
    pages open from the website's links too (`/org/<org>/extensions/<install>[/<view>]`, ADR 0035). Settings ›
    Extensions on the phone lists the installs, turns them off and on, removes them and picks the agents, and an
    agent's page sets its level beside its apps; installing and updating open the website's Settings › Extensions in

@@ -1,4 +1,5 @@
 import type { AgentColorName } from "@agenteschat/ui/agent/engine";
+import { chartSlices, seriesTone } from "@agenteschat/ui/sky/chart";
 import { Canvas, Path, Rect, RoundedRect, Skia } from "@shopify/react-native-skia";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,13 +13,14 @@ import {
   daysGrid,
   type FunnelSpec,
   funnelSteps,
-  PART_DENSITY,
   type RankSpec,
   rankShares,
+  SHARE_DENSITY,
   type ShareSpec,
   type StatsSpec,
   type StatusSpec,
   shareParts,
+  shareSegments,
   statColumns,
   statSize,
   tickOf,
@@ -242,15 +244,17 @@ function Bar({
           density={0.3}
         />
       ) : null}
-      <DitherShape
-        x={at.x}
-        y={at.y}
-        width={fill}
-        height={at.height}
-        shape={roundRectPath(0.75, 0.75, fill - 1.5, at.height - 1.5, Math.max(0, r - 0.75))}
-        fill={tone.fill}
-        stroke={tone.stroke}
-      />
+      {fill > 0 ? (
+        <DitherShape
+          x={at.x}
+          y={at.y}
+          width={fill}
+          height={at.height}
+          shape={roundRectPath(0.75, 0.75, fill - 1.5, at.height - 1.5, Math.max(0, r - 0.75))}
+          fill={tone.fill}
+          stroke={tone.stroke}
+        />
+      ) : null}
     </>
   );
 }
@@ -273,7 +277,8 @@ export function Funnel({ spec, color }: { spec: FunnelSpec; color: AgentColorNam
         {slots.rects?.map((r, i) => {
           const s = steps[i];
           if (!s) return null;
-          const kept = Math.max(3, Math.round(r.width * s.kept));
+          // A step nobody reached draws no sliver, as the web's.
+          const kept = s.value > 0 ? Math.max(3, Math.round(r.width * s.kept)) : 0;
           const lost = Math.min(r.width - kept, Math.round(r.width * s.lost));
           return (
             // biome-ignore lint/suspicious/noArrayIndexKey: the steps of one widget, in order
@@ -398,41 +403,36 @@ export function Status({ spec, color }: { spec: StatusSpec; color: AgentColorNam
 
 // ── Parts of a whole ─────────────────────────────────────────────────────────
 
-/** One bar cut in the agent's dither (the largest part densest), and the legend two by two with each part's percent. */
+/**
+ * One bar cut in the agent's tones, each part its own (`SHARE_DENSITY`, as the web's), and the legend two by two with
+ * each part's percent; a part of nothing takes no room on the bar.
+ */
 export function Share({ spec, color }: { spec: ShareSpec; color: AgentColorName }) {
   const { colors: c, scheme } = useTheme();
-  const tones = widgetTones(color, scheme === "dark");
+  const slices = useMemo(() => chartSlices(color, scheme === "dark"), [color, scheme]);
   const parts = shareParts(spec.parts.slice(0, 5));
+  const tone = (i: number) => seriesTone(slices, i, parts.length);
+  const density = (i: number) => SHARE_DENSITY[i % SHARE_DENSITY.length] ?? 0.9;
   const [width, setWidth] = useState(0);
   const legend = useSlots(parts.length);
   const height = 28;
-  const gap = 3;
-  // Each part's room on the bar: its share of what the gaps leave, a sliver at the least.
-  const room = Math.max(0, width - gap * (parts.length - 1));
-  let x = 0;
-  const segments = parts.map((p) => {
-    const w = Math.max(4, Math.round(room * p.share));
-    const at = x;
-    x += w + gap;
-    return { at, w };
-  });
+  const segments = shareSegments(parts, width, 3);
   return (
     <View style={styles.share}>
       <View onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))} style={{ height }}>
         {width > 0 ? (
           <Canvas pointerEvents="none" style={StyleSheet.absoluteFill}>
-            {segments.map((s, i) => (
+            {segments.map((s) => (
               <DitherShape
-                // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one widget, in order
-                key={i}
+                key={s.i}
                 x={s.at}
                 y={0}
                 width={s.w}
                 height={height}
                 shape={roundRectPath(0.75, 0.75, s.w - 1.5, height - 1.5, 3.25)}
-                fill={tones.fill}
-                stroke={tones.stroke}
-                density={PART_DENSITY[i] ?? 0.07}
+                fill={tone(s.i)}
+                stroke={tone(s.i)}
+                density={density(s.i)}
               />
             ))}
           </Canvas>
@@ -449,9 +449,9 @@ export function Share({ spec, color }: { spec: ShareSpec; color: AgentColorName 
               width={r.width}
               height={r.height}
               shape={roundRectPath(0.75, 0.75, r.width - 1.5, r.height - 1.5, 2.25)}
-              fill={tones.fill}
-              stroke={tones.stroke}
-              density={PART_DENSITY[i] ?? 0.07}
+              fill={tone(i)}
+              stroke={tone(i)}
+              density={density(i)}
             />
           ))}
         </SlotCanvas>

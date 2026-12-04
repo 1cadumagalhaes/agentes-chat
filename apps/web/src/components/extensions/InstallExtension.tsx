@@ -4,6 +4,7 @@ import {
   type ExtensionPreview,
   type ExtensionSource,
   type ExtensionSummary,
+  type ExtensionTableInfo,
   useInstallExtension,
   usePreviewExtension,
 } from "@agenteschat/client";
@@ -29,7 +30,7 @@ import { useOrg } from "@/components/org-context";
 import { fileToBase64 } from "@/components/ProfilePhoto";
 import { hasFiles } from "@/lib/obsidian";
 import { atoIcon } from "./ato-icons";
-import { changeText, splitOp, type TableOp } from "./capabilities";
+import { changeText, OPS, splitOp, type TableOp } from "./capabilities";
 import { extensionErrorText } from "./words";
 
 /**
@@ -384,19 +385,29 @@ function Part({ icon, title, warn, children }: { icon: IconName; title: string; 
   );
 }
 
-/** A package's writes by table, in a stable order of operations. */
-function byTable(ops: readonly string[]): Map<string, TableOp["op"][]> {
-  const out = new Map<string, TableOp["op"][]>();
+/**
+ * A package's writes by table, the tables in the schema's order (`tables`, as the records line lists them) and each
+ * table's operations in a stable order: every list of the review reads in the same order.
+ */
+function byTable(ops: readonly string[], tables: readonly ExtensionTableInfo[]): Map<string, TableOp["op"][]> {
+  const found = new Map<string, TableOp["op"][]>();
   for (const s of ops) {
     const w = splitOp(s);
     if (!w) continue;
-    out.set(w.table, [...(out.get(w.table) ?? []), w.op]);
+    found.set(w.table, [...(found.get(w.table) ?? []), w.op]);
   }
-  for (const [table, list] of out)
+  const rank = (name: string) => {
+    const i = tables.findIndex((x) => x.name === name);
+    return i >= 0 ? i : tables.length;
+  };
+  const out = new Map<string, TableOp["op"][]>();
+  for (const table of [...found.keys()].sort((a, b) => rank(a) - rank(b))) {
+    const list = found.get(table) ?? [];
     out.set(
       table,
-      (["insert", "update", "delete"] as const).filter((o) => list.includes(o)),
+      OPS.filter((o) => list.includes(o)),
     );
+  }
   return out;
 }
 
@@ -407,8 +418,8 @@ function Everything({ preview: p }: { preview: ExtensionPreview }) {
     new Intl.ListFormat(i18n.language, { style: "long", type: "conjunction" }).format(items);
   const label = (name: string) => p.tables.find((x) => x.name === name)?.label ?? name;
   const agentTables = p.tables.filter((x) => x.agents.read || x.agents.write || x.agents.delete);
-  const writes = byTable(p.capabilities.writes);
-  const sensitive = byTable(p.capabilities.sensitive);
+  const writes = byTable(p.capabilities.writes, p.tables);
+  const sensitive = byTable(p.capabilities.sensitive, p.tables);
   const opLines = (ops: Map<string, TableOp["op"][]>) => (
     <ul className="ext-review__lines">
       {[...ops].map(([table, list]) => (

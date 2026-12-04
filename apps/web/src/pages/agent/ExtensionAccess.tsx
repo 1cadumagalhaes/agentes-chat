@@ -1,6 +1,6 @@
 import { type ExtensionSummary, useAgentExtensions, useExtensions, useSetAgentExtension } from "@agenteschat/client";
 import type { Level } from "@agenteschat/client/lib/access-levels";
-import { levelsOffered } from "@agenteschat/client/lib/extensions";
+import { levelsOffered, levelTextKey } from "@agenteschat/client/lib/extensions";
 import { Card, Icon } from "@agenteschat/ui";
 import { useTranslation } from "react-i18next";
 import { LevelRow } from "@/components/AccessLevels";
@@ -79,7 +79,8 @@ function ExtensionRowAccess({
         </span>
       }
       name={ext.name}
-      hint={shown === "none" ? undefined : t(`extensions.agent.levelText.${shown}`, { name: ext.name })}
+      // Its write level deletes too where a table lets agents delete (ADR 0275 §7), and then says so.
+      hint={shown === "none" ? undefined : t(levelTextKey(shown, ext.agentDeletes), { name: ext.name })}
       levels={levelsOffered(ext, level)}
       value={shown}
       onChange={editable && !loading && !set.isPending ? change : undefined}

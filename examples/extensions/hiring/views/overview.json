@@ -55,6 +55,7 @@
     "children": [
       {
         "type": "Stats",
+        "visible": "=data.all > 0",
         "items": [
           {
             "label": { "t": "overview.openJobs" },

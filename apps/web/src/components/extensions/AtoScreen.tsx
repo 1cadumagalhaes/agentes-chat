@@ -1,9 +1,16 @@
 import type { FieldProblem, ViewParams } from "@agenteschat/ato";
 import type { ConfirmRequest, RFrame } from "@agenteschat/ato/runtime";
-import { type AtoPlatform, type ExtensionDetail, useAtoController, useMe } from "@agenteschat/client";
-import { mayAsk, writesDm } from "@agenteschat/client/lib/audience";
+import {
+  type AtoPlatform,
+  type ExtensionDetail,
+  useAtoController,
+  useExtensionAgents,
+  useMe,
+} from "@agenteschat/client";
+import { managesAgent, mayAsk, writesDm } from "@agenteschat/client/lib/audience";
 import { setDraftFor } from "@agenteschat/client/lib/drafts";
-import { hostOf, isWebAddress } from "@agenteschat/client/lib/extensions";
+import { askTarget, confirmWords, hostOf, isWebAddress } from "@agenteschat/client/lib/extensions";
+import { can } from "@agenteschat/client/lib/permissions";
 import { rightHandOf } from "@agenteschat/client/lib/right-hand";
 import { Button, Dialog, DialogBody, DialogFooter, PageHeader, Skeleton, SkeletonGroup } from "@agenteschat/ui";
 import { useNavigate } from "@tanstack/react-router";
@@ -16,6 +23,7 @@ import { useDirectory } from "@/hooks/useDirectory";
 import { useEscClose } from "@/hooks/useEscClose";
 import { useToast } from "@/lib/toast";
 import { AtoNode, AtoNodes } from "./AtoView";
+import { ExtensionAgentsDialog } from "./ExtensionAgents";
 import { extensionErrorText, fieldProblemText } from "./words";
 import "@/components/threads/threads.css";
 import "./extensions.css";
@@ -27,14 +35,22 @@ import "./extensions.css";
  * and a link or a message to an agent only after the person sees it.
  */
 
+/** What the person chose before asking an agent that can't read the extension yet. */
+type AccessChoice = "grant" | "anyway" | "cancel";
+
 type Asking =
   | { kind: "confirm"; request: ConfirmRequest; resolve: (ok: boolean) => void }
-  | { kind: "link"; href: string; resolve: (ok: boolean) => void };
+  | { kind: "link"; href: string; resolve: (ok: boolean) => void }
+  | { kind: "access"; agent: string; mayGrant: boolean; resolve: (choice: AccessChoice) => void };
+
+/** A question answered no: nothing waits on it. */
+const answerNo = (a: Asking) => (a.kind === "access" ? a.resolve("cancel") : a.resolve(false));
 
 export function AtoScreen({
   extension,
   view,
   params,
+  title,
   lead,
   tabs,
   onNavigate,
@@ -43,6 +59,8 @@ export function AtoScreen({
   extension: ExtensionDetail;
   view: string;
   params: ViewParams;
+  /** The header's title instead of the page's own: the extension's name on its pages, whose tabs name the page. */
+  title?: string;
   /** Before the page's title: the way back from a view that isn't one of the extension's pages. */
   lead?: ReactNode;
   /** Under the page's title: the extension's pages. */
@@ -56,20 +74,39 @@ export function AtoScreen({
   const dir = useDirectory(org.id);
   const toast = useToast();
   const navigate = useNavigate();
+  // Which agents can read its records: an "ask" goes to one of them, or says first that the agent can't (ADR 0275 §8).
+  // Only read when its screens ask agents anything.
+  const readers = useExtensionAgents(org.id, extension.capabilities.ask ? extension.id : null);
+  // "Give access" from that question: the agent it was for, and the words that go to it once it can read.
+  const [granting, setGranting] = useState<{ agentId: string; text: string } | null>(null);
+  const openAsk = async (agentId: string, text: string) => {
+    setDraftFor(`agent:${agentId}`, text);
+    await navigate({ to: "/org/$orgId/dm/agent/$agentId", params: { orgId: org.id, agentId } });
+  };
   const [asking, setAsking] = useState<Asking | null>(null);
   const pending = useRef<Asking | null>(null);
   const ask = (next: Asking) => {
-    pending.current?.resolve(false);
+    if (pending.current) answerNo(pending.current);
     pending.current = next;
     setAsking(next);
   };
-  const answer = (ok: boolean) => {
-    pending.current?.resolve(ok);
+  const settle = (reply: (a: Asking) => void) => {
+    const was = pending.current;
     pending.current = null;
     setAsking(null);
+    if (was) reply(was);
   };
+  const answer = (ok: boolean) =>
+    settle((a) => (a.kind === "access" ? a.resolve(ok ? "anyway" : "cancel") : a.resolve(ok)));
+  const choose = (choice: AccessChoice) =>
+    settle((a) => (a.kind === "access" ? a.resolve(choice) : a.resolve(choice === "anyway")));
   // A question still open when the screen goes: answered no, so nothing waits on it.
-  useEffect(() => () => pending.current?.resolve(false), []);
+  useEffect(
+    () => () => {
+      if (pending.current) answerNo(pending.current);
+    },
+    [],
+  );
 
   const platform: AtoPlatform = {
     locales: [i18n.language],
@@ -97,16 +134,48 @@ export function AtoScreen({
         toast.show(t("extensions.screen.copyFailed"), "error");
       }
     },
-    // The agent's conversation with the words in its field: the person reads them and sends them, or doesn't.
+    // The agent's conversation with the words in its field: the person reads them and sends them, or doesn't. Without a
+    // name from the view, an agent that can read the extension; one that can't is said first, with a way to give access.
     ask: async ({ agent, text }) => {
       const named = agent ? (dir.agentById.get(agent) ?? dir.agentByHandle.get(agent.toLowerCase())) : undefined;
-      const who = named ?? (agent ? undefined : rightHandOf(dir.agents));
-      if (!who || !mayAsk(org, who) || !writesDm(org, who)) {
+      if (agent && !named) {
         toast.show(t("extensions.screen.cantAsk"), "error");
         return false;
       }
-      setDraftFor(`agent:${who.id}`, text);
-      await navigate({ to: "/org/$orgId/dm/agent/$agentId", params: { orgId: org.id, agentId: who.id } });
+      const writable = (id: string) => {
+        const a = dir.agentById.get(id);
+        return Boolean(a && mayAsk(org, a) && writesDm(org, a));
+      };
+      const loaded = readers.data ? readers : await readers.refetch();
+      // Who can read it isn't known: saying an agent can't would be a guess.
+      if (!loaded.data) {
+        toast.show(t("extensions.screen.cantAsk"), "error");
+        return false;
+      }
+      // Only agents the person may write to: the words go to their conversation.
+      const candidates = loaded.data.filter((l) => writable(l.agentId));
+      const target = askTarget({
+        named: named?.id ?? null,
+        // A page of an extension is no agent's conversation.
+        current: null,
+        rightHand: rightHandOf(dir.agents)?.id ?? null,
+        levels: candidates.map((l) => ({ ...l, name: dir.agentById.get(l.agentId)?.name ?? "" })),
+      });
+      const who = target.agentId ? dir.agentById.get(target.agentId) : undefined;
+      if (!who || !writable(who.id)) {
+        toast.show(t("extensions.screen.cantAsk"), "error");
+        return false;
+      }
+      // An extension that gives agents nothing can't be given to one: no question, the words go as they are.
+      if (!target.hasAccess && extension.agentLevels.length > 0) {
+        const mayGrant = can(org, "manage_agents") && managesAgent(who);
+        const choice = await new Promise<AccessChoice>((resolve) =>
+          ask({ kind: "access", agent: who.name, mayGrant, resolve }),
+        );
+        if (choice === "grant") setGranting({ agentId: who.id, text });
+        if (choice !== "anyway") return false;
+      }
+      await openAsk(who.id, text);
       return true;
     },
     navigate: onNavigate,
@@ -119,7 +188,7 @@ export function AtoScreen({
   const [page, ...over] = frames;
   return (
     <>
-      <PageFrame frame={page} lead={lead} tabs={tabs} fallbackTitle={extension.name} />
+      <PageFrame frame={page} title={title} lead={lead} tabs={tabs} fallbackTitle={extension.name} />
       {over.map((frame) =>
         frame.presentation === "dialog" ? (
           <DialogFrame key={frame.id} frame={frame} />
@@ -127,7 +196,23 @@ export function AtoScreen({
           <SheetFrame key={frame.id} frame={frame} />
         ),
       )}
-      <AskDialog asking={asking} onAnswer={answer} />
+      {asking?.kind === "access" ? (
+        <NoAccessDialog asking={asking} extension={extension.name} onChoose={choose} />
+      ) : (
+        <AskDialog asking={asking} onAnswer={answer} />
+      )}
+      {granting && (
+        <ExtensionAgentsDialog
+          ext={extension}
+          suggest={granting.agentId}
+          onClose={() => setGranting(null)}
+          // Access given: the words go on to the agent, as the person asked before.
+          onSaved={(levelOf) => {
+            setGranting(null);
+            if (levelOf(granting.agentId) !== "none") void openAsk(granting.agentId, granting.text);
+          }}
+        />
+      )}
     </>
   );
 }
@@ -135,18 +220,20 @@ export function AtoScreen({
 /** The page frame: its title, line and buttons in the app's page header, the extension's pages under it. */
 function PageFrame({
   frame,
+  title: named,
   lead,
   tabs,
   fallbackTitle,
 }: {
   frame: RFrame | undefined;
+  title?: string | undefined;
   lead?: ReactNode;
   tabs?: ReactNode;
   fallbackTitle: string;
 }) {
   const root = frame?.root ?? null;
   const page = root?.type === "Page" ? root : null;
-  const title = page?.title || frame?.title || fallbackTitle;
+  const title = named || page?.title || frame?.title || fallbackTitle;
   return (
     <div className="page page--list ext-page">
       <PageHeader
@@ -248,8 +335,8 @@ function DialogFrame({ frame }: { frame: RFrame }) {
  * outside address opens, where it goes, whole.
  */
 function AskDialog({ asking, onAnswer }: { asking: Asking | null; onAnswer: (ok: boolean) => void }) {
-  const { t } = useTranslation();
-  if (!asking) return null;
+  const { t, i18n } = useTranslation();
+  if (!asking || asking.kind === "access") return null;
   if (asking.kind === "link") {
     const host = hostOf(asking.href);
     return (
@@ -273,21 +360,60 @@ function AskDialog({ asking, onAnswer }: { asking: Asking | null; onAnswer: (ok:
       </Dialog>
     );
   }
-  const { request } = asking;
-  const title =
-    request.text ??
-    (request.op
-      ? t(`extensions.screen.confirm.${request.op.verb}`, { item: request.op.item })
-      : t("extensions.screen.confirm.generic"));
+  // The package's question, the sentence under it and its button's words; or ours, naming the record that goes.
+  const words = confirmWords(t, i18n.language, asking.request);
   return (
-    <Dialog open onOpenChange={(o) => !o && onAnswer(false)} title={title} closeLabel={t("common.close")} width={440}>
+    <Dialog
+      open
+      onOpenChange={(o) => !o && onAnswer(false)}
+      title={words.title}
+      description={words.body ?? undefined}
+      closeLabel={t("common.close")}
+      width={440}
+    >
       <DialogFooter>
         <Button onClick={() => onAnswer(false)}>{t("common.cancel")}</Button>
-        <Button variant={request.danger ? "danger" : "primary"} onClick={() => onAnswer(true)}>
-          {request.op?.verb === "delete"
-            ? t("extensions.screen.confirm.deleteAction")
-            : t("extensions.screen.confirm.action")}
+        <Button variant={words.danger ? "danger" : "primary"} onClick={() => onAnswer(true)}>
+          {words.action}
         </Button>
+      </DialogFooter>
+    </Dialog>
+  );
+}
+
+/**
+ * Before a screen's words go to an agent that can't read the extension: what that means, a way to give it access
+ * (for who manages the agent), asking anyway, or not asking.
+ */
+function NoAccessDialog({
+  asking,
+  extension,
+  onChoose,
+}: {
+  asking: Extract<Asking, { kind: "access" }>;
+  extension: string;
+  onChoose: (choice: AccessChoice) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Dialog
+      open
+      onOpenChange={(o) => !o && onChoose("cancel")}
+      title={t("extensions.screen.askNoAccess.title", { agent: asking.agent, name: extension })}
+      description={t("extensions.screen.askNoAccess.text")}
+      closeLabel={t("common.close")}
+      width={480}
+    >
+      <DialogFooter>
+        <Button onClick={() => onChoose("cancel")}>{t("common.cancel")}</Button>
+        <Button variant={asking.mayGrant ? "default" : "primary"} onClick={() => onChoose("anyway")}>
+          {t("extensions.screen.askNoAccess.anyway")}
+        </Button>
+        {asking.mayGrant && (
+          <Button variant="primary" onClick={() => onChoose("grant")}>
+            {t("extensions.screen.askNoAccess.grant")}
+          </Button>
+        )}
       </DialogFooter>
     </Dialog>
   );

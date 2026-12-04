@@ -377,7 +377,7 @@ describe("the newer kinds (ADR 0135 §21)", () => {
     expect(lost(2)).toBe("6%");
   });
 
-  test("share: the bar cut in the parts' sizes, densest first, and each part's share", () => {
+  test("share: the bar cut in the parts' sizes, each part in a tone of its own as its key, and each part's share", () => {
     const { container } = card({
       kind: "share",
       parts: [
@@ -388,12 +388,78 @@ describe("the newer kinds (ADR 0135 §21)", () => {
     });
     const segs = [...container.querySelectorAll(".wk-share__seg")] as HTMLElement[];
     expect(segs.map((x) => x.style.flexGrow)).toEqual(["41", "33", "26"]);
-    expect(segs[0]?.style.background).not.toBe(segs[1]?.style.background);
+    // No two parts alike: each its own fill and its own outline, the one its key in the legend has.
+    expect(new Set(segs.map((x) => x.style.background)).size).toBe(3);
+    const outline = (el: Element | null | undefined) => (el as HTMLElement | null)?.style.getPropertyValue("--share-s");
+    expect(new Set(segs.map(outline)).size).toBe(3);
+    const keys = [...container.querySelectorAll(".wk-share__legend i")];
+    expect(keys.map(outline)).toEqual(segs.map(outline));
     expect([...container.querySelectorAll(".wk-share__legend b")].map((b) => b.textContent)).toEqual([
       "41%",
       "33%",
       "26%",
     ]);
+  });
+
+  test("nothing is drawn for nothing: a bar of 0, a step nobody reached and a part of nothing say 0 and draw no sliver", () => {
+    const bars = card({ kind: "bars", labels: ["Theo", "Ada"], values: [5, 0] });
+    const cols = [...bars.container.querySelectorAll(".wk-bar")];
+    expect(cols.map((b) => b.querySelector(".wk-bar__v")?.textContent)).toEqual(["5", "0"]);
+    expect(cols[0]?.querySelector(".wk-bar__b")).toBeTruthy();
+    expect(cols[1]?.querySelector(".wk-bar__b")).toBeNull();
+    cleanup();
+    const funnel = card({
+      kind: "funnel",
+      steps: [
+        { label: "Visitaram", value: 40 },
+        { label: "Assinaram", value: 0 },
+      ],
+    });
+    const rows = [...funnel.container.querySelectorAll(".wk-funnel li")];
+    expect(rows[1]?.querySelector(".wk-funnel__v")?.textContent).toBe("0");
+    expect(rows[1]?.querySelector(".wk-funnel__kept")).toBeNull();
+    expect((rows[1]?.querySelector(".wk-funnel__lost") as HTMLElement | null)?.style.width).toBe("100%");
+    cleanup();
+    const share = card({
+      kind: "share",
+      parts: [
+        { label: "Time", value: 3 },
+        { label: "Pessoal", value: 0 },
+        { label: "Grátis", value: 1 },
+      ],
+    });
+    const segs = [...share.container.querySelectorAll(".wk-share__seg")] as HTMLElement[];
+    expect(segs.map((x) => x.style.flexGrow)).toEqual(["3", "1"]);
+    // The legend still names every part, the empty one at 0%.
+    expect([...share.container.querySelectorAll(".wk-share__legend b")].map((b) => b.textContent)).toEqual([
+      "75%",
+      "0%",
+      "25%",
+    ]);
+  });
+
+  test("a page's line writes each point's number over it; a home card's says the last one under the line", () => {
+    const body = (values: number[], pointValues: boolean) => {
+      const spec: WidgetSpec = { kind: "line", labels: [], values };
+      const size = { w: 2, h: 2 } as const;
+      return withWidth(300, () =>
+        render(<WidgetBody spec={spec} status="ok" color="sky" size={size} locale="pt-BR" pointValues={pointValues} />),
+      );
+    };
+    const page = body([0, 3, 1200], true);
+    const marks = [...page.container.querySelectorAll(".ac-dline__mark")];
+    expect(marks.map((m) => m.textContent)).toEqual(["0", "3", "1.200"]);
+    // The first and the last keep inside the box by their side.
+    expect(marks.map((m) => m.getAttribute("data-edge"))).toEqual(["start", null, "end"]);
+    expect(page.container.querySelector(".wk-sub")).toBeNull();
+    cleanup();
+    const home = body([0, 3, 1200], false);
+    expect(home.container.querySelector(".ac-dline__mark")).toBeNull();
+    expect(home.container.querySelector(".wk-sub")?.textContent).toBe("1.200");
+    cleanup();
+    // Too many points to write every number: the highest and the last say theirs.
+    const long = body([1, 2, 9, 3, 2, 1, 2, 3, 2, 1, 2, 3, 4, 5], true);
+    expect([...long.container.querySelectorAll(".ac-dline__mark")].map((m) => m.textContent)).toEqual(["9", "5"]);
   });
 });
 

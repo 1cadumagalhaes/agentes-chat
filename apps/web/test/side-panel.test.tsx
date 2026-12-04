@@ -72,6 +72,8 @@ test("a thread floats over a scrim: everything behind it is out of reach, the to
   expect(side.classList.contains("thread-panel")).toBe(true);
   // Its scrim right before it; the members column stays under both, so nothing moves behind the scrim.
   expect(side.previousElementSibling?.classList.contains("thread-panel__scrim")).toBe(true);
+  // Where the pointer rests as the pane opens: no "Close" tip floats over the page from it.
+  expect(side.previousElementSibling?.hasAttribute("data-no-tip")).toBe(true);
   expect(members()).toBeTruthy();
   // The sidebar, the conversation and the members are inert; the toasts (a Desfazer) stay live.
   const sidebar = document.querySelector(".sidebar") as HTMLElement;

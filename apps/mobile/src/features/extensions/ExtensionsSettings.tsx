@@ -10,7 +10,7 @@ import {
 import { managesAgent } from "@agenteschat/client/lib/audience";
 import { settingsFrozen } from "@agenteschat/client/lib/deletion";
 import { errorText } from "@agenteschat/client/lib/errors";
-import { extensionsSettingsUrl, levelsOffered } from "@agenteschat/client/lib/extensions";
+import { extensionsSettingsUrl, levelsOffered, levelTextKey } from "@agenteschat/client/lib/extensions";
 import { can } from "@agenteschat/client/lib/permissions";
 import type { TFunction } from "i18next";
 import { useState } from "react";
@@ -294,11 +294,13 @@ function ExtensionAgentRow({
       setSaving(null);
     }
   };
+  // With access, what its level lets it do (deleting too where a table lets agents delete); without, its role.
+  const sub = shown === "none" ? role : t(levelTextKey(shown, ext.agentDeletes), { name: ext.name });
   return (
     <GroupedRow
       leading={<AgentFace agentId={agentId} size={36} live={false} />}
       label={name}
-      {...(role ? { sub: role } : {})}
+      {...(sub ? { sub, subLines: 0 } : {})}
       value={t(`access.level.${shown}`)}
       // The value changes in its row, through the app's picker: its mark, not a chevron to a screen.
       menu={changes}

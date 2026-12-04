@@ -43,6 +43,7 @@ const ICONS: Record<AtoIcon, IconName> = {
   bolt: "bolt",
   sparkle: "sparkle",
   info: "info",
+  help: "question",
   alert: "alert",
   money: "coin",
   wallet: "wallet",

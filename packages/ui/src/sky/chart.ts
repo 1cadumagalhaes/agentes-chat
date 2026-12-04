@@ -144,28 +144,86 @@ export function ringCells(size: number, shares: readonly number[], sweep = 1): I
   return out;
 }
 
-/** A smooth path through points (Catmull-Rom as cubic Béziers), as SVG `d` (the web's SVG and Skia read it). */
+/**
+ * Each point's slope for a monotone cubic (Steffen's, as d3's `curveMonotoneX`): between two points the curve never
+ * goes above or under them, so counts never dip under zero or peak between two months the way a free spline does.
+ */
+function monotoneSlopes(points: readonly (readonly [number, number])[]): number[] {
+  const n = points.length;
+  const secant = (i: number) => {
+    const a = points[i];
+    const b = points[i + 1];
+    if (!a || !b) return 0;
+    const h = b[0] - a[0];
+    return h ? (b[1] - a[1]) / h : 0;
+  };
+  const slopes = new Array<number>(n).fill(0);
+  for (let i = 1; i < n - 1; i++) {
+    const h0 = (points[i]?.[0] ?? 0) - (points[i - 1]?.[0] ?? 0);
+    const h1 = (points[i + 1]?.[0] ?? 0) - (points[i]?.[0] ?? 0);
+    const s0 = secant(i - 1);
+    const s1 = secant(i);
+    const p = h0 + h1 ? (s0 * h1 + s1 * h0) / (h0 + h1) : 0;
+    slopes[i] = (Math.sign(s0) + Math.sign(s1)) * Math.min(Math.abs(s0), Math.abs(s1), 0.5 * Math.abs(p)) || 0;
+  }
+  if (n === 2) {
+    slopes[0] = secant(0);
+    slopes[1] = secant(0);
+  } else if (n > 2) {
+    // The ends lean toward their neighbour's slope, never past the segment's own rise.
+    slopes[0] = (3 * secant(0) - (slopes[1] ?? 0)) / 2;
+    slopes[n - 1] = (3 * secant(n - 2) - (slopes[n - 2] ?? 0)) / 2;
+  }
+  return slopes;
+}
+
+interface CurveSegment {
+  from: readonly [number, number];
+  c1: [number, number];
+  c2: [number, number];
+  to: readonly [number, number];
+}
+
+/** The cubic Bézier segments of the curve through `points` (the monotone cubic `monotoneSlopes` gives). */
+function curveSegments(points: readonly (readonly [number, number])[]): CurveSegment[] {
+  const slopes = monotoneSlopes(points);
+  const out: CurveSegment[] = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const from = points[i];
+    const to = points[i + 1];
+    if (!from || !to) continue;
+    const dx = (to[0] - from[0]) / 3;
+    out.push({
+      from,
+      c1: [from[0] + dx, from[1] + dx * (slopes[i] ?? 0)],
+      c2: [to[0] - dx, to[1] - dx * (slopes[i + 1] ?? 0)],
+      to,
+    });
+  }
+  return out;
+}
+
+/**
+ * A smooth path through points (a monotone cubic as cubic Béziers: never above or under its points between two of
+ * them), as SVG `d` (the web's SVG and Skia read it).
+ */
 export function smoothPath(points: readonly (readonly [number, number])[]): string {
   const first = points[0];
   if (!first) return "";
   let d = `M${first[0]},${first[1]}`;
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[i - 1] ?? points[i];
-    const p1 = points[i];
-    const p2 = points[i + 1];
-    const p3 = points[i + 2] ?? p2;
-    if (!p0 || !p1 || !p2 || !p3) continue;
-    d += ` C${p1[0] + (p2[0] - p0[0]) / 6},${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6},${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]},${p2[1]}`;
-  }
+  for (const { c1, c2, to } of curveSegments(points)) d += ` C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${to[0]},${to[1]}`;
   return d;
 }
 
-/** Where each point sits in a `width` × `height` box (padding `pad`), with a little room above and below. */
+/**
+ * Where each point sits in a `width` × `height` box (padding `pad`), with a little room above and below. Values that
+ * are never negative keep zero on the bottom (a count of 0 is the floor, not a third of the way up).
+ */
 export function linePoints(values: readonly number[], width: number, height: number, pad = 8): [number, number][] {
   const lo = Math.min(...values);
   const hi = Math.max(...values);
   const span = hi - lo || Math.abs(hi) || 1;
-  const bottom = lo - span * 0.15;
+  const bottom = lo >= 0 ? Math.max(0, lo - span * 0.15) : lo - span * 0.15;
   const top = hi + span * 0.08;
   return values.map((v, i) => [
     pad + (i * (width - 2 * pad)) / Math.max(1, values.length - 1),
@@ -221,20 +279,13 @@ export function lineTops(points: readonly (readonly [number, number])[], cols: n
     const col = Math.round(x / cell);
     if (col >= 0 && col < cols && Number.isNaN(tops[col] as number)) tops[col] = y / cell;
   };
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[i - 1] ?? points[i];
-    const p1 = points[i];
-    const p2 = points[i + 1];
-    const p3 = points[i + 2] ?? p2;
-    if (!p0 || !p1 || !p2 || !p3) continue;
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+  for (const { from: p1, c1, c2, to: p2 } of curveSegments(points)) {
     const steps = Math.max(8, Math.ceil((p2[0] - p1[0]) / cell) * 3);
     for (let s = 0; s <= steps; s++) {
       const t = s / steps;
       const u = 1 - t;
-      const x = u * u * u * p1[0] + 3 * u * u * t * (c1[0] ?? 0) + 3 * u * t * t * (c2[0] ?? 0) + t * t * t * p2[0];
-      const y = u * u * u * p1[1] + 3 * u * u * t * (c1[1] ?? 0) + 3 * u * t * t * (c2[1] ?? 0) + t * t * t * p2[1];
+      const x = u * u * u * p1[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p2[0];
+      const y = u * u * u * p1[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p2[1];
       put(x, y);
     }
   }

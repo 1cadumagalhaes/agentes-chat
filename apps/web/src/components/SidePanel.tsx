@@ -62,6 +62,8 @@ export function SidePanel({
         className="thread-panel__scrim"
         tabIndex={-1}
         aria-label={t("common.close")}
+        // Where the pointer rests as a panel opens: a "Close" tip there would float over the page for nothing.
+        data-no-tip=""
         onClick={onClose}
       />
       <aside

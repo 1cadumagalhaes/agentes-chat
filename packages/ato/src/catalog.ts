@@ -47,6 +47,7 @@ export const ATO_ICONS = [
   "bolt",
   "sparkle",
   "info",
+  "help",
   "alert",
   "money",
   "wallet",
@@ -328,7 +329,10 @@ export const COMPONENTS: Readonly<Record<string, ComponentSpec>> = {
       text: { kind: "text", item: true, required: true },
       author: { kind: "value", item: true },
       authorKind: { kind: "enum", values: ["person", "agent", "contact"], formula: true, item: true },
+      /** Only the label: the face is always the author's (`author`, `authorKind`). */
       name: { kind: "text", item: true },
+      /** A word after the name, muted ("Ana Souza · Call"). */
+      tag: { kind: "text", item: true },
       time: { kind: "value", item: true },
       mine: { kind: "bool", item: true },
       empty: { kind: "node" },
@@ -389,6 +393,8 @@ export const COMPONENTS: Readonly<Record<string, ComponentSpec>> = {
       record: { kind: "value" },
       fields: { kind: "formFields", required: true },
       submit: { kind: "text" },
+      /** The submit button's tone: `danger` for a step that takes something away ("Reject"). */
+      submitTone: { kind: "enum", values: ["primary", "danger"] },
     },
     events: { submit: { roots: ["form"], required: true } },
   },

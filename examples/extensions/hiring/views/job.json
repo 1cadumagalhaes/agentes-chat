@@ -22,8 +22,29 @@
         "label": { "t": "job.addCandidate" },
         "icon": "plus",
         "variant": "primary",
-        "visible": "=data.job && data.job.status != 'closed' && count(data.candidates) > 0",
+        "visible": "=data.job && data.job.status == 'open' && count(data.candidates) > 0 && !(count(data.candidates, it.stage == 'hired') >= (data.job.openings ?? 1))",
         "on": { "press": { "open": "new-candidate", "params": { "job": "=params.id" } } }
+      },
+      {
+        "type": "Button",
+        "label": { "t": "job.close" },
+        "icon": "lock",
+        "variant": "primary",
+        "visible": "=data.job && data.job.status != 'closed' && count(data.candidates, it.stage == 'hired') >= (data.job.openings ?? 1)",
+        "on": {
+          "press": [
+            {
+              "data.update": "jobs",
+              "id": "=params.id",
+              "values": { "status": "closed" },
+              "confirm": { "t": "job.closeConfirm", "title": "=data.job.title" },
+              "confirmText": { "t": "job.closeConfirmText" },
+              "confirmLabel": { "t": "job.close" },
+              "confirmTone": "danger"
+            },
+            { "toast": { "t": "job.closed" } }
+          ]
+        }
       },
       {
         "type": "Menu",
@@ -34,6 +55,12 @@
             "label": { "t": "common.edit" },
             "icon": "edit",
             "on": { "press": { "open": "edit-job", "params": { "id": "=params.id" } } }
+          },
+          {
+            "label": { "t": "job.addCandidate" },
+            "icon": "plus",
+            "visible": "=data.job.status == 'open' && count(data.candidates) > 0 && count(data.candidates, it.stage == 'hired') >= (data.job.openings ?? 1)",
+            "on": { "press": { "open": "new-candidate", "params": { "job": "=params.id" } } }
           },
           {
             "label": { "t": "job.review" },
@@ -67,14 +94,17 @@
             "label": { "t": "job.close" },
             "icon": "lock",
             "tone": "danger",
-            "visible": "=data.job.status != 'closed'",
+            "visible": "=data.job.status != 'closed' && !(count(data.candidates, it.stage == 'hired') >= (data.job.openings ?? 1))",
             "on": {
               "press": [
                 {
                   "data.update": "jobs",
                   "id": "=params.id",
                   "values": { "status": "closed" },
-                  "confirm": { "t": "job.closeConfirm", "title": "=data.job.title" }
+                  "confirm": { "t": "job.closeConfirm", "title": "=data.job.title" },
+                  "confirmText": { "t": "job.closeConfirmText" },
+                  "confirmLabel": { "t": "job.close" },
+                  "confirmTone": "danger"
                 },
                 { "toast": { "t": "job.closed" } }
               ]
@@ -128,7 +158,7 @@
               "openings": "=data.job.openings ?? 1"
             },
             "note": "=count(data.candidates, it.stage == 'hired') >= (data.job.openings ?? 1) ? t('job.filled') : ''",
-            "tone": "success"
+            "tone": "=count(data.candidates, it.stage == 'hired') > 0 ? 'success' : 'neutral'"
           }
         ]
       },
@@ -158,10 +188,10 @@
                 "type": "Empty",
                 "icon": "person",
                 "title": { "t": "job.noCandidates" },
-                "text": { "t": "job.noCandidatesText" },
+                "text": "=data.job.status == 'open' ? t('job.noCandidatesText') : ''",
                 "action": {
                   "type": "Button",
-                  "visible": "=data.job.status != 'closed'",
+                  "visible": "=data.job.status == 'open'",
                   "label": { "t": "job.addCandidate" },
                   "icon": "plus",
                   "variant": "primary",
@@ -172,14 +202,26 @@
           ]
         },
         "side": {
-          "type": "Section",
-          "title": { "t": "common.details" },
+          "type": "Stack",
+          "gap": "large",
           "children": [
             {
-              "type": "Detail",
-              "record": "=data.job",
-              "table": "jobs",
-              "fields": ["status", "manager", "openings", "workModel", "team", "location", "description", "createdAt"]
+              "type": "Section",
+              "title": { "t": "common.details" },
+              "children": [
+                {
+                  "type": "Detail",
+                  "record": "=data.job",
+                  "table": "jobs",
+                  "fields": ["status", "manager", "openings", "createdAt"]
+                }
+              ]
+            },
+            {
+              "type": "Section",
+              "visible": "=data.job.description",
+              "title": { "t": "jobs.description" },
+              "children": [{ "type": "Text", "value": "=data.job.description" }]
             }
           ]
         }

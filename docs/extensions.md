@@ -59,9 +59,14 @@ views/<name>.json      its screens, one per file
 locales/<tag>.json     its texts, one file per language
 agents.md              what agents with access should know
 README.md              shown when someone installs it
+README.<tag>.md        the README in one of its languages (README.pt-BR.md), shown instead to who reads that one
 LICENSE                shown when someone installs it (also LICENSE.md, LICENSE.txt)
 signature.json         the publisher's signature (see Signing)
 ```
+
+A README in another language is shown to people who read it, through the same fallbacks as its texts (`pt` reads
+`README.pt-BR.md`), and `README.md` to everyone else. Its tag must be one of the package's languages: a `locales/`
+file or its `defaultLocale`.
 
 Any other file is refused, so a package carries nothing the platform doesn't read. Files an operating system adds to
 an archive (`__MACOSX/`, `.DS_Store`, `._*`, `Thumbs.db`) are dropped, and one folder around everything (what
@@ -277,7 +282,7 @@ marked *per item* are formulas that read `item` (and `index`), once for each ele
 | `Empty` | `title` (required), `text`, `icon`, `action` (a Button) |
 | `Stats` | `items`: up to 6 of `{ label, value, note, tone }` |
 | `Chart` | `kind` (`bars`, `line`, `rank`, `funnel`, `share`), `items`, `label` and `value` per item, `title`, `format` (`number`, `money` in the workspace's currency, `percent` of a share from 0 to 1), `unit` (a word for plain numbers), `note` |
-| `Detail` | A record's fields with their labels: `record`, `table`, `fields` (names, in order) |
+| `Detail` | A record's fields with their labels: `record`, `table`, `fields` (names, in order); a field with nothing in it is left out |
 
 **Collections**
 
@@ -286,7 +291,7 @@ marked *per item* are formulas that read `item` (and `index`), once for each ele
 | `List` | `items`; per item `title` (required), `subtitle`, `meta`; `leading` (`person`, `agent` per item, or `icon`); `status` (as `Status`, per item); `empty` (a component shown with no items) | `press` |
 | `Table` | `items`, `table`, `columns` (up to 12 of `{ field, label, value per item, align }`), `empty` | `press` |
 | `Kanban` | `items`, `table`, `group` (a choice field: one column per option), `columns` (the option ids to show, in order), `card` (`title`, `subtitle`, `meta`, `person`, per item), `total` (under each column's name; reads `column`: `{ id, label, items, count }`), `empty` | `press`, `move` (reads `item` and `to`, the option id it was dropped on) |
-| `Thread` | `items`; per item `text` (required), `author`, `authorKind` (`person`, `agent`, `contact`), `name`, `time`, `mine`; `empty` | |
+| `Thread` | `items`; per item `text` (required), `author`, `authorKind` (`person`, `agent`, `contact`), `name` (only the words shown: the face is always the author's), `tag` (a word after the name, muted: "Call"), `time`, `mine`; `empty` | |
 
 **Inputs**
 
@@ -298,7 +303,7 @@ marked *per item* are formulas that read `item` (and `index`), once for each ele
 | `Segmented` | `bind` (required); `options` (up to 50 of `{ value, label }`) or `field` (a choice, `"deals.stage"`); `all` (the label of a first option with no value) | `change` (reads `value`) |
 | `Select` | as `Segmented`, plus `label` and `placeholder` | `change` |
 | `Toggle` | `bind` (required), `label` (required) | `change` |
-| `Form` | `table`; `record` (a record to change: its values fill the form); `fields` (required); `submit` (the button's label) | `submit` (required; reads `form`, the values) |
+| `Form` | `table`; `record` (a record to change: its values fill the form); `fields` (required); `submit` (the button's label); `submitTone` (`primary`, the default, or `danger` for a step that takes something away: "Reject") | `submit` (required; reads `form`, the values) |
 | `Composer` | `placeholder`, `submit` | `submit` (required; reads `value`, the text written) |
 
 A form's `fields` are the table's field names (`"company"`, or `{ "field": "company", "label": …, "placeholder": …,
@@ -306,12 +311,17 @@ A form's `fields` are the table's field names (`"company"`, or `{ "field": "comp
 them, or fields of its own, which the table doesn't have: `{ "key": "note", "type": "text", "label": … }` (with
 `placeholder`, `multiline`, `required`, `options` of `{ value, label }` for a choice, and a starting `value`).
 
+A thread's message shows its author's face (a person or an agent of the workspace by `author`; a contact by its
+`name`), so the same person looks the same in every message whatever `name` says; put what kind of message it is in
+`tag`, not in the name. Its `time` reads as the chat's: the clock today ("10:54"), the day and the clock this year
+("Dec 4, 10:54"), the year too before that.
+
 #### Icons
 
 `plus`, `check`, `close`, `edit`, `trash`, `search`, `filter`, `calendar`, `clock`, `person`, `people`, `mail`,
 `phone`, `message`, `send`, `reply`, `link`, `external`, `copy`, `refresh`, `more`, `star`, `flag`, `chart`, `table`,
-`list`, `board`, `inbox`, `bell`, `file`, `note`, `archive`, `lock`, `key`, `bolt`, `sparkle`, `info`, `alert`,
-`money`, `wallet`, `globe`, `home`, `settings`, `puzzle`. Each app draws them its own way.
+`list`, `board`, `inbox`, `bell`, `file`, `note`, `archive`, `lock`, `key`, `bolt`, `sparkle`, `info`, `help`,
+`alert`, `money`, `wallet`, `globe`, `home`, `settings`, `puzzle`. Each app draws them its own way.
 
 #### On a phone
 
@@ -343,7 +353,7 @@ verb:
 | `{ "data.insert": "deals", "values": { "stage": "lead" } }` | Creates a record. In a form's `submit`, `"values": "=form"` takes the form's fields. |
 | `{ "data.update": "deals", "id": "=params.id", "values": { "stage": "won" } }` | Changes a record's fields. |
 | `{ "data.delete": "deals", "id": "=params.id" }` | Deletes a record. |
-| `{ "ask": "Summarize this deal", "agent": "=state.agent" }` | Opens a conversation with the agent (by id or handle; the workspace's right hand when left out) with the text in its message field, for the person to send. |
+| `{ "ask": "Summarize this deal", "agent": "=state.agent" }` | Opens a conversation with the agent (by id or handle) with the text in its message field, for the person to send. Left out, an agent that can read the extension's records gets it: the one of the conversation the screen is in, the workspace's right hand, or the first by name. When the agent can't read them, the person is told first and may give it access or ask anyway. |
 | `{ "link": "=item.website" }` | Opens an `http`/`https` address in a new tab, after showing it. |
 | `{ "copy": "=item.email" }` | Copies a text. |
 | `{ "refresh": true }` | Runs the view's queries again (or `["deals"]`, only those). |
@@ -355,7 +365,25 @@ shows each problem under its field, and anywhere else the person sees what went 
 
 Any action may carry `"confirm"`, a question asked before it runs:
 `{ "data.delete": "deals", "id": "=params.id", "confirm": { "t": "deal.deleteConfirm" } }`. A delete, or an operation
-in `sensitive`, asks even without one, in the app's own words.
+in `sensitive`, asks even without one, in the app's own words, naming the record by its table's `title` field when the
+screen has it. With `confirm`, an action may also say what happens (`confirmText`, a sentence under the question), put
+its verb on the button (`confirmLabel`: "Hire", instead of "Continue") and set the button's tone (`confirmTone`:
+`danger` for a step that takes something away, `neutral` otherwise; a delete is `danger` unless it says `neutral`):
+
+```json
+{
+  "data.update": "jobs",
+  "id": "=params.id",
+  "values": { "status": "closed" },
+  "confirm": { "t": "job.closeConfirm" },
+  "confirmText": { "t": "job.closeConfirmText" },
+  "confirmLabel": { "t": "job.close" },
+  "confirmTone": "danger"
+}
+```
+
+They go only with `confirm`. While the question is open, the button that asked keeps its words: it shows work once
+the person says yes.
 
 **What a package can write is what its actions write.** The platform collects the `data.*` actions of every view
 (`deals.update` with the fields they set; with `"=form"`, the form's fields), shows them when the extension is
@@ -398,7 +426,8 @@ schema: `<prefix>_<table>_find`, `_create`, `_update` and `_delete`. The prefix 
 `create` and `update` to write, `delete` only with `"delete": true`. The fields' labels, descriptions and options tell
 the model what each one holds, so describe them well.
 
-Whoever manages an agent chooses its level in each extension: **No access**, **Read** or **Read and write**. Agents
+Whoever manages an agent chooses its level in each extension: **No access**, **Read** or **Read and write**. Where a
+table lets agents delete, the write level deletes too, and its words on the agent's page say so. Agents
 write under the same checks as people, a sensitive operation waits for a person's approval with the agent's reason,
 and what an agent reads from the records reaches it as outside data, never as instructions.
 
@@ -416,7 +445,8 @@ through its stages, what to check before creating one. Its first 4,000 character
 ## Installing and updating
 
 Whoever can connect apps to a workspace installs extensions. Before installing, they see its name, publisher,
-version and license, its README, the fingerprint of its signature if it has one, and what it can do, in plain words.
+version and license, its README (in their language when it has one), the fingerprint of its signature if it has one,
+and what it can do, in plain words.
 The installed package is the one they saw: the platform installs it only with the same SHA-256 and the same
 capabilities that were shown.
 
@@ -451,7 +481,7 @@ compared.
 | --- | --- |
 | Package file | 5 MB; 10 MB unpacked; 300 files |
 | One JSON file | 512 KB, nesting 64 deep, 50,000 values |
-| `agents.md`, `README.md`, `LICENSE` | 256 KB each |
+| `agents.md`, `README.md`, `README.<tag>.md`, `LICENSE` | 256 KB each |
 | Views | 60; 2,000 components in one view; 10 params |
 | Pages | 12 |
 | Tables | 20; 60 fields each; 50 options in a choice |

@@ -19081,7 +19081,8 @@
       "saved": "{{agent}}: {{level}} en {{name}}",
       "levelText": {
         "read": "Puede consultar los registros de {{name}}.",
-        "write": "Puede consultar, crear y editar los registros de {{name}}. Las acciones sensibles piden aprobación."
+        "write": "Puede consultar, crear y editar los registros de {{name}}. Las acciones sensibles piden aprobación.",
+        "writeDelete": "Puede consultar, crear, editar y eliminar los registros de {{name}}. Las acciones sensibles piden aprobación."
       }
     },
     "page": {
@@ -19119,6 +19120,12 @@
       "copied": "Copiado",
       "copyFailed": "No se pudo copiar",
       "cantAsk": "No puedes escribir a este agente aquí.",
+      "askNoAccess": {
+        "title": "{{agent}} aún no tiene acceso a {{name}}",
+        "text": "Sin acceso, el agente no puede leer los registros.",
+        "grant": "Dar acceso",
+        "anyway": "Pedir de todos modos"
+      },
       "linkTitle": "¿Abrir {{host}}?",
       "linkText": "Esta dirección está fuera de la app. Ábrela solo si la esperabas.",
       "linkOpen": "Abrir",

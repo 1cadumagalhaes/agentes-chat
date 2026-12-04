@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { type Bundle, readPackage } from "../src/bundle";
-import type { RChart, RFrame, RKanban, RNode, RPage } from "../src/nodes";
+import type { RButton, RChart, RFrame, RKanban, RNode, RPage } from "../src/nodes";
 import { AtoController, type AtoHost, type ConfirmRequest, type QueryInput, type WriteInput } from "../src/runtime";
 import type { AtoRecord } from "../src/schema";
 import { EXAMPLES, files, MANIFEST, readFolder, SCHEMA, view } from "./helpers";
@@ -38,13 +38,18 @@ function fakeHost(rows: AtoRecord[]) {
     async query(input) {
       queries.push(input);
       if (input.id) return { record: rows.find((r) => r.id === input.id) ?? null };
-      let out = rows.filter((r) => input.where.every((w) => (w.op === "eq" ? r[w.field] === w.value : true)));
+      const holds = (r: AtoRecord, w: QueryInput["where"][number]) =>
+        w.op === "eq" ? r[w.field] === w.value : w.op === "in" ? [w.value].flat().includes(r[w.field]) : true;
+      let out = rows.filter((r) => input.where.every((w) => holds(r, w)));
       if (input.search)
         out = out.filter((r) =>
           String(r.company ?? "")
             .toLowerCase()
             .includes(input.search ?? ""),
         );
+      // A count or a sum answers with the number, as the server does.
+      if (input.count) return { value: out.length };
+      if (input.sum) return { value: out.reduce((n, r) => n + (Number(r[input.sum ?? ""]) || 0), 0) };
       return { rows: out };
     },
     async write(input) {
@@ -219,8 +224,278 @@ describe("runtime", () => {
     f.deny();
     del?.press();
     await settle();
-    expect(f.confirms).toEqual([{ text: null, op: { verb: "delete", item: "Deal" }, danger: true }]);
+    // The host's own question names what goes: the item for its sentence, the record's title (`company`) under it.
+    expect(f.confirms).toEqual([
+      { text: null, body: null, action: null, op: { verb: "delete", item: "Deal", title: "Acme" }, danger: true },
+    ]);
     expect(f.writes).toEqual([]);
+    c.dispose();
+  });
+
+  test("a package's question carries its sentence, its button's words and its tone", async () => {
+    const read = readPackage(
+      files({
+        "extension.json": MANIFEST,
+        "data/schema.json": SCHEMA,
+        "views/home.json": view(
+          {
+            type: "Page",
+            title: "x",
+            actions: [
+              {
+                type: "Button",
+                label: "Finish",
+                on: {
+                  press: {
+                    toast: "Finished",
+                    confirm: "Finish the list?",
+                    confirmText: "=state.left + ' notes stay open.'",
+                    confirmLabel: "Finish",
+                    confirmTone: "danger",
+                  },
+                },
+              },
+              {
+                type: "Button",
+                label: "Clear",
+                on: { press: { "data.delete": "notes", id: "n1", confirm: "Clear it?" } },
+              },
+              {
+                type: "Button",
+                label: "Drop",
+                on: { press: { "data.delete": "notes", id: "n1", confirm: "Drop it?", confirmTone: "neutral" } },
+              },
+            ],
+          },
+          { state: { left: 2 } },
+        ),
+      }),
+    );
+    if (!read.ok) throw new Error(`the package should read: ${JSON.stringify(read.issues)}`);
+    const f = fakeHost([record("n1", { title: "Groceries" })]);
+    f.deny();
+    const c = new AtoController(read.bundle, f.host, { view: "home" });
+    await settle();
+    for (const b of (top(c).root as RPage).actions) if (b.type === "Button") b.press();
+    await settle();
+    expect(f.confirms).toEqual([
+      { text: "Finish the list?", body: "2 notes stay open.", action: "Finish", op: null, danger: true },
+      // A delete is red unless its tone says otherwise.
+      { text: "Clear it?", body: null, action: null, op: null, danger: true },
+      { text: "Drop it?", body: null, action: null, op: null, danger: false },
+    ]);
+    expect(f.toasts).toEqual([]);
+    expect(f.writes).toEqual([]);
+    c.dispose();
+  });
+
+  test("a button waiting on the person's yes keeps its words: it shows work only once they say yes", async () => {
+    const read = readPackage(
+      files({
+        "extension.json": MANIFEST,
+        "data/schema.json": SCHEMA,
+        "views/home.json": view({
+          type: "Page",
+          title: "x",
+          actions: [
+            {
+              type: "Button",
+              label: "Done",
+              on: { press: { "data.update": "notes", id: "n1", values: { done: true }, confirm: "Mark it done?" } },
+            },
+          ],
+        }),
+      }),
+    );
+    if (!read.ok) throw new Error(`the package should read: ${JSON.stringify(read.issues)}`);
+    const f = fakeHost([record("n1", { title: "Groceries", done: false })]);
+    const answers: ((yes: boolean) => void)[] = [];
+    const host: AtoHost = {
+      ...f.host,
+      confirm: () => new Promise<boolean>((resolve) => answers.push(resolve)),
+    };
+    f.holdUpdates();
+    const c = new AtoController(read.bundle, host, { view: "home" });
+    await settle();
+    const button = () => (top(c).root as RPage).actions.find((a) => a.type === "Button") as RButton | undefined;
+    button()?.press();
+    await settle();
+    expect(answers).toHaveLength(1);
+    expect(button()?.busy).toBe(false);
+    // A second press while the question is open asks nothing and starts nothing.
+    button()?.press();
+    await settle();
+    expect(answers).toHaveLength(1);
+    answers[0]?.(true);
+    await settle();
+    expect(f.writes).toHaveLength(1);
+    expect(button()?.busy).toBe(true);
+    f.release();
+    await settle();
+    expect(button()?.busy).toBe(false);
+    c.dispose();
+  });
+
+  test("a form waiting on the person's yes shows no work either: only once they say yes", async () => {
+    const read = readPackage(
+      files({
+        "extension.json": MANIFEST,
+        "data/schema.json": SCHEMA,
+        "views/home.json": view({
+          type: "Page",
+          title: "x",
+          children: [
+            {
+              type: "Form",
+              table: "notes",
+              fields: ["title"],
+              on: { submit: { "data.update": "notes", id: "n1", values: "=form", confirm: "Rename it?" } },
+            },
+          ],
+        }),
+      }),
+    );
+    if (!read.ok) throw new Error(`the package should read: ${JSON.stringify(read.issues)}`);
+    const f = fakeHost([record("n1", { title: "Groceries" })]);
+    const answers: ((yes: boolean) => void)[] = [];
+    const host: AtoHost = { ...f.host, confirm: () => new Promise<boolean>((resolve) => answers.push(resolve)) };
+    f.holdUpdates();
+    const c = new AtoController(read.bundle, host, { view: "home" });
+    await settle();
+    const form = () => find(top(c).root, "Form");
+    form()?.set("title", "Errands");
+    form()?.submit();
+    await settle();
+    expect(answers).toHaveLength(1);
+    expect(form()?.busy).toBe(false);
+    // A second submit while the question is open asks nothing and starts nothing.
+    form()?.submit();
+    await settle();
+    expect(answers).toHaveLength(1);
+    answers[0]?.(true);
+    await settle();
+    expect(f.writes).toHaveLength(1);
+    expect(form()?.busy).toBe(true);
+    f.release();
+    await settle();
+    expect(form()?.busy).toBe(false);
+    c.dispose();
+  });
+
+  test("the platform's question names the record only when a query of the screen has it", async () => {
+    const read = readPackage(
+      files({
+        "extension.json": MANIFEST,
+        "data/schema.json": SCHEMA,
+        "views/home.json": view({
+          type: "Page",
+          title: "x",
+          actions: [{ type: "Button", label: "Drop", on: { press: { "data.delete": "notes", id: "n9" } } }],
+        }),
+      }),
+    );
+    if (!read.ok) throw new Error(`the package should read: ${JSON.stringify(read.issues)}`);
+    const f = fakeHost([record("n9", { title: "Groceries" })]);
+    f.deny();
+    const c = new AtoController(read.bundle, f.host, { view: "home" });
+    await settle();
+    for (const b of (top(c).root as RPage).actions) if (b.type === "Button") b.press();
+    await settle();
+    // Nothing on the screen read it: the dialog says what kind of record goes, not which one.
+    expect(f.confirms).toEqual([
+      { text: null, body: null, action: null, op: { verb: "delete", item: "Note", title: null }, danger: true },
+    ]);
+    expect(f.writes).toEqual([]);
+    c.dispose();
+  });
+
+  test("a message's face is its author's own, whatever name the view shows; its tag goes after the name", async () => {
+    const read = readPackage(
+      files({
+        "extension.json": MANIFEST,
+        "data/schema.json": SCHEMA,
+        "views/home.json": view(
+          {
+            type: "Page",
+            title: "x",
+            children: [
+              {
+                type: "Thread",
+                items: "=data.notes",
+                text: "=item.title",
+                author: "=item.createdBy",
+                name: "Front desk",
+                tag: "Call",
+              },
+              {
+                type: "Thread",
+                items: "=data.notes",
+                text: "=item.title",
+                author: "=item.id",
+                authorKind: "contact",
+                name: "=item.title",
+                time: "=item.createdAt",
+              },
+            ],
+          },
+          { data: { notes: { from: "notes" } } },
+        ),
+      }),
+    );
+    if (!read.ok) throw new Error(`the package should read: ${JSON.stringify(read.issues)}`);
+    const f = fakeHost([record("n1", { title: "Groceries" })]);
+    const c = new AtoController(read.bundle, f.host, { view: "home" });
+    await settle();
+    const [person, contact] = (top(c).root as RPage).children.flatMap((n) => (n.type === "Thread" ? [n] : []));
+    // The label is the view's; the face is drawn from the person the directory knows.
+    expect(person?.messages).toMatchObject([
+      {
+        text: "Groceries",
+        author: { id: "u1", kind: "person", name: "Ana Souza" },
+        label: "Front desk",
+        tag: "Call",
+        at: null,
+      },
+    ]);
+    // A contact is no one in the directory: the view's name is all there is of them.
+    expect(contact?.messages).toMatchObject([
+      {
+        author: { id: "n1", kind: "contact", name: "Groceries" },
+        label: "Groceries",
+        tag: null,
+        at: "2026-12-01T10:00:00.000Z",
+      },
+    ]);
+    c.dispose();
+  });
+
+  test("a form's submit is primary unless the view marks it danger", async () => {
+    const form = (extra: Record<string, unknown>) => ({
+      type: "Form",
+      table: "notes",
+      fields: ["title"],
+      on: { submit: { "data.insert": "notes", values: "=form" } },
+      ...extra,
+    });
+    const read = readPackage(
+      files({
+        "extension.json": MANIFEST,
+        "data/schema.json": SCHEMA,
+        "views/home.json": view({
+          type: "Page",
+          title: "x",
+          children: [form({}), form({ submit: "Reject", submitTone: "danger" })],
+        }),
+      }),
+    );
+    if (!read.ok) throw new Error(`the package should read: ${JSON.stringify(read.issues)}`);
+    const c = new AtoController(read.bundle, fakeHost([]).host, { view: "home" });
+    await settle();
+    const forms = (top(c).root as RPage).children.flatMap((n) => (n.type === "Form" ? [n] : []));
+    expect(forms.map((n) => [n.submitLabel, n.submitTone])).toEqual([
+      [null, "primary"],
+      ["Reject", "danger"],
+    ]);
     c.dispose();
   });
 
@@ -233,7 +508,8 @@ describe("runtime", () => {
     expect(byKey.stage).toEqual({ kind: "status", text: "Lead", tone: "neutral" });
     expect(byKey.value).toEqual({ kind: "text", text: "$48,000" });
     expect(byKey.owner).toEqual({ kind: "person", id: "u1", agent: false, name: "Ana Souza" });
-    expect(byKey.email).toEqual({ kind: "empty" });
+    // A field with nothing in it is no row: a column of dashes says nothing (ADR 0275 §4).
+    expect(detail?.rows.some((r) => r.key === "email")).toBe(false);
     // The platform's own fields are named by the host, in the person's language: a package has no label for them.
     expect(detail?.rows.find((r) => r.key === "updatedAt")?.label).toBe("Updated");
     c.dispose();

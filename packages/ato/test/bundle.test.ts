@@ -5,6 +5,7 @@ import {
   capabilitiesOf,
   capabilityChanges,
   type PackageRead,
+  readmeFor,
   readPackage,
   signingPayload,
   staticText,
@@ -34,6 +35,20 @@ const EXAMPLE_NAMES = readdirSync(EXAMPLES)
 const textKeys = (messages: Readonly<Record<string, string>>) =>
   [...new Set(Object.keys(messages).map((k) => k.replace(/_(zero|one|two|few|many|other)$/, "")))].sort();
 
+/** Every object in a view tree: its components, their actions and the actions' branches. */
+const objectsIn = (value: unknown, out: Record<string, unknown>[] = []): Record<string, unknown>[] => {
+  if (Array.isArray(value)) {
+    for (const v of value) objectsIn(v, out);
+  } else if (value && typeof value === "object") {
+    out.push(value as Record<string, unknown>);
+    for (const v of Object.values(value)) objectsIn(v, out);
+  }
+  return out;
+};
+
+/** The key of a `{ "t": key }` text. */
+const keyOf = (text: unknown) => (text && typeof text === "object" ? (text as { t?: unknown }).t : undefined);
+
 describe("example packages", () => {
   test("every folder of examples/extensions is checked, the three examples among them", () => {
     expect(EXAMPLE_NAMES).toEqual(expect.arrayContaining(["crm", "hiring", "support"]));
@@ -47,6 +62,13 @@ describe("example packages", () => {
       expect(signature).toBeNull();
       expect(bundle.guide?.trim()).toBeTruthy();
       expect(bundle.readme?.trim()).toBeTruthy();
+      // A README in Portuguese next to the English one: a person reading in Portuguese gets it, anyone else the
+      // English one (ADR 0275).
+      expect(Object.keys(bundle.readmes)).toEqual(["pt-BR"]);
+      expect(bundle.readmes["pt-BR"]?.trim()).toBeTruthy();
+      expect(readmeFor(bundle, ["pt-BR", "en"])).toBe(bundle.readmes["pt-BR"] ?? null);
+      expect(readmeFor(bundle, ["pt-BR", "en"])).not.toBe(bundle.readme);
+      expect(readmeFor(bundle, ["fr", "en"])).toBe(bundle.readme);
       expect(Object.keys(bundle.locales).sort()).toEqual(["en", "pt-BR"]);
       expect(textKeys(bundle.locales["pt-BR"] ?? {})).toEqual(textKeys(bundle.locales.en ?? {}));
     },
@@ -96,6 +118,9 @@ describe("example packages", () => {
     const { bundle } = ok(readPackage(readFolder(join(EXAMPLES, "support"))));
     expect(bundle.ops["messages.insert"]).toEqual(["body", "direction", "ticket"]);
     expect(bundle.ops["tickets.insert"]).toEqual(["channel", "customer", "email", "priority", "subject"]);
+    // An internal note is marked as one in the conversation, next to who wrote it (ADR 0275).
+    const [thread] = objectsIn(bundle.views.ticket?.root).filter((o) => o.type === "Thread");
+    expect(thread?.tag).toBe("=item.direction == 'note' ? label('messages', 'direction', 'note') : ''");
     const tr = translationsOf(bundle);
     expect(staticText(bundle.manifest.name, tr, ["pt-BR", "en"])).toBe("Suporte");
     expect(staticText(bundle.manifest.name, tr, ["fr", "en"])).toBe("Support");
@@ -134,6 +159,39 @@ describe("example packages", () => {
     // An interview keeps its candidate; what changes is when, who, how it went.
     expect(bundle.ops["interviews.update"]).toEqual(["feedback", "interviewer", "kind", "result", "when"]);
     expect(bundle.ops["candidates.update"]).not.toContain("job");
+    // Hiring, taking someone out of Hired, bringing someone back, closing a job and deleting an interview ask first:
+    // each says what happens and puts the verb on its button. What loses something is red: a delete is by default,
+    // the rest say so (ADR 0275).
+    const confirms = objectsIn(Object.values(bundle.views).map((v) => v.root)).filter((o) => o.confirm !== undefined);
+    expect(confirms.map((o) => keyOf(o.confirm)).sort()).toEqual([
+      "candidate.bringBackConfirm",
+      "candidate.hireConfirm",
+      "candidate.hireConfirm",
+      "candidate.hireConfirm",
+      "candidate.unhireConfirm",
+      "candidate.unhireConfirm",
+      "interview.deleteConfirm",
+      "job.closeConfirm",
+      "job.closeConfirm",
+    ]);
+    for (const o of confirms) {
+      expect(keyOf(o.confirmText)).toBe(`${keyOf(o.confirm)}Text`);
+      expect(keyOf(o.confirmLabel)).toBeTruthy();
+    }
+    const red = confirms.filter((o) => o.confirmTone === "danger").map((o) => keyOf(o.confirm));
+    expect(red.sort()).toEqual([
+      "candidate.unhireConfirm",
+      "candidate.unhireConfirm",
+      "job.closeConfirm",
+      "job.closeConfirm",
+    ]);
+    expect(confirms.find((o) => keyOf(o.confirm) === "interview.deleteConfirm")?.confirmTone).toBeUndefined();
+    // Rejecting someone is the red button of its form.
+    expect(objectsIn(bundle.views.reject?.root).find((o) => o.type === "Form")?.submitTone).toBe("danger");
+    // A note's kind and who edited it go in the tag next to the author, never in place of their name.
+    const [noteThread] = objectsIn(bundle.views.candidate?.root).filter((o) => o.type === "Thread");
+    expect(noteThread?.tag).toBeTruthy();
+    expect(noteThread?.name).toBeUndefined();
     const tr = translationsOf(bundle);
     expect(staticText(bundle.manifest.name, tr, ["pt-BR", "en"])).toBe("Recrutamento");
     expect(staticText(bundle.manifest.name, tr, ["fr", "en"])).toBe("Hiring");
@@ -259,6 +317,94 @@ describe("refusing", () => {
     expect(c).toContain("views/detail.json data.n.limit ato.bad_query");
     expect(c).toContain("extension.json pages[0].view ato.bad_page");
     expect(c).toContain("extension.json sensitive[0] ato.bad_value");
+  });
+
+  test("a confirmation's sentence, button and tone go only with its question, the tone danger or neutral", () => {
+    const button = (press: Record<string, unknown>) => ({ type: "Button", label: "x", on: { press } });
+    const read = readPackage(
+      notes({
+        type: "Page",
+        title: "x",
+        children: [
+          button({ toast: "x", confirmText: "It goes.", confirmLabel: "Go" }),
+          button({ toast: "x", confirm: "Go?", confirmTone: "loud" }),
+          button({ toast: "x", confirm: "Go?", confirmText: "It goes.", confirmLabel: "Go", confirmTone: "danger" }),
+          {
+            type: "Form",
+            table: "notes",
+            fields: ["title"],
+            submitTone: "loud",
+            on: { submit: { "data.insert": "notes", values: "=form" } },
+          },
+        ],
+      }),
+    );
+    expect(codes(read).sort()).toEqual([
+      "views/home.json root.children[0].on.press.confirmLabel ato.bad_action",
+      "views/home.json root.children[0].on.press.confirmText ato.bad_action",
+      "views/home.json root.children[1].on.press.confirmTone ato.bad_value",
+      "views/home.json root.children[3].submitTone ato.bad_value",
+    ]);
+    const fine = readPackage(
+      notes({
+        type: "Page",
+        title: "x",
+        children: [
+          button({ toast: "x", confirm: "Go?", confirmText: "It goes.", confirmLabel: "Go", confirmTone: "neutral" }),
+          {
+            type: "Form",
+            table: "notes",
+            fields: ["title"],
+            submit: "Reject",
+            submitTone: "danger",
+            on: { submit: { "data.insert": "notes", values: "=form" } },
+          },
+        ],
+      }),
+    );
+    expect(codes(fine)).toEqual([]);
+  });
+
+  test("a README per language the package has, read in the person's language, else README.md", () => {
+    const readmes = (extra: Record<string, unknown>) =>
+      readPackage([
+        ...notes({ type: "Page", title: "x" }),
+        ...files({ "README.md": "# Notes", "locales/en.json": {}, "locales/pt-BR.json": {}, ...extra }),
+      ]);
+    const { bundle } = ok(readmes({ "README.pt-BR.md": "# Notas" }));
+    expect(bundle.readme).toBe("# Notes");
+    expect(bundle.readmes).toEqual({ "pt-BR": "# Notas" });
+    expect(readmeFor(bundle, ["pt-BR"])).toBe("# Notas");
+    expect(readmeFor(bundle, ["pt"])).toBe("# Notas");
+    expect(readmeFor(bundle, ["fr"])).toBe("# Notes");
+    expect(readmeFor(bundle, [])).toBe("# Notes");
+    // A package stored before READMEs came per language has none of them.
+    const stored = { manifest: bundle.manifest, readme: "# Notes" } as unknown as Parameters<typeof readmeFor>[0];
+    expect(readmeFor(stored, ["pt-BR"])).toBe("# Notes");
+    // Only in a language it has, under a tag that is one.
+    expect(codes(readmes({ "README.fr.md": "# Notes" }))).toEqual(["README.fr.md ato.unknown_locale"]);
+    expect(codes(readmes({ "README.12.md": "# Notes" }))).toEqual(["README.12.md ato.bad_locale"]);
+    expect(codes(readmes({ "README.p_t.md": "# Notas" }))).toEqual(["README.p_t.md ato.unknown_file"]);
+  });
+
+  test("a README in a language the person doesn't read is never theirs: README.md is", () => {
+    const { bundle } = ok(
+      readPackage(
+        files({
+          "extension.json": { ...MANIFEST, defaultLocale: "pt-BR" },
+          "data/schema.json": SCHEMA,
+          "views/home.json": view({ type: "Page", title: "x" }),
+          "locales/en.json": {},
+          "locales/pt-BR.json": {},
+          "README.md": "# Notas",
+          "README.en.md": "# Notes",
+        }),
+      ),
+    );
+    // Neither the package's default language nor English stands in for a French reader's.
+    expect(readmeFor(bundle, ["fr"])).toBe("# Notas");
+    expect(readmeFor(bundle, ["en-US"])).toBe("# Notes");
+    expect(readmeFor(bundle, ["fr", "en"])).toBe("# Notes");
   });
 });
 

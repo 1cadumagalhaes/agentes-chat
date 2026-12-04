@@ -5,7 +5,7 @@
   "name": { "t": "extension.name" },
   "description": { "t": "extension.description" },
   "publisher": { "name": "Acme", "url": "https://acme.example" },
-  "icon": "inbox",
+  "icon": "help",
   "defaultLocale": "en",
   "pages": [{ "view": "inbox", "label": { "t": "nav.inbox" }, "icon": "inbox" }],
   "sensitive": ["tickets.delete"],

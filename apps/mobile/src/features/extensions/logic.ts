@@ -1,5 +1,7 @@
 import type { AtoIcon, Tone, ViewParams } from "@agenteschat/ato";
 import type { RButton, RFrame, RMenu, RNode, ROption, RStack, RTable, RValue } from "@agenteschat/ato/runtime";
+import type { ExtensionLevel } from "@agenteschat/client";
+import type { AskCandidate } from "@agenteschat/client/lib/extensions";
 import type { IconName } from "@/ui/icons.data";
 
 /**
@@ -67,6 +69,7 @@ const ATO_ICONS: Record<AtoIcon, IconName> = {
   bolt: "bolt",
   sparkle: "sparkle",
   info: "info",
+  help: "help",
   alert: "alert",
   money: "wallet",
   wallet: "wallet",
@@ -274,6 +277,23 @@ export const menuItems = (menu: RMenu): BarItem[] =>
     disabled: false,
     press: i.press,
   }));
+
+// ── Asking an agent ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * The agents a screen's words may go to, each at its level in the extension, for `askTarget` to pick from: only those
+ * the person may write to, by the names the app shows.
+ */
+export function askCandidates<A extends { id: string; name: string }>(
+  granted: readonly { agentId: string; level: ExtensionLevel }[],
+  agentById: ReadonlyMap<string, A>,
+  writes: (agent: A) => boolean,
+): AskCandidate[] {
+  return granted.flatMap((g) => {
+    const agent = agentById.get(g.agentId);
+    return agent && writes(agent) ? [{ agentId: agent.id, level: g.level, name: agent.name }] : [];
+  });
+}
 
 // ── Frames over the page ────────────────────────────────────────────────────────────────────────────────────────────
 

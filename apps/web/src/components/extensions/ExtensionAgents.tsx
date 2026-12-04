@@ -5,6 +5,7 @@ import {
   useSetAgentExtension,
 } from "@agenteschat/client";
 import { managesAgent } from "@agenteschat/client/lib/audience";
+import { levelTextKey } from "@agenteschat/client/lib/extensions";
 import { can } from "@agenteschat/client/lib/permissions";
 import {
   AccessDialog,
@@ -29,15 +30,31 @@ type Granted = Exclude<ExtensionLevel, "none">;
 /**
  * Which agents use an extension's tools, and at which level: the agents the person manages (the server checks each
  * one again). Changes are kept until Save, then sent one agent at a time; what failed says so and stays on the list.
+ * `suggest` comes on the list already, at the level that reads (giving an agent access a screen asked for);
+ * `onSaved` takes over from closing once everything saved, with each agent's level.
  */
-export function ExtensionAgentsDialog({ ext, onClose }: { ext: ExtensionSummary; onClose: () => void }) {
+export function ExtensionAgentsDialog({
+  ext,
+  suggest,
+  onClose,
+  onSaved,
+}: {
+  ext: ExtensionSummary;
+  suggest?: string;
+  onClose: () => void;
+  onSaved?: (levelOf: (agentId: string) => ExtensionLevel) => void;
+}) {
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const dir = useDirectory(org.id);
   const toast = useToast();
   const saved = useExtensionAgents(org.id, ext.id);
   const set = useSetAgentExtension(org.id);
-  const [draft, setDraft] = useState<ReadonlyMap<string, ExtensionLevel>>(new Map());
+  const [draft, setDraft] = useState<ReadonlyMap<string, ExtensionLevel>>(() => {
+    const reads = ext.agentLevels.includes("read") ? "read" : ext.agentLevels[0];
+    const mine = can(org, "manage_agents") && managesAgent(dir.agentById.get(suggest ?? ""));
+    return suggest && reads && mine ? new Map([[suggest, reads]]) : new Map();
+  });
   const [saving, setSaving] = useState(false);
   const was = (agentId: string): ExtensionLevel => saved.data?.find((a) => a.agentId === agentId)?.level ?? "none";
   const now = (agentId: string) => draft.get(agentId) ?? was(agentId);
@@ -47,12 +64,16 @@ export function ExtensionAgentsDialog({ ext, onClose }: { ext: ExtensionSummary;
     label: t(`access.level.${value}`),
   }));
   const mayGrant = can(org, "manage_agents");
-  const subjects: AccessSubject[] = dir.agents.map((a) => ({
-    id: a.id,
-    name: a.name,
-    detail: a.role || undefined,
-    lead: <AgentAvatar agent={a} size="sm" name={a.name} />,
-  }));
+  const subjects: AccessSubject[] = dir.agents.map((a) => {
+    const level = now(a.id);
+    return {
+      id: a.id,
+      name: a.name,
+      // On the list, what its level lets it do (deleting too where a table lets agents delete); off it, its role.
+      detail: level === "none" ? a.role || undefined : t(levelTextKey(level, ext.agentDeletes), { name: ext.name }),
+      lead: <AgentAvatar agent={a} size="sm" name={a.name} />,
+    };
+  });
   const manages = (id: string) => mayGrant && managesAgent(dir.agentById.get(id));
   // Agents with access the person doesn't manage aren't on the list: a line says how many, so none is a surprise.
   const others = (saved.data ?? []).filter((a) => !manages(a.agentId)).length;
@@ -67,7 +88,7 @@ export function ExtensionAgentsDialog({ ext, onClose }: { ext: ExtensionSummary;
     const failed = results.findIndex((r) => r.status === "rejected");
     if (failed < 0) {
       toast.show(t("extensions.agents.saved", { name: ext.name }));
-      return onClose();
+      return onSaved ? onSaved(now) : onClose();
     }
     // What went through is saved (the list refreshes); what didn't stays as the person left it, to try again.
     const kept = new Map(changes.filter((_, i) => results[i]?.status === "rejected"));

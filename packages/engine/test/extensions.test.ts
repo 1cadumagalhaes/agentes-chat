@@ -65,6 +65,9 @@ describe("installing", () => {
     expect(preview.changes).toContain("writes:deals.delete");
     expect(preview.changes).not.toContain("agents.delete:deals");
     expect(preview.tables.find((t) => t.name === "deals")?.agents).toEqual({ read: true, write: true, delete: false });
+    // Its README in the language asked for (README.pt-BR.md), else README.md.
+    const readmes = exampleFiles("crm");
+    expect(preview.readme).toBe(readmes.get("README.pt-BR.md") ?? "a README in Portuguese");
 
     // Another file than the one shown, or a change nobody saw, is refused.
     const changed = pack(withVersion(exampleFiles("crm"), "1.0.1"));
@@ -91,6 +94,8 @@ describe("installing", () => {
       accept: preview.changes,
     });
     expect(installed).toMatchObject({ key: "acme.crm", version: "1.0.0", status: "active", source: "file" });
+    // No table lets agents delete: its write level creates and edits only.
+    expect(installed.agentDeletes).toBe(false);
     expect(events).toContainEqual({
       type: "org.broadcast",
       orgId: f.org.id,
@@ -122,6 +127,12 @@ describe("installing", () => {
       "pipeline",
     ]);
     expect(detail.bundle.guide).toBeNull();
+    // One README, the person's: the others in the package aren't sent.
+    expect(detail.readme).toBe(readmes.get("README.md") ?? "a README");
+    expect(detail.bundle.readmes).toEqual({});
+    expect((await getExtension(f.db, member.id, f.org.id, installed.id, "pt-BR")).readme).toBe(
+      readmes.get("README.pt-BR.md") ?? "a README in Portuguese",
+    );
     // Only who manages connectors installs, previews or removes.
     await expect(
       previewExtension(f.db, deps(), member.id, f.org.id, { source: { file: p.base64 } }),
@@ -394,6 +405,8 @@ describe("agents' tools", () => {
       tables.deals = { ...tables.deals, agents: { delete: true } };
     });
     const crm = await install(files);
+    // Its write level deletes too, and says so.
+    expect(crm.agentDeletes).toBe(true);
     const ctx = await runContext(f);
     const gateway = f.tools;
     if (!gateway) throw new Error("no tool gateway");

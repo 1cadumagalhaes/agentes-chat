@@ -17976,7 +17976,8 @@
       "saved": "{{agent}}：{{name}}的{{level}}",
       "levelText": {
         "read": "可以查看{{name}}的记录。",
-        "write": "可以查看、创建和编辑{{name}}的记录。敏感操作需要审批。"
+        "write": "可以查看、创建和编辑{{name}}的记录。敏感操作需要审批。",
+        "writeDelete": "可以查看、创建、编辑和删除{{name}}的记录。敏感操作需要审批。"
       }
     },
     "page": {
@@ -18014,6 +18015,12 @@
       "copied": "已复制",
       "copyFailed": "复制失败",
       "cantAsk": "无法在此处给该智能体写消息。",
+      "askNoAccess": {
+        "title": "{{agent}}还没有{{name}}的访问权限",
+        "text": "没有访问权限，智能体就无法读取这些记录。",
+        "grant": "授予访问权限",
+        "anyway": "仍要询问"
+      },
       "linkTitle": "要打开{{host}}吗？",
       "linkText": "此地址在应用之外。只有在你预期会打开时才继续。",
       "linkOpen": "打开",

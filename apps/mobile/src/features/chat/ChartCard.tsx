@@ -30,6 +30,7 @@ import { type LayoutChangeEvent, Pressable, ScrollView, type ScrollViewInstance,
 import Animated, { FadeIn, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
+  CHROME_MAX_SCALE,
   EmptyState,
   Icon,
   motion,
@@ -525,7 +526,16 @@ function SeriesLegend({ spec, tone }: { spec: ChartSpec; tone: (k: number) => st
 
 /* ---------- line ---------- */
 
-/** The line and its dithered area; `spark` draws it bare (no points, no labels), as a widget's trend (ADR 0135). */
+/** Points kept free over a line's top for the numbers over its points (`marks`): a caption's line and a gap. */
+const MARK_ROOM = 20;
+/** A middle point's number is centred over it in a box this wide. */
+const MARK_W = 64;
+
+/**
+ * The line and its dithered area; `spark` draws it bare (no points, no labels), as a widget's trend (ADR 0135).
+ * `marks` writes a number over point `i` (null for none), as an extension page's line does on the web: the line keeps
+ * room over its top for them.
+ */
 export function Line({
   spec,
   accent,
@@ -533,6 +543,7 @@ export function Line({
   spark = false,
   height,
   still = false,
+  marks,
 }: {
   spec: ChartSpec;
   accent: AgentColorName;
@@ -540,6 +551,7 @@ export function Line({
   spark?: boolean;
   height?: number;
   still?: boolean;
+  marks?: (i: number) => string | null;
 }) {
   const { i18n } = useTranslation();
   const { scheme } = useTheme();
@@ -550,6 +562,8 @@ export function Line({
   const h = height ?? (big ? 240 : 150);
   const values = spec.series[0]?.values ?? [];
   const [picked, setPicked] = useState<number | null>(null);
+  // With numbers over the points, the top one's needs a line of room above it.
+  const room = marks ? MARK_ROOM : 0;
   // Every series on one scale; the first draws with its area and points, the others as dashed lines over it.
   const lines = useMemo(
     () =>
@@ -557,10 +571,10 @@ export function Line({
         ? seriesLinePoints(
             spec.series.map((s) => s.values),
             width,
-            h,
-          )
+            h - room,
+          ).map((pts) => pts.map(([x, y]): [number, number] => [x, y + room]))
         : [],
-    [width, h, values, spec.series],
+    [width, h, values, spec.series, room],
   );
   const points = lines[0] ?? [];
   const stroke = useMemo(() => (points.length ? Skia.Path.MakeFromSVGString(smoothPath(points)) : null), [points]);
@@ -643,6 +657,27 @@ export function Line({
               ))}
           </Canvas>
         ) : null}
+        {marks && width > 0
+          ? points.map(([x, y], i) => {
+              const text = marks(i);
+              if (text === null) return null;
+              // The first and the last keep inside the chart by their side; the rest centre over their point.
+              const at =
+                i === 0 ? styles.markStart : i === points.length - 1 ? styles.markEnd : { left: x - MARK_W / 2 };
+              return (
+                <Text
+                  // biome-ignore lint/suspicious/noArrayIndexKey: one number per point, in order
+                  key={i}
+                  variant="caption"
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={CHROME_MAX_SCALE}
+                  style={[styles.mark, at, { top: y - MARK_ROOM + 2, color: c.ink2 }]}
+                >
+                  {text}
+                </Text>
+              );
+            })
+          : null}
       </Pressable>
       {!spark ? (
         <>
@@ -787,6 +822,15 @@ const BAR_RADIUS = 6;
 
 const styles = StyleSheet.create({
   card: { borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
+  mark: {
+    position: "absolute",
+    width: MARK_W,
+    textAlign: "center",
+    fontWeight: "700",
+    fontVariant: ["tabular-nums"],
+  },
+  markStart: { left: 0, textAlign: "left" },
+  markEnd: { right: 0, textAlign: "right" },
   top: { flexDirection: "row", alignItems: "flex-start", gap: 4, paddingLeft: 14, paddingRight: 4, paddingTop: 10 },
   titles: { flex: 1, gap: 2, paddingTop: 4 },
   pill: { minHeight: 30, paddingHorizontal: 10, borderRadius: 15 },

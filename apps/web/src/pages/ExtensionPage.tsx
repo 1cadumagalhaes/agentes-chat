@@ -144,7 +144,20 @@ function ExtensionView({
       onClick={back}
     />
   );
-  return <AtoScreen extension={ext} view={view} params={taken} lead={lead} tabs={tabs} onNavigate={go} onBack={back} />;
+  return (
+    <AtoScreen
+      extension={ext}
+      view={view}
+      params={taken}
+      // On its own pages the header says whose they are (the tabs name the page): two extensions can both have a
+      // "Pipeline". A record's view keeps its own title, with the way back.
+      title={isPage ? ext.name : undefined}
+      lead={lead}
+      tabs={tabs}
+      onNavigate={go}
+      onBack={back}
+    />
+  );
 }
 
 /** Turned off by who manages connectors: its screens and tools rest, its records stay. */

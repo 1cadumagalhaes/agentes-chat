@@ -19436,6 +19436,8 @@ export const en = {
       levelText: {
         read: "It can look up the records of {{name}}.",
         write: "It can look up, create and edit the records of {{name}}. Sensitive actions ask for approval.",
+        writeDelete:
+          "It can look up, create, edit and delete the records of {{name}}. Sensitive actions ask for approval.",
       },
     },
     page: {
@@ -19473,6 +19475,13 @@ export const en = {
       copied: "Copied",
       copyFailed: "Couldn't copy",
       cantAsk: "You can't write to this agent here.",
+      /** Before a screen's words go to an agent that can't read the extension's records. */
+      askNoAccess: {
+        title: "{{agent}} doesn't have access to {{name}} yet",
+        text: "Without access, the agent can't read the records.",
+        grant: "Give access",
+        anyway: "Ask anyway",
+      },
       linkTitle: "Open {{host}}?",
       linkText: "This address is outside the app. Open it only if you expected it.",
       linkOpen: "Open",

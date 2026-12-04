@@ -17,7 +17,7 @@
         "label": { "t": "feedback.record" },
         "icon": "note",
         "variant": "primary",
-        "visible": "=data.interview && data.interview.result == 'pending'",
+        "visible": "=data.interview && data.interview.result == 'pending' && data.interview.when <= now() && includes(['applied', 'screening', 'interview', 'offer'], data.candidate.stage)",
         "on": {
           "press": { "open": "feedback", "params": { "id": "=params.id", "candidate": "=data.interview.candidate" } }
         }
@@ -27,6 +27,17 @@
         "icon": "more",
         "visible": "=data.interview",
         "items": [
+          {
+            "label": { "t": "feedback.record" },
+            "icon": "note",
+            "visible": "=data.interview.result == 'pending' && data.interview.when <= now() && !includes(['applied', 'screening', 'interview', 'offer'], data.candidate.stage)",
+            "on": {
+              "press": {
+                "open": "feedback",
+                "params": { "id": "=params.id", "candidate": "=data.interview.candidate" }
+              }
+            }
+          },
           {
             "label": { "t": "feedback.edit" },
             "icon": "edit",
@@ -41,7 +52,7 @@
           {
             "label": { "t": "schedule.reschedule" },
             "icon": "calendar",
-            "visible": "=data.interview.result == 'pending'",
+            "visible": "=data.interview.result == 'pending' && includes(['applied', 'screening', 'interview', 'offer'], data.candidate.stage)",
             "on": {
               "press": {
                 "open": "schedule",
@@ -52,7 +63,7 @@
           {
             "label": { "t": "interview.prepare" },
             "icon": "sparkle",
-            "visible": "=data.interview.result == 'pending' && data.interview.when > now()",
+            "visible": "=data.interview.result == 'pending' && data.interview.when > now() && includes(['applied', 'screening', 'interview', 'offer'], data.candidate.stage)",
             "on": {
               "press": {
                 "ask": {
@@ -74,7 +85,23 @@
             "label": { "t": "interview.delete" },
             "icon": "trash",
             "tone": "danger",
-            "on": { "press": [{ "data.delete": "interviews", "id": "=params.id" }, { "close": true }] }
+            "on": {
+              "press": [
+                {
+                  "data.delete": "interviews",
+                  "id": "=params.id",
+                  "confirm": { "t": "interview.deleteConfirm" },
+                  "confirmText": {
+                    "t": "interview.deleteConfirmText",
+                    "kind": "=label('interviews', 'kind', data.interview.kind)",
+                    "name": "=data.candidate.name ?? data.interview.candidateName",
+                    "when": "=date(data.interview.when, 'datetime')"
+                  },
+                  "confirmLabel": { "t": "common.delete" }
+                },
+                { "close": true }
+              ]
+            }
           }
         ]
       }
@@ -83,7 +110,7 @@
       { "type": "Empty", "visible": "=!data.interview", "icon": "calendar", "title": { "t": "interview.gone" } },
       {
         "type": "Notice",
-        "visible": "=data.interview.result == 'pending' && data.interview.when < now()",
+        "visible": "=data.interview.result == 'pending' && data.interview.when <= now() && includes(['applied', 'screening', 'interview', 'offer'], data.candidate.stage)",
         "tone": "warning",
         "text": { "t": "interview.overdue" }
       },
@@ -92,7 +119,13 @@
         "visible": "=data.interview",
         "record": "=data.interview",
         "table": "interviews",
-        "fields": ["when", "kind", "interviewer", "result", "feedback"]
+        "fields": ["interviewer", "result"]
+      },
+      {
+        "type": "Section",
+        "visible": "=data.interview.feedback",
+        "title": { "t": "interviews.feedback" },
+        "children": [{ "type": "Text", "value": "=data.interview.feedback" }]
       }
     ]
   }

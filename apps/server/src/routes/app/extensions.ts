@@ -68,6 +68,9 @@ const ExtensionSummary = z
     agentLevels: z
       .array(z.enum(["read", "write"]))
       .openapi({ description: "The levels its tools come in for agents; empty when it gives agents nothing." }),
+    agentDeletes: z
+      .boolean()
+      .openapi({ description: "Some table lets agents delete records: its write level deletes too." }),
     installedAt: z.string(),
     updatedAt: z.string(),
   })
@@ -102,6 +105,9 @@ const ExtensionDetail = ExtensionSummary.extend({
     description:
       "ISO 4217: what a money field that names no currency is in, the workspace's (its time zone's country's), the same for every member.",
   }),
+  readme: z.string().nullable().openapi({
+    description: "Its README in the language asked for when the package has one (README.<tag>.md), else README.md.",
+  }),
 }).openapi("ExtensionDetail");
 
 const ExtensionPreview = z
@@ -125,7 +131,9 @@ const ExtensionPreview = z
         "What it may do that the installed one can't (everything, on a first install): installing sends them back as `accept`.",
     }),
     blocked: z.object({ code: z.string(), message: z.string() }).nullable(),
-    readme: z.string().nullable(),
+    readme: z.string().nullable().openapi({
+      description: "Its README in the language asked for when the package has one (README.<tag>.md), else README.md.",
+    }),
   })
   .openapi("ExtensionPreview");
 

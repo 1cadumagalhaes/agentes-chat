@@ -1,4 +1,4 @@
-import { type Messages, messageKeys, type Translations, translate } from "./i18n";
+import { localeChain, type Messages, messageKeys, type Translations, translate } from "./i18n";
 import { compareVersions, LOCALE_TAG, MESSAGE_KEY } from "./ids";
 import { type Issue, IssueList, pathOf } from "./issues";
 import { LIMITS } from "./limits";
@@ -18,6 +18,7 @@ import { checkView, paramsOf, type ViewSpec } from "./view";
  *   locales/<tag>.json     its texts per language
  *   agents.md              what agents with access should know
  *   README.md, LICENSE     shown to people, never run
+ *   README.<tag>.md        the README in one of its languages (`README.pt-BR.md`), picked by `readmeFor`
  *   signature.json         the publisher's signature over every other file
  */
 
@@ -33,7 +34,10 @@ export interface Bundle {
   locales: Record<string, Messages>;
   /** `agents.md`: read by agents inside the untrusted envelope, never as instructions of ours. */
   guide: string | null;
+  /** `README.md`: what a person reads before installing it, when it has none in their language. */
   readme: string | null;
+  /** `README.<tag>.md` by language tag, for the languages it has (`locales/`); a person gets theirs (`readmeFor`). */
+  readmes: Record<string, string>;
   /** What people may write from its screens: `deals.update` → the fields its actions set (ADR 0275 §6). */
   ops: Record<string, string[]>;
 }
@@ -54,6 +58,9 @@ export const SIGNATURE_FILE = "signature.json";
 export const PACKAGE_EXTENSION = ".agentes";
 export const PACKAGE_MEDIA_TYPE = "application/vnd.agentes.extension+zip";
 
+/** `README.<tag>.md`: the tag is checked as a language tag of the package once read. */
+const README_BY_LANGUAGE = /^README\.([A-Za-z0-9-]{2,16})\.md$/;
+
 const ALLOWED: readonly RegExp[] = [
   /^extension\.json$/,
   /^data\/schema\.json$/,
@@ -61,6 +68,7 @@ const ALLOWED: readonly RegExp[] = [
   /^locales\/[A-Za-z0-9-]{2,16}\.json$/,
   /^agents\.md$/,
   /^README\.md$/,
+  README_BY_LANGUAGE,
   /^LICENSE(\.md|\.txt)?$/,
   /^signature\.json$/,
 ];
@@ -326,6 +334,24 @@ export function readPackage(input: readonly PackageFile[]): PackageRead {
   };
   const guide = text("agents.md");
   const readme = text("README.md");
+  // A README per language, for the languages it has (its texts' or its default): no README in a language it isn't in.
+  const readmes: Record<string, string> = {};
+  const readmeFiles = [...byPath.values()]
+    .filter((f) => README_BY_LANGUAGE.test(f.path))
+    .sort((a, b) => (a.path < b.path ? -1 : 1));
+  for (const f of readmeFiles) {
+    const tag = README_BY_LANGUAGE.exec(f.path)?.[1] ?? "";
+    if (!LOCALE_TAG.test(tag)) {
+      issues.add(f.path, "", "ato.bad_locale", `"${tag}" isn't a language tag ("en", "pt-BR")`);
+      continue;
+    }
+    if (!Object.hasOwn(locales, tag) && tag !== defaultLocale) {
+      issues.add(f.path, "", "ato.unknown_locale", `a README in "${tag}" needs that language (locales/${tag}.json)`);
+      continue;
+    }
+    const body = decode(f, issues);
+    if (body !== null) readmes[tag] = body;
+  }
   text("LICENSE");
   const sigFile = byPath.get(SIGNATURE_FILE);
   const signature = sigFile ? checkSignature(sigFile, issues) : null;
@@ -340,6 +366,7 @@ export function readPackage(input: readonly PackageFile[]): PackageRead {
       locales,
       guide,
       readme,
+      readmes,
       ops: Object.fromEntries([...ops].sort().map(([k, v]) => [k, [...v].sort()])),
     },
     files: files.filter((f) => f.path !== SIGNATURE_FILE),
@@ -434,6 +461,20 @@ export const translationsOf = (bundle: Bundle): Translations => ({
   defaultLocale: bundle.manifest.defaultLocale,
   locales: bundle.locales,
 });
+
+/**
+ * The README a person reads (ADR 0275 §3): the package's in the first of `wanted` (their languages, most preferred
+ * first) it has one in, a regional one standing in for its language as its texts do (`pt` reads `README.pt-BR.md`),
+ * else `README.md`: never one in a language the person doesn't read (the package's default or English).
+ */
+export function readmeFor(bundle: Pick<Bundle, "readme" | "readmes">, wanted: readonly string[]): string | null {
+  // A package stored before READMEs came per language has none of them.
+  const readmes = bundle.readmes ?? {};
+  const base = (tag: string) => (tag.split("-")[0] ?? tag).toLowerCase();
+  const read = new Set(wanted.map(base));
+  const tag = localeChain(wanted, Object.keys(readmes), "").find((t) => read.has(base(t)));
+  return (tag !== undefined ? readmes[tag] : undefined) ?? bundle.readme;
+}
 
 /** A manifest or schema text (a literal or `{ "t": key }`; formulas aren't read there) in a language chain. */
 export function staticText(text: AtoText | undefined, tr: Translations, chain: readonly string[]): string {

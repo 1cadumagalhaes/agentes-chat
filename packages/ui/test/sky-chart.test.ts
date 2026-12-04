@@ -122,3 +122,30 @@ describe("charts of several series", () => {
     expect(seriesLinePoints([[1, 2]], 100, 50, 0)[0]?.map(([x]) => x)).toEqual([0, 100]);
   });
 });
+
+describe("a line's curve", () => {
+  test("a count that is never negative keeps 0 on the floor; a line that goes under 0 keeps room below", () => {
+    // 50 tall with 8 of padding: the floor is at 42.
+    expect(linePoints([0, 0, 5], 100, 50)[0]?.[1]).toBe(42);
+    expect(linePoints([0, 3], 100, 50, 0)[0]?.[1]).toBe(50);
+    expect(linePoints([-2, 3], 100, 50)[0]?.[1]).toBeLessThan(42);
+    // Values far from 0 still use the height for their own spread.
+    expect(linePoints([10, 12], 100, 50)[0]?.[1]).toBeLessThan(42);
+  });
+
+  test("it passes through every point and never swings under the lowest or over the highest between them", () => {
+    const pts = linePoints([0, 0, 0, 1, 0, 1], 200, 60);
+    const path = smoothPath(pts);
+    for (const [x, y] of pts) expect(path).toContain(`${x},${y}`);
+    const floor = pts[0]?.[1] ?? 0;
+    const peak = pts[3]?.[1] ?? 0;
+    const heights = lineTops(pts, 100).flatMap((y) => (Number.isNaN(y) ? [] : [y * 2]));
+    expect(heights.length).toBeGreaterThan(50);
+    for (const y of heights) {
+      expect(y).toBeLessThanOrEqual(floor + 1e-6);
+      expect(y).toBeGreaterThanOrEqual(peak - 1e-6);
+    }
+    // A run of zeros is drawn flat on the floor, not as a wave dipping under it.
+    for (const y of lineTops(pts, 100).slice(10, 40)) expect(y * 2).toBeCloseTo(floor, 6);
+  });
+});

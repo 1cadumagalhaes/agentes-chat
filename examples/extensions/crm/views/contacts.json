@@ -3,15 +3,17 @@
   "title": { "t": "contacts.title" },
   "state": { "q": "" },
   "data": {
-    "contacts": { "from": "contacts", "search": "=state.q", "order": "name", "limit": 500 }
+    "contacts": { "from": "contacts", "search": "=state.q", "order": "name", "limit": 500 },
+    "all": { "from": "contacts", "count": true }
   },
   "root": {
     "type": "Page",
     "title": { "t": "contacts.title" },
-    "subtitle": { "t": "contacts.subtitle", "count": "=count(data.contacts)" },
+    "subtitle": { "t": "contacts.subtitle", "count": "=data.all ?? 0" },
     "actions": [
       {
         "type": "Button",
+        "visible": "=data.all > 0 || state.q",
         "label": { "t": "contact.new" },
         "icon": "plus",
         "variant": "primary",
@@ -36,7 +38,15 @@
           "type": "Empty",
           "icon": "people",
           "title": "=state.q ? t('contacts.noMatch') : t('contacts.empty')",
-          "text": { "t": "contacts.emptyText" }
+          "text": "=state.q ? t('contacts.noMatchText') : t('contacts.emptyText')",
+          "action": {
+            "type": "Button",
+            "visible": "=!state.q",
+            "label": { "t": "contact.new" },
+            "icon": "plus",
+            "variant": "primary",
+            "on": { "press": { "open": "new-contact" } }
+          }
         }
       }
     ]

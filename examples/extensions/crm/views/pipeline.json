@@ -10,19 +10,18 @@
       "order": "updatedAt",
       "desc": true,
       "limit": 500
-    }
+    },
+    "open": { "from": "deals", "where": { "stage": { "in": ["lead", "qualified", "proposal"] } }, "count": true },
+    "openValue": { "from": "deals", "where": { "stage": { "in": ["lead", "qualified", "proposal"] } }, "sum": "value" }
   },
   "root": {
     "type": "Page",
     "title": { "t": "pipeline.title" },
-    "subtitle": {
-      "t": "pipeline.subtitle",
-      "count": "=count(data.deals, it.stage != 'won' && it.stage != 'lost')",
-      "total": "=money(sum(filter(data.deals, it.stage != 'won' && it.stage != 'lost'), 'value'))"
-    },
+    "subtitle": "=data.openValue ? t('pipeline.subtitle', { count: data.open ?? 0, total: money(data.openValue) }) : t('pipeline.subtitleCount', { count: data.open ?? 0 })",
     "actions": [
       {
         "type": "Button",
+        "visible": "=count(data.deals) > 0 || state.q || state.owner",
         "label": { "t": "deal.new" },
         "icon": "plus",
         "variant": "primary",
@@ -58,7 +57,7 @@
           "meta": "=item.value != null ? money(item.value) : ''",
           "person": "=item.owner"
         },
-        "total": "=money(sum(column.items, 'value'))",
+        "total": "=count(column.items, it.value != null) ? money(sum(column.items, 'value')) : ''",
         "on": {
           "press": { "open": "deal", "params": { "id": "=item.id" } },
           "move": { "data.update": "deals", "id": "=item.id", "values": { "stage": "=to" } }
@@ -66,10 +65,11 @@
         "empty": {
           "type": "Empty",
           "icon": "board",
-          "title": { "t": "pipeline.empty" },
-          "text": { "t": "pipeline.emptyText" },
+          "title": "=state.q || state.owner ? t('pipeline.noMatch') : t('pipeline.empty')",
+          "text": "=state.q && state.owner ? t('pipeline.noMatchMine') : (state.q ? t('pipeline.noMatchText') : (state.owner ? t('pipeline.noneMine') : t('pipeline.emptyText')))",
           "action": {
             "type": "Button",
+            "visible": "=!state.q && !state.owner",
             "label": { "t": "deal.new" },
             "icon": "plus",
             "variant": "primary",

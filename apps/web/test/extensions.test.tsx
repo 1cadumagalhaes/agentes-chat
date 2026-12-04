@@ -6,14 +6,26 @@ setupDom();
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { type Bundle, type PackageFile, readPackage } from "@agenteschat/ato";
+import { threadTime } from "@agenteschat/client/lib/extensions";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
-import { ADA_ID, createFakeApi, type FakeState, fakeExtensionsOf, ORG_ID, seedState } from "./fake-api";
+import { withScheme } from "@/components/extensions/AtoView";
+import {
+  ADA_ID,
+  createFakeApi,
+  type FakeState,
+  fakeExtensionsOf,
+  LODI_ID,
+  meWithRole,
+  ORG_ID,
+  seedState,
+  withRightHand,
+} from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
 /**
  * Extensions on the web (ADR 0275): a `.agentes` package installed after the person sees what it may do, an update
  * that asks only for what's new, turning one off and removing it, its pages at addresses of their own, and the agents
- * that use its tools. The packages are the example CRM and support desk, read as the server reads them.
+ * that use its tools. The packages are the example CRM, hiring and support desk, read as the server reads them.
  */
 
 afterEach(() => cleanup());
@@ -32,7 +44,7 @@ const encode = (value: unknown) => new TextEncoder().encode(JSON.stringify(value
  * An example package, read as the server reads it. `newer` makes the next version of it, whose agents may also delete
  * in one of its tables: an update that asks for one thing more.
  */
-function example(name: "crm" | "support", newer?: { version: string; agentsDelete?: string }): Bundle {
+function example(name: "crm" | "hiring" | "support", newer?: { version: string; agentsDelete?: string }): Bundle {
   const dir = join(EXAMPLES, name);
   const files: PackageFile[] = [];
   const walk = (folder: string) => {
@@ -78,8 +90,11 @@ const pickFile = (d: HTMLElement, file: File) =>
   act(async () => fireEvent.change(within(d).getByLabelText("Escolher arquivo"), { target: { files: [file] } }));
 
 /** An installed extension's menu in Settings › Extensões: what it holds, or the item picked. */
-async function openMenu(name: string) {
-  const trigger = screen().getByRole("button", { name: `Ações de ${name}` });
+function openMenu(name: string) {
+  return openMenuOf(screen().getByRole("button", { name: `Ações de ${name}` }));
+}
+/** The menu `trigger` opens, from the keyboard. */
+async function openMenuOf(trigger: HTMLElement) {
   trigger.focus();
   await act(async () => {
     fireEvent.keyDown(trigger, { key: "Enter" });
@@ -137,6 +152,14 @@ describe("Settings › Extensões", () => {
     expect(text).toContain("Guarda Negócios e Contatos neste workspace.");
     expect(text).toContain("Só os agentes que você escolher, na página de cada um.");
     expect(text).toContain("Sempre pede aprovação");
+    // Every list in it names the tables in the schema's order, as the records line does: Negócios, then Contatos.
+    const tablesIn = (title: string) => {
+      const parts = [...review.querySelectorAll(".ext-review__part")];
+      const found = parts.find((x) => x.querySelector(".ext-review__title")?.textContent === title);
+      return [...(found?.querySelectorAll(".ext-review__what") ?? [])].map((x) => x.textContent);
+    };
+    expect(tablesIn("Nas telas, as pessoas podem")).toEqual(["Negócios", "Contatos"]);
+    expect(tablesIn("Sempre pede aprovação")).toEqual(["Negócios", "Contatos"]);
     expect(calls(state, "extensions.install")).toHaveLength(0);
 
     await click(within(review).getByRole("button", { name: "Instalar" }));
@@ -148,7 +171,7 @@ describe("Settings › Extensões", () => {
       accept: preview.changes,
     });
     expect(preview.changes).toContain("table:deals");
-    expect(toasts()).toContain("CRM instalada");
+    expect(toasts()).toContain("Extensão CRM instalada");
     expect(screen().getByRole("button", { name: "Escolher agentes" })).toBeTruthy();
     const row = document.querySelector(".ext-install") as HTMLElement;
     expect(row.textContent).toContain("Acme · versão 1.0.0 · Sem assinatura");
@@ -204,7 +227,7 @@ describe("Settings › Extensões", () => {
     await click(within(review).getByRole("button", { name: "Atualizar para 1.1.0" }));
     await settle(8);
     expect(calls(state, "extensions.install")[0]?.[0]).toMatchObject({ accept: ["agents.delete:contacts"] });
-    expect(toasts()).toContain("CRM atualizada para 1.1.0");
+    expect(toasts()).toContain("Extensão CRM atualizada para 1.1.0");
     // Updated in place: the same install, its records kept.
     expect(ext.installs.map((i) => [i.id, i.version])).toEqual([["ext-1", "1.1.0"]]);
     expect((document.querySelector(".ext-install") as HTMLElement).textContent).toContain("versão 1.1.0");
@@ -252,7 +275,7 @@ describe("Settings › Extensões", () => {
     await click(within(menu).getByRole("menuitem", { name: "Desligar" }));
     await settle(6);
     expect(calls(state, "extensions.setStatus")).toEqual([["ext-1", "disabled"]]);
-    expect(toasts()).toContain("CRM desligada. Os registros dela continuam guardados.");
+    expect(toasts()).toContain("Extensão CRM desligada. Os registros dela continuam guardados.");
     const row = document.querySelector(".ext-install") as HTMLElement;
     expect(row.textContent).toContain("Desligada");
     // Off: no page to open, nothing to give agents.
@@ -272,7 +295,7 @@ describe("Settings › Extensões", () => {
     await click(within(remove).getByRole("button", { name: "Remover" }));
     await settle(8);
     expect(calls(state, "extensions.remove")).toEqual([["ext-1"]]);
-    expect(toasts()).toContain("CRM removida");
+    expect(toasts()).toContain("Extensão CRM removida");
     expect(screen().getByText("Telas e ferramentas novas para o time")).toBeTruthy();
   });
 });
@@ -312,6 +335,8 @@ describe("an extension's pages", () => {
       ["Contatos", null],
       ["Visão geral", null],
     ]);
+    // On its own pages the header names whose they are; the tab names the page.
+    expect(document.querySelector(".ac-pagehead__title")?.textContent).toBe("CRM");
     expect(document.querySelector(".ext-kanban")?.textContent).toContain("Initech");
 
     cleanup();
@@ -348,13 +373,162 @@ describe("an extension's pages", () => {
     ext.installs = ext.installs.map((i) => ({ ...i, status: "disabled" }));
     await renderApp(`/org/${ORG_ID}/extensions/ext-1/pipeline`, { api });
     await settle(10);
-    expect(screen().getByText("CRM está desligada")).toBeTruthy();
+    expect(screen().getByText("A extensão CRM está desligada")).toBeTruthy();
     expect(screen().getByRole("link", { name: "Gerenciar extensões" })).toBeTruthy();
 
     cleanup();
     await renderApp(`/org/${ORG_ID}/extensions/ext-9/pipeline`, { api });
     await settle(10);
     expect(screen().getByText("Esta extensão não está aqui")).toBeTruthy();
+  });
+
+  const dealAt = `/org/${ORG_ID}/extensions/ext-1/deal?p=${encodeURIComponent(JSON.stringify({ id: "d1" }))}`;
+  /** The deal's "more" menu in the page header, open. */
+  const dealMenu = () =>
+    openMenuOf(within(document.querySelector(".ac-pagehead") as HTMLElement).getByRole("button", { name: "Mais" }));
+
+  test("deleting a record asks in our words: the item in the sentence, the record's title under it", async () => {
+    const { api, state } = withDeal();
+    await renderApp(dealAt, { api });
+    await settle(10);
+    await click(within(await dealMenu()).getByRole("menuitem", { name: "Excluir" }));
+    await settle(6);
+    const ask = screen().getByRole("dialog", { name: "Excluir negócio?" });
+    expect(ask.textContent).toContain("Initech");
+    expect(within(ask).getByRole("button", { name: "Excluir" }).classList.contains("ac-btn--danger")).toBe(true);
+    await click(within(ask).getByRole("button", { name: "Cancelar" }));
+    await settle(6);
+    expect(screen().queryByRole("dialog", { name: "Excluir negócio?" })).toBeNull();
+    expect(calls(state, "extensions.write")).toHaveLength(0);
+  });
+
+  test("asking an agent from a screen: one that reads the extension gets the words in its field", async () => {
+    const { api, ext } = withDeal();
+    ext.levels.set("ext-1", new Map([[ADA_ID, "read"]]));
+    const { router } = await renderApp(dealAt, { api });
+    await settle(10);
+    await click(within(await dealMenu()).getByRole("menuitem", { name: "Perguntar a um agente" }));
+    await settle(10);
+    expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/dm/agent/${ADA_ID}`);
+    const box = screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
+    expect(box.value).toBe("Olhe o negócio da Initech no CRM e me diga qual deve ser o próximo passo.");
+  });
+
+  test("an agent that can't read it yet is said first: give it access, ask anyway or cancel", async () => {
+    const { api, state } = withDeal();
+    // Nobody reads the CRM yet: the words would go to the workspace's right hand.
+    withRightHand(state);
+    const { router } = await renderApp(dealAt, { api });
+    await settle(10);
+    const askLodi = async () => {
+      await click(within(await dealMenu()).getByRole("menuitem", { name: "Perguntar a um agente" }));
+      await settle(6);
+      return screen().getByRole("dialog", { name: "Lodi ainda não tem acesso a CRM" });
+    };
+    let d = await askLodi();
+    expect(d.textContent).toContain("Sem acesso, o agente não consegue ler os registros.");
+    for (const name of ["Cancelar", "Pedir mesmo assim", "Dar acesso"]) {
+      expect(within(d).getByRole("button", { name })).toBeTruthy();
+    }
+    // Who manages the agent gives it access right there; closed without saving, the words go nowhere.
+    await click(within(d).getByRole("button", { name: "Dar acesso" }));
+    await settle(8);
+    expect(screen().getByRole("dialog", { name: "Agentes que usam CRM" })).toBeTruthy();
+    expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/extensions/ext-1/deal`);
+    await click(within(dialog()).getByRole("button", { name: "Cancelar" }));
+    await settle(6);
+
+    d = await askLodi();
+    await click(within(d).getByRole("button", { name: "Pedir mesmo assim" }));
+    await settle(10);
+    expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/dm/agent/${LODI_ID}`);
+  });
+
+  test("access given right there: the agent is on the list at Read, and once saved it gets the words", async () => {
+    const { api, state } = withDeal();
+    withRightHand(state);
+    const { router } = await renderApp(dealAt, { api });
+    await settle(10);
+    await click(within(await dealMenu()).getByRole("menuitem", { name: "Perguntar a um agente" }));
+    await settle(6);
+    const ask = screen().getByRole("dialog", { name: "Lodi ainda não tem acesso a CRM" });
+    await click(within(ask).getByRole("button", { name: "Dar acesso" }));
+    await settle(8);
+    const d = screen().getByRole("dialog", { name: "Agentes que usam CRM" });
+    expect(within(d).getByRole("combobox", { name: "O que Lodi pode fazer" }).textContent).toContain("Ler");
+    await click(within(d).getByRole("button", { name: "Salvar" }));
+    await settle(10);
+    expect(calls(state, "extensions.setAgentLevel")).toEqual([[LODI_ID, "ext-1", "read"]]);
+    expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/dm/agent/${LODI_ID}`);
+    const box = screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
+    expect(box.value).toBe("Olhe o negócio da Initech no CRM e me diga qual deve ser o próximo passo.");
+  });
+
+  test("someone who can't give access is offered to ask anyway or cancel, nothing more", async () => {
+    const { api, state } = withDeal();
+    withRightHand(state);
+    meWithRole(state, []);
+    await renderApp(dealAt, { api });
+    await settle(10);
+    await click(within(await dealMenu()).getByRole("menuitem", { name: "Perguntar a um agente" }));
+    await settle(6);
+    const d = screen().getByRole("dialog", { name: "Lodi ainda não tem acesso a CRM" });
+    expect(within(d).queryByRole("button", { name: "Dar acesso" })).toBeNull();
+    const anyway = within(d).getByRole("button", { name: "Pedir mesmo assim" });
+    expect(anyway.classList.contains("ac-btn--primary")).toBe(true);
+    expect(within(d).getByRole("button", { name: "Cancelar" })).toBeTruthy();
+  });
+});
+
+describe("decisions a screen asks about first", () => {
+  test("hiring asks in the package's words; taking a hire back and leaving the process are the red ones", async () => {
+    const { api, state, ext } = extensionsApi();
+    const hiring = ext.add(example("hiring"));
+    const at = "2026-12-01T10:00:00.000Z";
+    const meta = { createdAt: at, updatedAt: at, createdBy: "user:me", updatedBy: "user:me" };
+    const records = ext.records.get(hiring.id);
+    records?.set("jobs", [{ id: "j1", title: "Designer", status: "open", ...meta }]);
+    records?.set("candidates", [
+      { id: "c1", name: "Bruno Lima", job: "j1", stage: "offer", stageSince: "2026-12-01", ...meta },
+    ]);
+    const p = encodeURIComponent(JSON.stringify({ id: "c1" }));
+    await renderApp(`/org/${ORG_ID}/extensions/${hiring.id}/candidate?p=${p}`, { api });
+    await settle(10);
+    const head = () => document.querySelector(".ac-pagehead") as HTMLElement;
+
+    await click(within(head()).getByRole("button", { name: "Registrar contratação" }));
+    await settle(6);
+    const hire = screen().getByRole("dialog", { name: "Registrar a contratação de Bruno Lima?" });
+    expect(hire.textContent).toContain("A pessoa vai para Contratado, com a data de hoje.");
+    // A step forward: the package's own label, in the plain primary look.
+    const yes = within(hire).getByRole("button", { name: "Registrar contratação" });
+    expect(yes.classList.contains("ac-btn--danger")).toBe(false);
+    await click(yes);
+    await settle(10);
+    const stages = calls(state, "extensions.write").map((c) => (c[1] as { values?: { stage?: string } }).values?.stage);
+    expect(stages).toEqual(["hired"]);
+
+    await click(
+      within(await openMenuOf(within(head()).getByRole("button", { name: "Mover" }))).getByRole("menuitem", {
+        name: "Mover para Proposta",
+      }),
+    );
+    await settle(6);
+    const unhire = screen().getByRole("dialog", { name: "Tirar Bruno Lima de Contratado?" });
+    expect(unhire.textContent).toContain("A data da contratação se perde.");
+    const back = within(unhire).getByRole("button", { name: "Tirar de Contratado" });
+    expect(back.classList.contains("ac-btn--danger")).toBe(true);
+    await click(back);
+    await settle(10);
+
+    await click(
+      within(await openMenuOf(within(head()).getByRole("button", { name: "Mais" }))).getByRole("menuitem", {
+        name: "Reprovar",
+      }),
+    );
+    await settle(8);
+    const reject = screen().getByRole("dialog", { name: "Reprovar candidato" });
+    expect(within(reject).getByRole("button", { name: "Reprovar" }).classList.contains("ac-btn--danger")).toBe(true);
   });
 });
 
@@ -384,9 +558,60 @@ describe("the agents that use its tools", () => {
     const radios = within(levels).getAllByRole("radio");
     expect(radios.map((r) => r.textContent)).toEqual(["Sem acesso", "Ler", "Ler e escrever"]);
     expect(radios.find((r) => r.getAttribute("aria-checked") === "true")?.textContent).toBe("Ler");
+    expect(document.body.textContent).toContain("Consulta os registros de CRM.");
     await click(within(levels).getByRole("radio", { name: "Ler e escrever" }));
     await settle(8);
     expect(calls(state, "extensions.setAgentLevel")).toEqual([[ADA_ID, "ext-1", "write"]]);
     expect(toasts()).toContain("Ada: Ler e escrever em CRM");
+    expect(document.body.textContent).toContain("Consulta, cria e edita os registros de CRM.");
+  });
+
+  test("where a table lets agents delete, the write level says it deletes too", async () => {
+    const { api, ext } = extensionsApi();
+    ext.add(example("crm", { version: "1.0.0", agentsDelete: "deals" }));
+    ext.levels.set("ext-1", new Map([[ADA_ID, "write"]]));
+    await renderApp(`/org/${ORG_ID}/agents/${ADA_ID}?tab=access`, { api });
+    await settle(10);
+    expect(document.body.textContent).toContain("Consulta, cria, edita e exclui os registros de CRM.");
+  });
+});
+
+describe("a ticket's conversation", () => {
+  test("each message: the author's face and name, a word after it in the muted style, the chat's time", async () => {
+    const { api, ext } = extensionsApi();
+    const support = ext.add(example("support"));
+    const at = "2026-12-01T10:00:00.000Z";
+    const meta = { createdAt: at, updatedAt: at, createdBy: "user:u-joao", updatedBy: "user:u-joao" };
+    const records = ext.records.get(support.id);
+    records?.set("tickets", [
+      { id: "t1", subject: "Cobrança em dobro", customer: "Carla Mendes", status: "open", ...meta },
+    ]);
+    records?.set("messages", [
+      { id: "m1", ticket: "t1", body: "Fui cobrada duas vezes.", direction: "in", ...meta },
+      { id: "m2", ticket: "t1", body: "Conferir o pagamento.", direction: "note", ...meta },
+    ]);
+    const p = encodeURIComponent(JSON.stringify({ id: "t1" }));
+    await renderApp(`/org/${ORG_ID}/extensions/${support.id}/ticket?p=${p}`, { api });
+    await settle(10);
+    const messages = [...document.querySelectorAll(".ext-msg")];
+    // The customer by the name the view gives; the note by who wrote it, from the directory.
+    expect(messages.map((m) => m.querySelector(".ext-msg__name")?.textContent)).toEqual(["Carla Mendes", "João"]);
+    expect(messages[0]?.querySelector(".ext-msg__tag")).toBeNull();
+    expect(messages[1]?.querySelector(".ext-msg__tag")?.textContent).toBe(" · Nota interna");
+    const time = messages[0]?.querySelector("time");
+    expect(time?.textContent).toBe(threadTime("pt-BR", at));
+    expect(time?.getAttribute("datetime")).toBe(at);
+  });
+});
+
+describe("a screen's fields", () => {
+  test("an address typed without its scheme gets https://; anything else stays as typed", () => {
+    expect(withScheme("acme.example/jobs")).toBe("https://acme.example/jobs");
+    expect(withScheme("  acme.example ")).toBe("https://acme.example");
+    expect(withScheme("http://acme.example")).toBe("http://acme.example");
+    expect(withScheme("mailto:ana@acme.example")).toBe("mailto:ana@acme.example");
+    expect(withScheme("localhost")).toBe("localhost");
+    expect(withScheme("Ana Souza")).toBe("Ana Souza");
+    expect(withScheme("")).toBe("");
   });
 });

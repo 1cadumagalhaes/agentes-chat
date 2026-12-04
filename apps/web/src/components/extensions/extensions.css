@@ -184,6 +184,14 @@
 .ext-status[data-tone="neutral"] {
   color: var(--muted);
 }
+/* A choice as a record's value (a detail row, a table cell) reads as the values beside it: regular weight, and in the
+   ink unless the choice gives it a tone (a stage). */
+:is(.ext-detail, .ext-table) .ext-status {
+  font-weight: inherit;
+}
+:is(.ext-detail, .ext-table) .ext-status[data-tone="neutral"] {
+  color: inherit;
+}
 .ext-value {
   overflow-wrap: anywhere;
 }
@@ -219,6 +227,12 @@
 .ext-person__caption {
   font-size: var(--text-sm);
   color: var(--muted);
+}
+/* In a row of facts (a header's line), the caption follows the name on its line: every fact on one baseline. */
+.ext-stack[data-direction="horizontal"] > .ext-person {
+  flex-direction: row;
+  align-items: baseline;
+  gap: var(--space-2);
 }
 
 /* A notice: a neutral well, the tone on its icon. */
@@ -304,13 +318,16 @@
 /* ── Collections ────────────────────────────────────────────────────────────────────────────────────────────────── */
 
 .ext-detail {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  /* One label column for every row, as wide as its longest label (up to half): "Work model" on one line. */
+  grid-template-columns: fit-content(50%) minmax(0, 1fr);
+  column-gap: var(--space-3);
   margin: 0;
 }
 .ext-detail__row {
   display: grid;
-  grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr);
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   gap: var(--space-3);
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
@@ -321,6 +338,7 @@
   border-bottom: 0;
 }
 .ext-detail__row > dt {
+  min-width: 7.5rem;
   color: var(--muted);
 }
 .ext-detail__row > dd {
@@ -389,6 +407,10 @@ button.ext-row {
 .ext-table .pu-num {
   font-variant-numeric: tabular-nums;
 }
+/* A column's header on the same side as its cells (the table's own `th` rule would put it at the start). */
+.ext-table th.pu-num {
+  text-align: right;
+}
 .ext-table__open {
   padding: 0;
   border: 0;
@@ -406,7 +428,8 @@ button.ext-row {
   padding: 0;
   list-style: none;
   display: grid;
-  grid-auto-columns: minmax(240px, 1fr);
+  /* Narrow enough that five stages fit beside an open sidebar at 1440px; past that the board scrolls sideways. */
+  grid-auto-columns: minmax(184px, 1fr);
   grid-auto-flow: column;
   gap: var(--space-3);
   overflow-x: auto;
@@ -426,24 +449,36 @@ button.ext-row {
 .ext-kanban__col[data-over] {
   background: var(--plate);
 }
+/* One line on every column, so the first cards of all columns start level: the stage's name and its count first,
+   the total in what room is left, ending in "…" (its whole words in its tooltip). */
 .ext-kanban__head {
   display: flex;
   align-items: baseline;
-  gap: var(--space-2);
+  gap: 0 var(--space-2);
   padding: var(--space-1) var(--space-2);
   font-size: var(--text-sm);
 }
+/* The stage's name is never broken mid-word: it gives way only once the total is gone, and then ends in "…". */
 .ext-kanban__label {
-  overflow-wrap: anywhere;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .ext-kanban__count {
+  flex: none;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 .ext-kanban__total {
-  margin-inline-start: auto;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .ext-kanban__cards {
   display: flex;
@@ -538,8 +573,17 @@ button.ext-row {
   gap: var(--space-2);
   font-size: var(--text-sm);
 }
+.ext-msg__who {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* The word after the name ("Ana Souza · Call"), quiet as the time. */
+.ext-msg__tag,
 .ext-msg__time {
   color: var(--muted);
+}
+.ext-msg__time {
+  flex: none;
 }
 .ext-msg__text {
   font-size: var(--text-md);
@@ -552,6 +596,10 @@ button.ext-row {
 
 .ext-search {
   max-width: 360px;
+}
+/* In a dialog or a side panel the search is as wide as the list under it. */
+:is(.ext-dialog, .ext-panel__body) .ext-search {
+  max-width: none;
 }
 .ext-inline-field {
   display: inline-flex;
@@ -591,8 +639,15 @@ button.ext-row {
   display: flex;
   gap: var(--space-2);
 }
+/* The day takes the room and the time a fixed width, each wide enough to read what was picked: the kit's inputs are as
+   wide as their box, and an input's own least width would otherwise squeeze the day to its icon. */
 .ext-datetime > :first-child {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 10rem;
+}
+.ext-datetime > :last-child {
+  flex: 0 0 8rem;
+  width: auto;
   min-width: 0;
 }
 .ext-composer {
@@ -630,6 +685,10 @@ button.ext-row {
 .ext-panel__body .ext-form {
   max-width: none;
 }
+/* With a sheet open its menus are solid, as over a dialog: the glass would show the sheet's buttons through its rows. */
+body:has(.ext-panel) .ac-menu {
+  background: var(--glass-solid);
+}
 .ext-dialog {
   display: flex;
   flex-direction: column;
@@ -645,9 +704,17 @@ button.ext-row {
   overflow-wrap: anywhere;
 }
 
-/* The extension's pages under its title. */
+/* The extension's pages under its title, the strip's hairline across the header's whole width. */
 .ext-tabs-row {
+  flex: 1 1 100%;
   margin-top: var(--space-2);
+}
+/* A Tabs node: room between the strip and its panel, so a first card's border doesn't sit on the strip's line. */
+.ext-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
 }
 
 /* ── Settings › Connectors › Extensions ─────────────────────────────────────────────────────────────────────────── */
@@ -795,9 +862,8 @@ a.ext-install__name:hover {
 .ext-review__more .ac-disclosure__body {
   padding-top: var(--space-3);
 }
+/* The review scrolls as one: the description grows it instead of scrolling inside it. */
 .ext-review__readme {
-  max-height: 240px;
-  overflow: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-size: var(--text-sm);

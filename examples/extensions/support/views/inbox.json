@@ -10,15 +10,18 @@
       "order": "updatedAt",
       "desc": true,
       "limit": 200
-    }
+    },
+    "open": { "from": "tickets", "where": { "status": "open" }, "count": true },
+    "all": { "from": "tickets", "count": true }
   },
   "root": {
     "type": "Page",
     "title": { "t": "inbox.title" },
-    "subtitle": { "t": "inbox.subtitle", "count": "=count(data.tickets)" },
+    "subtitle": { "t": "inbox.subtitle", "count": "=data.open ?? 0" },
     "actions": [
       {
         "type": "Button",
+        "visible": "=data.all > 0 || state.q",
         "label": { "t": "ticket.new" },
         "icon": "plus",
         "variant": "primary",
@@ -57,8 +60,16 @@
         "empty": {
           "type": "Empty",
           "icon": "inbox",
-          "title": "=state.q ? t('inbox.noMatch') : t('inbox.empty')",
-          "text": { "t": "inbox.emptyText" }
+          "title": "=state.q ? t('inbox.noMatch') : (!data.all ? t('inbox.emptyAll') : (state.status == 'pending' ? t('inbox.emptyPending') : (state.status == 'solved' ? t('inbox.emptySolved') : t('inbox.empty'))))",
+          "text": "=state.q ? t('inbox.noMatchText') : (!data.all || state.status == 'open' ? t('inbox.emptyText') : '')",
+          "action": {
+            "type": "Button",
+            "visible": "=!state.q && !data.all",
+            "label": { "t": "ticket.new" },
+            "icon": "plus",
+            "variant": "primary",
+            "on": { "press": { "open": "new-ticket" } }
+          }
         }
       }
     ]

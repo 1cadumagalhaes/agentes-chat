@@ -33,6 +33,8 @@ export interface ExtensionSummary {
   pages: ExtensionPage[];
   /** The levels its tools come in for agents: empty when it gives agents nothing. */
   agentLevels: Exclude<ExtensionLevel, "none">[];
+  /** Some table lets agents delete records: its write level deletes too, and the level's words say so. */
+  agentDeletes: boolean;
   installedAt: string;
   updatedAt: string;
 }
@@ -52,6 +54,8 @@ export interface ExtensionDetail extends ExtensionSummary {
   capabilities: Capabilities;
   /** ISO 4217: the workspace's money, for a money field that names none; the same for every member. */
   currency: string;
+  /** Its README in the language asked for when it has one (`README.<tag>.md`), else `README.md`. */
+  readme: string | null;
 }
 
 /** What a package is and what it would be allowed to do, before installing it. */
@@ -75,6 +79,7 @@ export interface ExtensionPreview {
   changes: string[];
   /** Why it can't be installed as it is (`extension.not_newer`, `extension.key_changed`…). */
   blocked: { code: string; message: string } | null;
+  /** Its README in the language asked for when it has one (`README.<tag>.md`), else `README.md`. */
   readme: string | null;
 }
 
