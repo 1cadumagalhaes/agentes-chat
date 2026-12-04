@@ -2147,6 +2147,19 @@ export const en = {
       leadAny_female: "Today she already starts her first delivery.",
       plan: "{{name}} plan",
       perMonth: "a month",
+      /**
+       * What the billing service takes off the plan for this workspace (the link it came by), in a green chip beside
+       * the plan's name: `{{percent}}` off for `{{count}}` monthly payments. A minus sign (−), as prices write it.
+       */
+      discount_one: "−{{percent}}% for {{count}} month",
+      discount_other: "−{{percent}}% for {{count}} months",
+      /** Read out before the plan's own price, struck before the lowered one. */
+      discountWas: "was",
+      /**
+       * After the plan's fine line while the chip shows: the button opens Checkout, which takes the discount off. A
+       * no-break space after its first word, so a wrap never leaves "The" alone at a line's end.
+       */
+      discountAtCheckout: "The\u00a0discount is applied at checkout.",
       fine_one: "Unlimited agents and up to {{count}} person. Cancel in one click.",
       fine_other: "Unlimited agents and up to {{count}} people. Cancel in one click.",
       finePersonal: "Unlimited agents, just for you. Cancel in one click.",

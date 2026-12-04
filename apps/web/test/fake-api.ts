@@ -2243,6 +2243,10 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         if (state.billingLinkError) throw state.billingLinkError;
         return { url: `https://billing.example.com/link?t=${from}`, expiresAt: NOW.toISOString() };
       },
+      billingOffer: async (orgId) => {
+        log("orgs.billingOffer", orgId);
+        return { url: `https://billing.example.com/offer.json?t=sealed-${orgId}`, expiresAt: NOW.toISOString() };
+      },
       movePlan: async (orgId, to) => {
         log("orgs.movePlan", orgId, to);
       },

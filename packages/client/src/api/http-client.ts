@@ -771,6 +771,7 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         request<{ url: string; expiresAt: string }>(`${org(orgId)}/billing-link`, {
           json: { from, returnTo, ...(plan ? { plan } : {}) },
         }),
+      billingOffer: (orgId) => request<{ url: string; expiresAt: string }>(`${org(orgId)}/billing-offer`),
       movePlan: async (orgId, to) => {
         await request(`${org(orgId)}/plan-move`, { json: { to } });
       },

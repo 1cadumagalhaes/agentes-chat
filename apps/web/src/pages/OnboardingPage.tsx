@@ -39,6 +39,7 @@ import {
   stepCount,
   stepIndex,
 } from "@agenteschat/client/lib/onboarding";
+import { can } from "@agenteschat/client/lib/permissions";
 import { finishOnboarding, isRightHand, RIGHT_HAND_DEFAULT } from "@agenteschat/client/lib/right-hand";
 import { browserTimezone, timezoneName } from "@agenteschat/client/lib/routines";
 import { isPersonal } from "@agenteschat/client/lib/workspace-mode";
@@ -78,7 +79,7 @@ import { sendNewLink } from "@/lib/email-confirmation";
 import { lookOf } from "@/lib/look";
 import { useOpenParam } from "@/lib/open-param";
 import { usePaidPlan, usePaidReturn } from "@/lib/paid-return";
-import { usePlanOffer } from "@/lib/plan-offer";
+import { usePlanDiscount, usePlanOffer } from "@/lib/plan-offer";
 import { returnPlace } from "@/lib/return-to";
 import { STORAGE_KEYS, sessionStore, storage } from "@/lib/storage";
 import { useToast } from "@/lib/toast";
@@ -275,13 +276,15 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
   // Read from the first step, so the plan step has it when it opens.
   const plans = usePlanOffer(i18n.language, { alone: personalNow });
   const offer = plans.offer;
+  const cut = usePlanDiscount(orgId, i18n.language, offer?.key, can(mine, "manage_billing"));
   // What this tab came back from buying, by its name: over the AI step and on the photo's first row.
   const bought = usePaidPlan(orgId ?? "", mine?.standing);
   const boughtPlan = usePlanOffer(i18n.language, { key: bought?.plan, enabled: Boolean(bought?.plan) });
   const known =
     loaded &&
     !(deciding && frozen === null) &&
-    !(step === "plan" && plans.loading) &&
+    // The price opens as it stays: never the plan's own, struck a moment later.
+    !(step === "plan" && (plans.loading || cut.loading)) &&
     !(step === "agent" && firstAgents.isLoading);
   const name = mine?.name ?? "";
   const zoneNow = zone ?? settings.data?.timezone ?? browserTimezone() ?? "UTC";
@@ -924,6 +927,7 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
             agent={agentFace}
             area={area === "custom" ? null : area}
             offer={offer}
+            discount={cut.discount}
             personal={personalNow}
             confirming={paid}
             skipping={open.isPending}

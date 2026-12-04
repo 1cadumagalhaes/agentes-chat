@@ -2181,6 +2181,11 @@ html:not([data-pointer]) .ac-eventpill__action:focus-visible {
   background: var(--agent-soft);
   color: var(--info);
 }
+/* The soft green of `.ac-tick`, its words mixed a fifth toward the ink: plain --ok on the tint is under 4.5:1 in light. */
+.ac-chip--saving {
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  color: color-mix(in srgb, var(--ok) 80%, var(--ink));
+}
 .ac-chip .ac-icon {
   flex: none;
   width: 14px;

@@ -4831,6 +4831,18 @@
   "onboarding.hire.perMonth": {
     "value": "a month"
   },
+  "onboarding.hire.discount": {
+    "value": {
+      "one": "−{{percent}}% for {{count}} month",
+      "other": "−{{percent}}% for {{count}} months"
+    }
+  },
+  "onboarding.hire.discountWas": {
+    "value": "was"
+  },
+  "onboarding.hire.discountAtCheckout": {
+    "value": "The discount is applied at checkout."
+  },
   "onboarding.hire.fine": {
     "value": {
       "one": "Unlimited agents and up to {{count}} person. Cancel in one click.",
