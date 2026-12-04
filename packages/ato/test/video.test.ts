@@ -217,8 +217,8 @@ describe("embedUrl", () => {
     expect(embedUrl(vimeo(), { origin, start: 0 })).toBe("https://player.vimeo.com/video/76979871?dnt=1&autoplay=1");
   });
 
-  test("Loom's, bare: it takes no start and sends nothing", () => {
-    expect(embedUrl(loom, { origin, start: 30 })).toBe(`https://www.loom.com/embed/${LOOM}`);
+  test("Loom's plays at the press (one press, not its own play key too), and takes no start", () => {
+    expect(embedUrl(loom, { origin, start: 30 })).toBe(`https://www.loom.com/embed/${LOOM}?autoplay=1`);
   });
 
   test("the player page frames only the three players", () => {

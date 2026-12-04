@@ -257,7 +257,8 @@ export function embedUrl(video: EmbedVideo, at: { origin: string; start: number 
     const hash = video.hash ? `h=${encodeURIComponent(video.hash)}&` : "";
     return `${frame}${id}?${hash}dnt=1&autoplay=1${start > 0 ? `#t=${start}s` : ""}`;
   }
-  return `${frame}${id}`;
+  // Loom takes no start; without `autoplay` its player shows a play key of its own, so the person would press twice.
+  return `${frame}${id}?autoplay=1`;
 }
 
 /** `0:05`, `4:05`, `1:02:03`. (Not `formatClock`: `@agenteschat/client/lib/format` has one for a time of day.) */

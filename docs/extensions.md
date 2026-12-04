@@ -485,9 +485,9 @@ be paused from outside, another video or a voice message starting puts it back t
 
 Installing shows whether an extension plays video files (`Video`) or a site's videos (`Embed`), and an update that
 adds one asks again. On a phone, a `Video` plays in the system's player and an `Embed` in the site's (see
-[On a phone](#on-a-phone)). The `courses` example uses both: a course's intro is an `Embed` when its address is on
-one of the three sites and a `Video` otherwise (each `visible` by the address), and each lesson an `Embed` that starts
-again where the person stopped.
+[On a phone](#on-a-phone)). The `courses` example uses both: a course's intro and each lesson are an `Embed` when the
+address is on one of the three sites and a `Video` otherwise (each `visible` by the address), and a lesson starts again
+where the person stopped.
 
 ## Formulas
 

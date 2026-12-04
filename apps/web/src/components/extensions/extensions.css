@@ -357,11 +357,21 @@
   text-align: start;
   cursor: pointer;
 }
+/*
+ * The kit's key is drawn to sit on a playing video's black; on the cover's plate it is one surface up (as inside any
+ * raised surface) with the elevations' hairline, or in dark it would be darker than the plate it sits on.
+ */
 .ext-video__cover .ac-video__big {
+  --raised: var(--raised-2);
   position: static;
   grid-row: 2;
   place-self: center;
   margin: 0;
+  box-shadow:
+    var(--top),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.08),
+    0 10px 24px -8px rgba(0, 0, 0, 0.55),
+    0 0 0 1px var(--line);
 }
 .ext-video__cover:hover .ac-video__big {
   transform: scale(1.06);

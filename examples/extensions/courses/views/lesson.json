@@ -91,6 +91,42 @@
           "children": [
             {
               "type": "Embed",
+              "visible": "=contains(data.lesson.video, 'youtu') || contains(data.lesson.video, 'vimeo.com') || contains(data.lesson.video, 'loom.com')",
+              "source": "=data.lesson.video",
+              "title": "=data.lesson.title",
+              "start": "=first(data.mine, it.lesson == params.id).done ? null : first(data.mine, it.lesson == params.id).position",
+              "on": {
+                "progress": {
+                  "if": "=first(data.mine, it.lesson == params.id)",
+                  "then": {
+                    "data.update": "progress",
+                    "id": "=first(data.mine, it.lesson == params.id).id",
+                    "values": {
+                      "position": "=position",
+                      "duration": "=duration",
+                      "percent": "=max([percent, first(data.mine, it.lesson == params.id).percent ?? 0])",
+                      "done": "=first(data.mine, it.lesson == params.id).done || percent >= 90"
+                    }
+                  },
+                  "else": {
+                    "data.insert": "progress",
+                    "values": {
+                      "lesson": "=params.id",
+                      "course": "=params.course",
+                      "person": "=user.id",
+                      "position": "=position",
+                      "duration": "=duration",
+                      "percent": "=percent",
+                      "done": "=percent >= 90"
+                    }
+                  }
+                },
+                "end": { "toast": { "t": "lesson.finished" }, "tone": "success" }
+              }
+            },
+            {
+              "type": "Video",
+              "visible": "=!(contains(data.lesson.video, 'youtu') || contains(data.lesson.video, 'vimeo.com') || contains(data.lesson.video, 'loom.com'))",
               "source": "=data.lesson.video",
               "title": "=data.lesson.title",
               "start": "=first(data.mine, it.lesson == params.id).done ? null : first(data.mine, it.lesson == params.id).position",

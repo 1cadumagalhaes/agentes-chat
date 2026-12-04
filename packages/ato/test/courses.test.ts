@@ -195,6 +195,39 @@ describe("the courses example", () => {
     ]);
   });
 
+  test("a lesson whose address is a video file plays in the app's player and saves the same way", async () => {
+    const file = lessonOf("l4", 4, "Answering customers", "https://videos.acme.example/support.mp4#t=5");
+    const m = memoryHost({ ...seed(), lessons: [...seed().lessons, file] });
+    const c = new AtoController(courses(), m.host, lessonPage("l4"));
+    await settle();
+    const video = () => {
+      const node = findAll(top(c).root, "Video")[0];
+      if (!node) throw new Error("expected the lesson's file player");
+      return node;
+    };
+    expect(findAll(top(c).root, "Embed")).toEqual([]);
+    expect(video().file?.url).toBe("https://videos.acme.example/support.mp4");
+    expect(video().start).toBe(5);
+
+    video().report({ type: "play", position: 5, duration: 120 });
+    for (let s = 6; s <= 15; s++) video().report({ type: "time", position: s, duration: 120 });
+    await settle();
+    expect(m.writes).toEqual([
+      {
+        op: "insert",
+        table: "progress",
+        values: { lesson: "l4", course: "c1", person: "u1", position: 15, duration: 120, percent: 12, done: false },
+      },
+    ]);
+    c.dispose();
+
+    // A site's lesson draws no file player.
+    const site = new AtoController(courses(), memoryHost(seed()).host, lessonPage("l1"));
+    await settle();
+    expect(findAll(top(site).root, "Video")).toEqual([]);
+    site.dispose();
+  });
+
   test("a lesson with nothing to resume starts where its address says: never watched, or completed", async () => {
     const completed = mine("p1", "l2", { position: 600, percent: 100, done: true });
     for (const progress of [[], [completed]]) {
