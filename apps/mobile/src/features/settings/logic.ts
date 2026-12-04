@@ -36,6 +36,7 @@ import type { IconName } from "@/ui";
 export type SettingsSection =
   | "apps"
   | "integrations"
+  | "extensions"
   | "general"
   | "members"
   | "invites"
@@ -116,6 +117,15 @@ export const SETTINGS_SECTIONS: readonly SettingsEntry[] = [
     group: "connectors",
     icon: "bolt",
     href: "/settings/integrations",
+    allowed: (o) => can(o, "manage_connectors"),
+  },
+  // Extensions (ADR 0275): installing, turning off and removing one is for who manages connectors; its screens are
+  // everyone's, in You.
+  {
+    id: "extensions",
+    group: "connectors",
+    icon: "puzzle",
+    href: "/settings/extensions",
     allowed: (o) => can(o, "manage_connectors"),
   },
   // Dispositivos: every member sees the computers and the phones they reach, and connects their own (ADR 0025).

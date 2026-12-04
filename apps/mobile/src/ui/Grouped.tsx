@@ -392,8 +392,11 @@ export interface GroupedRowProps {
    * unless it comes with `valueLeading`.
    */
   value?: string;
-  /** The value in the color of what it says (an invitation's answer: "vai" green, "não vai" red), not faint. */
-  valueTone?: "ok" | "danger";
+  /**
+   * The value in the color of what it says, not faint: an invitation's answer ("vai" green, "não vai" red), a record's
+   * stage in its tone (`warn` amber, `info` the accent).
+   */
+  valueTone?: "ok" | "danger" | "warn" | "info";
   /** A short fact about the value, after it on its line ("Pela API"); a sentence goes in `sub`. */
   valueNote?: string;
   /** Drawn just before the value (a picked agent's face, a format's glyph). */
@@ -525,7 +528,16 @@ function Row({
   const tone = danger ? c.danger : accent ? c.agent : faint ? c.faint : c.ink;
   // A value's quiet color: the system's secondary label on iOS, the secondary ink on Android (Material's, at 4.5:1).
   const quiet = ANDROID ? c.muted : c.label2;
-  const valueColor = valueTone === "ok" ? c.ok : valueTone === "danger" ? c.danger : quiet;
+  const valueColor =
+    valueTone === "ok"
+      ? c.ok
+      : valueTone === "danger"
+        ? c.danger
+        : valueTone === "warn"
+          ? c.warn
+          : valueTone === "info"
+            ? c.agent
+            : quiet;
   // Android: what the row is set to is its summary under the label (Material's supporting text, as a setting's), its
   // note after it on that line; a value drawn with a picture (`valueLeading`: a face, a count) stays with it at the end.
   const summary = ANDROID && !valueLeading ? [value, valueNote].filter(Boolean).join(" · ") : "";

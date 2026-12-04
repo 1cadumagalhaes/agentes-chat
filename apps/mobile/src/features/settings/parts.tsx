@@ -68,6 +68,7 @@ interface SettingsPageProps {
   title: string;
   /** What the page is about (whose role, which channel): the bar's line under its title. */
   subtitle?: string | undefined;
+  /** A word on the bar's right (a form's "Save"); with `actions` it stands before them, as the system's bar has it. */
   action?: HeaderWordAction;
   /** An icon button on the bar's right in place of a word. Prefer `actions`. */
   right?: ReactNode;
@@ -106,9 +107,13 @@ function usePageRefresh(onRefresh: (() => Promise<unknown>) | undefined) {
   return onRefresh ? <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} /> : undefined;
 }
 
-/** A list of the workspace's settings under a large title: no subtitle, word or docked action (those are forms'). */
+/**
+ * A list of the workspace's settings under a large title: no subtitle or docked action (those are forms'); a word only
+ * where the list's main action has no icon of its own (an extension's "New deal").
+ */
 function LargeTitlePage({
   title,
+  action,
   right,
   actions,
   locked = false,
@@ -124,6 +129,7 @@ function LargeTitlePage({
       grouped
       keyboard={keyboard}
       {...(refreshControl ? { refreshControl } : {})}
+      {...(action ? { action } : {})}
       {...(actions ? { actions } : right ? { right } : {})}
     >
       <View style={styles.body}>
@@ -175,13 +181,11 @@ function CompactPage({
           ? { action: { ...action, busy: true } }
           : busy
             ? { right: <ActivityIndicator color={c.muted} /> }
-            : action
-              ? { action }
-              : actions
-                ? { actions }
-                : right
-                  ? { right }
-                  : {})}
+            : action || actions
+              ? { ...(action ? { action } : {}), ...(actions ? { actions } : {}) }
+              : right
+                ? { right }
+                : {})}
       />
       <KeyboardAwareScrollView
         style={styles.fill}

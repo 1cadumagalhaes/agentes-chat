@@ -1,6 +1,7 @@
 import { useOrg } from "@/providers/org";
 import { ConnectorsScreen } from "../connectors/ConnectorsScreen";
 import { DevicesScreen } from "../devices/DevicesScreen";
+import { ExtensionsScreen } from "../extensions/ExtensionsSettings";
 import { AccountPage } from "../me/AccountPage";
 import { InvitesScreen } from "../members/InvitesScreen";
 import { MembersPage } from "../members/MembersPage";
@@ -39,6 +40,7 @@ const SETTINGS_PAGE_VIEWS = {
   "/settings/access": () => <AccessScreen />,
   "/settings/apps": () => <AppsScreen />,
   "/settings/integrations": () => <IntegrationsScreen />,
+  "/settings/extensions": () => <ExtensionsScreen />,
   "/settings/devices": () => <DevicesScreen />,
   "/settings/storage": () => <StorageScreen />,
   "/settings/import": () => <ImportScreen />,

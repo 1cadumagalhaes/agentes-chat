@@ -224,6 +224,16 @@ export const WidgetBody = memo(function WidgetBody({
   );
 });
 
+/**
+ * A widget's data in one of the agents' colors with no agent behind it (an extension's chart, ADR 0275 §8): the same
+ * parts as a widget's own screen, a tapped bar saying its value.
+ */
+export function SpecView({ spec, color }: { spec: WidgetSpec; color: AgentColorName }) {
+  return (
+    <SpecBody spec={spec} color={color} big={false} bleed={false} compact={false} wide pickable showNote={false} />
+  );
+}
+
 function SpecBody({
   spec,
   color,

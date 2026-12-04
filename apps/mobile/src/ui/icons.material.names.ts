@@ -138,6 +138,13 @@ export const MATERIAL_NAMES: Record<IconName, string | null> = {
   curve: "conversion_path",
   elbow: "turn_right",
   heading: "format_size",
+  // Extensions (ADR 0275).
+  puzzle: "extension",
+  board: "view_kanban",
+  external: "open_in_new",
+  inbox: "inbox",
+  alert: "error",
+  settings: "tune",
 };
 
 /** The tab bar's glyphs on Android (`tabGlyphs.ts`): Agentes keeps our agent; the Drive is the folder (as `drive`). */

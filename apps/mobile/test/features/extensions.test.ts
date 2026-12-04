@@ -1,0 +1,318 @@
+import { describe, expect, test } from "bun:test";
+import { ATO_ICONS, type Presentation } from "@agenteschat/ato";
+import type { RButton, RFrame, RMenu, RNode, RStack, RTable, RValue } from "@agenteschat/ato/runtime";
+import {
+  atoIcon,
+  barOf,
+  DATE_MONTHS,
+  dayChoicesOf,
+  dayOf,
+  EXTENSION_ICON,
+  extensionHref,
+  holdsFields,
+  isToolbar,
+  menuItems,
+  momentOf,
+  monthChoices,
+  nextToPresent,
+  optionKey,
+  partsOf,
+  routeOfFrame,
+  rowTone,
+  staysRow,
+  tableRows,
+  timeChoices,
+  valueText,
+} from "../../src/features/extensions/logic";
+import { ICONS } from "../../src/ui/icons.data";
+import { MATERIAL_NAMES } from "../../src/ui/icons.material.names";
+import { SF_SYMBOLS } from "../../src/ui/icons.sf";
+
+/** An extension's screens on the phone (ADR 0275 §8): what decides without drawing. */
+
+const WORDS = { yes: "Yes", no: "No", unknownPerson: "Someone", unknownAgent: "An agent" };
+const none = () => {};
+
+const text = (t: string): RValue => ({ kind: "text", text: t });
+const status = (t: string, tone: "success" | "warning" | "danger" | "neutral" | "info"): RValue => ({
+  kind: "status",
+  text: t,
+  tone,
+});
+const button = (key: string, over: Partial<RButton> = {}): RButton => ({
+  type: "Button",
+  key,
+  label: key,
+  icon: null,
+  variant: "secondary",
+  disabled: false,
+  busy: false,
+  press: none,
+  ...over,
+});
+const stack = (direction: RStack["direction"], children: RNode[]): RStack => ({
+  type: "Stack",
+  key: "s",
+  direction,
+  gap: "medium",
+  align: "start",
+  justify: "start",
+  wrap: false,
+  children,
+});
+const node = (type: string, over: object = {}) => ({ type, key: type, ...over }) as unknown as RNode;
+const frame = (id: string, presentation: Presentation): RFrame => ({
+  id,
+  view: "v",
+  presentation,
+  title: id,
+  loading: false,
+  error: null,
+  retry: none,
+  refresh: async () => {},
+  close: none,
+  root: null,
+});
+
+describe("icons and tones", () => {
+  test("every icon a package may name is one of ours, with the system's symbol on both phones", () => {
+    for (const name of ATO_ICONS) {
+      const icon = atoIcon(name);
+      expect({ name, ours: icon in ICONS }).toEqual({ name, ours: true });
+      expect({ name, sf: SF_SYMBOLS[icon] !== undefined, material: MATERIAL_NAMES[icon] !== undefined }).toEqual({
+        name,
+        sf: true,
+        material: true,
+      });
+    }
+  });
+
+  test("a name this build doesn't know, none, or one off the object's prototype is the extension's mark", () => {
+    expect(atoIcon("rocket")).toBe(EXTENSION_ICON);
+    expect(atoIcon(null)).toBe(EXTENSION_ICON);
+    expect(atoIcon(undefined)).toBe(EXTENSION_ICON);
+    expect(atoIcon("constructor")).toBe(EXTENSION_ICON);
+    expect(atoIcon("__proto__")).toBe(EXTENSION_ICON);
+    expect(atoIcon("rocket", "mail")).toBe("mail");
+    expect(atoIcon("board")).toBe("board");
+  });
+
+  test("a tone's color in a row's value; a neutral one stays the value's quiet color", () => {
+    expect(rowTone("success")).toBe("ok");
+    expect(rowTone("danger")).toBe("danger");
+    expect(rowTone("warning")).toBe("warn");
+    expect(rowTone("info")).toBe("info");
+    expect(rowTone("neutral")).toBeUndefined();
+    expect(rowTone(null)).toBeUndefined();
+  });
+});
+
+describe("values", () => {
+  test("each kind as one line; nothing for an empty one or blank text", () => {
+    expect(valueText({ kind: "empty" }, WORDS)).toBeNull();
+    expect(valueText(text("  "), WORDS)).toBeNull();
+    expect(valueText(text("Acme"), WORDS)).toBe("Acme");
+    expect(valueText(status("Won", "success"), WORDS)).toBe("Won");
+    expect(valueText({ kind: "person", id: "u1", name: "Ana Souza", agent: false }, WORDS)).toBe("Ana Souza");
+    expect(valueText({ kind: "person", id: "u1", name: null, agent: false }, WORDS)).toBe("Someone");
+    expect(valueText({ kind: "person", id: "a1", name: null, agent: true }, WORDS)).toBe("An agent");
+    expect(valueText({ kind: "link", text: "acme.com", href: "https://acme.com", open: none }, WORDS)).toBe("acme.com");
+    expect(valueText({ kind: "boolean", value: true }, WORDS)).toBe("Yes");
+    expect(valueText({ kind: "boolean", value: false }, WORDS)).toBe("No");
+  });
+
+  test("an option's key for any plain value, null when none holds it", () => {
+    const options = [
+      { key: "0", value: 1, label: "One" },
+      { key: "1", value: "a", label: "A" },
+      { key: "2", value: null, label: "None" },
+      { key: "3", value: { x: 1 }, label: "X" },
+    ];
+    expect(optionKey(options, 1)).toBe("0");
+    expect(optionKey(options, "a")).toBe("1");
+    expect(optionKey(options, undefined)).toBe("2");
+    expect(optionKey(options, { x: 1 })).toBe("3");
+    expect(optionKey(options, "1")).toBeNull();
+  });
+});
+
+describe("collections on a phone", () => {
+  test("a table's rows as list rows: the first column the title, a status at the end, the rest on one line", () => {
+    const press = () => {};
+    const table: RTable = {
+      type: "Table",
+      key: "t",
+      columns: [
+        { key: "name", label: "Name", align: "start" },
+        { key: "owner", label: "Owner", align: "start" },
+        { key: "stage", label: "Stage", align: "start" },
+        { key: "amount", label: "Amount", align: "end" },
+      ],
+      rows: [
+        {
+          key: "d1",
+          cells: [text("Acme"), text("Bruno Lima"), status("Won", "success"), text("R$ 1.200")],
+          press,
+        },
+        { key: "d2", cells: [{ kind: "empty" }, { kind: "empty" }, status("Open", "neutral"), text("")], press: null },
+      ],
+      empty: null,
+    };
+    expect(tableRows(table, WORDS)).toEqual([
+      { key: "d1", title: "Acme", sub: "Bruno Lima · R$ 1.200", end: { text: "Won", tone: "ok" }, press },
+      { key: "d2", title: "—", sub: null, end: { text: "Open", tone: undefined }, press: null },
+    ]);
+  });
+
+  test("with no status, an amount (a column aligned to the end) is the row's end", () => {
+    const table: RTable = {
+      type: "Table",
+      key: "t",
+      columns: [
+        { key: "name", label: "Name", align: "start" },
+        { key: "amount", label: "Amount", align: "end" },
+        { key: "city", label: "City", align: "start" },
+      ],
+      rows: [{ key: "r", cells: [text("Acme"), text("R$ 90"), text("Recife")], press: null }],
+      empty: null,
+    };
+    expect(tableRows(table, WORDS)[0]).toMatchObject({ sub: "Recife", end: { text: "R$ 90", tone: undefined } });
+  });
+
+  test("a toolbar's controls stand one under the other; small things stay a row", () => {
+    const search = node("SearchField");
+    expect(isToolbar(stack("horizontal", [search, button("New")]))).toBe(true);
+    expect(isToolbar(stack("vertical", [search]))).toBe(false);
+    expect(staysRow(stack("horizontal", [node("Text"), node("Status"), button("Edit")]))).toBe(true);
+    expect(staysRow(stack("horizontal", [node("Text"), node("Toggle")]))).toBe(false);
+    expect(staysRow(stack("horizontal", [node("Table")]))).toBe(false);
+    expect(staysRow(stack("vertical", [node("Text")]))).toBe(false);
+  });
+
+  test("a screen holds fields when a form or a reply is anywhere in it", () => {
+    const form = node("Form");
+    const page = (children: RNode[], actions: RNode[] = []) => node("Page", { children, actions });
+    const section = (children: RNode[]) => node("Section", { children, actions: [] });
+    expect(holdsFields(null)).toBe(false);
+    expect(holdsFields(page([node("Text")]))).toBe(false);
+    expect(holdsFields(page([section([stack("vertical", [form])])]))).toBe(true);
+    expect(holdsFields(page([node("Split", { main: node("Thread"), side: node("Composer") })]))).toBe(true);
+    expect(holdsFields(page([node("Tabs", { children: [form] })]))).toBe(true);
+    expect(holdsFields(page([], [form]))).toBe(true);
+  });
+});
+
+describe("the page's buttons in the bar", () => {
+  test("the main one first (its icon, or its words), every other button and each menu's choices in one menu", () => {
+    const create = button("New deal", { variant: "primary", icon: "plus" });
+    const exportCsv = button("Export", { busy: true });
+    const menu: RMenu = {
+      type: "Menu",
+      key: "m",
+      label: null,
+      icon: "more",
+      items: [
+        { key: "a", label: "Archive", icon: "archive", tone: "neutral", press: none },
+        { key: "d", label: "Delete", icon: null, tone: "danger", press: none },
+      ],
+    };
+    const segmented = node("Segmented");
+    const bar = barOf([exportCsv, segmented, create, menu]);
+    expect(bar.main).toMatchObject({ key: "New deal", icon: "plus", danger: false, disabled: false });
+    expect(bar.more.map((i) => [i.key, i.icon, i.danger, i.disabled])).toEqual([
+      ["Export", null, false, true],
+      ["a", "archive", false, false],
+      ["d", null, true, false],
+    ]);
+    expect(bar.inline).toEqual([segmented]);
+    expect(menuItems(menu).map((i) => i.label)).toEqual(["Archive", "Delete"]);
+  });
+
+  test("with no primary button the first one leads; with none, nothing does", () => {
+    expect(barOf([button("One"), button("Two")]).main?.key).toBe("One");
+    expect(barOf([node("Select")]).main).toBeNull();
+  });
+});
+
+describe("frames over the page", () => {
+  test("a sheet is a pushed screen, a dialog the system's sheet, and anything over a dialog a sheet too", () => {
+    const frames = [frame("f1", "page"), frame("f2", "sheet"), frame("f3", "dialog"), frame("f4", "sheet")];
+    expect(routeOfFrame(frames, 1)).toBe("push");
+    expect(routeOfFrame(frames, 2)).toBe("sheet");
+    expect(routeOfFrame(frames, 3)).toBe("sheet");
+  });
+
+  test("each screen presents the frame right over it, once", () => {
+    const frames = [frame("f1", "page"), frame("f2", "sheet")];
+    expect(nextToPresent(frames, 0, new Set())?.id).toBe("f2");
+    expect(nextToPresent(frames, 0, new Set(["f2"]))).toBeNull();
+    expect(nextToPresent(frames, 1, new Set())).toBeNull();
+  });
+
+  test("a view's address carries its params and its name only when it has them", () => {
+    expect(extensionHref("e1", "deals")).toEqual({
+      pathname: "/extension/[id]/[view]",
+      params: { id: "e1", view: "deals" },
+    });
+    expect(extensionHref("e1", "deal", { dealId: "d1" }, "Deal")).toEqual({
+      pathname: "/extension/[id]/[view]",
+      params: { id: "e1", view: "deal", p: '{"dealId":"d1"}', t: "Deal" },
+    });
+  });
+});
+
+describe("dates in two steps", () => {
+  const today = new Date(2026, 11, 4, 9);
+
+  test("a day is a day the month has, at noon on the person's clock", () => {
+    expect(dayOf("2026-02-28")?.getDate()).toBe(28);
+    expect(dayOf("2026-02-28")?.getHours()).toBe(12);
+    expect(dayOf("2026-02-31")).toBeNull();
+    expect(dayOf("2026-13-01")).toBeNull();
+    expect(dayOf("tomorrow")).toBeNull();
+  });
+
+  test("this month and the twelve after it, and first the month it holds when that one is earlier", () => {
+    const months = monthChoices(today, null, "en");
+    expect(months).toHaveLength(DATE_MONTHS);
+    expect(months[0]).toEqual({ key: "2026-12", label: "December 2026" });
+    expect(months.at(-1)?.key).toBe("2027-12");
+    expect(
+      monthChoices(today, "2026-03-15", "en")
+        .map((m) => m.key)
+        .slice(0, 2),
+    ).toEqual(["2026-03", "2026-12"]);
+    expect(monthChoices(today, "2027-02-01", "en")).toHaveLength(DATE_MONTHS);
+    // Its name as an option starts in capitals, whatever case the language writes it in.
+    expect(monthChoices(today, null, "pt-BR")[0]?.label).toMatch(/^Dezembro/);
+  });
+
+  test("a month's days, each with its weekday; nothing for a month that isn't one", () => {
+    const days = dayChoicesOf("2026-02", "en");
+    expect(days).toHaveLength(28);
+    expect(days[0]?.key).toBe("2026-02-01");
+    expect(days.at(-1)?.key).toBe("2026-02-28");
+    expect(days[0]?.label).toContain("Feb");
+    expect(dayChoicesOf("2028-02", "en")).toHaveLength(29);
+    expect(dayChoicesOf("2026-13", "en")).toEqual([]);
+    expect(dayChoicesOf("soon", "en")).toEqual([]);
+  });
+
+  test("every half hour, and the time it holds when it falls between them", () => {
+    expect(timeChoices(null)).toHaveLength(48);
+    expect(timeChoices(null).slice(0, 3)).toEqual(["00:00", "00:30", "01:00"]);
+    const between = timeChoices("09:15");
+    expect(between).toHaveLength(49);
+    expect(between.slice(between.indexOf("09:00"), between.indexOf("09:00") + 3)).toEqual(["09:00", "09:15", "09:30"]);
+  });
+
+  test("a moment is its day and its time on the person's clock, and back", () => {
+    const moment = momentOf("2026-12-03", "14:30");
+    expect(moment).not.toBeNull();
+    expect(partsOf(moment)).toEqual({ day: "2026-12-03", time: "14:30" });
+    expect(momentOf("2026-02-31", "14:30")).toBeNull();
+    expect(momentOf("2026-12-03", "2pm")).toBeNull();
+    expect(partsOf("not a moment")).toBeNull();
+    expect(partsOf(42)).toBeNull();
+  });
+});

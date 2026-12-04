@@ -142,6 +142,13 @@ export const SF_SYMBOLS: Record<IconName, { sf: SFSymbolName; fill?: SFSymbolNam
   curve: { sf: "point.topleft.down.to.point.bottomright.curvepath" },
   elbow: { sf: "arrow.turn.down.right" },
   heading: { sf: "textformat.size" },
+  // Extensions (ADR 0275).
+  puzzle: { sf: "puzzlepiece.extension", fill: "puzzlepiece.extension.fill" },
+  board: { sf: "rectangle.split.3x1", fill: "rectangle.split.3x1.fill" },
+  external: { sf: "arrow.up.right.square", fill: "arrow.up.right.square.fill" },
+  inbox: { sf: "tray", fill: "tray.fill" },
+  alert: { sf: "exclamationmark.circle", fill: "exclamationmark.circle.fill" },
+  settings: { sf: "slider.horizontal.3" },
 };
 
 /** The symbol for an icon (its filled form when `filled` and the system has one), or null to draw our own. */

@@ -34,6 +34,7 @@ import { CoverBarBackdrop, CoverParallax, useCoverScroll } from "@/ui/cover";
 import { router } from "@/ui/navigation";
 import { useReadableSide } from "@/ui/pane";
 import { openPage } from "../ai/parts";
+import { ExtensionGroups } from "../extensions/MeGroups";
 import { confirmAction, Uploading } from "../settings/parts";
 import { AgentFace } from "../shared/Face";
 import { useColors, useDirectory, useMeId, useOwnsAgent } from "../shared/hooks";
@@ -541,6 +542,8 @@ function MePage() {
 
           <GroupedHeader>{t("mobile.me.work")}</GroupedHeader>
           <GroupedList>{(personal ? PERSONAL_WORK : TEAM_WORK).map((key) => work[key])}</GroupedList>
+          {/* The workspace's extensions, each with its pages (ADR 0275 §8), after the work they sit beside. */}
+          <ExtensionGroups />
 
           <GroupedHeader>{t("mobile.me.preferences")}</GroupedHeader>
           <GroupedList>

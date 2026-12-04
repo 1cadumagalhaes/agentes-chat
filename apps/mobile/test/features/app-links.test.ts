@@ -102,6 +102,14 @@ describe("web addresses → the app's screens", () => {
     expect(to("/settings/about")).toBe("/me/about");
     expect(to("/task-manager")).toBe("/task-manager");
     expect(to("/task-manager?task=r1")).toBe("/task-manager/r1");
+    // An extension's pages (ADR 0275 §8): a view with the params a screen opened it with, or its first page.
+    const deal = encodeURIComponent(JSON.stringify({ dealId: "d1" }));
+    expect(to("/extensions/e1")).toBe("/extension/e1");
+    expect(to("/extensions/e1/deals")).toBe("/extension/e1/deals");
+    expect(to(`/extensions/e1/deal?p=${deal}`)).toBe(`/extension/e1/deal?p=${deal}`);
+    // Params that aren't plain values under allowed names are dropped whole, as the web drops them.
+    expect(to(`/extensions/e1/deal?p=${encodeURIComponent('{"a":[1]}')}`)).toBe("/extension/e1/deal");
+    expect(to("/extensions/e1/deal?p=%7Bnot%20json")).toBe("/extension/e1/deal");
   });
 
   test("an Abrir card opens the app's own screen wherever the app has the page, the website only where it hasn't", () => {
@@ -144,6 +152,8 @@ describe("web addresses → the app's screens", () => {
       expect(appLinkFromUrl(`${W}/org/${O}${path}`)).toEqual({ web: `/org/${O}${path}` });
     expect(appLinkFromUrl(`${W}/org/${O}/calendar`)).toEqual({ web: `/org/${O}/calendar` });
     expect(appLinkFromUrl(`${W}/org/${O}/c/..%2F..`)).toEqual({ web: `/org/${O}/c/..%2F..` });
+    expect(appLinkFromUrl(`${W}/org/${O}/extensions/e1/..%2F..`)).toEqual({ web: `/org/${O}/extensions/e1/..%2F..` });
+    expect(appLinkFromUrl(`${W}/org/${O}/extensions/..%2F..`)).toEqual({ web: `/org/${O}/extensions/..%2F..` });
     expect(appLinkFromUrl(`${W}/help/start`)).toEqual({ web: "/help/start" });
     expect(appLinkFromUrl("agenteschat://chat/c1")).toBeNull();
     expect(appLinkFromUrl("/chat/c1")).toBeNull();

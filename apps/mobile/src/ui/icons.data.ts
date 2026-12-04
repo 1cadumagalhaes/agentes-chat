@@ -277,6 +277,29 @@ export const ICONS = {
   curve: [p("M5 18.5C6.5 10 11 6 19 5.5")],
   elbow: [p("M5 18.5h7v-13h7")],
   heading: [p("M6 5.4v13.2M15.6 5.4v13.2M6 12h9.6")],
+  // Extensions (ADR 0275): the web's own drawings for the icons a package may name, on this grid.
+  /** An extension's mark where it names none: a puzzle piece, a knob on its top and on its right. */
+  puzzle: [
+    p(
+      "M4.2 9.6a1.8 1.8 0 0 1 1.8-1.8h2.7a2.1 2.1 0 1 1 3 0H14.4a1.8 1.8 0 0 1 1.8 1.8v2.7a2.1 2.1 0 1 1 0 3V18a1.8 1.8 0 0 1-1.8 1.8H6A1.8 1.8 0 0 1 4.2 18z",
+    ),
+  ],
+  /** A board: three columns of cards. */
+  board: [r(3.6, 4.2, 16.8, 15.6, 3), p("M7.8 8.4v7.2M12 8.4v4.2M16.2 8.4v5.4")],
+  /** An address outside the app. */
+  external: [
+    p(
+      "M13.8 4.2h6v6M19.8 4.2 11.4 12.6M18 13.8v4.8a1.2 1.2 0 0 1-1.2 1.2H5.4a1.2 1.2 0 0 1-1.2-1.2V7.2a1.2 1.2 0 0 1 1.2-1.2h4.8",
+    ),
+  ],
+  inbox: [
+    p("M3.6 13.8 6.24 5.4h11.52l2.64 8.4v4.2a1.2 1.2 0 0 1-1.2 1.2H4.8a1.2 1.2 0 0 1-1.2-1.2z"),
+    p("M3.6 13.8h4.8a3.6 3.6 0 0 0 7.2 0h4.8"),
+  ],
+  /** Something to look at: an exclamation in a circle. */
+  alert: [c(12, 12, 8.4), p("M12 7.8v4.8M12 16.2v.01")],
+  /** Settings: two sliders. */
+  settings: [p("M4.2 7.2h8.4M18.6 7.2h1.2M4.2 16.8h1.2M11.4 16.8h8.4"), c(15.6, 7.2, 2.4), c(8.4, 16.8, 2.4)],
 } satisfies Record<string, IconShape[]>;
 
 export type IconName = keyof typeof ICONS;

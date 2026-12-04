@@ -124,6 +124,7 @@ import { LandRow } from "../chats/HomeSection";
 import { AgentComputerCard } from "../computer/AgentComputerRow";
 import { KeptRunningList } from "../computer/KeptRunning";
 import { ConnectorIcon } from "../connectors/ConnectorIcon";
+import { useAgentExtensionLines } from "../extensions/agent-lines";
 import { openFile } from "../files/open";
 import { chatHref } from "../links/logic";
 import { UsageQueueSheet } from "../queue/UsageQueueSheet";
@@ -337,6 +338,8 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
   const statusLine = usePresenceOf().agent(id)?.status?.status ?? null;
   // Its owner or who manages it (the server's `canManage`: "Editar qualquer agente" where it reaches).
   const decides = mine || managesAgent(agent);
+  // The extensions that give agents tools (ADR 0275 §7), each at its level, beside its apps and mailboxes.
+  const extensions = useAgentExtensionLines(id, name, decides, details);
   // The request in the card above leaves the list, so it is said once.
   const did = didLines(forYou.data?.items).filter(
     (l) => !(waitingNow && l.href?.kind === "approval" && l.href.id === waitingNow.id),
@@ -689,7 +692,7 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
     return owner ? t("mobile.intentAgents.uses.asksOwner", { name: owner }) : t("mobile.intentAgents.uses.asksAdmins");
   };
   const usesNote =
-    uses.lines.length === 0 && mailboxes.length === 0
+    uses.lines.length === 0 && mailboxes.length === 0 && extensions.length === 0
       ? t("mobile.intentAgents.uses.empty")
       : uses.asks
         ? asksNote()
@@ -712,7 +715,7 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
           </GroupedList>
         </>
       ) : null}
-      {access.data || mailboxes.length > 0 ? (
+      {access.data || mailboxes.length > 0 || extensions.length > 0 ? (
         <>
           <GroupedHeader>{t("mobile.agent.canUse")}</GroupedHeader>
           <GroupedList>
@@ -811,6 +814,17 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
                 {...(m.remove && !m.remove.busy
                   ? { remove: { label: m.remove.label, onPress: m.remove.onPress } }
                   : {})}
+              />
+            ))}
+            {/* Its extensions (ADR 0275 §7): who decides for it picks a level in the row, as for a mailbox. */}
+            {extensions.map((x) => (
+              <GroupedRow
+                key={`ext:${x.id}`}
+                icon={x.icon}
+                label={x.name}
+                {...(x.sub ? { sub: x.sub, subLines: 2 } : {})}
+                value={x.level}
+                {...(x.onPress ? { menu: true, onPress: x.onPress } : {})}
               />
             ))}
             {ownMcp ? (

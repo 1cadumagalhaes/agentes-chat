@@ -6,9 +6,9 @@ import type { Context } from "hono";
  * Links to the website that open the phone app when it is installed (iOS universal links, Android App Links): an
  * invitation, "Esqueci a senha", an early-access sign-up, and a workspace's pages the app has a screen for (a
  * conversation and its message `?m=`, a DM, a thread, an agent, tasks, routines, approvals, the inbox, search, Drive,
- * the wiki, people, the task manager, the settings sections the app has). Without the app they stay links to the
- * website. The files
- * below are what iOS and Android fetch from our domain to trust the app with those paths.
+ * the wiki, people, the task manager, an extension's pages, the settings sections the app has). Without the app they
+ * stay links to the website. The files below are what iOS and Android fetch from our domain to trust the app with
+ * those paths.
  *
  * iOS reads the paths from here (`*` is any text); Android from the app's build (`APP_LINK_PATTERNS` in
  * apps/mobile/app.config.ts, kept equal by a test). The app maps each one to its screen
@@ -40,6 +40,7 @@ export const APP_LINK_PATHS = [
   "/org/*/wiki",
   "/org/*/wiki/*",
   "/org/*/members",
+  "/org/*/extensions/*",
   "/org/*/settings",
   "/org/*/settings/account",
   "/org/*/settings/notifications",

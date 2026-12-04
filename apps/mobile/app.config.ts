@@ -64,6 +64,7 @@ export const APP_LINK_PATTERNS = [
   "/org/*/wiki",
   "/org/*/wiki/*",
   "/org/*/members",
+  "/org/*/extensions/*",
   "/org/*/settings",
   "/org/*/settings/account",
   "/org/*/settings/notifications",

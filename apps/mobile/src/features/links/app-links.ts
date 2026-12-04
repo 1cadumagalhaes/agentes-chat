@@ -1,4 +1,6 @@
+import { isKey } from "@agenteschat/ato";
 import type { ApiClient, MessageCard } from "@agenteschat/client";
+import { viewParamsOf } from "@agenteschat/client/lib/extensions";
 import { messagePath } from "@agenteschat/client/lib/message-links";
 import { liveActivityTargetOf } from "../live-activity/props";
 import { isSafeId } from "../shared/logic";
@@ -140,6 +142,17 @@ function workspaceScreen(rest: string[], q: Record<string, string>): Record<stri
       return id && id.length <= 200 ? `/wiki/${encodeURIComponent(id)}` : null;
     case "members":
       return "/me/members";
+    case "extensions": {
+      // An extension's page (ADR 0275 §8): a view with the params a screen opened it with (`?p=`, checked as the web
+      // checks them), or its first page.
+      if (!isSafeId(id)) return null;
+      if (sub === undefined) return `/extension/${id}`;
+      if (!isKey(sub)) return null;
+      const params = viewParamsOf(q.p);
+      return params && Object.keys(params).length > 0
+        ? `/extension/${id}/${sub}?p=${encodeURIComponent(JSON.stringify(params))}`
+        : `/extension/${id}/${sub}`;
+    }
     case "settings":
       if (id === undefined) return "/settings";
       if (WEB_ONLY_QUERIES.some((key) => key in q)) return null;
