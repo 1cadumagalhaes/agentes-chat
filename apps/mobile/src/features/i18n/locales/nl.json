@@ -1090,6 +1090,7 @@
       "notifications": "meldingen, push, badges",
       "approvals": "goedkeuren, delegeren",
       "start": "openen, start, eerste scherm",
+      "homeLayout": "start, secties, verbergen, volgorde, widgets, favorieten",
       "activity": "tools, wat agents deden",
       "chatLook": "ballonnen, berichten, gesprek",
       "wallpaper": "achtergrond, wallpaper, foto",
@@ -1116,6 +1117,21 @@
       "import": "exporteren, importeren, migreren",
       "audit": "logboek, geschiedenis"
     }
+  },
+  "homeLayout": {
+    "title": "Gesprekken aanpassen",
+    "top": "Bovenaan",
+    "field": "Veld voor {{name}}",
+    "fieldHint": "Om met {{name}} te praten onder de titel",
+    "parts": "Wat er staat",
+    "widgetsHint": "De widgets van je agents",
+    "always": "Altijd",
+    "hint": "Houd de greep vast en sleep om de volgorde te wijzigen. De lijst met gesprekken staat er altijd. Geldt voor deze telefoon.",
+    "reset": "Terug naar standaard",
+    "move": "{{name}} verplaatsen",
+    "hide": "Verbergen in Gesprekken",
+    "hidden": "{{name}} staat niet meer in Gesprekken",
+    "options": "Opties voor {{name}}"
   },
   "me": {
     "title": "Jij",

@@ -1012,6 +1012,7 @@
       "notifications": "peringatan, push, lencana",
       "approvals": "setujui, delegasikan",
       "start": "buka, beranda, layar pertama",
+      "homeLayout": "beranda, bagian, sembunyikan, urutan, widget, favorit",
       "activity": "alat, apa yang dikerjakan agen",
       "chatLook": "gelembung, pesan, percakapan",
       "wallpaper": "latar, wallpaper, foto",
@@ -1038,6 +1039,21 @@
       "import": "ekspor, impor, migrasi",
       "audit": "log, riwayat"
     }
+  },
+  "homeLayout": {
+    "title": "Sesuaikan Obrolan",
+    "top": "Di atas",
+    "field": "Kolom {{name}}",
+    "fieldHint": "Untuk bicara dengan {{name}} di bawah judul",
+    "parts": "Yang tampil",
+    "widgetsHint": "Widget agen kamu",
+    "always": "Selalu",
+    "hint": "Tahan pegangan lalu seret untuk mengubah urutan. Daftar obrolan selalu tampil. Berlaku untuk ponsel ini.",
+    "reset": "Kembali ke default",
+    "move": "Pindahkan {{name}}",
+    "hide": "Sembunyikan dari Obrolan",
+    "hidden": "{{name}} sudah tidak ada di Obrolan",
+    "options": "Opsi {{name}}"
   },
   "me": {
     "title": "Kamu",
