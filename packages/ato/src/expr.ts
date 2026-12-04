@@ -59,8 +59,10 @@ export interface FunctionContext {
   now?: () => Date;
   /** The package's own message `key` in the person's language, `params` filled in. */
   t?: (key: string, params: Record<string, Value>) => string;
-  /** Label and tone of a choice option of the package's data (`label('deals', 'stage', item.stage)`). */
-  option?: (table: string, field: string, id: string) => { label: string; tone: string } | null;
+  /**
+   * Label, tone and place (from 0) of a choice option of the package's data (`label('deals', 'stage', item.stage)`).
+   */
+  option?: (table: string, field: string, id: string) => { label: string; tone: string; index?: number } | null;
   /** Display name of a person or an agent of the workspace, by id. */
   person?: (id: string) => string | null;
 }

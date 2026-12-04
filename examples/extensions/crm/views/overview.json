@@ -39,7 +39,8 @@
               {
                 "type": "Chart",
                 "kind": "bars",
-                "items": "=group(filter(data.deals, it.stage != 'lost'), 'stage', 'value')",
+                "format": "money",
+                "items": "=sort(group(filter(data.deals, it.stage != 'lost'), 'stage', 'value'), order('deals', 'stage', it.key))",
                 "label": "=label('deals', 'stage', item.key)",
                 "value": "=item.value"
               }

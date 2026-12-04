@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { type Bundle, readPackage } from "../src/bundle";
-import type { RFrame, RKanban, RNode, RPage } from "../src/nodes";
+import type { RChart, RFrame, RKanban, RNode, RPage } from "../src/nodes";
 import { AtoController, type AtoHost, type ConfirmRequest, type QueryInput, type WriteInput } from "../src/runtime";
 import type { AtoRecord } from "../src/schema";
 import { EXAMPLES, files, MANIFEST, readFolder, SCHEMA, view } from "./helpers";
@@ -33,6 +33,7 @@ function fakeHost(rows: AtoRecord[]) {
     locales: ["en"],
     currency: "USD",
     user: { id: "u1", name: "Ana Souza" },
+    systemLabel: (field) => (field === "updatedAt" ? "Updated" : field),
     directory: { name: (id) => (id === "u1" ? "Ana Souza" : null) },
     async query(input) {
       queries.push(input);
@@ -233,6 +234,8 @@ describe("runtime", () => {
     expect(byKey.value).toEqual({ kind: "text", text: "$48,000" });
     expect(byKey.owner).toEqual({ kind: "person", id: "u1", agent: false, name: "Ana Souza" });
     expect(byKey.email).toEqual({ kind: "empty" });
+    // The platform's own fields are named by the host, in the person's language: a package has no label for them.
+    expect(detail?.rows.find((r) => r.key === "updatedAt")?.label).toBe("Updated");
     c.dispose();
   });
 
@@ -275,6 +278,52 @@ describe("runtime", () => {
     await settle();
     expect(opened).toEqual([{ view: "note", params: { id: null, n: 2 } }]);
     expect(errors).toEqual(["Error: params.id is a list or a record, not a plain value"]);
+    c.dispose();
+  });
+
+  test("a chart of money takes the workspace's currency as the reader writes it; a share is drawn as a percent", async () => {
+    const sums = async (host: AtoHost) => {
+      const c = new AtoController(crm(), host, { view: "overview" });
+      await settle();
+      const chart = find(top(c).root, "Chart") as RChart;
+      c.dispose();
+      return chart;
+    };
+    const f = fakeHost(deals());
+    // In the stages' own order (`order`), whatever order the records came in.
+    expect(await sums(f.host)).toMatchObject({
+      unit: "$",
+      points: [
+        { label: "Lead", value: 48000 },
+        { label: "Proposal", value: 12000 },
+      ],
+    });
+    expect((await sums({ ...f.host, locales: ["pt-BR"], currency: "BRL" })).unit).toBe("R$");
+
+    const read = readPackage(
+      files({
+        "extension.json": MANIFEST,
+        "data/schema.json": SCHEMA,
+        "views/home.json": view({
+          type: "Page",
+          title: "Home",
+          children: [
+            {
+              type: "Chart",
+              kind: "bars",
+              format: "percent",
+              items: "=[0.25, 0.5]",
+              label: "=text(index)",
+              value: "=item",
+            },
+          ],
+        }),
+      }),
+    );
+    if (!read.ok) throw new Error("the package should read");
+    const c = new AtoController(read.bundle, fakeHost([]).host, { view: "home" });
+    await settle();
+    expect(find(top(c).root, "Chart")).toMatchObject({ unit: "%", points: [{ value: 25 }, { value: 50 }] });
     c.dispose();
   });
 });

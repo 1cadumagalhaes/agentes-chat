@@ -13,7 +13,7 @@ import {
   type ResolveContext,
   resolveNode,
 } from "./resolve";
-import { type AtoRecord, checkValue, type FieldProblem, type FieldSpec, safeUrl } from "./schema";
+import { type AtoRecord, checkValue, type FieldProblem, type FieldSpec, type SystemField, safeUrl } from "./schema";
 import { actionList, fieldOf, type Presentation, type QuerySpec, type ViewSpec, verbOf, type WhereOp } from "./view";
 
 /**
@@ -92,6 +92,8 @@ export interface AtoHost {
   back?(): void;
   /** A field problem in the person's language. */
   fieldError?(problem: FieldProblem): string;
+  /** The platform's own fields (`createdAt`, `updatedBy`…) in the person's language: no package can name them. */
+  systemLabel?(field: SystemField): string;
   /** A formula failed while drawing (for the developer tools; never shown to people). */
   onFormulaError?(error: unknown, source: string): void;
 }
@@ -165,8 +167,10 @@ export class AtoController {
       t: (key, params) => translate(tr, this.chain, key, params),
       option: (table, field, id) => {
         const t = Object.hasOwn(bundle.schema.tables, table) ? bundle.schema.tables[table] : undefined;
-        const o = fieldOf(t, field)?.options?.find((x) => x.id === id);
-        return o ? { label: staticText(o.label, tr, this.chain), tone: o.tone ?? "neutral" } : null;
+        const options = fieldOf(t, field)?.options ?? [];
+        const index = options.findIndex((x) => x.id === id);
+        const o = options[index];
+        return o ? { label: staticText(o.label, tr, this.chain), tone: o.tone ?? "neutral", index } : null;
       },
       person: (id) => {
         const m = /^(user|agent):(.+)$/.exec(id);
@@ -675,6 +679,7 @@ export class AtoController {
       chain: this.chain,
       frame: api,
       directory: this.host.directory,
+      ...(this.host.systemLabel ? { systemLabel: this.host.systemLabel } : {}),
       ...(this.host.onFormulaError ? { onError: this.host.onFormulaError } : {}),
     };
   }

@@ -12,6 +12,7 @@ import { recordAudit } from "../audit";
 import { caches } from "../cache";
 import { ConflictError, isUniqueViolation, NotFoundError, TooManyError, ValidationError } from "../errors";
 import { can, requirePermission } from "../organizations";
+import { workspaceCurrency } from "./currency";
 import { publishExtensionChanged } from "./events";
 import {
   type CheckedPackage,
@@ -365,11 +366,13 @@ export async function listExtensions(
     .map((r) => extensionSummary(r, locale));
 }
 
-/** What a screen needs to run an extension: its package, without the agents' guide. */
+/** What a screen needs to run an extension: its package, without the agents' guide, and the workspace's money. */
 export interface ExtensionDetail extends ExtensionSummary {
   bundle: Bundle;
   tables: ExtensionTableInfo[];
   capabilities: Capabilities;
+  /** ISO 4217: what a money field that names no currency is in (`workspaceCurrency`). */
+  currency: string;
 }
 
 /** `GET …/extensions/{id}`: an install with its package, for its screens (or its settings, for who manages it). */
@@ -391,6 +394,7 @@ export async function getExtension(
     bundle: { ...bundle, guide: null },
     tables: tablesOf(bundle, locale),
     capabilities: capabilitiesOfRow(row),
+    currency: await workspaceCurrency(db, orgId),
   };
 }
 

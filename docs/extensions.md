@@ -126,7 +126,8 @@ Each language is a flat file, `locales/<tag>.json` (`en`, `pt-BR`, `es`, `zh-Han
 ```
 
 `{name}` takes a parameter; numbers come out in the person's language. With a `count` parameter, the plural form is
-picked by the language's rules: `_one`, `_other`, and `_zero`, `_two`, `_few` or `_many` where the language has them.
+picked by the language's rules: `_one`, `_other`, and `_two`, `_few` or `_many` where the language has them. A `_zero`
+form, when written, is used for a count of 0 in every language (`"No open deals"` rather than `"0 open deals"`).
 A text is looked up in the person's language, then its base language (`pt` for `pt-BR`), then the package's default,
 then English. Every key a package uses must exist in its default language; a key found nowhere shows as itself.
 
@@ -169,7 +170,7 @@ A table has a `label` (the table's name), an `item` (one record's name: "Deal"),
 | Field type | Holds |
 | --- | --- |
 | `text` | Text, up to `max` characters (2,000 when left out, 20,000 at most); `min` is its shortest; `multiline` for several lines in forms. |
-| `number`, `money` | A number between `min` and `max`. `money` keeps two decimals and takes a `currency` (ISO 4217, `"BRL"`). |
+| `number`, `money` | A number between `min` and `max`. `money` keeps two decimals and takes a `currency` (ISO 4217, `"BRL"`); without one it is in the workspace's currency (its time zone's country's), the same for every member. |
 | `boolean` | True or false. |
 | `date`, `datetime` | `2026-12-04`, or an ISO date and time (kept in UTC). |
 | `choice` | One of its `options` (up to 50): `{ id, label, tone }`. |
@@ -274,7 +275,7 @@ marked *per item* are formulas that read `item` (and `index`), once for each ele
 | `Notice` | `text` (required), `title`, `tone` |
 | `Empty` | `title` (required), `text`, `icon`, `action` (a Button) |
 | `Stats` | `items`: up to 6 of `{ label, value, note, tone }` |
-| `Chart` | `kind` (`bars`, `line`, `rank`, `funnel`, `share`), `items`, `label` and `value` per item, `title`, `unit`, `note` |
+| `Chart` | `kind` (`bars`, `line`, `rank`, `funnel`, `share`), `items`, `label` and `value` per item, `title`, `format` (`number`, `money` in the workspace's currency, `percent` of a share from 0 to 1), `unit` (a word for plain numbers), `note` |
 | `Detail` | A record's fields with their labels: `record`, `table`, `fields` (names, in order) |
 
 **Collections**
@@ -365,9 +366,9 @@ List functions take, as their second argument, a formula with `it` for each elem
 | Lists | `count(list, cond?)`, `sum(list, value?)`, `avg`, `min`, `max`, `first(list, cond?)`, `last`, `filter(list, cond)`, `map(list, value)`, `sort(list, key?, 'desc'?)`, `slice(list, start, end?)`, `group(list, key, value?)` (gives `{ key, count, value, items }` per group), `unique(list, key?)`, `includes(list, value)`, `join(list, sep?)`, `isEmpty(v)`, `len(v)` |
 | Text | `text(v)`, `upper`, `lower`, `trim`, `contains(text, part)` and `startsWith(text, part)` (case and accents ignored), `replace(text, find, by)`, `split(text, sep)` |
 | Numbers | `round(n, digits?)`, `floor`, `ceil`, `abs`, `clamp(n, lo, hi)`, `ratio(part, whole)` (empty when whole is 0), `toNumber(v)` |
-| Formatting | `number(n, digits?)`, `money(n, currency?)`, `percent(n, digits?)`, `compact(n)`, `date(d, style?)` (`short`, `medium`, `long`, `time`, `datetime`, `month`, `weekday`), `ago(d)`, `plural(n, one, other)`, in the person's language and time zone |
+| Formatting | `number(n, digits?)`, `money(n, currency?)` (the workspace's currency when left out), `percent(n, digits?)`, `compact(n)`, `date(d, style?)` (`short`, `medium`, `long`, `time`, `datetime`, `month`, `weekday`), `ago(d)`, `plural(n, one, other)`, in the person's language and time zone |
 | Dates | `today()`, `now()`, `daysBetween(a, b)`, `addDays(d, n)` |
-| The package | `label(table, field, id)` and `tone(table, field, id)` of a choice option, `person(id)` (a person's or an agent's name), `t(key, params?)` (a text of its languages) |
+| The package | `label(table, field, id)`, `tone(table, field, id)` and `order(table, field, id)` (its place, from 0, to sort by the field's own order) of a choice option, `person(id)` (a person's or an agent's name), `t(key, params?)` (a text of its languages) |
 
 A formula that goes wrong (a wrong type, a missing value) gives an empty value instead of breaking the screen, and
 each one has a budget: 2,000 characters written, nesting 48 deep, 50,000 steps.

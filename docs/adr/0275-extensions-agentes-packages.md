@@ -98,7 +98,7 @@ runtime for others' code nor the publisher's server.
 
 5. **Formulas.** A text that starts with `=` is a formula (`'=` starts a literal one): names (`state`, `data`,
    `params`, `user`, and where an event or a collection gives them, `item`, `index`, `form`, `value`, `to`, `column`
-   and `result`), members, arithmetic, comparisons, `&&`, `||`, `??`, `!`, `? :`, lists and objects, and 47 functions
+   and `result`), members, arithmetic, comparisons, `&&`, `||`, `??`, `!`, `? :`, lists and objects, and 48 functions
    (lists, text, numbers, formatting in the person's language and time zone, dates, a choice's label and tone, a
    person's name, the package's texts). List functions take `it` (`filter(data.deals, it.value > 1000)`) or a quoted
    field (`sum(data.deals, 'value')`). Our own parser and evaluator run them: nothing reaches JavaScript (no `eval`, no
@@ -108,7 +108,10 @@ runtime for others' code nor the publisher's server.
 
 6. **Data.** `data/schema.json` declares up to 20 tables of up to 60 fields each, typed (text, number, money,
    boolean, date, datetime, choice, person, agent, email, url, phone), with required, default, bounds, currency,
-   options and their tones, the field that names a record, and what agents may do in the table. The platform keeps the
+   options and their tones, the field that names a record, and what agents may do in the table. Money is a number; a
+   money field that names no currency is in the workspace's, the currency of the country its time zone is in
+   (America/Sao_Paulo → BRL; a zone of no country, USD; `workspaceCurrency`), for every member and in the agents'
+   tools alike: never a person's language, or the same amount would read in two currencies. The platform keeps the
    records, per workspace (`extension_records`, with `org_id`), each one JSON checked against its table on every write
    (`checkRecord`), with the fields every record has (`id`, `createdAt`, `updatedAt`, `createdBy`, `updatedBy`)
    written only by the platform. People write only what the extension's screens write: the operations found in its

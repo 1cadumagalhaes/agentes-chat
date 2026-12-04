@@ -9,7 +9,7 @@ const base: FunctionContext = {
   now: () => new Date("2026-12-04T01:30:00Z"),
   t: (key, params) => `${key}:${JSON.stringify(params)}`,
   option: (table, field, id) =>
-    table === "deals" && field === "stage" && id === "won" ? { label: "Won", tone: "success" } : null,
+    table === "deals" && field === "stage" && id === "won" ? { label: "Won", tone: "success", index: 3 } : null,
   person: (id) => (id === "u1" ? "Ana Souza" : null),
 };
 
@@ -132,6 +132,8 @@ describe("formats", () => {
     expect(run("label('deals', 'stage', 'other')")).toBe("other");
     expect(run("tone('deals', 'stage', 'won')")).toBe("success");
     expect(run("tone('deals', 'stage', 'other')")).toBe("neutral");
+    expect(run("order('deals', 'stage', 'won')")).toBe(3);
+    expect(run("order('deals', 'stage', 'other')")).toBeNull();
     expect(run("person('u1')")).toBe("Ana Souza");
     expect(run("person('nobody')")).toBe("");
     expect(run("t('deals.count', {count: 2})")).toBe('deals.count:{"count":2}');

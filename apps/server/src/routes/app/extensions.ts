@@ -98,6 +98,10 @@ const ExtensionDetail = ExtensionSummary.extend({
   }),
   tables: z.array(TableInfo),
   capabilities: Capabilities,
+  currency: z.string().openapi({
+    description:
+      "ISO 4217: what a money field that names no currency is in, the workspace's (its time zone's country's), the same for every member.",
+  }),
 }).openapi("ExtensionDetail");
 
 const ExtensionPreview = z

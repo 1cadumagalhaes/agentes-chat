@@ -71,6 +71,17 @@ export function formatMoney(n: number, locale: string, currency: string): string
   }
 }
 
+/** A currency's sign as the reader writes it ("R$" for BRL in pt-BR, "€"), its code where there is none. */
+export function currencySymbol(locale: string, currency: string): string {
+  const code = /^[A-Z]{3}$/.test(currency) ? currency : "USD";
+  try {
+    const parts = numberFormat(locale, { style: "currency", currency: code }).formatToParts(0);
+    return parts.find((p) => p.type === "currency")?.value ?? code;
+  } catch {
+    return code;
+  }
+}
+
 /** A share (0.42) as "42%". */
 export function formatPercent(ratio: number, locale: string, digits?: number): string {
   const d = clampDigits(digits, 0);

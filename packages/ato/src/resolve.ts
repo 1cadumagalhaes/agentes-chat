@@ -1,10 +1,10 @@
 import { type Bundle, staticText } from "./bundle";
 import { type Compiled, compile, evaluate, type FunctionContext, type Scope, text, truthy, type Value } from "./expr";
-import { formatDate, formatMoney, formatNumber } from "./format";
+import { currencySymbol, formatDate, formatMoney, formatNumber } from "./format";
 import { FUNCTIONS } from "./functions";
 import { type Translations, translate } from "./i18n";
 import type { RCard, RFormField, RLeading, RListRow, RMessage, RNode, ROption, RValue } from "./nodes";
-import { type FieldSpec, safeUrl, type TableSpec, TONES, type Tone } from "./schema";
+import { type FieldSpec, isSystemField, type SystemField, safeUrl, type TableSpec, TONES, type Tone } from "./schema";
 import { isFormula, isMessage, literalText } from "./text";
 import { actionList, fieldOf, type NodeSpec } from "./view";
 
@@ -55,6 +55,8 @@ export interface ResolveContext {
   chain: readonly string[];
   frame: FrameApi;
   directory: Directory;
+  /** The platform's own fields in the person's language (`AtoHost.systemLabel`). */
+  systemLabel?: (field: SystemField) => string;
   onError?: (error: unknown, source: string) => void;
 }
 
@@ -203,8 +205,11 @@ export function displayValue(field: FieldSpec | null, v: unknown, ctx: ResolveCo
   }
 }
 
-const fieldLabel = (ctx: ResolveContext, field: FieldSpec | null, name: string) =>
-  field ? staticText(field.label, ctx.tr, ctx.chain) || name : name;
+/** A field's label in the person's language: the package's, or for the platform's own fields the host's words. */
+const fieldLabel = (ctx: ResolveContext, field: FieldSpec | null, name: string) => {
+  if (isSystemField(name)) return ctx.systemLabel?.(name) || name;
+  return field ? staticText(field.label, ctx.tr, ctx.chain) || name : name;
+};
 
 // ── Nodes ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -463,16 +468,26 @@ export function resolveNode(raw: unknown, scope: Scope, path: string, ctx: Resol
       };
     case "Chart": {
       const items = asList(evalValue(n.items, scope, ctx)).slice(0, 50);
+      // What the numbers are: money (the workspace's currency, as `money()` writes it), a share drawn as a percent, or
+      // plain numbers under the package's own unit.
+      const format = evalEnum(n.format, ["number", "money", "percent"] as const, "number", scope, ctx);
+      const unit =
+        format === "money"
+          ? currencySymbol(ctx.fx.locale, ctx.fx.currency ?? "USD")
+          : format === "percent"
+            ? "%"
+            : evalTextOrNull(n.unit, scope, ctx);
       return {
         type: "Chart",
         key,
         kind: evalEnum(n.kind, ["bars", "line", "rank", "funnel", "share"] as const, "bars", scope, ctx),
         title: evalTextOrNull(n.title, scope, ctx),
-        unit: evalTextOrNull(n.unit, scope, ctx),
+        unit,
         note: evalTextOrNull(n.note, scope, ctx),
         points: items.map((item, index) => {
           const s = { ...scope, item, index };
-          return { label: evalText(n.label, s, ctx), value: evalNumber(n.value, s, ctx) ?? 0 };
+          const value = evalNumber(n.value, s, ctx) ?? 0;
+          return { label: evalText(n.label, s, ctx), value: format === "percent" ? value * 100 : value };
         }),
       };
     }

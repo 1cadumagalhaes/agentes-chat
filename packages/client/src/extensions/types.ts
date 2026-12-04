@@ -50,6 +50,8 @@ export interface ExtensionDetail extends ExtensionSummary {
   bundle: Bundle;
   tables: ExtensionTableInfo[];
   capabilities: Capabilities;
+  /** ISO 4217: the workspace's money, for a money field that names none; the same for every member. */
+  currency: string;
 }
 
 /** What a package is and what it would be allowed to do, before installing it. */

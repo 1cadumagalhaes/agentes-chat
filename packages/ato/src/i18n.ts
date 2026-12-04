@@ -2,9 +2,10 @@ import { formatNumber, pluralCategory } from "./format";
 
 /**
  * A package's own languages: flat files `locales/<tag>.json` (`{ "pipeline.title": "Pipeline" }`), with `{name}`
- * parameters and plural forms as `key_one`, `key_other` (and `_zero`, `_two`, `_few`, `_many` where the language
- * has them). A text is looked up in the person's language, then its base language, then the package's default,
- * then English; a key found nowhere shows as itself, so a gap is visible instead of blank.
+ * parameters and plural forms as `key_one`, `key_other` (and `_two`, `_few`, `_many` where the language has them;
+ * `_zero`, when written, for a count of 0 in every language: "No open deals" instead of "0 open deals"). A text is
+ * looked up in the person's language, then its base language, then the package's default, then English; a key found
+ * nowhere shows as itself, so a gap is visible instead of blank.
  */
 export type Messages = Readonly<Record<string, string>>;
 
@@ -59,7 +60,9 @@ export function translate(
     const messages = tr.locales[tag];
     if (!messages) continue;
     const candidates =
-      typeof count === "number" ? [`${key}_${pluralCategory(tag, count)}`, `${key}_other`, key] : [key];
+      typeof count === "number"
+        ? [...(count === 0 ? [`${key}_zero`] : []), `${key}_${pluralCategory(tag, count)}`, `${key}_other`, key]
+        : [key];
     for (const k of candidates) {
       if (Object.hasOwn(messages, k)) return interpolate(messages[k] as string, params, tag);
     }

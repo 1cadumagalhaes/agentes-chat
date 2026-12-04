@@ -11,6 +11,7 @@ import { and, type Database, eq, inArray, schema } from "@agenteschat/db";
 import { ForbiddenError, NotFoundError, TooManyError, ValidationError } from "../errors";
 import type { ToolContext, ToolDefinition, ToolOutput, ToolSource } from "../tools/types";
 import { EXTENSION_READ, EXTENSION_WRITE } from "./access";
+import { workspaceCurrency } from "./currency";
 import { queryRecords, type RecordDeps, type RecordQuery, tableOf, writeRecord } from "./records";
 import { activeExtension, lightExtensions, loadBundle, textsOf } from "./store";
 
@@ -188,15 +189,17 @@ export function createExtensionToolSource(deps: RecordDeps = {}): ToolSource {
       // Every install, on or off, keeps its prefix, so a tool's name doesn't change when another is turned off.
       const prefixes = toolPrefixes(installs.map((i) => i.key));
       const out: ToolDefinition[] = [];
+      let currency: string | undefined;
       for (const install of installs) {
         if (install.status !== "active" || !heldIds.has(install.id)) continue;
+        currency ??= await workspaceCurrency(ctx.db, ctx.orgId);
         const bundle = await loadBundle(ctx.db, install);
         if (!bundle) continue;
         const prefix = prefixes.get(install.key) ?? "ext";
         const text = textsOf(bundle, bundle.manifest.defaultLocale);
         const name = cleanLabel(text(bundle.manifest.name)) || install.key;
         const guide = guideOf(bundle);
-        for (const spec of toolSpecs(bundle, { prefix })) {
+        for (const spec of toolSpecs(bundle, { prefix, currency })) {
           const item = cleanLabel(text(tableOf(bundle, spec.table).item)) || spec.table;
           out.push({
             name: spec.name,

@@ -238,6 +238,7 @@ export const COMPONENTS: Readonly<Record<string, ComponentSpec>> = {
       label: { kind: "text", item: true, required: true },
       value: { kind: "number", item: true },
       title: { kind: "text" },
+      format: { kind: "enum", values: ["number", "money", "percent"] },
       unit: { kind: "text" },
       note: { kind: "text" },
     },

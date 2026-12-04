@@ -72,7 +72,8 @@ export interface DataSchema {
 
 /** Fields every record has, written only by the platform. */
 export const SYSTEM_FIELDS = ["id", "createdAt", "updatedAt", "createdBy", "updatedBy"] as const;
-export const isSystemField = (f: string) => (SYSTEM_FIELDS as readonly string[]).includes(f);
+export type SystemField = (typeof SYSTEM_FIELDS)[number];
+export const isSystemField = (f: string): f is SystemField => (SYSTEM_FIELDS as readonly string[]).includes(f);
 /**
  * Names a field can't take besides the system fields: an agent's tool calls carry them for the platform (`why`, the
  * reason an agent gives when a call waits for a person's approval, taken out before the call runs).

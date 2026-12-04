@@ -1,4 +1,4 @@
-import type { FieldProblem, Scalar, ViewParams } from "@agenteschat/ato";
+import type { FieldProblem, Scalar, SystemField, ViewParams } from "@agenteschat/ato";
 import {
   AtoController,
   type AtoHost,
@@ -116,6 +116,10 @@ function hostOf(platform: { current: AtoPlatform }, data: Pick<AtoHost, "query" 
     get fieldError() {
       const fieldError = p().fieldError;
       return fieldError ? (problem: FieldProblem) => fieldError(problem) : undefined;
+    },
+    get systemLabel() {
+      const systemLabel = p().systemLabel;
+      return systemLabel ? (field: SystemField) => systemLabel(field) : undefined;
     },
     get onFormulaError() {
       const report = p().onFormulaError;

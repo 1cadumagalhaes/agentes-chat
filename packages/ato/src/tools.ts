@@ -52,7 +52,7 @@ const TYPE_WORDS: Record<FieldSpec["type"], string> = {
   phone: "phone number",
 };
 
-function fieldSchema(field: FieldSpec, label: string, nullable: boolean): Record<string, unknown> {
+function fieldSchema(field: FieldSpec, label: string, nullable: boolean, currency?: string): Record<string, unknown> {
   const base: Record<string, unknown> = {};
   let type: string;
   switch (field.type) {
@@ -76,7 +76,8 @@ function fieldSchema(field: FieldSpec, label: string, nullable: boolean): Record
     default:
       type = "string";
   }
-  const words = field.type === "money" && field.currency ? `money in ${field.currency}` : TYPE_WORDS[field.type];
+  const money = field.type === "money" ? (field.currency ?? currency) : undefined;
+  const words = money ? `money in ${money}` : TYPE_WORDS[field.type];
   return { type: nullable ? [type, "null"] : type, description: `${label} (${words})`, ...base };
 }
 
@@ -85,6 +86,8 @@ export interface ToolNaming {
   prefix: string;
   /** The person-facing language the descriptions read labels in (the package's default). */
   locale?: string;
+  /** The workspace's money (ISO 4217), for a money field that names none. */
+  currency?: string;
 }
 
 /** The tools an extension offers, given what each table lets agents do. */
@@ -105,7 +108,7 @@ export function toolSpecs(bundle: Bundle, naming: ToolNaming): AtoToolSpec[] {
     const tableName = name.replace(/-/g, "_");
     const items = label(table.label) || name;
     const item = label(table.item) || name;
-    const fields = describeFields(table, label);
+    const fields = describeFields(table, label, naming.currency);
     const head = `In the "${extension}" extension of this workspace, the table "${items}" (each record is a "${item}").`;
     out.push({
       name: `${naming.prefix}_${tableName}_find`.slice(0, 64),
@@ -123,7 +126,10 @@ export function toolSpecs(bundle: Bundle, naming: ToolNaming): AtoToolSpec[] {
             type: "object",
             description: "Fields that must equal these values.",
             properties: Object.fromEntries(
-              Object.entries(table.fields).map(([k, f]) => [k, fieldSchema(f, label(f.label) || k, false)]),
+              Object.entries(table.fields).map(([k, f]) => [
+                k,
+                fieldSchema(f, label(f.label) || k, false, naming.currency),
+              ]),
             ),
             additionalProperties: false,
           },
@@ -143,7 +149,9 @@ export function toolSpecs(bundle: Bundle, naming: ToolNaming): AtoToolSpec[] {
       description: `${head} Creates one ${item}. Fields: ${fields}.`,
       inputSchema: {
         type: "object",
-        properties: Object.fromEntries(writable.map(([k, f]) => [k, fieldSchema(f, label(f.label) || k, !f.required)])),
+        properties: Object.fromEntries(
+          writable.map(([k, f]) => [k, fieldSchema(f, label(f.label) || k, !f.required, naming.currency)]),
+        ),
         required: writable.filter(([, f]) => f.required && f.default === undefined).map(([k]) => k),
         additionalProperties: false,
       },
@@ -159,7 +167,9 @@ export function toolSpecs(bundle: Bundle, naming: ToolNaming): AtoToolSpec[] {
         type: "object",
         properties: {
           id: { type: "string", description: `The ${item}'s id.` },
-          ...Object.fromEntries(writable.map(([k, f]) => [k, fieldSchema(f, label(f.label) || k, !f.required)])),
+          ...Object.fromEntries(
+            writable.map(([k, f]) => [k, fieldSchema(f, label(f.label) || k, !f.required, naming.currency)]),
+          ),
         },
         required: ["id"],
         additionalProperties: false,
@@ -184,15 +194,20 @@ export function toolSpecs(bundle: Bundle, naming: ToolNaming): AtoToolSpec[] {
   return out;
 }
 
-function describeFields(table: TableSpec, label: (t: Parameters<typeof staticText>[0]) => string): string {
+function describeFields(
+  table: TableSpec,
+  label: (t: Parameters<typeof staticText>[0]) => string,
+  currency: string | undefined,
+): string {
   return Object.entries(table.fields)
     .map(([k, f]) => {
       const name = label(f.label);
+      const money = f.type === "money" ? (f.currency ?? currency) : undefined;
       const what =
         f.type === "choice"
           ? `one of ${(f.options ?? []).map((o) => `${o.id} = ${label(o.label) || o.id}`).join(", ")}`
-          : f.type === "money" && f.currency
-            ? `money in ${f.currency}`
+          : money
+            ? `money in ${money}`
             : TYPE_WORDS[f.type];
       return `${k}${name && name !== k ? ` "${name}"` : ""} (${what}${f.required ? ", required" : ""})`;
     })

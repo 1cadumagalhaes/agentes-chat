@@ -102,6 +102,7 @@ function summaryOf(
     bundle: { ...bundle, guide: null },
     tables: tablesOf(bundle),
     capabilities: capabilitiesOf(bundle),
+    currency: "BRL",
     ...patch,
   };
 }
@@ -234,7 +235,7 @@ export function createFakeExtensions(log: (method: string, ...args: unknown[]) =
     return { rows: clone(found.slice(0, Math.min(q.limit ?? 100, 500))) };
   };
   fake.client = {
-    list: async () => clone(fake.installs.map(({ bundle: _b, tables: _t, capabilities: _c, ...s }) => s)),
+    list: async () => clone(fake.installs.map(({ bundle: _b, tables: _t, capabilities: _c, currency: _m, ...s }) => s)),
     get: async (_orgId, id) => clone(one(id)),
     preview: async (_orgId, source) => {
       log("extensions.preview", source);
@@ -249,14 +250,14 @@ export function createFakeExtensions(log: (method: string, ...args: unknown[]) =
       if (input.sha256 !== next.sha256) throw new ApiError(409, "extension.package_changed", "The package changed");
       const unseen = next.changes.filter((c) => !input.accept.includes(c));
       if (unseen.length) throw new ApiError(409, "extension.consent_needed", "It may do more", { changes: unseen });
-      const { bundle: _b, tables: _t, capabilities: _c, ...summary } = fake.add(next.bundle);
+      const { bundle: _b, tables: _t, capabilities: _c, currency: _m, ...summary } = fake.add(next.bundle);
       return clone(summary);
     },
     setStatus: async (_orgId, id, status) => {
       log("extensions.setStatus", id, status);
       const ext = one(id);
       fake.installs = fake.installs.map((i) => (i.id === id ? { ...i, status } : i));
-      const { bundle: _b, tables: _t, capabilities: _c, ...summary } = { ...ext, status };
+      const { bundle: _b, tables: _t, capabilities: _c, currency: _m, ...summary } = { ...ext, status };
       return clone(summary);
     },
     remove: async (_orgId, id) => {

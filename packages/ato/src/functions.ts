@@ -317,6 +317,15 @@ const formats: Record<string, FunctionSpec> = {
     const v = asText(id);
     return (v && env.fx.option?.(asText(table), asText(field), v)?.tone) || "neutral";
   }),
+  /**
+   * A choice option's place in its field, from 0 (empty for an id it doesn't have): to list in the field's own order,
+   * `sort(group(data.deals, 'stage'), order('deals', 'stage', it.key))`.
+   */
+  order: fn(3, 3, ([table, field, id], env) => {
+    const v = asText(id);
+    const index = v ? env.fx.option?.(asText(table), asText(field), v)?.index : undefined;
+    return typeof index === "number" && index >= 0 ? index : null;
+  }),
   /** A person's or an agent's name, by id. */
   person: fn(1, 1, ([id], env) => {
     const v = asText(id);

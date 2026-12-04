@@ -36,6 +36,7 @@
   "contacts.notes": "Notes",
 
   "pipeline.title": "Pipeline",
+  "pipeline.subtitle_zero": "No open deals",
   "pipeline.subtitle_one": "{count} open deal · {total}",
   "pipeline.subtitle_other": "{count} open deals · {total}",
   "pipeline.search": "Search deals",

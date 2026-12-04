@@ -105,7 +105,13 @@ describe("installing", () => {
     // Every member sees it and gets what its screens need, never the agents' guide.
     const member = await addMember(f.db, f.org.id, "member");
     expect((await listExtensions(f.db, member.id, f.org.id)).map((e) => e.key)).toEqual(["acme.crm"]);
+    // Money a field names no currency for is the workspace's, from its time zone: the same for every member.
+    await f.db
+      .insert(schema.organizationSettings)
+      .values({ orgId: f.org.id, timezone: "America/Sao_Paulo" })
+      .onConflictDoUpdate({ target: schema.organizationSettings.orgId, set: { timezone: "America/Sao_Paulo" } });
     const detail = await getExtension(f.db, member.id, f.org.id, installed.id);
+    expect(detail.currency).toBe("BRL");
     expect(Object.keys(detail.bundle.views).sort()).toEqual([
       "contact",
       "contacts",
@@ -436,6 +442,8 @@ describe("agents' tools", () => {
     expect(toolKind(tool("crm_deals_delete"))).toEqual({ kind: "internal", area: "extensions" });
     expect(isOutsideTool(tool("crm_deals_update"))).toBe(false);
     expect(tool("crm_deals_update").ahead).toBeUndefined();
+    // A money field without its own currency reads, to the agent, in the workspace's (UTC here: no country, so USD).
+    expect(tool("crm_deals_find").description).toContain("money in USD");
 
     const call = (name: string, input: Record<string, unknown>) =>
       gateway.invoke(ctx, { toolUseId: crypto.randomUUID(), name, input });
