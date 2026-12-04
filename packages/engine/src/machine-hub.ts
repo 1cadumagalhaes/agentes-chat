@@ -35,6 +35,7 @@ import {
   PHONES_PROTOCOL,
   type PubSub,
   parseRunnerFrame,
+  RIGHT_HAND_FOLDER_PROTOCOL,
   type RunnerAccess,
   type RunnerFrame,
   type RunnerPause,
@@ -725,7 +726,7 @@ export function createMachineHub(deps: MachineHubDeps) {
     (input) => {
       const call: TaskCall = async (_machineId, request) => {
         if (conn.orgId) await assertCanWork(db, conn.orgId, input.agent.id);
-        return callLocal(conn, await outgoing(conn.orgId, request, conn.protocol));
+        return callLocal(conn, await outgoing(conn.orgId, request, conn.protocol, conn.machineId));
       };
       return startMachineTask({ db, pubsub, call }, input);
     };
@@ -1152,9 +1153,15 @@ export function createMachineHub(deps: MachineHubDeps) {
    * a computer each person has a seat with its own id, so anything else under the agent's id would put every member
    * in one home, and is refused. Also fills `agent.name` (protocol 9, for the machine's activity log) when a caller
    * left it out, and on what runs the agent's programs the agent's own line its commits end with (`coAuthors`,
-   * ADR 0156), unless the workspace turned it off.
+   * ADR 0156), unless the workspace turned it off. A seat of the right hand gets the folder it works in there
+   * (`seatFolder`, protocol 105).
    */
-  async function outgoing<R extends MachineRequest>(orgId: string | null, request: R, protocol: number): Promise<R> {
+  async function outgoing<R extends MachineRequest>(
+    orgId: string | null,
+    request: R,
+    protocol: number,
+    machineId: string | null,
+  ): Promise<R> {
     const scope = request.agent;
     if (!scope || !orgId) return request;
     // A read that fails sends nothing: who the id is must be known before it goes out. An id that is no row's
@@ -1163,7 +1170,11 @@ export function createMachineHub(deps: MachineHubDeps) {
     if (isRightHand(agent) && !isLockedTurn(request)) {
       throw new MachineRequestError("not_allowed", RIGHT_HAND_OWN_ID_MESSAGE);
     }
-    if (!agent) return request;
+    if (!agent) {
+      if (!machineId || protocol < RIGHT_HAND_FOLDER_PROTOCOL) return request;
+      const folder = await (await import("./right-hand-seats")).seatFolder(db, orgId, machineId, scope.id);
+      return folder ? { ...request, agent: { ...scope, ...folder } } : request;
+    }
     // A warm start carries what its turn will: the runner starts a new process for a turn whose agent differs.
     const brain = request.op === "brain.turn" || request.op === "brain.warm";
     const runs = brain || request.op === "exec" || request.op === "task.start";
@@ -1911,7 +1922,7 @@ export function createMachineHub(deps: MachineHubDeps) {
             if (row) await assertNotPaused(db, row);
           }
         }
-        return callLocal(conn, await outgoing(conn.orgId, request, conn.protocol), options);
+        return callLocal(conn, await outgoing(conn.orgId, request, conn.protocol, conn.machineId), options);
       }
       const row = await getMachineById(db, machineId);
       if (!row || row.deletedAt) throw new MachineOfflineError(row?.name ?? "computer", row?.kind);
@@ -1926,7 +1937,7 @@ export function createMachineHub(deps: MachineHubDeps) {
         await assertCanWork(db, row.orgId, request.agent?.id);
         await assertNotPaused(db, row);
       }
-      const named = await outgoing(row.orgId, request, row.protocol);
+      const named = await outgoing(row.orgId, request, row.protocol, row.id);
       return callRemote({ ...row, connectedReplica: row.connectedReplica }, named, options);
     },
 

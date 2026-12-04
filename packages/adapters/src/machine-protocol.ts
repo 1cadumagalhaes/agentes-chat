@@ -7,7 +7,7 @@ import type { MergeDone } from "./command-policy";
  */
 
 /** Bumped on breaking changes; the server refuses runners older than `MIN_RUNNER_PROTOCOL`. */
-export const MACHINE_PROTOCOL_VERSION = 104;
+export const MACHINE_PROTOCOL_VERSION = 105;
 export const MIN_RUNNER_PROTOCOL = 1;
 /** From this protocol on, requests carry `agent` and each agent works in its own folder. */
 export const AGENT_FOLDERS_PROTOCOL = 2;
@@ -958,6 +958,13 @@ export const OWN_MCP_TOOLS_PROTOCOL = 103;
  * login per agent, as before.
  */
 export const SHARED_OPENCODE_PROTOCOL = 104;
+/**
+ * From this protocol on (ADR 0175, addendum of 2026-12-04), a request's `agent` may name another folder than its id's
+ * (`AgentScope.folder`) and folders to move into it once (`AgentScope.mergeFolders`, `AgentScope.mergeNotes`): on a
+ * computer that runs every agent as one OS user, all of one person's seats of the right hand work in one folder. An older runner ignores both,
+ * so each seat keeps its own folder there.
+ */
+export const RIGHT_HAND_FOLDER_PROTOCOL = 105;
 /** Most servers a computer reports, most Vault keys one server takes, and most tools reported or hidden per server. */
 export const LOCAL_MCP_LIMITS = { servers: 40, keys: 10, needs: 20, tools: 200 } as const;
 /** A server's name as `claude mcp add` takes it, and a variable's name. */
@@ -3594,6 +3601,21 @@ export interface AgentScope {
    * to a repository's config. A runner that doesn't know it leaves the checkout's author, the agent.
    */
   author?: CommitAuthor;
+  /**
+   * Protocol 105 (`RIGHT_HAND_FOLDER_PROTOCOL`): the id whose first 8 name the folder (`<handle>-<first 8>`) instead of
+   * `id`'s. Only the folder moves: what the runner keys by `id` (secrets, the browser session, the desktop) stays.
+   */
+  folder?: string;
+  /**
+   * Protocol 105: ids whose folders (`<anything>-<first 8>`, beside this one) the runner moves into this folder when it
+   * finds them, never overwriting, then removes: the same person's other seats. The server names only those.
+   */
+  mergeFolders?: string[];
+  /**
+   * Protocol 105: ids whose folders' notes (`MEMORY.md`, `memory/`) the runner moves into this folder the same way,
+   * leaving the rest of those folders where they are: the shared seat's, once, when the only person takes the folder.
+   */
+  mergeNotes?: string[];
 }
 
 /** Who a commit is authored as: a name and an address, each one line. */
