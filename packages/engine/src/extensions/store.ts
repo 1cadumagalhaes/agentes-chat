@@ -1,0 +1,105 @@
+import {
+  type AtoText,
+  type Bundle,
+  type Capabilities,
+  localeChain,
+  staticText,
+  translationsOf,
+} from "@agenteschat/ato";
+import { and, asc, type Executor, eq, schema } from "@agenteschat/db";
+import { UUID } from "../authority";
+import { NotFoundError } from "../errors";
+
+const { extensions } = schema;
+
+export type ExtensionRow = typeof extensions.$inferSelect;
+
+/** An install with its package as checked when installed. */
+export interface LoadedExtension {
+  row: ExtensionRow;
+  bundle: Bundle;
+}
+
+/**
+ * Packages already read in this process, by install and version (`updatedAt` changes on every update), so a run's
+ * tool listing or a screen's queries don't parse a few hundred kilobytes of JSON each time.
+ */
+const BUNDLES = new Map<string, Bundle>();
+const MAX_BUNDLES = 64;
+
+const bundleKey = (row: Pick<ExtensionRow, "id" | "updatedAt">) => `${row.id}:${row.updatedAt.getTime()}`;
+
+function cachedBundle(key: string): Bundle | undefined {
+  const hit = BUNDLES.get(key);
+  if (hit) {
+    BUNDLES.delete(key);
+    BUNDLES.set(key, hit);
+  }
+  return hit;
+}
+
+function keepBundle(key: string, bundle: Bundle): Bundle {
+  BUNDLES.set(key, bundle);
+  if (BUNDLES.size > MAX_BUNDLES) BUNDLES.delete(BUNDLES.keys().next().value as string);
+  return bundle;
+}
+
+export function bundleOf(row: Pick<ExtensionRow, "id" | "updatedAt" | "bundle">): Bundle {
+  const key = bundleKey(row);
+  return cachedBundle(key) ?? keepBundle(key, row.bundle as unknown as Bundle);
+}
+
+/** An install's package when only its id and version time were read (the tool listing's light read). */
+export async function loadBundle(db: Executor, row: Pick<ExtensionRow, "id" | "updatedAt">): Promise<Bundle | null> {
+  const key = bundleKey(row);
+  const hit = cachedBundle(key);
+  if (hit) return hit;
+  const [found] = await db.select({ bundle: extensions.bundle }).from(extensions).where(eq(extensions.id, row.id));
+  return found ? keepBundle(key, found.bundle as unknown as Bundle) : null;
+}
+
+/** The workspace's installs without their packages, oldest first: what a run's tool listing reads first. */
+export async function lightExtensions(db: Executor, orgId: string) {
+  return db
+    .select({ id: extensions.id, key: extensions.key, status: extensions.status, updatedAt: extensions.updatedAt })
+    .from(extensions)
+    .where(eq(extensions.orgId, orgId))
+    .orderBy(asc(extensions.createdAt), asc(extensions.id));
+}
+
+export const capabilitiesOfRow = (row: Pick<ExtensionRow, "capabilities">) =>
+  row.capabilities as unknown as Capabilities;
+
+/** The workspace's install `id`, or a `NotFoundError`. */
+export async function extensionRow(db: Executor, orgId: string, id: string): Promise<ExtensionRow> {
+  if (!UUID.test(id)) throw new NotFoundError("Extension not found", "extension.not_found");
+  const [row] = await db
+    .select()
+    .from(extensions)
+    .where(and(eq(extensions.orgId, orgId), eq(extensions.id, id)));
+  if (!row) throw new NotFoundError("Extension not found", "extension.not_found");
+  return row;
+}
+
+/** An install that is on, with its package: what screens, records and tools read. */
+export async function activeExtension(db: Executor, orgId: string, id: string): Promise<LoadedExtension> {
+  const row = await extensionRow(db, orgId, id);
+  if (row.status !== "active") throw new NotFoundError("Extension not found", "extension.not_found");
+  return { row, bundle: bundleOf(row) };
+}
+
+/** The workspace's installs, oldest first (the order tool names are given in, `toolPrefixes`). */
+export async function orgExtensions(db: Executor, orgId: string): Promise<ExtensionRow[]> {
+  return db
+    .select()
+    .from(extensions)
+    .where(eq(extensions.orgId, orgId))
+    .orderBy(asc(extensions.createdAt), asc(extensions.id));
+}
+
+/** A package's texts in one language (the person's, else the package's own fallbacks), as plain strings. */
+export function textsOf(bundle: Bundle, locale: string | null | undefined) {
+  const tr = translationsOf(bundle);
+  const chain = localeChain([locale || tr.defaultLocale], Object.keys(bundle.locales), tr.defaultLocale);
+  return (text: AtoText | undefined, max = 400) => staticText(text, tr, chain).trim().slice(0, max);
+}

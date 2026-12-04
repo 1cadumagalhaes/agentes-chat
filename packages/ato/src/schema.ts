@@ -1,7 +1,7 @@
 import { CURRENCY, isKey, isName } from "./ids";
 import { type IssueList, pathOf } from "./issues";
 import { LIMITS } from "./limits";
-import { type AtoText, isMessage } from "./text";
+import { type AtoText, foldText, isMessage } from "./text";
 
 /**
  * An extension's data (ADR 0275 §5): its own tables in `data/schema.json`, stored by the platform per workspace and
@@ -73,6 +73,12 @@ export interface DataSchema {
 /** Fields every record has, written only by the platform. */
 export const SYSTEM_FIELDS = ["id", "createdAt", "updatedAt", "createdBy", "updatedBy"] as const;
 export const isSystemField = (f: string) => (SYSTEM_FIELDS as readonly string[]).includes(f);
+/**
+ * Names a field can't take besides the system fields: an agent's tool calls carry them for the platform (`why`, the
+ * reason an agent gives when a call waits for a person's approval, taken out before the call runs).
+ */
+export const RESERVED_FIELDS = ["why"] as const;
+const isReservedField = (f: string) => (RESERVED_FIELDS as readonly string[]).includes(f);
 
 /** A record as the apps and the tools see it: the system fields, then the table's own. */
 export interface AtoRecord {
@@ -180,6 +186,10 @@ function parseTable(raw: unknown, issues: IssueList, path: string): TableSpec | 
     const fpath = pathOf(pathOf(path, "fields"), key);
     if (!isKey(key)) {
       issues.add(FILE, fpath, "ato.bad_name", "a field name is a letter, then letters, digits or _");
+      continue;
+    }
+    if (isReservedField(key)) {
+      issues.add(FILE, fpath, "ato.reserved", `"${key}" is reserved for agents' tools`);
       continue;
     }
     if (isSystemField(key)) {
@@ -473,7 +483,7 @@ export function checkRecord(
   return problems.length ? { ok: false, problems } : { ok: true, values: out };
 }
 
-/** The text a record is found by: its title first, then its other text-like fields, lowercased. */
+/** The text a record is found by: its title first, then its other text-like fields, folded (`foldText`). */
 export function searchTextOf(table: TableSpec, data: Readonly<Record<string, unknown>>): string {
   const parts: string[] = [];
   const add = (v: unknown) => {
@@ -484,5 +494,5 @@ export function searchTextOf(table: TableSpec, data: Readonly<Record<string, unk
     if (key === table.title) continue;
     if (["text", "email", "url", "phone"].includes(field.type)) add(data[key]);
   }
-  return parts.join(" • ").toLowerCase().slice(0, 4000);
+  return foldText(parts.join(" • ")).slice(0, 4000);
 }

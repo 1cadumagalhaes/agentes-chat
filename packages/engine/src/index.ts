@@ -153,6 +153,7 @@ export * from "./errors";
 export * from "./events";
 export * from "./executor";
 export * from "./exports";
+export * from "./extensions";
 export * from "./feedback";
 export * from "./feedback-offers";
 export * from "./feedback-tools";

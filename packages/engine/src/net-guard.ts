@@ -360,6 +360,8 @@ export async function fetchPublicDocument(
     maxBytes: number;
     timeoutMs: number;
     resolve?: (host: string) => Promise<{ address: string; family: number }[]>;
+    /** The `accept` header: JSON unless the caller wants another kind of file (an extension's package). */
+    accept?: string;
   },
 ): Promise<PublicDocument> {
   const { request } = await import("node:https");
@@ -387,7 +389,7 @@ export async function fetchPublicDocument(
         path: `${url.pathname}${url.search}`,
         method: "GET",
         servername: host,
-        headers: { accept: "application/json", "user-agent": "agentes.chat" },
+        headers: { accept: options.accept ?? "application/json", "user-agent": "agentes.chat" },
         lookup: pinnedLookup(pinned.address, pinned.family) as never,
       },
       (res) => {

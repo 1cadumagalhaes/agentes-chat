@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@agenteschat/adapters": "workspace:*",
+    "@agenteschat/ato": "workspace:*",
     "@agenteschat/client": "workspace:*",
     "@agenteschat/config": "workspace:*",
     "@agenteschat/db": "workspace:*",

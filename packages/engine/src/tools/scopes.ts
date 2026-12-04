@@ -21,18 +21,19 @@ import { requirePermission } from "../organizations";
 import { isRightHand, RIGHT_HAND_GRANTS } from "../right-hand";
 import type { ToolDefinition } from "./types";
 
-const { agentScopes, agents, mailAccounts, dbConnections, users } = schema;
+const { agentScopes, agents, mailAccounts, dbConnections, extensions, users } = schema;
 
 /**
- * Mail grants (`agent_scopes` rows whose connection is a mailbox, ADR 0038)
- * and database grants (a database connection, ADR 0039) are managed only by
- * their own APIs (`setAgentMail`, `setAgentDatabase`): replacing an agent's
- * other grants keeps them.
+ * Mail grants (`agent_scopes` rows whose connection is a mailbox, ADR 0038),
+ * database grants (a database connection, ADR 0039) and extension grants (an
+ * installed extension, ADR 0275) are managed only by their own APIs
+ * (`setAgentMail`, `setAgentDatabase`, `setAgentExtension`): replacing an
+ * agent's other grants keeps them.
  */
 export const notMailGrant = (orgId: string) =>
-  sql`(${agentScopes.connectionId} is null or (${agentScopes.connectionId} not in (select ${mailAccounts.id} from ${mailAccounts} where ${mailAccounts.orgId} = ${orgId}) and ${agentScopes.connectionId} not in (select ${dbConnections.id} from ${dbConnections} where ${dbConnections.orgId} = ${orgId})))`;
+  sql`(${agentScopes.connectionId} is null or (${agentScopes.connectionId} not in (select ${mailAccounts.id} from ${mailAccounts} where ${mailAccounts.orgId} = ${orgId}) and ${agentScopes.connectionId} not in (select ${dbConnections.id} from ${dbConnections} where ${dbConnections.orgId} = ${orgId}) and ${agentScopes.connectionId} not in (select ${extensions.id} from ${extensions} where ${extensions.orgId} = ${orgId})))`;
 
-/** Which of these connection ids are the org's mailboxes or databases (grants managed by their own APIs). */
+/** Which of these connection ids are the org's mailboxes, databases or extensions (grants managed by their own APIs). */
 export async function mailConnectionIds(db: Executor, orgId: string, ids: (string | null)[]) {
   const wanted = [...new Set(ids.filter((id): id is string => !!id))];
   if (wanted.length === 0) return new Set<string>();
@@ -44,7 +45,11 @@ export async function mailConnectionIds(db: Executor, orgId: string, ids: (strin
     .select({ id: dbConnections.id })
     .from(dbConnections)
     .where(and(eq(dbConnections.orgId, orgId), inArray(dbConnections.id, wanted)));
-  return new Set([...rows, ...dbs].map((r) => r.id));
+  const exts = await db
+    .select({ id: extensions.id })
+    .from(extensions)
+    .where(and(eq(extensions.orgId, orgId), inArray(extensions.id, wanted)));
+  return new Set([...rows, ...dbs, ...exts].map((r) => r.id));
 }
 
 /** Deletes the mail grants `where` picks, each mailbox taken from each agent audited with `reason`. */
@@ -305,14 +310,14 @@ export function toolAccess(
   // Write implies read for built-ins (`issues:write` ⇒ `list_issues`, `drive:write` ⇒ `read_artifact`…).
   const writeScope = impliedByWrite(tool.scope);
   if (!conn && writeScope && granted.has(grantKey(null, writeScope))) return "inherited";
-  // "All tools" never includes running code (ADR 0021), the agent's screens (ADR 0040), anyone's mailbox (ADR 0038)
-  // nor a database (ADR 0039):
-  // always separate, explicit grants.
+  // "All tools" never includes running code (ADR 0021), the agent's screens (ADR 0040), anyone's mailbox (ADR 0038),
+  // a database (ADR 0039) nor an extension's data (ADR 0275): always separate, explicit grants.
   if (
     granted.has(grantKey(null, ALL_TOOLS)) &&
     !NOT_IN_ALL.has(tool.scope) &&
     !tool.scope.startsWith("mail:") &&
-    !tool.scope.startsWith("database:")
+    !tool.scope.startsWith("database:") &&
+    !tool.scope.startsWith("extension:")
   )
     return "inherited";
   return "off";

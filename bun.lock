@@ -12,7 +12,7 @@
     },
     "apps/desktop": {
       "name": "@agenteschat/desktop",
-      "version": "0.8.20",
+      "version": "0.9.5",
       "dependencies": {
         "@agenteschat/adapters": "workspace:*",
         "@agenteschat/client": "workspace:*",
@@ -119,9 +119,10 @@
     },
     "apps/server": {
       "name": "@agenteschat/server",
-      "version": "0.1.18",
+      "version": "0.1.24",
       "dependencies": {
         "@agenteschat/adapters": "workspace:*",
+        "@agenteschat/ato": "workspace:*",
         "@agenteschat/client": "workspace:*",
         "@agenteschat/config": "workspace:*",
         "@agenteschat/db": "workspace:*",
@@ -231,6 +232,10 @@
         "@types/nodemailer": "^8.0.2",
       },
     },
+    "packages/ato": {
+      "name": "@agenteschat/ato",
+      "version": "0.0.0",
+    },
     "packages/client": {
       "name": "@agenteschat/client",
       "version": "0.0.0",
@@ -284,6 +289,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@agenteschat/adapters": "workspace:*",
+        "@agenteschat/ato": "workspace:*",
         "@agenteschat/db": "workspace:*",
         "@agenteschat/i18n": "workspace:*",
         "@agenteschat/live": "workspace:*",
@@ -388,9 +394,9 @@
   },
   "patchedDependencies": {
     "@legendapp/list@3.9.2": "patches/@legendapp%2Flist@3.9.2.patch",
+    "react-native-pdf-light@3.2.1": "patches/react-native-pdf-light@3.2.1.patch",
     "react-native-screens@4.30.0": "patches/react-native-screens@4.30.0.patch",
     "expo-router@58.0.23": "patches/expo-router@58.0.23.patch",
-    "react-native-pdf-light@3.2.1": "patches/react-native-pdf-light@3.2.1.patch",
     "expo-widgets@58.0.29": "patches/expo-widgets@58.0.29.patch",
   },
   "packages": {
@@ -401,6 +407,8 @@
     "@1password/sdk-core": ["@1password/sdk-core@0.5.0", "", {}, "sha512-9g7LWOKRKdePZ85evVgE9xEom3DAg3hRIyQdOwLPvpL/F7KpDXmUHMi72rsqJxKaDbWApXmrYjDExMSPqUg7xw=="],
 
     "@agenteschat/adapters": ["@agenteschat/adapters@workspace:packages/adapters"],
+
+    "@agenteschat/ato": ["@agenteschat/ato@workspace:packages/ato"],
 
     "@agenteschat/client": ["@agenteschat/client@workspace:packages/client"],
 

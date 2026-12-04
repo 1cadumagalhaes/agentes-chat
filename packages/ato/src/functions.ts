@@ -25,6 +25,7 @@ import {
   localDate,
   pluralCategory,
 } from "./format";
+import { foldText } from "./text";
 
 /**
  * Every function a formula may call (ADR 0275 §4). Each one takes JSON values and gives one back, spends steps for
@@ -224,10 +225,7 @@ const lists: Record<string, FunctionSpec> = {
   len: fn(1, 1, ([v]) => (typeof v === "string" || Array.isArray(v) ? v.length : 0)),
 };
 
-const fold = (s: string) => {
-  const lower = s.toLowerCase();
-  return typeof lower.normalize === "function" ? lower.normalize("NFD").replace(/[̀-ͯ]/g, "") : lower;
-};
+const fold = foldText;
 
 const texts: Record<string, FunctionSpec> = {
   text: fn(1, 1, ([v]) => asText(v)),

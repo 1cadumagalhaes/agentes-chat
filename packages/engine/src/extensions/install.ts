@@ -1,0 +1,449 @@
+import type { PubSub } from "@agenteschat/adapters";
+import {
+  type Bundle,
+  type Capabilities,
+  capabilitiesOf,
+  capabilityChanges,
+  LIMITS,
+  updateProblem,
+} from "@agenteschat/ato";
+import { and, count, type Database, eq, schema } from "@agenteschat/db";
+import { recordAudit } from "../audit";
+import { caches } from "../cache";
+import { ConflictError, isUniqueViolation, NotFoundError, TooManyError, ValidationError } from "../errors";
+import { can, requirePermission } from "../organizations";
+import { publishExtensionChanged } from "./events";
+import {
+  type CheckedPackage,
+  checkPackage,
+  downloadPackage,
+  fetchPackageFile,
+  keyFingerprint,
+  type PackageFetcher,
+  packageUrl,
+} from "./package";
+import { bundleOf, capabilitiesOfRow, type ExtensionRow, extensionRow, orgExtensions, textsOf } from "./store";
+
+const { extensions, extensionRecords, agentScopes } = schema;
+
+/**
+ * Installing, updating and removing extensions (ADR 0275 §4). Only who manages the workspace's connectors does it.
+ * Installing is two steps, both stateless on the server: `previewExtension` reads the package and says what it would
+ * be allowed to do; `installExtension` gets the same package again (the file re-sent, or the address fetched again)
+ * with the SHA-256 the person saw and the changes they agreed to, and refuses if either moved. An update keeps the
+ * install's data and agents' access, needs a newer version of the same package, the same publisher key when the
+ * install was signed, and a new yes for anything it may do that the install couldn't (`capabilityChanges`).
+ */
+
+export interface ExtensionDeps {
+  pubsub?: PubSub;
+  /** Downloads a package by address; tests pass their own. */
+  fetchPackage?: PackageFetcher;
+}
+
+/** A package to read: a file the person picked (base64) or a public https address. */
+export type PackageSource = { file: string; url?: undefined } | { url: string; file?: undefined };
+
+/** At most this many extensions per workspace. */
+export const MAX_EXTENSIONS = 50;
+
+/** The longest base64 text a package of `LIMITS.packageBytes` takes. */
+const MAX_BASE64 = Math.ceil(LIMITS.packageBytes / 3) * 4 + 4;
+
+export interface ExtensionPage {
+  view: string;
+  label: string;
+  icon: string | null;
+}
+
+export interface ExtensionSummary {
+  id: string;
+  key: string;
+  version: string;
+  name: string;
+  description: string | null;
+  publisher: { name: string; url: string | null };
+  icon: string | null;
+  status: "active" | "disabled";
+  /** The publisher key it was signed with, as a fingerprint people compare; null when unsigned. */
+  signed: { fingerprint: string } | null;
+  source: "file" | "url";
+  sourceUrl: string | null;
+  pages: ExtensionPage[];
+  installedAt: string;
+  updatedAt: string;
+}
+
+export interface ExtensionTableInfo {
+  name: string;
+  label: string;
+  item: string;
+  fields: number;
+  agents: { read: boolean; write: boolean; delete: boolean };
+}
+
+export interface ExtensionPreview {
+  sha256: string;
+  key: string;
+  version: string;
+  name: string;
+  description: string | null;
+  publisher: { name: string; url: string | null; email: string | null };
+  icon: string | null;
+  homepage: string | null;
+  license: string | null;
+  signed: { fingerprint: string } | null;
+  pages: ExtensionPage[];
+  tables: ExtensionTableInfo[];
+  capabilities: Capabilities;
+  /** The install it would update, when the workspace has this extension. */
+  current: { id: string; version: string; signed: { fingerprint: string } | null } | null;
+  /**
+   * What it may do that the install it updates can't (everything, on a first install): `table:deals`,
+   * `agents.write:deals`, `writes:deals.update`, `links`, `ask`, `unsensitive:deals.delete`. Install takes them back.
+   */
+  changes: string[];
+  /** Why it can't be installed as it is, or null. */
+  blocked: { code: string; message: string } | null;
+  readme: string | null;
+}
+
+const person = (id: string) => ({ type: "person" as const, id });
+const fingerprintOf = (key: string | null) => (key ? { fingerprint: keyFingerprint(key) } : null);
+
+async function readSource(
+  deps: ExtensionDeps,
+  source: PackageSource,
+): Promise<{ checked: CheckedPackage; url: string | null }> {
+  if (typeof source.url === "string") {
+    const url = packageUrl(source.url);
+    const bytes = await downloadPackage(deps.fetchPackage ?? fetchPackageFile, url);
+    return { checked: checkPackage(bytes), url: url.toString() };
+  }
+  if (typeof source.file !== "string" || !source.file) {
+    throw new ValidationError("Pick a .agentes file or give its address", "extension.no_package");
+  }
+  if (source.file.length > MAX_BASE64) {
+    throw new ValidationError(`A package has at most ${LIMITS.packageBytes} bytes`, "extension.too_large", {
+      max: LIMITS.packageBytes,
+    });
+  }
+  const bytes = Buffer.from(source.file, "base64");
+  return { checked: checkPackage(new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)), url: null };
+}
+
+/** Why `next` can't replace `current`, or null. */
+function blockedUpdate(current: ExtensionRow, next: CheckedPackage): { code: string; message: string } | null {
+  if (current.packageSha256 === next.sha256) {
+    return { code: "extension.already_installed", message: "This version is already installed" };
+  }
+  const problem = updateProblem(bundleOf(current).manifest, next.bundle.manifest);
+  if (problem) return { code: "extension.not_newer", message: `It can't replace the installed one: ${problem}` };
+  if (current.signingKey && current.signingKey !== next.signingKey) {
+    return {
+      code: "extension.key_changed",
+      message: next.signingKey
+        ? "It is signed by another publisher key than the installed one"
+        : "The installed one is signed and this one isn't",
+    };
+  }
+  return null;
+}
+
+function tablesOf(bundle: Bundle, locale: string | null | undefined): ExtensionTableInfo[] {
+  const text = textsOf(bundle, locale);
+  const caps = new Map(capabilitiesOf(bundle).tables.map((t) => [t.name, t.agents]));
+  return Object.entries(bundle.schema.tables).map(([name, table]) => ({
+    name,
+    label: text(table.label, 60) || name,
+    item: text(table.item, 60) || name,
+    fields: Object.keys(table.fields).length,
+    agents: caps.get(name) ?? { read: false, write: false, delete: false },
+  }));
+}
+
+function pagesOf(bundle: Bundle, locale: string | null | undefined): ExtensionPage[] {
+  const text = textsOf(bundle, locale);
+  return bundle.manifest.pages.map((p) => ({ view: p.view, label: text(p.label, 60) || p.view, icon: p.icon ?? null }));
+}
+
+export function extensionSummary(row: ExtensionRow, locale?: string | null): ExtensionSummary {
+  const bundle = bundleOf(row);
+  const text = textsOf(bundle, locale);
+  const m = bundle.manifest;
+  return {
+    id: row.id,
+    key: row.key,
+    version: row.version,
+    name: text(m.name, 60) || row.name,
+    description: text(m.description) || null,
+    publisher: { name: m.publisher.name, url: m.publisher.url ?? null },
+    icon: m.icon ?? null,
+    status: row.status,
+    signed: fingerprintOf(row.signingKey),
+    source: row.source,
+    sourceUrl: row.sourceUrl,
+    pages: pagesOf(bundle, locale),
+    installedAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+/** `POST …/extensions/preview`: what the package is and what it would be allowed to do. Stores nothing. */
+export async function previewExtension(
+  db: Database,
+  deps: ExtensionDeps,
+  actorId: string,
+  orgId: string,
+  input: { source: PackageSource; locale?: string | null },
+): Promise<ExtensionPreview> {
+  await requirePermission(db, actorId, orgId, "manage_connectors");
+  const { checked } = await readSource(deps, input.source);
+  const { bundle } = checked;
+  const m = bundle.manifest;
+  const text = textsOf(bundle, input.locale);
+  const [current] = await db
+    .select()
+    .from(extensions)
+    .where(and(eq(extensions.orgId, orgId), eq(extensions.key, m.id)));
+  const capabilities = capabilitiesOf(bundle);
+  return {
+    sha256: checked.sha256,
+    key: m.id,
+    version: m.version,
+    name: text(m.name, 60) || m.id,
+    description: text(m.description) || null,
+    publisher: { name: m.publisher.name, url: m.publisher.url ?? null, email: m.publisher.email ?? null },
+    icon: m.icon ?? null,
+    homepage: m.homepage ?? null,
+    license: m.license ?? null,
+    signed: fingerprintOf(checked.signingKey),
+    pages: pagesOf(bundle, input.locale),
+    tables: tablesOf(bundle, input.locale),
+    capabilities,
+    current: current ? { id: current.id, version: current.version, signed: fingerprintOf(current.signingKey) } : null,
+    changes: capabilityChanges(current ? capabilitiesOfRow(current) : null, capabilities),
+    blocked: current ? blockedUpdate(current, checked) : null,
+    readme: bundle.readme,
+  };
+}
+
+/**
+ * `POST …/extensions`: installs the package, or updates the workspace's install of it. `sha256` is the preview's and
+ * `accept` the changes the person agreed to; a package that changed since, or a change they didn't see, is refused.
+ */
+export async function installExtension(
+  db: Database,
+  deps: ExtensionDeps,
+  actorId: string,
+  orgId: string,
+  input: { source: PackageSource; sha256: string; accept: readonly string[]; locale?: string | null },
+): Promise<ExtensionSummary> {
+  await requirePermission(db, actorId, orgId, "manage_connectors");
+  const { checked, url } = await readSource(deps, input.source);
+  if (checked.sha256 !== input.sha256.toLowerCase()) {
+    throw new ConflictError("The package changed since it was shown: look at it again", "extension.package_changed");
+  }
+  const { bundle } = checked;
+  const m = bundle.manifest;
+  const capabilities = capabilitiesOf(bundle);
+  const name = textsOf(bundle, m.defaultLocale)(m.name, 60) || m.id;
+  const accepted = new Set(input.accept);
+  let row: ExtensionRow;
+  try {
+    row = await db.transaction(async (tx) => {
+      const [current] = await tx
+        .select()
+        .from(extensions)
+        .where(and(eq(extensions.orgId, orgId), eq(extensions.key, m.id)))
+        .for("update");
+      const changes = capabilityChanges(current ? capabilitiesOfRow(current) : null, capabilities);
+      const unseen = changes.filter((c) => !accepted.has(c));
+      if (unseen.length > 0) {
+        throw new ConflictError("It may do more than what was agreed: look at it again", "extension.consent_needed", {
+          changes: unseen,
+        });
+      }
+      const values = {
+        version: m.version,
+        name,
+        publisher: m.publisher.name,
+        bundle: bundle as unknown as Record<string, unknown>,
+        capabilities: capabilities as unknown as Record<string, unknown>,
+        packageSha256: checked.sha256,
+        source: url ? ("url" as const) : ("file" as const),
+        sourceUrl: url,
+        updatedByUserId: actorId,
+        updatedAt: new Date(),
+      };
+      if (current) {
+        const blocked = blockedUpdate(current, checked);
+        if (blocked) throw new ConflictError(blocked.message, blocked.code);
+        const [updated] = await tx
+          .update(extensions)
+          .set({ ...values, signingKey: checked.signingKey ?? current.signingKey })
+          .where(eq(extensions.id, current.id))
+          .returning();
+        await recordAudit(tx, {
+          orgId,
+          actor: person(actorId),
+          action: "extension.updated",
+          target: { type: "extension", id: current.id },
+          details: {
+            key: m.id,
+            from: current.version,
+            version: m.version,
+            sha256: checked.sha256,
+            signed: !!checked.signingKey,
+            changes,
+          },
+        });
+        return updated as ExtensionRow;
+      }
+      const [{ n }] = (await tx.select({ n: count() }).from(extensions).where(eq(extensions.orgId, orgId))) as [
+        { n: number },
+      ];
+      if (n >= MAX_EXTENSIONS) {
+        throw new TooManyError(`A workspace has at most ${MAX_EXTENSIONS} extensions`, "extension.too_many", {
+          max: MAX_EXTENSIONS,
+        });
+      }
+      const [inserted] = await tx
+        .insert(extensions)
+        .values({
+          ...values,
+          orgId,
+          key: m.id,
+          signingKey: checked.signingKey,
+          status: "active",
+          installedByUserId: actorId,
+        })
+        .returning();
+      const created = inserted as ExtensionRow;
+      await recordAudit(tx, {
+        orgId,
+        actor: person(actorId),
+        action: "extension.installed",
+        target: { type: "extension", id: created.id },
+        details: { key: m.id, version: m.version, sha256: checked.sha256, signed: !!checked.signingKey, source: url },
+      });
+      return created;
+    });
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      throw new ConflictError("Someone installed it at the same time", "extension.already_installed");
+    }
+    throw error;
+  }
+  await publishExtensionChanged(deps.pubsub, orgId, row.id);
+  return extensionSummary(row, input.locale);
+}
+
+/** `GET …/extensions`: every member sees the installs that are on; who manages connectors sees the others too. */
+export async function listExtensions(
+  db: Database,
+  actorId: string,
+  orgId: string,
+  locale?: string | null,
+): Promise<ExtensionSummary[]> {
+  const membership = await requirePermission(db, actorId, orgId, "read");
+  const manages = can(membership, "manage_connectors");
+  return (await orgExtensions(db, orgId))
+    .filter((r) => manages || r.status === "active")
+    .map((r) => extensionSummary(r, locale));
+}
+
+/** What a screen needs to run an extension: its package, without the agents' guide. */
+export interface ExtensionDetail extends ExtensionSummary {
+  bundle: Bundle;
+  tables: ExtensionTableInfo[];
+  capabilities: Capabilities;
+}
+
+/** `GET …/extensions/{id}`: an install with its package, for its screens (or its settings, for who manages it). */
+export async function getExtension(
+  db: Database,
+  actorId: string,
+  orgId: string,
+  extensionId: string,
+  locale?: string | null,
+): Promise<ExtensionDetail> {
+  const membership = await requirePermission(db, actorId, orgId, "read");
+  const row = await extensionRow(db, orgId, extensionId);
+  if (row.status !== "active" && !can(membership, "manage_connectors")) {
+    throw new NotFoundError("Extension not found", "extension.not_found");
+  }
+  const bundle = bundleOf(row);
+  return {
+    ...extensionSummary(row, locale),
+    bundle: { ...bundle, guide: null },
+    tables: tablesOf(bundle, locale),
+    capabilities: capabilitiesOfRow(row),
+  };
+}
+
+/** `PATCH …/extensions/{id}`: turns an install off (no screens, no tools, its data kept) or on again. */
+export async function setExtensionStatus(
+  db: Database,
+  deps: ExtensionDeps,
+  actorId: string,
+  orgId: string,
+  extensionId: string,
+  status: "active" | "disabled",
+  locale?: string | null,
+): Promise<ExtensionSummary> {
+  await requirePermission(db, actorId, orgId, "manage_connectors");
+  const row = await extensionRow(db, orgId, extensionId);
+  if (row.status === status) return extensionSummary(row, locale);
+  const updated = await db.transaction(async (tx) => {
+    const [next] = await tx
+      .update(extensions)
+      .set({ status, updatedByUserId: actorId, updatedAt: new Date() })
+      .where(eq(extensions.id, row.id))
+      .returning();
+    await recordAudit(tx, {
+      orgId,
+      actor: person(actorId),
+      action: status === "active" ? "extension.enabled" : "extension.disabled",
+      target: { type: "extension", id: row.id },
+      details: { key: row.key, version: row.version },
+    });
+    return next as ExtensionRow;
+  });
+  await publishExtensionChanged(deps.pubsub, orgId, row.id);
+  return extensionSummary(updated, locale);
+}
+
+/** `DELETE …/extensions/{id}`: removes the install, its records and every agent's access to it. */
+export async function uninstallExtension(
+  db: Database,
+  deps: ExtensionDeps,
+  actorId: string,
+  orgId: string,
+  extensionId: string,
+): Promise<void> {
+  await requirePermission(db, actorId, orgId, "manage_connectors");
+  const row = await extensionRow(db, orgId, extensionId);
+  const agentIds = await db.transaction(async (tx) => {
+    const [{ n }] = (await tx
+      .select({ n: count() })
+      .from(extensionRecords)
+      .where(and(eq(extensionRecords.orgId, orgId), eq(extensionRecords.extensionId, row.id)))) as [{ n: number }];
+    const dropped = await tx
+      .delete(agentScopes)
+      .where(and(eq(agentScopes.orgId, orgId), eq(agentScopes.connectionId, row.id)))
+      .returning({ agentId: agentScopes.agentId });
+    await tx.delete(extensions).where(and(eq(extensions.orgId, orgId), eq(extensions.id, row.id)));
+    const agents = [...new Set(dropped.map((d) => d.agentId))];
+    await recordAudit(tx, {
+      orgId,
+      actor: person(actorId),
+      action: "extension.removed",
+      target: { type: "extension", id: row.id },
+      details: { key: row.key, version: row.version, records: n, agents: agents.length },
+    });
+    return agents;
+  });
+  for (const agentId of agentIds) caches.scopes.delete(`${orgId}:${agentId}`);
+  await publishExtensionChanged(deps.pubsub, orgId, row.id, { deleted: true });
+}

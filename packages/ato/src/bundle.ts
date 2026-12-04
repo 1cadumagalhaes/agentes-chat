@@ -68,7 +68,11 @@ const ALLOWED: readonly RegExp[] = [
 const isJson = (path: string) => path.endsWith(".json");
 
 /** Strips one folder every file is in (zips made by "compress folder" have one). */
-function unwrap(files: PackageFile[]): PackageFile[] {
+/** Files an operating system adds to an archive by itself (folder settings, resource forks), never content. */
+const OS_METADATA = /(^|\/)(__MACOSX\/|\.DS_Store$|\._[^/]*$|Thumbs\.db$|desktop\.ini$)/;
+
+function unwrap(input: PackageFile[]): PackageFile[] {
+  const files = input.filter((f) => !OS_METADATA.test(f.path));
   if (files.some((f) => f.path === "extension.json")) return files;
   const first = files[0]?.path.split("/")[0];
   if (!first || !files.every((f) => f.path.startsWith(`${first}/`))) return files;
@@ -221,7 +225,7 @@ export function readPackage(input: readonly PackageFile[]): PackageRead {
   for (const f of files) {
     total += f.bytes.length;
     if (!ALLOWED.some((re) => re.test(f.path))) {
-      issues.add(f.path, "", "ato.unknown_file", "not a file a package may have (see the package layout)");
+      issues.add(f.path, "", "ato.unknown_file", "not a file a package may have");
       continue;
     }
     if (byPath.has(f.path)) issues.add(f.path, "", "ato.duplicate", "the file appears twice");

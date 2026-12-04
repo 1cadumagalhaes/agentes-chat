@@ -52,6 +52,7 @@ import {
   createDeviceToolSource,
   createEgressFetch,
   createEgressRelay,
+  createExtensionToolSource,
   createFeedbackToolSource,
   createFindAgentToolSource,
   createFollowUpToolSource,
@@ -596,6 +597,8 @@ export function buildEngine(o: EngineOptions) {
       }),
       // People's Postgres databases (ADR 0039): read-only queries, when the server has a driver.
       createDatabaseToolSource({ keyWrappers, databases: adapters.databases, resolveHost: o.resolveHost }),
+      // Installed extensions' tables (ADR 0275), for the agents granted each one.
+      createExtensionToolSource({ pubsub: adapters.pubsub, rateLimiter: adapters.rateLimiter }),
       createMissionToolSource(missionDeps),
       // Approval from the people who decide (ADR 0126): after the missions source, whose own request_approval wins
       // in a mission's thread.
