@@ -33,8 +33,16 @@ export interface ExtensionsApi {
   remove(orgId: string, extensionId: string): Promise<void>;
   /** A screen's queries in one request, each answered on its own. */
   query(orgId: string, extensionId: string, queries: ExtensionQuery[]): Promise<ExtensionQueryResult[]>;
-  /** One write from a screen; field problems come back as an `ApiError` 422 with `params.problems`. */
-  write(orgId: string, extensionId: string, write: ExtensionWrite): Promise<AtoRecord | null>;
+  /**
+   * One write from a screen; field problems come back as an `ApiError` 422 with `params.problems`. `keepalive`: it
+   * outlives the page (a video's save, ADR 0275 §11).
+   */
+  write(
+    orgId: string,
+    extensionId: string,
+    write: ExtensionWrite,
+    options?: { keepalive?: boolean },
+  ): Promise<AtoRecord | null>;
   agents(orgId: string, extensionId: string): Promise<{ agentId: string; level: ExtensionLevel }[]>;
   agentExtensions(orgId: string, agentId: string): Promise<{ extensionId: string; level: ExtensionLevel }[]>;
   setAgentLevel(
@@ -84,8 +92,13 @@ export function createExtensionsApi(request: Requester): ExtensionsApi {
           json: { queries },
         })
       ).results,
-    write: async (orgId, extensionId, write) =>
-      (await request<{ record: AtoRecord | null }>(`${one(orgId, extensionId)}/records`, { json: write })).record,
+    write: async (orgId, extensionId, write, options) =>
+      (
+        await request<{ record: AtoRecord | null }>(`${one(orgId, extensionId)}/records`, {
+          json: write,
+          ...(options?.keepalive ? { keepalive: true } : {}),
+        })
+      ).record,
     agents: async (orgId, extensionId) =>
       (await request<{ agents: { agentId: string; level: ExtensionLevel }[] }>(`${one(orgId, extensionId)}/agents`))
         .agents,

@@ -8,6 +8,23 @@ import { originOf } from "@agenteschat/client/lib/server";
  * unit-tested.
  */
 
+/** What `whenAppAway` reads of React Native's `AppState`. */
+export interface AppStateLike {
+  addEventListener(type: "change", listener: (state: string) => void): { remove(): void };
+}
+
+/**
+ * The phone app leaving the foreground, where an extension's videos save their place (ADR 0275 §11): to the
+ * background, or first to the app switcher on iOS (`inactive`), from which it may be closed with no other word. Calls
+ * `then` each time; returns the stop.
+ */
+export function whenAppAway(appState: AppStateLike, then: () => void): () => void {
+  const subscription = appState.addEventListener("change", (state) => {
+    if (state === "background" || state === "inactive") then();
+  });
+  return () => subscription.remove();
+}
+
 /** The server's player page (ADR 0275 §11), at the same place as the server's other pages (`terminalPageUrl`). */
 export const videoPageUrl = (server: string) => `${server}${VIDEO_PAGE_PATH}`;
 

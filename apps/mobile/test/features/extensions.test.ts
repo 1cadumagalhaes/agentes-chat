@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { ATO_ICONS, type Presentation } from "@agenteschat/ato";
-import type { RButton, RFrame, RMenu, RNode, RStack, RTable, RValue } from "@agenteschat/ato/runtime";
-import { askTarget } from "@agenteschat/client/lib/extensions";
+import type { RButton, RChart, RFrame, RMenu, RNode, RStack, RTable, RValue, RVideo } from "@agenteschat/ato/runtime";
+import { askTarget, chartIsEmpty, videoNote } from "@agenteschat/client/lib/extensions";
+import { resources } from "@agenteschat/i18n";
+import i18next from "i18next";
 import { dropHeldAsk, heldAskFor, holdAsk } from "../../src/features/extensions/held-ask";
 import {
   askCandidates,
@@ -404,5 +406,58 @@ describe("dates in two steps", () => {
     expect(momentOf("2026-12-03", "2pm")).toBeNull();
     expect(partsOf("not a moment")).toBeNull();
     expect(partsOf(42)).toBeNull();
+  });
+});
+
+describe("when there is nothing to draw (ADR 0275)", () => {
+  const atoNodes = () =>
+    Bun.file(new URL("../../src/features/extensions/AtoNodes.tsx", import.meta.url).pathname).text();
+  /** A function's source in `code`, up to its closing brace. */
+  const fn = (code: string, name: string) => {
+    const at = code.indexOf(`function ${name}(`);
+    return at < 0 ? "" : code.slice(at, code.indexOf("\n}\n", at));
+  };
+  const words = async (lng: string) => {
+    const i18n = i18next.createInstance();
+    await i18n.init({ lng, fallbackLng: "en", resources });
+    return i18n.t;
+  };
+
+  test("a chart with no items, or only zeros, is a quiet line in our words where it'd be, in every kind", async () => {
+    const zeros = [
+      { label: "Lead", value: 0 },
+      { label: "Won", value: 0 },
+    ];
+    for (const kind of ["bars", "line", "rank", "funnel", "share"] as RChart["kind"][]) {
+      const chart: RChart = { type: "Chart", key: "c", kind, title: "Deals", unit: null, note: null, points: [] };
+      expect(chartIsEmpty(chart)).toBe(true);
+      expect(chartIsEmpty({ ...chart, points: zeros })).toBe(true);
+      expect(chartIsEmpty({ ...chart, points: [...zeros, { label: "Lost", value: 2 }] })).toBe(false);
+    }
+    // The page's chart draws the kit's inline empty state in its group instead of an empty box.
+    const chartNode = fn(await atoNodes(), "ChartNode");
+    expect(chartNode).toMatch(
+      /chartIsEmpty\(node\) \?[\s\S]*<EmptyState size="inline" title=\{t\("extensions\.screen\.chartEmpty"\)\} \/>/,
+    );
+    expect((await words("pt-BR"))("extensions.screen.chartEmpty")).toBe("Ainda não há dados para mostrar.");
+    expect((await words("en"))("extensions.screen.chartEmpty")).toBe("No data to show yet.");
+  });
+
+  test("a video whose address is neither a site's nor a file's names both kinds that play", async () => {
+    const t = await words("pt-BR");
+    const video = (source: string) =>
+      ({ type: "Video", key: "v", source, file: null, address: source }) as unknown as RVideo;
+    const say = (source: string) => {
+      const note = videoNote(video(source), false);
+      return t(`extensions.screen.video.${note.text}`);
+    };
+    expect(say("https://www.dailymotion.com/video/x7tgad0")).toBe(
+      "Aqui só toca o endereço de um vídeo do YouTube, do Vimeo ou do Loom, ou um link direto para um arquivo de vídeo (como .mp4).",
+    );
+    expect(say("https://www.youtube.com/watch?v=dQw4w9WgXcQ")).toBe(
+      "Aqui só toca um arquivo de vídeo (.mp4, .webm, .mov, .m4v, .ogg ou .ogv) num endereço https público.",
+    );
+    // The phone's notice takes its words from the same choice as the web's.
+    expect(fn(await atoNodes(), "MediaNode")).toContain("videoNote(node, failed)");
   });
 });

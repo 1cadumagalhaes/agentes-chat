@@ -615,3 +615,105 @@ describe("a screen's fields", () => {
     expect(withScheme("")).toBe("");
   });
 });
+
+describe("a chart with nothing to show (ADR 0275)", () => {
+  const KINDS = ["bars", "line", "rank", "funnel", "share"];
+  const ZEROS = [
+    { step: "Lead", n: 0 },
+    { step: "Won", n: 0 },
+  ];
+
+  /** A page with each kind of chart over a table with no records, each again over zeros, and one with a number. */
+  function numbers(): Bundle {
+    const read = readPackage([
+      {
+        path: "extension.json",
+        bytes: encode({
+          ato: "2026-12",
+          id: "acme.numbers",
+          version: "1.0.0",
+          name: "Numbers",
+          publisher: { name: "Acme" },
+          pages: [{ view: "home", label: "Numbers" }],
+        }),
+      },
+      {
+        path: "data/schema.json",
+        bytes: encode({
+          ato: "2026-12",
+          tables: {
+            deals: {
+              label: "Deals",
+              item: "Deal",
+              title: "company",
+              fields: {
+                company: { type: "text", label: "Company", required: true },
+                value: { type: "number", label: "Value" },
+              },
+            },
+          },
+        }),
+      },
+      {
+        path: "views/home.json",
+        bytes: encode({
+          ato: "2026-12",
+          data: { deals: { from: "deals" } },
+          root: {
+            type: "Page",
+            title: "Numbers",
+            children: [
+              ...KINDS.map((kind) => ({
+                type: "Chart",
+                kind,
+                title: `None ${kind}`,
+                items: "=data.deals",
+                label: "=item.company",
+                value: "=item.value",
+              })),
+              ...KINDS.map((kind) => ({
+                type: "Chart",
+                kind,
+                title: `Zero ${kind}`,
+                items: ZEROS,
+                label: "=item.step",
+                value: "=item.n",
+              })),
+              {
+                type: "Chart",
+                kind: "bars",
+                title: "Some",
+                items: [ZEROS[0], { step: "Won", n: 3 }],
+                label: "=item.step",
+                value: "=item.n",
+              },
+            ],
+          },
+        }),
+      },
+    ]);
+    if (!read.ok) throw new Error(`the Numbers package should read: ${JSON.stringify(read.issues)}`);
+    return read.bundle;
+  }
+
+  test("says so in our words where the chart would be, in every kind; one number is enough to draw it", async () => {
+    const { api, ext } = extensionsApi();
+    ext.add(numbers());
+    await renderApp(`/org/${ORG_ID}/extensions/ext-1/home`, { api });
+    await settle(10);
+    const cards = [...document.querySelectorAll<HTMLElement>(".ext-chart")];
+    expect(cards.map((c) => c.getAttribute("aria-label"))).toEqual([
+      ...KINDS.map((kind) => `None ${kind}`),
+      ...KINDS.map((kind) => `Zero ${kind}`),
+      "Some",
+    ]);
+    const drawn = (card: HTMLElement) => card.querySelector("[class^='wk-'], [class*=' wk-']");
+    for (const card of cards.slice(0, -1)) {
+      expect(card.querySelector(".ac-empty")?.textContent).toBe("Ainda não há dados para mostrar.");
+      expect(drawn(card)).toBeNull();
+    }
+    const some = cards.at(-1) as HTMLElement;
+    expect(some.querySelector(".ac-empty")).toBeNull();
+    expect(some.querySelector(".wk-bars")).not.toBeNull();
+  });
+});

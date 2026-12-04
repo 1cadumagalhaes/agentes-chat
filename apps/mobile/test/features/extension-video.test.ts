@@ -3,12 +3,14 @@ import { type EmbedVideo, type MediaReport, type PlayerTalk, talkFor, VIDEO_PAGE
 import type { RNode, RStack } from "@agenteschat/ato/runtime";
 import { staysRow } from "../../src/features/extensions/logic";
 import {
+  type AppStateLike,
   embedNavigation,
   hearPlayer,
   postScript,
   relayFrom,
   startScript,
   videoPageUrl,
+  whenAppAway,
 } from "../../src/features/extensions/video";
 
 /** An extension's YouTube, Vimeo or Loom video on the phone (ADR 0275 §11): the app's side of the player page. */
@@ -178,5 +180,29 @@ describe("an extension's video site on the phone (ADR 0275 §11)", () => {
       "report play",
       "report time",
     ]);
+  });
+
+  test("the app leaving the foreground saves each video's place: to the background, or first to the switcher", () => {
+    let listener: ((state: string) => void) | null = null;
+    let removed = 0;
+    const appState: AppStateLike = {
+      addEventListener: (_type, l) => {
+        listener = l;
+        return { remove: () => void removed++ };
+      },
+    };
+    let saved = 0;
+    const stop = whenAppAway(appState, () => void saved++);
+    const go = (state: string) => listener?.(state);
+    go("active");
+    expect(saved).toBe(0);
+    // iOS goes through the switcher (`inactive`) before the background: each is heard, the second saves nothing new.
+    go("inactive");
+    go("background");
+    expect(saved).toBe(2);
+    go("active");
+    expect(saved).toBe(2);
+    stop();
+    expect(removed).toBe(1);
   });
 });

@@ -285,7 +285,7 @@ marked *per item* are formulas that read `item` (and `index`), once for each ele
 | `Notice` | `text` (required), `title`, `tone` |
 | `Empty` | `title` (required), `text`, `icon`, `action` (a Button) |
 | `Stats` | `items`: up to 6 of `{ label, value, note, tone }` |
-| `Chart` | `kind` (`bars`, `line`, `rank`, `funnel`, `share`), `items`, `label` and `value` per item, `title`, `format` (`number`, `money` in the workspace's currency, `percent` of a share from 0 to 1), `unit` (a word for plain numbers), `note` |
+| `Chart` | `kind` (`bars`, `line`, `rank`, `funnel`, `share`), `items`, `label` and `value` per item, `title`, `format` (`number`, `money` in the workspace's currency, `percent` of a share from 0 to 1), `unit` (a word for plain numbers), `note`. With no items, or every value 0, the app says there is no data to show yet |
 | `Detail` | A record's fields with their labels: `record`, `table`, `fields` (names, in order); a field with nothing in it is left out |
 
 **Media**
@@ -457,15 +457,16 @@ address or `localhost` is refused. An `Embed`'s is a video's address as copied f
 A playlist, a channel, a showcase or another site is not a video. A `source` written in the package (a literal, or a
 `{ "t": key }` text, checked in each of its languages) that isn't one is refused when the package is read, and when
 it is the other component's, the problem says so. One from a formula, such as a record's field, is read when the
-screen draws it: if it can't play, the app says so and offers **Open address**, which shows the whole address before
-it opens.
+screen draws it: if it can't play, the app says so and what plays there (both kinds, for an address that is neither a
+video file nor on one of the three sites), and offers **Open address**, which shows the whole address before it opens.
 
 **Where it starts.** `start` is a number of seconds, from 0 to 86,400. A number there wins, 0 included; when `start`
 is left out or comes out empty, the address's own start counts (`#t=30` on a file), else 0.
 
 **When the events run.** `progress` saves where the person is: after every 10 seconds of playing, on a pause, at the
-end and when the person leaves the video, each time only if it moved since the last save. `end` runs once when the
-video ends, and again after a replay. Both read:
+end, when the person leaves the video and when the app goes out of sight or away (the web page hidden, reloaded or
+closed; the phone app sent to the background), each time only if it moved since the last save. `end` runs once when
+the video ends, and again after a replay. Both read:
 
 - `position`: where the video is, in whole seconds (its length, at the end);
 - `duration`: its length in whole seconds, 0 while it isn't known;
@@ -475,10 +476,12 @@ video ends, and again after a replay. Both read:
 **What they may do.** Nobody pressed anything when `progress` runs, so nothing in it may stop to ask: it takes only
 `data.insert`, `data.update` and `if`, never `confirm`, and an operation it writes can't be in `sensitive` (the package
 is refused). `end` takes any action, as a press does. A video's runs go one at a time, in order, and each reads the
-view's queries again first, so the second save finds the record the first one created. They read `state` as it was
-when the video last reported, so a view that picks its video with state still saves the one that played. When the
-screen closes, the last save still runs: then only `data.insert`, `data.update` and `if` run, so a `toast` in a late
-`end` is skipped.
+view's queries again first, so the second save finds the record the first one created. The save as the app goes away
+reads them as the screen shows them instead, so it leaves before the page can be gone (unless the screen is still
+reading them after a save), and a video's saves are sent so that they land even if the page closes on the way. They read
+`state` as it was when the video last reported, so a view that picks its video with state still saves the one that
+played. When the screen closes, the last save still runs: then only `data.insert`, `data.update` and `if` run, so a
+`toast` in a late `end` is skipped.
 
 **Loom.** Loom's player says nothing back: its videos play, but without `progress`, `end` or a start. Since one can't
 be paused from outside, another video or a voice message starting puts it back to its cover.

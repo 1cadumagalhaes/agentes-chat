@@ -51,6 +51,15 @@ export interface WriteInput {
   confirmed?: boolean;
 }
 
+/** How a write goes out. */
+export interface WriteOptions {
+  /**
+   * A video's save (ADR 0275 §11): it must land even when the page goes away while it is on its way (a reload, the
+   * tab closing), so the host sends it as a request that outlives the page (`fetch`'s `keepalive` on the web).
+   */
+  keepalive?: boolean;
+}
+
 /** A write the server refused with what was wrong per field. */
 export class AtoWriteError extends Error {
   constructor(
@@ -87,7 +96,7 @@ export interface AtoHost {
   user: { id: string; name: string };
   directory: Directory;
   query(input: QueryInput): Promise<QueryResult>;
-  write(input: WriteInput): Promise<{ record: AtoRecord | null }>;
+  write(input: WriteInput, options?: WriteOptions): Promise<{ record: AtoRecord | null }>;
   confirm(request: ConfirmRequest): Promise<boolean>;
   toast(text: string, tone: "neutral" | "success" | "danger"): void;
   /** Something failed; the host tells the person in its own words. */
@@ -116,6 +125,8 @@ interface QueryState {
   value: Value;
   status: "idle" | "loading" | "ready" | "error";
   loadedOnce: boolean;
+  /** A read of it is waiting or on its way: what it holds may be older than the last write (ADR 0275 §11). */
+  reading: boolean;
   timer: ReturnType<typeof setTimeout> | null;
   /** Settles the read the timer holds back, when it won't run (a newer one took its place, the frame closed). */
   dropped: (() => void) | null;
@@ -171,6 +182,8 @@ interface MediaJob {
   values: MediaValues;
   /** The frame's state when the video last reported. */
   state: Record<string, Value>;
+  /** Saved as the app goes out of sight or away (`saveVideos`): with what the screen shows, without a new read. */
+  now: boolean;
 }
 
 /** One video on one frame (ADR 0275 §11). */
@@ -240,6 +253,8 @@ export class AtoController {
   private nextId = 1;
   private readonly fx: FunctionContext;
   private readonly chain: string[];
+  /** Video runs reading the view's data again (`dataFor`), each told when the app goes out of sight or away. */
+  private readonly videoReads = new Set<() => void>();
 
   constructor(
     readonly bundle: Bundle,
@@ -302,6 +317,21 @@ export class AtoController {
         if (table === undefined || q.table === table) void this.refetch(frame, name, 150);
       }
     }
+  }
+
+  /**
+   * The app goes out of sight or away (ADR 0275 §11): the web page hidden or unloading (a reload, the tab closing), the
+   * phone app leaving the foreground. Every video that moved since its last save saves where it is now, once. A new
+   * read might not answer before the page is gone, so the save takes the view's data as its screen shows it and its
+   * write goes out before this returns; a save of the same video already reading again stops waiting the same way and
+   * carries this newer place instead. Only when the screen's data can't stand for a new read (another video picked
+   * since, a query still to answer after a write) does it read first. The videos stay: back in sight they go on
+   * saving, and a place already saved isn't saved twice.
+   */
+  saveVideos() {
+    if (this.disposed) return;
+    for (const away of [...this.videoReads]) away();
+    for (const f of this.frames) for (const s of f.media.values()) this.saveMedia(s, false, true);
   }
 
   dispose() {
@@ -421,6 +451,7 @@ export class AtoController {
           value: null,
           status: "idle",
           loadedOnce: false,
+          reading: false,
           timer: null,
           dropped: null,
         };
@@ -436,6 +467,7 @@ export class AtoController {
         q.value = null;
         q.status = "ready";
         q.loadedOnce = true;
+        q.reading = false;
         continue;
       }
       void this.schedule(frame, name, input, first || !q.loadedOnce ? 0 : QUERY_DEBOUNCE_MS);
@@ -458,6 +490,7 @@ export class AtoController {
     if (!q) return Promise.resolve();
     dropTimer(q);
     const seq = ++q.seq;
+    q.reading = true;
     return new Promise<void>((settle) => {
       const go = () => {
         q.timer = null;
@@ -470,6 +503,7 @@ export class AtoController {
               q.value = resultValue(res);
               q.status = "ready";
               q.loadedOnce = true;
+              q.reading = false;
               frame.error = null;
               this.changed();
             }
@@ -478,6 +512,7 @@ export class AtoController {
           (error: unknown) => {
             if (seq === q.seq && !this.disposed) {
               q.status = "error";
+              q.reading = false;
               if (!q.loadedOnce) frame.error = error instanceof Error ? error.message : "query failed";
               else this.host.failed("query", error);
               this.changed();
@@ -710,13 +745,17 @@ export class AtoController {
         }
         if (op !== "insert" && id) this.optimistic(table, id, op, values ?? {});
         try {
-          const res = await this.host.write({
-            op,
-            table,
-            ...(id ? { id } : {}),
-            ...(values ? { values } : {}),
-            ...(confirmed ? { confirmed: true } : {}),
-          });
+          const res = await this.host.write(
+            {
+              op,
+              table,
+              ...(id ? { id } : {}),
+              ...(values ? { values } : {}),
+              ...(confirmed ? { confirmed: true } : {}),
+            },
+            // A video's save lands even if the page goes away while it is on its way (ADR 0275 §11).
+            media ? { keepalive: true } : undefined,
+          );
           this.invalidate(table);
           return op === "delete" ? true : { result: (res.record ?? null) as unknown as Value };
         } catch (error) {
@@ -836,8 +875,11 @@ export class AtoController {
     }
   }
 
-  /** Saves where the video is when it moved (or at its end), unless those are the values saved last. */
-  private saveMedia(s: MediaSession, atEnd: boolean) {
+  /**
+   * Saves where the video is when it moved (or at its end), unless those are the values saved last. `now`: the app
+   * is going out of sight or away (`saveVideos`).
+   */
+  private saveMedia(s: MediaSession, atEnd: boolean, now = false) {
     if (!s.dirty && !atEnd) return;
     const values = mediaValues(s, atEnd);
     s.dirty = false;
@@ -845,26 +887,34 @@ export class AtoController {
     const said = `${values.position}/${values.duration}/${values.percent}`;
     if (said === s.last) return;
     s.last = said;
-    this.queueMedia(s, "progress", values);
+    this.queueMedia(s, "progress", values, now);
   }
 
-  private queueMedia(s: MediaSession, event: "progress" | "end", values: MediaValues) {
+  private queueMedia(s: MediaSession, event: "progress" | "end", values: MediaValues, now = false) {
     const actions = s.events[event];
     if (actions === undefined) return;
-    const job: MediaJob = { event, actions, values, state: s.state };
+    const job: MediaJob = { event, actions, values, state: s.state, now };
     // A newer place replaces one not saved yet: only the latest one matters.
     if (event === "progress" && s.waiting.at(-1)?.event === "progress") s.waiting[s.waiting.length - 1] = job;
     else s.waiting.push(job);
     void this.drainMedia(s);
   }
 
-  /** One run at a time per video, each after reading the view's queries again. */
+  /** One run at a time per video, each after reading the view's queries again (going away, what the screen shows). */
   private async drainMedia(s: MediaSession) {
     if (s.running) return;
     s.running = true;
     try {
       for (let job = s.waiting.shift(); job; job = s.waiting.shift()) {
-        const data = await this.readAgain(s.frame, job.state);
+        // Going away: what the screen shows, with nothing awaited first, so the write leaves before the page can go.
+        const data = (job.now ? this.shownData(s.frame, job.state) : null) ?? (await this.dataFor(s.frame, job.state));
+        // The app went away while this save read: the place saved then goes in its stead, now, with the data just read
+        // for the same state. Waiting behind this run's write, it could go only after the page is gone.
+        const next = s.waiting[0];
+        if (job.event === "progress" && next?.now && next.event === "progress" && next.state === job.state) {
+          s.waiting.shift();
+          job = next;
+        }
         const scope: Scope = { state: job.state, data, params: s.frame.params, user: this.host.user, ...job.values };
         try {
           await this.sequence(s.frame, job.actions, scope, null, { event: job.event, session: s });
@@ -875,6 +925,48 @@ export class AtoController {
     } finally {
       s.running = false;
     }
+  }
+
+  /**
+   * The view's data for a video's run: read again, unless the app goes out of sight or away first (`saveVideos`),
+   * when the read may not answer before the page is gone: then what the screen shows, when it can stand for it.
+   */
+  private dataFor(frame: Frame, state: Record<string, Value>): Promise<Record<string, Value>> {
+    return new Promise((resolve, reject) => {
+      const away = () => {
+        const shown = this.shownData(frame, state);
+        if (!shown) return;
+        this.videoReads.delete(away);
+        resolve(shown);
+      };
+      this.videoReads.add(away);
+      this.readAgain(frame, state).then(
+        (data) => {
+          this.videoReads.delete(away);
+          resolve(data);
+        },
+        (error: unknown) => {
+          this.videoReads.delete(away);
+          reject(error);
+        },
+      );
+    });
+  }
+
+  /**
+   * The view's data as its screen shows it now, or null when that isn't what a new read would give: the screen's
+   * state changed since the video reported (another video picked), or a query is still to answer, maybe since a write
+   * (the first save's insert, which the next save must find).
+   */
+  private shownData(frame: Frame, state: Record<string, Value>): Record<string, Value> | null {
+    if (state !== frame.state) return null;
+    const data: Record<string, Value> = {};
+    for (const name of Object.keys(frame.spec.data ?? {})) {
+      const q = frame.queries.get(name);
+      if (!q?.loadedOnce || q.reading) return null;
+      data[name] = q.value;
+    }
+    return data;
   }
 
   /** Every query of the frame's view, read now with `state` (a failed one keeps what the frame shows). */

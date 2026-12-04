@@ -19262,6 +19262,8 @@ export const ptBR = {
       yes: "Sim",
       no: "Não",
       recordGone: "Este registro não existe mais.",
+      /** A chart with nothing to show: no items, or every value 0. */
+      chartEmpty: "Ainda não há dados para mostrar.",
       board: "Quadro",
       moveCard: "Mover {{name}}",
       moveTo: "Mover para {{column}}",
@@ -19301,6 +19303,9 @@ export const ptBR = {
           "Aqui só toca um arquivo de vídeo (.mp4, .webm, .mov, .m4v, .ogg ou .ogv) num endereço https público.",
         cantPlayEmbed:
           "No app só toca o endereço de um vídeo do YouTube, do Vimeo ou do Loom, não de uma playlist ou de um canal.",
+        /** An address that is neither a video file's nor on one of the three sites: both kinds that play. */
+        cantPlayAddress:
+          "Aqui só toca o endereço de um vídeo do YouTube, do Vimeo ou do Loom, ou um link direto para um arquivo de vídeo (como .mp4).",
         failed: "Este vídeo não tocou",
         failedFile: "O arquivo pode ter mudado de lugar, ou este aparelho não toca esse formato.",
         failedEmbed: "O vídeo não carregou. Confira a conexão ou abra no site dele.",

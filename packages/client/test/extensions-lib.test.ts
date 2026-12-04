@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import type { ConfirmRequest, RChart } from "@agenteschat/ato/runtime";
+import type { ConfirmRequest, RChart, REmbed, RVideo } from "@agenteschat/ato/runtime";
 import type { TFunction } from "i18next";
 import {
   askTarget,
+  chartIsEmpty,
   chartSpecOf,
   confirmWords,
   extensionsSettingsUrl,
@@ -13,6 +14,7 @@ import {
   levelTextKey,
   paramsForView,
   threadTime,
+  videoNote,
   viewParamsOf,
 } from "../src/lib/extensions";
 
@@ -57,6 +59,55 @@ describe("an extension's chart as a widget's spec", () => {
       ],
     });
     expect(chartSpecOf(chart("share", "%"))).toMatchObject({ kind: "share", unit: "%" });
+  });
+});
+
+describe("a chart with nothing to show (ADR 0275)", () => {
+  const KINDS: RChart["kind"][] = ["bars", "line", "rank", "funnel", "share"];
+  const points = (...values: number[]) => values.map((value, i) => ({ label: `Step ${i + 1}`, value }));
+
+  test("no items, or every value 0, in every kind; one value that isn't 0 draws it", () => {
+    for (const kind of KINDS) {
+      expect(chartIsEmpty({ ...chart(kind), points: [] })).toBe(true);
+      expect(chartIsEmpty({ ...chart(kind), points: points(0, 0, 0) })).toBe(true);
+      expect(chartIsEmpty({ ...chart(kind), points: points(0, 3, 0) })).toBe(false);
+      expect(chartIsEmpty({ ...chart(kind), points: points(-2, 0) })).toBe(false);
+      expect(chartIsEmpty(chart(kind))).toBe(false);
+    }
+  });
+});
+
+describe("why a video can't play (ADR 0275 §11)", () => {
+  const media = (type: "Video" | "Embed", source: string): RVideo | REmbed =>
+    ({ type, key: "m", source, file: null, video: null, address: source, title: null, start: 0 }) as unknown as RVideo;
+
+  test("an address that is neither a video file nor on YouTube, Vimeo or Loom names both kinds that play", () => {
+    for (const type of ["Video", "Embed"] as const) {
+      for (const source of [
+        "https://www.dailymotion.com/video/x7tgad0",
+        "https://acme.example/talk",
+        "https://drive.example.test/file/d/abc/view",
+        "not an address",
+      ]) {
+        expect(videoNote(media(type, source), false)).toEqual({ title: "cantPlay", text: "cantPlayAddress" });
+      }
+    }
+  });
+
+  test("one that is the other component's, or on a site but no one video, says what this one plays", () => {
+    const file = "https://cdn.acme.example/v/intro.mp4";
+    expect(videoNote(media("Embed", file), false)).toEqual({ title: "cantPlay", text: "cantPlayEmbed" });
+    // A file it can't fetch (over http, on a private host) is still a file: what plays here says why.
+    expect(videoNote(media("Video", "http://cdn.acme.example/v/intro.mp4"), false).text).toBe("cantPlayFile");
+    expect(videoNote(media("Video", "https://192.168.0.10/v/intro.mp4"), false).text).toBe("cantPlayFile");
+    expect(videoNote(media("Video", "https://youtu.be/dQw4w9WgXcQ"), false).text).toBe("cantPlayFile");
+    expect(videoNote(media("Embed", "https://www.youtube.com/playlist?list=PL0123"), false).text).toBe("cantPlayEmbed");
+  });
+
+  test("one that didn't play says so for its kind, whatever its address", () => {
+    const talk = "https://acme.example/talk";
+    expect(videoNote(media("Video", talk), true)).toEqual({ title: "failed", text: "failedFile" });
+    expect(videoNote(media("Embed", talk), true)).toEqual({ title: "failed", text: "failedEmbed" });
   });
 });
 

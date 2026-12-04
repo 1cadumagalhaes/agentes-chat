@@ -407,6 +407,7 @@ export {
   type ExtensionTableInfo,
   type ExtensionWrite,
   type InstallExtensionInput,
+  type OnAppAway,
   onExtensionRecords,
   useAgentExtensions,
   useAtoController,

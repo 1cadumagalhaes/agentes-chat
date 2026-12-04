@@ -3,6 +3,7 @@ import type { ConfirmRequest, RFrame } from "@agenteschat/ato/runtime";
 import {
   type AtoPlatform,
   type ExtensionDetail,
+  type OnAppAway,
   useAtoController,
   useExtensionAgents,
   useMe,
@@ -45,6 +46,23 @@ type Asking =
 
 /** A question answered no: nothing waits on it. */
 const answerNo = (a: Asking) => (a.kind === "access" ? a.resolve("cancel") : a.resolve(false));
+
+/**
+ * The page going out of sight (another tab, the window minimized) or away (a reload, the tab closing, another site):
+ * each video saves where it is then (ADR 0275 §11). Both are heard, as browsers don't agree on which comes on a
+ * close; a place already saved isn't saved again.
+ */
+const onPageAway: OnAppAway = (then) => {
+  const hidden = () => {
+    if (document.visibilityState === "hidden") then();
+  };
+  document.addEventListener("visibilitychange", hidden);
+  window.addEventListener("pagehide", then);
+  return () => {
+    document.removeEventListener("visibilitychange", hidden);
+    window.removeEventListener("pagehide", then);
+  };
+};
 
 export function AtoScreen({
   extension,
@@ -186,7 +204,7 @@ export function AtoScreen({
     systemLabel: (field) => t(`extensions.screen.system.${field}`),
   };
 
-  const { frames } = useAtoController({ orgId: org.id, extension, view, params, platform });
+  const { frames } = useAtoController({ orgId: org.id, extension, view, params, platform, away: onPageAway });
   const [page, ...over] = frames;
   return (
     <>

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { AtoWriteError, type QueryInput } from "@agenteschat/ato/runtime";
 import { QueryClient } from "@tanstack/react-query";
+import { KEEPALIVE_MAX_CHARS } from "../src/api/http";
 import {
   ApiError,
   applyExtensionEvent,
@@ -126,6 +127,28 @@ describe("a screen's writes", () => {
         '{"op":"insert","table":"deals","values":{"title":"Acme"}}',
       ],
     ]);
+  });
+
+  test("a video's save outlives the page, with the same cookie and headers; a too big one goes as usual", async () => {
+    const sent: RequestInit[] = [];
+    const fetch = async (_url: string, init: RequestInit) => {
+      sent.push(init);
+      return new Response(JSON.stringify({ record: null }), { status: 200 });
+    };
+    const write = createExtensionWriter(createExtensionsApi(createRequester({ fetch })), "org-1", "ext-1");
+    const save = { op: "update" as const, table: "progress", id: "p1", values: { position: 42 } };
+    await write(save, { keepalive: true });
+    await write(save);
+    await write({ ...save, values: { note: "x".repeat(KEEPALIVE_MAX_CHARS) } }, { keepalive: true });
+    expect(sent.map((init) => init.keepalive)).toEqual([true, undefined, undefined]);
+    // The same request otherwise: the session's cookie and the JSON the API takes as a write (CSRF).
+    expect(sent[0]).toMatchObject({
+      method: "POST",
+      credentials: "same-origin",
+      headers: { accept: "application/json", "content-type": "application/json" },
+      body: JSON.stringify(save),
+    });
+    expect({ ...sent[0], keepalive: undefined }).toEqual({ ...sent[1], keepalive: undefined });
   });
 });
 

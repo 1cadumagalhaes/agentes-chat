@@ -180,15 +180,19 @@ function privateHost(hostname: string): boolean {
   return host.startsWith("[") || IPV4.test(host) || host === "localhost" || host.endsWith(".localhost");
 }
 
+/** The address's path ends in a video file's extension (`VIDEO_FILE_TYPES`). */
+function videoPath(url: URL): boolean {
+  const path = url.pathname.toLowerCase();
+  const dot = path.lastIndexOf(".");
+  return (VIDEO_FILE_TYPES as readonly string[]).includes(dot < 0 ? "" : path.slice(dot + 1));
+}
+
 /** A video file's address, `"private"` when it names no public host, or null when it isn't one. */
 function readFile(source: string): VideoFile | "private" | null {
   const p = parts(source);
   if (p?.url.protocol !== "https:") return null;
   const { url, fragment } = p;
-  const path = url.pathname.toLowerCase();
-  const dot = path.lastIndexOf(".");
-  const type = dot < 0 ? "" : path.slice(dot + 1);
-  if (!(VIDEO_FILE_TYPES as readonly string[]).includes(type)) return null;
+  if (!videoPath(url)) return null;
   if (privateHost(url.hostname)) return "private";
   const start = parseStart(new URLSearchParams(fragment).get("t"));
   url.hash = "";
@@ -200,6 +204,19 @@ function readFile(source: string): VideoFile | "private" | null {
 export function videoFile(source: string): VideoFile | null {
   const file = readFile(source);
   return file === "private" ? null : file;
+}
+
+/**
+ * What an address looks like, for the words a screen shows when its video can't play (ADR 0275 §11): `site` on
+ * YouTube, Vimeo or Loom (one video or not: a playlist too), `file` a video file's (even over http or on a private
+ * host), `other` neither.
+ */
+export function videoAddressKind(source: string): "site" | "file" | "other" {
+  const p = parts(source);
+  if (!p) return "other";
+  const host = p.url.hostname.toLowerCase();
+  if (YOUTUBE_HOSTS.has(host) || VIMEO_HOSTS.has(host) || LOOM_HOSTS.has(host)) return "site";
+  return videoPath(p.url) ? "file" : "other";
 }
 
 /** Why `source` can't be this component's (the check's message), or null when it can. */

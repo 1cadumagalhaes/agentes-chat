@@ -281,8 +281,8 @@ export function createFakeExtensions(log: (method: string, ...args: unknown[]) =
         }
       });
     },
-    write: async (_orgId, id, w) => {
-      log("extensions.write", id, w);
+    write: async (_orgId, id, w, options) => {
+      log("extensions.write", id, w, options);
       const ext = one(id);
       const table = tableOf(ext, w.table);
       const op = `${w.table}.${w.op}`;

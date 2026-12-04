@@ -15,7 +15,7 @@ import type {
   RValue,
   RVideo,
 } from "@agenteschat/ato/runtime";
-import { chartSpecOf, threadTime } from "@agenteschat/client/lib/extensions";
+import { chartIsEmpty, chartSpecOf, threadTime, videoNote } from "@agenteschat/client/lib/extensions";
 import { formatFullDate } from "@agenteschat/client/lib/format";
 import {
   Avatar,
@@ -361,16 +361,14 @@ function MediaNode({ node }: { node: RVideo | REmbed }) {
   const failed = failedFor === node.source;
   const playable = node.type === "Video" ? node.file !== null : node.video !== null;
   if (failed || !playable) {
-    const text = failed
-      ? t(node.type === "Video" ? "extensions.screen.video.failedFile" : "extensions.screen.video.failedEmbed")
-      : t(node.type === "Video" ? "extensions.screen.video.cantPlayFile" : "extensions.screen.video.cantPlayEmbed");
+    const note = videoNote(node, failed);
     const address = node.address;
     return (
       <div className="ext-stack" data-gap="small">
         <NoticeNode
           tone="neutral"
-          title={t(failed ? "extensions.screen.video.failed" : "extensions.screen.video.cantPlay")}
-          text={text}
+          title={t(`extensions.screen.video.${note.title}`)}
+          text={t(`extensions.screen.video.${note.text}`)}
         />
         {(failed || address) && (
           <div className="ext-actions">
@@ -406,7 +404,7 @@ function MediaNode({ node }: { node: RVideo | REmbed }) {
 const CHART_COLOR = "sky";
 
 function ChartNode({ node }: { node: Extract<RNode, { type: "Chart" }> }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const words = useWidgetWords();
   const dark = useDarkTheme();
   const spec = chartSpecOf(node);
@@ -414,18 +412,23 @@ function ChartNode({ node }: { node: Extract<RNode, { type: "Chart" }> }) {
     // The kit's chart reads its stroke and dither from the box around it (`widgetTileVars`), as a widget's card sets.
     <Card className="ext-chart" aria-label={node.title ?? undefined} style={widgetTileVars(CHART_COLOR, dark)}>
       {node.title && <h3 className="ext-chart__title">{node.title}</h3>}
-      {/* A page's line is a large chart, its numbers over its points: there is no scale beside it. */}
-      <WidgetBody
-        spec={spec}
-        status="ok"
-        color={CHART_COLOR}
-        size={{ w: 2, h: node.kind === "line" ? 2 : 1 }}
-        locale={i18n.language}
-        label={node.title ?? undefined}
-        withNote={false}
-        pointValues
-        words={words}
-      />
+      {chartIsEmpty(node) ? (
+        // Nothing to draw (no items, or every value 0): a quiet line in our words where the chart would be.
+        <EmptyState size="inline">{t("extensions.screen.chartEmpty")}</EmptyState>
+      ) : (
+        // A page's line is a large chart, its numbers over its points: there is no scale beside it.
+        <WidgetBody
+          spec={spec}
+          status="ok"
+          color={CHART_COLOR}
+          size={{ w: 2, h: node.kind === "line" ? 2 : 1 }}
+          locale={i18n.language}
+          label={node.title ?? undefined}
+          withNote={false}
+          pointValues
+          words={words}
+        />
+      )}
       {node.note && <p className="ext-chart__note">{node.note}</p>}
     </Card>
   );

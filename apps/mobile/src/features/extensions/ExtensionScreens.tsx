@@ -1,13 +1,13 @@
 import type { ViewParams } from "@agenteschat/ato";
 import type { RFrame, RNode } from "@agenteschat/ato/runtime";
-import { type ExtensionDetail, useAtoController, useExtension } from "@agenteschat/client";
+import { type ExtensionDetail, type OnAppAway, useAtoController, useExtension } from "@agenteschat/client";
 import { errorCode, isGone } from "@agenteschat/client/lib/errors";
 import { paramsForView } from "@agenteschat/client/lib/extensions";
 import { can } from "@agenteschat/client/lib/permissions";
 import { useIsFocused } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
+import { AppState, StyleSheet, View } from "react-native";
 import { useOrg, useOrgId } from "@/providers/org";
 import {
   Button,
@@ -37,6 +37,7 @@ import {
   useSession,
   useSessionFrames,
 } from "./session";
+import { whenAppAway } from "./video";
 
 /**
  * An extension's screens on the phone (ADR 0275 §8). A view is a pushed screen of its own (`/extension/<install>/<view>`,
@@ -52,6 +53,9 @@ const frameHref = (session: string, frame: RFrame, as: "push" | "sheet") =>
     pathname: as === "push" ? "/extension-sheet/[frame]" : "/extension-dialog/[frame]",
     params: { frame: frame.id, s: session },
   }) as const;
+
+/** The app leaving the foreground: each video of the running view saves where it is (ADR 0275 §11). */
+const onAppAway: OnAppAway = (then) => whenAppAway(AppState, then);
 
 // ── The page ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -182,7 +186,7 @@ function RunningView({
     },
     back: () => goBack(),
   });
-  const { controller, frames } = useAtoController({ orgId, extension: ext, view, params, platform });
+  const { controller, frames } = useAtoController({ orgId, extension: ext, view, params, platform, away: onAppAway });
   useEffect(() => {
     if (!controller) return;
     openSession(sessionId, controller);

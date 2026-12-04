@@ -13,6 +13,7 @@ import {
   sourceProblem,
   startAt,
   talkFor,
+  videoAddressKind,
   videoFile,
   videoSeconds,
 } from "../src/video";
@@ -148,6 +149,32 @@ describe("addresses that are neither", () => {
       `https://www.youtube.com\\@evil.example/watch?v=${ID}`,
     ]) {
       expect({ source, embed: embedOf(source), file: videoFile(source) }).toEqual({ source, embed: null, file: null });
+    }
+  });
+
+  test("what one looks like, for the words a screen shows when it can't play (ADR 0275 §11)", () => {
+    // On a site, one video or not.
+    for (const source of [
+      "https://www.youtube.com/playlist?list=PL123",
+      `https://www.youtube.com:8443/watch?v=${ID}`,
+      "https://vimeo.com/showcase/123",
+      `https://www.loom.com/share/${LOOM}`,
+    ]) {
+      expect({ source, kind: videoAddressKind(source) }).toEqual({ source, kind: "site" });
+    }
+    // A video file's, even one this app won't fetch.
+    for (const source of ["http://cdn.acme.example/a.mp4", "https://127.0.0.1/a.webm", "https://localhost/a.MOV"]) {
+      expect({ source, kind: videoAddressKind(source) }).toEqual({ source, kind: "file" });
+    }
+    for (const source of [
+      "https://www.dailymotion.com/video/x7tgad0",
+      "https://acme.example/a.mp4.html",
+      `https://www.youtube.com.evil.example/watch?v=${ID}`,
+      "javascript:alert(1)",
+      "not an address",
+      "",
+    ]) {
+      expect({ source, kind: videoAddressKind(source) }).toEqual({ source, kind: "other" });
     }
   });
 });

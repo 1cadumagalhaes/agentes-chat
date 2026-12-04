@@ -19460,6 +19460,8 @@ export const en = {
       yes: "Yes",
       no: "No",
       recordGone: "This record no longer exists.",
+      /** A chart with nothing to show: no items, or every value 0. */
+      chartEmpty: "No data to show yet.",
       board: "Board",
       moveCard: "Move {{name}}",
       moveTo: "Move to {{column}}",
@@ -19499,6 +19501,9 @@ export const en = {
         cantPlayFile: "Only a video file (.mp4, .webm, .mov, .m4v, .ogg or .ogv) at a public https address plays here.",
         cantPlayEmbed:
           "Only the address of one video on YouTube, Vimeo or Loom plays inside the app, not a playlist or a channel.",
+        /** An address that is neither a video file's nor on one of the three sites: both kinds that play. */
+        cantPlayAddress:
+          "Only the address of a video on YouTube, Vimeo or Loom, or a link straight to a video file (such as .mp4), plays here.",
         failed: "This video didn't play",
         failedFile: "The file may have moved, or this device can't play its format.",
         failedEmbed: "The video didn't load. Check your connection, or open it on its site.",

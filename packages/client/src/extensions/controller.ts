@@ -7,6 +7,7 @@ import {
   type QueryResult,
   type RFrame,
   type WriteInput,
+  type WriteOptions,
 } from "@agenteschat/ato/runtime";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useApi } from "../api/context";
@@ -67,9 +68,9 @@ export function createExtensionQueryBatcher(api: ExtensionsApi, orgId: string, e
 
 /** A write whose fields the server refused comes back as `AtoWriteError`, which forms show by field. */
 export function createExtensionWriter(api: ExtensionsApi, orgId: string, extensionId: string) {
-  return async (input: WriteInput) => {
+  return async (input: WriteInput, options?: WriteOptions) => {
     try {
-      return { record: await api.write(orgId, extensionId, input) };
+      return { record: await api.write(orgId, extensionId, input, options) };
     } catch (error) {
       if (error instanceof ApiError && error.code === "extension.invalid_record") {
         const problems = Array.isArray(error.params?.problems) ? (error.params.problems as FieldProblem[]) : [];
@@ -143,9 +144,16 @@ const noSubscribe = () => () => {};
 const noFrames = () => NO_FRAMES;
 
 /**
+ * How an app hears that it goes out of sight or away: the web its page hidden or unloading (a reload, the tab
+ * closing), the phone the app leaving the foreground. Calls `then` each time; returns the stop.
+ */
+export type OnAppAway = (then: () => void) => () => void;
+
+/**
  * Runs one view of an installed extension. The screen starts again when the install changes (an update), the view
  * or its params change, or the person's languages do. `frames` is the page and the sheets and dialogs over it; none
- * until the first render after mounting.
+ * until the first render after mounting. With `away`, the app going out of sight or away saves where each video is
+ * (ADR 0275 §11).
  */
 export function useAtoController(input: {
   orgId: string;
@@ -153,10 +161,13 @@ export function useAtoController(input: {
   view: string;
   params?: ViewParams;
   platform: AtoPlatform;
+  away?: OnAppAway;
 }): { controller: AtoController | null; frames: readonly RFrame[] } {
   const api = useApi();
   const platform = useRef(input.platform);
   platform.current = input.platform;
+  const away = useRef(input.away);
+  away.current = input.away;
   const { orgId, extension, view } = input;
   const params = paramsKey(input.params);
   const locales = input.platform.locales.join(",");
@@ -174,8 +185,10 @@ export function useAtoController(input: {
     });
     setController(next);
     const stop = onExtensionRecords(orgId, extension.id, (table) => next.invalidate(table));
+    const stopAway = away.current?.(() => next.saveVideos());
     return () => {
       stop();
+      stopAway?.();
       next.dispose();
       setController((current) => (current === next ? null : current));
     };

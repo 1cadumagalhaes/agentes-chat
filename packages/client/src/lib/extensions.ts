@@ -1,5 +1,5 @@
-import { type FieldProblem, isKey, isScalar, type ViewParams } from "@agenteschat/ato";
-import type { ConfirmRequest, RChart } from "@agenteschat/ato/runtime";
+import { type FieldProblem, isKey, isScalar, type ViewParams, videoAddressKind } from "@agenteschat/ato";
+import type { ConfirmRequest, RChart, REmbed, RVideo } from "@agenteschat/ato/runtime";
 import type { TFunction } from "i18next";
 import type { WidgetSpec } from "../dashboards/types";
 import type { ExtensionLevel, ExtensionSummary } from "../extensions/types";
@@ -9,8 +9,8 @@ import { webSettingsUrl } from "./server";
 
 /**
  * What the web and the phone both say and draw for an extension's screens (ADR 0275 §8), each with its own parts: a
- * chart as a widget's, a field's problem in the person's language, the levels an agent may get, the addresses a page
- * goes by.
+ * chart as a widget's (and when it has nothing to show), why a video can't play, a field's problem in the person's
+ * language, the levels an agent may get, the addresses a page goes by.
  */
 
 /** An extension's chart as the widgets' own spec, so it is drawn by the same parts as a dashboard's. */
@@ -31,6 +31,30 @@ export function chartSpecOf(node: RChart): WidgetSpec {
     case "share":
       return { kind: "share", parts: pairs, ...(unit ? { unit } : {}) };
   }
+}
+
+/**
+ * A chart with nothing to show, which the apps say in their words instead of an empty box: no items, or every value
+ * 0 (every kind's bars, line, rows, steps or parts would be blank).
+ */
+export const chartIsEmpty = (node: Pick<RChart, "points">): boolean => node.points.every((p) => p.value === 0);
+
+/** The words for a video that can't play: keys under `extensions.screen.video`. */
+export interface VideoNote {
+  title: "failed" | "cantPlay";
+  text: "failedFile" | "failedEmbed" | "cantPlayFile" | "cantPlayEmbed" | "cantPlayAddress";
+}
+
+/**
+ * Why a video can't play (ADR 0275 §11): it didn't (`failed`), or its address isn't one this component plays. An
+ * address that is neither a video file nor on YouTube, Vimeo or Loom names both kinds that play, as a package often
+ * draws an `Embed` or a `Video` by the address; one that is the other component's, or on a site but no one video,
+ * says what this one plays.
+ */
+export function videoNote(node: RVideo | REmbed, failed: boolean): VideoNote {
+  if (failed) return { title: "failed", text: node.type === "Video" ? "failedFile" : "failedEmbed" };
+  if (videoAddressKind(node.source) === "other") return { title: "cantPlay", text: "cantPlayAddress" };
+  return { title: "cantPlay", text: node.type === "Video" ? "cantPlayFile" : "cantPlayEmbed" };
 }
 
 const FIELD_CODES = [

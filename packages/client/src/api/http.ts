@@ -49,7 +49,19 @@ export interface RequestOptions {
   signal?: AbortSignal;
   /** The share of the body sent so far, 0 to 1. Sends by `XMLHttpRequest` where there is one: `fetch` can't tell. */
   onUploadProgress?: (sent: number) => void;
+  /**
+   * The request outlives the page (a reload, the tab closing): `fetch`'s `keepalive`, for a small write that must land
+   * even when the page goes away while it is on its way (a video's place, ADR 0275 §11). Same cookie and headers as
+   * any request; a body too big for it goes as a plain request. Platforms without it ignore it.
+   */
+  keepalive?: boolean;
 }
+
+/**
+ * The longest body sent with `keepalive`: browsers allow 64 KiB of them in flight, and a character is at most three
+ * bytes in UTF-8.
+ */
+export const KEEPALIVE_MAX_CHARS = 16 * 1024;
 
 /** A large write's Cancel and progress (`RequestOptions.signal`, `onUploadProgress`). */
 export interface UploadOptions {
@@ -182,6 +194,8 @@ export function createRequester(options: TransportOptions = {}) {
       const qs = params.toString();
       if (qs) url += `?${qs}`;
     }
+    const body = hasBody ? JSON.stringify(options.json ?? {}) : undefined;
+    const keepalive = options.keepalive === true && (body?.length ?? 0) <= KEEPALIVE_MAX_CHARS;
     // Only reads: a write cut short may still have happened on the server.
     const deadline = method === "GET" ? new AbortController() : null;
     const timer = deadline ? setTimeout(() => deadline.abort(), readTimeoutMs) : null;
@@ -195,15 +209,16 @@ export function createRequester(options: TransportOptions = {}) {
           ? await sendWithProgress(
               xhr,
               url,
-              { headers, body: JSON.stringify(options.json ?? {}), credentials: t.credentials, signal },
+              { headers, body: body ?? "{}", credentials: t.credentials, signal },
               progress,
             )
           : await t.fetch(url, {
               method,
               headers,
               credentials: t.credentials,
-              body: hasBody ? JSON.stringify(options.json ?? {}) : undefined,
+              body,
               ...(signal ? { signal } : {}),
+              ...(keepalive ? { keepalive: true } : {}),
             });
       return await parseResponse<T>(res);
     } catch (error) {

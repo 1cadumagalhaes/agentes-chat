@@ -104,7 +104,12 @@ function lessons(options: LessonsOptions = {}): Bundle {
       path: "views/home.json",
       bytes: encode({
         ato: "2026-12",
-        state: { elsewhere: "https://www.dailymotion.com/video/x7tgad0", hide: false },
+        state: {
+          elsewhere: "https://www.dailymotion.com/video/x7tgad0",
+          file: "https://cdn.acme.example/v/intro.mp4",
+          site: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+          hide: false,
+        },
         root: {
           type: "Page",
           title: "Lessons",
@@ -118,19 +123,20 @@ function lessons(options: LessonsOptions = {}): Bundle {
 }
 
 function extensionsApi() {
-  const api = createFakeApi(seedState());
+  const state = seedState();
+  const api = createFakeApi(state);
   const ext = fakeExtensionsOf.get(api);
   if (!ext) throw new Error("no extensions fake");
-  return { api, ext };
+  return { state, api, ext };
 }
 
 /** The Lessons page, installed. */
 async function openLessons(options: LessonsOptions = {}) {
-  const { api, ext } = extensionsApi();
+  const { state, api, ext } = extensionsApi();
   ext.add(lessons(options));
   await renderApp(`/org/${ORG_ID}/extensions/ext-1/home`, { api });
   await settle(10);
-  return { ext };
+  return { ext, state };
 }
 
 /** A message as the window gets it: from `source`, at `origin`. */
@@ -335,6 +341,41 @@ describe("an extension's videos", () => {
     );
   });
 
+  test("the page hidden, then closing: each video saves its place once, in a request outliving the page", async () => {
+    const { ext, state } = await openLessons({ filesOnly: true });
+    const writes = () => state.calls.filter((c) => c.method === "extensions.write").map((c) => c.args);
+    await click(screen().getByRole("button", { name: "Tocar: Intro" }));
+    const video = document.querySelector(".ext-video video") as HTMLVideoElement;
+    Object.defineProperty(video, "duration", { configurable: true, value: 600 });
+    for (let s = 1; s <= 5; s++) {
+      video.currentTime = s;
+      await act(async () => fireEvent.timeUpdate(video));
+    }
+    await settle(4);
+    // Five seconds: too soon for a save while it plays.
+    expect(writes()).toEqual([]);
+    // Another tab, or a reload or the tab closing on the way: the page is hidden first.
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+    try {
+      await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+      await settle(6);
+      expect(ext.records.get("ext-1")?.get("progress")).toEqual([
+        expect.objectContaining({ video: "intro", position: 5, percent: 0 }),
+      ]);
+      expect(writes()).toEqual([["ext-1", expect.objectContaining({ op: "insert" }), { keepalive: true }]]);
+      // Then it goes away: nothing moved since, so nothing more is sent.
+      await act(async () => void window.dispatchEvent(new Event("pagehide")));
+      await settle(6);
+      expect(writes()).toHaveLength(1);
+    } finally {
+      Reflect.deleteProperty(document, "visibilityState");
+    }
+    // Leaving the screen afterwards: that place is saved already.
+    cleanup();
+    await settle(6);
+    expect(writes()).toHaveLength(1);
+  });
+
   test("a player page that never answers: the video didn't play, and Try again brings its cover back", async () => {
     await openLessons();
     await click(screen().getByRole("button", { name: "Tocar: Welcome" }));
@@ -385,15 +426,32 @@ describe("an extension's videos", () => {
   test("an address it can't play says so, with the address to open once the person sees it whole", async () => {
     await openLessons();
     expect(screen().getByText("Este vídeo não toca aqui")).toBeTruthy();
+    // Neither a site's video nor a file's: both kinds that play here are named.
     expect(
       screen().getByText(
-        "No app só toca o endereço de um vídeo do YouTube, do Vimeo ou do Loom, não de uma playlist ou de um canal.",
+        "Aqui só toca o endereço de um vídeo do YouTube, do Vimeo ou do Loom, ou um link direto para um arquivo de vídeo (como .mp4).",
       ),
     ).toBeTruthy();
     await click(screen().getByRole("button", { name: "Abrir endereço" }));
     await settle(2);
     const ask = screen().getByRole("dialog", { name: "Abrir www.dailymotion.com?" });
     expect(ask.querySelector(".ext-link-out")?.textContent).toBe("https://www.dailymotion.com/video/x7tgad0");
+  });
+
+  test("each component says what plays in it; an address that is neither names both kinds", async () => {
+    await openLessons({
+      children: [
+        { type: "Video", source: "=state.elsewhere", title: "Elsewhere" },
+        { type: "Video", source: "=state.site", title: "A site's, as a file" },
+        { type: "Embed", source: "=state.file", title: "A file, as a site's" },
+      ],
+    });
+    const notes = [...document.querySelectorAll(".ext-notice__text")].map((n) => n.textContent);
+    expect(notes).toEqual([
+      "Aqui só toca o endereço de um vídeo do YouTube, do Vimeo ou do Loom, ou um link direto para um arquivo de vídeo (como .mp4).",
+      "Aqui só toca um arquivo de vídeo (.mp4, .webm, .mov, .m4v, .ogg ou .ogv) num endereço https público.",
+      "No app só toca o endereço de um vídeo do YouTube, do Vimeo ou do Loom, não de uma playlist ou de um canal.",
+    ]);
   });
 });
 

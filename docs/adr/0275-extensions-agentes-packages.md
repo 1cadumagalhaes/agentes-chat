@@ -176,10 +176,11 @@ runtime for others' code nor the publisher's server.
    named it goes to one that can read the extension (`askTarget`: the conversation's agent, the right hand, then the
    first by name), and to an agent that can't, only after the person hears so and chooses to give it access (who may
    grant) or to ask anyway. A confirmation shows the package's question, sentence and button words, or ours, with the
-   item lowercased in the sentence and the record's name under it (`confirmWords`). An agent's write level says it
-   deletes where a table lets agents delete (`agentDeletes`). Settings › Extensions lists the installs, installs from
-   a file or an address with the review of §3, updates, turns off and on, removes and picks the agents; an agent's
-   page sets its level in each extension.
+   item lowercased in the sentence and the record's name under it (`confirmWords`). A chart with no items, or only
+   zeros, says in our words that there is nothing to show yet, where it would be drawn (`chartIsEmpty`), on the web and
+   the phone. An agent's write level says it deletes where a table lets agents delete (`agentDeletes`). Settings ›
+   Extensions lists the installs, installs from a file or an address with the review of §3, updates, turns off and on,
+   removes and picks the agents; an agent's page sets its level in each extension.
 
    The phone draws the same views with its own parts, as its own screens are: an extension's pages are a group of
    rows in You, one group per extension; a page is a pushed screen with its buttons in the bar (the main one as its
@@ -213,8 +214,9 @@ runtime for others' code nor the publisher's server.
     it must name a public host (an IP address or `localhost` is refused): pressing play has the person's device fetch
     it, and a package's video shouldn't reach into the network that device is on. A site's player address is ours,
     built only from those parts (YouTube's without cookies, Vimeo's with do-not-track). A source written in the
-    package, a literal or a text of its languages (checked in each), that isn't one of these is refused when it is
-    read (`ato.bad_video`); one from a record draws a notice and offers to open the address, shown first.
+    package, a literal or a text of its languages (checked in each), that isn't one of these is refused when it is read
+    (`ato.bad_video`); one from a record draws a notice of what plays there (both kinds, for an address that is neither
+    a video file's nor on one of the three sites: `videoNote`) and offers to open the address, shown first.
 
     A site's player plays inside `/embed/video`, a page of the server's own with its own policy (its script and style
     by hash, frames only from the three players' paths, framed only by the app), framed by the web app and loaded by
@@ -229,14 +231,19 @@ runtime for others' code nor the publisher's server.
     relays: what the player sends from its exact frame and origin goes to the app (on the phone with a secret of each
     load, since any frame reaches the app's bridge there), and the app's own code turns it into where the video is.
 
-    `progress` saves where the person is (every 10 seconds of playing, on a pause, at the end and on leaving, when it
-    moved) and `end` runs once at the end, again after a replay; both read `position`, `duration` and `percent`
+    `progress` saves where the person is (every 10 seconds of playing, on a pause, at the end, on leaving and when the
+    app goes out of sight or away: the web page hidden or unloading, the phone app leaving the foreground; each only
+    when it moved) and `end` runs once at the end, again after a replay; both read `position`, `duration` and `percent`
     (0–100). `progress` may only insert and update records (no `confirm`, no sensitive operation: nobody pressed
     anything, so nothing may stop to ask); a video's runs happen one at a time, each after reading the view's queries
     again, with the state its screen had when the video last reported, and the last one runs after the screen closes,
-    with its data actions only. Installing shows whether an extension plays files or a site's videos (`videos`,
-    `embeds`), and an update that adds one asks again. Loom's player says nothing back: its videos play without
-    `progress`, `end` or a start, and since one can't be paused, another video starting puts it back to its cover.
+    with its data actions only. The save as the app goes away can't wait for a read: it takes the queries as its screen
+    shows them, unless a read is still due after a write (the next save must find the record the last one made), so its
+    write leaves before the page can go, and a save of that video still reading stops waiting and carries the newer
+    place. A video's writes outlive the page that sent them (`keepalive` on the web). Installing shows whether an
+    extension plays files or a site's videos (`videos`, `embeds`), and an update that adds one asks again. Loom's player
+    says nothing back: its videos play without `progress`, `end` or a start, and since one can't be paused, another
+    video starting puts it back to its cover.
 
 ## Consequences
 

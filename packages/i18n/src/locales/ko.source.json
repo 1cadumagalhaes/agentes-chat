@@ -45677,6 +45677,9 @@
   "extensions.screen.recordGone": {
     "value": "This record no longer exists."
   },
+  "extensions.screen.chartEmpty": {
+    "value": "No data to show yet."
+  },
   "extensions.screen.board": {
     "value": "Board"
   },
@@ -45775,6 +45778,9 @@
   },
   "extensions.screen.video.cantPlayEmbed": {
     "value": "Only the address of one video on YouTube, Vimeo or Loom plays inside the app, not a playlist or a channel."
+  },
+  "extensions.screen.video.cantPlayAddress": {
+    "value": "Only the address of a video on YouTube, Vimeo or Loom, or a link straight to a video file (such as .mp4), plays here."
   },
   "extensions.screen.video.failed": {
     "value": "This video didn't play"

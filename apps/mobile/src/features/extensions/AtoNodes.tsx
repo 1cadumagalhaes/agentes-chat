@@ -26,7 +26,7 @@ import type {
   RValue,
   RVideo,
 } from "@agenteschat/ato/runtime";
-import { chartSpecOf, hostOf, threadTime } from "@agenteschat/client/lib/extensions";
+import { chartIsEmpty, chartSpecOf, hostOf, threadTime, videoNote } from "@agenteschat/client/lib/extensions";
 import { formatInt } from "@agenteschat/client/lib/format";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -534,14 +534,20 @@ function StatsNode({ node }: { node: RStats }) {
 
 /** A chart is a widget's chart in a group, its title the group's header and its note the footer. */
 function ChartNode({ node }: { node: RChart }) {
+  const { t } = useTranslation();
   return (
     <View>
       {node.title ? <GroupedHeader>{node.title}</GroupedHeader> : null}
       <GroupedList>
-        <View style={styles.chart}>
-          {/* A page's line carries its numbers over its points, as the web's: there is no scale beside it. */}
-          <SpecView spec={chartSpecOf(node)} color={CHART_COLOR} pointValues />
-        </View>
+        {chartIsEmpty(node) ? (
+          // Nothing to draw (no items, or every value 0): a quiet line in our words where the chart would be.
+          <EmptyState size="inline" title={t("extensions.screen.chartEmpty")} />
+        ) : (
+          <View style={styles.chart}>
+            {/* A page's line carries its numbers over its points, as the web's: there is no scale beside it. */}
+            <SpecView spec={chartSpecOf(node)} color={CHART_COLOR} pointValues />
+          </View>
+        )}
       </GroupedList>
       {node.note ? <GroupedFooter>{node.note}</GroupedFooter> : null}
     </View>
@@ -741,10 +747,9 @@ function MediaNode({ node }: { node: RVideo | REmbed }) {
     return <VideoBox key={box} node={node} file={node.file} onFailed={onFailed} />;
   if (!failed && node.type === "Embed" && node.video)
     return <EmbedBox key={box} node={node} video={node.video} onFailed={onFailed} />;
-  const title = failed ? t("extensions.screen.video.failed") : t("extensions.screen.video.cantPlay");
-  const fileText = failed ? t("extensions.screen.video.failedFile") : t("extensions.screen.video.cantPlayFile");
-  const embedText = failed ? t("extensions.screen.video.failedEmbed") : t("extensions.screen.video.cantPlayEmbed");
-  const text = node.type === "Video" ? fileText : embedText;
+  const note = videoNote(node, failed);
+  const title = t(`extensions.screen.video.${note.title}`);
+  const text = t(`extensions.screen.video.${note.text}`);
   const { address } = node;
   return (
     <View style={[styles.loose, styles.mediaNote]}>

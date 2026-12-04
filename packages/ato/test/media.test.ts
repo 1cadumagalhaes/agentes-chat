@@ -2,9 +2,9 @@ import { describe, expect, test } from "bun:test";
 import { type Bundle, readPackage } from "../src/bundle";
 import { issueLine } from "../src/issues";
 import type { RButton, RFrame, RNode, RVideo } from "../src/nodes";
-import { AtoController } from "../src/runtime";
+import { AtoController, type WriteOptions } from "../src/runtime";
 import type { NodeSpec, ViewSpec } from "../src/view";
-import { files, MANIFEST, memoryHost, SCHEMA, settle, view } from "./helpers";
+import { files, MANIFEST, type MemoryHost, memoryHost, SCHEMA, settle, view } from "./helpers";
 
 /**
  * A video's `progress` and `end` (ADR 0275 §11), driven the way a renderer drives them: through the drawn node's
@@ -512,6 +512,22 @@ describe("progress (ADR 0275 §11)", () => {
     c.dispose();
   });
 
+  test("a video's writes outlive the page; a press's don't need to", async () => {
+    const insertNote = { "data.insert": "progress", values: { video: "note" } };
+    const note = { type: "Button", label: "Note", on: { press: insertNote } };
+    const { m, c } = await open({ home: lesson({ more: [note] }) });
+    const sent = optionsOf(m);
+    const v = video(c);
+    v.report({ type: "play", position: 0, duration: 600 });
+    watch(v, 0, 10);
+    await settle();
+    press(c);
+    await settle();
+    expect(m.writes.map((w) => w.values?.video)).toEqual([FILE, "note"]);
+    expect(sent).toEqual([{ keepalive: true }, undefined]);
+    c.dispose();
+  });
+
   test("leaving without moving saves nothing, and nothing is heard once the screen is gone", async () => {
     const { m, c } = await open({ home: lesson() });
     const v = video(c);
@@ -528,3 +544,151 @@ describe("progress (ADR 0275 §11)", () => {
     expect(m.toasts).toEqual([]);
   });
 });
+
+describe("the app going out of sight or away (ADR 0275 §11)", () => {
+  test("a video that moved saves its place before the call returns, once, in a write outliving the page", async () => {
+    const { m, c } = await open({ home: lesson() });
+    const sent = optionsOf(m);
+    const v = video(c);
+    v.report({ type: "play", position: 0, duration: 600 });
+    watch(v, 0, 5);
+    await settle();
+    expect(m.writes).toEqual([]);
+    // A page being closed may not run another task: the write is on its way when the call returns.
+    c.saveVideos();
+    expect(m.writes).toEqual([insert(5, 0)]);
+    expect(sent).toEqual([{ keepalive: true }]);
+    // The page hidden, then closing (both are heard): nothing moved since, nothing new is written.
+    c.saveVideos();
+    await settle();
+    // Leaving the screen afterwards: that place is saved already.
+    c.dispose();
+    await settle();
+    expect(m.writes).toEqual([insert(5, 0)]);
+  });
+
+  test("back in sight, the video goes on saving from where it was saved", async () => {
+    const { m, c } = await open({ home: lesson() });
+    const v = video(c);
+    v.report({ type: "play", position: 0, duration: 600 });
+    watch(v, 0, 4);
+    c.saveVideos();
+    await settle();
+    watch(v, 4, 13);
+    await settle();
+    expect(m.writes.map((w) => [w.op, w.values?.position])).toEqual([["insert", 4]]);
+    watch(v, 13, 14);
+    await settle();
+    expect(m.writes.map((w) => [w.op, w.values?.position])).toEqual([
+      ["insert", 4],
+      ["update", 14],
+    ]);
+    expect(m.tables.get("progress")).toHaveLength(1);
+    c.dispose();
+  });
+
+  test("nothing moved, nothing saved; and once the screen is gone, nothing is heard", async () => {
+    const { m, c } = await open({ home: lesson() });
+    const v = video(c);
+    v.report({ type: "play", position: 0, duration: 600 });
+    c.saveVideos();
+    await settle();
+    expect(m.writes).toEqual([]);
+    watch(v, 0, 5);
+    c.dispose();
+    await settle();
+    expect(m.writes).toEqual([insert(5, 0)]);
+    c.saveVideos();
+    await settle();
+    expect(m.writes).toEqual([insert(5, 0)]);
+  });
+
+  test("a save still reading stops waiting and carries the newer place, in one write", async () => {
+    const { m, c } = await open({ home: lesson() });
+    const sent = optionsOf(m);
+    const reads = holdReads(m);
+    const v = video(c);
+    v.report({ type: "play", position: 0, duration: 600 });
+    // Ten seconds: a save that reads the view's data again first, and that read doesn't answer.
+    watch(v, 0, 10);
+    await settle();
+    expect(m.writes).toEqual([]);
+    watch(v, 10, 14);
+    c.saveVideos();
+    await settle();
+    expect(m.writes).toEqual([insert(14, 2)]);
+    expect(sent).toEqual([{ keepalive: true }]);
+    // The read answers late: nothing more is written for it.
+    reads.release();
+    await settle();
+    expect(m.writes).toEqual([insert(14, 2)]);
+    c.dispose();
+  });
+
+  test("with a read still due after a save, it reads first: the record that save made is found", async () => {
+    const { m, c } = await open({ home: lesson() });
+    const v = video(c);
+    v.report({ type: "play", position: 0, duration: 600 });
+    watch(v, 0, 10);
+    await settle();
+    // The insert landed; the screen reads its data again a moment later, so what it shows has no record yet.
+    expect(m.writes).toEqual([insert(10, 1)]);
+    watch(v, 10, 13);
+    c.saveVideos();
+    await settle();
+    expect(m.writes.map((w) => [w.op, w.values?.position])).toEqual([
+      ["insert", 10],
+      ["update", 13],
+    ]);
+    expect(m.tables.get("progress")).toHaveLength(1);
+    c.dispose();
+  });
+
+  test("a video another one replaced on the screen is saved with the state it played in", async () => {
+    // The first video has its record; the one picked next has none: what the screen shows now would insert one.
+    const { m, c } = await open(
+      { home: lesson({ more: [{ type: "Button", label: "Next", on: { press: { set: { pick: OTHER } } } }] }) },
+      { progress: [{ video: FILE, position: 0, duration: 600, percent: 0 }] },
+    );
+    const first = video(c);
+    first.report({ type: "play", position: 0, duration: 600 });
+    watch(first, 0, 5);
+    press(c);
+    await settle();
+    // Gone away before the renderer let the first video go.
+    c.saveVideos();
+    await settle();
+    expect(m.writes).toEqual([
+      { op: "update", table: "progress", id: "s1", values: { position: 5, duration: 600, percent: 0 } },
+    ]);
+    c.dispose();
+  });
+});
+
+/** How each write went out (`WriteOptions`), in order. */
+function optionsOf(m: MemoryHost): (WriteOptions | undefined)[] {
+  const sent: (WriteOptions | undefined)[] = [];
+  const write = m.host.write.bind(m.host);
+  m.host.write = (input, options) => {
+    sent.push(options);
+    return write(input, options);
+  };
+  return sent;
+}
+
+/** Reads wait until `release()`. */
+function holdReads(m: MemoryHost) {
+  const waiting: (() => void)[] = [];
+  let held = true;
+  const query = m.host.query.bind(m.host);
+  m.host.query = async (input) => {
+    if (held) await new Promise<void>((resolve) => waiting.push(resolve));
+    return query(input);
+  };
+  return {
+    release: () => {
+      held = false;
+      for (const resolve of waiting.splice(0)) resolve();
+    },
+  };
+}

@@ -304,6 +304,12 @@
 .ext-chart :is(.wk-bars, .wk-build__dither) {
   height: 200px;
 }
+/* Nothing to show: the line centered where the chart would be, in the room the card keeps for one (its min-height). */
+.ext-chart > .ac-empty {
+  flex: 1;
+  display: grid;
+  place-content: center;
+}
 .ext-chart__title {
   margin: 0;
   font-size: var(--text-md);
