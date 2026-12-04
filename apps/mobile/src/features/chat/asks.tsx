@@ -476,8 +476,9 @@ export interface AskAnswer {
  * acts under it after the service's mark at the text's size, never a tile), the agent's why under it in three lines, its
  * one warning (`notice`), what will change edge to edge (`preview`), "See the whole request ›" (`see`, a screen of its
  * own), then the decision. No deadline: nothing counts down on an approval. Decided (`answer`), a card with a heading
- * folds to its top line, its title and one line of how it ended, who did it and when, in that state's color: no
- * hairline, no buttons (only what can still be done about it, under it). An approval has no kind line (`headless`):
+ * keeps what it is about (its title, where it acts, its preview and `see`, so what was decided is still there to
+ * read) and drops what asked (the why, the warning, the buttons): one line of how it ended, who did it and when, in
+ * that state's color, takes the buttons' place, with no hairline (only what can still be done about it, under it). An approval has no kind line (`headless`):
  * its title says what it asks, so its top line holds only who asks, who else decides and when, and goes away when it
  * would be empty (a DM, the compact look).
  *
@@ -622,7 +623,8 @@ export function AskCard({
     asker && waitsFor === "you" && !ended
       ? t("chat.request.asksYou", { name: asker })
       : askKindWords(t, kind, waitsFor === "you" && !ended);
-  // Decided, a card with a heading folds to its title and how it ended (`answer`).
+  // Decided, a card with a heading keeps what it is about and folds away what asked; how it ended (`answer`) takes the
+  // buttons' place.
   const folded = Boolean(heading && answer);
   // The message's name (in bubbles) and the time it was asked: the card's one time, until how it ended brings its own
   // (`answer.time`, or each request's on a card of several: `ended="dated"`). An ending with no time of its own keeps
@@ -670,7 +672,7 @@ export function AskCard({
             {heading ? (
               <View style={styles.heading}>
                 <Text variant="cardTitle">{heading.title}</Text>
-                {heading.where && !folded ? <WhereLine where={heading.where} mark={heading.mark} /> : null}
+                {heading.where ? <WhereLine where={heading.where} mark={heading.mark} /> : null}
               </View>
             ) : null}
             {lead ? (
@@ -716,7 +718,7 @@ export function AskCard({
             ) : null}
             {preview ? null : opened}
             {body ? <View style={styles.body}>{body}</View> : null}
-            {see && !ended ? (
+            {see ? (
               <Pressable
                 onPress={see.onPress}
                 accessibilityRole="button"
@@ -731,7 +733,7 @@ export function AskCard({
               </Pressable>
             ) : null}
             {answer && folded ? (
-              // Folded: how it ended, who did it and when on one line in its state's color, right under the title.
+              // Folded: how it ended, who did it and when on one line in its state's color, where the buttons were.
               <Animated.View entering={reduced ? undefined : ANSWER_IN}>
                 <AskResult answer={answer} />
               </Animated.View>
@@ -806,7 +808,7 @@ export function WhereLine({ where, mark }: { where: string; mark?: ReactNode }) 
 }
 
 /**
- * How a request ended, folded under its title: a check or an × and its words in that state's color (green when it
+ * How a request ended, once decided: a check or an × and its words in that state's color (green when it
  * went through, red when a person refused it, quiet when it was canceled or ran out), then the time it ended when the
  * answer has one; a quiet line under them (the reason, when one approved ahead goes out), then what can still be done
  * about it. The card of one request (`AskCard`) and each request on a card of several say it the same way.

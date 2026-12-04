@@ -471,8 +471,8 @@ describe("Canal", () => {
     await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Aprovar merge" })));
     await settle(4);
     expect(state.calls.find((c) => c.method === "approvals.approve")?.args).toEqual([ORG_ID, "ap-merge", undefined]);
-    // The same card, folded (ADR 0273, addendum of 2026-12-03): its title, then who approved and when, in green, the
-    // card's one time.
+    // The same card (ADR 0273, addendum of 2026-12-03): its title, then who approved and when, in green, the card's one
+    // time, where the buttons were.
     const done = screen().getByRole("group", { name: "Aprovação concluída" });
     expect(done.classList.contains("rq")).toBe(true);
     expect(done.classList.contains("rq--ended")).toBe(true);
@@ -481,8 +481,10 @@ describe("Canal", () => {
     const answer = done.querySelector(".rq__result[data-tone='ok']") as HTMLElement;
     expect(answer.querySelector(".rq__result-line")?.textContent).toMatch(/^Aprovado por você · \d{2}:\d{2}$/);
     expect(answer.querySelector(".rq-done__mark[data-done]")).not.toBeNull();
-    // Nothing left to decide: no button, and the bar never brings it back.
-    expect(within(done).queryAllByRole("button")).toEqual([]);
+    // Nothing left to decide: only "Ver detalhes" stays, so what was approved can still be read, and the bar never
+    // brings it back.
+    const buttons = within(done).queryAllByRole("button");
+    expect(buttons.map((b) => b.textContent)).toEqual(["Ver detalhes"]);
     expect(done.hasAttribute("data-ask-id")).toBe(false);
     expect(done.hasAttribute("data-ask-mine")).toBe(false);
     // Someone else refuses another approval: the event updates the card live.

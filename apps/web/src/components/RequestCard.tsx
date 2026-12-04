@@ -193,7 +193,9 @@ export type RequestAnswer = {
  *
  * Decided (`answer`), it is the same card: the header, the words and the object stay where they were, and the footer
  * strip says how it ended, who did it and when, in the buttons' place. A card with a `heading` (an approval, a secret)
- * folds instead: its top line, its title and one line of how it ended, who did it and when, in that state's color.
+ * keeps what it is about (its title, where it acts, its preview and "Ver …", so what was decided is still there to
+ * read) and drops what asked (the agent's why, the warning, the buttons): one line of how it ended, who did it and
+ * when, in that state's color, takes the buttons' place.
  *
  * A message that is only this request dates itself on it (`RequestHeadContext`): one time on the card at any moment.
  *
@@ -362,7 +364,8 @@ export function RequestCard({
       </div>
     )
   );
-  // Decided, a card with a heading folds to its top line, its title and how it ended.
+  // Decided, a card with a heading keeps what it is about and folds away what asked; how it ended takes the buttons'
+  // place.
   const folded = Boolean(heading && answer);
   const fill = folded ? null : (
     <Locked when={locked}>
@@ -421,7 +424,7 @@ export function RequestCard({
           ) : (
             <b>{heading.title}</b>
           )}
-          {heading.where && !folded && (
+          {heading.where && (
             // The service's mark at the text's size on the words' first line, also when they wrap (the kit's icon line).
             <span className={cx("rq__where", heading.mark ? "ac-iconline" : undefined)}>
               {heading.mark && <span className="rq__where-mark">{heading.mark}</span>}
@@ -430,7 +433,6 @@ export function RequestCard({
           )}
         </div>
       )}
-      {answer && folded && <RequestResult answer={answer} />}
       {!folded && lead != null && lead !== "" && (
         <p className={heading ? "rq__why" : "rq__lead"}>{inlineWords(lead, "rq")}</p>
       )}
@@ -440,8 +442,8 @@ export function RequestCard({
           <span>{warning.text}</span>
         </p>
       )}
-      {!folded && preview && !(open && details) && <div className="rq__preview">{preview}</div>}
-      {!folded && more && !object && (details || onOpenChange) && (
+      {preview && !(open && details) && <div className="rq__preview">{preview}</div>}
+      {more && !object && (details || onOpenChange) && (
         <RequestMore open={open} onClick={toggle}>
           {more}
         </RequestMore>
@@ -461,11 +463,12 @@ export function RequestCard({
           </span>
         </div>
       )}
-      {!folded && open && details && (
+      {open && details && (
         <div className="rq__details">
           <Locked when={locked}>{details}</Locked>
         </div>
       )}
+      {answer && folded && <RequestResult answer={answer} />}
       {onSubmit ? (
         // Only what is filled in and sent is the form (laid out as if it weren't there).
         <form
@@ -521,7 +524,7 @@ export function RequestMore({ open, onClick, children }: { open: boolean; onClic
 }
 
 /**
- * How a request ended, folded under its title (a card with a heading): the pixel mark and its words in that state's
+ * How a request ended on a card with a heading, in the buttons' place: the pixel mark and its words in that state's
  * color (green when it went through, red when a person refused it, quiet when it was canceled or ran out), then when it
  * ended; a quiet line under them (when one approved ahead runs, the reason), then what can still be done about it.
  */

@@ -139,7 +139,8 @@ export function useOwnerName(approval: Approval | undefined, agent: Agent | unde
  * mark, "Ver o e-mail" / "Ver detalhes" opening it whole in the preview's place (with where it came from), then Approve
  * (held for high risk), "Aprovar sempre" where offered (what it covers on a line under the buttons) and "Agora não"
  * (which asks why, kept as a lesson), in one row under the text, and the fuse to its expiry. Who can't decide sees who it waits for.
- * Decided, expired or canceled, it is the same card: who decided and when where the buttons were.
+ * Decided, expired or canceled, it is the same card with what it does still on it: who decided and when where the
+ * buttons were.
  */
 export function ApprovalAsk({
   approval: row,
@@ -177,12 +178,13 @@ export function ApprovalAsk({
   const glance = useApprovalGlance(approval);
   const email = approval.email;
   const letter = approvalLetter(approval);
-  // Waiting, the card shows what will change; decided, only what it was and how it ended, the rest behind "Ver …".
-  const preview = !pending ? undefined : email || letter ? (
-    <ApprovalPreview approval={approval} />
-  ) : glance.change ? (
-    <ApprovalChange change={glance.change} />
-  ) : undefined;
+  // What it changes (an email as it goes, the text it writes) stays once decided: what was approved is still there.
+  const preview =
+    email || letter ? (
+      <ApprovalPreview approval={approval} />
+    ) : glance.change ? (
+      <ApprovalChange change={glance.change} />
+    ) : undefined;
   return (
     <RequestCard
       id={approval.id}
@@ -220,7 +222,7 @@ export function ApprovalAsk({
       warning={pending ? glance.warning : undefined}
       headless={summary}
       preview={preview}
-      more={email ? t("approval.seeEmail") : pending && glance.change ? t("approval.seeAll") : t("approval.seeDetails")}
+      more={email ? t("approval.seeEmail") : glance.change ? t("approval.seeAll") : t("approval.seeDetails")}
       details={
         <>
           {glance.change && <ApprovalChange change={glance.change} />}
