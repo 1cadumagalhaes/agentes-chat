@@ -9,6 +9,7 @@ import {
   hasWords,
   levelOf,
   localVoiceMessage,
+  mustPrepare,
   nextSpeed,
   peaksOf,
   playedColumns,
@@ -160,6 +161,22 @@ describe("voice gestures and wave", () => {
     const player = readFileSync(join(import.meta.dir, "../../src/features/voice/VoiceMessage.tsx"), "utf8");
     expect(player).toContain("speed: { width: SPEED_W, height: SPEED_H, borderRadius: 6 },");
     expect(player).toContain("const SPEED_W = 36;");
+  });
+});
+
+describe("the recorder on Android", () => {
+  test("a recorder a press left prepared is not prepared again (Android refuses it); iOS prepares every take", () => {
+    expect(mustPrepare("android", { canRecord: true })).toBe(false);
+    expect(mustPrepare("android", { canRecord: false })).toBe(true);
+    expect(mustPrepare("ios", { canRecord: true })).toBe(true);
+  });
+  test("every prepare goes through that check, and a recorder that won't start says so", () => {
+    const take = readFileSync(join(import.meta.dir, "../../src/features/voice/useVoiceTake.ts"), "utf8");
+    expect(take.match(/prepareToRecordAsync/g)).toHaveLength(1);
+    expect(take).toContain(
+      "if (mustPrepare(Platform.OS, recorder.getStatus())) await recorder.prepareToRecordAsync();",
+    );
+    expect(take).toContain('toast({ title: t("voice.failed"), icon: "x" });');
   });
 });
 
