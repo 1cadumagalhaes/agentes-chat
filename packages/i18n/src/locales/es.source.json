@@ -42304,10 +42304,13 @@
     "value": "Two of the skills picked are named {{name}}. Pick only one of them."
   },
   "errors.skill.draftUnavailable": {
-    "value": "No AI model can write the skill right now. Try again in a moment."
+    "value": "The AI that writes the skill is busy with an agent's work. Try again when it's done."
   },
   "errors.skill.draftNoAi": {
     "value": "The workspace has no AI to write the skill yet. Connect a plan or an API key."
+  },
+  "errors.skill.draftPlanFailed": {
+    "value": "The connected AI plan didn't answer. Connect it again, or connect another AI."
   },
   "errors.skill.draftFailed": {
     "value": "The skill couldn't be written. Try again."

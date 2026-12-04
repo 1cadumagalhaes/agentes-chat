@@ -430,6 +430,7 @@ const KNOWN = {
   "skill.picked_twice": "errors.skill.pickedTwice",
   "skill.draft_unavailable": "errors.skill.draftUnavailable",
   "skill.draft_no_ai": "errors.skill.draftNoAi",
+  "skill.draft_plan_failed": "errors.skill.draftPlanFailed",
   "skill.draft_failed": "errors.skill.draftFailed",
   "skill.draft_empty": "errors.skill.draftEmpty",
   "skill.change_empty": "errors.skill.changeEmpty",

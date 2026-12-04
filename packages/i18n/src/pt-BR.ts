@@ -17860,9 +17860,13 @@ export const ptBR = {
       noLink: "Só uma skill instalada de um link se atualiza dele.",
       noPendingUpdate: "Nenhuma atualização desta skill está esperando.",
       pickedTwice: "Duas das skills escolhidas se chamam {{name}}. Escolha só uma delas.",
-      draftUnavailable: "Nenhum modelo de IA pode escrever a skill agora. Tente de novo daqui a pouco.",
+      /** `skill.draft_unavailable`: every plan that could write it is busy with a turn; the one wait. */
+      draftUnavailable:
+        "A IA que escreve a skill está ocupada com o trabalho de um agente. Tente de novo quando ele terminar.",
       /** `skill.draft_no_ai`: no API key and no plan online in the workspace to write it with. */
       draftNoAi: "O workspace ainda não tem uma IA para escrever a skill. Conecte um plano ou uma chave de API.",
+      /** `skill.draft_plan_failed`: every plan that could write it failed (signed out, its CLI erred). */
+      draftPlanFailed: "O plano de IA conectado não respondeu. Conecte-o de novo ou conecte outra IA.",
       draftFailed: "Não deu para escrever a skill. Tente de novo.",
       draftEmpty: "Conte como o trabalho é feito.",
       changeEmpty: "Diga o que mudar.",
