@@ -56,6 +56,7 @@ import {
   useToast,
 } from "@/ui";
 import { router } from "@/ui/navigation";
+import type { MenuSymbol } from "@/ui/SystemMenu";
 import { sectorHref } from "../channel-sectors/logic";
 import { useMovesChannel } from "../channel-sectors/menus";
 import { setPinDraft } from "../dashboards/logic";
@@ -69,7 +70,6 @@ import { type ActionItem, ActionList, copyText, successHaptic, Tile, tapHaptic, 
 import { useSheet } from "../shared/SheetHost";
 import { useWallpaperName } from "./ChatWallpaper";
 import { QUICK_REACTIONS, reactionName, reactionPills } from "./logic";
-import type { MenuSymbol } from "./MessageMenu";
 import { useRowDirectory, useRowMeId } from "./row-data";
 import { wallpaperHrefs } from "./wallpaper-logic";
 
