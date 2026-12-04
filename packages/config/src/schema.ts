@@ -1522,7 +1522,7 @@ export const envVars = {
   SENTRY_WEB_DSN: {
     schema: z.string().regex(DSN, DSN_MESSAGE).optional(),
     description:
-      "The same for the web and desktop apps: every browser that opens this server gets this DSN (a browser DSN is public by design) and reports its own errors there. Unset (default): browsers report nothing and load no reporting code.",
+      "The same for the web app (and the desktop app, without `SENTRY_DESKTOP_DSN`): every browser that opens this server gets this DSN (a browser DSN is public by design) and reports its own errors there. Unset (default): browsers report nothing and load no reporting code.",
     section: "Observability",
     example: "https://<key>@errors.example.com/2",
   },
@@ -1532,6 +1532,13 @@ export const envVars = {
       "The same for the phone app, so its reports land in a project of their own. Unset (default): the phone app reports where `SENTRY_WEB_DSN` says, and nowhere without it.",
     section: "Observability",
     example: "https://<key>@errors.example.com/3",
+  },
+  SENTRY_DESKTOP_DSN: {
+    schema: z.string().regex(DSN, DSN_MESSAGE).optional(),
+    description:
+      "The same for the desktop app, so its reports land in a project of their own. Unset (default): the desktop app reports where `SENTRY_WEB_DSN` says, and nowhere without it.",
+    section: "Observability",
+    example: "https://<key>@errors.example.com/4",
   },
   SENTRY_ENVIRONMENT: {
     schema: z.string().min(1).max(64).default("production"),

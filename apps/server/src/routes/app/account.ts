@@ -457,6 +457,13 @@ export function accountRoutes(deps: AppDeps) {
                 description:
                   "Where the app reports its own errors (`SENTRY_WEB_DSN`, a Sentry-compatible server, ADR 0104), and under which environment and release. Null: it reports nothing and loads no reporting code.",
               }),
+            desktopErrorReports: z
+              .object({ dsn: z.string(), environment: z.string(), release: z.string() })
+              .nullable()
+              .openapi({
+                description:
+                  "The same for the site inside the desktop app (`SENTRY_DESKTOP_DSN`, else `SENTRY_WEB_DSN`).",
+              }),
             mobileErrorReports: z
               .object({ dsn: z.string(), environment: z.string(), release: z.string() })
               .nullable()
@@ -515,6 +522,7 @@ export function accountRoutes(deps: AppDeps) {
           cloud: isAgentesCloud(config.PUBLIC_URL),
           turnstileSiteKey: look ? null : (deps.adapters.humanCheck?.siteKey ?? null),
           errorReports: reportsTo(config.SENTRY_WEB_DSN),
+          desktopErrorReports: reportsTo(config.SENTRY_DESKTOP_DSN ?? config.SENTRY_WEB_DSN),
           mobileErrorReports: reportsTo(config.SENTRY_MOBILE_DSN ?? config.SENTRY_WEB_DSN),
           surface: surfaceOn() !== null,
           localOnly: localOnly(config),

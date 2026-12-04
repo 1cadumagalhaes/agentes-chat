@@ -50,3 +50,7 @@ The SDK's own file, though among `/assets/`, says nothing either way, like the e
 ## Addendum (2026-11-25): the page's address in a stack's frames
 
 A frame of an inline script, or of a script an extension injected into the page, names the page it ran on as its file, and that address holds the workspace's and the person's ids and a wiki page's name. The web app's `beforeSend` sends such a frame's `filename` and `abs_path` as their pattern, as it does the request's URL (`urlPattern`): any address on the page's origin outside the app's own files (`/assets/`). The app's files and other origins' stay as they are, so a stack still reads against the build.
+
+## Addendum (2026-12-04): the desktop app's own project
+
+The desktop app's site files its reports in a project of its own when `SENTRY_DESKTOP_DSN` is set (`auth-config`'s `desktopErrorReports`, else `SENTRY_WEB_DSN`): the same code as the web app, with the `desktop_*` tags, chosen in `apps/web/src/main.tsx` when the page runs inside the app. A server from before it sends no `desktopErrorReports`, and the app then reports where `errorReports` says.
