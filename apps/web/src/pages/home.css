@@ -1,10 +1,8 @@
 /*
  * Home (ADR 0108): the greeting, the ask composer, then the mural (ADR 0135): a 4-column board where "Waiting on
  * you" and "Working now" are fixed tiles among the person's widgets; what got done and what comes next under it.
+ * Full width with the page's side room, as every list page (`.page--list`).
  */
-.page--list.home {
-  max-width: 1120px;
-}
 
 /* Início's ask box stands among cards: their shape, and its pills' line concentric with it (20 - 8). It always has its
    two bands (the agent's picker over the text), so it is never the chat's one-line capsule. */

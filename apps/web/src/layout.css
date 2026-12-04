@@ -4896,12 +4896,10 @@ html:not([data-pointer]) .sidebar__org-button:focus-visible {
   font-size: 12px;
 }
 
-/* Settings: a grouped left sub-nav + one section. */
+/* Settings: a grouped left sub-nav + one section, across the work area with every page's side room (`--page-x`). */
 .settings {
   display: flex;
   gap: 40px;
-  max-width: 1120px;
-  margin: 0 auto;
   padding: var(--page-top) var(--page-x) 96px;
   align-items: flex-start;
 }
@@ -5033,17 +5031,14 @@ html:not([data-pointer]) .settings__link:focus-visible {
 }
 /*
  * Side by side the nav and the section are columns that scroll on their own (`.page-split`). The section's column runs
- * to the work area's right edge, so the wheel scrolls it there too, and its text keeps the old width: the page's
- * centred 1120px, its side room every page's (`--page-x`, or half of what the window has past 1120px). The page's top
- * room moves into the columns, so they scroll up to the window's top. Both keep room for the shadows and focus rings
+ * to the work area's right edge, so the wheel scrolls it there too, and both keep every page's side room (`--page-x`).
+ * The page's top room moves into the columns, so they scroll up to the window's top. Both keep room for the shadows and focus rings
  * at their edges, which their scroll would cut. A strip in the section runs out over the section's own room on the
  * left, beside the nav, and no further (`--bleed`): past it the column would scroll sideways.
  */
 @media (min-width: 941px) and (min-height: 560px) {
   .settings {
-    max-width: none;
-    margin: 0;
-    padding: 0 0 0 max(var(--page-x), calc(50% - 532px));
+    padding: 0 0 0 var(--page-x);
   }
   .settings__nav {
     flex-basis: 228px;
@@ -5053,7 +5048,7 @@ html:not([data-pointer]) .settings__link:focus-visible {
   .settings__body {
     --bleed: 12px;
     margin-left: calc(-1 * var(--bleed));
-    padding: var(--page-top) max(var(--page-x), calc(100% - 1064px)) 96px var(--bleed);
+    padding: var(--page-top) var(--page-x) 96px var(--bleed);
   }
 }
 .settings__section {
@@ -16826,9 +16821,9 @@ html:not([data-pointer]) .store-back:focus-visible {
     display: none;
   }
 }
-/* The store as a page of its own (`/connectors`): wider than a settings section. */
+/* The store as a page of its own (`/connectors`): full width, as Settings, where it opens from. */
 .store-wrap {
-  max-width: 1120px;
+  max-width: none;
   padding-bottom: 96px;
 }
 .store-sec__head h3:focus {
