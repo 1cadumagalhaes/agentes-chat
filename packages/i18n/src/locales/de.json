@@ -7013,6 +7013,7 @@
         "computer_busy": "Der Computer war mit anderen Aufgaben beschäftigt.",
         "computer_failed": "Der Computer hatte ein Problem und hat angehalten.",
         "computer_timeout": "Der Computer hat zu lange für eine Antwort gebraucht.",
+        "computer_recovering": "Der Computer hatte ein Problem und wird gerade neu gestartet. Sende die Nachricht in ein paar Minuten noch einmal, sobald er wieder da ist.",
         "disk_full": "Die Festplatte dieses Computers ist voll. Lösche Dateien, die du dort nicht mehr brauchst (ein Agent kann das tun, sobald wieder etwas Platz ist), oder bitte einen Admin, Platz zu schaffen.",
         "cli_failed": "Das Programm {{brain}} wurde mit einem Fehler beendet: {{detail}}",
         "cli_stopped": "Das Programm {{brain}} wurde mit einem Fehler beendet.",

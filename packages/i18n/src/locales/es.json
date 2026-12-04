@@ -7243,6 +7243,7 @@
         "computer_busy": "La computadora siguió ocupada con otras tareas.",
         "computer_failed": "La computadora tuvo un problema y se detuvo.",
         "computer_timeout": "La computadora tardó demasiado en responder.",
+        "computer_recovering": "El ordenador tuvo un problema y lo estamos reiniciando. Vuelve a enviar el mensaje en unos minutos, cuando vuelva.",
         "disk_full": "El disco de esta computadora está lleno. Borra en ella los archivos que ya no necesites (un agente puede hacerlo en cuanto haya un poco de espacio) o pide a un admin que libere espacio.",
         "cli_failed": "El programa {{brain}} se detuvo con un error: {{detail}}",
         "cli_stopped": "El programa {{brain}} se detuvo con un error.",

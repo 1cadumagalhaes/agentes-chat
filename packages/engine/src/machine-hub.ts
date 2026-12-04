@@ -507,6 +507,9 @@ export function isNewWork(request: MachineRequest) {
   }
 }
 
+/** What the operator says is done to a computer that its next hello ends: a move or a conversion ends by its word. */
+const ENDS_AT_HELLO: ReadonlySet<string> = new Set(["restarting", "updating", "host_maintenance"]);
+
 /** A computer whose app predates phones gets no `phone.*` op: it would answer an unknown op. */
 const phonesTooOld = (name: string) =>
   new MachineRequestError("unsupported", `The computer ${name} needs an update before agents can use its phones.`);
@@ -873,8 +876,8 @@ export function createMachineHub(deps: MachineHubDeps) {
         // Awake: whatever put it in standby is over (ADR 0161).
         standbyAt: null,
         wakeWantedAt: null,
-        // Back from a restart or an update: it is over, whatever the operator says next (ADR 0257).
-        ...(machine.maintenance?.kind === "restarting" || machine.maintenance?.kind === "updating"
+        // Back from a restart, an update or its server's trouble: it is over, whatever the operator says next (ADR 0257).
+        ...(machine.maintenance && ENDS_AT_HELLO.has(machine.maintenance.kind)
           ? { movingAt: null, maintenance: null }
           : {}),
         ...(nextHostName && nextHostName !== machine.name ? { name: nextHostName } : {}),

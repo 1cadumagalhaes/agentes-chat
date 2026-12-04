@@ -301,7 +301,7 @@ import {
 } from "./machine-accounts";
 import { computerBackSoon, type MachineCaller } from "./machine-hub";
 import { TASK_OFFLINE_GRACE_MS } from "./machine-tasks";
-import { getMachine } from "./machines";
+import { getMachine, platformRecovering } from "./machines";
 import { ownTypedSql } from "./message-origin";
 import { PLACE_KEPT_MS } from "./message-place";
 import {
@@ -398,6 +398,7 @@ import {
   type AgentRun,
   addRunStep,
   brainFailureText,
+  COMPUTER_RECOVERING,
   cliFailureOf,
   cliFailureText,
   cliRefusedStart,
@@ -1104,6 +1105,8 @@ export const MAX_COMPUTER_DROPS = 3;
  * (`brainUnavailable`), so a computer that keeps falling over can't keep a run going forever.
  */
 export const MAX_EARLY_COMPUTER_DROPS = 10;
+/** A computer turn's failures that, while the platform recovers the computer (`platformRecovering`), count as a drop. */
+const RECOVERY_FAILURES: ReadonlySet<string> = new Set(["runner_error", "runner_failed", "timeout"]);
 /**
  * How often a run whose computer had no room for its turn asks again (the runner admits turns by room). It asks
  * until it runs: long work (ADR 0121) wakes through agent turns, and a dropped turn could end it halfway.
@@ -4428,6 +4431,12 @@ async function executeRunInner(
     return true;
   };
 
+  /** The platform is restarting or recovering the computer (`platformRecovering`): its failures are the recovery's. */
+  const recovering = async (machineId: string) => {
+    const row = await getMachine(db, run.orgId, machineId).catch(() => null);
+    return row !== null && platformRecovering(row);
+  };
+
   /** How long an away computer is waited for without a word (`brainUnavailable`): null once it is down for real. */
   const quietWait = async (machineId: string) => {
     let quietUntil: number | null = null;
@@ -4601,6 +4610,10 @@ async function executeRunInner(
     }
     // Past its early drops' limit, a wait for that computer would send the turn again on every reconnect, forever.
     if (u.code === "machine_offline" && (t.interruptedTurn?.early ?? 0) >= MAX_EARLY_COMPUTER_DROPS) {
+      if (machineId && (await recovering(machineId))) {
+        await fail(COMPUTER_RECOVERING);
+        return "failed";
+      }
       await fail(`brain_unavailable: ${u.message}`, { code: u.code, detail: u.message });
       return "failed";
     }
@@ -4983,6 +4996,7 @@ async function executeRunInner(
     executed: string[],
     serverStop: boolean,
     early: boolean,
+    recoveringNow = false,
   ) => {
     await deferred;
     const t = transcript as Transcript;
@@ -5018,8 +5032,9 @@ async function executeRunInner(
         ...(runAt ? { runAt } : {}),
       });
     await job("drop_grace", new Date(Date.now() + (deps.computerDropGraceMs ?? COMPUTER_DROP_GRACE_MS)));
-    // Already back (a new runner's hello is what ended the turn): now. Same key as the "back" signal's job.
-    const back = await deps.machines?.status(machineId).catch(() => null);
+    // Already back (a new runner's hello is what ended the turn): now. Same key as the "back" signal's job. Still
+    // connected while the platform recovers it, it fails the turn again: the grace's job tries it.
+    const back = recoveringNow ? null : await deps.machines?.status(machineId).catch(() => null);
     if (back?.online) await job("brain_back");
     await publishChannelEvent(deps.pubsub, event("waiting_input", undefined, undefined, "away"));
     await finished("waiting_input", undefined, undefined, "away");
@@ -6265,8 +6280,14 @@ async function executeRunInner(
           // A full disk there fails every turn the same way, a wait for the computer included: only freeing space helps.
           if (error instanceof BrainFailure && saysDiskFull(error.message)) return fail(DISK_FULL);
           // The computer dropped mid-turn: the turn resumes there when it is back (its session keeps what it did).
+          // Failed while the platform restarts or recovers it (a frozen server, a restart): a drop too.
           const machineId = turnPlan.session?.machineId;
-          if (machineId && error instanceof BrainFailure && error.code === "machine_offline") {
+          const recoveringNow =
+            machineId !== undefined &&
+            error instanceof BrainFailure &&
+            RECOVERY_FAILURES.has(error.code) &&
+            (await recovering(machineId));
+          if (machineId && error instanceof BrainFailure && (error.code === "machine_offline" || recoveringNow)) {
             const early = executed.length === 0 && !deltas.text();
             const cut = transcript.interruptedTurn;
             if (
@@ -6274,8 +6295,17 @@ async function executeRunInner(
               (early ? (cut?.early ?? 0) < MAX_EARLY_COMPUTER_DROPS : (cut?.drops ?? 0) < MAX_COMPUTER_DROPS)
             ) {
               const labels = executed.map((c) => c.label);
-              return waitForDroppedComputer(turnPlan.kind, machineId, prompt, labels, error.serverStop, early);
+              return waitForDroppedComputer(
+                turnPlan.kind,
+                machineId,
+                prompt,
+                labels,
+                error.serverStop,
+                early,
+                recoveringNow,
+              );
             }
+            if (recoveringNow) return fail(COMPUTER_RECOVERING);
           }
           // The sign-in or its endpoint refused the agent's model before anything ran (Codex's ChatGPT list, a model
           // the account can't use, one that doesn't exist there): the rest of the run goes on the CLI's default, once,

@@ -237,6 +237,22 @@ export function shownMaintenance(
   row: Pick<MachineRow, "online" | "lastSeenAt" | "deletedAt" | "kind" | "movingAt" | "maintenance">,
   now = new Date(),
 ): ShownMaintenance | null {
+  const said = maintenanceSaid(row, now);
+  if (!said) return null;
+  const away = !machineOnline(row, now);
+  if (!away && !besideItsWork(said)) return null;
+  return { ...said, away };
+}
+
+/** Work we do beside the computer's own (a move's copy, a disk conversion): it keeps working meanwhile. */
+const besideItsWork = (m: Pick<ShownMaintenance, "kind" | "detail">) =>
+  m.kind === "converting" || m.detail === "copying";
+
+/** The operator's latest word on what it does to the computer, while it still counts (`shownMaintenance`), online or not. */
+function maintenanceSaid(
+  row: Pick<MachineRow, "deletedAt" | "kind" | "movingAt" | "maintenance">,
+  now: Date,
+): Omit<ShownMaintenance, "away"> | null {
   if (row.kind !== "managed" || row.deletedAt || !row.movingAt) return null;
   const m = row.maintenance;
   const said = row.movingAt.getTime();
@@ -244,11 +260,24 @@ export function shownMaintenance(
     ? Math.min(Date.parse(m.eta) + MAINTENANCE_OVERRUN_MS, said + MAINTENANCE_LONGEST_MS)
     : said + MOVING_SHOWN_MS;
   if (!(now.getTime() < until)) return null;
-  const kind = m?.kind ?? "moving";
-  const detail = m?.detail ?? null;
-  const away = !machineOnline(row, now);
-  if (!away && kind !== "converting" && detail !== "copying") return null;
-  return { kind, since: m?.since ?? row.movingAt.toISOString(), eta: m?.eta ?? null, detail, away };
+  return {
+    kind: m?.kind ?? "moving",
+    since: m?.since ?? row.movingAt.toISOString(),
+    eta: m?.eta ?? null,
+    detail: m?.detail ?? null,
+  };
+}
+
+/**
+ * The platform is restarting or recovering the computer (a restart, an update, its server's maintenance, a move's
+ * handover), online or not: a turn it fails meanwhile is the recovery's doing, so its run waits for it instead of failing.
+ */
+export function platformRecovering(
+  row: Pick<MachineRow, "deletedAt" | "kind" | "movingAt" | "maintenance">,
+  now = new Date(),
+) {
+  const said = maintenanceSaid(row, now);
+  return said !== null && !besideItsWork(said);
 }
 
 /** Away for what we do to it (`shownMaintenance`): the apps say that, never offline or not answering. */

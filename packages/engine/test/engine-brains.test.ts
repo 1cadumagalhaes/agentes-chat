@@ -85,6 +85,7 @@ import {
   roomGate,
   roomHead,
   runClaims,
+  runErrorDetail,
   runWhere,
   SESSION_IDLE_MS,
   SESSION_MAX_INPUT_TOKENS,
@@ -3039,6 +3040,83 @@ test("past the early drops' limit with a workspace key: the run ends, the API ne
   expect(seen.length).toBe(MAX_EARLY_COMPUTER_DROPS + 1);
   expect(f.provider.calls).toHaveLength(0);
   expect((await timeline(f)).some((m) => m.meta.brainFallback)).toBe(false);
+});
+
+const runnerError = {
+  type: "error",
+  code: "runner_error",
+  message: "The computer couldn't start the turn.",
+  retryable: false,
+} as const;
+
+/** The platform says its server is under maintenance: the workspace's own computer, still connected. */
+async function recoveringComputer(fx: Fixture, machineId: string) {
+  await fx.db
+    .update(schema.machines)
+    .set({
+      kind: "managed",
+      movingAt: new Date(),
+      maintenance: { kind: "host_maintenance", since: new Date().toISOString(), eta: null, detail: null },
+    })
+    .where(eq(schema.machines.id, machineId));
+}
+
+test("a computer turn failing while the platform recovers its computer waits for it and goes on", async () => {
+  f = await setup();
+  const machineId = await computerAgent(f);
+  await recoveringComputer(f, machineId);
+  const { brain, seen } = scriptedComputerBrain((n) => (n === 0 ? [runnerError] : [{ type: "done", text: "Pronto." }]));
+  const handlers = createJobHandlers({
+    ...f.jobDeps,
+    brains: { claude_code: () => brain },
+    machines: { status: async (id) => statusOf(id) },
+    // Still connected, it is tried again after the grace, not at once.
+    computerDropGraceMs: 0,
+  });
+  await post(f, "@dev oi");
+  await drainOutbox(f.db, handlers);
+  const [run] = await f.db.select().from(schema.agentRuns);
+  expect(run?.status).toBe("done");
+  expect(seen.length).toBe(2);
+  expect((await timeline(f)).at(-1)?.body).toBe("Pronto.");
+});
+
+test("a computer that keeps failing while the platform recovers it: the run ends saying it is being restarted", async () => {
+  f = await setup();
+  const machineId = await computerAgent(f);
+  await recoveringComputer(f, machineId);
+  const { brain, seen } = scriptedComputerBrain(() => [runnerError]);
+  const handlers = createJobHandlers({
+    ...f.jobDeps,
+    brains: { claude_code: () => brain },
+    machines: { status: async (id) => statusOf(id) },
+    // Still connected, it is tried again after the grace, not at once.
+    computerDropGraceMs: 0,
+  });
+  await post(f, "@dev oi");
+  await drainOutbox(f.db, handlers);
+  const [run] = await f.db.select().from(schema.agentRuns);
+  expect(run?.status).toBe("failed");
+  expect(run?.error).toBe("computer_recovering");
+  expect(runErrorDetail(run?.error)).toEqual({ errorCode: "run.computer_recovering" });
+  expect(seen.length).toBe(MAX_EARLY_COMPUTER_DROPS + 1);
+});
+
+test("a computer turn failing with no word from the platform fails the run as the computer's problem", async () => {
+  f = await setup();
+  await computerAgent(f);
+  const { brain, seen } = scriptedComputerBrain(() => [runnerError]);
+  const handlers = createJobHandlers({
+    ...f.jobDeps,
+    brains: { claude_code: () => brain },
+    machines: { status: async (id) => statusOf(id) },
+  });
+  await post(f, "@dev oi");
+  await drainOutbox(f.db, handlers);
+  const [run] = await f.db.select().from(schema.agentRuns);
+  expect(run?.status).toBe("failed");
+  expect(runErrorDetail(run?.error)?.errorCode).toBe("run.computer_failed");
+  expect(seen.length).toBe(1);
 });
 
 test("a message to a run parked for its computer: looked at again now; resumes with it, or parks again quietly", async () => {

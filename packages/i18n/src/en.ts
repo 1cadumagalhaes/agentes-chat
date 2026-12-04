@@ -7722,6 +7722,9 @@ export const en = {
         /** The computer's own program (the one that runs the agent's CLI there) failed; its code shows only on hover. */
         computer_failed: "The computer ran into a problem and stopped.",
         computer_timeout: "The computer took too long to answer.",
+        /** The computer kept failing while we restarted or recovered it (its server's trouble, a restart). */
+        computer_recovering:
+          "The computer ran into a problem and we're restarting it. Send the message again in a few minutes, once it's back.",
         /** The agent's computer has no disk space left (ENOSPC/EDQUOT): nothing runs there until someone frees some. */
         disk_full:
           "This computer's disk is full. Delete files you no longer need on it (an agent can do it once there's a little room), or ask an admin to free space.",
