@@ -4,7 +4,7 @@ import { LIMITS } from "./limits";
 import { type AtoText, foldText, isMessage } from "./text";
 
 /**
- * An extension's data (ADR 0275 §5): its own tables in `data/schema.json`, stored by the platform per workspace and
+ * An extension's data (ADR 0275 §6): its own tables in `data/schema.json`, stored by the platform per workspace and
  * read through the same rules by people (its screens) and agents (its tools). A record is a JSON object checked
  * against its table here, on the server, before every write; the apps run the same check to point at a field before
  * sending.

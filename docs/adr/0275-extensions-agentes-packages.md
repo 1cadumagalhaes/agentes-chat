@@ -1,0 +1,175 @@
+# 0275. Extensions: `.agentes` packages of screens, data and agent tools, written in Ato
+
+- Status: Proposed
+- Date: 2026-12-04
+- Builds on: ADR 0010 (live updates), ADR 0015 (the Tool Gateway and approvals), ADR 0016 (connecting apps is
+  `manage_connectors`'), ADR 0039 (an agent's grants on one connection), ADR 0053 (who is behind a run, the run policy
+  and outside text), ADR 0064 (the team's record of outside actions), ADR 0173 (an agent's approvals level), ADR 0252
+  (runs an integration app's message starts)
+- Code: language `packages/ato` (`bundle.ts` the package and what it may do, `manifest.ts`, `schema.ts` tables and
+  record checks, `view.ts` views and actions, `catalog.ts` components and icons, `expr.ts` and `functions.ts` formulas,
+  `resolve.ts` and `nodes.ts` what the apps draw, `runtime.ts` a screen's state, queries and actions, `tools.ts` agents'
+  tools, `limits.ts`, `version.ts`); engine `packages/engine/src/extensions/*` (`package.ts` a file or an address,
+  `install.ts`, `records.ts`, `access.ts`, `tools.ts`, `store.ts`, `events.ts`); tables
+  `packages/db/src/schema/extensions.ts` (migration 0392); routes `apps/server/src/routes/app/extensions.ts`; client
+  `packages/client/src/extensions/*`; web `components/extensions/*`, `pages/ExtensionPage.tsx`, routes
+  `org.$orgId.extensions.*`, `pages/agent/ExtensionAccess.tsx`; author tools `scripts/ato.ts` (`bun run ato`);
+  examples `examples/extensions/crm` and `examples/extensions/support`; the authors' guide `docs/extensions.md`
+
+## Context
+
+People want to add whole screens to a workspace, made by someone else: a CRM, a support desk, a pipeline of their
+own, with agents working in them as people do. Whatever does it has to run where our rules hold: no third-party code
+in the server process (it holds every workspace's keys), no keys in a client, Postgres as the only dependency of a
+self-host, and every model and tool call through our gateways. It is installed by people who don't read code, so what
+it may do has to be shown in plain words before it is installed, and it can't do more than it showed.
+
+Three ways were weighed:
+
+- **A page of the publisher's in a frame.** Any interface, but it looks foreign (its own fonts and colors, dark mode
+  or none), doesn't follow the person's language or the phone, needs the publisher's server running, keeps the data
+  there, and agents reach it only through an API of its own. A framed page can also ask for a password it shouldn't.
+- **The publisher's code in a sandbox, drawing our components** through messages. Flexible, but every surface (web,
+  desktop, phone) needs a hardened runtime for downloaded code, phone app stores don't let an app run code it
+  downloads after review, and what a package does can only be learned by running it.
+- **A document of our components**, with formulas, data and actions the platform defines. The interface is only what
+  our components can do, but nothing in the package runs, every surface draws it with its own parts, and what it may
+  do can be read from it before it is installed.
+
+Platforms that let others add to their screens settle on the last two. We take the third, which needs neither a
+runtime for others' code nor the publisher's server.
+
+## Decision
+
+1. **An extension is content, never code.** A `.agentes` file is a zip of JSON and text: screens written in Ato (a
+   tree of our components per view), the tables they keep, its texts in each language and a guide for agents. The
+   server reads it, the apps draw it with the design system's own parts, and its formulas run in our own evaluator.
+   Nothing a package holds is ever run: not on the server, not on a person's device, not on a workspace computer (code
+   on a workspace computer is a later decision, §10).
+
+2. **The package.** Its layout is fixed: `extension.json` (required: an id like `acme.crm`, a semantic version, the
+   name, the publisher, the default language, the pages and the sensitive operations), `data/schema.json`,
+   `views/<name>.json`, `locales/<tag>.json`, `agents.md`, `README.md`, `LICENSE` and `signature.json`. Any other file
+   is refused (`ato.unknown_file`), not ignored, so a package carries nothing we don't read; what an operating system
+   adds to an archive (`__MACOSX/`, `.DS_Store`, `._*`) is dropped, and one folder around everything is taken off.
+   The archive is read within its limits before anything is inflated (its size, the number of files, no links, the
+   sum of the sizes it declares, each entry inflating to exactly its declared size), each JSON file within its own
+   (size, nesting before parsing, values after), and every problem comes back at once, each with its file and JSON
+   path. The manifest and each view name the version of the language they were written for, a date
+   (`"ato": "2026-12"`): the apps read every version they list, and a version is retired only with a year's notice.
+   A publisher may sign: `signature.json` holds an ed25519 public key and its signature over the line
+   `agentes-extension-signature-v1` and every other file's SHA-256 and path, one per line, sorted by path. An install
+   shows the key's fingerprint (the first 128 bits of its SHA-256, in groups of four); the first signed install keeps
+   the key, and an update signed by another key, or not signed, is refused (`extension.key_changed`). Authors check,
+   sign and pack with `bun run ato` (`check`, `keygen`, `sign`, `pack`), which runs the server's own check
+   (`checkPackage`), so what passes there installs, and packs the same files to the same bytes. The media type is
+   `application/vnd.agentes.extension+zip`.
+
+3. **Installing asks once, for what it can do.** Who connects apps installs (`manage_connectors`, ADR 0016), from a
+   file or from a public https address the server fetches (no redirects, no private addresses, no credentials in it,
+   5 MB and 20 s at most). It takes two steps, both stateless on the server: the preview reads the package and says
+   what it is (name, publisher, version, license, the key's fingerprint, its README) and what it may do; the install
+   receives the same package again with the SHA-256 the person saw and the changes they agreed to, and is refused if
+   either moved (`extension.package_changed`, `extension.consent_needed`). What it may do is never declared: it is
+   computed from its content (`capabilitiesOf`): its tables and what agents may do in each, what people may write from
+   its screens (`deals.update`, with the fields its actions set), its pages, whether it opens web addresses or writes
+   to agents, and its sensitive operations. An update is the same id at a newer version; it keeps the install's data,
+   whether it is on and the agents' access, and asks only for what is new (`capabilityChanges`: a table, agents
+   reading, writing or deleting in one, a write from a screen, links, writing to agents, an operation no longer
+   sensitive). Turned off, an extension has no pages and no tools and keeps its data; removed, its records and the
+   agents' grants go with it. A workspace has at most 50, one per package id. Installing, updating, turning off or on
+   and removing go in the audit log with the version and the SHA-256.
+
+4. **Screens.** A view (`views/<name>.json`) declares its title, how it opens (`page`, `sheet` or `dialog`), its
+   params (up to 10 names), its own state, its data (live queries of its tables) and a tree of components. There are
+   28: layout (Page, Section, Stack, Columns, Split, Divider, Tabs), content (Text, Field, Status, Person, Notice,
+   Empty, Stats, Chart, Detail), collections (List, Table, Kanban, Thread) and inputs (Button, Menu, SearchField,
+   Segmented, Select, Toggle, Form, Composer). Each takes only its listed props. Color comes only as a tone (neutral,
+   info, success, warning, danger), drawn as text color, never a filled label; icons are named from a list of 44 that
+   each app draws as its own; there is no markup, style, image or font. The manifest's pages (up to 12, views without
+   params) are the extension's entries in the sidebar. Events (`press`, `submit`, `change`, `move`) run up to 20
+   actions: `set` state, `open` a view (as a page, sheet or dialog), `close`, `toast`, `data.insert`, `data.update`,
+   `data.delete`, `ask` (an agent), `link`, `copy`, `refresh` and `if`/`then`/`else`. Any action may carry `confirm`,
+   a question asked before it runs; a delete, or an operation the extension marked sensitive, asks in our words when
+   it carries none. A view opens with plain values (text, a number, true or false, null): a page keeps them in its
+   address, which a link copies and history keeps, so they name a record (its id), never carry one. A list or a record
+   written as a param is refused at install, and one a formula gives opens as null. Every component, prop, field,
+   state key, view, param, text key and formula is checked when the package is read.
+
+5. **Formulas.** A text that starts with `=` is a formula (`'=` starts a literal one): names (`state`, `data`,
+   `params`, `user`, and where an event or a collection gives them, `item`, `index`, `form`, `value`, `to`, `column`
+   and `result`), members, arithmetic, comparisons, `&&`, `||`, `??`, `!`, `? :`, lists and objects, and 47 functions
+   (lists, text, numbers, formatting in the person's language and time zone, dates, a choice's label and tone, a
+   person's name, the package's texts). List functions take `it` (`filter(data.deals, it.value > 1000)`) or a quoted
+   field (`sum(data.deals, 'value')`). Our own parser and evaluator run them: nothing reaches JavaScript (no `eval`, no
+   `Function`, no prototype, no host object; `__proto__`, `prototype` and `constructor` can't be named), each
+   evaluation has a budget (2,000 characters written, depth 48, 50,000 steps, 20,000 characters of text), and a
+   failure is an empty value, never a crash.
+
+6. **Data.** `data/schema.json` declares up to 20 tables of up to 60 fields each, typed (text, number, money,
+   boolean, date, datetime, choice, person, agent, email, url, phone), with required, default, bounds, currency,
+   options and their tones, the field that names a record, and what agents may do in the table. The platform keeps the
+   records, per workspace (`extension_records`, with `org_id`), each one JSON checked against its table on every write
+   (`checkRecord`), with the fields every record has (`id`, `createdAt`, `updatedAt`, `createdBy`, `updatedBy`)
+   written only by the platform. People write only what the extension's screens write: the operations found in its
+   actions, with the fields they set (`Bundle.ops`); anything else is refused (`extension.op_not_allowed`), so the
+   API can't do more with an extension's data than its screens can. A sensitive operation needs the person's
+   confirmation (`confirmed`, else `extension.confirm_needed`). Reading needs membership; writing needs being able to
+   post. A query takes one record by id, or a list with conditions (`eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `in`,
+   `contains`, `empty`; a condition whose value comes out empty is left out), a search over the record's text, an
+   order and a limit, or a count or a sum; a screen's queries go in one request (up to 12). A record holds up to
+   32 KB, a table up to 50,000 records, a query returns up to 500, and a person or an agent writes up to 120 a minute
+   in a workspace. An update that drops a table or a field keeps the data: a record reads with the fields its table
+   declares now.
+
+7. **Agents.** Each table gives tools written by us, never by the package: `<prefix>_<table>_find`, `_create`,
+   `_update` and `_delete` (the prefix is the id's last word, unique in the workspace and kept as other extensions come
+   and go), with inputs from the fields and descriptions in which the package's labels are cleaned and quoted, so a
+   label can't pass for an instruction. An agent has them only by a grant on that install, set by who manages the
+   agent: none, read, or read and write (`extension:read`, `extension:write`, as a database's, ADR 0039). "All tools"
+   never covers an extension, and a table's `agents` caps what any agent may do in it (reading and writing by default,
+   deleting only when it says so). An agent's write goes through the same record check as a person's. The records
+   are the workspace's own, so to the run policy (ADR 0053) a find is a read and a write is an internal change, as
+   an issue's: a person's run and a routine's write them, an agent that always asks asks first (ADR 0173), and a run
+   an integration app's message started asks a person (ADR 0252); no write is an action outside the workspace for
+   the team's record (ADR 0064). A sensitive operation always waits for a person's approval, with the agent's why
+   (ADR 0015). Answers are framed as outside data, since records hold whatever people, customers and agents wrote (up
+   to 50 records, 4,000 characters each and 40,000 an answer), and `agents.md` reaches the run as a connected server's
+   instructions do: its first 4,000 characters, inside the same frame.
+
+8. **In the apps.** An extension's pages are under its name in the sidebar (`/org/<org>/extensions/<install>/<view>`,
+   the params in `?p=` as JSON, read back only as plain values under names the view declares); sheets and dialogs open
+   over the page, up to six deep. Its texts follow the person's language through the package's languages, then its
+   default one. Queries are live: when a table's records change, the screens that read it read again
+   (`extension.records`, at most every 200 ms). A link shows its whole address before it opens in a new tab; `ask`
+   puts the text in the agent's message field for the person to send, never sending it by itself; a confirmation
+   shows the package's question with our buttons. Settings › Extensions lists the installs, installs from a file or an
+   address with the review of §3, updates, turns off and on, removes and picks the agents; an agent's page sets its
+   level in each extension. The phone draws the same views with its own parts.
+
+9. **Limits and live updates.** Every bound is in one place (`LIMITS`), checked when a package is read, on every
+   write and while the apps draw; past one, the package or the write is refused with the limit named, never cut
+   short. Changes go out to the workspace with ids only (`extension.changed` for an install, `extension.records` for a
+   table's records), and the apps read again through the API with the reader's own permissions (ADR 0010).
+
+10. **Not in this version**: code from the package on the workspace computer, a widget for a site's visitors, agents
+    writing extensions, a catalog of extensions and updates that install themselves, an extension's own sign-in to
+    another service or calls to outside APIs, files in records, and fields that point at another table's records.
+    Each is its own decision.
+
+## Consequences
+
+- Installing an extension can't run anything: the most a package can do is show screens and keep records within its
+  limits, and what it may do is shown first, computed rather than claimed.
+- An extension looks and behaves like the product on the web, the desktop and the phone, in the person's language
+  and theme, with the design system's accessibility. It needs no server of the publisher's: a self-host gets it with
+  Postgres only.
+- Agents work with the same records under the same rules as people, through the gateways that already check grants,
+  approvals and outside text; nothing new holds a key.
+- What can be built is what the components can do: CRMs, support desks, trackers, boards and reports, but not a video
+  editor or a canvas of its own. Those wait for the computer's part (§10) or for new components, which ship with the
+  platform as a new version of Ato.
+- The components, their props, the actions and the functions are a public contract: a version only grows, and
+  anything removed needs a new dated version and a year's notice.
+- Records are JSON in one table, found by folded text and filtered inside the JSON: enough within the limits above.
+  Heavier use will need indexes per field, a later change.

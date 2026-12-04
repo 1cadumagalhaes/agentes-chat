@@ -419,7 +419,7 @@ export async function writeRecord(
   return result;
 }
 
-/** At most this many queries in one request (a screen's, ADR 0275 §5). */
+/** At most this many queries in one request (a screen's, ADR 0275 §6). */
 export const MAX_BATCH = 12;
 
 export type BatchQueryResult =

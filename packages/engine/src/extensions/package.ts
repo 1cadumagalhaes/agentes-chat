@@ -14,7 +14,7 @@ import { fetchPublicDocument } from "../net-guard";
 import { inflateZipEntry, listZip, type ZipListing } from "../zip";
 
 /**
- * Reading a `.agentes` file (ADR 0275 §3): the archive within the package limits, checked before anything is
+ * Reading a `.agentes` file (ADR 0275 §2): the archive within the package limits, checked before anything is
  * inflated; the package read and checked by `@agenteschat/ato` (never run: it holds no code); and its signature, when
  * it has one, verified against exactly its files. Nothing here touches the database.
  */

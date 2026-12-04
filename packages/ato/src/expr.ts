@@ -2,7 +2,7 @@ import { FORBIDDEN_MEMBERS } from "./ids";
 import { LIMITS } from "./limits";
 
 /**
- * Formulas (ADR 0275 §4): a small expression language, like a spreadsheet's, read by our own parser and run by our
+ * Formulas (ADR 0275 §5): a small expression language, like a spreadsheet's, read by our own parser and run by our
  * own evaluator. Nothing in it reaches JavaScript: no `eval`, no `Function`, no property a formula didn't name, no
  * prototype, no host object. Every evaluation has a step budget, so a formula can't hang an app, and any failure
  * (a budget spent, a wrong type) is an empty value, never a crash.
@@ -21,7 +21,7 @@ export const isScalar = (v: unknown): v is Scalar =>
   v === null || typeof v === "boolean" || typeof v === "string" || (typeof v === "number" && Number.isFinite(v));
 
 /**
- * What a view opens with (ADR 0275 §5): plain values under its declared names, never a list or a record. A page keeps
+ * What a view opens with (ADR 0275 §4): plain values under its declared names, never a list or a record. A page keeps
  * them in its address, which a link copies and history keeps: they name a record (its id), never carry one.
  */
 export type ViewParams = Record<string, Scalar>;

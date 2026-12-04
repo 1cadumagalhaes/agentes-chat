@@ -67,10 +67,10 @@ const ALLOWED: readonly RegExp[] = [
 
 const isJson = (path: string) => path.endsWith(".json");
 
-/** Strips one folder every file is in (zips made by "compress folder" have one). */
 /** Files an operating system adds to an archive by itself (folder settings, resource forks), never content. */
 const OS_METADATA = /(^|\/)(__MACOSX\/|\.DS_Store$|\._[^/]*$|Thumbs\.db$|desktop\.ini$)/;
 
+/** Drops what an operating system added, and strips one folder every file is in ("compress folder" makes one). */
 function unwrap(input: PackageFile[]): PackageFile[] {
   const files = input.filter((f) => !OS_METADATA.test(f.path));
   if (files.some((f) => f.path === "extension.json")) return files;

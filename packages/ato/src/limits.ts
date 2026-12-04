@@ -41,6 +41,6 @@ export const LIMITS = {
   formulaDepth: 48,
   formulaSteps: 50_000,
   formulaTextChars: 20_000,
-  /** Records a person's or an agent's writes may touch per minute, per extension. */
+  /** Records one person or agent may write in a minute, in a workspace, across its extensions. */
   writesPerMinute: 120,
 } as const;

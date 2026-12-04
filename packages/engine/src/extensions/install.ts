@@ -27,7 +27,7 @@ import { bundleOf, capabilitiesOfRow, type ExtensionRow, extensionRow, orgExtens
 const { extensions, extensionRecords, agentScopes } = schema;
 
 /**
- * Installing, updating and removing extensions (ADR 0275 §4). Only who manages the workspace's connectors does it.
+ * Installing, updating and removing extensions (ADR 0275 §3). Only who manages the workspace's connectors does it.
  * Installing is two steps, both stateless on the server: `previewExtension` reads the package and says what it would
  * be allowed to do; `installExtension` gets the same package again (the file re-sent, or the address fetched again)
  * with the SHA-256 the person saw and the changes they agreed to, and refuses if either moved. An update keeps the

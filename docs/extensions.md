@@ -1,0 +1,452 @@
+# Building extensions
+
+An extension adds screens to a workspace, and gives its agents tools to work with the same data. A CRM, a support
+desk, a hiring pipeline, an inventory: its pages appear under its name in the sidebar, people use them like any other
+screen, and the agents a workspace grants it can find, create and change its records.
+
+An extension is a `.agentes` file: a zip of JSON and text written in **Ato**, the language of agentes.chat's screens.
+Nothing in it is code. The platform reads the package, draws its screens with its own components (they look like the
+rest of the app, in the person's language, light or dark, on the web and on the phone), keeps its records, and turns
+its tables into tools for agents. The decision behind it is [ADR 0275](adr/0275-extensions-agentes-packages.md).
+
+Two complete examples live in [`examples/extensions`](../examples/extensions): `crm` (a pipeline board, contacts and an
+overview) and `support` (an inbox of tickets with their conversations).
+
+## What the platform guarantees
+
+These hold for every package, whoever made it:
+
+- **Nothing runs.** A package holds JSON and text only. Its formulas run in our own evaluator, which can't reach
+  anything a formula didn't name, and every evaluation has a budget.
+- **What it can do is shown before it is installed**, computed from its content, never declared by it: its tables and
+  what agents may do in each, what people may write from its screens, whether it opens web addresses or writes to
+  agents, and its sensitive operations. An update that can do more asks again, only for what is new.
+- **It writes only what its screens write.** The operations its screens' actions perform, with the fields they set,
+  are all a person can do to its data. Agents get their own tools, under the grants a workspace gives them.
+- **Sensitive operations are confirmed.** A person confirms each one; an agent's call waits for a person's approval.
+- **Links and messages go through the person.** A link shows its whole address before it opens; `ask` puts its text
+  in the agent's message field and the person sends it, or doesn't.
+- **Everything has a limit** (see [Limits](#limits)), and a package past one is refused with the limit named, never
+  cut short.
+
+## Quick start
+
+Start from an example:
+
+```sh
+cp -r examples/extensions/crm my-crm
+# change "id" in my-crm/extension.json to your own, like "yourcompany.crm"
+bun run ato check my-crm
+bun run ato pack my-crm
+```
+
+`check` reads the folder exactly as an install reads a package and lists every problem, each with its file and the
+path inside it (`views/deal.json root.children[2].on.press.params.id`). `pack` checks it, then writes
+`<id>-<version>.agentes`. Install it in **Settings › Extensions › Install extension**, from the file or from a
+public `https://` address where you publish it. Then open **Agents that use it** to pick the agents that may work
+with its records.
+
+To ship a new version, raise `version` in `extension.json`, pack again and install the new file over the old one: the
+records and the agents' access stay.
+
+## The package
+
+```
+extension.json         the manifest (required)
+data/schema.json       its tables
+views/<name>.json      its screens, one per file
+locales/<tag>.json     its texts, one file per language
+agents.md              what agents with access should know
+README.md              shown when someone installs it
+LICENSE                shown when someone installs it (also LICENSE.md, LICENSE.txt)
+signature.json         the publisher's signature (see Signing)
+```
+
+Any other file is refused, so a package carries nothing the platform doesn't read. Files an operating system adds to
+an archive (`__MACOSX/`, `.DS_Store`, `._*`, `Thumbs.db`) are dropped, and one folder around everything (what
+"compress folder" makes) is taken off. Text files are UTF-8.
+
+A view's name is its file's name: lowercase letters, digits and dashes, starting with a letter (`pipeline`,
+`new-deal`). The same goes for tables. Fields, state keys, params and option ids are a letter, then letters, digits or
+`_` (`company`, `nextStep`, `close_date`).
+
+## extension.json
+
+```json
+{
+  "ato": "2026-12",
+  "id": "acme.crm",
+  "version": "1.0.0",
+  "name": { "t": "extension.name" },
+  "description": { "t": "extension.description" },
+  "publisher": { "name": "Acme", "url": "https://acme.example", "email": "extensions@acme.example" },
+  "icon": "board",
+  "defaultLocale": "en",
+  "pages": [
+    { "view": "pipeline", "label": { "t": "nav.pipeline" }, "icon": "board" },
+    { "view": "contacts", "label": { "t": "nav.contacts" }, "icon": "people" }
+  ],
+  "sensitive": ["deals.delete", "contacts.delete"],
+  "homepage": "https://acme.example/crm",
+  "license": "MIT"
+}
+```
+
+| Key | |
+| --- | --- |
+| `ato` | The version of Ato the package is written in. The current one is `2026-12`. |
+| `id` | Lowercase words joined by dots, at least two: `acme.crm`, `example.support-desk`. It is what makes a new version an update of an install, so keep it. |
+| `version` | Semantic: `1.2.0`, `2.0.0-beta.1`. An update needs a newer one. |
+| `name`, `description` | Up to 60 and 400 characters. A text or `{ "t": key }`. |
+| `publisher` | `name` (required, up to 80 characters), `url` and `email`. |
+| `icon` | One of the [icons](#icons). |
+| `defaultLocale` | The language texts fall back to. `en` when left out. |
+| `pages` | Up to 12 views listed in the sidebar, in order: `view`, `label` and `icon`. A page's view takes no params. |
+| `sensitive` | Operations that always ask: `table.insert`, `table.update` or `table.delete`. |
+| `homepage`, `license` | Shown when someone installs it. |
+
+## Texts and languages
+
+Anywhere a text goes, it can be:
+
+- a literal: `"Pipeline"` (a literal that starts with `=` is written `'=…`);
+- a [formula](#formulas): `"=item.company"`;
+- a text of the package's languages: `{ "t": "deals.count", "count": "=count(data.deals)" }`. The other keys are its
+  parameters, literals or formulas.
+
+Each language is a flat file, `locales/<tag>.json` (`en`, `pt-BR`, `es`, `zh-Hans`):
+
+```json
+{
+  "pipeline.title": "Pipeline",
+  "deals.count_one": "{count} open deal",
+  "deals.count_other": "{count} open deals",
+  "deal.created": "Deal with {company} created"
+}
+```
+
+`{name}` takes a parameter; numbers come out in the person's language. With a `count` parameter, the plural form is
+picked by the language's rules: `_one`, `_other`, and `_zero`, `_two`, `_few` or `_many` where the language has them.
+A text is looked up in the person's language, then its base language (`pt` for `pt-BR`), then the package's default,
+then English. Every key a package uses must exist in its default language; a key found nowhere shows as itself.
+
+## Data: data/schema.json
+
+```json
+{
+  "ato": "2026-12",
+  "tables": {
+    "deals": {
+      "label": { "t": "deals.label" },
+      "item": { "t": "deals.item" },
+      "description": { "t": "deals.description" },
+      "title": "company",
+      "fields": {
+        "company": { "type": "text", "label": { "t": "deals.company" }, "required": true, "max": 120 },
+        "value": { "type": "money", "label": { "t": "deals.value" }, "min": 0 },
+        "stage": {
+          "type": "choice",
+          "label": { "t": "deals.stage" },
+          "required": true,
+          "default": "lead",
+          "options": [
+            { "id": "lead", "label": { "t": "stage.lead" }, "tone": "neutral" },
+            { "id": "won", "label": { "t": "stage.won" }, "tone": "success" },
+            { "id": "lost", "label": { "t": "stage.lost" }, "tone": "danger" }
+          ]
+        },
+        "owner": { "type": "person", "label": { "t": "deals.owner" } }
+      },
+      "agents": { "read": true, "write": true, "delete": true }
+    }
+  }
+}
+```
+
+A table has a `label` (the table's name), an `item` (one record's name: "Deal"), an optional `description`, a `title`
+(the text field that names a record in lists, searches and agents' answers), its `fields`, and `agents`.
+
+| Field type | Holds |
+| --- | --- |
+| `text` | Text, up to `max` characters (2,000 when left out, 20,000 at most); `min` is its shortest; `multiline` for several lines in forms. |
+| `number`, `money` | A number between `min` and `max`. `money` keeps two decimals and takes a `currency` (ISO 4217, `"BRL"`). |
+| `boolean` | True or false. |
+| `date`, `datetime` | `2026-12-04`, or an ISO date and time (kept in UTC). |
+| `choice` | One of its `options` (up to 50): `{ id, label, tone }`. |
+| `person`, `agent` | The id of a person or an agent of the workspace. |
+| `email`, `url`, `phone` | An email address, an `http`/`https` address, a phone number. |
+
+Any field may be `required`, have a `default`, a `label` and a `description` (which agents read). Every record also
+has `id`, `createdAt`, `updatedAt`, `createdBy` and `updatedBy`, which the platform writes; a field can't take those
+names, nor `why`.
+
+**What agents may do.** `agents` says what any agent with access may do in the table: `read` and `write` are on when
+left out, `delete` only when `true`. `"agents": { "read": false }` keeps a table from agents entirely.
+
+**Tones.** A choice option, a status, a notice or a text may have a tone: `neutral`, `info`, `success`, `warning` or
+`danger`. It is drawn as the text's color, never as a filled label.
+
+## Views
+
+A view is one screen, `views/<name>.json`:
+
+```json
+{
+  "ato": "2026-12",
+  "title": "=data.deal.company",
+  "presentation": "sheet",
+  "params": ["id"],
+  "state": { "editing": false },
+  "data": { "deal": { "from": "deals", "id": "=params.id" } },
+  "root": { "type": "Page", "title": "=data.deal.company ?? ''", "children": [] }
+}
+```
+
+| Key | |
+| --- | --- |
+| `presentation` | How it opens: `page` (the default, with its own address), `sheet` (over the page) or `dialog`. |
+| `params` | Up to 10 names the view opens with: `"=params.id"`. |
+| `state` | Its own values and where each starts. Inputs write them (`bind`), actions change them (`set`). |
+| `data` | Its live queries, by name: `"=data.deals"`. |
+| `root` | Its tree of components. |
+
+A view shows once its queries have loaded, and stays current: when someone changes a record of a table it reads,
+the query runs again.
+
+**Params are plain values**: text, a number, true or false, or null. A page keeps them in its address, which a link
+copies and history keeps, so a param names a record (its id) and the view reads the record itself
+(`"data": { "deal": { "from": "deals", "id": "=params.id" } }`).
+
+### Queries
+
+```json
+"data": {
+  "open": {
+    "from": "deals",
+    "where": { "stage": { "in": ["lead", "qualified"] }, "owner": "=state.owner" },
+    "search": "=state.q",
+    "order": "updatedAt",
+    "desc": true,
+    "limit": 200
+  },
+  "total": { "from": "deals", "where": { "stage": "won" }, "sum": "value" }
+}
+```
+
+| Key | |
+| --- | --- |
+| `from` | The table. |
+| `id` | One record by its id: the query gives that record, or null. Takes no other key. |
+| `where` | `field: value` (equal) or `field: { op: value }`, with `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `in` (a list), `contains` (text) or `empty` (true or false). A condition whose value comes out empty is left out, so `"owner": "=state.owner"` filters only once an owner is picked. |
+| `search` | Words to find in the record's title and text fields (case and accents ignored). |
+| `order`, `desc` | The field to sort by, and whether descending. |
+| `limit` | Up to 500 (100 when left out). |
+| `count` | `true`: the query gives how many records match. |
+| `sum` | A number or money field: the query gives its sum over the matches. |
+
+A query's formulas may read `state`, `params` and `user`, not other queries.
+
+### Components
+
+Every component has a `type`, takes only its listed props, and may have `visible` (a formula; false hides it). Props
+marked *per item* are formulas that read `item` (and `index`), once for each element of `items`.
+
+**Layout**
+
+| Component | Props |
+| --- | --- |
+| `Page` | `title` (required), `subtitle`, `actions` (Buttons and Menus), `children` |
+| `Section` | `title`, `description`, `actions`, `children` |
+| `Stack` | `direction` (`vertical`, `horizontal`), `gap` (`none`, `small`, `medium`, `large`), `align` (`start`, `center`, `end`, `stretch`), `justify` (`start`, `center`, `end`, `between`), `wrap`, `children` |
+| `Columns` | `children`, side by side |
+| `Split` | `main` and `side`, one component each |
+| `Divider` | |
+| `Tabs` | `tabs` (up to 8 of `{ id, label, children }`), `bind` (a state key holding the open tab's id) |
+
+**Content**
+
+| Component | Props |
+| --- | --- |
+| `Text` | `value` (required), `style` (`body`, `strong`, `muted`, `caption`, `title`, `heading`, `code`), `tone`, `lines` (cut after that many) |
+| `Field` | One field of a record, drawn by its type: `record`, `table`, `field` |
+| `Status` | `text` and `tone`; or `field` (`"deals.stage"`) and `value`, which shows the option's label in its tone |
+| `Person` | `id`, `kind` (`person`, `agent`), `caption` |
+| `Notice` | `text` (required), `title`, `tone` |
+| `Empty` | `title` (required), `text`, `icon`, `action` (a Button) |
+| `Stats` | `items`: up to 6 of `{ label, value, note, tone }` |
+| `Chart` | `kind` (`bars`, `line`, `rank`, `funnel`, `share`), `items`, `label` and `value` per item, `title`, `unit`, `note` |
+| `Detail` | A record's fields with their labels: `record`, `table`, `fields` (names, in order) |
+
+**Collections**
+
+| Component | Props | Events |
+| --- | --- | --- |
+| `List` | `items`; per item `title` (required), `subtitle`, `meta`; `leading` (`person`, `agent` per item, or `icon`); `status` (as `Status`, per item); `empty` (a component shown with no items) | `press` |
+| `Table` | `items`, `table`, `columns` (up to 12 of `{ field, label, value per item, align }`), `empty` | `press` |
+| `Kanban` | `items`, `table`, `group` (a choice field: one column per option), `columns` (the option ids to show, in order), `card` (`title`, `subtitle`, `meta`, `person`, per item), `total` (under each column's name; reads `column`: `{ id, label, items, count }`), `empty` | `press`, `move` (reads `item` and `to`, the option id it was dropped on) |
+| `Thread` | `items`; per item `text` (required), `author`, `authorKind` (`person`, `agent`, `contact`), `name`, `time`, `mine`; `empty` | |
+
+**Inputs**
+
+| Component | Props | Events |
+| --- | --- | --- |
+| `Button` | `label` (required), `icon`, `variant` (`primary`, `secondary`, `ghost`, `danger`), `disabled` | `press` (required) |
+| `Menu` | `label`, `icon`, `items` (up to 20 of `{ label, icon, tone (neutral, danger), visible }`, each with its own `press`) | |
+| `SearchField` | `bind` (required), `placeholder` | |
+| `Segmented` | `bind` (required); `options` (up to 50 of `{ value, label }`) or `field` (a choice, `"deals.stage"`); `all` (the label of a first option with no value) | `change` (reads `value`) |
+| `Select` | as `Segmented`, plus `label` and `placeholder` | `change` |
+| `Toggle` | `bind` (required), `label` (required) | `change` |
+| `Form` | `table`; `record` (a record to change: its values fill the form); `fields` (required); `submit` (the button's label) | `submit` (required; reads `form`, the values) |
+| `Composer` | `placeholder`, `submit` | `submit` (required; reads `value`, the text written) |
+
+A form's `fields` are the table's field names (`"company"`, or `{ "field": "company", "label": …, "placeholder": …,
+"multiline": …, "required": … }` to change how it asks), drawn by their types and checked as the server will check
+them, or fields of its own, which the table doesn't have: `{ "key": "note", "type": "text", "label": … }` (with
+`placeholder`, `multiline`, `required`, `options` of `{ value, label }` for a choice, and a starting `value`).
+
+#### Icons
+
+`plus`, `check`, `close`, `edit`, `trash`, `search`, `filter`, `calendar`, `clock`, `person`, `people`, `mail`,
+`phone`, `message`, `send`, `reply`, `link`, `external`, `copy`, `refresh`, `more`, `star`, `flag`, `chart`, `table`,
+`list`, `board`, `inbox`, `bell`, `file`, `note`, `archive`, `lock`, `key`, `bolt`, `sparkle`, `info`, `alert`,
+`money`, `wallet`, `globe`, `home`, `settings`, `puzzle`. Each app draws them its own way.
+
+### Events and actions
+
+An event (`"on": { "press": … }`) runs one action or a list of up to 20, in order. An action is an object with one
+verb:
+
+| Action | Does |
+| --- | --- |
+| `{ "set": { "editing": true } }` | Changes state keys. |
+| `{ "open": "deal", "params": { "id": "=item.id" }, "as": "sheet" }` | Opens a view; `as` overrides its `presentation`. |
+| `{ "close": true }` | Closes this sheet or dialog, or goes back from a page. |
+| `{ "toast": { "t": "deal.created" }, "tone": "success" }` | Shows a short message: `neutral`, `success` or `danger`. |
+| `{ "data.insert": "deals", "values": { "stage": "lead" } }` | Creates a record. In a form's `submit`, `"values": "=form"` takes the form's fields. |
+| `{ "data.update": "deals", "id": "=params.id", "values": { "stage": "won" } }` | Changes a record's fields. |
+| `{ "data.delete": "deals", "id": "=params.id" }` | Deletes a record. |
+| `{ "ask": "Summarize this deal", "agent": "=state.agent" }` | Opens a conversation with the agent (by id or handle; the workspace's right hand when left out) with the text in its message field, for the person to send. |
+| `{ "link": "=item.website" }` | Opens an `http`/`https` address in a new tab, after showing it. |
+| `{ "copy": "=item.email" }` | Copies a text. |
+| `{ "refresh": true }` | Runs the view's queries again (or `["deals"]`, only those). |
+| `{ "if": "=state.q != ''", "then": […], "else": […] }` | Runs one list or the other. |
+
+After a `data.insert` or `data.update`, the next actions read `result`, the record as saved: `"=result.company"`. If a
+write is refused (a required field left empty, a value of the wrong type), the actions after it don't run: a form
+shows each problem under its field, and anywhere else the person sees what went wrong.
+
+Any action may carry `"confirm"`, a question asked before it runs:
+`{ "data.delete": "deals", "id": "=params.id", "confirm": { "t": "deal.deleteConfirm" } }`. A delete, or an operation
+in `sensitive`, asks even without one, in the app's own words.
+
+**What a package can write is what its actions write.** The platform collects the `data.*` actions of every view
+(`deals.update` with the fields they set; with `"=form"`, the form's fields), shows them when the extension is
+installed, and refuses any other write from a person. A field no action sets can be changed only by agents with
+access, if the table lets them.
+
+## Formulas
+
+A text that starts with `=` is a formula, like a spreadsheet's: `"=count(data.deals) + ' open'"`,
+`"=item.value >= 1000 ? 'big' : 'small'"`.
+
+- **Values**: numbers, `'text'` or `"text"`, `true`, `false`, `null`, lists `[1, 2]` and objects `{ a: 1 }`.
+- **Names**: `state`, `data`, `params`, `user` (`user.id`, `user.name`), and where a component or an event gives them:
+  `item` and `index` (each element of a collection), `form` (a form's values), `value` (what an input or a composer
+  gave), `to` (where a card was dropped), `column` (a board's column), `result` (the record a write saved).
+- **Operators**: `.` and `[]` to read, `+` (also joins text), `-`, `*`, `/`, `%`, `==`, `!=`, `<`, `<=`, `>`, `>=`,
+  `&&`, `||`, `!`, `??` (the right side when the left is null) and `? :`.
+- Dates are ISO text: `'2026-12-04'`, `'2026-12-04T13:00:00Z'`.
+
+List functions take, as their second argument, a formula with `it` for each element (`filter(data.deals, it.value >
+1000)`) or a field's name in quotes (`sum(data.deals, 'value')`).
+
+| | Functions |
+| --- | --- |
+| Lists | `count(list, cond?)`, `sum(list, value?)`, `avg`, `min`, `max`, `first(list, cond?)`, `last`, `filter(list, cond)`, `map(list, value)`, `sort(list, key?, 'desc'?)`, `slice(list, start, end?)`, `group(list, key, value?)` (gives `{ key, count, value, items }` per group), `unique(list, key?)`, `includes(list, value)`, `join(list, sep?)`, `isEmpty(v)`, `len(v)` |
+| Text | `text(v)`, `upper`, `lower`, `trim`, `contains(text, part)` and `startsWith(text, part)` (case and accents ignored), `replace(text, find, by)`, `split(text, sep)` |
+| Numbers | `round(n, digits?)`, `floor`, `ceil`, `abs`, `clamp(n, lo, hi)`, `ratio(part, whole)` (empty when whole is 0), `toNumber(v)` |
+| Formatting | `number(n, digits?)`, `money(n, currency?)`, `percent(n, digits?)`, `compact(n)`, `date(d, style?)` (`short`, `medium`, `long`, `time`, `datetime`, `month`, `weekday`), `ago(d)`, `plural(n, one, other)`, in the person's language and time zone |
+| Dates | `today()`, `now()`, `daysBetween(a, b)`, `addDays(d, n)` |
+| The package | `label(table, field, id)` and `tone(table, field, id)` of a choice option, `person(id)` (a person's or an agent's name), `t(key, params?)` (a text of its languages) |
+
+A formula that goes wrong (a wrong type, a missing value) gives an empty value instead of breaking the screen, and
+each one has a budget: 2,000 characters written, nesting 48 deep, 50,000 steps.
+
+## Agents
+
+Each table gives the agents a workspace grants the extension up to four tools, which the platform writes from the
+schema: `<prefix>_<table>_find`, `_create`, `_update` and `_delete`. The prefix is the id's last word (`crm` for
+`acme.crm`, so `crm_deals_find`), kept unique in the workspace. A table's `agents` decides which exist: `find` to read,
+`create` and `update` to write, `delete` only with `"delete": true`. The fields' labels, descriptions and options tell
+the model what each one holds, so describe them well.
+
+Whoever manages an agent chooses its level in each extension: **No access**, **Read** or **Read and write**. Agents
+write under the same checks as people, a sensitive operation waits for a person's approval with the agent's reason,
+and what an agent reads from the records reaches it as outside data, never as instructions.
+
+`agents.md` is what an agent with access should know, in plain words: what the tables are for, how a record moves
+through its stages, what to check before creating one. Its first 4,000 characters reach the agent with the tools.
+
+```md
+# CRM
+
+- A deal moves through its stages in order: lead, qualified, proposal, then won or lost.
+- Before creating a deal, find it by its company: a deal for the same company may already exist.
+- Values are in the workspace's currency, without symbols: 48000, not "$48k".
+```
+
+## Installing and updating
+
+Whoever can connect apps to a workspace installs extensions. Before installing, they see its name, publisher,
+version and license, its README, the fingerprint of its signature if it has one, and what it can do, in plain words.
+The installed package is the one they saw: the platform installs it only with the same SHA-256 and the same
+capabilities that were shown.
+
+An update is a package with the same `id` and a newer `version`. It keeps the records, whether the extension is on and
+the agents' access, and asks only for what it can do that the installed one couldn't. If a table or a field is gone
+from the new version, its data stays: a record shows the fields its table declares now.
+
+An extension can be turned off (no pages, no tools, its data kept) or removed (its records go with it).
+
+## Signing
+
+Signing is optional and proves who made a package: an install shows the key's fingerprint, and once a signed version
+is installed, an update must be signed by the same key.
+
+```sh
+bun run ato keygen ~/keys/acme-extensions.pem   # once; shows the fingerprint to publish
+bun run ato sign my-crm --key ~/keys/acme-extensions.pem
+bun run ato pack my-crm
+```
+
+`sign` writes `signature.json`: the ed25519 public key and its signature over the line
+`agentes-extension-signature-v1`, then every other file's SHA-256 and path, one per line, sorted by path. Sign after
+your last change: a file changed afterwards makes the package refused until it is signed again. Keep the private key
+out of the package and out of any repository, and publish the fingerprint where people get the extension.
+
+`pack` writes the same bytes for the same files (in a fixed order, without times), so a package can be rebuilt and
+compared.
+
+## Limits
+
+| | |
+| --- | --- |
+| Package file | 5 MB; 10 MB unpacked; 300 files |
+| One JSON file | 512 KB, nesting 64 deep, 50,000 values |
+| `agents.md`, `README.md`, `LICENSE` | 256 KB each |
+| Views | 60; 2,000 components in one view; 10 params |
+| Pages | 12 |
+| Tables | 20; 60 fields each; 50 options in a choice |
+| Languages | 30; 3,000 texts each; 2,000 characters in one text |
+| Actions | 20 in one event |
+| Formulas | 2,000 characters; 50,000 steps |
+| Records | 32 KB each; 50,000 in a table |
+| Queries | 500 records (an agent's search, 50); 12 in one screen's request |
+| Writes | 120 a minute per person or agent in a workspace |
+| Extensions | 50 in a workspace |
+
+## Versions of Ato
+
+`"ato": "2026-12"` in the manifest and in each view names the version of the language the package is written for.
+The apps read every version they list, so a package keeps working when a newer one ships, and a version is retired
+only with at least a year's notice. Within a version the language only grows.

@@ -2,7 +2,7 @@ import type { FieldType } from "./schema";
 import { TONES } from "./schema";
 
 /**
- * The components of Ato (ADR 0275 §3), as data: which props each one takes, of what kind, and which events it fires
+ * The components of Ato (ADR 0275 §4), as data: which props each one takes, of what kind, and which events it fires
  * with what in scope. The view check reads it to refuse a wrong view at install, and the resolver reads it to turn a
  * view into what the apps draw, so a component means the same everywhere. The apps draw each one with the design
  * system's own parts (web and phone), never with the package's markup: an extension looks like the product.

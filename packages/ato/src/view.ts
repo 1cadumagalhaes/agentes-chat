@@ -18,7 +18,7 @@ import { type AtoText, isFormula, isMessage } from "./text";
 import { isSupportedVersion } from "./version";
 
 /**
- * A view (ADR 0275 §3): one screen of an extension, `views/<name>.json`. It declares its parameters, its own state,
+ * A view (ADR 0275 §4): one screen of an extension, `views/<name>.json`. It declares its parameters, its own state,
  * the data it reads (live queries) and a tree of components whose texts, values and actions are formulas over those.
  * Everything is checked here when the package is read: a component, a prop, a field or a formula that doesn't exist
  * is refused with its path, never discovered by a person later.
@@ -663,7 +663,7 @@ function action(ctx: Ctx, raw: unknown, roots: Roots, path: string, form?: FormI
           for (const [k, x] of Object.entries(a.params)) {
             const where = pathOf(pathOf(path, "params"), k);
             if (params && !params.includes(k)) ctx.issues.add(ctx.file, where, "ato.unknown_param", `no param "${k}"`);
-            // A view opens with plain values (ADR 0275 §5): a formula is checked when it runs, a literal here.
+            // A view opens with plain values (ADR 0275 §4): a formula is checked when it runs, a literal here.
             if (x !== null && typeof x === "object") {
               ctx.issues.add(
                 ctx.file,

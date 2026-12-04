@@ -28,7 +28,7 @@ import {
 import { foldText } from "./text";
 
 /**
- * Every function a formula may call (ADR 0275 §4). Each one takes JSON values and gives one back, spends steps for
+ * Every function a formula may call (ADR 0275 §5). Each one takes JSON values and gives one back, spends steps for
  * the elements it walks, and answers a wrong argument with an empty value rather than an error. List functions run
  * their per-element argument with `it` bound: `filter(data.deals, it.value > 1000)`, or a quoted field name for short:
  * `sum(data.deals, 'value')`.

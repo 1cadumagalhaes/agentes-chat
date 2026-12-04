@@ -468,7 +468,7 @@ export class AtoController {
           const x = evalValue(v, live(), ctx);
           if (isScalar(x)) params[k] = x;
           else {
-            // A list or a record would ride in a page's address (ADR 0275 §5): the view opens with nothing there.
+            // A list or a record would ride in a page's address (ADR 0275 §4): the view opens with nothing there.
             params[k] = null;
             this.host.onFormulaError?.(new Error(`params.${k} is a list or a record, not a plain value`), String(v));
           }

@@ -5,12 +5,12 @@ import { ExtensionPage } from "@/pages/ExtensionPage";
 
 /** Past this, the address isn't a view's params but something else: the view opens without them. */
 const MAX_PARAMS_CHARS = 2000;
-/** As many as a view may declare (ADR 0275 §5). */
+/** As many as a view may declare (ADR 0275 §4). */
 const MAX_PARAMS = 10;
 
 /**
  * `?p=` holds the params a screen opened this view with: a small object of plain values (never a list or a record,
- * ADR 0275 §5) under names the language allows. Anything else is dropped whole, and the page keeps only the names the
+ * ADR 0275 §4) under names the language allows. Anything else is dropped whole, and the page keeps only the names the
  * view declares.
  */
 function viewSearch(search: Record<string, unknown>): { p?: ViewParams } {

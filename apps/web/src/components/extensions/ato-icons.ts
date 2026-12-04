@@ -2,7 +2,7 @@ import type { AtoIcon } from "@agenteschat/ato";
 import type { IconName } from "@agenteschat/ui";
 
 /**
- * The icons a package may name (`ATO_ICONS`, ADR 0275 §3) drawn with ours: an extension looks like the product. A name
+ * The icons a package may name (`ATO_ICONS`, ADR 0275 §4) drawn with ours: an extension looks like the product. A name
  * this build doesn't know (a newer package) is the extension's own mark.
  */
 const ICONS: Record<AtoIcon, IconName> = {
