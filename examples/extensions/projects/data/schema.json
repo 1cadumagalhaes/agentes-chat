@@ -1,0 +1,134 @@
+{
+  "ato": "2026-12",
+  "tables": {
+    "projects": {
+      "label": { "t": "projects.label" },
+      "item": { "t": "projects.item" },
+      "description": { "t": "projects.about" },
+      "title": "name",
+      "fields": {
+        "name": { "type": "text", "label": { "t": "projects.name" }, "required": true, "max": 80 },
+        "summary": { "type": "text", "label": { "t": "projects.summary" }, "multiline": true, "max": 600 },
+        "lead": {
+          "type": "person",
+          "label": { "t": "projects.lead" },
+          "description": { "t": "projects.leadHint" }
+        },
+        "status": {
+          "type": "choice",
+          "label": { "t": "projects.status" },
+          "required": true,
+          "default": "planning",
+          "options": [
+            { "id": "planning", "label": { "t": "projectStatus.planning" }, "tone": "neutral" },
+            { "id": "active", "label": { "t": "projectStatus.active" }, "tone": "info" },
+            { "id": "paused", "label": { "t": "projectStatus.paused" }, "tone": "warning" },
+            { "id": "done", "label": { "t": "projectStatus.done" }, "tone": "success" }
+          ]
+        },
+        "due": { "type": "date", "label": { "t": "projects.due" } }
+      }
+    },
+    "tasks": {
+      "label": { "t": "tasks.label" },
+      "item": { "t": "tasks.item" },
+      "description": { "t": "tasks.about" },
+      "title": "title",
+      "fields": {
+        "project": {
+          "type": "text",
+          "label": { "t": "tasks.project" },
+          "description": { "t": "tasks.projectHint" },
+          "required": true,
+          "max": 64
+        },
+        "title": { "type": "text", "label": { "t": "tasks.title" }, "required": true, "max": 140 },
+        "description": { "type": "text", "label": { "t": "tasks.description" }, "multiline": true, "max": 3000 },
+        "status": {
+          "type": "choice",
+          "label": { "t": "tasks.status" },
+          "description": { "t": "tasks.statusHint" },
+          "required": true,
+          "default": "todo",
+          "options": [
+            { "id": "todo", "label": { "t": "taskStatus.todo" }, "tone": "neutral" },
+            { "id": "doing", "label": { "t": "taskStatus.doing" }, "tone": "info" },
+            { "id": "review", "label": { "t": "taskStatus.review" }, "tone": "warning" },
+            { "id": "done", "label": { "t": "taskStatus.done" }, "tone": "success" }
+          ]
+        },
+        "assignee": {
+          "type": "person",
+          "label": { "t": "tasks.assignee" },
+          "description": { "t": "tasks.assigneeHint" }
+        },
+        "agent": {
+          "type": "agent",
+          "label": { "t": "tasks.agent" },
+          "description": { "t": "tasks.agentHint" }
+        },
+        "priority": {
+          "type": "choice",
+          "label": { "t": "tasks.priority" },
+          "required": true,
+          "default": "medium",
+          "options": [
+            { "id": "low", "label": { "t": "priority.low" } },
+            { "id": "medium", "label": { "t": "priority.medium" } },
+            { "id": "high", "label": { "t": "priority.high" }, "tone": "warning" },
+            { "id": "urgent", "label": { "t": "priority.urgent" }, "tone": "danger" }
+          ]
+        },
+        "due": { "type": "date", "label": { "t": "tasks.due" } },
+        "estimate": {
+          "type": "number",
+          "label": { "t": "tasks.estimate" },
+          "description": { "t": "tasks.estimateHint" },
+          "min": 0,
+          "max": 400
+        },
+        "doneOn": { "type": "date", "label": { "t": "tasks.doneOn" }, "description": { "t": "tasks.doneOnHint" } },
+        "archived": {
+          "type": "boolean",
+          "label": { "t": "tasks.archived" },
+          "description": { "t": "tasks.archivedHint" },
+          "default": false
+        }
+      }
+    },
+    "updates": {
+      "label": { "t": "updates.label" },
+      "item": { "t": "updates.item" },
+      "description": { "t": "updates.about" },
+      "title": "body",
+      "fields": {
+        "project": {
+          "type": "text",
+          "label": { "t": "updates.project" },
+          "description": { "t": "updates.projectHint" },
+          "required": true,
+          "max": 64
+        },
+        "task": {
+          "type": "text",
+          "label": { "t": "updates.task" },
+          "description": { "t": "updates.taskHint" },
+          "max": 64
+        },
+        "body": { "type": "text", "label": { "t": "updates.body" }, "required": true, "multiline": true, "max": 3000 },
+        "kind": {
+          "type": "choice",
+          "label": { "t": "updates.kind" },
+          "required": true,
+          "default": "update",
+          "options": [
+            { "id": "update", "label": { "t": "kind.update" } },
+            { "id": "decision", "label": { "t": "kind.decision" }, "tone": "info" },
+            { "id": "risk", "label": { "t": "kind.risk" }, "tone": "warning" },
+            { "id": "milestone", "label": { "t": "kind.milestone" }, "tone": "success" }
+          ]
+        }
+      }
+    }
+  }
+}

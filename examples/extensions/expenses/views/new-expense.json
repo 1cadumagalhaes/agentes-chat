@@ -1,0 +1,47 @@
+{
+  "ato": "2026-12",
+  "presentation": "dialog",
+  "title": { "t": "expense.new" },
+  "root": {
+    "type": "Page",
+    "title": { "t": "expense.new" },
+    "subtitle": { "t": "newExpense.subtitle" },
+    "children": [
+      {
+        "type": "Form",
+        "table": "expenses",
+        "record": "={ date: today() }",
+        "fields": [
+          { "field": "description", "placeholder": { "t": "newExpense.descriptionHint" } },
+          "amount",
+          "category",
+          "date",
+          { "field": "merchant", "placeholder": { "t": "newExpense.merchantHint" } },
+          { "field": "receipt", "placeholder": { "t": "newExpense.receiptHint" } },
+          { "field": "note", "placeholder": { "t": "newExpense.noteHint" } }
+        ],
+        "submit": { "t": "newExpense.submit" },
+        "on": {
+          "submit": [
+            {
+              "data.insert": "expenses",
+              "values": {
+                "description": "=form.description",
+                "amount": "=form.amount",
+                "category": "=form.category",
+                "date": "=form.date",
+                "merchant": "=form.merchant",
+                "receipt": "=form.receipt",
+                "note": "=form.note",
+                "employee": "=user.id",
+                "status": "submitted"
+              }
+            },
+            { "close": true },
+            { "toast": { "t": "newExpense.sent", "amount": "=money(result.amount)" }, "tone": "success" }
+          ]
+        }
+      }
+    ]
+  }
+}

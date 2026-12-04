@@ -1,0 +1,151 @@
+{
+  "ato": "2026-12",
+  "title": { "t": "mine.title" },
+  "state": { "q": "", "status": null },
+  "data": {
+    "list": {
+      "from": "expenses",
+      "where": { "employee": "=user.id", "status": "=state.status" },
+      "search": "=state.q",
+      "order": "date",
+      "desc": true,
+      "limit": 500
+    },
+    "all": { "from": "expenses", "where": { "employee": "=user.id" }, "order": "date", "desc": true, "limit": 500 },
+    "policy": { "from": "policy", "limit": 50 }
+  },
+  "root": {
+    "type": "Page",
+    "title": { "t": "mine.title" },
+    "subtitle": "=sum(filter(data.all, it.status == 'submitted' || it.status == 'approved'), 'amount') > 0 ? t('mine.toReceive', { amount: money(sum(filter(data.all, it.status == 'submitted' || it.status == 'approved'), 'amount')) }) : t('mine.subtitle')",
+    "actions": [
+      {
+        "type": "Button",
+        "label": { "t": "expense.new" },
+        "icon": "plus",
+        "variant": "primary",
+        "on": { "press": { "open": "new-expense" } }
+      }
+    ],
+    "children": [
+      {
+        "type": "Stats",
+        "visible": "=count(data.all) > 0",
+        "items": [
+          {
+            "label": { "t": "stats.spentMonth" },
+            "value": "=money(sum(filter(data.all, startsWith(it.date, slice(today(), 0, 7)) && it.status != 'rejected'), 'amount'))",
+            "note": {
+              "t": "stats.expenses",
+              "count": "=count(data.all, startsWith(it.date, slice(today(), 0, 7)) && it.status != 'rejected')"
+            }
+          },
+          {
+            "label": { "t": "stats.waiting" },
+            "value": "=money(sum(filter(data.all, it.status == 'submitted'), 'amount'))",
+            "note": { "t": "stats.expenses", "count": "=count(data.all, it.status == 'submitted')" }
+          },
+          {
+            "label": { "t": "stats.toPay" },
+            "value": "=money(sum(filter(data.all, it.status == 'approved'), 'amount'))",
+            "note": { "t": "stats.expenses", "count": "=count(data.all, it.status == 'approved')" }
+          },
+          {
+            "label": { "t": "stats.paidMonth" },
+            "value": "=money(sum(filter(data.all, it.status == 'paid' && startsWith(it.paidOn ?? '', slice(today(), 0, 7))), 'amount'))",
+            "note": {
+              "t": "stats.expenses",
+              "count": "=count(data.all, it.status == 'paid' && startsWith(it.paidOn ?? '', slice(today(), 0, 7)))"
+            },
+            "tone": "=count(data.all, it.status == 'paid' && startsWith(it.paidOn ?? '', slice(today(), 0, 7))) > 0 ? 'success' : 'neutral'"
+          }
+        ]
+      },
+      {
+        "type": "Notice",
+        "visible": "=count(data.all, it.status == 'rejected' && daysBetween(it.decidedOn ?? it.updatedAt, today()) <= 30) > 0",
+        "tone": "warning",
+        "title": {
+          "t": "mine.rejectedTitle",
+          "count": "=count(data.all, it.status == 'rejected' && daysBetween(it.decidedOn ?? it.updatedAt, today()) <= 30)"
+        },
+        "text": { "t": "mine.rejectedText" }
+      },
+      {
+        "type": "Section",
+        "visible": "=count(data.all) > 0",
+        "title": { "t": "mine.list" },
+        "children": [
+          {
+            "type": "Stack",
+            "direction": "horizontal",
+            "gap": "small",
+            "align": "center",
+            "wrap": true,
+            "children": [
+              { "type": "SearchField", "bind": "q", "placeholder": { "t": "mine.search" } },
+              { "type": "Segmented", "bind": "status", "field": "expenses.status", "all": { "t": "common.all" } }
+            ]
+          },
+          {
+            "type": "Table",
+            "items": "=data.list",
+            "table": "expenses",
+            "columns": [
+              { "field": "description" },
+              { "field": "category" },
+              { "field": "date" },
+              { "field": "status" },
+              { "field": "amount", "align": "end" }
+            ],
+            "on": { "press": { "open": "expense", "params": { "id": "=item.id" } } },
+            "empty": {
+              "type": "Empty",
+              "icon": "search",
+              "title": { "t": "mine.noMatch" },
+              "text": "=state.q ? t('mine.noMatchSearch', { q: state.q }) : t('mine.noMatchStatus', { status: lower(label('expenses', 'status', state.status)) })"
+            }
+          },
+          {
+            "type": "Text",
+            "visible": "=count(data.list) >= 500",
+            "style": "caption",
+            "value": { "t": "common.capped", "shown": "=count(data.list)" }
+          }
+        ]
+      },
+      {
+        "type": "Empty",
+        "visible": "=count(data.all) == 0",
+        "icon": "wallet",
+        "title": { "t": "mine.empty" },
+        "text": { "t": "mine.emptyText" },
+        "action": {
+          "type": "Button",
+          "label": { "t": "expense.new" },
+          "icon": "plus",
+          "variant": "primary",
+          "on": { "press": { "open": "new-expense" } }
+        }
+      },
+      {
+        "type": "Stack",
+        "direction": "horizontal",
+        "gap": "small",
+        "align": "center",
+        "justify": "between",
+        "wrap": true,
+        "children": [
+          { "type": "Text", "style": "caption", "value": { "t": "mine.policyHint" } },
+          {
+            "type": "Button",
+            "label": { "t": "mine.openPolicy" },
+            "icon": "file",
+            "variant": "ghost",
+            "on": { "press": { "open": "policy" } }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "ato": "2026-12",
+  "presentation": "dialog",
+  "params": ["article"],
+  "data": {
+    "mine": { "from": "feedback", "where": { "article": "=params.article", "person": "=user.id" }, "limit": 1 },
+    "article": { "from": "articles", "id": "=params.article" }
+  },
+  "title": { "t": "feedback.noteTitle" },
+  "root": {
+    "type": "Page",
+    "title": { "t": "feedback.noteTitle" },
+    "children": [
+      {
+        "type": "Text",
+        "style": "muted",
+        "value": { "t": "feedback.noteIntro", "owner": "=data.article.owner ?? t('feedback.theOwner')" }
+      },
+      {
+        "type": "Form",
+        "visible": "=first(data.mine)",
+        "table": "feedback",
+        "record": "=first(data.mine)",
+        "fields": [{ "field": "comment", "placeholder": { "t": "feedback.notePlaceholder" } }],
+        "submit": { "t": "feedback.send" },
+        "on": {
+          "submit": [
+            { "data.update": "feedback", "id": "=first(data.mine).id", "values": { "comment": "=form.comment" } },
+            { "close": true },
+            { "toast": { "t": "feedback.noteThanks" }, "tone": "success" }
+          ]
+        }
+      }
+    ]
+  }
+}

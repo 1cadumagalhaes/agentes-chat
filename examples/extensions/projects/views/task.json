@@ -1,0 +1,299 @@
+{
+  "ato": "2026-12",
+  "presentation": "sheet",
+  "params": ["id", "project"],
+  "state": { "editing": false },
+  "data": {
+    "task": { "from": "tasks", "id": "=params.id" },
+    "project": { "from": "projects", "id": "=params.project" },
+    "updates": { "from": "updates", "where": { "task": "=params.id" }, "order": "createdAt", "limit": 200 }
+  },
+  "title": "=data.task.title",
+  "root": {
+    "type": "Page",
+    "title": "=data.task.title ?? ''",
+    "subtitle": "=data.project.name ?? ''",
+    "actions": [
+      {
+        "type": "Button",
+        "label": { "t": "task.start" },
+        "icon": "play",
+        "variant": "primary",
+        "visible": "=data.task && data.task.status == 'todo' && !state.editing",
+        "on": {
+          "press": [
+            {
+              "data.update": "tasks",
+              "id": "=params.id",
+              "values": {
+                "status": "doing",
+                "assignee": "=data.task.assignee || data.task.agent ? data.task.assignee : user.id"
+              }
+            },
+            { "toast": { "t": "task.started" } }
+          ]
+        }
+      },
+      {
+        "type": "Button",
+        "label": { "t": "task.sendReview" },
+        "icon": "send",
+        "variant": "primary",
+        "visible": "=data.task && data.task.status == 'doing' && !state.editing",
+        "on": {
+          "press": [
+            { "data.update": "tasks", "id": "=params.id", "values": { "status": "review" } },
+            { "toast": { "t": "task.inReview" } }
+          ]
+        }
+      },
+      {
+        "type": "Button",
+        "label": { "t": "task.markDone" },
+        "icon": "check",
+        "variant": "primary",
+        "visible": "=data.task && data.task.status == 'review' && !state.editing",
+        "on": {
+          "press": [
+            { "data.update": "tasks", "id": "=params.id", "values": { "status": "done", "doneOn": "=today()" } },
+            { "toast": { "t": "task.doneToast", "title": "=result.title" }, "tone": "success" }
+          ]
+        }
+      },
+      {
+        "type": "Menu",
+        "icon": "more",
+        "label": { "t": "common.more" },
+        "visible": "=data.task && !state.editing",
+        "items": [
+          { "label": { "t": "common.edit" }, "icon": "edit", "on": { "press": { "set": { "editing": true } } } },
+          {
+            "label": { "t": "task.assignMe" },
+            "icon": "person",
+            "visible": "=data.task.assignee != user.id",
+            "on": {
+              "press": [
+                { "data.update": "tasks", "id": "=params.id", "values": { "assignee": "=user.id" } },
+                { "toast": { "t": "task.assignedToYou" } }
+              ]
+            }
+          },
+          {
+            "label": { "t": "task.handToAgent" },
+            "icon": "sparkle",
+            "visible": "=data.task.status != 'done'",
+            "on": { "press": { "open": "assign", "params": { "id": "=params.id", "project": "=params.project" } } }
+          },
+          {
+            "label": { "t": "task.askAgent", "name": "=person(data.task.agent)" },
+            "icon": "message",
+            "visible": "=data.task.agent",
+            "on": {
+              "press": {
+                "ask": { "t": "task.askAgentText", "title": "=data.task.title", "project": "=data.project.name" },
+                "agent": "=data.task.agent"
+              }
+            }
+          },
+          {
+            "label": { "t": "task.reopen" },
+            "icon": "refresh",
+            "visible": "=data.task.status == 'done'",
+            "on": {
+              "press": { "data.update": "tasks", "id": "=params.id", "values": { "status": "todo", "doneOn": null } }
+            }
+          },
+          {
+            "label": { "t": "task.copy" },
+            "icon": "copy",
+            "on": {
+              "press": {
+                "copy": {
+                  "t": "task.copyText",
+                  "title": "=data.task.title",
+                  "project": "=data.project.name",
+                  "status": "=label('tasks', 'status', data.task.status)"
+                }
+              }
+            }
+          },
+          {
+            "label": { "t": "task.archive" },
+            "icon": "archive",
+            "visible": "=!data.task.archived",
+            "on": {
+              "press": [
+                {
+                  "data.update": "tasks",
+                  "id": "=params.id",
+                  "values": { "archived": true },
+                  "confirm": { "t": "task.archiveConfirm", "title": "=data.task.title" },
+                  "confirmText": { "t": "task.archiveConfirmText" },
+                  "confirmLabel": { "t": "task.archive" },
+                  "confirmTone": "neutral"
+                },
+                { "close": true },
+                { "toast": { "t": "task.archived" }, "tone": "neutral" }
+              ]
+            }
+          },
+          {
+            "label": { "t": "task.restore" },
+            "icon": "refresh",
+            "visible": "=data.task.archived",
+            "on": {
+              "press": [
+                { "data.update": "tasks", "id": "=params.id", "values": { "archived": false } },
+                { "toast": { "t": "task.restored" } }
+              ]
+            }
+          },
+          {
+            "label": { "t": "common.delete" },
+            "icon": "trash",
+            "tone": "danger",
+            "on": {
+              "press": [
+                {
+                  "data.delete": "tasks",
+                  "id": "=params.id",
+                  "confirm": { "t": "task.deleteConfirm", "title": "=data.task.title" },
+                  "confirmText": { "t": "task.deleteConfirmText" },
+                  "confirmLabel": { "t": "common.delete" }
+                },
+                { "close": true },
+                { "toast": { "t": "task.deleted" } }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "children": [
+      { "type": "Empty", "visible": "=!data.task", "icon": "check", "title": { "t": "task.gone" } },
+      {
+        "type": "Notice",
+        "visible": "=data.task.archived",
+        "tone": "neutral",
+        "title": { "t": "task.archivedTitle" },
+        "text": { "t": "task.archivedText" }
+      },
+      {
+        "type": "Stack",
+        "visible": "=data.task && !state.editing",
+        "direction": "horizontal",
+        "gap": "large",
+        "align": "center",
+        "wrap": true,
+        "children": [
+          { "type": "Status", "field": "tasks.status", "value": "=data.task.status" },
+          { "type": "Field", "record": "=data.task", "table": "tasks", "field": "priority" },
+          {
+            "type": "Person",
+            "visible": "=data.task.assignee",
+            "id": "=data.task.assignee",
+            "caption": { "t": "tasks.assignee" }
+          },
+          {
+            "type": "Person",
+            "visible": "=data.task.agent",
+            "id": "=data.task.agent",
+            "kind": "agent",
+            "caption": { "t": "task.agentOnIt" }
+          }
+        ]
+      },
+      {
+        "type": "Notice",
+        "visible": "=data.task.agent && data.task.status != 'done' && !state.editing",
+        "tone": "info",
+        "text": { "t": "task.agentNotice", "name": "=person(data.task.agent)" }
+      },
+      {
+        "type": "Text",
+        "visible": "=data.task.description && !state.editing",
+        "value": "=data.task.description"
+      },
+      {
+        "type": "Detail",
+        "visible": "=data.task && !state.editing",
+        "record": "=data.task",
+        "table": "tasks",
+        "fields": ["due", "estimate", "doneOn", "createdAt", "updatedAt"]
+      },
+      {
+        "type": "Form",
+        "visible": "=data.task && state.editing",
+        "table": "tasks",
+        "record": "=data.task",
+        "fields": [
+          "title",
+          { "field": "description", "placeholder": { "t": "task.descriptionHint" } },
+          "status",
+          "priority",
+          "assignee",
+          "agent",
+          "due",
+          "estimate"
+        ],
+        "submit": { "t": "common.save" },
+        "on": {
+          "submit": [
+            { "data.update": "tasks", "id": "=params.id", "values": "=form" },
+            { "set": { "editing": false } },
+            { "toast": { "t": "common.saved" }, "tone": "success" }
+          ]
+        }
+      },
+      {
+        "type": "Stack",
+        "visible": "=state.editing",
+        "direction": "horizontal",
+        "justify": "end",
+        "children": [
+          {
+            "type": "Button",
+            "label": { "t": "common.cancel" },
+            "variant": "ghost",
+            "on": { "press": { "set": { "editing": false } } }
+          }
+        ]
+      },
+      { "type": "Divider", "visible": "=data.task && !state.editing" },
+      {
+        "type": "Section",
+        "visible": "=data.task && !state.editing",
+        "title": { "t": "task.updates" },
+        "children": [
+          {
+            "type": "Thread",
+            "items": "=data.updates",
+            "text": "=item.body",
+            "author": "=item.createdBy",
+            "authorKind": "=startsWith(item.createdBy, 'agent:') ? 'agent' : 'person'",
+            "tag": "=item.kind != 'update' ? label('updates', 'kind', item.kind) : ''",
+            "time": "=item.createdAt",
+            "mine": "=item.createdBy == 'user:' + user.id",
+            "empty": {
+              "type": "Empty",
+              "icon": "message",
+              "title": { "t": "task.noUpdates" },
+              "text": { "t": "task.noUpdatesText" }
+            }
+          },
+          {
+            "type": "Composer",
+            "placeholder": { "t": "task.updatePlaceholder" },
+            "submit": { "t": "updates.post" },
+            "on": {
+              "submit": {
+                "data.insert": "updates",
+                "values": { "project": "=params.project", "task": "=params.id", "body": "=value", "kind": "update" }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "ato": "2026-12",
+  "title": { "t": "reports.title" },
+  "state": { "period": "month", "category": null },
+  "data": {
+    "period": {
+      "from": "expenses",
+      "where": {
+        "category": "=state.category",
+        "date": {
+          "gte": "=state.period == 'year' ? slice(today(), 0, 4) + '-01-01' : (state.period == 'last' ? slice(addDays(slice(today(), 0, 8) + '01', -1), 0, 8) + '01' : slice(today(), 0, 8) + '01')",
+          "lt": "=state.period == 'last' ? slice(today(), 0, 8) + '01' : null"
+        }
+      },
+      "order": "amount",
+      "desc": true,
+      "limit": 500
+    },
+    "half": {
+      "from": "expenses",
+      "where": {
+        "category": "=state.category",
+        "date": { "gte": "=slice(addDays(slice(today(), 0, 8) + '15', -150), 0, 8) + '01'" }
+      },
+      "limit": 500
+    },
+    "all": { "from": "expenses", "count": true }
+  },
+  "root": {
+    "type": "Page",
+    "title": { "t": "reports.title" },
+    "subtitle": "=t('reports.subtitle.' + state.period)",
+    "children": [
+      {
+        "type": "Stack",
+        "visible": "=data.all > 0",
+        "direction": "horizontal",
+        "gap": "small",
+        "align": "center",
+        "wrap": true,
+        "children": [
+          {
+            "type": "Segmented",
+            "bind": "period",
+            "options": [
+              { "value": "month", "label": { "t": "reports.period.month" } },
+              { "value": "last", "label": { "t": "reports.period.last" } },
+              { "value": "year", "label": { "t": "reports.period.year" } }
+            ]
+          },
+          {
+            "type": "Select",
+            "bind": "category",
+            "field": "expenses.category",
+            "all": { "t": "reports.allCategories" },
+            "placeholder": { "t": "expenses.category" }
+          }
+        ]
+      },
+      {
+        "type": "Stats",
+        "visible": "=data.all > 0",
+        "items": [
+          {
+            "label": { "t": "stats.spent" },
+            "value": "=money(sum(filter(data.period, it.status != 'rejected'), 'amount'))",
+            "note": { "t": "stats.expenses", "count": "=count(data.period, it.status != 'rejected')" }
+          },
+          {
+            "label": { "t": "stats.waiting" },
+            "value": "=money(sum(filter(data.period, it.status == 'submitted'), 'amount'))",
+            "note": { "t": "stats.expenses", "count": "=count(data.period, it.status == 'submitted')" }
+          },
+          {
+            "label": { "t": "stats.toPay" },
+            "value": "=money(sum(filter(data.period, it.status == 'approved'), 'amount'))",
+            "note": { "t": "stats.expenses", "count": "=count(data.period, it.status == 'approved')" }
+          },
+          {
+            "label": { "t": "stats.paid" },
+            "value": "=money(sum(filter(data.period, it.status == 'paid'), 'amount'))",
+            "note": { "t": "stats.expenses", "count": "=count(data.period, it.status == 'paid')" },
+            "tone": "=count(data.period, it.status == 'paid') > 0 ? 'success' : 'neutral'"
+          }
+        ]
+      },
+      {
+        "type": "Columns",
+        "visible": "=data.all > 0",
+        "children": [
+          {
+            "type": "Chart",
+            "kind": "share",
+            "title": { "t": "reports.byCategory" },
+            "format": "money",
+            "items": "=sort(group(filter(data.period, it.status != 'rejected'), 'category', 'amount'), it.value, 'desc')",
+            "label": "=label('expenses', 'category', item.key)",
+            "value": "=item.value"
+          },
+          {
+            "type": "Chart",
+            "kind": "rank",
+            "title": { "t": "reports.byPerson" },
+            "format": "money",
+            "items": "=slice(sort(group(filter(data.period, it.status != 'rejected'), 'employee', 'amount'), it.value, 'desc'), 0, 8)",
+            "label": "=person(item.key)",
+            "value": "=round(item.value)"
+          }
+        ]
+      },
+      {
+        "type": "Chart",
+        "kind": "bars",
+        "title": { "t": "reports.byMonth" },
+        "format": "money",
+        "items": "=map([5, 4, 3, 2, 1, 0], slice(addDays(slice(today(), 0, 8) + '15', -30 * it), 0, 7))",
+        "label": "=t('month.' + slice(item, 5, 7))",
+        "value": "=sum(filter(data.half, slice(it.date, 0, 7) == item && it.status != 'rejected'), 'amount')",
+        "note": "=state.category ? label('expenses', 'category', state.category) : ''",
+        "visible": "=data.all > 0"
+      },
+      {
+        "type": "Section",
+        "visible": "=data.all > 0",
+        "title": { "t": "reports.largest" },
+        "description": { "t": "reports.largestHint" },
+        "children": [
+          {
+            "type": "Table",
+            "table": "expenses",
+            "items": "=slice(sort(filter(data.period, it.status != 'rejected'), 'amount', 'desc'), 0, 8)",
+            "columns": [
+              { "field": "description" },
+              { "field": "employee" },
+              { "field": "category" },
+              { "field": "date" },
+              { "field": "status" },
+              { "field": "amount", "align": "end" }
+            ],
+            "on": { "press": { "open": "expense", "params": { "id": "=item.id" } } },
+            "empty": { "type": "Empty", "icon": "wallet", "title": { "t": "reports.nothing" } }
+          }
+        ]
+      },
+      {
+        "type": "Empty",
+        "visible": "=!data.all",
+        "icon": "chart",
+        "title": { "t": "reports.empty" },
+        "text": { "t": "reports.emptyText" },
+        "action": {
+          "type": "Button",
+          "label": { "t": "expense.new" },
+          "icon": "plus",
+          "variant": "primary",
+          "on": { "press": { "open": "new-expense" } }
+        }
+      }
+    ]
+  }
+}

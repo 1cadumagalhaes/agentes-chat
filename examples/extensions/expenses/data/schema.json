@@ -1,0 +1,134 @@
+{
+  "ato": "2026-12",
+  "tables": {
+    "expenses": {
+      "label": { "t": "expenses.label" },
+      "item": { "t": "expenses.item" },
+      "description": { "t": "expenses.about" },
+      "title": "description",
+      "fields": {
+        "description": { "type": "text", "label": { "t": "expenses.description" }, "required": true, "max": 120 },
+        "amount": {
+          "type": "money",
+          "label": { "t": "expenses.amount" },
+          "description": { "t": "expenses.amountHint" },
+          "required": true,
+          "min": 0.01,
+          "max": 100000
+        },
+        "category": {
+          "type": "choice",
+          "label": { "t": "expenses.category" },
+          "required": true,
+          "options": [
+            { "id": "travel", "label": { "t": "category.travel" } },
+            { "id": "lodging", "label": { "t": "category.lodging" } },
+            { "id": "meals", "label": { "t": "category.meals" } },
+            { "id": "transport", "label": { "t": "category.transport" } },
+            { "id": "software", "label": { "t": "category.software" } },
+            { "id": "equipment", "label": { "t": "category.equipment" } },
+            { "id": "training", "label": { "t": "category.training" } },
+            { "id": "other", "label": { "t": "category.other" } }
+          ]
+        },
+        "date": {
+          "type": "date",
+          "label": { "t": "expenses.date" },
+          "description": { "t": "expenses.dateHint" },
+          "required": true
+        },
+        "merchant": { "type": "text", "label": { "t": "expenses.merchant" }, "max": 80 },
+        "employee": {
+          "type": "person",
+          "label": { "t": "expenses.employee" },
+          "description": { "t": "expenses.employeeHint" },
+          "required": true
+        },
+        "receipt": {
+          "type": "url",
+          "label": { "t": "expenses.receipt" },
+          "description": { "t": "expenses.receiptHint" }
+        },
+        "note": { "type": "text", "label": { "t": "expenses.note" }, "multiline": true, "max": 1000 },
+        "status": {
+          "type": "choice",
+          "label": { "t": "expenses.status" },
+          "description": { "t": "expenses.statusHint" },
+          "required": true,
+          "default": "submitted",
+          "options": [
+            { "id": "submitted", "label": { "t": "status.submitted" }, "tone": "neutral" },
+            { "id": "approved", "label": { "t": "status.approved" }, "tone": "info" },
+            { "id": "paid", "label": { "t": "status.paid" }, "tone": "success" },
+            { "id": "rejected", "label": { "t": "status.rejected" }, "tone": "danger" }
+          ]
+        },
+        "approver": {
+          "type": "person",
+          "label": { "t": "expenses.approver" },
+          "description": { "t": "expenses.approverHint" }
+        },
+        "decidedOn": { "type": "date", "label": { "t": "expenses.decidedOn" } },
+        "paidOn": { "type": "date", "label": { "t": "expenses.paidOn" } },
+        "rejectReason": { "type": "text", "label": { "t": "expenses.rejectReason" }, "multiline": true, "max": 500 }
+      }
+    },
+    "comments": {
+      "label": { "t": "comments.label" },
+      "item": { "t": "comments.item" },
+      "description": { "t": "comments.about" },
+      "title": "body",
+      "fields": {
+        "expense": {
+          "type": "text",
+          "label": { "t": "comments.expense" },
+          "description": { "t": "comments.expenseHint" },
+          "required": true,
+          "max": 64
+        },
+        "body": { "type": "text", "label": { "t": "comments.body" }, "required": true, "multiline": true, "max": 2000 }
+      }
+    },
+    "policy": {
+      "label": { "t": "policy.label" },
+      "item": { "t": "policy.item" },
+      "description": { "t": "policy.about" },
+      "title": "name",
+      "content": true,
+      "fields": {
+        "name": { "type": "text", "label": { "t": "policy.name" }, "required": true, "max": 60 },
+        "category": {
+          "type": "choice",
+          "label": { "t": "expenses.category" },
+          "required": true,
+          "options": [
+            { "id": "travel", "label": { "t": "category.travel" } },
+            { "id": "lodging", "label": { "t": "category.lodging" } },
+            { "id": "meals", "label": { "t": "category.meals" } },
+            { "id": "transport", "label": { "t": "category.transport" } },
+            { "id": "software", "label": { "t": "category.software" } },
+            { "id": "equipment", "label": { "t": "category.equipment" } },
+            { "id": "training", "label": { "t": "category.training" } },
+            { "id": "other", "label": { "t": "category.other" } }
+          ]
+        },
+        "limit": {
+          "type": "money",
+          "label": { "t": "policy.limit" },
+          "description": { "t": "policy.limitHint" },
+          "required": true,
+          "min": 0
+        },
+        "receiptOver": {
+          "type": "money",
+          "label": { "t": "policy.receiptOver" },
+          "description": { "t": "policy.receiptOverHint" },
+          "required": true,
+          "min": 0
+        },
+        "covers": { "type": "text", "label": { "t": "policy.covers" }, "max": 200 },
+        "rule": { "type": "text", "label": { "t": "policy.rule" }, "multiline": true, "max": 800 }
+      }
+    }
+  }
+}

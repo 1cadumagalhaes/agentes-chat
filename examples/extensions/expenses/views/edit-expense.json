@@ -1,0 +1,73 @@
+{
+  "ato": "2026-12",
+  "presentation": "dialog",
+  "params": ["id"],
+  "data": { "expense": { "from": "expenses", "id": "=params.id" } },
+  "title": { "t": "edit.title" },
+  "root": {
+    "type": "Page",
+    "title": "=data.expense.status == 'rejected' ? t('edit.resendTitle') : t('edit.title')",
+    "subtitle": "=data.expense.description",
+    "children": [
+      { "type": "Empty", "visible": "=!data.expense", "icon": "wallet", "title": { "t": "expense.gone" } },
+      {
+        "type": "Notice",
+        "visible": "=data.expense.status == 'rejected'",
+        "tone": "neutral",
+        "title": { "t": "edit.whyTitle" },
+        "text": "=data.expense.rejectReason ?? t('expense.noReason')"
+      },
+      {
+        "type": "Form",
+        "visible": "=data.expense",
+        "table": "expenses",
+        "record": "=data.expense",
+        "fields": ["description", "amount", "category", "date", "merchant", "receipt", "note"],
+        "submit": "=data.expense.status == 'rejected' ? t('edit.resend') : t('common.save')",
+        "on": {
+          "submit": {
+            "if": "=data.expense.status == 'rejected'",
+            "then": [
+              {
+                "data.update": "expenses",
+                "id": "=params.id",
+                "values": {
+                  "description": "=form.description",
+                  "amount": "=form.amount",
+                  "category": "=form.category",
+                  "date": "=form.date",
+                  "merchant": "=form.merchant",
+                  "receipt": "=form.receipt",
+                  "note": "=form.note",
+                  "status": "submitted",
+                  "approver": null,
+                  "decidedOn": null,
+                  "rejectReason": null
+                },
+                "confirm": { "t": "edit.resendConfirm" },
+                "confirmText": { "t": "edit.resendConfirmText" },
+                "confirmLabel": { "t": "edit.resend" },
+                "confirmTone": "neutral"
+              },
+              { "close": true },
+              { "toast": { "t": "edit.resent" }, "tone": "success" }
+            ],
+            "else": [
+              {
+                "data.update": "expenses",
+                "id": "=params.id",
+                "values": "=form",
+                "confirm": { "t": "edit.saveConfirm" },
+                "confirmText": { "t": "edit.saveConfirmText" },
+                "confirmLabel": { "t": "common.save" },
+                "confirmTone": "neutral"
+              },
+              { "close": true },
+              { "toast": { "t": "common.saved" }, "tone": "success" }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

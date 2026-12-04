@@ -1,0 +1,460 @@
+{
+  "ato": "2026-12",
+  "presentation": "page",
+  "params": ["id"],
+  "state": {
+    "tab": "board",
+    "q": "",
+    "who": null,
+    "priority": null,
+    "mine": false,
+    "archived": false,
+    "kind": "update"
+  },
+  "data": {
+    "project": { "from": "projects", "id": "=params.id" },
+    "tasks": { "from": "tasks", "where": { "project": "=params.id" }, "order": "due", "limit": 500 },
+    "found": {
+      "from": "tasks",
+      "where": {
+        "project": "=params.id",
+        "priority": "=state.priority",
+        "assignee": {
+          "eq": "=state.mine ? user.id : null",
+          "empty": "=state.who == 'nobody' ? true : (state.who == 'people' ? false : null)"
+        },
+        "agent": {
+          "empty": "=state.who == 'agents' ? false : (state.who == 'people' || state.who == 'nobody' ? true : null)"
+        },
+        "archived": { "ne": "=state.archived ? null : true" }
+      },
+      "search": "=state.q",
+      "order": "due",
+      "limit": 500
+    },
+    "updates": { "from": "updates", "where": { "project": "=params.id" }, "order": "createdAt", "limit": 500 },
+    "soon": {
+      "from": "tasks",
+      "where": {
+        "project": "=params.id",
+        "status": { "ne": "done" },
+        "archived": { "ne": true },
+        "due": { "lte": "=addDays(today(), 14)" }
+      },
+      "order": "due",
+      "limit": 6
+    }
+  },
+  "title": "=data.project.name",
+  "root": {
+    "type": "Page",
+    "title": "=data.project.name ?? ''",
+    "subtitle": "=data.project ? join(filter([label('projects', 'status', data.project.status), data.project.lead ? t('project.ledBy', { name: person(data.project.lead) }) : null, data.project.due ? t('projectsPage.due', { date: date(data.project.due) }) : null], it), ' · ') : ''",
+    "actions": [
+      {
+        "type": "Button",
+        "label": { "t": "task.new" },
+        "icon": "plus",
+        "variant": "primary",
+        "visible": "=data.project",
+        "on": { "press": { "open": "new-task", "params": { "project": "=params.id", "status": "todo" } } }
+      },
+      {
+        "type": "Menu",
+        "icon": "more",
+        "label": { "t": "common.more" },
+        "visible": "=data.project",
+        "items": [
+          {
+            "label": { "t": "project.edit" },
+            "icon": "edit",
+            "on": { "press": { "open": "edit-project", "params": { "id": "=params.id" } } }
+          },
+          {
+            "label": { "t": "project.markDone" },
+            "icon": "check",
+            "visible": "=data.project.status != 'done'",
+            "on": {
+              "press": [
+                {
+                  "data.update": "projects",
+                  "id": "=params.id",
+                  "values": { "status": "done" },
+                  "confirm": { "t": "project.markDoneConfirm", "name": "=data.project.name" },
+                  "confirmText": "=count(data.tasks, it.status != 'done' && !it.archived) ? t('project.markDoneOpen', { count: count(data.tasks, it.status != 'done' && !it.archived) }) : t('project.markDoneText')",
+                  "confirmLabel": { "t": "project.markDone" },
+                  "confirmTone": "neutral"
+                },
+                { "toast": { "t": "project.doneToast", "name": "=result.name" }, "tone": "success" }
+              ]
+            }
+          },
+          {
+            "label": { "t": "project.copy" },
+            "icon": "copy",
+            "on": {
+              "press": {
+                "copy": {
+                  "t": "project.copyText",
+                  "name": "=data.project.name",
+                  "status": "=label('projects', 'status', data.project.status)",
+                  "done": "=count(data.tasks, it.status == 'done' && !it.archived)",
+                  "count": "=count(data.tasks, !it.archived)"
+                }
+              }
+            }
+          },
+          {
+            "label": { "t": "project.delete" },
+            "icon": "trash",
+            "tone": "danger",
+            "visible": "=count(data.tasks) == 0",
+            "on": {
+              "press": [
+                {
+                  "data.delete": "projects",
+                  "id": "=params.id",
+                  "confirm": { "t": "project.deleteConfirm", "name": "=data.project.name" },
+                  "confirmText": { "t": "project.deleteConfirmText" },
+                  "confirmLabel": { "t": "project.delete" }
+                },
+                { "close": true }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "children": [
+      { "type": "Empty", "visible": "=!data.project", "icon": "board", "title": { "t": "project.gone" } },
+      {
+        "type": "Text",
+        "visible": "=data.project.summary",
+        "style": "muted",
+        "lines": 3,
+        "value": "=data.project.summary"
+      },
+      {
+        "type": "Notice",
+        "visible": "=data.project.status == 'paused'",
+        "tone": "warning",
+        "title": { "t": "project.pausedTitle" },
+        "text": { "t": "project.pausedText" }
+      },
+      {
+        "type": "Tabs",
+        "visible": "=data.project",
+        "bind": "tab",
+        "tabs": [
+          {
+            "id": "board",
+            "label": { "t": "project.tabBoard" },
+            "children": [
+              {
+                "type": "Stack",
+                "direction": "horizontal",
+                "gap": "medium",
+                "align": "center",
+                "justify": "between",
+                "wrap": true,
+                "children": [
+                  { "type": "Text", "style": "caption", "value": "=t('project.boardHint')" },
+                  { "type": "Toggle", "bind": "mine", "label": { "t": "project.onlyMine" } }
+                ]
+              },
+              {
+                "type": "Kanban",
+                "items": "=filter(data.tasks, !it.archived && (!state.mine || it.assignee == user.id))",
+                "table": "tasks",
+                "group": "status",
+                "columns": ["todo", "doing", "review", "done"],
+                "card": {
+                  "title": "=item.title",
+                  "subtitle": "=join(filter([includes(['high', 'urgent'], item.priority) ? label('tasks', 'priority', item.priority) : null, item.estimate ? t('card.hours', { count: item.estimate }) : null], it), ' · ')",
+                  "meta": "=item.status == 'done' ? (item.doneOn ? t('card.doneOn', { date: date(item.doneOn) }) : '') : (item.due ? t('card.due', { date: date(item.due) }) : '')",
+                  "person": "=item.agent ? 'agent:' + item.agent : item.assignee"
+                },
+                "total": "=sum(column.items, 'estimate') ? t('card.hours', { count: sum(column.items, 'estimate') }) : ''",
+                "on": {
+                  "press": { "open": "task", "params": { "id": "=item.id", "project": "=params.id" } },
+                  "move": [
+                    {
+                      "data.update": "tasks",
+                      "id": "=item.id",
+                      "values": { "status": "=to", "doneOn": "=to == 'done' ? today() : null" }
+                    },
+                    {
+                      "if": "=to == 'done'",
+                      "then": { "toast": { "t": "task.doneToast", "title": "=item.title" }, "tone": "success" }
+                    }
+                  ]
+                },
+                "empty": {
+                  "type": "Empty",
+                  "icon": "board",
+                  "title": "=state.mine ? t('project.noMine') : t('project.noTasks')",
+                  "text": "=state.mine ? t('project.noMineText') : t('project.noTasksText')",
+                  "action": {
+                    "type": "Button",
+                    "label": { "t": "task.new" },
+                    "icon": "plus",
+                    "variant": "primary",
+                    "on": { "press": { "open": "new-task", "params": { "project": "=params.id", "status": "todo" } } }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "list",
+            "label": { "t": "project.tabList" },
+            "children": [
+              {
+                "type": "Stack",
+                "direction": "horizontal",
+                "gap": "small",
+                "align": "center",
+                "wrap": true,
+                "children": [
+                  { "type": "SearchField", "bind": "q", "placeholder": { "t": "project.search" } },
+                  {
+                    "type": "Select",
+                    "bind": "who",
+                    "label": { "t": "project.who" },
+                    "placeholder": { "t": "project.who" },
+                    "all": { "t": "project.whoAll" },
+                    "options": [
+                      { "value": "people", "label": { "t": "project.whoPeople" } },
+                      { "value": "agents", "label": { "t": "project.whoAgents" } },
+                      { "value": "nobody", "label": { "t": "project.whoNobody" } }
+                    ],
+                    "on": { "change": { "if": "=value", "then": { "set": { "mine": false } } } }
+                  },
+                  {
+                    "type": "Select",
+                    "bind": "priority",
+                    "field": "tasks.priority",
+                    "placeholder": { "t": "tasks.priority" },
+                    "all": { "t": "project.anyPriority" }
+                  },
+                  {
+                    "type": "Toggle",
+                    "bind": "mine",
+                    "label": { "t": "project.onlyMine" },
+                    "on": { "change": { "if": "=value", "then": { "set": { "who": null } } } }
+                  },
+                  { "type": "Toggle", "bind": "archived", "label": { "t": "project.showArchived" } }
+                ]
+              },
+              {
+                "type": "Table",
+                "items": "=data.found",
+                "table": "tasks",
+                "columns": [
+                  { "field": "title" },
+                  { "field": "status" },
+                  { "field": "priority" },
+                  { "field": "assignee" },
+                  { "field": "agent" },
+                  { "field": "due" },
+                  {
+                    "label": { "t": "list.estimate" },
+                    "value": "=item.estimate ? t('card.hours', { count: item.estimate }) : ''",
+                    "align": "end"
+                  }
+                ],
+                "on": { "press": { "open": "task", "params": { "id": "=item.id", "project": "=params.id" } } },
+                "empty": {
+                  "type": "Empty",
+                  "icon": "search",
+                  "title": "=count(data.tasks) ? t('project.noMatch') : t('project.noTasks')",
+                  "text": "=count(data.tasks) ? t('project.noMatchText') : t('project.noTasksText')",
+                  "action": {
+                    "type": "Button",
+                    "visible": "=count(data.tasks) == 0",
+                    "label": { "t": "task.new" },
+                    "icon": "plus",
+                    "variant": "primary",
+                    "on": { "press": { "open": "new-task", "params": { "project": "=params.id", "status": "todo" } } }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "updates",
+            "label": { "t": "project.tabUpdates" },
+            "children": [
+              {
+                "type": "Split",
+                "main": {
+                  "type": "Section",
+                  "title": { "t": "updates.all" },
+                  "description": { "t": "updates.allHint" },
+                  "children": [
+                    {
+                      "type": "Thread",
+                      "items": "=data.updates",
+                      "text": "=item.body",
+                      "author": "=item.createdBy",
+                      "authorKind": "=startsWith(item.createdBy, 'agent:') ? 'agent' : 'person'",
+                      "tag": "=join(filter([item.kind != 'update' ? label('updates', 'kind', item.kind) : null, item.task ? first(data.tasks, it.id == item.task).title : null], it), ' · ')",
+                      "time": "=item.createdAt",
+                      "mine": "=item.createdBy == 'user:' + user.id",
+                      "empty": {
+                        "type": "Empty",
+                        "icon": "message",
+                        "title": { "t": "updates.empty" },
+                        "text": { "t": "updates.emptyText" }
+                      }
+                    },
+                    { "type": "Segmented", "bind": "kind", "field": "updates.kind" },
+                    {
+                      "type": "Composer",
+                      "placeholder": "=t('updates.placeholder.' + state.kind)",
+                      "submit": { "t": "updates.post" },
+                      "on": {
+                        "submit": [
+                          {
+                            "data.insert": "updates",
+                            "values": { "project": "=params.id", "body": "=value", "kind": "=state.kind" }
+                          },
+                          { "set": { "kind": "update" } }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "side": {
+                  "type": "Section",
+                  "title": { "t": "updates.recent" },
+                  "children": [
+                    {
+                      "type": "List",
+                      "items": "=slice(sort(filter(data.updates, it.kind != 'update'), 'createdAt', 'desc'), 0, 5)",
+                      "title": "=len(item.body) > 80 ? trim(slice(item.body, 0, 78)) + '…' : item.body",
+                      "subtitle": "=join(filter([person(item.createdBy), ago(item.createdAt)], it), ' · ')",
+                      "leading": { "person": "=item.createdBy" },
+                      "status": { "field": "updates.kind", "value": "=item.kind" },
+                      "empty": { "type": "Empty", "icon": "flag", "title": { "t": "updates.noneMarked" } }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "overview",
+            "label": { "t": "project.tabOverview" },
+            "children": [
+              {
+                "type": "Stats",
+                "items": [
+                  {
+                    "label": { "t": "overview.open" },
+                    "value": "=number(count(data.tasks, it.status != 'done' && !it.archived))",
+                    "note": {
+                      "t": "overview.hoursLeft",
+                      "count": "=sum(filter(data.tasks, it.status != 'done' && !it.archived), 'estimate')"
+                    }
+                  },
+                  {
+                    "label": { "t": "overview.doing" },
+                    "value": "=number(count(data.tasks, (it.status == 'doing' || it.status == 'review') && !it.archived))",
+                    "note": {
+                      "t": "overview.byAgents",
+                      "count": "=count(data.tasks, (it.status == 'doing' || it.status == 'review') && it.agent && !it.archived)"
+                    }
+                  },
+                  {
+                    "label": { "t": "overview.doneWeek" },
+                    "value": "=number(count(data.tasks, it.status == 'done' && it.doneOn && daysBetween(it.doneOn, today()) < 7))",
+                    "note": { "t": "overview.doneTotal", "count": "=count(data.tasks, it.status == 'done')" },
+                    "tone": "=count(data.tasks, it.status == 'done' && it.doneOn && daysBetween(it.doneOn, today()) < 7) ? 'success' : 'neutral'"
+                  },
+                  {
+                    "label": { "t": "overview.pastDue" },
+                    "value": "=number(count(data.tasks, it.status != 'done' && !it.archived && it.due && it.due < today()))",
+                    "note": { "t": "overview.pastDueNote" },
+                    "tone": "=count(data.tasks, it.status != 'done' && !it.archived && it.due && it.due < today()) ? 'warning' : 'neutral'"
+                  }
+                ]
+              },
+              {
+                "type": "Columns",
+                "children": [
+                  {
+                    "type": "Chart",
+                    "kind": "bars",
+                    "title": { "t": "overview.byStatus" },
+                    "items": "=['todo', 'doing', 'review', 'done']",
+                    "label": "=label('tasks', 'status', item)",
+                    "value": "=count(data.tasks, it.status == item && !it.archived)",
+                    "unit": { "t": "unit.tasks" }
+                  },
+                  {
+                    "type": "Chart",
+                    "kind": "rank",
+                    "title": { "t": "overview.closedMost" },
+                    "items": "=slice(sort(group(filter(data.tasks, it.status == 'done'), it.agent ? 'agent:' + it.agent : (it.assignee ?? '')), it.count, 'desc'), 0, 8)",
+                    "label": "=item.key ? person(item.key) : t('overview.nobody')",
+                    "value": "=item.count",
+                    "unit": { "t": "unit.tasks" }
+                  }
+                ]
+              },
+              {
+                "type": "Columns",
+                "children": [
+                  {
+                    "type": "Chart",
+                    "kind": "share",
+                    "title": { "t": "overview.byPriority" },
+                    "items": "=['urgent', 'high', 'medium', 'low']",
+                    "label": "=label('tasks', 'priority', item)",
+                    "value": "=count(data.tasks, it.priority == item && it.status != 'done' && !it.archived)",
+                    "note": { "t": "overview.openOnly" }
+                  },
+                  {
+                    "type": "Chart",
+                    "kind": "line",
+                    "title": { "t": "overview.perWeek" },
+                    "items": "=[5, 4, 3, 2, 1, 0]",
+                    "label": "=item == 0 ? t('overview.thisWeek') : t('overview.weeksAgo', { count: item })",
+                    "value": "=count(data.tasks, it.status == 'done' && it.doneOn && daysBetween(it.doneOn, today()) >= item * 7 && daysBetween(it.doneOn, today()) < item * 7 + 7)",
+                    "unit": { "t": "unit.tasks" },
+                    "note": { "t": "overview.perWeekNote" }
+                  }
+                ]
+              },
+              {
+                "type": "Section",
+                "title": { "t": "overview.next" },
+                "description": { "t": "overview.nextHint" },
+                "children": [
+                  {
+                    "type": "Table",
+                    "table": "tasks",
+                    "items": "=data.soon",
+                    "columns": [
+                      { "field": "title" },
+                      {
+                        "label": { "t": "project.who" },
+                        "value": "=item.agent ? person(item.agent) : (item.assignee ? person(item.assignee) : t('task.nobody'))"
+                      },
+                      { "field": "priority" },
+                      { "field": "status" },
+                      { "field": "due", "align": "end" }
+                    ],
+                    "on": { "press": { "open": "task", "params": { "id": "=item.id", "project": "=params.id" } } },
+                    "empty": { "type": "Empty", "icon": "calendar", "title": { "t": "overview.nothingDue" } }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

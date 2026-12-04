@@ -17,8 +17,9 @@
   client `packages/client/src/extensions/*`; web `components/extensions/*` (videos in `AtoVideo.tsx`),
   `pages/ExtensionPage.tsx`, routes `org.$orgId.extensions.*`, `pages/agent/ExtensionAccess.tsx`; phone videos
   `apps/mobile/src/features/extensions/AtoVideo.tsx`; author tools `scripts/ato.ts` (`bun run ato`); examples
-  `examples/extensions/crm`, `examples/extensions/support`, `examples/extensions/hiring` and
-  `examples/extensions/courses`; the authors' guide `docs/extensions.md`
+  `examples/extensions/crm`, `examples/extensions/support`, `examples/extensions/hiring`,
+  `examples/extensions/courses`, `examples/extensions/expenses`, `examples/extensions/projects` and
+  `examples/extensions/knowledge`; the authors' guide `docs/extensions.md`
 
 ## Context
 

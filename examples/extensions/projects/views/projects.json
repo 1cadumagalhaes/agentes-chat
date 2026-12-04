@@ -1,0 +1,138 @@
+{
+  "ato": "2026-12",
+  "title": { "t": "projectsPage.title" },
+  "state": { "q": "", "status": null },
+  "data": {
+    "projects": {
+      "from": "projects",
+      "where": { "status": "=state.status" },
+      "search": "=state.q",
+      "order": "updatedAt",
+      "desc": true,
+      "limit": 200
+    },
+    "active": { "from": "projects", "where": { "status": "active" }, "count": true },
+    "all": { "from": "projects", "count": true },
+    "tasks": { "from": "tasks", "where": { "archived": { "ne": true } }, "limit": 500 },
+    "mine": {
+      "from": "tasks",
+      "where": { "assignee": "=user.id", "status": { "ne": "done" }, "archived": { "ne": true } },
+      "order": "due",
+      "limit": 8
+    },
+    "names": { "from": "projects", "limit": 200 }
+  },
+  "root": {
+    "type": "Page",
+    "title": { "t": "projectsPage.title" },
+    "subtitle": { "t": "projectsPage.subtitle", "count": "=data.active ?? 0" },
+    "actions": [
+      {
+        "type": "Button",
+        "label": { "t": "project.new" },
+        "icon": "plus",
+        "variant": "primary",
+        "on": { "press": { "open": "new-project" } }
+      }
+    ],
+    "children": [
+      {
+        "type": "Empty",
+        "visible": "=!data.all",
+        "icon": "board",
+        "title": { "t": "projectsPage.empty" },
+        "text": { "t": "projectsPage.emptyText" },
+        "action": {
+          "type": "Button",
+          "label": { "t": "project.new" },
+          "icon": "plus",
+          "variant": "primary",
+          "on": { "press": { "open": "new-project" } }
+        }
+      },
+      {
+        "type": "Stack",
+        "direction": "horizontal",
+        "gap": "small",
+        "align": "center",
+        "wrap": true,
+        "children": [
+          { "type": "SearchField", "bind": "q", "placeholder": { "t": "projectsPage.search" } },
+          { "type": "Segmented", "bind": "status", "field": "projects.status", "all": { "t": "common.all" } }
+        ],
+        "visible": "=data.all > 0"
+      },
+      {
+        "type": "Split",
+        "visible": "=data.all > 0",
+        "main": {
+          "type": "Section",
+          "title": "=state.status ? label('projects', 'status', state.status) : t('projectsPage.allProjects')",
+          "description": { "t": "projectsPage.count", "count": "=count(data.projects)" },
+          "children": [
+            {
+              "type": "List",
+              "items": "=sort(data.projects, order('projects', 'status', it.status))",
+              "title": "=item.name",
+              "subtitle": "=join(filter([count(data.tasks, it.project == item.id) ? t('projectsPage.progress', { done: count(data.tasks, it.project == item.id && it.status == 'done'), count: count(data.tasks, it.project == item.id) }) : t('projectsPage.noTasks'), item.due ? t('projectsPage.due', { date: date(item.due) }) : null], it), ' · ')",
+              "meta": "=person(item.lead)",
+              "leading": { "person": "=item.lead" },
+              "status": { "field": "projects.status", "value": "=item.status" },
+              "on": { "press": { "open": "project", "params": { "id": "=item.id" } } },
+              "empty": {
+                "type": "Empty",
+                "icon": "search",
+                "title": { "t": "projectsPage.noMatch" },
+                "text": { "t": "projectsPage.noMatchText" }
+              }
+            }
+          ]
+        },
+        "side": {
+          "type": "Stack",
+          "gap": "large",
+          "children": [
+            {
+              "type": "Section",
+              "title": { "t": "projectsPage.mine" },
+              "children": [
+                {
+                  "type": "List",
+                  "items": "=data.mine",
+                  "title": "=item.title",
+                  "subtitle": "=first(data.names, it.id == item.project).name ?? ''",
+                  "meta": "=item.due ? date(item.due) : ''",
+                  "status": { "field": "tasks.status", "value": "=item.status" },
+                  "on": { "press": { "open": "task", "params": { "id": "=item.id", "project": "=item.project" } } },
+                  "empty": { "type": "Empty", "icon": "check", "title": { "t": "projectsPage.mineEmpty" } }
+                }
+              ]
+            },
+            {
+              "type": "Section",
+              "title": { "t": "projectsPage.agents" },
+              "description": { "t": "projectsPage.agentsHint" },
+              "children": [
+                {
+                  "type": "List",
+                  "items": "=slice(sort(filter(data.tasks, it.agent && it.status != 'done'), 'updatedAt', 'desc'), 0, 6)",
+                  "title": "=item.title",
+                  "subtitle": "=join(filter([person(item.agent), first(data.names, it.id == item.project).name], it), ' · ')",
+                  "leading": { "agent": "=item.agent" },
+                  "status": { "field": "tasks.status", "value": "=item.status" },
+                  "on": { "press": { "open": "task", "params": { "id": "=item.id", "project": "=item.project" } } },
+                  "empty": {
+                    "type": "Empty",
+                    "icon": "sparkle",
+                    "title": { "t": "projectsPage.agentsEmpty" },
+                    "text": { "t": "projectsPage.agentsEmptyText" }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

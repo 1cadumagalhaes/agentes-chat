@@ -1,0 +1,158 @@
+{
+  "ato": "2026-12",
+  "presentation": "sheet",
+  "params": ["id"],
+  "data": {
+    "question": { "from": "questions", "id": "=params.id" },
+    "answers": { "from": "answers", "where": { "question": "=params.id" }, "order": "createdAt", "limit": 200 },
+    "articles": { "from": "articles", "limit": 200 }
+  },
+  "title": { "t": "questions.item" },
+  "root": {
+    "type": "Page",
+    "title": { "t": "questions.item" },
+    "subtitle": "=data.question ? t('question.askedBy', { name: person(data.question.createdBy), when: ago(data.question.createdAt) }) : ''",
+    "actions": [
+      {
+        "type": "Button",
+        "label": { "t": "question.markAnswered" },
+        "icon": "check",
+        "variant": "secondary",
+        "visible": "=data.question.status == 'open' && count(data.answers) > 0",
+        "on": {
+          "press": [
+            { "data.update": "questions", "id": "=params.id", "values": { "status": "answered" } },
+            { "toast": { "t": "question.markedAnswered" }, "tone": "success" }
+          ]
+        }
+      },
+      {
+        "type": "Menu",
+        "icon": "more",
+        "label": { "t": "common.more" },
+        "visible": "=data.question",
+        "items": [
+          {
+            "label": { "t": "question.openArticle" },
+            "icon": "file",
+            "visible": "=data.question.article",
+            "on": { "press": { "open": "article", "params": { "id": "=data.question.article" }, "as": "page" } }
+          },
+          {
+            "label": { "t": "question.reopen" },
+            "icon": "refresh",
+            "visible": "=data.question.status == 'answered'",
+            "on": { "press": { "data.update": "questions", "id": "=params.id", "values": { "status": "open" } } }
+          },
+          {
+            "label": { "t": "question.copy" },
+            "icon": "copy",
+            "on": { "press": { "copy": "=data.question.question" } }
+          },
+          {
+            "label": { "t": "common.delete" },
+            "icon": "trash",
+            "tone": "danger",
+            "on": {
+              "press": [
+                {
+                  "data.delete": "questions",
+                  "id": "=params.id",
+                  "confirm": { "t": "question.deleteConfirm" },
+                  "confirmText": { "t": "question.deleteConfirmText" },
+                  "confirmLabel": { "t": "common.delete" },
+                  "confirmTone": "danger"
+                },
+                { "close": true },
+                { "toast": { "t": "question.deleted" } }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "children": [
+      { "type": "Empty", "visible": "=!data.question", "icon": "help", "title": { "t": "question.gone" } },
+      { "type": "Text", "visible": "=data.question", "style": "title", "value": "=data.question.question" },
+      {
+        "type": "Stack",
+        "visible": "=data.question",
+        "direction": "horizontal",
+        "gap": "large",
+        "align": "center",
+        "wrap": true,
+        "children": [
+          { "type": "Status", "field": "questions.status", "value": "=data.question.status" },
+          { "type": "Person", "id": "=data.question.createdBy", "caption": { "t": "question.asked" } }
+        ]
+      },
+      {
+        "type": "Stack",
+        "visible": "=data.question.article",
+        "direction": "horizontal",
+        "gap": "small",
+        "align": "center",
+        "justify": "between",
+        "children": [
+          {
+            "type": "Text",
+            "style": "caption",
+            "value": {
+              "t": "question.about",
+              "title": "=first(data.articles, it.id == data.question.article).title ?? ''"
+            }
+          },
+          {
+            "type": "Button",
+            "label": { "t": "question.readArticle" },
+            "icon": "file",
+            "variant": "ghost",
+            "on": { "press": { "open": "article", "params": { "id": "=data.question.article" }, "as": "page" } }
+          }
+        ]
+      },
+      { "type": "Divider", "visible": "=data.question" },
+      {
+        "type": "Section",
+        "visible": "=data.question",
+        "title": { "t": "question.answersTitle" },
+        "description": { "t": "question.answersHint" },
+        "children": [
+          {
+            "type": "Thread",
+            "items": "=data.answers",
+            "text": "=item.body",
+            "author": "=item.createdBy",
+            "authorKind": "=startsWith(item.createdBy, 'agent:') ? 'agent' : 'person'",
+            "tag": "=startsWith(item.createdBy, 'agent:') ? t('question.fromArticles') : ''",
+            "time": "=item.createdAt",
+            "mine": "=item.createdBy == 'user:' + user.id",
+            "empty": {
+              "type": "Empty",
+              "icon": "message",
+              "title": { "t": "question.noAnswers" },
+              "text": { "t": "question.noAnswersText" }
+            }
+          },
+          {
+            "type": "Composer",
+            "placeholder": { "t": "question.answerPlaceholder" },
+            "submit": { "t": "question.answer" },
+            "on": {
+              "submit": [
+                {
+                  "data.insert": "answers",
+                  "values": { "question": "=params.id", "article": "=data.question.article", "body": "=value" }
+                },
+                {
+                  "if": "=data.question.status == 'open' && data.question.createdBy != 'user:' + user.id",
+                  "then": { "data.update": "questions", "id": "=params.id", "values": { "status": "answered" } }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

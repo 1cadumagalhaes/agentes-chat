@@ -1,0 +1,57 @@
+{
+  "ato": "2026-12",
+  "presentation": "dialog",
+  "params": ["id"],
+  "data": { "expense": { "from": "expenses", "id": "=params.id" }, "policy": { "from": "policy", "limit": 50 } },
+  "title": { "t": "reject.title" },
+  "root": {
+    "type": "Page",
+    "title": { "t": "reject.title" },
+    "subtitle": "=data.expense ? join([data.expense.description, money(data.expense.amount)], ' · ') : ''",
+    "children": [
+      { "type": "Empty", "visible": "=!data.expense", "icon": "wallet", "title": { "t": "expense.gone" } },
+      {
+        "type": "Text",
+        "visible": "=data.expense",
+        "style": "muted",
+        "value": { "t": "reject.intro", "name": "=person(data.expense.employee)" }
+      },
+      {
+        "type": "Form",
+        "visible": "=data.expense",
+        "table": "expenses",
+        "record": "=data.expense.amount > (first(data.policy, it.id == data.expense.category).limit ?? data.expense.amount) ? { rejectReason: t('reject.overLimit', { limit: money(first(data.policy, it.id == data.expense.category).limit), category: lower(label('expenses', 'category', data.expense.category)) }) } : {}",
+        "fields": [
+          {
+            "field": "rejectReason",
+            "label": { "t": "reject.reason" },
+            "placeholder": { "t": "reject.reasonHint" },
+            "required": true
+          }
+        ],
+        "submit": { "t": "reject.submit" },
+        "on": {
+          "submit": [
+            {
+              "data.update": "expenses",
+              "id": "=params.id",
+              "values": {
+                "status": "rejected",
+                "rejectReason": "=form.rejectReason",
+                "approver": "=user.id",
+                "decidedOn": "=today()"
+              },
+              "confirm": { "t": "reject.confirm", "description": "=data.expense.description" },
+              "confirmText": { "t": "reject.confirmText", "name": "=person(data.expense.employee)" },
+              "confirmLabel": { "t": "reject.submit" },
+              "confirmTone": "danger"
+            },
+            { "close": true },
+            { "toast": { "t": "reject.done", "name": "=person(result.employee)" } }
+          ]
+        },
+        "submitTone": "danger"
+      }
+    ]
+  }
+}

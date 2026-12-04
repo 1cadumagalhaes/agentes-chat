@@ -1,0 +1,60 @@
+{
+  "ato": "2026-12",
+  "presentation": "dialog",
+  "params": ["id", "project"],
+  "data": {
+    "task": { "from": "tasks", "id": "=params.id" },
+    "project": { "from": "projects", "id": "=params.project" }
+  },
+  "title": { "t": "assign.title" },
+  "root": {
+    "type": "Page",
+    "title": { "t": "assign.title" },
+    "subtitle": "=data.task.title",
+    "children": [
+      { "type": "Empty", "visible": "=!data.task", "icon": "check", "title": { "t": "task.gone" } },
+      { "type": "Text", "visible": "=data.task", "style": "muted", "value": { "t": "assign.intro" } },
+      {
+        "type": "Form",
+        "visible": "=data.task",
+        "table": "tasks",
+        "record": "=data.task",
+        "fields": [
+          { "field": "agent", "required": true, "placeholder": { "t": "assign.agentHint" } },
+          {
+            "key": "brief",
+            "type": "text",
+            "label": { "t": "assign.brief" },
+            "multiline": true,
+            "placeholder": { "t": "assign.briefHint" }
+          }
+        ],
+        "submit": { "t": "assign.submit" },
+        "on": {
+          "submit": [
+            { "data.update": "tasks", "id": "=params.id", "values": { "agent": "=form.agent" } },
+            {
+              "data.insert": "updates",
+              "values": {
+                "project": "=params.project",
+                "task": "=params.id",
+                "kind": "update",
+                "body": "=form.brief ? t('assign.handedWith', { name: person(form.agent), brief: form.brief }) : t('assign.handed', { name: person(form.agent) })"
+              }
+            },
+            { "close": true },
+            {
+              "ask": {
+                "t": "assign.askText",
+                "title": "=data.task.title",
+                "project": "=data.project.name",
+                "brief": "=form.brief ? form.brief : t('assign.noBrief')"
+              },
+              "agent": "=form.agent"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

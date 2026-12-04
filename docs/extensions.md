@@ -9,11 +9,16 @@ Nothing in it is code. The platform reads the package, draws its screens with it
 rest of the app, in the person's language, light or dark, on the web and on the phone), keeps its records, and turns
 its tables into tools for agents. The decision behind it is [ADR 0275](adr/0275-extensions-agentes-packages.md).
 
-Four complete examples live in [`examples/extensions`](../examples/extensions): `crm` (a pipeline board, contacts and
+Seven complete examples live in [`examples/extensions`](../examples/extensions): `crm` (a pipeline board, contacts and
 an overview), `support` (an inbox of tickets with their conversations), `hiring` (jobs, candidates on a board, their
-interviews and each candidate's timeline of notes) and `courses` (video courses that
+interviews and each candidate's timeline of notes), `courses` (video courses that
 [come with the package](#content-that-comes-with-the-package): each lesson is a [video](#videos) that saves where each
-person stopped).
+person stopped), `expenses` (expenses filed with their receipts, approved on a board where every move asks first,
+reports by category, person and month, and a policy that comes with the package and flags what goes over),
+`projects` (a board, a filtered list, updates and an overview per project, with tasks people hand to agents) and
+`knowledge` (articles that come with the package and read in both languages, "Did this help?" votes, questions
+answered in place by people and agents, and a page of what helps). Between them they use every component, action,
+event and confirmation option.
 
 ## What the platform guarantees
 
@@ -279,7 +284,7 @@ A view is one screen, `views/<name>.json`:
 
 | Key | |
 | --- | --- |
-| `presentation` | How it opens: `page` (the default, with its own address), `sheet` (over the page) or `dialog`. |
+| `presentation` | How it opens: `page` (with its own address), `sheet` (over the page) or `dialog`. A view in `pages` is a page; `open` shows a view that names none as a sheet, so a screen people go to (a project, an article) says `page`. |
 | `params` | Up to 10 names the view opens with: `"=params.id"`. |
 | `state` | Its own values and where each starts. Inputs write them (`bind`), actions change them (`set`). |
 | `data` | Its live queries, by name: `"=data.deals"`. |

@@ -1,0 +1,41 @@
+{
+  "ato": "2026-12",
+  "presentation": "dialog",
+  "title": { "t": "project.new" },
+  "root": {
+    "type": "Page",
+    "title": { "t": "project.new" },
+    "children": [
+      {
+        "type": "Form",
+        "table": "projects",
+        "record": "={ status: 'planning' }",
+        "fields": [
+          { "field": "name", "placeholder": { "t": "project.nameHint" } },
+          { "field": "summary", "placeholder": { "t": "project.summaryHint" } },
+          { "field": "lead", "placeholder": { "t": "project.leadHint" } },
+          "status",
+          "due"
+        ],
+        "submit": { "t": "project.create" },
+        "on": {
+          "submit": [
+            {
+              "data.insert": "projects",
+              "values": {
+                "name": "=form.name",
+                "summary": "=form.summary",
+                "lead": "=form.lead || user.id",
+                "status": "=form.status",
+                "due": "=form.due"
+              }
+            },
+            { "close": true },
+            { "open": "project", "params": { "id": "=result.id" } },
+            { "toast": { "t": "project.created", "name": "=result.name" }, "tone": "success" }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "ato": "2026-12",
+  "id": "acme.expenses",
+  "version": "1.0.0",
+  "name": { "t": "extension.name" },
+  "description": { "t": "extension.description" },
+  "publisher": { "name": "Acme", "url": "https://acme.example" },
+  "icon": "wallet",
+  "defaultLocale": "en",
+  "pages": [
+    { "view": "mine", "label": { "t": "nav.mine" }, "icon": "wallet" },
+    { "view": "approvals", "label": { "t": "nav.approvals" }, "icon": "board" },
+    { "view": "reports", "label": { "t": "nav.reports" }, "icon": "chart" },
+    { "view": "policy", "label": { "t": "nav.policy" }, "icon": "file" }
+  ],
+  "sensitive": ["expenses.update", "expenses.delete"],
+  "license": "MIT"
+}

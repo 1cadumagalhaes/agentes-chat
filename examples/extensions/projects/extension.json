@@ -1,0 +1,13 @@
+{
+  "ato": "2026-12",
+  "id": "acme.projects",
+  "version": "1.0.0",
+  "name": { "t": "extension.name" },
+  "description": { "t": "extension.description" },
+  "publisher": { "name": "Acme", "url": "https://acme.example" },
+  "icon": "board",
+  "defaultLocale": "en",
+  "pages": [{ "view": "projects", "label": { "t": "nav.projects" }, "icon": "board" }],
+  "sensitive": ["projects.delete", "tasks.delete"],
+  "license": "MIT"
+}

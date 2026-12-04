@@ -1,0 +1,22 @@
+# Expenses
+
+People file what they spent for work here, a manager approves it and finance pays it back. Three tables: expenses
+(one record per receipt), comments (questions and answers about one expense, linked by the expense's id in `expense`)
+and the expense policy (one rule per category, which came with the extension: read it, never change it).
+
+- An expense moves from `status` "submitted" (awaiting approval) to "approved" or "rejected", and an approved one to
+  "paid" once finance has paid it back. Paid is final.
+- Every change to an expense waits for a person's approval in the chat before it happens: approving, rejecting,
+  marking as paid and editing. So change one only when a person asks, and say why in your reason. When approving, set
+  `approver` to the id of the person who asked and `decidedOn` to today (YYYY-MM-DD); when rejecting, also
+  `rejectReason`; when paying, `paidOn`. Nobody approves their own expense.
+- Amounts are in the workspace's currency, as plain numbers: 84.5, not "R$ 84,50".
+- To check an expense against the policy, find the rule whose id is the expense's `category` (`travel`, `meals`…).
+  It is over the limit when `amount` is above the rule's `limit`; it needs a receipt when `amount` is above
+  `receiptOver` (0 means always) and `receipt` is empty. Say what you found in a comment on the expense, in plain
+  words, with the numbers: "R$ 162 for 1 person, R$ 42 over the meals limit of R$ 120; the note should say why."
+- Over the limit is not a no: it can be approved with a reason. Don't reject or approve on your own; suggest it.
+- To file an expense for someone, set `employee` to their id (the one shown before their name under "People and
+  agents named", without `user:`), `status` "submitted", and fill the description, amount, category and date. Ask for
+  what's missing instead of guessing it.
+- Comments are the expense's record: add new ones, never change or empty an existing one.

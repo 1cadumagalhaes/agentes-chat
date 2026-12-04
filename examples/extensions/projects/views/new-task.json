@@ -1,0 +1,48 @@
+{
+  "ato": "2026-12",
+  "presentation": "dialog",
+  "params": ["project", "status"],
+  "data": { "project": { "from": "projects", "id": "=params.project" } },
+  "title": { "t": "task.new" },
+  "root": {
+    "type": "Page",
+    "title": { "t": "task.new" },
+    "subtitle": "=data.project.name",
+    "children": [
+      {
+        "type": "Form",
+        "table": "tasks",
+        "record": "={ priority: 'medium' }",
+        "fields": [
+          { "field": "title", "placeholder": { "t": "task.titleHint" } },
+          { "field": "description", "placeholder": { "t": "task.descriptionHint" } },
+          { "field": "assignee", "placeholder": { "t": "task.assigneeHint" } },
+          "priority",
+          "due",
+          { "field": "estimate", "placeholder": { "t": "task.estimateHint" } }
+        ],
+        "submit": { "t": "task.create" },
+        "on": {
+          "submit": [
+            {
+              "data.insert": "tasks",
+              "values": {
+                "project": "=params.project",
+                "status": "=params.status ?? 'todo'",
+                "title": "=form.title",
+                "description": "=form.description",
+                "assignee": "=form.assignee",
+                "priority": "=form.priority",
+                "due": "=form.due",
+                "estimate": "=form.estimate",
+                "archived": false
+              }
+            },
+            { "close": true },
+            { "toast": { "t": "task.created", "title": "=result.title" }, "tone": "success" }
+          ]
+        }
+      }
+    ]
+  }
+}

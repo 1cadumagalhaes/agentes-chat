@@ -1,0 +1,142 @@
+{
+  "ato": "2026-12",
+  "tables": {
+    "articles": {
+      "label": { "t": "articles.label" },
+      "item": { "t": "articles.item" },
+      "description": { "t": "articles.about" },
+      "title": "title",
+      "content": true,
+      "fields": {
+        "title": { "type": "text", "label": { "t": "articles.title" }, "required": true, "max": 120 },
+        "category": {
+          "type": "choice",
+          "label": { "t": "articles.category" },
+          "required": true,
+          "options": [
+            { "id": "start", "label": { "t": "category.start" } },
+            { "id": "work", "label": { "t": "category.work" } },
+            { "id": "policies", "label": { "t": "category.policies" } },
+            { "id": "benefits", "label": { "t": "category.benefits" } },
+            { "id": "howto", "label": { "t": "category.howto" } }
+          ]
+        },
+        "summary": { "type": "text", "label": { "t": "articles.summary" }, "required": true, "max": 300 },
+        "intro": { "type": "text", "label": { "t": "articles.intro" }, "multiline": true, "max": 1500 },
+        "part1Title": { "type": "text", "label": { "t": "articles.partTitle" }, "max": 120 },
+        "part1": { "type": "text", "label": { "t": "articles.part" }, "multiline": true, "max": 2000 },
+        "part2Title": { "type": "text", "label": { "t": "articles.partTitle" }, "max": 120 },
+        "part2": { "type": "text", "label": { "t": "articles.part" }, "multiline": true, "max": 2000 },
+        "part3Title": { "type": "text", "label": { "t": "articles.partTitle" }, "max": 120 },
+        "part3": { "type": "text", "label": { "t": "articles.part" }, "multiline": true, "max": 2000 },
+        "snippet": {
+          "type": "text",
+          "label": { "t": "articles.snippet" },
+          "description": { "t": "articles.snippetHint" },
+          "multiline": true,
+          "max": 800
+        },
+        "tip": { "type": "text", "label": { "t": "articles.tip" }, "max": 500 },
+        "owner": {
+          "type": "text",
+          "label": { "t": "articles.owner" },
+          "description": { "t": "articles.ownerHint" },
+          "max": 60
+        },
+        "readMinutes": { "type": "number", "label": { "t": "articles.readMinutes" }, "min": 1, "max": 60 },
+        "reviewed": { "type": "date", "label": { "t": "articles.reviewed" } },
+        "related": {
+          "type": "text",
+          "label": { "t": "articles.related" },
+          "description": { "t": "articles.relatedHint" },
+          "max": 300
+        },
+        "link": { "type": "url", "label": { "t": "articles.link" }, "description": { "t": "articles.linkHint" } }
+      }
+    },
+    "questions": {
+      "label": { "t": "questions.label" },
+      "item": { "t": "questions.item" },
+      "description": { "t": "questions.about" },
+      "title": "question",
+      "fields": {
+        "question": {
+          "type": "text",
+          "label": { "t": "questions.question" },
+          "required": true,
+          "multiline": true,
+          "max": 600
+        },
+        "article": {
+          "type": "text",
+          "label": { "t": "questions.article" },
+          "description": { "t": "questions.articleHint" },
+          "max": 64
+        },
+        "status": {
+          "type": "choice",
+          "label": { "t": "questions.status" },
+          "required": true,
+          "default": "open",
+          "options": [
+            { "id": "open", "label": { "t": "questionStatus.open" }, "tone": "neutral" },
+            { "id": "answered", "label": { "t": "questionStatus.answered" }, "tone": "success" }
+          ]
+        }
+      }
+    },
+    "answers": {
+      "label": { "t": "answers.label" },
+      "item": { "t": "answers.item" },
+      "description": { "t": "answers.about" },
+      "title": "body",
+      "fields": {
+        "question": {
+          "type": "text",
+          "label": { "t": "answers.question" },
+          "description": { "t": "answers.questionHint" },
+          "required": true,
+          "max": 64
+        },
+        "article": {
+          "type": "text",
+          "label": { "t": "questions.article" },
+          "description": { "t": "answers.articleHint" },
+          "max": 64
+        },
+        "body": { "type": "text", "label": { "t": "answers.body" }, "required": true, "multiline": true, "max": 3000 }
+      }
+    },
+    "feedback": {
+      "label": { "t": "feedback.label" },
+      "item": { "t": "feedback.item" },
+      "description": { "t": "feedback.about" },
+      "title": "article",
+      "agents": { "write": false },
+      "fields": {
+        "article": {
+          "type": "text",
+          "label": { "t": "questions.article" },
+          "description": { "t": "feedback.articleHint" },
+          "required": true,
+          "max": 64
+        },
+        "category": {
+          "type": "choice",
+          "label": { "t": "articles.category" },
+          "description": { "t": "feedback.categoryHint" },
+          "options": [
+            { "id": "start", "label": { "t": "category.start" } },
+            { "id": "work", "label": { "t": "category.work" } },
+            { "id": "policies", "label": { "t": "category.policies" } },
+            { "id": "benefits", "label": { "t": "category.benefits" } },
+            { "id": "howto", "label": { "t": "category.howto" } }
+          ]
+        },
+        "person": { "type": "person", "label": { "t": "feedback.person" }, "required": true },
+        "helpful": { "type": "boolean", "label": { "t": "feedback.helpful" }, "required": true },
+        "comment": { "type": "text", "label": { "t": "feedback.comment" }, "multiline": true, "max": 600 }
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "travel",
+    "name": { "t": "category.travel" },
+    "category": "travel",
+    "limit": 2500,
+    "receiptOver": 0,
+    "covers": { "t": "rule.travel.covers" },
+    "rule": { "t": "rule.travel.rule" }
+  },
+  {
+    "id": "lodging",
+    "name": { "t": "category.lodging" },
+    "category": "lodging",
+    "limit": 600,
+    "receiptOver": 0,
+    "covers": { "t": "rule.lodging.covers" },
+    "rule": { "t": "rule.lodging.rule" }
+  },
+  {
+    "id": "meals",
+    "name": { "t": "category.meals" },
+    "category": "meals",
+    "limit": 120,
+    "receiptOver": 50,
+    "covers": { "t": "rule.meals.covers" },
+    "rule": { "t": "rule.meals.rule" }
+  },
+  {
+    "id": "transport",
+    "name": { "t": "category.transport" },
+    "category": "transport",
+    "limit": 200,
+    "receiptOver": 50,
+    "covers": { "t": "rule.transport.covers" },
+    "rule": { "t": "rule.transport.rule" }
+  },
+  {
+    "id": "software",
+    "name": { "t": "category.software" },
+    "category": "software",
+    "limit": 300,
+    "receiptOver": 0,
+    "covers": { "t": "rule.software.covers" },
+    "rule": { "t": "rule.software.rule" }
+  },
+  {
+    "id": "equipment",
+    "name": { "t": "category.equipment" },
+    "category": "equipment",
+    "limit": 1500,
+    "receiptOver": 0,
+    "covers": { "t": "rule.equipment.covers" },
+    "rule": { "t": "rule.equipment.rule" }
+  },
+  {
+    "id": "training",
+    "name": { "t": "category.training" },
+    "category": "training",
+    "limit": 2000,
+    "receiptOver": 0,
+    "covers": { "t": "rule.training.covers" },
+    "rule": { "t": "rule.training.rule" }
+  },
+  {
+    "id": "other",
+    "name": { "t": "category.other" },
+    "category": "other",
+    "limit": 300,
+    "receiptOver": 50,
+    "covers": { "t": "rule.other.covers" },
+    "rule": { "t": "rule.other.rule" }
+  }
+]

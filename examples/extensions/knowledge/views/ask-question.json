@@ -1,0 +1,38 @@
+{
+  "ato": "2026-12",
+  "presentation": "dialog",
+  "params": ["article", "q"],
+  "data": { "article": { "from": "articles", "id": "=params.article" } },
+  "title": { "t": "question.ask" },
+  "root": {
+    "type": "Page",
+    "title": { "t": "question.ask" },
+    "children": [
+      { "type": "Text", "style": "muted", "value": { "t": "question.askIntro" } },
+      {
+        "type": "Text",
+        "visible": "=data.article",
+        "style": "caption",
+        "value": { "t": "question.about", "title": "=data.article.title" }
+      },
+      {
+        "type": "Form",
+        "table": "questions",
+        "record": "={ question: params.q ?? '' }",
+        "fields": [{ "field": "question", "placeholder": { "t": "question.placeholder" } }],
+        "submit": { "t": "question.send" },
+        "on": {
+          "submit": [
+            {
+              "data.insert": "questions",
+              "values": { "question": "=form.question", "article": "=params.article", "status": "open" }
+            },
+            { "close": true },
+            { "toast": { "t": "question.sent" }, "tone": "success" },
+            { "open": "question", "params": { "id": "=result.id" } }
+          ]
+        }
+      }
+    ]
+  }
+}

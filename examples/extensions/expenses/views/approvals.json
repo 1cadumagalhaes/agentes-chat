@@ -1,0 +1,177 @@
+{
+  "ato": "2026-12",
+  "title": { "t": "approvals.title" },
+  "state": { "q": "", "who": null },
+  "data": {
+    "expenses": {
+      "from": "expenses",
+      "where": { "employee": "=state.who" },
+      "search": "=state.q",
+      "order": "date",
+      "desc": true,
+      "limit": 500
+    },
+    "waiting": { "from": "expenses", "where": { "status": "submitted" }, "count": true },
+    "waitingSum": { "from": "expenses", "where": { "status": "submitted" }, "sum": "amount" },
+    "all": { "from": "expenses", "count": true },
+    "policy": { "from": "policy", "limit": 50 }
+  },
+  "root": {
+    "type": "Page",
+    "title": { "t": "approvals.title" },
+    "subtitle": "=data.waiting ? t('approvals.subtitle', { count: data.waiting, amount: money(data.waitingSum ?? 0) }) : t('approvals.subtitleNone')",
+    "actions": [
+      {
+        "type": "Button",
+        "label": { "t": "expense.new" },
+        "icon": "plus",
+        "variant": "primary",
+        "visible": "=data.all > 0",
+        "on": { "press": { "open": "new-expense" } }
+      },
+      {
+        "type": "Menu",
+        "icon": "more",
+        "label": { "t": "common.more" },
+        "items": [
+          {
+            "label": { "t": "approvals.refresh" },
+            "icon": "refresh",
+            "on": { "press": { "refresh": ["expenses", "waiting", "waitingSum"] } }
+          },
+          { "label": { "t": "mine.openPolicy" }, "icon": "file", "on": { "press": { "open": "policy" } } }
+        ]
+      }
+    ],
+    "children": [
+      {
+        "type": "Stack",
+        "visible": "=data.all > 0",
+        "direction": "horizontal",
+        "gap": "small",
+        "align": "center",
+        "wrap": true,
+        "children": [
+          { "type": "SearchField", "bind": "q", "placeholder": { "t": "approvals.search" } },
+          {
+            "type": "Segmented",
+            "bind": "who",
+            "options": [
+              { "value": null, "label": { "t": "approvals.everyone" } },
+              { "value": "=user.id", "label": { "t": "approvals.mine" } }
+            ]
+          },
+          { "type": "Text", "value": { "t": "board.recentNote" }, "style": "caption" }
+        ]
+      },
+      {
+        "type": "Kanban",
+        "items": "=filter(data.expenses, !includes(['paid', 'rejected'], it.status) || daysBetween(it.paidOn ?? it.decidedOn ?? it.updatedAt, today()) <= 30)",
+        "table": "expenses",
+        "group": "status",
+        "columns": ["submitted", "approved", "paid", "rejected"],
+        "card": {
+          "title": "=item.description",
+          "subtitle": "=money(item.amount) + ' · ' + label('expenses', 'category', item.category)",
+          "meta": "=item.amount > (first(data.policy, it.id == item.category).limit ?? item.amount) ? t('card.overLimit', { date: date(item.date) }) : date(item.date)",
+          "person": "=item.employee"
+        },
+        "total": "=column.count && column.id != 'submitted' ? money(sum(column.items, 'amount')) : ''",
+        "on": {
+          "press": { "open": "expense", "params": { "id": "=item.id" } },
+          "move": {
+            "if": "=item.status == 'paid'",
+            "then": { "toast": { "t": "board.alreadyPaid" }, "tone": "danger" },
+            "else": {
+              "if": "=to == 'paid'",
+              "then": {
+                "if": "=item.status == 'approved'",
+                "then": [
+                  {
+                    "data.update": "expenses",
+                    "id": "=item.id",
+                    "values": { "status": "paid", "paidOn": "=today()" },
+                    "confirm": { "t": "expense.payConfirm", "description": "=item.description" },
+                    "confirmText": {
+                      "t": "expense.payConfirmText",
+                      "amount": "=money(item.amount)",
+                      "name": "=person(item.employee)"
+                    },
+                    "confirmLabel": { "t": "expense.markPaid" },
+                    "confirmTone": "neutral"
+                  },
+                  { "toast": { "t": "expense.paid", "description": "=result.description" }, "tone": "success" }
+                ],
+                "else": { "toast": { "t": "board.approveFirst" }, "tone": "danger" }
+              },
+              "else": {
+                "if": "=to == 'submitted'",
+                "then": [
+                  {
+                    "data.update": "expenses",
+                    "id": "=item.id",
+                    "values": { "status": "submitted", "approver": null, "decidedOn": null, "rejectReason": null },
+                    "confirm": { "t": "expense.sendBackConfirm" },
+                    "confirmText": { "t": "expense.sendBackConfirmText" },
+                    "confirmLabel": { "t": "expense.sendBack" },
+                    "confirmTone": "neutral"
+                  },
+                  { "toast": { "t": "expense.sentBack" } }
+                ],
+                "else": {
+                  "if": "=item.employee == user.id",
+                  "then": { "toast": { "t": "board.notYourOwn" }, "tone": "danger" },
+                  "else": {
+                    "if": "=to == 'approved'",
+                    "then": [
+                      {
+                        "data.update": "expenses",
+                        "id": "=item.id",
+                        "values": {
+                          "status": "approved",
+                          "approver": "=user.id",
+                          "decidedOn": "=today()",
+                          "rejectReason": null
+                        },
+                        "confirm": { "t": "expense.approveConfirm", "description": "=item.description" },
+                        "confirmText": {
+                          "t": "expense.approveConfirmText",
+                          "amount": "=money(item.amount)",
+                          "name": "=person(item.employee)"
+                        },
+                        "confirmLabel": { "t": "expense.approve" },
+                        "confirmTone": "neutral"
+                      },
+                      { "toast": { "t": "expense.approved", "description": "=result.description" }, "tone": "success" }
+                    ],
+                    "else": { "open": "reject", "params": { "id": "=item.id" } }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "empty": {
+          "type": "Empty",
+          "icon": "board",
+          "title": "=state.q || state.who ? t('approvals.noMatch') : t('approvals.empty')",
+          "text": "=state.q || state.who ? t('approvals.noMatchText') : t('approvals.emptyText')",
+          "action": {
+            "type": "Button",
+            "visible": "=!state.q && !state.who",
+            "label": { "t": "expense.new" },
+            "icon": "plus",
+            "variant": "primary",
+            "on": { "press": { "open": "new-expense" } }
+          }
+        }
+      },
+      {
+        "type": "Text",
+        "visible": "=count(data.expenses) >= 500",
+        "style": "caption",
+        "value": { "t": "common.capped", "shown": "=count(data.expenses)" }
+      }
+    ]
+  }
+}

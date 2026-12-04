@@ -1,0 +1,155 @@
+{
+  "ato": "2026-12",
+  "title": { "t": "insights.title" },
+  "data": {
+    "feedback": { "from": "feedback", "limit": 500 },
+    "questions": { "from": "questions", "order": "createdAt", "desc": true, "limit": 500 },
+    "answers": { "from": "answers", "limit": 500 },
+    "articles": { "from": "articles", "limit": 200 }
+  },
+  "root": {
+    "type": "Page",
+    "title": { "t": "insights.title" },
+    "subtitle": { "t": "insights.subtitle" },
+    "children": [
+      {
+        "type": "Empty",
+        "visible": "=count(data.feedback) == 0 && count(data.questions) == 0",
+        "icon": "chart",
+        "title": { "t": "insights.empty" },
+        "text": { "t": "insights.emptyText" },
+        "action": {
+          "type": "Button",
+          "label": { "t": "insights.openLibrary" },
+          "icon": "file",
+          "variant": "primary",
+          "on": { "press": { "open": "library" } }
+        }
+      },
+      {
+        "type": "Stats",
+        "visible": "=count(data.feedback) > 0 || count(data.questions) > 0",
+        "items": [
+          {
+            "label": { "t": "insights.helped" },
+            "value": "=count(data.feedback) ? percent(count(data.feedback, it.helpful) / count(data.feedback)) : '—'",
+            "note": "=count(data.feedback) ? t('insights.helpedNote', { helpful: count(data.feedback, it.helpful), count: count(data.feedback) }) : t('insights.noVotes')"
+          },
+          {
+            "label": { "t": "insights.readers" },
+            "value": "=number(len(unique(data.feedback, 'person')))",
+            "note": { "t": "insights.readersNote", "count": "=len(unique(data.feedback, 'article'))" }
+          },
+          {
+            "label": { "t": "insights.open" },
+            "value": "=number(count(data.questions, it.status == 'open'))",
+            "note": { "t": "insights.openNote", "count": "=count(data.questions, it.status == 'answered')" }
+          },
+          {
+            "label": { "t": "insights.byAgents" },
+            "value": "=number(count(data.answers, startsWith(it.createdBy, 'agent:')))",
+            "note": { "t": "insights.byAgentsNote", "count": "=count(data.answers)" }
+          }
+        ]
+      },
+      {
+        "type": "Columns",
+        "visible": "=count(data.feedback) > 0",
+        "children": [
+          {
+            "type": "Chart",
+            "kind": "rank",
+            "title": { "t": "insights.mostHelpful" },
+            "note": { "t": "insights.mostHelpfulNote" },
+            "items": "=slice(sort(group(filter(data.feedback, it.helpful), 'article'), it.count, 'desc'), 0, 6)",
+            "label": "=first(data.articles, it.id == item.key).title ?? item.key",
+            "value": "=item.count",
+            "unit": { "t": "unit.votes" }
+          },
+          {
+            "type": "Chart",
+            "kind": "bars",
+            "title": { "t": "insights.byCategory" },
+            "note": { "t": "insights.byCategoryNote" },
+            "items": "=sort(group(filter(data.feedback, it.category), 'category'), order('articles', 'category', it.key))",
+            "label": "=label('articles', 'category', item.key)",
+            "value": "=count(item.items, it.helpful) / item.count",
+            "format": "percent"
+          }
+        ]
+      },
+      {
+        "type": "Columns",
+        "visible": "=count(data.feedback) > 0",
+        "children": [
+          {
+            "type": "Section",
+            "title": { "t": "insights.needsWork" },
+            "description": { "t": "insights.needsWorkHint" },
+            "children": [
+              {
+                "type": "List",
+                "items": "=slice(sort(group(filter(data.feedback, !it.helpful), 'article'), it.count, 'desc'), 0, 5)",
+                "title": "=first(data.articles, it.id == item.key).title ?? item.key",
+                "subtitle": "=t('insights.notHelpful', { count: item.count })",
+                "meta": "=label('articles', 'category', first(data.articles, it.id == item.key).category)",
+                "leading": { "icon": "file" },
+                "on": { "press": { "open": "article", "params": { "id": "=item.key" } } },
+                "empty": { "type": "Empty", "icon": "check", "title": { "t": "insights.noneNeedWork" } }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": { "t": "insights.missing" },
+            "description": { "t": "insights.missingHint" },
+            "children": [
+              {
+                "type": "List",
+                "items": "=slice(sort(filter(data.feedback, it.comment), 'updatedAt', 'desc'), 0, 5)",
+                "title": "=item.comment",
+                "subtitle": "=first(data.articles, it.id == item.article).title ?? item.article",
+                "meta": "=ago(item.updatedAt)",
+                "leading": { "person": "=item.person" },
+                "on": { "press": { "open": "article", "params": { "id": "=item.article" } } },
+                "empty": { "type": "Empty", "icon": "message", "title": { "t": "insights.noComments" } }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Section",
+        "visible": "=count(data.questions) > 0",
+        "title": { "t": "insights.openQuestions" },
+        "description": { "t": "insights.openQuestionsHint" },
+        "actions": [
+          {
+            "type": "Button",
+            "label": { "t": "common.seeAll" },
+            "variant": "ghost",
+            "on": { "press": { "open": "questions" } }
+          }
+        ],
+        "children": [
+          {
+            "type": "Table",
+            "table": "questions",
+            "items": "=slice(filter(data.questions, it.status == 'open'), 0, 6)",
+            "columns": [
+              { "field": "question" },
+              {
+                "label": { "t": "questions.article" },
+                "value": "=item.article ? (first(data.articles, it.id == item.article).title ?? '') : t('question.general')"
+              },
+              { "label": { "t": "insights.askedBy" }, "value": "=person(item.createdBy)" },
+              { "label": { "t": "insights.asked" }, "value": "=ago(item.createdAt)", "align": "end" }
+            ],
+            "on": { "press": { "open": "question", "params": { "id": "=item.id" } } },
+            "empty": { "type": "Empty", "icon": "check", "title": { "t": "library.noOpen" } }
+          }
+        ]
+      }
+    ]
+  }
+}

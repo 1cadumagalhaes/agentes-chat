@@ -1,0 +1,30 @@
+{
+  "ato": "2026-12",
+  "presentation": "dialog",
+  "params": ["id"],
+  "data": { "project": { "from": "projects", "id": "=params.id" } },
+  "title": { "t": "project.edit" },
+  "root": {
+    "type": "Page",
+    "title": { "t": "project.edit" },
+    "subtitle": "=data.project.name",
+    "children": [
+      { "type": "Empty", "visible": "=!data.project", "icon": "board", "title": { "t": "project.gone" } },
+      {
+        "type": "Form",
+        "visible": "=data.project",
+        "table": "projects",
+        "record": "=data.project",
+        "fields": ["name", "summary", "lead", "status", "due"],
+        "submit": { "t": "common.save" },
+        "on": {
+          "submit": [
+            { "data.update": "projects", "id": "=params.id", "values": "=form" },
+            { "close": true },
+            { "toast": { "t": "common.saved" }, "tone": "success" }
+          ]
+        }
+      }
+    ]
+  }
+}

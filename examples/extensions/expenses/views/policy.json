@@ -1,0 +1,76 @@
+{
+  "ato": "2026-12",
+  "title": { "t": "policyPage.title" },
+  "data": { "policy": { "from": "policy", "limit": 50 } },
+  "root": {
+    "type": "Page",
+    "title": { "t": "policyPage.title" },
+    "subtitle": { "t": "policyPage.subtitle" },
+    "actions": [
+      {
+        "type": "Button",
+        "label": { "t": "policyPage.ask" },
+        "icon": "sparkle",
+        "variant": "secondary",
+        "on": { "press": { "ask": { "t": "policyPage.askText" } } }
+      }
+    ],
+    "children": [
+      {
+        "type": "Columns",
+        "children": [
+          {
+            "type": "Stack",
+            "gap": "small",
+            "children": [
+              { "type": "Text", "style": "title", "value": { "t": "policyPage.step1" } },
+              { "type": "Text", "style": "muted", "value": { "t": "policyPage.step1Text" } }
+            ]
+          },
+          {
+            "type": "Stack",
+            "gap": "small",
+            "children": [
+              { "type": "Text", "style": "title", "value": { "t": "policyPage.step2" } },
+              { "type": "Text", "style": "muted", "value": { "t": "policyPage.step2Text" } }
+            ]
+          },
+          {
+            "type": "Stack",
+            "gap": "small",
+            "children": [
+              { "type": "Text", "style": "title", "value": { "t": "policyPage.step3" } },
+              { "type": "Text", "style": "muted", "value": { "t": "policyPage.step3Text" } }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Section",
+        "title": { "t": "policyPage.limits" },
+        "children": [
+          {
+            "type": "Table",
+            "items": "=data.policy",
+            "table": "policy",
+            "columns": [
+              { "field": "name", "label": { "t": "expenses.category" } },
+              { "field": "covers" },
+              {
+                "label": { "t": "policy.receipt" },
+                "value": "=item.receiptOver ? t('policy.receiptAbove', { amount: money(item.receiptOver) }) : t('policy.receiptAlways')"
+              },
+              { "field": "limit", "align": "end" }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Notice",
+        "tone": "info",
+        "title": { "t": "policyPage.overTitle" },
+        "text": { "t": "policyPage.overText" }
+      }
+    ]
+  }
+}

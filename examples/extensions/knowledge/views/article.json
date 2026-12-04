@@ -1,0 +1,303 @@
+{
+  "ato": "2026-12",
+  "presentation": "page",
+  "params": ["id"],
+  "data": {
+    "article": { "from": "articles", "id": "=params.id" },
+    "all": { "from": "articles", "limit": 200 },
+    "questions": {
+      "from": "questions",
+      "where": { "article": "=params.id" },
+      "order": "createdAt",
+      "desc": true,
+      "limit": 50
+    },
+    "answers": { "from": "answers", "where": { "article": "=params.id" }, "limit": 500 },
+    "mine": { "from": "feedback", "where": { "article": "=params.id", "person": "=user.id" }, "limit": 1 },
+    "votes": { "from": "feedback", "where": { "article": "=params.id" }, "limit": 500 }
+  },
+  "title": "=data.article.title",
+  "root": {
+    "type": "Page",
+    "title": "=data.article.title ?? ''",
+    "subtitle": "=data.article ? join(filter([label('articles', 'category', data.article.category), data.article.readMinutes ? t('article.minutes', { count: data.article.readMinutes }) : null], it), ' · ') : ''",
+    "actions": [
+      {
+        "type": "Button",
+        "label": { "t": "article.ask" },
+        "icon": "sparkle",
+        "variant": "secondary",
+        "visible": "=data.article",
+        "on": { "press": { "ask": { "t": "article.askText", "title": "=data.article.title" } } }
+      },
+      {
+        "type": "Menu",
+        "icon": "more",
+        "label": { "t": "common.more" },
+        "visible": "=data.article",
+        "items": [
+          {
+            "label": { "t": "article.copySummary" },
+            "icon": "copy",
+            "on": { "press": { "copy": "=data.article.title + ': ' + data.article.summary" } }
+          },
+          {
+            "label": { "t": "article.openDocument" },
+            "icon": "external",
+            "visible": "=data.article.link",
+            "on": { "press": { "link": "=data.article.link" } }
+          }
+        ]
+      }
+    ],
+    "children": [
+      { "type": "Empty", "visible": "=!data.article", "icon": "file", "title": { "t": "article.gone" } },
+      {
+        "type": "Split",
+        "visible": "=data.article",
+        "main": {
+          "type": "Stack",
+          "gap": "medium",
+          "children": [
+            { "type": "Text", "style": "strong", "value": "=data.article.intro ?? data.article.summary" },
+            {
+              "type": "Text",
+              "visible": "=data.article.part1Title",
+              "style": "heading",
+              "value": "=data.article.part1Title"
+            },
+            { "type": "Text", "visible": "=data.article.part1", "value": "=data.article.part1" },
+            { "type": "Text", "visible": "=data.article.snippet", "style": "code", "value": "=data.article.snippet" },
+            {
+              "type": "Stack",
+              "visible": "=data.article.snippet",
+              "direction": "horizontal",
+              "justify": "end",
+              "children": [
+                {
+                  "type": "Button",
+                  "label": { "t": "article.copySnippet" },
+                  "icon": "copy",
+                  "variant": "ghost",
+                  "on": { "press": { "copy": "=data.article.snippet" } }
+                }
+              ]
+            },
+            {
+              "type": "Text",
+              "visible": "=data.article.part2Title",
+              "style": "heading",
+              "value": "=data.article.part2Title"
+            },
+            { "type": "Text", "visible": "=data.article.part2", "value": "=data.article.part2" },
+            {
+              "type": "Text",
+              "visible": "=data.article.part3Title",
+              "style": "heading",
+              "value": "=data.article.part3Title"
+            },
+            { "type": "Text", "visible": "=data.article.part3", "value": "=data.article.part3" },
+            {
+              "type": "Notice",
+              "visible": "=data.article.tip",
+              "tone": "info",
+              "title": { "t": "article.tip" },
+              "text": "=data.article.tip"
+            },
+            {
+              "type": "Text",
+              "style": "caption",
+              "value": "=join(filter([data.article.owner ? t('article.keptBy', { owner: data.article.owner }) : null, data.article.reviewed ? t('article.reviewedOn', { date: date(data.article.reviewed) }) : null], it), ' · ')"
+            },
+            { "type": "Divider" },
+            {
+              "type": "Section",
+              "title": { "t": "feedback.question" },
+              "children": [
+                {
+                  "type": "Stack",
+                  "direction": "horizontal",
+                  "gap": "small",
+                  "align": "center",
+                  "wrap": true,
+                  "children": [
+                    {
+                      "type": "Button",
+                      "label": { "t": "feedback.yes" },
+                      "icon": "check",
+                      "variant": "secondary",
+                      "disabled": "=first(data.mine).helpful == true",
+                      "on": {
+                        "press": [
+                          {
+                            "if": "=first(data.mine)",
+                            "then": {
+                              "data.update": "feedback",
+                              "id": "=first(data.mine).id",
+                              "values": { "helpful": true, "comment": null }
+                            },
+                            "else": {
+                              "data.insert": "feedback",
+                              "values": {
+                                "article": "=params.id",
+                                "category": "=data.article.category",
+                                "person": "=user.id",
+                                "helpful": true
+                              }
+                            }
+                          },
+                          { "toast": { "t": "feedback.thanks" }, "tone": "success" }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "Button",
+                      "label": { "t": "feedback.no" },
+                      "icon": "close",
+                      "variant": "secondary",
+                      "disabled": "=first(data.mine) && first(data.mine).helpful == false",
+                      "on": {
+                        "press": [
+                          {
+                            "if": "=first(data.mine)",
+                            "then": {
+                              "data.update": "feedback",
+                              "id": "=first(data.mine).id",
+                              "values": { "helpful": false }
+                            },
+                            "else": {
+                              "data.insert": "feedback",
+                              "values": {
+                                "article": "=params.id",
+                                "category": "=data.article.category",
+                                "person": "=user.id",
+                                "helpful": false
+                              }
+                            }
+                          },
+                          { "open": "feedback-note", "params": { "article": "=params.id" } }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "Text",
+                      "visible": "=count(data.votes) > 0",
+                      "style": "caption",
+                      "value": {
+                        "t": "feedback.tally",
+                        "helpful": "=count(data.votes, it.helpful)",
+                        "count": "=count(data.votes)"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "Text",
+                  "visible": "=first(data.mine).helpful == true",
+                  "tone": "success",
+                  "value": { "t": "feedback.youSaidYes" }
+                },
+                {
+                  "type": "Text",
+                  "visible": "=first(data.mine) && first(data.mine).helpful == false",
+                  "style": "muted",
+                  "value": "=first(data.mine).comment ? t('feedback.youSaid', { comment: first(data.mine).comment }) : t('feedback.youSaidNo')"
+                }
+              ]
+            },
+            {
+              "type": "Section",
+              "title": { "t": "article.questions" },
+              "description": { "t": "article.questionsHint" },
+              "children": [
+                {
+                  "type": "List",
+                  "items": "=data.questions",
+                  "title": "=item.question",
+                  "subtitle": "=count(data.answers, it.question == item.id) ? t('question.answers', { count: count(data.answers, it.question == item.id) }) : t('question.noAnswers')",
+                  "meta": "=ago(item.createdAt)",
+                  "leading": { "person": "=item.createdBy" },
+                  "status": { "field": "questions.status", "value": "=item.status" },
+                  "on": { "press": { "open": "question", "params": { "id": "=item.id" } } },
+                  "empty": {
+                    "type": "Empty",
+                    "icon": "help",
+                    "title": { "t": "article.noQuestions" },
+                    "text": { "t": "article.noQuestionsText" }
+                  }
+                },
+                {
+                  "type": "Composer",
+                  "placeholder": { "t": "article.askPlaceholder" },
+                  "submit": { "t": "question.send" },
+                  "on": {
+                    "submit": [
+                      {
+                        "data.insert": "questions",
+                        "values": { "question": "=value", "article": "=params.id", "status": "open" }
+                      },
+                      { "toast": { "t": "question.sent" }, "tone": "success" }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "side": {
+          "type": "Stack",
+          "gap": "large",
+          "children": [
+            {
+              "type": "Section",
+              "title": { "t": "article.about" },
+              "children": [
+                {
+                  "type": "Detail",
+                  "record": "=data.article",
+                  "table": "articles",
+                  "fields": ["category", "owner", "reviewed", "readMinutes"]
+                }
+              ]
+            },
+            {
+              "type": "Section",
+              "title": { "t": "article.related" },
+              "children": [
+                {
+                  "type": "List",
+                  "items": "=filter(data.all, includes(split(data.article.related ?? '', ','), it.id))",
+                  "title": "=item.title",
+                  "subtitle": "=label('articles', 'category', item.category)",
+                  "leading": { "icon": "file" },
+                  "on": { "press": { "open": "article", "params": { "id": "=item.id" } } },
+                  "empty": { "type": "Empty", "icon": "file", "title": { "t": "article.noRelated" } }
+                }
+              ]
+            },
+            {
+              "type": "Section",
+              "title": { "t": "article.stuck" },
+              "description": { "t": "article.stuckText" },
+              "children": [
+                {
+                  "type": "Stack",
+                  "direction": "horizontal",
+                  "children": [
+                    {
+                      "type": "Button",
+                      "label": { "t": "question.askTeam" },
+                      "icon": "help",
+                      "variant": "secondary",
+                      "on": { "press": { "open": "ask-question", "params": { "article": "=params.id" } } }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

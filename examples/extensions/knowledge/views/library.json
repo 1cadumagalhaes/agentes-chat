@@ -1,0 +1,121 @@
+{
+  "ato": "2026-12",
+  "title": { "t": "library.title" },
+  "state": { "q": "", "category": null },
+  "data": {
+    "articles": { "from": "articles", "where": { "category": "=state.category" }, "search": "=state.q", "limit": 200 },
+    "all": { "from": "articles", "limit": 200 },
+    "feedback": { "from": "feedback", "where": { "helpful": true }, "limit": 500 },
+    "open": { "from": "questions", "where": { "status": "open" }, "count": true },
+    "latest": { "from": "questions", "where": { "status": "open" }, "order": "createdAt", "desc": true, "limit": 4 }
+  },
+  "root": {
+    "type": "Page",
+    "title": { "t": "library.title" },
+    "subtitle": { "t": "library.subtitle", "count": "=count(data.all)" },
+    "actions": [
+      {
+        "type": "Button",
+        "label": { "t": "question.ask" },
+        "icon": "help",
+        "variant": "primary",
+        "on": { "press": { "open": "ask-question" } }
+      }
+    ],
+    "children": [
+      {
+        "type": "Stack",
+        "direction": "horizontal",
+        "gap": "small",
+        "align": "center",
+        "wrap": true,
+        "children": [
+          { "type": "SearchField", "bind": "q", "placeholder": { "t": "library.search" } },
+          { "type": "Segmented", "bind": "category", "field": "articles.category", "all": { "t": "common.all" } }
+        ]
+      },
+      {
+        "type": "Split",
+        "main": {
+          "type": "Section",
+          "title": "=state.category ? label('articles', 'category', state.category) : t('library.allArticles')",
+          "description": "=state.q ? t('library.found', { count: count(data.articles) }) : t('library.articlesCount', { count: count(data.articles) })",
+          "children": [
+            {
+              "type": "List",
+              "items": "=data.articles",
+              "title": "=item.title",
+              "subtitle": "=item.summary",
+              "meta": "=state.category ? t('article.minutes', { count: item.readMinutes ?? 1 }) : label('articles', 'category', item.category)",
+              "leading": { "icon": "file" },
+              "on": { "press": { "open": "article", "params": { "id": "=item.id" } } },
+              "empty": {
+                "type": "Empty",
+                "icon": "search",
+                "title": "=state.q ? t('library.noMatch', { q: state.q }) : t('library.noneHere')",
+                "text": { "t": "library.noMatchText" },
+                "action": {
+                  "type": "Button",
+                  "label": { "t": "library.askThis" },
+                  "icon": "help",
+                  "variant": "primary",
+                  "on": { "press": { "open": "ask-question", "params": { "q": "=state.q" } } }
+                }
+              }
+            }
+          ]
+        },
+        "side": {
+          "type": "Stack",
+          "gap": "large",
+          "children": [
+            {
+              "type": "Section",
+              "title": { "t": "library.mostHelpful" },
+              "children": [
+                {
+                  "type": "List",
+                  "items": "=slice(sort(group(data.feedback, 'article'), it.count, 'desc'), 0, 5)",
+                  "title": "=first(data.all, it.id == item.key).title ?? ''",
+                  "meta": "=t('helpful.count', { count: item.count })",
+                  "on": { "press": { "open": "article", "params": { "id": "=item.key" } } },
+                  "empty": {
+                    "type": "Empty",
+                    "icon": "star",
+                    "title": { "t": "library.noVotes" },
+                    "text": { "t": "library.noVotesText" }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "Section",
+              "title": { "t": "library.openQuestions" },
+              "description": "=data.open ? t('library.openCount', { count: data.open }) : ''",
+              "actions": [
+                {
+                  "type": "Button",
+                  "visible": "=data.open > 0",
+                  "label": { "t": "common.seeAll" },
+                  "variant": "ghost",
+                  "on": { "press": { "open": "questions" } }
+                }
+              ],
+              "children": [
+                {
+                  "type": "List",
+                  "items": "=data.latest",
+                  "title": "=len(item.question) > 90 ? trim(slice(item.question, 0, 88)) + '…' : item.question",
+                  "subtitle": "=item.article ? (first(data.all, it.id == item.article).title ?? t('question.general')) : t('question.general')",
+                  "leading": { "person": "=item.createdBy" },
+                  "on": { "press": { "open": "question", "params": { "id": "=item.id" } } },
+                  "empty": { "type": "Empty", "icon": "check", "title": { "t": "library.noOpen" } }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
