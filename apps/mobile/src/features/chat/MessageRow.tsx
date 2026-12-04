@@ -182,6 +182,7 @@ import { aboveInset, QuoteAbove, QuotePlate } from "./QuoteLine";
 import { ReachLines } from "./ReachLines";
 import { Receipts } from "./Receipts";
 import { RelayQuote } from "./RelayQuote";
+import { RoutineHead } from "./RoutineHead";
 import {
   useRowConsultsPart,
   useRowDirectory,
@@ -331,6 +332,10 @@ function RowBody({
   // (that report's own line folds into this message). Unfolded, it comes back unfolded with its row (`keptOpen`).
   const routine = routineReplyOf(m);
   const [reportOpen, setReportOpen] = useState(() => keptOpen(`report:${m.id}`));
+  const toggleReport = () => {
+    keepOpen(`report:${m.id}`, !reportOpen);
+    setReportOpen(!reportOpen);
+  };
   const qc = useQueryClient();
   const orgId = useOrgId();
   const { org } = useOrg();
@@ -844,8 +849,9 @@ function RowBody({
           wrap
         />
       ) : null}
-      {routine ? (
-        // The tag opens the routine (Rotinas, as on the web); "Ver relatório" beside it unfolds the report.
+      {routine && !headed ? (
+        // On compact's one line and on a card alone: the tag opens the routine (Rotinas, as on the web); "Ver
+        // relatório" beside it unfolds the report. Elsewhere the message opens with its head (`RoutineHead`).
         <Tag
           icon="clock"
           label={t("channel.routineTag", { name: routine.name })}
@@ -853,12 +859,9 @@ function RowBody({
           hint={t("channel.routineTagTip")}
         />
       ) : null}
-      {routine && report ? (
+      {routine && report && !headed ? (
         <Pressable
-          onPress={() => {
-            keepOpen(`report:${m.id}`, !reportOpen);
-            setReportOpen(!reportOpen);
-          }}
+          onPress={toggleReport}
           accessibilityRole="button"
           accessibilityState={{ expanded: reportOpen }}
           hitSlop={NAME_LINE_SLOP}
@@ -966,7 +969,18 @@ function RowBody({
   // voice message is said in a bubble too: its player (and its words) inside it, under the name, as a message's words.
   const voiced = bubbled && Boolean(voiceOf(meta)) && !brainWait && !deviceWait && !choiceReply;
   const inBubble = (bubbled && Boolean(body) && !brainWait && !deviceWait && !choiceReply) || voiced;
-  const tagged = Boolean(app || reminder || via || surfaceTag || routine || talker || helping || m.pinned);
+  // A routine's message opens with its head (`RoutineHead`) wherever its words stand in a column, in a bubble or
+  // not; on compact's one line, and on a card alone, the routine stays a tag on the name line.
+  const headed = Boolean(routine) && !compact && Boolean(inBubble || words);
+  const tagged = Boolean(app || reminder || via || surfaceTag || (routine && !headed) || talker || helping || m.pinned);
+  const routineHead =
+    routine && headed ? (
+      <RoutineHead
+        name={routine.name}
+        onOpen={() => router.push(routineHref(routine.id))}
+        report={report ? { open: reportOpen, onToggle: toggleReport } : null}
+      />
+    ) : null;
   const opener = opened?.said ? <MessageText body={opened.said} selectable={false} accent={accent} /> : null;
   // Outside a bubble the line it opened with is a part of its own, as the web's second text.
   const openerPart = opener && words ? <View style={{ marginBottom: rhythm.part }}>{opener}</View> : opener;
@@ -1098,6 +1112,11 @@ function RowBody({
                         >
                           <ThreadBubbleVeil corners={THEIR_BUBBLE_CORNERS} />
                           {!grouped && (look.names || tagged) ? who(true) : null}
+                          {routineHead && !grouped && (look.names || tagged) ? (
+                            <View style={styles.headUnderName}>{routineHead}</View>
+                          ) : (
+                            routineHead
+                          )}
                           {quoteInWords}
                           {quote ? <QuotePlate reply={quote} onJump={onQuote} /> : null}
                           {opener}
@@ -1121,6 +1140,7 @@ function RowBody({
                     ) : (
                       <>
                         {nameLine && !askAlone ? who(false) : null}
+                        {routineHead}
                         {quoteInWords}
                         {pinLine}
                         {reportOpened}
@@ -1734,6 +1754,8 @@ const styles = StyleSheet.create({
   // On the words' first line: the slot's 2 over the words' own 1.
   slotMark: { marginTop: -1, justifyContent: "center" },
   whoTight: { marginBottom: 0 },
+  // A routine's head under the name line a bubble opens with (a channel's): a step apart.
+  headUnderName: { marginTop: 6 },
   bubbleEnd: { alignSelf: "flex-end" },
   retry: { fontWeight: "600", textDecorationLine: "underline" },
   // A row of actions on touch: 24 apart.

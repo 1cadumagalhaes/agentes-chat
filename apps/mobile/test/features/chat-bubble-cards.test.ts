@@ -82,8 +82,8 @@ test("one frame for every card in a message: the bubble's fill with no outline i
   for (const file of ["features/blocks/PollCard.tsx", "features/blocks/LiveBlock.tsx"])
     expect([file, src(file).includes("{card.bubble ? null : (")]).toEqual([file, true]);
   expect(src("features/blocks/ChoicesCard.tsx")).toContain("const sky = card.bubble ? null : (");
-  // The sides: a bubble's own 14, so a card's content starts where the words over it do.
-  expect(src("ui/rhythm.ts")).toContain("export const MESSAGE_CARD_X = 14;");
+  // The sides: a bubble's own 16, so a card's content starts where the words over it do.
+  expect(src("ui/rhythm.ts")).toContain("export const MESSAGE_CARD_X = 16;");
   expect(src("ui/RowAction.tsx")).toContain(
     "export const ROW_CARD_INSET = { paddingLeft: MESSAGE_CARD_X, paddingRight: MESSAGE_CARD_X - FACE_PAD } as const;",
   );
@@ -96,8 +96,8 @@ test("one frame for every card in a message: the bubble's fill with no outline i
     "features/files/MessageFiles.tsx",
   ])
     expect([file, src(file).includes("paddingHorizontal: MESSAGE_CARD_X")]).toEqual([file, true]);
-  // A tool block's head and rows on the same 14 (the lines' 4 and a row's own 10).
-  expect(src("features/chat/ToolCalls.tsx")).toContain("const ROW_PAD = 10;");
+  // A tool block's head and rows on the same 16 (the lines' 4 and a row's own 12).
+  expect(src("features/chat/ToolCalls.tsx")).toContain("const ROW_PAD = 12;");
 });
 
 test("one hierarchy for the words of every card in a message", () => {

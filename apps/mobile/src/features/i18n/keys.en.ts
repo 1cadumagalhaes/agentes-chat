@@ -1783,7 +1783,10 @@ export const featureKeysEn = {
     /** A task's second line while it waits on you: a request (its words follow after " · "), a question. */
     wantsOk: "Wants your OK",
     asked: "Asked you a question",
-    /** Before what a routine's run does now: "Routine · writing the summary". */
+    /**
+     * Before what a routine's run does now: "Routine · writing the summary"; and under a routine's name at the top of
+     * the message its run left (`RoutineHead`).
+     */
     routine: "Routine",
     /** The group over what it asks of you, on a task's screen. */
     asks: "What {{name}} asks",

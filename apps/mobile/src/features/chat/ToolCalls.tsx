@@ -1067,7 +1067,7 @@ export function ApprovalTrail({ approval: a, color }: { approval: Approval; colo
 }
 
 /** A call's row: its side padding, the logo's column (and its first line's height) and the gap to the phrase. */
-const ROW_PAD = 10;
+const ROW_PAD = 12;
 const LOGO = 20;
 const ROW_GAP = 10;
 /** Where a call's phrase starts in the block: why it failed and what it said between calls line up there. */
@@ -1084,7 +1084,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   // The block opens from here, 44 tall (a finger's target); its logos and words in the rows' columns (the lines'
-  // 4 of padding and a row's own 10: the message cards' 14).
+  // 4 of padding and a row's own 12: the message cards' 16).
   head: {
     flexDirection: "row",
     alignItems: "center",
