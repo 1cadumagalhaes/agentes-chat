@@ -17793,7 +17793,6 @@
       "emptyTitle": "チームに新しい画面とツールを",
       "empty": "拡張機能を使うと、CRM やサポート受信箱のような画面や、選んだエージェントが使えるツールを追加できます。",
       "actions": "{{name}}の操作",
-      "agents": "使用するエージェント",
       "update": "更新",
       "turnOff": "オフにする",
       "turnOn": "オンにする",
@@ -17943,6 +17942,13 @@
       "linkTitle": "{{host}}を開きますか？",
       "linkText": "このアドレスはアプリの外にあります。心当たりがある場合のみ開いてください。",
       "linkOpen": "開く",
+      "system": {
+        "id": "ID",
+        "createdAt": "作成日時",
+        "updatedAt": "更新日時",
+        "createdBy": "作成者",
+        "updatedBy": "更新者"
+      },
       "confirm": {
         "insert": "この{{item}}を作成しますか？",
         "update": "この{{item}}への変更を保存しますか？",

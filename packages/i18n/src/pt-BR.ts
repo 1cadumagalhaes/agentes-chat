@@ -19131,7 +19131,6 @@ export const ptBR = {
       empty:
         "Uma extensão traz telas como um CRM ou um atendimento, e ferramentas que os agentes que você escolher podem usar.",
       actions: "Ações de {{name}}",
-      agents: "Agentes que usam",
       update: "Atualizar",
       turnOff: "Desligar",
       turnOn: "Ligar",
@@ -19268,6 +19267,13 @@ export const ptBR = {
       linkTitle: "Abrir {{host}}?",
       linkText: "Este endereço fica fora do app. Abra só se você esperava por ele.",
       linkOpen: "Abrir",
+      system: {
+        id: "ID",
+        createdAt: "Criado em",
+        updatedAt: "Atualizado em",
+        createdBy: "Criado por",
+        updatedBy: "Atualizado por",
+      },
       confirm: {
         insert: "Criar {{item}}?",
         update: "Salvar {{item}}?",

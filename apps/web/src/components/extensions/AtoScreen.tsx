@@ -76,6 +76,8 @@ export function AtoScreen({
   const platform: AtoPlatform = {
     locales: [i18n.language],
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    // The workspace's, not the person's: every member reads the same amount the same way.
+    currency: extension.currency,
     user: { id: me?.id ?? "", name: me?.name ?? "" },
     directory: {
       name: (id, agent) => (agent ? dir.anyAgent(id)?.name : dir.memberById.get(id)?.name) ?? null,
@@ -112,6 +114,7 @@ export function AtoScreen({
     navigate: onNavigate,
     back: onBack,
     fieldError: (problem: FieldProblem) => fieldProblemText(t, problem),
+    systemLabel: (field) => t(`extensions.screen.system.${field}`),
   };
 
   const { frames } = useAtoController({ orgId: org.id, extension, view, params, platform });

@@ -32,7 +32,7 @@ const encode = (value: unknown) => new TextEncoder().encode(JSON.stringify(value
  * An example package, read as the server reads it. `newer` makes the next version of it, whose agents may also delete
  * in one of its tables: an update that asks for one thing more.
  */
-function example(name: "crm" | "support", newer?: { version: string; agentsDelete: string }): Bundle {
+function example(name: "crm" | "support", newer?: { version: string; agentsDelete?: string }): Bundle {
   const dir = join(EXAMPLES, name);
   const files: PackageFile[] = [];
   const walk = (folder: string) => {
@@ -45,7 +45,7 @@ function example(name: "crm" | "support", newer?: { version: string; agentsDelet
       const path = relative(dir, full).split("\\").join("/");
       let bytes: Uint8Array = new Uint8Array(readFileSync(full));
       if (newer && path === "extension.json") bytes = encode({ ...decode(bytes), version: newer.version });
-      if (newer && path === "data/schema.json") {
+      if (newer?.agentsDelete && path === "data/schema.json") {
         const schema = decode(bytes) as { tables: Record<string, { agents?: Record<string, boolean> }> };
         const table = schema.tables[newer.agentsDelete];
         if (table) table.agents = { ...table.agents, delete: true };
@@ -216,7 +216,27 @@ describe("Settings › Extensões", () => {
     await click(within(dialog()).getByRole("button", { name: "Continuar" }));
     await settle(6);
     expect(within(dialog()).getByRole("alert").textContent).toBe("Este pacote não é uma versão de CRM.");
-    expect((within(dialog()).getByRole("button", { name: "Instalar" }) as HTMLButtonElement).disabled).toBe(true);
+    // Nothing to agree to: the reason and Close.
+    expect(within(dialog()).queryByRole("button", { name: "Instalar" })).toBeNull();
+    expect(dialog().textContent).not.toContain("Tudo o que ela pode fazer");
+    // The footer's Close (the corner's is named the same).
+    await click(within(dialog()).getAllByRole("button", { name: "Fechar" }).at(-1) as HTMLElement);
+    await settle(2);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+
+    // The same version again is a fact, not an error: no arrow from it to itself, and nothing to press but Close.
+    await fromMenu("CRM", "Atualizar");
+    ext.nextPreview = ext.previewOf(example("crm", { version: "1.1.0" }), {
+      blocked: { code: "extension.already_installed", message: "This version is already installed" },
+    });
+    await pickFile(dialog(), new File(["v2"], "crm-1.1.0.agentes"));
+    await click(within(dialog()).getByRole("button", { name: "Continuar" }));
+    await settle(6);
+    expect(within(dialog()).getByRole("status").textContent).toBe("Esta versão já está instalada.");
+    expect(within(dialog()).queryByRole("alert")).toBeNull();
+    expect(dialog().textContent).toContain("Acme · versão 1.1.0 · MIT");
+    expect(within(dialog()).queryByRole("button", { name: "Atualizar para 1.1.0" })).toBeNull();
+    expect(within(dialog()).getAllByRole("button", { name: "Fechar" })).toHaveLength(2);
   });
 
   test("turned off, its screens rest and its records stay; removing it asks first", async () => {
@@ -228,7 +248,7 @@ describe("Settings › Extensões", () => {
       within(menu)
         .getAllByRole("menuitem")
         .map((m) => m.textContent),
-    ).toEqual(["Agentes que usam", "Atualizar", "Desligar", "Remover"]);
+    ).toEqual(["Escolher agentes", "Atualizar", "Desligar", "Remover"]);
     await click(within(menu).getByRole("menuitem", { name: "Desligar" }));
     await settle(6);
     expect(calls(state, "extensions.setStatus")).toEqual([["ext-1", "disabled"]]);
@@ -343,7 +363,7 @@ describe("the agents that use its tools", () => {
     const { api, state, ext } = extensionsApi();
     ext.add(example("crm"));
     await openSettings(api);
-    await fromMenu("CRM", "Agentes que usam");
+    await fromMenu("CRM", "Escolher agentes");
     const d = screen().getByRole("dialog", { name: "Agentes que usam CRM" });
     await pickOption(d, "Adicionar agente", "Ada");
     await pickOption(d, "O que Ada pode fazer", "Ler");

@@ -19044,7 +19044,6 @@
       "emptyTitle": "De nouveaux écrans et outils pour votre équipe",
       "empty": "Une extension apporte des écrans comme un CRM ou une boîte de support, et des outils que les agents de votre choix peuvent utiliser.",
       "actions": "Actions pour {{name}}",
-      "agents": "Agents qui l'utilisent",
       "update": "Mettre à jour",
       "turnOff": "Désactiver",
       "turnOn": "Activer",
@@ -19196,6 +19195,13 @@
       "linkTitle": "Ouvrir {{host}} ?",
       "linkText": "Cette adresse est en dehors de l'app. Ouvrez-la seulement si vous l'attendiez.",
       "linkOpen": "Ouvrir",
+      "system": {
+        "id": "ID",
+        "createdAt": "Créé le",
+        "updatedAt": "Mis à jour le",
+        "createdBy": "Créé par",
+        "updatedBy": "Mis à jour par"
+      },
       "confirm": {
         "insert": "Créer : {{item}} ?",
         "update": "Enregistrer les modifications de : {{item}} ?",

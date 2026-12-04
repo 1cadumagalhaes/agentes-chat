@@ -29,7 +29,7 @@ import { useOrg } from "@/components/org-context";
 import { fileToBase64 } from "@/components/ProfilePhoto";
 import { hasFiles } from "@/lib/obsidian";
 import { atoIcon } from "./ato-icons";
-import { changeText, opText, splitOp, type TableOp } from "./capabilities";
+import { changeText, splitOp, type TableOp } from "./capabilities";
 import { extensionErrorText } from "./words";
 
 /**
@@ -141,6 +141,10 @@ export function InstallExtensionDialog({
   if (review) {
     const p = review.preview;
     const updating = p.current !== null;
+    // A package that can't go in (another extension's, or one the installed version refuses): the reason and Close,
+    // with nothing to agree to. The same file again isn't a mistake, so it reads as a fact, not an error.
+    const refused = elsewhere || Boolean(p.blocked);
+    const same = p.blocked?.code === "extension.already_installed";
     return (
       <Dialog
         open
@@ -170,12 +174,12 @@ export function InstallExtensionDialog({
             {elsewhere && current ? (
               <Alert>{t("extensions.review.notThisOne", { name: current.name })}</Alert>
             ) : p.blocked ? (
-              <Alert>
+              <Alert tone={same ? "neutral" : "danger"} icon={same ? "check" : "alert"}>
                 {extensionErrorText(t, new ApiError(409, p.blocked.code, p.blocked.message), i18n.language)}
               </Alert>
             ) : null}
-            {updating ? <Changes preview={p} /> : <Everything preview={p} />}
-            {p.readme && (
+            {!refused && (updating ? <Changes preview={p} /> : <Everything preview={p} />)}
+            {!refused && p.readme && (
               <Disclosure summary={t("extensions.review.readme")} className="ext-review__more">
                 {/* The package's own words, as text: nothing in them is markup or a link. */}
                 <div className="ext-review__readme">{p.readme}</div>
@@ -186,16 +190,13 @@ export function InstallExtensionDialog({
         </Locked>
         <DialogFooter>
           <Button onClick={onClose} disabled={install.isPending}>
-            {t("common.cancel")}
+            {refused ? t("common.close") : t("common.cancel")}
           </Button>
-          <Button
-            variant="primary"
-            loading={install.isPending}
-            disabled={busy || Boolean(p.blocked) || elsewhere}
-            onClick={confirm}
-          >
-            {updating ? t("extensions.review.update", { version: p.version }) : t("extensions.review.install")}
-          </Button>
+          {!refused && (
+            <Button variant="primary" loading={install.isPending} disabled={busy} onClick={confirm}>
+              {updating ? t("extensions.review.update", { version: p.version }) : t("extensions.review.install")}
+            </Button>
+          )}
         </DialogFooter>
       </Dialog>
     );
@@ -310,13 +311,13 @@ export function InstallExtensionDialog({
   );
 }
 
-/** Its mark and name, who publishes it and which version (from which, on an update), then who signed it. */
+/** Its mark and name, who publishes it and which version (from which, on an update to another), then who signed it. */
 function ReviewHead({ preview: p }: { preview: ExtensionPreview }) {
   const { t } = useTranslation();
   const site = p.homepage && isPackageUrl(p.homepage) ? hostOf(p.homepage) : null;
   const facts = [
     p.publisher.name,
-    p.current
+    p.current && p.current.version !== p.version
       ? t("extensions.review.versionFrom", { from: p.current.version, to: p.version })
       : t("extensions.review.version", { version: p.version }),
     ...(p.license ? [p.license] : []),
@@ -407,7 +408,17 @@ function Everything({ preview: p }: { preview: ExtensionPreview }) {
   const label = (name: string) => p.tables.find((x) => x.name === name)?.label ?? name;
   const agentTables = p.tables.filter((x) => x.agents.read || x.agents.write || x.agents.delete);
   const writes = byTable(p.capabilities.writes);
-  const sensitive = p.capabilities.sensitive.map(splitOp).filter((w): w is TableOp => w !== null);
+  const sensitive = byTable(p.capabilities.sensitive);
+  const opLines = (ops: Map<string, TableOp["op"][]>) => (
+    <ul className="ext-review__lines">
+      {[...ops].map(([table, list]) => (
+        <li key={table}>
+          <span className="ext-review__what">{label(table)}</span>{" "}
+          {list.map((op) => t(`extensions.review.op.${op}`)).join(" · ")}
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <div className="ext-review__parts">
       <Part icon="sidebar" title={t("extensions.review.pages")}>
@@ -420,14 +431,7 @@ function Everything({ preview: p }: { preview: ExtensionPreview }) {
       </Part>
       {writes.size > 0 && (
         <Part icon="edit" title={t("extensions.review.screens")}>
-          <ul className="ext-review__lines">
-            {[...writes].map(([table, ops]) => (
-              <li key={table}>
-                <span className="ext-review__what">{label(table)}</span>{" "}
-                {ops.map((op) => t(`extensions.review.op.${op}`)).join(" · ")}
-              </li>
-            ))}
-          </ul>
+          {opLines(writes)}
         </Part>
       )}
       <Part icon="agent" title={t("extensions.review.agents")}>
@@ -459,9 +463,9 @@ function Everything({ preview: p }: { preview: ExtensionPreview }) {
           </ul>
         </Part>
       )}
-      {sensitive.length > 0 && (
+      {sensitive.size > 0 && (
         <Part icon="approve" title={t("extensions.review.sensitive")}>
-          {list(sensitive.map((w) => opText(t, w, p.tables)))}
+          {opLines(sensitive)}
         </Part>
       )}
     </div>

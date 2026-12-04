@@ -19065,7 +19065,6 @@
       "emptyTitle": "Nuove schermate e strumenti per il tuo team",
       "empty": "Un'estensione porta schermate come un CRM o una casella di supporto, e strumenti che gli agenti che scegli possono usare.",
       "actions": "Azioni per {{name}}",
-      "agents": "Agenti che la usano",
       "update": "Aggiorna",
       "turnOff": "Disattiva",
       "turnOn": "Attiva",
@@ -19217,6 +19216,13 @@
       "linkTitle": "Aprire {{host}}?",
       "linkText": "Questo indirizzo è fuori dall'app. Aprilo solo se te lo aspettavi.",
       "linkOpen": "Apri",
+      "system": {
+        "id": "ID",
+        "createdAt": "Creato",
+        "updatedAt": "Aggiornato",
+        "createdBy": "Creato da",
+        "updatedBy": "Aggiornato da"
+      },
       "confirm": {
         "insert": "Creare: {{item}}?",
         "update": "Salvare le modifiche a: {{item}}?",

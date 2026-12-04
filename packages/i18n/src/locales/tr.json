@@ -18369,7 +18369,6 @@
       "emptyTitle": "Ekibin için yeni ekranlar ve araçlar",
       "empty": "Bir uzantı, CRM ya da destek gelen kutusu gibi ekranlar ve seçtiğin ajanların kullanabileceği araçlar getirir.",
       "actions": "{{name}} için işlemler",
-      "agents": "Kullanan ajanlar",
       "update": "Güncelle",
       "turnOff": "Kapat",
       "turnOn": "Aç",
@@ -18520,6 +18519,13 @@
       "linkTitle": "{{host}} açılsın mı?",
       "linkText": "Bu adres uygulamanın dışında. Yalnızca beklediysen aç.",
       "linkOpen": "Aç",
+      "system": {
+        "id": "ID",
+        "createdAt": "Oluşturulma",
+        "updatedAt": "Güncellenme",
+        "createdBy": "Oluşturan",
+        "updatedBy": "Güncelleyen"
+      },
       "confirm": {
         "insert": "Oluşturulsun mu: {{item}}?",
         "update": "Değişiklikler kaydedilsin mi: {{item}}?",

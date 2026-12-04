@@ -623,6 +623,7 @@ html:not([data-pointer]) .wg__resolve:focus-visible {
 }
 /* Only the number, whole: never cut, even when it is wider than its bar. */
 .wk-bar__v {
+  flex-shrink: 0;
   margin-bottom: 3px;
   font-size: 13px;
   font-weight: 700;
@@ -635,7 +636,12 @@ html:not([data-pointer]) .wg__resolve:focus-visible {
 .wk-bar[data-alert] .wk-bar__v {
   color: var(--warn);
 }
+/*
+ * A bar keeps its share of the height, never squeezed by its number: the tallest one's number stands in the room
+ * `.wk-bars` keeps above the bars (its top padding), so 120 reads more than twice 53.
+ */
 .wk-bar__b {
+  flex-shrink: 0;
   width: 100%;
   max-width: 56px;
   box-sizing: border-box;

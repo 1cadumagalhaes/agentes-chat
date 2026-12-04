@@ -17785,7 +17785,6 @@
       "emptyTitle": "팀을 위한 새로운 화면과 도구",
       "empty": "확장 프로그램을 설치하면 CRM이나 지원 수신함 같은 화면과, 선택한 에이전트가 쓸 수 있는 도구를 추가할 수 있어요.",
       "actions": "{{name}} 작업",
-      "agents": "사용하는 에이전트",
       "update": "업데이트",
       "turnOff": "끄기",
       "turnOn": "켜기",
@@ -17935,6 +17934,13 @@
       "linkTitle": "{{host}}을(를) 열까요?",
       "linkText": "이 주소는 앱 밖에 있어요. 예상한 경우에만 열어 주세요.",
       "linkOpen": "열기",
+      "system": {
+        "id": "ID",
+        "createdAt": "생성일",
+        "updatedAt": "수정일",
+        "createdBy": "생성자",
+        "updatedBy": "수정자"
+      },
       "confirm": {
         "insert": "이 {{item}}을(를) 만들까요?",
         "update": "이 {{item}}의 변경 사항을 저장할까요?",

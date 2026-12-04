@@ -112,4 +112,11 @@ describe("AccessDialog", () => {
     const options = await optionsOpen();
     expect(options.map((o) => o.textContent)).toEqual(["Bia"]);
   });
+
+  test("with everyone on the list, there is no one to add", () => {
+    setup({ listed: { ana: "view", bia: "edit", caio: "view" } });
+    const d = within(body().getByRole("dialog"));
+    expect(d.getByRole("combobox", { name: "Nível de Caio" })).toBeTruthy();
+    expect(d.queryByRole("combobox", { name: "Adicionar" })).toBeNull();
+  });
 });

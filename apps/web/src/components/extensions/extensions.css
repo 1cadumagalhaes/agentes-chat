@@ -286,6 +286,10 @@
   padding: var(--space-4);
   min-height: 220px;
 }
+/* A page's chart is a dashboard's large one, not a home tile: its bars as tall as there (`.nwc[data-size="l"]`). */
+.ext-chart :is(.wk-bars, .wk-build__dither) {
+  height: 200px;
+}
 .ext-chart__title {
   margin: 0;
   font-size: var(--text-md);
@@ -614,10 +618,17 @@ button.ext-row {
   font-size: var(--text-sm);
   color: var(--muted);
 }
+/* The panel's page, its sides on the header's title (18px, as a task's panel): never flush with the panel's edge. */
 .ext-panel__body {
+  --pane-x: 18px;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  padding: 14px var(--pane-x) 18px;
+}
+/* A panel is already a form's measure: its form takes the panel's width, not a page's 560px. */
+.ext-panel__body .ext-form {
+  max-width: none;
 }
 .ext-dialog {
   display: flex;

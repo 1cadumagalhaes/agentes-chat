@@ -17862,7 +17862,6 @@
       "emptyTitle": "为团队带来新页面和工具",
       "empty": "扩展可以带来 CRM 或客服收件箱这样的页面，以及你选定的智能体可以使用的工具。",
       "actions": "{{name}}的操作",
-      "agents": "使用它的智能体",
       "update": "更新",
       "turnOff": "关闭",
       "turnOn": "开启",
@@ -18012,6 +18011,13 @@
       "linkTitle": "要打开{{host}}吗？",
       "linkText": "此地址在应用之外。只有在你预期会打开时才继续。",
       "linkOpen": "打开",
+      "system": {
+        "id": "ID",
+        "createdAt": "创建时间",
+        "updatedAt": "更新时间",
+        "createdBy": "创建者",
+        "updatedBy": "更新者"
+      },
       "confirm": {
         "insert": "要创建此{{item}}吗？",
         "update": "要保存对此{{item}}的更改吗？",

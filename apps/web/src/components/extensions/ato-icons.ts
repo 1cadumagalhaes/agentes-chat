@@ -32,7 +32,7 @@ const ICONS: Record<AtoIcon, IconName> = {
   chart: "chart",
   table: "table",
   list: "list",
-  board: "issues",
+  board: "board",
   inbox: "inbox",
   bell: "bell",
   file: "file",

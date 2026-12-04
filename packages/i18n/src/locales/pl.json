@@ -19658,7 +19658,6 @@
       "emptyTitle": "Nowe ekrany i narzędzia dla twojego zespołu",
       "empty": "Rozszerzenie dodaje ekrany, takie jak CRM czy skrzynka wsparcia, oraz narzędzia, z których mogą korzystać wybrani przez ciebie agenci.",
       "actions": "Działania dla: {{name}}",
-      "agents": "Agenci, którzy z niego korzystają",
       "update": "Zaktualizuj",
       "turnOff": "Wyłącz",
       "turnOn": "Włącz",
@@ -19811,6 +19810,13 @@
       "linkTitle": "Otworzyć {{host}}?",
       "linkText": "Ten adres jest poza aplikacją. Otwórz go tylko wtedy, gdy się go spodziewasz.",
       "linkOpen": "Otwórz",
+      "system": {
+        "id": "ID",
+        "createdAt": "Utworzono",
+        "updatedAt": "Zaktualizowano",
+        "createdBy": "Utworzone przez",
+        "updatedBy": "Zaktualizowane przez"
+      },
       "confirm": {
         "insert": "Utworzyć: {{item}}?",
         "update": "Zapisać zmiany w: {{item}}?",

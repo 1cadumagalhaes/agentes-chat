@@ -583,6 +583,11 @@ export const extraIcons = {
     ["rect", { x: "3.5", y: "11", width: "5.5", height: "5.5", rx: "1.6" }],
     ["rect", { x: "11", y: "11", width: "5.5", height: "5.5", rx: "1.6" }],
   ],
+  /** Extensions (ADR 0275): a board, three columns of cards (an extension's pipeline); not Issues' glyph, a place. */
+  board: [
+    ["rect", { x: "3", y: "3.5", width: "14", height: "13", rx: "2.5" }],
+    ["path", { d: "M6.5 7v6M10 7v3.5M13.5 7v4.5" }],
+  ],
   /** Extensions (ADR 0275): a puzzle piece, a knob on its top and on its right; an extension's mark where it names none. */
   puzzle: [
     [

@@ -19328,7 +19328,6 @@ export const en = {
       emptyTitle: "New screens and tools for your team",
       empty: "An extension brings screens like a CRM or a support inbox, and tools the agents you choose can use.",
       actions: "Actions for {{name}}",
-      agents: "Agents that use it",
       update: "Update",
       turnOff: "Turn off",
       turnOn: "Turn on",
@@ -19465,6 +19464,14 @@ export const en = {
       linkTitle: "Open {{host}}?",
       linkText: "This address is outside the app. Open it only if you expected it.",
       linkOpen: "Open",
+      /** The fields every record has, set by the platform: a package can't name them, so a screen shows these. */
+      system: {
+        id: "ID",
+        createdAt: "Created",
+        updatedAt: "Updated",
+        createdBy: "Created by",
+        updatedBy: "Updated by",
+      },
       confirm: {
         insert: "Create this {{item}}?",
         update: "Save the changes to this {{item}}?",

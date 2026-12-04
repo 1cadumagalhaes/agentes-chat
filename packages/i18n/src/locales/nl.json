@@ -18514,7 +18514,6 @@
       "emptyTitle": "Nieuwe schermen en tools voor je team",
       "empty": "Een extensie brengt schermen zoals een CRM of een supportinbox, en tools die de agents die je kiest kunnen gebruiken.",
       "actions": "Acties voor {{name}}",
-      "agents": "Agents die het gebruiken",
       "update": "Bijwerken",
       "turnOff": "Uitschakelen",
       "turnOn": "Inschakelen",
@@ -18665,6 +18664,13 @@
       "linkTitle": "{{host}} openen?",
       "linkText": "Dit adres staat buiten de app. Open het alleen als je het verwachtte.",
       "linkOpen": "Openen",
+      "system": {
+        "id": "ID",
+        "createdAt": "Aangemaakt",
+        "updatedAt": "Bijgewerkt",
+        "createdBy": "Aangemaakt door",
+        "updatedBy": "Bijgewerkt door"
+      },
       "confirm": {
         "insert": "Aanmaken: {{item}}?",
         "update": "Wijzigingen opslaan voor: {{item}}?",

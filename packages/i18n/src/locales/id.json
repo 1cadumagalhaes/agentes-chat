@@ -17853,7 +17853,6 @@
       "emptyTitle": "Layar dan alat baru untuk tim Anda",
       "empty": "Ekstensi menghadirkan layar seperti CRM atau kotak masuk dukungan, serta alat yang bisa dipakai agen yang Anda pilih.",
       "actions": "Tindakan untuk {{name}}",
-      "agents": "Agen yang memakainya",
       "update": "Perbarui",
       "turnOff": "Matikan",
       "turnOn": "Nyalakan",
@@ -18003,6 +18002,13 @@
       "linkTitle": "Buka {{host}}?",
       "linkText": "Alamat ini berada di luar aplikasi. Buka hanya jika Anda memang menunggunya.",
       "linkOpen": "Buka",
+      "system": {
+        "id": "ID",
+        "createdAt": "Dibuat",
+        "updatedAt": "Diperbarui",
+        "createdBy": "Dibuat oleh",
+        "updatedBy": "Diperbarui oleh"
+      },
       "confirm": {
         "insert": "Buat: {{item}}?",
         "update": "Simpan perubahan: {{item}}?",

@@ -162,7 +162,7 @@ function ExtensionRow({
           >
             {on && mayGrant && ext.agentLevels.length > 0 && (
               <MenuItem icon="agent" onSelect={onAgents}>
-                {t("extensions.settings.agents")}
+                {t("extensions.settings.chooseAgents")}
               </MenuItem>
             )}
             <MenuItem icon="refresh" onSelect={onUpdate}>
@@ -190,11 +190,14 @@ function ExtensionRow({
   );
 }
 
-/** Who publishes it, its version, and whether its publisher signed it (unsigned in the attention color). */
+/**
+ * Who publishes it, its version, and whether its publisher signed it (unsigned in the attention color), as one line:
+ * the row's body stacks its children.
+ */
 function ExtensionFacts({ ext }: { ext: ExtensionSummary }) {
   const { t } = useTranslation();
   return (
-    <>
+    <span>
       {[ext.publisher.name, t("extensions.review.version", { version: ext.version })].join(" · ")}
       {" · "}
       {ext.signed ? (
@@ -202,7 +205,7 @@ function ExtensionFacts({ ext }: { ext: ExtensionSummary }) {
       ) : (
         <span className="ext-install__unsigned">{t("extensions.settings.unsigned")}</span>
       )}
-    </>
+    </span>
   );
 }
 

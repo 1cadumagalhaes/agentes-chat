@@ -149,7 +149,8 @@ export function AccessDialog<L extends string = string>({
       <Locked when={Boolean(saving)}>
         <DialogBody className="ac-access">
           {note && <p className="ac-access__note">{note}</p>}
-          {!readOnly && (
+          {/* With everyone already on the list there is no one to add: no search that could only say "no one". */}
+          {!readOnly && addable.length > 0 && (
             <SearchSelect
               value={undefined}
               placeholder={labels.add}

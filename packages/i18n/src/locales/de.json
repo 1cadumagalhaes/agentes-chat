@@ -18449,7 +18449,6 @@
       "emptyTitle": "Neue Bildschirme und Tools für dein Team",
       "empty": "Eine Erweiterung bringt Bildschirme wie ein CRM oder ein Support-Postfach mit und Tools, die die von dir gewählten Agenten nutzen können.",
       "actions": "Aktionen für {{name}}",
-      "agents": "Agenten, die sie nutzen",
       "update": "Aktualisieren",
       "turnOff": "Ausschalten",
       "turnOn": "Einschalten",
@@ -18600,6 +18599,13 @@
       "linkTitle": "{{host}} öffnen?",
       "linkText": "Diese Adresse liegt außerhalb der App. Öffne sie nur, wenn du sie erwartet hast.",
       "linkOpen": "Öffnen",
+      "system": {
+        "id": "ID",
+        "createdAt": "Erstellt",
+        "updatedAt": "Aktualisiert",
+        "createdBy": "Erstellt von",
+        "updatedBy": "Aktualisiert von"
+      },
       "confirm": {
         "insert": "Erstellen: {{item}}?",
         "update": "Änderungen speichern an: {{item}}?",

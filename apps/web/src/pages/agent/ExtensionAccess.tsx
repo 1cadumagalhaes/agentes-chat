@@ -71,7 +71,12 @@ function ExtensionRowAccess({
     );
   return (
     <LevelRow
-      icon={<Icon name={atoIcon(ext.icon)} />}
+      // The tile the built-in areas' rows use, with the extension's mark from our own icon set.
+      icon={
+        <span className="connector-icon connector-icon--mono" aria-hidden="true">
+          <Icon name={atoIcon(ext.icon)} />
+        </span>
+      }
       name={ext.name}
       hint={shown === "none" ? undefined : t(`extensions.agent.levelText.${shown}`, { name: ext.name })}
       levels={LEVELS.filter((l) => l === "none" || l === level || ext.agentLevels.some((x) => x === l))}

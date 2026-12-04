@@ -18965,7 +18965,6 @@
       "emptyTitle": "Pantallas y herramientas nuevas para tu equipo",
       "empty": "Una extensión trae pantallas como un CRM o una bandeja de soporte, y herramientas que pueden usar los agentes que elijas.",
       "actions": "Acciones de {{name}}",
-      "agents": "Agentes que la usan",
       "update": "Actualizar",
       "turnOff": "Desactivar",
       "turnOn": "Activar",
@@ -19117,6 +19116,13 @@
       "linkTitle": "¿Abrir {{host}}?",
       "linkText": "Esta dirección está fuera de la app. Ábrela solo si la esperabas.",
       "linkOpen": "Abrir",
+      "system": {
+        "id": "ID",
+        "createdAt": "Creado",
+        "updatedAt": "Actualizado",
+        "createdBy": "Creado por",
+        "updatedBy": "Actualizado por"
+      },
       "confirm": {
         "insert": "¿Crear: {{item}}?",
         "update": "¿Guardar los cambios de: {{item}}?",

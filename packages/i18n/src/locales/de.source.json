@@ -45338,9 +45338,6 @@
   "extensions.settings.actions": {
     "value": "Actions for {{name}}"
   },
-  "extensions.settings.agents": {
-    "value": "Agents that use it"
-  },
   "extensions.settings.update": {
     "value": "Update"
   },
@@ -45718,6 +45715,21 @@
   },
   "extensions.screen.linkOpen": {
     "value": "Open"
+  },
+  "extensions.screen.system.id": {
+    "value": "ID"
+  },
+  "extensions.screen.system.createdAt": {
+    "value": "Created"
+  },
+  "extensions.screen.system.updatedAt": {
+    "value": "Updated"
+  },
+  "extensions.screen.system.createdBy": {
+    "value": "Created by"
+  },
+  "extensions.screen.system.updatedBy": {
+    "value": "Updated by"
   },
   "extensions.screen.confirm.insert": {
     "value": "Create this {{item}}?"

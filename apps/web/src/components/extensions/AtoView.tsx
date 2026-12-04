@@ -9,6 +9,7 @@ import type {
   RMenu,
   RNode,
   ROption,
+  RStack,
   RThread,
   RValue,
 } from "@agenteschat/ato/runtime";
@@ -36,7 +37,9 @@ import {
   Tabs,
   Textarea,
   TimeSelect,
+  useDarkTheme,
   WidgetBody,
+  widgetTileVars,
 } from "@agenteschat/ui";
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -64,6 +67,11 @@ const VARIANTS: Record<RButton["variant"], ButtonVariant> = {
   danger: "danger",
 };
 
+/** Controls a list's toolbar holds: a row of them is the kit's toolbar, every control one height (32; 40 on touch). */
+const TOOLBAR_CONTROLS = new Set<RNode["type"]>(["SearchField", "Segmented", "Select"]);
+const toolbarOf = (node: RStack) =>
+  node.direction === "horizontal" && node.children.some((c) => TOOLBAR_CONTROLS.has(c.type));
+
 export function AtoNodes({ nodes }: { nodes: readonly RNode[] }) {
   return nodes.map((n) => <AtoNode key={n.key} node={n} />);
 }
@@ -82,7 +90,7 @@ export function AtoNode({ node }: { node: RNode }): ReactNode {
     case "Stack":
       return (
         <div
-          className="ext-stack"
+          className={toolbarOf(node) ? "ext-stack ac-toolbar" : "ext-stack"}
           data-direction={node.direction}
           data-gap={node.gap}
           data-align={node.align}
@@ -338,9 +346,13 @@ function NoticeNode({ tone, title, text }: { tone: Tone; title: string | null; t
 
 // ── Collections ───────────────────────────────────────────────────────────────────────────────────────────────────
 
+/** An extension's charts in the product's blue: they belong to no agent, whose color a widget would wear. */
+const CHART_COLOR = "sky";
+
 function ChartNode({ node }: { node: Extract<RNode, { type: "Chart" }> }) {
   const { i18n } = useTranslation();
   const words = useWidgetWords();
+  const dark = useDarkTheme();
   const labels = node.points.map((p) => p.label);
   const values = node.points.map((p) => p.value);
   const unit = node.unit ?? undefined;
@@ -355,12 +367,13 @@ function ChartNode({ node }: { node: Extract<RNode, { type: "Chart" }> }) {
             ? { kind: "funnel", steps: node.points.map((p) => ({ label: p.label, value: p.value })) }
             : { kind: "share", parts: node.points.map((p) => ({ label: p.label, value: p.value })), unit };
   return (
-    <Card className="ext-chart" aria-label={node.title ?? undefined}>
+    // The kit's chart reads its stroke and dither from the box around it (`widgetTileVars`), as a widget's card sets.
+    <Card className="ext-chart" aria-label={node.title ?? undefined} style={widgetTileVars(CHART_COLOR, dark)}>
       {node.title && <h3 className="ext-chart__title">{node.title}</h3>}
       <WidgetBody
         spec={spec}
         status="ok"
-        color="sky"
+        color={CHART_COLOR}
         size={{ w: 2, h: 1 }}
         locale={i18n.language}
         label={node.title ?? undefined}
