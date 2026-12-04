@@ -709,11 +709,18 @@ html:not([data-pointer]) .rq__choice:focus-visible {
   background: var(--ok);
 }
 /*
- * A card with a heading, decided: folded to its title and one line of how it ended, who did it and when, in that
- * state's color (the pixel mark first: green when it went through, red when a person refused it, quiet otherwise).
+ * A card with a heading, decided: one line of how it ended, who did it and when, in that state's color (the pixel mark
+ * first: green when it went through, red when a person refused it, quiet otherwise), in the buttons' place: under its
+ * title, or under what it did (its preview, "Ver …") as far as the buttons stood from them.
  */
 .rq__result {
   margin-top: 4px;
+}
+.rq > :is(.rq__preview, .rq__details, .rq__well) + .rq__result {
+  margin-top: 12px;
+}
+.rq > .rq__more + .rq__result {
+  margin-top: 8px;
 }
 .rq__result-line {
   display: flex;

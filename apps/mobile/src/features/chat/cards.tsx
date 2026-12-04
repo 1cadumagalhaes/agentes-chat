@@ -597,8 +597,9 @@ function ApprovalGroupItem({
  * the agent's why in three lines; its one warning when it has one; what will change (the text it writes, as the app
  * draws messages, or the email as it goes); "See the whole request ›" pushing the request's screen, where when to ask
  * for its agent is changed; then "Approve" (held for a second when the risk is high) beside "Refuse". No deadline counts
- * down on it. Who can't decide reads who it waits for. Decided, it folds to its title and how it ended in that state's
- * color, with when: the card's one time then.
+ * down on it. Who can't decide reads who it waits for. Decided, what it does stays (the title, where, what changes and
+ * "See the whole request ›") and how it ended takes the buttons' place, in that state's color, with when: the card's
+ * one time then.
  */
 function ApprovalAsk({ approval: a }: { approval: Approval }) {
   const { t, i18n } = useTranslation();
@@ -618,9 +619,10 @@ function ApprovalAsk({ approval: a }: { approval: Approval }) {
   const title = approvalHeadline(t, a, i18n.language);
   const where = useApprovalWhere(a, title);
   const decided = Boolean(answer);
-  const change = decided ? null : approvalChange(a);
-  // What will change: the text it writes, else an email or a message as it goes; nothing once decided.
-  const preview = decided ? undefined : change ? (
+  const change = approvalChange(a);
+  // What it changes: the text it writes, else an email or a message as it goes; once decided it stays, so what was
+  // approved is still there to read.
+  const preview = change ? (
     <ApprovalChangePreview change={change} />
   ) : hasApprovalPreview(a) ? (
     <ApprovalPreview approval={a} />
