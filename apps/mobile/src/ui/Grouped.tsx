@@ -105,6 +105,8 @@ const SMALL_TEXT = ANDROID
   : ({ variant: "footnote", tone: "faint" } as const);
 /** The explanation under a group: faint on iOS, the secondary ink on Android (Material's body small). */
 const FOOTER_TONE = ANDROID ? "muted" : "faint";
+/** A row value's color for what it says (`valueTone`): a stage in amber reads as waiting, in the accent as news. */
+const VALUE_TONE = { ok: "ok", danger: "danger", warn: "warn", info: "agent" } as const;
 
 /** How far a nested row (`tree`: a phone under its computer) moves in, and where its branch line runs. */
 const NEST = 24;
@@ -528,16 +530,7 @@ function Row({
   const tone = danger ? c.danger : accent ? c.agent : faint ? c.faint : c.ink;
   // A value's quiet color: the system's secondary label on iOS, the secondary ink on Android (Material's, at 4.5:1).
   const quiet = ANDROID ? c.muted : c.label2;
-  const valueColor =
-    valueTone === "ok"
-      ? c.ok
-      : valueTone === "danger"
-        ? c.danger
-        : valueTone === "warn"
-          ? c.warn
-          : valueTone === "info"
-            ? c.agent
-            : quiet;
+  const valueColor = valueTone ? c[VALUE_TONE[valueTone]] : quiet;
   // Android: what the row is set to is its summary under the label (Material's supporting text, as a setting's), its
   // note after it on that line; a value drawn with a picture (`valueLeading`: a face, a count) stays with it at the end.
   const summary = ANDROID && !valueLeading ? [value, valueNote].filter(Boolean).join(" · ") : "";

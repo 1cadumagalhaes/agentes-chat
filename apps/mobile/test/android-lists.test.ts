@@ -124,8 +124,10 @@ describe("Android's grouped lists are Material 3's lists", () => {
       /\{summary \? \(\s*<Text variant=\{SMALL_TEXT\.variant\} numberOfLines=\{1\} style=\{\{ color: valueColor \}\}>/,
     );
     expect(grouped).toContain("{summary ? null : valueLeading || valueNote ? (");
+    // A value toned by what it says keeps its color (ADR 0275: a record's stage); every other one is quiet.
+    expect(grouped).toContain("const valueColor = valueTone ? c[VALUE_TONE[valueTone]] : quiet;");
     expect(grouped).toContain(
-      'const valueColor = valueTone === "ok" ? c.ok : valueTone === "danger" ? c.danger : quiet;',
+      'const VALUE_TONE = { ok: "ok", danger: "danger", warn: "warn", info: "agent" } as const;',
     );
     // The small line and the line of facts under it: 14/20 in the secondary ink (Material's supporting text).
     expect(
