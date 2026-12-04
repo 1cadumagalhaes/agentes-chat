@@ -312,6 +312,22 @@ them, or fields of its own, which the table doesn't have: `{ "key": "note", "typ
 `list`, `board`, `inbox`, `bell`, `file`, `note`, `archive`, `lock`, `key`, `bolt`, `sparkle`, `info`, `alert`,
 `money`, `wallet`, `globe`, `home`, `settings`, `puzzle`. Each app draws them its own way.
 
+#### On a phone
+
+The phone app draws the same views with its own parts, so a screen written once works there too:
+
+- A page is a screen of its own, listed under the extension's name on the app's You page. A `Page`'s buttons go in
+  the bar: the `primary` one as its icon (or its label when it names no icon), every other button and each `Menu`'s
+  choices in one "…" menu. Give the main action an icon.
+- A `sheet` is a screen pushed over the page; a `dialog` is a sheet that rises from the bottom. Going back closes it,
+  as `close` does.
+- A `Table` becomes a list: its first column is each row's title, the first `Status` column (or else the first column
+  aligned to the end, like an amount) sits at the row's end, and the other columns follow the title on one line. Put
+  what names the record first.
+- `Columns` and `Split` stack, a `Kanban`'s columns follow one another, and a card moves with a long press. A
+  `Stack` with a search or a choice puts each control on its own line.
+- A `date` is picked in two steps, its month and then its day; a `datetime` adds the time, by half hours.
+
 ### Events and actions
 
 An event (`"on": { "press": … }`) runs one action or a list of up to 20, in order. An action is an object with one

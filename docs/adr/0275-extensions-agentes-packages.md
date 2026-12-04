@@ -148,7 +148,18 @@ runtime for others' code nor the publisher's server.
    puts the text in the agent's message field for the person to send, never sending it by itself; a confirmation
    shows the package's question with our buttons. Settings › Extensions lists the installs, installs from a file or an
    address with the review of §3, updates, turns off and on, removes and picks the agents; an agent's page sets its
-   level in each extension. The phone draws the same views with its own parts.
+   level in each extension.
+
+   The phone draws the same views with its own parts, as its own screens are: an extension's pages are a group of
+   rows in You, one group per extension; a page is a pushed screen with its buttons in the bar (the main one as its
+   icon, the rest in one "…" menu), a sheet a screen pushed over it, a dialog the system's sheet (and anything opened
+   over a dialog a sheet over that one). The system's back, the edge swipe and pulling a sheet down close the frame,
+   as "close" does. A table becomes list rows (its first column the title, a status or an amount at the end), a board's
+   card moves with a long press, a date is picked in two steps (its month, then its day), and a pull refreshes. Its
+   pages open from the website's links too (`/org/<org>/extensions/<install>[/<view>]`, ADR 0035). Settings ›
+   Extensions on the phone lists the installs, turns them off and on, removes them and picks the agents, and an
+   agent's page sets its level beside its apps; installing and updating open the website's Settings › Extensions in
+   the app's browser, where the review of §3 has room for the tables, the capabilities and the key.
 
 9. **Limits and live updates.** Every bound is in one place (`LIMITS`), checked when a package is read, on every
    write and while the apps draw; past one, the package or the write is refused with the limit named, never cut
