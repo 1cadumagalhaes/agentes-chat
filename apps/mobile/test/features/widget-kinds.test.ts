@@ -201,6 +201,15 @@ describe("the card's new parts", () => {
     // On a board a trend over the foot takes the card's free height and ends 10 over its hairline.
     expect(view).toContain("const grows = agentFoot && Boolean(bleed) && !compact;");
     expect(view).toContain("const TREND_GAP = 10;");
+    // What it waits for, or why it failed, on one line as what the agent says ("…" past it; whole on its screen).
+    expect(view).not.toContain("numberOfLines={whole ? undefined : 2}");
+    expect(view).toContain('<Text variant="caption" tone="muted" numberOfLines={lines} style={styles.grow}>');
+    // On the strip, with nothing to say, the foot says when the data was read, and the title line leaves it out.
+    expect(view).toContain(
+      'agentFoot && compact && !working && !waits && status === "ok" && w.refreshedAt && !noteOf(w.spec)',
+    );
+    expect(view).toContain("&& !unitEnd && !footTime");
+    expect(view).toContain("{said || !time ? (");
     // Its dither cut on the curve, as the chat's line's.
     expect(view).toContain("areaClip(points, width, height)");
     expect(src("../chat/ChartCard.tsx")).toContain("areaClip(points, width, h)");
