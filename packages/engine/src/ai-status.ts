@@ -4,7 +4,13 @@ import type { Agent } from "./agents";
 import { type AutoLine, autoLine, autoModelFor, autoProvider } from "./auto-model";
 import { brainOf } from "./brain-settings";
 import { brainAccountFor, computerBrainUnavailable, NO_AI_CODES } from "./brains/select";
-import { BRAIN_PLAN_NAMES, type BrainKind, type ComputerBrainKind, isComputerBrain } from "./brains/types";
+import {
+  BRAIN_PLAN_NAMES,
+  type BrainAccount,
+  type BrainKind,
+  type ComputerBrainKind,
+  isComputerBrain,
+} from "./brains/types";
 import type { ModelGateway } from "./gateway";
 import type { MachineStatus } from "./machine-hub";
 import { TASK_OFFLINE_GRACE_MS } from "./machine-tasks";
@@ -20,6 +26,7 @@ import {
 import { orgKeyProviders, orgModelProvider, type RoutingSetup } from "./router";
 import { planSignInsOf } from "./router-plan";
 import type { AgentRun } from "./runs";
+import { nextAccountPlan } from "./spill";
 
 /**
  * Whether an agent has an AI to think with (ADR 0061), from what the engine already uses: a key for its
@@ -81,6 +88,12 @@ export interface AgentAi {
    * answers for it, and its reply carries one line saying so.
    */
   standIn?: { via: string; plan: string; code: string };
+  /**
+   * Its own account's sign-in ended (`not_signed_in` on an account, not the computer's own): which account, on which
+   * computer and whose. `via`: the next account of the order that thinks for it meanwhile, by which it is ready; none
+   * when it is pinned to its account or no other has room.
+   */
+  signedOut?: { accountId: string; label: string; machineId: string; ownerUserId: string | null; via?: string };
 }
 
 export interface AiStatusDeps {
@@ -91,7 +104,7 @@ export interface AiStatusDeps {
 }
 
 type AiAgent = Pick<Agent, "orgId" | "model" | "credentialId" | "brain" | "brainAccountId" | "machineId"> &
-  Partial<Pick<Agent, "builtin" | "ownerUserId" | "planForOthers">>;
+  Partial<Pick<Agent, "builtin" | "ownerUserId" | "planForOthers" | "brainAccountPinned">>;
 
 /** The run being checked: a mission's turn thinks with the mission's brain. */
 type AiRun = Pick<AgentRun, "id" | "orgId" | "agentId" | "threadRootId" | "triggerMessageId">;
@@ -171,12 +184,18 @@ export async function agentAiState(
   const unavailable =
     machineId && !deps.machines ? null : computerBrainUnavailable(kind, machineId, status, Date.now(), account);
   if (!unavailable) return READY;
+  const signedOut =
+    unavailable.code === "not_logged_in" && account && machineId && isComputerBrain(kind)
+      ? await accountSignedOut(deps, agent, kind, machineId, account)
+      : undefined;
+  if (signedOut?.via) return { state: "ready", signedOut };
   if (NO_AI_CODES.has(unavailable.code))
     return (
       (await standIn(unavailable.code)) ?? {
         state: "no_ai",
         reason: noAiReasonOf(unavailable.code),
         ...ownNotSignedIn(unavailable.code, kind, account),
+        ...(signedOut ? { signedOut } : {}),
       }
     );
   // The right hand never waits for its plan (ADR 0137 §7): its background work has no AI while that plan can't think,
@@ -190,6 +209,40 @@ export async function agentAiState(
     if (background) return { state: "no_ai", reason: rightHandNoAiReason(unavailable.code) as NoAiReason };
   }
   return { state: "waiting" };
+}
+
+/**
+ * The agent's signed-out account, and the account its runs go on with meanwhile (`nextAccountPlan`, as the executor
+ * moves them): never for the right hand, whose stand-in is its own (`rightHandStandIn`).
+ */
+async function accountSignedOut(
+  deps: AiStatusDeps,
+  agent: AiAgent,
+  kind: ComputerBrainKind,
+  machineId: string,
+  account: BrainAccount,
+): Promise<NonNullable<AgentAi["signedOut"]>> {
+  const [row] = await deps.db
+    .select({ ownerUserId: schema.machineAccounts.createdBy })
+    .from(schema.machineAccounts)
+    .where(and(eq(schema.machineAccounts.orgId, agent.orgId), eq(schema.machineAccounts.id, account.id)));
+  const out = { accountId: account.id, label: account.label, machineId, ownerUserId: row?.ownerUserId ?? null };
+  if (isRightHand(agent) || !agent.ownerUserId) return out;
+  const next = await nextAccountPlan(
+    { db: deps.db, ...(deps.machines ? { machines: deps.machines } : {}) },
+    {
+      orgId: agent.orgId,
+      ownerUserId: agent.ownerUserId,
+      brainAccountPinned: agent.brainAccountPinned ?? false,
+      builtin: agent.builtin ?? null,
+    },
+    { kind, account, session: { id: "", resume: false, machineId, cwd: "" } },
+    [account.id],
+  ).catch(() => null);
+  const to = next?.plan?.account;
+  if (!next?.plan || !to) return out;
+  // Someone else's account is named with its owner, as the run's details name it.
+  return { ...out, via: next.lenderName ? `${to.label} (${next.lenderName})` : to.label };
 }
 
 /**
@@ -264,6 +317,7 @@ const agentFields = {
   builtin: schema.agents.builtin,
   planForOthers: schema.agents.planForOthers,
   ownerUserId: schema.agents.ownerUserId,
+  brainAccountPinned: schema.agents.brainAccountPinned,
 };
 
 const activeAgents = (db: Executor, orgId: string) =>

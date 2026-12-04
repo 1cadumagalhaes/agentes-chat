@@ -104,6 +104,7 @@ import { recordAccountFailure } from "./operator-events";
 import { can, requirePermission } from "./organizations";
 import { runState } from "./run-state";
 import { runnerUpdateWay } from "./runner-update";
+import { queueTeamWatch } from "./team-watch";
 import { scrubSignIns } from "./tool-detail";
 import { agentsWaitingOn, usageWaitKey, wakeAgentsBrainWaits, wakeOnRoom } from "./usage-pause";
 
@@ -897,6 +898,7 @@ async function settleAccount(
         ...(sibling ? loginPermissions(sibling) : {}),
         shared,
         ...usage,
+        ...(status === "active" ? { signedInAt: now } : {}),
         updatedAt: now,
       })
       .where(
@@ -927,9 +929,21 @@ async function settleAccount(
   if (same && !reading) return { row, released: [], changed: false };
   const [fresh] = await db
     .update(machineAccounts)
-    .set({ email, plan, keyHint, ...state, shared, ...usage, updatedAt: now })
+    .set({
+      email,
+      plan,
+      keyHint,
+      ...state,
+      shared,
+      ...usage,
+      ...(row.status !== "active" && status === "active" ? { signedInAt: now } : {}),
+      updatedAt: now,
+    })
     .where(and(eq(machineAccounts.orgId, orgId), eq(machineAccounts.id, row.id)))
     .returning();
+  // Its people hear it at once, not at the sweep's next look.
+  if (row.status === "active" && status === "signed_out")
+    await queueTeamWatch(db, orgId, `signed_out:${row.id}:${now.getTime()}`);
   const released = await unshare(db, orgId, row, shared, now);
   const moved = usageMoved(row.usage, usage.usage);
   // No reading is room: what paused on the old plan's reading goes on.
@@ -1414,7 +1428,11 @@ export async function noteAccountFailure(
       kind: machineAccounts.kind,
       authMethod: machineAccounts.authMethod,
     });
-  if (row) await recordAccountFailure(db, { ...failure, ...row });
+  if (!row) return;
+  await recordAccountFailure(db, { ...failure, ...row });
+  // A refusal while its status can't be read may be a sign-in that ended: looked at now, once in 10 minutes.
+  if (failure.cause === "auth_rejected")
+    await queueTeamWatch(db, failure.orgId, `refused:${failure.accountId}:${Math.floor(Date.now() / 600_000)}`);
 }
 
 /** One row of the organization's accounts, on that machine, whatever its status. */

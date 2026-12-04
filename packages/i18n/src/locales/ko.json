@@ -3615,6 +3615,8 @@
     "cliMissing": "{{name}}은(는) 답하지 않아요: AI 프로그램이 컴퓨터에 설치되어 있지 않아요.",
     "noComputer": "{{name}}은(는) 답하지 않아요: AI에 컴퓨터가 필요한데 하나도 없어요.",
     "signedOut": "{{name}}은(는) AI가 로그아웃되어 답하지 않아요.",
+    "signedOutAccount": "{{name}}은(는) 생각할 수 없어요: {{account}} 로그인이 끝났어요.",
+    "signedOutVia": "{{account}} 로그인이 끝났어요: {{name}}은(는) 당분간 {{via}}(으)로 생각해요.",
     "notSignedIn": {
       "claude_code": "이 컴퓨터에서 Claude Code에 로그인되어 있지 않아요. {{name}}의 페이지에서 Claude 계정을 연결하세요.",
       "codex": "이 컴퓨터에서 Codex에 로그인되어 있지 않아요. {{name}}의 페이지에서 ChatGPT 계정을 연결하세요.",
@@ -4729,7 +4731,8 @@
     "limit": "<from/> 계정이 한도에 도달해서 <to/> 계정으로 이어서 했어요",
     "line": "<from/> 계정이 한도에 가까워서 <to/> 계정으로 이어서 했어요",
     "extra": "<from/> 계정이 유료 추가 사용량으로 넘어가게 되어 <to/> 계정으로 이어서 했어요",
-    "busy": "<from/> 계정이 동시에 답할 수 있는 대화 수만큼 이미 답하고 있어서 <to/> 계정으로 이어서 진행했습니다"
+    "busy": "<from/> 계정이 동시에 답할 수 있는 대화 수만큼 이미 답하고 있어서 <to/> 계정으로 이어서 진행했습니다",
+    "signed_out": "<from/> 계정의 로그인이 끝나서 <to/> 계정으로 이어서 했어요"
   },
   "channelRefs": {
     "list": "채널",
@@ -5568,6 +5571,7 @@
     },
     "teamWatch": {
       "sign_in_other": "{{names}} 로그인이 끝났어요.",
+      "sign_in_soon_other": "{{names}} 로그인이 3일 안에 끝나요. 그 전에 다시 로그인하세요.",
       "connector_other": "{{names}}을(를) 다시 연결해야 해요.",
       "mailbox_other": "메일함 {{names}}을(를) 다시 연결해야 해요.",
       "database_other": "데이터베이스 {{names}}을(를) 다시 연결해야 해요.",

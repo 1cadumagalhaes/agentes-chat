@@ -4047,6 +4047,8 @@ export const ptBR = {
     noComputer: "{{name}} não vai responder: a IA precisa de um computador e não há nenhum.",
     /** Its plan's sign-in ended (`reason: not_signed_in`). */
     signedOut: "{{name}} não vai responder porque a IA dele saiu da\u00a0conta.",
+    signedOutAccount: "{{name}} não consegue pensar: o login de {{account}}\u00a0acabou.",
+    signedOutVia: "O login de {{account}} acabou: {{name}} pensa com {{via}} por\u00a0enquanto.",
     signedOut_female: "{{name}} não vai responder porque a IA dela saiu da\u00a0conta.",
     /** The computer's own sign-in of that CLI isn't there, and the agent has no account (`own` on the card). */
     notSignedIn: {
@@ -5335,6 +5337,7 @@ export const ptBR = {
     line: "Seguiu na conta <to/> porque a conta <from/> está perto do limite",
     extra: "Seguiu na conta <to/> porque a conta <from/> entraria no uso extra pago",
     busy: "Seguiu na conta <to/> porque a conta <from/> já estava respondendo o máximo de conversas ao mesmo tempo",
+    signed_out: "Seguiu na conta <to/> porque o login da conta <from/> acabou",
   },
   channelRefs: {
     list: "Canais",
@@ -6252,6 +6255,8 @@ export const ptBR = {
     teamWatch: {
       sign_in_one: "O login de {{names}} acabou.",
       sign_in_other: "Os logins de {{names}} acabaram.",
+      sign_in_soon_one: "O login de {{names}} acaba em até 3\u00a0dias. Entre de novo antes disso.",
+      sign_in_soon_other: "Os logins de {{names}} acabam em até 3\u00a0dias. Entre de novo antes disso.",
       connector_one: "{{names}} precisa ser reconectado.",
       connector_other: "{{names}} precisam ser reconectados.",
       mailbox_one: "A caixa de email {{names}} precisa ser reconectada.",

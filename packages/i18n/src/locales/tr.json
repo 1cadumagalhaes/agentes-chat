@@ -3772,6 +3772,8 @@
     "noComputer": "{{name}} yanıt vermeyecek: yapay zekânın bir bilgisayara ihtiyacı var ama hiç yok.",
     "signedOut": "{{name}} yanıt vermeyecek çünkü yapay zekasının oturumu kapandı.",
     "signedOut_female": "{{name}} yanıt vermeyecek çünkü yapay zekasının oturumu kapandı.",
+    "signedOutAccount": "{{name}} düşünemiyor: {{account}} oturumu kapandı.",
+    "signedOutVia": "{{account}} oturumu kapandı: {{name}} şimdilik {{via}} ile düşünüyor.",
     "notSignedIn": {
       "claude_code": "Claude Code bu bilgisayarda giriş yapmamış. {{name}} sayfasından bir Claude hesabı bağlayın.",
       "codex": "Codex bu bilgisayarda giriş yapmamış. {{name}} sayfasından bir ChatGPT hesabı bağlayın.",
@@ -4901,7 +4903,8 @@
     "limit": "<from/> hesabı sınırına ulaştığı için <to/> hesabıyla devam etti",
     "line": "<from/> hesabı sınırına yaklaştığı için <to/> hesabıyla devam etti",
     "extra": "<from/> hesabı ücretli ek kullanıma geçeceği için <to/> hesabıyla devam etti",
-    "busy": "<from/> hesabı aynı anda yanıtlayabileceği kadar sohbeti zaten yanıtladığı için <to/> hesabıyla devam etti"
+    "busy": "<from/> hesabı aynı anda yanıtlayabileceği kadar sohbeti zaten yanıtladığı için <to/> hesabıyla devam etti",
+    "signed_out": "<from/> hesabının oturumu kapandığı için <to/> hesabıyla devam etti"
   },
   "channelRefs": {
     "list": "Kanallar",
@@ -5777,6 +5780,8 @@
     "teamWatch": {
       "sign_in_one": "{{names}} oturumu sona erdi.",
       "sign_in_other": "{{names}} oturumları sona erdi.",
+      "sign_in_soon_one": "{{names}} oturumu en geç 3 gün içinde sona eriyor. Ondan önce yeniden oturum aç.",
+      "sign_in_soon_other": "{{names}} oturumları en geç 3 gün içinde sona eriyor. Ondan önce yeniden oturum aç.",
       "connector_one": "{{names}} yeniden bağlanmalı.",
       "connector_other": "{{names}} yeniden bağlanmalı.",
       "mailbox_one": "{{names}} posta kutusu yeniden bağlanmalı.",

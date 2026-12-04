@@ -65,6 +65,7 @@ import { useOpenComputer } from "@/components/computer/open";
 import { MachineToolButton, useToolOneClick } from "@/components/devices/ToolOneClick";
 import { HelpLink } from "@/components/HelpLink";
 import { ErrorState, LoadingList } from "@/components/Loading";
+import { SignedOutLines } from "@/components/NoAi";
 import { useOrg } from "@/components/org-context";
 import { OpenThisMacButton, ToolsOffHereNote, useIsThisMac } from "@/components/ThisMac";
 import { useToast } from "@/lib/toast";
@@ -1016,6 +1017,7 @@ export function MachinePage({ machineId }: { machineId: string }) {
           </Disclosure>
         )}
         <MachineAgents machine={m} />
+        <SignedOutLines agentIds={m.agents.map((a) => a.id)} />
       </Card>
       {/* Nobody in the workspace changes what its own computer allows, admins included. */}
       {!m.canManage && !managed && (

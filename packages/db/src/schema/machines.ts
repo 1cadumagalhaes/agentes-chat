@@ -597,6 +597,8 @@ export const machineAccounts = pgTable(
     lastFailureCause: text(),
     lastFailureAt: timestamp({ withTimezone: true }),
     lastSuccessAt: timestamp({ withTimezone: true }),
+    /** When it last became signed in (a sign-in finished, or a signed-out one came back); null: since `createdAt`. */
+    signedInAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     lastUsedAt: timestamp({ withTimezone: true }),

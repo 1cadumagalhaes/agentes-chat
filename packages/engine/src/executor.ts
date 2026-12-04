@@ -1979,7 +1979,8 @@ async function executeRunInner(
   };
   /**
    * Nothing to think with (ADR 0061): the run fails with `no_ai`, and the conversation gets its agent's
-   * card with Connect. Background work only fails, its routine run keeping why (a widget says it, ADR 0135 §20).
+   * card with Connect. Background work only fails, its routine run keeping why (a widget says it, ADR 0135 §20), but
+   * for a signed-out account, which its routine says where it reports.
    */
   const failNoAi = async (
     why: NoAiCardReason,
@@ -1988,7 +1989,8 @@ async function executeRunInner(
     said?: string,
     notYours?: Pick<AgentAi, "owner" | "plan">,
   ) => {
-    if (!run.background) {
+    // A routine's signed-out account is said where the routine reports too: nobody else waits on its run.
+    if (!run.background || why === "not_signed_in") {
       const cardDeps = { db, pubsub: deps.pubsub, gateway: deps.gateway, machines: deps.machines };
       await postNoAiCard({ ...cardDeps, judge: deps.context?.judge }, run, why, own, model, said, notYours)
         .catch((error) => addRunStep(db, run, "error", { reason: "no_ai_card", message: String(error) }))
@@ -4488,11 +4490,15 @@ async function executeRunInner(
       later(() => addRunStep(db, run, "context", { spillBack: { from: refused, code: u.code } }));
       return "moved";
     }
-    // The account's limit (not one model's): the next account in the order takes the turn, the right hand's too.
+    // The account's limit (not one model's), or it is signed out: the next account in the order takes the turn, the
+    // right hand's too. An agent pinned to its account waits for it (`nextAccountPlan`). A sign-in a turn found ended
+    // doesn't move it: the runner's next look says whether the account is signed out.
     const next =
       u.code === "plan_limit" && !u.scope
         ? await moveToNextAccount("limit", (await longNow()) ? underTheLine : undefined)
-        : null;
+        : u.code === "not_logged_in" && plan.account?.status === "signed_out"
+          ? await moveToNextAccount("signed_out", (await longNow()) ? underTheLine : undefined)
+          : null;
     if (next?.plan) return "moved";
     // No internet for its computer (`lent_offline`): the run waits for the computer lent "only", whose coming back
     // resumes it as its own computer's would (`resumeRunsWaitingForMachine`).

@@ -3936,6 +3936,8 @@
     "noComputer": "{{name}} no responderá: la IA necesita una computadora y no hay ninguna.",
     "signedOut": "{{name}} no responderá porque se cerró la sesión de su IA.",
     "signedOut_female": "{{name}} no responderá porque se cerró la sesión de su IA.",
+    "signedOutAccount": "{{name}} no puede pensar: se cerró la sesión de {{account}}.",
+    "signedOutVia": "Se cerró la sesión de {{account}}: {{name}} piensa con {{via}} por ahora.",
     "notSignedIn": {
       "claude_code": "Claude Code no tiene la sesión iniciada en esta computadora. Conecta una cuenta de Claude en la página de {{name}}.",
       "codex": "Codex no tiene la sesión iniciada en esta computadora. Conecta una cuenta de ChatGPT en la página de {{name}}.",
@@ -5088,7 +5090,8 @@
     "limit": "Siguió con la cuenta <to/> porque la cuenta <from/> llegó a su límite",
     "line": "Siguió con la cuenta <to/> porque la cuenta <from/> está cerca de su límite",
     "extra": "Siguió con la cuenta <to/> porque la cuenta <from/> entraría en el uso extra de pago",
-    "busy": "Siguió con la cuenta <to/> porque la cuenta <from/> ya estaba respondiendo todas las conversaciones que puede a la vez"
+    "busy": "Siguió con la cuenta <to/> porque la cuenta <from/> ya estaba respondiendo todas las conversaciones que puede a la vez",
+    "signed_out": "Siguió con la cuenta <to/> porque se cerró la sesión de la cuenta <from/>"
   },
   "channelRefs": {
     "list": "Canales",
@@ -5987,6 +5990,9 @@
       "sign_in_one": "El inicio de sesión de {{names}} terminó.",
       "sign_in_many": "Los inicios de sesión de {{names}} terminaron.",
       "sign_in_other": "Los inicios de sesión de {{names}} terminaron.",
+      "sign_in_soon_one": "El inicio de sesión de {{names}} termina en 3 días como máximo. Vuelve a iniciar sesión antes.",
+      "sign_in_soon_many": "Los inicios de sesión de {{names}} terminan en 3 días como máximo. Vuelve a iniciar sesión antes.",
+      "sign_in_soon_other": "Los inicios de sesión de {{names}} terminan en 3 días como máximo. Vuelve a iniciar sesión antes.",
       "connector_one": "Hay que reconectar {{names}}.",
       "connector_many": "Hay que reconectar {{names}}.",
       "connector_other": "Hay que reconectar {{names}}.",

@@ -2068,7 +2068,21 @@ export interface AiStatus {
      * never falls back on the model brain, and the right hand's thinks with the workspace's own AI, nobody's.
      */
     background?: "ready" | "no_ai" | "waiting";
+    /**
+     * Its own account is signed out: which, on which computer and whose (who signs it in again). `via`: the account
+     * its runs go on with meanwhile, by which it is `ready`; none when it is pinned to its account or no other can.
+     */
+    signedOut?: AgentSignedOut;
   }[];
+}
+
+/** `AiStatus.agents[].signedOut`. */
+export interface AgentSignedOut {
+  accountId: string;
+  label: string;
+  machineId: string;
+  ownerUserId: string | null;
+  via?: string;
 }
 
 export type RunStatus = "queued" | "running" | "waiting_approval" | "done" | "failed";
@@ -3568,8 +3582,11 @@ export interface RunAccountSwitch {
   from: RunAccount;
   /** The last one it moved to. */
   to: RunAccount;
-  /** Its plan's limit, the pause line (99%) of long work, the paid extra usage `from` would go into, or `from` busy with all the runs it takes at once. */
-  cause: "limit" | "line" | "extra" | "busy";
+  /**
+   * Its plan's limit, the pause line (99%) of long work, the paid extra usage `from` would go into, `from` busy with all
+   * the runs it takes at once, or `from` signed out.
+   */
+  cause: "limit" | "line" | "extra" | "busy" | "signed_out";
 }
 
 export interface RunStep {

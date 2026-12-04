@@ -7,6 +7,7 @@ import type { BillingHold } from "@agenteschat/client/lib/billing";
 import { FIX_BRAIN_SCREEN, failedRunFix } from "@agenteschat/client/lib/errors";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import {
+  agentPlan,
   aiStateOf,
   keptCardState,
   mayConnectAi,
@@ -511,6 +512,48 @@ export function NoAiChip({ agentId }: { agentId: string }) {
     <button type="button" className="noai-chip" onClick={() => connect.open({ agentId })}>
       {chip}
     </button>
+  );
+}
+
+/**
+ * The agents of `agentIds` whose own account is signed out (`signedOut` of their AI status), on an agent's page and on
+ * its computer's: it can't think, or another account thinks for it meanwhile. Whose account it is signs it in again
+ * from here; everyone else reads the line.
+ */
+export function SignedOutLines({ agentIds }: { agentIds: readonly string[] }) {
+  const { t } = useTranslation();
+  const { org, me } = useOrg();
+  const dir = useDirectory(org.id);
+  const status = useAiStatus(org.id);
+  const connect = useConnectAi();
+  const rows = (status.data?.agents ?? []).filter((a) => a.signedOut && agentIds.includes(a.agentId));
+  if (rows.length === 0) return null;
+  return (
+    <>
+      {rows.map(({ agentId, signedOut }) => {
+        if (!signedOut) return null;
+        const agent = dir.agentById.get(agentId);
+        const words = { ...agentGrammar(agent?.name ?? t("channel.unknownAgent")), account: signedOut.label };
+        const plan = agentPlan(agent);
+        return (
+          <div key={agentId} className="noai-banner ac-actline" role="status">
+            <span className="noai-banner__text ac-iconline">
+              <Icon name="plug" size={16} />
+              <b>
+                {signedOut.via
+                  ? t("noAi.signedOutVia", { ...words, via: signedOut.via })
+                  : t("noAi.signedOutAccount", words)}
+              </b>
+            </span>
+            {connect && signedOut.ownerUserId === me.user.id && (
+              <Button size="sm" onClick={() => connect.open({ agentId, ...(plan ? { plan } : {}) })}>
+                {t("agentPage.work.brain.signInAgain")}
+              </Button>
+            )}
+          </div>
+        );
+      })}
+    </>
   );
 }
 

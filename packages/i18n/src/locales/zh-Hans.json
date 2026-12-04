@@ -3616,6 +3616,8 @@
     "noComputer": "{{name}} 不会回复：AI 需要一台电脑，但现在没有。",
     "signedOut": "{{name}} 不会回复，因为他的 AI 已退出登录。",
     "signedOut_female": "{{name}} 不会回复，因为她的 AI 已退出登录。",
+    "signedOutAccount": "{{name}} 无法思考：{{account}} 已退出登录。",
+    "signedOutVia": "{{account}} 已退出登录：{{name}} 暂时用 {{via}} 思考。",
     "notSignedIn": {
       "claude_code": "这台电脑上的 Claude Code 未登录。请在 {{name}} 的页面上连接 Claude 账号。",
       "codex": "这台电脑上的 Codex 未登录。请在 {{name}} 的页面上连接 ChatGPT 账号。",
@@ -4731,7 +4733,8 @@
     "limit": "因 <from/> 账号已达上限，改用 <to/> 账号继续",
     "line": "因 <from/> 账号接近上限，改用 <to/> 账号继续",
     "extra": "因 <from/> 账号将进入付费额外用量，改用 <to/> 账号继续",
-    "busy": "<from/> 账号已在同时回复它能承担的最多对话，因此改用 <to/> 账号继续"
+    "busy": "<from/> 账号已在同时回复它能承担的最多对话，因此改用 <to/> 账号继续",
+    "signed_out": "因 <from/> 账号已退出登录，改用 <to/> 账号继续"
   },
   "channelRefs": {
     "list": "频道",
@@ -5572,6 +5575,7 @@
     },
     "teamWatch": {
       "sign_in_other": "{{names}} 的登录已失效。",
+      "sign_in_soon_other": "{{names}} 的登录将在 3 天内失效。请在此之前重新登录。",
       "connector_other": "{{names}} 需要重新连接。",
       "mailbox_other": "邮箱 {{names}} 需要重新连接。",
       "database_other": "数据库 {{names}} 需要重新连接。",

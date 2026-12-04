@@ -3780,6 +3780,8 @@
     "noComputer": "{{name}} antwoordt niet: de AI heeft een computer nodig en die is er niet.",
     "signedOut": "{{name}} antwoordt niet omdat zijn AI is uitgelogd.",
     "signedOut_female": "{{name}} antwoordt niet omdat haar AI is uitgelogd.",
+    "signedOutAccount": "{{name}} kan niet denken: {{account}} is uitgelogd.",
+    "signedOutVia": "{{account}} is uitgelogd: {{name}} denkt voorlopig met {{via}}.",
     "notSignedIn": {
       "claude_code": "Claude Code is niet ingelogd op deze computer. Koppel een Claude-account op de pagina van {{name}}.",
       "claude_code_female": "Claude Code is niet ingelogd op deze computer. Koppel een Claude-account op de pagina van {{name}}.",
@@ -4929,7 +4931,8 @@
     "limit": "Ging verder met het account <to/> omdat het account <from/> zijn limiet bereikte",
     "line": "Ging verder met het account <to/> omdat het account <from/> bijna aan zijn limiet zit",
     "extra": "Ging verder met het account <to/> omdat het account <from/> in betaald extra gebruik zou gaan",
-    "busy": "Ging verder met het account <to/> omdat het account <from/> al zoveel gesprekken tegelijk beantwoordde als het kan"
+    "busy": "Ging verder met het account <to/> omdat het account <from/> al zoveel gesprekken tegelijk beantwoordde als het kan",
+    "signed_out": "Ging verder met het account <to/> omdat het account <from/> is uitgelogd"
   },
   "channelRefs": {
     "list": "Kanalen",
@@ -5808,6 +5811,8 @@
     "teamWatch": {
       "sign_in_one": "De aanmelding van {{names}} is beëindigd.",
       "sign_in_other": "De aanmeldingen van {{names}} zijn beëindigd.",
+      "sign_in_soon_one": "De aanmelding van {{names}} eindigt binnen 3 dagen. Meld je daarvoor opnieuw aan.",
+      "sign_in_soon_other": "De aanmeldingen van {{names}} eindigen binnen 3 dagen. Meld je daarvoor opnieuw aan.",
       "connector_one": "{{names}} moet opnieuw verbonden worden.",
       "connector_other": "{{names}} moeten opnieuw verbonden worden.",
       "mailbox_one": "De mailbox {{names}} moet opnieuw verbonden worden.",

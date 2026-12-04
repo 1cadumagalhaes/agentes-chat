@@ -2717,6 +2717,13 @@
       "when": 1796393619115,
       "tag": "0392_right_hand_agent_folder",
       "breakpoints": true
+    },
+    {
+      "idx": 390,
+      "version": "7",
+      "when": 1796409343351,
+      "tag": "0393_account_signed_in_at",
+      "breakpoints": true
     }
   ]
 }

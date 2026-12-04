@@ -75,6 +75,7 @@ import { AgentProxyCard } from "@/components/computer/AgentProxy";
 import { ErrorState, LoadingList } from "@/components/Loading";
 import { MachineAccessCards, MachineAgents, MachineFactsExtra, MachinePage } from "@/components/Machines";
 import { CommandBlock, MaintenanceHint } from "@/components/machine-bits";
+import { SignedOutLines } from "@/components/NoAi";
 import { PrefRow } from "@/components/NoticePrefs";
 import { useOrg } from "@/components/org-context";
 import { OrgMark } from "@/components/ProfilePhoto";
@@ -515,6 +516,7 @@ function ComputerPage({ machineId }: { machineId: string }) {
           ) : null}
         </Disclosure>
         {machine && <MachineAgents machine={machine} />}
+        {machine && <SignedOutLines agentIds={machine.agents.map((a) => a.id)} />}
       </Card>
       {/* Who may change it: its owner and the admins. Everyone else reads. */}
       {!d.mayManage && <ReadOnlyNote userId={d.ownerUserId} />}

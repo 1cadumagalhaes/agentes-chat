@@ -3945,6 +3945,8 @@
     "noComputer": "{{name}} ne répondra pas : l'IA a besoin d'un ordinateur et il n'y en a aucun.",
     "signedOut": "{{name}} ne répondra pas, car son IA est déconnectée.",
     "signedOut_female": "{{name}} ne répondra pas, car son IA est déconnectée.",
+    "signedOutAccount": "{{name}} ne peut pas réfléchir : {{account}} est déconnecté.",
+    "signedOutVia": "{{account}} est déconnecté : {{name}} réfléchit avec {{via}} pour l’instant.",
     "notSignedIn": {
       "claude_code": "Claude Code n'est pas connecté sur cet ordinateur. Connectez un compte Claude sur la page de {{name}}.",
       "codex": "Codex n'est pas connecté sur cet ordinateur. Connectez un compte ChatGPT sur la page de {{name}}.",
@@ -5097,7 +5099,8 @@
     "limit": "A continué avec le compte <to/> car le compte <from/> a atteint sa limite",
     "line": "A continué avec le compte <to/> car le compte <from/> approche de sa limite",
     "extra": "A continué avec le compte <to/> car le compte <from/> passerait en usage supplémentaire payant",
-    "busy": "A continué avec le compte <to/> car le compte <from/> répondait déjà à autant de conversations qu'il peut à la fois"
+    "busy": "A continué avec le compte <to/> car le compte <from/> répondait déjà à autant de conversations qu'il peut à la fois",
+    "signed_out": "A continué avec le compte <to/> car le compte <from/> est déconnecté"
   },
   "channelRefs": {
     "list": "Canaux",
@@ -5997,6 +6000,9 @@
       "sign_in_one": "La connexion de {{names}} a pris fin.",
       "sign_in_many": "Les connexions de {{names}} ont pris fin.",
       "sign_in_other": "Les connexions de {{names}} ont pris fin.",
+      "sign_in_soon_one": "La connexion de {{names}} prend fin d’ici 3 jours. Reconnectez-vous avant.",
+      "sign_in_soon_many": "Les connexions de {{names}} prennent fin d’ici 3 jours. Reconnectez-vous avant.",
+      "sign_in_soon_other": "Les connexions de {{names}} prennent fin d’ici 3 jours. Reconnectez-vous avant.",
       "connector_one": "{{names}} doit être reconnecté.",
       "connector_many": "{{names}} doivent être reconnectés.",
       "connector_other": "{{names}} doivent être reconnectés.",

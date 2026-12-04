@@ -119,6 +119,7 @@ import { ToastAnchorInView } from "@/ui/Toast";
 import { openAgentAi } from "../ai/AgentAiScreen";
 import { openConnectAi } from "../ai/NoAiCard";
 import { usePlanHold } from "../ai/parts";
+import { SignedOutRows } from "../ai/SignedOutRows";
 import { AgentNoDm, LetMeTalkButton } from "../chat/ReachLines";
 import { LandRow } from "../chats/HomeSection";
 import { AgentComputerCard } from "../computer/AgentComputerRow";
@@ -315,6 +316,8 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
   const held = usePlanHold(orgId, org) !== null;
   const aiStatus = useAiStatus(orgId);
   const noAi = !held && aiStateOf(aiStatus.data, id) === "no_ai";
+  // Its own account signed out: said with the account's name, and whether another one thinks for it meanwhile.
+  const signedOut = !held && aiStatus.data?.agents.some((a) => a.agentId === id && a.signedOut);
   const waitingNow = asking[0];
   const look = agentLook(agent);
   const name = agent?.name ?? detail.data?.name ?? "";
@@ -556,7 +559,11 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
     Boolean(status?.card) && statusCardShown(statusLine, { working: busy, asking: asking.length > 0 });
   const nowBlock = (
     <>
-      {noAi ? (
+      {signedOut ? (
+        <View style={styles.block}>
+          <SignedOutRows agentIds={[id]} />
+        </View>
+      ) : noAi ? (
         <View style={styles.block}>
           <GroupedList>
             <GroupedRow

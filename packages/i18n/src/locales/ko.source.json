@@ -9396,6 +9396,12 @@
     "value": "{{name}} won't reply because his AI is signed out.",
     "female": "{{name}} won't reply because her AI is signed out."
   },
+  "noAi.signedOutAccount": {
+    "value": "{{name}} can't think: {{account}} is signed out."
+  },
+  "noAi.signedOutVia": {
+    "value": "{{account}} is signed out: {{name}} thinks with {{via}} for now."
+  },
   "noAi.notSignedIn.claude_code": {
     "value": "Claude Code isn't signed in on this computer. Connect a Claude account on {{name}}'s page."
   },
@@ -12084,6 +12090,9 @@
   "accountSwitch.busy": {
     "value": "Went on with the <to/> account because the <from/> account was already answering as many conversations as it can at once"
   },
+  "accountSwitch.signed_out": {
+    "value": "Went on with the <to/> account because the <from/> account is signed out"
+  },
   "channelRefs.list": {
     "value": "Channels"
   },
@@ -14182,6 +14191,12 @@
     "value": {
       "one": "The sign-in for {{names}} ended.",
       "other": "The sign-ins for {{names}} ended."
+    }
+  },
+  "notifications.teamWatch.sign_in_soon": {
+    "value": {
+      "one": "The sign-in for {{names}} ends within 3 days. Sign in again before then.",
+      "other": "The sign-ins for {{names}} end within 3 days. Sign in again before then."
     }
   },
   "notifications.teamWatch.connector": {

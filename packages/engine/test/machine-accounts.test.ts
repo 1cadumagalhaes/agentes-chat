@@ -65,6 +65,7 @@ import {
   ValidationError,
 } from "../src";
 import { isDefaultAccountLabel } from "../src/machine-accounts";
+import { TEAM_WATCH_JOB } from "../src/team-watch";
 import { addMember, addUser, type Fixture, setup } from "./fixtures";
 import { pairMachine } from "./machine-fixtures";
 
@@ -2697,4 +2698,24 @@ test("a name is the automatic one only as the server gives it; any other is its 
   expect(isDefaultAccountLabel("claude_code", "Claude pessoal")).toBe(false);
   expect(isDefaultAccountLabel("claude_code", "Claudette")).toBe(false);
   expect(isDefaultAccountLabel("claude_code", "ana@acme.com")).toBe(false);
+});
+
+test("an account that signs out has its people looked at once, at once; signing in again dates it", async () => {
+  f = await setup();
+  const { machineId } = await ownedMachine();
+  await addAccount(machineId, CLAUDE_ID, "claude_code");
+  const looks = async () =>
+    (await f.db.select().from(schema.outbox).where(eq(schema.outbox.kind, TEAM_WATCH_JOB))).length;
+  const report = (loggedIn: boolean) =>
+    syncMachineAccounts({ db: f.db, pubsub: f.pubsub }, f.org.id, machineId, [
+      { id: CLAUDE_ID, kind: "claude_code", loggedIn, email: "ana@example.com" },
+    ]);
+  await report(false);
+  await report(false);
+  expect((await accountRow(CLAUDE_ID))?.status).toBe("signed_out");
+  expect(await looks()).toBe(1);
+  expect((await accountRow(CLAUDE_ID))?.signedInAt).toBeNull();
+  await report(true);
+  expect((await accountRow(CLAUDE_ID))?.signedInAt).toBeInstanceOf(Date);
+  expect(await looks()).toBe(1);
 });

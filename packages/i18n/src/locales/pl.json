@@ -4099,6 +4099,8 @@
     "noComputer": "{{name}} nie odpowie: AI potrzebuje komputera, a nie ma żadnego.",
     "signedOut": "{{name}} nie odpowie, bo jego AI jest wylogowane.",
     "signedOut_female": "{{name}} nie odpowie, bo jej AI jest wylogowane.",
+    "signedOutAccount": "{{name}} nie może myśleć: {{account}} jest wylogowane.",
+    "signedOutVia": "{{account}} jest wylogowane: {{name}} na razie myśli z {{via}}.",
     "notSignedIn": {
       "claude_code": "Claude Code nie jest zalogowany na tym komputerze. Podłącz konto Claude na stronie agenta {{name}}.",
       "codex": "Codex nie jest zalogowany na tym komputerze. Podłącz konto ChatGPT na stronie agenta {{name}}.",
@@ -5264,7 +5266,8 @@
     "limit": "Kontynuował na koncie <to/>, bo konto <from/> osiągnęło limit",
     "line": "Kontynuował na koncie <to/>, bo konto <from/> jest blisko limitu",
     "extra": "Kontynuował na koncie <to/>, bo konto <from/> weszłoby w płatne dodatkowe użycie",
-    "busy": "Kontynuowano na koncie <to/>, bo konto <from/> odpowiadało już na tyle rozmów naraz, ile może"
+    "busy": "Kontynuowano na koncie <to/>, bo konto <from/> odpowiadało już na tyle rozmów naraz, ile może",
+    "signed_out": "Kontynuował na koncie <to/>, bo konto <from/> jest wylogowane"
   },
   "channelRefs": {
     "list": "Kanały",
@@ -6217,6 +6220,10 @@
       "sign_in_few": "Logowania do {{names}} wygasły.",
       "sign_in_many": "Logowania do {{names}} wygasły.",
       "sign_in_other": "Logowania do {{names}} wygasły.",
+      "sign_in_soon_one": "Logowanie do {{names}} wygaśnie w ciągu 3 dni. Zaloguj się ponownie wcześniej.",
+      "sign_in_soon_few": "Logowania do {{names}} wygasną w ciągu 3 dni. Zaloguj się ponownie wcześniej.",
+      "sign_in_soon_many": "Logowania do {{names}} wygasną w ciągu 3 dni. Zaloguj się ponownie wcześniej.",
+      "sign_in_soon_other": "Logowania do {{names}} wygasną w ciągu 3 dni. Zaloguj się ponownie wcześniej.",
       "connector_one": "{{names}} wymaga ponownego połączenia.",
       "connector_few": "{{names}} wymagają ponownego połączenia.",
       "connector_many": "{{names}} wymagają ponownego połączenia.",
