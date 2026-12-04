@@ -46,4 +46,27 @@ export const LIMITS = {
   formulaTextChars: 20_000,
   /** Records one person or agent may write in a minute, in a workspace, across its extensions. */
   writesPerMinute: 120,
+  /** Connections (ADR 0276): outside services, calls each, params a call takes, fields a result keeps. */
+  connections: 4,
+  callsPerConnection: 20,
+  paramsPerCall: 12,
+  resultFields: 30,
+  resultItems: 100,
+  /** One `each` query's calls: one per item of its source, the first ones. */
+  eachItems: 10,
+  /** What one call may send, read back, and keep once mapped, and how long it may take. */
+  callBodyBytes: 64 * 1024,
+  callAnswerBytes: 2 * 1024 * 1024,
+  callResultBytes: 256 * 1024,
+  callTimeoutMs: 10_000,
+  /** Calls one install makes in a minute in a workspace, one person's or agent's, and at once per server process. */
+  callsPerMinute: 300,
+  callsPerMinutePerActor: 120,
+  callsAtOnce: 4,
+  /** Calls one request from a screen may carry. */
+  callBatch: 32,
+  /** A connection's non-secret settings, a credential's parts, its placements. */
+  settingsPerConnection: 6,
+  credentialParts: 3,
+  placements: 3,
 } as const;

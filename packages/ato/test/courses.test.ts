@@ -127,6 +127,7 @@ describe("the courses example", () => {
       videos: true,
       embeds: true,
       sensitive: [],
+      connections: [],
     });
     expect(bundle.ops["progress.update"]).toEqual(["done", "duration", "percent", "position"]);
     const keys = (tag: string) => Object.keys(bundle.locales[tag] ?? {}).sort();
