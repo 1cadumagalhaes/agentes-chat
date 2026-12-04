@@ -108,6 +108,30 @@ test("the right hand stays in sight in a closed Agentes, a plain row like any ag
   expect(declarations(css, '.sidebar__item[data-right-hand]:not([data-status="active"]):hover')).toEqual([]);
 });
 
+test("a conversation's time shows only on the row under the pointer or the focus, in its own room; buttons never cover it", () => {
+  // Hidden, not gone: its room stays, so the name's line doesn't move when it shows. Touch screens keep it (the rule is
+  // in `@media (hover: hover)`).
+  expect(value(".sidebar__time", "visibility")).toBe("hidden");
+  expect(value(".sidebar__time", "display")).toBeUndefined();
+  const shown =
+    ":is(.sidebar__item:is(:hover, :focus-visible), .sidebar__row:is(:hover, :focus-within)) .sidebar__time";
+  expect(value(shown, "visibility")).toBe("visible");
+  // An agent's settings button on hover hides the count only, and on a two-line row sits on the last message's line,
+  // which makes room for it.
+  const hovered =
+    '.sidebar:not([data-rail="true"]) .sidebar__row[data-acts]:is(:hover, :focus-within, :has([data-state="open"]))';
+  expect(declarations(css, `${hovered} > .sidebar__item :is(.sidebar__unread, .sidebar__time)`)).toEqual([]);
+  expect(value(`${hovered} > .sidebar__item .sidebar__unread`, "visibility")).toBe("hidden");
+  expect(
+    value('.sidebar:not([data-rail="true"]) .sidebar__row:has(> .sidebar__item--lines) > .sidebar__row-acts', "top"),
+  ).toBe("calc(100% - 16px)");
+  expect(value(`${hovered} > .sidebar__item--lines .sidebar__lines-sub`, "padding-right")).toBe(
+    "calc(var(--acts-room, 32px) - 8px)",
+  );
+  // The detailed list's face spans its two lines, the name's capitals to the last message's descenders.
+  expect(value('.sidebar[data-list="detailed"]', "--sidebar-agent-face")).toBe("34px");
+});
+
 test("a row's hidden hover buttons don't catch the pointer, so a drag over a row's end lands before or after it", () => {
   const shown = '.sidebar__row[data-acts]:is(:hover, :focus-within, :has([data-state="open"])) > .sidebar__row-acts';
   expect([value(".sidebar__row-acts", "pointer-events"), value(shown, "pointer-events")]).toEqual(["none", "auto"]);
