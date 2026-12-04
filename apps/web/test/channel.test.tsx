@@ -572,7 +572,7 @@ describe("Canal", () => {
     expect(expired.querySelector(".rq-done__mark[data-done]")).toBeNull();
   }, 15_000);
 
-  test("a refused request folds to its title, who refused it in red, and the reason under it", async () => {
+  test("a refused request keeps its title, who refused it in red, and the reason under it", async () => {
     const state = seedState();
     const merge = state.approvals.find((a) => a.id === "ap-merge");
     if (merge)
@@ -590,7 +590,10 @@ describe("Canal", () => {
     expect(result.querySelector(".rq__result-line")?.textContent).toMatch(/^Recusado por você · \d{2}:\d{2}$/);
     expect(result.querySelector(".rq-done__mark[data-done]")).toBeNull();
     expect(result.querySelector(".rq__result-note")?.textContent).toBe("Motivo: Falta a revisão.");
-    expect(within(line).queryAllByRole("button")).toEqual([]);
+    // Nothing to decide; what was refused still opens. Compared by their words: a failing match prints the elements,
+    // which in this DOM runs the test out of memory.
+    const buttons = within(line).queryAllByRole("button");
+    expect(buttons.map((b) => b.textContent)).toEqual(["Ver detalhes"]);
   });
 
   test("a request whose run stopped reads as canceled, not as refused by no one", async () => {
