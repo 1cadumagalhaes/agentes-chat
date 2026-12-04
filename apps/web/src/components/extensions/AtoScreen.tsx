@@ -3,6 +3,7 @@ import type { ConfirmRequest, RFrame } from "@agenteschat/ato/runtime";
 import { type AtoPlatform, type ExtensionDetail, useAtoController, useMe } from "@agenteschat/client";
 import { mayAsk, writesDm } from "@agenteschat/client/lib/audience";
 import { setDraftFor } from "@agenteschat/client/lib/drafts";
+import { hostOf, isWebAddress } from "@agenteschat/client/lib/extensions";
 import { rightHandOf } from "@agenteschat/client/lib/right-hand";
 import { Button, Dialog, DialogBody, DialogFooter, PageHeader, Skeleton, SkeletonGroup } from "@agenteschat/ui";
 import { useNavigate } from "@tanstack/react-router";
@@ -29,9 +30,6 @@ import "./extensions.css";
 type Asking =
   | { kind: "confirm"; request: ConfirmRequest; resolve: (ok: boolean) => void }
   | { kind: "link"; href: string; resolve: (ok: boolean) => void };
-
-/** Only plain web addresses leave the app (the runtime refuses the rest, `safeUrl`): checked again at the door. */
-const isWebAddress = (href: string) => /^https?:\/\/[^\s]+$/i.test(href);
 
 export function AtoScreen({
   extension,
@@ -253,12 +251,7 @@ function AskDialog({ asking, onAnswer }: { asking: Asking | null; onAnswer: (ok:
   const { t } = useTranslation();
   if (!asking) return null;
   if (asking.kind === "link") {
-    let host = asking.href;
-    try {
-      host = new URL(asking.href).host;
-    } catch {
-      // Shown whole below either way.
-    }
+    const host = hostOf(asking.href);
     return (
       <Dialog
         open

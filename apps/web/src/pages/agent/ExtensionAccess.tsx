@@ -1,5 +1,6 @@
 import { type ExtensionSummary, useAgentExtensions, useExtensions, useSetAgentExtension } from "@agenteschat/client";
-import { LEVELS, type Level } from "@agenteschat/client/lib/access-levels";
+import type { Level } from "@agenteschat/client/lib/access-levels";
+import { levelsOffered } from "@agenteschat/client/lib/extensions";
 import { Card, Icon } from "@agenteschat/ui";
 import { useTranslation } from "react-i18next";
 import { LevelRow } from "@/components/AccessLevels";
@@ -10,7 +11,7 @@ import { useToast } from "@/lib/toast";
 import { CardHead, useAgentEdit } from "./context";
 
 /**
- * Ferramentas e acesso → Extensões (ADR 0275 §7): one row per extension that is on and gives agents tools, at the
+ * Tools and access → Extensions (ADR 0275 §7): one row per extension that is on and gives agents tools, at the
  * levels its tables allow. Each change saves on its own, outside the page's save bar, as a database's does; the tools
  * never come with "all tools" and an extension's sensitive operations still ask a person.
  */
@@ -79,7 +80,7 @@ function ExtensionRowAccess({
       }
       name={ext.name}
       hint={shown === "none" ? undefined : t(`extensions.agent.levelText.${shown}`, { name: ext.name })}
-      levels={LEVELS.filter((l) => l === "none" || l === level || ext.agentLevels.some((x) => x === l))}
+      levels={levelsOffered(ext, level)}
       value={shown}
       onChange={editable && !loading && !set.isPending ? change : undefined}
       locked={!editable || loading}

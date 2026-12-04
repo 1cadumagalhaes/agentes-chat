@@ -13,7 +13,7 @@ import type {
   RThread,
   RValue,
 } from "@agenteschat/ato/runtime";
-import type { WidgetSpec } from "@agenteschat/client";
+import { chartSpecOf } from "@agenteschat/client/lib/extensions";
 import {
   Avatar,
   Button,
@@ -353,19 +353,7 @@ function ChartNode({ node }: { node: Extract<RNode, { type: "Chart" }> }) {
   const { i18n } = useTranslation();
   const words = useWidgetWords();
   const dark = useDarkTheme();
-  const labels = node.points.map((p) => p.label);
-  const values = node.points.map((p) => p.value);
-  const unit = node.unit ?? undefined;
-  const spec: WidgetSpec =
-    node.kind === "bars"
-      ? { kind: "bars", labels, values, unit }
-      : node.kind === "line"
-        ? { kind: "line", labels, values, unit }
-        : node.kind === "rank"
-          ? { kind: "rank", rows: node.points.map((p) => ({ label: p.label, value: p.value })), unit }
-          : node.kind === "funnel"
-            ? { kind: "funnel", steps: node.points.map((p) => ({ label: p.label, value: p.value })) }
-            : { kind: "share", parts: node.points.map((p) => ({ label: p.label, value: p.value })), unit };
+  const spec = chartSpecOf(node);
   return (
     // The kit's chart reads its stroke and dither from the box around it (`widgetTileVars`), as a widget's card sets.
     <Card className="ext-chart" aria-label={node.title ?? undefined} style={widgetTileVars(CHART_COLOR, dark)}>

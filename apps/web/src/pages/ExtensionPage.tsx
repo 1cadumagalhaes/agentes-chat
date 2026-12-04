@@ -1,6 +1,7 @@
 import type { ViewParams } from "@agenteschat/ato";
 import { type ExtensionDetail, useExtension } from "@agenteschat/client";
 import { errorCode, isGone } from "@agenteschat/client/lib/errors";
+import { paramsForView } from "@agenteschat/client/lib/extensions";
 import { can } from "@agenteschat/client/lib/permissions";
 import { Button, EmptyState, Icon } from "@agenteschat/ui";
 import { Link, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
@@ -104,11 +105,7 @@ function ExtensionView({
   const canGoBack = useCanGoBack();
   const isPage = ext.pages.some((p) => p.view === view);
   const first = ext.pages[0]?.view;
-  const taken = useMemo(() => {
-    const out: ViewParams = {};
-    for (const name of declared) if (params && Object.hasOwn(params, name)) out[name] = params[name] ?? null;
-    return out;
-  }, [params, declared]);
+  const taken = useMemo(() => paramsForView(params, declared), [params, declared]);
   const go = (to: string, p: ViewParams) =>
     void navigate({
       to: "/org/$orgId/extensions/$extensionId/$view",
