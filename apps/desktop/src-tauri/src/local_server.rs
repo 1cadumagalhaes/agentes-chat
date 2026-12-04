@@ -1843,7 +1843,9 @@ pub fn ensure_served(app: &AppHandle) {
     let Some(port) = port_of(&folder) else { return };
     // Nobody is there to allow HTTPS now: asked for it, it stops (reach turned on again asks the person).
     let asked = std::cell::Cell::new(false);
-    let shared = crate::tailscale::serve(port, &mut |_| asked.set(true), &|| asked.get());
+    // On the port it was shared on so far: phones and other computers saved that address.
+    let prefer = Some(crate::tailscale::port_of(&url));
+    let shared = crate::tailscale::serve(port, prefer, &mut |_| asked.set(true), &|| asked.get());
     set_down(app, matches!(shared, Err(crate::tailscale::ServeError::NotConnected { .. })));
     let Ok(now) = shared else { return };
     if !is_running(app) {
@@ -2461,7 +2463,7 @@ fn reach_by_tailscale(app: &AppHandle) -> Result<String, crate::tailscale::Serve
         emit_status(app);
         reach_stage(app, "approve", Some(url));
     };
-    let url = crate::tailscale::serve(port, &mut asks, &stopped).inspect_err(|reason| {
+    let url = crate::tailscale::serve(port, None, &mut asks, &stopped).inspect_err(|reason| {
         if let ServeError::Https { url } = reason {
             state(app).https_url.clone_from(url);
         }

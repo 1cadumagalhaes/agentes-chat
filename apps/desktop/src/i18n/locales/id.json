@@ -1193,6 +1193,8 @@
     "openTailscale": "Buka Tailscale",
     "otherServer": "Pakai server lain",
     "stuck": "agentes.chat tidak terbuka. Coba lagi, atau lihat halamannya apa adanya.",
+    "notAppTitle": "{{host}} tidak menjawab sebagai agentes.chat",
+    "notAppLine": "Sekarang ada hal lain yang menjawab di alamat ini. Pastikan agentes.chat berjalan di sana, atau gunakan server lain.",
     "showAnyway": "Tetap tampilkan",
     "copyFailed": "Gagal menyalin",
     "held": "agentes.chat berhenti di {{device}} ini sampai kamu memulainya.",

@@ -1193,6 +1193,8 @@
     "openTailscale": "Tailscaleを開く",
     "otherServer": "別のサーバーを使う",
     "stuck": "agentes.chatを開けませんでした。もう一度試すか、今の状態のページを表示してください。",
+    "notAppTitle": "{{host}}がagentes.chatとして応答していません",
+    "notAppLine": "このアドレスでは今、別のものが応答しています。そこでagentes.chatが動いているか確認するか、別のサーバーを使ってください。",
     "showAnyway": "このまま表示",
     "copyFailed": "コピーできませんでした",
     "held": "この{{device}}のagentes.chatは、開始するまで停止しています。",
