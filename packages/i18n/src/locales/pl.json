@@ -774,6 +774,10 @@
       "handover": "Logowanie twoim kontem z drugiego urządzenia…",
       "handoverFailed": "Kod wygasł albo został już użyty.",
       "handoverFailedLead": "Zaloguj się e-mailem albo pokaż nowy kod na drugim urządzeniu.",
+      "notFinished": "{{service}} nie zakończyło się",
+      "signInService": "Logowanie",
+      "noAnswerIn": "Przez 3 minuty nic nie wróciło.",
+      "noAnswer": "Serwer nie odpowiedział.",
       "connecting": "Kończenie połączenia…",
       "refused": "Logowanie się nie zakończyło.",
       "refusedLead": "Wróć do aplikacji, żeby spróbować ponownie."
@@ -15305,6 +15309,16 @@
     },
     "linked": "Konto GitHub połączone. Twoje komentarze na GitHubie budzą teraz agentów.",
     "linkOtherUser": "To konto jest już tu połączone z innym kontem. Najpierw je tam odłącz.",
+    "callback": {
+      "title": "Adres zwrotny",
+      "text": "Dodaj ten adres zwrotny (Callback URL) w ustawieniach aplikacji:",
+      "askOwner": "Poproś właściciela tego serwera o dodanie tego adresu zwrotnego (Callback URL) w ustawieniach aplikacji GitHub:",
+      "need": "Dodaj nowy adres zwrotny",
+      "open": "Otwórz ustawienia aplikacji",
+      "done": "Gotowe, spróbuj ponownie",
+      "copy": "Kopiuj adres zwrotny",
+      "missing": "GitHub nie może jeszcze odesłać cię na nowy adres tego serwera. Osoba, która prowadzi serwer, dodaje go jako Callback URL w ustawieniach aplikacji GitHub."
+    },
     "undo": {
       "title": "Odłączyć konto GitHub?",
       "lead": "Do twojego konta właśnie połączono konto GitHub. Jeśli to nie ty, odłącz je tutaj. Wszystkie sesje twojego konta też zostaną wylogowane.",

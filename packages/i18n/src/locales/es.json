@@ -756,6 +756,10 @@
       "handover": "Iniciando sesión con tu cuenta del otro dispositivo…",
       "handoverFailed": "El código venció o ya se usó.",
       "handoverFailedLead": "Inicia sesión con tu correo o muestra un nuevo código en el otro dispositivo.",
+      "notFinished": "{{service}} no terminó",
+      "signInService": "El inicio de sesión",
+      "noAnswerIn": "No volvió nada en 3 minutos.",
+      "noAnswer": "El servidor no respondió.",
       "connecting": "Terminando la conexión…",
       "refused": "El inicio de sesión no terminó.",
       "refusedLead": "Vuelve a la app para intentarlo de nuevo."
@@ -14678,6 +14682,16 @@
     },
     "linked": "Cuenta de GitHub vinculada. Tus comentarios en GitHub ahora despiertan a los agentes.",
     "linkOtherUser": "Esa cuenta ya está vinculada a otra cuenta aquí. Desvincúlala allí primero.",
+    "callback": {
+      "title": "URL de retorno",
+      "text": "Añade esta URL de retorno (Callback URL) en la configuración de la app:",
+      "askOwner": "Pide al propietario de este servidor que añada esta URL de retorno (Callback URL) en la configuración de la app de GitHub:",
+      "need": "Añade su nueva URL de retorno",
+      "open": "Abrir la configuración de la app",
+      "done": "Listo, intentar de nuevo",
+      "copy": "Copiar la URL de retorno",
+      "missing": "GitHub todavía no puede devolverte a la nueva dirección de este servidor. Quien administra el servidor la añade como Callback URL en la configuración de la app de GitHub."
+    },
     "undo": {
       "title": "¿Desvincular la cuenta de GitHub?",
       "lead": "Se acaba de vincular una cuenta de GitHub a tu cuenta. Si no fuiste tú, desvincúlala aquí. También se cierran todas las sesiones de tu cuenta.",

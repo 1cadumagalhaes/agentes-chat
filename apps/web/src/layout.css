@@ -16934,6 +16934,12 @@ html:not([data-pointer]) .store-back:focus-visible {
 .store-item--tall:has(> .ac-acts) > .store-item__text {
   flex-basis: 100%;
 }
+/* On a phone the next button goes under, never past the line's edge. */
+.store-item--tall > .ac-acts {
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
+  min-width: 0;
+}
 @media (max-width: 760px) {
   .store-page__icon .connector-icon {
     width: 56px;

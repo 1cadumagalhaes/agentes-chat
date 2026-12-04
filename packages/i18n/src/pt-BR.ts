@@ -771,6 +771,10 @@ export const ptBR = {
       handover: "Entrando com a sua conta do outro aparelho…",
       handoverFailed: "O código expirou ou já foi usado.",
       handoverFailedLead: "Entre com o seu e-mail, ou mostre um código novo no outro aparelho.",
+      notFinished: "{{service}} não terminou",
+      signInService: "A entrada",
+      noAnswerIn: "Nada voltou em 3 minutos.",
+      noAnswer: "O servidor não respondeu.",
       connecting: "Terminando de conectar…",
       /** A sign-in for the app that the provider or the server refused, in the browser. */
       refused: "O login não terminou.",
@@ -15022,6 +15026,18 @@ export const ptBR = {
     },
     linked: "Conta do GitHub vinculada. Seus comentários no GitHub agora acordam os agentes.",
     linkOtherUser: "Essa conta já está vinculada a outra conta aqui. Desvincule lá primeiro.",
+    callback: {
+      title: "URL de retorno",
+      text: "Adicione esta URL de retorno (Callback URL) nas configurações do app:",
+      askOwner:
+        "Peça ao dono deste servidor para adicionar esta URL de retorno (Callback URL) nas configurações do app do GitHub:",
+      need: "Adicione a nova URL de retorno",
+      open: "Abrir configurações do app",
+      done: "Pronto, tentar de novo",
+      copy: "Copiar a URL de retorno",
+      missing:
+        "O GitHub ainda não consegue trazer você de volta ao novo endereço deste servidor. Quem cuida do servidor adiciona esse endereço como Callback URL nas configurações do app do GitHub.",
+    },
     undo: {
       title: "Desvincular a conta do GitHub?",
       lead: "Uma conta do GitHub acabou de ser vinculada à sua conta. Se não foi você, desvincule aqui. Todas as sessões da sua conta também são encerradas.",

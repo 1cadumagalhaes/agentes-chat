@@ -720,6 +720,10 @@
       "handover": "Masuk dengan akunmu dari perangkat lain…",
       "handoverFailed": "Kode sudah kedaluwarsa atau sudah dipakai.",
       "handoverFailedLead": "Masuk dengan emailmu, atau tampilkan kode baru di perangkat lain.",
+      "notFinished": "{{service}} tidak selesai",
+      "signInService": "Proses masuk",
+      "noAnswerIn": "Tidak ada yang kembali dalam 3 menit.",
+      "noAnswer": "Server tidak menjawab.",
       "connecting": "Menyelesaikan koneksi…",
       "refused": "Proses masuk tidak selesai.",
       "refusedLead": "Kembali ke aplikasi untuk mencoba lagi."
@@ -13700,6 +13704,16 @@
     },
     "linked": "Akun GitHub tertaut. Komentar Anda di GitHub sekarang membangunkan agen.",
     "linkOtherUser": "Akun itu sudah tertaut ke akun lain di sini. Lepaskan tautannya di sana dulu.",
+    "callback": {
+      "title": "URL callback",
+      "text": "Tambahkan Callback URL ini di pengaturan aplikasi:",
+      "askOwner": "Minta pemilik server ini menambahkan Callback URL ini di pengaturan aplikasi GitHub:",
+      "need": "Tambahkan Callback URL barunya",
+      "open": "Buka pengaturan aplikasi",
+      "done": "Sudah, coba lagi",
+      "copy": "Salin Callback URL",
+      "missing": "GitHub belum bisa mengembalikan Anda ke alamat baru server ini. Pengelola server menambahkannya sebagai Callback URL di pengaturan aplikasi GitHub."
+    },
     "undo": {
       "title": "Lepas tautan akun GitHub?",
       "lead": "Sebuah akun GitHub baru saja ditautkan ke akunmu. Kalau bukan kamu, lepas tautannya di sini. Semua sesi akunmu juga dikeluarkan.",

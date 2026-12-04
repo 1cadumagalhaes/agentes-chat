@@ -748,6 +748,7 @@ const KNOWN = {
   "github_app.misconfigured": "githubApp.misconfigured",
   "github_link.other_user": "githubApp.linkOtherUser",
   "github_link.undo_gone": "githubApp.undo.goneLead",
+  "github_app.callback_missing": "githubApp.callback.missing",
   "sign_in.last": "signIns.last",
   github_app_env: "githubApp.server.line.env",
 } as const;
@@ -1219,6 +1220,7 @@ const OAUTH_RETURNS = {
   requested: "githubApp.requested",
   other_user: "githubApp.linkOtherUser",
   "github_link.other_user": "githubApp.linkOtherUser",
+  callback: "githubApp.callback.missing",
   // Better Auth's own codes, back from linking a provider in Sua conta.
   account_already_linked_to_different_user: "githubApp.linkOtherUser",
   email_does_not_match: "signIns.emailMismatch",

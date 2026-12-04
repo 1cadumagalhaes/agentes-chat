@@ -738,6 +738,10 @@
       "handover": "Diğer cihazdaki hesabınızla giriş yapılıyor…",
       "handoverFailed": "Kodun süresi doldu veya kod zaten kullanıldı.",
       "handoverFailedLead": "E-postanızla giriş yapın veya diğer cihazda yeni bir kod gösterin.",
+      "notFinished": "{{service}} tamamlanmadı",
+      "signInService": "Oturum açma",
+      "noAnswerIn": "3 dakika içinde hiçbir şey geri gelmedi.",
+      "noAnswer": "Sunucu yanıt vermedi.",
       "connecting": "Bağlantı tamamlanıyor…",
       "refused": "Giriş tamamlanmadı.",
       "refusedLead": "Tekrar denemek için uygulamaya dönün."
@@ -14152,6 +14156,16 @@
     },
     "linked": "GitHub hesabı bağlandı. GitHub'daki yorumlarınız artık ajanları uyandırıyor.",
     "linkOtherUser": "Bu hesap burada zaten başka bir hesaba bağlı. Önce oradan bağlantısını kaldırın.",
+    "callback": {
+      "title": "Geri dönüş URL'si",
+      "text": "Bu geri dönüş URL'sini (Callback URL) uygulamanın ayarlarına ekleyin:",
+      "askOwner": "Bu sunucunun sahibinden bu geri dönüş URL'sini (Callback URL) GitHub uygulamasının ayarlarına eklemesini isteyin:",
+      "need": "Yeni geri dönüş URL'sini ekleyin",
+      "open": "Uygulama ayarlarını aç",
+      "done": "Tamam, tekrar dene",
+      "copy": "Geri dönüş URL'sini kopyala",
+      "missing": "GitHub sizi henüz bu sunucunun yeni adresine geri gönderemiyor. Sunucuyu yöneten kişi bunu GitHub uygulamasının ayarlarına Callback URL olarak ekler."
+    },
     "undo": {
       "title": "GitHub hesabının bağlantısı kaldırılsın mı?",
       "lead": "Az önce hesabınıza bir GitHub hesabı bağlandı. Siz değilseniz bağlantıyı buradan kaldırın. Hesabınızın tüm oturumları da kapatılır.",

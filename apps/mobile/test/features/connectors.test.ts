@@ -581,6 +581,12 @@ describe("GitHub through the agentes.chat app (ADR 0156), as the web shows it", 
       false,
       "The app is missing events",
     ]);
+    // The server's address moved and GitHub lacks its new callback URL: a step again, even installed.
+    const callback = { url: "https://agentes-mini.tail1234.ts.net/api/app/github-app/callback", reachable: false };
+    expect(step(info({ setup: setup({ callback }), installations: [install("acme")] }))).toEqual([
+      true,
+      "Add its new callback URL",
+    ]);
   });
 
   test("the phone's Conectores lists the step on the team's side, creating it through the same handover", async () => {

@@ -756,6 +756,10 @@
       "handover": "Accesso con il tuo account dall'altro dispositivo…",
       "handoverFailed": "Il codice è scaduto o è già stato usato.",
       "handoverFailedLead": "Accedi con la tua email, oppure mostra un nuovo codice sull'altro dispositivo.",
+      "notFinished": "{{service}} non è terminato",
+      "signInService": "L'accesso",
+      "noAnswerIn": "Non è tornato niente in 3 minuti.",
+      "noAnswer": "Il server non ha risposto.",
       "connecting": "Completamento del collegamento…",
       "refused": "L'accesso non è stato completato.",
       "refusedLead": "Torna all'app per riprovare."
@@ -14782,6 +14786,16 @@
     },
     "linked": "Account GitHub collegato. I tuoi commenti su GitHub ora svegliano gli agenti.",
     "linkOtherUser": "Quell'account è già collegato a un altro account qui. Scollegalo prima lì.",
+    "callback": {
+      "title": "URL di callback",
+      "text": "Aggiungi questo URL di callback nelle impostazioni dell'app:",
+      "askOwner": "Chiedi al proprietario di questo server di aggiungere questo URL di callback nelle impostazioni dell'app GitHub:",
+      "need": "Aggiungi il nuovo URL di callback",
+      "open": "Apri le impostazioni dell'app",
+      "done": "Fatto, riprova",
+      "copy": "Copia l'URL di callback",
+      "missing": "GitHub non può ancora riportarti al nuovo indirizzo di questo server. Chi gestisce il server lo aggiunge come Callback URL nelle impostazioni dell'app GitHub."
+    },
     "undo": {
       "title": "Scollegare l’account GitHub?",
       "lead": "Un account GitHub è appena stato collegato al tuo account. Se non sei stato tu, scollegalo qui. Vengono chiuse anche tutte le sessioni del tuo account.",

@@ -756,6 +756,10 @@
       "handover": "Connexion avec votre compte depuis l'autre appareil…",
       "handoverFailed": "Le code a expiré ou a déjà été utilisé.",
       "handoverFailedLead": "Connectez-vous avec votre e-mail, ou affichez un nouveau code sur l'autre appareil.",
+      "notFinished": "{{service}} n'a pas abouti",
+      "signInService": "La connexion",
+      "noAnswerIn": "Rien n'est revenu en 3 minutes.",
+      "noAnswer": "Le serveur n'a pas répondu.",
       "connecting": "Finalisation de la connexion…",
       "refused": "La connexion n'a pas abouti.",
       "refusedLead": "Retournez dans l'app pour réessayer."
@@ -14757,6 +14761,16 @@
     },
     "linked": "Compte GitHub lié. Vos commentaires sur GitHub réveillent désormais les agents.",
     "linkOtherUser": "Ce compte est déjà lié à un autre compte ici. Déliez-le d'abord là-bas.",
+    "callback": {
+      "title": "URL de rappel",
+      "text": "Ajoutez cette URL de rappel (Callback URL) dans les paramètres de l'app :",
+      "askOwner": "Demandez au propriétaire de ce serveur d'ajouter cette URL de rappel (Callback URL) dans les paramètres de l'app GitHub :",
+      "need": "Ajoutez sa nouvelle URL de rappel",
+      "open": "Ouvrir les paramètres de l'app",
+      "done": "C'est fait, réessayer",
+      "copy": "Copier l'URL de rappel",
+      "missing": "GitHub ne peut pas encore vous renvoyer vers la nouvelle adresse de ce serveur. La personne qui gère le serveur l'ajoute comme Callback URL dans les paramètres de l'app GitHub."
+    },
     "undo": {
       "title": "Dissocier le compte GitHub ?",
       "lead": "Un compte GitHub vient d’être associé à votre compte. Si ce n’était pas vous, dissociez-le ici. Toutes les sessions de votre compte sont aussi fermées.",

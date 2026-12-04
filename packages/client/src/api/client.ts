@@ -1349,6 +1349,8 @@ export interface ApiClient {
     undoLink(token: string): Promise<{ unlinked: boolean; login: string }>;
     /** The server's owner: removes the app made from Settings. */
     removeSettings(): Promise<GitHubAppSetup>;
+    /** The server's owner: this server's callback URL was added in the app's settings on GitHub. */
+    addCallback(): Promise<GitHubAppSetup>;
     /** Repositories the organization's GitHub reaches, by account. */
     repositories(orgId: string): Promise<GitHubRepositories>;
     /** The organizations the GitHub connection reaches now, and GitHub's page to grant more (admins). */

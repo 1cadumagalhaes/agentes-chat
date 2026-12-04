@@ -76,6 +76,7 @@ export function SignInMethods() {
           );
         })}
       </div>
+      {linkGitHub.dialog}
     </Card>
   );
 }

@@ -738,6 +738,10 @@
       "handover": "Anmeldung mit deinem Konto vom anderen Gerät…",
       "handoverFailed": "Der Code ist abgelaufen oder wurde schon verwendet.",
       "handoverFailedLead": "Melde dich mit deiner E-Mail an oder lass dir auf dem anderen Gerät einen neuen Code zeigen.",
+      "notFinished": "{{service}} wurde nicht abgeschlossen",
+      "signInService": "Die Anmeldung",
+      "noAnswerIn": "In 3 Minuten kam nichts zurück.",
+      "noAnswer": "Der Server hat nicht geantwortet.",
       "connecting": "Verbindung wird abgeschlossen…",
       "refused": "Die Anmeldung wurde nicht abgeschlossen.",
       "refusedLead": "Geh zurück zur App, um es noch einmal zu versuchen."
@@ -14228,6 +14232,16 @@
     },
     "linked": "GitHub-Konto verknüpft. Deine Kommentare auf GitHub wecken jetzt Agenten.",
     "linkOtherUser": "Dieses Konto ist hier schon mit einem anderen Konto verknüpft. Hebe die Verknüpfung dort zuerst auf.",
+    "callback": {
+      "title": "Callback-URL",
+      "text": "Füge diese Callback-URL in den Einstellungen der App hinzu:",
+      "askOwner": "Bitte den Besitzer dieses Servers, diese Callback-URL in den Einstellungen der GitHub-App hinzuzufügen:",
+      "need": "Neue Callback-URL hinzufügen",
+      "open": "App-Einstellungen öffnen",
+      "done": "Erledigt, erneut versuchen",
+      "copy": "Callback-URL kopieren",
+      "missing": "GitHub kann dich noch nicht zur neuen Adresse dieses Servers zurückschicken. Wer den Server betreibt, fügt sie in den Einstellungen der GitHub-App als Callback-URL hinzu."
+    },
     "undo": {
       "title": "GitHub-Konto trennen?",
       "lead": "Gerade wurde ein GitHub-Konto mit deinem Konto verknüpft. Warst du das nicht, trenne es hier. Dabei wird auch jede Sitzung deines Kontos abgemeldet.",

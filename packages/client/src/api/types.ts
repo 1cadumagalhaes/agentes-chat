@@ -2852,6 +2852,11 @@ export interface GitHubAppSetup {
   owner?: { login: string; type: string } | null;
   /** The app's settings on GitHub (its logo is uploaded there; `/advanced` moves it to an organization). */
   settingsUrl?: string;
+  /**
+   * This server's callback URL, missing from the app's on GitHub (the server's address changed since it was made): its
+   * owner adds it there. `reachable`: an older one still leads here, so linking works meanwhile. Absent: nothing missing.
+   */
+  callback?: { url: string; reachable: boolean };
 }
 
 /** A provider the account signs in with, or may link (`GET /me/sign-ins`). */

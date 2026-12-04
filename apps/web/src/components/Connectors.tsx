@@ -81,7 +81,13 @@ import {
   DatabaseReconnectDialog,
   DatabaseScopeDialog,
 } from "@/components/DatabaseConnect";
-import { GitHubAppPanel, RemoveServerAppDialog, useCreateServerApp, useLinkGitHub } from "@/components/GitHubAppPanel";
+import {
+  GitHubAppPanel,
+  RemoveServerAppDialog,
+  useCallbackAdded,
+  useCreateServerApp,
+  useLinkGitHub,
+} from "@/components/GitHubAppPanel";
 import {
   MailAddressesDialog,
   MailConnectFlow,
@@ -92,6 +98,7 @@ import {
   mailChoiceName,
   mailChoices,
 } from "@/components/MailConnect";
+import { CommandBlock } from "@/components/machine-bits";
 import { type OwnerTab, OwnerTabs, PersonalOf } from "@/components/OwnerScope";
 import { useOrg } from "@/components/org-context";
 import { useAgentsAccess } from "@/hooks/useAgentsAccess";
@@ -184,6 +191,7 @@ export function ConnectorsSection({
   const serverApp = githubApp?.setup;
   const createApp = useCreateServerApp();
   const linkGitHub = useLinkGitHub();
+  const callbackAdded = useCallbackAdded();
   const [removingApp, setRemovingApp] = useState(false);
   const [removing, setRemoving] = useState<ConnectedItem | null>(null);
   const [renaming, setRenaming] = useState<ConnectedItem | null>(null);
@@ -681,6 +689,34 @@ export function ConnectorsSection({
               ),
               action: setup.htmlUrl ? outside(setup.htmlUrl, t("githubApp.server.open")) : undefined,
             },
+            // The server's address moved since the app was made: GitHub sends nobody back here until it has this one.
+            ...(setup.callback
+              ? [
+                  {
+                    id: "callback",
+                    title: t("githubApp.callback.title"),
+                    text: (
+                      <>
+                        {t("githubApp.callback.text")}
+                        <CommandBlock command={setup.callback.url} labelled />
+                      </>
+                    ),
+                    action: (
+                      <span className="ac-acts">
+                        {setup.settingsUrl && outside(setup.settingsUrl, t("githubApp.callback.open"))}
+                        <Button
+                          size="sm"
+                          loading={callbackAdded.pending}
+                          disabled={callbackAdded.pending}
+                          onClick={() => callbackAdded.run()}
+                        >
+                          {t("githubApp.callback.done")}
+                        </Button>
+                      </span>
+                    ),
+                  },
+                ]
+              : []),
             ...(events
               ? [
                   {
@@ -937,6 +973,7 @@ export function ConnectorsSection({
       <RenameDialog item={renaming} onClose={() => setRenaming(null)} />
       <RemoveServerAppDialog open={removingApp} onClose={() => setRemovingApp(false)} />
       {createApp.dialog}
+      {linkGitHub.dialog}
       <MoveToTeamDialog item={moving} onClose={() => setMoving(null)} />
       <TakeOffDialog item={takingOff} agents={takingOff ? using(takingOff) : []} onClose={() => setTakingOff(null)} />
     </div>

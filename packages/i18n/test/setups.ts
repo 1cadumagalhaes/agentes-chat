@@ -127,6 +127,8 @@ export const SHOWN_ONLY: Record<Condition, readonly string[]> = {
     "aiAccounts.connect.noComputer",
     // A connector of ours whose developer app this server lacks: the listing marks it off the Cloud only (`needsApp`).
     "connectors.needsApp",
+    // The server's own GitHub App lacks its callback URL: an app made from Settings, which the Cloud never has.
+    "githubApp.callback.",
     "brain.reasons.no_computer",
     "browser.inCard.noComputer",
     "browser.live.noComputer",

@@ -738,6 +738,10 @@
       "handover": "Inloggen met je account van het andere apparaat…",
       "handoverFailed": "De code is verlopen of al gebruikt.",
       "handoverFailedLead": "Log in met je e-mailadres, of toon een nieuwe code op het andere apparaat.",
+      "notFinished": "{{service}} is niet afgerond",
+      "signInService": "Het inloggen",
+      "noAnswerIn": "Er kwam in 3 minuten niets terug.",
+      "noAnswer": "De server gaf geen antwoord.",
       "connecting": "Verbinding afronden…",
       "refused": "Inloggen is niet afgerond.",
       "refusedLead": "Ga terug naar de app om het opnieuw te proberen."
@@ -14297,6 +14301,16 @@
     },
     "linked": "GitHub-account gekoppeld. Je reacties op GitHub wekken nu agents.",
     "linkOtherUser": "Dat account is hier al aan een ander account gekoppeld. Ontkoppel het daar eerst.",
+    "callback": {
+      "title": "Callback-URL",
+      "text": "Voeg deze callback-URL toe in de instellingen van de app:",
+      "askOwner": "Vraag de eigenaar van deze server om deze callback-URL toe te voegen in de instellingen van de GitHub-app:",
+      "need": "Voeg de nieuwe callback-URL toe",
+      "open": "App-instellingen openen",
+      "done": "Klaar, opnieuw proberen",
+      "copy": "Callback-URL kopiëren",
+      "missing": "GitHub kan je nog niet terugsturen naar het nieuwe adres van deze server. Wie de server beheert, voegt het toe als Callback URL in de instellingen van de GitHub-app."
+    },
     "undo": {
       "title": "GitHub-account ontkoppelen?",
       "lead": "Er is net een GitHub-account aan je account gekoppeld. Was jij het niet, ontkoppel het dan hier. Elke sessie van je account wordt ook afgemeld.",

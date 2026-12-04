@@ -1790,6 +1790,18 @@
   "auth.desktop.handoverFailedLead": {
     "value": "Sign in with your email, or show a new code on the other device."
   },
+  "auth.desktop.notFinished": {
+    "value": "{{service}} didn't finish"
+  },
+  "auth.desktop.signInService": {
+    "value": "Sign-in"
+  },
+  "auth.desktop.noAnswerIn": {
+    "value": "Nothing came back in 3 minutes."
+  },
+  "auth.desktop.noAnswer": {
+    "value": "The server didn't answer."
+  },
   "auth.desktop.connecting": {
     "value": "Finishing the connection…"
   },
@@ -34786,6 +34798,30 @@
   },
   "githubApp.linkOtherUser": {
     "value": "That account is already linked to another account here. Unlink it there first."
+  },
+  "githubApp.callback.title": {
+    "value": "Callback URL"
+  },
+  "githubApp.callback.text": {
+    "value": "Add this callback URL in the app's settings:"
+  },
+  "githubApp.callback.askOwner": {
+    "value": "Ask this server's owner to add this callback URL in the GitHub app's settings:"
+  },
+  "githubApp.callback.need": {
+    "value": "Add its new callback URL"
+  },
+  "githubApp.callback.open": {
+    "value": "Open app settings"
+  },
+  "githubApp.callback.done": {
+    "value": "Done, try again"
+  },
+  "githubApp.callback.copy": {
+    "value": "Copy the callback URL"
+  },
+  "githubApp.callback.missing": {
+    "value": "GitHub can't send you back to this server's new address yet. Whoever runs the server adds it as a callback URL in the GitHub app's settings."
   },
   "githubApp.undo.title": {
     "value": "Unlink the GitHub account?"

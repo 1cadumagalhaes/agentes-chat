@@ -3846,11 +3846,13 @@ export function useStartGitHubAppManifest() {
 }
 
 /** Starts linking my GitHub account through the server's GitHub App: the page to open, which sends me to GitHub. */
+/** Starts linking; its callers say why it was refused (`github_app.callback_missing` opens the way to fix it). */
 export function useStartGitHubLink() {
   const api = useApi();
   return useMutation({
     mutationFn: (input: { returnTo: string; handover?: boolean }) =>
       api.githubApp.startLink(input.returnTo, input.handover),
+    meta: { silent: true },
   });
 }
 
@@ -3877,6 +3879,17 @@ export function useUnlinkSignIn() {
 }
 
 /** The server's owner removes the app made from Settings: every workspace's view of it changes. */
+/** The server's owner says the new callback URL is on the app on GitHub: every workspace's GitHub panel reads again. */
+export function useAddGitHubAppCallback() {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.githubApp.addCallback(),
+    onSuccess: () =>
+      qc.invalidateQueries({ predicate: (q) => q.queryKey[0] === "org" && q.queryKey[2] === "github-app" }),
+  });
+}
+
 export function useRemoveGitHubAppSettings() {
   const api = useApi();
   const qc = useQueryClient();

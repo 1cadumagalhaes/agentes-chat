@@ -720,6 +720,10 @@
       "handover": "다른 기기의 계정으로 로그인하는 중…",
       "handoverFailed": "코드가 만료됐거나 이미 사용됐어요.",
       "handoverFailedLead": "이메일로 로그인하거나 다른 기기에서 새 코드를 표시하세요.",
+      "notFinished": "{{service}}이(가) 끝나지 않았습니다",
+      "signInService": "로그인",
+      "noAnswerIn": "3분 동안 아무것도 돌아오지 않았습니다.",
+      "noAnswer": "서버가 응답하지 않았습니다.",
       "connecting": "연결을 마무리하는 중…",
       "refused": "로그인이 완료되지 않았어요.",
       "refusedLead": "앱으로 돌아가 다시 시도하세요."
@@ -13634,6 +13638,16 @@
     },
     "linked": "GitHub 계정을 연결했습니다. 이제 GitHub에 남긴 댓글로 에이전트가 깨어납니다.",
     "linkOtherUser": "그 계정은 이미 여기의 다른 계정에 연결되어 있습니다. 먼저 그곳에서 연결을 해제하세요.",
+    "callback": {
+      "title": "콜백 URL",
+      "text": "앱 설정에 이 콜백 URL(Callback URL)을 추가하세요:",
+      "askOwner": "이 서버의 소유자에게 GitHub 앱 설정에 이 콜백 URL(Callback URL)을 추가해 달라고 요청하세요:",
+      "need": "새 콜백 URL 추가",
+      "open": "앱 설정 열기",
+      "done": "완료, 다시 시도",
+      "copy": "콜백 URL 복사",
+      "missing": "GitHub가 아직 이 서버의 새 주소로 돌려보낼 수 없습니다. 서버를 운영하는 사람이 GitHub 앱 설정에서 Callback URL로 추가해야 합니다."
+    },
     "undo": {
       "title": "GitHub 계정 연결을 해제할까요?",
       "lead": "방금 내 계정에 GitHub 계정이 연결됐어요. 본인이 아니라면 여기서 해제하세요. 내 계정의 모든 세션도 로그아웃돼요.",
