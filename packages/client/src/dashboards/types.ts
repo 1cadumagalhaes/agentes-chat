@@ -45,7 +45,11 @@ export interface GoalWidgetSpec {
   line: string;
   note?: string;
 }
-export interface BarsWidgetSpec {
+/** A chart of money from an extension's screen: its currency's fraction digits, kept whenever a value has any. */
+export interface ChartMoney {
+  moneyDigits?: number;
+}
+export interface BarsWidgetSpec extends ChartMoney {
   kind: "bars";
   labels: string[];
   values: number[];
@@ -53,7 +57,7 @@ export interface BarsWidgetSpec {
   unit?: string;
   note?: string;
 }
-export interface LineWidgetSpec {
+export interface LineWidgetSpec extends ChartMoney {
   kind: "line";
   labels: string[];
   values: number[];
@@ -80,7 +84,7 @@ export interface StatsWidgetSpec {
   }[];
   note?: string;
 }
-export interface RankWidgetSpec {
+export interface RankWidgetSpec extends ChartMoney {
   kind: "rank";
   rows: { label: string; value: number; delta?: { text: string; up: boolean } }[];
   unit?: string;
@@ -99,7 +103,7 @@ export interface StatusWidgetSpec {
   rows: { label: string; state: "ok" | "warn" | "down"; value: string; checks: number[] }[];
   note?: string;
 }
-export interface FunnelWidgetSpec {
+export interface FunnelWidgetSpec extends ChartMoney {
   kind: "funnel";
   steps: { label: string; value: number }[];
   note?: string;

@@ -1,12 +1,12 @@
 import { type Bundle, staticText } from "./bundle";
 import { type Compiled, compile, evaluate, type FunctionContext, type Scope, text, truthy, type Value } from "./expr";
-import { currencySymbol, formatDate, formatMoney, formatNumber } from "./format";
+import { currencyDigits, currencySymbol, formatDate, formatMoney, formatNumber } from "./format";
 import { FUNCTIONS } from "./functions";
 import { type Translations, translate } from "./i18n";
 import type { RCard, RFormField, RLeading, RListRow, RMessage, RNode, ROption, RValue } from "./nodes";
 import { type FieldSpec, isSystemField, type SystemField, safeUrl, type TableSpec, TONES, type Tone } from "./schema";
 import { isFormula, isMessage, literalText } from "./text";
-import { embedOf, type MediaReport, startAt, videoFile } from "./video";
+import { embedOf, type MediaReport, posterOf, startAt, videoFile } from "./video";
 import { actionList, fieldOf, type NodeSpec } from "./view";
 
 /**
@@ -496,6 +496,7 @@ export function resolveNode(raw: unknown, scope: Scope, path: string, ctx: Resol
         kind: evalEnum(n.kind, ["bars", "line", "rank", "funnel", "share"] as const, "bars", scope, ctx),
         title: evalTextOrNull(n.title, scope, ctx),
         unit,
+        moneyDigits: format === "money" ? currencyDigits(ctx.fx.locale, ctx.fx.currency ?? "USD") : null,
         note: evalTextOrNull(n.note, scope, ctx),
         points: items.map((item, index) => {
           const s = { ...scope, item, index };
@@ -541,7 +542,8 @@ export function resolveNode(raw: unknown, scope: Scope, path: string, ctx: Resol
       };
       if (n.type === "Video") {
         const file = videoFile(source);
-        return { type: "Video", ...media, file, start: startAt(own, file?.start ?? null) };
+        const poster = posterOf(evalTextOrNull(n.poster, scope, ctx));
+        return { type: "Video", ...media, file, poster, start: startAt(own, file?.start ?? null) };
       }
       const video = embedOf(source);
       return { type: "Embed", ...media, video, start: startAt(own, video?.start ?? null) };
@@ -803,8 +805,11 @@ function kanban(n: NodeSpec, scope: Scope, path: string, ctx: ResolveContext): R
     const s = { ...scope, item, index };
     const k = itemKey(path, item, index);
     byKey.set(k, item);
-    // Read as `personOf` reads a person, so a package's own content (ADR 0275 §12) shows nobody.
-    const person = card.person === undefined ? null : personOf(text(evalValue(card.person, s, ctx)), false);
+    // Read as a List row's `person` or `agent` (`personOf`: `createdBy`'s `user:`/`agent:` too), so an agent's card
+    // shows its face and a package's own content (ADR 0275 §12) shows nobody.
+    const agent = card.person === undefined;
+    const whose = agent ? card.agent : card.person;
+    const person = whose === undefined ? null : personOf(text(evalValue(whose, s, ctx)), agent);
     col.items.push(item);
     col.cards.push({
       key: k,
@@ -812,7 +817,7 @@ function kanban(n: NodeSpec, scope: Scope, path: string, ctx: ResolveContext): R
       title: evalText(card.title, s, ctx),
       subtitle: evalTextOrNull(card.subtitle, s, ctx),
       meta: evalTextOrNull(card.meta, s, ctx),
-      person: person ? { id: person.id, name: ctx.directory.name(person.id, person.agent) } : null,
+      person: person ? { id: person.id, agent: person.agent, name: ctx.directory.name(person.id, person.agent) } : null,
       press: handler(n, "press", s, k, ctx),
     });
   });

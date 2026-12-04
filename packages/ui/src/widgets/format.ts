@@ -18,24 +18,39 @@ export const widgetDigits = (value: number) => {
 
 const formats = new Map<string, Intl.NumberFormat>();
 
-/** A widget's number in the reader's language: "18.420", "3,9" (pt-BR), "18,420", "3.9" (en). */
-export function formatWidgetNumber(value: number, locale: string, digits = widgetDigits(value)): string {
-  const key = `${locale}|${digits}`;
+/**
+ * A widget's number in the reader's language: "18.420", "3,9" (pt-BR), "18,420", "3.9" (en). `fixed`: exactly
+ * `digits` fraction digits, trailing zeros kept ("349,90").
+ */
+export function formatWidgetNumber(value: number, locale: string, digits = widgetDigits(value), fixed = false): string {
+  const key = `${locale}|${digits}|${fixed ? "fixed" : ""}`;
   let f = formats.get(key);
   if (!f) {
+    const options = { maximumFractionDigits: digits, minimumFractionDigits: fixed ? digits : 0 };
     try {
-      f = new Intl.NumberFormat(locale, { maximumFractionDigits: digits, minimumFractionDigits: 0 });
+      f = new Intl.NumberFormat(locale, options);
     } catch {
-      f = new Intl.NumberFormat("en", { maximumFractionDigits: digits, minimumFractionDigits: 0 });
+      f = new Intl.NumberFormat("en", options);
     }
     formats.set(key, f);
   }
   return f.format(value);
 }
 
-/** A value with its unit, as a bar's label reads: "$41", "41%", "41 ms". */
-export function formatWithUnit(value: number, unit: string | undefined, locale: string): string {
-  const n = formatWidgetNumber(value, locale);
+/**
+ * A chart's value: money with its currency's fraction digits (`moneyDigits`: none when whole, all of them otherwise,
+ * "R$ 349,90"), any other number as `formatWidgetNumber` writes it.
+ */
+export function chartNumber(value: number, locale: string, moneyDigits?: number): string {
+  if (moneyDigits === undefined) return formatWidgetNumber(value, locale);
+  return Number.isInteger(value)
+    ? formatWidgetNumber(value, locale, 0)
+    : formatWidgetNumber(value, locale, moneyDigits, true);
+}
+
+/** A value with its unit, as a bar's label reads: "$41", "41%", "41 ms"; money with its fraction digits (`chartNumber`). */
+export function formatWithUnit(value: number, unit: string | undefined, locale: string, moneyDigits?: number): string {
+  const n = chartNumber(value, locale, moneyDigits);
   if (!unit) return n;
   if (PREFIX_UNITS.has(unit)) return `${unit} ${n}`;
   return unit === "%" ? `${n}%` : `${n} ${unit}`;

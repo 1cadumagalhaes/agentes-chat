@@ -6,7 +6,15 @@ import { chartSlices, seriesTone } from "../sky/chart";
 import { prefersReducedMotion } from "../sky/engine";
 import { bayerAt, parseColor } from "../sky/math";
 import { ChartTip, type ChartTipAt, DitherLine, useChartCursor, useElementWidth } from "./ChartPieces";
-import { formatWidgetNumber, formatWithUnit, isMarkUnit, seriesTip, useCountUp, widgetDigits } from "./format";
+import {
+  chartNumber,
+  formatWidgetNumber,
+  formatWithUnit,
+  isMarkUnit,
+  seriesTip,
+  useCountUp,
+  widgetDigits,
+} from "./format";
 import type {
   BarsWidgetSpec,
   DaysWidgetSpec,
@@ -253,7 +261,12 @@ function BarsBody({ spec, size, locale }: { spec: BarsWidgetSpec; size: { w: 1 |
   }, [cursor.at, box, width]);
   const tip: ChartTipAt =
     over && cursor.at !== null
-      ? { ...over, text: seriesTip(labels, spec.values, (v) => formatWithUnit(v, spec.unit, locale))(cursor.at) }
+      ? {
+          ...over,
+          text: seriesTip(labels, spec.values, (v) => formatWithUnit(v, spec.unit, locale, spec.moneyDigits))(
+            cursor.at,
+          ),
+        }
       : null;
   return (
     <>
@@ -270,7 +283,7 @@ function BarsBody({ spec, size, locale }: { spec: BarsWidgetSpec; size: { w: 1 |
               data-dim={(cursor.at !== null && cursor.at !== i) || undefined}
             >
               {/* Only the number: the unit is the tag above the bars, said once (and in the tip). */}
-              <span className="wk-bar__v">{formatWidgetNumber(value, locale)}</span>
+              <span className="wk-bar__v">{chartNumber(value, locale, spec.moneyDigits)}</span>
               {/* Nothing is drawn for nothing: a 0 is its number on the axis, not a sliver that reads as some. */}
               {value > 0 && <span className="wk-bar__b" style={{ height: `${Math.max(4, (value / max) * 100)}%` }} />}
             </div>
@@ -318,8 +331,8 @@ function LineBody({
         color={color}
         height={size.h === 2 ? 210 : 96}
         dot
-        tip={seriesTip(spec.labels, spec.values, (v) => formatWithUnit(v, spec.unit, locale))}
-        marks={pointValues ? pointMarks(spec.values, locale) : undefined}
+        tip={seriesTip(spec.labels, spec.values, (v) => formatWithUnit(v, spec.unit, locale, spec.moneyDigits))}
+        marks={pointValues ? pointMarks(spec.values, locale, spec.moneyDigits) : undefined}
         label={label}
       />
       <div className="wk-axis wk-axis--line">
@@ -331,7 +344,7 @@ function LineBody({
         )}
       </div>
       {!pointValues && !spec.note && last !== undefined && (
-        <div className="wk-sub">{formatWithUnit(last, spec.unit, locale)}</div>
+        <div className="wk-sub">{formatWithUnit(last, spec.unit, locale, spec.moneyDigits)}</div>
       )}
     </>
   );
@@ -341,13 +354,13 @@ function LineBody({
 const MAX_MARKS = 12;
 
 /** The numbers over a line's points: each one's while they fit, else the highest and the last. */
-function pointMarks(values: readonly number[], locale: string): (i: number) => string | null {
+function pointMarks(values: readonly number[], locale: string, moneyDigits?: number): (i: number) => string | null {
   const peak = values.indexOf(Math.max(...values));
   return (i) => {
     const v = values[i];
     if (v === undefined) return null;
     if (values.length > MAX_MARKS && i !== peak && i !== values.length - 1) return null;
-    return formatWidgetNumber(v, locale);
+    return chartNumber(v, locale, moneyDigits);
   };
 }
 
@@ -452,7 +465,7 @@ function RankBody({ spec, locale }: { spec: RankWidgetSpec; locale: string }) {
               <span style={{ width: `${Math.max(1.2, (Math.max(0, r.value) / max) * 100)}%` }} />
             </span>
             <span className="wk-rank__d">{r.delta && <Delta delta={r.delta} />}</span>
-            <span className="wk-rank__v">{formatWidgetNumber(r.value, locale)}</span>
+            <span className="wk-rank__v">{chartNumber(r.value, locale, spec.moneyDigits)}</span>
           </li>
         ))}
       </ol>
@@ -601,7 +614,7 @@ function FunnelBody({
               {step.label}
               {i > 0 && pct && <span className="wk-funnel__p">{words ? words.went(pct) : pct}</span>}
             </span>
-            <span className="wk-funnel__v">{formatWidgetNumber(step.value, locale)}</span>
+            <span className="wk-funnel__v">{chartNumber(step.value, locale, spec.moneyDigits)}</span>
             <span className="wk-funnel__bar" aria-hidden="true">
               {/* A step nobody reached draws no sliver (a small one still does: `.wk-funnel__kept`'s least width). */}
               {step.value > 0 && <span className="wk-funnel__kept" style={{ width: `${Math.min(100, kept)}%` }} />}

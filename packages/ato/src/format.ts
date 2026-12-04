@@ -82,6 +82,16 @@ export function currencySymbol(locale: string, currency: string): string {
   }
 }
 
+/** The fraction digits `currency` is written with (2 for BRL and USD, 0 for JPY): a chart's money shows them all. */
+export function currencyDigits(locale: string, currency: string): number {
+  const code = /^[A-Z]{3}$/.test(currency) ? currency : "USD";
+  try {
+    return numberFormat(locale, { style: "currency", currency: code }).resolvedOptions().maximumFractionDigits ?? 2;
+  } catch {
+    return 2;
+  }
+}
+
 /** A share (0.42) as "42%". */
 export function formatPercent(ratio: number, locale: string, digits?: number): string {
   const d = clampDigits(digits, 0);

@@ -124,6 +124,11 @@ export interface RChart extends Base {
   kind: "bars" | "line" | "rank" | "funnel" | "share";
   title: string | null;
   unit: string | null;
+  /**
+   * Money's fraction digits (`format: money`, its currency's), so a chart writes money as a Stat and a Table do: a
+   * whole amount with none, any other with all of them ("R$ 349,90", never "349,9"). Null for other numbers.
+   */
+  moneyDigits: number | null;
   note: string | null;
   points: { label: string; value: number }[];
 }
@@ -142,6 +147,11 @@ export interface RVideo extends Base {
   source: string;
   /** The file it plays, or null when the address isn't a file this app plays (the renderer says so). */
   file: VideoFile | null;
+  /**
+   * The picture its cover shows (`posterOf`), or null: never loaded by the app itself, only through the server's cover
+   * route (ADR 0275 §11).
+   */
+  poster: string | null;
   /** The address when it is a web address, for "Open address" when it can't play. */
   address: string | null;
   title: string | null;
@@ -203,7 +213,8 @@ export interface RCard {
   title: string;
   subtitle: string | null;
   meta: string | null;
-  person: { id: string; name: string | null } | null;
+  /** Whose card it is: a person's face, or an agent's (`agent`), as `Person` draws them. */
+  person: { id: string; agent: boolean; name: string | null } | null;
   press: (() => void) | null;
 }
 

@@ -198,14 +198,15 @@ export function Rank({ spec, color }: { spec: RankSpec; color: AgentColorName })
         {rows.map((row, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: the rows of one widget, in order
           <View key={i} onLayout={slots.onRow(i)} style={styles.rankRow}>
-            <Text variant="subhead" tone="ink2" numberOfLines={1} style={styles.rankLabel}>
+            {/* Two lines before it ends in "…": a long name keeps its words (as the web's ranking). */}
+            <Text variant="subhead" tone="ink2" numberOfLines={2} style={styles.rankLabel}>
               {row.label}
             </Text>
             <View onLayout={slots.onSlot(i)} style={styles.rankBar} />
             {deltas ? <Delta delta={row.delta} style={styles.rankDelta} /> : null}
             {deltas && !row.delta ? <View style={styles.rankDelta} /> : null}
             <Text variant="subhead" numberOfLines={1} style={[styles.valueRight, styles.rankValue, { color: c.ink }]}>
-              {formatWidgetNumber(row.value, i18n.language)}
+              {formatWidgetNumber(row.value, i18n.language, spec.moneyDigits)}
             </Text>
           </View>
         ))}
@@ -299,7 +300,7 @@ export function Funnel({ spec, color }: { spec: FunnelSpec; color: AgentColorNam
               )}
             </Text>
             <Text variant="subhead" numberOfLines={1} style={[styles.valueRight, { color: c.ink }]}>
-              {formatWidgetNumber(s.value, i18n.language)}
+              {formatWidgetNumber(s.value, i18n.language, spec.moneyDigits)}
             </Text>
           </View>
           <View onLayout={slots.onSlot(i)} style={styles.funnelBar} />

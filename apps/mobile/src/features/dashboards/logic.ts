@@ -195,29 +195,39 @@ export function thumbRects<T extends { agentId: string; w: number }>(
  * formatter costs far more than using one.
  */
 const numberFormats = new Map<string, Intl.NumberFormat>();
-function numberFormat(locale: string, digits: number, compact: boolean): Intl.NumberFormat {
-  const key = `${locale}|${digits}|${compact ? "c" : ""}`;
+function numberFormat(locale: string, digits: number, compact: boolean, fixed = false): Intl.NumberFormat {
+  const key = `${locale}|${digits}|${compact ? "c" : ""}|${fixed ? "f" : ""}`;
   let format = numberFormats.get(key);
   if (!format) {
     format = new Intl.NumberFormat(
       locale,
-      compact ? { notation: "compact", maximumFractionDigits: digits } : { maximumFractionDigits: digits },
+      compact
+        ? { notation: "compact", maximumFractionDigits: digits }
+        : { maximumFractionDigits: digits, ...(fixed ? { minimumFractionDigits: digits } : {}) },
     );
     numberFormats.set(key, format);
   }
   return format;
 }
 
-/** A widget's number as people read it: "18,420", "4.5", "0.25" in English (more decimals the smaller it is). */
-export function formatWidgetNumber(value: number, locale: string): string {
+/**
+ * A widget's number as people read it: "18,420", "4.5", "0.25" in English (more decimals the smaller it is). Money
+ * (`moneyDigits`, its currency's, as the web's `chartNumber`) shows none when whole and all of them otherwise
+ * ("R$ 349,90", never "349,9").
+ */
+export function formatWidgetNumber(value: number, locale: string, moneyDigits?: number): string {
+  if (moneyDigits !== undefined)
+    return Number.isInteger(value)
+      ? numberFormat(locale, 0, false).format(value)
+      : numberFormat(locale, moneyDigits, false, true).format(value);
   const abs = Math.abs(value);
   const digits = abs < 10 ? 2 : abs < 1000 ? 1 : 0;
   return numberFormat(locale, digits, false).format(value);
 }
 
 /** A value with its unit, as a chat chart writes it ("$9,200", "42%", "6 min"). */
-export function formatWithUnit(value: number, unit: string | undefined, locale: string): string {
-  const n = formatWidgetNumber(value, locale);
+export function formatWithUnit(value: number, unit: string | undefined, locale: string, moneyDigits?: number): string {
+  const n = formatWidgetNumber(value, locale, moneyDigits);
   if (!unit) return n;
   if (unit === "%") return `${n}%`;
   return ["R$", "US$", "$", "€", "£"].includes(unit) ? `${unit} ${n}` : `${n} ${unit}`;
@@ -242,13 +252,17 @@ const MAX_MARKS = 12;
  * The numbers over a page's line points, as the web writes them (the kit's `pointMarks`): each one's while they fit,
  * else the highest and the last.
  */
-export function pointMarks(values: readonly number[], locale: string): (i: number) => string | null {
+export function pointMarks(
+  values: readonly number[],
+  locale: string,
+  moneyDigits?: number,
+): (i: number) => string | null {
   const peak = values.indexOf(Math.max(...values));
   return (i) => {
     const v = values[i];
     if (v === undefined) return null;
     if (values.length > MAX_MARKS && i !== peak && i !== values.length - 1) return null;
-    return formatWidgetNumber(v, locale);
+    return formatWidgetNumber(v, locale, moneyDigits);
   };
 }
 
@@ -652,8 +666,8 @@ export function bleedPoints(values: readonly number[], width: number, height: nu
  * The number over a bar: the whole number when it fits the bar's `slot` (points wide), else the short form ("18K"),
  * never cut with an ellipsis. Only the number: the unit is the chart's tag.
  */
-export function barValueText(value: number, locale: string, slot: number): string {
-  const full = formatWidgetNumber(value, locale);
+export function barValueText(value: number, locale: string, slot: number, moneyDigits?: number): string {
+  const full = formatWidgetNumber(value, locale, moneyDigits);
   // About 7 points per character at the caption size, weight 700.
   if (full.length * 7 <= slot) return full;
   return numberFormat(locale, 1, true).format(value);

@@ -262,7 +262,7 @@ export const COMPONENTS: Readonly<Record<string, ComponentSpec>> = {
   },
 
   // Media (ADR 0275 §11): a cover until the person presses play
-  Video: { props: mediaProps, events: mediaEvents },
+  Video: { props: { ...mediaProps, poster: { kind: "text" } }, events: mediaEvents },
   Embed: { props: mediaProps, events: mediaEvents },
 
   // Collections
@@ -326,6 +326,8 @@ export const COMPONENTS: Readonly<Record<string, ComponentSpec>> = {
             subtitle: { kind: "text", item: true },
             meta: { kind: "text", item: true },
             person: { kind: "value", item: true },
+            /** An agent's id instead of a person's: the card shows the agent's face (as a List row's `agent`). */
+            agent: { kind: "value", item: true },
           },
         },
       },

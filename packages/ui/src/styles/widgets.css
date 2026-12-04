@@ -845,7 +845,9 @@ html:not([data-pointer]) .wg__resolve:focus-visible {
   margin-top: 10px;
 }
 
-/* A ranking: name, bar, move and number in fixed columns, so every bar starts and ends at the same x. */
+/* A ranking: name, bar, move and number in columns all its rows share (a subgrid), so every bar starts and ends at
+   the same x. The names' column is as wide as its longest name, up to 40% of the box: a name past that wraps to a
+   second line before it ends in "…". */
 .wk-rank__unit {
   margin-bottom: 6px;
   font-size: 12px;
@@ -854,23 +856,26 @@ html:not([data-pointer]) .wg__resolve:focus-visible {
   text-align: right;
 }
 .wk-rank ol {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr) 3.2em 3.6em;
+  row-gap: 10px;
+  column-gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .wk-rank li {
   display: grid;
-  grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr) 3.2em 3.6em;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  column-gap: 12px;
   font-size: 14px;
   line-height: 18px;
 }
-.wg[data-w="1"] .wk-rank li {
+.wg[data-w="1"] .wk-rank ol {
   grid-template-columns: minmax(0, 1fr) 3.2em;
+}
+.wg[data-w="1"] .wk-rank li {
   row-gap: 4px;
 }
 .wg[data-w="1"] .wk-rank__bar {
@@ -881,11 +886,14 @@ html:not([data-pointer]) .wg__resolve:focus-visible {
   display: none;
 }
 .wk-rank__l {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   min-width: 0;
   overflow: hidden;
   color: var(--ink2);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .wk-rank__bar {
   height: 10px;

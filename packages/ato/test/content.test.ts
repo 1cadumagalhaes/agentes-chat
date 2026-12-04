@@ -280,7 +280,7 @@ describe("content that comes with the package (ADR 0275 §12)", () => {
       (card) => card.title,
     );
     expect(cards.FAQ?.person).toBeNull();
-    expect(cards.Mine?.person).toEqual({ id: "u1", name: "Ana" });
+    expect(cards.Mine?.person).toEqual({ id: "u1", agent: false, name: "Ana" });
     const messages = byTitle(thread.messages, (msg) => msg.text);
     expect(messages.FAQ?.author).toEqual({ id: null, kind: "person", name: null });
     expect(messages.Mine?.author).toEqual({ id: "u1", kind: "person", name: "Ana" });

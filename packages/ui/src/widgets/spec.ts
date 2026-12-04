@@ -84,7 +84,16 @@ export interface GoalWidgetSpec {
 }
 
 /** A ranking or a count per category. */
-export interface BarsWidgetSpec {
+/**
+ * Money's fraction digits, when a chart's values are money (an extension's `format: money`, its currency's): a whole
+ * amount shows none, any other all of them ("R$ 349,90", never "349,9"), as money is written everywhere. Drawn only,
+ * never read from an agent's spec.
+ */
+export interface ChartMoney {
+  moneyDigits?: number;
+}
+
+export interface BarsWidgetSpec extends ChartMoney {
   kind: "bars";
   labels: string[];
   values: number[];
@@ -99,7 +108,7 @@ export interface BarsWidgetSpec {
 }
 
 /** Something over time, oldest first. */
-export interface LineWidgetSpec {
+export interface LineWidgetSpec extends ChartMoney {
   kind: "line";
   labels: string[];
   values: number[];
@@ -139,7 +148,7 @@ export interface StatsWidgetSpec {
 }
 
 /** A ranking: a name per row, its number at the end and a bar lying down; long names fit, small values still show. */
-export interface RankWidgetSpec {
+export interface RankWidgetSpec extends ChartMoney {
   kind: "rank";
   rows: { label: string; value: number; delta?: WidgetDelta }[];
   /** What every value counts, once ("sessions"): the head of the numbers' column. */
@@ -175,7 +184,7 @@ export interface StatusWidgetSpec {
 }
 
 /** Steps that lose people on the way (visited, signed up, paid): how many reached each one. */
-export interface FunnelWidgetSpec {
+export interface FunnelWidgetSpec extends ChartMoney {
   kind: "funnel";
   steps: { label: string; value: number }[];
   note?: string;

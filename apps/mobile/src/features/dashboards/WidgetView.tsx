@@ -511,7 +511,7 @@ function Bars({
   const room = height - 18;
   const max = Math.max(0, ...spec.values) || 1;
   const [picked, setPicked] = useState<number | null>(null);
-  const tip = pointTip(spec.labels, spec.values, (v) => formatWithUnit(v, spec.unit, i18n.language));
+  const tip = pointTip(spec.labels, spec.values, (v) => formatWithUnit(v, spec.unit, i18n.language, spec.moneyDigits));
   // Nothing is drawn for nothing: a 0 is its number on the axis, not a sliver that reads as some (as the web's).
   const barHeight = (v: number) => (v > 0 ? Math.max(4, Math.round((v / max) * room)) : 0);
   const dimmed = (i: number) => picked !== null && picked !== i;
@@ -575,7 +575,7 @@ function Bars({
                       maxFontSizeMultiplier={CHROME_MAX_SCALE}
                       style={[styles.barValue, { color: alert ? c.warn : c.ink2 }]}
                     >
-                      {barValueText(v, i18n.language, slot)}
+                      {barValueText(v, i18n.language, slot, spec.moneyDigits)}
                     </Text>
                   ) : null}
                   {/* The bar's room, drawn in the canvas under it: its value sits right over it. */}
@@ -712,8 +712,8 @@ function LineBody({
   // The unit is the tag above: a tapped point reads only its number.
   const chart = useMemo(() => lineSpec(spec.labels, spec.values), [spec.labels, spec.values]);
   const marks = useMemo(
-    () => (pointValues ? pointMarks(spec.values, i18n.language) : undefined),
-    [pointValues, spec.values, i18n.language],
+    () => (pointValues ? pointMarks(spec.values, i18n.language, spec.moneyDigits) : undefined),
+    [pointValues, spec.values, spec.moneyDigits, i18n.language],
   );
   return (
     <View>
