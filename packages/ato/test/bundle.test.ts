@@ -153,6 +153,8 @@ describe("example packages", () => {
       pages: ["pipeline", "candidates", "jobs", "interviews", "overview"],
       links: true,
       ask: true,
+      videos: false,
+      embeds: false,
       sensitive: ["candidates.delete", "interviews.delete", "jobs.delete", "notes.delete"],
     });
     // People add notes and may delete one, but never edit them: a note reads as it was written.

@@ -16,13 +16,16 @@ import { openPage } from "../ai/parts";
 import { useOpenDm } from "../new/useOpenDm";
 import { useDirectory } from "../shared/hooks";
 import { copyText } from "../shared/parts";
-import { askCandidates } from "./logic";
+import { holdAsk } from "./held-ask";
+import { askCandidates, grantHref } from "./logic";
 
 /**
  * What an extension's screen gets from the phone (ADR 0275 §8), as the web's `AtoScreen` gives it: the person and their
  * language, names from the directory, the workspace's money, and the system's own alerts and our toasts. A link shows
  * its whole address before it opens in the app's browser; `ask` opens the conversation of an agent that can read the
- * extension's records (`askTarget`) with the words in its field, for the person to send or not.
+ * extension's records (`askTarget`) with the words in its field, for the person to send or not. An agent that can't
+ * read them yet is said first, and "Give access" opens the extension's agents screen with it on the list, whose Save
+ * goes on to that conversation with the same words.
  */
 export function useExtensionPlatform(
   extension: ExtensionDetail,
@@ -93,10 +96,15 @@ export function useExtensionPlatform(
       if (!who || !mayAsk(org, who) || !writesDm(org, who)) return cant();
       // An extension that gives agents nothing can't be given to one: no question, the words go as they are.
       if (!target.hasAccess && extension.agentLevels.length > 0) {
-        const grants = can(org, "manage_agents") && managesAgent(who);
-        if (!(await askWithoutAccess(t, { agent: who.name, name: extension.name, id: extension.id }, grants))) {
-          return false;
-        }
+        // Giving it access opens the extension's agents screen with it on the list; the words wait for its Save there.
+        const grant =
+          can(org, "manage_agents") && managesAgent(who)
+            ? () => {
+                holdAsk({ extensionId: extension.id, agentId: who.id, text });
+                router.push(grantHref(extension.id, who.id));
+              }
+            : null;
+        if (!(await askWithoutAccess(t, { agent: who.name, name: extension.name }, grant))) return false;
       }
       openDm({ agentId: who.id }, { compose: true, text, push: true });
       return true;
@@ -130,25 +138,29 @@ function confirmOnPhone(t: TFunction, locale: string, request: ConfirmRequest): 
 }
 
 /**
- * The agent a screen's words go to can't read the extension's records yet: the person may give it access (who may
- * grant it: the extension's agents, and the words don't go), ask anyway, or not. Any way out of it is a no.
+ * The agent a screen's words go to can't read the extension's records yet: the person may give it access (`grant`,
+ * only for who may: the words don't go now, they go on once its access saves), ask anyway, or not. Any way out of it
+ * is a no.
  */
 function askWithoutAccess(
   t: TFunction,
-  words: { agent: string; name: string; id: string },
-  grants: boolean,
+  words: { agent: string; name: string },
+  grant: (() => void) | null,
 ): Promise<boolean> {
   return new Promise<boolean>((resolve) => {
-    const grant: AlertButton = {
-      text: t("extensions.screen.askNoAccess.grant"),
-      onPress: () => {
-        resolve(false);
-        router.push({ pathname: "/settings/extensions/[id]", params: { id: words.id } });
-      },
-    };
     const buttons: AlertButton[] = [
       { text: t("common.cancel"), style: "cancel", onPress: () => resolve(false) },
-      ...(grants ? [grant] : []),
+      ...(grant
+        ? [
+            {
+              text: t("extensions.screen.askNoAccess.grant"),
+              onPress: () => {
+                resolve(false);
+                grant();
+              },
+            },
+          ]
+        : []),
       { text: t("extensions.screen.askNoAccess.anyway"), onPress: () => resolve(true) },
     ];
     Alert.alert(

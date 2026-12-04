@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { ATO_ICONS, type Presentation } from "@agenteschat/ato";
 import type { RButton, RFrame, RMenu, RNode, RStack, RTable, RValue } from "@agenteschat/ato/runtime";
 import { askTarget } from "@agenteschat/client/lib/extensions";
+import { dropHeldAsk, heldAskFor, holdAsk } from "../../src/features/extensions/held-ask";
 import {
   askCandidates,
   atoIcon,
@@ -11,6 +12,8 @@ import {
   dayOf,
   EXTENSION_ICON,
   extensionHref,
+  grantDraft,
+  grantHref,
   holdsFields,
   isToolbar,
   menuItems,
@@ -263,6 +266,61 @@ describe("asking an agent", () => {
       agentId: "a-hand",
       hasAccess: false,
     });
+  });
+});
+
+describe("giving the agent access first", () => {
+  const draft = (over: Partial<Parameters<typeof grantDraft>[0]> = {}) =>
+    grantDraft({
+      agentLevels: ["read", "write"],
+      saved: "none",
+      picked: null,
+      mayGrant: true,
+      hasWords: true,
+      ...over,
+    });
+
+  test("Give access opens the extension's agents screen for that agent, its id in the address and no words", () => {
+    expect(grantHref("e1", "a-hand")).toEqual({
+      pathname: "/settings/extensions/[id]",
+      params: { id: "e1", agent: "a-hand" },
+    });
+  });
+
+  test("the agent comes on the list at the level that reads, and Save gives it", () => {
+    expect(draft()).toEqual({ level: "read", saves: true });
+    // Tables that let agents only write: that level reads too.
+    expect(draft({ agentLevels: ["write"] })).toEqual({ level: "write", saves: true });
+  });
+
+  test("the level the person picks is the one Save sends; none sends nothing and the words don't go", () => {
+    expect(draft({ picked: "write" })).toEqual({ level: "write", saves: true });
+    expect(draft({ picked: "none" })).toEqual({ level: "none", saves: false });
+  });
+
+  test("an agent that reads already keeps its level, and Save only goes on with the words", () => {
+    expect(draft({ saved: "write" })).toEqual({ level: "write", saves: true });
+    expect(draft({ saved: "write", hasWords: false })).toEqual({ level: "write", saves: false });
+  });
+
+  test("nothing for who may not change that agent, nor for a package that gives agents nothing", () => {
+    expect(draft({ mayGrant: false })).toBeNull();
+    expect(draft({ agentLevels: [] })).toBeNull();
+  });
+
+  test("the words wait in memory for that extension and agent alone, one at a time, until the screen drops them", () => {
+    holdAsk({ extensionId: "e1", agentId: "a-hand", text: "Summarize the open deals" });
+    expect(heldAskFor("e1", "a-hand")).toBe("Summarize the open deals");
+    expect(heldAskFor("e1", "a-intake")).toBeNull();
+    expect(heldAskFor("e2", "a-hand")).toBeNull();
+    expect(heldAskFor("e1", undefined)).toBeNull();
+    holdAsk({ extensionId: "e1", agentId: "a-intake", text: "Who applied today?" });
+    expect(heldAskFor("e1", "a-hand")).toBeNull();
+    // Another screen going drops nothing of this one's.
+    dropHeldAsk("e1", "a-hand");
+    expect(heldAskFor("e1", "a-intake")).toBe("Who applied today?");
+    dropHeldAsk("e1", "a-intake");
+    expect(heldAskFor("e1", "a-intake")).toBeNull();
   });
 });
 

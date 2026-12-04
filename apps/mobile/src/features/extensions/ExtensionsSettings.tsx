@@ -13,7 +13,7 @@ import { errorText } from "@agenteschat/client/lib/errors";
 import { extensionsSettingsUrl, levelsOffered, levelTextKey } from "@agenteschat/client/lib/extensions";
 import { can } from "@agenteschat/client/lib/permissions";
 import type { TFunction } from "i18next";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { serverUrl } from "@/lib/server";
 import { useOrg } from "@/providers/org";
@@ -30,12 +30,14 @@ import {
 import { router } from "@/ui/navigation";
 import { openPage } from "../ai/parts";
 import { pickLevel } from "../connectors/pick-level";
+import { useOpenDm } from "../new/useOpenDm";
 import { type ActionChoice, chooseAction, confirmAction, SettingsPage } from "../settings/parts";
 import { AgentFace } from "../shared/Face";
 import { LoadFailed, useEmptyLook } from "../shared/FirstUse";
 import { useDirectory } from "../shared/hooks";
 import { errorHaptic, Loaded, successHaptic } from "../shared/parts";
-import { atoIcon, extensionHref } from "./logic";
+import { dropHeldAsk, heldAskFor } from "./held-ask";
+import { atoIcon, extensionHref, grantDraft } from "./logic";
 
 /**
  * Settings › Extensions (ADR 0275 §8), for who manages connectors, as the web's: the workspace's `.agentes`
@@ -187,13 +189,32 @@ function factsOf(t: TFunction, ext: ExtensionSummary) {
  * person manages, one row each with its face, the level as the row's value, a tap on it picking another from those the
  * package's tables allow; each change saves on its own (the server checks the agent again). The agents with access
  * that someone else manages are counted under the list, so none is a surprise.
+ *
+ * `suggest`: the agent "Give access" opened it for, from a screen whose words that agent couldn't read yet (ADR 0275
+ * §8), as the web's dialog: first on the list at the level that reads (`grantDraft`), unsaved until Save in the bar,
+ * which then goes on to its conversation with those words in the field. Only for who may change that agent.
  */
-export function ExtensionAgentsScreen({ extensionId }: { extensionId: string }) {
+export function ExtensionAgentsScreen({ extensionId, suggest }: { extensionId: string; suggest?: string | undefined }) {
   const { t, i18n } = useTranslation();
   const { orgId, org } = useOrg();
   const dir = useDirectory();
+  const toast = useToast();
+  const openDm = useOpenDm();
   const list = useExtensions(orgId, i18n.language);
   const saved = useExtensionAgents(orgId, extensionId);
+  const set = useSetAgentExtension(orgId);
+  // The words held for the suggested agent, taken once; they leave with this screen.
+  const [words] = useState(() => heldAskFor(extensionId, suggest));
+  useEffect(
+    () => () => {
+      if (suggest) dropHeldAsk(extensionId, suggest);
+    },
+    [extensionId, suggest],
+  );
+  // The suggested agent's level as the person picked it before Save, Save on its way, and Save done.
+  const [picked, setPicked] = useState<ExtensionLevel | null>(null);
+  const [granting, setGranting] = useState(false);
+  const [granted, setGranted] = useState(false);
   const ext = list.data?.find((x) => x.id === extensionId);
   const title = ext ? t("extensions.agents.title", { name: ext.name }) : t("settings.section.extensions");
   if (!list.data || (ext && ext.agentLevels.length > 0 && !saved.data)) {
@@ -223,14 +244,57 @@ export function ExtensionAgentsScreen({ extensionId }: { extensionId: string }) 
   const levels = saved.data ?? [];
   const levelOf = (agentId: string): ExtensionLevel => levels.find((x) => x.agentId === agentId)?.level ?? "none";
   const mayGrant = can(org, "manage_agents");
+  const suggested = suggest && !granted ? dir.agentById.get(suggest) : undefined;
+  const draft = suggested
+    ? grantDraft({
+        agentLevels: ext.agentLevels,
+        saved: levelOf(suggested.id),
+        picked,
+        mayGrant: mayGrant && managesAgent(suggested),
+        hasWords: words !== null,
+      })
+    : null;
   // Who may grant sees the agents they manage, each one changeable; anyone else (a link from elsewhere) reads who uses it.
-  const rows = mayGrant
+  const managed = mayGrant
     ? dir.agents.filter((a) => managesAgent(a))
     : dir.agents.filter((a) => levelOf(a.id) !== "none");
+  const rows = draft && suggested ? [suggested, ...managed.filter((a) => a.id !== suggested.id)] : managed;
   const listed = new Set(rows.map((a) => a.id));
   const others = levels.filter((x) => x.level !== "none" && !listed.has(x.agentId)).length;
+  const grant = async () => {
+    if (!suggested || !draft?.saves) return;
+    const level = draft.level;
+    setGranting(true);
+    try {
+      if (level !== levelOf(suggested.id)) {
+        await set.mutateAsync({ agentId: suggested.id, extensionId: ext.id, level });
+        successHaptic();
+        const said = { agent: suggested.name, name: ext.name, level: t(`access.level.${level}`) };
+        toast({ title: t("extensions.agent.saved", said), icon: "check" });
+      }
+      setGranted(true);
+      // Access given: the words go on to the agent, as the person asked before. Its conversation takes this screen's
+      // place, so back from it is the extension's screen again.
+      if (words !== null && level !== "none") {
+        openDm({ agentId: suggested.id }, { compose: true, text: words, replace: true });
+      }
+    } catch (err) {
+      errorHaptic();
+      toast({ title: errorText(t, err, i18n.language), icon: "x" });
+    } finally {
+      setGranting(false);
+    }
+  };
   return (
-    <SettingsPage title={title} frozen={settingsFrozen(org, "connectors")} onRefresh={() => saved.refetch()}>
+    <SettingsPage
+      title={title}
+      {...(draft
+        ? { action: { label: t("common.save"), disabled: !draft.saves || granting, onPress: () => void grant() } }
+        : {})}
+      busy={granting}
+      frozen={settingsFrozen(org, "connectors")}
+      onRefresh={() => saved.refetch()}
+    >
       <Loaded>
         <GroupedFooter>{t("extensions.agents.text")}</GroupedFooter>
         {rows.length > 0 ? (
@@ -244,6 +308,7 @@ export function ExtensionAgentsScreen({ extensionId }: { extensionId: string }) 
                 role={a.role ?? ""}
                 level={levelOf(a.id)}
                 changes={mayGrant}
+                held={draft && a.id === suggested?.id ? { level: draft.level, pick: setPicked } : undefined}
               />
             ))}
           </GroupedList>
@@ -261,6 +326,7 @@ function ExtensionAgentRow({
   role,
   level,
   changes,
+  held,
 }: {
   ext: ExtensionSummary;
   agentId: string;
@@ -268,6 +334,8 @@ function ExtensionAgentRow({
   role: string;
   level: ExtensionLevel;
   changes: boolean;
+  /** The level "Give access" put it at, unsaved until the screen's Save: a pick changes that, not the saved one. */
+  held?: { level: ExtensionLevel; pick: (level: ExtensionLevel) => void } | undefined;
 }) {
   const { t, i18n } = useTranslation();
   const { orgId } = useOrg();
@@ -275,10 +343,11 @@ function ExtensionAgentRow({
   const set = useSetAgentExtension(orgId);
   // The level on its way shows in the row until the list has it; a refusal puts the saved one back.
   const [saving, setSaving] = useState<ExtensionLevel | null>(null);
-  const shown = saving ?? level;
+  const shown = saving ?? held?.level ?? level;
   const choose = async () => {
     const picked = await pickLevel(t, t("extensions.agents.levelOf", { name }), shown, levelsOffered(ext, level));
     if (!picked || picked === shown) return;
+    if (held) return held.pick(picked);
     setSaving(picked);
     try {
       await set.mutateAsync({ agentId, extensionId: ext.id, level: picked });

@@ -309,8 +309,10 @@ describe("what plays is the system's: its controls, who said it, paused there an
     expect(video).toContain("p.staysActiveInBackground = true;");
     // No Now Playing entry for a video: the video module's own crashed a second video once the first was let go.
     expect(video).not.toContain("p.showNowPlayingNotification = true;");
-    // One thing plays at a time: a video stops a voice, a voice pauses a video.
-    expect(video).toContain("onVoiceStarts(pauseCurrent);");
-    expect(video).toMatch(/current = player;\s*stopPlayback\(\);/);
+    // One thing plays at a time: a video stops a voice, a voice pauses a video (the order is `playingNow`'s, tested in
+    // playing-now.test.ts; ADR 0275 §11 added an extension's video sites to it).
+    expect(video).toContain("playingNow<Player>(stopPlayback)");
+    expect(video).toContain("onVoiceStarts(oneAtATime.voiceStarts);");
+    expect(video).toContain("if (isPlaying) oneAtATime.claim(player);");
   });
 });

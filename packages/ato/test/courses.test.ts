@@ -89,7 +89,8 @@ describe("the courses example", () => {
     const bundle = courses();
     expect(bundle.manifest.id).toBe("acme.courses");
     expect(bundle.guide).toContain("# Courses");
-    expect(bundle.readme).toContain("# Courses");
+    expect(bundle.readme).toContain("A video's site is reached only when someone presses play");
+    expect(bundle.readmes["pt-BR"]).toContain("só é acessado quando alguém aperta o play");
     expect(Object.keys(bundle.views).sort()).toEqual([
       "course",
       "courses",

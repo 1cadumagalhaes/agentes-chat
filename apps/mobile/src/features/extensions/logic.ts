@@ -298,6 +298,34 @@ export function askCandidates<A extends { id: string; name: string }>(
   });
 }
 
+/**
+ * The extension's agents screen opened for one agent: "Give access", when a screen's words were for an agent that
+ * can't read the extension yet, as the web opens its agents dialog with that agent on the list.
+ */
+export function grantHref(extensionId: string, agentId: string) {
+  return { pathname: "/settings/extensions/[id]", params: { id: extensionId, agent: agentId } } as const;
+}
+
+/**
+ * What the agents screen holds for the agent "Give access" opened it for, as the web's dialog: the level its row shows,
+ * unsaved until Save (the one the person picked; else, while it has none, the one that reads: "read" where the tables
+ * allow it, else the first they allow), and whether Save does anything (a change to send, or words to go on with at a
+ * level that reads). Nothing when the person may not change that agent (`manage_agents` and managing it, the same
+ * check as the "Give access" button) or the package gives agents nothing.
+ */
+export function grantDraft(input: {
+  agentLevels: readonly Exclude<ExtensionLevel, "none">[];
+  saved: ExtensionLevel;
+  picked: ExtensionLevel | null;
+  mayGrant: boolean;
+  hasWords: boolean;
+}): { level: ExtensionLevel; saves: boolean } | null {
+  const reads = input.agentLevels.includes("read") ? "read" : input.agentLevels[0];
+  if (!input.mayGrant || !reads) return null;
+  const level = input.picked ?? (input.saved === "none" ? reads : input.saved);
+  return { level, saves: level !== input.saved || (input.hasWords && level !== "none") };
+}
+
 // ── Frames over the page ────────────────────────────────────────────────────────────────────────────────────────────
 
 /**

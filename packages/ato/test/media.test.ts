@@ -457,7 +457,7 @@ describe("progress (ADR 0275 §11)", () => {
     v.report({ type: "end", duration: 600 });
     await settle();
     expect(m.writes).toEqual([]);
-    expect(m.confirms).toEqual([{ text: "Mark it finished?", op: null, danger: false }]);
+    expect(m.confirms).toEqual([{ text: "Mark it finished?", body: null, action: null, op: null, danger: false }]);
     expect(m.toasts).toEqual(["Finished"]);
     c.dispose();
   });
