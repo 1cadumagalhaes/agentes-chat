@@ -504,9 +504,9 @@ export type MessageHeadOf =
 
 /**
  * The top of a message a routine left, as the phone draws it (its `RoutineHead`): the routine's tile (Routines' own
- * indigo, in the agents' dither), its name on one line and "Routine" under it ("Routine · See the report" when the run
- * left one), a chevron, then a hairline over the words. A reminder's opens the same way with the bell's red tile,
- * "Reminder" and whom it is for: its routine is named with its own words, which follow. A link stretched over the
+ * indigo, in the agents' dither) as tall as its name's line and beside it, "Routine" under the name ("Routine · See the
+ * report" when the run left one), then a hairline over the words. A reminder's opens the same way with the bell's red
+ * tile, "Reminder" and whom it is for: its routine is named with its own words, which follow. A link stretched over the
  * whole head opens the routine in its details; "See the report" unfolds the report.
  */
 export function MessageHead({ of }: { of: MessageHeadOf }) {
@@ -522,11 +522,11 @@ export function MessageHead({ of }: { of: MessageHeadOf }) {
   const report = routine ? of.report : null;
   const name = <span className="msg-head__name">{title}</span>;
   return (
-    <div className={cx("msg-head", id && "msg-head--opens")}>
+    <div className="msg-head">
       <RoleMark
         color={routine ? "indigo" : REMINDER_TILE}
         icon={routine ? "routines" : "bell"}
-        size={28}
+        size={20}
         className="msg-head__tile"
       />
       <span className="msg-head__words">
@@ -553,7 +553,6 @@ export function MessageHead({ of }: { of: MessageHeadOf }) {
           )}
         </span>
       </span>
-      {id && <Icon name="chevronRight" size={16} className="msg-head__chevron" />}
     </div>
   );
 }

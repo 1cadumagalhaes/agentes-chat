@@ -2,33 +2,30 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { leadingMention, reminderOf, reminderWords } from "@agenteschat/client/lib/routines";
-import { routineTileFit } from "../../src/features/chat/routine-head";
+import { routineTileSize } from "../../src/features/chat/routine-head";
 import { variantMetrics } from "../../src/ui/type-scale";
 
 const src = (file: string) => readFileSync(join(import.meta.dir, "../../src", file), "utf8");
-const line = (os: "ios" | "android", variant: "cardTitle" | "footnote", k = 1) => {
+const line = (os: "ios" | "android", variant: "cardTitle", k = 1) => {
   const { fontSize = 0, lineHeight = 0 } = variantMetrics(os, variant);
   return { fontSize: fontSize * k, lineHeight: lineHeight * k };
 };
 
 describe("a routine's message opens with its head", () => {
-  test("the tile spans the two lines: from the name's capitals to the baseline of the word under it", () => {
-    // iOS: the name 15/20, "Rotina" 13/18. Capitals centre in their line (0.705 of the size, SF Pro): the name's
-    // start 4.7 down, the second line's baseline at 33.6.
-    expect(routineTileFit(line("ios", "cardTitle"), line("ios", "footnote"))).toEqual({ top: 4.5, size: 29 });
-    // Android: title small 14/20 over body small 12/16.
-    expect(routineTileFit(line("android", "cardTitle"), line("android", "footnote"))).toEqual({ top: 5, size: 27 });
-    // It grows with the text size, still from the capitals to the baseline.
-    const large = routineTileFit(line("ios", "cardTitle", 1.3), line("ios", "footnote", 1.3));
-    expect(large).toEqual({ top: 6, size: 38 });
+  test("the tile is as tall as the name's line, beside it alone", () => {
+    // iOS: the name 15/20; Android: title small 14/20.
+    expect(routineTileSize(line("ios", "cardTitle"))).toBe(20);
+    expect(routineTileSize(line("android", "cardTitle"))).toBe(20);
+    // It grows with the text size, as the line does.
+    expect(routineTileSize(line("ios", "cardTitle", 1.3))).toBe(26);
   });
 
-  test("its name and its kind are one line each, the chevron on their middle, a hairline over the words", () => {
+  test("its name and its kind are one line each, no chevron, a hairline over the words", () => {
     const head = src("features/chat/RoutineHead.tsx");
     expect(head.match(/numberOfLines=\{1\}/g)?.length).toBe(3);
-    expect(head).toContain('<IconTile icon={routine ? "clock" : "bell"} size={tile.size} />');
-    expect(head).toContain("<View style={{ marginTop: tile.top }}>");
-    expect(head).toContain('chevron: { alignSelf: "center" },');
+    expect(head).toContain('<IconTile icon={routine ? "clock" : "bell"} size={tile} />');
+    expect(head).toContain('head: { flexDirection: "row", alignItems: "flex-start", gap: 8 },');
+    expect(head).not.toContain("chevron");
     expect(head).toContain("line: { height: StyleSheet.hairlineWidth, marginVertical: 12 },");
     // "Ver relatório" unfolds the report by touch, and as an action of the whole head for a screen reader.
     expect(head).toContain('accessibilityActions={report ? [{ name: "report", label: reportWord }] : undefined}');
@@ -57,9 +54,8 @@ describe("a reminder's message opens with the same head", () => {
     expect(head).toContain('t("channel.reminderFor", { name: of.forName })');
     expect(head).toContain('t("channel.reminderForYou")');
     expect(head).toContain('t(routine ? "channel.routineTagTip" : "channel.reminderTip")');
-    // With no routine to open, no chevron and nothing to press.
+    // With no routine to open, nothing to press.
     expect(head).toContain("disabled={!onOpen}");
-    expect(head).toContain("{onOpen ? (");
     const row = src("features/chat/MessageRow.tsx");
     expect(row).toContain('{reminder && !headed ? <Tag icon="bell" label={t("channel.reminder")} /> : null}');
     expect(row).toContain(
