@@ -370,16 +370,19 @@ function ComputerPage({ machineId }: { machineId: string }) {
   if (d.machineKind === "managed") return <MachinePage machineId={machineId} />;
   const machine = machines.data?.find((m) => m.id === machineId);
   // The computer's own events patch the machines list at once (a pause, going offline): the line follows them.
+  // Reconnecting (`moving`) is the server's word for a computer just gone, never overridden with offline.
   const status: ComputerDevice["status"] =
     machine && isPaused(machine)
       ? { kind: "paused", until: machine.paused?.until ?? null }
-      : machine && !machine.online && d.status.kind !== "offline"
-        ? {
-            kind: "offline",
-            lastSeenAt: machine.lastSeenAt,
-            ...(machine.offlineCause ? { cause: machine.offlineCause } : {}),
-            ...(machine.movedAway ? { elsewhere: true as const } : {}),
-          }
+      : machine && !machine.online && d.status.kind !== "offline" && d.status.kind !== "moving"
+        ? machine.maintenance?.away
+          ? { kind: "moving", since: machine.maintenance.since, maintenance: machine.maintenance }
+          : {
+              kind: "offline",
+              lastSeenAt: machine.lastSeenAt,
+              ...(machine.offlineCause ? { cause: machine.offlineCause } : {}),
+              ...(machine.movedAway ? { elsewhere: true as const } : {}),
+            }
         : d.status;
   const owner = d.ownerUserId === me.user.id;
   const admin = can(org, "configure");

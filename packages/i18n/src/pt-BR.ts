@@ -18063,6 +18063,7 @@ export const ptBR = {
         updating: "Atualizando",
         converting: "Melhorando o disco",
         host_maintenance: "Manutenção",
+        reconnecting: "Reconectando",
         other: "Manutenção",
       },
       what: {
@@ -18072,6 +18073,7 @@ export const ptBR = {
         updating: "Atualizando o software",
         converting: "Melhorando o disco",
         host_maintenance: "O servidor dele está em manutenção",
+        reconnecting: "Reconectando",
         other: "Em manutenção",
       },
       line: "{{what}}… {{when}}",
@@ -18090,6 +18092,7 @@ export const ptBR = {
         updating: "Estamos atualizando o software dele.",
         converting: "Estamos passando o disco dele para um armazenamento mais rápido.",
         host_maintenance: "O servidor onde ele roda está em manutenção.",
+        reconnecting: "A conexão dele caiu por um instante. Ela volta sozinha.",
         other: "Estamos fazendo uma manutenção nele.",
       },
       since: "Desde {{time}}",

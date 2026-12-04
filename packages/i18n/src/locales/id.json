@@ -16835,6 +16835,7 @@
         "updating": "Memperbarui",
         "converting": "Meningkatkan disk",
         "host_maintenance": "Pemeliharaan",
+        "reconnecting": "Menyambung ulang",
         "other": "Pemeliharaan"
       },
       "what": {
@@ -16844,6 +16845,7 @@
         "updating": "Memperbarui perangkat lunaknya",
         "converting": "Meningkatkan disknya",
         "host_maintenance": "Servernya sedang dalam pemeliharaan",
+        "reconnecting": "Menyambung ulang",
         "other": "Sedang dikerjakan"
       },
       "line": "{{what}}… {{when}}",
@@ -16862,6 +16864,7 @@
         "updating": "Kami sedang memperbarui perangkat lunaknya.",
         "converting": "Kami sedang memindahkan disknya ke penyimpanan yang lebih cepat.",
         "host_maintenance": "Server tempat ia berjalan sedang dalam pemeliharaan.",
+        "reconnecting": "Koneksinya terputus sebentar. Akan tersambung lagi dengan sendirinya.",
         "other": "Kami sedang melakukan pekerjaan padanya."
       },
       "since": "Sejak {{time}}",

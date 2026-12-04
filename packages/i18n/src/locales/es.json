@@ -17917,6 +17917,7 @@
         "updating": "Actualizando",
         "converting": "Mejorando el disco",
         "host_maintenance": "Mantenimiento",
+        "reconnecting": "Reconectando",
         "other": "Mantenimiento"
       },
       "what": {
@@ -17926,6 +17927,7 @@
         "updating": "Actualizando su software",
         "converting": "Mejorando su disco",
         "host_maintenance": "Su servidor está en mantenimiento",
+        "reconnecting": "Reconectando",
         "other": "En mantenimiento"
       },
       "line": "{{what}}… {{when}}",
@@ -17944,6 +17946,7 @@
         "updating": "Estamos actualizando su software.",
         "converting": "Estamos pasando su disco a un almacenamiento más rápido.",
         "host_maintenance": "El servidor donde funciona está en mantenimiento.",
+        "reconnecting": "Su conexión se cortó un momento. Vuelve sola.",
         "other": "Estamos haciendo un mantenimiento en él."
       },
       "since": "Desde las {{time}}",

@@ -303,7 +303,7 @@ import {
 } from "./machine-accounts";
 import { computerBackSoon, type MachineCaller } from "./machine-hub";
 import { TASK_OFFLINE_GRACE_MS } from "./machine-tasks";
-import { getMachine, platformRecovering, reconnectedWithin } from "./machines";
+import { getMachine, platformRecovering, reconnectEnds, reconnectedWithin } from "./machines";
 import { ownTypedSql } from "./message-origin";
 import { PLACE_KEPT_MS } from "./message-place";
 import {
@@ -4451,14 +4451,12 @@ async function executeRunInner(
     let quietUntil: number | null = null;
     const status = await deps.machines?.status(machineId).catch(() => null);
     const moving = status?.online === false && status.moving === true;
-    const seen = status?.lastSeenAt ? Date.parse(status.lastSeenAt) : Number.NaN;
     if (status && !status.online && status.standby) {
       const t = transcript as Transcript;
       t.standbyWaitSince ??= Date.now();
       const until = t.standbyWaitSince + TASK_OFFLINE_GRACE_MS;
       if (Date.now() < until) quietUntil = until;
-    } else if (status && !status.online && Date.now() - seen < TASK_OFFLINE_GRACE_MS)
-      quietUntil = seen + TASK_OFFLINE_GRACE_MS;
+    } else if (status && !status.online && Date.now() < reconnectEnds(status)) quietUntil = reconnectEnds(status);
     return { quietUntil, moving };
   };
 

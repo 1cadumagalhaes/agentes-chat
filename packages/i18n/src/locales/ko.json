@@ -16769,6 +16769,7 @@
         "updating": "업데이트 중",
         "converting": "디스크 개선 중",
         "host_maintenance": "점검 중",
+        "reconnecting": "다시 연결 중",
         "other": "점검 중"
       },
       "what": {
@@ -16778,6 +16779,7 @@
         "updating": "소프트웨어 업데이트 중",
         "converting": "디스크 개선 중",
         "host_maintenance": "서버 점검 중",
+        "reconnecting": "다시 연결 중",
         "other": "작업 중"
       },
       "line": "{{what}}… {{when}}",
@@ -16796,6 +16798,7 @@
         "updating": "소프트웨어를 업데이트하고 있습니다.",
         "converting": "디스크를 더 빠른 저장소로 옮기고 있습니다.",
         "host_maintenance": "실행 중인 서버가 점검 중입니다.",
+        "reconnecting": "연결이 잠시 끊겼습니다. 자동으로 다시 연결됩니다.",
         "other": "작업을 하고 있습니다."
       },
       "since": "{{time}}부터",

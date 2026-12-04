@@ -17996,6 +17996,7 @@
         "updating": "Mise à jour",
         "converting": "Amélioration du disque",
         "host_maintenance": "Maintenance",
+        "reconnecting": "Reconnexion",
         "other": "Maintenance"
       },
       "what": {
@@ -18005,6 +18006,7 @@
         "updating": "Mise à jour de son logiciel",
         "converting": "Amélioration de son disque",
         "host_maintenance": "Son serveur est en maintenance",
+        "reconnecting": "Reconnexion",
         "other": "En maintenance"
       },
       "line": "{{what}}… {{when}}",
@@ -18023,6 +18025,7 @@
         "updating": "Nous mettons à jour son logiciel.",
         "converting": "Nous passons son disque sur un stockage plus rapide.",
         "host_maintenance": "Le serveur sur lequel il tourne est en maintenance.",
+        "reconnecting": "Sa connexion a coupé un instant. Elle revient toute seule.",
         "other": "Nous effectuons une intervention dessus."
       },
       "since": "Depuis {{time}}",

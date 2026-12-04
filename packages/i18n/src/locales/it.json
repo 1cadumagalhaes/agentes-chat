@@ -18017,6 +18017,7 @@
         "updating": "Aggiornamento",
         "converting": "Potenziamento disco",
         "host_maintenance": "Manutenzione",
+        "reconnecting": "Riconnessione",
         "other": "Manutenzione"
       },
       "what": {
@@ -18026,6 +18027,7 @@
         "updating": "Aggiornamento del software",
         "converting": "Potenziamento del disco",
         "host_maintenance": "Il suo server è in manutenzione",
+        "reconnecting": "Riconnessione",
         "other": "In manutenzione"
       },
       "line": "{{what}}… {{when}}",
@@ -18044,6 +18046,7 @@
         "updating": "Stiamo aggiornando il suo software.",
         "converting": "Stiamo spostando il suo disco su uno spazio più veloce.",
         "host_maintenance": "Il server su cui gira è in manutenzione.",
+        "reconnecting": "La sua connessione è caduta per un attimo. Torna da sola.",
         "other": "Ci stiamo lavorando."
       },
       "since": "Dalle {{time}}",

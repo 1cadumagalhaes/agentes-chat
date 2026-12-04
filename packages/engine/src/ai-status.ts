@@ -13,7 +13,7 @@ import {
 } from "./brains/types";
 import type { ModelGateway } from "./gateway";
 import type { MachineStatus } from "./machine-hub";
-import { TASK_OFFLINE_GRACE_MS } from "./machine-tasks";
+import { reconnectEnds } from "./machines";
 import { missionTurnFor } from "./missions-engine";
 import {
   isRightHand,
@@ -199,10 +199,12 @@ export async function agentAiState(
       }
     );
   // The right hand never waits for its plan (ADR 0137 §7): its background work has no AI while that plan can't think,
-  // unless its run waits for the computer first (`computerBackSoon`): one in standby, which it wakes, or one gone less
-  // than the outage grace (its runner dialing again). The codes left here are never `plan_hold` or `plan_unattended`.
-  const gone = status?.lastSeenAt ? Date.now() - Date.parse(status.lastSeenAt) : Number.POSITIVE_INFINITY;
-  const backSoon = status?.standby || (unavailable.code === "machine_offline" && gone < TASK_OFFLINE_GRACE_MS);
+  // unless its run waits for the computer first (`computerBackSoon`): one in standby, which it wakes, or one still
+  // reconnecting (`reconnectEnds`: its runner dialing again). The codes left here are never `plan_hold` or
+  // `plan_unattended`.
+  const backSoon =
+    status?.standby ||
+    (unavailable.code === "machine_offline" && status !== null && Date.now() < reconnectEnds(status));
   if (isRightHand(agent) && !backSoon) {
     const stood = await standIn(unavailable.code);
     if (stood) return stood;

@@ -16775,6 +16775,7 @@
         "updating": "アップデート中",
         "converting": "ディスク改善中",
         "host_maintenance": "メンテナンス中",
+        "reconnecting": "再接続中",
         "other": "メンテナンス中"
       },
       "what": {
@@ -16784,6 +16785,7 @@
         "updating": "ソフトウェアをアップデート中",
         "converting": "ディスクを改善中",
         "host_maintenance": "サーバーがメンテナンス中",
+        "reconnecting": "再接続中",
         "other": "メンテナンス中"
       },
       "line": "{{what}}… {{when}}",
@@ -16802,6 +16804,7 @@
         "updating": "ソフトウェアをアップデートしています。",
         "converting": "ディスクをより高速なストレージへ移しています。",
         "host_maintenance": "稼働しているサーバーがメンテナンス中です。",
+        "reconnecting": "接続が一時的に切れました。自動で戻ります。",
         "other": "作業を行っています。"
       },
       "since": "{{time}}から",

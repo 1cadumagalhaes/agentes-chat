@@ -116,6 +116,7 @@ import {
   mayBeHome,
   publishMachineAgentsChanged,
   shownOnline,
+  shownReachable,
 } from "./machines";
 import {
   agentMissionApproval,
@@ -882,7 +883,7 @@ async function candidateMachines(
         (admin || m.kind !== "connected" || m.pairedByUserId === userId || m.id === current) &&
         (mayBeHome(m) || m.id === current),
     )
-    .map((m) => ({ machineId: m.id, name: m.name, online: shownOnline(m), os: m.os, options: brainOptions(m) }));
+    .map((m) => ({ machineId: m.id, name: m.name, online: shownReachable(m), os: m.os, options: brainOptions(m) }));
 }
 
 async function agentMachine(db: Database, orgId: string, machineId: string | null) {
@@ -2344,7 +2345,7 @@ export async function listAiAccounts(deps: BrainDeps, userId: string, orgId: str
       return {
         machineId: m.id,
         name: m.name,
-        online: shownOnline(m),
+        online: shownReachable(m),
         os: m.os,
         mine: m.pairedByUserId === userId,
         canAdd: mayAddAccounts(m, userId) && m.protocol >= ACCOUNTS_PROTOCOL,

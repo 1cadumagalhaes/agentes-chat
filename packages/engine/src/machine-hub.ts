@@ -110,8 +110,11 @@ import {
   publishMachineAgentsChanged,
   publishMachineStatus,
   publishMachineUpdated,
+  reconnectEnds,
+  SERVER_STOP_CLOSE,
   type ShownMaintenance,
   shownMaintenance,
+  shownMoving,
   shownStandby,
   usesOnlyLent,
   withTaskLimit,
@@ -250,8 +253,8 @@ export const WAKING_LOOK_MS = 200;
 export const WAKING_FAST_MS = 15_000;
 
 /**
- * Waits for a computer to come back: one gone less than the outage grace (`TASK_OFFLINE_GRACE_MS`: its runner dialing
- * again, our own restart) up to `waitMs`, unless `justGone` is false; one in standby, asked to wake, up to `wakeWaitMs`
+ * Waits for a computer to come back: one still reconnecting (`reconnectEnds`: its runner dialing again, our own
+ * restart) up to `waitMs`, unless `justGone` is false; one in standby, asked to wake, up to `wakeWaitMs`
  * however long it has slept. The run stays `running` meanwhile (its heartbeat and its job's lease go on) and nothing is
  * posted or stored. True: it is back. Null: `canceled` said so.
  */
@@ -279,8 +282,8 @@ export async function computerBackSoon(
       until = Date.now() + (options.wakeWaitMs ?? COMPUTER_WAKE_WAIT_MS);
       void machines?.wake?.(machineId, options.why ?? "run").catch(() => {});
     }
-    const gone = status?.lastSeenAt ? Date.now() - Date.parse(status.lastSeenAt) : Number.POSITIVE_INFINITY;
-    if (!waking && (options.justGone === false || gone >= TASK_OFFLINE_GRACE_MS)) return false;
+    const justGone = status ? Date.now() < reconnectEnds(status) : false;
+    if (!waking && (options.justGone === false || !justGone)) return false;
     if (Date.now() >= until) return false;
     const every = waking && Date.now() - wokeAt < WAKING_FAST_MS ? WAKING_LOOK_MS : 1_000;
     await sleep(Math.min(every, until - Date.now()), undefined, { signal: options.signal }).catch(() => {});
@@ -1667,7 +1670,7 @@ export function createMachineHub(deps: MachineHubDeps) {
       // Its kept row says this replica holds it: a runner back on another replica a moment later reads as offline.
       statusRows.delete(conn.machineId);
       browserHooks.closed?.(conn.machineId);
-      const how = serverStop ? { code: 1001, reason: "server stopping" } : (close ?? { code: 1005, reason: "" });
+      const how = serverStop ? SERVER_STOP_CLOSE : (close ?? { code: 1005, reason: "" });
       await markOffline(conn, serverStop, how).catch(() => undefined);
     }
   }
@@ -1970,7 +1973,7 @@ export function createMachineHub(deps: MachineHubDeps) {
         access: row.access ?? null,
         // Still starting after its standby ended counts too: what waits for it waits on (`shownStandby`).
         standby: inStandby(row) || shownStandby(row),
-        ...(maintenance ? { maintenance, ...(maintenance.away ? { moving: true } : {}) } : {}),
+        ...(maintenance ? { maintenance, ...(shownMoving(row) ? { moving: true } : {}) } : {}),
         ...(row.executors?.mode === "system" ? { mode: "system" as const } : {}),
       };
     },
@@ -2024,7 +2027,7 @@ export function createMachineHub(deps: MachineHubDeps) {
         // before the database closes.
         const closed = closeConn(conn);
         try {
-          conn.socket.close(1001, "server stopping");
+          conn.socket.close(SERVER_STOP_CLOSE.code, SERVER_STOP_CLOSE.reason);
         } catch {}
         await closed;
       }

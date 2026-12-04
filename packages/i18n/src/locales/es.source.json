@@ -42723,6 +42723,9 @@
   "machines.maintenance.short.host_maintenance": {
     "value": "Maintenance"
   },
+  "machines.maintenance.short.reconnecting": {
+    "value": "Reconnecting"
+  },
   "machines.maintenance.short.other": {
     "value": "Maintenance"
   },
@@ -42743,6 +42746,9 @@
   },
   "machines.maintenance.what.host_maintenance": {
     "value": "Its server is under maintenance"
+  },
+  "machines.maintenance.what.reconnecting": {
+    "value": "Reconnecting"
   },
   "machines.maintenance.what.other": {
     "value": "Being worked on"
@@ -42791,6 +42797,9 @@
   },
   "machines.maintenance.why.host_maintenance": {
     "value": "The server it runs on is getting maintenance."
+  },
+  "machines.maintenance.why.reconnecting": {
+    "value": "Its connection dropped for a moment. It comes back by itself."
   },
   "machines.maintenance.why.other": {
     "value": "We're doing some work on it."

@@ -17416,6 +17416,7 @@
         "updating": "Wird aktualisiert",
         "converting": "Festplatten-Upgrade",
         "host_maintenance": "Wartung",
+        "reconnecting": "Verbindet neu",
         "other": "Wartung"
       },
       "what": {
@@ -17425,6 +17426,7 @@
         "updating": "Software wird aktualisiert",
         "converting": "Festplatte wird verbessert",
         "host_maintenance": "Sein Server wird gewartet",
+        "reconnecting": "Verbindet neu",
         "other": "Wird gewartet"
       },
       "line": "{{what}}… {{when}}",
@@ -17443,6 +17445,7 @@
         "updating": "Wir aktualisieren seine Software.",
         "converting": "Wir verlegen seine Festplatte auf schnelleren Speicher.",
         "host_maintenance": "Der Server, auf dem er läuft, wird gewartet.",
+        "reconnecting": "Seine Verbindung ist kurz abgebrochen. Sie kommt von selbst zurück.",
         "other": "Wir arbeiten gerade an ihm."
       },
       "since": "Seit {{time}}",

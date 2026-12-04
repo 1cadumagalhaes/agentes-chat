@@ -17336,6 +17336,7 @@
         "updating": "Güncelleniyor",
         "converting": "Disk iyileştiriliyor",
         "host_maintenance": "Bakım",
+        "reconnecting": "Yeniden bağlanıyor",
         "other": "Bakım"
       },
       "what": {
@@ -17345,6 +17346,7 @@
         "updating": "Yazılımı güncelleniyor",
         "converting": "Diski iyileştiriliyor",
         "host_maintenance": "Sunucusu bakımda",
+        "reconnecting": "Yeniden bağlanıyor",
         "other": "Üzerinde çalışılıyor"
       },
       "line": "{{what}}… {{when}}",
@@ -17363,6 +17365,7 @@
         "updating": "Yazılımını güncelliyoruz.",
         "converting": "Diskini daha hızlı bir depolamaya taşıyoruz.",
         "host_maintenance": "Çalıştığı sunucu bakımda.",
+        "reconnecting": "Bağlantısı bir anlığına koptu. Kendiliğinden geri gelir.",
         "other": "Üzerinde çalışıyoruz."
       },
       "since": "{{time}} itibarıyla",

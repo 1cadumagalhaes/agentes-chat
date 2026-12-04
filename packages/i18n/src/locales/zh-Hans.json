@@ -16844,6 +16844,7 @@
         "updating": "正在更新",
         "converting": "正在升级磁盘",
         "host_maintenance": "维护中",
+        "reconnecting": "正在重新连接",
         "other": "维护中"
       },
       "what": {
@@ -16853,6 +16854,7 @@
         "updating": "正在更新软件",
         "converting": "正在升级磁盘",
         "host_maintenance": "所在服务器正在维护",
+        "reconnecting": "正在重新连接",
         "other": "正在处理"
       },
       "line": "{{what}}… {{when}}",
@@ -16871,6 +16873,7 @@
         "updating": "我们正在更新它的软件。",
         "converting": "我们正在把它的磁盘迁移到更快的存储。",
         "host_maintenance": "它所在的服务器正在维护。",
+        "reconnecting": "连接短暂中断了，会自动恢复。",
         "other": "我们正在对它进行一些处理。"
       },
       "since": "自 {{time}} 起",

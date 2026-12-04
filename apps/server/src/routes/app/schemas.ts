@@ -11,6 +11,7 @@ import {
   CHAT_TONES,
   MAX_PHOTO_DIM,
   ONBOARDING_STEPS,
+  SHOWN_MAINTENANCE_KINDS,
   STANDING_STATES,
   START_PAGES,
   WALLPAPER_HUES,
@@ -24,9 +25,9 @@ import { z } from "@hono/zod-openapi";
 /** What we do to the workspace's own computer (`shownMaintenance`, ADR 0257), which the apps say instead of offline. */
 export const MaintenanceView = z
   .object({
-    kind: z.enum(schema.MAINTENANCE_KINDS).openapi({
+    kind: z.enum(SHOWN_MAINTENANCE_KINDS).openapi({
       description:
-        "`moving` to another server, `restarting`, `updating` its software, `converting` its disk, `host_maintenance` of the server it runs on. An app that doesn't know a kind says it is being worked on.",
+        "`moving` to another server, `restarting`, `updating` its software, `converting` its disk, `host_maintenance` of the server it runs on, or `reconnecting`: it just dropped and comes back by itself. An app that doesn't know a kind says it is being worked on.",
     }),
     since: z.string().openapi({ description: "ISO time this began." }),
     eta: z.string().nullable().openapi({ description: "ISO time it should be back (away) or done; null: unknown." }),

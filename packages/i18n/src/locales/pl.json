@@ -18595,6 +18595,7 @@
         "updating": "Aktualizacja",
         "converting": "Ulepszanie dysku",
         "host_maintenance": "Konserwacja",
+        "reconnecting": "Łączenie ponownie",
         "other": "Konserwacja"
       },
       "what": {
@@ -18604,6 +18605,7 @@
         "updating": "Aktualizacja oprogramowania",
         "converting": "Ulepszanie dysku",
         "host_maintenance": "Jego serwer przechodzi konserwację",
+        "reconnecting": "Łączenie ponownie",
         "other": "Trwają prace"
       },
       "line": "{{what}}… {{when}}",
@@ -18622,6 +18624,7 @@
         "updating": "Aktualizujemy jego oprogramowanie.",
         "converting": "Przenosimy jego dysk na szybszą pamięć.",
         "host_maintenance": "Serwer, na którym działa, przechodzi konserwację.",
+        "reconnecting": "Połączenie na chwilę się zerwało. Wróci samo.",
         "other": "Wykonujemy przy nim prace."
       },
       "since": "Od {{time}}",

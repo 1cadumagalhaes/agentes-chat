@@ -286,8 +286,23 @@ describe("connected computers helpers (ADR 0036)", () => {
     expect(m1()).toMatchObject({ online: true, standby: true });
     applyMachineEvent(qc, "o1", { type: "machine.status", machineId: "m1", online: true } as { type: string });
     expect(m1()).toMatchObject({ online: true, standby: false });
+    // Gone: the server says whether it is reconnecting or offline, so the list is asked again, not patched.
     applyMachineEvent(qc, "o1", { type: "machine.status", machineId: "m1", online: false } as { type: string });
-    expect(m1()?.online).toBe(false);
+    expect(m1()?.online).toBe(true);
+    expect(qc.getQueryState(list)?.isInvalidated).toBe(true);
+  });
+
+  test("gone, it never reads offline before the server says; back, its reconnecting ends at once", () => {
+    const qc = new QueryClient();
+    const list = keys.machines("o1");
+    const reconnecting = { kind: "reconnecting", since: "", eta: null, detail: null, away: true };
+    qc.setQueryData(list, [{ id: "m1", kind: "connected", online: true, lastSeenAt: null, maintenance: null }]);
+    const m1 = () => (qc.getQueryData(list) as { online: boolean; maintenance: unknown }[])[0];
+    applyMachineEvent(qc, "o1", { type: "machine.status", machineId: "m1", online: false } as { type: string });
+    expect(m1()?.online).toBe(true);
+    qc.setQueryData(list, [{ ...m1(), online: false, maintenance: reconnecting }]);
+    applyMachineEvent(qc, "o1", { type: "machine.status", machineId: "m1", online: true } as { type: string });
+    expect(m1()).toMatchObject({ online: true, maintenance: null });
   });
 
   test("put in standby after it went quiet: the list and its agents' computer read online again", () => {
@@ -299,8 +314,8 @@ describe("connected computers helpers (ADR 0036)", () => {
     const m1 = () => (qc.getQueryData(list) as { online: boolean; standby: boolean }[])[0];
     const t1 = () => (qc.getQueryData(target) as { target: { online: boolean } }).target;
     applyMachineEvent(qc, "o1", { type: "machine.status", machineId: "m1", online: false } as { type: string });
-    expect(m1()?.online).toBe(false);
-    expect(t1().online).toBe(false);
+    expect(qc.getQueryState(list)?.isInvalidated).toBe(true);
+    expect(qc.getQueryState(target)?.isInvalidated).toBe(true);
     applyMachineEvent(qc, "o1", { type: "machine.updated", machineId: "m1", standby: true } as { type: string });
     expect(m1()).toMatchObject({ online: true, standby: true });
     expect(t1().online).toBe(true);
@@ -466,8 +481,6 @@ test("an observed exit address updates live, its country left to the server, and
   event({ egress: null });
   expect(current()).toBeNull();
   event({ egress: first });
-  applyMachineEvent(qc, "o1", { type: "machine.status", machineId: "m1", online: false } as { type: string });
-  expect(current()).toBeNull();
   applyMachineEvent(qc, "o1", { type: "machine.status", machineId: "m1", online: true } as { type: string });
   expect(current()).toBeNull();
   qc.clear();
