@@ -1688,13 +1688,14 @@ function sharedLoginSetup(ready = true, over: Partial<AccountManagerOptions> = {
   const store = tempDir("accounts-store-");
   dirs.push(store);
   const removed: string[] = [];
-  const state = { ready, turns: true };
+  const state = { ready, turns: true, settling: false };
   const made = setup({
     lending: { chown: async () => {} },
     authEgress: () => ["/usr/bin/env", "FAKE_AUTH_GROUP=1"],
     sharedLogin: {
       ready: () => state.ready,
       turnsReady: () => state.ready && state.turns,
+      settling: () => state.settling,
       launcher: () => ({
         // Stands in for the mount view and `setpriv`.
         prefix: ["/usr/bin/env", "FAKE_ACCOUNT_USER=1"],
@@ -1728,6 +1729,13 @@ test.if(posix)("whether a turn may run on a shared CLI login, from root's marker
   state.turns = false;
   expect(m.cliSharedState(ACCOUNT_ID)).toBe("deferred");
   expect(m.claudeLoginMethods()).toEqual(["setup_token", "cli_login"]);
+  // Just after the runner or its switch started, a check not passed yet tells a turn to come back.
+  state.settling = true;
+  expect(m.cliSharedState(ACCOUNT_ID)).toBe("starting");
+  state.ready = false;
+  expect(m.cliSharedState(ACCOUNT_ID)).toBe("starting");
+  state.ready = true;
+  state.settling = false;
   state.turns = true;
   writeFileSync(marker("shared"), "");
   // A worker gets only the word that its task's CLI is root's: no token, no folder.

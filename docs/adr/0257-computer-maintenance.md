@@ -39,6 +39,10 @@ an operator never said it ended, so the same computer could later read "Moving" 
    taken as a drop: the run waits out the drop grace and tries again, up to the early drops' limit, then ends with
    `computer_recovering` ("we're restarting it; send the message again once it's back"), never "had a problem and
    stopped". Added 2026-12-04: a computer frozen with its host still held its runner's socket, and its turns failed at once.
+   Claude's own login for all agents refusing a turn while its check settles after the runner started (an update's
+   restart) is a drop too, whatever the operator says: the runner waits for its first check and then says
+   `SHARED_LOGIN_STARTING` (within `SHARED_LOGIN_SETTLE_MS`), and an older runner's "off" within that time of its
+   reconnecting counts the same. Past the early drops' limit, or after that window, the run ends on the login's own cause.
 4. **Never sleep.** Standby is not a kind: a computer asleep still reads online and ready (ADR 0161). The Cloud tells a
    restart, never a start, since a start may be a wake.
 5. **"Offline"** stays for a computer unreachable for reasons we don't control, with what to try, as before.

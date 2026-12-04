@@ -1618,6 +1618,8 @@ export interface SharedLogin {
   ready(): boolean;
   /** It passed with an agent's network too: turns may run. */
   turnsReady(): boolean;
+  /** Not passed yet, its switch or this runner started a short while ago (`SHARED_LOGIN_SETTLE_MS`): turns wait. */
+  settling(): boolean;
   /** How root runs the CLI as the sign-in's user, made the first time. Throws when it can't be. */
   launcher(id: string): Launcher;
   /** The sign-in's processes, store and user go. */
@@ -1856,13 +1858,15 @@ export class AccountManager {
   /**
    * Whether a turn may run on such a sign-in now. `off`: the switch went off or the self-check failed, and no CLI runs
    * on its store. `signed_out`: the provider refused it, until it signs in again. `deferred`: the check waits for an
-   * agent's user to try the network with.
+   * agent's user to try the network with. `starting`: not passed yet, a short while after the runner or its switch
+   * started (`settling`), so a turn is told to come back rather than that the login is off.
    */
-  cliSharedState(id: string): "ready" | "deferred" | "off" | "signed_out" {
+  cliSharedState(id: string): "ready" | "starting" | "deferred" | "off" | "signed_out" {
     const shared = this.opts.sharedLogin;
-    if (!shared?.ready()) return "off";
+    if (!shared?.ready()) return shared?.settling() ? "starting" : "off";
     if (existsSync(this.marker("claude_code", id, "invalid"))) return "signed_out";
-    return shared.turnsReady() ? "ready" : "deferred";
+    if (shared.turnsReady()) return "ready";
+    return shared.settling() ? "starting" : "deferred";
   }
 
   /** The argv of the Claude CLI behind `prefix`. A missing CLI must fail to start, not exit 127 behind the launcher. */

@@ -53,9 +53,21 @@ export const isRunToolToken = (v: unknown): v is string =>
 export const SHARED_LOGIN_REFUSED = "This computer can't run this Claude sign-in";
 /** The runner's refusal while that login's switch is off on the computer or its self-check fails. */
 export const SHARED_LOGIN_OFF = `${SHARED_LOGIN_REFUSED} right now. Try again later, or remove it in AI accounts and connect Claude again.`;
+/**
+ * How long after the runner or that login's switch started a check not passed yet only settles: the first check and one
+ * retry (the runner's `SELF_CHECK_RETRY_MS`, 5 minutes), so a turn an update's restart catches waits instead of failing.
+ */
+export const SHARED_LOGIN_SETTLE_MS = 11 * 60_000;
+/**
+ * The runner's refusal while that login's check hasn't passed yet, within `SHARED_LOGIN_SETTLE_MS` of the runner or its
+ * switch starting: the server waits and tries the turn again instead of failing it.
+ */
+export const SHARED_LOGIN_STARTING = `${SHARED_LOGIN_REFUSED} yet: the computer just started and is still checking it.`;
 /** A computer brain's error that is such a refusal: the computer is online, its shared Claude login is what can't run. */
 export const sharedLoginRefused = (code: string, message: string) =>
   code === "unsupported" && message.startsWith(SHARED_LOGIN_REFUSED);
+export const sharedLoginStarting = (code: string, message: string) =>
+  code === "unsupported" && message === SHARED_LOGIN_STARTING;
 /**
  * From this protocol on, the runner runs conversational brain turns
  * (`brain.turn`, ADR 0032): Claude Code thinks for an agent on the machine,

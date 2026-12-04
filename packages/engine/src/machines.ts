@@ -280,6 +280,12 @@ export function platformRecovering(
   return said !== null && !besideItsWork(said);
 }
 
+/** Online, its runner connected again within `ms` of its last drop (an update's restart, a crash). */
+export function reconnectedWithin(row: Pick<MachineRow, "online" | "disconnects">, ms: number, now = new Date()) {
+  const last = row.disconnects[0]?.at;
+  return row.online && last !== undefined && now.getTime() - Date.parse(last) < ms;
+}
+
 /** Away for what we do to it (`shownMaintenance`): the apps say that, never offline or not answering. */
 export const shownMoving = (
   row: Pick<MachineRow, "online" | "lastSeenAt" | "deletedAt" | "kind" | "movingAt" | "maintenance">,
