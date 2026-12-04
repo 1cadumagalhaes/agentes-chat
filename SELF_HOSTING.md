@@ -1077,7 +1077,8 @@ them the service doesn't show as connectable.
 **Services through Composio (optional).** Google Drive, Google Calendar, Sheets and Docs, Slack,
 Microsoft Teams, OneDrive, HubSpot, Salesforce, Zendesk, Instagram, Facebook Pages, LinkedIn, YouTube,
 Pinterest, Reddit and WhatsApp Business have no server that connects to us directly;
-Asana, Figma, Canva, Intercom, Dropbox and Square have one that doesn't let us in yet. With `COMPOSIO_API_KEY`
+Asana, Figma, Canva, Intercom, Dropbox and Square have one that doesn't let us in yet; Meta Ads has one that takes
+only an app of your own, and goes through Composio first (unless you set its app above). With `COMPOSIO_API_KEY`
 set to the key of a project of yours at https://composio.dev, they connect through it: people sign in on
 Composio's page with Composio's own app (in English, and the service's consent screen says "Composio"),
 with no key to paste. Without it they don't show in **Add connector**, and the ones waiting on their
