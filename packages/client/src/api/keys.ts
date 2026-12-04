@@ -320,6 +320,15 @@ export const keys = {
     ["org", orgId, "dashboards", "cost", agentId, schedule] as const,
   widgetSuggestions: (orgId: string, agentId: string) => ["org", orgId, "dashboards", "suggestions", agentId] as const,
   widgetPinnable: (orgId: string) => ["org", orgId, "dashboards", "pinnable"] as const,
+  /** Extensions (ADR 0275): everything below (prefix); `extension.changed` events refresh it. */
+  extensions: (orgId: string) => ["org", orgId, "extensions"] as const,
+  extensionList: (orgId: string, locale: string) => ["org", orgId, "extensions", "list", locale] as const,
+  extension: (orgId: string, extensionId: string, locale: string) =>
+    ["org", orgId, "extensions", "one", extensionId, locale] as const,
+  /** One install in every language it was read in (`extension`'s prefix). */
+  extensionAll: (orgId: string, extensionId: string) => ["org", orgId, "extensions", "one", extensionId] as const,
+  extensionAgents: (orgId: string, extensionId: string) => ["org", orgId, "extensions", "agents", extensionId] as const,
+  agentExtensions: (orgId: string, agentId: string) => ["org", orgId, "extensions", "agent", agentId] as const,
 };
 
 /** `keys.me` as the query cache names it, for telling its events apart. */

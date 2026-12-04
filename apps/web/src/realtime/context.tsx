@@ -23,6 +23,7 @@ import {
   applyConsultEvent,
   applyConversationEvent,
   applyDashboardEvent,
+  applyExtensionEvent,
   applyIssueEvent,
   applyLiveEvent,
   applyMachineEvent,
@@ -583,6 +584,8 @@ export function RealtimeProvider({
       applyWorkspaceEvent(qc, orgId, event);
       // Boards and widgets (ADR 0135): only ids come; the boards on screen refetch.
       applyDashboardEvent(qc, orgId, event);
+      // Extensions (ADR 0275): an install changed (its pages, its agents), or records an open screen shows.
+      applyExtensionEvent(qc, orgId, event);
       // A recording that won't become a message: its bubble goes, and the person hears why (ADR 0100).
       if (event.type === "voice.dropped" && "clientId" in event) {
         const dropped = event as VoiceDroppedEvent;

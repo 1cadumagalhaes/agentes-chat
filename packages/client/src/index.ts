@@ -5,10 +5,10 @@
  * under `@agenteschat/client/lib/<name>`.
  *
  * What every screen leans on (the API, its queries, realtime) is re-exported whole (`export *`). The parts few
- * screens open (live files with Yjs, Código, dashboards, the agents' desktops and browsers, the Vault) are re-exported
- * by name: a bundle that inlines its requires (the phone's Metro) then loads each module the first time one of its
- * names is read, where an `export *` loads every module at the first import of this package. A name added to one of
- * them is added here too (test/index-exports.test.ts checks).
+ * screens open (live files with Yjs, Código, dashboards, extensions, the agents' desktops and browsers, the Vault) are
+ * re-exported by name: a bundle that inlines its requires (the phone's Metro) then loads each module the first time
+ * one of its names is read, where an `export *` loads every module at the first import of this package. A name added
+ * to one of them is added here too (test/index-exports.test.ts checks).
  */
 import type { ApiClient } from "./api/client";
 import type { FetchLike } from "./api/http";
@@ -386,6 +386,39 @@ export {
   useDesktopStatus,
   useStopHold,
 } from "./desktop";
+export {
+  type AtoPlatform,
+  applyExtensionEvent,
+  createExtensionQueryBatcher,
+  createExtensionsApi,
+  createExtensionWriter,
+  EXTENSION_CHANGED,
+  EXTENSION_RECORDS,
+  type ExtensionDetail,
+  type ExtensionLevel,
+  type ExtensionPage,
+  type ExtensionPreview,
+  type ExtensionQuery,
+  type ExtensionQueryResult,
+  type ExtensionSignature,
+  type ExtensionSource,
+  type ExtensionSummary,
+  type ExtensionsApi,
+  type ExtensionTableInfo,
+  type ExtensionWrite,
+  type InstallExtensionInput,
+  onExtensionRecords,
+  useAgentExtensions,
+  useAtoController,
+  useExtension,
+  useExtensionAgents,
+  useExtensions,
+  useInstallExtension,
+  usePreviewExtension,
+  useRemoveExtension,
+  useSetAgentExtension,
+  useSetExtensionStatus,
+} from "./extensions";
 export {
   createLiveApi,
   imageRequestOf,

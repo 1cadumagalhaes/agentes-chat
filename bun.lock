@@ -40,6 +40,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@agenteschat/adapters": "workspace:*",
+        "@agenteschat/ato": "workspace:*",
         "@agenteschat/client": "workspace:*",
         "@agenteschat/i18n": "workspace:*",
         "@agenteschat/live": "workspace:*",
@@ -155,6 +156,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@agenteschat/adapters": "workspace:*",
+        "@agenteschat/ato": "workspace:*",
         "@agenteschat/client": "workspace:*",
         "@agenteschat/i18n": "workspace:*",
         "@agenteschat/live": "workspace:*",
@@ -240,6 +242,7 @@
       "name": "@agenteschat/client",
       "version": "0.0.0",
       "dependencies": {
+        "@agenteschat/ato": "workspace:*",
         "@agenteschat/i18n": "workspace:*",
         "@agenteschat/live": "workspace:*",
         "@agenteschat/providers": "workspace:*",

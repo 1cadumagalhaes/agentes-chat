@@ -1,0 +1,158 @@
+import { describe, expect, test } from "bun:test";
+import { AtoWriteError, type QueryInput } from "@agenteschat/ato/runtime";
+import { QueryClient } from "@tanstack/react-query";
+import {
+  ApiError,
+  applyExtensionEvent,
+  createExtensionQueryBatcher,
+  createExtensionsApi,
+  createExtensionWriter,
+  createRequester,
+  type ExtensionQueryResult,
+  type ExtensionsApi,
+  keys,
+  onExtensionRecords,
+} from "../src/index";
+
+// Extensions in the apps (ADR 0275 §8): a screen's queries go as one request, a refused write says what was wrong per
+// field, and the workspace's events refresh what they touch.
+
+const query = (table: string, extra: Partial<QueryInput> = {}): QueryInput => ({ table, where: [], ...extra });
+
+function fakeApi(answer: (queries: QueryInput[]) => ExtensionQueryResult[] | Promise<ExtensionQueryResult[]>) {
+  const calls: QueryInput[][] = [];
+  const api = {
+    query: async (_orgId: string, _extensionId: string, queries: QueryInput[]) => {
+      calls.push(queries);
+      return answer(queries);
+    },
+  } as unknown as ExtensionsApi;
+  return { api, calls };
+}
+
+describe("a screen's queries", () => {
+  test("made in the same moment go as one request, each answered on its own", async () => {
+    const { api, calls } = fakeApi((queries) =>
+      queries.map((q) =>
+        q.table === "missing"
+          ? { ok: false, error: { code: "extension.no_table", message: 'The extension has no table "missing"' } }
+          : { ok: true, result: { value: q.table.length } },
+      ),
+    );
+    const run = createExtensionQueryBatcher(api, "org-1", "ext-1");
+    const [deals, missing, people] = await Promise.allSettled([
+      run(query("deals", { count: true })),
+      run(query("missing")),
+      run(query("people", { count: true })),
+    ]);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.map((q) => q.table)).toEqual(["deals", "missing", "people"]);
+    expect(deals).toEqual({ status: "fulfilled", value: { value: 5 } });
+    expect(people).toEqual({ status: "fulfilled", value: { value: 6 } });
+    expect(missing.status).toBe("rejected");
+    const error = (missing as PromiseRejectedResult).reason;
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).code).toBe("extension.no_table");
+  });
+
+  test("more than the server takes at once go as several requests; later ones as a new batch", async () => {
+    const { api, calls } = fakeApi((queries) => queries.map(() => ({ ok: true, result: { rows: [] } })));
+    const run = createExtensionQueryBatcher(api, "org-1", "ext-1");
+    await Promise.all(Array.from({ length: 15 }, (_, i) => run(query(`t${i}`))));
+    expect(calls.map((c) => c.length)).toEqual([12, 3]);
+    await run(query("later"));
+    expect(calls.map((c) => c.length)).toEqual([12, 3, 1]);
+  });
+
+  test("a request that fails fails every query in it", async () => {
+    const { api } = fakeApi(() => {
+      throw new ApiError(503, "busy", "Busy");
+    });
+    const run = createExtensionQueryBatcher(api, "org-1", "ext-1");
+    const results = await Promise.allSettled([run(query("a")), run(query("b"))]);
+    expect(results.map((r) => r.status)).toEqual(["rejected", "rejected"]);
+  });
+});
+
+describe("a screen's writes", () => {
+  const problems = [{ field: "title", code: "required", message: "Required" }];
+  const api = (error: unknown) =>
+    ({
+      write: async () => {
+        throw error;
+      },
+    }) as unknown as ExtensionsApi;
+
+  test("fields the server refused come back per field, for the form to show", async () => {
+    const write = createExtensionWriter(
+      api(new ApiError(422, "extension.invalid_record", "Some fields need a fix", { problems })),
+      "org-1",
+      "ext-1",
+    );
+    const error = await write({ op: "insert", table: "deals", values: {} }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(AtoWriteError);
+    expect((error as AtoWriteError).problems).toEqual(problems);
+  });
+
+  test("any other refusal stays the server's error", async () => {
+    const refused = new ApiError(409, "extension.confirm_needed", "This needs a confirmation");
+    const write = createExtensionWriter(api(refused), "org-1", "ext-1");
+    expect(await write({ op: "delete", table: "deals", id: "d1" }).catch((e: unknown) => e)).toBe(refused);
+  });
+
+  test("the record the server saved is what the runtime gets", async () => {
+    const calls: unknown[] = [];
+    const record = {
+      id: "r1",
+      title: "Acme",
+      createdAt: "2026-01-05T12:00:00.000Z",
+      updatedAt: "2026-01-05T12:00:00.000Z",
+      createdBy: "user:u1",
+      updatedBy: "user:u1",
+    };
+    const fetch = async (url: string, init: RequestInit) => {
+      calls.push([url, init.method, init.body]);
+      return new Response(JSON.stringify({ record }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    };
+    const write = createExtensionWriter(createExtensionsApi(createRequester({ fetch })), "org-1", "ext-1");
+    expect(await write({ op: "insert", table: "deals", values: { title: "Acme" } })).toEqual({ record });
+    expect(calls).toEqual([
+      [
+        "/api/app/organizations/org-1/extensions/ext-1/records",
+        "POST",
+        '{"op":"insert","table":"deals","values":{"title":"Acme"}}',
+      ],
+    ]);
+  });
+});
+
+describe("the workspace's events", () => {
+  test("records changed reach only the open screens of that install", () => {
+    const qc = new QueryClient();
+    const heard: string[] = [];
+    const stop = onExtensionRecords("org-1", "ext-1", (table) => heard.push(`ext-1:${table}`));
+    const other = onExtensionRecords("org-1", "ext-2", (table) => heard.push(`ext-2:${table}`));
+    expect(
+      applyExtensionEvent(qc, "org-1", { type: "extension.records", extensionId: "ext-1", table: "deals" } as never),
+    ).toBe(true);
+    stop();
+    applyExtensionEvent(qc, "org-1", { type: "extension.records", extensionId: "ext-1", table: "people" } as never);
+    other();
+    expect(heard).toEqual(["ext-1:deals"]);
+  });
+
+  test("an install that changed is read again; a removed one is dropped; other events aren't ours", async () => {
+    const qc = new QueryClient();
+    qc.setQueryData(keys.extensionList("org-1", "en"), []);
+    qc.setQueryData(keys.extension("org-1", "ext-1", "en"), { id: "ext-1" });
+    applyExtensionEvent(qc, "org-1", { type: "extension.changed", extensionId: "ext-1" } as never);
+    expect(qc.getQueryState(keys.extensionList("org-1", "en"))?.isInvalidated).toBe(true);
+    expect(qc.getQueryState(keys.extension("org-1", "ext-1", "en"))?.isInvalidated).toBe(true);
+    applyExtensionEvent(qc, "org-1", { type: "extension.changed", extensionId: "ext-1", deleted: true } as never);
+    expect(qc.getQueryData(keys.extension("org-1", "ext-1", "en"))).toBeUndefined();
+    expect(applyExtensionEvent(qc, "org-1", { type: "dashboard.changed" })).toBe(false);
+  });
+});

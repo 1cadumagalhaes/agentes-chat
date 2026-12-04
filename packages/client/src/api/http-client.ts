@@ -1,5 +1,6 @@
 import { createCodeApi } from "../code/api";
 import { createDashboardsApi } from "../dashboards/api";
+import { createExtensionsApi } from "../extensions/api";
 import type { ChatPrefs } from "../lib/chat-look";
 import { humanCheckHeaders } from "../lib/human-check";
 import type { OnboardingStepId } from "../lib/onboarding";
@@ -1925,6 +1926,7 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         request<ThreadInfo>(`${org(orgId)}/threads/${enc(threadId)}/${action}`, { json: {} }),
     },
     dashboards: createDashboardsApi(request),
+    extensions: createExtensionsApi(request),
     live: createLiveApi(request, { upload: files.upload, base }),
     code: createCodeApi(request),
     missions: ((): HttpApi["missions"] => {

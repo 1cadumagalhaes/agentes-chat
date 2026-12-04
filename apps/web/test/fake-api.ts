@@ -140,6 +140,7 @@ import { createMockCustomConnectors } from "./fakes/custom-connectors";
 import { createFakeDashboards, type FakeDashboards } from "./fakes/dashboards";
 import { createFakeDatabases, type FakeDatabases } from "./fakes/databases";
 import { createFakeDevices, type FakeDevices } from "./fakes/devices";
+import { createFakeExtensions, type FakeExtensions } from "./fakes/extensions";
 import { createFakeIntegrationApps } from "./fakes/integration-apps";
 import { createFakeLive, type FakeLive } from "./fakes/live";
 import { createFakeMachines, type FakeMachines, withNamed } from "./fakes/machines";
@@ -1365,6 +1366,7 @@ type FakedParts =
   | "customConnectors"
   | "mail"
   | "databases"
+  | "extensions"
   | "browser"
   | "desktop"
   | "live"
@@ -4736,6 +4738,9 @@ export const fakeMailOf = new WeakMap<ApiClient, FakeMail>();
 /** The databases fake behind each `createFakeApi` client (tests add failures and tables with it). */
 export const fakeDatabasesOf = new WeakMap<ApiClient, FakeDatabases>();
 
+/** The extensions fake behind each `createFakeApi` client (tests install packages and read records with it). */
+export const fakeExtensionsOf = new WeakMap<ApiClient, FakeExtensions>();
+
 /** The agent browser fake behind each `createFakeApi` client (tests add settings and handoffs with it). */
 export const fakeBrowserOf = new WeakMap<ApiClient, FakeBrowser>();
 
@@ -4802,6 +4807,7 @@ export function createFakeApi(state: FakeState = seedState(), options: { seed?: 
     () => state.me?.user.id ?? null,
   );
   const databases = createFakeDatabases((method, ...args) => state.calls.push({ method, args }), ctx.now);
+  const extensions = createFakeExtensions((method, ...args) => state.calls.push({ method, args }), ctx.now);
   const dashboards = createFakeDashboards(
     (method, ...args) => state.calls.push({ method, args }),
     ctx.now,
@@ -5096,6 +5102,7 @@ export function createFakeApi(state: FakeState = seedState(), options: { seed?: 
     ...createMockPlanning(ctx, (method, ...args) => state.calls.push({ method, args })),
     mail: mail.client,
     databases: databases.client,
+    extensions: extensions.client,
     dashboards: dashboards.client,
     live: live.client,
     // Code sessions (ADR 0215): none in these tests.
@@ -5319,6 +5326,7 @@ export function createFakeApi(state: FakeState = seedState(), options: { seed?: 
   fakeDevicesOf.set(client, devices);
   fakeMailOf.set(client, mail);
   fakeDatabasesOf.set(client, databases);
+  fakeExtensionsOf.set(client, extensions);
   fakeDashboardsOf.set(client, dashboards);
   fakeLiveOf.set(client, live);
   fakeBrowserOf.set(client, browser);

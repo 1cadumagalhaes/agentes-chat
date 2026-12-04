@@ -3,6 +3,7 @@ import {
   applyCodeSessionEvent,
   applyComputerEvent,
   applyDashboardEvent,
+  applyExtensionEvent,
   applyIssueEvent,
   applyLiveEvent,
   applyMachineEvent,
@@ -81,6 +82,8 @@ export function useUserEvents() {
       applyWorkspaceEvent(qc, orgId, event);
       // Dashboards and widgets (ADR 0135): a board changed, a widget updated, failed or was removed.
       applyDashboardEvent(qc, orgId, event);
+      // Extensions (ADR 0275): an install changed (its pages, its agents), or records an open screen shows.
+      applyExtensionEvent(qc, orgId, event);
       // Who is in a Drive file now (ADR 0196 §5): the cards showing it ask again.
       applyLiveEvent(qc, orgId, event);
       // Org event: someone changed the task board's columns or projects. Deleting a column moves its tasks and

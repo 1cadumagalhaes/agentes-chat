@@ -6,6 +6,7 @@ import * as browser from "../src/browser";
 import * as code from "../src/code";
 import * as dashboards from "../src/dashboards";
 import * as desktop from "../src/desktop";
+import * as extensions from "../src/extensions";
 import * as live from "../src/live";
 import * as vaultHooks from "../src/vault/hooks";
 
@@ -24,7 +25,7 @@ function typesOf(file: string): string[] {
 
 test("the parts few screens open are re-exported by name, each of their values from the package's root", () => {
   const fromRoot = new Map(Object.entries(root));
-  for (const part of [browser, code, dashboards, desktop, live, vaultHooks]) {
+  for (const part of [browser, code, dashboards, desktop, extensions, live, vaultHooks]) {
     for (const [name, value] of Object.entries(part)) expect([name, fromRoot.get(name)]).toEqual([name, value]);
   }
 });
@@ -36,6 +37,7 @@ test("…and each of their types: a type added to one of them is added to the ro
     "code/index.ts",
     "dashboards/index.ts",
     "desktop/index.ts",
+    "extensions/index.ts",
     "live/index.ts",
     "vault/hooks.ts",
     "vault/types.ts",
@@ -45,7 +47,16 @@ test("…and each of their types: a type added to one of them is added to the ro
       expect(index).toMatch(new RegExp(`[{ ,]type ${name}[,} ]|export type \\{[^}]*\\b${name}\\b`));
   }
   // Loaded whole at the first import: only what nearly every screen needs.
-  for (const part of ["./browser", "./code", "./dashboards", "./desktop", "./live", "./vault/hooks", "./vault/types"]) {
+  for (const part of [
+    "./browser",
+    "./code",
+    "./dashboards",
+    "./desktop",
+    "./extensions",
+    "./live",
+    "./vault/hooks",
+    "./vault/types",
+  ]) {
     expect(index).not.toContain(`export * from "${part}";`);
   }
 });

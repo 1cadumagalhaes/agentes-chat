@@ -1,0 +1,278 @@
+/**
+ * Test fake — extensions (ADR 0275), same shapes as the server's `…/extensions*` routes. Empty until a test installs
+ * a package (`fake.add`, with a bundle read by `@agenteschat/ato`) or sets the next preview (`fake.nextPreview`).
+ * Records live in memory per install and table, written through the same checks as the server's (`checkRecord`, the
+ * fields the extension's screens write, sensitive operations confirmed) and read with the same conditions, search,
+ * order, count and sum. Changes are logged; reads are not.
+ */
+import {
+  type AtoRecord,
+  type Bundle,
+  capabilitiesOf,
+  checkRecord,
+  checkValue,
+  foldText,
+  searchTextOf,
+  type TableSpec,
+} from "@agenteschat/ato";
+import type { QueryInput, QueryResult } from "@agenteschat/ato/runtime";
+import type {
+  ApiClient,
+  ExtensionDetail,
+  ExtensionLevel,
+  ExtensionPreview,
+  ExtensionQueryResult,
+  ExtensionSummary,
+} from "@agenteschat/client";
+import { ApiError } from "@agenteschat/client";
+import { clone, MockNotFoundError } from "./context";
+
+export interface FakeExtensions {
+  client: ApiClient["extensions"];
+  installs: ExtensionDetail[];
+  /** Per install, per table, newest last. */
+  records: Map<string, Map<string, AtoRecord[]>>;
+  /** Per install, per agent. */
+  levels: Map<string, Map<string, ExtensionLevel>>;
+  /** What the next preview answers (an install of it adds `bundle`). */
+  nextPreview: (ExtensionPreview & { bundle: Bundle }) | null;
+  /** Installs a package as the server would after a preview, and returns it. */
+  add(bundle: Bundle, patch?: Partial<ExtensionSummary>): ExtensionDetail;
+}
+
+const textOf = (bundle: Bundle, t: unknown) => (typeof t === "string" ? t : bundle.manifest.id);
+
+function summaryOf(bundle: Bundle, id: string, at: string, patch: Partial<ExtensionSummary>): ExtensionDetail {
+  const m = bundle.manifest;
+  return {
+    id,
+    key: m.id,
+    version: m.version,
+    name: textOf(bundle, m.name),
+    description: null,
+    publisher: { name: m.publisher.name, url: m.publisher.url ?? null },
+    icon: m.icon ?? null,
+    status: "active",
+    signed: null,
+    source: "file",
+    sourceUrl: null,
+    pages: m.pages.map((p) => ({ view: p.view, label: textOf(bundle, p.label), icon: p.icon ?? null })),
+    installedAt: at,
+    updatedAt: at,
+    bundle: { ...bundle, guide: null },
+    tables: Object.entries(bundle.schema.tables).map(([name, t]) => ({
+      name,
+      label: textOf(bundle, t.label),
+      item: textOf(bundle, t.item),
+      fields: Object.keys(t.fields).length,
+      agents: capabilitiesOf(bundle).tables.find((x) => x.name === name)?.agents ?? {
+        read: false,
+        write: false,
+        delete: false,
+      },
+    })),
+    capabilities: capabilitiesOf(bundle),
+    ...patch,
+  };
+}
+
+const blank = (v: unknown) => v === null || v === undefined || v === "";
+
+function compare(a: unknown, b: unknown): number {
+  if (typeof a === "number" && typeof b === "number") return a - b;
+  return String(a).localeCompare(String(b));
+}
+
+function matches(table: TableSpec, row: AtoRecord, c: QueryInput["where"][number]): boolean {
+  if (blank(c.value)) return true;
+  const field = Object.hasOwn(table.fields, c.field) ? table.fields[c.field] : undefined;
+  const norm = (v: unknown) => {
+    if (!field) return v;
+    const r = checkValue(field, v);
+    return r.ok ? r.value : undefined;
+  };
+  const v = row[c.field];
+  switch (c.op) {
+    case "empty":
+      return c.value ? blank(v) : !blank(v);
+    case "contains":
+      return foldText(String(v ?? "")).includes(foldText(String(c.value)));
+    case "in":
+      return Array.isArray(c.value) && (c.value.length === 0 || c.value.map(norm).includes(v));
+    case "eq":
+      return v === norm(c.value);
+    case "ne":
+      return v !== norm(c.value);
+    default: {
+      const want = norm(c.value);
+      if (blank(v) || want === undefined) return false;
+      const d = compare(v, want);
+      return c.op === "gt" ? d > 0 : c.op === "gte" ? d >= 0 : c.op === "lt" ? d < 0 : d <= 0;
+    }
+  }
+}
+
+export function createFakeExtensions(log: (method: string, ...args: unknown[]) => void, now: () => Date) {
+  let seq = 0;
+  const fake: FakeExtensions = {
+    installs: [],
+    records: new Map(),
+    levels: new Map(),
+    nextPreview: null,
+    add(bundle, patch = {}) {
+      const detail = summaryOf(bundle, `ext-${++seq}`, now().toISOString(), patch);
+      fake.installs = [...fake.installs.filter((i) => i.key !== detail.key), detail];
+      fake.records.set(detail.id, new Map());
+      return detail;
+    },
+    client: undefined as unknown as ApiClient["extensions"],
+  };
+  const one = (id: string) => {
+    const found = fake.installs.find((i) => i.id === id);
+    if (!found) throw new MockNotFoundError("Extension not found");
+    return found;
+  };
+  const tableOf = (ext: ExtensionDetail, name: string) => {
+    const t = Object.hasOwn(ext.bundle.schema.tables, name) ? ext.bundle.schema.tables[name] : undefined;
+    if (!t) throw new ApiError(400, "extension.no_table", `The extension has no table "${name}"`);
+    return t;
+  };
+  const rowsOf = (ext: ExtensionDetail, table: string) => {
+    const tables = fake.records.get(ext.id) ?? new Map<string, AtoRecord[]>();
+    fake.records.set(ext.id, tables);
+    const rows = tables.get(table) ?? [];
+    tables.set(table, rows);
+    return rows;
+  };
+  const run = (ext: ExtensionDetail, q: QueryInput): QueryResult => {
+    const table = tableOf(ext, q.table);
+    const rows = rowsOf(ext, q.table);
+    if (q.id !== undefined) return { record: clone(rows.find((r) => r.id === q.id) ?? null) };
+    const words = foldText(q.search ?? "")
+      .split(/\s+/)
+      .filter(Boolean);
+    let found = rows.filter(
+      (r) =>
+        (q.where ?? []).every((c) => matches(table, r, c)) && words.every((w) => searchTextOf(table, r).includes(w)),
+    );
+    if (q.count) return { value: found.length };
+    if (q.sum)
+      return {
+        value: found.reduce((n, r) => n + (typeof r[q.sum ?? ""] === "number" ? Number(r[q.sum ?? ""]) : 0), 0),
+      };
+    const order = q.order;
+    found = order
+      ? [...found].sort((a, b) => {
+          if (blank(a[order]) !== blank(b[order])) return blank(a[order]) ? 1 : -1;
+          const d = compare(a[order], b[order]);
+          return q.desc ? -d : d;
+        })
+      : [...found].reverse();
+    return { rows: clone(found.slice(0, Math.min(q.limit ?? 100, 500))) };
+  };
+  fake.client = {
+    list: async () => clone(fake.installs.map(({ bundle: _b, tables: _t, capabilities: _c, ...s }) => s)),
+    get: async (_orgId, id) => clone(one(id)),
+    preview: async (_orgId, source) => {
+      log("extensions.preview", source);
+      if (!fake.nextPreview) throw new ApiError(400, "extension.not_a_package", "This file isn't a .agentes package");
+      const { bundle: _b, ...preview } = fake.nextPreview;
+      return clone(preview);
+    },
+    install: async (_orgId, input) => {
+      log("extensions.install", input);
+      const next = fake.nextPreview;
+      if (!next) throw new ApiError(400, "extension.no_package", "Pick a .agentes file or give its address");
+      if (input.sha256 !== next.sha256) throw new ApiError(409, "extension.package_changed", "The package changed");
+      const unseen = next.changes.filter((c) => !input.accept.includes(c));
+      if (unseen.length) throw new ApiError(409, "extension.consent_needed", "It may do more", { changes: unseen });
+      const { bundle: _b, tables: _t, capabilities: _c, ...summary } = fake.add(next.bundle);
+      return clone(summary);
+    },
+    setStatus: async (_orgId, id, status) => {
+      log("extensions.setStatus", id, status);
+      const ext = one(id);
+      fake.installs = fake.installs.map((i) => (i.id === id ? { ...i, status } : i));
+      const { bundle: _b, tables: _t, capabilities: _c, ...summary } = { ...ext, status };
+      return clone(summary);
+    },
+    remove: async (_orgId, id) => {
+      log("extensions.remove", id);
+      one(id);
+      fake.installs = fake.installs.filter((i) => i.id !== id);
+      fake.records.delete(id);
+      fake.levels.delete(id);
+    },
+    query: async (_orgId, id, queries) => {
+      const ext = one(id);
+      return queries.map((q): ExtensionQueryResult => {
+        try {
+          return { ok: true, result: run(ext, q) };
+        } catch (error) {
+          if (!(error instanceof ApiError)) throw error;
+          return { ok: false, error: { code: error.code, message: error.message } };
+        }
+      });
+    },
+    write: async (_orgId, id, w) => {
+      log("extensions.write", id, w);
+      const ext = one(id);
+      const table = tableOf(ext, w.table);
+      const op = `${w.table}.${w.op}`;
+      const fields = ext.bundle.ops[op];
+      if (!fields) throw new ApiError(403, "extension.op_not_allowed", "The extension's screens don't do this");
+      if (ext.bundle.manifest.sensitive.includes(op) && !w.confirmed) {
+        throw new ApiError(409, "extension.confirm_needed", "This needs a confirmation");
+      }
+      const rows = rowsOf(ext, w.table);
+      const at = now().toISOString();
+      if (w.op === "delete") {
+        const i = rows.findIndex((r) => r.id === w.id);
+        if (i < 0) throw new MockNotFoundError("Record not found");
+        rows.splice(i, 1);
+        return null;
+      }
+      const checked = checkRecord(table, w.values ?? {}, w.op, new Set(fields));
+      if (!checked.ok) {
+        throw new ApiError(422, "extension.invalid_record", "Some fields need a fix", { problems: checked.problems });
+      }
+      if (w.op === "insert") {
+        const record: AtoRecord = {
+          ...checked.values,
+          id: `rec-${++seq}`,
+          createdAt: at,
+          updatedAt: at,
+          createdBy: "user:me",
+          updatedBy: "user:me",
+        };
+        rows.push(record);
+        return clone(record);
+      }
+      const i = rows.findIndex((r) => r.id === w.id);
+      const current = rows[i];
+      if (!current) throw new MockNotFoundError("Record not found");
+      const next: AtoRecord = { ...current, updatedAt: at };
+      for (const [k, v] of Object.entries(checked.values)) {
+        if (v === null) delete next[k];
+        else next[k] = v;
+      }
+      rows[i] = next;
+      return clone(next);
+    },
+    agents: async (_orgId, id) =>
+      [...(fake.levels.get(id) ?? new Map<string, ExtensionLevel>())]
+        .filter(([, level]) => level !== "none")
+        .map(([agentId, level]) => ({ agentId, level })),
+    agentExtensions: async (_orgId, agentId) =>
+      fake.installs.map((i) => ({ extensionId: i.id, level: fake.levels.get(i.id)?.get(agentId) ?? "none" })),
+    setAgentLevel: async (_orgId, agentId, extensionId, level) => {
+      log("extensions.setAgentLevel", agentId, extensionId, level);
+      one(extensionId);
+      const levels = fake.levels.get(extensionId) ?? new Map<string, ExtensionLevel>();
+      levels.set(agentId, level);
+      fake.levels.set(extensionId, levels);
+      return { extensionId, level };
+    },
+  };
+  return fake;
+}
