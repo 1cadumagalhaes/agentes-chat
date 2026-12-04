@@ -26,6 +26,7 @@ import {
 } from "@agenteschat/providers/plans";
 import { planFull, planState } from "@agenteschat/ui/plan-state";
 import type { Agent } from "../agents";
+import { accountDisplayName, accountNameColumns } from "../ai-accounts/name";
 import { replyRefusal } from "../ai-accounts/reply";
 import { accountServes } from "../ai-accounts/serves";
 import { fetchesCli } from "../cli-fetch";
@@ -626,13 +627,7 @@ export async function brainAccountFor(
   }
   const { machineAccounts } = schema;
   const [row] = await db
-    .select({
-      id: machineAccounts.id,
-      label: machineAccounts.label,
-      status: machineAccounts.status,
-      kind: machineAccounts.kind,
-      provider: machineAccounts.provider,
-    })
+    .select({ id: machineAccounts.id, status: machineAccounts.status, ...accountNameColumns })
     .from(machineAccounts)
     .where(
       and(
@@ -645,7 +640,7 @@ export async function brainAccountFor(
   // A sign-in still in progress or an account being removed can't think: as good as signed out.
   return {
     id: row.id,
-    label: row.label,
+    label: accountDisplayName(row),
     status: row.status === "active" ? "active" : "signed_out",
     ...(row.provider ? { provider: row.provider } : {}),
   };

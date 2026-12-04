@@ -18,7 +18,7 @@ import type {
   PlanUsage,
 } from "../api/types";
 import { firstName, joinNames, namesText, whenAt } from "./format";
-import { isPlanId, loginPerAgent, planName } from "./plans";
+import { isPlanId, loginPerAgent, planName, withPlan } from "./plans";
 import { shownKeys } from "./providers";
 import { isRightHand } from "./right-hand";
 
@@ -306,10 +306,16 @@ export const identityUnknown = (
  * ("Claude Max 2"), and the phone talks to those too. How a computer's own sign-in, someone else's account and a key
  * account read; the viewer's own accounts read by `accountTitle`.
  */
-export const labelTitle = (a: Pick<MachineAccount, "label" | "plan">) =>
-  a.plan && !a.label.toLowerCase().split(/\s+/).includes(a.plan.toLowerCase())
-    ? `${a.label} · ${planName(a.plan)}`
-    : a.label;
+export const labelTitle = (a: Pick<MachineAccount, "label" | "plan"> & Partial<Pick<MachineAccount, "named">>) =>
+  withPlan(shownLabel(a), a.plan);
+
+/**
+ * An account's name as people read it: an automatic one ("Claude 2", `named` false) without its number, which tells
+ * nobody which account it is; the line beside it says whose it is or its key's end. The server names it so too
+ * (`accountDisplayName`).
+ */
+export const shownLabel = (a: Pick<MachineAccount, "label"> & Partial<Pick<MachineAccount, "named">>) =>
+  a.named === false ? a.label.replace(/\s+\d+$/, "") : a.label;
 
 type TitledAccount = Pick<MachineAccount, "label" | "plan" | "email" | "mine" | "named" | "keyHint" | "provider">;
 

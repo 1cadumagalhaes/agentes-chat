@@ -38,6 +38,7 @@ import {
   planWordOf,
   removableLogins,
   reusableAccount,
+  shownLabel,
   signedOutWhy,
   signInNote,
   signInOf,
@@ -510,8 +511,13 @@ describe("the computers' own sign-ins", () => {
     expect(unnamedAccount(own)).toBe(false);
     // An older server that doesn't say: the automatic name, read as such.
     expect(accountTitle(t, { ...own, named: undefined })).toBe("ana@acme.com");
-    // Someone else's (no email for the viewer) and a key account keep their name with the plan.
-    expect(accountTitle(t, { ...own, mine: false, email: null })).toBe("Claude 2 · Team");
+    // Someone else's (no email for the viewer) and a key account keep their name with the plan, an automatic one
+    // without its number.
+    expect(accountTitle(t, { ...own, mine: false, email: null })).toBe("Claude · Team");
+    expect(accountTitle(t, { ...named, mine: false, email: null })).toBe("Trabalho · Team");
+    expect(shownLabel({ label: "Claude 2", named: false })).toBe("Claude");
+    expect(shownLabel({ label: "Projeto 2", named: true })).toBe("Projeto 2");
+    expect(shownLabel({ label: "Claude 2" })).toBe("Claude 2");
     expect(accountSub({ ...own, mine: false, email: null })).toBeUndefined();
     const key = { ...own, label: "GLM Coding", plan: null, provider: "zai", keyHint: "MnOp", email: null };
     expect(accountTitle(t, key)).toBe("GLM Coding");

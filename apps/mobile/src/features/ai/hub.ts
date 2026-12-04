@@ -7,7 +7,13 @@ import type {
   AiHubAccount,
   MachineAccount,
 } from "@agenteschat/client";
-import { ACCOUNT_KINDS, compareInOrder, orderAccounts, runMayMoveTo } from "@agenteschat/client/lib/ai-accounts";
+import {
+  ACCOUNT_KINDS,
+  compareInOrder,
+  orderAccounts,
+  runMayMoveTo,
+  shownLabel,
+} from "@agenteschat/client/lib/ai-accounts";
 import type { AiChoice, AiChoiceRow } from "@agenteschat/client/lib/ai-choice";
 import { firstName } from "@agenteschat/client/lib/format";
 import { planMeterText } from "@agenteschat/client/lib/plan-usage";
@@ -30,7 +36,7 @@ type Titled = Pick<MachineAccount, "label" | "named" | "mine" | "email" | "keyHi
 
 /** An account's name alone (its plan goes on the line under it): the name given, else the viewer's own email. */
 export function hubTitle(t: TFunction, a: Titled): string {
-  if (a.named === true || !a.mine || a.keyHint != null || a.provider) return a.label;
+  if (a.named === true || !a.mine || a.keyHint != null || a.provider) return shownLabel(a);
   return a.email ?? t("aiAccounts.unnamed");
 }
 

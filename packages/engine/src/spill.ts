@@ -4,6 +4,7 @@ import { isAutoModel } from "@agenteschat/providers";
 import { autoPlanModel, claudeCodeModel, NEXT_ACCOUNT_KINDS, planOf } from "@agenteschat/providers/plans";
 import type { Agent } from "./agents";
 import { accountOrderSql, chainWhereSql } from "./ai-accounts/chain";
+import { accountDisplayName, accountNameColumns } from "./ai-accounts/name";
 import { type BrainPlan, computerBrainUnavailable, NO_AI_CODES, planIsOwners, storedPlanUsage } from "./brains/select";
 import type { BrainAccount, BrainSession } from "./brains/types";
 import { machineRule, mayUseDevice } from "./devices";
@@ -50,12 +51,7 @@ export async function spillPlan(
   const [status, row] = await Promise.all([
     deps.machines.status(machineId).catch(() => null),
     deps.db
-      .select({
-        id: machineAccounts.id,
-        label: machineAccounts.label,
-        status: machineAccounts.status,
-        provider: machineAccounts.provider,
-      })
+      .select({ id: machineAccounts.id, status: machineAccounts.status, ...accountNameColumns })
       .from(machineAccounts)
       .where(
         and(
@@ -70,7 +66,12 @@ export async function spillPlan(
       .then(([r]) => r),
   ]);
   const account: BrainAccount | undefined = row
-    ? { id: row.id, label: row.label, status: "active", ...(row.provider ? { provider: row.provider } : {}) }
+    ? {
+        id: row.id,
+        label: accountDisplayName(row),
+        status: "active",
+        ...(row.provider ? { provider: row.provider } : {}),
+      }
     : undefined;
   const usage = await storedPlanUsage(deps.db, agent.orgId, machineId, plan.kind, account?.id).catch(() => null);
   const model =
@@ -194,8 +195,7 @@ export async function nextAccountPlan(
     deps.db
       .select({
         id: machineAccounts.id,
-        label: machineAccounts.label,
-        email: machineAccounts.email,
+        ...accountNameColumns,
         providerOrgId: machineAccounts.providerOrgId,
         createdBy: machineAccounts.createdBy,
         ownerName: schema.users.name,
@@ -217,7 +217,7 @@ export async function nextAccountPlan(
   const chain: SeatRow[] = [];
   let earliest: number | null = null;
   for (const r of rows) {
-    const account: BrainAccount = { id: r.id, label: r.label, status: "active" };
+    const account: BrainAccount = { id: r.id, label: accountDisplayName(r), status: "active" };
     const usage = (r.usage as PlanUsage | null) ?? null;
     const model = isAutoModel(plan.model) ? autoPlanModel(undefined, plan.model, usage) : plan.model;
     const why = computerBrainUnavailable(plan.kind, machineId, status, now, account, true, usage, model);
@@ -265,14 +265,14 @@ export async function movedAccountPlan(
   const machineId = plan.session?.machineId;
   if (!machineId || plan.kind === "model") return null;
   const [row] = await deps.db
-    .select({ id: machineAccounts.id, label: machineAccounts.label, status: machineAccounts.status })
+    .select({ id: machineAccounts.id, status: machineAccounts.status, ...accountNameColumns })
     .from(machineAccounts)
     .innerJoin(schema.organizationMembers, ownerIsMember)
     .where(and(eq(machineAccounts.id, accountId), chainWhere(agent, plan.kind, machineId, forPerson, [], asker)));
   if (!row) return null;
   const account: BrainAccount = {
     id: row.id,
-    label: row.label,
+    label: accountDisplayName(row),
     status: row.status === "active" ? "active" : "signed_out",
   };
   const [status, usage] = await Promise.all([

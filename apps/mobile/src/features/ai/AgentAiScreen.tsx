@@ -5,6 +5,7 @@ import { ownsAgentMe } from "@agenteschat/client/lib/agent-owner";
 import {
   accountChoices,
   accountInLine,
+  accountTitle,
   offersSignInAgain,
   ownSignInListed,
   ownSignInName,
@@ -544,8 +545,8 @@ export function AgentAiScreen({ agentId }: { agentId: string }) {
                       leading={<ProviderLogo id={a.provider ?? a.kind} size="sm" />}
                       label={
                         used === null
-                          ? t("aiAccounts.usage.offer.useUnknown", { label: a.label })
-                          : t("aiAccounts.usage.offer.use", { label: a.label, pct: used })
+                          ? t("aiAccounts.usage.offer.useUnknown", { label: accountTitle(t, a) })
+                          : t("aiAccounts.usage.offer.use", { label: accountTitle(t, a), pct: used })
                       }
                       checked={a.id === account}
                       onPress={() => void choose(a)}

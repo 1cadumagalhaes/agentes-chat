@@ -1100,7 +1100,10 @@ test("signing in again as another account: it stays signed out with its agents, 
   expect(await again()).toMatchObject({
     state: "failed",
     signedInAs: "walt@gmail.com",
-    duplicate: { label: "Pessoal", account: { id: PESSOAL_ID, email: "walt@gmail.com", status: "active", usedBy: [] } },
+    duplicate: {
+      label: "Pessoal · Max",
+      account: { id: PESSOAL_ID, email: "walt@gmail.com", status: "active", usedBy: [] },
+    },
   });
   expect(runner.calls.filter((c) => c.action === "remove")).toEqual([]);
   expect(await accountRow(CLAUDE_ID)).toMatchObject(asItWas);

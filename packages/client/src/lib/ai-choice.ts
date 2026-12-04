@@ -15,7 +15,7 @@ import type {
   Model,
   ModelTier,
 } from "../api/types";
-import { ACCOUNT_KINDS, accountTitle, orderAccounts } from "./ai-accounts";
+import { ACCOUNT_KINDS, accountTitle, orderAccounts, shownLabel } from "./ai-accounts";
 import { type EffortLevel, effortLevelsFor } from "./brain-advanced";
 import { type ModelRow, modelRows } from "./brain-picker";
 import { firstName } from "./format";
@@ -316,7 +316,7 @@ export function aiChoiceSetup(choice: AiChoice): AgentSetup {
 export const accountShortName = (
   t: TFunction,
   a: Pick<AiHubAccount, "label" | "plan" | "email" | "mine" | "named" | "keyHint" | "provider">,
-) => (!a.mine || a.keyHint != null || isPlanId(a.provider) ? a.label : accountTitle(t, a));
+) => (!a.mine || a.keyHint != null || isPlanId(a.provider) ? shownLabel(a) : accountTitle(t, a));
 
 /** Why a row is dimmed, in words: its owner by name. */
 export const reasonText = (t: TFunction, row: Pick<AiChoiceRow, "reason" | "account">) =>

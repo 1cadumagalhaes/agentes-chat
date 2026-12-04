@@ -17,6 +17,7 @@ import { serverText } from "@agenteschat/i18n";
 import { formatList } from "@agenteschat/i18n/format";
 import type { AppLocale } from "@agenteschat/i18n/locale";
 import type { Agent } from "./agents";
+import { type AccountNameRow, accountDisplayName } from "./ai-accounts/name";
 import { backgroundAiState } from "./ai-status";
 import { postApprovalsDigest } from "./approvals-digest";
 import { agentOwnerIds, managesAgentSql } from "./audience";
@@ -443,6 +444,8 @@ interface Problem {
   elsewhere?: SQL;
   /** Told with the switch off or no right hand too. */
   always?: true;
+  /** Its name in the row of the person `to` names alone, where that says more than `name` (an AI account's email). */
+  ownName?: string;
   /** Its name in the person's language, where `name` is only its computer's. */
   label?: (locale: AppLocale) => string;
   /** What a row about it alone points at, where its `id` is no row's of its cause. */
@@ -494,8 +497,9 @@ async function problemsOf(db: Database, orgId: string, now: Date): Promise<Probl
   // A plan's sign-in ended while an agent thinks with it, or a token of one ends soon: whose plan it is hears it, else
   // (they left) whoever may set the workspace up. Since its last sign-in or turn, not since its row last moved: every
   // usage report of its computer rewrites the row of a plan that is still signed out.
-  const plans = rowsOf<{ id: string; name: string; by: string | null; since: string; ends: string | null }>(
-    await db.execute(sql`select ma.id, ma.label as name, ma.created_by as by, ${planSince} as since,
+  const plans = rowsOf<AccountNameRow & { id: string; by: string | null; since: string; ends: string | null }>(
+    await db.execute(sql`select ma.id, ma.kind, ma.label, ma.provider, ma.plan, ma.email, ma.created_by as "ownerId",
+        ma.created_by as by, ${planSince} as since,
         case when ${planOut} then null else ${tokenEnds} end as ends
       from machine_accounts ma
       where ma.org_id = ${orgId} and ${planInUse}
@@ -503,12 +507,16 @@ async function problemsOf(db: Database, orgId: string, now: Date): Promise<Probl
   );
   for (const a of plans) {
     const since = new Date(a.since);
+    // By its email only in its owner's own row (`ownName`): whoever else is told never reads it.
+    const name = accountDisplayName(a);
+    const ownName = accountDisplayName(a, a.by);
     out.push(
       a.ends
         ? {
             cause: "sign_in_soon",
             id: a.id,
-            name: a.name,
+            name,
+            ownName,
             episode: at(new Date(a.ends)),
             since: new Date(new Date(a.ends).getTime() - SIGN_IN_SOON_MS),
             ripe: true,
@@ -519,7 +527,8 @@ async function problemsOf(db: Database, orgId: string, now: Date): Promise<Probl
         : {
             cause: "sign_in",
             id: a.id,
-            name: a.name,
+            name,
+            ownName,
             episode: at(since),
             since,
             ripe: recent(since),
@@ -836,7 +845,7 @@ async function tellProblems(deps: NotificationDeps, orgId: string, lodi: Agent |
     );
     const fresh = g.problems.filter((p, i) => p.ripe && !told.has(keys[i] as string));
     const locale = await personLocale(db, g.userId);
-    const names = g.problems.map((p) => p.label?.(locale) ?? p.name);
+    const names = g.problems.map((p) => p.label?.(locale) ?? (p.ownName && p.to === g.userId ? p.ownName : p.name));
     const only = g.problems.length === 1 ? g.problems[0] : undefined;
     const source: NotificationSource = only?.source ?? {
       ...(only && g.cause.startsWith("budget_") ? { agentId: only.id } : {}),

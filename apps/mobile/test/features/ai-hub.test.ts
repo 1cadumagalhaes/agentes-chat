@@ -57,6 +57,8 @@ describe("an account's lines", () => {
     expect(hubTitle(t, account({ named: false, mine: true, label: "Claude 2", email: "ana@example.com" }))).toBe(
       "ana@example.com",
     );
+    // Someone else's unnamed one by its maker alone: whose it is says the line under it.
+    expect(hubTitle(t, account({ named: false, mine: false, label: "Claude 2", email: null }))).toBe("Claude");
   });
 
   test("the state line: signed out, at the limit, close to it, only its owner; nothing while fine", async () => {

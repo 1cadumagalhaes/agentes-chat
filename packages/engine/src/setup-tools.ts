@@ -16,6 +16,7 @@ import {
   supersedeOlderProposals,
 } from "./agent-proposals";
 import { agentsByHandle, getAgentCached } from "./agents";
+import { accountDisplayName } from "./ai-accounts/name";
 import type { AiStatusDeps } from "./ai-status";
 import { AGENT_LOOK } from "./appearance";
 import { listApprovals } from "./approvals";
@@ -1762,7 +1763,7 @@ async function wantedLines(ctx: ToolContext, change: SettingsChangeInput): Promi
     lines.push({
       field: "ai_account",
       to: { brain: account.kind, accountId: account.id },
-      label: { to: account.label },
+      label: { to: accountDisplayName({ ...account, ownerId: account.createdBy }) },
     });
   }
   const replies = (Array.isArray(change.replies) ? change.replies : []) as {

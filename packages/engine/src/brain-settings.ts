@@ -87,6 +87,8 @@ import { fetchesCli } from "./cli-fetch";
 import { defaultCredentials, providerKeyOf } from "./credentials";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import {
+  accountDisplayName,
+  accountNameColumns,
   defaultAccountLabel,
   forgetAgents,
   getListedAccount,
@@ -2170,12 +2172,7 @@ export async function agentBrainSummaries(
       : Promise.resolve([]),
     accountIds.length
       ? db
-          .select({
-            id: schema.machineAccounts.id,
-            label: schema.machineAccounts.label,
-            provider: schema.machineAccounts.provider,
-            usage: schema.machineAccounts.usage,
-          })
+          .select({ id: schema.machineAccounts.id, ...accountNameColumns, usage: schema.machineAccounts.usage })
           .from(schema.machineAccounts)
           .where(and(eq(schema.machineAccounts.orgId, orgId), inArray(schema.machineAccounts.id, accountIds)))
       : Promise.resolve([]),
@@ -2203,7 +2200,7 @@ export async function agentBrainSummaries(
             usage: machine.executors?.ownUsage?.[kind],
           }
         : null;
-    const plan = row ? { account: row.label, usage: row.usage ?? undefined } : own;
+    const plan = row ? { account: accountDisplayName(row, viewerId), usage: row.usage ?? undefined } : own;
     out.set(a.id, {
       kind,
       model: brainModelLabel(kind, a.brainModel, provider),
