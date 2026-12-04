@@ -277,9 +277,32 @@ export function digestLine(t: TFunction, counts: { waiting: number; routine: num
   return tt("common.joinSentences", { a: waiting, b: split });
 }
 
-/** What `request_permission` asks to turn on: a built-in scope in the person's language, a connector by its name. */
+/** A level of an installed extension asked for (`extension:<install>:read|write`, engine `extensionPermission`). */
+const EXTENSION_PERMISSION = /^extension:[^:]+:(read|write)$/;
+/**
+ * What the server's English title says after the extension (engine `EXTENSION_LEVEL_WORDS`, ADR 0275 §7); the group
+ * is there only when its write level also deletes records.
+ */
+const SERVER_LEVEL_WORDS =
+  / \((?:look up its records|look up, create and edit its records|look up, create, edit and (delete) its records)\)$/;
+/** How the server's title names the extension: its kind, then its name in quotes. */
+const SERVER_EXTENSION = /^the "(.*)" extension$/;
+
+/**
+ * What `request_permission` asks to turn on: a built-in scope in the person's language, a connector by its name, an
+ * extension as one, by its name, with what the agent may then do there in the person's language.
+ */
 function permissionLabel(t: TFunction, permission: string, title: string) {
   const fromServer = title.replace(/^Turn on: /, "");
+  const level = EXTENSION_PERMISSION.exec(permission)?.[1];
+  if (level) {
+    const deletes = level === "write" && !!SERVER_LEVEL_WORDS.exec(fromServer)?.[1];
+    const named = fromServer.replace(SERVER_LEVEL_WORDS, "");
+    return (t as unknown as Tt)(`approval.extensionPermission.${deletes ? "writeDelete" : level}`, {
+      name: SERVER_EXTENSION.exec(named)?.[1] ?? named,
+      defaultValue: fromServer,
+    });
+  }
   if (!permission || permission.startsWith("connector:")) return fromServer;
   return (t as unknown as Tt)(`scopes.${permission.replace(/[^a-zA-Z0-9]/g, "_")}.label`, { defaultValue: fromServer });
 }
@@ -369,8 +392,8 @@ export const approvalLetterTo = (t: TFunction, letter: NonNullable<ReturnType<ty
 /**
  * Its values in words, label and value ("Issue id", "ACME-177"), one level into objects, without the inner
  * tool's name. Lists keep them short (`long: false`, at most `max`): without ids (a UUID says nothing to a person) and,
- * for a message (`approvalLetter`), without its subject, recipients and text, which its card shows as the message. The details
- * show every one.
+ * for a message (`approvalLetter`), without its subject, recipients and text, which its card shows as the message. The
+ * details show every one, but an access request's id of what it asks for, which its title says in words.
  */
 export function approvalValues(
   approval: Pick<Approval, "params" | "connector" | "email"> & Partial<Pick<Approval, "tool">>,
@@ -392,7 +415,7 @@ export function approvalValues(
     : null;
   // An email is said by its sentence and its letter; its fields aren't values.
   if (approval.email) return [];
-  const skip = innerTool(approval) ? "name" : null;
+  const skip = innerTool(approval) ? "name" : approval.tool === "request_permission" ? "permission" : null;
   const letter = !long && approvalLetter(approval);
   const out: [string, string][] = [];
   const plain = (v: unknown) => typeof v === "string" || typeof v === "number" || typeof v === "boolean";

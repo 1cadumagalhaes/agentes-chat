@@ -5856,6 +5856,11 @@
       "lapsed": "Approuvée, mais elle ne s'est pas exécutée à temps. Rien n'a été fait.",
       "unapproved": "Personne ne l'a approuvée à temps, donc rien n'a été fait."
     },
+    "extensionPermission": {
+      "read": "l'extension {{name}} (consulter ses enregistrements)",
+      "write": "l'extension {{name}} (consulter, créer et modifier ses enregistrements)",
+      "writeDelete": "l'extension {{name}} (consulter, créer, modifier et supprimer ses enregistrements)"
+    },
     "titles": {
       "run_code": "Exécuter du code {{language}}",
       "upload_file": "Envoyer {{path}} vers le Drive",
@@ -6468,7 +6473,8 @@
       "showSteps": "Voir chaque étape",
       "hideSteps": "Masquer les étapes",
       "asked": "A demandé une approbation",
-      "grants": "{{name}} va {{doing}}, cette fois seulement, avec ces valeurs."
+      "grants": "{{name}} va {{doing}}, cette fois seulement, avec ces valeurs.",
+      "grantsAccess": "Si vous approuvez, {{name}} garde cet accès. Pour le retirer : Outils et accès, sur la page de l'agent."
     }
   },
   "agent": {

@@ -5457,6 +5457,11 @@
       "lapsed": "Disetujui, tapi tidak berjalan tepat waktu. Tidak ada yang dilakukan.",
       "unapproved": "Tidak ada yang menyetujuinya sebelum waktunya, jadi tidak ada yang dilakukan."
     },
+    "extensionPermission": {
+      "read": "ekstensi {{name}} (mencari catatan)",
+      "write": "ekstensi {{name}} (mencari, membuat, dan mengedit catatan)",
+      "writeDelete": "ekstensi {{name}} (mencari, membuat, mengedit, dan menghapus catatan)"
+    },
     "titles": {
       "run_code": "Jalankan kode {{language}}",
       "upload_file": "Kirim {{path}} ke Drive",
@@ -6001,7 +6006,8 @@
       "showSteps": "Lihat setiap langkah",
       "hideSteps": "Sembunyikan langkah",
       "asked": "Meminta persetujuan",
-      "grants": "{{name}} akan {{doing}}, kali ini saja, dengan nilai-nilai ini."
+      "grants": "{{name}} akan {{doing}}, kali ini saja, dengan nilai-nilai ini.",
+      "grantsAccess": "Jika Anda menyetujui, {{name}} tetap memiliki akses ini. Untuk mencabutnya: Alat dan akses, di halaman agen."
     }
   },
   "agent": {

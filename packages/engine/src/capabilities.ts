@@ -1,4 +1,5 @@
 import { UNDOABLE_TOOLS } from "./agent-actions";
+import type { ExtensionNotGiven } from "./extensions/access";
 import { NOTEBOOK_GUIDANCE } from "./notebook";
 import { productHelpGuidance } from "./product-help";
 import {
@@ -13,7 +14,11 @@ import {
   turnMeans,
 } from "./tools/directory";
 import { isSensitive } from "./tools/gateway";
+import { REQUEST_PERMISSION_TOOL } from "./tools/permission";
 import type { ToolDefinition } from "./tools/types";
+
+/** How many of the workspace's extensions an agent can't use its prompt names, one line each (ADR 0275 §7). */
+const EXTENSION_LINES = 6;
 
 /** How tool groups are named in the prompt, by the scope's prefix (`drive:write` → `drive`). */
 const GROUPS: Record<string, string> = {
@@ -98,6 +103,8 @@ export function describeCapabilities(
   pending: { label: string; reason: string }[] = [],
   /** The right hand (ADR 0137) with no computer at all (ADR 0175): no line sends it to a browser, a shell or a clone. */
   noComputer = false,
+  /** The workspace's extensions it can't use at all (ADR 0275 §7, `extensionsNotGiven`): named, so it asks for one. */
+  extensions: ExtensionNotGiven[] = [],
 ) {
   const lines = ["# What you can do"];
   let means: string[] = [];
@@ -260,6 +267,22 @@ export function describeCapabilities(
     for (const p of pending) lines.push(`- ${p.label}: ${p.reason}`);
     lines.push(
       "If someone asks for something from these connectors, say exactly what is missing and who can fix it. Never say the connector doesn't exist.",
+    );
+  }
+  // Installed but not given to it (ADR 0275 §7): a question about one is answered in a line, never searched for.
+  // Each name is the package's, cleaned (`cleanLabel`) and quoted, as its tools' labels are.
+  if (extensions.length > 0) {
+    lines.push("Workspace extensions you can't use yet (installed here, not given to you):");
+    for (const e of extensions.slice(0, EXTENSION_LINES))
+      lines.push(`- "${e.name}"${e.tables.length > 0 ? ` (tables: ${e.tables.join(", ")})` : ""}`);
+    if (extensions.length > EXTENSION_LINES) lines.push(`- and ${extensions.length - EXTENSION_LINES} more`);
+    // Either way the person hears who gives it and where, so the answer has a next step.
+    const where =
+      "it is installed here but not given to you, and someone who manages you can give it on your page, in Tools and access › Extensions (in Portuguese, Ferramentas e acesso › Extensões)";
+    lines.push(
+      tools.some((t) => t.name === REQUEST_PERMISSION_TOOL)
+        ? `Asked about one, answer in one line: ${where}. If a request needs its records, ask for access with \`${REQUEST_PERMISSION_TOOL}\` instead (its list has each one's levels: to look up its records, or also to create and edit them). Never look for it in other apps, connectors or code.`
+        : `Asked about one, or if a request needs its records, answer in one line: ${where}. Never look for it in other apps, connectors or code.`,
     );
   }
   // Last, after the approvals and the connectors not usable yet: those are what it doesn't have on its own.

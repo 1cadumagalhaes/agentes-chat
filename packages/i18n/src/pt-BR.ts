@@ -6121,6 +6121,15 @@ export const ptBR = {
       lapsed: "Aprovada, mas não rodou a tempo. Nada foi feito.",
       unapproved: "Ninguém aprovou antes da hora, então nada foi feito.",
     },
+    /**
+     * An extension's access request in "Ligar: …" (ADR 0275 §7): said to be an extension, never read as a connector
+     * of the same name; then what the agent may do there (`writeDelete`: write where its tables let agents delete).
+     */
+    extensionPermission: {
+      read: "a extensão {{name}} (consultar os registros)",
+      write: "a extensão {{name}} (consultar, criar e editar os registros)",
+      writeDelete: "a extensão {{name}} (consultar, criar, editar e apagar os registros)",
+    },
     titles: {
       run_code: "Rodar código {{language}}",
       upload_file: "Enviar {{path}} para o Drive",
@@ -6708,6 +6717,9 @@ export const ptBR = {
       hideSteps: "Esconder os passos",
       asked: "Pediu aprovação",
       grants: "{{name}} vai {{doing}}, só desta vez e com estes valores.",
+      /** An access request's note (`request_permission`): approving gives access that stays, unlike an action's once. */
+      grantsAccess:
+        "Se você aprovar, {{name}} fica com esse acesso. Para tirar depois: Ferramentas e acesso, na página do agente.",
     },
   },
   agent: {

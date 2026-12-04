@@ -8,6 +8,7 @@ import {
 } from "@agenteschat/ato";
 import { and, asc, type Executor, eq, schema } from "@agenteschat/db";
 import { UUID } from "../authority";
+import { caches } from "../cache";
 import { NotFoundError } from "../errors";
 
 const { extensions } = schema;
@@ -69,6 +70,26 @@ export async function lightExtensions(db: Executor, orgId: string) {
 
 export const capabilitiesOfRow = (row: Pick<ExtensionRow, "capabilities">) =>
   row.capabilities as unknown as Capabilities;
+
+/** An install that is on, as `activeExtensionRows` reads it: never its package. */
+export type ActiveExtensionRow = Pick<ExtensionRow, "id" | "key" | "name" | "capabilities">;
+
+/**
+ * The workspace's installs that are on, by name, without their packages: what every run's prompt and its access
+ * requests read (ADR 0275 §7), kept per process (`caches.extensions`) until an install changes (`forgetExtensions`).
+ */
+export async function activeExtensionRows(db: Executor, orgId: string): Promise<ActiveExtensionRow[]> {
+  return caches.extensions.getOrLoad(`${orgId}:active`, () =>
+    db
+      .select({ id: extensions.id, key: extensions.key, name: extensions.name, capabilities: extensions.capabilities })
+      .from(extensions)
+      .where(and(eq(extensions.orgId, orgId), eq(extensions.status, "active")))
+      .orderBy(asc(extensions.name), asc(extensions.key)),
+  ) as Promise<ActiveExtensionRow[]>;
+}
+
+/** After an install, an update, a switch or a removal: every process reads the workspace's installs again. */
+export const forgetExtensions = (orgId: string) => caches.extensions.delete(`${orgId}:active`);
 
 /** The workspace's install `id`, or a `NotFoundError`. */
 export async function extensionRow(db: Executor, orgId: string, id: string): Promise<ExtensionRow> {

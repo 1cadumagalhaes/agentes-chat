@@ -349,6 +349,46 @@ describe("an approval's title", () => {
     expect(approvalTitle(pt, asked)).toBe("Corrigir a linha 3 da planilha de clientes");
     expect(approvalDoing(pt, asked, "pt-BR")).toBe("corrigir a linha 3 da planilha de clientes");
   });
+
+  test("an extension's access request: as an extension, by its name, and what the agent may then do there", () => {
+    const install = "7c9e6679-7425-40de-944b-e07fc1f90ae7";
+    const asked = (level: "read" | "write", title: string) => ({
+      tool: "request_permission",
+      scope: "",
+      title,
+      params: { permission: `extension:${install}:${level}` },
+      email: null,
+      connector: null,
+    });
+    const read = asked("read", 'Turn on: the "Support" extension (look up its records)');
+    const write = asked("write", 'Turn on: the "Support" extension (look up, create and edit its records)');
+    expect(approvalTitle(pt, read)).toBe("Ligar: a extensão Support (consultar os registros)");
+    expect(approvalTitle(pt, write)).toBe("Ligar: a extensão Support (consultar, criar e editar os registros)");
+    expect(approvalTitle(en, write)).toBe("Turn on: the Support extension (look up, create and edit its records)");
+    expect(approvalDoing(pt, read, "pt-BR")).toBe("ligar: a extensão Support (consultar os registros)");
+    // Where its tables let agents delete, write says so.
+    const deletes = asked("write", 'Turn on: the "Support" extension (look up, create, edit and delete its records)');
+    expect(approvalTitle(pt, deletes)).toBe(
+      "Ligar: a extensão Support (consultar, criar, editar e apagar os registros)",
+    );
+    expect(approvalTitle(en, deletes)).toBe(
+      "Turn on: the Support extension (look up, create, edit and delete its records)",
+    );
+    // Named like a connector, it still reads as an extension.
+    expect(approvalTitle(pt, asked("read", 'Turn on: the "GitHub" extension (look up its records)'))).toBe(
+      "Ligar: a extensão GitHub (consultar os registros)",
+    );
+    // The name's own parentheses stay; a title without the level's words still says it, from the permission.
+    expect(approvalTitle(pt, asked("read", 'Turn on: the "Support (beta)" extension (look up its records)'))).toBe(
+      "Ligar: a extensão Support (beta) (consultar os registros)",
+    );
+    expect(approvalTitle(pt, asked("write", "Turn on: Support"))).toBe(
+      "Ligar: a extensão Support (consultar, criar e editar os registros)",
+    );
+    // The title says it in words: neither the card nor the details show the permission's id.
+    expect(approvalValues(read)).toEqual([]);
+    expect(approvalValues(read, { long: true })).toEqual([]);
+  });
 });
 
 describe("an action prepared ahead", () => {

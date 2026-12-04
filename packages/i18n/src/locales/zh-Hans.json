@@ -5439,6 +5439,11 @@
       "lapsed": "已批准，但没有按时运行，什么都没做。",
       "unapproved": "到时间前没有人批准，所以什么都没做。"
     },
+    "extensionPermission": {
+      "read": "扩展「{{name}}」（查看记录）",
+      "write": "扩展「{{name}}」（查看、创建和编辑记录）",
+      "writeDelete": "扩展「{{name}}」（查看、创建、编辑和删除记录）"
+    },
     "titles": {
       "run_code": "运行 {{language}} 代码",
       "upload_file": "将 {{path}} 发送到 Drive",
@@ -5985,7 +5990,8 @@
       "showSteps": "查看每一步",
       "hideSteps": "隐藏步骤",
       "asked": "请求了批准",
-      "grants": "{{name}}将仅此一次、按这些值{{doing}}。"
+      "grants": "{{name}}将仅此一次、按这些值{{doing}}。",
+      "grantsAccess": "批准后，{{name}}会一直保有此权限。如需撤回，请在智能体页面的“工具和权限”中操作。"
     }
   },
   "agent": {

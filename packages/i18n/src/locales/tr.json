@@ -5642,6 +5642,11 @@
       "lapsed": "Onaylandı ama zamanında çalışmadı. Hiçbir şey yapılmadı.",
       "unapproved": "Zamanı gelmeden kimse onaylamadı, bu yüzden hiçbir şey yapılmadı."
     },
+    "extensionPermission": {
+      "read": "{{name}} uzantısı (kayıtlara bakma)",
+      "write": "{{name}} uzantısı (kayıtlara bakma, kayıt oluşturma ve düzenleme)",
+      "writeDelete": "{{name}} uzantısı (kayıtlara bakma, kayıt oluşturma, düzenleme ve silme)"
+    },
     "titles": {
       "run_code": "{{language}} kodu çalıştır",
       "upload_file": "{{path}} dosyasını Drive'a gönder",
@@ -6215,7 +6220,8 @@
       "showSteps": "Her adımı gör",
       "hideSteps": "Adımları gizle",
       "asked": "Onay istedi",
-      "grants": "{{name}} yalnızca bu seferlik ve bu değerlerle şunu yapacak: {{doing}}."
+      "grants": "{{name}} yalnızca bu seferlik ve bu değerlerle şunu yapacak: {{doing}}.",
+      "grantsAccess": "Onaylarsan {{name}} bu erişimi korur. Geri almak için: ajanın sayfasında Araçlar ve erişim."
     }
   },
   "agent": {

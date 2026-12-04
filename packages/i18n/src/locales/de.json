@@ -5674,6 +5674,11 @@
       "lapsed": "Freigegeben, aber nicht rechtzeitig ausgeführt. Es ist nichts passiert.",
       "unapproved": "Niemand hat es rechtzeitig freigegeben, also ist nichts passiert."
     },
+    "extensionPermission": {
+      "read": "Erweiterung {{name}} (Datensätze nachschlagen)",
+      "write": "Erweiterung {{name}} (Datensätze nachschlagen, erstellen und bearbeiten)",
+      "writeDelete": "Erweiterung {{name}} (Datensätze nachschlagen, erstellen, bearbeiten und löschen)"
+    },
     "titles": {
       "run_code": "{{language}}-Code ausführen",
       "upload_file": "{{path}} an Drive senden",
@@ -6249,7 +6254,8 @@
       "showSteps": "Jeden Schritt ansehen",
       "hideSteps": "Schritte ausblenden",
       "asked": "Hat um Freigabe gebeten",
-      "grants": "{{name}} macht das nur dieses Mal und mit diesen Werten: {{doing}}."
+      "grants": "{{name}} macht das nur dieses Mal und mit diesen Werten: {{doing}}.",
+      "grantsAccess": "Wenn du freigibst, behält {{name}} diesen Zugriff. Zurücknehmen: Tools und Zugriff, auf der Seite des Agenten."
     }
   },
   "agent": {

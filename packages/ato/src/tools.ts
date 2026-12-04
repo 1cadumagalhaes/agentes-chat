@@ -24,13 +24,14 @@ export interface AtoToolSpec {
   sensitive: boolean;
 }
 
-/** A package's label as safe text for a model: one line, no quotes or brackets, short. */
+/** A package's label as safe text for a model and a person: one line, no quotes, brackets or invisible marks, short. */
 export function cleanLabel(s: string, max = 60): string {
   const visible = Array.from(s, (ch) => {
     const c = ch.codePointAt(0) ?? 0;
     return c < 0x20 || (c >= 0x7f && c <= 0x9f) || c === 0x2028 || c === 0x2029 ? " " : ch;
   }).join("");
   return visible
+    .replace(/[\p{Cf}ᅟᅠ⠀ㅤﾠ]/gu, "")
     .replace(/["'`<>{}[\]\\]/g, "")
     .replace(/\s+/g, " ")
     .trim()

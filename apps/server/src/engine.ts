@@ -474,8 +474,9 @@ export function buildEngine(o: EngineOptions) {
     sources: [
       // A question for what the agent could find, or a secret asked in the chat, is held first (ADR 0109).
       createAskUserToolSource({ judge: context.judge, tools: () => tools }),
-      // Missing something a request needs: ask for it (an approval card) instead of failing.
-      createPermissionToolSource(),
+      // Missing something a request needs: ask for it (an approval card) instead of failing. An extension's level it
+      // turns on is announced as the agent's page announces it (ADR 0275 §7).
+      createPermissionToolSource({ pubsub: adapters.pubsub }),
       // The agent browser asks a person for help (ADR 0040 §6).
       createBrowserHandoffToolSource({ pubsub: adapters.pubsub, machines: { hub: machineHub } }),
       // The agent takes back a request for a person it no longer needs (listed while it has one open).

@@ -86,7 +86,7 @@ import {
 import { BROWSER_CONNECTOR_FIRST, browserFirst, browserOpens, connectorFirst } from "./connector-first";
 import { type BlockedTool, compactSchema, presentTools, resolveCall } from "./directory";
 import { canonicalJson, validateJson } from "./json-schema";
-import { missingPermissions, REQUEST_PERMISSION_TOOL } from "./permission";
+import { extensionsToAsk, missingPermissions, REQUEST_PERMISSION_TOOL } from "./permission";
 import {
   type ApprovalsLevel,
   approvalOrigin,
@@ -109,6 +109,7 @@ import {
   holdsConnection,
   isAllowed,
   NOT_IN_ALL,
+  permissionFor,
   toolAccess,
 } from "./scopes";
 import type { AheadOutcome, AheadRequest, ToolContext, ToolDefinition, ToolOutput, ToolSource } from "./types";
@@ -492,13 +493,19 @@ async function refusalOf(
   if (access.state === "denied") {
     return `${of === tool ? "this tool" : of.name} is turned off for this agent, not for good: an admin can turn it back on, on the agent's page in Tools and access (in Portuguese, Ferramentas e acesso). Say so in plain words (the person asking may be that admin), never that it can't be done`;
   }
-  if (of === tool && holdsConnection(granted, tool.connectionId)) {
+  // An extension's level is a grant of its own (ADR 0275 §7): asked for like any other, even where the agent holds
+  // the read level, and set on the agent's page in its Extensions card.
+  const extension = of === tool && !!tool.connectionId && tool.scope.startsWith("extension:");
+  if (of === tool && !extension && holdsConnection(granted, tool.connectionId)) {
     const level = /^custom:[^:]+:(read|write)$/.exec(tool.scope)?.[1];
     return `${tool.name} exists, but this agent's access to ${tool.connectorLabel ?? "its connector"} doesn't cover it (it needs ${level ? `${level} access` : `the scope ${tool.scope}`}). Only an admin can change that, on the agent's page in Tools and access (in Portuguese, Ferramentas e acesso): say so (the person asking may be that admin), never that the tool doesn't exist`;
   }
-  const permission = of === tool && tool.connectionId ? `connector:${tool.connectionId}` : of.scope;
+  const permission = of === tool ? permissionFor(tool) : of.scope;
   if ((await missingPermissions(ctx)).some((m) => m.id === permission)) {
     return `this agent lacks the scope ${of.scope}. If the request needs it, call ${REQUEST_PERMISSION_TOOL} now with permission "${permission}": a card asks a person and your work goes on once they decide. Never ask the person to try again`;
+  }
+  if (extension) {
+    return `this agent's access to the "${tool.connectorLabel ?? "this"}" extension doesn't cover ${tool.name}, and ${REQUEST_PERMISSION_TOOL} can't offer more (the extension doesn't let agents do it, or it was turned off). Only someone who manages this agent can change it, on the agent's page in Tools and access › Extensions (in Portuguese, Ferramentas e acesso › Extensões): say so, never ask the person to try again`;
   }
   return `this agent lacks the scope ${of.scope}, which ${REQUEST_PERMISSION_TOOL} can't offer. Only an admin can give it, on the agent's page in Tools and access (in Portuguese, Ferramentas e acesso): say so, never ask the person to try again`;
 }
@@ -733,8 +740,9 @@ export function createToolGateway(deps: {
    * (and the run could, once allowed), with each permission `request_permission` offers for it (its own,
    * and the one of a tool it `needs`), so the card can grant what the agent asks for; or none when an admin
    * turned that tool, or the one it needs, off by name; or an empty list for one more scope of a connector the
-   * agent already has some of, which only an admin gives. Any other permission `request_permission` doesn't offer
-   * (a mailbox's or a database's the agent has nothing of) isn't named.
+   * agent already has some of, which only an admin gives (an extension's next level is offered: ADR 0275 §7). Any
+   * other permission `request_permission` doesn't offer (a mailbox's or a database's the agent has nothing of) isn't
+   * named.
    */
   async function notAllowed(
     ctx: ToolContext,
@@ -749,8 +757,9 @@ export function createToolGateway(deps: {
     return [...all.values()].flatMap((tool): BlockedTool[] => {
       const own = toolAccess(keys, tool);
       const needs = tool.needs && { scope: tool.needs.scope, state: toolAccess(keys, tool.needs) };
+      // An extension's tool, by the level it needs there (ADR 0275 §7); a connector's, by its whole connection.
       const lacks = [
-        ...(isAllowed(own) ? [] : [tool.connectionId ? `connector:${tool.connectionId}` : tool.scope]),
+        ...(isAllowed(own) ? [] : [permissionFor(tool)]),
         ...(needs && !isAllowed(needs.state) ? [needs.scope] : []),
       ];
       if (lacks.length === 0 || policyFor(authority, tool).action === "refuse") return [];
@@ -1379,7 +1388,7 @@ export function createToolGateway(deps: {
       if (!all.has(call.name)) {
         const usable = await grantedFor(ctx, authority, all);
         const blocked = async () => {
-          const [tools, connectors] = await Promise.all([
+          const [tools, connectors, extensions] = await Promise.all([
             notAllowed(ctx, authority, all).catch(() => []),
             deps.catalog
               ? missingConnectors(
@@ -1390,9 +1399,11 @@ export function createToolGateway(deps: {
                   await ownerOnlyPerson(ctx),
                 ).catch(() => [])
               : [],
+            // Installed extensions it has nothing of (ADR 0275 §7): their tools aren't in `all`, so name them.
+            extensionsToAsk(ctx).catch(() => []),
           ]);
           const ask = usable.some((t) => t.name === REQUEST_PERMISSION_TOOL) ? REQUEST_PERMISSION_TOOL : null;
-          return { tools, ask, connectors };
+          return { tools, ask, connectors, extensions };
         };
         const resolved = resolveCall(presentTools(usable, isSensitive, ctx.loadedGroups, blocked), all, call);
         if ("error" in resolved) unknownInDirectory = resolved.error;

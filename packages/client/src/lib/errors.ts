@@ -769,6 +769,8 @@ const KNOWN = {
   "extension.key_changed": "extensions.errors.keyChanged",
   "extension.too_many": "extensions.errors.tooMany",
   "extension.op_not_allowed": "extensions.errors.opNotAllowed",
+  // A level the package doesn't let agents have (ADR 0275 §7): the extension can't do that.
+  "extension.level_not_offered": "extensions.errors.opNotAllowed",
   "extension.confirm_needed": "extensions.errors.confirmNeeded",
   "extension.table_full": "extensions.errors.tableFull",
   "extension.request_too_large": "extensions.errors.requestTooLarge",

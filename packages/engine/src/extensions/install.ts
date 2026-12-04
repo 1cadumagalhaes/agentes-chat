@@ -23,7 +23,15 @@ import {
   type PackageFetcher,
   packageUrl,
 } from "./package";
-import { bundleOf, capabilitiesOfRow, type ExtensionRow, extensionRow, orgExtensions, textsOf } from "./store";
+import {
+  bundleOf,
+  capabilitiesOfRow,
+  type ExtensionRow,
+  extensionRow,
+  forgetExtensions,
+  orgExtensions,
+  textsOf,
+} from "./store";
 
 const { extensions, extensionRecords, agentScopes } = schema;
 
@@ -348,6 +356,7 @@ export async function installExtension(
     }
     throw error;
   }
+  forgetExtensions(orgId);
   await publishExtensionChanged(deps.pubsub, orgId, row.id);
   return extensionSummary(row, input.locale);
 }
@@ -426,6 +435,7 @@ export async function setExtensionStatus(
     });
     return next as ExtensionRow;
   });
+  forgetExtensions(orgId);
   await publishExtensionChanged(deps.pubsub, orgId, row.id);
   return extensionSummary(updated, locale);
 }
@@ -461,5 +471,6 @@ export async function uninstallExtension(
     return agents;
   });
   for (const agentId of agentIds) caches.scopes.delete(`${orgId}:${agentId}`);
+  forgetExtensions(orgId);
   await publishExtensionChanged(deps.pubsub, orgId, row.id, { deleted: true });
 }

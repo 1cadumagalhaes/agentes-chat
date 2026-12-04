@@ -168,6 +168,12 @@ export const caches = {
   /** Whether any phone shows a Live Activity (`liveActivitiesInUse`, ADR 0210), read on every run's start and end. */
   liveActivities: new TtlCache<boolean>(TTL_MS),
   /**
+   * A workspace's installed extensions that are on, without their packages (`orgId:active`, `activeExtensionRows`,
+   * ADR 0275 §7): every run's prompt and access requests read them. Forgotten by every install, update, switch and
+   * removal (`forgetExtensions`).
+   */
+  extensions: new TtlCache<unknown>(TTL_MS),
+  /**
    * Jev's answers to a text-only request sent the same way before (`orgId:hash`): a routine whose conversation hasn't
    * moved, or a retry, asks again within minutes. Never an image's: a screen changes under the same words.
    */

@@ -366,7 +366,7 @@ export async function setup(
     ...(options.askUser
       ? [createAskUserToolSource({ judge: context.judge, tools: (): ToolGateway | undefined => tools })]
       : []),
-    ...(options.permissionTools ? [createPermissionToolSource()] : []),
+    ...(options.permissionTools ? [createPermissionToolSource({ pubsub })] : []),
     ...(options.askAgent
       ? [
           createAskAgentToolSource({ pubsub, ai: { gateway, machines: machineHub }, judge: context.judge }),

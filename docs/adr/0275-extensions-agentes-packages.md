@@ -140,6 +140,21 @@ runtime for others' code nor the publisher's server.
    to 50 records, 4,000 characters each and 40,000 an answer), and `agents.md` reaches the run as a connected server's
    instructions do: its first 4,000 characters, inside the same frame.
 
+   An agent without a grant still knows what it could be given: its prompt names the workspace's extensions that are
+   on and that it can't use (up to six, then how many more, each name cleaned of quotes, brackets and invisible
+   characters and quoted, with up to four tables agents may use), so asked about one it answers in a line that it is
+   installed here but not given to it, and that someone who manages it gives it on its page, and never looks for it
+   in other apps, connectors or code. It asks with `request_permission` (`extension:<install>:read` or `:write`, only
+   above what it holds and up to what the package lets agents do). Who manages the agent decides, as for any access
+   request (ADR 0015), and nothing changes before that. The card says it is an extension and quotes its name, so a
+   package named like a connector never reads as that connector, and its write level says deleting too where a table
+   lets agents delete. Approving sets the level through the same call as the agent's page (Tools and access ›
+   Extensions) and the extension's agents, which refuses a level the package doesn't offer, so a package capped, or an
+   install turned off or removed, while the card waited turns nothing on, and the agent is told so. For tools on
+   demand (ADR 0043) each extension is a group of its own, named with the agent's level; `find_tools` names the
+   permission an extension's next level needs, and the extensions the agent has nothing of whose name or tables a
+   search names; a grant made mid-run reaches the run, a computer brain's included.
+
 8. **In the apps.** An extension's pages are under its name in the sidebar (`/org/<org>/extensions/<install>/<view>`,
    the params in `?p=` as JSON, read back only as plain values under names the view declares); sheets and dialogs open
    over the page, up to six deep. Its texts follow the person's language through the package's languages, then its

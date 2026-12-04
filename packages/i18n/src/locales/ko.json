@@ -5437,6 +5437,11 @@
       "lapsed": "승인됐지만 제시간에 실행되지 않았어요. 아무것도 하지 않았어요.",
       "unapproved": "시간 전에 아무도 승인하지 않아서 아무것도 하지 않았어요."
     },
+    "extensionPermission": {
+      "read": "확장 프로그램 {{name}} (레코드 조회)",
+      "write": "확장 프로그램 {{name}} (레코드 조회, 만들기, 편집)",
+      "writeDelete": "확장 프로그램 {{name}} (레코드 조회, 만들기, 편집, 삭제)"
+    },
     "titles": {
       "run_code": "{{language}} 코드 실행",
       "upload_file": "{{path}}을(를) Drive로 보내기",
@@ -5977,7 +5982,8 @@
       "showSteps": "단계별로 보기",
       "hideSteps": "단계 숨기기",
       "asked": "승인을 요청함",
-      "grants": "{{name}}이(가) 이번 한 번만, 이 값으로 {{doing}}."
+      "grants": "{{name}}이(가) 이번 한 번만, 이 값으로 {{doing}}.",
+      "grantsAccess": "승인하면 {{name}}이(가) 이 접근 권한을 계속 가져요. 되돌리려면 에이전트 페이지의 도구 및 접근 권한에서 바꾸세요."
     }
   },
   "agent": {

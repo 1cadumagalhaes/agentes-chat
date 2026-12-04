@@ -5859,6 +5859,11 @@
       "lapsed": "Approvata, ma non è stata eseguita in tempo. Non è stato fatto nulla.",
       "unapproved": "Nessuno l'ha approvata in tempo, quindi non è stato fatto nulla."
     },
+    "extensionPermission": {
+      "read": "l'estensione {{name}} (consultare i dati)",
+      "write": "l'estensione {{name}} (consultare, creare e modificare i dati)",
+      "writeDelete": "l'estensione {{name}} (consultare, creare, modificare ed eliminare i dati)"
+    },
     "titles": {
       "run_code": "Esegui codice {{language}}",
       "upload_file": "Invia {{path}} a Drive",
@@ -6473,7 +6478,8 @@
       "showSteps": "Vedi ogni passo",
       "hideSteps": "Nascondi i passi",
       "asked": "Ha chiesto un'approvazione",
-      "grants": "{{name}} lo farà solo questa volta e con questi valori: {{doing}}."
+      "grants": "{{name}} lo farà solo questa volta e con questi valori: {{doing}}.",
+      "grantsAccess": "Se approvi, {{name}} mantiene questo accesso. Per toglierlo: Strumenti e accesso, nella pagina dell'agente."
     }
   },
   "agent": {

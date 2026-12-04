@@ -13908,6 +13908,15 @@
   "approval.ahead.unapproved": {
     "value": "Nobody approved it before its time, so nothing was done."
   },
+  "approval.extensionPermission.read": {
+    "value": "the {{name}} extension (look up its records)"
+  },
+  "approval.extensionPermission.write": {
+    "value": "the {{name}} extension (look up, create and edit its records)"
+  },
+  "approval.extensionPermission.writeDelete": {
+    "value": "the {{name}} extension (look up, create, edit and delete its records)"
+  },
   "approval.titles.run_code": {
     "value": "Run {{language}} code"
   },
@@ -15344,6 +15353,9 @@
   },
   "approvals.review.grants": {
     "value": "{{name}} will {{doing}}, this once, with these values."
+  },
+  "approvals.review.grantsAccess": {
+    "value": "If you approve, {{name}} keeps this access. To take it back: Tools and access, on the agent's page."
   },
   "agent.editIdentity": {
     "value": "Edit name and role"

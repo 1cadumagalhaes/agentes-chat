@@ -267,6 +267,7 @@ import {
   STEP_HELD_MAX,
   takeStepWords,
 } from "./events";
+import { extensionsNotGiven } from "./extensions/access";
 import { type Feedback, queueFeedback } from "./feedback";
 import type { PendingFeedbackOffer } from "./feedback-offers";
 import { deliverySummary } from "./first-delivery";
@@ -2906,6 +2907,8 @@ async function executeRunInner(
           searchesWiki ? ["context_item", "wiki"] : ["context_item"],
         )
       : undefined;
+    // The workspace's extensions it has no access to (ADR 0275 §7), read beside the rest: "What you can do" names them.
+    const notGiven = deps.tools ? extensionsNotGiven(db, run.orgId, agent.id).catch(() => []) : [];
     const [pending, skillList, repositories, browsers, workApplies, choicesApply, sayNowHere, codeHere, voiceNow] =
       await Promise.all([
         deps.tools
@@ -2959,7 +2962,12 @@ async function executeRunInner(
         capabilities: Promise.resolve(judging).then(async () =>
           [
             // The right hand has a computer only as a seat on the workspace's own (ADR 0175).
-            describeCapabilities(tools, pending, isRightHand(agent) && (await seatState(db, run)) === "none"),
+            describeCapabilities(
+              tools,
+              pending,
+              isRightHand(agent) && (await seatState(db, run)) === "none",
+              await notGiven,
+            ),
             browsers,
             repositories,
             serverNotes,

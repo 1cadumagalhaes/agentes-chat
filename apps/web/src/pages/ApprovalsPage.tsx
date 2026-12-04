@@ -1092,12 +1092,17 @@ function DecisionBar({
         <RefuseBox approval={a} agent={agent} onCancel={onCancelRefuse} />
       </div>
     );
+  // An access request gives access that stays, never one action with these values.
+  const grants =
+    a.tool === "request_permission"
+      ? t("approvals.review.grantsAccess", { name })
+      : t("approvals.review.grants", { name, doing: approvalDoing(t, a, i18n.language) });
   const note =
     approvalRisk(a) === "high"
       ? t("approvals.holdNote")
       : a.runAt
         ? t("approvals.clickNoteAhead", { when: nextLabel(i18n.language, a.runAt) })
-        : t("approvals.review.grants", { name, doing: approvalDoing(t, a, i18n.language) });
+        : grants;
   return (
     <div className={cx("ap-bar ap-bar--acts ac-tailrow", floating && "ap-bar--float")}>
       <WhenAsksLink approval={a} agent={agent} className="ap-bar__when" />

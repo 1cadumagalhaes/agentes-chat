@@ -127,3 +127,34 @@ test("GitHub work goes through the connector and the git proxy, never the person
     GITHUB_GUIDANCE,
   );
 });
+
+test("the workspace's extensions the agent can't use: named, a few, and how it gets one (ADR 0275 §7)", () => {
+  const asks = { name: "request_permission", description: "Ask for access.", scope: "", sensitive: true };
+  const support = { name: "Support", tables: ["tickets", "messages"] };
+  const text = describeCapabilities([asks], [], false, [support, { name: "Hiring", tables: [] }]);
+  expect(text).toContain(
+    'Workspace extensions you can\'t use yet (installed here, not given to you):\n- "Support" (tables: tickets, messages)\n- "Hiring"\n',
+  );
+  expect(text).toContain("ask for access with `request_permission`");
+  expect(text).toContain("Never look for it in other apps, connectors or code.");
+  // Asked about one, the person hears in one line who gives it and where, even when the agent can ask itself.
+  const where =
+    "someone who manages you can give it on your page, in Tools and access › Extensions (in Portuguese, Ferramentas e acesso › Extensões)";
+  expect(text).toContain("answer in one line: it is installed here but not given to you");
+  expect(text).toContain(where);
+  // Before "## Your means", which only the limit line follows.
+  expect(text.indexOf("Workspace extensions")).toBeLessThan(text.indexOf("## Your means"));
+
+  // A run that can't ask (a routine's): who gives it, and where.
+  const routine = describeCapabilities([{ name: "web_search", description: "x", scope: "" }], [], false, [support]);
+  expect(routine).toContain("answer in one line: it is installed here but not given to you");
+  expect(routine).toContain(where);
+  expect(routine).not.toContain("request_permission");
+
+  // Six at most, then how many more.
+  const eight = Array.from({ length: 8 }, (_, i) => ({ name: `Extension ${i + 1}`, tables: [] }));
+  const many = describeCapabilities([asks], [], false, eight);
+  expect(many).toContain('- "Extension 6"\n- and 2 more\n');
+  expect(many).not.toContain('"Extension 7"');
+  expect(describeCapabilities([asks])).not.toContain("Workspace extensions");
+});

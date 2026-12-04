@@ -5439,6 +5439,11 @@
       "lapsed": "承認されましたが、時間内に実行されませんでした。何も行われていません。",
       "unapproved": "時間までに誰も承認しなかったため、何も行われていません。"
     },
+    "extensionPermission": {
+      "read": "拡張機能「{{name}}」（レコードを参照）",
+      "write": "拡張機能「{{name}}」（レコードを参照・作成・編集）",
+      "writeDelete": "拡張機能「{{name}}」（レコードを参照・作成・編集・削除）"
+    },
     "titles": {
       "run_code": "{{language}}のコードを実行",
       "upload_file": "{{path}}をDriveに送信",
@@ -5979,7 +5984,8 @@
       "showSteps": "各ステップを見る",
       "hideSteps": "ステップを隠す",
       "asked": "承認を求めました",
-      "grants": "{{name}}は今回だけ、この値で{{doing}}。"
+      "grants": "{{name}}は今回だけ、この値で{{doing}}。",
+      "grantsAccess": "承認すると、{{name}}はこのアクセス権を持ち続けます。取り消すには、エージェントのページの「ツールとアクセス」から。"
     }
   },
   "agent": {

@@ -6074,6 +6074,11 @@
       "lapsed": "Zatwierdzono, ale akcja nie wykonała się na czas. Nic nie zrobiono.",
       "unapproved": "Nikt nie zatwierdził tego na czas, więc nic nie zrobiono."
     },
+    "extensionPermission": {
+      "read": "rozszerzenie {{name}} (przeglądanie danych)",
+      "write": "rozszerzenie {{name}} (przeglądanie, tworzenie i edytowanie danych)",
+      "writeDelete": "rozszerzenie {{name}} (przeglądanie, tworzenie, edytowanie i usuwanie danych)"
+    },
     "titles": {
       "run_code": "Uruchom kod {{language}}",
       "upload_file": "Wyślij {{path}} na Drive",
@@ -6717,7 +6722,8 @@
       "showSteps": "Zobacz każdy krok",
       "hideSteps": "Ukryj kroki",
       "asked": "Poprosił o zgodę",
-      "grants": "{{name}} zrobi to tylko ten raz i z tymi wartościami: {{doing}}."
+      "grants": "{{name}} zrobi to tylko ten raz i z tymi wartościami: {{doing}}.",
+      "grantsAccess": "Jeśli zatwierdzisz, {{name}} zachowa ten dostęp. Aby go cofnąć: Narzędzia i dostęp, na stronie agenta."
     }
   },
   "agent": {

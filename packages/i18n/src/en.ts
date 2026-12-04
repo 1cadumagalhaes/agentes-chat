@@ -6270,6 +6270,15 @@ export const en = {
       lapsed: "Approved, but it didn't run in time. Nothing was done.",
       unapproved: "Nobody approved it before its time, so nothing was done.",
     },
+    /**
+     * An extension's access request in "Turn on: …" (ADR 0275 §7): said to be an extension, never read as a connector
+     * of the same name; then what the agent may do there (`writeDelete`: write where its tables let agents delete).
+     */
+    extensionPermission: {
+      read: "the {{name}} extension (look up its records)",
+      write: "the {{name}} extension (look up, create and edit its records)",
+      writeDelete: "the {{name}} extension (look up, create, edit and delete its records)",
+    },
     titles: {
       run_code: "Run {{language}} code",
       upload_file: "Send {{path}} to the Drive",
@@ -6857,6 +6866,9 @@ export const en = {
       hideSteps: "Hide the steps",
       asked: "Asked for approval",
       grants: "{{name}} will {{doing}}, this once, with these values.",
+      /** An access request's note (`request_permission`): approving gives access that stays, unlike an action's once. */
+      grantsAccess:
+        "If you approve, {{name}} keeps this access. To take it back: Tools and access, on the agent's page.",
     },
   },
   agent: {

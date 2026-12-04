@@ -346,6 +346,23 @@ export function accessWithNeeds(
     : { state: own, of: tool };
 }
 
+/**
+ * `request_permission`'s id for a level of an installed extension (ADR 0275 §7): that level of its own, never the whole
+ * install, set the way the agent's page sets it (`setAgentExtension`).
+ */
+export const extensionPermission = (installId: string, level: "read" | "write") => `extension:${installId}:${level}`;
+
+/**
+ * What `request_permission` offers for a tool the agent may not use: an extension's level (its scope says which,
+ * `extension:read` or `extension:write`, as `toolAccess` reads them), a connector's whole connection, else the
+ * tool's own scope.
+ */
+export function permissionFor(tool: { scope: string; connectionId?: string | null }) {
+  if (tool.connectionId && tool.scope.startsWith("extension:"))
+    return extensionPermission(tool.connectionId, tool.scope === "extension:write" ? "write" : "read");
+  return tool.connectionId ? `connector:${tool.connectionId}` : tool.scope;
+}
+
 /** Whether the agent holds some access to a connection (a scope, a tool, all of it), denials aside. */
 export const holdsConnection = (granted: Set<string>, connectionId: string | null | undefined) =>
   !!connectionId &&

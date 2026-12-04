@@ -5671,6 +5671,11 @@
       "lapsed": "Goedgekeurd, maar niet op tijd uitgevoerd. Er is niets gedaan.",
       "unapproved": "Niemand keurde het op tijd goed, dus er is niets gedaan."
     },
+    "extensionPermission": {
+      "read": "de extensie {{name}} (gegevens opzoeken)",
+      "write": "de extensie {{name}} (gegevens opzoeken, aanmaken en bewerken)",
+      "writeDelete": "de extensie {{name}} (gegevens opzoeken, aanmaken, bewerken en verwijderen)"
+    },
     "titles": {
       "run_code": "{{language}}-code uitvoeren",
       "upload_file": "{{path}} naar Drive sturen",
@@ -6252,7 +6257,8 @@
       "showSteps": "Elke stap bekijken",
       "hideSteps": "Stappen verbergen",
       "asked": "Vroeg om goedkeuring",
-      "grants": "{{name}} gaat {{doing}}, alleen deze keer en met deze waarden."
+      "grants": "{{name}} gaat {{doing}}, alleen deze keer en met deze waarden.",
+      "grantsAccess": "Als je goedkeurt, houdt {{name}} deze toegang. Terugdraaien: Tools en toegang, op de pagina van de agent."
     }
   },
   "agent": {

@@ -60,10 +60,26 @@ export interface BlockedTool {
 }
 
 /**
- * Read when `find_tools` runs. `ask`: the tool that asks a person for a permission, when this run may call it.
- * `connectors`: the connectors the agent could get, named when a search asks for one.
+ * A workspace extension the agent has no access to (ADR 0275 §7), as `find_tools` names it: its tools aren't listed
+ * for the agent, so its name and tables say what it holds, with each level `request_permission` takes for it.
  */
-export type BlockedTools = () => Promise<{ tools: BlockedTool[]; ask: string | null; connectors?: MissingConnector[] }>;
+export interface BlockedExtension {
+  name: string;
+  tables: string[];
+  permissions: { id: string; label: string }[];
+}
+
+/**
+ * Read when `find_tools` runs. `ask`: the tool that asks a person for a permission, when this run may call it.
+ * `connectors`: the connectors the agent could get, named when a search asks for one. `extensions`: the installed
+ * extensions it could be given, named the same way.
+ */
+export type BlockedTools = () => Promise<{
+  tools: BlockedTool[];
+  ask: string | null;
+  connectors?: MissingConnector[];
+  extensions?: BlockedExtension[];
+}>;
 
 const sizeOf = (t: ToolDefinition) => t.name.length + t.description.length + JSON.stringify(t.inputSchema).length;
 
@@ -364,13 +380,19 @@ export function presentTools(
 
 // ── Tools on demand (ADR 0043) ───────────────────────────────────────────────
 
-/** A tool's group: its scope's prefix (`drive:write` → `drive`), each custom connector on its own; "" = conversation. */
+/**
+ * A tool's group: its scope's prefix (`drive:write` → `drive`), each custom connector and each installed extension
+ * on its own; "" = conversation.
+ */
 export function toolGroupKey(tool: Pick<ToolDefinition, "scope" | "connectionId"> & { name?: string }) {
   if (tool.name && RARE_TOOLS.has(tool.name)) return RARE_GROUP;
   if (tool.name && DASHBOARD_TOOLS.has(tool.name) && !tool.connectionId) return DASHBOARD_GROUP;
   if (tool.name && LIVE_FILE_TOOLS.has(tool.name) && !tool.connectionId) return LIVE_FILES_GROUP;
   const prefix = tool.scope.split(":")[0] ?? "";
-  return prefix.startsWith("custom") ? `custom:${tool.connectionId ?? prefix}` : prefix;
+  if (prefix.startsWith("custom")) return `custom:${tool.connectionId ?? prefix}`;
+  // An extension is a group of its own (ADR 0275 §7), as a server connected by address: loading one never lists
+  // another's tools, and its label is its own.
+  return prefix === "extension" && tool.connectionId ? `extension:${tool.connectionId}` : prefix;
 }
 
 /**
@@ -504,6 +526,12 @@ export function deferrableGroups(tools: ToolDefinition[]): ToolGroup[] {
     };
     group.tools.push(t);
     groups.set(key, group);
+  }
+  // An extension's group says what the agent may do there (ADR 0275 §7): on demand, its tools' names don't show it.
+  for (const g of groups.values()) {
+    if (!g.key.startsWith("extension:")) continue;
+    const writes = g.tools.some((t) => t.scope === "extension:write");
+    g.label = `"${g.tools[0]?.connectorLabel ?? g.key}" extension (${writes ? "read and write" : "read only"})`;
   }
   return [...groups.values()];
 }
@@ -682,13 +710,18 @@ export const HOW_TO_GET: Record<MissingConnector["state"], (label: string) => st
     "Connected in this workspace but needs reconnecting: an admin clicks Reconnect on its row in Settings › Connectors and MCPs (in Portuguese, Configurações › Conectores e MCPs › Reconectar).",
 };
 
-/** The connectors the agent lacks that the query names (every word of a label or of an id), with how to get each. */
-function connectorsToGet(query: string, connectors: MissingConnector[] = []) {
+/** Whether the query names `name`: every word of it, singular or plural. */
+function namedIn(query: string) {
   const terms = new Set(words(query).map(stem));
-  const isNamed = (name: string) => {
+  return (name: string) => {
     const named = words(name).map(stem);
     return named.length > 0 && named.every((w) => terms.has(w));
   };
+}
+
+/** The connectors the agent lacks that the query names (every word of a label or of an id), with how to get each. */
+function connectorsToGet(query: string, connectors: MissingConnector[] = []) {
+  const isNamed = namedIn(query);
   const lines = connectors
     .filter((c) => c.names.some(isNamed))
     .map((c) => `- ${c.label}: ${c.description} ${HOW_TO_GET[c.state](c.label)}`);
@@ -697,11 +730,31 @@ function connectorsToGet(query: string, connectors: MissingConnector[] = []) {
 }
 
 /**
+ * The installed extensions the agent has no access to that the query names, by their name or one of their tables
+ * (ADR 0275 §7). Their tools are never listed for it, so without this a search for what one holds finds nothing,
+ * or only an outside app to connect.
+ */
+function extensionsToGet(query: string, extensions: BlockedExtension[] = [], ask: string | null) {
+  const isNamed = namedIn(query);
+  const lines = extensions
+    .filter((e) => isNamed(e.name) || e.tables.some(isNamed))
+    .map((e) => {
+      const head = `- "${e.name}"${e.tables.length > 0 ? ` (tables: ${e.tables.join(", ")})` : ""}`;
+      return ask ? `${head}: ${e.permissions.map((p) => `permission "${p.id}" (${p.label})`).join(" or ")}` : head;
+    });
+  if (lines.length === 0) return "";
+  const how = ask
+    ? `if the request needs their records, ask for access with ${ask} (the permission as written here, and why)`
+    : "someone who manages you can give one on your page, in Tools and access › Extensions (in Portuguese, Ferramentas e acesso › Extensões)";
+  return `Workspace extensions installed here but not given to you: ${how}. Never look for their records in other apps, connectors or code.\n${lines.join("\n")}`;
+}
+
+/**
  * A search's answer. `loaded`: tools already in the model's list, ranked with the directory's in one pass.
  * Those that outrank every other match open the answer, to call directly; any other keeps its rank, marked.
  * `blocked`: tools the agent may not use, in the same pass; those among the best `limit` close the answer in
- * sections of their own, never in a usable match's place. Last, the connectors the query names that the agent
- * lacks (`connectorsToGet`). `listedInputs`: how many of the best matches show their input even when listed: a
+ * sections of their own, never in a usable match's place. Last, the installed extensions (`extensionsToGet`) and the
+ * connectors (`connectorsToGet`) the query names that the agent lacks. `listedInputs`: how many of the best matches show their input even when listed: a
  * computer brain's harness may hold a listed tool's schema back, leaving the model only its name (`EVERY_TOOL`).
  */
 function findTools(
@@ -724,6 +777,8 @@ function findTools(
   const matches = ranked.filter((t) => !blockedOf.has(t)).slice(0, limit);
   const notAllowed = ranked.slice(0, limit).flatMap((t) => blockedOf.get(t) ?? []);
   const toGet = connectorsToGet(query, blocked.connectors);
+  // What the search is about may be installed here already: named before any outside app to connect.
+  const installed = extensionsToGet(query, blocked.extensions, blocked.ask);
   // No dedicated tool, or only weak matches (the best one has under half the query's words): the general means.
   const weak = !matches[0] || coverage(matches[0], prefix, query) < 0.5;
   const general =
@@ -731,7 +786,8 @@ function findTools(
       ? `General means you have for "${query}", whatever the words:\n${means.map((m) => `- ${m}`).join("\n")}`
       : "";
   if (matches.length === 0 && notAllowed.length === 0) {
-    return `No ${label} tool matches "${query}". Try other words (${areas.slice(0, 12).join(", ")}).${general ? `\n\n${general}` : ""}${toGet ? `\n\n${toGet}` : ""}`;
+    const after = [installed, general, toGet].filter(Boolean).map((s) => `\n\n${s}`);
+    return `No ${label} tool matches "${query}". Try other words (${areas.slice(0, 12).join(", ")}).${after.join("")}`;
   }
   const listed = new Set(loaded);
   const lead = matches.findIndex((t) => !listed.has(t));
@@ -781,6 +837,7 @@ function findTools(
       `Beyond your access to their connector; only an admin can change it, on your page in Tools and access (in Portuguese, Ferramentas e acesso):\n${beyond.join("\n")}`,
     );
   }
+  if (installed) parts.push(installed);
   if (general) parts.push(general);
   if (toGet) parts.push(toGet);
   return parts.join("\n\n");

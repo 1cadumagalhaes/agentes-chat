@@ -5846,6 +5846,11 @@
       "lapsed": "Aprobada, pero no se ejecutó a tiempo. No se hizo nada.",
       "unapproved": "Nadie la aprobó antes de su hora, así que no se hizo nada."
     },
+    "extensionPermission": {
+      "read": "la extensión {{name}} (consultar sus registros)",
+      "write": "la extensión {{name}} (consultar, crear y editar sus registros)",
+      "writeDelete": "la extensión {{name}} (consultar, crear, editar y eliminar sus registros)"
+    },
     "titles": {
       "run_code": "Ejecutar código {{language}}",
       "upload_file": "Enviar {{path}} al Drive",
@@ -6454,7 +6459,8 @@
       "showSteps": "Ver cada paso",
       "hideSteps": "Ocultar los pasos",
       "asked": "Pidió aprobación",
-      "grants": "{{name}} va a {{doing}}, solo esta vez y con estos valores."
+      "grants": "{{name}} va a {{doing}}, solo esta vez y con estos valores.",
+      "grantsAccess": "Si lo apruebas, {{name}} se queda con este acceso. Para quitarlo: Herramientas y acceso, en la página del agente."
     }
   },
   "agent": {

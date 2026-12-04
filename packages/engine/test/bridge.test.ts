@@ -2,18 +2,23 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { MCP_TOOLS_MAX, MISSION_MCP_TOOLS, type ServerFrame } from "@agenteschat/adapters";
 import { and, eq, schema } from "@agenteschat/db";
 import {
+  createExtensionToolSource,
   createMission,
   createMissionRunToolSource,
   grantScopes,
+  installExtension,
   issueRunToolToken,
   type MachineHub,
   postPersonMessage,
+  previewExtension,
   revokeRunToolTokens,
+  setAgentExtension,
   startSessionTask,
   type ToolDefinition,
   type ToolSource,
   verifyRunToolToken,
 } from "../src";
+import { exampleFiles, pack } from "./extension-fixtures";
 import { answerSteering, type Fixture, setup } from "./fixtures";
 import { pairMachine } from "./machine-fixtures";
 import { missionRunner, pairedMachine, RUNNER, type TaskStartRequest } from "./mission-helpers";
@@ -510,5 +515,72 @@ describe("a kept-alive computer brain after a grant (the Vega CRM case)", () => 
       await runner.call(token2, "use_tool", { tool: "vega_crm_listar_departamentos", arguments: {} }),
     ).toMatchObject({ ok: true, text: "vega_crm_listar_departamentos ok" });
     expect(executed).toEqual(["vega_crm_listar_departamentos"]);
+  });
+});
+
+describe("an extension on a computer brain (ADR 0275 §7)", () => {
+  test("given mid-run, the same run finds and runs its tools; the next run loads it as a group of its own", async () => {
+    f = await setup({
+      machines: true,
+      toolSources: [createExtensionToolSource({ pubsub: undefined })],
+      reply: () => ({ chunks: ["ok"] }),
+    });
+    const deps = { pubsub: f.pubsub };
+    const install = async (name: string) => {
+      const p = pack(exampleFiles(name));
+      const preview = await previewExtension(f.db, deps, f.owner.id, f.org.id, { source: { file: p.base64 } });
+      return installExtension(f.db, deps, f.owner.id, f.org.id, {
+        source: { file: p.base64 },
+        sha256: preview.sha256,
+        accept: preview.changes,
+      });
+    };
+    const support = await install("support");
+    const crm = await install("crm");
+    // The CRM to read, so the run has tools on demand (`find_tools`).
+    await setAgentExtension(f.db, deps, f.owner.id, f.org.id, f.agent.id, crm.id, "read");
+    const paired = await pairedMachine(f);
+    const runner = bridgeRunner(f.machineHub as MachineHub);
+    await runner.hello(paired.token);
+    const tokenOf = (runId: string) =>
+      issueRunToolToken(f.db, { orgId: f.org.id, agentId: f.agent.id, machineId: paired.machineId, runId });
+    // The tool groups the judge loaded for the run (ADR 0043), as the executor keeps them.
+    const loads = (runId: string, toolGroups: string[]) =>
+      f.db.update(schema.agentRuns).set({ transcript: { toolGroups } }).where(eq(schema.agentRuns.id, runId));
+
+    const first = await runningRun();
+    await loads(first.id, []);
+    const token = await tokenOf(first.id);
+    const listed = names(await runner.list(token));
+    expect(listed).toEqual(expect.arrayContaining(["find_tools", "use_tool"]));
+    expect(listed.filter((n) => n.startsWith("support_") || n.startsWith("crm_"))).toEqual([]);
+    const before = await runner.call(token, "find_tools", { query: "support tickets" });
+    expect(before).toMatchObject({ ok: true });
+    expect(before.ok ? before.text : "").not.toContain("support_");
+    // It hears the extension is installed and who gives it (this run can't ask for it itself).
+    expect(before.ok ? before.text : "").toContain(
+      "Workspace extensions installed here but not given to you: someone who manages you can give one on your page, in Tools and access › Extensions",
+    );
+    expect(before.ok ? before.text : "").toContain('\n- "Support" (tables: ');
+
+    // Given while the run goes on: the same run finds its tools and runs them.
+    await setAgentExtension(f.db, deps, f.owner.id, f.org.id, f.agent.id, support.id, "read");
+    const found = await runner.call(token, "find_tools", { query: "support tickets" });
+    expect(found.ok ? found.text : "").toContain("- support_tickets_find");
+    const ran = await runner.call(token, "use_tool", { tool: "support_tickets_find", arguments: {} });
+    expect(ran).toMatchObject({ ok: true });
+    expect(ran.ok ? ran.text : "").toContain("No Ticket found.");
+    await f.db
+      .update(schema.agentRuns)
+      .set({ status: "done", finishedAt: new Date() })
+      .where(eq(schema.agentRuns.id, first.id));
+
+    // The next run that loads it lists its tools at the level given, and no other extension's.
+    const second = await runningRun(first.threadRootId);
+    await loads(second.id, [`extension:${support.id}`]);
+    const next = names(await runner.list(await tokenOf(second.id)));
+    expect(next).toEqual(expect.arrayContaining(["support_messages_find", "support_tickets_find"]));
+    expect(next).not.toContain("support_tickets_create");
+    expect(next.filter((n) => n.startsWith("crm_"))).toEqual([]);
   });
 });
