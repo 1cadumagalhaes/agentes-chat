@@ -319,7 +319,7 @@ describe("a voice note with typed text and files", () => {
     expect(src("features/chat/row-text.ts")).toContain(
       "serverBody(t, listedText(m.body, meta), meta, language, names)",
     );
-    expect(row).toContain("const { body } = rowWordsOf(m, t, language, names);");
+    expect(row).toContain("const { body: rowBody } = rowWordsOf(m, t, language, names);");
     expect(row).toMatch(/\{lead\}\s*\{body \? player : null\}/);
     expect(src("features/voice/VoiceMessage.tsx")).toContain(
       "const words = useMemo(() => spokenWords(message), [message]);",

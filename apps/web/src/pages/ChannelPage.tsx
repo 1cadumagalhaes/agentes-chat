@@ -170,7 +170,14 @@ import { draftQuotes, forgetQuotes, insertQuote, MAX_QUOTES, rememberQuote } fro
 import { reachHandoffs } from "@agenteschat/client/lib/reach";
 import { localMeta, replyOf } from "@agenteschat/client/lib/reply";
 import { isRightHand } from "@agenteschat/client/lib/right-hand";
-import { isReminderMessage, reminderBody, routineReplyOf } from "@agenteschat/client/lib/routines";
+import {
+  isReminderMessage,
+  leadingMention,
+  reminderBody,
+  reminderOf,
+  reminderWords,
+  routineReplyOf,
+} from "@agenteschat/client/lib/routines";
 import { picksForMe, replyAloneKey } from "@agenteschat/client/lib/routing";
 import { ConversationSeat } from "@agenteschat/client/lib/seat-context";
 import { seenMessageId } from "@agenteschat/client/lib/seen";
@@ -302,6 +309,7 @@ import { InlineProposal, MemoryChangeCard, QuestionCard, SecretCard } from "@/co
 import {
   AppAuthorTags,
   AppViaTag,
+  MessageHead,
   NoticeLine,
   RoutineReport,
   RoutineTag,
@@ -4894,7 +4902,8 @@ export const TimelineMessage = memo(function TimelineMessage({
 
   // From the conversation: a row that read the channels list would draw again at every unread count that moves.
   const channelName = actions?.channelName;
-  // A plain reminder: the agent's own message, with a small "Reminder" label.
+  // A plain reminder: the agent's own message, opening with "Reminder" and whom it is for (`MessageHead`), or with a
+  // small "Reminder" label on Compacta's one line.
   const reminder = isReminderMessage(m.meta);
   const via = m.author.type === "person" ? appVia(m.meta) : null;
   const viaSurface = m.author.type === "person" ? surfaceVia(m.meta) : null;
@@ -5080,6 +5089,35 @@ export const TimelineMessage = memo(function TimelineMessage({
       !(voice && !body.trim()) &&
       !choiceReply &&
       Boolean(body.trim() || (!card && !stopped.canceled && artifacts.length === 0 && !media));
+  // A routine's or a reminder's message opens with its head (`MessageHead`) wherever its words stand in a column, as on
+  // the phone; on Compacta's one line, and on a row with no words, it stays a tag beside the name.
+  const reminding = reminder ? reminderOf(m.meta) : null;
+  const headLook = (helpingLook ?? look)?.style;
+  const headed = Boolean(routine || reminding) && headLook !== "compact" && bodyShown;
+  // An unfolded report sits between the head and the words, as on the phone; over a bubble, outside it.
+  const reportUnderHead = headed && headLook !== "bubbles";
+  // Whom a reminder is for: me, or someone the workspace names (else the handle its words opened with). Its words lose
+  // the mentions they open with: the head says it.
+  const remindsMe = reminding?.forUserId ? reminding.forUserId === me.user.id : mentionsMe;
+  const reminds = reminding?.forUserId ? dir.memberById.get(reminding.forUserId)?.name : undefined;
+  const shownBody = reminding && headed ? reminderWords(body) : body;
+  const head = !headed ? null : routine ? (
+    <MessageHead
+      of={{
+        kind: "routine",
+        routine,
+        report: report ? { open: reportOpen, onToggle: () => setReportOpen((o) => !o) } : null,
+      }}
+    />
+  ) : reminding ? (
+    <MessageHead
+      of={{
+        kind: "reminder",
+        routineId: reminding.routineId,
+        forName: remindsMe ? null : reminds || leadingMention(body) || t("channel.unknownPerson"),
+      }}
+    />
+  ) : null;
   // People see name, time and text; the date, model and tokens wait behind the time. An agent's sticker after its
   // reply carries the reply's run: its model and tokens are the reply's, never said twice.
   const usage = m.author.type === "agent" && !mediaAfter ? messageUsage(m) : null;
@@ -5103,13 +5141,13 @@ export const TimelineMessage = memo(function TimelineMessage({
         </ProfileTrigger>
         {/* The author's written status: its emoji, its words on hover (ADR 0084). */}
         <AuthorStatus actor={{ type: m.author.type, id: m.author.id }} />
-        {reminder && (
+        {reminder && !headed && (
           <span className="msg-reminder">
             <Icon name="bell" size={14} />
             {t("channel.reminder")}
           </span>
         )}
-        {routine && (
+        {routine && !headed && (
           <RoutineTag routine={routine} report={report} open={reportOpen} onToggle={() => setReportOpen((o) => !o)} />
         )}
         {via && <AppViaTag via={via} person={name} />}
@@ -5317,14 +5355,20 @@ export const TimelineMessage = memo(function TimelineMessage({
         ) : (
           <RequestHeadContext.Provider value={requestHead}>
             <Parts resetKey={m}>
-              {routine && report && reportOpen && <RoutineReport text={report} />}
+              {routine && report && reportOpen && !reportUnderHead && <RoutineReport text={report} />}
               {bodyShown && (
                 <MessageText key="body" style={workOver ? { opacity: 0.6 } : undefined}>
+                  {head}
+                  {routine && report && reportOpen && reportUnderHead && (
+                    <div className="msg-head__unfolded">
+                      <RoutineReport text={report} />
+                    </div>
+                  )}
                   <ClippedBody id={m.id} addressed={answer || mentionsMe} lead={talk?.lead}>
                     {(clip, lead) => (
                       <MessageBody
                         className={clip}
-                        body={lead ?? body}
+                        body={lead ?? shownBody}
                         resolveMention={dir.mentionName}
                         mentionTone={dir.mentionTone}
                         renderMention={renderMention}

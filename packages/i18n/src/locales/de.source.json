@@ -7717,6 +7717,18 @@
   "channel.routineReportHide": {
     "value": "Hide the report"
   },
+  "channel.routineKind": {
+    "value": "Routine"
+  },
+  "channel.reminderForYou": {
+    "value": "For you"
+  },
+  "channel.reminderFor": {
+    "value": "For {{name}}"
+  },
+  "channel.reminderTip": {
+    "value": "Open the reminder"
+  },
   "channel.messages": {
     "value": "Messages"
   },

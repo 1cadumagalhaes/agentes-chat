@@ -1237,7 +1237,8 @@
       "composer.add.tipAgent",
       "routines.github.reposPlaceholder",
       "routines.github.authorsPlaceholder",
-      "routines.github.pathsPlaceholder"
+      "routines.github.pathsPlaceholder",
+      "channel.routineKind"
     ],
     "de": [
       "rightHand.place.online",
@@ -1774,7 +1775,8 @@
       "recents.where.code",
       "routines.github.reposPlaceholder",
       "routines.github.authorsPlaceholder",
-      "routines.github.pathsPlaceholder"
+      "routines.github.pathsPlaceholder",
+      "channel.routineKind"
     ],
     "it": [
       "rightHand.place.online",
@@ -2204,7 +2206,8 @@
       "composer.add.tipEmoji",
       "routines.github.reposPlaceholder",
       "routines.github.authorsPlaceholder",
-      "routines.github.pathsPlaceholder"
+      "routines.github.pathsPlaceholder",
+      "channel.routineKind"
     ],
     "nl": [
       "rightHand.place.online",
@@ -2920,7 +2923,8 @@
       "composer.add.tipAgent",
       "routines.github.reposPlaceholder",
       "routines.github.authorsPlaceholder",
-      "routines.github.pathsPlaceholder"
+      "routines.github.pathsPlaceholder",
+      "channel.routineKind"
     ],
     "ja": [
       "live.sheet.args.k",

@@ -1254,6 +1254,12 @@ html:not([data-pointer]) .sidebar__user:focus-visible {
 .channel__messages .ac-msg--mentions-me:hover {
   background: color-mix(in srgb, var(--attention) 13%, transparent);
 }
+/* Its plate reaches half a turn over and under the words, as on the phone (4 past them was tight): the row's own
+   `--msg-block`, which its padding takes and the list pays back, so the words stay where they were. A bubble says
+   the mention itself. */
+.channel__messages > .ac-msg--mentions-me:not([data-look="bubbles"]) {
+  --msg-block: calc(var(--msg-turn-gap) / 2);
+}
 /* My own rows (`.ac-msg--own`): files and the thread line hang under the bubble on its right edge. */
 .ac-msg--own .artifact-cards {
   justify-content: flex-end;
@@ -7223,6 +7229,100 @@ html:not([data-pointer]) .sidebar__jump:focus-visible {
   text-decoration: none;
 }
 .msg-reminder--link:hover {
+  color: var(--ink);
+}
+
+/* A routine's or a reminder's message opens with its head (`MessageHead`), as on the phone: the tile spans its two
+   lines (its top on the name's capitals, its bottom on the second line's baseline), the chevron sits on their middle,
+   and a hairline stands 12 over the words. The name and the kind are one line each, so the pair is always 38 tall. In
+   the words' own column, whatever the look: a bubble's, under its name. */
+.msg-head {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.msg-head .msg-head__tile {
+  margin-top: 5px;
+  border-radius: 30%;
+}
+.msg-head__words {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.msg-head__open {
+  display: grid;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+/* The whole head opens the routine: the link's box stretched over it, the hairline's room left out. */
+.msg-head__open::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 13px;
+  border-radius: 6px;
+}
+html:not([data-pointer]) .msg-head__open:focus-visible {
+  outline: none;
+}
+html:not([data-pointer]) .msg-head__open:focus-visible::after {
+  box-shadow: var(--focus-ring);
+}
+.msg-head__name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.msg-head__kind {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--faint);
+}
+/* Over the stretched link: "See the report" unfolds the report, as the tag's did. */
+.msg-head__report {
+  position: relative;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.msg-head__report:hover {
+  color: var(--ink);
+}
+html:not([data-pointer]) .msg-head__report:focus-visible {
+  outline: none;
+  border-radius: 2px;
+  box-shadow: var(--focus-ring);
+}
+/* An unfolded report under the head stands 8 over the words: its own box holds the gap, the report sets none. */
+.msg-head__unfolded {
+  margin-bottom: 8px;
+  white-space: normal;
+}
+.msg-head__chevron {
+  flex: none;
+  align-self: center;
+  color: var(--faint);
+}
+.msg-head--opens:hover .msg-head__chevron {
   color: var(--ink);
 }
 

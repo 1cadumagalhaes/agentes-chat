@@ -214,6 +214,11 @@
     --msg-inline: 12px;
     column-gap: 10px;
   }
+  /* A mention of me: its plate stands 6 off the screen's edges, as on the phone; its words stay 12 in. */
+  .channel__messages > .ac-msg--mentions-me:not([data-look="bubbles"]) {
+    margin-inline: 6px;
+    --msg-inline: 6px;
+  }
   /* The working row keeps the rows' edges and gap. */
   .channel__messages .working-tail {
     padding-inline: 12px;

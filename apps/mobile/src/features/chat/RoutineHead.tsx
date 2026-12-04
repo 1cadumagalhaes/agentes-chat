@@ -6,7 +6,7 @@ import { variantMetrics } from "@/ui/type-scale";
 import { useColors } from "../shared/hooks";
 import { type LineMetrics, routineTileFit } from "./routine-head";
 
-/** Its two lines: the routine's name as a card's title, "Routine" under it as what supports it. */
+/** Its two lines: what it is as a card's title, the word under it as what supports it. */
 const NAME = "cardTitle";
 const KIND = "footnote";
 /** Taps on "Ver relatório" (an 18-point line) reach 44 points without spreading it. */
@@ -16,45 +16,54 @@ const scaled = ({ fontSize = 17, lineHeight = 22 }: { fontSize?: number; lineHei
   ({ fontSize: fontSize * k, lineHeight: lineHeight * k }) satisfies LineMetrics;
 
 /**
- * The top of a message a routine's run left: the routine's tile (Rotinas' own), its name on one line and "Rotina"
- * under it ("Rotina · Ver relatório" when the run left a report), then a hairline over the words. The tile spans the
- * two lines (`routineTileFit`); the chevron sits on their middle. A tap opens the routine; "Ver relatório" unfolds
- * the report, also an action of the whole head for a screen reader.
+ * What a head opens: a routine's run (its name, and the report the run left: whether it is unfolded, and the switch),
+ * or a reminder (`forName`: whom it is for, null when it is for the viewer).
  */
-export function RoutineHead({
-  name,
-  onOpen,
-  report,
-}: {
-  name: string;
-  onOpen: () => void;
-  /** The report the run left: whether it is unfolded, and the switch. */
-  report: { open: boolean; onToggle: () => void } | null;
-}) {
+export type HeadOf =
+  | { kind: "routine"; name: string; report: { open: boolean; onToggle: () => void } | null }
+  | { kind: "reminder"; forName: string | null };
+
+/**
+ * The top of a message a routine left: the routine's tile (Rotinas' own), its name on one line and "Rotina" under it
+ * ("Rotina · Ver relatório" when the run left a report), then a hairline over the words. A reminder's opens the same
+ * way with the bell's tile, "Reminder" and whom it is for ("For you"): its routine is named with its own words,
+ * which follow. The tile spans the two lines (`routineTileFit`); the chevron sits on their middle. A tap opens the
+ * routine (`onOpen`; none when the message doesn't say which); "Ver relatório" unfolds the report, also an action of
+ * the whole head for a screen reader.
+ */
+export function RoutineHead({ of, onOpen }: { of: HeadOf; onOpen: (() => void) | null }) {
   const { t } = useTranslation();
   const c = useColors();
   const k = useFontScale();
   const tile = routineTileFit(scaled(variantMetrics(os, NAME), k), scaled(variantMetrics(os, KIND), k));
-  // The word the task manager says before a routine's run, said here under its name.
-  const kind = t("mobile.taskManager.routine");
+  const routine = of.kind === "routine";
+  const report = routine ? of.report : null;
+  // A routine's name with what it is under it; a reminder's kind with whom it is for.
+  const title = routine ? of.name : t("channel.reminder");
+  const kind = routine
+    ? t("channel.routineKind")
+    : of.forName
+      ? t("channel.reminderFor", { name: of.forName })
+      : t("channel.reminderForYou");
   const reportWord = report ? t(report.open ? "channel.routineReportHide" : "channel.routineReport") : "";
   return (
     <View>
       <Pressable
-        onPress={onOpen}
-        accessibilityRole="button"
-        accessibilityLabel={`${name}, ${kind}`}
-        accessibilityHint={t("channel.routineTagTip")}
+        onPress={onOpen ?? undefined}
+        disabled={!onOpen}
+        accessibilityRole={onOpen ? "button" : undefined}
+        accessibilityLabel={`${title}, ${kind}`}
+        accessibilityHint={onOpen ? t(routine ? "channel.routineTagTip" : "channel.reminderTip") : undefined}
         accessibilityActions={report ? [{ name: "report", label: reportWord }] : undefined}
         onAccessibilityAction={report ? () => report.onToggle() : undefined}
         style={({ pressed }) => [styles.head, pressed && styles.pressed]}
       >
         <View style={{ marginTop: tile.top }}>
-          <IconTile icon="clock" size={tile.size} />
+          <IconTile icon={routine ? "clock" : "bell"} size={tile.size} />
         </View>
         <View style={styles.words}>
           <Text variant={NAME} numberOfLines={1}>
-            {name}
+            {title}
           </Text>
           <View style={styles.kindLine}>
             <Text variant={KIND} tone="faint" numberOfLines={1}>
@@ -75,9 +84,11 @@ export function RoutineHead({
             ) : null}
           </View>
         </View>
-        <View style={styles.chevron}>
-          <Icon name="right" size={16} color={c.faint} />
-        </View>
+        {onOpen ? (
+          <View style={styles.chevron}>
+            <Icon name="right" size={16} color={c.faint} />
+          </View>
+        ) : null}
       </Pressable>
       <View style={[styles.line, { backgroundColor: c.line2 }]} />
     </View>

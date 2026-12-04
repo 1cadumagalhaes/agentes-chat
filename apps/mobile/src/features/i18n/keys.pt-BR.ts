@@ -1690,10 +1690,7 @@ export const featureKeysPtBR = {
     /** A task's second line while it waits on you: a request (its words follow after " · "), a question. */
     wantsOk: "Quer seu ok",
     asked: "Fez uma pergunta para você",
-    /**
-     * Before what a routine's run does now: "Rotina · escrevendo o resumo"; and under a routine's name at the top of
-     * the message its run left (`RoutineHead`).
-     */
+    /** Before what a routine's run does now: "Rotina · escrevendo o resumo". */
     routine: "Rotina",
     /** The group over what it asks of you, on a task's screen. */
     asks: "O que o {{name}} pede",
