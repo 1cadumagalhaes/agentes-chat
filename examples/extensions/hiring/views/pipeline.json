@@ -1,0 +1,118 @@
+{
+  "ato": "2026-12",
+  "title": { "t": "pipeline.title" },
+  "state": { "q": "", "owner": null },
+  "data": {
+    "candidates": {
+      "from": "candidates",
+      "search": "=state.q",
+      "where": { "owner": "=state.owner", "stage": { "ne": "rejected" } },
+      "order": "updatedAt",
+      "desc": true,
+      "limit": 500
+    },
+    "active": {
+      "from": "candidates",
+      "where": { "stage": { "in": ["applied", "screening", "interview", "offer"] } },
+      "count": true
+    },
+    "all": { "from": "candidates", "count": true },
+    "jobs": { "from": "jobs", "order": "title", "limit": 500 }
+  },
+  "root": {
+    "type": "Page",
+    "title": { "t": "pipeline.title" },
+    "subtitle": { "t": "pipeline.subtitle", "count": "=data.active ?? 0" },
+    "actions": [
+      {
+        "type": "Button",
+        "visible": "=count(data.jobs) > 0 && (state.q || state.owner || count(data.candidates, it.stage != 'hired' || daysBetween(it.stageSince ?? it.updatedAt, today()) <= 30) > 0)",
+        "label": { "t": "candidate.new" },
+        "icon": "plus",
+        "variant": "primary",
+        "on": { "press": { "open": "new-candidate" } }
+      }
+    ],
+    "children": [
+      {
+        "type": "Stack",
+        "direction": "horizontal",
+        "gap": "small",
+        "align": "center",
+        "children": [
+          { "type": "SearchField", "bind": "q", "placeholder": { "t": "common.searchCandidates" } },
+          {
+            "type": "Segmented",
+            "bind": "owner",
+            "options": [
+              { "value": null, "label": { "t": "pipeline.everyone" } },
+              { "value": "=user.id", "label": { "t": "pipeline.mine" } }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Text",
+        "visible": "=count(data.candidates) >= 500",
+        "style": "caption",
+        "value": { "t": "common.capped", "shown": "=count(data.candidates)" }
+      },
+      {
+        "type": "Kanban",
+        "items": "=filter(data.candidates, it.stage != 'hired' || daysBetween(it.stageSince ?? it.updatedAt, today()) <= 30)",
+        "table": "candidates",
+        "group": "stage",
+        "columns": ["applied", "screening", "interview", "offer", "hired"],
+        "card": {
+          "title": "=item.name",
+          "subtitle": "=first(data.jobs, it.id == item.job).title",
+          "meta": "=item.stage == 'hired' ? ago(item.stageSince ?? item.updatedAt) : t('card.days', { count: daysBetween(item.stageSince ?? item.createdAt, today()) ?? 0 })",
+          "person": "=item.owner"
+        },
+        "total": "=column.id == 'hired' ? t('board.recentHires') : (count(column.items, daysBetween(it.stageSince ?? it.createdAt, today()) > 7) ? t('board.waiting', { count: count(column.items, daysBetween(it.stageSince ?? it.createdAt, today()) > 7) }) : '')",
+        "on": {
+          "press": { "open": "candidate", "params": { "id": "=item.id" }, "as": "page" },
+          "move": {
+            "if": "=to == 'hired'",
+            "then": {
+              "data.update": "candidates",
+              "id": "=item.id",
+              "values": { "stage": "hired", "stageSince": "=today()" },
+              "confirm": { "t": "candidate.hireConfirm", "name": "=item.name" }
+            },
+            "else": {
+              "if": "=item.stage == 'hired'",
+              "then": {
+                "data.update": "candidates",
+                "id": "=item.id",
+                "values": { "stage": "=to", "stageSince": "=today()" },
+                "confirm": { "t": "candidate.unhireConfirm", "name": "=item.name" }
+              },
+              "else": {
+                "data.update": "candidates",
+                "id": "=item.id",
+                "values": { "stage": "=to", "stageSince": "=today()" }
+              }
+            }
+          }
+        },
+        "empty": {
+          "type": "Empty",
+          "icon": "people",
+          "title": "=state.q || state.owner ? t('pipeline.noMatch') : (data.all ? t('pipeline.nobodyNow') : (count(data.jobs) ? t('pipeline.empty') : t('pipeline.noJobs')))",
+          "text": "=state.q && state.owner ? t('pipeline.noMatchMine') : (state.q ? t('pipeline.noMatchText') : (state.owner ? t('pipeline.noneMine') : (data.all ? t('pipeline.nobodyNowText') : (count(data.jobs) ? t('pipeline.emptyText') : t('pipeline.noJobsText')))))",
+          "action": {
+            "type": "Button",
+            "visible": "=!state.q && !state.owner",
+            "label": "=count(data.jobs) ? t('candidate.new') : t('job.new')",
+            "icon": "plus",
+            "variant": "primary",
+            "on": {
+              "press": { "if": "=count(data.jobs)", "then": { "open": "new-candidate" }, "else": { "open": "new-job" } }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

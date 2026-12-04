@@ -1,0 +1,223 @@
+{
+  "ato": "2026-12",
+  "title": { "t": "overview.title" },
+  "data": {
+    "jobs": { "from": "jobs", "order": "title", "limit": 500 },
+    "openJobs": { "from": "jobs", "where": { "status": "open" }, "count": true },
+    "pausedJobs": { "from": "jobs", "where": { "status": "paused" }, "count": true },
+    "all": { "from": "candidates", "count": true },
+    "active": {
+      "from": "candidates",
+      "where": { "stage": { "in": ["applied", "screening", "interview", "offer"] } },
+      "count": true
+    },
+    "inProgress": {
+      "from": "candidates",
+      "where": { "stage": { "in": ["applied", "screening", "interview", "offer"] } },
+      "order": "stageSince",
+      "limit": 500
+    },
+    "recent": { "from": "candidates", "order": "createdAt", "desc": true, "limit": 500 },
+    "hiresYear": {
+      "from": "candidates",
+      "where": { "stage": "hired", "stageSince": { "gte": "=slice(today(), 0, 4) + '-01-01'" } },
+      "count": true
+    },
+    "hiresMonth": {
+      "from": "candidates",
+      "where": { "stage": "hired", "stageSince": { "gte": "=slice(today(), 0, 7) + '-01'" } },
+      "count": true
+    },
+    "hires6m": {
+      "from": "candidates",
+      "where": {
+        "stage": "hired",
+        "stageSince": { "gte": "=slice(addDays(slice(today(), 0, 8) + '15', -150), 0, 7) + '-01'" }
+      },
+      "limit": 500
+    },
+    "pending": { "from": "interviews", "where": { "result": "pending" }, "order": "when", "limit": 500 },
+    "week": {
+      "from": "interviews",
+      "where": {
+        "when": {
+          "gte": "=addDays(today(), -(daysBetween('2024-01-01', today()) % 7) - 1) + 'T00:00:00Z'",
+          "lt": "=addDays(today(), 8 - (daysBetween('2024-01-01', today()) % 7)) + 'T00:00:00Z'"
+        }
+      },
+      "limit": 500
+    }
+  },
+  "root": {
+    "type": "Page",
+    "title": { "t": "overview.title" },
+    "subtitle": "=join([t('overview.openJobsCount', { count: data.openJobs ?? 0 }), t('pipeline.subtitle', { count: data.active ?? 0 })], ' · ')",
+    "children": [
+      {
+        "type": "Stats",
+        "items": [
+          {
+            "label": { "t": "overview.openJobs" },
+            "value": "=number(data.openJobs ?? 0)",
+            "note": { "t": "overview.paused", "count": "=data.pausedJobs ?? 0" }
+          },
+          {
+            "label": { "t": "overview.active" },
+            "value": "=number(data.active ?? 0)",
+            "note": {
+              "t": "overview.newThisWeek",
+              "count": "=count(data.recent, daysBetween(addDays(today(), -(daysBetween('2024-01-01', today()) % 7)), it.createdAt) >= 0)"
+            }
+          },
+          {
+            "label": { "t": "overview.interviewsWeek" },
+            "value": "=number(count(data.week, daysBetween(addDays(today(), -(daysBetween('2024-01-01', today()) % 7)), it.when) >= 0 && daysBetween(addDays(today(), -(daysBetween('2024-01-01', today()) % 7)), it.when) < 7))"
+          },
+          {
+            "label": { "t": "overview.needsFeedback" },
+            "value": "=number(count(data.pending, it.when < now() && includes(map(data.inProgress, it.id), it.candidate)))"
+          },
+          {
+            "label": { "t": "overview.hires" },
+            "value": "=number(data.hiresYear ?? 0)",
+            "note": { "t": "overview.hiresMonth", "count": "=data.hiresMonth ?? 0" },
+            "tone": "=data.hiresMonth ? 'success' : 'neutral'"
+          }
+        ]
+      },
+      {
+        "type": "Empty",
+        "visible": "=!data.all",
+        "icon": "chart",
+        "title": { "t": "overview.empty" },
+        "text": { "t": "overview.emptyText" }
+      },
+      {
+        "type": "Columns",
+        "visible": "=data.all > 0",
+        "children": [
+          {
+            "type": "Section",
+            "title": { "t": "overview.needsFeedback" },
+            "children": [
+              {
+                "type": "List",
+                "items": "=slice(filter(data.pending, it.when < now() && includes(map(data.inProgress, it.id), it.candidate)), 0, 6)",
+                "title": "=first(data.inProgress, it.id == item.candidate).name ?? item.candidateName",
+                "subtitle": "=join(filter([label('interviews', 'kind', item.kind), person(item.interviewer)], it), ' · ')",
+                "meta": "=ago(item.when)",
+                "leading": { "icon": "calendar" },
+                "on": {
+                  "press": { "open": "interview", "params": { "id": "=item.id", "candidate": "=item.candidate" } }
+                },
+                "empty": { "type": "Empty", "icon": "check", "title": { "t": "overview.allFeedback" } }
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": { "t": "overview.waiting" },
+            "description": { "t": "overview.waitingHint" },
+            "children": [
+              {
+                "type": "List",
+                "items": "=slice(sort(filter(data.inProgress, daysBetween(it.stageSince ?? it.createdAt, today()) > 7), it.stageSince ?? it.createdAt), 0, 6)",
+                "title": "=item.name",
+                "subtitle": "=join(filter([first(data.jobs, it.id == item.job).title, person(item.owner)], it), ' · ')",
+                "meta": "=t('card.days', { count: daysBetween(item.stageSince ?? item.createdAt, today()) ?? 0 })",
+                "leading": { "icon": "person" },
+                "status": { "field": "candidates.stage", "value": "=item.stage" },
+                "on": { "press": { "open": "candidate", "params": { "id": "=item.id" }, "as": "page" } },
+                "empty": { "type": "Empty", "icon": "check", "title": { "t": "overview.nobodyWaiting" } }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Columns",
+        "visible": "=data.all > 0",
+        "children": [
+          {
+            "type": "Section",
+            "title": { "t": "overview.byStage" },
+            "children": [
+              {
+                "type": "Chart",
+                "kind": "bars",
+                "items": "=['applied', 'screening', 'interview', 'offer']",
+                "label": "=label('candidates', 'stage', item)",
+                "value": "=count(data.inProgress, it.stage == item)",
+                "note": "=data.active > count(data.inProgress) ? t('overview.partial', { shown: count(data.inProgress), total: data.active }) : ''"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": { "t": "overview.bySource" },
+            "children": [
+              {
+                "type": "Chart",
+                "kind": "share",
+                "visible": "=count(data.recent, it.source) > 0",
+                "items": "=sort(group(filter(data.recent, it.source), 'source'), order('candidates', 'source', it.key))",
+                "label": "=label('candidates', 'source', item.key)",
+                "value": "=item.count",
+                "note": "=data.all > count(data.recent) ? t('overview.latest', { shown: count(data.recent) }) : ''"
+              },
+              {
+                "type": "Empty",
+                "visible": "=count(data.recent, it.source) == 0",
+                "icon": "chart",
+                "title": { "t": "overview.noSources" },
+                "text": { "t": "overview.noSourcesText" }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Columns",
+        "visible": "=data.all > 0",
+        "children": [
+          {
+            "type": "Section",
+            "title": { "t": "overview.funnel" },
+            "description": { "t": "overview.funnelHint" },
+            "children": [
+              {
+                "type": "Chart",
+                "kind": "funnel",
+                "items": "=['applied', 'screening', 'interview', 'offer', 'hired']",
+                "label": "=label('candidates', 'stage', item)",
+                "value": "=count(data.recent, (order('candidates', 'stage', it.stage == 'rejected' ? it.rejectedStage : it.stage) ?? 0) >= order('candidates', 'stage', item))",
+                "note": "=data.all > count(data.recent) ? t('overview.latest', { shown: count(data.recent) }) : ''"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": { "t": "overview.hiresByMonth" },
+            "children": [
+              {
+                "type": "Chart",
+                "kind": "line",
+                "visible": "=count(data.hires6m) > 0",
+                "items": "=map([5, 4, 3, 2, 1, 0], slice(addDays(slice(today(), 0, 8) + '15', -30 * it), 0, 7))",
+                "label": "=t('month.' + slice(item, 5, 7))",
+                "value": "=count(data.hires6m, slice(it.stageSince ?? '', 0, 7) == item)"
+              },
+              {
+                "type": "Empty",
+                "visible": "=count(data.hires6m) == 0",
+                "icon": "chart",
+                "title": { "t": "overview.noHires" },
+                "text": { "t": "overview.noHiresText" }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

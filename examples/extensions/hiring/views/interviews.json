@@ -1,0 +1,107 @@
+{
+  "ato": "2026-12",
+  "title": { "t": "interviewList.title" },
+  "state": { "show": "upcoming" },
+  "data": {
+    "pending": { "from": "interviews", "where": { "result": "pending" }, "order": "when", "limit": 500 },
+    "done": {
+      "from": "interviews",
+      "where": { "result": { "ne": "pending" } },
+      "order": "when",
+      "desc": true,
+      "limit": 500
+    },
+    "names": { "from": "candidates", "order": "updatedAt", "desc": true, "limit": 500 },
+    "inProgress": {
+      "from": "candidates",
+      "where": { "stage": { "in": ["applied", "screening", "interview", "offer"] } },
+      "limit": 500
+    }
+  },
+  "root": {
+    "type": "Page",
+    "title": { "t": "interviewList.title" },
+    "subtitle": { "t": "interviewList.subtitle", "count": "=count(data.pending, it.when >= now())" },
+    "actions": [
+      {
+        "type": "Button",
+        "label": { "t": "interview.schedule" },
+        "icon": "calendar",
+        "variant": "primary",
+        "on": { "press": { "open": "schedule" } }
+      }
+    ],
+    "children": [
+      {
+        "type": "Segmented",
+        "bind": "show",
+        "options": [
+          { "value": "upcoming", "label": { "t": "interviewList.upcoming" } },
+          {
+            "value": "feedback",
+            "label": {
+              "t": "interviewList.feedback",
+              "count": "=count(data.pending, it.when < now() && includes(map(data.inProgress, it.id), it.candidate))"
+            }
+          },
+          { "value": "done", "label": { "t": "interviewList.done" } }
+        ]
+      },
+      {
+        "type": "List",
+        "visible": "=state.show == 'upcoming'",
+        "items": "=filter(data.pending, it.when >= now())",
+        "title": "=first(data.names, it.id == item.candidate).name ?? item.candidateName",
+        "subtitle": "=join(filter([label('interviews', 'kind', item.kind), person(item.interviewer)], it), ' · ')",
+        "meta": "=date(item.when, 'datetime')",
+        "leading": { "icon": "calendar" },
+        "on": {
+          "press": { "open": "interview", "params": { "id": "=item.id", "candidate": "=item.candidate" } }
+        },
+        "empty": {
+          "type": "Empty",
+          "icon": "calendar",
+          "title": { "t": "interviewList.emptyUpcoming" },
+          "text": { "t": "interviewList.emptyUpcomingText" }
+        }
+      },
+      {
+        "type": "List",
+        "visible": "=state.show == 'feedback'",
+        "items": "=filter(data.pending, it.when < now() && includes(map(data.inProgress, it.id), it.candidate))",
+        "title": "=first(data.names, it.id == item.candidate).name ?? item.candidateName",
+        "subtitle": "=join(filter([label('interviews', 'kind', item.kind), person(item.interviewer)], it), ' · ')",
+        "meta": "=ago(item.when)",
+        "leading": { "icon": "calendar" },
+        "on": {
+          "press": { "open": "interview", "params": { "id": "=item.id", "candidate": "=item.candidate" } }
+        },
+        "empty": {
+          "type": "Empty",
+          "icon": "check",
+          "title": { "t": "interviewList.emptyFeedback" },
+          "text": { "t": "interviewList.emptyFeedbackText" }
+        }
+      },
+      {
+        "type": "List",
+        "visible": "=state.show == 'done'",
+        "items": "=data.done",
+        "title": "=first(data.names, it.id == item.candidate).name ?? item.candidateName",
+        "subtitle": "=join(filter([label('interviews', 'kind', item.kind), person(item.interviewer)], it), ' · ')",
+        "meta": "=date(item.when, 'datetime')",
+        "leading": { "icon": "calendar" },
+        "status": { "field": "interviews.result", "value": "=item.result" },
+        "on": {
+          "press": { "open": "interview", "params": { "id": "=item.id", "candidate": "=item.candidate" } }
+        },
+        "empty": {
+          "type": "Empty",
+          "icon": "calendar",
+          "title": { "t": "interviewList.emptyDone" },
+          "text": { "t": "interviewList.emptyDoneText" }
+        }
+      }
+    ]
+  }
+}

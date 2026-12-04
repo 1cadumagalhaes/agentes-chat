@@ -1,0 +1,32 @@
+{
+  "ato": "2026-12",
+  "presentation": "dialog",
+  "params": ["candidate"],
+  "title": { "t": "notes.add" },
+  "root": {
+    "type": "Page",
+    "title": { "t": "notes.add" },
+    "children": [
+      {
+        "type": "Form",
+        "table": "notes",
+        "record": "={ kind: 'call' }",
+        "fields": [
+          "kind",
+          { "field": "body", "label": { "t": "notes.details" }, "placeholder": { "t": "notes.bodyHint" } }
+        ],
+        "submit": { "t": "notes.add" },
+        "on": {
+          "submit": [
+            {
+              "data.insert": "notes",
+              "values": { "candidate": "=params.candidate", "kind": "=form.kind", "body": "=form.body" }
+            },
+            { "close": true },
+            { "toast": { "t": "notes.added" }, "tone": "success" }
+          ]
+        }
+      }
+    ]
+  }
+}

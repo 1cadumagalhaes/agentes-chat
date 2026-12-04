@@ -1,0 +1,40 @@
+{
+  "ato": "2026-12",
+  "presentation": "sheet",
+  "params": ["id"],
+  "data": {
+    "job": { "from": "jobs", "id": "=params.id" }
+  },
+  "title": { "t": "job.edit" },
+  "root": {
+    "type": "Page",
+    "title": { "t": "job.edit" },
+    "subtitle": "=data.job.title ?? ''",
+    "children": [
+      { "type": "Empty", "visible": "=!data.job", "icon": "file", "title": { "t": "job.gone" } },
+      {
+        "type": "Form",
+        "visible": "=data.job",
+        "table": "jobs",
+        "record": "=data.job",
+        "fields": [
+          "title",
+          "team",
+          "location",
+          "workModel",
+          "manager",
+          "openings",
+          { "field": "description", "placeholder": { "t": "job.descriptionHint" } }
+        ],
+        "submit": { "t": "common.save" },
+        "on": {
+          "submit": [
+            { "data.update": "jobs", "id": "=params.id", "values": "=form" },
+            { "close": true },
+            { "toast": { "t": "common.saved" }, "tone": "success" }
+          ]
+        }
+      }
+    ]
+  }
+}

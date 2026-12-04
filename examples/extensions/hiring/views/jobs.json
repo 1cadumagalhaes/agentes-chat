@@ -1,0 +1,92 @@
+{
+  "ato": "2026-12",
+  "title": { "t": "jobList.title" },
+  "state": { "status": "open", "q": "" },
+  "data": {
+    "jobs": {
+      "from": "jobs",
+      "where": { "status": "=state.status" },
+      "search": "=state.q",
+      "order": "updatedAt",
+      "desc": true,
+      "limit": 500
+    },
+    "all": { "from": "jobs", "count": true },
+    "candidates": {
+      "from": "candidates",
+      "where": { "stage": { "in": ["applied", "screening", "interview", "offer"] } },
+      "order": "updatedAt",
+      "desc": true,
+      "limit": 500
+    }
+  },
+  "root": {
+    "type": "Page",
+    "title": { "t": "jobList.title" },
+    "subtitle": { "t": "jobList.subtitle", "count": "=data.all ?? 0" },
+    "actions": [
+      {
+        "type": "Button",
+        "visible": "=data.all > 0",
+        "label": { "t": "job.new" },
+        "icon": "plus",
+        "variant": "primary",
+        "on": { "press": { "open": "new-job" } }
+      }
+    ],
+    "children": [
+      {
+        "type": "Stack",
+        "direction": "horizontal",
+        "gap": "small",
+        "align": "center",
+        "children": [
+          { "type": "SearchField", "bind": "q", "placeholder": { "t": "jobList.search" } },
+          {
+            "type": "Segmented",
+            "bind": "status",
+            "all": { "t": "jobList.all" },
+            "options": [
+              { "value": "open", "label": { "t": "jobList.open" } },
+              { "value": "paused", "label": { "t": "jobList.paused" } },
+              { "value": "closed", "label": { "t": "jobList.closed" } }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Table",
+        "items": "=data.jobs",
+        "table": "jobs",
+        "columns": [
+          { "field": "title" },
+          { "field": "team" },
+          { "field": "location" },
+          { "label": { "t": "jobs.workModel" }, "value": "=label('jobs', 'workModel', item.workModel)" },
+          { "field": "manager" },
+          {
+            "label": { "t": "candidates.label" },
+            "value": "=t('jobList.inProgressCount', { count: count(data.candidates, it.job == item.id) })",
+            "align": "end"
+          },
+          { "field": "status" }
+        ],
+        "on": { "press": { "open": "job", "params": { "id": "=item.id" }, "as": "page" } },
+        "empty": {
+          "type": "Empty",
+          "icon": "file",
+          "title": "=data.all ? t('jobList.noMatch') : t('jobList.empty')",
+          "text": "=data.all ? t('jobList.noMatchText') : t('jobList.emptyText')",
+          "action": {
+            "type": "Button",
+            "visible": "=!data.all",
+            "label": { "t": "job.new" },
+            "icon": "plus",
+            "variant": "primary",
+            "on": { "press": { "open": "new-job" } }
+          }
+        }
+      }
+    ]
+  }
+}

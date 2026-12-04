@@ -9,8 +9,9 @@ Nothing in it is code. The platform reads the package, draws its screens with it
 rest of the app, in the person's language, light or dark, on the web and on the phone), keeps its records, and turns
 its tables into tools for agents. The decision behind it is [ADR 0275](adr/0275-extensions-agentes-packages.md).
 
-Two complete examples live in [`examples/extensions`](../examples/extensions): `crm` (a pipeline board, contacts and an
-overview) and `support` (an inbox of tickets with their conversations).
+Three complete examples live in [`examples/extensions`](../examples/extensions): `crm` (a pipeline board, contacts and
+an overview), `support` (an inbox of tickets with their conversations) and `hiring` (jobs, candidates on a board, their
+interviews and each candidate's timeline of notes).
 
 ## What the platform guarantees
 

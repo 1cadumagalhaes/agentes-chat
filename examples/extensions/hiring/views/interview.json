@@ -1,0 +1,99 @@
+{
+  "ato": "2026-12",
+  "presentation": "sheet",
+  "params": ["id", "candidate", "from"],
+  "data": {
+    "interview": { "from": "interviews", "id": "=params.id" },
+    "candidate": { "from": "candidates", "id": "=params.candidate" }
+  },
+  "title": "=data.candidate.name ?? data.interview.candidateName",
+  "root": {
+    "type": "Page",
+    "title": "=data.candidate.name ?? data.interview.candidateName ?? ''",
+    "subtitle": "=data.interview ? join(filter([label('interviews', 'kind', data.interview.kind), date(data.interview.when, 'datetime')], it), ' · ') : ''",
+    "actions": [
+      {
+        "type": "Button",
+        "label": { "t": "feedback.record" },
+        "icon": "note",
+        "variant": "primary",
+        "visible": "=data.interview && data.interview.result == 'pending'",
+        "on": {
+          "press": { "open": "feedback", "params": { "id": "=params.id", "candidate": "=data.interview.candidate" } }
+        }
+      },
+      {
+        "type": "Menu",
+        "icon": "more",
+        "visible": "=data.interview",
+        "items": [
+          {
+            "label": { "t": "feedback.edit" },
+            "icon": "edit",
+            "visible": "=data.interview.result != 'pending'",
+            "on": {
+              "press": {
+                "open": "feedback",
+                "params": { "id": "=params.id", "candidate": "=data.interview.candidate" }
+              }
+            }
+          },
+          {
+            "label": { "t": "schedule.reschedule" },
+            "icon": "calendar",
+            "visible": "=data.interview.result == 'pending'",
+            "on": {
+              "press": {
+                "open": "schedule",
+                "params": { "candidate": "=data.interview.candidate", "id": "=params.id" }
+              }
+            }
+          },
+          {
+            "label": { "t": "interview.prepare" },
+            "icon": "sparkle",
+            "visible": "=data.interview.result == 'pending' && data.interview.when > now()",
+            "on": {
+              "press": {
+                "ask": {
+                  "t": "interview.prepareText",
+                  "kind": "=lower(label('interviews', 'kind', data.interview.kind))",
+                  "name": "=data.candidate.name ?? data.interview.candidateName",
+                  "when": "=date(data.interview.when, 'datetime')"
+                }
+              }
+            }
+          },
+          {
+            "label": { "t": "interview.openCandidate" },
+            "icon": "person",
+            "visible": "=params.from != 'candidate'",
+            "on": { "press": { "open": "candidate", "params": { "id": "=data.interview.candidate" }, "as": "page" } }
+          },
+          {
+            "label": { "t": "interview.delete" },
+            "icon": "trash",
+            "tone": "danger",
+            "on": { "press": [{ "data.delete": "interviews", "id": "=params.id" }, { "close": true }] }
+          }
+        ]
+      }
+    ],
+    "children": [
+      { "type": "Empty", "visible": "=!data.interview", "icon": "calendar", "title": { "t": "interview.gone" } },
+      {
+        "type": "Notice",
+        "visible": "=data.interview.result == 'pending' && data.interview.when < now()",
+        "tone": "warning",
+        "text": { "t": "interview.overdue" }
+      },
+      {
+        "type": "Detail",
+        "visible": "=data.interview",
+        "record": "=data.interview",
+        "table": "interviews",
+        "fields": ["when", "kind", "interviewer", "result", "feedback"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "ato": "2026-12",
+  "presentation": "dialog",
+  "params": ["id"],
+  "data": {
+    "candidate": { "from": "candidates", "id": "=params.id" },
+    "pending": {
+      "from": "interviews",
+      "where": { "candidate": "=params.id", "result": "pending" },
+      "order": "when",
+      "limit": 20
+    }
+  },
+  "title": { "t": "reject.title" },
+  "root": {
+    "type": "Page",
+    "title": { "t": "reject.title" },
+    "subtitle": "=data.candidate.name",
+    "children": [
+      { "type": "Empty", "visible": "=!data.candidate", "icon": "person", "title": { "t": "candidate.gone" } },
+      { "type": "Notice", "visible": "=data.candidate", "tone": "info", "text": { "t": "reject.notice" } },
+      {
+        "type": "Notice",
+        "visible": "=data.candidate && count(data.pending, it.when >= now()) > 0",
+        "tone": "warning",
+        "text": { "t": "reject.stillScheduled", "count": "=count(data.pending, it.when >= now())" }
+      },
+      {
+        "type": "Form",
+        "visible": "=data.candidate",
+        "table": "candidates",
+        "fields": [
+          { "field": "rejectReason", "required": true },
+          {
+            "key": "note",
+            "type": "text",
+            "label": { "t": "reject.note" },
+            "multiline": true,
+            "placeholder": { "t": "reject.notePlaceholder" }
+          }
+        ],
+        "submit": { "t": "reject.submit" },
+        "on": {
+          "submit": [
+            {
+              "data.update": "candidates",
+              "id": "=params.id",
+              "values": {
+                "stage": "rejected",
+                "stageSince": "=today()",
+                "rejectReason": "=form.rejectReason",
+                "rejectedStage": "=includes(['applied', 'screening', 'interview', 'offer'], data.candidate.stage) ? data.candidate.stage : null"
+              }
+            },
+            {
+              "data.insert": "notes",
+              "values": {
+                "candidate": "=params.id",
+                "kind": "decision",
+                "body": "=form.note ? t('reject.noteWith', { reason: label('candidates', 'rejectReason', form.rejectReason), note: form.note }) : t('reject.noteBody', { reason: label('candidates', 'rejectReason', form.rejectReason) })"
+              }
+            },
+            { "close": true },
+            { "toast": { "t": "reject.done", "name": "=data.candidate.name" } }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "ato": "2026-12",
+  "presentation": "dialog",
+  "params": ["id"],
+  "data": {
+    "note": { "from": "notes", "id": "=params.id" }
+  },
+  "title": { "t": "notes.item" },
+  "root": {
+    "type": "Page",
+    "title": { "t": "notes.item" },
+    "subtitle": "=data.note ? join(filter([person(data.note.createdBy), label('notes', 'kind', data.note.kind), date(data.note.createdAt, 'datetime')], it), ' · ') : ''",
+    "children": [
+      { "type": "Empty", "visible": "=!data.note", "icon": "note", "title": { "t": "note.gone" } },
+      { "type": "Text", "visible": "=data.note", "value": "=data.note.body" },
+      {
+        "type": "Stack",
+        "visible": "=data.note",
+        "direction": "horizontal",
+        "justify": "end",
+        "children": [
+          {
+            "type": "Button",
+            "label": { "t": "note.delete" },
+            "icon": "trash",
+            "variant": "danger",
+            "on": {
+              "press": [
+                { "data.delete": "notes", "id": "=params.id" },
+                { "close": true },
+                { "toast": { "t": "note.deleted" } }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

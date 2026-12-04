@@ -1,0 +1,51 @@
+{
+  "ato": "2026-12",
+  "presentation": "dialog",
+  "params": ["id", "candidate"],
+  "data": {
+    "interview": { "from": "interviews", "id": "=params.id" },
+    "candidate": { "from": "candidates", "id": "=params.candidate" }
+  },
+  "title": { "t": "feedback.title" },
+  "root": {
+    "type": "Page",
+    "title": { "t": "feedback.title" },
+    "subtitle": "=data.interview ? join(filter([data.candidate.name ?? data.interview.candidateName, label('interviews', 'kind', data.interview.kind)], it), ' · ') : ''",
+    "children": [
+      { "type": "Empty", "visible": "=!data.interview", "icon": "calendar", "title": { "t": "interview.gone" } },
+      {
+        "type": "Form",
+        "visible": "=data.interview",
+        "table": "interviews",
+        "record": "=data.interview",
+        "fields": [
+          {
+            "key": "outcome",
+            "type": "choice",
+            "label": { "t": "interviews.result" },
+            "required": true,
+            "options": [
+              { "value": "advance", "label": { "t": "result.advance" } },
+              { "value": "hold", "label": { "t": "result.hold" } },
+              { "value": "decline", "label": { "t": "result.decline" } }
+            ],
+            "value": "=data.interview.result != 'pending' ? data.interview.result : null"
+          },
+          { "field": "feedback", "required": true, "placeholder": { "t": "feedback.placeholder" } }
+        ],
+        "submit": { "t": "feedback.save" },
+        "on": {
+          "submit": [
+            {
+              "data.update": "interviews",
+              "id": "=params.id",
+              "values": { "result": "=form.outcome", "feedback": "=form.feedback" }
+            },
+            { "close": true },
+            { "toast": { "t": "feedback.saved" }, "tone": "success" }
+          ]
+        }
+      }
+    ]
+  }
+}

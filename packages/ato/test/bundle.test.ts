@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import {
   capabilitiesOf,
@@ -24,7 +25,33 @@ const codes = (read: PackageRead) =>
 const notes = (root: unknown, extra: Record<string, unknown> = {}) =>
   files({ "extension.json": MANIFEST, "data/schema.json": SCHEMA, "views/home.json": view(root, extra) });
 
+/** Every folder in `examples/extensions`: each one is a whole package. */
+const EXAMPLE_NAMES = readdirSync(EXAMPLES)
+  .filter((name) => statSync(join(EXAMPLES, name)).isDirectory())
+  .sort();
+
+/** A language's keys without their plural endings: each language picks its own plural forms. */
+const textKeys = (messages: Readonly<Record<string, string>>) =>
+  [...new Set(Object.keys(messages).map((k) => k.replace(/_(zero|one|two|few|many|other)$/, "")))].sort();
+
 describe("example packages", () => {
+  test("every folder of examples/extensions is checked, the three examples among them", () => {
+    expect(EXAMPLE_NAMES).toEqual(expect.arrayContaining(["crm", "hiring", "support"]));
+  });
+
+  test.each(EXAMPLE_NAMES)(
+    "%s reads clean, with its guide, its README and every text in English and Portuguese",
+    (name) => {
+      const { bundle, signature } = ok(readPackage(readFolder(join(EXAMPLES, name))));
+      expect(bundle.manifest.id).toBe(`acme.${name}`);
+      expect(signature).toBeNull();
+      expect(bundle.guide?.trim()).toBeTruthy();
+      expect(bundle.readme?.trim()).toBeTruthy();
+      expect(Object.keys(bundle.locales).sort()).toEqual(["en", "pt-BR"]);
+      expect(textKeys(bundle.locales["pt-BR"] ?? {})).toEqual(textKeys(bundle.locales.en ?? {}));
+    },
+  );
+
   test("the CRM reads clean", () => {
     const { bundle, signature } = ok(readPackage(readFolder(join(EXAMPLES, "crm"))));
     expect(bundle.manifest.id).toBe("acme.crm");
@@ -72,6 +99,44 @@ describe("example packages", () => {
     const tr = translationsOf(bundle);
     expect(staticText(bundle.manifest.name, tr, ["pt-BR", "en"])).toBe("Suporte");
     expect(staticText(bundle.manifest.name, tr, ["fr", "en"])).toBe("Support");
+  });
+
+  test("the hiring pipeline reads clean: agents only read the jobs, and deleting asks first", () => {
+    const { bundle } = ok(readPackage(readFolder(join(EXAMPLES, "hiring"))));
+    expect(capabilitiesOf(bundle)).toEqual({
+      tables: [
+        { name: "candidates", agents: { read: true, write: true, delete: false } },
+        { name: "interviews", agents: { read: true, write: true, delete: false } },
+        { name: "jobs", agents: { read: true, write: false, delete: false } },
+        { name: "notes", agents: { read: true, write: true, delete: false } },
+      ],
+      writes: [
+        "candidates.delete",
+        "candidates.insert",
+        "candidates.update",
+        "interviews.delete",
+        "interviews.insert",
+        "interviews.update",
+        "jobs.delete",
+        "jobs.insert",
+        "jobs.update",
+        "notes.delete",
+        "notes.insert",
+      ],
+      pages: ["pipeline", "candidates", "jobs", "interviews", "overview"],
+      links: true,
+      ask: true,
+      sensitive: ["candidates.delete", "interviews.delete", "jobs.delete", "notes.delete"],
+    });
+    // People add notes and may delete one, but never edit them: a note reads as it was written.
+    expect(bundle.ops["notes.insert"]).toEqual(["body", "candidate", "kind"]);
+    expect(bundle.ops["notes.update"]).toBeUndefined();
+    // An interview keeps its candidate; what changes is when, who, how it went.
+    expect(bundle.ops["interviews.update"]).toEqual(["feedback", "interviewer", "kind", "result", "when"]);
+    expect(bundle.ops["candidates.update"]).not.toContain("job");
+    const tr = translationsOf(bundle);
+    expect(staticText(bundle.manifest.name, tr, ["pt-BR", "en"])).toBe("Recrutamento");
+    expect(staticText(bundle.manifest.name, tr, ["fr", "en"])).toBe("Hiring");
   });
 
   test("a zip made from a folder (one folder around everything) reads the same", () => {

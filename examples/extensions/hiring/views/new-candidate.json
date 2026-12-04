@@ -1,0 +1,98 @@
+{
+  "ato": "2026-12",
+  "presentation": "sheet",
+  "params": ["job"],
+  "state": { "job": "=params.job" },
+  "data": {
+    "job": { "from": "jobs", "id": "=state.job" },
+    "jobs": { "from": "jobs", "where": { "status": { "ne": "closed" } }, "order": "title", "limit": 500 }
+  },
+  "title": { "t": "candidate.new" },
+  "root": {
+    "type": "Page",
+    "title": { "t": "candidate.new" },
+    "subtitle": "=params.job ? (data.job ? t('candidate.forJob', { job: data.job.title }) : '') : (state.job ? '' : t('candidate.pickJob'))",
+    "children": [
+      {
+        "type": "List",
+        "visible": "=!state.job",
+        "items": "=data.jobs",
+        "title": "=item.title",
+        "subtitle": "=join(filter([item.team, item.location], it), ' · ')",
+        "leading": { "icon": "file" },
+        "status": { "field": "jobs.status", "value": "=item.status == 'paused' ? item.status : null" },
+        "on": { "press": { "set": { "job": "=item.id" } } },
+        "empty": {
+          "type": "Empty",
+          "icon": "file",
+          "title": { "t": "candidate.noJobs" },
+          "text": { "t": "pipeline.noJobsText" },
+          "action": {
+            "type": "Button",
+            "label": { "t": "job.new" },
+            "icon": "plus",
+            "variant": "primary",
+            "on": { "press": [{ "close": true }, { "open": "new-job" }] }
+          }
+        }
+      },
+      {
+        "type": "Stack",
+        "visible": "=state.job && !params.job",
+        "direction": "horizontal",
+        "gap": "small",
+        "align": "center",
+        "wrap": true,
+        "children": [
+          { "type": "Text", "value": { "t": "candidate.forJob", "job": "=data.job.title ?? ''" } },
+          {
+            "type": "Button",
+            "label": { "t": "candidate.changeJob" },
+            "icon": "edit",
+            "variant": "ghost",
+            "on": { "press": { "set": { "job": null } } }
+          }
+        ]
+      },
+      {
+        "type": "Form",
+        "visible": "=state.job && data.job",
+        "table": "candidates",
+        "fields": [
+          "name",
+          "email",
+          "phone",
+          "profile",
+          "source",
+          { "field": "owner", "placeholder": { "t": "common.youIfEmpty" } },
+          { "field": "summary", "placeholder": { "t": "candidate.summaryHint" } }
+        ],
+        "submit": { "t": "candidate.create" },
+        "on": {
+          "submit": [
+            {
+              "data.insert": "candidates",
+              "values": {
+                "name": "=form.name",
+                "email": "=form.email",
+                "phone": "=form.phone",
+                "profile": "=form.profile",
+                "source": "=form.source",
+                "owner": "=form.owner || user.id",
+                "summary": "=form.summary",
+                "job": "=state.job",
+                "stage": "applied",
+                "stageSince": "=today()"
+              }
+            },
+            { "close": true },
+            {
+              "toast": { "t": "candidate.created", "name": "=result.name", "job": "=data.job.title" },
+              "tone": "success"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

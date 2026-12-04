@@ -14,7 +14,8 @@
   `packages/db/src/schema/extensions.ts` (migration 0392); routes `apps/server/src/routes/app/extensions.ts`; client
   `packages/client/src/extensions/*`; web `components/extensions/*`, `pages/ExtensionPage.tsx`, routes
   `org.$orgId.extensions.*`, `pages/agent/ExtensionAccess.tsx`; author tools `scripts/ato.ts` (`bun run ato`);
-  examples `examples/extensions/crm` and `examples/extensions/support`; the authors' guide `docs/extensions.md`
+  examples `examples/extensions/crm`, `examples/extensions/support` and `examples/extensions/hiring`; the authors'
+  guide `docs/extensions.md`
 
 ## Context
 

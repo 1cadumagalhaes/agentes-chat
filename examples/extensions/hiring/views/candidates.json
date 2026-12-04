@@ -1,0 +1,103 @@
+{
+  "ato": "2026-12",
+  "title": { "t": "candidateList.title" },
+  "state": { "q": "", "stage": null, "source": null },
+  "data": {
+    "candidates": {
+      "from": "candidates",
+      "search": "=state.q",
+      "where": { "stage": "=state.stage", "source": "=state.source" },
+      "order": "updatedAt",
+      "desc": true,
+      "limit": 500
+    },
+    "matching": {
+      "from": "candidates",
+      "search": "=state.q",
+      "where": { "stage": "=state.stage", "source": "=state.source" },
+      "count": true
+    },
+    "all": { "from": "candidates", "count": true },
+    "jobs": { "from": "jobs", "order": "title", "limit": 500 }
+  },
+  "root": {
+    "type": "Page",
+    "title": { "t": "candidateList.title" },
+    "subtitle": { "t": "candidateList.subtitle", "count": "=data.all ?? 0" },
+    "actions": [
+      {
+        "type": "Button",
+        "visible": "=count(data.jobs) > 0 && (state.q || state.stage || state.source || data.all > 0)",
+        "label": { "t": "candidate.new" },
+        "icon": "plus",
+        "variant": "primary",
+        "on": { "press": { "open": "new-candidate" } }
+      }
+    ],
+    "children": [
+      {
+        "type": "Stack",
+        "direction": "horizontal",
+        "gap": "small",
+        "align": "center",
+        "wrap": true,
+        "children": [
+          { "type": "SearchField", "bind": "q", "placeholder": { "t": "common.searchCandidates" } },
+          {
+            "type": "Select",
+            "bind": "stage",
+            "field": "candidates.stage",
+            "all": { "t": "candidateList.allStages" },
+            "placeholder": { "t": "candidates.stage" }
+          },
+          {
+            "type": "Select",
+            "bind": "source",
+            "field": "candidates.source",
+            "all": { "t": "candidateList.allSources" },
+            "placeholder": { "t": "candidates.source" }
+          }
+        ]
+      },
+      {
+        "type": "Text",
+        "visible": "=data.matching > count(data.candidates)",
+        "style": "caption",
+        "value": { "t": "common.capped", "shown": "=count(data.candidates)" }
+      },
+      {
+        "type": "Table",
+        "items": "=data.candidates",
+        "table": "candidates",
+        "columns": [
+          { "field": "name" },
+          { "label": { "t": "candidateList.job" }, "value": "=first(data.jobs, it.id == item.job).title" },
+          { "field": "stage" },
+          {
+            "label": { "t": "candidates.rating" },
+            "value": "=item.rating ? slice('★★★★★', 0, round(item.rating)) + slice('☆☆☆☆☆', round(item.rating)) : ''"
+          },
+          { "field": "owner" },
+          { "label": { "t": "candidateList.added" }, "value": "=ago(item.createdAt)" }
+        ],
+        "on": { "press": { "open": "candidate", "params": { "id": "=item.id" }, "as": "page" } },
+        "empty": {
+          "type": "Empty",
+          "icon": "person",
+          "title": "=state.q || state.stage || state.source ? t('candidateList.noMatch') : (count(data.jobs) ? t('candidateList.empty') : t('pipeline.noJobs'))",
+          "text": "=state.q || state.stage || state.source ? t('candidateList.noMatchText') : (count(data.jobs) ? t('candidateList.emptyText') : t('pipeline.noJobsText'))",
+          "action": {
+            "type": "Button",
+            "visible": "=!state.q && !state.stage && !state.source",
+            "label": "=count(data.jobs) ? t('candidate.new') : t('job.new')",
+            "icon": "plus",
+            "variant": "primary",
+            "on": {
+              "press": { "if": "=count(data.jobs)", "then": { "open": "new-candidate" }, "else": { "open": "new-job" } }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

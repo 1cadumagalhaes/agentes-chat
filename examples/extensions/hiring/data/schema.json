@@ -1,0 +1,194 @@
+{
+  "ato": "2026-12",
+  "tables": {
+    "jobs": {
+      "label": { "t": "jobs.label" },
+      "item": { "t": "jobs.item" },
+      "description": { "t": "jobs.about" },
+      "title": "title",
+      "agents": { "write": false },
+      "fields": {
+        "title": { "type": "text", "label": { "t": "jobs.title" }, "required": true, "max": 120 },
+        "team": { "type": "text", "label": { "t": "jobs.team" }, "max": 80 },
+        "location": { "type": "text", "label": { "t": "jobs.location" }, "max": 120 },
+        "workModel": {
+          "type": "choice",
+          "label": { "t": "jobs.workModel" },
+          "options": [
+            { "id": "remote", "label": { "t": "workModel.remote" } },
+            { "id": "hybrid", "label": { "t": "workModel.hybrid" } },
+            { "id": "onsite", "label": { "t": "workModel.onsite" } }
+          ]
+        },
+        "status": {
+          "type": "choice",
+          "label": { "t": "jobs.status" },
+          "required": true,
+          "default": "open",
+          "options": [
+            { "id": "open", "label": { "t": "jobStatus.open" }, "tone": "success" },
+            { "id": "paused", "label": { "t": "jobStatus.paused" }, "tone": "warning" },
+            { "id": "closed", "label": { "t": "jobStatus.closed" }, "tone": "neutral" }
+          ]
+        },
+        "manager": { "type": "person", "label": { "t": "jobs.manager" } },
+        "openings": { "type": "number", "label": { "t": "jobs.openings" }, "min": 1, "max": 99, "default": 1 },
+        "description": { "type": "text", "label": { "t": "jobs.description" }, "multiline": true, "max": 3000 }
+      }
+    },
+    "candidates": {
+      "label": { "t": "candidates.label" },
+      "item": { "t": "candidates.item" },
+      "description": { "t": "candidates.about" },
+      "title": "name",
+      "fields": {
+        "name": { "type": "text", "label": { "t": "candidates.name" }, "required": true, "max": 120 },
+        "email": { "type": "email", "label": { "t": "candidates.email" } },
+        "phone": { "type": "phone", "label": { "t": "candidates.phone" } },
+        "profile": { "type": "url", "label": { "t": "candidates.profile" } },
+        "job": {
+          "type": "text",
+          "label": { "t": "candidates.job" },
+          "description": { "t": "candidates.jobHint" },
+          "required": true,
+          "max": 64
+        },
+        "stage": {
+          "type": "choice",
+          "label": { "t": "candidates.stage" },
+          "required": true,
+          "default": "applied",
+          "options": [
+            { "id": "applied", "label": { "t": "stage.applied" }, "tone": "neutral" },
+            { "id": "screening", "label": { "t": "stage.screening" }, "tone": "info" },
+            { "id": "interview", "label": { "t": "stage.interview" }, "tone": "info" },
+            { "id": "offer", "label": { "t": "stage.offer" }, "tone": "warning" },
+            { "id": "hired", "label": { "t": "stage.hired" }, "tone": "success" },
+            { "id": "rejected", "label": { "t": "stage.rejected" }, "tone": "danger" }
+          ]
+        },
+        "stageSince": {
+          "type": "date",
+          "label": { "t": "candidates.stageSince" },
+          "description": { "t": "candidates.stageSinceHint" }
+        },
+        "source": {
+          "type": "choice",
+          "label": { "t": "candidates.source" },
+          "options": [
+            { "id": "referral", "label": { "t": "source.referral" } },
+            { "id": "job_board", "label": { "t": "source.jobBoard" } },
+            { "id": "website", "label": { "t": "source.website" } },
+            { "id": "sourcing", "label": { "t": "source.sourcing" } },
+            { "id": "agency", "label": { "t": "source.agency" } },
+            { "id": "other", "label": { "t": "source.other" } }
+          ]
+        },
+        "rating": {
+          "type": "number",
+          "label": { "t": "candidates.rating" },
+          "description": { "t": "candidates.ratingHint" },
+          "min": 1,
+          "max": 5
+        },
+        "owner": { "type": "person", "label": { "t": "candidates.owner" } },
+        "summary": { "type": "text", "label": { "t": "candidates.summary" }, "multiline": true, "max": 1000 },
+        "rejectReason": {
+          "type": "choice",
+          "label": { "t": "candidates.rejectReason" },
+          "options": [
+            { "id": "fit", "label": { "t": "reason.fit" } },
+            { "id": "skills", "label": { "t": "reason.skills" } },
+            { "id": "salary", "label": { "t": "reason.salary" } },
+            { "id": "withdrew", "label": { "t": "reason.withdrew" } },
+            { "id": "filled", "label": { "t": "reason.filled" } },
+            { "id": "other", "label": { "t": "reason.other" } }
+          ]
+        },
+        "rejectedStage": {
+          "type": "choice",
+          "label": { "t": "candidates.rejectedStage" },
+          "options": [
+            { "id": "applied", "label": { "t": "stage.applied" } },
+            { "id": "screening", "label": { "t": "stage.screening" } },
+            { "id": "interview", "label": { "t": "stage.interview" } },
+            { "id": "offer", "label": { "t": "stage.offer" } }
+          ]
+        }
+      }
+    },
+    "interviews": {
+      "label": { "t": "interviews.label" },
+      "item": { "t": "interviews.item" },
+      "description": { "t": "interviews.about" },
+      "title": "candidateName",
+      "fields": {
+        "candidate": {
+          "type": "text",
+          "label": { "t": "interviews.candidate" },
+          "description": { "t": "interviews.candidateHint" },
+          "required": true,
+          "max": 64
+        },
+        "candidateName": { "type": "text", "label": { "t": "interviews.candidateName" }, "required": true, "max": 120 },
+        "when": { "type": "datetime", "label": { "t": "interviews.when" }, "required": true },
+        "kind": {
+          "type": "choice",
+          "label": { "t": "interviews.kind" },
+          "required": true,
+          "default": "screening",
+          "options": [
+            { "id": "screening", "label": { "t": "kind.screening" } },
+            { "id": "technical", "label": { "t": "kind.technical" } },
+            { "id": "culture", "label": { "t": "kind.culture" } },
+            { "id": "final", "label": { "t": "kind.final" } }
+          ]
+        },
+        "interviewer": { "type": "person", "label": { "t": "interviews.interviewer" } },
+        "result": {
+          "type": "choice",
+          "label": { "t": "interviews.result" },
+          "required": true,
+          "default": "pending",
+          "options": [
+            { "id": "pending", "label": { "t": "result.pending" }, "tone": "neutral" },
+            { "id": "advance", "label": { "t": "result.advance" }, "tone": "success" },
+            { "id": "hold", "label": { "t": "result.hold" }, "tone": "warning" },
+            { "id": "decline", "label": { "t": "result.decline" }, "tone": "danger" }
+          ]
+        },
+        "feedback": { "type": "text", "label": { "t": "interviews.feedback" }, "multiline": true, "max": 3000 }
+      }
+    },
+    "notes": {
+      "label": { "t": "notes.label" },
+      "item": { "t": "notes.item" },
+      "description": { "t": "notes.about" },
+      "title": "body",
+      "fields": {
+        "candidate": {
+          "type": "text",
+          "label": { "t": "notes.candidate" },
+          "description": { "t": "notes.candidateHint" },
+          "required": true,
+          "max": 64
+        },
+        "body": { "type": "text", "label": { "t": "notes.body" }, "required": true, "multiline": true, "max": 3000 },
+        "kind": {
+          "type": "choice",
+          "label": { "t": "notes.kind" },
+          "required": true,
+          "default": "note",
+          "options": [
+            { "id": "note", "label": { "t": "noteKind.note" } },
+            { "id": "call", "label": { "t": "noteKind.call" } },
+            { "id": "email", "label": { "t": "noteKind.email" } },
+            { "id": "screening", "label": { "t": "noteKind.screening" }, "tone": "info" },
+            { "id": "feedback", "label": { "t": "noteKind.feedback" }, "tone": "info" },
+            { "id": "decision", "label": { "t": "noteKind.decision" }, "tone": "warning" }
+          ]
+        }
+      }
+    }
+  }
+}

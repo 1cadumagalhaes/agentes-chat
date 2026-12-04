@@ -1,0 +1,541 @@
+{
+  "ato": "2026-12",
+  "params": ["id"],
+  "state": { "tab": "notes" },
+  "data": {
+    "candidate": { "from": "candidates", "id": "=params.id" },
+    "jobs": { "from": "jobs", "order": "title", "limit": 500 },
+    "interviews": {
+      "from": "interviews",
+      "where": { "candidate": "=params.id" },
+      "order": "when",
+      "desc": true,
+      "limit": 100
+    },
+    "notes": { "from": "notes", "where": { "candidate": "=params.id" }, "order": "createdAt", "limit": 500 }
+  },
+  "title": "=data.candidate.name",
+  "root": {
+    "type": "Page",
+    "title": "=data.candidate.name ?? ''",
+    "subtitle": "=data.candidate ? join(filter([first(data.jobs, it.id == data.candidate.job).title, label('candidates', 'source', data.candidate.source)], it), ' · ') : ''",
+    "actions": [
+      {
+        "type": "Button",
+        "label": {
+          "t": "candidate.moveTo",
+          "stage": "=label('candidates', 'stage', data.candidate.stage == 'applied' ? 'screening' : (data.candidate.stage == 'screening' ? 'interview' : 'offer'))"
+        },
+        "variant": "primary",
+        "visible": "=data.candidate && includes(['applied', 'screening', 'interview'], data.candidate.stage)",
+        "on": {
+          "press": [
+            {
+              "data.update": "candidates",
+              "id": "=params.id",
+              "values": {
+                "stage": "=data.candidate.stage == 'applied' ? 'screening' : (data.candidate.stage == 'screening' ? 'interview' : 'offer')",
+                "stageSince": "=today()"
+              }
+            },
+            {
+              "toast": {
+                "t": "candidate.moved",
+                "name": "=result.name",
+                "stage": "=label('candidates', 'stage', result.stage)"
+              },
+              "tone": "success"
+            }
+          ]
+        }
+      },
+      {
+        "type": "Button",
+        "label": { "t": "candidate.hire" },
+        "variant": "primary",
+        "visible": "=data.candidate && data.candidate.stage == 'offer'",
+        "on": {
+          "press": [
+            {
+              "data.update": "candidates",
+              "id": "=params.id",
+              "values": { "stage": "hired", "stageSince": "=today()" },
+              "confirm": { "t": "candidate.hireConfirm", "name": "=data.candidate.name" }
+            },
+            { "toast": { "t": "candidate.hired", "name": "=result.name" }, "tone": "success" }
+          ]
+        }
+      },
+      {
+        "type": "Menu",
+        "label": { "t": "candidate.moveMenu" },
+        "icon": "board",
+        "visible": "=data.candidate",
+        "items": [
+          {
+            "label": { "t": "candidate.moveTo", "stage": "=label('candidates', 'stage', 'applied')" },
+            "icon": "board",
+            "visible": "=includes(['screening', 'interview', 'offer'], data.candidate.stage)",
+            "on": {
+              "press": [
+                {
+                  "data.update": "candidates",
+                  "id": "=params.id",
+                  "values": { "stage": "applied", "stageSince": "=today()" }
+                },
+                {
+                  "toast": {
+                    "t": "candidate.moved",
+                    "name": "=result.name",
+                    "stage": "=label('candidates', 'stage', result.stage)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "label": { "t": "candidate.moveTo", "stage": "=label('candidates', 'stage', 'screening')" },
+            "icon": "board",
+            "visible": "=includes(['interview', 'offer'], data.candidate.stage)",
+            "on": {
+              "press": [
+                {
+                  "data.update": "candidates",
+                  "id": "=params.id",
+                  "values": { "stage": "screening", "stageSince": "=today()" }
+                },
+                {
+                  "toast": {
+                    "t": "candidate.moved",
+                    "name": "=result.name",
+                    "stage": "=label('candidates', 'stage', result.stage)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "label": { "t": "candidate.moveTo", "stage": "=label('candidates', 'stage', 'interview')" },
+            "icon": "board",
+            "visible": "=includes(['applied', 'offer'], data.candidate.stage)",
+            "on": {
+              "press": [
+                {
+                  "data.update": "candidates",
+                  "id": "=params.id",
+                  "values": { "stage": "interview", "stageSince": "=today()" }
+                },
+                {
+                  "toast": {
+                    "t": "candidate.moved",
+                    "name": "=result.name",
+                    "stage": "=label('candidates', 'stage', result.stage)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "label": { "t": "candidate.moveTo", "stage": "=label('candidates', 'stage', 'offer')" },
+            "icon": "board",
+            "visible": "=includes(['applied', 'screening', 'hired'], data.candidate.stage)",
+            "on": {
+              "press": {
+                "if": "=data.candidate.stage == 'hired'",
+                "then": [
+                  {
+                    "data.update": "candidates",
+                    "id": "=params.id",
+                    "values": { "stage": "offer", "stageSince": "=today()" },
+                    "confirm": { "t": "candidate.unhireConfirm", "name": "=data.candidate.name" }
+                  },
+                  {
+                    "toast": {
+                      "t": "candidate.moved",
+                      "name": "=result.name",
+                      "stage": "=label('candidates', 'stage', result.stage)"
+                    }
+                  }
+                ],
+                "else": [
+                  {
+                    "data.update": "candidates",
+                    "id": "=params.id",
+                    "values": { "stage": "offer", "stageSince": "=today()" }
+                  },
+                  {
+                    "toast": {
+                      "t": "candidate.moved",
+                      "name": "=result.name",
+                      "stage": "=label('candidates', 'stage', result.stage)"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "label": { "t": "candidate.moveTo", "stage": "=label('candidates', 'stage', 'hired')" },
+            "icon": "flag",
+            "visible": "=includes(['applied', 'screening', 'interview'], data.candidate.stage)",
+            "on": {
+              "press": [
+                {
+                  "data.update": "candidates",
+                  "id": "=params.id",
+                  "values": { "stage": "hired", "stageSince": "=today()" },
+                  "confirm": { "t": "candidate.hireConfirm", "name": "=data.candidate.name" }
+                },
+                { "toast": { "t": "candidate.hired", "name": "=result.name" }, "tone": "success" }
+              ]
+            }
+          },
+          {
+            "label": {
+              "t": "candidate.bringBack",
+              "stage": "=label('candidates', 'stage', data.candidate.rejectedStage ?? 'applied')"
+            },
+            "icon": "refresh",
+            "visible": "=data.candidate.stage == 'rejected'",
+            "on": {
+              "press": [
+                {
+                  "data.update": "candidates",
+                  "id": "=params.id",
+                  "values": {
+                    "stage": "=data.candidate.rejectedStage ?? 'applied'",
+                    "stageSince": "=today()",
+                    "rejectReason": null,
+                    "rejectedStage": null
+                  },
+                  "confirm": {
+                    "t": "candidate.bringBackConfirm",
+                    "name": "=data.candidate.name",
+                    "stage": "=label('candidates', 'stage', data.candidate.rejectedStage ?? 'applied')"
+                  }
+                },
+                {
+                  "toast": {
+                    "t": "candidate.moved",
+                    "name": "=result.name",
+                    "stage": "=label('candidates', 'stage', result.stage)"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "type": "Menu",
+        "icon": "more",
+        "visible": "=data.candidate",
+        "items": [
+          {
+            "label": { "t": "interview.schedule" },
+            "icon": "calendar",
+            "visible": "=data.candidate.stage != 'rejected' && data.candidate.stage != 'hired'",
+            "on": { "press": { "open": "schedule", "params": { "candidate": "=params.id" } } }
+          },
+          {
+            "label": { "t": "candidate.screen" },
+            "icon": "sparkle",
+            "visible": "=includes(['applied', 'screening'], data.candidate.stage)",
+            "on": {
+              "press": {
+                "ask": {
+                  "t": "candidate.screenText",
+                  "name": "=data.candidate.name",
+                  "job": "=first(data.jobs, it.id == data.candidate.job).title"
+                }
+              }
+            }
+          },
+          {
+            "label": { "t": "candidate.summarize" },
+            "icon": "sparkle",
+            "visible": "=count(data.interviews, it.feedback) > 0",
+            "on": {
+              "press": {
+                "ask": {
+                  "t": "candidate.summarizeText",
+                  "name": "=data.candidate.name",
+                  "job": "=first(data.jobs, it.id == data.candidate.job).title"
+                }
+              }
+            }
+          },
+          {
+            "label": { "t": "candidate.openProfile" },
+            "icon": "external",
+            "visible": "=data.candidate.profile",
+            "on": { "press": { "link": "=data.candidate.profile" } }
+          },
+          {
+            "label": { "t": "candidate.copyEmail" },
+            "icon": "copy",
+            "visible": "=data.candidate.email",
+            "on": { "press": { "copy": "=data.candidate.email" } }
+          },
+          {
+            "label": { "t": "candidate.copyPhone" },
+            "icon": "copy",
+            "visible": "=data.candidate.phone",
+            "on": { "press": { "copy": "=data.candidate.phone" } }
+          },
+          {
+            "label": { "t": "candidate.openJob" },
+            "icon": "file",
+            "on": { "press": { "open": "job", "params": { "id": "=data.candidate.job" }, "as": "page" } }
+          },
+          {
+            "label": { "t": "candidate.reject" },
+            "icon": "close",
+            "visible": "=includes(['applied', 'screening', 'interview', 'offer'], data.candidate.stage)",
+            "on": { "press": { "open": "reject", "params": { "id": "=params.id" } } }
+          },
+          {
+            "label": { "t": "common.edit" },
+            "icon": "edit",
+            "on": { "press": { "open": "edit-candidate", "params": { "id": "=params.id" } } }
+          },
+          {
+            "label": { "t": "common.delete" },
+            "icon": "trash",
+            "tone": "danger",
+            "visible": "=count(data.interviews) == 0 && count(data.notes) == 0",
+            "on": { "press": [{ "data.delete": "candidates", "id": "=params.id" }, { "close": true }] }
+          }
+        ]
+      }
+    ],
+    "children": [
+      { "type": "Empty", "visible": "=!data.candidate", "icon": "person", "title": { "t": "candidate.gone" } },
+      {
+        "type": "Stack",
+        "visible": "=data.candidate",
+        "direction": "horizontal",
+        "gap": "medium",
+        "align": "center",
+        "wrap": true,
+        "children": [
+          { "type": "Status", "field": "candidates.stage", "value": "=data.candidate.stage" },
+          {
+            "type": "Text",
+            "visible": "=includes(['applied', 'screening', 'interview', 'offer'], data.candidate.stage)",
+            "style": "caption",
+            "value": {
+              "t": "card.days",
+              "count": "=daysBetween(data.candidate.stageSince ?? data.candidate.createdAt, today()) ?? 0"
+            }
+          },
+          {
+            "type": "Text",
+            "visible": "=data.candidate.rating",
+            "value": "=slice('★★★★★', 0, round(data.candidate.rating)) + slice('☆☆☆☆☆', round(data.candidate.rating))"
+          },
+          {
+            "type": "Person",
+            "visible": "=data.candidate.owner",
+            "id": "=data.candidate.owner",
+            "caption": { "t": "candidates.owner" }
+          }
+        ]
+      },
+      {
+        "type": "Text",
+        "visible": "=data.candidate.email || data.candidate.phone",
+        "style": "muted",
+        "value": "=join(filter([data.candidate.email, data.candidate.phone], it), ' · ')"
+      },
+      {
+        "type": "Notice",
+        "visible": "=data.candidate.stage == 'rejected'",
+        "tone": "neutral",
+        "title": { "t": "candidate.rejectedTitle" },
+        "text": "=join(filter([data.candidate.rejectedStage ? t('candidate.rejectedAt', { stage: label('candidates', 'stage', data.candidate.rejectedStage) }) : '', label('candidates', 'rejectReason', data.candidate.rejectReason)], it), ' · ') || t('candidate.rejectedText')"
+      },
+      {
+        "type": "Notice",
+        "visible": "=data.candidate.stage == 'hired'",
+        "tone": "success",
+        "title": { "t": "candidate.hiredTitle" },
+        "text": "=data.candidate.stageSince ? t('candidate.hiredOn', { date: date(data.candidate.stageSince) }) : t('candidate.hiredText')"
+      },
+      {
+        "type": "Notice",
+        "visible": "=includes(['hired', 'rejected'], data.candidate.stage) && count(data.interviews, it.result == 'pending' && it.when >= now()) > 0",
+        "tone": "warning",
+        "text": {
+          "t": "candidate.stillScheduled",
+          "count": "=count(data.interviews, it.result == 'pending' && it.when >= now())"
+        }
+      },
+      {
+        "type": "Notice",
+        "visible": "=includes(['applied', 'screening', 'interview', 'offer'], data.candidate.stage) && daysBetween(data.candidate.stageSince ?? data.candidate.createdAt, today()) > 7",
+        "tone": "warning",
+        "title": { "t": "candidate.waitingTitle" },
+        "text": {
+          "t": "candidate.waitingText",
+          "count": "=daysBetween(data.candidate.stageSince ?? data.candidate.createdAt, today()) ?? 0",
+          "stage": "=label('candidates', 'stage', data.candidate.stage)"
+        }
+      },
+      {
+        "type": "Section",
+        "visible": "=data.candidate && (data.candidate.summary || includes(['applied', 'screening', 'interview', 'offer'], data.candidate.stage))",
+        "title": { "t": "candidates.summary" },
+        "actions": [
+          {
+            "type": "Button",
+            "visible": "=!data.candidate.summary && includes(['applied', 'screening'], data.candidate.stage)",
+            "label": { "t": "candidate.screen" },
+            "icon": "sparkle",
+            "variant": "secondary",
+            "on": {
+              "press": {
+                "ask": {
+                  "t": "candidate.screenText",
+                  "name": "=data.candidate.name",
+                  "job": "=first(data.jobs, it.id == data.candidate.job).title"
+                }
+              }
+            }
+          }
+        ],
+        "children": [
+          { "type": "Text", "visible": "=data.candidate.summary", "value": "=data.candidate.summary" },
+          {
+            "type": "Text",
+            "visible": "=!data.candidate.summary",
+            "style": "muted",
+            "value": "=includes(['applied', 'screening'], data.candidate.stage) ? t('candidate.noSummary') : t('candidate.noSummaryEdit')"
+          }
+        ]
+      },
+      {
+        "type": "Split",
+        "visible": "=data.candidate",
+        "main": {
+          "type": "Tabs",
+          "bind": "tab",
+          "tabs": [
+            {
+              "id": "notes",
+              "label": { "t": "candidate.tabNotes" },
+              "children": [
+                {
+                  "type": "Thread",
+                  "items": "=data.notes",
+                  "text": "=item.body",
+                  "author": "=item.createdBy",
+                  "name": "=(item.kind && item.kind != 'note') || item.updatedBy != item.createdBy ? join(filter([person(item.createdBy), item.kind && item.kind != 'note' ? label('notes', 'kind', item.kind) : null, item.updatedBy != item.createdBy ? t('notes.editedBy', { name: person(item.updatedBy) }) : null], it), ' · ') : null",
+                  "time": "=item.createdAt",
+                  "mine": "=item.createdBy == 'user:' + user.id",
+                  "empty": {
+                    "type": "Empty",
+                    "icon": "note",
+                    "title": { "t": "notes.empty" },
+                    "text": { "t": "notes.emptyText" }
+                  }
+                },
+                {
+                  "type": "Composer",
+                  "placeholder": { "t": "notes.placeholder" },
+                  "submit": { "t": "notes.send" },
+                  "on": {
+                    "submit": {
+                      "data.insert": "notes",
+                      "values": { "candidate": "=params.id", "body": "=value", "kind": "note" }
+                    }
+                  }
+                },
+                {
+                  "type": "Stack",
+                  "direction": "horizontal",
+                  "justify": "end",
+                  "wrap": true,
+                  "children": [
+                    {
+                      "type": "Button",
+                      "label": { "t": "notes.addTyped" },
+                      "icon": "note",
+                      "variant": "ghost",
+                      "on": { "press": { "open": "add-note", "params": { "candidate": "=params.id" } } }
+                    },
+                    {
+                      "type": "Button",
+                      "visible": "=count(data.notes) > 0",
+                      "label": { "t": "notes.deleteOne" },
+                      "icon": "trash",
+                      "variant": "ghost",
+                      "on": { "press": { "open": "notes", "params": { "candidate": "=params.id" } } }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "interviews",
+              "label": { "t": "candidate.tabInterviews" },
+              "children": [
+                {
+                  "type": "List",
+                  "items": "=data.interviews",
+                  "title": "=label('interviews', 'kind', item.kind)",
+                  "subtitle": "=person(item.interviewer)",
+                  "meta": "=date(item.when, 'datetime')",
+                  "leading": { "person": "=item.interviewer" },
+                  "status": {
+                    "text": "=item.result != 'pending' ? label('interviews', 'result', item.result) : (item.when < now() ? t('interview.needsFeedback') : t('interview.upcoming'))",
+                    "tone": "=item.result != 'pending' ? tone('interviews', 'result', item.result) : (item.when < now() ? 'warning' : 'info')"
+                  },
+                  "on": {
+                    "press": {
+                      "open": "interview",
+                      "params": { "id": "=item.id", "candidate": "=params.id", "from": "candidate" }
+                    }
+                  },
+                  "empty": {
+                    "type": "Empty",
+                    "icon": "calendar",
+                    "title": { "t": "interview.none" },
+                    "text": { "t": "interview.noneText" }
+                  }
+                },
+                {
+                  "type": "Stack",
+                  "visible": "=data.candidate.stage != 'rejected' && data.candidate.stage != 'hired'",
+                  "direction": "horizontal",
+                  "justify": "end",
+                  "children": [
+                    {
+                      "type": "Button",
+                      "label": { "t": "interview.schedule" },
+                      "icon": "calendar",
+                      "variant": "secondary",
+                      "on": { "press": { "open": "schedule", "params": { "candidate": "=params.id" } } }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "side": {
+          "type": "Section",
+          "title": { "t": "common.details" },
+          "children": [
+            {
+              "type": "Detail",
+              "record": "=data.candidate",
+              "table": "candidates",
+              "fields": ["profile", "stage", "stageSince", "source", "owner", "createdAt"]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

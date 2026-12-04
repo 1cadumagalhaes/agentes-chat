@@ -1,0 +1,32 @@
+{
+  "ato": "2026-12",
+  "presentation": "sheet",
+  "params": ["candidate"],
+  "data": {
+    "candidate": { "from": "candidates", "id": "=params.candidate" },
+    "notes": {
+      "from": "notes",
+      "where": { "candidate": "=params.candidate" },
+      "order": "createdAt",
+      "desc": true,
+      "limit": 500
+    }
+  },
+  "title": { "t": "notes.deleteOne" },
+  "root": {
+    "type": "Page",
+    "title": { "t": "notes.deleteOne" },
+    "subtitle": "=data.candidate.name ?? ''",
+    "children": [
+      {
+        "type": "List",
+        "items": "=data.notes",
+        "title": "=slice(item.body ?? '', 0, 140)",
+        "subtitle": "=join(filter([person(item.createdBy), item.kind && item.kind != 'note' ? label('notes', 'kind', item.kind) : null], it), ' · ')",
+        "meta": "=date(item.createdAt)",
+        "on": { "press": { "open": "note", "params": { "id": "=item.id" } } },
+        "empty": { "type": "Empty", "icon": "note", "title": { "t": "notes.empty" } }
+      }
+    ]
+  }
+}

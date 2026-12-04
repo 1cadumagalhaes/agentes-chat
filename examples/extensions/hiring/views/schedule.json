@@ -1,0 +1,110 @@
+{
+  "ato": "2026-12",
+  "presentation": "dialog",
+  "params": ["candidate", "id"],
+  "state": { "candidate": "=params.candidate", "q": "", "movedTo": null },
+  "data": {
+    "interview": { "from": "interviews", "id": "=params.id" },
+    "candidate": { "from": "candidates", "id": "=state.candidate" },
+    "candidates": {
+      "from": "candidates",
+      "search": "=state.q",
+      "where": { "stage": { "in": ["applied", "screening", "interview", "offer"] } },
+      "order": "updatedAt",
+      "desc": true,
+      "limit": 50
+    },
+    "jobs": { "from": "jobs", "order": "title", "limit": 500 }
+  },
+  "title": "=params.id ? t('schedule.reschedule') : t('interview.schedule')",
+  "root": {
+    "type": "Page",
+    "title": "=params.id ? t('schedule.reschedule') : t('interview.schedule')",
+    "subtitle": "=params.candidate || params.id ? (data.candidate.name ?? data.interview.candidateName ?? '') : (state.candidate ? '' : t('schedule.pick'))",
+    "children": [
+      {
+        "type": "SearchField",
+        "visible": "=!state.candidate",
+        "bind": "q",
+        "placeholder": { "t": "common.searchCandidates" }
+      },
+      {
+        "type": "List",
+        "visible": "=!state.candidate",
+        "items": "=data.candidates",
+        "title": "=item.name",
+        "subtitle": "=join(filter([label('candidates', 'stage', item.stage), first(data.jobs, it.id == item.job).title], it), ' · ')",
+        "on": { "press": { "set": { "candidate": "=item.id" } } },
+        "empty": {
+          "type": "Empty",
+          "icon": "person",
+          "title": "=state.q ? t('schedule.noMatch') : t('schedule.noCandidates')",
+          "text": "=state.q ? t('schedule.noMatchText') : t('schedule.noCandidatesText')"
+        }
+      },
+      {
+        "type": "Stack",
+        "visible": "=state.candidate && !params.candidate",
+        "direction": "horizontal",
+        "gap": "small",
+        "align": "center",
+        "wrap": true,
+        "children": [
+          { "type": "Text", "value": { "t": "schedule.with", "name": "=data.candidate.name ?? ''" } },
+          {
+            "type": "Button",
+            "label": { "t": "schedule.change" },
+            "icon": "edit",
+            "variant": "ghost",
+            "on": { "press": { "set": { "candidate": null } } }
+          }
+        ]
+      },
+      {
+        "type": "Form",
+        "visible": "=params.id ? data.interview : (state.candidate && data.candidate)",
+        "table": "interviews",
+        "record": "=data.interview ?? { interviewer: user.id }",
+        "fields": ["when", "kind", "interviewer"],
+        "submit": "=params.id ? t('common.save') : t('schedule.submit')",
+        "on": {
+          "submit": [
+            {
+              "set": {
+                "movedTo": "=params.id ? null : (form.kind == 'screening' ? (data.candidate.stage == 'applied' ? 'screening' : null) : (includes(['applied', 'screening'], data.candidate.stage) ? 'interview' : null))"
+              }
+            },
+            {
+              "if": "=params.id",
+              "then": { "data.update": "interviews", "id": "=params.id", "values": "=form" },
+              "else": {
+                "data.insert": "interviews",
+                "values": {
+                  "candidate": "=state.candidate",
+                  "candidateName": "=data.candidate.name",
+                  "when": "=form.when",
+                  "kind": "=form.kind",
+                  "interviewer": "=form.interviewer",
+                  "result": "pending"
+                }
+              }
+            },
+            {
+              "if": "=state.movedTo",
+              "then": {
+                "data.update": "candidates",
+                "id": "=state.candidate",
+                "values": { "stage": "=state.movedTo", "stageSince": "=today()" }
+              }
+            },
+            { "close": true },
+            {
+              "toast": "=params.id ? t('schedule.moved', { date: date(form.when, 'datetime') }) : (state.movedTo ? t('schedule.doneMoved', { date: date(form.when, 'datetime'), stage: label('candidates', 'stage', state.movedTo) }) : t('schedule.done', { date: date(form.when, 'datetime') }))",
+              "tone": "success"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

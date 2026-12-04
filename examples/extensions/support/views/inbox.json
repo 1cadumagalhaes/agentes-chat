@@ -33,7 +33,16 @@
         "align": "center",
         "children": [
           { "type": "SearchField", "bind": "q", "placeholder": { "t": "inbox.search" } },
-          { "type": "Segmented", "bind": "status", "field": "tickets.status", "all": { "t": "inbox.all" } }
+          {
+            "type": "Segmented",
+            "bind": "status",
+            "all": { "t": "inbox.all" },
+            "options": [
+              { "value": "open", "label": { "t": "inbox.open" } },
+              { "value": "pending", "label": { "t": "inbox.pending" } },
+              { "value": "solved", "label": { "t": "inbox.solved" } }
+            ]
+          }
         ]
       },
       {

@@ -1,0 +1,67 @@
+{
+  "ato": "2026-12",
+  "presentation": "sheet",
+  "params": ["id"],
+  "data": {
+    "candidate": { "from": "candidates", "id": "=params.id" }
+  },
+  "title": { "t": "candidate.edit" },
+  "root": {
+    "type": "Page",
+    "title": { "t": "candidate.edit" },
+    "subtitle": "=data.candidate.name ?? ''",
+    "children": [
+      { "type": "Empty", "visible": "=!data.candidate", "icon": "person", "title": { "t": "candidate.gone" } },
+      {
+        "type": "Form",
+        "visible": "=data.candidate",
+        "table": "candidates",
+        "record": "=data.candidate",
+        "fields": [
+          "name",
+          "email",
+          "phone",
+          "profile",
+          "source",
+          {
+            "key": "stars",
+            "type": "choice",
+            "label": { "t": "candidates.rating" },
+            "value": "=data.candidate.rating ? round(data.candidate.rating) : null",
+            "options": [
+              { "value": null, "label": { "t": "candidates.noRating" } },
+              { "value": 1, "label": "★☆☆☆☆" },
+              { "value": 2, "label": "★★☆☆☆" },
+              { "value": 3, "label": "★★★☆☆" },
+              { "value": 4, "label": "★★★★☆" },
+              { "value": 5, "label": "★★★★★" }
+            ]
+          },
+          "owner",
+          "summary"
+        ],
+        "submit": { "t": "common.save" },
+        "on": {
+          "submit": [
+            {
+              "data.update": "candidates",
+              "id": "=params.id",
+              "values": {
+                "name": "=form.name",
+                "email": "=form.email",
+                "phone": "=form.phone",
+                "profile": "=form.profile",
+                "source": "=form.source",
+                "rating": "=form.stars",
+                "owner": "=form.owner",
+                "summary": "=form.summary"
+              }
+            },
+            { "close": true },
+            { "toast": { "t": "common.saved" }, "tone": "success" }
+          ]
+        }
+      }
+    ]
+  }
+}
