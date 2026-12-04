@@ -1,0 +1,46 @@
+/**
+ * Every bound of an extension in one place (ADR 0275 §9): checked when a package is read, again by the server on every
+ * write, and by the apps while they draw. A package past one is refused with the limit named, never cut short.
+ */
+export const LIMITS = {
+  /** The `.agentes` file as uploaded or downloaded. */
+  packageBytes: 5 * 1024 * 1024,
+  /** Every file inflated, together. */
+  unpackedBytes: 10 * 1024 * 1024,
+  files: 300,
+  /** One JSON file (the manifest, a view, the data schema, a language). */
+  jsonBytes: 512 * 1024,
+  /** One skill's text. */
+  skillBytes: 256 * 1024,
+  /** How deep a JSON document nests, and how many values it holds. */
+  jsonDepth: 64,
+  jsonNodes: 50_000,
+  views: 60,
+  /** Nodes in one view's tree, templates included. */
+  viewNodes: 2_000,
+  pages: 12,
+  tables: 20,
+  fieldsPerTable: 60,
+  optionsPerChoice: 50,
+  locales: 30,
+  keysPerLocale: 3_000,
+  /** One message of a language file, and one literal text in a view. */
+  textChars: 2_000,
+  /** One record as stored (its fields as JSON). */
+  recordBytes: 32 * 1024,
+  /** Records of one table in one workspace. */
+  recordsPerTable: 50_000,
+  /** Rows one query returns to an app; an agent's search returns fewer (`toolRows`). */
+  queryRows: 500,
+  toolRows: 50,
+  /** A text field's longest value, when its own `max` says nothing. */
+  textFieldChars: 2_000,
+  textFieldMaxChars: 20_000,
+  /** One formula as written, and what one evaluation may spend. */
+  formulaChars: 2_000,
+  formulaDepth: 48,
+  formulaSteps: 50_000,
+  formulaTextChars: 20_000,
+  /** Records a person's or an agent's writes may touch per minute, per extension. */
+  writesPerMinute: 120,
+} as const;

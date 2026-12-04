@@ -1,0 +1,85 @@
+{
+  "ato": "2026-12",
+  "presentation": "sheet",
+  "params": ["id"],
+  "state": { "editing": false },
+  "data": { "deal": { "from": "deals", "id": "=params.id" } },
+  "title": "=data.deal.company",
+  "root": {
+    "type": "Page",
+    "title": "=data.deal.company ?? ''",
+    "subtitle": "=data.deal.title",
+    "actions": [
+      {
+        "type": "Button",
+        "label": { "t": "deal.markWon" },
+        "icon": "check",
+        "variant": "primary",
+        "visible": "=data.deal && data.deal.stage != 'won' && !state.editing",
+        "on": {
+          "press": [
+            { "data.update": "deals", "id": "=params.id", "values": { "stage": "won" } },
+            { "toast": { "t": "deal.wonToast", "company": "=data.deal.company" }, "tone": "success" }
+          ]
+        }
+      },
+      {
+        "type": "Menu",
+        "icon": "more",
+        "visible": "=data.deal && !state.editing",
+        "items": [
+          { "label": { "t": "common.edit" }, "icon": "edit", "on": { "press": { "set": { "editing": true } } } },
+          {
+            "label": { "t": "deal.markLost" },
+            "icon": "close",
+            "visible": "=data.deal.stage != 'lost'",
+            "on": { "press": { "data.update": "deals", "id": "=params.id", "values": { "stage": "lost" } } }
+          },
+          {
+            "label": { "t": "deal.askAgent" },
+            "icon": "sparkle",
+            "on": { "press": { "ask": { "t": "deal.askText", "company": "=data.deal.company" } } }
+          },
+          {
+            "label": { "t": "common.delete" },
+            "icon": "trash",
+            "tone": "danger",
+            "on": { "press": [{ "data.delete": "deals", "id": "=params.id" }, { "close": true }] }
+          }
+        ]
+      }
+    ],
+    "children": [
+      { "type": "Empty", "visible": "=!data.deal", "icon": "board", "title": { "t": "deal.gone" } },
+      {
+        "type": "Detail",
+        "visible": "=data.deal && !state.editing",
+        "record": "=data.deal",
+        "table": "deals",
+        "fields": ["stage", "value", "owner", "contact", "email", "closeDate", "nextStep", "notes", "updatedAt"]
+      },
+      {
+        "type": "Form",
+        "visible": "=data.deal && state.editing",
+        "table": "deals",
+        "record": "=data.deal",
+        "fields": ["company", "title", "value", "stage", "owner", "contact", "email", "closeDate", "nextStep", "notes"],
+        "submit": { "t": "common.save" },
+        "on": {
+          "submit": [
+            { "data.update": "deals", "id": "=params.id", "values": "=form" },
+            { "set": { "editing": false } },
+            { "toast": { "t": "common.saved" }, "tone": "success" }
+          ]
+        }
+      },
+      {
+        "type": "Button",
+        "visible": "=state.editing",
+        "label": { "t": "common.cancel" },
+        "variant": "ghost",
+        "on": { "press": { "set": { "editing": false } } }
+      }
+    ]
+  }
+}

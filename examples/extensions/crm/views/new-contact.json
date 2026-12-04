@@ -1,0 +1,24 @@
+{
+  "ato": "2026-12",
+  "presentation": "sheet",
+  "title": { "t": "contact.new" },
+  "root": {
+    "type": "Page",
+    "title": { "t": "contact.new" },
+    "children": [
+      {
+        "type": "Form",
+        "table": "contacts",
+        "fields": ["name", "company", "role", "email", "phone", "notes"],
+        "submit": { "t": "contact.create" },
+        "on": {
+          "submit": [
+            { "data.insert": "contacts", "values": "=form" },
+            { "close": true },
+            { "toast": { "t": "contact.created", "name": "=result.name" }, "tone": "success" }
+          ]
+        }
+      }
+    ]
+  }
+}

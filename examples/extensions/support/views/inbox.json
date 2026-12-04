@@ -1,0 +1,57 @@
+{
+  "ato": "2026-12",
+  "title": { "t": "inbox.title" },
+  "state": { "status": "open", "q": "" },
+  "data": {
+    "tickets": {
+      "from": "tickets",
+      "where": { "status": "=state.status" },
+      "search": "=state.q",
+      "order": "updatedAt",
+      "desc": true,
+      "limit": 200
+    }
+  },
+  "root": {
+    "type": "Page",
+    "title": { "t": "inbox.title" },
+    "subtitle": { "t": "inbox.subtitle", "count": "=count(data.tickets)" },
+    "actions": [
+      {
+        "type": "Button",
+        "label": { "t": "ticket.new" },
+        "icon": "plus",
+        "variant": "primary",
+        "on": { "press": { "open": "new-ticket" } }
+      }
+    ],
+    "children": [
+      {
+        "type": "Stack",
+        "direction": "horizontal",
+        "gap": "small",
+        "align": "center",
+        "children": [
+          { "type": "SearchField", "bind": "q", "placeholder": { "t": "inbox.search" } },
+          { "type": "Segmented", "bind": "status", "field": "tickets.status", "all": { "t": "inbox.all" } }
+        ]
+      },
+      {
+        "type": "List",
+        "items": "=data.tickets",
+        "title": "=item.subject",
+        "subtitle": "=item.customer ?? item.email",
+        "meta": "=ago(item.updatedAt)",
+        "leading": { "person": "=item.assignee" },
+        "status": { "field": "tickets.priority", "value": "=item.priority == 'high' ? item.priority : null" },
+        "on": { "press": { "open": "ticket", "params": { "id": "=item.id" }, "as": "page" } },
+        "empty": {
+          "type": "Empty",
+          "icon": "inbox",
+          "title": "=state.q ? t('inbox.noMatch') : t('inbox.empty')",
+          "text": { "t": "inbox.emptyText" }
+        }
+      }
+    ]
+  }
+}

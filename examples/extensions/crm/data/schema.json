@@ -1,0 +1,53 @@
+{
+  "ato": "2026-12",
+  "tables": {
+    "deals": {
+      "label": { "t": "deals.label" },
+      "item": { "t": "deals.item" },
+      "description": { "t": "deals.description" },
+      "title": "company",
+      "fields": {
+        "company": { "type": "text", "label": { "t": "deals.company" }, "required": true, "max": 120 },
+        "title": { "type": "text", "label": { "t": "deals.title" }, "max": 160 },
+        "value": { "type": "money", "label": { "t": "deals.value" }, "min": 0 },
+        "stage": {
+          "type": "choice",
+          "label": { "t": "deals.stage" },
+          "required": true,
+          "default": "lead",
+          "options": [
+            { "id": "lead", "label": { "t": "stage.lead" }, "tone": "neutral" },
+            { "id": "qualified", "label": { "t": "stage.qualified" }, "tone": "info" },
+            { "id": "proposal", "label": { "t": "stage.proposal" }, "tone": "warning" },
+            { "id": "won", "label": { "t": "stage.won" }, "tone": "success" },
+            { "id": "lost", "label": { "t": "stage.lost" }, "tone": "danger" }
+          ]
+        },
+        "owner": { "type": "person", "label": { "t": "deals.owner" } },
+        "contact": { "type": "text", "label": { "t": "deals.contact" }, "max": 120 },
+        "email": { "type": "email", "label": { "t": "deals.email" } },
+        "closeDate": { "type": "date", "label": { "t": "deals.closeDate" } },
+        "nextStep": {
+          "type": "text",
+          "label": { "t": "deals.nextStep" },
+          "description": { "t": "deals.nextStepHint" },
+          "max": 200
+        },
+        "notes": { "type": "text", "label": { "t": "deals.notes" }, "multiline": true, "max": 4000 }
+      }
+    },
+    "contacts": {
+      "label": { "t": "contacts.label" },
+      "item": { "t": "contacts.item" },
+      "title": "name",
+      "fields": {
+        "name": { "type": "text", "label": { "t": "contacts.name" }, "required": true, "max": 120 },
+        "company": { "type": "text", "label": { "t": "contacts.company" }, "max": 120 },
+        "role": { "type": "text", "label": { "t": "contacts.role" }, "max": 120 },
+        "email": { "type": "email", "label": { "t": "contacts.email" } },
+        "phone": { "type": "phone", "label": { "t": "contacts.phone" } },
+        "notes": { "type": "text", "label": { "t": "contacts.notes" }, "multiline": true, "max": 4000 }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "ato": "2026-12",
+  "id": "acme.crm",
+  "version": "1.0.0",
+  "name": { "t": "extension.name" },
+  "description": { "t": "extension.description" },
+  "publisher": { "name": "Acme", "url": "https://acme.example" },
+  "icon": "board",
+  "defaultLocale": "en",
+  "pages": [
+    { "view": "pipeline", "label": { "t": "nav.pipeline" }, "icon": "board" },
+    { "view": "contacts", "label": { "t": "nav.contacts" }, "icon": "people" },
+    { "view": "overview", "label": { "t": "nav.overview" }, "icon": "chart" }
+  ],
+  "sensitive": ["deals.delete", "contacts.delete"],
+  "license": "MIT"
+}

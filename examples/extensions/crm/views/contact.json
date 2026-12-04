@@ -1,0 +1,69 @@
+{
+  "ato": "2026-12",
+  "presentation": "sheet",
+  "params": ["id"],
+  "state": { "editing": false },
+  "data": {
+    "contact": { "from": "contacts", "id": "=params.id" }
+  },
+  "title": "=data.contact.name",
+  "root": {
+    "type": "Page",
+    "title": "=data.contact.name ?? ''",
+    "subtitle": "=data.contact.role && data.contact.company ? data.contact.role + ' · ' + data.contact.company : (data.contact.company ?? data.contact.role)",
+    "actions": [
+      {
+        "type": "Menu",
+        "icon": "more",
+        "visible": "=data.contact && !state.editing",
+        "items": [
+          { "label": { "t": "common.edit" }, "icon": "edit", "on": { "press": { "set": { "editing": true } } } },
+          {
+            "label": { "t": "contact.copyEmail" },
+            "icon": "copy",
+            "visible": "=data.contact.email",
+            "on": { "press": { "copy": "=data.contact.email" } }
+          },
+          {
+            "label": { "t": "common.delete" },
+            "icon": "trash",
+            "tone": "danger",
+            "on": { "press": [{ "data.delete": "contacts", "id": "=params.id" }, { "close": true }] }
+          }
+        ]
+      }
+    ],
+    "children": [
+      { "type": "Empty", "visible": "=!data.contact", "icon": "people", "title": { "t": "contact.gone" } },
+      {
+        "type": "Detail",
+        "visible": "=data.contact && !state.editing",
+        "record": "=data.contact",
+        "table": "contacts",
+        "fields": ["company", "role", "email", "phone", "notes", "createdAt"]
+      },
+      {
+        "type": "Form",
+        "visible": "=data.contact && state.editing",
+        "table": "contacts",
+        "record": "=data.contact",
+        "fields": ["name", "company", "role", "email", "phone", "notes"],
+        "submit": { "t": "common.save" },
+        "on": {
+          "submit": [
+            { "data.update": "contacts", "id": "=params.id", "values": "=form" },
+            { "set": { "editing": false } },
+            { "toast": { "t": "common.saved" }, "tone": "success" }
+          ]
+        }
+      },
+      {
+        "type": "Button",
+        "visible": "=state.editing",
+        "label": { "t": "common.cancel" },
+        "variant": "ghost",
+        "on": { "press": { "set": { "editing": false } } }
+      }
+    ]
+  }
+}

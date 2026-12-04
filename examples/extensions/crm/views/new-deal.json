@@ -1,0 +1,24 @@
+{
+  "ato": "2026-12",
+  "presentation": "sheet",
+  "title": { "t": "deal.new" },
+  "root": {
+    "type": "Page",
+    "title": { "t": "deal.new" },
+    "children": [
+      {
+        "type": "Form",
+        "table": "deals",
+        "fields": ["company", "title", "value", "stage", "owner", "contact", "email", "closeDate", "nextStep"],
+        "submit": { "t": "deal.create" },
+        "on": {
+          "submit": [
+            { "data.insert": "deals", "values": "=form" },
+            { "close": true },
+            { "toast": { "t": "deal.created", "company": "=result.company" }, "tone": "success" }
+          ]
+        }
+      }
+    ]
+  }
+}

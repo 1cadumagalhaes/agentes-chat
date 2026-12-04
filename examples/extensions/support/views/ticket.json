@@ -1,0 +1,112 @@
+{
+  "ato": "2026-12",
+  "params": ["id"],
+  "data": {
+    "ticket": { "from": "tickets", "id": "=params.id" },
+    "messages": { "from": "messages", "where": { "ticket": "=params.id" }, "order": "createdAt", "limit": 500 }
+  },
+  "title": "=data.ticket.subject",
+  "root": {
+    "type": "Page",
+    "title": "=data.ticket.subject ?? ''",
+    "subtitle": "=data.ticket ? join(filter([data.ticket.customer, data.ticket.email], it), ' · ') : ''",
+    "actions": [
+      {
+        "type": "Button",
+        "label": { "t": "ticket.solve" },
+        "icon": "check",
+        "variant": "primary",
+        "visible": "=data.ticket && data.ticket.status != 'solved'",
+        "on": {
+          "press": [
+            { "data.update": "tickets", "id": "=params.id", "values": { "status": "solved" } },
+            { "toast": { "t": "ticket.solved" }, "tone": "success" }
+          ]
+        }
+      },
+      {
+        "type": "Menu",
+        "icon": "more",
+        "visible": "=data.ticket",
+        "items": [
+          {
+            "label": { "t": "ticket.assignMe" },
+            "icon": "person",
+            "visible": "=data.ticket.assignee != user.id",
+            "on": { "press": { "data.update": "tickets", "id": "=params.id", "values": { "assignee": "=user.id" } } }
+          },
+          {
+            "label": { "t": "ticket.reopen" },
+            "icon": "refresh",
+            "visible": "=data.ticket.status == 'solved'",
+            "on": { "press": { "data.update": "tickets", "id": "=params.id", "values": { "status": "open" } } }
+          },
+          {
+            "label": { "t": "ticket.draft" },
+            "icon": "sparkle",
+            "on": { "press": { "ask": { "t": "ticket.draftText", "subject": "=data.ticket.subject" } } }
+          },
+          {
+            "label": { "t": "ticket.delete" },
+            "icon": "trash",
+            "tone": "danger",
+            "on": { "press": [{ "data.delete": "tickets", "id": "=params.id" }, { "close": true }] }
+          }
+        ]
+      }
+    ],
+    "children": [
+      { "type": "Empty", "visible": "=!data.ticket", "icon": "inbox", "title": { "t": "ticket.gone" } },
+      {
+        "type": "Split",
+        "visible": "=data.ticket",
+        "main": {
+          "type": "Stack",
+          "gap": "medium",
+          "children": [
+            {
+              "type": "Thread",
+              "items": "=data.messages",
+              "text": "=item.body",
+              "author": "=item.direction == 'in' ? null : item.createdBy",
+              "authorKind": "=item.direction == 'in' ? 'contact' : 'person'",
+              "name": "=item.direction == 'in' ? (data.ticket.customer ?? data.ticket.email) : null",
+              "time": "=item.createdAt",
+              "mine": "=item.direction != 'in'",
+              "empty": { "type": "Empty", "icon": "message", "title": { "t": "ticket.noMessages" } }
+            },
+            {
+              "type": "Composer",
+              "placeholder": { "t": "ticket.reply" },
+              "submit": { "t": "ticket.send" },
+              "on": {
+                "submit": [
+                  {
+                    "data.insert": "messages",
+                    "values": { "ticket": "=params.id", "body": "=value", "direction": "out" }
+                  },
+                  {
+                    "if": "=data.ticket.status == 'open'",
+                    "then": { "data.update": "tickets", "id": "=params.id", "values": { "status": "pending" } }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "side": {
+          "type": "Section",
+          "title": { "t": "ticket.details" },
+          "children": [
+            {
+              "type": "Detail",
+              "record": "=data.ticket",
+              "table": "tickets",
+              "fields": ["status", "priority", "assignee", "channel", "email", "createdAt"]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

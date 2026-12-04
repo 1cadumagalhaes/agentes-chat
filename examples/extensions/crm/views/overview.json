@@ -1,0 +1,69 @@
+{
+  "ato": "2026-12",
+  "title": { "t": "overview.title" },
+  "data": {
+    "deals": { "from": "deals", "order": "updatedAt", "desc": true, "limit": 500 }
+  },
+  "root": {
+    "type": "Page",
+    "title": { "t": "overview.title" },
+    "children": [
+      {
+        "type": "Stats",
+        "items": [
+          {
+            "label": { "t": "overview.open" },
+            "value": "=money(sum(filter(data.deals, it.stage != 'won' && it.stage != 'lost'), 'value'))",
+            "note": { "t": "overview.deals", "count": "=count(data.deals, it.stage != 'won' && it.stage != 'lost')" }
+          },
+          {
+            "label": { "t": "overview.won" },
+            "value": "=money(sum(filter(data.deals, it.stage == 'won'), 'value'))",
+            "note": { "t": "overview.deals", "count": "=count(data.deals, it.stage == 'won')" },
+            "tone": "success"
+          },
+          {
+            "label": { "t": "overview.winRate" },
+            "value": "=percent(ratio(count(data.deals, it.stage == 'won'), count(data.deals, it.stage == 'won' || it.stage == 'lost'))) || '—'",
+            "note": { "t": "overview.winRateNote" }
+          }
+        ]
+      },
+      {
+        "type": "Columns",
+        "children": [
+          {
+            "type": "Section",
+            "title": { "t": "overview.byStage" },
+            "children": [
+              {
+                "type": "Chart",
+                "kind": "bars",
+                "items": "=group(filter(data.deals, it.stage != 'lost'), 'stage', 'value')",
+                "label": "=label('deals', 'stage', item.key)",
+                "value": "=item.value"
+              }
+            ]
+          },
+          {
+            "type": "Section",
+            "title": { "t": "overview.closingSoon" },
+            "children": [
+              {
+                "type": "List",
+                "items": "=slice(sort(filter(data.deals, it.closeDate && it.stage != 'won' && it.stage != 'lost'), 'closeDate'), 0, 6)",
+                "title": "=item.company",
+                "subtitle": "=item.value != null ? money(item.value) : ''",
+                "meta": "=date(item.closeDate)",
+                "leading": { "person": "=item.owner" },
+                "status": { "field": "deals.stage", "value": "=item.stage" },
+                "on": { "press": { "open": "deal", "params": { "id": "=item.id" } } },
+                "empty": { "type": "Empty", "icon": "calendar", "title": { "t": "overview.nothingSoon" } }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

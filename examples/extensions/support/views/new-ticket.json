@@ -1,0 +1,50 @@
+{
+  "ato": "2026-12",
+  "presentation": "sheet",
+  "title": { "t": "ticket.new" },
+  "root": {
+    "type": "Page",
+    "title": { "t": "ticket.new" },
+    "children": [
+      {
+        "type": "Form",
+        "table": "tickets",
+        "fields": [
+          "subject",
+          "customer",
+          "email",
+          "priority",
+          "channel",
+          {
+            "key": "message",
+            "type": "text",
+            "label": { "t": "ticket.firstMessage" },
+            "multiline": true,
+            "required": true
+          }
+        ],
+        "submit": { "t": "ticket.create" },
+        "on": {
+          "submit": [
+            {
+              "data.insert": "tickets",
+              "values": {
+                "subject": "=form.subject",
+                "customer": "=form.customer",
+                "email": "=form.email",
+                "priority": "=form.priority",
+                "channel": "=form.channel"
+              }
+            },
+            {
+              "data.insert": "messages",
+              "values": { "ticket": "=result.id", "body": "=form.message", "direction": "in" }
+            },
+            { "close": true },
+            { "open": "ticket", "params": { "id": "=result.ticket" }, "as": "page" }
+          ]
+        }
+      }
+    ]
+  }
+}

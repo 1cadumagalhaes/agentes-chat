@@ -1,0 +1,693 @@
+import { type Bundle, staticText, translationsOf } from "./bundle";
+import { type FunctionContext, type Scope, text, truthy, type Value } from "./expr";
+import { localeChain, translate } from "./i18n";
+import type { RFormField, RFrame } from "./nodes";
+import {
+  type Directory,
+  evalBool,
+  evalText,
+  evalValue,
+  type FormHandle,
+  type FormModel,
+  type FrameApi,
+  type ResolveContext,
+  resolveNode,
+} from "./resolve";
+import { type AtoRecord, checkValue, type FieldProblem, type FieldSpec, safeUrl } from "./schema";
+import { actionList, fieldOf, type Presentation, type QuerySpec, type ViewSpec, verbOf, type WhereOp } from "./view";
+
+/**
+ * The runtime of an extension's screens (ADR 0275 §8), the same on the web and the phone: the open frames (the page
+ * and any sheet or dialog over it), each with its state, its live queries and its forms, and the actions they run.
+ * It knows nothing of React or of the network: the app gives it a host (`AtoHost`) and draws `getSnapshot()`.
+ *
+ * Queries are live: they run again when the state they read changes (debounced), when the host says the table
+ * changed (realtime) and after every write. A write is applied to what is shown before the server answers when it
+ * can be (an update, a delete), and undone by the next read if the server refuses it.
+ */
+
+export interface QueryInput {
+  table: string;
+  id?: string;
+  where: { field: string; op: WhereOp; value: unknown }[];
+  search?: string;
+  order?: string;
+  desc?: boolean;
+  limit?: number;
+  count?: boolean;
+  sum?: string;
+}
+
+export type QueryResult = { rows: AtoRecord[] } | { record: AtoRecord | null } | { value: number };
+
+export interface WriteInput {
+  op: "insert" | "update" | "delete";
+  table: string;
+  id?: string;
+  values?: Record<string, unknown>;
+  /** The person confirmed a sensitive operation (the server asks for it). */
+  confirmed?: boolean;
+}
+
+/** A write the server refused with what was wrong per field. */
+export class AtoWriteError extends Error {
+  constructor(
+    message: string,
+    readonly problems: FieldProblem[] = [],
+  ) {
+    super(message);
+    this.name = "AtoWriteError";
+  }
+}
+
+export interface ConfirmRequest {
+  /** The package's own question (an action's `confirm`), in the person's language. */
+  text: string | null;
+  /** When the package wrote none: what the action does, for the host's own words ("Delete this deal?"). */
+  op: { verb: "insert" | "update" | "delete"; item: string } | null;
+  danger: boolean;
+}
+
+export interface AtoHost {
+  /** The person's languages, most preferred first (`["pt-BR"]`). */
+  locales: readonly string[];
+  timeZone?: string;
+  currency?: string;
+  user: { id: string; name: string };
+  directory: Directory;
+  query(input: QueryInput): Promise<QueryResult>;
+  write(input: WriteInput): Promise<{ record: AtoRecord | null }>;
+  confirm(request: ConfirmRequest): Promise<boolean>;
+  toast(text: string, tone: "neutral" | "success" | "danger"): void;
+  /** Something failed; the host tells the person in its own words. */
+  failed(kind: "write" | "query" | "link", error: unknown): void;
+  /** Opens an address (the host shows where an outside one goes before it opens). */
+  openLink(href: string): void;
+  copy(text: string): Promise<void>;
+  /** Sends `text` to an agent for the person, after the person sees it; false if they didn't. */
+  ask(request: { agent: string | null; text: string }): Promise<boolean>;
+  /** Opens a view as a page of the app; without it a page opens as a sheet. */
+  navigate?(view: string, params: Record<string, Value>): void;
+  /** The page asked to close. */
+  back?(): void;
+  /** A field problem in the person's language. */
+  fieldError?(problem: FieldProblem): string;
+  /** A formula failed while drawing (for the developer tools; never shown to people). */
+  onFormulaError?(error: unknown, source: string): void;
+}
+
+interface QueryState {
+  table: string;
+  key: string | null;
+  seq: number;
+  value: Value;
+  status: "idle" | "loading" | "ready" | "error";
+  loadedOnce: boolean;
+  timer: ReturnType<typeof setTimeout> | null;
+}
+
+interface FormState {
+  model: FormModel;
+  initialKey: string;
+  values: Record<string, unknown>;
+  errors: Record<string, string>;
+  busy: boolean;
+  dirty: boolean;
+}
+
+interface Frame {
+  id: string;
+  view: string;
+  spec: ViewSpec;
+  presentation: Presentation;
+  params: Record<string, Value>;
+  state: Record<string, Value>;
+  ui: Map<string, Value>;
+  queries: Map<string, QueryState>;
+  busy: Set<string>;
+  forms: Map<string, FormState>;
+  error: string | null;
+  problems: FieldProblem[] | null;
+}
+
+export const QUERY_DEBOUNCE_MS = 200;
+export const MAX_FRAMES = 6;
+
+type Step = boolean | { result: Value };
+
+const asRecord = (v: Value): Record<string, Value> | null =>
+  v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, Value>) : null;
+
+const isBlank = (v: unknown) => v === null || v === undefined || (typeof v === "string" && v.trim() === "");
+
+export class AtoController {
+  private frames: Frame[] = [];
+  private listeners = new Set<() => void>();
+  private snapshot: readonly RFrame[] | null = null;
+  private notifyQueued = false;
+  private disposed = false;
+  private nextId = 1;
+  private readonly fx: FunctionContext;
+  private readonly chain: string[];
+
+  constructor(
+    readonly bundle: Bundle,
+    private readonly host: AtoHost,
+    entry: { view: string; params?: Record<string, Value> },
+  ) {
+    const tr = translationsOf(bundle);
+    this.chain = localeChain(host.locales, Object.keys(bundle.locales), bundle.manifest.defaultLocale);
+    this.fx = {
+      locale: host.locales[0] ?? "en",
+      ...(host.timeZone ? { timeZone: host.timeZone } : {}),
+      ...(host.currency ? { currency: host.currency } : {}),
+      now: () => new Date(),
+      t: (key, params) => translate(tr, this.chain, key, params),
+      option: (table, field, id) => {
+        const t = Object.hasOwn(bundle.schema.tables, table) ? bundle.schema.tables[table] : undefined;
+        const o = fieldOf(t, field)?.options?.find((x) => x.id === id);
+        return o ? { label: staticText(o.label, tr, this.chain), tone: o.tone ?? "neutral" } : null;
+      },
+      person: (id) => {
+        const m = /^(user|agent):(.+)$/.exec(id);
+        if (m) return host.directory.name(m[2] as string, m[1] === "agent");
+        return host.directory.name(id, false) ?? host.directory.name(id, true);
+      },
+    };
+    this.push(entry.view, entry.params ?? {}, "page");
+  }
+
+  // ── Store ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+
+  getSnapshot = (): readonly RFrame[] => {
+    if (!this.snapshot) this.snapshot = this.frames.map((f) => this.resolveFrame(f));
+    return this.snapshot;
+  };
+
+  private changed() {
+    this.snapshot = null;
+    if (this.notifyQueued || this.disposed) return;
+    this.notifyQueued = true;
+    queueMicrotask(() => {
+      this.notifyQueued = false;
+      if (this.disposed) return;
+      for (const l of [...this.listeners]) l();
+    });
+  }
+
+  /** The table changed elsewhere (realtime, another tab): its queries read again. */
+  invalidate(table?: string) {
+    for (const frame of this.frames) {
+      for (const [name, q] of frame.queries) {
+        if (table === undefined || q.table === table) this.refetch(frame, name, 150);
+      }
+    }
+  }
+
+  dispose() {
+    this.disposed = true;
+    for (const f of this.frames) this.stopFrame(f);
+    this.frames = [];
+    this.listeners.clear();
+  }
+
+  // ── Frames ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  private push(view: string, params: Record<string, Value>, presentation: Presentation) {
+    const spec = Object.hasOwn(this.bundle.views, view) ? this.bundle.views[view] : undefined;
+    if (!spec) return;
+    if (this.frames.length >= MAX_FRAMES) return;
+    const frame: Frame = {
+      id: `f${this.nextId++}`,
+      view,
+      spec,
+      presentation,
+      params: Object.fromEntries((spec.params ?? []).map((p) => [p, params[p] ?? null])),
+      state: {},
+      ui: new Map(),
+      queries: new Map(),
+      busy: new Set(),
+      forms: new Map(),
+      error: null,
+      problems: null,
+    };
+    const ctx = this.context(frame);
+    const scope: Scope = { params: frame.params, user: this.host.user };
+    for (const [k, v] of Object.entries(spec.state ?? {})) frame.state[k] = evalValue(v, scope, ctx);
+    this.frames.push(frame);
+    this.syncQueries(frame, true);
+    this.changed();
+  }
+
+  private stopFrame(frame: Frame) {
+    for (const q of frame.queries.values()) {
+      if (q.timer) clearTimeout(q.timer);
+      q.seq++;
+    }
+  }
+
+  private close(frame: Frame) {
+    const i = this.frames.indexOf(frame);
+    if (i <= 0) {
+      this.host.back?.();
+      return;
+    }
+    for (const f of this.frames.splice(i)) this.stopFrame(f);
+    this.changed();
+  }
+
+  // ── Queries ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  private scopeOf(frame: Frame): Scope {
+    const data: Record<string, Value> = {};
+    for (const [name, q] of frame.queries) data[name] = q.value;
+    return { state: frame.state, data, params: frame.params, user: this.host.user };
+  }
+
+  private queryInput(spec: QuerySpec, frame: Frame): QueryInput | null {
+    const ctx = this.context(frame);
+    const scope: Scope = { state: frame.state, params: frame.params, user: this.host.user };
+    const input: QueryInput = { table: spec.from, where: [] };
+    if (spec.id !== undefined) {
+      const id = text(evalValue(spec.id, scope, ctx));
+      if (!id) return null;
+      input.id = id;
+      return input;
+    }
+    for (const [field, cond] of Object.entries(spec.where ?? {})) {
+      if (cond && typeof cond === "object" && !Array.isArray(cond)) {
+        for (const [op, raw] of Object.entries(cond as Record<string, unknown>)) {
+          const value = evalValue(raw, scope, ctx);
+          if (op === "empty") {
+            if (typeof value === "boolean") input.where.push({ field, op, value });
+          } else if (value !== null && value !== "" && !(Array.isArray(value) && op !== "in")) {
+            input.where.push({ field, op: op as WhereOp, value });
+          }
+        }
+      } else {
+        const value = evalValue(cond, scope, ctx);
+        if (value !== null && value !== "") input.where.push({ field, op: "eq", value });
+      }
+    }
+    const search = spec.search === undefined ? "" : text(evalValue(spec.search, scope, ctx)).trim();
+    if (search) input.search = search.slice(0, 200);
+    if (spec.order) input.order = spec.order;
+    if (spec.desc !== undefined && evalBool(spec.desc, scope, ctx, false)) input.desc = true;
+    if (spec.limit) input.limit = spec.limit;
+    if (spec.count) input.count = true;
+    if (spec.sum) input.sum = spec.sum;
+    return input;
+  }
+
+  /** Starts the queries whose input changed: at once on the frame's first load, debounced after that. */
+  private syncQueries(frame: Frame, first: boolean) {
+    for (const [name, spec] of Object.entries(frame.spec.data ?? {})) {
+      let q = frame.queries.get(name);
+      if (!q) {
+        q = { table: spec.from, key: null, seq: 0, value: null, status: "idle", loadedOnce: false, timer: null };
+        frame.queries.set(name, q);
+      }
+      const input = this.queryInput(spec, frame);
+      const key = input ? JSON.stringify(input) : "none";
+      if (key === q.key) continue;
+      q.key = key;
+      if (!input) {
+        if (q.timer) clearTimeout(q.timer);
+        q.seq++;
+        q.value = null;
+        q.status = "ready";
+        q.loadedOnce = true;
+        continue;
+      }
+      this.schedule(frame, name, input, first || !q.loadedOnce ? 0 : QUERY_DEBOUNCE_MS);
+    }
+  }
+
+  private refetch(frame: Frame, name: string, delay: number) {
+    const spec = frame.spec.data?.[name];
+    if (!spec) return;
+    const input = this.queryInput(spec, frame);
+    if (input) this.schedule(frame, name, input, delay);
+  }
+
+  private schedule(frame: Frame, name: string, input: QueryInput, delay: number) {
+    const q = frame.queries.get(name);
+    if (!q) return;
+    if (q.timer) clearTimeout(q.timer);
+    const seq = ++q.seq;
+    const go = () => {
+      q.timer = null;
+      if (seq !== q.seq || this.disposed) return;
+      if (!q.loadedOnce) q.status = "loading";
+      this.host.query(input).then(
+        (res) => {
+          if (seq !== q.seq || this.disposed) return;
+          q.value =
+            "rows" in res
+              ? (res.rows as unknown as Value)
+              : "record" in res
+                ? ((res.record ?? null) as unknown as Value)
+                : res.value;
+          q.status = "ready";
+          q.loadedOnce = true;
+          frame.error = null;
+          this.changed();
+        },
+        (error: unknown) => {
+          if (seq !== q.seq || this.disposed) return;
+          q.status = "error";
+          if (!q.loadedOnce) frame.error = error instanceof Error ? error.message : "query failed";
+          else this.host.failed("query", error);
+          this.changed();
+        },
+      );
+    };
+    if (delay > 0) q.timer = setTimeout(go, delay);
+    else go();
+  }
+
+  private retry(frame: Frame) {
+    frame.error = null;
+    for (const name of frame.queries.keys()) this.refetch(frame, name, 0);
+    this.changed();
+  }
+
+  /** Shows a write before the server answers: an update merged into the rows shown, a delete taken out. */
+  private optimistic(table: string, id: string, op: "update" | "delete", values: Record<string, unknown>) {
+    for (const frame of this.frames) {
+      for (const q of frame.queries.values()) {
+        if (q.table !== table) continue;
+        if (Array.isArray(q.value)) {
+          q.value =
+            op === "delete"
+              ? q.value.filter((r) => asRecord(r)?.id !== id)
+              : q.value.map((r) => (asRecord(r)?.id === id ? ({ ...(r as object), ...values } as Value) : r));
+        } else if (asRecord(q.value)?.id === id) {
+          q.value = op === "delete" ? null : ({ ...(q.value as object), ...values } as Value);
+        }
+      }
+    }
+    this.changed();
+  }
+
+  // ── Actions ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  private async run(frame: Frame, actions: unknown, scope: Scope, busyKey: string | null): Promise<boolean> {
+    if (busyKey) {
+      if (frame.busy.has(busyKey)) return false;
+      frame.busy.add(busyKey);
+      this.changed();
+    }
+    try {
+      return await this.sequence(frame, actions, scope);
+    } catch (error) {
+      this.host.failed("write", error);
+      return false;
+    } finally {
+      if (busyKey) {
+        frame.busy.delete(busyKey);
+        this.changed();
+      }
+    }
+  }
+
+  private async sequence(frame: Frame, actions: unknown, scope: Scope): Promise<boolean> {
+    let s = scope;
+    for (const a of actionList(actions)) {
+      if (this.disposed) return false;
+      const step = await this.action(frame, a, s);
+      if (step === false) return false;
+      if (typeof step === "object") s = { ...s, result: step.result };
+    }
+    return true;
+  }
+
+  private itemName(table: string): string {
+    const t = this.bundle.schema.tables[table];
+    return t ? staticText(t.item, translationsOf(this.bundle), this.chain) : table;
+  }
+
+  private async action(frame: Frame, a: Record<string, unknown>, scope: Scope): Promise<Step> {
+    const verb = verbOf(a);
+    if (!verb) return false;
+    const ctx = this.context(frame);
+    const live = () => ({ ...scope, state: frame.state });
+    let confirmed = false;
+    if (a.confirm !== undefined) {
+      const ok = await this.host.confirm({
+        text: evalText(a.confirm, live(), ctx),
+        op: null,
+        danger: verb === "data.delete",
+      });
+      if (!ok) return false;
+      confirmed = true;
+    }
+    switch (verb) {
+      case "set": {
+        const values = (a.set ?? {}) as Record<string, unknown>;
+        const next = { ...frame.state };
+        for (const [k, v] of Object.entries(values)) next[k] = evalValue(v, live(), ctx);
+        frame.state = next;
+        this.syncQueries(frame, false);
+        this.changed();
+        return true;
+      }
+      case "open": {
+        const view = String(a.open);
+        const target = this.bundle.views[view];
+        if (!target) return false;
+        const params: Record<string, Value> = {};
+        for (const [k, v] of Object.entries((a.params ?? {}) as Record<string, unknown>)) {
+          params[k] = evalValue(v, live(), ctx);
+        }
+        const as = (a.as as Presentation | undefined) ?? target.presentation ?? "sheet";
+        if (as === "page" && this.host.navigate) this.host.navigate(view, params);
+        else this.push(view, params, as === "page" ? "sheet" : as);
+        return true;
+      }
+      case "close":
+        this.close(frame);
+        return true;
+      case "toast": {
+        const tone = a.tone === "success" || a.tone === "danger" ? a.tone : "neutral";
+        this.host.toast(evalText(a.toast, live(), ctx), tone);
+        return true;
+      }
+      case "data.insert":
+      case "data.update":
+      case "data.delete": {
+        const table = String(a[verb]);
+        const op = verb.slice(5) as "insert" | "update" | "delete";
+        const id = op === "insert" ? undefined : text(evalValue(a.id, live(), ctx));
+        if (op !== "insert" && !id) return false;
+        let values: Record<string, unknown> | undefined;
+        if (op !== "delete") {
+          if (a.values === "=form") values = { ...((asRecord((scope.form ?? null) as Value) ?? {}) as object) };
+          else {
+            values = {};
+            for (const [k, v] of Object.entries((a.values ?? {}) as Record<string, unknown>)) {
+              values[k] = evalValue(v, live(), ctx);
+            }
+          }
+        }
+        const sensitive = this.bundle.manifest.sensitive.includes(`${table}.${op}`);
+        if (!confirmed && (sensitive || op === "delete")) {
+          const ok = await this.host.confirm({
+            text: null,
+            op: { verb: op, item: this.itemName(table) },
+            danger: true,
+          });
+          if (!ok) return false;
+          confirmed = true;
+        }
+        if (op !== "insert" && id) this.optimistic(table, id, op, values ?? {});
+        try {
+          const res = await this.host.write({
+            op,
+            table,
+            ...(id ? { id } : {}),
+            ...(values ? { values } : {}),
+            ...(confirmed ? { confirmed: true } : {}),
+          });
+          this.invalidate(table);
+          return op === "delete" ? true : { result: (res.record ?? null) as unknown as Value };
+        } catch (error) {
+          this.invalidate(table);
+          frame.problems = error instanceof AtoWriteError ? error.problems : null;
+          if (!(error instanceof AtoWriteError && error.problems.length && scope.form))
+            this.host.failed("write", error);
+          return false;
+        }
+      }
+      case "ask": {
+        const agent = a.agent === undefined ? "" : text(evalValue(a.agent, live(), ctx));
+        return this.host.ask({ agent: agent || null, text: evalText(a.ask, live(), ctx) });
+      }
+      case "link": {
+        const href = safeUrl(text(evalValue(a.link, live(), ctx)));
+        if (!href) {
+          this.host.failed("link", new Error("not an http or https address"));
+          return false;
+        }
+        this.host.openLink(href);
+        return true;
+      }
+      case "copy":
+        await this.host.copy(evalText(a.copy, live(), ctx));
+        return true;
+      case "refresh": {
+        const names = Array.isArray(a.refresh) ? (a.refresh as string[]) : [...frame.queries.keys()];
+        for (const n of names) this.refetch(frame, n, 0);
+        return true;
+      }
+      case "if": {
+        const branch = truthy(evalValue(a.if, live(), ctx)) ? a.then : a.else;
+        return branch === undefined ? true : this.sequence(frame, branch, scope);
+      }
+    }
+  }
+
+  // ── Forms ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  private form(frame: Frame, key: string, model: FormModel): FormHandle {
+    const initialKey = JSON.stringify(model.initial);
+    let st = frame.forms.get(key);
+    if (!st) {
+      st = { model, initialKey, values: { ...model.initial }, errors: {}, busy: false, dirty: false };
+      frame.forms.set(key, st);
+    } else {
+      st.model = model;
+      if (!st.dirty && st.initialKey !== initialKey) {
+        st.values = { ...model.initial };
+        st.initialKey = initialKey;
+      }
+    }
+    const state = st;
+    return {
+      values: state.values,
+      errors: state.errors,
+      busy: state.busy,
+      set: (k, v) => {
+        state.values = { ...state.values, [k]: v };
+        state.dirty = true;
+        if (state.errors[k]) {
+          const { [k]: _gone, ...rest } = state.errors;
+          state.errors = rest;
+        }
+        this.changed();
+      },
+      submit: () => {
+        void this.submitForm(frame, state);
+      },
+    };
+  }
+
+  private fieldSpecOf(model: FormModel, f: RFormField): FieldSpec {
+    const table = model.table ? this.bundle.schema.tables[model.table] : undefined;
+    const own = table && Object.hasOwn(table.fields, f.key) ? table.fields[f.key] : undefined;
+    return own ?? { type: f.type, label: f.label };
+  }
+
+  private async submitForm(frame: Frame, st: FormState) {
+    if (st.busy) return;
+    const errors: Record<string, string> = {};
+    const out: Record<string, unknown> = {};
+    const word = (p: FieldProblem) => this.host.fieldError?.(p) ?? p.message;
+    for (const f of st.model.fields) {
+      const v = st.values[f.key];
+      if (f.required && isBlank(v) && f.type !== "boolean") {
+        errors[f.key] = word({ field: f.key, code: "ato.required", message: "required" });
+        continue;
+      }
+      if (f.type === "choice" && f.options && !this.fieldSpecOf(st.model, f).options) {
+        const ok = isBlank(v) || f.options.some((o) => JSON.stringify(o.value) === JSON.stringify(v));
+        if (!ok) errors[f.key] = word({ field: f.key, code: "ato.expected_choice", message: "pick an option" });
+        else out[f.key] = isBlank(v) ? null : v;
+        continue;
+      }
+      const checked = checkValue(this.fieldSpecOf(st.model, f), isBlank(v) && f.type !== "text" ? null : v);
+      if (!checked.ok) errors[f.key] = word({ field: f.key, code: checked.code, message: checked.message });
+      else out[f.key] = checked.value;
+    }
+    if (Object.keys(errors).length) {
+      st.errors = errors;
+      this.changed();
+      return;
+    }
+    st.busy = true;
+    st.errors = {};
+    frame.problems = null;
+    this.changed();
+    const ok =
+      st.model.onSubmit === undefined
+        ? false
+        : await this.run(frame, st.model.onSubmit, { ...st.model.scope, form: out as Value }, null);
+    st.busy = false;
+    if (ok) {
+      st.values = { ...st.model.initial };
+      st.dirty = false;
+    } else {
+      // `run` sets the frame's problems when the server refused the write field by field.
+      const problems = frame.problems as FieldProblem[] | null;
+      if (problems?.length)
+        st.errors = Object.fromEntries(problems.filter((p) => p.field).map((p) => [p.field, word(p)]));
+      frame.problems = null;
+    }
+    this.changed();
+  }
+
+  // ── Drawing ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  private context(frame: Frame): ResolveContext {
+    const api: FrameApi = {
+      run: (actions, scope, busyKey) => this.run(frame, actions, scope, busyKey),
+      busy: (key) => frame.busy.has(key),
+      setState: (key, value) => {
+        frame.state = { ...frame.state, [key]: value };
+        this.syncQueries(frame, false);
+        this.changed();
+      },
+      ui: (key) => frame.ui.get(key),
+      setUi: (key, value) => {
+        frame.ui.set(key, value);
+        this.changed();
+      },
+      form: (key, model) => this.form(frame, key, model),
+      openLink: (href) => this.host.openLink(href),
+    };
+    return {
+      bundle: this.bundle,
+      fx: this.fx,
+      tr: translationsOf(this.bundle),
+      chain: this.chain,
+      frame: api,
+      directory: this.host.directory,
+      ...(this.host.onFormulaError ? { onError: this.host.onFormulaError } : {}),
+    };
+  }
+
+  private resolveFrame(frame: Frame): RFrame {
+    const ctx = this.context(frame);
+    const scope = this.scopeOf(frame);
+    const loading = [...frame.queries.values()].some((q) => !q.loadedOnce);
+    const title = frame.spec.title !== undefined ? evalText(frame.spec.title, scope, ctx) : "";
+    return {
+      id: frame.id,
+      view: frame.view,
+      presentation: frame.presentation,
+      title,
+      loading: loading && !frame.error,
+      error: frame.error,
+      retry: () => this.retry(frame),
+      close: () => this.close(frame),
+      root: loading ? null : resolveNode(frame.spec.root, scope, "root", ctx),
+    };
+  }
+}

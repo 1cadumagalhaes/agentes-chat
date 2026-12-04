@@ -1,0 +1,75 @@
+{
+  "ato": "2026-12",
+  "tables": {
+    "tickets": {
+      "label": { "t": "tickets.label" },
+      "item": { "t": "tickets.item" },
+      "description": { "t": "tickets.description" },
+      "title": "subject",
+      "fields": {
+        "subject": { "type": "text", "label": { "t": "tickets.subject" }, "required": true, "max": 200 },
+        "customer": { "type": "text", "label": { "t": "tickets.customer" }, "max": 120 },
+        "email": { "type": "email", "label": { "t": "tickets.email" } },
+        "status": {
+          "type": "choice",
+          "label": { "t": "tickets.status" },
+          "required": true,
+          "default": "open",
+          "options": [
+            { "id": "open", "label": { "t": "status.open" }, "tone": "info" },
+            { "id": "pending", "label": { "t": "status.pending" }, "tone": "warning" },
+            { "id": "solved", "label": { "t": "status.solved" }, "tone": "success" }
+          ]
+        },
+        "priority": {
+          "type": "choice",
+          "label": { "t": "tickets.priority" },
+          "default": "normal",
+          "options": [
+            { "id": "low", "label": { "t": "priority.low" }, "tone": "neutral" },
+            { "id": "normal", "label": { "t": "priority.normal" }, "tone": "neutral" },
+            { "id": "high", "label": { "t": "priority.high" }, "tone": "danger" }
+          ]
+        },
+        "channel": {
+          "type": "choice",
+          "label": { "t": "tickets.channel" },
+          "default": "email",
+          "options": [
+            { "id": "email", "label": { "t": "channel.email" } },
+            { "id": "chat", "label": { "t": "channel.chat" } },
+            { "id": "phone", "label": { "t": "channel.phone" } }
+          ]
+        },
+        "assignee": { "type": "person", "label": { "t": "tickets.assignee" } }
+      }
+    },
+    "messages": {
+      "label": { "t": "messages.label" },
+      "item": { "t": "messages.item" },
+      "description": { "t": "messages.description" },
+      "title": "body",
+      "fields": {
+        "ticket": {
+          "type": "text",
+          "label": { "t": "messages.ticket" },
+          "description": { "t": "messages.ticketHint" },
+          "required": true,
+          "max": 64
+        },
+        "body": { "type": "text", "label": { "t": "messages.body" }, "required": true, "multiline": true, "max": 8000 },
+        "direction": {
+          "type": "choice",
+          "label": { "t": "messages.direction" },
+          "required": true,
+          "default": "in",
+          "options": [
+            { "id": "in", "label": { "t": "direction.in" } },
+            { "id": "out", "label": { "t": "direction.out" } },
+            { "id": "note", "label": { "t": "direction.note" } }
+          ]
+        }
+      }
+    }
+  }
+}

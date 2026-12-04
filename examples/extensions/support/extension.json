@@ -1,0 +1,13 @@
+{
+  "ato": "2026-12",
+  "id": "acme.support",
+  "version": "1.0.0",
+  "name": { "t": "extension.name" },
+  "description": { "t": "extension.description" },
+  "publisher": { "name": "Acme", "url": "https://acme.example" },
+  "icon": "inbox",
+  "defaultLocale": "en",
+  "pages": [{ "view": "inbox", "label": { "t": "nav.inbox" }, "icon": "inbox" }],
+  "sensitive": ["tickets.delete"],
+  "license": "MIT"
+}

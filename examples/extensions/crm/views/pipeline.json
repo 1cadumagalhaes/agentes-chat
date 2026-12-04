@@ -1,0 +1,82 @@
+{
+  "ato": "2026-12",
+  "title": { "t": "pipeline.title" },
+  "state": { "q": "", "owner": null },
+  "data": {
+    "deals": {
+      "from": "deals",
+      "search": "=state.q",
+      "where": { "owner": "=state.owner" },
+      "order": "updatedAt",
+      "desc": true,
+      "limit": 500
+    }
+  },
+  "root": {
+    "type": "Page",
+    "title": { "t": "pipeline.title" },
+    "subtitle": {
+      "t": "pipeline.subtitle",
+      "count": "=count(data.deals, it.stage != 'won' && it.stage != 'lost')",
+      "total": "=money(sum(filter(data.deals, it.stage != 'won' && it.stage != 'lost'), 'value'))"
+    },
+    "actions": [
+      {
+        "type": "Button",
+        "label": { "t": "deal.new" },
+        "icon": "plus",
+        "variant": "primary",
+        "on": { "press": { "open": "new-deal" } }
+      }
+    ],
+    "children": [
+      {
+        "type": "Stack",
+        "direction": "horizontal",
+        "gap": "small",
+        "align": "center",
+        "children": [
+          { "type": "SearchField", "bind": "q", "placeholder": { "t": "pipeline.search" } },
+          {
+            "type": "Segmented",
+            "bind": "owner",
+            "options": [
+              { "value": null, "label": { "t": "pipeline.everyone" } },
+              { "value": "=user.id", "label": { "t": "pipeline.mine" } }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Kanban",
+        "items": "=data.deals",
+        "table": "deals",
+        "group": "stage",
+        "card": {
+          "title": "=item.company",
+          "subtitle": "=item.title",
+          "meta": "=item.value != null ? money(item.value) : ''",
+          "person": "=item.owner"
+        },
+        "total": "=money(sum(column.items, 'value'))",
+        "on": {
+          "press": { "open": "deal", "params": { "id": "=item.id" } },
+          "move": { "data.update": "deals", "id": "=item.id", "values": { "stage": "=to" } }
+        },
+        "empty": {
+          "type": "Empty",
+          "icon": "board",
+          "title": { "t": "pipeline.empty" },
+          "text": { "t": "pipeline.emptyText" },
+          "action": {
+            "type": "Button",
+            "label": { "t": "deal.new" },
+            "icon": "plus",
+            "variant": "primary",
+            "on": { "press": { "open": "new-deal" } }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "ato": "2026-12",
+  "title": { "t": "contacts.title" },
+  "state": { "q": "" },
+  "data": {
+    "contacts": { "from": "contacts", "search": "=state.q", "order": "name", "limit": 500 }
+  },
+  "root": {
+    "type": "Page",
+    "title": { "t": "contacts.title" },
+    "subtitle": { "t": "contacts.subtitle", "count": "=count(data.contacts)" },
+    "actions": [
+      {
+        "type": "Button",
+        "label": { "t": "contact.new" },
+        "icon": "plus",
+        "variant": "primary",
+        "on": { "press": { "open": "new-contact" } }
+      }
+    ],
+    "children": [
+      { "type": "SearchField", "bind": "q", "placeholder": { "t": "contacts.search" } },
+      {
+        "type": "Table",
+        "items": "=data.contacts",
+        "table": "contacts",
+        "columns": [
+          { "field": "name" },
+          { "field": "company" },
+          { "field": "role" },
+          { "field": "email" },
+          { "field": "phone" }
+        ],
+        "on": { "press": { "open": "contact", "params": { "id": "=item.id" } } },
+        "empty": {
+          "type": "Empty",
+          "icon": "people",
+          "title": "=state.q ? t('contacts.noMatch') : t('contacts.empty')",
+          "text": { "t": "contacts.emptyText" }
+        }
+      }
+    ]
+  }
+}
