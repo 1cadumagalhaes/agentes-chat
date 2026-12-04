@@ -1221,7 +1221,7 @@ export const featureKeysEn = {
     title: "Customize Chats",
     top: "At the top",
     field: "{{name}}'s field",
-    fieldHint: "To talk to {{name}} right under the title",
+    fieldHint: "To talk to {{name}} under the title",
     parts: "What shows",
     widgetsHint: "Your agents' widgets",
     always: "Always",

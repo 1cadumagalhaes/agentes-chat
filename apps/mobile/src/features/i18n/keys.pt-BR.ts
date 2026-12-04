@@ -1178,7 +1178,7 @@ export const featureKeysPtBR = {
     title: "Personalizar Conversas",
     top: "No topo",
     field: "Campo do {{name}}",
-    fieldHint: "Para falar com {{name}} logo embaixo do título",
+    fieldHint: "Para falar com {{name}} sob o título",
     parts: "O que aparece",
     widgetsHint: "Os widgets dos seus agentes",
     always: "Sempre",
