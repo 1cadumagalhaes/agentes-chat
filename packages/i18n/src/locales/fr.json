@@ -5836,7 +5836,7 @@
     },
     "warning": {
       "production": "Part en production",
-      "leaves": "Sort de l'entreprise · irréversible",
+      "leaves": "Part hors de l'entreprise · irréversible",
       "leavesPersonal": "Part chez quelqu'un d'autre · irréversible",
       "noUndo": "Irréversible",
       "revert": "Annulable avec un revert",
@@ -6347,7 +6347,7 @@
       "production": "Production",
       "irreversible": "Irréversible",
       "reversible": "Réversible",
-      "external": "Sort de l'entreprise",
+      "external": "Part hors de l'entreprise",
       "unsent": "Rien n'est envoyé",
       "deletable": "Peut être supprimé"
     },
@@ -6451,7 +6451,7 @@
       "where": "Où",
       "effect": "Effet",
       "effects": {
-        "external": "Sort de l'entreprise",
+        "external": "Part hors de l'entreprise",
         "production": "Part en production",
         "unsent": "Rien n'est envoyé",
         "readsOnly": "Lecture seule"

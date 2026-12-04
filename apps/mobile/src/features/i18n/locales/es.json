@@ -144,8 +144,8 @@
     "tapNoteAhead": "Aprobar ahora cubre {{when}}.",
     "refuseTitle": "Rechazar la solicitud",
     "refuseAsk": "¿Rechazar la solicitud?",
-    "leaves": "sale de la empresa",
-    "leavesPersonal": "sale de tu espacio de trabajo",
+    "leaves": "va fuera de la empresa",
+    "leavesPersonal": "va fuera de tu espacio de trabajo",
     "refuseWhyF": "{{name}} aprende del motivo. Opcional.",
     "refuseWhyM": "{{name}} aprende del motivo. Opcional.",
     "sheet": {
@@ -188,8 +188,8 @@
       "production": "Para todos, en producción",
       "irreversible": "No se puede deshacer",
       "reversible": "Se puede deshacer",
-      "external": "Sale de la empresa",
-      "externalPersonal": "Sale de tu espacio de trabajo",
+      "external": "Va fuera de la empresa",
+      "externalPersonal": "Va fuera de tu espacio de trabajo",
       "unsent": "No se envía nada",
       "deletable": "Se puede eliminar"
     },

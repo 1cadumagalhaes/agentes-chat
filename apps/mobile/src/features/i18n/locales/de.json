@@ -138,8 +138,8 @@
     "tapNoteAhead": "Eine Freigabe jetzt gilt für {{when}}.",
     "refuseTitle": "Anfrage ablehnen",
     "refuseAsk": "Anfrage ablehnen?",
-    "leaves": "verlässt das Unternehmen",
-    "leavesPersonal": "verlässt deinen Workspace",
+    "leaves": "geht nach außerhalb des Unternehmens",
+    "leavesPersonal": "geht nach außerhalb deines Workspace",
     "refuseWhyF": "{{name}} lernt aus der Begründung. Optional.",
     "refuseWhyM": "{{name}} lernt aus der Begründung. Optional.",
     "sheet": {
@@ -182,8 +182,8 @@
       "production": "Für alle, in Produktion",
       "irreversible": "Lässt sich nicht rückgängig machen",
       "reversible": "Lässt sich rückgängig machen",
-      "external": "Verlässt das Unternehmen",
-      "externalPersonal": "Verlässt deinen Workspace",
+      "external": "Geht nach außerhalb des Unternehmens",
+      "externalPersonal": "Geht nach außerhalb deines Workspace",
       "unsent": "Es wird nichts gesendet",
       "deletable": "Lässt sich löschen"
     },

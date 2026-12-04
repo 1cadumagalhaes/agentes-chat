@@ -5435,7 +5435,7 @@
     },
     "warning": {
       "production": "Masuk ke produksi",
-      "leaves": "Keluar dari perusahaan · tidak bisa dibatalkan",
+      "leaves": "Dikirim ke luar perusahaan · tidak bisa dibatalkan",
       "leavesPersonal": "Ke orang lain · tidak bisa dibatalkan",
       "noUndo": "Tidak bisa dibatalkan",
       "revert": "Bisa dibatalkan dengan revert",
@@ -5882,7 +5882,7 @@
       "production": "Produksi",
       "irreversible": "Tidak bisa diurungkan",
       "reversible": "Bisa diurungkan",
-      "external": "Keluar dari perusahaan",
+      "external": "Dikirim ke luar perusahaan",
       "unsent": "Tidak ada yang dikirim",
       "deletable": "Bisa dihapus"
     },
@@ -5982,7 +5982,7 @@
       "where": "Di mana",
       "effect": "Efek",
       "effects": {
-        "external": "Keluar dari perusahaan",
+        "external": "Dikirim ke luar perusahaan",
         "production": "Masuk ke produksi",
         "unsent": "Tidak ada yang dikirim",
         "readsOnly": "Hanya membaca"

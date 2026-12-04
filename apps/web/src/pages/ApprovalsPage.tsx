@@ -27,6 +27,7 @@ import { approvalWords } from "@agenteschat/client/lib/approval-origin";
 import {
   type ApprovalEffect,
   type ApprovalUndo,
+  approvalArgs,
   approvalEffects,
   approvalTarget,
   approvalText,
@@ -267,7 +268,7 @@ export function ExactAction({
   if (approval.email) return <EmailLetter email={approval.email} full={!max} />;
   const full = max === undefined;
   const omitted = without
-    ? approvalValues({ ...approval, params: { [without]: approval.params?.[without] } }, { long: true })[0]?.[0]
+    ? approvalValues({ ...approval, params: { [without]: approvalArgs(approval)[without] } }, { long: true })[0]?.[0]
     : undefined;
   const values = approvalValues(approval, full ? { long: true } : { max }).filter(([label]) => label !== omitted);
   return (

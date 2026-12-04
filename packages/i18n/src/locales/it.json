@@ -5839,7 +5839,7 @@
     },
     "warning": {
       "production": "Va in produzione",
-      "leaves": "Esce dall'azienda · non si può annullare",
+      "leaves": "Va fuori dall'azienda · non si può annullare",
       "leavesPersonal": "Va a un'altra persona · non si può annullare",
       "noUndo": "Non si può annullare",
       "revert": "Si può annullare con un revert",
@@ -6352,7 +6352,7 @@
       "production": "Produzione",
       "irreversible": "Irreversibile",
       "reversible": "Reversibile",
-      "external": "Esce dall'azienda",
+      "external": "Va fuori dall'azienda",
       "unsent": "Non viene inviato nulla",
       "deletable": "Si può eliminare"
     },
@@ -6456,7 +6456,7 @@
       "where": "Dove",
       "effect": "Effetto",
       "effects": {
-        "external": "Esce dall'azienda",
+        "external": "Va fuori dall'azienda",
         "production": "Va in produzione",
         "unsent": "Non viene inviato nulla",
         "readsOnly": "Legge soltanto"

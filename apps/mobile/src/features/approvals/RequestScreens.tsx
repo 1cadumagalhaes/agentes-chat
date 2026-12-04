@@ -103,7 +103,8 @@ function RequestDetails({ approval: a }: { approval: Approval }) {
             {facts.map((f) => {
               const label = f.label ?? t("mobile.approval.sheet.service");
               return f.value.length > SHORT_VALUE ? (
-                <GroupedRow key={label} label={label} sub={f.value} subLines={8} />
+                // Whole: this is where a request's values are read in full, a long message's text included.
+                <GroupedRow key={label} label={label} sub={f.value} subLines={0} />
               ) : (
                 <GroupedRow key={label} label={label} value={f.value} />
               );

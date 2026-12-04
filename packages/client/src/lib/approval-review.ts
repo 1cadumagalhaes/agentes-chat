@@ -11,11 +11,22 @@ import { toolKey } from "./tool-labels";
 /** Values that hold the text the action writes (a comment, a review, a message, a page): the longest one wins. */
 const TEXT_KEYS = ["body", "text", "content", "comment", "message", "markdown", "description", "note"];
 
+/**
+ * The values a tool runs with. A connector's call carries its tool's own under `arguments` (`{ name, arguments }`):
+ * those hold its text, a message's included, so a long one is read whole and never only as a cut value.
+ */
+export function approvalArgs(a: Pick<Approval, "params">): Record<string, unknown> {
+  const inner = a.params?.arguments;
+  return inner && typeof inner === "object" && !Array.isArray(inner)
+    ? (inner as Record<string, unknown>)
+    : (a.params ?? {});
+}
+
 /** The text the action will publish, when one of its values is it (an email shows as the email instead). */
 export function approvalText(a: Pick<Approval, "params" | "email">): { key: string; text: string } | null {
   if (a.email) return null;
   let best: { key: string; text: string } | null = null;
-  for (const [key, value] of Object.entries(a.params ?? {})) {
+  for (const [key, value] of Object.entries(approvalArgs(a))) {
     if (!TEXT_KEYS.includes(key.toLowerCase()) || typeof value !== "string") continue;
     const text = value.trim();
     if (text && (!best || text.length > best.text.length)) best = { key, text };
@@ -173,7 +184,9 @@ export function approvalChange(
   if (a.email || approvalLetter(a)) return null;
   const found = approvalText(a);
   if (!found) return null;
-  const tool = a.tool.toLowerCase();
+  // A connector's call is named by its tool inside ("send_text"), the call itself by the connector.
+  const inner = typeof a.params?.name === "string" && a.params.arguments ? a.params.name : "";
+  const tool = `${a.tool} ${inner}`.toLowerCase();
   const key = found.key.toLowerCase();
   const kind: ApprovalChangeKind = /comment|review/.test(tool)
     ? "comment"

@@ -13855,7 +13855,7 @@
     "value": "Goes to production"
   },
   "approval.warning.leaves": {
-    "value": "Leaves the company · can't be undone"
+    "value": "Goes outside the company · can't be undone"
   },
   "approval.warning.leavesPersonal": {
     "value": "Goes to someone else · can't be undone"
@@ -15031,7 +15031,7 @@
     "value": "Reversible"
   },
   "approvals.trait.external": {
-    "value": "Leaves the company"
+    "value": "Goes outside the company"
   },
   "approvals.trait.unsent": {
     "value": "Nothing is sent"
@@ -15292,7 +15292,7 @@
     "value": "Effect"
   },
   "approvals.review.effects.external": {
-    "value": "Leaves the company"
+    "value": "Goes outside the company"
   },
   "approvals.review.effects.production": {
     "value": "Goes to production"

@@ -5650,7 +5650,7 @@
     },
     "warning": {
       "production": "Gaat naar productie",
-      "leaves": "Verlaat het bedrijf · kan niet ongedaan worden gemaakt",
+      "leaves": "Gaat naar buiten het bedrijf · kan niet ongedaan worden gemaakt",
       "leavesPersonal": "Gaat naar iemand anders · kan niet ongedaan worden gemaakt",
       "noUndo": "Kan niet ongedaan worden gemaakt",
       "revert": "Kan ongedaan worden gemaakt met een revert",
@@ -6130,7 +6130,7 @@
       "production": "Productie",
       "irreversible": "Kan niet ongedaan worden",
       "reversible": "Omkeerbaar",
-      "external": "Gaat het bedrijf uit",
+      "external": "Gaat naar buiten het bedrijf",
       "unsent": "Er wordt niets verstuurd",
       "deletable": "Kan verwijderd worden"
     },
@@ -6234,7 +6234,7 @@
       "where": "Waar",
       "effect": "Effect",
       "effects": {
-        "external": "Gaat buiten het bedrijf",
+        "external": "Gaat naar buiten het bedrijf",
         "production": "Gaat naar productie",
         "unsent": "Er wordt niets verstuurd",
         "readsOnly": "Leest alleen"

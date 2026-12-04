@@ -151,8 +151,8 @@ export const featureKeysPtBR = {
     refuseTitle: "Recusar o pedido",
     refuseAsk: "Recusar o pedido?",
     /** On a high-risk request's top line, after its kind: it acts outside the workspace. */
-    leaves: "sai da empresa",
-    leavesPersonal: "sai do seu workspace",
+    leaves: "vai para fora da empresa",
+    leavesPersonal: "vai para fora do seu workspace",
     refuseWhyF: "A {{name}} aprende com o motivo. Opcional.",
     refuseWhyM: "O {{name}} aprende com o motivo. Opcional.",
     sheet: {
@@ -198,8 +198,8 @@ export const featureKeysPtBR = {
       production: "Para todos, em produção",
       irreversible: "Não dá para desfazer",
       reversible: "Dá para desfazer",
-      external: "Sai da empresa",
-      externalPersonal: "Sai do seu workspace",
+      external: "Vai para fora da empresa",
+      externalPersonal: "Vai para fora do seu workspace",
       unsent: "Nada é enviado",
       deletable: "Dá para apagar",
     },

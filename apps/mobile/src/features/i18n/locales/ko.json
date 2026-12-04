@@ -132,8 +132,8 @@
     "tapNoteAhead": "지금 승인하면 {{when}}에 실행돼요.",
     "refuseTitle": "요청 거절",
     "refuseAsk": "요청을 거절할까요?",
-    "leaves": "회사 밖으로 나가요",
-    "leavesPersonal": "워크스페이스 밖으로 나가요",
+    "leaves": "회사 밖으로 보내져요",
+    "leavesPersonal": "워크스페이스 밖으로 보내져요",
     "refuseWhyF": "{{name}}이(가) 이유를 보고 배워요. 선택 사항이에요.",
     "refuseWhyM": "{{name}}이(가) 이유를 보고 배워요. 선택 사항이에요.",
     "sheet": {
@@ -176,8 +176,8 @@
       "production": "프로덕션, 모두에게 적용",
       "irreversible": "되돌릴 수 없음",
       "reversible": "되돌릴 수 있음",
-      "external": "회사 밖으로 나가요",
-      "externalPersonal": "워크스페이스 밖으로 나가요",
+      "external": "회사 밖으로 보내져요",
+      "externalPersonal": "워크스페이스 밖으로 보내져요",
       "unsent": "아무것도 보내지 않아요",
       "deletable": "삭제할 수 있음"
     },

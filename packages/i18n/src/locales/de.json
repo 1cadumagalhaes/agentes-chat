@@ -5653,7 +5653,7 @@
     },
     "warning": {
       "production": "Geht in Produktion",
-      "leaves": "Verlässt die Firma · kann nicht rückgängig gemacht werden",
+      "leaves": "Geht nach außerhalb des Unternehmens · kann nicht rückgängig gemacht werden",
       "leavesPersonal": "Geht an jemand anderen · kann nicht rückgängig gemacht werden",
       "noUndo": "Kann nicht rückgängig gemacht werden",
       "revert": "Mit einem Revert rückgängig zu machen",
@@ -6131,7 +6131,7 @@
       "production": "Produktion",
       "irreversible": "Nicht umkehrbar",
       "reversible": "Umkehrbar",
-      "external": "Verlässt das Unternehmen",
+      "external": "Geht nach außerhalb des Unternehmens",
       "unsent": "Es wird nichts gesendet",
       "deletable": "Kann gelöscht werden"
     },
@@ -6231,7 +6231,7 @@
       "where": "Wo",
       "effect": "Wirkung",
       "effects": {
-        "external": "Verlässt das Unternehmen",
+        "external": "Geht nach außerhalb des Unternehmens",
         "production": "Geht in die Produktion",
         "unsent": "Nichts wird gesendet",
         "readsOnly": "Liest nur"

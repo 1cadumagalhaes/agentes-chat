@@ -138,8 +138,8 @@
     "tapNoteAhead": "Şimdi onaylarsanız {{when}} için de geçerli olur.",
     "refuseTitle": "İsteği reddet",
     "refuseAsk": "İstek reddedilsin mi?",
-    "leaves": "şirket dışına çıkar",
-    "leavesPersonal": "çalışma alanınızın dışına çıkar",
+    "leaves": "şirket dışına gönderilir",
+    "leavesPersonal": "çalışma alanınızın dışına gönderilir",
     "refuseWhyF": "{{name}} nedeninizden öğrenir. İsteğe bağlı.",
     "refuseWhyM": "{{name}} nedeninizden öğrenir. İsteğe bağlı.",
     "sheet": {
@@ -182,8 +182,8 @@
       "production": "Herkes için, canlı ortamda",
       "irreversible": "Geri alınamaz",
       "reversible": "Geri alınabilir",
-      "external": "Şirket dışına çıkar",
-      "externalPersonal": "Çalışma alanınızın dışına çıkar",
+      "external": "Şirket dışına gönderilir",
+      "externalPersonal": "Çalışma alanınızın dışına gönderilir",
       "unsent": "Hiçbir şey gönderilmez",
       "deletable": "Silinebilir"
     },

@@ -5621,7 +5621,7 @@
     },
     "warning": {
       "production": "Üretime gider",
-      "leaves": "Şirketin dışına çıkar · geri alınamaz",
+      "leaves": "Şirket dışına gönderilir · geri alınamaz",
       "leavesPersonal": "Başka birine gider · geri alınamaz",
       "noUndo": "Geri alınamaz",
       "revert": "Bir revert ile geri alınabilir",
@@ -6097,7 +6097,7 @@
       "production": "Canlı ortam",
       "irreversible": "Geri alınamaz",
       "reversible": "Geri alınabilir",
-      "external": "Şirket dışına çıkar",
+      "external": "Şirket dışına gönderilir",
       "unsent": "Hiçbir şey gönderilmez",
       "deletable": "Silinebilir"
     },
@@ -6197,7 +6197,7 @@
       "where": "Nerede",
       "effect": "Etkisi",
       "effects": {
-        "external": "Şirket dışına çıkar",
+        "external": "Şirket dışına gönderilir",
         "production": "Canlı ortama gider",
         "unsent": "Hiçbir şey gönderilmez",
         "readsOnly": "Yalnızca okur"

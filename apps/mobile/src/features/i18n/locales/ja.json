@@ -132,8 +132,8 @@
     "tapNoteAhead": "今承認すると、{{when}}の分も対象になります。",
     "refuseTitle": "リクエストを却下",
     "refuseAsk": "リクエストを却下しますか？",
-    "leaves": "社外に出ます",
-    "leavesPersonal": "ワークスペースの外に出ます",
+    "leaves": "社外に送られます",
+    "leavesPersonal": "ワークスペースの外に送られます",
     "refuseWhyF": "{{name}}は理由から学びます。任意です。",
     "refuseWhyM": "{{name}}は理由から学びます。任意です。",
     "sheet": {
@@ -176,8 +176,8 @@
       "production": "全員向け、本番環境",
       "irreversible": "元に戻せません",
       "reversible": "元に戻せます",
-      "external": "社外に出ます",
-      "externalPersonal": "ワークスペースの外に出ます",
+      "external": "社外に送られます",
+      "externalPersonal": "ワークスペースの外に送られます",
       "unsent": "何も送信されません",
       "deletable": "削除できます"
     },

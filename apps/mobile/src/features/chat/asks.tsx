@@ -519,7 +519,7 @@ export function AskCard({
    * them.
    */
   headless?: boolean;
-  /** Said after the kind on the top line ("sai da empresa" for a request that leaves the workspace). */
+  /** Said after the kind on the top line ("goes outside the company" for a request that leaves the workspace). */
   kindNote?: string | undefined;
   agentId: string;
   /** Another agent than the conversation's own asks here (work handed to it): "Atlas asks you". */

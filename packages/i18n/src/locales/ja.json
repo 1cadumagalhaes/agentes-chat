@@ -5960,7 +5960,7 @@
       "where": "場所",
       "effect": "影響",
       "effects": {
-        "external": "社外に出ます",
+        "external": "社外に送られます",
         "production": "本番環境に反映されます",
         "unsent": "何も送信されません",
         "readsOnly": "読み取りのみ"

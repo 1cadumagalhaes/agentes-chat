@@ -5415,7 +5415,7 @@
     },
     "warning": {
       "production": "프로덕션에 반영돼요",
-      "leaves": "회사 밖으로 나가요 · 되돌릴 수 없어요",
+      "leaves": "회사 밖으로 보내져요 · 되돌릴 수 없어요",
       "leavesPersonal": "다른 사람에게 가요 · 되돌릴 수 없어요",
       "noUndo": "되돌릴 수 없어요",
       "revert": "revert로 되돌릴 수 있어요",
@@ -5858,7 +5858,7 @@
       "production": "프로덕션",
       "irreversible": "되돌릴 수 없음",
       "reversible": "되돌릴 수 있음",
-      "external": "회사 밖으로 나감",
+      "external": "회사 밖으로 보내져요",
       "unsent": "아무것도 보내지 않음",
       "deletable": "삭제 가능"
     },
@@ -5958,7 +5958,7 @@
       "where": "위치",
       "effect": "영향",
       "effects": {
-        "external": "회사 밖으로 나갑니다",
+        "external": "회사 밖으로 보내져요",
         "production": "프로덕션에 반영됩니다",
         "unsent": "아무것도 보내지 않습니다",
         "readsOnly": "읽기만 합니다"

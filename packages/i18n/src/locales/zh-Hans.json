@@ -5862,7 +5862,7 @@
       "production": "生产环境",
       "irreversible": "无法撤销",
       "reversible": "可撤销",
-      "external": "会发送到公司外部",
+      "external": "会发到公司外部",
       "unsent": "不会发送任何内容",
       "deletable": "可以删除"
     },

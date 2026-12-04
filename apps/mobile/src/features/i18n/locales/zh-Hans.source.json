@@ -435,10 +435,10 @@
     "value": "Can be undone"
   },
   "approval.trait.external": {
-    "value": "Leaves the company"
+    "value": "Goes outside the company"
   },
   "approval.trait.externalPersonal": {
-    "value": "Leaves your workspace"
+    "value": "Goes outside your workspace"
   },
   "approval.trait.unsent": {
     "value": "Nothing is sent"

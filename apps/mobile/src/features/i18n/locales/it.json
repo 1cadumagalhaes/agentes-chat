@@ -144,8 +144,8 @@
     "tapNoteAhead": "Approvando ora copri {{when}}.",
     "refuseTitle": "Rifiuta la richiesta",
     "refuseAsk": "Rifiutare la richiesta?",
-    "leaves": "esce dall'azienda",
-    "leavesPersonal": "esce dal tuo spazio di lavoro",
+    "leaves": "va fuori dall'azienda",
+    "leavesPersonal": "va fuori dal tuo spazio di lavoro",
     "refuseWhyF": "{{name}} impara dal motivo. Facoltativo.",
     "refuseWhyM": "{{name}} impara dal motivo. Facoltativo.",
     "sheet": {
@@ -188,8 +188,8 @@
       "production": "Per tutti, in produzione",
       "irreversible": "Non si può annullare",
       "reversible": "Si può annullare",
-      "external": "Esce dall'azienda",
-      "externalPersonal": "Esce dal tuo spazio di lavoro",
+      "external": "Va fuori dall'azienda",
+      "externalPersonal": "Va fuori dal tuo spazio di lavoro",
       "unsent": "Non viene inviato nulla",
       "deletable": "Si può eliminare"
     },

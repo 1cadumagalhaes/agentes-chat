@@ -138,8 +138,8 @@
     "tapNoteAhead": "Nu goedkeuren geldt voor {{when}}.",
     "refuseTitle": "Het verzoek weigeren",
     "refuseAsk": "Het verzoek weigeren?",
-    "leaves": "gaat buiten het bedrijf",
-    "leavesPersonal": "gaat buiten je werkruimte",
+    "leaves": "gaat naar buiten het bedrijf",
+    "leavesPersonal": "gaat naar buiten je werkruimte",
     "refuseWhyF": "{{name}} leert van de reden. Optioneel.",
     "refuseWhyM": "{{name}} leert van de reden. Optioneel.",
     "sheet": {
@@ -182,8 +182,8 @@
       "production": "Voor iedereen, in productie",
       "irreversible": "Kan niet ongedaan worden",
       "reversible": "Kan ongedaan worden",
-      "external": "Gaat buiten het bedrijf",
-      "externalPersonal": "Gaat buiten je werkruimte",
+      "external": "Gaat naar buiten het bedrijf",
+      "externalPersonal": "Gaat naar buiten je werkruimte",
       "unsent": "Er wordt niets verstuurd",
       "deletable": "Kan worden verwijderd"
     },

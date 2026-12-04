@@ -132,8 +132,8 @@
     "tapNoteAhead": "Menyetujui sekarang berlaku untuk {{when}}.",
     "refuseTitle": "Tolak permintaan",
     "refuseAsk": "Tolak permintaan ini?",
-    "leaves": "keluar dari perusahaan",
-    "leavesPersonal": "keluar dari ruang kerjamu",
+    "leaves": "dikirim ke luar perusahaan",
+    "leavesPersonal": "dikirim ke luar ruang kerjamu",
     "refuseWhyF": "{{name}} belajar dari alasannya. Opsional.",
     "refuseWhyM": "{{name}} belajar dari alasannya. Opsional.",
     "sheet": {
@@ -176,8 +176,8 @@
       "production": "Untuk semua orang, di produksi",
       "irreversible": "Tidak bisa dibatalkan",
       "reversible": "Bisa dibatalkan",
-      "external": "Keluar dari perusahaan",
-      "externalPersonal": "Keluar dari ruang kerjamu",
+      "external": "Dikirim ke luar perusahaan",
+      "externalPersonal": "Dikirim ke luar ruang kerjamu",
       "unsent": "Tidak ada yang dikirim",
       "deletable": "Bisa dihapus"
     },

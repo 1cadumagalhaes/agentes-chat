@@ -144,8 +144,8 @@
     "tapNoteAhead": "Approuver maintenant couvre {{when}}.",
     "refuseTitle": "Refuser la demande",
     "refuseAsk": "Refuser la demande ?",
-    "leaves": "sort de l'entreprise",
-    "leavesPersonal": "sort de votre espace de travail",
+    "leaves": "part hors de l'entreprise",
+    "leavesPersonal": "part hors de votre espace de travail",
     "refuseWhyF": "{{name}} tire des leçons du motif. Facultatif.",
     "refuseWhyM": "{{name}} tire des leçons du motif. Facultatif.",
     "sheet": {
@@ -188,8 +188,8 @@
       "production": "Pour tout le monde, en production",
       "irreversible": "Irréversible",
       "reversible": "Réversible",
-      "external": "Sort de l'entreprise",
-      "externalPersonal": "Sort de votre espace de travail",
+      "external": "Part hors de l'entreprise",
+      "externalPersonal": "Part hors de votre espace de travail",
       "unsent": "Rien n'est envoyé",
       "deletable": "Peut être supprimé"
     },

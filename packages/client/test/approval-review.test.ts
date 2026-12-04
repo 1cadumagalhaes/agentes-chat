@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { Approval, ApprovalEmail, RunStep } from "../src/index";
 import {
+  approvalChange,
   approvalDetail,
   approvalEffects,
   approvalTarget,
@@ -36,6 +37,17 @@ describe("the text a request will publish", () => {
     ).toEqual({ key: "body", text: "Short" });
     expect(approvalText({ params: { body: "   ", text: 42, comment: null }, email: null })).toBeNull();
     expect(approvalText({ params: {}, email: null })).toBeNull();
+  });
+
+  test("a connector's call reads its tool's own values: the message it sends is its text, whole", () => {
+    const text = "Your order ships on Monday. ".repeat(40).trim();
+    const call = { name: "sendText", arguments: { text, number: "5511999990000" } };
+    expect(approvalText({ params: call, email: null })).toEqual({ key: "text", text });
+    expect(approvalChange({ tool: "mcp_call", connector: "messaging", params: call, email: null })).toEqual({
+      kind: "message",
+      key: "text",
+      text,
+    });
   });
 
   test("an email shows as the email, never as its text", () => {
