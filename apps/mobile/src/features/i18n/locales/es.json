@@ -636,6 +636,9 @@
     "minuteMore": "{{n}} minutos después",
     "submit": "Recordarme a esta hora",
     "done": "Recordatorio listo",
+    "forYou": "Para ti",
+    "forName": "Para {{name}}",
+    "openTip": "Abrir el recordatorio",
     "error": {
       "noAgent": "Ningún agente de aquí puede recordártelo",
       "past": "Esa hora ya pasó",

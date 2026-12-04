@@ -652,6 +652,9 @@
     "minuteMore": "{{n}} min później",
     "submit": "Przypomnij mi o tej godzinie",
     "done": "Przypomnienie ustawione",
+    "forYou": "Dla ciebie",
+    "forName": "Dla: {{name}}",
+    "openTip": "Otwórz przypomnienie",
     "error": {
       "noAgent": "Żaden agent tutaj nie może ci przypomnieć",
       "past": "Ta godzina już minęła",

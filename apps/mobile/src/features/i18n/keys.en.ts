@@ -683,6 +683,11 @@ export const featureKeysEn = {
     minuteMore: "{{n}} minutes later",
     submit: "Remind me at this time",
     done: "Reminder set",
+    /** Under "Reminder" at the top of a reminder's message (`RoutineHead`): whom it is for. */
+    forYou: "For you",
+    forName: "For {{name}}",
+    /** What a tap on that head does: opens the reminder in Routines. */
+    openTip: "Open the reminder",
     error: {
       noAgent: "No agent here can remind you",
       past: "That time has already passed",

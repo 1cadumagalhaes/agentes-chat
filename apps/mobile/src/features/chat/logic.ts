@@ -146,6 +146,19 @@ export const chatCellOf = (cell: { fontSize?: number; lineHeight?: number }, tex
   };
 };
 
+/** How far a mention's plate stands in from the screen's edges (`mentionPlateFrame`). */
+export const MENTION_INSET = 6;
+
+/**
+ * Where a mention of me that no bubble says is painted, around its row: a plate `MENTION_INSET` in from the screen's
+ * edges and half a turn over and under the row's words, which stay where they are (it reaches past the row's own
+ * `block`). On a quote (or the line about a file's part) it starts at the row's top, never over what is above it.
+ */
+export const mentionPlateFrame = (block: number, turn: number, onQuote: boolean) => {
+  const past = block - turn / 2;
+  return { left: MENTION_INSET, right: MENTION_INSET, top: onQuote ? 0 : past, bottom: past };
+};
+
 /**
  * A row in the list, `gap` under what shows above it. Its plate (a mention, a press) reaches past its content, and it
  * gives that room back, so the next row counts from what shows too.

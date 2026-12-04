@@ -653,6 +653,11 @@ export const featureKeysPtBR = {
     minuteMore: "{{n}} minutos depois",
     submit: "Lembrar neste horário",
     done: "Lembrete marcado",
+    /** Under "Reminder" at the top of a reminder's message (`RoutineHead`): whom it is for. */
+    forYou: "Para você",
+    forName: "Para {{name}}",
+    /** What a tap on that head does: opens the reminder in Routines. */
+    openTip: "Abrir o lembrete",
     error: {
       noAgent: "Nenhum agente aqui pode te lembrar",
       past: "Esse horário já passou",

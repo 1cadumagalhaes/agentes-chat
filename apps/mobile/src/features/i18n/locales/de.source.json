@@ -1444,6 +1444,15 @@
   "remind.done": {
     "value": "Reminder set"
   },
+  "remind.forYou": {
+    "value": "For you"
+  },
+  "remind.forName": {
+    "value": "For {{name}}"
+  },
+  "remind.openTip": {
+    "value": "Open the reminder"
+  },
   "remind.error.noAgent": {
     "value": "No agent here can remind you"
   },

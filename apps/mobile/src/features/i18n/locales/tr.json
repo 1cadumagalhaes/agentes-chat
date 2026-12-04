@@ -620,6 +620,9 @@
     "minuteMore": "{{n}} dakika sonra",
     "submit": "Bu saatte hatırlat",
     "done": "Hatırlatıcı kuruldu",
+    "forYou": "Sizin için",
+    "forName": "{{name}} için",
+    "openTip": "Hatırlatıcıyı aç",
     "error": {
       "noAgent": "Buradaki hiçbir ajan size hatırlatamıyor",
       "past": "Bu saat çoktan geçti",
