@@ -11951,7 +11951,17 @@
     },
     "worksFor": "{{name}} arbeitet nur für {{owner}}. Um zu antworten, schreib {{owner}}.",
     "messageOwner": "Chat mit {{owner}} öffnen",
-    "goToChannel": "Zu #{{channel}}"
+    "goToChannel": "Zu #{{channel}}",
+    "plan": {
+      "only": "{{name}} antwortet nur {{owner}}, mit dem Abo von {{owner}}.",
+      "open": "Alle nutzen lassen",
+      "confirm": "Agenten mit dem Abo von {{owner}} antworten allen, die mit ihnen sprechen dürfen.",
+      "confirmMine": "Agenten mit deinem Abo antworten allen, die mit ihnen sprechen dürfen.",
+      "confirmThis": "Agenten mit diesem Abo antworten allen, die mit ihnen sprechen dürfen.",
+      "opened": "{{name}} antwortet jetzt allen.",
+      "openedResend": "{{name}} antwortet jetzt allen. Sende deine Nachricht noch einmal.",
+      "ask": "{{owner}} fragen"
+    }
   },
   "editors": {
     "section": "Wer bearbeiten darf",

@@ -11443,7 +11443,17 @@
     },
     "worksFor": "{{name}}은(는) {{owner}}님만을 위해 일해요. 답하려면 {{owner}}님과 대화하세요.",
     "messageOwner": "{{owner}}님과 대화 열기",
-    "goToChannel": "#{{channel}}(으)로 이동"
+    "goToChannel": "#{{channel}}(으)로 이동",
+    "plan": {
+      "only": "{{name}}: {{owner}} 님의 플랜으로 동작해서 {{owner}} 님에게만 답해요.",
+      "open": "모두 사용하게 하기",
+      "confirm": "{{owner}} 님 플랜의 에이전트가 대화할 수 있는 모든 사람에게 답해요.",
+      "confirmMine": "내 플랜의 에이전트가 대화할 수 있는 모든 사람에게 답해요.",
+      "confirmThis": "이 플랜의 에이전트가 대화할 수 있는 모든 사람에게 답해요.",
+      "opened": "이제 {{name}}: 모두에게 답해요.",
+      "openedResend": "이제 {{name}}: 모두에게 답해요. 메시지를 다시 보내 주세요.",
+      "ask": "{{owner}} 님에게 요청"
+    }
   },
   "editors": {
     "section": "편집할 수 있는 사람",

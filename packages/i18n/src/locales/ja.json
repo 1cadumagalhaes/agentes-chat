@@ -11449,7 +11449,17 @@
     },
     "worksFor": "{{name}}は{{owner}}専属です。返信するには{{owner}}に連絡してください。",
     "messageOwner": "{{owner}}とのチャットを開く",
-    "goToChannel": "#{{channel}}へ移動"
+    "goToChannel": "#{{channel}}へ移動",
+    "plan": {
+      "only": "{{name}}は{{owner}}さんのプランで動いているため、{{owner}}さんにしか応えません。",
+      "open": "全員に使ってもらう",
+      "confirm": "{{owner}}さんのプランのエージェントは、話しかけられる全員に応えるようになります。",
+      "confirmMine": "あなたのプランのエージェントは、話しかけられる全員に応えるようになります。",
+      "confirmThis": "このプランのエージェントは、話しかけられる全員に応えるようになります。",
+      "opened": "{{name}}は全員に応えるようになりました。",
+      "openedResend": "{{name}}は全員に応えるようになりました。もう一度メッセージを送ってください。",
+      "ask": "{{owner}}さんに頼む"
+    }
   },
   "editors": {
     "section": "編集できる人",

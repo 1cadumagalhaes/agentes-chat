@@ -12440,7 +12440,17 @@
     "worksFor": "{{name}} lavora solo per {{owner}}. Per rispondere, scrivi a {{owner}}.",
     "worksFor_female": "{{name}} lavora solo per {{owner}}. Per rispondere, scrivi a {{owner}}.",
     "messageOwner": "Scrivi a {{owner}}",
-    "goToChannel": "Vai a #{{channel}}"
+    "goToChannel": "Vai a #{{channel}}",
+    "plan": {
+      "only": "{{name}} risponde solo a {{owner}}, con il piano di {{owner}}.",
+      "open": "Fai usare a tutti",
+      "confirm": "Gli agenti sul piano di {{owner}} risponderanno a tutti quelli che possono parlare con loro.",
+      "confirmMine": "Gli agenti sul tuo piano risponderanno a tutti quelli che possono parlare con loro.",
+      "confirmThis": "Gli agenti su questo piano risponderanno a tutti quelli che possono parlare con loro.",
+      "opened": "Ora {{name}} risponde a tutti.",
+      "openedResend": "Ora {{name}} risponde a tutti. Invia di nuovo il tuo messaggio.",
+      "ask": "Chiedi a {{owner}}"
+    }
   },
   "editors": {
     "section": "Chi può modificare",

@@ -12651,6 +12651,20 @@ export const ptBR = {
     worksFor_female: "A {{name}} trabalha só para {{owner}}. Para responder, fale com {{owner}}.",
     messageOwner: "Abrir conversa com {{owner}}",
     goToChannel: "Ir para #{{channel}}",
+    /** Na audiência, mas o plano com que ele pensa só atende o dono (`brain.planOwnerOnly`): o aviso e a saída. */
+    plan: {
+      only: "O {{name}} só atende {{owner}}, pelo plano de {{owner}}.",
+      only_female: "A {{name}} só atende {{owner}}, pelo plano de {{owner}}.",
+      open: "Deixar todos usarem",
+      confirm: "Os agentes no plano de {{owner}} vão atender todos que podem falar com eles.",
+      confirmMine: "Os agentes no seu plano vão atender todos que podem falar com eles.",
+      confirmThis: "Os agentes neste plano vão atender todos que podem falar com eles.",
+      opened: "Agora o {{name}} atende todos.",
+      opened_female: "Agora a {{name}} atende todos.",
+      openedResend: "Agora o {{name}} atende todos. Envie sua mensagem de novo.",
+      openedResend_female: "Agora a {{name}} atende todos. Envie sua mensagem de novo.",
+      ask: "Pedir a {{owner}}",
+    },
   },
   /** "Quem pode editar" (ADR 0085 addendum of 2026-11-17): who else changes how an agent works. */
   editors: {

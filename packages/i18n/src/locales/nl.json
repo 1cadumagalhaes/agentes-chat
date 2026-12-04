@@ -12011,7 +12011,17 @@
     "worksFor": "{{name}} werkt alleen voor {{owner}}. Praat met {{owner}} om te antwoorden.",
     "worksFor_female": "{{name}} werkt alleen voor {{owner}}. Praat met {{owner}} om te antwoorden.",
     "messageOwner": "Chat met {{owner}} openen",
-    "goToChannel": "Naar #{{channel}}"
+    "goToChannel": "Naar #{{channel}}",
+    "plan": {
+      "only": "{{name}} antwoordt alleen {{owner}}, met het abonnement van {{owner}}.",
+      "open": "Iedereen laten gebruiken",
+      "confirm": "Agents op het abonnement van {{owner}} antwoorden iedereen die met ze mag praten.",
+      "confirmMine": "Agents op jouw abonnement antwoorden iedereen die met ze mag praten.",
+      "confirmThis": "Agents op dit abonnement antwoorden iedereen die met ze mag praten.",
+      "opened": "{{name}} antwoordt nu iedereen.",
+      "openedResend": "{{name}} antwoordt nu iedereen. Stuur je bericht opnieuw.",
+      "ask": "Vraag het {{owner}}"
+    }
   },
   "editors": {
     "section": "Wie mag bewerken",

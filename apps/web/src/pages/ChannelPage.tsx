@@ -104,7 +104,7 @@ import { returnsHere } from "@agenteschat/client/lib/agent-work";
 import { type FoundKey, looksLikeApiKey } from "@agenteschat/client/lib/api-key-text";
 import { approvalCardItems, asOfNow, cardDeadline } from "@agenteschat/client/lib/approval-card";
 import { artifactRefs } from "@agenteschat/client/lib/artifacts";
-import { canTalk, unavailableNotice } from "@agenteschat/client/lib/audience";
+import { canTalk, planKeepsOut, unavailableNotice } from "@agenteschat/client/lib/audience";
 import { accessInput, accessOf, accessValid, type ChannelAccess } from "@agenteschat/client/lib/channel-access";
 import { channelRefsOf } from "@agenteschat/client/lib/channel-refs";
 import {
@@ -4112,10 +4112,14 @@ function LiveNotices({ channelId }: { channelId: string }) {
   const { org } = useOrg();
   const dir = useDirectory(org.id);
   const notices = useLive((s) => s.notices[channelId]);
-  if (!notices?.length) return null;
+  // Its plan's: the line under my message says it, with the way out (`TalkAskLines`).
+  const shown = notices?.filter(
+    (n) => n.code !== "audience.plan_owner_only" || !planKeepsOut(dir.agentById.get(n.agentId)),
+  );
+  if (!shown?.length) return null;
   return (
     <>
-      {notices.map((n) => (
+      {shown.map((n) => (
         <p key={n.key} className="channel__notice ac-iconline" role="status">
           <Icon name="lock" size={16} />
           <span>

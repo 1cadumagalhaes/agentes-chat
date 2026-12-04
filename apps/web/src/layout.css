@@ -8016,6 +8016,14 @@ html:not([data-pointer]) .composer-reply__close:focus-visible {
   line-height: 18px;
   color: var(--muted);
 }
+/* Its way out (an agent whose plan answers only its owner): the row's word buttons at the line's end, the hint's height. */
+.composer-hint > .ac-acts {
+  margin-inline-start: auto;
+}
+.composer-hint .ag-rc__btn {
+  min-height: 0;
+  font-size: inherit;
+}
 .composer-quote__who {
   flex: 1;
   min-width: 0;

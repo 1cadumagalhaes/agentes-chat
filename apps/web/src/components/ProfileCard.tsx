@@ -23,6 +23,7 @@ import {
   canEditAudience,
   canTalk,
   modeOf,
+  planKeepsOut,
   seesDetails,
   writesDm,
 } from "@agenteschat/client/lib/audience";
@@ -67,6 +68,7 @@ import { MenuEntries } from "@/components/DesktopMenus";
 import { NoAiChip } from "@/components/NoAi";
 import { OpensAgent } from "@/components/OpensAgent";
 import { useOrg } from "@/components/org-context";
+import { PlanOwnerOnlyNote } from "@/components/PlanOwnerOnly";
 import { LetMeTalkButton, NoDmNote, useWidenAsk } from "@/components/ReachLines";
 import { useEmojiLabels } from "@/components/Reactions";
 import { RolesPicker } from "@/components/roles/RolesPicker";
@@ -787,6 +789,8 @@ function AgentCardBody({ agent, onDone }: { agent: Agent; onDone: () => void }) 
       )}
       {canTalk(agent) && !writesDm(org, agent) ? (
         <NoDmNote agent={agent} />
+      ) : planKeepsOut(agent) ? (
+        <PlanOwnerOnlyNote agent={agent} />
       ) : canTalk(agent) ? (
         <MessageBox target={{ agentId: agent.id }} label={t("home.ask.label", g)} onSent={onDone} />
       ) : (

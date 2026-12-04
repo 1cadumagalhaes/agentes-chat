@@ -12414,7 +12414,17 @@
     "worksFor": "{{name}} travaille uniquement pour {{owner}}. Pour répondre, écrivez à {{owner}}.",
     "worksFor_female": "{{name}} travaille uniquement pour {{owner}}. Pour répondre, écrivez à {{owner}}.",
     "messageOwner": "Écrire à {{owner}}",
-    "goToChannel": "Aller dans #{{channel}}"
+    "goToChannel": "Aller dans #{{channel}}",
+    "plan": {
+      "only": "{{name}} ne répond qu'à {{owner}}, avec le forfait de {{owner}}.",
+      "open": "Laisser tout le monde l'utiliser",
+      "confirm": "Les agents sur le forfait de {{owner}} répondront à toutes les personnes qui peuvent leur parler.",
+      "confirmMine": "Les agents sur votre forfait répondront à toutes les personnes qui peuvent leur parler.",
+      "confirmThis": "Les agents sur ce forfait répondront à toutes les personnes qui peuvent leur parler.",
+      "opened": "{{name}} répond maintenant à tout le monde.",
+      "openedResend": "{{name}} répond maintenant à tout le monde. Renvoyez votre message.",
+      "ask": "Demander à {{owner}}"
+    }
   },
   "editors": {
     "section": "Qui peut modifier",

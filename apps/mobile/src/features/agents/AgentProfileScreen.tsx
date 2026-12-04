@@ -35,6 +35,7 @@ import {
   canTalk,
   editsAgent,
   managesAgent,
+  planKeepsOut,
   seesDetails,
   writesDm,
 } from "@agenteschat/client/lib/audience";
@@ -120,6 +121,7 @@ import { openAgentAi } from "../ai/AgentAiScreen";
 import { openConnectAi } from "../ai/NoAiCard";
 import { usePlanHold } from "../ai/parts";
 import { SignedOutRows } from "../ai/SignedOutRows";
+import { AgentPlanOwnerOnly } from "../chat/PlanOwnerOnly";
 import { AgentNoDm, LetMeTalkButton } from "../chat/ReachLines";
 import { LandRow } from "../chats/HomeSection";
 import { AgentComputerCard } from "../computer/AgentComputerRow";
@@ -963,7 +965,9 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
   const talksHere = details || !ownerId;
   // My roles don't write to agents in DMs (ADR 0085 addendum of 2026-12-02): the way to its channel instead of the field.
   const noDm = Boolean(agent) && canTalk(agent) && !writesDm(org, agent);
-  const docked = talksHere && talkable && !noDm;
+  // Its audience takes me, but its plan answers only its owner: said in place of the field, with the way out.
+  const planOnly = Boolean(planKeepsOut(agent));
+  const docked = talksHere && talkable && !noDm && !planOnly;
   // Its person changes its look; who edits it, its role and instructions; who manages it, everything ("Editar", as the
   // web's Configurações). The right hand's settings open for everyone: each person has their own there.
   const edit = rightHand
@@ -1034,6 +1038,7 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
           ) : null}
           {agent ? <LetMeTalkButton agent={agent} /> : null}
           {agent && noDm ? <AgentNoDm agent={agent} /> : null}
+          {agent && planOnly && !noDm ? <AgentPlanOwnerOnly agent={agent} /> : null}
         </View>
 
         {rightHand && agent ? (

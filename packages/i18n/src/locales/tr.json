@@ -11879,7 +11879,17 @@
     },
     "worksFor": "{{name}} yalnızca {{owner}} için çalışır. Yanıtlamak için {{owner}} ile konuşun.",
     "messageOwner": "{{owner}} ile sohbeti aç",
-    "goToChannel": "#{{channel}} kanalına git"
+    "goToChannel": "#{{channel}} kanalına git",
+    "plan": {
+      "only": "{{name}} yalnızca {{owner}} kişisine, {{owner}} planıyla yanıt veriyor.",
+      "open": "Herkesin kullanmasına izin ver",
+      "confirm": "{{owner}} planındaki ajanlar, onlarla konuşabilen herkese yanıt verecek.",
+      "confirmMine": "Planındaki ajanlar, onlarla konuşabilen herkese yanıt verecek.",
+      "confirmThis": "Bu plandaki ajanlar, onlarla konuşabilen herkese yanıt verecek.",
+      "opened": "{{name}} artık herkese yanıt veriyor.",
+      "openedResend": "{{name}} artık herkese yanıt veriyor. Mesajını yeniden gönder.",
+      "ask": "{{owner}} kişisine sor"
+    }
   },
   "editors": {
     "section": "Kimler düzenleyebilir",

@@ -11512,7 +11512,17 @@
     "worksFor": "{{name}} 只为 {{owner}} 工作。要回复，请联系 {{owner}}。",
     "worksFor_female": "{{name}} 只为 {{owner}} 工作。要回复，请联系 {{owner}}。",
     "messageOwner": "给 {{owner}} 发消息",
-    "goToChannel": "前往 #{{channel}}"
+    "goToChannel": "前往 #{{channel}}",
+    "plan": {
+      "only": "{{name}} 使用 {{owner}} 的套餐，只回复 {{owner}}。",
+      "open": "让所有人使用",
+      "confirm": "使用 {{owner}} 套餐的智能体将回复所有能与其对话的人。",
+      "confirmMine": "使用你套餐的智能体将回复所有能与其对话的人。",
+      "confirmThis": "使用此套餐的智能体将回复所有能与其对话的人。",
+      "opened": "{{name}} 现在回复所有人。",
+      "openedResend": "{{name}} 现在回复所有人。请重新发送你的消息。",
+      "ask": "请 {{owner}} 开放"
+    }
   },
   "editors": {
     "section": "谁可以编辑",

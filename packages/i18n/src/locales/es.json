@@ -12343,7 +12343,17 @@
     },
     "worksFor": "{{name}} trabaja solo para {{owner}}. Para responder, habla con {{owner}}.",
     "messageOwner": "Abrir chat con {{owner}}",
-    "goToChannel": "Ir a #{{channel}}"
+    "goToChannel": "Ir a #{{channel}}",
+    "plan": {
+      "only": "{{name}} solo atiende a {{owner}}, con el plan de {{owner}}.",
+      "open": "Dejar que todos lo usen",
+      "confirm": "Los agentes con el plan de {{owner}} atenderán a todos los que pueden hablar con ellos.",
+      "confirmMine": "Los agentes con tu plan atenderán a todos los que pueden hablar con ellos.",
+      "confirmThis": "Los agentes con este plan atenderán a todos los que pueden hablar con ellos.",
+      "opened": "{{name}} ahora atiende a todos.",
+      "openedResend": "{{name}} ahora atiende a todos. Envía tu mensaje de nuevo.",
+      "ask": "Pedírselo a {{owner}}"
+    }
   },
   "editors": {
     "section": "Quién puede editar",

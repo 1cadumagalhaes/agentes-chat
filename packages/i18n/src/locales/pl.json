@@ -12855,7 +12855,17 @@
     "worksFor": "{{name}} pracuje tylko dla właściciela, {{owner}}. Aby odpowiedzieć, napisz do właściciela.",
     "worksFor_female": "{{name}} pracuje tylko dla właściciela, {{owner}}. Aby odpowiedzieć, napisz do właściciela.",
     "messageOwner": "Otwórz czat: {{owner}}",
-    "goToChannel": "Przejdź do #{{channel}}"
+    "goToChannel": "Przejdź do #{{channel}}",
+    "plan": {
+      "only": "{{name}} odpowiada tylko osobie {{owner}}, w ramach jej planu.",
+      "open": "Pozwól wszystkim korzystać",
+      "confirm": "Agenci na planie osoby {{owner}} będą odpowiadać każdemu, kto może z nimi rozmawiać.",
+      "confirmMine": "Agenci na Twoim planie będą odpowiadać każdemu, kto może z nimi rozmawiać.",
+      "confirmThis": "Agenci na tym planie będą odpowiadać każdemu, kto może z nimi rozmawiać.",
+      "opened": "{{name}} odpowiada teraz wszystkim.",
+      "openedResend": "{{name}} odpowiada teraz wszystkim. Wyślij wiadomość jeszcze raz.",
+      "ask": "Poproś: {{owner}}"
+    }
   },
   "editors": {
     "section": "Kto może edytować",

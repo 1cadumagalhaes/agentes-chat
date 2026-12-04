@@ -29070,6 +29070,30 @@
   "audience.goToChannel": {
     "value": "Go to #{{channel}}"
   },
+  "audience.plan.only": {
+    "value": "{{name}} answers only {{owner}}, with {{owner}}'s plan."
+  },
+  "audience.plan.open": {
+    "value": "Let everyone use it"
+  },
+  "audience.plan.confirm": {
+    "value": "Agents on {{owner}}'s plan will answer everyone who can talk to them."
+  },
+  "audience.plan.confirmMine": {
+    "value": "Agents on your plan will answer everyone who can talk to them."
+  },
+  "audience.plan.confirmThis": {
+    "value": "Agents on this plan will answer everyone who can talk to them."
+  },
+  "audience.plan.opened": {
+    "value": "{{name}} answers everyone now."
+  },
+  "audience.plan.openedResend": {
+    "value": "{{name}} answers everyone now. Send your message again."
+  },
+  "audience.plan.ask": {
+    "value": "Ask {{owner}}"
+  },
   "editors.section": {
     "value": "Who can edit"
   },
