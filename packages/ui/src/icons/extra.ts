@@ -583,6 +583,15 @@ export const extraIcons = {
     ["rect", { x: "3.5", y: "11", width: "5.5", height: "5.5", rx: "1.6" }],
     ["rect", { x: "11", y: "11", width: "5.5", height: "5.5", rx: "1.6" }],
   ],
+  /** Extensions (ADR 0275): a puzzle piece, a knob on its top and on its right; an extension's mark where it names none. */
+  puzzle: [
+    [
+      "path",
+      {
+        d: "M3.5 8a1.5 1.5 0 0 1 1.5-1.5h2.25a1.75 1.75 0 1 1 2.5 0H12a1.5 1.5 0 0 1 1.5 1.5v2.25a1.75 1.75 0 1 1 0 2.5V15a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 15z",
+      },
+    ],
+  ],
   /** Drive: list view. */
   list: [["path", { d: "M7.5 5h9M7.5 10h9M7.5 15h9M3.8 5h.01M3.8 10h.01M3.8 15h.01" }]],
   /** Drive: group and sort ("Organizar"). */

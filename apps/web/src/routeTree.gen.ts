@@ -73,6 +73,8 @@ import { Route as OrgOrgIdAgentsAgentIdIndexRouteImport } from './routes/org.$or
 import { Route as OrgOrgIdAgentsAgentIdMemoryRouteImport } from './routes/org.$orgId.agents.$agentId.memory'
 import { Route as OrgOrgIdDmAgentAgentIdRouteImport } from './routes/org.$orgId.dm.agent.$agentId'
 import { Route as OrgOrgIdDmPersonUserIdRouteImport } from './routes/org.$orgId.dm.person.$userId'
+import { Route as OrgOrgIdExtensionsExtensionIdIndexRouteImport } from './routes/org.$orgId.extensions.$extensionId.index'
+import { Route as OrgOrgIdExtensionsExtensionIdViewRouteImport } from './routes/org.$orgId.extensions.$extensionId.$view'
 import { Route as OrgOrgIdSettingsComputersMachineIdRouteImport } from './routes/org.$orgId.settings_.computers.$machineId'
 import { Route as OrgOrgIdSettingsDevicesDeviceIdRouteImport } from './routes/org.$orgId.settings_.devices.$deviceId'
 import { Route as OrgOrgIdSettingsDevicesAndroidSetupRouteImport } from './routes/org.$orgId.settings_.devices.android-setup'
@@ -403,6 +405,18 @@ const OrgOrgIdDmPersonUserIdRoute = OrgOrgIdDmPersonUserIdRouteImport.update({
   path: '/dm/person/$userId',
   getParentRoute: () => OrgOrgIdRoute,
 } as any)
+const OrgOrgIdExtensionsExtensionIdIndexRoute =
+  OrgOrgIdExtensionsExtensionIdIndexRouteImport.update({
+    id: '/extensions/$extensionId/',
+    path: '/extensions/$extensionId/',
+    getParentRoute: () => OrgOrgIdRoute,
+  } as any)
+const OrgOrgIdExtensionsExtensionIdViewRoute =
+  OrgOrgIdExtensionsExtensionIdViewRouteImport.update({
+    id: '/extensions/$extensionId/$view',
+    path: '/extensions/$extensionId/$view',
+    getParentRoute: () => OrgOrgIdRoute,
+  } as any)
 const OrgOrgIdSettingsComputersMachineIdRoute =
   OrgOrgIdSettingsComputersMachineIdRouteImport.update({
     id: '/settings_/computers/$machineId',
@@ -504,12 +518,14 @@ export interface FileRoutesByFullPath {
   '/org/$orgId/agents/$agentId/memory': typeof OrgOrgIdAgentsAgentIdMemoryRoute
   '/org/$orgId/dm/agent/$agentId': typeof OrgOrgIdDmAgentAgentIdRoute
   '/org/$orgId/dm/person/$userId': typeof OrgOrgIdDmPersonUserIdRoute
+  '/org/$orgId/extensions/$extensionId/$view': typeof OrgOrgIdExtensionsExtensionIdViewRoute
   '/org/$orgId/settings/computers/$machineId': typeof OrgOrgIdSettingsComputersMachineIdRoute
   '/org/$orgId/settings/devices/$deviceId': typeof OrgOrgIdSettingsDevicesDeviceIdRoute
   '/org/$orgId/settings/devices/android-setup': typeof OrgOrgIdSettingsDevicesAndroidSetupRoute
   '/org/$orgId/settings/devices/iphone-setup': typeof OrgOrgIdSettingsDevicesIphoneSetupRoute
   '/org/$orgId/settings/roles/$roleId': typeof OrgOrgIdSettingsRolesRoleIdRoute
   '/org/$orgId/agents/$agentId/': typeof OrgOrgIdAgentsAgentIdIndexRoute
+  '/org/$orgId/extensions/$extensionId/': typeof OrgOrgIdExtensionsExtensionIdIndexRoute
   '/org/$orgId/settings/devices/phones/$phoneId': typeof OrgOrgIdSettingsDevicesPhonesPhoneIdRoute
 }
 export interface FileRoutesByTo {
@@ -575,12 +591,14 @@ export interface FileRoutesByTo {
   '/org/$orgId/agents/$agentId/memory': typeof OrgOrgIdAgentsAgentIdMemoryRoute
   '/org/$orgId/dm/agent/$agentId': typeof OrgOrgIdDmAgentAgentIdRoute
   '/org/$orgId/dm/person/$userId': typeof OrgOrgIdDmPersonUserIdRoute
+  '/org/$orgId/extensions/$extensionId/$view': typeof OrgOrgIdExtensionsExtensionIdViewRoute
   '/org/$orgId/settings/computers/$machineId': typeof OrgOrgIdSettingsComputersMachineIdRoute
   '/org/$orgId/settings/devices/$deviceId': typeof OrgOrgIdSettingsDevicesDeviceIdRoute
   '/org/$orgId/settings/devices/android-setup': typeof OrgOrgIdSettingsDevicesAndroidSetupRoute
   '/org/$orgId/settings/devices/iphone-setup': typeof OrgOrgIdSettingsDevicesIphoneSetupRoute
   '/org/$orgId/settings/roles/$roleId': typeof OrgOrgIdSettingsRolesRoleIdRoute
   '/org/$orgId/agents/$agentId': typeof OrgOrgIdAgentsAgentIdIndexRoute
+  '/org/$orgId/extensions/$extensionId': typeof OrgOrgIdExtensionsExtensionIdIndexRoute
   '/org/$orgId/settings/devices/phones/$phoneId': typeof OrgOrgIdSettingsDevicesPhonesPhoneIdRoute
 }
 export interface FileRoutesById {
@@ -648,12 +666,14 @@ export interface FileRoutesById {
   '/org/$orgId/agents/$agentId/memory': typeof OrgOrgIdAgentsAgentIdMemoryRoute
   '/org/$orgId/dm/agent/$agentId': typeof OrgOrgIdDmAgentAgentIdRoute
   '/org/$orgId/dm/person/$userId': typeof OrgOrgIdDmPersonUserIdRoute
+  '/org/$orgId/extensions/$extensionId/$view': typeof OrgOrgIdExtensionsExtensionIdViewRoute
   '/org/$orgId/settings_/computers/$machineId': typeof OrgOrgIdSettingsComputersMachineIdRoute
   '/org/$orgId/settings_/devices/$deviceId': typeof OrgOrgIdSettingsDevicesDeviceIdRoute
   '/org/$orgId/settings_/devices/android-setup': typeof OrgOrgIdSettingsDevicesAndroidSetupRoute
   '/org/$orgId/settings_/devices/iphone-setup': typeof OrgOrgIdSettingsDevicesIphoneSetupRoute
   '/org/$orgId/settings_/roles/$roleId': typeof OrgOrgIdSettingsRolesRoleIdRoute
   '/org/$orgId/agents/$agentId/': typeof OrgOrgIdAgentsAgentIdIndexRoute
+  '/org/$orgId/extensions/$extensionId/': typeof OrgOrgIdExtensionsExtensionIdIndexRoute
   '/org/$orgId/settings_/devices/phones/$phoneId': typeof OrgOrgIdSettingsDevicesPhonesPhoneIdRoute
 }
 export interface FileRouteTypes {
@@ -722,12 +742,14 @@ export interface FileRouteTypes {
     | '/org/$orgId/agents/$agentId/memory'
     | '/org/$orgId/dm/agent/$agentId'
     | '/org/$orgId/dm/person/$userId'
+    | '/org/$orgId/extensions/$extensionId/$view'
     | '/org/$orgId/settings/computers/$machineId'
     | '/org/$orgId/settings/devices/$deviceId'
     | '/org/$orgId/settings/devices/android-setup'
     | '/org/$orgId/settings/devices/iphone-setup'
     | '/org/$orgId/settings/roles/$roleId'
     | '/org/$orgId/agents/$agentId/'
+    | '/org/$orgId/extensions/$extensionId/'
     | '/org/$orgId/settings/devices/phones/$phoneId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -793,12 +815,14 @@ export interface FileRouteTypes {
     | '/org/$orgId/agents/$agentId/memory'
     | '/org/$orgId/dm/agent/$agentId'
     | '/org/$orgId/dm/person/$userId'
+    | '/org/$orgId/extensions/$extensionId/$view'
     | '/org/$orgId/settings/computers/$machineId'
     | '/org/$orgId/settings/devices/$deviceId'
     | '/org/$orgId/settings/devices/android-setup'
     | '/org/$orgId/settings/devices/iphone-setup'
     | '/org/$orgId/settings/roles/$roleId'
     | '/org/$orgId/agents/$agentId'
+    | '/org/$orgId/extensions/$extensionId'
     | '/org/$orgId/settings/devices/phones/$phoneId'
   id:
     | '__root__'
@@ -865,12 +889,14 @@ export interface FileRouteTypes {
     | '/org/$orgId/agents/$agentId/memory'
     | '/org/$orgId/dm/agent/$agentId'
     | '/org/$orgId/dm/person/$userId'
+    | '/org/$orgId/extensions/$extensionId/$view'
     | '/org/$orgId/settings_/computers/$machineId'
     | '/org/$orgId/settings_/devices/$deviceId'
     | '/org/$orgId/settings_/devices/android-setup'
     | '/org/$orgId/settings_/devices/iphone-setup'
     | '/org/$orgId/settings_/roles/$roleId'
     | '/org/$orgId/agents/$agentId/'
+    | '/org/$orgId/extensions/$extensionId/'
     | '/org/$orgId/settings_/devices/phones/$phoneId'
   fileRoutesById: FileRoutesById
 }
@@ -1354,6 +1380,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrgOrgIdDmPersonUserIdRouteImport
       parentRoute: typeof OrgOrgIdRoute
     }
+    '/org/$orgId/extensions/$extensionId/': {
+      id: '/org/$orgId/extensions/$extensionId/'
+      path: '/extensions/$extensionId'
+      fullPath: '/org/$orgId/extensions/$extensionId/'
+      preLoaderRoute: typeof OrgOrgIdExtensionsExtensionIdIndexRouteImport
+      parentRoute: typeof OrgOrgIdRoute
+    }
+    '/org/$orgId/extensions/$extensionId/$view': {
+      id: '/org/$orgId/extensions/$extensionId/$view'
+      path: '/extensions/$extensionId/$view'
+      fullPath: '/org/$orgId/extensions/$extensionId/$view'
+      preLoaderRoute: typeof OrgOrgIdExtensionsExtensionIdViewRouteImport
+      parentRoute: typeof OrgOrgIdRoute
+    }
     '/org/$orgId/settings_/computers/$machineId': {
       id: '/org/$orgId/settings_/computers/$machineId'
       path: '/settings/computers/$machineId'
@@ -1436,12 +1476,14 @@ interface OrgOrgIdRouteChildren {
   OrgOrgIdAgentsAgentIdMemoryRoute: typeof OrgOrgIdAgentsAgentIdMemoryRoute
   OrgOrgIdDmAgentAgentIdRoute: typeof OrgOrgIdDmAgentAgentIdRoute
   OrgOrgIdDmPersonUserIdRoute: typeof OrgOrgIdDmPersonUserIdRoute
+  OrgOrgIdExtensionsExtensionIdViewRoute: typeof OrgOrgIdExtensionsExtensionIdViewRoute
   OrgOrgIdSettingsComputersMachineIdRoute: typeof OrgOrgIdSettingsComputersMachineIdRoute
   OrgOrgIdSettingsDevicesDeviceIdRoute: typeof OrgOrgIdSettingsDevicesDeviceIdRoute
   OrgOrgIdSettingsDevicesAndroidSetupRoute: typeof OrgOrgIdSettingsDevicesAndroidSetupRoute
   OrgOrgIdSettingsDevicesIphoneSetupRoute: typeof OrgOrgIdSettingsDevicesIphoneSetupRoute
   OrgOrgIdSettingsRolesRoleIdRoute: typeof OrgOrgIdSettingsRolesRoleIdRoute
   OrgOrgIdAgentsAgentIdIndexRoute: typeof OrgOrgIdAgentsAgentIdIndexRoute
+  OrgOrgIdExtensionsExtensionIdIndexRoute: typeof OrgOrgIdExtensionsExtensionIdIndexRoute
   OrgOrgIdSettingsDevicesPhonesPhoneIdRoute: typeof OrgOrgIdSettingsDevicesPhonesPhoneIdRoute
 }
 
@@ -1482,6 +1524,8 @@ const OrgOrgIdRouteChildren: OrgOrgIdRouteChildren = {
   OrgOrgIdAgentsAgentIdMemoryRoute: OrgOrgIdAgentsAgentIdMemoryRoute,
   OrgOrgIdDmAgentAgentIdRoute: OrgOrgIdDmAgentAgentIdRoute,
   OrgOrgIdDmPersonUserIdRoute: OrgOrgIdDmPersonUserIdRoute,
+  OrgOrgIdExtensionsExtensionIdViewRoute:
+    OrgOrgIdExtensionsExtensionIdViewRoute,
   OrgOrgIdSettingsComputersMachineIdRoute:
     OrgOrgIdSettingsComputersMachineIdRoute,
   OrgOrgIdSettingsDevicesDeviceIdRoute: OrgOrgIdSettingsDevicesDeviceIdRoute,
@@ -1491,6 +1535,8 @@ const OrgOrgIdRouteChildren: OrgOrgIdRouteChildren = {
     OrgOrgIdSettingsDevicesIphoneSetupRoute,
   OrgOrgIdSettingsRolesRoleIdRoute: OrgOrgIdSettingsRolesRoleIdRoute,
   OrgOrgIdAgentsAgentIdIndexRoute: OrgOrgIdAgentsAgentIdIndexRoute,
+  OrgOrgIdExtensionsExtensionIdIndexRoute:
+    OrgOrgIdExtensionsExtensionIdIndexRoute,
   OrgOrgIdSettingsDevicesPhonesPhoneIdRoute:
     OrgOrgIdSettingsDevicesPhonesPhoneIdRoute,
 }

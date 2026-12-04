@@ -31,6 +31,7 @@ import { ApprovalRulesCard } from "./ApprovalRulesCard";
 import { ApprovalsLevelCard } from "./ApprovalsLevelCard";
 import { CardHead, ChangedTag, useAgentEdit, WasLine } from "./context";
 import { DatabaseAccessCard } from "./DatabaseAccess";
+import { ExtensionAccessCard } from "./ExtensionAccess";
 import { MailAccessCard } from "./MailAccess";
 import { ReadOnlyNote } from "./pieces";
 import { MergeReposBlock, ReposBlock } from "./Repos";
@@ -263,6 +264,7 @@ export function AccessTab({ part = "all" }: { part?: "all" | "basic" | "advanced
                 </Card>
               )}
               {basic && <MailAccessCard />}
+              {basic && <ExtensionAccessCard />}
               {advanced && <DatabaseAccessCard />}
               {advanced && (
                 <Card as="section" className="agp-card" aria-labelledby="ac-builtin">

@@ -45326,6 +45326,534 @@
   "connect.home": {
     "value": "Go to agentes"
   },
+  "extensions.settings.install": {
+    "value": "Install extension"
+  },
+  "extensions.settings.emptyTitle": {
+    "value": "New screens and tools for your team"
+  },
+  "extensions.settings.empty": {
+    "value": "An extension brings screens like a CRM or a support inbox, and tools the agents you choose can use."
+  },
+  "extensions.settings.actions": {
+    "value": "Actions for {{name}}"
+  },
+  "extensions.settings.agents": {
+    "value": "Agents that use it"
+  },
+  "extensions.settings.update": {
+    "value": "Update"
+  },
+  "extensions.settings.turnOff": {
+    "value": "Turn off"
+  },
+  "extensions.settings.turnOn": {
+    "value": "Turn on"
+  },
+  "extensions.settings.remove": {
+    "value": "Remove"
+  },
+  "extensions.settings.off": {
+    "value": "Off"
+  },
+  "extensions.settings.signed": {
+    "value": "Signed"
+  },
+  "extensions.settings.unsigned": {
+    "value": "Not signed"
+  },
+  "extensions.settings.turnedOn": {
+    "value": "{{name}} is on"
+  },
+  "extensions.settings.turnedOff": {
+    "value": "{{name}} is off. Its records are kept."
+  },
+  "extensions.settings.installed": {
+    "value": "{{name}} installed"
+  },
+  "extensions.settings.updated": {
+    "value": "{{name}} updated to {{version}}"
+  },
+  "extensions.settings.chooseAgents": {
+    "value": "Choose agents"
+  },
+  "extensions.settings.removeTitle": {
+    "value": "Remove {{name}}?"
+  },
+  "extensions.settings.removeText": {
+    "value": "Its records and every agent's access go with it, and this can't be undone. To pause it and keep everything, turn it off instead."
+  },
+  "extensions.settings.removeAction": {
+    "value": "Remove"
+  },
+  "extensions.settings.removed": {
+    "value": "{{name}} removed"
+  },
+  "extensions.install.title": {
+    "value": "Install extension"
+  },
+  "extensions.install.updateTitle": {
+    "value": "Update {{name}}"
+  },
+  "extensions.install.how": {
+    "value": "Where the extension comes from"
+  },
+  "extensions.install.tab.file": {
+    "value": "File"
+  },
+  "extensions.install.tab.url": {
+    "value": "Address"
+  },
+  "extensions.install.fileHelp": {
+    "value": "Drop a .agentes file here, up to {{max}} MB."
+  },
+  "extensions.install.filePick": {
+    "value": "Choose file"
+  },
+  "extensions.install.fileNone": {
+    "value": "No file chosen"
+  },
+  "extensions.install.fileMissing": {
+    "value": "Choose a .agentes file."
+  },
+  "extensions.install.fileUnreadable": {
+    "value": "This file couldn't be read. Try choosing it again."
+  },
+  "extensions.install.url": {
+    "value": "Package address"
+  },
+  "extensions.install.urlHelp": {
+    "value": "A public https address of a .agentes file. You see what it can do before anything is installed."
+  },
+  "extensions.install.urlInvalid": {
+    "value": "Use an address that starts with https://."
+  },
+  "extensions.install.next": {
+    "value": "Continue"
+  },
+  "extensions.review.installTitle": {
+    "value": "Install {{name}}?"
+  },
+  "extensions.review.updateTitle": {
+    "value": "Update {{name}}?"
+  },
+  "extensions.review.version": {
+    "value": "version {{version}}"
+  },
+  "extensions.review.versionFrom": {
+    "value": "version {{from}} → {{to}}"
+  },
+  "extensions.review.signed": {
+    "value": "Signed by its publisher"
+  },
+  "extensions.review.signedText": {
+    "value": "Compare this key with the one {{publisher}} shows:"
+  },
+  "extensions.review.sameKey": {
+    "value": "Signed with the same key as the installed version."
+  },
+  "extensions.review.unsigned": {
+    "value": "Not signed"
+  },
+  "extensions.review.unsignedText": {
+    "value": "There's no way to confirm who made this package. Install it only if you trust whoever sent it."
+  },
+  "extensions.review.pages": {
+    "value": "Screens"
+  },
+  "extensions.review.noPages": {
+    "value": "No screens: only tools for agents."
+  },
+  "extensions.review.records": {
+    "value": "Records"
+  },
+  "extensions.review.recordsText": {
+    "value": "Keeps {{tables}} in this workspace. Removing it deletes them."
+  },
+  "extensions.review.noRecords": {
+    "value": "Keeps no records."
+  },
+  "extensions.review.screens": {
+    "value": "On its screens, people can"
+  },
+  "extensions.review.op.insert": {
+    "value": "Create"
+  },
+  "extensions.review.op.update": {
+    "value": "Edit"
+  },
+  "extensions.review.op.delete": {
+    "value": "Delete"
+  },
+  "extensions.review.agents": {
+    "value": "Agents"
+  },
+  "extensions.review.access.read": {
+    "value": "Read"
+  },
+  "extensions.review.access.write": {
+    "value": "Create and edit"
+  },
+  "extensions.review.access.delete": {
+    "value": "Delete"
+  },
+  "extensions.review.agentsChosen": {
+    "value": "Only the agents you choose, on each agent's page."
+  },
+  "extensions.review.noAgents": {
+    "value": "Agents get no tools from it."
+  },
+  "extensions.review.outside": {
+    "value": "Always with you looking"
+  },
+  "extensions.review.links": {
+    "value": "Opens web addresses, showing you where first."
+  },
+  "extensions.review.ask": {
+    "value": "Writes a message to an agent for you to read and send."
+  },
+  "extensions.review.sensitive": {
+    "value": "Always asks for approval"
+  },
+  "extensions.review.changes": {
+    "value": "What this version asks for that the installed one couldn't do"
+  },
+  "extensions.review.noChanges": {
+    "value": "Nothing new to allow"
+  },
+  "extensions.review.noChangesText": {
+    "value": "This version can't do anything the installed one couldn't."
+  },
+  "extensions.review.all": {
+    "value": "Everything it can do"
+  },
+  "extensions.review.readme": {
+    "value": "Read its description"
+  },
+  "extensions.review.notThisOne": {
+    "value": "This package isn't a version of {{name}}."
+  },
+  "extensions.review.install": {
+    "value": "Install"
+  },
+  "extensions.review.update": {
+    "value": "Update to {{version}}"
+  },
+  "extensions.change.table": {
+    "value": "Keep records of {{table}}"
+  },
+  "extensions.change.agentsRead": {
+    "value": "Let the agents you choose read {{table}}"
+  },
+  "extensions.change.agentsWrite": {
+    "value": "Let the agents you choose create and edit {{table}}"
+  },
+  "extensions.change.agentsDelete": {
+    "value": "Let the agents you choose delete {{table}}"
+  },
+  "extensions.change.writes": {
+    "value": "On its screens: {{what}}"
+  },
+  "extensions.change.unsensitive": {
+    "value": "{{what}} no longer asks for approval"
+  },
+  "extensions.change.links": {
+    "value": "Open web addresses, showing you where first"
+  },
+  "extensions.change.ask": {
+    "value": "Write messages to agents for you to send"
+  },
+  "extensions.change.op.insert": {
+    "value": "Create {{item}}"
+  },
+  "extensions.change.op.update": {
+    "value": "Edit {{item}}"
+  },
+  "extensions.change.op.delete": {
+    "value": "Delete {{item}}"
+  },
+  "extensions.agents.title": {
+    "value": "Agents that use {{name}}"
+  },
+  "extensions.agents.text": {
+    "value": "They can use its tools in conversations and routines. Its sensitive actions still ask for approval."
+  },
+  "extensions.agents.others": {
+    "value": {
+      "one": "1 more agent uses it, given access by whoever manages it.",
+      "other": "{{count}} more agents use it, given access by whoever manages them."
+    }
+  },
+  "extensions.agents.none": {
+    "value": "This extension gives agents no tools."
+  },
+  "extensions.agents.add": {
+    "value": "Add an agent"
+  },
+  "extensions.agents.addSearch": {
+    "value": "Search agents"
+  },
+  "extensions.agents.noMatch": {
+    "value": "No agent with that name"
+  },
+  "extensions.agents.levelOf": {
+    "value": "What {{name}} can do"
+  },
+  "extensions.agents.saved": {
+    "value": "Agents for {{name}} saved"
+  },
+  "extensions.agent.title": {
+    "value": "Extensions"
+  },
+  "extensions.agent.saved": {
+    "value": "{{agent}}: {{level}} on {{name}}"
+  },
+  "extensions.agent.levelText.read": {
+    "value": "It can look up the records of {{name}}."
+  },
+  "extensions.agent.levelText.write": {
+    "value": "It can look up, create and edit the records of {{name}}. Sensitive actions ask for approval."
+  },
+  "extensions.page.goneTitle": {
+    "value": "This extension isn't here"
+  },
+  "extensions.page.gone": {
+    "value": "It may have been removed from the workspace."
+  },
+  "extensions.page.offTitle": {
+    "value": "{{name}} is off"
+  },
+  "extensions.page.off": {
+    "value": "Its screens and tools are paused. Its records are kept."
+  },
+  "extensions.page.manage": {
+    "value": "Manage extensions"
+  },
+  "extensions.page.noViewTitle": {
+    "value": "This screen doesn't exist"
+  },
+  "extensions.page.noView": {
+    "value": "The extension may have changed since this link was made."
+  },
+  "extensions.page.toFirst": {
+    "value": "Open {{name}}"
+  },
+  "extensions.page.back": {
+    "value": "Back"
+  },
+  "extensions.screen.noValue": {
+    "value": "No value"
+  },
+  "extensions.screen.yes": {
+    "value": "Yes"
+  },
+  "extensions.screen.no": {
+    "value": "No"
+  },
+  "extensions.screen.recordGone": {
+    "value": "This record no longer exists."
+  },
+  "extensions.screen.board": {
+    "value": "Board"
+  },
+  "extensions.screen.moveCard": {
+    "value": "Move {{name}}"
+  },
+  "extensions.screen.moveTo": {
+    "value": "Move to {{column}}"
+  },
+  "extensions.screen.more": {
+    "value": "More"
+  },
+  "extensions.screen.search": {
+    "value": "Search"
+  },
+  "extensions.screen.clearSearch": {
+    "value": "Clear search"
+  },
+  "extensions.screen.show": {
+    "value": "Show"
+  },
+  "extensions.screen.choose": {
+    "value": "Choose"
+  },
+  "extensions.screen.save": {
+    "value": "Save"
+  },
+  "extensions.screen.previousMonth": {
+    "value": "Previous month"
+  },
+  "extensions.screen.nextMonth": {
+    "value": "Next month"
+  },
+  "extensions.screen.chooseDate": {
+    "value": "Choose a date"
+  },
+  "extensions.screen.clearDate": {
+    "value": "Clear date"
+  },
+  "extensions.screen.time": {
+    "value": "Time"
+  },
+  "extensions.screen.write": {
+    "value": "Write a message"
+  },
+  "extensions.screen.send": {
+    "value": "Send"
+  },
+  "extensions.screen.copied": {
+    "value": "Copied"
+  },
+  "extensions.screen.copyFailed": {
+    "value": "Couldn't copy"
+  },
+  "extensions.screen.cantAsk": {
+    "value": "You can't write to this agent here."
+  },
+  "extensions.screen.linkTitle": {
+    "value": "Open {{host}}?"
+  },
+  "extensions.screen.linkText": {
+    "value": "This address is outside the app. Open it only if you expected it."
+  },
+  "extensions.screen.linkOpen": {
+    "value": "Open"
+  },
+  "extensions.screen.confirm.insert": {
+    "value": "Create this {{item}}?"
+  },
+  "extensions.screen.confirm.update": {
+    "value": "Save the changes to this {{item}}?"
+  },
+  "extensions.screen.confirm.delete": {
+    "value": "Delete this {{item}}?"
+  },
+  "extensions.screen.confirm.generic": {
+    "value": "Continue?"
+  },
+  "extensions.screen.confirm.action": {
+    "value": "Continue"
+  },
+  "extensions.screen.confirm.deleteAction": {
+    "value": "Delete"
+  },
+  "extensions.field.required": {
+    "value": "Fill this in."
+  },
+  "extensions.field.expected_text": {
+    "value": "Use text here."
+  },
+  "extensions.field.too_long": {
+    "value": "Use up to {{n}} characters."
+  },
+  "extensions.field.too_short": {
+    "value": "Use at least {{n}} characters."
+  },
+  "extensions.field.expected_number": {
+    "value": "Use a number."
+  },
+  "extensions.field.too_small": {
+    "value": "Use {{n}} or more."
+  },
+  "extensions.field.too_big": {
+    "value": "Use {{n}} or less."
+  },
+  "extensions.field.expected_boolean": {
+    "value": "Choose yes or no."
+  },
+  "extensions.field.expected_date": {
+    "value": "Use a valid date."
+  },
+  "extensions.field.expected_datetime": {
+    "value": "Use a valid date and time."
+  },
+  "extensions.field.expected_choice": {
+    "value": "Choose one of the options."
+  },
+  "extensions.field.expected_id": {
+    "value": "Choose from the list."
+  },
+  "extensions.field.expected_email": {
+    "value": "Use a valid email address."
+  },
+  "extensions.field.expected_url": {
+    "value": "Use a web address (http:// or https://)."
+  },
+  "extensions.field.expected_phone": {
+    "value": "Use a valid phone number."
+  },
+  "extensions.errors.tooLarge": {
+    "value": "The package is larger than {{max}} MB."
+  },
+  "extensions.errors.tooManyWrites": {
+    "value": {
+      "one": "Too many changes in a minute. Try again in {{count}} second.",
+      "other": "Too many changes in a minute. Try again in {{count}} seconds."
+    }
+  },
+  "extensions.errors.notFound": {
+    "value": "This extension isn't installed anymore."
+  },
+  "extensions.errors.recordNotFound": {
+    "value": "This record no longer exists."
+  },
+  "extensions.errors.notAPackage": {
+    "value": "This file isn't an extension package (.agentes)."
+  },
+  "extensions.errors.tooManyFiles": {
+    "value": "The package has more than {{max}} files."
+  },
+  "extensions.errors.invalid": {
+    "value": "The package has problems and can't be installed. Ask whoever made it for a new version."
+  },
+  "extensions.errors.badSignature": {
+    "value": "The package's signature doesn't match its files: it may have been changed after it was signed."
+  },
+  "extensions.errors.badUrl": {
+    "value": "Use an address that starts with https://."
+  },
+  "extensions.errors.fetchFailed": {
+    "value": "Couldn't download the package from this address."
+  },
+  "extensions.errors.noPackage": {
+    "value": "Choose a file or give an address."
+  },
+  "extensions.errors.packageChanged": {
+    "value": "The package changed since you reviewed it. Review it again."
+  },
+  "extensions.errors.consentNeeded": {
+    "value": "It now asks for more than what you reviewed. Review it again."
+  },
+  "extensions.errors.alreadyInstalled": {
+    "value": "This version is already installed."
+  },
+  "extensions.errors.notNewer": {
+    "value": "This package isn't a newer version of the installed one."
+  },
+  "extensions.errors.keyChanged": {
+    "value": "This version was signed with a different key from the installed one. To keep you safe, it can't replace it."
+  },
+  "extensions.errors.tooMany": {
+    "value": "A workspace can have up to {{max}} extensions."
+  },
+  "extensions.errors.opNotAllowed": {
+    "value": "This extension can't do that."
+  },
+  "extensions.errors.confirmNeeded": {
+    "value": "This needs your confirmation first."
+  },
+  "extensions.errors.tableFull": {
+    "value": "This table is full: it holds up to {{max}} records."
+  },
+  "extensions.errors.requestTooLarge": {
+    "value": "This is too much to send at once."
+  },
+  "extensions.errors.invalidRecord": {
+    "value": "Some fields need fixing."
+  },
+  "extensions.errors.badData": {
+    "value": "The extension asked for something it doesn't have. Ask whoever made it for a fix."
+  },
   "integrations.badge": {
     "value": "App"
   },
@@ -46805,6 +47333,9 @@
   "settings.section.integrations": {
     "value": "Integrations"
   },
+  "settings.section.extensions": {
+    "value": "Extensions"
+  },
   "settings.section.apps": {
     "value": "AI apps"
   },
@@ -46888,6 +47419,9 @@
   },
   "settings.sectionText.integrations": {
     "value": "Apps that post in channels as themselves, like a support bot."
+  },
+  "settings.sectionText.extensions": {
+    "value": "Screens like a CRM for the team, and tools for the agents you choose, from .agentes packages."
   },
   "settings.sectionText.apps": {
     "value": "Ask the agents for tasks from Claude, Cursor and other apps."

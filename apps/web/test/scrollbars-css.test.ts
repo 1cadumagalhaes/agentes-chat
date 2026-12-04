@@ -94,6 +94,8 @@ const SIDEWAYS: Record<string, "strip" | "content"> = {
   ".table-card__scroll": "content",
   ".issues-boardwrap": "content",
   ".issue-tablewrap": "content",
+  // An extension's board (ADR 0275) keeps our scrollbar, as the issues board does.
+  ".ext-kanban": "content",
   ".team-tree": "content",
   ".mi-log": "content",
   ".mi-cmd__line": "content",

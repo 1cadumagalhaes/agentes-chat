@@ -65,6 +65,9 @@ const ExtensionSummary = z
     source: z.enum(["file", "url"]),
     sourceUrl: z.string().nullable(),
     pages: z.array(Page),
+    agentLevels: z
+      .array(z.enum(["read", "write"]))
+      .openapi({ description: "The levels its tools come in for agents; empty when it gives agents nothing." }),
     installedAt: z.string(),
     updatedAt: z.string(),
   })
@@ -90,11 +93,9 @@ const Capabilities = z
   .openapi("ExtensionCapabilities");
 
 const ExtensionDetail = ExtensionSummary.extend({
-  bundle: z
-    .record(z.string(), z.unknown())
-    .openapi({
-      description: "The checked package its screens run (Ato language, ADR 0275), without the agents' guide.",
-    }),
+  bundle: z.record(z.string(), z.unknown()).openapi({
+    description: "The checked package its screens run (Ato language, ADR 0275), without the agents' guide.",
+  }),
   tables: z.array(TableInfo),
   capabilities: Capabilities,
 }).openapi("ExtensionDetail");
@@ -152,11 +153,9 @@ const RecordQuery = z
     sum: z.string().max(40).optional(),
   })
   .openapi("ExtensionQuery");
-const AtoRecord = z
-  .record(z.string(), z.unknown())
-  .openapi("ExtensionRecord", {
-    description: "id, createdAt, updatedAt, createdBy, updatedBy and the table's fields.",
-  });
+const AtoRecord = z.record(z.string(), z.unknown()).openapi("ExtensionRecord", {
+  description: "id, createdAt, updatedAt, createdBy, updatedBy and the table's fields.",
+});
 const QueryResult = z.union([
   z.object({ rows: z.array(AtoRecord) }),
   z.object({ record: AtoRecord.nullable() }),

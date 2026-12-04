@@ -25,6 +25,7 @@ export type SettingsSection =
   | "access"
   | "connectors"
   | "integrations"
+  | "extensions"
   | "skills"
   | "storage"
   | "devices"
@@ -76,6 +77,9 @@ export const SETTINGS_SECTIONS: {
   { id: "connectors", icon: "plug", allowed: () => true },
   // Integration apps (ADR 0251): a tab of Connectors, for who manages connectors.
   { id: "integrations", icon: "bolt", allowed: (o) => can(o, "manage_connectors") },
+  // Extensions (ADR 0275): a tab of Connectors, for who manages connectors (installing one is theirs; its screens are
+  // everyone's, in the sidebar).
+  { id: "extensions", icon: "puzzle", allowed: (o) => can(o, "manage_connectors") },
   // Every member keeps their own logins, keys and contacts there; team items show to who they're shared with (ADR 0144).
   { id: "vault", icon: "lock", allowed: () => true },
   { id: "access", icon: "agent", allowed: (o) => can(o, "manage_agents") },

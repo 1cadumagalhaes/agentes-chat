@@ -1,19 +1,26 @@
 /**
  * Test fake — extensions (ADR 0275), same shapes as the server's `…/extensions*` routes. Empty until a test installs
- * a package (`fake.add`, with a bundle read by `@agenteschat/ato`) or sets the next preview (`fake.nextPreview`).
- * Records live in memory per install and table, written through the same checks as the server's (`checkRecord`, the
- * fields the extension's screens write, sensitive operations confirmed) and read with the same conditions, search,
- * order, count and sum. Changes are logged; reads are not.
+ * a package (`fake.add`, with a bundle read by `@agenteschat/ato`) or sets the next preview (`fake.nextPreview`, made
+ * by `fake.previewOf` as the server makes one). Names are in the tests' language (pt-BR), as the server answers in the
+ * person's; a package of an installed extension updates it in place, keeping its id and its records. Records live in
+ * memory per install and table, written through the same checks as the server's (`checkRecord`, the fields the
+ * extension's screens write, sensitive operations confirmed) and read with the same conditions, search, order, count
+ * and sum. Changes are logged; reads are not.
  */
 import {
   type AtoRecord,
+  type AtoText,
   type Bundle,
   capabilitiesOf,
+  capabilityChanges,
   checkRecord,
   checkValue,
   foldText,
+  localeChain,
   searchTextOf,
+  staticText,
   type TableSpec,
+  translationsOf,
 } from "@agenteschat/ato";
 import type { QueryInput, QueryResult } from "@agenteschat/ato/runtime";
 import type {
@@ -25,7 +32,7 @@ import type {
   ExtensionSummary,
 } from "@agenteschat/client";
 import { ApiError } from "@agenteschat/client";
-import { clone, MockNotFoundError } from "./context";
+import { clone } from "./context";
 
 export interface FakeExtensions {
   client: ApiClient["extensions"];
@@ -36,20 +43,53 @@ export interface FakeExtensions {
   levels: Map<string, Map<string, ExtensionLevel>>;
   /** What the next preview answers (an install of it adds `bundle`). */
   nextPreview: (ExtensionPreview & { bundle: Bundle }) | null;
-  /** Installs a package as the server would after a preview, and returns it. */
+  /** Installs a package as the server would after a preview (an update of the same extension in place), and returns it. */
   add(bundle: Bundle, patch?: Partial<ExtensionSummary>): ExtensionDetail;
+  /** The preview the server would answer for `bundle`: against the install of the same extension, if there is one. */
+  previewOf(bundle: Bundle, patch?: Partial<ExtensionPreview>): ExtensionPreview & { bundle: Bundle };
 }
 
-const textOf = (bundle: Bundle, t: unknown) => (typeof t === "string" ? t : bundle.manifest.id);
+/** A package's text in the tests' language, falling back as the server does. */
+const textOf = (bundle: Bundle, t: AtoText | undefined) =>
+  staticText(
+    t,
+    translationsOf(bundle),
+    localeChain(["pt-BR"], Object.keys(bundle.locales), bundle.manifest.defaultLocale),
+  );
 
-function summaryOf(bundle: Bundle, id: string, at: string, patch: Partial<ExtensionSummary>): ExtensionDetail {
+/** As the server says it: Read where any table lets agents read, Read and write where any lets them write. */
+function agentLevelsOf(bundle: Bundle): ("read" | "write")[] {
+  const tables = capabilitiesOf(bundle).tables;
+  return [
+    ...(tables.some((t) => t.agents.read) ? (["read"] as const) : []),
+    ...(tables.some((t) => t.agents.write || t.agents.delete) ? (["write"] as const) : []),
+  ];
+}
+
+function tablesOf(bundle: Bundle): ExtensionDetail["tables"] {
+  const caps = capabilitiesOf(bundle);
+  return Object.entries(bundle.schema.tables).map(([name, t]) => ({
+    name,
+    label: textOf(bundle, t.label),
+    item: textOf(bundle, t.item),
+    fields: Object.keys(t.fields).length,
+    agents: caps.tables.find((x) => x.name === name)?.agents ?? { read: false, write: false, delete: false },
+  }));
+}
+
+function summaryOf(
+  bundle: Bundle,
+  id: string,
+  times: { installedAt: string; updatedAt: string },
+  patch: Partial<ExtensionSummary>,
+): ExtensionDetail {
   const m = bundle.manifest;
   return {
     id,
     key: m.id,
     version: m.version,
     name: textOf(bundle, m.name),
-    description: null,
+    description: m.description === undefined ? null : textOf(bundle, m.description),
     publisher: { name: m.publisher.name, url: m.publisher.url ?? null },
     icon: m.icon ?? null,
     status: "active",
@@ -57,20 +97,10 @@ function summaryOf(bundle: Bundle, id: string, at: string, patch: Partial<Extens
     source: "file",
     sourceUrl: null,
     pages: m.pages.map((p) => ({ view: p.view, label: textOf(bundle, p.label), icon: p.icon ?? null })),
-    installedAt: at,
-    updatedAt: at,
+    agentLevels: agentLevelsOf(bundle),
+    ...times,
     bundle: { ...bundle, guide: null },
-    tables: Object.entries(bundle.schema.tables).map(([name, t]) => ({
-      name,
-      label: textOf(bundle, t.label),
-      item: textOf(bundle, t.item),
-      fields: Object.keys(t.fields).length,
-      agents: capabilitiesOf(bundle).tables.find((x) => x.name === name)?.agents ?? {
-        read: false,
-        write: false,
-        delete: false,
-      },
-    })),
+    tables: tablesOf(bundle),
     capabilities: capabilitiesOf(bundle),
     ...patch,
   };
@@ -120,16 +150,49 @@ export function createFakeExtensions(log: (method: string, ...args: unknown[]) =
     levels: new Map(),
     nextPreview: null,
     add(bundle, patch = {}) {
-      const detail = summaryOf(bundle, `ext-${++seq}`, now().toISOString(), patch);
-      fake.installs = [...fake.installs.filter((i) => i.key !== detail.key), detail];
-      fake.records.set(detail.id, new Map());
+      const was = fake.installs.find((i) => i.key === bundle.manifest.id);
+      const at = now().toISOString();
+      const detail = summaryOf(
+        bundle,
+        was?.id ?? `ext-${++seq}`,
+        { installedAt: was?.installedAt ?? at, updatedAt: at },
+        { ...(was ? { status: was.status, source: was.source, sourceUrl: was.sourceUrl } : {}), ...patch },
+      );
+      fake.installs = was ? fake.installs.map((i) => (i.id === was.id ? detail : i)) : [...fake.installs, detail];
+      if (!was) fake.records.set(detail.id, new Map());
       return detail;
+    },
+    previewOf(bundle, patch = {}) {
+      const m = bundle.manifest;
+      const current = fake.installs.find((i) => i.key === m.id) ?? null;
+      const capabilities = capabilitiesOf(bundle);
+      return {
+        sha256: `sha-${m.id}-${m.version}`,
+        key: m.id,
+        version: m.version,
+        name: textOf(bundle, m.name),
+        description: m.description === undefined ? null : textOf(bundle, m.description),
+        publisher: { name: m.publisher.name, url: m.publisher.url ?? null, email: null },
+        icon: m.icon ?? null,
+        homepage: m.homepage ?? null,
+        license: m.license ?? null,
+        signed: null,
+        pages: m.pages.map((p) => ({ view: p.view, label: textOf(bundle, p.label), icon: p.icon ?? null })),
+        tables: tablesOf(bundle),
+        capabilities,
+        current: current && { id: current.id, version: current.version, signed: current.signed },
+        changes: capabilityChanges(current ? current.capabilities : null, capabilities),
+        blocked: null,
+        readme: null,
+        bundle,
+        ...patch,
+      };
     },
     client: undefined as unknown as ApiClient["extensions"],
   };
   const one = (id: string) => {
     const found = fake.installs.find((i) => i.id === id);
-    if (!found) throw new MockNotFoundError("Extension not found");
+    if (!found) throw new ApiError(404, "extension.not_found", "Extension not found");
     return found;
   };
   const tableOf = (ext: ExtensionDetail, name: string) => {
@@ -228,7 +291,7 @@ export function createFakeExtensions(log: (method: string, ...args: unknown[]) =
       const at = now().toISOString();
       if (w.op === "delete") {
         const i = rows.findIndex((r) => r.id === w.id);
-        if (i < 0) throw new MockNotFoundError("Record not found");
+        if (i < 0) throw new ApiError(404, "extension.record_not_found", "Record not found");
         rows.splice(i, 1);
         return null;
       }
@@ -250,7 +313,7 @@ export function createFakeExtensions(log: (method: string, ...args: unknown[]) =
       }
       const i = rows.findIndex((r) => r.id === w.id);
       const current = rows[i];
-      if (!current) throw new MockNotFoundError("Record not found");
+      if (!current) throw new ApiError(404, "extension.record_not_found", "Record not found");
       const next: AtoRecord = { ...current, updatedAt: at };
       for (const [k, v] of Object.entries(checked.values)) {
         if (v === null) delete next[k];

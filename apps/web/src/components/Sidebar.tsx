@@ -162,6 +162,7 @@ import { ArchivedChannelsDialog } from "./ArchivedChannelsDialog";
 import { FeedbackMark } from "./arrival/FeedbackDialog";
 import { MenuEntries } from "./DesktopMenus";
 import { useAgentMenu, useChannelMenu, usePersonMenu } from "./entity-menus";
+import { ExtensionLinks, useSidebarExtensions } from "./extensions/SidebarExtensions";
 import { GroupFace } from "./GroupFace";
 import { useInviteDialog } from "./invite/InviteDialog";
 import { arrivalProps, useArrivals } from "./lodi-cursor/arrivals";
@@ -289,6 +290,8 @@ export function Sidebar() {
   );
   const listed = toolOrder.filter((id) => inSidebarList(sidebarPlace(sidebarItems, id, personal), counts[id] ?? 0));
   const inMore = toolOrder.filter((id) => !listed.includes(id));
+  // Extensions with screens (ADR 0275): after the tools, each one a place of its own.
+  const extensions = useSidebarExtensions(orgId);
   const countOf = (id: SidebarItem) =>
     id === "waiting" && waitingOnMe > 0 ? (
       <CountBadge aria-label={t("notifications.summaryWaiting", { count: waitingOnMe })}>
@@ -601,9 +604,10 @@ export function Sidebar() {
     return { top, rest: sortAgents(rest, view.agentSort, me.user.id, busy) };
   })();
   const personalBlocks: Record<SectionKey, ReactNode> = {
-    tools: listed.length > 0 && (
+    tools: (listed.length > 0 || extensions.length > 0) && (
       <div className="sidebar__group sidebar__tools">
         <ToolList items={listed} row={toolRow} />
+        <ExtensionLinks orgId={orgId} items={extensions} rail={rail} />
       </div>
     ),
     channels: channelsPart,
@@ -1011,6 +1015,7 @@ export function Sidebar() {
               <Icon name="home" />
             </Link>
             <ToolList items={listed} row={toolTile} />
+            <ExtensionLinks orgId={orgId} items={extensions} tile />
             <MoreTools items={inMore} row={toolTile} countOf={countOf} onCustomize={() => setCustomizing(true)} tile />
             {railList}
             <span className="sidebar__col-gap" />

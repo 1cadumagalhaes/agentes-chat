@@ -1,0 +1,794 @@
+/* Extensions (ADR 0275): an extension's screens drawn with the kit's parts and tokens, so they read as the app's own.
+   A tone is the text's color, never a filled pill; surfaces stay neutral; no accent bars. */
+
+/* ── Layout ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.ext-page {
+  max-width: 1120px;
+}
+.ext-frame {
+  min-width: 0;
+}
+.ext-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.ext-stack[data-direction="horizontal"] {
+  flex-direction: row;
+  align-items: center;
+}
+.ext-stack[data-gap="none"] {
+  gap: 0;
+}
+.ext-stack[data-gap="small"] {
+  gap: var(--space-2);
+}
+.ext-stack[data-gap="large"] {
+  gap: var(--space-6);
+}
+.ext-stack[data-wrap] {
+  flex-wrap: wrap;
+}
+.ext-stack[data-align="start"] {
+  align-items: flex-start;
+}
+.ext-stack[data-align="center"] {
+  align-items: center;
+}
+.ext-stack[data-align="end"] {
+  align-items: flex-end;
+}
+.ext-stack[data-align="stretch"] {
+  align-items: stretch;
+}
+.ext-stack[data-justify="center"] {
+  justify-content: center;
+}
+.ext-stack[data-justify="end"] {
+  justify-content: flex-end;
+}
+.ext-stack[data-justify="between"] {
+  justify-content: space-between;
+}
+.ext-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-4);
+  min-width: 0;
+}
+.ext-split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+.ext-split__main,
+.ext-split__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .ext-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ext-divider {
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--line);
+}
+.ext-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* A section: its title and line over its parts, its buttons at the end of the title's line. */
+.ext-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.ext-section__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.ext-section__words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ext-section__title {
+  margin: 0;
+  font-size: var(--text-h3);
+  font-weight: 650;
+  line-height: 24px;
+}
+.ext-section__desc {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 18px;
+  color: var(--muted);
+}
+
+/* ── Text and values ────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.ext-text {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+.ext-text[data-style="strong"] {
+  font-weight: 600;
+}
+.ext-text[data-style="muted"] {
+  color: var(--muted);
+}
+.ext-text[data-style="caption"] {
+  font-size: var(--text-sm);
+  line-height: 18px;
+  color: var(--muted);
+}
+.ext-text[data-style="heading"] {
+  font-size: var(--text-h3);
+  font-weight: 650;
+  line-height: 24px;
+}
+.ext-text[data-style="title"] {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 22px;
+}
+.ext-text[data-style="code"] {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--plate-soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+}
+.ext-text[data-clamp] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--ext-lines);
+  overflow: hidden;
+}
+:is(.ext-text, .ext-status, .ext-stat__note)[data-tone="info"] {
+  color: var(--info);
+}
+:is(.ext-text, .ext-status, .ext-stat__note)[data-tone="success"] {
+  color: var(--ok);
+}
+:is(.ext-text, .ext-status, .ext-stat__note)[data-tone="warning"] {
+  color: var(--warn);
+}
+:is(.ext-text, .ext-status, .ext-stat__note)[data-tone="danger"] {
+  color: var(--danger);
+}
+.ext-status {
+  font-weight: 600;
+}
+.ext-status[data-tone="neutral"] {
+  color: var(--muted);
+}
+.ext-value {
+  overflow-wrap: anywhere;
+}
+.ext-value--multiline {
+  white-space: pre-wrap;
+}
+.ext-value--quiet,
+.ext-empty-value {
+  color: var(--muted);
+}
+.ext-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.ext-link:hover {
+  text-decoration-color: currentColor;
+}
+.ext-person {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ext-person__caption {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+/* A notice: a neutral well, the tone on its icon. */
+.ext-notice {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--plate-soft);
+  font-size: var(--text-md);
+  line-height: 22px;
+}
+.ext-notice > svg {
+  color: var(--muted);
+}
+.ext-notice[data-tone="info"] > svg {
+  color: var(--info);
+}
+.ext-notice[data-tone="success"] > svg {
+  color: var(--ok);
+}
+.ext-notice[data-tone="warning"] > svg {
+  color: var(--warn);
+}
+.ext-notice[data-tone="danger"] > svg {
+  color: var(--danger);
+}
+.ext-notice__title {
+  display: block;
+  font-weight: 600;
+}
+
+/* ── Numbers and charts ─────────────────────────────────────────────────────────────────────────────────────────── */
+
+.ext-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+.ext-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ext-stat__label {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.ext-stat__value {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ext-stat__note {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.ext-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  min-height: 220px;
+}
+.ext-chart__title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.ext-chart__note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+/* ── Collections ────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.ext-detail {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.ext-detail__row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr);
+  gap: var(--space-3);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-md);
+  line-height: 22px;
+}
+.ext-detail__row:last-child {
+  border-bottom: 0;
+}
+.ext-detail__row > dt {
+  color: var(--muted);
+}
+.ext-detail__row > dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.ext-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+}
+button.ext-row {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.ext-row--press:hover {
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+}
+.ext-row__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--muted);
+}
+.ext-row__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ext-row__title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ext-row__sub {
+  font-size: var(--text-sm);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.ext-row__end {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: var(--text-sm);
+}
+.ext-row__meta {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ext-table-card {
+  min-width: 0;
+}
+.ext-table td {
+  overflow-wrap: anywhere;
+}
+.ext-table .pu-num {
+  font-variant-numeric: tabular-nums;
+}
+.ext-table__open {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* A board: columns side by side (scrolling sideways when they don't fit), cards raised on the column's well. */
+.ext-kanban {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-auto-columns: minmax(240px, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-3);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-bottom: var(--space-2);
+}
+.ext-kanban__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-section);
+  background: var(--plate-soft);
+  transition: background var(--dur-fast);
+}
+.ext-kanban__col[data-over] {
+  background: var(--plate);
+}
+.ext-kanban__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+}
+.ext-kanban__label {
+  overflow-wrap: anywhere;
+}
+.ext-kanban__count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.ext-kanban__total {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.ext-kanban__cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 40px;
+}
+.ext-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--raised);
+  box-shadow: var(--e1);
+  font-size: var(--text-md);
+}
+.ext-card[draggable="true"] {
+  cursor: grab;
+}
+.ext-card__open {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ext-card__open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.ext-card__title {
+  padding-inline-end: 28px;
+  font-weight: 600;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.ext-card__sub {
+  font-size: var(--text-sm);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.ext-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.ext-card__meta {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.ext-card__more {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+}
+
+/* A conversation: who wrote, when, and the words as written. */
+.ext-thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ext-msg {
+  display: flex;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.ext-msg__face {
+  flex: none;
+}
+.ext-msg__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ext-msg__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.ext-msg__time {
+  color: var(--muted);
+}
+.ext-msg__text {
+  font-size: var(--text-md);
+  line-height: 22px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ── Inputs ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.ext-search {
+  max-width: 360px;
+}
+.ext-inline-field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.ext-inline-field__label {
+  color: var(--muted);
+}
+.ext-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-md);
+}
+.ext-toggle--field {
+  flex-wrap: wrap;
+}
+.ext-field-error {
+  flex-basis: 100%;
+  font-size: var(--text-sm);
+  color: var(--danger);
+}
+.ext-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 560px;
+}
+.ext-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.ext-datetime {
+  display: flex;
+  gap: var(--space-2);
+}
+.ext-datetime > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.ext-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+.ext-composer__field {
+  flex: 1;
+  min-width: 0;
+}
+
+.ext-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* ── Frames ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.ext-panel__sub {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.ext-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.ext-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.ext-link-out {
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--plate-soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+/* The extension's pages under its title. */
+.ext-tabs-row {
+  margin-top: var(--space-2);
+}
+
+/* ── Settings › Connectors › Extensions ─────────────────────────────────────────────────────────────────────────── */
+
+.ext-install__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--muted);
+}
+.ext-install__name {
+  color: inherit;
+  text-decoration: none;
+}
+a.ext-install__name:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ext-install[data-off] .ext-install__name {
+  color: var(--muted);
+}
+/* A state is its words in the state's color, never a pill. */
+.ext-install__off {
+  margin-inline-start: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--muted);
+}
+.ext-install__unsigned {
+  color: var(--warn);
+}
+
+/* Installing: where the package comes from. */
+.ext-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+.ext-drop[data-over] {
+  border-color: var(--ink);
+  background: var(--plate-soft);
+}
+.ext-drop__icon {
+  color: var(--muted);
+}
+.ext-drop__text {
+  margin: 0;
+  max-width: 40ch;
+  font-size: var(--text-md);
+  color: var(--muted);
+}
+.ext-drop p {
+  margin: 0;
+}
+
+/* Installing: what it is and what it may do, before anything is stored. */
+.ext-review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+/* `.ac-iconline`: its mark on the name's capitals, the name's line its line. */
+.ext-review__head {
+  gap: var(--space-3);
+  font-size: var(--text-lg);
+  line-height: 22px;
+}
+.ext-review__mark {
+  color: var(--ink);
+}
+.ext-review__who {
+  min-width: 0;
+}
+.ext-review__who p {
+  margin: 0;
+}
+.ext-review__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ext-review__desc {
+  margin: 0;
+  font-size: var(--text-md);
+  overflow-wrap: anywhere;
+}
+.ext-review__parts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+/* `.ac-iconline`: its icon on the title's capitals, the title's line its line. */
+.ext-review__part {
+  gap: var(--space-3);
+  font-size: var(--text-md);
+  line-height: 20px;
+}
+.ext-review__text {
+  min-width: 0;
+}
+.ext-review__icon {
+  color: var(--muted);
+}
+.ext-review__part[data-warn] .ext-review__icon {
+  color: var(--warn);
+}
+.ext-review__title {
+  margin: 0;
+  font-weight: 600;
+}
+.ext-review__body {
+  margin-top: 2px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.ext-review__body p {
+  margin: var(--space-1) 0 0;
+}
+.ext-review__lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ext-review__what {
+  color: var(--ink);
+}
+.ext-review__key {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.ext-review__more .ac-disclosure__body {
+  padding-top: var(--space-3);
+}
+.ext-review__readme {
+  max-height: 240px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}

@@ -681,7 +681,8 @@
       "composer.add.tipEmoji",
       "routines.github.reposPlaceholder",
       "routines.github.authorsPlaceholder",
-      "routines.github.pathsPlaceholder"
+      "routines.github.pathsPlaceholder",
+      "extensions.screen.no"
     ],
     "fr": [
       "devices.threads",
@@ -1237,7 +1238,12 @@
       "composer.add.tipAgent",
       "routines.github.reposPlaceholder",
       "routines.github.authorsPlaceholder",
-      "routines.github.pathsPlaceholder"
+      "routines.github.pathsPlaceholder",
+      "settings.section.extensions",
+      "extensions.review.version",
+      "extensions.review.versionFrom",
+      "extensions.review.agents",
+      "extensions.agent.title"
     ],
     "de": [
       "rightHand.place.online",
@@ -1774,7 +1780,8 @@
       "recents.where.code",
       "routines.github.reposPlaceholder",
       "routines.github.authorsPlaceholder",
-      "routines.github.pathsPlaceholder"
+      "routines.github.pathsPlaceholder",
+      "extensions.screen.board"
     ],
     "it": [
       "rightHand.place.online",
@@ -2204,7 +2211,9 @@
       "composer.add.tipEmoji",
       "routines.github.reposPlaceholder",
       "routines.github.authorsPlaceholder",
-      "routines.github.pathsPlaceholder"
+      "routines.github.pathsPlaceholder",
+      "extensions.install.tab.file",
+      "extensions.screen.no"
     ],
     "nl": [
       "rightHand.place.online",
@@ -2920,7 +2929,8 @@
       "composer.add.tipAgent",
       "routines.github.reposPlaceholder",
       "routines.github.authorsPlaceholder",
-      "routines.github.pathsPlaceholder"
+      "routines.github.pathsPlaceholder",
+      "extensions.review.agents"
     ],
     "ja": [
       "live.sheet.args.k",
@@ -3849,7 +3859,8 @@
       "composer.add.tipEmoji",
       "routines.github.reposPlaceholder",
       "routines.github.authorsPlaceholder",
-      "routines.github.pathsPlaceholder"
+      "routines.github.pathsPlaceholder",
+      "extensions.install.tab.file"
     ],
     "tr": [
       "live.canvas.inspector.model",

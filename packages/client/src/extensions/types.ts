@@ -31,6 +31,8 @@ export interface ExtensionSummary {
   source: "file" | "url";
   sourceUrl: string | null;
   pages: ExtensionPage[];
+  /** The levels its tools come in for agents: empty when it gives agents nothing. */
+  agentLevels: Exclude<ExtensionLevel, "none">[];
   installedAt: string;
   updatedAt: string;
 }

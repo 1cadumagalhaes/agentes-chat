@@ -70,6 +70,8 @@ export interface ExtensionSummary {
   source: "file" | "url";
   sourceUrl: string | null;
   pages: ExtensionPage[];
+  /** The levels its tools come in for agents (ADR 0275 §7): none when it gives agents nothing. */
+  agentLevels: ("read" | "write")[];
   installedAt: string;
   updatedAt: string;
 }
@@ -167,6 +169,15 @@ function pagesOf(bundle: Bundle, locale: string | null | undefined): ExtensionPa
   return bundle.manifest.pages.map((p) => ({ view: p.view, label: text(p.label, 60) || p.view, icon: p.icon ?? null }));
 }
 
+/** Read where any table lets agents read; Read and write where any lets them write or delete. */
+export function agentLevelsOf(capabilities: Capabilities): ("read" | "write")[] {
+  const tables = capabilities.tables;
+  return [
+    ...(tables.some((t) => t.agents.read) ? (["read"] as const) : []),
+    ...(tables.some((t) => t.agents.write || t.agents.delete) ? (["write"] as const) : []),
+  ];
+}
+
 export function extensionSummary(row: ExtensionRow, locale?: string | null): ExtensionSummary {
   const bundle = bundleOf(row);
   const text = textsOf(bundle, locale);
@@ -184,6 +195,7 @@ export function extensionSummary(row: ExtensionRow, locale?: string | null): Ext
     source: row.source,
     sourceUrl: row.sourceUrl,
     pages: pagesOf(bundle, locale),
+    agentLevels: agentLevelsOf(capabilitiesOfRow(row)),
     installedAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

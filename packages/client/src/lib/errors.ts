@@ -750,6 +750,34 @@ const KNOWN = {
   "github_link.undo_gone": "githubApp.undo.goneLead",
   "sign_in.last": "signIns.last",
   github_app_env: "githubApp.server.line.env",
+  // Extensions (ADR 0275). A package's size and a wait between writes are said in their units (`knownErrorText`).
+  "extension.too_large": "extensions.errors.tooLarge",
+  "extension.too_many_writes": "extensions.errors.tooManyWrites",
+  "extension.not_found": "extensions.errors.notFound",
+  "extension.record_not_found": "extensions.errors.recordNotFound",
+  "extension.not_a_package": "extensions.errors.notAPackage",
+  "extension.too_many_files": "extensions.errors.tooManyFiles",
+  "extension.invalid": "extensions.errors.invalid",
+  "extension.bad_signature": "extensions.errors.badSignature",
+  "extension.bad_url": "extensions.errors.badUrl",
+  "extension.fetch_failed": "extensions.errors.fetchFailed",
+  "extension.no_package": "extensions.errors.noPackage",
+  "extension.package_changed": "extensions.errors.packageChanged",
+  "extension.consent_needed": "extensions.errors.consentNeeded",
+  "extension.already_installed": "extensions.errors.alreadyInstalled",
+  "extension.not_newer": "extensions.errors.notNewer",
+  "extension.key_changed": "extensions.errors.keyChanged",
+  "extension.too_many": "extensions.errors.tooMany",
+  "extension.op_not_allowed": "extensions.errors.opNotAllowed",
+  "extension.confirm_needed": "extensions.errors.confirmNeeded",
+  "extension.table_full": "extensions.errors.tableFull",
+  "extension.request_too_large": "extensions.errors.requestTooLarge",
+  "extension.invalid_record": "extensions.errors.invalidRecord",
+  // A screen or a client asked for something the package doesn't have: a developer's mistake, said plainly.
+  "extension.bad_write": "extensions.errors.badData",
+  "extension.bad_query": "extensions.errors.badData",
+  "extension.no_table": "extensions.errors.badData",
+  "extension.bad_level": "extensions.errors.badData",
 } as const;
 
 /** Better Auth's code when a blocked account tries to sign in (the server's `session.create.before` hook). */
@@ -1011,6 +1039,19 @@ export function knownErrorText(t: TFunction, error: unknown, locale = "en"): str
     const wait = widgetWaitOf(error.params);
     const name = typeof error.params?.agentName === "string" ? error.params.agentName : "";
     return wait ? widgetWaitText(t, locale, wait, name) : t("widgets.wait.planUnknown", { name });
+  }
+  // Extensions (ADR 0275): a package's limit in megabytes (the server says bytes), a wait between writes in seconds.
+  if (error.code === "extension.too_large") {
+    const bytes = error.params?.max;
+    return t("extensions.errors.tooLarge", {
+      max: typeof bytes === "number" ? Math.max(1, Math.round(bytes / (1024 * 1024))) : 5,
+    });
+  }
+  if (error.code === "extension.too_many_writes") {
+    const seconds = error.params?.retryIn;
+    return t("extensions.errors.tooManyWrites", {
+      count: typeof seconds === "number" ? Math.max(1, Math.ceil(seconds)) : 60,
+    });
   }
   // Own keys only: a code from an address (`/login?error=toString`) names no line of Object's.
   const key = Object.hasOwn(KNOWN, error.code) ? KNOWN[error.code as keyof typeof KNOWN] : undefined;
