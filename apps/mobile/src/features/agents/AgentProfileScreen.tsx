@@ -159,6 +159,7 @@ import { openAgentUsage } from "../usage/UsageScreen";
 import { openAgentEdit } from "./AgentEditScreen";
 import { AgentFacts } from "./AgentFacts";
 import { useAgentMailboxes } from "./AgentMailSection";
+import { openAgentTools } from "./AgentToolServersScreen";
 import { ApprovalsLevelRow } from "./ApprovalsLevelRow";
 import {
   agoOf,
@@ -813,20 +814,20 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
               />
             ))}
             {ownMcp ? (
-              // Changed where the computer is set up (`OwnMcpSection`, the agent's edit screen).
+              // Its own screen, beside the apps and the approvals level: what the agent can reach, in one place.
               <GroupedRow
                 key="own-mcp"
                 icon="plug"
-                label={t("access.ownMcp.title", { machine: ownMcpMachine })}
+                label={t("agentPage.toolServers.title", { machine: ownMcpMachine })}
                 labelLines={2}
                 hint={{
-                  name: t("common.about", { label: t("access.ownMcp.title", { machine: ownMcpMachine }) }),
+                  name: t("common.about", { label: t("agentPage.toolServers.title", { machine: ownMcpMachine }) }),
                   text: t("access.ownMcp.note"),
                 }}
                 sub={ownMcpSummary(t, ownMcp)}
                 subLines={2}
                 chevron
-                onPress={() => openAgentEdit(id)}
+                onPress={() => openAgentTools(id)}
               />
             ) : null}
             {decides ? (

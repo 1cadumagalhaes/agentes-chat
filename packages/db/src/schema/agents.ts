@@ -229,10 +229,10 @@ export const agents = pgTable(
      */
     ownMcpMachineId: uuid(),
     /**
-     * Which of those servers, by name, each with the Vault keys (variable names) it starts with (`agentOwnMcp`); null
-     * = every server the computer reports. Read only together with `ownMcpMachineId`.
+     * Which of those servers, by name, each with the Vault keys (variable names) it starts with and the tools it hides
+     * from the agent (`agentOwnMcp`); null = every server the computer reports. Read only with `ownMcpMachineId`.
      */
-    ownMcpServers: jsonb().$type<{ name: string; keys?: string[] }[]>(),
+    ownMcpServers: jsonb().$type<{ name: string; keys?: string[]; hidden?: string[] }[]>(),
     /**
      * The autonomy its new missions start with (`always | low_risk_auto |
      * never`, validated in code; "Usar como padrão"). Null = `low_risk_auto`.

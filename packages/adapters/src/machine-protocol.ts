@@ -7,7 +7,7 @@ import type { MergeDone } from "./command-policy";
  */
 
 /** Bumped on breaking changes; the server refuses runners older than `MIN_RUNNER_PROTOCOL`. */
-export const MACHINE_PROTOCOL_VERSION = 102;
+export const MACHINE_PROTOCOL_VERSION = 103;
 export const MIN_RUNNER_PROTOCOL = 1;
 /** From this protocol on, requests carry `agent` and each agent works in its own folder. */
 export const AGENT_FOLDERS_PROTOCOL = 2;
@@ -942,11 +942,21 @@ export const BROWSER_CHANGED_PROTOCOL = 101;
  * `work`: the server sends it a `chat` turn instead, without `localMcp`.
  */
 export const FILES_TURN_PROTOCOL = 102;
-/** Most servers a computer reports, and most Vault keys one server takes. */
-export const LOCAL_MCP_LIMITS = { servers: 40, keys: 10, needs: 20 } as const;
+/**
+ * From this protocol on (ADR 0032, addendum 2026-12-03): the runner reports each of the owner's servers' tools
+ * (`LocalMcpServerInfo.tools`) as Claude Code's `init` listed them in a turn that loaded it, and a turn's
+ * `localMcp.servers[].hidden` names tools of a server the agent doesn't get: each is a deny rule of the turn's settings,
+ * which takes it out of the model's tool list, and an `init` that still lists one stops the turn. An older runner
+ * ignores `hidden`, so the server leaves a server with hidden tools out of its turns.
+ */
+export const OWN_MCP_TOOLS_PROTOCOL = 103;
+/** Most servers a computer reports, most Vault keys one server takes, and most tools reported or hidden per server. */
+export const LOCAL_MCP_LIMITS = { servers: 40, keys: 10, needs: 20, tools: 200 } as const;
 /** A server's name as `claude mcp add` takes it, and a variable's name. */
 export const LOCAL_MCP_NAME = /^[A-Za-z0-9_.-]{1,64}$/;
 export const LOCAL_MCP_VAR = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
+/** A server's tool as Claude Code names it after `mcp__<server>__`: each character outside `[A-Za-z0-9_-]` is `_`. */
+export const LOCAL_MCP_TOOL = /^[A-Za-z0-9_-]{1,128}$/;
 
 /**
  * A server name its tools can't pass for another server's. Claude Code names them `mcp__<name>__<tool>`, with each
@@ -970,11 +980,18 @@ export interface LocalMcpServerInfo {
    * runner before this field lists them in `needs`; a server before it ignores it.
    */
   optional?: string[];
+  /** `OWN_MCP_TOOLS_PROTOCOL`: its tools, as a turn that loaded it last listed them (absent: none loaded it yet). */
+  tools?: string[];
 }
 
 /** `brain.turn.localMcp`: the servers this turn loads, by name, each with its sealed Vault keys. */
 export interface LocalMcpTurn {
-  servers: { name: string; keys?: { name: string; box: WireSecretBox }[] }[];
+  servers: {
+    name: string;
+    keys?: { name: string; box: WireSecretBox }[];
+    /** `OWN_MCP_TOOLS_PROTOCOL`: its tools the agent doesn't get. */
+    hidden?: string[];
+  }[];
   /** The one-use key (`vault.key`) every box is sealed to (`vaultAad` with use `mcp`); absent when no server has keys. */
   keyId?: string;
 }
@@ -982,6 +999,12 @@ export interface LocalMcpTurn {
 const varNames = (v: unknown): string[] =>
   Array.isArray(v)
     ? [...new Set(v.filter((n): n is string => isString(n) && LOCAL_MCP_VAR.test(n)))].slice(0, LOCAL_MCP_LIMITS.needs)
+    : [];
+
+/** Tool names (`LOCAL_MCP_TOOL`), each once, at most `LOCAL_MCP_LIMITS.tools`. */
+export const localToolNames = (v: unknown): string[] =>
+  Array.isArray(v)
+    ? [...new Set(v.filter((n): n is string => isString(n) && LOCAL_MCP_TOOL.test(n)))].slice(0, LOCAL_MCP_LIMITS.tools)
     : [];
 
 /** `executors.claude.mcpServers` as a runner reported it, checked; anything else is dropped. */
@@ -994,11 +1017,13 @@ export function parseLocalMcpServers(v: unknown): LocalMcpServerInfo[] {
     if (out.some((x) => x.name === s.name)) continue;
     const needs = varNames(s.needs);
     const optional = varNames(s.optional).filter((n) => !needs.includes(n));
+    const tools = localToolNames(s.tools);
     out.push({
       name: s.name,
       type: s.type,
       ...(needs.length ? { needs } : {}),
       ...(optional.length ? { optional } : {}),
+      ...(tools.length ? { tools } : {}),
     });
     if (out.length >= LOCAL_MCP_LIMITS.servers) break;
   }

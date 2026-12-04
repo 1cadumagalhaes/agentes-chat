@@ -7738,13 +7738,11 @@ export const en = {
       foldersHint: "Allowing another folder happens on the computer itself, by whoever connected it.",
       /**
        * Claude Code there also loads MCP servers of whoever connected the agent's computer. `hint`: an older program
-       * there, every server or none; `hintPick`: one by one.
+       * there, every server or none; one by one, `agentPage.toolServers`.
        */
       ownMcp: {
         title: "Use your MCP servers",
         hint: "Claude Code also loads the MCP servers you added on {{machine}} with user scope (`claude mcp add --scope user`) and your user settings there, and what they allow runs without asking in the chat. Anyone who can talk to {{name}} can use them.",
-        hintPick:
-          "Claude Code on {{machine}} loads the servers turned on here, from those added there with user scope (`claude mcp add --scope user`). Each of their tools asks in the chat as the agent's approvals say, and Always approve keeps one tool. Anyone who can talk to {{name}} can use them.",
         blocked: {
           brain: "Works only when the agent uses Claude Code.",
           system: "Each agent works as its own user on {{machine}}, so it can't read yours.",
@@ -7756,15 +7754,6 @@ export const en = {
         /** The saved sign-in the agent thinks with: the servers' data goes to that plan's account. */
         plan: "Thinks with {{label}}, {{owner}}'s plan: what these servers read goes to that account.",
         planOwnerless: "Thinks with {{label}}: what these servers read goes to that account.",
-        kind: {
-          stdio: "Program on the computer",
-          http: "Address on the network",
-          sse: "Address on the network",
-        },
-        /** Variables its config leaves empty: a Vault key of that name can fill one. */
-        needs: "Waits for {{names}}",
-        /** Variables its config names only with a default (`VAR:-default`): nothing is missing, a key would replace it. */
-        optional: "Optional (has a default): {{names}}",
         keys: {
           title: "Vault keys",
           hint: "Only this MCP server gets them, in its own environment: never Claude Code, a file or a command. Where agents don't work as their own users, a determined command of the agent can still read another process's environment, so give keys there only to agents you trust.",
@@ -7774,6 +7763,36 @@ export const en = {
           none: "No Vault key is shared with {{name}} yet.",
         },
       },
+    },
+    /**
+     * The MCP servers on the agent's person's computer, on its Tools and access tab: only the ones it uses, each with
+     * one status line, its tools to choose from, and its keys under Advanced.
+     */
+    toolServers: {
+      title: "Tool servers on {{machine}}",
+      hint: "MCP servers added on {{machine}} with `claude mcp add --scope user`. {{name}} uses only the ones listed here, and each of their tools asks as its approvals say. Anyone who can talk to {{name}} can use them.",
+      none: "{{name}} uses none of them yet.",
+      add: "Add a tool server",
+      remove: "Stop using {{server}}",
+      /** A program the server starts on the agent's computer. */
+      runsOn: "Runs on {{machine}}",
+      /** A server reached at an address (http or sse). */
+      online: "Online service",
+      ready: "Ready",
+      /** Variables it waits for that no Vault key of that name fills yet. */
+      needs_one: "Needs 1 key: {{names}}",
+      needs_other: "Needs {{count}} keys: {{names}}",
+      openVault: "Open the Vault",
+      chooseTools: "Choose tools",
+      toolsAll_one: "Its {{count}} tool",
+      toolsAll_other: "All {{count}} tools",
+      toolsSome_one: "{{shown}} of {{count}} tool",
+      toolsSome_other: "{{shown}} of {{count}} tools",
+      toolsUnknown: "Its tools show here once {{name}} has used it.",
+      toolsHint: "{{name}} never sees an unchecked tool, and a call to one is refused.",
+      advanced: "Advanced",
+      /** Vault keys whose names match a variable it waits for: given to it with no pick. */
+      linked: "Linked by name: {{names}}",
     },
     settings: {
       sections: "Settings sections",
@@ -14297,11 +14316,9 @@ export const en = {
       "Files only: this agent's program can't be limited to its file tools, so it reads and edits files through agentes.chat tools instead, with no shell.",
     /** A row of the agent's Access tab: the MCP servers on its person's computer, a setting of their own. */
     ownMcp: {
-      title: "MCP servers on {{machine}}",
       off: "Off",
       every: "Every server there",
       note: "A setting of their own, apart from Run code: they stay on with no shell, and each tool asks as the approvals say.",
-      change: "Change",
     },
     noTools: "No tools yet.",
     toolsMore_one: "{{tools}} and {{count}} more",

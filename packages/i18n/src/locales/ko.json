@@ -6732,7 +6732,6 @@
       "ownMcp": {
         "title": "내 MCP 서버 사용",
         "hint": "Claude Code가 {{machine}}에 사용자 범위로 추가한 MCP 서버(`claude mcp add --scope user`)와 사용자 설정도 불러오며, 그 설정이 허용하는 작업은 채팅에서 묻지 않고 실행됩니다. {{name}}와 대화할 수 있는 사람은 누구나 사용할 수 있습니다.",
-        "hintPick": "{{machine}}의 Claude Code는 그곳에서 사용자 범위(`claude mcp add --scope user`)로 추가된 서버 중 여기서 켠 서버를 불러옵니다. 각 도구는 에이전트의 승인 설정대로 채팅에서 요청하며, 항상 승인으로 도구 하나를 기억합니다. {{name}}와(과) 대화할 수 있는 사람은 누구나 사용할 수 있습니다.",
         "blocked": {
           "brain": "에이전트가 Claude Code를 사용할 때만 작동합니다.",
           "system": "{{machine}}에서는 각 에이전트가 자체 사용자로 작동하므로 내 설정을 읽을 수 없습니다.",
@@ -6743,13 +6742,6 @@
         "onlyPairer": "{{machine}}의 주인만 서버나 키를 켤 수 있습니다. 끄는 것은 할 수 있습니다.",
         "plan": "{{owner}}의 플랜 {{label}}(으)로 생각합니다. 이 서버들이 읽은 내용은 그 계정으로 갑니다.",
         "planOwnerless": "{{label}}(으)로 생각합니다. 이 서버들이 읽은 내용은 그 계정으로 갑니다.",
-        "kind": {
-          "stdio": "컴퓨터의 프로그램",
-          "http": "네트워크 주소",
-          "sse": "네트워크 주소"
-        },
-        "needs": "{{names}} 필요",
-        "optional": "선택 사항(기본값 있음): {{names}}",
         "keys": {
           "title": "Vault 키",
           "hint": "이 MCP 서버만 자신의 환경에서 받습니다. Claude Code, 파일, 명령에는 절대 가지 않습니다. 에이전트가 자기 사용자로 일하지 않는 곳에서는 에이전트의 작정한 명령이 다른 프로세스의 환경을 읽을 수 있으니, 그곳에서는 믿을 수 있는 에이전트에게만 키를 주세요.",
@@ -6759,6 +6751,25 @@
           "none": "아직 {{name}}와(과) 공유된 Vault 키가 없습니다."
         }
       }
+    },
+    "toolServers": {
+      "title": "{{machine}}의 도구 서버",
+      "hint": "{{machine}}에서 `claude mcp add --scope user`로 추가한 MCP 서버입니다. {{name}}은(는) 여기 있는 서버만 쓰고, 각 도구는 승인 설정대로 물어봅니다. {{name}}과(와) 대화할 수 있는 사람은 누구나 쓸 수 있습니다.",
+      "none": "{{name}}은(는) 아직 아무것도 쓰지 않습니다.",
+      "add": "도구 서버 추가",
+      "remove": "{{server}} 사용 중지",
+      "runsOn": "{{machine}}에서 실행",
+      "online": "온라인 서비스",
+      "ready": "준비됨",
+      "needs_other": "키 {{count}}개 필요: {{names}}",
+      "openVault": "Vault 열기",
+      "chooseTools": "도구 선택",
+      "toolsAll_other": "도구 {{count}}개 전체",
+      "toolsSome_other": "도구 {{count}}개 중 {{shown}}개",
+      "toolsUnknown": "{{name}}이(가) 한 번 사용하면 여기에 도구가 표시됩니다.",
+      "toolsHint": "{{name}}은(는) 선택 해제된 도구를 볼 수 없고, 그 도구를 부르면 거절됩니다.",
+      "advanced": "고급",
+      "linked": "이름으로 연결됨: {{names}}"
     },
     "settings": {
       "sections": "설정 섹션",
@@ -12961,11 +12972,9 @@
     "filesOnlyShell": "파일만: 자기 폴더의 파일을 프로그램 자체의 파일 도구로 읽고 편집하며, 셸은 쓰지 않습니다.",
     "filesOnlyLocked": "파일만: 이 에이전트의 프로그램은 파일 도구로만 제한할 수 없어서, agentes.chat 도구로 파일을 읽고 편집하며 셸은 쓰지 않습니다.",
     "ownMcp": {
-      "title": "{{machine}}의 MCP 서버",
       "off": "꺼짐",
       "every": "그곳의 모든 서버",
-      "note": "코드 실행과는 별개의 설정이에요. 셸이 없어도 켜져 있고, 각 도구는 승인 설정에 따라 물어봐요.",
-      "change": "변경"
+      "note": "코드 실행과는 별개의 설정이에요. 셸이 없어도 켜져 있고, 각 도구는 승인 설정에 따라 물어봐요."
     },
     "noTools": "아직 도구가 없어요.",
     "toolsMore_other": "{{tools}} 외 {{count}}개",

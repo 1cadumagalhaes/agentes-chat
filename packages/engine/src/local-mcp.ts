@@ -31,8 +31,9 @@ const { agentRuns, agents, approvals } = schema;
  * The computer owner's MCP servers a Claude Code turn loads (ADR 0032, addendum 2026-12-02), as the turn's request
  * carries them: `personalMcp` for a runner before `LOCAL_MCP_PROTOCOL`, else `localMcp` by name. A server with Vault
  * keys gets them sealed to a one-use key of the computer, each bound to that server and variable (`vaultAad` use
- * `mcp`), released for the person behind the run like a command's (ADR 0144). A server whose keys can't be released
- * (not shared, "See the Vault" off, a routine that doesn't lend them) is left out of the turn; the others load.
+ * `mcp`), released for the person behind the run like a command's (ADR 0144). A server whose picked keys can't be
+ * released (not shared, "See the Vault" off, a routine that doesn't lend them) is left out of the turn; one linked by
+ * name only (`auto`) loads without the keys it can't have; the others load.
  * `warm`: nothing is released, and a turn with keys is not warmed (null): its process starts with the keys.
  */
 export async function ownMcpFields(
@@ -54,20 +55,27 @@ export async function ownMcpFields(
   const own = await agentOwnMcp(deps.db, turn);
   if (!own) return {};
   if ("personal" in own) return { personalMcp: true };
-  const plain = own.servers.filter((s) => !s.keys?.length).map((s) => ({ name: s.name }));
-  const keyed = own.servers.filter((s) => s.keys?.length);
-  if (keyed.length === 0) return { localMcp: { servers: plain } };
-  if (warm) return null;
-  const sealed = await sealKeys(deps, turn, agent, keyed, signal).catch(() => null);
-  if (!sealed) return { localMcp: { servers: plain } };
-  return { localMcp: { servers: [...plain, ...sealed.servers], keyId: sealed.keyId } };
+  const hiding = (name: string) => {
+    const hidden = own.servers.find((s) => s.name === name)?.hidden;
+    return hidden?.length ? { hidden } : {};
+  };
+  const keyed = own.servers.filter((s) => s.keys?.length || s.auto?.length);
+  const plain = own.servers.filter((s) => !keyed.includes(s)).map((s) => ({ name: s.name }));
+  if (keyed.length && warm) return null;
+  const sealed = keyed.length ? await sealKeys(deps, turn, agent, keyed, signal).catch(() => null) : null;
+  // A server whose keys are only linked by name loads without the ones this turn can't have, as it did before.
+  const linkedOnly = keyed
+    .filter((s) => !s.keys?.length && !sealed?.servers.some((x) => x.name === s.name))
+    .map((s) => ({ name: s.name }));
+  const servers = [...plain, ...linkedOnly, ...(sealed?.servers ?? [])].map((s) => ({ ...s, ...hiding(s.name) }));
+  return { localMcp: { servers, ...(sealed ? { keyId: sealed.keyId } : {}) } };
 }
 
 async function sealKeys(
   deps: { db: Database; vault?: VaultDeps; hub?: MachineCaller },
   turn: { orgId: string; agentId: string; runId: string; session?: { machineId: string } },
   agent: AgentScope,
-  keyed: { name: string; keys?: string[] }[],
+  keyed: { name: string; keys?: string[]; auto?: string[] }[],
   signal?: AbortSignal,
 ): Promise<{ keyId: string; servers: NonNullable<LocalMcpTurn["servers"]> } | null> {
   const { vault, hub } = deps;
@@ -82,9 +90,14 @@ async function sealKeys(
   const released: { server: string; keys: { name: string; value: string; itemId: string }[] }[] = [];
   for (const s of keyed) {
     const names = s.keys ?? [];
-    if (!(await lent(names))) continue;
-    const keys = await releaseVaultKeys(vault, run, names).catch(() => null);
-    if (keys) released.push({ server: s.name, keys });
+    if (names.length && !(await lent(names))) continue;
+    const keys = names.length ? await releaseVaultKeys(vault, run, names).catch(() => null) : [];
+    if (!keys) continue;
+    // A key linked by its name only is the server's if this turn may have it: without it the server loads as before.
+    for (const name of s.auto ?? []) {
+      if (await lent([name])) keys.push(...(await releaseVaultKeys(vault, run, [name]).catch(() => [])));
+    }
+    if (keys.length) released.push({ server: s.name, keys });
   }
   if (released.length === 0) return null;
   const key = await requestVaultKey(hub, machineId, agent, "give Vault keys to MCP servers", signal);
@@ -135,6 +148,27 @@ export function localMcpTool(name: string): { server: string; tool: string } | n
   return { server: m[1], tool: m[2] };
 }
 
+/** Claude Code's name for a server in its tools' names: each character outside `[A-Za-z0-9_-]` becomes `_`. */
+const toolServerName = (server: string) => server.replace(/[^A-Za-z0-9_-]/g, "_");
+
+/**
+ * Whether whoever manages the agent hid this tool of the owner's server from it (`OwnMcpPick.hidden`). The runner
+ * already keeps it out of the model's tools (`OWN_MCP_TOOLS_PROTOCOL`); this refuses a call that reaches us anyway.
+ */
+async function hiddenTool(
+  db: Database,
+  ctx: { orgId: string; agentId: string },
+  local: { server: string; tool: string },
+) {
+  const [row] = await db
+    .select({ servers: agents.ownMcpServers })
+    .from(agents)
+    .where(and(eq(agents.orgId, ctx.orgId), eq(agents.id, ctx.agentId)));
+  return (row?.servers ?? []).some(
+    (s) => toolServerName(s.name) === local.server && (s.hidden ?? []).includes(local.tool),
+  );
+}
+
 /** Most cards a run opens for these tools in 10 minutes: past it the agent is told to go on with what it may do. */
 export const LOCAL_TOOL_CARDS = 10;
 
@@ -162,6 +196,12 @@ export async function localToolPrompt(
   const name = typeof args.tool_name === "string" ? args.tool_name.slice(0, 64) : "";
   const local = localMcpTool(name);
   if (!local || !ctx.runId) return null;
+  if (await hiddenTool(db, ctx, local)) {
+    return deny(
+      `${local.tool} of ${local.server} is hidden from you: whoever manages you turned it off in your tools. Don't call it; go on with the tools you have, or say what you need.`,
+      "hidden",
+    );
+  }
   const level = await approvalsLevelOf(db, ctx.orgId, ctx.agentId);
   if (level === "never") return allow();
   const rule = { orgId: ctx.orgId, agentId: ctx.agentId, connectionId: null };

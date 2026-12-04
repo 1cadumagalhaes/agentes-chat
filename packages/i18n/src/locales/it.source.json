@@ -17350,9 +17350,6 @@
   "agentPage.computer.ownMcp.hint": {
     "value": "Claude Code also loads the MCP servers you added on {{machine}} with user scope (`claude mcp add --scope user`) and your user settings there, and what they allow runs without asking in the chat. Anyone who can talk to {{name}} can use them."
   },
-  "agentPage.computer.ownMcp.hintPick": {
-    "value": "Claude Code on {{machine}} loads the servers turned on here, from those added there with user scope (`claude mcp add --scope user`). Each of their tools asks in the chat as the agent's approvals say, and Always approve keeps one tool. Anyone who can talk to {{name}} can use them."
-  },
   "agentPage.computer.ownMcp.blocked.brain": {
     "value": "Works only when the agent uses Claude Code."
   },
@@ -17377,21 +17374,6 @@
   "agentPage.computer.ownMcp.planOwnerless": {
     "value": "Thinks with {{label}}: what these servers read goes to that account."
   },
-  "agentPage.computer.ownMcp.kind.stdio": {
-    "value": "Program on the computer"
-  },
-  "agentPage.computer.ownMcp.kind.http": {
-    "value": "Address on the network"
-  },
-  "agentPage.computer.ownMcp.kind.sse": {
-    "value": "Address on the network"
-  },
-  "agentPage.computer.ownMcp.needs": {
-    "value": "Waits for {{names}}"
-  },
-  "agentPage.computer.ownMcp.optional": {
-    "value": "Optional (has a default): {{names}}"
-  },
   "agentPage.computer.ownMcp.keys.title": {
     "value": "Vault keys"
   },
@@ -17409,6 +17391,66 @@
   },
   "agentPage.computer.ownMcp.keys.none": {
     "value": "No Vault key is shared with {{name}} yet."
+  },
+  "agentPage.toolServers.title": {
+    "value": "Tool servers on {{machine}}"
+  },
+  "agentPage.toolServers.hint": {
+    "value": "MCP servers added on {{machine}} with `claude mcp add --scope user`. {{name}} uses only the ones listed here, and each of their tools asks as its approvals say. Anyone who can talk to {{name}} can use them."
+  },
+  "agentPage.toolServers.none": {
+    "value": "{{name}} uses none of them yet."
+  },
+  "agentPage.toolServers.add": {
+    "value": "Add a tool server"
+  },
+  "agentPage.toolServers.remove": {
+    "value": "Stop using {{server}}"
+  },
+  "agentPage.toolServers.runsOn": {
+    "value": "Runs on {{machine}}"
+  },
+  "agentPage.toolServers.online": {
+    "value": "Online service"
+  },
+  "agentPage.toolServers.ready": {
+    "value": "Ready"
+  },
+  "agentPage.toolServers.needs": {
+    "value": {
+      "one": "Needs 1 key: {{names}}",
+      "other": "Needs {{count}} keys: {{names}}"
+    }
+  },
+  "agentPage.toolServers.openVault": {
+    "value": "Open the Vault"
+  },
+  "agentPage.toolServers.chooseTools": {
+    "value": "Choose tools"
+  },
+  "agentPage.toolServers.toolsAll": {
+    "value": {
+      "one": "Its {{count}} tool",
+      "other": "All {{count}} tools"
+    }
+  },
+  "agentPage.toolServers.toolsSome": {
+    "value": {
+      "one": "{{shown}} of {{count}} tool",
+      "other": "{{shown}} of {{count}} tools"
+    }
+  },
+  "agentPage.toolServers.toolsUnknown": {
+    "value": "Its tools show here once {{name}} has used it."
+  },
+  "agentPage.toolServers.toolsHint": {
+    "value": "{{name}} never sees an unchecked tool, and a call to one is refused."
+  },
+  "agentPage.toolServers.advanced": {
+    "value": "Advanced"
+  },
+  "agentPage.toolServers.linked": {
+    "value": "Linked by name: {{names}}"
   },
   "agentPage.settings.sections": {
     "value": "Settings sections"
@@ -32981,9 +33023,6 @@
   "access.filesOnlyLocked": {
     "value": "Files only: this agent's program can't be limited to its file tools, so it reads and edits files through agentes.chat tools instead, with no shell."
   },
-  "access.ownMcp.title": {
-    "value": "MCP servers on {{machine}}"
-  },
   "access.ownMcp.off": {
     "value": "Off"
   },
@@ -32992,9 +33031,6 @@
   },
   "access.ownMcp.note": {
     "value": "A setting of their own, apart from Run code: they stay on with no shell, and each tool asks as the approvals say."
-  },
-  "access.ownMcp.change": {
-    "value": "Change"
   },
   "access.noTools": {
     "value": "No tools yet."

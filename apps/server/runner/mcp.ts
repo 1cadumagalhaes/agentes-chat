@@ -37,7 +37,7 @@ import {
 } from "@agenteschat/adapters/machine-protocol";
 import { commandApproval, lonePush, pushesOwnBranches, pushThroughProxy } from "./command-gate";
 import { RUNNER_VERSION } from "./errors";
-import { type LocalSpawn, serveLocal } from "./local-mcp";
+import { type LocalSpawn, serveLocal, toolPrefixOf } from "./local-mcp";
 
 /**
  * The local `agentes` MCP server of a mission task (protocol 5, ADR 0029).
@@ -1619,9 +1619,6 @@ export const filesToolsBreach = (init: Record<string, unknown>, servers: readonl
 /** The same for a delegated CLI, which keeps ToolSearch to load our tools and nothing else of its own. */
 export const delegatedToolsBreach = (init: Record<string, unknown>) => toolsBreach(init, ["ToolSearch"]);
 
-/** Claude Code's name for a server's tools: each character outside `[A-Za-z0-9_-]` becomes `_` (`localMcpNameOk`). */
-const toolPrefixOf = (server: string) => `mcp__${server.replace(/[^A-Za-z0-9_-]/g, "_")}__`;
-
 function toolsBreach(
   init: Record<string, unknown>,
   own: readonly string[],
@@ -1646,6 +1643,28 @@ function toolsBreach(
   ];
   return `Claude Code${version} offers tools of its own here (${names.slice(0, 8).join(", ")}), so the turn stopped before it could use them.`;
 }
+
+/**
+ * A turn with hidden tools of the owner's servers (`hiddenToolRules`): its `init` must list its tools, and none of
+ * them. One still listed means the deny rule didn't take it off the model's list, and the turn stops before it runs.
+ */
+export function hiddenToolsBreach(init: Record<string, unknown>, rules: readonly string[]): string | null {
+  const version = typeof init.claude_code_version === "string" ? ` ${init.claude_code_version.slice(0, 40)}` : "";
+  if (!Array.isArray(init.tools))
+    return `Claude Code${version} didn't list its tools, so the turn stopped before it began.`;
+  const listed = init.tools.filter((t): t is string => typeof t === "string" && rules.includes(t));
+  if (listed.length === 0) return null;
+  return `Claude Code${version} still offers tools hidden from this agent (${listed.slice(0, 8).join(", ")}), so the turn stopped before it could use them.`;
+}
+
+/** A turn's settings with its hidden tools denied too (`hiddenToolRules`). */
+export const withHiddenTools = <T extends { permissions: { deny: string[] } }>(
+  settings: T,
+  rules: readonly string[],
+) =>
+  rules.length
+    ? { ...settings, permissions: { ...settings.permissions, deny: [...settings.permissions.deny, ...rules] } }
+    : settings;
 
 /**
  * Denied in every profile (Claude Code checks deny rules before allow rules):

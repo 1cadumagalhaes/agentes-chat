@@ -4065,3 +4065,48 @@ test.if(posix)(
     }
   },
 );
+
+test.if(posix)(
+  "a tool hidden from the agent: denied in the turn's settings, never on the model's list, and reported back with the rest",
+  async () => {
+    const owner = tempDir("owner-claude-");
+    dirs.push(owner);
+    writeFileSync(
+      path.join(owner, ".claude.json"),
+      JSON.stringify({ mcpServers: { "team.notes": { command: "notes-server" } } }),
+    );
+    const before = process.env.CLAUDE_CONFIG_DIR;
+    process.env.CLAUDE_CONFIG_DIR = owner;
+    process.env.FAKE_CLAUDE_LOCAL_TOOLS = JSON.stringify({ "team.notes": ["search", "delete_all"] });
+    try {
+      const seen: Record<string, string[]>[] = [];
+      const { spawns, turn } = setup({ onLocalTools: (tools) => seen.push(tools) });
+      const localMcp = { servers: [{ name: "team.notes", hidden: ["delete_all"] }] };
+      for (const mode of ["work", "chat", "files"] as const) {
+        const r = await turn(1, "do", {
+          permissions: { mode },
+          localMcp,
+          session: { id: SESSION(mode === "work" ? 1 : mode === "chat" ? 2 : 3), resume: false },
+        });
+        // Its init listed the server's other tool only: the guard let the turn run.
+        expect(r.final).toMatchObject({ type: "done" });
+        const args = spawns().at(-1)?.args ?? [];
+        const settings = JSON.parse(readFileSync(args[args.indexOf("--settings") + 1] ?? "", "utf8"));
+        expect(settings.permissions.deny).toContain("mcp__team_notes__delete_all");
+        expect(settings.permissions.deny).not.toContain("mcp__team_notes__search");
+      }
+      // What the owner picks from: every tool the server has, the hidden one too, though the model never saw it.
+      expect(seen.at(-1)).toEqual({ "team.notes": ["delete_all", "search"] });
+      // A CLI that still offers a hidden tool stops the turn before it can use it.
+      process.env.FAKE_CLAUDE_KEEPS_DENIED = "1";
+      const breached = await turn(4, "do", { localMcp, session: { id: SESSION(4), resume: false } });
+      expect(breached.final).toMatchObject({ type: "error", code: "tools_not_locked" });
+      expect(JSON.stringify(breached.final)).toContain("mcp__team_notes__delete_all");
+    } finally {
+      delete process.env.FAKE_CLAUDE_KEEPS_DENIED;
+      delete process.env.FAKE_CLAUDE_LOCAL_TOOLS;
+      if (before === undefined) delete process.env.CLAUDE_CONFIG_DIR;
+      else process.env.CLAUDE_CONFIG_DIR = before;
+    }
+  },
+);

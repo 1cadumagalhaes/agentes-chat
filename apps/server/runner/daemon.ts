@@ -155,6 +155,7 @@ import { Holds } from "./holds";
 import { SYSTEM_LAUNCHER, SYSTEM_RUNNER_DIR } from "./install-script";
 import { IphoneSetup, type IphoneSetupOptions } from "./iphone-setup";
 import { currentProcess, isCompiled, selfCommand } from "./launch";
+import { LocalToolsSeen } from "./local-mcp";
 import { tailLines } from "./logfile";
 import { addUsualDirs, adoptLoginPath } from "./login-path";
 import { LoopbackGuard, loopbackEndpoints, runnerEndpoints } from "./loopback-guard";
@@ -599,6 +600,8 @@ export class RunnerDaemon implements RequestObserver {
   private logoSync: Promise<void> | null = null;
   private readonly self: { command: string[]; compiled: boolean };
   private readonly executors: () => NonNullable<RunnerInfo["executors"]>;
+  /** The tools each of the owner's MCP servers was last seen with (`OWN_MCP_TOOLS_PROTOCOL`). */
+  private readonly localTools: LocalToolsSeen;
   /** False until the first look on a new install: `hello` then leaves the CLIs out, so the server keeps "unknown". */
   private readonly executorsKnown: () => boolean;
   private readonly executorsFresh: () => Promise<unknown>;
@@ -726,8 +729,11 @@ export class RunnerDaemon implements RequestObserver {
     // Grok Build's, Antigravity's, Cursor's and Devin's models as the accounts signed in here list them: the
     // computer's own `grok models`, `agy models` and `agent models` are signed out, and the computer's own Devin
     // thinks for no agent.
+    this.localTools = new LocalToolsSeen(path.join(opts.home, "local-mcp-tools.json"));
     this.executors = () => {
       const found: NonNullable<RunnerInfo["executors"]> = { ...exec() };
+      const servers = found.claude?.mcpServers;
+      if (found.claude && servers) found.claude = { ...found.claude, mcpServers: this.localTools.add(servers) };
       for (const kind of ["grok", "antigravity", "cursor"] as const) {
         const models = this.accounts?.listedModels(kind);
         const entry = found[kind];
@@ -1570,6 +1576,9 @@ export class RunnerDaemon implements RequestObserver {
       maxProcesses: config.brainMaxProcesses ?? DEFAULT_LIMITS.brainMaxProcesses,
       accounts: this.accounts,
       claudeVersion: () => this.executors().claude?.version ?? null,
+      onLocalTools: (tools) => {
+        if (this.localTools.note(tools)) this.executorsChanged();
+      },
       // Single-user mode only: in system mode each agent is its own user, and the shared bin/ stays off every PATH.
       sharedFolder: () => (this.session?.agentUser != null ? null : this.shared),
       readyRoom,

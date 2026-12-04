@@ -177,9 +177,23 @@ const mcpServers = (() => {
   }
 })();
 const toolsFlag = flag("--tools");
+// $FAKE_CLAUDE_LOCAL_TOOLS: the tools of the owner's servers it loads, as JSON by server name. As Claude Code does, a
+// tool its `--settings` deny takes is left off the list, unless $FAKE_CLAUDE_KEEPS_DENIED (a version that wouldn't).
+const denied = (() => {
+  try {
+    return JSON.parse(readFileSync(flag("--settings") ?? "", "utf8")).permissions?.deny ?? [];
+  } catch {
+    return [];
+  }
+})();
+const localTools = Object.entries(JSON.parse(process.env.FAKE_CLAUDE_LOCAL_TOOLS || "{}"))
+  .filter(([server]) => mcpServers.includes(server))
+  .flatMap(([server, tools]) => tools.map((tool) => `mcp__${server.replace(/[^A-Za-z0-9_-]/g, "_")}__${tool}`))
+  .filter((name) => process.env.FAKE_CLAUDE_KEEPS_DENIED || !denied.includes(name));
 const initTools = [
   ...(toolsFlag === undefined ? ["Bash", "Read", "Edit"] : toolsFlag.split(",").filter(Boolean)),
   ...(mcpServers.includes("agentes") ? ["mcp__agentes__post_message"] : []),
+  ...localTools,
   ...(process.env.FAKE_CLAUDE_EXTRA_TOOL ? [process.env.FAKE_CLAUDE_EXTRA_TOOL] : []),
 ];
 // Claude Code says `init` as each turn starts.

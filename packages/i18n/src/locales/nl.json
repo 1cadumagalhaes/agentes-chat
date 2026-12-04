@@ -7057,7 +7057,6 @@
       "ownMcp": {
         "title": "Je MCP-servers gebruiken",
         "hint": "Claude Code laadt ook de MCP-servers die je op {{machine}} met gebruikersbereik hebt toegevoegd (`claude mcp add --scope user`) en je gebruikersinstellingen daar, en wat ze toestaan draait zonder te vragen in de chat. Iedereen die met {{name}} kan praten, kan ze gebruiken.",
-        "hintPick": "Claude Code op {{machine}} laadt de servers die hier aan staan, uit de servers die daar met gebruikersbereik (`claude mcp add --scope user`) zijn toegevoegd. Elk van hun tools vraagt in de chat zoals de goedkeuringen van de agent zeggen, en Altijd goedkeuren onthoudt één tool. Iedereen die met {{name}} kan praten, kan ze gebruiken.",
         "blocked": {
           "brain": "Werkt alleen als de agent Claude Code gebruikt.",
           "system": "Op {{machine}} werkt elke agent als een eigen gebruiker, dus kan die de jouwe niet lezen.",
@@ -7068,13 +7067,6 @@
         "onlyPairer": "Alleen de eigenaar van {{machine}} zet een server of een sleutel aan. Jij kunt ze uitzetten.",
         "plan": "Denkt met {{label}}, het abonnement van {{owner}}: wat deze servers lezen, gaat naar dat account.",
         "planOwnerless": "Denkt met {{label}}: wat deze servers lezen, gaat naar dat account.",
-        "kind": {
-          "stdio": "Programma op de computer",
-          "http": "Adres op het netwerk",
-          "sse": "Adres op het netwerk"
-        },
-        "needs": "Wacht op {{names}}",
-        "optional": "Optioneel (heeft een standaardwaarde): {{names}}",
         "keys": {
           "title": "Vault-sleutels",
           "hint": "Alleen deze MCP-server krijgt ze, in zijn eigen omgeving: nooit Claude Code, een bestand of een opdracht. Waar agenten niet als eigen gebruikers werken, kan een vastberaden opdracht van de agent toch de omgeving van een ander proces lezen. Geef daar dus alleen sleutels aan agenten die je vertrouwt.",
@@ -7084,6 +7076,28 @@
           "none": "Er is nog geen Vault-sleutel gedeeld met {{name}}."
         }
       }
+    },
+    "toolServers": {
+      "title": "Toolservers op {{machine}}",
+      "hint": "MCP-servers die op {{machine}} zijn toegevoegd met `claude mcp add --scope user`. {{name}} gebruikt alleen die hier staan, en elke tool ervan vraagt zoals de goedkeuringen zeggen. Wie met {{name}} kan praten, kan ze gebruiken.",
+      "none": "{{name}} gebruikt er nog geen.",
+      "add": "Toolserver toevoegen",
+      "remove": "Stoppen met {{server}}",
+      "runsOn": "Draait op {{machine}}",
+      "online": "Onlinedienst",
+      "ready": "Klaar",
+      "needs_one": "Mist {{count}} sleutel: {{names}}",
+      "needs_other": "Mist {{count}} sleutels: {{names}}",
+      "openVault": "De Vault openen",
+      "chooseTools": "Tools kiezen",
+      "toolsAll_one": "Zijn {{count}} tool",
+      "toolsAll_other": "Alle {{count}} tools",
+      "toolsSome_one": "{{shown}} van {{count}} tool",
+      "toolsSome_other": "{{shown}} van {{count}} tools",
+      "toolsUnknown": "De tools verschijnen hier zodra {{name}} hem heeft gebruikt.",
+      "toolsHint": "{{name}} ziet een uitgevinkte tool nooit, en een aanroep ervan wordt geweigerd.",
+      "advanced": "Geavanceerd",
+      "linked": "Via de naam gekoppeld: {{names}}"
     },
     "settings": {
       "sections": "Onderdelen van de instellingen",
@@ -13598,11 +13612,9 @@
     "filesOnlyShell": "Alleen bestanden: het leest en bewerkt bestanden in zijn mappen met de bestandstools van zijn eigen programma, zonder shell.",
     "filesOnlyLocked": "Alleen bestanden: het programma van deze agent kan niet tot zijn bestandstools worden beperkt, dus leest en bewerkt het bestanden via de tools van agentes.chat, zonder shell.",
     "ownMcp": {
-      "title": "MCP-servers op {{machine}}",
       "off": "Uit",
       "every": "Alle servers daar",
-      "note": "Een eigen instelling, los van Code uitvoeren: ze blijven aan zonder shell, en elke tool vraagt zoals de goedkeuringen zeggen.",
-      "change": "Wijzigen"
+      "note": "Een eigen instelling, los van Code uitvoeren: ze blijven aan zonder shell, en elke tool vraagt zoals de goedkeuringen zeggen."
     },
     "noTools": "Nog geen tools.",
     "toolsMore_one": "{{tools}} en nog {{count}}",

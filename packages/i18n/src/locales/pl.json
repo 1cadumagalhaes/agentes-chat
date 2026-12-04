@@ -7573,7 +7573,6 @@
       "ownMcp": {
         "title": "Używaj swoich serwerów MCP",
         "hint": "Claude Code wczytuje też serwery MCP dodane przez Ciebie na {{machine}} z zakresem użytkownika (`claude mcp add --scope user`) i Twoje ustawienia użytkownika, a to, na co pozwalają, działa bez pytania na czacie. Każdy, kto może rozmawiać z {{name}}, może z nich korzystać.",
-        "hintPick": "Claude Code na {{machine}} wczytuje serwery włączone tutaj, spośród dodanych tam w zakresie użytkownika (`claude mcp add --scope user`). Każde z ich narzędzi pyta na czacie tak, jak mówią zatwierdzenia agenta, a Zawsze zatwierdzaj zapamiętuje jedno narzędzie. Każdy, kto może rozmawiać z {{name}}, może z nich korzystać.",
         "blocked": {
           "brain": "Działa tylko wtedy, gdy agent używa Claude Code.",
           "system": "Na {{machine}} każdy agent działa jako osobny użytkownik, więc nie może odczytać Twoich.",
@@ -7584,13 +7583,6 @@
         "onlyPairer": "Tylko osoba, do której należy {{machine}}, włącza serwer lub klucz. Ty możesz je wyłączyć.",
         "plan": "Myśli z {{label}}, planem {{owner}}: to, co czytają te serwery, trafia na to konto.",
         "planOwnerless": "Myśli z {{label}}: to, co czytają te serwery, trafia na to konto.",
-        "kind": {
-          "stdio": "Program na komputerze",
-          "http": "Adres w sieci",
-          "sse": "Adres w sieci"
-        },
-        "needs": "Czeka na {{names}}",
-        "optional": "Opcjonalne (ma wartość domyślną): {{names}}",
         "keys": {
           "title": "Klucze z Vault",
           "hint": "Dostaje je tylko ten serwer MCP, we własnym środowisku: nigdy Claude Code, plik ani polecenie. Tam, gdzie agenci nie pracują jako własni użytkownicy, zdeterminowane polecenie agenta może jednak odczytać środowisko innego procesu, więc tam dawaj klucze tylko zaufanym agentom.",
@@ -7600,6 +7592,34 @@
           "none": "Żaden klucz z Vault nie jest jeszcze udostępniony dla {{name}}."
         }
       }
+    },
+    "toolServers": {
+      "title": "Serwery narzędzi na {{machine}}",
+      "hint": "Serwery MCP dodane na {{machine}} poleceniem `claude mcp add --scope user`. {{name}} używa tylko tych z tej listy, a każde ich narzędzie pyta tak, jak mówią zatwierdzenia. Każdy, kto może rozmawiać z {{name}}, może z nich korzystać.",
+      "none": "{{name}} nie używa jeszcze żadnego.",
+      "add": "Dodaj serwer narzędzi",
+      "remove": "Przestań używać {{server}}",
+      "runsOn": "Działa na {{machine}}",
+      "online": "Usługa online",
+      "ready": "Gotowy",
+      "needs_one": "Brakuje {{count}} klucza: {{names}}",
+      "needs_few": "Brakuje {{count}} kluczy: {{names}}",
+      "needs_many": "Brakuje {{count}} kluczy: {{names}}",
+      "needs_other": "Brakuje {{count}} klucza: {{names}}",
+      "openVault": "Otwórz Vault",
+      "chooseTools": "Wybierz narzędzia",
+      "toolsAll_one": "{{count}} narzędzie",
+      "toolsAll_few": "Wszystkie {{count}} narzędzia",
+      "toolsAll_many": "Wszystkie {{count}} narzędzi",
+      "toolsAll_other": "Wszystkie {{count}} narzędzia",
+      "toolsSome_one": "{{shown}} z {{count}} narzędzia",
+      "toolsSome_few": "{{shown}} z {{count}} narzędzi",
+      "toolsSome_many": "{{shown}} z {{count}} narzędzi",
+      "toolsSome_other": "{{shown}} z {{count}} narzędzia",
+      "toolsUnknown": "Jego narzędzia pojawią się tutaj, gdy {{name}} raz go użyje.",
+      "toolsHint": "{{name}} nigdy nie widzi odznaczonego narzędzia, a jego wywołanie jest odrzucane.",
+      "advanced": "Zaawansowane",
+      "linked": "Połączone po nazwie: {{names}}"
     },
     "settings": {
       "sections": "Sekcje ustawień",
@@ -14554,11 +14574,9 @@
     "filesOnlyShell": "Tylko pliki: czyta i edytuje pliki w swoich folderach narzędziami do plików własnego programu, bez terminala.",
     "filesOnlyLocked": "Tylko pliki: programu tego agenta nie da się ograniczyć do narzędzi do plików, więc czyta i edytuje pliki przez narzędzia agentes.chat, bez terminala.",
     "ownMcp": {
-      "title": "Serwery MCP na {{machine}}",
       "off": "Wyłączone",
       "every": "Wszystkie serwery stamtąd",
-      "note": "Osobne ustawienie, niezależne od Uruchamiania kodu: działają bez terminala, a każde narzędzie pyta zgodnie z zatwierdzeniami.",
-      "change": "Zmień"
+      "note": "Osobne ustawienie, niezależne od Uruchamiania kodu: działają bez terminala, a każde narzędzie pyta zgodnie z zatwierdzeniami."
     },
     "noTools": "Brak narzędzi.",
     "toolsMore_one": "{{tools}} i jeszcze {{count}}",

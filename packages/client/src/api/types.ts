@@ -5785,9 +5785,17 @@ export interface AgentOwnMcpServer {
   needs?: string[];
   /** Variables it names only as `${VAR:-default}`: nothing is missing (absent from an older server or runner). */
   optional?: string[];
+  /** Its tools, as a turn that loaded it last listed them (runner protocol 103); absent until one did. */
+  tools?: string[];
   on: boolean;
-  /** The Vault keys (variable names) it starts with. */
+  /** The Vault keys (variable names) picked for it by hand. */
   keys: string[];
+  /** Variables it waits for that a Vault key of the same name fills by itself (absent from an older server). */
+  auto?: string[];
+  /** Variables it waits for that no Vault key fills yet. */
+  missing?: string[];
+  /** Its tools this agent doesn't get. */
+  hidden?: string[];
 }
 
 /**
@@ -5808,8 +5816,11 @@ export interface AgentOwnMcp {
   plan?: { label: string; owner: string | null } | null;
 }
 
-/** `PUT …/computer/own-mcp`: every server or none, or these servers with their keys. */
-export type AgentOwnMcpChange = { on: boolean } | { servers: { name: string; keys?: string[] }[] };
+/** One server as `PUT …/computer/own-mcp` takes it: its hand-picked keys and the tools it hides from the agent. */
+export type AgentOwnMcpPick = { name: string; keys?: string[]; hidden?: string[] };
+
+/** `PUT …/computer/own-mcp`: every server or none, or these servers with their keys and hidden tools. */
+export type AgentOwnMcpChange = { on: boolean } | { servers: AgentOwnMcpPick[] };
 
 // ── Connected computers (ADR 0025; apps/server/src/routes/machines.ts) ──────
 

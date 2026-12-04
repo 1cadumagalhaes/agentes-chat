@@ -7257,7 +7257,6 @@
       "ownMcp": {
         "title": "Usar tus servidores MCP",
         "hint": "Claude Code también carga los servidores MCP que agregaste en {{machine}} con alcance de usuario (`claude mcp add --scope user`) y tu configuración de usuario allí, y lo que permiten se ejecuta sin preguntar en el chat. Quien pueda hablar con {{name}} también puede usarlos.",
-        "hintPick": "Claude Code en {{machine}} carga los servidores activados aquí, de entre los añadidos allí con alcance de usuario (`claude mcp add --scope user`). Cada una de sus herramientas pide en el chat como dicen las aprobaciones del agente, y Aprobar siempre guarda una herramienta. Quien puede hablar con {{name}} puede usarlos.",
         "blocked": {
           "brain": "Solo funciona cuando el agente usa Claude Code.",
           "system": "En {{machine}} cada agente trabaja como su propio usuario, así que no puede leer los tuyos.",
@@ -7268,13 +7267,6 @@
         "onlyPairer": "Solo quien es dueño de {{machine}} activa un servidor o una clave. Tú puedes desactivarlos.",
         "plan": "Piensa con {{label}}, el plan de {{owner}}: lo que leen estos servidores va a esa cuenta.",
         "planOwnerless": "Piensa con {{label}}: lo que leen estos servidores va a esa cuenta.",
-        "kind": {
-          "stdio": "Programa en el ordenador",
-          "http": "Dirección en la red",
-          "sse": "Dirección en la red"
-        },
-        "needs": "Espera {{names}}",
-        "optional": "Opcional (tiene un valor predeterminado): {{names}}",
         "keys": {
           "title": "Claves del Vault",
           "hint": "Solo este servidor MCP las recibe, en su propio entorno: nunca Claude Code, un archivo ni un comando. Donde los agentes no trabajan como usuarios propios, un comando decidido del agente aún puede leer el entorno de otro proceso, así que allí da claves solo a agentes de confianza.",
@@ -7284,6 +7276,31 @@
           "none": "Todavía no hay ninguna clave del Vault compartida con {{name}}."
         }
       }
+    },
+    "toolServers": {
+      "title": "Servidores de herramientas en {{machine}}",
+      "hint": "Servidores MCP añadidos en {{machine}} con `claude mcp add --scope user`. {{name}} usa solo los que aparecen aquí, y cada una de sus herramientas pide permiso según sus aprobaciones. Quien puede hablar con {{name}} también puede usarlos.",
+      "none": "{{name}} aún no usa ninguno.",
+      "add": "Añadir servidor de herramientas",
+      "remove": "Dejar de usar {{server}}",
+      "runsOn": "Se ejecuta en {{machine}}",
+      "online": "Servicio en línea",
+      "ready": "Listo",
+      "needs_one": "Falta {{count}} clave: {{names}}",
+      "needs_many": "Faltan {{count}} claves: {{names}}",
+      "needs_other": "Faltan {{count}} claves: {{names}}",
+      "openVault": "Abrir el Vault",
+      "chooseTools": "Elegir herramientas",
+      "toolsAll_one": "Su {{count}} herramienta",
+      "toolsAll_many": "Las {{count}} herramientas",
+      "toolsAll_other": "Las {{count}} herramientas",
+      "toolsSome_one": "{{shown}} de {{count}} herramienta",
+      "toolsSome_many": "{{shown}} de {{count}} herramientas",
+      "toolsSome_other": "{{shown}} de {{count}} herramientas",
+      "toolsUnknown": "Sus herramientas aparecen aquí cuando {{name}} lo haya usado.",
+      "toolsHint": "{{name}} nunca ve una herramienta desmarcada, y una llamada a ella se rechaza.",
+      "advanced": "Avanzado",
+      "linked": "Vinculadas por nombre: {{names}}"
     },
     "settings": {
       "sections": "Secciones de la configuración",
@@ -13953,11 +13970,9 @@
     "filesOnlyShell": "Solo archivos: lee y edita archivos en sus carpetas con las herramientas de archivos de su propio programa, sin terminal.",
     "filesOnlyLocked": "Solo archivos: el programa de este agente no se puede limitar a sus herramientas de archivos, así que lee y edita archivos con las herramientas de agentes.chat, sin terminal.",
     "ownMcp": {
-      "title": "Servidores MCP en {{machine}}",
       "off": "Desactivados",
       "every": "Todos los servidores de allí",
-      "note": "Un ajuste propio, aparte de Ejecutar código: siguen activos sin terminal, y cada herramienta pide aprobación según las aprobaciones.",
-      "change": "Cambiar"
+      "note": "Un ajuste propio, aparte de Ejecutar código: siguen activos sin terminal, y cada herramienta pide aprobación según las aprobaciones."
     },
     "noTools": "Todavía no hay herramientas.",
     "toolsMore_one": "{{tools}} y {{count}} más",

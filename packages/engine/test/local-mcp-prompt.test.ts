@@ -204,3 +204,24 @@ test("a run an app's message started loads none of the owner's servers, at every
     expect(await fields(outside)).toEqual({});
   }
 });
+
+test("a tool hidden from the agent is refused with the reason, at every approvals level, and opens no card", async () => {
+  f = await setup();
+  const deps = { db: f.db, pubsub: f.pubsub };
+  const ctx = await running(f);
+  await f.db
+    .update(schema.agents)
+    .set({ ownMcpServers: [{ name: "team.notes", hidden: ["delete_all"] }] })
+    .where(eq(schema.agents.id, f.agent.id));
+  for (const l of ["never", "risky", "always"] as const) {
+    await level(f, l);
+    // Claude Code names the server's tools with each character outside [A-Za-z0-9_-] as `_`.
+    const out = parse(await localToolPrompt(deps, ctx, call("mcp__team_notes__delete_all")));
+    expect(out).toMatchObject({ behavior: "deny", code: "hidden" });
+    expect(String(out?.message)).toContain("delete_all of team_notes is hidden from you");
+  }
+  expect(await f.db.select().from(schema.approvals).where(eq(schema.approvals.runId, ctx.runId))).toEqual([]);
+  // Its other tools follow the approvals level as before.
+  await level(f, "never");
+  expect(parse(await localToolPrompt(deps, ctx, call("mcp__team_notes__search")))).toEqual({ behavior: "allow" });
+});

@@ -95,11 +95,13 @@ import { HARDENED_GIT_ARGS } from "./git-guard";
 import { readJson, writeJson } from "./json-file";
 import { firstDifference } from "./lines";
 import {
+  hiddenToolRules,
   type LocalKeys,
   type LocalSpawn,
   localMcpDefs,
   localMcpEntries,
   localSignature,
+  localToolsOf,
   openLocalKeys,
 } from "./local-mcp";
 import {
@@ -111,11 +113,13 @@ import {
   FILES_DENIED_TOOLS,
   FILES_TOOLS,
   filesToolsBreach,
+  hiddenToolsBreach,
   type McpTaskInfo,
   missionBranchPrefix,
   newMcpToken,
   redactDeep,
   turnAsks,
+  withHiddenTools,
 } from "./mcp";
 import { isInside, resolveForAgent, runTmpEnv } from "./paths";
 import { resetIso } from "./plan-usage";
@@ -1375,6 +1379,8 @@ export class ClaudeProcess {
    * back. Anything it names kills the process at once and is the turn's answer (`breach`).
    */
   lock: ((init: Record<string, unknown>) => string | null) | null = null;
+  /** Each `system` `init`, read: the tools of the owner's servers it lists (`localToolsOf`). */
+  onInit: ((init: Record<string, unknown>) => void) | null = null;
   breach: string | null = null;
   private lockPassed = false;
   /**
@@ -1498,6 +1504,7 @@ export class ClaudeProcess {
       this.initAt ??= Date.now();
       if (typeof ev.claude_code_version === "string") this.cliVersion = ev.claude_code_version.slice(0, 40);
       this.capabilities = claudeCapabilities(ev);
+      this.onInit?.(ev);
       if (!this.lock) return;
       const breach = this.lock(ev);
       if (breach) this.breached(breach);
@@ -2164,6 +2171,8 @@ export interface BrainManagerOptions {
   sharedFolder?: () => string | null | undefined;
   /** How Claude Code starts (a worker under systemd: in the agent's AI CLIs slice, `scope-gate.ts`). */
   spawn?: Spawn;
+  /** The tools of the owner's servers a turn's `init` listed, by server (`OWN_MCP_TOOLS_PROTOCOL`). */
+  onLocalTools?: (tools: Record<string, string[]>) => void;
   /** How long a process may sit between turns, in time the computer was awake (`AwakeClock`). */
   idleMs?: number;
   maxProcesses?: number;
@@ -3476,6 +3485,7 @@ export class BrainManager {
       : [];
     let bridged: Live["bridged"];
     let localServers: string[] = [];
+    let hiddenRules: string[] = [];
     if (delegated) {
       const token = newMcpToken();
       mcpConfigFile = path.join(dir, "mcp.json");
@@ -3550,6 +3560,7 @@ export class BrainManager {
         : null;
       if (local) Object.assign(config.mcpServers, local.entries);
       localServers = local ? Object.keys(local.entries) : [];
+      hiddenRules = hiddenToolRules(localMcp, localServers);
       writeFileSync(mcpConfigFile, JSON.stringify(config), { mode: 0o600 });
       this.bridge.set(id, {
         token,
@@ -3569,16 +3580,20 @@ export class BrainManager {
       ? // The turn's rules are the worker's to apply: none of the CLI's own tools is left for them.
         { disableAllHooks: true, cleanupPeriodDays: ACCOUNT_TRANSCRIPT_DAYS, env: accountSettingsEnv(undefined, model) }
       : {
-          ...claudePermissionSettings(
-            mode,
-            allow,
-            undefined,
-            // Every command reaches our prompt tool: plain reads pass there at once, secrets never.
-            {
-              promptReads: true,
-              ...(this.opts.runnerHome ? { runnerHome: this.opts.runnerHome } : {}),
-              ...(asks === "always" ? { asksFirst: true } : {}),
-            },
+          // The tools of the owner's servers the agent doesn't get: denied, so off the model's list.
+          ...withHiddenTools(
+            claudePermissionSettings(
+              mode,
+              allow,
+              undefined,
+              // Every command reaches our prompt tool: plain reads pass there at once, secrets never.
+              {
+                promptReads: true,
+                ...(this.opts.runnerHome ? { runnerHome: this.opts.runnerHome } : {}),
+                ...(asks === "always" ? { asksFirst: true } : {}),
+              },
+            ),
+            hiddenRules,
           ),
           // A code session's workflows (ADR 0215): on wherever the account's plan has them (the CLI still gates them).
           ...(codeTurn ? { enableWorkflows: true } : {}),
@@ -3629,10 +3644,16 @@ export class BrainManager {
       ctx.oauthToken,
       settings.env,
     );
-    // The owner's servers in a locked turn: what its `init` may list besides our bridge.
-    if (mode === "chat") proc.lock = (init) => chatToolsBreach(init, localServers);
-    else if (mode === "files") proc.lock = (init) => filesToolsBreach(init, localServers);
+    // The owner's servers in a locked turn: what its `init` may list besides our bridge, never a tool it hides.
+    const hides = (init: Record<string, unknown>) => (hiddenRules.length ? hiddenToolsBreach(init, hiddenRules) : null);
+    if (mode === "chat") proc.lock = (init) => chatToolsBreach(init, localServers) ?? hides(init);
+    else if (mode === "files") proc.lock = (init) => filesToolsBreach(init, localServers) ?? hides(init);
     else if (delegated) proc.lock = delegatedToolsBreach;
+    else if (hiddenRules.length) proc.lock = hides;
+    const onLocalTools = this.opts.onLocalTools;
+    if (onLocalTools && localServers.length) {
+      proc.onInit = (init) => onLocalTools(localToolsOf(init, localMcp, localServers));
+    }
     if (delegated) {
       proc.onControl = (subtype) => this.log(`[${ctx.agent.handle}] refused the CLI's control_request ${subtype}`);
     }

@@ -1590,4 +1590,24 @@ test("a local MCP server's Vault key goes sealed to that server and variable, fo
   const bruno = await v.runFor(v.bruno.id);
   expect(await ownMcpFields(deps, turnOf(bruno), agent, false)).toEqual({ localMcp: { servers: [] } });
   expect((await usesOf(v.items.key.id)).filter((u) => u.action === "key")).toHaveLength(1);
+
+  // Linked by its name only (nothing picked): Ana's turn gets her key, Bruno's loads the server without it.
+  await f.db
+    .update(schema.machines)
+    .set({
+      executors: {
+        claude: { version: "2.1.0", mcpServers: [{ name: "acme", type: "stdio", needs: ["ACME_API_KEY"] }] },
+      },
+    })
+    .where(eq(schema.machines.id, v.machineId));
+  await f.db
+    .update(schema.agents)
+    .set({ ownMcpServers: [{ name: "acme" }] })
+    .where(eq(schema.agents.id, f.agent.id));
+  caches.agents.delete(`${f.org.id}:${f.agent.id}`);
+  const linked = await ownMcpFields(deps, turnOf(await v.runFor(f.owner.id)), agent, false);
+  expect(linked?.localMcp?.servers.map((s) => [s.name, s.keys?.map((k) => k.name)])).toEqual([
+    ["acme", ["ACME_API_KEY"]],
+  ]);
+  expect(await ownMcpFields(deps, turnOf(bruno), agent, false)).toEqual({ localMcp: { servers: [{ name: "acme" }] } });
 });

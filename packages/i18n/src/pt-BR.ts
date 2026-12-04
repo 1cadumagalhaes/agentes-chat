@@ -7617,8 +7617,6 @@ export const ptBR = {
       ownMcp: {
         title: "Usar seus servidores MCP",
         hint: "O Claude Code também carrega os servidores MCP que você adicionou em {{machine}} no escopo de usuário (`claude mcp add --scope user`) e as suas configurações de usuário de lá, e o que elas permitem roda sem pedir no chat. Quem pode falar com {{name}} também pode usá-los.",
-        hintPick:
-          "O Claude Code em {{machine}} carrega os servidores ligados aqui, dentre os adicionados lá no escopo de usuário (`claude mcp add --scope user`). Cada ferramenta deles pede no chat como as aprovações do agente dizem, e Aprovar sempre guarda uma ferramenta. Quem pode falar com {{name}} também pode usá-los.",
         blocked: {
           brain: "Só funciona quando o agente usa o Claude Code.",
           system: "Em {{machine}} cada agente trabalha como um usuário próprio, então não lê os seus.",
@@ -7629,13 +7627,6 @@ export const ptBR = {
         onlyPairer: "Só quem é dono de {{machine}} liga um servidor ou uma chave. Você pode desligar.",
         plan: "Pensa com {{label}}, o plano de {{owner}}: o que esses servidores leem vai para essa conta.",
         planOwnerless: "Pensa com {{label}}: o que esses servidores leem vai para essa conta.",
-        kind: {
-          stdio: "Programa no computador",
-          http: "Endereço na rede",
-          sse: "Endereço na rede",
-        },
-        needs: "Espera {{names}}",
-        optional: "Opcional (tem um padrão): {{names}}",
         keys: {
           title: "Chaves do Cofre",
           hint: "Só esse servidor MCP recebe, no ambiente dele: nunca o Claude Code, um arquivo ou um comando. Onde os agentes não trabalham como usuários próprios, um comando decidido do agente ainda consegue ler o ambiente de outro processo, então lá dê chaves só a agentes de confiança.",
@@ -7645,6 +7636,28 @@ export const ptBR = {
           none: "Nenhuma chave do Cofre compartilhada com {{name}} ainda.",
         },
       },
+    },
+    toolServers: {
+      title: "Servidores de ferramentas em {{machine}}",
+      hint: "Servidores MCP adicionados em {{machine}} com `claude mcp add --scope user`. {{name}} usa só os listados aqui, e cada ferramenta deles pede como as aprovações dizem. Quem pode falar com {{name}} também pode usá-los.",
+      none: "{{name}} ainda não usa nenhum.",
+      add: "Adicionar servidor de ferramentas",
+      remove: "Parar de usar {{server}}",
+      runsOn: "Roda em {{machine}}",
+      online: "Serviço on-line",
+      ready: "Pronto",
+      needs_one: "Falta 1 chave: {{names}}",
+      needs_other: "Faltam {{count}} chaves: {{names}}",
+      openVault: "Abrir o Cofre",
+      chooseTools: "Escolher ferramentas",
+      toolsAll_one: "Sua {{count}} ferramenta",
+      toolsAll_other: "Todas as {{count}} ferramentas",
+      toolsSome_one: "{{shown}} de {{count}} ferramenta",
+      toolsSome_other: "{{shown}} de {{count}} ferramentas",
+      toolsUnknown: "As ferramentas aparecem aqui quando {{name}} usar o servidor pela primeira vez.",
+      toolsHint: "{{name}} nunca vê uma ferramenta desmarcada, e uma chamada a ela é recusada.",
+      advanced: "Avançado",
+      linked: "Ligadas pelo nome: {{names}}",
     },
     settings: {
       sections: "Seções das configurações",
@@ -14282,11 +14295,9 @@ export const ptBR = {
       "Só arquivos: o programa deste agente não se limita às ferramentas de arquivo, então lê e edita arquivos pelas ferramentas do agentes.chat, sem terminal.",
     /** A row of the agent's Access tab: the MCP servers on its person's computer, a setting of their own. */
     ownMcp: {
-      title: "Servidores MCP em {{machine}}",
       off: "Desligados",
       every: "Todos os servidores de lá",
       note: "Uma configuração à parte de Rodar código: continuam ligados sem terminal, e cada ferramenta pede aprovação como as aprovações mandam.",
-      change: "Alterar",
     },
     noTools: "Nenhuma ferramenta ainda.",
     toolsMore_one: "{{tools}} e mais {{count}}",
