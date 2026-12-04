@@ -258,6 +258,17 @@ people than asked.
     grid for every row, the checks as ticks, the state in words in the attention tone), `funnel` (each step's bar the
     first step's width: those who got there full, those that step lost light; its number at the edge, the share that
     went on beside its name) and `share` (one bar cut in the agent's dither, densest first, and a legend in percent).
+22. **The agent comments on its data (2026-12).** The foot of §21 goes: what the agent says is a balloon right after
+    the block, in the chat's bubble tone (the ink at 6% on the card, 10% on dark), its face in its small tile inside
+    (16), one line ending in "…" with the whole sentence on hover (the panel shows it whole). Under a number it sits
+    right under it and how it moved, its corner by the number tight, and the trend runs after it edge to edge down to
+    the card's bottom, so a number's card is a step shorter (252 for 276 on the web); after any other block it closes
+    the card. Its name is read to a screen reader before its words, not shown: the face says who. Building or updating,
+    the balloon says the step. With nothing to say, its face and name close the card; a failure or a wait says why in
+    the same place, and no card has a hairline over its foot. On the phone the same balloon closes a board's card and
+    the strip's (16 both). The charts are lighter: the dither's cell is 1 point (2 before), its tones a step nearer the
+    card, solid 2 cells under the line and then thinning, near and far tones mixed on one threshold, out by the
+    bottom; the line is 1.5 on a card (1.8 in the chat, 2.25 big), the bars' tile 1 px and their edge 1.
 
 ## Consequences
 

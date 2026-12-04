@@ -266,7 +266,7 @@ export function DitherLine({
       {width > 10 && points.length > 1 && (
         <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} aria-hidden="true">
           {on && <line x1={on[0]} x2={on[0]} y1={0} y2={height} className="chart-line__cursor" />}
-          <path d={smoothPath(points)} fill="none" stroke={ink} strokeWidth={2} strokeLinecap="round" />
+          <path d={smoothPath(points)} fill="none" stroke={ink} strokeWidth={1.5} strokeLinecap="round" />
           {dot && last && last !== on && <rect {...square(last, 6)} fill={ink} className="ac-dline__on" />}
           {on && <rect {...square(on, 8)} fill={ink} className="ac-dline__on" />}
         </svg>

@@ -143,15 +143,16 @@ describe("My Home as a mural (ADR 0135)", () => {
     // The tiles keep their own sections' names and bodies.
     expect(within(mural()).getByRole("region", { name: "Esperando você" })).toBeTruthy();
     expect(within(mural()).getByRole("region", { name: "Trabalhando agora" })).toBeTruthy();
-    // A widget: its title with when its data was read, its number in the app's bold tabular style, and its agent's
-    // foot: her face, her name and what she says about it (ADR 0135 §21).
+    // A widget: its title with when its data was read, its number in the app's bold tabular style, and right under it
+    // its agent's balloon: her face and what she says about it (ADR 0135 §22).
     const card = widget("Vendas hoje");
     expect(card.querySelector(".wk-num")?.textContent).toBe("R$18.420");
     expect(card.querySelector(".wg__head .wg__time")?.textContent).toBe("há 12 min");
     expect(card.querySelector(".wg__head .ac-avatar")).toBeNull();
     expect(card.querySelector(".wg__say .wg__sayface .ac-avatar")).toBeTruthy();
-    expect(card.querySelector(".wg__say .wg__line")?.textContent).toBe("Ada vs. ontem até agora");
-    expect(card.lastElementChild?.classList.contains("wg__say")).toBe(true);
+    expect(card.querySelector(".wg__say .wg__line")?.textContent).toBe("vs. ontem até agora");
+    expect(card.querySelector(".wg__body")?.nextElementSibling?.classList.contains("wg__say")).toBe(true);
+    expect(card.querySelector(".wg__foot")).toBeNull();
     expect(card.getAttribute("data-w")).toBe("1");
     // The bars, and the failed one with its reason and Resolve.
     expect(widget("Pedidos por status").querySelectorAll(".wk-bar")).toHaveLength(3);
@@ -204,7 +205,7 @@ describe("My Home as a mural (ADR 0135)", () => {
     expect(card.style.minHeight).toBe(`${mosaicRows(240) - 12}px`);
   });
 
-  test("a widget being updated: its foot says what its agent is doing; under the pointer it peeks", async () => {
+  test("a widget being updated: its balloon says what its agent is doing; under the pointer it peeks", async () => {
     const s = setup();
     Object.assign(s.sales, {
       status: "updating",
@@ -213,11 +214,12 @@ describe("My Home as a mural (ADR 0135)", () => {
     await open(`/org/${ORG_ID}/home`, s);
     const card = widget("Vendas hoje");
     expect(card.getAttribute("data-state")).toBe("updating");
-    // The number stays; the foot says who and what, her face in its aura.
+    // The number stays; the balloon says what she is doing, her face in its aura.
     expect(card.querySelector(".wk-num")?.textContent).toBe("R$18.420");
     const foot = card.querySelector(".wg__say") as HTMLElement;
     expect(foot.querySelector(".ac-avatar--running > .ac-aura")).toBeTruthy();
-    expect(foot.querySelector(".wg__line")?.textContent?.startsWith("Ada ")).toBe(true);
+    expect(foot.getAttribute("data-busy")).toBe("true");
+    expect(foot.querySelector(".wg__line")?.textContent?.startsWith("Ada ")).toBe(false);
     expect(foot.querySelector(".wg__line")?.textContent).toContain("GitHub");
     // No time while it works.
     expect(card.querySelector(".wg__time")).toBeNull();
