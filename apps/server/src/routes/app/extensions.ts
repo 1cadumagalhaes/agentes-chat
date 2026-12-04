@@ -91,6 +91,8 @@ const Capabilities = z
     pages: z.array(z.string()),
     links: z.boolean(),
     ask: z.boolean(),
+    videos: z.boolean(),
+    embeds: z.boolean(),
     sensitive: z.array(z.string()),
   })
   .openapi("ExtensionCapabilities");

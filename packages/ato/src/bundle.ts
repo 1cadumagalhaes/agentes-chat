@@ -5,6 +5,7 @@ import { LIMITS } from "./limits";
 import { type Manifest, manifestMessages, parseManifest } from "./manifest";
 import { agentAccess, type DataSchema, parseSchema } from "./schema";
 import { type AtoText, isMessage, literalText } from "./text";
+import { sourceProblem } from "./video";
 import { checkView, paramsOf, type ViewSpec } from "./view";
 
 /**
@@ -293,6 +294,9 @@ export function readPackage(input: readonly PackageFile[]): PackageRead {
   const params = new Map([...rawViews].map(([name, raw]) => [name, paramsOf(raw)] as const));
   const views: Record<string, ViewSpec> = {};
   const ops = new Map<string, Set<string>>();
+  /** `table.insert|update` a video's `progress` writes → the first view that does. */
+  const quiet = new Map<string, string>();
+  const videoTexts = new Map<string, { key: string; type: "Video" | "Embed" }>();
   for (const [name, raw] of rawViews) {
     const checked = checkView({ name, raw, schema, views: params, messages: keys, issues });
     if (!checked) continue;
@@ -301,6 +305,16 @@ export function readPackage(input: readonly PackageFile[]): PackageRead {
       const set = ops.get(op) ?? new Set<string>();
       for (const f of fields) set.add(f);
       ops.set(op, set);
+    }
+    for (const op of checked.info.quiet) if (!quiet.has(op)) quiet.set(op, name);
+    for (const v of checked.info.videoTexts) videoTexts.set(`${v.type}\n${v.key}`, v);
+  }
+  // A video's address written as a text of the package's languages must play in each of them (ADR 0275 §11).
+  for (const { key, type } of videoTexts.values()) {
+    for (const [tag, messages] of Object.entries(locales)) {
+      if (!Object.hasOwn(messages, key)) continue;
+      const problem = sourceProblem(type, messages[key] as string);
+      if (problem) issues.add(`locales/${tag}.json`, key, "ato.bad_video", problem);
     }
   }
 
@@ -323,6 +337,13 @@ export function readPackage(input: readonly PackageFile[]): PackageRead {
           pathOf("sensitive", i),
           "ato.bad_value",
           `"${s}" isn't table.insert|update|delete`,
+        );
+      } else if (quiet.has(s)) {
+        issues.add(
+          "extension.json",
+          pathOf("sensitive", i),
+          "ato.bad_action",
+          `a video's progress writes "${s}" in views/${quiet.get(s)}.json: a sensitive operation would stop it to ask`,
         );
       }
     });
@@ -398,6 +419,10 @@ export interface Capabilities {
   links: boolean;
   /** Sends messages to agents for the person (always after the person confirms the text). */
   ask: boolean;
+  /** Plays video files from web addresses (`Video`), only after the person presses play (ADR 0275 §11). */
+  videos: boolean;
+  /** Shows YouTube, Vimeo or Loom players (`Embed`), only after the person presses play. */
+  embeds: boolean;
   sensitive: string[];
 }
 
@@ -410,6 +435,8 @@ function walkActions(v: unknown, found: Set<string>) {
   const o = v as Record<string, unknown>;
   if (Object.hasOwn(o, "link")) found.add("link");
   if (Object.hasOwn(o, "ask")) found.add("ask");
+  if (o.type === "Video") found.add("video");
+  if (o.type === "Embed") found.add("embed");
   for (const x of Object.values(o)) walkActions(x, found);
 }
 
@@ -424,6 +451,8 @@ export function capabilitiesOf(bundle: Bundle): Capabilities {
     pages: bundle.manifest.pages.map((p) => p.view),
     links: found.has("link"),
     ask: found.has("ask"),
+    videos: found.has("video"),
+    embeds: found.has("embed"),
     sensitive: [...bundle.manifest.sensitive].sort(),
   };
 }
@@ -443,6 +472,8 @@ export function capabilityChanges(before: Capabilities | null, after: Capabiliti
   for (const w of after.writes) if (!writes.has(w)) out.push(`writes:${w}`);
   if (after.links && !before?.links) out.push("links");
   if (after.ask && !before?.ask) out.push("ask");
+  if (after.videos && !before?.videos) out.push("videos");
+  if (after.embeds && !before?.embeds) out.push("embeds");
   const sensitive = new Set(after.sensitive);
   for (const s of before?.sensitive ?? []) if (!sensitive.has(s)) out.push(`unsensitive:${s}`);
   return out;

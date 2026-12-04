@@ -77,6 +77,7 @@ const ATO_ICONS: Record<AtoIcon, IconName> = {
   home: "home",
   settings: "settings",
   puzzle: "puzzle",
+  play: "play",
 };
 
 /** An extension's own mark, where it names no icon. */
@@ -189,6 +190,8 @@ const WIDE = new Set<RNode["type"]>([
   "Stats",
   "Chart",
   "Detail",
+  "Video",
+  "Embed",
   "List",
   "Table",
   "Kanban",

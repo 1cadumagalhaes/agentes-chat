@@ -19200,6 +19200,8 @@ export const ptBR = {
       outside: "Sempre com você vendo",
       links: "Abre endereços da internet, mostrando antes para onde vai.",
       ask: "Deixa uma mensagem pronta para um agente: você lê e envia.",
+      videos: "Toca arquivos de vídeo da internet, mostrando de onde cada um vem, só depois que você aperta o play.",
+      embeds: "Mostra vídeos do YouTube, do Vimeo ou do Loom, que só carregam depois que você aperta o play.",
       sensitive: "Sempre pede aprovação",
       changes: "O que esta versão pede e a instalada não fazia",
       noChanges: "Nada novo para liberar",
@@ -19219,6 +19221,8 @@ export const ptBR = {
       unsensitive: "{{what}} deixa de pedir aprovação",
       links: "Abrir endereços da internet, mostrando antes para onde vai",
       ask: "Deixar mensagens prontas para agentes, que você envia",
+      videos: "Tocar arquivos de vídeo da internet",
+      embeds: "Mostrar vídeos do YouTube, do Vimeo ou do Loom",
       op: { insert: "Criar {{item}}", update: "Editar {{item}}", delete: "Excluir {{item}}" },
     },
     agents: {
@@ -19286,6 +19290,22 @@ export const ptBR = {
       linkTitle: "Abrir {{host}}?",
       linkText: "Este endereço fica fora do app. Abra só se você esperava por ele.",
       linkOpen: "Abrir",
+      /** An extension's videos (ADR 0275 §11): a cover until the person presses play. */
+      video: {
+        play: "Tocar vídeo",
+        playNamed: "Tocar: {{title}}",
+        untitled: "Vídeo",
+        startsAt: "Começa em {{time}}",
+        cantPlay: "Este vídeo não toca aqui",
+        cantPlayFile:
+          "Aqui só toca um arquivo de vídeo (.mp4, .webm, .mov, .m4v, .ogg ou .ogv) num endereço https público.",
+        cantPlayEmbed:
+          "No app só toca o endereço de um vídeo do YouTube, do Vimeo ou do Loom, não de uma playlist ou de um canal.",
+        failed: "Este vídeo não tocou",
+        failedFile: "O arquivo pode ter mudado de lugar, ou este aparelho não toca esse formato.",
+        failedEmbed: "O vídeo não carregou. Confira a conexão ou abra no site dele.",
+        open: "Abrir endereço",
+      },
       system: {
         id: "ID",
         createdAt: "Criado em",

@@ -1,0 +1,77 @@
+{
+  "ato": "2026-12",
+  "title": { "t": "home.title" },
+  "data": {
+    "courses": { "from": "courses", "order": "title", "limit": 200 },
+    "lessons": { "from": "lessons", "order": "sequence", "limit": 500 },
+    "mine": {
+      "from": "progress",
+      "where": { "person": "=user.id" },
+      "order": "updatedAt",
+      "desc": true,
+      "limit": 500
+    }
+  },
+  "root": {
+    "type": "Page",
+    "title": { "t": "home.title" },
+    "actions": [
+      {
+        "type": "Button",
+        "label": { "t": "home.newCourse" },
+        "icon": "plus",
+        "variant": "primary",
+        "on": { "press": { "open": "new-course" } }
+      }
+    ],
+    "children": [
+      {
+        "type": "Section",
+        "title": { "t": "home.continue" },
+        "visible": "=count(data.mine, !it.done) > 0",
+        "children": [
+          {
+            "type": "List",
+            "items": "=slice(filter(data.mine, !it.done), 0, 1)",
+            "title": "=first(data.lessons, it.id == item.lesson).title",
+            "subtitle": "=first(data.courses, it.id == item.course).title",
+            "meta": { "t": "home.watchedPart", "percent": "=percent(item.percent / 100)" },
+            "leading": { "icon": "play" },
+            "on": { "press": { "open": "lesson", "params": { "id": "=item.lesson", "course": "=item.course" } } }
+          }
+        ]
+      },
+      {
+        "type": "Section",
+        "title": { "t": "home.all" },
+        "children": [
+          {
+            "type": "List",
+            "items": "=data.courses",
+            "title": "=item.title",
+            "subtitle": {
+              "t": "home.progress",
+              "count": "=count(data.lessons, it.course == item.id)",
+              "done": "=count(data.mine, it.course == item.id && it.done)"
+            },
+            "meta": "=count(data.lessons, it.course == item.id) > 0 && count(data.mine, it.course == item.id && it.done) >= count(data.lessons, it.course == item.id) ? t('home.completed') : ''",
+            "leading": { "icon": "play" },
+            "on": { "press": { "open": "course", "params": { "id": "=item.id" } } },
+            "empty": {
+              "type": "Empty",
+              "icon": "play",
+              "title": { "t": "home.empty" },
+              "text": { "t": "home.emptyText" },
+              "action": {
+                "type": "Button",
+                "label": { "t": "home.newCourse" },
+                "icon": "plus",
+                "on": { "press": { "open": "new-course" } }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

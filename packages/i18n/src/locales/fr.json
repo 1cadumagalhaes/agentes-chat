@@ -19117,6 +19117,8 @@
       "outside": "Toujours sous vos yeux",
       "links": "Ouvre des adresses web, en vous montrant d'abord où.",
       "ask": "Écrit un message à un agent que vous lisez et envoyez.",
+      "videos": "Lit des fichiers vidéo depuis des adresses web, en vous montrant d'où vient chacun, seulement quand vous appuyez sur lecture.",
+      "embeds": "Affiche des vidéos YouTube, Vimeo ou Loom, chargées seulement quand vous appuyez sur lecture.",
       "sensitive": "Demande toujours une approbation",
       "changes": "Ce que cette version demande et que celle installée ne pouvait pas faire",
       "noChanges": "Rien de nouveau à autoriser",
@@ -19136,6 +19138,8 @@
       "unsensitive": "{{what}} ne demande plus d'approbation",
       "links": "Ouvrir des adresses web, en vous montrant d'abord où",
       "ask": "Écrire des messages aux agents que vous enverrez",
+      "videos": "Lire des fichiers vidéo depuis des adresses web",
+      "embeds": "Afficher des vidéos YouTube, Vimeo ou Loom",
       "op": {
         "insert": "Créer : {{item}}",
         "update": "Modifier : {{item}}",
@@ -19208,6 +19212,19 @@
       "linkTitle": "Ouvrir {{host}} ?",
       "linkText": "Cette adresse est en dehors de l'app. Ouvrez-la seulement si vous l'attendiez.",
       "linkOpen": "Ouvrir",
+      "video": {
+        "play": "Lire la vidéo",
+        "playNamed": "Lire : {{title}}",
+        "untitled": "Vidéo",
+        "startsAt": "Commence à {{time}}",
+        "cantPlay": "Cette vidéo ne peut pas être lue ici",
+        "cantPlayFile": "Seul un fichier vidéo (.mp4, .webm, .mov, .m4v, .ogg ou .ogv) à une adresse https publique est lu ici.",
+        "cantPlayEmbed": "Seule l'adresse d'une vidéo YouTube, Vimeo ou Loom est lue dans l'app, pas une playlist ni une chaîne.",
+        "failed": "Cette vidéo n'a pas pu être lue",
+        "failedFile": "Le fichier a peut-être changé de place, ou cet appareil ne lit pas son format.",
+        "failedEmbed": "La vidéo ne s'est pas chargée. Vérifiez votre connexion, ou ouvrez-la sur son site.",
+        "open": "Ouvrir l'adresse"
+      },
       "system": {
         "id": "ID",
         "createdAt": "Créé le",

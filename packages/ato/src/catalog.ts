@@ -55,6 +55,7 @@ export const ATO_ICONS = [
   "home",
   "settings",
   "puzzle",
+  "play",
 ] as const;
 export type AtoIcon = (typeof ATO_ICONS)[number];
 
@@ -110,6 +111,14 @@ const tone = { kind: "enum", values: TONES, formula: true } as const;
 const itemTone = { kind: "enum", values: TONES, formula: true, item: true } as const;
 const ACTIONABLE = ["Button", "Menu"] as const;
 const itemPress = { press: { roots: ["item", "index"] } } as const;
+/** What a video's `progress` and `end` read (ADR 0275 §11): whole seconds, and 0 to 100. */
+const MEDIA_ROOTS = ["position", "duration", "percent"] as const;
+const mediaProps = {
+  source: { kind: "text", required: true },
+  title: { kind: "text" },
+  start: { kind: "number" },
+} as const;
+const mediaEvents = { progress: { roots: MEDIA_ROOTS }, end: { roots: MEDIA_ROOTS } } as const;
 
 const statusShape: Shape = {
   props: {
@@ -251,6 +260,10 @@ export const COMPONENTS: Readonly<Record<string, ComponentSpec>> = {
       fields: { kind: "fields", required: true },
     },
   },
+
+  // Media (ADR 0275 §11): a cover until the person presses play
+  Video: { props: mediaProps, events: mediaEvents },
+  Embed: { props: mediaProps, events: mediaEvents },
 
   // Collections
   List: {

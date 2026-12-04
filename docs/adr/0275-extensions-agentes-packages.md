@@ -9,13 +9,15 @@
 - Code: language `packages/ato` (`bundle.ts` the package and what it may do, `manifest.ts`, `schema.ts` tables and
   record checks, `view.ts` views and actions, `catalog.ts` components and icons, `expr.ts` and `functions.ts` formulas,
   `resolve.ts` and `nodes.ts` what the apps draw, `runtime.ts` a screen's state, queries and actions, `tools.ts` agents'
-  tools, `limits.ts`, `version.ts`); engine `packages/engine/src/extensions/*` (`package.ts` a file or an address,
-  `install.ts`, `records.ts`, `access.ts`, `tools.ts`, `store.ts`, `events.ts`); tables
-  `packages/db/src/schema/extensions.ts` (migration 0392); routes `apps/server/src/routes/app/extensions.ts`; client
-  `packages/client/src/extensions/*`; web `components/extensions/*`, `pages/ExtensionPage.tsx`, routes
-  `org.$orgId.extensions.*`, `pages/agent/ExtensionAccess.tsx`; author tools `scripts/ato.ts` (`bun run ato`);
-  examples `examples/extensions/crm`, `examples/extensions/support` and `examples/extensions/hiring`; the authors'
-  guide `docs/extensions.md`
+  tools, `video.ts` videos' addresses and the players' messages, `limits.ts`, `version.ts`); engine
+  `packages/engine/src/extensions/*` (`package.ts` a file or an address, `install.ts`, `records.ts`, `access.ts`,
+  `tools.ts`, `store.ts`, `events.ts`); tables `packages/db/src/schema/extensions.ts` (migration 0392); routes
+  `apps/server/src/routes/app/extensions.ts`; the video player page `apps/server/src/video-page.ts` (`/embed/video`);
+  client `packages/client/src/extensions/*`; web `components/extensions/*` (videos in `AtoVideo.tsx`),
+  `pages/ExtensionPage.tsx`, routes `org.$orgId.extensions.*`, `pages/agent/ExtensionAccess.tsx`; phone videos
+  `apps/mobile/src/features/extensions/AtoVideo.tsx`; author tools `scripts/ato.ts` (`bun run ato`); examples
+  `examples/extensions/crm`, `examples/extensions/support`, `examples/extensions/hiring` and
+  `examples/extensions/courses`; the authors' guide `docs/extensions.md`
 
 ## Context
 
@@ -75,34 +77,36 @@ runtime for others' code nor the publisher's server.
    receives the same package again with the SHA-256 the person saw and the changes they agreed to, and is refused if
    either moved (`extension.package_changed`, `extension.consent_needed`). What it may do is never declared: it is
    computed from its content (`capabilitiesOf`): its tables and what agents may do in each, what people may write from
-   its screens (`deals.update`, with the fields its actions set), its pages, whether it opens web addresses or writes
-   to agents, and its sensitive operations. An update is the same id at a newer version; it keeps the install's data,
-   whether it is on and the agents' access, and asks only for what is new (`capabilityChanges`: a table, agents
-   reading, writing or deleting in one, a write from a screen, links, writing to agents, an operation no longer
-   sensitive). Turned off, an extension has no pages and no tools and keeps its data; removed, its records and the
-   agents' grants go with it. A workspace has at most 50, one per package id. Installing, updating, turning off or on
-   and removing go in the audit log with the version and the SHA-256.
+   its screens (`deals.update`, with the fields its actions set), its pages, whether it opens web addresses, plays
+   video files or a video site's player, or writes to agents, and its sensitive operations. An update is the same id
+   at a newer version; it keeps the install's data, whether it is on and the agents' access, and asks only for what is
+   new (`capabilityChanges`: a table, agents reading, writing or deleting in one, a write from a screen, links, writing
+   to agents, playing video files, a video site's player, an operation no longer sensitive). Turned off, an extension
+   has no pages and no tools and keeps its data; removed, its records and the agents' grants go with it. A workspace
+   has at most 50, one per package id. Installing, updating, turning off or on and removing go in the audit log with
+   the version and the SHA-256.
 
 4. **Screens.** A view (`views/<name>.json`) declares its title, how it opens (`page`, `sheet` or `dialog`), its
    params (up to 10 names), its own state, its data (live queries of its tables) and a tree of components. There are
-   28: layout (Page, Section, Stack, Columns, Split, Divider, Tabs), content (Text, Field, Status, Person, Notice,
-   Empty, Stats, Chart, Detail), collections (List, Table, Kanban, Thread) and inputs (Button, Menu, SearchField,
-   Segmented, Select, Toggle, Form, Composer). Each takes only its listed props. Color comes only as a tone (neutral,
-   info, success, warning, danger), drawn as text color, never a filled label; icons are named from a list of 44 that
-   each app draws as its own; there is no markup, style, image or font. The manifest's pages (up to 12, views without
-   params) are the extension's entries in the sidebar. Events (`press`, `submit`, `change`, `move`) run up to 20
-   actions: `set` state, `open` a view (as a page, sheet or dialog), `close`, `toast`, `data.insert`, `data.update`,
-   `data.delete`, `ask` (an agent), `link`, `copy`, `refresh` and `if`/`then`/`else`. Any action may carry `confirm`,
-   a question asked before it runs, and with it `confirmText` (what happens), `confirmLabel` (the button's verb) and
-   `confirmTone` (`danger` or `neutral`; a delete is `danger` unless it says otherwise), refused without it
-   (`ato.bad_action`); a delete, or an operation the extension marked sensitive, asks in our words when it carries
-   none, naming the record by its table's `title` field when the screen has it. While a question is open the control
-   that asked takes no second press but shows no work. A form's submit may be `danger` (`submitTone`); a thread's
-   message may carry a `tag` after its author's name, whose face is always the author's own, never drawn from the
-   view's `name`. A view opens with plain values (text, a number, true or false, null): a page keeps them in its
-   address, which a link copies and history keeps, so they name a record (its id), never carry one. A list or a record
-   written as a param is refused at install, and one a formula gives opens as null. Every component, prop, field,
-   state key, view, param, text key and formula is checked when the package is read.
+   30: layout (Page, Section, Stack, Columns, Split, Divider, Tabs), content (Text, Field, Status, Person, Notice,
+   Empty, Stats, Chart, Detail), media (Video, Embed), collections (List, Table, Kanban, Thread) and inputs (Button,
+   Menu, SearchField, Segmented, Select, Toggle, Form, Composer). Each takes only its listed props. Color comes only as
+   a tone (neutral, info, success, warning, danger), drawn as text color, never a filled label; icons are named from a
+   list of 46 that each app draws as its own; there is no markup, style, image or font (videos are §11's). The
+   manifest's pages (up to 12, views without params) are the extension's entries in the sidebar. Events (`press`,
+   `submit`, `change`, `move`, a video's `progress` and `end`) run up to 20 actions: `set` state, `open` a view (as a
+   page, sheet or dialog), `close`, `toast`, `data.insert`, `data.update`, `data.delete`, `ask` (an agent), `link`,
+   `copy`, `refresh` and `if`/`then`/`else`. Any action may carry `confirm`, a question asked before it runs, and with
+   it `confirmText` (what happens), `confirmLabel` (the button's verb) and `confirmTone` (`danger` or `neutral`; a
+   delete is `danger` unless it says otherwise), refused without it (`ato.bad_action`); a delete, or an operation the
+   extension marked sensitive, asks in our words when it carries none, naming the record by its table's `title` field
+   when the screen has it. While a question is open the control that asked takes no second press but shows no work. A
+   form's submit may be `danger` (`submitTone`); a thread's message may carry a `tag` after its author's name, whose
+   face is always the author's own, never drawn from the view's `name`. A view opens with plain values (text, a
+   number, true or false, null): a page keeps them in its address, which a link copies and history keeps, so they name
+   a record (its id), never carry one. A list or a record written as a param is refused at install, and one a formula
+   gives opens as null. Every component, prop, field, state key, view, param, text key and formula is checked when the
+   package is read.
 
 5. **Formulas.** A text that starts with `=` is a formula (`'=` starts a literal one): names (`state`, `data`,
    `params`, `user`, and where an event or a collection gives them, `item`, `index`, `form`, `value`, `to`, `column`
@@ -184,10 +188,11 @@ runtime for others' code nor the publisher's server.
    as "close" does. A table becomes list rows (its first column the title, a status or an amount at the end), a board's
    card moves with a long press, a date is picked in two steps (its month, then its day), and a pull refreshes. A
    confirmation, and the question before words go to an agent that can't read the extension, are the system's
-   alerts; a thread's tag follows the author's name on its line, muted, as on the web. Its
-   pages open from the website's links too (`/org/<org>/extensions/<install>[/<view>]`, ADR 0035). Settings ›
-   Extensions on the phone lists the installs, turns them off and on, removes them and picks the agents, and an
-   agent's page sets its level beside its apps; installing and updating open the website's Settings › Extensions in
+   alerts; a thread's tag follows the author's name on its line, muted, as on the web. A `Video` plays in the system's
+   player and an `Embed` in the server's `/embed/video` page in a web view, both 16:9 at the screen's width. An
+   extension's pages open from the website's links too (`/org/<org>/extensions/<install>[/<view>]`, ADR 0035).
+   Settings › Extensions on the phone lists the installs, turns them off and on, removes them and picks the agents, and
+   an agent's page sets its level beside its apps; installing and updating open the website's Settings › Extensions in
    the app's browser, where the review of §3 has room for the tables, the capabilities and the key.
 
 9. **Limits and live updates.** Every bound is in one place (`LIMITS`), checked when a package is read, on every
@@ -200,6 +205,39 @@ runtime for others' code nor the publisher's server.
     another service or calls to outside APIs, files in records, and fields that point at another table's records.
     Each is its own decision.
 
+11. **Videos.** `Video` plays a file from an https address (`.mp4`, `.webm`, `.mov`, `.m4v`, `.ogg`, `.ogv`) in the
+    app's own player (the system's on the phone); `Embed` plays a YouTube, Vimeo or Loom video from its address as
+    copied from the browser, which `video.ts` reads into the site and the video's id (and Vimeo's unlisted hash).
+    Both are a cover the app draws (the title, where it plays from, where it starts) until the person presses play:
+    nothing is fetched before. A file's address is on its cover whole, since a formula may have put data in it, and
+    it must name a public host (an IP address or `localhost` is refused): pressing play has the person's device fetch
+    it, and a package's video shouldn't reach into the network that device is on. A site's player address is ours,
+    built only from those parts (YouTube's without cookies, Vimeo's with do-not-track). A source written in the
+    package, a literal or a text of its languages (checked in each), that isn't one of these is refused when it is
+    read (`ato.bad_video`); one from a record draws a notice and offers to open the address, shown first.
+
+    A site's player plays inside `/embed/video`, a page of the server's own with its own policy (its script and style
+    by hash, frames only from the three players' paths, framed only by the app), framed by the web app and loaded by
+    address by the phone in a web view, so the players get a real referrer and the page's own policy. The app's
+    policy never lists a video site, and ADR 0019's frames don't change. Framing the players in the app itself would
+    have meant adding their paths to the app's `frame-src`, which is what stops a frame of an agent's page from
+    navigating itself away (ADR 0019): widened, it would let such a frame navigate itself to a player's address with
+    data in the query string, a way out that can't be proven closed (a video's owner sees the pages it is embedded in,
+    and a source's path stops counting after a redirect). An agent's frame that navigates itself to `/embed/video`
+    gets nothing: the page starts only when the app that framed it says so, the app listens only to its own frame,
+    and agent pages can't frame it. The players run sandboxed there (no way to navigate the app), and the page only
+    relays: what the player sends from its exact frame and origin goes to the app (on the phone with a secret of each
+    load, since any frame reaches the app's bridge there), and the app's own code turns it into where the video is.
+
+    `progress` saves where the person is (every 10 seconds of playing, on a pause, at the end and on leaving, when it
+    moved) and `end` runs once at the end, again after a replay; both read `position`, `duration` and `percent`
+    (0–100). `progress` may only insert and update records (no `confirm`, no sensitive operation: nobody pressed
+    anything, so nothing may stop to ask); a video's runs happen one at a time, each after reading the view's queries
+    again, with the state its screen had when the video last reported, and the last one runs after the screen closes,
+    with its data actions only. Installing shows whether an extension plays files or a site's videos (`videos`,
+    `embeds`), and an update that adds one asks again. Loom's player says nothing back: its videos play without
+    `progress`, `end` or a start, and since one can't be paused, another video starting puts it back to its cover.
+
 ## Consequences
 
 - Installing an extension can't run anything: the most a package can do is show screens and keep records within its
@@ -209,9 +247,9 @@ runtime for others' code nor the publisher's server.
   Postgres only.
 - Agents work with the same records under the same rules as people, through the gateways that already check grants,
   approvals and outside text; nothing new holds a key.
-- What can be built is what the components can do: CRMs, support desks, trackers, boards and reports, but not a video
-  editor or a canvas of its own. Those wait for the computer's part (§10) or for new components, which ship with the
-  platform as a new version of Ato.
+- What can be built is what the components can do: CRMs, support desks, trackers, boards, reports and video courses,
+  but not a video editor or a canvas of its own. Those wait for the computer's part (§10) or for new components,
+  which ship with the platform as a new version of Ato.
 - The components, their props, the actions and the functions are a public contract: a version only grows, and
   anything removed needs a new dated version and a year's notice.
 - Records are JSON in one table, found by folded text and filtered inside the JSON: enough within the limits above.

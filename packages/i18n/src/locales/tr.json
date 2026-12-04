@@ -18442,6 +18442,8 @@
       "outside": "Her zaman senin gözünün önünde",
       "links": "Web adreslerini açar, önce nereye gittiğini sana gösterir.",
       "ask": "Bir ajana senin okuyup göndereceğin bir mesaj yazar.",
+      "videos": "Web adreslerindeki video dosyalarını yalnızca sen oynata bastıktan sonra oynatır ve her birinin nereden geldiğini gösterir.",
+      "embeds": "YouTube, Vimeo veya Loom videolarını gösterir. Videolar yalnızca sen oynata bastıktan sonra yüklenir.",
       "sensitive": "Her zaman onay ister",
       "changes": "Bu sürümün, yüklü sürümün yapamadığı ve istediği şeyler",
       "noChanges": "İzin verilecek yeni bir şey yok",
@@ -18461,6 +18463,8 @@
       "unsensitive": "{{what}} artık onay istemiyor",
       "links": "Web adreslerini aç, önce nereye gittiğini sana göstererek",
       "ask": "Ajanlara senin göndereceğin mesajlar yaz",
+      "videos": "Web adreslerindeki video dosyalarını oynat",
+      "embeds": "YouTube, Vimeo veya Loom videolarını göster",
       "op": {
         "insert": "Oluşturma: {{item}}",
         "update": "Düzenleme: {{item}}",
@@ -18532,6 +18536,19 @@
       "linkTitle": "{{host}} açılsın mı?",
       "linkText": "Bu adres uygulamanın dışında. Yalnızca beklediysen aç.",
       "linkOpen": "Aç",
+      "video": {
+        "play": "Videoyu oynat",
+        "playNamed": "Oynat: {{title}}",
+        "untitled": "Video",
+        "startsAt": "Başlangıç: {{time}}",
+        "cantPlay": "Bu video burada oynatılamıyor",
+        "cantPlayFile": "Burada yalnızca herkese açık bir https adresindeki video dosyası (.mp4, .webm, .mov, .m4v, .ogg veya .ogv) oynatılır.",
+        "cantPlayEmbed": "Uygulamada oynatma listesi ya da kanal değil, yalnızca YouTube, Vimeo veya Loom'daki tek bir videonun adresi oynatılır.",
+        "failed": "Bu video oynatılamadı",
+        "failedFile": "Dosya taşınmış olabilir ya da bu cihaz biçimini oynatamıyor olabilir.",
+        "failedEmbed": "Video yüklenmedi. Bağlantını kontrol et ya da videoyu kendi sitesinde aç.",
+        "open": "Adresi aç"
+      },
       "system": {
         "id": "ID",
         "createdAt": "Oluşturulma",

@@ -45521,6 +45521,12 @@
   "extensions.review.ask": {
     "value": "Writes a message to an agent for you to read and send."
   },
+  "extensions.review.videos": {
+    "value": "Plays video files from web addresses, showing where each one comes from, only after you press play."
+  },
+  "extensions.review.embeds": {
+    "value": "Shows videos from YouTube, Vimeo or Loom, loaded only after you press play."
+  },
   "extensions.review.sensitive": {
     "value": "Always asks for approval"
   },
@@ -45571,6 +45577,12 @@
   },
   "extensions.change.ask": {
     "value": "Write messages to agents for you to send"
+  },
+  "extensions.change.videos": {
+    "value": "Play video files from web addresses"
+  },
+  "extensions.change.embeds": {
+    "value": "Show videos from YouTube, Vimeo or Loom"
   },
   "extensions.change.op.insert": {
     "value": "Create {{item}}"
@@ -45742,6 +45754,39 @@
   },
   "extensions.screen.linkOpen": {
     "value": "Open"
+  },
+  "extensions.screen.video.play": {
+    "value": "Play video"
+  },
+  "extensions.screen.video.playNamed": {
+    "value": "Play: {{title}}"
+  },
+  "extensions.screen.video.untitled": {
+    "value": "Video"
+  },
+  "extensions.screen.video.startsAt": {
+    "value": "Starts at {{time}}"
+  },
+  "extensions.screen.video.cantPlay": {
+    "value": "This video can't play here"
+  },
+  "extensions.screen.video.cantPlayFile": {
+    "value": "Only a video file (.mp4, .webm, .mov, .m4v, .ogg or .ogv) at a public https address plays here."
+  },
+  "extensions.screen.video.cantPlayEmbed": {
+    "value": "Only the address of one video on YouTube, Vimeo or Loom plays inside the app, not a playlist or a channel."
+  },
+  "extensions.screen.video.failed": {
+    "value": "This video didn't play"
+  },
+  "extensions.screen.video.failedFile": {
+    "value": "The file may have moved, or this device can't play its format."
+  },
+  "extensions.screen.video.failedEmbed": {
+    "value": "The video didn't load. Check your connection, or open it on its site."
+  },
+  "extensions.screen.video.open": {
+    "value": "Open address"
   },
   "extensions.screen.system.id": {
     "value": "ID"

@@ -1,0 +1,155 @@
+{
+  "ato": "2026-12",
+  "presentation": "page",
+  "params": ["id", "course"],
+  "data": {
+    "lesson": { "from": "lessons", "id": "=params.id" },
+    "course": { "from": "courses", "id": "=params.course" },
+    "lessons": { "from": "lessons", "where": { "course": "=params.course" }, "order": "sequence", "limit": 200 },
+    "mine": { "from": "progress", "where": { "course": "=params.course", "person": "=user.id" }, "limit": 200 },
+    "watchers": { "from": "progress", "where": { "lesson": "=params.id" }, "count": true }
+  },
+  "title": "=data.lesson.title",
+  "root": {
+    "type": "Page",
+    "title": "=data.lesson.title ?? ''",
+    "subtitle": "=data.course.title",
+    "actions": [
+      {
+        "type": "Button",
+        "label": { "t": "lesson.markDone" },
+        "icon": "check",
+        "visible": "=data.lesson && !first(data.mine, it.lesson == params.id).done",
+        "on": {
+          "press": [
+            {
+              "if": "=first(data.mine, it.lesson == params.id)",
+              "then": {
+                "data.update": "progress",
+                "id": "=first(data.mine, it.lesson == params.id).id",
+                "values": { "done": true, "percent": 100 }
+              },
+              "else": {
+                "data.insert": "progress",
+                "values": {
+                  "lesson": "=params.id",
+                  "course": "=params.course",
+                  "person": "=user.id",
+                  "done": true,
+                  "percent": 100
+                }
+              }
+            },
+            { "toast": { "t": "lesson.markedDone" }, "tone": "success" }
+          ]
+        }
+      },
+      {
+        "type": "Button",
+        "label": { "t": "lesson.next" },
+        "icon": "play",
+        "variant": "primary",
+        "visible": "=first(data.lessons, it.sequence > data.lesson.sequence)",
+        "on": {
+          "press": {
+            "open": "lesson",
+            "params": {
+              "id": "=first(data.lessons, it.sequence > data.lesson.sequence).id",
+              "course": "=params.course"
+            }
+          }
+        }
+      },
+      {
+        "type": "Menu",
+        "icon": "more",
+        "visible": "=data.lesson",
+        "items": [
+          {
+            "label": { "t": "lesson.edit" },
+            "icon": "edit",
+            "on": { "press": { "open": "edit-lesson", "params": { "id": "=params.id" } } }
+          },
+          {
+            "label": { "t": "lesson.delete" },
+            "icon": "trash",
+            "tone": "danger",
+            "visible": "=data.watchers == 0",
+            "on": { "press": [{ "data.delete": "lessons", "id": "=params.id" }, { "close": true }] }
+          }
+        ]
+      }
+    ],
+    "children": [
+      { "type": "Empty", "visible": "=!data.lesson", "icon": "play", "title": { "t": "lesson.gone" } },
+      {
+        "type": "Split",
+        "visible": "=data.lesson",
+        "main": {
+          "type": "Stack",
+          "gap": "medium",
+          "children": [
+            {
+              "type": "Embed",
+              "source": "=data.lesson.video",
+              "title": "=data.lesson.title",
+              "start": "=first(data.mine, it.lesson == params.id).done ? null : first(data.mine, it.lesson == params.id).position",
+              "on": {
+                "progress": {
+                  "if": "=first(data.mine, it.lesson == params.id)",
+                  "then": {
+                    "data.update": "progress",
+                    "id": "=first(data.mine, it.lesson == params.id).id",
+                    "values": {
+                      "position": "=position",
+                      "duration": "=duration",
+                      "percent": "=max([percent, first(data.mine, it.lesson == params.id).percent ?? 0])",
+                      "done": "=first(data.mine, it.lesson == params.id).done || percent >= 90"
+                    }
+                  },
+                  "else": {
+                    "data.insert": "progress",
+                    "values": {
+                      "lesson": "=params.id",
+                      "course": "=params.course",
+                      "person": "=user.id",
+                      "position": "=position",
+                      "duration": "=duration",
+                      "percent": "=percent",
+                      "done": "=percent >= 90"
+                    }
+                  }
+                },
+                "end": { "toast": { "t": "lesson.finished" }, "tone": "success" }
+              }
+            },
+            { "type": "Text", "visible": "=data.lesson.notes", "value": "=data.lesson.notes" }
+          ]
+        },
+        "side": {
+          "type": "Section",
+          "title": { "t": "lesson.inCourse" },
+          "children": [
+            {
+              "type": "List",
+              "items": "=data.lessons",
+              "title": "=item.title",
+              "subtitle": { "t": "lesson.number", "n": "=item.sequence" },
+              "leading": { "icon": "play" },
+              "status": {
+                "text": "=item.id == params.id ? t('lesson.current') : (first(data.mine, it.lesson == item.id).done ? t('lesson.done') : ((first(data.mine, it.lesson == item.id).percent ?? 0) > 0 ? percent(first(data.mine, it.lesson == item.id).percent / 100) : t('lesson.notStarted')))",
+                "tone": "=item.id == params.id ? 'info' : (first(data.mine, it.lesson == item.id).done ? 'success' : 'neutral')"
+              },
+              "on": {
+                "press": {
+                  "if": "=item.id != params.id",
+                  "then": { "open": "lesson", "params": { "id": "=item.id", "course": "=params.course" } }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

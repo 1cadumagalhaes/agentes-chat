@@ -17926,6 +17926,8 @@
       "outside": "Selalu dengan sepengetahuan Anda",
       "links": "Membuka alamat web, dengan menunjukkan dulu ke mana.",
       "ask": "Menulis pesan ke agen untuk Anda baca dan kirim.",
+      "videos": "Memutar file video dari alamat web, dengan menunjukkan asal masing-masing, hanya setelah Anda menekan putar.",
+      "embeds": "Menampilkan video dari YouTube, Vimeo, atau Loom, yang baru dimuat setelah Anda menekan putar.",
       "sensitive": "Selalu meminta persetujuan",
       "changes": "Yang diminta versi ini dan tidak bisa dilakukan versi terpasang",
       "noChanges": "Tidak ada yang baru untuk diizinkan",
@@ -17945,6 +17947,8 @@
       "unsensitive": "{{what}} tidak lagi meminta persetujuan",
       "links": "Membuka alamat web, dengan menunjukkan dulu ke mana",
       "ask": "Menulis pesan ke agen untuk Anda kirim",
+      "videos": "Memutar file video dari alamat web",
+      "embeds": "Menampilkan video dari YouTube, Vimeo, atau Loom",
       "op": {
         "insert": "Membuat {{item}}",
         "update": "Mengedit {{item}}",
@@ -18015,6 +18019,19 @@
       "linkTitle": "Buka {{host}}?",
       "linkText": "Alamat ini berada di luar aplikasi. Buka hanya jika Anda memang menunggunya.",
       "linkOpen": "Buka",
+      "video": {
+        "play": "Putar video",
+        "playNamed": "Putar: {{title}}",
+        "untitled": "Video",
+        "startsAt": "Mulai di {{time}}",
+        "cantPlay": "Video ini tidak bisa diputar di sini",
+        "cantPlayFile": "Di sini hanya file video (.mp4, .webm, .mov, .m4v, .ogg, atau .ogv) di alamat https publik yang bisa diputar.",
+        "cantPlayEmbed": "Di aplikasi, hanya alamat satu video di YouTube, Vimeo, atau Loom yang bisa diputar, bukan playlist atau channel.",
+        "failed": "Video ini tidak terputar",
+        "failedFile": "File-nya mungkin sudah dipindahkan, atau perangkat ini tidak bisa memutar formatnya.",
+        "failedEmbed": "Video tidak termuat. Periksa koneksi Anda, atau buka di situsnya.",
+        "open": "Buka alamat"
+      },
       "system": {
         "id": "ID",
         "createdAt": "Dibuat",

@@ -18522,6 +18522,8 @@
       "outside": "Immer unter deinen Augen",
       "links": "Öffnet Webadressen und zeigt dir vorher, wohin.",
       "ask": "Schreibt eine Nachricht an einen Agent, die du liest und abschickst.",
+      "videos": "Spielt Videodateien von Webadressen ab, zeigt dir, woher jede kommt, und erst, wenn du auf Abspielen drückst.",
+      "embeds": "Zeigt Videos von YouTube, Vimeo oder Loom, die erst laden, wenn du auf Abspielen drückst.",
       "sensitive": "Fragt immer nach Freigabe",
       "changes": "Was diese Version verlangt, das die installierte nicht konnte",
       "noChanges": "Nichts Neues zu erlauben",
@@ -18541,6 +18543,8 @@
       "unsensitive": "{{what}} fragt nicht mehr nach Freigabe",
       "links": "Webadressen öffnen und dir vorher zeigen, wohin",
       "ask": "Nachrichten an Agenten schreiben, die du abschickst",
+      "videos": "Videodateien von Webadressen abspielen",
+      "embeds": "Videos von YouTube, Vimeo oder Loom zeigen",
       "op": {
         "insert": "Erstellen: {{item}}",
         "update": "Bearbeiten: {{item}}",
@@ -18612,6 +18616,19 @@
       "linkTitle": "{{host}} öffnen?",
       "linkText": "Diese Adresse liegt außerhalb der App. Öffne sie nur, wenn du sie erwartet hast.",
       "linkOpen": "Öffnen",
+      "video": {
+        "play": "Video abspielen",
+        "playNamed": "Abspielen: {{title}}",
+        "untitled": "Video",
+        "startsAt": "Beginnt bei {{time}}",
+        "cantPlay": "Dieses Video lässt sich hier nicht abspielen",
+        "cantPlayFile": "Hier läuft nur eine Videodatei (.mp4, .webm, .mov, .m4v, .ogg oder .ogv) unter einer öffentlichen https-Adresse.",
+        "cantPlayEmbed": "In der App läuft nur die Adresse eines einzelnen Videos auf YouTube, Vimeo oder Loom, keine Playlist und kein Kanal.",
+        "failed": "Dieses Video wurde nicht abgespielt",
+        "failedFile": "Die Datei wurde vielleicht verschoben, oder dieses Gerät kann ihr Format nicht abspielen.",
+        "failedEmbed": "Das Video hat nicht geladen. Prüfe deine Verbindung oder öffne es auf seiner Website.",
+        "open": "Adresse öffnen"
+      },
       "system": {
         "id": "ID",
         "createdAt": "Erstellt",

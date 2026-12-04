@@ -1,4 +1,5 @@
 import type { FieldType, Tone } from "./schema";
+import type { EmbedVideo, MediaReport, VideoFile } from "./video";
 import type { Presentation } from "./view";
 
 /**
@@ -132,6 +133,38 @@ export interface RDetail extends Base {
   /** No record (it was deleted, or the id names none). */
   missing: boolean;
   rows: { key: string; label: string; value: RValue }[];
+}
+
+/** A video file (ADR 0275 §11): a cover until the person presses play, then the app's own player. */
+export interface RVideo extends Base {
+  type: "Video";
+  /** The address as the view gave it, trimmed; empty draws nothing. */
+  source: string;
+  /** The file it plays, or null when the address isn't a file this app plays (the renderer says so). */
+  file: VideoFile | null;
+  /** The address when it is a web address, for "Open address" when it can't play. */
+  address: string | null;
+  title: string | null;
+  /** Where it starts, in whole seconds: `start`, else the address's own `#t=`, else 0. */
+  start: number;
+  /** Where the video is: the runtime decides when that runs `progress` and `end`. Never call it while drawing. */
+  report: (report: MediaReport) => void;
+  /** Opens a web address through the host, which shows it whole first. */
+  openLink: (href: string) => void;
+}
+
+/** A YouTube, Vimeo or Loom video (ADR 0275 §11): a cover until the person presses play, then the site's player. */
+export interface REmbed extends Base {
+  type: "Embed";
+  source: string;
+  /** The video it names, or null when the address isn't one (the renderer says so). */
+  video: EmbedVideo | null;
+  address: string | null;
+  title: string | null;
+  /** Where it starts: `start`, else the address's own `t=`/`start=`/`#t=`, else 0. Loom's player ignores it. */
+  start: number;
+  report: (report: MediaReport) => void;
+  openLink: (href: string) => void;
 }
 
 export interface RLeading {
@@ -311,6 +344,8 @@ export type RNode =
   | RStats
   | RChart
   | RDetail
+  | RVideo
+  | REmbed
   | RList
   | RTable
   | RKanban

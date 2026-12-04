@@ -20,6 +20,7 @@ import { useLightboxTile } from "../lightbox/store";
 import { useColors } from "../shared/hooks";
 import { onVoiceStarts, stopPlayback } from "../voice/playback";
 import { type FileRef, stillAt, videoClock, videoHeight } from "./logic";
+import { playingNow } from "./playing-now";
 
 /**
  * Android draws a video on a SurfaceView by default, a window of its own that ignores the rounded corners it sits in
@@ -172,22 +173,25 @@ function useStill(key: string, source: StillSource): Still | undefined {
   return still;
 }
 
-/** One thing plays at a time: starting a video pauses the one before and a voice message playing. */
-let current: Player | null = null;
-function claim(player: Player) {
-  if (current && current !== player) pauseCurrent();
-  current = player;
-  stopPlayback();
+/** One thing plays at a time: a video, an extension's video site (ADR 0275 §11) and a voice message. */
+const oneAtATime = playingNow<Player>(stopPlayback);
+// A voice message starting pauses what plays here (`onVoiceStarts` keeps one listener: this one).
+onVoiceStarts(oneAtATime.voiceStarts);
+
+/** An embedded player is about to play: pauses the video and the voice message playing, and the embed before. */
+export function claimEmbedded(pause: () => void) {
+  oneAtATime.claimEmbedded(pause);
 }
-function pauseCurrent() {
-  try {
-    current?.pause();
-  } catch {
-    // That player was already released with its screen.
-  }
+
+/** An embedded player paused, ended or went: it no longer plays (another's claim stays). */
+export function releaseEmbedded(pause: () => void) {
+  oneAtATime.releaseEmbedded(pause);
 }
-// A voice message starting pauses the video playing.
-onVoiceStarts(pauseCurrent);
+
+/** A video site's cover was pressed: whatever plays stops now, before its player loads and says it plays. */
+export function stopAllPlaying() {
+  oneAtATime.stopAll();
+}
 
 export interface VideoPlayerProps {
   /** Where it plays from, with the session when the link is ours. */
@@ -268,11 +272,7 @@ export function VideoPlayer({
             style={StyleSheet.absoluteFill}
           />
         ) : null}
-        <View style={styles.center} pointerEvents="none">
-          <View style={[styles.big, { backgroundColor: c.raised }]}>
-            <Icon name="play" size={24} color={c.ink} />
-          </View>
-        </View>
+        <PlayKey />
         {length ? (
           // The length as a video on its way up shows it (`MessageFiles`): a play mark and the time on a dark pill.
           <View style={styles.length} pointerEvents="none">
@@ -284,6 +284,21 @@ export function VideoPlayer({
         ) : null}
       </Animated.View>
     </PressScale>
+  );
+}
+
+/** The play key's width and height (`PlayKey`). */
+export const PLAY_KEY = 56;
+
+/** The play key over a video's cover (a message's, an extension's): the raised circle with the play mark, centered. */
+export function PlayKey() {
+  const c = useColors();
+  return (
+    <View style={styles.center} pointerEvents="none">
+      <View style={[styles.big, { backgroundColor: c.raised }]}>
+        <Icon name="play" size={24} color={c.ink} />
+      </View>
+    </View>
   );
 }
 
@@ -346,7 +361,7 @@ export function ViewerVideo({
     }
   }, [active, player]);
   useEventListener(player, "playingChange", ({ isPlaying }) => {
-    if (isPlaying) claim(player);
+    if (isPlaying) oneAtATime.claim(player);
     if (isPlaying) setPlaying(true);
   });
   // The cover never stays over a video that plays: it goes on the first frame, or a moment after playing starts (a
@@ -364,7 +379,7 @@ export function ViewerVideo({
   });
   useEffect(
     () => () => {
-      if (current === player) current = null;
+      oneAtATime.forget(player);
     },
     [player],
   );
@@ -421,9 +436,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   big: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: PLAY_KEY,
+    height: PLAY_KEY,
+    borderRadius: PLAY_KEY / 2,
     alignItems: "center",
     justifyContent: "center",
     paddingLeft: 3,

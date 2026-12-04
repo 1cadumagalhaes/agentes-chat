@@ -19138,6 +19138,8 @@
       "outside": "Sempre sotto i tuoi occhi",
       "links": "Apre indirizzi web, mostrandoti prima dove.",
       "ask": "Scrive un messaggio a un agente, che tu leggi e invii.",
+      "videos": "Riproduce file video da indirizzi web, mostrandoti da dove arriva ciascuno, solo dopo che premi play.",
+      "embeds": "Mostra video da YouTube, Vimeo o Loom, che si caricano solo dopo che premi play.",
       "sensitive": "Chiede sempre approvazione",
       "changes": "Cosa chiede questa versione che quella installata non poteva fare",
       "noChanges": "Niente di nuovo da consentire",
@@ -19157,6 +19159,8 @@
       "unsensitive": "{{what}} non chiede più approvazione",
       "links": "Aprire indirizzi web, mostrandoti prima dove",
       "ask": "Scrivere messaggi agli agenti, che tu invii",
+      "videos": "Riprodurre file video da indirizzi web",
+      "embeds": "Mostrare video da YouTube, Vimeo o Loom",
       "op": {
         "insert": "Creare: {{item}}",
         "update": "Modificare: {{item}}",
@@ -19229,6 +19233,19 @@
       "linkTitle": "Aprire {{host}}?",
       "linkText": "Questo indirizzo è fuori dall'app. Aprilo solo se te lo aspettavi.",
       "linkOpen": "Apri",
+      "video": {
+        "play": "Riproduci video",
+        "playNamed": "Riproduci: {{title}}",
+        "untitled": "Video",
+        "startsAt": "Inizia a {{time}}",
+        "cantPlay": "Questo video non si può riprodurre qui",
+        "cantPlayFile": "Qui si riproduce solo un file video (.mp4, .webm, .mov, .m4v, .ogg o .ogv) a un indirizzo https pubblico.",
+        "cantPlayEmbed": "Nell'app si riproduce solo l'indirizzo di un video su YouTube, Vimeo o Loom, non una playlist o un canale.",
+        "failed": "Questo video non è partito",
+        "failedFile": "Il file potrebbe essere stato spostato, oppure questo dispositivo non riproduce il suo formato.",
+        "failedEmbed": "Il video non si è caricato. Controlla la connessione, oppure aprilo sul suo sito.",
+        "open": "Apri indirizzo"
+      },
       "system": {
         "id": "ID",
         "createdAt": "Creato",

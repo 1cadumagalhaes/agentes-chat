@@ -18587,6 +18587,8 @@
       "outside": "Altijd onder je ogen",
       "links": "Opent webadressen en laat je eerst zien waarheen.",
       "ask": "Schrijft een bericht aan een agent dat jij leest en verstuurt.",
+      "videos": "Speelt videobestanden van webadressen af en laat zien waar elk vandaan komt, pas nadat je op afspelen drukt.",
+      "embeds": "Toont video's van YouTube, Vimeo of Loom, die pas laden nadat je op afspelen drukt.",
       "sensitive": "Vraagt altijd om goedkeuring",
       "changes": "Wat deze versie vraagt dat de geïnstalleerde niet kon",
       "noChanges": "Niets nieuws om toe te staan",
@@ -18606,6 +18608,8 @@
       "unsensitive": "{{what}} vraagt niet meer om goedkeuring",
       "links": "Webadressen openen en je eerst laten zien waarheen",
       "ask": "Berichten aan agents schrijven die jij verstuurt",
+      "videos": "Videobestanden van webadressen afspelen",
+      "embeds": "Video's van YouTube, Vimeo of Loom tonen",
       "op": {
         "insert": "Aanmaken: {{item}}",
         "update": "Bewerken: {{item}}",
@@ -18677,6 +18681,19 @@
       "linkTitle": "{{host}} openen?",
       "linkText": "Dit adres staat buiten de app. Open het alleen als je het verwachtte.",
       "linkOpen": "Openen",
+      "video": {
+        "play": "Video afspelen",
+        "playNamed": "Afspelen: {{title}}",
+        "untitled": "Video",
+        "startsAt": "Begint bij {{time}}",
+        "cantPlay": "Deze video kan hier niet afspelen",
+        "cantPlayFile": "Hier speelt alleen een videobestand (.mp4, .webm, .mov, .m4v, .ogg of .ogv) op een openbaar https-adres af.",
+        "cantPlayEmbed": "In de app speelt alleen het adres van één video op YouTube, Vimeo of Loom af, geen afspeellijst of kanaal.",
+        "failed": "Deze video speelde niet af",
+        "failedFile": "Het bestand is misschien verplaatst, of dit apparaat kan het formaat niet afspelen.",
+        "failedEmbed": "De video laadde niet. Controleer je verbinding, of open hem op de eigen site.",
+        "open": "Adres openen"
+      },
       "system": {
         "id": "ID",
         "createdAt": "Aangemaakt",

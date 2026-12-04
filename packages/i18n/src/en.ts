@@ -19397,6 +19397,8 @@ export const en = {
       outside: "Always with you looking",
       links: "Opens web addresses, showing you where first.",
       ask: "Writes a message to an agent for you to read and send.",
+      videos: "Plays video files from web addresses, showing where each one comes from, only after you press play.",
+      embeds: "Shows videos from YouTube, Vimeo or Loom, loaded only after you press play.",
       sensitive: "Always asks for approval",
       changes: "What this version asks for that the installed one couldn't do",
       noChanges: "Nothing new to allow",
@@ -19416,6 +19418,8 @@ export const en = {
       unsensitive: "{{what}} no longer asks for approval",
       links: "Open web addresses, showing you where first",
       ask: "Write messages to agents for you to send",
+      videos: "Play video files from web addresses",
+      embeds: "Show videos from YouTube, Vimeo or Loom",
       op: { insert: "Create {{item}}", update: "Edit {{item}}", delete: "Delete {{item}}" },
     },
     agents: {
@@ -19485,6 +19489,21 @@ export const en = {
       linkTitle: "Open {{host}}?",
       linkText: "This address is outside the app. Open it only if you expected it.",
       linkOpen: "Open",
+      /** An extension's videos (ADR 0275 §11): a cover until the person presses play. */
+      video: {
+        play: "Play video",
+        playNamed: "Play: {{title}}",
+        untitled: "Video",
+        startsAt: "Starts at {{time}}",
+        cantPlay: "This video can't play here",
+        cantPlayFile: "Only a video file (.mp4, .webm, .mov, .m4v, .ogg or .ogv) at a public https address plays here.",
+        cantPlayEmbed:
+          "Only the address of one video on YouTube, Vimeo or Loom plays inside the app, not a playlist or a channel.",
+        failed: "This video didn't play",
+        failedFile: "The file may have moved, or this device can't play its format.",
+        failedEmbed: "The video didn't load. Check your connection, or open it on its site.",
+        open: "Open address",
+      },
       /** The fields every record has, set by the platform: a package can't name them, so a screen shows these. */
       system: {
         id: "ID",

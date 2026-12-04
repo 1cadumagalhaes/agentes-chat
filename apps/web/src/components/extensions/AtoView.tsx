@@ -2,6 +2,7 @@ import type {
   RButton,
   RCard,
   RComposer,
+  REmbed,
   RForm,
   RFormField,
   RKanban,
@@ -12,6 +13,7 @@ import type {
   RStack,
   RThread,
   RValue,
+  RVideo,
 } from "@agenteschat/ato/runtime";
 import { chartSpecOf, threadTime } from "@agenteschat/client/lib/extensions";
 import { formatFullDate } from "@agenteschat/client/lib/format";
@@ -48,6 +50,7 @@ import { ActorAvatar, ActorWho } from "@/components/AgentAvatar";
 import { useOrg } from "@/components/org-context";
 import { useWidgetWords } from "@/components/widgets/parts";
 import { useDirectory } from "@/hooks/useDirectory";
+import { EmbedBox, VideoBox } from "./AtoVideo";
 import { atoIcon } from "./ato-icons";
 import "@/components/people-usage.css";
 
@@ -178,6 +181,9 @@ export function AtoNode({ node }: { node: RNode }): ReactNode {
       return <ChartNode node={node} />;
     case "Detail":
       return <DetailNode node={node} />;
+    case "Video":
+    case "Embed":
+      return <MediaNode node={node} />;
     case "List":
       return <ListNode node={node} />;
     case "Table":
@@ -342,6 +348,55 @@ function NoticeNode({ tone, title, text }: { tone: Tone; title: string | null; t
         <span className="ext-notice__text">{text}</span>
       </span>
     </div>
+  );
+}
+
+// ── Media ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** A video (ADR 0275 §11): its cover and player, or why it can't play here, with its address to open instead. */
+function MediaNode({ node }: { node: RVideo | REmbed }) {
+  const { t } = useTranslation();
+  const [failedFor, setFailedFor] = useState<string | null>(null);
+  if (!node.source) return null;
+  const failed = failedFor === node.source;
+  const playable = node.type === "Video" ? node.file !== null : node.video !== null;
+  if (failed || !playable) {
+    const text = failed
+      ? t(node.type === "Video" ? "extensions.screen.video.failedFile" : "extensions.screen.video.failedEmbed")
+      : t(node.type === "Video" ? "extensions.screen.video.cantPlayFile" : "extensions.screen.video.cantPlayEmbed");
+    const address = node.address;
+    return (
+      <div className="ext-stack" data-gap="small">
+        <NoticeNode
+          tone="neutral"
+          title={t(failed ? "extensions.screen.video.failed" : "extensions.screen.video.cantPlay")}
+          text={text}
+        />
+        {(failed || address) && (
+          <div className="ext-actions">
+            {/* It didn't play (the connection dropped, say): its cover again, for another try. */}
+            {failed && (
+              <Button size="sm" onClick={() => setFailedFor(null)}>
+                {t("common.retry")}
+              </Button>
+            )}
+            {address && (
+              <Button size="sm" icon="external" onClick={() => node.openLink(address)}>
+                {t("extensions.screen.video.open")}
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+  const onFailed = () => setFailedFor(node.source);
+  // A new address is a new video: its own player, and its own place in the runtime (`key` and `source` name it).
+  const box = `${node.key}\n${node.source}`;
+  return node.type === "Video" ? (
+    <VideoBox key={box} node={node} onFailed={onFailed} />
+  ) : (
+    <EmbedBox key={box} node={node} onFailed={onFailed} />
   );
 }
 

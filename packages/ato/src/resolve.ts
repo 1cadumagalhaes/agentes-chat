@@ -6,6 +6,7 @@ import { type Translations, translate } from "./i18n";
 import type { RCard, RFormField, RLeading, RListRow, RMessage, RNode, ROption, RValue } from "./nodes";
 import { type FieldSpec, isSystemField, type SystemField, safeUrl, type TableSpec, TONES, type Tone } from "./schema";
 import { isFormula, isMessage, literalText } from "./text";
+import { embedOf, type MediaReport, startAt, videoFile } from "./video";
 import { actionList, fieldOf, type NodeSpec } from "./view";
 
 /**
@@ -13,6 +14,12 @@ import { actionList, fieldOf, type NodeSpec } from "./view";
  * and params, every text in the person's language. It never throws: a value of the wrong shape (a formula that came
  * out empty, data not loaded yet) draws as empty, so a screen degrades instead of breaking.
  */
+
+/** A video's actions, as its node names them (ADR 0275 §11). */
+export interface MediaEvents {
+  progress: unknown;
+  end: unknown;
+}
 
 /** What the resolver asks of the frame it draws (the runtime gives it). */
 export interface FrameApi {
@@ -25,6 +32,8 @@ export interface FrameApi {
   setUi(key: string, value: Value): void;
   form(key: string, model: FormModel): FormHandle;
   openLink(href: string): void;
+  /** A video's report (ADR 0275 §11): `key` and `source` name the video, `scope` and `events` are its node's. */
+  media(key: string, source: string, report: MediaReport, scope: Scope, events: MediaEvents): void;
 }
 
 export interface FormModel {
@@ -508,6 +517,30 @@ export function resolveNode(raw: unknown, scope: Scope, path: string, ctx: Resol
             })
           : [],
       };
+    }
+    case "Video":
+    case "Embed": {
+      // Resolving never reports and never changes state: the renderer calls `report` when its player says something.
+      const source = evalText(n.source, scope, ctx).trim();
+      const events: MediaEvents = { progress: on(n, "progress"), end: on(n, "end") };
+      const own = evalNumber(n.start, scope, ctx);
+      const media = {
+        key,
+        source,
+        address: safeUrl(source),
+        title: evalTextOrNull(n.title, scope, ctx),
+        report: (r: MediaReport) => ctx.frame.media(key, source, r, scope, events),
+        openLink: (href: string) => {
+          const url = safeUrl(href);
+          if (url) ctx.frame.openLink(url);
+        },
+      };
+      if (n.type === "Video") {
+        const file = videoFile(source);
+        return { type: "Video", ...media, file, start: startAt(own, file?.start ?? null) };
+      }
+      const video = embedOf(source);
+      return { type: "Embed", ...media, video, start: startAt(own, video?.start ?? null) };
     }
     case "List": {
       const items = asList(evalValue(n.items, scope, ctx));

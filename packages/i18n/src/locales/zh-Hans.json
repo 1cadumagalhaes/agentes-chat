@@ -17935,6 +17935,8 @@
       "outside": "始终由你过目",
       "links": "会打开网址，并先向你显示目的地。",
       "ask": "为你给智能体写一条消息，由你阅读后再发送。",
+      "videos": "播放来自网址的视频文件，并显示每个文件的来源，只在你按下播放后才开始。",
+      "embeds": "显示 YouTube、Vimeo 或 Loom 的视频，只在你按下播放后才加载。",
       "sensitive": "始终需要审批",
       "changes": "此版本新增的、已安装版本无法做到的事项",
       "noChanges": "没有需要新允许的内容",
@@ -17954,6 +17956,8 @@
       "unsensitive": "{{what}}不再需要审批",
       "links": "打开网址（先显示目的地）",
       "ask": "为你写好给智能体的消息，由你发送",
+      "videos": "播放来自网址的视频文件",
+      "embeds": "显示 YouTube、Vimeo 或 Loom 的视频",
       "op": {
         "insert": "创建{{item}}",
         "update": "编辑{{item}}",
@@ -18024,6 +18028,19 @@
       "linkTitle": "要打开{{host}}吗？",
       "linkText": "此地址在应用之外。只有在你预期会打开时才继续。",
       "linkOpen": "打开",
+      "video": {
+        "play": "播放视频",
+        "playNamed": "播放：{{title}}",
+        "untitled": "视频",
+        "startsAt": "从 {{time}} 开始",
+        "cantPlay": "此视频无法在这里播放",
+        "cantPlayFile": "这里只能播放公开 https 地址上的视频文件（.mp4、.webm、.mov、.m4v、.ogg 或 .ogv）。",
+        "cantPlayEmbed": "应用内只能播放 YouTube、Vimeo 或 Loom 上单个视频的地址，不能播放播放列表或频道。",
+        "failed": "此视频未能播放",
+        "failedFile": "文件可能已被移动，或者此设备无法播放它的格式。",
+        "failedEmbed": "视频没有加载。请检查网络连接，或在原网站打开。",
+        "open": "打开网址"
+      },
       "system": {
         "id": "ID",
         "createdAt": "创建时间",

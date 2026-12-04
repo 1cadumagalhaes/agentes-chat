@@ -84,26 +84,28 @@ export function AtoScreen({
     await navigate({ to: "/org/$orgId/dm/agent/$agentId", params: { orgId: org.id, agentId } });
   };
   const [asking, setAsking] = useState<Asking | null>(null);
-  const pending = useRef<Asking | null>(null);
+  // The question shown first, then the ones that came while it was open, in turn: a video's `end` can ask while the
+  // person answers a press's question, and never takes its place (ADR 0275 §11).
+  const queue = useRef<Asking[]>([]);
   const ask = (next: Asking) => {
-    if (pending.current) answerNo(pending.current);
-    pending.current = next;
-    setAsking(next);
+    queue.current.push(next);
+    if (queue.current.length === 1) setAsking(next);
   };
-  const settle = (reply: (a: Asking) => void) => {
-    const was = pending.current;
-    pending.current = null;
-    setAsking(null);
-    if (was) reply(was);
+  /** Answers `shown`, the question on screen: a late close of one already answered answers nothing else. */
+  const settle = (shown: Asking, reply: (a: Asking) => void) => {
+    if (queue.current[0] !== shown) return;
+    queue.current.shift();
+    reply(shown);
+    setAsking(queue.current[0] ?? null);
   };
-  const answer = (ok: boolean) =>
-    settle((a) => (a.kind === "access" ? a.resolve(ok ? "anyway" : "cancel") : a.resolve(ok)));
-  const choose = (choice: AccessChoice) =>
-    settle((a) => (a.kind === "access" ? a.resolve(choice) : a.resolve(choice === "anyway")));
-  // A question still open when the screen goes: answered no, so nothing waits on it.
+  const answer = (shown: Asking, ok: boolean) =>
+    settle(shown, (a) => (a.kind === "access" ? a.resolve(ok ? "anyway" : "cancel") : a.resolve(ok)));
+  const choose = (shown: Asking, choice: AccessChoice) =>
+    settle(shown, (a) => (a.kind === "access" ? a.resolve(choice) : a.resolve(choice === "anyway")));
+  // Questions still open when the screen goes: answered no, so nothing waits on them.
   useEffect(
     () => () => {
-      if (pending.current) answerNo(pending.current);
+      for (const open of queue.current.splice(0)) answerNo(open);
     },
     [],
   );
@@ -197,9 +199,9 @@ export function AtoScreen({
         ),
       )}
       {asking?.kind === "access" ? (
-        <NoAccessDialog asking={asking} extension={extension.name} onChoose={choose} />
+        <NoAccessDialog asking={asking} extension={extension.name} onChoose={(choice) => choose(asking, choice)} />
       ) : (
-        <AskDialog asking={asking} onAnswer={answer} />
+        <AskDialog asking={asking} onAnswer={(ok) => asking && answer(asking, ok)} />
       )}
       {granting && (
         <ExtensionAgentsDialog

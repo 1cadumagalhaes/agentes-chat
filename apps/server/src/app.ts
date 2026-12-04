@@ -112,6 +112,7 @@ import { type AppsRouteOptions, registerAppsRoot, registerOauthRoutes } from "./
 import { pushRelayRoutes } from "./routes/push-relay";
 import { registerWaitlist } from "./routes/waitlist";
 import { registerRoutineHooks, registerWebhookReceiver, webhookAdminRoutes } from "./routes/webhooks";
+import { registerVideoPage } from "./video-page";
 
 export interface AppOptions {
   edition: Edition;
@@ -166,6 +167,7 @@ export interface AppOptions {
  * - `/i/<code>`           a new computer's installer with a connect link baked in (`/i/<code>/ps` for Windows)
  * - `/migrate.sh`         runs `agentes-runner migrate` once, without installing (`/migrate.ps1` for Windows; ADR 0055)
  * - `/install/docker-compose.yml` the compose file of this release, which the setup downloads
+ * - `/embed/video`        an extension's video site plays in it (ADR 0275 §11): its own policy, framed by the app only
  * - `/sw.js`              the web app's service worker (browser push, ADR 0071)
  * - everything else       web app (single-page app), when built
  */
@@ -406,7 +408,8 @@ export function createApp(options: AppOptions) {
   // cards), <base> is pinned to our own origin, and HSTS is sent where the instance is served over TLS. `frame-src`
   // keeps a frame on our pages from navigating itself to another site with what it holds: an agent's page has no
   // other way out (ADR 0019), and no policy inside the page can stop that. Frames are our own blobs (pages, PDFs)
-  // and the bot check.
+  // and the bot check. An extension's video site plays only inside `/embed/video`, under that page's own policy
+  // (ADR 0275 §11), never in a frame of the app's.
   const httpsPublicUrl = options.services?.config.PUBLIC_URL?.startsWith("https:") ?? false;
   app.use("*", async (c, next) => {
     await next();
@@ -465,6 +468,8 @@ export function createApp(options: AppOptions) {
   app.get("/install/docker-compose.yml", (c) =>
     c.body(composeFile, 200, { "content-type": "application/yaml; charset=utf-8", "cache-control": "no-store" }),
   );
+  // The page an extension's video site plays in (ADR 0275 §11): on every instance, and before the web app's fallback.
+  registerVideoPage(app);
 
   if (options.webDir) {
     // The build writes each script and stylesheet compressed beside it (apps/web/scripts/compress-dist.ts): a server

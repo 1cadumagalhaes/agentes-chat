@@ -14,8 +14,9 @@ import {
   safeUrl,
   type TableSpec,
 } from "./schema";
-import { type AtoText, isFormula, isMessage } from "./text";
+import { type AtoText, isFormula, isMessage, literalText } from "./text";
 import { isSupportedVersion } from "./version";
+import { MAX_VIDEO_SECONDS, sourceProblem } from "./video";
 
 /**
  * A view (ADR 0275 §4): one screen of an extension, `views/<name>.json`. It declares its parameters, its own state,
@@ -69,6 +70,10 @@ export interface ViewInfo {
   ops: Map<string, Set<string>>;
   /** Views it opens. */
   opens: Set<string>;
+  /** `table.insert|update` a video's `progress` writes: it can't stop to ask, so none may be sensitive. */
+  quiet: Set<string>;
+  /** Videos whose `source` is a text of the package's languages: each language's text is checked (ADR 0275 §11). */
+  videoTexts: { path: string; key: string; type: "Video" | "Embed" }[];
 }
 
 export const ACTION_VERBS = [
@@ -504,6 +509,29 @@ function special(ctx: Ctx, n: NodeSpec, path: string) {
       });
       return;
     }
+    case "Video":
+    case "Embed": {
+      const type = n.type === "Video" ? "Video" : "Embed";
+      // A literal address is checked here, a text of the package's languages in each language (`readPackage`); one
+      // from a formula draws a notice when it can't play (ADR 0275 §11).
+      if (typeof n.source === "string" && !isFormula(n.source)) {
+        const problem = sourceProblem(type, literalText(n.source));
+        if (problem) ctx.issues.add(ctx.file, pathOf(path, "source"), "ato.bad_video", problem);
+      } else if (isMessage(n.source) && Object.keys(n.source).length === 1) {
+        ctx.info.videoTexts.push({ path: pathOf(path, "source"), key: n.source.t, type });
+      }
+      if (typeof n.start === "number" && (n.start < 0 || n.start > MAX_VIDEO_SECONDS)) {
+        ctx.issues.add(
+          ctx.file,
+          pathOf(path, "start"),
+          "ato.bad_value",
+          `start is a number of seconds from 0 to ${MAX_VIDEO_SECONDS}`,
+        );
+      }
+      const on = n.on && typeof n.on === "object" && !Array.isArray(n.on) ? (n.on as Record<string, unknown>) : null;
+      if (on && on.progress !== undefined) quietActions(ctx, on.progress, pathOf(pathOf(path, "on"), "progress"));
+      return;
+    }
   }
 }
 
@@ -638,6 +666,33 @@ function actionsOf(ctx: Ctx, raw: unknown, roots: Roots, path: string, form?: Fo
     const p = Array.isArray(raw) ? pathOf(path, i) : path;
     const verb = action(ctx, a, r, p, form);
     if (verb === "data.insert" || verb === "data.update") r = plus(r, "result");
+  });
+}
+
+const QUIET_ACTIONS = "progress only saves records: data.insert, data.update and if, never confirm";
+
+/**
+ * A video's `progress` (ADR 0275 §11) runs while the person watches and after the screen closes: it only saves
+ * records, and never stops to ask.
+ */
+function quietActions(ctx: Ctx, raw: unknown, path: string) {
+  const list = Array.isArray(raw) ? raw : [raw];
+  list.forEach((a, i) => {
+    const p = Array.isArray(raw) ? pathOf(path, i) : path;
+    const verb = verbOf(a);
+    if (!verb) return;
+    const o = a as Record<string, unknown>;
+    if (o.confirm !== undefined || (verb !== "data.insert" && verb !== "data.update" && verb !== "if")) {
+      ctx.issues.add(ctx.file, p, "ato.bad_action", QUIET_ACTIONS);
+      return;
+    }
+    if (verb === "if") {
+      if (o.then !== undefined) quietActions(ctx, o.then, pathOf(p, "then"));
+      if (o.else !== undefined) quietActions(ctx, o.else, pathOf(p, "else"));
+      return;
+    }
+    const table = o[verb];
+    if (typeof table === "string") ctx.info.quiet.add(`${table}.${verb.slice(5)}`);
   });
 }
 
@@ -883,7 +938,7 @@ export function checkView(input: ViewCheckInput): { view: ViewSpec; info: ViewIn
     messages: input.messages,
     state: new Set(),
     nodes: 0,
-    info: { ops: new Map(), opens: new Set() },
+    info: { ops: new Map(), opens: new Set(), quiet: new Set(), videoTexts: [] },
   };
   if (!isName(input.name)) {
     input.issues.add(file, "", "ato.bad_name", "a view's file name is lowercase letters, digits and dashes");

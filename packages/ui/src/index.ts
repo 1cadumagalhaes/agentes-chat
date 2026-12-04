@@ -274,7 +274,7 @@ export {
   type MessageProps,
   MessageText,
 } from "./components/Message";
-export { stopPlayback } from "./components/media-playback";
+export { claimPlayback, releasePlayback, stopPlayback } from "./components/media-playback";
 export {
   type OptionLinkItem,
   OptionLinks,

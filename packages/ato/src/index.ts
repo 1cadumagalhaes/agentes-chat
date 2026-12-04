@@ -17,4 +17,5 @@ export * from "./schema";
 export * from "./text";
 export * from "./tools";
 export * from "./version";
+export * from "./video";
 export * from "./view";

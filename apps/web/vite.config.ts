@@ -6,9 +6,11 @@ import { defineConfig } from "vite";
 import { preloadLocale } from "./vite-locale-preload";
 
 // In development the web app runs on Vite (port 5173) and proxies /api,
-// including the WebSocket at /api/ws, to the server (port 3000). In
-// production the server serves the built files itself (WEB_DIR), so one
-// process serves the API, the WebSocket and the app.
+// including the WebSocket at /api/ws, to the server (port 3000), and
+// /embed/video, the server's page an extension's video site plays in
+// (ADR 0275 §11): that whole path, since a key takes every path that starts
+// with it. In production the server serves the built files itself
+// (WEB_DIR), so one process serves the API, the WebSocket and the app.
 // React Compiler: components and hooks are memoized at build time (what doesn't follow the rules of
 // React is left as written; `"use no memo"` opts a file out).
 export default defineConfig({
@@ -30,7 +32,13 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
     dedupe: ["yjs", "lib0", "y-protocols", "prosemirror-model", "prosemirror-state", "prosemirror-view"],
   },
-  server: { port: 5173, proxy: { "/api": { target: "http://localhost:3000", ws: true } } },
+  server: {
+    port: 5173,
+    proxy: {
+      "/api": { target: "http://localhost:3000", ws: true },
+      "/embed/video": { target: "http://localhost:3000" },
+    },
+  },
   // `screen.html`: the agent's screen for the phone app (ADR 0098), a small page of its own, not the web app.
   // `terminal.html`: a code session's terminal for the phone app (ADR 0215), the same way.
   build: {

@@ -5,6 +5,7 @@ import type {
   RChart,
   RComposer,
   RDetail,
+  REmbed,
   REmpty,
   RKanban,
   RLeading,
@@ -23,6 +24,7 @@ import type {
   RText,
   RThread,
   RValue,
+  RVideo,
 } from "@agenteschat/ato/runtime";
 import { chartSpecOf, hostOf, threadTime } from "@agenteschat/client/lib/extensions";
 import { formatInt } from "@agenteschat/client/lib/format";
@@ -60,6 +62,7 @@ import { Face } from "../shared/Face";
 import { pickOne } from "../shared/PickerSheet";
 import { MONO } from "../shared/parts";
 import { AtoForm, useTyped } from "./AtoForm";
+import { EmbedBox, VideoBox } from "./AtoVideo";
 import {
   atoIcon,
   type BarItem,
@@ -195,6 +198,9 @@ export function AtoNode({ node }: { node: RNode }) {
       return <ChartNode node={node} />;
     case "Detail":
       return <DetailNode node={node} />;
+    case "Video":
+    case "Embed":
+      return <MediaNode node={node} />;
     case "List":
       return <ListNode node={node} />;
     case "Table":
@@ -716,6 +722,53 @@ function ThreadNode({ node }: { node: RThread }) {
   );
 }
 
+// ── Media ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * A video (ADR 0275 §11): its cover and player, or why it can't play here, with its address to open instead (the
+ * platform's `openLink` shows it whole first).
+ */
+function MediaNode({ node }: { node: RVideo | REmbed }) {
+  const { t } = useTranslation();
+  // The source that didn't play: another source gets its own try.
+  const [failedFor, setFailedFor] = useState<string | null>(null);
+  if (!node.source) return null;
+  const failed = failedFor === node.source;
+  const onFailed = () => setFailedFor(node.source);
+  // A box per video and source: a new source is another video, from its cover.
+  const box = `${node.key}\n${node.source}`;
+  if (!failed && node.type === "Video" && node.file)
+    return <VideoBox key={box} node={node} file={node.file} onFailed={onFailed} />;
+  if (!failed && node.type === "Embed" && node.video)
+    return <EmbedBox key={box} node={node} video={node.video} onFailed={onFailed} />;
+  const title = failed ? t("extensions.screen.video.failed") : t("extensions.screen.video.cantPlay");
+  const fileText = failed ? t("extensions.screen.video.failedFile") : t("extensions.screen.video.cantPlayFile");
+  const embedText = failed ? t("extensions.screen.video.failedEmbed") : t("extensions.screen.video.cantPlayEmbed");
+  const text = node.type === "Video" ? fileText : embedText;
+  const { address } = node;
+  return (
+    <View style={[styles.loose, styles.mediaNote]}>
+      <NoticeNode node={{ type: "Notice", key: node.key, tone: "neutral", title, text }} />
+      {failed || address ? (
+        <View style={styles.mediaActions}>
+          {/* It didn't play (the connection dropped, say): its cover again, for another try. */}
+          {failed ? (
+            <Button size="sm" variant="secondary" label={t("common.retry")} onPress={() => setFailedFor(null)} />
+          ) : null}
+          {address ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              label={t("extensions.screen.video.open")}
+              onPress={() => node.openLink(address)}
+            />
+          ) : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 // ── Inputs ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** A package's button as ours: `secondary` our plain one, `danger` a plain one in the danger color. */
@@ -925,6 +978,8 @@ const styles = StyleSheet.create({
   statWhole: { width: "100%" },
   chart: { padding: GROUPED_ROW.padX },
   message: { paddingTop: 4 },
+  mediaNote: { gap: 8 },
+  mediaActions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   composer: {
     flexDirection: "row",
     alignItems: "flex-end",

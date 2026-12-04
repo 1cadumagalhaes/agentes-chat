@@ -10,10 +10,12 @@ import {
   type FormHandle,
   type FormModel,
   type FrameApi,
+  type MediaEvents,
   type ResolveContext,
   resolveNode,
 } from "./resolve";
 import { type AtoRecord, checkValue, type FieldProblem, type FieldSpec, type SystemField, safeUrl } from "./schema";
+import { type MediaReport, videoSeconds } from "./video";
 import { actionList, fieldOf, type Presentation, type QuerySpec, type ViewSpec, verbOf, type WhereOp } from "./view";
 
 /**
@@ -143,12 +145,59 @@ interface Frame {
   forms: Map<string, FormState>;
   error: string | null;
   problems: FieldProblem[] | null;
+  /** Its videos (ADR 0275 §11), by `${key}\n${source}`. */
+  media: Map<string, MediaSession>;
 }
 
 export const QUERY_DEBOUNCE_MS = 200;
 export const MAX_FRAMES = 6;
+/** Playing this long since the last save saves where the person is (ADR 0275 §11). */
+export const PROGRESS_EVERY_S = 10;
+/** A step forward longer than this between two reports is a seek, not time watched. */
+export const PLAYBACK_STEP_MAX_S = 15;
 
 type Step = boolean | { result: Value };
+
+/** What a video's `progress` and `end` read: whole seconds, and 0 to 100. */
+interface MediaValues {
+  position: number;
+  duration: number;
+  percent: number;
+}
+
+interface MediaJob {
+  event: "progress" | "end";
+  actions: unknown;
+  values: MediaValues;
+  /** The frame's state when the video last reported. */
+  state: Record<string, Value>;
+}
+
+/** One video on one frame (ADR 0275 §11). */
+interface MediaSession {
+  frame: Frame;
+  events: MediaEvents;
+  state: Record<string, Value>;
+  position: number;
+  duration: number | null;
+  playing: boolean;
+  /** Seconds watched since the last save. */
+  played: number;
+  /** Moved since the last save. */
+  dirty: boolean;
+  /** The last values saved, `position/duration/percent`. */
+  last: string;
+  ended: boolean;
+  running: boolean;
+  waiting: MediaJob[];
+  failed: boolean;
+}
+
+/** A run a video started: what it may do depends on its event and on whether its screen is still open. */
+interface MediaRun {
+  event: "progress" | "end";
+  session: MediaSession;
+}
 
 const asRecord = (v: Value): Record<string, Value> | null =>
   v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, Value>) : null;
@@ -157,6 +206,22 @@ const isBlank = (v: unknown) => v === null || v === undefined || (typeof v === "
 
 /** A form's submit as a control that started work (`run`'s busy key), so a confirmation it waits on shows none. */
 const formBusyKey = (key: string) => `form:${key}`;
+
+const resultValue = (res: QueryResult): Value =>
+  "rows" in res
+    ? (res.rows as unknown as Value)
+    : "record" in res
+      ? ((res.record ?? null) as unknown as Value)
+      : res.value;
+
+/** Where a video is, as its actions read it; `atEnd` is its end (position = duration, percent 100). */
+function mediaValues(s: MediaSession, atEnd: boolean): MediaValues {
+  const duration = s.duration === null ? 0 : Math.floor(s.duration);
+  const at = Math.floor(s.position);
+  const position = duration > 0 ? (atEnd ? duration : Math.min(at, duration)) : at;
+  const percent = atEnd ? 100 : duration > 0 ? Math.min(100, Math.floor((position * 100) / duration)) : 0;
+  return { position, duration, percent };
+}
 
 /** Stops a read held back by its timer and settles whoever waits on it. */
 function dropTimer(q: QueryState) {
@@ -240,6 +305,8 @@ export class AtoController {
   }
 
   dispose() {
+    // What a video played since its last save is saved: those runs go on after the screen is gone (ADR 0275 §11).
+    for (const f of this.frames) this.leaveAll(f);
     this.disposed = true;
     for (const f of this.frames) this.stopFrame(f);
     this.frames = [];
@@ -266,6 +333,7 @@ export class AtoController {
       forms: new Map(),
       error: null,
       problems: null,
+      media: new Map(),
     };
     const ctx = this.context(frame);
     const scope: Scope = { params: frame.params, user: this.host.user };
@@ -291,7 +359,10 @@ export class AtoController {
       this.host.back?.();
       return;
     }
-    for (const f of this.frames.splice(i)) this.stopFrame(f);
+    for (const f of this.frames.splice(i)) {
+      this.leaveAll(f);
+      this.stopFrame(f);
+    }
     this.changed();
   }
 
@@ -303,9 +374,9 @@ export class AtoController {
     return { state: frame.state, data, params: frame.params, user: this.host.user };
   }
 
-  private queryInput(spec: QuerySpec, frame: Frame): QueryInput | null {
+  private queryInput(spec: QuerySpec, frame: Frame, state: Record<string, Value> = frame.state): QueryInput | null {
     const ctx = this.context(frame);
-    const scope: Scope = { state: frame.state, params: frame.params, user: this.host.user };
+    const scope: Scope = { state, params: frame.params, user: this.host.user };
     const input: QueryInput = { table: spec.from, where: [] };
     if (spec.id !== undefined) {
       const id = text(evalValue(spec.id, scope, ctx));
@@ -396,12 +467,7 @@ export class AtoController {
         this.host.query(input).then(
           (res) => {
             if (seq === q.seq && !this.disposed) {
-              q.value =
-                "rows" in res
-                  ? (res.rows as unknown as Value)
-                  : "record" in res
-                    ? ((res.record ?? null) as unknown as Value)
-                    : res.value;
+              q.value = resultValue(res);
               q.status = "ready";
               q.loadedOnce = true;
               frame.error = null;
@@ -478,11 +544,18 @@ export class AtoController {
     }
   }
 
-  private async sequence(frame: Frame, actions: unknown, scope: Scope, busyKey: string | null): Promise<boolean> {
+  private async sequence(
+    frame: Frame,
+    actions: unknown,
+    scope: Scope,
+    busyKey: string | null,
+    media?: MediaRun,
+  ): Promise<boolean> {
     let s = scope;
     for (const a of actionList(actions)) {
-      if (this.disposed) return false;
-      const step = await this.action(frame, a, s, busyKey);
+      // A video's run outlives its screen (what was played is saved); nothing else runs once it's gone.
+      if (this.disposed && !media) return false;
+      const step = await this.action(frame, a, s, busyKey, media);
       if (step === false) return false;
       if (typeof step === "object") s = { ...s, result: step.result };
     }
@@ -533,18 +606,31 @@ export class AtoController {
     }
   }
 
-  private async action(frame: Frame, a: Record<string, unknown>, scope: Scope, busyKey: string | null): Promise<Step> {
+  private async action(
+    frame: Frame,
+    a: Record<string, unknown>,
+    scope: Scope,
+    busyKey: string | null,
+    media?: MediaRun,
+  ): Promise<Step> {
     const verb = verbOf(a);
     if (!verb) return false;
+    const open = !this.disposed && this.frames.includes(frame);
+    // Once its screen is gone, a video's run only saves records (ADR 0275 §11).
+    if (media && !open && verb !== "data.insert" && verb !== "data.update" && verb !== "if") return true;
     const ctx = this.context(frame);
-    const live = () => ({ ...scope, state: frame.state });
+    // A video's run reads the state its screen had when the video last reported.
+    const live = () => (media ? scope : { ...scope, state: frame.state });
     const words = (t: unknown) => {
       if (t === undefined) return null;
       const s = evalText(t, live(), ctx).trim();
       return s === "" ? null : s;
     };
+    // Only a person's press, or a video's end on a screen still open, may stop to ask.
+    const mayAsk = !media || (media.event === "end" && open);
     let confirmed = false;
     if (a.confirm !== undefined) {
+      if (!mayAsk) return false;
       const ok = await this.ask(frame, busyKey, {
         text: evalText(a.confirm, live(), ctx),
         body: words(a.confirmText),
@@ -611,6 +697,7 @@ export class AtoController {
         }
         const sensitive = this.bundle.manifest.sensitive.includes(`${table}.${op}`);
         if (!confirmed && (sensitive || op === "delete")) {
+          if (!mayAsk) return false;
           const ok = await this.ask(frame, busyKey, {
             text: null,
             body: null,
@@ -634,6 +721,10 @@ export class AtoController {
           return op === "delete" ? true : { result: (res.record ?? null) as unknown as Value };
         } catch (error) {
           this.invalidate(table);
+          if (media) {
+            this.mediaFailed(media.session, error);
+            return false;
+          }
           frame.problems = error instanceof AtoWriteError ? error.problems : null;
           if (!(error instanceof AtoWriteError && error.problems.length && scope.form))
             this.host.failed("write", error);
@@ -663,9 +754,168 @@ export class AtoController {
       }
       case "if": {
         const branch = truthy(evalValue(a.if, live(), ctx)) ? a.then : a.else;
-        return branch === undefined ? true : this.sequence(frame, branch, scope, busyKey);
+        return branch === undefined ? true : this.sequence(frame, branch, scope, busyKey, media);
       }
     }
+  }
+
+  // ── Videos (ADR 0275 §11) ───────────────────────────────────────────────────────────────────────────────────────
+
+  private onMedia(frame: Frame, key: string, source: string, r: MediaReport, scope: Scope, events: MediaEvents) {
+    if (this.disposed || !this.frames.includes(frame)) return;
+    const id = `${key}\n${source}`;
+    if (r.type === "leave") {
+      this.leaveMedia(frame, id);
+      return;
+    }
+    const position = r.type === "end" ? null : videoSeconds(r.position);
+    if (r.type !== "end" && position === null) return;
+    let s = frame.media.get(id);
+    if (!s) {
+      s = {
+        frame,
+        events,
+        state: frame.state,
+        position: position ?? 0,
+        duration: null,
+        playing: false,
+        played: 0,
+        dirty: false,
+        last: "",
+        ended: false,
+        running: false,
+        waiting: [],
+        failed: false,
+      };
+      frame.media.set(id, s);
+    }
+    s.events = events;
+    s.state = asRecord(scope.state ?? null) ?? frame.state;
+    const duration = videoSeconds(r.duration);
+    if (duration) s.duration = duration;
+    switch (r.type) {
+      case "play": {
+        const at = position ?? 0;
+        // A replay from before its last second: its `end` runs again.
+        if (s.ended && (s.duration === null || at < s.duration - 1)) s.ended = false;
+        s.position = at;
+        s.playing = true;
+        return;
+      }
+      case "time": {
+        const at = position ?? 0;
+        // A replay whose `play` still said the old end position: its own `end` must run again.
+        if (s.ended && (s.duration === null || at < s.duration - 1)) s.ended = false;
+        const step = at - s.position;
+        // Saves are in whole seconds: a move within one second changes nothing a save would write.
+        if (Math.floor(at) !== Math.floor(s.position)) s.dirty = true;
+        if (s.playing && step > 0 && step <= PLAYBACK_STEP_MAX_S) s.played += step;
+        s.position = at;
+        s.playing = true;
+        if (s.played >= PROGRESS_EVERY_S) this.saveMedia(s, false);
+        return;
+      }
+      case "pause": {
+        const at = position ?? 0;
+        // A pause a moment after play (30.0, then 30.27) is where the video was: nothing new to save.
+        if (Math.floor(at) !== Math.floor(s.position)) s.dirty = true;
+        s.position = at;
+        s.playing = false;
+        if (s.dirty) this.saveMedia(s, false);
+        return;
+      }
+      case "end":
+        if (s.ended) return;
+        s.ended = true;
+        s.playing = false;
+        if (s.duration !== null) s.position = s.duration;
+        s.dirty = true;
+        this.saveMedia(s, true);
+        this.queueMedia(s, "end", mediaValues(s, true));
+        return;
+    }
+  }
+
+  /** Saves where the video is when it moved (or at its end), unless those are the values saved last. */
+  private saveMedia(s: MediaSession, atEnd: boolean) {
+    if (!s.dirty && !atEnd) return;
+    const values = mediaValues(s, atEnd);
+    s.dirty = false;
+    s.played = 0;
+    const said = `${values.position}/${values.duration}/${values.percent}`;
+    if (said === s.last) return;
+    s.last = said;
+    this.queueMedia(s, "progress", values);
+  }
+
+  private queueMedia(s: MediaSession, event: "progress" | "end", values: MediaValues) {
+    const actions = s.events[event];
+    if (actions === undefined) return;
+    const job: MediaJob = { event, actions, values, state: s.state };
+    // A newer place replaces one not saved yet: only the latest one matters.
+    if (event === "progress" && s.waiting.at(-1)?.event === "progress") s.waiting[s.waiting.length - 1] = job;
+    else s.waiting.push(job);
+    void this.drainMedia(s);
+  }
+
+  /** One run at a time per video, each after reading the view's queries again. */
+  private async drainMedia(s: MediaSession) {
+    if (s.running) return;
+    s.running = true;
+    try {
+      for (let job = s.waiting.shift(); job; job = s.waiting.shift()) {
+        const data = await this.readAgain(s.frame, job.state);
+        const scope: Scope = { state: job.state, data, params: s.frame.params, user: this.host.user, ...job.values };
+        try {
+          await this.sequence(s.frame, job.actions, scope, null, { event: job.event, session: s });
+        } catch (error) {
+          this.mediaFailed(s, error);
+        }
+      }
+    } finally {
+      s.running = false;
+    }
+  }
+
+  /** Every query of the frame's view, read now with `state` (a failed one keeps what the frame shows). */
+  private async readAgain(frame: Frame, state: Record<string, Value>): Promise<Record<string, Value>> {
+    const read = Object.entries(frame.spec.data ?? {}).map(async ([name, spec]): Promise<[string, Value]> => {
+      const input = this.queryInput(spec, frame, state);
+      if (!input) return [name, null];
+      try {
+        return [name, resultValue(await this.host.query(input))];
+      } catch {
+        return [name, frame.queries.get(name)?.value ?? null];
+      }
+    });
+    return Object.fromEntries(await Promise.all(read));
+  }
+
+  /**
+   * The next save tries again, unless a newer place is already waiting: it carries where the video is, and trying
+   * again after it would write the same values twice. The person hears of it once per video, while its screen is open.
+   */
+  private mediaFailed(s: MediaSession, error: unknown) {
+    if (!s.waiting.some((job) => job.event === "progress")) {
+      s.dirty = true;
+      s.last = "";
+    }
+    if (s.failed) return;
+    s.failed = true;
+    if (!this.disposed && this.frames.includes(s.frame)) this.host.failed("write", error);
+  }
+
+  /** The renderer let the video go (or its screen closed): what moved since the last save is saved. */
+  private leaveMedia(frame: Frame, id: string) {
+    const s = frame.media.get(id);
+    if (!s) return;
+    frame.media.delete(id);
+    s.playing = false;
+    this.saveMedia(s, false);
+  }
+
+  private leaveAll(frame: Frame) {
+    for (const id of [...frame.media.keys()]) this.leaveMedia(frame, id);
   }
 
   // ── Forms ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -777,6 +1027,7 @@ export class AtoController {
       },
       form: (key, model) => this.form(frame, key, model),
       openLink: (href) => this.host.openLink(href),
+      media: (key, source, report, scope, events) => this.onMedia(frame, key, source, report, scope, events),
     };
     return {
       bundle: this.bundle,

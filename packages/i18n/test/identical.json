@@ -684,6 +684,7 @@
       "routines.github.authorsPlaceholder",
       "routines.github.pathsPlaceholder",
       "extensions.screen.no",
+      "extensions.screen.video.untitled",
       "extensions.screen.system.id"
     ],
     "fr": [
@@ -1785,6 +1786,7 @@
       "routines.github.authorsPlaceholder",
       "routines.github.pathsPlaceholder",
       "extensions.screen.board",
+      "extensions.screen.video.untitled",
       "extensions.screen.system.id"
     ],
     "it": [
@@ -2218,6 +2220,7 @@
       "routines.github.pathsPlaceholder",
       "extensions.install.tab.file",
       "extensions.screen.no",
+      "extensions.screen.video.untitled",
       "extensions.screen.system.id"
     ],
     "nl": [
@@ -2936,6 +2939,7 @@
       "routines.github.authorsPlaceholder",
       "routines.github.pathsPlaceholder",
       "extensions.review.agents",
+      "extensions.screen.video.untitled",
       "extensions.screen.system.id"
     ],
     "ja": [
@@ -3870,6 +3874,7 @@
       "routines.github.authorsPlaceholder",
       "routines.github.pathsPlaceholder",
       "extensions.install.tab.file",
+      "extensions.screen.video.untitled",
       "extensions.screen.system.id"
     ],
     "tr": [
@@ -4106,6 +4111,7 @@
       "routines.github.reposPlaceholder",
       "routines.github.authorsPlaceholder",
       "routines.github.pathsPlaceholder",
+      "extensions.screen.video.untitled",
       "extensions.screen.system.id"
     ],
     "pl": [

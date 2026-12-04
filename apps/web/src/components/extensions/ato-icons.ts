@@ -51,6 +51,7 @@ const ICONS: Record<AtoIcon, IconName> = {
   home: "home",
   settings: "settings",
   puzzle: "puzzle",
+  play: "play",
 };
 
 /** An extension's own mark, where it names no icon. */

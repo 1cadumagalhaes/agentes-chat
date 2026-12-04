@@ -1,0 +1,35 @@
+{
+  "ato": "2026-12",
+  "presentation": "sheet",
+  "params": ["course", "next"],
+  "title": { "t": "newLesson.title" },
+  "root": {
+    "type": "Page",
+    "title": { "t": "newLesson.title" },
+    "children": [
+      {
+        "type": "Form",
+        "table": "lessons",
+        "record": "={ sequence: params.next ?? 1 }",
+        "fields": ["title", "video", "sequence", "notes"],
+        "submit": { "t": "newLesson.create" },
+        "on": {
+          "submit": [
+            {
+              "data.insert": "lessons",
+              "values": {
+                "course": "=params.course",
+                "title": "=form.title",
+                "video": "=form.video",
+                "sequence": "=form.sequence",
+                "notes": "=form.notes"
+              }
+            },
+            { "close": true },
+            { "toast": { "t": "newLesson.created" }, "tone": "success" }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "ato": "2026-12",
+  "tables": {
+    "courses": {
+      "label": { "t": "courses.label" },
+      "item": { "t": "courses.item" },
+      "description": { "t": "courses.description" },
+      "title": "title",
+      "fields": {
+        "title": { "type": "text", "label": { "t": "courses.title" }, "required": true, "max": 120 },
+        "summary": { "type": "text", "label": { "t": "courses.summary" }, "multiline": true, "max": 2000 },
+        "intro": { "type": "url", "label": { "t": "courses.intro" }, "description": { "t": "courses.introHint" } }
+      }
+    },
+    "lessons": {
+      "label": { "t": "lessons.label" },
+      "item": { "t": "lessons.item" },
+      "description": { "t": "lessons.description" },
+      "title": "title",
+      "fields": {
+        "course": {
+          "type": "text",
+          "label": { "t": "lessons.course" },
+          "description": { "t": "lessons.courseHint" },
+          "required": true,
+          "max": 64
+        },
+        "title": { "type": "text", "label": { "t": "lessons.title" }, "required": true, "max": 160 },
+        "video": {
+          "type": "url",
+          "label": { "t": "lessons.video" },
+          "description": { "t": "lessons.videoHint" },
+          "required": true
+        },
+        "sequence": {
+          "type": "number",
+          "label": { "t": "lessons.sequence" },
+          "description": { "t": "lessons.sequenceHint" },
+          "required": true,
+          "min": 1,
+          "max": 999,
+          "default": 1
+        },
+        "notes": { "type": "text", "label": { "t": "lessons.notes" }, "multiline": true, "max": 4000 }
+      }
+    },
+    "progress": {
+      "label": { "t": "progress.label" },
+      "item": { "t": "progress.item" },
+      "description": { "t": "progress.description" },
+      "title": "lesson",
+      "agents": { "write": false },
+      "fields": {
+        "lesson": {
+          "type": "text",
+          "label": { "t": "progress.lesson" },
+          "description": { "t": "progress.lessonHint" },
+          "required": true,
+          "max": 64
+        },
+        "course": {
+          "type": "text",
+          "label": { "t": "progress.course" },
+          "description": { "t": "progress.courseHint" },
+          "required": true,
+          "max": 64
+        },
+        "person": { "type": "person", "label": { "t": "progress.person" }, "required": true },
+        "position": { "type": "number", "label": { "t": "progress.position" }, "min": 0, "default": 0 },
+        "duration": { "type": "number", "label": { "t": "progress.duration" }, "min": 0, "default": 0 },
+        "percent": { "type": "number", "label": { "t": "progress.percent" }, "min": 0, "max": 100, "default": 0 },
+        "done": { "type": "boolean", "label": { "t": "progress.done" }, "default": false }
+      }
+    }
+  }
+}

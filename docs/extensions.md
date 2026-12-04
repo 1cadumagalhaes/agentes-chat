@@ -9,9 +9,10 @@ Nothing in it is code. The platform reads the package, draws its screens with it
 rest of the app, in the person's language, light or dark, on the web and on the phone), keeps its records, and turns
 its tables into tools for agents. The decision behind it is [ADR 0275](adr/0275-extensions-agentes-packages.md).
 
-Three complete examples live in [`examples/extensions`](../examples/extensions): `crm` (a pipeline board, contacts and
-an overview), `support` (an inbox of tickets with their conversations) and `hiring` (jobs, candidates on a board, their
-interviews and each candidate's timeline of notes).
+Four complete examples live in [`examples/extensions`](../examples/extensions): `crm` (a pipeline board, contacts and
+an overview), `support` (an inbox of tickets with their conversations), `hiring` (jobs, candidates on a board, their
+interviews and each candidate's timeline of notes) and `courses` (a team's video courses: each lesson is a
+[video](#videos) that saves where each person stopped).
 
 ## What the platform guarantees
 
@@ -20,13 +21,16 @@ These hold for every package, whoever made it:
 - **Nothing runs.** A package holds JSON and text only. Its formulas run in our own evaluator, which can't reach
   anything a formula didn't name, and every evaluation has a budget.
 - **What it can do is shown before it is installed**, computed from its content, never declared by it: its tables and
-  what agents may do in each, what people may write from its screens, whether it opens web addresses or writes to
-  agents, and its sensitive operations. An update that can do more asks again, only for what is new.
+  what agents may do in each, what people may write from its screens, whether it opens web addresses, plays videos or
+  writes to agents, and its sensitive operations. An update that can do more asks again, only for what is new.
 - **It writes only what its screens write.** The operations its screens' actions perform, with the fields they set,
   are all a person can do to its data. Agents get their own tools, under the grants a workspace gives them.
 - **Sensitive operations are confirmed.** A person confirms each one; an agent's call waits for a person's approval.
 - **Links and messages go through the person.** A link shows its whole address before it opens; `ask` puts its text
   in the agent's message field and the person sends it, or doesn't.
+- **A video plays only when the person presses play.** Until then it's a cover the app draws and nothing is fetched. A
+  file's whole address is on its cover; a video site plays in a page of the server's own, which can show only
+  YouTube's, Vimeo's and Loom's players.
 - **Everything has a limit** (see [Limits](#limits)), and a package past one is refused with the limit named, never
   cut short.
 
@@ -284,6 +288,13 @@ marked *per item* are formulas that read `item` (and `index`), once for each ele
 | `Chart` | `kind` (`bars`, `line`, `rank`, `funnel`, `share`), `items`, `label` and `value` per item, `title`, `format` (`number`, `money` in the workspace's currency, `percent` of a share from 0 to 1), `unit` (a word for plain numbers), `note` |
 | `Detail` | A record's fields with their labels: `record`, `table`, `fields` (names, in order); a field with nothing in it is left out |
 
+**Media**
+
+| Component | Props | Events |
+| --- | --- | --- |
+| `Video` | `source` (required: a video file's https address, on a named host, not an IP address or `localhost`), `title`, `start` (seconds) | `progress`, `end` (read `position`, `duration`, `percent`; see [Videos](#videos)) |
+| `Embed` | `source` (required: a YouTube, Vimeo or Loom address), `title`, `start` (seconds) | `progress`, `end` |
+
 **Collections**
 
 | Component | Props | Events |
@@ -321,7 +332,7 @@ A thread's message shows its author's face (a person or an agent of the workspac
 `plus`, `check`, `close`, `edit`, `trash`, `search`, `filter`, `calendar`, `clock`, `person`, `people`, `mail`,
 `phone`, `message`, `send`, `reply`, `link`, `external`, `copy`, `refresh`, `more`, `star`, `flag`, `chart`, `table`,
 `list`, `board`, `inbox`, `bell`, `file`, `note`, `archive`, `lock`, `key`, `bolt`, `sparkle`, `info`, `help`,
-`alert`, `money`, `wallet`, `globe`, `home`, `settings`, `puzzle`. Each app draws them its own way.
+`alert`, `money`, `wallet`, `globe`, `home`, `settings`, `puzzle`, `play`. Each app draws them its own way.
 
 #### On a phone
 
@@ -338,6 +349,8 @@ The phone app draws the same views with its own parts, so a screen written once 
 - `Columns` and `Split` stack, a `Kanban`'s columns follow one another, and a card moves with a long press. A
   `Stack` with a search or a choice puts each control on its own line.
 - A `date` is picked in two steps, its month and then its day; a `datetime` adds the time, by half hours.
+- A `Video` plays in the system's player and an `Embed` in the site's player, both the screen's width at 16:9; leaving
+  the screen pauses them.
 
 ### Events and actions
 
@@ -390,6 +403,92 @@ the person says yes.
 installed, and refuses any other write from a person. A field no action sets can be changed only by agents with
 access, if the table lets them.
 
+### Videos
+
+`Video` plays a video file and `Embed` a video on YouTube, Vimeo or Loom. Both start as a cover the app draws, with
+the title, where the video comes from and where it starts, and nothing is fetched until the person presses play. A file
+plays in the app's own player; a site's video plays in that site's player, inside a page of the server's own. A
+lesson that saves where each person stopped:
+
+```json
+{
+  "type": "Embed",
+  "source": "=data.lesson.video",
+  "title": "=data.lesson.title",
+  "start": "=first(data.mine).percent == 100 ? null : first(data.mine).position",
+  "on": {
+    "progress": {
+      "if": "=first(data.mine)",
+      "then": {
+        "data.update": "progress",
+        "id": "=first(data.mine).id",
+        "values": { "position": "=position", "duration": "=duration", "percent": "=percent" }
+      },
+      "else": {
+        "data.insert": "progress",
+        "values": {
+          "lesson": "=params.id",
+          "person": "=user.id",
+          "position": "=position",
+          "duration": "=duration",
+          "percent": "=percent"
+        }
+      }
+    },
+    "end": { "toast": { "t": "lesson.finished" }, "tone": "success" }
+  }
+}
+```
+
+`mine` is the view's query of the person's progress in this lesson,
+`{ "from": "progress", "where": { "lesson": "=params.id", "person": "=user.id" }, "limit": 1 }`: the lesson starts
+where the person stopped, or from the start once they finished it.
+
+**What plays.** A `Video`'s `source` is the `https://` address of a file whose path ends in `.mp4`, `.webm`, `.mov`,
+`.m4v`, `.ogg` or `.ogv` (a query is fine: `https://cdn.acme.example/intro.mp4?token=…`), on a named host: an IP
+address or `localhost` is refused. An `Embed`'s is a video's address as copied from the browser:
+
+| Site | Addresses | Its own start |
+| --- | --- | --- |
+| YouTube | `youtube.com/watch?v=<id>`, `youtu.be/<id>`, `youtube.com/shorts/<id>`, `/live/<id>` and `/embed/<id>` (also on `m.youtube.com` and `youtube-nocookie.com`) | `t=1m30s` or `start=90` |
+| Vimeo | `vimeo.com/<id>`, `vimeo.com/<id>/<hash>` (an unlisted video), `player.vimeo.com/video/<id>?h=<hash>`, `vimeo.com/channels/<name>/<id>`, `vimeo.com/groups/<name>/videos/<id>` | `#t=1m2s` |
+| Loom | `loom.com/share/<id>` (with the video's title before the id, too), `loom.com/embed/<id>` | none |
+
+A playlist, a channel, a showcase or another site is not a video. A `source` written in the package (a literal, or a
+`{ "t": key }` text, checked in each of its languages) that isn't one is refused when the package is read, and when
+it is the other component's, the problem says so. One from a formula, such as a record's field, is read when the
+screen draws it: if it can't play, the app says so and offers **Open address**, which shows the whole address before
+it opens.
+
+**Where it starts.** `start` is a number of seconds, from 0 to 86,400. A number there wins, 0 included; when `start`
+is left out or comes out empty, the address's own start counts (`#t=30` on a file), else 0.
+
+**When the events run.** `progress` saves where the person is: after every 10 seconds of playing, on a pause, at the
+end and when the person leaves the video, each time only if it moved since the last save. `end` runs once when the
+video ends, and again after a replay. Both read:
+
+- `position`: where the video is, in whole seconds (its length, at the end);
+- `duration`: its length in whole seconds, 0 while it isn't known;
+- `percent`: how far the person got, from 0 to 100 (100 at the end). Show it with `percent(percent / 100)`:
+  `percent()`, like a `Chart`'s `percent` format, takes a share from 0 to 1.
+
+**What they may do.** Nobody pressed anything when `progress` runs, so nothing in it may stop to ask: it takes only
+`data.insert`, `data.update` and `if`, never `confirm`, and an operation it writes can't be in `sensitive` (the package
+is refused). `end` takes any action, as a press does. A video's runs go one at a time, in order, and each reads the
+view's queries again first, so the second save finds the record the first one created. They read `state` as it was
+when the video last reported, so a view that picks its video with state still saves the one that played. When the
+screen closes, the last save still runs: then only `data.insert`, `data.update` and `if` run, so a `toast` in a late
+`end` is skipped.
+
+**Loom.** Loom's player says nothing back: its videos play, but without `progress`, `end` or a start. Since one can't
+be paused from outside, another video or a voice message starting puts it back to its cover.
+
+Installing shows whether an extension plays video files (`Video`) or a site's videos (`Embed`), and an update that
+adds one asks again. On a phone, a `Video` plays in the system's player and an `Embed` in the site's (see
+[On a phone](#on-a-phone)). The `courses` example uses both: a course's intro is an `Embed` when its address is on
+one of the three sites and a `Video` otherwise (each `visible` by the address), and each lesson an `Embed` that starts
+again where the person stopped.
+
 ## Formulas
 
 A text that starts with `=` is a formula, like a spreadsheet's: `"=count(data.deals) + ' open'"`,
@@ -398,7 +497,8 @@ A text that starts with `=` is a formula, like a spreadsheet's: `"=count(data.de
 - **Values**: numbers, `'text'` or `"text"`, `true`, `false`, `null`, lists `[1, 2]` and objects `{ a: 1 }`.
 - **Names**: `state`, `data`, `params`, `user` (`user.id`, `user.name`), and where a component or an event gives them:
   `item` and `index` (each element of a collection), `form` (a form's values), `value` (what an input or a composer
-  gave), `to` (where a card was dropped), `column` (a board's column), `result` (the record a write saved).
+  gave), `to` (where a card was dropped), `column` (a board's column), `result` (the record a write saved),
+  `position`, `duration` and `percent` (a video's `progress` and `end`).
 - **Operators**: `.` and `[]` to read, `+` (also joins text), `-`, `*`, `/`, `%`, `==`, `!=`, `<`, `<=`, `>`, `>=`,
   `&&`, `||`, `!`, `??` (the right side when the left is null) and `? :`.
 - Dates are ISO text: `'2026-12-04'`, `'2026-12-04T13:00:00Z'`.

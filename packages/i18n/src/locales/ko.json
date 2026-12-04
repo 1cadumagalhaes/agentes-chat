@@ -17858,6 +17858,8 @@
       "outside": "항상 직접 확인하는 가운데",
       "links": "웹 주소를 열어요. 먼저 어디로 가는지 보여 드려요.",
       "ask": "에이전트에게 보낼 메시지를 작성해요. 읽고 보내는 건 직접 해요.",
+      "videos": "웹 주소의 동영상 파일을 재생해요. 각 파일의 출처를 보여 주고, 재생을 누른 뒤에만 재생해요.",
+      "embeds": "YouTube, Vimeo, Loom 동영상을 보여 줘요. 재생을 누른 뒤에만 불러와요.",
       "sensitive": "항상 승인을 요청해요",
       "changes": "설치된 버전에는 없던, 이 버전이 요청하는 권한",
       "noChanges": "새로 허용할 내용 없음",
@@ -17877,6 +17879,8 @@
       "unsensitive": "{{what}}에 더 이상 승인을 요청하지 않아요",
       "links": "웹 주소 열기(먼저 어디로 가는지 표시)",
       "ask": "내가 보낼 에이전트용 메시지 작성",
+      "videos": "웹 주소의 동영상 파일 재생",
+      "embeds": "YouTube, Vimeo, Loom 동영상 표시",
       "op": {
         "insert": "{{item}} 만들기",
         "update": "{{item}} 편집",
@@ -17947,6 +17951,19 @@
       "linkTitle": "{{host}}을(를) 열까요?",
       "linkText": "이 주소는 앱 밖에 있어요. 예상한 경우에만 열어 주세요.",
       "linkOpen": "열기",
+      "video": {
+        "play": "동영상 재생",
+        "playNamed": "재생: {{title}}",
+        "untitled": "동영상",
+        "startsAt": "{{time}}부터 시작",
+        "cantPlay": "이 동영상은 여기서 재생할 수 없어요",
+        "cantPlayFile": "여기서는 공개 https 주소에 있는 동영상 파일(.mp4, .webm, .mov, .m4v, .ogg, .ogv)만 재생돼요.",
+        "cantPlayEmbed": "앱에서는 YouTube, Vimeo, Loom의 동영상 한 개 주소만 재생돼요. 재생목록이나 채널은 재생되지 않아요.",
+        "failed": "이 동영상을 재생하지 못했어요",
+        "failedFile": "파일 위치가 바뀌었거나, 이 기기에서 그 형식을 재생할 수 없을 수 있어요.",
+        "failedEmbed": "동영상을 불러오지 못했어요. 연결을 확인하거나 원래 사이트에서 열어 보세요.",
+        "open": "주소 열기"
+      },
       "system": {
         "id": "ID",
         "createdAt": "생성일",

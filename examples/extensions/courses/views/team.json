@@ -1,0 +1,74 @@
+{
+  "ato": "2026-12",
+  "title": { "t": "team.title" },
+  "data": {
+    "progress": { "from": "progress", "order": "updatedAt", "desc": true, "limit": 500 },
+    "lessons": { "from": "lessons", "limit": 500 },
+    "courses": { "from": "courses", "limit": 200 }
+  },
+  "root": {
+    "type": "Page",
+    "title": { "t": "team.title" },
+    "children": [
+      {
+        "type": "Stats",
+        "items": [
+          { "label": { "t": "team.learners" }, "value": "=number(count(unique(data.progress, 'person')))" },
+          { "label": { "t": "team.finished" }, "value": "=number(count(data.progress, it.done))", "tone": "success" },
+          {
+            "label": { "t": "team.thisWeek" },
+            "value": "=number(count(unique(filter(data.progress, daysBetween(it.updatedAt, now()) < 7), 'person')))",
+            "note": { "t": "team.thisWeekNote" }
+          }
+        ]
+      },
+      {
+        "type": "Columns",
+        "children": [
+          {
+            "type": "Chart",
+            "kind": "rank",
+            "title": { "t": "team.byPerson" },
+            "items": "=slice(sort(group(filter(data.progress, it.done), 'person'), it.count, 'desc'), 0, 10)",
+            "label": "=person(item.key)",
+            "value": "=item.count",
+            "unit": { "t": "unit.lessons" }
+          },
+          {
+            "type": "Chart",
+            "kind": "bars",
+            "title": { "t": "team.byCourse" },
+            "items": "=sort(group(filter(data.progress, it.done), 'course'), it.count, 'desc')",
+            "label": "=first(data.courses, it.id == item.key).title ?? ''",
+            "value": "=item.count",
+            "unit": { "t": "unit.lessons" }
+          }
+        ]
+      },
+      {
+        "type": "Section",
+        "title": { "t": "team.recent" },
+        "children": [
+          {
+            "type": "Table",
+            "items": "=slice(data.progress, 0, 50)",
+            "table": "progress",
+            "columns": [
+              { "field": "person" },
+              { "label": { "t": "team.lesson" }, "value": "=first(data.lessons, it.id == item.lesson).title" },
+              { "label": { "t": "team.course" }, "value": "=first(data.courses, it.id == item.course).title" },
+              {
+                "label": { "t": "team.progress" },
+                "value": "=item.done ? t('lesson.done') : percent(item.percent / 100)",
+                "align": "end"
+              },
+              { "field": "updatedAt", "label": { "t": "team.when" } }
+            ],
+            "on": { "press": { "open": "lesson", "params": { "id": "=item.lesson", "course": "=item.course" } } },
+            "empty": { "type": "Empty", "icon": "people", "title": { "t": "team.empty" } }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "ato": "2026-12",
+  "id": "acme.courses",
+  "version": "1.0.0",
+  "name": { "t": "extension.name" },
+  "description": { "t": "extension.description" },
+  "publisher": { "name": "Acme", "url": "https://acme.example" },
+  "icon": "play",
+  "defaultLocale": "en",
+  "pages": [
+    { "view": "courses", "label": { "t": "nav.courses" }, "icon": "play" },
+    { "view": "team", "label": { "t": "nav.team" }, "icon": "people" }
+  ],
+  "sensitive": ["courses.delete", "lessons.delete"],
+  "license": "MIT"
+}

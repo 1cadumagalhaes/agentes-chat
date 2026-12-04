@@ -37,6 +37,10 @@ export function changeText(t: TFunction, code: string, tables: readonly Extensio
       return t("extensions.change.links");
     case "ask":
       return t("extensions.change.ask");
+    case "videos":
+      return t("extensions.change.videos");
+    case "embeds":
+      return t("extensions.change.embeds");
     case "table":
       return t("extensions.change.table", { table });
     case "agents.read":

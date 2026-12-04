@@ -19731,6 +19731,8 @@
       "outside": "Zawsze na twoich oczach",
       "links": "Otwiera adresy internetowe, najpierw pokazując, dokąd prowadzą.",
       "ask": "Pisze wiadomość do agenta, którą ty czytasz i wysyłasz.",
+      "videos": "Odtwarza pliki wideo z adresów internetowych, pokazując, skąd pochodzi każdy z nich, dopiero gdy naciśniesz odtwarzanie.",
+      "embeds": "Pokazuje filmy z YouTube, Vimeo lub Loom, które ładują się dopiero, gdy naciśniesz odtwarzanie.",
       "sensitive": "Zawsze prosi o zatwierdzenie",
       "changes": "Czego ta wersja wymaga, a zainstalowana nie mogła",
       "noChanges": "Nic nowego do zaakceptowania",
@@ -19750,6 +19752,8 @@
       "unsensitive": "{{what}} nie prosi już o zatwierdzenie",
       "links": "Otwierać adresy internetowe, najpierw pokazując, dokąd prowadzą",
       "ask": "Pisać wiadomości do agentów, które ty wysyłasz",
+      "videos": "Odtwarzać pliki wideo z adresów internetowych",
+      "embeds": "Pokazywać filmy z YouTube, Vimeo lub Loom",
       "op": {
         "insert": "Tworzyć: {{item}}",
         "update": "Edytować: {{item}}",
@@ -19823,6 +19827,19 @@
       "linkTitle": "Otworzyć {{host}}?",
       "linkText": "Ten adres jest poza aplikacją. Otwórz go tylko wtedy, gdy się go spodziewasz.",
       "linkOpen": "Otwórz",
+      "video": {
+        "play": "Odtwórz wideo",
+        "playNamed": "Odtwórz: {{title}}",
+        "untitled": "Wideo",
+        "startsAt": "Zaczyna się od {{time}}",
+        "cantPlay": "Tego wideo nie da się tu odtworzyć",
+        "cantPlayFile": "Tutaj odtwarza się tylko plik wideo (.mp4, .webm, .mov, .m4v, .ogg lub .ogv) pod publicznym adresem https.",
+        "cantPlayEmbed": "W aplikacji odtwarza się tylko adres jednego filmu z YouTube, Vimeo lub Loom, a nie playlisty czy kanału.",
+        "failed": "Nie udało się odtworzyć tego wideo",
+        "failedFile": "Plik mógł zostać przeniesiony albo to urządzenie nie odtwarza jego formatu.",
+        "failedEmbed": "Wideo się nie załadowało. Sprawdź połączenie albo otwórz je na jego stronie.",
+        "open": "Otwórz adres"
+      },
       "system": {
         "id": "ID",
         "createdAt": "Utworzono",

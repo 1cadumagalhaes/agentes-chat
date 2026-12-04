@@ -19038,6 +19038,8 @@
       "outside": "Siempre a la vista",
       "links": "Abre direcciones web, mostrándote antes adónde.",
       "ask": "Escribe un mensaje a un agente para que lo leas y lo envíes.",
+      "videos": "Reproduce archivos de video de direcciones web, mostrándote de dónde viene cada uno, solo después de que presiones reproducir.",
+      "embeds": "Muestra videos de YouTube, Vimeo o Loom, que solo se cargan después de que presiones reproducir.",
       "sensitive": "Siempre pide aprobación",
       "changes": "Lo que pide esta versión y la instalada no podía hacer",
       "noChanges": "Nada nuevo que permitir",
@@ -19057,6 +19059,8 @@
       "unsensitive": "{{what}} ya no pide aprobación",
       "links": "Abrir direcciones web, mostrándote antes adónde",
       "ask": "Escribir mensajes a agentes para que los envíes",
+      "videos": "Reproducir archivos de video de direcciones web",
+      "embeds": "Mostrar videos de YouTube, Vimeo o Loom",
       "op": {
         "insert": "Crear: {{item}}",
         "update": "Editar: {{item}}",
@@ -19129,6 +19133,19 @@
       "linkTitle": "¿Abrir {{host}}?",
       "linkText": "Esta dirección está fuera de la app. Ábrela solo si la esperabas.",
       "linkOpen": "Abrir",
+      "video": {
+        "play": "Reproducir video",
+        "playNamed": "Reproducir: {{title}}",
+        "untitled": "Video",
+        "startsAt": "Empieza en {{time}}",
+        "cantPlay": "Este video no se puede reproducir aquí",
+        "cantPlayFile": "Aquí solo se reproduce un archivo de video (.mp4, .webm, .mov, .m4v, .ogg u .ogv) en una dirección https pública.",
+        "cantPlayEmbed": "En la app solo se reproduce la dirección de un video de YouTube, Vimeo o Loom, no una lista de reproducción ni un canal.",
+        "failed": "Este video no se reprodujo",
+        "failedFile": "Puede que el archivo haya cambiado de lugar o que este dispositivo no reproduzca su formato.",
+        "failedEmbed": "El video no cargó. Revisa tu conexión o ábrelo en su sitio.",
+        "open": "Abrir dirección"
+      },
       "system": {
         "id": "ID",
         "createdAt": "Creado",

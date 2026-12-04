@@ -110,6 +110,8 @@ describe("example packages", () => {
       pages: ["pipeline", "contacts", "overview"],
       links: false,
       ask: true,
+      videos: false,
+      embeds: false,
       sensitive: ["contacts.delete", "deals.delete"],
     });
   });
@@ -405,6 +407,142 @@ describe("refusing", () => {
     expect(readmeFor(bundle, ["fr"])).toBe("# Notas");
     expect(readmeFor(bundle, ["en-US"])).toBe("# Notes");
     expect(readmeFor(bundle, ["fr", "en"])).toBe("# Notes");
+  });
+});
+
+describe("videos (ADR 0275 §11)", () => {
+  const FILE = "https://cdn.acme.example/v/intro.mp4";
+  const YOUTUBE = "https://www.youtube.com/watch?v=a1B2c3D4e5F";
+  const QUIET = "progress only saves records: data.insert, data.update and if, never confirm";
+  const page = (...children: unknown[]) => ({ type: "Page", title: "x", children });
+  const video = (source: unknown, more: Record<string, unknown> = {}) => ({ type: "Video", source, ...more });
+  const messages = (read: PackageRead) => (read.ok ? [] : read.issues.map((i) => i.message));
+  /** The notes package with a second view to open. */
+  const withNext = (root: unknown, manifest: Record<string, unknown> = MANIFEST) =>
+    files({
+      "extension.json": manifest,
+      "data/schema.json": SCHEMA,
+      "views/home.json": view(root),
+      "views/next.json": view({ type: "Page", title: "Next" }),
+    });
+
+  test("an address that can't play with its component is refused where it is written", () => {
+    const read = readPackage(
+      notes(
+        page(
+          video(YOUTUBE),
+          video("https://cdn.acme.example/v/intro.html"),
+          { type: "Embed", source: FILE },
+          { type: "Embed", source: "https://cdn.acme.example/watch" },
+          video("https://127.0.0.1/v/intro.mp4"),
+          video("https://localhost/v/intro.mp4"),
+          video("https://[::1]/v/intro.mp4"),
+        ),
+      ),
+    );
+    const where = [0, 1, 2, 3, 4, 5, 6].map((i) => `views/home.json root.children[${i}].source ato.bad_video`);
+    expect(codes(read)).toEqual(where);
+    const nowhere = "a video file's address must name a public host, not an IP address or localhost";
+    expect(messages(read)).toEqual([
+      "a YouTube, Vimeo or Loom address plays with Embed",
+      "Video plays a video file at an https address (.mp4, .webm, .mov, .m4v, .ogg or .ogv)",
+      "a video file's address plays with Video",
+      "Embed plays a YouTube, Vimeo or Loom address",
+      nowhere,
+      nowhere,
+      nowhere,
+    ]);
+  });
+
+  test("an address from a formula is the screen's to tell; start is seconds from 0 to a day", () => {
+    const read = readPackage(
+      notes(
+        page(
+          video("=state.pick", { start: "=state.at" }),
+          { type: "Embed", source: YOUTUBE, start: 0 },
+          video(FILE, { start: -1 }),
+          video(FILE, { start: 90_000 }),
+        ),
+        { state: { pick: FILE, at: 30 } },
+      ),
+    );
+    expect(codes(read)).toEqual([
+      "views/home.json root.children[2].start ato.bad_value",
+      "views/home.json root.children[3].start ato.bad_value",
+    ]);
+  });
+
+  test("a video's progress only saves records, and never stops to ask", () => {
+    const read = readPackage(
+      withNext(
+        page(
+          video(FILE, {
+            on: {
+              progress: [
+                { "data.update": "notes", id: "n1", values: { done: true } },
+                { toast: "Saved" },
+                {
+                  if: "=percent >= 90",
+                  // biome-ignore lint/suspicious/noThenProperty: an Ato `if` action names its branches `then` and `else`.
+                  then: [{ "data.delete": "notes", id: "n1" }],
+                  else: { "data.insert": "notes", values: { title: "Watching" } },
+                },
+                { "data.update": "notes", id: "n1", values: { done: true }, confirm: "Save it?" },
+              ],
+              end: [{ toast: "Finished" }, { open: "next" }],
+            },
+          }),
+        ),
+      ),
+    );
+    expect(codes(read)).toEqual([
+      "views/home.json root.children[0].on.progress[1] ato.bad_action",
+      "views/home.json root.children[0].on.progress[2].then[0] ato.bad_action",
+      "views/home.json root.children[0].on.progress[3] ato.bad_action",
+    ]);
+    expect(messages(read)).toEqual([QUIET, QUIET, QUIET]);
+    const end = { toast: "Finished", confirm: "Mark it finished?" };
+    const progress = { "data.update": "notes", id: "n1", values: { done: "=percent >= 90" } };
+    ok(readPackage(withNext(page(video(FILE, { on: { progress, end: [end, { open: "next" }] } })))));
+  });
+
+  test("what a video's progress writes can't be sensitive; what its end writes can", () => {
+    const progress = { "data.update": "notes", id: "n1", values: { done: true } };
+    const end = { "data.delete": "notes", id: "n1" };
+    const root = page(video(FILE, { on: { progress, end } }));
+    const read = readPackage(withNext(root, { ...MANIFEST, sensitive: ["notes.update"] }));
+    expect(codes(read)).toEqual(["extension.json sensitive[0] ato.bad_action"]);
+    expect(messages(read)).toEqual([
+      'a video\'s progress writes "notes.update" in views/home.json: a sensitive operation would stop it to ask',
+    ]);
+    ok(readPackage(withNext(root, { ...MANIFEST, sensitive: ["notes.delete"] })));
+  });
+
+  test("an address written as a text plays in every language", () => {
+    const texts = (pt: string) =>
+      readPackage(
+        files({
+          "extension.json": MANIFEST,
+          "data/schema.json": SCHEMA,
+          "views/home.json": view(page(video({ t: "intro.video" }))),
+          "locales/en.json": { "intro.video": FILE },
+          "locales/pt-BR.json": { "intro.video": pt },
+        }),
+      );
+    ok(texts("https://cdn.acme.example/v/intro-pt.mp4"));
+    const read = texts(YOUTUBE);
+    expect(codes(read)).toEqual(["locales/pt-BR.json intro.video ato.bad_video"]);
+    expect(messages(read)).toEqual(["a YouTube, Vimeo or Loom address plays with Embed"]);
+  });
+
+  test("playing videos is a capability, and an update that starts asks again", () => {
+    const caps = (...children: unknown[]) => capabilitiesOf(ok(readPackage(notes(page(...children)))).bundle);
+    const before = caps(video(FILE));
+    expect(before).toMatchObject({ videos: true, embeds: false });
+    const after = caps(video(FILE), { type: "Embed", source: YOUTUBE });
+    expect(after).toMatchObject({ videos: true, embeds: true });
+    expect(capabilityChanges(before, after)).toEqual(["embeds"]);
+    expect(capabilityChanges(after, before)).toEqual([]);
   });
 });
 
