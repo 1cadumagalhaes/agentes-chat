@@ -1353,7 +1353,9 @@ function AgentFoot({
   const said = working ? doing : noteOf(w.spec);
   return (
     <View style={box} accessibilityRole={working ? "progressbar" : undefined}>
-      <AgentFace agentId={w.agentId} size={size} live={false} aura={working} />
+      {/* In its sky tile at both sizes, as on the web: bare (the strip's 16), the body sat at its box's foot under the
+          room kept for a hat, below the words' middle. */}
+      <AgentFace agentId={w.agentId} size={size} live={false} framed aura={working} />
       {said || !time ? (
         <Text variant={compact ? "caption" : "footnote"} tone="ink2" numberOfLines={lines} style={styles.grow}>
           {compact ? null : <Text style={[styles.footName, { color: c.ink }]}>{look.name}</Text>}

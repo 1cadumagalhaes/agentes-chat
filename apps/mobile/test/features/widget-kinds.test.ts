@@ -210,6 +210,8 @@ describe("the card's new parts", () => {
     );
     expect(view).toContain("&& !unitEnd && !footTime");
     expect(view).toContain("{said || !time ? (");
+    // Its face in its sky tile at both sizes (bare, the strip's sat under the words' middle).
+    expect(view).toContain("<AgentFace agentId={w.agentId} size={size} live={false} framed aura={working} />");
     // Its dither cut on the curve, as the chat's line's.
     expect(view).toContain("areaClip(points, width, height)");
     expect(src("../chat/ChartCard.tsx")).toContain("areaClip(points, width, h)");
