@@ -7,11 +7,16 @@ import {
   shortErrorId,
 } from "@agenteschat/adapters/error-reports";
 import type { ErrorReportsConfig } from "@agenteschat/client";
+import { networkThrow, noAnswer } from "@agenteschat/client/lib/errors";
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 
 type Handler = (error: unknown, isFatal?: boolean) => void;
 type ErrorUtilsLike = { getGlobalHandler(): Handler; setGlobalHandler(handler: Handler): void };
+type RejectionTracker = (options: {
+  allRejections: boolean;
+  onUnhandled: (id: number, error: unknown) => void;
+}) => void;
 
 /** Reports kept while the server hasn't said yet where they go, at most. */
 const MAX_WAITING = 20;
@@ -86,14 +91,27 @@ export async function startErrorReports(config: ErrorReportsConfig | null) {
 
 /**
  * Errors nothing caught (a tap's handler, a timer) are reported too, before the system's handler goes on. A promise
- * nobody awaited never reaches this handler in a release build.
+ * nobody awaited never reaches that handler: in a release build Hermes tells of it here instead (a dev build keeps
+ * React Native's own tracker, which shows it on screen). A request that got no answer is the network's, nothing to fix.
  */
-export function catchGlobalErrors() {
-  const errorUtils = (globalThis as { ErrorUtils?: ErrorUtilsLike }).ErrorUtils;
-  if (!errorUtils) return;
-  const next = errorUtils.getGlobalHandler();
-  errorUtils.setGlobalHandler((error, isFatal) => {
-    reportError(error, { fatal: Boolean(isFatal) }, true);
-    next(error, isFatal);
-  });
+export function catchGlobalErrors(release = !__DEV__) {
+  const global = globalThis as {
+    ErrorUtils?: ErrorUtilsLike;
+    HermesInternal?: { enablePromiseRejectionTracker?: RejectionTracker };
+  };
+  const errorUtils = global.ErrorUtils;
+  if (errorUtils) {
+    const next = errorUtils.getGlobalHandler();
+    errorUtils.setGlobalHandler((error, isFatal) => {
+      reportError(error, { fatal: Boolean(isFatal) }, true);
+      next(error, isFatal);
+    });
+  }
+  if (release)
+    global.HermesInternal?.enablePromiseRejectionTracker?.({
+      allRejections: true,
+      onUnhandled: (_id, error) => {
+        if (!noAnswer(error) && !networkThrow(error)) reportError(error, { rejection: true }, true);
+      },
+    });
 }
