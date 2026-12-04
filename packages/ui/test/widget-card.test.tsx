@@ -99,6 +99,22 @@ describe("a widget's body, by kind", () => {
     expect(card({ kind: "kpi", value: 5, prefix: "$" }).container.querySelector(".wk-num__mark")).toBeNull();
   });
 
+  test("a number's trend takes the card's free height; its dither is cut on the curve; its last point ringed", () => {
+    const { container } = withWidth(300, () => card({ kind: "kpi", value: 7, spark: [1, 3, 2, 5] }));
+    const spark = container.querySelector(".wg__bleed .wk-spark") as HTMLElement;
+    // As tall as its room (the card's free height), 56 at least: no height of its own.
+    expect(spark.style.minHeight).toBe("56px");
+    expect(spark.style.height).toBe("");
+    // The dither starts in the line's own cell and its canvas is cut on the curve, level out to the card's sides.
+    const clip = spark.querySelector(".ac-dline__area")?.getAttribute("style") ?? "";
+    expect(clip).toContain("clip-path");
+    expect(clip).toContain("path(");
+    expect(clip).toContain("M0,");
+    expect(clip).toContain("L300,56 L0,56 Z");
+    // The last point's square stands out of the line in a ring of the card's color.
+    expect(spark.querySelector("svg rect.ac-dline__on")).toBeTruthy();
+  });
+
   test("a number's trend runs edge to edge over the agent's foot", () => {
     const { container } = card({ kind: "kpi", value: 7, spark: [1, 3, 2, 5] });
     const article = container.querySelector("article") as HTMLElement;

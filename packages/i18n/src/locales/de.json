@@ -7034,7 +7034,6 @@
       "ownMcp": {
         "title": "Deine MCP-Server verwenden",
         "hint": "Claude Code lädt auch die MCP-Server, die du auf {{machine}} mit Benutzer-Scope hinzugefügt hast (`claude mcp add --scope user`), und deine Benutzereinstellungen dort, und was sie erlauben, läuft ohne Rückfrage im Chat. Alle, die mit {{name}} sprechen können, können sie nutzen.",
-        "hintPick": "Claude Code auf {{machine}} lädt die hier eingeschalteten Server, aus denen, die dort mit Benutzer-Scope (`claude mcp add --scope user`) hinzugefügt wurden. Jedes ihrer Tools fragt im Chat so, wie es die Freigaben des Agenten sagen, und Immer freigeben merkt sich ein Tool. Wer mit {{name}} sprechen kann, kann sie nutzen.",
         "blocked": {
           "brain": "Funktioniert nur, wenn der Agent Claude Code verwendet.",
           "system": "Auf {{machine}} arbeitet jeder Agent als eigener Benutzer und kann deine daher nicht lesen.",
@@ -7045,13 +7044,6 @@
         "onlyPairer": "Nur wem {{machine}} gehört, schaltet einen Server oder einen Schlüssel ein. Du kannst sie ausschalten.",
         "plan": "Denkt mit {{label}}, dem Plan von {{owner}}: Was diese Server lesen, geht an dieses Konto.",
         "planOwnerless": "Denkt mit {{label}}: Was diese Server lesen, geht an dieses Konto.",
-        "kind": {
-          "stdio": "Programm auf dem Computer",
-          "http": "Adresse im Netzwerk",
-          "sse": "Adresse im Netzwerk"
-        },
-        "needs": "Wartet auf {{names}}",
-        "optional": "Optional (hat einen Standardwert): {{names}}",
         "keys": {
           "title": "Vault-Schlüssel",
           "hint": "Nur dieser MCP-Server bekommt sie, in seiner eigenen Umgebung: nie Claude Code, eine Datei oder ein Befehl. Wo Agenten nicht als eigene Benutzer arbeiten, kann ein entschlossener Befehl des Agenten trotzdem die Umgebung eines anderen Prozesses lesen. Gib Schlüssel dort also nur Agenten, denen du vertraust.",
@@ -7061,6 +7053,28 @@
           "none": "Noch kein Vault-Schlüssel ist mit {{name}} geteilt."
         }
       }
+    },
+    "toolServers": {
+      "title": "Tool-Server auf {{machine}}",
+      "hint": "MCP-Server, die auf {{machine}} mit `claude mcp add --scope user` hinzugefügt wurden. {{name}} nutzt nur die hier aufgeführten, und jedes ihrer Tools fragt so, wie es die Freigaben vorsehen. Wer mit {{name}} sprechen kann, kann sie nutzen.",
+      "none": "{{name}} nutzt noch keinen davon.",
+      "add": "Tool-Server hinzufügen",
+      "remove": "{{server}} nicht mehr nutzen",
+      "runsOn": "Läuft auf {{machine}}",
+      "online": "Onlinedienst",
+      "ready": "Bereit",
+      "needs_one": "Braucht {{count}} Schlüssel: {{names}}",
+      "needs_other": "Braucht {{count}} Schlüssel: {{names}}",
+      "openVault": "Vault öffnen",
+      "chooseTools": "Tools auswählen",
+      "toolsAll_one": "Sein {{count}} Tool",
+      "toolsAll_other": "Alle {{count}} Tools",
+      "toolsSome_one": "{{shown}} von {{count}} Tool",
+      "toolsSome_other": "{{shown}} von {{count}} Tools",
+      "toolsUnknown": "Seine Tools erscheinen hier, sobald {{name}} ihn genutzt hat.",
+      "toolsHint": "{{name}} sieht ein abgewähltes Tool nie, und ein Aufruf davon wird abgelehnt.",
+      "advanced": "Erweitert",
+      "linked": "Über den Namen verknüpft: {{names}}"
     },
     "settings": {
       "sections": "Bereiche der Einstellungen",
@@ -13535,11 +13549,9 @@
     "filesOnlyShell": "Nur Dateien: Er liest und bearbeitet Dateien in seinen Ordnern mit den Datei-Tools seines eigenen Programms, ohne Shell.",
     "filesOnlyLocked": "Nur Dateien: Das Programm dieses Agenten lässt sich nicht auf seine Datei-Tools beschränken, also liest und bearbeitet er Dateien stattdessen über die Tools von agentes.chat, ohne Shell.",
     "ownMcp": {
-      "title": "MCP-Server auf {{machine}}",
       "off": "Aus",
       "every": "Alle Server dort",
-      "note": "Eine eigene Einstellung, getrennt von Code ausführen: Sie bleiben ohne Shell an, und jedes Tool fragt so, wie es die Freigaben vorsehen.",
-      "change": "Ändern"
+      "note": "Eine eigene Einstellung, getrennt von Code ausführen: Sie bleiben ohne Shell an, und jedes Tool fragt so, wie es die Freigaben vorsehen."
     },
     "noTools": "Noch keine Tools.",
     "toolsMore_one": "{{tools}} und {{count}} weiteres",
@@ -22267,7 +22279,7 @@
       "alerted": "Alarm: {{text}}",
       "changed": "Geändert: {{text}}",
       "ask": "Um eine Änderung bitten",
-      "askPlaceholder": "Z. B.: nach Kanal aufteilen oder mit derselben Woche im Vorjahr vergleichen",
+      "askPlaceholder": "Z. B.: ein anderer Zeitraum oder ein anderer Vergleich",
       "askTo": "an {{name}}",
       "send": "Senden",
       "sent": "{{name}} baut das Widget neu.",

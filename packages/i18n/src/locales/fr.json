@@ -7303,7 +7303,6 @@
       "ownMcp": {
         "title": "Utiliser vos serveurs MCP",
         "hint": "Claude Code charge aussi les serveurs MCP que vous avez ajoutés sur {{machine}} avec la portée utilisateur (`claude mcp add --scope user`) et vos réglages utilisateur, et ce qu'ils autorisent s'exécute sans demander dans le chat. Toute personne qui peut parler à {{name}} peut les utiliser.",
-        "hintPick": "Claude Code sur {{machine}} charge les serveurs activés ici, parmi ceux ajoutés là-bas avec la portée utilisateur (`claude mcp add --scope user`). Chacun de leurs outils demande dans le chat selon les approbations de l'agent, et Toujours approuver retient un outil. Toute personne qui peut parler à {{name}} peut les utiliser.",
         "blocked": {
           "brain": "Fonctionne seulement quand l'agent utilise Claude Code.",
           "system": "Sur {{machine}}, chaque agent travaille avec son propre utilisateur, il ne peut donc pas lire les vôtres.",
@@ -7314,13 +7313,6 @@
         "onlyPairer": "Seule la personne à qui appartient {{machine}} active un serveur ou une clé. Vous pouvez les désactiver.",
         "plan": "Réfléchit avec {{label}}, le forfait de {{owner}} : ce que lisent ces serveurs va à ce compte.",
         "planOwnerless": "Réfléchit avec {{label}} : ce que lisent ces serveurs va à ce compte.",
-        "kind": {
-          "stdio": "Programme sur l'ordinateur",
-          "http": "Adresse sur le réseau",
-          "sse": "Adresse sur le réseau"
-        },
-        "needs": "Attend {{names}}",
-        "optional": "Facultatif (a une valeur par défaut) : {{names}}",
         "keys": {
           "title": "Clés du Vault",
           "hint": "Seul ce serveur MCP les reçoit, dans son propre environnement : jamais Claude Code, un fichier ou une commande. Là où les agents ne travaillent pas comme leurs propres utilisateurs, une commande déterminée de l'agent peut encore lire l'environnement d'un autre processus. N'y donnez donc des clés qu'aux agents de confiance.",
@@ -7330,6 +7322,31 @@
           "none": "Aucune clé du Vault n'est encore partagée avec {{name}}."
         }
       }
+    },
+    "toolServers": {
+      "title": "Serveurs d'outils sur {{machine}}",
+      "hint": "Serveurs MCP ajoutés sur {{machine}} avec `claude mcp add --scope user`. {{name}} utilise seulement ceux listés ici, et chacun de leurs outils demande selon ses validations. Toute personne qui peut parler à {{name}} peut les utiliser.",
+      "none": "{{name}} n'en utilise encore aucun.",
+      "add": "Ajouter un serveur d'outils",
+      "remove": "Ne plus utiliser {{server}}",
+      "runsOn": "Tourne sur {{machine}}",
+      "online": "Service en ligne",
+      "ready": "Prêt",
+      "needs_one": "Il manque {{count}} clé : {{names}}",
+      "needs_many": "Il manque {{count}} clés : {{names}}",
+      "needs_other": "Il manque {{count}} clés : {{names}}",
+      "openVault": "Ouvrir le Vault",
+      "chooseTools": "Choisir les outils",
+      "toolsAll_one": "Son {{count}} outil",
+      "toolsAll_many": "Les {{count}} outils",
+      "toolsAll_other": "Les {{count}} outils",
+      "toolsSome_one": "{{shown}} outil sur {{count}}",
+      "toolsSome_many": "{{shown}} outils sur {{count}}",
+      "toolsSome_other": "{{shown}} outils sur {{count}}",
+      "toolsUnknown": "Ses outils s'affichent ici dès que {{name}} l'a utilisé.",
+      "toolsHint": "{{name}} ne voit jamais un outil décoché, et un appel à celui-ci est refusé.",
+      "advanced": "Avancé",
+      "linked": "Liées par leur nom : {{names}}"
     },
     "settings": {
       "sections": "Sections des paramètres",
@@ -14038,11 +14055,9 @@
     "filesOnlyShell": "Fichiers seulement : il lit et modifie les fichiers de ses dossiers avec les outils de fichiers de son propre programme, sans terminal.",
     "filesOnlyLocked": "Fichiers seulement : le programme de cet agent ne peut pas se limiter à ses outils de fichiers, il lit et modifie donc les fichiers avec les outils d’agentes.chat, sans terminal.",
     "ownMcp": {
-      "title": "Serveurs MCP sur {{machine}}",
       "off": "Désactivés",
       "every": "Tous les serveurs de cet ordinateur",
-      "note": "Un réglage à part, distinct d’Exécuter du code : ils restent actifs sans terminal, et chaque outil demande selon les approbations.",
-      "change": "Modifier"
+      "note": "Un réglage à part, distinct d’Exécuter du code : ils restent actifs sans terminal, et chaque outil demande selon les approbations."
     },
     "noTools": "Aucun outil pour l'instant.",
     "toolsMore_one": "{{tools}} et {{count}} autre",
@@ -23050,7 +23065,7 @@
       "alerted": "alerte : {{text}}",
       "changed": "Modifié : {{text}}",
       "ask": "Demander une modification",
-      "askPlaceholder": "Ex. : sépare par canal, ou compare avec la même semaine l'an dernier",
+      "askPlaceholder": "Ex. : une autre période ou une autre comparaison",
       "askTo": "à {{name}}",
       "send": "Envoyer",
       "sent": "{{name}} refait le widget.",

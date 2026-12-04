@@ -195,6 +195,15 @@ describe("the card's new parts", () => {
     expect(view).toContain('const dim = compact ? 1 : status === "failed" ? 0.5 : 1;');
     // The light round the edge only while the agent works and nothing waits.
     expect(view).toContain('const working = agentFoot && !waits && (status === "building" || status === "updating");');
+    // The foot on the card itself (no band of its own), its face with the same room over, under and beside it.
+    expect(view).not.toMatch(/FOOT_TINT|FOOT_WELL/);
+    expect(view).toContain("{ paddingLeft: (tall - size) / 2, paddingRight: padX, borderTopColor: c.line2 }");
+    // On a board a trend over the foot takes the card's free height and ends 10 over its hairline.
+    expect(view).toContain("const grows = agentFoot && Boolean(bleed) && !compact;");
+    expect(view).toContain("const TREND_GAP = 10;");
+    // Its dither cut on the curve, as the chat's line's.
+    expect(view).toContain("areaClip(points, width, height)");
+    expect(src("../chat/ChartCard.tsx")).toContain("areaClip(points, width, h)");
   });
 
   test("the funnel's, the calendar's and the working foot's words are the web's own, in both languages", () => {

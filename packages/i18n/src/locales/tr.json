@@ -7000,7 +7000,6 @@
       "ownMcp": {
         "title": "MCP sunucularınızı kullanın",
         "hint": "Claude Code, {{machine}} üzerinde kullanıcı kapsamıyla eklediğiniz MCP sunucularını (`claude mcp add --scope user`) ve oradaki kullanıcı ayarlarınızı da yükler ve bunların izin verdikleri sohbette sorulmadan çalışır. {{name}} ile konuşabilen herkes bunları kullanabilir.",
-        "hintPick": "{{machine}} üzerindeki Claude Code, orada kullanıcı kapsamıyla (`claude mcp add --scope user`) eklenenlerden burada açılan sunucuları yükler. Her aracı, ajanın onayları ne diyorsa sohbette öyle sorar ve Her zaman onayla bir aracı hatırlar. {{name}} ile konuşabilen herkes onları kullanabilir.",
         "blocked": {
           "brain": "Yalnızca ajan Claude Code kullandığında çalışır.",
           "system": "{{machine}} üzerinde her ajan kendi kullanıcısı olarak çalışır, bu yüzden sizinkileri okuyamaz.",
@@ -7011,13 +7010,6 @@
         "onlyPairer": "Bir sunucuyu veya anahtarı yalnızca {{machine}} cihazının sahibi açar. Siz kapatabilirsiniz.",
         "plan": "{{owner}} kişisinin planı {{label}} ile düşünür: bu sunucuların okuduğu o hesaba gider.",
         "planOwnerless": "{{label}} ile düşünür: bu sunucuların okuduğu o hesaba gider.",
-        "kind": {
-          "stdio": "Bilgisayardaki program",
-          "http": "Ağdaki adres",
-          "sse": "Ağdaki adres"
-        },
-        "needs": "{{names}} bekliyor",
-        "optional": "İsteğe bağlı (varsayılanı var): {{names}}",
         "keys": {
           "title": "Vault anahtarları",
           "hint": "Onları yalnızca bu MCP sunucusu, kendi ortamında alır: asla Claude Code, bir dosya veya bir komut değil. Ajanların kendi kullanıcıları olarak çalışmadığı yerde, ajanın kararlı bir komutu yine de başka bir sürecin ortamını okuyabilir, bu yüzden orada anahtarları yalnızca güvendiğiniz ajanlara verin.",
@@ -7027,6 +7019,28 @@
           "none": "{{name}} ile henüz paylaşılan bir Vault anahtarı yok."
         }
       }
+    },
+    "toolServers": {
+      "title": "{{machine}} üzerindeki araç sunucuları",
+      "hint": "{{machine}} üzerinde `claude mcp add --scope user` ile eklenen MCP sunucuları. {{name}} yalnızca burada listelenenleri kullanır ve her aracı onay ayarlarına göre sorar. {{name}} ile konuşabilen herkes bunları kullanabilir.",
+      "none": "{{name}} henüz hiçbirini kullanmıyor.",
+      "add": "Araç sunucusu ekle",
+      "remove": "{{server}} kullanımını bırak",
+      "runsOn": "{{machine}} üzerinde çalışır",
+      "online": "Çevrim içi hizmet",
+      "ready": "Hazır",
+      "needs_one": "{{count}} anahtar gerekiyor: {{names}}",
+      "needs_other": "{{count}} anahtar gerekiyor: {{names}}",
+      "openVault": "Vault'u aç",
+      "chooseTools": "Araçları seç",
+      "toolsAll_one": "{{count}} aracı",
+      "toolsAll_other": "{{count}} aracın tümü",
+      "toolsSome_one": "{{count}} araçtan {{shown}} tanesi",
+      "toolsSome_other": "{{count}} araçtan {{shown}} tanesi",
+      "toolsUnknown": "Araçları, {{name}} onu kullandıktan sonra burada görünür.",
+      "toolsHint": "{{name}} işareti kaldırılmış bir aracı hiç görmez ve ona yapılan çağrı reddedilir.",
+      "advanced": "Gelişmiş",
+      "linked": "Adla bağlananlar: {{names}}"
     },
     "settings": {
       "sections": "Ayar bölümleri",
@@ -13459,11 +13473,9 @@
     "filesOnlyShell": "Yalnızca dosyalar: klasörlerindeki dosyaları kendi programının dosya araçlarıyla okur ve düzenler, terminal kullanmaz.",
     "filesOnlyLocked": "Yalnızca dosyalar: bu ajanın programı dosya araçlarıyla sınırlanamıyor, bu yüzden dosyaları agentes.chat araçlarıyla okur ve düzenler, terminal kullanmaz.",
     "ownMcp": {
-      "title": "{{machine}} üzerindeki MCP sunucuları",
       "off": "Kapalı",
       "every": "Oradaki tüm sunucular",
-      "note": "Kod çalıştırmadan ayrı bir ayar: terminal olmadan da açık kalırlar ve her araç onay ayarlarına göre sorar.",
-      "change": "Değiştir"
+      "note": "Kod çalıştırmadan ayrı bir ayar: terminal olmadan da açık kalırlar ve her araç onay ayarlarına göre sorar."
     },
     "noTools": "Henüz araç yok.",
     "toolsMore_one": "{{tools}} ve {{count}} tane daha",
@@ -22181,7 +22193,7 @@
       "alerted": "uyardı: {{text}}",
       "changed": "Değişti: {{text}}",
       "ask": "Değişiklik iste",
-      "askPlaceholder": "Örn.: kanala göre ayır ya da geçen yılın aynı haftasıyla karşılaştır",
+      "askPlaceholder": "Örn.: başka bir dönem ya da başka bir karşılaştırma",
       "askTo": "alıcı: {{name}}",
       "send": "Gönder",
       "sent": "{{name}} widget'ı yeniden yapıyor.",

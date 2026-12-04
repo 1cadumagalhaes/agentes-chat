@@ -6762,7 +6762,6 @@
       "ownMcp": {
         "title": "Gunakan server MCP Anda",
         "hint": "Claude Code juga memuat server MCP yang Anda tambahkan di {{machine}} dengan cakupan pengguna (`claude mcp add --scope user`) dan pengaturan pengguna Anda di sana, dan apa yang diizinkannya berjalan tanpa bertanya di chat. Siapa pun yang bisa berbicara dengan {{name}} bisa menggunakannya.",
-        "hintPick": "Claude Code di {{machine}} memuat server yang dinyalakan di sini, dari yang ditambahkan di sana dengan cakupan pengguna (`claude mcp add --scope user`). Setiap alatnya meminta di chat sesuai persetujuan agen, dan Selalu setujui menyimpan satu alat. Siapa pun yang bisa berbicara dengan {{name}} bisa memakainya.",
         "blocked": {
           "brain": "Hanya berfungsi saat agen menggunakan Claude Code.",
           "system": "Di {{machine}} setiap agen bekerja sebagai penggunanya sendiri, jadi tidak bisa membaca milik Anda.",
@@ -6773,13 +6772,6 @@
         "onlyPairer": "Hanya pemilik {{machine}} yang menyalakan server atau kunci. Anda bisa mematikannya.",
         "plan": "Berpikir dengan {{label}}, paket milik {{owner}}: apa yang dibaca server ini masuk ke akun itu.",
         "planOwnerless": "Berpikir dengan {{label}}: apa yang dibaca server ini masuk ke akun itu.",
-        "kind": {
-          "stdio": "Program di komputer",
-          "http": "Alamat di jaringan",
-          "sse": "Alamat di jaringan"
-        },
-        "needs": "Menunggu {{names}}",
-        "optional": "Opsional (punya nilai bawaan): {{names}}",
         "keys": {
           "title": "Kunci Vault",
           "hint": "Hanya server MCP ini yang menerimanya, di lingkungannya sendiri: tidak pernah Claude Code, file, atau perintah. Di tempat agen tidak bekerja sebagai pengguna sendiri, perintah agen yang gigih tetap bisa membaca lingkungan proses lain, jadi di sana berikan kunci hanya kepada agen yang Anda percaya.",
@@ -6789,6 +6781,25 @@
           "none": "Belum ada kunci Vault yang dibagikan dengan {{name}}."
         }
       }
+    },
+    "toolServers": {
+      "title": "Server alat di {{machine}}",
+      "hint": "Server MCP yang ditambahkan di {{machine}} dengan `claude mcp add --scope user`. {{name}} hanya memakai yang tercantum di sini, dan setiap alatnya meminta izin sesuai persetujuannya. Siapa pun yang bisa berbicara dengan {{name}} bisa memakainya.",
+      "none": "{{name}} belum memakai satu pun.",
+      "add": "Tambah server alat",
+      "remove": "Berhenti memakai {{server}}",
+      "runsOn": "Berjalan di {{machine}}",
+      "online": "Layanan daring",
+      "ready": "Siap",
+      "needs_other": "Perlu {{count}} kunci: {{names}}",
+      "openVault": "Buka Vault",
+      "chooseTools": "Pilih alat",
+      "toolsAll_other": "Semua {{count}} alat",
+      "toolsSome_other": "{{shown}} dari {{count}} alat",
+      "toolsUnknown": "Alatnya muncul di sini setelah {{name}} memakainya.",
+      "toolsHint": "{{name}} tidak pernah melihat alat yang tidak dicentang, dan panggilan ke alat itu ditolak.",
+      "advanced": "Lanjutan",
+      "linked": "Terhubung lewat nama: {{names}}"
     },
     "settings": {
       "sections": "Bagian pengaturan",
@@ -13033,11 +13044,9 @@
     "filesOnlyShell": "Hanya file: membaca dan mengedit file di foldernya dengan alat file milik programnya sendiri, tanpa terminal.",
     "filesOnlyLocked": "Hanya file: program agen ini tidak bisa dibatasi ke alat filenya, jadi ia membaca dan mengedit file lewat alat agentes.chat, tanpa terminal.",
     "ownMcp": {
-      "title": "Server MCP di {{machine}}",
       "off": "Mati",
       "every": "Semua server di sana",
-      "note": "Pengaturan tersendiri, terpisah dari Jalankan kode: tetap aktif tanpa terminal, dan setiap alat meminta persetujuan sesuai aturan persetujuan.",
-      "change": "Ubah"
+      "note": "Pengaturan tersendiri, terpisah dari Jalankan kode: tetap aktif tanpa terminal, dan setiap alat meminta persetujuan sesuai aturan persetujuan."
     },
     "noTools": "Belum ada alat.",
     "toolsMore_other": "{{tools}} dan {{count}} lainnya",
@@ -21647,7 +21656,7 @@
       "alerted": "memperingatkan: {{text}}",
       "changed": "Diubah: {{text}}",
       "ask": "Minta perubahan",
-      "askPlaceholder": "Mis.: pisahkan per kanal, atau bandingkan dengan minggu yang sama tahun lalu",
+      "askPlaceholder": "Mis.: periode lain atau perbandingan lain",
       "askTo": "ke {{name}}",
       "send": "Kirim",
       "sent": "{{name}} sedang membuat ulang widget-nya.",

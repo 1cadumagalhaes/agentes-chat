@@ -2,9 +2,11 @@ import {
   AGENT_FOLDERS_PROTOCOL,
   LOCAL_MCP_LIMITS,
   LOCAL_MCP_PROTOCOL,
+  LOCAL_MCP_TOOL,
   LOCAL_MCP_VAR,
   type LocalMcpServerInfo,
   OWN_MCP_PROTOCOL,
+  OWN_MCP_TOOLS_PROTOCOL,
   type PubSub,
   type SandboxProvider,
 } from "@agenteschat/adapters";
@@ -412,8 +414,14 @@ export type OwnMcpBlock = "brain" | "system" | "sign_in" | "runner";
 /** One of the owner's servers on the agent's computer, as the agent page shows it. */
 export interface OwnMcpServer extends LocalMcpServerInfo {
   on: boolean;
-  /** The Vault keys (variable names) it starts with. */
+  /** The Vault keys (variable names) picked for it by hand. */
   keys: string[];
+  /** Variables it waits for (`needs`) that a Vault key of that name fills by itself (`linkedKeys`). */
+  auto: string[];
+  /** Variables it waits for that no key fills: it isn't ready until each is in the Vault. */
+  missing: string[];
+  /** Its tools this agent doesn't get. */
+  hidden: string[];
 }
 
 /** "Use this computer's own MCP servers" (ADR 0032): what is on, and what keeps it from working now. */
@@ -436,8 +444,17 @@ export interface OwnMcp {
   plan: { label: string; owner: string | null } | null;
 }
 
-/** What `agents.own_mcp_servers` holds: each picked server with its keys. */
-export type OwnMcpPick = { name: string; keys?: string[] };
+/** What `agents.own_mcp_servers` holds: each picked server with its keys and the tools it hides from the agent. */
+export type OwnMcpPick = { name: string; keys?: string[]; hidden?: string[] };
+
+/**
+ * The variables `server` waits for that a Vault key of the same name fills without being picked: a program on the
+ * computer only, from `vault` (the keys shared with the agent that the computer's owner may hand it).
+ */
+export const linkedKeys = (server: LocalMcpServerInfo, pick: OwnMcpPick, vault: readonly string[] | null) =>
+  server.type === "stdio" && vault
+    ? (server.needs ?? []).filter((n) => vault.includes(n) && !(pick.keys ?? []).includes(n))
+    : [];
 
 const ownMcpBlock = (
   agent: { brain: string; brainAccountId: string | null },
@@ -468,13 +485,17 @@ function currentPicks(
 }
 
 /**
- * Whether `next` lets in anything `current` doesn't: a server, or a key for one. Only whoever connected the computer
- * widens; narrowing is open to anyone who manages the agent.
+ * Whether `next` lets in anything `current` doesn't: a server, a key for one, or a tool it hid. Only whoever connected
+ * the computer widens; narrowing (hiding a tool too) is open to anyone who manages the agent.
  */
 export function widens(current: readonly OwnMcpPick[], next: readonly OwnMcpPick[]): boolean {
   return next.some((n) => {
     const was = current.find((c) => c.name === n.name);
-    return !was || (n.keys ?? []).some((k) => !(was.keys ?? []).includes(k));
+    return (
+      !was ||
+      (n.keys ?? []).some((k) => !(was.keys ?? []).includes(k)) ||
+      (was.hidden ?? []).some((h) => !(n.hidden ?? []).includes(h))
+    );
   });
 }
 
@@ -544,18 +565,30 @@ async function viewOf(
 ): Promise<OwnMcp> {
   const picks = currentPicks(agent, machine);
   const reported = reportedServers(machine);
-  const [vaultKeys, plan] = await Promise.all([
+  const owner = machine.pairedByUserId;
+  const [vaultKeys, ownersKeys, plan] = await Promise.all([
     vaultKeysFor(db, agent.orgId, agent.id, viewerId),
+    owner && owner !== viewerId ? vaultKeysFor(db, agent.orgId, agent.id, owner) : null,
     planOf(db, agent.orgId, agent.brainAccountId),
   ]);
+  const linkable = owner === viewerId ? vaultKeys : ownersKeys;
   return {
     on: picks.length > 0 || (reported === null && agent.ownMcpMachineId === machine.id),
     blocked: ownMcpBlock(agent, machine),
     ...(reported
       ? {
           servers: reported.map((s) => {
-            const pick = picks.find((p) => p.name === s.name);
-            return { ...s, on: Boolean(pick), keys: pick?.keys ?? [] };
+            const pick = picks.find((p) => p.name === s.name) ?? { name: s.name };
+            const keys = pick.keys ?? [];
+            const auto = linkedKeys(s, pick, linkable);
+            return {
+              ...s,
+              on: picks.includes(pick),
+              keys,
+              auto,
+              missing: s.type === "stdio" ? (s.needs ?? []).filter((n) => !keys.includes(n) && !auto.includes(n)) : [],
+              hidden: pick.hidden ?? [],
+            };
           }),
         }
       : {}),
@@ -598,7 +631,11 @@ export async function setAgentOwnMcp(
     next = asked.on ? null : [];
   } else {
     if (!reported) throw new ValidationError(OWN_MCP_BLOCKED.runner, "machine.own_mcp_blocked");
-    next = asked.servers.map((p) => ({ name: p.name, ...(p.keys?.length ? { keys: [...new Set(p.keys)] } : {}) }));
+    next = asked.servers.map((p) => ({
+      name: p.name,
+      ...(p.keys?.length ? { keys: [...new Set(p.keys)] } : {}),
+      ...(p.hidden?.length ? { hidden: [...new Set(p.hidden)].sort() } : {}),
+    }));
     if (new Set(next.map((p) => p.name)).size !== next.length) {
       throw new ValidationError("Each server once.", "machine.own_mcp_invalid");
     }
@@ -609,6 +646,18 @@ export async function setAgentOwnMcp(
           `${p.name} isn't one of this computer's MCP servers. Add it there with claude mcp add --scope user, then pick it.`,
           "machine.own_mcp_unknown",
         );
+      }
+      if (p.hidden) {
+        if (p.hidden.length > LOCAL_MCP_LIMITS.tools || p.hidden.some((h) => !LOCAL_MCP_TOOL.test(h))) {
+          throw new ValidationError(
+            `At most ${LOCAL_MCP_LIMITS.tools} hidden tools per server, each named as the server names it.`,
+            "machine.own_mcp_invalid",
+          );
+        }
+        const was = current.find((c) => c.name === p.name)?.hidden ?? [];
+        if (machine.protocol < OWN_MCP_TOOLS_PROTOCOL && p.hidden.some((h) => !was.includes(h))) {
+          throw new ValidationError(OWN_MCP_BLOCKED.runner, "machine.own_mcp_blocked");
+        }
       }
       if (!p.keys) continue;
       if (server.type !== "stdio") {
@@ -682,13 +731,15 @@ const OWN_MCP_BLOCKED: Record<OwnMcpBlock, string> = {
 };
 
 /** What a turn loads of the owner's servers: every one (`personal`, a runner before 100), or these by name. */
-export type OwnMcpTurn = { personal: true } | { servers: OwnMcpPick[] };
+export type OwnMcpTurn = { personal: true } | { servers: (OwnMcpPick & { auto?: string[] })[] };
 
 /**
  * `ClaudeCodeBrainDeps.ownMcp`: only for a turn on the very computer it was turned on for: on any other computer (a
  * move, a lent one) it is off. A runner at `LOCAL_MCP_PROTOCOL` gets the picked servers by name (every reported one
  * when the column is null), with a saved account too; an older one every server or none, never with a saved account,
- * and never when only some were picked.
+ * and never when only some were picked. Each server's keys are the picked ones (`keys`) and those its variables name
+ * (`linkedKeys`, `auto`: a turn loads the server without one it can't release); its hidden tools go with it, and a runner before `OWN_MCP_TOOLS_PROTOCOL`, which can't hide them,
+ * gets none of a server that hides some.
  */
 export async function agentOwnMcp(
   db: Database,
@@ -703,7 +754,24 @@ export async function agentOwnMcp(
   if (machine.protocol < LOCAL_MCP_PROTOCOL) {
     return turn.account || agent.ownMcpServers !== null ? null : { personal: true };
   }
-  const servers = currentPicks(agent, machine);
+  const reported = reportedServers(machine) ?? [];
+  const picks = currentPicks(agent, machine).filter(
+    (p) => !p.hidden?.length || machine.protocol >= OWN_MCP_TOOLS_PROTOCOL,
+  );
+  const waits = picks.some((p) => reported.find((s) => s.name === p.name)?.needs?.length);
+  const vault =
+    waits && machine.pairedByUserId ? await vaultKeysFor(db, turn.orgId, turn.agentId, machine.pairedByUserId) : null;
+  const servers = picks.map((p) => {
+    const server = reported.find((s) => s.name === p.name);
+    const keys = p.keys ?? [];
+    const auto = (server ? linkedKeys(server, p, vault) : []).slice(0, LOCAL_MCP_LIMITS.keys - keys.length);
+    return {
+      name: p.name,
+      ...(keys.length ? { keys } : {}),
+      ...(auto.length ? { auto } : {}),
+      ...(p.hidden?.length ? { hidden: p.hidden } : {}),
+    };
+  });
   return servers.length > 0 ? { servers } : null;
 }
 

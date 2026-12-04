@@ -15,6 +15,7 @@ import {
   Dialog,
   DialogBody,
   gradientOf,
+  lineAreaClip,
   paintCells,
   paintLineArea,
   useElementWidth,
@@ -517,7 +518,12 @@ function LineChart({
           setCursor(null);
         }}
       >
-        <canvas ref={area} className="chart-cells chart-line__area" data-shown={shown} />
+        <canvas
+          ref={area}
+          className="chart-cells chart-line__area"
+          data-shown={shown}
+          style={lineAreaClip(first, width, h)}
+        />
         {width > 10 && (
           <svg viewBox={`0 0 ${width} ${h}`} width={width} height={h} aria-hidden="true">
             {!spark &&

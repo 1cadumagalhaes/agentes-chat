@@ -1,29 +1,11 @@
-import {
-  type Agent,
-  useAgentAccess,
-  useAgentBrowserSettings,
-  useCatalog,
-  useComputer,
-  useTakeConnectionOffAgent,
-} from "@agenteschat/client";
+import { useAgentAccess, useAgentBrowserSettings, useCatalog, useTakeConnectionOffAgent } from "@agenteschat/client";
 import { type AccessResource, asksAt, LEVELS, type Level } from "@agenteschat/client/lib/access-levels";
 import { runCodeNote } from "@agenteschat/client/lib/brain";
-import { computerNameOf, ownMcpSummary } from "@agenteschat/client/lib/computer";
+import { computerNameOf } from "@agenteschat/client/lib/computer";
 import { errorText } from "@agenteschat/client/lib/errors";
 import { can as orgCan } from "@agenteschat/client/lib/permissions";
 import { isPersonal } from "@agenteschat/client/lib/workspace-mode";
-import {
-  Button,
-  Card,
-  EmptyState,
-  Icon,
-  InfoHint,
-  Menu,
-  MenuItem,
-  SearchField,
-  Segmented,
-  Toolbar,
-} from "@agenteschat/ui";
+import { Button, Card, EmptyState, Icon, Menu, MenuItem, SearchField, Segmented, Toolbar } from "@agenteschat/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -52,6 +34,7 @@ import { DatabaseAccessCard } from "./DatabaseAccess";
 import { MailAccessCard } from "./MailAccess";
 import { ReadOnlyNote } from "./pieces";
 import { MergeReposBlock, ReposBlock } from "./Repos";
+import { ToolServersCard } from "./ToolServersCard";
 
 type AccessFilter = "all" | "on" | "ask";
 
@@ -287,13 +270,13 @@ export function AccessTab({ part = "all" }: { part?: "all" | "basic" | "advanced
                   {builtins.length ? (
                     <ul className="level-list" aria-label={t("access.kind.builtin")}>
                       {builtins.map(row)}
-                      {!needle && filter === "all" && ownsOrManages(viewer) && <OwnMcpRow agent={agent} />}
                     </ul>
                   ) : (
                     empty
                   )}
                 </Card>
               )}
+              {advanced && !needle && filter === "all" && ownsOrManages(viewer) && <ToolServersCard agent={agent} />}
             </>
           )}
         </div>
@@ -303,49 +286,6 @@ export function AccessTab({ part = "all" }: { part?: "all" | "basic" | "advanced
         </div>
       </div>
     </>
-  );
-}
-
-/**
- * The MCP servers of the person whose computer the agent works on, as a row of their own: they follow their own
- * setting (Settings › Computer), not Run code, so they stay on with its shell off (ADR 0252 addendum 2026-12-03).
- * Nothing for an agent on no such computer.
- */
-function OwnMcpRow({ agent }: { agent: Agent }) {
-  const { t } = useTranslation();
-  const { org } = useOrg();
-  const pc = useComputer(org.id, agent.id);
-  const own = pc.data?.ownMcp;
-  const target = pc.data?.target;
-  if (!own || target?.kind !== "machine") return null;
-  const title = t("access.ownMcp.title", { machine: target.name });
-  return (
-    <li className="level-row level-row--meta ac-mediarow">
-      <span className="ac-mediarow__face">
-        <span className="connector-icon connector-icon--mono" aria-hidden="true">
-          <Icon name="plug" />
-        </span>
-      </span>
-      <span className="ac-mediarow__head">
-        <span className="level-row__name">
-          <span className="ac-hintline">
-            <span>{title}</span>
-            <InfoHint name={t("common.about", { label: title })}>{t("access.ownMcp.note")}</InfoHint>
-          </span>
-        </span>
-        <span className="ac-mediarow__meta">{ownMcpSummary(t, own)}</span>
-      </span>
-      <span className="ac-mediarow__end">
-        <Link
-          className="ac-link level-row__link"
-          to="/org/$orgId/agents/$agentId"
-          params={{ orgId: org.id, agentId: agent.id }}
-          search={{ tab: "settings", sec: "computer" }}
-        >
-          {t("access.ownMcp.change")}
-        </Link>
-      </span>
-    </li>
   );
 }
 

@@ -8,10 +8,13 @@ import { parseLocalMcpServers } from "@agenteschat/adapters/machine-protocol";
 import { sealSecret, vaultAad } from "@agenteschat/adapters/secret-box";
 import {
   hidden,
+  hiddenToolRules,
+  LocalToolsSeen,
   localMcpDefs,
   localMcpEntries,
   localMcpServers,
   localSignature,
+  localToolsOf,
   needsOf,
   openLocalKeys,
 } from "../../runner/local-mcp";
@@ -338,4 +341,46 @@ test("the CLI: mcp --relay-local <name> --task <id> reaches the owner's server, 
 test("hiding catches a value JSON escaped", () => {
   const hide = hidden([{ name: "K", value: 'a"b\\c-1234' }]);
   expect(hide(JSON.stringify({ v: 'a"b\\c-1234' }))).toBe('{"v":"[secret:K]"}');
+});
+
+test("hidden tools: deny rules by Claude Code's names, a process of their own, and every tool the owner picks from", () => {
+  const turn = {
+    servers: [
+      { name: "team.notes", hidden: ["delete_all", "not a tool"] },
+      { name: "mail" },
+      { name: "gone", hidden: ["x"] },
+    ],
+  };
+  // Only servers the turn loads; a name that isn't a tool's is dropped.
+  expect(hiddenToolRules(turn, ["team.notes", "mail"])).toEqual(["mcp__team_notes__delete_all"]);
+  expect(localSignature(turn, undefined)).not.toEqual(
+    localSignature({ servers: [{ name: "team.notes" }, { name: "mail" }, { name: "gone", hidden: ["x"] }] }, undefined),
+  );
+  const init = { tools: ["Read", "mcp__agentes__post_message", "mcp__team_notes__search", "mcp__mail__send"] };
+  expect(localToolsOf(init, turn, ["team.notes", "mail"])).toEqual({
+    "team.notes": ["delete_all", "search"],
+    mail: ["send"],
+  });
+  // A server that didn't start lists nothing: what was seen of it stays.
+  expect(localToolsOf({ tools: ["Read"] }, turn, ["mail"])).toEqual({});
+
+  const home = tempDir("local-tools-");
+  dirs.push(home);
+  const file = path.join(home, "local-mcp-tools.json");
+  const seen = new LocalToolsSeen(file);
+  expect(seen.note({ mail: ["send"] })).toBe(true);
+  expect(seen.note({ mail: ["send"] })).toBe(false);
+  // Kept across a restart, and reported with the servers the computer has.
+  expect(
+    new LocalToolsSeen(file).add([
+      { name: "mail", type: "stdio" },
+      { name: "other", type: "http" },
+    ]),
+  ).toEqual([
+    { name: "mail", type: "stdio", tools: ["send"] },
+    { name: "other", type: "http" },
+  ]);
+  expect(parseLocalMcpServers([{ name: "mail", type: "stdio", tools: ["send", "bad name", "send"] }])).toEqual([
+    { name: "mail", type: "stdio", tools: ["send"] },
+  ]);
 });

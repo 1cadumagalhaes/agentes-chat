@@ -7311,7 +7311,6 @@
       "ownMcp": {
         "title": "Usa i tuoi server MCP",
         "hint": "Claude Code carica anche i server MCP che hai aggiunto su {{machine}} con ambito utente (`claude mcp add --scope user`) e le tue impostazioni utente, e ciò che consentono viene eseguito senza chiedere in chat. Chiunque possa parlare con {{name}} può usarli.",
-        "hintPick": "Claude Code su {{machine}} carica i server attivati qui, tra quelli aggiunti lì con ambito utente (`claude mcp add --scope user`). Ognuno dei loro strumenti chiede in chat come dicono le approvazioni dell'agente, e Approva sempre memorizza uno strumento. Chi può parlare con {{name}} può usarli.",
         "blocked": {
           "brain": "Funziona solo quando l'agente usa Claude Code.",
           "system": "Su {{machine}} ogni agente lavora come un proprio utente, quindi non può leggere i tuoi.",
@@ -7322,13 +7321,6 @@
         "onlyPairer": "Solo chi possiede {{machine}} attiva un server o una chiave. Tu puoi disattivarli.",
         "plan": "Pensa con {{label}}, il piano di {{owner}}: ciò che leggono questi server va a quell'account.",
         "planOwnerless": "Pensa con {{label}}: ciò che leggono questi server va a quell'account.",
-        "kind": {
-          "stdio": "Programma sul computer",
-          "http": "Indirizzo in rete",
-          "sse": "Indirizzo in rete"
-        },
-        "needs": "Attende {{names}}",
-        "optional": "Facoltativo (ha un valore predefinito): {{names}}",
         "keys": {
           "title": "Chiavi del Vault",
           "hint": "Solo questo server MCP le riceve, nel proprio ambiente: mai Claude Code, un file o un comando. Dove gli agenti non lavorano come utenti propri, un comando deciso dell'agente può comunque leggere l'ambiente di un altro processo, quindi lì dai chiavi solo ad agenti di fiducia.",
@@ -7338,6 +7330,31 @@
           "none": "Ancora nessuna chiave del Vault condivisa con {{name}}."
         }
       }
+    },
+    "toolServers": {
+      "title": "Server di strumenti su {{machine}}",
+      "hint": "Server MCP aggiunti su {{machine}} con `claude mcp add --scope user`. {{name}} usa solo quelli elencati qui, e ogni loro strumento chiede come dicono le sue approvazioni. Chi può parlare con {{name}} può usarli.",
+      "none": "{{name}} non ne usa ancora nessuno.",
+      "add": "Aggiungi un server di strumenti",
+      "remove": "Smetti di usare {{server}}",
+      "runsOn": "Gira su {{machine}}",
+      "online": "Servizio online",
+      "ready": "Pronto",
+      "needs_one": "Manca {{count}} chiave: {{names}}",
+      "needs_many": "Mancano {{count}} chiavi: {{names}}",
+      "needs_other": "Mancano {{count}} chiavi: {{names}}",
+      "openVault": "Apri il Vault",
+      "chooseTools": "Scegli gli strumenti",
+      "toolsAll_one": "Il suo {{count}} strumento",
+      "toolsAll_many": "Tutti i {{count}} strumenti",
+      "toolsAll_other": "Tutti i {{count}} strumenti",
+      "toolsSome_one": "{{shown}} di {{count}} strumento",
+      "toolsSome_many": "{{shown}} di {{count}} strumenti",
+      "toolsSome_other": "{{shown}} di {{count}} strumenti",
+      "toolsUnknown": "I suoi strumenti compaiono qui quando {{name}} lo avrà usato.",
+      "toolsHint": "{{name}} non vede mai uno strumento non spuntato, e una chiamata a esso viene rifiutata.",
+      "advanced": "Avanzate",
+      "linked": "Collegate per nome: {{names}}"
     },
     "settings": {
       "sections": "Sezioni delle impostazioni",
@@ -14063,11 +14080,9 @@
     "filesOnlyShell": "Solo file: legge e modifica i file nelle sue cartelle con gli strumenti per i file del suo programma, senza terminale.",
     "filesOnlyLocked": "Solo file: il programma di questo agente non si può limitare ai suoi strumenti per i file, quindi legge e modifica i file con gli strumenti di agentes.chat, senza terminale.",
     "ownMcp": {
-      "title": "Server MCP su {{machine}}",
       "off": "Disattivati",
       "every": "Tutti i server lì",
-      "note": "Un'impostazione a sé, separata da Eseguire codice: restano attivi senza terminale, e ogni strumento chiede come dicono le approvazioni.",
-      "change": "Modifica"
+      "note": "Un'impostazione a sé, separata da Eseguire codice: restano attivi senza terminale, e ogni strumento chiede come dicono le approvazioni."
     },
     "noTools": "Ancora nessuno strumento.",
     "toolsMore_one": "{{tools}} e {{count}} altro",
@@ -23065,7 +23080,7 @@
       "alerted": "ha avvisato: {{text}}",
       "changed": "Modificato: {{text}}",
       "ask": "Chiedi una modifica",
-      "askPlaceholder": "Es.: dividilo per canale, o confrontalo con la stessa settimana dell'anno scorso",
+      "askPlaceholder": "Es.: un altro periodo o un altro confronto",
       "askTo": "a {{name}}",
       "send": "Invia",
       "sent": "{{name}} sta rifacendo il widget.",
