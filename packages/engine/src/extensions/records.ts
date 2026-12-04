@@ -33,6 +33,7 @@ import {
 import { UUID } from "../authority";
 import { ConflictError, ForbiddenError, NotFoundError, TooManyError, ValidationError } from "../errors";
 import { requirePermission } from "../organizations";
+import { queryContent, readerChain } from "./content";
 import { publishExtensionRecords } from "./events";
 import { activeExtension, type LoadedExtension } from "./store";
 
@@ -43,7 +44,8 @@ const R = schema.extensionRecords;
  * records' JSON with every name checked against the package's schema and every value sent as a parameter, and the
  * writes, each checked by the same rules a person's screen and an agent's tool share (`checkRecord`). What a person
  * may write is what the extension's screens write (`bundle.ops`); what an agent may, what its table lets agents do
- * (`agentAccess`), on top of its grant, which the Tool Gateway checks.
+ * (`agentAccess`), on top of its grant, which the Tool Gateway checks. A content table's records come with the
+ * package and are read from it (`content.ts`, ADR 0275 §12), through the same query plan (`planConditions`).
  */
 
 export interface RecordQuery {
@@ -74,6 +76,14 @@ export type RecordWriteResult = { ok: true; record: AtoRecord | null } | { ok: f
 /** Who writes: a person from a screen, or an agent through its tools. */
 export type RecordActor = { type: "person"; userId: string } | { type: "agent"; agentId: string };
 
+/**
+ * Who reads, for a content table's texts in the package's languages (ADR 0275 §12): a person's language; none (an
+ * agent) reads them as agents read the extension's other texts, in its default language.
+ */
+export interface RecordReader {
+  locale?: string | null;
+}
+
 export interface RecordDeps {
   pubsub?: PubSub;
   rateLimiter?: RateLimiter;
@@ -95,7 +105,7 @@ const SYSTEM = {
   createdBy: R.createdBy,
   updatedBy: R.updatedBy,
 } as const;
-type SystemName = keyof typeof SYSTEM;
+export type SystemName = keyof typeof SYSTEM;
 const isSystem = (name: string): name is SystemName => Object.hasOwn(SYSTEM, name);
 
 export function tableOf(bundle: Bundle, name: string): TableSpec {
@@ -123,10 +133,10 @@ export function recordOut(table: TableSpec, row: RecordRow): AtoRecord {
 
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 const blank = (v: unknown) => v === null || v === undefined || v === "";
-const truthy = (v: unknown) => !(v === false || v === 0 || blank(v));
+export const truthy = (v: unknown) => !(v === false || v === 0 || blank(v));
 
 /** A value as the field stores it, or undefined when no record could hold it. */
-function stored(field: FieldSpec, v: unknown): unknown {
+export function stored(field: FieldSpec, v: unknown): unknown {
   if (blank(v)) return undefined;
   const r = checkValue(field, v);
   return r.ok && r.value !== null ? r.value : undefined;
@@ -165,7 +175,7 @@ function dataCondition(name: string, field: FieldSpec, op: WhereOp, value: unkno
   }
 }
 
-function instant(v: unknown): Date | null {
+export function instant(v: unknown): Date | null {
   if (typeof v !== "string" || v.length > 40) return null;
   const at = new Date(/^\d{4}-\d{2}-\d{2}$/.test(v) ? `${v}T00:00:00Z` : v);
   return Number.isNaN(at.getTime()) ? null : at;
@@ -209,8 +219,17 @@ function systemCondition(name: SystemName, op: WhereOp, value: unknown): SQL | n
   return lte(col, ref);
 }
 
-function conditions(table: TableSpec, q: RecordQuery): SQL[] {
-  const out: SQL[] = [];
+/**
+ * One condition of a query with its names checked against the table, and the search's words: what both a table's SQL
+ * (`conditions`) and a content table in memory (`content.ts`) run, so they refuse and keep the same things.
+ */
+export type Condition =
+  | { kind: "system"; name: SystemName; op: WhereOp; value: unknown }
+  | { kind: "field"; name: string; field: FieldSpec; op: WhereOp; value: unknown }
+  | { kind: "word"; word: string };
+
+export function planConditions(table: TableSpec, q: RecordQuery): Condition[] {
+  const out: Condition[] = [];
   const where = q.where ?? [];
   if (where.length > MAX_CONDITIONS) {
     throw new ValidationError(`A query has at most ${MAX_CONDITIONS} conditions`, "extension.bad_query");
@@ -221,36 +240,78 @@ function conditions(table: TableSpec, q: RecordQuery): SQL[] {
     }
     // An empty value means no condition: a search box left blank filters nothing.
     if (blank(c.value)) continue;
-    let condition: SQL | null;
-    if (isSystem(c.field)) condition = systemCondition(c.field, c.op, c.value);
+    if (isSystem(c.field)) out.push({ kind: "system", name: c.field, op: c.op, value: c.value });
     else {
       const field = Object.hasOwn(table.fields, c.field) ? table.fields[c.field] : undefined;
       if (!field) throw new ValidationError(`No field "${c.field}"`, "extension.bad_query", { field: c.field });
-      condition = dataCondition(c.field, field, c.op, c.value);
+      out.push({ kind: "field", name: c.field, field, op: c.op, value: c.value });
     }
-    if (condition) out.push(condition);
   }
   if (typeof q.search === "string") {
     for (const word of foldText(q.search).split(/\s+/).filter(Boolean).slice(0, MAX_WORDS)) {
-      out.push(sql`${R.searchText} like ${`%${escapeLike(word.slice(0, 100))}%`}`);
+      out.push({ kind: "word", word: word.slice(0, 100) });
     }
   }
   return out;
 }
 
-function ordering(table: TableSpec, q: RecordQuery): SQL[] {
-  if (!q.order) return [sql`${R.id} desc`];
-  const dir = q.desc ? sql`desc nulls last` : sql`asc nulls last`;
-  if (isSystem(q.order)) return [sql`${SYSTEM[q.order]} ${dir}`, sql`${R.id} desc`];
+function conditions(table: TableSpec, q: RecordQuery): SQL[] {
+  const out: SQL[] = [];
+  for (const c of planConditions(table, q)) {
+    const condition =
+      c.kind === "system"
+        ? systemCondition(c.name, c.op, c.value)
+        : c.kind === "field"
+          ? dataCondition(c.name, c.field, c.op, c.value)
+          : sql`${R.searchText} like ${`%${escapeLike(c.word)}%`}`;
+    if (condition) out.push(condition);
+  }
+  return out;
+}
+
+/** What a list is sorted by (null: newest first), its name checked against the table. */
+export function orderPlan(table: TableSpec, q: RecordQuery): { name: string; system: boolean } | null {
+  if (!q.order) return null;
+  if (isSystem(q.order)) return { name: q.order, system: true };
   if (!Object.hasOwn(table.fields, q.order)) {
     throw new ValidationError(`No field "${q.order}"`, "extension.bad_query", { field: q.order });
   }
-  return [sql`(${R.data} -> ${q.order}) ${dir}`, sql`${R.id} desc`];
+  return { name: q.order, system: false };
 }
 
-/** Runs one query of an extension's screen or tool. Names are checked against the package; values are parameters. */
-export async function queryRecords(db: Executor, ext: LoadedExtension, q: RecordQuery): Promise<RecordQueryResult> {
+function ordering(table: TableSpec, q: RecordQuery): SQL[] {
+  const order = orderPlan(table, q);
+  if (!order) return [sql`${R.id} desc`];
+  const dir = q.desc ? sql`desc nulls last` : sql`asc nulls last`;
+  if (order.system) return [sql`${SYSTEM[order.name as SystemName]} ${dir}`, sql`${R.id} desc`];
+  return [sql`(${R.data} -> ${order.name}) ${dir}`, sql`${R.id} desc`];
+}
+
+/** The number field a sum adds up, or a refusal. */
+export function sumField(table: TableSpec, name: string): FieldSpec {
+  const field = Object.hasOwn(table.fields, name) ? table.fields[name] : undefined;
+  if (!field || (field.type !== "number" && field.type !== "money")) {
+    throw new ValidationError(`"${name}" isn't a number field`, "extension.bad_query", { field: name });
+  }
+  return field;
+}
+
+/** How many rows a list gives: what it asks, 1 to `LIMITS.queryRows`, else `DEFAULT_ROWS`. */
+export const rowLimit = (q: RecordQuery) =>
+  Math.max(1, Math.min(Math.floor(q.limit ?? DEFAULT_ROWS), LIMITS.queryRows));
+
+/**
+ * Runs one query of an extension's screen or tool. Names are checked against the package; values are parameters. A
+ * content table is read from the package in the reader's language (ADR 0275 §12).
+ */
+export async function queryRecords(
+  db: Executor,
+  ext: LoadedExtension,
+  q: RecordQuery,
+  reader: RecordReader = {},
+): Promise<RecordQueryResult> {
   const table = tableOf(ext.bundle, q.table);
+  if (table.content === true) return queryContent(ext, q, readerChain(ext.bundle, reader.locale));
   const scope = [eq(R.orgId, ext.row.orgId), eq(R.extensionId, ext.row.id), eq(R.tableName, q.table)];
   if (q.id !== undefined) {
     if (typeof q.id !== "string" || !UUID.test(q.id)) return { record: null };
@@ -266,10 +327,7 @@ export async function queryRecords(db: Executor, ext: LoadedExtension, q: Record
     return { value: Number(row?.n ?? 0) };
   }
   if (q.sum !== undefined) {
-    const field = Object.hasOwn(table.fields, q.sum) ? table.fields[q.sum] : undefined;
-    if (!field || (field.type !== "number" && field.type !== "money")) {
-      throw new ValidationError(`"${q.sum}" isn't a number field`, "extension.bad_query", { field: q.sum });
-    }
+    sumField(table, q.sum);
     const [row] = await db
       .select({
         total: sql<
@@ -281,13 +339,12 @@ export async function queryRecords(db: Executor, ext: LoadedExtension, q: Record
     const total = Number(row?.total ?? 0);
     return { value: Number.isFinite(total) ? total : 0 };
   }
-  const limit = Math.max(1, Math.min(Math.floor(q.limit ?? DEFAULT_ROWS), LIMITS.queryRows));
   const rows = await db
     .select()
     .from(R)
     .where(where)
     .orderBy(...ordering(table, q))
-    .limit(limit);
+    .limit(rowLimit(q));
   return { rows: rows.map((r) => recordOut(table, r)) };
 }
 
@@ -337,6 +394,12 @@ export async function writeRecord(
     throw new ValidationError(`No operation "${String(w.op)}"`, "extension.bad_write");
   }
   const table = tableOf(ext.bundle, w.table);
+  if (table.content === true) {
+    // It came with the package: nobody writes it, from a screen, the API or a tool (ADR 0275 §12).
+    throw new ForbiddenError("This came with the extension and can't be changed", "extension.op_not_allowed", {
+      op: `${w.table}.${w.op}`,
+    });
+  }
   const allowed = allowedFields(ext, table, actor, w);
   await limitWrites(deps, ext.row.orgId, actor);
   const by = actorRef(actor);
@@ -428,7 +491,7 @@ export type BatchQueryResult =
 
 /**
  * `POST …/extensions/{id}/query`: a screen's queries in one request, each answered on its own (one bad query doesn't
- * blank the others). Every member reads an installed extension's records.
+ * blank the others). Every member reads an installed extension's records; content in `locale` (ADR 0275 §12).
  */
 export async function queryExtensionRecords(
   db: Database,
@@ -436,6 +499,7 @@ export async function queryExtensionRecords(
   orgId: string,
   extensionId: string,
   queries: readonly RecordQuery[],
+  locale?: string | null,
 ): Promise<BatchQueryResult[]> {
   await requirePermission(db, actorId, orgId, "read");
   if (queries.length > MAX_BATCH) {
@@ -445,7 +509,7 @@ export async function queryExtensionRecords(
   const out: BatchQueryResult[] = [];
   for (const q of queries) {
     try {
-      out.push({ ok: true, result: await queryRecords(db, ext, q) });
+      out.push({ ok: true, result: await queryRecords(db, ext, q, { locale }) });
     } catch (error) {
       if (!(error instanceof ValidationError)) throw error;
       out.push({ ok: false, error: { code: error.code, message: error.message } });

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "big-buck-bunny",
+    "course": "storytelling",
+    "sequence": 1,
+    "title": { "t": "catalog.big-buck-bunny.title" },
+    "notes": { "t": "catalog.big-buck-bunny.notes" },
+    "video": "https://vimeo.com/1084537"
+  },
+  {
+    "id": "spring",
+    "course": "storytelling",
+    "sequence": 2,
+    "title": { "t": "catalog.spring.title" },
+    "notes": { "t": "catalog.spring.notes" },
+    "video": "https://www.youtube.com/watch?v=WhWc3b3KhnY"
+  },
+  {
+    "id": "coffee-run",
+    "course": "storytelling",
+    "sequence": 3,
+    "title": { "t": "catalog.coffee-run.title" },
+    "notes": { "t": "catalog.coffee-run.notes" },
+    "video": "https://www.youtube.com/watch?v=PVGeM40dABA"
+  },
+  {
+    "id": "elephants-dream",
+    "course": "open-movies",
+    "sequence": 1,
+    "title": { "t": "catalog.elephants-dream.title" },
+    "notes": { "t": "catalog.elephants-dream.notes" },
+    "video": "https://vimeo.com/1132937"
+  },
+  {
+    "id": "sintel",
+    "course": "open-movies",
+    "sequence": 2,
+    "title": { "t": "catalog.sintel.title" },
+    "notes": { "t": "catalog.sintel.notes" },
+    "video": "https://www.youtube.com/watch?v=eRsGyueVLvQ"
+  },
+  {
+    "id": "tears-of-steel",
+    "course": "open-movies",
+    "sequence": 3,
+    "title": { "t": "catalog.tears-of-steel.title" },
+    "notes": { "t": "catalog.tears-of-steel.notes" },
+    "video": "https://www.youtube.com/watch?v=R6MlUcmOul8"
+  },
+  {
+    "id": "big-buck-bunny-trailer",
+    "course": "trailers",
+    "sequence": 1,
+    "title": { "t": "catalog.big-buck-bunny-trailer.title" },
+    "notes": { "t": "catalog.big-buck-bunny-trailer.notes" },
+    "video": "https://download.blender.org/peach/trailer/trailer_iphone.m4v"
+  },
+  {
+    "id": "sintel-trailer",
+    "course": "trailers",
+    "sequence": 2,
+    "title": { "t": "catalog.sintel-trailer.title" },
+    "notes": { "t": "catalog.sintel-trailer.notes" },
+    "video": "https://download.blender.org/durian/trailer/sintel_trailer-720p.mp4"
+  },
+  {
+    "id": "agent-327",
+    "course": "trailers",
+    "sequence": 3,
+    "title": { "t": "catalog.agent-327.title" },
+    "notes": { "t": "catalog.agent-327.notes" },
+    "video": "https://www.youtube.com/watch?v=mN0zPOpADL4"
+  }
+]

@@ -104,10 +104,13 @@ const many = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
 function summary(bundle: Bundle, checked: CheckedPackage): string {
   const m = bundle.manifest;
+  // The records its content tables come with (ADR 0275 §12).
+  const content = Object.values(bundle.content ?? {}).reduce((n, records) => n + records.length, 0);
   const parts = [
     many(m.pages.length, "page"),
     many(Object.keys(bundle.views).length, "view"),
     many(Object.keys(bundle.schema.tables).length, "table"),
+    ...(content > 0 ? [many(content, "content record")] : []),
   ];
   const signed = checked.signingKey ? `signed, key ${keyFingerprint(checked.signingKey)}` : "not signed";
   return `${m.id} ${m.version}: ok (${parts.join(", ")}; ${signed})`;

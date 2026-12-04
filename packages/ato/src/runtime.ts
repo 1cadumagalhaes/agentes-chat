@@ -11,6 +11,7 @@ import {
   type FormModel,
   type FrameApi,
   type MediaEvents,
+  personOf,
   type ResolveContext,
   resolveNode,
 } from "./resolve";
@@ -277,8 +278,9 @@ export class AtoController {
         return o ? { label: staticText(o.label, tr, this.chain), tone: o.tone ?? "neutral", index } : null;
       },
       person: (id) => {
-        const m = /^(user|agent):(.+)$/.exec(id);
-        if (m) return host.directory.name(m[2] as string, m[1] === "agent");
+        const p = personOf(id, false);
+        if (!p) return null;
+        if (id.includes(":")) return host.directory.name(p.id, p.agent);
         return host.directory.name(id, false) ?? host.directory.name(id, true);
       },
     };

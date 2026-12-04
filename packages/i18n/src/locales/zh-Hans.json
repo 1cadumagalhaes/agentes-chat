@@ -17918,6 +17918,10 @@
       "records": "记录",
       "recordsText": "在此工作区中保存{{tables}}。移除后这些记录也会被删除。",
       "noRecords": "不保存任何记录。",
+      "content": "内容",
+      "contentText": "附带{{what}}。",
+      "contentItem": "{{n}}个{{name}}",
+      "contentRead": "只读：工作区中的任何人都无法更改。",
       "screens": "在其页面上，用户可以",
       "op": {
         "insert": "创建",
@@ -17949,6 +17953,7 @@
     },
     "change": {
       "table": "保存{{table}}的记录",
+      "contentTable": "附带{{table}}（只读）",
       "agentsRead": "允许你选定的智能体读取{{table}}",
       "agentsWrite": "允许你选定的智能体创建和编辑{{table}}",
       "agentsDelete": "允许你选定的智能体删除{{table}}",

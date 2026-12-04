@@ -35,60 +35,15 @@
             }
           }
         }
-      },
-      {
-        "type": "Menu",
-        "icon": "more",
-        "visible": "=data.course",
-        "items": [
-          {
-            "label": { "t": "course.edit" },
-            "icon": "edit",
-            "on": { "press": { "open": "edit-course", "params": { "id": "=params.id" } } }
-          },
-          {
-            "label": { "t": "course.delete" },
-            "icon": "trash",
-            "tone": "danger",
-            "visible": "=count(data.lessons) == 0",
-            "on": { "press": [{ "data.delete": "courses", "id": "=params.id" }, { "close": true }] }
-          }
-        ]
       }
     ],
     "children": [
       { "type": "Empty", "visible": "=!data.course", "icon": "play", "title": { "t": "course.gone" } },
-      {
-        "type": "Embed",
-        "visible": "=data.course.intro && (contains(data.course.intro, 'youtu') || contains(data.course.intro, 'vimeo.com') || contains(data.course.intro, 'loom.com'))",
-        "source": "=data.course.intro",
-        "title": { "t": "course.intro" }
-      },
-      {
-        "type": "Video",
-        "visible": "=data.course.intro && !contains(data.course.intro, 'youtu') && !contains(data.course.intro, 'vimeo.com') && !contains(data.course.intro, 'loom.com')",
-        "source": "=data.course.intro",
-        "title": { "t": "course.intro" }
-      },
       { "type": "Text", "visible": "=data.course.summary", "value": "=data.course.summary", "style": "muted" },
       {
         "type": "Section",
         "visible": "=data.course",
         "title": { "t": "course.lessons" },
-        "actions": [
-          {
-            "type": "Button",
-            "label": { "t": "course.newLesson" },
-            "icon": "plus",
-            "variant": "ghost",
-            "on": {
-              "press": {
-                "open": "new-lesson",
-                "params": { "course": "=params.id", "next": "=(max(data.lessons, 'sequence') ?? 0) + 1" }
-              }
-            }
-          }
-        ],
         "children": [
           {
             "type": "List",
@@ -101,12 +56,7 @@
               "tone": "=first(data.mine, it.lesson == item.id).done ? 'success' : 'neutral'"
             },
             "on": { "press": { "open": "lesson", "params": { "id": "=item.id", "course": "=params.id" } } },
-            "empty": {
-              "type": "Empty",
-              "icon": "play",
-              "title": { "t": "course.noLessons" },
-              "text": { "t": "course.noLessonsText" }
-            }
+            "empty": { "type": "Empty", "icon": "play", "title": { "t": "course.noLessons" } }
           }
         ]
       },

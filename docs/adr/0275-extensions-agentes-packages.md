@@ -7,11 +7,12 @@
   and outside text), ADR 0064 (the team's record of outside actions), ADR 0173 (an agent's approvals level), ADR 0252
   (runs an integration app's message starts)
 - Code: language `packages/ato` (`bundle.ts` the package and what it may do, `manifest.ts`, `schema.ts` tables and
-  record checks, `view.ts` views and actions, `catalog.ts` components and icons, `expr.ts` and `functions.ts` formulas,
-  `resolve.ts` and `nodes.ts` what the apps draw, `runtime.ts` a screen's state, queries and actions, `tools.ts` agents'
-  tools, `video.ts` videos' addresses and the players' messages, `limits.ts`, `version.ts`); engine
-  `packages/engine/src/extensions/*` (`package.ts` a file or an address, `install.ts`, `records.ts`, `access.ts`,
-  `tools.ts`, `store.ts`, `events.ts`); tables `packages/db/src/schema/extensions.ts` (migration 0392); routes
+  record checks, `content.ts` the records a package comes with, `view.ts` views and actions, `catalog.ts` components and
+  icons, `expr.ts` and `functions.ts` formulas, `resolve.ts` and `nodes.ts` what the apps draw, `runtime.ts` a screen's
+  state, queries and actions, `tools.ts` agents' tools, `video.ts` videos' addresses and the players' messages,
+  `limits.ts`, `version.ts`); engine `packages/engine/src/extensions/*` (`package.ts` a file or an address,
+  `install.ts`, `records.ts`, `content.ts` the package's records read in memory, `access.ts`, `tools.ts`, `store.ts`,
+  `events.ts`); tables `packages/db/src/schema/extensions.ts` (migration 0392); routes
   `apps/server/src/routes/app/extensions.ts`; the video player page `apps/server/src/video-page.ts` (`/embed/video`);
   client `packages/client/src/extensions/*`; web `components/extensions/*` (videos in `AtoVideo.tsx`),
   `pages/ExtensionPage.tsx`, routes `org.$orgId.extensions.*`, `pages/agent/ExtensionAccess.tsx`; phone videos
@@ -135,7 +136,7 @@ runtime for others' code nor the publisher's server.
    order and a limit, or a count or a sum; a screen's queries go in one request (up to 12). A record holds up to
    32 KB, a table up to 50,000 records, a query returns up to 500, and a person or an agent writes up to 120 a minute
    in a workspace. An update that drops a table or a field keeps the data: a record reads with the fields its table
-   declares now.
+   declares now. The records a package comes with are §12's.
 
 7. **Agents.** Each table gives tools written by us, never by the package: `<prefix>_<table>_find`, `_create`,
    `_update` and `_delete` (the prefix is the id's last word, unique in the workspace and kept as other extensions come
@@ -245,6 +246,40 @@ runtime for others' code nor the publisher's server.
     says nothing back: its videos play without `progress`, `end` or a start, and since one can't be paused, another
     video starting puts it back to its cover.
 
+12. **Content that comes with the package.** A table may say `"content": true`: its records come in the package, in
+    `data/content/<table>.json`, a list of objects each with an `id` (lowercase letters, digits and dashes, up to 64,
+    unique in its table: its key) and the table's fields, each checked as a write is (`checkRecord`). A text field's
+    value may be a text of the package's languages (`{ "t": key }`, alone), checked as every other text key is, and
+    the record as each of the package's languages reads it must pass the check too, so a catalog, an FAQ, a price list
+    or a training library reads in each person's language. A content table without its file, a file for a table that
+    isn't content or doesn't exist, and a bad or repeated id are refused when the package is read, each at its place.
+    A table brings up to 500 records in a file of up to 2 MB, a record holds up to 32 KB as any other (§6), and the
+    files count toward the package's size (§2).
+
+    Nobody writes it. A view's `data.*` action on a content table is refused when the package is read
+    (`ato.content_read_only`), so `Bundle.ops` never holds one and the API refuses any write to it
+    (`extension.op_not_allowed`); nor can it be a sensitive operation. Its `agents` may only grant reading, and an
+    agent gets only its find tool, whose description says the records came with the extension and can't be changed.
+
+    It is read from the installed package, never copied into `extension_records`. A query of a content table (one by
+    id, a list with its conditions, search, order and limit, a count, a sum) runs the plan a table's SQL runs
+    (`planConditions`, `orderPlan`), in memory, with the same answers and the same refusals, which a test holds by
+    running the same queries on the same records through both. A record's `id` is its key, its `createdAt` and
+    `updatedAt` the install's, and its `createdBy` and `updatedBy` the package (`package:<id>`), which no app draws as
+    a person (`personOf`). Its texts come in the reader's language through the package's languages, an agent's in the
+    package's default one, as the extension's other texts for agents; a search finds a record by its words in any of
+    them. Left unordered it reads in its file's order. Another table points at a content record by its key in a text
+    field (a lesson's progress keeps the lesson's key), and every place that takes a record's id takes a key for a
+    content table and still requires a real id elsewhere; a field typed as a reference to another table is still §10's.
+    It changes only with the install: an update brings its records, and every screen reads them again
+    (`extension.changed`).
+
+    The review says what comes with the package, counted with each table's names ("Comes with 3 courses and 9
+    lessons": its `item` for one, its `label` for more), apart from the records the workspace keeps. To
+    `capabilitiesOf` a content table is a table that agents may read and nobody writes: an update that adds, changes
+    or removes its records asks nothing new, a new content table asks as a new table does, and a table that becomes
+    content asks nothing (agents can do less), its stored records kept, unread while it stays content.
+
 ## Consequences
 
 - Installing an extension can't run anything: the most a package can do is show screens and keep records within its
@@ -252,6 +287,8 @@ runtime for others' code nor the publisher's server.
 - An extension looks and behaves like the product on the web, the desktop and the phone, in the person's language
   and theme, with the design system's accessibility. It needs no server of the publisher's: a self-host gets it with
   Postgres only.
+- A package can come with its own records (a catalog, an FAQ, a training library), read in each person's language
+  and kept by no workspace: changing them is shipping a new version.
 - Agents work with the same records under the same rules as people, through the gateways that already check grants,
   approvals and outside text; nothing new holds a key.
 - What can be built is what the components can do: CRMs, support desks, trackers, boards, reports and video courses,

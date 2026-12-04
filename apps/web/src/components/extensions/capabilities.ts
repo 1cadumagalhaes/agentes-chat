@@ -42,7 +42,10 @@ export function changeText(t: TFunction, code: string, tables: readonly Extensio
     case "embeds":
       return t("extensions.change.embeds");
     case "table":
-      return t("extensions.change.table", { table });
+      // A content table comes with its records, read only (ADR 0275 §12): nothing is kept in the workspace.
+      return tableOf(tables, arg)?.content != null
+        ? t("extensions.change.contentTable", { table })
+        : t("extensions.change.table", { table });
     case "agents.read":
       return t("extensions.change.agentsRead", { table });
     case "agents.write":

@@ -45,6 +45,8 @@ export interface ExtensionTableInfo {
   item: string;
   fields: number;
   agents: { read: boolean; write: boolean; delete: boolean };
+  /** A content table's records that come with the package (read only, ADR 0275 §12); null for a table people write. */
+  content: number | null;
 }
 
 /** An install with the package its screens run (without the agents' guide). */

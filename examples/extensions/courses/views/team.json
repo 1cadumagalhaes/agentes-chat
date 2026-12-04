@@ -24,6 +24,7 @@
       },
       {
         "type": "Columns",
+        "visible": "=count(data.progress, it.done) > 0",
         "children": [
           {
             "type": "Chart",

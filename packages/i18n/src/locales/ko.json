@@ -17841,6 +17841,10 @@
       "records": "레코드",
       "recordsText": "이 워크스페이스에 {{tables}}을(를) 보관해요. 삭제하면 함께 사라져요.",
       "noRecords": "보관하는 레코드가 없어요.",
+      "content": "콘텐츠",
+      "contentText": "{{what}}이(가) 함께 제공돼요.",
+      "contentItem": "{{name}} {{n}}개",
+      "contentRead": "읽기 전용이에요. 워크스페이스에서 누구도 바꿀 수 없어요.",
       "screens": "화면에서 사람이 할 수 있는 일",
       "op": {
         "insert": "만들기",
@@ -17872,6 +17876,7 @@
     },
     "change": {
       "table": "{{table}} 레코드를 보관해요",
+      "contentTable": "{{table}}을(를) 함께 제공해요 (읽기 전용)",
       "agentsRead": "선택한 에이전트가 {{table}}을(를) 읽을 수 있게 해요",
       "agentsWrite": "선택한 에이전트가 {{table}}을(를) 만들고 편집할 수 있게 해요",
       "agentsDelete": "선택한 에이전트가 {{table}}을(를) 삭제할 수 있게 해요",

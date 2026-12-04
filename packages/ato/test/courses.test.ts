@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
-import { type Bundle, capabilitiesOf, readPackage } from "../src/bundle";
+import { type Bundle, capabilitiesOf, readPackage, translationsOf } from "../src/bundle";
+import { packageAuthor, readContent } from "../src/content";
 import type { ViewParams } from "../src/expr";
+import { localeChain } from "../src/i18n";
 import { issueLine } from "../src/issues";
 import type { RFrame, RList, RNode, RPage } from "../src/nodes";
 import { AtoController } from "../src/runtime";
@@ -10,8 +12,9 @@ import type { MediaReport } from "../src/video";
 import { EXAMPLES, memoryHost, readFolder, settle } from "./helpers";
 
 /**
- * The courses example (ADR 0275 §11) used as a team would: a lesson's video saves where the person stopped, the next
- * visit starts there, and the course's main button picks the lesson to watch.
+ * The courses example (ADR 0275 §11) used as a team would: its courses and lessons come with the package (§12), a
+ * lesson's video saves where the person stopped, the next visit starts there, and the course's main button picks the
+ * lesson to watch.
  */
 
 function courses(): Bundle {
@@ -21,37 +24,54 @@ function courses(): Bundle {
 }
 
 const at = (day: number) => `2026-12-0${day}T10:00:00.000Z`;
+const INSTALLED = "2026-12-01T09:00:00.000Z";
 
-const record = (id: string, fields: Record<string, unknown>, updatedAt = at(1)): AtoRecord => ({
+/**
+ * A content table's records as the server serves them to a person reading `locale`: their keys as ids, the install's
+ * times, the package as author. Seeded from the last to the first, so the host's newest first reads them in the
+ * file's order, as the server does.
+ */
+function content(table: string, locale = "en", bundle = courses()): AtoRecord[] {
+  const tr = translationsOf(bundle);
+  const chain = localeChain([locale], Object.keys(bundle.locales), tr.defaultLocale);
+  const author = packageAuthor(bundle.manifest.id);
+  return (bundle.content?.[table] ?? [])
+    .map((c) => ({
+      id: c.id,
+      createdAt: INSTALLED,
+      updatedAt: INSTALLED,
+      createdBy: author,
+      updatedBy: author,
+      ...readContent(c, tr, chain),
+    }))
+    .reverse();
+}
+
+/** Ana's progress in a lesson of the course `storytelling`. */
+const mine = (id: string, lesson: string, fields: Record<string, unknown>, updatedAt = at(1)): AtoRecord => ({
   id,
   createdAt: at(1),
   updatedAt,
   createdBy: "user:u1",
   updatedBy: "user:u1",
+  lesson,
+  course: "storytelling",
+  person: "u1",
+  position: 0,
+  duration: 600,
+  percent: 0,
   ...fields,
 });
 
-const lessonOf = (id: string, sequence: number, title: string, video: string) =>
-  record(id, { course: "c1", title, video, sequence });
-
-/** Ana's progress in a lesson of the course `c1`. */
-const mine = (id: string, lesson: string, fields: Record<string, unknown>, updatedAt = at(1)): AtoRecord =>
-  record(id, { lesson, course: "c1", person: "u1", position: 0, duration: 600, percent: 0, ...fields }, updatedAt);
-
-/** The course `c1` with three lessons: two on YouTube (the second's address starts it at 0:15), one on Vimeo. */
-function seed(progress: AtoRecord[] = []) {
-  return {
-    courses: [record("c1", { title: "Onboarding" })],
-    lessons: [
-      lessonOf("l1", 1, "Welcome to Acme", "https://www.youtube.com/watch?v=acmeLesson1"),
-      lessonOf("l2", 2, "Your first week", "https://youtu.be/acmeLesson2?t=15"),
-      lessonOf("l3", 3, "Asking for help", "https://vimeo.com/123456789"),
-    ],
-    progress,
-  };
+/**
+ * The package's courses and lessons, and Ana's progress. Its first course, `storytelling`, has three lessons: Big Buck
+ * Bunny on Vimeo, then Spring and Coffee Run on YouTube.
+ */
+function seed(progress: AtoRecord[] = [], lessons = content("lessons")) {
+  return { courses: content("courses"), lessons, progress };
 }
 
-const lessonPage = (id: string) => ({ view: "lesson", params: { id, course: "c1" } });
+const lessonPage = (id: string, course = "storytelling") => ({ view: "lesson", params: { id, course } });
 
 const top = (c: AtoController): RFrame => c.getSnapshot().at(-1) as RFrame;
 
@@ -67,15 +87,16 @@ function findAll<T extends RNode["type"]>(node: RNode | null, type: T, out: Extr
   return out;
 }
 
-/** The lesson's player, as the app drew it last. */
-function embed(c: AtoController) {
-  const node = findAll(top(c).root, "Embed")[0];
-  if (!node) throw new Error("expected the lesson's video");
-  return node;
+/** The lesson's player, as the app drew it last: a site's (`Embed`) or the app's own, for a file (`Video`). */
+function player(c: AtoController) {
+  const root = top(c).root;
+  const drawn = [...findAll(root, "Embed"), ...findAll(root, "Video")];
+  if (drawn.length !== 1) throw new Error(`expected the lesson's one video, got ${drawn.length}`);
+  return drawn[0] as NonNullable<(typeof drawn)[number]>;
 }
 
 /** What the player says, through the node drawn last, as a renderer does. */
-const report = (c: AtoController, r: MediaReport) => embed(c).report(r);
+const report = (c: AtoController, r: MediaReport) => player(c).report(r);
 
 /** A second at a time, from `from` to `to`, as a player's time updates come. */
 function watch(c: AtoController, from: number, to: number) {
@@ -85,56 +106,101 @@ function watch(c: AtoController, from: number, to: number) {
 const rows = (list: RList | undefined) => list?.rows.map((r) => [r.title, r.subtitle, r.meta]);
 
 describe("the courses example", () => {
-  test("reads clean, and says what it can do before it is installed", () => {
+  test("reads clean, comes with its courses and lessons, and says what it can do before it is installed", () => {
     const bundle = courses();
     expect(bundle.manifest.id).toBe("acme.courses");
     expect(bundle.guide).toContain("# Courses");
     expect(bundle.readme).toContain("A video's site is reached only when someone presses play");
     expect(bundle.readmes["pt-BR"]).toContain("só é acessado quando alguém aperta o play");
-    expect(Object.keys(bundle.views).sort()).toEqual([
-      "course",
-      "courses",
-      "edit-course",
-      "edit-lesson",
-      "lesson",
-      "new-course",
-      "new-lesson",
-      "team",
-    ]);
+    expect(Object.keys(bundle.views).sort()).toEqual(["course", "courses", "lesson", "team"]);
+    // Courses and lessons only read: its screens write progress alone, and agents read all three.
     expect(capabilitiesOf(bundle)).toEqual({
       tables: [
-        { name: "courses", agents: { read: true, write: true, delete: false } },
-        { name: "lessons", agents: { read: true, write: true, delete: false } },
+        { name: "courses", agents: { read: true, write: false, delete: false } },
+        { name: "lessons", agents: { read: true, write: false, delete: false } },
         { name: "progress", agents: { read: true, write: false, delete: false } },
       ],
-      writes: [
-        "courses.delete",
-        "courses.insert",
-        "courses.update",
-        "lessons.delete",
-        "lessons.insert",
-        "lessons.update",
-        "progress.insert",
-        "progress.update",
-      ],
+      writes: ["progress.insert", "progress.update"],
       pages: ["courses", "team"],
       links: false,
       ask: false,
       videos: true,
       embeds: true,
-      sensitive: ["courses.delete", "lessons.delete"],
+      sensitive: [],
     });
     expect(bundle.ops["progress.update"]).toEqual(["done", "duration", "percent", "position"]);
     const keys = (tag: string) => Object.keys(bundle.locales[tag] ?? {}).sort();
     expect(keys("pt-BR")).toEqual(keys("en"));
+
+    expect(bundle.content?.courses?.map((c) => c.id)).toEqual(["storytelling", "open-movies", "trailers"]);
+    const lessons = content("lessons").reverse();
+    expect(lessons.map((l) => [l.course, l.sequence, l.id])).toEqual([
+      ["storytelling", 1, "big-buck-bunny"],
+      ["storytelling", 2, "spring"],
+      ["storytelling", 3, "coffee-run"],
+      ["open-movies", 1, "elephants-dream"],
+      ["open-movies", 2, "sintel"],
+      ["open-movies", 3, "tears-of-steel"],
+      ["trailers", 1, "big-buck-bunny-trailer"],
+      ["trailers", 2, "sintel-trailer"],
+      ["trailers", 3, "agent-327"],
+    ]);
+    // Every text in both languages, none left as its key.
+    const unread = ["en", "pt-BR"].flatMap((locale) =>
+      [...content("courses", locale), ...content("lessons", locale)].flatMap((r) =>
+        ["title", "summary", "notes"]
+          .filter((field) => typeof r[field] !== "string" || String(r[field]).startsWith("catalog."))
+          .filter((field) => field !== "summary" || r.course === undefined)
+          .filter((field) => field !== "notes" || r.course !== undefined)
+          .map((field) => `${locale} ${r.id}.${field}`),
+      ),
+    );
+    expect(unread).toEqual([]);
+    expect(content("courses", "pt-BR").at(-1)?.title).toBe("Contar uma história sem palavras");
+  });
+
+  test("a person reads the courses, their lessons and the screens in their language", async () => {
+    const m = memoryHost({ courses: content("courses", "pt-BR"), lessons: content("lessons", "pt-BR"), progress: [] });
+    const c = new AtoController(courses(), { ...m.host, locales: ["pt-BR"] }, { view: "courses" });
+    await settle();
+    const [all] = findAll(top(c).root, "List");
+    expect(rows(all)).toEqual([
+      ["Contar uma história sem palavras", "0 de 3 aulas concluídas", null],
+      ["Os primeiros filmes abertos", "0 de 3 aulas concluídas", null],
+      ["Vender um filme em poucos minutos", "0 de 3 aulas concluídas", null],
+    ]);
+    c.dispose();
+  });
+
+  test("a lesson plays a site's video in that site's player, and a video file in the app's", async () => {
+    const played: Record<string, string> = {};
+    for (const lesson of content("lessons").reverse()) {
+      const c = new AtoController(courses(), memoryHost(seed()).host, lessonPage(lesson.id, String(lesson.course)));
+      await settle();
+      const p = player(c);
+      expect({ id: lesson.id, title: p.title }).toEqual({ id: lesson.id, title: String(lesson.title) });
+      played[lesson.id] = p.type === "Embed" ? String(p.video?.provider) : `file from ${p.file?.host}`;
+      c.dispose();
+    }
+    expect(played).toEqual({
+      "big-buck-bunny": "vimeo",
+      spring: "youtube",
+      "coffee-run": "youtube",
+      "elephants-dream": "vimeo",
+      sintel: "youtube",
+      "tears-of-steel": "youtube",
+      "big-buck-bunny-trailer": "file from download.blender.org",
+      "sintel-trailer": "file from download.blender.org",
+      "agent-327": "youtube",
+    });
   });
 
   test("a lesson saves where the person is while they watch, and starts there the next time", async () => {
     const bundle = courses();
     const m = memoryHost(seed());
-    const c = new AtoController(bundle, m.host, lessonPage("l1"));
+    const c = new AtoController(bundle, m.host, lessonPage("spring"));
     await settle();
-    expect(embed(c).start).toBe(0);
+    expect(player(c).start).toBe(0);
 
     // Ten seconds of playing save the place: one record for the person and the lesson.
     report(c, { type: "play", position: 0, duration: 600 });
@@ -144,7 +210,15 @@ describe("the courses example", () => {
       {
         op: "insert",
         table: "progress",
-        values: { lesson: "l1", course: "c1", person: "u1", position: 10, duration: 600, percent: 1, done: false },
+        values: {
+          lesson: "spring",
+          course: "storytelling",
+          person: "u1",
+          position: 10,
+          duration: 600,
+          percent: 1,
+          done: false,
+        },
       },
     ]);
 
@@ -164,9 +238,9 @@ describe("the courses example", () => {
     expect(m.writes).toHaveLength(2);
 
     // Back on the lesson, it starts where the person stopped; its end completes it and says so.
-    const again = new AtoController(bundle, m.host, lessonPage("l1"));
+    const again = new AtoController(bundle, m.host, lessonPage("spring"));
     await settle();
-    expect(embed(again).start).toBe(12);
+    expect(player(again).start).toBe(12);
     report(again, { type: "play", position: 12, duration: 600 });
     report(again, { type: "end", duration: 600 });
     await settle();
@@ -178,9 +252,35 @@ describe("the courses example", () => {
     again.dispose();
   });
 
+  test("a video file saves where the person stopped just as a site's video does", async () => {
+    const m = memoryHost(seed());
+    const c = new AtoController(courses(), m.host, lessonPage("sintel-trailer", "trailers"));
+    await settle();
+    expect(player(c).type).toBe("Video");
+    report(c, { type: "play", position: 0, duration: 52 });
+    for (let s = 1; s <= 10; s++) report(c, { type: "time", position: s, duration: 52 });
+    await settle();
+    expect(m.writes).toEqual([
+      {
+        op: "insert",
+        table: "progress",
+        values: {
+          lesson: "sintel-trailer",
+          course: "trailers",
+          person: "u1",
+          position: 10,
+          duration: 52,
+          percent: 19,
+          done: false,
+        },
+      },
+    ]);
+    c.dispose();
+  });
+
   test("leaving a lesson saves where the person stopped", async () => {
     const m = memoryHost(seed());
-    const c = new AtoController(courses(), m.host, lessonPage("l1"));
+    const c = new AtoController(courses(), m.host, lessonPage("coffee-run"));
     await settle();
     report(c, { type: "play", position: 0, duration: 600 });
     watch(c, 0, 5);
@@ -190,15 +290,32 @@ describe("the courses example", () => {
       {
         op: "insert",
         table: "progress",
-        values: { lesson: "l1", course: "c1", person: "u1", position: 5, duration: 600, percent: 0, done: false },
+        values: {
+          lesson: "coffee-run",
+          course: "storytelling",
+          person: "u1",
+          position: 5,
+          duration: 600,
+          percent: 0,
+          done: false,
+        },
       },
     ]);
   });
 
   test("a lesson whose address is a video file plays in the app's player and saves the same way", async () => {
-    const file = lessonOf("l4", 4, "Answering customers", "https://videos.acme.example/support.mp4#t=5");
-    const m = memoryHost({ ...seed(), lessons: [...seed().lessons, file] });
-    const c = new AtoController(courses(), m.host, lessonPage("l4"));
+    // A fourth lesson whose address is a file that starts at 0:05, shaped as the server serves content.
+    const spring = content("lessons").find((l) => l.id === "spring");
+    if (!spring) throw new Error("expected the lesson spring");
+    const file: AtoRecord = {
+      ...spring,
+      id: "answering-customers",
+      sequence: 4,
+      title: "Answering customers",
+      video: "https://videos.acme.example/support.mp4#t=5",
+    };
+    const m = memoryHost(seed([], [...content("lessons"), file]));
+    const c = new AtoController(courses(), m.host, lessonPage("answering-customers"));
     await settle();
     const video = () => {
       const node = findAll(top(c).root, "Video")[0];
@@ -216,31 +333,43 @@ describe("the courses example", () => {
       {
         op: "insert",
         table: "progress",
-        values: { lesson: "l4", course: "c1", person: "u1", position: 15, duration: 120, percent: 12, done: false },
+        values: {
+          lesson: "answering-customers",
+          course: "storytelling",
+          person: "u1",
+          position: 15,
+          duration: 120,
+          percent: 12,
+          done: false,
+        },
       },
     ]);
     c.dispose();
 
     // A site's lesson draws no file player.
-    const site = new AtoController(courses(), memoryHost(seed()).host, lessonPage("l1"));
+    const site = new AtoController(courses(), memoryHost(seed()).host, lessonPage("spring"));
     await settle();
     expect(findAll(top(site).root, "Video")).toEqual([]);
     site.dispose();
   });
 
   test("a lesson with nothing to resume starts where its address says: never watched, or completed", async () => {
-    const completed = mine("p1", "l2", { position: 600, percent: 100, done: true });
+    // A lesson whose address starts it at 0:15.
+    const lessons = content("lessons").map((l) =>
+      l.id === "spring" ? { ...l, video: "https://youtu.be/WhWc3b3KhnY?t=15" } : l,
+    );
+    const completed = mine("p1", "spring", { position: 600, percent: 100, done: true });
     for (const progress of [[], [completed]]) {
-      const c = new AtoController(courses(), memoryHost(seed(progress)).host, lessonPage("l2"));
+      const c = new AtoController(courses(), memoryHost(seed(progress, lessons)).host, lessonPage("spring"));
       await settle();
-      expect(embed(c).start).toBe(15);
+      expect(player(c).start).toBe(15);
       c.dispose();
     }
   });
 
   test("Mark as completed completes a lesson nobody played", async () => {
     const m = memoryHost(seed());
-    const c = new AtoController(courses(), m.host, lessonPage("l3"));
+    const c = new AtoController(courses(), m.host, lessonPage("big-buck-bunny"));
     await settle();
     const markDone = (top(c).root as RPage).actions[0];
     if (markDone?.type !== "Button") throw new Error("expected the Mark as completed button");
@@ -250,7 +379,7 @@ describe("the courses example", () => {
       {
         op: "insert",
         table: "progress",
-        values: { lesson: "l3", course: "c1", person: "u1", done: true, percent: 100 },
+        values: { lesson: "big-buck-bunny", course: "storytelling", person: "u1", done: true, percent: 100 },
       },
     ]);
     expect(m.toasts).toEqual(["Lesson marked as completed"]);
@@ -264,7 +393,7 @@ describe("the courses example", () => {
       const c = new AtoController(
         courses(),
         { ...m.host, navigate: (view, params) => opened.push({ view, params }) },
-        { view: "course", params: { id: "c1" } },
+        { view: "course", params: { id: "storytelling" } },
       );
       await settle();
       const page = top(c).root as RPage;
@@ -276,114 +405,128 @@ describe("the courses example", () => {
       c.dispose();
       return { label: main.label, opened, statuses: lessons?.rows.map((r) => r.status?.text) };
     };
-    const first = mine("p1", "l1", { position: 600, percent: 100, done: true });
+    const first = mine("p1", "big-buck-bunny", { position: 600, percent: 100, done: true });
 
     // Nothing watched yet: the first lesson.
     expect(await open([])).toEqual({
       label: "Start",
-      opened: [{ view: "lesson", params: { id: "l1", course: "c1" } }],
+      opened: [{ view: "lesson", params: { id: "big-buck-bunny", course: "storytelling" } }],
       statuses: ["Not started", "Not started", "Not started"],
     });
     // Nothing in progress: the lesson after as many as were completed.
-    expect(await open([first])).toMatchObject({ label: "Continue", opened: [{ params: { id: "l2" } }] });
+    expect(await open([first])).toMatchObject({ label: "Continue", opened: [{ params: { id: "spring" } }] });
     // Lessons in progress: the one watched last.
-    const second = mine("p2", "l2", { position: 30, percent: 5 }, at(2));
-    const third = mine("p3", "l3", { position: 60, percent: 10 }, at(3));
+    const second = mine("p2", "spring", { position: 30, percent: 5 }, at(2));
+    const third = mine("p3", "coffee-run", { position: 60, percent: 10 }, at(3));
     expect(await open([first, second, third])).toMatchObject({
       label: "Continue",
-      opened: [{ params: { id: "l3" } }],
+      opened: [{ params: { id: "coffee-run" } }],
       statuses: ["Completed", "5%", "10%"],
     });
     // All completed: from the start again.
-    const all = ["l1", "l2", "l3"].map((l, i) => mine(`p${i}`, l, { position: 600, percent: 100, done: true }));
-    expect(await open(all)).toMatchObject({ label: "Watch again", opened: [{ params: { id: "l1" } }] });
+    const all = ["big-buck-bunny", "spring", "coffee-run"].map((l, i) =>
+      mine(`p${i}`, l, { position: 600, percent: 100, done: true }),
+    );
+    expect(await open(all)).toMatchObject({ label: "Watch again", opened: [{ params: { id: "big-buck-bunny" } }] });
   });
 
   test("the courses page resumes the lesson in progress and counts what was completed", async () => {
     const progress = [
-      mine("p1", "l1", { position: 600, percent: 100, done: true }),
-      mine("p2", "l2", { position: 30, percent: 5 }, at(2)),
+      mine("p1", "big-buck-bunny", { position: 600, percent: 100, done: true }),
+      mine("p2", "spring", { position: 30, percent: 5 }, at(2)),
     ];
     const c = new AtoController(courses(), memoryHost(seed(progress)).host, { view: "courses" });
     await settle();
     const [resume, all] = findAll(top(c).root, "List");
-    expect(rows(resume)).toEqual([["Your first week", "Onboarding", "5% watched"]]);
-    expect(rows(all)).toEqual([["Onboarding", "1 of 3 lessons completed", null]]);
+    expect(rows(resume)).toEqual([["Spring: telling it with color", "Telling a story without words", "5% watched"]]);
+    expect(rows(all)).toEqual([
+      ["Telling a story without words", "1 of 3 lessons completed", null],
+      ["The first open movies", "0 of 3 lessons completed", null],
+      ["Selling a film in a few minutes", "0 of 3 lessons completed", null],
+    ]);
     c.dispose();
-  });
-
-  test("a course shows its intro only when it has one: a site's video in its player, a file in the app's", async () => {
-    const draw = async (fields: Record<string, unknown>) => {
-      const m = memoryHost({ ...seed(), courses: [record("c1", fields)] });
-      const c = new AtoController(courses(), m.host, { view: "course", params: { id: "c1" } });
-      await settle();
-      const root = top(c).root;
-      const drawn = { video: findAll(root, "Video")[0] ?? null, embed: findAll(root, "Embed")[0] ?? null };
-      c.dispose();
-      return drawn;
-    };
-    expect(await draw({ title: "Onboarding" })).toEqual({ video: null, embed: null });
-    const file = await draw({ title: "Onboarding", intro: "https://videos.acme.example/onboarding/intro.mp4" });
-    expect(file.embed).toBeNull();
-    expect(file.video?.file?.host).toBe("videos.acme.example");
-    expect(file.video?.title).toBe("Course intro");
-    for (const intro of [
-      "https://www.youtube.com/watch?v=acmeIntro01",
-      "https://youtu.be/acmeIntro01",
-      "https://vimeo.com/123456789",
-      "https://www.loom.com/share/0123456789abcdef0123456789abcdef",
-    ]) {
-      const site = await draw({ title: "Onboarding", intro });
-      expect({ intro, video: site.video }).toEqual({ intro, video: null });
-      expect({ intro, playable: Boolean(site.embed?.video), title: site.embed?.title }).toEqual({
-        intro,
-        playable: true,
-        title: "Course intro",
-      });
-    }
   });
 
   test("a course's count of lessons, and none said while it has none (its list says so)", async () => {
     const subtitle = async (lessons: AtoRecord[]) => {
-      const m = memoryHost({ ...seed(), lessons });
-      const c = new AtoController(courses(), m.host, { view: "course", params: { id: "c1" } });
+      const m = memoryHost(seed([], lessons));
+      const c = new AtoController(courses(), m.host, { view: "course", params: { id: "storytelling" } });
       await settle();
       const page = top(c).root as RPage;
       c.dispose();
       return page.subtitle;
     };
-    expect(await subtitle(seed().lessons)).toBe("3 lessons");
-    expect(await subtitle(seed().lessons.slice(0, 1))).toBe("1 lesson");
+    expect(await subtitle(content("lessons"))).toBe("3 lessons");
+    expect(await subtitle(content("lessons").filter((l) => l.id === "big-buck-bunny"))).toBe("1 lesson");
     expect(await subtitle([])).toBeNull();
   });
 
-  test("every screen draws with no formula going wrong", async () => {
+  test("Team reads well before anyone watched: counts at zero and the activity's empty line, no empty charts", async () => {
+    const team = async (progress: AtoRecord[]) => {
+      const c = new AtoController(courses(), memoryHost(seed(progress)).host, { view: "team" });
+      await settle();
+      const root = top(c).root;
+      c.dispose();
+      const [stats] = findAll(root, "Stats");
+      const [table] = findAll(root, "Table");
+      return {
+        stats: stats?.items.map((i) => i.value),
+        charts: findAll(root, "Chart").map((ch) => [ch.title, ch.points.map((pt) => [pt.label, pt.value])]),
+        rows: table?.rows.length,
+        empty: table?.empty?.type === "Empty" ? table.empty.title : null,
+      };
+    };
+    expect(await team([])).toEqual({
+      stats: ["0", "0", "0"],
+      charts: [],
+      rows: 0,
+      empty: "Nobody has watched a lesson yet",
+    });
+    // Only watching, nothing completed yet: the activity lists it, and still no chart of what was completed.
+    const watching = mine("p1", "spring", { position: 30, percent: 5 });
+    expect(await team([watching])).toMatchObject({ stats: ["1", "0", expect.any(String)], charts: [], rows: 1 });
+    // Once a lesson is completed, who completed what and in which course, by the course's own title.
+    const done = mine("p2", "big-buck-bunny", { position: 600, percent: 100, done: true });
+    expect(await team([watching, done])).toMatchObject({
+      stats: ["1", "1", expect.any(String)],
+      charts: [
+        ["Who completed the most", [["Ana", 1]]],
+        ["Completed by course", [["Telling a story without words", 1]]],
+      ],
+      rows: 2,
+    });
+  });
+
+  test("every screen draws with no formula going wrong, in both languages", async () => {
     const progress = [
-      mine("p1", "l1", { position: 600, percent: 100, done: true }),
-      mine("p2", "l2", { position: 30, percent: 5 }, at(2)),
+      mine("p1", "big-buck-bunny", { position: 600, percent: 100, done: true }),
+      mine("p2", "spring", { position: 30, percent: 5 }, at(2)),
     ];
-    const m = memoryHost(seed(progress));
     const errors: string[] = [];
     const entries: { view: string; params?: ViewParams }[] = [
       { view: "courses" },
-      { view: "course", params: { id: "c1" } },
-      lessonPage("l2"),
+      { view: "course", params: { id: "storytelling" } },
+      lessonPage("spring"),
+      lessonPage("sintel-trailer", "trailers"),
       { view: "team" },
-      { view: "new-course" },
-      { view: "edit-course", params: { id: "c1" } },
-      { view: "new-lesson", params: { course: "c1", next: 4 } },
-      { view: "edit-lesson", params: { id: "l1" } },
     ];
-    for (const entry of entries) {
-      const c = new AtoController(
-        courses(),
-        { ...m.host, onFormulaError: (error, source) => errors.push(`${entry.view}: ${source}: ${String(error)}`) },
-        entry,
-      );
-      await settle();
-      expect(top(c).loading).toBe(false);
-      expect(top(c).root).not.toBeNull();
-      c.dispose();
+    for (const locale of ["en", "pt-BR"]) {
+      const m = memoryHost({ courses: content("courses", locale), lessons: content("lessons", locale), progress });
+      for (const entry of entries) {
+        const c = new AtoController(
+          courses(),
+          {
+            ...m.host,
+            locales: [locale],
+            onFormulaError: (error, source) => errors.push(`${locale} ${entry.view}: ${source}: ${String(error)}`),
+          },
+          entry,
+        );
+        await settle();
+        expect(top(c).loading).toBe(false);
+        expect(top(c).root).not.toBeNull();
+        c.dispose();
+      }
     }
     expect(errors).toEqual([]);
   });

@@ -18570,6 +18570,10 @@
       "records": "Gegevens",
       "recordsText": "Bewaart {{tables}} in deze werkruimte. Bij verwijderen gaan ze verloren.",
       "noRecords": "Bewaart geen gegevens.",
+      "content": "Inhoud",
+      "contentText": "Bevat {{what}}.",
+      "contentItem": "{{n}} {{name}}",
+      "contentRead": "Alleen-lezen: niemand in de werkruimte kan het wijzigen.",
       "screens": "Op de schermen kunnen mensen",
       "op": {
         "insert": "Aanmaken",
@@ -18601,6 +18605,7 @@
     },
     "change": {
       "table": "Gegevens bewaren van {{table}}",
+      "contentTable": "{{table}} meeleveren, alleen-lezen",
       "agentsRead": "De agents die je kiest {{table}} laten lezen",
       "agentsWrite": "De agents die je kiest {{table}} laten aanmaken en bewerken",
       "agentsDelete": "De agents die je kiest {{table}} laten verwijderen",

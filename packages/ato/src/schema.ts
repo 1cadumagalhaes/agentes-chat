@@ -64,6 +64,11 @@ export interface TableSpec {
   fields: Record<string, FieldSpec>;
   /** What agents with access may do here; reading and writing by default, deleting only when set. */
   agents?: { read?: boolean; write?: boolean; delete?: boolean };
+  /**
+   * Its records come with the package (`data/content/<table>.json`) and nobody writes them: not its screens, not the
+   * API, not agents (ADR 0275 §12).
+   */
+  content?: true;
 }
 
 export interface DataSchema {
@@ -86,17 +91,18 @@ export interface AtoRecord {
   id: string;
   createdAt: string;
   updatedAt: string;
-  /** `user:<id>` or `agent:<id>`. */
+  /** `user:<id>` or `agent:<id>`; `package:<extension id>` for content that came with the package (ADR 0275 §12). */
   createdBy: string | null;
   updatedBy: string | null;
   [field: string]: unknown;
 }
 
-export const agentAccess = (table: TableSpec) => ({
-  read: table.agents?.read !== false,
-  write: table.agents?.read !== false && table.agents?.write !== false,
-  delete: table.agents?.read !== false && table.agents?.write !== false && table.agents?.delete === true,
-});
+/** What agents may do in a table: never write in a content table (ADR 0275 §12). */
+export const agentAccess = (table: TableSpec) => {
+  const read = table.agents?.read !== false;
+  const write = read && table.content !== true && table.agents?.write !== false;
+  return { read, write, delete: write && table.agents?.delete === true };
+};
 
 // ── Reading data/schema.json ──────────────────────────────────────────────────────────────────────────────────────
 
@@ -146,7 +152,7 @@ export function parseSchema(raw: unknown, issues: IssueList): DataSchema | null 
   return out;
 }
 
-const TABLE_KEYS = new Set(["label", "item", "description", "title", "fields", "agents"]);
+const TABLE_KEYS = new Set(["label", "item", "description", "title", "fields", "agents", "content"]);
 const FIELD_KEYS = new Set([
   "type",
   "label",
@@ -205,6 +211,10 @@ function parseTable(raw: unknown, issues: IssueList, path: string): TableSpec | 
   if (!titleField || !["text", "email", "url", "phone"].includes(titleField.type)) {
     issues.add(FILE, pathOf(path, "title"), "ato.bad_title", "title must name one of the table's text fields");
   }
+  if (t.content !== undefined && typeof t.content !== "boolean") {
+    issues.add(FILE, pathOf(path, "content"), "ato.bad_value", "content must be true or false");
+  }
+  const content = t.content === true;
   let agents: TableSpec["agents"];
   if (t.agents !== undefined) {
     const a = t.agents as Record<string, unknown>;
@@ -214,6 +224,9 @@ function parseTable(raw: unknown, issues: IssueList, path: string): TableSpec | 
       for (const k of Object.keys(a)) {
         if (!["read", "write", "delete"].includes(k)) {
           issues.add(FILE, pathOf(pathOf(path, "agents"), k), "ato.unknown_key", `unknown key "${k}"`);
+        } else if (content && k !== "read" && a[k] === true) {
+          // Content comes with the package and nobody writes it (ADR 0275 §12): agents may only read it.
+          issues.add(FILE, pathOf(pathOf(path, "agents"), k), "ato.content_read_only", "agents only read content");
         }
       }
       agents = a as TableSpec["agents"];
@@ -226,6 +239,7 @@ function parseTable(raw: unknown, issues: IssueList, path: string): TableSpec | 
     title: typeof title === "string" ? title : "",
     fields,
     ...(agents ? { agents } : {}),
+    ...(content ? { content: true as const } : {}),
   };
 }
 

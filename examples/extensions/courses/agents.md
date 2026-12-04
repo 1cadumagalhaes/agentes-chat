@@ -1,14 +1,13 @@
 # Courses
 
-This workspace's video courses: the courses, their lessons, and each person's progress in them.
+A library of video courses that comes with the extension, and each person's progress in it.
 
-- A course's lessons are in order: `sequence` 1, 2, 3… Give a new lesson the next free number in its course.
-- A lesson's `course` is the id of its course. Find the course by its title before creating a lesson, and create the
-  course first when it doesn't exist.
-- `video` is the lesson's address on YouTube, Vimeo or Loom, as copied from the browser
-  (`https://www.youtube.com/watch?v=…`, `https://vimeo.com/…`, `https://www.loom.com/share/…`); any other address
-  won't play in the app. A course's `intro` is a video's address on one of those sites, or a video file's (`.mp4`,
-  `.webm` or `.mov`).
-- Progress is one record per person and lesson: `position` is where they stopped, in seconds; `percent` how much they
-  watched, 0 to 100; `done` is true from 90% on, or when they marked the lesson as completed (on Loom only then: Loom
-  doesn't tell the app where they stopped). Read it to answer who completed what; only the person watching writes it.
+- Courses and lessons come with the extension: nobody adds, changes or removes them, agents included. Their ids are
+  short keys (`storytelling`, `big-buck-bunny`), not UUIDs, and are what other records point at.
+- A course's lessons are in order: `sequence` 1, 2, 3… A lesson's `course` is the id of its course.
+- `video` is the lesson's address on YouTube, Vimeo or Loom, or a video file's (`.mp4`, `.m4v`). Give it as is when
+  someone asks where to watch.
+- Progress is one record per person and lesson: `lesson` and `course` are their ids, `position` is where the person
+  stopped, in seconds; `percent` how much they watched, 0 to 100; `done` is true from 90% on, or when they marked the
+  lesson as completed (on Loom only then: Loom doesn't tell the app where they stopped). Read it to answer who
+  completed what; only the person watching writes it.

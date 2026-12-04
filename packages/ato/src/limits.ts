@@ -30,6 +30,9 @@ export const LIMITS = {
   recordBytes: 32 * 1024,
   /** Records of one table in one workspace. */
   recordsPerTable: 50_000,
+  /** Records a content table's package brings (`data/content/<table>.json`, ADR 0275 §12), and that file's size. */
+  contentRecords: 500,
+  contentBytes: 2 * 1024 * 1024,
   /** Rows one query returns to an app; an agent's search returns fewer (`toolRows`). */
   queryRows: 500,
   toolRows: 50,

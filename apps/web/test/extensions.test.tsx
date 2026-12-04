@@ -44,7 +44,10 @@ const encode = (value: unknown) => new TextEncoder().encode(JSON.stringify(value
  * An example package, read as the server reads it. `newer` makes the next version of it, whose agents may also delete
  * in one of its tables: an update that asks for one thing more.
  */
-function example(name: "crm" | "hiring" | "support", newer?: { version: string; agentsDelete?: string }): Bundle {
+function example(
+  name: "courses" | "crm" | "hiring" | "support",
+  newer?: { version: string; agentsDelete?: string },
+): Bundle {
   const dir = join(EXAMPLES, name);
   const files: PackageFile[] = [];
   const walk = (folder: string) => {
@@ -179,6 +182,20 @@ describe("Settings › Extensões", () => {
       .getAllByRole("link", { name: "CRM" })
       .map((a) => a.getAttribute("href"));
     expect(hrefs).toContain(`/org/${ORG_ID}/extensions/ext-1`);
+  });
+
+  test("a package that comes with its own content says what it brings, read only, apart from what it keeps", async () => {
+    const { api, ext } = extensionsApi();
+    await openSettings(api);
+    await click(screen().getByRole("button", { name: "Instalar extensão" }));
+    ext.nextPreview = ext.previewOf(example("courses"));
+    await pickFile(dialog(), new File(["pk"], "courses.agentes"));
+    await click(within(dialog()).getByRole("button", { name: "Continuar" }));
+    await settle(6);
+    const text = screen().getByRole("dialog", { name: "Instalar Cursos?" }).textContent ?? "";
+    // Its courses and lessons come with it, counted by their names; the workspace keeps only progress.
+    expect(text).toContain("Vem com 3 cursos e 9 aulas. Só para leitura: ninguém no workspace pode mudar isso.");
+    expect(text).toContain("Guarda Progresso neste workspace.");
   });
 
   test("refused in plain words: a file too big, an address that isn't https, a file that isn't a package", async () => {

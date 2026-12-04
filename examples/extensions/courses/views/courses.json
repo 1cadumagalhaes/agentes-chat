@@ -2,7 +2,7 @@
   "ato": "2026-12",
   "title": { "t": "home.title" },
   "data": {
-    "courses": { "from": "courses", "order": "title", "limit": 200 },
+    "courses": { "from": "courses", "limit": 200 },
     "lessons": { "from": "lessons", "order": "sequence", "limit": 500 },
     "mine": {
       "from": "progress",
@@ -15,15 +15,6 @@
   "root": {
     "type": "Page",
     "title": { "t": "home.title" },
-    "actions": [
-      {
-        "type": "Button",
-        "label": { "t": "home.newCourse" },
-        "icon": "plus",
-        "variant": "primary",
-        "on": { "press": { "open": "new-course" } }
-      }
-    ],
     "children": [
       {
         "type": "Section",
@@ -57,18 +48,7 @@
             "meta": "=count(data.lessons, it.course == item.id) > 0 && count(data.mine, it.course == item.id && it.done) >= count(data.lessons, it.course == item.id) ? t('home.completed') : ''",
             "leading": { "icon": "play" },
             "on": { "press": { "open": "course", "params": { "id": "=item.id" } } },
-            "empty": {
-              "type": "Empty",
-              "icon": "play",
-              "title": { "t": "home.empty" },
-              "text": { "t": "home.emptyText" },
-              "action": {
-                "type": "Button",
-                "label": { "t": "home.newCourse" },
-                "icon": "plus",
-                "on": { "press": { "open": "new-course" } }
-              }
-            }
+            "empty": { "type": "Empty", "icon": "play", "title": { "t": "home.empty" } }
           }
         ]
       }

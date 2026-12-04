@@ -11,6 +11,5 @@
     { "view": "courses", "label": { "t": "nav.courses" }, "icon": "play" },
     { "view": "team", "label": { "t": "nav.team" }, "icon": "people" }
   ],
-  "sensitive": ["courses.delete", "lessons.delete"],
   "license": "MIT"
 }

@@ -111,13 +111,15 @@ export function toolSpecs(bundle: Bundle, naming: ToolNaming): AtoToolSpec[] {
     const item = label(table.item) || name;
     const fields = describeFields(table, label, naming.currency);
     const head = `In the "${extension}" extension of this workspace, the table "${items}" (each record is a "${item}").`;
+    // Content came with the package and nobody changes it (ADR 0275 §12): its ids are its own keys, in its order.
+    const order = table.content ? "it came with the extension and can't be changed; in its own order" : "newest first";
     out.push({
       name: `${naming.prefix}_${tableName}_find`.slice(0, 64),
       table: name,
       op: "find",
       write: false,
       sensitive: false,
-      description: `${head} Finds records: one by id, by words in its text, or by exact field values; newest first, up to ${LIMITS.toolRows}. Fields: ${fields}.`,
+      description: `${head} Finds records: one by id, by words in its text, or by exact field values; ${order}, up to ${LIMITS.toolRows}. Fields: ${fields}.`,
       inputSchema: {
         type: "object",
         properties: {

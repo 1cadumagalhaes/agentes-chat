@@ -18425,6 +18425,10 @@
       "records": "Kayıtlar",
       "recordsText": "Bu çalışma alanında {{tables}} saklar. Kaldırınca silinirler.",
       "noRecords": "Kayıt saklamaz.",
+      "content": "İçerik",
+      "contentText": "İçinde {{what}} var.",
+      "contentItem": "{{n}} {{name}}",
+      "contentRead": "Salt okunur: çalışma alanında kimse değiştiremez.",
       "screens": "Ekranlarında kişiler şunları yapabilir",
       "op": {
         "insert": "Oluşturma",
@@ -18456,6 +18460,7 @@
     },
     "change": {
       "table": "Kayıt tut: {{table}}",
+      "contentTable": "Birlikte getir: {{table}}, salt okunur",
       "agentsRead": "Seçtiğin ajanlar şunu okuyabilsin: {{table}}",
       "agentsWrite": "Seçtiğin ajanlar şunu oluşturup düzenleyebilsin: {{table}}",
       "agentsDelete": "Seçtiğin ajanlar şunu silebilsin: {{table}}",

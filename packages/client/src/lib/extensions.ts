@@ -2,7 +2,7 @@ import { type FieldProblem, isKey, isScalar, type ViewParams, videoAddressKind }
 import type { ConfirmRequest, RChart, REmbed, RVideo } from "@agenteschat/ato/runtime";
 import type { TFunction } from "i18next";
 import type { WidgetSpec } from "../dashboards/types";
-import type { ExtensionLevel, ExtensionSummary } from "../extensions/types";
+import type { ExtensionLevel, ExtensionSummary, ExtensionTableInfo } from "../extensions/types";
 import { LEVELS, type Level } from "./access-levels";
 import { clockHour, dateFormat, daysBetween, formatTime, lowerFirst } from "./format";
 import { webSettingsUrl } from "./server";
@@ -175,6 +175,32 @@ export function confirmWords(
     request.action ??
     (op?.verb === "delete" ? t("extensions.screen.confirm.deleteAction") : t("extensions.screen.confirm.action"));
   return { title, body: request.body ?? op?.title ?? null, action, danger: request.danger };
+}
+
+/**
+ * What a package comes with (ADR 0275 §12), in a sentence: each content table's records counted with the package's
+ * own names, one record's (`item`) for one and the table's (`label`) for more, lowercased in the sentence as a
+ * confirmation's item is: "Comes with 3 courses and 9 lessons". Null when it comes with none.
+ */
+export function contentText(
+  t: TFunction,
+  locale: string,
+  tables: readonly Pick<ExtensionTableInfo, "label" | "item" | "content">[],
+): string | null {
+  const number = new Intl.NumberFormat(locale);
+  const items = tables.flatMap((x) =>
+    x.content
+      ? [
+          t("extensions.review.contentItem", {
+            n: number.format(x.content),
+            name: lowerFirst(x.content === 1 ? x.item : x.label, locale),
+          }),
+        ]
+      : [],
+  );
+  if (items.length === 0) return null;
+  const what = new Intl.ListFormat(locale, { style: "long", type: "conjunction" }).format(items);
+  return t("extensions.review.contentText", { what });
 }
 
 /** Only plain web addresses leave the app (the runtime refuses the rest): checked again where a link opens. */

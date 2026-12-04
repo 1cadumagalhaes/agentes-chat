@@ -19714,6 +19714,10 @@
       "records": "Dane",
       "recordsText": "Przechowuje w tej przestrzeni roboczej: {{tables}}. Po usunięciu rozszerzenia zostaną skasowane.",
       "noRecords": "Nie przechowuje żadnych danych.",
+      "content": "Treści",
+      "contentText": "Zawiera: {{what}}.",
+      "contentItem": "{{n}} {{name}}",
+      "contentRead": "Tylko do odczytu: nikt w przestrzeni roboczej nie może tego zmienić.",
       "screens": "Na jego ekranach ludzie mogą",
       "op": {
         "insert": "Tworzyć",
@@ -19745,6 +19749,7 @@
     },
     "change": {
       "table": "Przechowywać dane: {{table}}",
+      "contentTable": "Dołączyć: {{table}}, tylko do odczytu",
       "agentsRead": "Pozwolić wybranym agentom odczytywać: {{table}}",
       "agentsWrite": "Pozwolić wybranym agentom tworzyć i edytować: {{table}}",
       "agentsDelete": "Pozwolić wybranym agentom usuwać: {{table}}",

@@ -6,6 +6,7 @@ import {
   chartIsEmpty,
   chartSpecOf,
   confirmWords,
+  contentText,
   extensionsSettingsUrl,
   fieldProblemText,
   hostOf,
@@ -127,6 +128,30 @@ describe("a field's problem in the person's words", () => {
     expect(fieldProblemText(t, { field: "x", code: "ato.something_new", message: "Something new" })).toBe(
       "Something new",
     );
+  });
+});
+
+describe("what a package comes with, in the install review (ADR 0275 §12)", () => {
+  const words: Record<string, string> = {
+    "extensions.review.contentItem": "{{n}} {{name}}",
+    "extensions.review.contentText": "Comes with {{what}}.",
+  };
+  const t = ((key: string, params?: Record<string, unknown>) =>
+    (words[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, k: string) => String(params?.[k]))) as TFunction;
+  const table = (label: string, item: string, content: number | null) => ({ label, item, content });
+
+  test("each content table counted by its own names, one record's for one; tables it keeps aren't", () => {
+    const courses = table("Courses", "Course", 3);
+    const lessons = table("Lessons", "Lesson", 9);
+    const progress = table("Progress", "Progress", null);
+    expect(contentText(t, "en", [courses, lessons, progress])).toBe("Comes with 3 courses and 9 lessons.");
+    expect(contentText(t, "en", [table("Courses", "Course", 1)])).toBe("Comes with 1 course.");
+    expect(contentText(t, "pt-BR", [table("Cursos", "Curso", 1200)])).toBe("Comes with 1.200 cursos.");
+  });
+
+  test("nothing when it comes with none: no content table, or only empty ones", () => {
+    expect(contentText(t, "en", [table("Progress", "Progress", null)])).toBeNull();
+    expect(contentText(t, "en", [table("Courses", "Course", 0)])).toBeNull();
   });
 });
 

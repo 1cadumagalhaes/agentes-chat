@@ -19021,6 +19021,10 @@
       "records": "Registros",
       "recordsText": "Guarda {{tables}} en este espacio de trabajo. Al quitarla, se eliminan.",
       "noRecords": "No guarda registros.",
+      "content": "Contenido",
+      "contentText": "Incluye {{what}}.",
+      "contentItem": "{{n}} {{name}}",
+      "contentRead": "Solo lectura: nadie en el espacio de trabajo puede cambiarlo.",
       "screens": "En sus pantallas, las personas pueden",
       "op": {
         "insert": "Crear",
@@ -19052,6 +19056,7 @@
     },
     "change": {
       "table": "Guardar registros de {{table}}",
+      "contentTable": "Incluir {{table}}, solo lectura",
       "agentsRead": "Dejar que los agentes que elijas lean {{table}}",
       "agentsWrite": "Dejar que los agentes que elijas creen y editen {{table}}",
       "agentsDelete": "Dejar que los agentes que elijas eliminen {{table}}",

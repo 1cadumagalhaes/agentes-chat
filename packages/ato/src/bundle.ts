@@ -1,3 +1,4 @@
+import { CONTENT_FILE, type ContentRecord, contentFile, parseContent } from "./content";
 import { localeChain, type Messages, messageKeys, type Translations, translate } from "./i18n";
 import { compareVersions, LOCALE_TAG, MESSAGE_KEY } from "./ids";
 import { type Issue, IssueList, pathOf } from "./issues";
@@ -15,6 +16,7 @@ import { checkView, paramsOf, type ViewSpec } from "./view";
  *
  *   extension.json         manifest (required)
  *   data/schema.json       its tables
+ *   data/content/<t>.json  the records a content table comes with (ADR 0275 §12)
  *   views/<name>.json      its screens
  *   locales/<tag>.json     its texts per language
  *   agents.md              what agents with access should know
@@ -41,6 +43,11 @@ export interface Bundle {
   readmes: Record<string, string>;
   /** What people may write from its screens: `deals.update` → the fields its actions set (ADR 0275 §6). */
   ops: Record<string, string[]>;
+  /**
+   * The records its content tables come with, by table, in their file's order (ADR 0275 §12): read only, served from
+   * here. A package stored before content existed has none.
+   */
+  content?: Record<string, ContentRecord[]>;
 }
 
 export interface SignatureFile {
@@ -65,6 +72,7 @@ const README_BY_LANGUAGE = /^README\.([A-Za-z0-9-]{2,16})\.md$/;
 const ALLOWED: readonly RegExp[] = [
   /^extension\.json$/,
   /^data\/schema\.json$/,
+  CONTENT_FILE,
   /^views\/[a-z][a-z0-9-]{0,39}\.json$/,
   /^locales\/[A-Za-z0-9-]{2,16}\.json$/,
   /^agents\.md$/,
@@ -131,9 +139,9 @@ function decode(file: PackageFile, issues: IssueList): string | null {
   }
 }
 
-function parseJson(file: PackageFile, issues: IssueList): unknown {
-  if (file.bytes.length > LIMITS.jsonBytes) {
-    issues.add(file.path, "", "ato.too_big", `a JSON file has at most ${LIMITS.jsonBytes} bytes`);
+function parseJson(file: PackageFile, issues: IssueList, maxBytes: number = LIMITS.jsonBytes): unknown {
+  if (file.bytes.length > maxBytes) {
+    issues.add(file.path, "", "ato.too_big", `a JSON file has at most ${maxBytes} bytes`);
     return undefined;
   }
   const text = decode(file, issues);
@@ -284,6 +292,43 @@ export function readPackage(input: readonly PackageFile[]): PackageRead {
   const schema = parseSchema(schemaFile ? parseJson(schemaFile, issues) : undefined, issues) ?? { tables: {} };
   checkKeys("data/schema.json", schemaMessages(schema));
 
+  // A content table's records come in its own file; a file names a content table (ADR 0275 §12).
+  const content: Record<string, ContentRecord[]> = {};
+  for (const f of byPath.values()) {
+    const table = CONTENT_FILE.exec(f.path)?.[1];
+    if (table === undefined) continue;
+    const spec = Object.hasOwn(schema.tables, table) ? schema.tables[table] : undefined;
+    if (!spec) {
+      issues.add(f.path, "", "ato.unknown_table", `no table "${table}" in data/schema.json`);
+      continue;
+    }
+    if (spec.content !== true) {
+      issues.add(f.path, "", "ato.not_content", `the table "${table}" doesn't say "content": true in data/schema.json`);
+      continue;
+    }
+    const raw = parseJson(f, issues, LIMITS.contentBytes);
+    if (raw === undefined) continue;
+    content[table] = parseContent({
+      table,
+      spec,
+      raw,
+      locales,
+      defaultLocale,
+      keys,
+      issues,
+    });
+  }
+  for (const [table, spec] of Object.entries(schema.tables)) {
+    if (spec.content === true && !byPath.has(contentFile(table))) {
+      issues.add(
+        contentFile(table),
+        "",
+        "ato.required",
+        `the content table "${table}" brings its records in this file`,
+      );
+    }
+  }
+
   const viewFiles = [...byPath.values()].filter((f) => f.path.startsWith("views/"));
   if (viewFiles.length > LIMITS.views) issues.add("views", "", "ato.too_many", `at most ${LIMITS.views} views`);
   const rawViews = new Map<string, unknown>();
@@ -338,6 +383,13 @@ export function readPackage(input: readonly PackageFile[]): PackageRead {
           "ato.bad_value",
           `"${s}" isn't table.insert|update|delete`,
         );
+      } else if (schema.tables[table]?.content === true) {
+        issues.add(
+          "extension.json",
+          pathOf("sensitive", i),
+          "ato.content_read_only",
+          `"${table}" is content that comes with the package: nothing writes it`,
+        );
       } else if (quiet.has(s)) {
         issues.add(
           "extension.json",
@@ -389,6 +441,7 @@ export function readPackage(input: readonly PackageFile[]): PackageRead {
       readme,
       readmes,
       ops: Object.fromEntries([...ops].sort().map(([k, v]) => [k, [...v].sort()])),
+      content,
     },
     files: files.filter((f) => f.path !== SIGNATURE_FILE),
     signature,

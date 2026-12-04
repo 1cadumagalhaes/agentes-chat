@@ -18505,6 +18505,10 @@
       "records": "Datensätze",
       "recordsText": "Speichert {{tables}} in diesem Workspace. Beim Entfernen werden sie gelöscht.",
       "noRecords": "Speichert keine Datensätze.",
+      "content": "Inhalte",
+      "contentText": "Bringt {{what}} mit.",
+      "contentItem": "{{n}} {{name}}",
+      "contentRead": "Nur zum Lesen: Im Workspace kann niemand etwas daran ändern.",
       "screens": "Auf ihren Bildschirmen können Personen",
       "op": {
         "insert": "Erstellen",
@@ -18536,6 +18540,7 @@
     },
     "change": {
       "table": "Datensätze zu {{table}} speichern",
+      "contentTable": "{{table}} mitbringen, nur zum Lesen",
       "agentsRead": "Die von dir gewählten Agenten dürfen {{table}} lesen",
       "agentsWrite": "Die von dir gewählten Agenten dürfen {{table}} erstellen und bearbeiten",
       "agentsDelete": "Die von dir gewählten Agenten dürfen {{table}} löschen",

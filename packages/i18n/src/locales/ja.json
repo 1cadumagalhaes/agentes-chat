@@ -17849,6 +17849,10 @@
       "records": "レコード",
       "recordsText": "このワークスペースに{{tables}}を保存します。削除すると、これらも削除されます。",
       "noRecords": "レコードは保存しません。",
+      "content": "コンテンツ",
+      "contentText": "{{what}}が含まれています。",
+      "contentItem": "{{n}}件の{{name}}",
+      "contentRead": "読み取り専用です。ワークスペースの誰も変更できません。",
       "screens": "画面上で、ユーザーができること",
       "op": {
         "insert": "作成",
@@ -17880,6 +17884,7 @@
     },
     "change": {
       "table": "{{table}}のレコードを保存する",
+      "contentTable": "{{table}}を含める（読み取り専用）",
       "agentsRead": "選んだエージェントが{{table}}を読み取れるようにする",
       "agentsWrite": "選んだエージェントが{{table}}を作成・編集できるようにする",
       "agentsDelete": "選んだエージェントが{{table}}を削除できるようにする",

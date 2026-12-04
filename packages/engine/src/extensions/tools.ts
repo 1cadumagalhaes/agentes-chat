@@ -119,7 +119,9 @@ async function runTool(
       const names = await namesOf(ctx.db, records, ext.bundle, spec.table);
       let body = records.map(recordText).join("\n");
       if (body.length > ANSWER_CHARS) body = `${body.slice(0, ANSWER_CHARS)}\n[cut: ask for fewer]`;
-      const head = records.length === 1 ? `1 ${item}:` : `${records.length} records (${item}), newest first:`;
+      // Content came with the extension, in its own order (ADR 0275 §12).
+      const order = tableOf(ext.bundle, spec.table).content ? "as the extension orders them" : "newest first";
+      const head = records.length === 1 ? `1 ${item}:` : `${records.length} records (${item}), ${order}:`;
       const tail = names.length ? `\nPeople and agents named: ${names.join("; ")}` : "";
       return { content: `${head}\n${body}${tail}`, data: { count: records.length } };
     }

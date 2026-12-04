@@ -82,6 +82,10 @@ const TableInfo = z.object({
   item: z.string(),
   fields: z.number(),
   agents: AgentAccessShape,
+  content: z.number().nullable().openapi({
+    description:
+      "How many records come with the package in a content table (read only); null for a table people write.",
+  }),
 });
 
 const Capabilities = z
@@ -376,8 +380,10 @@ export function extensionRoutes(deps: AppDeps) {
       tags,
       security,
       summary: "A screen's queries, each answered on its own",
+      description: "`locale` is the language a content table's texts come in (ADR 0275 §12).",
       request: {
         params: ExtensionParams,
+        query: Locale,
         body: body(z.object({ queries: z.array(RecordQuery).min(1).max(MAX_BATCH) })),
       },
       responses: { 200: json(z.object({ results: z.array(BatchResult) })), 413: errorResponse("Too large"), ...errors },
@@ -390,6 +396,7 @@ export function extensionRoutes(deps: AppDeps) {
         orgId,
         extensionId,
         c.req.valid("json").queries,
+        c.req.valid("query").locale,
       );
       return c.json({ results: results as z.infer<typeof BatchResult>[] }, 200);
     },

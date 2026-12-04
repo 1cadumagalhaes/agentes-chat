@@ -6,8 +6,7 @@
     "lesson": { "from": "lessons", "id": "=params.id" },
     "course": { "from": "courses", "id": "=params.course" },
     "lessons": { "from": "lessons", "where": { "course": "=params.course" }, "order": "sequence", "limit": 200 },
-    "mine": { "from": "progress", "where": { "course": "=params.course", "person": "=user.id" }, "limit": 200 },
-    "watchers": { "from": "progress", "where": { "lesson": "=params.id" }, "count": true }
+    "mine": { "from": "progress", "where": { "course": "=params.course", "person": "=user.id" }, "limit": 200 }
   },
   "title": "=data.lesson.title",
   "root": {
@@ -59,25 +58,6 @@
             }
           }
         }
-      },
-      {
-        "type": "Menu",
-        "icon": "more",
-        "visible": "=data.lesson",
-        "items": [
-          {
-            "label": { "t": "lesson.edit" },
-            "icon": "edit",
-            "on": { "press": { "open": "edit-lesson", "params": { "id": "=params.id" } } }
-          },
-          {
-            "label": { "t": "lesson.delete" },
-            "icon": "trash",
-            "tone": "danger",
-            "visible": "=data.watchers == 0",
-            "on": { "press": [{ "data.delete": "lessons", "id": "=params.id" }, { "close": true }] }
-          }
-        ]
       }
     ],
     "children": [

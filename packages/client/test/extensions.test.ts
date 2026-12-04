@@ -73,6 +73,20 @@ describe("a screen's queries", () => {
     const results = await Promise.allSettled([run(query("a")), run(query("b"))]);
     expect(results.map((r) => r.status)).toEqual(["rejected", "rejected"]);
   });
+
+  test("go with the person's language, for the texts of content that came with the package (ADR 0275 §12)", async () => {
+    const calls: unknown[] = [];
+    const fetch = async (url: string, init: RequestInit) => {
+      calls.push([url, init.method]);
+      return new Response(JSON.stringify({ results: [{ ok: true, result: { value: 3 } }] }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    };
+    const run = createExtensionQueryBatcher(createExtensionsApi(createRequester({ fetch })), "org-1", "ext-1", "pt-BR");
+    expect(await run(query("courses", { count: true }))).toEqual({ value: 3 });
+    expect(calls).toEqual([["/api/app/organizations/org-1/extensions/ext-1/query?locale=pt-BR", "POST"]]);
+  });
 });
 
 describe("a screen's writes", () => {

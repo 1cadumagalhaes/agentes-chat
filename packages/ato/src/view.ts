@@ -771,7 +771,17 @@ function action(ctx: Ctx, raw: unknown, roots: Roots, path: string, form?: FormI
     case "data.insert":
     case "data.update":
     case "data.delete": {
-      const table = tableOf(ctx, v, at, true);
+      const found = tableOf(ctx, v, at, true);
+      // Content comes with the package and nothing writes it (ADR 0275 §12), so it never reaches `Bundle.ops`.
+      if (found?.content === true) {
+        ctx.issues.add(
+          ctx.file,
+          at,
+          "ato.content_read_only",
+          `"${String(v)}" is content that comes with the package: nothing writes it`,
+        );
+      }
+      const table = found?.content === true ? undefined : found;
       const op = verb.slice(5) as "insert" | "update" | "delete";
       if (op !== "insert") value(ctx, a.id, roots, pathOf(path, "id"), true);
       if (op === "delete") {

@@ -31,8 +31,13 @@ export interface ExtensionsApi {
   ): Promise<ExtensionSummary>;
   /** "Remove": its records and every agent's access go too. */
   remove(orgId: string, extensionId: string): Promise<void>;
-  /** A screen's queries in one request, each answered on its own. */
-  query(orgId: string, extensionId: string, queries: ExtensionQuery[]): Promise<ExtensionQueryResult[]>;
+  /** A screen's queries in one request, each answered on its own; content's texts in `locale` (ADR 0275 §12). */
+  query(
+    orgId: string,
+    extensionId: string,
+    queries: ExtensionQuery[],
+    locale?: string,
+  ): Promise<ExtensionQueryResult[]>;
   /**
    * One write from a screen; field problems come back as an `ApiError` 422 with `params.problems`. `keepalive`: it
    * outlives the page (a video's save, ADR 0275 §11).
@@ -86,10 +91,11 @@ export function createExtensionsApi(request: Requester): ExtensionsApi {
         })
       ).extension,
     remove: (orgId, extensionId) => request<void>(one(orgId, extensionId), { method: "DELETE" }),
-    query: async (orgId, extensionId, queries) =>
+    query: async (orgId, extensionId, queries, l) =>
       (
         await request<{ results: ExtensionQueryResult[] }>(`${one(orgId, extensionId)}/query`, {
           json: { queries },
+          query: locale(l),
         })
       ).results,
     write: async (orgId, extensionId, write, options) =>

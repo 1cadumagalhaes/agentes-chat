@@ -29,8 +29,11 @@ export type AtoPlatform = Omit<AtoHost, "query" | "write">;
 /** At most this many queries per request (the server's `MAX_BATCH`). */
 const BATCH = 12;
 
-/** A screen's queries made in the same moment, sent as one request each answered on its own. */
-export function createExtensionQueryBatcher(api: ExtensionsApi, orgId: string, extensionId: string) {
+/**
+ * A screen's queries made in the same moment, sent as one request each answered on its own. `locale` is the person's
+ * language, for the texts of the content that came with the package (ADR 0275 §12).
+ */
+export function createExtensionQueryBatcher(api: ExtensionsApi, orgId: string, extensionId: string, locale?: string) {
   type Pending = { input: QueryInput; resolve: (r: QueryResult) => void; reject: (e: unknown) => void };
   let pending: Pending[] = [];
   let scheduled = false;
@@ -40,6 +43,7 @@ export function createExtensionQueryBatcher(api: ExtensionsApi, orgId: string, e
         orgId,
         extensionId,
         batch.map((p) => p.input),
+        locale,
       );
       batch.forEach((p, i) => {
         const r = results[i];
@@ -176,7 +180,7 @@ export function useAtoController(input: {
   // biome-ignore lint/correctness/useExhaustiveDependencies: the screen restarts only for what changes what it shows (the params by value, the languages by their tags).
   useEffect(() => {
     const data = {
-      query: createExtensionQueryBatcher(api.extensions, orgId, extension.id),
+      query: createExtensionQueryBatcher(api.extensions, orgId, extension.id, platform.current.locales[0]),
       write: createExtensionWriter(api.extensions, orgId, extension.id),
     };
     const next = new AtoController(extension.bundle, hostOf(platform, data), {

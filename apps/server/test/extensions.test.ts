@@ -106,3 +106,65 @@ test("extensions API: preview, install with consent, screens' queries and writes
   expect((await api(base, { method: "DELETE" })).status).toBe(204);
   expect((await api(base)).status).toBe(404);
 });
+
+test("content that comes with a package (ADR 0275 §12): counted in the preview, read in the person's language, never written", async () => {
+  t = await createTestServer();
+  const owner = browser(t);
+  const { user } = (await (await signUp(owner, "owner@example.com")).json()) as { user: { id: string } };
+  const { orgId } = await seedOrg(owner);
+  const api = (path: string, init?: Parameters<typeof owner>[1]) =>
+    owner(`/api/app/organizations/${orgId}${path}`, init);
+  const file = examplePackage("courses");
+
+  const { preview } = (await (await api("/extensions/preview?locale=pt-BR", { json: { file } })).json()) as {
+    preview: { sha256: string; changes: string[]; tables: { name: string; label: string; content: number | null }[] };
+  };
+  expect(preview.tables.map((x) => [x.name, x.label, x.content])).toEqual([
+    ["courses", "Cursos", 3],
+    ["lessons", "Aulas", 9],
+    ["progress", "Progresso", null],
+  ]);
+  const installed = await api("/extensions", { json: { file, sha256: preview.sha256, accept: preview.changes } });
+  expect(installed.status).toBe(201);
+  const { extension } = (await installed.json()) as { extension: { id: string } };
+  const base = `/extensions/${extension.id}`;
+
+  // The screens' package leaves the content out: their queries read it.
+  const detail = (await (await api(base)).json()) as { extension: { bundle: { content?: Record<string, unknown> } } };
+  expect(detail.extension.bundle.content).toEqual({});
+  const read = async (locale: string) => {
+    const res = await api(`${base}/query?locale=${locale}`, {
+      json: {
+        queries: [
+          { table: "courses", id: "storytelling" },
+          { table: "lessons", count: true },
+        ],
+      },
+    });
+    expect(res.status).toBe(200);
+    return ((await res.json()) as { results: unknown[] }).results;
+  };
+  expect(await read("pt-BR")).toEqual([
+    {
+      ok: true,
+      result: { record: expect.objectContaining({ id: "storytelling", title: "Contar uma história sem palavras" }) },
+    },
+    { ok: true, result: { value: 9 } },
+  ]);
+  expect((await read("en"))[0]).toMatchObject({ result: { record: { title: "Telling a story without words" } } });
+
+  const refused = await api(`${base}/records`, {
+    json: { op: "update", table: "courses", id: "storytelling", values: { title: "Changed" } },
+  });
+  expect(refused.status).toBe(403);
+  expect(((await refused.json()) as { error: { code: string } }).error.code).toBe("extension.op_not_allowed");
+  // Progress, which the screens write, takes a lesson's key.
+  const saved = await api(`${base}/records`, {
+    json: {
+      op: "insert",
+      table: "progress",
+      values: { lesson: "spring", course: "storytelling", person: user.id, percent: 10 },
+    },
+  });
+  expect(saved.status).toBe(200);
+});

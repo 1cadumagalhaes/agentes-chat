@@ -19388,6 +19388,13 @@ export const en = {
       records: "Records",
       recordsText: "Keeps {{tables}} in this workspace. Removing it deletes them.",
       noRecords: "Keeps no records.",
+      /** What a package comes with, read only (ADR 0275 §12): its records counted with its own names. */
+      content: "Content",
+      /** `what`: a list of `contentItem`, "3 courses and 9 lessons". */
+      contentText: "Comes with {{what}}.",
+      /** `n`: a count, `name`: the package's own name for its records, already in the count's form. */
+      contentItem: "{{n}} {{name}}",
+      contentRead: "Read only: nobody in the workspace can change it.",
       screens: "On its screens, people can",
       op: { insert: "Create", update: "Edit", delete: "Delete" },
       agents: "Agents",
@@ -19411,6 +19418,8 @@ export const en = {
     },
     change: {
       table: "Keep records of {{table}}",
+      /** A new table whose records come with the package, read only (ADR 0275 §12). */
+      contentTable: "Bring {{table}} with it, read only",
       agentsRead: "Let the agents you choose read {{table}}",
       agentsWrite: "Let the agents you choose create and edit {{table}}",
       agentsDelete: "Let the agents you choose delete {{table}}",

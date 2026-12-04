@@ -17909,6 +17909,10 @@
       "records": "Catatan",
       "recordsText": "Menyimpan {{tables}} di ruang kerja ini. Jika dihapus, semuanya ikut terhapus.",
       "noRecords": "Tidak menyimpan catatan.",
+      "content": "Konten",
+      "contentText": "Sudah berisi {{what}}.",
+      "contentItem": "{{n}} {{name}}",
+      "contentRead": "Hanya untuk dibaca: tidak ada yang bisa mengubahnya di ruang kerja.",
       "screens": "Di layarnya, orang bisa",
       "op": {
         "insert": "Membuat",
@@ -17940,6 +17944,7 @@
     },
     "change": {
       "table": "Menyimpan catatan {{table}}",
+      "contentTable": "Menyertakan {{table}}, hanya untuk dibaca",
       "agentsRead": "Mengizinkan agen yang Anda pilih membaca {{table}}",
       "agentsWrite": "Mengizinkan agen yang Anda pilih membuat dan mengedit {{table}}",
       "agentsDelete": "Mengizinkan agen yang Anda pilih menghapus {{table}}",

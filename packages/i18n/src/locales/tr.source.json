@@ -45482,6 +45482,18 @@
   "extensions.review.noRecords": {
     "value": "Keeps no records."
   },
+  "extensions.review.content": {
+    "value": "Content"
+  },
+  "extensions.review.contentText": {
+    "value": "Comes with {{what}}."
+  },
+  "extensions.review.contentItem": {
+    "value": "{{n}} {{name}}"
+  },
+  "extensions.review.contentRead": {
+    "value": "Read only: nobody in the workspace can change it."
+  },
   "extensions.review.screens": {
     "value": "On its screens, people can"
   },
@@ -45556,6 +45568,9 @@
   },
   "extensions.change.table": {
     "value": "Keep records of {{table}}"
+  },
+  "extensions.change.contentTable": {
+    "value": "Bring {{table}} with it, read only"
   },
   "extensions.change.agentsRead": {
     "value": "Let the agents you choose read {{table}}"

@@ -6,10 +6,10 @@
       "item": { "t": "courses.item" },
       "description": { "t": "courses.description" },
       "title": "title",
+      "content": true,
       "fields": {
         "title": { "type": "text", "label": { "t": "courses.title" }, "required": true, "max": 120 },
-        "summary": { "type": "text", "label": { "t": "courses.summary" }, "multiline": true, "max": 2000 },
-        "intro": { "type": "url", "label": { "t": "courses.intro" }, "description": { "t": "courses.introHint" } }
+        "summary": { "type": "text", "label": { "t": "courses.summary" }, "multiline": true, "max": 2000 }
       }
     },
     "lessons": {
@@ -17,6 +17,7 @@
       "item": { "t": "lessons.item" },
       "description": { "t": "lessons.description" },
       "title": "title",
+      "content": true,
       "fields": {
         "course": {
           "type": "text",
@@ -38,8 +39,7 @@
           "description": { "t": "lessons.sequenceHint" },
           "required": true,
           "min": 1,
-          "max": 999,
-          "default": 1
+          "max": 999
         },
         "notes": { "type": "text", "label": { "t": "lessons.notes" }, "multiline": true, "max": 4000 }
       }

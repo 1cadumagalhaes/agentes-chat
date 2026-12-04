@@ -1,0 +1,17 @@
+[
+  {
+    "id": "storytelling",
+    "title": { "t": "catalog.storytelling.title" },
+    "summary": { "t": "catalog.storytelling.summary" }
+  },
+  {
+    "id": "open-movies",
+    "title": { "t": "catalog.open-movies.title" },
+    "summary": { "t": "catalog.open-movies.summary" }
+  },
+  {
+    "id": "trailers",
+    "title": { "t": "catalog.trailers.title" },
+    "summary": { "t": "catalog.trailers.summary" }
+  }
+]

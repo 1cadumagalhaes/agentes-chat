@@ -19191,6 +19191,10 @@ export const ptBR = {
       records: "Registros",
       recordsText: "Guarda {{tables}} neste workspace. Remover a extensão apaga esses registros.",
       noRecords: "Não guarda registros.",
+      content: "Conteúdo",
+      contentText: "Vem com {{what}}.",
+      contentItem: "{{n}} {{name}}",
+      contentRead: "Só para leitura: ninguém no workspace pode mudar isso.",
       screens: "Nas telas, as pessoas podem",
       op: { insert: "Criar", update: "Editar", delete: "Excluir" },
       agents: "Agentes",
@@ -19214,6 +19218,7 @@ export const ptBR = {
     },
     change: {
       table: "Guardar registros de {{table}}",
+      contentTable: "Trazer {{table}}, só para leitura",
       agentsRead: "Os agentes que você escolher poderão ler {{table}}",
       agentsWrite: "Os agentes que você escolher poderão criar e editar {{table}}",
       agentsDelete: "Os agentes que você escolher poderão excluir {{table}}",

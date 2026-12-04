@@ -94,6 +94,8 @@ export interface ExtensionTableInfo {
   item: string;
   fields: number;
   agents: { read: boolean; write: boolean; delete: boolean };
+  /** A content table's records that come with the package (ADR 0275 §12); null for a table the workspace writes. */
+  content: number | null;
 }
 
 export interface ExtensionPreview {
@@ -174,6 +176,7 @@ function tablesOf(bundle: Bundle, locale: string | null | undefined): ExtensionT
     item: text(table.item, 60) || name,
     fields: Object.keys(table.fields).length,
     agents: caps.get(name) ?? { read: false, write: false, delete: false },
+    content: table.content === true ? (bundle.content?.[name]?.length ?? 0) : null,
   }));
 }
 
@@ -413,8 +416,8 @@ export async function getExtension(
   const bundle = bundleOf(row);
   return {
     ...extensionSummary(row, locale),
-    // Its READMEs in every language aren't sent: the person's own is `readme`.
-    bundle: { ...bundle, guide: null, readmes: {} },
+    // Its READMEs in every language aren't sent: the person's own is `readme`. Its content is read by its queries.
+    bundle: { ...bundle, guide: null, readmes: {}, content: {} },
     tables: tablesOf(bundle, locale),
     capabilities: capabilitiesOfRow(row),
     currency: await workspaceCurrency(db, orgId),

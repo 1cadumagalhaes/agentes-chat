@@ -156,11 +156,15 @@ export function optionOf(ctx: ResolveContext, field: FieldSpec | null, id: unkno
   return opt ? { label: staticText(opt.label, ctx.tr, ctx.chain), tone: opt.tone ?? ("neutral" as Tone) } : null;
 }
 
-/** A person field holds a member's id; `createdBy` holds `user:<id>` or `agent:<id>`. */
-function personOf(v: unknown, agentField: boolean): { id: string; agent: boolean } | null {
+/**
+ * A person field holds a member's id; `createdBy` holds `user:<id>` or `agent:<id>`, and `package:<id>` for content
+ * that came with the package (ADR 0275 §12), which no one wrote: drawn as nobody, never as a person.
+ */
+export function personOf(v: unknown, agentField: boolean): { id: string; agent: boolean } | null {
   if (typeof v !== "string" || !v) return null;
   const m = /^(user|agent):(.+)$/.exec(v);
   if (m) return { id: m[2] as string, agent: m[1] === "agent" };
+  if (v.includes(":")) return null;
   return { id: v, agent: agentField };
 }
 
@@ -550,12 +554,12 @@ export function resolveNode(raw: unknown, scope: Scope, path: string, ctx: Resol
         const s = { ...scope, item, index };
         const k = itemKey(path, item, index);
         let lead: RLeading | null = null;
-        if (leading?.person !== undefined) {
-          const id = text(evalValue(leading.person, s, ctx));
-          if (id) lead = { kind: "person", id, name: ctx.directory.name(id, false) };
-        } else if (leading?.agent !== undefined) {
-          const id = text(evalValue(leading.agent, s, ctx));
-          if (id) lead = { kind: "agent", id, name: ctx.directory.name(id, true) };
+        if (leading?.person !== undefined || leading?.agent !== undefined) {
+          // Read as `personOf` reads a person: `createdBy`'s `user:`/`agent:` too, and a package's own content
+          // (ADR 0275 §12) as nobody.
+          const agent = leading.person === undefined;
+          const p = personOf(text(evalValue(agent ? leading.agent : leading.person, s, ctx)), agent);
+          if (p) lead = { kind: p.agent ? "agent" : "person", id: p.id, name: ctx.directory.name(p.id, p.agent) };
         } else if (typeof leading?.icon === "string") lead = { kind: "icon", icon: leading.icon };
         return {
           key: k,
@@ -626,7 +630,12 @@ export function resolveNode(raw: unknown, scope: Scope, path: string, ctx: Resol
         return {
           key: itemKey(path, item, index),
           text: evalText(n.text, s, ctx),
-          author: { id: p?.id ?? author, kind: p ? (p.agent ? "agent" : "person") : kind, name: own },
+          // A package's own content (ADR 0275 §12) has nobody to draw as its author.
+          author: {
+            id: p?.id ?? (kind === "contact" ? author : null),
+            kind: p ? (p.agent ? "agent" : "person") : kind,
+            name: own,
+          },
           label: named ?? own,
           tag: evalTextOrNull(n.tag, s, ctx),
           at: typeof at === "string" ? at : null,
@@ -794,7 +803,8 @@ function kanban(n: NodeSpec, scope: Scope, path: string, ctx: ResolveContext): R
     const s = { ...scope, item, index };
     const k = itemKey(path, item, index);
     byKey.set(k, item);
-    const person = card.person === undefined ? "" : text(evalValue(card.person, s, ctx));
+    // Read as `personOf` reads a person, so a package's own content (ADR 0275 §12) shows nobody.
+    const person = card.person === undefined ? null : personOf(text(evalValue(card.person, s, ctx)), false);
     col.items.push(item);
     col.cards.push({
       key: k,
@@ -802,7 +812,7 @@ function kanban(n: NodeSpec, scope: Scope, path: string, ctx: ResolveContext): R
       title: evalText(card.title, s, ctx),
       subtitle: evalTextOrNull(card.subtitle, s, ctx),
       meta: evalTextOrNull(card.meta, s, ctx),
-      person: person ? { id: person, name: ctx.directory.name(person, false) } : null,
+      person: person ? { id: person.id, name: ctx.directory.name(person.id, person.agent) } : null,
       press: handler(n, "press", s, k, ctx),
     });
   });

@@ -1,6 +1,28 @@
 import { describe, expect, test } from "bun:test";
-import { ATO_ICONS, type Presentation } from "@agenteschat/ato";
-import type { RButton, RChart, RFrame, RMenu, RNode, RStack, RTable, RValue, RVideo } from "@agenteschat/ato/runtime";
+import {
+  ATO_ICONS,
+  type AtoRecord,
+  localeChain,
+  type PackageFile,
+  type Presentation,
+  packageAuthor,
+  readContent,
+  readPackage,
+  translationsOf,
+} from "@agenteschat/ato";
+import {
+  AtoController,
+  type AtoHost,
+  type RButton,
+  type RChart,
+  type RFrame,
+  type RMenu,
+  type RNode,
+  type RStack,
+  type RTable,
+  type RValue,
+  type RVideo,
+} from "@agenteschat/ato/runtime";
 import { askTarget, chartIsEmpty, videoNote } from "@agenteschat/client/lib/extensions";
 import { resources } from "@agenteschat/i18n";
 import i18next from "i18next";
@@ -206,6 +228,111 @@ describe("collections on a phone", () => {
     expect(holdsFields(page([node("Split", { main: node("Thread"), side: node("Composer") })]))).toBe(true);
     expect(holdsFields(page([node("Tabs", { children: [form] })]))).toBe(true);
     expect(holdsFields(page([], [form]))).toBe(true);
+  });
+});
+
+describe("content that came with the package (ADR 0275 §12)", () => {
+  const json = (v: unknown) => new TextEncoder().encode(JSON.stringify(v));
+  const files: Record<string, unknown> = {
+    "extension.json": {
+      ato: "2026-12",
+      id: "acme.faq",
+      version: "1.0.0",
+      name: "FAQ",
+      publisher: { name: "Acme" },
+      pages: [{ view: "home", label: "FAQ" }],
+    },
+    "data/schema.json": {
+      ato: "2026-12",
+      tables: {
+        answers: {
+          label: "Answers",
+          item: "Answer",
+          title: "question",
+          content: true,
+          fields: {
+            question: { type: "text", label: "Question", required: true },
+            topic: { type: "choice", label: "Topic", options: [{ id: "billing", label: "Billing", tone: "info" }] },
+          },
+        },
+      },
+    },
+    "data/content/answers.json": [{ id: "refunds", question: { t: "q.refunds" }, topic: "billing" }],
+    "locales/en.json": { "q.refunds": "How do refunds work?" },
+    "locales/pt-BR.json": { "q.refunds": "Como funcionam os reembolsos?" },
+    "views/home.json": {
+      ato: "2026-12",
+      data: { answers: { from: "answers" } },
+      root: {
+        type: "Page",
+        title: "FAQ",
+        children: [
+          {
+            type: "Table",
+            items: "=data.answers",
+            table: "answers",
+            columns: [{ field: "question" }, { field: "createdBy" }, { field: "topic" }],
+          },
+          { type: "List", items: "=data.answers", title: "=item.question", leading: { person: "=item.createdBy" } },
+        ],
+      },
+    },
+  };
+  const read = readPackage(Object.entries(files).map(([path, v]): PackageFile => ({ path, bytes: json(v) })));
+  if (!read.ok) throw new Error(JSON.stringify(read.issues));
+  const bundle = read.bundle;
+
+  /** The screen as the phone gets it, its records as the server serves them in `locale`. */
+  async function drawn(locale: string) {
+    const tr = translationsOf(bundle);
+    const chain = localeChain([locale], Object.keys(bundle.locales), tr.defaultLocale);
+    const by = packageAuthor("acme.faq");
+    const at = "2026-12-01T09:00:00.000Z";
+    const rows: AtoRecord[] = (bundle.content?.answers ?? []).map((c) => ({
+      id: c.id,
+      createdAt: at,
+      updatedAt: at,
+      createdBy: by,
+      updatedBy: by,
+      ...readContent(c, tr, chain),
+    }));
+    const host: AtoHost = {
+      locales: [locale],
+      user: { id: "u1", name: "Ana" },
+      directory: { name: () => null },
+      query: async () => ({ rows }),
+      write: async () => {
+        throw new Error("nothing writes content");
+      },
+      confirm: async () => false,
+      toast: none,
+      failed: none,
+      openLink: none,
+      copy: async () => {},
+      ask: async () => false,
+    };
+    const c = new AtoController(bundle, host, { view: "home" });
+    for (let i = 0; i < 6; i++) await new Promise((resolve) => setTimeout(resolve, 0));
+    const page = c.getSnapshot().at(-1)?.root as Extract<RNode, { type: "Page" }>;
+    c.dispose();
+    return page.children as [RTable, Extract<RNode, { type: "List" }>];
+  }
+
+  test("a table of it reads as list rows in the person's language, with nobody as its author", async () => {
+    const [table, list] = await drawn("pt-BR");
+    // The package is no one: no "Someone" for its author, only the question and its topic at the row's end.
+    expect(tableRows(table, WORDS)).toEqual([
+      {
+        key: expect.any(String),
+        title: "Como funcionam os reembolsos?",
+        sub: null,
+        end: expect.objectContaining({ text: "Billing" }),
+        press: null,
+      },
+    ]);
+    expect(list.rows.map((r) => [r.title, r.leading])).toEqual([["Como funcionam os reembolsos?", null]]);
+    const [english] = await drawn("en");
+    expect(tableRows(english, WORDS)[0]?.title).toBe("How do refunds work?");
   });
 });
 

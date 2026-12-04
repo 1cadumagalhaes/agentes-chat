@@ -8,6 +8,7 @@ import {
   useInstallExtension,
   usePreviewExtension,
 } from "@agenteschat/client";
+import { contentText } from "@agenteschat/client/lib/extensions";
 import { formatBytes } from "@agenteschat/client/lib/files";
 import {
   Alert,
@@ -418,6 +419,9 @@ function Everything({ preview: p }: { preview: ExtensionPreview }) {
     new Intl.ListFormat(i18n.language, { style: "long", type: "conjunction" }).format(items);
   const label = (name: string) => p.tables.find((x) => x.name === name)?.label ?? name;
   const agentTables = p.tables.filter((x) => x.agents.read || x.agents.write || x.agents.delete);
+  // Content comes with the package, read only (ADR 0275 §12): it isn't among what the workspace keeps.
+  const content = contentText(t, i18n.language, p.tables);
+  const kept = p.tables.filter((x) => x.content === null);
   const writes = byTable(p.capabilities.writes, p.tables);
   const sensitive = byTable(p.capabilities.sensitive, p.tables);
   const opLines = (ops: Map<string, TableOp["op"][]>) => (
@@ -435,9 +439,14 @@ function Everything({ preview: p }: { preview: ExtensionPreview }) {
       <Part icon="sidebar" title={t("extensions.review.pages")}>
         {p.pages.length > 0 ? list(p.pages.map((x) => x.label)) : t("extensions.review.noPages")}
       </Part>
+      {content && (
+        <Part icon="book" title={t("extensions.review.content")}>
+          {content} {t("extensions.review.contentRead")}
+        </Part>
+      )}
       <Part icon="database" title={t("extensions.review.records")}>
-        {p.tables.length > 0
-          ? t("extensions.review.recordsText", { tables: list(p.tables.map((x) => x.label)) })
+        {kept.length > 0
+          ? t("extensions.review.recordsText", { tables: list(kept.map((x) => x.label)) })
           : t("extensions.review.noRecords")}
       </Part>
       {writes.size > 0 && (

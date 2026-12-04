@@ -5,7 +5,8 @@
  * person's; a package of an installed extension updates it in place, keeping its id and its records. Records live in
  * memory per install and table, written through the same checks as the server's (`checkRecord`, the fields the
  * extension's screens write, sensitive operations confirmed) and read with the same conditions, search, order, count
- * and sum. Changes are logged; reads are not.
+ * and sum; a content table's records come from its package, read in the language asked (ADR 0275 §12). Changes are
+ * logged; reads are not.
  */
 import {
   type AtoRecord,
@@ -17,6 +18,8 @@ import {
   checkValue,
   foldText,
   localeChain,
+  packageAuthor,
+  readContent,
   searchTextOf,
   staticText,
   type TableSpec,
@@ -74,6 +77,7 @@ function tablesOf(bundle: Bundle): ExtensionDetail["tables"] {
     item: textOf(bundle, t.item),
     fields: Object.keys(t.fields).length,
     agents: caps.tables.find((x) => x.name === name)?.agents ?? { read: false, write: false, delete: false },
+    content: t.content === true ? (bundle.content?.[name]?.length ?? 0) : null,
   }));
 }
 
@@ -203,6 +207,22 @@ export function createFakeExtensions(log: (method: string, ...args: unknown[]) =
     if (!t) throw new ApiError(400, "extension.no_table", `The extension has no table "${name}"`);
     return t;
   };
+  /** A content table's records as the server serves them: newest first reads them in their file's order. */
+  const contentOf = (ext: ExtensionDetail, table: string, locale: string | undefined): AtoRecord[] => {
+    const tr = translationsOf(ext.bundle);
+    const chain = localeChain([locale || tr.defaultLocale], Object.keys(ext.bundle.locales), tr.defaultLocale);
+    const by = packageAuthor(ext.key);
+    return (ext.bundle.content?.[table] ?? [])
+      .map((c) => ({
+        id: c.id,
+        createdAt: ext.installedAt,
+        updatedAt: ext.updatedAt,
+        createdBy: by,
+        updatedBy: by,
+        ...readContent(c, tr, chain),
+      }))
+      .reverse();
+  };
   const rowsOf = (ext: ExtensionDetail, table: string) => {
     const tables = fake.records.get(ext.id) ?? new Map<string, AtoRecord[]>();
     fake.records.set(ext.id, tables);
@@ -210,9 +230,9 @@ export function createFakeExtensions(log: (method: string, ...args: unknown[]) =
     tables.set(table, rows);
     return rows;
   };
-  const run = (ext: ExtensionDetail, q: QueryInput): QueryResult => {
+  const run = (ext: ExtensionDetail, q: QueryInput, locale?: string): QueryResult => {
     const table = tableOf(ext, q.table);
-    const rows = rowsOf(ext, q.table);
+    const rows = table.content === true ? contentOf(ext, q.table, locale) : rowsOf(ext, q.table);
     if (q.id !== undefined) return { record: clone(rows.find((r) => r.id === q.id) ?? null) };
     const words = foldText(q.search ?? "")
       .split(/\s+/)
@@ -239,7 +259,11 @@ export function createFakeExtensions(log: (method: string, ...args: unknown[]) =
   fake.client = {
     list: async () =>
       clone(fake.installs.map(({ bundle: _b, tables: _t, capabilities: _c, currency: _m, readme: _r, ...s }) => s)),
-    get: async (_orgId, id) => clone(one(id)),
+    // Its content isn't sent: its queries read it (ADR 0275 §12).
+    get: async (_orgId, id) => {
+      const ext = one(id);
+      return clone({ ...ext, bundle: { ...ext.bundle, content: {} } });
+    },
     preview: async (_orgId, source) => {
       log("extensions.preview", source);
       if (!fake.nextPreview) throw new ApiError(400, "extension.not_a_package", "This file isn't a .agentes package");
@@ -270,11 +294,11 @@ export function createFakeExtensions(log: (method: string, ...args: unknown[]) =
       fake.records.delete(id);
       fake.levels.delete(id);
     },
-    query: async (_orgId, id, queries) => {
+    query: async (_orgId, id, queries, locale) => {
       const ext = one(id);
       return queries.map((q): ExtensionQueryResult => {
         try {
-          return { ok: true, result: run(ext, q) };
+          return { ok: true, result: run(ext, q, locale) };
         } catch (error) {
           if (!(error instanceof ApiError)) throw error;
           return { ok: false, error: { code: error.code, message: error.message } };

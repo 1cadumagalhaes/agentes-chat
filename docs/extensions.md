@@ -11,8 +11,9 @@ its tables into tools for agents. The decision behind it is [ADR 0275](adr/0275-
 
 Four complete examples live in [`examples/extensions`](../examples/extensions): `crm` (a pipeline board, contacts and
 an overview), `support` (an inbox of tickets with their conversations), `hiring` (jobs, candidates on a board, their
-interviews and each candidate's timeline of notes) and `courses` (a team's video courses: each lesson is a
-[video](#videos) that saves where each person stopped).
+interviews and each candidate's timeline of notes) and `courses` (video courses that
+[come with the package](#content-that-comes-with-the-package): each lesson is a [video](#videos) that saves where each
+person stopped).
 
 ## What the platform guarantees
 
@@ -59,6 +60,7 @@ records and the agents' access stay.
 ```
 extension.json         the manifest (required)
 data/schema.json       its tables
+data/content/<t>.json  the records a content table comes with (see Content that comes with the package)
 views/<name>.json      its screens, one per file
 locales/<tag>.json     its texts, one file per language
 agents.md              what agents with access should know
@@ -175,7 +177,8 @@ then English. Every key a package uses must exist in its default language; a key
 ```
 
 A table has a `label` (the table's name), an `item` (one record's name: "Deal"), an optional `description`, a `title`
-(the text field that names a record in lists, searches and agents' answers), its `fields`, and `agents`.
+(the text field that names a record in lists, searches and agents' answers), its `fields`, `agents`, and `content` when
+its records [come with the package](#content-that-comes-with-the-package).
 
 | Field type | Holds |
 | --- | --- |
@@ -196,6 +199,67 @@ left out, `delete` only when `true`. `"agents": { "read": false }` keeps a table
 
 **Tones.** A choice option, a status, a notice or a text may have a tone: `neutral`, `info`, `success`, `warning` or
 `danger`. It is drawn as the text's color, never as a filled label.
+
+### Content that comes with the package
+
+A table can come with its records, so the extension is useful the moment it is installed: a catalog, an FAQ, a price
+list, a training library. The table says `"content": true`, and its records go in `data/content/<table>.json`:
+
+```json
+"lessons": {
+  "label": { "t": "lessons.label" },
+  "item": { "t": "lessons.item" },
+  "title": "title",
+  "content": true,
+  "fields": {
+    "course": { "type": "text", "label": { "t": "lessons.course" }, "required": true, "max": 64 },
+    "title": { "type": "text", "label": { "t": "lessons.title" }, "required": true, "max": 160 },
+    "video": { "type": "url", "label": { "t": "lessons.video" }, "required": true },
+    "sequence": { "type": "number", "label": { "t": "lessons.sequence" }, "required": true, "min": 1 }
+  }
+}
+```
+
+```json
+[
+  {
+    "id": "big-buck-bunny",
+    "course": "storytelling",
+    "sequence": 1,
+    "title": { "t": "lesson.bigBuckBunny" },
+    "video": "https://vimeo.com/1084537"
+  },
+  {
+    "id": "spring",
+    "course": "storytelling",
+    "sequence": 2,
+    "title": { "t": "lesson.spring" },
+    "video": "https://www.youtube.com/watch?v=WhWc3b3KhnY"
+  }
+]
+```
+
+- **Each record** has an `id`, its key: lowercase letters, digits and dashes, up to 64 (`intro`, `lesson-2`), unique in
+  its table. Its other keys are the table's fields, checked as a write is (required fields, a choice's options, the
+  bounds), and a field left out takes its `default`.
+- **A text field's value may be a text of the package's languages**, `{ "t": key }` alone: each person reads it in
+  their language. It is checked as every other text key, and the record is checked as each language reads it, so a
+  title that fits in English but not in Portuguese is refused, the language named.
+- **Nothing writes it**: not its screens (a `data.insert`, `data.update` or `data.delete` on it is refused when the
+  package is read), not the API, not agents. Its `agents` may only let agents read it (`"agents": { "read": false }`
+  keeps it from them), and they get only its `find` tool. It can't be in `sensitive`.
+- **Queries read it as any table**: `id`, `where`, `search`, `order`, `limit`, `count` and `sum` give what they would
+  if the records were written, in the person's language, and a search finds a record by its words in any of the
+  package's languages. Left unordered, it comes in its file's order. Its `id` is its key, its `createdAt` and
+  `updatedAt` are when the extension was installed or last updated, and its `createdBy` and `updatedBy` are the
+  package, which no screen shows as a person.
+- **Other tables point at it by its key**, in a text field: a lesson's progress keeps `"lesson": "=params.id"`, after
+  `{ "open": "lesson", "params": { "id": "=item.id" } }` opened the lesson with its key.
+- **It changes only with a new version**: install it over the old one and every open screen reads the new records.
+  Installing says what comes with it, counted with each table's names ("Comes with 3 courses and 9 lessons": its
+  `item` for one, its `label` for more), and an update that only changes the records asks for nothing new.
+
+A content file holds up to 500 records and 2 MB, a record up to 32 KB, and the files count toward the package's size.
 
 ## Views
 
@@ -488,9 +552,8 @@ be paused from outside, another video or a voice message starting puts it back t
 
 Installing shows whether an extension plays video files (`Video`) or a site's videos (`Embed`), and an update that
 adds one asks again. On a phone, a `Video` plays in the system's player and an `Embed` in the site's (see
-[On a phone](#on-a-phone)). The `courses` example uses both: a course's intro and each lesson are an `Embed` when the
-address is on one of the three sites and a `Video` otherwise (each `visible` by the address), and a lesson starts again
-where the person stopped.
+[On a phone](#on-a-phone)). The `courses` example uses both: a lesson is an `Embed` when its address is on one of the
+three sites and a `Video` otherwise (each `visible` by the address), and starts again where the person stopped.
 
 ## Formulas
 
@@ -524,7 +587,8 @@ each one has a budget: 2,000 characters written, nesting 48 deep, 50,000 steps.
 ## Agents
 
 Each table gives the agents a workspace grants the extension up to four tools, which the platform writes from the
-schema: `<prefix>_<table>_find`, `_create`, `_update` and `_delete`. The prefix is the id's last word (`crm` for
+schema: `<prefix>_<table>_find`, `_create`, `_update` and `_delete` (a table whose records come with the package gives
+only `find`). The prefix is the id's last word (`crm` for
 `acme.crm`, so `crm_deals_find`), kept unique in the workspace. A table's `agents` decides which exist: `find` to read,
 `create` and `update` to write, `delete` only with `"delete": true`. The fields' labels, descriptions and options tell
 the model what each one holds, so describe them well.
@@ -592,6 +656,7 @@ compared.
 | Actions | 20 in one event |
 | Formulas | 2,000 characters; 50,000 steps |
 | Records | 32 KB each; 50,000 in a table |
+| Content | 500 records in a table, its file 2 MB |
 | Queries | 500 records (an agent's search, 50); 12 in one screen's request |
 | Writes | 120 a minute per person or agent in a workspace |
 | Extensions | 50 in a workspace |
