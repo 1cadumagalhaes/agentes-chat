@@ -188,7 +188,7 @@ describe("the skill library as people read it (ADR 0020, amendment of 2026-11-25
       icon: "wallet",
       apps: [],
     };
-    const calls: { machineId: string; request: { op: string; system?: string } }[] = [];
+    const calls: { machineId: string; request: { op: string; system?: string; yieldIdle?: boolean } }[] = [];
     const hub = {
       async status(id: string) {
         return {
@@ -202,7 +202,7 @@ describe("the skill library as people read it (ADR 0020, amendment of 2026-11-25
           executors: { claude: { version: "2.1.311", loggedIn: true, authMethod: "claude.ai" } },
         };
       },
-      async call(machineId: string, request: { op: string; system?: string }) {
+      async call(machineId: string, request: { op: string; system?: string; yieldIdle?: boolean }) {
         calls.push({ machineId, request });
         return {
           json: draft,
@@ -235,6 +235,8 @@ describe("the skill library as people read it (ADR 0020, amendment of 2026-11-25
     expect(written).toMatchObject({ name: "weekly-refunds", title: "Weekly refunds", icon: "wallet" });
     expect(calls.map((c) => [c.machineId, c.request.op])).toEqual([[machineId, "brain.route"]]);
     expect(calls[0]?.request.system).toStartWith("You write a skill");
+    // The person waits on it: a process kept idle on the sign-in gives way.
+    expect(calls[0]?.request).toMatchObject({ yieldIdle: true });
     const [usage] = await f.db.select().from(schema.usageRecords).where(eq(schema.usageRecords.agentId, f.agent.id));
     expect(usage).toMatchObject({ kind: "summary", outputTokens: 300 });
 

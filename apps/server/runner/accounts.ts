@@ -504,6 +504,8 @@ export type AccountGrant =
   | ({ kind: "agy_auth" } & AgySignIn)
   /** A Grok Build sign-in for all agents: root's `auth.json`, copied in (`placeGrokAuth`), refreshed copies coming back. */
   | { kind: "grok_auth"; auth: string }
+  /** An OpenCode key for all agents (protocol 104): root's `opencode-key.json`, in the turn's env alone. */
+  | { kind: "opencode_key"; key: string }
   /** A Claude sign-in several agents share: its CLI is root's, so a task only prepares here (`tasks.ts`). */
   | { kind: "hosted" }
   | { kind: "none" };
@@ -518,6 +520,9 @@ export function grantOf(v: unknown): AccountGrant | null {
   }
   if (g?.kind === "key" && isPlanId(g.provider) && typeof g.key === "string" && g.key) {
     return { kind: "key", provider: g.provider, key: g.key };
+  }
+  if (g?.kind === "opencode_key" && typeof g.key === "string" && CURSOR_KEY.test(g.key)) {
+    return { kind: "opencode_key", key: g.key };
   }
   const agy = g?.kind === "agy_auth" ? agySignInFrom(g) : null;
   if (agy) return { kind: "agy_auth", ...agy };
@@ -864,6 +869,8 @@ export interface AccountSignIn {
   planKey?: { provider: PlanId; key: string };
   /** A token root keeps (protocol 29): on descriptor 3 only (`TOKEN_FD_ENV`), never in an env. */
   token?: string;
+  /** An OpenCode account's key, its only sign-in: root's for all agents (protocol 104), or the folder's own. */
+  opencodeKey?: string;
   /**
    * Once the turn or task ends: a ChatGPT sign-in root keeps stops sending its refreshed copies back; a Gemini one's
    * copy goes with the agent's last turn on it.
@@ -904,9 +911,12 @@ export async function accountSignIn(
   }
   const planKey =
     grant?.kind === "key" ? { provider: grant.provider, key: grant.key } : grant ? null : await planKeyOf(home);
+  const opencodeKey =
+    grant?.kind === "opencode_key" ? grant.key : !grant && kind === "opencode" ? await opencodeKeyOf(home) : null;
   return {
     home,
     ...(planKey ? { planKey } : {}),
+    ...(opencodeKey ? { opencodeKey } : {}),
     ...(grant?.kind === "token" ? { token: grant.token } : {}),
     ...(release ? { release } : {}),
   };
@@ -1903,7 +1913,8 @@ export class AccountManager {
    * keeps: Claude's through `claude setup-token` (no login hint there), a
    * plan's key as it is, ChatGPT's through `codex login` as root (`grant` hands its `auth.json` to each turn),
    * Gemini's through `agy acp --login` as root (each turn gets a copy of its sign-in file), Grok Build's through
-   * `grok login --device-auth` as root (`grok_auth` hands each turn a copy of its `auth.json`, protocol 67).
+   * `grok login --device-auth` as root (`grok_auth` hands each turn a copy of its `auth.json`, protocol 67), an
+   * OpenCode key as it is (`opencode_key` hands each turn the key, protocol 104).
    * `method` (protocol 50, a Claude subscription sign-in): the one to use, or a refusal; never another one. The method
    * a sign-in uses is kept beside its folder (`<id>.method`), and signing in again another way is refused.
    */
@@ -1990,7 +2001,7 @@ export class AccountManager {
     const forAll =
       this.opts.lending !== undefined &&
       shared &&
-      (kind === "claude_code" || kind === "codex" || kind === "antigravity" || kind === "grok");
+      (kind === "claude_code" || kind === "codex" || kind === "antigravity" || kind === "grok" || kind === "opencode");
     const cliShared = forAll && canCliShare && (method === "cli_login" || keepsCliShare);
     const dir = this.dirOf(kind, loginId);
     if (again) {
@@ -2046,7 +2057,8 @@ export class AccountManager {
           ? "setup_token"
           : "cli_login";
     await writeFile(this.marker(kind, loginId, "method"), signsIn, { mode: 0o600 });
-    if (cliKey && pair) return this.beginKey(kind, loginId, dir, cliKey, pair, again, false);
+    // A Cursor key thinks for one agent there; an OpenCode key for all of them, as a plan's.
+    if (cliKey && pair) return this.beginKey(kind, loginId, dir, cliKey, pair, again, forAll);
     if (provider && pair && !enterprise)
       return this.beginKey(kind, loginId, dir, provider as PlanId, pair, again, forAll);
     // Which Google sign-in the CLI asks for: a personal account's, or Gemini Enterprise's.
@@ -2356,6 +2368,7 @@ export class AccountManager {
     if (!CURSOR_KEY.test(key))
       throw new RunnerError("bad_request", `That doesn't look like ${label}. Copy the whole key.`);
     writeJson(path.join(login.dir, file), { key });
+    if (login.shared) await writeFile(this.marker(login.kind, login.id, "shared"), "", { mode: 0o600 });
     await rm(path.join(login.dir, SIGNING_IN), { force: true });
     await rm(this.marker(login.kind, login.id, "invalid"), { force: true });
     const info: RunnerAccountInfo = {
@@ -3141,6 +3154,10 @@ export class AccountManager {
     if (this.isCliShared(kind, id)) return { kind: "hosted" };
     const dir = this.dirOf(kind, id);
     if (kind === "codex") return this.codexGrant(id, dir);
+    if (kind === "opencode") {
+      const key = await opencodeKeyOf(dir);
+      return key ? { kind: "opencode_key", key } : { kind: "none" };
+    }
     // Grok Build: its folder's whole store, another issuer's entries in it too (this folder is the account's).
     if (kind === "grok") {
       const auth = await this.serial(id, async () => readGrokAuth(dir), this.cliOps);
