@@ -1254,6 +1254,9 @@ export const desktopPtBR = {
     openTailscale: "Abrir o Tailscale",
     otherServer: "Usar outro servidor",
     stuck: "O agentes.chat não abriu. Tente de novo ou veja a página como está.",
+    /** Something other than agentes.chat answers at the server's address (another program, an error page). */
+    notAppTitle: "{{host}} não está respondendo como agentes.chat",
+    notAppLine: "Outra coisa responde neste endereço agora. Confira se o agentes.chat roda lá, ou use outro servidor.",
     showAnyway: "Mostrar assim mesmo",
     copyFailed: "Não deu para copiar",
     /** Stopped by the person to stay stopped (until Start, or until a time). */

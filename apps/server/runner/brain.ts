@@ -67,6 +67,7 @@ import {
   yieldRoute,
 } from "./accounts";
 import { type AwakeClock, awakeClock } from "./awake";
+import { exitWithin, YIELD_EXIT_MS } from "./brain-route";
 import {
   BASH_DEFAULT_MS,
   CLAUDE_SILENCE,
@@ -2626,6 +2627,20 @@ export class BrainManager {
   holds(account: string | null): boolean {
     const open = (l: Live) => l.account === account && !l.proc.exited;
     return [...this.live.values()].some(open) || [...this.running.values()].some(open);
+  }
+
+  /**
+   * A person waits on a route of that sign-in (`brain.route` with `yieldIdle`): the processes kept idle on it between
+   * turns close, and the route waits for them to exit (at most `YIELD_EXIT_MS`). True while one still holds the
+   * sign-in: a turn, work it holds, or one that didn't exit in time.
+   */
+  async yieldIdle(account: string | null): Promise<boolean> {
+    const idle = [...this.live.values()].filter(
+      (l) => l.account === account && !l.proc.exited && !l.busy && !l.proc.holdsWork,
+    );
+    for (const l of idle) this.closeIdle(l, "for a person's ask on its sign-in", "closed");
+    const gone = await Promise.all(idle.map((l) => exitWithin(l.proc, YIELD_EXIT_MS)));
+    return this.holds(account) || gone.includes(false);
   }
 
   /**

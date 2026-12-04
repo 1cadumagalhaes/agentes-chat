@@ -1205,6 +1205,8 @@
     "openTailscale": "Apri Tailscale",
     "otherServer": "Usa un altro server",
     "stuck": "agentes.chat non si è aperto. Riprova o guarda la pagina così com’è.",
+    "notAppTitle": "{{host}} non risponde come agentes.chat",
+    "notAppLine": "Ora a questo indirizzo risponde qualcos'altro. Controlla che agentes.chat sia attivo lì, oppure usa un altro server.",
     "showAnyway": "Mostra comunque",
     "copyFailed": "Copia non riuscita",
     "held": "agentes.chat è fermo su questo {{device}} finché non lo avvii.",

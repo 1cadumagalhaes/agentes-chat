@@ -1366,6 +1366,10 @@ export const desktopEn = {
     openTailscale: "Open Tailscale",
     otherServer: "Use another server",
     stuck: "agentes.chat didn't open. Try again, or see the page as it is.",
+    /** Something other than agentes.chat answers at the server's address (another program, an error page). */
+    notAppTitle: "{{host}} isn't answering as agentes.chat",
+    notAppLine:
+      "Something else answers at this address now. Check that agentes.chat runs there, or use another server.",
     showAnyway: "Show it anyway",
     copyFailed: "Couldn't copy",
     /** Stopped by the person to stay stopped (until Start, or until a time). */

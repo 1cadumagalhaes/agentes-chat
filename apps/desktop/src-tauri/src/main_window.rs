@@ -106,10 +106,23 @@ fn route(url: &Url, site: &Url) -> Route {
     }
 }
 
+/// Whether `url` is another https port of `site`'s own host name: where a server on someone's computer sends a page
+/// once it moved there (apps/server native-hosts.ts).
+pub fn port_move(url: &Url, site: &Url) -> bool {
+    url.scheme() == "https"
+        && site.scheme() == "https"
+        && url.host_str().is_some()
+        && url.host_str() == site.host_str()
+        && url.port_or_known_default() != site.port_or_known_default()
+}
+
 /// The route for `url` against the server open now; with none, only the blank page the window opens with stays in it
 /// (the window exists before any server is chosen: the app layer's first run is over it, ADR 0265).
 fn route_now(app: &AppHandle, url: &Url) -> Route {
     match site(app) {
+        // The server open now sends its page to another port of its name while it loads: it moved there. The cover
+        // asks it and follows (`cover_moved`); a browser tab would leave the window loading forever.
+        Some(site) if port_move(url, &site) && crate::cover::covering(app) => Route::Drop,
         Some(site) => route(url, &site),
         None if url.as_str() == BLANK => Route::Stay,
         None => outside_or_drop(url),
@@ -1636,6 +1649,18 @@ pub fn this_mac_reply(app: AppHandle, window: tauri::Window, id: u64, ok: bool, 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn another_port_of_the_same_name_is_a_move() {
+        let site: Url = "https://agentes-mini.tail1234.ts.net:8443".parse().unwrap();
+        let at = |u: &str| port_move(&u.parse().unwrap(), &site);
+        assert!(at("https://agentes-mini.tail1234.ts.net/org/x"));
+        assert!(at("https://agentes-mini.tail1234.ts.net:9443/"));
+        assert!(!at("https://agentes-mini.tail1234.ts.net:8443/org/x"));
+        assert!(!at("http://agentes-mini.tail1234.ts.net/"));
+        assert!(!at("https://other.tail1234.ts.net/"));
+        assert!(!at("https://agentes-mini.tail1234.ts.net.evil.example/"));
+    }
 
     fn r(url: &str, site: &str) -> Route {
         route(&url.parse().unwrap(), &site.parse().unwrap())

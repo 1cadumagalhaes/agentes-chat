@@ -1199,6 +1199,8 @@
     "openTailscale": "Tailscale openen",
     "otherServer": "Een andere server gebruiken",
     "stuck": "agentes.chat is niet geopend. Probeer het opnieuw of bekijk de pagina zoals hij is.",
+    "notAppTitle": "{{host}} antwoordt niet als agentes.chat",
+    "notAppLine": "Op dit adres antwoordt nu iets anders. Controleer of agentes.chat daar draait, of gebruik een andere server.",
     "showAnyway": "Toch tonen",
     "copyFailed": "Kopiëren lukte niet",
     "held": "agentes.chat is gestopt op deze {{device}} totdat je het start.",

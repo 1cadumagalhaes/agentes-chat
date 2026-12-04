@@ -1193,6 +1193,8 @@
     "openTailscale": "打开 Tailscale",
     "otherServer": "使用其他服务器",
     "stuck": "agentes.chat 没有打开。请重试，或按当前状态查看页面。",
+    "notAppTitle": "{{host}} 没有以 agentes.chat 的身份响应",
+    "notAppLine": "现在这个地址上响应的是别的程序。请确认 agentes.chat 在那里运行，或使用其他服务器。",
     "showAnyway": "仍然显示",
     "copyFailed": "无法复制",
     "held": "这台 {{device}} 上的 agentes.chat 已停止，直到你启动它。",
