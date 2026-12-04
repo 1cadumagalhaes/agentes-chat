@@ -547,7 +547,7 @@ function LineChart({
               d={smoothPath(first)}
               fill="none"
               stroke={ink}
-              strokeWidth={big ? 3 : 2.4}
+              strokeWidth={big ? 2.25 : 1.8}
               strokeLinecap="round"
               className="chart-line__stroke"
               style={length ? { strokeDasharray: length, strokeDashoffset: shown ? 0 : length } : undefined}

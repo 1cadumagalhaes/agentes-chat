@@ -33,11 +33,32 @@ describe("chart cells (C · Traço + trama)", () => {
     const cells = areaCells(10, 20, Array(10).fill(2.6));
     for (let x = 0; x < 10; x++) {
       expect(cells[1 * 10 + x]).toBe(0);
-      // No gap under the stroke: the line's own cell and the two under it in the near tone.
-      for (const y of [2, 3, 4]) expect(cells[y * 10 + x]).toBe(1);
+      // No gap under the stroke: the line's own cell and the one under it in the near tone.
+      for (const y of [2, 3]) expect(cells[y * 10 + x]).toBe(1);
     }
     const row = (y: number) => Array.from({ length: 10 }, (_, x) => cells[y * 10 + x]).filter((v) => v !== 0).length;
-    expect(row(6)).toBeGreaterThan(row(19));
+    expect(row(5)).toBeGreaterThan(row(17));
+    // Nothing left by the bottom edge: it never stops on a line.
+    expect(row(19)).toBe(0);
+  });
+
+  test("the area thins out over the box's last rows even under a line that runs low", () => {
+    const rows = 40;
+    const cells = areaCells(32, rows, Array(32).fill(30.2));
+    const row = (y: number) => Array.from({ length: 32 }, (_, x) => cells[y * 32 + x]).filter((v) => v !== 0).length;
+    expect(row(30)).toBe(32);
+    expect(row(rows - 1)).toBe(0);
+    expect(row(34)).toBeGreaterThan(row(38));
+  });
+
+  test("the near tone gives way to the far one by the dither, not at one row", () => {
+    const cols = 64;
+    const cells = areaCells(cols, 60, Array(cols).fill(0.5));
+    const both = (y: number) => {
+      const r = Array.from({ length: cols }, (_, x) => cells[y * cols + x]);
+      return r.includes(1) && r.includes(2);
+    };
+    expect([10, 20, 30].some(both)).toBe(true);
   });
 
   test("the area's clip runs along the curve, level out to the box's sides, then round its bottom", () => {
@@ -67,7 +88,7 @@ describe("chart cells (C · Traço + trama)", () => {
 
   test("the line's tops follow the curve between its points", () => {
     const pts = linePoints([1, 3, 2], 100, 50);
-    const tops = lineTops(pts, 50);
+    const tops = lineTops(pts, 50, 2);
     expect(tops[4]).toBeCloseTo((pts[0]?.[1] ?? 0) / 2, 0);
     expect(tops[25]).toBeCloseTo((pts[1]?.[1] ?? 0) / 2, 0);
     expect(Number.isNaN(tops[0] as number)).toBe(true);

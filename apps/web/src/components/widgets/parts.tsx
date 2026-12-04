@@ -75,7 +75,8 @@ export function useWidgetCardParts(
         <AgentAvatar
           agentId={widget.agentId}
           name={name}
-          size="sm"
+          size="xs"
+          framed
           running={status === "building" || status === "updating"}
         />
       ),
