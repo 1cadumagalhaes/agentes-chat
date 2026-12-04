@@ -3,6 +3,7 @@ import type {
   ArtifactDeps,
   BrowserLive,
   ContextDeps,
+  CoverFetch,
   GifKey,
   GitHubAppSettings,
   GitProxyDeps,
@@ -35,6 +36,8 @@ export interface AppExtras {
   mcpConnect?: McpConnect;
   /** DNS for the SSRF guard on URLs people type (tests: fake). */
   resolveHost?: ResolveHost;
+  /** How an extension's video covers are fetched (ADR 0275 §11); absent = the guarded fetch (tests: a fake). */
+  coverFetch?: CoverFetch;
   /** Query embeddings for search (the Model Gateway's `embed`, which records usage). */
   embed?: ModelGateway["embed"];
   /** Context deps (cheap-model calls such as schedule parsing). */

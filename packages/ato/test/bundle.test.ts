@@ -456,6 +456,21 @@ describe("videos (ADR 0275 §11)", () => {
     ]);
   });
 
+  test("a Video's poster is a picture at an https address; one from a formula is the screen's to tell", () => {
+    const read = readPackage(
+      notes(
+        page(
+          video(FILE, { poster: "https://cdn.acme.example/covers/intro.jpg" }),
+          video(FILE, { poster: "=state.cover" }),
+          video(FILE, { poster: "http://cdn.acme.example/covers/intro.jpg" }),
+          video(FILE, { poster: "https://localhost/intro.png" }),
+        ),
+        { state: { cover: "nope" } },
+      ),
+    );
+    expect(codes(read)).toEqual([2, 3].map((i) => `views/home.json root.children[${i}].poster ato.bad_video`));
+  });
+
   test("an address from a formula is the screen's to tell; start is seconds from 0 to a day", () => {
     const read = readPackage(
       notes(

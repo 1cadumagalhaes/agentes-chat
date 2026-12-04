@@ -26,6 +26,7 @@ import { testConfig } from "@agenteschat/config";
 import { eq, isNotNull, like, rowsOf, schema, sql, tracingLogger } from "@agenteschat/db";
 import { createTestDatabase } from "@agenteschat/db/testing";
 import {
+  type CoverFetch,
   createFakeJudge,
   createFakeScheduleReader,
   createGifKey,
@@ -138,6 +139,8 @@ export async function createTestServer(
     webDir?: string;
     /** Whether the process counts as overloaded (`watchLoad`); absent = never. */
     overloaded?: () => string | null;
+    /** A fake fetch of extensions' video covers (ADR 0275 §11); absent = every fetch fails, as with no network. */
+    coverFetch?: CoverFetch;
   } = {},
 ) {
   const { db, close } = await createTestDatabase();
@@ -230,6 +233,11 @@ export async function createTestServer(
       http: options.http,
       mcpConnect: options.mcpConnect,
       resolveHost: options.resolveHost,
+      coverFetch:
+        options.coverFetch ??
+        (async () => {
+          throw new Error("no network in tests");
+        }),
       embed: engine.gateway.embed,
       storage: engine.storage,
       artifacts: engine.artifacts,

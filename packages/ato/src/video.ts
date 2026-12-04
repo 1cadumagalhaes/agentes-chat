@@ -39,6 +39,8 @@ export type MediaReport =
 export const MAX_VIDEO_SECONDS = 86_400;
 /** The files `Video` plays, by the extension at the end of the address's path. */
 export const VIDEO_FILE_TYPES = ["mp4", "webm", "mov", "m4v", "ogg", "ogv"] as const;
+/** The pictures a `Video`'s `poster` may be, by the extension at the end of the address's path. */
+export const POSTER_FILE_TYPES = ["jpg", "jpeg", "png", "webp"] as const;
 
 /** Each site's name (a brand: never translated), the origin its player talks from, and its player's address. */
 export const VIDEO_PROVIDERS: Readonly<Record<VideoProvider, { name: string; origin: string; frame: string }>> = {
@@ -95,6 +97,8 @@ const NOT_A_FILE = "Video plays a video file at an https address (.mp4, .webm, .
 const FILE_ADDRESS = "a video file's address plays with Video";
 const NOT_AN_EMBED = "Embed plays a YouTube, Vimeo or Loom address";
 const PRIVATE_HOST = "a video file's address must name a public host, not an IP address or localhost";
+const NOT_A_POSTER =
+  "poster is a picture at an https address (.jpg, .jpeg, .png or .webp) on a named host, not an IP address or localhost";
 
 interface Parts {
   url: URL;
@@ -180,12 +184,15 @@ function privateHost(hostname: string): boolean {
   return host.startsWith("[") || IPV4.test(host) || host === "localhost" || host.endsWith(".localhost");
 }
 
-/** The address's path ends in a video file's extension (`VIDEO_FILE_TYPES`). */
-function videoPath(url: URL): boolean {
+/** The extension at the end of an address's path, lower case ("" without one). */
+function pathType(url: URL): string {
   const path = url.pathname.toLowerCase();
   const dot = path.lastIndexOf(".");
-  return (VIDEO_FILE_TYPES as readonly string[]).includes(dot < 0 ? "" : path.slice(dot + 1));
+  return dot < 0 ? "" : path.slice(dot + 1);
 }
+
+/** The address's path ends in a video file's extension (`VIDEO_FILE_TYPES`). */
+const videoPath = (url: URL) => (VIDEO_FILE_TYPES as readonly string[]).includes(pathType(url));
 
 /** A video file's address, `"private"` when it names no public host, or null when it isn't one. */
 function readFile(source: string): VideoFile | "private" | null {
@@ -205,6 +212,22 @@ export function videoFile(source: string): VideoFile | null {
   const file = readFile(source);
   return file === "private" ? null : file;
 }
+
+/**
+ * A `Video`'s `poster` (ADR 0275 §11): the address of a picture as a video file's is checked (https, a named public
+ * host, any port), its path ending in `POSTER_FILE_TYPES`, without its fragment; else null. The apps never load it
+ * themselves: the server fetches it and makes it small, so the person's device reaches no other site before play.
+ */
+export function posterOf(source: string | null | undefined): string | null {
+  const p = typeof source === "string" ? parts(source) : null;
+  if (p?.url.protocol !== "https:") return null;
+  if (!(POSTER_FILE_TYPES as readonly string[]).includes(pathType(p.url)) || privateHost(p.url.hostname)) return null;
+  p.url.hash = "";
+  return p.url.href;
+}
+
+/** Why a literal `poster` can't be one (the check's message), or null when it can. */
+export const posterProblem = (source: string): string | null => (posterOf(source) ? null : NOT_A_POSTER);
 
 /**
  * What an address looks like, for the words a screen shows when its video can't play (ADR 0275 §11): `site` on

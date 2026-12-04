@@ -1926,7 +1926,7 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         request<ThreadInfo>(`${org(orgId)}/threads/${enc(threadId)}/${action}`, { json: {} }),
     },
     dashboards: createDashboardsApi(request),
-    extensions: createExtensionsApi(request),
+    extensions: createExtensionsApi(request, base),
     live: createLiveApi(request, { upload: files.upload, base }),
     code: createCodeApi(request),
     missions: ((): HttpApi["missions"] => {

@@ -14,8 +14,9 @@ import {
 } from "@agenteschat/ato";
 import type { REmbed, RVideo } from "@agenteschat/ato/runtime";
 import { newClientId } from "@agenteschat/client";
+import { coverSourceOf } from "@agenteschat/client/lib/extensions";
 import { claimPlayback, Icon, PixelSpinner, releasePlayback, stopPlayback, VideoPlayer } from "@agenteschat/ui";
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useVideoLabels } from "@/components/artifacts/FileView";
@@ -67,26 +68,60 @@ function post(frame: HTMLIFrameElement | null, command: PageCommand) {
   frame?.contentWindow?.postMessage(command, window.location.origin);
 }
 
-/** A video before the press: the kit's play key, its title, where it comes from and where it starts. */
+/**
+ * Where a cover's picture loads from: this server's cover route for the screen's extension (ADR 0275 §11), which
+ * fetches a site's thumbnail or a poster in the person's place. Null outside an extension's screen: no picture.
+ */
+export const CoverUrl = createContext<((source: string, width: 480 | 960) => string) | null>(null);
+
+/**
+ * A video before the press: the kit's play key, its title, where it comes from and where it starts, over its picture
+ * when the server has one (`CoverUrl`). The picture comes in under a scrim that keeps the words readable, in a box
+ * that is already its size; until it does, and when there is none, the plain cover. Nothing here points at the video's
+ * site: the picture is this server's.
+ */
 function VideoCover({
   title,
   where,
   start,
+  picture,
   onPlay,
 }: {
   title: string | null;
   /** A file's whole address (a formula may have put data in it: it's seen before it plays), or the site's name. */
   where: string;
   start: number;
+  /** The address the cover's picture is asked for with (`coverSourceOf`), or null. */
+  picture: string | null;
   onPlay: () => void;
 }) {
   const { t } = useTranslation();
   const metaId = useId();
+  const coverUrl = useContext(CoverUrl);
+  // Shown once it loaded; one that fails (none on the server, a refusal) leaves the plain cover.
+  const [loaded, setLoaded] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  // 960 wide on a high-density screen, 480 otherwise: a cover is at most a page's main column wide.
+  const src =
+    coverUrl && picture && failed !== picture
+      ? coverUrl(picture, (window.devicePixelRatio || 1) > 1 ? 960 : 480)
+      : null;
   const label = title ? t("extensions.screen.video.playNamed", { title }) : t("extensions.screen.video.play");
   const starts = start > 0 ? t("extensions.screen.video.startsAt", { time: formatVideoTime(start) }) : null;
   return (
     // 16:9 at least, and taller when the words need it: the address shows whole (`.ext-video[data-cover]`).
-    <div className="ext-video" data-cover="">
+    <div className="ext-video" data-cover="" data-picture={(src && loaded === src) || undefined}>
+      {src && (
+        <img
+          className="ext-video__picture"
+          src={src}
+          alt=""
+          decoding="async"
+          draggable={false}
+          onLoad={() => setLoaded(src)}
+          onError={() => setFailed(picture)}
+        />
+      )}
       <button type="button" className="ext-video__cover" aria-label={label} aria-describedby={metaId} onClick={onPlay}>
         <span className="ac-video__big" aria-hidden="true">
           <Icon name="play" />
@@ -152,7 +187,15 @@ export function VideoBox({ node, onFailed }: { node: RVideo; onFailed: () => voi
       }
       v?.closest<HTMLElement>(".ac-video")?.focus({ preventScroll: true });
     };
-    return <VideoCover title={node.title} where={file.shown} start={node.start} onPlay={play} />;
+    return (
+      <VideoCover
+        title={node.title}
+        where={file.shown}
+        start={node.start}
+        picture={coverSourceOf(node)}
+        onPlay={play}
+      />
+    );
   }
   return (
     <div className="ext-video">
@@ -185,6 +228,7 @@ export function EmbedBox({ node, onFailed }: { node: REmbed; onFailed: () => voi
         title={node.title}
         where={VIDEO_PROVIDERS[video.provider].name}
         start={video.provider === "loom" ? 0 : node.start}
+        picture={coverSourceOf(node)}
         onPlay={play}
       />
     );

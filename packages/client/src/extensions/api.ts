@@ -56,11 +56,16 @@ export interface ExtensionsApi {
     extensionId: string,
     level: ExtensionLevel,
   ): Promise<{ extensionId: string; level: ExtensionLevel }>;
+  /**
+   * Where a video's cover picture loads from (ADR 0275 §11): this server, which fetches the site's thumbnail or the
+   * poster in the person's place, so their device reaches no video site before play. 404 when there is none.
+   */
+  coverUrl(orgId: string, extensionId: string, source: string, width: 480 | 960): string;
 }
 
 const org = (orgId: string) => `/api/app/organizations/${enc(orgId)}`;
 
-export function createExtensionsApi(request: Requester): ExtensionsApi {
+export function createExtensionsApi(request: Requester, base = ""): ExtensionsApi {
   const one = (orgId: string, extensionId: string) => `${org(orgId)}/extensions/${enc(extensionId)}`;
   const locale = (l?: string) => (l ? { locale: l } : undefined);
   return {
@@ -119,5 +124,7 @@ export function createExtensionsApi(request: Requester): ExtensionsApi {
         `${org(orgId)}/agents/${enc(agentId)}/extensions/${enc(extensionId)}`,
         { method: "PUT", json: { level } },
       ),
+    coverUrl: (orgId, extensionId, source, width) =>
+      `${base}${one(orgId, extensionId)}/cover?${new URLSearchParams({ source, width: String(width) })}`,
   };
 }

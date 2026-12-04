@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { type EmbedVideo, type MediaReport, type PlayerTalk, talkFor, VIDEO_PAGE_PATH } from "@agenteschat/ato";
 import type { RNode, RStack } from "@agenteschat/ato/runtime";
-import { staysRow } from "../../src/features/extensions/logic";
+import { coverImageSource, staysRow } from "../../src/features/extensions/logic";
 import {
   type AppStateLike,
   embedNavigation,
@@ -204,5 +206,39 @@ describe("an extension's video site on the phone (ADR 0275 §11)", () => {
     expect(saved).toBe(2);
     stop();
     expect(removed).toBe(1);
+  });
+});
+
+describe("a video's cover picture on the phone (ADR 0275 §11)", () => {
+  const src = (path: string) => readFileSync(join(import.meta.dir, "../../src", path), "utf8");
+
+  test("asked of this server's cover route with the session's headers, never of the video's site", () => {
+    const asked: [string, number][] = [];
+    const coverUrl = (source: string, width: 480 | 960) => {
+      asked.push([source, width]);
+      return `${SERVER}/api/app/organizations/o1/extensions/e1/cover?${new URLSearchParams({ source, width: String(width) })}`;
+    };
+    const video = "https://www.youtube.com/watch?v=WhWc3b3KhnY";
+    const headers = { cookie: "session=1", "x-agentes-client": "mobile" };
+    const image = coverImageSource(coverUrl, video, 960, headers);
+    expect(asked).toEqual([[video, 960]]);
+    expect(new URL(image.uri).origin).toBe(SERVER);
+    expect(new URL(image.uri).searchParams.get("source")).toBe(video);
+    expect(image.headers).toBe(headers);
+    // Its own entry in the image cache, per size: the same video is the same picture.
+    expect(image.cacheKey).toBe(`extension-cover:960:${video}`);
+  });
+
+  test("the cover lays the picture under its words, shown once it loads with its scrim; one that fails leaves it plain", () => {
+    const cover = src("features/extensions/AtoVideo.tsx");
+    const body = cover.slice(cover.indexOf("function VideoCover("), cover.indexOf("/** A video file (ADR 0275 §11)"));
+    expect(body).toContain("api.extensions.coverUrl(orgId, extensionId, source, w)");
+    expect(body).toContain("appHeaders(cookie)");
+    expect(body).toContain("style={[StyleSheet.absoluteFill, onPicture ? null : styles.hidden]}");
+    expect(body).toContain("onLoad={() => setShown(true)}");
+    expect(body).toContain("onError={() => setFailed(true)}");
+    expect(body).toContain("{onPicture ? <LinearGradient colors={SCRIM}");
+    // Nothing of a video site is ever an image's address here.
+    expect(cover).not.toMatch(/ytimg|vimeocdn|loom\.com/);
   });
 });

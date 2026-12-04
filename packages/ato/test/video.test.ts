@@ -8,6 +8,8 @@ import {
   MAX_VIDEO_SECONDS,
   type PlayerTalk,
   parseStart,
+  posterOf,
+  posterProblem,
   RELAY_MAX,
   readRelay,
   sourceProblem,
@@ -115,6 +117,32 @@ describe("videoFile", () => {
       });
     }
     expect(videoFile("https://videos.acme.example/a.mp4")?.host).toBe("videos.acme.example");
+  });
+});
+
+describe("posterOf", () => {
+  test("a picture at an https address on a named host, without its fragment (ADR 0275 §11)", () => {
+    expect(posterOf("https://cdn.acme.example/covers/intro.jpg")).toBe("https://cdn.acme.example/covers/intro.jpg");
+    expect(posterOf("https://cdn.acme.example/c/a.WEBP?v=2#top")).toBe("https://cdn.acme.example/c/a.WEBP?v=2");
+    expect(posterOf("https://cdn.acme.example/c/a.png")).not.toBeNull();
+    expect(posterProblem("https://cdn.acme.example/c/a.jpeg")).toBeNull();
+    for (const source of [
+      "http://cdn.acme.example/c/a.jpg",
+      "https://cdn.acme.example/c/a.gif",
+      "https://cdn.acme.example/c/a.svg",
+      "https://cdn.acme.example/c/page",
+      "https://127.0.0.1/a.jpg",
+      "https://localhost/a.jpg",
+      "https://[::1]/a.png",
+      "https://10.1.2.3/a.webp",
+      "data:image/png;base64,AAAA",
+      "",
+    ]) {
+      expect([source, posterOf(source)]).toEqual([source, null]);
+      expect(posterProblem(source)).toContain("poster is a picture at an https address");
+    }
+    expect(posterOf(null)).toBeNull();
+    expect(posterOf(undefined)).toBeNull();
   });
 });
 

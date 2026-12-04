@@ -11,17 +11,24 @@ import {
   type VideoFile,
 } from "@agenteschat/ato";
 import type { REmbed, RVideo } from "@agenteschat/ato/runtime";
+import { useApi } from "@agenteschat/client";
+import { coverSourceOf } from "@agenteschat/client/lib/extensions";
 import { originOf } from "@agenteschat/client/lib/server";
 import { randomUUID } from "expo-crypto";
+import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { useIsFocused } from "expo-router";
 import type { VideoPlayer as Player } from "expo-video";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, PixelRatio, StyleSheet, View } from "react-native";
 import { WebView } from "react-native-webview";
+import { appHeaders, useSessionCookie } from "@/lib/auth";
 import { useServer } from "@/lib/server";
+import { useOrgId } from "@/providers/org";
 import { GROUPED_ROW, GroupedList, PressScale, Text, useTheme } from "@/ui";
 import { claimEmbedded, PLAY_KEY, PlayKey, releaseEmbedded, stopAllPlaying, ViewerVideo } from "../files/VideoPlayer";
+import { coverImageSource } from "./logic";
 import { embedNavigation, hearPlayer, postScript, relayFrom, startScript, videoPageUrl } from "./video";
 
 /*
@@ -32,33 +39,75 @@ import { embedNavigation, hearPlayer, postScript, relayFrom, startScript, videoP
  * whole app (`claimEmbedded`).
  */
 
+/** The extension whose screen this is: a cover asks the server for its picture under it (ADR 0275 §11). */
+export const CoverExtension = createContext<string | null>(null);
+
+/** Under the words on a cover's picture: the picture darkens toward them, so they read in light and dark. */
+const SCRIM = ["rgba(0,0,0,0)", "rgba(0,0,0,0.28)", "rgba(0,0,0,0.72)"] as const;
+const ON_PICTURE = { color: "#fff" } as const;
+const ON_PICTURE_MUTED = { color: "rgba(255,255,255,0.82)" } as const;
+
 /**
  * A video before it plays: the play key on the box's gray and, at the bottom, its title and where it plays from (a
  * file's whole address, as a link's dialog shows it, or the site's name) with where it starts. 16:9 at least, taller
- * when its words need it: the address always shows whole, and never under the key.
+ * when its words need it: the address always shows whole, and never under the key. With a picture from the server
+ * (`coverImageSource`: the site's thumbnail or the poster, fetched in the person's place), it fills the box under a
+ * scrim once it loaded; the box doesn't change size for it.
  */
 function VideoCover({
   title,
   where,
   start,
+  picture,
   onPlay,
 }: {
   title: string | null;
   where: string;
   start: number;
+  /** The address the cover's picture is asked for with (`coverSourceOf`), or null. */
+  picture: string | null;
   onPlay: () => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const api = useApi();
+  const orgId = useOrgId();
+  const extensionId = useContext(CoverExtension);
+  // Asked for with the session, once its cookie is read: without it, the server refuses.
+  const cookie = useSessionCookie();
   const [width, setWidth] = useState(0);
   const [words, setWords] = useState(0);
+  const [shown, setShown] = useState(false);
+  const [failed, setFailed] = useState(false);
   const startsAt = start > 0 ? t("extensions.screen.video.startsAt", { time: formatVideoTime(start) }) : null;
   const meta = startsAt ? `${where} · ${startsAt}` : where;
+  const image =
+    picture && extensionId && orgId && cookie !== undefined && !failed
+      ? coverImageSource(
+          (source, w) => api.extensions.coverUrl(orgId, extensionId, source, w),
+          picture,
+          PixelRatio.get() > 1 ? 960 : 480,
+          appHeaders(cookie),
+        )
+      : null;
+  const onPicture = Boolean(image && shown);
   // The key centered with the words' height free on both sides of it; 16:9 until the box is measured.
   const room = width > 0 ? { minHeight: Math.max((width * 9) / 16, words * 2 + PLAY_KEY) } : styles.wide;
   return (
     // The gray stays behind the press too: what is on the cover eases down on it, and the box keeps its edges.
     <View style={{ backgroundColor: colors.sunken }}>
+      {image ? (
+        <Image
+          source={image}
+          style={[StyleSheet.absoluteFill, onPicture ? null : styles.hidden]}
+          contentFit="cover"
+          transition={150}
+          accessible={false}
+          onLoad={() => setShown(true)}
+          onError={() => setFailed(true)}
+        />
+      ) : null}
+      {onPicture ? <LinearGradient colors={SCRIM} style={StyleSheet.absoluteFill} pointerEvents="none" /> : null}
       {/* The video starting is what the press shows: no haptic, as a video in a message. */}
       <PressScale
         haptic={false}
@@ -74,11 +123,11 @@ function VideoCover({
         <PlayKey />
         <View style={styles.caption} onLayout={(e) => setWords(e.nativeEvent.layout.height)}>
           {title ? (
-            <Text variant="title" numberOfLines={1}>
+            <Text variant="title" numberOfLines={1} style={onPicture ? ON_PICTURE : null}>
               {title}
             </Text>
           ) : null}
-          <Text variant="footnote" tone="muted">
+          <Text variant="footnote" tone="muted" style={onPicture ? ON_PICTURE_MUTED : null}>
             {meta}
           </Text>
         </View>
@@ -96,7 +145,13 @@ export function VideoBox({ node, file, onFailed }: { node: RVideo; file: VideoFi
         {playing ? (
           <FilePlayer node={node} file={file} onFailed={onFailed} />
         ) : (
-          <VideoCover title={node.title} where={file.shown} start={node.start} onPlay={() => setPlaying(true)} />
+          <VideoCover
+            title={node.title}
+            where={file.shown}
+            start={node.start}
+            picture={coverSourceOf(node)}
+            onPlay={() => setPlaying(true)}
+          />
         )}
       </View>
     </GroupedList>
@@ -198,6 +253,7 @@ export function EmbedBox({ node, video, onFailed }: { node: REmbed; video: Embed
             where={VIDEO_PROVIDERS[video.provider].name}
             // Loom's player starts at its beginning, whatever the start says.
             start={video.provider === "loom" ? 0 : node.start}
+            picture={coverSourceOf(node)}
             onPlay={() => {
               // Whatever plays stops now: the site's player says it plays only once it has loaded.
               stopAllPlaying();
@@ -379,5 +435,7 @@ const styles = StyleSheet.create({
   black: { backgroundColor: "#000" },
   waiting: { alignItems: "center", justifyContent: "center" },
   cover: { justifyContent: "flex-end" },
+  // Loading under the plain cover: it shows once it is whole, never half drawn.
+  hidden: { opacity: 0 },
   caption: { paddingHorizontal: GROUPED_ROW.padX, paddingVertical: 12, gap: 2 },
 });

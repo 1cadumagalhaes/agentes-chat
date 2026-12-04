@@ -10,6 +10,8 @@ import { useSyncExternalStore } from "react";
 export interface ExtensionSession {
   id: string;
   controller: AtoController;
+  /** The install whose screen it runs: its sheets' and dialogs' covers ask under it (ADR 0275 §11). */
+  extensionId: string;
   /** The frames over the page that have a screen already (pushed, or presented as a sheet). */
   presented: Set<string>;
   /**
@@ -30,8 +32,8 @@ const changed = () => {
 /** A new session's id, for a page's screen that is about to run one. */
 export const newSessionId = () => `x${nextId++}`;
 
-export function openSession(id: string, controller: AtoController): ExtensionSession {
-  const session: ExtensionSession = { id, controller, presented: new Set(), queued: null };
+export function openSession(id: string, controller: AtoController, extensionId: string): ExtensionSession {
+  const session: ExtensionSession = { id, controller, extensionId, presented: new Set(), queued: null };
   sessions.set(id, session);
   changed();
   return session;

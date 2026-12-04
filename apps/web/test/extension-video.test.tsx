@@ -176,14 +176,56 @@ describe("an extension's videos", () => {
     const intro = screen().getByRole("button", { name: "Tocar: Intro" });
     expect(intro.textContent).toContain("Intro");
     expect(intro.textContent).toContain("cdn.acme.example/v/intro.mp4");
-    expect(intro.textContent).toContain("Começa em 1:30");
+    expect(intro.textContent).toContain("cdn.acme.example/v/intro.mp4 · começa em 1:30");
     const welcome = screen().getByRole("button", { name: "Tocar: Welcome" });
-    expect(welcome.textContent).toContain("YouTube");
-    expect(welcome.textContent).toContain("Começa em 1:30");
+    expect(welcome.textContent).toContain("YouTube · começa em 1:30");
     // Loom's player takes no start.
     const demo = screen().getByRole("button", { name: "Tocar: Demo" });
     expect(demo.textContent).toContain("Loom");
-    expect(demo.textContent).not.toContain("Começa em");
+    expect(demo.textContent).not.toContain("começa em");
+  });
+
+  test("a cover's picture comes from this server, asked by the video's address; nothing reaches the site before play", async () => {
+    await openLessons({
+      children: [
+        WELCOME,
+        DEMO,
+        { ...INTRO, poster: "https://cdn.acme.example/covers/intro.jpg" },
+        { ...INTRO, title: "Bare" },
+      ],
+    });
+    const page = document.querySelector(".ext-frame") as HTMLElement;
+    const pictureOf = (name: string) =>
+      screen()
+        .getByRole("button", { name: `Tocar: ${name}` })
+        .closest(".ext-video")
+        ?.querySelector<HTMLImageElement>("img.ext-video__picture") ?? null;
+    const cover = (source: string) =>
+      `/api/app/organizations/${ORG_ID}/extensions/ext-1/cover?${new URLSearchParams({ source, width: "480" })}`;
+    // A site's video by its address, a file by its poster; a file with none keeps the plain cover.
+    expect(pictureOf("Welcome")?.getAttribute("src")).toBe(cover(WELCOME.source));
+    expect(pictureOf("Demo")?.getAttribute("src")).toBe(cover(DEMO.source));
+    expect(pictureOf("Intro")?.getAttribute("src")).toBe(cover("https://cdn.acme.example/covers/intro.jpg"));
+    expect(pictureOf("Bare")).toBeNull();
+    // Decorative (the button names the video), and nothing on the page points at a video site or the poster's host.
+    expect(pictureOf("Welcome")?.getAttribute("alt")).toBe("");
+    const addresses = [...page.querySelectorAll("[src], [href], [srcset], [poster]")].flatMap((el) =>
+      ["src", "href", "srcset", "poster"].map((a) => el.getAttribute(a) ?? ""),
+    );
+    expect(addresses.filter((a) => /^(https?:)?\/\//.test(a))).toEqual([]);
+    // Shown once it arrives, the scrim and the light words with it; a picture that fails leaves the plain cover.
+    const welcome = pictureOf("Welcome") as HTMLImageElement;
+    expect(welcome.closest(".ext-video")?.hasAttribute("data-picture")).toBe(false);
+    await act(async () => fireEvent.load(welcome));
+    expect(welcome.closest(".ext-video")?.hasAttribute("data-picture")).toBe(true);
+    const demo = pictureOf("Demo") as HTMLImageElement;
+    await act(async () => fireEvent.error(demo));
+    expect(pictureOf("Demo")).toBeNull();
+    expect(screen().getByRole("button", { name: "Tocar: Demo" }).textContent).toContain("Loom");
+    // The picture lies under the cover's words in the same box: nothing moves when it arrives.
+    const css = await stylesheet("../src/components/extensions/extensions.css");
+    expect(ruleOf(css, ".ext-video__picture")).toContain("position: absolute");
+    expect(ruleOf(css, ".ext-video__picture")).toContain("opacity: 0");
   });
 
   test("a cover grows with its words: the address is never cut off, nor under the play key", async () => {

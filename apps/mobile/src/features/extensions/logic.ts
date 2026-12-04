@@ -13,6 +13,20 @@ import type { IconName } from "@/ui/icons.data";
 // ── Addresses ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
+ * A video cover's picture as the image view loads it (ADR 0275 §11): from this server's cover route (`coverUrl`), with
+ * the session's headers as every picture of ours, under its own entry in the image cache. Never the video site's own
+ * address: the server fetches the site's thumbnail or the poster in the person's place.
+ */
+export function coverImageSource(
+  coverUrl: (source: string, width: 480 | 960) => string,
+  source: string,
+  width: 480 | 960,
+  headers: Record<string, string>,
+): { uri: string; headers: Record<string, string>; cacheKey: string } {
+  return { uri: coverUrl(source, width), headers, cacheKey: `extension-cover:${width}:${source}` };
+}
+
+/**
  * A view's address on the phone: a page pushed at `/extension/<id>/<view>`, its params in `?p=` (JSON, read back with
  * `viewParamsOf`), and `?t=` its title while it loads (a page's name in Me).
  */

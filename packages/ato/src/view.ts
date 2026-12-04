@@ -16,7 +16,7 @@ import {
 } from "./schema";
 import { type AtoText, isFormula, isMessage, literalText } from "./text";
 import { isSupportedVersion } from "./version";
-import { MAX_VIDEO_SECONDS, sourceProblem } from "./video";
+import { MAX_VIDEO_SECONDS, posterProblem, sourceProblem } from "./video";
 
 /**
  * A view (ADR 0275 §4): one screen of an extension, `views/<name>.json`. It declares its parameters, its own state,
@@ -519,6 +519,11 @@ function special(ctx: Ctx, n: NodeSpec, path: string) {
         if (problem) ctx.issues.add(ctx.file, pathOf(path, "source"), "ato.bad_video", problem);
       } else if (isMessage(n.source) && Object.keys(n.source).length === 1) {
         ctx.info.videoTexts.push({ path: pathOf(path, "source"), key: n.source.t, type });
+      }
+      // A poster from a formula that isn't one is no picture: the cover keeps its plain look.
+      if (typeof n.poster === "string" && !isFormula(n.poster)) {
+        const problem = posterProblem(literalText(n.poster));
+        if (problem) ctx.issues.add(ctx.file, pathOf(path, "poster"), "ato.bad_video", problem);
       }
       if (typeof n.start === "number" && (n.start < 0 || n.start > MAX_VIDEO_SECONDS)) {
         ctx.issues.add(

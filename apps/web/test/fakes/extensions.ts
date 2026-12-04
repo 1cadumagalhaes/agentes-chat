@@ -364,6 +364,9 @@ export function createFakeExtensions(log: (method: string, ...args: unknown[]) =
       fake.levels.set(extensionId, levels);
       return { extensionId, level };
     },
+    // The server's own address for a cover's picture, as the real client builds it (ADR 0275 §11).
+    coverUrl: (orgId, extensionId, source, width) =>
+      `/api/app/organizations/${orgId}/extensions/${extensionId}/cover?${new URLSearchParams({ source, width: String(width) })}`,
   };
   return fake;
 }

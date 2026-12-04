@@ -1,5 +1,9 @@
 import { LIMITS, LOCALE_TAG, WHERE_OPS } from "@agenteschat/ato";
 import {
+  type CoverFetch,
+  coverFetch,
+  coverPicture,
+  extensionCover,
   getAgentExtensions,
   getExtension,
   getExtensionAgents,
@@ -16,6 +20,7 @@ import {
 import { createRoute, z } from "@hono/zod-openapi";
 import { bodyLimit } from "hono/body-limit";
 import { apiError, errorResponse } from "../../http/errors";
+import { thumbnail } from "../../http/thumbnail";
 import {
   type AppDeps,
   body,
@@ -199,6 +204,32 @@ const RecordWrite = z
   .openapi("ExtensionWrite");
 
 const ExtensionParams = OrgParams.extend({ extensionId: z.uuid() });
+
+const CoverQuery = z.object({
+  source: z.string().min(1).max(2048).openapi({
+    description: "The video's address as the screen has it (a YouTube, Vimeo or Loom video), or a `Video`'s `poster`.",
+  }),
+  width: z.enum(["480", "960"]).default("960").openapi({ description: "How wide, at most." }),
+});
+const Picture = z.any().openapi({ type: "string", format: "binary" });
+
+/** Covers asked for per person and minute: a screen of lessons asks for a few, a browser keeps them for a day. */
+const COVER_RATE = { limit: 240, windowMs: 60_000 };
+/** A cover with no picture isn't asked of its site again for this long (per process, the oldest dropped first). */
+const MISS_MS = 15 * 60_000;
+const MAX_MISSES = 1000;
+const misses = new Map<string, number>();
+const missed = (key: string) => {
+  const until = misses.get(key);
+  if (until === undefined) return false;
+  if (until > Date.now()) return true;
+  misses.delete(key);
+  return false;
+};
+const remember = (key: string) => {
+  misses.set(key, Date.now() + MISS_MS);
+  if (misses.size > MAX_MISSES) misses.delete(misses.keys().next().value as string);
+};
 const AgentParams = OrgParams.extend({ agentId: z.uuid() });
 
 /**
@@ -224,6 +255,7 @@ export function extensionRoutes(deps: AppDeps) {
   app.use("/organizations/:orgId/extensions/:extensionId/records", dataLimit);
   const ext = { pubsub: adapters.pubsub };
   const records = { pubsub: adapters.pubsub, rateLimiter: adapters.rateLimiter };
+  const getCover: CoverFetch = deps.extras?.coverFetch ?? coverFetch();
 
   app.openapi(
     createRoute({
@@ -427,6 +459,51 @@ export function extensionRoutes(deps: AppDeps) {
         return apiError(c, 422, "extension.invalid_record", "Some fields need a fix", { problems: result.problems });
       }
       return c.json({ record: result.record }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/extensions/{extensionId}/cover",
+      tags,
+      security,
+      summary: "A video's cover picture, fetched by this server (ADR 0275 §11)",
+      description:
+        "A YouTube, Vimeo or Loom video's own thumbnail (asked for with the video's id only) or a `Video`'s `poster`, " +
+        "made small as WebP, so the app shows a picture without the person's device reaching the site before play. " +
+        "404 when there is none: the app keeps its plain cover.",
+      request: { params: ExtensionParams, query: CoverQuery },
+      responses: {
+        200: { description: "The picture", content: { "image/webp": { schema: Picture } } },
+        429: errorResponse("Too many covers in a minute"),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, extensionId } = c.req.valid("param");
+      const { source, width } = c.req.valid("query");
+      const userId = c.get("user").id;
+      const limit = await adapters.rateLimiter.consume(`extension-cover:${userId}`, COVER_RATE);
+      if (!limit.allowed) return apiError(c, 429, "rate_limited", "Too many covers. Try again in a minute.");
+      const plan = await extensionCover(db, userId, orgId, extensionId, source);
+      const none = () => apiError(c, 404, "extension.no_cover", "This video has no cover picture");
+      if (!plan || missed(plan.key)) return none();
+      const small = await thumbnail(plan.key, Number(width) as 480 | 960, async () => {
+        const bytes = await coverPicture(plan, getCover);
+        if (!bytes) throw new Error("no picture");
+        return bytes;
+      });
+      if (!small) {
+        remember(plan.key);
+        return none();
+      }
+      return c.body(small as Uint8Array<ArrayBuffer>, 200, {
+        "content-type": "image/webp",
+        "cache-control": "private, max-age=86400",
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "sandbox",
+      });
     },
   );
 
