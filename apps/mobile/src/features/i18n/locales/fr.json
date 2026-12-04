@@ -1168,6 +1168,7 @@
       "notifications": "alertes, push, pastilles",
       "approvals": "approuver, déléguer",
       "start": "ouvrir, accueil, premier écran",
+      "homeLayout": "accueil, sections, masquer, cacher, ordre, widgets, favoris",
       "activity": "outils, ce que les agents ont fait",
       "chatLook": "bulles, messages, conversation",
       "wallpaper": "fond, fond d'écran, photo",
@@ -1194,6 +1195,21 @@
       "import": "exporter, importer, migrer",
       "audit": "journal, historique"
     }
+  },
+  "homeLayout": {
+    "title": "Personnaliser Discussions",
+    "top": "En haut",
+    "field": "Champ de {{name}}",
+    "fieldHint": "Pour parler à {{name}} sous le titre",
+    "parts": "Ce qui s’affiche",
+    "widgetsHint": "Les widgets de vos agents",
+    "always": "Toujours",
+    "hint": "Maintenez la poignée et faites glisser pour changer l’ordre. La liste des discussions s’affiche toujours. S’applique à ce téléphone.",
+    "reset": "Rétablir par défaut",
+    "move": "Déplacer {{name}}",
+    "hide": "Masquer de Discussions",
+    "hidden": "{{name}} ne fait plus partie de Discussions",
+    "options": "Options de {{name}}"
   },
   "me": {
     "title": "Vous",

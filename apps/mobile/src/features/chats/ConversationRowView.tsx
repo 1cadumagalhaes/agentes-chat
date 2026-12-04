@@ -49,6 +49,8 @@ export interface ConversationItemProps {
   onOpen?: () => void;
   /** The long press's actions for iOS's own menu under the preview (`onHold`'s sheet elsewhere). */
   holdActions?: (row: ConversationRow) => RowAction[];
+  /** A small pin before the time: one of Favoritos leading Recentes while their strip is hidden. */
+  pinned?: boolean;
 }
 
 /**
@@ -76,6 +78,7 @@ export const ConversationItem = memo(function ConversationItem({
   fresh = false,
   onOpen,
   holdActions,
+  pinned = false,
 }: ConversationItemProps) {
   const { t } = useTranslation();
   const c = useColors();
@@ -209,6 +212,7 @@ export const ConversationItem = memo(function ConversationItem({
           title={name}
           {...(role ? { titleAside: <Tag label={role} /> } : {})}
           time={meta ?? facts.time}
+          pinned={pinned}
           dot={fresh && badge === 0}
           over={
             // A closed thread isn't marked here: it goes to the end of its list, and screen readers hear it.

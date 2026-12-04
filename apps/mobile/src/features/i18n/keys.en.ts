@@ -1188,6 +1188,7 @@ export const featureKeysEn = {
       notifications: "alerts, push, badges",
       approvals: "approve, delegate",
       start: "open, home, first screen",
+      homeLayout: "home, sections, hide, order, widgets, favorites",
       activity: "tools, what agents did",
       chatLook: "bubbles, messages, conversation",
       wallpaper: "background, wallpaper, photo",
@@ -1214,6 +1215,25 @@ export const featureKeysEn = {
       import: "export, import, migrate",
       audit: "log, history",
     },
+  },
+  /** Você › Personalizar Conversas: which of Conversas' parts show and in what order (`HomeLayoutPage`). */
+  homeLayout: {
+    title: "Customize Chats",
+    top: "At the top",
+    field: "{{name}}'s field",
+    fieldHint: "To talk to {{name}} under the title",
+    parts: "What shows",
+    widgetsHint: "Your agents' widgets",
+    always: "Always",
+    hint: "Hold the handle and drag to change the order. The list of chats always shows. Applies to this phone.",
+    reset: "Back to default",
+    /** What VoiceOver says a row's handle does. */
+    move: "Move {{name}}",
+    /** A part's header, held: the menu's first action, and the toast after it (with Undo). */
+    hide: "Hide from Chats",
+    hidden: "{{name}} is off Chats",
+    /** What a screen reader says the hold on a part's header does. */
+    options: "{{name}} options",
   },
   me: {
     title: "You",

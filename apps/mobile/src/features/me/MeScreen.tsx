@@ -51,6 +51,7 @@ import { AppIconPage, AppIconPicture, useAppIconName } from "./AppIconPage";
 import { ApprovalsPage } from "./ApprovalsPage";
 import { useAppIcon } from "./app-icon";
 import { ChatLookPage } from "./ChatLookPage";
+import { HomeLayoutPage } from "./HomeLayoutPage";
 import { offersReferrals, openIssuesWithMe, workspacesBeyond } from "./logic";
 import {
   ActivityPage,
@@ -136,6 +137,7 @@ const ME_PAGE_VIEWS = {
   "/me/notifications": () => <NotificationsPage />,
   "/me/approvals": () => <ApprovalsPage />,
   "/me/start": () => <StartPage />,
+  "/me/home-layout": () => <HomeLayoutPage />,
   "/me/activity": () => <ActivityPage />,
   "/me/chat-look": () => <ChatLookPage />,
   "/me/agent-style": () => <AgentStylePage />,
@@ -577,6 +579,15 @@ function MePage() {
                 onPress={() => open("/me/start")}
               />
             ) : null}
+            {/* What Conversas shows and in what order, kept on this phone (`useHomeLayout`). */}
+            <GroupedRow
+              key="homeLayout"
+              icon="filter"
+              label={t("mobile.homeLayout.title")}
+              {...lit("/me/home-layout")}
+              chevron
+              onPress={() => open("/me/home-layout")}
+            />
             {/* Likewise: a server from before the choice sends no `showActivity`. */}
             {org.org?.showActivity !== undefined ? (
               <GroupedRow

@@ -131,6 +131,15 @@ function mine(reach: SettingsReach): SettingEntry[] {
       href: "/me/start",
       words: `${WORDS}.start`,
     },
+    {
+      id: "homeLayout",
+      scope: "me",
+      icon: "filter",
+      label: "mobile.homeLayout.title",
+      path: pref,
+      href: "/me/home-layout",
+      words: `${WORDS}.homeLayout`,
+    },
     org?.showActivity !== undefined && {
       id: "activity",
       scope: "me",

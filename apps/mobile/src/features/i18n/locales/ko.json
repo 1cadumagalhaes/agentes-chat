@@ -1012,6 +1012,7 @@
       "notifications": "알림, 푸시, 배지",
       "approvals": "승인, 위임",
       "start": "열기, 홈, 첫 화면",
+      "homeLayout": "홈, 섹션, 숨기기, 순서, 위젯, 즐겨찾기",
       "activity": "도구, 에이전트가 한 일",
       "chatLook": "말풍선, 메시지, 대화",
       "wallpaper": "배경, 배경화면, 사진",
@@ -1038,6 +1039,21 @@
       "import": "내보내기, 가져오기, 이전",
       "audit": "로그, 기록"
     }
+  },
+  "homeLayout": {
+    "title": "채팅 맞춤 설정",
+    "top": "상단",
+    "field": "{{name}} 입력란",
+    "fieldHint": "제목 바로 아래에서 {{name}}에게 말하기",
+    "parts": "표시할 항목",
+    "widgetsHint": "에이전트의 위젯",
+    "always": "항상",
+    "hint": "핸들을 길게 누른 채 드래그해 순서를 바꾸세요. 채팅 목록은 항상 표시돼요. 이 휴대폰에만 적용돼요.",
+    "reset": "기본값으로 되돌리기",
+    "move": "{{name}} 이동",
+    "hide": "채팅에서 숨기기",
+    "hidden": "{{name}}을(를) 채팅에서 숨겼어요",
+    "options": "{{name}} 옵션"
   },
   "me": {
     "title": "나",

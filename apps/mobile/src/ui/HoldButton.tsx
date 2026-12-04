@@ -40,7 +40,7 @@ const HOLD_EASE = Easing.bezier(0.4, 0, 1, 1);
 /** Light taps while held, closer together as the fill speeds up (shares of the hold: 190 to 620 of its 700 ms). */
 const TICKS = [190, 340, 460, 550, 620].map((ms) => ms / 700);
 /**
- * The press's mark for iOS: a message's system menu (`MessageMenu`) starts before a hold fills, so a hold inside the
+ * The press's mark for iOS: a message's system menu (`SystemMenu`) starts before a hold fills, so a hold inside the
  * message (an approval's) was cancelled and the menu opened instead. A press that starts on a view with this `testID`
  * (its accessibilityIdentifier) opens no menu (`patches/expo-router@58.0.23.patch`).
  */

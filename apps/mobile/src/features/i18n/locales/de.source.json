@@ -2645,6 +2645,9 @@
   "settingsSearch.words.start": {
     "value": "open, home, first screen"
   },
+  "settingsSearch.words.homeLayout": {
+    "value": "home, sections, hide, order, widgets, favorites"
+  },
   "settingsSearch.words.activity": {
     "value": "tools, what agents did"
   },
@@ -2719,6 +2722,45 @@
   },
   "settingsSearch.words.audit": {
     "value": "log, history"
+  },
+  "homeLayout.title": {
+    "value": "Customize Chats"
+  },
+  "homeLayout.top": {
+    "value": "At the top"
+  },
+  "homeLayout.field": {
+    "value": "{{name}}'s field"
+  },
+  "homeLayout.fieldHint": {
+    "value": "To talk to {{name}} under the title"
+  },
+  "homeLayout.parts": {
+    "value": "What shows"
+  },
+  "homeLayout.widgetsHint": {
+    "value": "Your agents' widgets"
+  },
+  "homeLayout.always": {
+    "value": "Always"
+  },
+  "homeLayout.hint": {
+    "value": "Hold the handle and drag to change the order. The list of chats always shows. Applies to this phone."
+  },
+  "homeLayout.reset": {
+    "value": "Back to default"
+  },
+  "homeLayout.move": {
+    "value": "Move {{name}}"
+  },
+  "homeLayout.hide": {
+    "value": "Hide from Chats"
+  },
+  "homeLayout.hidden": {
+    "value": "{{name}} is off Chats"
+  },
+  "homeLayout.options": {
+    "value": "{{name}} options"
   },
   "me.title": {
     "value": "You"
