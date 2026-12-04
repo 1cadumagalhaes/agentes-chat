@@ -44,6 +44,7 @@ import {
   SHARED_CODEX_PROTOCOL,
   SHARED_GEMINI_PROTOCOL,
   SHARED_GROK_PROTOCOL,
+  SHARED_OPENCODE_PROTOCOL,
   TOKEN_RECHECK_MS,
   USAGE_PROBE_KINDS,
 } from "@agenteschat/adapters";
@@ -1334,13 +1335,15 @@ const sharedSignInProtocol = (kind: string) =>
       ? SHARED_GEMINI_PROTOCOL
       : kind === "grok"
         ? SHARED_GROK_PROTOCOL
-        : SHARED_ACCOUNTS_PROTOCOL;
+        : kind === "opencode"
+          ? SHARED_OPENCODE_PROTOCOL
+          : SHARED_ACCOUNTS_PROTOCOL;
 
 /**
  * Whether a new sign-in of that kind on the computer thinks for all of its owner's agents there (protocol 29):
  * every one where the agents are the runner's own user; where each is its own OS user (system mode), as
- * `SHARED_SIGN_INS` says (ChatGPT's from protocol 38, Gemini's from 58, Grok Build's from 67, never Cursor's nor
- * OpenCode's).
+ * `SHARED_SIGN_INS` says (ChatGPT's from protocol 38, Gemini's from 58, Grok Build's from 67, an OpenCode key from
+ * 104, never Cursor's nor Devin's).
  */
 export function sharesSignIns(
   machine: Pick<MachineRow, "protocol" | "executors">,
@@ -1348,8 +1351,8 @@ export function sharesSignIns(
 ): boolean {
   if (machine.protocol < SHARED_ACCOUNTS_PROTOCOL) return false;
   if (machine.executors?.mode !== "system") return true;
-  // Devin's (ADR 0253): one login per agent there, as Cursor's and OpenCode's.
-  if (which === "cursor" || which === "opencode" || which === "devin") return false;
+  // Devin's (ADR 0253): one login per agent there, as Cursor's.
+  if (which === "cursor" || which === "devin") return false;
   return machine.protocol >= sharedSignInProtocol(which) && SHARED_SIGN_INS[which];
 }
 

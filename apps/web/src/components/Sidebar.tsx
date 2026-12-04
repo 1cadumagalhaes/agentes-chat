@@ -428,6 +428,7 @@ export function Sidebar() {
   const arrivedAgents = useArrived(
     team.map((a) => a.id),
     !dir.loading,
+    orgId,
   );
   const shownAgents = [...dir.agentById.values()].filter(
     (a) => !isRightHand(a) && (canTalk(a) || dmHoldsMessages(dmOf.get(a.id) ?? {})),
@@ -1298,6 +1299,7 @@ function useChannelSections({
   const arrived = useArrived(
     channels.map((c) => c.id),
     !loading,
+    orgId,
   );
   useArrivals();
   const byId = new Map(channels.map((c) => [c.id, c]));

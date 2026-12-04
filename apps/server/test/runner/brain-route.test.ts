@@ -340,6 +340,26 @@ test.skipIf(!posix)(
 );
 
 test.skipIf(!posix)(
+  "a route a person waits on closes the process kept idle on that sign-in and answers; a routing one stays busy",
+  async () => {
+    const { home, deps, claude } = folders();
+    const { m, turn } = devBrains(home);
+    expect((await turn()).type).toBe("done");
+    expect(m.holds(ACCOUNT)).toBe(true);
+    // Routing never closes an agent's warm process.
+    expect(await routeWithPlan(request(), { ...deps, brains: m })).toEqual({ busy: true });
+    expect(m.holds(ACCOUNT)).toBe(true);
+    // Writing a skill: the idle process gives way, and the route runs once it exited.
+    expect(await routeWithPlan(request({ yieldIdle: true }), { ...deps, brains: m })).not.toHaveProperty("busy");
+    expect(m.holds(ACCOUNT)).toBe(false);
+    expect(claude().filter((l) => l.route)).toHaveLength(1);
+    // Mid-turn it stays busy: a turn is never closed for a route.
+    const running = { holds: () => true, yieldIdle: async () => true };
+    expect(await routeWithPlan(request({ yieldIdle: true }), { ...deps, brains: running })).toEqual({ busy: true });
+  },
+);
+
+test.skipIf(!posix)(
   "a turn starting on that sign-in mid-route stops the route, and starts after it ended",
   async () => {
     const { home, deps, claude } = folders();

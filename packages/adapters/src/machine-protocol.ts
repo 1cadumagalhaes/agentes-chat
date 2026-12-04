@@ -7,7 +7,7 @@ import type { MergeDone } from "./command-policy";
  */
 
 /** Bumped on breaking changes; the server refuses runners older than `MIN_RUNNER_PROTOCOL`. */
-export const MACHINE_PROTOCOL_VERSION = 103;
+export const MACHINE_PROTOCOL_VERSION = 104;
 export const MIN_RUNNER_PROTOCOL = 1;
 /** From this protocol on, requests carry `agent` and each agent works in its own folder. */
 export const AGENT_FOLDERS_PROTOCOL = 2;
@@ -950,6 +950,14 @@ export const FILES_TURN_PROTOCOL = 102;
  * ignores `hidden`, so the server leaves a server with hidden tools out of its turns.
  */
 export const OWN_MCP_TOOLS_PROTOCOL = 103;
+/**
+ * From this protocol on (ADR 0059 §2, amended 2026-12-04), in system mode an OpenCode key is kept for all of its
+ * owner's agents there too (`begin`'s `shared` for `opencode`): root keeps the key (`opencode-key.json`, never lent)
+ * and each agent's turn gets it over its worker link (`opencode_key` grant), running OpenCode in that agent's own
+ * folder for the account. An older runner lends the account's folder to one agent, so the server reads it as one
+ * login per agent, as before.
+ */
+export const SHARED_OPENCODE_PROTOCOL = 104;
 /** Most servers a computer reports, most Vault keys one server takes, and most tools reported or hidden per server. */
 export const LOCAL_MCP_LIMITS = { servers: 40, keys: 10, needs: 20, tools: 200 } as const;
 /** A server's name as `claude mcp add` takes it, and a variable's name. */
@@ -3285,6 +3293,12 @@ export interface BrainRouteRequest {
   prompt: string;
   /** JSON Schema of the answer. */
   schema: Record<string, unknown>;
+  /**
+   * A person waits for this answer (writing a skill), not a message's routing: the processes kept idle on that sign-in
+   * between turns close first, so only a turn, a task or another route makes it `busy`. A runner that doesn't read it
+   * answers `busy` as before.
+   */
+  yieldIdle?: boolean;
 }
 
 /** What a route answers: the CLI's answer as a JSON object, or `busy` while that sign-in has a process open. */

@@ -185,8 +185,9 @@ export async function planSignInsOf(
 /**
  * One answer in `schema`'s shape from a plan (`brain.route`, every tool off), for a person's own ask where the
  * workspace has no key: their own sign-ins first, then the ones the agents in `agentIds` think with where that plan
- * answers them ("Atender todos"). Recorded on the plan as a summary. `none`: no such sign-in online; `busy`: each one
- * was busy or failed.
+ * answers them ("Atender todos"). Recorded on the plan as a summary. The person waits on it, so a process kept idle on a
+ * sign-in between turns gives way (`yieldIdle`); only a turn running there makes it busy. `none`: no such sign-in online;
+ * `busy`: each one was busy or failed.
  */
 export async function answerOnPlan(
   deps: { db: Database; hub: Pick<MachineCaller, "call" | "status"> },
@@ -234,6 +235,8 @@ export async function answerOnPlan(
           system: ask.system.slice(0, ROUTE_LIMITS.system),
           prompt: ask.prompt.slice(0, ROUTE_LIMITS.prompt),
           schema: ask.schema,
+          // The person waits on it: a process kept idle on the sign-in between turns gives way.
+          yieldIdle: true,
         },
         { timeoutMs: ROUTE_TIMEOUT_MS },
       )
