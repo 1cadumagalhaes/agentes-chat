@@ -21,7 +21,9 @@ const { agentScopes, agents, users } = schema;
  * `_update` and `_delete`, from `toolSpecs`, with the install as their connection, so the Tool Gateway checks the
  * agent's grant (`extension:read`, `extension:write`) on every call, asks a person before each call of an operation
  * the extension marked sensitive, and frames every answer as outside data (`external`): records hold whatever people,
- * customers and agents wrote. The extension's guide for agents (`agents.md`) reaches a run the same way a connected
+ * customers and agents wrote. To the run policy a find is a read and a write an internal change (`toolKind`): the
+ * records are the workspace's own, so a routine updates them as it would an issue, and no write is an action outside
+ * the workspace for the team's record (ADR 0064). The extension's guide for agents (`agents.md`) reaches a run the same way a connected
  * server's instructions do. A write goes through `writeRecord`, the same rules as a person's screen.
  */
 
@@ -206,7 +208,6 @@ export function createExtensionToolSource(deps: RecordDeps = {}): ToolSource {
             connectorLabel: name,
             toolPrefix: prefix,
             ...(spec.sensitive ? { sensitive: true } : {}),
-            ...(spec.write ? { ahead: true } : {}),
             external: true,
             ...(guide ? { serverInstructions: guide } : {}),
             describe: (input) => describeCall(name, spec, item, input),

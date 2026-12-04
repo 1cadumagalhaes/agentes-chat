@@ -18,6 +18,8 @@ import {
   uninstallExtension,
   writeExtensionRecord,
 } from "../src";
+import { isOutsideTool } from "../src/team-actions";
+import { toolKind } from "../src/tools/run-policy";
 import { editJson, exampleFiles, newPublisher, pack, signFiles, withVersion } from "./extension-fixtures";
 import { addMember, type Fixture, setup } from "./fixtures";
 import { runContext } from "./mail-fixtures";
@@ -421,6 +423,19 @@ describe("agents' tools", () => {
     const listed = (await gateway.list(ctx)).find((t) => t.name === "crm_deals_delete");
     expect(listed).toMatchObject({ sensitive: true, external: true, connectionId: crm.id });
     expect(listed?.serverInstructions).toContain("Before creating a deal, find it by its company");
+    // The records are the workspace's own (ADR 0275 §7): a find is a read and a write an internal change, never an
+    // action outside the workspace.
+    const tools = await gateway.list(ctx);
+    const tool = (name: string) => {
+      const found = tools.find((t) => t.name === name);
+      if (!found) throw new Error(`no tool ${name}`);
+      return found;
+    };
+    expect(toolKind(tool("crm_deals_find"))).toEqual({ kind: "read" });
+    expect(toolKind(tool("crm_deals_create"))).toEqual({ kind: "internal", area: "extensions" });
+    expect(toolKind(tool("crm_deals_delete"))).toEqual({ kind: "internal", area: "extensions" });
+    expect(isOutsideTool(tool("crm_deals_update"))).toBe(false);
+    expect(tool("crm_deals_update").ahead).toBeUndefined();
 
     const call = (name: string, input: Record<string, unknown>) =>
       gateway.invoke(ctx, { toolUseId: crypto.randomUUID(), name, input });

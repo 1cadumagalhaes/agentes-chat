@@ -26,8 +26,9 @@ import type { ToolDefinition } from "./types";
  *   blocked now, it resumes by itself where it reports, in a run that keeps its bounds. It reports through `hand_off`, whose message may carry a GIF
  *   (its `gif`, as `post_message`'s, ADR 0091 addendum 2026-11-09). Otherwise it
  *   works as the agent (ADR 0109: one permission model, the agent's own): reads, the web and the browser,
- *   internal changes people can undo (issues, memory, wiki, Drive, Vault contacts, its own branches and pull
- *   requests, its computer). At `risky`, while its creator still decides the agent's approvals (`creatorDecides`), it
+ *   internal changes people can undo (issues, memory, wiki, Drive, Vault contacts, an extension's records, ADR
+ *   0275, its own branches and pull requests, its computer). At `risky`, while its creator still decides the
+ *   agent's approvals (`creatorDecides`), it
  *   writes to connected apps as a person's run does: what the tool marks as asking (a send, a delete, a payment, an
  *   invite, a tool an admin set to ask, merge, deploy and rollback) asks. Otherwise every write to a connected app
  *   asks a person, except the actions its creator allowed for its job (`routines.own_actions`: the gateway lets those
@@ -95,7 +96,8 @@ export type InternalArea =
   | "desktop"
   | "dashboards"
   | "vault"
-  | "skills";
+  | "skills"
+  | "extensions";
 
 /** How much an agent asks before acting (`agents.approvals_level`, ADR 0173). */
 export const APPROVALS_LEVELS = ["always", "risky", "never"] as const;
@@ -348,6 +350,9 @@ export function toolKind(tool: PolicyTool): ToolKind {
   // only when its scope says so. Connector names can collide with built-ins (a custom MCP
   // server named "permission" exposing "prompt"). Classify by provenance
   // before consulting the built-in name table.
+  // An extension's tools (ADR 0275 §7) carry their install as connection, for the agent's grant, but its records are
+  // the workspace's own: a write changes them as an issue's does, and nothing leaves the workspace.
+  if (tool.connectionId && tool.scope === "extension:write") return { kind: "internal", area: "extensions" };
   if (tool.connectionId) return isReadScope(tool.scope) && !tool.sensitive ? { kind: "read" } : { kind: "external" };
   if (tool.name === "hand_off") return { kind: "hand_off" };
   if (tool.name === "update_widget" && tool.scope === "") return { kind: "widget" };
