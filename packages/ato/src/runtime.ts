@@ -1,5 +1,5 @@
 import { type Bundle, staticText, translationsOf } from "./bundle";
-import { type FunctionContext, type Scope, text, truthy, type Value } from "./expr";
+import { type FunctionContext, isScalar, type Scope, text, truthy, type Value, type ViewParams } from "./expr";
 import { localeChain, translate } from "./i18n";
 import type { RFormField, RFrame } from "./nodes";
 import {
@@ -87,7 +87,7 @@ export interface AtoHost {
   /** Sends `text` to an agent for the person, after the person sees it; false if they didn't. */
   ask(request: { agent: string | null; text: string }): Promise<boolean>;
   /** Opens a view as a page of the app; without it a page opens as a sheet. */
-  navigate?(view: string, params: Record<string, Value>): void;
+  navigate?(view: string, params: ViewParams): void;
   /** The page asked to close. */
   back?(): void;
   /** A field problem in the person's language. */
@@ -120,7 +120,7 @@ interface Frame {
   view: string;
   spec: ViewSpec;
   presentation: Presentation;
-  params: Record<string, Value>;
+  params: ViewParams;
   state: Record<string, Value>;
   ui: Map<string, Value>;
   queries: Map<string, QueryState>;
@@ -153,7 +153,7 @@ export class AtoController {
   constructor(
     readonly bundle: Bundle,
     private readonly host: AtoHost,
-    entry: { view: string; params?: Record<string, Value> },
+    entry: { view: string; params?: ViewParams },
   ) {
     const tr = translationsOf(bundle);
     this.chain = localeChain(host.locales, Object.keys(bundle.locales), bundle.manifest.defaultLocale);
@@ -220,7 +220,7 @@ export class AtoController {
 
   // ── Frames ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
-  private push(view: string, params: Record<string, Value>, presentation: Presentation) {
+  private push(view: string, params: ViewParams, presentation: Presentation) {
     const spec = Object.hasOwn(this.bundle.views, view) ? this.bundle.views[view] : undefined;
     if (!spec) return;
     if (this.frames.length >= MAX_FRAMES) return;
@@ -463,9 +463,15 @@ export class AtoController {
         const view = String(a.open);
         const target = this.bundle.views[view];
         if (!target) return false;
-        const params: Record<string, Value> = {};
+        const params: ViewParams = {};
         for (const [k, v] of Object.entries((a.params ?? {}) as Record<string, unknown>)) {
-          params[k] = evalValue(v, live(), ctx);
+          const x = evalValue(v, live(), ctx);
+          if (isScalar(x)) params[k] = x;
+          else {
+            // A list or a record would ride in a page's address (ADR 0275 §5): the view opens with nothing there.
+            params[k] = null;
+            this.host.onFormulaError?.(new Error(`params.${k} is a list or a record, not a plain value`), String(v));
+          }
         }
         const as = (a.as as Presentation | undefined) ?? target.presentation ?? "sheet";
         if (as === "page" && this.host.navigate) this.host.navigate(view, params);

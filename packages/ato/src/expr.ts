@@ -14,6 +14,18 @@ import { LIMITS } from "./limits";
 /** What formulas compute with: JSON values. Dates are ISO strings (`2026-12-04`, `2026-12-04T13:00:00Z`). */
 export type Value = null | boolean | number | string | Value[] | { [key: string]: Value };
 
+/** A plain value: text, a finite number, true/false or null. */
+export type Scalar = null | boolean | number | string;
+
+export const isScalar = (v: unknown): v is Scalar =>
+  v === null || typeof v === "boolean" || typeof v === "string" || (typeof v === "number" && Number.isFinite(v));
+
+/**
+ * What a view opens with (ADR 0275 §5): plain values under its declared names, never a list or a record. A page keeps
+ * them in its address, which a link copies and history keeps: they name a record (its id), never carry one.
+ */
+export type ViewParams = Record<string, Scalar>;
+
 /** The values a formula reads by name: `state`, `data`, `params`, `item`, `form`, `result`, `to`, `value`, `user`. */
 export type Scope = Readonly<Record<string, Value | undefined>>;
 

@@ -4,7 +4,7 @@ import { type Bundle, readPackage } from "../src/bundle";
 import type { RFrame, RKanban, RNode, RPage } from "../src/nodes";
 import { AtoController, type AtoHost, type ConfirmRequest, type QueryInput, type WriteInput } from "../src/runtime";
 import type { AtoRecord } from "../src/schema";
-import { EXAMPLES, readFolder } from "./helpers";
+import { EXAMPLES, files, MANIFEST, readFolder, SCHEMA, view } from "./helpers";
 
 const crm = (): Bundle => {
   const read = readPackage(readFolder(join(EXAMPLES, "crm")));
@@ -233,6 +233,48 @@ describe("runtime", () => {
     expect(byKey.value).toEqual({ kind: "text", text: "$48,000" });
     expect(byKey.owner).toEqual({ kind: "person", id: "u1", agent: false, name: "Ana Souza" });
     expect(byKey.email).toEqual({ kind: "empty" });
+    c.dispose();
+  });
+
+  test("a view opens with plain values: a formula that gives a record leaves its param empty", async () => {
+    const read = readPackage(
+      files({
+        "extension.json": MANIFEST,
+        "data/schema.json": SCHEMA,
+        "views/home.json": view({
+          type: "Page",
+          title: "x",
+          actions: [
+            {
+              type: "Button",
+              label: "Open",
+              on: { press: { open: "note", as: "page", params: { id: "=user", n: "=1 + 1" } } },
+            },
+          ],
+        }),
+        "views/note.json": view({ type: "Page", title: "=params.id" }, { params: ["id", "n"] }),
+      }),
+    );
+    if (!read.ok) throw new Error("the package should read");
+    const f = fakeHost([]);
+    const opened: { view: string; params: Record<string, unknown> }[] = [];
+    const errors: string[] = [];
+    const c = new AtoController(
+      read.bundle,
+      {
+        ...f.host,
+        navigate: (to, params) => opened.push({ view: to, params }),
+        onFormulaError: (error) => errors.push(String(error)),
+      },
+      { view: "home" },
+    );
+    await settle();
+    const open = (top(c).root as RPage).actions[0];
+    if (open?.type !== "Button") throw new Error("expected the Open button");
+    open.press();
+    await settle();
+    expect(opened).toEqual([{ view: "note", params: { id: null, n: 2 } }]);
+    expect(errors).toEqual(["Error: params.id is a list or a record, not a plain value"]);
     c.dispose();
   });
 });

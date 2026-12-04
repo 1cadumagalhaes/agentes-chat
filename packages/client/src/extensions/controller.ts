@@ -1,4 +1,4 @@
-import type { FieldProblem, Value } from "@agenteschat/ato";
+import type { FieldProblem, Scalar, ViewParams } from "@agenteschat/ato";
 import {
   AtoController,
   type AtoHost,
@@ -107,7 +107,7 @@ function hostOf(platform: { current: AtoPlatform }, data: Pick<AtoHost, "query" 
     ask: (request) => p().ask(request),
     get navigate() {
       const navigate = p().navigate;
-      return navigate ? (view: string, params: Record<string, Value>) => navigate(view, params) : undefined;
+      return navigate ? (view: string, params: ViewParams) => navigate(view, params) : undefined;
     },
     get back() {
       const back = p().back;
@@ -125,7 +125,7 @@ function hostOf(platform: { current: AtoPlatform }, data: Pick<AtoHost, "query" 
 }
 
 /** Params in a stable order, so the same view with the same params keeps its screen. */
-function paramsKey(params: Record<string, Value> | undefined): string {
+function paramsKey(params: ViewParams | undefined): string {
   if (!params) return "";
   return JSON.stringify(
     Object.keys(params)
@@ -147,7 +147,7 @@ export function useAtoController(input: {
   orgId: string;
   extension: ExtensionDetail;
   view: string;
-  params?: Record<string, Value>;
+  params?: ViewParams;
   platform: AtoPlatform;
 }): { controller: AtoController | null; frames: readonly RFrame[] } {
   const api = useApi();
@@ -166,7 +166,7 @@ export function useAtoController(input: {
     };
     const next = new AtoController(extension.bundle, hostOf(platform, data), {
       view,
-      params: params ? (Object.fromEntries(JSON.parse(params) as [string, Value][]) as Record<string, Value>) : {},
+      params: params ? Object.fromEntries(JSON.parse(params) as [string, Scalar][]) : {},
     });
     setController(next);
     const stop = onExtensionRecords(orgId, extension.id, (table) => next.invalidate(table));

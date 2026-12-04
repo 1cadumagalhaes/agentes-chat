@@ -661,10 +661,17 @@ function action(ctx: Ctx, raw: unknown, roots: Roots, path: string, form?: FormI
           ctx.issues.add(ctx.file, pathOf(path, "params"), "ato.bad_value", "params is an object of name → value");
         } else {
           for (const [k, x] of Object.entries(a.params)) {
-            if (params && !params.includes(k)) {
-              ctx.issues.add(ctx.file, pathOf(pathOf(path, "params"), k), "ato.unknown_param", `no param "${k}"`);
-            }
-            value(ctx, x, roots, pathOf(pathOf(path, "params"), k));
+            const where = pathOf(pathOf(path, "params"), k);
+            if (params && !params.includes(k)) ctx.issues.add(ctx.file, where, "ato.unknown_param", `no param "${k}"`);
+            // A view opens with plain values (ADR 0275 §5): a formula is checked when it runs, a literal here.
+            if (x !== null && typeof x === "object") {
+              ctx.issues.add(
+                ctx.file,
+                where,
+                "ato.bad_value",
+                "a param is text, a number, true/false, null or a formula",
+              );
+            } else value(ctx, x, roots, where);
           }
         }
       }

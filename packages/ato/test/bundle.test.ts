@@ -128,6 +128,29 @@ describe("refusing", () => {
     expect(c).toContain("views/home.json root.children[6].value ato.bad_formula");
   });
 
+  test("a view opens with plain values: a list or a record as a param is refused where it is written", () => {
+    const read = readPackage(
+      files({
+        "extension.json": MANIFEST,
+        "data/schema.json": SCHEMA,
+        "views/home.json": view({
+          type: "Page",
+          title: "x",
+          children: [
+            { type: "Button", label: "A", on: { press: { open: "note", params: { id: "n1", n: 2, on: true } } } },
+            { type: "Button", label: "B", on: { press: { open: "note", params: { id: "=user.id", n: null } } } },
+            { type: "Button", label: "C", on: { press: { open: "note", params: { id: { a: 1 }, n: [1] } } } },
+          ],
+        }),
+        "views/note.json": view({ type: "Page", title: "=params.id" }, { params: ["id", "n", "on"] }),
+      }),
+    );
+    expect(codes(read)).toEqual([
+      "views/home.json root.children[2].on.press.params.id ato.bad_value",
+      "views/home.json root.children[2].on.press.params.n ato.bad_value",
+    ]);
+  });
+
   test("forms write only to their own table, and only what they show", () => {
     const read = readPackage(
       notes({
