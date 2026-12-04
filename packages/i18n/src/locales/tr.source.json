@@ -28628,6 +28628,15 @@
   "aiAccounts.page.signedOut": {
     "value": "Signed out. Sign in again so your agents can use it."
   },
+  "aiAccounts.page.signedOutWhy": {
+    "value": "Signed out {{when}}: {{reason}}. Sign in again so your agents can use it."
+  },
+  "aiAccounts.page.refusedReason": {
+    "value": "the sign-in was refused"
+  },
+  "aiAccounts.page.refusedReasonHttp": {
+    "value": "the sign-in was refused (HTTP {{status}})"
+  },
   "aiAccounts.page.signedOutFor": {
     "value": {
       "one": "{{agents}} is signed out.",

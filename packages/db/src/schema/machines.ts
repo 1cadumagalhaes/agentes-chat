@@ -42,6 +42,16 @@ export interface MachinePlanUsage {
   checkedAt?: string;
 }
 
+/** `AccountSignOut` in the machine protocol, as `machine_accounts.signed_out` keeps it. */
+export interface MachineAccountSignOut {
+  at: string;
+  by?: "turn" | "task";
+  httpStatus?: number;
+  cause?: string;
+  said?: string;
+  retried: boolean;
+}
+
 /**
  * What `hello` says about the coding CLIs on the machine (ADR 0025, protocol 7), its browser (protocol 12),
  * its desktops and its terminal (protocol 18), and the agents' use of their desktops (protocol 21).
@@ -591,6 +601,8 @@ export const machineAccounts = pgTable(
     authMethod: text(),
     /** The runner's last look at its status was inconclusive: `status` is the last conclusive one. */
     statusUnknown: boolean().notNull().default(false),
+    /** Why and when the computer marked it signed out (`AccountSignOut`); null while signed in or not said. */
+    signedOut: jsonb().$type<MachineAccountSignOut>(),
     /** The Claude organization it signed in to, as the CLI reports it (no secret). */
     providerOrgId: text(),
     /** Why its last turn failed (a `ProviderFailureCause`), and when; and when a turn last succeeded. */

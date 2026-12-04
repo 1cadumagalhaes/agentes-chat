@@ -162,6 +162,11 @@ export interface MachineAccountView {
   status: MachineAccountStatus;
   /** False: the computer's last look at its status said nothing for sure (protocol 50); `status` is the last known. */
   statusKnown: boolean;
+  /**
+   * Signed out by a refusal the computer saw: when, the HTTP status, and (its owner's eyes only) the CLI's words. Null
+   * while signed in, or where the computer didn't say.
+   */
+  signedOut: AccountSignOutView | null;
   /** Whose it is; null: nobody's (its person was deleted, or the desktop app signed it in where nobody paired). */
   ownerId: string | null;
   ownerName: string | null;
@@ -286,6 +291,22 @@ async function takenLabels(db: Executor, orgId: string, ownerId: string | null, 
 
 const statusOf = (v: string): MachineAccountStatus => (v === "active" ? "active" : "signed_out");
 
+/** `MachineAccountView.signedOut`. */
+export interface AccountSignOutView {
+  at: string;
+  httpStatus: number | null;
+  said: string | null;
+}
+
+const signOutView = (row: MachineAccountRow, mine: boolean): AccountSignOutView | null =>
+  row.status === "signed_out" && row.signedOut
+    ? {
+        at: row.signedOut.at,
+        httpStatus: row.signedOut.httpStatus ?? null,
+        said: mine ? (row.signedOut.said ?? null) : null,
+      }
+    : null;
+
 function accountView(
   row: MachineAccountRow,
   using: { id: string; name: string }[],
@@ -303,6 +324,7 @@ function accountView(
     plan: row.plan,
     status: statusOf(row.status),
     statusKnown: !row.statusUnknown,
+    signedOut: signOutView(row, mine),
     ownerId: row.createdBy,
     ownerName,
     mine,
@@ -784,16 +806,14 @@ interface Settled {
  */
 function reportedState(
   info: RunnerAccountInfo,
-  row?: Pick<MachineAccountRow, "status" | "authMethod" | "providerOrgId" | "orgName">,
+  row?: Pick<MachineAccountRow, "status" | "authMethod" | "providerOrgId" | "orgName" | "signedOut">,
 ) {
   const listed = row?.status === "active" || row?.status === "signed_out";
+  const kept = info.statusUnknown && listed;
   return {
-    status: (info.statusUnknown && listed
-      ? row.status
-      : info.loggedIn
-        ? "active"
-        : "signed_out") as MachineAccountStatus,
+    status: (kept ? row.status : info.loggedIn ? "active" : "signed_out") as MachineAccountStatus,
     statusUnknown: info.statusUnknown === true,
+    signedOut: kept ? (row.signedOut ?? null) : info.loggedIn ? null : (info.signedOut ?? null),
     authMethod: info.authMethod ?? row?.authMethod ?? null,
     providerOrgId: info.providerOrgId ?? row?.providerOrgId ?? null,
     orgName: info.orgName ?? row?.orgName ?? null,
@@ -923,6 +943,7 @@ async function settleAccount(
     status === row.status &&
     shared === row.shared &&
     state.statusUnknown === row.statusUnknown &&
+    (state.signedOut?.at ?? null) === (row.signedOut?.at ?? null) &&
     state.authMethod === row.authMethod &&
     state.providerOrgId === row.providerOrgId &&
     state.orgName === row.orgName;

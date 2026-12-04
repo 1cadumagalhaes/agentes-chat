@@ -483,6 +483,7 @@ test("signing in: the person who connected the computer; the code is sealed to i
       plan: "max",
       status: "active",
       statusKnown: true,
+      signedOut: null,
       ownerId: f.owner.id,
       ownerName: "ana",
       mine: true,
@@ -2620,6 +2621,35 @@ test("reports: the method and Claude's organization stay when not said; an incon
   });
   await sync([{ ...base, loggedIn: false }]);
   expect(await accountRow(CLAUDE_ID)).toMatchObject({ status: "signed_out", authMethod: "setup_token" });
+});
+
+test("reports: why an account was signed out is kept until it signs in again; its CLI's words are its owner's", async () => {
+  f = await setup();
+  const { machineId } = await ownedMachine(CLAUDE_AUTH_PROTOCOL);
+  await addAccount(machineId, CLAUDE_ID, "claude_code", { authMethod: "cli_login" });
+  const sync = (accounts: RunnerAccountInfo[]) => syncMachineAccounts({ db: f.db }, f.org.id, machineId, accounts);
+  const base = { id: CLAUDE_ID, kind: "claude_code" as const, email: "ana@example.com" };
+  const signedOut = {
+    at: "2026-12-04T10:00:00.000Z",
+    by: "turn" as const,
+    httpStatus: 401,
+    cause: "auth_rejected" as const,
+    said: "OAuth token has been revoked",
+    retried: true,
+  };
+  const view = async (viewer: string | null) =>
+    (await listMachineAccounts({ db: f.db }, f.org.id, machineId, viewer))[0]?.signedOut;
+
+  await sync([{ ...base, loggedIn: false, signedOut }]);
+  expect(await accountRow(CLAUDE_ID)).toMatchObject({ status: "signed_out", signedOut });
+  expect(await view(f.owner.id)).toEqual({ at: signedOut.at, httpStatus: 401, said: signedOut.said });
+  expect(await view(null)).toEqual({ at: signedOut.at, httpStatus: 401, said: null });
+  // An inconclusive look keeps it; signed in again, it goes.
+  await sync([{ ...base, loggedIn: true, statusUnknown: true }]);
+  expect(await accountRow(CLAUDE_ID)).toMatchObject({ status: "signed_out", signedOut });
+  await sync([{ ...base, loggedIn: true }]);
+  expect(await accountRow(CLAUDE_ID)).toMatchObject({ status: "active", signedOut: null });
+  expect(await view(f.owner.id)).toBeNull();
 });
 
 test("a finished sign-in's account is checked like a hello's: unknown method, bad org id and long names left out", async () => {

@@ -7389,6 +7389,11 @@ export interface MachineAccount {
   status: "active" | "signed_out";
   /** False: the computer's last look at its sign-in said nothing for sure; `status` is the last known (older servers leave it out). */
   statusKnown?: boolean;
+  /**
+   * Signed out by a refusal the computer saw: when, the HTTP status, and (its owner's eyes only) the CLI's words. Null
+   * while signed in or not said; absent: an older server.
+   */
+  signedOut?: { at: string; httpStatus: number | null; said: string | null } | null;
   /** Whose it is (the person who signed it in); null: nobody's. */
   ownerId: string | null;
   ownerName: string | null;

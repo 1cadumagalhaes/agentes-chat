@@ -1571,7 +1571,7 @@ describe("the order of use at a limit (ADR 0041 §6)", () => {
     expect(accounts).toContain("{orderAccounts(g.accounts).map((block, i) => {");
     expect(accounts).toContain("const owned = ownAccountRows(ai.data?.accounts ?? []);");
     // The note and "Entrar de novo" of a row come from every login of its account, as the web's.
-    expect(accounts).toContain("const note = signInNote(t, ownOf(a), Boolean(plan));");
+    expect(accounts).toContain("const note = signInNote(t, ownOf(a), Boolean(plan), i18n.language);");
     expect(accounts).toContain("onPress: () => signInAgain(againLogin(ownOf(a)) ?? a),");
     expect(accounts).toContain("loginsOf(a).some(offersSignInAgain)");
     // Someone else's account in an order reads its newest usage, as the viewer's own rows do.

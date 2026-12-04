@@ -12495,6 +12495,14 @@ export const en = {
       noAgent: "No agent yet",
       ownOn: "Signed in on {{computer}} · its agents think with it",
       signedOut: "Signed out. Sign in again so your agents can use it.",
+      /**
+       * A sign-in the computer marked signed out when its provider refused it: `when` is "today 10:44" or "12 Oct",
+       * `reason` the CLI's own words or `refusedReason`.
+       */
+      signedOutWhy: "Signed out {{when}}: {{reason}}. Sign in again so your agents can use it.",
+      refusedReason: "the sign-in was refused",
+      /** `status`: the provider's HTTP status, like 401. */
+      refusedReasonHttp: "the sign-in was refused (HTTP {{status}})",
       signedOutFor_one: "{{agents}} is signed out.",
       signedOutFor_other: "{{agents}} are signed out.",
       keyRefused: "The key was refused: replace it with a new one.",

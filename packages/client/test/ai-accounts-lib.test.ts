@@ -38,6 +38,7 @@ import {
   planWordOf,
   removableLogins,
   reusableAccount,
+  signedOutWhy,
   signInNote,
   signInOf,
   signInPlan,
@@ -878,6 +879,30 @@ describe("an account's sign-ins, read from every login of it", () => {
     expect(againLogin(unknown)?.id).toBe("c2");
     expect(signInNote(t, fine, false)).toBeNull();
     expect(againLogin(fine)?.id).toBe("d1");
+  });
+
+  test("signed out by a refusal the computer saw: when and why, the CLI's words where its owner may read them", () => {
+    const at = "2026-12-04T12:00:00Z";
+    const now = new Date("2026-12-04T12:30:00Z");
+    const said = { at, httpStatus: 401, said: "OAuth token has been revoked." };
+    const [out] = groupPlans([team("e1", { usedBy: ["Ada"], status: "signed_out", signedOut: said })]);
+    if (!out) throw new Error("group");
+    const note = signInNote(t, out, false, "en");
+    expect(note?.state).toBe("out");
+    expect(note?.text).toStartWith("aiAccounts.page.signedOutWhy(");
+    expect(signedOutWhy(t, "en", { signedOut: said }, now)).toStartWith("aiAccounts.page.signedOutWhy(format.todayAt(");
+    expect(note?.text).toEndWith(",OAuth token has been revoked)");
+    expect(signedOutWhy(t, "en", { signedOut: { ...said, said: null } }, now)).toEndWith(
+      ",aiAccounts.page.refusedReasonHttp(401))",
+    );
+    expect(signedOutWhy(t, "en", { signedOut: { at, httpStatus: null, said: null } }, now)).toEndWith(
+      ",aiAccounts.page.refusedReason)",
+    );
+    expect(signedOutWhy(t, "en", { signedOut: null })).toBeNull();
+    // A key's refusal says to replace the key, never to sign in again.
+    const [key] = groupPlans([login("k2", { status: "signed_out", keyHint: "AbCd", signedOut: said })]);
+    if (!key) throw new Error("group");
+    expect(signInNote(t, key, true, "en")).toEqual({ state: "out", text: "aiAccounts.page.keyRefused" });
   });
 });
 

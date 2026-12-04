@@ -57,6 +57,7 @@ import {
   ACCOUNT_SIGNED_OUT,
   ACCOUNT_TRANSCRIPT_DAYS,
   type AccountGrant,
+  AUTH_TEXT,
   accountEnv,
   accountSettingsEnv,
   accountSignIn,
@@ -325,9 +326,6 @@ export const LIMIT_TEXT =
   /usage limit|hit your (?:[\w-]+ )?limit|limit reached|out of extra usage|spend limit|rate limit/i;
 /** The server throttling everyone, which it says is no plan limit. */
 export const NOT_LIMIT_TEXT = /not your usage limit/i;
-/** Claude Code can't authenticate (not logged in, a revoked token, a bad key). */
-export const AUTH_TEXT =
-  /not logged in|\/login|invalid api key|authentication[_ ]failed|oauth token|(?:invalid|expired|revoked|missing) credentials|credentials (?:are |were |have )?(?:invalid|expired|revoked|missing)/i;
 
 /** The provider's own words that the account or its organization is shut off: never read in the model's prose. */
 const DISABLED_TEXT = /\b(?:organization|account) (?:has been|is|was) (?:disabled|suspended|banned)\b/i;

@@ -165,7 +165,7 @@ function AiAccounts() {
   const accountRow = (a: Account, g?: AccountOrderGroup, n?: number | null) => {
     const plan = planOf(a.provider);
     // Every login of the account: one agent's sign-in may have ended while the row goes by another's.
-    const note = signInNote(t, ownOf(a), Boolean(plan));
+    const note = signInNote(t, ownOf(a), Boolean(plan), i18n.language);
     const off = ownOf(a).signedOut.length === ownOf(a).logins.length;
     const unread = notSharedText(t, a);
     const facts = [

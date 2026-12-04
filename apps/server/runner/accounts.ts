@@ -22,6 +22,7 @@ import {
   type AccountKind,
   type AccountLoginFailure,
   type AccountLoginState,
+  type AccountSignOut,
   type AuthMethod,
   accountCodeAad,
   CURSOR_KEY_PROVIDER,
@@ -37,6 +38,8 @@ import {
   OWN_USAGE_ID,
   type OwnPlanUsage,
   type PlanUsage,
+  type ProviderFailureCause,
+  parseAccountSignOut,
   providerOrgIdOf,
   providerOrgNameOf,
   type RunnerAccountInfo,
@@ -76,7 +79,7 @@ import { ConsoleDecoder } from "./console-text";
 import { prepareDevinHome } from "./devin-home";
 import { egressProxyEnv } from "./egress-relay";
 import { errnoCode, RunnerError } from "./errors";
-import { killTree } from "./exec";
+import { endTree, killTree } from "./exec";
 import {
   AGY_BIN,
   CURSOR_BIN,
@@ -96,6 +99,7 @@ import {
 } from "./executors";
 import { readSmallJson, writeJson } from "./json-file";
 import {
+  checkClaudeSignIn,
   checkClaudeToken,
   codexUsage,
   fetchPlanKeyUsage,
@@ -881,6 +885,20 @@ export interface AccountSignIn {
 /** What a turn or task says when root has nothing to sign its account in with (signed out on the computer). */
 export const ACCOUNT_SIGNED_OUT = "This account is signed out on this computer. Sign in again in AI accounts.";
 
+/** Claude Code can't authenticate (not logged in, a revoked token, a bad key). */
+export const AUTH_TEXT =
+  /not logged in|\/login|invalid api key|authentication[_ ]failed|oauth token|(?:invalid|expired|revoked|missing) credentials|credentials (?:are |were |have )?(?:invalid|expired|revoked|missing)/i;
+/** Words only an ended sign-in gets: its refresh token refused or revoked, or no sign-in at all. */
+const ENDED_TEXT = /invalid_grant|revoked|not logged in/i;
+
+/** A refusal a turn or task saw (`AccountManager.refused`), as its final event said it. */
+export interface RefusalSeen {
+  by: "turn" | "task";
+  message?: string;
+  cause?: ProviderFailureCause;
+  httpStatus?: number;
+}
+
 /**
  * The account's folder or nothing, never the computer's own sign-in instead (ADR 0041 §5). One root keeps
  * (protocol 29) works in this agent's own folder for it, with what root handed over (`grant`). `signed_out`: root
@@ -1527,7 +1545,7 @@ function runCli(
     };
     const timer = setTimeout(() => {
       // The whole tree: on Windows the child is cmd.exe, and the CLI it started would stay.
-      killTree(child, "SIGKILL");
+      endTree(child);
       finish(null);
     }, timeoutMs);
     timer.unref?.();
@@ -2749,7 +2767,8 @@ export class AccountManager {
   private async look(kind: AccountKind, id: string, out?: { said?: string }): Promise<RunnerAccountInfo> {
     const dir = this.dirOf(kind, id);
     const refused = existsSync(this.marker(kind, id, "invalid"));
-    const shared = this.sharedFlag(kind, id);
+    const signedOut = refused ? this.signOutOf(kind, id) : undefined;
+    const shared = { ...this.sharedFlag(kind, id), ...(signedOut ? { signedOut } : {}) };
     const plan = kind === "claude_code" ? await planKeyOf(dir) : null;
     if (plan) return { id, kind, loggedIn: !refused, provider: plan.provider, keyHint: plan.key.slice(-4), ...shared };
     const cursorKey = kind === "cursor" ? await cursorKeyOf(dir) : null;
@@ -3116,9 +3135,96 @@ export class AccountManager {
    * look signed in after the provider ended that sign-in (another login of the same account, ADR 0059 §2), and root
    * never asks one about a folder an agent's user had (system mode).
    */
-  async refused(kind: AccountKind, id: string) {
+  async refused(kind: AccountKind, id: string, seen?: RefusalSeen): Promise<void> {
     if (!isAccountKind(kind) || !isAccountId(id) || !existsSync(this.dirOf(kind, id))) return;
-    await writeFile(this.marker(kind, id, "invalid"), "", { mode: 0o600 }).catch(() => undefined);
+    if (existsSync(this.marker(kind, id, "invalid"))) return;
+    const going = this.refusing.get(id);
+    if (going) return going;
+    const run = this.markRefused(kind, id, seen).finally(() => this.refusing.delete(id));
+    this.refusing.set(id, run);
+    return run;
+  }
+
+  /** `refused` in progress, by account: one check and one reason for refusals that come together. */
+  private readonly refusing = new Map<string, Promise<void>>();
+
+  /**
+   * A refusal a turn saw (`seen`) on a Claude login is tried once more first (`checkClaudeSignIn`): one process's
+   * refresh rotates the login's refresh token, and another's request that went out with the older one is refused
+   * while the folder already holds the new one. The login is signed out only when the check is refused too, or, where
+   * it can't answer, when the turn's own words say the sign-in ended. A token or a key never refreshes (refused once
+   * is refused), and the other CLIs say for sure: marked at once, as when the caller gives no `seen`. The first
+   * reason stays until it signs in again.
+   */
+  private async markRefused(kind: AccountKind, id: string, seen?: RefusalSeen) {
+    const check = seen && kind === "claude_code" ? await this.recheck(id) : "skip";
+    const tag = `account ${id.slice(0, 8)} (${kind})`;
+    const turnSaid = `${seen?.httpStatus ?? ""} ${seen?.message ?? ""}`.trim();
+    if (check !== "skip" && check?.ok) {
+      this.log(`${tag}: a ${seen?.by} was refused (${this.said(turnSaid)}), but the login answered again: kept`);
+      return;
+    }
+    const checkSaid = check !== "skip" && check ? check.error : "";
+    const ended =
+      check === "skip" ||
+      AUTH_TEXT.test(checkSaid) ||
+      ENDED_TEXT.test(checkSaid) ||
+      ENDED_TEXT.test(seen?.message ?? "");
+    if (!ended) {
+      this.log(`${tag}: a ${seen?.by} was refused (${this.said(turnSaid)}), the check said nothing for sure: kept`);
+      return;
+    }
+    if (existsSync(this.marker(kind, id, "invalid"))) return;
+    const said = this.said(checkSaid || seen?.message || "");
+    const reason: AccountSignOut | null = seen
+      ? {
+          at: new Date((this.opts.now ?? Date.now)()).toISOString(),
+          by: seen.by,
+          ...(seen.httpStatus ? { httpStatus: seen.httpStatus } : {}),
+          ...(seen.cause ? { cause: seen.cause } : {}),
+          ...(said ? { said } : {}),
+          retried: check !== "skip",
+        }
+      : null;
+    await writeFile(this.marker(kind, id, "invalid"), reason ? JSON.stringify(reason) : "", { mode: 0o600 }).catch(
+      () => undefined,
+    );
+    this.log(`${tag} signed out${reason ? `: ${JSON.stringify(reason)}` : ""}`);
+  }
+
+  /**
+   * A CLI's words as a log line or a reason may keep them: the provider's own message out of an error's JSON, without
+   * the CLI's "/login" hint (people sign in again in the app), tokens masked, one line, cut at a word.
+   */
+  private said(text: string): string {
+    const message = /"message"\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(text)?.[1] ?? text;
+    return saidIn(withoutTokens(stripAnsi(message.replace(/\s*[·.]?\s*Please run \/login\.?/gi, "")))) ?? "";
+  }
+
+  /**
+   * A Claude login tried once more as its folder holds it now (`checkClaudeSignIn`), after the account's other CLI
+   * work (`cliOps`). `skip` where root can't or needn't: a coding plan's key, a token root keeps, a folder lent to
+   * an agent's user, Claude's own login for all agents while no CLI may run on it.
+   */
+  private async recheck(id: string) {
+    const kind = "claude_code";
+    const dir = this.dirOf(kind, id);
+    const cliShared = this.isCliShared(kind, id);
+    if (cliShared && !this.opts.sharedLogin?.ready()) return "skip";
+    if (!cliShared && (this.isShared(kind, id) || this.lentTo(kind, id) !== null || (await planKeyOf(dir))))
+      return "skip";
+    const timeoutMs = this.opts.usageTimeoutMs;
+    const target = cliShared ? this.sharedCli(id) : { command: this.command(kind), cwd: dir, env: this.env(kind, dir) };
+    return this.serial(
+      id,
+      () => checkClaudeSignIn({ ...target, ...(timeoutMs ? { timeoutMs } : {}) }),
+      this.cliOps,
+    ).catch(() => null);
+  }
+
+  /** Why the account was marked signed out (`markRefused`); undefined for an older marker, which says nothing. */
+  private signOutOf(kind: AccountKind, id: string): AccountSignOut | undefined {
+    return parseAccountSignOut(readSmallJson(this.marker(kind, id, "invalid"), 2000));
   }
 
   // ── System mode: folders lent to agents' users ────────────────────────────

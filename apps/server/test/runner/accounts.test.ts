@@ -51,6 +51,7 @@ import {
 } from "../../runner/accounts";
 import { claudePlan } from "../../runner/executors";
 import { describeRequest, type HandlerContext, handleRequest } from "../../runner/handlers";
+import { probeClaudeUsage } from "../../runner/plan-usage";
 import { errorCode, removeDirs, tempDir, waitFor } from "./helpers";
 
 const FAKE_ENV = [
@@ -62,6 +63,8 @@ const FAKE_ENV = [
   "FAKE_ACCOUNT_STATUS",
   "FAKE_ACCOUNT_USAGE",
   "FAKE_ACCOUNT_STATUS_DELAY",
+  "FAKE_ACCOUNT_USAGE_DELAY",
+  "FAKE_ACCOUNT_LINGER",
 ];
 const dirs: string[] = [];
 const managers: AccountManager[] = [];
@@ -195,7 +198,16 @@ function setup(over: Partial<AccountManagerOptions> = {}) {
         .split("\n")
         .filter(Boolean)
         .map(
-          (l) => JSON.parse(l) as { args: string; home: string; terminal?: boolean; authGroup?: true; asUser?: true },
+          (l) =>
+            JSON.parse(l) as {
+              args: string;
+              home: string;
+              terminal?: boolean;
+              authGroup?: true;
+              asUser?: true;
+              usage?: "start" | "end";
+              sigterm?: true;
+            },
         );
     } catch {
       return [];
@@ -2260,6 +2272,104 @@ test.if(posix)(
     expect(listings()).toBe(before + 1);
     expect(await lending.lendTo("cursor", early, 21004)).toBe(true);
     expect(listings()).toBe(before + 1);
+  },
+  20_000,
+);
+
+// ── A refusal is tried once more before the account is signed out ────────────
+
+const REFUSED_TURN = {
+  by: "turn" as const,
+  httpStatus: 401,
+  cause: "auth_rejected" as const,
+  message: "Failed to authenticate. API Error: 401 OAuth token has expired (sk-ant-oat01-fake-token-for-tests-only)",
+};
+
+test.if(posix)(
+  "a turn's refusal: a login that answers again stays signed in, a connection error keeps it, a refused check signs it out with why",
+  async () => {
+    process.env.FAKE_ACCOUNT_USAGE = "1";
+    const lines: string[] = [];
+    const { m, root } = setup({ now: () => Date.parse("2026-12-04T10:00:00Z"), log: (l) => void lines.push(l) });
+    const id = LOGIN(300);
+    await signInClaude(m, id);
+    const invalid = path.join(root, "claude_code", `${id}.invalid`);
+    // Another process's refresh had rotated the token this turn sent: the folder's sign-in still answers.
+    await m.refused("claude_code", id, REFUSED_TURN);
+    expect(existsSync(invalid)).toBe(false);
+    m.invalidate();
+    expect((await m.list())[0]).toMatchObject({ loggedIn: true });
+    process.env.FAKE_ACCOUNT_USAGE = "network";
+    await m.refused("claude_code", id, REFUSED_TURN);
+    expect(existsSync(invalid)).toBe(false);
+    // Ended for real: the check is refused too.
+    process.env.FAKE_ACCOUNT_USAGE = "1";
+    rmSync(path.join(root, "claude_code", id, "signed-in"));
+    await m.refused("claude_code", id, REFUSED_TURN);
+    m.invalidate();
+    const [info] = await m.list();
+    expect(info).toMatchObject({
+      loggedIn: false,
+      signedOut: { at: "2026-12-04T10:00:00.000Z", by: "turn", httpStatus: 401, cause: "auth_rejected", retried: true },
+    });
+    expect(info?.signedOut?.said).toBe("OAuth token has been revoked");
+    // A later refusal (the turns that find it signed out) keeps the first reason.
+    await m.refused("claude_code", id, { by: "task", message: "This account is signed out on this computer." });
+    m.invalidate();
+    expect((await m.list())[0]?.signedOut).toEqual(info?.signedOut);
+    expect([...lines, readFileSync(invalid, "utf8")].join("\n")).not.toContain("sk-ant-oat01-fake");
+  },
+  30_000,
+);
+
+test.if(posix)(
+  "a check with no answer at all keeps the login, unless the turn's own words say its sign-in ended",
+  async () => {
+    const { m, root } = setup();
+    const id = LOGIN(301);
+    await signInClaude(m, id);
+    const invalid = path.join(root, "claude_code", `${id}.invalid`);
+    // No usage answer from this CLI: the check says nothing.
+    await m.refused("claude_code", id, REFUSED_TURN);
+    expect(existsSync(invalid)).toBe(false);
+    await m.refused("claude_code", id, { by: "turn", httpStatus: 400, message: "OAuth error: invalid_grant" });
+    expect(JSON.parse(readFileSync(invalid, "utf8"))).toMatchObject({ httpStatus: 400, retried: true });
+  },
+  20_000,
+);
+
+test.if(posix)(
+  "refusals that come together run one check, after the account's usage probe and never beside it",
+  async () => {
+    process.env.FAKE_ACCOUNT_USAGE = "1";
+    process.env.FAKE_ACCOUNT_USAGE_DELAY = "300";
+    const { m, runs } = setup({ usageTtlMs: 0 });
+    const id = LOGIN(302);
+    await signInClaude(m, id);
+    m.probeUsage([id]);
+    await Promise.all([m.refused("claude_code", id, REFUSED_TURN), m.refused("claude_code", id, REFUSED_TURN)]);
+    const usage = runs().flatMap((r) => (r.usage ? [r.usage] : []));
+    expect(usage).toEqual(["start", "end", "start", "end"]);
+  },
+  20_000,
+);
+
+test.if(posix)(
+  "a usage probe asks Claude Code to end once it answered, so a refresh it started is saved, instead of killing it",
+  async () => {
+    process.env.FAKE_ACCOUNT_USAGE = "1";
+    process.env.FAKE_ACCOUNT_LINGER = "1";
+    const { m, root, runs } = setup();
+    const id = LOGIN(303);
+    await signInClaude(m, id);
+    const dir = path.join(root, "claude_code", id);
+    const found = await probeClaudeUsage({
+      command: [process.execPath, FAKE],
+      cwd: dir,
+      env: { ...process.env, CLAUDE_CONFIG_DIR: dir },
+    });
+    expect(found?.windows[0]).toMatchObject({ kind: "five_hour", usedPercent: 12 });
+    await waitFor(() => runs().some((r) => r.sigterm), 5000);
   },
   20_000,
 );

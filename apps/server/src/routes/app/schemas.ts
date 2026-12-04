@@ -1266,6 +1266,17 @@ export const MachineAccount = z
       description:
         "False: the computer's last look at its sign-in said nothing for sure (runner protocol 50); `status` is the last known.",
     }),
+    signedOut: z
+      .object({
+        at: z.string(),
+        httpStatus: z.number().int().nullable(),
+        said: z.string().nullable().openapi({ description: "The CLI's own words, tokens masked; only for its owner." }),
+      })
+      .nullable()
+      .openapi({
+        description:
+          "Signed out by a refusal the computer saw: when and why. Null while signed in, or where the computer didn't say.",
+      }),
     ownerId: z.string().nullable().openapi({ description: "Whose account it is; null: nobody's." }),
     ownerName: z.string().nullable(),
     mine: z.boolean().openapi({ description: "The caller owns it: only they rename it or choose it for an agent." }),
