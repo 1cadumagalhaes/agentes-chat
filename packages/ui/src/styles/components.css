@@ -8337,10 +8337,11 @@ button.ac-voice__play:active {
 .ac-video__big:active {
   transform: scale(0.92);
 }
+/* The triangle about a third of the disc's height. The glyph's own path already sits right of its box's middle, its
+   weight on the middle (`play` in icons/extra.ts), so nothing pushes it further right. */
 .ac-video__big .ac-icon {
-  width: 24px;
-  height: 24px;
-  margin-left: 3px;
+  width: 34px;
+  height: 34px;
   fill: currentColor;
   stroke: none;
 }
