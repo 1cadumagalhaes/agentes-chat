@@ -3,12 +3,19 @@ import type { ConfirmRequest } from "@agenteschat/ato/runtime";
 import { type AtoPlatform, type ExtensionDetail, useExtensionAgents, useMe } from "@agenteschat/client";
 import { managesAgent, mayAsk, writesDm } from "@agenteschat/client/lib/audience";
 import { errorText } from "@agenteschat/client/lib/errors";
-import { askTarget, confirmWords, fieldProblemText, hostOf, isWebAddress } from "@agenteschat/client/lib/extensions";
+import {
+  askTarget,
+  confirmWords,
+  fieldProblemText,
+  hostOf,
+  isContactLink,
+  isWebAddress,
+} from "@agenteschat/client/lib/extensions";
 import { can } from "@agenteschat/client/lib/permissions";
 import { rightHandOf } from "@agenteschat/client/lib/right-hand";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { Alert, type AlertButton } from "react-native";
+import { Alert, type AlertButton, Linking } from "react-native";
 import { useOrg } from "@/providers/org";
 import { useToast } from "@/ui";
 import { router } from "@/ui/navigation";
@@ -54,6 +61,11 @@ export function useExtensionPlatform(
       toast({ title: text, icon: tone === "danger" ? "x" : tone === "success" ? "check" : "info" }),
     failed: (_kind, error) => toast({ title: errorText(t, error, i18n.language), icon: "x" }),
     openLink: (href) => {
+      // An email or a phone number opens the person's own app, with nothing sent: no question first.
+      if (isContactLink(href)) {
+        void Linking.openURL(href).catch(() => undefined);
+        return;
+      }
       if (!isWebAddress(href)) return;
       Alert.alert(
         t("extensions.screen.linkTitle", { host: hostOf(href) }),

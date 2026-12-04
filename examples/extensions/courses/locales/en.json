@@ -18,6 +18,8 @@
   "lessons.title": "Title",
   "lessons.video": "Video",
   "lessons.videoHint": "Its address on YouTube, Vimeo or Loom, or a video file's (.mp4). With Loom, the app can't tell where each person stopped: they mark the lesson as completed.",
+  "lessons.poster": "Poster",
+  "lessons.posterHint": "A picture for the cover of a video file's lesson (.jpg, .png or .webp, at an https address). Without one, the cover shows the lesson's title.",
   "lessons.sequence": "Order",
   "lessons.sequenceHint": "Lessons are shown in this order: 1, 2, 3…",
   "lessons.notes": "Notes",

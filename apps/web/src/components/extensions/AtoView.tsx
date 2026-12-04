@@ -3,6 +3,7 @@ import type {
   RCard,
   RComposer,
   REmbed,
+  REmpty,
   RForm,
   RFormField,
   RKanban,
@@ -22,6 +23,7 @@ import {
   Button,
   type ButtonVariant,
   Card,
+  Composer,
   DatePicker,
   EmptyState,
   Field,
@@ -44,7 +46,16 @@ import {
   WidgetBody,
   widgetTileVars,
 } from "@agenteschat/ui";
-import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { ActorAvatar, ActorWho } from "@/components/AgentAvatar";
 import { useOrg } from "@/components/org-context";
@@ -62,6 +73,12 @@ import "@/components/people-usage.css";
  */
 
 type Tone = "neutral" | "info" | "success" | "warning" | "danger";
+
+/**
+ * The key of the `Empty` that is the whole page (`pageEmptyKey`), which the screen gives: that one draws the large
+ * state, every other is one quiet line in its container.
+ */
+export const PageEmpty = createContext<string | null>(null);
 
 /** The design system's button for an Ato variant: `secondary` is our plain one. */
 const VARIANTS: Record<RButton["variant"], ButtonVariant> = {
@@ -151,16 +168,7 @@ export function AtoNode({ node }: { node: RNode }): ReactNode {
     case "Notice":
       return <NoticeNode tone={node.tone} title={node.title} text={node.text} />;
     case "Empty":
-      return (
-        <EmptyState
-          size="panel"
-          icon={atoIcon(node.icon, "inbox")}
-          title={node.title}
-          actions={node.action ? <AtoNode node={node.action} /> : undefined}
-        >
-          {node.text}
-        </EmptyState>
-      );
+      return <EmptyNode node={node} />;
     case "Stats":
       return (
         <Card className="ext-stats">
@@ -339,6 +347,34 @@ function PersonNode({
 
 const NOTICE_ICONS = { neutral: "info", info: "info", success: "check", warning: "alert", danger: "alert" } as const;
 
+/**
+ * Nothing to show. Alone on its page, the app's page-wide empty state with the package's button as it is (no picture,
+ * no icon on a plate); anywhere else (a section, a column, a tab, a list's `empty`, a sheet or a dialog) one muted line
+ * on its container's text edge, as the app's lists say they are empty: the title at body size, the text under it
+ * smaller, the action a ghost button whose words start on that edge.
+ */
+function EmptyNode({ node }: { node: REmpty }) {
+  const whole = useContext(PageEmpty) === node.key;
+  if (whole)
+    return (
+      <EmptyState size="page" title={node.title} actions={node.action ? <AtoNode node={node.action} /> : undefined}>
+        {node.text}
+      </EmptyState>
+    );
+  const action = node.action?.type === "Button" ? { ...node.action, variant: "ghost" as const } : node.action;
+  return (
+    <div className="ext-empty">
+      <p className="ext-empty__title">{node.title}</p>
+      {node.text && <p className="ext-empty__text">{node.text}</p>}
+      {action && (
+        <div className="ac-acts ext-empty__action">
+          <AtoNode node={action} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 function NoticeNode({ tone, title, text }: { tone: Tone; title: string | null; text: string }) {
   return (
     <div className="ext-notice ac-iconline" data-tone={tone} role={tone === "danger" ? "alert" : "status"}>
@@ -408,28 +444,37 @@ function ChartNode({ node }: { node: Extract<RNode, { type: "Chart" }> }) {
   const words = useWidgetWords();
   const dark = useDarkTheme();
   const spec = chartSpecOf(node);
+  const empty = chartIsEmpty(node);
   return (
     // The kit's chart reads its stroke and dither from the box around it (`widgetTileVars`), as a widget's card sets.
-    <Card className="ext-chart" aria-label={node.title ?? undefined} style={widgetTileVars(CHART_COLOR, dark)}>
+    <Card
+      className="ext-chart"
+      data-empty={empty || undefined}
+      aria-label={node.title ?? undefined}
+      style={widgetTileVars(CHART_COLOR, dark)}
+    >
       {node.title && <h3 className="ext-chart__title">{node.title}</h3>}
-      {chartIsEmpty(node) ? (
-        // Nothing to draw (no items, or every value 0): a quiet line in our words where the chart would be.
-        <EmptyState size="inline">{t("extensions.screen.chartEmpty")}</EmptyState>
+      {empty ? (
+        // Nothing to draw (no items, or every value 0): one quiet line in our words, and the card only as tall as it.
+        // The package's note describes a chart, so it waits for one.
+        <p className="ext-chart__note">{t("extensions.screen.chartEmpty")}</p>
       ) : (
-        // A page's line is a large chart, its numbers over its points: there is no scale beside it.
-        <WidgetBody
-          spec={spec}
-          status="ok"
-          color={CHART_COLOR}
-          size={{ w: 2, h: node.kind === "line" ? 2 : 1 }}
-          locale={i18n.language}
-          label={node.title ?? undefined}
-          withNote={false}
-          pointValues
-          words={words}
-        />
+        <>
+          {/* A page's line is a large chart, its numbers over its points: there is no scale beside it. */}
+          <WidgetBody
+            spec={spec}
+            status="ok"
+            color={CHART_COLOR}
+            size={{ w: 2, h: node.kind === "line" ? 2 : 1 }}
+            locale={i18n.language}
+            label={node.title ?? undefined}
+            withNote={false}
+            pointValues
+            words={words}
+          />
+          {node.note && <p className="ext-chart__note">{node.note}</p>}
+        </>
       )}
-      {node.note && <p className="ext-chart__note">{node.note}</p>}
     </Card>
   );
 }
@@ -452,12 +497,7 @@ function DetailNode({ node }: { node: Extract<RNode, { type: "Detail" }> }) {
 }
 
 function Leading({ leading }: { leading: RLeading }) {
-  if (leading.kind === "icon")
-    return (
-      <span className="ext-row__icon" aria-hidden="true">
-        <Icon name={atoIcon(leading.icon, "file")} size={16} />
-      </span>
-    );
+  if (leading.kind === "icon") return <Icon name={atoIcon(leading.icon, "file")} size={16} aria-hidden="true" />;
   if (!leading.id) return <Avatar kind="person" name={leading.name ?? ""} size="sm" />;
   return (
     <ActorAvatar
@@ -470,12 +510,23 @@ function Leading({ leading }: { leading: RLeading }) {
 
 function ListNode({ node }: { node: Extract<RNode, { type: "List" }> }) {
   if (node.rows.length === 0) return node.empty ? <AtoNode node={node.empty} /> : null;
+  // When some rows lead with an icon or a face, the others keep its room, so every title starts on one edge; a face's
+  // room when any row has one.
+  const lead = node.rows.some((r) => r.leading?.kind === "person" || r.leading?.kind === "agent")
+    ? "face"
+    : node.rows.some((r) => r.leading)
+      ? "icon"
+      : undefined;
   return (
-    <List className="ext-list">
+    <List className="ext-list" data-lead={lead}>
       {node.rows.map((row) => {
         const body = (
           <>
-            {row.leading && <Leading leading={row.leading} />}
+            {lead && (
+              <span className="ext-row__lead" aria-hidden={row.leading?.kind === "icon" || !row.leading || undefined}>
+                {row.leading && <Leading leading={row.leading} />}
+              </span>
+            )}
             <span className="ext-row__words">
               <span className="ext-row__title">{row.title}</span>
               {row.subtitle && <span className="ext-row__sub">{row.subtitle}</span>}
@@ -584,7 +635,7 @@ function KanbanNode({ node }: { node: RKanban }) {
           }}
         >
           <header className="ext-kanban__head">
-            <span className="ext-status ext-kanban__label" data-tone={column.tone}>
+            <span className="ext-status ext-kanban__label" data-tone={column.tone} title={column.label}>
               {column.label}
             </span>
             <span className="ext-kanban__count">{column.count}</span>
@@ -660,8 +711,8 @@ function KanbanCard({
           {card.meta && <span className="ext-card__meta">{card.meta}</span>}
           {card.person && (
             <ActorAvatar
-              actor={{ type: "person", id: card.person.id }}
-              name={card.person.name ?? t("channel.unknownPerson")}
+              actor={{ type: card.person.agent ? "agent" : "person", id: card.person.id }}
+              name={card.person.name ?? t(card.person.agent ? "channel.unknownAgent" : "channel.unknownPerson")}
               size="xs"
             />
           )}
@@ -1132,40 +1183,34 @@ function DateTimeControl({ value, set }: { value: unknown; set: (v: unknown) => 
   );
 }
 
+/**
+ * A screen's text box (a note, a reply): the chat's own box as a field (`look="field"`), one line that grows, send in
+ * it at the end. Enter sends and Shift+Enter makes a line; while the screen saves, the key shows it and the words stay,
+ * gone only once the save succeeds.
+ */
 function ComposerNode({ node }: { node: RComposer }) {
   const { t } = useTranslation();
   const [text, setText] = useState("");
-  const send = async () => {
-    const words = text.trim();
-    if (!words || node.busy) return;
-    if (await node.submit(words)) setText("");
-  };
-  const keys = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-      e.preventDefault();
-      void send();
-    }
-  };
+  const label = node.placeholder ?? t("extensions.screen.write");
+  const submit = node.submitLabel ?? t("extensions.screen.send");
   return (
-    <form
-      className="ext-composer"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void send();
-      }}
-    >
-      <Textarea
-        className="ext-composer__field"
+    <div className="ext-composer">
+      <Composer
+        look="field"
         value={text}
-        rows={2}
-        placeholder={node.placeholder ?? t("extensions.screen.write")}
-        aria-label={node.placeholder ?? t("extensions.screen.write")}
-        onChange={(e) => setText(e.target.value)}
-        onKeyDown={keys}
+        onChange={setText}
+        label={label}
+        placeholder={label}
+        sendLabel={submit}
+        sendText={submit}
+        sending={node.busy}
+        onSend={(words) => {
+          if (!words || node.busy) return;
+          void node.submit(words).then((ok) => {
+            if (ok) setText("");
+          });
+        }}
       />
-      <Button type="submit" variant="primary" icon="send" loading={node.busy} disabled={!text.trim() || node.busy}>
-        {node.submitLabel ?? t("extensions.screen.send")}
-      </Button>
-    </form>
+    </div>
   );
 }

@@ -53,7 +53,8 @@
     "sequence": 1,
     "title": { "t": "catalog.big-buck-bunny-trailer.title" },
     "notes": { "t": "catalog.big-buck-bunny-trailer.notes" },
-    "video": "https://download.blender.org/peach/trailer/trailer_iphone.m4v"
+    "video": "https://download.blender.org/peach/trailer/trailer_iphone.m4v",
+    "poster": "https://peach.blender.org/wp-content/uploads/title_anouncement.jpg"
   },
   {
     "id": "sintel-trailer",

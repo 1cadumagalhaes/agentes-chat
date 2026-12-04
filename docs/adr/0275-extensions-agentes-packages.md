@@ -180,7 +180,10 @@ runtime for others' code nor the publisher's server.
    grant) or to ask anyway. A confirmation shows the package's question, sentence and button words, or ours, with the
    item lowercased in the sentence and the record's name under it (`confirmWords`). A chart with no items, or only
    zeros, says in our words that there is nothing to show yet, where it would be drawn (`chartIsEmpty`), on the web and
-   the phone. An agent's write level says it deletes where a table lets agents delete (`agentDeletes`). Settings ›
+   the phone. An `Empty` takes its look from where it sits (`pageEmptyKey`): a page's only part is the page's empty
+   state; anywhere else it is the app's empty line on its container's edge, its button a text button, so no author has
+   to choose; neither draws the package's icon. Money in a chart keeps its currency's cents whenever a value has any
+   (`currencyDigits`). An agent's write level says it deletes where a table lets agents delete (`agentDeletes`). Settings ›
    Extensions lists the installs, installs from a file or an address with the review of §3, updates, turns off and on,
    removes and picks the agents; an agent's page sets its level in each extension.
 
@@ -246,6 +249,20 @@ runtime for others' code nor the publisher's server.
     extension plays files or a site's videos (`videos`, `embeds`), and an update that adds one asks again. Loom's player
     says nothing back: its videos play without `progress`, `end` or a start, and since one can't be paused, another
     video starting puts it back to its cover.
+
+    A cover may show a picture, which the server fetches in the person's place: `GET …/extensions/:id/cover?source=`
+    (for every member who can open the extension, and only for a package that plays that kind of video). For a site's
+    video the server builds the thumbnail's address from the video's id alone (YouTube's `i.ytimg.com` larger, then
+    medium, picture; Vimeo's and Loom's oEmbed answers, whose `thumbnail_url` is taken only on the site's own image
+    host), never from the address the package wrote; a `Video` names its own with `poster` (a `.jpg`, `.png` or `.webp`
+    at an https address on a named host, checked as a source is). Nothing of the person goes with it: no cookie, no
+    address or referrer of theirs, only the server's own name as the user agent. The fetch is the guarded one (public
+    addresses only, the socket pinned to the one checked, no redirect, 5 seconds, 4 MB, a JPEG, PNG or WebP), and the
+    picture is made small again as WebP (`thumbnail`, 480 or 960 wide), so a site's bytes never reach the app as they
+    came. The app shows the picture under the cover's words with a scrim once it has loaded, in the same box, so
+    nothing moves; a 404 (no picture, a refusal, a failure, remembered for a while) keeps the plain cover, which is the
+    designed one. The browser keeps a picture a day (`private`), each person may ask for so many a minute, and the
+    phone asks with its session like every picture of ours.
 
 12. **Content that comes with the package.** A table may say `"content": true`: its records come in the package, in
     `data/content/<table>.json`, a list of objects each with an `id` (lowercase letters, digits and dashes, up to 64,

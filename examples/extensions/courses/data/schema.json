@@ -33,6 +33,11 @@
           "description": { "t": "lessons.videoHint" },
           "required": true
         },
+        "poster": {
+          "type": "url",
+          "label": { "t": "lessons.poster" },
+          "description": { "t": "lessons.posterHint" }
+        },
         "sequence": {
           "type": "number",
           "label": { "t": "lessons.sequence" },

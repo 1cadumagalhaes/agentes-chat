@@ -556,18 +556,56 @@ describe("when there is nothing to draw (ADR 0275)", () => {
       { label: "Won", value: 0 },
     ];
     for (const kind of ["bars", "line", "rank", "funnel", "share"] as RChart["kind"][]) {
-      const chart: RChart = { type: "Chart", key: "c", kind, title: "Deals", unit: null, note: null, points: [] };
+      const chart: RChart = {
+        type: "Chart",
+        key: "c",
+        kind,
+        title: "Deals",
+        unit: null,
+        moneyDigits: null,
+        note: null,
+        points: [],
+      };
       expect(chartIsEmpty(chart)).toBe(true);
       expect(chartIsEmpty({ ...chart, points: zeros })).toBe(true);
       expect(chartIsEmpty({ ...chart, points: [...zeros, { label: "Lost", value: 2 }] })).toBe(false);
     }
-    // The page's chart draws the kit's inline empty state in its group instead of an empty box.
+    // The page's chart draws the app's empty line in its group instead of an empty box.
     const chartNode = fn(await atoNodes(), "ChartNode");
     expect(chartNode).toMatch(
-      /chartIsEmpty\(node\) \?[\s\S]*<EmptyState size="inline" title=\{t\("extensions\.screen\.chartEmpty"\)\} \/>/,
+      /const empty = chartIsEmpty\(node\);[\s\S]*empty \? \([\s\S]*<GroupedRow faint label=\{t\("extensions\.screen\.chartEmpty"\)\} labelLines=\{2\} \/>/,
     );
     expect((await words("pt-BR"))("extensions.screen.chartEmpty")).toBe("Ainda não há dados para mostrar.");
     expect((await words("en"))("extensions.screen.chartEmpty")).toBe("No data to show yet.");
+  });
+
+  test("an Empty is the screen's empty state only as a page's one part; elsewhere the app's empty line, no icon", async () => {
+    const nodes = await atoNodes();
+    const empty = fn(nodes, "EmptyNode");
+    // Where it sits decides: the screen gives the key of the Empty that is its whole page (`pageEmptyKey`).
+    expect(empty).toContain("useContext(PageEmpty) === node.key");
+    expect(empty).toMatch(/<EmptyState\s+size="page"/);
+    // Anywhere else the faint row an empty group shows, its button a row in the accent, as a list's "add" row.
+    expect(empty).toContain("<GroupedRow faint label={node.title}");
+    expect(empty).toContain("<GroupedRow accent label={button.label}");
+    expect(empty).not.toContain("icon=");
+    const screens = await Bun.file(
+      new URL("../../src/features/extensions/ExtensionScreens.tsx", import.meta.url).pathname,
+    ).text();
+    expect(screens).toContain("<PageEmpty.Provider value={inline.length === 0 ? pageEmptyKey(frame) : null}>");
+  });
+
+  test("figures go two to a line in rows of their own, and on a phone a row's meta joins its small line", async () => {
+    const nodes = await atoNodes();
+    expect(fn(nodes, "StatsNode")).toContain("pairs.push(node.items.slice(i, i + 2))");
+    expect(nodes).toContain('statRow: { flexDirection: "row" },');
+    const list = fn(nodes, "ListNode");
+    expect(list).toContain("const below = Boolean(row.status) || metaBelow;");
+    expect(list).toContain("const value = row.status?.text ?? (below ? null : row.meta);");
+    // A board's card: the meta under its words, the end keeping whose card it is, an agent's with its face.
+    const board = fn(nodes, "KanbanNode");
+    expect(board).toContain("const value = metaBelow ? person : (card.meta ?? person);");
+    expect(board).toContain('who={{ type: card.person.agent ? "agent" : "person", id: card.person.id }}');
   });
 
   test("a video whose address is neither a site's nor a file's names both kinds that play", async () => {

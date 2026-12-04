@@ -28,9 +28,9 @@ import type {
 } from "@agenteschat/ato/runtime";
 import { chartIsEmpty, chartSpecOf, hostOf, threadTime, videoNote } from "@agenteschat/client/lib/extensions";
 import { formatInt } from "@agenteschat/client/lib/format";
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, TextInput, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import {
   Button,
   type ButtonVariant,
@@ -51,10 +51,10 @@ import {
   Text,
   type TextTone,
   type TextVariant,
-  useFieldText,
   useTheme,
   weights,
 } from "@/ui";
+import { FieldComposer } from "@/ui/Composer";
 import { toneColor } from "@/ui/palette";
 import { SpecView } from "../dashboards/WidgetView";
 import { chooseAction } from "../settings/parts";
@@ -481,50 +481,83 @@ function NoticeNode({ node }: { node: RNotice }) {
   );
 }
 
+/**
+ * The Empty that is a whole screen's only content (`pageEmptyKey`, ADR 0275): that one is the screen's empty state.
+ * Every other Empty stands inside something (a section, a side, a tab, a list's `empty`), so it is a line there.
+ */
+export const PageEmpty = createContext<string | null>(null);
+
+/**
+ * Nothing here, by where it stands: alone on the screen the app's whole-screen empty state, without an icon; inside
+ * something the app's empty line (a faint row in a group, as an empty list's), its text under it and its button as a
+ * row in the accent, as a list's "add" row. The package's icon isn't drawn: the words carry it.
+ */
 function EmptyNode({ node }: { node: REmpty }) {
+  const whole = useContext(PageEmpty) === node.key;
+  if (whole) {
+    return (
+      <EmptyState
+        size="page"
+        title={node.title}
+        {...(node.text ? { subtitle: node.text } : {})}
+        {...(node.action ? { action: <AtoNode node={node.action} /> } : {})}
+      />
+    );
+  }
+  // An Empty's action is a Button (the catalog allows nothing else).
+  const button = node.action?.type === "Button" ? node.action : null;
   return (
-    <EmptyState
-      size="panel"
-      icon={atoIcon(node.icon, "inbox")}
-      title={node.title}
-      {...(node.text ? { subtitle: node.text } : {})}
-      {...(node.action ? { action: <AtoNode node={node.action} /> } : {})}
-    />
+    <GroupedList>
+      <GroupedRow faint label={node.title} labelLines={3} {...(node.text ? { sub: node.text, subLines: 0 } : {})} />
+      {button ? (
+        <GroupedRow accent label={button.label} onPress={button.press} disabled={button.disabled || button.busy} />
+      ) : null}
+    </GroupedList>
   );
 }
 
 // ── Collections ───────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** Figures two to a line in one group, each its label over its value, and a note in its tone under it. */
+/**
+ * Figures two to a line in one group, each its label over its value, and a note in its tone under it. Rows of two
+ * halves, not wrapped 50% widths: those could round past the line and stack one a line. One figure takes the line.
+ */
 function StatsNode({ node }: { node: RStats }) {
   const { colors } = useTheme();
-  const whole = node.items.length === 1;
+  const pairs: RStats["items"][] = [];
+  for (let i = 0; i < node.items.length; i += 2) pairs.push(node.items.slice(i, i + 2));
   return (
     <GroupedList>
       <View style={styles.stats}>
-        {node.items.map((item) => (
-          <View
-            key={item.key}
-            style={[styles.stat, whole ? styles.statWhole : null]}
-            accessible
-            accessibilityLabel={[item.label, item.value, item.note].filter(Boolean).join(", ")}
-          >
-            <Text variant="footnote" tone="muted" numberOfLines={1}>
-              {item.label}
-            </Text>
-            <Text variant="title2" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
-              {item.value}
-            </Text>
-            {item.note ? (
-              <Text
-                variant="footnote"
-                tone="muted"
-                numberOfLines={2}
-                style={item.tone ? { color: toneColor(colors, item.tone) } : null}
+        {pairs.map((pair, i) => (
+          <View key={pair[0]?.key ?? i} style={styles.statRow}>
+            {pair.map((item) => (
+              <View
+                key={item.key}
+                style={styles.stat}
+                accessible
+                accessibilityLabel={[item.label, item.value, item.note].filter(Boolean).join(", ")}
               >
-                {item.note}
-              </Text>
-            ) : null}
+                <Text variant="footnote" tone="muted" numberOfLines={1}>
+                  {item.label}
+                </Text>
+                <Text variant="title2" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+                  {item.value}
+                </Text>
+                {item.note ? (
+                  <Text
+                    variant="footnote"
+                    tone="muted"
+                    numberOfLines={2}
+                    style={item.tone ? { color: toneColor(colors, item.tone) } : null}
+                  >
+                    {item.note}
+                  </Text>
+                ) : null}
+              </View>
+            ))}
+            {/* The last of an odd count keeps its half, under the one above it. */}
+            {pair.length === 1 && node.items.length > 1 ? <View style={styles.stat} /> : null}
           </View>
         ))}
       </View>
@@ -535,13 +568,14 @@ function StatsNode({ node }: { node: RStats }) {
 /** A chart is a widget's chart in a group, its title the group's header and its note the footer. */
 function ChartNode({ node }: { node: RChart }) {
   const { t } = useTranslation();
+  const empty = chartIsEmpty(node);
   return (
     <View>
       {node.title ? <GroupedHeader>{node.title}</GroupedHeader> : null}
       <GroupedList>
-        {chartIsEmpty(node) ? (
-          // Nothing to draw (no items, or every value 0): a quiet line in our words where the chart would be.
-          <EmptyState size="inline" title={t("extensions.screen.chartEmpty")} />
+        {empty ? (
+          // Nothing to draw (no items, or every value 0): the app's empty line in our words, as an empty Empty's.
+          <GroupedRow faint label={t("extensions.screen.chartEmpty")} labelLines={2} />
         ) : (
           <View style={styles.chart}>
             {/* A page's line carries its numbers over its points, as the web's: there is no scale beside it. */}
@@ -549,7 +583,8 @@ function ChartNode({ node }: { node: RChart }) {
           </View>
         )}
       </GroupedList>
-      {node.note ? <GroupedFooter>{node.note}</GroupedFooter> : null}
+      {/* The package's note describes a chart, so it waits for one. */}
+      {node.note && !empty ? <GroupedFooter>{node.note}</GroupedFooter> : null}
     </View>
   );
 }
@@ -584,14 +619,20 @@ function leadOf(lead: RLeading | null): Pick<GroupedRowProps, "icon" | "leading"
   return { leading: <Face who={{ type: lead.kind, id: lead.id }} size={GROUPED_ROW.lead} live={false} /> };
 }
 
+/** Below this width a row's meta joins its small line: at the row's end it left the title a third of a phone's row. */
+const META_AT_END = 600;
+
 function ListNode({ node }: { node: RList }) {
+  const metaBelow = useWindowDimensions().width < META_AT_END;
   if (node.rows.length === 0) return node.empty ? <AtoNode node={node.empty} /> : null;
   return (
     <GroupedList>
       {node.rows.map((row) => {
-        // One thing at the row's end: its status, in its tone; the meta then joins the small line.
-        const sub = row.status ? [row.subtitle, row.meta].filter(Boolean).join(" · ") : row.subtitle;
-        const value = row.status?.text ?? row.meta;
+        // One thing at the row's end: its status, in its tone, or on a wide screen its meta; else the meta joins the
+        // small line.
+        const below = Boolean(row.status) || metaBelow;
+        const sub = below ? [row.subtitle, row.meta].filter(Boolean).join(" · ") : row.subtitle;
+        const value = row.status?.text ?? (below ? null : row.meta);
         const tone = row.status ? rowTone(row.status.tone) : undefined;
         return (
           <GroupedRow
@@ -635,6 +676,7 @@ function TableNode({ node }: { node: RTable }) {
  */
 function KanbanNode({ node }: { node: RKanban }) {
   const { t, i18n } = useTranslation();
+  const metaBelow = useWindowDimensions().width < META_AT_END;
   const total = node.columns.reduce((n, c) => n + c.cards.length, 0);
   if (total === 0 && node.empty) return <AtoNode node={node.empty} />;
   const move = node.move;
@@ -662,17 +704,27 @@ function KanbanNode({ node }: { node: RKanban }) {
             {column.cards.map((card) => {
               const moves = movesOf(card, column.id);
               const open = card.press ?? moves;
-              const value = card.meta ?? (card.person ? (card.person.name ?? t("channel.unknownPerson")) : null);
+              const person = card.person
+                ? (card.person.name ?? t(card.person.agent ? "channel.unknownAgent" : "channel.unknownPerson"))
+                : null;
+              // On a phone the meta joins the small line and the end keeps only whose card it is.
+              const sub = metaBelow ? [card.subtitle, card.meta].filter(Boolean).join(" · ") : card.subtitle;
+              const value = metaBelow ? person : (card.meta ?? person);
               return (
                 <GroupedRow
                   key={card.key}
                   label={card.title}
-                  {...(card.subtitle ? { sub: card.subtitle } : {})}
+                  {...(sub ? { sub } : {})}
                   {...(value ? { value } : {})}
                   {...(card.person
                     ? {
                         valueLeading: (
-                          <Face who={{ type: "person", id: card.person.id }} size={VALUE_FACE} live={false} />
+                          // An agent's card shows the agent's face, as everywhere a person or an agent is drawn.
+                          <Face
+                            who={{ type: card.person.agent ? "agent" : "person", id: card.person.id }}
+                            size={VALUE_FACE}
+                            live={false}
+                          />
                         ),
                       }
                     : {})}
@@ -926,40 +978,27 @@ function SelectRow({ node }: { node: RSelect }) {
   );
 }
 
-/** A reply's field and its button in one group: the words are kept until they are sent. */
+/**
+ * A screen's text box (a note, a reply): the chat's capsule (`FieldComposer`) on the cards' edges, send in it at the
+ * end. While the screen saves, the key shows it and the words stay, gone only once the save succeeds.
+ */
 function ComposerNode({ node }: { node: RComposer }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
-  const words = useFieldText("body");
   const [text, setText] = useState("");
-  const send = async () => {
-    const said = text.trim();
-    if (!said || node.busy) return;
-    if (await node.submit(said)) setText("");
-  };
-  const placeholder = node.placeholder ?? t("extensions.screen.write");
   return (
-    <GroupedList>
-      <View style={styles.composer}>
-        <TextInput
-          value={text}
-          onChangeText={setText}
-          placeholder={placeholder}
-          placeholderTextColor={colors.faint}
-          accessibilityLabel={placeholder}
-          multiline
-          style={[words, styles.composerField, { color: colors.ink }]}
-        />
-        <Button
-          size="sm"
-          variant="primary"
-          label={node.submitLabel ?? t("extensions.screen.send")}
-          onPress={() => void send()}
-          disabled={!text.trim() || node.busy}
-          loading={node.busy}
-        />
-      </View>
-    </GroupedList>
+    <FieldComposer
+      value={text}
+      onChangeText={setText}
+      placeholder={node.placeholder ?? t("extensions.screen.write")}
+      sendLabel={node.submitLabel ?? t("extensions.screen.send")}
+      sending={node.busy}
+      onSend={(words) => {
+        if (!words || node.busy) return;
+        void node.submit(words).then((ok) => {
+          if (ok) setText("");
+        });
+      }}
+    />
   );
 }
 
@@ -978,19 +1017,11 @@ const styles = StyleSheet.create({
   person: { flexDirection: "row", alignItems: "center", gap: 8 },
   shrink: { flexShrink: 1 },
   notice: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  stats: { flexDirection: "row", flexWrap: "wrap", paddingVertical: 6 },
-  stat: { width: "50%", paddingHorizontal: GROUPED_ROW.padX, paddingVertical: 8, gap: 2 },
-  statWhole: { width: "100%" },
+  stats: { paddingVertical: 6 },
+  statRow: { flexDirection: "row" },
+  stat: { flex: 1, flexBasis: 0, minWidth: 0, paddingHorizontal: GROUPED_ROW.padX, paddingVertical: 8, gap: 2 },
   chart: { padding: GROUPED_ROW.padX },
   message: { paddingTop: 4 },
   mediaNote: { gap: 8 },
   mediaActions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  composer: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    gap: 8,
-    paddingHorizontal: GROUPED_ROW.padX,
-    paddingVertical: 10,
-  },
-  composerField: { flex: 1, maxHeight: 140, paddingVertical: 6, paddingHorizontal: 0 },
 });

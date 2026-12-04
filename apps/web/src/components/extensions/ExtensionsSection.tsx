@@ -153,35 +153,34 @@ function ExtensionRow({
           {!on && <span className="ext-install__off">{t("extensions.settings.off")}</span>}
         </span>
       </span>
+      {/* The row's end sits on the name's line (the face's middle): its "…" centres there, never risen. */}
       <span className="ac-mediarow__end">
-        <span className="ac-captail ac-captop">
-          <Menu
-            align="end"
-            label={label}
-            trigger={<Button size="sm" variant="ghost" iconOnly icon="more" aria-label={label} loading={busy} />}
-          >
-            {on && mayGrant && ext.agentLevels.length > 0 && (
-              <MenuItem icon="agent" onSelect={onAgents}>
-                {t("extensions.settings.chooseAgents")}
-              </MenuItem>
-            )}
-            <MenuItem icon="refresh" onSelect={onUpdate}>
-              {t("extensions.settings.update")}
+        <Menu
+          align="end"
+          label={label}
+          trigger={<Button size="sm" variant="ghost" iconOnly icon="more" aria-label={label} loading={busy} />}
+        >
+          {on && mayGrant && ext.agentLevels.length > 0 && (
+            <MenuItem icon="agent" onSelect={onAgents}>
+              {t("extensions.settings.chooseAgents")}
             </MenuItem>
-            {on ? (
-              <MenuItem icon="pause" onSelect={() => onTurn(false)}>
-                {t("extensions.settings.turnOff")}
-              </MenuItem>
-            ) : (
-              <MenuItem icon="play" onSelect={() => onTurn(true)}>
-                {t("extensions.settings.turnOn")}
-              </MenuItem>
-            )}
-            <MenuItem icon="trash" danger onSelect={onRemove}>
-              {t("extensions.settings.remove")}
+          )}
+          <MenuItem icon="refresh" onSelect={onUpdate}>
+            {t("extensions.settings.update")}
+          </MenuItem>
+          {on ? (
+            <MenuItem icon="pause" onSelect={() => onTurn(false)}>
+              {t("extensions.settings.turnOff")}
             </MenuItem>
-          </Menu>
-        </span>
+          ) : (
+            <MenuItem icon="play" onSelect={() => onTurn(true)}>
+              {t("extensions.settings.turnOn")}
+            </MenuItem>
+          )}
+          <MenuItem icon="trash" danger onSelect={onRemove}>
+            {t("extensions.settings.remove")}
+          </MenuItem>
+        </Menu>
       </span>
       <span className="ac-mediarow__body small muted">
         <ExtensionFacts ext={ext} />

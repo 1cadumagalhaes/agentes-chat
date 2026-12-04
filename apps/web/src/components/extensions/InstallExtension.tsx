@@ -10,6 +10,7 @@ import {
 } from "@agenteschat/client";
 import { contentText } from "@agenteschat/client/lib/extensions";
 import { formatBytes } from "@agenteschat/client/lib/files";
+import { lowerFirst } from "@agenteschat/client/lib/format";
 import {
   Alert,
   Button,
@@ -26,7 +27,7 @@ import {
   Tabs,
 } from "@agenteschat/ui";
 import { type DragEvent, type ReactNode, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { fileToBase64 } from "@/components/ProfilePhoto";
 import { hasFiles } from "@/lib/obsidian";
@@ -147,11 +148,19 @@ export function InstallExtensionDialog({
     // with nothing to agree to. The same file again isn't a mistake, so it reads as a fact, not an error.
     const refused = elsewhere || Boolean(p.blocked);
     const same = p.blocked?.code === "extension.already_installed";
+    // A question only when there is one to answer: a refusal says what it is, the same version says so in its title.
+    const title = same
+      ? t("extensions.review.sameTitle", { name: p.name })
+      : refused
+        ? t(updating || elsewhere ? "extensions.review.cantUpdateTitle" : "extensions.review.cantInstallTitle", {
+            name: elsewhere && current ? current.name : p.name,
+          })
+        : t(updating ? "extensions.review.updateTitle" : "extensions.review.installTitle", { name: p.name });
     return (
       <Dialog
         open
         onOpenChange={(o) => !o && onClose()}
-        title={t(updating ? "extensions.review.updateTitle" : "extensions.review.installTitle", { name: p.name })}
+        title={title}
         closeLabel={t("common.close")}
         width={560}
         unsaved={busy}
@@ -172,11 +181,11 @@ export function InstallExtensionDialog({
       >
         <Locked when={busy}>
           <DialogBody className="ext-review">
-            <ReviewHead preview={p} />
+            <ReviewHead preview={p} refused={refused} />
             {elsewhere && current ? (
               <Alert>{t("extensions.review.notThisOne", { name: current.name })}</Alert>
-            ) : p.blocked ? (
-              <Alert tone={same ? "neutral" : "danger"} icon={same ? "check" : "alert"}>
+            ) : p.blocked && !same ? (
+              <Alert>
                 {extensionErrorText(t, new ApiError(409, p.blocked.code, p.blocked.message), i18n.language)}
               </Alert>
             ) : null}
@@ -284,7 +293,7 @@ export function InstallExtensionDialog({
                       setUrl(e.target.value);
                       setError(null);
                     }}
-                    placeholder="https://…/extensao.agentes"
+                    placeholder={t("extensions.install.urlPlaceholder")}
                     inputMode="url"
                     autoComplete="off"
                     spellCheck={false}
@@ -313,8 +322,11 @@ export function InstallExtensionDialog({
   );
 }
 
-/** Its mark and name, who publishes it and which version (from which, on an update to another), then who signed it. */
-function ReviewHead({ preview: p }: { preview: ExtensionPreview }) {
+/**
+ * Its mark and name, who publishes it and which version (from which, on an update to another), then who signed it:
+ * that last only for a package that can go in, where it helps decide.
+ */
+function ReviewHead({ preview: p, refused }: { preview: ExtensionPreview; refused: boolean }) {
   const { t } = useTranslation();
   const site = p.homepage && isPackageUrl(p.homepage) ? hostOf(p.homepage) : null;
   const facts = [
@@ -322,7 +334,7 @@ function ReviewHead({ preview: p }: { preview: ExtensionPreview }) {
     p.current && p.current.version !== p.version
       ? t("extensions.review.versionFrom", { from: p.current.version, to: p.version })
       : t("extensions.review.version", { version: p.version }),
-    ...(p.license ? [p.license] : []),
+    ...(p.license ? [t("extensions.review.license", { license: p.license })] : []),
   ];
   const sameKey = p.signed && p.current?.signed && p.current.signed.fingerprint === p.signed.fingerprint;
   return (
@@ -345,7 +357,7 @@ function ReviewHead({ preview: p }: { preview: ExtensionPreview }) {
         </div>
       </div>
       {p.description && <p className="ext-review__desc">{p.description}</p>}
-      {p.signed ? (
+      {refused ? null : p.signed ? (
         <Part icon="shield" title={t("extensions.review.signed")}>
           {sameKey ? (
             t("extensions.review.sameKey")
@@ -424,14 +436,25 @@ function Everything({ preview: p }: { preview: ExtensionPreview }) {
   const kept = p.tables.filter((x) => x.content === null);
   const writes = byTable(p.capabilities.writes, p.tables);
   const sensitive = byTable(p.capabilities.sensitive, p.tables);
+  // "Deals: create, edit and delete", the table's name in the ink, each line one table.
+  const tableLine = (key: string, table: string, verbs: string[]) => (
+    <li key={key}>
+      <Trans
+        i18nKey="extensions.review.tableOps"
+        values={{ table, ops: list(verbs) }}
+        components={{ b: <span className="ext-review__what" /> }}
+      />
+    </li>
+  );
   const opLines = (ops: Map<string, TableOp["op"][]>) => (
     <ul className="ext-review__lines">
-      {[...ops].map(([table, list]) => (
-        <li key={table}>
-          <span className="ext-review__what">{label(table)}</span>{" "}
-          {list.map((op) => t(`extensions.review.op.${op}`)).join(" · ")}
-        </li>
-      ))}
+      {[...ops].map(([table, verbs]) =>
+        tableLine(
+          table,
+          label(table),
+          verbs.map((op) => t(`extensions.review.op.${op}`)),
+        ),
+      )}
     </ul>
   );
   return (
@@ -446,7 +469,7 @@ function Everything({ preview: p }: { preview: ExtensionPreview }) {
       )}
       <Part icon="database" title={t("extensions.review.records")}>
         {kept.length > 0
-          ? t("extensions.review.recordsText", { tables: list(kept.map((x) => x.label)) })
+          ? t("extensions.review.recordsText", { tables: list(kept.map((x) => lowerFirst(x.label, i18n.language))) })
           : t("extensions.review.noRecords")}
       </Part>
       {writes.size > 0 && (
@@ -458,16 +481,13 @@ function Everything({ preview: p }: { preview: ExtensionPreview }) {
         {agentTables.length > 0 ? (
           <>
             <ul className="ext-review__lines">
-              {agentTables.map((x) => (
-                <li key={x.name}>
-                  <span className="ext-review__what">{x.label}</span>{" "}
-                  {[
-                    ...(x.agents.read ? [t("extensions.review.access.read")] : []),
-                    ...(x.agents.write ? [t("extensions.review.access.write")] : []),
-                    ...(x.agents.delete ? [t("extensions.review.access.delete")] : []),
-                  ].join(" · ")}
-                </li>
-              ))}
+              {agentTables.map((x) =>
+                tableLine(x.name, x.label, [
+                  ...(x.agents.read ? [t("extensions.review.access.read")] : []),
+                  ...(x.agents.write ? [t("extensions.review.op.insert"), t("extensions.review.op.update")] : []),
+                  ...(x.agents.delete ? [t("extensions.review.op.delete")] : []),
+                ]),
+              )}
             </ul>
             <p className="muted">{t("extensions.review.agentsChosen")}</p>
           </>

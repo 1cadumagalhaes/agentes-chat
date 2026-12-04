@@ -18,6 +18,8 @@
   "lessons.title": "Título",
   "lessons.video": "Vídeo",
   "lessons.videoHint": "O endereço no YouTube, no Vimeo ou no Loom, ou o de um arquivo de vídeo (.mp4). No Loom o app não sabe onde cada pessoa parou: ela marca a aula como concluída.",
+  "lessons.poster": "Capa",
+  "lessons.posterHint": "Uma imagem para a capa da aula de um arquivo de vídeo (.jpg, .png ou .webp, num endereço https). Sem ela, a capa mostra o título da aula.",
   "lessons.sequence": "Ordem",
   "lessons.sequenceHint": "As aulas aparecem nesta ordem: 1, 2, 3…",
   "lessons.notes": "Anotações",

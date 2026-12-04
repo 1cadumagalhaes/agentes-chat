@@ -193,7 +193,7 @@ its records [come with the package](#content-that-comes-with-the-package).
 | `date`, `datetime` | `2026-12-04`, or an ISO date and time (kept in UTC). |
 | `choice` | One of its `options` (up to 50): `{ id, label, tone }`. |
 | `person`, `agent` | The id of a person or an agent of the workspace. |
-| `email`, `url`, `phone` | An email address, an `http`/`https` address, a phone number. |
+| `email`, `url`, `phone` | An email address, an `http`/`https` address, a phone number. On a screen each is a link: an email or a phone number opens the person's own mail or phone app with nothing written in it; an address opens after the app shows it whole. |
 
 Any field may be `required`, have a `default`, a `label` and a `description` (which agents read). Every record also
 has `id`, `createdAt`, `updatedAt`, `createdBy` and `updatedBy`, which the platform writes; a field can't take those
@@ -352,16 +352,16 @@ marked *per item* are formulas that read `item` (and `index`), once for each ele
 | `Status` | `text` and `tone`; or `field` (`"deals.stage"`) and `value`, which shows the option's label in its tone |
 | `Person` | `id`, `kind` (`person`, `agent`), `caption` |
 | `Notice` | `text` (required), `title`, `tone` |
-| `Empty` | `title` (required), `text`, `icon`, `action` (a Button) |
-| `Stats` | `items`: up to 6 of `{ label, value, note, tone }` |
-| `Chart` | `kind` (`bars`, `line`, `rank`, `funnel`, `share`), `items`, `label` and `value` per item, `title`, `format` (`number`, `money` in the workspace's currency, `percent` of a share from 0 to 1), `unit` (a word for plain numbers), `note`. With no items, or every value 0, the app says there is no data to show yet |
+| `Empty` | `title` (required), `text`, `icon`, `action` (a Button). Where it sits decides its look: a page's only part is the page's empty state, centered, with the button as you drew it; anywhere else (a section, a column, a side, a tab, a list's `empty`, a sheet or a dialog) it is one quiet line on that container's edge, its text under it and its button a small text button. The apps don't draw the `icon`: the words carry it |
+| `Stats` | `items`: up to 6 of `{ label, value, note, tone }`, never fewer than two to a line |
+| `Chart` | `kind` (`bars`, `line`, `rank`, `funnel`, `share`), `items`, `label` and `value` per item, `title`, `format` (`number`, `money` in the workspace's currency, with its cents whenever a value has any: `349,90`, never `349,9`; `percent` of a share from 0 to 1), `unit` (a word for plain numbers), `note`. With no items, or every value 0, the app says there is no data to show yet, under the title, without the `note` |
 | `Detail` | A record's fields with their labels: `record`, `table`, `fields` (names, in order); a field with nothing in it is left out |
 
 **Media**
 
 | Component | Props | Events |
 | --- | --- | --- |
-| `Video` | `source` (required: a video file's https address, on a named host, not an IP address or `localhost`), `title`, `start` (seconds) | `progress`, `end` (read `position`, `duration`, `percent`; see [Videos](#videos)) |
+| `Video` | `source` (required: a video file's https address, on a named host, not an IP address or `localhost`), `title`, `start` (seconds), `poster` (a `.jpg`, `.png` or `.webp` at an https address, for its cover) | `progress`, `end` (read `position`, `duration`, `percent`; see [Videos](#videos)) |
 | `Embed` | `source` (required: a YouTube, Vimeo or Loom address), `title`, `start` (seconds) | `progress`, `end` |
 
 **Collections**
@@ -370,7 +370,7 @@ marked *per item* are formulas that read `item` (and `index`), once for each ele
 | --- | --- | --- |
 | `List` | `items`; per item `title` (required), `subtitle`, `meta`; `leading` (`person`, `agent` per item, or `icon`); `status` (as `Status`, per item); `empty` (a component shown with no items) | `press` |
 | `Table` | `items`, `table`, `columns` (up to 12 of `{ field, label, value per item, align }`), `empty` | `press` |
-| `Kanban` | `items`, `table`, `group` (a choice field: one column per option), `columns` (the option ids to show, in order), `card` (`title`, `subtitle`, `meta`, `person`, per item), `total` (under each column's name; reads `column`: `{ id, label, items, count }`), `empty` | `press`, `move` (reads `item` and `to`, the option id it was dropped on) |
+| `Kanban` | `items`, `table`, `group` (a choice field: one column per option), `columns` (the option ids to show, in order), `card` (`title`, `subtitle`, `meta`, per item; `person` or `agent`, per item, whose face it shows), `total` (under each column's name; reads `column`: `{ id, label, items, count }`), `empty` | `press`, `move` (reads `item` and `to`, the option id it was dropped on) |
 | `Thread` | `items`; per item `text` (required), `author`, `authorKind` (`person`, `agent`, `contact`), `name` (only the words shown: the face is always the author's), `tag` (a word after the name, muted: "Call"), `time`, `mine`; `empty` | |
 
 **Inputs**
@@ -417,6 +417,8 @@ The phone app draws the same views with its own parts, so a screen written once 
   what names the record first.
 - `Columns` and `Split` stack, a `Kanban`'s columns follow one another, and a card moves with a long press. A
   `Stack` with a search or a choice puts each control on its own line.
+- A `List` row's or a `Kanban` card's `meta` goes under its words, so its title keeps the row: the row's end keeps only
+  its `status` (a list) or its person (a board).
 - A `date` is picked in two steps, its month and then its day; a `datetime` adds the time, by half hours.
 - A `Video` plays in the system's player and an `Embed` in the site's player, both the screen's width at 16:9; leaving
   the screen pauses them.
@@ -484,7 +486,7 @@ lesson that saves where each person stopped:
   "type": "Embed",
   "source": "=data.lesson.video",
   "title": "=data.lesson.title",
-  "start": "=first(data.mine).percent == 100 ? null : first(data.mine).position",
+  "start": "=first(data.mine).percent == 100 || (first(data.mine).position ?? 0) < 5 ? null : first(data.mine).position",
   "on": {
     "progress": {
       "if": "=first(data.mine)",
@@ -511,7 +513,15 @@ lesson that saves where each person stopped:
 
 `mine` is the view's query of the person's progress in this lesson,
 `{ "from": "progress", "where": { "lesson": "=params.id", "person": "=user.id" }, "limit": 1 }`: the lesson starts
-where the person stopped, or from the start once they finished it.
+where the person stopped, or from the start once they finished it, or when they stopped in its first 5 seconds (a
+video barely begun is better seen from its start than a few seconds in).
+
+**The cover's picture.** A site's video gets its own thumbnail on its cover, and a `Video` the picture its `poster`
+names. The app never fetches either itself: the server does, in the person's place, asking the site with the video's
+id alone (never the address as the package wrote it) or the poster's address, with nothing of the person (no cookie,
+no address or referrer of theirs), and makes the picture small again before the app shows it. Until it arrives, and
+when there is none, the cover keeps its plain look, the same size, so nothing moves. A `poster` written in the package
+is checked as a `source` is (`ato.bad_video`); one from a formula that isn't a picture's address is left out.
 
 **What plays.** A `Video`'s `source` is the `https://` address of a file whose path ends in `.mp4`, `.webm`, `.mov`,
 `.m4v`, `.ogg` or `.ogv` (a query is fine: `https://cdn.acme.example/intro.mp4?token=…`), on a named host: an IP

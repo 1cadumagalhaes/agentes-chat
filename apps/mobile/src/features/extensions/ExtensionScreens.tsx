@@ -2,7 +2,7 @@ import type { ViewParams } from "@agenteschat/ato";
 import type { RFrame, RNode } from "@agenteschat/ato/runtime";
 import { type ExtensionDetail, type OnAppAway, useAtoController, useExtension } from "@agenteschat/client";
 import { errorCode, isGone } from "@agenteschat/client/lib/errors";
-import { paramsForView } from "@agenteschat/client/lib/extensions";
+import { pageEmptyKey, paramsForView } from "@agenteschat/client/lib/extensions";
 import { can } from "@agenteschat/client/lib/permissions";
 import { useIsFocused } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -25,7 +25,8 @@ import { SheetHeader } from "../new/parts";
 import { SettingsPage } from "../settings/parts";
 import { LoadFailed } from "../shared/FirstUse";
 import type { HeaderWordAction } from "../shared/parts";
-import { AtoBlocks, AtoNode, openMenu } from "./AtoNodes";
+import { AtoBlocks, AtoNode, openMenu, PageEmpty } from "./AtoNodes";
+import { CoverExtension } from "./AtoVideo";
 import { barOf, extensionHref, holdsFields, nextToPresent, routeOfFrame } from "./logic";
 import { useExtensionPlatform } from "./platform";
 import {
@@ -189,9 +190,9 @@ function RunningView({
   const { controller, frames } = useAtoController({ orgId, extension: ext, view, params, platform, away: onAppAway });
   useEffect(() => {
     if (!controller) return;
-    openSession(sessionId, controller);
+    openSession(sessionId, controller, ext.id);
     return () => endSession(sessionId, controller);
-  }, [sessionId, controller]);
+  }, [sessionId, controller, ext.id]);
   const session = useSession(sessionId);
   const focused = useIsFocused();
   usePresentOver(session, frames, 0, focused);
@@ -221,7 +222,7 @@ function RunningView({
           {page.subtitle}
         </Text>
       ) : null}
-      <FrameBody frame={frame} inline={bar.inline} />
+      <FrameBody frame={frame} inline={bar.inline} extensionId={ext.id} />
     </SettingsPage>
   );
 }
@@ -269,7 +270,11 @@ export function ExtensionSheetScreen({ sessionId, frameId }: { sessionId: string
       toolbar={holdsFields(root)}
       {...(frame ? { onRefresh: frame.refresh } : {})}
     >
-      <FrameBody frame={frame ?? undefined} inline={bar.inline} />
+      <FrameBody
+        frame={frame ?? undefined}
+        inline={bar.inline}
+        extensionId={sessionOf(sessionId)?.extensionId ?? null}
+      />
     </SettingsPage>
   );
 }
@@ -287,7 +292,7 @@ export function ExtensionDialogScreen({ sessionId, frameId }: { sessionId: strin
           {page.subtitle}
         </Text>
       ) : null}
-      <FrameBody frame={frame ?? undefined} inline={NO_NODES} />
+      <FrameBody frame={frame ?? undefined} inline={NO_NODES} extensionId={sessionOf(sessionId)?.extensionId ?? null} />
       {page && page.actions.length > 0 ? <DialogActions nodes={page.actions} /> : null}
     </SheetScreen>
   );
@@ -336,13 +341,29 @@ function usePresentOver(session: ExtensionSession | null, frames: readonly RFram
 
 // ── The frame's content ───────────────────────────────────────────────────────────────────────────────────────────
 
-function FrameBody({ frame, inline }: { frame: RFrame | undefined; inline: readonly RNode[] }) {
+function FrameBody({
+  frame,
+  inline,
+  extensionId,
+}: {
+  frame: RFrame | undefined;
+  inline: readonly RNode[];
+  /** Whose screen it is, for its videos' cover pictures. */
+  extensionId: string | null;
+}) {
   if (!frame || frame.loading) return <SkeletonList rows={4} />;
   // The runtime's words are for developers: the person reads ours, with a way to try again.
   if (frame.error) return <LoadFailed onRetry={frame.retry} />;
   const root = frame.root;
   if (!root) return null;
-  return <AtoBlocks nodes={root.type === "Page" ? [...inline, ...root.children] : [root]} gap="large" />;
+  return (
+    <CoverExtension.Provider value={extensionId}>
+      {/* An Empty that is the screen's only content is its whole-screen empty state; any other is a line. */}
+      <PageEmpty.Provider value={inline.length === 0 ? pageEmptyKey(frame) : null}>
+        <AtoBlocks nodes={root.type === "Page" ? [...inline, ...root.children] : [root]} gap="large" />
+      </PageEmpty.Provider>
+    </CoverExtension.Provider>
+  );
 }
 
 /**

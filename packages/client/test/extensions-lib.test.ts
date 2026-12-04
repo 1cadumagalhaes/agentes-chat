@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { ConfirmRequest, RChart, REmbed, RVideo } from "@agenteschat/ato/runtime";
+import type { ConfirmRequest, RChart, REmbed, RNode, RVideo } from "@agenteschat/ato/runtime";
 import type { TFunction } from "i18next";
 import {
   askTarget,
@@ -7,12 +7,15 @@ import {
   chartSpecOf,
   confirmWords,
   contentText,
+  coverSourceOf,
   extensionsSettingsUrl,
   fieldProblemText,
   hostOf,
+  isContactLink,
   isWebAddress,
   levelsOffered,
   levelTextKey,
+  pageEmptyKey,
   paramsForView,
   threadTime,
   videoNote,
@@ -27,6 +30,7 @@ const chart = (kind: RChart["kind"], unit: string | null = "R$"): RChart => ({
   kind,
   title: null,
   unit,
+  moneyDigits: null,
   note: null,
   points: [
     { label: "Lead", value: 48000 },
@@ -61,6 +65,12 @@ describe("an extension's chart as a widget's spec", () => {
     });
     expect(chartSpecOf(chart("share", "%"))).toMatchObject({ kind: "share", unit: "%" });
   });
+
+  test("money keeps its currency's fraction digits in every kind that writes values", () => {
+    for (const kind of ["bars", "line", "rank", "funnel"] as const)
+      expect(chartSpecOf({ ...chart(kind), moneyDigits: 2 })).toMatchObject({ kind, moneyDigits: 2 });
+    expect(chartSpecOf(chart("bars"))).not.toHaveProperty("moneyDigits");
+  });
 });
 
 describe("a chart with nothing to show (ADR 0275)", () => {
@@ -75,6 +85,25 @@ describe("a chart with nothing to show (ADR 0275)", () => {
       expect(chartIsEmpty({ ...chart(kind), points: points(-2, 0) })).toBe(false);
       expect(chartIsEmpty(chart(kind))).toBe(false);
     }
+  });
+});
+
+describe("a video's cover picture (ADR 0275 §11)", () => {
+  test("asked by a site's video address, or by a file's poster; nothing for an address that doesn't play", () => {
+    const youtube = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+    const embed = (video: unknown) => ({ type: "Embed", source: youtube, video }) as unknown as REmbed;
+    const file = (poster: string | null, playable = true) =>
+      ({
+        type: "Video",
+        source: "https://cdn.acme.example/v/a.mp4",
+        file: playable ? {} : null,
+        poster,
+      }) as unknown as RVideo;
+    expect(coverSourceOf(embed({ provider: "youtube", id: "dQw4w9WgXcQ" }))).toBe(youtube);
+    expect(coverSourceOf(embed(null))).toBeNull();
+    expect(coverSourceOf(file("https://cdn.acme.example/c/a.jpg"))).toBe("https://cdn.acme.example/c/a.jpg");
+    expect(coverSourceOf(file(null))).toBeNull();
+    expect(coverSourceOf(file("https://cdn.acme.example/c/a.jpg", false))).toBeNull();
   });
 });
 
@@ -308,9 +337,46 @@ describe("a page's address", () => {
     expect(hostOf("not an address")).toBe("not an address");
   });
 
+  test("an email or phone value's plain link opens the person's own app, with nothing written in it", () => {
+    for (const ok of ["mailto:ana@acme.com", "MAILTO:ana.souza+crm@acme.example", "tel:+551133334444", "tel:190"])
+      expect([ok, isContactLink(ok)]).toEqual([ok, true]);
+    for (const bad of [
+      "mailto:ana@acme.com?subject=hi",
+      "mailto:ana@acme.com&body=x",
+      "mailto:a@b.com,c@d.com/x",
+      "mailto:ana",
+      "mailto:<ana@acme.com>",
+      "tel:+55 11 3333-4444",
+      "tel:12",
+      "tel:+1;ext=2",
+      "sms:+551133334444",
+      "https://acme.com",
+      "javascript:alert(1)",
+    ])
+      expect([bad, isContactLink(bad)]).toEqual([bad, false]);
+  });
+
   test("installing and updating open the web's Settings › Extensions", () => {
     expect(extensionsSettingsUrl("https://app.example.com/", "org 1")).toBe(
       "https://app.example.com/org/org%201/settings/extensions",
     );
+  });
+});
+
+describe("an Empty's room", () => {
+  const empty = (key: string) => ({ type: "Empty", key, title: "Nothing yet", text: null, icon: null, action: null });
+  const page = (children: unknown[]) => ({ type: "Page", key: "p", children }) as unknown as RNode;
+  const on = (root: RNode | null, presentation: "page" | "sheet" | "dialog" = "page") => ({ presentation, root });
+  test("a page's only content is the whole page's empty state", () => {
+    expect(pageEmptyKey(on(empty("e") as unknown as RNode))).toBe("e");
+    expect(pageEmptyKey(on(page([empty("e")])))).toBe("e");
+  });
+  test("beside anything else, inside something, or in a sheet or a dialog, it is a line: no key", () => {
+    expect(pageEmptyKey(on(null))).toBeNull();
+    expect(pageEmptyKey(on(page([])))).toBeNull();
+    expect(pageEmptyKey(on(page([empty("e"), { type: "Text", key: "t" }])))).toBeNull();
+    expect(pageEmptyKey(on(page([{ type: "Section", key: "s", children: [empty("e")] }])))).toBeNull();
+    expect(pageEmptyKey(on(page([empty("e")]), "sheet"))).toBeNull();
+    expect(pageEmptyKey(on(empty("e") as unknown as RNode, "dialog"))).toBeNull();
   });
 });

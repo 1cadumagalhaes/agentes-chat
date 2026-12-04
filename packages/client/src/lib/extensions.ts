@@ -1,5 +1,5 @@
 import { type FieldProblem, isKey, isScalar, type ViewParams, videoAddressKind } from "@agenteschat/ato";
-import type { ConfirmRequest, RChart, REmbed, RVideo } from "@agenteschat/ato/runtime";
+import type { ConfirmRequest, RChart, REmbed, RFrame, RVideo } from "@agenteschat/ato/runtime";
 import type { TFunction } from "i18next";
 import type { WidgetSpec } from "../dashboards/types";
 import type { ExtensionLevel, ExtensionSummary, ExtensionTableInfo } from "../extensions/types";
@@ -19,15 +19,17 @@ export function chartSpecOf(node: RChart): WidgetSpec {
   const values = node.points.map((p) => p.value);
   const unit = node.unit ?? undefined;
   const pairs = node.points.map((p) => ({ label: p.label, value: p.value }));
+  // Money keeps its currency's fraction digits in every value the chart writes ("R$ 349,90").
+  const money = node.moneyDigits === null ? {} : { moneyDigits: node.moneyDigits };
   switch (node.kind) {
     case "bars":
-      return { kind: "bars", labels, values, ...(unit ? { unit } : {}) };
+      return { kind: "bars", labels, values, ...(unit ? { unit } : {}), ...money };
     case "line":
-      return { kind: "line", labels, values, ...(unit ? { unit } : {}) };
+      return { kind: "line", labels, values, ...(unit ? { unit } : {}), ...money };
     case "rank":
-      return { kind: "rank", rows: pairs, ...(unit ? { unit } : {}) };
+      return { kind: "rank", rows: pairs, ...(unit ? { unit } : {}), ...money };
     case "funnel":
-      return { kind: "funnel", steps: pairs };
+      return { kind: "funnel", steps: pairs, ...money };
     case "share":
       return { kind: "share", parts: pairs, ...(unit ? { unit } : {}) };
   }
@@ -38,6 +40,26 @@ export function chartSpecOf(node: RChart): WidgetSpec {
  * 0 (every kind's bars, line, rows, steps or parts would be blank).
  */
 export const chartIsEmpty = (node: Pick<RChart, "points">): boolean => node.points.every((p) => p.value === 0);
+
+/**
+ * The `Empty` that is a whole page (ADR 0275 §8): a page's root, or its only part. It alone draws the large, centered
+ * state; any other (in a section, a column, a tab, a list's `empty`, or a sheet's or a dialog's body) is one quiet line
+ * on its container's text edge. Decided by where it sits, so no author has to say it.
+ */
+export function pageEmptyKey(frame: Pick<RFrame, "presentation" | "root">): string | null {
+  const root = frame.root;
+  if (frame.presentation !== "page" || !root) return null;
+  if (root.type === "Empty") return root.key;
+  const only = root.type === "Page" && root.children.length === 1 ? root.children[0] : undefined;
+  return only?.type === "Empty" ? only.key : null;
+}
+
+/**
+ * The address a video's cover picture is asked for with (ADR 0275 §11), through the server's cover route: a site's
+ * video by its own address, a file by its `poster`. Null when there is none to ask for; the cover keeps its plain look.
+ */
+export const coverSourceOf = (node: RVideo | REmbed): string | null =>
+  node.type === "Embed" ? (node.video ? node.source : null) : node.file ? node.poster : null;
 
 /** The words for a video that can't play: keys under `extensions.screen.video`. */
 export interface VideoNote {
@@ -205,6 +227,14 @@ export function contentText(
 
 /** Only plain web addresses leave the app (the runtime refuses the rest): checked again where a link opens. */
 export const isWebAddress = (href: string) => /^https?:\/\/[^\s]+$/i.test(href);
+
+/**
+ * An email or phone value's link (`mailto:` an address, `tel:` digits, as the runtime makes them): it opens the
+ * person's own mail or phone app with nothing written or sent, so it opens without the web address's question. Only
+ * those plain forms: no subject, body or other part a formula could have put in.
+ */
+export const isContactLink = (href: string) =>
+  /^mailto:[^\s?#&<>"/\\]+@[^\s?#&<>"/\\]+$/i.test(href) || /^tel:\+?\d{3,20}$/.test(href);
 
 /** The host of an address, for "Open acme.com?"; the address itself when it has none. */
 export function hostOf(href: string): string {

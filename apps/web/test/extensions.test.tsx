@@ -149,10 +149,10 @@ describe("Settings › Extensões", () => {
     // Before anything is stored: who publishes it, that nobody signed it, its pages, its records, what agents may do.
     const review = screen().getByRole("dialog", { name: "Instalar CRM?" });
     const text = review.textContent ?? "";
-    expect(text).toContain("Acme · versão 1.0.0 · MIT");
+    expect(text).toContain("Acme · versão 1.0.0 · licença MIT");
     expect(text).toContain("Não dá para confirmar quem fez este pacote.");
     expect(text).toContain("Funil, Contatos e Visão geral");
-    expect(text).toContain("Guarda Negócios e Contatos neste workspace.");
+    expect(text).toContain("Guarda negócios e contatos neste workspace.");
     expect(text).toContain("Só os agentes que você escolher, na página de cada um.");
     expect(text).toContain("Sempre pede aprovação");
     // Every list in it names the tables in the schema's order, as the records line does: Negócios, then Contatos.
@@ -195,7 +195,7 @@ describe("Settings › Extensões", () => {
     const text = screen().getByRole("dialog", { name: "Instalar Cursos?" }).textContent ?? "";
     // Its courses and lessons come with it, counted by their names; the workspace keeps only progress.
     expect(text).toContain("Vem com 3 cursos e 9 aulas. Só para leitura: ninguém no workspace pode mudar isso.");
-    expect(text).toContain("Guarda Progresso neste workspace.");
+    expect(text).toContain("Guarda progresso neste workspace.");
   });
 
   test("refused in plain words: a file too big, an address that isn't https, a file that isn't a package", async () => {
@@ -238,7 +238,7 @@ describe("Settings › Extensões", () => {
     await click(within(dialog()).getByRole("button", { name: "Continuar" }));
     await settle(6);
     const review = screen().getByRole("dialog", { name: "Atualizar CRM?" });
-    expect(review.textContent).toContain("Acme · versão 1.0.0 → 1.1.0 · MIT");
+    expect(review.textContent).toContain("Acme · versão 1.0.0 → 1.1.0 · licença MIT");
     expect(review.textContent).toContain("O que esta versão pede e a instalada não fazia");
     expect(review.textContent).toContain("Os agentes que você escolher poderão excluir Contatos");
     await click(within(review).getByRole("button", { name: "Atualizar para 1.1.0" }));
@@ -272,9 +272,10 @@ describe("Settings › Extensões", () => {
     await pickFile(dialog(), new File(["v2"], "crm-1.1.0.agentes"));
     await click(within(dialog()).getByRole("button", { name: "Continuar" }));
     await settle(6);
-    expect(within(dialog()).getByRole("status").textContent).toBe("Esta versão já está instalada.");
+    // Its title says so, with no warning under it.
+    expect(screen().getByRole("dialog", { name: "CRM já está nesta versão" })).toBeTruthy();
     expect(within(dialog()).queryByRole("alert")).toBeNull();
-    expect(dialog().textContent).toContain("Acme · versão 1.1.0 · MIT");
+    expect(dialog().textContent).toContain("Acme · versão 1.1.0 · licença MIT");
     expect(within(dialog()).queryByRole("button", { name: "Atualizar para 1.1.0" })).toBeNull();
     expect(within(dialog()).getAllByRole("button", { name: "Fechar" })).toHaveLength(2);
   });
@@ -621,6 +622,58 @@ describe("a ticket's conversation", () => {
   });
 });
 
+describe("a screen's text box", () => {
+  test("the chat's own box as a field: Enter sends, Shift+Enter is a line, the words stay until the save succeeds", async () => {
+    const { api, ext, state } = extensionsApi();
+    const support = ext.add(example("support"));
+    const at = "2026-12-01T10:00:00.000Z";
+    const meta = { createdAt: at, updatedAt: at, createdBy: "user:u-joao", updatedBy: "user:u-joao" };
+    const records = ext.records.get(support.id);
+    records?.set("tickets", [{ id: "t1", subject: "Cobrança em dobro", customer: "Carla", status: "open", ...meta }]);
+    records?.set("messages", []);
+    // The save waits until the test lets it go.
+    const extensions = api.extensions as { write: typeof api.extensions.write };
+    const write = extensions.write;
+    let release = () => {};
+    const held = new Promise<void>((go) => {
+      release = go;
+    });
+    extensions.write = async (...args) => {
+      await held;
+      return write(...args);
+    };
+    const p = encodeURIComponent(JSON.stringify({ id: "t1" }));
+    await renderApp(`/org/${ORG_ID}/extensions/${support.id}/ticket?p=${p}`, { api });
+    await settle(10);
+    const box = screen().getByRole("textbox", { name: "Escreva uma resposta" }) as HTMLTextAreaElement;
+    const field = box.closest(".ac-composer") as HTMLElement;
+    expect(field.classList.contains("ac-composer--field")).toBe(true);
+    // One line to start; send is the box's own key at its end, icon only, named and told by the package's words.
+    expect(Number(box.rows)).toBe(1);
+    const send = within(field).getByRole("button", { name: "Enviar" }) as HTMLButtonElement;
+    expect(send.classList.contains("ac-btn--icon")).toBe(true);
+    expect(send.getAttribute("title")).toBe("Enviar ↵");
+    expect(send.disabled).toBe(true);
+    await type(box, "Já estornamos a segunda cobrança.");
+    expect(send.disabled).toBe(false);
+    await act(async () => fireEvent.keyDown(box, { key: "Enter", shiftKey: true }));
+    expect(calls(state, "extensions.write")).toHaveLength(0);
+    await act(async () => fireEvent.keyDown(box, { key: "Enter" }));
+    await settle(2);
+    // Saving: the key shows it working and the words stay where they were.
+    expect(box.value).toBe("Já estornamos a segunda cobrança.");
+    expect(send.getAttribute("aria-busy")).toBe("true");
+    await act(async () => release());
+    await settle(10);
+    expect(box.value).toBe("");
+    expect(calls(state, "extensions.write")[0]?.[1]).toMatchObject({
+      op: "insert",
+      table: "messages",
+      values: { ticket: "t1", body: "Já estornamos a segunda cobrança.", direction: "out" },
+    });
+  });
+});
+
 describe("a screen's fields", () => {
   test("an address typed without its scheme gets https://; anything else stays as typed", () => {
     expect(withScheme("acme.example/jobs")).toBe("https://acme.example/jobs");
@@ -726,11 +779,84 @@ describe("a chart with nothing to show (ADR 0275)", () => {
     ]);
     const drawn = (card: HTMLElement) => card.querySelector("[class^='wk-'], [class*=' wk-']");
     for (const card of cards.slice(0, -1)) {
-      expect(card.querySelector(".ac-empty")?.textContent).toBe("Ainda não há dados para mostrar.");
+      expect(card.querySelector(".ext-chart__note")?.textContent).toBe("Ainda não há dados para mostrar.");
       expect(drawn(card)).toBeNull();
     }
     const some = cards.at(-1) as HTMLElement;
-    expect(some.querySelector(".ac-empty")).toBeNull();
+    expect(some.querySelector(".ext-chart__note")).toBeNull();
     expect(some.querySelector(".wk-bars")).not.toBeNull();
+  });
+});
+
+describe("nothing here (ADR 0275)", () => {
+  const EMPTY = {
+    type: "Empty",
+    icon: "inbox",
+    title: "No deals yet",
+    text: "Deals you add show here.",
+    action: { type: "Button", label: "New deal", variant: "primary", on: { press: { toast: "Pressed" } } },
+  };
+
+  /** One page with an Empty as its only part, one with an Empty in a section beside other parts. */
+  function empties(): Bundle {
+    const view = (root: unknown) => encode({ ato: "2026-12", root });
+    const read = readPackage([
+      {
+        path: "extension.json",
+        bytes: encode({
+          ato: "2026-12",
+          id: "acme.empties",
+          version: "1.0.0",
+          name: "Empties",
+          publisher: { name: "Acme" },
+          pages: [
+            { view: "alone", label: "Alone" },
+            { view: "inside", label: "Inside" },
+          ],
+        }),
+      },
+      { path: "views/alone.json", bytes: view({ type: "Page", title: "Alone", children: [EMPTY] }) },
+      {
+        path: "views/inside.json",
+        bytes: view({
+          type: "Page",
+          title: "Inside",
+          children: [
+            { type: "Text", value: "Above" },
+            { type: "Section", title: "Deals", children: [EMPTY] },
+          ],
+        }),
+      },
+    ]);
+    if (!read.ok) throw new Error(`the Empties package should read: ${JSON.stringify(read.issues)}`);
+    return read.bundle;
+  }
+
+  test("a page's only part is the page's empty state, its button as the package drew it, with no icon", async () => {
+    const { api, ext } = extensionsApi();
+    ext.add(empties());
+    await renderApp(`/org/${ORG_ID}/extensions/ext-1/alone`, { api });
+    await settle(10);
+    const state = document.querySelector<HTMLElement>(".ac-empty--page");
+    expect(state?.textContent).toContain("No deals yet");
+    expect(state?.textContent).toContain("Deals you add show here.");
+    expect(state?.querySelector(".ac-empty__icon")).toBeNull();
+    expect(within(state as HTMLElement).getByRole("button", { name: "New deal" }).className).toContain(
+      "ac-btn--primary",
+    );
+    expect(document.querySelector(".ext-empty")).toBeNull();
+  });
+
+  test("inside a section it is the app's empty line: muted words on the section's edge, a ghost button", async () => {
+    const { api, ext } = extensionsApi();
+    ext.add(empties());
+    await renderApp(`/org/${ORG_ID}/extensions/ext-1/inside`, { api });
+    await settle(10);
+    expect(document.querySelector(".ac-empty")).toBeNull();
+    const line = document.querySelector<HTMLElement>(".ext-empty");
+    expect(line?.querySelector(".ext-empty__title")?.textContent).toBe("No deals yet");
+    expect(line?.querySelector(".ext-empty__text")?.textContent).toBe("Deals you add show here.");
+    expect(line?.querySelector("svg")).toBeNull();
+    expect(within(line as HTMLElement).getByRole("button", { name: "New deal" }).className).toContain("ac-btn--ghost");
   });
 });

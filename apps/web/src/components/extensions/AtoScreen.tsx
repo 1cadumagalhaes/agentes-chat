@@ -4,18 +4,26 @@ import {
   type AtoPlatform,
   type ExtensionDetail,
   type OnAppAway,
+  useApi,
   useAtoController,
   useExtensionAgents,
   useMe,
 } from "@agenteschat/client";
 import { managesAgent, mayAsk, writesDm } from "@agenteschat/client/lib/audience";
 import { setDraftFor } from "@agenteschat/client/lib/drafts";
-import { askTarget, confirmWords, hostOf, isWebAddress } from "@agenteschat/client/lib/extensions";
+import {
+  askTarget,
+  confirmWords,
+  hostOf,
+  isContactLink,
+  isWebAddress,
+  pageEmptyKey,
+} from "@agenteschat/client/lib/extensions";
 import { can } from "@agenteschat/client/lib/permissions";
 import { rightHandOf } from "@agenteschat/client/lib/right-hand";
 import { Button, Dialog, DialogBody, DialogFooter, PageHeader, Skeleton, SkeletonGroup } from "@agenteschat/ui";
 import { useNavigate } from "@tanstack/react-router";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";
@@ -23,7 +31,8 @@ import { SidePanel } from "@/components/SidePanel";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useEscClose } from "@/hooks/useEscClose";
 import { useToast } from "@/lib/toast";
-import { AtoNode, AtoNodes } from "./AtoView";
+import { CoverUrl } from "./AtoVideo";
+import { AtoNode, AtoNodes, PageEmpty } from "./AtoView";
 import { ExtensionAgentsDialog } from "./ExtensionAgents";
 import { extensionErrorText, fieldProblemText } from "./words";
 import "@/components/threads/threads.css";
@@ -92,6 +101,12 @@ export function AtoScreen({
   const dir = useDirectory(org.id);
   const toast = useToast();
   const navigate = useNavigate();
+  const api = useApi();
+  // A video's cover picture, from this server (ADR 0275 §11).
+  const coverUrl = useCallback(
+    (source: string, width: 480 | 960) => api.extensions.coverUrl(org.id, extension.id, source, width),
+    [api, org.id, extension.id],
+  );
   // Which agents can read its records: an "ask" goes to one of them, or says first that the agent can't (ADR 0275 §8).
   // Only read when its screens ask agents anything.
   const readers = useExtensionAgents(org.id, extension.capabilities.ask ? extension.id : null);
@@ -141,6 +156,11 @@ export function AtoScreen({
     toast: (text, tone) => toast.show(text, tone === "danger" ? "error" : tone),
     failed: (_kind, error) => toast.show(extensionErrorText(t, error, i18n.language), "error"),
     openLink: (href) => {
+      // An email or a phone number opens the person's own app, with nothing sent: no question first.
+      if (isContactLink(href)) {
+        window.location.assign(href);
+        return;
+      }
       if (!isWebAddress(href)) return;
       void new Promise<boolean>((resolve) => ask({ kind: "link", href, resolve })).then((ok) => {
         if (ok) window.open(href, "_blank", "noopener,noreferrer");
@@ -207,7 +227,7 @@ export function AtoScreen({
   const { frames } = useAtoController({ orgId: org.id, extension, view, params, platform, away: onPageAway });
   const [page, ...over] = frames;
   return (
-    <>
+    <CoverUrl.Provider value={coverUrl}>
       <PageFrame frame={page} title={title} lead={lead} tabs={tabs} fallbackTitle={extension.name} />
       {over.map((frame) =>
         frame.presentation === "dialog" ? (
@@ -233,7 +253,7 @@ export function AtoScreen({
           }}
         />
       )}
-    </>
+    </CoverUrl.Provider>
   );
 }
 
@@ -276,9 +296,11 @@ function FrameBody({ frame }: { frame: RFrame | undefined }) {
   const root = frame.root;
   if (!root) return null;
   return (
-    <div className="ext-stack ext-frame" data-gap="large">
-      {root.type === "Page" ? <AtoNodes nodes={root.children} /> : <AtoNode node={root} />}
-    </div>
+    <PageEmpty.Provider value={pageEmptyKey(frame)}>
+      <div className="ext-stack ext-frame" data-gap="large">
+        {root.type === "Page" ? <AtoNodes nodes={root.children} /> : <AtoNode node={root} />}
+      </div>
+    </PageEmpty.Provider>
   );
 }
 
@@ -304,7 +326,7 @@ function SheetFrame({ frame }: { frame: RFrame }) {
   const title = page?.title || frame.title;
   return (
     <SidePanel label={title} onClose={frame.close} className="ext-panel">
-      <header className="channel__header thread-head thread-head--panel">
+      <header className="channel__header thread-head thread-head--panel ext-panel__head">
         <div className="thread-head__text">
           <h1 className="channel__title thread-title">
             <span className="thread-title__text">{title}</span>

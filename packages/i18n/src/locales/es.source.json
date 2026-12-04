@@ -45366,10 +45366,10 @@
     "value": "Off"
   },
   "extensions.settings.signed": {
-    "value": "Signed"
+    "value": "Digitally signed"
   },
   "extensions.settings.unsigned": {
-    "value": "Not signed"
+    "value": "No digital signature"
   },
   "extensions.settings.turnedOn": {
     "value": "{{name}} is on"
@@ -45437,6 +45437,9 @@
   "extensions.install.urlInvalid": {
     "value": "Use an address that starts with https://."
   },
+  "extensions.install.urlPlaceholder": {
+    "value": "https://example.com/extension.agentes"
+  },
   "extensions.install.next": {
     "value": "Continue"
   },
@@ -45446,14 +45449,26 @@
   "extensions.review.updateTitle": {
     "value": "Update {{name}}?"
   },
+  "extensions.review.cantInstallTitle": {
+    "value": "Can't install {{name}}"
+  },
+  "extensions.review.cantUpdateTitle": {
+    "value": "Can't update {{name}}"
+  },
+  "extensions.review.sameTitle": {
+    "value": "{{name}} is already on this version"
+  },
   "extensions.review.version": {
     "value": "version {{version}}"
   },
   "extensions.review.versionFrom": {
     "value": "version {{from}} → {{to}}"
   },
+  "extensions.review.license": {
+    "value": "{{license}} license"
+  },
   "extensions.review.signed": {
-    "value": "Signed by its publisher"
+    "value": "Digitally signed by its publisher"
   },
   "extensions.review.signedText": {
     "value": "Compare this key with the one {{publisher}} shows:"
@@ -45462,7 +45477,7 @@
     "value": "Signed with the same key as the installed version."
   },
   "extensions.review.unsigned": {
-    "value": "Not signed"
+    "value": "No digital signature"
   },
   "extensions.review.unsignedText": {
     "value": "There's no way to confirm who made this package. Install it only if you trust whoever sent it."
@@ -45497,26 +45512,23 @@
   "extensions.review.screens": {
     "value": "On its screens, people can"
   },
+  "extensions.review.tableOps": {
+    "value": "<b>{{table}}</b>: {{ops}}"
+  },
   "extensions.review.op.insert": {
-    "value": "Create"
+    "value": "create"
   },
   "extensions.review.op.update": {
-    "value": "Edit"
+    "value": "edit"
   },
   "extensions.review.op.delete": {
-    "value": "Delete"
+    "value": "delete"
   },
   "extensions.review.agents": {
     "value": "Agents"
   },
   "extensions.review.access.read": {
-    "value": "Read"
-  },
-  "extensions.review.access.write": {
-    "value": "Create and edit"
-  },
-  "extensions.review.access.delete": {
-    "value": "Delete"
+    "value": "read"
   },
   "extensions.review.agentsChosen": {
     "value": "Only the agents you choose, on each agent's page."
@@ -45525,7 +45537,7 @@
     "value": "Agents get no tools from it."
   },
   "extensions.review.outside": {
-    "value": "Always with you looking"
+    "value": "Only when you ask"
   },
   "extensions.review.links": {
     "value": "Opens web addresses, showing you where first."
@@ -45783,7 +45795,7 @@
     "value": "Video"
   },
   "extensions.screen.video.startsAt": {
-    "value": "Starts at {{time}}"
+    "value": "starts at {{time}}"
   },
   "extensions.screen.video.cantPlay": {
     "value": "This video can't play here"
@@ -45912,7 +45924,7 @@
     "value": "The package has problems and can't be installed. Ask whoever made it for a new version."
   },
   "extensions.errors.badSignature": {
-    "value": "The package's signature doesn't match its files: it may have been changed after it was signed."
+    "value": "The package's digital signature doesn't match its files: it may have been changed after it was signed."
   },
   "extensions.errors.badUrl": {
     "value": "Use an address that starts with https://."
@@ -47526,7 +47538,7 @@
     "value": "Apps that post in channels as themselves, like a support bot."
   },
   "settings.sectionText.extensions": {
-    "value": "Screens like a CRM for the team, and tools for the agents you choose, from .agentes packages."
+    "value": "Screens like a CRM for the team, and tools for the agents you choose."
   },
   "settings.sectionText.apps": {
     "value": "Ask the agents for tasks from Claude, Cursor and other apps."

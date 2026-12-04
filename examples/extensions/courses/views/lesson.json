@@ -74,7 +74,7 @@
               "visible": "=contains(data.lesson.video, 'youtu') || contains(data.lesson.video, 'vimeo.com') || contains(data.lesson.video, 'loom.com')",
               "source": "=data.lesson.video",
               "title": "=data.lesson.title",
-              "start": "=first(data.mine, it.lesson == params.id).done ? null : first(data.mine, it.lesson == params.id).position",
+              "start": "=first(data.mine, it.lesson == params.id).done || (first(data.mine, it.lesson == params.id).position ?? 0) < 5 ? null : first(data.mine, it.lesson == params.id).position",
               "on": {
                 "progress": {
                   "if": "=first(data.mine, it.lesson == params.id)",
@@ -108,8 +108,9 @@
               "type": "Video",
               "visible": "=!(contains(data.lesson.video, 'youtu') || contains(data.lesson.video, 'vimeo.com') || contains(data.lesson.video, 'loom.com'))",
               "source": "=data.lesson.video",
+              "poster": "=data.lesson.poster",
               "title": "=data.lesson.title",
-              "start": "=first(data.mine, it.lesson == params.id).done ? null : first(data.mine, it.lesson == params.id).position",
+              "start": "=first(data.mine, it.lesson == params.id).done || (first(data.mine, it.lesson == params.id).position ?? 0) < 5 ? null : first(data.mine, it.lesson == params.id).position",
               "on": {
                 "progress": {
                   "if": "=first(data.mine, it.lesson == params.id)",
@@ -153,8 +154,8 @@
               "subtitle": { "t": "lesson.number", "n": "=item.sequence" },
               "leading": { "icon": "play" },
               "status": {
-                "text": "=item.id == params.id ? t('lesson.current') : (first(data.mine, it.lesson == item.id).done ? t('lesson.done') : ((first(data.mine, it.lesson == item.id).percent ?? 0) > 0 ? percent(first(data.mine, it.lesson == item.id).percent / 100) : t('lesson.notStarted')))",
-                "tone": "=item.id == params.id ? 'info' : (first(data.mine, it.lesson == item.id).done ? 'success' : 'neutral')"
+                "text": "=first(data.mine, it.lesson == item.id).done ? t('lesson.done') : (item.id == params.id ? t('lesson.current') : ((first(data.mine, it.lesson == item.id).percent ?? 0) > 0 ? percent(first(data.mine, it.lesson == item.id).percent / 100) : t('lesson.notStarted')))",
+                "tone": "=first(data.mine, it.lesson == item.id).done ? 'success' : (item.id == params.id ? 'info' : 'neutral')"
               },
               "on": {
                 "press": {

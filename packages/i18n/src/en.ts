@@ -19345,8 +19345,8 @@ export const en = {
       turnOn: "Turn on",
       remove: "Remove",
       off: "Off",
-      signed: "Signed",
-      unsigned: "Not signed",
+      signed: "Digitally signed",
+      unsigned: "No digital signature",
       turnedOn: "{{name}} is on",
       turnedOff: "{{name}} is off. Its records are kept.",
       installed: "{{name}} installed",
@@ -19371,17 +19371,26 @@ export const en = {
       url: "Package address",
       urlHelp: "A public https address of a .agentes file. You see what it can do before anything is installed.",
       urlInvalid: "Use an address that starts with https://.",
+      /** An example of a package's address, in the field before anything is typed. */
+      urlPlaceholder: "https://example.com/extension.agentes",
       next: "Continue",
     },
     review: {
       installTitle: "Install {{name}}?",
       updateTitle: "Update {{name}}?",
+      /** A package that can't go in (another extension's, or one the installed version refuses): the reason follows. */
+      cantInstallTitle: "Can't install {{name}}",
+      cantUpdateTitle: "Can't update {{name}}",
+      /** The very version that is installed was chosen again. */
+      sameTitle: "{{name}} is already on this version",
       version: "version {{version}}",
       versionFrom: "version {{from}} → {{to}}",
-      signed: "Signed by its publisher",
+      /** `license`: the package's license as it names it, "MIT". */
+      license: "{{license}} license",
+      signed: "Digitally signed by its publisher",
       signedText: "Compare this key with the one {{publisher}} shows:",
       sameKey: "Signed with the same key as the installed version.",
-      unsigned: "Not signed",
+      unsigned: "No digital signature",
       unsignedText: "There's no way to confirm who made this package. Install it only if you trust whoever sent it.",
       pages: "Screens",
       noPages: "No screens: only tools for agents.",
@@ -19396,12 +19405,16 @@ export const en = {
       contentItem: "{{n}} {{name}}",
       contentRead: "Read only: nobody in the workspace can change it.",
       screens: "On its screens, people can",
-      op: { insert: "Create", update: "Edit", delete: "Delete" },
+      /** One of its tables and what may be done to its records: "Deals: create, edit and delete". */
+      tableOps: "<b>{{table}}</b>: {{ops}}",
+      /** Verbs in a list after a table's name (`tableOps`), lower case. */
+      op: { insert: "create", update: "edit", delete: "delete" },
       agents: "Agents",
-      access: { read: "Read", write: "Create and edit", delete: "Delete" },
+      access: { read: "read" },
       agentsChosen: "Only the agents you choose, on each agent's page.",
       noAgents: "Agents get no tools from it.",
-      outside: "Always with you looking",
+      /** Links, messages to agents and videos: each happens only when the person presses or sends. */
+      outside: "Only when you ask",
       links: "Opens web addresses, showing you where first.",
       ask: "Writes a message to an agent for you to read and send.",
       videos: "Plays video files from web addresses, showing where each one comes from, only after you press play.",
@@ -19505,7 +19518,8 @@ export const en = {
         play: "Play video",
         playNamed: "Play: {{title}}",
         untitled: "Video",
-        startsAt: "Starts at {{time}}",
+        /** After the site's name or the file's address and a dot: "YouTube · starts at 1:30". */
+        startsAt: "starts at {{time}}",
         cantPlay: "This video can't play here",
         cantPlayFile: "Only a video file (.mp4, .webm, .mov, .m4v, .ogg or .ogv) at a public https address plays here.",
         cantPlayEmbed:
@@ -19562,7 +19576,8 @@ export const en = {
       notAPackage: "This file isn't an extension package (.agentes).",
       tooManyFiles: "The package has more than {{max}} files.",
       invalid: "The package has problems and can't be installed. Ask whoever made it for a new version.",
-      badSignature: "The package's signature doesn't match its files: it may have been changed after it was signed.",
+      badSignature:
+        "The package's digital signature doesn't match its files: it may have been changed after it was signed.",
       badUrl: "Use an address that starts with https://.",
       fetchFailed: "Couldn't download the package from this address.",
       noPackage: "Choose a file or give an address.",
@@ -20258,7 +20273,7 @@ export const en = {
       media: "What can be sent in a conversation, and the agents' GIFs and stickers.",
       voice: "Voice messages in conversations, and who turns voice into text.",
       integrations: "Apps that post in channels as themselves, like a support bot.",
-      extensions: "Screens like a CRM for the team, and tools for the agents you choose, from .agentes packages.",
+      extensions: "Screens like a CRM for the team, and tools for the agents you choose.",
       apps: "Ask the agents for tasks from Claude, Cursor and other apps.",
       approvals: "Who decides for you when an agent asks for your approval.",
       about: "Who makes it, its license and where its source code is.",
