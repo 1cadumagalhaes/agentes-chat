@@ -1522,6 +1522,14 @@ export function agentRunBlockText(
   }
 }
 
+/** The words an end without an answer is said in (`agentRunEndText`). */
+type AgentRunEndKey =
+  | "extensions.agentRun.stopped"
+  | "extensions.agentRun.failed.generic"
+  | `extensions.agentRun.failed.${"no_answer" | "bad_answer" | "too_long" | "agent_away" | "person_limit"}`
+  | `extensions.agentRun.blocked.${"budget" | "plan"}.title`
+  | "extensions.agentRun.blocked.agent_off";
+
 /**
  * Why a screen's request ended without an answer (ADR 0275), from its ledger: stopped, the agent's own words
  * (`said`, after "{{agent}} couldn't do it:"), or the reason by its code in the person's words.
@@ -1531,7 +1539,7 @@ export function agentRunEndText(
   run: Pick<ExtensionAgentRun, "status" | "code" | "failedText">,
   agent: string,
 ): { text: string; said: string | null } {
-  const words = (key: string) => ({ text: t(key, { agent }), said: null });
+  const words = (key: AgentRunEndKey) => ({ text: t(key, { agent }), said: null });
   if (run.status === "stopped" || run.code === "stopped") return words("extensions.agentRun.stopped");
   switch (run.code) {
     case "agent":

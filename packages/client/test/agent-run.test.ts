@@ -253,8 +253,8 @@ describe("a screen run's buttons", () => {
   const can = { talk: true, grant: true };
   const applying = request({ apply: async () => ({ ok: true }), mayApply: true });
 
-  test("at work: Stop once the server took it; before, only closing", () => {
-    expect(agentRunActions(agentRunState("ag"), applying, can)).toMatchObject({ stop: false, retry: false });
+  test("at work: Stop from the moment it goes out, nothing else", () => {
+    expect(agentRunActions(agentRunState("ag"), applying, can)).toMatchObject({ stop: true, retry: false });
     expect(agentRunActions(working(), applying, can)).toMatchObject({ stop: true, apply: false, retry: false });
   });
 
@@ -279,6 +279,19 @@ describe("a screen run's buttons", () => {
     const s = reduce(working(), ledger(answered()));
     const refused = request({ shape: textShape, apply: async () => ({ ok: true }), mayApply: false });
     expect(agentRunActions(s, refused, can)).toMatchObject({ apply: true, mayApply: false, copy: true, retry: true });
+  });
+
+  test("a value cleared to nothing can't be applied until the person gives one", () => {
+    const one = request({
+      shape: valueShape,
+      returns: "tickets.priority",
+      apply: async () => ({ ok: true }),
+      mayApply: true,
+    });
+    const s = reduce(working(), ledger(answered({ answer: "high", current: null }), valueShape));
+    expect(agentRunActions(s, one, can).mayApply).toBe(true);
+    const cleared = reduce(s, { kind: "edit", draft: null });
+    expect(agentRunActions(cleared, one, can)).toMatchObject({ apply: true, mayApply: false, retry: true });
   });
 
   test("failed: Continue only when the agent said why; stopped: Try again", () => {

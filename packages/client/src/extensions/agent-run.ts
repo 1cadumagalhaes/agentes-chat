@@ -292,13 +292,14 @@ export function agentRunReducer(state: AgentRunState, event: AgentRunEvent): Age
 export interface AgentRunActions {
   /** "Use this" (the screen's own words when it gave some): there when the screen applies the answer. */
   apply: boolean;
-  /** Apply can be pressed: the person may make the screen's writes, and nothing is under way. */
+  /** Apply can be pressed: the person may make the screen's writes, there is a value to apply, nothing is under way. */
   mayApply: boolean;
   /** Copy: a text answer the screen doesn't apply. */
   copy: boolean;
   retry: boolean;
   /** Continue in the conversation with the agent: after an answer, or a failure the agent said why. */
   continue: boolean;
+  /** Stop: from the moment the request goes out (one still on its way stops as soon as the server takes it). */
   stop: boolean;
   /** Give access: nobody, or not the agent asked, reads the extension, and the person may give it. */
   grant: boolean;
@@ -320,7 +321,7 @@ export function agentRunActions(
     case "working":
     case "waiting":
       // A try again over an answer: the answer shows, and waits for the new one.
-      return { ...none, apply: hasAnswer && request.apply !== null, stop: state.run !== null };
+      return { ...none, apply: hasAnswer && request.apply !== null, stop: true };
     case "answered":
     case "applying": {
       const idle = state.phase === "answered";
@@ -328,7 +329,7 @@ export function agentRunActions(
       return {
         ...none,
         apply,
-        mayApply: apply && request.mayApply && idle,
+        mayApply: apply && request.mayApply && idle && state.draft !== null,
         copy: request.shape.kind === "text" && (!apply || !request.mayApply),
         retry: idle,
         continue: idle && can.talk,
