@@ -114,9 +114,7 @@ export function VideoBar({
           onHold={onHold}
           onScrub={setScrubAt}
         />
-        {parts.clock ? (
-          <Clock clock={clock} duration={duration} withLength={parts.length} scrubAt={scrubAt} />
-        ) : null}
+        {parts.clock ? <Clock clock={clock} duration={duration} withLength={parts.length} scrubAt={scrubAt} /> : null}
         {parts.sound ? (
           <PressScale
             to={0.9}
