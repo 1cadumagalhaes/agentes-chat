@@ -27,6 +27,7 @@ import { LoadFailed } from "../shared/FirstUse";
 import type { HeaderWordAction } from "../shared/parts";
 import { AtoBlocks, AtoNode, openMenu, PageEmpty } from "./AtoNodes";
 import { CoverExtension } from "./AtoVideo";
+import { closeRunsOf } from "./agent-run-store";
 import { barOf, extensionHref, holdsFields, nextToPresent, routeOfFrame } from "./logic";
 import { useExtensionPlatform } from "./platform";
 import {
@@ -175,23 +176,31 @@ function RunningView({
 }) {
   const orgId = useOrgId();
   const [sessionId] = useState(newSessionId);
-  const platform = useExtensionPlatform(ext, {
-    navigate: (to, p) => {
-      const go = () => router.push(extensionHref(ext.id, to, p));
-      const session = sessionOf(sessionId);
-      const over = session?.controller.getSnapshot()[1];
-      if (!session || !over) return go();
-      // From a sheet or a dialog: they close first, and the view opens once the page is in front again.
-      session.queued = go;
-      over.close();
+  const platform = useExtensionPlatform(
+    ext,
+    {
+      navigate: (to, p) => {
+        const go = () => router.push(extensionHref(ext.id, to, p));
+        const session = sessionOf(sessionId);
+        const over = session?.controller.getSnapshot()[1];
+        if (!session || !over) return go();
+        // From a sheet or a dialog: they close first, and the view opens once the page is in front again.
+        session.queued = go;
+        over.close();
+      },
+      back: () => goBack(),
     },
-    back: () => goBack(),
-  });
+    sessionId,
+  );
   const { controller, frames } = useAtoController({ orgId, extension: ext, view, params, platform, away: onAppAway });
   useEffect(() => {
     if (!controller) return;
     openSession(sessionId, controller, ext.id);
-    return () => endSession(sessionId, controller);
+    return () => {
+      endSession(sessionId, controller);
+      // An agent still working for this screen stops with it: nothing is left to take its answer.
+      closeRunsOf(sessionId);
+    };
   }, [sessionId, controller, ext.id]);
   const session = useSession(sessionId);
   const focused = useIsFocused();

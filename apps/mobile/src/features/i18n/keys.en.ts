@@ -3689,6 +3689,16 @@ export const featureKeysEn = {
     missionAi: "AI",
     missionLocked: "Who does the work is chosen before Start. The model can change any time.",
   },
+  /** An agent working in place on an extension's screen, in its sheet (ADR 0275). */
+  extensions: {
+    agentRun: {
+      /** Pulling the sheet down while the agent works: closing it stops the work. */
+      leaveTitle: "{{agent}} is still working",
+      leaveText: "Closing stops the work. Nothing was changed.",
+      keepOpen: "Keep open",
+      stopAndClose: "Stop and close",
+    },
+  },
   /** Linking the outside chat app in Notificações (ADR 0187). {{surface}} is that app's name, as the server sets it. */
   surface: {
     /** The row's state while a sender is linked. */

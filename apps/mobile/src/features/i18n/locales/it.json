@@ -3499,6 +3499,14 @@
     "missionAi": "IA",
     "missionLocked": "Chi fa il lavoro si sceglie prima di Avvia. Il modello si può cambiare in qualsiasi momento."
   },
+  "extensions": {
+    "agentRun": {
+      "leaveTitle": "{{agent}} sta ancora lavorando",
+      "leaveText": "Chiudere ferma il lavoro. Non è stato cambiato nulla.",
+      "keepOpen": "Lascia aperto",
+      "stopAndClose": "Ferma e chiudi"
+    }
+  },
   "surface": {
     "on": "Attivo",
     "codeText": "Invia il messaggio che si apre lì, poi torna qui.",

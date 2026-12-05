@@ -27,7 +27,7 @@ import {
   SkeletonList,
   useToast,
 } from "@/ui";
-import { router } from "@/ui/navigation";
+import { goBack, router } from "@/ui/navigation";
 import { openPage } from "../ai/parts";
 import { pickLevel } from "../connectors/pick-level";
 import { useOpenDm } from "../new/useOpenDm";
@@ -36,8 +36,9 @@ import { AgentFace } from "../shared/Face";
 import { LoadFailed, useEmptyLook } from "../shared/FirstUse";
 import { useDirectory } from "../shared/hooks";
 import { errorHaptic, Loaded, successHaptic } from "../shared/parts";
+import { heldRun, resumeGranted } from "./agent-run-store";
 import { dropHeldAsk, heldAskFor } from "./held-ask";
-import { atoIcon, extensionHref, grantDraft } from "./logic";
+import { agentRunHref, atoIcon, extensionHref, grantDraft } from "./logic";
 
 /**
  * Settings › Extensions (ADR 0275 §8), for who manages connectors, as the web's: the workspace's `.agentes`
@@ -193,8 +194,20 @@ function factsOf(t: TFunction, ext: ExtensionSummary) {
  * `suggest`: the agent "Give access" opened it for, from a screen whose words that agent couldn't read yet (ADR 0275
  * §8), as the web's dialog: first on the list at the level that reads (`grantDraft`), unsaved until Save in the bar,
  * which then goes on to its conversation with those words in the field. Only for who may change that agent.
+ *
+ * `run`: an agent's work in place waiting on this screen (its sheet's "Give access", `agent-run-store.ts`). Save goes
+ * back to it; however the screen goes, the request goes on (it starts once someone reads the extension) and its sheet
+ * shows again over the screen it came from, as the web's agents dialog closes over the agent's dialog.
  */
-export function ExtensionAgentsScreen({ extensionId, suggest }: { extensionId: string; suggest?: string | undefined }) {
+export function ExtensionAgentsScreen({
+  extensionId,
+  suggest,
+  run,
+}: {
+  extensionId: string;
+  suggest?: string | undefined;
+  run?: string | undefined;
+}) {
   const { t, i18n } = useTranslation();
   const { orgId, org } = useOrg();
   const dir = useDirectory();
@@ -203,8 +216,17 @@ export function ExtensionAgentsScreen({ extensionId, suggest }: { extensionId: s
   const list = useExtensions(orgId, i18n.language);
   const saved = useExtensionAgents(orgId, extensionId);
   const set = useSetAgentExtension(orgId);
-  // The words held for the suggested agent, taken once; they leave with this screen.
-  const [words] = useState(() => heldAskFor(extensionId, suggest));
+  // The work waiting on this screen, taken once: a key the app no longer holds (a link, a restart) is none.
+  const [waiting] = useState(() => (run && heldRun(run)?.granting ? run : null));
+  useEffect(
+    () => () => {
+      // Pushed once this screen is gone, over the screen the work came from.
+      if (waiting && resumeGranted(waiting)) setTimeout(() => router.push(agentRunHref(waiting)), 0);
+    },
+    [waiting],
+  );
+  // The words held for the suggested agent, taken once; they leave with this screen. Work waiting has none.
+  const [words] = useState(() => (waiting ? null : heldAskFor(extensionId, suggest)));
   useEffect(
     () => () => {
       if (suggest) dropHeldAsk(extensionId, suggest);
@@ -251,7 +273,8 @@ export function ExtensionAgentsScreen({ extensionId, suggest }: { extensionId: s
         saved: levelOf(suggested.id),
         picked,
         mayGrant: mayGrant && managesAgent(suggested),
-        hasWords: words !== null,
+        // Work waiting on it goes on with Save as words do.
+        hasWords: words !== null || waiting !== null,
       })
     : null;
   // Who may grant sees the agents they manage, each one changeable; anyone else (a link from elsewhere) reads who uses it.
@@ -273,9 +296,11 @@ export function ExtensionAgentsScreen({ extensionId, suggest }: { extensionId: s
         toast({ title: t("extensions.agent.saved", said), icon: "check" });
       }
       setGranted(true);
+      // Access given: the work waiting goes on in its sheet, over the screen it came from.
+      if (waiting) goBack();
       // Access given: the words go on to the agent, as the person asked before. Its conversation takes this screen's
       // place, so back from it is the extension's screen again.
-      if (words !== null && level !== "none") {
+      else if (words !== null && level !== "none") {
         openDm({ agentId: suggested.id }, { compose: true, text: words, replace: true });
       }
     } catch (err) {

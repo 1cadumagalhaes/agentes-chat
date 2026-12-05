@@ -3371,6 +3371,14 @@
     "missionAi": "AI",
     "missionLocked": "Wie het werk doet kies je vóór Start. Het model kan altijd veranderen."
   },
+  "extensions": {
+    "agentRun": {
+      "leaveTitle": "{{agent}} is nog bezig",
+      "leaveText": "Sluiten stopt het werk. Er is niets gewijzigd.",
+      "keepOpen": "Open laten",
+      "stopAndClose": "Stoppen en sluiten"
+    }
+  },
   "surface": {
     "on": "Aan",
     "codeText": "Stuur het bericht dat daar opent en kom dan hier terug.",

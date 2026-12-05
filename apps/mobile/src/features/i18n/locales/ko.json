@@ -3231,6 +3231,14 @@
     "missionAi": "AI",
     "missionLocked": "작업할 주체는 시작 전에 고릅니다. 모델은 언제든 바꿀 수 있어요."
   },
+  "extensions": {
+    "agentRun": {
+      "leaveTitle": "{{agent}}이(가) 아직 작업하고 있어요",
+      "leaveText": "닫으면 작업이 중지돼요. 아무것도 바뀌지 않았어요.",
+      "keepOpen": "열어 두기",
+      "stopAndClose": "중지하고 닫기"
+    }
+  },
   "surface": {
     "on": "켜짐",
     "codeText": "그곳에서 열리는 메시지를 보낸 다음 여기로 돌아오세요.",

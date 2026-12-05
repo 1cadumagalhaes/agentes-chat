@@ -3231,6 +3231,14 @@
     "missionAi": "AI",
     "missionLocked": "Siapa yang mengerjakan dipilih sebelum Mulai. Modelnya bisa diubah kapan saja."
   },
+  "extensions": {
+    "agentRun": {
+      "leaveTitle": "{{agent}} masih bekerja",
+      "leaveText": "Menutup akan menghentikan pekerjaan. Tidak ada yang diubah.",
+      "keepOpen": "Biarkan terbuka",
+      "stopAndClose": "Hentikan dan tutup"
+    }
+  },
   "surface": {
     "on": "Aktif",
     "codeText": "Kirim pesan yang terbuka di sana, lalu kembali ke sini.",

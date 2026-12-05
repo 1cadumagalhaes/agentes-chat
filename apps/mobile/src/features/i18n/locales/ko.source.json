@@ -8204,6 +8204,18 @@
   "aiHub.missionLocked": {
     "value": "Who does the work is chosen before Start. The model can change any time."
   },
+  "extensions.agentRun.leaveTitle": {
+    "value": "{{agent}} is still working"
+  },
+  "extensions.agentRun.leaveText": {
+    "value": "Closing stops the work. Nothing was changed."
+  },
+  "extensions.agentRun.keepOpen": {
+    "value": "Keep open"
+  },
+  "extensions.agentRun.stopAndClose": {
+    "value": "Stop and close"
+  },
   "surface.on": {
     "value": "On"
   },

@@ -369,10 +369,22 @@ function ToneWords({ tone, text, variant = "body" }: { tone: Tone; text: string;
   );
 }
 
-/** A field's value as words: a status in its tone, a person with their face, a link through the host. */
-function ValueLine({ value, variant = "body" }: { value: RValue; variant?: TextVariant }) {
+/**
+ * A field's value as words: a status in its tone, a person with their face, a link through the host. `lines`: at most
+ * that many lines of text (what a record holds now, under the value an agent suggests: ADR 0275).
+ */
+export function ValueLine({
+  value,
+  variant = "body",
+  lines,
+}: {
+  value: RValue;
+  variant?: TextVariant;
+  lines?: number;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const fit = lines ? { numberOfLines: lines } : {};
   switch (value.kind) {
     case "empty":
       return (
@@ -382,14 +394,18 @@ function ValueLine({ value, variant = "body" }: { value: RValue; variant?: TextV
       );
     case "text":
       return (
-        <Text variant={variant} selectable>
+        <Text variant={variant} selectable {...fit}>
           {value.text}
         </Text>
       );
     case "status":
       // A choice at the other values' weight, colored only by a tone of its own (a stage's): never semibold.
       return (
-        <Text variant={variant} style={value.tone === "neutral" ? null : { color: toneColor(colors, value.tone) }}>
+        <Text
+          variant={variant}
+          style={value.tone === "neutral" ? null : { color: toneColor(colors, value.tone) }}
+          {...fit}
+        >
           {value.text}
         </Text>
       );
@@ -403,6 +419,7 @@ function ValueLine({ value, variant = "body" }: { value: RValue; variant?: TextV
           accessibilityHint={hostOf(value.href)}
           onPress={value.open}
           style={{ color: colors.agent }}
+          {...fit}
         >
           {value.text}
         </Text>

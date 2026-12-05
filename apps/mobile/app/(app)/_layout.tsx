@@ -175,6 +175,8 @@ function AppSheets() {
       <Sheet.Screen name="chart" options={full} />
       {/* An extension's dialog (ADR 0275 §8): the system's sheet, fitted to its form or its question. */}
       <Sheet.Screen name="extension-dialog/[frame]" options={auto} />
+      {/* An agent working in place on an extension's screen (ADR 0275): its steps, then its answer to edit. */}
+      <Sheet.Screen name="extension-agent/[run]" options={auto} />
       {/* A section from the iPhone's toolbar (Drive, Agents, Inbox, Connectors): the app's screens again, inside a
           sheet with a stack of its own, the section's first (`(main,sheet)/_layout`: the `(sheet)` copy). */}
       <Sheet.Screen name="(sheet)" options={full} />

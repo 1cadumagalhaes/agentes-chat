@@ -360,7 +360,7 @@ export function sameItems<T>(prev: readonly T[], next: readonly T[]): readonly T
  */
 export interface EventLineView extends NoticeView {
   kind: "notice";
-  icon: "clock" | "agent" | "chat" | "check" | "bell" | "info";
+  icon: "clock" | "agent" | "chat" | "check" | "bell" | "info" | "puzzle";
 }
 
 const NOTICE_ICON: Record<string, EventLineView["icon"]> = {
@@ -369,6 +369,8 @@ const NOTICE_ICON: Record<string, EventLineView["icon"]> = {
   agent_note: "chat",
   wait_result: "check",
   wake_skipped: "info",
+  // An agent's work on an extension's screen, gone on here: the extensions' mark, as the web's line.
+  screen_run: "puzzle",
 };
 
 export function eventLineOf(

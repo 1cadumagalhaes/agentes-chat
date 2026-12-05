@@ -3651,6 +3651,14 @@
     "missionAi": "AI",
     "missionLocked": "Kto wykonuje pracę, wybiera się przed startem. Model można zmienić w każdej chwili."
   },
+  "extensions": {
+    "agentRun": {
+      "leaveTitle": "{{agent}} wciąż pracuje",
+      "leaveText": "Zamknięcie zatrzyma pracę. Nic nie zostało zmienione.",
+      "keepOpen": "Zostaw otwarte",
+      "stopAndClose": "Zatrzymaj i zamknij"
+    }
+  },
   "surface": {
     "on": "Włączone",
     "codeText": "Wyślij wiadomość, która się tam otworzy, a potem wróć tutaj.",

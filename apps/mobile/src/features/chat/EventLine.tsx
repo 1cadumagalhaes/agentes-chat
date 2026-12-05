@@ -1,4 +1,4 @@
-import { type Message, useApi } from "@agenteschat/client";
+import { type Message, useApi, useExtensions } from "@agenteschat/client";
 import { type ConsultNoticeFold, handOffOf, pairItemOf } from "@agenteschat/client/lib/consult-group";
 import { agentsByAnyHandle } from "@agenteschat/client/lib/directory";
 import { errorText } from "@agenteschat/client/lib/errors";
@@ -41,12 +41,16 @@ export const EventLine = memo(function EventLine({
   fold?: ConsultNoticeFold;
   gap: number;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const dir = useRowDirectory();
   const when = useWhen();
   const keep = `event:${message.id}`;
   const [open, setOpen] = useState(() => keptOpen(keep));
   const inset = useQuietInset();
+  // An agent's work on an extension's screen names the extension as the app does (Settings › Extensions, in the
+  // reader's language), not in the package's own language it was sent in. Only that line asks for the list.
+  const orgId = useOrgId();
+  const extensions = useExtensions(orgId, i18n.language, noticeOf(message.meta)?.kind === "screen_run");
   // A person stopped one of the agent's tasks (ADR 0128): its own line, with the reason, or a way to give one.
   const stopped = stoppedNoticeOf(message.meta);
   if (stopped) return <StoppedLine message={message} notice={stopped} gap={gap} />;
@@ -81,6 +85,7 @@ export const EventLine = memo(function EventLine({
     agentByHandle: (handle) => agentsByAnyHandle([...dir.agentById.values()]).get(handle.toLowerCase())?.name ?? null,
     nameOf: (m) => (m.type === "agent" ? (dir.anyAgent(m.id)?.name ?? null) : (dir.memberById.get(m.id)?.name ?? null)),
     list: (names) => joinNames(names, t),
+    extensionName: (id) => extensions.data?.find((e) => e.id === id)?.name ?? null,
   });
   if (consulted)
     return (

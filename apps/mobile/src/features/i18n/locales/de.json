@@ -3371,6 +3371,14 @@
     "missionAi": "KI",
     "missionLocked": "Wer die Arbeit macht, wird vor dem Start gewählt. Das Modell lässt sich jederzeit ändern."
   },
+  "extensions": {
+    "agentRun": {
+      "leaveTitle": "{{agent}} arbeitet noch",
+      "leaveText": "Schließen stoppt die Arbeit. Nichts wurde geändert.",
+      "keepOpen": "Geöffnet lassen",
+      "stopAndClose": "Stoppen und schließen"
+    }
+  },
   "surface": {
     "on": "An",
     "codeText": "Sende die Nachricht, die sich dort öffnet, und komm dann hierher zurück.",
