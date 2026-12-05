@@ -4,10 +4,10 @@ import { join } from "node:path";
 import { workAuraWidth } from "@agenteschat/ui/agent/aura";
 
 /*
- * The conversation's bar on iOS (ADR 0128 addendum of 2026-12-02): the system's back button, the pill in the middle of
- * the screen and "…" alone, in every conversation; "…" the system's menu with what had a button of its own first, or,
- * with nothing but options (a person's DM, a thread), the app's sheet as before. On Android and in a pane's bar (ADR
- * 0212) the buttons stay as they were.
+ * The conversation's bar (ADR 0128 addenda of 2026-12-02 and 2026-12-05): "…" alone outside a pane, a menu with what
+ * had a button of its own first, or, with nothing but options (a person's DM, a thread), the app's sheet as before. On
+ * iOS the system's back button and the pill in the middle of the screen; on Android Material's title at the bar's
+ * start and "⋮" with Material's menu. In a pane's bar (ADR 0212) the buttons stay as they were.
  */
 const src = (file: string) => readFileSync(join(import.meta.dir, "../src", file), "utf8");
 const body = (source: string, start: string, end: string) => {
@@ -19,14 +19,15 @@ const body = (source: string, start: string, end: string) => {
 describe("iOS's conversation bar: back · pill · '…', whatever the conversation", () => {
   const header = src("features/chat/screen/ChatHeader.tsx");
 
-  test("outside a pane every conversation's pill gets the centred room; Android and a pane keep their buttons", () => {
-    expect(header).toContain("const menuBar = IOS && pane === null;");
-    expect(header).toContain("const sides = menuBar ? (layout.sides ?? undefined) : undefined;");
+  test("outside a pane '…' alone on both platforms, iOS's pill in the centred room; a pane keeps its buttons", () => {
+    expect(header).toContain("const menuBar = pane === null;");
+    expect(header).toContain("const centred = IOS && menuBar;");
+    expect(header).toContain("const sides = centred ? (layout.sides ?? undefined) : undefined;");
     // A DM's, a channel's (and a personal group conversation's) and a thread's pill alike.
     expect(header.match(/ {10}sides=\{sides\}/g)).toHaveLength(3);
     // One bar component whatever it lists, so the pill isn't made anew as a thread or a code session loads.
     expect(header).toMatch(/\{menuBar \? \(\s*<MenuBar\s/);
-    // The drawn counts stay on Android's bar and a pane's, never on iOS's own.
+    // The drawn counts stay on a pane's bar only: outside one they are rows of "…"'s menu, on Android too.
     expect(header).toContain("hasBar && !menuBar && (tasksButton || queueButton) ? (");
     const pills = src("features/chat/screen/pills.tsx");
     // Every pill hands the bar's sides on (`PillHands`), the room `HeaderPill` takes from them.
