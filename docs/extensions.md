@@ -9,16 +9,18 @@ Nothing in it is code. The platform reads the package, draws its screens with it
 rest of the app, in the person's language, light or dark, on the web and on the phone), keeps its records, and turns
 its tables into tools for agents. The decision behind it is [ADR 0275](adr/0275-extensions-agentes-packages.md).
 
-Seven complete examples live in [`examples/extensions`](../examples/extensions): `crm` (a pipeline board, contacts and
+Eight complete examples live in [`examples/extensions`](../examples/extensions): `crm` (a pipeline board, contacts and
 an overview), `support` (an inbox of tickets with their conversations), `hiring` (jobs, candidates on a board, their
 interviews and each candidate's timeline of notes), `courses` (video courses that
 [come with the package](#content-that-comes-with-the-package): each lesson is a [video](#videos) that saves where each
 person stopped), `expenses` (expenses filed with their receipts, approved on a board where every move asks first,
 reports by category, person and month, and a policy that comes with the package and flags what goes over),
-`projects` (a board, a filtered list, updates and an overview per project, with tasks people hand to agents) and
+`projects` (a board, a filtered list, updates and an overview per project, with tasks people hand to agents),
 `knowledge` (articles that come with the package and read in both languages, "Did this help?" votes, questions
-answered in place by people and agents, and a page of what helps). Between them they use every component, action,
-event and confirmation option.
+answered in place by people and agents, and a page of what helps) and `github` (the repositories a team watches, read
+from GitHub's API through an [outside service](#outside-services) with a token kept in the workspace's Vault: open
+pull requests with their checks, workflow runs, issues, and re-running a failed run, which asks first). Between them
+they use every component, action, event and confirmation option.
 
 ## What the platform guarantees
 
@@ -37,6 +39,10 @@ These hold for every package, whoever made it:
 - **A video plays only when the person presses play.** Until then it's a cover the app draws and nothing is fetched. A
   file's whole address is on its cover; a video site plays in a page of the server's own, which can show only
   YouTube's, Vimeo's and Loom's players.
+- **Outside services are reached only by the server.** A package reaches only the hosts its `connections.json` names,
+  only with the calls it declares there. Our server makes every request, keeps the keys in the workspace's Vault and
+  gives screens and agents the answer mapped to the fields a call keeps: no key, free address or raw answer ever
+  reaches a browser, a phone or the package.
 - **Everything has a limit** (see [Limits](#limits)), and a package past one is refused with the limit named, never
   cut short.
 
@@ -66,6 +72,7 @@ records and the agents' access stay.
 extension.json         the manifest (required)
 data/schema.json       its tables
 data/content/<t>.json  the records a content table comes with (see Content that comes with the package)
+connections.json       the outside services it reaches and the calls it makes there (see Outside services)
 views/<name>.json      its screens, one per file
 locales/<tag>.json     its texts, one file per language
 agents.md              what agents with access should know
@@ -442,10 +449,11 @@ verb:
 | `{ "copy": "=item.email" }` | Copies a text. |
 | `{ "refresh": true }` | Runs the view's queries again (or `["deals"]`, only those). |
 | `{ "if": "=state.q != ''", "then": […], "else": […] }` | Runs one list or the other. |
+| `{ "call": "tracker.close", "params": { "number": "=params.number" }, "failed": […] }` | Makes one of the package's [outside service](#outside-services) calls through the server; a write that is sensitive asks first. If it fails, the actions in `failed` run instead of the rest, with `failure`. See [The call action](#the-call-action). |
 
-After a `data.insert` or `data.update`, the next actions read `result`, the record as saved: `"=result.company"`. If a
-write is refused (a required field left empty, a value of the wrong type), the actions after it don't run: a form
-shows each problem under its field, and anywhere else the person sees what went wrong.
+After a `data.insert` or `data.update`, the next actions read `result`, the record as saved: `"=result.company"` (after
+a `call`, its answer). If a write is refused (a required field left empty, a value of the wrong type), the actions
+after it don't run: a form shows each problem under its field, and anywhere else the person sees what went wrong.
 
 Any action may carry `"confirm"`, a question asked before it runs:
 `{ "data.delete": "deals", "id": "=params.id", "confirm": { "t": "deal.deleteConfirm" } }`. A delete, or an operation
@@ -578,8 +586,9 @@ A text that starts with `=` is a formula, like a spreadsheet's: `"=count(data.de
 - **Values**: numbers, `'text'` or `"text"`, `true`, `false`, `null`, lists `[1, 2]` and objects `{ a: 1 }`.
 - **Names**: `state`, `data`, `params`, `user` (`user.id`, `user.name`), and where a component or an event gives them:
   `item` and `index` (each element of a collection), `form` (a form's values), `value` (what an input or a composer
-  gave), `to` (where a card was dropped), `column` (a board's column), `result` (the record a write saved),
-  `position`, `duration` and `percent` (a video's `progress` and `end`).
+  gave), `to` (where a card was dropped), `column` (a board's column), `result` (the record a write saved, or a
+  call's answer), `failure` (why a call failed, in its `failed` actions), `position`, `duration` and `percent` (a
+  video's `progress` and `end`).
 - **Operators**: `.` and `[]` to read, `+` (also joins text), `-`, `*`, `/`, `%`, `==`, `!=`, `<`, `<=`, `>`, `>=`,
   `&&`, `||`, `!`, `??` (the right side when the left is null) and `? :`.
 - Dates are ISO text: `'2026-12-04'`, `'2026-12-04T13:00:00Z'`.
@@ -595,9 +604,521 @@ List functions take, as their second argument, a formula with `it` for each elem
 | Formatting | `number(n, digits?)`, `money(n, currency?)` (the workspace's currency when left out), `percent(n, digits?)`, `compact(n)`, `date(d, style?)` (`short`, `medium`, `long`, `time`, `datetime`, `month`, `weekday`), `ago(d)`, `plural(n, one, other)`, in the person's language and time zone |
 | Dates | `today()`, `now()`, `daysBetween(a, b)`, `addDays(d, n)` |
 | The package | `label(table, field, id)`, `tone(table, field, id)` and `order(table, field, id)` (its place, from 0, to sort by the field's own order) of a choice option, `person(id)` (a person's or an agent's name), `t(key, params?)` (a text of its languages) |
+| Outside services | `problem(query, code?)` (a call query's [problem](#problems), or null; with a code, whether it's that one), `loading(query)` (true while a query reads for an input it has no answer for yet) |
 
 A formula that goes wrong (a wrong type, a missing value) gives an empty value instead of breaking the screen, and
 each one has a budget: 2,000 characters written, nesting 48 deep, 50,000 steps.
+
+## Outside services
+
+A package may reach up to four outside services: APIs it reads, or where it changes something for people. It declares
+each one in `connections.json`, with every call it may make there. Only our server makes the calls: a screen or an
+agent names a declared call and gives its values, and the server builds exactly the request the declaration allows,
+adds the workspace's key from its Vault, sends it to the declared host and gives back the answer mapped to the fields
+the call keeps, or a [problem](#problems). The decision behind it is [ADR 0276](adr/0276-extension-connections.md),
+and the [`github`](../examples/extensions/github) example shows it at work.
+
+This version builds a key pasted once for the workspace, sent in a header, to a host the package names. The file has
+room for more (a host each workspace sets, each person's own account, signing in to the service, linking a service's
+own accounts); until a version builds one, `check` refuses it with `ato.not_supported`, so a package never asks for
+what the platform can't do yet.
+
+### connections.json
+
+```json
+{
+  "ato": "2026-12",
+  "connections": {
+    "tracker": {
+      "label": { "t": "tracker.label" },
+      "host": "api.example.com",
+      "headers": { "Example-Version": "2026-01" },
+      "credentials": {
+        "workspace": {
+          "get": "paste",
+          "parts": { "token": { "label": { "t": "tracker.token" } } },
+          "send": [{ "header": "Authorization", "scheme": "Bearer", "value": "{token}" }],
+          "help": { "t": "tracker.keyHelp" },
+          "url": "https://example.com/settings/tokens",
+          "check": { "call": "me", "account": "name" }
+        }
+      },
+      "calls": {
+        "me": {
+          "label": { "t": "calls.me" },
+          "path": "/v1/me",
+          "agents": false,
+          "result": { "fields": { "name": "name" } }
+        },
+        "project": {
+          "label": { "t": "calls.project" },
+          "path": "/v1/projects/{project}",
+          "params": { "project": { "type": "text", "max": 60, "label": { "t": "params.project" } } },
+          "result": {
+            "fields": {
+              "name": "name",
+              "openTasks": { "path": "open_tasks", "type": "number" },
+              "url": { "path": "html_url", "type": "url" }
+            }
+          },
+          "errors": { "not_found": { "t": "problems.projectNotFound" } }
+        },
+        "tasks": {
+          "label": { "t": "calls.tasks" },
+          "description": { "t": "calls.tasksAbout" },
+          "path": "/v1/projects/{project}/tasks",
+          "query": { "state": "open", "per_page": "50" },
+          "params": {
+            "project": { "type": "text", "max": 60, "label": { "t": "params.project" } },
+            "assignee": { "type": "text", "max": 60, "label": { "t": "params.assignee" } }
+          },
+          "result": {
+            "list": "items",
+            "key": "number",
+            "max": 50,
+            "fields": {
+              "number": { "path": "number", "type": "number" },
+              "title": { "path": "title", "max": 200 },
+              "assignee": "assignee.name",
+              "due": { "path": "due_on", "type": "date" },
+              "labels": { "path": "labels", "type": "texts", "item": "name" },
+              "blocked": { "path": "blocked_by", "type": "present" }
+            }
+          }
+        },
+        "close": {
+          "label": { "t": "calls.close" },
+          "description": { "t": "calls.closeAbout" },
+          "method": "POST",
+          "path": "/v1/projects/{project}/tasks/{number}/close",
+          "params": {
+            "project": { "type": "text", "max": 60, "label": { "t": "params.project" } },
+            "number": { "type": "number", "integer": true, "min": 1, "label": { "t": "params.number" } },
+            "reason": { "type": "text", "choices": ["done", "duplicate"], "required": true }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+The file names the version of Ato it's written in, and its services by name:
+
+| Key | |
+| --- | --- |
+| The name (`tracker`) | Lowercase letters and digits, up to 16, and not one of the package's tables: agents' tools start with it. |
+| `label` | The service's name as people see it: in the review, in Settings and in its problems ("Tracker isn't answering"). |
+| `host` | The one host its calls go to, a public name: `api.example.com`, lowercase, with no `https://`, port or path. One service per host. |
+| `headers` | Up to 8 fixed headers every call sends, like an API's version: printable text, up to 256 characters each. Not one our server sets or one that would change where a request goes or what it does (`Host`, `Authorization`, `Cookie`, `User-Agent`, `Content-Type`, `Origin`, `Referer`, the method overrides, any `Proxy-*`, `X-Forwarded-*`, `Sec-*`, `CF-*` or `Agentes-*`), and not a key's header. |
+| `credentials` | The key its calls need (see [Keys](#keys)). Without one, its calls go out with no key, to a public API. |
+| `identity` | `true` on your own service: each call carries a signed statement of who is asking (see [Your own service: who is asking](#your-own-service-who-is-asking)). |
+| `calls` | Up to 20, by name: a letter, then letters and digits, up to 24 (`tasks`, `closeTask`). |
+
+**Hosts.** `check` refuses an address (`10.0.0.5`), a port, `localhost` and the names that only resolve inside a
+network (`.local`, `.localhost`, `.internal`, `.lan`, `.home.arpa`, `.test`, `.example`, `.invalid`, `.corp`,
+`.intranet`). On every call the server resolves the name again and won't connect to an address that isn't public; it
+speaks only HTTPS, never follows a redirect (a 3xx answer is the problem `moved`) and never calls its own address.
+
+### Keys
+
+```json
+"credentials": {
+  "workspace": {
+    "get": "paste",
+    "parts": { "token": { "label": { "t": "tracker.token" } } },
+    "send": [{ "header": "Authorization", "scheme": "Bearer", "value": "{token}" }],
+    "help": { "t": "tracker.keyHelp" },
+    "url": "https://example.com/settings/tokens",
+    "check": { "call": "me", "account": "name" },
+    "expiry": { "header": "Example-Token-Expires" }
+  }
+}
+```
+
+| Key | |
+| --- | --- |
+| `workspace` | The workspace's key: one for everyone, added by someone who manages credentials. |
+| `get` | `paste`: they paste it once. |
+| `parts` | What they paste: one part, `{ "label", "secret"?, "help"? }`, secret unless it says `"secret": false`. |
+| `send` | Where it goes on every call: `{ "header", "scheme"?, "value" }`, `{token}` standing for the part. Above, `Authorization: Bearer <the key>`. |
+| `help` | Up to 400 characters under the field: where to make the key and what access to give it. |
+| `url` | The `https` page where the key is made, linked as "Where to get it". |
+| `check` | A read that needs no values, made with the key before it is kept: if the service refuses the key, nothing is saved. `account` names a field of its record, shown as "Connected as …". |
+| `expiry` | An answer header saying when the key stops working: an HTTP date, ISO 8601, `2027-03-01 09:00:00 UTC` or seconds since 1970. It's read on the check, then at most hourly. |
+
+**Where people add it.** Once the extension is installed, its row in **Settings › Extensions** shows **Add key**.
+Later, the row's menu › **Outside services** shows each service with "Connected as …", the key's last four
+characters and when it was last used, with **Replace key**, **Remove** and **Who may use it**. Only people who manage
+credentials add, pick or replace a key; **Use a saved key** picks a team key already in the Vault. A screen never asks
+for a key: one that needs it says so (see [In views](#in-views)).
+
+**What happens to it.**
+
+- It's kept in the workspace's Vault, sealed, as a team key bound to this one service. A key added here is kept for
+  the extension only (agents' commands on a computer never get it), and a key serves one extension's service at a
+  time.
+- It's sent only to the service's host, only where `send` puts it, and only by our server, opened in memory for one
+  call. No browser or phone ever gets it (the apps show its last four characters), no log holds it, and an answer that
+  echoes it back has it replaced by `[hidden]` before anything reads the answer.
+- The Vault decides who may use it, at every call. People outside the key's audience there get the problem
+  `key_not_shared`, and an agent uses it only when the Vault lets that agent use it.
+- A key the service refuses is marked to reconnect, and the people who manage credentials hear it once; the next
+  success clears it. Three days before a known expiry they get a notice, and another when it expires: from then on
+  calls are refused until someone replaces the key.
+- An update that sends the key another way, or to another host, removes it (see
+  [The review and updates](#the-review-and-updates)), so a key never goes anywhere it wasn't saved for. Removing the
+  extension deletes the keys added for it and unbinds the ones picked from the Vault.
+
+Ask for a key made only for your extension, with only the access its calls need, and say how in `help` and in your
+README: everyone in the key's audience, and the agents allowed to use it, act with it at the service.
+
+### Calls
+
+| Key | |
+| --- | --- |
+| `label` | What it does, up to 60 characters: an agent's tool, an approval card and a confirmation's button say it. |
+| `description` | For agents, up to 400 characters: what it answers, or what it changes. |
+| `method` | `GET`, the default, reads. `POST`, `PUT`, `PATCH` and `DELETE` write. |
+| `path` | A template on the host, up to 12 segments: `/v1/projects/{project}/tasks`. A `{param}` fills a whole segment and its value is encoded, so a `/`, `?`, `#` or `%` in it never reaches another endpoint: `release/1.2` goes as `release%2F1.2`. No `.` or `..` segment, `//` or `/` at the end. |
+| `query` | Up to 20 fixed entries, sent as written: `{ "per_page": "50" }`. |
+| `params` | Up to 12 values a screen or an agent gives (below). |
+| `result` | What a read keeps of the JSON answer (see [Results](#results)). A read needs one; a write without one answers only that it worked. |
+| `sensitive` | Writes only, and `true` unless the write says `false`: a person confirms it on a screen, and an agent's call waits for a person's approval. |
+| `agents` | `false` keeps it from agents, for a call only screens need (reading who the key signs in as). |
+| `credential` | Whose key it uses. Today there is one, the workspace's, and it's the default. |
+| `errors` | The package's own words for a [problem](#problems) of this call, up to 300 characters each: `{ "not_found": { "t": "problems.projectNotFound" } }`. |
+
+A param:
+
+| Key | |
+| --- | --- |
+| `type` | `text`, `number` or `boolean`. A path param is text or a number. |
+| `in` | `path`, `query` or, for a write, `body`. Left out: `path` when the path names it, else `body` for a write and `query` for a read. |
+| `required` | A path param always is. A query or body param is when it says `true`; an optional one left empty isn't sent. |
+| `label` | Up to 60 characters: what agents and the review call it. |
+| `max` | Text: its longest value (100 when left out, at most 500). A number: its highest. |
+| `min`, `integer` | Numbers only: the lowest value, and whole numbers only. |
+| `choices` | Text only: the only values it takes, up to 50. |
+
+**What leaves.** Exactly the declared request: the method; `https://`, the host and the filled path; the fixed query
+entries, then the query params given; for a write, its body params as one flat JSON object. Its headers are the
+package's fixed ones, the key where `send` puts it, `Accept: application/json` (unless the package sets its own),
+`User-Agent: agentes-extension/1 (<id>)`, `Agentes-Request-Id` (a new id for each request, also in the workspace's
+audit log) and, to your own service, `Agentes-Identity`. Nothing about the person goes with it: no cookie, no IP
+address, no name.
+
+### Results
+
+```json
+"result": {
+  "list": "items",
+  "key": "number",
+  "max": 50,
+  "fields": {
+    "number": { "path": "number", "type": "number" },
+    "title": { "path": "title", "max": 200 },
+    "assignee": "assignee.name",
+    "labels": { "path": "labels", "type": "texts", "item": "name" },
+    "blocked": { "path": "blocked_by", "type": "present" }
+  }
+}
+```
+
+A result is a **record**, `{ "at"?, "fields" }`: the object the answer is, or the one at `at` (`"resources.core"`).
+Or it's a **list**, `{ "list", "key", "max"?, "fields" }`: the array at `list` (`""` when the answer is the array), its
+first `max` items, at most 100. Each item gets an `id`, its `key` field as text; an item without one, or with one an
+earlier item had, is left out.
+
+A field is where its value is in the object, a path of up to 8 keys (`"assignee.name"`; a number reads an array's
+element, `"labels.0.name"`), or `{ "path", "type"?, "item"?, "max"? }`. A result keeps up to 30 fields, each named with
+a letter, then letters and digits, and never `id`.
+
+| Type | Keeps |
+| --- | --- |
+| `text`, the default | A text, cut at `max` characters (500 when left out, at most 4,000); a number or true/false as text. |
+| `number` | A number. |
+| `boolean` | True or false. |
+| `date` | A text that reads as a date, such as ISO 8601. |
+| `url` | An `http` or `https` address. |
+| `present` | Whether the answer has a value there: true or false. |
+| `texts` | The texts of an array, up to 50 of 200 characters; `item` says where the text is in each element (`"name"`). |
+
+A field the answer lacks, or that holds another type, is null (an empty list for `texts`), so a service adding or
+dropping a field never breaks a screen. An answer that isn't JSON, or whose `at` isn't an object or `list` an array,
+is the problem `bad_answer`, and so is a mapped value over 256 KB. What a call keeps is all anyone gets: screens and
+agents never see the rest of the answer, and the audit log keeps none of it.
+
+### In views
+
+A view reads a call the way it reads a table, with a query whose `from` is `<connection>.<call>`:
+
+```json
+"data": {
+  "project": { "from": "tracker.project", "params": { "project": "=params.project" } },
+  "tasks": {
+    "from": "tracker.tasks",
+    "params": { "project": "=params.project", "assignee": "=state.assignee" },
+    "when": "=state.tab == 'tasks'"
+  }
+}
+```
+
+| Key | |
+| --- | --- |
+| `from` | A read of this package, `<connection>.<call>`. A write runs only from [the `call` action](#the-call-action). |
+| `params` | The call's values: literals, or formulas over `state`, `params` and `user` (and `item` with `each`). A required one that comes out empty sends nothing, and the query holds null. |
+| `when` | A formula: the call is made only while it's true, and the query holds null otherwise. Use it on tabs, so a tab nobody opens costs nothing. |
+| `each` | Another query of this view whose value is a list (of a table, or of a call, but not another `each`): one call per item, for its first 10, with `item` the item. |
+
+`each` is how a page shows something from the service for each of a few records, like the open tasks of each project
+the team follows:
+
+```json
+"followed": { "from": "projects", "order": "name", "limit": 10 },
+"summaries": { "from": "tracker.project", "each": "followed", "params": { "project": "=item.slug" } }
+```
+
+A call query holds the record, or the list with each item's `id`, once it has answered. It holds null before then,
+while `when` is false or a required value is empty, and when the call failed. With `each`, it holds one entry per
+item, `{ of, value, problem }`: `of` is the item's `id`, `value` its answer or null, and `problem` its problem
+(`{ code, status, retryAt }`) or null. A row finds its own with `first(data.summaries, it.of == item.id)`. When the
+source reads again, entries whose values didn't change keep their answer and aren't asked again.
+
+**When it reads.** With the view's first load (the view waits for it, as for a table), then only when its values
+change, and on a `refresh`. Never on a timer, when the window comes back or when a table changes: an outside service
+doesn't tell us when something changed there, and nothing polls it. Give the page a Refresh button,
+`{ "refresh": true }` (or `["tasks"]`, those only). While a call query reads again, it keeps its last answer.
+
+**When it fails.** A failed call never blanks the screen, and never passes for "nothing here". A view that reads a
+call has a `Page` at its root, and the app puts up to two notices at the top of the page, one per service and
+problem, most severe first, in the person's language ("Tracker refused the workspace's key. Someone who manages
+credentials can reconnect it.") or in the call's `errors` words. An `each` gets a notice only when all its entries
+failed the same way: one item's problem belongs to that item, so show it on its row.
+
+Two formulas tell a view more:
+
+- `problem('tasks')` is the query's problem, or null, and `problem('tasks', 'key_missing')` whether it's that one. A
+  view that shows its own state for a problem gets no notice for it, like the `github` example's home page before a
+  key is added: an `Empty` with `"visible": "=problem('key', 'key_missing')"` that says who adds it and where. Any
+  other problem still gets its notice.
+- `loading('tasks')` is true while a query reads for values it has no answer for yet (a tab just opened, a list
+  whose source changed), so a list doesn't say "No tasks" while they're on their way:
+  `"=loading('tasks') ? t('loading') : t('tasks.empty')"`.
+
+Never draw a sign-in, or a field for a key: the app adds keys in Settings, and a screen that needs one says so.
+
+### The call action
+
+```json
+{
+  "call": "tracker.close",
+  "params": { "project": "=params.project", "number": "=params.number", "reason": "done" },
+  "failed": {
+    "if": "=failure.code == 'forbidden'",
+    "then": { "set": { "refused": true } },
+    "else": { "toast": "=failure.text", "tone": "danger" }
+  }
+}
+```
+
+- A sensitive write asks first, in the app's own words: "Close the task on Tracker?" and "Tracker will be asked to do
+  this now.", with the call's label on the button. It takes no `confirm` of its own.
+- The actions after it read `result`, the answer as the call's `result` maps it (null for a write without one).
+- If it fails, the actions after it don't run. With `failed`, those actions run instead, with `failure`:
+  `{ code, status, retryAt, text }`, `text` being the problem in words (the call's `errors`, or the app's). Without
+  `failed`, the person sees the problem in a short message.
+- Values the call can't take (a required one empty, a text too long, a choice it doesn't list) send nothing, and give
+  the problem `rejected`.
+- A read can run from an action too: the `github` example's "Add repository" form reads the repository before it
+  keeps it, so it keeps GitHub's spelling of the name and its default branch.
+- Nothing reads again by itself after a write. Add `{ "refresh": true }` after it or, when the service takes a moment
+  to show the change, tell the person to look again in a moment.
+
+### Agents and outside services
+
+Each call a package offers agents is a tool, `<prefix>_<connection>_<call>` (`tracker_tracker_tasks` for
+`acme.tracker`), described by the call's `label` and `description`, with its params (their labels, types, limits and
+choices) as the tool's input. An agent gets them with its level in the extension (see [Agents](#agents)): the reads at
+**Read**, the writes at **Read and write**.
+
+- A sensitive write becomes an approval card in the conversation, with the agent's reason and where the request goes
+  (`POST api.example.com/v1/projects/web/tasks/42/close · with the workspace's key`), and runs only once a person
+  approves it. From a routine, a write follows the routine's rules for actions outside the workspace: it asks a person
+  first unless the routine's creator let it act on its own.
+- Every call is checked before it runs or anyone is asked: still declared and the same kind of call, values it takes,
+  a person behind the run who could make it from a screen, a key the Vault lets the run use, and an address and body
+  that don't carry out what the agent read in private.
+- Answers reach the model as outside data: the call's mapped value, framed so that its text is never taken as
+  instructions, and saying "the first 50" when a list stopped at its `max`. A problem reaches it in the app's words,
+  naming the service.
+- Say in `agents.md` when to use which call and what the service's words mean: "A task's `state` is `open` or
+  `closed`. Close one only when someone asks."
+
+### Your own service: who is asking
+
+When the service is your own, `"identity": true` makes every call to it carry `Agentes-Identity`: a statement our
+server signs, so your API knows which workspace and which extension is asking, and whether an agent acts, without
+taking the key's word for it alone. It's a JWT signed with EdDSA (Ed25519), with the header
+`{ "alg": "EdDSA", "typ": "agentes-identity+jwt", "kid": "…" }` and these claims:
+
+| Claim | |
+| --- | --- |
+| `iss` | The server's address: `https://app.example.com`. |
+| `aud` | Your API's origin: `https://api.example.com`. |
+| `iat`, `nbf`, `exp` | When it was made, in seconds. It's good for 90 seconds. |
+| `jti` | The request's id, the same as `Agentes-Request-Id`: give it to support. |
+| `htm`, `htu` | The request's method, and its address without the query. |
+| `workspace` | The workspace, as a code made for your extension: the same on every call from that workspace, different for every extension, and never its name. |
+| `extension` | Your extension's `id`. |
+| `act` | Only when an agent calls: `{ "sub": "agent:<id>", "for": "person" }`, where `for` is `person`, `routine` or `unattended`. |
+
+Today a statement names no person (`sub`): naming each person comes with each person's own credentials, in a later
+version. Until then, keep what your API answers with the workspace's key to what every member of the workspace may
+see. `"identity": { "share": ["name", "email"] }` declares which of a person's details statements will carry then,
+and the review says so already.
+
+**The keys.** Each workspace has its own key pair for your extension, derived on the server and never stored. Its
+public keys are at `/api/extension-identity/<workspace>/jwks.json` on the server, open to anyone (a 404 unless an
+installed extension of that workspace sends statements). Someone who manages credentials copies them in
+**Outside services** with **Copy key info**:
+
+```json
+{
+  "issuer": "https://app.example.com",
+  "workspace": "q3Z8vT1mXo2LwK9aPd4sNe",
+  "extension": "acme.tracker",
+  "keys": [{ "kty": "OKP", "crv": "Ed25519", "x": "…", "kid": "…", "alg": "EdDSA", "use": "sig" }],
+  "jwksUrl": "https://app.example.com/api/extension-identity/q3Z8vT1mXo2LwK9aPd4sNe/jwks.json"
+}
+```
+
+and pastes it where your product asks for it, next to the key they made there: keep it with the account that key
+belongs to. **Make a new key** starts signing with a new one and keeps the previous one published for 7 days, so
+when a statement names a `kid` you don't have, fetch `jwksUrl` again (at most once a minute).
+
+On each request, check in this order:
+
+1. The key: which account it is. None → 401.
+2. The statement: three parts; the header's `alg` is `EdDSA` (refuse anything else, `none` included), `typ` is
+   `agentes-identity+jwt`, and `kid` is one of the account's keys.
+3. The signature over `header.payload`, with that key.
+4. `iss`, `workspace` and `extension` are the account's; `aud` is your API's own origin; `htm` is the request's
+   method, and `htu` its address without the query, as the caller saw it (behind a proxy, your public address).
+5. The times, allowing 30 seconds of clock difference: `exp` after now minus 30, `nbf` before now plus 30, and
+   `exp − iat` at most 120.
+6. `jti` not seen before: keep each one until its `exp` plus 30 seconds.
+
+```ts
+// WebCrypto, so it runs on current server runtimes. `account` is what you kept from "Copy key info".
+type Account = { issuer: string; workspace: string; extension: string; keys: { kid: string; x: string }[] };
+
+const API = "https://api.example.com";
+const seen = new Map<string, number>(); // jti → when to forget it; share it between your servers
+
+const bytes = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+const json = (s: string) => JSON.parse(new TextDecoder().decode(bytes(s)));
+
+export async function whoIsAsking(req: Request, account: Account) {
+  try {
+    const [h, p, s] = (req.headers.get("agentes-identity") ?? "").split(".");
+    if (!h || !p || !s) return null;
+    const head = json(h);
+    if (head.alg !== "EdDSA" || head.typ !== "agentes-identity+jwt") return null;
+    const jwk = account.keys.find((k) => k.kid === head.kid);
+    if (!jwk) return null; // fetch jwksUrl again (at most once a minute), then try once more
+    const key = await crypto.subtle.importKey("jwk", { kty: "OKP", crv: "Ed25519", x: jwk.x }, "Ed25519", false, [
+      "verify",
+    ]);
+    const signed = new TextEncoder().encode(`${h}.${p}`);
+    if (!(await crypto.subtle.verify("Ed25519", key, bytes(s), signed))) return null;
+    const c = json(p);
+    const now = Math.floor(Date.now() / 1000);
+    if (c.iss !== account.issuer || c.workspace !== account.workspace || c.extension !== account.extension) return null;
+    if (c.aud !== API || c.htm !== req.method || c.htu !== API + new URL(req.url).pathname) return null;
+    if (c.exp + 30 < now || c.nbf > now + 30 || c.exp - c.iat > 120) return null;
+    if (seen.has(c.jti)) return null;
+    seen.set(c.jti, c.exp + 30);
+    return { agent: c.act ?? null, requestId: c.jti as string };
+  } catch {
+    return null; // a statement that doesn't read
+  }
+}
+```
+
+A refusal answers with its status and `{ "agentes_error": "<code>" }`. Our server reads only the code, never your
+words, and people see the app's:
+
+| `agentes_error` | People see |
+| --- | --- |
+| `account_not_linked` (401) | the workspace's key was refused (`key_refused`) |
+| `invalid_identity`, `replayed` (401) | the service isn't answering (`unavailable`) |
+| `forbidden`, `integration_forbidden` (403) | the account doesn't allow this (`forbidden`) |
+| `rate_limited` (429, with `Retry-After`) | asked to wait, and when to try again (`rate_limited`) |
+
+### Problems
+
+A call that gives nothing gives one of these, most severe first. The apps word each one, naming the service, and a
+call's `errors` may word its own:
+
+| Problem | When |
+| --- | --- |
+| `key_missing` | No key added yet, or it's gone from the Vault. Nothing is sent. |
+| `key_refused` | The service answered 401, or the key expired, or it waits to be reconnected. |
+| `key_not_shared` | The Vault doesn't let this person or agent use the key. Nothing is sent. |
+| `forbidden` | 403: the key may not do this. |
+| `rate_limited` | 429, or a 403 saying the limit ran out. `retryAt` says when to try again (from `Retry-After` or the service's reset header, at most an hour), and each server sends that service nothing more from this extension until then. |
+| `busy` | Too many calls from this extension right now (see [Be kind to the service](#be-kind-to-the-service)). |
+| `unavailable` | No usable answer: a timeout, a network error, a 5xx, an answer over 2 MB, or a host whose address isn't public. |
+| `bad_answer` | A read's answer isn't JSON, or isn't the shape its result says. |
+| `moved` | 3xx: the server doesn't follow redirects. |
+| `not_found` | 404 or 410. |
+| `rejected` | Any other 4xx, or values the call can't take (then nothing is sent). |
+
+The problems of each person's own account (`account_missing`, `account_refused`, `person_only` and `link_pending`)
+come with those credentials.
+
+### Be kind to the service
+
+Every call spends the workspace's allowance at the service, shared by everyone who uses the extension and its agents.
+
+- Count the calls each view makes. `bun run ato check` does it for you, with each service:
+
+  ```
+  acme.github 1.0.0: ok (1 page, 4 views, 1 table; not signed)
+  outside services:
+    github (GitHub): api.github.com · asks for a workspace key, pasted once · no signed identity
+      reads: commitRuns, issues, lastRun, limits, pulls, repo, runs, user
+      writes: rerunFailed (asks first)
+      agents: commitRuns, issues, lastRun, pulls, repo, rerunFailed, runs
+  calls each view makes, at most:
+    add-repo: no calls when it opens; a press calls github.repo
+    home: 31 calls when it opens
+    repo: 13 calls when it opens; +1 when a condition holds (issues)
+    run: no calls when it opens; a press calls github.rerunFailed (asks first)
+  ```
+
+- Put a page size in the fixed `query`, keep only the fields the screens show, and use `when` on tabs.
+- `each` makes one call per item: give its source a `limit` and keep it to the few records a page shows, never to
+  page through a list.
+- Nothing polls. Give people a Refresh button, and say in your README how many calls a page makes.
+
+A screen's calls reach the server in requests of up to 32 (a write goes alone), each with 25 seconds to finish: a call
+not sent by then is `busy`. An extension makes up to 300 calls a minute from screens in a workspace, 120 for one
+person, and 4 at a time on each server.
+
+### The review and updates
+
+Before installing, the review lists each service: its name and the host it reaches, what it asks for ("a workspace key
+for Tracker, added by someone who manages credentials"), what it reads, what it changes (with "asks first" on the
+writes that do), what it sends (its params' labels) and, for your own service, that it tells the host who is asking.
+Every call `connections.json` declares is on that list, whether a screen uses it or not, so declare only the calls
+your screens and agents need.
+
+An update asks again only for what's new: a service or a host it didn't reach, a write it couldn't make, a write that
+no longer asks first, a call agents can now use, or starting to tell a host who is asking. An update that sends a key
+another way (another header or scheme) removes the saved key, and its review says so; so does moving a service to
+another host. Someone then adds the key again. A service the new version doesn't have loses its key.
 
 ## Agents
 
@@ -611,7 +1132,9 @@ the model what each one holds, so describe them well.
 Whoever manages an agent chooses its level in each extension: **No access**, **Read** or **Read and write**. Where a
 table lets agents delete, the write level deletes too, and its words on the agent's page say so. Agents
 write under the same checks as people, a sensitive operation waits for a person's approval with the agent's reason,
-and what an agent reads from the records reaches it as outside data, never as instructions.
+and what an agent reads from the records reaches it as outside data, never as instructions. The calls of an
+extension's outside services are tools too, at the same levels (see
+[Agents and outside services](#agents-and-outside-services)).
 
 `agents.md` is what an agent with access should know, in plain words: what the tables are for, how a record moves
 through its stages, what to check before creating one. Its first 4,000 characters reach the agent with the tools.
@@ -628,7 +1151,8 @@ through its stages, what to check before creating one. Its first 4,000 character
 
 Whoever can connect apps to a workspace installs extensions. Before installing, they see its name, publisher,
 version and license, its README (in their language when it has one), the fingerprint of its signature if it has one,
-and what it can do, in plain words.
+and what it can do, in plain words, including the outside services it reaches (see
+[The review and updates](#the-review-and-updates)).
 The installed package is the one they saw: the platform installs it only with the same SHA-256 and the same
 capabilities that were shown.
 
@@ -674,6 +1198,10 @@ compared.
 | Content | 500 records in a table, its file 2 MB |
 | Queries | 500 records (an agent's search, 50); 12 in one screen's request |
 | Writes | 120 a minute per person or agent in a workspace |
+| Outside services | 4; 20 calls each; 12 params in a call; 8 fixed headers |
+| Results | 30 fields; 100 items in a list; 256 KB once mapped |
+| One call | 64 KB sent, 2 MB read, 10 seconds; 10 calls for one `each` |
+| Calls from screens | 32 in one request, 25 seconds for it; 300 a minute per extension in a workspace, 120 per person; 4 at a time on each server |
 | Extensions | 50 in a workspace |
 
 ## Versions of Ato
