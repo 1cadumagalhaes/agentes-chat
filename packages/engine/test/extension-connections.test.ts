@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@agenteschat/db";
+import type { RateLimiter } from "@agenteschat/adapters";
+import { and, eq, schema, sql } from "@agenteschat/db";
 import {
   bindCredential,
   confirmCredential,
@@ -7,12 +8,14 @@ import {
   expiryOf,
   listExtensionConnections,
   listUsableVault,
+  previewExtension,
   releaseVaultKeys,
   removeCredential,
   removeMember,
   replaceCredential,
   runCall,
   runExtensionCalls,
+  setExtensionStatus,
   sweepExtensionCredentials,
   uninstallExtension,
   updateVaultItem,
@@ -32,6 +35,7 @@ import {
   servicePackage,
   TOKEN,
 } from "./connection-fixtures";
+import { pack } from "./extension-fixtures";
 import {
   everythingStored,
   routineRun,
@@ -64,7 +68,7 @@ function service(sent: Sent): Reply {
   return { status: 200, body: "[]" };
 }
 
-async function ready(answer: (sent: Sent) => Reply = service) {
+async function ready(answer: (sent: Sent) => Reply | Promise<Reply> = service) {
   v = await vaultSetup();
   c = connectionDeps(v, answer);
   const summary = await installPackage(v, servicePackage());
@@ -686,5 +690,374 @@ describe("lifecycle (§3B.8)", () => {
     await screenCall(id, v.ana.id);
     await c.settle();
     expect((await itemsOf(id))[0]?.lastUsedAt?.getTime()).toBe(first?.getTime());
+  });
+});
+
+// ── Calls (§6.4) ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+const calls = (id: string, userId: string, inputs: Parameters<typeof runExtensionCalls>[5]) =>
+  runExtensionCalls(v.f.db, c.deps, userId, v.f.org.id, id, inputs);
+
+const auditCalls = () =>
+  v.f.db
+    .select()
+    .from(schema.auditLog)
+    .where(eq(schema.auditLog.action, "extension.call"))
+    .then((rows) => rows.map((r) => ({ ...r, details: r.details as Record<string, unknown> })));
+
+/** The forms the token could come back in: as written, JSON-escaped, and with `/` as `\/`. */
+const ESCAPED = JSON.stringify(TOKEN).slice(1, -1);
+const SLASHED = ESCAPED.replaceAll("/", "\\/");
+
+describe("what leaves (§6.4 steps 5 to 8)", () => {
+  test("exactly the declared request: the host, the path, the query, the fixed headers and the key as declared", async () => {
+    const id = await ready((sent) =>
+      sent.path === "/me"
+        ? { status: 200, body: '{"login":"octo"}' }
+        : sent.method === "POST"
+          ? { status: 201, body: '{"id":"n-1","extra":"x"}' }
+          : { status: 200, body: '[{"id":1,"name":"a","secret":"x"},{"id":2,"name":"b"}]' },
+    );
+    await addKey(id);
+    const [read] = await calls(id, v.ana.id, [
+      { connection: "svc", call: "items", params: { owner: "acme", q: "x y&z" } },
+    ]);
+    expect(read).toEqual({
+      ok: true,
+      value: [expect.objectContaining({ number: 1, name: "a" }), expect.objectContaining({ number: 2, name: "b" })],
+    });
+    expect(JSON.stringify(read)).not.toContain("secret");
+    const get = c.service.sent.at(-1) as Sent;
+    expect(get).toMatchObject({
+      hostname: SERVICE_HOST,
+      method: "GET",
+      path: "/repos/acme/items?per_page=20&q=x+y%26z",
+    });
+    expect(get.body).toBeNull();
+    expect(Object.keys(get.headers).sort()).toEqual([
+      "accept",
+      "agentes-request-id",
+      "authorization",
+      "user-agent",
+      "x-api-version",
+    ]);
+    expect(get.headers).toMatchObject({
+      accept: "application/json",
+      authorization: `Bearer ${TOKEN}`,
+      "user-agent": "agentes-extension/1 (acme.support)",
+      "x-api-version": "7",
+    });
+    expect(get.headers["agentes-request-id"]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-/);
+
+    const [write] = await calls(id, v.ana.id, [{ connection: "svc", call: "note", params: { text: "hi" } }]);
+    expect(write).toEqual({ ok: true, value: { ref: "n-1" } });
+    const post = c.service.sent.at(-1) as Sent;
+    expect(post).toMatchObject({ method: "POST", path: "/notes", body: '{"text":"hi"}' });
+    expect(post.headers["content-type"]).toBe("application/json");
+    expect(Object.keys(post.headers)).not.toContain("cookie");
+    expect(Object.keys(post.headers)).not.toContain("accept-encoding");
+  });
+
+  test("a service on a private address is refused before any socket opens", async () => {
+    const id = await ready();
+    await addKey(id);
+    const before = c.service.sent.length;
+    c.deps.resolve = async () => [{ address: "10.0.0.5", family: 4 }];
+    expect((await screenCall(id, v.ana.id))[0]).toEqual({
+      ok: false,
+      problem: { code: "unavailable", status: null, retryAt: null },
+    });
+    c.deps.resolve = async () => [{ address: "::ffff:127.0.0.1", family: 6 }];
+    expect((await screenCall(id, v.ana.id))[0]).toMatchObject({ ok: false, problem: { code: "unavailable" } });
+    expect(c.service.sent.length).toBe(before);
+    expect((await auditCalls()).slice(-2).map((r) => r.details.error)).toEqual(["refused_address", "refused_address"]);
+  });
+
+  test("this server is never a host: refused at the preview, the install and the call", async () => {
+    v = await vaultSetup();
+    c = connectionDeps(v, service);
+    const ours = { ...installDeps(v), issuer: "https://example.com" };
+    const p = pack(servicePackage());
+    await expect(
+      previewExtension(v.f.db, ours, v.ana.id, v.f.org.id, { source: { file: p.base64 } }),
+    ).rejects.toMatchObject({ code: "extension.host_is_us" });
+    const id = (await installPackage(v, servicePackage())).id;
+    await addKey(id);
+    const before = c.service.sent.length;
+    c.deps.issuer = "https://example.com";
+    expect((await screenCall(id, v.ana.id))[0]).toMatchObject({ ok: false, problem: { code: "unavailable" } });
+    expect(c.service.sent.length).toBe(before);
+    expect((await auditCalls()).at(-1)?.details.error).toBe("host_is_us");
+  });
+});
+
+describe("what comes back (§6.4 steps 9 and 10)", () => {
+  test("a redirect isn't followed; too big, too slow or not JSON is a problem, never the service's own words", async () => {
+    let reply: Reply = { status: 200, body: "{}" };
+    const id = await ready((sent) => (sent.path === "/me" ? { status: 200, body: '{"login":"octo"}' } : reply));
+    await addKey(id);
+    const sentNow = () => c.service.sent.length;
+
+    reply = { status: 301, headers: { location: "https://elsewhere.example/steal" } };
+    let before = sentNow();
+    expect((await screenCall(id, v.ana.id))[0]).toEqual({
+      ok: false,
+      problem: { code: "moved", status: 301, retryAt: null },
+    });
+    expect(sentNow()).toBe(before + 1);
+
+    reply = { status: 200, body: `{"name":"${"x".repeat(2 * 1024 * 1024)}"}` };
+    expect((await screenCall(id, v.ana.id))[0]).toMatchObject({ ok: false, problem: { code: "unavailable" } });
+    expect((await auditCalls()).at(-1)?.details.error).toBe("answer_too_large");
+
+    // What the guarded fetch rejects with when the call's own timer fires (`AbortSignal.timeout`'s reason).
+    reply = { error: new DOMException("The operation timed out.", "TimeoutError") };
+    expect((await screenCall(id, v.ana.id))[0]).toMatchObject({ ok: false, problem: { code: "unavailable" } });
+    expect((await auditCalls()).at(-1)?.details.error).toBe("timeout");
+
+    reply = { status: 200, headers: { "content-type": "text/html" }, body: "<html>name</html>" };
+    expect((await screenCall(id, v.ana.id))[0]).toEqual({
+      ok: false,
+      problem: { code: "bad_answer", status: 200, retryAt: null },
+    });
+    reply = { status: 422, body: '{"message":"Validation failed: you did it wrong"}' };
+    const rejected = (await screenCall(id, v.ana.id))[0];
+    expect(rejected).toEqual({ ok: false, problem: { code: "rejected", status: 422, retryAt: null } });
+    before = sentNow();
+    expect(before).toBeGreaterThan(0);
+  });
+
+  test("a key the service echoes is hidden in every form it could come back in", async () => {
+    const id = await ready((sent) =>
+      sent.path === "/me"
+        ? { status: 200, body: '{"login":"octo"}' }
+        : { status: 200, body: `{"name":"${ESCAPED} and ${SLASHED}","note":"key=${ESCAPED}"}` },
+    );
+    await addKey(id);
+    const [out] = await screenCall(id, v.ana.id);
+    expect(out).toEqual({ ok: true, value: { name: "[hidden] and [hidden]", note: "key=[hidden]" } });
+    for (const form of [TOKEN, ESCAPED, SLASHED]) expect(JSON.stringify(out)).not.toContain(form);
+  });
+
+  test("a service's wait is honored: nothing is sent to it until then", async () => {
+    let limited = true;
+    const id = await ready((sent) =>
+      sent.path === "/me"
+        ? { status: 200, body: '{"login":"octo"}' }
+        : limited
+          ? {
+              status: 403,
+              headers: {
+                "x-ratelimit-remaining": "0",
+                "x-ratelimit-reset": String(Math.floor(Date.now() / 1000) + 600),
+              },
+            }
+          : { status: 200, body: '{"name":"a"}' },
+    );
+    await addKey(id);
+    const [first] = await screenCall(id, v.ana.id);
+    expect(first).toMatchObject({ ok: false, problem: { code: "rate_limited", status: 403 } });
+    const retryAt = (first as { problem: { retryAt: string } }).problem.retryAt;
+    expect(Date.parse(retryAt)).toBeGreaterThan(Date.now());
+    limited = false;
+    const before = c.service.sent.length;
+    expect((await screenCall(id, v.ana.id))[0]).toEqual({
+      ok: false,
+      problem: { code: "rate_limited", status: null, retryAt },
+    });
+    expect(c.service.sent.length).toBe(before);
+  });
+
+  test("a socket's error is logged by name and code only: no key, header or address in the logs", async () => {
+    const id = await ready((sent) =>
+      sent.path === "/me"
+        ? { status: 200, body: '{"login":"octo"}' }
+        : {
+            error: Object.assign(new Error(`connect failed with Authorization: Bearer ${TOKEN}`), {
+              code: "ECONNRESET",
+              cause: { headers: sent.headers },
+            }),
+          },
+    );
+    await addKey(id);
+    expect((await screenCall(id, v.ana.id))[0]).toMatchObject({ ok: false, problem: { code: "unavailable" } });
+    expect(c.logs.at(-1)?.data).toMatchObject({ reason: "network", error: "TypeError" });
+    const logged = JSON.stringify(c.logs);
+    for (const form of [TOKEN, ESCAPED, "Bearer"]) expect(logged).not.toContain(form);
+    expect(JSON.stringify(await auditCalls())).not.toContain(ESCAPED);
+  });
+});
+
+describe("limits and people (§6.4 steps 1 to 6)", () => {
+  /** A rate limiter that writes down every key and how much it took. */
+  function counting(allowed = true): { limiter: RateLimiter; taken: [string, number][] } {
+    const taken: [string, number][] = [];
+    const limiter: RateLimiter = {
+      consume: async (key, rule) => {
+        taken.push([key, rule.take ?? 1]);
+        return { allowed, remaining: allowed ? 99 : 0, resetAt: new Date(Date.now() + 42_000) };
+      },
+      release: async () => {},
+    };
+    return { limiter, taken };
+  }
+
+  test("a batch takes from each limit once, by the calls that would reach the service", async () => {
+    const id = await ready();
+    await addKey(id);
+    const { limiter, taken } = counting();
+    c.deps.rateLimiter = limiter;
+    const inputs = ["1", "2", "3"].map((n) => ({ connection: "svc", call: "item", params: { id: n } }));
+    const out = await calls(id, v.ana.id, inputs);
+    expect(out.map((o) => o.ok)).toEqual([true, true, true]);
+    expect(taken).toEqual([
+      [`extension-calls:${v.f.org.id}:${id}`, 3],
+      [`extension-calls:${v.f.org.id}:${id}:person:${v.ana.id}`, 3],
+    ]);
+  });
+
+  test("with no key, nothing is sent and nothing is taken", async () => {
+    const id = await ready();
+    const { limiter, taken } = counting();
+    c.deps.rateLimiter = limiter;
+    expect((await screenCall(id, v.ana.id))[0]).toEqual({
+      ok: false,
+      problem: { code: "key_missing", status: null, retryAt: null },
+    });
+    expect(taken).toEqual([]);
+    expect(c.service.sent).toEqual([]);
+  });
+
+  test("past the limit, every call that would go is busy until the window ends, and each is audited", async () => {
+    const id = await ready();
+    await addKey(id);
+    const before = c.service.sent.length;
+    c.deps.rateLimiter = counting(false).limiter;
+    const out = await calls(id, v.ana.id, [
+      { connection: "svc", call: "item", params: { id: "1" } },
+      { connection: "svc", call: "item", params: { id: "2" } },
+    ]);
+    for (const o of out) expect(o).toMatchObject({ ok: false, problem: { code: "busy", status: null } });
+    expect(Date.parse((out[0] as { problem: { retryAt: string } }).problem.retryAt)).toBeGreaterThan(Date.now());
+    expect(c.service.sent.length).toBe(before);
+    expect((await auditCalls()).slice(-2).map((r) => r.details.problem)).toEqual(["busy", "busy"]);
+  });
+
+  test("at most 4 calls of one install at once; answers come back in the order asked", async () => {
+    const waiting: (() => void)[] = [];
+    const id = await ready((sent) =>
+      sent.path === "/me"
+        ? { status: 200, body: '{"login":"octo"}' }
+        : new Promise<Reply>((answer) =>
+            waiting.push(() => answer({ status: 200, body: `{"name":"${sent.path.split("/")[2]}"}` })),
+          ),
+    );
+    await addKey(id);
+    const before = c.service.sent.length;
+    const inputs = ["1", "2", "3", "4", "5", "6"].map((n) => ({ connection: "svc", call: "item", params: { id: n } }));
+    const pending = calls(id, v.ana.id, inputs);
+    const sentNow = () => c.service.sent.length - before;
+    for (let i = 0; i < 50 && sentNow() < 4; i++) await Bun.sleep(5);
+    await Bun.sleep(20);
+    expect(sentNow()).toBe(4);
+    while (waiting.length || sentNow() < 6) {
+      waiting.shift()?.();
+      await Bun.sleep(5);
+    }
+    const out = await pending;
+    expect(out.map((o) => (o.ok ? (o.value as { name: string }).name : null))).toEqual(["1", "2", "3", "4", "5", "6"]);
+  });
+
+  test("past the batch's deadline, a call not yet sent is busy", async () => {
+    let clock = Date.now();
+    const id = await ready((sent) => {
+      if (sent.path !== "/me") clock += 30_000;
+      return sent.path === "/me" ? { status: 200, body: '{"login":"octo"}' } : { status: 200, body: '{"name":"a"}' };
+    });
+    await addKey(id);
+    c.deps.now = () => new Date(clock);
+    const inputs = ["1", "2", "3", "4", "5"].map((n) => ({ connection: "svc", call: "item", params: { id: n } }));
+    const out = await calls(id, v.ana.id, inputs);
+    expect(out[4]).toMatchObject({ ok: false, problem: { code: "busy" } });
+    expect(out.filter((o) => o.ok).length).toBeGreaterThan(0);
+  });
+
+  test("a write goes alone, needs posting, and a sensitive one needs the app's confirmation", async () => {
+    const id = await ready();
+    await addKey(id);
+    const rerun = { connection: "svc", call: "rerun", params: { id: "7" } };
+    await expect(
+      calls(id, v.ana.id, [rerun, { connection: "svc", call: "item", params: { id: "1" } }]),
+    ).rejects.toMatchObject({ code: "extension.bad_call" });
+    await expect(calls(id, v.ana.id, [rerun])).rejects.toMatchObject({ code: "extension.confirm_needed" });
+    const before = c.service.sent.length;
+    expect((await calls(id, v.ana.id, [{ ...rerun, confirmed: true }]))[0]).toEqual({ ok: true, value: null });
+    expect(c.service.sent.at(-1)).toMatchObject({ method: "POST", path: "/items/7/rerun" });
+    expect(c.service.sent.length).toBe(before + 1);
+    // Without posting (the everyone role loses it), a write is refused and a read still goes.
+    await v.f.db.execute(
+      sql`update org_roles set permissions = array_remove(permissions, 'post') where org_id = ${v.f.org.id}`,
+    );
+    await expect(calls(id, v.dora.id, [{ ...rerun, confirmed: true }])).rejects.toMatchObject({
+      name: "ForbiddenError",
+    });
+    expect((await screenCall(id, v.dora.id))[0]).toMatchObject({ ok: true });
+  });
+
+  test("an undeclared call, a bad batch size, values the call can't take, and an install that is off", async () => {
+    const id = await ready();
+    await addKey(id);
+    const one = { connection: "svc", call: "item", params: { id: "1" } };
+    await expect(calls(id, v.ana.id, [])).rejects.toMatchObject({ code: "extension.bad_call" });
+    await expect(calls(id, v.ana.id, Array(33).fill(one))).rejects.toMatchObject({ code: "extension.bad_call" });
+    await expect(calls(id, v.ana.id, [{ ...one, call: "deleteAll" }])).rejects.toMatchObject({
+      code: "extension.bad_call",
+    });
+    await expect(
+      calls(id, v.ana.id, [{ connection: "svc", call: "items", params: { owner: "x".repeat(101) } }]),
+    ).rejects.toMatchObject({ code: "extension.bad_call" });
+    // A value can't leave its segment: it is sent encoded, inside it.
+    await calls(id, v.ana.id, [{ ...one, params: { id: "../../admin?x=1#y" } }]);
+    expect(c.service.sent.at(-1)?.path).toBe("/items/..%2F..%2Fadmin%3Fx%3D1%23y");
+    await setExtensionStatus(v.f.db, installDeps(v), v.ana.id, v.f.org.id, id, "disabled");
+    await expect(calls(id, v.ana.id, [one])).rejects.toMatchObject({ code: "extension.not_found" });
+  });
+});
+
+describe("the audit (§6.10)", () => {
+  test("every call is a row with the call's template for reads and its filled path for writes, never content", async () => {
+    const id = await ready();
+    await addKey(id);
+    await calls(id, v.ana.id, [
+      { connection: "svc", call: "items", params: { owner: "secret-org", q: "private words" } },
+    ]);
+    await calls(id, v.ana.id, [{ connection: "svc", call: "rerun", params: { id: "7" }, confirmed: true }]);
+    const asked = await runAskedBy(v, v.dev.id, v.ana.id);
+    const ext = await loaded(v, id);
+    await runCall(
+      v.f.db,
+      c.deps,
+      ext,
+      { type: "agent", agentId: v.dev.id },
+      { connection: "svc", call: "item", params: { id: "9" } },
+      {
+        via: "agent",
+        run: { runId: asked.runId, channelId: v.f.general.id, personId: v.ana.id, behind: "person", soleReader: false },
+      },
+    );
+    const rows = (await auditCalls()).filter((r) => r.details.via !== "check");
+    expect(rows.map((r) => [r.details.method, r.details.path, r.details.via])).toEqual([
+      ["GET", "/repos/{owner}/items", "screen"],
+      ["POST", "/items/7/rerun", "screen"],
+      ["GET", "/items/{id}", "agent"],
+    ]);
+    expect(rows[0]).toMatchObject({
+      actorType: "person",
+      details: { key: "acme.support", connection: "svc", call: "items", host: SERVICE_HOST, status: 200 },
+    });
+    expect(rows[0]?.details.credential).toMatchObject({ owner: "team" });
+    expect(rows[2]).toMatchObject({ runId: asked.runId, channelId: v.f.general.id, onBehalfOfUserId: v.ana.id });
+    const text = JSON.stringify(rows);
+    for (const leak of ["secret-org", "private words", TOKEN, ESCAPED, "Bearer"]) expect(text).not.toContain(leak);
   });
 });

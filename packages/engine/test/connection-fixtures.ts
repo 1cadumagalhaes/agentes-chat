@@ -107,9 +107,9 @@ export type Reply = { status: number; headers?: Record<string, string>; body?: s
 
 /**
  * `node:https`'s `request` as the guarded fetch uses it: every request recorded, answered by `answer` (by default a
- * 200 with `{}`). `hang` never answers, so a timeout or a deadline can be seen.
+ * 200 with `{}`). `hang` never answers, so a timeout or a deadline can be seen; a promise answers when it settles.
  */
-export function fakeService(answer: (sent: Sent) => Reply = () => ({ status: 200, body: "{}" })) {
+export function fakeService(answer: (sent: Sent) => Reply | Promise<Reply> = () => ({ status: 200, body: "{}" })) {
   const sent: Sent[] = [];
   const request = ((options: Record<string, unknown>, callback: (res: unknown) => void) => {
     const req = new EventEmitter() as EventEmitter & { end(body?: unknown): void; destroy(error?: Error): void };
@@ -129,10 +129,8 @@ export function fakeService(answer: (sent: Sent) => Reply = () => ({ status: 200
         body: body === undefined || body === null ? null : Buffer.from(body as Uint8Array).toString("utf8"),
       };
       sent.push(s);
-      const reply = answer(s);
-      if (reply === "hang") return;
-      queueMicrotask(() => {
-        if (done) return;
+      void Promise.resolve(answer(s)).then((reply) => {
+        if (reply === "hang" || done) return;
         if ("error" in reply) {
           req.destroy(reply.error);
           return;
@@ -172,7 +170,7 @@ export interface ConnectionFixture {
 
 export function connectionDeps(
   v: VaultFixture,
-  answer?: (sent: Sent) => Reply,
+  answer?: (sent: Sent) => Reply | Promise<Reply>,
   over: Partial<ConnectionDeps> = {},
 ): ConnectionFixture {
   forgetBlocked();

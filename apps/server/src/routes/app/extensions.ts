@@ -1,4 +1,4 @@
-import { LIMITS, LOCALE_TAG, WHERE_OPS } from "@agenteschat/ato";
+import { LIMITS, LOCALE_TAG, PROBLEM_CODES, WHERE_OPS } from "@agenteschat/ato";
 import {
   bindCredential,
   type ConnectionDeps,
@@ -14,6 +14,7 @@ import {
   queryExtensionRecords,
   removeCredential,
   replaceCredential,
+  runExtensionCalls,
   setAgentExtension,
   setExtensionStatus,
   uninstallExtension,
@@ -211,6 +212,33 @@ const ConnectionParams = ExtensionParams.extend({ name: z.string().regex(/^[a-z]
 /** A credential's request: its parts, at most a few short values (ADR 0276 §6.9). */
 const CREDENTIAL_BODY_BYTES = 32 * 1024;
 
+/** A screen's calls to the extension's outside services (ADR 0276 §6.9). */
+const CallParamValue = z.union([z.string().max(500), z.number(), z.boolean()]);
+const CallInput = z
+  .object({
+    connection: z.string().regex(/^[a-z][a-z0-9]{0,15}$/),
+    call: z.string().regex(/^[a-z][A-Za-z0-9]{0,23}$/),
+    params: z.record(z.string().max(32), CallParamValue).default({}),
+    confirmed: z
+      .literal(true)
+      .optional()
+      .openapi({ description: "The person confirmed this sensitive write in the app's own dialog." }),
+  })
+  .openapi("ExtensionCallInput");
+const CallProblem = z
+  .object({
+    code: z.enum(PROBLEM_CODES),
+    status: z.number().nullable().openapi({ description: "The service's status, when it answered." }),
+    retryAt: z.string().nullable().openapi({ description: "When to try again, for `rate_limited` and `busy`." }),
+  })
+  .openapi("ExtensionCallProblem");
+const CallOutcome = z
+  .union([
+    z.object({ ok: z.literal(true), value: z.unknown() }),
+    z.object({ ok: z.literal(false), problem: CallProblem }),
+  ])
+  .openapi("ExtensionCallOutcome");
+
 const CredentialState = z
   .object({
     status: z.enum(["connected", "needs_reconnect", "expired"]),
@@ -290,6 +318,7 @@ export function extensionRoutes(deps: AppDeps) {
   });
   app.use("/organizations/:orgId/extensions/:extensionId/query", dataLimit);
   app.use("/organizations/:orgId/extensions/:extensionId/records", dataLimit);
+  app.use("/organizations/:orgId/extensions/:extensionId/calls", dataLimit);
   app.use(
     "/organizations/:orgId/extensions/:extensionId/connections/*",
     bodyLimit({
@@ -584,6 +613,40 @@ export function extensionRoutes(deps: AppDeps) {
         c.req.valid("json").level,
       );
       return c.json(r, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/extensions/{extensionId}/calls",
+      tags,
+      security,
+      summary: "A screen's calls to the extension's outside services, one outcome per call, in order",
+      description:
+        "1 to 32 calls the package declares. What the service did is an outcome inside the 200 (`problem`); a write " +
+        "goes alone, needs posting, and a sensitive one needs `confirmed`.",
+      request: {
+        params: ExtensionParams,
+        body: body(z.object({ calls: z.array(CallInput).min(1).max(LIMITS.callBatch) })),
+      },
+      responses: {
+        200: json(z.object({ results: z.array(CallOutcome) })),
+        413: errorResponse("Too large"),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, extensionId } = c.req.valid("param");
+      const results = await runExtensionCalls(
+        db,
+        calls,
+        c.get("user").id,
+        orgId,
+        extensionId,
+        c.req.valid("json").calls,
+      );
+      return c.json({ results }, 200);
     },
   );
 

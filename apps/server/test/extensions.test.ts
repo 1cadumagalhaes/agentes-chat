@@ -233,7 +233,7 @@ function fakeService(good: string) {
   return { request, seen };
 }
 
-test("outside services' keys (ADR 0276): who may add one, the check, never the value back, the body limit", async () => {
+test("outside services (ADR 0276): who may add a key, the check, never the value back, the calls, the body limits", async () => {
   const token = "service-token-0123456789abcdef";
   const service = fakeService(token);
   t = await createTestServer({
@@ -300,9 +300,34 @@ test("outside services' keys (ADR 0276): who may add one, the check, never the v
   });
   expect(tooLarge.status).toBe(413);
 
+  // A screen's calls: one outcome per call, in order; what the service did is inside the 200.
+  const callsPath = `/extensions/${extension.id}/calls`;
+  const me = { connection: "svc", call: "me", params: {} };
+  const ran = await asMember(callsPath, { json: { calls: [me, me] } });
+  expect(ran.status).toBe(200);
+  const ranText = await ran.text();
+  expect(ranText).not.toContain(token);
+  expect(JSON.parse(ranText)).toEqual({
+    results: [
+      { ok: true, value: { login: "octo" } },
+      { ok: true, value: { login: "octo" } },
+    ],
+  });
+  for (const calls of [[], Array(33).fill(me)])
+    expect((await asMember(callsPath, { json: { calls } })).status).toBe(400);
+  const undeclared = await asMember(callsPath, { json: { calls: [{ ...me, call: "deleteAll" }] } });
+  expect(undeclared.status).toBe(400);
+  expect(((await undeclared.json()) as { error: { code: string } }).error.code).toBe("extension.bad_call");
+  const big = Object.fromEntries(Array.from({ length: 32 }, (_, i) => [`p${i}`, "x".repeat(500)]));
+  const huge = await asMember(callsPath, { json: { calls: Array(32).fill({ ...me, params: big }) } });
+  expect(huge.status).toBe(413);
+
   expect((await api(`${base}/svc/workspace`, { method: "DELETE" })).status).toBe(204);
   expect(
     ((await (await api(base)).json()) as { connections: { workspace: unknown }[] }).connections[0]?.workspace,
   ).toBeNull();
-  expect(service.seen).toEqual(["/me", "/me"]);
+  expect(await (await asMember(callsPath, { json: { calls: [me] } })).json()).toEqual({
+    results: [{ ok: false, problem: { code: "key_missing", status: null, retryAt: null } }],
+  });
+  expect(service.seen).toEqual(["/me", "/me", "/me", "/me"]);
 });
