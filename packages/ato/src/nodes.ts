@@ -106,6 +106,21 @@ export interface RNotice extends Base {
   text: string;
 }
 
+/**
+ * What the keys of the app's own notices start with (ADR 0276 §4.3). A view's nodes are keyed by their path from
+ * `root`, so none of them ever does.
+ */
+export const APP_NOTICE_KEY = "notice:";
+
+/**
+ * The app's notice of a failed call (ADR 0276 §4.3), which the runtime puts before a page's own parts. It stands above
+ * the view, not in it: whatever counts a page's parts (its whole-page `Empty`) leaves it out. It lives with the nodes,
+ * not the runtime, so asking it doesn't load the runtime into an app's first screen.
+ */
+export function isAppNotice(node: RNode): node is RNotice {
+  return node.type === "Notice" && node.key.startsWith(APP_NOTICE_KEY);
+}
+
 export interface REmpty extends Base {
   type: "Empty";
   title: string;

@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { type Bundle, readPackage } from "../src/bundle";
 import type { CallInput, CallOutcome } from "../src/connections";
-import type { RButton, RFrame, RNode, RPage } from "../src/nodes";
-import { AtoController, type AtoHost, type ConfirmRequest, isAppNotice } from "../src/runtime";
+import { isAppNotice, type RButton, type RFrame, type RNode, type RPage } from "../src/nodes";
+import { AtoController, type AtoHost, type ConfirmRequest } from "../src/runtime";
 import { files, MANIFEST, SCHEMA, settle, view } from "./helpers";
 
 /**
