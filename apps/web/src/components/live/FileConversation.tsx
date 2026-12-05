@@ -223,23 +223,6 @@ const TALK_DOCK: GripDock = {
   fallback: () => null,
 };
 
-/** A live file's panel beside a conversation: at least this wide, and it leaves the conversation at least this. */
-export const SIDE_MIN = 420;
-const SIDE_CHAT_MIN = 360;
-/** Its share of the work area until the person drags it. */
-const SIDE_SHARE = 0.6;
-const sideMax = (work: HTMLElement) => Math.max(SIDE_MIN, work.clientWidth - SIDE_CHAT_MIN);
-
-/** A live file opened from a preview, in the panel beside the conversation (`FilePanel`). */
-export const SIDE_DOCK: GripDock = {
-  prop: "--lf-side-w",
-  key: STORAGE_KEYS.liveSideWidth,
-  panel: ":scope > .lf-side",
-  min: SIDE_MIN,
-  max: sideMax,
-  fallback: (work) => clampTo(SIDE_DOCK, work, work.clientWidth * SIDE_SHARE),
-};
-
 /** A width within what `dock` allows in `work` now. */
 export const clampTo = (dock: GripDock, work: HTMLElement, width: number) =>
   Math.round(Math.min(dock.max(work), Math.max(dock.min, width)));
@@ -249,8 +232,7 @@ export const clampTo = (dock: GripDock, work: HTMLElement, width: number) =>
  * follows as it moves; ←/→ change it a step, Home and End go to the narrowest and the widest, a double click gives
  * back the default. The width is the person's, kept per person and workspace, and set on `work`: the page's work area,
  * whose right padding keeps the page clear of it, or the viewer's body beside a picture, a video or a PDF (ADR 0208),
- * whose column follows it. `dock`: which panel (a file's conversation by default, `SIDE_DOCK` a file beside a
- * conversation). `className` places it there.
+ * whose column follows it. `dock`: which panel (a file's conversation by default). `className` places it there.
  */
 export function TalkGrip({
   work,

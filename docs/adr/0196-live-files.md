@@ -244,3 +244,16 @@ three kinds join the Drive's filters, its cards and message cards with a live pr
   reconnect elsewhere.
 - Viewer and editor levels, comments anchored to a cell or a shape, charts inside a spreadsheet and dynamic arrays
   are left for later.
+
+## Addendum (2026-12-05): a file opened from a conversation floats over it
+
+A live file opened from a preview in a conversation (a channel, a DM, a thread) docked as a column beside it on a
+window 1100 px or wider. With the file's own conversation open, that made three columns (the conversation, the file
+and the file's conversation), each too narrow to read.
+
+- **Over the conversation.** The file opens in the wide side panel that floats over the conversation at every width,
+  over its scrim, as a thread or an agent's page opens (`FilePanel` is always a `SidePanel`). The address still holds
+  it (`?file=`), so Back closes it. ↗ opens the file's page, Esc or × closes it.
+- **Its conversation stays inside it.** The file's own conversation opens as a column inside that panel, closed unless
+  it is for the person, as before.
+- **Gone:** the docked column, its handle and the width it kept per person.
