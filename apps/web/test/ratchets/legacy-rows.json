@@ -22,7 +22,7 @@
   "apps/desktop/src/ui/permissions.tsx": 2,
   "apps/desktop/src/windows/InternetRow.tsx": 2,
   "apps/web/src/components/AboutSettings.tsx": 3,
-  "apps/web/src/components/AccountSettings.tsx": 14,
+  "apps/web/src/components/AccountSettings.tsx": 15,
   "apps/web/src/components/ApprovalCover.tsx": 6,
   "apps/web/src/components/devices/DevicePage.tsx": 9,
   "apps/web/src/components/devices/DevicesSection.tsx": 1,
