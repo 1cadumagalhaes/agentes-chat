@@ -1,0 +1,30 @@
+{
+  "badCredentials": {
+    "message": "Bad credentials",
+    "documentation_url": "https://docs.github.com/rest",
+    "status": "401"
+  },
+  "rateLimited": {
+    "message": "API rate limit exceeded for user ID 583231. If you reach out to GitHub Support for help, please include the request ID 8C1A:3F2B:1D2E3F:4A5B6C:6751A9F0.",
+    "documentation_url": "https://docs.github.com/rest/overview/rate-limits-for-the-rest-api",
+    "status": "403"
+  },
+  "notFound": {
+    "message": "Not Found",
+    "documentation_url": "https://docs.github.com/rest/repos/repos#get-a-repository",
+    "status": "404"
+  },
+  "moved": {
+    "message": "Moved Permanently",
+    "url": "https://api.github.com/repositories/1296269",
+    "documentation_url": "https://docs.github.com/v3/#http-redirects"
+  },
+  "notAccessible": {
+    "message": "Resource not accessible by personal access token",
+    "documentation_url": "https://docs.github.com/rest/actions/workflow-runs#re-run-failed-jobs-from-a-workflow-run",
+    "status": "403"
+  },
+  "serverError": {
+    "message": "Server Error"
+  }
+}
