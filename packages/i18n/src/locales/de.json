@@ -18717,7 +18717,30 @@
       "accountMoved": "Der Schlüssel hat sich inzwischen wieder geändert. Sieh nach, mit welchem Konto er sich jetzt anmeldet, und bestätige erneut.",
       "hostIsUs": "Diese Erweiterung will mit dieser App selbst sprechen, und das ist nicht erlaubt.",
       "itemBound": "Eine andere Erweiterung nutzt diesen Schlüssel schon. Wähle einen anderen oder füge einen neuen Schlüssel hinzu.",
-      "noKey": "Hier gibt es keinen Schlüssel mehr."
+      "noKey": "Hier gibt es keinen Schlüssel mehr.",
+      "badCall": "Dieser Bildschirm hat etwas verlangt, das seine Erweiterung nicht erlaubt."
+    },
+    "problem": {
+      "key_missing": "{{service}} ist noch nicht verbunden. Wer Zugangsdaten verwaltet, fügt den Schlüssel in den Einstellungen der Erweiterung hinzu.",
+      "key_refused": "{{service}} hat den Schlüssel des Workspace abgelehnt. Wer Zugangsdaten verwaltet, kann ihn neu verbinden.",
+      "key_not_shared": "Der Schlüssel des Workspace für {{service}} ist nicht mit dir geteilt. Frag jemanden, der Zugangsdaten verwaltet.",
+      "account_missing": "Verbinde dein {{service}}-Konto, um das zu sehen.",
+      "account_refused": "{{service}} hat dein Konto abgelehnt. Verbinde es neu.",
+      "person_only": "Das nutzt das eigene {{service}}-Konto jeder Person und funktioniert deshalb nur für die Person, die fragt.",
+      "link_pending": "{{service}} wartet darauf, dass jemand aus der dortigen Verwaltung diesen Workspace bestätigt. Bitte sie, in den Einstellungen von {{service}} nachzusehen.",
+      "forbidden": "{{service}} sagt, dass dieses Konto das nicht erlaubt.",
+      "rate_limited": "{{service}} hat um eine Pause gebeten. Versuche es um {{time}} erneut.",
+      "rate_limitedSoon": "{{service}} hat um eine Pause gebeten. Versuche es gleich noch einmal.",
+      "busy": "Gerade zu viele Anfragen von dieser Erweiterung. Versuche es in einer Minute erneut.",
+      "unavailable": "{{service}} antwortet nicht. Versuche es gleich noch einmal.",
+      "bad_answer": "{{service}} hat etwas geantwortet, das diese Erweiterung nicht versteht.",
+      "moved": "{{service}} sagt, dass das umgezogen ist.",
+      "not_found": "{{service}} hat es nicht gefunden.",
+      "rejected": "{{service}} hat die Anfrage nicht angenommen."
+    },
+    "callConfirm": {
+      "title": "{{call}} bei {{service}}?",
+      "text": "{{service}} wird jetzt gebeten, das zu tun."
     }
   },
   "integrations": {

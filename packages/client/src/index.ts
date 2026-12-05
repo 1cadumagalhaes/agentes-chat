@@ -389,6 +389,7 @@ export {
 export {
   type AtoPlatform,
   applyExtensionEvent,
+  createExtensionCallBatcher,
   createExtensionQueryBatcher,
   createExtensionsApi,
   createExtensionWriter,

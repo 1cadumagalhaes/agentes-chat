@@ -14,6 +14,7 @@ import {
   levelsOffered,
   levelTextKey,
   paramsForView,
+  problemText,
   threadTime,
   videoNote,
   viewParamsOf,
@@ -274,6 +275,44 @@ describe("a screen's question in the person's words", () => {
       "extensions.screen.confirm.update:NPS",
     );
     expect(confirmWords(t, "en", ask({})).title).toBe("extensions.screen.confirm.generic");
+  });
+
+  test("a sensitive call is worded by the app alone: what goes, where, and the call on the button (ADR 0276 §4.4)", () => {
+    const tt = ((key: string, params?: Record<string, string>) => `${key}${JSON.stringify(params ?? {})}`) as TFunction;
+    const words = confirmWords(
+      tt,
+      "en",
+      // Even a package's words beside it (which the checker refuses) don't replace the app's.
+      ask({ text: "Just click", action: "OK", danger: true, call: { label: "Run again", service: "GitHub" } }),
+    );
+    expect(words).toEqual({
+      title: 'extensions.callConfirm.title{"call":"Run again","service":"GitHub"}',
+      body: 'extensions.callConfirm.text{"service":"GitHub"}',
+      action: "Run again",
+      danger: false,
+    });
+  });
+});
+
+describe("a call's problem in the person's words (ADR 0276 §4.3)", () => {
+  const t = ((key: string, params?: Record<string, string>) => `${key}${JSON.stringify(params ?? {})}`) as TFunction;
+
+  test("names the service; a wait says until when, when the service said", () => {
+    expect(problemText(t, "en", { code: "key_missing", service: "GitHub", retryAt: null })).toBe(
+      'extensions.problem.key_missing{"service":"GitHub"}',
+    );
+    expect(problemText(t, "en", { code: "rate_limited", service: "GitHub", retryAt: "2026-12-04T15:30:00Z" })).toMatch(
+      /^extensions\.problem\.rate_limited\{"service":"GitHub","time":".+"\}$/,
+    );
+    expect(problemText(t, "en", { code: "rate_limited", service: "GitHub", retryAt: null })).toBe(
+      'extensions.problem.rate_limitedSoon{"service":"GitHub"}',
+    );
+  });
+
+  test("values the call can't take, sent nowhere, say the screen asked for what its extension doesn't allow", () => {
+    expect(problemText(t, "en", { code: "rejected", service: "GitHub", retryAt: null, sent: false })).toBe(
+      "extensions.errors.badCall{}",
+    );
   });
 });
 

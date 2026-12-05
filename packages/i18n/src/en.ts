@@ -19608,6 +19608,37 @@ export const en = {
       hostIsUs: "This extension asks to talk to this app itself, which isn't allowed.",
       itemBound: "Another extension already uses this key. Pick another one or add a new key.",
       noKey: "There's no key here anymore.",
+      /** A screen gave a call values it can't take: nothing went out (ADR 0276 §4.4). */
+      badCall: "This screen asked for something its extension doesn't allow.",
+    },
+    /**
+     * Why a call of an extension's outside service gave nothing (ADR 0276 §4.3), by its problem: the notice above a
+     * screen and the toasts. `rate_limitedSoon` is `rate_limited` when the service gave no time.
+     */
+    problem: {
+      key_missing:
+        "{{service}} isn't connected yet. Someone who manages credentials adds its key in the extension's settings.",
+      key_refused: "{{service}} refused the workspace's key. Someone who manages credentials can reconnect it.",
+      key_not_shared: "The workspace's key for {{service}} isn't shared with you. Ask someone who manages credentials.",
+      account_missing: "Connect your {{service}} account to see this.",
+      account_refused: "{{service}} refused your account. Reconnect it.",
+      person_only: "This uses each person's own {{service}} account, so it works only for the person asking.",
+      link_pending:
+        "{{service}} is waiting for one of its admins to confirm this workspace. Ask them to look in {{service}}'s settings.",
+      forbidden: "{{service}} says this account doesn't allow this.",
+      rate_limited: "{{service}} asked to wait. Try again at {{time}}.",
+      rate_limitedSoon: "{{service}} asked to wait. Try again in a moment.",
+      busy: "Too many requests from this extension right now. Try again in a minute.",
+      unavailable: "{{service}} isn't answering. Try again in a moment.",
+      bad_answer: "{{service}} answered something this extension doesn't understand.",
+      moved: "{{service}} says this moved.",
+      not_found: "{{service}} didn't find it.",
+      rejected: "{{service}} didn't accept the request.",
+    },
+    /** Before a screen changes something on an outside service (ADR 0276 §4.4); the button is the call's label. */
+    callConfirm: {
+      title: "{{call}} on {{service}}?",
+      text: "{{service}} will be asked to do this now.",
     },
   },
   integrations: {

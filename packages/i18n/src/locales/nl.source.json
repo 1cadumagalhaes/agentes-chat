@@ -46019,6 +46019,63 @@
   "extensions.errors.noKey": {
     "value": "There's no key here anymore."
   },
+  "extensions.errors.badCall": {
+    "value": "This screen asked for something its extension doesn't allow."
+  },
+  "extensions.problem.key_missing": {
+    "value": "{{service}} isn't connected yet. Someone who manages credentials adds its key in the extension's settings."
+  },
+  "extensions.problem.key_refused": {
+    "value": "{{service}} refused the workspace's key. Someone who manages credentials can reconnect it."
+  },
+  "extensions.problem.key_not_shared": {
+    "value": "The workspace's key for {{service}} isn't shared with you. Ask someone who manages credentials."
+  },
+  "extensions.problem.account_missing": {
+    "value": "Connect your {{service}} account to see this."
+  },
+  "extensions.problem.account_refused": {
+    "value": "{{service}} refused your account. Reconnect it."
+  },
+  "extensions.problem.person_only": {
+    "value": "This uses each person's own {{service}} account, so it works only for the person asking."
+  },
+  "extensions.problem.link_pending": {
+    "value": "{{service}} is waiting for one of its admins to confirm this workspace. Ask them to look in {{service}}'s settings."
+  },
+  "extensions.problem.forbidden": {
+    "value": "{{service}} says this account doesn't allow this."
+  },
+  "extensions.problem.rate_limited": {
+    "value": "{{service}} asked to wait. Try again at {{time}}."
+  },
+  "extensions.problem.rate_limitedSoon": {
+    "value": "{{service}} asked to wait. Try again in a moment."
+  },
+  "extensions.problem.busy": {
+    "value": "Too many requests from this extension right now. Try again in a minute."
+  },
+  "extensions.problem.unavailable": {
+    "value": "{{service}} isn't answering. Try again in a moment."
+  },
+  "extensions.problem.bad_answer": {
+    "value": "{{service}} answered something this extension doesn't understand."
+  },
+  "extensions.problem.moved": {
+    "value": "{{service}} says this moved."
+  },
+  "extensions.problem.not_found": {
+    "value": "{{service}} didn't find it."
+  },
+  "extensions.problem.rejected": {
+    "value": "{{service}} didn't accept the request."
+  },
+  "extensions.callConfirm.title": {
+    "value": "{{call}} on {{service}}?"
+  },
+  "extensions.callConfirm.text": {
+    "value": "{{service}} will be asked to do this now."
+  },
   "integrations.badge": {
     "value": "App"
   },

@@ -497,6 +497,117 @@ describe("an extension's pages", () => {
   });
 });
 
+describe("a screen that reads an outside service (ADR 0276)", () => {
+  const enc = (v: unknown) => new TextEncoder().encode(typeof v === "string" ? v : JSON.stringify(v));
+  const TOKEN = {
+    get: "paste",
+    parts: { token: { label: "Token" } },
+    send: [{ header: "Authorization", scheme: "Bearer", value: "{token}" }],
+  };
+  /** A package with two services: the screen handles one not being connected, and not the other. */
+  function servicePackage(): Bundle {
+    const read = readPackage(
+      Object.entries({
+        "extension.json": {
+          ato: "2026-12",
+          id: "acme.builds",
+          version: "1.0.0",
+          name: "Builds",
+          publisher: { name: "Acme" },
+          pages: [{ view: "home", label: "Builds" }],
+        },
+        "data/schema.json": { ato: "2026-12", tables: {} },
+        "connections.json": {
+          ato: "2026-12",
+          connections: {
+            svc: {
+              label: "Service",
+              host: "api.example.com",
+              credentials: { workspace: TOKEN },
+              calls: {
+                runs: {
+                  label: "Runs",
+                  path: "/runs",
+                  result: { list: "", key: "ref", fields: { ref: "id", name: "name" } },
+                },
+                rerun: {
+                  label: "Run again",
+                  method: "POST",
+                  path: "/runs/{id}/rerun",
+                  params: { id: { type: "text" } },
+                },
+              },
+            },
+            other: {
+              label: "Other",
+              host: "api.example.org",
+              credentials: { workspace: TOKEN },
+              calls: { me: { label: "Me", path: "/me", result: { fields: { login: "login" } } } },
+            },
+          },
+        },
+        "views/home.json": {
+          ato: "2026-12",
+          data: { runs: { from: "svc.runs" }, me: { from: "other.me" } },
+          root: {
+            type: "Page",
+            title: "Builds",
+            actions: [{ type: "Button", label: "Again", on: { press: { call: "svc.rerun", params: { id: "7" } } } }],
+            children: [{ type: "Empty", title: "Connect Other first", visible: "=problem('me', 'key_missing')" }],
+          },
+        },
+      }).map(([path, v]) => ({ path, bytes: enc(v) })),
+    );
+    if (!read.ok) throw new Error(read.issues.map((i) => `${i.path} ${i.message}`).join("\n"));
+    return read.bundle;
+  }
+
+  test("a failed call is named above the view in our words; the problem it handles shows its own state", async () => {
+    const { api, ext, state } = extensionsApi();
+    ext.add(servicePackage());
+    await renderApp(`/org/${ORG_ID}/extensions/ext-1/home`, { api });
+    await settle(12);
+    const main = document.querySelector(".ac-pagehead")?.parentElement ?? document.body;
+    expect(main.textContent).toContain(
+      "Service ainda não está conectado. Quem gerencia credenciais adiciona a chave nas configurações da extensão.",
+    );
+    expect(main.textContent).toContain("Connect Other first");
+    // Nothing of the other service's problem is said twice: the view handles it.
+    expect(main.textContent).not.toContain("Other ainda não está conectado");
+    // Both reads went in one request.
+    expect(calls(state, "extensions.runCalls")).toEqual([
+      [
+        "ext-1",
+        [
+          { connection: "svc", call: "runs", params: {} },
+          { connection: "other", call: "me", params: {} },
+        ],
+      ],
+    ]);
+  });
+
+  test("a sensitive call asks in our words, names the service, and goes only with the yes", async () => {
+    const { api, ext, state } = extensionsApi();
+    ext.add(servicePackage());
+    ext.answerCall = (input) => (input.call === "rerun" ? { ok: true, value: null } : { ok: true, value: [] });
+    await renderApp(`/org/${ORG_ID}/extensions/ext-1/home`, { api });
+    await settle(12);
+    await click(screen().getByRole("button", { name: "Again" }));
+    await settle(6);
+    const ask = screen().getByRole("dialog", { name: "Run again em Service?" });
+    expect(ask.textContent).toContain("Service vai ser chamado para fazer isso agora.");
+    expect(calls(state, "extensions.runCalls").some(([, c]) => (c as { call: string }[])[0]?.call === "rerun")).toBe(
+      false,
+    );
+    await click(within(ask).getByRole("button", { name: "Run again" }));
+    await settle(6);
+    expect(calls(state, "extensions.runCalls").at(-1)).toEqual([
+      "ext-1",
+      [{ connection: "svc", call: "rerun", params: { id: "7" }, confirmed: true }],
+    ]);
+  });
+});
+
 describe("decisions a screen asks about first", () => {
   test("hiring asks in the package's words; taking a hire back and leaving the process are the red ones", async () => {
     const { api, state, ext } = extensionsApi();

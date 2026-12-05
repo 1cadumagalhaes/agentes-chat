@@ -1,4 +1,11 @@
-import { type FieldProblem, isKey, isScalar, type ViewParams, videoAddressKind } from "@agenteschat/ato";
+import {
+  type FieldProblem,
+  isKey,
+  isScalar,
+  type ProblemCode,
+  type ViewParams,
+  videoAddressKind,
+} from "@agenteschat/ato";
 import type { ConfirmRequest, RChart, REmbed, RVideo } from "@agenteschat/ato/runtime";
 import type { TFunction } from "i18next";
 import type { WidgetSpec } from "../dashboards/types";
@@ -165,6 +172,16 @@ export function confirmWords(
   locale: string,
   request: ConfirmRequest,
 ): { title: string; body: string | null; action: string; danger: boolean } {
+  // A sensitive write to an outside service is always worded by the app (ADR 0276 §4.4): what goes, and where.
+  if (request.call) {
+    const { label, service } = request.call;
+    return {
+      title: t("extensions.callConfirm.title", { call: label, service }),
+      body: t("extensions.callConfirm.text", { service }),
+      action: label,
+      danger: false,
+    };
+  }
   const op = request.op;
   const title =
     request.text ??
@@ -175,6 +192,25 @@ export function confirmWords(
     request.action ??
     (op?.verb === "delete" ? t("extensions.screen.confirm.deleteAction") : t("extensions.screen.confirm.action"));
   return { title, body: request.body ?? op?.title ?? null, action, danger: request.danger };
+}
+
+/**
+ * A call's problem in the person's language, naming the service (ADR 0276 §4.3): the notice above a screen and the
+ * toasts read it. `sent: false` is a screen that gave values its call can't take: nothing went out.
+ */
+export function problemText(
+  t: TFunction,
+  locale: string,
+  problem: { code: ProblemCode; service: string; retryAt: string | null; sent?: false },
+): string {
+  const { code, service, retryAt } = problem;
+  if (problem.sent === false) return t("extensions.errors.badCall");
+  if (code === "rate_limited") {
+    return retryAt
+      ? t("extensions.problem.rate_limited", { service, time: formatTime(locale, retryAt) })
+      : t("extensions.problem.rate_limitedSoon", { service });
+  }
+  return t(`extensions.problem.${code}`, { service });
 }
 
 /**

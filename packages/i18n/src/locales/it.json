@@ -19335,7 +19335,30 @@
       "accountMoved": "Nel frattempo la chiave è cambiata di nuovo. Guarda con quale account accede ora e conferma di nuovo.",
       "hostIsUs": "Questa estensione chiede di parlare con questa stessa app, e non è consentito.",
       "itemBound": "Un'altra estensione usa già questa chiave. Scegline un'altra o aggiungi una chiave nuova.",
-      "noKey": "Qui non c'è più nessuna chiave."
+      "noKey": "Qui non c'è più nessuna chiave.",
+      "badCall": "Questa schermata ha chiesto qualcosa che la sua estensione non permette."
+    },
+    "problem": {
+      "key_missing": "{{service}} non è ancora collegato. Chi gestisce le credenziali aggiunge la chiave nelle impostazioni dell'estensione.",
+      "key_refused": "{{service}} ha rifiutato la chiave dello spazio di lavoro. Chi gestisce le credenziali può ricollegarlo.",
+      "key_not_shared": "La chiave dello spazio di lavoro per {{service}} non è condivisa con te. Chiedi a chi gestisce le credenziali.",
+      "account_missing": "Collega il tuo account {{service}} per vedere questo.",
+      "account_refused": "{{service}} ha rifiutato il tuo account. Ricollegalo.",
+      "person_only": "Questo usa l'account {{service}} di ogni persona, quindi funziona solo per chi lo chiede.",
+      "link_pending": "{{service}} aspetta che uno dei suoi amministratori confermi questo spazio di lavoro. Chiedi loro di guardare nelle impostazioni di {{service}}.",
+      "forbidden": "{{service}} dice che questo account non lo permette.",
+      "rate_limited": "{{service}} ha chiesto di aspettare. Riprova alle {{time}}.",
+      "rate_limitedSoon": "{{service}} ha chiesto di aspettare. Riprova tra un attimo.",
+      "busy": "Troppe richieste da questa estensione in questo momento. Riprova tra un minuto.",
+      "unavailable": "{{service}} non risponde. Riprova tra un attimo.",
+      "bad_answer": "{{service}} ha risposto qualcosa che questa estensione non capisce.",
+      "moved": "{{service}} dice che questo è stato spostato.",
+      "not_found": "{{service}} non l'ha trovato.",
+      "rejected": "{{service}} non ha accettato la richiesta."
+    },
+    "callConfirm": {
+      "title": "{{call}} su {{service}}?",
+      "text": "A {{service}} verrà chiesto di farlo adesso."
     }
   },
   "integrations": {

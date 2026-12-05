@@ -1,7 +1,19 @@
 import { type Bundle, staticText, translationsOf } from "./bundle";
+import {
+  buildRequest,
+  type CallInput,
+  type CallOutcome,
+  type CallProblem,
+  type CallSpec,
+  type ConnectionSpec,
+  PROBLEM_CODES,
+  type ProblemCode,
+  worstProblem,
+} from "./connections";
 import { type FunctionContext, isScalar, type Scope, text, truthy, type Value, type ViewParams } from "./expr";
 import { localeChain, translate } from "./i18n";
-import type { RFormField, RFrame } from "./nodes";
+import { LIMITS } from "./limits";
+import type { RFormField, RFrame, RNode, RNotice } from "./nodes";
 import {
   type Directory,
   evalBool,
@@ -17,7 +29,17 @@ import {
 } from "./resolve";
 import { type AtoRecord, checkValue, type FieldProblem, type FieldSpec, type SystemField, safeUrl } from "./schema";
 import { type MediaReport, videoSeconds } from "./video";
-import { actionList, fieldOf, type Presentation, type QuerySpec, type ViewSpec, verbOf, type WhereOp } from "./view";
+import {
+  actionList,
+  type CallQuerySpec,
+  fieldOf,
+  isCallQuery,
+  type Presentation,
+  type TableQuerySpec,
+  type ViewSpec,
+  verbOf,
+  type WhereOp,
+} from "./view";
 
 /**
  * The runtime of an extension's screens (ADR 0275 §8), the same on the web and the phone: the open frames (the page
@@ -27,6 +49,10 @@ import { actionList, fieldOf, type Presentation, type QuerySpec, type ViewSpec, 
  * Queries are live: they run again when the state they read changes (debounced), when the host says the table
  * changed (realtime) and after every write. A write is applied to what is shown before the server answers when it
  * can be (an update, a delete), and undone by the next read if the server refuses it.
+ *
+ * A call query reads one of the package's outside services through our server (ADR 0276 §4): only when its input
+ * changes, on a refresh and on a retry, never on a table's change or a timer, since nothing tells an outside service
+ * our tables changed. Its failure never blanks the screen: the app names it above the view, unless the view handles it.
  */
 
 export interface QueryInput {
@@ -87,6 +113,11 @@ export interface ConfirmRequest {
   op: { verb: "insert" | "update" | "delete"; item: string; title: string | null } | null;
   /** `confirmTone: "danger"`, or with no tone a delete; the platform's own confirmation always is. */
   danger: boolean;
+  /**
+   * A sensitive write to an outside service (ADR 0276 §4.4): the call's label and the service's, for the host's own
+   * words ("{call} on {service}?"). No package words it: the person must know what leaves, in the app's voice.
+   */
+  call?: { label: string; service: string } | null;
 }
 
 export interface AtoHost {
@@ -117,11 +148,30 @@ export interface AtoHost {
   systemLabel?(field: SystemField): string;
   /** A formula failed while drawing (for the developer tools; never shown to people). */
   onFormulaError?(error: unknown, source: string): void;
+  /**
+   * Calls of the package's outside services, made by our server (ADR 0276 §4.5); one outcome per input, in order.
+   * Without it, every call is `unavailable`.
+   */
+  call?(inputs: CallInput[]): Promise<CallOutcome[]>;
+  /**
+   * A call's problem in the person's language, naming the service: the notice and the toasts read it. `sent: false`
+   * is a call the screen gave values the call can't take (nothing was sent).
+   */
+  problemText?(problem: { code: ProblemCode; service: string; retryAt: string | null; sent?: false }): string;
 }
 
 interface QueryState {
-  table: string;
+  /** The table a table query reads; null for a call query. */
+  table: string | null;
+  /** The call a call query reads; null for a table query. */
+  call: { connection: string; call: string } | null;
   key: string | null;
+  /** The input key of the last answer (or of nothing to read): `loading()` is a key with no answer yet. */
+  answeredKey: string | null;
+  /** A call query's problem; for `each`, the most severe of its entries'. */
+  problem: CallProblem | null;
+  /** `each`: the answers kept by input, so a source read again sends only what changed (ADR 0276 §4.2). */
+  entries: Map<string, { value: Value; problem: CallProblem | null }> | null;
   seq: number;
   value: Value;
   status: "idle" | "loading" | "ready" | "error";
@@ -159,7 +209,44 @@ interface Frame {
   problems: FieldProblem[] | null;
   /** Its videos (ADR 0275 §11), by `${key}\n${source}`. */
   media: Map<string, MediaSession>;
+  /** Call queries waiting to go out together (ADR 0276 §4.5: one `host.call` per pass). */
+  calls: { jobs: Map<string, CallJob>; waiters: (() => void)[]; timer: ReturnType<typeof setTimeout> | null };
 }
+
+/** What a call query sends: one input, or with `each` one per source item (`input` null where nothing goes). */
+interface CallPlan {
+  each: boolean;
+  key: string;
+  items: { of: string; key: string | null; input: CallInput | null }[];
+}
+
+interface CallJob {
+  name: string;
+  q: QueryState;
+  seq: number;
+  key: string;
+  plan: CallPlan;
+  /** The inputs this job sends, without repeats and without the ones its `each` already has answers for. */
+  send: { key: string; input: CallInput }[];
+}
+
+const UNAVAILABLE: CallOutcome = { ok: false, problem: { code: "unavailable", status: null, retryAt: null } };
+
+/** Problems that say the service refused who we are: the notice is in the danger tone. */
+const REFUSALS: readonly ProblemCode[] = ["key_refused", "account_refused", "forbidden"];
+
+const splitCall = (from: string) => {
+  const [connection = "", call = ""] = from.split(".", 2);
+  return { connection, call };
+};
+
+const callParamsOf = (raw: Record<string, Value>) => {
+  const params: Record<string, string | number | boolean> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") params[k] = v;
+  }
+  return params;
+};
 
 export const QUERY_DEBOUNCE_MS = 200;
 export const MAX_FRAMES = 6;
@@ -316,6 +403,8 @@ export class AtoController {
   invalidate(table?: string) {
     for (const frame of this.frames) {
       for (const [name, q] of frame.queries) {
+        // An outside service isn't told our tables changed: a call query never reads again for it.
+        if (q.call) continue;
         if (table === undefined || q.table === table) void this.refetch(frame, name, 150);
       }
     }
@@ -366,6 +455,7 @@ export class AtoController {
       error: null,
       problems: null,
       media: new Map(),
+      calls: { jobs: new Map(), waiters: [], timer: null },
     };
     const ctx = this.context(frame);
     const scope: Scope = { params: frame.params, user: this.host.user };
@@ -380,6 +470,10 @@ export class AtoController {
       dropTimer(q);
       q.seq++;
     }
+    if (frame.calls.timer) clearTimeout(frame.calls.timer);
+    frame.calls.timer = null;
+    frame.calls.jobs.clear();
+    for (const settle of frame.calls.waiters.splice(0)) settle();
   }
 
   private close(frame: Frame) {
@@ -406,7 +500,11 @@ export class AtoController {
     return { state: frame.state, data, params: frame.params, user: this.host.user };
   }
 
-  private queryInput(spec: QuerySpec, frame: Frame, state: Record<string, Value> = frame.state): QueryInput | null {
+  private queryInput(
+    spec: TableQuerySpec,
+    frame: Frame,
+    state: Record<string, Value> = frame.state,
+  ): QueryInput | null {
     const ctx = this.context(frame);
     const scope: Scope = { state, params: frame.params, user: this.host.user };
     const input: QueryInput = { table: spec.from, where: [] };
@@ -441,23 +539,60 @@ export class AtoController {
     return input;
   }
 
-  /** Starts the queries whose input changed: at once on the frame's first load, debounced after that. */
-  private syncQueries(frame: Frame, first: boolean) {
-    for (const [name, spec] of Object.entries(frame.spec.data ?? {})) {
-      let q = frame.queries.get(name);
-      if (!q) {
-        q = {
-          table: spec.from,
-          key: null,
-          seq: 0,
-          value: null,
-          status: "idle",
-          loadedOnce: false,
-          reading: false,
-          timer: null,
-          dropped: null,
-        };
-        frame.queries.set(name, q);
+  /**
+   * Starts the queries whose input changed: at once on the frame's first load, debounced after that. `eager`: a
+   * query answered, so an `each` over it goes at once. Call queries go out together, `each` ones after the rest, so
+   * they see their source's latest answer.
+   */
+  private syncQueries(frame: Frame, first: boolean, eager = false) {
+    const data = Object.entries(frame.spec.data ?? {});
+    for (const [name, spec] of data) {
+      if (frame.queries.has(name)) continue;
+      const call = isCallQuery(spec) ? splitCall(spec.from) : null;
+      frame.queries.set(name, {
+        table: call ? null : spec.from,
+        call,
+        key: null,
+        answeredKey: null,
+        problem: null,
+        entries: null,
+        seq: 0,
+        value: null,
+        status: "idle",
+        loadedOnce: false,
+        reading: false,
+        timer: null,
+        dropped: null,
+      });
+    }
+    const jobs: CallJob[] = [];
+    let delay = QUERY_DEBOUNCE_MS;
+    const ordered = [
+      ...data.filter(([, spec]) => !isCallQuery(spec) || spec.each === undefined),
+      ...data.filter(([, spec]) => isCallQuery(spec) && spec.each !== undefined),
+    ];
+    for (const [name, spec] of ordered) {
+      const q = frame.queries.get(name) as QueryState;
+      if (isCallQuery(spec)) {
+        const plan = this.callPlan(spec, frame);
+        // An `each` waits for its source's answer, keeping what it shows (still part of the first load).
+        const key = plan === "wait" ? "wait" : plan === null ? "none" : plan.key;
+        if (key === q.key) continue;
+        q.key = key;
+        if (plan === "wait") continue;
+        if (plan === null) {
+          q.seq++;
+          q.value = null;
+          q.problem = null;
+          q.status = "ready";
+          q.loadedOnce = true;
+          q.reading = false;
+          q.answeredKey = key;
+          continue;
+        }
+        jobs.push(this.callJob(name, q, plan, false));
+        if (first || eager || !q.loadedOnce) delay = 0;
+        continue;
       }
       const input = this.queryInput(spec, frame);
       const key = input ? JSON.stringify(input) : "none";
@@ -470,17 +605,237 @@ export class AtoController {
         q.status = "ready";
         q.loadedOnce = true;
         q.reading = false;
+        q.answeredKey = key;
         continue;
       }
       void this.schedule(frame, name, input, first || !q.loadedOnce ? 0 : QUERY_DEBOUNCE_MS);
     }
+    if (jobs.length) void this.sendCalls(frame, jobs, delay);
+  }
+
+  /** A query answered: an `each` over it reads its items now. */
+  private answered(frame: Frame) {
+    const data = Object.values(frame.spec.data ?? {});
+    if (data.some((spec) => isCallQuery(spec) && spec.each !== undefined)) this.syncQueries(frame, false, true);
   }
 
   private refetch(frame: Frame, name: string, delay: number): Promise<void> {
     const spec = frame.spec.data?.[name];
     if (!spec) return Promise.resolve();
+    if (isCallQuery(spec)) return this.reread(frame, [name]);
     const input = this.queryInput(spec, frame);
     return input ? this.schedule(frame, name, input, delay) : Promise.resolve();
+  }
+
+  /**
+   * Reads queries again now (a refresh, a retry): a call query sends its inputs even when they didn't change, its
+   * `each` answers dropped, all of them in one `host.call`. Settles once every read has answered.
+   */
+  private reread(frame: Frame, names: Iterable<string>): Promise<void> {
+    const waits: Promise<void>[] = [];
+    const jobs: CallJob[] = [];
+    for (const name of names) {
+      const spec = frame.spec.data?.[name];
+      const q = frame.queries.get(name);
+      if (!spec || !q) continue;
+      if (!isCallQuery(spec)) {
+        waits.push(this.refetch(frame, name, 0));
+        continue;
+      }
+      const plan = this.callPlan(spec, frame);
+      if (plan === null || plan === "wait") continue;
+      q.key = plan.key;
+      jobs.push(this.callJob(name, q, plan, true));
+    }
+    if (jobs.length) waits.push(this.sendCalls(frame, jobs, 0));
+    return Promise.all(waits).then(() => undefined);
+  }
+
+  // ── Outside services (ADR 0276 §4) ──────────────────────────────────────────────────────────────────────────────
+
+  private callOf(connection: string, call: string): { service: ConnectionSpec; spec: CallSpec } | null {
+    const all = this.bundle.connections ?? {};
+    const service = Object.hasOwn(all, connection) ? all[connection] : undefined;
+    const spec = service && Object.hasOwn(service.calls, call) ? service.calls[call] : undefined;
+    return service && spec ? { service, spec } : null;
+  }
+
+  /**
+   * What a call query sends now: null when it doesn't run (`when` false, or a value the call can't take, such as a
+   * required one still empty); `wait` for an `each` whose source hasn't answered its current input.
+   */
+  private callPlan(spec: CallQuerySpec, frame: Frame): CallPlan | "wait" | null {
+    const { connection, call } = splitCall(spec.from);
+    const found = this.callOf(connection, call);
+    if (!found) return null;
+    const ctx = this.context(frame);
+    const base: Scope = { state: frame.state, params: frame.params, user: this.host.user };
+    if (spec.when !== undefined && !evalBool(spec.when, base, ctx, false)) return null;
+    const inputOf = (scope: Scope): CallInput | null => {
+      const raw: Record<string, Value> = {};
+      for (const [k, v] of Object.entries(spec.params ?? {})) raw[k] = evalValue(v, scope, ctx);
+      const params = callParamsOf(raw);
+      return buildRequest(found.spec, params).ok ? { connection, call, params } : null;
+    };
+    if (spec.each === undefined) {
+      const input = inputOf(base);
+      if (!input) return null;
+      const key = JSON.stringify(input);
+      return { each: false, key, items: [{ of: "", key, input }] };
+    }
+    const source = frame.queries.get(spec.each);
+    if (!source || source.answeredKey === null || source.key !== source.answeredKey) return "wait";
+    // At most `eachItems` calls for one list (ADR 0276 §4.1): the rest of the list has no entry.
+    const list = Array.isArray(source.value) ? source.value.slice(0, LIMITS.eachItems) : [];
+    const items = list.map((item) => {
+      const input = inputOf({ ...base, item });
+      return { of: text(asRecord(item)?.id ?? null), key: input ? JSON.stringify(input) : null, input };
+    });
+    return { each: true, key: JSON.stringify(items.map((i) => [i.of, i.key])), items };
+  }
+
+  private callJob(name: string, q: QueryState, plan: CallPlan, force: boolean): CallJob {
+    const seq = ++q.seq;
+    q.reading = true;
+    if (force) q.entries = null;
+    const send: CallJob["send"] = [];
+    const seen = new Set<string>();
+    for (const item of plan.items) {
+      if (!item.input || item.key === null || seen.has(item.key)) continue;
+      seen.add(item.key);
+      if (plan.each && q.entries?.has(item.key)) continue;
+      send.push({ key: item.key, input: item.input });
+    }
+    return { name, q, seq, key: plan.key, plan, send };
+  }
+
+  /** Queues call jobs and sends every waiting one together, now or after `delay` (typing settles first). */
+  private sendCalls(frame: Frame, jobs: CallJob[], delay: number): Promise<void> {
+    const c = frame.calls;
+    for (const job of jobs) c.jobs.set(job.name, job);
+    const done = new Promise<void>((settle) => c.waiters.push(settle));
+    if (c.timer) clearTimeout(c.timer);
+    c.timer = delay > 0 ? setTimeout(() => this.flushCalls(frame), delay) : null;
+    if (delay <= 0) this.flushCalls(frame);
+    return done;
+  }
+
+  private flushCalls(frame: Frame) {
+    const c = frame.calls;
+    c.timer = null;
+    const jobs = [...c.jobs.values()].filter((job) => job.seq === job.q.seq);
+    c.jobs.clear();
+    const waiters = c.waiters.splice(0);
+    const settle = () => {
+      for (const w of waiters) w();
+    };
+    if (this.disposed || !this.frames.includes(frame)) return settle();
+    const inputs = jobs.flatMap((job) => job.send.map((s) => s.input));
+    const apply = (outcomes: readonly CallOutcome[] | null) => {
+      let at = 0;
+      for (const job of jobs) {
+        this.applyCall(
+          job,
+          job.send.map((_, i) => outcomes?.[at + i] ?? UNAVAILABLE),
+        );
+        at += job.send.length;
+      }
+      this.changed();
+      this.answered(frame);
+      settle();
+    };
+    if (inputs.length === 0) return apply([]);
+    for (const job of jobs) if (!job.q.loadedOnce) job.q.status = "loading";
+    let answer: Promise<CallOutcome[]>;
+    try {
+      answer = this.host.call ? this.host.call(inputs) : Promise.resolve(inputs.map(() => UNAVAILABLE));
+    } catch (error) {
+      answer = Promise.reject(error);
+    }
+    // The request itself failing (offline, our server down) is `unavailable` for every input: the notice says it.
+    answer.then(apply, () => apply(null));
+  }
+
+  private applyCall(job: CallJob, outcomes: readonly CallOutcome[]) {
+    const q = job.q;
+    if (job.seq !== q.seq || this.disposed) return;
+    const read = (o: CallOutcome) =>
+      o.ok ? { value: (o.value ?? null) as unknown as Value, problem: null } : { value: null, problem: o.problem };
+    if (job.plan.each) {
+      const answers = q.entries ?? new Map<string, { value: Value; problem: CallProblem | null }>();
+      job.send.forEach((s, i) => {
+        answers.set(s.key, read(outcomes[i] ?? UNAVAILABLE));
+      });
+      const kept = new Map<string, { value: Value; problem: CallProblem | null }>();
+      const problems: (CallProblem | null)[] = [];
+      q.value = job.plan.items.map((item) => {
+        const answer = item.key === null ? undefined : answers.get(item.key);
+        if (answer && item.key !== null) kept.set(item.key, answer);
+        problems.push(answer?.problem ?? null);
+        return {
+          of: item.of,
+          value: answer?.value ?? null,
+          problem: answer?.problem ? ({ ...answer.problem } as unknown as Value) : null,
+        } as unknown as Value;
+      });
+      q.entries = kept;
+      q.problem = worstProblem(problems);
+    } else {
+      const answer = read(outcomes[0] ?? UNAVAILABLE);
+      q.value = answer.value;
+      q.problem = answer.problem;
+    }
+    q.status = "ready";
+    q.loadedOnce = true;
+    q.reading = false;
+    q.answeredKey = job.key;
+  }
+
+  /** A call's problem in the person's language: the package's own words for it, else the app's naming the service. */
+  private problemWords(connection: string, call: string, p: CallProblem): string {
+    const found = this.callOf(connection, call);
+    const tr = translationsOf(this.bundle);
+    const own = found && Object.hasOwn(found.spec.errors, p.code) ? found.spec.errors[p.code] : undefined;
+    if (own !== undefined) return staticText(own, tr, this.chain);
+    const service = (found ? staticText(found.service.label, tr, this.chain) : "") || connection;
+    return this.host.problemText?.({ code: p.code, service, retryAt: p.retryAt }) ?? p.code;
+  }
+
+  /**
+   * The app's notices (ADR 0276 §4.3): one per service and problem among the frame's failed call queries, most
+   * severe first, at most two, leaving out what the view shows its own state for. An `each` counts only when every
+   * entry failed with that problem: some entries' problems belong to their items.
+   */
+  private notices(frame: Frame): RNotice[] {
+    const handled = new Set(frame.spec.handled ?? []);
+    const found = new Map<string, { code: ProblemCode; connection: string; call: string; problem: CallProblem }>();
+    const failing = new Map<string, string>();
+    for (const q of frame.queries.values()) {
+      if (!q.call || !q.loadedOnce) continue;
+      let problem = q.problem;
+      if (problem && q.entries !== null) {
+        const entries = Array.isArray(q.value) ? q.value.map((e) => asRecord(e)?.problem) : [];
+        const all = entries.length > 0 && entries.every((e) => asRecord(e ?? null)?.code === problem?.code);
+        if (!all) problem = null;
+      }
+      if (!problem) continue;
+      const pair = `${q.call.connection}:${problem.code}`;
+      if (handled.has(pair)) continue;
+      // The package's own words come from the first failing call that has them.
+      const call = this.callOf(q.call.connection, q.call.call);
+      if (call && Object.hasOwn(call.spec.errors, problem.code) && !failing.has(pair)) failing.set(pair, q.call.call);
+      if (!found.has(pair)) found.set(pair, { code: problem.code, ...q.call, problem });
+    }
+    return [...found.entries()]
+      .sort(([, a], [, b]) => PROBLEM_CODES.indexOf(a.code) - PROBLEM_CODES.indexOf(b.code))
+      .slice(0, 2)
+      .map(([pair, f]) => ({
+        type: "Notice",
+        key: `notice:${pair}`,
+        tone: REFUSALS.includes(f.code) ? "danger" : "warning",
+        title: null,
+        text: this.problemWords(f.connection, failing.get(pair) ?? f.call, f.problem),
+      }));
   }
 
   /**
@@ -506,8 +861,10 @@ export class AtoController {
               q.status = "ready";
               q.loadedOnce = true;
               q.reading = false;
+              q.answeredKey = q.key;
               frame.error = null;
               this.changed();
+              this.answered(frame);
             }
             settle();
           },
@@ -515,6 +872,7 @@ export class AtoController {
             if (seq === q.seq && !this.disposed) {
               q.status = "error";
               q.reading = false;
+              q.answeredKey = q.key;
               if (!q.loadedOnce) frame.error = error instanceof Error ? error.message : "query failed";
               else this.host.failed("query", error);
               this.changed();
@@ -532,14 +890,14 @@ export class AtoController {
 
   private retry(frame: Frame) {
     frame.error = null;
-    for (const name of frame.queries.keys()) void this.refetch(frame, name, 0);
+    void this.reread(frame, frame.queries.keys());
     this.changed();
   }
 
   /** Reads what a frame shows again now (a pull to refresh); settles once every read has answered. */
   private refresh(frame: Frame): Promise<void> {
     if (!this.frames.includes(frame)) return Promise.resolve();
-    return Promise.all([...frame.queries.keys()].map((name) => this.refetch(frame, name, 0))).then(() => undefined);
+    return this.reread(frame, [...frame.queries.keys()]);
   }
 
   /** Shows a write before the server answers: an update merged into the rows shown, a delete taken out. */
@@ -790,14 +1148,77 @@ export class AtoController {
         return true;
       case "refresh": {
         const names = Array.isArray(a.refresh) ? (a.refresh as string[]) : [...frame.queries.keys()];
-        for (const n of names) void this.refetch(frame, n, 0);
+        void this.reread(frame, names);
         return true;
       }
+      case "call":
+        return this.runCall(frame, a, live(), busyKey, media, mayAsk, open);
       case "if": {
         const branch = truthy(evalValue(a.if, live(), ctx)) ? a.then : a.else;
         return branch === undefined ? true : this.sequence(frame, branch, scope, busyKey, media);
       }
     }
+  }
+
+  /**
+   * The `call` action (ADR 0276 §4.4): values the call can't take send nothing; a sensitive write runs only after the
+   * app's own confirmation, which no package words; a problem runs `failed` with `failure`, or is said in a toast.
+   * Nothing reads again by itself: the view adds a `refresh` after a write.
+   */
+  private async runCall(
+    frame: Frame,
+    a: Record<string, unknown>,
+    scope: Scope,
+    busyKey: string | null,
+    media: MediaRun | undefined,
+    mayAsk: boolean,
+    open: boolean,
+  ): Promise<Step> {
+    const { connection, call } = splitCall(String(a.call));
+    const found = this.callOf(connection, call);
+    if (!found || !open) return false;
+    const ctx = this.context(frame);
+    const raw: Record<string, Value> = {};
+    for (const [k, v] of Object.entries((a.params ?? {}) as Record<string, unknown>)) raw[k] = evalValue(v, scope, ctx);
+    const params = callParamsOf(raw);
+    const tr = translationsOf(this.bundle);
+    const service = staticText(found.service.label, tr, this.chain) || connection;
+    const fail = async (problem: CallProblem, words: string): Promise<Step> => {
+      if (a.failed === undefined) this.host.toast(words, "danger");
+      else {
+        const failure = { code: problem.code, status: problem.status, retryAt: problem.retryAt, text: words };
+        await this.sequence(frame, a.failed, { ...scope, failure: failure as unknown as Value }, busyKey, media);
+      }
+      return false;
+    };
+    if (!buildRequest(found.spec, params).ok) {
+      const words = this.host.problemText?.({ code: "rejected", service, retryAt: null, sent: false }) ?? "rejected";
+      return fail({ code: "rejected", status: null, retryAt: null }, words);
+    }
+    let confirmed = false;
+    if (found.spec.sensitive) {
+      if (!mayAsk) return false;
+      const label = staticText(found.spec.label, tr, this.chain) || call;
+      const ok = await this.ask(frame, busyKey, {
+        text: null,
+        body: null,
+        action: null,
+        op: null,
+        call: { label, service },
+        danger: false,
+      });
+      if (!ok) return false;
+      confirmed = true;
+    }
+    let outcome: CallOutcome = UNAVAILABLE;
+    try {
+      const input: CallInput = { connection, call, params, ...(confirmed ? { confirmed: true as const } : {}) };
+      outcome = (this.host.call ? await this.host.call([input]) : [])[0] ?? UNAVAILABLE;
+    } catch {
+      outcome = UNAVAILABLE;
+    }
+    if (outcome.ok) return { result: (outcome.value ?? null) as unknown as Value };
+    return fail(outcome.problem, this.problemWords(connection, call, outcome.problem));
   }
 
   // ── Videos (ADR 0275 §11) ───────────────────────────────────────────────────────────────────────────────────────
@@ -974,6 +1395,8 @@ export class AtoController {
   /** Every query of the frame's view, read now with `state` (a failed one keeps what the frame shows). */
   private async readAgain(frame: Frame, state: Record<string, Value>): Promise<Record<string, Value>> {
     const read = Object.entries(frame.spec.data ?? {}).map(async ([name, spec]): Promise<[string, Value]> => {
+      // An outside service isn't asked again for a video's save: what the screen holds stands for it.
+      if (isCallQuery(spec)) return [name, frame.queries.get(name)?.value ?? null];
       const input = this.queryInput(spec, frame, state);
       if (!input) return [name, null];
       try {
@@ -1125,7 +1548,17 @@ export class AtoController {
     };
     return {
       bundle: this.bundle,
-      fx: this.fx,
+      fx: {
+        ...this.fx,
+        problem: (name) => {
+          const q = frame.queries.get(name);
+          return q?.call ? (q.problem?.code ?? null) : null;
+        },
+        loading: (name) => {
+          const q = frame.queries.get(name);
+          return q ? q.key !== q.answeredKey : false;
+        },
+      },
       tr: translationsOf(this.bundle),
       chain: this.chain,
       frame: api,
@@ -1150,7 +1583,14 @@ export class AtoController {
       retry: () => this.retry(frame),
       refresh: () => this.refresh(frame),
       close: () => this.close(frame),
-      root: loading ? null : resolveNode(frame.spec.root, scope, "root", ctx),
+      root: loading ? null : this.withNotices(frame, resolveNode(frame.spec.root, scope, "root", ctx)),
     };
+  }
+
+  /** The app's notices go first in a root Page's children, before the view's own (ADR 0276 §4.3). */
+  private withNotices(frame: Frame, root: RNode | null): RNode | null {
+    if (root?.type !== "Page") return root;
+    const notices = this.notices(frame);
+    return notices.length ? { ...root, children: [...notices, ...root.children] } : root;
   }
 }

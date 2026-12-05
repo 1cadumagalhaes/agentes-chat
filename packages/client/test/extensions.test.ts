@@ -1,10 +1,12 @@
 import { describe, expect, test } from "bun:test";
+import type { CallInput, CallOutcome, Connections } from "@agenteschat/ato";
 import { AtoWriteError, type QueryInput } from "@agenteschat/ato/runtime";
 import { QueryClient } from "@tanstack/react-query";
 import { KEEPALIVE_MAX_CHARS } from "../src/api/http";
 import {
   ApiError,
   applyExtensionEvent,
+  createExtensionCallBatcher,
   createExtensionQueryBatcher,
   createExtensionsApi,
   createExtensionWriter,
@@ -30,6 +32,77 @@ function fakeApi(answer: (queries: QueryInput[]) => ExtensionQueryResult[] | Pro
   } as unknown as ExtensionsApi;
   return { api, calls };
 }
+
+/** One service with a read and a write, as a checked bundle has them: the batcher only reads each call's method. */
+const SERVICES = {
+  svc: { calls: { items: { method: "GET" }, rerun: { method: "POST" } } },
+} as unknown as Connections;
+
+const read = (n: number): CallInput => ({ connection: "svc", call: "items", params: { n } });
+
+function fakeCalls(answer?: (calls: CallInput[]) => CallOutcome[] | Promise<CallOutcome[]>) {
+  const sent: CallInput[][] = [];
+  const api = {
+    runCalls: async (_orgId: string, _extensionId: string, calls: CallInput[]) => {
+      sent.push(calls);
+      return answer ? answer(calls) : calls.map((c) => ({ ok: true, value: { n: c.params.n ?? null } }));
+    },
+  } as unknown as ExtensionsApi;
+  return { api, sent };
+}
+
+describe("a screen's calls of outside services (ADR 0276 §7.1)", () => {
+  test("asked in the same moment go as one request, each answered in order", async () => {
+    const { api, sent } = fakeCalls();
+    const call = createExtensionCallBatcher(api, "org-1", "ext-1", SERVICES);
+    const [a, b] = await Promise.all([call([read(1), read(2)]), call([read(3)])]);
+    expect(sent.map((s) => s.map((c) => c.params.n))).toEqual([[1, 2, 3]]);
+    expect(a).toEqual([
+      { ok: true, value: { n: 1 } },
+      { ok: true, value: { n: 2 } },
+    ]);
+    expect(b).toEqual([{ ok: true, value: { n: 3 } }]);
+  });
+
+  test("in chunks the server takes, and a write always alone", async () => {
+    const { api, sent } = fakeCalls();
+    const call = createExtensionCallBatcher(api, "org-1", "ext-1", SERVICES);
+    const write: CallInput = { connection: "svc", call: "rerun", params: { id: "7" }, confirmed: true };
+    const undeclared: CallInput = { connection: "svc", call: "nope", params: {} };
+    await Promise.all([call(Array.from({ length: 40 }, (_, i) => read(i))), call([write]), call([undeclared])]);
+    expect(sent.map((s) => s.length).sort((x, y) => x - y)).toEqual([1, 1, 8, 32]);
+    expect(sent.find((s) => s[0]?.call === "rerun")).toEqual([write]);
+  });
+
+  test("a request that fails fails every call that waited on it: the screen says the service is unavailable", async () => {
+    const { api } = fakeCalls(() => {
+      throw new ApiError(503, "busy", "Busy");
+    });
+    const call = createExtensionCallBatcher(api, "org-1", "ext-1", SERVICES);
+    const results = await Promise.allSettled([call([read(1)]), call([read(2)])]);
+    expect(results.map((r) => r.status)).toEqual(["rejected", "rejected"]);
+  });
+
+  test("go to the extension's calls address, with nothing but the calls", async () => {
+    const seen: unknown[] = [];
+    const fetch = async (url: string, init: RequestInit) => {
+      seen.push([url, init.method, JSON.parse(String(init.body))]);
+      return new Response(JSON.stringify({ results: [{ ok: true, value: null }] }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    };
+    const api = createExtensionsApi(createRequester({ fetch }));
+    expect(await api.runCalls("org-1", "ext-1", [read(1)])).toEqual([{ ok: true, value: null }]);
+    expect(seen).toEqual([
+      [
+        "/api/app/organizations/org-1/extensions/ext-1/calls",
+        "POST",
+        { calls: [{ connection: "svc", call: "items", params: { n: 1 } }] },
+      ],
+    ]);
+  });
+});
 
 describe("a screen's queries", () => {
   test("made in the same moment go as one request, each answered on its own", async () => {

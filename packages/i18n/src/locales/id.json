@@ -18119,7 +18119,30 @@
       "accountMoved": "Kunci berubah lagi sementara itu. Lihat akun apa yang dipakainya sekarang dan konfirmasi lagi.",
       "hostIsUs": "Ekstensi ini meminta bicara dengan aplikasi ini sendiri, dan itu tidak diizinkan.",
       "itemBound": "Ekstensi lain sudah memakai kunci ini. Pilih yang lain atau tambahkan kunci baru.",
-      "noKey": "Tidak ada kunci di sini lagi."
+      "noKey": "Tidak ada kunci di sini lagi.",
+      "badCall": "Layar ini meminta sesuatu yang tidak diizinkan ekstensinya."
+    },
+    "problem": {
+      "key_missing": "{{service}} belum terhubung. Orang yang mengelola kredensial menambahkan kuncinya di pengaturan ekstensi.",
+      "key_refused": "{{service}} menolak kunci ruang kerja. Orang yang mengelola kredensial dapat menghubungkannya lagi.",
+      "key_not_shared": "Kunci ruang kerja untuk {{service}} tidak dibagikan kepada Anda. Minta kepada orang yang mengelola kredensial.",
+      "account_missing": "Hubungkan akun {{service}} Anda untuk melihat ini.",
+      "account_refused": "{{service}} menolak akun Anda. Hubungkan lagi.",
+      "person_only": "Ini memakai akun {{service}} milik tiap orang, jadi hanya berfungsi untuk orang yang meminta.",
+      "link_pending": "{{service}} menunggu salah satu adminnya mengonfirmasi ruang kerja ini. Minta mereka memeriksa pengaturan {{service}}.",
+      "forbidden": "{{service}} mengatakan akun ini tidak mengizinkan hal ini.",
+      "rate_limited": "{{service}} meminta untuk menunggu. Coba lagi pukul {{time}}.",
+      "rate_limitedSoon": "{{service}} meminta untuk menunggu. Coba lagi sebentar lagi.",
+      "busy": "Terlalu banyak permintaan dari ekstensi ini sekarang. Coba lagi dalam satu menit.",
+      "unavailable": "{{service}} tidak menjawab. Coba lagi sebentar lagi.",
+      "bad_answer": "{{service}} menjawab sesuatu yang tidak dipahami ekstensi ini.",
+      "moved": "{{service}} mengatakan ini sudah pindah.",
+      "not_found": "{{service}} tidak menemukannya.",
+      "rejected": "{{service}} tidak menerima permintaan ini."
+    },
+    "callConfirm": {
+      "title": "{{call}} di {{service}}?",
+      "text": "{{service}} akan diminta melakukannya sekarang."
     }
   },
   "integrations": {

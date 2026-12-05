@@ -18637,7 +18637,30 @@
       "accountMoved": "Anahtar bu arada yine değişti. Şimdi hangi hesapla giriş yaptığına bakıp yeniden onaylayın.",
       "hostIsUs": "Bu eklenti bu uygulamanın kendisiyle konuşmak istiyor. Buna izin verilmiyor.",
       "itemBound": "Bu anahtarı zaten başka bir eklenti kullanıyor. Başka birini seçin ya da yeni bir anahtar ekleyin.",
-      "noKey": "Burada artık bir anahtar yok."
+      "noKey": "Burada artık bir anahtar yok.",
+      "badCall": "Bu ekran, uzantısının izin vermediği bir şey istedi."
+    },
+    "problem": {
+      "key_missing": "{{service}} henüz bağlı değil. Kimlik bilgilerini yöneten biri, anahtarını uzantının ayarlarına ekler.",
+      "key_refused": "{{service}} çalışma alanının anahtarını reddetti. Kimlik bilgilerini yöneten biri yeniden bağlayabilir.",
+      "key_not_shared": "{{service}} için çalışma alanı anahtarı sizinle paylaşılmadı. Kimlik bilgilerini yöneten birine sorun.",
+      "account_missing": "Bunu görmek için {{service}} hesabınızı bağlayın.",
+      "account_refused": "{{service}} hesabınızı reddetti. Yeniden bağlayın.",
+      "person_only": "Bu, herkesin kendi {{service}} hesabını kullanır, bu yüzden yalnızca isteyen kişi için çalışır.",
+      "link_pending": "{{service}}, yöneticilerinden birinin bu çalışma alanını onaylamasını bekliyor. {{service}} ayarlarına bakmalarını isteyin.",
+      "forbidden": "{{service}}, bu hesabın buna izin vermediğini söylüyor.",
+      "rate_limited": "{{service}} beklemenizi istedi. {{time}} saatinde yeniden deneyin.",
+      "rate_limitedSoon": "{{service}} beklemenizi istedi. Birazdan yeniden deneyin.",
+      "busy": "Şu anda bu uzantıdan çok fazla istek var. Bir dakika sonra yeniden deneyin.",
+      "unavailable": "{{service}} yanıt vermiyor. Birazdan yeniden deneyin.",
+      "bad_answer": "{{service}}, bu uzantının anlamadığı bir yanıt verdi.",
+      "moved": "{{service}}, bunun taşındığını söylüyor.",
+      "not_found": "{{service}} bunu bulamadı.",
+      "rejected": "{{service}} isteği kabul etmedi."
+    },
+    "callConfirm": {
+      "title": "{{service}} üzerinde {{call}}?",
+      "text": "{{service}} bunu şimdi yapması için çağrılacak."
     }
   },
   "integrations": {

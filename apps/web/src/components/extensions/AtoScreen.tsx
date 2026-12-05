@@ -10,7 +10,7 @@ import {
 } from "@agenteschat/client";
 import { managesAgent, mayAsk, writesDm } from "@agenteschat/client/lib/audience";
 import { setDraftFor } from "@agenteschat/client/lib/drafts";
-import { askTarget, confirmWords, hostOf, isWebAddress } from "@agenteschat/client/lib/extensions";
+import { askTarget, confirmWords, hostOf, isWebAddress, problemText } from "@agenteschat/client/lib/extensions";
 import { can } from "@agenteschat/client/lib/permissions";
 import { rightHandOf } from "@agenteschat/client/lib/right-hand";
 import { Button, Dialog, DialogBody, DialogFooter, PageHeader, Skeleton, SkeletonGroup } from "@agenteschat/ui";
@@ -202,6 +202,7 @@ export function AtoScreen({
     back: onBack,
     fieldError: (problem: FieldProblem) => fieldProblemText(t, problem),
     systemLabel: (field) => t(`extensions.screen.system.${field}`),
+    problemText: (problem) => problemText(t, i18n.language, problem),
   };
 
   const { frames } = useAtoController({ orgId: org.id, extension, view, params, platform, away: onPageAway });

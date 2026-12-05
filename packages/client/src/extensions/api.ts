@@ -1,3 +1,4 @@
+import type { CallInput, CallOutcome } from "@agenteschat/ato";
 import { enc, type Requester } from "../api/http";
 import type {
   AtoRecord,
@@ -48,6 +49,11 @@ export interface ExtensionsApi {
     write: ExtensionWrite,
     options?: { keepalive?: boolean },
   ): Promise<AtoRecord | null>;
+  /**
+   * A screen's calls of the package's outside services, made by our server (ADR 0276 §4): one outcome per input, in
+   * order; 1 to 32 reads, or one write alone.
+   */
+  runCalls(orgId: string, extensionId: string, calls: CallInput[]): Promise<CallOutcome[]>;
   agents(orgId: string, extensionId: string): Promise<{ agentId: string; level: ExtensionLevel }[]>;
   agentExtensions(orgId: string, agentId: string): Promise<{ extensionId: string; level: ExtensionLevel }[]>;
   setAgentLevel(
@@ -105,6 +111,8 @@ export function createExtensionsApi(request: Requester): ExtensionsApi {
           ...(options?.keepalive ? { keepalive: true } : {}),
         })
       ).record,
+    runCalls: async (orgId, extensionId, calls) =>
+      (await request<{ results: CallOutcome[] }>(`${one(orgId, extensionId)}/calls`, { json: { calls } })).results,
     agents: async (orgId, extensionId) =>
       (await request<{ agents: { agentId: string; level: ExtensionLevel }[] }>(`${one(orgId, extensionId)}/agents`))
         .agents,

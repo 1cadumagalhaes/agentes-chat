@@ -65,6 +65,10 @@ export interface FunctionContext {
   option?: (table: string, field: string, id: string) => { label: string; tone: string; index?: number } | null;
   /** Display name of a person or an agent of the workspace, by id. */
   person?: (id: string) => string | null;
+  /** A call query's problem code in this frame, or null (ADR 0276 §4.3). */
+  problem?: (query: string) => string | null;
+  /** A query reads for an input it has no answer for yet (ADR 0276 §4.3). */
+  loading?: (query: string) => boolean;
 }
 
 export interface Env {
@@ -93,6 +97,16 @@ export interface Compiled {
   run: Run;
   /** Root names it reads (`state`, `data`…). */
   roots: ReadonlySet<string>;
+  /**
+   * The functions it calls, each with its arguments where they are written as literals (`null` where not): what a
+   * checker reads to tell that `problem('runs')` names a query of the view.
+   */
+  calls: readonly FormulaCall[];
+}
+
+export interface FormulaCall {
+  fn: string;
+  args: readonly ({ literal: Value } | null)[];
 }
 
 export interface CompileOptions {
@@ -653,7 +667,45 @@ export function compile(source: string, options: CompileOptions): Compiled {
   const node = new Parser(tokenize(source)).parse();
   const b: Build = { options, roots: new Set(), lambdaDepth: 0 };
   const run = build(node, b);
-  return { source, run, roots: b.roots };
+  const calls: FormulaCall[] = [];
+  callsIn(node, calls);
+  return { source, run, roots: b.roots, calls };
+}
+
+/** Every function call in a formula, with its literal arguments. */
+function callsIn(node: Node, out: FormulaCall[]) {
+  switch (node.k) {
+    case "call":
+      out.push({ fn: node.fn, args: node.args.map((a) => (a.k === "lit" ? { literal: a.v } : null)) });
+      for (const a of node.args) callsIn(a, out);
+      return;
+    case "member":
+      return callsIn(node.obj, out);
+    case "index":
+      callsIn(node.obj, out);
+      return callsIn(node.index, out);
+    case "not":
+    case "neg":
+      return callsIn(node.arg, out);
+    case "bin":
+    case "and":
+    case "or":
+    case "nullish":
+      callsIn(node.left, out);
+      return callsIn(node.right, out);
+    case "cond":
+      callsIn(node.test, out);
+      callsIn(node.then, out);
+      return callsIn(node.else, out);
+    case "list":
+      for (const i of node.items) callsIn(i, out);
+      return;
+    case "obj":
+      for (const [, v] of node.entries) callsIn(v, out);
+      return;
+    default:
+      return;
+  }
 }
 
 /** Runs a compiled formula with a fresh budget; any failure is `null`, reported to `onError` when given. */

@@ -6,12 +6,15 @@
  * memory per install and table, written through the same checks as the server's (`checkRecord`, the fields the
  * extension's screens write, sensitive operations confirmed) and read with the same conditions, search, order, count
  * and sum; a content table's records come from its package, read in the language asked (ADR 0275 §12). Changes are
- * logged; reads are not.
+ * logged; reads are not. Calls of a package's outside services (ADR 0276) are all logged and answered by
+ * `fake.answerCall`, as the server answers them; a write goes alone and a sensitive one only confirmed.
  */
 import {
   type AtoRecord,
   type AtoText,
   type Bundle,
+  type CallInput,
+  type CallOutcome,
   capabilitiesOf,
   capabilityChanges,
   checkRecord,
@@ -46,6 +49,8 @@ export interface FakeExtensions {
   levels: Map<string, Map<string, ExtensionLevel>>;
   /** What the next preview answers (an install of it adds `bundle`). */
   nextPreview: (ExtensionPreview & { bundle: Bundle }) | null;
+  /** How the server answers each call of a package's outside service (by default: the service isn't connected). */
+  answerCall: (input: CallInput) => CallOutcome;
   /** Installs a package as the server would after a preview (an update of the same extension in place), and returns it. */
   add(bundle: Bundle, patch?: Partial<ExtensionSummary>): ExtensionDetail;
   /** The preview the server would answer for `bundle`: against the install of the same extension, if there is one. */
@@ -156,6 +161,7 @@ export function createFakeExtensions(log: (method: string, ...args: unknown[]) =
     records: new Map(),
     levels: new Map(),
     nextPreview: null,
+    answerCall: () => ({ ok: false, problem: { code: "key_missing", status: null, retryAt: null } }),
     add(bundle, patch = {}) {
       const was = fake.installs.find((i) => i.key === bundle.manifest.id);
       const at = now().toISOString();
@@ -349,6 +355,19 @@ export function createFakeExtensions(log: (method: string, ...args: unknown[]) =
       }
       rows[i] = next;
       return clone(next);
+    },
+    runCalls: async (_orgId, id, calls) => {
+      log("extensions.runCalls", id, calls);
+      const ext = one(id);
+      const specs = calls.map((c) => ext.bundle.connections[c.connection]?.calls[c.call]);
+      if (specs.some((s) => !s))
+        throw new ApiError(400, "extension.bad_call", "The extension doesn't declare this call");
+      const writes = specs.filter((s) => s?.method !== "GET");
+      if (writes.length > 0 && calls.length > 1) throw new ApiError(400, "extension.bad_call", "A write goes alone");
+      if (writes[0]?.sensitive && calls[0]?.confirmed !== true) {
+        throw new ApiError(409, "extension.confirm_needed", "Confirm this first");
+      }
+      return calls.map((c) => fake.answerCall(c));
     },
     agents: async (_orgId, id) =>
       [...(fake.levels.get(id) ?? new Map<string, ExtensionLevel>())]

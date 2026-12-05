@@ -19930,7 +19930,30 @@
       "accountMoved": "Klucz w międzyczasie znowu się zmienił. Sprawdź, na jakie konto teraz loguje, i potwierdź ponownie.",
       "hostIsUs": "To rozszerzenie chce rozmawiać z samą tą aplikacją, a to niedozwolone.",
       "itemBound": "Inne rozszerzenie już używa tego klucza. Wybierz inny albo dodaj nowy klucz.",
-      "noKey": "Nie ma tu już klucza."
+      "noKey": "Nie ma tu już klucza.",
+      "badCall": "Ten ekran poprosił o coś, na co jego rozszerzenie nie pozwala."
+    },
+    "problem": {
+      "key_missing": "{{service}} nie jest jeszcze połączony. Osoba zarządzająca danymi logowania dodaje klucz w ustawieniach rozszerzenia.",
+      "key_refused": "{{service}} odrzucił klucz obszaru roboczego. Osoba zarządzająca danymi logowania może połączyć go ponownie.",
+      "key_not_shared": "Klucz obszaru roboczego dla {{service}} nie jest Ci udostępniony. Poproś osobę zarządzającą danymi logowania.",
+      "account_missing": "Połącz swoje konto {{service}}, aby to zobaczyć.",
+      "account_refused": "{{service}} odrzucił Twoje konto. Połącz je ponownie.",
+      "person_only": "To korzysta z własnego konta {{service}} każdej osoby, więc działa tylko dla osoby, która prosi.",
+      "link_pending": "{{service}} czeka, aż jeden z jego administratorów potwierdzi ten obszar roboczy. Poproś ich, aby zajrzeli do ustawień {{service}}.",
+      "forbidden": "{{service}} mówi, że to konto na to nie pozwala.",
+      "rate_limited": "{{service}} poprosił o chwilę przerwy. Spróbuj ponownie o {{time}}.",
+      "rate_limitedSoon": "{{service}} poprosił o chwilę przerwy. Spróbuj ponownie za chwilę.",
+      "busy": "Za dużo próśb z tego rozszerzenia w tej chwili. Spróbuj ponownie za minutę.",
+      "unavailable": "{{service}} nie odpowiada. Spróbuj ponownie za chwilę.",
+      "bad_answer": "{{service}} odpowiedział czymś, czego to rozszerzenie nie rozumie.",
+      "moved": "{{service}} mówi, że to zostało przeniesione.",
+      "not_found": "{{service}} tego nie znalazł.",
+      "rejected": "{{service}} nie przyjął prośby."
+    },
+    "callConfirm": {
+      "title": "{{call}} w {{service}}?",
+      "text": "{{service}} zostanie teraz poproszony o wykonanie tego."
     }
   },
   "integrations": {

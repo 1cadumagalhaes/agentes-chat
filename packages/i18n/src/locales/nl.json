@@ -18782,7 +18782,30 @@
       "accountMoved": "De sleutel is intussen weer veranderd. Kijk met welk account hij nu inlogt en bevestig opnieuw.",
       "hostIsUs": "Deze extensie wil met deze app zelf praten, en dat mag niet.",
       "itemBound": "Een andere extensie gebruikt deze sleutel al. Kies een andere of voeg een nieuwe sleutel toe.",
-      "noKey": "Hier is geen sleutel meer."
+      "noKey": "Hier is geen sleutel meer.",
+      "badCall": "Dit scherm vroeg iets wat de extensie niet toestaat."
+    },
+    "problem": {
+      "key_missing": "{{service}} is nog niet verbonden. Iemand die inloggegevens beheert, voegt de sleutel toe in de instellingen van de extensie.",
+      "key_refused": "{{service}} weigerde de sleutel van de werkruimte. Iemand die inloggegevens beheert, kan hem opnieuw verbinden.",
+      "key_not_shared": "De sleutel van de werkruimte voor {{service}} is niet met je gedeeld. Vraag het iemand die inloggegevens beheert.",
+      "account_missing": "Verbind je {{service}}-account om dit te zien.",
+      "account_refused": "{{service}} weigerde je account. Verbind het opnieuw.",
+      "person_only": "Dit gebruikt het eigen {{service}}-account van elke persoon, dus het werkt alleen voor wie het vraagt.",
+      "link_pending": "{{service}} wacht tot een van de beheerders daar deze werkruimte bevestigt. Vraag hen te kijken in de instellingen van {{service}}.",
+      "forbidden": "{{service}} zegt dat dit account dit niet toestaat.",
+      "rate_limited": "{{service}} vroeg om te wachten. Probeer het om {{time}} opnieuw.",
+      "rate_limitedSoon": "{{service}} vroeg om te wachten. Probeer het zo opnieuw.",
+      "busy": "Te veel verzoeken van deze extensie op dit moment. Probeer het over een minuut opnieuw.",
+      "unavailable": "{{service}} antwoordt niet. Probeer het zo opnieuw.",
+      "bad_answer": "{{service}} antwoordde iets wat deze extensie niet begrijpt.",
+      "moved": "{{service}} zegt dat dit verplaatst is.",
+      "not_found": "{{service}} vond het niet.",
+      "rejected": "{{service}} accepteerde het verzoek niet."
+    },
+    "callConfirm": {
+      "title": "{{call}} bij {{service}}?",
+      "text": "{{service}} wordt nu gevraagd dit te doen."
     }
   },
   "integrations": {

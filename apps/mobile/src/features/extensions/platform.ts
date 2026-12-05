@@ -3,7 +3,14 @@ import type { ConfirmRequest } from "@agenteschat/ato/runtime";
 import { type AtoPlatform, type ExtensionDetail, useExtensionAgents, useMe } from "@agenteschat/client";
 import { managesAgent, mayAsk, writesDm } from "@agenteschat/client/lib/audience";
 import { errorText } from "@agenteschat/client/lib/errors";
-import { askTarget, confirmWords, fieldProblemText, hostOf, isWebAddress } from "@agenteschat/client/lib/extensions";
+import {
+  askTarget,
+  confirmWords,
+  fieldProblemText,
+  hostOf,
+  isWebAddress,
+  problemText,
+} from "@agenteschat/client/lib/extensions";
 import { can } from "@agenteschat/client/lib/permissions";
 import { rightHandOf } from "@agenteschat/client/lib/right-hand";
 import type { TFunction } from "i18next";
@@ -113,6 +120,7 @@ export function useExtensionPlatform(
     back: go.back,
     fieldError: (problem) => fieldProblemText(t, problem),
     systemLabel: (field) => t(`extensions.screen.system.${field}`),
+    problemText: (problem) => problemText(t, i18n.language, problem),
   };
 }
 

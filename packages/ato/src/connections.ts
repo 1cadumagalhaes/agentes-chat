@@ -1512,7 +1512,7 @@ export function connectionMessages(connections: Connections): { path: string; ke
 const blank = (v: unknown) => v === null || v === undefined || v === "";
 
 /** One param's value as sent, or why it can't be. */
-function paramValue(
+export function paramValue(
   name: string,
   spec: ParamSpec,
   v: unknown,

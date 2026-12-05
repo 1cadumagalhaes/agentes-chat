@@ -366,7 +366,7 @@ export function readPackage(input: readonly PackageFile[]): PackageRead {
   const quiet = new Map<string, string>();
   const videoTexts = new Map<string, { key: string; type: "Video" | "Embed" }>();
   for (const [name, raw] of rawViews) {
-    const checked = checkView({ name, raw, schema, views: params, messages: keys, issues });
+    const checked = checkView({ name, raw, schema, views: params, messages: keys, issues, connections });
     if (!checked) continue;
     views[name] = checked.view;
     for (const [op, fields] of checked.info.ops) {
