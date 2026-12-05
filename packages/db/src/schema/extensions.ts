@@ -1,4 +1,6 @@
-import { index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { index, integer, jsonb, pgTable, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { agents } from "./agents";
 import { users } from "./auth";
 import { organizations } from "./tenancy";
 
@@ -158,4 +160,59 @@ export const extensionSubjects = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("extension_subjects_idx").on(t.orgId, t.packageKey, t.userId), uniqueIndex().on(t.subject)],
+);
+
+/** How a screen run stands (ADR 0275): working, or one end. */
+export type ExtensionAgentRunStatus = "running" | "answered" | "failed" | "stopped";
+
+/**
+ * An agent a person asked to work in place on an extension's screen (ADR 0275): the run's ledger, read only by that
+ * person (`user_id`). It keeps the request, the answer's shape (`returns`), the record it is about (`{ table, id }`)
+ * and one end: `answered` (the answer, checked like a record write, and the agent's line on why), `failed` (a coded
+ * reason, and the agent's own words when it said it couldn't) or `stopped`. The answer is written nowhere else until
+ * the person applies it, as their own write. `bad_answers` counts answers the check refused (the second ends the run);
+ * `continued_channel_id` is the conversation the person moved it to, once. Rows that ended go after a week.
+ */
+export const extensionAgentRuns = pgTable(
+  "extension_agent_runs",
+  {
+    id: uuid()
+      .primaryKey()
+      .$defaultFn(() => Bun.randomUUIDv7()),
+    orgId: uuid()
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    extensionId: uuid()
+      .notNull()
+      .references(() => extensions.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    agentId: uuid()
+      .notNull()
+      .references(() => agents.id, { onDelete: "cascade" }),
+    /** The background run that does the work, in the person's hidden room with the agent (`room_id`). */
+    runId: uuid().notNull(),
+    roomId: uuid().notNull(),
+    request: text().notNull(),
+    returns: jsonb().$type<unknown>().notNull(),
+    record: jsonb().$type<{ table: string; id: string }>(),
+    status: text().$type<ExtensionAgentRunStatus>().notNull().default("running"),
+    /** The coded reason of a failure or a stop (the app translates it). */
+    code: text(),
+    answer: jsonb().$type<unknown>(),
+    why: text(),
+    failedText: text(),
+    badAnswers: smallint().notNull().default(0),
+    continuedChannelId: uuid(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    endedAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [
+    // A person's runs in the last hour (the rate cap) and their list.
+    index("extension_agent_runs_user_idx").on(t.orgId, t.userId, t.createdAt),
+    // The open ones (the cap per screen, and stopping them when the extension goes off).
+    index("extension_agent_runs_open_idx").on(t.orgId, t.extensionId, t.userId).where(sql`${t.status} = 'running'`),
+    uniqueIndex("extension_agent_runs_run_idx").on(t.runId),
+  ],
 );
