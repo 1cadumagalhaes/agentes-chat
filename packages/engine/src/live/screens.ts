@@ -884,7 +884,7 @@ export function applySourceEdits(source: string, edits: readonly { find: string;
     const first = out.indexOf(edit.find);
     if (first < 0) {
       throw new ValidationError(
-        `${which}"${edit.find.slice(0, 80)}" isn't in the screen's source; read_canvas {screen} shows the source as kept`,
+        `${which}"${edit.find.slice(0, 80)}" isn't in the screen's source. read_canvas {screen} shows the source as kept`,
       );
     }
     let count = 0;
