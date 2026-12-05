@@ -969,12 +969,21 @@ export function VideoChrome({
   children: ReactNode;
 }) {
   const foldSide = useFoldRoom();
+  // Dark from the controls' middle down to the screen's foot (over the bottom bar's own shade, so no edge shows where
+  // they meet), fading out well above them: the controls read over any video.
+  const middle = (VIDEO_SHADE_PAST + VIDEO_BAR_HEIGHT / 2) / (VIDEO_SHADE_PAST + VIDEO_BAR_HEIGHT + bottom);
   return (
     <Chrome
       visible={visible}
       drag={drag}
       style={[styles.videoBar, { bottom }, foldSide ? padPastFold(foldSide, SCREEN_X) : {}]}
     >
+      <LinearGradient
+        pointerEvents="none"
+        colors={VIDEO_SHADE}
+        locations={[0, Math.min(0.9, middle), 1]}
+        style={[styles.videoShade, { bottom: -bottom }]}
+      />
       {children}
     </Chrome>
   );
@@ -1068,6 +1077,10 @@ export const SHADE_UP = ["rgba(0,0,0,0)", "rgba(0,0,0,0.4)", "rgba(0,0,0,0.78)"]
 export const SHADE_STOPS = [0, 0.55, 1] as const;
 /** How far the shade runs past a bar into the picture. */
 const SHADE_PAST = 56;
+/** The shade behind a video's controls: how dark under them, how far above them it starts, the bar's height. */
+const VIDEO_SHADE = ["rgba(0,0,0,0)", "rgba(0,0,0,0.42)", "rgba(0,0,0,0.42)"] as const;
+const VIDEO_SHADE_PAST = 96;
+const VIDEO_BAR_HEIGHT = 48;
 
 /** The bars' and the buttons' styles, shared with the lightbox (`Lightbox`). */
 export const viewerStyles = StyleSheet.create({
@@ -1077,6 +1090,7 @@ export const viewerStyles = StyleSheet.create({
   page: { alignItems: "center", justifyContent: "center" },
   // A video's controls, over the picture, on the screen's sides.
   videoBar: { position: "absolute", left: 0, right: 0, paddingHorizontal: SCREEN_X },
+  videoShade: { position: "absolute", left: 0, right: 0, top: -VIDEO_SHADE_PAST },
   cantPlay: { gap: 10, paddingHorizontal: 32 },
   cantPlayText: { textAlign: "center" },
   top: {

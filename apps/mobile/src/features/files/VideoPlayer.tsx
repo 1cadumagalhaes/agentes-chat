@@ -1,6 +1,7 @@
 import { BoundedMap } from "@agenteschat/ui/bounded-map";
 import { useEventListener } from "expo";
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { useIsFocused } from "expo-router";
 import {
   createVideoPlayer,
@@ -229,6 +230,9 @@ const GLIDE = { duration: TIME_EVERY_S * 1000, easing: Easing.linear };
 /** After a seek, reports from before it (still on their way) are let pass for this long, unless they are near it. */
 const SEEK_WAIT_MS = 1000;
 const SEEK_NEAR_S = 1;
+/** The shade behind a tile's controls, top to bottom: under the corner button, clear, then under the bar. */
+const TILE_SHADE = ["rgba(0,0,0,0.3)", "rgba(0,0,0,0)", "rgba(0,0,0,0)", "rgba(0,0,0,0.55)"] as const;
+const TILE_SHADE_STOPS = [0, 0.3, 0.5, 1] as const;
 /** A tile's controls and its corner button, in from its edges. */
 const TILE_INSET = 8;
 /** The corner button's glass plate, across (44 to the finger). */
@@ -429,7 +433,16 @@ export function VideoPlayer({
             layout={(surface, controls, shown) => (
               <>
                 {surface}
-                {/* Its bar and its corner come and go together. */}
+                {/* Its bar and its corner come and go together, on a shade that keeps them readable over any video:
+                    dark under the bar, lighter under the corner, clear through the middle. */}
+                <ControlsFade visible={shown} style={StyleSheet.absoluteFill}>
+                  <LinearGradient
+                    pointerEvents="none"
+                    colors={TILE_SHADE}
+                    locations={TILE_SHADE_STOPS}
+                    style={StyleSheet.absoluteFill}
+                  />
+                </ControlsFade>
                 <ControlsFade visible={shown} style={styles.tileBar}>
                   {controls}
                 </ControlsFade>
