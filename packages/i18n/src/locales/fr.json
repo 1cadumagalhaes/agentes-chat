@@ -3650,6 +3650,15 @@
       "skillOn": "Activée",
       "skillOff": "Désactivée"
     },
+    "rules": {
+      "spreadTitle": "Une règle pour tous les agents",
+      "conflictTitle": "Des instructions qui divergent",
+      "applyAll": "Appliquer à tous",
+      "justAgent": "Seulement {{agent}}",
+      "appliedAll": "Appliquée à tous les agents",
+      "keptFor": "Gardée pour {{agent}} seulement",
+      "picked": "Choisie : {{label}}"
+    },
     "remove": {
       "archiveTitle_one": "Archiver {{count}} agent ?",
       "archiveTitle_many": "Archiver {{count}} agents ?",
@@ -21214,6 +21223,8 @@
       "action_approvals": "Approbations qui vous attendent",
       "welcome_member": "Vous venez de rejoindre {{org}}. **De quoi vous occupez-vous ici ?** Dites-le-moi et je crée votre premier agent avec vous.",
       "welcome_member_agent": "Vous venez de rejoindre {{org}}, et votre premier agent est déjà dans l'équipe. Si vous avez besoin de moi, appelez-moi.",
+      "rule_spread": "Tu as dit à {{agent}} : « {{rule}} ». Est-ce valable pour les {{total}} agents ?",
+      "rule_conflict": "Les instructions de {{agents}} ne disent pas la même chose. Laquelle compte ?",
       "action_open_page": "Ouvrir un écran",
       "action_voice_setup": "Activer les messages vocaux",
       "calendar_proposal": "Proposition d'événement : {{title}}",

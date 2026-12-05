@@ -3366,6 +3366,15 @@
       "skillOn": "Aktif",
       "skillOff": "Nonaktif"
     },
+    "rules": {
+      "spreadTitle": "Aturan untuk semua agen",
+      "conflictTitle": "Instruksi yang bertentangan",
+      "applyAll": "Terapkan ke semua",
+      "justAgent": "Hanya {{agent}}",
+      "appliedAll": "Diterapkan ke semua agen",
+      "keptFor": "Hanya untuk {{agent}}",
+      "picked": "Dipilih: {{label}}"
+    },
     "remove": {
       "archiveTitle_other": "Arsipkan {{count}} agen?",
       "deleteTitle_other": "Hapus {{count}} agen selamanya?",
@@ -19940,6 +19949,8 @@
       "action_approvals": "Persetujuan yang menunggumu",
       "welcome_member": "Anda baru saja bergabung dengan {{org}}. **Apa yang Anda tangani di sini?** Beri tahu saya dan saya siapkan agen pertama Anda bersama Anda.",
       "welcome_member_agent": "Kamu baru bergabung ke {{org}}, dan agen pertamamu sudah ada di tim. Kalau butuh aku, panggil saja.",
+      "rule_spread": "Kamu bilang ke {{agent}}: \"{{rule}}\". Berlaku untuk semua {{total}} agen?",
+      "rule_conflict": "Instruksi {{agents}} saling bertentangan. Mana yang berlaku?",
       "action_open_page": "Buka layar",
       "action_voice_setup": "Nyalakan pesan suara",
       "calendar_proposal": "Usulan acara: {{title}}",

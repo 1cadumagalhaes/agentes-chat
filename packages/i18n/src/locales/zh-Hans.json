@@ -3365,6 +3365,15 @@
       "skillOn": "已开启",
       "skillOff": "已关闭"
     },
+    "rules": {
+      "spreadTitle": "适用于所有智能体的规则",
+      "conflictTitle": "互相矛盾的指令",
+      "applyAll": "应用到全部",
+      "justAgent": "仅 {{agent}}",
+      "appliedAll": "已应用到所有智能体",
+      "keptFor": "仅为 {{agent}} 保留",
+      "picked": "已选择:{{label}}"
+    },
     "remove": {
       "archiveTitle_other": "归档 {{count}} 个智能体？",
       "deleteTitle_other": "永久删除 {{count}} 个智能体？",
@@ -19956,6 +19965,8 @@
       "action_approvals": "等你处理的审批",
       "welcome_member": "你刚加入了{{org}}。**你在这里负责什么？**告诉我，我和你一起设置你的第一个智能体。",
       "welcome_member_agent": "你刚加入 {{org}}，你的第一个智能体已经在团队里了。需要我的时候，随时叫我。",
+      "rule_spread": "你对 {{agent}} 说过:“{{rule}}”。要让全部 {{total}} 个智能体都遵守吗?",
+      "rule_conflict": "{{agents}} 的指令说法不一。以哪个为准?",
       "action_open_page": "打开页面",
       "action_voice_setup": "开启语音消息",
       "calendar_proposal": "日程提议：{{title}}",

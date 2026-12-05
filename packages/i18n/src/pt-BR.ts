@@ -3750,6 +3750,15 @@ export const ptBR = {
       skillOn: "Ligada",
       skillOff: "Desligada",
     },
+    rules: {
+      spreadTitle: "Uma regra para todos os agentes",
+      conflictTitle: "Instruções que não batem",
+      applyAll: "Aplicar a todos",
+      justAgent: "Só {{agent}}",
+      appliedAll: "Aplicada a todos os agentes",
+      keptFor: "Mantida só para {{agent}}",
+      picked: "Escolhida: {{label}}",
+    },
     remove: {
       archiveTitle_one: "Arquivar {{count}} agente?",
       archiveTitle_other: "Arquivar {{count}} agentes?",
@@ -21450,6 +21459,8 @@ export const ptBR = {
         "Você acabou de entrar na {{org}}. **Do que você cuida por aqui?** Me conta e eu monto seu primeiro agente com você.",
       welcome_member_agent:
         "Você acabou de entrar na {{org}}, e o seu primeiro agente já está no time. Quando precisar de mim, é só chamar.",
+      rule_spread: 'Você pediu a {{agent}}: "{{rule}}". Vale para todos os {{total}} agentes?',
+      rule_conflict: "As instruções de {{agents}} dizem coisas diferentes. Qual vale?",
       action_open_page: "Abrir uma tela",
       action_voice_setup: "Ligar as mensagens de voz",
       calendar_proposal: "Proposta de evento: {{title}}",

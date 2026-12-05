@@ -255,8 +255,62 @@ export function calendarProposalCardOf(meta: Record<string, unknown> | null | un
   return { kind: "calendar_proposal", proposal: p as CalendarProposal };
 }
 
+/**
+ * The right hand's card of a rule a person gave one agent that reads as one for every agent ("all", "just"), or of
+ * agents' instructions that disagree (a "line" per version, its `label` and `line` the agents' own words). Each choice
+ * accepts its `accept` rows and refuses the card's other rows: nothing is applied before a person picks.
+ */
+export interface RuleChoiceCard {
+  kind: "rule_choice";
+  forUserId: string | null;
+  proposalIds: string[];
+  choices: { key: "all" | "just" | "line"; accept: string[]; agentIds: string[]; label: string; line: string }[];
+}
+
+const RULE_CHOICE_KEYS: readonly string[] = ["all", "just", "line"];
+
+function ruleChoiceCardOf(raw: object): RuleChoiceCard | null {
+  const r = raw as { kind?: unknown; forUserId?: unknown; proposalIds?: unknown; choices?: unknown };
+  if (r.kind !== "rule_choice" || !Array.isArray(r.choices)) return null;
+  const proposalIds = strings(r.proposalIds);
+  const choices = (r.choices as Record<string, unknown>[]).flatMap((c) =>
+    c && typeof c.key === "string" && RULE_CHOICE_KEYS.includes(c.key)
+      ? [
+          {
+            key: c.key as RuleChoiceCard["choices"][number]["key"],
+            accept: strings(c.accept),
+            agentIds: strings(c.agentIds),
+            label: typeof c.label === "string" ? c.label : "",
+            line: typeof c.line === "string" ? c.line : "",
+          },
+        ]
+      : [],
+  );
+  return proposalIds.length > 0 && choices.length > 1
+    ? { kind: "rule_choice", forUserId: typeof r.forUserId === "string" ? r.forUserId : null, proposalIds, choices }
+    : null;
+}
+
+/**
+ * The choice a rule card's person picked, read from its rows as they stand: its rows applied (or put back since) and
+ * the others refused. -1 while a row waits, or when it ended otherwise (overtaken by a newer text).
+ */
+export function ruleChoicePicked(card: RuleChoiceCard, rows: { id: string; status: string }[]): number {
+  const status = new Map(rows.map((r) => [r.id, r.status]));
+  const applied = (id: string) => status.get(id) === "accepted" || status.get(id) === "undone";
+  if (card.proposalIds.some((id) => !status.has(id) || status.get(id) === "pending")) return -1;
+  return card.choices.findIndex((c) => card.proposalIds.every((id) => c.accept.includes(id) === applied(id)));
+}
+
+/** What one choice does to the card's rows. */
+export const ruleChoiceDecision = (card: RuleChoiceCard, choice: RuleChoiceCard["choices"][number]) => ({
+  accept: choice.accept,
+  refuse: card.proposalIds.filter((id) => !choice.accept.includes(id)),
+});
+
 export type ActionCard =
   | CalendarProposalCard
+  | RuleChoiceCard
   | WorkspaceActionCard
   | ApprovalsCard
   | MemberChangesCard
@@ -498,6 +552,8 @@ export function actionCardOf(meta: Record<string, unknown> | null | undefined): 
   if (!raw || typeof raw !== "object") return null;
   const workspace = workspaceActionCardOf(raw);
   if (workspace) return workspace;
+  const rules = ruleChoiceCardOf(raw);
+  if (rules) return rules;
   if ((raw as { kind?: unknown }).kind === "settings_proposal") {
     const r = raw as { forUserId?: unknown; proposalIds?: unknown; delegate?: CardDelegate | null };
     const proposalIds = Array.isArray(r.proposalIds)

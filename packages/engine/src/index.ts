@@ -337,6 +337,7 @@ export * from "./right-hand-lanes";
 export * from "./right-hand-prefs";
 export * from "./right-hand-proactive";
 export * from "./right-hand-prompt";
+export * from "./right-hand-rules";
 export * from "./right-hand-seats";
 export * from "./right-hand-welcome";
 export * from "./roles";

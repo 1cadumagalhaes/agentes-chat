@@ -3366,6 +3366,15 @@
       "skillOn": "オン",
       "skillOff": "オフ"
     },
+    "rules": {
+      "spreadTitle": "すべてのエージェントへのルール",
+      "conflictTitle": "食い違う指示",
+      "applyAll": "全員に適用",
+      "justAgent": "{{agent}} だけ",
+      "appliedAll": "すべてのエージェントに適用しました",
+      "keptFor": "{{agent}} だけに残しました",
+      "picked": "選択: {{label}}"
+    },
     "remove": {
       "archiveTitle_other": "{{count}}体のエージェントをアーカイブしますか？",
       "deleteTitle_other": "{{count}}体のエージェントを完全に削除しますか？",
@@ -19880,6 +19889,8 @@
       "action_approvals": "あなたの承認待ち",
       "welcome_member": "{{org}}に参加しましたね。**ここでは何を担当していますか？** 教えてもらえれば、最初のエージェントを一緒に設定します。",
       "welcome_member_agent": "{{org}}へようこそ。あなたの最初のエージェントは、もうチームにいます。必要なときは、いつでも呼んでください。",
+      "rule_spread": "{{agent}} に「{{rule}}」と伝えました。{{total}} 体すべてのエージェントに適用しますか?",
+      "rule_conflict": "{{agents}} の指示が食い違っています。どちらを採用しますか?",
       "action_open_page": "画面を開く",
       "action_voice_setup": "ボイスメッセージをオンにする",
       "calendar_proposal": "予定の提案: {{title}}",

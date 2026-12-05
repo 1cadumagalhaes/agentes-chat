@@ -3892,6 +3892,18 @@ export const en = {
       skillOn: "On",
       skillOff: "Off",
     },
+    /** The right hand's card of a rule for every agent, or of agents' instructions that disagree. */
+    rules: {
+      spreadTitle: "A rule for every agent",
+      conflictTitle: "Instructions that disagree",
+      applyAll: "Apply to all",
+      /** Keeps the rule for the one agent it was given to. */
+      justAgent: "Just {{agent}}",
+      appliedAll: "Applied to every agent",
+      keptFor: "Kept for {{agent}} only",
+      /** `label`: the words of the version picked, as the agents' instructions write them. */
+      picked: "Picked: {{label}}",
+    },
     /** One card that archives or deletes several agents (`propose_remove_agents`), each with its switch. */
     remove: {
       archiveTitle_one: "Archive {{count}} agent?",
@@ -21778,6 +21790,10 @@ export const en = {
       /** That greeting for someone who already picked their first agent on their own onboarding: nothing to build. */
       welcome_member_agent:
         "You just joined {{org}}, and your first agent is already on the team. Whenever you need me, just call.",
+      /** The right hand's card of a rule a person gave one agent, when it reads as one for every agent. */
+      rule_spread: 'You told {{agent}}: "{{rule}}". Should that hold for all {{total}} agents?',
+      /** The right hand's card of agents whose instructions say different things on the same matter. */
+      rule_conflict: "The instructions of {{agents}} disagree. Which one holds?",
       action_open_page: "Open a screen",
       action_voice_setup: "Turn on voice messages",
       calendar_proposal: "Event proposal: {{title}}",

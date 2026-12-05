@@ -3782,6 +3782,15 @@
       "skillOn": "Włączona",
       "skillOff": "Wyłączona"
     },
+    "rules": {
+      "spreadTitle": "Zasada dla wszystkich agentów",
+      "conflictTitle": "Sprzeczne instrukcje",
+      "applyAll": "Zastosuj do wszystkich",
+      "justAgent": "Tylko {{agent}}",
+      "appliedAll": "Zastosowano do wszystkich agentów",
+      "keptFor": "Zostawiono tylko dla {{agent}}",
+      "picked": "Wybrano: {{label}}"
+    },
     "remove": {
       "archiveTitle_one": "Zarchiwizować {{count}} agenta?",
       "archiveTitle_few": "Zarchiwizować {{count}} agentów?",
@@ -21862,6 +21871,8 @@
       "action_approvals": "Zatwierdzenia czekające na ciebie",
       "welcome_member": "Od teraz jesteś w {{org}}. **Czym się tu zajmujesz?** Napisz mi, a skonfiguruję z tobą twojego pierwszego agenta.",
       "welcome_member_agent": "Jesteś już w {{org}}, a twój pierwszy agent jest w zespole. Gdy zechcesz, po prostu mnie zawołaj.",
+      "rule_spread": "Zasada dla {{agent}}: „{{rule}}”. Czy ma obowiązywać wszystkich {{total}} agentów?",
+      "rule_conflict": "Instrukcje {{agents}} mówią co innego. Która obowiązuje?",
       "action_open_page": "Otwórz ekran",
       "action_voice_setup": "Włącz wiadomości głosowe",
       "calendar_proposal": "Propozycja wydarzenia: {{title}}",

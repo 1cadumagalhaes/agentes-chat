@@ -3507,6 +3507,15 @@
       "skillOn": "Aan",
       "skillOff": "Uit"
     },
+    "rules": {
+      "spreadTitle": "Een regel voor alle agenten",
+      "conflictTitle": "Instructies die elkaar tegenspreken",
+      "applyAll": "Op iedereen toepassen",
+      "justAgent": "Alleen {{agent}}",
+      "appliedAll": "Toegepast op alle agenten",
+      "keptFor": "Alleen voor {{agent}} gehouden",
+      "picked": "Gekozen: {{label}}"
+    },
     "remove": {
       "archiveTitle_one": "{{count}} agent archiveren?",
       "archiveTitle_other": "{{count}} agents archiveren?",
@@ -20644,6 +20653,8 @@
       "action_approvals": "Goedkeuringen die op jou wachten",
       "welcome_member": "Je bent net bij {{org}} gekomen. **Waar houd je je hier mee bezig?** Vertel het me en ik stel samen met jou je eerste agent in.",
       "welcome_member_agent": "Je bent net bij {{org}} gekomen, en je eerste agent zit al in het team. Als je me nodig hebt, roep me gewoon.",
+      "rule_spread": "Je zei tegen {{agent}}: \"{{rule}}\". Geldt dat voor alle {{total}} agenten?",
+      "rule_conflict": "De instructies van {{agents}} spreken elkaar tegen. Welke geldt?",
       "action_open_page": "Een scherm openen",
       "action_voice_setup": "Spraakberichten aanzetten",
       "calendar_proposal": "Voorstel voor een afspraak: {{title}}",

@@ -3641,6 +3641,15 @@
       "skillOn": "Activada",
       "skillOff": "Desactivada"
     },
+    "rules": {
+      "spreadTitle": "Una regla para todos los agentes",
+      "conflictTitle": "Instrucciones que no coinciden",
+      "applyAll": "Aplicar a todos",
+      "justAgent": "Solo {{agent}}",
+      "appliedAll": "Aplicada a todos los agentes",
+      "keptFor": "Solo para {{agent}}",
+      "picked": "Elegida: {{label}}"
+    },
     "remove": {
       "archiveTitle_one": "¿Archivar {{count}} agente?",
       "archiveTitle_many": "¿Archivar {{count}} agentes?",
@@ -21122,6 +21131,8 @@
       "action_approvals": "Aprobaciones esperándote",
       "welcome_member": "Acabas de entrar en {{org}}. **¿De qué te encargas aquí?** Cuéntame y creo tu primer agente contigo.",
       "welcome_member_agent": "Acabas de entrar a {{org}}, y tu primer agente ya está en el equipo. Cuando me necesites, solo llámame.",
+      "rule_spread": "Le dijiste a {{agent}}: \"{{rule}}\". ¿Vale para los {{total}} agentes?",
+      "rule_conflict": "Las instrucciones de {{agents}} dicen cosas distintas. ¿Cuál vale?",
       "action_open_page": "Abrir una pantalla",
       "action_voice_setup": "Activar los mensajes de voz",
       "calendar_proposal": "Propuesta de evento: {{title}}",

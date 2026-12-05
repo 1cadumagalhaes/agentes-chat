@@ -8749,6 +8749,27 @@
   "rightHand.value.skillOff": {
     "value": "Off"
   },
+  "rightHand.rules.spreadTitle": {
+    "value": "A rule for every agent"
+  },
+  "rightHand.rules.conflictTitle": {
+    "value": "Instructions that disagree"
+  },
+  "rightHand.rules.applyAll": {
+    "value": "Apply to all"
+  },
+  "rightHand.rules.justAgent": {
+    "value": "Just {{agent}}"
+  },
+  "rightHand.rules.appliedAll": {
+    "value": "Applied to every agent"
+  },
+  "rightHand.rules.keptFor": {
+    "value": "Kept for {{agent}} only"
+  },
+  "rightHand.rules.picked": {
+    "value": "Picked: {{label}}"
+  },
   "rightHand.remove.archiveTitle": {
     "value": {
       "one": "Archive {{count}} agent?",
@@ -50744,6 +50765,12 @@
   },
   "chat.body.welcome_member_agent": {
     "value": "You just joined {{org}}, and your first agent is already on the team. Whenever you need me, just call."
+  },
+  "chat.body.rule_spread": {
+    "value": "You told {{agent}}: \"{{rule}}\". Should that hold for all {{total}} agents?"
+  },
+  "chat.body.rule_conflict": {
+    "value": "The instructions of {{agents}} disagree. Which one holds?"
   },
   "chat.body.action_open_page": {
     "value": "Open a screen"

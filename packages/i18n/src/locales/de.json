@@ -3511,6 +3511,15 @@
       "skillOn": "An",
       "skillOff": "Aus"
     },
+    "rules": {
+      "spreadTitle": "Eine Regel für alle Agenten",
+      "conflictTitle": "Anweisungen, die sich widersprechen",
+      "applyAll": "Für alle übernehmen",
+      "justAgent": "Nur {{agent}}",
+      "appliedAll": "Für alle Agenten übernommen",
+      "keptFor": "Nur für {{agent}} behalten",
+      "picked": "Gewählt: {{label}}"
+    },
     "remove": {
       "archiveTitle_one": "{{count}} Agent archivieren?",
       "archiveTitle_other": "{{count}} Agenten archivieren?",
@@ -20572,6 +20581,8 @@
       "action_approvals": "Freigaben, die auf dich warten",
       "welcome_member": "Du bist gerade {{org}} beigetreten. **Worum kümmerst du dich hier?** Sag es mir und ich richte deinen ersten Agenten mit dir ein.",
       "welcome_member_agent": "Du bist gerade {{org}} beigetreten, und dein erster Agent ist schon im Team. Wenn du mich brauchst, ruf einfach.",
+      "rule_spread": "Du hast {{agent}} gesagt: „{{rule}}“. Soll das für alle {{total}} Agenten gelten?",
+      "rule_conflict": "Die Anweisungen von {{agents}} widersprechen sich. Welche gilt?",
       "action_open_page": "Eine Seite öffnen",
       "action_voice_setup": "Sprachnachrichten einschalten",
       "calendar_proposal": "Terminvorschlag: {{title}}",

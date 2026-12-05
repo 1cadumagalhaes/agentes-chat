@@ -585,10 +585,24 @@ describe("lanes", () => {
   test("every lane that ships is wired and does nothing until it is built", async () => {
     f = await setup({ rightHand: true });
     const lanes = lodiLanes();
-    expect(lanes.map((l) => l.switch).sort()).toEqual(["digest", "reminders", "teamWatch", "welcomePeople"]);
-    expect(liveLodiSwitches()).toEqual(lanes.filter((l) => l.live).map((l) => l.switch));
+    // The rules' cards share "Cuidar da equipe" with the team watch: one switch, listed once.
+    expect(lanes.map((l) => l.switch).sort()).toEqual([
+      "digest",
+      "reminders",
+      "teamWatch",
+      "teamWatch",
+      "welcomePeople",
+    ]);
+    expect(liveLodiSwitches()).toEqual([...new Set(lanes.filter((l) => l.live).map((l) => l.switch))]);
     const handlers = lodiLaneHandlers({ db: f.db } as JobDeps);
-    const kinds = ["approvals_digest.post", "right_hand.task_check", "right_hand.welcome", "team_watch.check"];
+    const kinds = [
+      "approvals_digest.post",
+      "right_hand.task_check",
+      "right_hand.welcome",
+      "team_watch.check",
+      "right_hand.rule_spread",
+      "right_hand.instruction_conflicts",
+    ];
     expect(Object.keys(handlers)).toEqual(expect.arrayContaining(kinds));
     // And the server's own handlers carry every lane's.
     expect(Object.keys(f.handlers)).toEqual(expect.arrayContaining(Object.keys(handlers)));
