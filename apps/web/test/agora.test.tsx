@@ -235,10 +235,8 @@ describe("beside the bell in a personal workspace", () => {
   test("the icon in ink while agents work, no number under it: a row's 32 has no room", async () => {
     const state = seedState();
     state.agentStatuses = [status(ADA_ID, { working: true, work: work({ since: ago(5) }) })];
-    if (state.me)
-      state.me.organizations = state.me.organizations.map((o) =>
-        o.id === ORG_ID ? { ...o, mode: "personal" as const } : o,
-      );
+    const me = state.me;
+    if (me) me.organizations = me.organizations.map((o) => ({ ...o, mode: "personal" as const }));
     await go(state);
     expect(nav().querySelector(".sidebar__col")).toBeNull();
     expect(agora().dataset.mark).toBe("working");

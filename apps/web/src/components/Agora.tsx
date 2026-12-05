@@ -23,17 +23,7 @@ import {
 import { errorText } from "@agenteschat/client/lib/errors";
 import { formatLineTime, upperFirst } from "@agenteschat/client/lib/format";
 import { linePlace, taskWaitWords, todayStart } from "@agenteschat/client/lib/task-manager";
-import {
-  Button,
-  cx,
-  GroupHeading,
-  Icon,
-  MenuItem,
-  MenuSeparator,
-  MoreMenu,
-  Popover,
-  Spinner,
-} from "@agenteschat/ui";
+import { Button, cx, GroupHeading, Icon, MenuItem, MenuSeparator, MoreMenu, Popover, Spinner } from "@agenteschat/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -90,13 +80,15 @@ export function AgoraButton({
     [statuses, waitingOnMe, liveKey],
   );
   const [open, setOpen] = useState(false);
-  // Beside the sidebar it opens past the sidebar's edge, so it covers none of the agents' rows (their counts at the end).
+  // At the sidebar's top it opens past the sidebar's edge, so it covers none of the agents' rows (their counts at the
+  // end); at the tool column's foot, beside its tile, as the gear's menu under it does.
   const button = useRef<HTMLButtonElement>(null);
   const [offset, setOffset] = useState(6);
   const toggle = (next: boolean) => {
     const at = button.current;
     const edge = at?.closest(".sidebar")?.getBoundingClientRect().right;
-    if (next && at && edge && !below) setOffset(Math.max(6, edge - at.getBoundingClientRect().right + 6));
+    if (next && at && edge && !below && align !== "end")
+      setOffset(Math.max(6, edge - at.getBoundingClientRect().right + 6));
     setOpen(next);
   };
   // The computer whose line a row opened ("Ver fila"), as the task manager opens it.
