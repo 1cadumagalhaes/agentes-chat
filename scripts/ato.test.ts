@@ -5,11 +5,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { SIGNATURE_FILE } from "../packages/ato/src/index";
 import { checkPackage, keyFingerprint } from "../packages/engine/src/extensions/package";
-import { newKey, packFiles, readFolder, signFiles } from "./ato";
+import { callLines, connectionLines, newKey, packFiles, readFolder, signFiles, viewCalls } from "./ato";
 
 /** The author's tools (ADR 0275 §2) on the example CRM: what they pack is what an install reads. */
 
 const CRM = join(import.meta.dir, "../examples/extensions/crm");
+const GITHUB = join(import.meta.dir, "../examples/extensions/github");
+const ROOT = join(import.meta.dir, "..");
 
 /** A copy of the CRM to change, removed after `run`. */
 function withCopy(run: (dir: string) => void) {
@@ -88,5 +90,54 @@ describe("ato", () => {
       }
       expect(Array.isArray(issues) && issues.some((i) => String(i).includes("views/broken.json root.type"))).toBe(true);
     });
+  });
+});
+
+describe("ato check on a package with an outside service (ADR 0276)", () => {
+  test("the GitHub example passes and says each service and what each view calls, as its README counts", () => {
+    const run = Bun.spawnSync(["bun", "scripts/ato.ts", "check", "examples/extensions/github"], { cwd: ROOT });
+    expect(run.stderr.toString()).toBe("");
+    expect(run.exitCode).toBe(0);
+    expect(run.stdout.toString().trimEnd().split("\n")).toEqual([
+      "acme.github 1.0.0: ok (1 page, 4 views, 1 table; not signed)",
+      "outside services:",
+      "  github (GitHub): api.github.com · asks for a workspace key, pasted once · no signed identity",
+      "    reads: commitRuns, issues, lastRun, limits, pulls, repo, runs, user",
+      "    writes: rerunFailed (asks first)",
+      "    agents: commitRuns, issues, lastRun, pulls, repo, rerunFailed, runs",
+      "calls each view makes, at most:",
+      "  add-repo: no calls when it opens; a press calls github.repo",
+      "  home: 31 calls when it opens",
+      "  repo: 13 calls when it opens; +1 when a condition holds (issues)",
+      "  run: no calls when it opens; a press calls github.rerunFailed (asks first)",
+    ]);
+  });
+
+  test("a package without one says nothing more", () => {
+    const { bundle } = checkPackage(packFiles(readFolder(CRM).files));
+    expect([...connectionLines(bundle), ...callLines(bundle)]).toEqual([]);
+  });
+
+  test("an each counts its source's items up to ten; a condition is read with the first state, or counts when it can't be", () => {
+    const { bundle } = checkPackage(packFiles(readFolder(GITHUB).files));
+    expect(viewCalls(bundle, "home")).toEqual({ atOpen: 31, later: [], actions: [] });
+    expect(viewCalls(bundle, "repo")).toEqual({ atOpen: 13, later: [{ query: "issues", calls: 1 }], actions: [] });
+    expect(viewCalls(bundle, "run")).toEqual({ atOpen: 0, later: [], actions: ["github.rerunFailed"] });
+
+    const repo = bundle.views.repo;
+    const data = repo?.data ?? {};
+    if (!repo?.state || !data.prChecks || !data.issues) throw new Error("the example changed");
+    // Opening on Issues: its call runs, and the pull requests' checks wait.
+    repo.state.tab = "issues";
+    expect(viewCalls(bundle, "repo")).toEqual({ atOpen: 4, later: [{ query: "prChecks", calls: 10 }], actions: [] });
+    // A condition on the page's params can't be known before it opens: it counts.
+    (data.prChecks as { when?: unknown }).when = "=params.name == 'web'";
+    expect(viewCalls(bundle, "repo").atOpen).toBe(14);
+    // An each over a single record sends nothing; over a table, its limit up to ten.
+    (data.prChecks as { each?: string }).each = "repo";
+    expect(viewCalls(bundle, "repo").atOpen).toBe(4);
+    const home = bundle.views.home?.data ?? {};
+    (home.repos as { limit?: number }).limit = 3;
+    expect(viewCalls(bundle, "home").atOpen).toBe(10);
   });
 });

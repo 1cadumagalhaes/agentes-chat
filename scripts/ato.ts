@@ -2,7 +2,8 @@
  * `ato`: the tools of an extension's author (ADR 0275 §2). A package is checked by the code the server runs to install
  * one (`checkPackage`), so what passes here installs there, with the same words for what doesn't.
  *
- *   bun run ato check <folder | file.agentes>   every problem, each with its file and path
+ *   bun run ato check <folder | file.agentes>   every problem, each with its file and path; with outside services,
+ *                                               each one and the calls each view makes at most
  *   bun run ato keygen <private-key.pem>         a publisher key; shows the fingerprint to publish
  *   bun run ato sign <folder> --key <file>       writes signature.json over every other file
  *   bun run ato pack <folder> [--out <file>]     checks, then writes <id>-<version>.agentes
@@ -16,11 +17,24 @@ import { join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import {
   type Bundle,
+  type CallQuerySpec,
+  type CredentialGet,
+  compile,
+  connectionCapabilities,
+  evaluate,
+  FUNCTIONS,
+  isCallQuery,
+  LIMITS,
+  localeChain,
   PACKAGE_EXTENSION,
   type PackageFile,
   SIGNATURE_FILE,
   type SignatureFile,
   signingPayload,
+  staticText,
+  translationsOf,
+  truthy,
+  type Value,
 } from "../packages/ato/src/index";
 import {
   type CheckedPackage,
@@ -116,6 +130,135 @@ function summary(bundle: Bundle, checked: CheckedPackage): string {
   return `${m.id} ${m.version}: ok (${parts.join(", ")}; ${signed})`;
 }
 
+/** Rows a table query reads when it names no `limit`: the server's default (`DEFAULT_ROWS` in the engine). */
+const TABLE_ROWS = 100;
+
+/** What a credential asks of the workspace or of each person, in the review's terms (ADR 0276 §7.3). */
+function asksFor(owner: "workspace" | "person", get: CredentialGet): string {
+  const what = get === "paste" ? "key, pasted once" : get === "oauth" ? "account, connected once" : get;
+  return owner === "workspace" ? `a workspace ${what}` : `each person's own ${what}`;
+}
+
+/**
+ * Each outside service (ADR 0276 §7.3): where it reaches, what it asks for, whether requests carry the signed
+ * identity, and its calls: reads, writes (those that ask first said so) and those agents may use.
+ */
+export function connectionLines(bundle: Bundle): string[] {
+  const tr = translationsOf(bundle);
+  const lang = bundle.manifest.defaultLocale;
+  const chain = localeChain([lang], Object.keys(bundle.locales), lang);
+  const lines = connectionCapabilities(bundle.connections).flatMap((c) => {
+    const label = staticText(bundle.connections[c.name]?.label, tr, chain);
+    const asks = [
+      ...(c.credentials.workspace ? [asksFor("workspace", c.credentials.workspace)] : []),
+      ...(c.credentials.person ? [asksFor("person", c.credentials.person)] : []),
+    ];
+    const first = new Set(c.sensitive);
+    return [
+      [
+        `  ${c.name}${label && label !== c.name ? ` (${label})` : ""}: ${c.host || "a host the workspace sets"}`,
+        asks.length ? `asks for ${asks.join(" and ")}` : "asks for nothing",
+        c.identity ? "signs who asks" : "no signed identity",
+      ].join(" · "),
+      `    reads: ${c.reads.join(", ") || "none"}`,
+      `    writes: ${c.writes.map((w) => (first.has(w) ? `${w} (asks first)` : w)).join(", ") || "none"}`,
+      `    agents: ${c.agents.join(", ") || "none"}`,
+    ];
+  });
+  return lines.length ? ["outside services:", ...lines] : [];
+}
+
+/** The calls a view's actions make (`{ "call": "<connection>.<call>" }`), anywhere in its tree. */
+function actionCalls(node: unknown, out = new Set<string>()): Set<string> {
+  if (Array.isArray(node)) for (const n of node) actionCalls(n, out);
+  else if (node && typeof node === "object") {
+    for (const [k, v] of Object.entries(node)) {
+      if (k === "call" && typeof v === "string" && v.includes(".")) out.add(v);
+      else actionCalls(v, out);
+    }
+  }
+  return out;
+}
+
+export interface ViewCalls {
+  /** What its call queries send when it opens, at most. */
+  atOpen: number;
+  /** Queries that wait for a condition the first state doesn't meet, with what each would send. */
+  later: { query: string; calls: number }[];
+  /** `<connection>.<call>` its actions make. */
+  actions: string[];
+}
+
+/**
+ * What a view sends to outside services (ADR 0276 §4.1): a call query is one call, an `each` one per item of its
+ * source up to `LIMITS.eachItems` (a table's `limit`, a list call's `max`; a single record or a count gives none).
+ * A `when` is read with the view's first state; one that reads anything else counts as running.
+ */
+export function viewCalls(bundle: Bundle, name: string): ViewCalls {
+  const view = bundle.views[name];
+  const data = view?.data ?? {};
+  const state = (view?.state ?? {}) as Value;
+  const runs = (q: CallQuerySpec): boolean => {
+    if (q.when === undefined) return true;
+    if (typeof q.when !== "string" || !q.when.startsWith("=")) return truthy(q.when as Value);
+    try {
+      const formula = compile(q.when.slice(1), { functions: FUNCTIONS });
+      if ([...formula.roots].some((root) => root !== "state")) return true;
+      return truthy(evaluate(formula, { state }, { locale: bundle.manifest.defaultLocale }));
+    } catch {
+      return true;
+    }
+  };
+  const callsOf = (q: CallQuerySpec): number => {
+    if (q.each === undefined) return 1;
+    const source = Object.hasOwn(data, q.each) ? data[q.each] : undefined;
+    if (!source) return 0;
+    if (!isCallQuery(source)) {
+      if (source.count || source.sum !== undefined || source.id !== undefined) return 0;
+      return Math.min(source.limit ?? TABLE_ROWS, LIMITS.eachItems);
+    }
+    const [connection = "", call = ""] = source.from.split(".");
+    const service = Object.hasOwn(bundle.connections, connection) ? bundle.connections[connection] : undefined;
+    const result = service && Object.hasOwn(service.calls, call) ? service.calls[call]?.result : undefined;
+    return result?.kind === "list" ? Math.min(result.max, LIMITS.eachItems) : 0;
+  };
+  let atOpen = 0;
+  const later: ViewCalls["later"] = [];
+  for (const [query, spec] of Object.entries(data)) {
+    if (!isCallQuery(spec)) continue;
+    const source = spec.each !== undefined && Object.hasOwn(data, spec.each) ? data[spec.each] : undefined;
+    const now = runs(spec) && (!source || !isCallQuery(source) || runs(source));
+    if (now) atOpen += callsOf(spec);
+    else later.push({ query, calls: callsOf(spec) });
+  }
+  return { atOpen, later, actions: [...actionCalls(view?.root)].sort() };
+}
+
+/** Each view that calls an outside service, with what it sends when it opens: what the README's limits count. */
+export function callLines(bundle: Bundle): string[] {
+  const first = new Set(
+    Object.entries(bundle.connections).flatMap(([connection, c]) =>
+      Object.entries(c.calls)
+        .filter(([, call]) => call.sensitive)
+        .map(([call]) => `${connection}.${call}`),
+    ),
+  );
+  const lines: string[] = [];
+  for (const name of Object.keys(bundle.views).sort()) {
+    const { atOpen, later, actions } = viewCalls(bundle, name);
+    if (atOpen === 0 && later.length === 0 && actions.length === 0) continue;
+    const parts = [atOpen === 0 ? "no calls when it opens" : `${many(atOpen, "call")} when it opens`];
+    if (later.length) {
+      const n = later.reduce((sum, l) => sum + l.calls, 0);
+      parts.push(`+${n} when a condition holds (${later.map((l) => l.query).join(", ")})`);
+    }
+    if (actions.length)
+      parts.push(`a press calls ${actions.map((a) => (first.has(a) ? `${a} (asks first)` : a)).join(", ")}`);
+    lines.push(`  ${name}: ${parts.join("; ")}`);
+  }
+  return lines.length ? ["calls each view makes, at most:", ...lines] : [];
+}
+
 /** A path as typed from here, or whole when it is elsewhere. */
 const shown = (path: string) => {
   const rel = relative(process.cwd(), path);
@@ -177,6 +320,7 @@ function main(argv: string[]) {
     }
     if (read.leftOut.length) console.log(`left out: ${read.leftOut.join(", ")}`);
     console.log(summary(read.checked.bundle, read.checked));
+    for (const line of [...connectionLines(read.checked.bundle), ...callLines(read.checked.bundle)]) console.log(line);
     if (command === "pack") {
       if (!statSync(path).isDirectory()) fail(["pack takes a folder"]);
       const m = read.checked.bundle.manifest;
