@@ -27,8 +27,8 @@ import {
   Icon,
   Input,
   Locked,
-  Menu,
   MenuItem,
+  MoreMenu,
   SettingNote,
 } from "@agenteschat/ui";
 import { useQueryClient } from "@tanstack/react-query";
@@ -102,11 +102,7 @@ export function AccountMenu({
   if (!canManage && !again && !all && copies.length === 0) return null;
   return (
     <>
-      <Menu
-        align="end"
-        label={label}
-        trigger={<Button variant="ghost" size="sm" iconOnly icon="more" aria-label={label} disabled={busy} />}
-      >
+      <MoreMenu label={label} disabled={busy}>
         {canManage && (
           <MenuItem icon="edit" onSelect={() => setOpen("rename")}>
             {t("aiAccounts.page.rename")}
@@ -135,7 +131,7 @@ export function AccountMenu({
             {t("aiAccounts.page.disconnect")}
           </MenuItem>
         )}
-      </Menu>
+      </MoreMenu>
       {open === "all" && (
         <UseOnAgentsDialog
           initial={{ brain: a.kind, account: a.id, machineId: a.machineId, model: null }}
@@ -188,7 +184,7 @@ export function AccountMenu({
               : []),
           ].join(" ")}
           closeLabel={t("common.close")}
-          width={440}
+          size="sm"
         >
           <DialogFooter>
             <Button disabled={busy} onClick={() => setOpen(null)}>
@@ -329,13 +325,7 @@ function AgainDialog({
   const key = isPlanId(a.provider);
   const fanOut = key ? account.logins.map((l) => ({ id: l.id, again: l.id })) : undefined;
   return (
-    <Dialog
-      open
-      onOpenChange={(o) => !o && onClose()}
-      title={accountTitle(t, a)}
-      closeLabel={t("common.close")}
-      width={520}
-    >
+    <Dialog open onOpenChange={(o) => !o && onClose()} title={accountTitle(t, a)} closeLabel={t("common.close")}>
       <DialogBody>
         {hold ? (
           <PlanHold hold={hold} />
@@ -385,7 +375,7 @@ function RenameDialog({
       onOpenChange={(o) => !o && onClose()}
       title={t("aiAccounts.page.renameTitle", { label: accountTitle(t, account) })}
       closeLabel={t("common.close")}
-      width={420}
+      size="sm"
     >
       <form
         onSubmit={(e) => {

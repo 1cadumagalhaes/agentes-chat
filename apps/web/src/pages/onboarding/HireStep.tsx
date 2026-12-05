@@ -164,7 +164,7 @@ export function HireTeam({
         title={t("onboarding.flow.plan.skipTitle")}
         description={t("onboarding.flow.plan.skipText", { agent: the })}
         closeLabel={t("common.close")}
-        width={460}
+        size="sm"
       >
         <DialogFooter>
           <Button

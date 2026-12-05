@@ -513,13 +513,7 @@ export function ExistingRows({
       {list(false)}
       {/* A row's sign-in panel, under the list: mounted while the rows change around it. */}
       {panel}
-      <Dialog
-        open={all}
-        onOpenChange={setAll}
-        title={t("connectAi.chat.allTitle")}
-        closeLabel={t("common.close")}
-        width={520}
-      >
+      <Dialog open={all} onOpenChange={setAll} title={t("connectAi.chat.allTitle")} closeLabel={t("common.close")}>
         {all && <DialogBody>{list(true)}</DialogBody>}
       </Dialog>
       {dimmedWhy && <SettingNote icon={dimmedOff ? "computer" : "alert"}>{dimmedWhy}</SettingNote>}
@@ -560,7 +554,6 @@ export function KeyUntested({ cred, onTested }: { cred: Credential; onTested: (c
         onOpenChange={setOpen}
         title={t("endpoint.modelsTitle", { name: cred.label })}
         closeLabel={t("common.close")}
-        width={520}
       >
         {open && (
           <EndpointForm

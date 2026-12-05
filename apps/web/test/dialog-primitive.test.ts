@@ -7,7 +7,8 @@ import { cssText, files, ratchet, read } from "./ratchet";
  * inset, its close and its way out. These ratchets hold what still goes around it at today's count, file by file: a
  * screen can lose a copy, never gain one.
  */
-const APP_TSX = [...files("apps/web/src/**/*.tsx"), ...files("apps/desktop/src/**/*.tsx")];
+const WEB_TSX = files("apps/web/src/**/*.tsx");
+const APP_TSX = [...WEB_TSX, ...files("apps/desktop/src/**/*.tsx")];
 const APP_CSS = [...files("apps/web/src/**/*.css"), ...files("apps/desktop/src/**/*.css")];
 const KIT_TSX = files("packages/ui/src/**/*.tsx");
 
@@ -35,8 +36,7 @@ describe("one dialog", () => {
   });
 
   test("an app never sets the dialog's inset (`--dialog-pad`)", () => {
-    const set = countBy(APP_CSS, cssText, (s) => s.match(/--dialog-pad\s*:/g)?.length ?? 0);
-    expect(ratchet("dialog-pad", set)).toEqual([]);
+    expect(countBy(APP_CSS, cssText, (s) => s.match(/--dialog-pad\s*:/g)?.length ?? 0)).toEqual({});
   });
 
   test("an app restyles a dialog's parts in colour only", () => {
@@ -51,8 +51,10 @@ describe("one dialog", () => {
   });
 
   test("a dialog's width is its kind (`size`), not a number of its own", () => {
-    const widths = countBy(APP_TSX, read, (s) => jsxProps(s, "Dialog").filter((p) => /\bwidth=/.test(p)).length);
-    expect(ratchet("dialog-width", widths)).toEqual([]);
+    const widths = (paths: string[]) =>
+      countBy(paths, read, (s) => jsxProps(s, "Dialog").filter((p) => /\bwidth=/.test(p)).length);
+    expect(widths(WEB_TSX)).toEqual({});
+    expect(ratchet("dialog-width", widths(APP_TSX))).toEqual([]);
   });
 });
 
@@ -69,7 +71,8 @@ describe("one close", () => {
     expect(kit).toEqual({});
   });
 
-  test("an app's hand-made icon-only × only goes away", () => {
+  test("an app's hand-made icon-only × only goes away: none left on the web", () => {
+    expect(countBy(WEB_TSX, read, iconClose)).toEqual({});
     expect(ratchet("icon-close", countBy(APP_TSX, read, iconClose))).toEqual([]);
   });
 });

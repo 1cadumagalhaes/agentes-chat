@@ -291,7 +291,7 @@
   },
   "new": {
     "title": "Yeni",
-    "chat": "Şununla sohbet…",
+    "chat": "Şununla sohbet",
     "name": "Ad",
     "channelFine": "Bir ekip ya da konu için.",
     "channelPersonal": "Grup sohbeti",
@@ -1037,8 +1037,9 @@
     "title": "Ara",
     "short": "Ara",
     "recent": "Son kullanılanlar",
-    "placeholder": "Sohbet, ajan, mesaj arayın",
+    "placeholder": "Kişi, ajan, mesaj arayın",
     "actions": "İşlemler",
+    "people": "Kişiler",
     "agents": "Ajanlar",
     "conversations": "Sohbetler",
     "messages": "Mesajlar",
@@ -1365,7 +1366,7 @@
       "canceled": "İptal edildi"
     },
     "columnEmpty": "Şimdilik burada bir şey yok.",
-    "commentHere": "Yorum yazın…",
+    "commentHere": "Yorum yazın",
     "state": {
       "running": "Çalışıyor",
       "waiting": "Sizi bekliyor",

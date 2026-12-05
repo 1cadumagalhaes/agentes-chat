@@ -141,7 +141,6 @@ export function AccessDialog<L extends string = string>({
       title={title}
       description={description}
       closeLabel={labels.close}
-      width={560}
     >
       <Locked when={Boolean(saving)}>
         <DialogBody className="ac-access">

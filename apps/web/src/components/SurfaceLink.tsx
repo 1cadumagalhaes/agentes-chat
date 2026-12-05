@@ -184,7 +184,7 @@ export function SurfacePrefRow() {
         title={t("surface.row.unlinkTitle", { surface })}
         description={t("surface.row.unlinkText", { assistant })}
         closeLabel={t("common.close")}
-        width={440}
+        size="sm"
       >
         <DialogFooter>
           <Button onClick={() => setUnlinking(null)} disabled={remove.isPending}>
@@ -397,7 +397,7 @@ export function SurfaceLinkDialog({ open, onClose }: { open: boolean; onClose: (
       onOpenChange={(o) => !o && !busy && onClose()}
       title={title}
       closeLabel={t("common.close")}
-      width={440}
+      size="sm"
     >
       {step === "done" ? (
         <>
@@ -563,7 +563,7 @@ function SurfacePinDialog({
       title={t("surface.pin.title", { surface })}
       description={t("surface.pin.text", { surface })}
       closeLabel={t("common.close")}
-      width={440}
+      size="sm"
     >
       <form onSubmit={submit} noValidate>
         <DialogBody className="surface-link">

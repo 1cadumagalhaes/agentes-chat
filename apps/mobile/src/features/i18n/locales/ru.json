@@ -309,7 +309,7 @@
   },
   "new": {
     "title": "Новое",
-    "chat": "Чат с…",
+    "chat": "Чат с",
     "name": "Название",
     "channelFine": "Для команды или темы.",
     "channelPersonal": "Групповая беседа",
@@ -1193,8 +1193,9 @@
     "title": "Поиск",
     "short": "Поиск",
     "recent": "Недавние",
-    "placeholder": "Поиск по чатам, агентам, сообщениям",
+    "placeholder": "Поиск людей, агентов, сообщений",
     "actions": "Действия",
+    "people": "Люди",
     "agents": "Агенты",
     "conversations": "Чаты",
     "messages": "Сообщения",
@@ -1531,7 +1532,7 @@
       "canceled": "Отменено"
     },
     "columnEmpty": "Пока здесь пусто.",
-    "commentHere": "Комментарий…",
+    "commentHere": "Комментарий",
     "state": {
       "running": "Работает",
       "waiting": "Ждёт вас",

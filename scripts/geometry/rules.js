@@ -55,7 +55,8 @@
     const el = worded(labelOrEl);
     const classes = (typeof el.className === "string" ? el.className : (el.className?.baseVal ?? ""))
       .split(/\s+/)
-      .filter((c) => c && !/^(ac-captop|ac-iconline|ac-actrow|ac-tail|is-|has-)/.test(c))
+      // A dialog's size (`ac-dialog--sm`) is its width, not what it is: a dialog keeps its name whatever its size.
+      .filter((c) => c && !/^(ac-captop|ac-iconline|ac-actrow|ac-tail|is-|has-)|^ac-dialog--(sm|md|lg|full)$/.test(c))
       .slice(0, 3);
     return el.tagName.toLowerCase() + classes.map((c) => `.${c}`).join("");
   };
@@ -698,10 +699,22 @@
             const ks = style(k);
             return (k.textContent ?? "").trim() && ks.display !== "inline" && ks.float === "none";
           });
+          // A turned box (a card wiggling while the board is arranged) turns its rows with it: their screen rectangles
+          // then cross at the corners. Measured in the box's own untransformed space they stand as laid out.
+          const turned = s.transform !== "none";
+          const boxOf = (k) =>
+            turned && k.offsetParent === el
+              ? {
+                  left: k.offsetLeft,
+                  top: k.offsetTop,
+                  right: k.offsetLeft + k.offsetWidth,
+                  bottom: k.offsetTop + k.offsetHeight,
+                }
+              : k.getBoundingClientRect();
           for (let i = 0; i < kids.length; i++) {
             for (let j = i + 1; j < kids.length; j++) {
-              const a = kids[i].getBoundingClientRect();
-              const b = kids[j].getBoundingClientRect();
+              const a = boxOf(kids[i]);
+              const b = boxOf(kids[j]);
               const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
               const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
               const pulled = [kids[i], kids[j]].some(
@@ -880,14 +893,17 @@
         const kids = flow(el);
         for (let i = 1; i < kids.length; i++) {
           const gap = kids[i].getBoundingClientRect().top - kids[i - 1].getBoundingClientRect().bottom;
-          if (Math.abs(gap - want) > GAP_DIFF)
+          // Sections stand 24 apart wherever they are (the kit's `Section`), more than the parts of a form.
+          const sections =
+            kids[i].matches(".ac-section:not(.ac-section--divider)") && kids[i - 1].matches(".ac-section");
+          if (Math.abs(gap - (sections ? 24 : want)) > GAP_DIFF)
             out.push({
               rule: "stack",
               node: kids[i],
               el: `${sig(kids[i - 1])} + ${sig(kids[i])}`,
               box: sig(el),
               px: +gap.toFixed(1),
-              want,
+              want: sections ? 24 : want,
               text: words(kids[i]),
             });
         }
@@ -2632,11 +2648,11 @@
         if (!seen(el) || el.children.length > 2) continue;
         const text = words(el);
         if (!text || text.length > 24) continue;
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        const tops = new Set(
-          [...range.getClientRects()].filter((r) => r.width > 0.5).map((r) => Math.round(r.top / 4)),
-        );
+        // Its words' lines only: a mark beside them (a wait's clock) is a box of its own height, not a line.
+        const tops = new Set();
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let t = walker.nextNode(); t; t = walker.nextNode())
+          for (const r of textRange(t).getClientRects()) if (r.width > 0.5) tops.add(Math.round(r.top / 4));
         if (tops.size > 1) out.push({ rule: "nowrapmeta", node: el, el: sig(el), text });
       }
     },
@@ -2698,7 +2714,9 @@
     closebtn(out) {
       const NAMED = /^(close|fechar|cerrar|fermer|schließen|chiudi)\b/i;
       for (const btn of document.querySelectorAll("button,[role=button]")) {
-        if (!seen(btn) || ownText(btn) || words(btn) || !btn.querySelector("svg")) continue;
+        // A toggle ("Fechar barra lateral" on the sidebar's button) opens as well as closes: not a close.
+        if (!seen(btn) || ownText(btn) || words(btn) || !btn.querySelector("svg") || btn.hasAttribute("aria-expanded"))
+          continue;
         const name = btn.getAttribute("aria-label") ?? btn.getAttribute("title") ?? "";
         if (!NAMED.test(name.trim())) continue;
         const base = { rule: "closebtn", node: btn, el: sig(btn) };

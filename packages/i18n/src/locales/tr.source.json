@@ -4171,7 +4171,7 @@
     "value": "name@company.com"
   },
   "onboarding.team.more": {
-    "value": "More emails…"
+    "value": "More emails"
   },
   "onboarding.team.emailsHint": {
     "value": "Each person gets an invitation by email and joins directly."
@@ -20200,7 +20200,7 @@
     "value": "Emails"
   },
   "members.dialog.moreEmails": {
-    "value": "More emails…"
+    "value": "More emails"
   },
   "members.dialog.checkMarked": {
     "value": "Check the marked emails: they won't get an invitation."
@@ -20705,13 +20705,13 @@
     "value": "Who the person works with. They sit at the top of their list. A restricted agent starts answering them."
   },
   "invites.addChannel": {
-    "value": "Add a channel…"
+    "value": "Add a channel"
   },
   "invites.addChannelPersonal": {
-    "value": "Add a conversation…"
+    "value": "Add a conversation"
   },
   "invites.addAgent": {
-    "value": "Add an agent…"
+    "value": "Add an agent"
   },
   "invites.noChannel": {
     "value": "No channel matches “{{query}}”."
@@ -28833,7 +28833,7 @@
     "value": "Use for {{name}} too"
   },
   "aiAccounts.page.useForMenu": {
-    "value": "Use for…"
+    "value": "Use for"
   },
   "aiAccounts.page.useAll": {
     "value": "Use on every agent"

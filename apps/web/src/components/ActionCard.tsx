@@ -53,7 +53,7 @@ import { isRightHand } from "@agenteschat/client/lib/right-hand";
 import { holdersOf } from "@agenteschat/client/lib/roles";
 import { connectorName } from "@agenteschat/client/lib/scopes";
 import { SKILL_UPDATE_TOAST } from "@agenteschat/client/lib/skills";
-import { Button, EventPillAction, Icon } from "@agenteschat/ui";
+import { Button, Disclosure, EventPillAction, Icon } from "@agenteschat/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -868,10 +868,9 @@ function ProposalLines({ lines, draft }: { lines: ProposalLine[]; draft: AgentDr
                 <span className="waitcard__needs"> · {t("actionCard.agentProposal.routineNotMade")}</span>
               )}
               {l.kind === "routine" && draft.routine && (
-                <details className="waitcard__prompt">
-                  <summary className="small muted">{t("routines.form.what")}</summary>
+                <Disclosure summary={t("routines.form.what")} className="waitcard__prompt">
                   <p className="small">{draft.routine.prompt}</p>
-                </details>
+                </Disclosure>
               )}
             </span>
           </li>

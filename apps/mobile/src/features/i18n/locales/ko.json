@@ -282,7 +282,7 @@
   },
   "new": {
     "title": "새로 만들기",
-    "chat": "채팅할 상대…",
+    "chat": "채팅할 상대",
     "name": "이름",
     "channelFine": "팀이나 주제별로.",
     "channelPersonal": "그룹 대화",
@@ -959,8 +959,9 @@
     "title": "검색",
     "short": "검색",
     "recent": "최근",
-    "placeholder": "채팅, 에이전트, 메시지 검색",
+    "placeholder": "사람, 에이전트, 메시지 검색",
     "actions": "작업",
+    "people": "사람",
     "agents": "에이전트",
     "conversations": "채팅",
     "messages": "메시지",
@@ -1282,7 +1283,7 @@
       "canceled": "취소됨"
     },
     "columnEmpty": "지금은 아무것도 없어요.",
-    "commentHere": "댓글…",
+    "commentHere": "댓글",
     "state": {
       "running": "작업 중",
       "waiting": "내 확인 대기",

@@ -4,10 +4,8 @@ import { Icon, type IconName } from "../icons/Icon";
 import { InfoHint } from "./InfoHint";
 
 /**
- * Settings in a dialog: sections with a title and
- * one line, rows with a control on the right, quiet notes under a list, a
- * grouped list with hairline rows, and "Mais opções" folded by default. One
- * rhythm (8/12/16/24), body 14px, meta 13px, few boxes.
+ * Settings in a dialog or a page: sections grouped by space, rows with a control at the end and quiet notes under a
+ * list ("Advanced" is the `Disclosure`). One rhythm (8/12/16/24), body 14px, meta 13px, few boxes.
  */
 
 /**
@@ -45,36 +43,6 @@ export function Section({
             {info && <InfoHint name={info.name}>{info.text}</InfoHint>}
           </h3>
           {action && <span className="ac-section__action ac-acts">{action}</span>}
-        </div>
-      )}
-      {children}
-    </section>
-  );
-}
-
-/** @deprecated Use `Section`: grouped by space, a divider only when asked for. */
-export function SettingsSection({
-  title,
-  description,
-  className,
-  children,
-}: {
-  title?: ReactNode;
-  description?: ReactNode;
-  className?: string;
-  children: ReactNode;
-}) {
-  const id = useId();
-  return (
-    <section className={cx("ac-setsec", className)} aria-labelledby={title ? id : undefined}>
-      {(title || description) && (
-        <div className="ac-setsec__head">
-          {title && (
-            <h3 className="ac-setsec__title" id={id}>
-              {title}
-            </h3>
-          )}
-          {description && <p className="ac-setsec__desc">{description}</p>}
         </div>
       )}
       {children}
@@ -180,42 +148,5 @@ export function SettingRow({ title, hint, sub, lead, status, htmlFor, under, cla
       {children && <span className="ac-setrow__end">{children}</span>}
       {under && <div className="ac-setrow__under">{under}</div>}
     </div>
-  );
-}
-
-/** @deprecated Use `Disclosure` (closed by default, "Back to defaults" inside with `reset`). */
-export function SettingsMore({
-  title,
-  description,
-  open,
-  onOpenChange,
-  children,
-}: {
-  title: ReactNode;
-  description?: ReactNode;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  children: ReactNode;
-}) {
-  const id = useId();
-  return (
-    <section className="ac-setsec ac-setmore">
-      <button
-        type="button"
-        className="ac-setmore__toggle"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => onOpenChange(!open)}
-      >
-        <span className="ac-setmore__text">
-          <b className="ac-setmore__title">{title}</b>
-          {description && <small className="ac-setmore__desc">{description}</small>}
-        </span>
-        <Icon name="chevronDown" size={16} className="ac-setmore__chev" />
-      </button>
-      <div className="ac-setmore__body" id={id} hidden={!open}>
-        {open && children}
-      </div>
-    </section>
   );
 }

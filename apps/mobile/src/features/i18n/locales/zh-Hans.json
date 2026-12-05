@@ -959,8 +959,9 @@
     "title": "搜索",
     "short": "搜索",
     "recent": "最近",
-    "placeholder": "搜索聊天、智能体、消息",
+    "placeholder": "搜索成员、智能体、消息",
     "actions": "操作",
+    "people": "成员",
     "agents": "智能体",
     "conversations": "聊天",
     "messages": "消息",
@@ -1282,7 +1283,7 @@
       "canceled": "已取消"
     },
     "columnEmpty": "这里暂时没有内容。",
-    "commentHere": "评论…",
+    "commentHere": "评论",
     "state": {
       "running": "工作中",
       "waiting": "等你处理",

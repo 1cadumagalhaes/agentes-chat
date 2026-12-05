@@ -282,7 +282,7 @@
   },
   "new": {
     "title": "新規",
-    "chat": "チャットする相手…",
+    "chat": "チャットする相手",
     "name": "名前",
     "channelFine": "チームやトピック用。",
     "channelPersonal": "グループ会話",
@@ -959,8 +959,9 @@
     "title": "検索",
     "short": "検索",
     "recent": "最近",
-    "placeholder": "チャット、エージェント、メッセージを検索",
+    "placeholder": "メンバー、エージェント、メッセージを検索",
     "actions": "アクション",
+    "people": "メンバー",
     "agents": "エージェント",
     "conversations": "チャット",
     "messages": "メッセージ",
@@ -1282,7 +1283,7 @@
       "canceled": "キャンセル済み"
     },
     "columnEmpty": "今は何もありません。",
-    "commentHere": "コメント…",
+    "commentHere": "コメント",
     "state": {
       "running": "作業中",
       "waiting": "あなたの対応待ち",

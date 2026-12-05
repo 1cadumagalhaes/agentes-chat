@@ -291,7 +291,7 @@
   },
   "new": {
     "title": "Nieuw",
-    "chat": "Gesprek met…",
+    "chat": "Gesprek met",
     "name": "Naam",
     "channelFine": "Voor een team of een onderwerp.",
     "channelPersonal": "Groepsgesprek",
@@ -1037,8 +1037,9 @@
     "title": "Zoeken",
     "short": "Zoeken",
     "recent": "Recent",
-    "placeholder": "Zoek gesprekken, agents, berichten",
+    "placeholder": "Zoek mensen, agents, berichten",
     "actions": "Acties",
+    "people": "Mensen",
     "agents": "Agents",
     "conversations": "Gesprekken",
     "messages": "Berichten",
@@ -1365,7 +1366,7 @@
       "canceled": "Geannuleerd"
     },
     "columnEmpty": "Hier is nu niets.",
-    "commentHere": "Reageren…",
+    "commentHere": "Reageren",
     "state": {
       "running": "Aan het werk",
       "waiting": "Wacht op jou",

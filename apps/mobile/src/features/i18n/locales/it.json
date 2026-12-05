@@ -300,7 +300,7 @@
   },
   "new": {
     "title": "Nuovo",
-    "chat": "Chatta con…",
+    "chat": "Chatta con",
     "name": "Nome",
     "channelFine": "Per un team o un argomento.",
     "channelPersonal": "Conversazione di gruppo",
@@ -1115,8 +1115,9 @@
     "title": "Cerca",
     "short": "Cerca",
     "recent": "Recenti",
-    "placeholder": "Cerca chat, agenti, messaggi",
+    "placeholder": "Cerca persone, agenti, messaggi",
     "actions": "Azioni",
+    "people": "Persone",
     "agents": "Agenti",
     "conversations": "Chat",
     "messages": "Messaggi",
@@ -1445,7 +1446,7 @@
       "canceled": "Annullate"
     },
     "columnEmpty": "Niente qui per ora.",
-    "commentHere": "Commenta…",
+    "commentHere": "Commenta",
     "state": {
       "running": "Al lavoro",
       "waiting": "Ti aspetta",

@@ -6,6 +6,8 @@ import { useKitWords } from "./KitWords";
 export interface CloseButtonProps extends Omit<ButtonProps, "variant" | "size" | "icon" | "iconOnly" | "children"> {
   /** Its name; "Close" in the person's language by default. */
   label?: string;
+  /** Over art (a cover, a scene): on a round glass of its own, white. */
+  glass?: boolean;
 }
 
 /**
@@ -13,7 +15,7 @@ export interface CloseButtonProps extends Omit<ButtonProps, "variant" | "size" |
  * `.ac-acts` the glyph's air reaches out, `.ac-close`). Dialogs, details, side panels and cards all use it.
  */
 export const CloseButton = forwardRef<HTMLButtonElement, CloseButtonProps>(function CloseButton(
-  { label, className, ...rest },
+  { label, glass, className, ...rest },
   ref,
 ) {
   const words = useKitWords();
@@ -25,7 +27,7 @@ export const CloseButton = forwardRef<HTMLButtonElement, CloseButtonProps>(funct
       size="sm"
       iconOnly
       icon="close"
-      className={cx("ac-btn--glyph ac-close", className)}
+      className={cx("ac-btn--glyph ac-close", glass && "ac-close--glass", className)}
       aria-label={name}
       title={name}
       {...rest}

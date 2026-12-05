@@ -3,6 +3,7 @@ import { useVault } from "@agenteschat/client";
 import { relativeTime } from "@agenteschat/client/lib/format";
 import { modeKey } from "@agenteschat/client/lib/workspace-mode";
 import {
+  BulkBar,
   Button,
   Checkbox,
   EmptyState,
@@ -20,10 +21,10 @@ import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState, LoadingList } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";
-import { SelectionBar } from "@/components/SelectionBar";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useRightHandLook } from "@/hooks/useRightHandLook";
 import { useToast } from "@/lib/toast";
+import { workArea } from "@/lib/work-area";
 import { hostOf, matchesQuery, sortItems } from "./lib";
 import { AgentFaces } from "./VaultAccess";
 import { VaultBulkAccessDialog, VaultBulkDeleteDialog } from "./VaultBulk";
@@ -350,18 +351,17 @@ export function VaultSection() {
               )}
               {list()}
               {picked && (
-                <SelectionBar label={t("vault.bulk.selection")}>
-                  <span className="drive-selbar__count">{t("vault.bulk.selected", { count: chosen.length })}</span>
-                  {chosen.length < shown.length && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      icon="checks"
-                      onClick={() => setPicked(new Set(shown.map((i) => i.id)))}
-                    >
-                      <span className="drive-selbar__label">{t("vault.bulk.selectAll", { count: shown.length })}</span>
-                    </Button>
-                  )}
+                <BulkBar
+                  label={t("vault.bulk.selection")}
+                  count={t("vault.bulk.selected", { count: chosen.length })}
+                  selectAll={{
+                    label: t("vault.bulk.selectAll", { count: shown.length }),
+                    checked: chosen.length === 0 ? false : chosen.length < shown.length ? "indeterminate" : true,
+                    onToggle: () => setPicked(new Set(chosen.length < shown.length ? shown.map((i) => i.id) : [])),
+                  }}
+                  clear={{ label: t("vault.bulk.clear"), onClear: () => setPicked(null) }}
+                  container={workArea()}
+                >
                   <Button
                     size="sm"
                     variant="ghost"
@@ -369,29 +369,19 @@ export function VaultSection() {
                     disabled={chosen.length === 0}
                     onClick={() => setBulk("access")}
                   >
-                    <span className="drive-selbar__label">{t("vault.bulk.access")}</span>
+                    {t("vault.bulk.access")}
                   </Button>
                   <Button
                     size="sm"
                     variant="ghost"
                     icon="trash"
-                    className="drive-selbar__danger"
+                    className="ac-btn--danger"
                     disabled={chosen.length === 0}
                     onClick={() => setBulk("delete")}
                   >
-                    <span className="drive-selbar__label">{t("vault.bulk.delete")}</span>
+                    {t("vault.bulk.delete")}
                   </Button>
-                  <span className="drive-selbar__sep" aria-hidden="true" />
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    iconOnly
-                    icon="close"
-                    aria-label={t("vault.bulk.clear")}
-                    title={t("vault.bulk.clear")}
-                    onClick={() => setPicked(null)}
-                  />
-                </SelectionBar>
+                </BulkBar>
               )}
             </>
           )}

@@ -282,7 +282,7 @@
   },
   "new": {
     "title": "Baru",
-    "chat": "Mengobrol dengan…",
+    "chat": "Mengobrol dengan",
     "name": "Nama",
     "channelFine": "Untuk tim atau topik.",
     "channelPersonal": "Percakapan grup",
@@ -959,8 +959,9 @@
     "title": "Cari",
     "short": "Cari",
     "recent": "Terbaru",
-    "placeholder": "Cari obrolan, agen, pesan",
+    "placeholder": "Cari orang, agen, pesan",
     "actions": "Tindakan",
+    "people": "Orang",
     "agents": "Agen",
     "conversations": "Obrolan",
     "messages": "Pesan",
@@ -1282,7 +1283,7 @@
       "canceled": "Dibatalkan"
     },
     "columnEmpty": "Belum ada apa-apa di sini.",
-    "commentHere": "Komentar…",
+    "commentHere": "Komentar",
     "state": {
       "running": "Bekerja",
       "waiting": "Menunggumu",

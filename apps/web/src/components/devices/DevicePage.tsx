@@ -63,6 +63,7 @@ import {
   Menu,
   MenuItem,
   MenuSeparator,
+  MoreMenu,
   ProviderLogo,
   Select,
   Switch,
@@ -450,19 +451,7 @@ function ComputerPage({ machineId }: { machineId: string }) {
               <span className="row dv-headacts">
                 {pausable && <PauseControl machine={pausable} paused={status.kind === "paused"} />}
                 {d.mayManage && (
-                  <Menu
-                    align="end"
-                    label={t("devices.menu", { name: d.name })}
-                    trigger={
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        iconOnly
-                        icon="more"
-                        aria-label={t("devices.menu", { name: d.name })}
-                      />
-                    }
-                  >
+                  <MoreMenu label={t("devices.menu", { name: d.name })}>
                     <MenuItem icon="edit" onSelect={() => setRenaming(target)}>
                       {t("devices.rename")}
                     </MenuItem>
@@ -470,7 +459,7 @@ function ComputerPage({ machineId }: { machineId: string }) {
                     <MenuItem icon={host ? "block" : "trash"} danger onSelect={() => setRemoving(target)}>
                       {removeWords}
                     </MenuItem>
-                  </Menu>
+                  </MoreMenu>
                 )}
               </span>
             )
@@ -848,19 +837,7 @@ function PhonePage({ phoneId }: { phoneId: string }) {
           onRename={p.mayManage ? () => setRenaming(target) : undefined}
           menu={
             p.mayManage && (
-              <Menu
-                align="end"
-                label={t("devices.menu", { name: p.name })}
-                trigger={
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    iconOnly
-                    icon="more"
-                    aria-label={t("devices.menu", { name: p.name })}
-                  />
-                }
-              >
+              <MoreMenu label={t("devices.menu", { name: p.name })}>
                 <MenuItem icon="edit" onSelect={() => setRenaming(target)}>
                   {t("devices.rename")}
                 </MenuItem>
@@ -868,7 +845,7 @@ function PhonePage({ phoneId }: { phoneId: string }) {
                 <MenuItem icon="trash" danger onSelect={() => setRemoving(target)}>
                   {forgetWords}
                 </MenuItem>
-              </Menu>
+              </MoreMenu>
             )
           }
         />

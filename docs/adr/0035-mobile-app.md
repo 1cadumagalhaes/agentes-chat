@@ -239,3 +239,29 @@ expo-router puts it.
   for every link it resolves (the sort ranks them by the screen in front), so each navigation does that work over twice
   as many routes. Not yet measured on a device; the Simulator's measuring walk (`-perfTour`) opens and closes the
   Drive, Agents and Inbox sheets (`sheet.*`) where it used to switch tabs. It never opens Connectors' sheet.
+
+## Addendum (2026-12-05): Members in the places, a menu that only closes, the work line closer
+
+- **Members.** The places menu lists the workspace's members after Inbox, in the group with Connectors (a fifth
+  section sheet, `section/members`, on the grouped gray as Connectors is); a personal workspace keeps its people in
+  Settings (ADR 0159 §3) and has no such row. Android has no places menu, so Você's Work group of a team's workspace
+  lists Members beside Connectors, the same screen Settings opens.
+- **A tap outside the menu only closes it.** With the places menu open, a tap on the screen behind it closed the menu
+  and also pressed what was under the finger: React Native's touch handler sees every touch in its window whatever
+  UIKit's own recognizers do with it, the menu's dismiss included. expo-router's toolbar menu is patched
+  (`patches/expo-router@58.0.23.patch`): an element built as the menu opens (`UIDeferredMenuElement.uncached`) raises
+  a clear view over the screen's content, under the toolbar and the menu, that takes the first touch there and lowers
+  itself. Picking a row, a touch on the toolbar or a bar (which closes the menu too, and still reaches what it
+  touched: the search field, the back button) or the app leaving the foreground lowers it as well.
+- **The work line closer to the toolbar.** Its capsule stands over the toolbar's glass by the room the toolbar keeps
+  between its own items (`TOOLBAR_SPACING`, 12), as the system's accessory does, not 22, and is as wide as the
+  toolbar's items (`TOOLBAR_MARGIN`), so its ends line up with the places button and the search field.
+- **The conversation's face is round.** The pill is a capsule, so the face at its end is a circle: a person's photo
+  and an agent's face in its framed sky alike (`LEAD_RADIUS`, half the 32-point face), its middle the curve's middle.
+  An agent's aura there is a circle right outside it (`AuraFace`'s `round`), 4 inside the curve all along, and a
+  presence badge sits on the circle's edge (`WithPresence`'s `round`). The same face on Android's app bar is the round
+  avatar Material draws there.
+- **Search finds people and agents.** With words typed, Busca lists the workspace's people (name or handle) and its
+  agents first, each group with its count: a person opens the DM with them (made on the tap if there is none yet), an
+  agent what its row in Agents opens (its DM where I may write to it, else its page). A DM with someone listed there
+  is not listed again under Conversas. The field says so ("Search people, agents, messages").

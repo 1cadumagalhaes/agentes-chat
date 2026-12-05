@@ -35,9 +35,9 @@ import {
   Input,
   List,
   Locked,
-  Menu,
   MenuItem,
   MenuNote,
+  MoreMenu,
   overLimit,
   PageHeader,
   SearchField,
@@ -471,7 +471,7 @@ function WaitingRequests({
         onOpenChange={(open) => !open && setDenying(null)}
         title={t("members.requests.denyTitle", { name: denying?.name ?? "" })}
         closeLabel={t("common.close")}
-        width={440}
+        size="sm"
       >
         <Locked when={deny.isPending}>
           <DialogBody>
@@ -500,7 +500,7 @@ function WaitingRequests({
         title={t("members.requests.copyTitle", { name: handOff?.name ?? "" })}
         description={t("members.requests.copyText")}
         closeLabel={t("common.close")}
-        width={440}
+        size="sm"
       >
         <DialogBody>
           <div className="invite-link__row">
@@ -619,11 +619,7 @@ function InviteLinks({ links, look }: { links: readonly InviteLink[]; look: Look
                     showAlt={copied === l.id}
                   />
                 </Button>
-                <Menu
-                  align="end"
-                  label={more}
-                  trigger={<Button variant="ghost" size="sm" iconOnly icon="more" aria-label={more} />}
-                >
+                <MoreMenu label={more}>
                   <MenuItem
                     icon="edit"
                     onSelect={() => {
@@ -636,7 +632,7 @@ function InviteLinks({ links, look }: { links: readonly InviteLink[]; look: Look
                   <MenuItem icon="trash" danger onSelect={() => setClosing(l)}>
                     {t("invites.turnOff")}
                   </MenuItem>
-                </Menu>
+                </MoreMenu>
               </span>
             </div>
           );
@@ -678,7 +674,7 @@ function TurnOffLink({
       title={t("members.link.turnOffTitle")}
       description={t("members.link.turnOffText", { count: link?.waiting ?? 0 })}
       closeLabel={t("common.close")}
-      width={440}
+      size="sm"
     >
       <DialogFooter>
         <Button disabled={turnOff.isPending} onClick={onClose}>
@@ -878,20 +874,7 @@ function EmailInvitations({
                     >
                       {t("members.resend")}
                     </Button>
-                    <Menu
-                      align="end"
-                      label={t("members.invitations.more", { email: inv.email })}
-                      trigger={
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          iconOnly
-                          icon="more"
-                          disabled={sending}
-                          aria-label={t("members.invitations.more", { email: inv.email })}
-                        />
-                      }
-                    >
+                    <MoreMenu label={t("members.invitations.more", { email: inv.email })} disabled={sending}>
                       <MenuItem
                         icon="edit"
                         onSelect={() => {
@@ -906,7 +889,7 @@ function EmailInvitations({
                       </MenuItem>
                       {/* Sending again keeps a lasting link: one that reached the wrong person stops only here. */}
                       {inv.url && <MenuNote>{t("members.invitations.linkStays")}</MenuNote>}
-                    </Menu>
+                    </MoreMenu>
                   </>
                 )}
               </span>

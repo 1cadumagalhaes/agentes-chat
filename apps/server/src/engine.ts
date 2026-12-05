@@ -533,7 +533,14 @@ export function buildEngine(o: EngineOptions) {
       createSendFileToolSource({ ...artifacts, fetch: outboundFetch({ resolveHost: o.resolveHost }) }),
       // Spreadsheets, presentations and canvases agents edit with people, and images onto a canvas (ADR 0196, 0197);
       // pictures from the web are downloaded through the public-address guard (ADR 0196 §8).
-      createLiveFileToolSource({ artifacts, live, images, web: { resolveHost: o.resolveHost } }),
+      createLiveFileToolSource({
+        artifacts,
+        live,
+        images,
+        web: { resolveHost: o.resolveHost },
+        // A canvas's screens are laid out by the agent's own browser when it has one (ADR 0276).
+        screens: browserTools.screens,
+      }),
       // Comments on a picture, a video or a PDF, seen, made and resolved by the agent there (ADR 0208).
       createCommentToolSource({ artifacts, pubsub: adapters.pubsub, judge: context.judge }),
       // Live blocks and votes in the agent's own conversation (ADR 0113).
