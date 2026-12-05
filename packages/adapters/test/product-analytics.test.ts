@@ -94,8 +94,8 @@ describe("forward", () => {
         headers: {
           "content-type": "application/json",
           authorization: "Bearer k",
-          "x-forwarded-for": "203.0.113.7",
-          "x-forwarded-user-agent": "Mozilla/5.0",
+          "x-visitor-ip": "203.0.113.7",
+          "x-visitor-user-agent": "Mozilla/5.0",
         },
         body,
       },

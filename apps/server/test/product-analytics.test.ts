@@ -87,8 +87,8 @@ test("a view goes on to the collector at once, with the visitor's address and ag
       headers: {
         "content-type": "application/json",
         authorization: "Bearer collector-secret",
-        "x-forwarded-for": "203.0.113.7",
-        "x-forwarded-user-agent": "Browser/1",
+        "x-visitor-ip": "203.0.113.7",
+        "x-visitor-user-agent": "Browser/1",
       },
       body: { ...VIEW, referrer: "https://news.example.net/post", queryString: "?utm_source=ads" },
     },

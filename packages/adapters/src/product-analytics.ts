@@ -63,7 +63,7 @@ export interface ProductAnalyticsSender {
   send(batch: AnalyticsCall[]): Promise<"sent" | "refused">;
   /**
    * One tracker call (`e`, `ce`, `i`, `b`, `h`), already checked, to `<url>/t/<call>` at once, with the visitor's
-   * address (`x-forwarded-for`) and user agent (`x-forwarded-user-agent`): a collector places the visit and the device
+   * address (`x-visitor-ip`) and user agent (`x-visitor-user-agent`): a collector places the visit and the device
    * by them. Throws when the collector couldn't be reached in time.
    */
   forward(call: string, body: unknown, from: TrackerOrigin): Promise<TrackerAnswer>;
@@ -115,8 +115,10 @@ export function createProductAnalyticsSender(
         headers: {
           "content-type": "application/json",
           ...auth,
-          ...(from.ip ? { "x-forwarded-for": from.ip } : {}),
-          ...(from.userAgent ? { "x-forwarded-user-agent": from.userAgent } : {}),
+          // Headers of their own, never `x-forwarded-for`, which every proxy on the way rewrites: the collector takes
+          // them from this server alone, which its key names.
+          ...(from.ip ? { "x-visitor-ip": from.ip } : {}),
+          ...(from.userAgent ? { "x-visitor-user-agent": from.userAgent } : {}),
         },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(FORWARD_TIMEOUT_MS),

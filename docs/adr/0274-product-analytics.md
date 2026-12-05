@@ -53,10 +53,11 @@ to be known there by their e-mail too.
    (ids, sizes, a path that is a template, an event of the closed list, at most 20 small properties), keeps of a
    referrer its origin and path and of a query its `utm_*`, rate limits by address, and forwards it at once to
    `<ANALYTICS_API_URL>/t/<call>` with `ANALYTICS_API_KEY` as the bearer and the visitor's address and user agent
-   (`x-forwarded-for`, `x-forwarded-user-agent`), without waiting (`202`). `i` is the exception: the server says who is
-   signed in from the session (account id, e-mail, language; never from the app), waits for the collector and hands
-   back only a visitor id to keep and whether to start a new session. No app talks to the collector or loads any
-   analytics code but this package.
+   (`x-visitor-ip`, `x-visitor-user-agent`: headers of their own, which no proxy on the way rewrites as they do
+   `x-forwarded-for`, and which the collector takes from this server alone, by its key), without waiting (`202`). `i` is
+   the exception: the server says who is signed in from the session (account id, e-mail, language; never from the app),
+   waits for the collector and hands back only a visitor id to keep and whether to start a new session. No app talks to
+   the collector or loads any analytics code but this package.
 3. **Templates, never addresses.** A view is its route's template (`/org/$orgId/c/$channelId` on the web,
    `/c/[channelId]` on the phone, `screenPath`), with the template as its title: never an id, a name or anything
    anyone wrote. The first run's steps are views of their own (`ANALYTICS_STEPS`), its funnel.
