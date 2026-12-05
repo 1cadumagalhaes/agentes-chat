@@ -810,10 +810,13 @@ const OLD_START_PAGE_ID = "mbgkclemiokgppkieijlfaoehgdjlhbl";
  *   check and its address and card autofill are off (ADR 0144): passwords
  *   reach an agent's pages only through the runner's typing, which checks
  *   where it types, and nothing an agent typed is saved in its profile.
+ * - Downloads go to `downloads` (the agent's `downloads` folder) without
+ *   asking where: the runner attaches to this Chrome, so agent-browser's own
+ *   `--download-path` doesn't reach it, and Chrome's default is the home's.
  * A Preferences file that isn't JSON is Chrome's to deal with, and neither is
  * worth failing a start for.
  */
-export function prepareProfile(profile: string) {
+export function prepareProfile(profile: string, downloads?: string) {
   const file = path.join(profile, "Default", "Preferences");
   try {
     const prefs = existsSync(file) ? readJson<unknown>(file) : {};
@@ -833,6 +836,10 @@ export function prepareProfile(profile: string) {
       profile: { ...profilePrefs, password_manager_enabled: false, password_manager_leak_detection: false },
       autofill: { ...autofill, profile_enabled: false, credit_card_enabled: false },
     };
+    if (downloads) {
+      const download = isRecord(prefs.download) ? prefs.download : {};
+      next.download = { ...download, default_directory: downloads, prompt_for_download: false };
+    }
     const extensions = isRecord(prefs.extensions) ? prefs.extensions : null;
     const overrides = isRecord(extensions?.chrome_url_overrides) ? extensions.chrome_url_overrides : null;
     if (extensions && overrides && Array.isArray(overrides.newtab)) {
@@ -3385,7 +3392,7 @@ export class BrowserManager {
       // A Chrome that only restarts or moves to or from the desktop keeps to its one page.
       const reopened = running || profileSession ? null : this.reopenedTabs(profile, allowed);
       const launch = async (on: ChromeDisplay | null) => {
-        prepareProfile(profile);
+        prepareProfile(profile, path.join(session.folder, "downloads"));
         const startPage = this.opts.startPageDirectory
           ? path.join(this.opts.startPageDirectory, START_FILE)
           : prepareStartPage(this.startDir(agent, session.folder, exe), agent, this.opts.startPageData?.(agent));
