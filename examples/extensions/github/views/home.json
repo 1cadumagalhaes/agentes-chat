@@ -1,0 +1,80 @@
+{
+  "ato": "2026-12",
+  "title": { "t": "home.title" },
+  "data": {
+    "key": { "from": "github.limits" },
+    "repos": { "from": "repos", "order": "fullName", "limit": 10 },
+    "all": { "from": "repos", "count": true },
+    "last": {
+      "from": "github.lastRun",
+      "each": "repos",
+      "params": { "owner": "=item.owner", "repo": "=item.name", "branch": "=item.branch" }
+    },
+    "pulls": { "from": "github.pulls", "each": "repos", "params": { "owner": "=item.owner", "repo": "=item.name" } },
+    "info": { "from": "github.repo", "each": "repos", "params": { "owner": "=item.owner", "repo": "=item.name" } }
+  },
+  "root": {
+    "type": "Page",
+    "title": { "t": "home.title" },
+    "subtitle": "=t('home.subtitle', { count: data.all ?? 0 }) + (data.key ? ' · ' + t('home.callsLeft', { remaining: data.key.remaining, limit: data.key.limit }) : '')",
+    "actions": [
+      {
+        "type": "Button",
+        "visible": "=data.all > 0",
+        "label": { "t": "home.refresh" },
+        "icon": "refresh",
+        "variant": "ghost",
+        "on": { "press": { "refresh": true } }
+      },
+      {
+        "type": "Button",
+        "visible": "=data.all > 0 && !problem('key', 'key_missing')",
+        "label": { "t": "repo.add" },
+        "icon": "plus",
+        "variant": "primary",
+        "on": { "press": { "open": "add-repo" } }
+      }
+    ],
+    "children": [
+      {
+        "type": "Empty",
+        "visible": "=problem('key', 'key_missing')",
+        "icon": "key",
+        "title": { "t": "home.connectTitle" },
+        "text": { "t": "home.connectText" }
+      },
+      { "type": "Notice", "visible": "=data.all > 10", "tone": "info", "text": { "t": "home.onlyTen" } },
+      {
+        "type": "List",
+        "visible": "=!problem('key', 'key_missing')",
+        "items": "=data.repos",
+        "title": "=item.fullName",
+        "subtitle": "=first(data.info, it.of == item.id).problem || first(data.pulls, it.of == item.id).problem ? t('cantRead') : !first(data.info, it.of == item.id).value ? '' : count(first(data.pulls, it.of == item.id).value) >= 20 ? t('home.countsMany', { total: first(data.info, it.of == item.id).value.openIssues }) : t('home.counts', { pulls: count(first(data.pulls, it.of == item.id).value), issues: first(data.info, it.of == item.id).value.openIssues - count(first(data.pulls, it.of == item.id).value) })",
+        "meta": "=first(first(data.last, it.of == item.id).value) ? first(first(data.last, it.of == item.id).value).workflow + ' · ' + ago(first(first(data.last, it.of == item.id).value).started) : ''",
+        "status": {
+          "text": "=first(data.last, it.of == item.id).problem ? t('cantRead') : !first(first(data.last, it.of == item.id).value) ? t('run.none') : t('run.' + (first(first(data.last, it.of == item.id).value).status != 'completed' ? first(first(data.last, it.of == item.id).value).status : (first(first(data.last, it.of == item.id).value).conclusion ?? 'neutral')))",
+          "tone": "=first(data.last, it.of == item.id).problem || !first(first(data.last, it.of == item.id).value) ? 'neutral' : first(first(data.last, it.of == item.id).value).status != 'completed' ? 'warning' : first(first(data.last, it.of == item.id).value).conclusion == 'success' ? 'success' : includes(['failure', 'timed_out', 'startup_failure'], first(first(data.last, it.of == item.id).value).conclusion) ? 'danger' : 'neutral'"
+        },
+        "on": {
+          "press": {
+            "open": "repo",
+            "params": { "id": "=item.id", "owner": "=item.owner", "name": "=item.name", "branch": "=item.branch" }
+          }
+        },
+        "empty": {
+          "type": "Empty",
+          "icon": "board",
+          "title": { "t": "home.emptyTitle" },
+          "text": { "t": "home.emptyText" },
+          "action": {
+            "type": "Button",
+            "label": { "t": "repo.add" },
+            "icon": "plus",
+            "variant": "primary",
+            "on": { "press": { "open": "add-repo" } }
+          }
+        }
+      }
+    ]
+  }
+}

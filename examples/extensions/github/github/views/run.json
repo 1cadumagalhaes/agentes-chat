@@ -1,0 +1,58 @@
+{
+  "ato": "2026-12",
+  "presentation": "dialog",
+  "params": ["owner", "name", "runId", "title", "workflow", "status", "conclusion", "url"],
+  "title": "=params.title",
+  "state": { "refused": false },
+  "root": {
+    "type": "Page",
+    "title": "=params.title",
+    "subtitle": "=params.workflow",
+    "children": [
+      {
+        "type": "Text",
+        "value": "=t('run.' + (params.status != 'completed' ? params.status : (params.conclusion ?? 'neutral')))",
+        "style": "strong",
+        "tone": "=params.status != 'completed' ? 'warning' : params.conclusion == 'success' ? 'success' : includes(['failure', 'timed_out', 'startup_failure'], params.conclusion) ? 'danger' : 'neutral'"
+      },
+      { "type": "Notice", "visible": "=state.refused", "tone": "warning", "text": { "t": "run.rerunRefused" } },
+      {
+        "type": "Stack",
+        "direction": "horizontal",
+        "gap": "small",
+        "children": [
+          {
+            "type": "Button",
+            "visible": "=params.status == 'completed' && includes(['failure', 'timed_out', 'cancelled'], params.conclusion)",
+            "label": { "t": "run.rerun" },
+            "icon": "refresh",
+            "variant": "primary",
+            "on": {
+              "press": [
+                {
+                  "call": "github.rerunFailed",
+                  "params": { "owner": "=params.owner", "repo": "=params.name", "runId": "=params.runId" },
+                  "failed": {
+                    "if": "=failure.code == 'forbidden'",
+                    "then": { "set": { "refused": true } },
+                    "else": { "toast": "=failure.text", "tone": "danger" }
+                  }
+                },
+                { "close": true },
+                { "toast": { "t": "run.rerunStarted" }, "tone": "success" }
+              ]
+            }
+          },
+          {
+            "type": "Button",
+            "visible": "=!!params.url",
+            "label": { "t": "run.open" },
+            "icon": "external",
+            "variant": "secondary",
+            "on": { "press": { "link": "=params.url" } }
+          }
+        ]
+      }
+    ]
+  }
+}

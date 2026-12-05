@@ -1,0 +1,18 @@
+{
+  "ato": "2026-12",
+  "tables": {
+    "repos": {
+      "label": { "t": "repos.label" },
+      "item": { "t": "repos.item" },
+      "description": { "t": "repos.description" },
+      "title": "fullName",
+      "fields": {
+        "owner": { "type": "text", "label": { "t": "repos.owner" }, "required": true, "max": 100 },
+        "name": { "type": "text", "label": { "t": "repos.name" }, "required": true, "max": 100 },
+        "fullName": { "type": "text", "label": { "t": "repos.fullName" }, "required": true, "max": 201 },
+        "branch": { "type": "text", "label": { "t": "repos.branch" }, "max": 255 }
+      },
+      "agents": { "write": false }
+    }
+  }
+}
