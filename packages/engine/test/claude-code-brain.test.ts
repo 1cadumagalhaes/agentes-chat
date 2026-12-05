@@ -980,7 +980,14 @@ test("a turn that loads fewer of the agent's own MCP servers than it has says wh
     permissions: async () => ({ mode: "work" }),
     ownMcp: async () => ({
       localMcp: { servers: [{ name: "notes" }] },
-      withheld: [{ name: "tracker", why: "its Vault keys (TRACKER_TOKEN) couldn't be released for this run" }],
+      withheld: [
+        {
+          name: "tracker",
+          why: "its Vault keys (TRACKER_TOKEN) couldn't be released for this run",
+          reason: "vault",
+          keys: ["TRACKER_TOKEN"],
+        },
+      ],
     }),
     finalGraceMs: 20,
   });

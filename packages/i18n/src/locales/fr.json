@@ -20791,6 +20791,26 @@
       "autoApproved": "Approuvé automatiquement (toujours approuvé par {{name}})",
       "autoApprovedReads": "Approuvé automatiquement (lecture toujours approuvée par {{name}})",
       "autoApprovedNobody": "Approuvé automatiquement",
+      "leftOut": {
+        "line": "Laissé de côté : {{name}} ({{why}})",
+        "lineFix": "Laissé de côté : {{name}} ({{why}}). {{fix}}",
+        "every": "les serveurs MCP du propriétaire de l'ordinateur",
+        "why": {
+          "app": "un message d'une app d'intégration a lancé cette exécution",
+          "notLent": "la routine ne prête pas {{keys}}",
+          "computer": "l'ordinateur n'a pas pu recevoir ses clés du Vault",
+          "vaultOff": "Voir le Vault est désactivé pour cet agent",
+          "creator": "la personne qui a créé la routine n'a plus Créer des routines",
+          "vault": "le Vault n'a pas libéré {{keys}} pour cette exécution"
+        },
+        "fix": {
+          "notLent": "Ajoutez-la dans Clés du Vault utilisées, dans la routine.",
+          "computer": "Vérifiez que l'ordinateur est allumé et que son programme agentes.chat est à jour.",
+          "vaultOff": "Activez Voir le Vault dans les outils de l'agent.",
+          "creator": "Donnez-lui un rôle avec Créer des routines.",
+          "vault": "Vérifiez dans Paramètres, Vault que la clé est partagée avec cet agent."
+        }
+      },
       "error": "erreur",
       "seconds": "{{n}} s",
       "step": {

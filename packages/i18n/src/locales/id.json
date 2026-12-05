@@ -19512,6 +19512,26 @@
       "autoApproved": "Disetujui otomatis (selalu disetujui oleh {{name}})",
       "autoApprovedReads": "Disetujui otomatis (pembacaan selalu disetujui oleh {{name}})",
       "autoApprovedNobody": "Disetujui otomatis",
+      "leftOut": {
+        "line": "Tidak dimuat: {{name}} ({{why}})",
+        "lineFix": "Tidak dimuat: {{name}} ({{why}}). {{fix}}",
+        "every": "server MCP milik pemilik komputer",
+        "why": {
+          "app": "pesan dari aplikasi integrasi memulai proses ini",
+          "notLent": "rutinitas tidak meminjamkan {{keys}}",
+          "computer": "komputer tidak bisa menerima kunci Vault-nya",
+          "vaultOff": "Melihat Vault mati untuk agen ini",
+          "creator": "pembuat rutinitas tidak lagi punya Buat rutinitas",
+          "vault": "Vault tidak melepaskan {{keys}} untuk proses ini"
+        },
+        "fix": {
+          "notLent": "Tambahkan di Kunci Vault yang dipakai, di rutinitas.",
+          "computer": "Pastikan komputer menyala dan program agentes.chat-nya sudah diperbarui.",
+          "vaultOff": "Nyalakan Melihat Vault di alat agen.",
+          "creator": "Beri dia peran dengan Buat rutinitas.",
+          "vault": "Periksa di Pengaturan, Vault bahwa kunci dibagikan dengan agen ini."
+        }
+      },
       "error": "gagal",
       "seconds": "{{n}} dtk",
       "step": {

@@ -21242,6 +21242,30 @@ export const en = {
       autoApproved: "Approved automatically (always approved by {{name}})",
       autoApprovedReads: "Approved automatically (read always approved by {{name}})",
       autoApprovedNobody: "Approved automatically",
+      /**
+       * One of the agent's own MCP servers its run didn't load (`ownMcpMissing`): the server, why in parentheses and,
+       * where there is one, what to do (`fix`). `every`: the name when the computer owner's servers aren't listed.
+       */
+      leftOut: {
+        line: "Left out: {{name}} ({{why}})",
+        lineFix: "Left out: {{name}} ({{why}}). {{fix}}",
+        every: "the computer owner's MCP servers",
+        why: {
+          app: "an integration app's message started this run",
+          notLent: "the routine doesn't lend {{keys}}",
+          computer: "the computer couldn't take its Vault keys",
+          vaultOff: "See the Vault is off for this agent",
+          creator: "the routine's creator no longer has Create routines",
+          vault: "the Vault didn't release {{keys}} for this run",
+        },
+        fix: {
+          notLent: "Add it under Vault keys it uses in the routine.",
+          computer: "Check that the computer is on and its agentes.chat program is up to date.",
+          vaultOff: "Turn on See the Vault in the agent's tools.",
+          creator: "Give them a role with Create routines.",
+          vault: "Check in Settings, Vault that the key is shared with this agent.",
+        },
+      },
       error: "error",
       seconds: "{{n}} s",
       step: {

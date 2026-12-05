@@ -21442,6 +21442,26 @@
       "autoApproved": "Zatwierdzono automatycznie (zawsze zatwierdza {{name}})",
       "autoApprovedReads": "Zatwierdzono automatycznie (odczyt zawsze zatwierdza {{name}})",
       "autoApprovedNobody": "Zatwierdzono automatycznie",
+      "leftOut": {
+        "line": "Pominięto: {{name}} ({{why}})",
+        "lineFix": "Pominięto: {{name}} ({{why}}). {{fix}}",
+        "every": "serwery MCP właściciela komputera",
+        "why": {
+          "app": "to uruchomienie rozpoczęła wiadomość z aplikacji integracji",
+          "notLent": "rutyna nie użycza {{keys}}",
+          "computer": "komputer nie mógł przyjąć kluczy z Vault",
+          "vaultOff": "Wgląd w Vault jest wyłączony dla tego agenta",
+          "creator": "twórca rutyny nie ma już uprawnienia Tworzenie rutyn",
+          "vault": "Vault nie wydał {{keys}} dla tego uruchomienia"
+        },
+        "fix": {
+          "notLent": "Dodaj go w rutynie, w sekcji Klucze z Vault, których używa.",
+          "computer": "Sprawdź, czy komputer jest włączony, a program agentes.chat zaktualizowany.",
+          "vaultOff": "Włącz Wgląd w Vault w narzędziach agenta.",
+          "creator": "Nadaj tej osobie rolę z uprawnieniem Tworzenie rutyn.",
+          "vault": "Sprawdź w Ustawieniach, Vault, czy klucz jest udostępniony temu agentowi."
+        }
+      },
       "error": "błąd",
       "seconds": "{{n}} s",
       "step": {

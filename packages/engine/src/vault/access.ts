@@ -104,6 +104,8 @@ export interface VaultRunPerson {
   manages: boolean;
   /** The routine behind the run, if a routine is (its own run, or one its report or work woke). */
   routineId: string | null;
+  /** Nobody because the webhook routine's creator may no longer manage routines (`manage_routines`). */
+  creatorMayNotManageRoutines?: true;
 }
 
 /**
@@ -128,7 +130,8 @@ export async function vaultPersonOfRun(
   // items of their audience only in their own DM with it (ADR 0137).
   if (await rightHandAwayRun(db, run)) return nobody;
   const membership = await getMembership(db, candidate, run.orgId);
-  if (!membership || (webhook && !can(membership, "manage_routines"))) return nobody;
+  if (!membership) return nobody;
+  if (webhook && !can(membership, "manage_routines")) return { ...nobody, creatorMayNotManageRoutines: true };
   return {
     personId: candidate,
     roleIds: membership.roleIds,

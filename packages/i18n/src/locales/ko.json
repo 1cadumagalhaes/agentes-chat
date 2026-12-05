@@ -19444,6 +19444,26 @@
       "autoApproved": "자동 승인됨 ({{name}} 님이 항상 승인)",
       "autoApprovedReads": "자동 승인됨 ({{name}} 님이 읽기를 항상 승인)",
       "autoApprovedNobody": "자동 승인됨",
+      "leftOut": {
+        "line": "제외됨: {{name}} ({{why}})",
+        "lineFix": "제외됨: {{name}} ({{why}}). {{fix}}",
+        "every": "컴퓨터 소유자의 MCP 서버",
+        "why": {
+          "app": "연동 앱의 메시지가 이 실행을 시작함",
+          "notLent": "루틴이 {{keys}}을(를) 빌려주지 않음",
+          "computer": "컴퓨터가 Vault 키를 받지 못함",
+          "vaultOff": "이 에이전트의 Vault 보기가 꺼져 있음",
+          "creator": "루틴을 만든 사람에게 더 이상 루틴 만들기 권한이 없음",
+          "vault": "Vault가 이 실행에 {{keys}}을(를) 내주지 않음"
+        },
+        "fix": {
+          "notLent": "루틴의 사용하는 Vault 키에 추가하세요.",
+          "computer": "컴퓨터가 켜져 있고 agentes.chat 프로그램이 최신인지 확인하세요.",
+          "vaultOff": "에이전트 도구에서 Vault 보기를 켜세요.",
+          "creator": "그 사람에게 루틴 만들기가 있는 역할을 주세요.",
+          "vault": "설정의 Vault에서 키가 이 에이전트와 공유되어 있는지 확인하세요."
+        }
+      },
       "error": "오류",
       "seconds": "{{n}}초",
       "step": {

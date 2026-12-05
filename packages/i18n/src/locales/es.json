@@ -20700,6 +20700,26 @@
       "autoApproved": "Aprobado automáticamente (siempre aprobado por {{name}})",
       "autoApprovedReads": "Aprobado automáticamente (lectura siempre aprobada por {{name}})",
       "autoApprovedNobody": "Aprobado automáticamente",
+      "leftOut": {
+        "line": "Quedó fuera: {{name}} ({{why}})",
+        "lineFix": "Quedó fuera: {{name}} ({{why}}). {{fix}}",
+        "every": "los servidores MCP del dueño de la computadora",
+        "why": {
+          "app": "un mensaje de una app integrada inició esta ejecución",
+          "notLent": "la rutina no presta {{keys}}",
+          "computer": "la computadora no pudo recibir sus claves del Vault",
+          "vaultOff": "Ver el Vault está desactivado para este agente",
+          "creator": "quien creó la rutina ya no tiene Crear rutinas",
+          "vault": "el Vault no liberó {{keys}} para esta ejecución"
+        },
+        "fix": {
+          "notLent": "Agrégala en Claves del Vault que usa, en la rutina.",
+          "computer": "Comprueba que la computadora esté encendida y con el programa de agentes.chat actualizado.",
+          "vaultOff": "Activa Ver el Vault en las herramientas del agente.",
+          "creator": "Dale un rol con Crear rutinas.",
+          "vault": "Comprueba en Ajustes, Vault que la clave esté compartida con este agente."
+        }
+      },
       "error": "error",
       "seconds": "{{n}} s",
       "step": {

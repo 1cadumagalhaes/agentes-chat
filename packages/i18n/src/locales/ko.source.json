@@ -49552,6 +49552,48 @@
   "chat.work.autoApprovedNobody": {
     "value": "Approved automatically"
   },
+  "chat.work.leftOut.line": {
+    "value": "Left out: {{name}} ({{why}})"
+  },
+  "chat.work.leftOut.lineFix": {
+    "value": "Left out: {{name}} ({{why}}). {{fix}}"
+  },
+  "chat.work.leftOut.every": {
+    "value": "the computer owner's MCP servers"
+  },
+  "chat.work.leftOut.why.app": {
+    "value": "an integration app's message started this run"
+  },
+  "chat.work.leftOut.why.notLent": {
+    "value": "the routine doesn't lend {{keys}}"
+  },
+  "chat.work.leftOut.why.computer": {
+    "value": "the computer couldn't take its Vault keys"
+  },
+  "chat.work.leftOut.why.vaultOff": {
+    "value": "See the Vault is off for this agent"
+  },
+  "chat.work.leftOut.why.creator": {
+    "value": "the routine's creator no longer has Create routines"
+  },
+  "chat.work.leftOut.why.vault": {
+    "value": "the Vault didn't release {{keys}} for this run"
+  },
+  "chat.work.leftOut.fix.notLent": {
+    "value": "Add it under Vault keys it uses in the routine."
+  },
+  "chat.work.leftOut.fix.computer": {
+    "value": "Check that the computer is on and its agentes.chat program is up to date."
+  },
+  "chat.work.leftOut.fix.vaultOff": {
+    "value": "Turn on See the Vault in the agent's tools."
+  },
+  "chat.work.leftOut.fix.creator": {
+    "value": "Give them a role with Create routines."
+  },
+  "chat.work.leftOut.fix.vault": {
+    "value": "Check in Settings, Vault that the key is shared with this agent."
+  },
   "chat.work.error": {
     "value": "error"
   },

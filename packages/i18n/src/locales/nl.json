@@ -20218,6 +20218,26 @@
       "autoApproved": "Automatisch goedgekeurd (altijd goedgekeurd door {{name}})",
       "autoApprovedReads": "Automatisch goedgekeurd (lezen altijd goedgekeurd door {{name}})",
       "autoApprovedNobody": "Automatisch goedgekeurd",
+      "leftOut": {
+        "line": "Weggelaten: {{name}} ({{why}})",
+        "lineFix": "Weggelaten: {{name}} ({{why}}). {{fix}}",
+        "every": "de MCP-servers van de eigenaar van de computer",
+        "why": {
+          "app": "een bericht van een integratie-app startte deze run",
+          "notLent": "de routine leent {{keys}} niet uit",
+          "computer": "de computer kon zijn Vault-sleutels niet ontvangen",
+          "vaultOff": "De Vault bekijken staat uit voor deze agent",
+          "creator": "de maker van de routine heeft Routines maken niet meer",
+          "vault": "de Vault gaf {{keys}} niet vrij voor deze run"
+        },
+        "fix": {
+          "notLent": "Voeg hem toe onder Vault-sleutels die ze gebruikt, in de routine.",
+          "computer": "Controleer of de computer aan staat en zijn agentes.chat-programma bijgewerkt is.",
+          "vaultOff": "Zet De Vault bekijken aan in de tools van de agent.",
+          "creator": "Geef die persoon een rol met Routines maken.",
+          "vault": "Controleer in Instellingen, Vault of de sleutel gedeeld is met deze agent."
+        }
+      },
       "error": "fout",
       "seconds": "{{n}} s",
       "step": {

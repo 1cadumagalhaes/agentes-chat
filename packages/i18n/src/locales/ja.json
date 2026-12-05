@@ -19452,6 +19452,26 @@
       "autoApproved": "自動で承認（{{name}}が常に承認）",
       "autoApprovedReads": "自動で承認（読み取りを{{name}}が常に承認）",
       "autoApprovedNobody": "自動で承認",
+      "leftOut": {
+        "line": "読み込まなかったもの: {{name}}（{{why}}）",
+        "lineFix": "読み込まなかったもの: {{name}}（{{why}}）。{{fix}}",
+        "every": "コンピューターの持ち主のMCPサーバー",
+        "why": {
+          "app": "連携アプリのメッセージがこの実行を始めたため",
+          "notLent": "ルーティンが{{keys}}を貸していないため",
+          "computer": "コンピューターがVaultのキーを受け取れなかったため",
+          "vaultOff": "このエージェントの「Vaultを見る」がオフのため",
+          "creator": "ルーティンの作成者に「ルーティンを作成」の権限がもうないため",
+          "vault": "Vaultがこの実行に{{keys}}を渡さなかったため"
+        },
+        "fix": {
+          "notLent": "ルーティンの「使うVaultのキー」に追加してください。",
+          "computer": "コンピューターがオンで、agentes.chatプログラムが最新か確認してください。",
+          "vaultOff": "エージェントのツールで「Vaultを見る」をオンにしてください。",
+          "creator": "その人に「ルーティンを作成」があるロールを付けてください。",
+          "vault": "設定のVaultで、キーがこのエージェントと共有されているか確認してください。"
+        }
+      },
       "error": "エラー",
       "seconds": "{{n}}秒",
       "step": {

@@ -20964,6 +20964,30 @@ export const ptBR = {
       autoApproved: "Aprovado automaticamente (sempre aprovado por {{name}})",
       autoApprovedReads: "Aprovado automaticamente (leitura sempre aprovada por {{name}})",
       autoApprovedNobody: "Aprovado automaticamente",
+      /**
+       * One of the agent's own MCP servers its run didn't load (`ownMcpMissing`): the server, why in parentheses and,
+       * where there is one, what to do (`fix`). `every`: the name when the computer owner's servers aren't listed.
+       */
+      leftOut: {
+        line: "Ficou de fora: {{name}} ({{why}})",
+        lineFix: "Ficou de fora: {{name}} ({{why}}). {{fix}}",
+        every: "os servidores MCP do dono do computador",
+        why: {
+          app: "uma mensagem de um app integrado iniciou esta execução",
+          notLent: "a rotina não empresta {{keys}}",
+          computer: "o computador não recebeu as chaves do Cofre",
+          vaultOff: "Ver o Cofre está desligado para este agente",
+          creator: "quem criou a rotina não tem mais Criar rotinas",
+          vault: "o Cofre não liberou {{keys}} para esta execução",
+        },
+        fix: {
+          notLent: "Adicione em Chaves do Vault que usa, na rotina.",
+          computer: "Confira se o computador está ligado e com o programa do agentes.chat atualizado.",
+          vaultOff: "Ative Ver o Cofre nas ferramentas do agente.",
+          creator: "Dê a essa pessoa um cargo com Criar rotinas.",
+          vault: "Confira em Configurações, Cofre se a chave está compartilhada com este agente.",
+        },
+      },
       error: "erro",
       seconds: "{{n}} s",
       step: {
