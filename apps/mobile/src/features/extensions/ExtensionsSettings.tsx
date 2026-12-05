@@ -2,6 +2,7 @@ import {
   type ExtensionLevel,
   type ExtensionSummary,
   useExtensionAgents,
+  useExtensionConnections,
   useExtensions,
   useRemoveExtension,
   useSetAgentExtension,
@@ -10,11 +11,19 @@ import {
 import { managesAgent } from "@agenteschat/client/lib/audience";
 import { settingsFrozen } from "@agenteschat/client/lib/deletion";
 import { errorText } from "@agenteschat/client/lib/errors";
-import { extensionsSettingsUrl, levelsOffered, levelTextKey } from "@agenteschat/client/lib/extensions";
+import {
+  type ConnectionIcon,
+  type ConnectionTone,
+  connectionStatus,
+  extensionsSettingsUrl,
+  levelsOffered,
+  levelTextKey,
+} from "@agenteschat/client/lib/extensions";
 import { can } from "@agenteschat/client/lib/permissions";
 import type { TFunction } from "i18next";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Platform, StyleSheet, View } from "react-native";
 import { serverUrl } from "@/lib/server";
 import { useOrg } from "@/providers/org";
 import {
@@ -24,7 +33,9 @@ import {
   GroupedHeader,
   GroupedList,
   GroupedRow,
+  LineIcon,
   SkeletonList,
+  Text,
   useToast,
 } from "@/ui";
 import { router } from "@/ui/navigation";
@@ -34,7 +45,7 @@ import { useOpenDm } from "../new/useOpenDm";
 import { type ActionChoice, chooseAction, confirmAction, SettingsPage } from "../settings/parts";
 import { AgentFace } from "../shared/Face";
 import { LoadFailed, useEmptyLook } from "../shared/FirstUse";
-import { useDirectory } from "../shared/hooks";
+import { useColors, useDirectory } from "../shared/hooks";
 import { errorHaptic, Loaded, successHaptic } from "../shared/parts";
 import { dropHeldAsk, heldAskFor } from "./held-ask";
 import { atoIcon, extensionHref, grantDraft } from "./logic";
@@ -154,24 +165,85 @@ export function ExtensionsScreen() {
             <GroupedHeader>{title}</GroupedHeader>
             <GroupedList>
               {items.map((ext) => (
-                <GroupedRow
-                  key={ext.id}
-                  icon={atoIcon(ext.icon)}
-                  label={ext.name}
-                  belowText={factsOf(t, ext)}
-                  // Off is said in its row; its records are kept (the toast said so when it was turned off).
-                  {...(ext.status === "active" ? {} : { value: t("extensions.settings.off") })}
-                  faint={ext.status !== "active"}
-                  more
-                  disabled={busyWith(ext)}
-                  onPress={() => act(ext)}
-                />
+                <ExtensionRow key={ext.id} ext={ext} busy={busyWith(ext)} onPress={() => act(ext)} />
               ))}
             </GroupedList>
           </>
         )}
       </Loaded>
     </SettingsPage>
+  );
+}
+
+/**
+ * One package's row: who publishes it, its version and its signature, and under them each outside service's state
+ * (ADR 0276 §8). Off, its services aren't asked about: the row says it is off. The row is one element to VoiceOver, so
+ * the services' lines are read out with its label.
+ */
+function ExtensionRow({ ext, busy, onPress }: { ext: ExtensionSummary; busy: boolean; onPress: () => void }) {
+  const { t, i18n } = useTranslation();
+  const { orgId } = useOrg();
+  const on = ext.status === "active";
+  const services = useExtensionConnections(orgId, ext.id, i18n.language, on && ext.connections.length > 0);
+  const lines: ServiceLine[] = on
+    ? (services.data ?? []).map((service) => {
+        const status = connectionStatus(t, service, { place: "phone" });
+        return { name: service.name, text: `${service.label} · ${status.text}`, tone: status.tone, icon: status.icon };
+      })
+    : [];
+  return (
+    <GroupedRow
+      icon={atoIcon(ext.icon)}
+      label={ext.name}
+      belowText={factsOf(t, ext)}
+      {...(lines.length > 0
+        ? { below: <ServiceLines lines={lines} />, belowSaid: lines.map((line) => line.text).join(", ") }
+        : {})}
+      // Off is said in its row; its records are kept (the toast said so when it was turned off).
+      {...(on ? {} : { value: t("extensions.settings.off") })}
+      faint={!on}
+      more
+      disabled={busy}
+      onPress={onPress}
+    />
+  );
+}
+
+/** A service's line: its name and state in words (drawn and read out), with the state's tone and icon. */
+type ServiceLine = { name: string; text: string; tone: ConnectionTone; icon: ConnectionIcon };
+
+/** The rows' small lines' text, as `GroupedRow` draws them on each system. */
+const SMALL =
+  Platform.OS === "android"
+    ? ({ variant: "subhead", tone: "muted" } as const)
+    : ({ variant: "footnote", tone: "faint" } as const);
+
+/**
+ * An extension's outside services, one line each: its name and its state, an icon and words in the state's tone
+ * (connected: the ok icon beside the row's plain small words; waiting on someone: amber; refused or expired: red),
+ * never a pill. Adding a workspace key stays on the web in this version, and the line for a missing one says so.
+ */
+function ServiceLines({ lines }: { lines: readonly ServiceLine[] }) {
+  const c = useColors();
+  return (
+    <>
+      {lines.map((line) => {
+        const words = line.tone === "warning" ? c.amberInk : line.tone === "danger" ? c.danger : null;
+        const icon = line.tone === "success" ? c.ok : line.tone === "warning" ? c.amber : (words ?? c[SMALL.tone]);
+        return (
+          <View key={line.name} style={styles.service}>
+            <LineIcon name={line.icon} size={13} color={icon} variant={SMALL.variant} />
+            <Text
+              variant={SMALL.variant}
+              {...(words ? {} : { tone: SMALL.tone })}
+              style={[styles.serviceWords, words ? { color: words } : null]}
+            >
+              {line.text}
+            </Text>
+          </View>
+        );
+      })}
+    </>
   );
 }
 
@@ -378,3 +450,9 @@ function ExtensionAgentRow({
     />
   );
 }
+
+const styles = StyleSheet.create({
+  // The icon on the first line's middle (`LineIcon`), the words wrapping beside it.
+  service: { flexDirection: "row", alignItems: "flex-start", gap: 4 },
+  serviceWords: { flexShrink: 1 },
+});

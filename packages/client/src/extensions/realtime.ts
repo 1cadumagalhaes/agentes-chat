@@ -5,6 +5,8 @@ import { keys } from "../api/keys";
 export const EXTENSION_CHANGED = "extension.changed";
 /** Records of one of an install's tables changed: the screens showing that table read it again. */
 export const EXTENSION_RECORDS = "extension.records";
+/** The Vault changed (ADR 0144): an outside service's key may be among what changed. */
+const VAULT_CHANGED = "vault.changed";
 
 type RecordsListener = (table: string) => void;
 const listeners = new Map<string, Set<RecordsListener>>();
@@ -37,6 +39,12 @@ export function applyExtensionEvent(qc: QueryClient, orgId: string, event: { typ
     }
     return true;
   }
+  // A key was added, replaced or removed, or changed at its password manager (ADR 0276 §3B.9): every install's
+  // services read their state again. Still the Vault's event: false, so its own handler runs too.
+  if (e.type === VAULT_CHANGED) {
+    void qc.invalidateQueries({ queryKey: [...keys.extensions(orgId), "connections"] });
+    return false;
+  }
   if (e.type !== EXTENSION_CHANGED) return false;
   void qc.invalidateQueries({ queryKey: [...keys.extensions(orgId), "list"] });
   void qc.invalidateQueries({ queryKey: [...keys.extensions(orgId), "agent"] });
@@ -44,6 +52,8 @@ export function applyExtensionEvent(qc: QueryClient, orgId: string, event: { typ
     if (e.deleted === true) qc.removeQueries({ queryKey: keys.extensionAll(orgId, e.extensionId) });
     else void qc.invalidateQueries({ queryKey: keys.extensionAll(orgId, e.extensionId) });
     void qc.invalidateQueries({ queryKey: keys.extensionAgents(orgId, e.extensionId) });
+    // An update may add or drop a service, or remove the keys it now sends differently (ADR 0276 §3B.7).
+    void qc.invalidateQueries({ queryKey: keys.extensionConnections(orgId, e.extensionId) });
   }
   return true;
 }

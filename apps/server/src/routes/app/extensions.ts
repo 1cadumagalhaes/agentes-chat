@@ -59,6 +59,34 @@ const Fingerprint = z
   .nullable()
   .openapi({ description: "The publisher key it is signed with, as people compare it; null when unsigned." });
 const AgentAccessShape = z.object({ read: z.boolean(), write: z.boolean(), delete: z.boolean() });
+const CredentialKind = z.enum(["paste", "oauth", "link", "statement"]);
+const Needs = z.object({ workspace: CredentialKind.nullable(), person: CredentialKind.nullable() });
+const ConnectionSummary = z
+  .object({ name: z.string(), label: z.string(), host: z.string().nullable(), needs: Needs })
+  .openapi("ExtensionConnectionSummary");
+const Named = z.object({ name: z.string(), label: z.string() });
+const ConnectionInfo = z
+  .object({
+    name: z.string(),
+    label: z.string(),
+    host: z.string().nullable(),
+    hostSet: z.enum(["package", "workspace", "token"]),
+    under: z.string().nullable(),
+    asks: Needs,
+    password: z.boolean(),
+    queryKey: z.boolean(),
+    identity: z.boolean(),
+    shares: z.array(z.enum(["name", "email"])),
+    link: z.object({ personPage: z.string().nullable() }).nullable(),
+    fallback: z.boolean(),
+    reads: z.array(Named),
+    writes: z.array(Named.extend({ sensitive: z.boolean() })),
+    sends: z.array(z.string()),
+    agents: z.array(Named.extend({ write: z.boolean(), sensitive: z.boolean() })),
+  })
+  .openapi("ExtensionConnectionInfo", {
+    description: "An outside service the package reaches, as the install review says it (ADR 0276).",
+  });
 
 const ExtensionSummary = z
   .object({
@@ -80,6 +108,10 @@ const ExtensionSummary = z
     agentDeletes: z
       .boolean()
       .openapi({ description: "Some table lets agents delete records: its write level deletes too." }),
+    connections: z.array(ConnectionSummary).openapi({ description: "Its outside services (ADR 0276)." }),
+    agentHosts: z
+      .object({ read: z.array(z.string()), write: z.array(z.string()) })
+      .openapi({ description: "The hosts an agent reaches at each level (ADR 0276)." }),
     installedAt: z.string(),
     updatedAt: z.string(),
   })
@@ -139,6 +171,7 @@ const ExtensionPreview = z
     signed: Fingerprint,
     pages: z.array(Page),
     tables: z.array(TableInfo),
+    connections: z.array(ConnectionInfo),
     capabilities: Capabilities,
     current: z.object({ id: z.uuid(), version: z.string(), signed: Fingerprint }).nullable(),
     changes: z.array(z.string()).openapi({
@@ -258,6 +291,7 @@ const CredentialState = z
     itemId: z.uuid().nullable().openapi({ description: "Its Vault item, for who manages it only." }),
     source: z.string().nullable().openapi({ description: "The password manager it is read from, or null." }),
     boundOnly: z.boolean(),
+    picked: z.boolean().openapi({ description: "Picked from the Vault: removing it unlinks it, and it stays there." }),
   })
   .openapi("ExtensionCredentialState");
 
@@ -282,7 +316,7 @@ const IdentityKey = z
   .openapi("ExtensionIdentityKey");
 
 /** How a key is got (ADR 0276 §3): v1 takes `paste` for the workspace only; the others are refused for now. */
-const CredentialGetSchema = z.enum(["paste", "oauth", "link", "statement"]);
+const CredentialGetSchema = CredentialKind;
 
 const ExtensionConnection = z
   .object({

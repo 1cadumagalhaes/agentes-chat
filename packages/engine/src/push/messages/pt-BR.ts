@@ -110,6 +110,7 @@ export const ptBR: PushStrings = {
   joinSuggestionTitlePersonal: (by, name) => `${by} sugeriu convidar ${name}`,
   teamWeekReadyPersonal: "Sua semana está pronta",
   teamWatchStill: (n) => (n === 1 ? "1 coisa ainda espera você" : `${n} coisas ainda esperam você`),
+  extensionKeyTitle: (service) => `A chave de ${service} precisa de atenção`,
   liveActivityApproval: (a) => `${a} pede aprovação`,
   liveActivityQuestion: (a) => `${a} tem uma pergunta`,
   liveActivitySecret: (a) => `${a} pede um segredo`,

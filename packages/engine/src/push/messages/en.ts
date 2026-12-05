@@ -112,6 +112,8 @@ export interface PushStrings {
   teamWeekReadyPersonal: string;
   /** A reminder of what the person left unread in "Esperando você": how many things, over the oldest one's own line. */
   teamWatchStill: (count: number) => string;
+  /** A key of an extension's outside service needs who manages credentials (ADR 0276 §3B.8). */
+  extensionKeyTitle: (service: string) => string;
   /**
    * The Live Activity of the agents at work (ADR 0210): its first line when a request waits (`a` the agent), the word
    * at the closed island's end in its place, how many agents work, what an agent does when it says nothing of its
@@ -248,6 +250,7 @@ export const en: PushStrings = {
   joinSuggestionTitlePersonal: (by, name) => `${by} suggested inviting ${name}`,
   teamWeekReadyPersonal: "Your week is ready",
   teamWatchStill: (n) => (n === 1 ? "1 thing still waits on you" : `${n} things still wait on you`),
+  extensionKeyTitle: (service) => `The key for ${service} needs attention`,
   liveActivityApproval: (a) => `${a} asks for approval`,
   liveActivityQuestion: (a) => `${a} has a question`,
   liveActivitySecret: (a) => `${a} needs a secret`,

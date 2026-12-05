@@ -28,6 +28,7 @@ import { appCreatedLine } from "@agenteschat/client/lib/apps";
 import { computerOutageLine, isComputerOutage } from "@agenteschat/client/lib/computer-outage";
 import { deviceNoticeOf } from "@agenteschat/client/lib/devices";
 import { errorText, restrictionLine } from "@agenteschat/client/lib/errors";
+import { extensionCredentialLine } from "@agenteschat/client/lib/extensions";
 import { daysBetween, formatShortDate, formatTime, namesText } from "@agenteschat/client/lib/format";
 import { agentGrammar, isFeminineName } from "@agenteschat/client/lib/grammar";
 import { plainLine } from "@agenteschat/client/lib/markdown";
@@ -197,6 +198,8 @@ function sourceOf(t: TFunction, n: AppNotification, channelName: (id: string) =>
   else if (n.kind === "invitation_accepted") [icon, label] = ["members", t("notifications.source.members")];
   else if (n.kind === "composio_limit") [icon, label] = ["wallet", t("notifications.source.usage")];
   else if (n.kind === "skill_update") [icon, label] = ["book", t("skills.title")];
+  // A key of an extension's outside service: where extensions are set up (ADR 0276 §3B.8).
+  else if (n.kind === "extension_credential") [icon, label] = ["puzzle", t("settings.section.extensions")];
   // What agents applied themselves (ADR 0219): their history is Agent improvements.
   else if (n.kind === "proposal_applied") [icon, label] = ["bulb", t("shell.proposals")];
   else if (
@@ -594,8 +597,9 @@ function itemWords(t: TFunction, n: AppNotification, dir: Dir, channelName: (id:
           ? deviceNoticeLine(t, n)
           : widgetLine
             ? widgetLine
-            : // What the right hand found is the headline itself: nothing under it says it again.
-              n.kind === "team_watch" || n.kind === "budget_paused"
+            : // What the right hand found is the headline itself: nothing under it says it again. So is a key's notice
+              // (ADR 0276 §3B.8), whose account or expiry date is already in its headline.
+              n.kind === "team_watch" || n.kind === "budget_paused" || n.kind === "extension_credential"
               ? null
               : // What an agent applied (ADR 0219): the newest change, in a line.
                 n.kind === "proposal_applied"
@@ -702,6 +706,7 @@ function InboxRow({
           ? t("notifications.wait.joinRequestNames", { names: namesText(t, asked.names, 2, asked.total) })
           : t("notifications.wait.joinRequest", { count: 1, name: asked.names[0] })
         : ((n.kind === "invitation_accepted" ? joinerOf(t, dir, n) : undefined) ??
+          extensionCredentialLine(t, i18n.language, n) ??
           // A computer's own sign-in row has no one behind it: its headline is the name.
           (name || (teamWatchLine(t, n) ?? "")));
   const words = itemWords(t, n, dir, channelName, i18n.language);

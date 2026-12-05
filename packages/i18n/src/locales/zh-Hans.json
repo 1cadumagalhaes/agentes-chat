@@ -5844,7 +5844,15 @@
     "noneHere": "这里暂时没有内容。",
     "noneDone": "过去 30 天内没有标记为完成的内容。",
     "noneRequests": "还没有已决定的请求。",
-    "more": "显示更多"
+    "more": "显示更多",
+    "extension_credential": {
+      "refused": "{{service}} 拒绝了 {{extension}} 的密钥",
+      "refresh_failed": "无法续订 {{extension}} 的 {{service}} 密钥",
+      "expires_soon": "{{extension}} 的 {{service}} 密钥将于 {{date}} 过期",
+      "expired": "{{extension}} 的 {{service}} 密钥已过期",
+      "changed": "{{extension}} 的 {{service}} 密钥在其密码管理器中已更改",
+      "account_changed": "{{extension}} 的 {{service}} 密钥现在以 {{account}} 身份登录。请确认以继续使用"
+    }
   },
   "approvals": {
     "title": "审批",
@@ -17900,7 +17908,8 @@
       "removeTitle": "要移除{{name}}吗？",
       "removeText": "它的记录和所有智能体的访问权限都会一并删除，且无法撤销。如果只想暂停并保留一切，请改为关闭。",
       "removeAction": "移除",
-      "removed": "{{name}}已移除"
+      "removed": "{{name}}已移除",
+      "services": "外部服务"
     },
     "install": {
       "title": "安装扩展",
@@ -17966,7 +17975,33 @@
       "readme": "阅读说明",
       "notThisOne": "此包不是{{name}}的版本。",
       "install": "安装",
-      "update": "更新到{{version}}"
+      "update": "更新到{{version}}",
+      "connections": {
+        "title": "外部服务",
+        "head": "<b>{{service}}</b> 访问 {{host}}",
+        "chosen": "由你的工作区选择的地址",
+        "chosenUnder": "{{parent}} 下的地址",
+        "noKey": "无需任何内容：这是公共服务",
+        "askWorkspaceKey": "需要：{{service}} 的工作区密钥，由管理凭据的人添加",
+        "askWorkspacePassword": "需要：{{service}} 的用户名和密码（不如密钥安全）",
+        "askWorkspaceAccount": "需要：为工作区连接一次的 {{service}} 账号",
+        "askPersonAccount": "每个人都可以连接自己的 {{service}} 账号",
+        "askPersonLink": "每个人在 {{page}} 上关联一次自己的 {{service}} 用户",
+        "askPersonStatement": "告诉 {{host}} 是哪个人在请求，以便应用此人自己的权限",
+        "fallback": "例行工作和共享空间使用工作区的密钥",
+        "inAddress": "（密钥放在地址中，安全性较低）",
+        "link": "将此工作区关联到 {{host}} 上的一个账号",
+        "reads": "读取：{{calls}}",
+        "writes": "更改：{{calls}}",
+        "asksFirst": "{{call}}（会先询问）",
+        "sends": "发送：{{params}}",
+        "identity": "告诉 {{host}} 是谁在请求：你的工作区以及人或智能体，以代码形式，从不包括姓名或邮箱",
+        "identityShares": "告诉 {{host}} 是谁在请求：你的工作区、人或智能体，以及此人的{{details}}",
+        "share": {
+          "name": "姓名",
+          "email": "邮箱"
+        }
+      }
     },
     "change": {
       "table": "保存{{table}}的记录",
@@ -17984,7 +18019,14 @@
         "insert": "创建{{item}}",
         "update": "编辑{{item}}",
         "delete": "删除{{item}}"
-      }
+      },
+      "connection": "访问新的外部服务：{{host}}",
+      "connectionIdentity": "开始告诉 {{host}} 是谁在请求",
+      "connectionWrite": "现在可以在 {{host}} 上更改内容：{{call}}",
+      "connectionSensitive": "{{host}} 上的 {{call}} 不再先询问",
+      "connectionAgents": "智能体现在可以在 {{host}} 上使用 {{call}}",
+      "connectionCredentials": "{{service}} 的密钥将被移除，需要重新添加，因为扩展现在以不同方式发送它",
+      "connectionPerson": "开始要求每个人提供自己的 {{service}} 账号"
     },
     "agents": {
       "title": "使用{{name}}的智能体",
@@ -18004,7 +18046,10 @@
         "read": "可以查看{{name}}的记录。",
         "write": "可以查看、创建和编辑{{name}}的记录。敏感操作需要审批。",
         "writeDelete": "可以查看、创建、编辑和删除{{name}}的记录。敏感操作需要审批。"
-      }
+      },
+      "reaches": "还会访问 {{hosts}}。",
+      "reachesWrites": "可以在那里更改内容。标为“会先询问”的更改需要有人批准。",
+      "toolsReach": "它的工具会访问 {{hosts}}。"
     },
     "page": {
       "goneTitle": "找不到此扩展",
@@ -18152,6 +18197,66 @@
     "callConfirm": {
       "title": "在 {{service}} 上{{call}}？",
       "text": "现在会请 {{service}} 执行此操作。"
+    },
+    "connections": {
+      "dialogTitle": "{{name}} 的外部服务",
+      "none": "此扩展不访问任何外部服务。",
+      "connectedAs": "已以 {{account}} 身份连接",
+      "connectedHint": "已连接 · 密钥末尾为 {{hint}}",
+      "connected": "已连接",
+      "usedAgo": "上次使用 {{time}}",
+      "needsReconnect": "需要重新连接",
+      "expired": "已过期",
+      "accountChanged": "现在以 {{account}} 身份登录。请确认以继续使用。",
+      "setBy": "由 {{name}} 添加，{{date}}",
+      "keptIn": "保存在 {{source}}",
+      "notConnected": "未连接",
+      "needsKey": "需要密钥",
+      "noKeyNeeded": "无需密钥",
+      "notSet": "尚未设置",
+      "add": "添加密钥",
+      "useSaved": "使用已保存的密钥",
+      "replace": "更换密钥",
+      "remove": "移除",
+      "unlink": "取消关联",
+      "openInVault": "在 Vault 中打开",
+      "whoMayUse": "谁可以使用",
+      "confirm": "保留为 {{account}}",
+      "confirmed": "密钥现在以 {{account}} 身份使用",
+      "removeTitle": "移除 {{service}} 的密钥？",
+      "removeText": "在有人添加新密钥之前，它的页面和智能体都无法访问该服务。",
+      "unlinkTitle": "取消此密钥与 {{service}} 的关联？",
+      "unlinkText": "它会保留在 Vault 中，扩展将不再使用它。",
+      "removed": "密钥已移除",
+      "unlinked": "已取消关联密钥。它仍保留在 Vault 中。",
+      "addTitle": "添加 {{service}} 的密钥",
+      "replaceTitle": "更换 {{service}} 的密钥",
+      "pickTitle": "为 {{service}} 使用已保存的密钥",
+      "noSaved": "Vault 中没有可用的团队密钥。请改为添加新密钥。",
+      "useThis": "使用此密钥",
+      "sentOnlyTo": "仅发送到 {{host}}",
+      "onlyFor": "仅用于 {{service}}",
+      "onlyForText": "智能体的命令将不再获得此密钥。",
+      "onlyForNote": "仅为 {{service}} 保存：智能体的命令永远不会获得此密钥。",
+      "keyShared": "所有可以使用此密钥的人，以及你允许的智能体，都会用它在 {{service}} 上操作。请使用专门为此创建、仅具备所需权限的密钥。",
+      "whereToGet": "获取位置",
+      "partMissing": "请填写 {{part}}。",
+      "save": "保存",
+      "checking": "正在检查密钥…",
+      "saved": "密钥已保存。已以 {{account}} 身份连接。",
+      "savedNoAccount": "密钥已保存。{{service}} 已接受。",
+      "savedUnchecked": "密钥已保存。{{service}} 没有回应，因此未检查。",
+      "identityTitle": "{{host}} 会知道哪些关于请求者的信息",
+      "identityText": "每个请求都会以本服务器签名的代码说明是哪个工作区以及哪个人或智能体发出的。{{host}} 会用此工作区的公钥进行验证。",
+      "copyIdentity": "复制密钥信息",
+      "identityCopied": "已复制。粘贴到 {{host}} 要求的位置。",
+      "rotate": "生成新密钥",
+      "rotateTitle": "为 {{host}} 生成新密钥？",
+      "rotateText": "之前的密钥在 7 天内仍可使用。",
+      "rotated": "新密钥已生成。请再次复制密钥信息，并粘贴到 {{host}} 要求的位置。",
+      "adminOnWeb": "需要密钥：管理凭据的人会在网页上添加",
+      "connectNow": "添加 {{service}} 的密钥即可开始使用。",
+      "askManager": "管理凭据的人会添加 {{service}} 的密钥。"
     }
   },
   "integrations": {

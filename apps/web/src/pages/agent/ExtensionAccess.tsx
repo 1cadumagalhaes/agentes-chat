@@ -59,6 +59,13 @@ function ExtensionRowAccess({
   const set = useSetAgentExtension(org.id);
   // While a change is on its way, the row shows it; a refusal puts the saved level back.
   const shown = set.isPending && set.variables ? set.variables.level : level;
+  // The outside services its tools reach at the level shown (ADR 0276 §7.5): a read's host at Read, a write's too at
+  // Read and write; at none, every host its tools would reach, so granting a level says where the agent will go.
+  const hosts =
+    shown === "read" ? ext.agentHosts.read : [...new Set([...ext.agentHosts.read, ...ext.agentHosts.write])].sort();
+  const writes = shown === "write" && ext.agentHosts.write.length > 0;
+  const list = (items: string[]) =>
+    new Intl.ListFormat(i18n.language, { style: "long", type: "conjunction" }).format(items);
   const change = (next: Level) =>
     set.mutate(
       { agentId: agent.id, extensionId: ext.id, level: next },
@@ -81,6 +88,17 @@ function ExtensionRowAccess({
       name={ext.name}
       // Its write level deletes too where a table lets agents delete (ADR 0275 §7), and then says so.
       hint={shown === "none" ? undefined : t(levelTextKey(shown, ext.agentDeletes), { name: ext.name })}
+      extra={
+        hosts.length > 0 ? (
+          <span className="level-row__reaches ac-iconline">
+            <Icon name="globe" size={14} />
+            <span>
+              {t(shown === "none" ? "extensions.agent.toolsReach" : "extensions.agent.reaches", { hosts: list(hosts) })}
+              {writes && ` ${t("extensions.agent.reachesWrites")}`}
+            </span>
+          </span>
+        ) : undefined
+      }
       levels={levelsOffered(ext, level)}
       value={shown}
       onChange={editable && !loading && !set.isPending ? change : undefined}

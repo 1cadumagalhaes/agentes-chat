@@ -129,6 +129,8 @@ export function subtitleOf(
   if (n.kind === "device.internet_shared") return say({ key: "devices.notice.internetSharedLine", values: {} });
   // Its title names the device and whom the agent works for (`latest.title`): only what it is doing goes under it.
   if (isDeviceNotice(n.kind)) return l.text ?? "";
+  // A key's notice (ADR 0276 §3B.8): the account it now signs in as, or the day it expires, is in its title already.
+  if (n.kind === "extension_credential") return "";
   return written(l) || word || (l.text ?? l.title ?? "");
 }
 

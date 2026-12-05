@@ -28,7 +28,7 @@ import { connectionRow } from "../vault/items";
 import { openItemValue, readItemValue } from "../vault/seal";
 import type { VaultDeps } from "../vault/service";
 import { recordCallUse } from "../vault/uses";
-import type { LoadedExtension } from "./store";
+import { type LoadedExtension, textsOf } from "./store";
 
 const { vaultBindings, vaultItems } = schema;
 
@@ -463,11 +463,15 @@ export async function tellManagers(
   binding: Pick<BindingRow, "id" | "ownerUserId">,
   item: Pick<ItemRow, "id">,
   reason: CredentialNoticeReason,
-  account: string | null,
+  /** The account it now signs in as (`account_changed`), or when it expires (`expires_soon`, ISO). */
+  detail: string | null,
 ) {
   const userIds = binding.ownerUserId
     ? [binding.ownerUserId]
     : await adminsOf({ db }, ext.row.orgId, "manage_credentials");
+  // The service as the package names it, in its own language: the notice is the same for every manager.
+  const spec = Object.hasOwn(ext.bundle.connections, name) ? ext.bundle.connections[name] : undefined;
+  const service = (spec && textsOf(ext.bundle, ext.bundle.manifest.defaultLocale)(spec.label, 80)) || name;
   await notify(
     { db, pubsub: deps.pubsub, now: deps.now },
     {
@@ -476,7 +480,7 @@ export async function tellManagers(
       kind: "extension_credential",
       groupKey: credentialNoticeGroup(binding.id),
       source: { extensionId: ext.row.id, label: ext.row.name, vaultItemId: item.id },
-      latest: { reason, title: name, ...(account ? { text: account.slice(0, 120) } : {}) },
+      latest: { reason, title: service, ...(detail ? { text: detail.slice(0, 120) } : {}) },
     },
   );
 }
@@ -634,7 +638,8 @@ export async function sweepExtensionCredentials(
         .where(and(eq(vaultBindings.id, binding.id), isNull(vaultBindings.expiryNoticedAt)))
         .returning({ id: vaultBindings.id });
       if (!marked) continue;
-      await tellManagers(db, deps, ext, binding.connection, binding, { id: binding.itemId }, "expires_soon", null);
+      const at = (binding.expiresAt as Date).toISOString();
+      await tellManagers(db, deps, ext, binding.connection, binding, { id: binding.itemId }, "expires_soon", at);
       told++;
     }
   }

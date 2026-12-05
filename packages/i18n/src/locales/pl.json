@@ -6567,7 +6567,15 @@
     "noneHere": "Na razie nic tu nie ma.",
     "noneDone": "Nic nie oznaczono jako zakończone w ciągu ostatnich 30 dni.",
     "noneRequests": "Nie rozpatrzono jeszcze żadnej prośby.",
-    "more": "Pokaż więcej"
+    "more": "Pokaż więcej",
+    "extension_credential": {
+      "refused": "{{service}} odrzucił klucz z {{extension}}",
+      "refresh_failed": "Nie udało się odnowić klucza {{service}} w {{extension}}",
+      "expires_soon": "Klucz {{service}} w {{extension}} wygasa {{date}}",
+      "expired": "Klucz {{service}} w {{extension}} wygasł",
+      "changed": "Klucz {{service}} w {{extension}} zmienił się w menedżerze haseł",
+      "account_changed": "Klucz {{service}} w {{extension}} loguje się teraz jako {{account}}. Potwierdź to, aby dalej go używać"
+    }
   },
   "approvals": {
     "title": "Zatwierdzenia",
@@ -19696,7 +19704,8 @@
       "removeTitle": "Usunąć {{name}}?",
       "removeText": "Znikną razem z nim jego dane i dostęp każdego agenta, a tego nie da się cofnąć. Żeby je wstrzymać i zachować wszystko, wyłącz je.",
       "removeAction": "Usuń",
-      "removed": "Usunięto: {{name}}"
+      "removed": "Usunięto: {{name}}",
+      "services": "Usługi zewnętrzne"
     },
     "install": {
       "title": "Zainstaluj rozszerzenie",
@@ -19762,7 +19771,33 @@
       "readme": "Przeczytaj opis",
       "notThisOne": "Ten pakiet nie jest wersją rozszerzenia {{name}}.",
       "install": "Zainstaluj",
-      "update": "Zaktualizuj do wersji {{version}}"
+      "update": "Zaktualizuj do wersji {{version}}",
+      "connections": {
+        "title": "Usługi zewnętrzne",
+        "head": "<b>{{service}}</b> łączy się z {{host}}",
+        "chosen": "adres wybierany przez twoją przestrzeń roboczą",
+        "chosenUnder": "adres w obrębie {{parent}}",
+        "noKey": "Nie prosi o nic: usługa publiczna",
+        "askWorkspaceKey": "Prosi o: klucz przestrzeni roboczej do {{service}}, dodany przez osobę zarządzającą danymi logowania",
+        "askWorkspacePassword": "Prosi o: nazwę użytkownika i hasło do {{service}} (mniej bezpieczne niż klucz)",
+        "askWorkspaceAccount": "Prosi o: konto {{service}} połączone raz dla przestrzeni roboczej",
+        "askPersonAccount": "Każda osoba może połączyć własne konto {{service}}",
+        "askPersonLink": "Każda osoba raz łączy swojego użytkownika {{service}} na {{page}}",
+        "askPersonStatement": "Mówi {{host}}, która osoba pyta, aby zastosować jej własne uprawnienia",
+        "fallback": "Rutyny i wspólne pokoje używają klucza przestrzeni roboczej",
+        "inAddress": "(klucz trafia do adresu, co jest mniej bezpieczne)",
+        "link": "Łączy tę przestrzeń roboczą z kontem w {{host}}",
+        "reads": "Odczytuje: {{calls}}",
+        "writes": "Zmienia: {{calls}}",
+        "asksFirst": "{{call}} (najpierw pyta)",
+        "sends": "Wysyła: {{params}}",
+        "identity": "Mówi {{host}}, kto pyta: twoja przestrzeń robocza i osoba lub agent, jako kody, nigdy imiona ani e-maile",
+        "identityShares": "Mówi {{host}}, kto pyta: twoja przestrzeń robocza, osoba lub agent oraz {{details}} tej osoby",
+        "share": {
+          "name": "imię",
+          "email": "adres e-mail"
+        }
+      }
     },
     "change": {
       "table": "Przechowywać dane: {{table}}",
@@ -19780,7 +19815,14 @@
         "insert": "Tworzyć: {{item}}",
         "update": "Edytować: {{item}}",
         "delete": "Usuwać: {{item}}"
-      }
+      },
+      "connection": "Łączy się z nową usługą zewnętrzną: {{host}}",
+      "connectionIdentity": "Zaczyna mówić {{host}}, kto pyta",
+      "connectionWrite": "Może teraz zmieniać rzeczy w {{host}}: {{call}}",
+      "connectionSensitive": "{{call}} w {{host}} już nie pyta najpierw",
+      "connectionAgents": "Agenci mogą teraz używać {{call}} w {{host}}",
+      "connectionCredentials": "Klucz do {{service}} zostanie usunięty i trzeba go dodać ponownie, bo rozszerzenie wysyła go teraz inaczej",
+      "connectionPerson": "Zaczyna prosić każdą osobę o jej własne konto {{service}}"
     },
     "agents": {
       "title": "Agenci korzystający z: {{name}}",
@@ -19803,7 +19845,10 @@
         "read": "Może przeglądać dane z: {{name}}.",
         "write": "Może przeglądać, tworzyć i edytować dane z: {{name}}. Wrażliwe działania wymagają zatwierdzenia.",
         "writeDelete": "Może przeglądać, tworzyć, edytować i usuwać dane z: {{name}}. Wrażliwe działania wymagają zatwierdzenia."
-      }
+      },
+      "reaches": "Łączy się też z {{hosts}}.",
+      "reachesWrites": "Może tam zmieniać rzeczy. Zmiany oznaczone jako „najpierw pyta” wymagają zatwierdzenia przez osobę.",
+      "toolsReach": "Jego narzędzia łączą się z {{hosts}}."
     },
     "page": {
       "goneTitle": "Tego rozszerzenia tu nie ma",
@@ -19954,6 +19999,66 @@
     "callConfirm": {
       "title": "{{call}} w {{service}}?",
       "text": "{{service}} zostanie teraz poproszony o wykonanie tego."
+    },
+    "connections": {
+      "dialogTitle": "Usługi zewnętrzne {{name}}",
+      "none": "To rozszerzenie nie łączy się z żadną usługą zewnętrzną.",
+      "connectedAs": "Połączono jako {{account}}",
+      "connectedHint": "Połączono · klucz kończący się na {{hint}}",
+      "connected": "Połączono",
+      "usedAgo": "ostatnio użyty {{time}}",
+      "needsReconnect": "Wymaga ponownego połączenia",
+      "expired": "Wygasł",
+      "accountChanged": "Loguje się teraz jako {{account}}. Potwierdź to, aby dalej go używać.",
+      "setBy": "Dodany przez {{name}}, {{date}}",
+      "keptIn": "przechowywany w {{source}}",
+      "notConnected": "Nie połączono",
+      "needsKey": "Potrzebny klucz",
+      "noKeyNeeded": "Klucz niepotrzebny",
+      "notSet": "jeszcze nie ustawiono",
+      "add": "Dodaj klucz",
+      "useSaved": "Użyj zapisanego klucza",
+      "replace": "Zastąp klucz",
+      "remove": "Usuń",
+      "unlink": "Odłącz",
+      "openInVault": "Otwórz w Vault",
+      "whoMayUse": "Kto może go używać",
+      "confirm": "Zachowaj jako {{account}}",
+      "confirmed": "Klucz działa teraz jako {{account}}",
+      "removeTitle": "Usunąć klucz do {{service}}?",
+      "removeText": "Jego ekrany i agenci przestają się z nią łączyć, dopóki ktoś nie doda nowego klucza.",
+      "unlinkTitle": "Odłączyć ten klucz od {{service}}?",
+      "unlinkText": "Zostaje w Vault, a rozszerzenie przestaje go używać.",
+      "removed": "Klucz usunięty",
+      "unlinked": "Klucz odłączony. Zostaje w Vault.",
+      "addTitle": "Dodaj klucz do {{service}}",
+      "replaceTitle": "Zastąp klucz do {{service}}",
+      "pickTitle": "Użyj zapisanego klucza do {{service}}",
+      "noSaved": "W Vault nie ma wolnego klucza zespołu. Zamiast tego dodaj nowy klucz.",
+      "useThis": "Użyj tego klucza",
+      "sentOnlyTo": "Wysyłany tylko do {{host}}",
+      "onlyFor": "Używaj go tylko do {{service}}",
+      "onlyForText": "Polecenia agentów przestają dostawać ten klucz.",
+      "onlyForNote": "Przechowywany tylko dla {{service}}: polecenia agentów nigdy nie dostają tego klucza.",
+      "keyShared": "Wszyscy, którzy mogą używać tego klucza, oraz agenci, na których pozwolisz, działają nim w {{service}}. Użyj klucza utworzonego tylko do tego, z dostępem ograniczonym do potrzebnego.",
+      "whereToGet": "Gdzie go zdobyć",
+      "partMissing": "Uzupełnij {{part}}.",
+      "save": "Zapisz",
+      "checking": "Sprawdzanie klucza…",
+      "saved": "Klucz zapisany. Połączono jako {{account}}.",
+      "savedNoAccount": "Klucz zapisany. {{service}} go zaakceptował.",
+      "savedUnchecked": "Klucz zapisany. {{service}} nie odpowiedział, więc nie został sprawdzony.",
+      "identityTitle": "Czego {{host}} dowiaduje się o tym, kto pyta",
+      "identityText": "Każde żądanie mówi, która przestrzeń robocza i która osoba lub agent pytali, jako kody podpisane przez ten serwer. {{host}} sprawdza to kluczem publicznym tej przestrzeni roboczej.",
+      "copyIdentity": "Kopiuj dane klucza",
+      "identityCopied": "Skopiowano. Wklej to tam, gdzie {{host}} o to prosi.",
+      "rotate": "Utwórz nowy klucz",
+      "rotateTitle": "Utworzyć nowy klucz dla {{host}}?",
+      "rotateText": "Poprzedni klucz działa jeszcze przez 7 dni.",
+      "rotated": "Utworzono nowy klucz. Skopiuj ponownie dane klucza i wklej je tam, gdzie {{host}} o nie prosi.",
+      "adminOnWeb": "Potrzebny klucz: osoba zarządzająca danymi logowania dodaje go w przeglądarce",
+      "connectNow": "Dodaj klucz do {{service}}, aby zacząć z niego korzystać.",
+      "askManager": "Osoba zarządzająca danymi logowania dodaje klucz do {{service}}."
     }
   },
   "integrations": {

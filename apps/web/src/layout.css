@@ -4397,6 +4397,11 @@ html:not([data-pointer]) .channel-ref:focus-visible {
   gap: var(--space-1);
   color: var(--attention);
 }
+/* The outside services an extension's tools reach (ADR 0276 §7.5), quiet: a fact, not something waiting. */
+.level-row__reaches {
+  gap: var(--space-1);
+  color: var(--muted);
+}
 .level-row__switch {
   display: inline-flex;
   align-items: center;

@@ -1,0 +1,129 @@
+/*
+ * An extension's outside services (ADR 0276 §7.4): plain rows split by a line, no card inside the dialog. A state is
+ * an icon and its words, never a pill: connected is the ok icon beside plain words; waiting on a person (a key to add,
+ * an account to confirm) is the attention color; refused or expired, danger.
+ */
+.ext-conn__list,
+.ext-conn__picks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ext-conn,
+.ext-conn__identity,
+.ext-conn__chosen {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-3) 0;
+}
+.ext-conn + .ext-conn,
+.ext-conn__identity {
+  border-top: 1px solid var(--line);
+}
+.ext-conn:first-child {
+  padding-top: 0;
+}
+.ext-conn__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.ext-conn__name {
+  font-weight: 600;
+  color: var(--ink);
+}
+.ext-conn__host {
+  font-size: var(--text-sm);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.ext-conn__status {
+  gap: 6px;
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  color: var(--ink2);
+}
+.ext-conn__status > .ac-icon {
+  color: var(--muted);
+}
+.ext-conn__status[data-tone="success"] > .ac-icon {
+  color: var(--ok);
+}
+.ext-conn__status[data-tone="warning"],
+.ext-conn__status[data-tone="warning"] > .ac-icon {
+  color: var(--attention);
+}
+.ext-conn__status[data-tone="danger"],
+.ext-conn__status[data-tone="danger"] > .ac-icon {
+  color: var(--danger);
+}
+.ext-conn__note {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.ext-conn__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.ext-conn__pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ext-conn__pick:hover,
+.ext-conn__pick:focus-visible {
+  background: var(--plate-soft);
+}
+.ext-conn__chosen {
+  padding-top: 0;
+  gap: var(--space-2);
+}
+.ext-conn__chosen > .ext-conn__note {
+  margin-top: -6px;
+}
+.ext-conn__only {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.ext-conn__only label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+}
+.ext-conn__only small {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.ext-conn__error {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--danger);
+}
+
+/* A service waiting on someone, first in an install's row (ADR 0276 §7.4): an icon and its words in the state's tone. */
+.ext-install__state {
+  gap: 6px;
+}
+.ext-install__state[data-tone="warning"] {
+  color: var(--attention);
+}
+.ext-install__state[data-tone="danger"] {
+  color: var(--danger);
+}

@@ -328,6 +328,9 @@ export const keys = {
   /** One install in every language it was read in (`extension`'s prefix). */
   extensionAll: (orgId: string, extensionId: string) => ["org", orgId, "extensions", "one", extensionId] as const,
   extensionAgents: (orgId: string, extensionId: string) => ["org", orgId, "extensions", "agents", extensionId] as const,
+  /** An install's outside services and their keys' state (ADR 0276): refreshed after any key change. */
+  extensionConnections: (orgId: string, extensionId: string) =>
+    ["org", orgId, "extensions", "connections", extensionId] as const,
   agentExtensions: (orgId: string, agentId: string) => ["org", orgId, "extensions", "agent", agentId] as const,
 };
 

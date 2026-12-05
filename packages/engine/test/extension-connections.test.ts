@@ -108,7 +108,13 @@ describe("adding a key", () => {
 
     const { connection, checked } = await addKey(id);
     expect(checked).toBe(true);
-    expect(connection.workspace).toMatchObject({ status: "connected", account: "octo", boundOnly: true, source: null });
+    expect(connection.workspace).toMatchObject({
+      status: "connected",
+      account: "octo",
+      boundOnly: true,
+      source: null,
+      picked: false,
+    });
     // The check went to the declared host with the key as declared.
     expect(c.service.sent.map((s) => [s.hostname, s.path, s.headers.authorization])).toEqual([
       [SERVICE_HOST, "/me", `Bearer ${TOKEN}`],
@@ -192,7 +198,7 @@ describe("adding a key", () => {
       itemId: team.id,
       boundOnly: true,
     });
-    expect(connection.workspace).toMatchObject({ status: "connected", account: "octo", boundOnly: true });
+    expect(connection.workspace).toMatchObject({ status: "connected", account: "octo", boundOnly: true, picked: true });
     // Picked and bound-only: sealed again with its binding, at the next version.
     const [row] = await v.f.db.select().from(schema.vaultItems).where(eq(schema.vaultItems.id, team.id));
     expect(row?.secretVersion).toBe(2);
@@ -468,7 +474,7 @@ describe("changed at its source (§3B.6)", () => {
       .from(schema.notifications)
       .where(eq(schema.notifications.kind, "extension_credential"));
     expect(notices.map((n) => n.userId).sort()).toEqual([v.ana.id, v.carla.id].sort());
-    expect(notices[0]?.latest).toMatchObject({ reason: "refused", title: "svc" });
+    expect(notices[0]?.latest).toMatchObject({ reason: "refused", title: "Service" });
   });
 
   test("the same account goes on; another account is held until someone confirms the account shown", async () => {

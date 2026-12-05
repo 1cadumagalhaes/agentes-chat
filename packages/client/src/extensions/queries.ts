@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApi } from "../api/context";
 import { keys } from "../api/keys";
-import type { ExtensionLevel, ExtensionSource, InstallExtensionInput } from "./types";
+import type { BindCredentialInput, ExtensionLevel, ExtensionSource, InstallExtensionInput } from "./types";
 
 /**
  * React Query hooks for extensions (ADR 0275). Writes refresh what they touch; `extension.changed` events
@@ -104,4 +104,62 @@ export function useSetAgentExtension(orgId: string) {
         qc.invalidateQueries({ queryKey: keys.extensionAgents(orgId, input.extensionId) }),
       ]),
   });
+}
+
+/** An install's outside services and their keys' state (ADR 0276 §3B.9); never a value. */
+export function useExtensionConnections(
+  orgId: string,
+  extensionId: string | null | undefined,
+  locale: string,
+  enabled = true,
+) {
+  const api = useApi();
+  return useQuery({
+    queryKey: [...keys.extensionConnections(orgId, extensionId ?? ""), locale],
+    queryFn: () => api.extensions.connections(orgId, extensionId ?? "", locale),
+    enabled: enabled && Boolean(extensionId),
+  });
+}
+
+/**
+ * Who manages credentials changes a service's key: add (new or picked from the Vault), replace, keep the account it now
+ * signs in as, remove. Each refreshes the services' state and the Vault's list (an item made, bound or gone).
+ */
+export function useExtensionCredential(orgId: string, extensionId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  const done = () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: keys.extensionConnections(orgId, extensionId) }),
+      qc.invalidateQueries({ queryKey: keys.vault(orgId) }),
+    ]);
+  const bind = useMutation({
+    meta: { silent: true },
+    mutationFn: (input: { name: string; bind: BindCredentialInput }) =>
+      api.extensions.bindCredential(orgId, extensionId, input.name, input.bind),
+    onSuccess: done,
+  });
+  const replace = useMutation({
+    meta: { silent: true },
+    mutationFn: (input: { name: string; parts: Record<string, string> }) =>
+      api.extensions.replaceCredential(orgId, extensionId, input.name, input.parts),
+    onSuccess: done,
+  });
+  const confirm = useMutation({
+    meta: { silent: true },
+    mutationFn: (input: { name: string; account: string }) =>
+      api.extensions.confirmCredential(orgId, extensionId, input.name, input.account),
+    onSuccess: done,
+  });
+  const remove = useMutation({
+    meta: { silent: true },
+    mutationFn: (name: string) => api.extensions.removeCredential(orgId, extensionId, name),
+    onSuccess: done,
+  });
+  const rotate = useMutation({
+    meta: { silent: true },
+    mutationFn: () => api.extensions.rotateIdentityKey(orgId, extensionId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.extensionConnections(orgId, extensionId) }),
+  });
+  return { bind, replace, confirm, remove, rotate };
 }

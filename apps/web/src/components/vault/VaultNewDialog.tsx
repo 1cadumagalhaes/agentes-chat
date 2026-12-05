@@ -214,3 +214,148 @@ export function VaultNewDialog({
     </DetailsDialog>
   );
 }
+
+/** One field of a key an extension's outside service takes (ADR 0276 §3B.6). */
+export interface BoundKeyPart {
+  name: string;
+  label: string;
+  secret: boolean;
+  help: string | null;
+}
+
+/**
+ * "Add key" for an extension's outside service (ADR 0276 §7.4): this form in a fixed mode, a team key kept for that
+ * service only. Where it is sent is shown and can't change; one field per part the package declares; who may use it
+ * beside them (everyone by default). The values typed are sent once and cleared after the request, whatever it says;
+ * a refusal stays here as the field's error. `replacing`: a new value for the key already there, whose access stays.
+ */
+export function VaultBoundKeyDialog({
+  service,
+  host,
+  parts,
+  help,
+  replacing,
+  busy,
+  error,
+  onWhere,
+  onSave,
+  onClose,
+}: {
+  service: string;
+  host: string | null;
+  parts: BoundKeyPart[];
+  help: string | null;
+  replacing: boolean;
+  busy: boolean;
+  error: string | null;
+  /** "Where to get it": the caller opens the address through the app's link confirmation. */
+  onWhere?: () => void;
+  onSave: (values: Record<string, string>, access: VaultAccess | undefined) => Promise<void>;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [access, setAccess] = useState<VaultAccess>(() => defaultAccess("team"));
+  const [tried, setTried] = useState(false);
+  const formId = useId();
+  const missing = parts.find((p) => !(values[p.name] ?? "").trim());
+  const save = async () => {
+    setTried(true);
+    if (missing) return;
+    const sent = values;
+    // Sent once: nothing typed stays in the form after the request (ADR 0276 §7.4).
+    setValues({});
+    setTried(false);
+    await onSave(sent, replacing ? undefined : access);
+  };
+  return (
+    <DetailsDialog
+      open
+      onOpenChange={(o) => !o && !busy && onClose()}
+      closeLabel={t("common.close")}
+      className="vlt-details"
+      size={replacing ? "md" : "lg"}
+      title={t(replacing ? "extensions.connections.replaceTitle" : "extensions.connections.addTitle", { service })}
+      icon={<VaultTile kind="key" size="lg" />}
+      subtitle={host ? t("extensions.connections.sentOnlyTo", { host }) : undefined}
+      footer={
+        <>
+          <Button onClick={onClose} disabled={busy}>
+            {t("common.cancel")}
+          </Button>
+          <Button type="submit" form={formId} variant="primary" loading={busy} disabled={busy}>
+            {t("extensions.connections.save")}
+          </Button>
+        </>
+      }
+    >
+      <div className="vlt-layout">
+        <Locked when={busy}>
+          <form
+            id={formId}
+            className="vlt-details__main"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void save();
+            }}
+          >
+            {help && <p className="vlt-bound-key__help">{help}</p>}
+            {onWhere && (
+              <Button size="sm" icon="external" className="vlt-bound-key__where" onClick={onWhere}>
+                {t("extensions.connections.whereToGet")}
+              </Button>
+            )}
+            {parts.map((p, i) => (
+              <Field
+                key={p.name}
+                label={p.label}
+                hint={p.help && p.help !== help ? { name: p.label, text: p.help } : undefined}
+                error={
+                  tried && missing?.name === p.name
+                    ? t("extensions.connections.partMissing", { part: p.label })
+                    : i === 0 && error
+                      ? error
+                      : undefined
+                }
+              >
+                <Input
+                  type={p.secret ? "password" : "text"}
+                  value={values[p.name] ?? ""}
+                  autoComplete="off"
+                  spellCheck={false}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setValues((v) => ({ ...v, [p.name]: next }));
+                  }}
+                  data-1p-ignore
+                />
+              </Field>
+            ))}
+            <SettingNote icon="lock">{t("extensions.connections.onlyForNote", { service })}</SettingNote>
+            <SettingNote icon="info">{t("extensions.connections.keyShared", { service })}</SettingNote>
+            {busy && (
+              <SettingNote icon="clock" live>
+                {t("extensions.connections.checking")}
+              </SettingNote>
+            )}
+          </form>
+          {!replacing && (
+            <aside className="vlt-aside">
+              <DetailsSection title={t("extensions.connections.whoMayUse")}>
+                <AccessBlock
+                  scope="team"
+                  access={access}
+                  editable
+                  onChange={(next) => {
+                    setAccess(next);
+                    return true;
+                  }}
+                />
+              </DetailsSection>
+            </aside>
+          )}
+        </Locked>
+      </div>
+    </DetailsDialog>
+  );
+}

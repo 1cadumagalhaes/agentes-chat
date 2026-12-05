@@ -6109,7 +6109,15 @@
     "noneHere": "Vorerst nichts hier.",
     "noneDone": "In den letzten 30 Tagen nichts als erledigt markiert.",
     "noneRequests": "Noch keine Anfrage entschieden.",
-    "more": "Mehr anzeigen"
+    "more": "Mehr anzeigen",
+    "extension_credential": {
+      "refused": "{{service}} hat den Schlüssel von {{extension}} abgelehnt",
+      "refresh_failed": "Der {{service}}-Schlüssel von {{extension}} konnte nicht erneuert werden",
+      "expires_soon": "Der {{service}}-Schlüssel von {{extension}} läuft am {{date}} ab",
+      "expired": "Der {{service}}-Schlüssel von {{extension}} ist abgelaufen",
+      "changed": "Der {{service}}-Schlüssel von {{extension}} hat sich in seinem Passwort-Manager geändert",
+      "account_changed": "Der {{service}}-Schlüssel von {{extension}} meldet sich jetzt als {{account}} an. Bestätige das, um ihn weiter zu verwenden"
+    }
   },
   "approvals": {
     "title": "Freigaben",
@@ -18487,7 +18495,8 @@
       "removeTitle": "{{name}} entfernen?",
       "removeText": "Die Datensätze und der Zugriff aller Agenten gehen damit verloren, das lässt sich nicht rückgängig machen. Um sie nur zu pausieren und alles zu behalten, schalte sie stattdessen aus.",
       "removeAction": "Entfernen",
-      "removed": "{{name}} entfernt"
+      "removed": "{{name}} entfernt",
+      "services": "Externe Dienste"
     },
     "install": {
       "title": "Erweiterung installieren",
@@ -18553,7 +18562,33 @@
       "readme": "Beschreibung lesen",
       "notThisOne": "Dieses Paket ist keine Version von {{name}}.",
       "install": "Installieren",
-      "update": "Auf {{version}} aktualisieren"
+      "update": "Auf {{version}} aktualisieren",
+      "connections": {
+        "title": "Externe Dienste",
+        "head": "<b>{{service}}</b> erreicht {{host}}",
+        "chosen": "eine Adresse, die dein Workspace wählt",
+        "chosenUnder": "eine Adresse unter {{parent}}",
+        "noKey": "Verlangt nichts: ein öffentlicher Dienst",
+        "askWorkspaceKey": "Verlangt: einen Workspace-Schlüssel für {{service}}, hinzugefügt von jemandem, der Zugangsdaten verwaltet",
+        "askWorkspacePassword": "Verlangt: einen Benutzernamen und ein Passwort für {{service}} (weniger sicher als ein Schlüssel)",
+        "askWorkspaceAccount": "Verlangt: ein {{service}}-Konto, einmal für den Workspace verbunden",
+        "askPersonAccount": "Jede Person kann ihr eigenes {{service}}-Konto verbinden",
+        "askPersonLink": "Jede Person verknüpft ihren {{service}}-Benutzer einmal, auf {{page}}",
+        "askPersonStatement": "Teilt {{host}} mit, welche Person fragt, damit ihre eigenen Berechtigungen gelten",
+        "fallback": "Routinen und gemeinsame Räume verwenden den Schlüssel des Workspace",
+        "inAddress": "(der Schlüssel steht in der Adresse, was weniger sicher ist)",
+        "link": "Verknüpft diesen Workspace mit einem Konto bei {{host}}",
+        "reads": "Liest: {{calls}}",
+        "writes": "Ändert: {{calls}}",
+        "asksFirst": "{{call}} (fragt vorher)",
+        "sends": "Sendet: {{params}}",
+        "identity": "Teilt {{host}} mit, wer fragt: dein Workspace und die Person oder der Agent, als Codes, nie Namen oder E-Mail-Adressen",
+        "identityShares": "Teilt {{host}} mit, wer fragt: dein Workspace, die Person oder der Agent und {{details}} der Person",
+        "share": {
+          "name": "der Name",
+          "email": "die E-Mail-Adresse"
+        }
+      }
     },
     "change": {
       "table": "Datensätze zu {{table}} speichern",
@@ -18571,7 +18606,14 @@
         "insert": "Erstellen: {{item}}",
         "update": "Bearbeiten: {{item}}",
         "delete": "Löschen: {{item}}"
-      }
+      },
+      "connection": "Erreicht einen neuen externen Dienst: {{host}}",
+      "connectionIdentity": "Teilt {{host}} ab jetzt mit, wer fragt",
+      "connectionWrite": "Kann jetzt Dinge bei {{host}} ändern: {{call}}",
+      "connectionSensitive": "{{call}} bei {{host}} fragt nicht mehr vorher",
+      "connectionAgents": "Agenten können jetzt {{call}} bei {{host}} verwenden",
+      "connectionCredentials": "Der Schlüssel für {{service}} wird entfernt und muss neu hinzugefügt werden, weil die Erweiterung ihn jetzt anders sendet",
+      "connectionPerson": "Fragt ab jetzt jede Person nach ihrem eigenen {{service}}-Konto"
     },
     "agents": {
       "title": "Agenten, die {{name}} nutzen",
@@ -18592,7 +18634,10 @@
         "read": "Er kann die Datensätze von {{name}} nachschlagen.",
         "write": "Er kann die Datensätze von {{name}} nachschlagen, erstellen und bearbeiten. Heikle Aktionen fragen nach Freigabe.",
         "writeDelete": "Er kann die Datensätze von {{name}} nachschlagen, erstellen, bearbeiten und löschen. Heikle Aktionen fragen nach Freigabe."
-      }
+      },
+      "reaches": "Erreicht auch {{hosts}}.",
+      "reachesWrites": "Kann dort Dinge ändern. Änderungen, die mit „fragt vorher“ markiert sind, brauchen die Freigabe einer Person.",
+      "toolsReach": "Ihre Tools erreichen {{hosts}}."
     },
     "page": {
       "goneTitle": "Diese Erweiterung ist nicht mehr da",
@@ -18741,6 +18786,66 @@
     "callConfirm": {
       "title": "{{call}} bei {{service}}?",
       "text": "{{service}} wird jetzt gebeten, das zu tun."
+    },
+    "connections": {
+      "dialogTitle": "Externe Dienste von {{name}}",
+      "none": "Diese Erweiterung erreicht keinen externen Dienst.",
+      "connectedAs": "Verbunden als {{account}}",
+      "connectedHint": "Verbunden · Schlüssel endet auf {{hint}}",
+      "connected": "Verbunden",
+      "usedAgo": "zuletzt verwendet {{time}}",
+      "needsReconnect": "Muss neu verbunden werden",
+      "expired": "Abgelaufen",
+      "accountChanged": "Meldet sich jetzt als {{account}} an. Bestätige das, um ihn weiter zu verwenden.",
+      "setBy": "Hinzugefügt von {{name}}, {{date}}",
+      "keptIn": "gespeichert in {{source}}",
+      "notConnected": "Nicht verbunden",
+      "needsKey": "Braucht einen Schlüssel",
+      "noKeyNeeded": "Braucht keinen Schlüssel",
+      "notSet": "noch nicht festgelegt",
+      "add": "Schlüssel hinzufügen",
+      "useSaved": "Gespeicherten Schlüssel verwenden",
+      "replace": "Schlüssel ersetzen",
+      "remove": "Entfernen",
+      "unlink": "Verknüpfung lösen",
+      "openInVault": "Im Vault öffnen",
+      "whoMayUse": "Wer ihn verwenden darf",
+      "confirm": "Als {{account}} behalten",
+      "confirmed": "Der Schlüssel funktioniert jetzt als {{account}}",
+      "removeTitle": "Schlüssel für {{service}} entfernen?",
+      "removeText": "Ihre Bildschirme und Agenten erreichen ihn nicht mehr, bis jemand einen neuen hinzufügt.",
+      "unlinkTitle": "Verknüpfung dieses Schlüssels mit {{service}} lösen?",
+      "unlinkText": "Er bleibt im Vault, und die Erweiterung verwendet ihn nicht mehr.",
+      "removed": "Schlüssel entfernt",
+      "unlinked": "Verknüpfung gelöst. Der Schlüssel bleibt im Vault.",
+      "addTitle": "Schlüssel für {{service}} hinzufügen",
+      "replaceTitle": "Schlüssel für {{service}} ersetzen",
+      "pickTitle": "Gespeicherten Schlüssel für {{service}} verwenden",
+      "noSaved": "Im Vault ist kein freier Team-Schlüssel. Füge stattdessen einen neuen Schlüssel hinzu.",
+      "useThis": "Diesen Schlüssel verwenden",
+      "sentOnlyTo": "Wird nur an {{host}} gesendet",
+      "onlyFor": "Nur für {{service}} verwenden",
+      "onlyForText": "Befehle von Agenten bekommen diesen Schlüssel nicht mehr.",
+      "onlyForNote": "Nur für {{service}} gespeichert: Befehle von Agenten bekommen diesen Schlüssel nie.",
+      "keyShared": "Alle, die diesen Schlüssel verwenden dürfen, und die Agenten, die du zulässt, handeln damit bei {{service}}. Verwende einen Schlüssel, der nur dafür erstellt wurde, mit genau dem Zugriff, den er braucht.",
+      "whereToGet": "Wo du ihn bekommst",
+      "partMissing": "Fülle {{part}} aus.",
+      "save": "Speichern",
+      "checking": "Schlüssel wird geprüft…",
+      "saved": "Schlüssel gespeichert. Verbunden als {{account}}.",
+      "savedNoAccount": "Schlüssel gespeichert. {{service}} hat ihn akzeptiert.",
+      "savedUnchecked": "Schlüssel gespeichert. {{service}} hat nicht geantwortet, daher wurde er nicht geprüft.",
+      "identityTitle": "Was {{host}} darüber erfährt, wer fragt",
+      "identityText": "Jede Anfrage sagt, welcher Workspace und welche Person oder welcher Agent gefragt hat, als Codes, von diesem Server signiert. {{host}} prüft das mit dem öffentlichen Schlüssel dieses Workspace.",
+      "copyIdentity": "Schlüsselinfo kopieren",
+      "identityCopied": "Kopiert. Füge es dort ein, wo {{host}} danach fragt.",
+      "rotate": "Neuen Schlüssel erstellen",
+      "rotateTitle": "Neuen Schlüssel für {{host}} erstellen?",
+      "rotateText": "Der bisherige Schlüssel funktioniert noch 7 Tage.",
+      "rotated": "Neuer Schlüssel erstellt. Kopiere die Schlüsselinfo erneut und füge sie dort ein, wo {{host}} danach fragt.",
+      "adminOnWeb": "Braucht einen Schlüssel: Jemand, der Zugangsdaten verwaltet, fügt ihn im Web hinzu",
+      "connectNow": "Füge den Schlüssel für {{service}} hinzu, um loszulegen.",
+      "askManager": "Jemand, der Zugangsdaten verwaltet, fügt den Schlüssel für {{service}} hinzu."
     }
   },
   "integrations": {

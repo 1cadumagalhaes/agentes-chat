@@ -8,10 +8,11 @@ import {
 } from "@agenteschat/ato";
 import type { ConfirmRequest, RChart, REmbed, RVideo } from "@agenteschat/ato/runtime";
 import type { TFunction } from "i18next";
+import type { AppNotification } from "../api/types";
 import type { WidgetSpec } from "../dashboards/types";
-import type { ExtensionLevel, ExtensionSummary, ExtensionTableInfo } from "../extensions/types";
+import type { ExtensionConnection, ExtensionLevel, ExtensionSummary, ExtensionTableInfo } from "../extensions/types";
 import { LEVELS, type Level } from "./access-levels";
-import { clockHour, dateFormat, daysBetween, formatTime, lowerFirst } from "./format";
+import { clockHour, dateFormat, daysBetween, formatShortDate, formatTime, lowerFirst, timeAgo } from "./format";
 import { webSettingsUrl } from "./server";
 
 /**
@@ -287,4 +288,98 @@ export function paramsForView(params: ViewParams | null | undefined, declared: r
   const out: ViewParams = {};
   for (const name of declared) if (params && Object.hasOwn(params, name)) out[name] = params[name] ?? null;
   return out;
+}
+
+/** The tone a service's state is drawn in: text in its color with its icon, never a pill (ADR 0276 §7.4). */
+export type ConnectionTone = "neutral" | "success" | "warning" | "danger";
+
+/** The icon before a service's state: the same name on the web and the phone. */
+export type ConnectionIcon = "check" | "key" | "alert" | "globe";
+
+/**
+ * Where a service's state is said, for the words of a missing key: the extension's settings (`dialog`, "Not
+ * connected"), its row in the list (`row`, "Needs a key"), or the phone (`phone`), where who manages credentials adds
+ * a key on the web in this version.
+ */
+export type ConnectionPlace = "dialog" | "row" | "phone";
+
+/**
+ * An outside service's state as the extension's settings and the phone say it (ADR 0276 §3B.9): connected as whom and
+ * when it was last used, held for a confirmation, refused, expired, not connected, or needing no key. Waiting for a
+ * person (a key to add, an account to confirm) is the attention tone; refused or expired, danger.
+ */
+export function connectionStatus(
+  t: TFunction,
+  c: Pick<ExtensionConnection, "needs" | "workspace">,
+  options: { place?: ConnectionPlace; now?: number } = {},
+): { text: string; tone: ConnectionTone; icon: ConnectionIcon } {
+  if (!c.needs.workspace && !c.needs.person)
+    return { text: t("extensions.connections.noKeyNeeded"), tone: "neutral", icon: "globe" };
+  const w = c.workspace;
+  if (!w) {
+    const missing =
+      options.place === "phone"
+        ? "extensions.connections.adminOnWeb"
+        : options.place === "row"
+          ? "extensions.connections.needsKey"
+          : "extensions.connections.notConnected";
+    return { text: t(missing), tone: "warning", icon: "key" };
+  }
+  if (w.status === "expired") return { text: t("extensions.connections.expired"), tone: "danger", icon: "alert" };
+  if (w.pendingAccount)
+    return {
+      text: t("extensions.connections.accountChanged", { account: w.pendingAccount }),
+      tone: "warning",
+      icon: "alert",
+    };
+  if (w.status === "needs_reconnect")
+    return { text: t("extensions.connections.needsReconnect"), tone: "danger", icon: "alert" };
+  const who = w.account
+    ? t("extensions.connections.connectedAs", { account: w.account })
+    : w.hint
+      ? t("extensions.connections.connectedHint", { hint: w.hint })
+      : t("extensions.connections.connected");
+  const used = w.lastUsedAt
+    ? ` · ${t("extensions.connections.usedAgo", { time: timeAgo(t, w.lastUsedAt, options.now) })}`
+    : "";
+  return { text: `${who}${used}`, tone: "success", icon: "check" };
+}
+
+/**
+ * A service that waits on someone, for an install's row (ADR 0276 §7.4): a key to add, refused, expired or an account
+ * to confirm. A connected service, or one needing no key, says nothing there: a state with no words is no state.
+ */
+export function connectionNeedsSomeone(c: Pick<ExtensionConnection, "needs" | "workspace">): boolean {
+  if (!c.needs.workspace) return false;
+  const w = c.workspace;
+  return w?.status !== "connected" || Boolean(w.pendingAccount);
+}
+
+/** Why a key of an extension's outside service needs its managers (ADR 0276 §3B.8), as the inbox says it. */
+const CREDENTIAL_NOTICES = [
+  "refused",
+  "refresh_failed",
+  "expires_soon",
+  "expired",
+  "changed",
+  "account_changed",
+] as const;
+
+/** An `extension_credential` notice in the person's language; null for any other notice. */
+export function extensionCredentialLine(
+  t: TFunction,
+  locale: string,
+  n: Pick<AppNotification, "kind" | "latest" | "source">,
+): string | null {
+  if (n.kind !== "extension_credential") return null;
+  const reason = CREDENTIAL_NOTICES.find((r) => r === n.latest.reason) ?? "refused";
+  // `text` is the account a key now signs in as, or the day it expires (an ISO date): never anything else.
+  const text = n.latest.text ?? "";
+  const day = reason === "expires_soon" && text && !Number.isNaN(Date.parse(text)) ? formatShortDate(locale, text) : "";
+  return t(`notifications.extension_credential.${reason}`, {
+    service: n.latest.title ?? "",
+    extension: n.source.label ?? "",
+    account: reason === "account_changed" ? text : "",
+    date: day,
+  });
 }

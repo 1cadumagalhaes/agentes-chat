@@ -5842,7 +5842,15 @@
     "noneHere": "今は何もありません。",
     "noneDone": "過去30日間に完了にしたものはありません。",
     "noneRequests": "決定済みのリクエストはまだありません。",
-    "more": "さらに表示"
+    "more": "さらに表示",
+    "extension_credential": {
+      "refused": "{{service}}が{{extension}}のキーを拒否しました",
+      "refresh_failed": "{{extension}}の{{service}}キーを更新できませんでした",
+      "expires_soon": "{{extension}}の{{service}}キーは{{date}}に期限切れになります",
+      "expired": "{{extension}}の{{service}}キーの期限が切れました",
+      "changed": "{{extension}}の{{service}}キーがパスワードマネージャーで変更されました",
+      "account_changed": "{{extension}}の{{service}}キーは現在{{account}}としてログインします。引き続き使うには確認してください"
+    }
   },
   "approvals": {
     "title": "承認",
@@ -17831,7 +17839,8 @@
       "removeTitle": "{{name}}を削除しますか？",
       "removeText": "レコードとすべてのエージェントのアクセスも一緒に削除され、元に戻せません。一時停止してすべて残したい場合は、代わりにオフにしてください。",
       "removeAction": "削除",
-      "removed": "{{name}}を削除しました"
+      "removed": "{{name}}を削除しました",
+      "services": "外部サービス"
     },
     "install": {
       "title": "拡張機能をインストール",
@@ -17897,7 +17906,33 @@
       "readme": "説明を読む",
       "notThisOne": "このパッケージは{{name}}のバージョンではありません。",
       "install": "インストール",
-      "update": "{{version}}に更新"
+      "update": "{{version}}に更新",
+      "connections": {
+        "title": "外部サービス",
+        "head": "<b>{{service}}</b>は{{host}}にアクセスします",
+        "chosen": "ワークスペースが選ぶアドレス",
+        "chosenUnder": "{{parent}}配下のアドレス",
+        "noKey": "何も求めません：公開サービスです",
+        "askWorkspaceKey": "求めるもの：{{service}}用のワークスペースのキー（認証情報を管理する人が追加）",
+        "askWorkspacePassword": "求めるもの：{{service}}のユーザー名とパスワード（キーより安全性が低い）",
+        "askWorkspaceAccount": "求めるもの：ワークスペースで一度だけ接続する{{service}}アカウント",
+        "askPersonAccount": "各メンバーが自分の{{service}}アカウントを接続できます",
+        "askPersonLink": "各メンバーが{{page}}で自分の{{service}}ユーザーを一度だけ連携します",
+        "askPersonStatement": "どの人がリクエストしているかを{{host}}に伝え、その人自身の権限を適用させます",
+        "fallback": "ルーティンと共有ルームはワークスペースのキーを使います",
+        "inAddress": "（キーがアドレスに含まれるため、安全性が低くなります）",
+        "link": "このワークスペースを{{host}}のアカウントと連携します",
+        "reads": "読み取り：{{calls}}",
+        "writes": "変更：{{calls}}",
+        "asksFirst": "{{call}}（事前に確認）",
+        "sends": "送信：{{params}}",
+        "identity": "誰がリクエストしているかを{{host}}に伝えます：ワークスペースと人またはエージェントをコードで伝え、名前やメールアドレスは伝えません",
+        "identityShares": "誰がリクエストしているかを{{host}}に伝えます：ワークスペース、人またはエージェント、その人の{{details}}",
+        "share": {
+          "name": "名前",
+          "email": "メールアドレス"
+        }
+      }
     },
     "change": {
       "table": "{{table}}のレコードを保存する",
@@ -17915,7 +17950,14 @@
         "insert": "{{item}}を作成",
         "update": "{{item}}を編集",
         "delete": "{{item}}を削除"
-      }
+      },
+      "connection": "新しい外部サービスにアクセスします：{{host}}",
+      "connectionIdentity": "誰がリクエストしているかを{{host}}に伝え始めます",
+      "connectionWrite": "{{host}}で変更できるようになります：{{call}}",
+      "connectionSensitive": "{{host}}の{{call}}は事前に確認しなくなります",
+      "connectionAgents": "エージェントが{{host}}で{{call}}を使えるようになります",
+      "connectionCredentials": "拡張機能のキーの送り方が変わるため、{{service}}のキーは削除され、追加し直す必要があります",
+      "connectionPerson": "各メンバーに自分の{{service}}アカウントを求めるようになります"
     },
     "agents": {
       "title": "{{name}}を使うエージェント",
@@ -17935,7 +17977,10 @@
         "read": "{{name}}のレコードを参照できます。",
         "write": "{{name}}のレコードを参照・作成・編集できます。重要な操作では承認を求めます。",
         "writeDelete": "{{name}}のレコードを参照・作成・編集・削除できます。重要な操作では承認を求めます。"
-      }
+      },
+      "reaches": "{{hosts}}にもアクセスします。",
+      "reachesWrites": "そこで変更を行えます。「事前に確認」と表示された変更には人の承認が必要です。",
+      "toolsReach": "そのツールは{{hosts}}にアクセスします。"
     },
     "page": {
       "goneTitle": "この拡張機能は見つかりません",
@@ -18083,6 +18128,66 @@
     "callConfirm": {
       "title": "{{service}} で「{{call}}」を実行しますか？",
       "text": "いますぐ {{service}} にこの操作を依頼します。"
+    },
+    "connections": {
+      "dialogTitle": "{{name}}の外部サービス",
+      "none": "この拡張機能は外部サービスにアクセスしません。",
+      "connectedAs": "{{account}}として接続済み",
+      "connectedHint": "接続済み · 末尾が{{hint}}のキー",
+      "connected": "接続済み",
+      "usedAgo": "最終使用 {{time}}",
+      "needsReconnect": "再接続が必要",
+      "expired": "期限切れ",
+      "accountChanged": "現在{{account}}としてログインします。引き続き使うには確認してください。",
+      "setBy": "{{date}}に{{name}}が追加",
+      "keptIn": "{{source}}に保管",
+      "notConnected": "未接続",
+      "needsKey": "キーが必要",
+      "noKeyNeeded": "キーは不要",
+      "notSet": "未設定",
+      "add": "キーを追加",
+      "useSaved": "保存済みのキーを使う",
+      "replace": "キーを置き換える",
+      "remove": "削除",
+      "unlink": "リンクを解除",
+      "openInVault": "Vaultで開く",
+      "whoMayUse": "使える人",
+      "confirm": "{{account}}のまま使う",
+      "confirmed": "キーは{{account}}として使えるようになりました",
+      "removeTitle": "{{service}}のキーを削除しますか？",
+      "removeText": "誰かがキーを追加するまで、画面とエージェントはこのサービスにアクセスできなくなります。",
+      "unlinkTitle": "このキーと{{service}}のリンクを解除しますか？",
+      "unlinkText": "キーはVaultに残り、拡張機能は使わなくなります。",
+      "removed": "キーを削除しました",
+      "unlinked": "キーのリンクを解除しました。キーはVaultに残ります。",
+      "addTitle": "{{service}}のキーを追加",
+      "replaceTitle": "{{service}}のキーを置き換える",
+      "pickTitle": "{{service}}に保存済みのキーを使う",
+      "noSaved": "Vaultに使えるチームのキーがありません。新しいキーを追加してください。",
+      "useThis": "このキーを使う",
+      "sentOnlyTo": "{{host}}にのみ送信",
+      "onlyFor": "{{service}}専用にする",
+      "onlyForText": "エージェントのコマンドはこのキーを受け取らなくなります。",
+      "onlyForNote": "{{service}}専用に保管：エージェントのコマンドがこのキーを受け取ることはありません。",
+      "keyShared": "このキーを使える全員と、あなたが許可したエージェントは、{{service}}でこのキーを使って操作します。この用途専用に作った、必要な権限だけを持つキーを使ってください。",
+      "whereToGet": "入手先",
+      "partMissing": "{{part}}を入力してください。",
+      "save": "保存",
+      "checking": "キーを確認しています…",
+      "saved": "キーを保存しました。{{account}}として接続済みです。",
+      "savedNoAccount": "キーを保存しました。{{service}}が受け付けました。",
+      "savedUnchecked": "キーを保存しました。{{service}}から応答がなかったため、確認していません。",
+      "identityTitle": "誰がリクエストしているかについて{{host}}が知ること",
+      "identityText": "各リクエストには、どのワークスペースのどの人またはエージェントがリクエストしたかが、このサーバーの署名付きのコードで含まれます。{{host}}はこのワークスペースの公開鍵で確認します。",
+      "copyIdentity": "キー情報をコピー",
+      "identityCopied": "コピーしました。{{host}}で求められる場所に貼り付けてください。",
+      "rotate": "新しいキーを作成",
+      "rotateTitle": "{{host}}用の新しいキーを作成しますか？",
+      "rotateText": "以前のキーは7日間使えます。",
+      "rotated": "新しいキーを作成しました。キー情報をもう一度コピーし、{{host}}で求められる場所に貼り付けてください。",
+      "adminOnWeb": "キーが必要：認証情報を管理する人がWebで追加します",
+      "connectNow": "使い始めるには{{service}}のキーを追加してください。",
+      "askManager": "認証情報を管理する人が{{service}}のキーを追加します。"
     }
   },
   "integrations": {

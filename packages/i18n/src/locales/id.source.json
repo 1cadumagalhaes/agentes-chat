@@ -14976,6 +14976,24 @@
   "notifications.more": {
     "value": "Show more"
   },
+  "notifications.extension_credential.refused": {
+    "value": "{{service}} refused the key of {{extension}}"
+  },
+  "notifications.extension_credential.refresh_failed": {
+    "value": "The {{service}} key of {{extension}} couldn't be renewed"
+  },
+  "notifications.extension_credential.expires_soon": {
+    "value": "The {{service}} key of {{extension}} expires on {{date}}"
+  },
+  "notifications.extension_credential.expired": {
+    "value": "The {{service}} key of {{extension}} expired"
+  },
+  "notifications.extension_credential.changed": {
+    "value": "The {{service}} key of {{extension}} changed at its password manager"
+  },
+  "notifications.extension_credential.account_changed": {
+    "value": "The {{service}} key of {{extension}} now signs in as {{account}}. Confirm it to keep using it"
+  },
   "approvals.title": {
     "value": "Approvals"
   },
@@ -45437,6 +45455,9 @@
   "extensions.settings.removed": {
     "value": "{{name}} removed"
   },
+  "extensions.settings.services": {
+    "value": "Outside services"
+  },
   "extensions.install.title": {
     "value": "Install extension"
   },
@@ -45605,6 +45626,72 @@
   "extensions.review.update": {
     "value": "Update to {{version}}"
   },
+  "extensions.review.connections.title": {
+    "value": "Outside services"
+  },
+  "extensions.review.connections.head": {
+    "value": "<b>{{service}}</b> reaches {{host}}"
+  },
+  "extensions.review.connections.chosen": {
+    "value": "an address your workspace chooses"
+  },
+  "extensions.review.connections.chosenUnder": {
+    "value": "an address under {{parent}}"
+  },
+  "extensions.review.connections.noKey": {
+    "value": "Asks for nothing: a public service"
+  },
+  "extensions.review.connections.askWorkspaceKey": {
+    "value": "Asks for: a workspace key for {{service}}, added by someone who manages credentials"
+  },
+  "extensions.review.connections.askWorkspacePassword": {
+    "value": "Asks for: a username and password for {{service}} (less safe than a key)"
+  },
+  "extensions.review.connections.askWorkspaceAccount": {
+    "value": "Asks for: a {{service}} account connected once for the workspace"
+  },
+  "extensions.review.connections.askPersonAccount": {
+    "value": "Each person can connect their own {{service}} account"
+  },
+  "extensions.review.connections.askPersonLink": {
+    "value": "Each person links their {{service}} user once, on {{page}}"
+  },
+  "extensions.review.connections.askPersonStatement": {
+    "value": "Tells {{host}} which person is asking, so it applies their own permissions"
+  },
+  "extensions.review.connections.fallback": {
+    "value": "Routines and shared rooms use the workspace's key"
+  },
+  "extensions.review.connections.inAddress": {
+    "value": "(the key goes in the address, which is less safe)"
+  },
+  "extensions.review.connections.link": {
+    "value": "Links this workspace to an account at {{host}}"
+  },
+  "extensions.review.connections.reads": {
+    "value": "Reads: {{calls}}"
+  },
+  "extensions.review.connections.writes": {
+    "value": "Changes: {{calls}}"
+  },
+  "extensions.review.connections.asksFirst": {
+    "value": "{{call}} (asks first)"
+  },
+  "extensions.review.connections.sends": {
+    "value": "Sends: {{params}}"
+  },
+  "extensions.review.connections.identity": {
+    "value": "Tells {{host}} who is asking: your workspace and the person or agent, as codes, never names or emails"
+  },
+  "extensions.review.connections.identityShares": {
+    "value": "Tells {{host}} who is asking: your workspace, the person or agent, and the person's {{details}}"
+  },
+  "extensions.review.connections.share.name": {
+    "value": "name"
+  },
+  "extensions.review.connections.share.email": {
+    "value": "email"
+  },
   "extensions.change.table": {
     "value": "Keep records of {{table}}"
   },
@@ -45646,6 +45733,27 @@
   },
   "extensions.change.op.delete": {
     "value": "Delete {{item}}"
+  },
+  "extensions.change.connection": {
+    "value": "Reaches a new outside service: {{host}}"
+  },
+  "extensions.change.connectionIdentity": {
+    "value": "Starts telling {{host}} who is asking"
+  },
+  "extensions.change.connectionWrite": {
+    "value": "Can now change things on {{host}}: {{call}}"
+  },
+  "extensions.change.connectionSensitive": {
+    "value": "{{call}} on {{host}} no longer asks first"
+  },
+  "extensions.change.connectionAgents": {
+    "value": "Agents can now use {{call}} on {{host}}"
+  },
+  "extensions.change.connectionCredentials": {
+    "value": "The key for {{service}} will be removed and must be added again, because the extension now sends it differently"
+  },
+  "extensions.change.connectionPerson": {
+    "value": "Starts asking each person for their own {{service}} account"
   },
   "extensions.agents.title": {
     "value": "Agents that use {{name}}"
@@ -45691,6 +45799,15 @@
   },
   "extensions.agent.levelText.writeDelete": {
     "value": "It can look up, create, edit and delete the records of {{name}}. Sensitive actions ask for approval."
+  },
+  "extensions.agent.reaches": {
+    "value": "Also reaches {{hosts}}."
+  },
+  "extensions.agent.reachesWrites": {
+    "value": "Can change things there. Changes marked as asking first need a person's approval."
+  },
+  "extensions.agent.toolsReach": {
+    "value": "Its tools reach {{hosts}}."
   },
   "extensions.page.goneTitle": {
     "value": "This extension isn't here"
@@ -46075,6 +46192,180 @@
   },
   "extensions.callConfirm.text": {
     "value": "{{service}} will be asked to do this now."
+  },
+  "extensions.connections.dialogTitle": {
+    "value": "Outside services of {{name}}"
+  },
+  "extensions.connections.none": {
+    "value": "This extension reaches no outside service."
+  },
+  "extensions.connections.connectedAs": {
+    "value": "Connected as {{account}}"
+  },
+  "extensions.connections.connectedHint": {
+    "value": "Connected · key ending in {{hint}}"
+  },
+  "extensions.connections.connected": {
+    "value": "Connected"
+  },
+  "extensions.connections.usedAgo": {
+    "value": "used {{time}}"
+  },
+  "extensions.connections.needsReconnect": {
+    "value": "Needs reconnecting"
+  },
+  "extensions.connections.expired": {
+    "value": "Expired"
+  },
+  "extensions.connections.accountChanged": {
+    "value": "Now signs in as {{account}}. Confirm it to keep using it."
+  },
+  "extensions.connections.setBy": {
+    "value": "Added by {{name}}, {{date}}"
+  },
+  "extensions.connections.keptIn": {
+    "value": "kept in {{source}}"
+  },
+  "extensions.connections.notConnected": {
+    "value": "Not connected"
+  },
+  "extensions.connections.needsKey": {
+    "value": "Needs a key"
+  },
+  "extensions.connections.noKeyNeeded": {
+    "value": "Needs no key"
+  },
+  "extensions.connections.notSet": {
+    "value": "not set yet"
+  },
+  "extensions.connections.add": {
+    "value": "Add key"
+  },
+  "extensions.connections.useSaved": {
+    "value": "Use a saved key"
+  },
+  "extensions.connections.replace": {
+    "value": "Replace key"
+  },
+  "extensions.connections.remove": {
+    "value": "Remove"
+  },
+  "extensions.connections.unlink": {
+    "value": "Unlink"
+  },
+  "extensions.connections.openInVault": {
+    "value": "Open in the Vault"
+  },
+  "extensions.connections.whoMayUse": {
+    "value": "Who may use it"
+  },
+  "extensions.connections.confirm": {
+    "value": "Keep it as {{account}}"
+  },
+  "extensions.connections.confirmed": {
+    "value": "The key now works as {{account}}"
+  },
+  "extensions.connections.removeTitle": {
+    "value": "Remove the key for {{service}}?"
+  },
+  "extensions.connections.removeText": {
+    "value": "Its screens and agents stop reaching it until someone adds one."
+  },
+  "extensions.connections.unlinkTitle": {
+    "value": "Unlink this key from {{service}}?"
+  },
+  "extensions.connections.unlinkText": {
+    "value": "It stays in the Vault, and the extension stops using it."
+  },
+  "extensions.connections.removed": {
+    "value": "Key removed"
+  },
+  "extensions.connections.unlinked": {
+    "value": "Key unlinked. It stays in the Vault."
+  },
+  "extensions.connections.addTitle": {
+    "value": "Add the key for {{service}}"
+  },
+  "extensions.connections.replaceTitle": {
+    "value": "Replace the key for {{service}}"
+  },
+  "extensions.connections.pickTitle": {
+    "value": "Use a saved key for {{service}}"
+  },
+  "extensions.connections.noSaved": {
+    "value": "The Vault has no team key free to use. Add a new key instead."
+  },
+  "extensions.connections.useThis": {
+    "value": "Use this key"
+  },
+  "extensions.connections.sentOnlyTo": {
+    "value": "Sent only to {{host}}"
+  },
+  "extensions.connections.onlyFor": {
+    "value": "Use it only for {{service}}"
+  },
+  "extensions.connections.onlyForText": {
+    "value": "Agents' commands stop getting this key."
+  },
+  "extensions.connections.onlyForNote": {
+    "value": "Kept for {{service}} only: agents' commands never get this key."
+  },
+  "extensions.connections.keyShared": {
+    "value": "Everyone allowed to use this key, and the agents you allow, act with it at {{service}}. Use a key made just for this, with only the access it needs."
+  },
+  "extensions.connections.whereToGet": {
+    "value": "Where to get it"
+  },
+  "extensions.connections.partMissing": {
+    "value": "Fill in {{part}}."
+  },
+  "extensions.connections.save": {
+    "value": "Save"
+  },
+  "extensions.connections.checking": {
+    "value": "Checking the key…"
+  },
+  "extensions.connections.saved": {
+    "value": "Key saved. Connected as {{account}}."
+  },
+  "extensions.connections.savedNoAccount": {
+    "value": "Key saved. {{service}} accepted it."
+  },
+  "extensions.connections.savedUnchecked": {
+    "value": "Key saved. {{service}} didn't answer, so it wasn't checked."
+  },
+  "extensions.connections.identityTitle": {
+    "value": "What {{host}} learns about who is asking"
+  },
+  "extensions.connections.identityText": {
+    "value": "Each request says which workspace and which person or agent asked, as codes, signed by this server. {{host}} checks it with this workspace's public key."
+  },
+  "extensions.connections.copyIdentity": {
+    "value": "Copy key info"
+  },
+  "extensions.connections.identityCopied": {
+    "value": "Copied. Paste it where {{host}} asks for it."
+  },
+  "extensions.connections.rotate": {
+    "value": "Make a new key"
+  },
+  "extensions.connections.rotateTitle": {
+    "value": "Make a new key for {{host}}?"
+  },
+  "extensions.connections.rotateText": {
+    "value": "The previous key keeps working for 7 days."
+  },
+  "extensions.connections.rotated": {
+    "value": "New key made. Copy the key info again and paste it where {{host}} asks for it."
+  },
+  "extensions.connections.adminOnWeb": {
+    "value": "Needs a key: someone who manages credentials adds it on the web"
+  },
+  "extensions.connections.connectNow": {
+    "value": "Add the key for {{service}} to start using it."
+  },
+  "extensions.connections.askManager": {
+    "value": "Someone who manages credentials adds the key for {{service}}."
   },
   "integrations.badge": {
     "value": "App"
