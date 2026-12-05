@@ -3450,7 +3450,7 @@
     "dayTitle": "每日摘要",
     "suggestions_other": "{{count}} 条建议",
     "stat": {
-      "done": "完成的任务",
+      "done": "已完成的运行",
       "stuck": "卡住了",
       "waiting": "在等你",
       "budget": "本月预算 {{budget}}"
@@ -3538,6 +3538,9 @@
     },
     "skip": "忽略",
     "skipped": "已忽略",
+    "less": "减少这类",
+    "lessDone": "不再显示这类提醒。想恢复时请告诉我。",
+    "keepDaily": "保持每天",
     "why": {
       "idle": "4 周没有工作，没有例行任务，也没有未完成的任务。",
       "lightWork": "它的工作很轻，用更小的模型就够了。"
@@ -19831,6 +19834,9 @@
       "autonomy_digest_other": "{{count}} 条警报看起来是已知的或无害的，所以我没有处理：",
       "team_week": "团队这一周，{{from}} 至 {{to}}",
       "team_day": "截至 {{day}} 团队这一天的情况",
+      "lodi_slowed": "我注意到每日摘要对你没什么帮助，所以我会少发一些。有需要你处理的事时，我仍会当天告诉你。",
+      "weekly_check_stopped": "我停用了你的每周检查例行任务。我每周五发给你的每周卡片已经涵盖了它，数字直接取自记录。想恢复这个例行任务时请告诉我。",
+      "weekly_check_stoppedDaily": "我停用了你的每周检查例行任务。你的每日摘要已经会在有事需要你时提醒你。想恢复这个例行任务时请告诉我。",
       "autonomy_loop": "我已主动停止处理这件事。它一天内重复出现了 {{count}} 次（{{title}}）。告诉我你希望怎么处理。",
       "mission_plan": "在 {{computer}} 上执行“{{title}}”的计划",
       "mission_planNoComputer": "“{{title}}”的计划",

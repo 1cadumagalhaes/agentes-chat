@@ -7,12 +7,14 @@ import {
   type Executor,
   eq,
   gte,
+  inArray,
   isNull,
   rowsOf,
   type SQL,
   schema,
   sql,
 } from "@agenteschat/db";
+import { serverText } from "@agenteschat/i18n";
 import { modelForTier, modelInfo } from "@agenteschat/providers";
 import { listApprovals } from "./approvals";
 import { DIGEST_FROM, digestWaitingOn } from "./approvals-digest";
@@ -37,24 +39,30 @@ import { commentIssue } from "./issues";
 import { getMessage, postPersonMessage } from "./messages";
 import { maySql } from "./permissions";
 import { pushStrings } from "./push-messages";
-import { taskEndToldSql } from "./right-hand-follow";
+import { personLocale } from "./requester";
 import {
   knownZoneNames,
   knownZonesSql,
   type LodiPrefs,
   lodiPrefsOf,
   lodiPrefsSql,
+  PACES,
+  type Pace,
   readLodiPrefs,
   setLodiPrefs,
+  WEIGHT_LESS,
+  WEIGHT_MAX,
+  WEIGHT_MIN,
   zoneSql,
 } from "./right-hand-prefs";
-import { lodiFor, postFromLodi, setCardOnMessage } from "./right-hand-proactive";
+import { lodiFor, postFromLodi, saidOnce, setCardOnMessage } from "./right-hand-proactive";
 import { createRoutine, type RoutineDeps } from "./routines";
 import { localDate, nextOccurrence, type ScheduleRule } from "./rrule";
 import { runErrorDetail } from "./runs";
 import { userVisibleChannels } from "./search";
 import { openOrg } from "./standing";
 import { channelReaderSql, taskSeenSql } from "./task-access";
+import { leadFromFacts, type WeekFacts, type WeekLeadWriter } from "./team-week-lead";
 import { listWaiting } from "./waiting";
 
 /**
@@ -286,6 +294,13 @@ export interface TeamWeekCard {
    * there as applied.
    */
   skipped?: Record<string, { byUserId: string; at: string }>;
+  /** Rows whose kind their reader said "Less of this" to, by row id: each is in `skipped` too. */
+  less?: Record<string, { byUserId: string; at: string }>;
+  /**
+   * The week's card: a few sentences on top, written by a model from the server's facts alone (`weekLead`). Absent: no
+   * row to speak of, no model, or nothing it wrote held up.
+   */
+  lead?: string;
   /** "Agora não". */
   dismissedAt: string | null;
 }
@@ -311,7 +326,23 @@ interface Window {
   admin?: boolean;
   /** Suggestions this person put away for good (`LodiPrefs.muted`). */
   muted?: string[];
+  /** How much this person wants each kind of row (`LodiPrefs.weights`). */
+  weights?: Record<string, number>;
 }
+
+/**
+ * What waits on the person or stops their agents (an agent parked at its budget included): a card left alone never
+ * takes these off the next one, only the person's own "Less of this" does.
+ */
+export const BLOCKING_KINDS: ReadonlySet<string> = new Set(["approvals", "waiting", "stuck", "budget"]);
+/** A kind whose weight fell this low leaves the cards it would ride on. */
+const WEIGHT_BAR = -2;
+
+/** Whether a kind of row still goes on this person's cards. */
+export const wantedKind = (weights: Record<string, number> | undefined, kind: string) => {
+  const w = weights?.[kind] ?? 0;
+  return w !== WEIGHT_LESS && (BLOCKING_KINDS.has(kind) || w > WEIGHT_BAR);
+};
 
 /** A card as it is built, before anyone acts on it. */
 type BuiltCard = Omit<TeamWeekCard, "done" | "dismissedAt">;
@@ -351,19 +382,12 @@ export async function buildTeamWeek(db: Database, w: Window): Promise<BuiltCard 
     .from(agents)
     .where(eq(agents.id, w.rightHandId));
   const budgetOf = (b: number | string | null | undefined) => (b == null ? defaultBudget : Number(b));
-  const visible = sql`(c.visibility = 'public' or exists (select 1 from channel_members vm
-    where vm.channel_id = c.id and vm.user_id = ${w.userId})
-    or (c.kind = 'channel' and ${maySql(w.orgId, sql`${w.userId}::text`, "administrator")}))`;
-  const teamRuns = sql`r.org_id = ${w.orgId} and r.created_at >= ${start}::timestamptz and r.created_at < ${end}::timestamptz
-    and r.agent_id in (select id from agents where org_id = ${w.orgId} and builtin is null)`;
+  const visible = visibleSql(w);
+  const teamRuns = teamRunsSql(w, w.start, w.end);
   const admin = w.admin !== false;
+  const wanted = (kind: TeamWeekRow["kind"] | TeamWeekMoreRow["kind"]) => wantedKind(w.weights, kind);
 
-  const [counts] = rowsOf<{ done: number | string; failed: number | string }>(
-    await db.execute(sql`select count(*) filter (where r.status = 'done') as done,
-      count(*) filter (where r.status = 'failed') as failed from agent_runs r
-      ${admin ? sql`` : sql`join channels c on c.id = r.channel_id`}
-      where ${teamRuns} ${admin ? sql`` : sql`and ${visible}`}`),
-  );
+  const counts = await runCounts(db, w, w.start, w.end);
   const monthStart = new Date(Date.UTC(w.end.getUTCFullYear(), w.end.getUTCMonth(), 1)).toISOString();
   const [spent] = rowsOf<{ n: number | string | null }>(
     await db.execute(sql`select coalesce(sum(cost_nano_usd), 0) as n from usage_records
@@ -401,7 +425,7 @@ export async function buildTeamWeek(db: Database, w: Window): Promise<BuiltCard 
   const waiting = (await listApprovals(db, w.userId, w.orgId, { status: "pending", limit: 200 })).filter(
     (a) => a.canDecide,
   );
-  rows.push(...approvalRows(waiting));
+  if (wanted("approvals")) rows.push(...approvalRows(waiting));
 
   // Stopped at the budget: raise it by half (whole dollars), through the settings card's own proposal. A run at the
   // budget parks (its `budget_wait` note; still waiting: `waitingForBrain`, cleared on resume) rather than failing.
@@ -419,7 +443,7 @@ export async function buildTeamWeek(db: Database, w: Window): Promise<BuiltCard 
   );
   // A budget is the workspace's money: only an administrator's card offers to raise it.
   let budgetRows = 0;
-  for (const s of admin ? stops : []) {
+  for (const s of admin && wanted("budget") ? stops : []) {
     if (budgetRows >= 2) break;
     const agent = team.find((a) => a.id === s.agent_id);
     if (!agent) continue;
@@ -459,7 +483,7 @@ export async function buildTeamWeek(db: Database, w: Window): Promise<BuiltCard 
     : [];
   const homeId = home?.id;
   let channelRows = 0;
-  for (const a of homeId ? lonely : []) {
+  for (const a of homeId && wanted("channel") ? lonely : []) {
     if (!homeId || channelRows >= 2) break;
     const id = await settingsProposal(
       db,
@@ -498,7 +522,7 @@ export async function buildTeamWeek(db: Database, w: Window): Promise<BuiltCard 
       group by q.channel_id having count(*) >= ${UNANSWERED_MIN}
         and count(distinct q.author_user_id) >= ${askers} order by n desc limit 1`),
   );
-  if (unanswered)
+  if (unanswered && wanted("unanswered"))
     rows.push({
       id: `unanswered:${unanswered.channel_id}`,
       kind: "unanswered",
@@ -506,16 +530,16 @@ export async function buildTeamWeek(db: Database, w: Window): Promise<BuiltCard 
       count: Number(unanswered.n),
     });
 
-  const repeat = await repeatedRequest(db, w, teamIds);
+  const repeat = wanted("routine") ? await repeatedRequest(db, w, teamIds) : null;
   if (repeat) rows.push(repeat);
 
-  const stalled = await stalledSteps(db, w);
+  const stalled = wanted("stalled") ? await stalledSteps(db, w) : null;
   if (stalled) rows.push(stalled);
-  rows.push(...(await provenHowTos(db, w)));
+  if (wanted("howto")) rows.push(...(await provenHowTos(db, w)));
 
   const stats = {
-    done: Number(counts?.done ?? 0),
-    stuck: Number(counts?.failed ?? 0),
+    done: counts.done,
+    stuck: counts.failed,
     waiting: waiting.length,
     // The workspace's money is the administrators' to read.
     spentNanoUsd: admin ? Number(spent?.n ?? 0) : 0,
@@ -524,7 +548,7 @@ export async function buildTeamWeek(db: Database, w: Window): Promise<BuiltCard 
   if (stats.done === 0 && stats.stuck === 0 && rows.length === 0) return null;
   // What only an administrator decides, and only their card offers. Asked after the card is known to go out: a
   // suggestion rides a card, it never posts one, and no proposal is made for a card nobody gets.
-  const moreRows = admin ? await suggestions(db, w, team, lately) : [];
+  const moreRows = admin ? await suggestions(db, w, team, lately, wanted) : [];
   proposalIds.push(...moreRows.map((r) => r.proposalId));
   return {
     kind: TEAM_WEEK_CARD,
@@ -538,6 +562,36 @@ export async function buildTeamWeek(db: Database, w: Window): Promise<BuiltCard 
     ...(moreRows.length ? { moreRows } : {}),
     proposalIds,
   };
+}
+
+/** A channel this person reads: public, theirs, or any channel for an administrator. Over `channels c`. */
+const visibleSql = (w: Window) => sql`(c.visibility = 'public' or exists (select 1 from channel_members vm
+    where vm.channel_id = c.id and vm.user_id = ${w.userId})
+    or (c.kind = 'channel' and ${maySql(w.orgId, sql`${w.userId}::text`, "administrator")}))`;
+
+/** The team's runs (no built-in agent's) that began between two moments. Over `agent_runs r`. */
+const teamRunsSql = (w: Window, start: Date, end: Date) => sql`r.org_id = ${w.orgId}
+    and r.created_at >= ${start.toISOString()}::timestamptz and r.created_at < ${end.toISOString()}::timestamptz
+    and r.agent_id in (select id from agents where org_id = ${w.orgId} and builtin is null)`;
+
+/**
+ * The team's runs that finished and failed between two moments, and the tasks agents closed there: the whole team's
+ * for an administrator, else only where this person reads.
+ */
+async function runCounts(db: Database, w: Window, start: Date, end: Date) {
+  const admin = w.admin !== false;
+  const [runs] = rowsOf<{ done: number | string; failed: number | string }>(
+    await db.execute(sql`select count(*) filter (where r.status = 'done') as done,
+      count(*) filter (where r.status = 'failed') as failed from agent_runs r
+      ${admin ? sql`` : sql`join channels c on c.id = r.channel_id`}
+      where ${teamRunsSql(w, start, end)} ${admin ? sql`` : sql`and ${visibleSql(w)}`}`),
+  );
+  const [tasks] = rowsOf<{ n: number | string }>(
+    await db.execute(sql`select count(*) as n from issues where issues.org_id = ${w.orgId}
+      and ${closedByAgentSql("issues", start.toISOString(), end.toISOString())}
+      and ${taskSeenSql("issues", sql`${w.userId}::text`)}`),
+  );
+  return { done: Number(runs?.done ?? 0), failed: Number(runs?.failed ?? 0), tasksClosed: Number(tasks?.n ?? 0) };
 }
 
 interface TeamAgent {
@@ -597,6 +651,7 @@ async function suggestions(
   w: Window,
   team: TeamAgent[],
   lately: Set<string>,
+  wanted: (kind: "retire" | "model") => boolean,
 ): Promise<Extract<TeamWeekMoreRow, { proposalId: string }>[]> {
   const since = new Date(w.end.getTime() - IDLE_MS).toISOString();
   const end = w.end.toISOString();
@@ -613,10 +668,12 @@ async function suggestions(
     team.some((a) => lately.has(`${kind}:${a.id}`) && !decided.has(`${reason}:${a.id}`));
   const out: Extract<TeamWeekMoreRow, { proposalId: string }>[] = [];
 
-  const large = (waits("model", LIGHT_WORK_REASON) ? [] : open("model", LIGHT_WORK_REASON)).flatMap((a) => {
-    const step = smallerModel(a);
-    return step ? [{ id: a.id, ...step }] : [];
-  });
+  const large = (waits("model", LIGHT_WORK_REASON) || !wanted("model") ? [] : open("model", LIGHT_WORK_REASON)).flatMap(
+    (a) => {
+      const step = smallerModel(a);
+      return step ? [{ id: a.id, ...step }] : [];
+    },
+  );
   const light = large.length
     ? rowsOf<{ agent_id: string }>(
         await db.execute(sql`select r.agent_id from agent_runs r
@@ -637,7 +694,7 @@ async function suggestions(
     break;
   }
 
-  const old = (waits("retire", IDLE_REASON) ? [] : open("retire", IDLE_REASON)).filter(
+  const old = (waits("retire", IDLE_REASON) || !wanted("retire") ? [] : open("retire", IDLE_REASON)).filter(
     (a) => new Date(a.created_at).getTime() < w.end.getTime() - IDLE_MS,
   );
   const idle = old.length
@@ -730,21 +787,22 @@ const isMoreRow = (r: TeamWeekRow | TeamWeekMoreRow): r is TeamWeekMoreRow =>
   r.kind === "waiting" || r.kind === "stuck";
 
 /**
- * The day's card for this person and whether it rings, or null when nothing on it is both theirs and new (or there is
- * no team yet). Theirs: what waits on them, runs they asked for or of an agent they own, tasks they made, their
- * agents' how-tos. New: not on the card before (`seen`), or ended inside this card's window. Work that finished posts
- * it only when the person did not ask for it themselves (the answer reached them where they asked), and it rings only
- * for a run newly held: what waits on them rang when it was asked, and a failure when it happened. Approvals are left
- * to the summary of approvals (`digest`) for who gets one: they are on that card, never on both. The whole workspace's
- * work never posts it, an administrator's included, and every run is read through a conversation the person reads. A task whose end the right hand was already told for them
- * (`taskEndToldSql`) is not counted: that end is said in their DM, once.
+ * The day's card for this person and whether it rings, or null when there is nothing worth their time (or no team
+ * yet). It posts only for something of theirs that is new (not on the card before, `seen`, or inside this card's
+ * window): something waiting on them, a run of theirs that failed or is held, or a stalled step of a task they made.
+ * Work that only finished never posts it, and the card holds no counts: an agent's routine finishing every day is no
+ * news. Their agents' how-tos ride on a card that goes out, and never post one. `quiet` (the pace slowed down, or not
+ * this day): only what waits on them or stops their agents posts it. A kind they said "Less of this" to stays off,
+ * as does one their ignored cards weighed down (`wantedKind`). It rings only for a run newly held: what waits on them
+ * rang when it was asked, and a failure when it happened. Approvals are left to the summary of approvals (`digest`)
+ * for who gets one: they are on that card, never on both. Every run is read through a conversation the person reads.
  *
  * A run is the person's when they wrote the message that started it or the first message of its thread, which is one
  * statement for all of them. Work an agent passed to another outside that thread is left to its owner's card.
  */
 export async function buildTeamDay(
   db: Database,
-  w: Window & { seen?: string[]; digest?: boolean },
+  w: Window & { seen?: string[]; digest?: boolean; quiet?: boolean },
 ): Promise<{ card: BuiltCard; push: boolean } | null> {
   const [team] = rowsOf(
     await db.execute(sql`select 1 from agents where org_id = ${w.orgId} and builtin is null
@@ -773,12 +831,10 @@ export async function buildTeamDay(
     kind: string;
     dm_key: string | null;
     issue_number: number | null;
-    asked: boolean;
   }>(
     await db.execute(sql`select r.id, r.agent_id, r.channel_id, r.status, r.error,
         coalesce(r.state, r.transcript)->'waitingForBrain'->>'code' as wait, coalesce(r.state, r.transcript)->'waitingForBrain'->>'source' as source,
-        c.kind, c.dm_key, (select i.number from issues i where i.conversation_channel_id = c.id) as issue_number,
-        ${theirAsk} as asked
+        c.kind, c.dm_key, (select i.number from issues i where i.conversation_channel_id = c.id) as issue_number
       from agent_runs r join channels c on c.id = r.channel_id
       where r.org_id = ${w.orgId}
         and r.agent_id in (select id from agents where org_id = ${w.orgId} and builtin is null)
@@ -795,11 +851,8 @@ export async function buildTeamDay(
           or ${theirAsk})
       order by ${ended} desc limit ${DAY_RUNS}`),
   );
+  // Kept only for app builds that still draw the counts: none of them ever posts the card.
   let finished = 0;
-  // Finished work the person has not read yet: their agent's, for someone or something else. What they asked for
-  // themselves answered them where they asked.
-  let unread = 0;
-  const doneIn = new Map<string, { agentId: string; channelId: string; count: number }>();
   const stuckIn = new Map<
     string,
     { run: (typeof runs)[number]; failed: number; cause: StuckCause; held: string[]; heldCause: StuckCause }
@@ -813,14 +866,7 @@ export async function buildTeamDay(
     const at = stuckIn.get(key) ?? { run: r, failed: 0, cause: "other", held: [], heldCause: "other" };
     if (r.status === "done") {
       finished++;
-      if (!r.asked) unread++;
       at.failed = 0;
-      if (r.kind === "channel")
-        doneIn.set(key, {
-          agentId: r.agent_id,
-          channelId: r.channel_id,
-          count: (doneIn.get(key)?.count ?? 0) + 1,
-        });
     } else {
       const cause = stuckCause(r.status === "failed" ? { error: r.error } : { wait: r.wait, source: r.source });
       if (!cause) continue;
@@ -851,29 +897,6 @@ export async function buildTeamDay(
       held: s.held.length > 0,
     }));
 
-  const closed = rowsOf<{ agent_id: string; n: number | string }>(
-    await db.execute(sql`select ia.assignee_id as agent_id, count(*) as n from issues
-      join issue_assignees ia on ia.issue_id = issues.id and ia.assignee_type = 'agent'
-      where issues.org_id = ${w.orgId}
-        and issues.created_by_type = 'person' and issues.created_by_id = ${w.userId}
-        and ${taskSeenSql("issues", user)}
-        and ${closedByAgentSql("issues", start, end)}
-        and not ${taskEndToldSql(
-          sql`issues.id`,
-          sql`(select id from channels where org_id = ${w.orgId}
-            and dm_key = ${personAgentDmKey(w.userId, w.rightHandId)})`,
-          start,
-        )}
-      group by ia.assignee_id order by n desc limit 1`),
-  );
-  const worked: TeamWeekHighlight[] = [
-    ...[...doneIn.values()]
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 2)
-      .map((d) => ({ kind: "runs" as const, ...d })),
-    ...closed.map((c) => ({ kind: "tasks" as const, agentId: c.agent_id, count: Number(c.n) })),
-  ];
-
   // What waits on them is their inbox's own list. Approvals keep their rows, for the agents that list says ask.
   const waiting = await listWaiting({ db }, w.userId, w.orgId);
   const asked = waiting.items.filter((i) => i.kind !== "approval");
@@ -899,23 +922,28 @@ export async function buildTeamDay(
       ]
     : [];
 
-  const stalled = await stalledSteps(db, w, true);
-  const rest: TeamWeekRow[] = [...(await provenHowTos(db, w)), ...(stalled ? [stalled] : [])];
+  const wanted = (kind: TeamWeekRow["kind"] | TeamWeekMoreRow["kind"]) => wantedKind(w.weights, kind);
+  const stalled = wanted("stalled") ? await stalledSteps(db, w, true) : null;
+  const rest: TeamWeekRow[] = [...(wanted("howto") ? await provenHowTos(db, w) : []), ...(stalled ? [stalled] : [])];
 
   // Enough approvals for the summary of approvals, by its own count: that card lists them, and decides them.
   const digested =
     w.digest === true &&
     approvals.length >= DIGEST_FROM &&
     (await digestWaitingOn(db, w.orgId, w.userId, new Date())).length >= DIGEST_FROM;
-  const newWaiting = waiting.items.some((i) => !seen.has(i.id) && !(digested && i.kind === "approval"));
-  const newHeld = heldKeys.some((k) => !seen.has(k));
-  const failed = stuck.some((s) => s.failed > 0);
-  if (unread === 0 && closed.length === 0 && !newWaiting && !newHeld && !failed && rest.every((r) => seen.has(r.id)))
-    return null;
-  const shown = [...approvalRows(digested ? [] : approvals), ...waitingRow, ...stuckRows, ...rest].slice(
-    0,
-    MAX_DAY_ROWS,
+  const newWaiting = waiting.items.some(
+    (i) => !seen.has(i.id) && (i.kind === "approval" ? !digested && wanted("approvals") : wanted("waiting")),
   );
+  const newHeld = wanted("stuck") && heldKeys.some((k) => !seen.has(k));
+  const failed = wanted("stuck") && stuck.some((s) => s.failed > 0);
+  const newStalled = !!stalled && !seen.has(stalled.id);
+  if (!(newWaiting || newHeld || (!w.quiet && (failed || newStalled)))) return null;
+  const shown = [
+    ...(wanted("approvals") ? approvalRows(digested ? [] : approvals) : []),
+    ...(wanted("waiting") ? waitingRow : []),
+    ...(wanted("stuck") ? stuckRows : []),
+    ...rest,
+  ].slice(0, MAX_DAY_ROWS);
   return {
     card: {
       kind: TEAM_WEEK_CARD,
@@ -930,7 +958,7 @@ export async function buildTeamDay(
         spentNanoUsd: 0,
         budgetNanoUsd: 0,
       },
-      worked,
+      worked: [],
       rows: shown.filter((r): r is TeamWeekRow => !isMoreRow(r)),
       moreRows: shown.filter(isMoreRow),
       seen: [...waiting.items.map((i) => i.id), ...heldKeys, ...rest.map((r) => r.id)],
@@ -1263,7 +1291,7 @@ export async function enqueueTeamWeeks(db: Database, now = new Date()) {
  * workspace closed to changes since it was queued).
  */
 export async function postTeamWeek(
-  deps: { db: Database; pubsub?: PubSub },
+  deps: { db: Database; pubsub?: PubSub; writeLead?: WeekLeadWriter },
   orgId: string,
   payload: { userId?: unknown; slot?: unknown; period?: unknown },
 ) {
@@ -1300,7 +1328,19 @@ export async function postTeamWeek(
     ).length > 0;
   // A retry after the card went out builds nothing: building again would stale the proposals that card shows.
   if (await posted(db)) return null;
-  const w = { orgId, userId, rightHandId: lodi.id, start: span, end: slot, timezone, admin, muted: prefs.muted };
+  const judged = await judgeTeamCards(deps, orgId, userId, lodi.id, prefs, slot);
+  const { weights, pace } = judged;
+  const w = {
+    orgId,
+    userId,
+    rightHandId: lodi.id,
+    start: span,
+    end: slot,
+    timezone,
+    admin,
+    muted: prefs.muted,
+    weights,
+  };
   let built: { card: BuiltCard; push: boolean } | null;
   if (period === "day") {
     // The day's card goes on from the one before it, so a day that posted none is not lost, and repeats nothing of it.
@@ -1309,17 +1349,28 @@ export async function postTeamWeek(
         where org_id = ${orgId} and ${mine} order by created_at desc limit 1`),
     );
     const before = last ? new Date(typeof last.card?.slot === "string" ? last.card.slot : last.created_at) : null;
+    const days = PACE_DAYS[pace];
+    // At a slower pace a card reaches back to the one before, however long ago: what happened since is all new.
+    const reach = days && days > 1 ? (days + 1) * DAY_MS : DAY_REACH_MS;
     const start =
-      before && before.getTime() < slot.getTime()
-        ? new Date(Math.max(before.getTime(), slot.getTime() - DAY_REACH_MS))
-        : span;
-    built = await buildTeamDay(db, { ...w, start, seen: stringsOf(last?.card?.seen), digest: !prefs.digestOff });
+      before && before.getTime() < slot.getTime() ? new Date(Math.max(before.getTime(), slot.getTime() - reach)) : span;
+    // Not this card's day at their pace: only what waits on them or stops their agents posts it.
+    const quiet = days === null || (!!before && slot.getTime() - before.getTime() < days * DAY_MS - POST_WINDOW_MS);
+    built = await buildTeamDay(db, {
+      ...w,
+      start,
+      seen: stringsOf(last?.card?.seen),
+      digest: !prefs.digestOff,
+      quiet,
+    });
   } else {
     const week = await buildTeamWeek(db, w);
+    if (week && deps.writeLead) week.lead = (await weekLead(deps, w, week)) ?? undefined;
     built = week && { card: week, push: true };
   }
   if (!built) return null;
   const card: TeamWeekCard = { ...built.card, period, slot: slot.toISOString(), done: {}, dismissedAt: null };
+  if (!card.lead) delete card.lead;
   const [settings] = await db
     .select({ mode: organizationSettings.mode })
     .from(organizationSettings)
@@ -1341,6 +1392,219 @@ export async function postTeamWeek(
   return sent;
 }
 
+// --- Learning from what the person does with them -------------------------------------------------------------
+
+/** A card is judged this long after it went out: time to read it and act on a row. */
+const JUDGE_AFTER_MS = 48 * HOUR_MS;
+/** How far back the first judging looks. */
+const JUDGE_REACH_MS = 14 * DAY_MS;
+/** Cards left alone in a row before the pace slows down a step. */
+export const IGNORED_TO_SLOW = 3;
+/** Days from one day's card to the next at each pace; `asked`: only what waits on the person posts one. */
+const PACE_DAYS: Record<Pace, number | null> = { daily: 1, two_days: 2, weekly: 7, asked: null };
+/** The line Lodi writes once, the first time the pace slows down by itself. */
+export const SLOWED_BODY = "lodi_slowed";
+
+/**
+ * What this person's cards since the last judging say about them: a card read and acted on (a row applied or put
+ * away, or the card put away) raises the kinds of the rows applied. One left unread, or read with nothing done, lowers
+ * every kind it held and counts toward slowing the pace: after `IGNORED_TO_SLOW` in a row it slows a step, unless
+ * they chose to keep it daily. A kind they said "Less of this" to stays where they put it.
+ */
+export function judgeCards(
+  prefs: LodiPrefs,
+  cards: { at: string; card: Partial<TeamWeekCard> | null; read: boolean }[],
+): { prefs: LodiPrefs; slowed: boolean } {
+  const weights = { ...prefs.weights };
+  let { pace, ignored } = prefs;
+  let slowed = false;
+  const nudge = (kind: string, by: number) => {
+    const w = weights[kind] ?? 0;
+    if (w !== WEIGHT_LESS) weights[kind] = Math.min(WEIGHT_MAX, Math.max(WEIGHT_MIN, w + by));
+  };
+  for (const { card, read } of cards) {
+    const rows = [...(card?.rows ?? []), ...(card?.moreRows ?? [])];
+    const done = Object.keys(card?.done ?? {});
+    const acted = done.length > 0 || Object.keys(card?.skipped ?? {}).length > 0 || !!card?.dismissedAt;
+    if (read && acted) {
+      ignored = 0;
+      for (const kind of new Set(rows.filter((r) => done.includes(r.id)).map((r) => r.kind))) nudge(kind, 1);
+      continue;
+    }
+    for (const kind of new Set(rows.map((r) => r.kind))) nudge(kind, -1);
+    ignored++;
+    if (ignored >= IGNORED_TO_SLOW && !prefs.keepDaily && pace !== "asked") {
+      pace = PACES[PACES.indexOf(pace) + 1] ?? pace;
+      ignored = 0;
+      slowed = true;
+    }
+  }
+  const judged = cards.at(-1)?.at ?? prefs.judged;
+  return { prefs: { ...prefs, weights, pace, ignored, judged }, slowed };
+}
+
+/**
+ * Judges this person's cards old enough to judge (`judgeCards`) and saves what they say. The first time the pace
+ * slows down by itself, Lodi says so in one line, with "Keep it daily" to tap. Returns the prefs to build with.
+ */
+async function judgeTeamCards(
+  deps: { db: Database; pubsub?: PubSub },
+  orgId: string,
+  userId: string,
+  lodiId: string,
+  prefs: LodiPrefs,
+  now: Date,
+): Promise<LodiPrefs> {
+  const { db } = deps;
+  const since = prefs.judged ?? new Date(now.getTime() - JUDGE_REACH_MS).toISOString();
+  const cards = rowsOf<{ at: string; card: Partial<TeamWeekCard> | null; read: boolean }>(
+    await db.execute(sql`select ${isoSql(sql`m.created_at`)} as at, m.meta->'actionCard' as card,
+        coalesce((select cr.last_read_at >= m.created_at from channel_reads cr
+          where cr.channel_id = m.channel_id and cr.user_id = ${userId}), false) as read
+      from messages m
+      where m.org_id = ${orgId} and m.author_agent_id = ${lodiId}
+        and m.channel_id = (select id from channels where org_id = ${orgId}
+          and dm_key = ${personAgentDmKey(userId, lodiId)})
+        and m.meta->'actionCard'->>'kind' = ${TEAM_WEEK_CARD} and m.meta->'actionCard'->>'forUserId' = ${userId}
+        and date_trunc('milliseconds', m.created_at) > ${since}::timestamptz
+        and m.created_at <= ${new Date(now.getTime() - JUDGE_AFTER_MS).toISOString()}::timestamptz
+      order by m.created_at limit 30`),
+  );
+  if (cards.length === 0) return prefs;
+  const { prefs: next, slowed } = judgeCards(prefs, cards);
+  await setLodiPrefs(db, orgId, userId, {
+    weights: next.weights,
+    pace: next.pace,
+    ignored: next.ignored,
+    judged: next.judged,
+  });
+  if (slowed && (await saidOnce(db, orgId, `${SLOWED_BODY}:${userId}`))) {
+    const locale = await personLocale(db, userId);
+    await postFromLodi(deps, orgId, userId, {
+      bodyCode: SLOWED_BODY,
+      push: false,
+      // Sent as their own message: Lodi then sets the pace back (`set_team_week` with `daily`).
+      meta: { replyChips: { choices: [serverText(locale, "teamWeek.keepDaily")], multiple: false, step: 1, of: 1 } },
+    });
+  }
+  return next;
+}
+
+// --- The week's lead ---------------------------------------------------------------------------------------------
+
+/** Row fields that are ids or moments: no fact a sentence needs, and digits a number check would read. */
+const NOT_FACTS = new Set([
+  "id",
+  "proposalId",
+  "approvalIds",
+  "ids",
+  "itemId",
+  "issueId",
+  "since",
+  "agentId",
+  "channelId",
+]);
+
+/**
+ * The lead above the week's card (`WeekLeadWriter`), from a sheet the server builds here: this week's and last week's
+ * counts, their change and the card's rows with names in place of ids. Null with no row, or when the model wrote
+ * nothing that held up. A lead is extra: a failure leaves the card without one.
+ */
+async function weekLead(
+  deps: { db: Database; writeLead?: WeekLeadWriter },
+  w: Window,
+  week: BuiltCard,
+): Promise<string | null> {
+  const rows = [...week.rows, ...(week.moreRows ?? [])];
+  if (rows.length === 0 || !deps.writeLead) return null;
+  const { db } = deps;
+  const now = await runCounts(db, w, w.start, w.end);
+  const last = await runCounts(db, w, new Date(w.start.getTime() - WEEK_MS), w.start);
+  const agentIds = [...new Set(rows.flatMap((r) => ("agentId" in r && r.agentId ? [r.agentId] : [])))];
+  const channelIds = [...new Set(rows.flatMap((r) => ("channelId" in r ? [r.channelId] : [])))];
+  const agentNames = new Map(
+    agentIds.length
+      ? (await db.select({ id: agents.id, name: agents.name }).from(agents).where(inArray(agents.id, agentIds))).map(
+          (a) => [a.id, a.name] as const,
+        )
+      : [],
+  );
+  const channelNames = new Map(
+    channelIds.length
+      ? (
+          await db
+            .select({ id: schema.channels.id, name: schema.channels.name })
+            .from(schema.channels)
+            .where(inArray(schema.channels.id, channelIds))
+        ).map((c) => [c.id, c.name] as const)
+      : [],
+  );
+  const facts: WeekFacts = {
+    thisWeek: {
+      runsFinished: now.done,
+      runsFailed: now.failed,
+      tasksClosed: now.tasksClosed,
+      waitingOnYou: week.stats.waiting,
+    },
+    lastWeek: { runsFinished: last.done, runsFailed: last.failed, tasksClosed: last.tasksClosed },
+    change: {
+      runsFinished: now.done - last.done,
+      runsFailed: now.failed - last.failed,
+      tasksClosed: now.tasksClosed - last.tasksClosed,
+    },
+    rows: rows.map((r) => {
+      const fact: Record<string, unknown> = Object.fromEntries(Object.entries(r).filter(([k]) => !NOT_FACTS.has(k)));
+      if ("agentId" in r && r.agentId) fact.agent = agentNames.get(r.agentId) ?? null;
+      if ("channelId" in r && !("dm" in r && r.dm)) fact.channel = channelNames.get(r.channelId) ?? null;
+      if (r.kind === "approvals") fact.count = r.approvalIds.length;
+      // Money as the card shows it: whole dollars.
+      if (r.kind === "budget")
+        Object.assign(fact, {
+          fromUsd: Math.round(r.from / NANO),
+          toUsd: Math.round(r.to / NANO),
+          from: undefined,
+          to: undefined,
+        });
+      return fact;
+    }),
+  };
+  try {
+    const text = await deps.writeLead({
+      orgId: w.orgId,
+      agentId: w.rightHandId,
+      locale: await personLocale(db, w.userId),
+      facts,
+    });
+    return leadFromFacts(text, facts);
+  } catch {
+    return null;
+  }
+}
+
+// --- Lodi's weekly check, stopped -------------------------------------------------------------------------------
+
+/** Queued by migration 0398 once per person whose model-written weekly check it stopped. */
+export const WEEKLY_CHECK_STOPPED_JOB = "lodi.weekly_check_stopped";
+
+/** Tells the person, in their DM with Lodi, that the weekly card now does what their weekly check did. */
+export async function tellWeeklyCheckStopped(
+  deps: { db: Database; pubsub?: PubSub },
+  orgId: string,
+  payload: { userId?: unknown },
+) {
+  if (typeof payload.userId !== "string") return null;
+  const member = await readLodiPrefs(deps.db, orgId, payload.userId).catch((error) => {
+    if (error instanceof NotFoundError) return null;
+    throw error;
+  });
+  if (!member) return null;
+  const weekly = member.admin && !member.prefs.weekOff;
+  return postFromLodi(deps, orgId, payload.userId, {
+    bodyCode: weekly ? "weekly_check_stopped" : "weekly_check_stoppedDaily",
+    push: false,
+  });
+}
+
 // --- What a person does with it --------------------------------------------------------------------------------
 
 /**
@@ -1357,7 +1621,7 @@ export async function actOnTeamWeek(
   actorId: string,
   orgId: string,
   messageId: string,
-  input: { dismiss: true } | { rowId: string; text?: string; skip?: true },
+  input: { dismiss: true } | { rowId: string; text?: string; skip?: true; less?: true },
 ): Promise<TeamWeekCard> {
   const { db } = deps;
   const message = await getMessage(db, orgId, messageId);
@@ -1374,7 +1638,12 @@ export async function actOnTeamWeek(
     const text = input.text?.trim().slice(0, 2000) ?? "";
     const stamp = { byUserId: actorId, at: new Date().toISOString() };
     const done: TeamWeekCard["done"][string] = { ...stamp };
-    if (input.skip) {
+    if (input.less) {
+      // "Less of this": that kind leaves this person's cards until they ask for it back (`set_team_week`).
+      await setLodiPrefs(db, orgId, actorId, { weights: { [row.kind]: WEIGHT_LESS } });
+      next.skipped = { ...card.skipped, [row.id]: stamp };
+      next.less = { ...card.less, [row.id]: stamp };
+    } else if (input.skip) {
       if (row.kind === "retire" || row.kind === "model") {
         await decideProposal(db, actorId, orgId, row.proposalId, "reject", { pubsub: deps.pubsub });
         // The copies on other administrators' cards: nobody is asked again what one of them refused.
@@ -1408,7 +1677,7 @@ export async function actOnTeamWeek(
       // The person vouches for it (ADR 0167): trusted and verified, the day's pass makes it the agent's skill.
       await editContextItem(db, actorId, orgId, row.itemId, { confirmed: true });
     } else throw new ValidationError("This row is applied on its own card", "team_week.own_path");
-    if (!input.skip) next.done[row.id] = done;
+    if (!input.skip && !input.less) next.done[row.id] = done;
   }
   await setCardOnMessage(deps, orgId, messageId, next);
   return next;

@@ -3753,7 +3753,7 @@
     "suggestions_many": "{{count}} propositions",
     "suggestions_other": "{{count}} propositions",
     "stat": {
-      "done": "tâches faites",
+      "done": "exécutions terminées",
       "stuck": "bloquées",
       "waiting": "vous attendent",
       "budget": "sur {{budget}} ce mois-ci"
@@ -3865,6 +3865,9 @@
     },
     "skip": "Ignorer",
     "skipped": "Ignorée",
+    "less": "Moins de ça",
+    "lessDone": "Plus de rappels de ce genre. Demandez-moi si vous voulez les retrouver.",
+    "keepDaily": "Garder chaque jour",
     "why": {
       "idle": "Aucun travail depuis 4 semaines, ni routine ni tâche ouverte.",
       "lightWork": "Son travail est assez léger pour un modèle plus petit."
@@ -21089,6 +21092,9 @@
       "autonomy_digest_other": "{{count}} alertes semblaient connues ou sans danger, je n'ai donc pas travaillé dessus :",
       "team_week": "La semaine de l’équipe, du {{from}} au {{to}}",
       "team_day": "Comment s'est passée la journée de l'équipe, jusqu'au {{day}}",
+      "lodi_slowed": "J’ai remarqué que les résumés quotidiens ne vous aident pas, alors j’écrirai moins souvent. Quand quelque chose a besoin de vous, je vous le dis quand même le jour même.",
+      "weekly_check_stopped": "J’ai arrêté votre routine de bilan hebdomadaire. La carte hebdomadaire que je vous envoie le vendredi la couvre déjà, avec des chiffres tirés directement des données. Demandez-moi si vous voulez récupérer la routine.",
+      "weekly_check_stoppedDaily": "J’ai arrêté votre routine de bilan hebdomadaire. Votre résumé quotidien vous dit déjà quand quelque chose a besoin de vous. Demandez-moi si vous voulez récupérer la routine.",
       "autonomy_loop": "J'ai arrêté de travailler là-dessus de moi-même. C'est revenu {{count}} fois en un jour ({{title}}). Dites-moi comment vous voulez que je le traite.",
       "mission_plan": "Plan pour « {{title}} » sur {{computer}}",
       "mission_planNoComputer": "Plan pour « {{title}} »",

@@ -3894,7 +3894,7 @@
     "suggestions_many": "{{count}} sugestii",
     "suggestions_other": "{{count}} sugestii",
     "stat": {
-      "done": "zadań zrobionych",
+      "done": "zakończone uruchomienia",
       "stuck": "utknęło",
       "waiting": "czeka na ciebie",
       "budget": "z {{budget}} w tym miesiącu"
@@ -4018,6 +4018,9 @@
     },
     "skip": "Odrzuć",
     "skipped": "Odrzucono",
+    "less": "Mniej takich",
+    "lessDone": "Koniec z takimi powiadomieniami. Poproś mnie, jeśli chcesz je przywrócić.",
+    "keepDaily": "Zostaw codziennie",
     "why": {
       "idle": "Od 4 tygodni bez pracy, bez rutyny i bez otwartego zadania.",
       "lightWork": "Praca jest na tyle lekka, że wystarczy mniejszy model."
@@ -21737,6 +21740,9 @@
       "autonomy_digest_other": "{{count}} alertu wyglądało na znane lub nieszkodliwe, więc się nimi nie zająłem:",
       "team_week": "Jak minął tydzień zespołu, od {{from}} do {{to}}",
       "team_day": "Jak minął dzień zespołu, do {{day}}",
+      "lodi_slowed": "Zauważyłem, że codzienne podsumowania ci nie pomagają, więc będę pisać rzadziej. Gdy coś będzie wymagać twojej uwagi, dam ci znać tego samego dnia.",
+      "weekly_check_stopped": "Zatrzymałem twoją rutynę cotygodniowego przeglądu. Karta tygodniowa, którą wysyłam w piątki, już to obejmuje, z liczbami wziętymi prosto z danych. Poproś mnie, jeśli chcesz ją przywrócić.",
+      "weekly_check_stoppedDaily": "Zatrzymałem twoją rutynę cotygodniowego przeglądu. Twoje codzienne podsumowanie już mówi ci, kiedy coś wymaga twojej uwagi. Poproś mnie, jeśli chcesz ją przywrócić.",
       "autonomy_loop": "Przestałem nad tym pracować z własnej inicjatywy. Wróciło {{count}} razy w ciągu dnia ({{title}}). Powiedz mi, jak mam to potraktować.",
       "mission_plan": "Plan dla „{{title}}” na komputerze {{computer}}",
       "mission_planNoComputer": "Plan dla „{{title}}”",

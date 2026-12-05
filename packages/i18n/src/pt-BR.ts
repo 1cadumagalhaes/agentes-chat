@@ -3852,7 +3852,7 @@ export const ptBR = {
     suggestions_one: "{{count}} sugestão",
     suggestions_other: "{{count}} sugestões",
     stat: {
-      done: "tarefas feitas",
+      done: "execuções concluídas",
       stuck: "travaram",
       waiting: "esperam você",
       budget: "de {{budget}} no mês",
@@ -3958,6 +3958,9 @@ export const ptBR = {
     },
     skip: "Dispensar",
     skipped: "Dispensada",
+    less: "Menos disso",
+    lessDone: "Sem mais avisos assim. Para voltar, me peça.",
+    keepDaily: "Manter diário",
     why: {
       idle: "Sem trabalho há 4 semanas, sem rotina e sem tarefa aberta.",
       lightWork: "O trabalho é leve o bastante para um modelo menor.",
@@ -21276,6 +21279,12 @@ export const ptBR = {
       autonomy_digest_other: "{{count}} alertas pareciam conhecidos ou inofensivos, então não trabalhei neles:",
       team_week: "Como foi a semana do time, de {{from}} a {{to}}",
       team_day: "Como foi o dia do time, até {{day}}",
+      lodi_slowed:
+        "Notei que os resumos diários não estão ajudando, então vou escrever menos. Quando algo precisar de você, aviso no mesmo dia.",
+      weekly_check_stopped:
+        "Parei a sua rotina de check semanal. O cartão semanal que mando às sextas já cobre isso, com números tirados direto dos registros. Se quiser a rotina de volta, me peça.",
+      weekly_check_stoppedDaily:
+        "Parei a sua rotina de check semanal. O seu resumo diário já avisa quando algo precisa de você. Se quiser a rotina de volta, me peça.",
       autonomy_loop:
         "Parei de trabalhar nisso por conta própria. Voltou {{count}} vezes em um dia ({{title}}). Me diz como você quer que eu trate.",
       mission_plan: "Plano para “{{title}}” no {{computer}}",

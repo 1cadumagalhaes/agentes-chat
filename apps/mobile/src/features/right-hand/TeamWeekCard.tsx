@@ -24,6 +24,7 @@ import {
   teamWeekApplyLabel,
   teamWeekCardOf,
   teamWeekDoneText,
+  teamWeekEndedKey,
   teamWeekGroups,
   teamWeekGroupTitle,
   teamWeekItemText,
@@ -31,6 +32,7 @@ import {
   teamWeekRowPlace,
   teamWeekRowState,
   teamWeekRowText,
+  teamWeekShowsCounts,
   teamWeekTitleKey,
 } from "@agenteschat/client/lib/team-week";
 import { useState } from "react";
@@ -171,6 +173,9 @@ function WeekCard({ message, card }: { message: Message; card: TeamWeekCard }) {
     } else
       await act.mutateAsync({ messageId: message.id, act: { rowId: row.id, text: teamWeekRowMessage(t, row, names) } });
   };
+  const less = (row: TeamWeekRow) =>
+    act.mutateAsync({ messageId: message.id, act: { rowId: row.id, less: true } }).catch(failed);
+  const ended = (row: TeamWeekRow) => t(teamWeekEndedKey(card, row, stateOf.get(row.id) ?? "open"));
   const applyAll = async () => {
     setApplying(true);
     try {
@@ -206,16 +211,26 @@ function WeekCard({ message, card }: { message: Message; card: TeamWeekCard }) {
             </Text>
           ) : null}
         </View>
-        <View style={styles.stats}>
-          {stat(String(stats.done), t("teamWeek.stat.done"))}
-          {stat(String(stats.stuck), t("teamWeek.stat.stuck"), stats.stuck > 0 ? c.danger : undefined)}
-          {stat(String(stats.waiting), t("teamWeek.stat.waiting"), stats.waiting > 0 ? c.amber : undefined)}
-          {/* The workspace's money: only on an administrator's card. */}
-          {stats.budgetNanoUsd > 0
-            ? stat(names.usd(stats.spentNanoUsd), t("teamWeek.stat.budget", { budget: names.usd(stats.budgetNanoUsd) }))
-            : null}
-        </View>
-        {card.worked.length > 0 ? (
+        {card.lead ? (
+          <Text variant="subhead" tone="ink" style={styles.weekLead}>
+            {card.lead}
+          </Text>
+        ) : null}
+        {teamWeekShowsCounts(card) ? (
+          <View style={styles.stats}>
+            {stat(String(stats.done), t("teamWeek.stat.done"))}
+            {stat(String(stats.stuck), t("teamWeek.stat.stuck"), stats.stuck > 0 ? c.danger : undefined)}
+            {stat(String(stats.waiting), t("teamWeek.stat.waiting"), stats.waiting > 0 ? c.amber : undefined)}
+            {/* The workspace's money: only on an administrator's card. */}
+            {stats.budgetNanoUsd > 0
+              ? stat(
+                  names.usd(stats.spentNanoUsd),
+                  t("teamWeek.stat.budget", { budget: names.usd(stats.budgetNanoUsd) }),
+                )
+              : null}
+          </View>
+        ) : null}
+        {teamWeekShowsCounts(card) && card.worked.length > 0 ? (
           <View style={styles.section}>
             <Text variant="cardKind">{t("teamWeek.worked")}</Text>
             {card.worked.map((w) => (
@@ -253,7 +268,10 @@ function WeekCard({ message, card }: { message: Message; card: TeamWeekCard }) {
                   line={text.line}
                   action={text.action}
                   doneText={teamWeekDoneText(t, row, lodiName)}
+                  endedText={ended(row)}
                   onOpen={() => void apply(row).catch(failed)}
+                  onLess={() => less(row)}
+                  busy={applying || act.isPending}
                 />
               );
             })}
@@ -283,7 +301,10 @@ function WeekCard({ message, card }: { message: Message; card: TeamWeekCard }) {
                         lead={!group.agentId}
                         title={text.title}
                         line={text.line}
+                        endedText={ended(row)}
                         proposal={proposals.find((p) => p.id === row.proposalId)}
+                        onLess={() => less(row)}
+                        busy={applying || act.isPending}
                       />
                     );
                   return (
@@ -296,6 +317,8 @@ function WeekCard({ message, card }: { message: Message; card: TeamWeekCard }) {
                       title={text.title}
                       line={text.line}
                       doneText={teamWeekDoneText(t, row, lodiName)}
+                      endedText={ended(row)}
+                      onLess={() => less(row)}
                       applying={applying}
                       busy={applying || act.isPending}
                       onToggle={() => setMarks((m) => ({ ...m, [row.id]: !(m[row.id] ?? markedAtFirst(row)) }))}
@@ -377,7 +400,10 @@ export function PlaceRow({
   line,
   action,
   doneText,
+  endedText,
   onOpen,
+  onLess,
+  busy = false,
 }: {
   /** A hairline above it: every row but the section's first. */
   divider: boolean;
@@ -388,7 +414,13 @@ export function PlaceRow({
   /** Where the tap goes ("Open conversation"), read after the row's words. */
   action: string;
   doneText: string;
+  /** What it says once it ended another way than done. Absent: "Dismissed" or "No longer applies". */
+  endedText?: string;
   onOpen: () => void;
+  /** "Less of this", under its words: that kind of row stops coming to the reader. Absent: none. */
+  onLess?: () => Promise<unknown>;
+  /** Anything the card sends is on its way. */
+  busy?: boolean;
 }) {
   const { t } = useTranslation();
   const c = useColors();
@@ -446,7 +478,13 @@ export function PlaceRow({
             </View>
           )}
         </PressScale>
-      ) : (
+      ) : null}
+      {state === "open" && onLess ? (
+        <View style={styles.placeLess}>
+          <LessAction onLess={onLess} busy={busy} />
+        </View>
+      ) : null}
+      {state === "open" ? null : (
         <View style={[styles.placeReach, styles.place]}>
           {lead}
           <View style={styles.fill} {...measure}>
@@ -462,13 +500,29 @@ export function PlaceRow({
               </Animated.View>
             ) : (
               <Text variant="footnote" tone="muted">
-                {t(state === "gone" ? "teamWeek.gone" : "teamWeek.skipped")}
+                {endedText ?? t(state === "gone" ? "teamWeek.gone" : "teamWeek.skipped")}
               </Text>
             )}
           </View>
         </View>
       )}
     </View>
+  );
+}
+
+/** "Less of this": one tap, and rows of that kind stop coming to the reader. */
+function LessAction({ onLess, busy }: { onLess: () => Promise<unknown>; busy: boolean }) {
+  const { t } = useTranslation();
+  const [going, setGoing] = useState(false);
+  return (
+    <RowAction
+      label={t("teamWeek.less")}
+      disabled={busy || going}
+      onPress={() => {
+        setGoing(true);
+        void onLess().finally(() => setGoing(false));
+      }}
+    />
   );
 }
 
@@ -484,10 +538,12 @@ function MarkRow({
   title,
   line,
   doneText,
+  endedText,
   applying,
   busy,
   onToggle,
   onSkip,
+  onLess,
 }: {
   row: TeamWeekRow;
   state: TeamWeekRowState;
@@ -497,12 +553,16 @@ function MarkRow({
   title: string;
   line: string;
   doneText: string;
+  /** What it says once it ended another way than done. */
+  endedText: string;
   /** The card's button is applying the marked rows: the marks hold still meanwhile. */
   applying: boolean;
   busy: boolean;
   onToggle: () => void;
   /** Dismiss: puts this one suggestion away for good. Absent on a row that has none. */
   onSkip?: () => Promise<unknown>;
+  /** "Less of this": that kind of row stops coming to the reader. */
+  onLess: () => Promise<unknown>;
 }) {
   const { t } = useTranslation();
   const c = useColors();
@@ -540,8 +600,8 @@ function MarkRow({
           </View>
         </PressScale>
         {/* Beside the line, not in it: its own target, and its own button for a screen reader. */}
-        {!marked && onSkip ? (
-          <View style={styles.side}>
+        <View style={styles.side}>
+          {!marked && onSkip ? (
             <RowAction
               label={t("teamWeek.skip")}
               disabled={busy || skipping}
@@ -550,8 +610,9 @@ function MarkRow({
                 void onSkip().finally(() => setSkipping(false));
               }}
             />
-          </View>
-        ) : null}
+          ) : null}
+          <LessAction onLess={onLess} busy={busy} />
+        </View>
       </View>
     );
   return (
@@ -571,7 +632,7 @@ function MarkRow({
             </Animated.View>
           ) : (
             <Text variant="footnote" tone="muted">
-              {t(state === "gone" ? "teamWeek.gone" : "teamWeek.skipped")}
+              {endedText}
             </Text>
           )}
         </View>
@@ -594,7 +655,10 @@ function FixRow({
   lead,
   title,
   line,
+  endedText,
   proposal,
+  onLess,
+  busy,
 }: {
   message: Message;
   row: FixRowData;
@@ -603,7 +667,12 @@ function FixRow({
   lead: boolean;
   title: string;
   line: string;
+  /** What it says once put away ("Dismissed", or "No more of these"). */
+  endedText: string;
   proposal: Proposal | undefined;
+  /** "Less of this": that kind of row stops coming to the reader. */
+  onLess: () => Promise<unknown>;
+  busy: boolean;
 }) {
   const { t } = useTranslation();
   const c = useColors();
@@ -618,7 +687,7 @@ function FixRow({
   // Put away before its review (an older card), or not read yet: the card's own words, or the suggestion's line.
   const words =
     state === "skipped"
-      ? t("teamWeek.skipped")
+      ? endedText
       : back
         ? t("rightHand.card.undone")
         : asBefore
@@ -653,6 +722,11 @@ function FixRow({
             </Animated.View>
           ) : proposal?.applicable && state !== "skipped" ? (
             <ApplyProposal id={proposal.id} row />
+          ) : null}
+          {state === "open" ? (
+            <View style={styles.fixLess}>
+              <LessAction onLess={onLess} busy={busy} />
+            </View>
           ) : null}
         </View>
       </View>
@@ -728,8 +802,14 @@ const styles = StyleSheet.create({
   tick: { width: TICK, height: TICK, borderRadius: TICK / 2, alignItems: "center", justifyContent: "center" },
   words: { flex: 1, minWidth: 0, gap: 2, marginLeft: 12 },
   // 12 from the words, and the word on the card's edge: RowAction pads its word 4 each side. Its 32 share the title's
-  // middle in the line's padding.
-  side: { marginLeft: 8, marginRight: -4 },
+  // middle in the line's padding. "Dismiss" and "Less of this" one over the other.
+  side: { marginLeft: 8, marginRight: -4, alignItems: "flex-end" },
+  // A place's "Less of this", under its words on their edge (RowAction pads its word 4).
+  placeLess: { flexDirection: "row", marginLeft: INDENT - 4, marginTop: REACH },
+  // A fix's "Less of this", under its words on their edge.
+  fixLess: { flexDirection: "row", marginLeft: -4 },
+  // The week's lead, above the numbers.
+  weekLead: { marginTop: 12 },
   foot: {
     marginTop: 14,
     marginHorizontal: -14,

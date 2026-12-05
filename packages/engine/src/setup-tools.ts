@@ -48,7 +48,7 @@ import { personBehindCall, relayedRefusal, relayedRequest } from "./requester";
 import { isRightHand } from "./right-hand";
 import { queueRightHandLook } from "./right-hand-approvals";
 import { liveLodiSwitches } from "./right-hand-lane";
-import { type LodiPrefsPatch, setLodiPrefs } from "./right-hand-prefs";
+import { type LodiPrefsPatch, readLodiPrefs, setLodiPrefs } from "./right-hand-prefs";
 import { bodyCode } from "./run-tools";
 import { REPORT_SCHEMA, SCHEDULE_INPUT } from "./schedule-tools";
 import { deletes, type WantedLine } from "./settings-proposals";
@@ -1268,7 +1268,7 @@ const SETUP_TOOLS_PERSONAL: Record<string, string> = {
   [OFFER_ANSWERS_TOOL]:
     "Ask the person one short question with answers to tap under it, in this conversation: each tap sends the answer as their own message (several at once with `multiple`), and they can always type instead. Use it for the questions that set their agents up (what they want help with, what takes most of their time, when they want to hear from their agents), one per turn, with `step` and `of` ('Pergunta 2 de 3'). The question shows as your message: write nothing else in this turn and end it. Their answer comes as their next message.",
   [PROPOSE_TEAM_TOOL]:
-    "Propose several agents for this person with ONE card in this conversation: each agent with its face, name, role, a line on what it does, 1 to 3 routines, plus 1 or 2 skills, a line on what waits for the person's approval and your own weekly look at how their agents did. Each agent lives in its DM with the person, where its routines report: leave its `channel` out, unless they asked for a group conversation for it (a new channel is then created with them). Whoever may create agents creates them all in one click on the card, adjusts an agent first or dismisses it. Use it to set up or redo their agents (2 to 4 agents usually), never one propose_agent card per agent then. Nothing exists until they click: never say it does. A newer card here replaces the open one.",
+    "Propose several agents for this person with ONE card in this conversation: each agent with its face, name, role, a line on what it does, 1 to 3 routines, plus 1 or 2 skills, and a line on what waits for the person's approval. Each agent lives in its DM with the person, where its routines report: leave its `channel` out, unless they asked for a group conversation for it (a new channel is then created with them). Whoever may create agents creates them all in one click on the card, adjusts an agent first or dismisses it. Use it to set up or redo their agents (2 to 4 agents usually), never one propose_agent card per agent then. Nothing exists until they click: never say it does. A newer card here replaces the open one.",
 };
 
 /** Posts an agent's card where it goes (`cardPlace`) and announces it. */
@@ -1588,6 +1588,11 @@ function rightHandCards(deps: { pubsub?: PubSub }): ToolDefinition[] {
           off: { type: "boolean", description: "True stops it; false starts it again." },
           day: { type: "string", enum: [...WEEK_DAYS], description: "The weekly card's day." },
           hour: { type: "integer", minimum: 0, maximum: 23 },
+          as_before: {
+            type: "boolean",
+            description:
+              "True: the daily summary comes every day again and every kind of row comes back, those they tapped 'Less of this' on and those that faded while cards went unread. What 'Keep it daily' asks, in any language.",
+          },
           ...Object.fromEntries(
             ownSwitches.map((o) => [
               o.input,
@@ -1609,7 +1614,17 @@ function rightHandCards(deps: { pubsub?: PubSub }): ToolDefinition[] {
           if (typeof input.hour === "number" && !card)
             return { content: "Say which card the hour is for: card: day or card: week.", isError: true };
           const day = WEEK_DAYS.indexOf(str(input.day) as (typeof WEEK_DAYS)[number]);
+          const before =
+            input.as_before === true ? (await readLodiPrefs(ctx.db, ctx.orgId, forUserId)).prefs.weights : null;
           const patch: LodiPrefsPatch = {
+            ...(before
+              ? {
+                  pace: "daily" as const,
+                  ignored: 0,
+                  keepDaily: true,
+                  weights: Object.fromEntries(Object.keys(before).map((k) => [k, 0])),
+                }
+              : {}),
             ...(typeof input.off === "boolean" && card !== "day" ? { weekOff: input.off } : {}),
             ...(typeof input.off === "boolean" && card !== "week" ? { dayOff: input.off } : {}),
             ...(day >= 0 ? { day } : {}),
@@ -1624,7 +1639,7 @@ function rightHandCards(deps: { pubsub?: PubSub }): ToolDefinition[] {
               "Saved, for them only.",
               next.dayOff
                 ? "Daily summary: off."
-                : `Daily summary: every day at ${next.dayHour}:00 (${next.dayTimezone}), on days with something to say.`,
+                : `Daily summary: at ${next.dayHour}:00 (${next.dayTimezone}), on days with something waiting on them, a failed run or a stalled step.${before ? " Back to every day, every kind of row." : ""}`,
               !admin
                 ? ""
                 : next.weekOff
@@ -1661,7 +1676,7 @@ const setTeamWeekDoes = (personal: boolean, own: readonly { does: string }[]) =>
     personal ? "look at how their agents did (`card: week`" : "'Semana da equipe' (`card: week`, admins only"
   }, Fridays at 17h in the workspace's time zone).${
     own.length ? ` Also turns ${own.map((o) => o.does).join(" and ")} off or on.` : ""
-  } Use it when they ask you to stop one, send it again, or on another day or hour ('me manda isso todo dia às 8h'). It changes only what they get.`;
+  } The daily one slows down by itself when cards go unread, and a kind of row they tapped 'Less of this' on stops: \`as_before\` brings both back. Use it when they ask you to stop one, send it again, or on another day or hour ('me manda isso todo dia às 8h'). It changes only what they get.`;
 
 /** The right hand's own switches a person may ask it to flip, as `set_team_week` takes them. */
 const OWN_SWITCHES = [

@@ -3744,7 +3744,7 @@
     "suggestions_many": "{{count}} sugerencias",
     "suggestions_other": "{{count}} sugerencias",
     "stat": {
-      "done": "tareas hechas",
+      "done": "ejecuciones terminadas",
       "stuck": "se trabaron",
       "waiting": "te esperan",
       "budget": "de {{budget}} este mes"
@@ -3856,6 +3856,9 @@
     },
     "skip": "Descartar",
     "skipped": "Descartada",
+    "less": "Menos de esto",
+    "lessDone": "No más avisos así. Pídemelo si los quieres de vuelta.",
+    "keepDaily": "Mantener diario",
     "why": {
       "idle": "Sin trabajo desde hace 4 semanas, sin rutina y sin tarea abierta.",
       "lightWork": "Su trabajo es lo bastante ligero para un modelo más pequeño."
@@ -20997,6 +21000,9 @@
       "autonomy_digest_other": "{{count}} alertas parecían conocidas o inofensivas, así que no trabajé en ellas:",
       "team_week": "Cómo fue la semana del equipo, del {{from}} al {{to}}",
       "team_day": "Cómo fue el día del equipo, hasta el {{day}}",
+      "lodi_slowed": "Noté que los resúmenes diarios no te están ayudando, así que escribiré menos. Cuando algo te necesite, te aviso el mismo día.",
+      "weekly_check_stopped": "Detuve tu rutina de revisión semanal. La tarjeta semanal que te envío los viernes ya lo cubre, con números tomados directamente de los registros. Pídemelo si quieres la rutina de vuelta.",
+      "weekly_check_stoppedDaily": "Detuve tu rutina de revisión semanal. Tu resumen diario ya te avisa cuando algo te necesita. Pídemelo si quieres la rutina de vuelta.",
       "autonomy_loop": "Dejé de trabajar en esto por mi cuenta. Volvió {{count}} veces en un día ({{title}}). Dime cómo quieres que lo maneje.",
       "mission_plan": "Plan para “{{title}}” en {{computer}}",
       "mission_planNoComputer": "Plan para “{{title}}”",

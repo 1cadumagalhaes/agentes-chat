@@ -3601,7 +3601,7 @@
     "suggestions_one": "{{count}} suggestie",
     "suggestions_other": "{{count}} suggesties",
     "stat": {
-      "done": "taken gedaan",
+      "done": "runs voltooid",
       "stuck": "liepen vast",
       "waiting": "wachten op jou",
       "budget": "van {{budget}} deze maand"
@@ -3701,6 +3701,9 @@
     },
     "skip": "Negeren",
     "skipped": "Genegeerd",
+    "less": "Minder hiervan",
+    "lessDone": "Geen meldingen meer zoals deze. Vraag het me als je ze terug wilt.",
+    "keepDaily": "Dagelijks houden",
     "why": {
       "idle": "Al 4 weken geen werk, geen routine en geen open taak.",
       "lightWork": "Het werk is licht genoeg voor een kleiner model."
@@ -20519,6 +20522,9 @@
       "autonomy_digest_other": "{{count}} meldingen leken bekend of onschuldig, dus ik heb er niet aan gewerkt:",
       "team_week": "Hoe de week van het team ging, {{from}} tot {{to}}",
       "team_day": "Hoe de dag van het team ging, tot {{day}}",
+      "lodi_slowed": "Ik merkte dat de dagelijkse samenvattingen je niet helpen, dus ik schrijf minder vaak. Als er iets is dat jou nodig heeft, zeg ik het je nog steeds dezelfde dag.",
+      "weekly_check_stopped": "Ik heb je routine voor de weekcheck gestopt. De weekkaart die ik je op vrijdag stuur dekt dat al, met cijfers rechtstreeks uit de gegevens. Vraag het me als je de routine terug wilt.",
+      "weekly_check_stoppedDaily": "Ik heb je routine voor de weekcheck gestopt. Je dagelijkse samenvatting laat je al weten wanneer iets jou nodig heeft. Vraag het me als je de routine terug wilt.",
       "autonomy_loop": "Ik ben er uit mezelf mee gestopt. Het kwam {{count}} keer op een dag terug ({{title}}). Zeg me hoe je wilt dat ik ermee omga.",
       "mission_plan": "Plan voor “{{title}}” op {{computer}}",
       "mission_planNoComputer": "Plan voor “{{title}}”",
