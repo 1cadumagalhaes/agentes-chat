@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { workAuraReach } from "@agenteschat/ui/agent/aura";
+import { workAuraWidth } from "@agenteschat/ui/agent/aura";
 
 /*
  * The conversation's bar on iOS (ADR 0128 addendum of 2026-12-02): the system's back button, the pill in the middle of
@@ -124,16 +124,21 @@ describe("a bar button's count and its menu's rows", () => {
 });
 
 describe("the agent's face on the pill", () => {
-  test("its aura stays inside the pill's curve, and the face keeps one frame as it and its badge come and go", () => {
-    // The largest side whose aura keeps inside the pill's 22-point curve (the face's middle is the curve's): a fine
-    // line right outside the face, so the 32-point face's own. The pill's face stands bare, the line round its tile.
-    let side = 44 - 2;
-    while (workAuraReach(side) > 44 / 2 - 1) side -= 1;
-    expect(side).toBe(32);
-    expect(workAuraReach(side)).toBeLessThanOrEqual(21);
-    expect(src("features/chat/HeaderPill.tsx")).toContain("export const LEAD_AURA = auraWithin(HEIGHT / 2 - 1);");
-    expect(src("agent/AuraFace.tsx")).toContain("while (side > 1 && workAuraReach(side) > radius) side -= 1;");
+  test("a round face in the pill's curve, its aura round too, and one frame as it and its badge come and go", () => {
+    // The face's tile is a circle at the pill's end (its corner half its 32 points), its middle the curve's middle; its
+    // aura a circle right outside it (`round`): 16 + 2 from the middle, 4 inside the pill's 22-point curve all along.
+    const pill = src("features/chat/HeaderPill.tsx");
+    expect(pill).toContain("const PAD_LEFT = (HEIGHT - LEAD) / 2 - BORDER;");
+    expect(pill).toContain("export const LEAD_RADIUS = LEAD / 2;");
+    expect(pill).toContain("export const LEAD_AURA = LEAD;");
+    expect(32 / 2 + workAuraWidth(32)).toBe(44 / 2 - 4);
+    const aura = src("agent/AuraFace.tsx");
+    expect(aura).toContain("const r = (round ? side / 2 : side * 0.3) + by;");
+    expect(aura).not.toContain("auraWithin");
     const pills = src("features/chat/screen/pills.tsx");
+    // A person's face and an agent's framed face (the sky in a circle) take the same round corner.
+    expect(pills.match(/radius=\{LEAD_RADIUS\}/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(pills).not.toContain("framed={false}");
     // Sized for the pill on every bar, where the aura comes and goes with each reply and its tasks' work.
     expect(pills).toContain("auraSize={LEAD_AURA}");
     expect(pills).toContain("const glowing = Boolean(agentId) && (aura || busy);");
@@ -144,8 +149,13 @@ describe("the agent's face on the pill", () => {
     const face = src("features/shared/Face.tsx");
     expect(face.match(/<AuraFace /g)).toHaveLength(1);
     expect(face).toContain("return aura || auraSize !== undefined ? (");
-    expect(face).toContain("<AuraFace color={color} size={size} side={auraSize} on={aura}>");
-    expect(face.match(/inAura\(face, look\.color, size, aura, auraSize\)/g)).toHaveLength(2);
+    expect(face).toContain("<AuraFace color={color} size={size} side={auraSize} round={round} on={aura}>");
+    expect(face.match(/inAura\(face, look\.color, size, aura, auraSize, isRound\(/g)).toHaveLength(2);
+    // A round tile is a corner of half its side or more: its aura and its presence badge follow the curve.
+    expect(face).toContain(
+      "const isRound = (size: number, radius: number | undefined) => radius !== undefined && radius * 2 >= size;",
+    );
+    expect(src("ui/PresenceBadge.tsx")).toContain("const curve = round ? size * (0.5 - 0.3) * (1 - Math.SQRT1_2) : 0;");
     expect(face).not.toMatch(/aura \? \(\s*<AuraFace/);
     // At work by default: a face in "run" or "think" wears its aura wherever it is drawn.
     expect(face).toContain('aura = mode === "run" || mode === "think",');
@@ -154,7 +164,6 @@ describe("the agent's face on the pill", () => {
     const badge = src("ui/PresenceBadge.tsx");
     expect(badge).toContain("if (!presence && !keep) return <>{children}</>;");
     // Off, the frame draws no aura and runs no clock; the aura keeps its place among the children.
-    const aura = src("agent/AuraFace.tsx");
     expect(aura).toContain("const clock = useAuraClock(on && !reduced && !paused);");
     expect(aura.match(/\{on \? \(\s*<Canvas/g)).toHaveLength(1);
   });

@@ -1130,8 +1130,10 @@ export const featureKeysEn = {
     title: "Search",
     short: "Search",
     recent: "Recent",
-    placeholder: "Search chats, agents, messages",
+    placeholder: "Search people, agents, messages",
     actions: "Actions",
+    /** The workspace's people whose name or handle has the words; a tap opens the DM with them. */
+    people: "People",
     agents: "Agents",
     conversations: "Chats",
     messages: "Messages",
