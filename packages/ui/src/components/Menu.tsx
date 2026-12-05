@@ -58,14 +58,26 @@ export function MoreMenu({
   label,
   children,
   disabled,
+  loading,
+  plain,
+  tabIndex,
+  title,
   className,
   side,
   onClosed,
 }: {
   /** The trigger's and the menu's name ("Actions for Ada"); "More options" in the person's language by default. */
   label?: string;
+  /** The trigger's hover words when shorter than its name ("More actions" for "More actions: Fix the link"). */
+  title?: string;
   children: ReactNode;
   disabled?: boolean;
+  /** What one of its entries started is still running (the trigger keeps its size). */
+  loading?: boolean;
+  /** A bordered trigger at the size of the plain buttons beside it (a details pane's actions). */
+  plain?: boolean;
+  /** -1 in a list whose rows take the keys (a slide rail): the row reaches it, Tab skips it. */
+  tabIndex?: number;
   /** On the trigger (a row's place for it). */
   className?: string;
   side?: "top" | "bottom" | "left" | "right";
@@ -81,13 +93,16 @@ export function MoreMenu({
       onClosed={onClosed}
       trigger={
         <Button
-          variant="ghost"
-          size="sm"
+          variant={plain ? undefined : "ghost"}
+          size={plain ? undefined : "sm"}
           iconOnly
           icon="more"
           className={cx("ac-more", className)}
           disabled={disabled}
+          loading={loading}
+          tabIndex={tabIndex}
           aria-label={name}
+          title={title ?? name}
         />
       }
     >

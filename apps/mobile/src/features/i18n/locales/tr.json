@@ -291,7 +291,7 @@
   },
   "new": {
     "title": "Yeni",
-    "chat": "Şununla sohbet…",
+    "chat": "Şununla sohbet",
     "name": "Ad",
     "channelFine": "Bir ekip ya da konu için.",
     "channelPersonal": "Grup sohbeti",
@@ -1365,7 +1365,7 @@
       "canceled": "İptal edildi"
     },
     "columnEmpty": "Şimdilik burada bir şey yok.",
-    "commentHere": "Yorum yazın…",
+    "commentHere": "Yorum yazın",
     "state": {
       "running": "Çalışıyor",
       "waiting": "Sizi bekliyor",

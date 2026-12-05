@@ -184,7 +184,6 @@ export function ConsultationDialog({
           )
         }
         closeLabel={t("common.close")}
-        width={620}
         className="consult-dialog"
       >
         {several && picked && (

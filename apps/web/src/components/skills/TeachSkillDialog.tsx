@@ -227,7 +227,6 @@ export function TeachSkillDialog({
       onOpenChange={onOpenChange}
       title={t("skills.page.teachNew")}
       closeLabel={t("common.close")}
-      width={560}
       unsaved={words.trim().length > 0 && !save.isSuccess}
     >
       <Locked when={busy}>

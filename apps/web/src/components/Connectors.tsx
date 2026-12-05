@@ -61,8 +61,8 @@ import {
   Input,
   List,
   Locked,
-  Menu,
   MenuItem,
+  MoreMenu,
 } from "@agenteschat/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -811,24 +811,13 @@ export function ConnectorsSection({
               </p>
             </div>
             {current.mayChange && current.more.length > 0 && (
-              <Menu
-                align="end"
-                label={t("connectors.actionsName", { name: current.name })}
-                trigger={
-                  <Button
-                    variant="ghost"
-                    iconOnly
-                    icon="more"
-                    aria-label={t("connectors.actionsName", { name: current.name })}
-                  />
-                }
-              >
+              <MoreMenu label={t("connectors.actionsName", { name: current.name })}>
                 {current.more.map((m) => (
                   <MenuItem key={m.id} icon={m.icon} onSelect={m.run}>
                     {m.label}
                   </MenuItem>
                 ))}
-              </Menu>
+              </MoreMenu>
             )}
           </div>
           {current.mayChange ? (
@@ -1038,7 +1027,7 @@ function RenameDialog({ item, onClose }: { item: ConnectedItem | null; onClose: 
       onOpenChange={(o) => !o && onClose()}
       title={t("connectors.renameTitle", { name })}
       closeLabel={t("common.close")}
-      width={440}
+      size="sm"
     >
       <form
         onSubmit={(e) => {
@@ -1109,7 +1098,7 @@ function DisconnectDialog({
       title={t(theirs ? "connectors.personal.removeTitle" : "connectors.disconnectTitle", { name })}
       description={using > 0 ? t("connectors.disconnectText", { count: using }) : t("connectors.disconnectTextNone")}
       closeLabel={t("common.close")}
-      width={440}
+      size="sm"
     >
       {item?.viaComposio && (
         <DialogBody>
@@ -1280,7 +1269,7 @@ function TakeOffDialog({
       onOpenChange={(o) => !o && onClose()}
       title={t("connectors.personal.takeOffTitle", { name })}
       closeLabel={t("common.close")}
-      width={440}
+      size="sm"
     >
       <DialogBody>
         <ul className="connected-takeoff">
@@ -1334,7 +1323,7 @@ function MoveToTeamDialog({ item, onClose }: { item: ConnectedItem | null; onClo
       title={t("connectors.personal.moveTitle", { name })}
       description={t("connectors.personal.moveText")}
       closeLabel={t("common.close")}
-      width={440}
+      size="sm"
     >
       <DialogFooter>
         <Button disabled={move.isPending} onClick={onClose}>

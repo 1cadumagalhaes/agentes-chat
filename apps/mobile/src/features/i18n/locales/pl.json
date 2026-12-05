@@ -309,7 +309,7 @@
   },
   "new": {
     "title": "Nowe",
-    "chat": "Czat z…",
+    "chat": "Czat z",
     "name": "Nazwa",
     "channelFine": "Dla zespołu albo tematu.",
     "channelPersonal": "Rozmowa grupowa",
@@ -1531,7 +1531,7 @@
       "canceled": "Anulowane"
     },
     "columnEmpty": "Na razie nic tu nie ma.",
-    "commentHere": "Skomentuj…",
+    "commentHere": "Skomentuj",
     "state": {
       "running": "W pracy",
       "waiting": "Czeka na ciebie",

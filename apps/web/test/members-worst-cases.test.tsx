@@ -98,8 +98,8 @@ async function menuOf(row: HTMLElement) {
 }
 
 const agentRow = (name: string) =>
-  [...screen().getByRole("region", { name: "Agentes" }).querySelectorAll<HTMLElement>(".ac-foldrow")].find((row) =>
-    row.querySelector("b")?.textContent?.startsWith(name),
+  [...screen().getByRole("region", { name: "Agentes" }).querySelectorAll<HTMLElement>(".ac-disclosure--row")].find(
+    (row) => row.querySelector("b")?.textContent?.startsWith(name),
   ) as HTMLElement;
 
 describe("Pessoas", () => {
@@ -173,12 +173,13 @@ describe("Pessoas", () => {
 describe("Agentes", () => {
   test("closed: the glyph, the name and who answers for it, a word only when its plan needs someone", async () => {
     await open();
-    const rows = screen().getByRole("region", { name: "Agentes" }).querySelectorAll(".ac-foldrow");
+    const rows = screen()
+      .getByRole("region", { name: "Agentes" })
+      .querySelectorAll<HTMLDetailsElement>(".ac-disclosure--row");
     expect(rows).toHaveLength(40);
     for (const row of rows) {
       const head = row.querySelector(".ac-foldrow__head") as HTMLElement;
-      expect(head.getAttribute("aria-expanded")).toBe("false");
-      expect((row.querySelector(".ac-foldrow__fold") as HTMLElement).inert).toBe(true);
+      expect(row.open).toBe(false);
       expect(head.querySelector(".ac-planmeter")).toBeNull();
     }
     const said = (name: string) => {
@@ -200,12 +201,12 @@ describe("Agentes", () => {
 
   test("open: the account, the bar and when it renews, and the way to the agent's page. Each row opens on its own", async () => {
     await open();
-    const quase = agentRow("Quase");
-    const head = within(quase).getByRole("button", { name: /^Quase · Suporte/ });
+    const quase = agentRow("Quase") as HTMLDetailsElement;
+    const head = quase.querySelector(".ac-foldrow__head") as HTMLElement;
+    expect(head.textContent).toStartWith("Quase · Suporte");
     await act(async () => fireEvent.click(head));
-    expect(head.getAttribute("aria-expanded")).toBe("true");
-    const fold = quase.querySelector(".ac-foldrow__fold") as HTMLElement;
-    expect(fold.inert).toBe(false);
+    expect(quase.open).toBe(true);
+    const fold = quase.querySelector(".ac-disclosure__body") as HTMLElement;
     expect(fold.querySelector(".ac-planmeter__line")?.textContent).toBe("Claude 2 · semana 95% · 5h 3%");
     expect(fold.querySelector(".ac-planmeter__state")?.textContent).toStartWith("Quase no limite · renova ");
     expect(within(fold).getByRole("meter")).toBeTruthy();
@@ -214,9 +215,9 @@ describe("Agentes", () => {
     );
     // No AI account: one quiet line says so over the way to its page.
     const none = agentRow("Sem conta");
-    await act(async () => fireEvent.click(within(none).getByRole("button", { name: /^Sem conta/ })));
-    expect(none.querySelector(".ac-foldrow__more")?.textContent).toBe("Sem IA conectadaVer perfil");
+    await act(async () => fireEvent.click(none.querySelector(".ac-foldrow__head") as HTMLElement));
+    expect(none.querySelector(".ac-disclosure__body")?.textContent).toBe("Sem IA conectadaVer perfil");
     // The first stays open.
-    expect(head.getAttribute("aria-expanded")).toBe("true");
+    expect(quase.open).toBe(true);
   });
 });

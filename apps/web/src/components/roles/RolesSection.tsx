@@ -38,6 +38,7 @@ import {
   Menu,
   MenuItem,
   MenuSeparator,
+  MoreMenu,
   PageHeader,
   RoleMark,
   SavedNote,
@@ -692,20 +693,7 @@ function RoleHead({
             />
           )}
           {(invites || copies || up || down || deletes) && role && (
-            <Menu
-              align="end"
-              label={t("rolesPage.more")}
-              trigger={
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  iconOnly
-                  icon="more"
-                  aria-label={t("rolesPage.more")}
-                  title={t("rolesPage.more")}
-                />
-              }
-            >
+            <MoreMenu label={t("rolesPage.more")}>
               {invites && (
                 <MenuItem icon="personAdd" onSelect={() => invite?.open({ roleIds: [role.id] })}>
                   {t("rolesPage.inviteWith")}
@@ -733,7 +721,7 @@ function RoleHead({
                   {t("rolesPage.delete")}
                 </MenuItem>
               )}
-            </Menu>
+            </MoreMenu>
           )}
         </span>
       </div>

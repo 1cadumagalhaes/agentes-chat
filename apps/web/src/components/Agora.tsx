@@ -29,9 +29,9 @@ import {
   cx,
   GroupHeading,
   Icon,
-  Menu,
   MenuItem,
   MenuSeparator,
+  MoreMenu,
   Popover,
   Spinner,
 } from "@agenteschat/ui";
@@ -443,28 +443,14 @@ function AgoraRow({
       </RowName>
       <span className="agora-row__time ac-num">{held ? <Spinner size={14} /> : time}</span>
       {actions.length > 0 ? (
-        <Menu
-          align="end"
-          label={title}
-          trigger={
-            <Button
-              size="sm"
-              variant="ghost"
-              iconOnly
-              icon="more"
-              className="agora-row__more"
-              disabled={held}
-              aria-label={`${t("agora.actions")}: ${title}`}
-            />
-          }
-        >
+        <MoreMenu label={`${t("agora.actions")}: ${title}`} className="agora-row__more" disabled={held}>
           {actions.flatMap((a) => [
             ...(a.apart ? [<MenuSeparator key={`${a.key}-apart`} />] : []),
             <MenuItem key={a.key} icon={a.icon} danger={a.danger} onSelect={a.run}>
               {a.label}
             </MenuItem>,
           ])}
-        </Menu>
+        </MoreMenu>
       ) : (
         <span aria-hidden="true" />
       )}

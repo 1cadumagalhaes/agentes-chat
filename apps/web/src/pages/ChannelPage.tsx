@@ -198,6 +198,7 @@ import {
   AppMark,
   Avatar,
   Button,
+  CloseButton,
   Composer,
   type ComposerCommand,
   ComposerFile,
@@ -222,7 +223,6 @@ import {
   isIdHandle,
   Locked,
   Mention,
-  Menu,
   MenuCheckboxItem,
   MenuItem,
   MenuRadioGroup,
@@ -230,6 +230,7 @@ import {
   Message,
   MessageLookContext,
   MessageText,
+  MoreMenu,
   mayTakeFocus,
   OPEN_LAYER,
   PixelSpinner,
@@ -5381,14 +5382,7 @@ export const TimelineMessage = memo(function TimelineMessage({
                   </span>
                 </p>
                 {live.agentId && <FailedRunFix code={live.errorCode} agentId={live.agentId} />}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  iconOnly
-                  icon="close"
-                  aria-label={t("common.close")}
-                  onClick={() => dismissRun(live.runId)}
-                />
+                <CloseButton onClick={() => dismissRun(live.runId)} />
               </div>
             )}
             <LiveTools work={live.work ?? []} agentName={name} color={colorOf(agent)} stopped />
@@ -5921,19 +5915,9 @@ function ChannelDetails({
             <span className="small muted">{agentLine(r)}</span>
           </span>
           {r.setsReply && (
-            <Menu
-              align="end"
+            <MoreMenu
               label={t("channelMembers.actions", { name: r.name })}
-              trigger={
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  iconOnly
-                  icon="more"
-                  aria-label={t("channelMembers.actions", { name: r.name })}
-                  disabled={autoReply.isPending && autoReply.variables?.agentId === r.id}
-                />
-              }
+              disabled={autoReply.isPending && autoReply.variables?.agentId === r.id}
             >
               <MenuRadioGroup
                 label={t("channelMembers.replyHeading", agentGrammar(r.name))}
@@ -5984,7 +5968,7 @@ function ChannelDetails({
                   </MenuItem>
                 </>
               )}
-            </Menu>
+            </MoreMenu>
           )}
         </div>
       ))}
@@ -6001,23 +5985,11 @@ function ChannelDetails({
           </span>
           {/* Not on my own row: removing myself from my own list reads as a mistake. */}
           {editable && r.id !== me.user.id && (
-            <Menu
-              align="end"
-              label={t("channelMembers.actions", { name: r.name })}
-              trigger={
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  iconOnly
-                  icon="more"
-                  aria-label={t("channelMembers.actions", { name: r.name })}
-                />
-              }
-            >
+            <MoreMenu label={t("channelMembers.actions", { name: r.name })}>
               <MenuItem icon="close" danger onSelect={() => setRemoving({ kind: "person", id: r.id, name: r.name })}>
                 {t("channelMembers.remove")}
               </MenuItem>
-            </Menu>
+            </MoreMenu>
           )}
         </div>
       ))}
@@ -6035,7 +6007,6 @@ function ChannelDetails({
     <>
       <Dialog
         open={open && !adding && !removing && !goingPublic && !deleting}
-        width={editable ? 760 : 600}
         onOpenChange={(o) => (o ? onOpenChange(o) : leave())}
         subtitle={t("channel.detailsSub", {
           category: sectorName,
@@ -6225,7 +6196,7 @@ function ChannelDetails({
           agentGrammar(removing?.name ?? ""),
         )}
         closeLabel={t("common.close")}
-        width={440}
+        size="sm"
       >
         <DialogFooter>
           <Button onClick={() => setRemoving(null)}>{t("common.cancel")}</Button>
@@ -6240,7 +6211,7 @@ function ChannelDetails({
         title={t("newChannel.publicTitle", { channel: channel.name })}
         description={t("newChannel.publicBody")}
         closeLabel={t("common.close")}
-        width={440}
+        size="sm"
       >
         <DialogFooter>
           <Button onClick={() => setGoingPublic(false)}>{t("common.cancel")}</Button>

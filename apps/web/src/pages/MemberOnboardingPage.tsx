@@ -350,7 +350,7 @@ export function MemberOnboardingPage({ orgId, returned = null }: { orgId: string
           title={t("onboarding.flow.ai.skipTitle")}
           description={t("onboarding.flow.ai.skipText", who)}
           closeLabel={t("common.close")}
-          width={460}
+          size="sm"
         >
           <DialogFooter>
             <Button loading={leaving} disabled={leaving} onClick={() => toAgent()}>

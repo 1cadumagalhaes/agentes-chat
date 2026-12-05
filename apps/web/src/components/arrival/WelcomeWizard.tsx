@@ -124,7 +124,6 @@ export function WelcomeWizard({ onDone }: { onDone: (handOff: boolean) => void }
       onOpenChange={(open) => !open && onDone(true)}
       title={title}
       closeLabel={t("common.close")}
-      width={600}
       bare
       // Enter goes on: the dialog starts on its main button, which stays the same one from step to step.
       initialFocus={go}

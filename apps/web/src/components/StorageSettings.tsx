@@ -336,7 +336,7 @@ function InUse({ config, place, onEdit }: { config: StorageConfig; place: string
         title={t("storage.backTitle", { place })}
         description={t("storage.backText", { place })}
         closeLabel={t("common.close")}
-        width={440}
+        size="sm"
       >
         <DialogFooter>
           <Button onClick={() => setConfirm(false)}>{t("common.cancel")}</Button>
@@ -440,7 +440,6 @@ function ConnectDialog({
         title={t("storage.connect.pickTitle")}
         description={t("storage.connect.pickText")}
         closeLabel={t("common.close")}
-        width={560}
       >
         <DialogBody>
           <OptionLinks
@@ -577,7 +576,6 @@ function ProviderSteps({
       title={t(`storage.connect.${editing ? "editTitle" : "title"}.${provider}`)}
       description={editing ? t("storage.connect.editLede") : t(`storage.connect.lede.${provider}`)}
       closeLabel={t("common.close")}
-      width={560}
       unsaved={dirty}
     >
       <DialogBody>

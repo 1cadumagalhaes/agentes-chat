@@ -291,7 +291,7 @@
   },
   "new": {
     "title": "Neu",
-    "chat": "Chatten mit…",
+    "chat": "Chatten mit",
     "name": "Name",
     "channelFine": "Für ein Team oder ein Thema.",
     "channelPersonal": "Gruppenunterhaltung",
@@ -1365,7 +1365,7 @@
       "canceled": "Abgebrochen"
     },
     "columnEmpty": "Hier ist gerade nichts.",
-    "commentHere": "Kommentieren…",
+    "commentHere": "Kommentieren",
     "state": {
       "running": "Arbeitet",
       "waiting": "Wartet auf dich",

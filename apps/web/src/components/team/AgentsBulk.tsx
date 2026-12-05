@@ -12,14 +12,14 @@ import {
 } from "@agenteschat/client/lib/agents-bulk";
 import { managesAgent } from "@agenteschat/client/lib/audience";
 import { AUTO } from "@agenteschat/client/lib/providers";
-import { Button, Dialog, DialogBody, DialogFooter, Field, Locked, Select, SettingNote } from "@agenteschat/ui";
+import { BulkBar, Button, Dialog, DialogBody, DialogFooter, Field, Locked, Select, SettingNote } from "@agenteschat/ui";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NO_OWNER, OwnerSelect } from "@/components/AgentFields";
 import { UseOnAgentsDialog } from "@/components/ai/UseOnAgents";
 import { useOrg } from "@/components/org-context";
-import { SelectionBar } from "@/components/SelectionBar";
 import { useDirectory } from "@/hooks/useDirectory";
+import { workArea } from "@/lib/work-area";
 import { useUndoToast } from "./bulk-toast";
 
 /*
@@ -47,28 +47,22 @@ export function AgentsBulkBar({
   const [open, setOpen] = useState<Open | null>(null);
   const button = (key: Open, icon: "bulb" | "members" | "person") => (
     <Button size="sm" variant="ghost" icon={icon} onClick={() => setOpen(key)}>
-      <span className="drive-selbar__label">{t(`team.list.bulk.${key}`)}</span>
+      {t(`team.list.bulk.${key}`)}
     </Button>
   );
   const names = toast.names(picked.map((a) => a.id));
   return (
     <>
-      <SelectionBar label={t("team.list.bulk.label")}>
-        <span className="drive-selbar__count">{t("team.agents", { count: picked.length })}</span>
+      <BulkBar
+        label={t("team.list.bulk.label")}
+        count={t("team.agents", { count: picked.length })}
+        clear={{ label: t("team.list.bulk.clear"), onClear }}
+        container={workArea()}
+      >
         {button("ai", "bulb")}
         {groups.length > 0 && button("sector", "members")}
         {button("owner", "person")}
-        <span className="drive-selbar__sep" aria-hidden="true" />
-        <Button
-          size="sm"
-          variant="ghost"
-          iconOnly
-          icon="close"
-          aria-label={t("team.list.bulk.clear")}
-          title={t("team.list.bulk.clear")}
-          onClick={onClear}
-        />
-      </SelectionBar>
+      </BulkBar>
       {open === "ai" && (
         <UseOnAgentsDialog
           initial={{ brain: "model", model: AUTO }}
@@ -121,7 +115,7 @@ function BulkDialog({
       title={title}
       description={names}
       closeLabel={t("common.close")}
-      width={440}
+      size="sm"
     >
       <form
         style={{ display: "contents" }}
