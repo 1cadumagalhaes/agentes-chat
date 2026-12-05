@@ -45,8 +45,10 @@ test("a service's × ships in the full ink on its sky, its ink as far from the t
   expect(glyph).toContain(`margin-block:${sideways}`);
   const row = await ships("layout.css", "src/styles.css", ".catalog-svc .ac-dialog__close");
   expect(row).toEqual(expect.arrayContaining(["top:var(--dialog-pad)", "right:var(--dialog-pad)"]));
-  // The sheet's own inset, where its icon and words start, under the sky's densest top rows.
-  expect(await ships("layout.css", "src/styles.css", ".ac-dialog.catalog-svc")).toContain("--dialog-pad:24px");
+  // The sheet's inset, where its icon and words start under the sky's densest top rows, is the kit's dialog inset.
+  expect(
+    (await ships("layout.css", "src/styles.css", ".ac-dialog.catalog-svc")).some((d) => d.startsWith("--dialog-pad")),
+  ).toBe(false);
 });
 
 test("a closed browser's sky takes the line's room in the computer window, steps or not, at every width", async () => {

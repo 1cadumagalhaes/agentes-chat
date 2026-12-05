@@ -100,6 +100,7 @@ import {
   MenuRadioGroup,
   MenuSeparator,
   MenuSub,
+  MoreMenu,
   modKey,
   OPEN_LAYER,
   Popover,
@@ -748,13 +749,7 @@ export function Sidebar() {
   );
   // Its one choice, "Mostrar", filters agents and people alike (apart, the Agentes part has it too).
   const listMenu = (label: string) => (
-    <Menu
-      align="end"
-      label={label}
-      trigger={
-        <Button variant="ghost" size="sm" iconOnly icon="more" className="sidebar__section-add" aria-label={label} />
-      }
-    >
+    <MoreMenu label={label} className="sidebar__section-add">
       <MenuRadioGroup
         label={t("sidebarDms.show")}
         value={view.dms ?? "all"}
@@ -764,7 +759,7 @@ export function Sidebar() {
           label: t(`sidebarDms.shows.${value}`),
         }))}
       />
-    </Menu>
+    </MoreMenu>
   );
   // Apart (`agentsApart`): the agents in no sector, the right hand first, then each sector's, as Mensagens diretas
   // orders them; Novo agente closes Agentes.

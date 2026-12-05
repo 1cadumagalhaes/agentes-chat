@@ -95,7 +95,6 @@ export function VoiceSetupDialog({
         title={t(ready ? "voice.setup.readyTitle" : "voice.setup.ownerTitle")}
         description={t(ready ? "voice.setup.readyText" : "voice.setup.ownerText")}
         closeLabel={t("common.close")}
-        width={600}
       >
         {!ready && view && (
           <DialogBody>
@@ -123,7 +122,7 @@ export function VoiceSetupDialog({
       title={t("voice.setup.memberTitle")}
       description={name ? t("voice.setup.memberText", { name }) : t("voice.setup.memberTextNoName")}
       closeLabel={t("common.close")}
-      width={440}
+      size="sm"
     >
       <DialogFooter>
         {name && (

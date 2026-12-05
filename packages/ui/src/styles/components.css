@@ -2088,6 +2088,23 @@ html:not([data-pointer]) .ac-msg__time--details:focus-visible {
     width: auto;
     max-width: none;
   }
+  .ac-bulkbar__count {
+    margin-inline-end: auto;
+  }
+  /* On a phone an action with an icon is its icon in a small square, its words for screen readers only, so the bar
+     keeps to one line where it can. */
+  .ac-bulkbar .ac-btn:has(> .ac-icon) > .ac-btn__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .ac-bulkbar .ac-btn:has(> .ac-icon):has(> .ac-btn__label) {
+    width: var(--control-h-sm);
+    padding-inline: 0;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .ac-bulkbar {
@@ -3375,14 +3392,14 @@ html:not([data-pointer]) .ac-tab:focus-visible {
   top: 12px;
   inset-inline-end: 12px;
 }
-.ac-dialog:has(> .ac-dialog__cover) .ac-dialog__close > .ac-btn--glyph {
+/* Over art (a cover, a scene, a brand band), a close sits on a round glass of its own (`CloseButton glass`). */
+:is(.ac-dialog:has(> .ac-dialog__cover) .ac-dialog__close > .ac-btn--glyph, .ac-btn--glyph.ac-close--glass) {
   --glyph-air: 0px;
-  border-radius: 999px;
   color: #fff;
   background: rgb(0 0 0 / 0.32);
   backdrop-filter: blur(6px);
 }
-.ac-dialog:has(> .ac-dialog__cover) .ac-dialog__close > .ac-btn--glyph:hover {
+:is(.ac-dialog:has(> .ac-dialog__cover) .ac-dialog__close > .ac-btn--glyph, .ac-btn--glyph.ac-close--glass):hover {
   color: #fff;
   background: rgb(0 0 0 / 0.48);
 }
@@ -12668,6 +12685,10 @@ html:not([data-pointer]) .ac-optlinks--flat > .ac-optrow--link:has(.ac-optrow__h
 .ac-section + .ac-section {
   margin-top: var(--space-6);
 }
+/* Over a list its title is the list's heading: 8 above it, as every list heading stands. */
+.ac-section > .ac-section__head:has(+ :is(ul, ol, [role="list"], .ac-list)) {
+  margin-bottom: calc(var(--space-2) - var(--space-3));
+}
 :is(.ac-dialog__body, .ac-form, .ac-details__body, .ac-disclosure__body) > .ac-section + .ac-section {
   margin-top: calc(var(--space-6) - var(--form-gap));
 }
@@ -12694,29 +12715,6 @@ html:not([data-pointer]) .ac-optlinks--flat > .ac-optrow--link:has(.ac-optrow__h
   line-height: 22px;
   font-weight: 650;
   letter-spacing: -0.015em;
-}
-.ac-setsec {
-  padding: 24px 0;
-  border-top: 1px solid var(--line);
-}
-.ac-setsec:first-child {
-  border-top: 0;
-  padding-top: 20px;
-}
-.ac-setsec__head {
-  margin-bottom: 12px;
-}
-.ac-setsec__title {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 650;
-  letter-spacing: -0.015em;
-}
-.ac-setsec__desc {
-  margin: 2px 0 0;
-  font-size: 13px;
-  color: var(--muted);
-  max-width: 62ch;
 }
 /* Small text's own 13/18 line wherever it sits: a dialog's or a page's 22px line spreads a note's lines apart. */
 .ac-setnote {
@@ -12877,73 +12875,20 @@ label.ac-setrow__title {
   max-width: 100%;
   margin-left: auto;
 }
-.ac-setmore__toggle {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
-  margin: -8px -12px;
-  width: calc(100% + 24px);
-  border: 0;
-  border-radius: 14px;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-  color: inherit;
-  font: inherit;
-}
-.ac-setmore__toggle:hover {
-  background: var(--plate-soft);
-}
-html:not([data-pointer]) .ac-setmore__toggle:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-.ac-setmore__text {
-  flex: 1;
-  min-width: 0;
-}
-.ac-setmore__title {
-  display: block;
-  font-size: 15px;
-  font-weight: 650;
-  letter-spacing: -0.015em;
-}
-.ac-setmore__desc {
-  display: block;
-  font-size: 13px;
-  color: var(--muted);
-}
-.ac-setmore__chev {
-  color: var(--faint);
-  transition: transform 0.25s var(--out);
-}
-.ac-setmore__toggle[aria-expanded="true"] .ac-setmore__chev {
-  transform: rotate(180deg);
-}
-.ac-setmore__body > .ac-setsec:first-child {
-  border-top: 0;
-  padding-top: 24px;
-}
-.ac-setmore__body > .ac-setsec:last-child {
-  padding-bottom: 0;
-}
 @media (max-width: 760px) {
   .ac-setrow {
     align-items: flex-start;
   }
 }
-/* Enter motion for the live note and the expanded "more" body: only without reduced motion. */
+/* Enter motion for the live note: only without reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
-  .ac-setnote--live,
-  .ac-setmore__body {
+  .ac-setnote--live {
     animation: ac-fade-up 200ms var(--out) both;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .ac-optrow,
-  .ac-optrow__lead,
-  .ac-setmore__chev {
+  .ac-optrow__lead {
     transition: none;
   }
 }
@@ -14096,18 +14041,25 @@ html:not([data-pointer]) .ac-carousel__arrow:focus-visible {
 }
 
 /*
- * FoldRow: a list row that opens in place. Its line is a button over the row's whole width (the row's padding is the
- * button's, so its hover and its ring reach the list's edges), a MediaRow with a fourth column for the chevron, which
- * stays on the name's line when what ends that line goes under it. Under it the fold is a grid row of no height while
- * closed, so opening and closing grow and shrink to what it holds: the details, then the row's actions (`.ac-acts`).
+ * A list row that opens in place (`Disclosure` with a face, a meta line or an end): its line (`.ac-foldrow__head`) is the
+ * summary over the row's whole width (the row's padding is the line's, so its hover and its ring reach the list's
+ * edges), a MediaRow with a fourth column for the chevron, which stays on the name's line when what ends that line goes
+ * under it. Under it what it holds: the details, then the row's actions (`.ac-acts`). A row that opens a dialog borrows
+ * the line alone (`.ac-foldrow__head` on its button).
  */
-.ac-list__row.ac-foldrow {
+.ac-list__row.ac-disclosure--row {
   display: block;
   padding: 0;
 }
 .ac-foldrow__head.ac-mediarow {
+  display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: start;
+  justify-content: stretch;
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
   width: 100%;
+  min-height: 0;
   padding: var(--row-py) var(--space-4);
   border: 0;
   border-radius: inherit;
@@ -14125,37 +14077,17 @@ html:not([data-pointer]) .ac-foldrow__head:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring-inset);
 }
-/* Open, the line's lower corners are no longer the row's. Open is a class, not an attribute: the layout check tells
-   one screen from another by its classes, so the open row is measured too. */
-.ac-foldrow--open > .ac-foldrow__head {
+/* Open, the line's lower corners are no longer the row's. */
+.ac-disclosure--row[open] > .ac-foldrow__head {
   border-end-start-radius: 0;
   border-end-end-radius: 0;
 }
 /* On the middle of the name's first line, however many lines the name wraps to. `--glyph` is the size the icon is
    drawn at, which its own style sets. */
-.ac-foldrow__chevron {
+.ac-foldrow__head > .ac-disclosure__chevron {
   --glyph: 16px;
   grid-area: 1 / 4;
   margin-block-start: calc((var(--mediarow-axis) - var(--glyph)) / 2);
-  color: var(--faint);
-}
-.ac-foldrow--open .ac-foldrow__chevron {
-  rotate: 90deg;
-}
-.ac-foldrow__fold {
-  display: grid;
-  grid-template-rows: 0fr;
-}
-.ac-foldrow--open > .ac-foldrow__fold {
-  grid-template-rows: 1fr;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .ac-foldrow__chevron {
-    transition: rotate var(--dur-base) ease;
-  }
-  .ac-foldrow__fold {
-    transition: grid-template-rows var(--dur-panel) ease;
-  }
 }
 /* A pill on the line says what needs the person: where the list is too narrow for it, its words wrap inside the
    name's column. They never run under the chevron and never end in "…". */
@@ -14198,31 +14130,23 @@ html:not([data-pointer]) .ac-foldrow__head:focus-visible {
   .ac-foldrow__head.ac-mediarow {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
-  .ac-foldrow__chevron {
+  .ac-foldrow__head > .ac-disclosure__chevron {
     grid-area: 1 / 3;
   }
   /* The row's one plated action takes a line of its own, so the bare ones after it share the next and none is left
      alone on a third. */
-  .ac-foldrow__more > .ac-acts > :is(.ac-btn--primary) {
+  .ac-disclosure--row > .ac-disclosure__body > .ac-acts > :is(.ac-btn--primary) {
     flex: 1 0 100%;
   }
 }
-/* A margin under the last thing, not a padding: a padding would keep the closed fold that tall. As much room under
-   it as the line has above its face. */
-.ac-foldrow__more {
+/* What it holds, on the row's inset, as much room under the last thing as the line has above its face. */
+.ac-disclosure--row > .ac-disclosure__body {
   min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
   gap: var(--space-2);
-  padding: 0 var(--space-4);
-}
-.ac-foldrow__more > :last-child {
-  margin-block-end: var(--row-py);
+  padding: 0 var(--space-4) var(--row-py);
 }
 /* The row's actions wrap under each other on a phone, never past the list's edge. */
-.ac-foldrow__more > .ac-acts {
+.ac-disclosure--row > .ac-disclosure__body > .ac-acts {
   flex-wrap: wrap;
   row-gap: var(--space-2);
 }

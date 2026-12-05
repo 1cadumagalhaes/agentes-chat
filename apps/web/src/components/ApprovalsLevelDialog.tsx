@@ -52,7 +52,7 @@ export function ApprovalsLevelDialog({
       title={title}
       description={description}
       closeLabel={t("common.close")}
-      width={480}
+      size="sm"
     >
       <DialogBody>
         <OptionList<ApprovalsLevel | "">

@@ -157,7 +157,6 @@ export function useThreadControls() {
       }
       description={t(`threads.work.text.${asking?.action ?? "close"}`)}
       closeLabel={t("common.close")}
-      width={520}
     >
       <DialogFooter>
         <Button onClick={() => setAsking(null)}>{t("common.cancel")}</Button>

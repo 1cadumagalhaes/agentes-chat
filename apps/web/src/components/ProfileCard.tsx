@@ -45,8 +45,8 @@ import {
   EmojiPickerPopover,
   Icon,
   Locked,
-  Menu,
   Meter,
+  MoreMenu,
   PlanMeter,
   Popover,
   ProviderLogo,
@@ -231,23 +231,9 @@ function CardShell({
         <div className="mcard__acts">
           {act}
           {entries.length > 0 && (
-            <Menu
-              label={t("profile.more")}
-              side="right"
-              align="start"
-              trigger={
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  iconOnly
-                  icon="more"
-                  className="mcard__act"
-                  aria-label={t("profile.more")}
-                />
-              }
-            >
+            <MoreMenu label={t("profile.more")} className="mcard__act" side="right">
               <MenuEntries entries={entries} onRun={onDone} />
-            </Menu>
+            </MoreMenu>
           )}
         </div>
       )}

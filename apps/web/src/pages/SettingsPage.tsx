@@ -58,8 +58,8 @@ import {
   Input,
   List,
   Locked,
-  Menu,
   MenuItem,
+  MoreMenu,
   overLimit,
   PageHeader,
   ProviderLogo,
@@ -815,7 +815,6 @@ function UsageStatisticsCard() {
         title={t("settings.telemetry.dialogTitle")}
         description={t("settings.telemetry.dialogText")}
         closeLabel={t("common.close")}
-        width={560}
       >
         <DialogBody>
           <pre className="md__code" style={{ margin: 0, maxHeight: 420 }}>
@@ -940,19 +939,7 @@ function KeysGroup() {
                       {t("settings.makeDefault")}
                     </Button>
                   )}
-                  <Menu
-                    align="end"
-                    label={t("settings.keyMore", { label: c.label })}
-                    trigger={
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        iconOnly
-                        icon="more"
-                        aria-label={t("settings.keyMore", { label: c.label })}
-                      />
-                    }
-                  >
+                  <MoreMenu label={t("settings.keyMore", { label: c.label })}>
                     {!hold && (
                       <MenuItem icon="key" onSelect={() => setDialog({ type: "rotate", cred: c })}>
                         {t("settings.rotate")}
@@ -966,7 +953,7 @@ function KeysGroup() {
                     <MenuItem icon="trash" danger onSelect={() => setDialog({ type: "remove", cred: c })}>
                       {t("settings.remove")}
                     </MenuItem>
-                  </Menu>
+                  </MoreMenu>
                 </span>
               </div>
             );
@@ -984,7 +971,6 @@ function KeysGroup() {
         onOpenChange={(o) => !o && setDialog(null)}
         title={t("endpoint.modelsTitle", { name: dialog?.type === "models" ? dialog.cred.label : "" })}
         closeLabel={t("common.close")}
-        width={520}
       >
         {dialog?.type === "models" && (
           <EndpointForm
@@ -1001,7 +987,7 @@ function KeysGroup() {
         title={t("settings.removeTitle", { label: dialog?.type === "remove" ? dialog.cred.label : "" })}
         description={dialog?.type === "remove" ? keyRemovalText(t, dialog.cred, all, platform.data === true) : ""}
         closeLabel={t("common.close")}
-        width={440}
+        size="sm"
       >
         <DialogFooter>
           <Button onClick={() => setDialog(null)}>{t("common.cancel")}</Button>
@@ -1024,7 +1010,7 @@ function KeysGroup() {
         title={t("settings.removeCopiesTitle", { label: dialog?.type === "copies" ? dialog.cred.label : "" })}
         description={t("settings.removeCopiesText")}
         closeLabel={t("common.close")}
-        width={440}
+        size="sm"
       >
         <DialogFooter>
           <Button disabled={removeCopies.isPending} onClick={() => setDialog(null)}>
@@ -1139,7 +1125,7 @@ export function KeyDialog({
       }
       description={mode === "rotate" ? t("settings.rotateHelp") : undefined}
       closeLabel={t("common.close")}
-      width={440}
+      size="sm"
     >
       {custom && mode === "add" ? (
         <EndpointForm

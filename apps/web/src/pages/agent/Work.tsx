@@ -671,7 +671,6 @@ function ComputerForm({ onClose }: { onClose: () => void }) {
       title={t("agentPage.work.computer.title", g)}
       description={t("agentPage.work.computer.sub", g)}
       closeLabel={t("common.close")}
-      width={640}
       className="agp-wdlg"
     >
       <Locked when={busy}>
@@ -860,7 +859,6 @@ function BrowserForm({ onClose }: { onClose: () => void }) {
       title={t("agentPage.work.browserDialog.title", g)}
       description={t("agentPage.work.browserDialog.sub")}
       closeLabel={t("common.close")}
-      width={720}
       className="agp-wdlg"
     >
       <Locked when={busy}>

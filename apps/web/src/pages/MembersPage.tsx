@@ -26,18 +26,18 @@ import {
   Dialog,
   DialogBody,
   DialogFooter,
+  Disclosure,
   Field,
   FilterBar,
   FilterChip,
-  FoldRow,
   GroupHeading,
   Input,
   List,
   Locked,
-  Menu,
   MenuItem,
   MenuSeparator,
   MenuSub,
+  MoreMenu,
   overLimit,
   PageHeader,
   PlanMeter,
@@ -271,20 +271,7 @@ export function MembersPage({ embedded = false }: { embedded?: boolean } = {}) {
                       />
                     )}
                     {admin && (
-                      <Menu
-                        align="end"
-                        label={t("members.moreOf", { name: m.name })}
-                        trigger={
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            iconOnly
-                            icon="more"
-                            className="members-person__more"
-                            aria-label={t("members.moreOf", { name: m.name })}
-                          />
-                        }
-                      >
+                      <MoreMenu label={t("members.moreOf", { name: m.name })} className="members-person__more">
                         {gives && (
                           <MenuSub icon="shield" label={t("rolesPage.rolesCta")}>
                             <RoleChoices
@@ -306,7 +293,7 @@ export function MembersPage({ embedded = false }: { embedded?: boolean } = {}) {
                         )}
                         {out && (gives || linksPassword) && <MenuSeparator />}
                         {out && <MenuEntries entries={[out]} />}
-                      </Menu>
+                      </MoreMenu>
                     )}
                   </span>
                 </div>
@@ -323,7 +310,7 @@ export function MembersPage({ embedded = false }: { embedded?: boolean } = {}) {
             }}
             title={mail ? mailTitle(t, mail.lost) : ""}
             closeLabel={t("common.close")}
-            width={440}
+            size="sm"
           >
             <DialogBody>{mail && <MailLoss lost={mail.lost} />}</DialogBody>
             <DialogFooter bar>
@@ -360,11 +347,11 @@ export function MembersPage({ embedded = false }: { embedded?: boolean } = {}) {
               const budget = shown.budget && a.budgetUsedPercent !== undefined;
               const attention = shown.plan && planAttention(shown.plan.usage, meterText);
               return (
-                <FoldRow
+                <Disclosure
                   key={a.id}
                   className="members-agent"
                   face={<AgentAvatar agentId={a.id} size="md" name={a.name} />}
-                  title={
+                  summary={
                     <>
                       <b>
                         {a.name}
@@ -410,7 +397,7 @@ export function MembersPage({ embedded = false }: { embedded?: boolean } = {}) {
                       </Link>
                     </Button>
                   </div>
-                </FoldRow>
+                </Disclosure>
               );
             })}
           </List>
@@ -452,7 +439,7 @@ function PasswordLinkDialog({
       title={t("members.passwordLink.title", { name: person?.name ?? "" })}
       description={t("members.passwordLink.lead")}
       closeLabel={t("common.close")}
-      width={460}
+      size="sm"
     >
       <DialogBody>
         {make.isError ? (
@@ -629,7 +616,7 @@ function SuggestDialog({ open, onClose, inviters }: { open: boolean; onClose: ()
       title={t("members.suggest.dialogTitle", { org: org.name })}
       description={emails ? t("members.suggest.dialogText") : t("members.suggest.dialogTextNoEmail")}
       closeLabel={t("common.close")}
-      width={480}
+      size="sm"
     >
       <Locked when={suggest.isPending}>
         <DialogBody>

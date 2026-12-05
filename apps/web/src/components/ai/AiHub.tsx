@@ -45,9 +45,9 @@ import {
   ProviderLogo,
   planLevel,
   planLine,
+  Section,
   Select,
   SettingRow,
-  SettingsSection,
   Switch,
 } from "@agenteschat/ui";
 import type { TFunction } from "i18next";
@@ -362,13 +362,13 @@ function AccountDialog({ logins, onClose }: { logins: readonly AiHubAccount[]; o
       leading={<ProviderLogo id={a.provider ?? a.kind} size="sm" off={a.status !== "active"} />}
       actions={<AccountMenu logins={logins} canManage={a.rights.canManage} label={more} />}
       closeLabel={t("common.close")}
-      width={440}
+      size="sm"
       className="aa-detail"
     >
       <Locked when={save.isPending}>
         <div className="ac-dialog__body">
           <AccountNotes logins={logins} />
-          <SettingsSection title={t("aiHub.detail.limits")}>
+          <Section title={t("aiHub.detail.limits")}>
             {a.usage ? (
               <PlanMeter usage={a.usage} text={text} />
             ) : (
@@ -378,8 +378,8 @@ function AccountDialog({ logins, onClose }: { logins: readonly AiHubAccount[]; o
                   : t("aiAccounts.useReason.signed_out")}
               </p>
             )}
-          </SettingsSection>
-          <SettingsSection title={t("aiHub.detail.permissions")}>
+          </Section>
+          <Section title={t("aiHub.detail.permissions")}>
             {rows.map(({ which, may }) => {
               const p = a.permissions[which];
               const name = t(`aiHub.detail.${which}`);
@@ -409,7 +409,7 @@ function AccountDialog({ logins, onClose }: { logins: readonly AiHubAccount[]; o
                 </SettingRow>
               );
             })}
-          </SettingsSection>
+          </Section>
         </div>
       </Locked>
       {picking && (
@@ -476,7 +476,7 @@ function PickDialog({
       title={title}
       description={t(mode === "roles" ? "aiHub.detail.pickRoles" : "aiHub.detail.pickPeople")}
       closeLabel={t("common.close")}
-      width={440}
+      size="sm"
     >
       <DialogSearchList
         query={q}
@@ -530,14 +530,13 @@ function OrderDialog({ hub, onClose }: { hub: AiHub; onClose: () => void }) {
       title={t("aiHub.order.title")}
       description={t("aiHub.order.sub")}
       closeLabel={t("common.close")}
-      width={600}
       className="aa-order"
     >
       <div className="ac-dialog__body">
         {groups.map((g) => (
           <OrderGroup key={`${g.machineId}:${g.kind}`} group={g} computer={several} />
         ))}
-        <section className="ac-setsec">
+        <Section divider>
           <SettingRow
             title={t("aiHub.order.fallback")}
             hint={{
@@ -553,7 +552,7 @@ function OrderDialog({ hub, onClose }: { hub: AiHub; onClose: () => void }) {
               onCheckedChange={(on) => fallback.mutate(on, { onError: (e) => toast.show(errorText(t, e), "error") })}
             />
           </SettingRow>
-        </section>
+        </Section>
       </div>
     </Dialog>
   );

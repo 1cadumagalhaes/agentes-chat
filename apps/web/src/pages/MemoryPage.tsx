@@ -306,7 +306,6 @@ function EditMemoryDialog({
       title={t("memory.editTitle", { kind: memory ? t(`memory.kindsLower.${memory.kind}`) : "" })}
       closeLabel={t("common.close")}
       unsaved={memory !== null && text !== memory.text}
-      width={520}
     >
       <DialogBody>
         <Field

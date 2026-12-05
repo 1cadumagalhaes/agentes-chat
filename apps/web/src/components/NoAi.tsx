@@ -621,7 +621,7 @@ export function KeyGuardDialog({
         title={t(found?.ai ? "keyGuard.title" : "keyGuard.titleSecret")}
         description={t("keyGuard.vaultText")}
         closeLabel={t("common.close")}
-        width={ai ? 600 : 480}
+        size={ai ? "md" : "sm"}
       >
         <DialogFooter>
           <Button onClick={onSend}>{t("keyGuard.send")}</Button>

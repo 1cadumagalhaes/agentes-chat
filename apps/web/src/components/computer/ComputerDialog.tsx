@@ -253,7 +253,7 @@ export function ComputerDialog({ agent, open, onClose }: { agent: Agent; open: b
         </>
       }
       closeLabel={t("common.close")}
-      width={1280}
+      size="full"
       className={cx(
         "cmp-dialog",
         full && "is-full",

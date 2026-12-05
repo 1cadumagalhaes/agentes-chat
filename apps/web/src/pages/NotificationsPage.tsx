@@ -74,6 +74,7 @@ import {
   MenuItem,
   MenuRadioGroup,
   MenuSeparator,
+  MoreMenu,
   modKey,
   PageHeader,
   PlanStrip,
@@ -833,21 +834,7 @@ function ItemMenu({ n, h, busy }: { n: AppNotification; h: RowHandlers; busy: bo
   const times = snoozeTimes();
   const day = (d: Date) => new Intl.DateTimeFormat(i18n.language, { weekday: "short" }).format(d);
   return (
-    <Menu
-      align="end"
-      label={t("notifications.actions")}
-      trigger={
-        <Button
-          variant="ghost"
-          size="sm"
-          iconOnly
-          icon="more"
-          className="ib-read__more"
-          aria-label={t("notifications.actions")}
-          title={t("notifications.actions")}
-        />
-      }
-    >
+    <MoreMenu label={t("notifications.actions")} className="ib-read__more">
       <MenuItem icon="external" hint="↵" onSelect={() => h.onOpen(n)}>
         {t("notifications.open")}
       </MenuItem>
@@ -884,7 +871,7 @@ function ItemMenu({ n, h, busy }: { n: AppNotification; h: RowHandlers; busy: bo
           </MenuItem>
         </>
       )}
-    </Menu>
+    </MoreMenu>
   );
 }
 

@@ -273,18 +273,8 @@ html:not([data-pointer]) .ap-conn-mark:focus-visible {
   max-height: none;
   overflow-y: visible;
 }
-.ap-exact__tech summary {
-  width: fit-content;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
-  cursor: pointer;
-}
-.ap-exact__tech summary:hover {
-  color: var(--ink2);
-}
 .ap-exact__tech pre {
-  margin: 8px 0 0;
+  margin: 0;
   padding: 10px 12px;
   border-radius: 10px;
   background: var(--sunken);

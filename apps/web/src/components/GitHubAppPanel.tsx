@@ -136,7 +136,7 @@ function CallbackDialog({
       title={t("githubApp.me.link")}
       description={t(setup ? "githubApp.callback.text" : "githubApp.callback.askOwner")}
       closeLabel={t("common.close")}
-      width={440}
+      size="sm"
     >
       <DialogBody>
         <CommandBlock command={url ?? ""} labelled />
@@ -309,7 +309,7 @@ function RemoveInstallationDialog({
       title={t("githubApp.removeTitle", { account })}
       description={installation ? removeInstallationText(t, account, alone) : undefined}
       closeLabel={t("common.close")}
-      width={440}
+      size="sm"
     >
       <DialogFooter>
         <Button onClick={onClose}>{t("common.cancel")}</Button>
@@ -385,7 +385,7 @@ function CreateServerAppDialog({ open, onClose }: { open: boolean; onClose: () =
       title={t("githubApp.create.title")}
       description={t("githubApp.server.without")}
       closeLabel={t("common.close")}
-      width={440}
+      size="sm"
     >
       <form
         style={{ display: "contents" }}
@@ -451,7 +451,7 @@ export function RemoveServerAppDialog({ open, onClose }: { open: boolean; onClos
       title={t("githubApp.server.removeTitle")}
       description={t("githubApp.server.removeText")}
       closeLabel={t("common.close")}
-      width={440}
+      size="sm"
     >
       <DialogFooter>
         <Button onClick={onClose}>{t("common.cancel")}</Button>

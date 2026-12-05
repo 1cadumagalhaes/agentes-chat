@@ -399,7 +399,7 @@ function RightHandPowersRow() {
         title={t("rightHand.powers.title")}
         description={t("rightHand.powers.help")}
         closeLabel={t("common.close")}
-        width={480}
+        size="sm"
       >
         <DialogBody>
           <ul className="rh-powers">
@@ -608,7 +608,7 @@ function RightHandForm({ agent }: { agent: Agent }) {
         onOpenChange={setLooking}
         title={t("rightHand.settings.changeLook")}
         closeLabel={t("common.close")}
-        width={480}
+        size="sm"
       >
         <DialogBody>
           <span className="rh-set__face">
