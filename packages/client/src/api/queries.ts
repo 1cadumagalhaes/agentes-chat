@@ -593,6 +593,28 @@ function onQueryEvent(cache: QueryCache, hash: string, types: readonly QueryEven
 export const useAuthConfig = () => useQuery(authConfigQuery(useApi()));
 
 /**
+ * The person's product analytics switch (ADR 0274; the onboarding's line, the account's settings): `shown` only where
+ * the server collects, `on` as `me` says it. Turning it off stops at once, before the server answers; a save that fails
+ * puts it back.
+ */
+export function useAnalyticsSwitch() {
+  const api = useApi();
+  const qc = useQueryClient();
+  const shown = Boolean(useAuthConfig().data?.productAnalytics);
+  const on = useMe().data?.user.productAnalytics !== false;
+  const put = (value: boolean) => {
+    const now = qc.getQueryData<Me>(keys.me);
+    if (now) qc.setQueryData<Me>(keys.me, { ...now, user: { ...now.user, productAnalytics: value } });
+  };
+  const save = useMutation({
+    mutationFn: (value: boolean) => api.account.setProductAnalytics(value),
+    onMutate: (value) => put(value),
+    onError: (_e, value) => put(!value),
+  });
+  return { shown, on, set: (value: boolean) => save.mutate(value), saving: save.isPending };
+}
+
+/**
  * My outside chat surface and links (ADR 0187), asked only where the server bridges one. Live through
  * `surface_link.changed` (`applyUnreadEvent`). `surfaceRowOf` (lib/surface-links) turns it into what the row shows.
  */

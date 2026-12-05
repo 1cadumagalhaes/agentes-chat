@@ -1014,7 +1014,13 @@
         "connectNow": "Jetzt verbinden"
       },
       "account": "Dein Konto",
-      "switchNote": "Du kannst später wechseln, ohne etwas zu verlieren."
+      "switchNote": "Du kannst später wechseln, ohne etwas zu verlieren.",
+      "usage": {
+        "on": "Um die App zu verbessern, erfassen wir, wie du sie nutzt, zusammen mit deiner E-⁠Mail. Nie, was du schreibst.",
+        "off": "Nutzungsdaten sind aus.",
+        "turnOff": "Ausschalten",
+        "turnOn": "Einschalten"
+      }
     },
     "back": "Zurück",
     "leaveLater": "Zurück zu {{name}}, später weitermachen",
@@ -19262,6 +19268,8 @@
       "activity": "Unter jeder Antwort zeigen, was Agenten getan haben",
       "activityHelp": "Die Tools, die sie genutzt haben, und wie lange es gedauert hat. Während sie arbeiten, siehst du weiterhin, was sie tun.",
       "activityFailed": "Das konnte nicht gespeichert werden. Versuch es noch einmal.",
+      "usage": "Nutzungsdaten senden",
+      "usageHelp": "Hilft, die App zu verbessern: wie du sie nutzt, zusammen mit deiner E-⁠Mail, nie, was du schreibst. Gilt auf all deinen Geräten.",
       "chat": {
         "title": "Unterhaltungen",
         "density": "Dichte der Unterhaltung",

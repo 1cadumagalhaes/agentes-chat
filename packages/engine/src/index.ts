@@ -315,6 +315,7 @@ export * from "./plan-move";
 export * from "./plan-usage";
 export * from "./problem-report";
 export * from "./process-vitals";
+export * from "./product-events";
 export * from "./product-help";
 export * from "./profile";
 export * from "./proxy-card";

@@ -22,7 +22,7 @@ export const BUDGET = {
   chunk: 225,
   /**
    * One language's words (loaded with the app, the person's language only; 365: the widgets' six kinds, ADR 0135; 366:
-   * an AI account its provider put on hold, a state of its own).
+   * an AI account its provider put on hold, a state of its own; and product analytics' note and switch, ADR 0274).
    */
   locale: 366,
 } as const;

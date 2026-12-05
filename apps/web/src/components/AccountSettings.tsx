@@ -3,6 +3,7 @@ import {
   ApiError,
   keys,
   useAiAccounts,
+  useAnalyticsSwitch,
   useAuthConfig,
   useMe,
   useSetAgentStyle,
@@ -77,7 +78,7 @@ import { LanguageSelect } from "./LanguageSelect";
 
 /**
  * Configurações › Sua conta: your profile in this workspace, your time zone, whether agents' work shows under their replies,
- * how agents talk to you (ADR 0147), opening the phone app and a password
+ * how agents talk to you (ADR 0147), whether your browsers send usage data, opening the phone app and a password
  * for an account without one, your plans' limits (ADR 0063 §5), how conversations look to you, then what this device keeps for itself (theme,
  * the app icon (ADR 0179), language, sounds, the desktop app's menus), and last, deleting the account.
  */
@@ -90,6 +91,8 @@ export function AccountSection() {
   const plans = ownPlanLines(t, useAiAccounts(org.id).data, dir.agents, me.user.id);
   const showActivity = useSetShowActivity(org.id);
   const agentStyle = useSetAgentStyle(org.id);
+  // Product analytics, about the person on every device: only where the server sends it.
+  const usage = useAnalyticsSwitch();
   const toast = useToast();
   // Looking at your plans: their usage is looked up again (it comes back as `machine.updated`).
   useEffect(() => {
@@ -180,6 +183,22 @@ export function AccountSection() {
             />
           )}
           <PrefRow id="account-start" icon="home" label={t("home.start.label")} control={<StartChoice />} />
+          {usage.shown && (
+            <PrefRow
+              id="account-usage"
+              icon="chart"
+              label={t("settings.account.usage")}
+              hint={t("settings.account.usageHelp")}
+              control={
+                <Switch
+                  checked={usage.on}
+                  disabled={usage.saving}
+                  onCheckedChange={usage.set}
+                  aria-label={t("settings.account.usage")}
+                />
+              }
+            />
+          )}
           <PrefRow
             id="account-phone"
             icon="phone"

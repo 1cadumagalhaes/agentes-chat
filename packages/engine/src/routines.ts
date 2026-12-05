@@ -80,6 +80,7 @@ import { resolveRoutinePaused } from "./notification-producers";
 import { can, getMembership, requirePermission } from "./organizations";
 import { PermanentJobError } from "./outbox";
 import { maySql } from "./permissions";
+import { firstIn, productEvent } from "./product-events";
 import { isRightHand } from "./right-hand";
 import {
   type RoutineAccess,
@@ -1582,6 +1583,13 @@ export async function createRoutine(
     },
   });
   await publishListChanged(deps.pubsub, orgId, "routines");
+  await productEvent(db, {
+    orgId,
+    userId: actorId,
+    event: "routine_created",
+    props: { trigger: input.trigger.type, paused: Boolean(input.paused) },
+    first: { event: "first_routine_created", is: firstIn.routine(orgId) },
+  });
   const [view] = await views(db, [row], actorId, deps.hooks);
   return view as RoutineView;
 }

@@ -47,6 +47,7 @@ import { setAgentComputerTarget } from "./machines";
 import { getMessage, insertMessage, type Message, messageView } from "./messages";
 import type { Notice } from "./notices";
 import { can, getMembership, requirePermission } from "./organizations";
+import { firstIn, productEvent } from "./product-events";
 import { personBehindCall, personLocale } from "./requester";
 import { RIGHT_HAND } from "./right-hand";
 import { createRoutine, deleteRoutine } from "./routines";
@@ -764,6 +765,14 @@ async function insertSkill(db: Database, userId: string, orgId: string, s: TeamS
     action: "skill.created",
     target: { type: "skill", id: row.id },
     details: { name, via },
+  });
+  // Product analytics, in the card's transaction: it goes if the card's work commits.
+  await productEvent(db, {
+    orgId,
+    userId,
+    event: "skill_added",
+    props: { source: "team_card", personal: false },
+    first: { event: "first_skill_added", is: firstIn.skill(orgId) },
   });
   return row.id;
 }

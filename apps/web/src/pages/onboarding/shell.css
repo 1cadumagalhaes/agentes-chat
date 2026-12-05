@@ -339,6 +339,28 @@ html:not([data-pointer]) .onbx__back:focus-visible {
   flex: none;
   color: var(--faint);
 }
+/* Product analytics' line where the onboarding starts: faint as the box's other help lines, its link muted until
+   hovered; in a footer, a note of the same color (over the note's own, whatever order the sheets load in). */
+.onb-usage,
+.onbx__note.onb-usage {
+  min-width: 0;
+  margin: 0;
+  color: var(--faint);
+  font-size: 13px;
+  line-height: 18px;
+}
+p.onb-usage {
+  padding: 0 var(--space-1);
+}
+.onb-usage .ac-link:where(:not(:disabled)) {
+  color: var(--muted);
+}
+.onb-usage .ac-link:hover:not(:disabled) {
+  color: var(--ink);
+}
+.onb-usage .ac-link:disabled {
+  cursor: default;
+}
 /* ---------- a choice: quiet rows, a hairline between them, the round choice at the end ---------- */
 .onb-pick {
   display: flex;
