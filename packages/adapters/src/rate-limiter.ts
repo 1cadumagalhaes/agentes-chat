@@ -8,11 +8,6 @@ export interface RateLimitResult {
 }
 
 /**
- * Throttling for our own endpoints (posting messages, WebSocket frames, password tries). Better Auth keeps its own
- * limiter per IP. A fixed window per key: in memory for one process (`createMemoryRateLimiter`), in Postgres where
- * several processes answer (`createPostgresRateLimiter`).
- */
-/**
  * A window's limit and length. `take` counts one consume as that many (default 1): a batch of calls costs one
  * statement per key, not one per call (ADR 0276 §6.4). It rides in the rule, so a wrapper that passes the rule along
  * keeps it.
@@ -23,6 +18,11 @@ export interface RateRule {
   take?: number;
 }
 
+/**
+ * Throttling for our own endpoints (posting messages, WebSocket frames, password tries). Better Auth keeps its own
+ * limiter per IP. A fixed window per key: in memory for one process (`createMemoryRateLimiter`), in Postgres where
+ * several processes answer (`createPostgresRateLimiter`).
+ */
 export interface RateLimiter {
   consume(key: string, rule: RateRule): Promise<RateLimitResult>;
   /** Gives back one take of `key` in its current window, never below none. */
