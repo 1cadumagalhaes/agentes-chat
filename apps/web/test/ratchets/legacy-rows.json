@@ -34,14 +34,10 @@
   "apps/web/src/components/RightHandSettings.tsx": 11,
   "apps/web/src/components/SignInMethods.tsx": 1,
   "apps/web/src/components/SurfaceLink.tsx": 5,
-  "apps/web/src/components/team/AgentsBulk.tsx": 1,
-  "apps/web/src/components/vault/VaultSection.tsx": 1,
   "apps/web/src/components/VoiceSettings.tsx": 1,
-  "apps/web/src/layout.css": 12,
+  "apps/web/src/layout.css": 6,
   "apps/web/src/over-pages.css": 1,
   "apps/web/src/pages/agent/ApprovalsLevelCard.tsx": 1,
   "apps/web/src/pages/agent/MemoryTab.tsx": 3,
-  "apps/web/src/pages/ConnectPage.tsx": 2,
-  "apps/web/src/pages/DrivePage.tsx": 1,
-  "apps/web/src/pages/ThreadsPage.tsx": 1
+  "apps/web/src/pages/ConnectPage.tsx": 2
 }

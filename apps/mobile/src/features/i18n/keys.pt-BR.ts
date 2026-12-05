@@ -312,7 +312,7 @@ export const featureKeysPtBR = {
   },
   new: {
     title: "Novo",
-    chat: "Conversa com…",
+    chat: "Conversa com",
     name: "Nome",
     channelFine: "Para um time ou assunto.",
     channelPersonal: "Conversa em grupo",
@@ -1434,7 +1434,7 @@ export const featureKeysPtBR = {
       canceled: "Canceladas",
     },
     columnEmpty: "Nada aqui por enquanto.",
-    commentHere: "Comentar…",
+    commentHere: "Comentar",
     state: {
       running: "Trabalhando",
       waiting: "Esperando você",

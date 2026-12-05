@@ -677,7 +677,7 @@ function PersonDrawer({ userId, onClose }: { userId: string | null; onClose: () 
       title={data?.name ?? member?.name ?? ""}
       closeLabel={t("common.close")}
       className="pu-drawer"
-      width={480}
+      size="sm"
       leading={
         userId ? (
           <ActorAvatar actor={{ type: "person", id: userId }} name={member?.name ?? ""} size="md" presence />

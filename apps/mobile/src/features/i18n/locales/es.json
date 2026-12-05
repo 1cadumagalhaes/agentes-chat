@@ -300,7 +300,7 @@
   },
   "new": {
     "title": "Nuevo",
-    "chat": "Chatear con…",
+    "chat": "Chatear con",
     "name": "Nombre",
     "channelFine": "Para un equipo o un tema.",
     "channelPersonal": "Conversación en grupo",
@@ -1445,7 +1445,7 @@
       "canceled": "Canceladas"
     },
     "columnEmpty": "Nada por aquí por ahora.",
-    "commentHere": "Comentar…",
+    "commentHere": "Comentar",
     "state": {
       "running": "Trabajando",
       "waiting": "Esperándote",

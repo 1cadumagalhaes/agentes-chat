@@ -23,10 +23,12 @@ test("Threads: one picked, Selecionar todas picks every listed thread, and Fecha
   await act(async () => fireEvent.click(screen().getByRole("checkbox", { name: "Selecionar Deploy da sexta" })));
   const bar = screen().getByRole("toolbar", { name: "Threads selecionadas" });
   expect(within(bar).getByText("1 selecionada")).toBeTruthy();
-  await act(async () => fireEvent.click(within(bar).getByRole("button", { name: /Selecionar todas as 3/ })));
+  const all = within(bar).getByRole("checkbox", { name: /Selecionar todas as 3/ });
+  expect(all.getAttribute("aria-checked")).toBe("mixed");
+  await act(async () => fireEvent.click(all));
   expect(within(bar).getByText("3 selecionadas")).toBeTruthy();
-  // All picked: nothing left to add.
-  expect(within(bar).queryByRole("button", { name: /Selecionar todas/ })).toBeNull();
+  // All picked: the box is checked.
+  expect(all.getAttribute("aria-checked")).toBe("true");
 
   await act(async () => fireEvent.click(within(bar).getByRole("button", { name: /^Fechar/ })));
   await settle(4);

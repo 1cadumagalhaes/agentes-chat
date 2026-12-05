@@ -298,10 +298,9 @@ export function ExactAction({
           </div>
         ))}
       {full && (
-        <details className="ap-exact__tech">
-          <summary>{t("approvals.technical")}</summary>
+        <Disclosure summary={t("approvals.technical")} className="ap-exact__tech">
           <pre>{`${approval.tool}\n${JSON.stringify(approval.params ?? {}, null, 2)}`}</pre>
-        </details>
+        </Disclosure>
       )}
     </div>
   );

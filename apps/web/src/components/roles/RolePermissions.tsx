@@ -343,7 +343,7 @@ export function RolePermissions({ role, data, people }: { role: OrgRole; data: O
         title={t("rolesPage.adminAsk.title", { name })}
         description={t("rolesPage.adminAsk.text", { name, count: holdersCount })}
         closeLabel={t("common.close")}
-        width={440}
+        size="sm"
       >
         <DialogFooter>
           <Button onClick={() => setAskAdmin(false)}>{t("common.cancel")}</Button>

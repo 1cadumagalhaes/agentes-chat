@@ -566,7 +566,7 @@ function RemoveGrokLogins({ logins }: { logins: AiAccounts["accounts"] }) {
           title={t("aiAccounts.page.removeAllTitle", { n: logins.length })}
           description={t("aiAccounts.page.removeAllText", { computers })}
           closeLabel={t("common.close")}
-          width={440}
+          size="sm"
         >
           <DialogFooter>
             <Button disabled={busy} onClick={() => setOpen(false)}>

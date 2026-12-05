@@ -26,6 +26,7 @@ import {
   Dialog,
   DialogFooter,
   Diff,
+  Disclosure,
   diffLines,
   EmptyState,
   Field,
@@ -146,10 +147,9 @@ function LearnedRow({ m }: { m: Memory }) {
         m.summary ? (
           <>
             <span>{inlineWords(m.summary)}</span>
-            <details className="agp-mem__details">
-              <summary className="small muted">{t("agentPage.memory.details")}</summary>
+            <Disclosure summary={t("agentPage.memory.details")} className="agp-mem__details">
               <p className="small">{memoryLine(t, m)}</p>
-            </details>
+            </Disclosure>
           </>
         ) : (
           <span>{memoryLine(t, m)}</span>
@@ -486,7 +486,7 @@ function RightHandLearningCard() {
         title={t("agentPage.memory.learning.forgetTitle")}
         description={t("agentPage.memory.learning.forgetText")}
         closeLabel={t("common.close")}
-        width={460}
+        size="sm"
       >
         <DialogFooter>
           <Button disabled={forget.isPending} onClick={() => setAsking(false)}>

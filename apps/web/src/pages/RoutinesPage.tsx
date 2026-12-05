@@ -94,6 +94,7 @@ import {
   Button,
   CheckboxPill,
   Chip,
+  CloseButton,
   cx,
   DetailsDialog,
   DetailsSection,
@@ -114,7 +115,7 @@ import {
   LimitLine,
   Locked,
   limitShown,
-  Menu,
+  MoreMenu,
   overLimit,
   PageHeader,
   RecurrencePicker,
@@ -1058,13 +1059,9 @@ function RoutineRow({
         ) : (
           <span className="routine-row__ph" aria-hidden="true" />
         )}
-        <Menu
-          align="end"
-          label={more}
-          trigger={<Button variant="ghost" size="sm" iconOnly icon="more" aria-label={more} />}
-        >
+        <MoreMenu label={more}>
           <MenuEntries entries={entries()} />
-        </Menu>
+        </MoreMenu>
       </div>
       <Dialog
         open={deleting}
@@ -1075,7 +1072,7 @@ function RoutineRow({
           b: t("common.cantUndo"),
         })}
         closeLabel={t("common.close")}
-        width={440}
+        size="sm"
       >
         <DialogFooter>
           <Button onClick={() => setDeleting(false)}>{t("common.cancel")}</Button>
@@ -1317,7 +1314,7 @@ function RoutineHorizon({
         title={t("routines.horizon.title", { count: hours })}
         description={sub}
         closeLabel={t("common.close")}
-        width={920}
+        size="lg"
       >
         <DialogBody>
           <div className="routines-horizon routines-horizon--plain">
@@ -2944,7 +2941,6 @@ function RoutineDialog({
       title={part ? t(part === "when" ? "routines.panel.when" : "routines.panel.where") : t("routines.new")}
       closeLabel={t("common.close")}
       unsaved={unsaved}
-      width={560}
     >
       <form
         style={{ display: "contents" }}
@@ -3197,7 +3193,7 @@ function RoutineDialog({
         onOpenChange={(o) => !o && setReplacing(undefined)}
         title={t("routines.presets.replaceTitle")}
         closeLabel={t("common.close")}
-        width={440}
+        size="sm"
       >
         <DialogFooter>
           <Button onClick={() => setReplacing(undefined)}>{t("common.cancel")}</Button>
@@ -3250,12 +3246,8 @@ function OwnActions({
           <li key={name} title={name}>
             {ownActionName(t, name)}
             {routine?.canManage && (
-              <Button
-                variant="ghost"
-                size="sm"
-                iconOnly
-                icon="close"
-                aria-label={t("routines.ownActions.remove", { action: ownActionName(t, name) })}
+              <CloseButton
+                label={t("routines.ownActions.remove", { action: ownActionName(t, name) })}
                 onClick={() =>
                   action.mutate({
                     type: "update",
@@ -3288,12 +3280,8 @@ function VaultKeys({ routine }: { routine: Routine }) {
           <li key={key}>
             <code>{key}</code>
             {routine.canManage && (
-              <Button
-                variant="ghost"
-                size="sm"
-                iconOnly
-                icon="close"
-                aria-label={t("routines.vaultKeys.remove", { key })}
+              <CloseButton
+                label={t("routines.vaultKeys.remove", { key })}
                 onClick={() =>
                   action.mutate({
                     type: "update",

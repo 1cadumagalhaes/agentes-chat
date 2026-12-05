@@ -20,8 +20,8 @@ export const BUDGET = {
   /** Any one script of the app, a page's or a library's (not the diagram frame's own files). */
   chunk: 225,
   /**
-   * One language's words (loaded with the app, the person's language only; 365: the widgets' six kinds, ADR 0135;
-   * 366: an AI account its provider put on hold, ADR 0041).
+   * One language's words (loaded with the app, the person's language only; 365: the widgets' six kinds, ADR 0135; 366:
+   * an AI account its provider put on hold, a state of its own).
    */
   locale: 366,
 } as const;

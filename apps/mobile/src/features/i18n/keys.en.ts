@@ -319,7 +319,7 @@ export const featureKeysEn = {
   },
   new: {
     title: "New",
-    chat: "Chat with…",
+    chat: "Chat with",
     name: "Name",
     channelFine: "For a team or a topic.",
     /** A personal workspace's (ADR 0159): the New sheet's row and the line under the name. */
@@ -1503,7 +1503,7 @@ export const featureKeysEn = {
       canceled: "Canceled",
     },
     columnEmpty: "Nothing here for now.",
-    commentHere: "Comment…",
+    commentHere: "Comment",
     state: {
       running: "Working",
       waiting: "Waiting for you",

@@ -494,7 +494,7 @@ export function EmailDialog({ open, onClose }: { open: boolean; onClose: () => v
       onOpenChange={(o) => !o && onClose()}
       title={t("shell.email.title")}
       closeLabel={t("common.close")}
-      width={440}
+      size="sm"
     >
       {done ? (
         <>
@@ -670,7 +670,7 @@ export function ProfileDialog({ focus, onClose }: { focus: "name" | "timezone" |
       onOpenChange={(o) => !o && onClose()}
       title={t("shell.profileTitle")}
       closeLabel={t("common.close")}
-      width={440}
+      size="sm"
     >
       <form
         style={{ display: "contents" }}

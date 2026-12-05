@@ -296,7 +296,7 @@ export function useWidenAsk(agent: Agent) {
         title={asking.question.title}
         description={asking.question.description}
         closeLabel={t("common.close")}
-        width={440}
+        size="sm"
       >
         <DialogFooter>
           <Button type="button" onClick={() => answer(false)}>

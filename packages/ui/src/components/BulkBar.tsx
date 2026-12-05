@@ -74,7 +74,7 @@ export function BulkBar({ label, count, selectAll, clear, container, className, 
       )}
       <span className="ac-bulkbar__count">{count}</span>
       <span className="ac-bulkbar__acts">{children}</span>
-      <Button size="sm" variant="ghost" className="ac-bulkbar__clear" onClick={clear.onClear}>
+      <Button size="sm" variant="ghost" icon="close" className="ac-bulkbar__clear" onClick={clear.onClear}>
         {clear.label}
       </Button>
     </div>

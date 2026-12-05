@@ -62,15 +62,16 @@ describe("the kit's frames, not copies", () => {
     expect(ratchet("icon-more", more)).toEqual([]);
   });
 
-  test("one fold: Disclosure, closed by default; no raw <details>, no SettingsMore or FoldRow", () => {
+  test("one fold: Disclosure, closed by default; no raw <details>, no SettingsMore, SettingsSection or FoldRow", () => {
     expect(
       ratchet(
         "raw-details",
         countBy(APP_TSX, read, (s) => s.match(/<details\b/g)?.length ?? 0),
       ),
     ).toEqual([]);
-    const folds = countBy(APP_TSX, read, (s) => s.match(/<(SettingsMore|FoldRow)\b/g)?.length ?? 0);
-    expect(ratchet("legacy-folds", folds)).toEqual([]);
+    expect(
+      countBy(APP_TSX, read, (s) => s.match(/<(SettingsMore|SettingsSection|FoldRow)\b(?!>\()/g)?.length ?? 0),
+    ).toEqual({});
     const disclosure = read("packages/ui/src/components/Disclosure.tsx");
     expect(disclosure).toContain("defaultOpen = false");
   });

@@ -669,7 +669,7 @@
     "value": "New"
   },
   "new.chat": {
-    "value": "Chat with…"
+    "value": "Chat with"
   },
   "new.name": {
     "value": "Name"
@@ -3372,7 +3372,7 @@
     "value": "Nothing here for now."
   },
   "issues.commentHere": {
-    "value": "Comment…"
+    "value": "Comment"
   },
   "issues.state.running": {
     "value": "Working"

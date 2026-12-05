@@ -24,9 +24,9 @@ import {
   ComputerPortrait,
   EmptyState,
   List,
-  Menu,
   MenuItem,
   MenuSeparator,
+  MoreMenu,
   SearchField,
   Segmented,
   Switch,
@@ -359,11 +359,7 @@ export function DeviceRowView({
       </span>
       <span className="dv-row__end">
         {!managed && (d.mayManage || canStop || powers) && (
-          <Menu
-            align="end"
-            label={label}
-            trigger={<Button size="sm" variant="ghost" iconOnly icon="more" aria-label={label} />}
-          >
+          <MoreMenu label={label}>
             <MenuItem
               icon="settings"
               onSelect={() =>
@@ -423,7 +419,7 @@ export function DeviceRowView({
                 </MenuItem>
               </>
             )}
-          </Menu>
+          </MoreMenu>
         )}
       </span>
     </div>

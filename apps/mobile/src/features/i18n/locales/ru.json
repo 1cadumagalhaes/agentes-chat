@@ -309,7 +309,7 @@
   },
   "new": {
     "title": "Новое",
-    "chat": "Чат с…",
+    "chat": "Чат с",
     "name": "Название",
     "channelFine": "Для команды или темы.",
     "channelPersonal": "Групповая беседа",
@@ -1531,7 +1531,7 @@
       "canceled": "Отменено"
     },
     "columnEmpty": "Пока здесь пусто.",
-    "commentHere": "Комментарий…",
+    "commentHere": "Комментарий",
     "state": {
       "running": "Работает",
       "waiting": "Ждёт вас",

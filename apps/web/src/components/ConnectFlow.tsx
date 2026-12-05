@@ -84,10 +84,12 @@ import {
   Alert,
   Button,
   Chip,
+  CloseButton,
   codeAndBold,
   Dialog,
   DialogBody,
   DialogFooter,
+  Disclosure,
   Field,
   HintLine,
   Icon,
@@ -209,7 +211,6 @@ export function ConnectFlow({
         </FlowTitle>
       }
       closeLabel={t("common.close")}
-      width={620}
       className="cflow"
     >
       {at !== null && (
@@ -623,28 +624,27 @@ function ConnectStep({
             />
           )}
           {!viaApp && canOAuth && canKey && (
-            <details
+            <Disclosure
+              summary={t("connectFlow.withKey")}
               className="cflow__more"
               open={keyOpen}
-              onToggle={(e) => {
-                const opened = (e.currentTarget as HTMLDetailsElement).open;
+              onOpenChange={(opened) => {
                 setKeyOpen(opened);
                 // One way in at a time: the dialog's main button is that way's.
                 if (opened) setOwnOpen(false);
               }}
             >
-              <summary>{t("connectFlow.withKey")}</summary>
               {keyForm}
-            </details>
+            </Disclosure>
           )}
           {!viaApp && !canOAuth && canKey && keyForm}
           {!viaApp && canHeaders && (
-            <details
+            <Disclosure
+              summary={t("connectFlow.headers.title")}
               className="cflow__more"
               open={headersOpen}
-              onToggle={(e) => setHeadersOpen((e.currentTarget as HTMLDetailsElement).open)}
+              onOpenChange={setHeadersOpen}
             >
-              <summary>{t("connectFlow.headers.title")}</summary>
               <HeaderRows
                 rows={headerRows}
                 saved={savedHeaders}
@@ -657,20 +657,19 @@ function ConnectStep({
                   setRefused(null);
                 }}
               />
-            </details>
+            </Disclosure>
           )}
           {!viaApp && ownOffered && (
-            <details
+            <Disclosure
+              summary={t("connectFlow.ownClient.title")}
               className="cflow__more"
               open={ownOpen}
-              onToggle={(e) => {
-                const opened = (e.currentTarget as HTMLDetailsElement).open;
+              onOpenChange={(opened) => {
                 setOwnOpen(opened);
                 if (opened) setKeyOpen(false);
                 if (opened && !ownReady) document.getElementById("cflow-url")?.focus();
               }}
             >
-              <summary>{t("connectFlow.ownClient.title")}</summary>
               {ownOpen && !ownReady && (
                 <div className="cflow__key">
                   <p className="small muted">{t("connectFlow.ownClient.addressFirst")}</p>
@@ -685,7 +684,7 @@ function ConnectStep({
                   onSaved={startOAuth}
                 />
               )}
-            </details>
+            </Disclosure>
           )}
         </DialogBody>
       </Locked>
@@ -1012,11 +1011,8 @@ function HeaderRows({
                     invalid={wrong?.field === "value"}
                     onChange={(e) => set(row.id, { value: e.target.value })}
                   />
-                  <Button
-                    variant="ghost"
-                    iconOnly
-                    icon="close"
-                    aria-label={t("connectFlow.headers.remove", { n: i + 1 })}
+                  <CloseButton
+                    label={t("connectFlow.headers.remove", { n: i + 1 })}
                     onClick={() => {
                       removed.current = true;
                       onChange(

@@ -1039,7 +1039,7 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
             title={t("onboarding.flow.ai.skipTitle")}
             description={t("onboarding.flow.ai.skipText", agentGrammar(agentFace?.name ?? lodiName))}
             closeLabel={t("common.close")}
-            width={460}
+            size="sm"
           >
             <DialogFooter>
               <Button

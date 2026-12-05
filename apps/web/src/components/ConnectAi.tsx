@@ -60,6 +60,7 @@ import {
   AvatarStack,
   Button,
   Checkbox,
+  CloseButton,
   Dialog,
   DialogBody,
   DialogFooter,
@@ -212,7 +213,6 @@ function BandDialog({
       onOpenChange={(o) => !o && onClose()}
       title={title}
       closeLabel={t("common.close")}
-      width={520}
       bare
       className="arrival arrival-chat"
     >
@@ -238,15 +238,7 @@ function BandDialog({
             </>
           )}
         </TeamScene>
-        <Button
-          variant="ghost"
-          size="sm"
-          iconOnly
-          icon="close"
-          className="arrival-hero__close"
-          aria-label={t("common.close")}
-          onClick={onClose}
-        />
+        <CloseButton glass className="arrival-hero__close" onClick={onClose} />
       </div>
       {/* The dialog's name is its hidden title; this is the same sentence, drawn. */}
       <div className="arrival-lede arrival-lede--row">
@@ -1375,7 +1367,7 @@ export function ConnectAiDialog({
         onOpenChange={(o) => !o && onClose()}
         title={chosen ? stepTitle(t, choice) : t("arrival.connect.title")}
         closeLabel={t("common.close")}
-        width={820}
+        size="lg"
         bare
         className="arrival arrival-connect"
       >
@@ -1431,15 +1423,7 @@ export function ConnectAiDialog({
               </span>
             </div>
             <span className="ac-dialog__close ac-acts">
-              <Button
-                variant="ghost"
-                size="sm"
-                iconOnly
-                icon="close"
-                className="ac-btn--glyph"
-                aria-label={t("common.close")}
-                onClick={onClose}
-              />
+              <CloseButton onClick={onClose} />
             </span>
           </div>
           {!chosen && <p className="ac-dialog__desc">{t("arrival.connect.text")}</p>}
@@ -1488,7 +1472,6 @@ export function ConnectAiDialog({
           : t("connectAi.title.any")
       }
       closeLabel={t("common.close")}
-      width={600}
     >
       <DialogBody>
         <ConnectScene

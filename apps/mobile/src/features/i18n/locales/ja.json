@@ -282,7 +282,7 @@
   },
   "new": {
     "title": "新規",
-    "chat": "チャットする相手…",
+    "chat": "チャットする相手",
     "name": "名前",
     "channelFine": "チームやトピック用。",
     "channelPersonal": "グループ会話",
@@ -1282,7 +1282,7 @@
       "canceled": "キャンセル済み"
     },
     "columnEmpty": "今は何もありません。",
-    "commentHere": "コメント…",
+    "commentHere": "コメント",
     "state": {
       "running": "作業中",
       "waiting": "あなたの対応待ち",

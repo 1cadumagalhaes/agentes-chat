@@ -355,7 +355,6 @@ function StartDialog({
         ) : undefined
       }
       closeLabel={t("common.close")}
-      width={asking ? 720 : 560}
       className="onb-askdlg"
     >
       <DialogBody>
@@ -420,7 +419,7 @@ function PlaceDialog({
       }}
       title={t("onboarding.areas.changeTitle")}
       closeLabel={t("common.close")}
-      width={460}
+      size="sm"
     >
       <DialogBody>
         <div className="onb-place-form">

@@ -13,10 +13,10 @@ import {
   type IconName,
   Input,
   Locked,
-  Menu,
   MenuItem,
   MenuRadioGroup,
   MenuSeparator,
+  MoreMenu,
 } from "@agenteschat/ui";
 import { type DragEvent, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -72,7 +72,7 @@ export function GroupNameDialog({ purpose, onClose }: { purpose: GroupDialogFor;
       onOpenChange={(open) => !open && onClose()}
       title={renaming ? t("agentGroups.renameTitle") : t("agentGroups.newGroup")}
       closeLabel={t("common.close")}
-      width={440}
+      size="sm"
     >
       <form
         style={{ display: "contents" }}
@@ -165,7 +165,7 @@ export function DeleteGroupDialog({ group, onClose }: { group: AgentGroup; onClo
           .join(" ") || undefined
       }
       closeLabel={t("common.close")}
-      width={440}
+      size="sm"
     >
       <DialogFooter>
         <Button type="button" onClick={onClose}>
@@ -237,13 +237,9 @@ export function GroupMenu({ className, ...choices }: GroupChoices & { className?
   const entries = useGroupEntries();
   const label = t("agentGroups.options", { name: choices.group.name });
   return (
-    <Menu
-      align="end"
-      label={label}
-      trigger={<Button variant="ghost" size="sm" iconOnly icon="more" className={className} aria-label={label} />}
-    >
+    <MoreMenu label={label} className={className}>
       <MenuEntries entries={entries(choices)} />
-    </Menu>
+    </MoreMenu>
   );
 }
 
@@ -269,11 +265,7 @@ export function AgentGroupMenu({
   const moveTo = (groupId: string | null, index?: number) =>
     action.mutate({ type: "move", agentId: agent.id, groupId, index });
   return (
-    <Menu
-      align="end"
-      label={label}
-      trigger={<Button variant="ghost" size="sm" iconOnly icon="more" aria-label={label} />}
-    >
+    <MoreMenu label={label}>
       <MenuRadioGroup
         label={t("agentGroups.group")}
         value={current?.id ?? NO_GROUP}
@@ -309,7 +301,7 @@ export function AgentGroupMenu({
           {children}
         </>
       )}
-    </Menu>
+    </MoreMenu>
   );
 }
 

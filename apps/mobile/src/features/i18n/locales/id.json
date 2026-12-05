@@ -282,7 +282,7 @@
   },
   "new": {
     "title": "Baru",
-    "chat": "Mengobrol dengan…",
+    "chat": "Mengobrol dengan",
     "name": "Nama",
     "channelFine": "Untuk tim atau topik.",
     "channelPersonal": "Percakapan grup",
@@ -1282,7 +1282,7 @@
       "canceled": "Dibatalkan"
     },
     "columnEmpty": "Belum ada apa-apa di sini.",
-    "commentHere": "Komentar…",
+    "commentHere": "Komentar",
     "state": {
       "running": "Bekerja",
       "waiting": "Menunggumu",
