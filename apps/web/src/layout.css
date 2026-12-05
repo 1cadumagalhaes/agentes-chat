@@ -7268,6 +7268,11 @@ html:not([data-pointer]) .sidebar__jump:focus-visible {
 .msg-head .msg-head__tile {
   border-radius: 30%;
 }
+/* Under a bubble's name it stands 6 off it, as on the phone: its tile starts at its top, with none of the room a line
+   of text keeps over its letters. */
+.ac-msg__bubble-head + .msg-head {
+  margin-top: 6px;
+}
 .msg-head__words {
   flex: 1;
   min-width: 0;

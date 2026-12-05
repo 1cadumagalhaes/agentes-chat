@@ -619,3 +619,13 @@ describe("ghost buttons on a dark or agent-colored surface", () => {
     expect(value(touch, tapped, "opacity")).toBe("0");
   });
 });
+
+describe("a routine's head", () => {
+  test("no chevron; its tile on the name's line, 6 under a bubble's name as on the phone", async () => {
+    const css = await sheet("apps/web/src/layout.css");
+    expect(css).not.toContain("msg-head__chevron");
+    expect(value(css, ".msg-head", "gap")).toBe("8px");
+    expect(value(css, ".msg-head .msg-head__tile", "margin-top")).toBeUndefined();
+    expect(value(css, ".ac-msg__bubble-head + .msg-head", "margin-top")).toBe("6px");
+  });
+});
