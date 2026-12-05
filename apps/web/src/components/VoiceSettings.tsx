@@ -275,7 +275,7 @@ function HerePanel({ local, onReady }: { local: LocalSpeech; onReady?: () => voi
     );
   }
   return (
-    <span className="ac-acts">
+    <span className="ac-acts voice-setup__go">
       <Button variant="primary" icon="download" loading={install.isPending} onClick={start}>
         {t("voiceSetup.here.download")}
       </Button>
