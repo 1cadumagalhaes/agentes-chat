@@ -638,7 +638,13 @@ export function chromeVersion(exe: string, platform: string = process.platform):
  * its cookies when Chrome starts again. Measured 2026-10-31 on Chrome for
  * Testing 155: without `--restore-last-session` those cookies were dropped at
  * the next start; with it they stayed, and so did the last session's tabs,
- * which `forgetTabs` removes before each start.
+ * which `forgetTabs` removes before each start. Most agents' computers have no
+ * GPU (virtual machines, servers), and Chrome no longer falls back to its
+ * software renderer (SwiftShader) for WebGL by itself: without
+ * `--enable-unsafe-swiftshader` pages get no WebGL there, and sites that draw
+ * with it fail (a photo editor's filter previews stay blank, then the site shows
+ * its generic error). With a usable GPU Chrome keeps using it, so the flag
+ * changes nothing there.
  */
 export const CHROME_ARGS = [
   "--no-first-run",
@@ -650,6 +656,7 @@ export const CHROME_ARGS = [
   "--force-prefers-reduced-motion",
   "--disable-features=SigninPromoOnAvatarPill,MacAppCodeSignClone",
   "--restore-last-session",
+  "--enable-unsafe-swiftshader",
 ];
 /** `--screen-info`: without it a headless page's `screen` is 800x600, smaller than its own window. */
 const HEADLESS_ARGS = ["--headless=new", "--window-size=1280,800", "--screen-info={1280x800}"];
