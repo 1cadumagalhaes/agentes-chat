@@ -20643,12 +20643,7 @@ export const ptBR = {
     working: "Em segundo plano",
   },
   agentTalk: {
-    asked_one: "{{from}} pediu ao {{to}}",
-    asked_other: "{{from}} pediram ao {{to}}",
-    asked_female_one: "{{from}} pediu à {{to}}",
-    asked_female_other: "{{from}} pediram à {{to}}",
-    askedGroup_one: "{{from}} pediu a {{to}}",
-    askedGroup_other: "{{from}} pediram a {{to}}",
+    talking: "{{from}} conversando com {{to}}",
   },
   chat: {
     request: { asksYou: "{{name}} pergunta a você" },

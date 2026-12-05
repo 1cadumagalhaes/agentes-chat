@@ -18,7 +18,7 @@ export interface EventPillProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
   /** The pill drawn in its place by another component once its state changes (a request decided) glides and fades
    * from this one: the same key on both. */
   morphKey?: string;
-  /** `talk`: one agent asking another ("Lodi asked Nick"), its `mark` the two faces. */
+  /** `talk`: one agent asking another ("Lodi ⇄ Nick"), its `mark` the two faces. */
   variant?: "line" | "talk";
   /** Said after the sentence only while it isn't done: at work, waiting on you, failed. */
   state?: { label: ReactNode; tone: "working" | "waiting" | "failed" };

@@ -250,7 +250,7 @@ export type ChatRow =
       above?: Message;
       /** A consulted agent's words no message of its asker quotes: its question's pair row in their place. */
       standIn?: RunConsultation;
-      /** Talk rows right after it folded into its one line ("Theo and Iris asked Atlas"): every one it stands for. */
+      /** Talk rows right after it folded into its one line ("Theo and Iris ⇄ Atlas"): every one it stands for. */
       talk?: TalkNotice[];
     };
 

@@ -48922,17 +48922,8 @@
   "work.working": {
     "value": "In the background"
   },
-  "agentTalk.asked": {
-    "value": {
-      "one": "{{from}} asked {{to}}",
-      "other": "{{from}} asked {{to}}"
-    }
-  },
-  "agentTalk.askedGroup": {
-    "value": {
-      "one": "{{from}} asked {{to}}",
-      "other": "{{from}} asked {{to}}"
-    }
+  "agentTalk.talking": {
+    "value": "{{from}} talking with {{to}}"
   },
   "chat.request.asksYou": {
     "value": "{{name}} asks you"

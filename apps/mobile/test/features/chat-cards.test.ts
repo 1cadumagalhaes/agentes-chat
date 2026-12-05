@@ -103,7 +103,7 @@ describe("agents it asked first: the one talk line, before the reply", () => {
     ).toBe(true);
   });
 
-  test("the line says no answer, subject, place or time: the faces and 'Theo asked Atlas', centred, no hairlines", () => {
+  test("the line says no answer, subject, place or time: the faces and 'Theo ⇄ Atlas', centred, no hairlines", () => {
     const pair = source("ConsultGroup.tsx");
     expect(pair).not.toContain("previewOf");
     expect(pair).not.toContain("consultSubject");
@@ -113,7 +113,7 @@ describe("agents it asked first: the one talk line, before the reply", () => {
     expect(line).not.toContain("hairlineWidth");
     expect(line).not.toContain("numberOfLines");
     expect(line).toContain('line: { alignItems: "center", paddingHorizontal: 16, gap: 4 },');
-    expect(line).toContain('t(to.length > 1 ? "agentTalk.askedGroup" : "agentTalk.asked"');
+    expect(line).toContain('t("agentTalk.talking", { from, to })');
   });
 
   test("a notice whose reply isn't here is the same talk line on its own, not a card with the answer", () => {

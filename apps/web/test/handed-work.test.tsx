@@ -6,7 +6,7 @@ setupDom();
 import type { Issue, Message, WorkView } from "@agenteschat/client";
 import { act, cleanup } from "@testing-library/react";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
-import { renderApp, settle, showIn } from "./render";
+import { renderApp, settle, showIn, talkWords } from "./render";
 
 afterEach(() => cleanup());
 
@@ -80,9 +80,9 @@ const stateOf = (line: HTMLElement | null) => line?.querySelector(".ac-eventpill
 let chatRouter: Awaited<ReturnType<typeof renderApp>>["router"] | null = null;
 
 describe("the talk line under the reply that handed it (F1)", () => {
-  test("working: 'Ada asked Atlas' and the word in Atlas's colour, no · chain, no step or time, one button", async () => {
+  test("working: 'Ada ⇄ Atlas' and the word in Atlas's colour, no · chain, no step or time, one button", async () => {
     const line = await chat(work());
-    expect(line?.querySelector(".ac-eventpill__text")?.textContent).toBe("Ada asked Atlas");
+    expect(talkWords(line)).toBe("Ada ⇄ Atlas");
     expect(stateOf(line)?.textContent).toBe("working on it");
     expect(stateOf(line)?.className).toContain("ac-eventpill__state--working");
     expect(line?.getAttribute("style") ?? "").toContain("--agent-tone");
@@ -105,7 +105,7 @@ describe("the talk line under the reply that handed it (F1)", () => {
     const done = work({ status: "done", state: null, startedAt: ago(10), finishedAt: ago(0), resultMessageId: "r-1" });
     const line = await chat(done);
     expect(stateOf(line)).toBeNull();
-    expect(line?.textContent).toBe("Ada asked Atlas");
+    expect(talkWords(line)).toBe("Ada ⇄ Atlas");
   });
 });
 
@@ -157,7 +157,7 @@ describe("failed hand-offs are said once, on the reply that handed them", () => 
     await chat(works, works.map(report));
     const lines = () => [...document.querySelectorAll<HTMLElement>(".talk-line")];
     expect(lines()).toHaveLength(1);
-    expect(lines()[0]?.querySelector(".ac-eventpill__text")?.textContent).toBe("Ada asked Atlas and Ada");
+    expect(talkWords(lines()[0])).toBe("Ada ⇄ Atlas and Ada");
     expect(lines()[0]?.querySelector(".ac-eventpill__state--failed")?.textContent).toBe("didn't finish");
     // Neither helper's own report is drawn again.
     for (const w of works) expect(document.querySelector(`[data-message-id="${w.resultMessageId}"]`)).toBeNull();

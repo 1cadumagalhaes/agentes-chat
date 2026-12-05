@@ -101,7 +101,7 @@ export function useConsultById(channelId: string, id: string | undefined): RunCo
 
 /**
  * Questions an agent asked other agents (`ask_agent`) or work it handed them (`tell_agent`), as the one talk line
- * (`AgentTalkLine`), the web's `ConsultPairRow`: "Theo asked Atlas", a state word only while it isn't done. Right before
+ * (`AgentTalkLine`), the web's `ConsultPairRow`: "Theo ⇄ Atlas", a state word only while it isn't done. Right before
  * the reply of the run that asked, for an answer whose reply is farther up or not here, for another agent's request in
  * a DM (`handed`: no state word until it ends), for a hand-off on a reach line, and for talk rows folded together
  * (`askers`: each row's asker). A tap opens the two agents' conversation, read only (`ConsultationScreen`).

@@ -5,7 +5,7 @@ setupDom();
 
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
-import { renderApp, screen, settle } from "./render";
+import { renderApp, screen, talkWords as sentence, settle } from "./render";
 
 afterEach(() => cleanup());
 
@@ -62,13 +62,12 @@ const pairOf = (text: string) => {
   const before = rowWith(text).previousElementSibling as HTMLElement | null;
   return before?.classList.contains("talk-line") ? before : null;
 };
-const sentence = (pair: HTMLElement) => pair.querySelector(".ac-eventpill__text")?.textContent;
 const pairButton = (pair: HTMLElement | null) => pair?.querySelector("button") as HTMLElement;
 /** The two agents' conversation, opened over the conversation in the kit's dialog. */
 const consultDialog = () => document.querySelector(".ac-dialog.consult-dialog") as HTMLElement | null;
 
 describe("a reply's `meta.consulted`: the talk line before it", () => {
-  test("in a channel: the two faces and 'Ada pediu ao Atlas', no subject, preview or time; a click opens the dialog", async () => {
+  test("in a channel: the two faces and 'Ada ⇄ Atlas', no subject, preview or time; a click opens the dialog", async () => {
     await open(
       withReply({
         consulted: [
@@ -78,7 +77,7 @@ describe("a reply's `meta.consulted`: the talk line before it", () => {
     );
     const pair = pairOf("Já subi o fix") as HTMLElement;
     expect(pair).not.toBeNull();
-    expect(sentence(pair)).toBe("Ada pediu ao Atlas");
+    expect(sentence(pair)).toBe("Ada ⇄ Atlas");
     expect(pair.querySelectorAll(".ac-eventpill__mark .ac-avatar")).toHaveLength(2);
     // Who asked whom, nothing else: no subject, no answer, no time, no state once answered.
     expect(pair.textContent).not.toContain("Staging");

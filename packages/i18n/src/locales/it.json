@@ -20545,12 +20545,7 @@
     "working": "In background"
   },
   "agentTalk": {
-    "asked_one": "{{from}} ha fatto una richiesta a {{to}}",
-    "asked_many": "{{from}} hanno fatto una richiesta a {{to}}",
-    "asked_other": "{{from}} hanno fatto una richiesta a {{to}}",
-    "askedGroup_one": "{{from}} ha fatto una richiesta a {{to}}",
-    "askedGroup_many": "{{from}} hanno fatto una richiesta a {{to}}",
-    "askedGroup_other": "{{from}} hanno fatto una richiesta a {{to}}"
+    "talking": "{{from}} in conversazione con {{to}}"
   },
   "chat": {
     "request": {

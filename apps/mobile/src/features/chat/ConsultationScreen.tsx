@@ -106,7 +106,7 @@ function Consultation({
     () => (several ? (listed.data ?? []).filter((x) => group?.includes(x.id)) : []),
     [several, group, listed.data],
   );
-  // Several agents asking one ("Theo and Iris asked Atlas"): one choice per asker, the agent they asked naming the screen.
+  // Several agents asking one ("Theo and Iris ⇄ Atlas"): one choice per asker, the agent they asked naming the screen.
   const pivot = consultPivot(items);
   const choices = consultChoices(items, Date.now(), pivot).filter((ch) => openableConsultation(ch.opens));
   const [pick, setPick] = useState(opened);

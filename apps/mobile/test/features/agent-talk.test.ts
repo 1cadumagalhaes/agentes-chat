@@ -8,10 +8,12 @@ const src = (path: string) => readFileSync(join(import.meta.dir, "../../src/feat
 test("every kind of agents talking draws the one talk line, as the web's", () => {
   for (const file of ["chat/ConsultGroup.tsx", "chat/WorkLine.tsx", "chat/ReachLines.tsx"])
     expect([file, src(file).includes("AgentTalkLine")]).toEqual([file, true]);
-  // No quote of another agent's answer, no hairlines, no ⇄ between the names.
+  // No quote of another agent's answer, no hairlines, no verb: the kit's arrows icon between the names.
   expect(() => src("chat/RelayQuote.tsx")).toThrow();
   const line = src("chat/AgentTalkLine.tsx");
-  expect(line).not.toContain('name="swap"');
+  expect(line).toContain('<LineIcon variant="footnote" name="swap"');
+  expect(line).not.toContain("agentTalk.asked");
+  expect(line).toContain('accessibilityLabel={[talking, word].filter(Boolean).join(", ")}');
   expect(line).not.toContain("hairlineWidth");
 });
 

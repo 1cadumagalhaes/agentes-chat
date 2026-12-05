@@ -19283,8 +19283,7 @@
     "working": "Di latar belakang"
   },
   "agentTalk": {
-    "asked_other": "{{from}} meminta sesuatu kepada {{to}}",
-    "askedGroup_other": "{{from}} meminta sesuatu kepada {{to}}"
+    "talking": "{{from}} berbicara dengan {{to}}"
   },
   "chat": {
     "request": {

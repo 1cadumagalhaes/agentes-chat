@@ -39,6 +39,11 @@ html:not([data-pointer]) .talk-line__open:focus-visible::after {
 .talk-line .ac-eventpill__mark {
   gap: var(--space-2);
 }
+/* The arrows between the two sides: the kit's icon gap from each name, the same on both sides. */
+.talk-line__arrows {
+  margin-inline: var(--icon-gap-sm);
+  color: var(--faint);
+}
 /* A reply's automatic lines (team checks, who a mention didn't reach): one under the other. */
 .ag-lines {
   display: flex;

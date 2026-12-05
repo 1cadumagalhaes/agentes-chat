@@ -118,6 +118,13 @@ export async function showIn(services: { i18n: AppServices["i18n"] }, lang: Loca
   (globalThis as { geometrySnapshot?: () => void }).geometrySnapshot?.();
 }
 
+/** A talk line's words ("Ada ⇄ Atlas"), its arrows icon read as "⇄". */
+export function talkWords(line: Element | null | undefined) {
+  const text = line?.querySelector(".ac-eventpill__text")?.cloneNode(true) as HTMLElement | undefined;
+  for (const arrows of text?.querySelectorAll(".talk-line__arrows") ?? []) arrows.replaceWith(" ⇄ ");
+  return text?.textContent;
+}
+
 /**
  * Elements matching `selector` are on screen once observed, as a browser's IntersectionObserver says (happy-dom's
  * never answers): what streams only while on screen, like the browser card in the conversation, streams. Returns

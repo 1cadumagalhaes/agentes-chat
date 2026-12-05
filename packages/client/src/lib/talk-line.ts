@@ -5,7 +5,7 @@ import { consultationOfNotice } from "./notices";
 /**
  * One agent asking another, drawn the same way wherever it shows (a reply's questions, a hand-off under the reply that
  * handed it, another agent's request in a DM, an answer far from its reply, a mention passed on by direct message):
- * "Theo asked Atlas", centred, with no subject, place, time or preview. A state word follows only while it isn't done.
+ * "Theo ⇄ Atlas", centred, with no subject, place, time or preview. A state word follows only while it isn't done.
  * The web's `AgentTalkLine` and the phone's draw it; a click opens the two agents' conversation.
  */
 
@@ -82,8 +82,8 @@ export function talkNoticeOf(meta: Record<string, unknown> | undefined): TalkNot
 const unique = (ids: readonly string[]) => [...new Set(ids)];
 
 /**
- * Talk rows next to each other with one agent in common on the same side fold into one line: "Theo and Iris asked
- * Atlas", "Theo asked Atlas and Iris". `rows`: the rows as drawn, in order (any other row between two breaks the run).
+ * Talk rows next to each other with one agent in common on the same side fold into one line: "Theo and Iris ⇄
+ * Atlas", "Theo ⇄ Atlas and Iris". `rows`: the rows as drawn, in order (any other row between two breaks the run).
  * `groups`: by the first row's id, every talk row it stands for (two or more); `folded`: the ids that draw nothing.
  */
 export function talkFolds(rows: readonly { id: string; meta?: Record<string, unknown> }[]): {

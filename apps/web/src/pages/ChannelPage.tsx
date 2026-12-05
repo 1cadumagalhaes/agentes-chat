@@ -3920,7 +3920,7 @@ const Timeline = memo(function Timeline({
   );
   // One stop, one pill: a stopped task's notice goes into its reply's pill while that reply (or its block) is here.
   const stops = useMemo(() => stopsOf(shownMessages, slots), [shownMessages, slots]);
-  // Agents asking one another, row after row with an agent in common: one line ("Theo and Iris asked Atlas"). A day
+  // Agents asking one another, row after row with an agent in common: one line ("Theo and Iris ⇄ Atlas"). A day
   // between them, or a row that draws, breaks the run; rows that draw nothing don't.
   const talks = useMemo(
     () =>

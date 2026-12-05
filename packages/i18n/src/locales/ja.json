@@ -19223,8 +19223,7 @@
     "working": "バックグラウンドで作業中"
   },
   "agentTalk": {
-    "asked_other": "{{from}} から {{to}} への依頼",
-    "askedGroup_other": "{{from}} から {{to}} への依頼"
+    "talking": "{{from}}と{{to}}が会話中"
   },
   "chat": {
     "request": {

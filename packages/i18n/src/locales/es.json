@@ -20451,12 +20451,7 @@
     "working": "En segundo plano"
   },
   "agentTalk": {
-    "asked_one": "{{from}} le pidió algo a {{to}}",
-    "asked_many": "{{from}} le pidieron algo a {{to}}",
-    "asked_other": "{{from}} le pidieron algo a {{to}}",
-    "askedGroup_one": "{{from}} les pidió algo a {{to}}",
-    "askedGroup_many": "{{from}} les pidieron algo a {{to}}",
-    "askedGroup_other": "{{from}} les pidieron algo a {{to}}"
+    "talking": "{{from}} hablando con {{to}}"
   },
   "chat": {
     "request": {

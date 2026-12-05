@@ -19967,10 +19967,7 @@
     "working": "Op de achtergrond"
   },
   "agentTalk": {
-    "asked_one": "{{from}} vroeg {{to}} iets",
-    "asked_other": "{{from}} vroegen {{to}} iets",
-    "askedGroup_one": "{{from}} vroeg {{to}} iets",
-    "askedGroup_other": "{{from}} vroegen {{to}} iets"
+    "talking": "{{from}} in gesprek met {{to}}"
   },
   "chat": {
     "request": {

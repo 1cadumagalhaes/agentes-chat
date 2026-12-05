@@ -20950,15 +20950,12 @@ export const en = {
     working: "In the background",
   },
   /**
-   * One agent asking another, the one line it shows as in a conversation ("Theo asked Atlas"): no subject, place or
-   * time. `count` is how many asked (several fold into one line, "Theo and Iris asked Atlas").
+   * One agent asking another, the one line it shows as in a conversation: "Theo ⇄ Atlas", the arrows an icon. Several
+   * on one side fold into one line ("Theo and Iris ⇄ Atlas").
    */
   agentTalk: {
-    asked_one: "{{from}} asked {{to}}",
-    asked_other: "{{from}} asked {{to}}",
-    /** Several agents were asked: "Theo asked Atlas and Ada". */
-    askedGroup_one: "{{from}} asked {{to}}",
-    askedGroup_other: "{{from}} asked {{to}}",
+    /** What a screen reader says for the line: `from` and `to` are each a list of names. */
+    talking: "{{from}} talking with {{to}}",
   },
   chat: {
     /** A card's kind when another agent than the conversation's own asks (work handed to it). */

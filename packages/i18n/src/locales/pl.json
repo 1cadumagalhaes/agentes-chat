@@ -21170,14 +21170,7 @@
     "working": "W tle"
   },
   "agentTalk": {
-    "asked_one": "Prośba od {{from}} do {{to}}",
-    "asked_few": "Prośby od {{from}} do {{to}}",
-    "asked_many": "Prośby od {{from}} do {{to}}",
-    "asked_other": "Prośby od {{from}} do {{to}}",
-    "askedGroup_one": "Prośba od {{from}} do {{to}}",
-    "askedGroup_few": "Prośby od {{from}} do {{to}}",
-    "askedGroup_many": "Prośby od {{from}} do {{to}}",
-    "askedGroup_other": "Prośby od {{from}} do {{to}}"
+    "talking": "Rozmowa: {{from}} i {{to}}"
   },
   "chat": {
     "request": {

@@ -19822,10 +19822,7 @@
     "working": "Arka planda"
   },
   "agentTalk": {
-    "asked_one": "{{from}} → {{to}} isteği",
-    "asked_other": "{{from}} → {{to}} isteği",
-    "askedGroup_one": "{{from}} → {{to}} isteği",
-    "askedGroup_other": "{{from}} → {{to}} isteği"
+    "talking": "{{from}} ile {{to}} konuşuyor"
   },
   "chat": {
     "request": {

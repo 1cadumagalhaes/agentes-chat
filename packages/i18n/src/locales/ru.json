@@ -21114,14 +21114,7 @@
     "working": "В фоне"
   },
   "agentTalk": {
-    "asked_one": "Запрос от {{from}} к {{to}}",
-    "asked_few": "Запросы от {{from}} к {{to}}",
-    "asked_many": "Запросы от {{from}} к {{to}}",
-    "asked_other": "Запросы от {{from}} к {{to}}",
-    "askedGroup_one": "Запрос от {{from}} к {{to}}",
-    "askedGroup_few": "Запросы от {{from}} к {{to}}",
-    "askedGroup_many": "Запросы от {{from}} к {{to}}",
-    "askedGroup_other": "Запросы от {{from}} к {{to}}"
+    "talking": "Разговор: {{from}} и {{to}}"
   },
   "chat": {
     "request": {

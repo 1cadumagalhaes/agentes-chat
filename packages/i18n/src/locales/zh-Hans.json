@@ -19286,8 +19286,7 @@
     "working": "后台进行中"
   },
   "agentTalk": {
-    "asked_other": "{{from}} 向 {{to}} 提出了请求",
-    "askedGroup_other": "{{from}} 向 {{to}} 提出了请求"
+    "talking": "{{from}}与{{to}}对话中"
   },
   "chat": {
     "request": {

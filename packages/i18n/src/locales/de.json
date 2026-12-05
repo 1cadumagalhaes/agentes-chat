@@ -19908,10 +19908,7 @@
     "working": "Im Hintergrund"
   },
   "agentTalk": {
-    "asked_one": "{{from}} hat {{to}} um etwas gebeten",
-    "asked_other": "{{from}} haben {{to}} um etwas gebeten",
-    "askedGroup_one": "{{from}} hat {{to}} um etwas gebeten",
-    "askedGroup_other": "{{from}} haben {{to}} um etwas gebeten"
+    "talking": "{{from}} im Gespräch mit {{to}}"
   },
   "chat": {
     "request": {

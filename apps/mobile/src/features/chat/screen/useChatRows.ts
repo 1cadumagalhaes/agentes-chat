@@ -145,7 +145,7 @@ export function useChatRows({
               : row;
           });
     const folded = (m: Message) => relays.relayed.has(m.id) && !relays.standIns.has(m.id);
-    // Agents asking one another, row after row with an agent in common: one line ("Theo and Iris asked Atlas"), as on
+    // Agents asking one another, row after row with an agent in common: one line ("Theo and Iris ⇄ Atlas"), as on
     // the web. Any other row between two breaks the run.
     const withTalks = (rows: Row[]): Row[] => {
       const { groups, folded: gone } = talkFolds(

@@ -20530,12 +20530,7 @@
     "working": "En arrière-plan"
   },
   "agentTalk": {
-    "asked_one": "{{from}} a fait une demande à {{to}}",
-    "asked_many": "{{from}} ont fait une demande à {{to}}",
-    "asked_other": "{{from}} ont fait une demande à {{to}}",
-    "askedGroup_one": "{{from}} a fait une demande à {{to}}",
-    "askedGroup_many": "{{from}} ont fait une demande à {{to}}",
-    "askedGroup_other": "{{from}} ont fait une demande à {{to}}"
+    "talking": "{{from}} en conversation avec {{to}}"
   },
   "chat": {
     "request": {

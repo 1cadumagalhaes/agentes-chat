@@ -19215,8 +19215,7 @@
     "working": "백그라운드"
   },
   "agentTalk": {
-    "asked_other": "{{from}} → {{to}} 요청",
-    "askedGroup_other": "{{from}} → {{to}} 요청"
+    "talking": "{{from}}, {{to}} 대화 중"
   },
   "chat": {
     "request": {

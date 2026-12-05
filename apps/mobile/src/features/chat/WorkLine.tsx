@@ -362,8 +362,8 @@ export function MessageWorkLine({ message, threaded }: { message: Message; threa
 }
 
 /**
- * Under the reply of the agent that handed work over: one talk line per hand-off, as the web's ("Ada asked Atlas", a
- * state word only until it is done), and two or more that failed for one reason as one line ("Ada asked Atlas and
+ * Under the reply of the agent that handed work over: one talk line per hand-off, as the web's ("Ada ⇄ Atlas", a
+ * state word only until it is done), and two or more that failed for one reason as one line ("Ada ⇄ Atlas and
  * Rio", red, why read to a screen reader) whose tap lists each one's line. A tap on a line opens the two agents'
  * conversation. Their end is said here alone: the helper's report and the answer's notice give way to it
  * (`handedReportsShown`, `consultNoticeFolds`).
