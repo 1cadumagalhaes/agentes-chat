@@ -99,6 +99,7 @@ export function createProductAnalyticsSender(
 ): ProductAnalyticsSender | null {
   if (!config) return null;
   const { url, key } = config;
+  const base = withoutTrailingSlashes(url);
   const auth: Record<string, string> = key ? { authorization: `Bearer ${key}` } : {};
   return {
     send: async (batch) =>
@@ -109,7 +110,7 @@ export function createProductAnalyticsSender(
         signal: AbortSignal.timeout(TIMEOUT_MS),
       }).then(answer),
     forward: async (call, body, from) => {
-      const res = await fetchFn(`${url.replace(/\/+$/, "")}/t/${call}`, {
+      const res = await fetchFn(`${base}/t/${call}`, {
         method: "POST",
         headers: {
           "content-type": "application/json",
@@ -123,6 +124,16 @@ export function createProductAnalyticsSender(
       return { status: res.status, body: await jsonOf(res) };
     },
   };
+}
+
+/**
+ * `url` without the slashes it ends with, read from the end. Not by `/\/+$/`, which reads each run of slashes that
+ * doesn't end the string again from each of its slashes: quadratic in its length.
+ */
+function withoutTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (end > 0 && url.charAt(end - 1) === "/") end--;
+  return url.slice(0, end);
 }
 
 /** A small JSON answer, or null: none, too long, or not JSON. */
