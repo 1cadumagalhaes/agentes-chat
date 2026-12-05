@@ -3,9 +3,41 @@
  * bar's buttons (desktop.css). Its popover: 360 wide (the window less its room on a phone), as tall as the window lets
  * it (`.ac-popover`, its list scrolls past that), the menu's concentric corner (its rows' 10 plus its 8 of room).
  */
-/* The faces of the agents at work in its button (ADR 0084 §26), cut out of the sidebar's paper it sits on. */
-.sidebar .agora-btn__faces {
-  --stack-ring: var(--side);
+/*
+ * Its glyph, the task manager's icon: quiet at rest like the gear by it (its place's own colour), in ink while agents
+ * work, with how many under it in the button's own box, in the wait tone while something waits on you (the count stays
+ * ink). Over the place's rules (`:is(.sidebar__collapse, .sidebar__agora).ac-btn`, layout.css), hover included.
+ */
+.ac-btn.agora-btn[data-mark="working"] {
+  color: var(--ink);
+}
+.ac-btn.agora-btn[data-mark="you"],
+.ac-btn.agora-btn[data-mark="you"]:hover {
+  color: var(--warn);
+}
+.ac-btn.agora-btn:has(> .agora-btn__count) {
+  flex-direction: column;
+  gap: 1px;
+}
+.agora-btn__count {
+  font-size: 11px;
+  line-height: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* A new count turns the icon's filled half once (the icon is keyed by it). */
+  .agora-btn:has(> .agora-btn__count) > .ac-icon path {
+    transform-box: view-box;
+    transform-origin: 10px 10px;
+    animation: agora-turn 0.7s var(--out) both;
+  }
+}
+@keyframes agora-turn {
+  from {
+    transform: rotate(-180deg);
+  }
 }
 .agora.ac-popover {
   --menu-pad: var(--space-2);

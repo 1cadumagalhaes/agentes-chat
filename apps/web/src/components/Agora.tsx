@@ -7,7 +7,7 @@ import {
   useTaskManager,
   useWaitingOnMe,
 } from "@agenteschat/client";
-import { returnWhen, WORK_TICK_MS } from "@agenteschat/client/lib/agent-work";
+import { returnWhen, WORK_TICK_MS, workLine } from "@agenteschat/client/lib/agent-work";
 import {
   type AgoraItem,
   type AgoraSection,
@@ -21,10 +21,9 @@ import {
   waitsOnSomeone,
 } from "@agenteschat/client/lib/agora";
 import { errorText } from "@agenteschat/client/lib/errors";
-import { formatLineTime } from "@agenteschat/client/lib/format";
+import { formatLineTime, upperFirst } from "@agenteschat/client/lib/format";
 import { linePlace, taskWaitWords, todayStart } from "@agenteschat/client/lib/task-manager";
 import {
-  AvatarStack,
   Button,
   cx,
   GroupHeading,
@@ -51,12 +50,12 @@ import { useStreams } from "@/realtime/context";
 import "./agora.css";
 
 /*
- * Agora (ADR 0128 addendum of 2026-11-14): the whole workspace's work in one place. A 32px button beside "Ir para" (a
- * 40px tile under ⌘K in the rail) whose glyph is the state: the task manager's icon at rest, the faces of the agents at
- * work while work runs (the two longest at it, each in its own aura: ADR 0084 §26), the amber wait mark when something
- * waits on you. No count: the bell and "Esperando você" count. Its popover reads the task manager's list only while
- * open (every 3 s): what waits on you, who works, what waits on someone or something else, one line a row, whole in its
- * tip.
+ * Agora (ADR 0128 addenda of 2026-11-14 and 2026-12-05): the whole workspace's work in one place. A 32px button beside
+ * "Ir para" (a 40px tile at the tool column's foot) whose glyph is the state, always the task manager's icon: quiet at
+ * rest like the gear by it, in ink with how many agents work under it while work runs, in the wait tone while
+ * something waits on you. Its tip names who, its list shows their faces. What waits on you has no count here: the bell
+ * and "Esperando você" count. Its popover reads the task manager's list only while open (every 3 s): what waits on
+ * you, who works, what waits on someone or something else, one line a row, whole in its tip.
  */
 
 const SECTIONS: AgoraSection[] = ["you", "working", "waiting"];
@@ -75,10 +74,11 @@ export function AgoraButton({
   align?: "start" | "end";
   className?: string;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const dir = useDirectory(org.id);
   const statuses = useAgentStatuses(org.id).data;
+  const now = useNow(WORK_TICK_MS);
   const waitingOnMe = useNotificationCount(org.id).data?.waiting ?? 0;
   // A run this tab hears at work, before the agents' list says so.
   const liveKey = useStreams((st) => [...runningAgents(st)].sort().join());
@@ -86,14 +86,6 @@ export function AgoraButton({
     () => agoraGlyph(statuses, waitingOnMe, new Set(liveKey ? liveKey.split(",") : [])),
     [statuses, waitingOnMe, liveKey],
   );
-  // Who works, longest at it first (the glyph's order): the two that fit the button, each face in its own aura.
-  const atWork = useMemo(() => {
-    const listed = (statuses ?? [])
-      .filter((s) => s.work?.state === "working")
-      .sort((a, b) => (a.work?.since ?? "").localeCompare(b.work?.since ?? ""))
-      .map((s) => s.agentId);
-    return [...new Set([...listed, ...(liveKey ? liveKey.split(",") : [])])].slice(0, 2);
-  }, [statuses, liveKey]);
   const [open, setOpen] = useState(false);
   // Beside the sidebar it opens past the sidebar's edge, so it covers none of the agents' rows (their counts at the end).
   const button = useRef<HTMLButtonElement>(null);
@@ -115,6 +107,27 @@ export function AgoraButton({
         ]
           .filter(Boolean)
           .join("\n");
+  // Its tip names who, one line each in the agents' list's words: who waits on you, then who works, longest at it
+  // first; then how many things wait on you when some are not an agent's (a request to join, a usage limit).
+  const named = useMemo(() => {
+    const at = (state: "you" | "working") =>
+      (statuses ?? [])
+        .filter((s) => s.work?.state === state)
+        .sort((a, b) => (a.work?.since ?? "").localeCompare(b.work?.since ?? ""));
+    const yours = at("you");
+    const live = liveKey ? liveKey.split(",") : [];
+    const ids = [...new Set([...[...yours, ...at("working")].map((s) => s.agentId), ...live])];
+    const lines = ids.flatMap((id) => {
+      const name = dir.anyAgent(id)?.name;
+      if (!name) return [];
+      const work = statuses?.find((s) => s.agentId === id)?.work;
+      const line = workLine(t, i18n.language, work, { agentName: (x) => dir.anyAgent(x)?.name }, now);
+      const words = line ? upperFirst([line.text, line.time].filter(Boolean).join(" · "), i18n.language) : null;
+      return [[name, words].filter(Boolean).join(" · ")];
+    });
+    if (lines.length > 0 && glyph.waiting > yours.length) lines.push(t("agora.waiting", { count: glyph.waiting }));
+    return lines.join("\n");
+  }, [statuses, liveKey, dir, t, i18n.language, now, glyph.waiting]);
   return (
     <>
       <Popover
@@ -135,26 +148,14 @@ export function AgoraButton({
             aria-label={t("agora.label")}
             // Its state for screen readers off the keys' focus too (the tip says it on hover and focus).
             aria-description={tip.replaceAll("\n", ". ")}
-            title={tip}
+            title={named || tip}
           >
-            {glyph.mark === "you" ? (
-              <WaitMark />
-            ) : glyph.mark === "working" ? (
-              <AvatarStack className="agora-btn__faces">
-                {atWork.map((id) => (
-                  <AgentAvatar
-                    key={id}
-                    agentId={id}
-                    name={dir.anyAgent(id)?.name ?? ""}
-                    size="xs"
-                    framed
-                    running
-                    labelled={false}
-                  />
-                ))}
-              </AvatarStack>
-            ) : (
-              <Icon name="stageProgress" size={16} />
+            {/* Keyed by the count: a new count turns the icon's filled half once (agora.css). */}
+            <Icon key={glyph.working} name="stageProgress" size={align === "end" ? 18 : 16} />
+            {glyph.working > 0 && (
+              <span className="agora-btn__count" aria-hidden="true">
+                {glyph.working > 99 ? "99+" : glyph.working}
+              </span>
             )}
           </Button>
         }

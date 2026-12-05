@@ -13,8 +13,8 @@ import { notification } from "./fakes/notifications";
 import { renderApp, screen, settle, showIn } from "./render";
 
 /**
- * Agora (ADR 0128 addendum of 2026-11-14): a button beside "Ir para" whose glyph says the workspace's state, and its
- * list: what waits on you, who works and what is on hold, one line a row, the row opening its place.
+ * Agora (ADR 0128 addenda of 2026-11-14 and 2026-12-05): a button beside "Ir para" whose glyph says the workspace's
+ * state, and its list: what waits on you, who works and what is on hold, one line a row, the row opening its place.
  */
 
 afterEach(() => {
@@ -194,11 +194,12 @@ describe("the button", () => {
     ]);
     expect(agora().dataset.mark).toBe("idle");
     expect(agora().getAttribute("title")).toBe("Nenhum agente trabalhando agora");
-    // No count on it: the bell and "Esperando você" count.
-    expect(agora().querySelector(".ac-count, .ac-badge")).toBeNull();
+    // Nobody works: the bare icon, no number under it; what waits on you has no count here (the bell and "Esperando
+    // você" count).
+    expect(agora().querySelector(".agora-btn__count, .ac-count, .ac-badge")).toBeNull();
   });
 
-  test("work running: the faces at work, each in its own aura; amber wins once something waits on you", async () => {
+  test("work running: how many work under the icon, who in its tip; the wait tone once something waits on you", async () => {
     const state = seedState();
     state.agentStatuses = [
       status(ADA_ID, { working: true, work: work({ since: ago(5) }) }),
@@ -206,12 +207,13 @@ describe("the button", () => {
     ];
     await go(state);
     expect(agora().dataset.mark).toBe("working");
-    // Each agent at work its own face and aura (ADR 0084 §26), never one loader in the first one's tones.
-    expect(agora().querySelector(".ac-pixspin")).toBeNull();
-    const faces = agora().querySelectorAll(".agora-btn__faces > .ac-avatar");
-    expect(faces).toHaveLength(2);
-    for (const face of faces) expect(face.querySelector(".ac-aura")).not.toBeNull();
-    expect(agora().getAttribute("title")).toBe("2 agentes trabalhando");
+    // The task manager's icon, never faces or a loader in the column (ADR 0128 addendum of 2026-12-05).
+    expect(agora().querySelector(".ac-avatar, .ac-pixspin")).toBeNull();
+    expect(agora().querySelector(".ac-icon")).not.toBeNull();
+    expect(agora().querySelector(".agora-btn__count")?.textContent).toBe("2");
+    // Its tip names who, longest at it first, in the agents' list's words.
+    expect(agora().getAttribute("title")).toBe("Atlas · Trabalhando · 30 min\nAda · Trabalhando · 5 min");
+    expect(agora().getAttribute("aria-description")).toBe("2 agentes trabalhando");
     cleanup();
 
     state.agentStatuses = [
@@ -220,8 +222,10 @@ describe("the button", () => {
     ];
     await go(state);
     expect(agora().dataset.mark).toBe("you");
-    expect(agora().querySelector(".rq-wait:not(.rq-wait--still)")).not.toBeNull();
-    expect(agora().getAttribute("title")).toBe("1 agente trabalhando\n1 coisa espera você");
+    // Still the icon (in the wait tone, agora.css), with whoever works under it; who waits on you first in its tip.
+    expect(agora().querySelector(".rq-wait")).toBeNull();
+    expect(agora().querySelector(".agora-btn__count")?.textContent).toBe("1");
+    expect(agora().getAttribute("title")).toBe("Ada · Esperando você · 3 min\nAtlas · Trabalhando · 30 min");
     // Screen readers hear the state off the keys' focus too.
     expect(agora().getAttribute("aria-description")).toBe("1 agente trabalhando. 1 coisa espera você");
   });
