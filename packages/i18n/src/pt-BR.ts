@@ -3312,6 +3312,8 @@ export const ptBR = {
     nameLabel: "Nome",
     nameHelp: "Muda para todo mundo. Os links antigos continuam funcionando.",
     replyInThreads: "Agentes respondem em threads",
+    agentsReply: "Agentes respondem",
+    replyWhere: { channel: "No canal", thread: "Numa thread" },
     replyInChannel: "Agentes respondem no canal",
     replyInThreadsHelp:
       "O agente chamado no canal responde na thread abaixo da mensagem, e o canal mostra uma linha para ela. O que já está em andamento fica onde está.",
@@ -3516,7 +3518,6 @@ export const ptBR = {
       connect: "Conectar um computador",
     },
     actsAsYou: "age com as suas permissões",
-    composerHint: "nada muda sem você",
     /** The top of its DM, drawn by the app (no model): its greeting and the first card the workspace needs. */
     intro: {
       greeting: "Oi, eu sou o {{name}}. Monto o time com você.",
@@ -5939,16 +5940,16 @@ export const ptBR = {
     otherAnswer: "Outra resposta",
     /** The activity bar above the composer while a request is out of view. */
     bar: {
-      approval: "<b>{{name}}</b> espera sua aprovação · {{what}}",
-      secret: "<b>{{name}}</b> espera um segredo · {{what}}",
-      question: "<b>{{name}}</b> espera uma resposta · {{what}}",
-      browser: "<b>{{name}}</b> precisa de você no navegador · {{what}}",
-      desktop: "<b>{{name}}</b> precisa de você no computador · {{what}}",
-      proposal: "<b>{{name}}</b> propõe uma mudança · {{what}}",
-      agent: "<b>{{name}}</b> propõe um novo agente · {{what}}",
-      team: "<b>{{name}}</b> propõe um time · {{what}}",
-      firstTask: "<b>{{name}}</b> sugere uma primeira tarefa · {{what}}",
-      code: "<b>{{name}}</b> sugere uma sessão de código · {{what}}",
+      approval: "<b>{{name}}</b> espera sua aprovação",
+      secret: "<b>{{name}}</b> espera um segredo",
+      question: "<b>{{name}}</b> espera uma resposta",
+      browser: "<b>{{name}}</b> precisa de você no navegador",
+      desktop: "<b>{{name}}</b> precisa de você no computador",
+      proposal: "<b>{{name}}</b> propõe uma mudança",
+      agent: "<b>{{name}}</b> propõe um novo agente",
+      team: "<b>{{name}}</b> propõe um time",
+      firstTask: "<b>{{name}}</b> sugere uma primeira tarefa",
+      code: "<b>{{name}}</b> sugere uma sessão de código",
       more: "+{{count}}",
       /** What waits on me here with its card not loaded (older, or in a thread): "Ver" goes to the oldest. */
       here_one: "{{count}} esperando você aqui",
@@ -20702,6 +20703,14 @@ export const ptBR = {
       failedWhy: "Bloqueado · não terminou: {{why}}",
     },
     working: "Em segundo plano",
+  },
+  agentTalk: {
+    asked_one: "{{from}} pediu ao {{to}}",
+    asked_other: "{{from}} pediram ao {{to}}",
+    asked_female_one: "{{from}} pediu à {{to}}",
+    asked_female_other: "{{from}} pediram à {{to}}",
+    askedGroup_one: "{{from}} pediu a {{to}}",
+    askedGroup_other: "{{from}} pediram a {{to}}",
   },
   chat: {
     request: { asksYou: "{{name}} pergunta a você" },

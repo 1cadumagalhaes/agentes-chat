@@ -520,7 +520,8 @@ describe("Canal", () => {
       const bar = document.querySelector(".ac-typing") as HTMLElement;
       expect(bar.hasAttribute("data-ask")).toBe(true);
       expect(bar.textContent).toContain("Ada espera sua aprovação");
-      expect(bar.textContent).toContain("Fazer um merge");
+      // Who waits, never what: the card says that, and a cut request read as a chain of "·".
+      expect(bar.textContent).not.toContain("Fazer um merge");
       await act(async () => fireEvent.click(within(bar).getByRole("button", { name: "Ver" })));
       expect(card.classList.contains("rq--flash")).toBe(true);
       // Ada at work meanwhile: the line still says the request (no stop in it), and the composer stops her.
@@ -537,7 +538,7 @@ describe("Canal", () => {
     }
   });
 
-  test("what a request says reaches the bar as written, never read as markup", async () => {
+  test("the bar says who waits, never the request's own words (no markup of theirs reaches it)", async () => {
     const undo = asksOutOfView();
     try {
       const state = seedState();
@@ -547,7 +548,7 @@ describe("Canal", () => {
       await open(state);
       await settle(2);
       const line = document.querySelector(".ac-typing__text") as HTMLElement;
-      expect(line.textContent).toBe("Ada espera sua aprovação · Fazer merge de <b>PR</b> #42");
+      expect(line.textContent).toBe("Ada espera sua aprovação");
       // Only the agent's name is bold.
       expect(Array.from(line.querySelectorAll("b"), (b) => b.textContent)).toEqual(["Ada"]);
     } finally {

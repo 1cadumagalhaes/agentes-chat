@@ -3462,6 +3462,9 @@ export const en = {
     nameLabel: "Name",
     nameHelp: "Changes for everyone. Old links keep working.",
     replyInThreads: "Agents reply in threads",
+    /** Channel settings: where agents called in the channel answer, both choices on screen. */
+    agentsReply: "Agents reply",
+    replyWhere: { channel: "In the channel", thread: "In a thread" },
     replyInChannel: "Agents reply in the channel",
     replyInThreadsHelp:
       "An agent called in the channel answers in the thread under that message, and the channel shows one line for it. Work already going stays where it is.",
@@ -3671,8 +3674,6 @@ export const en = {
     },
     /** In its DM's header, after the label. */
     actsAsYou: "acts with your permissions",
-    /** After "Message to {{name}} ·" in its DM's composer. */
-    composerHint: "nothing changes without you",
     /** The top of its DM, drawn by the app (no model): its greeting and the first card the workspace needs. */
     intro: {
       greeting: "Hi, I'm {{name}}. I'll build the team with you.",
@@ -6112,16 +6113,16 @@ export const en = {
     otherAnswer: "Another answer",
     /** The activity bar above the composer while a request is out of view. */
     bar: {
-      approval: "<b>{{name}}</b> is waiting for your approval · {{what}}",
-      secret: "<b>{{name}}</b> is waiting for a secret · {{what}}",
-      question: "<b>{{name}}</b> is waiting for an answer · {{what}}",
-      browser: "<b>{{name}}</b> needs you in the browser · {{what}}",
-      desktop: "<b>{{name}}</b> needs you on the computer · {{what}}",
-      proposal: "<b>{{name}}</b> proposes a change · {{what}}",
-      agent: "<b>{{name}}</b> proposes a new agent · {{what}}",
-      team: "<b>{{name}}</b> proposes a team · {{what}}",
-      firstTask: "<b>{{name}}</b> suggests a first task · {{what}}",
-      code: "<b>{{name}}</b> suggests a code session · {{what}}",
+      approval: "<b>{{name}}</b> is waiting for your approval",
+      secret: "<b>{{name}}</b> is waiting for a secret",
+      question: "<b>{{name}}</b> is waiting for an answer",
+      browser: "<b>{{name}}</b> needs you in the browser",
+      desktop: "<b>{{name}}</b> needs you on the computer",
+      proposal: "<b>{{name}}</b> proposes a change",
+      agent: "<b>{{name}}</b> proposes a new agent",
+      team: "<b>{{name}}</b> proposes a team",
+      firstTask: "<b>{{name}}</b> suggests a first task",
+      code: "<b>{{name}}</b> suggests a code session",
       more: "+{{count}}",
       /** What waits on me here with its card not loaded (older, or in a thread): "Ver" goes to the oldest. */
       here_one: "{{count}} waiting on you here",
@@ -20997,6 +20998,17 @@ export const en = {
       failedWhy: "Blocked · didn't finish: {{why}}",
     },
     working: "In the background",
+  },
+  /**
+   * One agent asking another, the one line it shows as in a conversation ("Theo asked Atlas"): no subject, place or
+   * time. `count` is how many asked (several fold into one line, "Theo and Iris asked Atlas").
+   */
+  agentTalk: {
+    asked_one: "{{from}} asked {{to}}",
+    asked_other: "{{from}} asked {{to}}",
+    /** Several agents were asked: "Theo asked Atlas and Ada". */
+    askedGroup_one: "{{from}} asked {{to}}",
+    askedGroup_other: "{{from}} asked {{to}}",
   },
   chat: {
     /** A card's kind when another agent than the conversation's own asks (work handed to it). */

@@ -3032,6 +3032,11 @@
     "nameLabel": "Nama",
     "nameHelp": "Berubah untuk semua orang. Tautan lama tetap berfungsi.",
     "replyInThreads": "Agen membalas di utas",
+    "agentsReply": "Agen membalas",
+    "replyWhere": {
+      "channel": "Di kanal",
+      "thread": "Di utas"
+    },
     "replyInChannel": "Agen membalas di kanal",
     "replyInThreadsHelp": "Agen yang dipanggil di kanal menjawab di utas di bawah pesan itu, dan kanal menampilkan satu baris untuk utas itu. Pekerjaan yang sudah berjalan tetap di tempatnya.",
     "nameTaken": "Sudah ada #{{name}}.",
@@ -3197,7 +3202,6 @@
       "connect": "Hubungkan komputer"
     },
     "actsAsYou": "bertindak dengan izin Anda",
-    "composerHint": "tak ada yang berubah tanpa Anda",
     "intro": {
       "greeting": "Halo, saya {{name}}. Saya menyusun tim bersama Anda.",
       "greetingPersonal": "Halo, saya {{name}}. Saya akan menyiapkan agen-agenmu bersama kamu.",
@@ -5304,16 +5308,16 @@
     "seeScreen": "Lihat layarnya",
     "otherAnswer": "Jawaban lain",
     "bar": {
-      "approval": "<b>{{name}}</b> menunggu persetujuanmu · {{what}}",
-      "secret": "<b>{{name}}</b> menunggu rahasia · {{what}}",
-      "question": "<b>{{name}}</b> menunggu jawaban · {{what}}",
-      "browser": "<b>{{name}}</b> butuh kamu di browser · {{what}}",
-      "desktop": "<b>{{name}}</b> butuh kamu di komputer · {{what}}",
-      "proposal": "<b>{{name}}</b> mengusulkan perubahan · {{what}}",
-      "agent": "<b>{{name}}</b> mengusulkan agen baru · {{what}}",
-      "team": "<b>{{name}}</b> mengusulkan tim · {{what}}",
-      "firstTask": "<b>{{name}}</b> menyarankan tugas pertama · {{what}}",
-      "code": "<b>{{name}}</b> menyarankan sesi kode · {{what}}",
+      "approval": "<b>{{name}}</b> menunggu persetujuanmu",
+      "secret": "<b>{{name}}</b> menunggu rahasia",
+      "question": "<b>{{name}}</b> menunggu jawaban",
+      "browser": "<b>{{name}}</b> butuh kamu di browser",
+      "desktop": "<b>{{name}}</b> butuh kamu di komputer",
+      "proposal": "<b>{{name}}</b> mengusulkan perubahan",
+      "agent": "<b>{{name}}</b> mengusulkan agen baru",
+      "team": "<b>{{name}}</b> mengusulkan tim",
+      "firstTask": "<b>{{name}}</b> menyarankan tugas pertama",
+      "code": "<b>{{name}}</b> menyarankan sesi kode",
       "more": "+{{count}}",
       "here_other": "{{count}} menunggumu di sini",
       "see": "Lihat"
@@ -19339,6 +19343,10 @@
       "failedWhy": "Terhambat · tidak selesai: {{why}}"
     },
     "working": "Di latar belakang"
+  },
+  "agentTalk": {
+    "asked_other": "{{from}} meminta sesuatu kepada {{to}}",
+    "askedGroup_other": "{{from}} meminta sesuatu kepada {{to}}"
   },
   "chat": {
     "request": {

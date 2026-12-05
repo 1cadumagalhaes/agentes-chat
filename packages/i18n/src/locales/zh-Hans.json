@@ -3032,6 +3032,11 @@
     "nameLabel": "名称",
     "nameHelp": "对所有人生效。旧链接仍然有效。",
     "replyInThreads": "智能体在话题中回复",
+    "agentsReply": "智能体回复位置",
+    "replyWhere": {
+      "channel": "在频道中",
+      "thread": "在话题中"
+    },
     "replyInChannel": "智能体在频道中回复",
     "replyInThreadsHelp": "在频道中被叫到的智能体会在该消息下的话题中回答，频道只为它显示一行。已在进行的工作保持原处。",
     "nameTaken": "已存在 #{{name}}。",
@@ -3196,7 +3201,6 @@
       "connect": "连接一台电脑"
     },
     "actsAsYou": "以你的权限行事",
-    "composerHint": "没有你，什么都不会变",
     "intro": {
       "greeting": "你好，我是 {{name}}。我和你一起组建团队。",
       "greetingPersonal": "你好，我是 {{name}}。我和你一起准备你的智能体。",
@@ -5285,16 +5289,16 @@
     "seeScreen": "查看屏幕",
     "otherAnswer": "其他回答",
     "bar": {
-      "approval": "<b>{{name}}</b> 正在等你审批 · {{what}}",
-      "secret": "<b>{{name}}</b> 正在等待机密信息 · {{what}}",
-      "question": "<b>{{name}}</b> 正在等待回答 · {{what}}",
-      "browser": "<b>{{name}}</b> 需要你在浏览器中操作 · {{what}}",
-      "desktop": "<b>{{name}}</b> 需要你在电脑上操作 · {{what}}",
-      "proposal": "<b>{{name}}</b> 提议一项更改 · {{what}}",
-      "agent": "<b>{{name}}</b> 提议创建新智能体 · {{what}}",
-      "team": "<b>{{name}}</b> 提议了一个团队 · {{what}}",
-      "firstTask": "<b>{{name}}</b> 建议了第一个任务 · {{what}}",
-      "code": "<b>{{name}}</b> 建议开一个代码会话 · {{what}}",
+      "approval": "<b>{{name}}</b> 正在等你审批",
+      "secret": "<b>{{name}}</b> 正在等待机密信息",
+      "question": "<b>{{name}}</b> 正在等待回答",
+      "browser": "<b>{{name}}</b> 需要你在浏览器中操作",
+      "desktop": "<b>{{name}}</b> 需要你在电脑上操作",
+      "proposal": "<b>{{name}}</b> 提议一项更改",
+      "agent": "<b>{{name}}</b> 提议创建新智能体",
+      "team": "<b>{{name}}</b> 提议了一个团队",
+      "firstTask": "<b>{{name}}</b> 建议了第一个任务",
+      "code": "<b>{{name}}</b> 建议开一个代码会话",
       "more": "+{{count}}",
       "here_other": "这里有 {{count}} 件事等你处理",
       "see": "查看"
@@ -19342,6 +19346,10 @@
       "failedWhy": "已阻塞 · 未完成：{{why}}"
     },
     "working": "后台进行中"
+  },
+  "agentTalk": {
+    "asked_other": "{{from}} 向 {{to}} 提出了请求",
+    "askedGroup_other": "{{from}} 向 {{to}} 提出了请求"
   },
   "chat": {
     "request": {

@@ -3276,6 +3276,11 @@
     "nameLabel": "Nom",
     "nameHelp": "Change pour tout le monde. Les anciens liens continuent de fonctionner.",
     "replyInThreads": "Les agents répondent dans des fils",
+    "agentsReply": "Les agents répondent",
+    "replyWhere": {
+      "channel": "Dans le canal",
+      "thread": "Dans un fil"
+    },
     "replyInChannel": "Les agents répondent dans le canal",
     "replyInThreadsHelp": "Un agent appelé dans le canal répond dans le fil sous ce message, et le canal affiche une ligne pour ce fil. Le travail déjà en cours reste où il est.",
     "nameTaken": "#{{name}} existe déjà.",
@@ -3481,7 +3486,6 @@
       "connect": "Connecter un ordinateur"
     },
     "actsAsYou": "agit avec vos permissions",
-    "composerHint": "rien ne change sans vous",
     "intro": {
       "greeting": "Bonjour, je suis {{name}}. Je monte l’équipe avec vous.",
       "greetingPersonal": "Bonjour, je suis {{name}}. Je mets en place vos agents avec vous.",
@@ -5692,16 +5696,16 @@
     "seeScreen": "Voir l'écran",
     "otherAnswer": "Autre réponse",
     "bar": {
-      "approval": "<b>{{name}}</b> attend votre approbation · {{what}}",
-      "secret": "<b>{{name}}</b> attend un secret · {{what}}",
-      "question": "<b>{{name}}</b> attend une réponse · {{what}}",
-      "browser": "<b>{{name}}</b> a besoin de vous dans le navigateur · {{what}}",
-      "desktop": "<b>{{name}}</b> a besoin de vous sur l'ordinateur · {{what}}",
-      "proposal": "<b>{{name}}</b> propose une modification · {{what}}",
-      "agent": "<b>{{name}}</b> propose un nouvel agent · {{what}}",
-      "team": "<b>{{name}}</b> propose une équipe · {{what}}",
-      "firstTask": "<b>{{name}}</b> suggère une première tâche · {{what}}",
-      "code": "<b>{{name}}</b> suggère une session de code · {{what}}",
+      "approval": "<b>{{name}}</b> attend votre approbation",
+      "secret": "<b>{{name}}</b> attend un secret",
+      "question": "<b>{{name}}</b> attend une réponse",
+      "browser": "<b>{{name}}</b> a besoin de vous dans le navigateur",
+      "desktop": "<b>{{name}}</b> a besoin de vous sur l'ordinateur",
+      "proposal": "<b>{{name}}</b> propose une modification",
+      "agent": "<b>{{name}}</b> propose un nouvel agent",
+      "team": "<b>{{name}}</b> propose une équipe",
+      "firstTask": "<b>{{name}}</b> suggère une première tâche",
+      "code": "<b>{{name}}</b> suggère une session de code",
       "more": "+{{count}}",
       "here_one": "{{count}} vous attend ici",
       "here_many": "{{count}} vous attendent ici",
@@ -20594,6 +20598,14 @@
       "failedWhy": "Bloqué · pas terminé : {{why}}"
     },
     "working": "En arrière-plan"
+  },
+  "agentTalk": {
+    "asked_one": "{{from}} a fait une demande à {{to}}",
+    "asked_many": "{{from}} ont fait une demande à {{to}}",
+    "asked_other": "{{from}} ont fait une demande à {{to}}",
+    "askedGroup_one": "{{from}} a fait une demande à {{to}}",
+    "askedGroup_many": "{{from}} ont fait une demande à {{to}}",
+    "askedGroup_other": "{{from}} ont fait une demande à {{to}}"
   },
   "chat": {
     "request": {

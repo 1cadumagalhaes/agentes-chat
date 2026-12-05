@@ -70,22 +70,17 @@ describe("a reply's tools sit last", () => {
   });
 });
 
-describe("agents it asked first: the web's slim row between hairlines, before the reply", () => {
-  test("saved: the row stands before the reply, which shows its face and name again; a relayed answer stays quoted in its words", () => {
+describe("agents it asked first: the one talk line, before the reply", () => {
+  test("saved: the line stands before the reply, which shows its face and name again; no quote of an answer", () => {
     const row = source("MessageRow.tsx");
     expect(row).toContain("const pairRow = isAgent && m.author.id && paired.length > 0;");
-    expect(row).toContain("const grouped = groupedIn && !quoteAlone && !pairRow;");
+    expect(row).toContain("const grouped = groupedIn && !pairRow;");
     expect(row).toContain("<ConsultPairRow askerId={m.author.id} channelId={m.channelId} items={paired} />");
     // Before the reply's own row, never inside its bubble.
     expect(ascending(at(row, ["<ConsultPairRow askerId={m.author.id}", "{quote && !inBubble ? <QuoteAbove"]))).toBe(
       true,
     );
-    expect(row).toContain("const quoteInWords = quoteAlone ? null : relayQuote;");
-    expect(
-      ascending(
-        at(row, ["who(true) : null}", "{quoteInWords}", "{quote ? <QuotePlate reply={quote} onJump={onQuote} />"]),
-      ),
-    ).toBe(true);
+    expect(row).not.toContain("quoteInWords");
   });
 
   test("a face inside a line of words stands in its sky tile, in its middle", () => {
@@ -108,47 +103,31 @@ describe("agents it asked first: the web's slim row between hairlines, before th
     ).toBe(true);
   });
 
-  test("the row says no answer: the asker, ⇄, the agent asked, how it went, a chevron; the subject only where it fits", () => {
+  test("the line says no answer, subject, place or time: the faces and 'Theo asked Atlas', centred, no hairlines", () => {
     const pair = source("ConsultGroup.tsx");
     expect(pair).not.toContain("previewOf");
-    expect(pair).not.toContain(".answer");
-    expect(pair).not.toContain("ConsultQuote");
-    // Centered between two hairlines, as the web's `.consult-pair`.
-    expect(pair).toContain('line: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16 },');
-    expect(pair).toContain("rule: { flexGrow: 1, flexBasis: 16, minWidth: 16, height: StyleSheet.hairlineWidth },");
-    expect(
-      ascending(
-        at(pair, [
-          "<AgentFace agentId={askerId} size={PAIR_FACE}",
-          '<Icon name="swap" size={15}',
-          "{pair.faces.slice(0, 3).map(",
-          '<Icon name="right" size={14}',
-        ]),
-      ),
-    ).toBe(true);
-    // A phone's width has no room for the subject (the web hides it under 420): only a hand-off shows it.
-    expect(pair).toContain("handed || roomy ? consultSubject(opened?.question) : null");
-    // There a hand-off's "por você" and its time give way instead, as the web's.
-    expect(pair).toContain("const tight = handed && !roomy;");
-    expect(pair).toContain("{handed && !tight ? (");
-    expect(pair).toContain("{shownTime ? (");
-    expect(pair).toContain("subject: { flexShrink: 1000, minWidth: 0 },");
+    expect(pair).not.toContain("consultSubject");
+    expect(pair).not.toContain("consultTimeText");
+    expect(pair).toContain("<AgentTalkLine");
+    const line = source("AgentTalkLine.tsx");
+    expect(line).not.toContain("hairlineWidth");
+    expect(line).not.toContain("numberOfLines");
+    expect(line).toContain('line: { alignItems: "center", paddingHorizontal: 16, gap: 4 },');
+    expect(line).toContain('t(to.length > 1 ? "agentTalk.askedGroup" : "agentTalk.asked"');
   });
 
-  test("a notice whose reply isn't here is the same quote on its own, not a card with the answer", () => {
+  test("a notice whose reply isn't here is the same talk line on its own, not a card with the answer", () => {
     const line = source("EventLine.tsx");
-    expect(line).toContain("items={[pairItemOf(consulted.consultation)]}");
+    expect(line).toContain("const notice = talkNoticeOf(message.meta);");
     expect(source("cards.tsx")).not.toContain("Consultation");
   });
 
-  test("another agent's request in this agent's DM is the same quote, its words in the arrows' place, no state while out", () => {
+  test("another agent's request in this agent's DM is the same talk line, no state while out; rows in a row fold", () => {
     const line = source("EventLine.tsx");
-    expect(line).toContain("const handed = handOffOf(message.meta);");
-    expect(line).toMatch(/<ConsultPairRow[^>]+handed\s+askedIn=\{handed\.askedIn\}/);
-    const quote = source("ConsultGroup.tsx");
-    expect(quote).toContain('t("chat.consultPair.askedHere", { context: agentGrammar(to).context })');
-    expect(quote).toContain('t("chat.consultPair.askedIn", { channel: `#');
-    expect(quote).toContain("handed && live ? { ...found, word: null, seconds: null, tone: null } : found");
+    expect(line).toContain("handed={notice.handed}");
+    expect(line).toContain("askers={talkSides(talk).askers}");
+    expect(source("ConsultGroup.tsx")).toContain("state={handed && live ? null : talkStateOfPair(pair)}");
+    expect(source("screen/useChatRows.ts")).toContain("talkFolds(");
   });
 
   test("an answer far below its question is the same quote on its own, never a line of words or a pill", () => {
@@ -186,7 +165,7 @@ describe("an exchange between the same two agents", () => {
     );
     expect(source("MessageRow.tsx")).toContain("const helping = useRowConsultsPart(m.channelId, (list) =>");
     expect(source("ConsultGroup.tsx")).not.toContain("useRowConsults(");
-    expect(source("ConsultGroup.tsx")).toContain("consultPair(items, now, askerId,");
+    expect(source("ConsultGroup.tsx")).toContain("consultPair(items, now, several ? undefined : askerId,");
     expect(chatScreenSource()).toContain("asExchanges(consultData)");
     expect(source("ConsultationScreen.tsx")).toContain("useExchangeConversation(");
   });
@@ -584,7 +563,6 @@ describe("no colored bar at a left edge: quotes and plates on the scale's corner
   test("quotes, reports and opened notices sit on a plate with the plates' room, never a left bar", () => {
     const fromSrc = (path: string) => readFileSync(join(import.meta.dir, "../../src", path), "utf8");
     const files = [
-      "features/chat/RelayQuote.tsx",
       "features/chat/MessageText.tsx",
       "features/chat/MessageRow.tsx",
       "features/chat/QuoteLine.tsx",

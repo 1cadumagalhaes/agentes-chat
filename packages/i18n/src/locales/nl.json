@@ -3155,6 +3155,11 @@
     "nameLabel": "Naam",
     "nameHelp": "Verandert voor iedereen. Oude links blijven werken.",
     "replyInThreads": "Agents antwoorden in threads",
+    "agentsReply": "Agents antwoorden",
+    "replyWhere": {
+      "channel": "In het kanaal",
+      "thread": "In een thread"
+    },
     "replyInChannel": "Agents antwoorden in het kanaal",
     "replyInThreadsHelp": "Een agent die in het kanaal wordt aangeroepen, antwoordt in de thread onder dat bericht, en het kanaal toont er één regel voor. Werk dat al loopt, blijft waar het is.",
     "nameTaken": "Er is al een #{{name}}.",
@@ -3338,7 +3343,6 @@
       "connect": "Een computer koppelen"
     },
     "actsAsYou": "handelt met jouw rechten",
-    "composerHint": "niets verandert zonder jou",
     "intro": {
       "greeting": "Hoi, ik ben {{name}}. Ik bouw het team samen met jou.",
       "greetingPersonal": "Hoi, ik ben {{name}}. Ik richt je agents samen met jou in.",
@@ -5512,16 +5516,16 @@
     "seeScreen": "Scherm bekijken",
     "otherAnswer": "Ander antwoord",
     "bar": {
-      "approval": "<b>{{name}}</b> wacht op je goedkeuring · {{what}}",
-      "secret": "<b>{{name}}</b> wacht op een geheim · {{what}}",
-      "question": "<b>{{name}}</b> wacht op een antwoord · {{what}}",
-      "browser": "<b>{{name}}</b> heeft je nodig in de browser · {{what}}",
-      "desktop": "<b>{{name}}</b> heeft je nodig op de computer · {{what}}",
-      "proposal": "<b>{{name}}</b> stelt een wijziging voor · {{what}}",
-      "agent": "<b>{{name}}</b> stelt een nieuwe agent voor · {{what}}",
-      "team": "<b>{{name}}</b> stelt een team voor · {{what}}",
-      "firstTask": "<b>{{name}}</b> stelt een eerste taak voor · {{what}}",
-      "code": "<b>{{name}}</b> stelt een codesessie voor · {{what}}",
+      "approval": "<b>{{name}}</b> wacht op je goedkeuring",
+      "secret": "<b>{{name}}</b> wacht op een geheim",
+      "question": "<b>{{name}}</b> wacht op een antwoord",
+      "browser": "<b>{{name}}</b> heeft je nodig in de browser",
+      "desktop": "<b>{{name}}</b> heeft je nodig op de computer",
+      "proposal": "<b>{{name}}</b> stelt een wijziging voor",
+      "agent": "<b>{{name}}</b> stelt een nieuwe agent voor",
+      "team": "<b>{{name}}</b> stelt een team voor",
+      "firstTask": "<b>{{name}}</b> stelt een eerste taak voor",
+      "code": "<b>{{name}}</b> stelt een codesessie voor",
       "more": "+{{count}}",
       "here_one": "{{count}} wacht hier op jou",
       "here_other": "{{count}} wachten hier op jou",
@@ -20027,6 +20031,12 @@
       "failedWhy": "Geblokkeerd · niet afgemaakt: {{why}}"
     },
     "working": "Op de achtergrond"
+  },
+  "agentTalk": {
+    "asked_one": "{{from}} vroeg {{to}} iets",
+    "asked_other": "{{from}} vroegen {{to}} iets",
+    "askedGroup_one": "{{from}} vroeg {{to}} iets",
+    "askedGroup_other": "{{from}} vroegen {{to}} iets"
   },
   "chat": {
     "request": {

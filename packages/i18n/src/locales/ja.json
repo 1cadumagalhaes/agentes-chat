@@ -3032,6 +3032,11 @@
     "nameLabel": "名前",
     "nameHelp": "全員に対して変更されます。古いリンクも引き続き使えます。",
     "replyInThreads": "エージェントはスレッドで返信",
+    "agentsReply": "エージェントの返信先",
+    "replyWhere": {
+      "channel": "チャンネル内",
+      "thread": "スレッド内"
+    },
     "replyInChannel": "エージェントはチャンネルで返信",
     "replyInThreadsHelp": "チャンネルで呼ばれたエージェントは、そのメッセージの下のスレッドで答え、チャンネルにはそのスレッドが1行で表示されます。進行中の作業はそのままです。",
     "nameTaken": "#{{name}}はすでにあります。",
@@ -3197,7 +3202,6 @@
       "connect": "コンピューターを接続"
     },
     "actsAsYou": "あなたの権限で動きます",
-    "composerHint": "あなたなしでは何も変わりません",
     "intro": {
       "greeting": "こんにちは、{{name}}です。あなたと一緒にチームを作ります。",
       "greetingPersonal": "こんにちは、{{name}}です。あなたと一緒にエージェントを用意します。",
@@ -5286,16 +5290,16 @@
     "seeScreen": "画面を見る",
     "otherAnswer": "別の回答",
     "bar": {
-      "approval": "<b>{{name}}</b>があなたの承認を待っています · {{what}}",
-      "secret": "<b>{{name}}</b>がシークレットを待っています · {{what}}",
-      "question": "<b>{{name}}</b>が回答を待っています · {{what}}",
-      "browser": "<b>{{name}}</b>がブラウザであなたの操作を必要としています · {{what}}",
-      "desktop": "<b>{{name}}</b>がコンピューターであなたの操作を必要としています · {{what}}",
-      "proposal": "<b>{{name}}</b>が変更を提案しています · {{what}}",
-      "agent": "<b>{{name}}</b>が新しいエージェントを提案しています · {{what}}",
-      "team": "<b>{{name}}</b>がチームを提案しています · {{what}}",
-      "firstTask": "<b>{{name}}</b>が最初のタスクを提案しています · {{what}}",
-      "code": "<b>{{name}}</b>がコードセッションを提案しています · {{what}}",
+      "approval": "<b>{{name}}</b>があなたの承認を待っています",
+      "secret": "<b>{{name}}</b>がシークレットを待っています",
+      "question": "<b>{{name}}</b>が回答を待っています",
+      "browser": "<b>{{name}}</b>がブラウザであなたの操作を必要としています",
+      "desktop": "<b>{{name}}</b>がコンピューターであなたの操作を必要としています",
+      "proposal": "<b>{{name}}</b>が変更を提案しています",
+      "agent": "<b>{{name}}</b>が新しいエージェントを提案しています",
+      "team": "<b>{{name}}</b>がチームを提案しています",
+      "firstTask": "<b>{{name}}</b>が最初のタスクを提案しています",
+      "code": "<b>{{name}}</b>がコードセッションを提案しています",
       "more": "+{{count}}",
       "here_other": "ここであなたの対応待ち{{count}}件",
       "see": "見る"
@@ -19279,6 +19283,10 @@
       "failedWhy": "ブロック中 · 完了しませんでした: {{why}}"
     },
     "working": "バックグラウンドで作業中"
+  },
+  "agentTalk": {
+    "asked_other": "{{from}} から {{to}} への依頼",
+    "askedGroup_other": "{{from}} から {{to}} への依頼"
   },
   "chat": {
     "request": {

@@ -3392,6 +3392,11 @@
     "nameLabel": "Nazwa",
     "nameHelp": "Zmienia się dla wszystkich. Stare linki nadal działają.",
     "replyInThreads": "Agenci odpowiadają w wątkach",
+    "agentsReply": "Agenci odpowiadają",
+    "replyWhere": {
+      "channel": "Na kanale",
+      "thread": "W wątku"
+    },
     "replyInChannel": "Agenci odpowiadają na kanale",
     "replyInThreadsHelp": "Agent wywołany na kanale odpowiada w wątku pod tą wiadomością, a kanał pokazuje dla wątku jedną linię. Praca, która już trwa, zostaje tam, gdzie jest.",
     "nameTaken": "Kanał #{{name}} już istnieje.",
@@ -3613,7 +3618,6 @@
       "connect": "Połącz komputer"
     },
     "actsAsYou": "działa z twoimi uprawnieniami",
-    "composerHint": "nic się nie zmienia bez ciebie",
     "intro": {
       "greeting": "Cześć, tu {{name}}. Zbuduję z tobą zespół.",
       "greetingPersonal": "Cześć, tu {{name}}. Skonfiguruję z tobą twoich agentów.",
@@ -5905,16 +5909,16 @@
     "seeScreen": "Zobacz ekran",
     "otherAnswer": "Inna odpowiedź",
     "bar": {
-      "approval": "<b>{{name}}</b> czeka na twoje zatwierdzenie · {{what}}",
-      "secret": "<b>{{name}}</b> czeka na sekret · {{what}}",
-      "question": "<b>{{name}}</b> czeka na odpowiedź · {{what}}",
-      "browser": "<b>{{name}}</b> potrzebuje cię w przeglądarce · {{what}}",
-      "desktop": "<b>{{name}}</b> potrzebuje cię przy komputerze · {{what}}",
-      "proposal": "<b>{{name}}</b> proponuje zmianę · {{what}}",
-      "agent": "<b>{{name}}</b> proponuje nowego agenta · {{what}}",
-      "team": "<b>{{name}}</b> proponuje zespół · {{what}}",
-      "firstTask": "<b>{{name}}</b> proponuje pierwsze zadanie · {{what}}",
-      "code": "<b>{{name}}</b> proponuje sesję kodu · {{what}}",
+      "approval": "<b>{{name}}</b> czeka na twoje zatwierdzenie",
+      "secret": "<b>{{name}}</b> czeka na sekret",
+      "question": "<b>{{name}}</b> czeka na odpowiedź",
+      "browser": "<b>{{name}}</b> potrzebuje cię w przeglądarce",
+      "desktop": "<b>{{name}}</b> potrzebuje cię przy komputerze",
+      "proposal": "<b>{{name}}</b> proponuje zmianę",
+      "agent": "<b>{{name}}</b> proponuje nowego agenta",
+      "team": "<b>{{name}}</b> proponuje zespół",
+      "firstTask": "<b>{{name}}</b> proponuje pierwsze zadanie",
+      "code": "<b>{{name}}</b> proponuje sesję kodu",
       "more": "+{{count}}",
       "here_one": "{{count}} czeka tu na ciebie",
       "here_few": "{{count}} czekają tu na ciebie",
@@ -21238,6 +21242,16 @@
       "failedWhy": "Zablokowane · nie zakończono: {{why}}"
     },
     "working": "W tle"
+  },
+  "agentTalk": {
+    "asked_one": "Prośba od {{from}} do {{to}}",
+    "asked_few": "Prośby od {{from}} do {{to}}",
+    "asked_many": "Prośby od {{from}} do {{to}}",
+    "asked_other": "Prośby od {{from}} do {{to}}",
+    "askedGroup_one": "Prośba od {{from}} do {{to}}",
+    "askedGroup_few": "Prośby od {{from}} do {{to}}",
+    "askedGroup_many": "Prośby od {{from}} do {{to}}",
+    "askedGroup_other": "Prośby od {{from}} do {{to}}"
   },
   "chat": {
     "request": {

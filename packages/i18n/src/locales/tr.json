@@ -3150,6 +3150,11 @@
     "nameLabel": "Ad",
     "nameHelp": "Herkes için değişir. Eski bağlantılar çalışmaya devam eder.",
     "replyInThreads": "Ajanlar ileti dizilerinde yanıtlar",
+    "agentsReply": "Ajanlar nerede yanıtlar",
+    "replyWhere": {
+      "channel": "Kanalda",
+      "thread": "İleti dizisinde"
+    },
     "replyInChannel": "Ajanlar kanalda yanıtlar",
     "replyInThreadsHelp": "Kanalda çağrılan bir ajan, o mesajın altındaki ileti dizisinde yanıt verir ve kanal bunun için tek satır gösterir. Süren işler olduğu yerde kalır.",
     "nameTaken": "#{{name}} zaten var.",
@@ -3330,7 +3335,6 @@
       "connect": "Bilgisayar bağla"
     },
     "actsAsYou": "senin izinlerinle çalışır",
-    "composerHint": "sen olmadan hiçbir şey değişmez",
     "intro": {
       "greeting": "Merhaba, ben {{name}}. Ekibi seninle birlikte kuruyorum.",
       "greetingPersonal": "Merhaba, ben {{name}}. Ajanlarını seninle birlikte kuruyorum.",
@@ -5484,16 +5488,16 @@
     "seeScreen": "Ekranı gör",
     "otherAnswer": "Başka bir yanıt",
     "bar": {
-      "approval": "<b>{{name}}</b> onayınızı bekliyor · {{what}}",
-      "secret": "<b>{{name}}</b> gizli bilgi bekliyor · {{what}}",
-      "question": "<b>{{name}}</b> yanıt bekliyor · {{what}}",
-      "browser": "<b>{{name}}</b> tarayıcıda size ihtiyaç duyuyor · {{what}}",
-      "desktop": "<b>{{name}}</b> bilgisayarda size ihtiyaç duyuyor · {{what}}",
-      "proposal": "<b>{{name}}</b> bir değişiklik öneriyor · {{what}}",
-      "agent": "<b>{{name}}</b> yeni bir ajan öneriyor · {{what}}",
-      "team": "<b>{{name}}</b> bir ekip öneriyor · {{what}}",
-      "firstTask": "<b>{{name}}</b> ilk görevi öneriyor · {{what}}",
-      "code": "<b>{{name}}</b> bir kod oturumu öneriyor · {{what}}",
+      "approval": "<b>{{name}}</b> onayınızı bekliyor",
+      "secret": "<b>{{name}}</b> gizli bilgi bekliyor",
+      "question": "<b>{{name}}</b> yanıt bekliyor",
+      "browser": "<b>{{name}}</b> tarayıcıda size ihtiyaç duyuyor",
+      "desktop": "<b>{{name}}</b> bilgisayarda size ihtiyaç duyuyor",
+      "proposal": "<b>{{name}}</b> bir değişiklik öneriyor",
+      "agent": "<b>{{name}}</b> yeni bir ajan öneriyor",
+      "team": "<b>{{name}}</b> bir ekip öneriyor",
+      "firstTask": "<b>{{name}}</b> ilk görevi öneriyor",
+      "code": "<b>{{name}}</b> bir kod oturumu öneriyor",
       "more": "+{{count}}",
       "here_one": "Burada sizi bekleyen {{count}} şey var",
       "here_other": "Burada sizi bekleyen {{count}} şey var",
@@ -19882,6 +19886,12 @@
       "failedWhy": "Engellendi · bitmedi: {{why}}"
     },
     "working": "Arka planda"
+  },
+  "agentTalk": {
+    "asked_one": "{{from}} → {{to}} isteği",
+    "asked_other": "{{from}} → {{to}} isteği",
+    "askedGroup_one": "{{from}} → {{to}} isteği",
+    "askedGroup_other": "{{from}} → {{to}} isteği"
   },
   "chat": {
     "request": {

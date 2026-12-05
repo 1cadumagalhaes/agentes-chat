@@ -186,7 +186,7 @@ test("no group for one routine request, for none, or for someone who may not dec
   expect(card().querySelector('[data-approve="ap-a"]')).not.toBeNull();
 });
 
-test("out of view, the conversation's bar says who asks: the right hand, with what the group is", async () => {
+test("out of view, the conversation's bar says who asks: the right hand, never what (the card says it)", async () => {
   // happy-dom's IntersectionObserver never answers: every request card reads as out of view once observed.
   const native = globalThis.IntersectionObserver;
   globalThis.IntersectionObserver = class {
@@ -209,7 +209,7 @@ test("out of view, the conversation's bar says who asks: the right hand, with wh
     const bar = document.querySelector(".ac-typing") as HTMLElement;
     expect(bar.hasAttribute("data-ask")).toBe(true);
     expect(bar.textContent).toContain("Lodi espera sua aprovação");
-    expect(bar.textContent).toContain("2 pedidos de rotina");
+    expect(bar.textContent).not.toContain("2 pedidos de rotina");
     expect(bar.textContent).not.toContain("Agente");
   } finally {
     globalThis.IntersectionObserver = native;

@@ -3158,6 +3158,11 @@
     "nameLabel": "Name",
     "nameHelp": "Ändert sich für alle. Alte Links funktionieren weiter.",
     "replyInThreads": "Agenten antworten in Threads",
+    "agentsReply": "Agenten antworten",
+    "replyWhere": {
+      "channel": "Im Kanal",
+      "thread": "In einem Thread"
+    },
     "replyInChannel": "Agenten antworten im Kanal",
     "replyInThreadsHelp": "Ein Agent, der im Kanal gerufen wird, antwortet im Thread unter dieser Nachricht, und der Kanal zeigt dafür eine Zeile. Laufende Arbeit bleibt, wo sie ist.",
     "nameTaken": "#{{name}} gibt es schon.",
@@ -3342,7 +3347,6 @@
       "connect": "Computer verbinden"
     },
     "actsAsYou": "handelt mit deinen Berechtigungen",
-    "composerHint": "nichts ändert sich ohne dich",
     "intro": {
       "greeting": "Hallo, ich bin {{name}}. Ich stelle das Team mit dir zusammen.",
       "greetingPersonal": "Hallo, ich bin {{name}}. Ich richte deine Agenten mit dir ein.",
@@ -5516,16 +5520,16 @@
     "seeScreen": "Bildschirm ansehen",
     "otherAnswer": "Andere Antwort",
     "bar": {
-      "approval": "<b>{{name}}</b> wartet auf deine Freigabe · {{what}}",
-      "secret": "<b>{{name}}</b> wartet auf ein Secret · {{what}}",
-      "question": "<b>{{name}}</b> wartet auf eine Antwort · {{what}}",
-      "browser": "<b>{{name}}</b> braucht dich im Browser · {{what}}",
-      "desktop": "<b>{{name}}</b> braucht dich am Computer · {{what}}",
-      "proposal": "<b>{{name}}</b> schlägt eine Änderung vor · {{what}}",
-      "agent": "<b>{{name}}</b> schlägt einen neuen Agenten vor · {{what}}",
-      "team": "<b>{{name}}</b> schlägt ein Team vor · {{what}}",
-      "firstTask": "<b>{{name}}</b> schlägt eine erste Aufgabe vor · {{what}}",
-      "code": "<b>{{name}}</b> schlägt eine Code-Sitzung vor · {{what}}",
+      "approval": "<b>{{name}}</b> wartet auf deine Freigabe",
+      "secret": "<b>{{name}}</b> wartet auf ein Secret",
+      "question": "<b>{{name}}</b> wartet auf eine Antwort",
+      "browser": "<b>{{name}}</b> braucht dich im Browser",
+      "desktop": "<b>{{name}}</b> braucht dich am Computer",
+      "proposal": "<b>{{name}}</b> schlägt eine Änderung vor",
+      "agent": "<b>{{name}}</b> schlägt einen neuen Agenten vor",
+      "team": "<b>{{name}}</b> schlägt ein Team vor",
+      "firstTask": "<b>{{name}}</b> schlägt eine erste Aufgabe vor",
+      "code": "<b>{{name}}</b> schlägt eine Code-Sitzung vor",
       "more": "+{{count}}",
       "here_one": "{{count}} wartet hier auf dich",
       "here_other": "{{count}} warten hier auf dich",
@@ -19968,6 +19972,12 @@
       "failedWhy": "Blockiert · nicht fertig geworden: {{why}}"
     },
     "working": "Im Hintergrund"
+  },
+  "agentTalk": {
+    "asked_one": "{{from}} hat {{to}} um etwas gebeten",
+    "asked_other": "{{from}} haben {{to}} um etwas gebeten",
+    "askedGroup_one": "{{from}} hat {{to}} um etwas gebeten",
+    "askedGroup_other": "{{from}} haben {{to}} um etwas gebeten"
   },
   "chat": {
     "request": {

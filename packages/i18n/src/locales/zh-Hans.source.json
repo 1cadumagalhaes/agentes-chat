@@ -7846,6 +7846,15 @@
   "channel.replyInThreads": {
     "value": "Agents reply in threads"
   },
+  "channel.agentsReply": {
+    "value": "Agents reply"
+  },
+  "channel.replyWhere.channel": {
+    "value": "In the channel"
+  },
+  "channel.replyWhere.thread": {
+    "value": "In a thread"
+  },
   "channel.replyInChannel": {
     "value": "Agents reply in the channel"
   },
@@ -8319,9 +8328,6 @@
   },
   "rightHand.actsAsYou": {
     "value": "acts with your permissions"
-  },
-  "rightHand.composerHint": {
-    "value": "nothing changes without you"
   },
   "rightHand.intro.greeting": {
     "value": "Hi, I'm {{name}}. I'll build the team with you."
@@ -13528,34 +13534,34 @@
     "value": "Another answer"
   },
   "ask.bar.approval": {
-    "value": "<b>{{name}}</b> is waiting for your approval · {{what}}"
+    "value": "<b>{{name}}</b> is waiting for your approval"
   },
   "ask.bar.secret": {
-    "value": "<b>{{name}}</b> is waiting for a secret · {{what}}"
+    "value": "<b>{{name}}</b> is waiting for a secret"
   },
   "ask.bar.question": {
-    "value": "<b>{{name}}</b> is waiting for an answer · {{what}}"
+    "value": "<b>{{name}}</b> is waiting for an answer"
   },
   "ask.bar.browser": {
-    "value": "<b>{{name}}</b> needs you in the browser · {{what}}"
+    "value": "<b>{{name}}</b> needs you in the browser"
   },
   "ask.bar.desktop": {
-    "value": "<b>{{name}}</b> needs you on the computer · {{what}}"
+    "value": "<b>{{name}}</b> needs you on the computer"
   },
   "ask.bar.proposal": {
-    "value": "<b>{{name}}</b> proposes a change · {{what}}"
+    "value": "<b>{{name}}</b> proposes a change"
   },
   "ask.bar.agent": {
-    "value": "<b>{{name}}</b> proposes a new agent · {{what}}"
+    "value": "<b>{{name}}</b> proposes a new agent"
   },
   "ask.bar.team": {
-    "value": "<b>{{name}}</b> proposes a team · {{what}}"
+    "value": "<b>{{name}}</b> proposes a team"
   },
   "ask.bar.firstTask": {
-    "value": "<b>{{name}}</b> suggests a first task · {{what}}"
+    "value": "<b>{{name}}</b> suggests a first task"
   },
   "ask.bar.code": {
-    "value": "<b>{{name}}</b> suggests a code session · {{what}}"
+    "value": "<b>{{name}}</b> suggests a code session"
   },
   "ask.bar.more": {
     "value": "+{{count}}"
@@ -49099,6 +49105,18 @@
   },
   "work.working": {
     "value": "In the background"
+  },
+  "agentTalk.asked": {
+    "value": {
+      "one": "{{from}} asked {{to}}",
+      "other": "{{from}} asked {{to}}"
+    }
+  },
+  "agentTalk.askedGroup": {
+    "value": {
+      "one": "{{from}} asked {{to}}",
+      "other": "{{from}} asked {{to}}"
+    }
   },
   "chat.request.asksYou": {
     "value": "{{name}} asks you"
