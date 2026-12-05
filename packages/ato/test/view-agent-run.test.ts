@@ -103,7 +103,7 @@ describe("agent.run in a view", () => {
       ),
     );
     ok(pkg(page({ type: "List", items: "=[]", title: "=item.title", on: { press: RUN } })));
-    ok(pkg(page({ type: "Composer", on: { submit: { ...RUN, "agent.run": "=value" } } })));
+    ok(pkg(page({ type: "Composer", bind: "reply", on: { submit: { ...RUN, "agent.run": "=value" } } })));
   });
 
   test("only the request is required: a free text answer, with nothing to apply", () => {

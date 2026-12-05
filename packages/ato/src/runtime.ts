@@ -1705,6 +1705,7 @@ export class AtoController {
       run: (actions, scope, busyKey) => this.run(frame, actions, scope, busyKey),
       // Waiting on the person's yes is no work yet: the control keeps its words (`run` still refuses a second press).
       busy: (key) => frame.busy.has(key) && !frame.waiting.has(key),
+      state: (key) => (Object.hasOwn(frame.state, key) ? (frame.state[key] ?? null) : null),
       setState: (key, value) => {
         frame.state = { ...frame.state, [key]: value };
         this.syncQueries(frame, false);

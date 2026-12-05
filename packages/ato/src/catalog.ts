@@ -414,7 +414,12 @@ export const COMPONENTS: Readonly<Record<string, ComponentSpec>> = {
     events: { submit: { roots: ["form"], required: true } },
   },
   Composer: {
-    props: { placeholder: { kind: "text" }, submit: { kind: "text" } },
+    props: {
+      placeholder: { kind: "text" },
+      submit: { kind: "text" },
+      /** A state key the box shows and types into, so an action can put a draft in it (ADR 0275). */
+      bind: { kind: "bind" },
+    },
     events: { submit: { roots: ["value"], required: true } },
   },
 };
