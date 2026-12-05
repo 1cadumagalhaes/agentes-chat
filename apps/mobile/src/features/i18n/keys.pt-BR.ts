@@ -1404,6 +1404,10 @@ export const featureKeysPtBR = {
       fullscreen: "Tela cheia",
       open: "Abrir",
       cantPlay: "Este vídeo não toca neste celular.",
+      at: "{{time}} de {{length}}",
+      playing: "Tocando",
+      paused: "Pausado",
+      ended: "Terminou",
     },
     talk: {
       hint: {

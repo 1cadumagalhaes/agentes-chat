@@ -1413,7 +1413,11 @@
       "unmute": "Activer le son",
       "fullscreen": "Plein écran",
       "open": "Ouvrir",
-      "cantPlay": "Cette vidéo ne peut pas être lue sur ce téléphone."
+      "cantPlay": "Cette vidéo ne peut pas être lue sur ce téléphone.",
+      "at": "{{time}} sur {{length}}",
+      "playing": "Lecture en cours",
+      "paused": "En pause",
+      "ended": "Terminé"
     },
     "talk": {
       "hint": {

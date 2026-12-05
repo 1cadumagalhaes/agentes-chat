@@ -1333,7 +1333,11 @@
       "unmute": "Sesi aç",
       "fullscreen": "Tam ekran",
       "open": "Aç",
-      "cantPlay": "Bu video bu telefonda oynatılamıyor."
+      "cantPlay": "Bu video bu telefonda oynatılamıyor.",
+      "at": "{{time}} / {{length}}",
+      "playing": "Oynatılıyor",
+      "paused": "Duraklatıldı",
+      "ended": "Bitti"
     },
     "talk": {
       "hint": {
