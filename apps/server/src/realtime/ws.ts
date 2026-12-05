@@ -35,12 +35,14 @@ import {
   type LiveWatch,
   NotFoundError,
   type OrgEvent,
+  ownScreenRoom,
   profileIdOfKey,
   publishTyping,
   readRefusal,
   requireBrowserAccess,
   requireChannelAccess,
   requireProfileWatcher,
+  SCREEN_ROOM_PREFIX,
   taskReaderSql,
   touchLastSeen,
 } from "@agenteschat/engine";
@@ -313,6 +315,13 @@ export async function authorizeSubscription(
     await requireChannelAccess(db, userId, orgId, channelId);
     return null;
   } catch (error) {
+    // A person's own screen room (ADR 0275, ADR 0010): its runs work for them, so they follow their steps there, and
+    // nobody else does. Asked only once the normal check refused, so no other subscription pays for it.
+    if (
+      (error instanceof ForbiddenError || error instanceof NotFoundError) &&
+      (await ownScreenRoom(db, userId, orgId, channelId))
+    )
+      return null;
     if (error instanceof ForbiddenError) return "forbidden";
     if (error instanceof NotFoundError) return "not_found";
     throw error;
@@ -355,6 +364,13 @@ export async function currentSubscriptions(
             fileConversationReaderSql(sql`${schema.channels.id}`, sql`${userId}::text`),
           ),
           adminChannelSql(sql`${orgId}::uuid`, sql`${userId}::text`),
+          // Their own screen room (ADR 0275, `ownScreenRoom`): the person its key names, never anyone else.
+          and(
+            eq(schema.channels.kind, "dm"),
+            isNull(schema.channels.deletedAt),
+            sql`starts_with(coalesce(${schema.channels.dmKey}, ''), ${SCREEN_ROOM_PREFIX})`,
+            sql`split_part(${schema.channels.dmKey}, '|p:', 2) = ${userId}`,
+          ),
         ),
       ),
     );

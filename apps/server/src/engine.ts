@@ -87,6 +87,7 @@ import {
   createSandboxToolSource,
   createSayNowToolSource,
   createScheduleToolSource,
+  createScreenAnswerToolSource,
   createSessionScreening,
   createSetStatusToolSource,
   createSetupToolSource,
@@ -610,6 +611,8 @@ export function buildEngine(o: EngineOptions) {
         issuer: config.PUBLIC_URL,
         log: o.log,
       }),
+      // A person's request from an extension's screen (ADR 0275): its run's only voice (`answer_screen`).
+      createScreenAnswerToolSource({ pubsub: adapters.pubsub }),
       createMissionToolSource(missionDeps),
       // Approval from the people who decide (ADR 0126): after the missions source, whose own request_approval wins
       // in a mission's thread.

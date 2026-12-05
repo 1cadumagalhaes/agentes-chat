@@ -1,14 +1,18 @@
 import { LIMITS, LOCALE_TAG, PROBLEM_CODES, WHERE_OPS } from "@agenteschat/ato";
 import {
+  AGENT_RUN_CODES,
   bindCredential,
   type ConnectionDeps,
   type CoverFetch,
   confirmCredential,
+  continueExtensionAgentRun,
   coverFetch,
   coverPicture,
+  type ExtensionAgentRunDeps,
   extensionCover,
   getAgentExtensions,
   getExtension,
+  getExtensionAgentRun,
   getExtensionAgents,
   installExtension,
   listExtensionConnections,
@@ -22,6 +26,8 @@ import {
   runExtensionCalls,
   setAgentExtension,
   setExtensionStatus,
+  startExtensionAgentRun,
+  stopExtensionAgentRun,
   uninstallExtension,
   writeExtensionRecord,
 } from "@agenteschat/engine";
@@ -31,6 +37,7 @@ import { apiError, errorResponse } from "../../http/errors";
 import { thumbnail } from "../../http/thumbnail";
 import {
   type AppDeps,
+  aiCheckOf,
   body,
   createAppRouter,
   errors,
@@ -111,7 +118,13 @@ const Capabilities = z
     ask: z.boolean(),
     videos: z.boolean(),
     embeds: z.boolean(),
+    agentRuns: z
+      .boolean()
+      .openapi({ description: "Its screens may ask the workspace's agents to work in place (ADR 0275)." }),
     sensitive: z.array(z.string()),
+    connections: z.array(z.record(z.string(), z.unknown())).openapi({
+      description: "The outside services it reaches, what each asks for, reads, changes and sends (ADR 0276).",
+    }),
   })
   .openapi("ExtensionCapabilities");
 
@@ -351,6 +364,86 @@ const BindInput = z
   .openapi("ExtensionBindCredential");
 const AgentParams = OrgParams.extend({ agentId: z.uuid() });
 
+/** A screen's request to an agent (ADR 0275): the text, the answer's shape, the record, a try again. */
+const AGENT_RUN_BODY_BYTES = 32 * 1024;
+const TABLE_FIELD = /^[a-z][a-z0-9-]{0,39}\.[A-Za-z][A-Za-z0-9_]{0,39}$/;
+const AnswerShapeInput = z
+  .union([
+    z.literal("text"),
+    z.string().regex(TABLE_FIELD),
+    z
+      .record(
+        z.string().max(40),
+        z.union([
+          z.string().regex(TABLE_FIELD),
+          z.object({
+            type: z.literal("text"),
+            label: z.union([z.string().max(LIMITS.textChars), z.record(z.string(), z.unknown())]),
+            max: z.number().optional(),
+            multiline: z.boolean().optional(),
+          }),
+        ]),
+      )
+      .refine((r) => Object.keys(r).length >= 1 && Object.keys(r).length <= LIMITS.answerKeys, {
+        message: `1 to ${LIMITS.answerKeys} named values`,
+      }),
+  ])
+  .openapi("ExtensionAnswerShape", {
+    description:
+      'What the agent answers, as the screen declares it: `"text"`, one value typed like a table\'s field (`"tickets.priority"`), or named values, each a `"table.field"` or a text of its own. Checked again against the package.',
+  });
+const AgentRunInput = z
+  .object({
+    agentId: z.uuid(),
+    request: z
+      .string()
+      .max(LIMITS.textChars * 2)
+      .openapi({ description: `What the person asks, 1 to ${LIMITS.textChars} characters once trimmed.` }),
+    returns: AnswerShapeInput,
+    record: z
+      .object({ table: z.string().max(40), id: z.string().max(64) })
+      .nullable()
+      .openapi({ description: "The record the screen shows, which the agent reads; null for none." }),
+    previous: z
+      .object({
+        id: z.uuid(),
+        note: z
+          .string()
+          .max(LIMITS.agentRunNoteChars * 2)
+          .nullable()
+          .optional()
+          .openapi({ description: `What should change, at most ${LIMITS.agentRunNoteChars} characters once trimmed.` }),
+      })
+      .optional()
+      .openapi({ description: "A try again: the person's earlier run of this extension." }),
+  })
+  .openapi("ExtensionAgentRunInput");
+const AgentAnswerSchema = z.union([z.string(), z.number(), z.boolean(), z.record(z.string(), z.unknown())]);
+const ExtensionAgentRun = z
+  .object({
+    id: z.uuid(),
+    extensionId: z.uuid(),
+    agentId: z.uuid(),
+    runId: z.uuid(),
+    roomId: z.uuid().openapi({
+      description: "The hidden room its steps are published in: only the person who asked may subscribe to it.",
+    }),
+    status: z.enum(["running", "answered", "failed", "stopped"]),
+    code: z.enum(AGENT_RUN_CODES).nullable().openapi({ description: "Why it failed or stopped." }),
+    answer: AgentAnswerSchema.nullable().openapi({ description: "The checked answer, once answered." }),
+    why: z.string().nullable(),
+    failedText: z.string().nullable().openapi({ description: "The agent's own words when it said it couldn't." }),
+    current: z.record(z.string(), z.unknown()).nullable().openapi({
+      description:
+        "What the record holds now for the answer's fields typed like its own, by answer key, read with the person's access.",
+    }),
+    continuedChannelId: z.uuid().nullable().openapi({ description: "The DM it went on in, once." }),
+    createdAt: z.string(),
+    endedAt: z.string().nullable(),
+  })
+  .openapi("ExtensionAgentRun");
+const AgentRunParams = ExtensionParams.extend({ id: z.uuid() });
+
 /**
  * Extensions (ADR 0275): `.agentes` packages of screens in the Ato language, their records and the tools agents get
  * from them. Installing, updating, turning off and removing is for who manages the workspace's connectors; every
@@ -375,6 +468,12 @@ export function extensionRoutes(deps: AppDeps) {
   app.use("/organizations/:orgId/extensions/:extensionId/query", dataLimit);
   app.use("/organizations/:orgId/extensions/:extensionId/records", dataLimit);
   app.use("/organizations/:orgId/extensions/:extensionId/calls", dataLimit);
+  const agentRunLimit = bodyLimit({
+    maxSize: AGENT_RUN_BODY_BYTES,
+    onError: (c) => apiError(c, 413, "extension.request_too_large", "The request is too large"),
+  });
+  app.use("/organizations/:orgId/extensions/:extensionId/agent-runs", agentRunLimit);
+  app.use("/organizations/:orgId/extensions/:extensionId/agent-runs/*", agentRunLimit);
   app.use(
     "/organizations/:orgId/extensions/:extensionId/connections/*",
     bodyLimit({
@@ -397,6 +496,8 @@ export function extensionRoutes(deps: AppDeps) {
   };
   const records = { pubsub: adapters.pubsub, rateLimiter: adapters.rateLimiter };
   const getCover: CoverFetch = deps.extras?.coverFetch ?? coverFetch();
+  // Agents working in place (ADR 0275): whether the agent can think now comes from the gateway and the computers.
+  const agentRuns: ExtensionAgentRunDeps = { db, pubsub: adapters.pubsub, ai: aiCheckOf(deps) };
 
   app.openapi(
     createRoute({
@@ -645,6 +746,96 @@ export function extensionRoutes(deps: AppDeps) {
         "x-content-type-options": "nosniff",
         "content-security-policy": "sandbox",
       });
+    },
+  );
+
+  // ── Agents working in place ─────────────────────────────────────────────────
+  // A screen's `agent.run` (ADR 0275): the request's words go in the body only, never in an address or a log line,
+  // since they carry the record's text.
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/extensions/{extensionId}/agent-runs",
+      tags,
+      security,
+      summary: "Ask an agent to work in place on one of the extension's screens, for you",
+      description:
+        "The agent works in the background and answers in the declared shape; nothing is written until you apply it. " +
+        "403 `extension.agent_run.cant_talk`, `.not_offered` or `.hidden_field`; 400 `.bad_returns` or `.bad_request`; " +
+        "409 `.agent_off`, `.budget`, `.plan`, `.agent_no_access` (with `agentId`) or `.busy`; 429 `.too_many`; 404 " +
+        "`extension.record_not_found` or `.not_found` (a try again of a run that isn't yours).",
+      request: { params: ExtensionParams, body: body(AgentRunInput) },
+      responses: {
+        201: json(ExtensionAgentRun, "Started"),
+        413: errorResponse("Too large"),
+        429: errorResponse("Too many requests to agents in an hour"),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, extensionId } = c.req.valid("param");
+      const input = c.req.valid("json");
+      const run = await startExtensionAgentRun(agentRuns, c.get("user").id, orgId, extensionId, {
+        agentId: input.agentId,
+        request: input.request,
+        returns: input.returns,
+        record: input.record,
+        previous: input.previous ? { id: input.previous.id, note: input.previous.note ?? null } : null,
+      });
+      return c.json(run as z.infer<typeof ExtensionAgentRun>, 201);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/extensions/{extensionId}/agent-runs/{id}",
+      tags,
+      security,
+      summary: "Your request to an agent on a screen: its state and answer (yours only)",
+      request: { params: AgentRunParams },
+      responses: { 200: json(ExtensionAgentRun), ...errors },
+    }),
+    async (c) => {
+      const { orgId, extensionId, id } = c.req.valid("param");
+      const run = await getExtensionAgentRun(agentRuns, c.get("user").id, orgId, extensionId, id);
+      return c.json(run as z.infer<typeof ExtensionAgentRun>, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/extensions/{extensionId}/agent-runs/{id}/stop",
+      tags,
+      security,
+      summary: "Stop your request to an agent on a screen (one that ended is answered as it is)",
+      request: { params: AgentRunParams },
+      responses: { 200: json(ExtensionAgentRun), ...errors },
+    }),
+    async (c) => {
+      const { orgId, extensionId, id } = c.req.valid("param");
+      const run = await stopExtensionAgentRun(agentRuns, c.get("user").id, orgId, extensionId, id);
+      return c.json(run as z.infer<typeof ExtensionAgentRun>, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/extensions/{extensionId}/agent-runs/{id}/continue",
+      tags,
+      security,
+      summary: "Go on in your DM with the agent, with what it answered on the screen (once per request)",
+      description:
+        "409 `extension.agent_run.nothing_to_continue` while it works, or when it ended with nothing to say.",
+      request: { params: AgentRunParams },
+      responses: { 200: json(z.object({ channelId: z.uuid() })), ...errors },
+    }),
+    async (c) => {
+      const { orgId, extensionId, id } = c.req.valid("param");
+      return c.json(await continueExtensionAgentRun(agentRuns, c.get("user").id, orgId, extensionId, id), 200);
     },
   );
 

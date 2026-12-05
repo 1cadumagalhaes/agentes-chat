@@ -54,6 +54,7 @@ import {
   pruneDeletionCodes,
   pruneDoneJobs,
   pruneEmailChanges,
+  pruneExtensionAgentRuns,
   pruneJoinRequests,
   pruneMessageClientIds,
   pruneOperatorEvents,
@@ -497,6 +498,9 @@ export function startWorkers(deps: WorkerDeps) {
     // Requests to join answered or run out 90 days ago go; notices with nothing left waiting close (ADR 0068).
     const requests = await pruneJoinRequests({ db, pubsub: deps.pubsub });
     if (requests > 0) log.info("pruned join requests", { pruned: requests });
+    // Screen runs' ledgers a week after they ended (ADR 0275).
+    const screenRuns = await pruneExtensionAgentRuns(db);
+    if (screenRuns > 0) log.info("pruned screen runs", { pruned: screenRuns });
   });
 
   every("deletions", WORKER_INTERVALS_MS.deletions, async () => {
