@@ -204,7 +204,7 @@ describe("our video player in the app", () => {
     // In the viewer: from well above the controls down to the screen's foot, over the bottom bar's own shade.
     expect(viewer).toContain("colors={VIDEO_SHADE}");
     expect(viewer).toContain("style={[styles.videoShade, { bottom: -bottom }]}");
-    expect(viewer).toContain("videoShade: { position: \"absolute\", left: 0, right: 0, top: -VIDEO_SHADE_PAST },");
+    expect(viewer).toContain('videoShade: { position: "absolute", left: 0, right: 0, top: -VIDEO_SHADE_PAST },');
     // On a tile: one shade over it, in the same fade as its bar and its corner.
     const player = src("features/files/VideoPlayer.tsx");
     expect(player).toContain("colors={TILE_SHADE}");
