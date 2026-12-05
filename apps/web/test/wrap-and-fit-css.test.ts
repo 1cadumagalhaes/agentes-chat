@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
 import { atRule, builtCss, declarations, rules, topLevel } from "./built-css";
+import { countBy } from "./jsx-scan";
+import { cssText, files, ratchet } from "./ratchet";
 
 const css = await builtCss("src/styles.css", "src/pages/routines.css", "src/components/plan-usage.css");
 const top = topLevel(css);
@@ -170,4 +172,18 @@ test("an agent's identity on a phone: its card as wide as the page, a long role 
   // A name that wraps keeps its pencil on its first line.
   expect(last(top, ".agp-inplace", "align-items")).toBe("flex-start");
   expect(last(atRule(css, "@supports (top: 1lh)"), ".agp-inplace__pen", "height")).toBe("1lh");
+});
+
+/*
+ * Meaning wraps, it isn't cut (G16): `text-overflow: ellipsis` is for a message's preview, a path in code and the like.
+ * Held at today's count per sheet (`ratchets/`): a sheet can lose a cut, never gain one.
+ */
+test("a cut with an ellipsis only goes away", () => {
+  const sheets = [
+    ...files("apps/web/src/**/*.css"),
+    ...files("apps/desktop/src/**/*.css"),
+    ...files("packages/ui/src/styles/*.css"),
+  ];
+  const cuts = countBy(sheets, cssText, (css) => css.match(/text-overflow\s*:\s*ellipsis/g)?.length ?? 0);
+  expect(ratchet("ellipsis", cuts)).toEqual([]);
 });

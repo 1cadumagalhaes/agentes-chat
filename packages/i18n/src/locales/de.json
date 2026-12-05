@@ -5,6 +5,10 @@
   },
   "common": {
     "close": "Schließen",
+    "more": "Weitere Optionen",
+    "discardChanges": "Änderungen verwerfen?",
+    "discard": "Verwerfen",
+    "keepEditing": "Weiter bearbeiten",
     "details": "Details",
     "joinSentences": "{{a}} {{b}}",
     "cantUndo": "Das lässt sich nicht rückgängig machen.",

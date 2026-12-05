@@ -5,6 +5,10 @@
   },
   "common": {
     "close": "Fermer",
+    "more": "Plus d’options",
+    "discardChanges": "Abandonner les modifications ?",
+    "discard": "Abandonner",
+    "keepEditing": "Continuer à modifier",
     "details": "Détails",
     "joinSentences": "{{a}} {{b}}",
     "cantUndo": "Cette action est définitive.",

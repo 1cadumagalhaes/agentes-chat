@@ -5,6 +5,10 @@
   },
   "common": {
     "close": "閉じる",
+    "more": "その他のオプション",
+    "discardChanges": "変更を破棄しますか？",
+    "discard": "破棄",
+    "keepEditing": "編集を続ける",
     "details": "詳細",
     "joinSentences": "{{a}}{{b}}",
     "cantUndo": "元に戻せません。",

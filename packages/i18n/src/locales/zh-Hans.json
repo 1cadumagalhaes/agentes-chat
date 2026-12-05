@@ -5,6 +5,10 @@
   },
   "common": {
     "close": "关闭",
+    "more": "更多选项",
+    "discardChanges": "放弃更改？",
+    "discard": "放弃",
+    "keepEditing": "继续编辑",
     "details": "详情",
     "joinSentences": "{{a}}{{b}}",
     "cantUndo": "此操作无法撤销。",

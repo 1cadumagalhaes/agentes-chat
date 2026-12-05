@@ -1,0 +1,16 @@
+{
+  "apps/web/src/components/ActionCard.tsx": 1,
+  "apps/web/src/components/AgentSetup.tsx": 1,
+  "apps/web/src/components/Audit.tsx": 1,
+  "apps/web/src/components/blocks/SpecBlock.tsx": 1,
+  "apps/web/src/components/code/CodePlan.tsx": 1,
+  "apps/web/src/components/ConnectFlow.tsx": 3,
+  "apps/web/src/components/DatabaseConnect.tsx": 1,
+  "apps/web/src/components/ErrorScreen.tsx": 1,
+  "apps/web/src/components/machine-bits.tsx": 1,
+  "apps/web/src/components/MailConnect.tsx": 1,
+  "apps/web/src/components/ReportProblem.tsx": 1,
+  "apps/web/src/lib/markdown.tsx": 2,
+  "apps/web/src/pages/agent/MemoryTab.tsx": 1,
+  "apps/web/src/pages/ApprovalsPage.tsx": 1
+}

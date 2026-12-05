@@ -5,6 +5,10 @@
   },
   "common": {
     "close": "Sluiten",
+    "more": "Meer opties",
+    "discardChanges": "Wijzigingen weggooien?",
+    "discard": "Weggooien",
+    "keepEditing": "Verder bewerken",
     "details": "Details",
     "joinSentences": "{{a}} {{b}}",
     "cantUndo": "Dit kan niet ongedaan worden gemaakt.",

@@ -5,6 +5,10 @@
   },
   "common": {
     "close": "Cerrar",
+    "more": "Más opciones",
+    "discardChanges": "¿Descartar los cambios?",
+    "discard": "Descartar",
+    "keepEditing": "Seguir editando",
     "details": "Detalles",
     "joinSentences": "{{a}} {{b}}",
     "cantUndo": "No se puede deshacer.",

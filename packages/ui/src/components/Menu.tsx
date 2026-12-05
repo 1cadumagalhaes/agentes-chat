@@ -3,6 +3,8 @@ import { type ReactNode, useEffect, useState } from "react";
 import { cx } from "../cx";
 import { EDGE_ROOM } from "../floating";
 import { Icon, type IconName } from "../icons/Icon";
+import { Button } from "./Button";
+import { useKitWords } from "./KitWords";
 
 /** Dropdown menu (Radix DropdownMenu: arrow keys, typeahead, Esc, focus return). */
 export function Menu({
@@ -45,6 +47,52 @@ export function Menu({
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>
+  );
+}
+
+/**
+ * The ⋯ of a row, a card or a head: a 32 ghost icon trigger at the end of its line, its menu aligned to the trigger's
+ * end. Long lists of choices inside go in a `MenuSub` ("Department ▸").
+ */
+export function MoreMenu({
+  label,
+  children,
+  disabled,
+  className,
+  side,
+  onClosed,
+}: {
+  /** The trigger's and the menu's name ("Actions for Ada"); "More options" in the person's language by default. */
+  label?: string;
+  children: ReactNode;
+  disabled?: boolean;
+  /** On the trigger (a row's place for it). */
+  className?: string;
+  side?: "top" | "bottom" | "left" | "right";
+  onClosed?: () => void;
+}) {
+  const words = useKitWords();
+  const name = label ?? words.more;
+  return (
+    <Menu
+      align="end"
+      side={side}
+      label={name}
+      onClosed={onClosed}
+      trigger={
+        <Button
+          variant="ghost"
+          size="sm"
+          iconOnly
+          icon="more"
+          className={cx("ac-more", className)}
+          disabled={disabled}
+          aria-label={name}
+        />
+      }
+    >
+      {children}
+    </Menu>
   );
 }
 

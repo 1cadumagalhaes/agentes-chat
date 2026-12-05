@@ -285,3 +285,16 @@ describe("geometry check", () => {
     expect(layerOf(/\n\s*\.roles-list\s*\{/)).toBeUndefined();
   });
 });
+
+describe("the baseline only shrinks", () => {
+  test("an entry added under an old rule fails; a new rule's starting debt and an accepted entry pass", async () => {
+    const { acceptedIn, rulesIn, unexplained } = await import("./baseline-shrinks");
+    const rules = rulesIn("  const rules = {\n    edge(out) {\n    },\n    pad(out) {\n");
+    expect([...rules]).toEqual(["edge", "pad"]);
+    const accepted = acceptedIn("fix(web): a thing\n\ngeometry-accept: pad@320 span.x in div.y\n");
+    const base = ["edge@1280 a.b in c.d"];
+    const now = [...base, "edge@320 a.b in c.d", "pad@320 span.x in div.y", "formfill@1280 div.x in div.y"];
+    expect(unexplained(base, now, rules, accepted)).toEqual(["edge@320 a.b in c.d"]);
+    expect(unexplained(now, base, rules, new Set())).toEqual([]);
+  });
+});

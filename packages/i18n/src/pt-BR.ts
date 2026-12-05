@@ -14,6 +14,10 @@ export const ptBR = {
   },
   common: {
     close: "Fechar",
+    more: "Mais opções",
+    discardChanges: "Descartar as alterações?",
+    discard: "Descartar",
+    keepEditing: "Continuar editando",
     details: "Detalhes",
     joinSentences: "{{a}} {{b}}",
     cantUndo: "Não dá para desfazer.",

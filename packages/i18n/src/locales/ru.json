@@ -5,6 +5,10 @@
   },
   "common": {
     "close": "Закрыть",
+    "more": "Ещё",
+    "discardChanges": "Отменить изменения?",
+    "discard": "Отменить",
+    "keepEditing": "Продолжить",
     "details": "Подробности",
     "joinSentences": "{{a}} {{b}}",
     "cantUndo": "Это нельзя отменить.",

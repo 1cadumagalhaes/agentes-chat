@@ -5,6 +5,10 @@
   },
   "common": {
     "close": "Tutup",
+    "more": "Opsi lainnya",
+    "discardChanges": "Buang perubahan?",
+    "discard": "Buang",
+    "keepEditing": "Lanjut mengedit",
     "details": "Detail",
     "joinSentences": "{{a}} {{b}}",
     "cantUndo": "Ini tidak bisa diurungkan.",

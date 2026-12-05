@@ -9,6 +9,12 @@
   .float > .thread-panel__scrim.bad-floating { left: 300px; }
   .float > .thread-panel.good-floating { top: 8px; right: 8px; bottom: 8px; }
   .float > .thread-panel__scrim.good-floating { left: 0; }
+  .fx-row { position: relative; padding: 8px 12px; }
+  .fx-row::before { content: ""; position: absolute; z-index: -1; border-radius: 10px; }
+  .bad-platein::before { inset: 2px -10px; }
+  .bad-platein--line { border-top: 1px solid #ccc; }
+  .bad-platein--line::before, .good-platein::before { inset: 0; }
+  .bad-cardbleed, .good-cardbleed { margin-inline: calc(-1 * var(--card-pad)); }
 </style>
 <div class="box bad-edge inline" style="height: 40px; justify-content: space-between"><span>Row</span><span class="ac-btn" style="height: 36px">Abrir</span></div>
 <div class="box good-edge inline" style="height: 60px; padding: 0 12px; justify-content: space-between"><span>Row</span><span class="ac-btn" style="height: 36px">Abrir</span></div>
@@ -275,3 +281,26 @@
 <div class="good-strayend--inset" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 240px"><span style="flex: 1 1 auto">Aprovado por você</span><span style="flex: 1 1 100%; margin-left: 32px">Executou às 10:02</span></div>
 <div class="good-strayend--control" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 180px"><span>Avisar por e-mail</span><button type="button" class="ac-btn ac-btn--sm" style="margin-left: auto">Ativar</button></div>
 <div class="bad-strayend--status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 180px"><span>Importar do Slack</span><span class="ac-chip" style="margin-left: auto">Concluído</span></div>
+<!-- A form's column filled: a picker that takes its content's width in a dialog's body is short of the column. -->
+<div class="ac-dialog__body" style="display: flex; flex-direction: column; width: 300px"><div class="bad-formfill" style="align-self: flex-start"><div class="ac-field"><div class="ac-select"><button type="button" class="ac-select__trigger"><span class="ac-select__value">Ada</span></button></div></div></div></div>
+<div class="ac-dialog__body" style="display: flex; flex-direction: column; width: 300px"><div class="good-formfill"><div class="ac-field"><div class="ac-select"><button type="button" class="ac-select__trigger"><span class="ac-select__value">Ada</span></button></div></div></div></div>
+<!-- A picture's box: sized before it loads, or 0 tall until it does. -->
+<div style="width: 200px"><img class="bad-imgsize" src="data:," alt="" style="width: 100%"></div>
+<div style="width: 200px"><img class="good-imgsize" src="data:," alt="" width="200" height="100" style="width: 100%; height: auto"></div>
+<div style="width: 200px"><img class="good-imgsize--ratio" src="data:," alt="" style="width: 100%; aspect-ratio: 16 / 9"></div>
+<!-- A time on one line. -->
+<div style="width: 34px; font-size: 13px"><span class="bad-nowrapmeta fx-ev__time">10:42 PM</span></div>
+<div style="width: 34px; font-size: 13px"><span class="good-nowrapmeta fx-ev__time" style="white-space: nowrap">10:42 PM</span></div>
+<!-- A row's hover plate inside its own box, off the hairlines around it. -->
+<div style="width: 240px; margin: 16px; isolation: isolate"><div class="fx-row bad-platein">Opção</div></div>
+<div style="width: 240px; margin: 16px; isolation: isolate"><div class="fx-row bad-platein--line">Opção</div></div>
+<div style="width: 240px; margin: 16px; isolation: isolate"><div class="fx-row good-platein">Opção</div></div>
+<!-- One close: the kit's. -->
+<button type="button" class="bad-closebtn ac-btn ac-btn--ghost ac-btn--icon" aria-label="Fechar"><svg width="16" height="16"><path d="M0 0h16v16H0z"/></svg></button>
+<button type="button" class="good-closebtn ac-btn ac-btn--ghost ac-btn--icon ac-btn--glyph ac-close" aria-label="Fechar"><svg width="16" height="16"><path d="M0 0h16v16H0z"/></svg></button>
+<!-- A part that reaches a card's edges, in a card or not. -->
+<div style="width: 240px; padding: 16px"><div class="bad-cardbleed">Linha</div></div>
+<div class="ac-card" style="width: 240px; --card-pad: 16px; padding: 16px"><div class="good-cardbleed">Linha</div></div>
+<!-- Every modal is the kit's dialog. -->
+<div role="dialog" aria-modal="true" class="bad-dialogshell" style="width: 120px; height: 40px">Janela</div>
+<div role="dialog" aria-modal="true" class="good-dialogshell ac-dialog" style="position: static; transform: none; width: 120px; height: 40px">Janela</div>

@@ -5,6 +5,10 @@
   },
   "common": {
     "close": "닫기",
+    "more": "옵션 더보기",
+    "discardChanges": "변경 사항을 삭제할까요?",
+    "discard": "삭제",
+    "keepEditing": "계속 편집",
     "details": "세부 정보",
     "joinSentences": "{{a}} {{b}}",
     "cantUndo": "되돌릴 수 없어요.",

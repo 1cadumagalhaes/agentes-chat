@@ -14,6 +14,12 @@ export const en = {
   },
   common: {
     close: "Close",
+    /** A ⋯ button's name when nothing more specific fits. */
+    more: "More options",
+    /** A dialog with unsaved writing, pressed outside or Esc: one line asks before closing it. */
+    discardChanges: "Discard changes?",
+    discard: "Discard",
+    keepEditing: "Keep editing",
     details: "Details",
     joinSentences: "{{a}} {{b}}",
     cantUndo: "This can't be undone.",

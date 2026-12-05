@@ -8,6 +8,18 @@
   "common.close": {
     "value": "Close"
   },
+  "common.more": {
+    "value": "More options"
+  },
+  "common.discardChanges": {
+    "value": "Discard changes?"
+  },
+  "common.discard": {
+    "value": "Discard"
+  },
+  "common.keepEditing": {
+    "value": "Keep editing"
+  },
   "common.details": {
     "value": "Details"
   },

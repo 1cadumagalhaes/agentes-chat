@@ -5,6 +5,10 @@
   },
   "common": {
     "close": "Zamknij",
+    "more": "Więcej opcji",
+    "discardChanges": "Odrzucić zmiany?",
+    "discard": "Odrzuć",
+    "keepEditing": "Edytuj dalej",
     "details": "Szczegóły",
     "joinSentences": "{{a}} {{b}}",
     "cantUndo": "Tego nie da się cofnąć.",

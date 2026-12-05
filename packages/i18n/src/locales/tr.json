@@ -5,6 +5,10 @@
   },
   "common": {
     "close": "Kapat",
+    "more": "Diğer seçenekler",
+    "discardChanges": "Değişiklikler silinsin mi?",
+    "discard": "Sil",
+    "keepEditing": "Düzenlemeye devam et",
     "details": "Ayrıntılar",
     "joinSentences": "{{a}} {{b}}",
     "cantUndo": "Bu işlem geri alınamaz.",
