@@ -33,7 +33,7 @@ import { fileToBase64 } from "@/components/ProfilePhoto";
 import { TYPED_VALUES } from "@/i18n";
 import { hasFiles } from "@/lib/obsidian";
 import { atoIcon } from "./ato-icons";
-import { callNames, changeText, connectionLines, OPS, reachedHost, splitOp, type TableOp } from "./capabilities";
+import { callLabels, changeText, connectionLines, OPS, reachedHost, splitOp, type TableOp } from "./capabilities";
 import { extensionErrorText } from "./words";
 
 /**
@@ -439,13 +439,15 @@ function Everything({ preview: p }: { preview: ExtensionPreview }) {
   const kept = p.tables.filter((x) => x.content === null);
   const writes = byTable(p.capabilities.writes, p.tables);
   const sensitive = byTable(p.capabilities.sensitive, p.tables);
-  // "Deals: create, edit and delete", the table's name in the ink, each line one table.
+  // "Deals: create, edit and delete", the table's (or service's) name in the ink, each line one table. The package's
+  // own words are shown as text: never parsed as the sentence's tags.
   const tableLine = (key: string, table: string, verbs: string[]) => (
     <li key={key}>
       <Trans
         i18nKey="extensions.review.tableOps"
         values={{ table, ops: list(verbs) }}
         components={{ b: <span className="ext-review__what" /> }}
+        {...TYPED_VALUES}
       />
     </li>
   );
@@ -492,12 +494,9 @@ function Everything({ preview: p }: { preview: ExtensionPreview }) {
                   ...(x.agents.delete ? [t("extensions.review.op.delete")] : []),
                 ]),
               )}
-              {/* An outside service's calls offered to agents (ADR 0276 §7.3), each write that asks first said so. */}
-              {agentCalls.map((c) => (
-                <li key={`connection:${c.name}`}>
-                  <span className="ext-review__what">{c.label}</span> {callNames(t, c.agents, list)}
-                </li>
-              ))}
+              {/* An outside service's calls offered to agents (ADR 0276 §7.3), in a table's line, each write that asks
+                  first said so. */}
+              {agentCalls.map((c) => tableLine(`connection:${c.name}`, c.label, callLabels(t, c.agents)))}
             </ul>
             <p className="muted">{t("extensions.review.agentsChosen")}</p>
           </>

@@ -117,15 +117,18 @@ export function reachedHost(t: TFunction, c: Pick<ExtensionConnectionInfo, "host
     : t("extensions.review.connections.chosen");
 }
 
-/** Calls by their labels, joined: a write that asks a person first says so ("Run again (asks first)"). */
+/** Calls by their labels: a write that asks a person first says so ("Run again (asks first)"). */
+export function callLabels(t: TFunction, calls: readonly { label: string; sensitive?: boolean }[]): string[] {
+  return calls.map((x) => (x.sensitive ? t("extensions.review.connections.asksFirst", { call: x.label }) : x.label));
+}
+
+/** Calls by their labels, joined (`callLabels`). */
 export function callNames(
   t: TFunction,
   calls: readonly { label: string; sensitive?: boolean }[],
   list: (items: string[]) => string,
 ): string {
-  return list(
-    calls.map((x) => (x.sensitive ? t("extensions.review.connections.asksFirst", { call: x.label }) : x.label)),
-  );
+  return list(callLabels(t, calls));
 }
 
 /**

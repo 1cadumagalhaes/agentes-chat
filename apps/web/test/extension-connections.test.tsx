@@ -197,9 +197,10 @@ describe("the install review (ADR 0276 §7.3)", () => {
     ]);
     // The service's name in the ink, as a table's is: the package's words, shown as text.
     expect(part("Serviços de fora").querySelector(".ext-review__what")?.textContent).toBe("Service");
-    // What agents may use is said once, with the tables', each write that asks first said so; a call kept from
-    // agents ("Who am I") isn't there.
-    expect(lines("Agentes")).toEqual(["Service Runs, Run again (pede confirmação antes) e Add a note"]);
+    // What agents may use is said once, in a table's line ("Deals: ler"), each write that asks first said so; a call
+    // kept from agents ("Who am I") isn't there.
+    expect(lines("Agentes")).toEqual(["Service: Runs, Run again (pede confirmação antes) e Add a note"]);
+    expect(part("Agentes").querySelector(".ext-review__what")?.textContent).toBe("Service");
     expect(part("Agentes").textContent).toContain("Só os agentes que você escolher, na página de cada um.");
     expect(calls(state, "extensions.install")).toHaveLength(0);
   });
@@ -211,6 +212,17 @@ describe("the install review (ADR 0276 §7.3)", () => {
     await click(screen().getByRole("button", { name: "Instalar extensão" }));
     ext.nextPreview = ext.previewOf(bundle, {
       connections: ext.previewOf(bundle).connections.map((c) => ({ ...c, label: "<b>Fake</b> bold" })),
+      // A table's too: the agents' part names it as it names the service.
+      tables: [
+        {
+          name: "deals",
+          label: "Deals</b>: <i>nada</i><br/><b>Notes",
+          item: "Deal",
+          fields: 1,
+          agents: { read: true, write: false, delete: false },
+          content: null,
+        },
+      ],
     });
     const d = dialog();
     await act(async () =>
@@ -223,6 +235,19 @@ describe("the install review (ADR 0276 §7.3)", () => {
     const head = named("Instalar Builds?").querySelector(".ext-review__part li") as HTMLElement;
     expect(head.textContent).toBe("<b>Fake</b> bold acessa api.example.com");
     expect(head.querySelectorAll("b")).toHaveLength(0);
+    // The agents' lines, a table's and a service's alike: each name whole in the ink, as text, and no line made up.
+    const agents = [...named("Instalar Builds?").querySelectorAll(".ext-review__part")].find(
+      (x) => x.querySelector(".ext-review__title")?.textContent === "Agentes",
+    ) as HTMLElement;
+    expect([...agents.querySelectorAll("li")].map((li) => li.textContent)).toEqual([
+      "Deals</b>: <i>nada</i><br/><b>Notes: ler",
+      "<b>Fake</b> bold: Runs, Run again (pede confirmação antes) e Add a note",
+    ]);
+    expect([...agents.querySelectorAll(".ext-review__what")].map((x) => x.textContent)).toEqual([
+      "Deals</b>: <i>nada</i><br/><b>Notes",
+      "<b>Fake</b> bold",
+    ]);
+    expect(agents.querySelectorAll("b, i, br")).toHaveLength(0);
   });
 
   test("an update says the new service, its writes and what agents may now use; then its key is asked for", async () => {
