@@ -33,6 +33,7 @@ import {
   sealBinding,
   siteRuleOf,
 } from "./credential-use";
+import { type IdentityKeyInfo, identityKeyInfo } from "./identity";
 import { activeExtension, bundleOf, extensionRow, type LoadedExtension, textsOf } from "./store";
 
 const { users, vaultBindings, vaultItems } = schema;
@@ -83,6 +84,8 @@ export interface ExtensionConnectionView {
   you: CredentialState | null;
   /** The caller holds `manage_credentials`: they add, replace and remove the workspace's. */
   canManage: boolean;
+  /** An identity host's published keys (§6.6), for who manages credentials to give the service. */
+  identityKey: IdentityKeyInfo | null;
   help: string | null;
   url: string | null;
 }
@@ -160,7 +163,7 @@ function partsView(spec: CredentialSpec | null, text: ReturnType<typeof textsOf>
 /** The Connections section (§3B.9): each connection, its state, and what the caller may do. Never a value. */
 export async function listExtensionConnections(
   db: Database,
-  deps: Pick<CredentialDeps, "sources">,
+  deps: Pick<CredentialDeps, "sources"> & Partial<Pick<CredentialDeps, "secret" | "issuer" | "now">>,
   actorId: string,
   orgId: string,
   installId: string,
@@ -187,6 +190,10 @@ export async function listExtensionConnections(
       workspace: team ? await stateOf(db, deps, team, viewer.manages) : null,
       you: mine ? await stateOf(db, deps, mine, true) : null,
       canManage: viewer.manages,
+      identityKey:
+        viewer.manages && spec.identity && deps.secret && deps.issuer
+          ? await identityKeyInfo(db, { secret: deps.secret, issuer: deps.issuer, now: deps.now }, orgId, row.key)
+          : null,
       help: workspace?.help ? text(workspace.help) || null : null,
       url: workspace?.url ?? null,
     });

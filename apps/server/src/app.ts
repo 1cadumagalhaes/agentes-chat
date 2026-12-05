@@ -101,6 +101,7 @@ import {
   registerNativeRoutes,
 } from "./routes/desktop";
 import { deviceAppRoutes, registerConnectLinkInfo, registerConnectScripts } from "./routes/devices";
+import { registerExtensionIdentity } from "./routes/extension-identity";
 import { registerFonts } from "./routes/fonts";
 import { registerGitProxy } from "./routes/git";
 import { githubAppRoutes, registerGitHubAppWebhook } from "./routes/github-app";
@@ -154,6 +155,7 @@ export interface AppOptions {
  * - `/api/native/*`       public: the packages that run agentes.chat without Docker, for the installer (ADR 0060);
  *                         `/api/native/here-id` is answered in front of the app by a native server only (ADR 0265 §4)
  * - `/api/hooks/*`        public: a webhook routine's own address (its chosen methods, ADR 0106)
+ * - `/api/extension-identity/*` public: the keys an extension's own service checks who is asking with (ADR 0276)
  * - `/api/waitlist`       public: join the waiting list and confirm the email (the landing page, only with LANDING_URL)
  * - `/api/partners/waitlist` public: join the partner program's waiting list (the landing page, only with LANDING_URL)
  * - `/api/oauth/*`        public: the OAuth 2.1 authorization server for AI apps (ADR 0119)
@@ -297,6 +299,7 @@ export function createApp(options: AppOptions) {
     registerOauthRoutes(api, deps, { version, fetchDocument: options.appsFetchDocument });
     registerWebhookReceiver(api, deps);
     registerRoutineHooks(api, deps);
+    registerExtensionIdentity(api, deps);
     registerGitHubAppWebhook(api, deps);
     registerMachinePublicRoutes(api, deps);
     registerConnectLinkInfo(api, deps);

@@ -14,6 +14,7 @@ import {
   queryExtensionRecords,
   removeCredential,
   replaceCredential,
+  rotateIdentityKey,
   runExtensionCalls,
   setAgentExtension,
   setExtensionStatus,
@@ -260,6 +261,26 @@ const CredentialState = z
   })
   .openapi("ExtensionCredentialState");
 
+/** The keys a service checks "who is asking" with (ADR 0276 §6.6): public keys only. */
+const IdentityKey = z
+  .object({
+    issuer: z.string(),
+    workspace: z.string().openapi({ description: "The workspace's pseudonym for this package." }),
+    extension: z.string(),
+    keys: z.array(
+      z.object({
+        kty: z.literal("OKP"),
+        crv: z.literal("Ed25519"),
+        x: z.string(),
+        kid: z.string(),
+        alg: z.literal("EdDSA"),
+        use: z.literal("sig"),
+      }),
+    ),
+    jwksUrl: z.string(),
+  })
+  .openapi("ExtensionIdentityKey");
+
 /** How a key is got (ADR 0276 §3): v1 takes `paste` for the workspace only; the others are refused for now. */
 const CredentialGetSchema = z.enum(["paste", "oauth", "link", "statement"]);
 
@@ -278,6 +299,9 @@ const ExtensionConnection = z
     workspace: CredentialState.nullable(),
     you: CredentialState.nullable(),
     canManage: z.boolean().openapi({ description: "The caller manages credentials: adds, replaces, removes." }),
+    identityKey: IdentityKey.nullable().openapi({
+      description: "An identity host's published keys, for who manages credentials to give the service.",
+    }),
     help: z.string().nullable(),
     url: z.string().nullable(),
   })
@@ -758,6 +782,23 @@ export function extensionRoutes(deps: AppDeps) {
       const { orgId, extensionId, name } = c.req.valid("param");
       await removeCredential(db, calls, c.get("user").id, orgId, extensionId, name, "workspace");
       return c.body(null, 204);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/extensions/{extensionId}/identity/rotate",
+      tags,
+      security,
+      summary: 'Make a new key for "who is asking" (the previous one stays published for 7 days)',
+      request: { params: ExtensionParams },
+      responses: { 200: json(z.object({ identityKey: IdentityKey })), ...errors },
+    }),
+    async (c) => {
+      const { orgId, extensionId } = c.req.valid("param");
+      const identityKey = await rotateIdentityKey(db, calls, c.get("user").id, orgId, extensionId);
+      return c.json({ identityKey }, 200);
     },
   );
 

@@ -38,6 +38,7 @@ import {
   resolveCredential,
   runLater,
 } from "./credential-use";
+import { getsStatement, signStatement, statementPerson } from "./identity";
 import { activeExtension, type LoadedExtension } from "./store";
 
 const { vaultBindings } = schema;
@@ -282,6 +283,19 @@ export async function runCall(
     throw new ValidationError("This call can't be made with these values", "extension.bad_call", { why: "address" });
   const headers = headersOf(ext, spec, parts, requestId);
   if (!headers) return refused("key_missing");
+  // Who is asking (§6.6): only to a host its package declares as its author's own service.
+  if (getsStatement(spec)) {
+    headers["agentes-identity"] = await signStatement(db, deps, {
+      orgId: ext.row.orgId,
+      packageKey: ext.row.key,
+      url,
+      method: call.method,
+      requestId,
+      personId: statementPerson(spec, actor, ctx),
+      share: spec.identity?.share ?? [],
+      act: actor.type === "agent" ? { agentId: actor.agentId, for: ctx.run?.behind ?? "unattended" } : null,
+    });
+  }
   let body: string | undefined;
   if (write && built.body) {
     body = JSON.stringify(built.body);

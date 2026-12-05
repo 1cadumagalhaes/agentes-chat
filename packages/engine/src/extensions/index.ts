@@ -27,6 +27,21 @@ export {
   replaceCredential,
 } from "./credentials";
 export * from "./events";
+export {
+  IDENTITY_TYP,
+  type IdentityDeps,
+  type IdentityJwk,
+  type IdentityKeyInfo,
+  identityKeyInfo,
+  PREVIOUS_KEY_MS,
+  personSubject,
+  publishedJwks,
+  rotateIdentityKey,
+  type StatementInput,
+  signStatement,
+  statementPerson,
+  workspaceIdentity,
+} from "./identity";
 export * from "./install";
 export * from "./package";
 export * from "./records";

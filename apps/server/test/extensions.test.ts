@@ -171,7 +171,7 @@ test("content that comes with a package (ADR 0275 §12): counted in the preview,
 });
 
 /** The CRM example with one outside service, a token checked at `/me` (ADR 0276). */
-function servicePackage() {
+function servicePackage(identity = false) {
   const root = join(import.meta.dir, "../../../examples/extensions/crm");
   const files: [string, string][] = [];
   const walk = (dir: string) => {
@@ -188,6 +188,7 @@ function servicePackage() {
       svc: {
         label: "Service",
         host: "api.example.com",
+        ...(identity ? { identity: true } : {}),
         credentials: {
           workspace: {
             get: "paste",
@@ -330,4 +331,58 @@ test("outside services (ADR 0276): who may add a key, the check, never the value
     results: [{ ok: false, problem: { code: "key_missing", status: null, retryAt: null } }],
   });
   expect(service.seen).toEqual(["/me", "/me", "/me", "/me"]);
+});
+
+test("who is asking (ADR 0276 §6.6): the public keys by pseudonym, no session, and a new key for who manages", async () => {
+  const token = "service-token-0123456789abcdef";
+  const service = fakeService(token);
+  t = await createTestServer({
+    extensionCalls: { resolve: async () => [{ address: "93.184.216.34", family: 4 }], request: service.request },
+  });
+  const owner = browser(t);
+  await signUp(owner, "owner@example.com");
+  const { orgId } = await seedOrg(owner);
+  const api = (path: string, init?: Parameters<typeof owner>[1]) =>
+    owner(`/api/app/organizations/${orgId}${path}`, init);
+  const file = servicePackage(true);
+  const { preview } = (await (await api("/extensions/preview", { json: { file } })).json()) as {
+    preview: { sha256: string; changes: string[] };
+  };
+  const { extension } = (await (
+    await api("/extensions", { json: { file, sha256: preview.sha256, accept: preview.changes } })
+  ).json()) as { extension: { id: string } };
+  type Key = { workspace: string; keys: { kid: string; x: string }[]; jwksUrl: string };
+  const listed = (await (await api(`/extensions/${extension.id}/connections`)).json()) as {
+    connections: { identityKey: Key | null }[];
+  };
+  const key = listed.connections[0]?.identityKey as Key;
+  expect(key.jwksUrl).toEndWith(`/api/extension-identity/${key.workspace}/jwks.json`);
+
+  // No session: only the public keys, with a cache header.
+  const jwks = await t.app.request(`/api/extension-identity/${key.workspace}/jwks.json`);
+  expect(jwks.status).toBe(200);
+  expect(jwks.headers.get("cache-control")).toBe("public, max-age=300");
+  const published = (await jwks.json()) as { keys: { kid: string; x: string; d?: string }[] };
+  expect(published.keys).toEqual(key.keys);
+  expect(published.keys.every((k) => k.d === undefined)).toBe(true);
+  expect((await t.app.request("/api/extension-identity/AAAAAAAAAAAAAAAAAAAAAA/jwks.json")).status).toBe(404);
+
+  const member = await joinByInvitation(t, owner, orgId, "member@example.com");
+  const asMember = (path: string, init?: Parameters<typeof member>[1]) =>
+    member(`/api/app/organizations/${orgId}${path}`, init);
+  const seen = (await (await asMember(`/extensions/${extension.id}/connections`)).json()) as {
+    connections: { identityKey: unknown }[];
+  };
+  expect(seen.connections[0]?.identityKey).toBeNull();
+  expect((await asMember(`/extensions/${extension.id}/identity/rotate`, { method: "POST", json: {} })).status).toBe(
+    403,
+  );
+  const rotated = await api(`/extensions/${extension.id}/identity/rotate`, { method: "POST", json: {} });
+  expect(rotated.status).toBe(200);
+  const next = ((await rotated.json()) as { identityKey: Key }).identityKey;
+  expect(next.keys.map((k) => k.kid)).toEqual([expect.any(String), key.keys[0]?.kid as string]);
+  const both = (await (await t.app.request(`/api/extension-identity/${key.workspace}/jwks.json`)).json()) as {
+    keys: unknown[];
+  };
+  expect(both.keys).toHaveLength(2);
 });
