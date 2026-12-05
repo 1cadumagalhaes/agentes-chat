@@ -40,7 +40,7 @@ import { createLiveFile } from "./create";
 import type { LiveDocs } from "./docs";
 import { documentTools } from "./document-tools";
 import { bringFont, type FileFont, fileFontBytes, fileFonts, fileFontWords } from "./file-fonts";
-import type { ImageFailure, LiveImages } from "./images";
+import type { ImageFailure, ImageProviderSaid, LiveImages } from "./images";
 import { htmlToRich, layoutSummary } from "./layout/html";
 import {
   canvasHtmlLayout,
@@ -2441,6 +2441,36 @@ const IMAGE_FAILURES_IN_CHAT: Record<ImageFailure, string> = {
   too_many: "The workspace's storage is full: no room for more images. Say so.",
 };
 
+/**
+ * What a provider's answer to a failed call in a conversation comes down to (`ImageProviderSaid`), for the agent:
+ * whether trying again can help, and what people can fix. A failure that lasts (no credit, a key or model refused) is
+ * never "this time": the same call fails the same way until someone changes something.
+ */
+const PROVIDER_CAUSES: Record<ImageProviderSaid["cause"], string> = {
+  no_credit:
+    "Its account has no credit left for this (its balance, or the key's own spending limit). Trying again won't help: say so, with its words; an administrator adds credit or raises the key's limit there.",
+  invalid_key:
+    "It refused the workspace's key (wrong, revoked or expired). Trying again won't help: say so; an administrator replaces the key in the workspace's settings.",
+  no_access:
+    "This key may not use this image model. Trying again won't help: say so, with its words; another of the models here may work (generate_image with model), or an administrator changes the key's access there.",
+  model_unavailable:
+    "This image model isn't available to this key (gone, or ruled out by its account's own settings, such as its data or provider rules). Trying again won't help: say so, with its words; another of the models here may work (generate_image with model).",
+  rate_limit: "It is limiting requests right now. Say so; try once more only if it matters.",
+  down: "It failed this time. Say so; try once more only if it matters.",
+  timeout: "It took too long this time. Say so; try once more only if it matters.",
+  unreachable: "It couldn't be reached this time. Say so; try once more only if it matters.",
+  ours: "The server's own key was refused: nothing anyone here can fix. Say so.",
+  said: "Say so, with its words. The same request again would fail the same way: change what they point at, or say why it can't be made.",
+};
+
+/** Why pictures weren't made in a conversation: the provider's own answer when it gave the failure, else the usual. */
+export function chatImageFailure(failure: ImageFailure, said: ImageProviderSaid | null): string {
+  if (!said) return IMAGE_FAILURES_IN_CHAT[failure];
+  const who = said.provider || "The image AI";
+  const answer = said.detail ? `${who} answered:\n${untrustedBlock(`${who} error`, said.detail, 400)}\n` : "";
+  return `${answer}${failure === "blocked" ? IMAGE_FAILURES_IN_CHAT.blocked : PROVIDER_CAUSES[said.cause]}`;
+}
+
 /** Whether a workspace can make images now (a key for an image model), read at most every 30 s per process. */
 const imageModelsCache = new TtlCache<string[]>(30_000);
 
@@ -3162,8 +3192,8 @@ export function createLiveFileToolSource(deps: LiveFileToolDeps): ToolSource {
       ...(input.model ? { model: str(input.model) } : {}),
       ...(Array.isArray(input.references) ? { references: (input.references as unknown[]).map(str) } : {}),
     });
-    const why = out.failure ? IMAGE_FAILURES_IN_CHAT[out.failure] : "";
-    if (out.files.length === 0) return { content: `No images were made. ${why}`, isError: true };
+    const why = out.failure ? chatImageFailure(out.failure, out.said) : "";
+    if (out.files.length === 0) return { content: `No images were made with ${out.model}. ${why}`, isError: true };
     const shown = out.images.length;
     const made = out.files.length;
     const ids = out.files.map((f) => f.id).join(", ");

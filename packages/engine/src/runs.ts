@@ -329,7 +329,16 @@ export function keyRefused(error: ProviderError) {
  * A provider failure in the terms the apps word it: a known cause, `ours` (it came on the server's own key, so nothing
  * of the person's is wrong), or `said` (only the provider's own words, masked and cut, tell).
  */
-export function providerFailureOf(error: ProviderError) {
+export interface ProviderFailure {
+  cause: ProviderCause | "ours" | "said";
+  /** Who answered, as people read the name. */
+  provider: string;
+  /** Its words (or ours when it gave none), credentials masked, 200 characters at most. */
+  detail: string;
+}
+
+/** `ProviderFailure` of a provider's error. */
+export function providerFailureOf(error: ProviderError): ProviderFailure {
   const found = providerCause(error);
   const ours = error.platformKey && found !== null && OUR_KEY_CAUSES.has(found);
   return {
