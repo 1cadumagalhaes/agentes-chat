@@ -15071,7 +15071,7 @@
       "bandTitle_many": "{{count}} services à connecter",
       "bandTitle_other": "{{count}} services à connecter",
       "bandText": "{{names}} et d'autres.",
-      "appMissing": "L'application de ce serveur n'est pas encore créée",
+      "appMissing": "Pas encore créée",
       "appEvents": "Il manque des événements à l'application",
       "appLine": "Application de ce serveur",
       "eventsLine": "Événements"
@@ -18518,7 +18518,7 @@
     },
     "helpUseHint": "Seulement en renfort : vos agents viennent ici quand l'ordinateur de l'équipe est plein ou absent. D'abord pour mes agents : leurs demandes, routines et longs travaux commencent ici dès qu'il est libre, et les réponses aux personnes seulement quand celui de l'équipe est plein ou absent. Les deux utilisent les comptes d'IA connectés sur cet ordinateur.",
     "helpUseTeamHint": "Seulement en renfort : les agents de n'importe qui viennent ici quand leur ordinateur est plein ou absent, avec le compte d'IA que leur propriétaire a connecté sur cet ordinateur. D'abord pour mes agents : les demandes, routines et longs travaux de vos agents commencent ici dès qu'il est libre.",
-    "helpWorkspace": "Les ordinateurs aident quand celui de l'équipe est plein ou absent",
+    "helpWorkspace": "Les ordinateurs aident quand l'ordinateur de l'équipe est plein ou absent",
     "helpWorkspaceHint": "Chaque ordinateur n'aide que si son propriétaire le permet. Désactivé : aucun n'aide, quel que soit le choix de son propriétaire.",
     "shareInternet": "Les agents utilisent la connexion internet de cet ordinateur",
     "shareInternetHint": "Les connexions des agents passent par l’internet de cet ordinateur, les sites et les serveurs voient donc votre emplacement : sites web, git, SSH, bases de données et autres connexions TCP. Jamais rien sur votre propre réseau, ni d’e-mail sur le port 25. L’IA des agents, les résolutions de noms, les appels et le reste du trafic UDP utilisent la connexion habituelle, comme tout le reste tant que cet ordinateur est hors ligne.",

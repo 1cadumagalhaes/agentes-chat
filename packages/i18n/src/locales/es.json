@@ -14992,7 +14992,7 @@
       "bandTitle_many": "{{count}} servicios para conectar",
       "bandTitle_other": "{{count}} servicios para conectar",
       "bandText": "{{names}} y más.",
-      "appMissing": "La app de este servidor aún no está creada",
+      "appMissing": "Aún no creada",
       "appEvents": "A la app le faltan eventos",
       "appLine": "App de este servidor",
       "eventsLine": "Eventos"
@@ -18439,7 +18439,7 @@
     },
     "helpUseHint": "Solo como reserva: tus agentes vienen aquí cuando la computadora del equipo esté llena o fuera. Primero para mis agentes: sus pedidos, rutinas y trabajos largos empiezan aquí siempre que esté libre, y las respuestas a personas solo cuando la del equipo esté llena o fuera. Las dos opciones usan las cuentas de IA conectadas en esta computadora.",
     "helpUseTeamHint": "Solo como reserva: los agentes de cualquier persona vienen aquí cuando su computadora esté llena o fuera, usando la cuenta de IA que su dueño conectó en esta computadora. Primero para mis agentes: los pedidos, rutinas y trabajos largos de tus agentes empiezan aquí siempre que esté libre.",
-    "helpWorkspace": "Las computadoras ayudan cuando la del equipo está llena o fuera",
+    "helpWorkspace": "Las computadoras ayudan cuando la computadora del equipo está llena o fuera",
     "helpWorkspaceHint": "Cada computadora ayuda solo si su dueño lo permite. Desactivado: ninguna ayuda, elija lo que elija su dueño.",
     "shareInternet": "Los agentes usan el internet de esta computadora",
     "shareInternetHint": "Las conexiones de los agentes salen por el internet de esta computadora, así que los sitios y servidores ven tu ubicación: sitios web, git, SSH, bases de datos y otras conexiones TCP. Nunca nada de tu propia red, ni correo por el puerto 25. La IA de los agentes, las consultas de nombres, las llamadas y el resto del tráfico UDP usan la conexión de siempre, igual que todo mientras esta computadora esté sin conexión.",

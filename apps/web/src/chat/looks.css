@@ -574,17 +574,6 @@
 }
 
 /* ── Sua conta › Conversa: each choice is its picture, the conversation's own rows scaled down. ── */
-.chat-look__group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--card-pad) var(--space-4);
-  border-top: 1px solid var(--line);
-}
-/* The setting's name and its Canais | DMs in an `.ac-actline`: under the name when they don't fit beside it. */
-.chat-look__top {
-  align-items: center;
-}
 .chat-look__cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

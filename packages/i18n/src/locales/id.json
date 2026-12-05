@@ -13988,7 +13988,7 @@
       "addressesText": "Dengan siapa agen bisa berbicara lewat kotak surat ini.",
       "bandTitle_other": "{{count}} layanan untuk dihubungkan",
       "bandText": "{{names}}, dan lainnya.",
-      "appMissing": "Aplikasi server ini belum dibuat",
+      "appMissing": "Belum dibuat",
       "appEvents": "Aplikasi kekurangan event",
       "appLine": "Aplikasi server ini",
       "eventsLine": "Event"

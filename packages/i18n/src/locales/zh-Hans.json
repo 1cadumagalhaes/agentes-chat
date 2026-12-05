@@ -13997,7 +13997,7 @@
       "addressesText": "智能体可以通过这个邮箱联系的人。",
       "bandTitle_other": "{{count}} 个可连接的服务",
       "bandText": "{{names}} 等。",
-      "appMissing": "这个服务器的应用还没有创建",
+      "appMissing": "尚未创建",
       "appEvents": "应用缺少事件",
       "appLine": "这个服务器的应用",
       "eventsLine": "事件"

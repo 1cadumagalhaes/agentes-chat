@@ -13928,7 +13928,7 @@
       "addressesText": "エージェントがこのメールボックスでやり取りできる相手。",
       "bandTitle_other": "接続できるサービス {{count}} 件",
       "bandText": "{{names}} など。",
-      "appMissing": "このサーバーのアプリはまだ作成されていません",
+      "appMissing": "まだ作成されていません",
       "appEvents": "アプリにイベントが足りません",
       "appLine": "このサーバーのアプリ",
       "eventsLine": "イベント"

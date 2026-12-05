@@ -51,7 +51,7 @@ const hintOf = (label: string, inside: HTMLElement = document.body) => {
 describe("Configurações do workspace", () => {
   test("organization context saves by itself with PATCH /settings (no save button)", async () => {
     const { state } = await go();
-    expect(screen().getByRole("heading", { level: 2, name: "Geral" })).toBeTruthy();
+    expect(screen().getByRole("heading", { level: 2, name: "Workspace" })).toBeTruthy();
     expect(screen().queryByRole("button", { name: "Salvar organização" })).toBeNull();
     const field = screen().getByLabelText("Contexto do workspace");
     // Nothing typed or pasted is cut: the limit shows near it, never a native cap.
@@ -67,7 +67,7 @@ describe("Configurações do workspace", () => {
   test("Geral: each row is its label and control; what a setting means is behind its ⓘ", async () => {
     await go();
     const org = screen().getByRole("region", { name: "Workspace" });
-    expect(org.querySelectorAll(".settings-row__status")).toHaveLength(0);
+    expect(org.querySelectorAll(".ac-setrow__status")).toHaveLength(0);
     expect(hintOf("Fuso horário", org)).toMatchObject({
       text: "As rotinas e os resumos usam este fuso.",
       hidden: true,
@@ -105,7 +105,7 @@ describe("Configurações do workspace", () => {
     expect(describedBy(toggle)).toEqual([
       "Contagens como pessoas, agentes, tamanho das máquinas, tokens de IA usados, o volume de dados que os navegadores dos agentes enviam e recebem e com que rapidez os apps abrem e respondem. Nunca mensagens, arquivos, nomes ou sites.",
     ]);
-    expect(card.querySelector(".settings-row__status")).toBeNull();
+    expect(card.querySelector(".ac-setrow__status")).toBeNull();
     await click(toggle);
     await settle(4);
     expect(state.calls.findLast((c) => c.method === "system.setTelemetry")?.args).toEqual([false]);
@@ -122,7 +122,7 @@ describe("Configurações do workspace", () => {
     expect(toggle.getAttribute("aria-checked")).toBe("false");
     expect(toggle.hasAttribute("disabled")).toBe(true);
     // Locked: one line says where it was turned off.
-    expect(card.querySelector(".settings-row__status")?.textContent).toBe(
+    expect(card.querySelector(".ac-setrow__status")?.textContent).toBe(
       "Desligado nas configurações deste servidor (TELEMETRY=off).",
     );
     expect(describedBy(toggle)).toEqual([
@@ -133,7 +133,7 @@ describe("Configurações do workspace", () => {
     // Run by the desktop app on its own computer: the switch that turned it off is in the app.
     await go(seedState({ telemetry: { enabled: true, envOff: true, report: { report: 1, install: "desktop" } } }));
     const desktop = screen().getByRole("region", { name: "Estatísticas de uso" });
-    expect(desktop.querySelector(".settings-row__status")?.textContent).toBe(
+    expect(desktop.querySelector(".ac-setrow__status")?.textContent).toBe(
       "Desligado no app do agentes.chat no computador deste servidor (Configurações\u00a0›\u00a0Servidor neste Mac).",
     );
     expect(desktop.textContent).not.toContain("TELEMETRY=off");
@@ -152,7 +152,7 @@ describe("Configurações do workspace", () => {
     try {
       await go(seedState({ telemetry: { enabled: true, envOff: true, report: { report: 1, install: "desktop" } } }));
       const here = screen().getByRole("region", { name: "Estatísticas de uso" });
-      expect(here.querySelector(".settings-row__status")?.textContent).toBe(
+      expect(here.querySelector(".ac-setrow__status")?.textContent).toBe(
         "Desligado no app do agentes.chat deste computador.Abrir Servidor neste Mac",
       );
       await click(within(here).getByRole("button", { name: "Abrir Servidor neste Mac" }));
@@ -176,10 +176,9 @@ describe("Configurações do workspace", () => {
   test("Notificações: no phone gets them yet, so the row opens the phone app with a code", async () => {
     await go(seedState(), "settings/notifications");
     // How to turn them on is the ⓘ's, as on the rows beside it; the button keeps the name's line.
-    const row = document.getElementById("notice-phone-help")?.closest(".settings-row") as HTMLElement;
+    const row = document.getElementById("notice-phone-help")?.closest(".ac-setrow") as HTMLElement;
     expect(document.getElementById("notice-phone-help")?.textContent).toBe("Ative no app do celular");
     expect(document.getElementById("notice-phone-status")).toBeNull();
-    expect(row.classList.contains("settings-row--button")).toBe(true);
     expect(row.textContent).not.toContain("›");
     // The button's word is short enough for the name's line; a screen reader hears what it opens.
     const open = within(row).getByRole("button", { name: "Abrir no celular" });
@@ -932,10 +931,10 @@ test("Sua conta and Notificações in German and Japanese: every row keeps its �
     ] as const) {
       await showIn(services, lang);
       expect(document.body.textContent).toContain(title);
-      const rows = [...document.querySelectorAll(".settings-row")];
+      const rows = [...document.querySelectorAll(".ac-setrow")];
       expect(rows.length).toBeGreaterThan(2);
       // An ⓘ lives in its label's line, never in a paragraph under it.
-      for (const hint of document.querySelectorAll(".settings-row .ac-hint"))
+      for (const hint of document.querySelectorAll(".ac-setrow .ac-hint"))
         expect(hint.closest(".ac-hintline")).not.toBeNull();
     }
     cleanup();

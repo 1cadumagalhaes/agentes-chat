@@ -123,9 +123,8 @@ test("a row's sentence and a tool's line wrap, whole; what an agent changed too,
 });
 
 test("a card's rows start under its title: a row's hover never covers it", () => {
-  expect(value(".settings-rows", "margin")).toBe("calc(-1 * var(--card-pad))");
-  expect(value(".ac-card__head+.settings-rows", "margin-top")).toBe("0");
-  expect(value(".ac-card__head+.settings-rows>.settings-row:first-child", "border-top")).toBe("1px solid var(--line)");
+  expect(value(".ac-setrows", "margin")).toBe("calc(-1 * var(--card-pad))");
+  expect(value(".ac-card__head+.ac-setrows", "margin-top")).toBe("0");
 });
 
 test("one agent asking another is one centred line: no hairlines, no cut words, its press area the whole line", () => {

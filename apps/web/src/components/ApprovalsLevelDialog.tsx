@@ -15,7 +15,7 @@ import {
   ownApprovalsCount,
 } from "@agenteschat/client/lib/approvals-level";
 import { can } from "@agenteschat/client/lib/permissions";
-import { Button, Checkbox, Dialog, DialogBody, InfoHint, OptionList } from "@agenteschat/ui";
+import { Button, Checkbox, Dialog, DialogBody, OptionList, SettingRow } from "@agenteschat/ui";
 import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
@@ -162,19 +162,12 @@ export function WorkspaceApprovalsRow() {
   const level = (set.isPending ? set.variables?.level : undefined) ?? settings.data?.approvalsLevel ?? "risky";
   const own = ownApprovalsCount(agents);
   return (
-    <div className="settings-row ac-actrow">
-      <div className="settings-row__text ac-actrow__text">
-        <span className="ac-hintline">
-          <span className="settings-row__label">{title}</span>
-          <InfoHint name={t("common.about", { label: title })}>{t("approvalsLevel.workspaceHelp")}</InfoHint>
-        </span>
-      </div>
-      <div className="settings-row__control">
-        <span className="settings-row__value">{t(`approvalsLevel.${level}.title`)}</span>
+    <>
+      <SettingRow title={title} hint={t("approvalsLevel.workspaceHelp")} value={t(`approvalsLevel.${level}.title`)}>
         <Button size="sm" type="button" disabled={!settings.data} onClick={() => setOpen(true)}>
           {t("approvalsLevel.edit")}
         </Button>
-      </div>
+      </SettingRow>
       <ApprovalsLevelDialog
         open={open}
         onOpenChange={setOpen}
@@ -189,6 +182,6 @@ export function WorkspaceApprovalsRow() {
       >
         {own > 0 && <p className="small muted">{t("approvalsLevel.ownAgents", { count: own })}</p>}
       </ApprovalsLevelDialog>
-    </div>
+    </>
   );
 }

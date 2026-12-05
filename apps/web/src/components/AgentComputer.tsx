@@ -31,9 +31,10 @@ import {
   ComputerPortrait,
   Icon,
   InfoHint,
-  List,
   Select,
   type SelectOption,
+  SettingRow,
+  SettingRows,
 } from "@agenteschat/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -249,13 +250,13 @@ export function AgentComputersCard() {
   const list = agents.data ?? [];
   return (
     <Card aria-labelledby="sec-agent-computers">
-      <CardHeader id="sec-agent-computers" icon="agent" title={t("computers.agents.title")} />
+      <CardHeader id="sec-agent-computers" title={t("computers.agents.title")} />
       {agents.isLoading || machines.isLoading ? (
         <LoadingLine width={240} />
       ) : list.length === 0 ? (
         <p className="small muted">{t("computers.agents.empty")}</p>
       ) : (
-        <List aria-label={t("computers.agents.title")}>
+        <SettingRows>
           {list.map((a) => (
             <AgentComputerRow
               key={a.id}
@@ -265,7 +266,7 @@ export function AgentComputersCard() {
               noComputer={noComputer}
             />
           ))}
-        </List>
+        </SettingRows>
       )}
     </Card>
   );
@@ -323,11 +324,7 @@ function AgentComputerRow({
     })),
   ].map((o) => ({ ...o, leading: iconOf(o.value) }));
   return (
-    <div className="ac-list__row computers-agent">
-      <AgentAvatar agentId={agent.id} size="sm" name={agent.name} />
-      <span className="list-col computers-agent__main">
-        <span style={{ fontWeight: 600 }}>{agent.name}</span>
-      </span>
+    <SettingRow lead={<AgentAvatar agentId={agent.id} size="sm" name={agent.name} />} title={agent.name}>
       {canPick ? (
         <Select
           size="sm"
@@ -359,6 +356,6 @@ function AgentComputerRow({
           {nameOf(value)}
         </span>
       )}
-    </div>
+    </SettingRow>
   );
 }

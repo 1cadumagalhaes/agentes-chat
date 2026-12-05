@@ -167,7 +167,7 @@ describe("Mudar quando perguntar", () => {
 });
 
 describe("Settings → Aprovações", () => {
-  const row = () => screen().getByText("Aprovações", { selector: ".settings-row__label" }).closest(".settings-row");
+  const row = () => screen().getByText("Aprovações", { selector: ".ac-setrow__title" }).closest(".ac-setrow");
 
   test("the workspace's level, its three choices, how many agents keep their own; agents follow it", async () => {
     const state = following();
@@ -193,7 +193,7 @@ describe("Settings → Aprovações", () => {
     if (state.me?.organizations[0]) state.me.organizations[0].role = "member";
     await renderApp(`/org/${ORG_ID}/settings/general`, { api: createFakeApi(state) });
     await settle(6);
-    expect(screen().queryByText("Aprovações", { selector: ".settings-row__label" })).toBeNull();
+    expect(screen().queryByText("Aprovações", { selector: ".ac-setrow__title" })).toBeNull();
   });
 
   test("an agent's own row says it follows the workspace until someone picks its own choice", async () => {
@@ -206,7 +206,7 @@ describe("Settings → Aprovações", () => {
     );
     // Under the name, never beside it: in a narrow column the longer words would push the chevron to its own line.
     expect(document.getElementById("agent-approvals-level-status")?.textContent).toBe("Só o arriscado · do workspace");
-    expect(section.querySelector(".settings-row__value")).toBeNull();
+    expect(section.querySelector(".ac-setrow__value")).toBeNull();
     await click(within(section).getByRole("button", { name: /Aprovações/ }));
     await click(within(screen().getByRole("dialog", { name: "Aprovações" })).getByRole("radio", { name: /Nunca/ }));
     expect(within(section).getByRole("button", { name: /Aprovações/ }).textContent).toBe("AprovaçõesNunca perguntar");

@@ -14594,7 +14594,7 @@
       "bandTitle_one": "{{count}} dienst om te koppelen",
       "bandTitle_other": "{{count}} diensten om te koppelen",
       "bandText": "{{names}} en meer.",
-      "appMissing": "De app van deze server is nog niet gemaakt",
+      "appMissing": "Nog niet gemaakt",
       "appEvents": "De app mist gebeurtenissen",
       "appLine": "App van deze server",
       "eventsLine": "Gebeurtenissen"
@@ -17994,7 +17994,7 @@
     },
     "helpUseHint": "Alleen als reserve: je agents komen hierheen als de computer van het team vol of weg is. Eerst voor mijn agents: hun vragen, routines en lange taken beginnen hier zodra hij vrij is, en antwoorden aan mensen alleen als die van het team vol of weg is. Beide gebruiken de AI-accounts die op deze computer zijn aangemeld.",
     "helpUseTeamHint": "Alleen als reserve: de agents van iedereen komen hierheen als hun computer vol of weg is, met het AI-account dat hun eigenaar op deze computer heeft aangemeld. Eerst voor mijn agents: de vragen, routines en lange taken van je agents beginnen hier zodra hij vrij is.",
-    "helpWorkspace": "Computers helpen als die van het team vol of weg is",
+    "helpWorkspace": "Computers helpen als de computer van het team vol of weg is",
     "helpWorkspaceHint": "Elke computer helpt alleen als zijn eigenaar het toestaat. Uit: geen enkele helpt, wat de eigenaar ook koos.",
     "shareInternet": "Agents gebruiken het internet van deze computer",
     "shareInternetHint": "De verbindingen van de agents gaan via het internet van deze computer, dus websites en servers zien jouw locatie: websites, git, SSH, databases en andere TCP-verbindingen. Nooit iets op je eigen netwerk en geen e-mail via poort 25. De AI van de agents, naamopzoekingen, gesprekken en ander UDP-verkeer gebruiken de gewone verbinding, net als alles zolang deze computer offline is.",

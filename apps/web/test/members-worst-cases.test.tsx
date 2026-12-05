@@ -103,32 +103,32 @@ const agentRow = (name: string) =>
   ) as HTMLElement;
 
 describe("Pessoas", () => {
-  test("a row: the name and addresses whole, the roles under them or no roles line, its buttons at its end", async () => {
+  test("a row: the face, the name and its roles on one line, the addresses whole under them, one ⋯ at its end", async () => {
     await open();
     const maria = personRow(LONG_NAME);
     expect(maria.querySelector(".members-person__ids")?.textContent).toBe(`@maria${LONG_EMAIL}`);
-    expect(maria.querySelectorAll(".members-roles > *")).toHaveLength(6);
+    expect(maria.querySelectorAll(".members-person__head > .members-roles > *")).toHaveLength(6);
     // Nobody's roles: no line for them, not an empty one.
     const bia = personRow("Bia");
     expect(bia.querySelector(".members-roles")).toBeNull();
-    // On the name's line: when they were here, then the buttons' place, two of them since this owner has "⋯" here.
+    // On the name's line: when they were here, then the ⋯'s place; the addresses last, under all of it.
     for (const row of [maria, bia, personRow("João"), personRow("Walter")]) {
-      const [seen, end] = [...row.children].slice(-2) as [HTMLElement, HTMLElement];
-      expect(seen.className).toBe("members-person__seen ac-captail ac-captop");
-      expect(end.className).toBe("members-person__menu ac-captail ac-captop members-person__menu--two");
+      const [seen, end, ids] = [...row.children].slice(-3) as [HTMLElement, HTMLElement, HTMLElement];
+      expect(seen.className).toBe("members-person__seen");
+      expect(end.className).toBe("members-person__menu");
+      expect(ids.classList.contains("members-person__ids")).toBe(true);
       expect(within(row).queryByRole("button", { name: /^Cargos de / })).toBeNull();
+      // Messaging is in the ⋯, never a button of its own on the row.
+      expect(within(row).queryByRole("button", { name: /^Mensagem para / })).toBeNull();
     }
-    // A message to anyone else in one click, never to oneself.
-    expect(within(bia).getByRole("button", { name: "Mensagem para Bia" })).toBeTruthy();
-    expect(within(personRow("Walter")).queryByRole("button", { name: /^Mensagem para / })).toBeNull();
   });
 
   test("the owner's ⋯: only what an admin does (roles, the password link, removing). Their own row: the roles", async () => {
     await open();
     // This server sends no email, so its owner also makes a member's new-password link.
     const link = "Gerar link de senha novaPara quando a pessoa esqueceu a senha";
-    expect(await menuOf(personRow("Bia"))).toEqual(["Cargos", link, "Remover do workspace"]);
-    expect(await menuOf(personRow(LONG_NAME))).toEqual(["Cargos", link, "Remover do workspace"]);
+    expect(await menuOf(personRow("Bia"))).toEqual(["Mensagem direta", "Cargos", link, "Remover do workspace"]);
+    expect(await menuOf(personRow(LONG_NAME))).toEqual(["Mensagem direta", "Cargos", link, "Remover do workspace"]);
     expect(await menuOf(personRow("Walter"))).toEqual(["Cargos"]);
   });
 
@@ -149,7 +149,7 @@ describe("Pessoas", () => {
     expect(personRow("Bia").querySelector(".members-roles")?.textContent).toBe("Financeiro");
   });
 
-  test("a member who manages nobody: a message button on the others' rows, and no ⋯ on any row", async () => {
+  test("a member who manages nobody: the others' ⋯ holds only Message, their own row none", async () => {
     const state = worst();
     if (state.me) state.me.user = { ...state.me.user, id: "u-bia", name: "Bia" };
     const org = state.me?.organizations[0];
@@ -157,14 +157,13 @@ describe("Pessoas", () => {
     // Another owner, so leaving is theirs to do (from their profile card or a right click).
     const { router } = await renderApp(`/org/${ORG_ID}/settings/members`, { api: createFakeApi(state) });
     await settle(6);
-    for (const row of document.querySelectorAll<HTMLElement>(".members-person")) {
-      expect(within(row).queryByRole("button", { name: /^Mais de / })).toBeNull();
-      expect((row.lastElementChild as HTMLElement).className).toBe("members-person__menu ac-captail ac-captop");
-    }
-    expect(within(personRow("Bia")).queryByRole("button", { name: /^Mensagem para / })).toBeNull();
+    expect(within(personRow("Bia")).queryByRole("button", { name: /^Mais de / })).toBeNull();
+    expect(await menuOf(personRow("João"))).toEqual(["Mensagem direta"]);
     await act(async () =>
-      fireEvent.click(within(personRow("João")).getByRole("button", { name: "Mensagem para João" })),
+      fireEvent.pointerDown(within(personRow("João")).getByRole("button", { name: "Mais de João" }), { button: 0 }),
     );
+    await settle(2);
+    await act(async () => fireEvent.click(screen().getByRole("menuitem", { name: "Mensagem direta" })));
     await settle(4);
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/dm/person/u-joao`);
   });

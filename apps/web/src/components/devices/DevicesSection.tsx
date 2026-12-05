@@ -29,6 +29,8 @@ import {
   MoreMenu,
   SearchField,
   Segmented,
+  SettingRow,
+  SettingRows,
   Switch,
   Tip,
   Toolbar,
@@ -42,7 +44,6 @@ import { HelpLink } from "@/components/HelpLink";
 import { ErrorState, LoadingList } from "@/components/Loading";
 import { HostComputerCard } from "@/components/Machines";
 import { MaintenanceHint } from "@/components/machine-bits";
-import { PrefRow } from "@/components/NoticePrefs";
 import { useOrg } from "@/components/org-context";
 import { useComputerEdition, WorkspaceComputerCard } from "@/components/WorkspaceComputer";
 import { useToast } from "@/lib/toast";
@@ -178,23 +179,15 @@ export function DevicesSection({ start }: { start?: ConnectStart | null }) {
       {/* The workspace's switch over every computer's help: an admin's. */}
       {admin && devices.isSuccess && (
         <Card aria-label={t("devices.helpWorkspace")}>
-          <div className="settings-rows">
-            <PrefRow
-              id="dv-help"
-              icon="bolt"
-              label={t("devices.helpWorkspace")}
-              hint={t("devices.helpWorkspaceHint")}
-              control={
-                <Switch
-                  id="dv-help-switch"
-                  checked={devices.data.devicesHelp !== false}
-                  onCheckedChange={(on) =>
-                    help.mutate(on, { onError: (err) => toast.show(errorText(t, err), "error") })
-                  }
-                />
-              }
-            />
-          </div>
+          <SettingRows>
+            <SettingRow id="dv-help" title={t("devices.helpWorkspace")} hint={t("devices.helpWorkspaceHint")}>
+              <Switch
+                id="dv-help-switch"
+                checked={devices.data.devicesHelp !== false}
+                onCheckedChange={(on) => help.mutate(on, { onError: (err) => toast.show(errorText(t, err), "error") })}
+              />
+            </SettingRow>
+          </SettingRows>
         </Card>
       )}
       {/* A proxy for every computer's agents (ADR 0262): who configures the workspace sets it. */}

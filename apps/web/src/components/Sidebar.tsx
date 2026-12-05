@@ -2705,17 +2705,14 @@ function WorkspaceMenu({ summary }: { summary: string | null }) {
         <OrgMark logo={org.logo} className="sidebar__org-mark" />
         <span className="sidebar__org-text">
           <span className="sidebar__org-name">{org.name}</span>
-          {(place || summary) && (
-            <span className="sidebar__org-line">
-              {/* Where it lives, before its counts: the Cloud, this computer or one's own server. */}
-              {place && (
-                <span className="sidebar__org-where">
-                  <Icon name={SERVER_PLACE_ICON[place]} size={14} />
-                  {t(`hosting.badge.${place}`)}
-                </span>
-              )}
-              {summary && <span className="sidebar__org-meta">{summary}</span>}
+          {/* One fact, whole: where it lives (the Cloud, this computer or one's own server), else its counts. */}
+          {place ? (
+            <span className="sidebar__org-line sidebar__org-where">
+              <Icon name={SERVER_PLACE_ICON[place]} size={14} />
+              {t(`hosting.badge.${place}`)}
             </span>
+          ) : (
+            summary && <span className="sidebar__org-line sidebar__org-meta">{summary}</span>
           )}
         </span>
         <Icon name="chevronDown" size={16} />

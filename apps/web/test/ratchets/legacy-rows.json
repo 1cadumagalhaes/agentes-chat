@@ -4,22 +4,5 @@
   "apps/desktop/src/layer/sheets/ReadySheet.tsx": 1,
   "apps/desktop/src/layer/sheets/sheets.css": 10,
   "apps/desktop/src/styles.css": 8,
-  "apps/web/src/components/AboutSettings.tsx": 3,
-  "apps/web/src/components/AccountSettings.tsx": 14,
-  "apps/web/src/components/ApprovalCover.tsx": 6,
-  "apps/web/src/components/devices/DevicePage.tsx": 9,
-  "apps/web/src/components/devices/DevicesSection.tsx": 1,
-  "apps/web/src/components/devices/ShareSwitch.tsx": 1,
-  "apps/web/src/components/devices/WhoCanUse.tsx": 1,
-  "apps/web/src/components/live/canvas/Canvas.tsx": 1,
-  "apps/web/src/components/MediaSettings.tsx": 5,
-  "apps/web/src/components/NoticePrefs.tsx": 4,
-  "apps/web/src/components/RightHandSettings.tsx": 11,
-  "apps/web/src/components/SignInMethods.tsx": 1,
-  "apps/web/src/components/SurfaceLink.tsx": 5,
-  "apps/web/src/layout.css": 6,
-  "apps/web/src/over-pages.css": 1,
-  "apps/web/src/pages/agent/ApprovalsLevelCard.tsx": 1,
-  "apps/web/src/pages/agent/MemoryTab.tsx": 3,
-  "apps/web/src/pages/ConnectPage.tsx": 2
+  "apps/web/src/components/live/canvas/Canvas.tsx": 1
 }

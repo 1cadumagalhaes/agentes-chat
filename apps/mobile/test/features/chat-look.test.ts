@@ -192,7 +192,8 @@ describe("the rows follow the same choice as the web", () => {
   });
 
   test("Você opens Conversa, which saves on the server", async () => {
-    expect(await read("me/MeScreen.tsx")).toContain('onPress={() => open("/me/chat-look")}');
+    // From Você's Aparência.
+    expect(await read("me/AppearanceScreen.tsx")).toContain('onPress={push("/me/chat-look")}');
     const page = await read("me/ChatLookPage.tsx");
     expect(page).toContain("useSetChatPrefs(orgId)");
     expect(page).toContain("save(dm ? { dmStyle: s } : { channelStyle: s })");

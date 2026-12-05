@@ -108,8 +108,8 @@ describe("Sua conta: your plans' limits", () => {
     const { router } = await go("settings/account", onPlans());
     const card = screen().getByRole("region", { name: "Limites dos seus planos" });
     const plan = within(card).getByRole("button", { name: /^walt@acme\.com/ });
-    expect(plan.querySelector(".settings-row__icon .ac-brand")?.getAttribute("data-mark")).toBeTruthy();
-    expect(plan.querySelector(".settings-row__label")?.textContent).toBe("walt@acme.com");
+    expect(plan.querySelector(".ac-setrow__lead .ac-brand")?.getAttribute("data-mark")).toBeTruthy();
+    expect(plan.querySelector(".ac-setrow__title")?.textContent).toBe("walt@acme.com");
     // Its tightest windows and one bar for the fullest: the line the agents' facts and AI accounts draw.
     expect(plan.querySelector(".ac-planmeter__line")?.textContent).toBe("semana 40% · 5h 12%");
     expect(

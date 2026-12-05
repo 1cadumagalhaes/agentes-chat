@@ -12829,10 +12829,13 @@ html:not([data-pointer]) .ac-optlinks--flat > .ac-optrow--link:has(.ac-optrow__h
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
+  gap: var(--space-2) var(--space-4);
 }
 .ac-setrow__text {
   flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
 .ac-setrow__title {
@@ -12843,42 +12846,171 @@ html:not([data-pointer]) .ac-optlinks--flat > .ac-optrow--link:has(.ac-optrow__h
 label.ac-setrow__title {
   cursor: pointer;
 }
+/* What must stay in sight under the title: an address or a path in it breaks where it must, never runs out. */
 .ac-setrow__status,
 .ac-setrow__sub {
   display: block;
   font-size: 13px;
+  line-height: 18px;
   color: var(--muted);
-  margin-top: 1px;
+  overflow-wrap: anywhere;
 }
-/* A face or a logo before the title, on its line; the row's words, its end and what opens under it start after it. */
+/* A face or a logo before the title, on its line, centred on it; the lines under the title start at the face's edge,
+   so a face never owns a column beside them. */
+.ac-setrow__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+  font-size: 14px;
+}
+/* As tall as the title's first line, the face centred on it however the title wraps. */
 .ac-setrow__lead {
   flex: none;
   display: inline-flex;
   align-items: center;
+  /* Browsers without the lh unit: the page's 22px line. */
+  height: 22px;
+}
+@supports (top: 1lh) {
+  .ac-setrow__lead {
+    height: 1lh;
+  }
 }
 .ac-setrow--lead > .ac-setrow__text {
   flex-basis: 180px;
 }
-/* What opens under the row: its own line, from the row's start edge, the row's full width. */
+/* A switch or a chevron is small: it keeps the words' line down to 160px of words, at 320 too, instead of a line of its
+   own under them. */
+.ac-setrow:is(.ac-setrow--toggle, .ac-setrow--open) > .ac-setrow__text {
+  flex-basis: 160px;
+}
+/* What opens under the row: its own line, from the row's start edge, the row's full width, its parts 12 apart. */
 .ac-setrow__under {
   flex: 1 1 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   min-width: 0;
 }
-.ac-setrow__text > .ac-hintline {
+.ac-setrow__text > .ac-hintline,
+.ac-setrow__head > .ac-hintline {
   font-size: 14px;
 }
+/* The control, or several (a day, an hour and a button): they wrap among themselves rather than squeeze a value. */
 .ac-setrow__end {
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   flex: none;
   max-width: 100%;
   margin-left: auto;
+}
+/* A value before its control (the plan a row uses: its logo and name). */
+.ac-setrow__value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+.ac-setrow__value b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.ac-setrow__chevron {
+  flex: none;
+  color: var(--faint);
+}
+/* A row that opens something is a button: no button look of its own. */
+button.ac-setrow--open {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+html:not([data-pointer]) .ac-setrow--open:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring-inset);
+}
+/* A row with a switch is its label: the label reaches over the row (`.ac-setrow__hit`), under its ⓘ, its state and its
+   end, which stay pressable on their own. */
+.ac-setrow--toggle {
+  position: relative;
+}
+.ac-setrow--toggle .ac-setrow__hit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.ac-setrow--toggle :is(.ac-hint, .ac-setrow__status, .ac-setrow__end, .ac-setrow__under) {
+  position: relative;
+  z-index: var(--z-raised);
+}
+.ac-setrow--toggle:has(.ac-switch:disabled) .ac-setrow__hit {
+  cursor: default;
+}
+/* A setting that only applies while the row above is on: in from that row's words. */
+.ac-setrow--nested {
+  padding-inline-start: var(--space-6);
 }
 @media (max-width: 760px) {
   .ac-setrow {
     align-items: flex-start;
   }
+  .ac-setrow:is(.ac-setrow--toggle, .ac-setrow--open) {
+    align-items: center;
+  }
+}
+/*
+ * `SettingRows`: rows in a card, grouped by space (no hairlines), each the card's width so its hover reaches the card's
+ * edges. One compact control's height and the row's room above and below it (48); a status line makes it two lines,
+ * the control centred on both. Its controls are the compact step, as every action inside a row.
+ */
+.ac-setrows {
+  display: flex;
+  flex-direction: column;
+  margin: calc(-1 * var(--card-pad));
+}
+.ac-card__head + .ac-setrows {
+  margin-top: 0;
+}
+.ac-setrows:has(+ .ac-card__foot) {
+  margin-bottom: calc(-1 * var(--space-3));
+}
+.ac-card:has(> .ac-setrows > :is(.ac-setrow--open, .ac-setrow--toggle)) {
+  overflow: hidden;
+}
+.ac-setrows > .ac-setrow {
+  box-sizing: border-box;
+  min-height: calc(var(--control-h-sm) + 2 * var(--row-py));
+  padding: var(--row-py) var(--card-pad);
+}
+.ac-setrows > .ac-setrow--nested {
+  padding-inline-start: calc(var(--card-pad) + var(--space-6));
+}
+.ac-setrows
+  > .ac-setrow
+  :is(.ac-select__trigger, .ac-input:not(textarea), .ac-input-affix, .ac-btn:not(.ac-btn--glyph, .ac-btn--icon)) {
+  height: var(--control-h-sm);
+}
+.ac-setrows > :is(.ac-setrow--open, .ac-setrow--toggle:not(:has(.ac-switch:disabled))) {
+  transition: background-color 0.15s;
+}
+.ac-setrows > :is(.ac-setrow--open, .ac-setrow--toggle:not(:has(.ac-switch:disabled))):hover {
+  background: var(--plate-soft);
+}
+/* A group's heading among a card's rows (Limits' By role): on the rows' words, a step of room above it. */
+.ac-setrows > .ac-grouphead {
+  margin: 0;
+  padding: var(--space-4) var(--card-pad) var(--space-2);
 }
 /* Enter motion for the live note: only without reduced motion. */
 @media (prefers-reduced-motion: no-preference) {

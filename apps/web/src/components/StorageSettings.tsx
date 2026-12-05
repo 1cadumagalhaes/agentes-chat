@@ -270,7 +270,6 @@ function ComputerStorageCard() {
     <Card aria-labelledby="storage-computer">
       <CardHeader
         id="storage-computer"
-        icon="computer"
         title={t("storage.computer.title")}
         subtitle={t("storage.computer.used", { used: size(storage.usedGb), size: size(storage.sizeGb) })}
       />

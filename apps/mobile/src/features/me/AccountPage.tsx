@@ -48,7 +48,6 @@ import { openOwnPage } from "../ai/parts";
 import { useLinkGitHubHere } from "../connectors/GitHubApp";
 import { SheetHeader } from "../new/parts";
 import { confirmAction, ResendCode, Uploading, useUnsavedGuard } from "../settings/parts";
-import { confirmDeleteWorkspace } from "../settings/WorkspaceScreen";
 import { useColors, useDirectory, useMeId } from "../shared/hooks";
 import { goBack, PushedHeader } from "../shared/parts";
 import { usePersonPhoto } from "../shared/photo";
@@ -257,20 +256,6 @@ export function AccountPage() {
         />
       </GroupedList>
       <GroupedFooter>{t("deleteAccount.card.text")}</GroupedFooter>
-      {org.org?.role === "owner" ? (
-        <>
-          <View style={styles.gapBig} />
-          <GroupedList>
-            {/* Red words alone, as on the workspace's settings, and the same confirmation before the proof. */}
-            <GroupedRow
-              label={t("deleteOrg.card.title")}
-              danger
-              onPress={() => confirmDeleteWorkspace(t, org.org?.name ?? "")}
-            />
-          </GroupedList>
-          <GroupedFooter>{t("deleteOrg.card.text", { name: org.org.name })}</GroupedFooter>
-        </>
-      ) : null}
     </Page>
   );
 }

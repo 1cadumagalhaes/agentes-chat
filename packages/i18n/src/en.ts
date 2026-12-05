@@ -15449,7 +15449,7 @@ export const en = {
       bandTitle_one: "{{count}} service to connect",
       bandTitle_other: "{{count}} services to connect",
       bandText: "{{names}} and more.",
-      appMissing: "This server's app isn't created yet",
+      appMissing: "Not created yet",
       appEvents: "The app is missing events",
       appLine: "This server's app",
       eventsLine: "Events",
@@ -18781,7 +18781,7 @@ export const en = {
     helpUseTeamHint:
       "Only as backup: anyone's agents come here when their computer is full or away, using the AI account their owner signed in on this computer. First for my agents: your agents' asks, routines and long work start here whenever it is free.",
     /** Settings › Devices, admins: the workspace's switch over every computer's own (`devicesHelp`). */
-    helpWorkspace: "Computers help when the team's is full or away",
+    helpWorkspace: "Computers help when the team's computer is full or away",
     helpWorkspaceHint: "Each computer helps only if its owner allows it. Off: none helps, whatever its owner chose.",
     /** A person's computer lends its internet to the workspace's own computer (ADR 0237). */
     shareInternet: "Agents use this computer's internet",

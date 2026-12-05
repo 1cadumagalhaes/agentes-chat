@@ -35530,7 +35530,7 @@
     "value": "{{names}} and more."
   },
   "connectors.store.appMissing": {
-    "value": "This server's app isn't created yet"
+    "value": "Not created yet"
   },
   "connectors.store.appEvents": {
     "value": "The app is missing events"
@@ -43992,7 +43992,7 @@
     "value": "Only as backup: anyone's agents come here when their computer is full or away, using the AI account their owner signed in on this computer. First for my agents: your agents' asks, routines and long work start here whenever it is free."
   },
   "devices.helpWorkspace": {
-    "value": "Computers help when the team's is full or away"
+    "value": "Computers help when the team's computer is full or away"
   },
   "devices.helpWorkspaceHint": {
     "value": "Each computer helps only if its owner allows it. Off: none helps, whatever its owner chose."

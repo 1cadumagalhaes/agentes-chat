@@ -413,10 +413,9 @@ describe("Conectores › App do GitHub deste servidor (its owner, off agentes.ch
     setNavigateAway((url) => left.push(url));
     const { state } = await go(seedState({ githubApp: { installable: false, installations: [], setup: NO_APP } }));
     const line = connectionLine(NAME);
-    expect(line.textContent).toContain("Falta criar o app do servidor");
-    expect(line.textContent).toContain(
-      "Com ele, os agentes aparecem no GitHub como o app, não como a conta de alguém.",
-    );
+    // The mark, the name and Create on one line; under them only its state, the why on its page.
+    expect(line.querySelector(".store-item__state")?.textContent).toBe("Ainda não criado");
+    expect(line.textContent).not.toContain("Com ele, os agentes aparecem no GitHub");
     // A step to take, under its own heading, never under Connected.
     expect(sectionNames("Para configurar")).toEqual([NAME]);
     expect(sectionNames("Conectados")).not.toContain(NAME);
@@ -515,9 +514,11 @@ describe("Conectores › App do GitHub deste servidor (its owner, off agentes.ch
     expect(screen().queryByRole("heading", { name: "Para configurar" })).toBeNull();
     expect(sectionNames("Conectados")).toContain(NAME);
     expect(connectionLine(NAME).classList).not.toContain("store-item--step");
-    // No ellipsis on a step's line: its words wrap (layout.css).
+    // No ellipsis on a row's state: its words wrap (layout.css), a step's under its head line (connectors.css).
     const css = await Bun.file(new URL("../src/layout.css", import.meta.url)).text();
-    expect(css).toMatch(/\.store-item--step \.store-item__text small \{\s*white-space: normal;/);
+    const rule = css.split("\n.store-item__text small {")[1]?.split("}")[0] ?? "";
+    expect(rule).not.toContain("ellipsis");
+    expect(rule).not.toContain("nowrap");
   });
 
   test("made here: a quiet line with its name; its page has its link on GitHub, and Remove the app after asking", async () => {
@@ -551,7 +552,7 @@ describe("Conectores › App do GitHub deste servidor (its owner, off agentes.ch
     expect(toasts()).toContain("App do GitHub removido deste servidor.");
     // Gone from the server: the page says it is missing again, with the way to create it.
     const after = document.querySelector(".store-page") as HTMLElement;
-    expect(after.textContent).toContain("Falta criar o app do servidor");
+    expect(after.textContent).toContain("Ainda não criado");
     expect(within(after).getAllByRole("button", { name: "Criar o app no GitHub" }).length).toBeGreaterThan(0);
   });
 

@@ -15628,7 +15628,7 @@
       "bandTitle_many": "{{count}} usług do połączenia",
       "bandTitle_other": "{{count}} usługi do połączenia",
       "bandText": "{{names}} i inne.",
-      "appMissing": "Aplikacja tego serwera nie została jeszcze utworzona",
+      "appMissing": "Jeszcze nie utworzona",
       "appEvents": "Aplikacji brakuje zdarzeń",
       "appLine": "Aplikacja tego serwera",
       "eventsLine": "Zdarzenia"

@@ -395,7 +395,7 @@ describe("Memória e propostas (fase 5)", () => {
 describe("Membros", () => {
   test("lists people (you, owner, roles) and agents with budgets", async () => {
     await go("members");
-    expect(screen().getByText("Quem faz parte da Acme: 2 pessoas e 2 agentes.")).toBeTruthy();
+    expect(document.querySelector(".settings__body .ac-pagehead h2")?.textContent).toBe("Pessoas");
     const people = screen().getByRole("region", { name: "Pessoas" });
     expect(people.textContent).toContain("Walter (você)");
     expect(people.textContent).toContain("Ativo agora");

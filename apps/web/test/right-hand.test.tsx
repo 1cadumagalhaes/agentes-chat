@@ -283,7 +283,7 @@ describe("the right hand elsewhere", () => {
       }
       await renderApp(`/org/${ORG_ID}/agents/${LODI_ID}`, { api });
       await settle(8);
-      const row = [...document.querySelectorAll<HTMLElement>(".settings-row")].find((r) =>
+      const row = [...document.querySelectorAll<HTMLElement>(".ac-setrow")].find((r) =>
         r.textContent?.startsWith("Computador"),
       );
       if (!row) throw new Error("no Computador row");

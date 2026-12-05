@@ -108,6 +108,7 @@ import { useRightHandLook } from "@/hooks/useRightHandLook";
 import { takesConnectorReturn } from "@/lib/desktop";
 import { navigateAway } from "@/lib/navigate";
 import { useToast } from "@/lib/toast";
+import "./connectors.css";
 
 /** One connection as the Connected tab and its page show it, whatever its kind (a service, a mailbox, a database). */
 interface Linked {
@@ -651,7 +652,7 @@ export function ConnectorsSection({
       key: "on:github-app",
       icon: <ConnectorIcon def={defs.find((d) => d.id === "github") ?? null} label="GitHub" />,
       name,
-      sub: [setup.canCreate ? t("githubApp.server.lead") : (setup.slug ?? "")].filter(Boolean),
+      sub: setup.canCreate || !setup.slug ? [] : [setup.slug],
       need: needText
         ? { text: needText, ...(setup.canCreate ? { label: t("githubApp.server.create"), run: createApp.run } : {}) }
         : null,
@@ -759,23 +760,29 @@ export function ConnectorsSection({
   const current = service ? (everyLinked.find((l) => l.key === service) ?? null) : null;
   const back = () => openService();
 
+  // What the row says under its name: what waits on a person, then its facts. A step says it under its head line (the
+  // mark, the name and its button on one line), wrapping whole.
+  const stateLine = (l: Linked) =>
+    (l.need || l.sub.length > 0) && (
+      <>
+        {l.need && (
+          <>
+            <span className="store-state" data-s="wait">
+              {l.need.text}
+            </span>
+            {l.sub.length > 0 && " · "}
+          </>
+        )}
+        {l.sub.join(" · ")}
+      </>
+    );
   const linkedRow = (l: Linked, step = false) => (
     <li key={l.key} className={step ? "store-item store-item--link store-item--step" : "store-item store-item--link"}>
       <button type="button" className="store-item__open" onClick={() => openService(l.key)}>
         {l.icon}
         <span className="store-item__text">
-          <b className="ac-captop">{l.name}</b>
-          <small>
-            {l.need && (
-              <>
-                <span className="store-state" data-s="wait">
-                  {l.need.text}
-                </span>
-                {l.sub.length > 0 && " · "}
-              </>
-            )}
-            {l.sub.join(" · ")}
-          </small>
+          <b className={step ? undefined : "ac-captop"}>{l.name}</b>
+          {!step && <small>{stateLine(l)}</small>}
         </span>
       </button>
       {l.need?.run && l.mayChange ? (
@@ -791,6 +798,7 @@ export function ConnectorsSection({
         )
       )}
       <Icon name="chevronRight" size={16} className="store-item__chev" />
+      {step && <small className="store-item__state">{stateLine(l)}</small>}
     </li>
   );
 
