@@ -623,7 +623,7 @@
       "tonight": "Stasera",
       "tomorrowMorning": "Domani mattina"
     },
-    "custom": "Scegli un orario…",
+    "custom": "Scegli un orario",
     "tomorrow": "Domani",
     "todayAt": "Oggi, {{time}}",
     "tomorrowAt": "Domani, {{time}}",
@@ -1168,6 +1168,7 @@
       "notifications": "avvisi, push, badge",
       "approvals": "approva, delega",
       "start": "apri, home, prima schermata",
+      "homeLayout": "home, sezioni, nascondi, ordine, widget, preferiti",
       "activity": "strumenti, cosa hanno fatto gli agenti",
       "chatLook": "fumetti, messaggi, conversazione",
       "wallpaper": "sfondo, foto",
@@ -1194,6 +1195,21 @@
       "import": "esporta, importa, migra",
       "audit": "registro, cronologia"
     }
+  },
+  "homeLayout": {
+    "title": "Personalizza Chat",
+    "top": "In alto",
+    "field": "Campo di {{name}}",
+    "fieldHint": "Per scrivere a {{name}} sotto il titolo",
+    "parts": "Cosa appare",
+    "widgetsHint": "I widget dei tuoi agenti",
+    "always": "Sempre",
+    "hint": "Tieni premuta la maniglia e trascina per cambiare l’ordine. L’elenco delle chat appare sempre. Vale per questo telefono.",
+    "reset": "Ripristina predefinito",
+    "move": "Sposta {{name}}",
+    "hide": "Nascondi da Chat",
+    "hidden": "{{name}} non è più in Chat",
+    "options": "Opzioni di {{name}}"
   },
   "me": {
     "title": "Tu",
@@ -1611,7 +1627,7 @@
     "create": "Crea",
     "when": {
       "custom": "A modo tuo",
-      "write": "Scrivilo a modo tuo…",
+      "write": "Scrivilo a modo tuo",
       "day": "Giorno",
       "monthDay": "Giorno {{day}}",
       "lastDay": "Ultimo giorno"
@@ -3467,8 +3483,8 @@
       "ownerOf": "Solo {{name}}",
       "admins": "Tu e gli admin",
       "adminsOf": "{{name}} e gli admin",
-      "roles": "Ruoli…",
-      "people": "Persone…",
+      "roles": "Ruoli",
+      "people": "Persone",
       "everyone": "Tutti",
       "agentOwner": "Solo il proprietario dell'agente",
       "rolesCount_one": "{{count}} ruolo",

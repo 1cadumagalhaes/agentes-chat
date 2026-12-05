@@ -306,9 +306,10 @@ export interface FakeState {
   connections: Connection[];
   /**
    * GitHub App installations bound to the org and the server's app (`githubApp.info`); undefined = none, app not
-   * installable. `uninstallRefused`: GitHub doesn't confirm a removal's uninstall.
+   * installable. `uninstallRefused`: GitHub doesn't confirm a removal's uninstall. `callbackMissing`: this server's
+   * callback URL, which the app lacks on GitHub, so linking is refused (`github_app.callback_missing`).
    */
-  githubApp?: GitHubAppInfo & { uninstallRefused?: boolean };
+  githubApp?: GitHubAppInfo & { uninstallRefused?: boolean; callbackMissing?: string };
   /** Sua conta › Formas de entrar (`GET /me/sign-ins`), and the server's refusal to unlink one. */
   signIns?: SignInMethod[];
   signInRefusal?: Error;
@@ -2249,6 +2250,10 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         log("orgs.billingLink", orgId, from, ...(plan ? [plan] : []));
         if (state.billingLinkError) throw state.billingLinkError;
         return { url: `https://billing.example.com/link?t=${from}`, expiresAt: NOW.toISOString() };
+      },
+      billingOffer: async (orgId) => {
+        log("orgs.billingOffer", orgId);
+        return { url: `https://billing.example.com/offer.json?t=sealed-${orgId}`, expiresAt: NOW.toISOString() };
       },
       movePlan: async (orgId, to) => {
         log("orgs.movePlan", orgId, to);
@@ -4249,7 +4254,11 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
           },
         ),
       info: async () => {
-        const { uninstallRefused: _, ...info } = state.githubApp ?? { installable: false, installations: [] };
+        const {
+          uninstallRefused: _,
+          callbackMissing: __,
+          ...info
+        } = state.githubApp ?? { installable: false, installations: [] };
         return structuredClone(info);
       },
       install: async (orgId, returnTo) => {
@@ -4268,6 +4277,8 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
       },
       startLink: async (returnTo, handover) => {
         log("githubApp.startLink", returnTo, handover);
+        const url = state.githubApp?.callbackMissing;
+        if (url) throw new ApiError(409, "github_app.callback_missing", "Add the callback URL first", { url });
         return "https://chat.example.com/api/app/github-app/link/start?state=l";
       },
       undoLink: async (token) => {
@@ -4282,6 +4293,14 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         log("githubApp.removeSettings");
         const setup = { source: null, slug: null, htmlUrl: null, state: "off" as const, canCreate: true };
         if (state.githubApp) state.githubApp = { ...state.githubApp, installable: false, setup };
+        return setup;
+      },
+      addCallback: async () => {
+        log("githubApp.addCallback");
+        const app = state.githubApp;
+        if (!app?.setup) throw new ApiError(404, "not_found", "Not found");
+        const { callback: _, ...setup } = app.setup;
+        state.githubApp = { ...app, setup, callbackMissing: undefined };
         return setup;
       },
       repositories: async () =>

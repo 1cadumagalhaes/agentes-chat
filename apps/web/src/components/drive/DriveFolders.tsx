@@ -148,7 +148,7 @@ function NameDialog({
   );
 }
 
-/** "Mover para…": the folders as a tree, the top level first; never into a folder being moved or one inside it. */
+/** "Mover para": the folders as a tree, the top level first; never into a folder being moved or one inside it. */
 function MoveDialog({
   drag,
   from,

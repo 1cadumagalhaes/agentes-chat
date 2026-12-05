@@ -607,7 +607,7 @@
       "tonight": "Heute Abend",
       "tomorrowMorning": "Morgen früh"
     },
-    "custom": "Zeit wählen…",
+    "custom": "Zeit wählen",
     "tomorrow": "Morgen",
     "todayAt": "Heute, {{time}}",
     "tomorrowAt": "Morgen, {{time}}",
@@ -1090,6 +1090,7 @@
       "notifications": "Mitteilungen, Push, Kennzeichen",
       "approvals": "genehmigen, delegieren",
       "start": "öffnen, Start, erster Bildschirm",
+      "homeLayout": "Startseite, Bereiche, ausblenden, verbergen, Reihenfolge, Widgets, Favoriten",
       "activity": "Werkzeuge, was Agenten getan haben",
       "chatLook": "Blasen, Nachrichten, Unterhaltung",
       "wallpaper": "Hintergrund, Hintergrundbild, Foto",
@@ -1116,6 +1117,21 @@
       "import": "exportieren, importieren, migrieren",
       "audit": "Protokoll, Verlauf"
     }
+  },
+  "homeLayout": {
+    "title": "Chats anpassen",
+    "top": "Oben",
+    "field": "Feld für {{name}}",
+    "fieldHint": "Um {{name}} unter dem Titel zu schreiben",
+    "parts": "Was angezeigt wird",
+    "widgetsHint": "Die Widgets deiner Agenten",
+    "always": "Immer",
+    "hint": "Halte den Griff gedrückt und ziehe, um die Reihenfolge zu ändern. Die Liste der Chats wird immer angezeigt. Gilt für dieses Handy.",
+    "reset": "Auf Standard zurücksetzen",
+    "move": "{{name}} verschieben",
+    "hide": "In Chats ausblenden",
+    "hidden": "{{name}} ist nicht mehr in Chats",
+    "options": "Optionen für {{name}}"
   },
   "me": {
     "title": "Du",
@@ -1525,7 +1541,7 @@
     "create": "Erstellen",
     "when": {
       "custom": "Auf deine Art",
-      "write": "Auf deine Art schreiben…",
+      "write": "Auf deine Art schreiben",
       "day": "Tag",
       "monthDay": "Tag {{day}}",
       "lastDay": "Letzter Tag"
@@ -3341,8 +3357,8 @@
       "ownerOf": "Nur {{name}}",
       "admins": "Du und Admins",
       "adminsOf": "{{name}} und Admins",
-      "roles": "Rollen…",
-      "people": "Personen…",
+      "roles": "Rollen",
+      "people": "Personen",
       "everyone": "Alle",
       "agentOwner": "Nur der Besitzer des Agenten",
       "rolesCount_one": "{{count}} Rolle",

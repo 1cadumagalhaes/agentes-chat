@@ -56,7 +56,13 @@ import { modelStandInText } from "@agenteschat/client/lib/plan-usage";
 import { messageProposalCards } from "@agenteschat/client/lib/proposals";
 import { reachHandoffs, reachOf } from "@agenteschat/client/lib/reach";
 import { replyOf } from "@agenteschat/client/lib/reply";
-import { isReminderMessage, routineReplyOf } from "@agenteschat/client/lib/routines";
+import {
+  isReminderMessage,
+  leadingMention,
+  reminderOf,
+  reminderWords,
+  routineReplyOf,
+} from "@agenteschat/client/lib/routines";
 import { teamChecksOf } from "@agenteschat/client/lib/team-checks";
 import { replyChipsOf } from "@agenteschat/client/lib/team-plan";
 import { teamWeekCardOf } from "@agenteschat/client/lib/team-week";
@@ -166,6 +172,7 @@ import {
   MSG_GAP,
   MSG_INSET,
   mayStopRun,
+  mentionPlateFrame,
   missionCardRef,
   missionLinkOf,
   missionPlanOf,
@@ -182,6 +189,7 @@ import { aboveInset, QuoteAbove, QuotePlate } from "./QuoteLine";
 import { ReachLines } from "./ReachLines";
 import { Receipts } from "./Receipts";
 import { RelayQuote } from "./RelayQuote";
+import { type HeadOf, RoutineHead } from "./RoutineHead";
 import {
   useRowConsultsPart,
   useRowDirectory,
@@ -331,6 +339,10 @@ function RowBody({
   // (that report's own line folds into this message). Unfolded, it comes back unfolded with its row (`keptOpen`).
   const routine = routineReplyOf(m);
   const [reportOpen, setReportOpen] = useState(() => keptOpen(`report:${m.id}`));
+  const toggleReport = () => {
+    keepOpen(`report:${m.id}`, !reportOpen);
+    setReportOpen(!reportOpen);
+  };
   const qc = useQueryClient();
   const orgId = useOrgId();
   const { org } = useOrg();
@@ -345,7 +357,8 @@ function RowBody({
     () => (noticeId ? routineReportText([...(listed ?? []), ...(threaded ?? [])], noticeId) : null),
     [noticeId, listed, threaded],
   );
-  // A plain reminder: the agent's own message with a "Lembrete" label (the server's prefix dropped).
+  // A plain reminder: the agent's own message (the server's prefix dropped), opening with "Reminder" and whom it is
+  // for (`RoutineHead`), or with a "Reminder" tag on compact's one line.
   const reminder = isReminderMessage(meta);
   // A short reply it gave while its task kept working (the talker): its message, "enquanto trabalha".
   const talker = isAgent && isTalkerReply(meta);
@@ -360,7 +373,12 @@ function RowBody({
   // The words it shows, in the person's language, worked out once for the message (`rowWordsOf`): where a task ran is
   // said only where the workspace has more than one computer.
   const names = useRowNamesComputers();
-  const { body } = rowWordsOf(m, t, language, names);
+  const look = useRowLook();
+  const { body: rowBody } = rowWordsOf(m, t, language, names);
+  // A reminder opens with its head wherever its words stand in a column (`RoutineHead`), which says whom it is for:
+  // its words lose the mentions they open with. Compact's one line keeps its tag and its words whole.
+  const reminding = reminder ? reminderOf(meta) : null;
+  const body = reminding && look.style !== "compact" && rowBody ? reminderWords(rowBody) : rowBody;
   const workOver = Boolean(m.longWork && workIsOver(m.longWork));
   // The person's picks on a choice card (ADR 0124): compact lines, not a bubble.
   const choiceReply = meta?.choiceReply && body ? <ChoiceReply body={body} meta={meta} /> : null;
@@ -513,7 +531,6 @@ function RowBody({
   // Settings it proposes, or a workspace action it asks for: their card (`SettingsProposals`).
   const actionKind = actionCardOf(meta)?.kind;
   const settingsCard = actionKind === "settings_proposal" || actionKind === "workspace_action";
-  const look = useRowLook();
   // In bubbles every part of a message (a bubble, a card, its thread, its reactions) stands the one gap off the part
   // above it, as consecutive bubbles do, and so does a card in a row of its own: nothing joins closer, nothing stands
   // further. The other looks give a card more room under loose words (`CHAT_RHYTHM.card`).
@@ -826,7 +843,7 @@ function RowBody({
           hint={t("integrations.senderTip", { sender: app.sender, name })}
         />
       ) : null}
-      {reminder ? <Tag icon="bell" label={t("channel.reminder")} /> : null}
+      {reminder && !headed ? <Tag icon="bell" label={t("channel.reminder")} /> : null}
       {via ? (
         <Tag
           icon="sparkle"
@@ -844,8 +861,9 @@ function RowBody({
           wrap
         />
       ) : null}
-      {routine ? (
-        // The tag opens the routine (Rotinas, as on the web); "Ver relatório" beside it unfolds the report.
+      {routine && !headed ? (
+        // On compact's one line and on a card alone: the tag opens the routine (Rotinas, as on the web); "Ver
+        // relatório" beside it unfolds the report. Elsewhere the message opens with its head (`RoutineHead`).
         <Tag
           icon="clock"
           label={t("channel.routineTag", { name: routine.name })}
@@ -853,12 +871,9 @@ function RowBody({
           hint={t("channel.routineTagTip")}
         />
       ) : null}
-      {routine && report ? (
+      {routine && report && !headed ? (
         <Pressable
-          onPress={() => {
-            keepOpen(`report:${m.id}`, !reportOpen);
-            setReportOpen(!reportOpen);
-          }}
+          onPress={toggleReport}
           accessibilityRole="button"
           accessibilityState={{ expanded: reportOpen }}
           hitSlop={NAME_LINE_SLOP}
@@ -966,7 +981,27 @@ function RowBody({
   // voice message is said in a bubble too: its player (and its words) inside it, under the name, as a message's words.
   const voiced = bubbled && Boolean(voiceOf(meta)) && !brainWait && !deviceWait && !choiceReply;
   const inBubble = (bubbled && Boolean(body) && !brainWait && !deviceWait && !choiceReply) || voiced;
-  const tagged = Boolean(app || reminder || via || surfaceTag || routine || talker || helping || m.pinned);
+  // A routine's or a reminder's message opens with its head (`RoutineHead`) wherever its words stand in a column, in
+  // a bubble or not; on compact's one line, and on a card alone, it stays a tag on the name line.
+  const headed = Boolean(routine || reminding) && !compact && Boolean(inBubble || words);
+  const tagged = Boolean(
+    app || via || surfaceTag || ((reminder || routine) && !headed) || talker || helping || m.pinned,
+  );
+  // Whom a reminder is for: me, or someone the workspace names (else the handle its words opened with).
+  const remindsMe = reminding?.forUserId ? reminding.forUserId === meId : mentionsMe;
+  const reminds = reminding?.forUserId ? dir.nameOf({ type: "person", id: reminding.forUserId }) : "";
+  const headOf: HeadOf | null = !headed
+    ? null
+    : routine
+      ? { kind: "routine", name: routine.name, report: report ? { open: reportOpen, onToggle: toggleReport } : null }
+      : {
+          kind: "reminder",
+          forName: remindsMe ? null : reminds || leadingMention(rowBody) || t("channel.unknownPerson"),
+        };
+  const headRoutine = routine?.id ?? reminding?.routineId ?? null;
+  const routineHead = headOf ? (
+    <RoutineHead of={headOf} onOpen={headRoutine ? () => router.push(routineHref(headRoutine)) : null} />
+  ) : null;
   const opener = opened?.said ? <MessageText body={opened.said} selectable={false} accent={accent} /> : null;
   // Outside a bubble the line it opened with is a part of its own, as the web's second text.
   const openerPart = opener && words ? <View style={{ marginBottom: rhythm.part }}>{opener}</View> : opener;
@@ -1038,12 +1073,21 @@ function RowBody({
           // On the quote it answers (or the line about a file's part), its plate never over it.
           quoteAbove && styles.replied,
           liveRef !== null && styles.replied,
-          // A mention of me: the row's tint says it, with round corners; no accent bar on its left edge. In bubbles the
-          // bubble says it.
-          mentionsMe && !inBubble && { backgroundColor: `${c.amber}17`, borderRadius: 14 },
           pressed && press && { backgroundColor: c.sunken },
         ]}
       >
+        {/* A mention of me: a plate in the amber tint says it, with round corners, off the screen's edges and clear of
+            the words (`mentionPlateFrame`); no accent bar on its left edge. In bubbles the bubble says it. */}
+        {mentionsMe && !inBubble ? (
+          <View
+            pointerEvents="none"
+            style={[
+              styles.mentionPlate,
+              mentionPlateFrame(rhythm.block, rhythm.turn, quoteAbove || liveRef !== null),
+              { backgroundColor: `${c.amber}17` },
+            ]}
+          />
+        ) : null}
         {/* Its face and its body move together with the pull to the times (`RowLanes`): in bubbles they give way only
             when the bubble is too wide for them (its bubbles end sooner than mine at the screen's edge, so that much
             room is there before it moves), so the bubble never runs under the face; a compact row runs to the screen's
@@ -1098,6 +1142,11 @@ function RowBody({
                         >
                           <ThreadBubbleVeil corners={THEIR_BUBBLE_CORNERS} />
                           {!grouped && (look.names || tagged) ? who(true) : null}
+                          {routineHead && !grouped && (look.names || tagged) ? (
+                            <View style={styles.headUnderName}>{routineHead}</View>
+                          ) : (
+                            routineHead
+                          )}
                           {quoteInWords}
                           {quote ? <QuotePlate reply={quote} onJump={onQuote} /> : null}
                           {opener}
@@ -1121,6 +1170,7 @@ function RowBody({
                     ) : (
                       <>
                         {nameLine && !askAlone ? who(false) : null}
+                        {routineHead}
                         {quoteInWords}
                         {pinLine}
                         {reportOpened}
@@ -1714,6 +1764,7 @@ const styles = StyleSheet.create({
     paddingRight: 16,
   },
   replied: { marginTop: 0, paddingTop: QUOTE_GAP },
+  mentionPlate: { position: "absolute", borderRadius: 14 },
   // Bubbles only: the other looks' cards cast shadows past the row.
   ownBox: { overflow: "hidden" },
   // To the screen's margin past the room a bubble leaves at its end (`BUBBLES_END`), as far in as mine stands.
@@ -1734,6 +1785,8 @@ const styles = StyleSheet.create({
   // On the words' first line: the slot's 2 over the words' own 1.
   slotMark: { marginTop: -1, justifyContent: "center" },
   whoTight: { marginBottom: 0 },
+  // A routine's head under the name line a bubble opens with (a channel's): a step apart.
+  headUnderName: { marginTop: 6 },
   bubbleEnd: { alignSelf: "flex-end" },
   retry: { fontWeight: "600", textDecorationLine: "underline" },
   // A row of actions on touch: 24 apart.

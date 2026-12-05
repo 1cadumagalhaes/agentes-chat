@@ -298,6 +298,8 @@ export interface AuthConfig {
   turnstileSiteKey?: string | null;
   /** Where the app reports its own errors (a Sentry-compatible server, ADR 0104); null or absent: nowhere. */
   errorReports?: ErrorReportsConfig | null;
+  /** The same for the site inside the desktop app; absent (a server from before it): `errorReports`. */
+  desktopErrorReports?: ErrorReportsConfig | null;
   /** The same for the phone app; null or absent (a server from before it): nowhere. */
   mobileErrorReports?: ErrorReportsConfig | null;
   /**
@@ -1349,6 +1351,11 @@ export interface AgentBrainLine {
   speed?: "fast";
   /** An API brain on Automático: the maker its models come from, whose logo shows beside it. */
   maker?: string;
+  /**
+   * Its plan answers only its owner, and I'm not them: whose plan it is (null: nobody's), and whether I may open it to
+   * everyone (the plan's owner or an admin; then `accountId`, for its permissions).
+   */
+  planOwnerOnly?: { ownerUserId: string | null; canOpen: boolean; accountId?: string };
 }
 
 /** `appearance` as stored: the UI only draws known values. */
@@ -2089,7 +2096,21 @@ export interface AiStatus {
      * never falls back on the model brain, and the right hand's thinks with the workspace's own AI, nobody's.
      */
     background?: "ready" | "no_ai" | "waiting";
+    /**
+     * Its own account is signed out: which, on which computer and whose (who signs it in again). `via`: the account
+     * its runs go on with meanwhile, by which it is `ready`; none when it is pinned to its account or no other can.
+     */
+    signedOut?: AgentSignedOut;
   }[];
+}
+
+/** `AiStatus.agents[].signedOut`. */
+export interface AgentSignedOut {
+  accountId: string;
+  label: string;
+  machineId: string;
+  ownerUserId: string | null;
+  via?: string;
 }
 
 export type RunStatus = "queued" | "running" | "waiting_approval" | "done" | "failed";
@@ -2875,6 +2896,11 @@ export interface GitHubAppSetup {
   owner?: { login: string; type: string } | null;
   /** The app's settings on GitHub (its logo is uploaded there; `/advanced` moves it to an organization). */
   settingsUrl?: string;
+  /**
+   * This server's callback URL, missing from the app's on GitHub (the server's address changed since it was made): its
+   * owner adds it there. `reachable`: an older one still leads here, so linking works meanwhile. Absent: nothing missing.
+   */
+  callback?: { url: string; reachable: boolean };
 }
 
 /** A provider the account signs in with, or may link (`GET /me/sign-ins`). */
@@ -3584,8 +3610,11 @@ export interface RunAccountSwitch {
   from: RunAccount;
   /** The last one it moved to. */
   to: RunAccount;
-  /** Its plan's limit, the pause line (99%) of long work, the paid extra usage `from` would go into, or `from` busy with all the runs it takes at once. */
-  cause: "limit" | "line" | "extra" | "busy";
+  /**
+   * Its plan's limit, the pause line (99%) of long work, the paid extra usage `from` would go into, `from` busy with all
+   * the runs it takes at once, or `from` signed out.
+   */
+  cause: "limit" | "line" | "extra" | "busy" | "signed_out";
 }
 
 export interface RunStep {
@@ -4008,6 +4037,7 @@ export const WORKSPACE_ACTION_IDS = [
   "set_computer_help",
   "set_approvals_level",
   "set_agent_approvals_level",
+  "approve_always",
   "invite_people",
   "remove_ai_key",
 ] as const;
@@ -4846,6 +4876,11 @@ export interface Issue {
   conversation?: IssueConversation | null;
   /** The issue this one is a sub-issue of. */
   parentIssueId?: string | null;
+  /**
+   * "Depois de": the task this one waits on; its first agent starts on its own when that one is done. `title` is null
+   * when that task reaches fewer people. Absent on an older server.
+   */
+  after?: { id: string; number: number; title: string | null; status: IssueStatus } | null;
   /** On the detail: its sub-issues. */
   subIssues?: { id: string; number: number; title: string; status: IssueStatus; assignees: Actor[] }[];
   createdAt: string;
@@ -4920,6 +4955,8 @@ export type IssuePatch = Partial<
   criteria?: { id?: string; text: string }[];
   /** Files to take off the task ("Anexos" ×): they stay in the Drive. */
   removeFiles?: string[];
+  /** "Depois de": the task this one waits on; null takes the order off. */
+  afterIssueId?: string | null;
 };
 
 /** A task's project as its card shows it: a name and one of the roles' colors. Archived: offered to no new task. */
@@ -7388,6 +7425,11 @@ export interface MachineAccount {
   status: "active" | "signed_out";
   /** False: the computer's last look at its sign-in said nothing for sure; `status` is the last known (older servers leave it out). */
   statusKnown?: boolean;
+  /**
+   * Signed out by a refusal the computer saw: when, the HTTP status, and (its owner's eyes only) the CLI's words. Null
+   * while signed in or not said; absent: an older server.
+   */
+  signedOut?: { at: string; httpStatus: number | null; said: string | null } | null;
   /** Whose it is (the person who signed it in); null: nobody's. */
   ownerId: string | null;
   ownerName: string | null;
@@ -7454,7 +7496,7 @@ export interface AiAccounts {
 /**
  * Who besides its owner holds one of an AI account's permissions: nobody (`owner`), administrators (`admins`), the
  * holders of some roles (`roles`), some people (`people`) or everyone. In the apps: Só você, Você e administradores,
- * Cargos…, Pessoas…, Todos.
+ * Cargos, Pessoas, Todos.
  */
 export type AccountAudienceMode = "owner" | "admins" | "roles" | "people" | "everyone";
 
@@ -9682,8 +9724,11 @@ export interface DeviceAudience {
 }
 
 /** A device's state, worded by the apps. Reason codes: `PhoneReason` in the machine protocol, plus the server's own. */
-/** What we do to the workspace's own computer (ADR 0257): a move, a restart, an update, a disk conversion, host maintenance. */
-export type MaintenanceKind = "moving" | "restarting" | "updating" | "converting" | "host_maintenance";
+/**
+ * What we do to the workspace's own computer (ADR 0257): a move, a restart, an update, a disk conversion, host
+ * maintenance. Or `reconnecting`, any computer: it just dropped and comes back by itself.
+ */
+export type MaintenanceKind = "moving" | "restarting" | "updating" | "converting" | "host_maintenance" | "reconnecting";
 
 export interface ComputerMaintenance {
   /** A kind this app doesn't know yet reads as work being done on it. */
@@ -9714,7 +9759,10 @@ export type DeviceStatus =
   | { kind: "needs_you"; reason: string }
   | { kind: "preparing"; reason: string }
   | { kind: "paused"; until: string | null }
-  /** The workspace's own computer, away for what we do to it (`maintenance` says what; a move without it), since `since`. */
+  /**
+   * Away for what we do to the workspace's own computer, or any computer reconnecting (`maintenance` says which; a
+   * move without it), since `since`.
+   */
   | { kind: "moving"; since: string; maintenance?: ComputerMaintenance }
   /** `cause`: a computer's, as `Machine.offlineCause`; absent: unknown. `elsewhere`: as `Machine.movedAway`. */
   | { kind: "offline"; lastSeenAt: string | null; withHost?: boolean; cause?: MachineOfflineCause; elsewhere?: true }

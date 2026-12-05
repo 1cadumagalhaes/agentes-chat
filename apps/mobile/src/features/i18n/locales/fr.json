@@ -623,7 +623,7 @@
       "tonight": "Ce soir",
       "tomorrowMorning": "Demain matin"
     },
-    "custom": "Choisir une heure…",
+    "custom": "Choisir une heure",
     "tomorrow": "Demain",
     "todayAt": "Aujourd'hui, {{time}}",
     "tomorrowAt": "Demain, {{time}}",
@@ -1168,6 +1168,7 @@
       "notifications": "alertes, push, pastilles",
       "approvals": "approuver, déléguer",
       "start": "ouvrir, accueil, premier écran",
+      "homeLayout": "accueil, sections, masquer, cacher, ordre, widgets, favoris",
       "activity": "outils, ce que les agents ont fait",
       "chatLook": "bulles, messages, conversation",
       "wallpaper": "fond, fond d'écran, photo",
@@ -1194,6 +1195,21 @@
       "import": "exporter, importer, migrer",
       "audit": "journal, historique"
     }
+  },
+  "homeLayout": {
+    "title": "Personnaliser Discussions",
+    "top": "En haut",
+    "field": "Champ de {{name}}",
+    "fieldHint": "Pour parler à {{name}} sous le titre",
+    "parts": "Ce qui s’affiche",
+    "widgetsHint": "Les widgets de vos agents",
+    "always": "Toujours",
+    "hint": "Maintenez la poignée et faites glisser pour changer l’ordre. La liste des discussions s’affiche toujours. S’applique à ce téléphone.",
+    "reset": "Rétablir par défaut",
+    "move": "Déplacer {{name}}",
+    "hide": "Masquer de Discussions",
+    "hidden": "{{name}} ne fait plus partie de Discussions",
+    "options": "Options de {{name}}"
   },
   "me": {
     "title": "Vous",
@@ -1611,7 +1627,7 @@
     "create": "Créer",
     "when": {
       "custom": "À votre façon",
-      "write": "L'écrire à votre façon…",
+      "write": "L'écrire à votre façon",
       "day": "Jour",
       "monthDay": "Le {{day}}",
       "lastDay": "Dernier jour"
@@ -3467,8 +3483,8 @@
       "ownerOf": "Seulement {{name}}",
       "admins": "Vous et les admins",
       "adminsOf": "{{name}} et les admins",
-      "roles": "Rôles…",
-      "people": "Personnes…",
+      "roles": "Rôles",
+      "people": "Personnes",
       "everyone": "Tout le monde",
       "agentOwner": "Seulement le propriétaire de l'agent",
       "rolesCount_one": "{{count}} rôle",

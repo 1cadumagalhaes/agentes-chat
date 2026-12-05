@@ -591,7 +591,7 @@
       "tonight": "今夜",
       "tomorrowMorning": "明日の朝"
     },
-    "custom": "時間を選ぶ…",
+    "custom": "時間を選ぶ",
     "tomorrow": "明日",
     "todayAt": "今日 {{time}}",
     "tomorrowAt": "明日 {{time}}",
@@ -1012,6 +1012,7 @@
       "notifications": "通知, プッシュ, バッジ",
       "approvals": "承認, 委任",
       "start": "開く, ホーム, 最初の画面",
+      "homeLayout": "ホーム, セクション, 非表示, 隠す, 順序, ウィジェット, お気に入り",
       "activity": "ツール, エージェントがしたこと",
       "chatLook": "吹き出し, メッセージ, 会話",
       "wallpaper": "背景, 壁紙, 写真",
@@ -1038,6 +1039,21 @@
       "import": "エクスポート, インポート, 移行",
       "audit": "ログ, 履歴"
     }
+  },
+  "homeLayout": {
+    "title": "チャットをカスタマイズ",
+    "top": "上部",
+    "field": "{{name}}の入力欄",
+    "fieldHint": "タイトルのすぐ下で{{name}}と話せます",
+    "parts": "表示する項目",
+    "widgetsHint": "エージェントのウィジェット",
+    "always": "常に表示",
+    "hint": "ハンドルを長押ししてドラッグすると順序を変えられます。チャットの一覧は常に表示されます。この端末にだけ適用されます。",
+    "reset": "デフォルトに戻す",
+    "move": "{{name}}を移動",
+    "hide": "チャットで非表示",
+    "hidden": "{{name}}をチャットから外しました",
+    "options": "{{name}}のオプション"
   },
   "me": {
     "title": "あなた",
@@ -1435,7 +1451,7 @@
     "create": "作成",
     "when": {
       "custom": "カスタム",
-      "write": "自由に書く…",
+      "write": "自由に書く",
       "day": "日",
       "monthDay": "{{day}}日",
       "lastDay": "末日"
@@ -3203,8 +3219,8 @@
       "ownerOf": "{{name}}だけ",
       "admins": "あなたと管理者",
       "adminsOf": "{{name}}と管理者",
-      "roles": "役割…",
-      "people": "メンバー…",
+      "roles": "役割",
+      "people": "メンバー",
       "everyone": "全員",
       "agentOwner": "エージェントのオーナーだけ",
       "rolesCount_other": "{{count}}個の役割",

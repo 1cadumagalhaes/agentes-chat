@@ -639,7 +639,7 @@
       "tonight": "Dziś wieczorem",
       "tomorrowMorning": "Jutro rano"
     },
-    "custom": "Wybierz godzinę…",
+    "custom": "Wybierz godzinę",
     "tomorrow": "Jutro",
     "todayAt": "Dziś, {{time}}",
     "tomorrowAt": "Jutro, {{time}}",
@@ -1246,6 +1246,7 @@
       "notifications": "alerty, push, plakietki",
       "approvals": "zatwierdzaj, deleguj",
       "start": "otwórz, start, pierwszy ekran",
+      "homeLayout": "start, sekcje, ukryj, kolejność, widżety, ulubione",
       "activity": "narzędzia, co zrobili agenci",
       "chatLook": "dymki, wiadomości, rozmowa",
       "wallpaper": "tło, tapeta, zdjęcie",
@@ -1272,6 +1273,21 @@
       "import": "eksport, import, migracja",
       "audit": "dziennik, historia"
     }
+  },
+  "homeLayout": {
+    "title": "Dostosuj Czaty",
+    "top": "Na górze",
+    "field": "Pole rozmowy: {{name}}",
+    "fieldHint": "Pisz pod tytułem do: {{name}}",
+    "parts": "Co jest widoczne",
+    "widgetsHint": "Widżety twoich agentów",
+    "always": "Zawsze",
+    "hint": "Przytrzymaj uchwyt i przeciągnij, aby zmienić kolejność. Lista czatów jest zawsze widoczna. Dotyczy tego telefonu.",
+    "reset": "Przywróć domyślne",
+    "move": "Przenieś: {{name}}",
+    "hide": "Ukryj w Czatach",
+    "hidden": "{{name}} nie jest już w Czatach",
+    "options": "Opcje: {{name}}"
   },
   "me": {
     "title": "Ty",
@@ -1705,7 +1721,7 @@
     "create": "Utwórz",
     "when": {
       "custom": "Po swojemu",
-      "write": "Napisz po swojemu…",
+      "write": "Napisz po swojemu",
       "day": "Dzień",
       "monthDay": "Dzień {{day}}",
       "lastDay": "Ostatni dzień"
@@ -3617,8 +3633,8 @@
       "ownerOf": "Tylko {{name}}",
       "admins": "Ty i admini",
       "adminsOf": "{{name}} i admini",
-      "roles": "Role…",
-      "people": "Osoby…",
+      "roles": "Role",
+      "people": "Osoby",
       "everyone": "Wszyscy",
       "agentOwner": "Tylko właściciel agenta",
       "rolesCount_one": "{{count}} rola",

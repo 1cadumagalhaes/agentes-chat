@@ -88,9 +88,9 @@ describe("the mission's ⋯ menu: actions only", () => {
     expect(items.map((i) => i.querySelector(".ac-menu__label")?.firstChild?.textContent)).toEqual([
       "Pausar",
       "Parar agora",
-      "Compartilhar…",
+      "Compartilhar",
       "Fechar missão",
-      "Configurações da missão…",
+      "Configurações da missão",
     ]);
     expect(items[0]?.textContent).toContain("Nada novo começa. O que está rodando termina.");
     expect(items[1]?.textContent).toContain("Interrompe as tarefas rodando e pausa a missão.");

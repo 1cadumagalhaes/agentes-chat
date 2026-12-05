@@ -38,22 +38,30 @@ import {
   type MachineHub,
   MachineOfflineError,
   MachineRequestError,
+  type MachineRow,
   machineAgents,
   NotFoundError,
   offlineCause,
   postPersonMessage,
   receiveMachineUpload,
+  reconnectEnds,
   registerPushDevice,
   removeAgentSecret,
   removeMember,
   renameMachine,
   renderPush,
+  SERVER_DOWN_LONGEST_MS,
+  SERVER_STOP_CLOSE,
   SERVER_STOP_TASK_GRACE_MS,
   type SecretRequestView,
   secretSite,
   setAgentCoAuthor,
   setAgentComputerTarget,
   setMyLocale,
+  setServerStartedAt,
+  shownMaintenance,
+  shownMoving,
+  shownReconnecting,
   TASK_OFFLINE_GRACE_MS,
   type ToolContext,
 } from "../src";
@@ -271,6 +279,62 @@ describe("a runner that dies mid-request (brain turns never stay working)", () =
     expect(
       offlineCause({ kind: "connected", disconnects, lastSeenAt: new Date("2026-01-01T10:05:00Z") }, false),
     ).toBeNull();
+  });
+
+  test("just gone, it reads reconnecting for the outage grace; quit, moved away or asleep, never", () => {
+    const seen = new Date("2026-01-01T10:00:00Z");
+    const at = "2026-01-01T10:00:05.000Z";
+    const after = (ms: number) => new Date(seen.getTime() + ms);
+    const row = (code: number, more: Partial<MachineRow> = {}) => ({
+      kind: "connected" as const,
+      online: false,
+      deletedAt: null,
+      lastSeenAt: seen,
+      movingAt: null,
+      maintenance: null,
+      movedToMachineId: null,
+      standbyAt: null,
+      wakeWantedAt: null,
+      disconnects: [{ connectedAt: at, at, code, reason: "" }],
+      ...more,
+    });
+    const dropped = row(1006);
+    expect(shownReconnecting(dropped, after(30_000))).toEqual({
+      kind: "reconnecting",
+      since: at,
+      eta: after(TASK_OFFLINE_GRACE_MS).toISOString(),
+      detail: null,
+      away: true,
+    });
+    expect(shownMaintenance(dropped, after(30_000))?.kind).toBe("reconnecting");
+    // Apps from before `maintenance` read `moving` as a move: reconnecting is never one.
+    expect(shownMoving(dropped, after(30_000))).toBe(false);
+    expect(shownReconnecting(dropped, after(TASK_OFFLINE_GRACE_MS))).toBeNull();
+    expect(shownReconnecting(row(RUNNER_STOPPED_CLOSE), after(30_000))).toBeNull();
+    expect(shownReconnecting(row(1006, { movedToMachineId: "m2" }), after(30_000))).toBeNull();
+    expect(shownReconnecting(row(1006, { deletedAt: seen }), after(30_000))).toBeNull();
+    expect(shownReconnecting(row(1006, { kind: "managed", standbyAt: seen }), after(30_000))).toBeNull();
+    expect(shownReconnecting(row(1006, { online: true, lastSeenAt: after(25_000) }), after(30_000))).toBeNull();
+
+    // Cut off by our own stop: no runner could dial back while the server was down, so it counts from its start.
+    const stopped = row(SERVER_STOP_CLOSE.code);
+    expect(shownReconnecting(stopped, after(5 * 60_000))).toBeNull();
+    try {
+      setServerStartedAt(after(4 * 60_000).getTime());
+      const m = shownReconnecting(stopped, after(5 * 60_000));
+      expect(m?.eta).toBe(after(4 * 60_000 + TASK_OFFLINE_GRACE_MS).toISOString());
+      expect(reconnectEnds({ lastSeenAt: seen.toISOString(), maintenance: m })).toBe(Date.parse(m?.eta ?? ""));
+      // A drop of its own is counted from its last sign of life, whenever the server started.
+      expect(shownReconnecting(dropped, after(5 * 60_000))).toBeNull();
+      expect(shownReconnecting(stopped, after(4 * 60_000 + TASK_OFFLINE_GRACE_MS))).toBeNull();
+      // Cut off by a stop long before this start (it never came back): offline at once, not reconnecting again.
+      setServerStartedAt(after(SERVER_DOWN_LONGEST_MS + 60_000).getTime());
+      expect(shownReconnecting(stopped, after(SERVER_DOWN_LONGEST_MS + 90_000))).toBeNull();
+    } finally {
+      setServerStartedAt(null);
+    }
+    expect(reconnectEnds({ lastSeenAt: seen.toISOString() })).toBe(after(TASK_OFFLINE_GRACE_MS).getTime());
+    expect(reconnectEnds({ lastSeenAt: null })).toBe(Number.NEGATIVE_INFINITY);
   });
 
   test("a silent runner is dropped two heartbeats after its last pong, as the runner drops a silent server", async () => {
@@ -1407,6 +1471,15 @@ describe("tools on a connected machine", () => {
     await kind("connected");
 
     await runner.disconnect();
+    // Just gone, it is reconnecting: the agent hears it comes back, not that someone must start it.
+    const blip = await call(ctx, "run_code", { language: "bash", code: "ls" });
+    expect(blip).toMatchObject({ isError: true });
+    expect(blip.content).toContain("The computer Build box is reconnecting, back in about 2 minutes.");
+    // Gone past the grace: offline, with the way out.
+    await f.db
+      .update(schema.machines)
+      .set({ lastSeenAt: new Date(Date.now() - TASK_OFFLINE_GRACE_MS - 1000) })
+      .where(eq(schema.machines.id, paired.machineId));
     const offline = await call(ctx, "run_code", { language: "bash", code: "ls" });
     expect(offline).toMatchObject({ isError: true });
     expect(offline.content).toContain("The computer Build box is offline. Ask its owner to start agentes.chat there.");

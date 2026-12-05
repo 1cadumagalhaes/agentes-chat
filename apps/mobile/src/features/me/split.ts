@@ -15,6 +15,7 @@ export const ME_PAGES = [
   "/me/notifications",
   "/me/approvals",
   "/me/start",
+  "/me/home-layout",
   "/me/activity",
   "/me/chat-look",
   "/me/agent-style",

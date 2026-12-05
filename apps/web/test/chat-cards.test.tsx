@@ -485,7 +485,7 @@ describe("what a reply names opens over the conversation", () => {
     expect(screen().queryByRole("dialog")).toBeNull();
   });
 
-  test("the routine's tag on its message, a task and the memory in receipts open in place too", async () => {
+  test("the routine's head on its message, a task and the memory in receipts open in place too", async () => {
     let task = { number: 0, title: "" };
     const { router } = await openChannel((id, issue) => {
       task = issue;
@@ -510,7 +510,7 @@ describe("what a reply names opens over the conversation", () => {
     await settle(3);
     expect(screen().queryByRole("dialog")).toBeNull();
 
-    await click(screen().getByRole("link", { name: /^Rotina «Relatório de pagamentos»/ }));
+    await click(screen().getByRole("link", { name: "Relatório de pagamentos" }));
     expect(router.state.location.pathname).toBe(channel);
     expect(screen().getByRole("dialog", { name: "Relatório de pagamentos" })).toBeTruthy();
     await act(async () => fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" }));

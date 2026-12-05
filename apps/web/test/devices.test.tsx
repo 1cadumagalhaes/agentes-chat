@@ -1357,6 +1357,42 @@ describe("A device's page", () => {
     (globalThis as { geometrySnapshot?: () => void }).geometrySnapshot?.();
   });
 
+  test("a brought computer just gone: Reconnecting on its row and page, back by itself, never offline", async () => {
+    const name = "Ana Beatriz Figueiredo's iMac Pro in the third floor design studio";
+    const reconnecting = (devices: NonNullable<ReturnType<typeof fakeDevicesOf.get>>) => {
+      const list = acmeDevices();
+      const imac = list.devices.find((d) => d.id === IMAC);
+      if (!imac) throw new Error("fixture");
+      const since = new Date(Date.now() - 20_000).toISOString();
+      const maintenance = {
+        kind: "reconnecting",
+        since,
+        eta: new Date(Date.now() + 100_000).toISOString(),
+        detail: null,
+        away: true,
+      };
+      imac.name = name;
+      imac.status = { kind: "moving", since, maintenance };
+      imac.maintenance = maintenance;
+      devices.set(list);
+    };
+    await open(`/org/${ORG_ID}/settings/devices`, reconnecting);
+    const row = [...document.querySelectorAll(".dv-row")].find((r) => r.textContent?.includes(name));
+    expect(row?.textContent).toContain("Reconnecting");
+    expect(row?.textContent).toContain("back in about 2 min");
+    expect(row?.textContent).not.toMatch(/offline/i);
+    (globalThis as { geometrySnapshot?: () => void }).geometrySnapshot?.();
+    cleanup();
+
+    await open(`/org/${ORG_ID}/settings/devices/${IMAC}`, reconnecting);
+    const line = document.querySelector(".dv-statusline__text");
+    expect(line?.textContent).toContain("Reconnecting… back in about 2 min");
+    expect(document.body.textContent).toContain("Its connection dropped for a moment. It comes back by itself.");
+    expect(document.body.textContent).toContain("Messages to its agents wait and go on by themselves when it's back.");
+    expect(line?.textContent).not.toMatch(/offline/i);
+    (globalThis as { geometrySnapshot?: () => void }).geometrySnapshot?.();
+  });
+
   test("a computer's typed name in the line stays as typed: its backticks and asterisks mark nothing", async () => {
     const name = "Ana's `iMac` **<b>2</b>**";
     await open(`/org/${ORG_ID}/settings/devices/phones/p-ana-iphone`, (devices) => {

@@ -26,7 +26,7 @@ import { buildRows, inTimeOrder, keepSameRows } from "../logic";
 import { timesOnPull } from "../look";
 import type { Unseen } from "../scroll";
 import { movedOnKey, stoppedRunsKey, stoppedRunsOf } from "../stopped-runs";
-import { DIVIDER_KEY, isQuietLine, type Row } from "./rows";
+import { DIVIDER_KEY, isQuietLine, type Row, withLiveRows } from "./rows";
 import type { ChatData } from "./useChatData";
 
 /** No questions to other agents here (yet): the same list each time, so the memos over it keep. */
@@ -186,7 +186,8 @@ export function useChatRows({
     const hidden = (m: Message) => superseded.has(m.id) || Boolean(m.threadId) || folded(m);
     return withRelays(buildRows(list, hidden, timeLines));
   }, [isThread, threadId, list, startedText, replyCount, superseded, timeLines, relays, t]);
-  // What agents do here now, after the messages: browser cards, a picture on its way, turns waiting for a computer.
+  // What agents do here now, after the messages (a browser card where it showed): browser cards, a picture on its way,
+  // turns waiting for a computer.
   const liveRows = useMemo<Row[]>(
     () => [
       ...browsing.map((run) => ({ kind: "browser" as const, key: `browser-${run.agentId}`, run })),
@@ -196,10 +197,7 @@ export function useChatRows({
     ],
     [browsing, held, making, waits],
   );
-  const rows = useMemo(
-    () => (liveRows.length > 0 ? [...messageRows, ...liveRows] : messageRows),
-    [messageRows, liveRows],
-  );
+  const rows = useMemo(() => withLiveRows(messageRows, liveRows), [messageRows, liveRows]);
   // From the messages' rows alone (the live rows hold none): what is built on them keeps through run events.
   const shownMessages = useMemo(
     () => messageRows.flatMap((r) => (r.kind === "message" ? [r.message] : [])),

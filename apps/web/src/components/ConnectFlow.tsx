@@ -51,6 +51,9 @@ import {
   instructionsView,
   isHttpsUrl,
   isServerUrl,
+  KEY_GUIDES,
+  type KeyGuideId,
+  keyGuideOf,
   sameServer,
 } from "@agenteschat/client/lib/custom-tools";
 import { errorText } from "@agenteschat/client/lib/errors";
@@ -81,6 +84,7 @@ import {
   Alert,
   Button,
   Chip,
+  codeAndBold,
   Dialog,
   DialogBody,
   DialogFooter,
@@ -503,6 +507,7 @@ function ConnectStep({
   // A one-click server whose vendor's steps we know (Meta Ads, where this server has no Meta app of its own).
   const preset = catalog.data?.connectors.find((c) => c.kind === "remote_mcp" && sameServer(c.serverUrl, serverUrl));
   const guide = preset?.id === "meta-ads" ? t("connectFlow.ownClient.guide.metaAds") : null;
+  const keyGuide = keyGuideOf(preset?.id);
   const keyForm = (
     <form
       className="cflow__key"
@@ -513,6 +518,7 @@ function ConnectStep({
       }}
     >
       {!(notApproved && ownOffered) && needsKeyAlert}
+      {keyGuide && preset && <KeyGuide id={keyGuide} name={preset.label} />}
       {def?.address && gitHost && (
         <Field
           label={t("connectFlow.git.address")}
@@ -1553,5 +1559,24 @@ function WhoStep({ item, onBack, onClose }: { item: ConnectedItem; onBack: () =>
         </Button>
       </DialogFooter>
     </>
+  );
+}
+
+/** How to make the key at the vendor, step by step, and a link to where the steps start. */
+function KeyGuide({ id, name }: { id: KeyGuideId; name: string }) {
+  const { t } = useTranslation();
+  return (
+    <div className="mail-howto">
+      <b>{t("connectFlow.keyGuide.title")}</b>
+      <ol className="mail-howto__steps small">
+        {(["1", "2", "3", "4"] as const).map((n) => (
+          <li key={n}>{codeAndBold(t(`connectFlow.keyGuide.${id}.${n}`))}</li>
+        ))}
+      </ol>
+      <a className="ac-link small mail-howto__link" href={KEY_GUIDES[id]} target="_blank" rel="noreferrer noopener">
+        <Icon name="external" size={14} />
+        {t("connectFlow.keyGuide.open", { name })}
+      </a>
+    </div>
   );
 }

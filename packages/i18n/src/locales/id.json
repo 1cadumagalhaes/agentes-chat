@@ -5,6 +5,10 @@
   },
   "common": {
     "close": "Tutup",
+    "more": "Opsi lainnya",
+    "discardChanges": "Buang perubahan?",
+    "discard": "Buang",
+    "keepEditing": "Lanjut mengedit",
     "details": "Detail",
     "joinSentences": "{{a}} {{b}}",
     "cantUndo": "Ini tidak bisa diurungkan.",
@@ -720,6 +724,10 @@
       "handover": "Masuk dengan akunmu dari perangkat lain…",
       "handoverFailed": "Kode sudah kedaluwarsa atau sudah dipakai.",
       "handoverFailedLead": "Masuk dengan emailmu, atau tampilkan kode baru di perangkat lain.",
+      "notFinished": "{{service}} tidak selesai",
+      "signInService": "Proses masuk",
+      "noAnswerIn": "Tidak ada yang kembali dalam 3 menit.",
+      "noAnswer": "Server tidak menjawab.",
       "connecting": "Menyelesaikan koneksi…",
       "refused": "Proses masuk tidak selesai.",
       "refusedLead": "Kembali ke aplikasi untuk mencoba lagi."
@@ -1904,6 +1912,9 @@
       "leadAny": "Hari ini ia mulai mengerjakan hasil kerja pertamanya.",
       "plan": "Paket {{name}}",
       "perMonth": "per bulan",
+      "discount_other": "−{{percent}}% selama {{count}} bulan",
+      "discountWas": "harga normal",
+      "discountAtCheckout": "Diskon diterapkan saat pembayaran.",
       "fine_other": "Agen tanpa batas dan hingga {{count}} orang. Batalkan dengan satu klik.",
       "finePersonal": "Agen tanpa batas, hanya untukmu. Batalkan dengan satu klik.",
       "fineAny": "Agen tanpa batas. Batalkan dengan satu klik.",
@@ -2017,7 +2028,7 @@
     "back": "Kembali",
     "forward": "Maju",
     "reload": "Muat ulang",
-    "search": "Cari atau tanya…",
+    "search": "Cari atau tanya",
     "look": "Klik kanan",
     "lookOurs": "agentes.chat",
     "lookSystem": "Sistem",
@@ -2496,7 +2507,7 @@
     "group": "Departemen",
     "none": "Tanpa departemen",
     "newGroup": "Departemen baru",
-    "newFromAgent": "Departemen baru…",
+    "newFromAgent": "Departemen baru",
     "nameLabel": "Nama",
     "namePlaceholder": "Mis.: Penjualan",
     "create": "Buat departemen",
@@ -2988,6 +2999,10 @@
     "routineTagTip": "Buka rutinitas",
     "routineReport": "Lihat laporan",
     "routineReportHide": "Sembunyikan laporan",
+    "routineKind": "Rutinitas",
+    "reminderForYou": "Untukmu",
+    "reminderFor": "Untuk {{name}}",
+    "reminderTip": "Buka pengingat",
     "messages": "Pesan",
     "members": "Anggota: {{names}}",
     "details": "Detail kanal",
@@ -3451,6 +3466,7 @@
       "set_approvals_level_every": "Ubah persetujuan semua agen menjadi <b>{{level}}</b>, termasuk pilihan mereka sendiri",
       "set_agent_approvals_level": "Ubah persetujuan <b>{{agent}}</b> menjadi <b>{{level}}</b>",
       "set_agent_approvals_level_workspace": "Buat <b>{{agent}}</b> mengikuti persetujuan workspace",
+      "approve_always": "Selalu setujui <b>{{actions}}</b> untuk <b>{{agent}}</b>",
       "invite_people": "Undang <b>{{emails}}</b> ke ruang kerja.",
       "invite_roles_other": "Dengan peran {{roles}}.",
       "invite_people_sent_other": "Undangan terkirim ke <b>{{emails}}</b>.",
@@ -3595,9 +3611,9 @@
       "jev": "Jev memilih siapa yang menjawab tiap pesan tanpa sebutan.",
       "model": "{{model}} memilih siapa yang menjawab tiap pesan tanpa sebutan.",
       "plans": "Setiap paket hanya memilih untuk pesan pemiliknya.",
-      "rules": "Agen menjawab sebutan, balasan, dan tindak lanjut.",
+      "rules": "Agen menjawab sebutan, balasan, dan tindak lanjut. Agen penanggung jawab kanal juga menjawab hal yang disampaikan ke semua orang.",
       "off": "Agen hanya menjawab saat disebut.",
-      "noSmall": "{{provider}} tidak punya model kecil untuk ini. Agen menjawab sebutan, balasan, dan tindak lanjut."
+      "noSmall": "{{provider}} tidak punya model kecil untuk ini. Agen menjawab sebutan, balasan, dan tindak lanjut. Agen penanggung jawab kanal juga menjawab hal yang disampaikan ke semua orang."
     }
   },
   "noAi": {
@@ -3612,6 +3628,8 @@
     "noComputer": "{{name}} tidak akan menjawab: AI-nya butuh komputer dan tidak ada satu pun.",
     "signedOut": "{{name}} tidak akan membalas karena AI-nya keluar dari akun.",
     "signedOut_female": "{{name}} tidak akan membalas karena AI-nya keluar dari akun.",
+    "signedOutAccount": "{{name}} tidak bisa berpikir: {{account}} sudah keluar dari akun.",
+    "signedOutVia": "{{account}} sudah keluar dari akun: {{name}} berpikir dengan {{via}} untuk sementara.",
     "notSignedIn": {
       "claude_code": "Claude Code belum masuk di komputer ini. Hubungkan akun Claude di halaman {{name}}.",
       "claude_code_female": "Claude Code belum masuk di komputer ini. Hubungkan akun Claude di halaman {{name}}.",
@@ -4373,6 +4391,7 @@
       "changed_set_approvals_level_every": "Mengubah persetujuan semua agen menjadi <b>{{level}}</b>",
       "changed_set_agent_approvals_level": "Mengubah persetujuan <b>{{agent}}</b> menjadi <b>{{level}}</b>",
       "changed_set_agent_approvals_level_workspace": "<b>{{agent}}</b> kembali mengikuti persetujuan workspace",
+      "changed_approve_always": "<b>{{agent}}</b> menjalankan <b>{{actions}}</b> tanpa meminta persetujuan",
       "changed_invite_people": "Mengundang <b>{{invited}}</b> ke ruang kerja",
       "changed_remove_ai_key": "Menghapus kunci API <b>{{name}}</b>"
     },
@@ -4388,6 +4407,7 @@
       "project": "proyek",
       "dueDate": "tenggat",
       "githubUrl": "tautan GitHub",
+      "after": "urutannya",
       "criteria": "kriteria",
       "files": "lampiran"
     },
@@ -4744,7 +4764,8 @@
     "limit": "Lanjut dengan akun <to/> karena akun <from/> mencapai batasnya",
     "line": "Lanjut dengan akun <to/> karena akun <from/> hampir mencapai batasnya",
     "extra": "Lanjut dengan akun <to/> karena akun <from/> akan masuk ke penggunaan tambahan berbayar",
-    "busy": "Lanjut dengan akun <to/> karena akun <from/> sudah menjawab percakapan sebanyak yang bisa ditanganinya sekaligus"
+    "busy": "Lanjut dengan akun <to/> karena akun <from/> sudah menjawab percakapan sebanyak yang bisa ditanganinya sekaligus",
+    "signed_out": "Lanjut dengan akun <to/> karena akun <from/> sudah keluar"
   },
   "channelRefs": {
     "list": "Kanal",
@@ -5585,6 +5606,7 @@
     },
     "teamWatch": {
       "sign_in_other": "Login {{names}} sudah berakhir.",
+      "sign_in_soon_other": "Login {{names}} berakhir dalam 3 hari. Login lagi sebelum itu.",
       "connector_other": "{{names}} perlu dihubungkan ulang.",
       "mailbox_other": "Kotak surat {{names}} perlu dihubungkan ulang.",
       "database_other": "Database {{names}} perlu dihubungkan ulang.",
@@ -6289,9 +6311,12 @@
           "cursorKey": "Pakai kunci API Cursor saja",
           "copyLink": "Salin tautan",
           "openAgain": "Buka lagi",
-          "stepTwo": "Tempel kode yang ditampilkan Claude",
+          "stepTwo": "Tempel kode yang ditampilkan Claude setelah kamu masuk",
+          "codeHint": "Kode panjang dengan # di tengahnya. Jika Claude menampilkan kode verifikasi 6 digit, ketik kode itu di halaman Claude yang terbuka dari sini, lalu halaman itu menampilkan kode panjangnya. Jika halaman itu sudah tidak ada, pilih “Sign in here instead” dan selesaikan di sana.",
           "codeLabel": "Kode Claude",
           "notCode": "Itu sepertinya bukan kode Claude.",
+          "notCodeEmail": "Itu kode verifikasi 6 digit dari Claude. Ketik kode itu di halaman Claude yang terbuka dari sini, lalu tempel kode panjang yang ditampilkannya. Jika halaman itu sudah tidak ada, pilih “Sign in here instead” dan selesaikan di sana.",
+          "stalled": "Belum ada kode? Jika Claude menampilkan kode verifikasi 6 digit, ketik kode itu di halaman Claude yang terbuka dari sini, lalu tempel kode panjangnya di sini. Jika halaman itu sudah tidak ada, pilih “Sign in here instead”, atau coba lagi.",
           "stepTwoGoogle": "Tempel kode yang ditampilkan Google",
           "codeLabelGoogle": "Kode Google",
           "stepTwoDevin": "Tempel kode yang ditampilkan Devin",
@@ -6398,7 +6423,7 @@
         "three": "Nyalakan Browser",
         "done": "Selesai. Halaman ini mendeteksinya sendiri, tidak perlu dimuat ulang.",
         "menuOpen": "Buka agentes",
-        "menuPrefs": "Pengaturan {{device}} ini…",
+        "menuPrefs": "Pengaturan {{device}} ini",
         "menuPause": "Jeda",
         "menuQuit": "Keluar",
         "tools": "Folder dan alat",
@@ -6735,6 +6760,7 @@
         "computer_busy": "Komputer terus sibuk dengan tugas lain.",
         "computer_failed": "Komputer mengalami masalah dan berhenti.",
         "computer_timeout": "Komputer terlalu lama menjawab.",
+        "computer_recovering": "Komputer mengalami masalah dan sedang kami mulai ulang. Kirim pesannya lagi dalam beberapa menit, setelah komputer kembali.",
         "disk_full": "Disk komputer ini penuh. Hapus file yang tidak kamu perlukan lagi di sana (agen bisa melakukannya setelah ada sedikit ruang), atau minta admin mengosongkan ruang.",
         "cli_failed": "Program {{brain}} berhenti karena kesalahan: {{detail}}",
         "cli_stopped": "Program {{brain}} berhenti karena kesalahan.",
@@ -8818,6 +8844,16 @@
     },
     "askTitle": "Minta {{name}} mengerjakan tugas ini",
     "askTitle_female": "Minta {{name}} mengerjakan tugas ini",
+    "after": {
+      "label": "Setelah tugas lain",
+      "value": "Setelah #{{number}}",
+      "placeholder": "Setelah tugas lain",
+      "search": "Cari tugas",
+      "noResults": "Tidak ada tugas terbuka dengan kata-kata ini",
+      "clear": "Hapus urutan",
+      "waits": "{{name}} mulai saat #{{number}} selesai",
+      "startNow": "Mulai sekarang"
+    },
     "askText": "{{name}} membaca apa yang dibutuhkannya, menulis rencananya di sini, lalu mengerjakannya. Apa pun yang sensitif, seperti publikasi, akan meminta persetujuanmu.",
     "askText_female": "{{name}} membaca apa yang dibutuhkannya, menulis rencananya di sini, lalu mengerjakannya. Apa pun yang sensitif, seperti publikasi, akan meminta persetujuanmu.",
     "askFirst": "Bantu aku membuat tugas pertama tim.",
@@ -8907,6 +8943,8 @@
       "pr_linked": "menautkan PR #{{number}}",
       "github_linked": "menautkannya ke GitHub",
       "github_unlinked": "menghapus tautan GitHub",
+      "after_set": "menjadwalkannya setelah #{{number}}",
+      "after_cleared": "menghapus urutan",
       "project_set": "memindahkannya ke proyek {{project}}",
       "project_removed": "mengeluarkannya dari proyek",
       "artifact_linked": "melampirkan file",
@@ -9687,7 +9725,7 @@
       "stop": "Hentikan",
       "stopHint": "menghentikan tugas yang berjalan lalu menjeda",
       "share": "Bagikan",
-      "close": "Tutup misi…"
+      "close": "Tutup misi"
     },
     "toast": {
       "start": "Rencana dimulai",
@@ -10102,11 +10140,11 @@
       "resumeHint": "Tugas dalam antrean bergerak lagi.",
       "stop": "Hentikan sekarang",
       "stopHint": "Menghentikan tugas yang berjalan dan menjeda misi.",
-      "share": "Bagikan…",
+      "share": "Bagikan",
       "shareHint": "Ajak seseorang untuk melihat atau memutuskan.",
       "close": "Tutup misi",
       "closeHint": "Mengakhiri misi. Tidak ada lagi yang berjalan.",
-      "settings": "Pengaturan misi…"
+      "settings": "Pengaturan misi"
     },
     "settings": {
       "eyebrow": "Misi",
@@ -10281,6 +10319,7 @@
     "unpick": "Hapus dari pilihan",
     "selection": "Utas yang dipilih",
     "selected_other": "{{count}} dipilih",
+    "selectAll_other": "Pilih semua {{count}}",
     "clearSelection": "Hapus pilihan",
     "someone": "Seseorang",
     "undo": "Urungkan",
@@ -10382,7 +10421,7 @@
     "side": {
       "label": "Utas",
       "expand": "Buka layar penuh",
-      "close": "Tutup utas"
+      "close": "Tutup panel"
     },
     "view": {
       "in": "utas di #{{channel}}",
@@ -11226,8 +11265,8 @@
       "ownerOf": "Hanya {{name}}",
       "admins": "Kamu dan admin",
       "adminsOf": "{{name}} dan admin",
-      "roles": "Peran…",
-      "people": "Orang…",
+      "roles": "Peran",
+      "people": "Orang",
       "everyone": "Semua",
       "replyOwner": "Hanya pemilik agen"
     }
@@ -11335,6 +11374,9 @@
       "noAgent": "Belum ada agen",
       "ownOn": "Masuk di {{computer}} · agennya berpikir dengan akun ini",
       "signedOut": "Sudah keluar. Masuk lagi agar agenmu bisa memakainya.",
+      "signedOutWhy": "Keluar {{when}}: {{reason}}. Masuk lagi agar agenmu bisa memakainya.",
+      "refusedReason": "login ditolak",
+      "refusedReasonHttp": "login ditolak (HTTP {{status}})",
       "signedOutFor_other": "{{agents}} sudah keluar.",
       "keyRefused": "Kunci ditolak: ganti dengan yang baru.",
       "statusUnknown": "Komputer tidak bisa memastikan login kali ini. Komputer akan mengeceknya lagi sendiri.",
@@ -11489,7 +11531,17 @@
     },
     "worksFor": "{{name}} hanya bekerja untuk {{owner}}. Untuk membalas, bicaralah dengan {{owner}}.",
     "messageOwner": "Buka obrolan dengan {{owner}}",
-    "goToChannel": "Buka #{{channel}}"
+    "goToChannel": "Buka #{{channel}}",
+    "plan": {
+      "only": "{{name}} hanya menjawab {{owner}}, dengan paket milik {{owner}}.",
+      "open": "Izinkan semua orang memakai",
+      "confirm": "Agen di paket milik {{owner}} akan menjawab semua orang yang bisa berbicara dengan mereka.",
+      "confirmMine": "Agen di paket Anda akan menjawab semua orang yang bisa berbicara dengan mereka.",
+      "confirmThis": "Agen di paket ini akan menjawab semua orang yang bisa berbicara dengan mereka.",
+      "opened": "{{name}} sekarang menjawab semua orang.",
+      "openedResend": "{{name}} sekarang menjawab semua orang. Kirim pesan Anda lagi.",
+      "ask": "Minta ke {{owner}}"
+    }
   },
   "editors": {
     "section": "Siapa yang bisa mengedit",
@@ -11774,7 +11826,7 @@
     "inviteKeywords": "undang undangan anggota orang tim invite invitation member people team",
     "wikiPage": "halaman wiki",
     "wikiNew": "Halaman wiki baru",
-    "jump": "Buka…",
+    "jump": "Buka",
     "open": "Buka, atau tanya agen",
     "placeholder": "Buka, atau tanya agen…",
     "results": "Hasil",
@@ -13398,7 +13450,7 @@
     "folderEmptyText": "Letakkan file di sini atau unggah. Menyeret file ke folder akan memindahkannya ke sana.",
     "folderEmptyViewer": "File yang dimasukkan ke folder ini muncul di sini.",
     "move": "Pindahkan",
-    "moveToMenu": "Pindahkan ke…",
+    "moveToMenu": "Pindahkan ke",
     "moveTitle_other": "Pindahkan {{count}} item",
     "moveTo": "Folder",
     "moveSearch": "Cari folder",
@@ -13703,6 +13755,16 @@
     },
     "linked": "Akun GitHub tertaut. Komentar Anda di GitHub sekarang membangunkan agen.",
     "linkOtherUser": "Akun itu sudah tertaut ke akun lain di sini. Lepaskan tautannya di sana dulu.",
+    "callback": {
+      "title": "URL callback",
+      "text": "Tambahkan Callback URL ini di pengaturan aplikasi:",
+      "askOwner": "Minta pemilik server ini menambahkan Callback URL ini di pengaturan aplikasi GitHub:",
+      "need": "Tambahkan Callback URL barunya",
+      "open": "Buka pengaturan aplikasi",
+      "done": "Sudah, coba lagi",
+      "copy": "Salin Callback URL",
+      "missing": "GitHub belum bisa mengembalikan Anda ke alamat baru server ini. Pengelola server menambahkannya sebagai Callback URL di pengaturan aplikasi GitHub."
+    },
     "undo": {
       "title": "Lepas tautan akun GitHub?",
       "lead": "Sebuah akun GitHub baru saja ditautkan ke akunmu. Kalau bukan kamu, lepas tautannya di sini. Semua sesi akunmu juga dikeluarkan.",
@@ -14054,6 +14116,10 @@
       "prisma": {
         "1": "Melihat database dan menjalankan query",
         "2": "Membuat database dan mengubah data"
+      },
+      "planetscale": {
+        "1": "Melihat database, branch, dan skema",
+        "2": "Menjalankan kueri dan menemukan yang lambat"
       },
       "netlify": {
         "1": "Melihat situs dan deploy",
@@ -14428,6 +14494,7 @@
       "gitlab": "Proyek, merge request, issue, dan pipeline GitLab.com.",
       "neon": "Proyek, branch, dan query Postgres.",
       "prisma": "Database, backup, dan query Prisma Postgres.",
+      "planetscale": "Database, branch, skema, kueri, dan Insights.",
       "netlify": "Situs, deploy, dan pengaturan.",
       "vercel": "Proyek, deployment, dan log.",
       "railway": "Proyek, layanan, deploy, dan log.",
@@ -15238,6 +15305,7 @@
       "tell_agent": "Beri tahu agen lain",
       "find_agent": "Temukan agen",
       "read_agent": "Baca pengaturan agen",
+      "why_no_answer": "Cek kenapa agen tidak menjawab",
       "ask_user": "Ajukan pertanyaan",
       "ask_choices": "Tawarkan pilihan",
       "request_approval": "Minta persetujuan",
@@ -15251,6 +15319,7 @@
       "read_artifact": "Baca file di Drive",
       "list_artifacts": "Daftar file Drive",
       "share_artifact": "Bagikan file",
+      "send_file_to_url": "Kirim file ke aplikasi",
       "read_spreadsheet": "Baca spreadsheet",
       "edit_spreadsheet": "Ubah spreadsheet",
       "create_presentation": "Buat presentasi",
@@ -15499,6 +15568,16 @@
     "needsKey": "Server ini tidak mendukung OAuth. Hubungkan dengan kunci API.",
     "notApproved": "{{name}} hanya mengizinkan aplikasi yang sudah disetujuinya untuk masuk, dan agentes.chat belum disetujui. Kalau {{name}} memberimu kunci API, kamu bisa menghubungkan dengan kunci itu.",
     "serverSaid": "Jawaban server: {{detail}}",
+    "keyGuide": {
+      "title": "Cara mendapatkan kunci API",
+      "open": "Buka {{name}}",
+      "planetscale": {
+        "1": "Di PlanetScale, buka **Settings → Service tokens** organisasi kamu lalu klik **New service token**.",
+        "2": "Beri nama, pilih kapan kedaluwarsa, lalu klik **Create service token**. Salin token yang diawali `pscale_tkn_`, bukan ID-nya: token hanya ditampilkan sekali.",
+        "3": "Klik **Edit token permissions**. Di Organization access, tambahkan `read_organization` dan `read_databases`. Di Database access, pilih setiap database lalu tambahkan `read_database` dan `read_branch`.",
+        "4": "Agar agen bisa menjalankan kueri, tambahkan juga `connect_branch`, `connect_production_read_only_branch`, `delete_branch_password` dan `delete_production_read_only_branch_password`. Lalu tempel token di bawah."
+      }
+    },
     "ownClient": {
       "title": "Pakai aplikasi OAuth Anda sendiri",
       "addressFirst": "Masukkan dulu alamat https server.",
@@ -16652,8 +16731,9 @@
       "noLink": "Hanya skill yang dipasang dari tautan yang diperbarui dari tautan itu.",
       "noPendingUpdate": "Tidak ada pembaruan skill ini yang menunggu.",
       "pickedTwice": "Dua skill yang dipilih sama-sama bernama {{name}}. Pilih salah satunya saja.",
-      "draftUnavailable": "Saat ini tidak ada model AI yang bisa menulis skill. Coba lagi sebentar lagi.",
+      "draftUnavailable": "AI yang menulis skill sedang sibuk dengan pekerjaan agen. Coba lagi setelah selesai.",
       "draftNoAi": "Workspace belum punya AI untuk menulis skill. Hubungkan paket atau kunci API.",
+      "draftPlanFailed": "Paket AI yang terhubung tidak menjawab. Hubungkan lagi atau hubungkan AI lain.",
       "draftFailed": "Skill tidak bisa ditulis. Coba lagi.",
       "draftEmpty": "Ceritakan bagaimana pekerjaannya dilakukan.",
       "changeEmpty": "Sebutkan apa yang perlu diubah.",
@@ -16798,6 +16878,7 @@
         "updating": "Memperbarui",
         "converting": "Meningkatkan disk",
         "host_maintenance": "Pemeliharaan",
+        "reconnecting": "Menyambung ulang",
         "other": "Pemeliharaan"
       },
       "what": {
@@ -16807,6 +16888,7 @@
         "updating": "Memperbarui perangkat lunaknya",
         "converting": "Meningkatkan disknya",
         "host_maintenance": "Servernya sedang dalam pemeliharaan",
+        "reconnecting": "Menyambung ulang",
         "other": "Sedang dikerjakan"
       },
       "line": "{{what}}… {{when}}",
@@ -16825,6 +16907,7 @@
         "updating": "Kami sedang memperbarui perangkat lunaknya.",
         "converting": "Kami sedang memindahkan disknya ke penyimpanan yang lebih cepat.",
         "host_maintenance": "Server tempat ia berjalan sedang dalam pemeliharaan.",
+        "reconnecting": "Koneksinya terputus sebentar. Akan tersambung lagi dengan sendirinya.",
         "other": "Kami sedang melakukan pekerjaan padanya."
       },
       "since": "Sejak {{time}}",
@@ -18600,8 +18683,8 @@
             "color": "Warna · {{color}}",
             "photo": "Fotomu"
           },
-          "choose": "Pilih…",
-          "menu": "Latar percakapan…",
+          "choose": "Pilih",
+          "menu": "Latar percakapan",
           "preview": "Pratinjau",
           "usePhoto": "Gunakan foto ini",
           "dragHint": "Seret foto untuk memilih bagian yang terlihat",
@@ -19935,6 +20018,10 @@
       "label": "Bagikan file",
       "description": "Membawa ke percakapan ini file yang dibuatnya di percakapan lain (misalnya pesan langsung), jika orang yang meminta punya akses."
     },
+    "send_file_to_url": {
+      "label": "Kirim file ke aplikasi",
+      "description": "Mengirim file Drive ke alamat unggah yang diberikan aplikasi yang terhubung di sini, atau yang ditulis seseorang."
+    },
     "create_artifact": {
       "label": "Buat file",
       "description": "Membuat dokumen, tabel, diff, diagram, atau halaman."
@@ -20713,7 +20800,7 @@
     "card": {
       "title": "Hapus ruang kerja",
       "text": "{{name}} jadi hanya-baca untuk semua orang sekarang. Dihapus selamanya setelah 7 hari.",
-      "button": "Hapus ruang kerja…"
+      "button": "Hapus ruang kerja"
     },
     "title": "Hapus {{name}}?",
     "goes": {
@@ -20780,7 +20867,7 @@
     "menu": "Hapus akun",
     "card": {
       "text": "Menghapus akunmu dalam 7 hari, di semua ruang kerja.",
-      "button": "Hapus akun…"
+      "button": "Hapus akun"
     },
     "title": "Hapus seluruh akunmu?",
     "intro": "Ini menghapus seluruh akunmu, bukan hanya satu ruang kerja.",
@@ -21770,7 +21857,7 @@
       "twoRoles": "{{first}} dan {{second}}",
       "manyRoles_other": "{{count}} peran",
       "cantSee": "Tidak melihat dasbor ini",
-      "someRoles": "Beberapa peran…",
+      "someRoles": "Beberapa peran",
       "rolesNote": "Orang dengan peran ini bisa mengeditnya jika mereka juga melihatnya. Kamu dan admin selalu bisa."
     },
     "meta": {
@@ -22720,7 +22807,7 @@
       "fileFontsNote": "Berlaku untuk seluruh file. Teks yang punya font sendiri tetap memakainya.",
       "headingFont": "Font judul",
       "bodyFont": "Font teks",
-      "bring": "Ambil font dari Drive…",
+      "bring": "Ambil font dari Drive",
       "bringButton": "Ambil dari Drive",
       "bringTitle": "Ambil font dari Drive",
       "bringSearch": "Cari font di Drive",
@@ -23158,7 +23245,7 @@
       "more": "Lainnya",
       "menu": {
         "versions": "Versi",
-        "saveVersion": "Simpan versi…",
+        "saveVersion": "Simpan versi",
         "duplicate": "Duplikat",
         "showInDrive": "Tampilkan di Drive",
         "copyLink": "Salin tautan",

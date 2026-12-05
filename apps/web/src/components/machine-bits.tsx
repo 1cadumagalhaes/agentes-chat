@@ -30,6 +30,7 @@ const MAINTENANCE_ICON: Record<string, IconName> = {
   restarting: "refresh",
   updating: "download",
   converting: "database",
+  reconnecting: "refresh",
 };
 
 /**

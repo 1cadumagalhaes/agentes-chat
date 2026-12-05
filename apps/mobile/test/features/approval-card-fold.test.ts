@@ -193,14 +193,15 @@ describe("the approval card in a conversation", () => {
     expect(decided).not.toContain("answer={answer}");
   });
 
-  test("decided, it folds: its title and one line of how it ended in that state's color, no hairline, no buttons", () => {
+  test("decided, it keeps what it did and one line of how it ended in that state's color, no hairline, no buttons", () => {
     const asks = src("chat/asks.tsx");
     const card = fn(asks, "AskCard");
     expect(card).toContain("const folded = Boolean(heading && answer);");
-    // Where it acted goes with the rest: the title and how it ended stay.
-    expect(card).toContain(
-      "{heading.where && !folded ? <WhereLine where={heading.where} mark={heading.mark} /> : null}",
-    );
+    // What it did stays to read: where it acted, what it changed and "See the whole request ›".
+    expect(card).toContain("{heading.where ? <WhereLine where={heading.where} mark={heading.mark} /> : null}");
+    expect(card).toContain("{see ? (");
+    // How it ended where the buttons were: after what it did.
+    expect(card.indexOf("{answer && folded ? (")).toBeGreaterThan(card.indexOf("{see ? ("));
     const folded = card.slice(card.indexOf("{answer && folded ? ("), card.indexOf(") : answer ? ("));
     expect(folded).toContain("<AskResult answer={answer} />");
     expect(folded).not.toContain("styles.edge");
@@ -217,10 +218,11 @@ describe("the approval card in a conversation", () => {
     expect(card).toContain("<Animated.View exiting={reduced ? undefined : FADE_OUT} style={styles.footSlot}>");
     const cards = src("chat/cards.tsx");
     expect(fn(cards, "useApprovalAnswer")).toContain('refused: a.status === "refused",');
-    // Decided, the card says neither the agent's why nor what would have changed.
+    // Decided, the card drops the agent's why and keeps what it changed.
     const ask = fn(cards, "ApprovalAsk");
     expect(ask).toContain('lead={decided ? "" : (approvalWords(a) ?? "")}');
-    expect(ask).toContain("const preview = decided ? undefined : change ? (");
+    expect(ask).toContain("const change = approvalChange(a);");
+    expect(ask).toContain("const preview = change ? (");
   });
 
   test("on a card of several, a decided request folds as the card of one: its title, one result line and its time", () => {

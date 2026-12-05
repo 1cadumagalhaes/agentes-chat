@@ -7,7 +7,13 @@ import type {
   AiHubAccount,
   MachineAccount,
 } from "@agenteschat/client";
-import { ACCOUNT_KINDS, compareInOrder, orderAccounts, runMayMoveTo } from "@agenteschat/client/lib/ai-accounts";
+import {
+  ACCOUNT_KINDS,
+  compareInOrder,
+  orderAccounts,
+  runMayMoveTo,
+  shownLabel,
+} from "@agenteschat/client/lib/ai-accounts";
 import type { AiChoice, AiChoiceRow } from "@agenteschat/client/lib/ai-choice";
 import { firstName } from "@agenteschat/client/lib/format";
 import { planMeterText } from "@agenteschat/client/lib/plan-usage";
@@ -23,14 +29,14 @@ import type { TFunction } from "i18next";
 
 export type Permission = keyof AccountPermissions;
 export const PERMISSIONS: readonly Permission[] = ["manage", "use", "reply"];
-/** Só você, Você e administradores, Cargos…, Pessoas…, Todos. */
+/** Só você, Você e administradores, Cargos, Pessoas, Todos. */
 export const AUDIENCE_MODES: readonly AccountAudienceMode[] = ["owner", "admins", "roles", "people", "everyone"];
 
 type Titled = Pick<MachineAccount, "label" | "named" | "mine" | "email" | "keyHint" | "provider">;
 
 /** An account's name alone (its plan goes on the line under it): the name given, else the viewer's own email. */
 export function hubTitle(t: TFunction, a: Titled): string {
-  if (a.named === true || !a.mine || a.keyHint != null || a.provider) return a.label;
+  if (a.named === true || !a.mine || a.keyHint != null || a.provider) return shownLabel(a);
   return a.email ?? t("aiAccounts.unnamed");
 }
 

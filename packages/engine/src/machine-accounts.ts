@@ -44,6 +44,7 @@ import {
   SHARED_CODEX_PROTOCOL,
   SHARED_GEMINI_PROTOCOL,
   SHARED_GROK_PROTOCOL,
+  SHARED_OPENCODE_PROTOCOL,
   TOKEN_RECHECK_MS,
   USAGE_PROBE_KINDS,
 } from "@agenteschat/adapters";
@@ -84,10 +85,14 @@ import {
   windowReadAt,
   windowStale,
 } from "@agenteschat/ui/plan-state";
+
+export * from "./ai-accounts/name";
+
+import { accountDisplayName, defaultAccountLabel, isDefaultAccountLabel } from "./ai-accounts/name";
 import { accountPersonOf, accountServesSql, loginPermissions, managesAccount } from "./ai-accounts/serves";
 import { recordAudit } from "./audit";
 import { liveModelLimits } from "./brains/select";
-import { BRAIN_NAMES, BRAIN_PLAN_NAMES, brainRunsOn } from "./brains/types";
+import { BRAIN_NAMES, brainRunsOn } from "./brains/types";
 import { caches } from "./cache";
 import { claudeAuthMethodFor, claudeAuthPolicy } from "./claude-auth-policy";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
@@ -104,6 +109,7 @@ import { can, requirePermission } from "./organizations";
 import { firstIn, productEvent } from "./product-events";
 import { runState } from "./run-state";
 import { runnerUpdateWay } from "./runner-update";
+import { queueTeamWatch } from "./team-watch";
 import { scrubSignIns } from "./tool-detail";
 import { agentsWaitingOn, usageWaitKey, wakeAgentsBrainWaits, wakeOnRoom } from "./usage-pause";
 
@@ -161,6 +167,11 @@ export interface MachineAccountView {
   status: MachineAccountStatus;
   /** False: the computer's last look at its status said nothing for sure (protocol 50); `status` is the last known. */
   statusKnown: boolean;
+  /**
+   * Signed out by a refusal the computer saw: when, the HTTP status, and (its owner's eyes only) the CLI's words. Null
+   * while signed in, or where the computer didn't say.
+   */
+  signedOut: AccountSignOutView | null;
   /** Whose it is; null: nobody's (its person was deleted, or the desktop app signed it in where nobody paired). */
   ownerId: string | null;
   ownerName: string | null;
@@ -238,35 +249,6 @@ export interface MachineAccountHubDeps extends MachineAccountDeps {
 const kindOf = (row: Pick<MachineAccountRow, "kind">): AccountKind =>
   isAccountKind(row.kind) ? row.kind : "claude_code";
 
-/**
- * What a new account is called until its owner names it: the maker ("Claude",
- * "ChatGPT") or a coding plan's name ("GLM Coding"), numbered among the names
- * its owner already has ("Claude 2"). Never the plan, which the apps show beside
- * the name and which changes (an upgrade, a plan renamed), and never the email
- * (others see the name).
- */
-export function defaultAccountLabel(kind: AccountKind, taken: readonly string[] = [], provider?: string | null) {
-  const base = planOf(provider)?.label ?? BRAIN_PLAN_NAMES[kind];
-  if (!taken.includes(base)) return base;
-  for (let n = 2; ; n++) if (!taken.includes(`${base} ${n}`)) return `${base} ${n}`;
-}
-
-/** Words older automatic names carried: the plan, before ADR 0059's 2026-10-30 amendment ("Claude Max 2"), or "Code". */
-const OLD_LABEL_WORDS = /^(code|pro\+?|max|ultra|team|teams|enterprise|plus|business|free)$/i;
-
-/**
- * Whether a name is still one `defaultAccountLabel` gives ("Claude", "Claude 2", an older "Claude Max 2"), so the apps
- * show the account by its email (or as unnamed, where its sign-in says no email), never as "Claude 2". Any other name
- * is its owner's.
- */
-export function isDefaultAccountLabel(kind: AccountKind, label: string, provider?: string | null): boolean {
-  const base = planOf(provider)?.label ?? BRAIN_PLAN_NAMES[kind];
-  if (!label.startsWith(base)) return false;
-  const rest = label.slice(base.length).trim().split(/\s+/).filter(Boolean);
-  if (rest.length > 0 && /^\d+$/.test(rest[rest.length - 1] ?? "")) rest.pop();
-  return rest.length === 0 || (rest.length === 1 && OLD_LABEL_WORDS.test(rest[0] ?? "") && label[base.length] === " ");
-}
-
 /** The names of an owner's accounts in the organization (`exceptId`'s aside). */
 async function takenLabels(db: Executor, orgId: string, ownerId: string | null, exceptId: string) {
   const rows = await db
@@ -285,6 +267,22 @@ async function takenLabels(db: Executor, orgId: string, ownerId: string | null, 
 
 const statusOf = (v: string): MachineAccountStatus => (v === "active" ? "active" : "signed_out");
 
+/** `MachineAccountView.signedOut`. */
+export interface AccountSignOutView {
+  at: string;
+  httpStatus: number | null;
+  said: string | null;
+}
+
+const signOutView = (row: MachineAccountRow, mine: boolean): AccountSignOutView | null =>
+  row.status === "signed_out" && row.signedOut
+    ? {
+        at: row.signedOut.at,
+        httpStatus: row.signedOut.httpStatus ?? null,
+        said: mine ? (row.signedOut.said ?? null) : null,
+      }
+    : null;
+
 function accountView(
   row: MachineAccountRow,
   using: { id: string; name: string }[],
@@ -302,6 +300,7 @@ function accountView(
     plan: row.plan,
     status: statusOf(row.status),
     statusKnown: !row.statusUnknown,
+    signedOut: signOutView(row, mine),
     ownerId: row.createdBy,
     ownerName,
     mine,
@@ -783,16 +782,14 @@ interface Settled {
  */
 function reportedState(
   info: RunnerAccountInfo,
-  row?: Pick<MachineAccountRow, "status" | "authMethod" | "providerOrgId" | "orgName">,
+  row?: Pick<MachineAccountRow, "status" | "authMethod" | "providerOrgId" | "orgName" | "signedOut">,
 ) {
   const listed = row?.status === "active" || row?.status === "signed_out";
+  const kept = info.statusUnknown && listed;
   return {
-    status: (info.statusUnknown && listed
-      ? row.status
-      : info.loggedIn
-        ? "active"
-        : "signed_out") as MachineAccountStatus,
+    status: (kept ? row.status : info.loggedIn ? "active" : "signed_out") as MachineAccountStatus,
     statusUnknown: info.statusUnknown === true,
+    signedOut: kept ? (row.signedOut ?? null) : info.loggedIn ? null : (info.signedOut ?? null),
     authMethod: info.authMethod ?? row?.authMethod ?? null,
     providerOrgId: info.providerOrgId ?? row?.providerOrgId ?? null,
     orgName: info.orgName ?? row?.orgName ?? null,
@@ -897,6 +894,7 @@ async function settleAccount(
         ...(sibling ? loginPermissions(sibling) : {}),
         shared,
         ...usage,
+        ...(status === "active" ? { signedInAt: now } : {}),
         updatedAt: now,
       })
       .where(
@@ -934,15 +932,28 @@ async function settleAccount(
     status === row.status &&
     shared === row.shared &&
     state.statusUnknown === row.statusUnknown &&
+    (state.signedOut?.at ?? null) === (row.signedOut?.at ?? null) &&
     state.authMethod === row.authMethod &&
     state.providerOrgId === row.providerOrgId &&
     state.orgName === row.orgName;
   if (same && !reading) return { row, released: [], changed: false };
   const [fresh] = await db
     .update(machineAccounts)
-    .set({ email, plan, keyHint, ...state, shared, ...usage, updatedAt: now })
+    .set({
+      email,
+      plan,
+      keyHint,
+      ...state,
+      shared,
+      ...usage,
+      ...(row.status !== "active" && status === "active" ? { signedInAt: now } : {}),
+      updatedAt: now,
+    })
     .where(and(eq(machineAccounts.orgId, orgId), eq(machineAccounts.id, row.id)))
     .returning();
+  // Its people hear it at once, not at the sweep's next look.
+  if (row.status === "active" && status === "signed_out")
+    await queueTeamWatch(db, orgId, `signed_out:${row.id}:${now.getTime()}`);
   const released = await unshare(db, orgId, row, shared, now);
   const moved = usageMoved(row.usage, usage.usage);
   // No reading is room: what paused on the old plan's reading goes on.
@@ -1348,13 +1359,15 @@ const sharedSignInProtocol = (kind: string) =>
       ? SHARED_GEMINI_PROTOCOL
       : kind === "grok"
         ? SHARED_GROK_PROTOCOL
-        : SHARED_ACCOUNTS_PROTOCOL;
+        : kind === "opencode"
+          ? SHARED_OPENCODE_PROTOCOL
+          : SHARED_ACCOUNTS_PROTOCOL;
 
 /**
  * Whether a new sign-in of that kind on the computer thinks for all of its owner's agents there (protocol 29):
  * every one where the agents are the runner's own user; where each is its own OS user (system mode), as
- * `SHARED_SIGN_INS` says (ChatGPT's from protocol 38, Gemini's from 58, Grok Build's from 67, never Cursor's nor
- * OpenCode's).
+ * `SHARED_SIGN_INS` says (ChatGPT's from protocol 38, Gemini's from 58, Grok Build's from 67, an OpenCode key from
+ * 104, never Cursor's nor Devin's).
  */
 export function sharesSignIns(
   machine: Pick<MachineRow, "protocol" | "executors">,
@@ -1362,8 +1375,8 @@ export function sharesSignIns(
 ): boolean {
   if (machine.protocol < SHARED_ACCOUNTS_PROTOCOL) return false;
   if (machine.executors?.mode !== "system") return true;
-  // Devin's (ADR 0253): one login per agent there, as Cursor's and OpenCode's.
-  if (which === "cursor" || which === "opencode" || which === "devin") return false;
+  // Devin's (ADR 0253): one login per agent there, as Cursor's.
+  if (which === "cursor" || which === "devin") return false;
   return machine.protocol >= sharedSignInProtocol(which) && SHARED_SIGN_INS[which];
 }
 
@@ -1425,7 +1438,11 @@ export async function noteAccountFailure(
       kind: machineAccounts.kind,
       authMethod: machineAccounts.authMethod,
     });
-  if (row) await recordAccountFailure(db, { ...failure, ...row });
+  if (!row) return;
+  await recordAccountFailure(db, { ...failure, ...row });
+  // A refusal while its status can't be read may be a sign-in that ended: looked at now, once in 10 minutes.
+  if (failure.cause === "auth_rejected")
+    await queueTeamWatch(db, failure.orgId, `refused:${failure.accountId}:${Math.floor(Date.now() / 600_000)}`);
 }
 
 /** One row of the organization's accounts, on that machine, whatever its status. */
@@ -1899,18 +1916,24 @@ export async function accountLoginStatus(
       error: "That's another account. This one stays signed out.",
       ...(email ? { signedInAs: email } : {}),
       ...(duplicate
-        ? { duplicate: { label: duplicate.label, account: await accountViewOf(deps.db, orgId, duplicate, userId) } }
+        ? {
+            duplicate: {
+              label: accountDisplayName({ ...duplicate, ownerId: duplicate.createdBy }, userId),
+              account: await accountViewOf(deps.db, orgId, duplicate, userId),
+            },
+          }
         : {}),
     };
   }
   if (settled.duplicate) {
     await removeOnComputer(deps, orgId, machine.id, [{ kind: info.kind, id: info.id }]);
     if (settled.changed) await publishAccountsChanged(deps.pubsub, orgId, machine.id);
+    const label = accountDisplayName({ ...settled.duplicate, ownerId: settled.duplicate.createdBy }, userId);
     return {
       state: "failed",
-      error: `That account is already on this computer (${settled.duplicate.label}).`,
+      error: `That account is already on this computer (${label}).`,
       duplicate: {
-        label: settled.duplicate.label,
+        label,
         account: await accountViewOf(deps.db, orgId, settled.duplicate, userId),
       },
     };

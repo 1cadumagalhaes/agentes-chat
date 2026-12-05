@@ -4,8 +4,8 @@
  * person's own address, ADR 0265 §4, changed with the picker inline), the phone's QR code (a one-time sign-in made
  * with the window's own session, asked again while it shows) and inviting someone from the team; while something keeps
  * reach from working, only that with its one fix (the phone and the invite would lead nowhere); off, one row with Turn
- * on, which opens the same picker; its backups (every night, with Back up now, Restore… and Show in Finder under it; a
- * copy elsewhere). What is done rarely and stops it (Stop, Stop running here…, Erase and start over…) is in the menu
+ * on, which opens the same picker; its backups (every night, with Back up now, Restore and Show in Finder under it; a
+ * copy elsewhere). What is done rarely and stops it (Stop, Stop running it here, Erase and start over) is in the menu
  * beside Restart, each asking first. Its versions and Jev's key live in App settings › About.
  */
 import { heldWhole } from "@agenteschat/client/lib/format";
@@ -64,7 +64,7 @@ function Running({ local, ctx }: { local: LocalServerStatus; ctx: SettingsContex
   const [busy, run] = usePending<"restart" | "stop" | "start" | "backup" | "restore">();
   const [stopAsk, setStopAsk] = useState(false);
   const [stopping, setStopping] = useState(false);
-  // The backup "Restore…" goes back to, while its dialog is open.
+  // The backup "Restore" goes back to, while its dialog is open.
   const [restoring, setRestoring] = useState<string | null>(null);
   const erase = useEraseHere(local, busy !== null);
   const address = local.publicUrl ?? local.url ?? "";
@@ -572,7 +572,7 @@ function PhoneRow({ address }: { address: boolean }) {
   );
 }
 
-/** agentes.chat on this computer, stopped running here ("Stop running it here…"): its data stays, Start brings it. */
+/** agentes.chat on this computer, stopped running here ("Stop running it here"): its data stays, Start brings it. */
 function StoppedHere({ local }: { local: LocalServerStatus }) {
   const { t } = useTranslation();
   const host = useHost();
@@ -614,7 +614,7 @@ function StoppedHere({ local }: { local: LocalServerStatus }) {
 const MOVING: ReadonlySet<LocalServerStatus["phase"]> = new Set(["starting", "updating", "restarting"]);
 
 /**
- * "Erase and start over…", an item of the server's menu: one question, then the server here stops, its folder moves
+ * "Erase and start over", an item of the server's menu: one question, then the server here stops, its folder moves
  * whole to `eraseTo` (its data kept there) and the first run offers a new setup. A folder that couldn't move leaves it
  * stopped, data in place. The dialog renders beside the menu, which closes as it opens.
  */

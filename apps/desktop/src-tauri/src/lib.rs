@@ -896,6 +896,7 @@ pub fn run() {
             menus::context_menu,
             cover::page_ready,
             cover::cover_retry,
+            cover::cover_moved,
             cover::cover_hide,
             cover::cover_hold,
             cover::cover_server,

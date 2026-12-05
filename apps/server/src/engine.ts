@@ -86,6 +86,7 @@ import {
   createSandboxToolSource,
   createSayNowToolSource,
   createScheduleToolSource,
+  createSendFileToolSource,
   createSessionScreening,
   createSetStatusToolSource,
   createSetupToolSource,
@@ -528,6 +529,8 @@ export function buildEngine(o: EngineOptions) {
       // Runs nobody called by name may stay quiet (reply-policy.ts): listed only for them.
       createPassToolSource(),
       createArtifactToolSource(artifacts),
+      // A Drive file to an upload address an app handed out, from the server, for every brain.
+      createSendFileToolSource({ ...artifacts, fetch: outboundFetch({ resolveHost: o.resolveHost }) }),
       // Spreadsheets, presentations and canvases agents edit with people, and images onto a canvas (ADR 0196, 0197);
       // pictures from the web are downloaded through the public-address guard (ADR 0196 §8).
       createLiveFileToolSource({ artifacts, live, images, web: { resolveHost: o.resolveHost } }),
@@ -540,7 +543,7 @@ export function buildEngine(o: EngineOptions) {
       // Setting up the workspace from the chat: Connect cards a person clicks, channels with Undo, new agents proposed.
       createSetupToolSource({
         pubsub: adapters.pubsub,
-        ai: { gateway },
+        ai: { gateway, machines: machineHub },
         context,
         catalog: { oauthApps: connectorDeps.oauthApps, mail: adapters.mail, composio },
         server: { publicUrl: config.PUBLIC_URL, secret: config.AGENTES_SECRET },

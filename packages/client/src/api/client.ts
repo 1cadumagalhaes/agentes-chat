@@ -757,6 +757,12 @@ export interface ApiClient {
       plan?: string,
     ): Promise<{ url: string; expiresAt: string }>;
     /**
+     * The sealed address of what the billing service takes off the workspace's plans for you (owners and admins; ADR
+     * 0079): the browser reads it with its own cookies, adding `locale`, within 5 minutes. `billing.off` 404 on a
+     * server without billing.
+     */
+    billingOffer(orgId: string): Promise<{ url: string; expiresAt: string }>;
+    /**
      * Its payer moves the workspace's plan to `to`, another workspace where they manage billing that has no plan in
      * force (ADR 0079): the billing service moves it within a minute. `billing.off` 404 on a server without billing.
      */
@@ -1351,6 +1357,8 @@ export interface ApiClient {
     undoLink(token: string): Promise<{ unlinked: boolean; login: string }>;
     /** The server's owner: removes the app made from Settings. */
     removeSettings(): Promise<GitHubAppSetup>;
+    /** The server's owner: this server's callback URL was added in the app's settings on GitHub. */
+    addCallback(): Promise<GitHubAppSetup>;
     /** Repositories the organization's GitHub reaches, by account. */
     repositories(orgId: string): Promise<GitHubRepositories>;
     /** The organizations the GitHub connection reaches now, and GitHub's page to grant more (admins). */

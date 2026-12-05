@@ -358,6 +358,16 @@ export function ThreadsPage({ initialTab, initialChannel }: { initialTab?: Threa
         {selected.length > 0 && (
           <SelectionBar label={t("threads.selection")}>
             <span className="drive-selbar__count">{t("threads.selected", { count: selected.length })}</span>
+            {selected.length < threads.length && (
+              <Button
+                size="sm"
+                variant="ghost"
+                icon="checks"
+                onClick={() => setPicked(new Set(threads.map((x) => x.id)))}
+              >
+                <span className="drive-selbar__label">{t("threads.selectAll", { count: threads.length })}</span>
+              </Button>
+            )}
             {tab === "archived" ? (
               <Button size="sm" variant="ghost" icon="unarchive" onClick={() => bulk("unarchive")}>
                 <span className="drive-selbar__label">{t("threads.actions.unarchive")}</span>

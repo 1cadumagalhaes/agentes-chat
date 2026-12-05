@@ -19,6 +19,7 @@ import { OUTSIDE_RUN_ERRORS, outsideRoutineFailure, ROUTINE_RETRY_AFTER_MS } fro
 import {
   enqueueTeamWatches,
   runTeamWatch,
+  SETUP_TOKEN_LIFE_MS,
   TEAM_WATCH_DAILY_ROWS,
   TEAM_WATCH_JOB,
   teamWatchLane,
@@ -361,6 +362,16 @@ describe("what it tells", () => {
     await watch(new Date(NOW.getTime() + 10 * MIN));
     expect((await rows())[0]?.doneAt).not.toBeNull();
     expect(f.provider.calls).toHaveLength(0);
+  });
+
+  test("a sign-in nobody named is told by its email and plan, never its automatic name", async () => {
+    f = await setup({ rightHand: true });
+    await plan({ label: "Claude 3", email: "ana@example.com", plan: "team" });
+    await watch();
+    expect((await rows())[0]?.latest).toMatchObject({
+      names: ["ana@example.com · Team"],
+      text: "O login de ana@example.com · Team acabou.",
+    });
   });
 
   test("put away with Feito, the same problem never returns, and a new one of that cause does", async () => {
@@ -711,13 +722,13 @@ describe("what it tells", () => {
     expect(await pushes()).toBe(2);
   });
 
-  test("a plan on a busy computer is told though its row never rests, and again when it ends after working", async () => {
+  test("a plan on a busy computer is told though its row never rests, and again at once when it ends after working", async () => {
     f = await setup({ rightHand: true });
     // Its row moved a minute ago, its last turn an hour ago.
     const accountId = await plan({ updatedAt: ago(MIN) });
     await watch();
     expect(await rows()).toHaveLength(1);
-    // Signed out a moment after a turn: a blip tells nobody yet.
+    // Signed out a moment after a turn: the runner says so only on a conclusive look, so it is told at once.
     const again = new Date(NOW.getTime() + 5 * HOUR);
     await f.db
       .update(schema.machineAccounts)
@@ -729,10 +740,87 @@ describe("what it tells", () => {
       .update(schema.machineAccounts)
       .set({ status: "signed_out" })
       .where(eq(schema.machineAccounts.id, accountId));
-    await watch(new Date(again.getTime() + 10 * MIN));
-    expect(await rows()).toHaveLength(1);
-    await watch(new Date(again.getTime() + 30 * MIN));
+    await watch(new Date(again.getTime() + MIN));
     expect(await rows()).toHaveLength(2);
+  });
+
+  test("a plan's sign-in that ended is told at once with no right hand, pushed, to an admin once its owner left", async () => {
+    f = await setup();
+    const admin = await addMember(f.db, f.org.id, "admin", "bia");
+    await registerPushDevice(f.db, f.owner.id, {
+      token: "ExponentPushToken[ana-phone-0002]",
+      platform: "ios",
+      locale: "pt-BR",
+    });
+    // Signed out a minute after its last turn: no grace.
+    const accountId = await plan({ lastUsedAt: ago(MIN) });
+    expect(await enqueueTeamWatches(f.db, NOW)).toBe(1);
+    await watch();
+    expect(await rows()).toMatchObject([
+      { userId: f.owner.id, waiting: true, actors: [], source: { accountId }, latest: { reason: "sign_in" } },
+    ]);
+    expect(await pushes()).toBe(1);
+    expect((await rows()).some((r) => r.userId === admin.id)).toBe(false);
+    await f.close();
+
+    // Nobody's plan any more (its owner left): whoever may set the workspace up hears it.
+    f = await setup();
+    await plan({ createdBy: null });
+    await watch();
+    expect((await rows())[0]?.userId).toBe(f.owner.id);
+    await f.close();
+
+    // Its owner left the workspace, their user kept: the admin told never reads that owner's email.
+    f = await setup();
+    const gone = await addMember(f.db, f.org.id, "member", "caio");
+    await f.db
+      .delete(schema.organizationMembers)
+      .where(and(eq(schema.organizationMembers.orgId, f.org.id), eq(schema.organizationMembers.userId, gone.id)));
+    await plan({ createdBy: gone.id, label: "Claude 3", email: "caio@example.com", plan: "team" });
+    await watch();
+    expect(await rows()).toMatchObject([{ userId: f.owner.id, latest: { names: ["Claude · Team"] } }]);
+  });
+
+  test("a plan whose status can't be read while its turns are refused for their sign-in is told", async () => {
+    f = await setup({ rightHand: true });
+    const refused = {
+      status: "active",
+      statusUnknown: true,
+      lastFailureCause: "auth_rejected",
+      lastFailureAt: ago(10 * MIN),
+      lastSuccessAt: ago(HOUR),
+    };
+    // Worked again after the refusal: nothing wrong.
+    await plan({ ...refused, lastSuccessAt: ago(5 * MIN) });
+    await watch();
+    expect(await rows()).toHaveLength(0);
+    const accountId = await plan(refused);
+    await watch();
+    expect(await rows()).toMatchObject([{ source: { accountId }, latest: { reason: "sign_in" } }]);
+  });
+
+  test("a Claude token that ends within 3 days is told ahead, once, and leaves once signed in again", async () => {
+    f = await setup();
+    const almostAYear = ago(SETUP_TOKEN_LIFE_MS - 2 * 24 * HOUR);
+    // The CLI's own sign-in keeps no end date: never told ahead.
+    await plan({ status: "active", authMethod: "cli_login", signedInAt: almostAYear });
+    const accountId = await plan({ status: "active", authMethod: "setup_token", signedInAt: almostAYear });
+    expect(await enqueueTeamWatches(f.db, NOW)).toBe(1);
+    await watch();
+    await watch(new Date(NOW.getTime() + HOUR));
+    expect(await rows()).toMatchObject([
+      {
+        userId: f.owner.id,
+        source: { accountId },
+        latest: {
+          reason: "sign_in_soon",
+          text: "O login de Trabalho acaba em até 3\u00a0dias. Entre de novo antes disso.",
+        },
+      },
+    ]);
+    await f.db.update(schema.machineAccounts).set({ signedInAt: NOW }).where(eq(schema.machineAccounts.id, accountId));
+    await watch(new Date(NOW.getTime() + 2 * HOUR));
+    expect((await rows())[0]?.doneAt).not.toBeNull();
   });
 
   test("at most three new rows a person a day, the rest told on a later day", async () => {
@@ -801,16 +889,16 @@ describe("a computer's own sign-in (ADR 0177 addendum)", () => {
     expect(f.provider.calls).toHaveLength(0);
   });
 
-  test("with the switch off or no right hand it is still told, with nobody's name on it; a plan's sign-in is not", async () => {
+  test("with the switch off or no right hand it is still told, with nobody's name on it, a plan's sign-in too", async () => {
     f = await setup({ rightHand: true });
     await setSwitch(false);
-    await plan();
+    await plan({ lastUsedAt: ago(2 * HOUR) });
     await signedOut();
     expect(await enqueueTeamWatches(f.db, NOW)).toBe(1);
     await watch();
     const all = await rows();
     expect(all).toHaveLength(1);
-    expect(all[0]).toMatchObject({ actors: [], latest: { names: ["Claude Code no Mac da Ana"] } });
+    expect(all[0]).toMatchObject({ actors: [], latest: { names: ["Trabalho", "Claude Code no Mac da Ana"] } });
     await f.close();
 
     f = await setup();

@@ -30,6 +30,7 @@ import {
   type IconName,
   PixelStop,
   ProviderLogo,
+  RoleMark,
   WAVE_SECONDS,
 } from "@agenteschat/ui";
 import { useQueryClient } from "@tanstack/react-query";
@@ -490,6 +491,69 @@ export function RoutineTag({
         </button>
       )}
     </>
+  );
+}
+
+/** A reminder's tile: the bell's red on the phone's tiles (its `TILE_COLORS`), in the agents' dither. */
+const REMINDER_TILE = "#e0453a";
+
+/** What a message's head opens (`MessageHead`): a routine's run, or a reminder (`forName` null: for the viewer). */
+export type MessageHeadOf =
+  | { kind: "routine"; routine: RoutineReply; report: { open: boolean; onToggle: () => void } | null }
+  | { kind: "reminder"; routineId: string | null; forName: string | null };
+
+/**
+ * The top of a message a routine left, as the phone draws it (its `RoutineHead`): the routine's tile (Routines' own
+ * indigo, in the agents' dither) as tall as its name's line and beside it, "Routine" under the name ("Routine · See the
+ * report" when the run left one), then a hairline over the words. A reminder's opens the same way with the bell's red
+ * tile, "Reminder" and whom it is for: its routine is named with its own words, which follow. A link stretched over the
+ * whole head opens the routine in its details; "See the report" unfolds the report.
+ */
+export function MessageHead({ of }: { of: MessageHeadOf }) {
+  const { t } = useTranslation();
+  const routine = of.kind === "routine";
+  const id = routine ? of.routine.id : of.routineId;
+  const title = routine ? of.routine.name : t("channel.reminder");
+  const kind = routine
+    ? t("channel.routineKind")
+    : of.forName
+      ? t("channel.reminderFor", { name: of.forName })
+      : t("channel.reminderForYou");
+  const report = routine ? of.report : null;
+  const name = <span className="msg-head__name">{title}</span>;
+  return (
+    <div className="msg-head">
+      <RoleMark
+        color={routine ? "indigo" : REMINDER_TILE}
+        icon={routine ? "routines" : "bell"}
+        size={20}
+        className="msg-head__tile"
+      />
+      <span className="msg-head__words">
+        {id ? (
+          <DetailsLink
+            item={{ kind: "routine", id }}
+            className="msg-head__open"
+            title={t(routine ? "channel.routineTagTip" : "channel.reminderTip")}
+          >
+            {name}
+          </DetailsLink>
+        ) : (
+          name
+        )}
+        <span className="msg-head__kind">
+          {kind}
+          {report && (
+            <>
+              {" · "}
+              <button type="button" className="msg-head__report" aria-expanded={report.open} onClick={report.onToggle}>
+                {report.open ? t("channel.routineReportHide") : t("channel.routineReport")}
+              </button>
+            </>
+          )}
+        </span>
+      </span>
+    </div>
   );
 }
 

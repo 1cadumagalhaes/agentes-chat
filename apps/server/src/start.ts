@@ -102,6 +102,7 @@ import {
   setRestrictionNotices,
   setScreenJudgments,
   setServerLending,
+  setServerStartedAt,
   setSurface,
   setWakeAtRunStart,
   setWorkspaceComputers,
@@ -451,6 +452,7 @@ async function boot(
     log.warn("OUTBOUND_ALLOW_HOSTS and OUTBOUND_ALLOW_CIDRS are ignored on agentes.chat Cloud");
   // Per-process caches for agent/org/channel config, scopes, connections, credential rows (30 s TTL).
   enableCaches();
+  setServerStartedAt();
   // A write in any process (the app, a worker) clears what every process cached of it.
   shareCacheInvalidations(adapters.pubsub);
   // OpenRouter's public model list (ADR 0087): read only while a workspace has an OpenRouter key.

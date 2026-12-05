@@ -44,8 +44,9 @@ describe("swiping a message to answer it", () => {
     expect(chat).not.toContain("NATIVE_MENU && !m.local");
     // Its menu then holds what works before the server has it: no reactions, no empty palette.
     const menu = src("features/chat/MessageMenu.tsx");
-    expect(menu).toContain("reactions={context.message.local ? NO_REACTIONS : QUICK_REACTIONS}");
-    expect(menu).toContain("{reactions.length > 0 ? (");
+    expect(menu).toContain("items: context.message.local ? NO_REACTIONS : QUICK_REACTIONS,");
+    const system = src("ui/SystemMenu.tsx");
+    expect(system).toContain("{palette && palette.items.length > 0 ? (");
     // Built once a finger lands on the row (or with a screen reader on), never for every row a scroll mounts: until
     // then the row has the menu's frame and none of its views, nor what they read.
     expect(menu).toContain("onArm={armed ? undefined : arm}");
@@ -55,8 +56,9 @@ describe("swiping a message to answer it", () => {
       expect({ read, beforeTouch: shell.includes(read) }).toEqual({ read, beforeTouch: false });
     // A plain box around the row, never expo-router's Link: its native view takes `display: contents`, and in there the
     // row's frames went stale as its words changed size (a long message's bubble drew empty space under its words).
-    expect(menu).toContain("<NativeLinkPreview previewActivationPath={undefined}>");
-    expect(menu).not.toMatch(/<Link[\s.>]/);
+    expect(menu).toContain("<SystemMenu actions=");
+    expect(system).toContain("<NativeLinkPreview previewActivationPath={undefined}>");
+    for (const file of [menu, system]) expect(file).not.toMatch(/<Link[\s.>]/);
   });
 });
 

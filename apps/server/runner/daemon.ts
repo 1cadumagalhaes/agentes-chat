@@ -40,6 +40,7 @@ import {
   type RunnerReportParts,
   type RunnerToolchains,
   type RunnerTools,
+  SHARED_LOGIN_SETTLE_MS,
   TASK_LIMIT_BOUNDS,
   type TaskRoomReport,
 } from "@agenteschat/adapters/machine-protocol";
@@ -618,6 +619,10 @@ export class RunnerDaemon implements RequestObserver {
   private sharedLoginRetry: ReturnType<typeof setTimeout> | null = null;
   /** The check asked again for a turn that made the first agent's user (`recheckSharedLogin`). */
   private sharedLoginRecheck: Promise<void> | null = null;
+  /** The latest check asked: a turn that came before its first answer waits for it (`recheckSharedLogin`). */
+  private sharedLoginChecking: Promise<void> | null = null;
+  /** When this runner or the login's switch started: until `SHARED_LOGIN_SETTLE_MS` after, a check not passed settles. */
+  private sharedLoginSince = 0;
   /** Deleted agents cleared from the sign-ins by this process: each frame lists them all again. */
   private readonly swept = new Set<string>();
   /** The agents' desktops (ADR 0058): they outlive sessions and this process. */
@@ -799,6 +804,7 @@ export class RunnerDaemon implements RequestObserver {
             sharedLogin: {
               ready: () => this.sharedLoginReady,
               turnsReady: () => this.sharedLoginTurnsReady,
+              settling: () => this.sharedLoginSettling,
               launcher: (id: string) => accountUsers.launcher(id),
               remove: (id: string) => accountUsers.remove(id),
             },
@@ -878,6 +884,18 @@ export class RunnerDaemon implements RequestObserver {
     return this.sharedLoginBlocked === null && this.stored?.claudeSharedLogin !== undefined;
   }
 
+  /**
+   * Its switch is on and the check hasn't passed since this runner or the switch started a short while ago (an update's
+   * restart, a busy boot): a turn is told to come back, never that the login is off.
+   */
+  private get sharedLoginSettling() {
+    return (
+      this.stored?.claudeSharedLogin !== undefined &&
+      this.sharedLoginBlocked !== null &&
+      this.now() - this.sharedLoginSince < SHARED_LOGIN_SETTLE_MS
+    );
+  }
+
   /** What `hello` says of Claude's own login for all agents. Waiting for an agent's user is no failure. */
   private loginHello() {
     const blocked = this.sharedLoginBlocked;
@@ -894,6 +912,7 @@ export class RunnerDaemon implements RequestObserver {
    * ask meanwhile, so that turn waits seconds rather than for the next run.
    */
   private recheckSharedLogin(): Promise<void> {
+    if (this.sharedLoginBlocked === undefined) return this.sharedLoginChecking ?? Promise.resolve();
     if (this.sharedLoginBlocked === SELF_CHECK_DEFERRED) {
       this.sharedLoginRecheck ??= this.checkSharedLogin().finally(() => {
         this.sharedLoginRecheck = null;
@@ -913,7 +932,12 @@ export class RunnerDaemon implements RequestObserver {
    * Claude's own login for all agents is offered only while this says so. `hello` carries the answer, so a new one
    * reaches the server with a new connection; with the switch on it changes rarely, and turns resume from there.
    */
-  private async checkSharedLogin() {
+  private checkSharedLogin(): Promise<void> {
+    this.sharedLoginChecking = this.runSharedLoginCheck();
+    return this.sharedLoginChecking;
+  }
+
+  private async runSharedLoginCheck() {
     const users = this.accountUsers;
     const config = this.stored;
     if (!users || !config?.claudeSharedLogin) return;
@@ -1046,6 +1070,7 @@ export class RunnerDaemon implements RequestObserver {
     this.applyStored(stored, null, true);
     if (this.accountUsers) {
       this.accountUsers.sweep();
+      this.sharedLoginSince = this.now();
       void this.checkSharedLogin();
       const check = setInterval(() => void this.checkSharedLogin(), SELF_CHECK_EVERY_MS);
       check.unref?.();
@@ -1284,6 +1309,7 @@ export class RunnerDaemon implements RequestObserver {
     }
     if (!initial && JSON.stringify(prev?.claudeSharedLogin) !== JSON.stringify(next?.claudeSharedLogin)) {
       this.sharedLoginBlocked = undefined;
+      this.sharedLoginSince = this.now();
       this.keepHosted(this.agents);
       const methods = this.accounts.claudeLoginMethods();
       if (JSON.stringify(methods) !== JSON.stringify(loginMethods)) this.session?.connection.reconnect();

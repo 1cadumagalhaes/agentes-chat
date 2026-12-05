@@ -744,12 +744,7 @@ const STEP_SCHEMA: JsonSchema = {
 };
 
 /** A `browser_do` step from the model's input (unknown fields dropped). */
-function stepOf(v: unknown): ScreenStep | null {
-  const out = screenStepOf(v, VERBS);
-  // The browser scrolls the page: a scroll's target (scrolling over an element, on a desktop) isn't looked for.
-  if (out?.do === "scroll") delete out.target;
-  return out;
-}
+const stepOf = (v: unknown): ScreenStep | null => screenStepOf(v, VERBS);
 
 /** Without a judge, words can't be matched: only numbers and exact names work. */
 const NO_JUDGE: Judge = {
@@ -1762,6 +1757,11 @@ export function createBrowserToolSource(deps: BrowserToolDeps): ToolSource & { r
         properties: {
           direction: { type: "string", enum: ["up", "down", "left", "right"] },
           pixels: { type: "integer", minimum: 50, maximum: 10_000, description: "Default 800." },
+          target: {
+            ...targetProp,
+            description:
+              "A list or panel that scrolls inside the page (a chat list, a sidebar): its number (`e7`) or words. Without it the page scrolls.",
+          },
         },
         required: ["direction"],
         additionalProperties: false,
@@ -1770,6 +1770,7 @@ export function createBrowserToolSource(deps: BrowserToolDeps): ToolSource & { r
         do: "scroll",
         direction: str(input.direction) as ScreenStep["direction"],
         pixels: int(input.pixels, 800, 50, 10_000),
+        ...(str(input.target).trim() ? { target: str(input.target) } : {}),
       }),
     ),
     tool(
@@ -1979,7 +1980,8 @@ export function createBrowserToolSource(deps: BrowserToolDeps): ToolSource & { r
         if (!r.ok) return { content: neutralizeUntrusted(r.text), isError: true };
         const url = urlOf(r.data);
         const saved = {
-          content: `Saved ${path} in your folder.${emulatedLine(linked.emulated())}`,
+          // A computer brain (Claude Code, Codex) sees pictures only when it opens them with its own Read.
+          content: `Saved ${path} in your folder.${ctx.bridge ? " Open it with your own Read tool to look at it." : ""}${emulatedLine(linked.emulated())}`,
           data: { ...(url ? { url } : {}), path },
         };
         if (input.share !== true) return { ...saved, content: `${saved.content} ${SHARE_HINT}` };

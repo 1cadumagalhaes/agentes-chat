@@ -1,3 +1,4 @@
+import type { ApiClient } from "../api/client";
 import type { Message, ThreadInfo, ThreadStartMeta } from "../api/types";
 import { clockHour } from "./format";
 import { plainLine } from "./markdown";
@@ -271,4 +272,20 @@ export function threadAnchor(t: Pick<ThreadInfo, "id" | "channelId" | "state" | 
   if (t.state === "archived") return null;
   const ctx = t.context;
   return ctx && !ctx.moved && ctx.channelId === t.channelId ? ctx.firstMessageId : t.id;
+}
+
+/** Stops the agent runs still going in these threads (the chat's "Parar"), before "Parar e fechar" closes them. */
+export async function stopThreadWork(
+  api: Pick<ApiClient, "agents">,
+  orgId: string,
+  threads: Pick<ThreadInfo, "id" | "channelId" | "working">[],
+) {
+  for (const thread of threads.filter((x) => x.working)) {
+    const runs = (await api.agents.activeRuns(orgId, thread.channelId).catch(() => null)) ?? [];
+    await Promise.all(
+      runs
+        .filter((r) => r.threadId === thread.id)
+        .map((r) => api.agents.cancelRun(orgId, r.runId).catch(() => undefined)),
+    );
+  }
 }

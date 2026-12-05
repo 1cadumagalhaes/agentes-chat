@@ -13,7 +13,7 @@ import { notification } from "./fakes/notifications";
 import { renderApp, screen, settle, showIn } from "./render";
 
 /**
- * Agora (ADR 0128 addendum of 2026-11-14): a button beside "Ir para…" whose glyph says the workspace's state, and its
+ * Agora (ADR 0128 addendum of 2026-11-14): a button beside "Ir para" whose glyph says the workspace's state, and its
  * list: what waits on you, who works and what is on hold, one line a row, the row opening its place.
  */
 
@@ -527,7 +527,7 @@ describe("the rail and the Mac app", () => {
     }
   });
 
-  test("in the Mac app, Ir para… and Agora stay in the tool column: the title bar holds the toggle, back and forward alone", async () => {
+  test("in the Mac app, Ir para and Agora stay in the tool column: the title bar holds the toggle, back and forward alone", async () => {
     const w = window as { __agentesDesktop?: unknown; __TAURI_INTERNALS__?: unknown };
     w.__agentesDesktop = { version: "0.6.0" };
     w.__TAURI_INTERNALS__ = { invoke: async (cmd: string) => (cmd === "this_mac" ? { orgs: [] } : {}) };
@@ -540,7 +540,7 @@ describe("the rail and the Mac app", () => {
         "Avançar",
       ]);
       const column = within(nav()).getByRole("toolbar", { name: "Ferramentas" });
-      expect(within(column).getByRole("button", { name: "Ir para…" })).toBeTruthy();
+      expect(within(column).getByRole("button", { name: "Ir para" })).toBeTruthy();
       expect(within(column).getByRole("button", { name: "Agora" })).toBeTruthy();
     } finally {
       delete w.__agentesDesktop;

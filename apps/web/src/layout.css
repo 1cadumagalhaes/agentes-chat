@@ -1254,6 +1254,12 @@ html:not([data-pointer]) .sidebar__user:focus-visible {
 .channel__messages .ac-msg--mentions-me:hover {
   background: color-mix(in srgb, var(--attention) 13%, transparent);
 }
+/* Its plate reaches half a turn over and under the words, as on the phone (4 past them was tight): the row's own
+   `--msg-block`, which its padding takes and the list pays back, so the words stay where they were. A bubble says
+   the mention itself. */
+.channel__messages > .ac-msg--mentions-me:not([data-look="bubbles"]) {
+  --msg-block: calc(var(--msg-turn-gap) / 2);
+}
 /* My own rows (`.ac-msg--own`): files and the thread line hang under the bubble on its right edge. */
 .ac-msg--own .artifact-cards {
   justify-content: flex-end;
@@ -2233,8 +2239,24 @@ html:not([data-pointer]) .artifact-tile__open:focus-visible {
   background: none;
   box-shadow: none;
 }
-/* On a phone: pictures two to a row; a file the whole row, since its name wraps whole and half a row would take it a
-   word a line (a table's cover keeps two columns, the rest wouldn't read); alone, the whole width up to its size. */
+/* Among other files a video is a tile like a picture's: the tiles' box, its frame cut to it, so every row keeps one
+   height and the tiles line up in columns. Its own shape only when it is alone (the kit's `.ac-video--tile`). */
+.artifact-cards > .artifact-tile[data-kind="video"]:not(:only-child) {
+  width: var(--tile-w);
+}
+.artifact-cards > .artifact-tile[data-kind="video"]:not(:only-child) .ac-video--tile {
+  width: 100%;
+  max-width: none;
+}
+.artifact-cards > .artifact-tile[data-kind="video"]:not(:only-child) .ac-video--tile:not([data-full]) .ac-video__media {
+  width: 100%;
+  height: var(--tile-cover);
+  aspect-ratio: auto;
+  object-fit: cover;
+}
+/* On a phone: pictures and videos two to a row; a file the whole row, since its name wraps whole and half a row would
+   take it a word a line (a table's cover keeps two columns, the rest wouldn't read); alone, the whole width up to its
+   size. */
 @media (max-width: 640px) {
   .artifact-tile {
     --tile-w: calc(50% - 5px);
@@ -2242,6 +2264,9 @@ html:not([data-pointer]) .artifact-tile__open:focus-visible {
   }
   .artifact-tile:not([data-media]) {
     --tile-w: 100%;
+  }
+  .artifact-tile[data-kind="video"] {
+    --tile-w: calc(50% - 5px);
   }
   .artifact-tile--more {
     min-height: var(--control-h-md);
@@ -4896,12 +4921,10 @@ html:not([data-pointer]) .sidebar__org-button:focus-visible {
   font-size: 12px;
 }
 
-/* Settings: a grouped left sub-nav + one section. */
+/* Settings: a grouped left sub-nav + one section, across the work area with every page's side room (`--page-x`). */
 .settings {
   display: flex;
   gap: 40px;
-  max-width: 1120px;
-  margin: 0 auto;
   padding: var(--page-top) var(--page-x) 96px;
   align-items: flex-start;
 }
@@ -5033,17 +5056,14 @@ html:not([data-pointer]) .settings__link:focus-visible {
 }
 /*
  * Side by side the nav and the section are columns that scroll on their own (`.page-split`). The section's column runs
- * to the work area's right edge, so the wheel scrolls it there too, and its text keeps the old width: the page's
- * centred 1120px, its side room every page's (`--page-x`, or half of what the window has past 1120px). The page's top
- * room moves into the columns, so they scroll up to the window's top. Both keep room for the shadows and focus rings
+ * to the work area's right edge, so the wheel scrolls it there too, and both keep every page's side room (`--page-x`).
+ * The page's top room moves into the columns, so they scroll up to the window's top. Both keep room for the shadows and focus rings
  * at their edges, which their scroll would cut. A strip in the section runs out over the section's own room on the
  * left, beside the nav, and no further (`--bleed`): past it the column would scroll sideways.
  */
 @media (min-width: 941px) and (min-height: 560px) {
   .settings {
-    max-width: none;
-    margin: 0;
-    padding: 0 0 0 max(var(--page-x), calc(50% - 532px));
+    padding: 0 0 0 var(--page-x);
   }
   .settings__nav {
     flex-basis: 228px;
@@ -5053,7 +5073,7 @@ html:not([data-pointer]) .settings__link:focus-visible {
   .settings__body {
     --bleed: 12px;
     margin-left: calc(-1 * var(--bleed));
-    padding: var(--page-top) max(var(--page-x), calc(100% - 1064px)) 96px var(--bleed);
+    padding: var(--page-top) var(--page-x) 96px var(--bleed);
   }
 }
 .settings__section {
@@ -7231,6 +7251,95 @@ html:not([data-pointer]) .sidebar__jump:focus-visible {
   color: var(--ink);
 }
 
+/* A routine's or a reminder's message opens with its head (`MessageHead`), as on the phone: the tile as tall as the
+   name's line and beside it alone, the kind under the name, and a hairline 12 over the words. The name and the kind
+   are one line each. In the words' own column, whatever the look: a bubble's, under its name. */
+.msg-head {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.msg-head .msg-head__tile {
+  border-radius: 30%;
+}
+/* Under a bubble's name it stands 6 off it, as on the phone: its tile starts at its top, with none of the room a line
+   of text keeps over its letters. */
+.ac-msg__bubble-head + .msg-head {
+  margin-top: 6px;
+}
+.msg-head__words {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.msg-head__open {
+  display: grid;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+/* The whole head opens the routine: the link's box stretched over it, the hairline's room left out. */
+.msg-head__open::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 13px;
+  border-radius: 6px;
+}
+html:not([data-pointer]) .msg-head__open:focus-visible {
+  outline: none;
+}
+html:not([data-pointer]) .msg-head__open:focus-visible::after {
+  box-shadow: var(--focus-ring);
+}
+.msg-head__name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.msg-head__kind {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--faint);
+}
+/* Over the stretched link: "See the report" unfolds the report, as the tag's did. */
+.msg-head__report {
+  position: relative;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.msg-head__report:hover {
+  color: var(--ink);
+}
+html:not([data-pointer]) .msg-head__report:focus-visible {
+  outline: none;
+  border-radius: 2px;
+  box-shadow: var(--focus-ring);
+}
+/* An unfolded report under the head stands 8 over the words: its own box holds the gap, the report sets none. */
+.msg-head__unfolded {
+  margin-bottom: 8px;
+  white-space: normal;
+}
+
 .sandbox-warning {
   margin: 0;
   color: var(--ink);
@@ -7901,6 +8010,14 @@ html:not([data-pointer]) .composer-reply__close:focus-visible {
   font-size: 12.5px;
   line-height: 18px;
   color: var(--muted);
+}
+/* Its way out (an agent whose plan answers only its owner): the row's word buttons at the line's end, the hint's height. */
+.composer-hint > .ac-acts {
+  margin-inline-start: auto;
+}
+.composer-hint .ag-rc__btn {
+  min-height: 0;
+  font-size: inherit;
 }
 .composer-quote__who {
   flex: 1;
@@ -16153,7 +16270,8 @@ html:not([data-pointer]) .rh-set__face-edit:focus-visible {
   gap: var(--space-4);
   margin-inline-start: auto;
 }
-.handed-line__state {
+.handed-line__state,
+.work-card__badge {
   flex: none;
   padding: 2px 6px;
   border-radius: 6px;
@@ -16163,28 +16281,169 @@ html:not([data-pointer]) .rh-set__face-edit:focus-visible {
   line-height: 16px;
   font-weight: 600;
 }
-.handed-line[data-tone="waiting"] {
+:is(.handed-line, .work-card)[data-tone="waiting"] {
   --tone: var(--warn);
 }
-.handed-line[data-tone="done"] {
+:is(.handed-line, .work-card)[data-tone="done"] {
   --tone: var(--ok);
 }
-.handed-line[data-tone="failed"] {
+:is(.handed-line, .work-card)[data-tone="failed"] {
   --tone: var(--danger);
 }
-.handed-line:is([data-tone="working"], [data-tone="waiting"], [data-tone="done"], [data-tone="failed"])
-  .handed-line__state {
+:is(.handed-line, .work-card):is([data-tone="working"], [data-tone="waiting"], [data-tone="done"], [data-tone="failed"])
+  :is(.handed-line__state, .work-card__badge) {
   background: color-mix(in srgb, var(--tone) 13%, transparent);
   color: color-mix(in srgb, var(--tone) 86%, var(--ink));
 }
 [data-theme="dark"]
-  .handed-line:is([data-tone="working"], [data-tone="waiting"], [data-tone="done"], [data-tone="failed"])
-  .handed-line__state {
+  :is(.handed-line, .work-card):is(
+    [data-tone="working"],
+    [data-tone="waiting"],
+    [data-tone="done"],
+    [data-tone="failed"]
+  )
+  :is(.handed-line__state, .work-card__badge) {
   background: color-mix(in srgb, var(--tone) 26%, transparent);
   color: color-mix(in srgb, var(--tone), white 55%);
 }
 .handed-line .ac-workline__action:not(.ac-workline__action--danger) {
   color: var(--ink2);
+}
+
+/* The agent's own long work under its "Vou cuidar disso" (ADR 0121), as the phone draws it: the conversation's card
+   (the hairline and the cut corner, as the reply's tools), the agent's face with "Em segundo plano" rising to its top
+   (a face line, `.ac-captop`) and the stop square ending that line (`.ac-captail`), its state as a badge with its
+   facts and ways in under it; what it asks or its last update under a hairline, and when it says more. Its slot is the
+   body's width: a card in a slot under 420px (a phone's width, a narrow thread) keeps the face beside its title alone
+   and takes the state under them, across the card (a MediaRow), never a face owning a column beside squeezed words. */
+.work-slot {
+  container: work-card / inline-size;
+}
+.work-card {
+  --tone: var(--work-tone, var(--agent));
+  width: fit-content;
+  min-width: min(100%, 280px);
+  max-width: min(100%, var(--msg-card-w));
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: var(--radius-item) var(--radius-item) var(--radius-item) 4px;
+  background: var(--surface-raised);
+  box-shadow: var(--card-shadow);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.work-card__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "face title end"
+    "face state end";
+  align-items: start;
+  column-gap: 10px;
+}
+/* Its face leads the face line itself; in a narrow card it is a MediaRow's face box, the title on its middle. */
+.work-card__face {
+  display: contents;
+}
+.work-card__face > .ac-avatar {
+  grid-area: face;
+}
+.work-card__title {
+  grid-area: title;
+  /* Its top is `.ac-captop`'s: the rise to the face's top. */
+  margin-inline: 0;
+  margin-block-end: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ink);
+}
+/* Each part stays whole: a narrow card takes the ways in to a line of their own, never a part cut off. */
+.work-card__state {
+  grid-area: state;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  min-width: 0;
+  margin: 0;
+  white-space: nowrap;
+}
+.work-card__facts {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The ways in are links, apart from the facts by a word's room rather than a dot, which would open a wrapped line; the
+   room is on the part before them, so a wrapped line starts flush. */
+.work-card__ways {
+  display: inline-flex;
+  gap: var(--space-3);
+}
+.work-card__state > :has(+ .work-card__ways) {
+  margin-inline-end: 6px;
+}
+.work-card .ac-workline__action {
+  color: var(--ink2);
+}
+/* The title's line box, so the stop square sits on that line and rises with it. */
+.work-card__end {
+  grid-area: end;
+  font-size: 15px;
+  line-height: 20px;
+}
+@container work-card (max-width: 419px) {
+  .work-card__row {
+    grid-template-areas:
+      "face title end"
+      "state state state";
+    align-items: center;
+    row-gap: 10px;
+  }
+  .work-card__face {
+    grid-area: face;
+    display: flex;
+  }
+  .work-card__row > .ac-captop {
+    margin-block-start: 0;
+  }
+  .work-card__row > .work-card__end {
+    align-self: center;
+  }
+}
+.work-card__detail {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.work-card__update,
+.work-card__question {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+/* What it asks: two lines at most, all of it on hover; Abrir thread has it whole. */
+.work-card__question {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.work-card__next {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--faint);
 }
 
 /*
@@ -16826,9 +17085,9 @@ html:not([data-pointer]) .store-back:focus-visible {
     display: none;
   }
 }
-/* The store as a page of its own (`/connectors`): wider than a settings section. */
+/* The store as a page of its own (`/connectors`): full width, as Settings, where it opens from. */
 .store-wrap {
-  max-width: 1120px;
+  max-width: none;
   padding-bottom: 96px;
 }
 .store-sec__head h3:focus {
@@ -16938,6 +17197,12 @@ html:not([data-pointer]) .store-back:focus-visible {
 /* Two or more actions on a line take too much of it beside the words: they go under them, from their start. */
 .store-item--tall:has(> .ac-acts) > .store-item__text {
   flex-basis: 100%;
+}
+/* On a phone the next button goes under, never past the line's edge. */
+.store-item--tall > .ac-acts {
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
+  min-width: 0;
 }
 @media (max-width: 760px) {
   .store-page__icon .connector-icon {
@@ -17331,8 +17596,8 @@ html:not([data-pointer]) .sidebar__resize:focus-visible::after {
   color: var(--faint);
   white-space: nowrap;
 }
-/* The lists' rows keep their width on hover: the buttons stand over the row's end (the time, the count),
-   hidden meanwhile, so the tags and the words don't slide. */
+/* The lists' rows keep their width on hover: the buttons stand over the row's end (the count), hidden meanwhile, so
+   the tags and the words don't slide. */
 .sidebar:not([data-rail="true"])
   .sidebar__row[data-acts]:is(:hover, :focus-within, :has([data-state="open"]))
   > .sidebar__item:is(.sidebar__item--line, .sidebar__item--lines) {
@@ -17341,8 +17606,32 @@ html:not([data-pointer]) .sidebar__resize:focus-visible::after {
 .sidebar:not([data-rail="true"])
   .sidebar__row[data-acts]:is(:hover, :focus-within, :has([data-state="open"]))
   > .sidebar__item
-  :is(.sidebar__unread, .sidebar__time) {
+  .sidebar__unread {
   visibility: hidden;
+}
+/*
+ * The time of the last message shows only on the row under the pointer or the focus: at rest the list reads as faces,
+ * names and last messages. Hidden, it keeps its room, so nothing on the name's line moves when it shows. With no
+ * hover (a touch screen) it stays.
+ */
+@media (hover: hover) {
+  .sidebar__time {
+    visibility: hidden;
+  }
+  :is(.sidebar__item:is(:hover, :focus-visible), .sidebar__row:is(:hover, :focus-within)) .sidebar__time {
+    visibility: visible;
+  }
+}
+/* A two-line row's buttons (an agent's settings) sit at the end of its last message's line, centred on it (16px over
+   the row's foot), so the time keeps the name line's end; that line makes room for them meanwhile. */
+.sidebar:not([data-rail="true"]) .sidebar__row:has(> .sidebar__item--lines) > .sidebar__row-acts {
+  top: calc(100% - 16px);
+}
+.sidebar:not([data-rail="true"])
+  .sidebar__row[data-acts]:is(:hover, :focus-within, :has([data-state="open"]))
+  > .sidebar__item--lines
+  .sidebar__lines-sub {
+  padding-right: calc(var(--acts-room, 32px) - 8px);
 }
 .sidebar[data-layout="column"] .sidebar__item > .ac-avatar--sm {
   width: 24px;
@@ -17360,11 +17649,12 @@ html:not([data-pointer]) .sidebar__resize:focus-visible::after {
 /*
  * How people and agents are listed (the chat settings, `data-list`), in a team's list and a personal one alike.
  * Detailed, the default (the phone's home): a face as tall as its two lines of words, from the name's capitals to the
- * last message's baseline (32px), 12 from them; on top the name, its tag and the time; under them the last message,
+ * bottom of the last message's descenders (34px), 12 from them; on top the name, its tag and the time; under them the last message,
  * or what an agent is on, and what ends the row. Compact: one line and a 24px face.
  */
 .sidebar[data-list="detailed"] {
-  --sidebar-agent-face: 32px;
+  /* From the name's capitals to the bottom of the last message's descenders (33.6px in Source Sans 3). */
+  --sidebar-agent-face: 34px;
   --sidebar-agent-gap: 12px;
 }
 .sidebar[data-list="compact"] {

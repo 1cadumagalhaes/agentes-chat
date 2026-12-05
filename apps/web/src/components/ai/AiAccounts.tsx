@@ -215,13 +215,13 @@ export function AccountMenu({
  * logins are copies nobody thinks with, and what stands for it when there is no email (a key's end).
  */
 export function AccountNotes({ logins }: { logins: readonly AiHubAccount[] }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const machines = useMachines(org.id);
   const account = groupPlans(logins)[0];
   const a = account?.logins.find((l) => l.shared === true) ?? account?.logins[0];
   if (!account || !a) return null;
-  const note = signInNote(t, account, Boolean(planOf(a.provider)));
+  const note = signInNote(t, account, Boolean(planOf(a.provider)), i18n.language);
   const copies = a.mine ? unusedCopies(account) : [];
   // Its CLI being fetched on its computer (ADR 0228 §6), or why that failed.
   const computer = machines.data?.find((m) => m.id === a.machineId);

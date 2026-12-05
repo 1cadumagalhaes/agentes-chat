@@ -96,7 +96,7 @@ describe("deleting a workspace (Configurações › Geral)", () => {
     expect(card.textContent).toContain(
       "Acme fica só para leitura para todos agora. Ele é apagado de vez depois de 7 dias.",
     );
-    expect(within(card).getByRole("button", { name: "Apagar workspace…" })).toBeTruthy();
+    expect(within(card).getByRole("button", { name: "Apagar workspace" })).toBeTruthy();
     for (const admin of [true, false]) {
       cleanup();
       const state = seedState();
@@ -112,7 +112,7 @@ describe("deleting a workspace (Configurações › Geral)", () => {
     // A co-owner put a zero-width space in the name: typing it plainly still confirms.
     const { state, router } = await open(`/org/${ORG_ID}/settings`, { name: "Ac\u200bme" });
     const email = state.me?.user.email ?? "";
-    await click(screen().getByRole("button", { name: "Apagar workspace…" }));
+    await click(screen().getByRole("button", { name: "Apagar workspace" }));
     await settle(4);
     const dialog = screen().getByRole("dialog", { name: "Apagar Ac\u200bme?" });
     expect(dialog.textContent).toContain("Qualquer dono pode restaurar até");
@@ -350,7 +350,7 @@ describe("a plan its payer would lose with the workspace", () => {
 
   test("deleting it offers to move the plan to their workspace without one, which goes in one click", async () => {
     const { state } = await paid(`/org/${ORG_ID}/settings`);
-    await click(screen().getByRole("button", { name: "Apagar workspace…" }));
+    await click(screen().getByRole("button", { name: "Apagar workspace" }));
     await settle(4);
     const dialog = screen().getByRole("dialog", { name: "Apagar Acme?" });
     expect(dialog.textContent).toContain("Seu plano fica com este workspace e para de renovar.");
@@ -376,7 +376,7 @@ describe("a plan its payer would lose with the workspace", () => {
 
   test("someone who doesn't pay for it, or with no workspace to take it, reads the plan stops renewing", async () => {
     await open(`/org/${ORG_ID}/settings`, { beta: unpaid, state: withBilling() });
-    await click(screen().getByRole("button", { name: "Apagar workspace…" }));
+    await click(screen().getByRole("button", { name: "Apagar workspace" }));
     await settle(4);
     const dialog = screen().getByRole("dialog", { name: "Apagar Acme?" });
     expect(dialog.textContent).toContain("O plano dele para de renovar.");
@@ -674,7 +674,7 @@ describe("deleting your account (Configurações › Sua conta)", () => {
     expect(screen().getByRole("heading", { name: "Acme está indisponível" })).toBeTruthy();
     expect(within(heading()).queryByRole("button", { name: "Sair" })).toBeNull();
     expect(screen().getByRole("button", { name: "Sair" })).toBeTruthy();
-    await click(within(heading()).getByRole("button", { name: "Apagar conta…" }));
+    await click(within(heading()).getByRole("button", { name: "Apagar conta" }));
     await settle(6);
     expect(screen().getByRole("dialog", { name: "Apagar a sua conta inteira?" })).toBeTruthy();
     // Kept in the address: a sign-in again comes back to it.

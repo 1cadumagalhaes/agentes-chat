@@ -23,7 +23,9 @@ import type {
 import {
   ApiError,
   agentStateOfRun,
+  browserCardAt,
   browserHandoffOf,
+  browserShownAt,
   browserTrailOf,
   cardsInto,
   codeSuggestionOf,
@@ -104,7 +106,7 @@ import { returnsHere } from "@agenteschat/client/lib/agent-work";
 import { type FoundKey, looksLikeApiKey } from "@agenteschat/client/lib/api-key-text";
 import { approvalCardItems, asOfNow, cardDeadline } from "@agenteschat/client/lib/approval-card";
 import { artifactRefs } from "@agenteschat/client/lib/artifacts";
-import { canTalk, unavailableNotice } from "@agenteschat/client/lib/audience";
+import { canTalk, planKeepsOut, unavailableNotice } from "@agenteschat/client/lib/audience";
 import { accessInput, accessOf, accessValid, type ChannelAccess } from "@agenteschat/client/lib/channel-access";
 import { channelRefsOf } from "@agenteschat/client/lib/channel-refs";
 import {
@@ -170,8 +172,15 @@ import { draftQuotes, forgetQuotes, insertQuote, MAX_QUOTES, rememberQuote } fro
 import { reachHandoffs } from "@agenteschat/client/lib/reach";
 import { localMeta, replyOf } from "@agenteschat/client/lib/reply";
 import { isRightHand } from "@agenteschat/client/lib/right-hand";
-import { isReminderMessage, reminderBody, routineReplyOf } from "@agenteschat/client/lib/routines";
-import { picksForMe, replyAloneKey } from "@agenteschat/client/lib/routing";
+import {
+  isReminderMessage,
+  leadingMention,
+  reminderBody,
+  reminderOf,
+  reminderWords,
+  routineReplyOf,
+} from "@agenteschat/client/lib/routines";
+import { leadTakesRoom, picksForMe, replyAloneKey } from "@agenteschat/client/lib/routing";
 import { ConversationSeat } from "@agenteschat/client/lib/seat-context";
 import { seenMessageId } from "@agenteschat/client/lib/seen";
 import { hiddenCount, tasksOf, todayStart } from "@agenteschat/client/lib/task-manager";
@@ -302,6 +311,7 @@ import { InlineProposal, MemoryChangeCard, QuestionCard, SecretCard } from "@/co
 import {
   AppAuthorTags,
   AppViaTag,
+  MessageHead,
   NoticeLine,
   RoutineReport,
   RoutineTag,
@@ -3700,8 +3710,9 @@ function Parts({ resetKey, children }: { resetKey: unknown; children: ReactNode 
 
 /**
  * Persisted rows, then the agents' live blocks at the end (their replies are posted there, after what people sent
- * meanwhile). One flat keyed list: an answer seen live is drawn under its block's key, so the final message takes a
- * drawn block's place without a remount. Memoized: a run's events don't re-render it.
+ * meanwhile), except a block showing its browser card: it stays where the card showed (`browserCardAt`). One flat
+ * keyed list: an answer seen live is drawn under its block's key, so the final message takes a drawn block's place
+ * without a remount. Memoized: a run's events don't re-render it.
  */
 /** The rows a conversation opening at its end draws first: more than a tall screen shows. */
 const FIRST_ROWS = 30;
@@ -3846,6 +3857,36 @@ const Timeline = memo(function Timeline({
     const waiting = new Set(waitingKey.split(" "));
     return waitingLast(slots, (runId) => waiting.has(runId));
   }, [slots, waitingKey]);
+  // A block showing its browser card stays where the card showed: what people send while it browses goes under it.
+  const cardShown = useStreams((s) =>
+    slots
+      .flatMap((x) => {
+        const r = s.runs[x.runId];
+        const at = r ? browserShownAt(r.work) : undefined;
+        return at === undefined ? [] : [`${x.runId}\t${at}\t${r?.triggerMessageId ?? ""}`];
+      })
+      .join("\n"),
+  );
+  const blocksBefore = useMemo(() => {
+    const out = new Map<number, RunSlot[]>();
+    const shown = new Map(
+      cardShown
+        ? cardShown.split("\n").map((line) => {
+            const [runId = "", at = "", trigger = ""] = line.split("\t");
+            return [runId, { shownAt: Number(at), triggerMessageId: trigger || null }] as const;
+          })
+        : [],
+    );
+    const messageOf = (i: (typeof items)[number]) => (i.kind === "message" ? i.message : null);
+    for (const slot of drawn) {
+      const run = shown.get(slot.runId);
+      const at = run ? browserCardAt(items, run, messageOf) : items.length;
+      if (at === items.length) continue;
+      const row = Math.max(at, from);
+      out.set(row, [...(out.get(row) ?? []), slot]);
+    }
+    return out;
+  }, [cardShown, drawn, items, from]);
   // A take over whose run has no live block and no message here: its card at the end (`HeldBrowserRow`).
   const heldPlaces = useHeldPlaces();
   const held = useMemo(
@@ -3884,6 +3925,8 @@ const Timeline = memo(function Timeline({
   let afterRelayed = false;
   for (const [at, item] of items.entries()) {
     if (at < from) continue;
+    const blocks = blocksBefore.get(at);
+    for (const slot of blocks ?? []) rows.push(blockRow(slot));
     // A consulted agent's words: the quote at the top of its asker's message right below, else its question's pair
     // row in their place (agents' talk never takes a row of its own here).
     if (item.kind === "message" && consultGroups.relayed.has(item.message.id)) {
@@ -3892,11 +3935,14 @@ const Timeline = memo(function Timeline({
       afterRelayed = true;
       continue;
     }
-    const grouped = item.kind === "message" && item.grouped && !afterUnshown() && !afterRelayed;
+    const grouped = item.kind === "message" && item.grouped && !afterUnshown() && !afterRelayed && !blocks;
     afterRelayed = false;
     const after = items[at + 1];
     // Where it sits in its author's run: my own rows' bubbles square the corners they share.
-    const run = runPosition(grouped, after?.kind === "message" && after.grouped && !unshown.has(item.key));
+    const run = runPosition(
+      grouped,
+      after?.kind === "message" && after.grouped && !unshown.has(item.key) && !blocksBefore.has(at + 1),
+    );
     if (divider?.key === item.key) {
       rows.push(
         <div key="unread-divider" className="channel__unread" data-fade={divider.fading || undefined}>
@@ -3957,7 +4003,8 @@ const Timeline = memo(function Timeline({
     );
   }
   rows.push(<QueueWaitTurns key="queue-waits" channelId={channelId} messages={shownMessages} />);
-  for (const slot of drawn) rows.push(blockRow(slot));
+  const placed = new Set([...blocksBefore.values()].flat());
+  for (const slot of drawn) if (!placed.has(slot)) rows.push(blockRow(slot));
   for (const place of held) rows.push(<HeldBrowserRow key={`held-${place.runId}`} place={place} />);
   // A row that fails to draw (data this build doesn't expect) is one quiet line: the rest of the conversation, the
   // sidebar and the composer keep working. Its message changing draws it again: a live block that broke has none,
@@ -4104,10 +4151,14 @@ function LiveNotices({ channelId }: { channelId: string }) {
   const { org } = useOrg();
   const dir = useDirectory(org.id);
   const notices = useLive((s) => s.notices[channelId]);
-  if (!notices?.length) return null;
+  // Its plan's: the line under my message says it, with the way out (`TalkAskLines`).
+  const shown = notices?.filter(
+    (n) => n.code !== "audience.plan_owner_only" || !planKeepsOut(dir.agentById.get(n.agentId)),
+  );
+  if (!shown?.length) return null;
   return (
     <>
-      {notices.map((n) => (
+      {shown.map((n) => (
         <p key={n.key} className="channel__notice ac-iconline" role="status">
           <Icon name="lock" size={16} />
           <span>
@@ -4894,7 +4945,8 @@ export const TimelineMessage = memo(function TimelineMessage({
 
   // From the conversation: a row that read the channels list would draw again at every unread count that moves.
   const channelName = actions?.channelName;
-  // A plain reminder: the agent's own message, with a small "Reminder" label.
+  // A plain reminder: the agent's own message, opening with "Reminder" and whom it is for (`MessageHead`), or with a
+  // small "Reminder" label on Compacta's one line.
   const reminder = isReminderMessage(m.meta);
   const via = m.author.type === "person" ? appVia(m.meta) : null;
   const viaSurface = m.author.type === "person" ? surfaceVia(m.meta) : null;
@@ -5080,6 +5132,35 @@ export const TimelineMessage = memo(function TimelineMessage({
       !(voice && !body.trim()) &&
       !choiceReply &&
       Boolean(body.trim() || (!card && !stopped.canceled && artifacts.length === 0 && !media));
+  // A routine's or a reminder's message opens with its head (`MessageHead`) wherever its words stand in a column, as on
+  // the phone; on Compacta's one line, and on a row with no words, it stays a tag beside the name.
+  const reminding = reminder ? reminderOf(m.meta) : null;
+  const headLook = (helpingLook ?? look)?.style;
+  const headed = Boolean(routine || reminding) && headLook !== "compact" && bodyShown;
+  // An unfolded report sits between the head and the words, as on the phone; over a bubble, outside it.
+  const reportUnderHead = headed && headLook !== "bubbles";
+  // Whom a reminder is for: me, or someone the workspace names (else the handle its words opened with). Its words lose
+  // the mentions they open with: the head says it.
+  const remindsMe = reminding?.forUserId ? reminding.forUserId === me.user.id : mentionsMe;
+  const reminds = reminding?.forUserId ? dir.memberById.get(reminding.forUserId)?.name : undefined;
+  const shownBody = reminding && headed ? reminderWords(body) : body;
+  const head = !headed ? null : routine ? (
+    <MessageHead
+      of={{
+        kind: "routine",
+        routine,
+        report: report ? { open: reportOpen, onToggle: () => setReportOpen((o) => !o) } : null,
+      }}
+    />
+  ) : reminding ? (
+    <MessageHead
+      of={{
+        kind: "reminder",
+        routineId: reminding.routineId,
+        forName: remindsMe ? null : reminds || leadingMention(body) || t("channel.unknownPerson"),
+      }}
+    />
+  ) : null;
   // People see name, time and text; the date, model and tokens wait behind the time. An agent's sticker after its
   // reply carries the reply's run: its model and tokens are the reply's, never said twice.
   const usage = m.author.type === "agent" && !mediaAfter ? messageUsage(m) : null;
@@ -5103,13 +5184,13 @@ export const TimelineMessage = memo(function TimelineMessage({
         </ProfileTrigger>
         {/* The author's written status: its emoji, its words on hover (ADR 0084). */}
         <AuthorStatus actor={{ type: m.author.type, id: m.author.id }} />
-        {reminder && (
+        {reminder && !headed && (
           <span className="msg-reminder">
             <Icon name="bell" size={14} />
             {t("channel.reminder")}
           </span>
         )}
-        {routine && (
+        {routine && !headed && (
           <RoutineTag routine={routine} report={report} open={reportOpen} onToggle={() => setReportOpen((o) => !o)} />
         )}
         {via && <AppViaTag via={via} person={name} />}
@@ -5317,14 +5398,20 @@ export const TimelineMessage = memo(function TimelineMessage({
         ) : (
           <RequestHeadContext.Provider value={requestHead}>
             <Parts resetKey={m}>
-              {routine && report && reportOpen && <RoutineReport text={report} />}
+              {routine && report && reportOpen && !reportUnderHead && <RoutineReport text={report} />}
               {bodyShown && (
                 <MessageText key="body" style={workOver ? { opacity: 0.6 } : undefined}>
+                  {head}
+                  {routine && report && reportOpen && reportUnderHead && (
+                    <div className="msg-head__unfolded">
+                      <RoutineReport text={report} />
+                    </div>
+                  )}
                   <ClippedBody id={m.id} addressed={answer || mentionsMe} lead={talk?.lead}>
                     {(clip, lead) => (
                       <MessageBody
                         className={clip}
-                        body={lead ?? body}
+                        body={lead ?? shownBody}
                         resolveMention={dir.mentionName}
                         mentionTone={dir.mentionTone}
                         renderMention={renderMention}
@@ -5808,7 +5895,7 @@ function ChannelDetails({
         : t("channelMembers.aloneLine", agentGrammar(r.name));
     if (r.id !== channel.leadAgentId) return line;
     const lead = t("channelMembers.lead");
-    return r.autoReply && picksForMe(routing) ? lead : [lead, line].join(" · ");
+    return r.autoReply && leadTakesRoom(routing) ? lead : [lead, line].join(" · ");
   };
   const membersList = (
     <DialogSearchList

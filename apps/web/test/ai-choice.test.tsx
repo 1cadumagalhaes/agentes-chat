@@ -299,11 +299,11 @@ describe("Contas de IA: an account's permissions and the order's switch", () => 
     expect(within(his).getByRole("combobox", { name: "Gerenciar" }).textContent).toBe("João e administradores");
   });
 
-  test("Pessoas… asks whom, and saves those people", async () => {
+  test("Pessoas asks whom, and saves those people", async () => {
     const { state } = await hub([WORK]);
     const d = await open("Trabalho");
     const use = within(d).getByRole("combobox", { name: "Usar em agentes" });
-    await click((await options(use)).find((o) => o.textContent === "Pessoas…") as Element);
+    await click((await options(use)).find((o) => o.textContent === "Pessoas") as Element);
     const pick = screen().getByRole("dialog", { name: "Usar em agentes" });
     const boxes = within(pick).getAllByRole("checkbox");
     await click(boxes[0] as Element);

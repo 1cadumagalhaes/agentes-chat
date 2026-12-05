@@ -51,7 +51,7 @@ import { useStreams } from "@/realtime/context";
 import "./agora.css";
 
 /*
- * Agora (ADR 0128 addendum of 2026-11-14): the whole workspace's work in one place. A 32px button beside "Ir para…" (a
+ * Agora (ADR 0128 addendum of 2026-11-14): the whole workspace's work in one place. A 32px button beside "Ir para" (a
  * 40px tile under ⌘K in the rail) whose glyph is the state: the task manager's icon at rest, the faces of the agents at
  * work while work runs (the two longest at it, each in its own aura: ADR 0084 §26), the amber wait mark when something
  * waits on you. No count: the bell and "Esperando você" count. Its popover reads the task manager's list only while

@@ -203,7 +203,7 @@ test("the other switches show only for a feature the server lists, the workspace
   expect(screen).toContain(".filter((r) => shows(r.id))");
   expect(screen).toContain('can(org, "configure") && settings');
   // A workspace switch says who it is for under its name, and saves through the workspace's settings.
-  expect(screen).toContain('sub={t("rightHand.settings.groupWorkspace")}');
+  expect(screen).toContain('status={t("rightHand.settings.groupWorkspace")}');
   expect(screen).toContain(".mutateAsync({ [id]: next })");
   // A switch flips on the tap; only the row whose save is on its way waits for it, every other one stays live.
   expect(screen).not.toMatch(/disabled=\{(set|setSettings)\.isPending\}/);

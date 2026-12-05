@@ -18,6 +18,7 @@ import {
   modeOf,
   opensOthersPlan,
   othersPrivateAgent,
+  planKeepsOut,
   unavailableNotice,
   widenQuestion,
 } from "@agenteschat/client/lib/audience";
@@ -290,10 +291,14 @@ export function UnavailableLines({ notices }: { notices: AgentUnavailableEvent[]
   const { colors } = useTheme();
   const dir = useRowDirectory();
   const roles = useRowRoles();
-  if (notices.length === 0) return null;
+  // Its plan's: the line under my message says it, with the way out (`TalkAskLines`).
+  const shown = notices.filter(
+    (n) => n.code !== "audience.plan_owner_only" || !planKeepsOut(dir.agentById.get(n.agentId)),
+  );
+  if (shown.length === 0) return null;
   return (
     <View style={styles.unavailable} accessibilityLiveRegion="polite">
-      {notices.map((n) => (
+      {shown.map((n) => (
         <View key={n.agentId} style={styles.unavailableRow}>
           <LineIcon name="lock" size={13} color={colors.muted} variant="footnote" />
           <Text variant="footnote" tone="muted" style={styles.grow}>

@@ -427,7 +427,7 @@ function AccountDialog({ logins, onClose }: { logins: readonly AiHubAccount[]; o
   );
 }
 
-/** "Cargos…" or "Pessoas…": who besides the account's owner, with a check each. */
+/** "Cargos" or "Pessoas": who besides the account's owner, with a check each. */
 function PickDialog({
   mode,
   ownerId,

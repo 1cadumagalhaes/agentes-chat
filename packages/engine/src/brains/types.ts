@@ -109,7 +109,7 @@ export function planName(kind: BrainKind, provider?: string): string {
 /** The account a computer brain runs with (ADR 0041): a folder on the agent's machine. */
 export interface BrainAccount {
   id: string;
-  /** What people call it, for messages. */
+  /** What people call it, for messages anyone may read (`accountDisplayName`): never the automatic "Claude 2". */
   label: string;
   status: "active" | "signed_out";
   /** A key account's coding plan (`zai`…), which names the models it runs. */

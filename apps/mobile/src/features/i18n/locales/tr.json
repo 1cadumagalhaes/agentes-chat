@@ -607,7 +607,7 @@
       "tonight": "Bu akşam",
       "tomorrowMorning": "Yarın sabah"
     },
-    "custom": "Saat seçin…",
+    "custom": "Saat seçin",
     "tomorrow": "Yarın",
     "todayAt": "Bugün, {{time}}",
     "tomorrowAt": "Yarın, {{time}}",
@@ -1090,6 +1090,7 @@
       "notifications": "uyarılar, push, rozetler",
       "approvals": "onayla, devret",
       "start": "aç, ana sayfa, ilk ekran",
+      "homeLayout": "ana sayfa, bölümler, gizle, sıra, widget, favoriler",
       "activity": "araçlar, ajanların yaptıkları",
       "chatLook": "balonlar, mesajlar, sohbet",
       "wallpaper": "arka plan, duvar kağıdı, fotoğraf",
@@ -1116,6 +1117,21 @@
       "import": "dışa aktar, içe aktar, taşı",
       "audit": "kayıt, geçmiş"
     }
+  },
+  "homeLayout": {
+    "title": "Sohbetleri özelleştir",
+    "top": "En üstte",
+    "field": "{{name}} alanı",
+    "fieldHint": "Başlığın altından {{name}} ile konuşmak için",
+    "parts": "Görünenler",
+    "widgetsHint": "Ajanlarınızın widget'ları",
+    "always": "Her zaman",
+    "hint": "Sırayı değiştirmek için tutamacı basılı tutup sürükleyin. Sohbet listesi her zaman görünür. Bu telefon için geçerlidir.",
+    "reset": "Varsayılana dön",
+    "move": "{{name}} öğesini taşı",
+    "hide": "Sohbetlerde gizle",
+    "hidden": "{{name}} artık Sohbetlerde değil",
+    "options": "{{name}} seçenekleri"
   },
   "me": {
     "title": "Siz",
@@ -1525,7 +1541,7 @@
     "create": "Oluştur",
     "when": {
       "custom": "Size özel",
-      "write": "Kendiniz yazın…",
+      "write": "Kendiniz yazın",
       "day": "Gün",
       "monthDay": "Ayın {{day}}. günü",
       "lastDay": "Ayın son günü"
@@ -3341,8 +3357,8 @@
       "ownerOf": "Yalnızca {{name}}",
       "admins": "Siz ve yöneticiler",
       "adminsOf": "{{name}} ve yöneticiler",
-      "roles": "Roller…",
-      "people": "Kişiler…",
+      "roles": "Roller",
+      "people": "Kişiler",
       "everyone": "Herkes",
       "agentOwner": "Yalnızca ajanın sahibi",
       "rolesCount_one": "{{count}} rol",

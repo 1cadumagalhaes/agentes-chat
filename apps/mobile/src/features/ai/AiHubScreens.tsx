@@ -282,7 +282,6 @@ export function AiAccountScreen({ accountId }: { accountId: string }) {
           <GroupedRow
             key={p}
             label={t(`mobile.aiHub.${p}`)}
-            sub={t(`mobile.aiHub.${p}Sub`)}
             hint={{ name: t("common.about", { label: t(`mobile.aiHub.${p}`) }), text: t(`mobile.aiHub.${p}Hint`) }}
             value={audienceLabel(t, p, a.permissions[p], owner, names)}
             menu
@@ -296,7 +295,7 @@ export function AiAccountScreen({ accountId }: { accountId: string }) {
 }
 
 /**
- * The roles or the people of a permission (Cargos…, Pessoas…), each checked or not; Salvar keeps them, at least one.
+ * The roles or the people of a permission (Cargos, Pessoas), each checked or not; Salvar keeps them, at least one.
  */
 export function AccountAudienceScreen({
   accountId,

@@ -12,7 +12,7 @@ import type { MenuEntry } from "@/lib/context-menu";
 const SELF_IN_DM = new Set(["dm", "mention"]);
 
 /**
- * "Conversation background…" for a conversation's menus (its header's ⋯ and right click), and the background
+ * "Conversation background" for a conversation's menus (its header's ⋯ and right click), and the background
  * dialog it opens, for this conversation alone. Render `dialog` once beside the menus.
  */
 export function useConversationWallpaperMenu(conversation: WallpaperConversation): {
@@ -66,7 +66,7 @@ export function ConversationMoreMenu({ build }: { build: () => MenuEntry[] }) {
   );
 }
 
-/** A DM header's ⋯: the agent's or the person's own list, with "Conversation background…" in it. */
+/** A DM header's ⋯: the agent's or the person's own list, with "Conversation background" in it. */
 export function DmMoreMenu({
   channelId,
   name,

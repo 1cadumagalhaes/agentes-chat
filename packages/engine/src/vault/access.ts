@@ -110,18 +110,25 @@ export interface VaultRunPerson {
  * The person a run uses the Vault for (ADR 0144): who asked (`authority.ts`), else the creator of the routine behind
  * it (`routineCreatorOf`) unless a webhook's calls feed it (`fedByWebhook`), else nobody. A person counts only while an active member (a blocked account or one who
  * left counts as nobody).
+ * `ownMcp`: the keys of the agent's own MCP servers (`ownMcpFields`), which go sealed to the server and never to the
+ * model: a webhook's run gets them for its routine's creator too, while they may still manage routines.
  */
-export async function vaultPersonOfRun(db: Executor, run: VaultRun): Promise<VaultRunPerson> {
+export async function vaultPersonOfRun(
+  db: Executor,
+  run: VaultRun,
+  opts: { ownMcp?: boolean } = {},
+): Promise<VaultRunPerson> {
   const authority = await runAuthorityById(db, run.orgId, run.runId);
   const routineId = authority.kind === "person" ? null : (authority.brief?.routineId ?? null);
-  const candidate = authority.personId ?? (fedByWebhook(authority) ? null : routineCreatorOf(authority));
+  const webhook = fedByWebhook(authority);
+  const candidate = authority.personId ?? (webhook && !opts.ownMcp ? null : routineCreatorOf(authority));
   const nobody = { personId: null, roleIds: [], manages: false, routineId };
   if (!candidate) return nobody;
   // One right hand answers everyone, and others read its reply in a channel: a person's own things and the team
   // items of their audience only in their own DM with it (ADR 0137).
   if (await rightHandAwayRun(db, run)) return nobody;
   const membership = await getMembership(db, candidate, run.orgId);
-  if (!membership) return nobody;
+  if (!membership || (webhook && !can(membership, "manage_routines"))) return nobody;
   return {
     personId: candidate,
     roleIds: membership.roleIds,

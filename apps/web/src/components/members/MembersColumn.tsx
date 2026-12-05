@@ -193,6 +193,7 @@ function MembersList({ channelId, people, agents, onAdd, pending }: Lists) {
   const arrived = useArrived(
     [...people.map((p) => p.userId), ...agents.map((a) => a.id)],
     people.length + agents.length > 0,
+    channelId,
   );
   const list = useRef<HTMLDivElement>(null);
   useRowsDrawIn(list);

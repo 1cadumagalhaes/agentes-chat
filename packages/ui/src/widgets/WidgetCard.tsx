@@ -7,8 +7,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { Button } from "../components/Button";
 import { CardMore, useCardCut } from "../components/CardMore";
+import { CloseButton } from "../components/CloseButton";
 import { cx } from "../cx";
 import { useDarkTheme } from "../hooks/useDarkTheme";
 import { Icon } from "../icons/Icon";
@@ -44,10 +44,10 @@ export type WidgetCardProps = {
   size: { w: 1 | 2; h: 1 | 2 };
   locale: string;
   /**
-   * Who looks after it: its face for the foot (an `AgentAvatar` 24 high, wearing its aura while it works on the
-   * widget) and its name before what it says.
+   * Who looks after it: its face in its tile (an `AgentAvatar` 16 high, `xs` and framed, wearing its aura while it
+   * works on the widget), in the balloon of what it says or, with nothing to say, beside its name at the card's foot.
+   * `peek`: the agent alone, with no tile, as it peeks over the card's top edge.
    */
-  /** `peek`: the agent alone, with no tile, as it peeks over the card's top edge (the foot keeps `face`). */
   agent: { face: ReactNode; peek?: ReactNode; name: string };
   /** When its data was read ("54 min ago"), in the head's corner; the head's buttons take its place under the pointer. */
   when?: string | undefined;
@@ -83,12 +83,13 @@ const FLASH_MS = 1200;
 
 /**
  * A widget on a board (ADR 0135): a neutral card with the cut corner, its title with when its data was read, the
- * block it shows, a number's trend edge to edge, and its agent's foot: one line under a hairline, with its face, its
- * name and what it says about the data (the whole sentence on hover). Building or updating, a light in the agent's tone runs
- * round the card's edge and the foot says what the agent is doing, its face in its aura; the last data stays
- * readable. New data flashes once in the agent's tone and a number counts up to it. Under the pointer the card stays
- * put and its agent, on its own with no tile, peeks over the top edge. A failure greys the last data out and its foot
- * says why.
+ * block it shows, what its agent says about the data, and a number's trend edge to edge down to the card's bottom.
+ * What the agent says is a balloon right after the block (under a number and how it moved), its face inside, one line
+ * (the whole sentence on hover); with nothing to say, its face and name close the card (§22). Building or updating, a
+ * light in the agent's tone runs round the card's edge and the balloon says what the agent is doing, its face in its
+ * aura; the last data stays readable. New data flashes once in the agent's tone and a number counts up to it. Under the
+ * pointer the card stays put and its agent, on its own with no tile, peeks over the top edge. A failure greys the last
+ * data out and the card's foot says why.
  */
 export function WidgetCard({
   title,
@@ -178,15 +179,7 @@ export function WidgetCard({
             >
               {organize.sizeText}
             </button>
-            <Button
-              variant="ghost"
-              size="sm"
-              iconOnly
-              icon="close"
-              aria-label={organize.removeLabel}
-              title={organize.removeLabel}
-              onClick={organize.onRemove}
-            />
+            <CloseButton label={organize.removeLabel} onClick={organize.onRemove} />
             {organize.onMove || organize.grip ? (
               <button
                 type="button"
@@ -229,16 +222,22 @@ export function WidgetCard({
           />
         )}
       </div>
+      {!footer && line ? (
+        <div className="wg__say" role={busy ? "status" : undefined} data-busy={busy || undefined}>
+          <p className="wg__saybub" title={busy ? undefined : line}>
+            <span className="wg__sayface">{agent.face}</span>
+            <span className="ac-visually-hidden">{`${agent.name}: `}</span>
+            <span className="wg__line">{line}</span>
+          </p>
+        </div>
+      ) : null}
       <WidgetBleed spec={status === "building" ? null : spec} color={color} size={size} locale={locale} label={title} />
       {footer ? (
         <div className="wg__foot wg__foot--note">{footer}</div>
-      ) : (
-        <div className="wg__foot wg__say" role={busy ? "status" : undefined}>
+      ) : line ? null : (
+        <div className="wg__foot wg__rest">
           <span className="wg__sayface">{agent.face}</span>
-          <span className="wg__line" title={!busy && line ? line : undefined}>
-            <b>{agent.name}</b>
-            {line ? ` ${line}` : null}
-          </span>
+          <b className="wg__name">{agent.name}</b>
         </div>
       )}
     </article>

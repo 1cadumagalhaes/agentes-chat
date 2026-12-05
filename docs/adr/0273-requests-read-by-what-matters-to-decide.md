@@ -82,9 +82,13 @@ The approval card in a conversation reads the same on the phone and the web:
    ("Approved by you · 10:30", the clock alone on the day it was asked). An expired request is dated by its deadline,
    one approved ahead that never ran by when it was due (`approvalEndedAt`). A message that is only a request dates
    itself on its card, so its name line keeps no time of its own.
-3. **Decided, it folds** to its title and one result line in its state's color: green approved, red refused, quiet
-   canceled or expired, with the reason under it and what can still be done about it. A request decided on a card of
-   several folds the same way.
+3. **Decided, it keeps what it did and folds away what asked.** The title, where it acts, what it changes (the email
+   as it went, the text it wrote) and "See …" stay, so what was approved or refused can still be read on the card;
+   the agent's why, the warning and the buttons leave. One result line in its state's color takes the buttons'
+   place: green approved, red refused, quiet canceled or expired, with the reason under it and what can still be done
+   about it. A request decided on a card of several folds to its title and that line (its own "See" is its words).
+   A first version folded the card of one request to its title and the result line alone; a decided email then said
+   only "Send an email to …", and what had been approved was nowhere to read.
 4. **Who else decides is said where the buttons would be** ("Waiting for Rui"), not on the card's top line.
 5. **No hairline over the decision.**
 6. **In the bubbles look the card is its message's bubble**: the bubble's color, corners and width, the agent's name

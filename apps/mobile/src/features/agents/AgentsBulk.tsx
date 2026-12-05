@@ -19,12 +19,12 @@ import { managesAgent } from "@agenteschat/client/lib/audience";
 import { createContext, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
-import { Button, Icon, RoleMark, Text, useToast } from "@/ui";
+import { Button, RoleMark, Text, useToast } from "@/ui";
 import { router } from "@/ui/navigation";
 import { openAgentsAi } from "../ai/AgentSetupScreen";
 import { closeOptionPick, openOptionPick, type PickChoice } from "../dashboards/option-pick";
 import { Face } from "../shared/Face";
-import { useColors, useDirectory, useMeId, useMyRoleIds, useOrgId, useOwnerRoles } from "../shared/hooks";
+import { useDirectory, useMeId, useMyRoleIds, useOrgId, useOwnerRoles } from "../shared/hooks";
 import { useBulkToast } from "./bulk-toast";
 
 /*
@@ -54,12 +54,6 @@ interface Picking {
 /** Null outside "Selecionar": the rows open their agent as always. */
 export const PickingContext = createContext<Picking | null>(null);
 export const usePicking = () => useContext(PickingContext);
-
-/** A row's mark while picking: the system's empty circle, the accent's filled check once picked. */
-export function PickMark({ on }: { on: boolean }) {
-  const c = useColors();
-  return <Icon name={on ? "checkc" : "circle"} filled={on} size={24} color={on ? c.agent : c.label3} />;
-}
 
 /** The strip over the list while picking: how many, then IA, Setor and Responsável. */
 export function AgentsBulkStrip({ picked, groups }: { picked: Agent[]; groups: AgentGroup[] }) {

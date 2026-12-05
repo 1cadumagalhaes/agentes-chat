@@ -85,10 +85,10 @@ describe("the phone's request, read in the order it is decided (ADR 0273)", () =
     const asks = read("chat/asks.tsx");
     const card = fn(asks, "AskCard");
     expect(card).toContain('<Text variant="small" tone="ink2" numberOfLines={3}>');
-    expect(card).toContain("{see && !ended ? (");
+    expect(card).toContain("{see ? (");
     expect(card.indexOf("{heading ? (")).toBeLessThan(card.indexOf("{lead ? ("));
     expect(card.indexOf("{notice && !ended ? notice : null}")).toBeLessThan(card.indexOf("{preview && !open ? ("));
-    expect(card.indexOf("{see && !ended ? (")).toBeLessThan(card.indexOf("{answer && folded ? ("));
+    expect(card.indexOf("{see ? (")).toBeLessThan(card.indexOf("{answer && folded ? ("));
     // The text is the app's markdown at the card's size, never the conversation's.
     expect(read("approvals/parts.tsx")).toContain("<MessageText body={change.text} card selectable={false} />");
     expect(read("chat/MessageText.tsx")).toContain('const variant = card ? "small" : small ? "footnote" : "body";');

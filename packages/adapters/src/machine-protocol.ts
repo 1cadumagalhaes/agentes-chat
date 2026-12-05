@@ -7,7 +7,7 @@ import type { MergeDone } from "./command-policy";
  */
 
 /** Bumped on breaking changes; the server refuses runners older than `MIN_RUNNER_PROTOCOL`. */
-export const MACHINE_PROTOCOL_VERSION = 103;
+export const MACHINE_PROTOCOL_VERSION = 105;
 export const MIN_RUNNER_PROTOCOL = 1;
 /** From this protocol on, requests carry `agent` and each agent works in its own folder. */
 export const AGENT_FOLDERS_PROTOCOL = 2;
@@ -53,9 +53,21 @@ export const isRunToolToken = (v: unknown): v is string =>
 export const SHARED_LOGIN_REFUSED = "This computer can't run this Claude sign-in";
 /** The runner's refusal while that login's switch is off on the computer or its self-check fails. */
 export const SHARED_LOGIN_OFF = `${SHARED_LOGIN_REFUSED} right now. Try again later, or remove it in AI accounts and connect Claude again.`;
+/**
+ * How long after the runner or that login's switch started a check not passed yet only settles: the first check and one
+ * retry (the runner's `SELF_CHECK_RETRY_MS`, 5 minutes), so a turn an update's restart catches waits instead of failing.
+ */
+export const SHARED_LOGIN_SETTLE_MS = 11 * 60_000;
+/**
+ * The runner's refusal while that login's check hasn't passed yet, within `SHARED_LOGIN_SETTLE_MS` of the runner or its
+ * switch starting: the server waits and tries the turn again instead of failing it.
+ */
+export const SHARED_LOGIN_STARTING = `${SHARED_LOGIN_REFUSED} yet: the computer just started and is still checking it.`;
 /** A computer brain's error that is such a refusal: the computer is online, its shared Claude login is what can't run. */
 export const sharedLoginRefused = (code: string, message: string) =>
   code === "unsupported" && message.startsWith(SHARED_LOGIN_REFUSED);
+export const sharedLoginStarting = (code: string, message: string) =>
+  code === "unsupported" && message === SHARED_LOGIN_STARTING;
 /**
  * From this protocol on, the runner runs conversational brain turns
  * (`brain.turn`, ADR 0032): Claude Code thinks for an agent on the machine,
@@ -950,6 +962,21 @@ export const FILES_TURN_PROTOCOL = 102;
  * ignores `hidden`, so the server leaves a server with hidden tools out of its turns.
  */
 export const OWN_MCP_TOOLS_PROTOCOL = 103;
+/**
+ * From this protocol on (ADR 0059 §2, amended 2026-12-04), in system mode an OpenCode key is kept for all of its
+ * owner's agents there too (`begin`'s `shared` for `opencode`): root keeps the key (`opencode-key.json`, never lent)
+ * and each agent's turn gets it over its worker link (`opencode_key` grant), running OpenCode in that agent's own
+ * folder for the account. An older runner lends the account's folder to one agent, so the server reads it as one
+ * login per agent, as before.
+ */
+export const SHARED_OPENCODE_PROTOCOL = 104;
+/**
+ * From this protocol on (ADR 0175, addendum of 2026-12-04), a request's `agent` may name another folder than its id's
+ * (`AgentScope.folder`) and folders to move into it once (`AgentScope.mergeFolders`, `AgentScope.mergeNotes`): on a
+ * computer that runs every agent as one OS user, all of one person's seats of the right hand work in one folder. An older runner ignores both,
+ * so each seat keeps its own folder there.
+ */
+export const RIGHT_HAND_FOLDER_PROTOCOL = 105;
 /** Most servers a computer reports, most Vault keys one server takes, and most tools reported or hidden per server. */
 export const LOCAL_MCP_LIMITS = { servers: 40, keys: 10, needs: 20, tools: 200 } as const;
 /** A server's name as `claude mcp add` takes it, and a variable's name. */
@@ -1675,6 +1702,47 @@ export interface RunnerAccountInfo {
   /** Protocol 50: the Claude organization it signed in to (no secret). */
   providerOrgId?: string;
   orgName?: string;
+  /** Signed out by a refusal the computer saw (`loggedIn` false): when and why. Absent: an older runner, or no refusal. */
+  signedOut?: AccountSignOut;
+}
+
+/**
+ * Why and when the computer marked an account signed out, with no secret: what the provider refused (a turn or a
+ * task), its HTTP status and the CLI's own words when they said them, and whether the CLI then tried the sign-in once
+ * more as its folder held it (`retried`, refreshing it first when due) before the computer gave up on it.
+ */
+export interface AccountSignOut {
+  at: string;
+  by?: "turn" | "task";
+  httpStatus?: number;
+  cause?: ProviderFailureCause;
+  /** At most `ACCOUNT_SIGN_OUT_SAID_MAX` characters, tokens masked. */
+  said?: string;
+  retried: boolean;
+}
+
+export const ACCOUNT_SIGN_OUT_SAID_MAX = 300;
+
+/** `RunnerAccountInfo.signedOut`, checked: a date, known words, a status, short words with no control characters. */
+export function parseAccountSignOut(v: unknown): AccountSignOut | undefined {
+  if (!isObject(v)) return undefined;
+  const at = isString(v.at) && v.at.length <= 40 && !Number.isNaN(Date.parse(v.at)) ? v.at : undefined;
+  if (!at) return undefined;
+  const status = typeof v.httpStatus === "number" && Number.isInteger(v.httpStatus) ? v.httpStatus : 0;
+  const said = isString(v.said)
+    ? v.said
+        .replace(/\p{Cc}/gu, " ")
+        .trim()
+        .slice(0, ACCOUNT_SIGN_OUT_SAID_MAX)
+    : "";
+  return {
+    at: new Date(at).toISOString(),
+    ...(v.by === "turn" || v.by === "task" ? { by: v.by } : {}),
+    ...(status >= 100 && status <= 599 ? { httpStatus: status } : {}),
+    ...(isProviderFailureCause(v.cause) ? { cause: v.cause } : {}),
+    ...(said ? { said } : {}),
+    retried: v.retried === true,
+  };
 }
 
 /** A plan's usage window: how much of it is used (0–100) and when it resets. */
@@ -3285,6 +3353,12 @@ export interface BrainRouteRequest {
   prompt: string;
   /** JSON Schema of the answer. */
   schema: Record<string, unknown>;
+  /**
+   * A person waits for this answer (writing a skill), not a message's routing: the processes kept idle on that sign-in
+   * between turns close first, so only a turn, a task or another route makes it `busy`. A runner that doesn't read it
+   * answers `busy` as before.
+   */
+  yieldIdle?: boolean;
 }
 
 /** What a route answers: the CLI's answer as a JSON object, or `busy` while that sign-in has a process open. */
@@ -3580,6 +3654,21 @@ export interface AgentScope {
    * to a repository's config. A runner that doesn't know it leaves the checkout's author, the agent.
    */
   author?: CommitAuthor;
+  /**
+   * Protocol 105 (`RIGHT_HAND_FOLDER_PROTOCOL`): the id whose first 8 name the folder (`<handle>-<first 8>`) instead of
+   * `id`'s. Only the folder moves: what the runner keys by `id` (secrets, the browser session, the desktop) stays.
+   */
+  folder?: string;
+  /**
+   * Protocol 105: ids whose folders (`<anything>-<first 8>`, beside this one) the runner moves into this folder when it
+   * finds them, never overwriting, then removes: the same person's other seats. The server names only those.
+   */
+  mergeFolders?: string[];
+  /**
+   * Protocol 105: ids whose folders' notes (`MEMORY.md`, `memory/`) the runner moves into this folder the same way,
+   * leaving the rest of those folders where they are: the shared seat's, once, when the only person takes the folder.
+   */
+  mergeNotes?: string[];
 }
 
 /** Who a commit is authored as: a name and an address, each one line. */
@@ -4667,6 +4756,7 @@ export function parseAccounts(v: unknown[]): RunnerAccountInfo[] {
     const keyHint = isString(a.keyHint) && /^[\x21-\x7e]{1,4}$/.test(a.keyHint) ? a.keyHint : undefined;
     const providerOrgId = providerOrgIdOf(a.providerOrgId);
     const orgName = providerOrgNameOf(a.orgName);
+    const signedOut = a.loggedIn === true ? undefined : parseAccountSignOut(a.signedOut);
     out.push({
       id: a.id,
       kind: a.kind,
@@ -4681,6 +4771,7 @@ export function parseAccounts(v: unknown[]): RunnerAccountInfo[] {
       ...(a.statusUnknown === true ? { statusUnknown: true as const } : {}),
       ...(providerOrgId ? { providerOrgId } : {}),
       ...(orgName ? { orgName } : {}),
+      ...(signedOut ? { signedOut } : {}),
     });
   }
   return out;

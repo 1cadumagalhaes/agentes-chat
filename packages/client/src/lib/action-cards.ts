@@ -19,8 +19,9 @@ import {
   type WorkspaceActionCard,
 } from "../api/types";
 import type { Level } from "./access-levels";
-import { workspaceActionContext, workspaceActionWords } from "./actions";
+import { alwaysKindOfWords, workspaceActionContext, workspaceActionWords } from "./actions";
 import { type AppPage, isAppPage } from "./app-pages";
+import { approveAlwaysHint } from "./approval-words";
 import type { ConnectedItem } from "./connected";
 import { isHttpsUrl, serverCovers } from "./custom-tools";
 import { formatUsd, joinNames } from "./format";
@@ -909,6 +910,13 @@ export function actionCardDetail(card: WorkspaceActionCard, t: TFunction, locale
         .join("\n");
     case "remove_ai_key":
       return text(card.params.words.provider);
+    // What it covers and where to undo it, the line under the approval card's own "Aprovar sempre".
+    case "approve_always":
+      return approveAlwaysHint(
+        t,
+        { approveAlways: alwaysKindOfWords(card.params.words) },
+        card.params.words.agent ?? "",
+      );
     // What the level means, in the same line as its choice on the agent's page.
     case "set_approvals_level":
     case "set_agent_approvals_level":
