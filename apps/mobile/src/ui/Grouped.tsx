@@ -429,6 +429,11 @@ interface RowProps {
   selected?: boolean;
   /** Three dots: it opens a sheet of actions. */
   more?: boolean;
+  /**
+   * With no three dots of its own, their room kept at the row's end: in a list where only some rows open a menu, every
+   * row's buttons stay in one column (a row without the dots had its buttons pushed out to where the dots stand).
+   */
+  moreRoom?: boolean;
   /** A checkmark: the chosen option (on Android a radio at the row's start, chosen or not). */
   checked?: boolean;
   /** A switch on the right (the whole row toggles). */
@@ -514,6 +519,7 @@ function Row({
   selected,
   menu = false,
   more = false,
+  moreRoom = false,
   checked,
   toggle,
   danger = false,
@@ -827,6 +833,8 @@ function Row({
         <View style={onLine(MORE_GLYPH)}>
           <Icon name="more" size={MORE_GLYPH} color={quiet} />
         </View>
+      ) : moreRoom ? (
+        <View style={[onLine(MORE_GLYPH), styles.moreRoom]} />
       ) : null}
     </>
   );
@@ -1149,6 +1157,8 @@ const styles = StyleSheet.create({
   // The row's own 16 at the end stays: a button's 44 overhangs its glyph by 13 on each side, 2 apart. Into the row's
   // padding it takes 7 above and below, so on the line it is a 30-point mark's height and showing it moves no row.
   buttons: { flexDirection: "row", gap: 2, marginVertical: -GROUPED_ROW.padY + 3, marginRight: -13 },
+  // The three dots' box with nothing in it (`moreRoom`).
+  moreRoom: { width: MORE_GLYPH, height: MORE_GLYPH },
   button: { width: TOUCH, height: TOUCH, borderRadius: TOUCH / 2, alignItems: "center", justifyContent: "center" },
   // The circle around the ×'s glyph overhangs it by 14 on each side: pulled back by as much above, below and at the
   // end (into the row's padding) and by the row's 12 gap before it, the glyph stays where it was (16 from the row's
