@@ -12115,6 +12115,55 @@
       "ownerPhone": "Bunu web'de ya da masaüstü uygulamasında Ayarlar › Ses bölümünden seçin. O zamana kadar sesli mesajlar herkesin dinleyebileceği ses olarak gider ve ajanlar onları duyamaz."
     }
   },
+  "voiceSetup": {
+    "title": "Sesi metne dönüştüren",
+    "switch": {
+      "title": "Sesli mesajlar",
+      "on": "Burada ses gönderilebilir ve ajanlar onu metin olarak okur.",
+      "onNoEngine": "Burada ses gönderilebilir. Aşağıda sesi metne neyin çevireceğini seçene kadar ajanlar onu duyamaz.",
+      "onNoEngineAsk": "Burada ses gönderilebilir. Bu sunucuyu yöneten kişi sesi metne neyin çevireceğini seçene kadar ajanlar onu duyamaz.",
+      "off": "Burada kimse ses gönderemez.",
+      "unavailable": "Bu sunucuda henüz sesi metne çeviren bir şey yok. Aşağıdan seçin.",
+      "unavailableAsk": "Bu sunucuda henüz sesi metne çeviren bir şey yok. Sunucuyu yöneten kişi bunu bu sayfada seçer."
+    },
+    "here": {
+      "title": "Kendi sunucunuz",
+      "textServer": "Parakeet, {{size}} indirme. Ses bu sunucuda kalır. 25 Avrupa dili.",
+      "textHere": "Parakeet, {{size}} indirme. Ses bu bilgisayarda kalır. 25 Avrupa dili.",
+      "tooSmall": "8 GB bellek gerekiyor, bu bilgisayarda {{memory}} var.",
+      "noDisk": "Diskte {{need}} boş alan gerekiyor, {{free}} var.",
+      "noBuild": "Bu bilgisayar için henüz bir ses modeli yok.",
+      "download": "İndir ve aç",
+      "downloading": "Ses modeli indiriliyor",
+      "progress": "{{done}}/{{total}}",
+      "starting": "Açılıyor…",
+      "on": "Açık",
+      "licenses": "Model lisansları",
+      "stopped": "İndirme durdu: {{detail}}",
+      "diskFull": "İndirme sırasında disk doldu. Yer açıp yeniden deneyin.",
+      "didntStart": "Ses modeli başlamadı: {{detail}}",
+      "resume": "Sürdür",
+      "copy": "Ayrıntıları kopyala",
+      "copied": "Ayrıntılar kopyalandı"
+    },
+    "server": {
+      "title": "Yönettiğiniz başka bir sunucu",
+      "text": "Verdiğiniz adreste Whisper veya Parakeet. Ses orada kalır.",
+      "address": "Sunucu adresi",
+      "saved": "Kullanımda: {{address}}"
+    },
+    "provider": {
+      "title": "Bir sağlayıcı",
+      "text": "Ses, seçtiğiniz sağlayıcıya anahtarınızla gider.",
+      "label": "Sağlayıcı",
+      "key": "{{name}} anahtarı",
+      "placeholder": "Buraya yapıştırın",
+      "saved": "Kullanımda. Anahtar {{hint}} ile bitiyor.",
+      "invalid": "Kayıtlı anahtar bu sunucuda açılmıyor. Tekrar yapıştırın."
+    },
+    "test": "Test et",
+    "tested": "Çalışıyor. Sesli mesajlar artık ajanlara metin olarak ulaşıyor."
+  },
   "media": {
     "word": {
       "gif": "GIF",

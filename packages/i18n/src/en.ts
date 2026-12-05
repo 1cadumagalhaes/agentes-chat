@@ -12981,6 +12981,69 @@ export const en = {
         "Choose it in Settings › Voice on the web or in the desktop app. Until then, voice messages go as audio people can play, and agents can't hear them.",
     },
   },
+  /**
+   * What turns voice into text on this server, for its owner (ADR 0100): one choice of three, in Settings › Voice and
+   * in the microphone's first press (`VoiceEngine`). Only the chosen one shows its fields.
+   */
+  voiceSetup: {
+    title: "What turns voice into text",
+    /** The workspace's switch on Settings › Voice; the line under it follows the switch. */
+    switch: {
+      title: "Voice messages",
+      on: "People here can send audio, and agents read it as text.",
+      /** On, with nothing that turns voice into text yet, for the server's owner, who chooses it below. */
+      onNoEngine: "People here can send audio. Agents can't hear it until you choose below what turns voice into text.",
+      onNoEngineAsk:
+        "People here can send audio. Agents can't hear it until whoever runs this server chooses what turns voice into text.",
+      off: "Nobody here can send audio.",
+      /** The switch can't turn on: nothing on this server records yet. For the server's owner, who chooses below. */
+      unavailable: "Nothing turns voice into text on this server yet. Choose it below.",
+      unavailableAsk:
+        "Nothing turns voice into text on this server yet. Whoever runs it chooses what does, on this same page.",
+    },
+    /** The speech model downloaded to this server's own computer (`speech-local.ts`). `size`: "738 MB". */
+    here: {
+      title: "Your own server",
+      textServer: "Parakeet, a {{size}} download. Voice stays on this server. 25 European languages.",
+      /** The browser is on the server's own computer (the desktop app's own server). */
+      textHere: "Parakeet, a {{size}} download. Voice stays on this computer. 25 European languages.",
+      tooSmall: "Needs 8 GB of memory, and this computer has {{memory}}.",
+      noDisk: "Needs {{need}} free on the disk, and there's {{free}}.",
+      noBuild: "There's no voice model for this computer yet.",
+      download: "Download and turn on",
+      downloading: "Downloading the voice model",
+      /** `done` and `total`: sizes, "312 MB". */
+      progress: "{{done}} of {{total}}",
+      starting: "Turning it on…",
+      on: "On",
+      licenses: "Model licenses",
+      stopped: "The download stopped: {{detail}}",
+      diskFull: "The disk filled up during the download. Free some space and try again.",
+      didntStart: "The voice model didn't start: {{detail}}",
+      resume: "Resume",
+      copy: "Copy details",
+      copied: "Details copied",
+    },
+    /** A speech server the owner runs elsewhere, in the OpenAI format. */
+    server: {
+      title: "Another server you run",
+      text: "Whisper or Parakeet at an address you give. The audio stays there.",
+      address: "Server address",
+      saved: "In use: {{address}}",
+    },
+    provider: {
+      title: "A provider",
+      text: "Audio goes to the provider you pick, with your key.",
+      label: "Provider",
+      /** `name`: the provider's own name, "AssemblyAI". */
+      key: "{{name}} key",
+      placeholder: "Paste here",
+      saved: "In use. The key ends in {{hint}}.",
+      invalid: "The saved key doesn't open on this server. Paste it again.",
+    },
+    test: "Test",
+    tested: "It works. Voice messages now reach the agents as text.",
+  },
   media: {
     word: { gif: "GIF", sticker: "Sticker" },
     gifMark: "GIF",

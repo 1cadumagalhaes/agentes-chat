@@ -29667,6 +29667,123 @@
   "voice.setup.ownerPhone": {
     "value": "Choose it in Settings › Voice on the web or in the desktop app. Until then, voice messages go as audio people can play, and agents can't hear them."
   },
+  "voiceSetup.title": {
+    "value": "What turns voice into text"
+  },
+  "voiceSetup.switch.title": {
+    "value": "Voice messages"
+  },
+  "voiceSetup.switch.on": {
+    "value": "People here can send audio, and agents read it as text."
+  },
+  "voiceSetup.switch.onNoEngine": {
+    "value": "People here can send audio. Agents can't hear it until you choose below what turns voice into text."
+  },
+  "voiceSetup.switch.onNoEngineAsk": {
+    "value": "People here can send audio. Agents can't hear it until whoever runs this server chooses what turns voice into text."
+  },
+  "voiceSetup.switch.off": {
+    "value": "Nobody here can send audio."
+  },
+  "voiceSetup.switch.unavailable": {
+    "value": "Nothing turns voice into text on this server yet. Choose it below."
+  },
+  "voiceSetup.switch.unavailableAsk": {
+    "value": "Nothing turns voice into text on this server yet. Whoever runs it chooses what does, on this same page."
+  },
+  "voiceSetup.here.title": {
+    "value": "Your own server"
+  },
+  "voiceSetup.here.textServer": {
+    "value": "Parakeet, a {{size}} download. Voice stays on this server. 25 European languages."
+  },
+  "voiceSetup.here.textHere": {
+    "value": "Parakeet, a {{size}} download. Voice stays on this computer. 25 European languages."
+  },
+  "voiceSetup.here.tooSmall": {
+    "value": "Needs 8 GB of memory, and this computer has {{memory}}."
+  },
+  "voiceSetup.here.noDisk": {
+    "value": "Needs {{need}} free on the disk, and there's {{free}}."
+  },
+  "voiceSetup.here.noBuild": {
+    "value": "There's no voice model for this computer yet."
+  },
+  "voiceSetup.here.download": {
+    "value": "Download and turn on"
+  },
+  "voiceSetup.here.downloading": {
+    "value": "Downloading the voice model"
+  },
+  "voiceSetup.here.progress": {
+    "value": "{{done}} of {{total}}"
+  },
+  "voiceSetup.here.starting": {
+    "value": "Turning it on…"
+  },
+  "voiceSetup.here.on": {
+    "value": "On"
+  },
+  "voiceSetup.here.licenses": {
+    "value": "Model licenses"
+  },
+  "voiceSetup.here.stopped": {
+    "value": "The download stopped: {{detail}}"
+  },
+  "voiceSetup.here.diskFull": {
+    "value": "The disk filled up during the download. Free some space and try again."
+  },
+  "voiceSetup.here.didntStart": {
+    "value": "The voice model didn't start: {{detail}}"
+  },
+  "voiceSetup.here.resume": {
+    "value": "Resume"
+  },
+  "voiceSetup.here.copy": {
+    "value": "Copy details"
+  },
+  "voiceSetup.here.copied": {
+    "value": "Details copied"
+  },
+  "voiceSetup.server.title": {
+    "value": "Another server you run"
+  },
+  "voiceSetup.server.text": {
+    "value": "Whisper or Parakeet at an address you give. The audio stays there."
+  },
+  "voiceSetup.server.address": {
+    "value": "Server address"
+  },
+  "voiceSetup.server.saved": {
+    "value": "In use: {{address}}"
+  },
+  "voiceSetup.provider.title": {
+    "value": "A provider"
+  },
+  "voiceSetup.provider.text": {
+    "value": "Audio goes to the provider you pick, with your key."
+  },
+  "voiceSetup.provider.label": {
+    "value": "Provider"
+  },
+  "voiceSetup.provider.key": {
+    "value": "{{name}} key"
+  },
+  "voiceSetup.provider.placeholder": {
+    "value": "Paste here"
+  },
+  "voiceSetup.provider.saved": {
+    "value": "In use. The key ends in {{hint}}."
+  },
+  "voiceSetup.provider.invalid": {
+    "value": "The saved key doesn't open on this server. Paste it again."
+  },
+  "voiceSetup.test": {
+    "value": "Test"
+  },
+  "voiceSetup.tested": {
+    "value": "It works. Voice messages now reach the agents as text."
+  },
   "media.word.gif": {
     "value": "GIF"
   },

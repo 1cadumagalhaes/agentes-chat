@@ -13102,6 +13102,55 @@
       "ownerPhone": "Wybierz to w Ustawienia › Głos w przeglądarce albo w aplikacji na komputer. Do tego czasu wiadomości głosowe idą jako nagrania, które każdy może odtworzyć, a agenci ich nie słyszą."
     }
   },
+  "voiceSetup": {
+    "title": "Co zamienia głos na tekst",
+    "switch": {
+      "title": "Wiadomości głosowe",
+      "on": "Tutaj można wysyłać audio, a agenci czytają je jako tekst.",
+      "onNoEngine": "Tutaj można wysyłać audio. Agenci go nie usłyszą, dopóki nie wybierzesz poniżej, co zamienia głos na tekst.",
+      "onNoEngineAsk": "Tutaj można wysyłać audio. Agenci go nie usłyszą, dopóki osoba prowadząca ten serwer nie wybierze, co zamienia głos na tekst.",
+      "off": "Nikt tutaj nie może wysyłać audio.",
+      "unavailable": "Na tym serwerze nic jeszcze nie zamienia głosu na tekst. Wybierz to poniżej.",
+      "unavailableAsk": "Na tym serwerze nic jeszcze nie zamienia głosu na tekst. Osoba, która go prowadzi, wybiera to na tej samej stronie."
+    },
+    "here": {
+      "title": "Twój własny serwer",
+      "textServer": "Parakeet, pobranie {{size}}. Głos zostaje na tym serwerze. 25 języków europejskich.",
+      "textHere": "Parakeet, pobranie {{size}}. Głos zostaje na tym komputerze. 25 języków europejskich.",
+      "tooSmall": "Potrzeba 8 GB pamięci, a ten komputer ma {{memory}}.",
+      "noDisk": "Potrzeba {{need}} wolnego miejsca na dysku, a jest {{free}}.",
+      "noBuild": "Nie ma jeszcze modelu głosu dla tego komputera.",
+      "download": "Pobierz i włącz",
+      "downloading": "Pobieranie modelu głosu",
+      "progress": "{{done}} z {{total}}",
+      "starting": "Włączanie…",
+      "on": "Włączone",
+      "licenses": "Licencje modeli",
+      "stopped": "Pobieranie się zatrzymało: {{detail}}",
+      "diskFull": "Dysk zapełnił się podczas pobierania. Zwolnij miejsce i spróbuj ponownie.",
+      "didntStart": "Model głosu się nie uruchomił: {{detail}}",
+      "resume": "Wznów",
+      "copy": "Kopiuj szczegóły",
+      "copied": "Skopiowano szczegóły"
+    },
+    "server": {
+      "title": "Inny twój serwer",
+      "text": "Whisper lub Parakeet pod adresem, który podasz. Audio zostaje tam.",
+      "address": "Adres serwera",
+      "saved": "W użyciu: {{address}}"
+    },
+    "provider": {
+      "title": "Dostawca",
+      "text": "Audio trafia do wybranego dostawcy, z twoim kluczem.",
+      "label": "Dostawca",
+      "key": "Klucz {{name}}",
+      "placeholder": "Wklej tutaj",
+      "saved": "W użyciu. Klucz kończy się na {{hint}}.",
+      "invalid": "Zapisany klucz nie otwiera się na tym serwerze. Wklej go ponownie."
+    },
+    "test": "Testuj",
+    "tested": "Działa. Teraz wiadomości głosowe trafiają do agentów jako tekst."
+  },
   "media": {
     "word": {
       "gif": "GIF",

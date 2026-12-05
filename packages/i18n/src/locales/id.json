@@ -11741,6 +11741,55 @@
       "ownerPhone": "Pilih di Pengaturan › Suara di web atau di aplikasi desktop. Sampai saat itu, pesan suara terkirim sebagai audio yang bisa diputar semua orang, dan agen tidak bisa mendengarnya."
     }
   },
+  "voiceSetup": {
+    "title": "Yang mengubah suara menjadi teks",
+    "switch": {
+      "title": "Pesan suara",
+      "on": "Orang di sini bisa mengirim audio, dan agen membacanya sebagai teks.",
+      "onNoEngine": "Orang di sini bisa mengirim audio. Agen belum bisa mendengarnya sampai Anda memilih di bawah apa yang mengubah suara menjadi teks.",
+      "onNoEngineAsk": "Orang di sini bisa mengirim audio. Agen belum bisa mendengarnya sampai pengelola server ini memilih apa yang mengubah suara menjadi teks.",
+      "off": "Tidak ada yang bisa mengirim audio di sini.",
+      "unavailable": "Belum ada yang mengubah suara menjadi teks di server ini. Pilih di bawah.",
+      "unavailableAsk": "Belum ada yang mengubah suara menjadi teks di server ini. Pengelolanya memilih apa yang melakukannya, di halaman ini juga."
+    },
+    "here": {
+      "title": "Server milikmu sendiri",
+      "textServer": "Parakeet, unduhan {{size}}. Suara tetap di server ini. 25 bahasa Eropa.",
+      "textHere": "Parakeet, unduhan {{size}}. Suara tetap di komputer ini. 25 bahasa Eropa.",
+      "tooSmall": "Butuh memori 8 GB, dan komputer ini punya {{memory}}.",
+      "noDisk": "Butuh {{need}} ruang kosong di disk, dan tersedia {{free}}.",
+      "noBuild": "Belum ada model suara untuk komputer ini.",
+      "download": "Unduh dan nyalakan",
+      "downloading": "Mengunduh model suara",
+      "progress": "{{done}} dari {{total}}",
+      "starting": "Menyalakan…",
+      "on": "Aktif",
+      "licenses": "Lisensi model",
+      "stopped": "Unduhan berhenti: {{detail}}",
+      "diskFull": "Disk penuh saat mengunduh. Kosongkan ruang dan coba lagi.",
+      "didntStart": "Model suara tidak menyala: {{detail}}",
+      "resume": "Lanjutkan",
+      "copy": "Salin detail",
+      "copied": "Detail disalin"
+    },
+    "server": {
+      "title": "Server lain milik Anda",
+      "text": "Whisper atau Parakeet di alamat yang Anda berikan. Audionya tetap di sana.",
+      "address": "Alamat server",
+      "saved": "Dipakai: {{address}}"
+    },
+    "provider": {
+      "title": "Sebuah penyedia",
+      "text": "Audio dikirim ke penyedia yang Anda pilih, dengan kunci Anda.",
+      "label": "Penyedia",
+      "key": "Kunci {{name}}",
+      "placeholder": "Tempel di sini",
+      "saved": "Dipakai. Kuncinya berakhiran {{hint}}.",
+      "invalid": "Kunci yang tersimpan tidak bisa dibuka di server ini. Tempel lagi."
+    },
+    "test": "Uji",
+    "tested": "Berhasil. Sekarang pesan suara sampai ke agen sebagai teks."
+  },
   "media": {
     "word": {
       "gif": "GIF",

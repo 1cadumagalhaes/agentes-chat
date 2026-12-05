@@ -11755,6 +11755,55 @@
       "ownerPhone": "请在网页版或桌面应用的 设置 › 语音 中选择。在那之前，语音消息会以所有人都能播放的音频发送，智能体听不到。"
     }
   },
+  "voiceSetup": {
+    "title": "把语音转成文字的服务",
+    "switch": {
+      "title": "语音消息",
+      "on": "这里的人可以发送语音，智能体会以文字读取。",
+      "onNoEngine": "这里的人可以发送语音。在你于下方选择由什么把语音转成文字之前，智能体听不到。",
+      "onNoEngineAsk": "这里的人可以发送语音。在管理这台服务器的人选择由什么把语音转成文字之前，智能体听不到。",
+      "off": "这里没有人可以发送语音。",
+      "unavailable": "这台服务器上还没有把语音转成文字的工具。请在下方选择。",
+      "unavailableAsk": "这台服务器上还没有把语音转成文字的工具。管理它的人会在本页选择。"
+    },
+    "here": {
+      "title": "你自己的服务器",
+      "textServer": "Parakeet，需下载 {{size}}。语音留在这台服务器上。支持 25 种欧洲语言。",
+      "textHere": "Parakeet，需下载 {{size}}。语音留在这台电脑上。支持 25 种欧洲语言。",
+      "tooSmall": "需要 8 GB 内存，这台电脑有 {{memory}}。",
+      "noDisk": "磁盘需要 {{need}} 可用空间，目前有 {{free}}。",
+      "noBuild": "这台电脑还没有可用的语音模型。",
+      "download": "下载并开启",
+      "downloading": "正在下载语音模型",
+      "progress": "{{done}}/{{total}}",
+      "starting": "正在开启…",
+      "on": "开启",
+      "licenses": "模型许可证",
+      "stopped": "下载中断了：{{detail}}",
+      "diskFull": "下载时磁盘满了。请腾出空间后重试。",
+      "didntStart": "语音模型没有启动：{{detail}}",
+      "resume": "恢复",
+      "copy": "复制详情",
+      "copied": "已复制详情"
+    },
+    "server": {
+      "title": "你运行的另一台服务器",
+      "text": "你提供地址的 Whisper 或 Parakeet。音频留在那里。",
+      "address": "服务器地址",
+      "saved": "使用中：{{address}}"
+    },
+    "provider": {
+      "title": "服务商",
+      "text": "音频会用你的密钥发送给你选择的服务商。",
+      "label": "服务商",
+      "key": "{{name}} 密钥",
+      "placeholder": "粘贴到这里",
+      "saved": "使用中。密钥以 {{hint}} 结尾。",
+      "invalid": "保存的密钥无法在这台服务器上打开。请重新粘贴。"
+    },
+    "test": "测试",
+    "tested": "可以用了。现在语音消息会以文字形式传给智能体。"
+  },
   "media": {
     "word": {
       "gif": "动图",
