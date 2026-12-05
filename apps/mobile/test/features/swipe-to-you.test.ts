@@ -344,6 +344,19 @@ describe("only on Chats' compact root, and never stuck over the screen", () => {
     }
   });
 
+  test("while a row waits open on its panes, a right swipe closes it and pulls no sky", () => {
+    const row = read("src/ui/SwipeRow.tsx");
+    expect(row).toContain("noteWaiting(ref, true);");
+    expect(row).toContain("noteWaiting(ref, false);");
+    expect(row).toContain("useEffect(() => () => noteWaiting(ref, false), []);");
+    expect(row).toContain("for (const row of [...waitingRows]) row.current?.close();");
+    const host = read("src/features/you-sky/SwipeToYou.tsx");
+    expect(host).toContain("rowsWaiting.value = rowOpen;");
+    expect(host).toContain("closingRows.value = rowsWaiting.value;");
+    expect(host).toContain("scheduleOnRN(closeWaitingRows);");
+    expect(host).toContain("if (opening.value || closingRows.value) return;");
+  });
+
   test("the UI thread calls back only functions made on the JS thread", () => {
     for (const name of YOU_SKY) {
       const source = read(`src/features/you-sky/${name}`);

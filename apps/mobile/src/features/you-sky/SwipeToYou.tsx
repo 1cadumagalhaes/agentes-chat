@@ -20,6 +20,7 @@ import { haptics, LogoMark, PersonAvatar } from "@/ui";
 import { InSectionSheet } from "@/ui/inSectionSheet";
 import { router } from "@/ui/navigation";
 import { usePane } from "@/ui/pane";
+import { closeWaitingRows, useRowWaitingOpen } from "@/ui/SwipeRow";
 import { motion, useTheme } from "@/ui/theme";
 import { useWide } from "@/ui/TwoPane";
 import { OrgAvatar } from "../shared/OrgAvatar";
@@ -115,6 +116,10 @@ function SwipeHost({ children }: { children: ReactNode }) {
   const pop = useSharedValue(0);
   const eyes = useSharedValue(0);
   const asked = useSharedValue(false);
+  // While a row waits open on its panes, a right swipe closes it (as the system's lists do) and pulls nothing.
+  const rowOpen = useRowWaitingOpen();
+  const rowsWaiting = useSharedValue(false);
+  const closingRows = useSharedValue(false);
   const inFront = useRef(focused);
   const grace = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const full = box.width + PAST_EDGE;
@@ -123,6 +128,9 @@ function SwipeHost({ children }: { children: ReactNode }) {
   useEffect(() => {
     inFront.current = focused;
   }, [focused]);
+  useEffect(() => {
+    rowsWaiting.value = rowOpen;
+  }, [rowOpen, rowsWaiting]);
 
   // Back to rest at once (assigning a value stops what was running on it).
   const rest = useCallback(() => {
@@ -200,11 +208,16 @@ function SwipeHost({ children }: { children: ReactNode }) {
       onActivate: (e) => {
         "worklet";
         if (opening.value) return;
+        closingRows.value = rowsWaiting.value;
+        if (closingRows.value) {
+          scheduleOnRN(closeWaitingRows);
+          return;
+        }
         start.value = reach.value > 1 ? Math.max(0, reach.value - e.translationX) : 0;
       },
       onUpdate: (e) => {
         "worklet";
-        if (opening.value) return;
+        if (opening.value || closingRows.value) return;
         const x = Math.max(0, start.value + e.translationX);
         reach.value = bandReach(x);
         const next = armedAt(x, armed.value);
@@ -223,6 +236,10 @@ function SwipeHost({ children }: { children: ReactNode }) {
       onDeactivate: (e) => {
         "worklet";
         if (opening.value) return;
+        if (closingRows.value) {
+          closingRows.value = false;
+          return;
+        }
         const x = Math.max(0, start.value + e.translationX);
         const wasArmed = armed.value;
         armed.value = false;
@@ -258,6 +275,8 @@ function SwipeHost({ children }: { children: ReactNode }) {
     markY,
     start,
     armed,
+    rowsWaiting,
+    closingRows,
   ]);
   const pan = usePanGesture(config);
 

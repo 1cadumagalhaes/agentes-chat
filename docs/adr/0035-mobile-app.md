@@ -260,7 +260,9 @@ gesture, so it carries nothing else around it (`features/you-sky`).
 - **Gestures it yields to.** The pan needs 20 points to the right. Eight points up, down or to the left first fails
   it, so the list scrolls and the rows keep their left swipe (24). The horizontal strips are native scroll
   views and take their own drags. On Android it never starts in the 32 points at the left edge, where the system's
-  back gesture lives. It exists only on the compact root: none in a pane or a wide layout, none in a section sheet.
+  back gesture lives. While a row waits open on its panes (iOS), a right swipe closes it and pulls no sky, as the
+  system's lists close an open row on the next touch. It exists only on the compact root: none in a pane or a wide
+  layout, none in a section sheet.
 - **Never stuck.** If the push doesn't happen, the sky goes back after 900 ms. When Chats leaves the front, the sky
   rests once it is out of sight; when Chats comes back, at once. When the app goes to the background, everything
   rests. You's cover goes when its lift ends, when You leaves the front or the app goes to the background, and after
