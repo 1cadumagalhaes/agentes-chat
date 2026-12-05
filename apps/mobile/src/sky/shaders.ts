@@ -280,6 +280,12 @@ export const shaderSource = (kind: DitherKind) =>
   `${PRELUDE}${FIELDS[kind]}${OVERLAID.has(kind) ? MAIN_OVERLAY : MAIN}`;
 
 /**
+ * A drawing's uniforms, helpers and field without its `main`: for a shader that draws the same field on the same
+ * palette its own way (the swipe to You's sky, `features/you-sky/shader.ts`).
+ */
+export const fieldSource = (kind: DitherKind) => `${PRELUDE}${FIELDS[kind]}`;
+
+/**
  * The effort ramp (`drawEffort` of @agenteschat/ui's EffortPixels, on the UI thread): one-pixel bars a pixel apart
  * climbing left to right in `steps` groups, filled up to `pos` in the agent's tone and breathing out of phase with
  * their neighbours, an ink column at the edge, the rest dotted. `t` in milliseconds, as there.

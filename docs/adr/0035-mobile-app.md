@@ -239,3 +239,32 @@ expo-router puts it.
   for every link it resolves (the sort ranks them by the screen in front), so each navigation does that work over twice
   as many routes. Not yet measured on a device; the Simulator's measuring walk (`-perfTour`) opens and closes the
   Drive, Agents and Inbox sheets (`sheet.*`) where it used to switch tabs. It never opens Connectors' sheet.
+
+## Addendum (2026-12-05): a swipe right on Chats opens You through the sky
+
+Opening You took a tap on the small mark in the bar. On a phone at compact width, Chats' root now also opens it with a
+swipe to the right, anywhere on the screen, and the mark's tap plays the same move. It is the app's one signature
+gesture, so it carries nothing else around it (`features/you-sky`).
+
+- **The move.** The pull brings the workspace's sky in from the left edge, one to one with the finger, and resists past
+  124 points. Chats gives way a little less than the finger moves. The bar's mark forms inside the sky, cell by cell
+  and in the agent engine's own order (`drawAgent`'s `progress`): the workspace's logo, with your photo in its ring on
+  the corner, or your photo alone in a personal workspace. At 108 points it is whole and opens its eyes (a light tap;
+  Android's segment tick). Under 84 it comes apart again. Letting go armed, or with a flick that would have crossed the
+  line, sweeps the sky over the screen and pushes You. Let go short, the sky springs back with the finger's speed.
+- **One sky across the push.** One shader (`features/you-sky/shader.ts`) draws on the workspace sky's own field and
+  palette, in the window's 4-point cells. You is pushed with a crossfade (`?sky=1`, dropped once it is up, so going
+  back slides). It starts under the same sky that covered Chats (`YouSkyCover`); once its push has ended, that sky
+  lifts into You's band, cell for cell, on the band's own clock, then fades over it. The faces under the forming mark
+  are real views: the shader leaves a cell clear once it has arrived. A cell still to come is opaque sky.
+- **Gestures it yields to.** The pan needs 20 points to the right. Eight points up, down or to the left first fails
+  it, so the list scrolls and the rows keep their left swipe (24). The horizontal strips are native scroll
+  views and take their own drags. On Android it never starts in the 32 points at the left edge, where the system's
+  back gesture lives. It exists only on the compact root: none in a pane or a wide layout, none in a section sheet.
+- **Never stuck.** If the push doesn't happen, the sky goes back after 900 ms. When Chats leaves the front, the sky
+  rests once it is out of sight; when Chats comes back, at once. When the app goes to the background, everything
+  rests. You's cover goes when its lift ends, when You leaves the front or the app goes to the background, and after
+  2 s whatever happened. Reduced motion: nothing forms or travels. The full sky and the whole mark fade in with the
+  pull, and You comes in with the push's crossfade, with no cover.
+- **Switch.** `SWIPE_TO_YOU` in `features/you-sky/logic.ts` turns it off, which brings back the plain push from the
+  mark. It also stays off where the device can't compile the shader. The mark stays the screen reader's way to You.
