@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Platform, StyleSheet, View } from "react-native";
-import { Count, Icon, IconButton, PressScale } from "@/ui";
+import { Count, Icon, IconButton, PressScale, useTheme } from "@/ui";
 import { BadgedBarButton } from "@/ui/headerActions";
 import { useColors, useDirectory } from "../shared/hooks";
 import { useAgentTasks } from "./hooks";
@@ -15,8 +15,11 @@ export function useDmAgentTasks(agentId: string | null) {
   return useAgentTasks(agentId, { pollMs: DM_POLL_MS }).view;
 }
 
-/** The task mark's glyph on Android: its box is 4 wider, so it fills an icon button's 24-point icon. */
-const BAR_MARK = 20;
+/**
+ * The task mark's glyph on Android: drawn a point larger than its size, so it is an icon button's 24-point icon, as the
+ * computer's beside it is.
+ */
+const BAR_MARK = 23;
 
 /**
  * An agent's tasks in its DM's header (ADR 0128), beside its computer: the clock in ink while it works (the pill's
@@ -36,6 +39,7 @@ export function AgentTasksButton({
 }) {
   const { t } = useTranslation();
   const c = useColors();
+  const { scheme } = useTheme();
   const dir = useDirectory();
   const badge = tasksBadge(view);
   const name = dir.nameOf({ type: "agent", id: agentId }) || t("channel.unknownAgent");
@@ -46,7 +50,8 @@ export function AgentTasksButton({
       <BadgedBarButton count={badge.count}>
         <IconButton
           icon="clock"
-          mark={<TaskMark state={badge.mark} size={BAR_MARK} />}
+          // While it works, in Material's icon color (OnSurfaceVariant) as the bar's other icons (`IconButton`).
+          mark={<TaskMark state={badge.mark} size={BAR_MARK} tone={scheme === "dark" ? c.ink2 : c.muted} />}
           label={label}
           onPress={onPress}
         />
