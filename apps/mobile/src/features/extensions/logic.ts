@@ -312,6 +312,27 @@ export function askCandidates<A extends { id: string; name: string }>(
   });
 }
 
+/** What a row of Settings › Extensions can do: open its first page, choose its agents, update, turn off or on, remove. */
+export type InstallAction = "open" | "agents" | "update" | "turn" | "remove";
+
+/**
+ * The actions one install's row offers this person, in the order the sheet lists them, as the web's menu: its first
+ * page and its agents while it is on (the agents for who manages agents), the rest for who manages connectors. Who
+ * opens the screen for its services' keys alone (`manage_credentials`, ADR 0276 §7.4) gets the first page at most, and
+ * a row with nothing to offer isn't pressed.
+ */
+export function installActions(
+  ext: { status: "active" | "disabled"; pages: readonly unknown[]; agentLevels: readonly unknown[] },
+  may: { grant: boolean; manage: boolean },
+): InstallAction[] {
+  const on = ext.status === "active";
+  const actions: InstallAction[] = [];
+  if (on && ext.pages.length > 0) actions.push("open");
+  if (on && may.grant && ext.agentLevels.length > 0) actions.push("agents");
+  if (may.manage) actions.push("update", "turn", "remove");
+  return actions;
+}
+
 /**
  * The extension's agents screen opened for one agent: "Give access", when a screen's words were for an agent that
  * can't read the extension yet, as the web opens its agents dialog with that agent on the list.

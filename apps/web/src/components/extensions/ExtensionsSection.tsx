@@ -40,6 +40,8 @@ import "./extensions.css";
  * Settings › Connectors › Extensions (ADR 0275): the workspace's `.agentes` packages, for who manages connectors.
  * Installing shows what a package may do before anything is stored; an update asks again only for what is new. Turning
  * one off rests its screens and tools and keeps its records; removing it takes its records and every agent's access.
+ * Who manages credentials opens it too, for its services' keys (ADR 0276 §7.4): the installs that are on, each with
+ * its services, and none of the rest.
  */
 export function ExtensionsSection() {
   const { t, i18n } = useTranslation();
@@ -54,6 +56,8 @@ export function ExtensionsSection() {
   const [removing, setRemoving] = useState<ExtensionSummary | null>(null);
   const items = list.data ?? [];
   const mayGrant = can(org, "manage_agents");
+  // Installing, updating, turning off and removing; the server checks each again.
+  const manages = can(org, "manage_connectors");
   const turn = (ext: ExtensionSummary, on: boolean) =>
     status.mutate(
       { extensionId: ext.id, status: on ? "active" : "disabled", locale: i18n.language },
@@ -76,14 +80,19 @@ export function ExtensionsSection() {
         level={2}
         title={t("settings.section.extensions")}
         meta={t(settingsSectionTextKey(org, "extensions"))}
-        actions={items.length > 0 ? install : undefined}
+        actions={manages && items.length > 0 ? install : undefined}
       />
       {list.isLoading ? (
         <LoadingList count={2} trailing />
       ) : list.isError && !list.data ? (
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />
       ) : items.length === 0 ? (
-        <EmptyState size="panel" agent={look} title={t("extensions.settings.emptyTitle")} actions={install}>
+        <EmptyState
+          size="panel"
+          agent={look}
+          title={t("extensions.settings.emptyTitle")}
+          actions={manages ? install : undefined}
+        >
           {t("extensions.settings.empty")}
         </EmptyState>
       ) : (
@@ -94,6 +103,7 @@ export function ExtensionsSection() {
               ext={ext}
               busy={status.isPending && status.variables?.extensionId === ext.id}
               mayGrant={mayGrant}
+              manages={manages}
               onAgents={() => setAgentsOf(ext)}
               onServices={(adding) => setServicesOf({ ext, adding })}
               onUpdate={() => setInstalling(ext)}
@@ -155,6 +165,7 @@ function ExtensionRow({
   ext,
   busy,
   mayGrant,
+  manages,
   onAgents,
   onServices,
   onUpdate,
@@ -164,6 +175,8 @@ function ExtensionRow({
   ext: ExtensionSummary;
   busy: boolean;
   mayGrant: boolean;
+  /** Updates, turns off and removes it (`manage_connectors`); else its menu holds only what else this person may do. */
+  manages: boolean;
   onAgents: () => void;
   /** Opens its outside services; with a service's name, on adding that one's key. */
   onServices: (adding?: string) => void;
@@ -186,6 +199,9 @@ function ExtensionRow({
   );
   const waiting = on ? (services.data ?? []).filter(connectionNeedsSomeone) : [];
   const addable = waiting.find((c) => c.canManage && !c.workspace && c.needs.workspace === "paste");
+  const chooses = on && mayGrant && ext.agentLevels.length > 0;
+  const lists = on && ext.connections.length > 0;
+  const menu = manages || chooses || lists;
   return (
     <div className="ac-list__row ac-mediarow ac-mediarow--row ext-install" data-off={!on || undefined}>
       <span className="ac-mediarow__face ext-install__mark" aria-hidden="true">
@@ -209,50 +225,59 @@ function ExtensionRow({
       </span>
       {/* The row's end sits on the name's line (the face's middle): its "Add key" and its "…" centre there, never
           risen. */}
-      <span className="ac-mediarow__end">
-        {addable && (
-          <Button
-            size="sm"
-            variant="primary"
-            icon="key"
-            aria-label={t("extensions.connections.addTitle", { service: addable.label })}
-            onClick={() => onServices(addable.name)}
-          >
-            {t("extensions.connections.add")}
-          </Button>
-        )}
-        <Menu
-          align="end"
-          label={label}
-          trigger={<Button size="sm" variant="ghost" iconOnly icon="more" aria-label={label} loading={busy} />}
-        >
-          {on && mayGrant && ext.agentLevels.length > 0 && (
-            <MenuItem icon="agent" onSelect={onAgents}>
-              {t("extensions.settings.chooseAgents")}
-            </MenuItem>
+      {(addable || menu) && (
+        <span className="ac-mediarow__end">
+          {addable && (
+            <Button
+              size="sm"
+              variant="primary"
+              icon="key"
+              aria-label={t("extensions.connections.addTitle", { service: addable.label })}
+              onClick={() => onServices(addable.name)}
+            >
+              {t("extensions.connections.add")}
+            </Button>
           )}
-          {on && ext.connections.length > 0 && (
-            <MenuItem icon="globe" onSelect={() => onServices()}>
-              {t("extensions.settings.services")}
-            </MenuItem>
+          {menu && (
+            <Menu
+              align="end"
+              label={label}
+              trigger={<Button size="sm" variant="ghost" iconOnly icon="more" aria-label={label} loading={busy} />}
+            >
+              {chooses && (
+                <MenuItem icon="agent" onSelect={onAgents}>
+                  {t("extensions.settings.chooseAgents")}
+                </MenuItem>
+              )}
+              {lists && (
+                <MenuItem icon="globe" onSelect={() => onServices()}>
+                  {t("extensions.settings.services")}
+                </MenuItem>
+              )}
+              {manages && (
+                <MenuItem icon="refresh" onSelect={onUpdate}>
+                  {t("extensions.settings.update")}
+                </MenuItem>
+              )}
+              {manages &&
+                (on ? (
+                  <MenuItem icon="pause" onSelect={() => onTurn(false)}>
+                    {t("extensions.settings.turnOff")}
+                  </MenuItem>
+                ) : (
+                  <MenuItem icon="play" onSelect={() => onTurn(true)}>
+                    {t("extensions.settings.turnOn")}
+                  </MenuItem>
+                ))}
+              {manages && (
+                <MenuItem icon="trash" danger onSelect={onRemove}>
+                  {t("extensions.settings.remove")}
+                </MenuItem>
+              )}
+            </Menu>
           )}
-          <MenuItem icon="refresh" onSelect={onUpdate}>
-            {t("extensions.settings.update")}
-          </MenuItem>
-          {on ? (
-            <MenuItem icon="pause" onSelect={() => onTurn(false)}>
-              {t("extensions.settings.turnOff")}
-            </MenuItem>
-          ) : (
-            <MenuItem icon="play" onSelect={() => onTurn(true)}>
-              {t("extensions.settings.turnOn")}
-            </MenuItem>
-          )}
-          <MenuItem icon="trash" danger onSelect={onRemove}>
-            {t("extensions.settings.remove")}
-          </MenuItem>
-        </Menu>
-      </span>
+        </span>
+      )}
       <span className="ac-mediarow__body small muted">
         {waiting.map((c) => (
           <ServiceState key={c.name} c={c} />

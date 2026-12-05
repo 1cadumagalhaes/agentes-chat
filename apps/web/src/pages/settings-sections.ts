@@ -78,8 +78,13 @@ export const SETTINGS_SECTIONS: {
   // Integration apps (ADR 0251): a tab of Connectors, for who manages connectors.
   { id: "integrations", icon: "bolt", allowed: (o) => can(o, "manage_connectors") },
   // Extensions (ADR 0275): a tab of Connectors, for who manages connectors (installing one is theirs; its screens are
-  // everyone's, in the sidebar).
-  { id: "extensions", icon: "puzzle", allowed: (o) => can(o, "manage_connectors") },
+  // everyone's, in the sidebar), and for who manages credentials, whom a service's key notices bring here (ADR 0276
+  // §7.4): they see the installs and their services' keys, and nothing they may not change.
+  {
+    id: "extensions",
+    icon: "puzzle",
+    allowed: (o) => can(o, "manage_connectors") || can(o, "manage_credentials"),
+  },
   // Every member keeps their own logins, keys and contacts there; team items show to who they're shared with (ADR 0144).
   { id: "vault", icon: "lock", allowed: () => true },
   { id: "access", icon: "agent", allowed: (o) => can(o, "manage_agents") },

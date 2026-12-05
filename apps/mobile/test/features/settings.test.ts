@@ -143,6 +143,8 @@ describe("the workspace's settings on the phone: who opens what (the web's sub-n
     expect(ids(["read", "manage_connectors"])).toContain("integrations");
     // Extensions (ADR 0275): the same; their screens are everyone's, outside the settings.
     expect(ids(["read", "manage_connectors"])).toContain("extensions");
+    // And who manages credentials, whom a service's key notices reach (ADR 0276 §7.4): its services' keys.
+    expect(ids(["read", "manage_credentials"])).toContain("extensions");
     expect(ids(["read", "post"])).not.toContain("extensions");
     // No Geral (what the agents know of the workspace) or GIFs: those are the workspace's, for admins. Uso stays:
     // their own plans' meters, in percentages (ADR 0063).

@@ -48,13 +48,15 @@ import { LoadFailed, useEmptyLook } from "../shared/FirstUse";
 import { useColors, useDirectory } from "../shared/hooks";
 import { errorHaptic, Loaded, successHaptic } from "../shared/parts";
 import { dropHeldAsk, heldAskFor } from "./held-ask";
-import { atoIcon, extensionHref, grantDraft } from "./logic";
+import { atoIcon, extensionHref, grantDraft, type InstallAction, installActions } from "./logic";
 
 /**
  * Settings › Extensions (ADR 0275 §8), for who manages connectors, as the web's: the workspace's `.agentes`
  * packages, each with who publishes it, its version and whether it is signed; its actions (open it, choose its agents,
  * update, turn off or on, remove) from the row. Installing and updating open the web's page in the app's browser: a
  * package's review (what it may do, its tables, its key) is read on a page made for it, as the integrations' apps are.
+ * Who manages credentials opens it too, for its services' keys (ADR 0276 §7.4): the rows and their services' states,
+ * and only the actions they may take (`installActions`).
  */
 export function ExtensionsScreen() {
   const { t, i18n } = useTranslation();
@@ -78,8 +80,9 @@ export function ExtensionsScreen() {
     errorHaptic();
     toast({ title: errorText(t, err, i18n.language), icon: "x" });
   };
-  // Giving agents its tools is for who manages agents; the server checks each agent again.
-  const mayGrant = can(org, "manage_agents");
+  // Giving agents its tools is for who manages agents; the server checks each agent again. Installing, updating,
+  // turning off and removing are for who manages connectors; the server checks those again too.
+  const may = { grant: can(org, "manage_agents"), manage: can(org, "manage_connectors") };
   const turn = (ext: ExtensionSummary, on: boolean) =>
     status.mutate(
       { extensionId: ext.id, status: on ? "active" : "disabled", locale: i18n.language },
@@ -94,53 +97,57 @@ export function ExtensionsScreen() {
         onError: failed,
       },
     );
-  const act = (ext: ExtensionSummary) => {
+  const choice = (ext: ExtensionSummary, action: InstallAction): ActionChoice => {
     const on = ext.status === "active";
     const first = ext.pages[0];
-    const choices: ActionChoice[] = [
-      ...(on && first
-        ? [
-            {
-              label: t("extensions.page.toFirst", { name: ext.name }),
-              onPress: () => router.push(extensionHref(ext.id, first.view, {}, first.label)),
-            },
-          ]
-        : []),
-      ...(on && mayGrant && ext.agentLevels.length > 0
-        ? [
-            {
-              label: t("extensions.settings.chooseAgents"),
-              onPress: () => router.push({ pathname: "/settings/extensions/[id]", params: { id: ext.id } }),
-            },
-          ]
-        : []),
-      { label: t("extensions.settings.update"), onPress: onWeb },
-      on
-        ? { label: t("extensions.settings.turnOff"), onPress: () => turn(ext, false) }
-        : { label: t("extensions.settings.turnOn"), onPress: () => turn(ext, true) },
-      {
-        label: t("extensions.settings.remove"),
-        destructive: true,
-        // Its records and every agent's access go with it; turning it off is the way to keep them, said here.
-        onPress: () =>
-          confirmAction({
-            title: t("extensions.settings.removeTitle", { name: ext.name }),
-            text: t("extensions.settings.removeText"),
-            action: t("extensions.settings.removeAction"),
-            cancel: t("common.cancel"),
-            onConfirm: () =>
-              remove.mutate(ext.id, {
-                onSuccess: () => {
-                  successHaptic();
-                  toast({ title: t("extensions.settings.removed", { name: ext.name }), icon: "check" });
-                },
-                onError: failed,
-              }),
-          }),
-      },
-    ];
-    chooseAction(t("extensions.settings.actions", { name: ext.name }), choices, t("common.cancel"));
+    switch (action) {
+      case "open":
+        return {
+          label: t("extensions.page.toFirst", { name: ext.name }),
+          onPress: () => {
+            if (first) router.push(extensionHref(ext.id, first.view, {}, first.label));
+          },
+        };
+      case "agents":
+        return {
+          label: t("extensions.settings.chooseAgents"),
+          onPress: () => router.push({ pathname: "/settings/extensions/[id]", params: { id: ext.id } }),
+        };
+      case "update":
+        return { label: t("extensions.settings.update"), onPress: onWeb };
+      case "turn":
+        return on
+          ? { label: t("extensions.settings.turnOff"), onPress: () => turn(ext, false) }
+          : { label: t("extensions.settings.turnOn"), onPress: () => turn(ext, true) };
+      case "remove":
+        return {
+          label: t("extensions.settings.remove"),
+          destructive: true,
+          // Its records and every agent's access go with it; turning it off is the way to keep them, said here.
+          onPress: () =>
+            confirmAction({
+              title: t("extensions.settings.removeTitle", { name: ext.name }),
+              text: t("extensions.settings.removeText"),
+              action: t("extensions.settings.removeAction"),
+              cancel: t("common.cancel"),
+              onConfirm: () =>
+                remove.mutate(ext.id, {
+                  onSuccess: () => {
+                    successHaptic();
+                    toast({ title: t("extensions.settings.removed", { name: ext.name }), icon: "check" });
+                  },
+                  onError: failed,
+                }),
+            }),
+        };
+    }
   };
+  const act = (ext: ExtensionSummary, actions: readonly InstallAction[]) =>
+    chooseAction(
+      t("extensions.settings.actions", { name: ext.name }),
+      actions.map((action) => choice(ext, action)),
+      t("common.cancel"),
+    );
   const items = list.data;
   // A row whose change is on its way waits for it: one change at a time per package.
   const busyWith = (ext: ExtensionSummary) =>
@@ -154,19 +161,33 @@ export function ExtensionsScreen() {
             agent={look}
             title={t("extensions.settings.emptyTitle")}
             subtitle={t("extensions.settings.empty")}
-            action={<Button variant="primary" label={t("extensions.settings.install")} onPress={onWeb} />}
+            action={
+              may.manage ? (
+                <Button variant="primary" label={t("extensions.settings.install")} onPress={onWeb} />
+              ) : undefined
+            }
           />
         ) : (
           <>
             <GroupedFooter>{t("settings.sectionText.extensions")}</GroupedFooter>
-            <GroupedList>
-              <GroupedRow icon="plus" label={t("extensions.settings.install")} chevron onPress={onWeb} />
-            </GroupedList>
+            {may.manage && (
+              <GroupedList>
+                <GroupedRow icon="plus" label={t("extensions.settings.install")} chevron onPress={onWeb} />
+              </GroupedList>
+            )}
             <GroupedHeader>{title}</GroupedHeader>
             <GroupedList>
-              {items.map((ext) => (
-                <ExtensionRow key={ext.id} ext={ext} busy={busyWith(ext)} onPress={() => act(ext)} />
-              ))}
+              {items.map((ext) => {
+                const actions = installActions(ext, may);
+                return (
+                  <ExtensionRow
+                    key={ext.id}
+                    ext={ext}
+                    busy={busyWith(ext)}
+                    onPress={actions.length > 0 ? () => act(ext, actions) : undefined}
+                  />
+                );
+              })}
             </GroupedList>
           </>
         )}
@@ -178,9 +199,17 @@ export function ExtensionsScreen() {
 /**
  * One package's row: who publishes it, its version and its signature, and under them each outside service's state
  * (ADR 0276 §8). Off, its services aren't asked about: the row says it is off. The row is one element to VoiceOver, so
- * the services' lines are read out with its label.
+ * the services' lines are read out with its label. No `onPress`: nothing this person may do from it, no dots.
  */
-function ExtensionRow({ ext, busy, onPress }: { ext: ExtensionSummary; busy: boolean; onPress: () => void }) {
+function ExtensionRow({
+  ext,
+  busy,
+  onPress,
+}: {
+  ext: ExtensionSummary;
+  busy: boolean;
+  onPress: (() => void) | undefined;
+}) {
   const { t, i18n } = useTranslation();
   const { orgId } = useOrg();
   const on = ext.status === "active";
@@ -202,7 +231,7 @@ function ExtensionRow({ ext, busy, onPress }: { ext: ExtensionSummary; busy: boo
       // Off is said in its row; its records are kept (the toast said so when it was turned off).
       {...(on ? {} : { value: t("extensions.settings.off") })}
       faint={!on}
-      more
+      more={onPress !== undefined}
       disabled={busy}
       onPress={onPress}
     />

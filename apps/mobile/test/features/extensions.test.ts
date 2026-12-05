@@ -39,6 +39,7 @@ import {
   grantDraft,
   grantHref,
   holdsFields,
+  installActions,
   isToolbar,
   menuItems,
   momentOf,
@@ -450,6 +451,32 @@ describe("giving the agent access first", () => {
     expect(heldAskFor("e1", "a-intake")).toBe("Who applied today?");
     dropHeldAsk("e1", "a-intake");
     expect(heldAskFor("e1", "a-intake")).toBeNull();
+  });
+});
+
+describe("an install's actions in Settings › Extensions", () => {
+  const install = (over: { status?: "active" | "disabled"; pages?: number; agentLevels?: string[] } = {}) => ({
+    status: over.status ?? "active",
+    pages: Array.from({ length: over.pages ?? 1 }, (_, i) => ({ view: `v${i}` })),
+    agentLevels: over.agentLevels ?? ["read", "write"],
+  });
+  const all = { grant: true, manage: true };
+
+  test("who manages connectors and agents: its page, its agents, update, turn off or on and remove, in that order", () => {
+    expect(installActions(install(), all)).toEqual(["open", "agents", "update", "turn", "remove"]);
+    // Off, its page and its agents wait until it is back on.
+    expect(installActions(install({ status: "disabled" }), all)).toEqual(["update", "turn", "remove"]);
+    // A package that gives agents nothing has no agents to choose.
+    expect(installActions(install({ agentLevels: [] }), all)).toEqual(["open", "update", "turn", "remove"]);
+  });
+
+  test("who opens it for its services' keys alone (ADR 0276 §7.4): its page at most, and nothing to press without one", () => {
+    const keysOnly = { grant: false, manage: false };
+    expect(installActions(install(), keysOnly)).toEqual(["open"]);
+    expect(installActions(install({ pages: 0 }), keysOnly)).toEqual([]);
+    expect(installActions(install({ status: "disabled" }), keysOnly)).toEqual([]);
+    // Managing agents adds choosing its agents, still without updating, turning off or removing.
+    expect(installActions(install(), { grant: true, manage: false })).toEqual(["open", "agents"]);
   });
 });
 

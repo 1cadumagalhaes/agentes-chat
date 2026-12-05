@@ -120,13 +120,14 @@ export const SETTINGS_SECTIONS: readonly SettingsEntry[] = [
     allowed: (o) => can(o, "manage_connectors"),
   },
   // Extensions (ADR 0275): installing, turning off and removing one is for who manages connectors; its screens are
-  // everyone's, in You.
+  // everyone's, in You. Who manages credentials opens it too, as on the web: a service's key notice brings them here
+  // (ADR 0276 §7.4), to each install's services and nothing they may not change.
   {
     id: "extensions",
     group: "connectors",
     icon: "puzzle",
     href: "/settings/extensions",
-    allowed: (o) => can(o, "manage_connectors"),
+    allowed: (o) => can(o, "manage_connectors") || can(o, "manage_credentials"),
   },
   // Dispositivos: every member sees the computers and the phones they reach, and connects their own (ADR 0025).
   { id: "computers", group: "advanced", icon: "laptop", href: "/settings/devices", allowed: (o) => can(o, "read") },

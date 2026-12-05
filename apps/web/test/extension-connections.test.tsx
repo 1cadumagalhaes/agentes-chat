@@ -6,7 +6,7 @@ setupDom();
 import { type Bundle, readPackage } from "@agenteschat/ato";
 import type { ApiClient, VaultItem, VaultOverview } from "@agenteschat/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
-import { ADA_ID, createFakeApi, type FakeState, fakeExtensionsOf, ORG_ID, seedState } from "./fake-api";
+import { ADA_ID, createFakeApi, type FakeState, fakeExtensionsOf, meWithRole, ORG_ID, seedState } from "./fake-api";
 import { notification } from "./fakes/notifications";
 import { renderApp, screen, settle } from "./render";
 
@@ -570,6 +570,50 @@ describe("an install's row (ADR 0276 §7.4)", () => {
     ext.add(servicePackage(), { status: "disabled" });
     await openSettings(api);
     expect(document.querySelector(".ext-install__state")).toBeNull();
+  });
+
+  test("who manages credentials and not connectors opens the page a key's notice names: the keys, and nothing else", async () => {
+    const { api, ext, state } = extensionsApi();
+    meWithRole(state, ["manage_credentials"]);
+    ext.add(servicePackage());
+    await openSettings(api);
+    // The page is Extensions (not another one, saying this one can't open), without installing: that is managing
+    // connectors.
+    const row = document.querySelector(".ext-install") as HTMLElement;
+    expect(row.querySelector(".ext-install__name")?.textContent).toBe("Builds");
+    expect(screen().queryByRole("button", { name: "Instalar extensão" })).toBeNull();
+
+    // The missing key is added from the row, through the Vault's form, as by anyone who manages credentials.
+    await click(within(row).getByRole("button", { name: "Adicionar a chave de Service" }));
+    await settle(8);
+    const form = named("Adicionar a chave de Service");
+    await type(within(form).getByLabelText("Token"), "tok-1234567890");
+    await click(within(form).getByRole("button", { name: "Salvar" }));
+    await settle(8);
+    expect(calls(state, "extensions.bindCredential")).toHaveLength(1);
+    await click(
+      within(named("Serviços de fora de Builds")).getAllByRole("button", { name: "Fechar" }).at(-1) as HTMLElement,
+    );
+    await settle(6);
+
+    // Its menu holds its services alone: no updating, turning off or removing.
+    const trigger = screen().getByRole("button", { name: "Ações de Builds" });
+    trigger.focus();
+    await act(async () => {
+      fireEvent.keyDown(trigger, { key: "Enter" });
+      fireEvent.keyUp(trigger, { key: "Enter" });
+    });
+    await act(() => new Promise((r) => setTimeout(r, 0)));
+    const items = within(screen().getByRole("menu")).getAllByRole("menuitem");
+    expect(items.map((item) => item.textContent)).toEqual(["Serviços de fora"]);
+  });
+
+  test("with nothing installed, who manages credentials alone gets no way to install", async () => {
+    const { api, state } = extensionsApi();
+    meWithRole(state, ["manage_credentials"]);
+    await openSettings(api);
+    expect(screen().getByText("Telas e ferramentas novas para o time")).toBeTruthy();
+    expect(screen().queryByRole("button", { name: "Instalar extensão" })).toBeNull();
   });
 });
 
