@@ -9921,6 +9921,8 @@ html:not([data-pointer]) button.ac-tools__row:focus-visible {
   margin: 2px 8px 4px 38px;
   font-size: 12.5px;
   color: var(--muted);
+  /* A server's or a Vault key's name is one long word ("Left out: …"). */
+  overflow-wrap: anywhere;
 }
 @media (prefers-reduced-motion: no-preference) {
   .ac-tools {

@@ -4112,6 +4112,10 @@
     "signedOut_female": "{{name}} nie odpowie, bo jej AI jest wylogowane.",
     "signedOutAccount": "{{name}} nie może myśleć: {{account}} jest wylogowane.",
     "signedOutVia": "{{account}} jest wylogowane: {{name}} na razie myśli z {{via}}.",
+    "accountOnHold": "{{name}} nie odpowie: Claude wstrzymał konto.",
+    "heldAccount": "{{name}} nie może myśleć: Claude wstrzymał {{account}}.",
+    "heldVia": "Claude wstrzymał {{account}}: {{name}} na razie myśli z {{via}}.",
+    "heldSwitch": "Wybierz inne konto",
     "notSignedIn": {
       "claude_code": "Claude Code nie jest zalogowany na tym komputerze. Podłącz konto Claude na stronie agenta {{name}}.",
       "codex": "Codex nie jest zalogowany na tym komputerze. Podłącz konto ChatGPT na stronie agenta {{name}}.",
@@ -6237,6 +6241,10 @@
       "sign_in_soon_few": "Logowania do {{names}} wygasną w ciągu 3 dni. Zaloguj się ponownie wcześniej.",
       "sign_in_soon_many": "Logowania do {{names}} wygasną w ciągu 3 dni. Zaloguj się ponownie wcześniej.",
       "sign_in_soon_other": "Logowania do {{names}} wygasną w ciągu 3 dni. Zaloguj się ponownie wcześniej.",
+      "sign_in_hold_one": "Claude wstrzymał {{names}}. Odwołaj się albo wybierz inne konto dla jego agentów.",
+      "sign_in_hold_few": "Claude wstrzymał {{names}}. Odwołaj się albo wybierz inne konta dla ich agentów.",
+      "sign_in_hold_many": "Claude wstrzymał {{names}}. Odwołaj się albo wybierz inne konta dla ich agentów.",
+      "sign_in_hold_other": "Claude wstrzymał {{names}}. Odwołaj się albo wybierz inne konta dla ich agentów.",
       "connector_one": "{{names}} wymaga ponownego połączenia.",
       "connector_few": "{{names}} wymagają ponownego połączenia.",
       "connector_many": "{{names}} wymagają ponownego połączenia.",
@@ -6264,6 +6272,7 @@
       "ownSignIn": "{{cli}} na {{computer}}",
       "act": {
         "sign_in": "Zaloguj się ponownie",
+        "held": "Zobacz konto",
         "reconnect": "Połącz ponownie",
         "budget": "Zwiększ budżet",
         "computer": "Zmień komputer"
@@ -12566,8 +12575,16 @@
     }
   },
   "aiAccounts": {
+    "held": {
+      "state": "Wstrzymane",
+      "note": "{{maker}} wstrzymał to konto. Odwołaj się albo wybierz inne konto dla jego agentów.",
+      "appeal": "Odwołaj się",
+      "retry": "Spróbuj ponownie",
+      "retried": "Następna wiadomość znowu spróbuje tego konta."
+    },
     "useReason": {
       "signed_out": "Wylogowane",
+      "held": "Wstrzymane",
       "owner_left": "{{owner}} opuścił(a) workspace",
       "owner_only": "Używa go tylko {{owner}}",
       "not_allowed": "Niedostępne dla twoich agentów"
@@ -21433,6 +21450,26 @@
       "autoApproved": "Zatwierdzono automatycznie (zawsze zatwierdza {{name}})",
       "autoApprovedReads": "Zatwierdzono automatycznie (odczyt zawsze zatwierdza {{name}})",
       "autoApprovedNobody": "Zatwierdzono automatycznie",
+      "leftOut": {
+        "line": "Pominięto: {{name}} ({{why}})",
+        "lineFix": "Pominięto: {{name}} ({{why}}). {{fix}}",
+        "every": "serwery MCP właściciela komputera",
+        "why": {
+          "app": "to uruchomienie rozpoczęła wiadomość z aplikacji integracji",
+          "notLent": "rutyna nie użycza {{keys}}",
+          "computer": "komputer nie mógł przyjąć kluczy z Vault",
+          "vaultOff": "Wgląd w Vault jest wyłączony dla tego agenta",
+          "creator": "twórca rutyny nie ma już uprawnienia Tworzenie rutyn",
+          "vault": "Vault nie wydał {{keys}} dla tego uruchomienia"
+        },
+        "fix": {
+          "notLent": "Dodaj go w rutynie, w sekcji Klucze z Vault, których używa.",
+          "computer": "Sprawdź, czy komputer jest włączony, a program agentes.chat zaktualizowany.",
+          "vaultOff": "Włącz Wgląd w Vault w narzędziach agenta.",
+          "creator": "Nadaj tej osobie rolę z uprawnieniem Tworzenie rutyn.",
+          "vault": "Sprawdź w Ustawieniach, Vault, czy klucz jest udostępniony temu agentowi."
+        }
+      },
       "error": "błąd",
       "seconds": "{{n}} s",
       "step": {
@@ -21822,6 +21859,7 @@
       "no_ai_model_off": "Nie mogę odpowiedzieć: OpenCode odrzucił {{model}} z moim kluczem. Włącz model albo konto w OpenCode albo zmień mój model.",
       "no_ai_plan_inactive": "Nie mogę odpowiedzieć: OpenCode Go nie jest aktywny na koncie OpenCode mojego klucza. Sprawdź subskrypcję Go w OpenCode albo podłącz klucz z konta, które ma Go.",
       "no_ai_commands_off": "Nie mogę teraz odpowiedzieć: polecenia są wyłączone na komputerze mojego planu.",
+      "no_ai_account_on_hold": "Nie mogę jeszcze odpowiedzieć: Claude wstrzymał konto, którym myślę.",
       "no_ai_cli_missing": "Jeszcze nie mogę odpowiedzieć: program mojego AI nie jest zainstalowany na moim komputerze.",
       "no_ai_plan_hold": "Zachowałem twoją wiadomość. Odpowiem tutaj, gdy workspace będzie mieć plan agentes.chat i podłączone AI.",
       "no_ai_no_computer": "Jeszcze nie mogę odpowiedzieć: moje AI potrzebuje komputera, a nie mam żadnego.",

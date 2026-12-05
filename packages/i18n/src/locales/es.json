@@ -3949,6 +3949,10 @@
     "signedOut_female": "{{name}} no responderá porque se cerró la sesión de su IA.",
     "signedOutAccount": "{{name}} no puede pensar: se cerró la sesión de {{account}}.",
     "signedOutVia": "Se cerró la sesión de {{account}}: {{name}} piensa con {{via}} por ahora.",
+    "accountOnHold": "{{name}} no va a responder: Claude puso la cuenta en espera.",
+    "heldAccount": "{{name}} no puede pensar: Claude puso {{account}} en espera.",
+    "heldVia": "Claude puso {{account}} en espera: {{name}} piensa con {{via}} por ahora.",
+    "heldSwitch": "Elegir otra cuenta",
     "notSignedIn": {
       "claude_code": "Claude Code no tiene la sesión iniciada en esta computadora. Conecta una cuenta de Claude en la página de {{name}}.",
       "codex": "Codex no tiene la sesión iniciada en esta computadora. Conecta una cuenta de ChatGPT en la página de {{name}}.",
@@ -6006,6 +6010,9 @@
       "sign_in_soon_one": "El inicio de sesión de {{names}} termina en 3 días como máximo. Vuelve a iniciar sesión antes.",
       "sign_in_soon_many": "Los inicios de sesión de {{names}} terminan en 3 días como máximo. Vuelve a iniciar sesión antes.",
       "sign_in_soon_other": "Los inicios de sesión de {{names}} terminan en 3 días como máximo. Vuelve a iniciar sesión antes.",
+      "sign_in_hold_one": "Claude puso {{names}} en espera. Apela, o elige otra cuenta para sus agentes.",
+      "sign_in_hold_many": "Claude puso {{names}} en espera. Apela, o elige otras cuentas para sus agentes.",
+      "sign_in_hold_other": "Claude puso {{names}} en espera. Apela, o elige otras cuentas para sus agentes.",
       "connector_one": "Hay que reconectar {{names}}.",
       "connector_many": "Hay que reconectar {{names}}.",
       "connector_other": "Hay que reconectar {{names}}.",
@@ -6027,6 +6034,7 @@
       "ownSignIn": "{{cli}} en {{computer}}",
       "act": {
         "sign_in": "Iniciar sesión de nuevo",
+        "held": "Ver la cuenta",
         "reconnect": "Reconectar",
         "budget": "Subir presupuesto",
         "computer": "Cambiar de computadora"
@@ -12085,8 +12093,16 @@
     }
   },
   "aiAccounts": {
+    "held": {
+      "state": "En espera",
+      "note": "{{maker}} puso esta cuenta en espera. Apela, o elige otra cuenta para sus agentes.",
+      "appeal": "Apelar",
+      "retry": "Intentar de nuevo",
+      "retried": "El próximo mensaje vuelve a probar esta cuenta."
+    },
     "useReason": {
       "signed_out": "Sesión cerrada",
+      "held": "En espera",
       "owner_left": "{{owner}} salió del workspace",
       "owner_only": "Solo {{owner}} la usa",
       "not_allowed": "No está abierta a tus agentes"
@@ -20692,6 +20708,26 @@
       "autoApproved": "Aprobado automáticamente (siempre aprobado por {{name}})",
       "autoApprovedReads": "Aprobado automáticamente (lectura siempre aprobada por {{name}})",
       "autoApprovedNobody": "Aprobado automáticamente",
+      "leftOut": {
+        "line": "Quedó fuera: {{name}} ({{why}})",
+        "lineFix": "Quedó fuera: {{name}} ({{why}}). {{fix}}",
+        "every": "los servidores MCP del dueño de la computadora",
+        "why": {
+          "app": "un mensaje de una app integrada inició esta ejecución",
+          "notLent": "la rutina no presta {{keys}}",
+          "computer": "la computadora no pudo recibir sus claves del Vault",
+          "vaultOff": "Ver el Vault está desactivado para este agente",
+          "creator": "quien creó la rutina ya no tiene Crear rutinas",
+          "vault": "el Vault no liberó {{keys}} para esta ejecución"
+        },
+        "fix": {
+          "notLent": "Agrégala en Claves del Vault que usa, en la rutina.",
+          "computer": "Comprueba que la computadora esté encendida y con el programa de agentes.chat actualizado.",
+          "vaultOff": "Activa Ver el Vault en las herramientas del agente.",
+          "creator": "Dale un rol con Crear rutinas.",
+          "vault": "Comprueba en Ajustes, Vault que la clave esté compartida con este agente."
+        }
+      },
       "error": "error",
       "seconds": "{{n}} s",
       "step": {
@@ -21079,6 +21115,7 @@
       "no_ai_model_off": "No puedo responder: OpenCode rechazó {{model}} con mi clave. Activa el modelo o la cuenta en OpenCode, o cambia mi modelo.",
       "no_ai_plan_inactive": "No puedo responder: OpenCode Go no está activo en la cuenta de OpenCode de mi clave. Revisa la suscripción de Go en OpenCode, o conecta una clave de la cuenta que tiene Go.",
       "no_ai_commands_off": "Ahora no puedo responder: los comandos están desactivados en la computadora de mi plan.",
+      "no_ai_account_on_hold": "Todavía no puedo responder: Claude puso en espera la cuenta con la que pienso.",
       "no_ai_cli_missing": "Todavía no puedo responder: el programa de mi IA no está instalado en mi computadora.",
       "no_ai_plan_hold": "Guardé tu mensaje. Responderé aquí cuando el workspace tenga un plan de agentes.chat y una IA conectada.",
       "no_ai_no_computer": "Todavía no puedo responder: mi IA necesita una computadora y no tengo ninguna.",

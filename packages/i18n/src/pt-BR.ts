@@ -4063,6 +4063,14 @@ export const ptBR = {
     signedOut: "{{name}} não vai responder porque a IA dele saiu da\u00a0conta.",
     signedOutAccount: "{{name}} não consegue pensar: o login de {{account}}\u00a0acabou.",
     signedOutVia: "O login de {{account}} acabou: {{name}} pensa com {{via}} por\u00a0enquanto.",
+    /** Its provider put the account it thinks with on hold (`reason: account_on_hold`). */
+    accountOnHold: "{{name}} não vai responder: o Claude colocou a conta em\u00a0espera.",
+    /** On the agent's page and its computer's: its own account (`account`) is on hold by Claude. */
+    heldAccount: "{{name}} não consegue pensar: o Claude colocou {{account}} em\u00a0espera.",
+    /** The same, while another account of the order (`via`) thinks for it. */
+    heldVia: "O Claude colocou {{account}} em espera: {{name}} pensa com {{via}} por\u00a0enquanto.",
+    /** The way out on such a line: another account for the agent. */
+    heldSwitch: "Escolher outra conta",
     signedOut_female: "{{name}} não vai responder porque a IA dela saiu da\u00a0conta.",
     /** The computer's own sign-in of that CLI isn't there, and the agent has no account (`own` on the card). */
     notSignedIn: {
@@ -6273,6 +6281,10 @@ export const ptBR = {
       sign_in_other: "Os logins de {{names}} acabaram.",
       sign_in_soon_one: "O login de {{names}} acaba em até 3\u00a0dias. Entre de novo antes disso.",
       sign_in_soon_other: "Os logins de {{names}} acabam em até 3\u00a0dias. Entre de novo antes disso.",
+      /** Claude put a plan on hold (or restricted it): its appeal and another account for its agents are the ways out. */
+      sign_in_hold_one: "O Claude colocou {{names}} em espera. Recorra, ou escolha outra conta para os agentes dela.",
+      sign_in_hold_other:
+        "O Claude colocou {{names}} em espera. Recorra, ou escolha outras contas para os agentes delas.",
       connector_one: "{{names}} precisa ser reconectado.",
       connector_other: "{{names}} precisam ser reconectados.",
       mailbox_one: "A caixa de email {{names}} precisa ser reconectada.",
@@ -6290,6 +6302,7 @@ export const ptBR = {
       /** The notice's one button: the way out, where the notice opens. */
       act: {
         sign_in: "Entrar de novo",
+        held: "Ver a conta",
         reconnect: "Reconectar",
         budget: "Aumentar orçamento",
         computer: "Trocar computador",
@@ -12334,9 +12347,23 @@ export const ptBR = {
     },
   },
   aiAccounts: {
+    /** Claude put the account on hold or restricted it (`MachineAccount.hold`): no turn goes to it until it's back. */
+    held: {
+      /** At a row's end, where its usage would be. */
+      state: "Em espera",
+      /** `maker`: whose account it is ("Claude"). */
+      note: "O {{maker}} colocou esta conta em espera. Recorra, ou escolha outra conta para os agentes dela.",
+      /** Opens the provider's appeal page. */
+      appeal: "Recorrer",
+      /** Once the appeal went through: the next message tries the account again. */
+      retry: "Tentar de novo",
+      retried: "A próxima mensagem tenta esta conta de novo.",
+    },
     /** Why an account can't think for these agents (`AccountUseReason`): the picker shows it dimmed, with this. */
     useReason: {
       signed_out: "Saiu da conta",
+      /** Claude put it on hold or restricted it (`MachineAccount.hold`). */
+      held: "Em espera",
       owner_left: "{{owner}} saiu do workspace",
       owner_only: "Só {{owner}} usa",
       not_allowed: "Não liberada para os seus agentes",
@@ -20947,6 +20974,30 @@ export const ptBR = {
       autoApproved: "Aprovado automaticamente (sempre aprovado por {{name}})",
       autoApprovedReads: "Aprovado automaticamente (leitura sempre aprovada por {{name}})",
       autoApprovedNobody: "Aprovado automaticamente",
+      /**
+       * One of the agent's own MCP servers its run didn't load (`ownMcpMissing`): the server, why in parentheses and,
+       * where there is one, what to do (`fix`). `every`: the name when the computer owner's servers aren't listed.
+       */
+      leftOut: {
+        line: "Ficou de fora: {{name}} ({{why}})",
+        lineFix: "Ficou de fora: {{name}} ({{why}}). {{fix}}",
+        every: "os servidores MCP do dono do computador",
+        why: {
+          app: "uma mensagem de um app integrado iniciou esta execução",
+          notLent: "a rotina não empresta {{keys}}",
+          computer: "o computador não recebeu as chaves do Cofre",
+          vaultOff: "Ver o Cofre está desligado para este agente",
+          creator: "quem criou a rotina não tem mais Criar rotinas",
+          vault: "o Cofre não liberou {{keys}} para esta execução",
+        },
+        fix: {
+          notLent: "Adicione em Chaves do Vault que usa, na rotina.",
+          computer: "Confira se o computador está ligado e com o programa do agentes.chat atualizado.",
+          vaultOff: "Ative Ver o Cofre nas ferramentas do agente.",
+          creator: "Dê a essa pessoa um cargo com Criar rotinas.",
+          vault: "Confira em Configurações, Cofre se a chave está compartilhada com este agente.",
+        },
+      },
       error: "erro",
       seconds: "{{n}} s",
       step: {
@@ -21373,6 +21424,7 @@ export const ptBR = {
       no_ai_plan_inactive:
         "Não consigo responder: o OpenCode Go não está ativo na conta do OpenCode da minha chave. Confira a assinatura do Go no OpenCode, ou conecte uma chave da conta que tem o Go.",
       no_ai_commands_off: "Agora não consigo responder: os comandos estão desligados no computador do meu plano.",
+      no_ai_account_on_hold: "Ainda não consigo responder: o Claude colocou em espera a conta com que eu penso.",
       no_ai_cli_missing: "Ainda não consigo responder: o programa da minha IA não está instalado no meu computador.",
       no_ai_plan_hold:
         "Guardei a sua mensagem. Eu respondo aqui quando o workspace tiver um plano do agentes.chat e uma IA conectada.",

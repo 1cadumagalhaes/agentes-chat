@@ -3948,6 +3948,10 @@
     "signedOut_female": "{{name}} non risponderà perché la sua IA è disconnessa.",
     "signedOutAccount": "{{name}} non può pensare: {{account}} è disconnesso.",
     "signedOutVia": "{{account}} è disconnesso: per ora {{name}} pensa con {{via}}.",
+    "accountOnHold": "{{name}} non risponderà: Claude ha sospeso l’account.",
+    "heldAccount": "{{name}} non può pensare: Claude ha sospeso {{account}}.",
+    "heldVia": "Claude ha sospeso {{account}}: per ora {{name}} pensa con {{via}}.",
+    "heldSwitch": "Scegli un altro account",
     "notSignedIn": {
       "claude_code": "Claude Code non ha effettuato l'accesso su questo computer. Collega un account Claude nella pagina di {{name}}.",
       "claude_code_female": "Claude Code non ha effettuato l'accesso su questo computer. Collega un account Claude nella pagina di {{name}}.",
@@ -6019,6 +6023,9 @@
       "sign_in_soon_one": "L'accesso di {{names}} termina entro 3 giorni. Accedi di nuovo prima.",
       "sign_in_soon_many": "Gli accessi di {{names}} terminano entro 3 giorni. Accedi di nuovo prima.",
       "sign_in_soon_other": "Gli accessi di {{names}} terminano entro 3 giorni. Accedi di nuovo prima.",
+      "sign_in_hold_one": "Claude ha sospeso {{names}}. Fai ricorso, o scegli un altro account per i suoi agenti.",
+      "sign_in_hold_many": "Claude ha sospeso {{names}}. Fai ricorso, o scegli altri account per i loro agenti.",
+      "sign_in_hold_other": "Claude ha sospeso {{names}}. Fai ricorso, o scegli altri account per i loro agenti.",
       "connector_one": "{{names}} va ricollegato.",
       "connector_many": "{{names}} vanno ricollegati.",
       "connector_other": "{{names}} vanno ricollegati.",
@@ -6040,6 +6047,7 @@
       "ownSignIn": "{{cli}} su {{computer}}",
       "act": {
         "sign_in": "Accedi di nuovo",
+        "held": "Vedi l’account",
         "reconnect": "Ricollega",
         "budget": "Aumenta il budget",
         "computer": "Cambia computer"
@@ -12163,8 +12171,16 @@
     }
   },
   "aiAccounts": {
+    "held": {
+      "state": "Sospeso",
+      "note": "{{maker}} ha sospeso questo account. Fai ricorso, o scegli un altro account per i suoi agenti.",
+      "appeal": "Fai ricorso",
+      "retry": "Riprova",
+      "retried": "Il prossimo messaggio riprova questo account."
+    },
     "useReason": {
       "signed_out": "Disconnesso",
+      "held": "Sospeso",
       "owner_left": "{{owner}} ha lasciato il workspace",
       "owner_only": "Lo usa solo {{owner}}",
       "not_allowed": "Non aperto ai tuoi agenti"
@@ -20798,6 +20814,26 @@
       "autoApproved": "Approvato automaticamente (sempre approvato da {{name}})",
       "autoApprovedReads": "Approvato automaticamente (lettura sempre approvata da {{name}})",
       "autoApprovedNobody": "Approvato automaticamente",
+      "leftOut": {
+        "line": "Lasciato fuori: {{name}} ({{why}})",
+        "lineFix": "Lasciato fuori: {{name}} ({{why}}). {{fix}}",
+        "every": "i server MCP del proprietario del computer",
+        "why": {
+          "app": "un messaggio di un'app di integrazione ha avviato questa esecuzione",
+          "notLent": "la routine non presta {{keys}}",
+          "computer": "il computer non ha potuto ricevere le sue chiavi del Vault",
+          "vaultOff": "Vedere il Vault è disattivato per questo agente",
+          "creator": "chi ha creato la routine non ha più Creare routine",
+          "vault": "il Vault non ha rilasciato {{keys}} per questa esecuzione"
+        },
+        "fix": {
+          "notLent": "Aggiungila in Chiavi del Vault che usa, nella routine.",
+          "computer": "Controlla che il computer sia acceso e che il programma agentes.chat sia aggiornato.",
+          "vaultOff": "Attiva Vedere il Vault negli strumenti dell'agente.",
+          "creator": "Dagli un ruolo con Creare routine.",
+          "vault": "Controlla in Impostazioni, Vault che la chiave sia condivisa con questo agente."
+        }
+      },
       "error": "errore",
       "seconds": "{{n}} s",
       "step": {
@@ -21186,6 +21222,7 @@
       "no_ai_model_off": "Non posso rispondere: OpenCode ha rifiutato {{model}} con la mia chiave. Attiva il modello o l'account in OpenCode, oppure cambia il mio modello.",
       "no_ai_plan_inactive": "Non posso rispondere: OpenCode Go non è attivo sull'account OpenCode della mia chiave. Controlla l'abbonamento Go in OpenCode, oppure collega una chiave dell'account che ha Go.",
       "no_ai_commands_off": "Ora non posso rispondere: i comandi sono disattivati sul computer del mio piano.",
+      "no_ai_account_on_hold": "Non posso ancora rispondere: Claude ha sospeso l’account con cui penso.",
       "no_ai_cli_missing": "Non posso ancora rispondere: il programma della mia IA non è installato sul mio computer.",
       "no_ai_plan_hold": "Ho conservato il tuo messaggio. Risponderò qui quando il workspace avrà un piano agentes.chat e un'IA collegata.",
       "no_ai_no_computer": "Non posso ancora rispondere: la mia IA ha bisogno di un computer e non ne ho nessuno.",

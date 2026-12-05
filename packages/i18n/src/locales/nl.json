@@ -3793,6 +3793,10 @@
     "signedOut_female": "{{name}} antwoordt niet omdat haar AI is uitgelogd.",
     "signedOutAccount": "{{name}} kan niet denken: {{account}} is uitgelogd.",
     "signedOutVia": "{{account}} is uitgelogd: {{name}} denkt voorlopig met {{via}}.",
+    "accountOnHold": "{{name}} antwoordt niet: Claude heeft het account geblokkeerd.",
+    "heldAccount": "{{name}} kan niet denken: Claude heeft {{account}} geblokkeerd.",
+    "heldVia": "Claude heeft {{account}} geblokkeerd: {{name}} denkt voorlopig met {{via}}.",
+    "heldSwitch": "Ander account kiezen",
     "notSignedIn": {
       "claude_code": "Claude Code is niet ingelogd op deze computer. Koppel een Claude-account op de pagina van {{name}}.",
       "claude_code_female": "Claude Code is niet ingelogd op deze computer. Koppel een Claude-account op de pagina van {{name}}.",
@@ -5826,6 +5830,8 @@
       "sign_in_other": "De aanmeldingen van {{names}} zijn beëindigd.",
       "sign_in_soon_one": "De aanmelding van {{names}} eindigt binnen 3 dagen. Meld je daarvoor opnieuw aan.",
       "sign_in_soon_other": "De aanmeldingen van {{names}} eindigen binnen 3 dagen. Meld je daarvoor opnieuw aan.",
+      "sign_in_hold_one": "Claude heeft {{names}} geblokkeerd. Ga in beroep, of kies een ander account voor de agents ervan.",
+      "sign_in_hold_other": "Claude heeft {{names}} geblokkeerd. Ga in beroep, of kies andere accounts voor de agents ervan.",
       "connector_one": "{{names}} moet opnieuw verbonden worden.",
       "connector_other": "{{names}} moeten opnieuw verbonden worden.",
       "mailbox_one": "De mailbox {{names}} moet opnieuw verbonden worden.",
@@ -5841,6 +5847,7 @@
       "ownSignIn": "{{cli}} op {{computer}}",
       "act": {
         "sign_in": "Opnieuw aanmelden",
+        "held": "Account bekijken",
         "reconnect": "Opnieuw verbinden",
         "budget": "Budget verhogen",
         "computer": "Van computer wisselen"
@@ -11746,8 +11753,16 @@
     }
   },
   "aiAccounts": {
+    "held": {
+      "state": "Geblokkeerd",
+      "note": "{{maker}} heeft dit account geblokkeerd. Ga in beroep, of kies een ander account voor de agents ervan.",
+      "appeal": "In beroep gaan",
+      "retry": "Opnieuw proberen",
+      "retried": "Het volgende bericht probeert dit account opnieuw."
+    },
     "useReason": {
       "signed_out": "Afgemeld",
+      "held": "Geblokkeerd",
       "owner_left": "{{owner}} heeft de workspace verlaten",
       "owner_only": "Alleen {{owner}} gebruikt het",
       "not_allowed": "Niet open voor je agents"
@@ -20211,6 +20226,26 @@
       "autoApproved": "Automatisch goedgekeurd (altijd goedgekeurd door {{name}})",
       "autoApprovedReads": "Automatisch goedgekeurd (lezen altijd goedgekeurd door {{name}})",
       "autoApprovedNobody": "Automatisch goedgekeurd",
+      "leftOut": {
+        "line": "Weggelaten: {{name}} ({{why}})",
+        "lineFix": "Weggelaten: {{name}} ({{why}}). {{fix}}",
+        "every": "de MCP-servers van de eigenaar van de computer",
+        "why": {
+          "app": "een bericht van een integratie-app startte deze run",
+          "notLent": "de routine leent {{keys}} niet uit",
+          "computer": "de computer kon zijn Vault-sleutels niet ontvangen",
+          "vaultOff": "De Vault bekijken staat uit voor deze agent",
+          "creator": "de maker van de routine heeft Routines maken niet meer",
+          "vault": "de Vault gaf {{keys}} niet vrij voor deze run"
+        },
+        "fix": {
+          "notLent": "Voeg hem toe onder Vault-sleutels die ze gebruikt, in de routine.",
+          "computer": "Controleer of de computer aan staat en zijn agentes.chat-programma bijgewerkt is.",
+          "vaultOff": "Zet De Vault bekijken aan in de tools van de agent.",
+          "creator": "Geef die persoon een rol met Routines maken.",
+          "vault": "Controleer in Instellingen, Vault of de sleutel gedeeld is met deze agent."
+        }
+      },
       "error": "fout",
       "seconds": "{{n}} s",
       "step": {
@@ -20598,6 +20633,7 @@
       "no_ai_model_off": "Ik kan niet antwoorden: OpenCode heeft {{model}} met mijn sleutel geweigerd. Zet het model of het account aan in OpenCode, of wijzig mijn model.",
       "no_ai_plan_inactive": "Ik kan niet antwoorden: OpenCode Go is niet actief op het OpenCode-account van mijn sleutel. Controleer het Go-abonnement in OpenCode, of koppel een sleutel van het account dat Go heeft.",
       "no_ai_commands_off": "Ik kan nu niet antwoorden: opdrachten staan uit op de computer van mijn abonnement.",
+      "no_ai_account_on_hold": "Ik kan nog niet antwoorden: Claude heeft het account waarmee ik denk geblokkeerd.",
       "no_ai_cli_missing": "Ik kan nog niet antwoorden: het programma van mijn AI is niet geïnstalleerd op mijn computer.",
       "no_ai_plan_hold": "Ik heb je bericht bewaard. Ik antwoord hier zodra de workspace een agentes.chat-abonnement en een gekoppelde AI heeft.",
       "no_ai_no_computer": "Ik kan nog niet antwoorden: mijn AI heeft een computer nodig en ik heb er geen.",

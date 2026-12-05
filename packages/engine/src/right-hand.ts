@@ -819,6 +819,7 @@ export function rightHandNoAiReason(code: string, scope?: ModelScope): NoAiCardR
   if (code === "tools_not_locked") return "plan_tools";
   if (code === "no_computer" || code === "no_session") return "no_computer";
   if (code === "not_logged_in") return "not_signed_in";
+  if (code === "account_on_hold") return "account_on_hold";
   if (code === "cli_missing" || code.endsWith("_missing")) return "cli_missing";
   // Only a failure that may pass is left (a retryable one): its card offers "Responder agora" once it can think. The
   // plan's CLI failing is its own, not its computer's.

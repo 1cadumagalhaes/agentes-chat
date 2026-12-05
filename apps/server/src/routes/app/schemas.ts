@@ -1289,6 +1289,19 @@ export const MachineAccount = z
         description:
           "Signed out by a refusal the computer saw: when and why. Null while signed in, or where the computer didn't say.",
       }),
+    hold: z
+      .object({
+        at: z.string(),
+        appealUrl: z
+          .string()
+          .nullable()
+          .openapi({ description: "The provider's appeal link, when its CLI printed one." }),
+      })
+      .nullable()
+      .openapi({
+        description:
+          "Its provider put it on hold or restricted it: no turn goes to it until someone tries it again or a turn on it answers. Null: not held.",
+      }),
     ownerId: z.string().nullable().openapi({ description: "Whose account it is; null: nobody's." }),
     ownerName: z.string().nullable(),
     mine: z.boolean().openapi({ description: "The caller owns it: only they rename it or choose it for an agent." }),
@@ -1364,7 +1377,7 @@ export const AccountRights = z
     canManage: z.boolean().openapi({ description: "Rename it, remove it and set `use`." }),
     canSetManage: z.boolean().openapi({ description: "Set `manage`: its owner." }),
     canUse: z.boolean().openapi({ description: "The viewer's agents and right hand may think with it." }),
-    useReason: z.enum(["signed_out", "owner_left", "owner_only", "not_allowed"]).optional(),
+    useReason: z.enum(["signed_out", "held", "owner_left", "owner_only", "not_allowed"]).optional(),
     canReplyAll: z.boolean().openapi({ description: "Set `reply`: its owner or an administrator." }),
   })
   .openapi("AccountRights", { description: "What the viewer may do with an AI account." });

@@ -67,6 +67,15 @@ describe("an account's lines", () => {
       text: "Saiu da conta",
       tone: "amber",
     });
+    // Claude put it on hold: said before its usage, which no turn can change now.
+    expect(
+      hubState(
+        t,
+        "pt-BR",
+        account({ hold: { at: NOW.toISOString(), appealUrl: null }, usage: week(30) as never }),
+        NOW,
+      ),
+    ).toEqual({ text: "Em espera", tone: "danger" });
     expect(hubState(t, "pt-BR", account({ usage: week(100) as never }), NOW)?.tone).toBe("danger");
     expect(hubState(t, "pt-BR", account({ usage: week(88) as never }), NOW)).toEqual({
       text: "semana 88%",
