@@ -295,12 +295,16 @@ export function noticeView(
       const by = join?.byUserId ? names.nameOf?.({ type: "person", id: join.byUserId }) : null;
       return by ? line("chat.notice.joinedBy", { ...values, by }) : line("chat.notice.joined", values);
     }
-    // What an agent answered on an extension's screen, moved here to go on (ADR 0275): the person's own request.
-    case "screen_run":
-      return line("chat.notice.screenRun", {
-        extension: notice.from?.trim() || names.author,
-        request: notice.refs.request?.trim() ?? "",
-      });
+    // What an agent answered on an extension's screen, moved here to go on (ADR 0275): the person's own request, and
+    // what "Show" opens, the agent's answer there (or its words when it couldn't), as the message's body holds it.
+    case "screen_run": {
+      const said = m.body.trim();
+      return line(
+        "chat.notice.screenRun",
+        { extension: notice.from?.trim() || names.author, request: notice.refs.request?.trim() ?? "" },
+        said && said !== notice.text.trim() ? { content: said } : null,
+      );
+    }
     // A return's line is the bar's (`isReturnLine`), never one of the conversation's.
     case "follow_up":
     case "member_joined":

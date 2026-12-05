@@ -18614,6 +18614,7 @@
       "ask": "Schrijft een bericht aan een agent dat jij leest en verstuurt.",
       "videos": "Speelt videobestanden van webadressen af en laat zien waar elk vandaan komt, pas nadat je op afspelen drukt.",
       "embeds": "Toont video's van YouTube, Vimeo of Loom, die pas laden nadat je op afspelen drukt.",
+      "agentRuns": "Vraagt je agents om ter plekke aan de gegevens te werken. Er verandert niets tot je hun antwoord toepast.",
       "sensitive": "Vraagt altijd om goedkeuring",
       "changes": "Wat deze versie vraagt dat de geïnstalleerde niet kon",
       "noChanges": "Niets nieuws om toe te staan",
@@ -18636,6 +18637,7 @@
       "ask": "Berichten aan agents schrijven die jij verstuurt",
       "videos": "Videobestanden van webadressen afspelen",
       "embeds": "Video's van YouTube, Vimeo of Loom tonen",
+      "agentRuns": "Agents vragen om ter plekke aan de gegevens te werken",
       "op": {
         "insert": "Aanmaken: {{item}}",
         "update": "Bewerken: {{item}}",
@@ -18810,6 +18812,53 @@
     "callConfirm": {
       "title": "{{call}} bij {{service}}?",
       "text": "{{service}} wordt nu gevraagd dit te doen."
+    },
+    "agentRun": {
+      "working": "{{agent}} is ermee bezig",
+      "answered": "Antwoord van {{agent}}",
+      "starting": "Bezig met starten…",
+      "waitingComputer": "Wachten op de computer van {{agent}}…",
+      "seeRequest": "Verzoek bekijken",
+      "hideRequest": "Verzoek verbergen",
+      "why": "Waarom: {{text}}",
+      "now": "Nu",
+      "suggested": "Voorgesteld",
+      "apply": "Gebruiken",
+      "retryNote": "Wat moet er anders? (optioneel)",
+      "continue": "Verder in het gesprek",
+      "stop": "Stoppen",
+      "stopped": "Gestopt. Er is niets gewijzigd.",
+      "applyFailed": "Opslaan is niet gelukt. Je antwoord staat er nog.",
+      "cantApply": "Je kunt deze wijziging hier niet maken.",
+      "retryKept": "Het vorige antwoord staat er nog.",
+      "failed": {
+        "generic": "{{agent}} kon het niet afmaken.",
+        "no_answer": "{{agent}} is gestopt zonder antwoord.",
+        "bad_answer": "Het antwoord van {{agent}} past niet bij wat dit scherm nodig heeft.",
+        "too_long": "Dit duurde te lang en is gestopt.",
+        "agent_away": "De computer van {{agent}} is offline.",
+        "person_limit": "Je hebt je AI-gebruikslimiet voor deze maand bereikt.",
+        "agent": "{{agent}} kon het niet doen:"
+      },
+      "blocked": {
+        "no_agent": {
+          "title": "Nog geen enkele agent heeft toegang tot {{name}}",
+          "text": "Geef een agent toegang, zodat die hier kan werken."
+        },
+        "budget": {
+          "title": "{{agent}} heeft de bestedingslimiet bereikt",
+          "text": "Wie {{agent}} beheert, kan die verhogen."
+        },
+        "plan": {
+          "title": "Het AI-abonnement van {{agent}} is voorlopig op",
+          "text": "Het komt binnenkort weer vrij. Probeer het later."
+        },
+        "agent_off": "{{agent}} kan nu niet werken.",
+        "agentOffAnon": "Deze agent kan nu niet werken.",
+        "busy": "Er werken hier al twee agents voor je. Wacht tot er een klaar is.",
+        "tooMany": "Je hebt agents het afgelopen uur veel gevraagd. Probeer het zo meteen opnieuw.",
+        "hidden_field": "Dit scherm vraagt om iets wat je niet kunt zien."
+      }
     }
   },
   "integrations": {

@@ -19165,6 +19165,7 @@
       "ask": "Scrive un messaggio a un agente, che tu leggi e invii.",
       "videos": "Riproduce file video da indirizzi web, mostrandoti da dove arriva ciascuno, solo dopo che premi play.",
       "embeds": "Mostra video da YouTube, Vimeo o Loom, che si caricano solo dopo che premi play.",
+      "agentRuns": "Chiede ai tuoi agenti di lavorare sui suoi dati direttamente qui. Non cambia nulla finché non applichi la loro risposta.",
       "sensitive": "Chiede sempre approvazione",
       "changes": "Cosa chiede questa versione che quella installata non poteva fare",
       "noChanges": "Niente di nuovo da consentire",
@@ -19187,6 +19188,7 @@
       "ask": "Scrivere messaggi agli agenti, che tu invii",
       "videos": "Riprodurre file video da indirizzi web",
       "embeds": "Mostrare video da YouTube, Vimeo o Loom",
+      "agentRuns": "Chiedere agli agenti di lavorare sui suoi dati direttamente qui",
       "op": {
         "insert": "Creare: {{item}}",
         "update": "Modificare: {{item}}",
@@ -19363,6 +19365,53 @@
     "callConfirm": {
       "title": "{{call}} su {{service}}?",
       "text": "A {{service}} verrà chiesto di farlo adesso."
+    },
+    "agentRun": {
+      "working": "{{agent}} ci sta lavorando",
+      "answered": "Risposta di {{agent}}",
+      "starting": "Avvio…",
+      "waitingComputer": "In attesa del computer di {{agent}}…",
+      "seeRequest": "Vedi richiesta",
+      "hideRequest": "Nascondi richiesta",
+      "why": "Perché: {{text}}",
+      "now": "Ora",
+      "suggested": "Suggerito",
+      "apply": "Usa questo",
+      "retryNote": "Cosa dovrebbe cambiare? (facoltativo)",
+      "continue": "Continua nella conversazione",
+      "stop": "Ferma",
+      "stopped": "Fermato. Non è stato cambiato nulla.",
+      "applyFailed": "Impossibile salvare. La tua risposta è ancora qui.",
+      "cantApply": "Non puoi fare questa modifica qui.",
+      "retryKept": "La risposta precedente è ancora qui.",
+      "failed": {
+        "generic": "{{agent}} non ha potuto finire.",
+        "no_answer": "{{agent}} ha finito senza rispondere.",
+        "bad_answer": "La risposta di {{agent}} non va bene per quello che serve a questa schermata.",
+        "too_long": "Ci stava mettendo troppo, quindi è stato interrotto.",
+        "agent_away": "Il computer di {{agent}} è offline.",
+        "person_limit": "Hai raggiunto il tuo limite di uso dell'IA per questo mese.",
+        "agent": "{{agent}} non ha potuto farlo:"
+      },
+      "blocked": {
+        "no_agent": {
+          "title": "Nessun agente ha ancora accesso a {{name}}",
+          "text": "Dai accesso a un agente perché possa lavorare qui."
+        },
+        "budget": {
+          "title": "{{agent}} ha raggiunto il limite di spesa",
+          "text": "Chi gestisce {{agent}} può aumentarlo."
+        },
+        "plan": {
+          "title": "Il piano IA di {{agent}} è esaurito per ora",
+          "text": "Si libera di nuovo a breve. Riprova più tardi."
+        },
+        "agent_off": "{{agent}} non può lavorare in questo momento.",
+        "agentOffAnon": "Questo agente non può lavorare in questo momento.",
+        "busy": "Hai già due agenti al lavoro qui. Aspetta che uno finisca.",
+        "tooMany": "Nell'ultima ora hai chiesto molto agli agenti. Riprova tra poco.",
+        "hidden_field": "Questa schermata chiede qualcosa che non puoi vedere."
+      }
     }
   },
   "integrations": {

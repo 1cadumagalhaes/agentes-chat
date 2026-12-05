@@ -19440,6 +19440,7 @@ export const en = {
       ask: "Writes a message to an agent for you to read and send.",
       videos: "Plays video files from web addresses, showing where each one comes from, only after you press play.",
       embeds: "Shows videos from YouTube, Vimeo or Loom, loaded only after you press play.",
+      agentRuns: "Asks your agents to work on its records in place. Nothing changes until you apply their answer.",
       sensitive: "Always asks for approval",
       changes: "What this version asks for that the installed one couldn't do",
       noChanges: "Nothing new to allow",
@@ -19463,6 +19464,7 @@ export const en = {
       ask: "Write messages to agents for you to send",
       videos: "Play video files from web addresses",
       embeds: "Show videos from YouTube, Vimeo or Loom",
+      agentRuns: "Ask agents to work on its records in place",
       op: { insert: "Create {{item}}", update: "Edit {{item}}", delete: "Delete {{item}}" },
     },
     agents: {
@@ -19654,6 +19656,61 @@ export const en = {
     callConfirm: {
       title: "{{call}} on {{service}}?",
       text: "{{service}} will be asked to do this now.",
+    },
+    /** An agent working in place on a screen (ADR 0275): its dialog on the web, its sheet on the phone. */
+    agentRun: {
+      /** The title while the agent works, and once it answered. */
+      working: "{{agent}} is working on it",
+      answered: "{{agent}}'s answer",
+      starting: "Starting…",
+      waitingComputer: "Waiting for {{agent}}'s computer…",
+      seeRequest: "See request",
+      hideRequest: "Hide request",
+      /** The agent's reason for its answer, under it. */
+      why: "Why: {{text}}",
+      /** Beside a proposed value: the record's value now, then what the agent suggests. */
+      now: "Now",
+      suggested: "Suggested",
+      apply: "Use this",
+      retryNote: "What should change? (optional)",
+      continue: "Continue in conversation",
+      stop: "Stop",
+      stopped: "Stopped. Nothing was changed.",
+      applyFailed: "Couldn't save. Your answer is still here.",
+      /** The person can't make the writes that would apply the answer. */
+      cantApply: "You can't make this change here.",
+      /** A try again ended without an answer, after its reason: the answer before it stays. */
+      retryKept: "The earlier answer is still here.",
+      failed: {
+        generic: "{{agent}} couldn't finish.",
+        no_answer: "{{agent}} finished without an answer.",
+        bad_answer: "{{agent}}'s answer didn't fit what this screen needs.",
+        too_long: "This took too long, so it stopped.",
+        agent_away: "{{agent}}'s computer is offline.",
+        person_limit: "You reached your AI usage limit for this month.",
+        /** The agent said why: its words follow. */
+        agent: "{{agent}} couldn't do it:",
+      },
+      blocked: {
+        no_agent: {
+          title: "No agent has access to {{name}} yet",
+          text: "Give an agent access so it can work here.",
+        },
+        budget: {
+          title: "{{agent}} reached its spending limit",
+          text: "Whoever manages {{agent}} can raise it.",
+        },
+        plan: {
+          title: "{{agent}}'s AI plan is used up for now",
+          text: "It frees up again soon. Try later.",
+        },
+        agent_off: "{{agent}} can't work right now.",
+        /** The same, where the agent can't be named. */
+        agentOffAnon: "This agent can't work right now.",
+        busy: "You already have two agents working here. Wait for one to finish.",
+        tooMany: "You've asked agents for a lot in the last hour. Try again in a little while.",
+        hidden_field: "This screen asks for something you can't see.",
+      },
     },
   },
   integrations: {

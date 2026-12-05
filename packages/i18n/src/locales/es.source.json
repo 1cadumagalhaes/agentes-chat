@@ -45590,6 +45590,9 @@
   "extensions.review.embeds": {
     "value": "Shows videos from YouTube, Vimeo or Loom, loaded only after you press play."
   },
+  "extensions.review.agentRuns": {
+    "value": "Asks your agents to work on its records in place. Nothing changes until you apply their answer."
+  },
   "extensions.review.sensitive": {
     "value": "Always asks for approval"
   },
@@ -45649,6 +45652,9 @@
   },
   "extensions.change.embeds": {
     "value": "Show videos from YouTube, Vimeo or Loom"
+  },
+  "extensions.change.agentRuns": {
+    "value": "Ask agents to work on its records in place"
   },
   "extensions.change.op.insert": {
     "value": "Create {{item}}"
@@ -46087,6 +46093,111 @@
   },
   "extensions.callConfirm.text": {
     "value": "{{service}} will be asked to do this now."
+  },
+  "extensions.agentRun.working": {
+    "value": "{{agent}} is working on it"
+  },
+  "extensions.agentRun.answered": {
+    "value": "{{agent}}'s answer"
+  },
+  "extensions.agentRun.starting": {
+    "value": "Starting…"
+  },
+  "extensions.agentRun.waitingComputer": {
+    "value": "Waiting for {{agent}}'s computer…"
+  },
+  "extensions.agentRun.seeRequest": {
+    "value": "See request"
+  },
+  "extensions.agentRun.hideRequest": {
+    "value": "Hide request"
+  },
+  "extensions.agentRun.why": {
+    "value": "Why: {{text}}"
+  },
+  "extensions.agentRun.now": {
+    "value": "Now"
+  },
+  "extensions.agentRun.suggested": {
+    "value": "Suggested"
+  },
+  "extensions.agentRun.apply": {
+    "value": "Use this"
+  },
+  "extensions.agentRun.retryNote": {
+    "value": "What should change? (optional)"
+  },
+  "extensions.agentRun.continue": {
+    "value": "Continue in conversation"
+  },
+  "extensions.agentRun.stop": {
+    "value": "Stop"
+  },
+  "extensions.agentRun.stopped": {
+    "value": "Stopped. Nothing was changed."
+  },
+  "extensions.agentRun.applyFailed": {
+    "value": "Couldn't save. Your answer is still here."
+  },
+  "extensions.agentRun.cantApply": {
+    "value": "You can't make this change here."
+  },
+  "extensions.agentRun.retryKept": {
+    "value": "The earlier answer is still here."
+  },
+  "extensions.agentRun.failed.generic": {
+    "value": "{{agent}} couldn't finish."
+  },
+  "extensions.agentRun.failed.no_answer": {
+    "value": "{{agent}} finished without an answer."
+  },
+  "extensions.agentRun.failed.bad_answer": {
+    "value": "{{agent}}'s answer didn't fit what this screen needs."
+  },
+  "extensions.agentRun.failed.too_long": {
+    "value": "This took too long, so it stopped."
+  },
+  "extensions.agentRun.failed.agent_away": {
+    "value": "{{agent}}'s computer is offline."
+  },
+  "extensions.agentRun.failed.person_limit": {
+    "value": "You reached your AI usage limit for this month."
+  },
+  "extensions.agentRun.failed.agent": {
+    "value": "{{agent}} couldn't do it:"
+  },
+  "extensions.agentRun.blocked.no_agent.title": {
+    "value": "No agent has access to {{name}} yet"
+  },
+  "extensions.agentRun.blocked.no_agent.text": {
+    "value": "Give an agent access so it can work here."
+  },
+  "extensions.agentRun.blocked.budget.title": {
+    "value": "{{agent}} reached its spending limit"
+  },
+  "extensions.agentRun.blocked.budget.text": {
+    "value": "Whoever manages {{agent}} can raise it."
+  },
+  "extensions.agentRun.blocked.plan.title": {
+    "value": "{{agent}}'s AI plan is used up for now"
+  },
+  "extensions.agentRun.blocked.plan.text": {
+    "value": "It frees up again soon. Try later."
+  },
+  "extensions.agentRun.blocked.agent_off": {
+    "value": "{{agent}} can't work right now."
+  },
+  "extensions.agentRun.blocked.agentOffAnon": {
+    "value": "This agent can't work right now."
+  },
+  "extensions.agentRun.blocked.busy": {
+    "value": "You already have two agents working here. Wait for one to finish."
+  },
+  "extensions.agentRun.blocked.tooMany": {
+    "value": "You've asked agents for a lot in the last hour. Try again in a little while."
+  },
+  "extensions.agentRun.blocked.hidden_field": {
+    "value": "This screen asks for something you can't see."
   },
   "integrations.badge": {
     "value": "App"

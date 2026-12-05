@@ -1,4 +1,4 @@
-import type { AtoRecord, Bundle, Capabilities } from "@agenteschat/ato";
+import type { AgentAnswer, AtoRecord, Bundle, Capabilities, ReturnsSpec } from "@agenteschat/ato";
 import type { QueryInput, QueryResult, WriteInput } from "@agenteschat/ato/runtime";
 
 /**
@@ -97,6 +97,62 @@ export interface InstallExtensionInput {
 }
 
 export type ExtensionLevel = "none" | "read" | "write";
+
+/** Where an agent's work in place on a screen stands (ADR 0275): at it, answered, failed, or stopped. */
+export type ExtensionAgentRunStatus = "running" | "answered" | "failed" | "stopped";
+
+/** Why a screen's request to an agent failed or stopped, as its ledger says it (the server's `AGENT_RUN_CODES`). */
+export type ExtensionAgentRunCode =
+  | "no_answer"
+  | "bad_answer"
+  | "agent"
+  | "too_long"
+  | "budget"
+  | "plan"
+  | "person_limit"
+  | "agent_away"
+  | "agent_off"
+  | "paused"
+  | "interrupted"
+  | "error"
+  | "stopped";
+
+/**
+ * A person's request to an agent from one of an extension's screens (ADR 0275), as only that person reads it: the agent
+ * works in the background and answers in the shape the screen asked for; nothing is written until the person applies
+ * the answer.
+ */
+export interface ExtensionAgentRun {
+  id: string;
+  extensionId: string;
+  agentId: string;
+  runId: string;
+  /** The hidden room its steps are published in: only the person who asked may subscribe to it. */
+  roomId: string;
+  status: ExtensionAgentRunStatus;
+  code: ExtensionAgentRunCode | null;
+  /** The checked answer, once answered. */
+  answer: AgentAnswer | null;
+  why: string | null;
+  /** The agent's own words when it said it couldn't. */
+  failedText: string | null;
+  /** What the record holds now for the answer's fields typed like its own, by answer key (read with your access). */
+  current: Record<string, unknown> | null;
+  /** The DM it went on in, once. */
+  continuedChannelId: string | null;
+  createdAt: string;
+  endedAt: string | null;
+}
+
+/** What a screen asks an agent: the words, the answer's shape, the record it works on; `previous` to try again. */
+export interface StartAgentRunInput {
+  agentId: string;
+  request: string;
+  returns: ReturnsSpec;
+  record: { table: string; id: string } | null;
+  /** A try again: the person's earlier request, and what should change. */
+  previous?: { id: string; note?: string | null };
+}
 
 export type ExtensionQueryResult =
   | { ok: true; result: QueryResult }

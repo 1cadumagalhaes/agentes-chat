@@ -19144,6 +19144,7 @@
       "ask": "Écrit un message à un agent que vous lisez et envoyez.",
       "videos": "Lit des fichiers vidéo depuis des adresses web, en vous montrant d'où vient chacun, seulement quand vous appuyez sur lecture.",
       "embeds": "Affiche des vidéos YouTube, Vimeo ou Loom, chargées seulement quand vous appuyez sur lecture.",
+      "agentRuns": "Demande à vos agents de travailler sur ses enregistrements, sur place. Rien ne change tant que vous n'appliquez pas leur réponse.",
       "sensitive": "Demande toujours une approbation",
       "changes": "Ce que cette version demande et que celle installée ne pouvait pas faire",
       "noChanges": "Rien de nouveau à autoriser",
@@ -19166,6 +19167,7 @@
       "ask": "Écrire des messages aux agents que vous enverrez",
       "videos": "Lire des fichiers vidéo depuis des adresses web",
       "embeds": "Afficher des vidéos YouTube, Vimeo ou Loom",
+      "agentRuns": "Demander aux agents de travailler sur ses enregistrements, sur place",
       "op": {
         "insert": "Créer : {{item}}",
         "update": "Modifier : {{item}}",
@@ -19342,6 +19344,53 @@
     "callConfirm": {
       "title": "{{call}} sur {{service}} ?",
       "text": "{{service}} va être sollicité pour le faire maintenant."
+    },
+    "agentRun": {
+      "working": "{{agent}} s'en occupe",
+      "answered": "Réponse de {{agent}}",
+      "starting": "Démarrage…",
+      "waitingComputer": "En attente de l'ordinateur de {{agent}}…",
+      "seeRequest": "Voir la demande",
+      "hideRequest": "Masquer la demande",
+      "why": "Pourquoi : {{text}}",
+      "now": "Actuel",
+      "suggested": "Suggéré",
+      "apply": "Utiliser",
+      "retryNote": "Que faut-il changer ? (facultatif)",
+      "continue": "Continuer dans la conversation",
+      "stop": "Arrêter",
+      "stopped": "Arrêté. Rien n'a été modifié.",
+      "applyFailed": "Impossible d'enregistrer. Votre réponse est toujours là.",
+      "cantApply": "Vous ne pouvez pas faire cette modification ici.",
+      "retryKept": "La réponse précédente est toujours là.",
+      "failed": {
+        "generic": "{{agent}} n'a pas pu terminer.",
+        "no_answer": "{{agent}} a terminé sans répondre.",
+        "bad_answer": "La réponse de {{agent}} ne correspond pas à ce dont cet écran a besoin.",
+        "too_long": "C'était trop long, alors ça s'est arrêté.",
+        "agent_away": "L'ordinateur de {{agent}} est hors ligne.",
+        "person_limit": "Vous avez atteint votre limite d'utilisation de l'IA pour ce mois-ci.",
+        "agent": "{{agent}} n'a pas pu le faire :"
+      },
+      "blocked": {
+        "no_agent": {
+          "title": "Aucun agent n'a encore accès à {{name}}",
+          "text": "Donnez l'accès à un agent pour qu'il puisse travailler ici."
+        },
+        "budget": {
+          "title": "{{agent}} a atteint sa limite de dépenses",
+          "text": "La personne qui gère {{agent}} peut l'augmenter."
+        },
+        "plan": {
+          "title": "L'abonnement IA de {{agent}} est épuisé pour le moment",
+          "text": "Il se libère bientôt. Réessayez plus tard."
+        },
+        "agent_off": "{{agent}} ne peut pas travailler pour le moment.",
+        "agentOffAnon": "Cet agent ne peut pas travailler pour le moment.",
+        "busy": "Deux agents travaillent déjà ici pour vous. Attendez que l'un d'eux ait terminé.",
+        "tooMany": "Vous avez beaucoup sollicité les agents au cours de la dernière heure. Réessayez dans un moment.",
+        "hidden_field": "Cet écran demande quelque chose que vous ne pouvez pas voir."
+      }
     }
   },
   "integrations": {

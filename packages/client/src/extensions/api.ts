@@ -2,6 +2,7 @@ import type { CallInput, CallOutcome } from "@agenteschat/ato";
 import { enc, type Requester } from "../api/http";
 import type {
   AtoRecord,
+  ExtensionAgentRun,
   ExtensionDetail,
   ExtensionLevel,
   ExtensionPreview,
@@ -11,6 +12,7 @@ import type {
   ExtensionSummary,
   ExtensionWrite,
   InstallExtensionInput,
+  StartAgentRunInput,
 } from "./types";
 
 /** A workspace's extensions (ADR 0275), `/api/app/organizations/{orgId}/extensions…`. */
@@ -62,6 +64,17 @@ export interface ExtensionsApi {
     extensionId: string,
     level: ExtensionLevel,
   ): Promise<{ extensionId: string; level: ExtensionLevel }>;
+  /**
+   * Asks an agent to work in place on one of its screens, for the person (ADR 0275): the agent works in the background
+   * and answers in the shape the screen asked for. Nothing is written until the person applies the answer.
+   */
+  startAgentRun(orgId: string, extensionId: string, input: StartAgentRunInput): Promise<ExtensionAgentRun>;
+  /** The person's own request: where it stands, and once answered the answer with the record's values now. */
+  getAgentRun(orgId: string, extensionId: string, id: string): Promise<ExtensionAgentRun>;
+  /** Stops it; one that already ended comes back as it is. */
+  stopAgentRun(orgId: string, extensionId: string, id: string): Promise<ExtensionAgentRun>;
+  /** Goes on in the person's DM with the agent, with what it said on the screen (once; asked again, the same DM). */
+  continueAgentRun(orgId: string, extensionId: string, id: string): Promise<{ channelId: string }>;
   /**
    * Where a video's cover picture loads from (ADR 0275 §11): this server, which fetches the site's thumbnail or the
    * poster in the person's place, so their device reaches no video site before play. 404 when there is none.
@@ -132,6 +145,14 @@ export function createExtensionsApi(request: Requester, base = ""): ExtensionsAp
         `${org(orgId)}/agents/${enc(agentId)}/extensions/${enc(extensionId)}`,
         { method: "PUT", json: { level } },
       ),
+    startAgentRun: (orgId, extensionId, input) =>
+      request<ExtensionAgentRun>(`${one(orgId, extensionId)}/agent-runs`, { json: input }),
+    getAgentRun: (orgId, extensionId, id) =>
+      request<ExtensionAgentRun>(`${one(orgId, extensionId)}/agent-runs/${enc(id)}`),
+    stopAgentRun: (orgId, extensionId, id) =>
+      request<ExtensionAgentRun>(`${one(orgId, extensionId)}/agent-runs/${enc(id)}/stop`, { method: "POST" }),
+    continueAgentRun: (orgId, extensionId, id) =>
+      request<{ channelId: string }>(`${one(orgId, extensionId)}/agent-runs/${enc(id)}/continue`, { method: "POST" }),
     coverUrl: (orgId, extensionId, source, width) =>
       `${base}${one(orgId, extensionId)}/cover?${new URLSearchParams({ source, width: String(width) })}`,
   };
