@@ -7251,15 +7251,14 @@ html:not([data-pointer]) .sidebar__jump:focus-visible {
   color: var(--ink);
 }
 
-/* A routine's or a reminder's message opens with its head (`MessageHead`), as on the phone: the tile spans its two
-   lines (its top on the name's capitals, its bottom on the second line's baseline), the chevron sits on their middle,
-   and a hairline stands 12 over the words. The name and the kind are one line each, so the pair is always 38 tall. In
-   the words' own column, whatever the look: a bubble's, under its name. */
+/* A routine's or a reminder's message opens with its head (`MessageHead`), as on the phone: the tile as tall as the
+   name's line and beside it alone, the kind under the name, and a hairline 12 over the words. The name and the kind
+   are one line each. In the words' own column, whatever the look: a bubble's, under its name. */
 .msg-head {
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 12px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
@@ -7267,8 +7266,12 @@ html:not([data-pointer]) .sidebar__jump:focus-visible {
   overflow-wrap: normal;
 }
 .msg-head .msg-head__tile {
-  margin-top: 5px;
   border-radius: 30%;
+}
+/* Under a bubble's name it stands 6 off it, as on the phone: its tile starts at its top, with none of the room a line
+   of text keeps over its letters. */
+.ac-msg__bubble-head + .msg-head {
+  margin-top: 6px;
 }
 .msg-head__words {
   flex: 1;
@@ -7335,14 +7338,6 @@ html:not([data-pointer]) .msg-head__report:focus-visible {
 .msg-head__unfolded {
   margin-bottom: 8px;
   white-space: normal;
-}
-.msg-head__chevron {
-  flex: none;
-  align-self: center;
-  color: var(--faint);
-}
-.msg-head--opens:hover .msg-head__chevron {
-  color: var(--ink);
 }
 
 .sandbox-warning {

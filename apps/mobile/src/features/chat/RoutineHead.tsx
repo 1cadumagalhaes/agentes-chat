@@ -1,10 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
-import { Icon, IconTile, Text, useFontScale } from "@/ui";
+import { IconTile, Text, useFontScale } from "@/ui";
 import { os } from "@/ui/Text";
 import { variantMetrics } from "@/ui/type-scale";
 import { useColors } from "../shared/hooks";
-import { type LineMetrics, routineTileFit } from "./routine-head";
+import { type LineMetrics, routineTileSize } from "./routine-head";
 
 /** Its two lines: what it is as a card's title, the word under it as what supports it. */
 const NAME = "cardTitle";
@@ -27,7 +27,7 @@ export type HeadOf =
  * The top of a message a routine left: the routine's tile (Rotinas' own), its name on one line and "Rotina" under it
  * ("Rotina · Ver relatório" when the run left a report), then a hairline over the words. A reminder's opens the same
  * way with the bell's tile, "Reminder" and whom it is for ("For you"): its routine is named with its own words,
- * which follow. The tile spans the two lines (`routineTileFit`); the chevron sits on their middle. A tap opens the
+ * which follow. The tile is as tall as the name's line and stands beside it alone (`routineTileSize`). A tap opens the
  * routine (`onOpen`; none when the message doesn't say which); "Ver relatório" unfolds the report, also an action of
  * the whole head for a screen reader.
  */
@@ -35,7 +35,7 @@ export function RoutineHead({ of, onOpen }: { of: HeadOf; onOpen: (() => void) |
   const { t } = useTranslation();
   const c = useColors();
   const k = useFontScale();
-  const tile = routineTileFit(scaled(variantMetrics(os, NAME), k), scaled(variantMetrics(os, KIND), k));
+  const tile = routineTileSize(scaled(variantMetrics(os, NAME), k));
   const routine = of.kind === "routine";
   const report = routine ? of.report : null;
   // A routine's name with what it is under it; a reminder's kind with whom it is for.
@@ -58,9 +58,7 @@ export function RoutineHead({ of, onOpen }: { of: HeadOf; onOpen: (() => void) |
         onAccessibilityAction={report ? () => report.onToggle() : undefined}
         style={({ pressed }) => [styles.head, pressed && styles.pressed]}
       >
-        <View style={{ marginTop: tile.top }}>
-          <IconTile icon={routine ? "clock" : "bell"} size={tile.size} />
-        </View>
+        <IconTile icon={routine ? "clock" : "bell"} size={tile} />
         <View style={styles.words}>
           <Text variant={NAME} numberOfLines={1}>
             {title}
@@ -84,11 +82,6 @@ export function RoutineHead({ of, onOpen }: { of: HeadOf; onOpen: (() => void) |
             ) : null}
           </View>
         </View>
-        {onOpen ? (
-          <View style={styles.chevron}>
-            <Icon name="right" size={16} color={c.faint} />
-          </View>
-        ) : null}
       </Pressable>
       <View style={[styles.line, { backgroundColor: c.line2 }]} />
     </View>
@@ -96,11 +89,10 @@ export function RoutineHead({ of, onOpen }: { of: HeadOf; onOpen: (() => void) |
 }
 
 const styles = StyleSheet.create({
-  head: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  // Both lines are one line each: the pair's height never changes, so the tile and the chevron stay on it.
+  head: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  // Both lines are one line each: the tile stays on the first.
   words: { flex: 1, minWidth: 0 },
   kindLine: { flexDirection: "row", alignItems: "center" },
-  chevron: { alignSelf: "center" },
   line: { height: StyleSheet.hairlineWidth, marginVertical: 12 },
   medium: { fontWeight: "600" },
   shrink: { flexShrink: 1 },
