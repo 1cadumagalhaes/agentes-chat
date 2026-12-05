@@ -17,7 +17,7 @@ import { untrustedBlock } from "../untrusted";
 import { workspaceMode } from "../workspace-mode";
 import { type PersonAccessReader, personExtensionAccess } from "./person-access";
 import { queryRecords, tableOf } from "./records";
-import type { ScreenRunMeta } from "./screen-run";
+import { type ScreenRunMeta, writtenReturns } from "./screen-run";
 import { activeExtension, type LoadedExtension, textsOf } from "./store";
 
 const { extensionAgentRuns, users } = schema;
@@ -105,6 +105,7 @@ async function previousOf(db: Database, run: Pick<AgentRun, "orgId">, userId: st
   const [row] = await db
     .select({
       answer: extensionAgentRuns.answer,
+      returns: extensionAgentRuns.returns,
       failedText: extensionAgentRuns.failedText,
       status: extensionAgentRuns.status,
     })
@@ -122,9 +123,21 @@ async function previousOf(db: Database, run: Pick<AgentRun, "orgId">, userId: st
     row.status === "answered" && row.answer !== null
       ? typeof row.answer === "string"
         ? row.answer
-        : JSON.stringify(row.answer, null, 1)
+        : JSON.stringify(inWrittenOrder(row.answer, writtenReturns(row.returns)), null, 1)
       : (row.failedText ?? "");
   return { said, failed: row.status !== "answered" };
+}
+
+const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+
+/**
+ * An answer's named values in the order its screen wrote them (`returns`, as `writtenReturns` reads it): the ledger
+ * keeps the answer as jsonb, which sorts an object's keys.
+ */
+function inWrittenOrder(answer: unknown, returns: unknown): unknown {
+  if (!isObject(answer) || !isObject(returns)) return answer;
+  const keys = new Set([...Object.keys(returns), ...Object.keys(answer)]);
+  return Object.fromEntries([...keys].filter((k) => Object.hasOwn(answer, k)).map((k) => [k, answer[k]]));
 }
 
 /**

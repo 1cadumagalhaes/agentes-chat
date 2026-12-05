@@ -18,7 +18,10 @@ export interface ScreenRunMeta {
   id: string;
   extensionId: string;
   record: ScreenRunRecord | null;
-  /** The answer's shape as the screen asked it, checked against the package when the request started. */
+  /**
+   * The answer's shape as the screen asked it, checked against the package when the request started: named values in
+   * the order the screen wrote them (stored as pairs, `storedReturns`).
+   */
   returns: unknown;
   /** A try again: the earlier row of the same person and install, and what they want changed. */
   previous?: { id: string; note: string | null };
@@ -40,6 +43,32 @@ const TABLE = /^[a-z][a-z0-9-]{0,39}$/;
 const NOTE_CHARS = 500;
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+
+/**
+ * `returns` as a jsonb column keeps it (the trigger's meta, the ledger's row). jsonb sorts an object's keys, by length
+ * and then bytes, while the dialog, the agent's list of what to answer and the conversation it goes on in show named
+ * values in the order the screen wrote them: so named values are stored as [name, value] pairs, in that order.
+ * `"text"` and `"table.field"` are stored as they are.
+ */
+export function storedReturns(returns: unknown): unknown {
+  return isObject(returns) ? Object.entries(returns) : returns;
+}
+
+/**
+ * A stored `returns` as the screen wrote it (`storedReturns`): its pairs become named values in their order. Anything
+ * else comes back as it is: a string, an object stored before pairs, or something `answerShape` refuses (an entry
+ * that isn't a [name, value] pair, a name twice).
+ */
+export function writtenReturns(stored: unknown): unknown {
+  if (!Array.isArray(stored)) return stored;
+  const names = new Set<string>();
+  for (const pair of stored) {
+    if (!Array.isArray(pair) || pair.length !== 2 || typeof pair[0] !== "string" || names.has(pair[0])) return stored;
+    names.add(pair[0]);
+  }
+  // `Object.fromEntries` defines own properties: a name like `__proto__` never sets the prototype.
+  return Object.fromEntries(stored as [string, unknown][]);
+}
 
 function recordOf(raw: unknown): ScreenRunRecord | null | undefined {
   if (raw === null || raw === undefined) return null;
@@ -66,5 +95,6 @@ export function screenRunOf(meta: unknown): ScreenRunMeta | null {
   const record = recordOf(s.record);
   const previous = previousOf(s.previous);
   if (record === undefined || previous === undefined) return null;
-  return { id: s.id, extensionId: s.extensionId, record, returns: s.returns, ...(previous ? { previous } : {}) };
+  const returns = writtenReturns(s.returns);
+  return { id: s.id, extensionId: s.extensionId, record, returns, ...(previous ? { previous } : {}) };
 }

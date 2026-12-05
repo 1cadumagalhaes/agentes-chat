@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
+import { answerShape } from "@agenteschat/ato";
 import { and, eq, schema } from "@agenteschat/db";
 import {
   agentDmKey,
@@ -19,15 +20,18 @@ import {
   runAuthorityById,
   screenRoomKey,
   screenRoomUser,
+  screenRunOf,
   screenUpFront,
+  storedReturns,
   type ToolKind,
   toolKind,
   toolPolicy,
   turnLock,
+  writtenReturns,
 } from "../src";
 import { SANDBOX_SCOPE } from "../src/sandbox-scope";
 import { type Fixture, setup } from "./fixtures";
-import { installScreen, runRow, startOn } from "./screen-run-fixtures";
+import { installScreen, ledgerRow, runRow, startOn } from "./screen-run-fixtures";
 
 /**
  * The rules a screen's run (ADR 0275) lives by, each on its own: what its policy lets it use (the table, every kind of
@@ -222,6 +226,69 @@ describe("who is behind a screen's run", () => {
       await f.db.update(schema.messages).set({ meta: broken }).where(eq(schema.messages.id, run.triggerMessageId));
       expect([broken, isScreenRun(await runAuthorityById(f.db, f.org.id, view.runId))]).toEqual([broken, false]);
     }
+  });
+});
+
+describe("a screen request's named values (ADR 0275 §13)", () => {
+  // jsonb sorts an object's keys by length, then bytes: kept as an object, `body` would come before `subject`.
+  const SUBJECT_AND_BODY = { subject: "tickets.subject", body: "messages.body" };
+  const OWN = { type: "text", label: "Reply" };
+
+  test("are stored as pairs in the order the screen wrote them, and read back in it", () => {
+    expect(storedReturns(SUBJECT_AND_BODY)).toEqual([
+      ["subject", "tickets.subject"],
+      ["body", "messages.body"],
+    ]);
+    expect(Object.keys(writtenReturns(storedReturns(SUBJECT_AND_BODY)) as object)).toEqual(["subject", "body"]);
+    // One text, or one field's value, is stored as it is.
+    for (const one of ["text", "tickets.priority"]) {
+      expect(storedReturns(one)).toBe(one);
+      expect(writtenReturns(one)).toBe(one);
+    }
+    // An object stored before pairs reads as it is.
+    expect(writtenReturns({ priority: "tickets.priority" })).toEqual({ priority: "tickets.priority" });
+  });
+
+  test("anything but pairs comes back as it is, so the shape check refuses it; no name reaches a prototype", () => {
+    expect(answerShape(writtenReturns([["reply", OWN]]), {})?.fields.map((f) => f.key)).toEqual(["reply"]);
+    for (const bad of [
+      [["reply"]],
+      [["reply", OWN, OWN]],
+      [[1, OWN]],
+      ["reply"],
+      [
+        ["reply", OWN],
+        ["reply", OWN],
+      ],
+    ]) {
+      expect(writtenReturns(bad)).toBe(bad);
+      expect(answerShape(writtenReturns(bad), {})).toBeNull();
+    }
+    const read = writtenReturns([["__proto__", { polluted: true }]]) as Record<string, unknown>;
+    expect(Object.hasOwn(read, "__proto__")).toBe(true);
+    expect(Object.getPrototypeOf(read)).toBe(Object.prototype);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    // Not a name a package can write, so the shape check refuses it too.
+    expect(answerShape(read, {})).toBeNull();
+  });
+
+  test("the request's trigger and its ledger keep them in order, and the run reads them in it", async () => {
+    f = await setup();
+    const { ext, ticket } = await installScreen(f);
+    const view = await startOn(f, ext.id, ticket.id, { returns: SUBJECT_AND_BODY });
+    const pairs = [
+      ["subject", "tickets.subject"],
+      ["body", "messages.body"],
+    ];
+    const run = await runRow(f, view.runId);
+    const [trigger] = await f.db
+      .select()
+      .from(schema.messages)
+      .where(eq(schema.messages.id, run?.triggerMessageId ?? ""));
+    if (!trigger) throw new Error("no trigger");
+    expect((trigger.meta as { screenRun: { returns: unknown } }).screenRun.returns).toEqual(pairs);
+    expect((await ledgerRow(f, view.id))?.returns).toEqual(pairs);
+    expect(Object.keys(screenRunOf(trigger.meta)?.returns as object)).toEqual(["subject", "body"]);
   });
 });
 

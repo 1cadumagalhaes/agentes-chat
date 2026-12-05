@@ -202,14 +202,12 @@ describe("hiring: every agent button works in place, and the person saves what i
     // Two named values typed by the package: the candidate's summary and a note's body, with their limits.
     expect(fromSummary?.fields.map((f) => [f.key, f.type, f.max])).toEqual([
       ["summary", "text", 1000],
-      ["screeningNote", "text", 3000],
+      ["note", "text", 3000],
     ]);
     expect(fromSummary?.applyLabel).toBe("Save summary and note");
 
     const note = "Strengths: five years on payments. Ask about on-call. Suggested stage: screening.";
-    expect(await s.request().apply?.({ summary: "Payments engineer, five years.", screeningNote: note })).toEqual({
-      ok: true,
-    });
+    expect(await s.request().apply?.({ summary: "Payments engineer, five years.", note })).toEqual({ ok: true });
     expect(s.m.writes).toEqual([
       { op: "update", table: "candidates", id: "c1", values: { summary: "Payments engineer, five years." } },
       { op: "insert", table: "notes", values: { candidate: "c1", body: note, kind: "screening" } },
@@ -221,9 +219,7 @@ describe("hiring: every agent button works in place, and the person saves what i
   test("a screening with no note saves the summary alone", async () => {
     const s = await candidate();
     await press(() => menuItem(s.c, "Ask an agent to screen").press());
-    expect(await s.request().apply?.({ summary: "Payments engineer, five years.", screeningNote: null })).toEqual({
-      ok: true,
-    });
+    expect(await s.request().apply?.({ summary: "Payments engineer, five years.", note: null })).toEqual({ ok: true });
     expect(s.m.writes).toEqual([
       { op: "update", table: "candidates", id: "c1", values: { summary: "Payments engineer, five years." } },
     ]);

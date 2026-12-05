@@ -6,7 +6,7 @@ import { publishExtensionAgentRunChanged } from "../events";
 import type { RoutineRunEnd } from "../routine-ledger";
 import type { AgentRun } from "../runs";
 import { standingErrorDetail } from "../standing";
-import { screenRunOf } from "./screen-run";
+import { screenRunOf, writtenReturns } from "./screen-run";
 import { activeExtension } from "./store";
 
 const { extensionAgentRuns, outbox } = schema;
@@ -184,7 +184,7 @@ async function plainAnswer(db: Database, row: AgentRunRow, text: string) {
   const said = text.trim();
   if (!said) return null;
   const ext = await activeExtension(db, row.orgId, row.extensionId).catch(() => null);
-  const shape = ext ? answerShape(row.returns, ext.bundle.schema.tables) : null;
+  const shape = ext ? answerShape(writtenReturns(row.returns), ext.bundle.schema.tables) : null;
   if (shape?.kind !== "text") return null;
   const checked = checkAnswer(shape, { answer: said });
   return checked.ok && checked.failed === null ? { answer: checked.answer, why: checked.why } : null;

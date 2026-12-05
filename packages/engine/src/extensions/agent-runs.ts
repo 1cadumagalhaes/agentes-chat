@@ -45,7 +45,7 @@ import {
 } from "./agent-run-ledger";
 import { type PersonAccessReader, personExtensionAccess } from "./person-access";
 import { queryRecords, tableOf } from "./records";
-import { type ScreenRunMeta, type ScreenRunRecord, screenRunOf } from "./screen-run";
+import { type ScreenRunMeta, type ScreenRunRecord, screenRunOf, storedReturns, writtenReturns } from "./screen-run";
 import { activeExtension, capabilitiesOfRow, textsOf } from "./store";
 
 const { agents, agentRuns, agentScopes, channels, extensionAgentRuns, users } = schema;
@@ -183,7 +183,7 @@ async function currentValues(
   membership: Membership,
 ): Promise<Record<string, unknown> | null> {
   const ext = await activeExtension(deps.db, row.orgId, row.extensionId);
-  const shape = answerShape(row.returns, ext.bundle.schema.tables);
+  const shape = answerShape(writtenReturns(row.returns), ext.bundle.schema.tables);
   if (!shape) return null;
   const access = await (deps.personAccess ?? personExtensionAccess)(deps.db, membership, ext);
   if (!access.readsTable(record.table)) return null;
@@ -310,7 +310,8 @@ export async function startExtensionAgentRun(
     id,
     extensionId: ext.row.id,
     record: record ? { table: record.table, id: record.id } : null,
-    returns: input.returns,
+    // Named values in the order the screen wrote them: the meta and the ledger are jsonb, which sorts an object's keys.
+    returns: storedReturns(input.returns),
     ...(previous ? { previous } : {}),
   };
   // What the server writes on the trigger must read back the same (`screenRunOf`), or the run wouldn't be a screen's.
@@ -384,7 +385,7 @@ export async function startExtensionAgentRun(
         runId: run.id,
         roomId: room.id,
         request,
-        returns: input.returns,
+        returns: screenRun.returns,
         record: screenRun.record,
       })
       .returning();
@@ -609,7 +610,7 @@ export async function continueExtensionAgentRun(
   const ext = await activeExtension(db, orgId, extensionId);
   const labels = textsOf(ext.bundle, ext.bundle.manifest.defaultLocale);
   const extName = cleanLabel(labels(ext.bundle.manifest.name)) || ext.row.key;
-  const shape = answerShape(row.returns, ext.bundle.schema.tables);
+  const shape = answerShape(writtenReturns(row.returns), ext.bundle.schema.tables);
   const said = answered && shape ? answerText(shape, row.answer as AgentAnswer, labels) : "";
   const [person] = await db.select({ name: users.name }).from(users).where(eq(users.id, userId));
   const who = person?.name || "The person";

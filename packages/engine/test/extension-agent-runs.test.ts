@@ -103,9 +103,11 @@ describe("starting", () => {
       body: "Suggest this ticket's priority",
       channelId: view.roomId,
     });
+    // Named values are kept as pairs, in the order the screen wrote them (jsonb sorts an object's keys).
+    const stored = [["priority", PRIORITY.priority]];
     expect(trigger?.meta).toEqual({
       background: true,
-      screenRun: { id: view.id, extensionId: ext.id, record: { table: "tickets", id: ticket.id }, returns: PRIORITY },
+      screenRun: { id: view.id, extensionId: ext.id, record: { table: "tickets", id: ticket.id }, returns: stored },
     });
 
     // The ledger, read only by its person; the deadline at 180 s, with the run's id so it stops it row or no row.
@@ -114,7 +116,7 @@ describe("starting", () => {
       runId: view.runId,
       roomId: view.roomId,
       request: "Suggest this ticket's priority",
-      returns: PRIORITY,
+      returns: stored,
       record: { table: "tickets", id: ticket.id },
       status: "running",
       badAnswers: 0,
@@ -623,16 +625,27 @@ describe("the realtime exception", () => {
   });
 });
 
-describe("the examples, as installed", () => {
-  test("named values read in the order their screen means once the package is stored", async () => {
+describe("the order a screen writes (ADR 0275 §13)", () => {
+  test("an installed package keeps it: the examples' named values and their tables' fields read as written", async () => {
     f = await setup();
-    // An installed package is kept as jsonb, which keeps an object's keys by length, then bytes: the web's dialog, the
-    // phone's sheet and the agent's list of what to answer show named values in that order, so the examples name them
-    // to read right in it (the summary before the screening note, the next step before when it could close).
-    const keys = async (example: string, view: string) => {
-      const ext = await installFiles(f, exampleFiles(example));
-      const [row] = await f.db.select().from(schema.extensions).where(eq(schema.extensions.id, ext.id));
+    // The package is kept as written (a json column). jsonb would sort an object's keys by length, then bytes: the
+    // dialog, the phone's sheet and the agent's list of what to answer would show the screening's note before its
+    // summary, and every hiring table's fields would lose the order their author wrote them in.
+    const stored = async (example: string) => {
+      const files = exampleFiles(example);
+      const ext = await installFiles(f, files);
+      // Straight from the column, never the process's cache of packages.
+      const [row] = await f.db
+        .select({ bundle: schema.extensions.bundle })
+        .from(schema.extensions)
+        .where(eq(schema.extensions.id, ext.id));
       const bundle = row?.bundle as { views: Record<string, unknown>; schema: { tables: Record<string, TableSpec> } };
+      const written = JSON.parse(files.get("data/schema.json") ?? "{}") as {
+        tables: Record<string, { fields: Record<string, unknown> }>;
+      };
+      return { bundle, written };
+    };
+    const named = (bundle: Awaited<ReturnType<typeof stored>>["bundle"], view: string) => {
       const found: string[][] = [];
       const walk = (node: unknown) => {
         if (Array.isArray(node)) for (const n of node) walk(n);
@@ -646,10 +659,32 @@ describe("the examples, as installed", () => {
       walk(bundle.views[view]);
       return found;
     };
-    expect(await keys("hiring", "candidate")).toEqual([
-      ["summary", "screeningNote"],
-      ["summary", "screeningNote"],
+    const hiring = await stored("hiring");
+    expect(named(hiring.bundle, "candidate")).toEqual([
+      ["summary", "note"],
+      ["summary", "note"],
     ]);
-    expect(await keys("crm", "deal")).toEqual([["nextStep", "closeDate"]]);
+    for (const [name, table] of Object.entries(hiring.written.tables)) {
+      expect([name, Object.keys(hiring.bundle.schema.tables[name]?.fields ?? {})]).toEqual([
+        name,
+        Object.keys(table.fields),
+      ]);
+    }
+    expect(named((await stored("crm")).bundle, "deal")).toEqual([["nextStep", "closeDate"]]);
+  });
+
+  test("going on in the DM lists the answer's named values as the screen wrote them", async () => {
+    f = await setup();
+    const { ext, ticket } = await installScreen(f);
+    const returns = { subject: "tickets.subject", body: "messages.body" };
+    const view = await startOn(f, ext.id, ticket.id, { returns });
+    const row = await ledgerRow(f, view.id);
+    if (!row) throw new Error("no ledger");
+    // Given in the other order, and kept by the ledger in jsonb's (`body` first).
+    await recordScreenAnswer(deps(), row, { body: "It works again on our side.", subject: "Checkout is back" }, null);
+    const { channelId } = await continueExtensionAgentRun(deps(), f.owner.id, f.org.id, ext.id, view.id);
+    const posted = await f.db.select().from(schema.messages).where(eq(schema.messages.channelId, channelId));
+    const notice = posted.find((m) => (m.meta.notice as { kind?: string } | undefined)?.kind === "screen_run");
+    expect(notice?.body).toBe("Subject: Checkout is back\nMessage: It works again on our side.");
   });
 });

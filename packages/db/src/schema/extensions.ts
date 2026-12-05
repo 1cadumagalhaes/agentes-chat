@@ -1,5 +1,16 @@
 import { sql } from "drizzle-orm";
-import { index, integer, jsonb, pgTable, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  index,
+  integer,
+  json,
+  jsonb,
+  pgTable,
+  smallint,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { agents } from "./agents";
 import { users } from "./auth";
 import { organizations } from "./tenancy";
@@ -27,7 +38,12 @@ export const extensions = pgTable(
     /** Name and publisher in the package's default language, for lists and the audit log. */
     name: text().notNull(),
     publisher: text().notNull(),
-    bundle: jsonb().$type<Record<string, unknown>>().notNull(),
+    /**
+     * `json`, not `jsonb`: the package keeps the order it was written in. jsonb sorts an object's keys (by length,
+     * then bytes), and a screen's order means something: an agent's answer shows its named values in the order the
+     * screen wrote them (ADR 0275 §13).
+     */
+    bundle: json().$type<Record<string, unknown>>().notNull(),
     capabilities: jsonb().$type<Record<string, unknown>>().notNull(),
     /** SHA-256 of the package file as installed, hex. */
     packageSha256: text().notNull(),

@@ -15,6 +15,7 @@ import {
   runAuthorityById,
   SCREEN_HOW_YOU_WORK,
   SCREEN_STOPS,
+  screenRunOf,
 } from "../src";
 import { getMessage } from "../src/messages";
 import type { ToolSource } from "../src/tools/types";
@@ -270,8 +271,8 @@ describe("a screen's run", () => {
     const run = await runRow(f, view.runId);
     const [agent] = await f.db.select().from(schema.agents).where(eq(schema.agents.id, f.agent.id));
     const trigger = await getMessage(f.db, f.org.id, run?.triggerMessageId ?? "");
-    if (!run || !agent || !trigger) throw new Error("no run");
-    const meta = trigger.meta.screenRun as Parameters<typeof buildScreenRunContext>[3];
+    const meta = screenRunOf(trigger?.meta);
+    if (!run || !agent || !trigger || !meta) throw new Error("no run");
     const context = await buildScreenRunContext(f.db, run, agent as never, meta, trigger, {
       personAccess: async () => ({ readsTable: () => true, seesField: (_, field) => field !== "email" }),
     });
@@ -283,6 +284,47 @@ describe("a screen's run", () => {
       personAccess: async () => ({ readsTable: () => false, seesField: () => false }),
     });
     expect(none.system.map((b) => b.text).join("\n")).not.toContain("Rita Lima");
+  });
+
+  test("hears the named values in the order the screen wrote them, though jsonb sorts an object's keys", async () => {
+    // jsonb would put `body` first (shorter); the screen wrote `subject` first, and the agent reads them that way.
+    const returns = { subject: "tickets.subject", body: "messages.body" };
+    f = await screenSetup([
+      answer({ answer: { body: "It works again on our side.", subject: "Checkout is back" } }),
+      { chunks: ["Done."] },
+      answer({ answer: { subject: "Checkout works", body: "Fixed." } }),
+      { chunks: ["Done."] },
+    ]);
+    const { ext, ticket } = await installScreen(f);
+    const first = await startOn(f, ext.id, ticket.id, { returns, request: "Draft a reply" });
+    await executeRun(f.jobDeps, first.runId, { finalAttempt: true });
+    const again = await startOn(f, ext.id, ticket.id, {
+      returns,
+      request: "Draft a reply",
+      previous: { id: first.id, note: "Shorter" },
+    });
+    await executeRun(f.jobDeps, again.runId, { finalAttempt: true });
+
+    const [asked, , redone] = screenCalls();
+    for (const req of [asked, redone]) {
+      // answer_screen's schema, then what to answer in words.
+      const tool = req?.tools?.find((t) => t.name === "answer_screen");
+      const answerSchema = (tool?.inputSchema.properties as { answer?: { properties?: object } } | undefined)?.answer;
+      expect(Object.keys(answerSchema?.properties ?? {})).toEqual(["subject", "body"]);
+      const read = `${systemText(req?.system ?? [])}\n${req?.notes?.text ?? ""}`;
+      const words = read.slice(read.indexOf("# What to answer"));
+      expect(words.indexOf('- subject "Subject"')).toBeGreaterThan(-1);
+      expect(words.indexOf('- subject "Subject"')).toBeLessThan(words.indexOf('- body "Message"'));
+    }
+    // A try again reads its earlier answer the same way.
+    const read = `${systemText(redone?.system ?? [])}\n${redone?.notes?.text ?? ""}`;
+    const earlier = read.slice(read.indexOf("# A try again"));
+    expect(earlier.indexOf('"subject": "Checkout is back"')).toBeGreaterThan(-1);
+    expect(earlier.indexOf('"subject": "Checkout is back"')).toBeLessThan(earlier.indexOf('"body"'));
+    expect(await ledgerRow(f, again.id)).toMatchObject({
+      status: "answered",
+      answer: { subject: "Checkout works", body: "Fixed." },
+    });
   });
 
   test("an answer that doesn't fit goes back once; the second ends the run as `bad_answer`", async () => {

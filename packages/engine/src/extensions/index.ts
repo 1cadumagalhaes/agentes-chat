@@ -79,6 +79,8 @@ export {
   type ScreenRunRecord,
   type ScreenRunRef,
   screenRunOf,
+  storedReturns,
+  writtenReturns,
 } from "./screen-run";
 export * from "./store";
 export * from "./tools";
