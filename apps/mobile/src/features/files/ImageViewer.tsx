@@ -146,7 +146,8 @@ function Viewer({
   const [index, setIndex] = useState(first);
   const [zoomed, setZoomed] = useState(false);
   const [paging, setPaging] = useState(false);
-  const [chrome, setChrome] = useState(true);
+  // Opening on a video, the picture shows alone: a tap brings the bars and its controls.
+  const [chrome, setChrome] = useState(() => files[first]?.view !== "video");
   // How tall the bars are: a video's controls sit just over the bottom one.
   const [bars, setBars] = useState({ top: 0, bottom: 0 });
   // A finger on a video's timeline: the pages hold still under it.

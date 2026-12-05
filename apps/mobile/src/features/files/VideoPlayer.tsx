@@ -556,7 +556,6 @@ function LiveVideo({
     // The viewer's goes on with the app at the back, as it did, with no Now Playing entry (the module's own crashed
     // opening a second video once the first was let go); a tile's goes with its screen (`TileLive`).
     p.staysActiveInBackground = !tile;
-    if (first.play) p.play();
   });
   const playerNow = useRef(player);
   playerNow.current = player;
@@ -570,7 +569,8 @@ function LiveVideo({
   // Playing once (its sound running): the cover goes a moment later at the latest.
   const [played, setPlayed] = useState(false);
   const [holding, setHolding] = useState(false);
-  const [ownShown, setOwnShown] = useState(true);
+  // Out of sight until a tap asks for them: a video starts with the picture alone.
+  const [ownShown, setOwnShown] = useState(false);
   const showing = shown ?? ownShown;
   const showingNow = useRef(showing);
   showingNow.current = showing;
@@ -680,6 +680,19 @@ function LiveVideo({
     setBuffering(status === "loading");
     if (status === "error") onFailed();
   });
+  // It starts once the listeners above are on: a play from the player's setup reported before they were, and the
+  // video played while its phase stayed new (its controls never resting, a tap never pausing it). Starting on its own,
+  // the picture shows alone (the viewer's bars too); a tap brings the controls.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once, for the player it made
+  useEffect(() => {
+    if (!first.play) return;
+    if (!reader) setShowing(false);
+    try {
+      player.play();
+    } catch {
+      // Released with its place.
+    }
+  }, [player]);
 
   // ── The controls in sight ─────────────────────────────────────────────────────────────────────────────────────
   // Each touch of a control (`touches`, and the viewer's bars: `restTick`) starts the rest over.
@@ -691,10 +704,10 @@ function LiveVideo({
     const timer = setTimeout(() => setShowing(false), BAR_REST_MS);
     return () => clearTimeout(timer);
   }, [rests, showing, setShowing, touches, restTick]);
-  // Paused, ended, or read aloud: they stay.
+  // Read aloud, they stay wherever they are. Otherwise only a tap brings them (paused or ended, they stay once there).
   useEffect(() => {
-    if (phase !== "playing" || reader) setShowing(true);
-  }, [phase, reader, setShowing]);
+    if (reader) setShowing(true);
+  }, [reader, setShowing]);
   // Gone (another page, the viewer closing), the viewer's bars come back, and its pages move again.
   useEffect(
     () => () => {

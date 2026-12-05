@@ -180,4 +180,22 @@ describe("our video player in the app", () => {
     expect(bar).not.toMatch(/\bwidth: (?:x|track\.value)/);
     expect(bar).toContain('accessibilityRole="adjustable"');
   });
+
+  test("the controls come only with a tap, and a video playing on its own is known to play", () => {
+    const player = src("features/files/VideoPlayer.tsx");
+    // A play from the player's setup reported before the listeners were on: the phase stayed new while it played, so
+    // its controls never rested and a tap never paused it. It starts in an effect after them.
+    expect(player).not.toContain("if (first.play) p.play();");
+    const listened = player.indexOf('useEventListener(player, "playingChange"');
+    const started = player.indexOf("    if (!first.play) return;");
+    expect(listened).toBeGreaterThan(0);
+    expect(started).toBeGreaterThan(listened);
+    expect(player).toContain("const [ownShown, setOwnShown] = useState(false);");
+    // Nothing brings them by itself but a screen reader: paused or ended, they stay only if a tap had brought them.
+    expect(player).toContain("if (reader) setShowing(true);");
+    expect(player).not.toContain('if (phase !== "playing" || reader) setShowing(true);');
+    expect(src("features/files/ImageViewer.tsx")).toContain(
+      'const [chrome, setChrome] = useState(() => files[first]?.view !== "video");',
+    );
+  });
 });
