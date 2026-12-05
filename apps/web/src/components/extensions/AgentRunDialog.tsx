@@ -6,11 +6,13 @@ import {
   type AgentRunState,
   ApiError,
   agentRunActions,
+  agentRunBlockText,
+  agentRunEndText,
   agentRunOpen,
   type ExtensionSummary,
 } from "@agenteschat/client";
 import { managesAgent, mayAsk, writesDm } from "@agenteschat/client/lib/audience";
-import { agentRunBlockText, agentRunEndText, errorText, noAnswer } from "@agenteschat/client/lib/errors";
+import { errorText, noAnswer } from "@agenteschat/client/lib/errors";
 import { fieldProblemText } from "@agenteschat/client/lib/extensions";
 import { can as allowed } from "@agenteschat/client/lib/permissions";
 import {

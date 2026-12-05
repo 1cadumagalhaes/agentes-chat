@@ -5,9 +5,10 @@ import {
   type AnswerShape,
   LIMITS,
 } from "@agenteschat/ato";
-import { type AgentRunBlock, agentRunBlockOf, isGone } from "../lib/errors";
+import { isGone } from "../lib/errors";
 import type { RealtimeConnection, Timers } from "../realtime/connection";
 import { applyChannelEvent, type LiveWork, type StreamsState } from "../realtime/streams";
+import { type AgentRunBlock, agentRunBlockOf } from "./agent-run-words";
 import type { ExtensionsApi } from "./api";
 import type { ExtensionAgentRun } from "./types";
 

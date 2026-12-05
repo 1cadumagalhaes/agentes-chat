@@ -389,6 +389,8 @@ export {
 export {
   AGENT_RUN_POLL_MS,
   type AgentRunActions,
+  type AgentRunBlock,
+  type AgentRunBlockCode,
   type AgentRunDeps,
   type AgentRunEvent,
   type AgentRunHandle,
@@ -397,6 +399,9 @@ export {
   type AgentRunState,
   type AtoPlatform,
   agentRunActions,
+  agentRunBlockOf,
+  agentRunBlockText,
+  agentRunEndText,
   agentRunOpen,
   agentRunReducer,
   agentRunState,

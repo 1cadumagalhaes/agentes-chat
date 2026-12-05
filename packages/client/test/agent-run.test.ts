@@ -14,8 +14,9 @@ import {
   draftOf,
   type ExtensionAgentRun,
 } from "../src/extensions";
+import { agentRunBlockOf, agentRunBlockText, agentRunEndText } from "../src/extensions/agent-run-words";
 import { ApiError, NetworkError } from "../src/index";
-import { agentRunBlockOf, agentRunBlockText, agentRunEndText, errorText } from "../src/lib/errors";
+import { errorText } from "../src/lib/errors";
 
 const TABLES: Record<string, TableSpec> = {
   tickets: {

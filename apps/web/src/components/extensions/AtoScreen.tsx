@@ -1,6 +1,7 @@
 import type { FieldProblem, ViewParams } from "@agenteschat/ato";
 import type { AgentRunRequest, ConfirmRequest, RFrame } from "@agenteschat/ato/runtime";
 import {
+  type AgentRunBlock,
   type AgentRunHandle,
   type AtoPlatform,
   createAgentRun,
@@ -13,7 +14,6 @@ import {
 } from "@agenteschat/client";
 import { managesAgent, mayAsk, writesDm } from "@agenteschat/client/lib/audience";
 import { setDraftFor } from "@agenteschat/client/lib/drafts";
-import type { AgentRunBlock } from "@agenteschat/client/lib/errors";
 import {
   askTarget,
   confirmWords,
