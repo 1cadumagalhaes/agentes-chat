@@ -1091,8 +1091,10 @@ export const featureKeysPtBR = {
     title: "Buscar",
     short: "Buscar",
     recent: "Recentes",
-    placeholder: "Buscar conversas, agentes, mensagens",
+    placeholder: "Buscar pessoas, agentes, mensagens",
     actions: "Ações",
+    /** The workspace's people whose name or handle has the words; a tap opens the DM with them. */
+    people: "Pessoas",
     agents: "Agentes",
     conversations: "Conversas",
     messages: "Mensagens",

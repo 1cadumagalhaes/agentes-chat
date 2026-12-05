@@ -2526,10 +2526,13 @@
     "value": "Recent"
   },
   "find.placeholder": {
-    "value": "Search chats, agents, messages"
+    "value": "Search people, agents, messages"
   },
   "find.actions": {
     "value": "Actions"
+  },
+  "find.people": {
+    "value": "People"
   },
   "find.agents": {
     "value": "Agents"
