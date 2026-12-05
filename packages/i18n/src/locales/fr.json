@@ -2672,6 +2672,16 @@
     "unreadNotifications_many": "{{count}} notifications non lues",
     "unreadNotifications_other": "{{count}} notifications non lues"
   },
+  "aiChoice": {
+    "autoEffort": "Choisit combien réfléchir pour chaque tâche, avec le modèle choisi."
+  },
+  "agentsBulk": {
+    "change": "Modifier",
+    "aiFor_one": "Changer l'IA de {{count}} agent",
+    "aiFor_many": "Changer l'IA de {{count}} agents",
+    "aiFor_other": "Changer l'IA de {{count}} agents",
+    "stays": "Agents qui restent tels quels"
+  },
   "agentGroups": {
     "group": "Service",
     "none": "Sans service",

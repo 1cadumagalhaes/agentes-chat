@@ -2710,6 +2710,15 @@ export const ptBR = {
     unreadNotifications_one: "{{count}} notificação não lida",
     unreadNotifications_other: "{{count}} notificações não lidas",
   },
+  aiChoice: {
+    autoEffort: "Escolhe quanto pensar em cada tarefa, no modelo que você escolheu.",
+  },
+  agentsBulk: {
+    change: "Mudar",
+    aiFor_one: "Mudar IA de {{count}} agente",
+    aiFor_other: "Mudar IA de {{count}} agentes",
+    stays: "Agentes que ficam como estão",
+  },
   agentGroups: {
     group: "Setor",
     none: "Sem setor",

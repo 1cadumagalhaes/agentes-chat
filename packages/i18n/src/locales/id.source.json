@@ -6418,6 +6418,21 @@
       "other": "{{count}} unread notifications"
     }
   },
+  "aiChoice.autoEffort": {
+    "value": "Picks how much to think for each task, on the model you picked."
+  },
+  "agentsBulk.change": {
+    "value": "Change"
+  },
+  "agentsBulk.aiFor": {
+    "value": {
+      "one": "Change AI for {{count}} agent",
+      "other": "Change AI for {{count}} agents"
+    }
+  },
+  "agentsBulk.stays": {
+    "value": "Agents that stay as they are"
+  },
   "agentGroups.group": {
     "value": "Department"
   },

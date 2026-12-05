@@ -2754,6 +2754,17 @@
     "unreadNotifications_many": "{{count}} непрочитанных уведомлений",
     "unreadNotifications_other": "{{count}} непрочитанного уведомления"
   },
+  "aiChoice": {
+    "autoEffort": "Выбирает, сколько думать над каждой задачей, на выбранной модели."
+  },
+  "agentsBulk": {
+    "change": "Изменить",
+    "aiFor_one": "Сменить ИИ у {{count}} агента",
+    "aiFor_few": "Сменить ИИ у {{count}} агентов",
+    "aiFor_many": "Сменить ИИ у {{count}} агентов",
+    "aiFor_other": "Сменить ИИ у {{count}} агента",
+    "stays": "Агенты, которые остаются как есть"
+  },
   "agentGroups": {
     "group": "Отдел",
     "none": "Без отдела",

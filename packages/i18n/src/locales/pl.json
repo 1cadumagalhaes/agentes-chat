@@ -2753,6 +2753,17 @@
     "unreadNotifications_many": "{{count}} nieprzeczytanych powiadomień",
     "unreadNotifications_other": "{{count}} nieprzeczytane powiadomienia"
   },
+  "aiChoice": {
+    "autoEffort": "Wybiera, ile myśleć przy każdym zadaniu, na wybranym modelu."
+  },
+  "agentsBulk": {
+    "change": "Zmień",
+    "aiFor_one": "Zmień AI {{count}} agenta",
+    "aiFor_few": "Zmień AI {{count}} agentów",
+    "aiFor_many": "Zmień AI {{count}} agentów",
+    "aiFor_other": "Zmień AI {{count}} agenta",
+    "stays": "Agenci, którzy zostają bez zmian"
+  },
   "agentGroups": {
     "group": "Dział",
     "none": "Bez działu",

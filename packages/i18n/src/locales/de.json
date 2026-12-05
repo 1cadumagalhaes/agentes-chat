@@ -2589,6 +2589,15 @@
     "unreadNotifications_one": "{{count}} ungelesene Benachrichtigung",
     "unreadNotifications_other": "{{count}} ungelesene Benachrichtigungen"
   },
+  "aiChoice": {
+    "autoEffort": "Wählt für jede Aufgabe, wie viel nachgedacht wird, mit dem gewählten Modell."
+  },
+  "agentsBulk": {
+    "change": "Ändern",
+    "aiFor_one": "KI für {{count}} Agenten ändern",
+    "aiFor_other": "KI für {{count}} Agenten ändern",
+    "stays": "Agenten, die bleiben, wie sie sind"
+  },
   "agentGroups": {
     "group": "Abteilung",
     "none": "Keine Abteilung",

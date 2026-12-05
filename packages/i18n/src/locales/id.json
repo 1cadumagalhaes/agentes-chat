@@ -2497,6 +2497,14 @@
     "unreadThreads_other": "Thread: {{count}} dengan balasan belum dibaca",
     "unreadNotifications_other": "{{count}} notifikasi belum dibaca"
   },
+  "aiChoice": {
+    "autoEffort": "Memilih seberapa banyak berpikir untuk tiap tugas, dengan model yang kamu pilih."
+  },
+  "agentsBulk": {
+    "change": "Ubah",
+    "aiFor_other": "Ganti AI untuk {{count}} agen",
+    "stays": "Agen yang tetap seperti sekarang"
+  },
   "agentGroups": {
     "group": "Departemen",
     "none": "Tanpa departemen",

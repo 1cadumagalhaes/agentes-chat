@@ -2497,6 +2497,14 @@
     "unreadThreads_other": "スレッド: 未読の返信あり {{count}} 件",
     "unreadNotifications_other": "{{count}}件の未読の通知"
   },
+  "aiChoice": {
+    "autoEffort": "選んだモデルで、タスクごとにどれだけ考えるかを選びます。"
+  },
+  "agentsBulk": {
+    "change": "変更",
+    "aiFor_other": "{{count}} 体のエージェントの AI を変更",
+    "stays": "そのままになるエージェント"
+  },
   "agentGroups": {
     "group": "部署",
     "none": "部署なし",

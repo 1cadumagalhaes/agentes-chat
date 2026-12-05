@@ -2811,6 +2811,20 @@ export const en = {
     unreadNotifications_one: "{{count}} unread notification",
     unreadNotifications_other: "{{count}} unread notifications",
   },
+  /** Equipe's Mudar IA for several agents picked there. */
+  /** The one AI choice (web and phone). */
+  aiChoice: {
+    /** Esforço's ⓘ on Automático with a model picked. */
+    autoEffort: "Picks how much to think for each task, on the model you picked.",
+  },
+  agentsBulk: {
+    /** The phone: one button over the agents picked (and a row's long press) offering their AI, department and owner. */
+    change: "Change",
+    aiFor_one: "Change AI for {{count}} agent",
+    aiFor_other: "Change AI for {{count}} agents",
+    /** The agents picked that stay as they are, each with why. */
+    stays: "Agents that stay as they are",
+  },
   agentGroups: {
     group: "Department",
     none: "No department",

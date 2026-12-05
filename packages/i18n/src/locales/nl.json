@@ -2586,6 +2586,15 @@
     "unreadNotifications_one": "{{count}} ongelezen melding",
     "unreadNotifications_other": "{{count}} ongelezen meldingen"
   },
+  "aiChoice": {
+    "autoEffort": "Kiest per taak hoeveel er wordt nagedacht, met het model dat je koos."
+  },
+  "agentsBulk": {
+    "change": "Wijzigen",
+    "aiFor_one": "AI wijzigen voor {{count}} agent",
+    "aiFor_other": "AI wijzigen voor {{count}} agenten",
+    "stays": "Agenten die blijven zoals ze zijn"
+  },
   "agentGroups": {
     "group": "Afdeling",
     "none": "Geen afdeling",

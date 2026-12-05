@@ -121,7 +121,10 @@ test("a row that opens a choice in place wears the up-down mark, never a chevron
   expect(settings).not.toContain("chevron={!hold}");
   // The one choice's fields open their lists in place: the up-down mark.
   const choice = source("ai/AiChoice.tsx");
-  expect(choice.match(/\bmenu(=\{!lockAccount\})?\n/g)?.length).toBe(3);
+  expect(choice.match(/\bmenu(=\{!lockAccount\})?\n/g)?.length).toBe(2);
+  // Esforço, the same row everywhere it is set.
+  expect(choice).toContain("<EffortRow");
+  expect(source("ai/EffortRow.tsx")).toMatch(/\bmenu\n/);
   // A plan's agent is picked on the agent picker's pushed screen: its row wears the chevron.
   expect(source("ai/ConnectAiSteps.tsx")).toContain("{...(agents.length > 1 ? { chevron: true, onPress: pick } : {})}");
 });
@@ -135,7 +138,6 @@ describe("rows and notes on the groups' edges", () => {
 
   test("what sits in a grouped row keeps the rows' 16-point sides; a list without a header gets the settings' gap", () => {
     expect(source("ai/AgentAiScreen.tsx")).toContain("meter: { paddingHorizontal: GROUPED_ROW.padX,");
-    expect(source("ai/AgentAdvancedScreen.tsx")).toContain("ramp: { paddingHorizontal: GROUPED_ROW.padX,");
     // The effort dock floats on the screen's own sides.
     expect(source("ai/AgentAiScreen.tsx")).toContain('dock: { position: "absolute", left: SCREEN_X, right: SCREEN_X,');
     for (const file of ["ai/AgentAiScreen.tsx", "ai/AgentAdvancedScreen.tsx", "ai/AgentSetupScreen.tsx"])

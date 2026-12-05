@@ -2667,6 +2667,16 @@
     "unreadNotifications_many": "{{count}} notifiche non lette",
     "unreadNotifications_other": "{{count}} notifiche non lette"
   },
+  "aiChoice": {
+    "autoEffort": "Sceglie quanto ragionare per ogni attività, con il modello che hai scelto."
+  },
+  "agentsBulk": {
+    "change": "Cambia",
+    "aiFor_one": "Cambia IA di {{count}} agente",
+    "aiFor_many": "Cambia IA di {{count}} agenti",
+    "aiFor_other": "Cambia IA di {{count}} agenti",
+    "stays": "Agenti che restano come sono"
+  },
   "agentGroups": {
     "group": "Reparto",
     "none": "Nessun reparto",

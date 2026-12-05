@@ -2667,6 +2667,16 @@
     "unreadNotifications_many": "{{count}} notificaciones sin leer",
     "unreadNotifications_other": "{{count}} notificaciones sin leer"
   },
+  "aiChoice": {
+    "autoEffort": "Elige cuánto pensar en cada tarea, con el modelo que elegiste."
+  },
+  "agentsBulk": {
+    "change": "Cambiar",
+    "aiFor_one": "Cambiar IA de {{count}} agente",
+    "aiFor_many": "Cambiar IA de {{count}} agentes",
+    "aiFor_other": "Cambiar IA de {{count}} agentes",
+    "stays": "Agentes que se quedan como están"
+  },
   "agentGroups": {
     "group": "Departamento",
     "none": "Sin departamento",

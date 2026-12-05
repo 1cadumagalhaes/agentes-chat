@@ -2581,6 +2581,15 @@
     "unreadNotifications_one": "{{count}} okunmamış bildirim",
     "unreadNotifications_other": "{{count}} okunmamış bildirim"
   },
+  "aiChoice": {
+    "autoEffort": "Seçtiğin modelde her görev için ne kadar düşüneceğini seçer."
+  },
+  "agentsBulk": {
+    "change": "Değiştir",
+    "aiFor_one": "{{count}} ajanın yapay zekâsını değiştir",
+    "aiFor_other": "{{count}} ajanın yapay zekâsını değiştir",
+    "stays": "Olduğu gibi kalan ajanlar"
+  },
   "agentGroups": {
     "group": "Departman",
     "none": "Departman yok",

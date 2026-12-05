@@ -2497,6 +2497,14 @@
     "unreadThreads_other": "스레드: 읽지 않은 답글이 있는 스레드 {{count}}개",
     "unreadNotifications_other": "읽지 않은 알림 {{count}}개"
   },
+  "aiChoice": {
+    "autoEffort": "선택한 모델로 작업마다 얼마나 생각할지 고릅니다."
+  },
+  "agentsBulk": {
+    "change": "변경",
+    "aiFor_other": "에이전트 {{count}}개의 AI 변경",
+    "stays": "그대로 유지되는 에이전트"
+  },
   "agentGroups": {
     "group": "부서",
     "none": "부서 없음",

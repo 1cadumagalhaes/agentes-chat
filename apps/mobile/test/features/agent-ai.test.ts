@@ -875,13 +875,13 @@ describe("the agent's AI", () => {
     expect(keyed).toHaveLength(3 + 32);
   });
 
-  test("picking a model saves as the web does: Automático picks the effort too, a fixed one after it starts at Médio", () => {
+  test("picking a model saves as the web does: Automático picks the effort too, a fixed one keeps the effort", () => {
     const options: AgentBrain["options"] = [
       { kind: "claude_code", available: true, models: [], defaultModel: "sonnet" },
     ];
     const view = (effort: AgentBrain["effort"]) => ({ brain: "claude_code" as const, options, effort });
     expect(modelInput("auto", view(null))).toEqual({ model: "auto", effort: "auto" });
-    expect(modelInput("k3-256k", view("auto"))).toEqual({ model: "k3-256k", effort: "medium" });
+    expect(modelInput("k3-256k", view("auto"))).toEqual({ model: "k3-256k" });
     expect(modelInput("k3-256k", view("high"))).toEqual({ model: "k3-256k" });
     // The brain's default is stored as none.
     expect(modelInput("sonnet", view("low"))).toEqual({ model: null });
@@ -993,13 +993,12 @@ describe("the agent's AI", () => {
       const source = await read(file);
       expect([file, source.includes("<LoadFailed")]).toEqual([file, true]);
     }
-    const [screen, ramp] = await Promise.all([read("AgentAiScreen.tsx"), read("EffortRamp.tsx")]);
+    const screen = await read("AgentAiScreen.tsx");
     // The dock slides as a drawer (the theme's `motion.sheet`: 300 ms, 0.8), its shared values read and set as worklets
-    // want them (`.get()`/`.set()`), the same in the ramp.
+    // want them (`.get()`/`.set()`).
     expect(screen).toContain("withSpring(shown ? 0 : 1, motion.sheet)");
-    expect(ramp).toContain("const FILL_SPRING = { duration: 300, dampingRatio: 0.8 };");
-    expect(`${screen}${ramp}`).not.toContain("stiffness");
-    expect(`${screen}${ramp}`).not.toMatch(/\b(out|height|pos|step|track|clock)\.value\b/);
+    expect(screen).not.toContain("stiffness");
+    expect(screen).not.toMatch(/\b(out|height|pos|step|track|clock)\.value\b/);
   });
 
   test("its page: the account first (the plan choice), then the model with how to give what it needs, a refused key's own row", async () => {
@@ -1611,20 +1610,25 @@ describe("Add account for an agent (the web's add screen on the phone)", () => {
   });
 });
 
-test("the effort shows the levels the model takes: the ramp up to four, a list past that; the one choice saves with Desfazer and asks first inline", async () => {
+test("the effort is one row everywhere, at one height: Automático first on a plan, kept through model changes; the one choice saves with Desfazer and asks first inline", async () => {
   const read = (file: string) => Bun.file(new URL(`../../src/features/ai/${file}`, import.meta.url).pathname).text();
-  const ramp = await read("EffortRamp.tsx");
-  expect(ramp).toContain("props.levels.length > RAMP_MAX ? <EffortPick {...shown} /> : <Ramp {...shown} />");
-  expect(ramp).toContain("value: props.value && shownEffort(props.value, props.levels)");
-  // A stored level above the model's shows as the one under it, and picking that one saves it.
-  expect(ramp).toContain("if (level !== props.value) props.onChange(level);");
-  expect(ramp).not.toContain("level !== value");
-  for (const file of ["AgentAiScreen.tsx", "AgentAdvancedScreen.tsx"])
-    expect(await read(file)).toContain("effortLevelsFor(");
+  const row = await read("EffortRow.tsx");
+  expect(row).toContain("const choices = effortChoices(kind, autoModel, levels);");
+  expect(row).toContain("const shown = effortChoiceOf(kind, autoModel, levels, value);");
+  // Against what shows: a stored level above the model's shows as the one under it, and picking that one saves it.
+  expect(row).toContain("if (c !== shown) onChange(effortToSave(c));");
+  expect(row).not.toContain("numberOfLines");
+  for (const file of ["AgentAiScreen.tsx", "AgentAdvancedScreen.tsx"]) {
+    const source = await read(file);
+    expect(source).toContain("effortLevelsFor(");
+    expect(source).toContain("<EffortRow");
+  }
   const choice = await read("AiChoice.tsx");
-  expect(choice).toContain("state.efforts(active, isAuto(model?.value) ? null : (model?.value ?? null))");
+  expect(choice).toContain("state.efforts(active, autoModel ? null : model.value)");
   expect(choice).toContain('label: t("agentPage.work.brain.v2.undo"),');
-  expect(choice).toContain("if (picked === null || picked === current.effort) return;");
+  // Esforço is never unmounted by the model: no row of agents under it jumps.
+  expect(choice).toContain('target.kind !== "mission" && (models.length > 0 || efforts.length > 0 || state.loading) ?');
+  expect(choice).not.toContain('"medium"');
   expect(choice).toContain("if (!controlled && aiChoiceAsks(row, agentId)) return setAsking(row);");
 });
 

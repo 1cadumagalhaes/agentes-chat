@@ -2497,6 +2497,14 @@
     "unreadThreads_other": "话题：{{count}} 个有未读回复",
     "unreadNotifications_other": "{{count}} 条未读通知"
   },
+  "aiChoice": {
+    "autoEffort": "在你选的模型上，为每个任务决定思考多少。"
+  },
+  "agentsBulk": {
+    "change": "更改",
+    "aiFor_other": "更换 {{count}} 个智能体的 AI",
+    "stays": "保持不变的智能体"
+  },
   "agentGroups": {
     "group": "部门",
     "none": "无部门",
