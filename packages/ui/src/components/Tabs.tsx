@@ -53,15 +53,11 @@ export function Tabs<V extends string>({
     return () => ro.disconnect();
   });
   // A strip too narrow for its tabs scrolls sideways: the chosen tab is brought into it, also when a link chose it.
-  // By the strip's own scroll, so the page never moves.
   useLayoutEffect(() => {
     const el = refs.current[index];
     const list = el?.parentElement;
     if (!el || !list) return;
-    const tab = el.getBoundingClientRect();
-    const strip = list.getBoundingClientRect();
-    if (tab.left < strip.left) list.scrollLeft -= strip.left - tab.left;
-    else if (tab.right > strip.right) list.scrollLeft += tab.right - strip.right;
+    return keepInStrip(list, el);
   }, [index]);
   return (
     <RTabs.Root value={value} onValueChange={(v) => onValueChange(v as V)} style={{ display: "contents" }}>
@@ -106,4 +102,24 @@ export function TabPanel({ value, children }: { value: string; children: ReactNo
       {children}
     </RTabs.Content>
   );
+}
+
+/**
+ * Brings `tab` into its sideways-scrolling `strip` by the strip's own scroll, so the page never moves: now, and again
+ * whenever either changes size (a web font arriving after the first layout widens every tab; a window resized).
+ * Returns the effect's cleanup.
+ */
+export function keepInStrip(strip: HTMLElement, tab: HTMLElement): () => void {
+  const bring = () => {
+    const at = tab.getBoundingClientRect();
+    const box = strip.getBoundingClientRect();
+    if (at.left < box.left) strip.scrollLeft -= box.left - at.left;
+    else if (at.right > box.right) strip.scrollLeft += at.right - box.right;
+  };
+  bring();
+  if (typeof ResizeObserver === "undefined") return () => {};
+  const ro = new ResizeObserver(bring);
+  ro.observe(strip);
+  ro.observe(tab);
+  return () => ro.disconnect();
 }

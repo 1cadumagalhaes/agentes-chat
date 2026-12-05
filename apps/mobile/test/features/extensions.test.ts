@@ -600,8 +600,9 @@ describe("when there is nothing to draw (ADR 0275)", () => {
     expect(fn(nodes, "StatsNode")).toContain("pairs.push(node.items.slice(i, i + 2))");
     expect(nodes).toContain('statRow: { flexDirection: "row" },');
     const list = fn(nodes, "ListNode");
-    expect(list).toContain("const below = Boolean(row.status) || metaBelow;");
-    expect(list).toContain("const value = row.status?.text ?? (below ? null : row.meta);");
+    expect(list).toContain("const status = row.status?.text ? row.status : null;");
+    expect(list).toContain("const below = Boolean(status) || metaBelow;");
+    expect(list).toContain("const value = status?.text ?? (below ? null : row.meta);");
     // A board's card: the meta under its words, the end keeping whose card it is, an agent's with its face.
     const board = fn(nodes, "KanbanNode");
     expect(board).toContain("const value = metaBelow ? person : (card.meta ?? person);");

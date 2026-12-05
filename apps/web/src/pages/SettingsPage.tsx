@@ -244,22 +244,28 @@ function Settings({
   const page = current === "billing" ? "usage" : current;
   const sections = (
     <>
-      {page !== "members" && page !== "invites" && page !== "general" && page !== "roles" && page !== "vault" && (
-        <PageHeader
-          level={2}
-          title={sectionName(page)}
-          meta={
-            page !== "devices" ? (
-              t(settingsSectionTextKey(org, page))
-            ) : edition ? (
-              t(edition === "cloud" ? "devices.leadCloud" : "devices.lead")
-            ) : setup.isError ? null : (
-              // Never one edition's words before the server says which this is (the section says if it couldn't).
-              <LoadingLine width={320} />
-            )
-          }
-        />
-      )}
+      {page !== "members" &&
+        page !== "invites" &&
+        page !== "general" &&
+        page !== "roles" &&
+        page !== "vault" &&
+        // Its header holds its "Install extension", as the Vault's holds its own action.
+        page !== "extensions" && (
+          <PageHeader
+            level={2}
+            title={sectionName(page)}
+            meta={
+              page !== "devices" ? (
+                t(settingsSectionTextKey(org, page))
+              ) : edition ? (
+                t(edition === "cloud" ? "devices.leadCloud" : "devices.lead")
+              ) : setup.isError ? null : (
+                // Never one edition's words before the server says which this is (the section says if it couldn't).
+                <LoadingLine width={320} />
+              )
+            }
+          />
+        )}
       {current === "account" && <AccountSection />}
       {current === "notifications" && <NoticePrefsSection />}
       {current === "download" && <AppsDownloadSection />}

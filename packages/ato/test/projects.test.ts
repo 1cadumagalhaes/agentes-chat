@@ -135,7 +135,7 @@ describe("the projects example", () => {
     ]);
     expect(board(c).columns.map((col) => col.total)).toEqual(["7 h", "6 h", null, null]);
     // A card handed to an agent names the agent.
-    expect(board(c).columns[1]?.cards[0]?.person).toEqual({ id: "scout", name: "Scout" });
+    expect(board(c).columns[1]?.cards[0]?.person).toEqual({ id: "scout", agent: true, name: "Scout" });
 
     one(c, "Toggle").change(true);
     await settle();

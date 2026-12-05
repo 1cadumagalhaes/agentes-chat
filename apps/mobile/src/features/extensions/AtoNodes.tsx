@@ -629,11 +629,12 @@ function ListNode({ node }: { node: RList }) {
     <GroupedList>
       {node.rows.map((row) => {
         // One thing at the row's end: its status, in its tone, or on a wide screen its meta; else the meta joins the
-        // small line.
-        const below = Boolean(row.status) || metaBelow;
+        // small line. A status with no words is none, as on the web.
+        const status = row.status?.text ? row.status : null;
+        const below = Boolean(status) || metaBelow;
         const sub = below ? [row.subtitle, row.meta].filter(Boolean).join(" · ") : row.subtitle;
-        const value = row.status?.text ?? (below ? null : row.meta);
-        const tone = row.status ? rowTone(row.status.tone) : undefined;
+        const value = status?.text ?? (below ? null : row.meta);
+        const tone = status ? rowTone(status.tone) : undefined;
         return (
           <GroupedRow
             key={row.key}

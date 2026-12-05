@@ -3,9 +3,9 @@ import { type ExtensionDetail, useExtension } from "@agenteschat/client";
 import { errorCode, isGone } from "@agenteschat/client/lib/errors";
 import { paramsForView } from "@agenteschat/client/lib/extensions";
 import { can } from "@agenteschat/client/lib/permissions";
-import { Button, EmptyState, Icon } from "@agenteschat/ui";
+import { Button, EmptyState, Icon, keepInStrip } from "@agenteschat/ui";
 import { Link, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
-import { useEffect, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { AtoScreen } from "@/components/extensions/AtoScreen";
 import { ErrorState, LoadingPage } from "@/components/Loading";
@@ -106,6 +106,15 @@ function ExtensionView({
   const isPage = ext.pages.some((p) => p.view === view);
   const first = ext.pages[0]?.view;
   const taken = useMemo(() => paramsForView(params, declared), [params, declared]);
+  // A strip too narrow for its pages scrolls sideways: the open page's tab is brought into it, as the kit's tabs do.
+  const strip = useRef<HTMLElement>(null);
+  const open = ext.pages.findIndex((p) => p.view === view);
+  useLayoutEffect(() => {
+    const list = strip.current;
+    const tab = open < 0 ? null : list?.children[open];
+    if (!list || !(tab instanceof HTMLElement)) return;
+    return keepInStrip(list, tab);
+  }, [open]);
   const go = (to: string, p: ViewParams) =>
     void navigate({
       to: "/org/$orgId/extensions/$extensionId/$view",
@@ -119,7 +128,7 @@ function ExtensionView({
   };
   const tabs =
     isPage && ext.pages.length > 1 ? (
-      <nav className="ac-tabs ext-tabs-row" aria-label={ext.name}>
+      <nav ref={strip} className="ac-tabs ext-tabs-row" aria-label={ext.name}>
         {ext.pages.map((p) => (
           <Link
             key={p.view}

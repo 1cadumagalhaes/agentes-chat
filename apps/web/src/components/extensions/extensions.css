@@ -281,13 +281,18 @@
   padding: var(--space-4);
   container-type: inline-size;
 }
+/* Each figure takes three of the card's rows (`subgrid`): the labels, the numbers and the notes of one row of figures
+   each on one line across, so a label that wraps lifts its neighbors' instead of pushing its number lower than theirs.
+   A short label sits on its number, the room above it. */
 .ext-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 2px;
   min-width: 0;
 }
 .ext-stat__label {
+  align-self: end;
   font-size: var(--text-sm);
   color: var(--muted);
 }
@@ -313,15 +318,15 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
+}
+/* Bars and a line need the height to read (and keep it while they are drawn); a ranking, shares and a funnel are as
+   tall as their rows, so one person's bar is not a card of empty space. */
+.ext-chart:has(.wk-bars, .wk-line, .wk-build) {
   min-height: 220px;
 }
 /* A page's chart is a dashboard's large one, not a home tile: its bars as tall as there (`.nwc[data-size="l"]`). */
 .ext-chart :is(.wk-bars, .wk-build__dither) {
   height: 200px;
-}
-/* Nothing to show: the title and one quiet line, the card no taller than they are. */
-.ext-chart[data-empty] {
-  min-height: 0;
 }
 .ext-chart__title {
   margin: 0;
@@ -510,114 +515,192 @@ html:not([data-pointer]) .ext-video__cover:focus-visible {
   min-width: 0;
 }
 
-/* A row's parts on its title's first line, not on the middle of its words: what ends it (the status, then its meta)
-   shares that line (the same 22px line), so a subtitle or a title that wraps grows the row downward only. */
+/*
+ * A list reads as columns (ADR 0275 §8): the face, the title, the status and the number at the end, each kind on one
+ * edge down the whole list and all on the title's first line. The list holds the columns and every row takes them
+ * (`subgrid`), so a column is as wide as its widest cell and a row without a status or a number leaves its cell empty
+ * instead of moving its other parts. No column gaps: each part keeps its own distance from the part before it, so an
+ * empty column takes no room at all. The second line (the subtitle) runs under the title, the status and the number:
+ * nothing else is on it, so it ends in "…" only at the row's end.
+ */
+.ext-list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  column-gap: 0;
+  container-type: inline-size;
+}
 .ext-row {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  gap: 2px 0;
+  /* The title's, the status's and the number's first lines on one baseline. */
+  align-items: baseline;
   width: 100%;
   min-width: 0;
   font: inherit;
+  font-size: var(--text-md);
+  line-height: 22px;
   color: inherit;
   text-align: start;
 }
 button.ext-row {
   border: 0;
+  border-radius: 0;
   background: none;
   cursor: pointer;
 }
+/* The kit's border between rows survives the reset above. */
+button.ext-row + .ext-row,
+.ext-row + button.ext-row {
+  border-top: 1px solid var(--line);
+}
+/* The soft plate, as the kit's link rows. */
 .ext-row--press:hover {
-  background: color-mix(in srgb, var(--ink) 3%, transparent);
+  background: var(--plate-soft);
 }
-/* Its icon or face on the capitals' middle of that first line, as the kit's `.ac-iconline` puts a lead; in a list where
-   only some rows have one, the others keep its room (`data-lead`), so every title starts on one edge. */
+/* The list clips at its rounded edge: the ring goes inside. */
+html:not([data-pointer]) .ext-row--press:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring-inset);
+}
+/* The face (or the icon) centred on the title's first 22px line, never on the row's middle. A row without one keeps
+   the column's room, so every title starts on one edge. */
 .ext-row__lead {
-  display: inline-flex;
-  flex: none;
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  display: flex;
+  align-items: center;
   justify-content: center;
+  margin-inline-end: var(--space-3);
   color: var(--muted);
-  /* Browsers without the lh unit: the row's 22px line. */
-  translate: 0 calc(11px - var(--cap-mid) - 50%);
-}
-@supports (top: 1lh) {
-  .ext-row__lead {
-    translate: 0 calc(0.5lh - var(--cap-mid) - 50%);
-  }
-}
-.ext-list[data-lead="icon"] .ext-row__lead {
-  width: 16px;
-  min-height: 16px;
 }
 .ext-list[data-lead="face"] .ext-row__lead {
   width: 24px;
-  min-height: 24px;
+  height: 24px;
+  margin-block-start: -1px;
 }
-.ext-row__words {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+.ext-list[data-lead="icon"] .ext-row__lead {
+  width: 16px;
+  height: 22px;
 }
+/* Two lines at most: a longer title ends in "…", whole in the record it opens. */
 .ext-row__title {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-weight: 600;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+.ext-row__line {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  display: flex;
+  column-gap: 0.25em;
+  min-width: 0;
+  font-size: var(--text-sm);
+  line-height: 18px;
+  color: var(--muted);
+}
+/* One line: a longer subtitle ends in "…" (its words are the record's), so every row is as tall as its title. The
+   number after it keeps its line too, never wrapping under the subtitle to start a line with its dot. */
+.ext-row__sub,
+.ext-row__meta--line {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .ext-row__sub {
-  font-size: var(--text-sm);
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
-/* At most half the row: a long status wraps in its half instead of squeezing the title to a word a line. */
-.ext-row__end {
-  display: flex;
   flex: 0 1 auto;
-  max-width: 50%;
-  flex-direction: column;
-  align-items: flex-end;
-  text-align: end;
-  gap: 2px;
+}
+.ext-row__meta--line {
+  flex: 0 0 auto;
+  max-width: 60%;
+}
+/* A state is its words in its tone, a step quieter than the title: one column, its words starting on one edge. */
+.ext-row__status {
+  grid-column: 3;
+  grid-row: 1;
+  max-width: 16rem;
+  margin-inline-start: var(--space-4);
   font-size: var(--text-sm);
+  font-weight: 500;
+  overflow-wrap: break-word;
 }
 .ext-row__meta {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-/* On a phone the meta goes under the words, on the title's edge: at the end it left the title a third of the row. The
-   status keeps the title's line. */
-@media (max-width: 760px) {
+/* The number (a value, a date, a time) at the row's end, its digits on the list's right edge. */
+.ext-row__meta--end {
+  grid-column: 4;
+  grid-row: 1;
+  justify-self: end;
+  max-width: 14rem;
+  margin-inline-start: var(--space-4);
+  overflow: hidden;
+  font-size: var(--text-sm);
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ext-row__meta--line,
+.ext-row__line[data-meta-only] {
+  display: none;
+}
+/* Narrow (a phone, a side panel): the status at the end of the title's line, the number on the second line after the
+   subtitle. Each row lays out its own three columns: there is no room for columns shared down the list. */
+@container (max-width: 479px) {
   .ext-row {
-    flex-wrap: wrap;
-    row-gap: 2px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
-  .ext-row__end {
-    display: contents;
-  }
-  .ext-row__end > .ext-status {
-    flex: 0 1 auto;
-    max-width: 40%;
-    font-size: var(--text-sm);
+  .ext-row__status {
+    max-width: 45cqi;
+    margin-inline-start: var(--space-3);
     text-align: end;
   }
-  .ext-row__end > .ext-row__meta {
-    flex-basis: 100%;
-    font-size: var(--text-sm);
-    text-align: start;
+  .ext-row__meta--end {
+    display: none;
   }
-  .ext-list[data-lead="icon"] .ext-row__meta {
-    padding-inline-start: calc(16px + var(--space-3));
+  .ext-row__line[data-meta-only] {
+    display: flex;
   }
-  .ext-list[data-lead="face"] .ext-row__meta {
-    padding-inline-start: calc(24px + var(--space-3));
+  .ext-row__meta--line {
+    display: inline;
+  }
+  /* The dot spaced as the subtitle's own " · ". */
+  .ext-row__sub + .ext-row__meta--line::before {
+    content: "·" / "";
+    margin-inline-end: 0.25em;
   }
 }
 
 .ext-table-card {
   min-width: 0;
 }
-.ext-table td {
-  overflow-wrap: anywhere;
+/* A cell wraps between words only: breaking anywhere made every column as narrow as a letter, so an email split at its
+   dot and a phone at its dash. A row's cells share their first line, however many lines one wraps to. */
+.ext-table.pu-table td {
+  overflow-wrap: break-word;
+  vertical-align: baseline;
+}
+/* An address, a phone or a number is read whole: the table scrolls sideways before one breaks. */
+.ext-table :is(.ext-link, .pu-num) {
+  white-space: nowrap;
+}
+/* A link in a cell reads as the cell's text until it is pointed at: a column of underlines was the loudest thing in
+   the table. */
+.ext-table .ext-link {
+  text-decoration-color: transparent;
+}
+.ext-table .ext-link:hover {
+  text-decoration-color: currentColor;
 }
 .ext-table .pu-num {
   font-variant-numeric: tabular-nums;

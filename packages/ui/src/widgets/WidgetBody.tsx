@@ -451,10 +451,12 @@ function StatsBody({ spec, color, locale }: { spec: StatsWidgetSpec; color: stri
 /** A ranking: the name, a bar lying down from the same start, the move and the number, each in its own column. */
 function RankBody({ spec, locale }: { spec: RankWidgetSpec; locale: string }) {
   const max = Math.max(1, ...spec.rows.map((r) => Math.max(0, r.value)));
+  // The moves' column only when a row has one: empty, it held every number away from its bar.
+  const moves = spec.rows.some((r) => r.delta);
   return (
     <div className="wk-rank">
       {spec.unit && <div className="wk-rank__unit">{spec.unit}</div>}
-      <ol>
+      <ol data-moves={moves || undefined}>
         {spec.rows.map((r, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: the rows, in order
           <li key={i}>
@@ -464,7 +466,7 @@ function RankBody({ spec, locale }: { spec: RankWidgetSpec; locale: string }) {
             <span className="wk-rank__bar" aria-hidden="true">
               <span style={{ width: `${Math.max(1.2, (Math.max(0, r.value) / max) * 100)}%` }} />
             </span>
-            <span className="wk-rank__d">{r.delta && <Delta delta={r.delta} />}</span>
+            {moves && <span className="wk-rank__d">{r.delta && <Delta delta={r.delta} />}</span>}
             <span className="wk-rank__v">{chartNumber(r.value, locale, spec.moneyDigits)}</span>
           </li>
         ))}

@@ -228,6 +228,14 @@ const fieldLabel = (ctx: ResolveContext, field: FieldSpec | null, name: string) 
 
 const pathOf = (base: string, key: string | number) => (typeof key === "number" ? `${base}[${key}]` : `${base}.${key}`);
 
+/**
+ * A header's actions with its menus (the "…") after its buttons, in either app and whatever order the package wrote:
+ * the app's own headers keep the "…" at the end, so a page and the sheet it opens put it in the same place.
+ */
+function menusLast(list: RNode[]): RNode[] {
+  return [...list.filter((n) => n.type !== "Menu"), ...list.filter((n) => n.type === "Menu")];
+}
+
 function nodes(raw: unknown, scope: Scope, path: string, ctx: ResolveContext): RNode[] {
   if (!Array.isArray(raw)) return [];
   const out: RNode[] = [];
@@ -359,7 +367,7 @@ export function resolveNode(raw: unknown, scope: Scope, path: string, ctx: Resol
         key,
         title: evalText(n.title, scope, ctx),
         subtitle: evalTextOrNull(n.subtitle, scope, ctx),
-        actions: nodes(n.actions, scope, pathOf(path, "actions"), ctx),
+        actions: menusLast(nodes(n.actions, scope, pathOf(path, "actions"), ctx)),
         children: nodes(n.children, scope, pathOf(path, "children"), ctx),
       };
     case "Section":
@@ -368,7 +376,7 @@ export function resolveNode(raw: unknown, scope: Scope, path: string, ctx: Resol
         key,
         title: evalTextOrNull(n.title, scope, ctx),
         description: evalTextOrNull(n.description, scope, ctx),
-        actions: nodes(n.actions, scope, pathOf(path, "actions"), ctx),
+        actions: menusLast(nodes(n.actions, scope, pathOf(path, "actions"), ctx)),
         children: nodes(n.children, scope, pathOf(path, "children"), ctx),
       };
     case "Stack":

@@ -1,5 +1,6 @@
 import { type ExtensionSummary, useExtensions, useRemoveExtension, useSetExtensionStatus } from "@agenteschat/client";
 import { can } from "@agenteschat/client/lib/permissions";
+import { settingsSectionTextKey } from "@agenteschat/client/lib/personal-view";
 import {
   Button,
   Dialog,
@@ -11,7 +12,7 @@ import {
   Locked,
   Menu,
   MenuItem,
-  Toolbar,
+  PageHeader,
 } from "@agenteschat/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -59,7 +60,14 @@ export function ExtensionsSection() {
   );
   return (
     <>
-      {items.length > 0 && <Toolbar actions={install} />}
+      {/* The section's own header, its main action at the title's end (as the Vault's): a row of its own under the
+          title left the button alone over the list. With nothing installed the empty state holds it instead. */}
+      <PageHeader
+        level={2}
+        title={t("settings.section.extensions")}
+        meta={t(settingsSectionTextKey(org, "extensions"))}
+        actions={items.length > 0 ? install : undefined}
+      />
       {list.isLoading ? (
         <LoadingList count={2} trailing />
       ) : list.isError && !list.data ? (

@@ -18,6 +18,8 @@ import {
   chartRamp,
   chartSlices,
   lineTops,
+  markPlaces,
+  markWidth,
   ringCells,
   seriesLinePoints,
   seriesTone,
@@ -26,7 +28,15 @@ import {
 import { Canvas, Circle, DashPathEffect, Group, Path, Skia } from "@shopify/react-native-skia";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type LayoutChangeEvent, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, View } from "react-native";
+import {
+  type LayoutChangeEvent,
+  Pressable,
+  ScrollView,
+  type ScrollViewInstance,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import Animated, { FadeIn, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -528,13 +538,14 @@ function SeriesLegend({ spec, tone }: { spec: ChartSpec; tone: (k: number) => st
 
 /** Points kept free over a line's top for the numbers over its points (`marks`): a caption's line and a gap. */
 const MARK_ROOM = 20;
-/** A middle point's number is centred over it in a box this wide. */
-const MARK_W = 64;
+/** A number's line (the caption's), and its gap to the point it names: wider than the web's, the points are drawn. */
+const MARK_LINE = 16;
+const MARK_GAP = 6;
 
 /**
  * The line and its dithered area; `spark` draws it bare (no points, no labels), as a widget's trend (ADR 0135).
- * `marks` writes a number over point `i` (null for none), as an extension page's line does on the web: the line keeps
- * room over its top for them.
+ * `marks` writes point `i`'s number (null for none) where the line leaves it free (`markPlaces`), as an extension
+ * page's line does on the web: the line keeps room over its top for them.
  */
 export function Line({
   spec,
@@ -556,6 +567,7 @@ export function Line({
   const { i18n } = useTranslation();
   const { scheme } = useTheme();
   const c = useColors();
+  const { fontScale } = useWindowDimensions();
   const dark = scheme === "dark";
   const reduced = useReducedMotion() || still;
   const [width, onLayout] = useWidth();
@@ -604,6 +616,24 @@ export function Line({
     if (!stroke) return;
     drawn.value = reduced ? 1 : withTiming(1, { duration: 700, easing: EASE });
   }, [stroke, reduced, drawn]);
+  // The numbers grow with the reader's text size, up to the chrome's cap: their boxes are measured at that size.
+  const scale = Math.min(fontScale, CHROME_MAX_SCALE);
+  const numbers = useMemo(() => {
+    if (!marks || points.length < 2) return [];
+    const texts = points.map((_, i) => marks(i));
+    const places = markPlaces(
+      points,
+      texts.map((t) => (t === null ? null : markWidth(t, 12 * scale))),
+      width,
+      h,
+      MARK_LINE * scale,
+      MARK_GAP,
+    );
+    return texts.map((text, i) => {
+      const at = places[i];
+      return text === null || !at ? null : { text, ...at };
+    });
+  }, [marks, points, width, h, scale]);
   const peak = values.indexOf(Math.max(...values));
   const pick = (x: number) => {
     let i = 0;
@@ -657,26 +687,23 @@ export function Line({
               ))}
           </Canvas>
         ) : null}
-        {marks && width > 0
-          ? points.map(([x, y], i) => {
-              const text = marks(i);
-              if (text === null) return null;
-              // The first and the last keep inside the chart by their side; the rest centre over their point.
-              const at =
-                i === 0 ? styles.markStart : i === points.length - 1 ? styles.markEnd : { left: x - MARK_W / 2 };
-              return (
+        {width > 0
+          ? numbers.map((mark, i) =>
+              mark ? (
+                // Under or beside its point a number sits on the area's dither: a halo in the card's color keeps it
+                // clear.
                 <Text
                   // biome-ignore lint/suspicious/noArrayIndexKey: one number per point, in order
                   key={i}
                   variant="caption"
                   numberOfLines={1}
                   maxFontSizeMultiplier={CHROME_MAX_SCALE}
-                  style={[styles.mark, at, { top: y - MARK_ROOM + 2, color: c.ink2 }]}
+                  style={[styles.mark, { left: mark.left, top: mark.top, color: c.ink2, textShadowColor: c.raised }]}
                 >
-                  {text}
+                  {mark.text}
                 </Text>
-              );
-            })
+              ) : null,
+            )
           : null}
       </Pressable>
       {!spark ? (
@@ -824,13 +851,11 @@ const styles = StyleSheet.create({
   card: { borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
   mark: {
     position: "absolute",
-    width: MARK_W,
-    textAlign: "center",
     fontWeight: "700",
     fontVariant: ["tabular-nums"],
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 3,
   },
-  markStart: { left: 0, textAlign: "left" },
-  markEnd: { right: 0, textAlign: "right" },
   top: { flexDirection: "row", alignItems: "flex-start", gap: 4, paddingLeft: 14, paddingRight: 4, paddingTop: 10 },
   titles: { flex: 1, gap: 2, paddingTop: 4 },
   pill: { minHeight: 30, paddingHorizontal: 10, borderRadius: 15 },

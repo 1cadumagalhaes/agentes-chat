@@ -24,6 +24,8 @@ import {
   chartInk,
   linePoints,
   lineTops,
+  markPlaces,
+  markWidth,
   nearestPoint,
   smoothPath,
 } from "../sky/chart";
@@ -196,6 +198,8 @@ export function lineAreaClip(points: readonly (readonly [number, number])[], wid
 
 /** Points kept free above a line's top for the numbers over its points (`marks`): one line of 12px text and a gap. */
 const MARK_ROOM = 20;
+/** A number's line over its point (`.ac-dline__mark`'s line height). */
+const MARK_LINE = 14;
 
 /**
  * A line over its dither area, in an agent's tones, as wide as its box: no axes. `bleed` runs it edge to edge (a
@@ -226,8 +230,8 @@ export function DitherLine({
   /** What point `i` says ("Nov 12: $ 18,420"): the chart then answers hover, tap and the arrow keys. */
   tip?: (i: number) => string;
   /**
-   * The number written over point `i` (null for none), as bars carry theirs: the line's scale, read off its points.
-   * The line keeps room above its top for them.
+   * The number written by point `i` (null for none), as bars carry theirs: the line's scale, read off its points.
+   * Each sits where the line leaves it free (`markPlaces`); the line keeps room above its top for them.
    */
   marks?: (i: number) => string | null;
   /** The chart's name for a screen reader, with `tip`. */
@@ -250,6 +254,21 @@ export function DitherLine({
   }, [values, width, height, bleed, room]);
   const ink = chartInk(tone, dark);
   const cursor = useChartCursor(points.length, (x) => nearestPoint(points, x));
+  const numbers = useMemo(() => {
+    if (!marks || points.length < 2) return [];
+    const texts = points.map((_, i) => marks(i));
+    const places = markPlaces(
+      points,
+      texts.map((t) => (t === null ? null : markWidth(t))),
+      width,
+      height,
+      MARK_LINE,
+    );
+    return texts.map((text, i) => {
+      const at = places[i];
+      return text === null || !at ? null : { text, ...at };
+    });
+  }, [marks, points, width, height]);
 
   useLayoutEffect(() => {
     if (points.length < 2) return;
@@ -282,28 +301,21 @@ export function DitherLine({
           {on && <rect {...square(on, 8)} fill={ink} className="ac-dline__on" />}
         </svg>
       )}
-      {marks &&
-        width > 10 &&
-        points.map(([x, y], i) => {
-          const text = marks(i);
-          if (text === null) return null;
-          // The first and last keep inside the box by their side; the rest center over their point.
-          const edge = i === 0 ? "start" : i === points.length - 1 ? "end" : undefined;
-          return (
+      {width > 10 &&
+        numbers.map((mark, i) =>
+          mark ? (
             <span
               // biome-ignore lint/suspicious/noArrayIndexKey: one number per point, in order
               key={i}
               className="ac-dline__mark"
-              data-edge={edge}
+              data-side={mark.side}
               aria-hidden="true"
-              style={
-                edge === "start" ? { left: 0, top: y } : edge === "end" ? { right: 0, top: y } : { left: x, top: y }
-              }
+              style={{ left: mark.left, top: mark.top }}
             >
-              {text}
+              {mark.text}
             </span>
-          );
-        })}
+          ) : null,
+        )}
       {tip && (
         <>
           <ChartTip tip={on && text ? { x: on[0], y: on[1], text } : null} width={width} above={bleed} />

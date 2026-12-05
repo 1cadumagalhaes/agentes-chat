@@ -508,10 +508,17 @@ function Leading({ leading }: { leading: RLeading }) {
   );
 }
 
+/**
+ * A list reads as columns: each kind of part on one edge down the whole list (the faces, the titles, the statuses, the
+ * numbers at the end), all on the title's line. The rows share the list's columns (`subgrid`), so a row without a
+ * status or a number keeps the others' edges instead of moving its own parts. The subtitle is a second line under the
+ * title, as wide as the row past the face (nothing else is on it). In a narrow list (a phone, a side panel) the status
+ * stays at the end of the title's line and the number joins the second line after the subtitle: that copy
+ * (`ext-row__meta--line`) is the one shown there, the end one elsewhere, never both.
+ */
 function ListNode({ node }: { node: Extract<RNode, { type: "List" }> }) {
   if (node.rows.length === 0) return node.empty ? <AtoNode node={node.empty} /> : null;
-  // When some rows lead with an icon or a face, the others keep its room, so every title starts on one edge; a face's
-  // room when any row has one.
+  // The face's room when any row has one, an icon's when only icons lead: every title starts on one edge.
   const lead = node.rows.some((r) => r.leading?.kind === "person" || r.leading?.kind === "agent")
     ? "face"
     : node.rows.some((r) => r.leading)
@@ -527,16 +534,19 @@ function ListNode({ node }: { node: Extract<RNode, { type: "List" }> }) {
                 {row.leading && <Leading leading={row.leading} />}
               </span>
             )}
-            <span className="ext-row__words">
-              <span className="ext-row__title">{row.title}</span>
-              {row.subtitle && <span className="ext-row__sub">{row.subtitle}</span>}
-            </span>
-            {(row.meta || row.status) && (
-              <span className="ext-row__end">
-                {row.status && <ToneText tone={row.status.tone}>{row.status.text}</ToneText>}
-                {row.meta && <span className="ext-row__meta">{row.meta}</span>}
+            <span className="ext-row__title">{row.title}</span>
+            {(row.subtitle || row.meta) && (
+              <span className="ext-row__line" data-meta-only={row.subtitle ? undefined : ""}>
+                {row.subtitle && <span className="ext-row__sub">{row.subtitle}</span>}
+                {row.meta && <span className="ext-row__meta ext-row__meta--line">{row.meta}</span>}
               </span>
             )}
+            {row.status?.text && (
+              <span className="ext-row__status ext-status" data-tone={row.status.tone}>
+                {row.status.text}
+              </span>
+            )}
+            {row.meta && <span className="ext-row__meta ext-row__meta--end">{row.meta}</span>}
           </>
         );
         return row.press ? (

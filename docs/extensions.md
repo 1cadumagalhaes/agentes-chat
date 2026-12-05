@@ -335,7 +335,7 @@ marked *per item* are formulas that read `item` (and `index`), once for each ele
 
 | Component | Props |
 | --- | --- |
-| `Page` | `title` (required), `subtitle`, `actions` (Buttons and Menus), `children` |
+| `Page` | `title` (required), `subtitle`, `actions` (Buttons and Menus; a Menu shows after the Buttons), `children` |
 | `Section` | `title`, `description`, `actions`, `children` |
 | `Stack` | `direction` (`vertical`, `horizontal`), `gap` (`none`, `small`, `medium`, `large`), `align` (`start`, `center`, `end`, `stretch`), `justify` (`start`, `center`, `end`, `between`), `wrap`, `children` |
 | `Columns` | `children`, side by side |

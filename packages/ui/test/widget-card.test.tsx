@@ -314,6 +314,17 @@ describe("the newer kinds (ADR 0135 §21)", () => {
     // A row that has nothing still shows a sliver, never nothing.
     expect(width(2)).toBe("1.2%");
     expect(rows[1]?.querySelector(".wk-rank__d .wk-up")?.textContent).toBe("+18%");
+    cleanup();
+    // No row moved: no moves' column, so no empty one between a bar and its number.
+    const still = card({
+      kind: "rank",
+      rows: [
+        { label: "Direto", value: 7867 },
+        { label: "YouTube", value: 506 },
+      ],
+    });
+    expect(still.container.querySelector(".wk-rank ol")?.hasAttribute("data-moves")).toBe(false);
+    expect([...still.container.querySelectorAll(".wk-rank li")].map((r) => r.children.length)).toEqual([3, 3]);
   });
 
   test("days: a column per week from Monday, a cell per day, the last one outlined, months and the key in words", () => {
@@ -447,10 +458,11 @@ describe("the newer kinds (ADR 0135 §21)", () => {
       );
     };
     const page = body([0, 3, 1200], true);
-    const marks = [...page.container.querySelectorAll(".ac-dline__mark")];
+    const marks = [...page.container.querySelectorAll<HTMLElement>(".ac-dline__mark")];
     expect(marks.map((m) => m.textContent)).toEqual(["0", "3", "1.200"]);
-    // The first and the last keep inside the box by their side.
-    expect(marks.map((m) => m.getAttribute("data-edge"))).toEqual(["start", null, "end"]);
+    // Each sits over its point here (`markPlaces` says where), inside the chart's box.
+    expect(marks.map((m) => m.getAttribute("data-side"))).toEqual(["above", "above", "above"]);
+    for (const m of marks) expect(Number.parseFloat(m.style.left)).toBeGreaterThanOrEqual(0);
     expect(page.container.querySelector(".wk-sub")).toBeNull();
     cleanup();
     const home = body([0, 3, 1200], false);

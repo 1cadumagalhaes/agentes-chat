@@ -564,7 +564,10 @@ html:not([data-pointer]) .wg__resolve:focus-visible {
   stroke-width: 2px;
   paint-order: stroke;
 }
-/* The number over a line's point (`marks`), as a bar's over its bar: bold, tabular, just above the point. */
+/*
+ * The number by a line's point (`marks`), as a bar's over its bar: bold, tabular, placed where the line leaves it free
+ * (`markPlaces`). Under or beside its point it sits on the area's dither, so a halo in the card's color keeps it clear.
+ */
 .ac-dline__mark {
   position: absolute;
   font-size: 12px;
@@ -573,10 +576,10 @@ html:not([data-pointer]) .wg__resolve:focus-visible {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   pointer-events: none;
-  transform: translate(-50%, calc(-100% - 5px));
-}
-.ac-dline__mark[data-edge] {
-  transform: translateY(calc(-100% - 5px));
+  text-shadow:
+    0 0 2px var(--wg-bg, var(--surface-raised)),
+    0 0 2px var(--wg-bg, var(--surface-raised)),
+    0 0 4px var(--wg-bg, var(--surface-raised));
 }
 .wk-spark {
   margin-top: 8px;
@@ -847,7 +850,8 @@ html:not([data-pointer]) .wg__resolve:focus-visible {
 
 /* A ranking: name, bar, move and number in columns all its rows share (a subgrid), so every bar starts and ends at
    the same x. The names' column is as wide as its longest name, up to 40% of the box: a name past that wraps to a
-   second line before it ends in "…". */
+   second line before it ends in "…". With no moves there is no moves' column, and the numbers' column is as wide as
+   the widest number, so each sits by its bar. */
 .wk-rank__unit {
   margin-bottom: 6px;
   font-size: 12px;
@@ -857,12 +861,15 @@ html:not([data-pointer]) .wg__resolve:focus-visible {
 }
 .wk-rank ol {
   display: grid;
-  grid-template-columns: fit-content(40%) minmax(0, 1fr) 3.2em 3.6em;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr) auto;
   row-gap: 10px;
   column-gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.wk-rank ol[data-moves] {
+  grid-template-columns: fit-content(40%) minmax(0, 1fr) 3.2em 3.6em;
 }
 .wk-rank li {
   display: grid;

@@ -292,6 +292,141 @@ export function lineTops(points: readonly (readonly [number, number])[], cols: n
   return tops;
 }
 
+/** Points along the curve `smoothPath` draws, about every `step` px across: what a box is tested against. */
+export function curveSamples(points: readonly (readonly [number, number])[], step = 2): [number, number][] {
+  const out: [number, number][] = [];
+  const only = points.length === 1 ? points[0] : undefined;
+  if (only) out.push([only[0], only[1]]);
+  for (const { from: p1, c1, c2, to: p2 } of curveSegments(points)) {
+    const steps = Math.max(8, Math.ceil(Math.abs(p2[0] - p1[0]) / step));
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const u = 1 - t;
+      out.push([
+        u * u * u * p1[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p2[0],
+        u * u * u * p1[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p2[1],
+      ]);
+    }
+  }
+  return out;
+}
+
+/** A chart number's width in px at `size`, guessed (bold tabular figures, narrow separators): no DOM to measure. */
+export function markWidth(text: string, size = 12): number {
+  let em = 0;
+  for (const ch of text) em += /[.,:;'\s]/.test(ch) ? 0.3 : /[%MWmw@]/.test(ch) ? 0.86 : 0.6;
+  return Math.ceil(em * size) + 2;
+}
+
+/** Where a point's number goes (`markPlaces`): its box's top left corner, and on which side of the point it sits. */
+export interface MarkPlace {
+  left: number;
+  top: number;
+  side: "above" | "below" | "beside";
+}
+
+type MarkSpot = "above" | "aboveLeft" | "aboveRight" | "below" | "belowLeft" | "belowRight" | "left" | "right";
+
+/** Free space kept between a number's box and the stroke, or another number. */
+const MARK_CLEAR = 2;
+/** How far a number may rise over its point, past its usual place, before it reads as nobody's. */
+const MARK_LIFT = 24;
+
+/**
+ * Where each point's number goes so that no number crosses the line or another number (a page's line shows its
+ * numbers, ADR 0275). Over the point where the line stays under it (a peak, a level stretch); where the line climbs
+ * or falls through the point, over it on the side the line leaves free; at a valley or a steep end, under it or
+ * beside it, else lifted a little higher over it. Every candidate box is tested against the curve `smoothPath` draws
+ * and the numbers placed before it: the first one free wins, else the one crossed least. `widths[i]` is point i's
+ * number's width (null: it has none), `line` the numbers' line height; boxes stay inside the `width` × `height` box.
+ */
+export function markPlaces(
+  points: readonly (readonly [number, number])[],
+  widths: readonly (number | null)[],
+  width: number,
+  height: number,
+  line = 14,
+  gap = 5,
+): (MarkPlace | null)[] {
+  const curve = curveSamples(points);
+  const placed: { l: number; t: number; r: number; b: number }[] = [];
+  const crossings = (l: number, t: number, r: number, b: number) => {
+    let n = 0;
+    for (const [x, y] of curve) {
+      if (x >= l - MARK_CLEAR && x <= r + MARK_CLEAR && y >= t - MARK_CLEAR && y <= b + MARK_CLEAR) n++;
+    }
+    // Another number is worse than any stroke.
+    for (const o of placed) if (l < o.r + 2 * MARK_CLEAR && r > o.l - 2 * MARK_CLEAR && t < o.b && b > o.t) n += 1e4;
+    return n;
+  };
+  return points.map(([x, y], i) => {
+    const w = widths[i];
+    if (w === null || w === undefined) return null;
+    // Screen y grows downward: a neighbor over the point has a smaller y.
+    const over = (p: readonly [number, number] | undefined) => p !== undefined && p[1] < y - 0.5;
+    const climbs = over(points[i + 1]) && !over(points[i - 1]);
+    const falls = over(points[i - 1]) && !over(points[i + 1]);
+    const first: MarkSpot = climbs ? "aboveLeft" : falls ? "aboveRight" : "above";
+    const order: MarkSpot[] = [
+      first,
+      "above",
+      climbs ? "belowRight" : falls ? "belowLeft" : "below",
+      "aboveLeft",
+      "aboveRight",
+      "below",
+      "belowRight",
+      "belowLeft",
+      "left",
+      "right",
+    ];
+    const box = (spot: MarkSpot, lift = 0): MarkPlace | null => {
+      const overTop = y - gap - line - lift;
+      const underTop = y + gap;
+      const [rawLeft, top, side]: [number, number, MarkPlace["side"]] =
+        spot === "above"
+          ? [x - w / 2, overTop, "above"]
+          : spot === "aboveLeft"
+            ? [x - w - MARK_CLEAR, overTop, "above"]
+            : spot === "aboveRight"
+              ? [x + MARK_CLEAR, overTop, "above"]
+              : spot === "below"
+                ? [x - w / 2, underTop, "below"]
+                : spot === "belowLeft"
+                  ? [x - w - MARK_CLEAR, underTop, "below"]
+                  : spot === "belowRight"
+                    ? [x + MARK_CLEAR, underTop, "below"]
+                    : spot === "left"
+                      ? [x - gap - w, Math.max(0, Math.min(height - line, y - line / 2)), "beside"]
+                      : [x + gap, Math.max(0, Math.min(height - line, y - line / 2)), "beside"];
+      if (top < 0 || top + line > height) return null;
+      return { left: Math.max(0, Math.min(width - w, rawLeft)), top, side };
+    };
+    const candidates: MarkPlace[] = [];
+    for (const spot of order) {
+      const at = box(spot);
+      if (at) candidates.push(at);
+    }
+    for (let lift = 2; lift <= MARK_LIFT; lift += 2) {
+      for (const spot of [first, "above", "aboveLeft", "aboveRight"] as const) {
+        const at = box(spot, lift);
+        if (at) candidates.push(at);
+      }
+    }
+    let best: MarkPlace | null = null;
+    let fewest = Number.POSITIVE_INFINITY;
+    for (const at of candidates) {
+      const n = crossings(at.left, at.top, at.left + w, at.top + line);
+      if (n < fewest) {
+        best = at;
+        fewest = n;
+        if (n === 0) break;
+      }
+    }
+    if (best) placed.push({ l: best.left, t: best.top, r: best.left + w, b: best.top + line });
+    return best;
+  });
+}
+
 /**
  * Cells as SVG path data, one string per value (runs along a row merged into one rectangle): what Skia
  * draws on the phone (`Skia.Path.MakeFromSVGString`). Values below 0, and 0 when `skipZero`, are empty.

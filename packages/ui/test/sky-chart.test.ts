@@ -6,8 +6,12 @@ import {
   cellPaths,
   chartRamp,
   chartSlices,
+  curveSamples,
   linePoints,
   lineTops,
+  type MarkPlace,
+  markPlaces,
+  markWidth,
   nearestPoint,
   ringCells,
   seriesLinePoints,
@@ -147,5 +151,69 @@ describe("a line's curve", () => {
     }
     // A run of zeros is drawn flat on the floor, not as a wave dipping under it.
     for (const y of lineTops(pts, 100).slice(10, 40)) expect(y * 2).toBeCloseTo(floor, 6);
+  });
+});
+
+describe("the numbers by a line's points", () => {
+  // A page's line as the web draws it: 20 px kept over the top for the numbers, 6 px of padding.
+  const W = 500;
+  const H = 200;
+  const page = (values: number[]) => linePoints(values, W, H - 20, 6).map(([x, y]): [number, number] => [x, y + 20]);
+  const place = (values: number[]) => {
+    const points = page(values);
+    const widths = values.map((v) => markWidth(String(v)));
+    return { points, widths, places: markPlaces(points, widths, W, H) };
+  };
+  const crossed = (points: [number, number][], at: MarkPlace, w: number) =>
+    curveSamples(points).filter(([x, y]) => x >= at.left && x <= at.left + w && y >= at.top && y <= at.top + 14).length;
+
+  test("no number crosses the line, nor another number, nor leaves the box", () => {
+    for (const values of [
+      [120, 300, 20, 0, 0, 150, 349.9],
+      [0, 0, 0, 0, 1, 0],
+      [5, 1, 5, 1, 5, 1, 5],
+      [1, 2, 4, 8, 16, 32, 64],
+      [64, 32, 16, 8, 4, 2, 1],
+      [3, 3, 3],
+    ]) {
+      const { points, widths, places } = place(values);
+      const boxes = places.map((at, i) => {
+        expect(at).not.toBeNull();
+        const p = at as MarkPlace;
+        const w = widths[i] as number;
+        expect(crossed(points, p, w)).toBe(0);
+        expect(p.left).toBeGreaterThanOrEqual(0);
+        expect(p.left + w).toBeLessThanOrEqual(W);
+        expect(p.top).toBeGreaterThanOrEqual(0);
+        expect(p.top + 14).toBeLessThanOrEqual(H);
+        return { l: p.left, r: p.left + w, t: p.top, b: p.top + 14 };
+      });
+      boxes.forEach((a, i) => {
+        for (const b of boxes.slice(i + 1)) expect(a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t).toBe(false);
+      });
+    }
+  });
+
+  test("over a peak and a level stretch; beside the point where the line climbs or falls through it", () => {
+    const { points, widths, places } = place([120, 300, 20, 0, 0, 150, 349.9]);
+    const peak = places[1] as MarkPlace;
+    const falling = places[2] as MarkPlace;
+    const climbing = places[5] as MarkPlace;
+    // The peak's number centers over it.
+    expect(peak.side).toBe("above");
+    expect(peak.left + (widths[1] as number) / 2).toBeCloseTo(points[1]?.[0] as number, 0);
+    // Falling through: over it, to its right. Climbing through: over it, to its left.
+    expect(falling.side).toBe("above");
+    expect(falling.left).toBeGreaterThan(points[2]?.[0] as number);
+    expect(climbing.side).toBe("above");
+    expect(climbing.left + (widths[5] as number)).toBeLessThan(points[5]?.[0] as number);
+  });
+
+  test("a steep first climb takes its number under the point; one with no number has no place", () => {
+    // Off the floor, so there is room under it.
+    const points = page([400, 900, 300]);
+    const places = markPlaces(points, [markWidth("400"), null, markWidth("300")], W, H);
+    expect(places[1]).toBeNull();
+    expect(places[0]?.side).toBe("below");
   });
 });

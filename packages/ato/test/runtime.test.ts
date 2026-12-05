@@ -499,6 +499,29 @@ describe("runtime", () => {
     c.dispose();
   });
 
+  test("a header's menu comes after its buttons, whatever order the package wrote", async () => {
+    const menu = {
+      type: "Menu",
+      icon: "more",
+      label: "More",
+      items: [{ label: "Copy", on: { press: { toast: "x" } } }],
+    };
+    const button = (label: string) => ({ type: "Button", label, on: { press: { toast: label } } });
+    const read = readPackage(
+      files({
+        "extension.json": MANIFEST,
+        "data/schema.json": SCHEMA,
+        "views/home.json": view({ type: "Page", title: "x", actions: [menu, button("Save"), button("Share")] }),
+      }),
+    );
+    if (!read.ok) throw new Error(`the package should read: ${JSON.stringify(read.issues)}`);
+    const c = new AtoController(read.bundle, fakeHost([]).host, { view: "home" });
+    await settle();
+    const actions = (top(c).root as RPage).actions;
+    expect(actions.map((n) => (n.type === "Button" ? n.label : n.type))).toEqual(["Save", "Share", "Menu"]);
+    c.dispose();
+  });
+
   test("a detail shows typed values in the person's language", async () => {
     const f = fakeHost(deals());
     const c = new AtoController(crm(), f.host, { view: "deal", params: { id: "d1" } });
