@@ -86,14 +86,9 @@
     "base": "Basis",
     "everyoneName": "Alle",
     "orderHint": "Wer höher steht, verwaltet die Rollen und Personen darunter. Die Namensfarbe jeder Person kommt von ihrer höchsten Rolle. Zieh, um die Reihenfolge zu ändern.",
-    "reorder": "Neu ordnen",
-    "reorderDone": "Fertig",
-    "moveUp": "{{name}} nach oben",
-    "moveDown": "{{name}} nach unten",
     "back": "Rollen",
     "people_one": "{{count}} Person",
     "people_other": "{{count}} Personen",
-    "canDo": "Was {{name}} darf",
     "administrator": "Administrator",
     "administratorDesc": "Darf alles außer dem, was nur der Inhaber tut.",
     "levels": {
@@ -103,31 +98,10 @@
       "manage": "Verwalten",
       "custom": "Benutzerdefiniert"
     },
-    "levelsOf": "Stufe in {{area}}",
-    "adjust": "{{area}} Punkt für Punkt anpassen",
-    "areaFoot": "In jedem Bereich das, was zu dem hinzukommt, was Alle schon dürfen. „Anpassen“ zeigt jeden Punkt.",
-    "areaFootBase": "Eine Stufe pro Bereich. „Anpassen“ zeigt jeden Punkt.",
-    "fromEveryone": "Von Alle",
-    "fromAdmin": "Von Administrator",
     "viaAdmin": "Alles, als Administrator",
     "nothing": "Nichts",
     "computer": {
       "title": "Computer der Agenten",
-      "levels": {
-        "none": "Keiner",
-        "browser": "Nur der Browser",
-        "full": "Ganzer Computer"
-      },
-      "every": {
-        "none": "Nur, was Alle schon dürfen",
-        "browser": "Der Browser jedes Agenten und die Anmeldeanfragen, nie der ganze Bildschirm oder das Terminal",
-        "full": "Der ganze Bildschirm, die Steuerung und das Terminal jedes Agenten"
-      },
-      "own": {
-        "none": "Niemand sieht oder nutzt die Computer oder Browser der Agenten, auch keine Anmeldeanfragen",
-        "browser": "Der Browser der eigenen Agenten und die Anmeldeanfragen an die Person, nie der ganze Bildschirm",
-        "full": "Der ganze Bildschirm und das Terminal der eigenen Agenten und der Computer, die die Person verbunden hat"
-      },
       "steps": {
         "off": "Kein Zugriff",
         "ownBrowser": "Browser der eigenen Agenten",
@@ -151,7 +125,6 @@
     },
     "everyoneNote": "Gilt für jede Person im Workspace. Andere Rollen fügen nur etwas hinzu.",
     "summary": {
-      "owner": "Darf immer alles. Jeder Workspace hat mindestens einen Inhaber.",
       "admin": "Darf alles außer dem, was nur der Inhaber tut.",
       "extra": "Zusätzlich zu dem, was Alle dürfen: {{list}}.",
       "none": "Noch nichts über das hinaus, was Alle dürfen.",
@@ -172,13 +145,10 @@
       "foot": "Jeder Workspace hat mindestens einen Inhaber."
     },
     "peopleTitle": "Personen",
-    "peopleSub_one": "{{count}} Person mit {{name}}",
-    "peopleSub_other": "{{count}} Personen mit {{name}}",
     "addPeople": "Personen hinzufügen",
     "remove": "Entfernen",
     "removeOf": "{{person}} aus {{name}} entfernen",
     "nobody": "Noch niemand hat {{name}}.",
-    "everyonePeople": "Jede Person im Workspace hat Alle.",
     "soleOwner": "Der einzige Inhaber kann die Rolle nicht abgeben: Mach zuerst jemand anderen zum Inhaber.",
     "lookTitle": "Name, Farbe und Symbol",
     "name": "Name",
@@ -205,7 +175,6 @@
       "everyone": "Alle behält immer diesen Namen und dieses Symbol."
     },
     "newTitle": "Rolle erstellen",
-    "newSub": "Du kannst später alles ändern.",
     "namePlaceholder": "Z. B. Support",
     "startFrom": "Ausgehend von",
     "templates": {
@@ -228,7 +197,6 @@
     "addCount_other": "{{count}} hinzufügen",
     "added_one": "1 Person mit {{name}}",
     "added_other": "{{count}} Personen mit {{name}}",
-    "rolesOf": "Rollen von {{name}}",
     "rolesCta": "Rollen",
     "aboveYou": "Über deiner Rolle",
     "search": "Rolle suchen",
@@ -2101,8 +2069,6 @@
     "copyImage": "Bild kopieren",
     "imageCopied": "Bild kopiert.",
     "copyImageFailed": "Das Bild ließ sich nicht kopieren. Nutze stattdessen Herunterladen.",
-    "conversation": "Nachricht",
-    "agentPage": "Seite ansehen",
     "back": "Zurück",
     "forward": "Vorwärts",
     "reload": "Neu laden",
@@ -6363,9 +6329,6 @@
   },
   "agentPage": {
     "work": {
-      "sentenceMember": "Denkt mit <brain/><end>.</end>",
-      "sentenceCloud": "Denkt mit <brain/> in der <computer/> und <browser/><end>.</end>",
-      "sentenceMachine": "Denkt mit <brain/> auf <computer/> und <browser/><end>.</end>",
       "cell": {
         "label": "So arbeitet er",
         "label_female": "So arbeitet sie",
@@ -6644,7 +6607,6 @@
           "fullWait": "Mit diesem Konto wartet {{name}}, bis sich der Plan erneuert.",
           "switchTo": "Zu {{label}} wechseln",
           "seeUsage": "Nutzung ansehen",
-          "modelTitle": "Modell von {{name}}",
           "moreTitle": "Weitere Optionen für {{name}}",
           "computer": "Computer",
           "finish": "Fertig",
@@ -6732,7 +6694,6 @@
     "undo": "Rückgängig",
     "undoLabel": "Rückgängig: {{what}}",
     "before": "Vorher:",
-    "change": "Ändern",
     "empty": "(leer)",
     "none": "Keine",
     "changesCount_one": "{{count}} Änderung",
@@ -6769,11 +6730,6 @@
     "perMonth": "{{amount}}/Monat",
     "budgetDefault": "Standard des Workspace",
     "budgetDefaultAmount": "Standard ({{amount}})",
-    "tier": {
-      "1": "Am günstigsten",
-      "2": "Mittlere Kosten",
-      "3": "Am teuersten"
-    },
     "lock": {
       "admins": "Nur Admins ändern das",
       "adminsKeeper": "Nur {{keeper}} ändert das",
@@ -6794,34 +6750,14 @@
       "ownerAccessKeeper": "Nur {{keeper}} vergibt oder entzieht Zugriffe und Repositorys.",
       "ownerAccessPersonal": "Nur wer hier alles verwaltet, vergibt oder entzieht Zugriffe und Repositorys."
     },
-    "status": {
-      "idle": "Verfügbar",
-      "idleSub": "Antwortet, wenn jemand @{{handle}} ruft",
-      "working": "Arbeitet",
-      "workingIn": "Arbeitet in #{{channel}}",
-      "using": "nutzt {{tool}}",
-      "waiting": "Wartet auf Freigabe",
-      "pending_one": "{{count}} Anfrage",
-      "pending_other": "{{count}} Anfragen"
-    },
     "numbers": {
-      "runs_one": "{{count}} Ausführung im {{month}}",
-      "runs_other": "{{count}} Ausführungen im {{month}}",
-      "budget": "{{percent}} des Budgets verbraucht",
-      "lessons_one": "{{count}} gelernte Lektion",
-      "lessons_other": "{{count}} gelernte Lektionen"
+      "budget": "{{percent}} des Budgets verbraucht"
     },
     "stats": {
-      "runs": "Ausführungen im {{month}}",
       "failures_one": "{{count}} Fehler",
       "failures_other": "{{count}} Fehler",
-      "spent": "Ausgegeben im {{month}}",
       "of": "von {{amount}}",
-      "budget": "Monatsbudget",
-      "used": "verbraucht",
-      "lessons": "Gelernte Lektionen",
-      "facts_one": "und {{count}} Fakt",
-      "facts_other": "und {{count}} Fakten"
+      "budget": "Monatsbudget"
     },
     "copyHandle": "@{{handle}} kopieren",
     "copied": "@{{handle}} kopiert.",
@@ -6868,9 +6804,7 @@
       "paused": "pausiert",
       "spentOf": "{{spent}} von {{limit}} im {{month}}",
       "percent": "{{percent}} des Budgets des Agenten",
-      "percentDefault": "{{percent}} des Standardbudgets des Workspace",
-      "warnsOwner": "{{name}} wird bei 80 % gewarnt.",
-      "warnsAdmins": "Admins werden bei 80 % gewarnt."
+      "percentDefault": "{{percent}} des Standardbudgets des Workspace"
     },
     "instructions": {
       "showDiff": "Änderungen ansehen",
@@ -6887,12 +6821,10 @@
         "ask": "Fragt nach Freigabe"
       },
       "setAll": "Alle ändern",
-      "connectors": "Konnektoren von {{org}}",
       "connectorsPersonal": "Deine Konnektoren",
       "builtin": "In agentes integriert",
       "noMatch": "Nichts zu „{{q}}“",
       "noneHere": "Nichts in diesem Filter",
-      "library": "Skill-Bibliothek",
       "fineTune": "Die Feinabstimmung pro Tool gibt es im Konnektor. Hier ist es eine Stufe pro App.",
       "always": {
         "title": "Immer freigegeben",
@@ -6958,27 +6890,12 @@
         "onlyYou": "Nur du",
         "everyoneIn": "Alle in #{{channel}}",
         "everyone": "Alle, die es sehen können"
-      },
-      "skills": "Selbst erstellte Skills",
-      "skillUses_one": "einmal geladen",
-      "skillUses_other": "{{count}}-mal geladen",
-      "view": "Ansehen",
-      "hide": "Ausblenden",
-      "undoChange": "Letzte Änderung rückgängig machen",
-      "undone": "Zurück auf dem Stand vor seiner letzten Änderung.",
-      "lock": "Sperren",
-      "unlock": "Entsperren",
-      "locked": "Gesperrt",
-      "share": "An andere Agenten geben",
-      "archivedSkill": "Archiviert, da nicht genutzt",
-      "restore": "Wiederherstellen"
+      }
     },
     "activity": {
       "title": "Ausführungen",
       "runs": "Ausführungen",
-      "inMonth": "im {{month}}",
       "tokens": "Token",
-      "tokensHelp": "Ein- und Ausgabe",
       "perDay": "Ausführungen pro Tag",
       "monthLabel": "{{month}} auf einen Blick",
       "chartLabel_one": "{{count}} Ausführung im {{month}}, pro Tag",
@@ -12367,7 +12284,6 @@
     "agent": "Agent",
     "agentRole": "Agent · {{role}}",
     "person": "Direktnachricht",
-    "settings": "Einstellungen",
     "page": "Seite",
     "newConversation": "neue Unterhaltung",
     "askLabel": "{{name}}, {{text}}",
@@ -12497,7 +12413,6 @@
       "commits": "Commits",
       "noCommits": "Noch keine Commits seit {{base}}.",
       "more": "Und ältere Commits.",
-      "back": "Zurück",
       "split": "Nebeneinander",
       "none": "Hier hat sich nichts geändert.",
       "tooLarge": "Zu groß, um es hier zu zeigen. Die geänderten Dateien sind aufgelistet.",
@@ -12578,7 +12493,6 @@
       "more": "Anfrage ansehen",
       "open": "Sitzung öffnen",
       "here": "Hier erledigen",
-      "opening": "Sitzung wird geöffnet…",
       "opened": "Du hast die Sitzung geöffnet",
       "openedBy": "{{name}} hat die Sitzung geöffnet",
       "keptHere": "Du wolltest es hier erledigen",
@@ -16204,7 +16118,6 @@
       "failed": "Die Organisationen konnten gerade nicht gelesen werden."
     },
     "composioHelp": "Du meldest dich auf der Seite von Composio an, auf Englisch, und kommst hierher zurück. {{name}} zeigt die Berechtigung als „Composio“ an.",
-    "or": "oder",
     "withKey": "Mit einem API-Schlüssel verbinden",
     "needsKey": "Dieser Server unterstützt kein OAuth. Verbinde ihn mit einem API-Schlüssel.",
     "notApproved": "{{name}} lässt nur freigegebene Apps zur Anmeldung zu, und agentes.chat ist noch nicht freigegeben. Wenn du dort einen API-Schlüssel bekommst, kannst du dich damit verbinden.",
@@ -21815,7 +21728,6 @@
     },
     "agentWaiting": "{{name}} nutzt ihn, sobald er bereit ist.",
     "managedHint": "Der eigene Computer des Workspace: immer an, mit einem eigenen Benutzer für jeden Agent.",
-    "continue": "Du kannst in der Zwischenzeit weitermachen.",
     "eta": {
       "minutes_one": "Noch etwa 1 Min.",
       "minutes_other": "Noch etwa {{count}} Min.",
@@ -23254,13 +23166,8 @@
     },
     "hello": "Hallo, {{first}}",
     "hi": "Hallo",
-    "say": "Wir sind alle da. Legen wir los.",
-    "sayOn": "Wir sind alle da, und der Computer läuft. Legen wir los.",
-    "sayStarting": "Wir sind alle da. Wir sagen dir Bescheid, sobald der Computer läuft.",
     "next": {
       "ai": "KI verbinden",
-      "people": "Leute einladen",
-      "open": "Zum Workspace",
       "talk": "Mit {{name}} sprechen"
     }
   },

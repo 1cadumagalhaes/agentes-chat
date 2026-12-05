@@ -1,10 +1,9 @@
 import { expect, test } from "bun:test";
-import { cssText, files, ratchet, read } from "./ratchet";
+import { cssText, files, read } from "./ratchet";
 
 /*
- * Dead CSS and parallel copies of one block (G11), held at today's count (`ratchets/`) until the close-out pass deletes
- * them and turns this into a ban: a class in layout.css that no source names, and a class given a top-level block of its
- * own more than once in one sheet (each copy a place a fix can miss).
+ * No dead CSS and no parallel copies of one block (G11): a class in layout.css that no source names, and a class given a
+ * top-level block of its own more than once in one sheet (each copy a place a fix can miss).
  */
 const SHEET = "apps/web/src/layout.css";
 const SOURCES = [...files("apps/web/src/**/*.{ts,tsx}"), ...files("packages/client/src/**/*.ts")].map(read).join("\n");
@@ -27,16 +26,20 @@ const topLevelSelectors = (css: string) => {
   return out.filter((s) => !s.startsWith("@"));
 };
 
-test("every class layout.css styles is named by some source: the unused only go away", () => {
+/** A modifier a source builds from its stem (`code-tok--${kind}`) counts as named. */
+const built = (c: string) => {
+  const stem = c.match(/^(.*(?:--|__))[\w-]+$/)?.[1];
+  return !!stem && SOURCES.includes(`${stem}\${`);
+};
+
+test("every class layout.css styles is named by some source", () => {
   const css = cssText(SHEET);
   const classes = new Set([...css.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1] as string));
-  const unused = [...classes].filter((c) => !c.startsWith("ac-") && !SOURCES.includes(c));
-  expect(ratchet("css-unused", { [SHEET]: unused.length })).toEqual([]);
+  expect([...classes].filter((c) => !c.startsWith("ac-") && !SOURCES.includes(c) && !built(c))).toEqual([]);
 });
 
-test("one top-level block per class in a sheet: the copies only go away", () => {
+test("one top-level block per class in a sheet", () => {
   const seen = new Map<string, number>();
   for (const s of topLevelSelectors(cssText(SHEET))) if (/^\.[\w-]+$/.test(s)) seen.set(s, (seen.get(s) ?? 0) + 1);
-  const copies = [...seen.values()].reduce((n, k) => n + Math.max(0, k - 1), 0);
-  expect(ratchet("css-copies", { [SHEET]: copies })).toEqual([]);
+  expect([...seen].filter(([, n]) => n > 1).map(([s]) => s)).toEqual([]);
 });

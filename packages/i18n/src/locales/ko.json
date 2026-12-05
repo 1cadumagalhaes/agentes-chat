@@ -84,13 +84,8 @@
     "base": "기본",
     "everyoneName": "모든 사람",
     "orderHint": "위에 있는 사람이 아래의 역할과 사람을 관리해요. 각 사람의 이름 색은 그 사람의 가장 높은 역할에서 와요. 끌어서 순서를 바꾸세요.",
-    "reorder": "순서 변경",
-    "reorderDone": "완료",
-    "moveUp": "{{name}} 위로 이동",
-    "moveDown": "{{name}} 아래로 이동",
     "back": "역할",
     "people_other": "{{count}}명",
-    "canDo": "{{name}}이(가) 할 수 있는 일",
     "administrator": "관리자",
     "administratorDesc": "소유자만 할 수 있는 일을 빼고 모두 할 수 있어요.",
     "levels": {
@@ -100,31 +95,10 @@
       "manage": "관리",
       "custom": "사용자 지정"
     },
-    "levelsOf": "{{area}} 수준",
-    "adjust": "{{area}} 항목별로 조정",
-    "areaFoot": "각 영역에서 모든 사람이 이미 할 수 있는 일에 더해지는 권한이에요. “조정”을 누르면 항목별로 보여요.",
-    "areaFootBase": "영역마다 하나의 수준이에요. “조정”을 누르면 항목별로 보여요.",
-    "fromEveryone": "모든 사람에서 상속",
-    "fromAdmin": "관리자에서 상속",
     "viaAdmin": "관리자로서 모든 권한",
     "nothing": "없음",
     "computer": {
       "title": "에이전트 컴퓨터",
-      "levels": {
-        "none": "없음",
-        "browser": "브라우저만",
-        "full": "컴퓨터 전체"
-      },
-      "every": {
-        "none": "모든 사람이 이미 할 수 있는 것만",
-        "browser": "모든 에이전트의 브라우저와 로그인 요청, 전체 화면이나 터미널은 안 돼요",
-        "full": "모든 에이전트의 전체 화면, 제어, 터미널"
-      },
-      "own": {
-        "none": "아무도 에이전트의 컴퓨터나 브라우저, 로그인 요청을 보거나 쓸 수 없어요",
-        "browser": "자기 에이전트의 브라우저와 자신에게 온 로그인 요청, 전체 화면은 안 돼요",
-        "full": "자기 에이전트와 자신이 연결한 컴퓨터의 전체 화면과 터미널"
-      },
       "steps": {
         "off": "사용 안 함",
         "ownBrowser": "자기 에이전트의 브라우저",
@@ -148,7 +122,6 @@
     },
     "everyoneNote": "워크스페이스의 모든 사람에게 적용돼요. 다른 역할은 여기에 권한을 더하기만 해요.",
     "summary": {
-      "owner": "언제나 모든 일을 할 수 있어요. 모든 워크스페이스에는 소유자가 한 명 이상 있어요.",
       "admin": "소유자만 할 수 있는 일을 빼고 모두 할 수 있어요.",
       "extra": "모든 사람의 권한에 더해: {{list}}.",
       "none": "아직 모든 사람의 권한 외에 추가된 것이 없어요.",
@@ -168,12 +141,10 @@
       "foot": "모든 워크스페이스에는 소유자가 한 명 이상 있어요."
     },
     "peopleTitle": "사람",
-    "peopleSub_other": "{{name}} 역할을 가진 사람 {{count}}명",
     "addPeople": "사람 추가",
     "remove": "제거",
     "removeOf": "{{name}}에서 {{person}} 제거",
     "nobody": "아직 {{name}} 역할을 가진 사람이 없어요.",
-    "everyonePeople": "워크스페이스의 모든 사람이 모든 사람 역할을 가져요.",
     "soleOwner": "유일한 소유자는 이 역할에서 빠질 수 없어요. 먼저 다른 사람을 소유자로 지정하세요.",
     "lookTitle": "이름, 색상, 아이콘",
     "name": "이름",
@@ -200,7 +171,6 @@
       "everyone": "모든 사람 역할의 이름과 아이콘은 바꿀 수 없어요."
     },
     "newTitle": "역할 만들기",
-    "newSub": "모든 내용은 나중에 바꿀 수 있어요.",
     "namePlaceholder": "예: 지원",
     "startFrom": "시작 템플릿",
     "templates": {
@@ -221,7 +191,6 @@
     "add": "추가",
     "addCount_other": "{{count}}명 추가",
     "added_other": "{{name}} 역할을 가진 사람 {{count}}명",
-    "rolesOf": "{{name}}의 역할",
     "rolesCta": "역할",
     "aboveYou": "내 역할보다 위",
     "search": "역할 검색",
@@ -2017,8 +1986,6 @@
     "copyImage": "이미지 복사",
     "imageCopied": "이미지를 복사했어요.",
     "copyImageFailed": "이미지를 복사할 수 없어요. 대신 다운로드를 사용하세요.",
-    "conversation": "메시지",
-    "agentPage": "페이지 보기",
     "back": "뒤로",
     "forward": "앞으로",
     "reload": "새로고침",
@@ -6086,9 +6053,6 @@
   },
   "agentPage": {
     "work": {
-      "sentenceMember": "<brain/>(으)로 생각해요<end>.</end>",
-      "sentenceCloud": "<computer/>에서 <brain/>(으)로 생각하고 <browser/><end>.</end>",
-      "sentenceMachine": "<computer/>에서 <brain/>(으)로 생각하고 <browser/><end>.</end>",
       "cell": {
         "label": "작동 방식",
         "label_female": "작동 방식",
@@ -6361,7 +6325,6 @@
           "fullWait": "이 계정에서는 {{name}}이(가) 플랜이 갱신될 때까지 기다려요.",
           "switchTo": "{{label}}(으)로 바꾸기",
           "seeUsage": "사용량 보기",
-          "modelTitle": "{{name}}의 모델",
           "moreTitle": "{{name}}의 추가 옵션",
           "computer": "컴퓨터",
           "finish": "완료",
@@ -6447,7 +6410,6 @@
     "undo": "실행 취소",
     "undoLabel": "실행 취소: {{what}}",
     "before": "이전:",
-    "change": "변경",
     "empty": "(비어 있음)",
     "none": "없음",
     "changesCount_other": "변경 {{count}}개",
@@ -6480,11 +6442,6 @@
     "perMonth": "월 {{amount}}",
     "budgetDefault": "워크스페이스 기본값",
     "budgetDefaultAmount": "기본값({{amount}})",
-    "tier": {
-      "1": "가장 저렴",
-      "2": "중간 비용",
-      "3": "가장 비쌈"
-    },
     "lock": {
       "admins": "관리자만 바꿀 수 있어요",
       "adminsKeeper": "{{keeper}}님만 바꿀 수 있어요",
@@ -6505,29 +6462,13 @@
       "ownerAccessKeeper": "접근 권한과 저장소를 주거나 회수하는 건 {{keeper}}님만 할 수 있어요.",
       "ownerAccessPersonal": "접근 권한과 저장소를 주거나 회수하는 건 여기를 관리하는 사람만 할 수 있어요."
     },
-    "status": {
-      "idle": "사용 가능",
-      "idleSub": "누군가 @{{handle}}을(를) 부르면 답해요",
-      "working": "작업 중",
-      "workingIn": "#{{channel}}에서 작업 중",
-      "using": "{{tool}} 사용 중",
-      "waiting": "승인 대기 중",
-      "pending_other": "요청 {{count}}개"
-    },
     "numbers": {
-      "runs_other": "{{month}} 실행 {{count}}회",
-      "budget": "예산의 {{percent}} 사용",
-      "lessons_other": "배운 교훈 {{count}}개"
+      "budget": "예산의 {{percent}} 사용"
     },
     "stats": {
-      "runs": "{{month}} 실행",
       "failures_other": "실패 {{count}}회",
-      "spent": "{{month}} 지출",
       "of": "{{amount}} 중",
-      "budget": "월 예산",
-      "used": "사용",
-      "lessons": "배운 교훈",
-      "facts_other": "사실 {{count}}개 포함"
+      "budget": "월 예산"
     },
     "copyHandle": "@{{handle}} 복사",
     "copied": "@{{handle}}을(를) 복사했어요.",
@@ -6573,9 +6514,7 @@
       "paused": "일시 중지됨",
       "spentOf": "{{month}} {{limit}} 중 {{spent}}",
       "percent": "에이전트 예산의 {{percent}}",
-      "percentDefault": "워크스페이스 기본 예산의 {{percent}}",
-      "warnsOwner": "80%가 되면 {{name}}님에게 알려요.",
-      "warnsAdmins": "80%가 되면 관리자에게 알려요."
+      "percentDefault": "워크스페이스 기본 예산의 {{percent}}"
     },
     "instructions": {
       "showDiff": "변경 내용 보기",
@@ -6592,12 +6531,10 @@
         "ask": "승인 요청"
       },
       "setAll": "모두 변경",
-      "connectors": "{{org}}의 커넥터",
       "connectorsPersonal": "내 커넥터",
       "builtin": "agentes 기본 제공",
       "noMatch": "“{{q}}”와 일치하는 항목이 없어요",
       "noneHere": "이 필터에 해당하는 항목이 없어요",
-      "library": "스킬 라이브러리",
       "fineTune": "도구별 세부 설정은 커넥터에서 해요. 여기서는 앱마다 한 가지 수준이에요.",
       "always": {
         "title": "항상 승인됨",
@@ -6662,26 +6599,12 @@
         "onlyYou": "나만",
         "everyoneIn": "#{{channel}}의 모두",
         "everyone": "볼 수 있는 모두"
-      },
-      "skills": "만든 스킬",
-      "skillUses_other": "{{count}}회 불러옴",
-      "view": "보기",
-      "hide": "숨기기",
-      "undoChange": "마지막 변경 실행 취소",
-      "undone": "마지막 변경 이전 상태로 되돌렸어요.",
-      "lock": "잠그기",
-      "unlock": "잠금 해제",
-      "locked": "잠김",
-      "share": "다른 에이전트에게 주기",
-      "archivedSkill": "사용하지 않아 보관됨",
-      "restore": "복원"
+      }
     },
     "activity": {
       "title": "실행",
       "runs": "실행",
-      "inMonth": "{{month}}",
       "tokens": "토큰",
-      "tokensHelp": "입력 및 출력",
       "perDay": "일별 실행",
       "monthLabel": "{{month}} 한눈에 보기",
       "chartLabel_other": "{{month}} 일별 실행 {{count}}회",
@@ -11852,7 +11775,6 @@
     "agent": "에이전트",
     "agentRole": "에이전트 · {{role}}",
     "person": "다이렉트 메시지",
-    "settings": "설정",
     "page": "페이지",
     "newConversation": "새 대화",
     "askLabel": "{{name}}, {{text}}",
@@ -11981,7 +11903,6 @@
       "commits": "커밋",
       "noCommits": "{{base}} 이후 커밋이 아직 없어요.",
       "more": "더 오래된 커밋도 있어요.",
-      "back": "뒤로",
       "split": "나란히 보기",
       "none": "여기에는 바뀐 게 없어요.",
       "tooLarge": "너무 커서 여기에 표시할 수 없어요. 바뀐 파일 목록만 보여 드려요.",
@@ -12059,7 +11980,6 @@
       "more": "요청 보기",
       "open": "세션 열기",
       "here": "여기서 하기",
-      "opening": "세션을 여는 중…",
       "opened": "세션을 열었어요",
       "openedBy": "{{name}}님이 세션을 열었어요",
       "keptHere": "여기서 하기로 했어요",
@@ -15577,7 +15497,6 @@
       "failed": "지금은 조직을 읽을 수 없어요."
     },
     "composioHelp": "Composio 페이지에서 영어로 로그인한 뒤 여기로 돌아와요. {{name}}에는 권한이 “Composio”로 표시돼요.",
-    "or": "또는",
     "withKey": "API 키로 연결",
     "needsKey": "이 서버는 OAuth를 지원하지 않아요. API 키로 연결하세요.",
     "notApproved": "{{name}}은(는) 승인한 앱만 로그인할 수 있는데, agentes.chat은 아직 승인되지 않았어요. API 키를 받을 수 있다면 그 키로 연결하면 돼요.",
@@ -21096,7 +21015,6 @@
     },
     "agentWaiting": "{{name}}은(는) 준비되는 대로 바로 사용을 시작해요.",
     "managedHint": "워크스페이스 전용 컴퓨터예요. 항상 켜져 있고, 에이전트마다 자기 사용자가 있어요.",
-    "continue": "그동안 다른 작업을 계속해도 돼요.",
     "eta": {
       "minutes_other": "약 {{count}}분 남음",
       "underMinute": "1분도 안 남았어요",
@@ -22498,13 +22416,8 @@
     },
     "hello": "안녕하세요, {{first}}님",
     "hi": "안녕하세요",
-    "say": "모두 모였어요. 이제 일해 볼까요.",
-    "sayOn": "모두 모였고 컴퓨터도 켜졌어요. 이제 일해 볼까요.",
-    "sayStarting": "모두 모였어요. 컴퓨터가 켜지면 알려 드릴게요.",
     "next": {
       "ai": "AI 연결",
-      "people": "사람 초대",
-      "open": "워크스페이스로 가기",
       "talk": "{{name}}와 대화하기"
     }
   },

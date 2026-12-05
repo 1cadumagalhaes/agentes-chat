@@ -84,13 +84,8 @@
     "base": "基本",
     "everyoneName": "全員",
     "orderHint": "上にいる人が、その下のロールと人を管理します。各メンバーの名前の色は、その人の最上位ロールの色になります。ドラッグして並び替えます。",
-    "reorder": "並べ替え",
-    "reorderDone": "完了",
-    "moveUp": "{{name}}を上に移動",
-    "moveDown": "{{name}}を下に移動",
     "back": "ロール",
     "people_other": "{{count}}人",
-    "canDo": "{{name}}ができること",
     "administrator": "管理者",
     "administratorDesc": "オーナーだけができること以外は、すべて行えます。",
     "levels": {
@@ -100,31 +95,10 @@
       "manage": "管理",
       "custom": "カスタム"
     },
-    "levelsOf": "{{area}}のレベル",
-    "adjust": "{{area}}を項目ごとに調整",
-    "areaFoot": "各エリアで、「全員」がすでにできることに追加される権限です。「調整」で各項目を表示します。",
-    "areaFootBase": "各エリアに1つのレベル。「調整」で各項目を表示します。",
-    "fromEveryone": "「全員」から",
-    "fromAdmin": "「管理者」から",
     "viaAdmin": "管理者としてすべて",
     "nothing": "なし",
     "computer": {
       "title": "エージェントのコンピューター",
-      "levels": {
-        "none": "なし",
-        "browser": "ブラウザのみ",
-        "full": "コンピューター全体"
-      },
-      "every": {
-        "none": "全員がすでにできることのみ",
-        "browser": "どのエージェントのブラウザとログインのリクエストも。画面全体やターミナルは不可",
-        "full": "どのエージェントの画面全体、操作、ターミナルも"
-      },
-      "own": {
-        "none": "エージェントのコンピューターやブラウザ、ログインのリクエストを誰も見たり使ったりできません",
-        "browser": "自分のエージェントのブラウザと自分宛てのログインのリクエスト。画面全体は不可",
-        "full": "自分のエージェントと自分が接続したコンピューターの画面全体とターミナル"
-      },
       "steps": {
         "off": "使わない",
         "ownBrowser": "自分のエージェントのブラウザー",
@@ -148,7 +122,6 @@
     },
     "everyoneNote": "ワークスペースのすべての人に適用されます。ほかのロールはこれに権限を追加するだけです。",
     "summary": {
-      "owner": "常にすべてのことができます。どのワークスペースにも少なくとも1人のオーナーがいます。",
       "admin": "オーナーだけができること以外は、すべて行えます。",
       "extra": "「全員」ができることに加えて: {{list}}。",
       "none": "「全員」ができること以外は、まだ何もありません。",
@@ -168,12 +141,10 @@
       "foot": "どのワークスペースにも少なくとも1人のオーナーがいます。"
     },
     "peopleTitle": "メンバー",
-    "peopleSub_other": "{{name}}を持つ人: {{count}}人",
     "addPeople": "人を追加",
     "remove": "削除",
     "removeOf": "{{person}}を{{name}}から外す",
     "nobody": "まだ誰も{{name}}を持っていません。",
-    "everyonePeople": "ワークスペースのすべての人が「全員」を持っています。",
     "soleOwner": "唯一のオーナーはこのロールを外せません。先にほかの人をオーナーにしてください。",
     "lookTitle": "名前、色、アイコン",
     "name": "名前",
@@ -200,7 +171,6 @@
       "everyone": "「全員」の名前とアイコンは変更できません。"
     },
     "newTitle": "ロールを作成",
-    "newSub": "あとからすべて変更できます。",
     "namePlaceholder": "例: サポート",
     "startFrom": "ベース",
     "templates": {
@@ -221,7 +191,6 @@
     "add": "追加",
     "addCount_other": "{{count}}人を追加",
     "added_other": "{{name}}を持つ人: {{count}}人",
-    "rolesOf": "{{name}}のロール",
     "rolesCta": "ロール",
     "aboveYou": "あなたのロールより上位",
     "search": "ロールを検索",
@@ -2017,8 +1986,6 @@
     "copyImage": "画像をコピー",
     "imageCopied": "画像をコピーしました。",
     "copyImageFailed": "画像をコピーできませんでした。代わりにダウンロードを使ってください。",
-    "conversation": "メッセージ",
-    "agentPage": "ページを見る",
     "back": "戻る",
     "forward": "進む",
     "reload": "再読み込み",
@@ -6088,9 +6055,6 @@
   },
   "agentPage": {
     "work": {
-      "sentenceMember": "<brain/>で考えます<end>。</end>",
-      "sentenceCloud": "<computer/>上の<browser/>を使い、<brain/>で考えます<end>。</end>",
-      "sentenceMachine": "<computer/>と<browser/>を使い、<brain/>で考えます<end>。</end>",
       "cell": {
         "label": "働き方",
         "label_female": "働き方",
@@ -6363,7 +6327,6 @@
           "fullWait": "このアカウントでは、{{name}}はプランが更新されるまで待ちます。",
           "switchTo": "{{label}}に切り替え",
           "seeUsage": "使用量を見る",
-          "modelTitle": "{{name}}のモデル",
           "moreTitle": "{{name}}のその他のオプション",
           "computer": "コンピューター",
           "finish": "完了",
@@ -6449,7 +6412,6 @@
     "undo": "元に戻す",
     "undoLabel": "元に戻す: {{what}}",
     "before": "変更前:",
-    "change": "変更",
     "empty": "（空）",
     "none": "なし",
     "changesCount_other": "{{count}}件の変更",
@@ -6482,11 +6444,6 @@
     "perMonth": "{{amount}}/月",
     "budgetDefault": "ワークスペースのデフォルト",
     "budgetDefaultAmount": "デフォルト（{{amount}}）",
-    "tier": {
-      "1": "最も安い",
-      "2": "中程度",
-      "3": "最も高い"
-    },
     "lock": {
       "admins": "変更できるのは管理者だけです",
       "adminsKeeper": "変更できるのは{{keeper}}だけです",
@@ -6507,29 +6464,13 @@
       "ownerAccessKeeper": "アクセスとリポジトリの付与・削除ができるのは{{keeper}}だけです。",
       "ownerAccessPersonal": "アクセスとリポジトリの付与・削除ができるのはここを管理している人だけです。"
     },
-    "status": {
-      "idle": "対応可能",
-      "idleSub": "@{{handle}}で呼ばれると返信します",
-      "working": "作業中",
-      "workingIn": "#{{channel}}で作業中",
-      "using": "{{tool}}を使用中",
-      "waiting": "承認待ち",
-      "pending_other": "{{count}}件のリクエスト"
-    },
     "numbers": {
-      "runs_other": "{{month}}の実行 {{count}}回",
-      "budget": "予算の{{percent}}を使用",
-      "lessons_other": "学んだこと {{count}}件"
+      "budget": "予算の{{percent}}を使用"
     },
     "stats": {
-      "runs": "{{month}}の実行",
       "failures_other": "失敗 {{count}}回",
-      "spent": "{{month}}の支出",
       "of": "/ {{amount}}",
-      "budget": "月間予算",
-      "used": "使用済み",
-      "lessons": "学んだこと",
-      "facts_other": "ほかに事実 {{count}}件"
+      "budget": "月間予算"
     },
     "copyHandle": "@{{handle}}をコピー",
     "copied": "@{{handle}}をコピーしました。",
@@ -6575,9 +6516,7 @@
       "paused": "一時停止中",
       "spentOf": "{{month}}: {{spent}} / {{limit}}",
       "percent": "エージェントの予算の{{percent}}",
-      "percentDefault": "ワークスペースのデフォルト予算の{{percent}}",
-      "warnsOwner": "80%に達すると{{name}}に通知されます。",
-      "warnsAdmins": "80%に達すると管理者に通知されます。"
+      "percentDefault": "ワークスペースのデフォルト予算の{{percent}}"
     },
     "instructions": {
       "showDiff": "変更点を見る",
@@ -6594,12 +6533,10 @@
         "ask": "承認が必要"
       },
       "setAll": "すべて変更",
-      "connectors": "{{org}}のコネクタ",
       "connectorsPersonal": "あなたのコネクタ",
       "builtin": "agentesに組み込み",
       "noMatch": "「{{q}}」に一致するものはありません",
       "noneHere": "この絞り込みに該当するものはありません",
-      "library": "スキルライブラリ",
       "fineTune": "ツールごとの細かい設定はコネクタで行います。ここではアプリごとに1つのレベルです。",
       "always": {
         "title": "常に承認",
@@ -6664,26 +6601,12 @@
         "onlyYou": "あなただけ",
         "everyoneIn": "#{{channel}} の全員",
         "everyone": "見られる全員"
-      },
-      "skills": "作成したスキル",
-      "skillUses_other": "{{count}}回読み込み",
-      "view": "表示",
-      "hide": "隠す",
-      "undoChange": "最後の変更を元に戻す",
-      "undone": "最後の変更の前の状態に戻しました。",
-      "lock": "ロック",
-      "unlock": "ロック解除",
-      "locked": "ロック中",
-      "share": "他のエージェントにも渡す",
-      "archivedSkill": "使われていないためアーカイブ済み",
-      "restore": "復元"
+      }
     },
     "activity": {
       "title": "実行履歴",
       "runs": "実行",
-      "inMonth": "{{month}}",
       "tokens": "トークン",
-      "tokensHelp": "入力と出力",
       "perDay": "1日あたりの実行",
       "monthLabel": "{{month}}の概要",
       "chartLabel_other": "{{month}}の1日ごとの実行 {{count}}回",
@@ -11858,7 +11781,6 @@
     "agent": "エージェント",
     "agentRole": "エージェント · {{role}}",
     "person": "ダイレクトメッセージ",
-    "settings": "設定",
     "page": "ページ",
     "newConversation": "新しい会話",
     "askLabel": "{{name}}、{{text}}",
@@ -11987,7 +11909,6 @@
       "commits": "コミット",
       "noCommits": "{{base}}以降のコミットはまだありません。",
       "more": "さらに古いコミットもあります。",
-      "back": "戻る",
       "split": "並べて表示",
       "none": "ここには変更はありません。",
       "tooLarge": "大きすぎてここには表示できません。変更されたファイルの一覧を表示しています。",
@@ -12065,7 +11986,6 @@
       "more": "依頼を見る",
       "open": "セッションを開く",
       "here": "ここでやる",
-      "opening": "セッションを開いています…",
       "opened": "セッションを開きました",
       "openedBy": "{{name}}がセッションを開きました",
       "keptHere": "ここでやることにしました",
@@ -15583,7 +15503,6 @@
       "failed": "今は組織を読み取れませんでした。"
     },
     "composioHelp": "Composioのページ（英語）でログインして、ここに戻ってきます。{{name}}では権限が「Composio」と表示されます。",
-    "or": "または",
     "withKey": "APIキーで接続",
     "needsKey": "このサーバーはOAuthに対応していません。APIキーで接続してください。",
     "notApproved": "{{name}}は承認済みのアプリしかログインを許可しておらず、agentes.chatはまだ承認されていません。APIキーが発行されれば、それで接続できます。",
@@ -21104,7 +21023,6 @@
     },
     "agentWaiting": "準備ができしだい、{{name}}が使い始めます。",
     "managedHint": "ワークスペース専用のコンピューター。常に起動していて、エージェントごとに専用のユーザーがあります。",
-    "continue": "その間も作業を続けられます。",
     "eta": {
       "minutes_other": "残り約{{count}}分",
       "underMinute": "残り1分未満",
@@ -22506,13 +22424,8 @@
     },
     "hello": "こんにちは、{{first}}さん",
     "hi": "こんにちは",
-    "say": "みんなそろいました。さあ、始めましょう。",
-    "sayOn": "みんなそろって、コンピューターも起動しています。さあ、始めましょう。",
-    "sayStarting": "みんなそろいました。コンピューターが起動したらお知らせします。",
     "next": {
       "ai": "AIを接続",
-      "people": "メンバーを招待",
-      "open": "ワークスペースへ",
       "talk": "{{name}}と話す"
     }
   },

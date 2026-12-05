@@ -233,18 +233,6 @@
   "rolesPage.orderHint": {
     "value": "Whoever is higher manages the roles and the people below. Each person's name color comes from their highest role. Drag to change the order."
   },
-  "rolesPage.reorder": {
-    "value": "Reorder"
-  },
-  "rolesPage.reorderDone": {
-    "value": "Done"
-  },
-  "rolesPage.moveUp": {
-    "value": "Move {{name}} up"
-  },
-  "rolesPage.moveDown": {
-    "value": "Move {{name}} down"
-  },
   "rolesPage.back": {
     "value": "Roles"
   },
@@ -253,9 +241,6 @@
       "one": "{{count}} person",
       "other": "{{count}} people"
     }
-  },
-  "rolesPage.canDo": {
-    "value": "What {{name}} can do"
   },
   "rolesPage.administrator": {
     "value": "Administrator"
@@ -278,24 +263,6 @@
   "rolesPage.levels.custom": {
     "value": "Custom"
   },
-  "rolesPage.levelsOf": {
-    "value": "Level in {{area}}"
-  },
-  "rolesPage.adjust": {
-    "value": "Adjust {{area}} item by item"
-  },
-  "rolesPage.areaFoot": {
-    "value": "In each area, what adds to what Everyone can already do. “Adjust” shows each item."
-  },
-  "rolesPage.areaFootBase": {
-    "value": "One level in each area. “Adjust” shows each item."
-  },
-  "rolesPage.fromEveryone": {
-    "value": "From Everyone"
-  },
-  "rolesPage.fromAdmin": {
-    "value": "From Administrator"
-  },
   "rolesPage.viaAdmin": {
     "value": "Everything, as Administrator"
   },
@@ -304,33 +271,6 @@
   },
   "rolesPage.computer.title": {
     "value": "Agents' computers"
-  },
-  "rolesPage.computer.levels.none": {
-    "value": "None"
-  },
-  "rolesPage.computer.levels.browser": {
-    "value": "Browser only"
-  },
-  "rolesPage.computer.levels.full": {
-    "value": "Whole computer"
-  },
-  "rolesPage.computer.every.none": {
-    "value": "Only what Everyone can already do"
-  },
-  "rolesPage.computer.every.browser": {
-    "value": "Any agent's browser and sign-in requests, never the full screen or the terminal"
-  },
-  "rolesPage.computer.every.full": {
-    "value": "Any agent's full screen, control and terminal"
-  },
-  "rolesPage.computer.own.none": {
-    "value": "Nobody sees or uses the agents' computers or browsers, sign-in requests included"
-  },
-  "rolesPage.computer.own.browser": {
-    "value": "Their own agents' browser and sign-in requests made to them, never the full screen"
-  },
-  "rolesPage.computer.own.full": {
-    "value": "The full screen and terminal of their own agents and of the computers they connected"
   },
   "rolesPage.computer.steps.off": {
     "value": "No access"
@@ -376,9 +316,6 @@
   },
   "rolesPage.everyoneNote": {
     "value": "Applies to every person in the workspace. Other roles only add to it."
-  },
-  "rolesPage.summary.owner": {
-    "value": "Can do everything, always. Every workspace has at least one owner."
   },
   "rolesPage.summary.admin": {
     "value": "Can do everything but what only the owner does."
@@ -431,12 +368,6 @@
   "rolesPage.peopleTitle": {
     "value": "People"
   },
-  "rolesPage.peopleSub": {
-    "value": {
-      "one": "{{count}} person with {{name}}",
-      "other": "{{count}} people with {{name}}"
-    }
-  },
   "rolesPage.addPeople": {
     "value": "Add people"
   },
@@ -448,9 +379,6 @@
   },
   "rolesPage.nobody": {
     "value": "Nobody has {{name}} yet."
-  },
-  "rolesPage.everyonePeople": {
-    "value": "Every person in the workspace has Everyone."
   },
   "rolesPage.soleOwner": {
     "value": "The only owner can't leave the role: make someone else an owner first."
@@ -524,9 +452,6 @@
   "rolesPage.newTitle": {
     "value": "Create role"
   },
-  "rolesPage.newSub": {
-    "value": "You can change everything later."
-  },
   "rolesPage.namePlaceholder": {
     "value": "E.g. Support"
   },
@@ -586,9 +511,6 @@
       "one": "1 person with {{name}}",
       "other": "{{count}} people with {{name}}"
     }
-  },
-  "rolesPage.rolesOf": {
-    "value": "{{name}}'s roles"
   },
   "rolesPage.rolesCta": {
     "value": "Roles"
@@ -5160,12 +5082,6 @@
   },
   "contextMenu.copyImageFailed": {
     "value": "The image couldn't be copied. Use Download instead."
-  },
-  "contextMenu.conversation": {
-    "value": "Message"
-  },
-  "contextMenu.agentPage": {
-    "value": "View page"
   },
   "contextMenu.back": {
     "value": "Back"
@@ -15646,15 +15562,6 @@
   "agent.notFound": {
     "value": "This agent doesn't exist or was archived."
   },
-  "agentPage.work.sentenceMember": {
-    "value": "Thinks with <brain/><end>.</end>"
-  },
-  "agentPage.work.sentenceCloud": {
-    "value": "Thinks with <brain/> in the <computer/> and <browser/><end>.</end>"
-  },
-  "agentPage.work.sentenceMachine": {
-    "value": "Thinks with <brain/> on <computer/> and <browser/><end>.</end>"
-  },
   "agentPage.work.cell.label": {
     "value": "How he works",
     "female": "How she works"
@@ -16359,9 +16266,6 @@
   "agentPage.work.brain.v2.seeUsage": {
     "value": "See usage"
   },
-  "agentPage.work.brain.v2.modelTitle": {
-    "value": "{{name}}'s model"
-  },
   "agentPage.work.brain.v2.moreTitle": {
     "value": "More options for {{name}}"
   },
@@ -16576,9 +16480,6 @@
   "agentPage.before": {
     "value": "Before:"
   },
-  "agentPage.change": {
-    "value": "Change"
-  },
   "agentPage.empty": {
     "value": "(empty)"
   },
@@ -16675,15 +16576,6 @@
   "agentPage.budgetDefaultAmount": {
     "value": "Default ({{amount}})"
   },
-  "agentPage.tier.1": {
-    "value": "Cheapest"
-  },
-  "agentPage.tier.2": {
-    "value": "Mid cost"
-  },
-  "agentPage.tier.3": {
-    "value": "Most expensive"
-  },
   "agentPage.lock.admins": {
     "value": "Only admins change this"
   },
@@ -16732,47 +16624,8 @@
   "agentPage.readOnly.ownerAccessPersonal": {
     "value": "Only the people who run this space give or take away access and repositories."
   },
-  "agentPage.status.idle": {
-    "value": "Available"
-  },
-  "agentPage.status.idleSub": {
-    "value": "Answers when someone calls @{{handle}}"
-  },
-  "agentPage.status.working": {
-    "value": "Working"
-  },
-  "agentPage.status.workingIn": {
-    "value": "Working in #{{channel}}"
-  },
-  "agentPage.status.using": {
-    "value": "using {{tool}}"
-  },
-  "agentPage.status.waiting": {
-    "value": "Waiting for approval"
-  },
-  "agentPage.status.pending": {
-    "value": {
-      "one": "{{count}} request",
-      "other": "{{count}} requests"
-    }
-  },
-  "agentPage.numbers.runs": {
-    "value": {
-      "one": "{{count}} run in {{month}}",
-      "other": "{{count}} runs in {{month}}"
-    }
-  },
   "agentPage.numbers.budget": {
     "value": "{{percent}} of the budget used"
-  },
-  "agentPage.numbers.lessons": {
-    "value": {
-      "one": "{{count}} lesson learned",
-      "other": "{{count}} lessons learned"
-    }
-  },
-  "agentPage.stats.runs": {
-    "value": "Runs in {{month}}"
   },
   "agentPage.stats.failures": {
     "value": {
@@ -16781,26 +16634,11 @@
       "other": "{{count}} failures"
     }
   },
-  "agentPage.stats.spent": {
-    "value": "Spent in {{month}}"
-  },
   "agentPage.stats.of": {
     "value": "of {{amount}}"
   },
   "agentPage.stats.budget": {
     "value": "Monthly budget"
-  },
-  "agentPage.stats.used": {
-    "value": "used"
-  },
-  "agentPage.stats.lessons": {
-    "value": "Lessons learned"
-  },
-  "agentPage.stats.facts": {
-    "value": {
-      "one": "and {{count}} fact",
-      "other": "and {{count}} facts"
-    }
   },
   "agentPage.copyHandle": {
     "value": "Copy @{{handle}}"
@@ -16927,12 +16765,6 @@
   "agentPage.overview.percentDefault": {
     "value": "{{percent}} of the workspace default budget"
   },
-  "agentPage.overview.warnsOwner": {
-    "value": "{{name}} is alerted at 80%."
-  },
-  "agentPage.overview.warnsAdmins": {
-    "value": "Admins are alerted at 80%."
-  },
   "agentPage.instructions.showDiff": {
     "value": "See what changed"
   },
@@ -16963,9 +16795,6 @@
   "agentPage.access.setAll": {
     "value": "Change all"
   },
-  "agentPage.access.connectors": {
-    "value": "{{org}}'s connectors"
-  },
   "agentPage.access.connectorsPersonal": {
     "value": "Your connectors"
   },
@@ -16977,9 +16806,6 @@
   },
   "agentPage.access.noneHere": {
     "value": "Nothing in this filter"
-  },
-  "agentPage.access.library": {
-    "value": "Skills library"
   },
   "agentPage.access.fineTune": {
     "value": "Fine-tuning, tool by tool, lives in the connector. Here it's one level per app."
@@ -17155,60 +16981,14 @@
   "agentPage.memory.learning.everyone": {
     "value": "Everyone who can see it"
   },
-  "agentPage.memory.skills": {
-    "value": "Skills it made"
-  },
-  "agentPage.memory.skillUses": {
-    "value": {
-      "zero": "never loaded",
-      "one": "loaded once",
-      "other": "loaded {{count}} times"
-    }
-  },
-  "agentPage.memory.view": {
-    "value": "View"
-  },
-  "agentPage.memory.hide": {
-    "value": "Hide"
-  },
-  "agentPage.memory.undoChange": {
-    "value": "Undo last change"
-  },
-  "agentPage.memory.undone": {
-    "value": "Back to how it was before its last change."
-  },
-  "agentPage.memory.lock": {
-    "value": "Lock"
-  },
-  "agentPage.memory.unlock": {
-    "value": "Unlock"
-  },
-  "agentPage.memory.locked": {
-    "value": "Locked"
-  },
-  "agentPage.memory.share": {
-    "value": "Give to other agents"
-  },
-  "agentPage.memory.archivedSkill": {
-    "value": "Archived for disuse"
-  },
-  "agentPage.memory.restore": {
-    "value": "Restore"
-  },
   "agentPage.activity.title": {
     "value": "Runs"
   },
   "agentPage.activity.runs": {
     "value": "Runs"
   },
-  "agentPage.activity.inMonth": {
-    "value": "in {{month}}"
-  },
   "agentPage.activity.tokens": {
     "value": "Tokens"
-  },
-  "agentPage.activity.tokensHelp": {
-    "value": "input and output"
   },
   "agentPage.activity.perDay": {
     "value": "runs per day"
@@ -30078,9 +29858,6 @@
   "palette.person": {
     "value": "direct message"
   },
-  "palette.settings": {
-    "value": "settings"
-  },
   "palette.page": {
     "value": "page"
   },
@@ -30393,9 +30170,6 @@
   "codeSessions.gitTab.more": {
     "value": "And older commits."
   },
-  "codeSessions.gitTab.back": {
-    "value": "Back"
-  },
   "codeSessions.gitTab.split": {
     "value": "Side by side"
   },
@@ -30583,9 +30357,6 @@
   },
   "codeSessions.suggestion.here": {
     "value": "Do it here"
-  },
-  "codeSessions.suggestion.opening": {
-    "value": "Opening the session…"
   },
   "codeSessions.suggestion.opened": {
     "value": "You opened the session"
@@ -39807,9 +39578,6 @@
   "connectFlow.composioHelp": {
     "value": "You sign in on Composio's page, in English, and come back here. {{name}} shows the permission as “Composio”."
   },
-  "connectFlow.or": {
-    "value": "or"
-  },
   "connectFlow.withKey": {
     "value": "Connect with an API key"
   },
@@ -43286,6 +43054,15 @@
   },
   "machines.nameHelp": {
     "value": "How people and agents see it."
+  },
+  "machines.defaultName.model": {
+    "value": "{{name}}'s {{model}}"
+  },
+  "machines.defaultName.linux": {
+    "value": "{{name}}'s Linux computer"
+  },
+  "machines.defaultName.other": {
+    "value": "{{name}}'s computer"
   },
   "machines.os.linux": {
     "value": "Linux"
@@ -53405,9 +53182,6 @@
   "computerSetup.managedHint": {
     "value": "The workspace's own computer: always on, with a user of its own for each agent."
   },
-  "computerSetup.continue": {
-    "value": "You can go on meanwhile."
-  },
   "computerSetup.eta.minutes": {
     "value": {
       "one": "About 1 min left",
@@ -56739,23 +56513,8 @@
   "paidMoment.hi": {
     "value": "Hi there"
   },
-  "paidMoment.say": {
-    "value": "We're all here. Let's get to work."
-  },
-  "paidMoment.sayOn": {
-    "value": "We're all here, and the computer is on. Let's get to work."
-  },
-  "paidMoment.sayStarting": {
-    "value": "We're all here. We'll tell you when the computer is on."
-  },
   "paidMoment.next.ai": {
     "value": "Connect an AI"
-  },
-  "paidMoment.next.people": {
-    "value": "Invite people"
-  },
-  "paidMoment.next.open": {
-    "value": "Go to the workspace"
   },
   "paidMoment.next.talk": {
     "value": "Talk to {{name}}"

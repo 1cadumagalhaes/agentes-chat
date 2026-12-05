@@ -239,7 +239,7 @@ describe("what an agent changed wraps whole, on a card as wide as its words", ()
   });
 
   test("a receipt's card, and the cards that look like it, are as wide as their words, up to the column", () => {
-    for (const file of ["Receipts.tsx", "TeamChecks.tsx", "ReachLines.tsx"]) {
+    for (const file of ["Receipts.tsx"]) {
       const text = source(file);
       expect([file, text.includes('alignSelf: "flex-start",\n    maxWidth: "100%",')]).toEqual([file, true]);
       // A content-sized row collapses a `flex: 1` child to nothing: the words shrink instead.
@@ -264,22 +264,16 @@ describe("what an agent changed wraps whole, on a card as wide as its words", ()
     );
   });
 
-  test("a team check's icon stays outside its action line: Abrir goes under the words, from their edge", () => {
-    const checks = source("TeamChecks.tsx");
-    expect(
-      ascending(
-        at(checks, [
-          "<LineIcon name={ICONS[targetKind(target)]}",
-          "<View style={[ACT_LINE.row, styles.line]}>",
-          "<RowAction",
-        ]),
-      ),
-    ).toBe(true);
-    expect(checks).not.toContain("styles.one, ACT_LINE.row");
+  test("team checks and reach failures are the conversation's automatic line, as the web's", () => {
+    for (const file of ["TeamChecks.tsx", "ReachLines.tsx"]) {
+      const text = source(file);
+      expect([file, text.includes("<EventPill")]).toEqual([file, true]);
+      expect([file, text.includes("useMessageCardFrame")]).toEqual([file, false]);
+    }
   });
 
   test("they wear the message card's frame (as the tool block), never the sunken gray of a pressed row", () => {
-    for (const file of ["Receipts.tsx", "TeamChecks.tsx"]) {
+    for (const file of ["Receipts.tsx"]) {
       const text = source(file);
       expect(text).not.toContain("sunken");
       // The one frame of a message card (`useMessageCardFrame`): raised with a hairline, a bubble in bubbles.

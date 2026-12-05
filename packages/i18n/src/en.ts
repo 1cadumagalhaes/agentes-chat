@@ -107,14 +107,9 @@ export const en = {
     everyoneName: "Everyone",
     orderHint:
       "Whoever is higher manages the roles and the people below. Each person's name color comes from their highest role. Drag to change the order.",
-    reorder: "Reorder",
-    reorderDone: "Done",
-    moveUp: "Move {{name}} up",
-    moveDown: "Move {{name}} down",
     back: "Roles",
     people_one: "{{count}} person",
     people_other: "{{count}} people",
-    canDo: "What {{name}} can do",
     administrator: "Administrator",
     administratorDesc: "Can do everything but what only the owner does.",
     levels: {
@@ -124,29 +119,10 @@ export const en = {
       manage: "Manage",
       custom: "Custom",
     },
-    levelsOf: "Level in {{area}}",
-    adjust: "Adjust {{area}} item by item",
-    areaFoot: "In each area, what adds to what Everyone can already do. “Adjust” shows each item.",
-    areaFootBase: "One level in each area. “Adjust” shows each item.",
-    fromEveryone: "From Everyone",
-    fromAdmin: "From Administrator",
     viaAdmin: "Everything, as Administrator",
     nothing: "Nothing",
     computer: {
       title: "Agents' computers",
-      levels: { none: "None", browser: "Browser only", full: "Whole computer" },
-      /** A role but Everyone: on every agent of the workspace. */
-      every: {
-        none: "Only what Everyone can already do",
-        browser: "Any agent's browser and sign-in requests, never the full screen or the terminal",
-        full: "Any agent's full screen, control and terminal",
-      },
-      /** Everyone: on the agents each person is responsible for, the computers they connected and when asked. */
-      own: {
-        none: "Nobody sees or uses the agents' computers or browsers, sign-in requests included",
-        browser: "Their own agents' browser and sign-in requests made to them, never the full screen",
-        full: "The full screen and terminal of their own agents and of the computers they connected",
-      },
       /** The five steps of one choice, as the select shows the one chosen. */
       steps: {
         off: "No access",
@@ -170,7 +146,6 @@ export const en = {
     },
     everyoneNote: "Applies to every person in the workspace. Other roles only add to it.",
     summary: {
-      owner: "Can do everything, always. Every workspace has at least one owner.",
       admin: "Can do everything but what only the owner does.",
       extra: "On top of what Everyone can: {{list}}.",
       none: "Nothing yet beyond what Everyone can.",
@@ -191,13 +166,10 @@ export const en = {
       foot: "Every workspace has at least one owner.",
     },
     peopleTitle: "People",
-    peopleSub_one: "{{count}} person with {{name}}",
-    peopleSub_other: "{{count}} people with {{name}}",
     addPeople: "Add people",
     remove: "Remove",
     removeOf: "Remove {{person}} from {{name}}",
     nobody: "Nobody has {{name}} yet.",
-    everyonePeople: "Every person in the workspace has Everyone.",
     soleOwner: "The only owner can't leave the role: make someone else an owner first.",
     lookTitle: "Name, color and icon",
     name: "Name",
@@ -224,7 +196,6 @@ export const en = {
       everyone: "Everyone always keeps this name and icon.",
     },
     newTitle: "Create role",
-    newSub: "You can change everything later.",
     namePlaceholder: "E.g. Support",
     startFrom: "Start from",
     templates: {
@@ -247,7 +218,6 @@ export const en = {
     addCount_other: "Add {{count}}",
     added_one: "1 person with {{name}}",
     added_other: "{{count}} people with {{name}}",
-    rolesOf: "{{name}}'s roles",
     rolesCta: "Roles",
     aboveYou: "Above your role",
     /** Settings › Roles (ADR 0085, addendum of 2026-11-13): the list, a role's page and its tabs. */
@@ -2306,8 +2276,6 @@ export const en = {
     copyImage: "Copy image",
     imageCopied: "Image copied.",
     copyImageFailed: "The image couldn't be copied. Use Download instead.",
-    conversation: "Message",
-    agentPage: "View page",
     back: "Back",
     forward: "Forward",
     reload: "Reload",
@@ -7007,9 +6975,6 @@ export const en = {
   },
   agentPage: {
     work: {
-      sentenceMember: "Thinks with <brain/><end>.</end>",
-      sentenceCloud: "Thinks with <brain/> in the <computer/> and <browser/><end>.</end>",
-      sentenceMachine: "Thinks with <brain/> on <computer/> and <browser/><end>.</end>",
       cell: {
         label: "How he works",
         label_female: "How she works",
@@ -7334,7 +7299,6 @@ export const en = {
           fullWait: "On this account {{name}} waits until the plan renews.",
           switchTo: "Switch to {{label}}",
           seeUsage: "See usage",
-          modelTitle: "{{name}}'s model",
           moreTitle: "More options for {{name}}",
           /** A line under More options where several computers can run it. */
           computer: "Computer",
@@ -7435,7 +7399,6 @@ export const en = {
     undo: "Undo",
     undoLabel: "Undo: {{what}}",
     before: "Before:",
-    change: "Change",
     empty: "(empty)",
     none: "None",
     changesCount_one: "{{count}} change",
@@ -7472,7 +7435,6 @@ export const en = {
     perMonth: "{{amount}}/month",
     budgetDefault: "Workspace default",
     budgetDefaultAmount: "Default ({{amount}})",
-    tier: { "1": "Cheapest", "2": "Mid cost", "3": "Most expensive" },
     /**
      * In a personal workspace (ADR 0159) these notes name who runs it: `<key>Keeper` with `keeper`, the first name of
      * its one owner or administrator; `<key>Personal` when there are several.
@@ -7501,35 +7463,15 @@ export const en = {
       ownerAccessKeeper: "Only {{keeper}} gives or takes away access and repositories.",
       ownerAccessPersonal: "Only the people who run this space give or take away access and repositories.",
     },
-    status: {
-      idle: "Available",
-      idleSub: "Answers when someone calls @{{handle}}",
-      working: "Working",
-      workingIn: "Working in #{{channel}}",
-      using: "using {{tool}}",
-      waiting: "Waiting for approval",
-      pending_one: "{{count}} request",
-      pending_other: "{{count}} requests",
-    },
     numbers: {
-      runs_one: "{{count}} run in {{month}}",
-      runs_other: "{{count}} runs in {{month}}",
       budget: "{{percent}} of the budget used",
-      lessons_one: "{{count}} lesson learned",
-      lessons_other: "{{count}} lessons learned",
     },
     stats: {
-      runs: "Runs in {{month}}",
       failures_zero: "no failures",
       failures_one: "{{count}} failure",
       failures_other: "{{count}} failures",
-      spent: "Spent in {{month}}",
       of: "of {{amount}}",
       budget: "Monthly budget",
-      used: "used",
-      lessons: "Lessons learned",
-      facts_one: "and {{count}} fact",
-      facts_other: "and {{count}} facts",
     },
     copyHandle: "Copy @{{handle}}",
     copied: "@{{handle}} copied.",
@@ -7583,8 +7525,6 @@ export const en = {
       spentOf: "{{spent}} of {{limit}} in {{month}}",
       percent: "{{percent}} of the agent's budget",
       percentDefault: "{{percent}} of the workspace default budget",
-      warnsOwner: "{{name}} is alerted at 80%.",
-      warnsAdmins: "Admins are alerted at 80%.",
     },
     instructions: {
       showDiff: "See what changed",
@@ -7598,12 +7538,10 @@ export const en = {
       filters: { all: "All", on: "With access", ask: "Ask for approval" },
       /** Opens the three levels, for every connector at once. */
       setAll: "Change all",
-      connectors: "{{org}}'s connectors",
       connectorsPersonal: "Your connectors",
       builtin: "Built into agentes",
       noMatch: "Nothing matching “{{q}}”",
       noneHere: "Nothing in this filter",
-      library: "Skills library",
       fineTune: "Fine-tuning, tool by tool, lives in the connector. Here it's one level per app.",
       always: {
         title: "Always approved",
@@ -7684,27 +7622,11 @@ export const en = {
         everyoneIn: "Everyone in #{{channel}}",
         everyone: "Everyone who can see it",
       },
-      skills: "Skills it made",
-      skillUses_zero: "never loaded",
-      skillUses_one: "loaded once",
-      skillUses_other: "loaded {{count}} times",
-      view: "View",
-      hide: "Hide",
-      undoChange: "Undo last change",
-      undone: "Back to how it was before its last change.",
-      lock: "Lock",
-      unlock: "Unlock",
-      locked: "Locked",
-      share: "Give to other agents",
-      archivedSkill: "Archived for disuse",
-      restore: "Restore",
     },
     activity: {
       title: "Runs",
       runs: "Runs",
-      inMonth: "in {{month}}",
       tokens: "Tokens",
-      tokensHelp: "input and output",
       perDay: "runs per day",
       monthLabel: "{{month}} at a glance",
       chartLabel_one: "{{count}} run in {{month}}, per day",
@@ -13180,7 +13102,6 @@ export const en = {
     agent: "agent",
     agentRole: "agent · {{role}}",
     person: "direct message",
-    settings: "settings",
     page: "page",
     newConversation: "new conversation",
     askLabel: "{{name}}, {{text}}",
@@ -13324,7 +13245,6 @@ export const en = {
       commits: "Commits",
       noCommits: "No commits since {{base}} yet.",
       more: "And older commits.",
-      back: "Back",
       split: "Side by side",
       none: "Nothing changed here.",
       tooLarge: "Too large to show here. The files that changed are listed.",
@@ -13415,7 +13335,6 @@ export const en = {
       more: "See the request",
       open: "Open session",
       here: "Do it here",
-      opening: "Opening the session…",
       opened: "You opened the session",
       openedBy: "{{name}} opened the session",
       keptHere: "You chose to do it here",
@@ -16956,7 +16875,6 @@ export const en = {
     },
     composioHelp:
       "You sign in on Composio's page, in English, and come back here. {{name}} shows the permission as “Composio”.",
-    or: "or",
     withKey: "Connect with an API key",
     needsKey: "This server doesn't support OAuth. Connect with an API key.",
     notApproved:
@@ -23120,7 +23038,6 @@ export const en = {
     },
     agentWaiting: "{{name}} starts using it as soon as it's ready.",
     managedHint: "The workspace's own computer: always on, with a user of its own for each agent.",
-    continue: "You can go on meanwhile.",
     eta: {
       minutes_one: "About 1 min left",
       minutes_other: "About {{count}} min left",
@@ -24649,18 +24566,9 @@ export const en = {
     /** Said by the agents on the sky to the person who paid, by their first name. `hi`: their name isn't known. */
     hello: "Hi, {{first}}",
     hi: "Hi there",
-    /**
-     * The right hand's line beside the onboarding, once the plan is on: `sayOn` with the computer on, `sayStarting`
-     * while it gets ready, `say` where the workspace has no computer of its own.
-     */
-    say: "We're all here. Let's get to work.",
-    sayOn: "We're all here, and the computer is on. Let's get to work.",
-    sayStarting: "We're all here. We'll tell you when the computer is on.",
     /** The one way on: the step that comes next, or the first conversation. */
     next: {
       ai: "Connect an AI",
-      people: "Invite people",
-      open: "Go to the workspace",
       talk: "Talk to {{name}}",
     },
   },

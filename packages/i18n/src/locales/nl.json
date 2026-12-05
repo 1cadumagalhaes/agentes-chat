@@ -86,14 +86,9 @@
     "base": "Basis",
     "everyoneName": "Iedereen",
     "orderHint": "Wie hoger staat, beheert de rollen en mensen eronder. De naamkleur van elke persoon komt van diens hoogste rol. Sleep om de volgorde te wijzigen.",
-    "reorder": "Volgorde wijzigen",
-    "reorderDone": "Klaar",
-    "moveUp": "{{name}} omhoog",
-    "moveDown": "{{name}} omlaag",
     "back": "Rollen",
     "people_one": "{{count}} persoon",
     "people_other": "{{count}} mensen",
-    "canDo": "Wat {{name}} kan",
     "administrator": "Beheerder",
     "administratorDesc": "Kan alles, behalve wat alleen de eigenaar doet.",
     "levels": {
@@ -103,31 +98,10 @@
       "manage": "Beheren",
       "custom": "Aangepast"
     },
-    "levelsOf": "Niveau in {{area}}",
-    "adjust": "{{area}} per onderdeel aanpassen",
-    "areaFoot": "Per gebied: wat erbij komt bovenop wat Iedereen al kan. “Aanpassen” toont elk onderdeel.",
-    "areaFootBase": "Eén niveau per gebied. “Aanpassen” toont elk onderdeel.",
-    "fromEveryone": "Van Iedereen",
-    "fromAdmin": "Van Beheerder",
     "viaAdmin": "Alles, als Beheerder",
     "nothing": "Niets",
     "computer": {
       "title": "Computers van agents",
-      "levels": {
-        "none": "Geen",
-        "browser": "Alleen de browser",
-        "full": "Hele computer"
-      },
-      "every": {
-        "none": "Alleen wat Iedereen al mag",
-        "browser": "De browser van elke agent en de inlogverzoeken, nooit het hele scherm of de terminal",
-        "full": "Het hele scherm, de bediening en de terminal van elke agent"
-      },
-      "own": {
-        "none": "Niemand ziet of gebruikt de computers of browsers van agents, ook geen inlogverzoeken",
-        "browser": "De browser van de eigen agents en inlogverzoeken aan de persoon, nooit het hele scherm",
-        "full": "Het hele scherm en de terminal van de eigen agents en van de computers die de persoon heeft gekoppeld"
-      },
       "steps": {
         "off": "Geen toegang",
         "ownBrowser": "Browser van de eigen agents",
@@ -151,7 +125,6 @@
     },
     "everyoneNote": "Geldt voor iedereen in de werkruimte. Andere rollen voegen er alleen iets aan toe.",
     "summary": {
-      "owner": "Kan altijd alles. Elke werkruimte heeft minstens één eigenaar.",
       "admin": "Kan alles, behalve wat alleen de eigenaar doet.",
       "extra": "Bovenop wat Iedereen kan: {{list}}.",
       "none": "Nog niets meer dan wat Iedereen kan.",
@@ -172,13 +145,10 @@
       "foot": "Elke werkruimte heeft minstens één eigenaar."
     },
     "peopleTitle": "Mensen",
-    "peopleSub_one": "{{count}} persoon met {{name}}",
-    "peopleSub_other": "{{count}} mensen met {{name}}",
     "addPeople": "Mensen toevoegen",
     "remove": "Verwijderen",
     "removeOf": "{{person}} uit {{name}} verwijderen",
     "nobody": "Nog niemand heeft {{name}}.",
-    "everyonePeople": "Iedereen in de werkruimte heeft Iedereen.",
     "soleOwner": "De enige eigenaar kan de rol niet verlaten: maak eerst iemand anders eigenaar.",
     "lookTitle": "Naam, kleur en icoon",
     "name": "Naam",
@@ -205,7 +175,6 @@
       "everyone": "Iedereen houdt altijd deze naam en dit icoon."
     },
     "newTitle": "Rol maken",
-    "newSub": "Je kunt later alles wijzigen.",
     "namePlaceholder": "Bijv. Support",
     "startFrom": "Beginnen met",
     "templates": {
@@ -228,7 +197,6 @@
     "addCount_other": "{{count}} toevoegen",
     "added_one": "1 persoon met {{name}}",
     "added_other": "{{count}} mensen met {{name}}",
-    "rolesOf": "Rollen van {{name}}",
     "rolesCta": "Rollen",
     "aboveYou": "Boven je rol",
     "search": "Rol zoeken",
@@ -2098,8 +2066,6 @@
     "copyImage": "Afbeelding kopiëren",
     "imageCopied": "Afbeelding gekopieerd.",
     "copyImageFailed": "De afbeelding kon niet worden gekopieerd. Gebruik Downloaden.",
-    "conversation": "Bericht",
-    "agentPage": "Pagina bekijken",
     "back": "Terug",
     "forward": "Vooruit",
     "reload": "Herladen",
@@ -6370,9 +6336,6 @@
   },
   "agentPage": {
     "work": {
-      "sentenceMember": "Denkt met <brain/><end>.</end>",
-      "sentenceCloud": "Denkt met <brain/> in de <computer/> en <browser/><end>.</end>",
-      "sentenceMachine": "Denkt met <brain/> op <computer/> en <browser/><end>.</end>",
       "cell": {
         "label": "Hoe hij werkt",
         "label_female": "Hoe zij werkt",
@@ -6662,7 +6625,6 @@
           "fullWait": "Op dit account wacht {{name}} tot het abonnement vernieuwt.",
           "switchTo": "Overstappen naar {{label}}",
           "seeUsage": "Gebruik bekijken",
-          "modelTitle": "Model van {{name}}",
           "moreTitle": "Meer opties voor {{name}}",
           "computer": "Computer",
           "finish": "Klaar",
@@ -6756,7 +6718,6 @@
     "undo": "Ongedaan maken",
     "undoLabel": "Ongedaan maken: {{what}}",
     "before": "Eerst:",
-    "change": "Wijzigen",
     "empty": "(leeg)",
     "none": "Geen",
     "changesCount_one": "{{count}} wijziging",
@@ -6793,11 +6754,6 @@
     "perMonth": "{{amount}}/maand",
     "budgetDefault": "Standaard van de werkruimte",
     "budgetDefaultAmount": "Standaard ({{amount}})",
-    "tier": {
-      "1": "Goedkoopst",
-      "2": "Gemiddelde kosten",
-      "3": "Duurst"
-    },
     "lock": {
       "admins": "Alleen beheerders wijzigen dit",
       "adminsKeeper": "Alleen {{keeper}} wijzigt dit",
@@ -6821,34 +6777,14 @@
       "ownerAccessKeeper": "Alleen {{keeper}} geeft of ontneemt toegang en repository's.",
       "ownerAccessPersonal": "Alleen de mensen die deze ruimte beheren, geven of ontnemen toegang en repository's."
     },
-    "status": {
-      "idle": "Beschikbaar",
-      "idleSub": "Antwoordt als iemand @{{handle}} roept",
-      "working": "Aan het werk",
-      "workingIn": "Aan het werk in #{{channel}}",
-      "using": "gebruikt {{tool}}",
-      "waiting": "Wacht op goedkeuring",
-      "pending_one": "{{count}} verzoek",
-      "pending_other": "{{count}} verzoeken"
-    },
     "numbers": {
-      "runs_one": "{{count}} run in {{month}}",
-      "runs_other": "{{count}} runs in {{month}}",
-      "budget": "{{percent}} van het budget gebruikt",
-      "lessons_one": "{{count}} les geleerd",
-      "lessons_other": "{{count}} lessen geleerd"
+      "budget": "{{percent}} van het budget gebruikt"
     },
     "stats": {
-      "runs": "Runs in {{month}}",
       "failures_one": "{{count}} mislukt",
       "failures_other": "{{count}} mislukt",
-      "spent": "Uitgegeven in {{month}}",
       "of": "van {{amount}}",
-      "budget": "Maandbudget",
-      "used": "gebruikt",
-      "lessons": "Geleerde lessen",
-      "facts_one": "en {{count}} feit",
-      "facts_other": "en {{count}} feiten"
+      "budget": "Maandbudget"
     },
     "copyHandle": "@{{handle}} kopiëren",
     "copied": "@{{handle}} gekopieerd.",
@@ -6896,9 +6832,7 @@
       "paused": "gepauzeerd",
       "spentOf": "{{spent}} van {{limit}} in {{month}}",
       "percent": "{{percent}} van het budget van de agent",
-      "percentDefault": "{{percent}} van het standaardbudget van de werkruimte",
-      "warnsOwner": "{{name}} krijgt een melding bij 80%.",
-      "warnsAdmins": "Beheerders krijgen een melding bij 80%."
+      "percentDefault": "{{percent}} van het standaardbudget van de werkruimte"
     },
     "instructions": {
       "showDiff": "Bekijk wat er veranderde",
@@ -6915,12 +6849,10 @@
         "ask": "Vraagt om goedkeuring"
       },
       "setAll": "Alles wijzigen",
-      "connectors": "Connectors van {{org}}",
       "connectorsPersonal": "Je connectors",
       "builtin": "Ingebouwd in agentes",
       "noMatch": "Niets gevonden voor “{{q}}”",
       "noneHere": "Niets in dit filter",
-      "library": "Skillbibliotheek",
       "fineTune": "Fijnafstemming per tool doe je in de connector. Hier is het één niveau per app.",
       "always": {
         "title": "Altijd goedgekeurd",
@@ -6987,27 +6919,12 @@
         "onlyYou": "Alleen jij",
         "everyoneIn": "Iedereen in #{{channel}}",
         "everyone": "Iedereen die het kan zien"
-      },
-      "skills": "Skills die hij maakte",
-      "skillUses_one": "{{count}} keer geladen",
-      "skillUses_other": "{{count}} keer geladen",
-      "view": "Bekijken",
-      "hide": "Verbergen",
-      "undoChange": "Laatste wijziging ongedaan maken",
-      "undone": "Terug naar hoe het was vóór de laatste wijziging.",
-      "lock": "Vergrendelen",
-      "unlock": "Ontgrendelen",
-      "locked": "Vergrendeld",
-      "share": "Aan andere agents geven",
-      "archivedSkill": "Gearchiveerd wegens geen gebruik",
-      "restore": "Terugzetten"
+      }
     },
     "activity": {
       "title": "Runs",
       "runs": "Runs",
-      "inMonth": "in {{month}}",
       "tokens": "Tokens",
-      "tokensHelp": "invoer en uitvoer",
       "perDay": "runs per dag",
       "monthLabel": "{{month}} in één oogopslag",
       "chartLabel_one": "{{count}} run in {{month}}, per dag",
@@ -12435,7 +12352,6 @@
     "agent": "agent",
     "agentRole": "agent · {{role}}",
     "person": "direct bericht",
-    "settings": "instellingen",
     "page": "pagina",
     "newConversation": "nieuw gesprek",
     "askLabel": "{{name}}, {{text}}",
@@ -12565,7 +12481,6 @@
       "commits": "Commits",
       "noCommits": "Nog geen commits sinds {{base}}.",
       "more": "En oudere commits.",
-      "back": "Terug",
       "split": "Naast elkaar",
       "none": "Hier is niets veranderd.",
       "tooLarge": "Te groot om hier te tonen. De gewijzigde bestanden staan in de lijst.",
@@ -12646,7 +12561,6 @@
       "more": "Verzoek bekijken",
       "open": "Sessie openen",
       "here": "Hier doen",
-      "opening": "Sessie wordt geopend…",
       "opened": "Je hebt de sessie geopend",
       "openedBy": "{{name}} heeft de sessie geopend",
       "keptHere": "Je koos ervoor het hier te doen",
@@ -16269,7 +16183,6 @@
       "failed": "De organisaties konden nu niet worden gelezen."
     },
     "composioHelp": "Je logt in op de pagina van Composio, in het Engels, en komt hier terug. {{name}} toont de toestemming als “Composio”.",
-    "or": "of",
     "withKey": "Koppelen met een API-sleutel",
     "needsKey": "Deze server ondersteunt geen OAuth. Koppel met een API-sleutel.",
     "notApproved": "{{name}} laat alleen goedgekeurde apps inloggen, en agentes.chat is nog niet goedgekeurd. Krijg je er een API-sleutel, dan kun je daarmee koppelen.",
@@ -21968,7 +21881,6 @@
     "agentWaiting": "{{name}} gaat hem gebruiken zodra hij klaar is.",
     "agentWaiting_female": "{{name}} gaat hem gebruiken zodra hij klaar is.",
     "managedHint": "De eigen computer van de werkruimte: altijd aan, met een eigen gebruiker voor elke agent.",
-    "continue": "Je kunt intussen verder.",
     "eta": {
       "minutes_one": "Nog ongeveer 1 min",
       "minutes_other": "Nog ongeveer {{count}} min",
@@ -23433,13 +23345,8 @@
     },
     "hello": "Hoi, {{first}}",
     "hi": "Hoi",
-    "say": "We zijn er allemaal. Aan de slag.",
-    "sayOn": "We zijn er allemaal en de computer staat aan. Aan de slag.",
-    "sayStarting": "We zijn er allemaal. We laten het je weten zodra de computer aan staat.",
     "next": {
       "ai": "Een AI koppelen",
-      "people": "Mensen uitnodigen",
-      "open": "Naar de werkruimte",
       "talk": "Praat met {{name}}"
     }
   },

@@ -86,14 +86,9 @@
     "base": "Temel",
     "everyoneName": "Herkes",
     "orderHint": "Daha yukarıdakiler alttaki rolleri ve kişileri yönetir. Her kişinin ad rengi en yüksek rolünden gelir. Sırayı değiştirmek için sürükleyin.",
-    "reorder": "Yeniden sırala",
-    "reorderDone": "Bitti",
-    "moveUp": "{{name}} rolünü yukarı taşı",
-    "moveDown": "{{name}} rolünü aşağı taşı",
     "back": "Roller",
     "people_one": "{{count}} kişi",
     "people_other": "{{count}} kişi",
-    "canDo": "{{name}} neler yapabilir",
     "administrator": "Yönetici",
     "administratorDesc": "Yalnızca sahibin yapabildikleri dışında her şeyi yapabilir.",
     "levels": {
@@ -103,31 +98,10 @@
       "manage": "Yönetme",
       "custom": "Özel"
     },
-    "levelsOf": "{{area}} düzeyi",
-    "adjust": "{{area}} alanını öğe öğe ayarla",
-    "areaFoot": "Her alanda, Herkes'in zaten yapabildiklerine eklenenler. “Ayarla” her öğeyi gösterir.",
-    "areaFootBase": "Her alanda tek bir düzey. “Ayarla” her öğeyi gösterir.",
-    "fromEveryone": "Herkes'ten gelir",
-    "fromAdmin": "Yönetici'den gelir",
     "viaAdmin": "Her şey, Yönetici olduğu için",
     "nothing": "Hiçbir şey",
     "computer": {
       "title": "Ajanların bilgisayarları",
-      "levels": {
-        "none": "Hiçbiri",
-        "browser": "Yalnızca tarayıcı",
-        "full": "Bilgisayarın tamamı"
-      },
-      "every": {
-        "none": "Yalnızca Herkes'in zaten yapabildikleri",
-        "browser": "Herhangi bir ajanın tarayıcısı ve oturum açma istekleri, asla tam ekran veya terminal değil",
-        "full": "Herhangi bir ajanın tam ekranı, kontrolü ve terminali"
-      },
-      "own": {
-        "none": "Kimse ajanların bilgisayarlarını, tarayıcılarını veya oturum açma isteklerini göremez ve kullanamaz",
-        "browser": "Kendi ajanlarının tarayıcısı ve kişiye gelen oturum açma istekleri, asla tam ekran değil",
-        "full": "Kendi ajanlarının ve kişinin bağladığı bilgisayarların tam ekranı ve terminali"
-      },
       "steps": {
         "off": "Erişim yok",
         "ownBrowser": "Kendi ajanlarının tarayıcısı",
@@ -151,7 +125,6 @@
     },
     "everyoneNote": "Çalışma alanındaki herkese uygulanır. Diğer roller yalnızca buna ekleme yapar.",
     "summary": {
-      "owner": "Her zaman her şeyi yapabilir. Her çalışma alanının en az bir sahibi vardır.",
       "admin": "Yalnızca sahibin yapabildikleri dışında her şeyi yapabilir.",
       "extra": "Herkes'in yapabildiklerine ek olarak: {{list}}.",
       "none": "Henüz Herkes'in yapabildiklerinden fazlası yok.",
@@ -172,13 +145,10 @@
       "foot": "Her çalışma alanının en az bir sahibi vardır."
     },
     "peopleTitle": "Kişiler",
-    "peopleSub_one": "{{name}} rolünde {{count}} kişi",
-    "peopleSub_other": "{{name}} rolünde {{count}} kişi",
     "addPeople": "Kişi ekle",
     "remove": "Çıkar",
     "removeOf": "{{person}} kişisini {{name}} rolünden çıkar",
     "nobody": "Henüz kimsede {{name}} rolü yok.",
-    "everyonePeople": "Çalışma alanındaki herkeste Herkes rolü vardır.",
     "soleOwner": "Tek sahip bu rolden ayrılamaz: önce başka birini sahip yapın.",
     "lookTitle": "Ad, renk ve simge",
     "name": "Ad",
@@ -205,7 +175,6 @@
       "everyone": "Herkes rolü bu adı ve simgeyi her zaman korur."
     },
     "newTitle": "Rol oluştur",
-    "newSub": "Her şeyi daha sonra değiştirebilirsiniz.",
     "namePlaceholder": "Ör.: Destek",
     "startFrom": "Başlangıç",
     "templates": {
@@ -228,7 +197,6 @@
     "addCount_other": "{{count}} kişiyi ekle",
     "added_one": "{{name}} rolünde {{count}} kişi",
     "added_other": "{{name}} rolünde {{count}} kişi",
-    "rolesOf": "{{name}} rolleri",
     "rolesCta": "Roller",
     "aboveYou": "Rolünüzün üstünde",
     "search": "Rol ara",
@@ -2093,8 +2061,6 @@
     "copyImage": "Görseli kopyala",
     "imageCopied": "Görsel kopyalandı.",
     "copyImageFailed": "Görsel kopyalanamadı. Bunun yerine İndir'i kullanın.",
-    "conversation": "Mesaj gönder",
-    "agentPage": "Sayfayı gör",
     "back": "Geri",
     "forward": "İleri",
     "reload": "Yeniden yükle",
@@ -6329,9 +6295,6 @@
   },
   "agentPage": {
     "work": {
-      "sentenceMember": "<brain/> ile düşünür<end>.</end>",
-      "sentenceCloud": "<brain/> ile düşünür, <computer/> içinde çalışır ve <browser/><end>.</end>",
-      "sentenceMachine": "<brain/> ile düşünür, <computer/> üzerinde çalışır ve <browser/><end>.</end>",
       "cell": {
         "label": "Nasıl çalışır",
         "label_female": "Nasıl çalışır",
@@ -6610,7 +6573,6 @@
           "fullWait": "Bu hesapta {{name}}, plan yenilenene kadar bekler.",
           "switchTo": "{{label}} hesabına geç",
           "seeUsage": "Kullanımı gör",
-          "modelTitle": "{{name}} için model",
           "moreTitle": "{{name}} için diğer seçenekler",
           "computer": "Bilgisayar",
           "finish": "Bitti",
@@ -6698,7 +6660,6 @@
     "undo": "Geri al",
     "undoLabel": "Geri al: {{what}}",
     "before": "Önce:",
-    "change": "Değiştir",
     "empty": "(boş)",
     "none": "Yok",
     "changesCount_one": "{{count}} değişiklik",
@@ -6735,11 +6696,6 @@
     "perMonth": "{{amount}}/ay",
     "budgetDefault": "Çalışma alanı varsayılanı",
     "budgetDefaultAmount": "Varsayılan ({{amount}})",
-    "tier": {
-      "1": "En ucuz",
-      "2": "Orta maliyet",
-      "3": "En pahalı"
-    },
     "lock": {
       "admins": "Bunu yalnızca yöneticiler değiştirebilir",
       "adminsKeeper": "Bunu yalnızca {{keeper}} değiştirebilir",
@@ -6760,34 +6716,14 @@
       "ownerAccessKeeper": "Erişimi ve depoları yalnızca {{keeper}} verebilir veya geri alabilir.",
       "ownerAccessPersonal": "Erişimi ve depoları yalnızca burayı yöneten kişiler verebilir veya geri alabilir."
     },
-    "status": {
-      "idle": "Müsait",
-      "idleSub": "Biri @{{handle}} diye seslenince yanıt verir",
-      "working": "Çalışıyor",
-      "workingIn": "#{{channel}} kanalında çalışıyor",
-      "using": "{{tool}} kullanıyor",
-      "waiting": "Onay bekliyor",
-      "pending_one": "{{count}} istek",
-      "pending_other": "{{count}} istek"
-    },
     "numbers": {
-      "runs_one": "{{month}} ayında {{count}} çalıştırma",
-      "runs_other": "{{month}} ayında {{count}} çalıştırma",
-      "budget": "Bütçenin {{percent}} kadarı kullanıldı",
-      "lessons_one": "{{count}} ders öğrenildi",
-      "lessons_other": "{{count}} ders öğrenildi"
+      "budget": "Bütçenin {{percent}} kadarı kullanıldı"
     },
     "stats": {
-      "runs": "{{month}} çalıştırmaları",
       "failures_one": "{{count}} hata",
       "failures_other": "{{count}} hata",
-      "spent": "{{month}} harcaması",
       "of": "/ {{amount}}",
-      "budget": "Aylık bütçe",
-      "used": "kullanıldı",
-      "lessons": "Öğrenilen dersler",
-      "facts_one": "ve {{count}} bilgi",
-      "facts_other": "ve {{count}} bilgi"
+      "budget": "Aylık bütçe"
     },
     "copyHandle": "@{{handle}} kopyala",
     "copied": "@{{handle}} kopyalandı.",
@@ -6834,9 +6770,7 @@
       "paused": "duraklatıldı",
       "spentOf": "{{month}} ayında {{spent}} / {{limit}}",
       "percent": "Ajan bütçesinin {{percent}} kadarı",
-      "percentDefault": "Çalışma alanı varsayılan bütçesinin {{percent}} kadarı",
-      "warnsOwner": "{{name}}, %80'de uyarılır.",
-      "warnsAdmins": "Yöneticiler %80'de uyarılır."
+      "percentDefault": "Çalışma alanı varsayılan bütçesinin {{percent}} kadarı"
     },
     "instructions": {
       "showDiff": "Neyin değiştiğini gör",
@@ -6853,12 +6787,10 @@
         "ask": "Onay isteyen"
       },
       "setAll": "Tümünü değiştir",
-      "connectors": "{{org}} bağlayıcıları",
       "connectorsPersonal": "Bağlayıcılarınız",
       "builtin": "agentes içinde yerleşik",
       "noMatch": "“{{q}}” ile eşleşen bir şey yok",
       "noneHere": "Bu filtrede bir şey yok",
-      "library": "Beceri kütüphanesi",
       "fineTune": "Araç araç ince ayar bağlayıcının içinde yapılır. Burada uygulama başına tek düzey var.",
       "always": {
         "title": "Her zaman onaylı",
@@ -6924,27 +6856,12 @@
         "onlyYou": "Yalnızca sen",
         "everyoneIn": "#{{channel}} kanalındaki herkes",
         "everyone": "Görebilen herkes"
-      },
-      "skills": "Oluşturduğu beceriler",
-      "skillUses_one": "bir kez yüklendi",
-      "skillUses_other": "{{count}} kez yüklendi",
-      "view": "Gör",
-      "hide": "Gizle",
-      "undoChange": "Son değişikliği geri al",
-      "undone": "Son değişiklikten önceki haline döndü.",
-      "lock": "Kilitle",
-      "unlock": "Kilidi aç",
-      "locked": "Kilitli",
-      "share": "Diğer ajanlara ver",
-      "archivedSkill": "Kullanılmadığı için arşivlendi",
-      "restore": "Geri yükle"
+      }
     },
     "activity": {
       "title": "Çalıştırmalar",
       "runs": "Çalıştırmalar",
-      "inMonth": "{{month}} ayında",
       "tokens": "Token",
-      "tokensHelp": "giriş ve çıkış",
       "perDay": "günlük çalıştırma",
       "monthLabel": "Bir bakışta {{month}}",
       "chartLabel_one": "{{month}} ayında {{count}} çalıştırma, gün gün",
@@ -12293,7 +12210,6 @@
     "agent": "ajan",
     "agentRole": "ajan · {{role}}",
     "person": "doğrudan mesaj",
-    "settings": "ayarlar",
     "page": "sayfa",
     "newConversation": "yeni konuşma",
     "askLabel": "{{name}}, {{text}}",
@@ -12423,7 +12339,6 @@
       "commits": "Commit'ler",
       "noCommits": "{{base}} dalından bu yana henüz commit yok.",
       "more": "Ve daha eski commit'ler.",
-      "back": "Geri",
       "split": "Yan yana",
       "none": "Burada hiçbir şey değişmedi.",
       "tooLarge": "Burada gösterilemeyecek kadar büyük. Değişen dosyalar listelendi.",
@@ -12504,7 +12419,6 @@
       "more": "İsteği gör",
       "open": "Oturumu aç",
       "here": "Burada yap",
-      "opening": "Oturum açılıyor…",
       "opened": "Oturumu açtınız",
       "openedBy": "{{name}} oturumu açtı",
       "keptHere": "Burada yapmayı seçtiniz",
@@ -16124,7 +16038,6 @@
       "failed": "Kuruluşlar şu anda okunamadı."
     },
     "composioHelp": "Composio sayfasında İngilizce olarak giriş yapıp buraya dönersiniz. {{name}} izni “Composio” olarak gösterir.",
-    "or": "veya",
     "withKey": "API anahtarıyla bağla",
     "needsKey": "Bu sunucu OAuth desteklemiyor. API anahtarıyla bağlayın.",
     "notApproved": "{{name}} yalnızca onayladığı uygulamaların giriş yapmasına izin veriyor ve agentes.chat henüz onaylanmadı. Size bir API anahtarı veriyorsa onunla bağlanabilirsiniz.",
@@ -21729,7 +21642,6 @@
     },
     "agentWaiting": "{{name}} hazır olur olmaz kullanmaya başlar.",
     "managedHint": "Çalışma alanının kendi bilgisayarı: her zaman açık, her ajan için ayrı bir kullanıcıyla.",
-    "continue": "Bu arada devam edebilirsiniz.",
     "eta": {
       "minutes_one": "Yaklaşık 1 dk kaldı",
       "minutes_other": "Yaklaşık {{count}} dk kaldı",
@@ -23168,13 +23080,8 @@
     },
     "hello": "Merhaba {{first}}",
     "hi": "Merhaba",
-    "say": "Hepimiz buradayız. Haydi işe koyulalım.",
-    "sayOn": "Hepimiz buradayız ve bilgisayar açık. Haydi işe koyulalım.",
-    "sayStarting": "Hepimiz buradayız. Bilgisayar açıldığında size haber vereceğiz.",
     "next": {
       "ai": "Yapay zeka bağla",
-      "people": "Kişileri davet et",
-      "open": "Çalışma alanına git",
       "talk": "{{name}} ile konuş"
     }
   },

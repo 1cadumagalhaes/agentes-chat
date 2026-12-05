@@ -53,8 +53,7 @@ describe("one dialog", () => {
   test("a dialog's width is its kind (`size`), not a number of its own", () => {
     const widths = (paths: string[]) =>
       countBy(paths, read, (s) => jsxProps(s, "Dialog").filter((p) => /\bwidth=/.test(p)).length);
-    expect(widths(WEB_TSX)).toEqual({});
-    expect(ratchet("dialog-width", widths(APP_TSX))).toEqual([]);
+    expect(widths(APP_TSX)).toEqual({});
   });
 });
 
@@ -71,8 +70,7 @@ describe("one close", () => {
     expect(kit).toEqual({});
   });
 
-  test("an app's hand-made icon-only × only goes away: none left on the web", () => {
-    expect(countBy(WEB_TSX, read, iconClose)).toEqual({});
-    expect(ratchet("icon-close", countBy(APP_TSX, read, iconClose))).toEqual([]);
+  test("no app has a hand-made icon-only ×", () => {
+    expect(countBy(APP_TSX, read, iconClose)).toEqual({});
   });
 });

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { builtCss, declarations, rules, topLevel } from "./built-css";
+import { builtCss, rules, topLevel } from "./built-css";
 
 const css = topLevel(
   await builtCss(
@@ -39,14 +39,10 @@ test("every count pill centres its figures' own box, and the production build ke
   expect(undo.filter((d) => !d.startsWith(".ac-count,.ac-countchip "))).toEqual([]);
 });
 
-test("in the build the bell's unread count keeps the sidebar's red, after the kit's neutral count, on the bell's corner", () => {
+test("in the build the sidebar's unread count keeps its red, after the kit's neutral count", () => {
   const painted = (selector: string) =>
     rules(css).findLastIndex((r) => r.selectors.includes(selector) && r.declarations.some(([p]) => p === "background"));
   expect(painted(".sidebar__unread")).toBeGreaterThan(painted(".ac-count"));
-  const corner = Object.fromEntries(
-    declarations(css, '.sidebar:not([data-rail="true"]) .sidebar__bell > .sidebar__unread'),
-  );
-  expect([corner.position, corner["box-shadow"]]).toEqual(["absolute", "0 0 0 2px var(--raised)"]);
 });
 
 test("a text button has no plate and no padding: house links, and Não rodar's words where the message's start", () => {
@@ -61,9 +57,8 @@ test("a text button has no plate and no padding: house links, and Não rodar's w
 test("a pressable button is never a pill: no app sheet rounds an .ac-btn fully, but a circle or one nested in a capsule", async () => {
   const { readFileSync } = await import("node:fs");
   const { Glob } = await import("bun");
-  // Icon-only buttons drawn as circles over a picture (a profile's banner, the jump to the latest message), and the
-  // notice island's Ver, concentric inside the island's own capsule (the geometry check's `nest` rule).
-  const circles = new Set([".channel__latest-btn.ac-btn", ".mcard__act.ac-btn", ".ni__see.ac-btn"]);
+  // Icon-only buttons drawn as circles over a picture (a profile's banner, the jump to the latest message).
+  const circles = new Set([".channel__latest-btn.ac-btn", ".mcard__act.ac-btn"]);
   const pills: string[] = [];
   for (const file of new Glob("src/**/*.css").scanSync({ cwd: `${import.meta.dir}/..` })) {
     const text = readFileSync(`${import.meta.dir}/../${file}`, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");

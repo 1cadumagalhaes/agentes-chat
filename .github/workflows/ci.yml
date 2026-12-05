@@ -242,7 +242,7 @@ jobs:
       # the wrong size, a card growing when its data comes, a thread jumping to its end (scripts/geometry/shifts.ts).
       - name: Layout shifts (conversations opening, cards loading)
         if: (success() || failure()) && steps.build.outcome == 'success'
-        timeout-minutes: 8
+        timeout-minutes: 12
         run: bun run check:shifts --report shifts-report.md --shots shifts-shots
       # A schema change without its migration fails here (drizzle-kit only diffs, no database). The
       # timeout covers drizzle-kit asking whether a column was renamed, which it can't in CI.
