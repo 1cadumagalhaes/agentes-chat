@@ -18,6 +18,7 @@ import {
   type ToolDefinition,
   type ToolSource,
   teamNoticeText,
+  toolTargets,
   updateOrgSettings,
 } from "../src";
 import { type Fixture, setup } from "./fixtures";
@@ -95,6 +96,26 @@ describe("targets", () => {
     expect(isOutsideTool(t("mail_sales_move", "mail:write"))).toBe(false);
     expect(isOutsideTool(t("open_pull_request", "github:pr.write", null))).toBe(true);
     expect(isOutsideTool(t("create_issue", "issues:write", null))).toBe(false);
+    // An extension's write to an outside service (ADR 0276); its records' writes and its reads are not.
+    const ext = (name: string, scope: string, tool: string) => ({
+      ...t(name, scope),
+      connector: { key: "extension", via: "native" as const, tool },
+    });
+    expect(isOutsideTool(ext("crm_svc_note", "extension:write", "call_write"))).toBe(true);
+    expect(isOutsideTool(ext("crm_svc_items", "extension:read", "call_read"))).toBe(false);
+    expect(isOutsideTool(ext("crm_deals_create", "extension:write", "create"))).toBe(false);
+  });
+
+  test("what a tool says it acts on comes first, then what its input names, once each", () => {
+    const tool = { targets: (input: Record<string, unknown>) => [`url:api.example.com/items/${input.id}/rerun`] };
+    expect(toolTargets(tool, { id: "42", owner: "ana@acme.com" })).toEqual([
+      "url:api.example.com/items/42/rerun",
+      "email:ana@acme.com",
+    ]);
+    expect(toolTargets(tool, { id: "42", link: "https://api.example.com/items/42/rerun/" })).toEqual([
+      "url:api.example.com/items/42/rerun",
+    ]);
+    expect(toolTargets({}, { link: "https://acme.com/a" })).toEqual(["url:acme.com/a"]);
   });
 });
 

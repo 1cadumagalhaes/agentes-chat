@@ -598,8 +598,18 @@ export function buildEngine(o: EngineOptions) {
       }),
       // People's Postgres databases (ADR 0039): read-only queries, when the server has a driver.
       createDatabaseToolSource({ keyWrappers, databases: adapters.databases, resolveHost: o.resolveHost }),
-      // Installed extensions' tables (ADR 0275), for the agents granted each one.
-      createExtensionToolSource({ pubsub: adapters.pubsub, rateLimiter: adapters.rateLimiter }),
+      // Installed extensions' tables (ADR 0275) and their outside services' calls (ADR 0276), for the agents granted
+      // each one: the Vault's keys and sources, our own address, and the limits.
+      createExtensionToolSource({
+        pubsub: adapters.pubsub,
+        rateLimiter: adapters.rateLimiter,
+        keyWrapper: adapters.keyWrapper,
+        keyWrappers,
+        sources: adapters.vaultSources ?? {},
+        secret: config.AGENTES_SECRET,
+        issuer: config.PUBLIC_URL,
+        log: o.log,
+      }),
       createMissionToolSource(missionDeps),
       // Approval from the people who decide (ADR 0126): after the missions source, whose own request_approval wins
       // in a mission's thread.

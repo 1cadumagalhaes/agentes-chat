@@ -235,9 +235,14 @@ function pagesOf(bundle: Bundle, locale: string | null | undefined): ExtensionPa
 /** Read where any table lets agents read; Read and write where any lets them write or delete. */
 export function agentLevelsOf(capabilities: Capabilities): ("read" | "write")[] {
   const tables = capabilities.tables;
+  // An outside service's calls offered to agents count too (ADR 0276 §6.7): a read at Read, a write at Read and write.
+  const calls = capabilities.connections ?? [];
+  const agentCall = (names: string[], c: (typeof calls)[number]) => names.some((n) => c.agents.includes(n));
   return [
-    ...(tables.some((t) => t.agents.read) ? (["read"] as const) : []),
-    ...(tables.some((t) => t.agents.write || t.agents.delete) ? (["write"] as const) : []),
+    ...(tables.some((t) => t.agents.read) || calls.some((c) => agentCall(c.reads, c)) ? (["read"] as const) : []),
+    ...(tables.some((t) => t.agents.write || t.agents.delete) || calls.some((c) => agentCall(c.writes, c))
+      ? (["write"] as const)
+      : []),
   ];
 }
 

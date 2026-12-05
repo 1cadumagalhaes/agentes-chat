@@ -117,7 +117,10 @@ export async function approvalsLevelOf(db: Executor, orgId: string, agentId: str
 export const asksOf = (level: ApprovalsLevel): { asks?: "always" | "never" } =>
   level === "risky" ? {} : { asks: level };
 
-export type PolicyTool = Pick<ToolDefinition, "name" | "scope" | "connectionId" | "sensitive" | "opensPullRequest">;
+export type PolicyTool = Pick<
+  ToolDefinition,
+  "name" | "scope" | "connectionId" | "sensitive" | "opensPullRequest" | "connector"
+>;
 
 const ALLOW: PolicyDecision = { action: "allow" };
 const APPROVE: PolicyDecision = { action: "approve" };
@@ -350,6 +353,10 @@ export function toolKind(tool: PolicyTool): ToolKind {
   // only when its scope says so. Connector names can collide with built-ins (a custom MCP
   // server named "permission" exposing "prompt"). Classify by provenance
   // before consulting the built-in name table.
+  // An extension's outside service (ADR 0276 §6.7): a write it calls acts outside the workspace, like a connected
+  // app's, under the same grant as its records' writes.
+  if (tool.connectionId && tool.connector?.key === "extension" && tool.connector.tool === "call_write")
+    return { kind: "external" };
   // An extension's tools (ADR 0275 §7) carry their install as connection, for the agent's grant, but its records are
   // the workspace's own: a write changes them as an issue's does, and nothing leaves the workspace.
   if (tool.connectionId && tool.scope === "extension:write") return { kind: "internal", area: "extensions" };

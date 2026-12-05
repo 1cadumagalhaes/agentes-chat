@@ -101,6 +101,24 @@ export async function outboundRefusal(
   return problem ? { content: problem.message, isError: true, data: { code: problem.code, url } } : null;
 }
 
+/**
+ * The private-text rule alone for the text a request carries in its body (an extension's write, ADR 0276 §6.7): any
+ * text param that copies 24+ characters this run read from private data refuses the request. Not the address's other
+ * rules: a body is meant to be long, and the declared header alone carries the key.
+ */
+export async function bodyRefusal(
+  ctx: Pick<ToolContext, "db" | "orgId" | "runId">,
+  texts: readonly string[],
+): Promise<ToolOutput | null> {
+  if (!texts.some(Boolean)) return null;
+  const reads = await runReads(ctx);
+  if (!texts.some((t) => t && reads.privateText.copiedIn(t))) return null;
+  return { content: BODY_PRIVATE_TEXT, isError: true, data: { code: "outbound.private_text" } };
+}
+
+const BODY_PRIVATE_TEXT =
+  "This request carries text this run read from private data, and a request to an outside service can't carry it.";
+
 const emptyReads = (runId: string | null = null): RunReads => ({
   runId,
   seq: -1,

@@ -249,21 +249,43 @@ export function partsOf(spec: CredentialSpec, item: Pick<ItemRow, "kind" | "user
 /** The value a fingerprint is taken of: every part, in declaration order, so any one changing shows. */
 export const partsText = (parts: Record<string, string>) => JSON.stringify(Object.entries(parts));
 
+type PickedCredential =
+  | {
+      ok: true;
+      binding: BindingRow;
+      item: ItemRow;
+      owner: CredentialOwner;
+      credentialSpec: CredentialSpec;
+      connection: Awaited<ReturnType<typeof connectionRow>>;
+    }
+  | { ok: false; code: ProblemCode };
+
 /**
- * The item a call uses, checked as §3B.4 says, with its parts opened in memory; or the problem that stops the call
- * before anything is sent. A value whose fingerprint moved (changed at its source) is checked again first (§3B.6).
+ * Which item a call would use and whether the Vault lets this actor use it (§3A.4, §3B.4), without opening its value:
+ * what an agent's tool checks before it runs or asks anyone (§6.7), and the first half of `resolveCredential`.
  */
-export async function resolveCredential(
+export async function credentialAllowed(
   db: Database,
-  deps: ConnectionDeps,
   ext: LoadedExtension,
   name: string,
   spec: ConnectionSpec,
   call: Pick<CallSpec, "credential">,
   actor: CallActor,
   run: CallRun | undefined,
-  recheck: Recheck,
-): Promise<CredentialResult> {
+): Promise<{ ok: true; owner: CredentialOwner } | { ok: false; code: ProblemCode }> {
+  const picked = await pickCredential(db, ext, name, spec, call, actor, run);
+  return picked.ok ? { ok: true, owner: picked.owner } : picked;
+}
+
+async function pickCredential(
+  db: Database,
+  ext: LoadedExtension,
+  name: string,
+  spec: ConnectionSpec,
+  call: Pick<CallSpec, "credential">,
+  actor: CallActor,
+  run: CallRun | undefined,
+): Promise<PickedCredential> {
   const orgId = ext.row.orgId;
   const choice = ownerFor(spec, call, actor, run);
   if ("refused" in choice) return { ok: false, code: choice.refused };
@@ -300,7 +322,27 @@ export async function resolveCredential(
       return { ok: false, code: owner === "person" ? "account_missing" : "key_not_shared" };
   }
   if (item.missing) return { ok: false, code: "key_missing" };
+  return { ok: true, binding, item, owner, credentialSpec, connection };
+}
 
+/**
+ * The item a call uses, checked as §3B.4 says, with its parts opened in memory; or the problem that stops the call
+ * before anything is sent. A value whose fingerprint moved (changed at its source) is checked again first (§3B.6).
+ */
+export async function resolveCredential(
+  db: Database,
+  deps: ConnectionDeps,
+  ext: LoadedExtension,
+  name: string,
+  spec: ConnectionSpec,
+  call: Pick<CallSpec, "credential">,
+  actor: CallActor,
+  run: CallRun | undefined,
+  recheck: Recheck,
+): Promise<CredentialResult> {
+  const picked = await pickCredential(db, ext, name, spec, call, actor, run);
+  if (!picked.ok) return picked;
+  const { binding, item, owner, credentialSpec, connection } = picked;
   let value: string | null;
   try {
     value = await openCredentialValue(deps, item, connection, binding);
