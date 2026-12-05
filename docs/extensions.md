@@ -670,9 +670,8 @@ stops it.
 
   A `"table.field"` names a text, number, money, boolean, date, datetime, choice, email, url or phone field. The answer
   is checked as a record write is, and nothing in it is required: a named value of the record's own table that the
-  agent leaves out starts at what the record holds now. The dialog lists named values shortest name first, names of the
-  same length in character order, capitals first (that's how an installed package keeps an object's keys), so pick
-  names that read well in that order: the hiring example's screening returns `summary`, then `screeningNote`.
+  agent leaves out starts at what the record holds now. The dialog, the phone's sheet and the agent's list of what to
+  answer show named values in the order you write them.
 - **`apply`** runs when the person applies the answer, with `answer` in its formulas: `"=answer"` for a text or one
   value, `"=answer.priority"` for a named one. It may `set` state, `data.insert`, `data.update`, `toast`, `refresh`,
   `open`, `close` and `if`, as the person's own writes, checked as any of theirs and counted among what the package
