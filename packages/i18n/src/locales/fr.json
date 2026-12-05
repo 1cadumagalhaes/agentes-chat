@@ -3928,9 +3928,9 @@
       "jev": "Jev choisit qui répond à chaque message sans mention.",
       "model": "{{model}} choisit qui répond à chaque message sans mention.",
       "plans": "Chaque abonnement choisit seulement pour les messages de son propriétaire.",
-      "rules": "Les agents répondent aux mentions, aux réponses et aux suites de conversation.",
+      "rules": "Les agents répondent aux mentions, aux réponses et aux suites de conversation. L'agent responsable d'un canal répond aussi à ce qui est dit à tout le monde.",
       "off": "Les agents ne répondent que lorsqu'ils sont mentionnés.",
-      "noSmall": "{{provider}} n'a pas de petit modèle pour cela. Les agents répondent aux mentions, aux réponses et aux suites de conversation."
+      "noSmall": "{{provider}} n'a pas de petit modèle pour cela. Les agents répondent aux mentions, aux réponses et aux suites de conversation. L'agent responsable d'un canal répond aussi à ce qui est dit à tout le monde."
     }
   },
   "noAi": {
@@ -16377,6 +16377,7 @@
       "tell_agent": "Prévenir un autre agent",
       "find_agent": "Trouver un agent",
       "read_agent": "Lire la configuration de l'agent",
+      "why_no_answer": "Voir pourquoi un agent n'a pas répondu",
       "ask_user": "Poser une question",
       "ask_choices": "Proposer des choix",
       "request_approval": "Demander une approbation",

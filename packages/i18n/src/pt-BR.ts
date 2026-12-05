@@ -4027,10 +4027,11 @@ export const ptBR = {
       jev: "O Jev escolhe quem responde cada mensagem sem menção.",
       model: "O {{model}} escolhe quem responde cada mensagem sem menção.",
       plans: "Cada plano escolhe só nas mensagens de quem o conectou.",
-      rules: "Os agentes respondem a menções, respostas e continuações.",
+      rules:
+        "Os agentes respondem a menções, respostas e continuações. O responsável de um canal também responde ao que é dito para todos.",
       off: "Os agentes só respondem quando mencionados.",
       noSmall:
-        "{{provider}} não tem um modelo pequeno para isso. Os agentes respondem a menções, respostas e continuações.",
+        "{{provider}} não tem um modelo pequeno para isso. Os agentes respondem a menções, respostas e continuações. O responsável de um canal também responde ao que é dito para todos.",
     },
   },
   /** No AI connected (ADR 0061): the banner, the agent's card, its chip and the receipt under a message. */
@@ -16465,6 +16466,7 @@ export const ptBR = {
       tell_agent: "Avisar outro agente",
       find_agent: "Encontrar agente",
       read_agent: "Ler configuração do agente",
+      why_no_answer: "Ver por que um agente não respondeu",
       ask_user: "Fazer uma pergunta",
       ask_choices: "Oferecer opções",
       request_approval: "Pedir aprovação",

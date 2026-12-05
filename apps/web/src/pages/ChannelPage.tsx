@@ -180,7 +180,7 @@ import {
   reminderWords,
   routineReplyOf,
 } from "@agenteschat/client/lib/routines";
-import { picksForMe, replyAloneKey } from "@agenteschat/client/lib/routing";
+import { leadTakesRoom, picksForMe, replyAloneKey } from "@agenteschat/client/lib/routing";
 import { ConversationSeat } from "@agenteschat/client/lib/seat-context";
 import { seenMessageId } from "@agenteschat/client/lib/seen";
 import { hiddenCount, tasksOf, todayStart } from "@agenteschat/client/lib/task-manager";
@@ -5895,7 +5895,7 @@ function ChannelDetails({
         : t("channelMembers.aloneLine", agentGrammar(r.name));
     if (r.id !== channel.leadAgentId) return line;
     const lead = t("channelMembers.lead");
-    return r.autoReply && picksForMe(routing) ? lead : [lead, line].join(" · ");
+    return r.autoReply && leadTakesRoom(routing) ? lead : [lead, line].join(" · ");
   };
   const membersList = (
     <DialogSearchList

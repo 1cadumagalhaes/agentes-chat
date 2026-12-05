@@ -3767,9 +3767,9 @@
       "jev": "Jev wählt aus, wer auf jede Nachricht ohne Erwähnung antwortet.",
       "model": "{{model}} wählt aus, wer auf jede Nachricht ohne Erwähnung antwortet.",
       "plans": "Jedes Abo wählt nur für die Nachrichten seines Inhabers aus.",
-      "rules": "Agenten antworten auf Erwähnungen, Antworten und Nachfragen.",
+      "rules": "Agenten antworten auf Erwähnungen, Antworten und Nachfragen. Der für einen Kanal verantwortliche Agent antwortet auch auf das, was an alle gerichtet ist.",
       "off": "Agenten antworten nur, wenn sie erwähnt werden.",
-      "noSmall": "{{provider}} hat dafür kein kleines Modell. Agenten antworten auf Erwähnungen, Antworten und Nachfragen."
+      "noSmall": "{{provider}} hat dafür kein kleines Modell. Agenten antworten auf Erwähnungen, Antworten und Nachfragen. Der für einen Kanal verantwortliche Agent antwortet auch auf das, was an alle gerichtet ist."
     }
   },
   "noAi": {
@@ -15834,6 +15834,7 @@
       "tell_agent": "Anderen Agenten informieren",
       "find_agent": "Agenten finden",
       "read_agent": "Agent-Einrichtung lesen",
+      "why_no_answer": "Prüfen, warum ein Agent nicht geantwortet hat",
       "ask_user": "Frage stellen",
       "ask_choices": "Optionen anbieten",
       "request_approval": "Freigabe anfragen",

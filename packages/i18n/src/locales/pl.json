@@ -4082,9 +4082,9 @@
       "jev": "Jev wybiera, kto odpowie na każdą wiadomość bez wzmianki.",
       "model": "{{model}} wybiera, kto odpowie na każdą wiadomość bez wzmianki.",
       "plans": "Każdy plan wybiera tylko dla wiadomości swojego właściciela.",
-      "rules": "Agenci odpowiadają na wzmianki, odpowiedzi i kontynuacje.",
+      "rules": "Agenci odpowiadają na wzmianki, odpowiedzi i kontynuacje. Agent odpowiedzialny za kanał odpowiada też na to, co mówi się do wszystkich.",
       "off": "Agenci odpowiadają tylko na wzmianki.",
-      "noSmall": "{{provider}} nie ma do tego małego modelu. Agenci odpowiadają na wzmianki, odpowiedzi i kontynuacje."
+      "noSmall": "{{provider}} nie ma do tego małego modelu. Agenci odpowiadają na wzmianki, odpowiedzi i kontynuacje. Agent odpowiedzialny za kanał odpowiada też na to, co mówi się do wszystkich."
     }
   },
   "noAi": {
@@ -16935,6 +16935,7 @@
       "tell_agent": "Powiadom innego agenta",
       "find_agent": "Znajdź agenta",
       "read_agent": "Odczytaj ustawienia agenta",
+      "why_no_answer": "Sprawdź, dlaczego agent nie odpowiedział",
       "ask_user": "Zadaj pytanie",
       "ask_choices": "Zaproponuj opcje",
       "request_approval": "Poproś o zatwierdzenie",

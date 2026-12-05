@@ -3755,9 +3755,9 @@
       "jev": "Bahsetme olmayan her mesajı kimin yanıtlayacağını Jev seçer.",
       "model": "Bahsetme olmayan her mesajı kimin yanıtlayacağını {{model}} seçer.",
       "plans": "Her plan yalnızca kendi sahibinin mesajları için seçer.",
-      "rules": "Ajanlar bahsetmelere, yanıtlara ve devam mesajlarına yanıt verir.",
+      "rules": "Ajanlar bahsetmelere, yanıtlara ve devam mesajlarına yanıt verir. Kanalın sorumlusu olan ajan, herkese söylenenlere de yanıt verir.",
       "off": "Ajanlar yalnızca kendilerinden bahsedildiğinde yanıt verir.",
-      "noSmall": "{{provider}} bunun için küçük bir model sunmuyor. Ajanlar bahsetmelere, yanıtlara ve devam mesajlarına yanıt verir."
+      "noSmall": "{{provider}} bunun için küçük bir model sunmuyor. Ajanlar bahsetmelere, yanıtlara ve devam mesajlarına yanıt verir. Kanalın sorumlusu olan ajan, herkese söylenenlere de yanıt verir."
     }
   },
   "noAi": {
@@ -15754,6 +15754,7 @@
       "tell_agent": "Başka bir ajana bildir",
       "find_agent": "Ajanı bul",
       "read_agent": "Ajan ayarlarını oku",
+      "why_no_answer": "Bir ajanın neden yanıt vermediğine bak",
       "ask_user": "Soru sor",
       "ask_choices": "Seçenek sun",
       "request_approval": "Onay iste",

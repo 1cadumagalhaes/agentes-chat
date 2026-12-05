@@ -652,7 +652,7 @@ describe("Configurações do workspace", () => {
     cleanup();
     await go(routing({ noSmallModel: "moonshot" }), "settings/keys");
     expect(line()?.textContent).toBe(
-      "Kimi não tem um modelo pequeno para isso. Os agentes respondem a menções, respostas e continuações.",
+      "Kimi não tem um modelo pequeno para isso. Os agentes respondem a menções, respostas e continuações. O responsável de um canal também responde ao que é dito para todos.",
     );
     cleanup();
     await go(routing({ by: "off", mine: "off" }), "settings/keys");

@@ -9365,13 +9365,13 @@
     "value": "Each plan picks only for its owner's messages."
   },
   "routing.by.rules": {
-    "value": "Agents answer mentions, replies and follow-ups."
+    "value": "Agents answer mentions, replies and follow-ups. A channel's responsible agent also answers what is said to the room."
   },
   "routing.by.off": {
     "value": "Agents answer only when mentioned."
   },
   "routing.by.noSmall": {
-    "value": "{{provider}} has no small model for this. Agents answer mentions, replies and follow-ups."
+    "value": "{{provider}} has no small model for this. Agents answer mentions, replies and follow-ups. A channel's responsible agent also answers what is said to the room."
   },
   "noAi.banner.org": {
     "value": "Your agents don't have an AI yet."
@@ -38843,6 +38843,9 @@
   },
   "toolNames.label.read_agent": {
     "value": "Read agent setup"
+  },
+  "toolNames.label.why_no_answer": {
+    "value": "Check why an agent didn't answer"
   },
   "toolNames.label.ask_user": {
     "value": "Ask a question"
