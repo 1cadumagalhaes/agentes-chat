@@ -990,7 +990,7 @@ pub fn focus_top(app: &AppHandle, only_if_key: bool) {
 /// (`badge`), the Go menu's organizations (`orgs`), a notification while the app is in the background (`notify`),
 /// System Settings on a permission it was refused
 /// (`privacy`) and the Local Network permission an Android phone over Wi-Fi needs (`localNetwork`), the first run to
-/// pick another server (`servers`: the sign-in page's way out, the same as Servers › Add a server…), the app's own speed numbers
+/// pick another server (`servers`: the sign-in page's way out, the same as Servers › Add a server), the app's own speed numbers
 /// for the site's report (`vitals`: its opening and its web view's memory) and, on the server here, signing its
 /// owner in (`signIn`: the app spends its owner key on a one-time sign-in, which the window trades itself) and the
 /// folder of its files (`files`: Storage's "Show the folder"). Rust checks

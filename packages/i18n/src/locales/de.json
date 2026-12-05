@@ -2102,7 +2102,7 @@
     "back": "Zurück",
     "forward": "Vorwärts",
     "reload": "Neu laden",
-    "search": "Suchen oder fragen…",
+    "search": "Suchen oder fragen",
     "look": "Rechtsklick",
     "lookOurs": "agentes.chat",
     "lookSystem": "System",
@@ -2589,7 +2589,7 @@
     "group": "Abteilung",
     "none": "Keine Abteilung",
     "newGroup": "Neue Abteilung",
-    "newFromAgent": "Neue Abteilung…",
+    "newFromAgent": "Neue Abteilung",
     "nameLabel": "Name",
     "namePlaceholder": "Z. B. Vertrieb",
     "create": "Abteilung erstellen",
@@ -6670,7 +6670,7 @@
         "three": "Browser einschalten",
         "done": "Das war’s. Diese Seite merkt es von selbst, kein Neuladen nötig.",
         "menuOpen": "agentes öffnen",
-        "menuPrefs": "Einstellungen für diesen {{device}}…",
+        "menuPrefs": "Einstellungen für diesen {{device}}",
         "menuPause": "Pausieren",
         "menuQuit": "Beenden",
         "tools": "Ordner und Werkzeuge",
@@ -10056,7 +10056,7 @@
       "stop": "Stoppen",
       "stopHint": "stoppt die laufenden Aufgaben und pausiert",
       "share": "Teilen",
-      "close": "Mission abschließen…"
+      "close": "Mission abschließen"
     },
     "toast": {
       "start": "Der Plan hat begonnen",
@@ -10506,11 +10506,11 @@
       "resumeHint": "Die Aufgaben in der Warteschlange laufen wieder.",
       "stop": "Jetzt stoppen",
       "stopHint": "Unterbricht die laufenden Aufgaben und pausiert die Mission.",
-      "share": "Teilen…",
+      "share": "Teilen",
       "shareHint": "Hol jemanden dazu, der zusieht oder entscheidet.",
       "close": "Mission abschließen",
       "closeHint": "Beendet die Mission. Nichts läuft mehr.",
-      "settings": "Einstellungen der Mission…"
+      "settings": "Einstellungen der Mission"
     },
     "settings": {
       "eyebrow": "Mission",
@@ -11684,8 +11684,8 @@
       "ownerOf": "Nur {{name}}",
       "admins": "Du und Admins",
       "adminsOf": "{{name}} und Admins",
-      "roles": "Rollen…",
-      "people": "Personen…",
+      "roles": "Rollen",
+      "people": "Personen",
       "everyone": "Alle",
       "replyOwner": "Nur der Besitzer des Agenten"
     }
@@ -12259,7 +12259,7 @@
     "inviteKeywords": "einladen einladung einladungen mitglied mitglieder person personen team invite member people",
     "wikiPage": "Wiki-Seite",
     "wikiNew": "Neue Wiki-Seite",
-    "jump": "Gehe zu…",
+    "jump": "Gehe zu",
     "open": "Gehe zu oder frag einen Agenten",
     "placeholder": "Gehe zu oder frag einen Agenten…",
     "results": "Ergebnisse",
@@ -13960,7 +13960,7 @@
     "folderEmptyText": "Leg Dateien hier ab oder lade sie hoch. Eine Datei auf einen Ordner ziehen verschiebt sie dorthin.",
     "folderEmptyViewer": "Dateien in diesem Ordner erscheinen hier.",
     "move": "Verschieben",
-    "moveToMenu": "Verschieben nach…",
+    "moveToMenu": "Verschieben nach",
     "moveTitle_one": "{{count}} Element verschieben",
     "moveTitle_other": "{{count}} Elemente verschieben",
     "moveTo": "Ordner",
@@ -19276,8 +19276,8 @@
             "color": "Farbe · {{color}}",
             "photo": "Dein Foto"
           },
-          "choose": "Auswählen…",
-          "menu": "Hintergrund der Unterhaltung…",
+          "choose": "Auswählen",
+          "menu": "Hintergrund der Unterhaltung",
           "preview": "Vorschau",
           "usePhoto": "Dieses Foto verwenden",
           "dragHint": "Ziehe das Foto, um den sichtbaren Ausschnitt zu wählen",
@@ -21425,7 +21425,7 @@
     "card": {
       "title": "Workspace löschen",
       "text": "{{name}} ist ab sofort für alle schreibgeschützt. Nach 7 Tagen wird er endgültig gelöscht.",
-      "button": "Workspace löschen…"
+      "button": "Workspace löschen"
     },
     "title": "{{name}} löschen?",
     "goes": {
@@ -21492,7 +21492,7 @@
     "menu": "Konto löschen",
     "card": {
       "text": "Löscht dein Konto in 7 Tagen, in allen Workspaces.",
-      "button": "Konto löschen…"
+      "button": "Konto löschen"
     },
     "title": "Dein ganzes Konto löschen?",
     "intro": "Damit löschst du dein ganzes Konto, nicht nur einen Workspace.",
@@ -22470,7 +22470,7 @@
       "manyRoles_one": "{{count}} Rolle",
       "manyRoles_other": "{{count}} Rollen",
       "cantSee": "Sieht dieses Dashboard nicht",
-      "someRoles": "Einige Rollen…",
+      "someRoles": "Einige Rollen",
       "rolesNote": "Personen mit diesen Rollen bearbeiten es, wenn sie es auch sehen. Du und Admins immer."
     },
     "meta": {
@@ -23432,7 +23432,7 @@
       "fileFontsNote": "Sie gelten für die ganze Datei. Ein Text mit eigener Schriftart behält sie.",
       "headingFont": "Schriftart der Überschriften",
       "bodyFont": "Schriftart des Texts",
-      "bring": "Schriftart aus dem Drive holen…",
+      "bring": "Schriftart aus dem Drive holen",
       "bringButton": "Aus dem Drive holen",
       "bringTitle": "Schriftart aus dem Drive holen",
       "bringSearch": "Schriftarten im Drive suchen",
@@ -23875,7 +23875,7 @@
       "more": "Mehr",
       "menu": {
         "versions": "Versionen",
-        "saveVersion": "Version speichern…",
+        "saveVersion": "Version speichern",
         "duplicate": "Duplizieren",
         "showInDrive": "Im Drive zeigen",
         "copyLink": "Link kopieren",

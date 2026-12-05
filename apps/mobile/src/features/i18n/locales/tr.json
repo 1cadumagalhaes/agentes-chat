@@ -607,7 +607,7 @@
       "tonight": "Bu akşam",
       "tomorrowMorning": "Yarın sabah"
     },
-    "custom": "Saat seçin…",
+    "custom": "Saat seçin",
     "tomorrow": "Yarın",
     "todayAt": "Bugün, {{time}}",
     "tomorrowAt": "Yarın, {{time}}",
@@ -1541,7 +1541,7 @@
     "create": "Oluştur",
     "when": {
       "custom": "Size özel",
-      "write": "Kendiniz yazın…",
+      "write": "Kendiniz yazın",
       "day": "Gün",
       "monthDay": "Ayın {{day}}. günü",
       "lastDay": "Ayın son günü"
@@ -3357,8 +3357,8 @@
       "ownerOf": "Yalnızca {{name}}",
       "admins": "Siz ve yöneticiler",
       "adminsOf": "{{name}} ve yöneticiler",
-      "roles": "Roller…",
-      "people": "Kişiler…",
+      "roles": "Roller",
+      "people": "Kişiler",
       "everyone": "Herkes",
       "agentOwner": "Yalnızca ajanın sahibi",
       "rolesCount_one": "{{count}} rol",

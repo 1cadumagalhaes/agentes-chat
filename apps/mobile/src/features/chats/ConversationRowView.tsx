@@ -35,7 +35,7 @@ export interface ConversationItemProps {
   divider?: boolean;
   /** Its agent's face moves (the first rows only); further down it holds still. An aura turns on every row. */
   live?: boolean;
-  /** A row on the home: its menu (Fixar no topo, or Tirar do topo, a channel's Mover para…), given the row. */
+  /** A row on the home: its menu (Fixar no topo, or Tirar do topo, a channel's Mover para), given the row. */
   onHold?: (row: ConversationRow) => void;
   /** What the long press does, for screen readers. */
   holdLabel?: string;
@@ -270,7 +270,7 @@ export interface HoldProps {
  * after the press delay, which left the read only a few milliseconds ahead of the screen; a finger that only starts a
  * scroll asks for one conversation once, and what is fresh isn't read again. iOS's own long press shows the
  * conversation itself in the system preview (tapping it opens it), with the row's actions (Pin to the top, a channel's
- * Move to…) in the system menu under it; an agent with no conversation yet peeks at its profile instead, with Talk
+ * Move to) in the system menu under it; an agent with no conversation yet peeks at its profile instead, with Talk
  * first, while a tap still starts the conversation. Elsewhere the long press is `onHold`'s sheet (`hold`).
  */
 export function OpensConversation({

@@ -591,7 +591,7 @@
       "tonight": "今夜",
       "tomorrowMorning": "明日の朝"
     },
-    "custom": "時間を選ぶ…",
+    "custom": "時間を選ぶ",
     "tomorrow": "明日",
     "todayAt": "今日 {{time}}",
     "tomorrowAt": "明日 {{time}}",
@@ -1451,7 +1451,7 @@
     "create": "作成",
     "when": {
       "custom": "カスタム",
-      "write": "自由に書く…",
+      "write": "自由に書く",
       "day": "日",
       "monthDay": "{{day}}日",
       "lastDay": "末日"
@@ -3219,8 +3219,8 @@
       "ownerOf": "{{name}}だけ",
       "admins": "あなたと管理者",
       "adminsOf": "{{name}}と管理者",
-      "roles": "役割…",
-      "people": "メンバー…",
+      "roles": "役割",
+      "people": "メンバー",
       "everyone": "全員",
       "agentOwner": "エージェントのオーナーだけ",
       "rolesCount_other": "{{count}}個の役割",

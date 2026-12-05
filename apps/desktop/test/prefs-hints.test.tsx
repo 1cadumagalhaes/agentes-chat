@@ -127,9 +127,9 @@ async function serverMenu(el: HTMLElement) {
   await until(() => document.querySelector('[role="menuitem"]'));
   return [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
 }
-/** Erase and start over…, in the server's menu. */
+/** Erase and start over, in the server's menu. */
 const eraseItem = async (el: HTMLElement) =>
-  (await serverMenu(el)).find((m) => m.textContent === "Erase and start over…");
+  (await serverMenu(el)).find((m) => m.textContent === "Erase and start over");
 /** The filled buttons on screen: one at most, the screen's forward action. */
 const primaries = (root: ParentNode) => [...root.querySelectorAll(".ac-btn--primary")].map((b) => b.textContent);
 /** A failed erase: its line inside the dialog, which stays open with both buttons pressable again, and no toast. */
@@ -264,7 +264,7 @@ describe("Settings › This computer › Overview", () => {
         const who = cardUnder(el, "Who uses this Mac") as HTMLElement;
         expect(rowEl(who, "Acme")?.querySelector('[role="switch"]')?.getAttribute("aria-checked")).toBe("true");
         expect(rowEl(who, "Another workspace")?.querySelector(".dk-crow__end button")?.textContent).toBe(
-          "Add a workspace…",
+          "Add a workspace",
         );
         // One filled button on the screen: the fix of what needs the person, not the workspaces to allow.
         expect(primaries(el)).toEqual(["Allow"]);
@@ -389,10 +389,10 @@ describe("Settings › This computer › Server on this computer", () => {
         // What is done to the backups, as links under the nightly backup's row.
         const backups = cardUnder(el, "Backups") as HTMLElement;
         const backupLinks = [...backups.querySelectorAll(".dk-crow__under .dk-sx__rowlinks button")];
-        expect(backupLinks.map((b) => b.textContent)).toEqual(["Back up now", "Restore…", "Show in Finder"]);
+        expect(backupLinks.map((b) => b.textContent)).toEqual(["Back up now", "Restore", "Show in Finder"]);
         // What stops it, in the menu beside Restart: the two that end it here in the danger colour.
         const items = await serverMenu(el);
-        expect(items.map((m) => m.textContent)).toEqual(["Stop", "Stop running it here…", "Erase and start over…"]);
+        expect(items.map((m) => m.textContent)).toEqual(["Stop", "Stop running it here", "Erase and start over"]);
         expect(items.map((m) => m.classList.contains("ac-menu__item--danger"))).toEqual([false, true, true]);
         expect(el.querySelector(".ac-chip")).toBeNull();
       },
@@ -583,15 +583,15 @@ describe("Settings › This computer › Server on this computer", () => {
       },
     ));
 
-  test("Erase and start over… asks once, then a line says where its data went", () =>
+  test("Erase and start over asks once, then a line says where its data went", () =>
     pane(
       "here",
       <Settings section="server" />,
       (el) => el.querySelector(".dk-phead .dk-sx__ok"),
       async (el, host) => {
         const items = await serverMenu(el);
-        expect(items.map((m) => m.textContent)).toContain("Stop running it here…");
-        await act(async () => items.find((m) => m.textContent === "Erase and start over…")?.click());
+        expect(items.map((m) => m.textContent)).toContain("Stop running it here");
+        await act(async () => items.find((m) => m.textContent === "Erase and start over")?.click());
         await until(() => document.querySelector('[role="dialog"]'));
         const dialog = document.querySelector('[role="dialog"]') as HTMLElement;
         expect(dialog.textContent).toContain("Erase agentes.chat on this Mac?");
@@ -626,7 +626,7 @@ describe("Settings › This computer › Server on this computer", () => {
         expect(buttonIn(el.querySelector(".dk-phead") as HTMLElement, "Start it here")).toBeTruthy();
         expect(primaries(el)).toEqual(["Start it here"]);
         const items = await serverMenu(el);
-        expect(items.map((m) => m.textContent)).toEqual(["Erase and start over…"]);
+        expect(items.map((m) => m.textContent)).toEqual(["Erase and start over"]);
         await act(async () => items[0]?.click());
         await until(() => document.querySelector('[role="dialog"]'));
         const dialog = document.querySelector('[role="dialog"]') as HTMLElement;
@@ -685,7 +685,7 @@ describe("Settings › This computer › Server on this computer", () => {
       },
     ));
 
-  test("Erase and start over… waits while it starts, updates or restarts, since its files are being copied", () =>
+  test("Erase and start over waits while it starts, updates or restarts, since its files are being copied", () =>
     pane(
       "here",
       <Settings section="server" />,

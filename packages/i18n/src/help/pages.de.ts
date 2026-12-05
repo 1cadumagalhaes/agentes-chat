@@ -58,7 +58,7 @@ export const helpDe: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "another-workspace",
         heading: "Auch einem anderen Workspace leihen",
         blocks: [
-          "Die Workspaces des Servers, den du hier betreibst, nutzen diesen Computer von selbst. Damit ihn auch ein Workspace an anderer Stelle nutzen kann, etwa einer auf agentes.chat Cloud, drück **Workspace hinzufügen…** unten bei **Wer diesen Computer nutzt** unter **Einstellungen\u00a0›\u00a0Dieser Computer\u00a0›\u00a0Übersicht** oder **Server hinzufügen…** unter **Einstellungen\u00a0›\u00a0Dieser Computer\u00a0›\u00a0App-Einstellungen**. Melde dich bei diesem Workspace an und drück **Erlauben**, wenn die App fragt.",
+          "Die Workspaces des Servers, den du hier betreibst, nutzen diesen Computer von selbst. Damit ihn auch ein Workspace an anderer Stelle nutzen kann, etwa einer auf agentes.chat Cloud, drück **Workspace hinzufügen** unten bei **Wer diesen Computer nutzt** unter **Einstellungen\u00a0›\u00a0Dieser Computer\u00a0›\u00a0Übersicht** oder **Server hinzufügen** unter **Einstellungen\u00a0›\u00a0Dieser Computer\u00a0›\u00a0App-Einstellungen**. Melde dich bei diesem Workspace an und drück **Erlauben**, wenn die App fragt.",
           "Jeder Workspace bekommt hier eigene Agenten und Ordner. **Befehle** sind auch für ihn von Anfang an eingeschaltet. Schalte sie in der Frage der App aus, bevor du **Erlauben** drückst, oder später unter **Einstellungen\u00a0›\u00a0Dieser Computer\u00a0›\u00a0Ordner und Werkzeuge**, wo jeder Workspace einen eigenen Schalter hat und die App nachfragt, bevor sie einen wieder einschaltet.",
         ],
       },
@@ -90,7 +90,7 @@ export const helpDe: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "Backups",
         blocks: [
           "Ist **Jede Nacht sichern** an (ab App-Version 0.8.1), unter **Sicherungen** in **Einstellungen\u00a0›\u00a0Dieser Computer\u00a0›\u00a0Server auf diesem Computer**, speichert die App jede Nacht um 3:00 die Datenbank, die Dateien und `.env` in `.agentes/backups` in deinem Benutzerordner. Ein Computer, der da schlief, sichert, sobald er wach ist. **Jetzt sichern** macht dasselbe sofort. Jede Sicherung stoppt den Server kurz, und die zwei neuesten bleiben erhalten.",
-          "**Kopieren nach** legt jede neue Sicherung zusätzlich in einen Ordner deiner Wahl, etwa auf einen USB-Stick oder in iCloud Drive, wo die zwei neuesten bleiben. Sie enthalten deine Schlüssel: Behalte sie für dich. **Wiederherstellen…** setzt agentes.chat auf eine Sicherung zurück: Nachrichten, Dateien und Einstellungen. Es stoppt dafür eine Minute, und was vorher da war, bleibt im Sicherungsordner.",
+          "**Kopieren nach** legt jede neue Sicherung zusätzlich in einen Ordner deiner Wahl, etwa auf einen USB-Stick oder in iCloud Drive, wo die zwei neuesten bleiben. Sie enthalten deine Schlüssel: Behalte sie für dich. **Wiederherstellen** setzt agentes.chat auf eine Sicherung zurück: Nachrichten, Dateien und Einstellungen. Es stoppt dafür eine Minute, und was vorher da war, bleibt im Sicherungsordner.",
         ],
       },
       {
@@ -98,7 +98,7 @@ export const helpDe: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "Neu anfangen oder deinstallieren",
         blocks: [
           "Alles, was agentes.chat auf diesem Computer speichert, liegt in Ordnern in deinem Benutzerordner, nicht in der App. Wenn du die App in den Papierkorb legst, wird also nichts davon gelöscht, und agentes.chat stoppt nicht, falls es läuft.",
-          "Um neu anzufangen, drück **Löschen und neu anfangen…** in **Einstellungen\u00a0›\u00a0Dieser Computer\u00a0›\u00a0Server auf diesem Computer**. agentes.chat stoppt hier, und alles, was es enthält, wird in einen neuen Ordner in deinem Benutzerordner verschoben, der `agentes.chat erased` mit dem Datum des Tages heißt. Dort bleibt es, bis du ihn löschst. Was seine Agenten auf diesem Computer gespeichert hatten, etwa ihre Browser und Anmeldungen, wird aus `.agentes-runner` gelöscht. Seine Workspaces verschwinden für alle, die sie nutzen. Danach öffnet die App ihre Einrichtung, und du richtest es mit einem neuen Inhaber-Konto neu ein. Die Dateien der Agenten, in `agentes` in deinem Benutzerordner, bleiben, wo sie sind.",
+          "Um neu anzufangen, drück **Löschen und neu anfangen** in **Einstellungen\u00a0›\u00a0Dieser Computer\u00a0›\u00a0Server auf diesem Computer**. agentes.chat stoppt hier, und alles, was es enthält, wird in einen neuen Ordner in deinem Benutzerordner verschoben, der `agentes.chat erased` mit dem Datum des Tages heißt. Dort bleibt es, bis du ihn löschst. Was seine Agenten auf diesem Computer gespeichert hatten, etwa ihre Browser und Anmeldungen, wird aus `.agentes-runner` gelöscht. Seine Workspaces verschwinden für alle, die sie nutzen. Danach öffnet die App ihre Einrichtung, und du richtest es mit einem neuen Inhaber-Konto neu ein. Die Dateien der Agenten, in `agentes` in deinem Benutzerordner, bleiben, wo sie sind.",
           "Um es später zurückzuholen, beende die App, leg einen neueren Ordner `.agentes` beiseite, falls es einen gibt, benenne den Ordner `agentes.chat erased` in `.agentes` um, öffne die App und richte es auf diesem Computer wieder ein. Es startet mit seinen Workspaces und seinem Eigentümer, wie sie waren. Was seine Agenten auf diesem Computer gespeichert hatten, kommt nicht zurück, sie müssen sich also neu anmelden.",
           "So entfernst du agentes.chat ganz von diesem Computer:",
           {
@@ -190,7 +190,7 @@ export const helpDe: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "Mit der agentes.chat-App",
         blocks: [
           "Installiere die App auf dem Computer, öffne sie und melde dich bei deinem Workspace an. Sie fragt **Agenten von <workspace> diesen Mac nutzen lassen?** (diesen PC unter Windows, diesen Computer unter Linux). Wähle, wer ihn nutzen darf, und drück **Erlauben**. Das ist alles.",
-          "Schon angemeldet? Öffne **Einstellungen\u00a0›\u00a0Dieser Computer\u00a0›\u00a0Übersicht** und drück unter **Wer diesen Computer nutzt** **Erlauben** in der Zeile des Workspace. Nicht dabei? Drück **Workspace hinzufügen…** unten in dieser Liste und melde dich an.",
+          "Schon angemeldet? Öffne **Einstellungen\u00a0›\u00a0Dieser Computer\u00a0›\u00a0Übersicht** und drück unter **Wer diesen Computer nutzt** **Erlauben** in der Zeile des Workspace. Nicht dabei? Drück **Workspace hinzufügen** unten in dieser Liste und melde dich an.",
         ],
       },
       {

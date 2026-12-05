@@ -2094,7 +2094,7 @@
     "back": "Geri",
     "forward": "İleri",
     "reload": "Yeniden yükle",
-    "search": "Arayın veya sorun…",
+    "search": "Arayın veya sorun",
     "look": "Sağ tık",
     "lookOurs": "agentes.chat",
     "lookSystem": "Sistem",
@@ -2581,7 +2581,7 @@
     "group": "Departman",
     "none": "Departman yok",
     "newGroup": "Yeni departman",
-    "newFromAgent": "Yeni departman…",
+    "newFromAgent": "Yeni departman",
     "nameLabel": "Ad",
     "namePlaceholder": "Örn.: Satış",
     "create": "Departman oluştur",
@@ -6636,7 +6636,7 @@
         "three": "Tarayıcıyı açın",
         "done": "Hepsi bu. Bu sayfa bunu kendisi fark eder, yenilemeye gerek yok.",
         "menuOpen": "agentes'i aç",
-        "menuPrefs": "Bu {{device}} ayarları…",
+        "menuPrefs": "Bu {{device}} ayarları",
         "menuPause": "Duraklat",
         "menuQuit": "Çık",
         "tools": "Klasörler ve araçlar",
@@ -9997,7 +9997,7 @@
       "stop": "Durdur",
       "stopHint": "çalışan görevleri durdurur ve duraklatır",
       "share": "Paylaş",
-      "close": "Misyonu kapat…"
+      "close": "Misyonu kapat"
     },
     "toast": {
       "start": "Plan başladı",
@@ -10440,11 +10440,11 @@
       "resumeHint": "Sıradaki görevler yeniden ilerler.",
       "stop": "Şimdi durdur",
       "stopHint": "Çalışan görevleri keser ve misyonu duraklatır.",
-      "share": "Paylaş…",
+      "share": "Paylaş",
       "shareHint": "Görmesi veya karar vermesi için birini ekleyin.",
       "close": "Misyonu kapat",
       "closeHint": "Misyonu bitirir. Başka hiçbir şey çalışmaz.",
-      "settings": "Misyon ayarları…"
+      "settings": "Misyon ayarları"
     },
     "settings": {
       "eyebrow": "Misyon",
@@ -11613,8 +11613,8 @@
       "ownerOf": "Yalnızca {{name}}",
       "admins": "Siz ve yöneticiler",
       "adminsOf": "{{name}} ve yöneticiler",
-      "roles": "Roller…",
-      "people": "Kişiler…",
+      "roles": "Roller",
+      "people": "Kişiler",
       "everyone": "Herkes",
       "replyOwner": "Yalnızca ajanın sahibi"
     }
@@ -12185,7 +12185,7 @@
     "inviteKeywords": "davet davetiye davetler üye üyeler kişi kişiler ekip invite invitation member people team",
     "wikiPage": "wiki sayfası",
     "wikiNew": "Yeni wiki sayfası",
-    "jump": "Git…",
+    "jump": "Git",
     "open": "Bir yere gidin ya da bir ajana sorun",
     "placeholder": "Bir yere gidin ya da bir ajana sorun…",
     "results": "Sonuçlar",
@@ -13884,7 +13884,7 @@
     "folderEmptyText": "Dosyaları buraya bırakın ya da yükleyin. Bir dosyayı klasörün üzerine sürüklemek onu oraya taşır.",
     "folderEmptyViewer": "Bu klasöre konan dosyalar burada görünür.",
     "move": "Taşı",
-    "moveToMenu": "Şuraya taşı…",
+    "moveToMenu": "Şuraya taşı",
     "moveTitle_one": "{{count}} öğeyi taşı",
     "moveTitle_other": "{{count}} öğeyi taşı",
     "moveTo": "Klasörler",
@@ -19196,8 +19196,8 @@
             "color": "Renk · {{color}}",
             "photo": "Fotoğrafınız"
           },
-          "choose": "Seçin…",
-          "menu": "Sohbet arka planı…",
+          "choose": "Seçin",
+          "menu": "Sohbet arka planı",
           "preview": "Önizleme",
           "usePhoto": "Bu fotoğrafı kullan",
           "dragHint": "Görünen kısmı seçmek için fotoğrafı sürükleyin",
@@ -21339,7 +21339,7 @@
     "card": {
       "title": "Çalışma alanını sil",
       "text": "{{name}} şimdi herkes için salt okunur olur. 7 gün sonra kalıcı olarak silinir.",
-      "button": "Çalışma alanını sil…"
+      "button": "Çalışma alanını sil"
     },
     "title": "{{name}} silinsin mi?",
     "goes": {
@@ -21406,7 +21406,7 @@
     "menu": "Hesabı sil",
     "card": {
       "text": "Hesabınızı 7 gün sonra tüm çalışma alanlarında siler.",
-      "button": "Hesabı sil…"
+      "button": "Hesabı sil"
     },
     "title": "Hesabınızın tamamı silinsin mi?",
     "intro": "Bu, tek bir çalışma alanını değil hesabınızın tamamını siler.",
@@ -22384,7 +22384,7 @@
       "manyRoles_one": "{{count}} rol",
       "manyRoles_other": "{{count}} rol",
       "cantSee": "Bu panoyu görmez",
-      "someRoles": "Bazı roller…",
+      "someRoles": "Bazı roller",
       "rolesNote": "Bu rollere sahip kişiler panoyu da görüyorsa düzenler. Siz ve yöneticiler her zaman düzenler."
     },
     "meta": {
@@ -23345,7 +23345,7 @@
       "fileFontsNote": "Tüm dosya için geçerlidir. Kendi yazı tipi olan metin onu korur.",
       "headingFont": "Başlıkların yazı tipi",
       "bodyFont": "Metnin yazı tipi",
-      "bring": "Drive'dan yazı tipi getir…",
+      "bring": "Drive'dan yazı tipi getir",
       "bringButton": "Drive'dan getir",
       "bringTitle": "Drive'dan yazı tipi getir",
       "bringSearch": "Drive'da yazı tipi ara",
@@ -23788,7 +23788,7 @@
       "more": "Diğer",
       "menu": {
         "versions": "Sürümler",
-        "saveVersion": "Sürüm kaydet…",
+        "saveVersion": "Sürüm kaydet",
         "duplicate": "Çoğalt",
         "showInDrive": "Drive'da göster",
         "copyLink": "Bağlantıyı kopyala",

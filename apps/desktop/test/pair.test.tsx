@@ -607,7 +607,7 @@ describe("pairing from the app", () => {
         expect([...(card?.querySelectorAll(".dk-crow__title") ?? [])].slice(-1).map((n) => n.textContent)).toEqual([
           "Another workspace",
         ]);
-        await act(async () => button(rowOf(el, "Another workspace"), "Add a workspace…")?.click());
+        await act(async () => button(rowOf(el, "Another workspace"), "Add a workspace")?.click());
         expect(host.layer.route).toEqual({ screen: "firstRun", mode: "add" });
 
         // Pausing one workspace pauses only its own agents. Every switch waits while another request is pending, and

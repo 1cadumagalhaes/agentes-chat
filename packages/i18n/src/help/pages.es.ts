@@ -58,7 +58,7 @@ export const helpEs: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "another-workspace",
         heading: "Préstala también a otro espacio de trabajo",
         blocks: [
-          "Los espacios de trabajo del servidor que ejecutas aquí ya usan esta computadora sin que hagas nada. Para que un espacio de trabajo de otro lugar también la use, como uno en agentes.chat Cloud, pulsa **Agregar un espacio de trabajo…** al final de **Quién usa esta computadora**, en **Configuración\u00a0›\u00a0Esta computadora\u00a0›\u00a0Resumen**, o **Agregar un servidor…** en **Configuración\u00a0›\u00a0Esta computadora\u00a0›\u00a0Configuración de la app**. Inicia sesión en ese espacio de trabajo y pulsa **Permitir** cuando la app te lo pregunte.",
+          "Los espacios de trabajo del servidor que ejecutas aquí ya usan esta computadora sin que hagas nada. Para que un espacio de trabajo de otro lugar también la use, como uno en agentes.chat Cloud, pulsa **Agregar un espacio de trabajo** al final de **Quién usa esta computadora**, en **Configuración\u00a0›\u00a0Esta computadora\u00a0›\u00a0Resumen**, o **Agregar un servidor** en **Configuración\u00a0›\u00a0Esta computadora\u00a0›\u00a0Configuración de la app**. Inicia sesión en ese espacio de trabajo y pulsa **Permitir** cuando la app te lo pregunte.",
           "Cada espacio de trabajo tiene aquí sus propios agentes y carpetas. Los **Comandos** también vienen activados para él. Desactívalos en la pregunta de la app antes de pulsar **Permitir**, o más tarde en **Configuración\u00a0›\u00a0Esta computadora\u00a0›\u00a0Carpetas y herramientas**, donde cada espacio de trabajo tiene su propio interruptor y la app pregunta antes de volver a activar uno.",
         ],
       },
@@ -90,7 +90,7 @@ export const helpEs: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "Copias de seguridad",
         blocks: [
           "Con **Hacer una copia cada noche** activado (app 0.8.1 y posteriores), en **Copias de seguridad**, dentro de **Configuración\u00a0›\u00a0Esta computadora\u00a0›\u00a0Servidor en esta computadora**, la app guarda la base de datos, los archivos y el `.env` en `.agentes/backups`, en tu carpeta personal, cada noche a las 3:00. Una computadora que estaba dormida hace la copia cuando despierta. **Hacer una copia ahora** hace lo mismo al momento. Cada copia detiene el servidor un momento, y se conservan las dos más recientes.",
-          "**Copiar en** también pone cada copia nueva en una carpeta que elijas, como una memoria USB o iCloud Drive, donde se conservan las dos más recientes. Contienen tus claves: guárdalas en privado. **Restaurar…** devuelve agentes.chat a una copia: mensajes, archivos y ajustes. Se detiene un minuto, y lo que había antes se guarda en la carpeta de copias.",
+          "**Copiar en** también pone cada copia nueva en una carpeta que elijas, como una memoria USB o iCloud Drive, donde se conservan las dos más recientes. Contienen tus claves: guárdalas en privado. **Restaurar** devuelve agentes.chat a una copia: mensajes, archivos y ajustes. Se detiene un minuto, y lo que había antes se guarda en la carpeta de copias.",
         ],
       },
       {
@@ -98,7 +98,7 @@ export const helpEs: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "Empezar de nuevo o desinstalar",
         blocks: [
           "Todo lo que agentes.chat guarda en esta computadora está en carpetas de tu carpeta personal, no dentro de la app. Por eso, mover la app a la Papelera no borra nada de eso, y no detiene agentes.chat si está en marcha.",
-          "Para empezar de nuevo, pulsa **Borrar y empezar de nuevo…** en **Configuración\u00a0›\u00a0Esta computadora\u00a0›\u00a0Servidor en esta computadora**. agentes.chat se detiene aquí y todo lo que guarda pasa a una carpeta nueva en tu carpeta personal, llamada `agentes.chat erased` con la fecha del día, donde queda hasta que la borres. Lo que sus agentes guardaban en esta computadora, como sus navegadores e inicios de sesión, se borra de `.agentes-runner`. Sus espacios de trabajo desaparecen para todos los que los usan. Luego la app abre su asistente de configuración y lo configuras de nuevo con una nueva cuenta de propietario. Los archivos de los agentes, en `agentes` en tu carpeta personal, se quedan donde están.",
+          "Para empezar de nuevo, pulsa **Borrar y empezar de nuevo** en **Configuración\u00a0›\u00a0Esta computadora\u00a0›\u00a0Servidor en esta computadora**. agentes.chat se detiene aquí y todo lo que guarda pasa a una carpeta nueva en tu carpeta personal, llamada `agentes.chat erased` con la fecha del día, donde queda hasta que la borres. Lo que sus agentes guardaban en esta computadora, como sus navegadores e inicios de sesión, se borra de `.agentes-runner`. Sus espacios de trabajo desaparecen para todos los que los usan. Luego la app abre su asistente de configuración y lo configuras de nuevo con una nueva cuenta de propietario. Los archivos de los agentes, en `agentes` en tu carpeta personal, se quedan donde están.",
           "Para recuperarlo más tarde, sal de la app, aparta una carpeta `.agentes` más nueva si la hay, cambia el nombre de la carpeta `agentes.chat erased` a `.agentes`, abre la app y configúralo otra vez en esta computadora. Vuelve con sus espacios de trabajo y su propietario como estaban. Lo que sus agentes guardaban en esta computadora no vuelve, así que tienen que iniciar sesión de nuevo.",
           "Para quitar agentes.chat de esta computadora por completo:",
           {
@@ -190,7 +190,7 @@ export const helpEs: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "Desde la app de agentes.chat",
         blocks: [
           "Instala la app en la computadora, ábrela e inicia sesión en tu espacio de trabajo. Te pregunta **¿Dejar que los agentes de <workspace> usen esta Mac?** (esta PC en Windows, esta computadora en Linux). Elige quién puede usarla y pulsa **Permitir**. Eso es todo.",
-          "¿Ya iniciaste sesión? Abre **Configuración\u00a0›\u00a0Esta computadora\u00a0›\u00a0Resumen** y pulsa **Permitir** en la fila del espacio de trabajo, en **Quién usa esta computadora**. ¿No aparece? Pulsa **Agregar un espacio de trabajo…** al final de esa lista e inicia sesión.",
+          "¿Ya iniciaste sesión? Abre **Configuración\u00a0›\u00a0Esta computadora\u00a0›\u00a0Resumen** y pulsa **Permitir** en la fila del espacio de trabajo, en **Quién usa esta computadora**. ¿No aparece? Pulsa **Agregar un espacio de trabajo** al final de esa lista e inicia sesión.",
         ],
       },
       {

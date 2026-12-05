@@ -2099,7 +2099,7 @@
     "back": "Terug",
     "forward": "Vooruit",
     "reload": "Herladen",
-    "search": "Zoek of vraag…",
+    "search": "Zoek of vraag",
     "look": "Rechtsklik",
     "lookOurs": "agentes.chat",
     "lookSystem": "Systeem",
@@ -2586,7 +2586,7 @@
     "group": "Afdeling",
     "none": "Geen afdeling",
     "newGroup": "Nieuwe afdeling",
-    "newFromAgent": "Nieuwe afdeling…",
+    "newFromAgent": "Nieuwe afdeling",
     "nameLabel": "Naam",
     "namePlaceholder": "Bijv. Verkoop",
     "create": "Afdeling maken",
@@ -6692,7 +6692,7 @@
         "three": "Zet Browser aan",
         "done": "Dat was het. Deze pagina merkt het vanzelf op, opnieuw laden is niet nodig.",
         "menuOpen": "agentes openen",
-        "menuPrefs": "Instellingen van deze {{device}}…",
+        "menuPrefs": "Instellingen van deze {{device}}",
         "menuPause": "Pauzeren",
         "menuQuit": "Stoppen",
         "tools": "Mappen en tools",
@@ -10097,7 +10097,7 @@
       "stop": "Stoppen",
       "stopHint": "stopt de lopende taken en pauzeert",
       "share": "Delen",
-      "close": "Missie sluiten…"
+      "close": "Missie sluiten"
     },
     "toast": {
       "start": "Het plan is gestart",
@@ -10547,11 +10547,11 @@
       "resumeHint": "De taken in de wachtrij gaan weer verder.",
       "stop": "Nu stoppen",
       "stopHint": "Onderbreekt de lopende taken en pauzeert de missie.",
-      "share": "Delen…",
+      "share": "Delen",
       "shareHint": "Haal iemand erbij om mee te kijken of te beslissen.",
       "close": "Missie sluiten",
       "closeHint": "Beëindigt de missie. Er draait niets meer.",
-      "settings": "Instellingen van de missie…"
+      "settings": "Instellingen van de missie"
     },
     "settings": {
       "eyebrow": "Missie",
@@ -11725,8 +11725,8 @@
       "ownerOf": "Alleen {{name}}",
       "admins": "Jij en beheerders",
       "adminsOf": "{{name}} en beheerders",
-      "roles": "Rollen…",
-      "people": "Mensen…",
+      "roles": "Rollen",
+      "people": "Mensen",
       "everyone": "Iedereen",
       "replyOwner": "Alleen de eigenaar van de agent"
     }
@@ -12327,7 +12327,7 @@
     "inviteKeywords": "uitnodigen uitnodiging uitnodigingen lid leden persoon mensen team invite invitation member people",
     "wikiPage": "wikipagina",
     "wikiNew": "Nieuwe wikipagina",
-    "jump": "Ga naar…",
+    "jump": "Ga naar",
     "open": "Ga naar, of vraag een agent",
     "placeholder": "Ga naar, of vraag een agent…",
     "results": "Resultaten",
@@ -14029,7 +14029,7 @@
     "folderEmptyText": "Zet hier bestanden neer of upload ze. Een bestand naar een map slepen verplaatst het daarheen.",
     "folderEmptyViewer": "Bestanden in deze map verschijnen hier.",
     "move": "Verplaatsen",
-    "moveToMenu": "Verplaatsen naar…",
+    "moveToMenu": "Verplaatsen naar",
     "moveTitle_one": "{{count}} item verplaatsen",
     "moveTitle_other": "{{count}} items verplaatsen",
     "moveTo": "Mappen",
@@ -19341,8 +19341,8 @@
             "color": "Kleur · {{color}}",
             "photo": "Je foto"
           },
-          "choose": "Kiezen…",
-          "menu": "Achtergrond van het gesprek…",
+          "choose": "Kiezen",
+          "menu": "Achtergrond van het gesprek",
           "preview": "Voorbeeld",
           "usePhoto": "Deze foto gebruiken",
           "dragHint": "Sleep de foto om te kiezen welk deel je ziet",
@@ -21544,7 +21544,7 @@
     "card": {
       "title": "Werkruimte verwijderen",
       "text": "{{name}} wordt nu voor iedereen alleen-lezen. Na 7 dagen wordt hij definitief verwijderd.",
-      "button": "Werkruimte verwijderen…"
+      "button": "Werkruimte verwijderen"
     },
     "title": "{{name}} verwijderen?",
     "goes": {
@@ -21611,7 +21611,7 @@
     "menu": "Account verwijderen",
     "card": {
       "text": "Verwijdert je account over 7 dagen, in alle werkruimtes.",
-      "button": "Account verwijderen…"
+      "button": "Account verwijderen"
     },
     "title": "Je hele account verwijderen?",
     "intro": "Dit verwijdert je hele account, niet alleen één werkruimte.",
@@ -22649,7 +22649,7 @@
       "manyRoles_one": "{{count}} rol",
       "manyRoles_other": "{{count}} rollen",
       "cantSee": "Ziet dit dashboard niet",
-      "someRoles": "Enkele rollen…",
+      "someRoles": "Enkele rollen",
       "rolesNote": "Mensen met deze rollen bewerken het als ze het ook zien. Jij en beheerders altijd."
     },
     "meta": {
@@ -23611,7 +23611,7 @@
       "fileFontsNote": "Ze gelden voor het hele bestand. Tekst met een eigen lettertype houdt dat.",
       "headingFont": "Lettertype van de koppen",
       "bodyFont": "Lettertype van de tekst",
-      "bring": "Lettertype uit de Drive halen…",
+      "bring": "Lettertype uit de Drive halen",
       "bringButton": "Uit de Drive halen",
       "bringTitle": "Lettertype uit de Drive halen",
       "bringSearch": "Lettertypen in de Drive zoeken",
@@ -24054,7 +24054,7 @@
       "more": "Meer",
       "menu": {
         "versions": "Versies",
-        "saveVersion": "Versie opslaan…",
+        "saveVersion": "Versie opslaan",
         "duplicate": "Dupliceren",
         "showInDrive": "Tonen in de Drive",
         "copyLink": "Link kopiëren",

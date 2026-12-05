@@ -591,7 +591,7 @@
       "tonight": "Malam ini",
       "tomorrowMorning": "Besok pagi"
     },
-    "custom": "Pilih waktu…",
+    "custom": "Pilih waktu",
     "tomorrow": "Besok",
     "todayAt": "Hari ini, {{time}}",
     "tomorrowAt": "Besok, {{time}}",
@@ -1451,7 +1451,7 @@
     "create": "Buat",
     "when": {
       "custom": "Caramu sendiri",
-      "write": "Tulis dengan caramu…",
+      "write": "Tulis dengan caramu",
       "day": "Tanggal",
       "monthDay": "Tanggal {{day}}",
       "lastDay": "Hari terakhir"
@@ -3219,8 +3219,8 @@
       "ownerOf": "Hanya {{name}}",
       "admins": "Kamu dan admin",
       "adminsOf": "{{name}} dan admin",
-      "roles": "Peran…",
-      "people": "Orang…",
+      "roles": "Peran",
+      "people": "Orang",
       "everyone": "Semua",
       "agentOwner": "Hanya pemilik agen",
       "rolesCount_other": "{{count}} peran",

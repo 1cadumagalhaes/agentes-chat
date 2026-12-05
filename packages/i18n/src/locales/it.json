@@ -2172,7 +2172,7 @@
     "back": "Indietro",
     "forward": "Avanti",
     "reload": "Ricarica",
-    "search": "Cerca o chiedi…",
+    "search": "Cerca o chiedi",
     "look": "Clic destro",
     "lookOurs": "agentes.chat",
     "lookSystem": "Sistema",
@@ -2667,7 +2667,7 @@
     "group": "Reparto",
     "none": "Nessun reparto",
     "newGroup": "Nuovo reparto",
-    "newFromAgent": "Nuovo reparto…",
+    "newFromAgent": "Nuovo reparto",
     "nameLabel": "Nome",
     "namePlaceholder": "Es.: Vendite",
     "create": "Crea reparto",
@@ -6924,7 +6924,7 @@
         "three": "Attiva Browser",
         "done": "Fatto. Questa pagina se ne accorge da sola, non serve ricaricare.",
         "menuOpen": "Apri agentes",
-        "menuPrefs": "Impostazioni di questo {{device}}…",
+        "menuPrefs": "Impostazioni di questo {{device}}",
         "menuPause": "Pausa",
         "menuQuit": "Esci",
         "tools": "Cartelle e strumenti",
@@ -10425,7 +10425,7 @@
       "stop": "Ferma",
       "stopHint": "ferma le attività in corso e mette in pausa",
       "share": "Condividi",
-      "close": "Chiudi missione…"
+      "close": "Chiudi missione"
     },
     "toast": {
       "start": "Il piano è partito",
@@ -10910,11 +10910,11 @@
       "resumeHint": "Le attività in coda ripartono.",
       "stop": "Ferma ora",
       "stopHint": "Interrompe le attività in esecuzione e mette in pausa la missione.",
-      "share": "Condividi…",
+      "share": "Condividi",
       "shareHint": "Fai entrare qualcuno per vedere o decidere.",
       "close": "Chiudi missione",
       "closeHint": "Termina la missione. Non viene eseguito più niente.",
-      "settings": "Impostazioni della missione…"
+      "settings": "Impostazioni della missione"
     },
     "settings": {
       "eyebrow": "Missione",
@@ -12141,8 +12141,8 @@
       "ownerOf": "Solo {{name}}",
       "admins": "Tu e gli admin",
       "adminsOf": "{{name}} e gli admin",
-      "roles": "Ruoli…",
-      "people": "Persone…",
+      "roles": "Ruoli",
+      "people": "Persone",
       "everyone": "Tutti",
       "replyOwner": "Solo il proprietario dell'agente"
     }
@@ -12757,7 +12757,7 @@
     "inviteKeywords": "invita invito inviti membro membri persona persone team invite",
     "wikiPage": "pagina wiki",
     "wikiNew": "Nuova pagina wiki",
-    "jump": "Vai a…",
+    "jump": "Vai a",
     "open": "Vai a, o chiedi a un agente",
     "placeholder": "Vai a, o chiedi a un agente…",
     "results": "Risultati",
@@ -14509,7 +14509,7 @@
     "folderEmptyText": "Trascina qui i file o caricali. Trascinare un file su una cartella lo sposta lì.",
     "folderEmptyViewer": "I file messi in questa cartella compaiono qui.",
     "move": "Sposta",
-    "moveToMenu": "Sposta in…",
+    "moveToMenu": "Sposta in",
     "moveTitle_one": "Sposta {{count}} elemento",
     "moveTitle_many": "Sposta {{count}} elementi",
     "moveTitle_other": "Sposta {{count}} elementi",
@@ -19905,8 +19905,8 @@
             "color": "Colore · {{color}}",
             "photo": "La tua foto"
           },
-          "choose": "Scegli…",
-          "menu": "Sfondo della conversazione…",
+          "choose": "Scegli",
+          "menu": "Sfondo della conversazione",
           "preview": "Anteprima",
           "usePhoto": "Usa questa foto",
           "dragHint": "Trascina la foto per scegliere la parte visibile",
@@ -22138,7 +22138,7 @@
     "card": {
       "title": "Elimina spazio di lavoro",
       "text": "{{name}} diventa di sola lettura per tutti adesso. Viene eliminato per sempre dopo 7 giorni.",
-      "button": "Elimina spazio di lavoro…"
+      "button": "Elimina spazio di lavoro"
     },
     "title": "Eliminare {{name}}?",
     "goes": {
@@ -22205,7 +22205,7 @@
     "menu": "Elimina account",
     "card": {
       "text": "Elimina il tuo account tra 7 giorni, in tutti gli spazi di lavoro.",
-      "button": "Elimina account…"
+      "button": "Elimina account"
     },
     "title": "Eliminare tutto il tuo account?",
     "intro": "Elimina tutto il tuo account, non solo uno spazio di lavoro.",
@@ -23277,7 +23277,7 @@
       "manyRoles_many": "{{count}} ruoli",
       "manyRoles_other": "{{count}} ruoli",
       "cantSee": "Non vede questa dashboard",
-      "someRoles": "Alcuni ruoli…",
+      "someRoles": "Alcuni ruoli",
       "rolesNote": "Chi ha questi ruoli la modifica se la vede anche. Tu e gli admin sempre."
     },
     "meta": {
@@ -24240,7 +24240,7 @@
       "fileFontsNote": "Valgono per tutto il file. Un testo con un carattere suo lo mantiene.",
       "headingFont": "Carattere dei titoli",
       "bodyFont": "Carattere del testo",
-      "bring": "Porta un carattere dal Drive…",
+      "bring": "Porta un carattere dal Drive",
       "bringButton": "Porta dal Drive",
       "bringTitle": "Porta un carattere dal Drive",
       "bringSearch": "Cerca caratteri nel Drive",
@@ -24688,7 +24688,7 @@
       "more": "Altro",
       "menu": {
         "versions": "Versioni",
-        "saveVersion": "Salva versione…",
+        "saveVersion": "Salva versione",
         "duplicate": "Duplica",
         "showInDrive": "Mostra nel Drive",
         "copyLink": "Copia link",

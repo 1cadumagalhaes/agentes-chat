@@ -2018,7 +2018,7 @@
     "back": "后退",
     "forward": "前进",
     "reload": "重新加载",
-    "search": "搜索或提问…",
+    "search": "搜索或提问",
     "look": "右键菜单",
     "lookOurs": "agentes.chat",
     "lookSystem": "系统",
@@ -2497,7 +2497,7 @@
     "group": "部门",
     "none": "无部门",
     "newGroup": "新建部门",
-    "newFromAgent": "新建部门…",
+    "newFromAgent": "新建部门",
     "nameLabel": "名称",
     "namePlaceholder": "例如：销售",
     "create": "创建部门",
@@ -6414,7 +6414,7 @@
         "three": "开启“浏览器”",
         "done": "完成了。此页面会自动检测，无需刷新。",
         "menuOpen": "打开 agentes",
-        "menuPrefs": "这台 {{device}} 的设置…",
+        "menuPrefs": "这台 {{device}} 的设置",
         "menuPause": "暂停",
         "menuQuit": "退出",
         "tools": "文件夹和工具",
@@ -9712,7 +9712,7 @@
       "stop": "停止",
       "stopHint": "停止正在运行的任务并暂停",
       "share": "分享",
-      "close": "结束专项任务…"
+      "close": "结束专项任务"
     },
     "toast": {
       "start": "计划已开始",
@@ -10120,11 +10120,11 @@
       "resumeHint": "排队中的任务会重新开始。",
       "stop": "立即停止",
       "stopHint": "中断正在运行的任务并暂停专项任务。",
-      "share": "分享…",
+      "share": "分享",
       "shareHint": "请别人来查看或做决定。",
       "close": "结束专项任务",
       "closeHint": "结束专项任务。不再运行任何内容。",
-      "settings": "专项任务设置…"
+      "settings": "专项任务设置"
     },
     "settings": {
       "eyebrow": "专项任务",
@@ -11239,8 +11239,8 @@
       "ownerOf": "仅 {{name}}",
       "admins": "你和管理员",
       "adminsOf": "{{name}} 和管理员",
-      "roles": "角色…",
-      "people": "成员…",
+      "roles": "角色",
+      "people": "成员",
       "everyone": "所有人",
       "replyOwner": "仅智能体的所有者"
     }
@@ -11826,7 +11826,7 @@
     "inviteKeywords": "邀请 邀请函 成员 人 团队 invite member people team",
     "wikiPage": "wiki 页面",
     "wikiNew": "新建 Wiki 页面",
-    "jump": "前往…",
+    "jump": "前往",
     "open": "前往，或询问智能体",
     "placeholder": "前往，或询问智能体…",
     "results": "结果",
@@ -13450,7 +13450,7 @@
     "folderEmptyText": "将文件拖放到这里，或上传文件。把文件拖到文件夹上即可移入。",
     "folderEmptyViewer": "放入此文件夹的文件会显示在这里。",
     "move": "移动",
-    "moveToMenu": "移动到…",
+    "moveToMenu": "移动到",
     "moveTitle_other": "移动 {{count}} 项",
     "moveTo": "文件夹",
     "moveSearch": "搜索文件夹",
@@ -18676,8 +18676,8 @@
             "color": "颜色 · {{color}}",
             "photo": "你的照片"
           },
-          "choose": "选择…",
-          "menu": "对话背景…",
+          "choose": "选择",
+          "menu": "对话背景",
           "preview": "预览",
           "usePhoto": "使用这张照片",
           "dragHint": "拖动照片，选择显示的部分",
@@ -20847,7 +20847,7 @@
     "card": {
       "title": "删除工作区",
       "text": "{{name}} 立即对所有人变为只读，7 天后永久删除。",
-      "button": "删除工作区…"
+      "button": "删除工作区"
     },
     "title": "删除 {{name}}？",
     "goes": {
@@ -20914,7 +20914,7 @@
     "menu": "删除账号",
     "card": {
       "text": "7 天后在所有工作区中删除你的账号。",
-      "button": "删除账号…"
+      "button": "删除账号"
     },
     "title": "删除你的整个账号？",
     "intro": "这会删除你的整个账号，而不只是一个工作区。",
@@ -21918,7 +21918,7 @@
       "twoRoles": "{{first}}和{{second}}",
       "manyRoles_other": "{{count}} 个角色",
       "cantSee": "看不到这个仪表盘",
-      "someRoles": "部分角色…",
+      "someRoles": "部分角色",
       "rolesNote": "拥有这些角色的人在也能看到仪表盘时可以编辑。你和管理员始终可以编辑。"
     },
     "meta": {
@@ -22868,7 +22868,7 @@
       "fileFontsNote": "适用于整个文件。有自己字体的文字保持不变。",
       "headingFont": "标题字体",
       "bodyFont": "正文字体",
-      "bring": "从 Drive 导入字体…",
+      "bring": "从 Drive 导入字体",
       "bringButton": "从 Drive 导入",
       "bringTitle": "从 Drive 导入字体",
       "bringSearch": "在 Drive 中搜索字体",
@@ -23306,7 +23306,7 @@
       "more": "更多",
       "menu": {
         "versions": "版本",
-        "saveVersion": "保存版本…",
+        "saveVersion": "保存版本",
         "duplicate": "创建副本",
         "showInDrive": "在 Drive 中显示",
         "copyLink": "复制链接",

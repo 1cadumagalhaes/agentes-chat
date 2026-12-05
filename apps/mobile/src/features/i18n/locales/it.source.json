@@ -1406,7 +1406,7 @@
     "value": "Tomorrow morning"
   },
   "remind.custom": {
-    "value": "Pick a time…"
+    "value": "Pick a time"
   },
   "remind.tomorrow": {
     "value": "Tomorrow"
@@ -3815,7 +3815,7 @@
     "value": "Your own way"
   },
   "routines.when.write": {
-    "value": "Write it your way…"
+    "value": "Write it your way"
   },
   "routines.when.day": {
     "value": "Day"
@@ -8169,10 +8169,10 @@
     "value": "{{name}} and admins"
   },
   "aiHub.audience.roles": {
-    "value": "Roles…"
+    "value": "Roles"
   },
   "aiHub.audience.people": {
-    "value": "People…"
+    "value": "People"
   },
   "aiHub.audience.everyone": {
     "value": "Everyone"

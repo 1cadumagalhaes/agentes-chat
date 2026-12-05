@@ -639,7 +639,7 @@
       "tonight": "Сегодня вечером",
       "tomorrowMorning": "Завтра утром"
     },
-    "custom": "Выбрать время…",
+    "custom": "Выбрать время",
     "tomorrow": "Завтра",
     "todayAt": "Сегодня, {{time}}",
     "tomorrowAt": "Завтра, {{time}}",
@@ -1721,7 +1721,7 @@
     "create": "Создать",
     "when": {
       "custom": "По-своему",
-      "write": "Написать по-своему…",
+      "write": "Написать по-своему",
       "day": "День",
       "monthDay": "{{day}}-е число",
       "lastDay": "Последний день"
@@ -3633,8 +3633,8 @@
       "ownerOf": "Только {{name}}",
       "admins": "Вы и администраторы",
       "adminsOf": "{{name}} и администраторы",
-      "roles": "Роли…",
-      "people": "Люди…",
+      "roles": "Роли",
+      "people": "Люди",
       "everyone": "Все",
       "agentOwner": "Только владелец агента",
       "rolesCount_one": "{{count}} роль",

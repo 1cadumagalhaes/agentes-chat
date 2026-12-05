@@ -623,7 +623,7 @@
       "tonight": "Esta noche",
       "tomorrowMorning": "Mañana por la mañana"
     },
-    "custom": "Elegir una hora…",
+    "custom": "Elegir una hora",
     "tomorrow": "Mañana",
     "todayAt": "Hoy, {{time}}",
     "tomorrowAt": "Mañana, {{time}}",
@@ -1627,7 +1627,7 @@
     "create": "Crear",
     "when": {
       "custom": "A tu manera",
-      "write": "Escríbelo a tu manera…",
+      "write": "Escríbelo a tu manera",
       "day": "Día",
       "monthDay": "Día {{day}}",
       "lastDay": "Último día"
@@ -3483,8 +3483,8 @@
       "ownerOf": "Solo {{name}}",
       "admins": "Tú y los administradores",
       "adminsOf": "{{name}} y los administradores",
-      "roles": "Roles…",
-      "people": "Personas…",
+      "roles": "Roles",
+      "people": "Personas",
       "everyone": "Todos",
       "agentOwner": "Solo el dueño del agente",
       "rolesCount_one": "{{count}} rol",

@@ -135,7 +135,7 @@ test("App settings › Servers and accounts: the server on the Tailscale network
       ]);
       // One more is added from its own row, as the Overview adds a workspace.
       const add = [...el.querySelectorAll(".dk-crow")].at(-1);
-      expect(add?.querySelector(".dk-crow__end button")?.textContent).toBe("Add a server…");
+      expect(add?.querySelector(".dk-crow__end button")?.textContent).toBe("Add a server");
       // Jev's key is a server's own: nothing about it for one this app only opens.
       expect(el.textContent).not.toContain("Jev");
     },

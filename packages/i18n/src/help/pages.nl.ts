@@ -58,7 +58,7 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "another-workspace",
         heading: "Leen hem ook uit aan een andere werkruimte",
         blocks: [
-          "De werkruimtes van de server die je hier draait, gebruiken deze computer vanzelf. Wil je dat een werkruimte ergens anders hem ook gebruikt, zoals een op agentes.chat Cloud, druk dan op **Werkruimte toevoegen…** onderaan **Wie deze computer gebruikt**, in **Instellingen\u00a0›\u00a0Deze computer\u00a0›\u00a0Overzicht**, of op **Een server toevoegen…** in **Instellingen\u00a0›\u00a0Deze computer\u00a0›\u00a0App-instellingen**. Meld je aan bij die werkruimte en druk op **Toestaan** als de app het vraagt.",
+          "De werkruimtes van de server die je hier draait, gebruiken deze computer vanzelf. Wil je dat een werkruimte ergens anders hem ook gebruikt, zoals een op agentes.chat Cloud, druk dan op **Werkruimte toevoegen** onderaan **Wie deze computer gebruikt**, in **Instellingen\u00a0›\u00a0Deze computer\u00a0›\u00a0Overzicht**, of op **Een server toevoegen** in **Instellingen\u00a0›\u00a0Deze computer\u00a0›\u00a0App-instellingen**. Meld je aan bij die werkruimte en druk op **Toestaan** als de app het vraagt.",
           "Elke werkruimte krijgt hier eigen agents en mappen. Ook daar staan **Opdrachten** standaard aan. Zet ze uit in de vraag van de app voordat je op **Toestaan** drukt, of later in **Instellingen\u00a0›\u00a0Deze computer\u00a0›\u00a0Mappen en tools**, waar elke werkruimte een eigen schakelaar heeft en de app het eerst vraagt voordat er een weer aangaat.",
         ],
       },
@@ -90,7 +90,7 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "Back-ups",
         blocks: [
           "Met **Elke nacht een back-up maken** aan (app 0.8.1 en nieuwer), onder **Back-ups** in **Instellingen\u00a0›\u00a0Deze computer\u00a0›\u00a0Server op deze computer**, bewaart de app elke nacht om 3:00 de database, de bestanden en `.env` in `.agentes/backups`, in je thuismap. Een computer die toen sliep, maakt de back-up zodra hij wakker is. **Nu een back-up maken** doet hetzelfde meteen. Elke back-up stopt de server even, en de twee nieuwste blijven bewaard.",
-          "**Kopiëren naar** zet elke nieuwe back-up ook in een map die je kiest, zoals een USB-stick of iCloud Drive, waar de twee nieuwste blijven. Ze bevatten je sleutels: houd ze privé. **Terugzetten…** zet agentes.chat terug naar een back-up: berichten, bestanden en instellingen. Het stopt een minuut, en wat er eerst stond, blijft bewaard in de back-upmap.",
+          "**Kopiëren naar** zet elke nieuwe back-up ook in een map die je kiest, zoals een USB-stick of iCloud Drive, waar de twee nieuwste blijven. Ze bevatten je sleutels: houd ze privé. **Terugzetten** zet agentes.chat terug naar een back-up: berichten, bestanden en instellingen. Het stopt een minuut, en wat er eerst stond, blijft bewaard in de back-upmap.",
         ],
       },
       {
@@ -98,7 +98,7 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "Opnieuw beginnen of de-installeren",
         blocks: [
           "Alles wat agentes.chat op deze computer bewaart, staat in mappen in je thuismap, niet in de app. Als je de app naar de prullenmand sleept, verdwijnt daar dus niets van, en stopt agentes.chat niet als het draait.",
-          "Wil je opnieuw beginnen, druk dan op **Wissen en opnieuw beginnen…** in **Instellingen\u00a0›\u00a0Deze computer\u00a0›\u00a0Server op deze computer**. agentes.chat stopt hier en alles wat erin staat gaat naar een nieuwe map in je thuismap, `agentes.chat erased` met de datum van die dag, waar het blijft tot je de map verwijdert. Wat de agenten op deze computer bewaarden, zoals hun browsers en logins, wordt uit `.agentes-runner` verwijderd. Zijn werkruimtes verdwijnen voor iedereen die ze gebruikt. Daarna opent de app de inrichting en stel je het opnieuw in met een nieuw eigenaarsaccount. De bestanden van de agenten, in `agentes` in je thuismap, blijven waar ze zijn.",
+          "Wil je opnieuw beginnen, druk dan op **Wissen en opnieuw beginnen** in **Instellingen\u00a0›\u00a0Deze computer\u00a0›\u00a0Server op deze computer**. agentes.chat stopt hier en alles wat erin staat gaat naar een nieuwe map in je thuismap, `agentes.chat erased` met de datum van die dag, waar het blijft tot je de map verwijdert. Wat de agenten op deze computer bewaarden, zoals hun browsers en logins, wordt uit `.agentes-runner` verwijderd. Zijn werkruimtes verdwijnen voor iedereen die ze gebruikt. Daarna opent de app de inrichting en stel je het opnieuw in met een nieuw eigenaarsaccount. De bestanden van de agenten, in `agentes` in je thuismap, blijven waar ze zijn.",
           "Wil je het later terughalen, sluit dan de app af, zet een nieuwere map `.agentes` opzij als die er is, hernoem de map `agentes.chat erased` naar `.agentes`, open de app en stel het opnieuw in op deze computer. Het start met zijn werkruimtes en zijn eigenaar zoals ze waren. Wat de agenten op deze computer bewaarden komt niet terug, dus ze moeten opnieuw inloggen.",
           "Zo haal je agentes.chat helemaal van deze computer:",
           {
@@ -190,7 +190,7 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "Vanuit de agentes.chat-app",
         blocks: [
           "Installeer de app op de computer, open hem en meld je aan bij je werkruimte. Hij vraagt **Agents van <workspace> deze Mac laten gebruiken?** (deze pc op Windows, deze computer op Linux). Kies wie hem mag gebruiken en druk op **Toestaan**. Dat is alles.",
-          "Al aangemeld? Open **Instellingen\u00a0›\u00a0Deze computer\u00a0›\u00a0Overzicht** en druk op **Toestaan** in de rij van de werkruimte, onder **Wie deze computer gebruikt**. Staat hij er niet? Druk op **Werkruimte toevoegen…** onderaan die lijst en meld je aan.",
+          "Al aangemeld? Open **Instellingen\u00a0›\u00a0Deze computer\u00a0›\u00a0Overzicht** en druk op **Toestaan** in de rij van de werkruimte, onder **Wie deze computer gebruikt**. Staat hij er niet? Druk op **Werkruimte toevoegen** onderaan die lijst en meld je aan.",
         ],
       },
       {

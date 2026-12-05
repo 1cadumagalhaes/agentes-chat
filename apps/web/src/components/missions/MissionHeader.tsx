@@ -50,7 +50,7 @@ import { MissionSettingsDialog } from "./MissionSettings";
  * Row 1: back, the agent, the title once, the state, who programs and where,
  * "Missão · DM com Theo" / "Missão · #canal", then who takes part, Arquivos
  * and ⋯ (actions only: Pausar / Retomar, Parar agora, Compartilhar, Fechar
- * missão; then "Configurações da missão…" with the autonomy on the right). Row 2: the plan strip ("4 de 12 itens"), what runs (the
+ * missão; then "Configurações da missão" with the autonomy on the right). Row 2: the plan strip ("4 de 12 itens"), what runs (the
  * words, the face wearing its aura; nothing when nothing runs), what waits for you, how long, and
  * "N sessões ›" (the sessions dialog). Reading back through the conversation
  * folds it into one compact row (title, state, strip). It is the column's

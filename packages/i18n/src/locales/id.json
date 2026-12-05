@@ -2018,7 +2018,7 @@
     "back": "Kembali",
     "forward": "Maju",
     "reload": "Muat ulang",
-    "search": "Cari atau tanya…",
+    "search": "Cari atau tanya",
     "look": "Klik kanan",
     "lookOurs": "agentes.chat",
     "lookSystem": "Sistem",
@@ -2497,7 +2497,7 @@
     "group": "Departemen",
     "none": "Tanpa departemen",
     "newGroup": "Departemen baru",
-    "newFromAgent": "Departemen baru…",
+    "newFromAgent": "Departemen baru",
     "nameLabel": "Nama",
     "namePlaceholder": "Mis.: Penjualan",
     "create": "Buat departemen",
@@ -6411,7 +6411,7 @@
         "three": "Nyalakan Browser",
         "done": "Selesai. Halaman ini mendeteksinya sendiri, tidak perlu dimuat ulang.",
         "menuOpen": "Buka agentes",
-        "menuPrefs": "Pengaturan {{device}} ini…",
+        "menuPrefs": "Pengaturan {{device}} ini",
         "menuPause": "Jeda",
         "menuQuit": "Keluar",
         "tools": "Folder dan alat",
@@ -9713,7 +9713,7 @@
       "stop": "Hentikan",
       "stopHint": "menghentikan tugas yang berjalan lalu menjeda",
       "share": "Bagikan",
-      "close": "Tutup misi…"
+      "close": "Tutup misi"
     },
     "toast": {
       "start": "Rencana dimulai",
@@ -10128,11 +10128,11 @@
       "resumeHint": "Tugas dalam antrean bergerak lagi.",
       "stop": "Hentikan sekarang",
       "stopHint": "Menghentikan tugas yang berjalan dan menjeda misi.",
-      "share": "Bagikan…",
+      "share": "Bagikan",
       "shareHint": "Ajak seseorang untuk melihat atau memutuskan.",
       "close": "Tutup misi",
       "closeHint": "Mengakhiri misi. Tidak ada lagi yang berjalan.",
-      "settings": "Pengaturan misi…"
+      "settings": "Pengaturan misi"
     },
     "settings": {
       "eyebrow": "Misi",
@@ -11252,8 +11252,8 @@
       "ownerOf": "Hanya {{name}}",
       "admins": "Kamu dan admin",
       "adminsOf": "{{name}} dan admin",
-      "roles": "Peran…",
-      "people": "Orang…",
+      "roles": "Peran",
+      "people": "Orang",
       "everyone": "Semua",
       "replyOwner": "Hanya pemilik agen"
     }
@@ -11813,7 +11813,7 @@
     "inviteKeywords": "undang undangan anggota orang tim invite invitation member people team",
     "wikiPage": "halaman wiki",
     "wikiNew": "Halaman wiki baru",
-    "jump": "Buka…",
+    "jump": "Buka",
     "open": "Buka, atau tanya agen",
     "placeholder": "Buka, atau tanya agen…",
     "results": "Hasil",
@@ -13437,7 +13437,7 @@
     "folderEmptyText": "Letakkan file di sini atau unggah. Menyeret file ke folder akan memindahkannya ke sana.",
     "folderEmptyViewer": "File yang dimasukkan ke folder ini muncul di sini.",
     "move": "Pindahkan",
-    "moveToMenu": "Pindahkan ke…",
+    "moveToMenu": "Pindahkan ke",
     "moveTitle_other": "Pindahkan {{count}} item",
     "moveTo": "Folder",
     "moveSearch": "Cari folder",
@@ -18667,8 +18667,8 @@
             "color": "Warna · {{color}}",
             "photo": "Fotomu"
           },
-          "choose": "Pilih…",
-          "menu": "Latar percakapan…",
+          "choose": "Pilih",
+          "menu": "Latar percakapan",
           "preview": "Pratinjau",
           "usePhoto": "Gunakan foto ini",
           "dragHint": "Seret foto untuk memilih bagian yang terlihat",
@@ -20784,7 +20784,7 @@
     "card": {
       "title": "Hapus ruang kerja",
       "text": "{{name}} jadi hanya-baca untuk semua orang sekarang. Dihapus selamanya setelah 7 hari.",
-      "button": "Hapus ruang kerja…"
+      "button": "Hapus ruang kerja"
     },
     "title": "Hapus {{name}}?",
     "goes": {
@@ -20851,7 +20851,7 @@
     "menu": "Hapus akun",
     "card": {
       "text": "Menghapus akunmu dalam 7 hari, di semua ruang kerja.",
-      "button": "Hapus akun…"
+      "button": "Hapus akun"
     },
     "title": "Hapus seluruh akunmu?",
     "intro": "Ini menghapus seluruh akunmu, bukan hanya satu ruang kerja.",
@@ -21841,7 +21841,7 @@
       "twoRoles": "{{first}} dan {{second}}",
       "manyRoles_other": "{{count}} peran",
       "cantSee": "Tidak melihat dasbor ini",
-      "someRoles": "Beberapa peran…",
+      "someRoles": "Beberapa peran",
       "rolesNote": "Orang dengan peran ini bisa mengeditnya jika mereka juga melihatnya. Kamu dan admin selalu bisa."
     },
     "meta": {
@@ -22791,7 +22791,7 @@
       "fileFontsNote": "Berlaku untuk seluruh file. Teks yang punya font sendiri tetap memakainya.",
       "headingFont": "Font judul",
       "bodyFont": "Font teks",
-      "bring": "Ambil font dari Drive…",
+      "bring": "Ambil font dari Drive",
       "bringButton": "Ambil dari Drive",
       "bringTitle": "Ambil font dari Drive",
       "bringSearch": "Cari font di Drive",
@@ -23229,7 +23229,7 @@
       "more": "Lainnya",
       "menu": {
         "versions": "Versi",
-        "saveVersion": "Simpan versi…",
+        "saveVersion": "Simpan versi",
         "duplicate": "Duplikat",
         "showInDrive": "Tampilkan di Drive",
         "copyLink": "Salin tautan",

@@ -670,7 +670,7 @@ export const featureKeysEn = {
       tonight: "Tonight",
       tomorrowMorning: "Tomorrow morning",
     },
-    custom: "Pick a time…",
+    custom: "Pick a time",
     tomorrow: "Tomorrow",
     todayAt: "Today, {{time}}",
     tomorrowAt: "Tomorrow, {{time}}",
@@ -1690,7 +1690,7 @@ export const featureKeysEn = {
       /** Repetição's value for a rule only the written phrase says (every 2 weeks, several times a day…). */
       custom: "Your own way",
       /** The last choice under Repetição: the phrase field opens for anything the rows don't hold. */
-      write: "Write it your way…",
+      write: "Write it your way",
       day: "Day",
       /** A month's day in the Dia list ("Day 5"). */
       monthDay: "Day {{day}}",
@@ -3673,8 +3673,8 @@ export const featureKeysEn = {
       ownerOf: "Only {{name}}",
       admins: "You and admins",
       adminsOf: "{{name}} and admins",
-      roles: "Roles…",
-      people: "People…",
+      roles: "Roles",
+      people: "People",
       everyone: "Everyone",
       /** Atender todos's narrowest: only the owner of each agent on the account. */
       agentOwner: "Only the agent's owner",

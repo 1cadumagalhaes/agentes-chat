@@ -161,7 +161,7 @@ describe("setores on Equipe (ADR 0083, ADR 0148)", () => {
     await click(within(menu).getByRole("menuitemradio", { name: "Integrations" }));
     expect(calls(list.state, "agentGroups.move")).toEqual([[ADA_ID, { groupId: INTEGRATIONS }]]);
     // A new setor made from a row takes that agent.
-    await click(within(await openMenu("Opções de Atlas", table)).getByRole("menuitem", { name: "Novo setor…" }));
+    await click(within(await openMenu("Opções de Atlas", table)).getByRole("menuitem", { name: "Novo setor" }));
     const dialog = screen().getByRole("dialog", { name: "Novo setor" });
     await type(within(dialog).getByLabelText("Nome"), "Ops");
     await click(within(dialog).getByRole("button", { name: "Criar setor" }));

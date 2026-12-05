@@ -2177,7 +2177,7 @@
     "back": "Précédent",
     "forward": "Suivant",
     "reload": "Recharger",
-    "search": "Rechercher ou demander…",
+    "search": "Rechercher ou demander",
     "look": "Clic droit",
     "lookOurs": "agentes.chat",
     "lookSystem": "Système",
@@ -2672,7 +2672,7 @@
     "group": "Service",
     "none": "Sans service",
     "newGroup": "Nouveau service",
-    "newFromAgent": "Nouveau service…",
+    "newFromAgent": "Nouveau service",
     "nameLabel": "Nom",
     "namePlaceholder": "Ex. : Ventes",
     "create": "Créer le service",
@@ -6919,7 +6919,7 @@
         "three": "Activez Navigateur",
         "done": "C'est tout. Cette page le détecte toute seule, pas besoin de recharger.",
         "menuOpen": "Ouvrir agentes",
-        "menuPrefs": "Paramètres de ce {{device}}…",
+        "menuPrefs": "Paramètres de ce {{device}}",
         "menuPause": "Pause",
         "menuQuit": "Quitter",
         "tools": "Dossiers et outils",
@@ -10412,7 +10412,7 @@
       "stop": "Arrêter",
       "stopHint": "arrête les tâches en cours et met en pause",
       "share": "Partager",
-      "close": "Clore la mission…"
+      "close": "Clore la mission"
     },
     "toast": {
       "start": "Le plan a démarré",
@@ -10890,11 +10890,11 @@
       "resumeHint": "Les tâches en file d'attente repartent.",
       "stop": "Arrêter maintenant",
       "stopHint": "Interrompt les tâches en cours et met la mission en pause.",
-      "share": "Partager…",
+      "share": "Partager",
       "shareHint": "Faire venir quelqu'un pour voir ou décider.",
       "close": "Clore la mission",
       "closeHint": "Termine la mission. Plus rien ne tourne.",
-      "settings": "Paramètres de la mission…"
+      "settings": "Paramètres de la mission"
     },
     "settings": {
       "eyebrow": "Mission",
@@ -12116,8 +12116,8 @@
       "ownerOf": "Seulement {{name}}",
       "admins": "Vous et les admins",
       "adminsOf": "{{name}} et les admins",
-      "roles": "Rôles…",
-      "people": "Personnes…",
+      "roles": "Rôles",
+      "people": "Personnes",
       "everyone": "Tout le monde",
       "replyOwner": "Seulement le propriétaire de l'agent"
     }
@@ -12730,7 +12730,7 @@
     "inviteKeywords": "inviter invitation invitations membre membres personne personnes équipe invite member people team",
     "wikiPage": "page du wiki",
     "wikiNew": "Nouvelle page du wiki",
-    "jump": "Aller à…",
+    "jump": "Aller à",
     "open": "Aller à, ou demander à un agent",
     "placeholder": "Aller à, ou demander à un agent…",
     "results": "Résultats",
@@ -14484,7 +14484,7 @@
     "folderEmptyText": "Déposez des fichiers ici ou importez-les. Glisser un fichier sur un dossier l’y déplace.",
     "folderEmptyViewer": "Les fichiers placés dans ce dossier apparaissent ici.",
     "move": "Déplacer",
-    "moveToMenu": "Déplacer vers…",
+    "moveToMenu": "Déplacer vers",
     "moveTitle_one": "Déplacer {{count}} élément",
     "moveTitle_many": "Déplacer {{count}} éléments",
     "moveTitle_other": "Déplacer {{count}} éléments",
@@ -19884,8 +19884,8 @@
             "color": "Couleur · {{color}}",
             "photo": "Votre photo"
           },
-          "choose": "Choisir…",
-          "menu": "Fond de la conversation…",
+          "choose": "Choisir",
+          "menu": "Fond de la conversation",
           "preview": "Aperçu",
           "usePhoto": "Utiliser cette photo",
           "dragHint": "Faites glisser la photo pour choisir la partie visible",
@@ -22123,7 +22123,7 @@
     "card": {
       "title": "Supprimer l'espace de travail",
       "text": "{{name}} passe en lecture seule pour tout le monde dès maintenant. Il est supprimé définitivement après 7 jours.",
-      "button": "Supprimer l'espace de travail…"
+      "button": "Supprimer l'espace de travail"
     },
     "title": "Supprimer {{name}} ?",
     "goes": {
@@ -22190,7 +22190,7 @@
     "menu": "Supprimer le compte",
     "card": {
       "text": "Supprime votre compte dans 7 jours, dans tous les espaces de travail.",
-      "button": "Supprimer le compte…"
+      "button": "Supprimer le compte"
     },
     "title": "Supprimer tout votre compte ?",
     "intro": "Cela supprime tout votre compte, pas seulement un espace de travail.",
@@ -23262,7 +23262,7 @@
       "manyRoles_many": "{{count}} rôles",
       "manyRoles_other": "{{count}} rôles",
       "cantSee": "Ne voit pas ce tableau de bord",
-      "someRoles": "Certains rôles…",
+      "someRoles": "Certains rôles",
       "rolesNote": "Les personnes ayant ces rôles le modifient si elles le voient aussi. Vous et les admins, toujours."
     },
     "meta": {
@@ -24226,7 +24226,7 @@
       "fileFontsNote": "Elles s'appliquent à tout le fichier. Un texte qui a sa propre police la garde.",
       "headingFont": "Police des titres",
       "bodyFont": "Police du texte",
-      "bring": "Importer une police du Drive…",
+      "bring": "Importer une police du Drive",
       "bringButton": "Importer du Drive",
       "bringTitle": "Importer une police du Drive",
       "bringSearch": "Rechercher des polices dans le Drive",
@@ -24674,7 +24674,7 @@
       "more": "Plus",
       "menu": {
         "versions": "Versions",
-        "saveVersion": "Enregistrer une version…",
+        "saveVersion": "Enregistrer une version",
         "duplicate": "Dupliquer",
         "showInDrive": "Afficher dans le Drive",
         "copyLink": "Copier le lien",

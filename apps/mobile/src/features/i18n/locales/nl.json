@@ -607,7 +607,7 @@
       "tonight": "Vanavond",
       "tomorrowMorning": "Morgenochtend"
     },
-    "custom": "Kies een tijd…",
+    "custom": "Kies een tijd",
     "tomorrow": "Morgen",
     "todayAt": "Vandaag, {{time}}",
     "tomorrowAt": "Morgen, {{time}}",
@@ -1541,7 +1541,7 @@
     "create": "Aanmaken",
     "when": {
       "custom": "Op jouw manier",
-      "write": "Schrijf het op jouw manier…",
+      "write": "Schrijf het op jouw manier",
       "day": "Dag",
       "monthDay": "Dag {{day}}",
       "lastDay": "Laatste dag"
@@ -3357,8 +3357,8 @@
       "ownerOf": "Alleen {{name}}",
       "admins": "Jij en admins",
       "adminsOf": "{{name}} en admins",
-      "roles": "Rollen…",
-      "people": "Personen…",
+      "roles": "Rollen",
+      "people": "Personen",
       "everyone": "Iedereen",
       "agentOwner": "Alleen de eigenaar van de agent",
       "rolesCount_one": "{{count}} rol",

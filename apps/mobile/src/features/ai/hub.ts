@@ -29,7 +29,7 @@ import type { TFunction } from "i18next";
 
 export type Permission = keyof AccountPermissions;
 export const PERMISSIONS: readonly Permission[] = ["manage", "use", "reply"];
-/** Só você, Você e administradores, Cargos…, Pessoas…, Todos. */
+/** Só você, Você e administradores, Cargos, Pessoas, Todos. */
 export const AUDIENCE_MODES: readonly AccountAudienceMode[] = ["owner", "admins", "roles", "people", "everyone"];
 
 type Titled = Pick<MachineAccount, "label" | "named" | "mine" | "email" | "keyHint" | "provider">;

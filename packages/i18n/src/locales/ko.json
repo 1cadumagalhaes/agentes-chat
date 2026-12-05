@@ -2018,7 +2018,7 @@
     "back": "뒤로",
     "forward": "앞으로",
     "reload": "새로고침",
-    "search": "검색하거나 물어보기…",
+    "search": "검색하거나 물어보기",
     "look": "오른쪽 클릭",
     "lookOurs": "agentes.chat",
     "lookSystem": "시스템",
@@ -2497,7 +2497,7 @@
     "group": "부서",
     "none": "부서 없음",
     "newGroup": "새 부서",
-    "newFromAgent": "새 부서…",
+    "newFromAgent": "새 부서",
     "nameLabel": "이름",
     "namePlaceholder": "예: 영업",
     "create": "부서 만들기",
@@ -6387,7 +6387,7 @@
         "three": "브라우저 켜기",
         "done": "끝났어요. 새로고침하지 않아도 이 페이지가 알아서 감지해요.",
         "menuOpen": "agentes 열기",
-        "menuPrefs": "이 {{device}} 설정…",
+        "menuPrefs": "이 {{device}} 설정",
         "menuPause": "일시 중지",
         "menuQuit": "종료",
         "tools": "폴더와 도구",
@@ -9665,7 +9665,7 @@
       "stop": "중지",
       "stopHint": "실행 중인 작업을 멈추고 일시 중지해요",
       "share": "공유",
-      "close": "미션 종료…"
+      "close": "미션 종료"
     },
     "toast": {
       "start": "계획이 시작됐어요",
@@ -10072,11 +10072,11 @@
       "resumeHint": "대기 중인 작업이 다시 진행돼요.",
       "stop": "지금 중지",
       "stopHint": "실행 중인 작업을 중단하고 미션을 일시 중지해요.",
-      "share": "공유…",
+      "share": "공유",
       "shareHint": "누군가를 불러 보거나 결정하게 해요.",
       "close": "미션 종료",
       "closeHint": "미션을 끝내요. 더 이상 아무것도 실행되지 않아요.",
-      "settings": "미션 설정…"
+      "settings": "미션 설정"
     },
     "settings": {
       "eyebrow": "미션",
@@ -11190,8 +11190,8 @@
       "ownerOf": "{{name}} 님만",
       "admins": "나와 관리자",
       "adminsOf": "{{name}} 님과 관리자",
-      "roles": "역할…",
-      "people": "사람…",
+      "roles": "역할",
+      "people": "사람",
       "everyone": "모두",
       "replyOwner": "에이전트 소유자만"
     }
@@ -11748,7 +11748,7 @@
     "inviteKeywords": "초대 초대장 초대하기 멤버 사람 팀 동료",
     "wikiPage": "Wiki 페이지",
     "wikiNew": "새 Wiki 페이지",
-    "jump": "이동…",
+    "jump": "이동",
     "open": "이동하거나 에이전트에게 물어보기",
     "placeholder": "이동하거나 에이전트에게 물어보기…",
     "results": "결과",
@@ -13371,7 +13371,7 @@
     "folderEmptyText": "여기에 파일을 놓거나 업로드하세요. 파일을 폴더로 끌어다 놓으면 그 폴더로 옮겨져요.",
     "folderEmptyViewer": "이 폴더에 넣은 파일이 여기에 표시돼요.",
     "move": "이동",
-    "moveToMenu": "이동할 위치…",
+    "moveToMenu": "이동할 위치",
     "moveTitle_other": "항목 {{count}}개 이동",
     "moveTo": "폴더",
     "moveSearch": "폴더 검색",
@@ -18599,8 +18599,8 @@
             "color": "색상 · {{color}}",
             "photo": "내 사진"
           },
-          "choose": "선택…",
-          "menu": "대화 배경…",
+          "choose": "선택",
+          "menu": "대화 배경",
           "preview": "미리보기",
           "usePhoto": "이 사진 사용",
           "dragHint": "사진을 끌어서 보이는 부분을 고르세요",
@@ -20716,7 +20716,7 @@
     "card": {
       "title": "워크스페이스 삭제",
       "text": "지금 모두에게 {{name}}이(가) 읽기 전용이 돼요. 7일 후 영구적으로 삭제돼요.",
-      "button": "워크스페이스 삭제…"
+      "button": "워크스페이스 삭제"
     },
     "title": "{{name}}을(를) 삭제할까요?",
     "goes": {
@@ -20783,7 +20783,7 @@
     "menu": "계정 삭제",
     "card": {
       "text": "7일 후 모든 워크스페이스에서 계정을 삭제해요.",
-      "button": "계정 삭제…"
+      "button": "계정 삭제"
     },
     "title": "계정 전체를 삭제할까요?",
     "intro": "워크스페이스 하나가 아니라 계정 전체를 삭제해요.",
@@ -21727,7 +21727,7 @@
       "twoRoles": "{{first}}, {{second}}",
       "manyRoles_other": "역할 {{count}}개",
       "cantSee": "이 대시보드를 볼 수 없음",
-      "someRoles": "일부 역할…",
+      "someRoles": "일부 역할",
       "rolesNote": "이 역할이 있는 사람은 대시보드를 볼 수 있을 때 편집할 수 있어요. 나와 관리자는 항상 편집할 수 있어요."
     },
     "meta": {
@@ -22677,7 +22677,7 @@
       "fileFontsNote": "파일 전체에 적용됩니다. 자체 글꼴이 있는 텍스트는 그대로 유지됩니다.",
       "headingFont": "제목 글꼴",
       "bodyFont": "본문 글꼴",
-      "bring": "Drive에서 글꼴 가져오기…",
+      "bring": "Drive에서 글꼴 가져오기",
       "bringButton": "Drive에서 가져오기",
       "bringTitle": "Drive에서 글꼴 가져오기",
       "bringSearch": "Drive에서 글꼴 검색",
@@ -23115,7 +23115,7 @@
       "more": "더 보기",
       "menu": {
         "versions": "버전",
-        "saveVersion": "버전 저장…",
+        "saveVersion": "버전 저장",
         "duplicate": "복제",
         "showInDrive": "Drive에서 보기",
         "copyLink": "링크 복사",

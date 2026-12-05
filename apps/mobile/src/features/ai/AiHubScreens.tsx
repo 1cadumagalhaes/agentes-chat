@@ -296,7 +296,7 @@ export function AiAccountScreen({ accountId }: { accountId: string }) {
 }
 
 /**
- * The roles or the people of a permission (Cargos…, Pessoas…), each checked or not; Salvar keeps them, at least one.
+ * The roles or the people of a permission (Cargos, Pessoas), each checked or not; Salvar keeps them, at least one.
  */
 export function AccountAudienceScreen({
   accountId,

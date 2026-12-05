@@ -57,7 +57,7 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
         id: "another-workspace",
         heading: "Emprestar para outro workspace também",
         blocks: [
-          "Os workspaces do servidor que roda aqui já usam este computador, sem nada a fazer. Para um workspace de outro lugar usar também, como um no agentes.chat Cloud, aperte **Adicionar um workspace…** no fim de **Quem usa este computador**, em **Configurações\u00a0›\u00a0Este computador\u00a0›\u00a0Visão geral**, ou **Adicionar um servidor…** em **Configurações\u00a0›\u00a0Este computador\u00a0›\u00a0Ajustes do app**. Entre nesse workspace e aperte **Permitir** quando o app perguntar.",
+          "Os workspaces do servidor que roda aqui já usam este computador, sem nada a fazer. Para um workspace de outro lugar usar também, como um no agentes.chat Cloud, aperte **Adicionar um workspace** no fim de **Quem usa este computador**, em **Configurações\u00a0›\u00a0Este computador\u00a0›\u00a0Visão geral**, ou **Adicionar um servidor** em **Configurações\u00a0›\u00a0Este computador\u00a0›\u00a0Ajustes do app**. Entre nesse workspace e aperte **Permitir** quando o app perguntar.",
           "Cada workspace tem aqui os próprios agentes e pastas. Os **Comandos** também já vêm ligados para ele. Desligue na pergunta do app antes de apertar **Permitir**, ou depois em **Configurações\u00a0›\u00a0Este computador\u00a0›\u00a0Pastas e ferramentas**, onde cada workspace tem a própria chave e o app pergunta antes de ligar de novo.",
         ],
       },
@@ -89,7 +89,7 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
         heading: "Backup",
         blocks: [
           "Com **Fazer backup toda noite** ligado (app 0.8.1 ou mais novo), em **Cópias de segurança**, em **Configurações\u00a0›\u00a0Este computador\u00a0›\u00a0Servidor neste computador**, o app guarda o banco de dados, os arquivos e o `.env` em `.agentes/backups`, na sua pasta pessoal, toda noite às 3:00. Um computador que estava dormindo faz o backup quando acorda. **Fazer backup agora** faz o mesmo na hora. Cada backup para o servidor por um instante, e os dois mais novos ficam.",
-          "**Copiar para** também põe cada backup novo numa pasta que você escolhe, como um pendrive ou o iCloud Drive, onde os dois mais novos ficam. Eles guardam as suas chaves: mantenha em sigilo. **Restaurar…** volta o agentes.chat para um backup: mensagens, arquivos e ajustes. Ele para por um minuto, e o que havia antes fica guardado na pasta de backups.",
+          "**Copiar para** também põe cada backup novo numa pasta que você escolhe, como um pendrive ou o iCloud Drive, onde os dois mais novos ficam. Eles guardam as suas chaves: mantenha em sigilo. **Restaurar** volta o agentes.chat para um backup: mensagens, arquivos e ajustes. Ele para por um minuto, e o que havia antes fica guardado na pasta de backups.",
         ],
       },
       {
@@ -97,7 +97,7 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
         heading: "Começar de novo ou desinstalar",
         blocks: [
           "Tudo o que o agentes.chat guarda neste computador fica em pastas da sua pasta pessoal, não dentro do app. Por isso, mandar o app para a Lixeira não apaga nada disso, e não para o agentes.chat se ele estiver rodando.",
-          "Para começar de novo, aperte **Apagar e começar de novo…** em **Configurações\u00a0›\u00a0Este computador\u00a0›\u00a0Servidor neste computador**. Ele para o agentes.chat aqui e leva tudo o que ele guarda para uma pasta nova na sua pasta pessoal, chamada `agentes.chat erased` com a data do dia, onde fica até você apagar. O que os agentes dele guardavam neste computador, como os navegadores e logins deles, é apagado de `.agentes-runner`. Os workspaces dele somem para todos que os usam. Depois o app abre a configuração, e você configura de novo, com uma nova conta de dono. Os arquivos dos agentes, em `agentes` na sua pasta pessoal, ficam onde estão.",
+          "Para começar de novo, aperte **Apagar e começar de novo** em **Configurações\u00a0›\u00a0Este computador\u00a0›\u00a0Servidor neste computador**. Ele para o agentes.chat aqui e leva tudo o que ele guarda para uma pasta nova na sua pasta pessoal, chamada `agentes.chat erased` com a data do dia, onde fica até você apagar. O que os agentes dele guardavam neste computador, como os navegadores e logins deles, é apagado de `.agentes-runner`. Os workspaces dele somem para todos que os usam. Depois o app abre a configuração, e você configura de novo, com uma nova conta de dono. Os arquivos dos agentes, em `agentes` na sua pasta pessoal, ficam onde estão.",
           "Para trazer de volta depois, saia do app, tire do caminho uma pasta `.agentes` mais nova, se houver, renomeie a pasta `agentes.chat erased` para `.agentes`, abra o app e configure de novo neste computador. Ele volta com os workspaces e o dono como estavam. O que os agentes guardavam neste computador não volta, então eles precisam entrar de novo nas contas.",
           "Para tirar o agentes.chat deste computador por completo:",
           {
@@ -187,7 +187,7 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
         heading: "Pelo app do agentes.chat",
         blocks: [
           "Instale o app no computador, abra e entre no seu workspace. Ele pergunta **Deixar os agentes de <workspace> usarem este Mac?** (este PC no Windows, este computador no Linux). Escolha quem pode usar e aperte **Permitir**. Só isso.",
-          "Já entrou? Abra **Configurações\u00a0›\u00a0Este computador\u00a0›\u00a0Visão geral** e aperte **Permitir** na linha do workspace, em **Quem usa este computador**. Não está lá? Aperte **Adicionar um workspace…** no fim dessa lista e entre.",
+          "Já entrou? Abra **Configurações\u00a0›\u00a0Este computador\u00a0›\u00a0Visão geral** e aperte **Permitir** na linha do workspace, em **Quem usa este computador**. Não está lá? Aperte **Adicionar um workspace** no fim dessa lista e entre.",
         ],
       },
       {

@@ -58,7 +58,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "another-workspace",
         heading: "Prestalo anche a un altro spazio di lavoro",
         blocks: [
-          "Gli spazi di lavoro del server che fai girare qui usano questo computer da soli. Per farlo usare anche a uno spazio di lavoro altrove, come uno su agentes.chat Cloud, premi **Aggiungi uno spazio di lavoro…** in fondo a **Chi usa questo computer**, in **Impostazioni\u00a0›\u00a0Questo computer\u00a0›\u00a0Panoramica**, oppure **Aggiungi un server…** in **Impostazioni\u00a0›\u00a0Questo computer\u00a0›\u00a0Impostazioni dell'app**. Accedi a quello spazio di lavoro e premi **Consenti** quando l’app lo chiede.",
+          "Gli spazi di lavoro del server che fai girare qui usano questo computer da soli. Per farlo usare anche a uno spazio di lavoro altrove, come uno su agentes.chat Cloud, premi **Aggiungi uno spazio di lavoro** in fondo a **Chi usa questo computer**, in **Impostazioni\u00a0›\u00a0Questo computer\u00a0›\u00a0Panoramica**, oppure **Aggiungi un server** in **Impostazioni\u00a0›\u00a0Questo computer\u00a0›\u00a0Impostazioni dell'app**. Accedi a quello spazio di lavoro e premi **Consenti** quando l’app lo chiede.",
           "Ogni spazio di lavoro ha qui i suoi agenti e le sue cartelle. Anche per lui i **Comandi** sono attivi fin dall’inizio. Disattivali nella domanda dell’app prima di premere **Consenti**, o più tardi in **Impostazioni\u00a0›\u00a0Questo computer\u00a0›\u00a0Cartelle e strumenti**, dove ogni spazio di lavoro ha il suo interruttore e l’app chiede conferma prima di riattivarne uno.",
         ],
       },
@@ -90,7 +90,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "Backup",
         blocks: [
           "Con **Fai un backup ogni notte** attivo (app 0.8.1 e successive), sotto **Backup del server** in **Impostazioni\u00a0›\u00a0Questo computer\u00a0›\u00a0Server su questo computer**, l’app salva ogni notte alle 3:00 il database, i file e `.env` in `.agentes/backups`, nella tua cartella personale. Un computer che dormiva a quell’ora fa il backup appena si risveglia. **Fai il backup ora** fa lo stesso subito. Ogni backup ferma il server per un momento, e restano i due più recenti.",
-          "**Copia in** mette anche ogni nuovo backup in una cartella che scegli, come una chiavetta USB o iCloud Drive, dove restano i due più recenti. Contengono le tue chiavi: tienili privati. **Ripristina…** riporta agentes.chat a un backup: messaggi, file e impostazioni. Si ferma per un minuto, e quello che c’era prima resta nella cartella dei backup.",
+          "**Copia in** mette anche ogni nuovo backup in una cartella che scegli, come una chiavetta USB o iCloud Drive, dove restano i due più recenti. Contengono le tue chiavi: tienili privati. **Ripristina** riporta agentes.chat a un backup: messaggi, file e impostazioni. Si ferma per un minuto, e quello che c’era prima resta nella cartella dei backup.",
         ],
       },
       {
@@ -98,7 +98,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "Ricominciare o disinstallare",
         blocks: [
           "Tutto ciò che agentes.chat tiene su questo computer sta in cartelle della tua cartella personale, non dentro l’app. Quindi spostare l’app nel Cestino non ne elimina niente, e non ferma agentes.chat se è in funzione.",
-          "Per ricominciare, premi **Cancella e ricomincia da capo…** in **Impostazioni\u00a0›\u00a0Questo computer\u00a0›\u00a0Server su questo computer**. agentes.chat si ferma qui e tutto ciò che contiene viene spostato in una nuova cartella della tua cartella personale, chiamata `agentes.chat erased` con la data del giorno, dove resta finché non la elimini. Ciò che i suoi agenti tenevano su questo computer, come i loro browser e accessi, viene eliminato da `.agentes-runner`. I suoi spazi di lavoro spariscono per tutti quelli che li usano. Poi l’app apre la sua configurazione e lo configuri di nuovo con un nuovo account proprietario. I file degli agenti, in `agentes` nella tua cartella personale, restano dove sono.",
+          "Per ricominciare, premi **Cancella e ricomincia da capo** in **Impostazioni\u00a0›\u00a0Questo computer\u00a0›\u00a0Server su questo computer**. agentes.chat si ferma qui e tutto ciò che contiene viene spostato in una nuova cartella della tua cartella personale, chiamata `agentes.chat erased` con la data del giorno, dove resta finché non la elimini. Ciò che i suoi agenti tenevano su questo computer, come i loro browser e accessi, viene eliminato da `.agentes-runner`. I suoi spazi di lavoro spariscono per tutti quelli che li usano. Poi l’app apre la sua configurazione e lo configuri di nuovo con un nuovo account proprietario. I file degli agenti, in `agentes` nella tua cartella personale, restano dove sono.",
           "Per riaverlo più tardi, esci dall’app, sposta altrove una cartella `.agentes` più recente, se c’è, rinomina la cartella `agentes.chat erased` in `.agentes`, poi apri l’app e configuralo di nuovo su questo computer. Riparte con i suoi spazi di lavoro e il suo proprietario com’erano. Ciò che i suoi agenti tenevano su questo computer non torna, quindi devono accedere di nuovo.",
           "Per togliere del tutto agentes.chat da questo computer:",
           {
@@ -188,7 +188,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "Dall’app agentes.chat",
         blocks: [
           "Installa l’app sul computer, aprila e accedi al tuo spazio di lavoro. Ti chiede **Lasciare che gli agenti di <workspace> usino questo Mac?** (questo PC su Windows, questo computer su Linux). Scegli chi può usarlo e premi **Consenti**. Tutto qui.",
-          "Hai già fatto l’accesso? Apri **Impostazioni\u00a0›\u00a0Questo computer\u00a0›\u00a0Panoramica** e premi **Consenti** nella riga dello spazio di lavoro, sotto **Chi usa questo computer**. Non c’è? Premi **Aggiungi uno spazio di lavoro…** in fondo a quell’elenco e accedi.",
+          "Hai già fatto l’accesso? Apri **Impostazioni\u00a0›\u00a0Questo computer\u00a0›\u00a0Panoramica** e premi **Consenti** nella riga dello spazio di lavoro, sotto **Chi usa questo computer**. Non c’è? Premi **Aggiungi uno spazio di lavoro** in fondo a quell’elenco e accedi.",
         ],
       },
       {

@@ -5165,7 +5165,7 @@
     "value": "Reload"
   },
   "contextMenu.search": {
-    "value": "Search or ask…"
+    "value": "Search or ask"
   },
   "contextMenu.look": {
     "value": "Right click"
@@ -6416,7 +6416,7 @@
     "value": "New department"
   },
   "agentGroups.newFromAgent": {
-    "value": "New department…"
+    "value": "New department"
   },
   "agentGroups.nameLabel": {
     "value": "Name"
@@ -16433,7 +16433,7 @@
     "value": "Open agentes"
   },
   "agentPage.work.steps.menuPrefs": {
-    "value": "This {{device}} settings…"
+    "value": "This {{device}} settings"
   },
   "agentPage.work.steps.menuPause": {
     "value": "Pause"
@@ -24376,7 +24376,7 @@
     "value": "Share"
   },
   "missions.actions.close": {
-    "value": "Close mission…"
+    "value": "Close mission"
   },
   "missions.toast.start": {
     "value": "The plan started"
@@ -25505,7 +25505,7 @@
     "value": "Interrupts the running tasks and pauses the mission."
   },
   "missions.menu.share": {
-    "value": "Share…"
+    "value": "Share"
   },
   "missions.menu.shareHint": {
     "value": "Bring someone in to see or decide."
@@ -25517,7 +25517,7 @@
     "value": "Ends the mission. Nothing else runs."
   },
   "missions.menu.settings": {
-    "value": "Mission settings…"
+    "value": "Mission settings"
   },
   "missions.settings.eyebrow": {
     "value": "Mission"
@@ -28417,10 +28417,10 @@
     "value": "{{name}} and admins"
   },
   "aiHub.modes.roles": {
-    "value": "Roles…"
+    "value": "Roles"
   },
   "aiHub.modes.people": {
-    "value": "People…"
+    "value": "People"
   },
   "aiHub.modes.everyone": {
     "value": "Everyone"
@@ -29821,7 +29821,7 @@
     "value": "New wiki page"
   },
   "palette.jump": {
-    "value": "Go to…"
+    "value": "Go to"
   },
   "palette.open": {
     "value": "Go to, or ask an agent"
@@ -34116,7 +34116,7 @@
     "value": "Move"
   },
   "drive.moveToMenu": {
-    "value": "Move to…"
+    "value": "Move to"
   },
   "drive.moveTitle": {
     "value": {
@@ -47418,10 +47418,10 @@
     "value": "Your photo"
   },
   "settings.account.chat.wallpaper.choose": {
-    "value": "Choose…"
+    "value": "Choose"
   },
   "settings.account.chat.wallpaper.menu": {
-    "value": "Conversation background…"
+    "value": "Conversation background"
   },
   "settings.account.chat.wallpaper.preview": {
     "value": "Preview"
@@ -52521,7 +52521,7 @@
     "value": "{{name}} turns read-only for everyone now. It's deleted for good after 7 days."
   },
   "deleteOrg.card.button": {
-    "value": "Delete workspace…"
+    "value": "Delete workspace"
   },
   "deleteOrg.title": {
     "value": "Delete {{name}}?"
@@ -52680,7 +52680,7 @@
     "value": "Deletes your account in 7 days, in every workspace."
   },
   "deleteAccount.card.button": {
-    "value": "Delete account…"
+    "value": "Delete account"
   },
   "deleteAccount.title": {
     "value": "Delete your whole account?"
@@ -54961,7 +54961,7 @@
     "value": "Doesn't see this dashboard"
   },
   "dashboards.edit.someRoles": {
-    "value": "Some roles…"
+    "value": "Some roles"
   },
   "dashboards.edit.rolesNote": {
     "value": "People with these roles edit it when they also see it. You and admins always do."
@@ -57155,7 +57155,7 @@
     "value": "Text font"
   },
   "live.type.bring": {
-    "value": "Bring a font from the Drive…"
+    "value": "Bring a font from the Drive"
   },
   "live.type.bringButton": {
     "value": "Bring from the Drive"
@@ -58205,7 +58205,7 @@
     "value": "Versions"
   },
   "live.shell.menu.saveVersion": {
-    "value": "Save version…"
+    "value": "Save version"
   },
   "live.shell.menu.duplicate": {
     "value": "Duplicate"

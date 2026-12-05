@@ -2018,7 +2018,7 @@
     "back": "戻る",
     "forward": "進む",
     "reload": "再読み込み",
-    "search": "検索または質問…",
+    "search": "検索または質問",
     "look": "右クリック",
     "lookOurs": "agentes.chat",
     "lookSystem": "システム",
@@ -2497,7 +2497,7 @@
     "group": "部署",
     "none": "部署なし",
     "newGroup": "新しい部署",
-    "newFromAgent": "新しい部署…",
+    "newFromAgent": "新しい部署",
     "nameLabel": "名前",
     "namePlaceholder": "例: 営業",
     "create": "部署を作成",
@@ -6389,7 +6389,7 @@
         "three": "「ブラウザ」をオンにする",
         "done": "これで完了です。このページは自動で検知するので、再読み込みは不要です。",
         "menuOpen": "agentesを開く",
-        "menuPrefs": "この{{device}}の設定…",
+        "menuPrefs": "この{{device}}の設定",
         "menuPause": "一時停止",
         "menuQuit": "終了",
         "tools": "フォルダとツール",
@@ -9669,7 +9669,7 @@
       "stop": "停止",
       "stopHint": "実行中のタスクを止めて一時停止します",
       "share": "共有",
-      "close": "ミッションを終了…"
+      "close": "ミッションを終了"
     },
     "toast": {
       "start": "計画を開始しました",
@@ -10077,11 +10077,11 @@
       "resumeHint": "待機中のタスクが再び動き出します。",
       "stop": "今すぐ停止",
       "stopHint": "実行中のタスクを中断し、ミッションを一時停止します。",
-      "share": "共有…",
+      "share": "共有",
       "shareHint": "見たり判断したりする人を招きます。",
       "close": "ミッションを終了",
       "closeHint": "ミッションを終えます。以降は何も実行されません。",
-      "settings": "ミッションの設定…"
+      "settings": "ミッションの設定"
     },
     "settings": {
       "eyebrow": "ミッション",
@@ -11196,8 +11196,8 @@
       "ownerOf": "{{name}}さんだけ",
       "admins": "あなたと管理者",
       "adminsOf": "{{name}}さんと管理者",
-      "roles": "ロール…",
-      "people": "メンバー…",
+      "roles": "ロール",
+      "people": "メンバー",
       "everyone": "全員",
       "replyOwner": "エージェントの所有者だけ"
     }
@@ -11754,7 +11754,7 @@
     "inviteKeywords": "invite 招待 しょうたい メンバー 人 チーム 参加",
     "wikiPage": "Wikiページ",
     "wikiNew": "新しいWikiページ",
-    "jump": "移動…",
+    "jump": "移動",
     "open": "移動、またはエージェントに質問",
     "placeholder": "移動、またはエージェントに質問…",
     "results": "結果",
@@ -13377,7 +13377,7 @@
     "folderEmptyText": "ここにファイルをドロップするか、アップロードしてください。ファイルをフォルダにドラッグすると移動します。",
     "folderEmptyViewer": "このフォルダに入れたファイルがここに表示されます。",
     "move": "移動",
-    "moveToMenu": "移動先…",
+    "moveToMenu": "移動先",
     "moveTitle_other": "{{count}} 件を移動",
     "moveTo": "フォルダ",
     "moveSearch": "フォルダを検索",
@@ -18607,8 +18607,8 @@
             "color": "カラー · {{color}}",
             "photo": "あなたの写真"
           },
-          "choose": "選ぶ…",
-          "menu": "会話の背景…",
+          "choose": "選ぶ",
+          "menu": "会話の背景",
           "preview": "プレビュー",
           "usePhoto": "この写真を使う",
           "dragHint": "写真をドラッグして表示する部分を選びます",
@@ -20724,7 +20724,7 @@
     "card": {
       "title": "ワークスペースを削除",
       "text": "{{name}}は今すぐ全員に対して閲覧のみになります。7日後に完全に削除されます。",
-      "button": "ワークスペースを削除…"
+      "button": "ワークスペースを削除"
     },
     "title": "{{name}}を削除しますか？",
     "goes": {
@@ -20791,7 +20791,7 @@
     "menu": "アカウントを削除",
     "card": {
       "text": "7日後に、すべてのワークスペースでアカウントを削除します。",
-      "button": "アカウントを削除…"
+      "button": "アカウントを削除"
     },
     "title": "アカウント全体を削除しますか？",
     "intro": "ワークスペース1つではなく、アカウント全体を削除します。",
@@ -21735,7 +21735,7 @@
       "twoRoles": "{{first}}と{{second}}",
       "manyRoles_other": "{{count}}個のロール",
       "cantSee": "このダッシュボードを見られません",
-      "someRoles": "一部のロール…",
+      "someRoles": "一部のロール",
       "rolesNote": "これらのロールを持つ人は、ダッシュボードを見られる場合に編集できます。あなたと管理者はいつでも編集できます。"
     },
     "meta": {
@@ -22685,7 +22685,7 @@
       "fileFontsNote": "ファイル全体に適用されます。独自のフォントを持つテキストはそのままです。",
       "headingFont": "見出しのフォント",
       "bodyFont": "本文のフォント",
-      "bring": "Driveからフォントを取り込む…",
+      "bring": "Driveからフォントを取り込む",
       "bringButton": "Driveから取り込む",
       "bringTitle": "Driveからフォントを取り込む",
       "bringSearch": "Driveのフォントを検索",
@@ -23123,7 +23123,7 @@
       "more": "その他",
       "menu": {
         "versions": "バージョン",
-        "saveVersion": "バージョンを保存…",
+        "saveVersion": "バージョンを保存",
         "duplicate": "複製",
         "showInDrive": "Driveで表示",
         "copyLink": "リンクをコピー",

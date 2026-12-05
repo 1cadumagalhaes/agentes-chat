@@ -591,7 +591,7 @@
       "tonight": "今晚",
       "tomorrowMorning": "明天早上"
     },
-    "custom": "选择时间…",
+    "custom": "选择时间",
     "tomorrow": "明天",
     "todayAt": "今天 {{time}}",
     "tomorrowAt": "明天 {{time}}",
@@ -1451,7 +1451,7 @@
     "create": "创建",
     "when": {
       "custom": "自定义",
-      "write": "用自己的话写…",
+      "write": "用自己的话写",
       "day": "日",
       "monthDay": "{{day}} 日",
       "lastDay": "最后一天"
@@ -3219,8 +3219,8 @@
       "ownerOf": "仅 {{name}}",
       "admins": "你和管理员",
       "adminsOf": "{{name}} 和管理员",
-      "roles": "角色…",
-      "people": "成员…",
+      "roles": "角色",
+      "people": "成员",
       "everyone": "所有人",
       "agentOwner": "仅智能体的所有者",
       "rolesCount_other": "{{count}} 个角色",

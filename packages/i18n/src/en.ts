@@ -2305,7 +2305,7 @@ export const en = {
     back: "Back",
     forward: "Forward",
     reload: "Reload",
-    search: "Search or ask…",
+    search: "Search or ask",
     look: "Right click",
     lookOurs: "agentes.chat",
     lookSystem: "System",
@@ -2809,7 +2809,7 @@ export const en = {
     group: "Department",
     none: "No department",
     newGroup: "New department",
-    newFromAgent: "New department…",
+    newFromAgent: "New department",
     nameLabel: "Name",
     namePlaceholder: "E.g. Sales",
     create: "Create department",
@@ -7357,7 +7357,7 @@ export const en = {
         three: "Turn on Browser",
         done: "That's it. This page notices on its own, no reload needed.",
         menuOpen: "Open agentes",
-        menuPrefs: "This {{device}} settings…",
+        menuPrefs: "This {{device}} settings",
         menuPause: "Pause",
         menuQuit: "Quit",
         tools: "Folders and tools",
@@ -10820,7 +10820,7 @@ export const en = {
       stop: "Stop",
       stopHint: "stops the running tasks and pauses",
       share: "Share",
-      close: "Close mission…",
+      close: "Close mission",
     },
     toast: {
       start: "The plan started",
@@ -11258,11 +11258,11 @@ export const en = {
       resumeHint: "The queued tasks move again.",
       stop: "Stop now",
       stopHint: "Interrupts the running tasks and pauses the mission.",
-      share: "Share…",
+      share: "Share",
       shareHint: "Bring someone in to see or decide.",
       close: "Close mission",
       closeHint: "Ends the mission. Nothing else runs.",
-      settings: "Mission settings…",
+      settings: "Mission settings",
     },
     settings: {
       eyebrow: "Mission",
@@ -12384,8 +12384,8 @@ export const en = {
       ownerOf: "Only {{name}}",
       admins: "You and admins",
       adminsOf: "{{name}} and admins",
-      roles: "Roles…",
-      people: "People…",
+      roles: "Roles",
+      people: "People",
       everyone: "Everyone",
       replyOwner: "Only the agent's owner",
     },
@@ -13033,7 +13033,7 @@ export const en = {
     inviteKeywords: "invite invitation invitations member members person people team convidar",
     wikiPage: "wiki page",
     wikiNew: "New wiki page",
-    jump: "Go to…",
+    jump: "Go to",
     open: "Go to, or ask an agent",
     placeholder: "Go to, or ask an agent…",
     results: "Results",
@@ -14771,7 +14771,7 @@ export const en = {
     folderEmptyText: "Drop files here, or upload them. Dragging a file onto a folder moves it.",
     folderEmptyViewer: "Files put in this folder show up here.",
     move: "Move",
-    moveToMenu: "Move to…",
+    moveToMenu: "Move to",
     moveTitle_one: "Move {{count}} item",
     moveTitle_other: "Move {{count}} items",
     moveTo: "Folders",
@@ -20263,8 +20263,8 @@ export const en = {
             color: "Color · {{color}}",
             photo: "Your photo",
           },
-          choose: "Choose…",
-          menu: "Conversation background…",
+          choose: "Choose",
+          menu: "Conversation background",
           preview: "Preview",
           usePhoto: "Use this photo",
           dragHint: "Drag the photo to choose the part that shows",
@@ -22619,7 +22619,7 @@ export const en = {
     card: {
       title: "Delete workspace",
       text: "{{name}} turns read-only for everyone now. It's deleted for good after 7 days.",
-      button: "Delete workspace…",
+      button: "Delete workspace",
     },
     title: "Delete {{name}}?",
     goes: {
@@ -22706,7 +22706,7 @@ export const en = {
     /** Sua conta's last card: its title is `menu`. */
     card: {
       text: "Deletes your account in 7 days, in every workspace.",
-      button: "Delete account…",
+      button: "Delete account",
     },
     title: "Delete your whole account?",
     intro: "This deletes your whole account, not just one workspace.",
@@ -23274,7 +23274,7 @@ export const en = {
     /** Its computer's app is too old for the session's folder: the shell started in the agent's own. */
     agentFolder: "The terminal opened in the agent's folder. Update the computer to open it in the session's folder.",
   },
-  /** Agora (ADR 0128 addendum): the whole workspace's work in one place, a button beside "Go to…" and its list. */
+  /** Agora (ADR 0128 addendum): the whole workspace's work in one place, a button beside "Go to" and its list. */
   agora: {
     label: "Now",
     /** Its tip, one line each. */
@@ -23765,7 +23765,7 @@ export const en = {
       /** Beside a role whose people don't see the dashboard: they can't edit it either. */
       cantSee: "Doesn't see this dashboard",
       /** Phone: the last choice of the "Who edits" menu, which opens the list of roles. */
-      someRoles: "Some roles…",
+      someRoles: "Some roles",
       rolesNote: "People with these roles edit it when they also see it. You and admins always do.",
     },
     meta: {
@@ -24800,7 +24800,7 @@ export const en = {
       fileFontsNote: "They apply to the whole file. A text with a font of its own keeps it.",
       headingFont: "Heading font",
       bodyFont: "Text font",
-      bring: "Bring a font from the Drive…",
+      bring: "Bring a font from the Drive",
       bringButton: "Bring from the Drive",
       bringTitle: "Bring a font from the Drive",
       bringSearch: "Search the Drive's fonts",
@@ -25278,7 +25278,7 @@ export const en = {
       more: "More",
       menu: {
         versions: "Versions",
-        saveVersion: "Save version…",
+        saveVersion: "Save version",
         duplicate: "Duplicate",
         showInDrive: "Show in the Drive",
         copyLink: "Copy link",
