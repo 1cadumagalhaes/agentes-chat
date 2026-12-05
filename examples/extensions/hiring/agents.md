@@ -21,17 +21,19 @@ note's `candidate` is the candidate's id.
   takes candidates. First look for the same person among that job's candidates by email or name, and update that
   record if they're there. Otherwise start them at `stage` "applied" with `stageSince` today, and fill `source` when
   you know it.
-- To screen a candidate, read the candidate, their job (find it by its id) and their notes, then add one note with
-  `kind` "screening": strengths, concerns about the work, questions to ask in the interview, and the stage you
-  suggest. Fill `summary` with a few lines if it is empty.
+- To screen a candidate, read the candidate, their job (find it by its id) and their notes. When a screen asks you in
+  place, answer with the summary and the note; the person saves them. Asked in the chat, add one note with `kind`
+  "screening": strengths, concerns about the work, questions to ask in the interview, and the stage you suggest. Fill
+  `summary` with a few lines if it is empty.
 - To schedule an interview, find the candidate first, then create the interview with their id in `candidate`, their
   name in `candidateName`, the date and time in `when` (ISO, with the time zone), the `kind`, the `interviewer` and
   `result` "pending". A clash is another interview of the same interviewer or candidate less than an hour before or
   after: check for one, and confirm the time with a person before creating it. Then move the candidate as the
   Schedule screen does: a screening call takes someone at applied to screening, and any other kind takes someone at
   applied or screening to interview, with `stageSince` set.
-- To sum up feedback, read the candidate's interviews and add one note with `kind` "feedback": what each interviewer
-  saw, where they agree and where they don't. Don't change an interview's `result` or `feedback`: they belong to the
+- To sum up feedback, read the candidate's interviews: what each interviewer saw, where they agree and where they
+  don't. When a screen asks you in place, answer with the summary; the person saves it as a note. Asked in the chat,
+  add it as one note with `kind` "feedback". Don't change an interview's `result` or `feedback`: they belong to the
   person who interviewed.
 - Notes are the candidate's record: add new ones, and never change or empty an existing note, yours included; a
   correction is a new note.

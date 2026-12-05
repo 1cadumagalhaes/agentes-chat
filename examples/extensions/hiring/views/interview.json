@@ -66,12 +66,20 @@
             "visible": "=data.interview.result == 'pending' && data.interview.when > now() && includes(['applied', 'screening', 'interview', 'offer'], data.candidate.stage)",
             "on": {
               "press": {
-                "ask": {
+                "agent.run": {
                   "t": "interview.prepareText",
                   "kind": "=lower(label('interviews', 'kind', data.interview.kind))",
                   "name": "=data.candidate.name ?? data.interview.candidateName",
                   "when": "=date(data.interview.when, 'datetime')"
-                }
+                },
+                "table": "interviews",
+                "id": "=params.id",
+                "returns": "notes.body",
+                "apply": {
+                  "data.insert": "notes",
+                  "values": { "candidate": "=data.interview.candidate", "body": "=answer", "kind": "note" }
+                },
+                "applyLabel": { "t": "interview.saveQuestions" }
               }
             }
           },

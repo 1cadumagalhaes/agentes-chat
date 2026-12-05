@@ -229,8 +229,8 @@ describe("starting", () => {
 
   test("an install that wasn't allowed to ask agents, or a table agents can't read, is refused", async () => {
     f = await setup();
-    // The plain example declares no `agent.run`: nobody consented to it asking agents.
-    const plain = await installFiles(f, exampleFiles("support"));
+    // The courses example declares no `agent.run`: nobody consented to it asking agents.
+    const plain = await installFiles(f, exampleFiles("courses"));
     const { ticket } = await installScreen(f, {
       files: screenPackage((files) => {
         const manifest = JSON.parse(files.get("extension.json") ?? "{}");

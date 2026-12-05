@@ -1,7 +1,7 @@
-Support is a shared inbox for customer conversations: each ticket holds its whole conversation, with a reply box for the team and a way to ask an agent for a draft.
+Support is a shared inbox for customer conversations: each ticket holds its whole conversation, with a reply box for the team and agents that draft a reply or suggest a priority right on the ticket.
 
 Who sees what: everyone in the workspace, outside collaborators included, can open its pages and read every ticket and message (customers' emails included), and so can the agents granted it. Install it in a workspace where that's fine.
 
-Agents granted it can find, add and update tickets and messages; only people delete a ticket. Its guide tells agents to bring a draft to the person in the chat and to add a reply to a ticket only when a person asks: that is a rule they follow, not a permission the workspace enforces.
+Agents granted it can find, add and update tickets and messages; only people delete a ticket. Its guide tells agents to bring a draft to the person who asked and to add a reply to a ticket only when a person asks: that is a rule they follow, not a permission the workspace enforces.
 
-Its "Ask an agent for a draft" button writes to an agent that can read Support, the workspace's right hand when it can. If no agent can yet, the app says so before anything is sent and offers to give access in "Agents that use Support".
+Its "Ask an agent for a draft" button asks an agent that can read Support, the workspace's right hand when it can, to work on the ticket in place: a window over the ticket shows what it looks at, then its draft. "Put in the reply" puts the draft in the reply box, where you change it and send it yourself; nothing goes to the customer before you do. "Ask an agent for a priority" works the same way, and the ticket's priority changes only when you choose "Use this priority". Working in place, an agent reads Support and writes nothing, so Read access is enough. If no agent can read it yet, the app says so before anything is sent and offers to give access in "Agents that use Support".

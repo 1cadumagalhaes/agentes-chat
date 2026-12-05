@@ -109,8 +109,9 @@ describe("example packages", () => {
       writes: ["contacts.delete", "contacts.insert", "contacts.update", "deals.delete", "deals.insert", "deals.update"],
       pages: ["pipeline", "contacts", "overview"],
       links: false,
+      // "Talk to an agent about it" opens a conversation; "Suggest the next step" works in place (ADR 0275).
       ask: true,
-      agentRuns: false,
+      agentRuns: true,
       videos: false,
       embeds: false,
       sensitive: ["contacts.delete", "deals.delete"],
@@ -122,6 +123,10 @@ describe("example packages", () => {
     const { bundle } = ok(readPackage(readFolder(join(EXAMPLES, "support"))));
     expect(bundle.ops["messages.insert"]).toEqual(["body", "direction", "ticket"]);
     expect(bundle.ops["tickets.insert"]).toEqual(["channel", "customer", "email", "priority", "subject"]);
+    // A priority an agent suggests is the person's own edit once applied (ADR 0275).
+    expect(bundle.ops["tickets.update"]).toEqual(["assignee", "priority", "status"]);
+    // Its agents work in place: a draft for the reply box and a priority, never a message left for a conversation.
+    expect(capabilitiesOf(bundle)).toMatchObject({ agentRuns: true, ask: false, links: false });
     // An internal note is marked as one in the conversation, next to who wrote it (ADR 0275).
     const [thread] = objectsIn(bundle.views.ticket?.root).filter((o) => o.type === "Thread");
     expect(thread?.tag).toBe("=item.direction == 'note' ? label('messages', 'direction', 'note') : ''");
@@ -154,8 +159,9 @@ describe("example packages", () => {
       ],
       pages: ["pipeline", "candidates", "jobs", "interviews", "overview"],
       links: true,
-      ask: true,
-      agentRuns: false,
+      // Every agent button works in place: the person saves what it answers (ADR 0275).
+      ask: false,
+      agentRuns: true,
       videos: false,
       embeds: false,
       sensitive: ["candidates.delete", "interviews.delete", "jobs.delete", "notes.delete"],
@@ -167,6 +173,7 @@ describe("example packages", () => {
     // An interview keeps its candidate; what changes is when, who, how it went.
     expect(bundle.ops["interviews.update"]).toEqual(["feedback", "interviewer", "kind", "result", "when"]);
     expect(bundle.ops["candidates.update"]).not.toContain("job");
+    expect(bundle.ops["candidates.update"]).toContain("summary");
     // Hiring, taking someone out of Hired, bringing someone back, closing a job and deleting an interview ask first:
     // each says what happens and puts the verb on its button. What loses something is red: a delete is by default,
     // the rest say so (ADR 0275).

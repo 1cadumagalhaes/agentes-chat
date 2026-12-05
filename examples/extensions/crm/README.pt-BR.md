@@ -4,4 +4,4 @@ Quem vê o quê: todo mundo no workspace, inclusive colaboradores de fora, pode 
 
 Os agentes com acesso podem buscar, adicionar e atualizar negócios e contatos; só pessoas excluem.
 
-O botão "Perguntar a um agente" escreve para um agente que consegue ler o CRM, o braço direito do workspace quando ele consegue. Se nenhum agente tem acesso ainda, o app avisa antes de enviar qualquer coisa e oferece dar acesso em "Agentes que usam CRM".
+O botão "Sugerir o próximo passo" pede a um agente que consegue ler o CRM, o braço direito do workspace quando ele consegue, que olhe o negócio ali mesmo: uma janela sobre o negócio mostra o que ele consulta e depois o próximo passo e quando o negócio pode fechar, que você pode mudar. O negócio só muda quando você escolhe "Usar este passo". Trabalhando ali, o agente lê o CRM e não grava nada, então acesso de leitura basta. "Conversar com um agente sobre ele" abre uma conversa com esse agente sobre o negócio. Se nenhum agente consegue ler o CRM ainda, o app avisa antes de enviar qualquer coisa e oferece dar acesso em "Agentes que usam CRM".

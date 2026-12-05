@@ -252,11 +252,25 @@
             "visible": "=includes(['applied', 'screening'], data.candidate.stage)",
             "on": {
               "press": {
-                "ask": {
+                "agent.run": {
                   "t": "candidate.screenText",
                   "name": "=data.candidate.name",
                   "job": "=first(data.jobs, it.id == data.candidate.job).title"
-                }
+                },
+                "table": "candidates",
+                "id": "=params.id",
+                "returns": { "summary": "candidates.summary", "note": "notes.body" },
+                "apply": [
+                  { "data.update": "candidates", "id": "=params.id", "values": { "summary": "=answer.summary" } },
+                  {
+                    "if": "=answer.note",
+                    "then": {
+                      "data.insert": "notes",
+                      "values": { "candidate": "=params.id", "body": "=answer.note", "kind": "screening" }
+                    }
+                  }
+                ],
+                "applyLabel": { "t": "candidate.useScreen" }
               }
             }
           },
@@ -266,11 +280,19 @@
             "visible": "=count(data.interviews, it.feedback) > 0",
             "on": {
               "press": {
-                "ask": {
+                "agent.run": {
                   "t": "candidate.summarizeText",
                   "name": "=data.candidate.name",
                   "job": "=first(data.jobs, it.id == data.candidate.job).title"
-                }
+                },
+                "table": "candidates",
+                "id": "=params.id",
+                "returns": "notes.body",
+                "apply": {
+                  "data.insert": "notes",
+                  "values": { "candidate": "=params.id", "body": "=answer", "kind": "feedback" }
+                },
+                "applyLabel": { "t": "candidate.saveNote" }
               }
             }
           },
@@ -404,11 +426,25 @@
             "variant": "secondary",
             "on": {
               "press": {
-                "ask": {
+                "agent.run": {
                   "t": "candidate.screenText",
                   "name": "=data.candidate.name",
                   "job": "=first(data.jobs, it.id == data.candidate.job).title"
-                }
+                },
+                "table": "candidates",
+                "id": "=params.id",
+                "returns": { "summary": "candidates.summary", "note": "notes.body" },
+                "apply": [
+                  { "data.update": "candidates", "id": "=params.id", "values": { "summary": "=answer.summary" } },
+                  {
+                    "if": "=answer.note",
+                    "then": {
+                      "data.insert": "notes",
+                      "values": { "candidate": "=params.id", "body": "=answer.note", "kind": "screening" }
+                    }
+                  }
+                ],
+                "applyLabel": { "t": "candidate.useScreen" }
               }
             }
           }

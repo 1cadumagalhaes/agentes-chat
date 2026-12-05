@@ -28,7 +28,7 @@ import { renderApp, renderPage, screen, settle } from "./render";
  * An agent working in place on an extension's screen, on the web (ADR 0275): the dialog the screen's button opens,
  * with the agent's face and its steps while it works, its answer to edit (the record's value now beside each value it
  * proposes), and Apply as the person's own write. Nothing is written until then, and closing it stops the work. The
- * package is the example support desk with the agent's two buttons on a ticket, read as the server reads it.
+ * package is the example support desk, whose ticket carries the agent's two buttons, read as the server reads it.
  */
 
 afterEach(() => cleanup());
@@ -38,82 +38,9 @@ const click = (el: Element) => act(async () => fireEvent.click(el));
 const type = (el: Element, value: string) => act(async () => fireEvent.change(el, { target: { value } }));
 const calls = (state: FakeState, method: string) => state.calls.filter((c) => c.method === method).map((c) => c.args);
 
-const decode = (bytes: Uint8Array) => JSON.parse(new TextDecoder().decode(bytes)) as Record<string, unknown>;
-const encode = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
-
-/** The package's words for the two buttons, in its two languages. */
-const WORDS: Record<string, Record<string, string>> = {
-  en: {
-    "ticket.useDraft": "Put in the reply",
-    "ticket.triage": "Ask an agent for a priority",
-    "ticket.triageText": 'Read the support ticket "{subject}" and suggest its priority.',
-    "ticket.useTriage": "Use this priority",
-    "ticket.triaged": "Priority set",
-  },
-  "pt-BR": {
-    "ticket.useDraft": "Colocar na resposta",
-    "ticket.triage": "Pedir a prioridade a um agente",
-    "ticket.triageText": 'Leia o chamado "{subject}" e sugira a prioridade.',
-    "ticket.useTriage": "Usar esta prioridade",
-    "ticket.triaged": "Prioridade definida",
-  },
-};
-
 type Node = Record<string, unknown>;
 
-/**
- * The ticket's view with an agent's draft put in the reply box (bound to the view's state) and its suggested priority
- * written to the ticket: the same request the menu's "ask" made, now worked in place.
- */
-function withAgentRuns(view: Node): Node {
-  const root = view.root as Node;
-  const menu = (root.actions as Node[]).find((a) => a.type === "Menu") as Node;
-  const items = menu.items as Node[];
-  const at = items.findIndex((i) => (i.label as Node).t === "ticket.draft");
-  const draft = {
-    label: { t: "ticket.draft" },
-    icon: "sparkle",
-    on: {
-      press: {
-        "agent.run": { t: "ticket.draftText", subject: "=data.ticket.subject" },
-        table: "tickets",
-        id: "=params.id",
-        returns: "messages.body",
-        apply: { set: { reply: "=answer" } },
-        applyLabel: { t: "ticket.useDraft" },
-      },
-    },
-  };
-  const triage = {
-    label: { t: "ticket.triage" },
-    icon: "sparkle",
-    on: {
-      press: {
-        "agent.run": { t: "ticket.triageText", subject: "=data.ticket.subject" },
-        table: "tickets",
-        id: "=params.id",
-        returns: { priority: "tickets.priority" },
-        apply: [
-          { "data.update": "tickets", id: "=params.id", values: { priority: "=answer.priority" } },
-          { toast: { t: "ticket.triaged" }, tone: "success" },
-        ],
-        applyLabel: { t: "ticket.useTriage" },
-      },
-    },
-  };
-  items.splice(at, 1, draft, triage);
-  // The reply box holds the view's state, so an applied draft lands in it.
-  const bind = (n: unknown) => {
-    if (!n || typeof n !== "object") return;
-    const o = n as Node;
-    if (o.type === "Composer") o.bind = "reply";
-    for (const v of Object.values(o)) bind(v);
-  };
-  bind(root);
-  return { ...view, state: { reply: "" } };
-}
-
-/** The example support package, with the agent's buttons on a ticket. */
+/** The example support package, read as the server reads it: its ticket's menu carries the agent's two buttons. */
 function support(): Bundle {
   const files: PackageFile[] = [];
   const walk = (folder: string) => {
@@ -123,12 +50,7 @@ function support(): Bundle {
         walk(full);
         continue;
       }
-      const path = relative(SUPPORT, full).split("\\").join("/");
-      let bytes: Uint8Array = new Uint8Array(readFileSync(full));
-      if (path === "views/ticket.json") bytes = encode(withAgentRuns(decode(bytes)));
-      const locale = /^locales\/(en|pt-BR)\.json$/.exec(path)?.[1];
-      if (locale) bytes = encode({ ...decode(bytes), ...WORDS[locale] });
-      files.push({ path, bytes });
+      files.push({ path: relative(SUPPORT, full).split("\\").join("/"), bytes: new Uint8Array(readFileSync(full)) });
     }
   };
   walk(SUPPORT);
