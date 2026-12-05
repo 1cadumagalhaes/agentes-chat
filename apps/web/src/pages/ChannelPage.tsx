@@ -23,7 +23,9 @@ import type {
 import {
   ApiError,
   agentStateOfRun,
+  browserCardAt,
   browserHandoffOf,
+  browserShownAt,
   browserTrailOf,
   cardsInto,
   codeSuggestionOf,
@@ -3708,8 +3710,9 @@ function Parts({ resetKey, children }: { resetKey: unknown; children: ReactNode 
 
 /**
  * Persisted rows, then the agents' live blocks at the end (their replies are posted there, after what people sent
- * meanwhile). One flat keyed list: an answer seen live is drawn under its block's key, so the final message takes a
- * drawn block's place without a remount. Memoized: a run's events don't re-render it.
+ * meanwhile), except a block showing its browser card: it stays where the card showed (`browserCardAt`). One flat
+ * keyed list: an answer seen live is drawn under its block's key, so the final message takes a drawn block's place
+ * without a remount. Memoized: a run's events don't re-render it.
  */
 /** The rows a conversation opening at its end draws first: more than a tall screen shows. */
 const FIRST_ROWS = 30;
@@ -3854,6 +3857,36 @@ const Timeline = memo(function Timeline({
     const waiting = new Set(waitingKey.split(" "));
     return waitingLast(slots, (runId) => waiting.has(runId));
   }, [slots, waitingKey]);
+  // A block showing its browser card stays where the card showed: what people send while it browses goes under it.
+  const cardShown = useStreams((s) =>
+    slots
+      .flatMap((x) => {
+        const r = s.runs[x.runId];
+        const at = r ? browserShownAt(r.work) : undefined;
+        return at === undefined ? [] : [`${x.runId}\t${at}\t${r?.triggerMessageId ?? ""}`];
+      })
+      .join("\n"),
+  );
+  const blocksBefore = useMemo(() => {
+    const out = new Map<number, RunSlot[]>();
+    const shown = new Map(
+      cardShown
+        ? cardShown.split("\n").map((line) => {
+            const [runId = "", at = "", trigger = ""] = line.split("\t");
+            return [runId, { shownAt: Number(at), triggerMessageId: trigger || null }] as const;
+          })
+        : [],
+    );
+    const messageOf = (i: (typeof items)[number]) => (i.kind === "message" ? i.message : null);
+    for (const slot of drawn) {
+      const run = shown.get(slot.runId);
+      const at = run ? browserCardAt(items, run, messageOf) : items.length;
+      if (at === items.length) continue;
+      const row = Math.max(at, from);
+      out.set(row, [...(out.get(row) ?? []), slot]);
+    }
+    return out;
+  }, [cardShown, drawn, items, from]);
   // A take over whose run has no live block and no message here: its card at the end (`HeldBrowserRow`).
   const heldPlaces = useHeldPlaces();
   const held = useMemo(
@@ -3892,6 +3925,8 @@ const Timeline = memo(function Timeline({
   let afterRelayed = false;
   for (const [at, item] of items.entries()) {
     if (at < from) continue;
+    const blocks = blocksBefore.get(at);
+    for (const slot of blocks ?? []) rows.push(blockRow(slot));
     // A consulted agent's words: the quote at the top of its asker's message right below, else its question's pair
     // row in their place (agents' talk never takes a row of its own here).
     if (item.kind === "message" && consultGroups.relayed.has(item.message.id)) {
@@ -3900,11 +3935,14 @@ const Timeline = memo(function Timeline({
       afterRelayed = true;
       continue;
     }
-    const grouped = item.kind === "message" && item.grouped && !afterUnshown() && !afterRelayed;
+    const grouped = item.kind === "message" && item.grouped && !afterUnshown() && !afterRelayed && !blocks;
     afterRelayed = false;
     const after = items[at + 1];
     // Where it sits in its author's run: my own rows' bubbles square the corners they share.
-    const run = runPosition(grouped, after?.kind === "message" && after.grouped && !unshown.has(item.key));
+    const run = runPosition(
+      grouped,
+      after?.kind === "message" && after.grouped && !unshown.has(item.key) && !blocksBefore.has(at + 1),
+    );
     if (divider?.key === item.key) {
       rows.push(
         <div key="unread-divider" className="channel__unread" data-fade={divider.fading || undefined}>
@@ -3965,7 +4003,8 @@ const Timeline = memo(function Timeline({
     );
   }
   rows.push(<QueueWaitTurns key="queue-waits" channelId={channelId} messages={shownMessages} />);
-  for (const slot of drawn) rows.push(blockRow(slot));
+  const placed = new Set([...blocksBefore.values()].flat());
+  for (const slot of drawn) if (!placed.has(slot)) rows.push(blockRow(slot));
   for (const place of held) rows.push(<HeldBrowserRow key={`held-${place.runId}`} place={place} />);
   // A row that fails to draw (data this build doesn't expect) is one quiet line: the rest of the conversation, the
   // sidebar and the composer keep working. Its message changing draws it again: a live block that broke has none,
