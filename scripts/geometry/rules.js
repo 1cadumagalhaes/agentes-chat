@@ -920,18 +920,20 @@
       const GAP = 8;
       // An inline position is a test's own stand-in for a narrow window, not the app's layout. A live file's docked
       // conversation is a column of the work area beside the file's page, with no scrim, never over it (ADR 0199).
-      // A live file opened from a channel (.lf-side) is the same kind of docked card beside the channel.
-      for (const pane of document.querySelectorAll(".thread-panel:not([style], .lf-talk, .lf-side)")) {
+      // One opened from a dialog (a file over the viewer) hangs inside it and floats over the dialog's box, its scrim
+      // dimming only the dialog: the dialog is its frame there, the window everywhere else.
+      for (const pane of document.querySelectorAll(".thread-panel:not([style], .lf-talk)")) {
         if (!seen(pane)) continue;
         const a = pane.getBoundingClientRect();
-        const gaps = { Top: a.top - GAP, Right: innerWidth - a.right - GAP, Bottom: innerHeight - a.bottom - GAP };
-        if (a.left < GAP) gaps.Left = a.left - GAP;
+        const host = pane.parentElement?.closest(".ac-details");
+        const f = host ? host.getBoundingClientRect() : { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+        const gaps = { Top: a.top - f.top - GAP, Right: f.right - a.right - GAP, Bottom: f.bottom - a.bottom - GAP };
+        if (a.left - f.left < GAP) gaps.Left = a.left - f.left - GAP;
         const before = pane.previousElementSibling;
         const scrim = before?.matches(".thread-panel__scrim") ? before : null;
         const s = scrim?.getBoundingClientRect();
-        const off = s
-          ? Math.abs(s.left) + Math.abs(s.top) + Math.abs(innerWidth - s.right) + Math.abs(innerHeight - s.bottom)
-          : Number.POSITIVE_INFINITY;
+        const edges = s && [s.left - f.left, s.top - f.top, f.right - s.right, f.bottom - s.bottom];
+        const off = edges ? edges.reduce((sum, px) => sum + Math.abs(px), 0) : Number.POSITIVE_INFINITY;
         if (off > 2)
           out.push({ rule: "floating", node: scrim ?? pane, el: sig(scrim ?? pane), box: sig(pane), side: "Scrim" });
         for (const [side, px] of Object.entries(gaps)) {
