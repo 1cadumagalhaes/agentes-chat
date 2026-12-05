@@ -27,7 +27,7 @@ import { can } from "@agenteschat/client/lib/permissions";
 import { rightHandOf } from "@agenteschat/client/lib/right-hand";
 import { Button, Dialog, DialogBody, DialogFooter, PageHeader, Skeleton, SkeletonGroup } from "@agenteschat/ui";
 import { useNavigate } from "@tanstack/react-router";
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";
@@ -36,13 +36,19 @@ import { useDirectory } from "@/hooks/useDirectory";
 import { useEscClose } from "@/hooks/useEscClose";
 import { useToast } from "@/lib/toast";
 import { useRealtimeConnection } from "@/realtime/context";
-import { AgentRunDialog } from "./AgentRunDialog";
 import { CoverUrl } from "./AtoVideo";
 import { AtoNode, AtoNodes, PageEmpty } from "./AtoView";
 import { ExtensionAgentsDialog } from "./ExtensionAgents";
 import { extensionErrorText, fieldProblemText } from "./words";
 import "@/components/threads/threads.css";
 import "./extensions.css";
+
+/**
+ * The dialog of an agent's work in place (ADR 0275), loaded apart: it draws the steps as the chat does, whose code
+ * stays out of the pages of extensions that never ask an agent.
+ */
+const loadAgentRunDialog = () => import("./AgentRunDialog");
+const AgentRunDialog = lazy(() => loadAgentRunDialog().then((m) => ({ default: m.AgentRunDialog })));
 
 /**
  * One view of an installed extension, running (ADR 0275 §8): the page in the main column under the app's own header,
@@ -200,6 +206,10 @@ export function AtoScreen({
     const pick = await pickRun(shown.request.agent, true);
     if (pick?.agentId && !pick.blocked) shown.handle.begin(pick.agentId);
   };
+  // A screen of an extension that asks agents to work in place fetches the dialog once it is up: a press opens it at once.
+  useEffect(() => {
+    if (extension.capabilities.agentRuns) void loadAgentRunDialog();
+  }, [extension.capabilities.agentRuns]);
   const runs = useRef(0);
   const [asking, setAsking] = useState<Asking | null>(null);
   // The question shown first, then the ones that came while it was open, in turn: a video's `end` can ask while the
@@ -346,21 +356,23 @@ export function AtoScreen({
       {asking?.kind === "access" ? (
         <NoAccessDialog asking={asking} extension={extension.name} onChoose={(choice) => choose(asking, choice)} />
       ) : asking?.kind === "agentRun" ? (
-        <AgentRunDialog
-          key={asking.id}
-          handle={asking.handle}
-          request={asking.request}
-          extension={extension}
-          onClose={() => answer(asking, false)}
-          onApplied={(gone) => answer(asking, !gone)}
-          onCopy={(text) => void platform.copy(text)}
-          onGrant={(agentId) => setGrantingRun({ asking, agentId })}
-          onContinued={(agentId, draft) => {
-            answer(asking, false);
-            if (draft) setDraftFor(`agent:${agentId}`, draft);
-            void navigate({ to: "/org/$orgId/dm/agent/$agentId", params: { orgId: org.id, agentId } });
-          }}
-        />
+        <Suspense fallback={null}>
+          <AgentRunDialog
+            key={asking.id}
+            handle={asking.handle}
+            request={asking.request}
+            extension={extension}
+            onClose={() => answer(asking, false)}
+            onApplied={(gone) => answer(asking, !gone)}
+            onCopy={(text) => void platform.copy(text)}
+            onGrant={(agentId) => setGrantingRun({ asking, agentId })}
+            onContinued={(agentId, draft) => {
+              answer(asking, false);
+              if (draft) setDraftFor(`agent:${agentId}`, draft);
+              void navigate({ to: "/org/$orgId/dm/agent/$agentId", params: { orgId: org.id, agentId } });
+            }}
+          />
+        </Suspense>
       ) : (
         <AskDialog asking={asking} onAnswer={(ok) => asking && answer(asking, ok)} />
       )}
