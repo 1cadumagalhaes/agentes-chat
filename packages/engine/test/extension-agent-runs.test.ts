@@ -5,6 +5,7 @@ import { and, eq, schema } from "@agenteschat/db";
 import {
   AGENT_RUN_DEADLINE_JOB,
   continueExtensionAgentRun,
+  executeRun,
   extensionAgentRunDeadline,
   getExtensionAgentRun,
   ownScreenRoom,
@@ -485,6 +486,30 @@ describe("the person's own run", () => {
     await expect(continueExtensionAgentRun(deps(), f.owner.id, f.org.id, ext.id, silent.id)).rejects.toMatchObject({
       code: "extension.agent_run.nothing_to_continue",
     });
+  });
+});
+
+describe("standing", () => {
+  test("a workspace on hold or suspended starts no screen run; one already queued ends as `paused`, asking no model", async () => {
+    f = await setup();
+    const { ext, ticket } = await installScreen(f);
+    const org = eq(schema.organizations.id, f.org.id);
+    for (const [standing, code] of [
+      ["hold", "org.paused"],
+      ["suspended", "org.suspended"],
+    ] as const) {
+      await f.db.update(schema.organizations).set({ standing }).where(org);
+      await expect(startOn(f, ext.id, ticket.id)).rejects.toMatchObject({ code });
+    }
+    expect(await f.db.select().from(schema.extensionAgentRuns)).toEqual([]);
+
+    // Put on hold after the press: the gateway refuses its first call, and the person's ledger says why.
+    await f.db.update(schema.organizations).set({ standing: "active" }).where(org);
+    const view = await startOn(f, ext.id, ticket.id);
+    await f.db.update(schema.organizations).set({ standing: "hold" }).where(org);
+    await executeRun(f.jobDeps, view.runId, { finalAttempt: true });
+    expect(await ledgerRow(f, view.id)).toMatchObject({ status: "failed", code: "paused" });
+    expect(f.provider.calls).toEqual([]);
   });
 });
 
