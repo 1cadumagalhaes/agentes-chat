@@ -360,7 +360,23 @@ export function GroupedFooter({
   );
 }
 
-export interface GroupedRowProps {
+/**
+ * A row says its help once: a `sub` sentence under the label, or an ⓘ (`hint`) beside it, never both. What must stay in
+ * sight beside an ⓘ (who, what is on, why it waits) is its `status`, drawn where `sub` is, as the web's SettingRow.
+ */
+export type GroupedRowProps = RowProps &
+  (
+    | { sub?: string; hint?: never; status?: never }
+    | {
+        /** An ⓘ right after the label: a tap on it shows the note under the row and never presses the row. */
+        hint?: { name: string; text: string };
+        /** The row's state under the label (a list of names, "In use now"), in the small line's place. */
+        status?: string;
+        sub?: never;
+      }
+  );
+
+interface RowProps {
   label: string;
   /**
    * The label in parts, the ones that matched what was typed in semibold (Novo's filter); the same words as `label`,
@@ -369,7 +385,7 @@ export interface GroupedRowProps {
   labelParts?: readonly { text: string; mark?: boolean }[];
   /** Lines the label may take (default 1): a setting's long name beside its switch. 0: as many as it needs. */
   labelLines?: number;
-  /** A small line under the label. */
+  /** A small line under the label: one sentence about the row, when it has no ⓘ. */
   sub?: string;
   /** Lines the small line may take (default 1). 0: as many as it needs. */
   subLines?: number;
@@ -429,8 +445,6 @@ export interface GroupedRowProps {
   faint?: boolean;
   disabled?: boolean;
   onPress?: () => void;
-  /** An ⓘ right after the label: a tap on it shows the note under the row and never presses the row. */
-  hint?: { name: string; text: string };
   /** An × at the row's end that takes it off the list; VoiceOver merges it into the row, so it is the row's action too. */
   remove?: { label: string; onPress: () => void };
   /**
@@ -462,12 +476,13 @@ export interface RowButton {
 }
 
 /** One row of a group: icon tile, label, the value in faint, a chevron, a check or a switch. */
-export function GroupedRow(props: GroupedRowProps) {
-  return props.hint ? <HintedRow {...props} hint={props.hint} /> : <Row {...props} />;
+export function GroupedRow({ hint, status, ...props }: GroupedRowProps) {
+  const row = status ? { ...props, sub: status } : props;
+  return hint ? <HintedRow {...row} hint={hint} /> : <Row {...row} />;
 }
 
 /** VoiceOver merges a button inside the row's button into it: the row reads the note out with its label. */
-function HintedRow({ hint, ...props }: GroupedRowProps & { hint: { name: string; text: string } }) {
+function HintedRow({ hint, ...props }: RowProps & { hint: { name: string; text: string } }) {
   // On the label's first line, also when the label wraps.
   const info = useInfoHint({ ...hint, variant: "body" });
   return (
@@ -515,7 +530,7 @@ function Row({
   onLongPress,
   said,
   labelAfter,
-}: Omit<GroupedRowProps, "hint"> & { said?: string; labelAfter?: ReactNode }) {
+}: RowProps & { said?: string; labelAfter?: ReactNode }) {
   const { colors: c } = useTheme();
   const fontScale = useFontScale();
   // On a sheet (Android): the list lies flat there, and a row's icon is the list's plain one, not a tile.
@@ -903,7 +918,7 @@ function Row({
 }
 
 /** The trunk and the branch beside a nested row: hairlines in the list's divider color. */
-function TreeLines({ tree, color }: { tree: NonNullable<GroupedRowProps["tree"]>; color: string }) {
+function TreeLines({ tree, color }: { tree: NonNullable<RowProps["tree"]>; color: string }) {
   if (tree === "host") return <View pointerEvents="none" style={[styles.trunkHost, { backgroundColor: color }]} />;
   return (
     <>

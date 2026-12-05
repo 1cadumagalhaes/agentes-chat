@@ -702,7 +702,7 @@ function ToolsSection({ machine: m, onReduce }: { machine: Machine; onReduce: (r
                 : { leading: <ProviderLogo id={tool} size="sm" off={!on} /> })}
               label={label}
               {...(note ? { hint: { name: t("common.about", { label }), text: note } } : {})}
-              sub={sub}
+              status={sub}
               subLines={3}
               media
               value={on ? t("machines.access.on") : t("machines.access.off")}

@@ -755,7 +755,7 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
                   label={u.label.text}
                   {...(u.personal
                     ? {
-                        sub: t("vault.tab.personal"),
+                        status: t("vault.tab.personal"),
                         hint: {
                           name: t("common.about", { label: u.label.text }),
                           text: t("connectors.personal.worksWhenAsked"),
@@ -811,7 +811,7 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
                 key={`mail:${m.id}`}
                 icon="mail"
                 label={m.address}
-                {...(m.sub ? { sub: m.sub, subLines: 2 } : {})}
+                {...(m.sub ? { status: m.sub, subLines: 2 } : {})}
                 {...(m.hint ? { hint: m.hint } : {})}
                 value={m.level}
                 // The value changes in its row, through the app's picker: its mark, not a chevron to a screen.
@@ -833,7 +833,7 @@ function Profile({ id, view }: { id: string; view?: ProfileView | undefined }) {
                   name: t("common.about", { label: t("agentPage.toolServers.title", { machine: ownMcpMachine }) }),
                   text: t("access.ownMcp.note"),
                 }}
-                sub={ownMcpSummary(t, ownMcp)}
+                status={ownMcpSummary(t, ownMcp)}
                 subLines={2}
                 chevron
                 onPress={() => openAgentTools(id)}
