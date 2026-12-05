@@ -184,7 +184,7 @@ async function go(state: FakeState) {
 }
 
 describe("the button", () => {
-  test("at the tool column's foot, over the collapse: the task manager's icon at rest, its tip says nobody works", async () => {
+  test("at the tool column's foot, over the collapse: a line of activity at rest, its tip says nobody works", async () => {
     await go(seedState());
     const column = nav().querySelector(".sidebar__col") as HTMLElement;
     expect([...column.children].slice(-3).map((c) => c.getAttribute("aria-label"))).toEqual([
@@ -207,7 +207,7 @@ describe("the button", () => {
     ];
     await go(state);
     expect(agora().dataset.mark).toBe("working");
-    // The task manager's icon, never faces or a loader in the column (ADR 0128 addendum of 2026-12-05).
+    // A line of activity, never faces or a loader in the column (ADR 0128 addendum of 2026-12-05).
     expect(agora().querySelector(".ac-avatar, .ac-pixspin")).toBeNull();
     expect(agora().querySelector(".ac-icon")).not.toBeNull();
     expect(agora().querySelector(".agora-btn__count")?.textContent).toBe("2");
@@ -228,6 +228,23 @@ describe("the button", () => {
     expect(agora().getAttribute("title")).toBe("Ada · Esperando você · 3 min\nAtlas · Trabalhando · 30 min");
     // Screen readers hear the state off the keys' focus too.
     expect(agora().getAttribute("aria-description")).toBe("1 agente trabalhando. 1 coisa espera você");
+  });
+});
+
+describe("beside the bell in a personal workspace", () => {
+  test("the icon in ink while agents work, no number under it: a row's 32 has no room", async () => {
+    const state = seedState();
+    state.agentStatuses = [status(ADA_ID, { working: true, work: work({ since: ago(5) }) })];
+    if (state.me)
+      state.me.organizations = state.me.organizations.map((o) =>
+        o.id === ORG_ID ? { ...o, mode: "personal" as const } : o,
+      );
+    await go(state);
+    expect(nav().querySelector(".sidebar__col")).toBeNull();
+    expect(agora().dataset.mark).toBe("working");
+    expect(agora().querySelector(".ac-icon")).not.toBeNull();
+    expect(agora().querySelector(".agora-btn__count")).toBeNull();
+    expect(agora().getAttribute("title")).toBe("Ada · Trabalhando · 5 min");
   });
 });
 

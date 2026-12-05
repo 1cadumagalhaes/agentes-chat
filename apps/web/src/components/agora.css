@@ -4,9 +4,10 @@
  * it (`.ac-popover`, its list scrolls past that), the menu's concentric corner (its rows' 10 plus its 8 of room).
  */
 /*
- * Its glyph, the task manager's icon: quiet at rest like the gear by it (its place's own colour), in ink while agents
- * work, with how many under it in the button's own box, in the wait tone while something waits on you (the count stays
- * ink). Over the place's rules (`:is(.sidebar__collapse, .sidebar__agora).ac-btn`, layout.css), hover included.
+ * Its glyph, a line of activity: quiet at rest like the gear by it (its place's own colour), in ink while agents
+ * work, in the wait tone while something waits on you. At the tool column's foot how many work shows under it, in the
+ * tile's own 40px, and stays ink. Over the place's rules (`:is(.sidebar__collapse, .sidebar__agora).ac-btn`,
+ * layout.css), hover included.
  */
 .ac-btn.agora-btn[data-mark="working"] {
   color: var(--ink);
@@ -27,16 +28,15 @@
   color: var(--ink);
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* A new count turns the icon's filled half once (the icon is keyed by it). */
+  /* A new count draws the line once, left to right (the icon is keyed by it; its path is 1 long). */
   .agora-btn:has(> .agora-btn__count) > .ac-icon path {
-    transform-box: view-box;
-    transform-origin: 10px 10px;
-    animation: agora-turn 0.7s var(--out) both;
+    stroke-dasharray: 1 2;
+    animation: agora-draw 0.7s var(--out) both;
   }
 }
-@keyframes agora-turn {
+@keyframes agora-draw {
   from {
-    transform: rotate(-180deg);
+    stroke-dashoffset: 1;
   }
 }
 .agora.ac-popover {

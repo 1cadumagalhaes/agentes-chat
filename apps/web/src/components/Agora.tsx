@@ -51,11 +51,12 @@ import "./agora.css";
 
 /*
  * Agora (ADR 0128 addenda of 2026-11-14 and 2026-12-05): the whole workspace's work in one place. A 32px button beside
- * "Ir para" (a 40px tile at the tool column's foot) whose glyph is the state, always the task manager's icon: quiet at
- * rest like the gear by it, in ink with how many agents work under it while work runs, in the wait tone while
- * something waits on you. Its tip names who, its list shows their faces. What waits on you has no count here: the bell
- * and "Esperando você" count. Its popover reads the task manager's list only while open (every 3 s): what waits on
- * you, who works, what waits on someone or something else, one line a row, whole in its tip.
+ * "Ir para" (a 40px tile at the tool column's foot) whose glyph is the state, always a line of activity: quiet at rest
+ * like the gear by it, in ink while work runs, in the wait tone while something waits on you. At the column's foot
+ * how many agents work shows under it; in a row's 32 (beside the bell, a phone's drawer) the colour alone says it. Its
+ * tip names who, its list shows their faces. What waits on you has no count here: the bell and "Esperando você" count.
+ * Its popover reads the task manager's list only while open (every 3 s): what waits on you, who works, what waits on
+ * someone or something else, one line a row, whole in its tip.
  */
 
 const SECTIONS: AgoraSection[] = ["you", "working", "waiting"];
@@ -79,6 +80,8 @@ export function AgoraButton({
   const dir = useDirectory(org.id);
   const statuses = useAgentStatuses(org.id).data;
   const now = useNow(WORK_TICK_MS);
+  // How many work, under the icon: only in the column's 40px tile; a row's 32 has no room for it.
+  const counted = align === "end";
   const waitingOnMe = useNotificationCount(org.id).data?.waiting ?? 0;
   // A run this tab hears at work, before the agents' list says so.
   const liveKey = useStreams((st) => [...runningAgents(st)].sort().join());
@@ -150,9 +153,9 @@ export function AgoraButton({
             aria-description={tip.replaceAll("\n", ". ")}
             title={named || tip}
           >
-            {/* Keyed by the count: a new count turns the icon's filled half once (agora.css). */}
-            <Icon key={glyph.working} name="stageProgress" size={align === "end" ? 18 : 16} />
-            {glyph.working > 0 && (
+            {/* Keyed by the count: a new count draws the line once (agora.css). */}
+            <Icon key={counted ? glyph.working : 0} name="activity" size={counted ? 18 : 16} />
+            {counted && glyph.working > 0 && (
               <span className="agora-btn__count" aria-hidden="true">
                 {glyph.working > 99 ? "99+" : glyph.working}
               </span>
