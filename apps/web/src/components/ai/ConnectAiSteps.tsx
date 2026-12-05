@@ -31,7 +31,7 @@ import {
 } from "@agenteschat/client/lib/computer";
 import { CUSTOM_PROVIDER } from "@agenteschat/client/lib/endpoints";
 import { errorText, holdText, keyRefusal } from "@agenteschat/client/lib/errors";
-import { NAMES_SHOWN, namesText } from "@agenteschat/client/lib/format";
+import { joinNames, NAMES_SHOWN, namesText } from "@agenteschat/client/lib/format";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import { brainTool, cliCommandWayOut, installableCli, machineTitle } from "@agenteschat/client/lib/machines";
 import {
@@ -803,6 +803,8 @@ export function PlanWithoutAgent({
   onKey,
   onComputer,
   onDone,
+  plain = false,
+  actionsAt,
 }: {
   choice: PlanChoice;
   gates: GatesWithoutAgent;
@@ -812,6 +814,13 @@ export function PlanWithoutAgent({
   /** None on the onboarding (`PlanPanelProps.onComputer`). */
   onComputer?: () => void;
   onDone: (account: MachineAccount) => void;
+  /**
+   * "Add account" (`AddAccountDialog`): the dialog names the plan, and this is always one more account, a new sign-in
+   * even where the person already has one of this plan there.
+   */
+  plain?: boolean;
+  /** With `plain`: the dialog's footer, where the sign-in's buttons go. */
+  actionsAt?: HTMLElement | null;
 }) {
   const { t } = useTranslation();
   const { org } = useOrg();
@@ -820,7 +829,7 @@ export function PlanWithoutAgent({
   const [added, setAdded] = useState<MachineAccount | null>(null);
   const { gate, computer } = gates.at(choice);
   // An account of this plan they already have (their agents deleted) thinks for the next one: no second sign-in.
-  const has = added ?? freePlanAccount(gates.accounts, choice);
+  const has = added ?? (plain ? null : freePlanAccount(gates.accounts, choice));
   const title = planTitle(t, choice);
   const cloud = gates.edition === "cloud";
   const row = machines.data?.find((m) => m.id === computer?.machineId);
@@ -837,9 +846,13 @@ export function PlanWithoutAgent({
   // Only whoever connected the computers there signs a plan in on them: a computer of their own is the way on.
   const elsewhere = gate.state === "locked" && !cloud;
   const pairsOwn = elsewhere && can(org, "pair_computers");
-  return (
-    <Card as="section" className="ai-panel ai-panel--plan" aria-label={title}>
-      <PanelHead lead={<ProviderLogo id={planMark(choice)} size="sm" />} title={title} sub={planTiers(t, choice)} />
+  // Another account of a plan the browser is likely signed in to already: the provider's page would take that one.
+  const kind = kindOf(choice);
+  const theirs = plain
+    ? (gates.accounts ?? []).filter((a) => a.mine && a.machineId === computer?.machineId && planOfAccount(a) === choice)
+    : [];
+  const body = (
+    <>
       {has ? (
         <>
           <SettingNote icon="check" live>
@@ -877,13 +890,25 @@ export function PlanWithoutAgent({
               </Button>
             </span>
           )}
+          {steps && theirs.length > 0 && !isPlanId(choice) && (
+            <SettingNote icon="info">
+              {t("agentPage.work.brain.add.haveNote", {
+                accounts: joinNames(
+                  theirs.map((a) => accountTitle(t, a)),
+                  t,
+                ),
+                brand: planLabel(t, choice),
+              })}
+            </SettingNote>
+          )}
           {steps && (
             <AddAccount
               machineId={computer?.machineId ?? ""}
-              kind={kindOf(choice)}
+              kind={kind}
               computer={cloud ? t("connectAi.theComputer") : name}
               {...(isPlanId(choice) ? { provider: choice } : {})}
-              local={computer?.mine}
+              {...(plain ? { fresh: true } : {})}
+              {...(plain && actionsAt ? { actionsAt } : {})}
               ready={gate.state === "ready"}
               onAdded={(a) => {
                 setAdded(a);
@@ -892,9 +917,16 @@ export function PlanWithoutAgent({
               onSigningIn={setSigningIn}
             />
           )}
-          {steps && <p className="small muted">{t("connectAi.forNewAgentsHint")}</p>}
+          {steps && !plain && <p className="small muted">{t("connectAi.forNewAgentsHint")}</p>}
         </>
       )}
+    </>
+  );
+  if (plain) return <div className="arrival-main__steps">{body}</div>;
+  return (
+    <Card as="section" className="ai-panel ai-panel--plan" aria-label={title}>
+      <PanelHead lead={<ProviderLogo id={planMark(choice)} size="sm" />} title={title} sub={planTiers(t, choice)} />
+      {body}
     </Card>
   );
 }
@@ -1619,7 +1651,6 @@ function PlanSteps({
           again={login ? login.again : signedOut?.id}
           fresh={existing.length > 0 && otherChosen}
           email={turn && sameAs ? sameAs : login ? login.email : signedOut?.email}
-          local={view?.ownSignIn}
           ready={ready}
           loading={gates.catching}
           {...(perAgent

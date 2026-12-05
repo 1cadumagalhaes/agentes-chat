@@ -11222,6 +11222,11 @@
     }
   },
   "aiAccounts": {
+    "addFlow": {
+      "title": "AI 계정 추가",
+      "done": "{{label}} 연결됨",
+      "another": "다른 {{brand}} 계정 추가"
+    },
     "held": {
       "state": "보류됨",
       "note": "{{maker}}이(가) 이 계정을 보류했어요. 이의를 제기하거나 에이전트에게 다른 계정을 골라 주세요.",

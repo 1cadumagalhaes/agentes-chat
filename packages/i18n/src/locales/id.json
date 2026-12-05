@@ -11284,6 +11284,11 @@
     }
   },
   "aiAccounts": {
+    "addFlow": {
+      "title": "Tambahkan akun AI",
+      "done": "{{label}} sudah terhubung",
+      "another": "Tambahkan akun {{brand}} lain"
+    },
     "held": {
       "state": "Ditangguhkan",
       "note": "{{maker}} menangguhkan akun ini. Ajukan banding, atau pilih akun lain untuk agennya.",

@@ -40,10 +40,9 @@ import {
   planOffSystem,
   planTitle,
   signsInOnce,
-  signsInPerAgent,
 } from "@agenteschat/client/lib/no-ai";
 import { can, makesAgents } from "@agenteschat/client/lib/permissions";
-import { isPlanId, planOf } from "@agenteschat/client/lib/plans";
+import { planOf } from "@agenteschat/client/lib/plans";
 import { keyThinks, providerGuess, providerLabel } from "@agenteschat/client/lib/providers";
 import {
   isRightHand,
@@ -73,9 +72,11 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
-import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
+import { AddAccountDialog } from "@/components/ai/AddAccountDialog";
+import { BandDialog } from "@/components/ai/BandDialog";
 import {
   AiPicker,
   ExistingRows,
@@ -98,7 +99,7 @@ import { PlanHold, usePlanHold } from "@/components/ai/plan-hold";
 import { AudienceCard } from "@/components/arrival/AudienceCard";
 import { ConnectChoices } from "@/components/arrival/ConnectChoices";
 import { bestHave, ConnectHave, haveId } from "@/components/arrival/ConnectHave";
-import { ConnectScene, isScenePlan, type SceneAgent, TeamScene, useDawn } from "@/components/arrival/TeamScene";
+import { ConnectScene, isScenePlan, TeamScene, useDawn } from "@/components/arrival/TeamScene";
 import { NEW_AGENT_EVENT } from "@/components/new-agent/events";
 import type { NewAgentRequest } from "@/components/new-agent/new-agent-context";
 import { useOrg } from "@/components/org-context";
@@ -153,128 +154,10 @@ const footNote = (icon: IconName, text: string) => (
   </span>
 );
 
-/** The sky over the narrow dialog: who wakes (four drawn, the rest as "+N"), and the AI's mark at the end of a trail. */
-interface BandScene {
-  agents: readonly SceneAgent[];
-  lead?: string;
-  awake: boolean;
-  day: number;
-  more?: number;
-  mark?: AiChoice;
-  trail?: "walk" | "done";
-}
-
 /** How many names a line of who stayed without an AI says before "and N more". */
 const NAMES_TEAM = 3;
 
-/** How deep each screen of the narrow dialog is: a deeper one comes in from the end, a shallower one from the start. */
-const DEPTH: Record<string, number> = { loading: 0, pick: 0, other: 1, all: 1, agents: 1, steps: 2, used: 3, done: 3 };
-
-/**
- * The narrow dialog under the sky (ADR 0160, addendum), for the conversation's Connect and the team's: the sky with
- * who wakes, the title with the way back on its line, one thing in the middle, a plan's own actions when it has any,
- * and the footer. A screen that changes slides in from the side it comes from, its title with it; no motion for
- * whoever asked for less (arrival.css).
- */
-function BandDialog({
-  title,
-  scene,
-  screen,
-  onBack,
-  onClose,
-  actsRef,
-  footer,
-  children,
-}: {
-  title: string;
-  scene: BandScene;
-  /** Which screen it shows (`DEPTH`): a change is what slides. */
-  screen: string;
-  onBack?: () => void;
-  onClose: () => void;
-  /** Where a plan's panel puts its own actions: a footer row shown only while it holds any. */
-  actsRef?: (el: HTMLElement | null) => void;
-  footer?: ReactNode;
-  children: ReactNode;
-}) {
-  const { t } = useTranslation();
-  // The first screen comes with the dialog's own entrance; only a change slides.
-  const last = useRef<{ screen: string; dir?: "fwd" | "back" }>({ screen });
-  if (last.current.screen !== screen)
-    last.current = {
-      screen,
-      dir: (DEPTH[screen] ?? 0) < (DEPTH[last.current.screen] ?? 0) ? "back" : "fwd",
-    };
-  const { dir } = last.current;
-  const { mark } = scene;
-  return (
-    <Dialog
-      open
-      onOpenChange={(o) => !o && onClose()}
-      title={title}
-      closeLabel={t("common.close")}
-      bare
-      className="arrival arrival-chat"
-    >
-      <div className="arrival-hero">
-        <TeamScene
-          agents={scene.agents}
-          lead={scene.lead}
-          asleep={!scene.awake}
-          day={scene.day}
-          expression={scene.awake ? "happy" : undefined}
-        >
-          {scene.more ? <span className="team-scene__more">{`+${scene.more}`}</span> : null}
-          {mark && (
-            <>
-              <span className="team-scene__trail" data-state={scene.trail}>
-                {[0, 1, 2, 3, 4].map((n) => (
-                  <i key={n} style={{ "--n": n } as CSSProperties} />
-                ))}
-              </span>
-              <span className="team-scene__mark">
-                {mark === "key" ? <Icon name="key" /> : <ProviderLogo id={planMark(mark)} size="tile" />}
-              </span>
-            </>
-          )}
-        </TeamScene>
-        <CloseButton glass className="arrival-hero__close" onClick={onClose} />
-      </div>
-      {/* The dialog's name is its hidden title; this is the same sentence, drawn. */}
-      <div className="arrival-lede arrival-lede--row">
-        {onBack && (
-          <Button
-            variant="ghost"
-            size="sm"
-            iconOnly
-            icon="chevronLeft"
-            aria-label={t("common.back")}
-            onClick={onBack}
-          />
-        )}
-        <p key={screen} className="arrival-lede__title arrival-swap" data-dir={dir} aria-hidden="true">
-          {title}
-        </p>
-      </div>
-      <DialogBody>
-        <div key={screen} className="arrival-swap" data-dir={dir}>
-          {children}
-        </div>
-      </DialogBody>
-      {actsRef && <div className="ac-dialog__foot arrival-chat__acts" ref={actsRef} />}
-      {footer}
-    </Dialog>
-  );
-}
-
-export function ConnectAiDialog({
-  request,
-  poll,
-  settingUp,
-  onClose,
-  onConnected,
-  onPairComputer,
-}: {
+type ConnectAiDialogProps = {
   request: ConnectAiRequest;
   poll: number | false;
   settingUp: boolean;
@@ -282,7 +165,23 @@ export function ConnectAiDialog({
   onConnected: (choice: AiChoice) => void;
   /** Connect a computer, in place over this dialog. */
   onPairComputer: () => void;
-}) {
+};
+
+/** Connect an AI, or "Add account" (`request.account`): one more account in the same dialog's look. */
+export function ConnectAiDialog(props: ConnectAiDialogProps) {
+  const { request } = props;
+  if (!request.account) return <ConnectAiFlow {...props} />;
+  return (
+    <AddAccountDialog
+      {...(request.start && request.start !== "key" ? { start: request.start } : {})}
+      poll={props.poll}
+      onClose={props.onClose}
+      {...(props.settingUp ? {} : { onPairComputer: props.onPairComputer })}
+    />
+  );
+}
+
+function ConnectAiFlow({ request, poll, settingUp, onClose, onConnected, onPairComputer }: ConnectAiDialogProps) {
   const { t } = useTranslation();
   const { org, me } = useOrg();
   const dir = useDirectory(org.id);
@@ -765,8 +664,15 @@ export function ConnectAiDialog({
   const freeDone = bare && choice !== "key" && freePlanAccount(bareGates.accounts, choice);
   // That plan's next step is an agent that thinks with it, for whoever may make one (never over one being made).
   const makeWith = freeDone && !request.forNewAgent && !settingUp && makesAgents(org) ? freeDone : undefined;
+  // After a plan's sign-in, more accounts of the same maker: straight to its next sign-in (`AddAccountDialog`).
+  const addAnother = choice !== "key" && connect && (
+    <Button onClick={() => connect.open({ account: true, start: choice })}>
+      {t("aiAccounts.addFlow.another", { brand: planLabel(t, choice) })}
+    </Button>
+  );
   const doneFooter = (
     <DialogFooter>
+      {!makeWith && addAnother}
       <Button variant={makeWith ? "default" : "primary"} onClick={onClose}>
         {t("connectAi.done")}
       </Button>
@@ -892,10 +798,6 @@ export function ConnectAiDialog({
       cast.find((a) => isRightHand(a)),
     );
     const mark = chosen ? choice : account ? planOfAccount(account) : undefined;
-    // A plan that will ask for one login per agent on their computer says so on its card (ADR 0059 §2).
-    const computer = accounts.data?.computers.find((m) => m.machineId === machineOf(planAgents[0]?.id ?? ""));
-    const perAgent = (c: PlanChoice) =>
-      planAgents.length >= 2 && !isPlanId(c) && signsInPerAgent(c) && !signsInOnce(c, computer);
     const applyPick = () => {
       const kept = teamIds.filter((id) => pickDraft.includes(id));
       // The right hand alone is one agent alone: its own Connect, as anywhere else.
@@ -970,6 +872,7 @@ export function ConnectAiDialog({
             </DialogFooter>
           ) : finished ? (
             <DialogFooter>
+              {left.length === 0 && !handLeft && addAnother}
               {(left.length > 0 || handLeft) && (
                 <Button onClick={again}>
                   {left.length === 0 || left.length === 1
@@ -996,9 +899,7 @@ export function ConnectAiDialog({
           ) : (
             !chosen && (
               <DialogFooter note={note(t("arrival.connect.without"))}>
-                <Button variant="ghost" onClick={onClose}>
-                  {t("arrival.connect.later")}
-                </Button>
+                <Button onClick={onClose}>{t("arrival.connect.later")}</Button>
               </DialogFooter>
             )
           )
@@ -1128,13 +1029,7 @@ export function ConnectAiDialog({
                 )}
               </>
             ) : (
-              <ConnectChoices
-                mayAddKey={mayAddKey}
-                dims={dims}
-                offSystem={offSystem}
-                perAgent={perAgent}
-                onPick={(next) => pick(next)}
-              />
+              <ConnectChoices mayAddKey={mayAddKey} dims={dims} offSystem={offSystem} onPick={(next) => pick(next)} />
             )}
           </div>
         )}
@@ -1257,9 +1152,7 @@ export function ConnectAiDialog({
           ) : (
             !chosen && (
               <DialogFooter note={footNote("info", t("arrival.connect.without"))}>
-                <Button variant="ghost" onClick={onClose}>
-                  {t("arrival.connect.later")}
-                </Button>
+                <Button onClick={onClose}>{t("arrival.connect.later")}</Button>
               </DialogFooter>
             )
           )
@@ -1453,9 +1346,7 @@ export function ConnectAiDialog({
             ? doneFooter
             : !chosen && (
                 <DialogFooter note={without}>
-                  <Button variant="ghost" onClick={onClose}>
-                    {t("arrival.connect.later")}
-                  </Button>
+                  <Button onClick={onClose}>{t("arrival.connect.later")}</Button>
                 </DialogFooter>
               )}
         </div>

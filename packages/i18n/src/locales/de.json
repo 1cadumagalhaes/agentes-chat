@@ -11719,6 +11719,11 @@
     }
   },
   "aiAccounts": {
+    "addFlow": {
+      "title": "KI-Konto hinzufügen",
+      "done": "{{label}} ist verbunden",
+      "another": "Weiteres {{brand}}-Konto hinzufügen"
+    },
     "held": {
       "state": "Gesperrt",
       "note": "{{maker}} hat dieses Konto vorübergehend gesperrt. Leg Einspruch ein oder wähl ein anderes Konto für seine Agenten.",

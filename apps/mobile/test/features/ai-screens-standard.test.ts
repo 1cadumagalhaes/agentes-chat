@@ -179,10 +179,10 @@ test("Answer now that fails says why when the person pressed it", () => {
   expect(card).toContain("if (tapped) failed(error);");
 });
 
-test("the plans' list says which plans don't run on the computer's system, before one is picked", () => {
+test("the plans' list says which plans don't run on the computer's system, before one is picked, and nothing else", () => {
   const steps = source("ai/ConnectAiSteps.tsx");
   expect(steps).toContain("offSystem={(choice) => planOffSystem(t, gateAt(choice))}");
-  expect(steps).toContain('? t("connectAi.offSystem", { system: offSystem(c) })');
+  expect(steps).toContain('description: t("connectAi.offSystem", { system: offSystem(c) })');
 });
 
 describe("a plan whose usage isn't shown says whose it is", () => {
@@ -192,4 +192,24 @@ describe("a plan whose usage isn't shown says whose it is", () => {
     for (const file of ["usage/AgentUsageScreen.tsx", "usage/UsageAccountScreen.tsx"])
       expect([file, source(file).includes("noWindowsText(t, ")]).toEqual([file, true]);
   });
+});
+
+test("a signed-out account's screen leads with signing in again, full width, and shows no limits from before", () => {
+  const hub = source("ai/AiHubScreens.tsx");
+  const screen = hub.slice(hub.indexOf("export function AiAccountScreen"), hub.indexOf("function HeldRows"));
+  expect(screen).toContain("{signedOut && !a.hold ? (");
+  expect(screen).toMatch(
+    /<Button\s+variant="primary"\s+wide\s+label=\{plan \? t\("aiAccounts\.page\.newKey"\) : t\("aiAccounts\.page\.signInAgain"\)\}/,
+  );
+  expect(screen).toContain("{signedOut ? null : (");
+  // Its agents' parts of its windows open from the account, as on the web: Uso lists no accounts.
+  expect(screen).toContain("openUsageAccount(used.key)");
+  expect(source("usage/UsageScreen.tsx")).not.toContain("usageViews.accounts.title");
+});
+
+test("Add another after a plan's sign-in: a new flow on that plan, for one more account", () => {
+  const flow = source("ai/ConnectAi.tsx");
+  expect(flow).toContain('openConnectAi({ plan: anotherOf, more: "1" })');
+  expect(source("ai/AiHubScreens.tsx")).toContain('openConnectAi({ more: "1" })');
+  expect(source("ai/ConnectAiSteps.tsx")).toContain("{...(more ? { fresh: true } : {})}");
 });

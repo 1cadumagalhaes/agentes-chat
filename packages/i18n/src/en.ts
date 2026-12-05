@@ -12431,6 +12431,14 @@ export const en = {
     },
   },
   aiAccounts: {
+    /** "Add account" (`AddAccountDialog`): pick the maker, sign in, done; then another of the same maker. */
+    addFlow: {
+      title: "Add an AI account",
+      /** The done screen's title. `label`: the account's email or name. */
+      done: "{{label}} is connected",
+      /** Back to the sign-in for one more account. `brand`: "Claude", "ChatGPT". */
+      another: "Add another {{brand}} account",
+    },
     /** Claude put the account on hold or restricted it (`MachineAccount.hold`): no turn goes to it until it's back. */
     held: {
       /** At a row's end, where its usage would be. */

@@ -12350,6 +12350,11 @@ export const ptBR = {
     },
   },
   aiAccounts: {
+    addFlow: {
+      title: "Adicionar uma conta de IA",
+      done: "{{label}} está conectada",
+      another: "Adicionar outra conta {{brand}}",
+    },
     /** Claude put the account on hold or restricted it (`MachineAccount.hold`): no turn goes to it until it's back. */
     held: {
       /** At a row's end, where its usage would be. */

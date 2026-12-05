@@ -3205,6 +3205,7 @@
     "keyFallbackHint": "Setelah akun terakhir, agen lanjut dengan kunci API workspace, yang ditagih per pemakaian. Misi tidak pernah pindah ke kunci.",
     "keyFallbackLocked": "Hanya admin yang bisa mengubah ini.",
     "limits": "Batas",
+    "usage": "Penggunaan per agen",
     "permissions": "Izin",
     "manage": "Kelola",
     "manageSub": "Ganti nama, masuk lagi, hapus",

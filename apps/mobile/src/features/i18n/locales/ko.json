@@ -3205,6 +3205,7 @@
     "keyFallbackHint": "마지막 계정 다음에는 사용량만큼 청구되는 워크스페이스 API 키로 이어갑니다. 미션은 키로 넘어가지 않아요.",
     "keyFallbackLocked": "관리자만 변경할 수 있어요.",
     "limits": "한도",
+    "usage": "에이전트별 사용량",
     "permissions": "권한",
     "manage": "관리",
     "manageSub": "이름 변경, 다시 로그인, 삭제",

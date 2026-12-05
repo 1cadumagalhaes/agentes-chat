@@ -12154,6 +12154,11 @@
     }
   },
   "aiAccounts": {
+    "addFlow": {
+      "title": "Ajouter un compte d’IA",
+      "done": "{{label}} est connecté",
+      "another": "Ajouter un autre compte {{brand}}"
+    },
     "held": {
       "state": "Suspendu",
       "note": "{{maker}} a suspendu ce compte. Faites appel, ou choisissez un autre compte pour ses agents.",

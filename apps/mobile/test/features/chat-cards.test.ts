@@ -322,19 +322,14 @@ describe("a stretch's pause on the phone (ADR 0089)", () => {
   });
 });
 
-describe("a plan account on the phone (IA e uso › Contas): a row that pushes its own screen", () => {
+describe("a plan account on the phone (IA e uso): its own usage screen, opened from the account", () => {
   const screen = source("../usage/UsageScreen.tsx");
   const detail = source("../usage/UsageAccountScreen.tsx");
 
-  test("its row: its mark, name, plan and owner, one meter for the fullest window, the alert; it opens a screen", () => {
-    const row = screen.slice(...at(screen, ["function AccountRow(", "/** The API per agent:"]));
-    expect(
-      ascending(at(row, ["<ProviderLogo", "accountName(t, account)", "{owner}", "text.short(line.top)", "line.alert"])),
-    ).toBe(true);
-    expect(row).toContain("onPress={() => openUsageAccount(account.key)}");
-    // Nothing opens in place under it.
-    expect(row).not.toContain("{open ? (");
-    expect(row).not.toContain("expanded");
+  test("its row is in AI accounts, never Uso: the account's screen opens its usage screen", () => {
+    expect(screen).not.toContain("function AccountRow(");
+    expect(screen).not.toContain("openUsageAccount(");
+    expect(source("../ai/AiHubScreens.tsx")).toContain("openUsageAccount(used.key)");
     expect(screen).not.toContain("function AgentShares(");
   });
 

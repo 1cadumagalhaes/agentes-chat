@@ -11648,6 +11648,11 @@
     }
   },
   "aiAccounts": {
+    "addFlow": {
+      "title": "Yapay zekâ hesabı ekle",
+      "done": "{{label}} bağlandı",
+      "another": "Başka bir {{brand}} hesabı ekle"
+    },
     "held": {
       "state": "Askıda",
       "note": "{{maker}} bu hesabı askıya aldı. İtiraz edin veya ajanları için başka bir hesap seçin.",

@@ -12179,6 +12179,11 @@
     }
   },
   "aiAccounts": {
+    "addFlow": {
+      "title": "Aggiungi un account IA",
+      "done": "{{label}} è collegato",
+      "another": "Aggiungi un altro account {{brand}}"
+    },
     "held": {
       "state": "Sospeso",
       "note": "{{maker}} ha sospeso questo account. Fai ricorso, o scegli un altro account per i suoi agenti.",

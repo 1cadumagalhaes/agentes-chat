@@ -11760,6 +11760,11 @@
     }
   },
   "aiAccounts": {
+    "addFlow": {
+      "title": "AI-account toevoegen",
+      "done": "{{label}} is verbonden",
+      "another": "Nog een {{brand}}-account toevoegen"
+    },
     "held": {
       "state": "Geblokkeerd",
       "note": "{{maker}} heeft dit account geblokkeerd. Ga in beroep, of kies een ander account voor de agents ervan.",

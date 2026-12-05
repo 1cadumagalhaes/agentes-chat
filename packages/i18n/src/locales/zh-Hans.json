@@ -11271,6 +11271,11 @@
     }
   },
   "aiAccounts": {
+    "addFlow": {
+      "title": "添加 AI 账号",
+      "done": "{{label}} 已连接",
+      "another": "再添加一个 {{brand}} 账号"
+    },
     "held": {
       "state": "已暂停",
       "note": "{{maker}} 暂停了这个账号。你可以申诉，或为其智能体选择其他账号。",

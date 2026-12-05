@@ -28494,6 +28494,15 @@
   "aiHub.modes.replyOwner": {
     "value": "Only the agent's owner"
   },
+  "aiAccounts.addFlow.title": {
+    "value": "Add an AI account"
+  },
+  "aiAccounts.addFlow.done": {
+    "value": "{{label}} is connected"
+  },
+  "aiAccounts.addFlow.another": {
+    "value": "Add another {{brand}} account"
+  },
   "aiAccounts.held.state": {
     "value": "On hold"
   },

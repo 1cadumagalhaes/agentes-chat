@@ -12101,6 +12101,11 @@
     }
   },
   "aiAccounts": {
+    "addFlow": {
+      "title": "Añadir una cuenta de IA",
+      "done": "{{label}} está conectada",
+      "another": "Añadir otra cuenta de {{brand}}"
+    },
     "held": {
       "state": "En espera",
       "note": "{{maker}} puso esta cuenta en espera. Apela, o elige otra cuenta para sus agentes.",

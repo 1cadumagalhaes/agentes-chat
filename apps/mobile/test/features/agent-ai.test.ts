@@ -227,7 +227,7 @@ describe("the agent's AI", () => {
     expect(screen).toContain("newPlanAccountOption(brainOptions, optionsBefore)");
     expect(screen).toContain("const pick = connectedHere ? null : aiPick;");
     // For the agents I create: none of mine is offered, so a plan signs in for the new one.
-    expect(sheet).toMatch(/ask\.forNew === "1"\s*\? \[\]/);
+    expect(sheet).toMatch(/ask\.forNew === "1" \|\| more\s*\? \[\]/);
     expect(sheet).toContain("queryKey: keys.brainMachines(orgId)");
   });
 
@@ -251,13 +251,13 @@ describe("the agent's AI", () => {
     expect(screen).toContain("{...(i.account ? { sub: i.account } : {})}");
   });
 
-  test("under a hold, Uso's empty plans card says what comes first and invites no plan", async () => {
+  test("Uso lists no plan accounts, so it holds no plan card to say a hold on: AI accounts does", async () => {
     // The screens are components the tests can't render: what they wire in, as text.
-    const usage = await Bun.file(new URL("../../src/features/usage/UsageScreen.tsx", import.meta.url).pathname).text();
-    expect(usage).toContain("usePlanHold(orgId, org)");
-    expect(usage.indexOf("<PlanHoldNote")).toBeGreaterThan(-1);
-    expect(usage.indexOf("<PlanHoldNote")).toBeLessThan(usage.indexOf('place="ai"'));
-    expect(usage).toContain("data.accounts.length === 0 && hold ?");
+    const read = (path: string) => Bun.file(new URL(`../../src/features/${path}`, import.meta.url).pathname).text();
+    const [usage, accounts] = await Promise.all([read("usage/UsageScreen.tsx"), read("ai/AiAccountsScreen.tsx")]);
+    expect(usage).not.toContain("<PlanHoldNote");
+    expect(usage).not.toContain('place="ai"');
+    expect(accounts).toContain("<PlanHoldNote");
   });
 
   test("the agent's AI and a plan's page draw the same switch, line and ⓘ, and nothing asks to accept the terms", async () => {
@@ -375,11 +375,13 @@ describe("the agent's AI", () => {
     expect(card).toMatch(/forNew\?: string;\s+again\?: string;/);
     // The page signs that login in again: for an agent, as a row's own sign-in; with none, by itself on its computer.
     expect(sheet).toContain("ask.again && againChoice ? { id: ask.again, choice: againChoice");
-    expect(sheet).toContain('bare && !again && view.page === "plan"');
+    expect(sheet).toContain('bare && !again && !more && view.page === "plan"');
     expect(connect).toContain(
       "props.login ?? (again ? { choice, from: again.id, again: again.id, email: again.email } : undefined);",
     );
-    expect(connect).toContain("const has = added ?? (again ? undefined : freePlanAccount(gates.accounts, choice));");
+    expect(connect).toContain(
+      "const has = added ?? (again || more ? undefined : freePlanAccount(gates.accounts, choice));",
+    );
     expect(connect).toContain('machineId={againAccount?.machineId ?? computer?.machineId ?? ""}');
   });
 
