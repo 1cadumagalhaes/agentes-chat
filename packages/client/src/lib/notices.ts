@@ -192,6 +192,11 @@ export function noticeView(
     nameOf?: (member: { type: "person" | "agent"; id: string }) => string | null;
     /** The names as one list in the reader's language ("Iara, Bento e Ada"). */
     list?: (names: string[]) => string;
+    /**
+     * An installed extension's name in the reader's language, by its id (`screen_run`): the notice was sent with its
+     * name in the package's own language. Absent or unknown (uninstalled since): that name.
+     */
+    extensionName?: (extensionId: string) => string | null;
   },
 ): NoticeView | null {
   const notice = noticeOf(m.meta ?? undefined);
@@ -299,9 +304,11 @@ export function noticeView(
     // what "Show" opens, the agent's answer there (or its words when it couldn't), as the message's body holds it.
     case "screen_run": {
       const said = m.body.trim();
+      const id = notice.refs.extensionId?.trim();
+      const extension = (id && names.extensionName?.(id)?.trim()) || notice.from?.trim() || names.author;
       return line(
         "chat.notice.screenRun",
-        { extension: notice.from?.trim() || names.author, request: notice.refs.request?.trim() ?? "" },
+        { extension, request: notice.refs.request?.trim() ?? "" },
         said && said !== notice.text.trim() ? { content: said } : null,
       );
     }

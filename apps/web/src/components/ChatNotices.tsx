@@ -1,5 +1,5 @@
 import type { Agent, Message } from "@agenteschat/client";
-import { keys, useSurfaceLinks } from "@agenteschat/client";
+import { keys, useExtensions, useSurfaceLinks } from "@agenteschat/client";
 import { APP_BRANDS } from "@agenteschat/client/lib/apps";
 import { seesDetails } from "@agenteschat/client/lib/audience";
 import { handOffOf, pairItemOf } from "@agenteschat/client/lib/consult-group";
@@ -139,10 +139,13 @@ export function UnshownLine({ part = false }: { part?: boolean }) {
  * The agent's own reply (if it has something to say) follows as a normal message.
  */
 export function NoticeLine({ message }: { message: Message }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const dir = useDirectory(org.id);
   const notice = noticeOf(message.meta);
+  // An agent's work on an extension's screen names the extension as the app does (the sidebar's list, in the
+  // reader's language), not in the package's own language it was sent in.
+  const extensions = useExtensions(org.id, i18n.language, notice?.kind === "screen_run");
   if (!notice) return null;
   if (notice.kind === "joined" || notice.kind === "left") return <JoinLine message={message} />;
   // A person stopped one of the agent's tasks (ADR 0128): its pill, with "Add a reason" for who stopped it. The
@@ -169,6 +172,7 @@ export function NoticeLine({ message }: { message: Message }) {
   const view = noticeView(message, {
     author: dir.authorName(message.author, message.meta),
     agentByHandle: (handle) => dir.agentByHandle.get(handle.toLowerCase())?.name ?? null,
+    extensionName: (id) => extensions.data?.find((e) => e.id === id)?.name ?? null,
   });
   if (!view) return null;
   return (

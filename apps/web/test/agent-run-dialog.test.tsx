@@ -17,6 +17,7 @@ import {
   LODI_ID,
   meWithRole,
   ORG_ID,
+  seedDm,
   seedState,
   withRightHand,
 } from "./fake-api";
@@ -424,6 +425,33 @@ describe("an agent working in place on a screen", () => {
     expect(app.router.state.location.pathname).toBe(`/org/${ORG_ID}/dm/agent/${ADA_ID}`);
     const field = screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
     expect(field.value).toBe("Oi Marta, pode tentar de novo agora?");
+  });
+
+  test("in the DM, the line it went on from names the extension as the app does, not as the package was sent", async () => {
+    const { api, state } = supportApi();
+    const channelId = seedDm(state, { type: "agent", id: ADA_ID });
+    state.messages.push({
+      id: "m-screen-run",
+      channelId,
+      threadId: null,
+      author: { type: "agent", id: ADA_ID },
+      body: "Oi Marta, pode tentar de novo?",
+      mentionedAgentIds: [],
+      agentRunId: null,
+      meta: {
+        notice: {
+          kind: "screen_run",
+          text: "In Support, João asked you to work on it in place. They're continuing here.",
+          from: "Support",
+          refs: { extensionId: "ext-1", ledgerId: "ar-1", request: "Escreva um rascunho da resposta" },
+        },
+      },
+      createdAt: new Date().toISOString(),
+    });
+    await renderApp(`/org/${ORG_ID}/dm/agent/${ADA_ID}`, { api });
+    await settle(10);
+    expect(screen().getByText("De Suporte: Escreva um rascunho da resposta")).toBeTruthy();
+    expect(screen().queryByText(/De Support:/)).toBeNull();
   });
 
   test("each way it ends says so: refused, waiting for its computer, the agent's own words, stopped", async () => {

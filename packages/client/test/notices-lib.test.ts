@@ -512,4 +512,11 @@ describe("an agent's work on a screen, gone on in its DM (screen_run)", () => {
     expect(noticeView(notice("  "), names)?.detail).toBeNull();
     expect(noticeView(notice("x", " "), names)?.values.extension).toBe("Ada");
   });
+
+  test("the extension as the app names it in the reader's language; uninstalled since, the name it came with", () => {
+    const installed = { ...names, extensionName: (id: string) => (id === "e1" ? "Suporte" : null) };
+    expect(noticeView(notice("x"), installed)?.values.extension).toBe("Suporte");
+    const gone = { ...names, extensionName: () => null };
+    expect(noticeView(notice("x"), gone)?.values.extension).toBe("Support");
+  });
 });
