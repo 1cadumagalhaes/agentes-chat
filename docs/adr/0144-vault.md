@@ -5,6 +5,8 @@
 - Amended 2026-11-16: §2, a run a routine's work or report woke uses the keys listed for that routine
 - Addendum, 2026-11-10: §9, logins agents save in a connected password manager (sources may write)
 - Addendum, 2026-11-11: §11, keys from a .env file, and moving an item between Personal and Team
+- Addendum, 2026-12-04: items an extension's outside services use (ADR 0276): bindings, bound-only items, an
+  extension's call as a server-side use
 - Date: 2026-11-03
 - Amends: ADR 0027 (§7: a site's password is kept in the runner's memory only, never in `store.json`; a request may
   carry a username and ask for a code; the card can save the value to the Vault), ADR 0040 and 0054 (the browser
@@ -451,3 +453,14 @@ An MCP server that runs as a program on the agent's computer (stdio, picked per 
 - **What it changes.** `vaultPersonOfRun` names nobody, so no personal item is listed, checked or released, for the right hand or any agent. Items shared with the agent for the team still work, and a key still goes to a command only as the routine lends it. A personal mailbox and a person's own connection serve nobody either (`personOfRun`, the mail tools' `nobody`), and the creator's memory and rules stay out of its prompt (ADR 0137 §13 addendum).
 - **The web asks.** `web_search`, `web_fetch` and `image_search` ask a person in such a run (`toolPolicy`), unless its agent never asks (ADR 0173), since an address it opens can carry out what it read.
 - **Said where it shows.** The routine's page says under Webhook that its runs work without the creator's mail, Vault and memory. The run's prompt says so too, and that the web asks first.
+
+## Addendum (2026-12-04): items an extension's outside services use (ADR 0276)
+
+An extension's calls to an outside service (ADR 0276) take their credential from the Vault, so the Vault's owners, audiences, agent lists and history hold for them too.
+
+- **Bindings** (`vault_bindings`). An item used as a connection's credential is bound to it, with the host it may go to and the way it is sent (`sendTag`): one binding per item, one team binding per connection. A key bound this way gains a site rule, "sent only to" its host, that only connections read. An update of the extension that changes the host or the way the key is sent removes the binding, and so does removing the extension: a key made for it is deleted, and a key picked from the Vault is unbound and sealed plainly again.
+- **Bound-only items** (`bound_only`). A key added from the extension's settings is used only through its binding: never given to a command or a local MCP server, never typed by the browser, not listed to agents, and sealed with its binding in its additional data, so its box opens for no other use. A key picked from the Vault is kept for that service only unless the person picking it says otherwise. Turning it off is deliberate, on the item's page.
+- **§4**: an extension's call is a server-side use, like a connection's credentials (§5): the value is opened in memory for one call and never reaches a model, a command or a computer. It is used only when the Vault allows the item for that person, or for that agent and the person behind its run, checked at every call; a routine's runs use team items on §2's terms (the creator's audience, nobody for a webhook's run). Lending (`vault:NAME`) is for commands and doesn't apply. `vault_uses` gains the action `call`, at most one row per item, actor, person and run every 10 minutes.
+- **§3**: a source's value used by an extension's calls is kept in the server's memory for at most 5 minutes (a password manager limits reads), and still never written anywhere. A value that changed at its source is tried with the service before it is sent; if it now signs in as another account, nothing is sent until someone who manages it confirms.
+- **Health.** A key the service refused, one about to expire or expired, and one that changed at its source tell who manages it once (a personal item's owner, else who holds `manage_credentials`), in the inbox.
+- **Decided, built later** (ADR 0276, "What this version builds"): the Account kind (an OAuth grant or a credential of several parts, built-in only, refreshed by the server without a `vault.changed` event or a use row), and for each person's own credential, §2's addition: who manages credentials sees which people connected their own account to an extension (name, account, when) and can remove any, never the value or the item's text.

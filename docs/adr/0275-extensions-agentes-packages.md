@@ -2,6 +2,8 @@
 
 - Status: Proposed
 - Date: 2026-12-04
+- Amended 2026-12-04: §2, §3, §7 and §10, outside services a package reaches through calls our server makes
+  ([ADR 0276](0276-extension-connections.md))
 - Builds on: ADR 0010 (live updates), ADR 0015 (the Tool Gateway and approvals), ADR 0016 (connecting apps is
   `manage_connectors`'), ADR 0039 (an agent's grants on one connection), ADR 0053 (who is behind a run, the run policy
   and outside text), ADR 0064 (the team's record of outside actions), ADR 0173 (an agent's approvals level), ADR 0252
@@ -19,7 +21,8 @@
   `apps/mobile/src/features/extensions/AtoVideo.tsx`; author tools `scripts/ato.ts` (`bun run ato`); examples
   `examples/extensions/crm`, `examples/extensions/support`, `examples/extensions/hiring`,
   `examples/extensions/courses`, `examples/extensions/expenses`, `examples/extensions/projects` and
-  `examples/extensions/knowledge`; the authors' guide `docs/extensions.md`
+  `examples/extensions/knowledge`; the authors' guide `docs/extensions.md`; outside services `connections.json`,
+  ADR 0276
 
 ## Context
 
@@ -54,7 +57,7 @@ runtime for others' code nor the publisher's server.
 
 2. **The package.** Its layout is fixed: `extension.json` (required: an id like `acme.crm`, a semantic version, the
    name, the publisher, the default language, the pages and the sensitive operations), `data/schema.json`,
-   `views/<name>.json`, `locales/<tag>.json`, `agents.md`, `README.md`, `README.<tag>.md` (the README in one of the
+   `connections.json` (outside services, ADR 0276), `views/<name>.json`, `locales/<tag>.json`, `agents.md`, `README.md`, `README.<tag>.md` (the README in one of the
    package's languages, else `ato.unknown_locale`), `LICENSE` and `signature.json`. Any other file
    is refused (`ato.unknown_file`), not ignored, so a package carries nothing we don't read; what an operating system
    adds to an archive (`__MACOSX/`, `.DS_Store`, `._*`) is dropped, and one folder around everything is taken off.
@@ -80,10 +83,13 @@ runtime for others' code nor the publisher's server.
    either moved (`extension.package_changed`, `extension.consent_needed`). What it may do is never declared: it is
    computed from its content (`capabilitiesOf`): its tables and what agents may do in each, what people may write from
    its screens (`deals.update`, with the fields its actions set), its pages, whether it opens web addresses, plays
-   video files or a video site's player, or writes to agents, and its sensitive operations. An update is the same id
-   at a newer version; it keeps the install's data, whether it is on and the agents' access, and asks only for what is
-   new (`capabilityChanges`: a table, agents reading, writing or deleting in one, a write from a screen, links, writing
-   to agents, playing video files, a video site's player, an operation no longer sensitive). Turned off, an extension
+   video files or a video site's player, or writes to agents, its sensitive operations, and the outside services it
+   reaches, what it asks for, what it reads and changes there, who learns who is asking, and what agents may use
+   (ADR 0276). An update is the same id at a newer version; it keeps the install's data, whether it is on and the
+   agents' access, and asks only for what is new (`capabilityChanges`: a table, agents reading, writing or deleting in
+   one, a write from a screen, links, writing to agents, playing video files, a video site's player, an operation no
+   longer sensitive, a new service, a new change there, a service told who is asking, a call agents may now use, or a
+   credential sent differently). Turned off, an extension
    has no pages and no tools and keeps its data; removed, its records and the agents' grants go with it. A workspace
    has at most 50, one per package id. Installing, updating, turning off or on and removing go in the audit log with
    the version and the SHA-256.
@@ -142,7 +148,7 @@ runtime for others' code nor the publisher's server.
 7. **Agents.** Each table gives tools written by us, never by the package: `<prefix>_<table>_find`, `_create`,
    `_update` and `_delete` (the prefix is the id's last word, unique in the workspace and kept as other extensions come
    and go), with inputs from the fields and descriptions in which the package's labels are cleaned and quoted, so a
-   label can't pass for an instruction. An agent has them only by a grant on that install, set by who manages the
+   label can't pass for an instruction; and one per call of its outside services, under the same grants (ADR 0276). An agent has them only by a grant on that install, set by who manages the
    agent: none, read, or read and write (`extension:read`, `extension:write`, as a database's, ADR 0039). "All tools"
    never covers an extension, and a table's `agents` caps what any agent may do in it (reading and writing by default,
    deleting only when it says so). An agent's write goes through the same record check as a person's. The records
@@ -207,8 +213,8 @@ runtime for others' code nor the publisher's server.
    table's records), and the apps read again through the API with the reader's own permissions (ADR 0010).
 
 10. **Not in this version**: code from the package on the workspace computer, a widget for a site's visitors, agents
-    writing extensions, a catalog of extensions and updates that install themselves, an extension's own sign-in to
-    another service or calls to outside APIs, files in records, and fields that point at another table's records.
+    writing extensions, a catalog of extensions and updates that install themselves, an extension's own sign-in
+    screens (never: ADR 0276 §4), files in records, and fields that point at another table's records.
     Each is its own decision.
 
 11. **Videos.** `Video` plays a file from an https address (`.mp4`, `.webm`, `.mov`, `.m4v`, `.ogg`, `.ogv`) in the
