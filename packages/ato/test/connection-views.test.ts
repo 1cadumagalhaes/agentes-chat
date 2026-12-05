@@ -239,6 +239,90 @@ describe("what the checker refuses in a view", () => {
       ].sort(),
     );
   });
+
+  test("a field's words are read whole: a passport or a secretariat is a field, a password or an API key in any of the app's languages is not", () => {
+    const form = (fields: unknown[]) => ({ type: "Form", fields, on: { submit: { toast: "ok" } } });
+    // Words that hold a credential's letters but name something else (a trip, a step by step, a department, a
+    // heading, a reason), and keys that are no secret (an address to pay to, an objective's result).
+    const fine = [
+      "Passport",
+      "Passagem aérea",
+      "Passo a passo",
+      "Secretaria",
+      "Compass",
+      "Bypass reason",
+      "Chave Pix",
+      "Key result",
+    ];
+    const fineKeys = [
+      "passport_number",
+      "passagemAerea",
+      "passoAPasso",
+      "secretaria",
+      "compassHeading",
+      "bypassReason",
+    ];
+    const allowed = pkg(
+      page([
+        form(fine.map((label, i) => ({ key: `f${i}`, type: "text", label, placeholder: label }))),
+        form(fineKeys.map((key) => ({ key, type: "text", label: "Name" }))),
+        { ...form([{ field: "title", label: "Passo a passo" }]), table: "notes" },
+      ]),
+    );
+    expect(codes(allowed)).toEqual([]);
+
+    // A password, a secret, a token or a key however it is written: an identifier's words, any case, plurals, and each
+    // language the app speaks.
+    const refused = [
+      "Your password",
+      "Senha do banco",
+      "Contraseña",
+      "Mot de passe",
+      "Passwort",
+      "Kennwort",
+      "Wachtwoord",
+      "ŞİFRE",
+      "Kata sandi",
+      "Пароль",
+      "パスワード",
+      "비밀번호",
+      "密码",
+      "Client secret",
+      "Access tokens",
+      "Credenciais",
+      "API keys",
+      "Chave de API",
+      "Clé d'API",
+      "API-Schlüssel",
+      "APIキー",
+      "API 키",
+      "API密钥",
+      "Private key",
+      "Chave secreta",
+    ];
+    const refusedKeys = [
+      "password2",
+      "senhaAtual",
+      "clientSecret",
+      "accessToken",
+      "apiKey",
+      "APIKey",
+      "api_key",
+      "passphrase",
+    ];
+    const read = pkg(
+      page([
+        form(refused.map((label, i) => ({ key: `f${i}`, type: "text", label }))),
+        form(refusedKeys.map((key) => ({ key, type: "text", label: "Name" }))),
+      ]),
+    );
+    expect(codes(read).sort()).toEqual(
+      [
+        ...refused.map((_, i) => `views/home.json root.children[0].fields[${i}].label ato.bad_value`),
+        ...refusedKeys.map((_, i) => `views/home.json root.children[1].fields[${i}].key ato.bad_value`),
+      ].sort(),
+    );
+  });
 });
 
 // ── The runtime ─────────────────────────────────────────────────────────────────────────────────────────────────────

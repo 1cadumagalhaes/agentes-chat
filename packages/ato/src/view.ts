@@ -15,7 +15,7 @@ import {
   safeUrl,
   type TableSpec,
 } from "./schema";
-import { type AtoText, isFormula, isMessage, literalText } from "./text";
+import { type AtoText, foldText, isFormula, isMessage, literalText } from "./text";
 import { isSupportedVersion } from "./version";
 import { MAX_VIDEO_SECONDS, posterProblem, sourceProblem } from "./video";
 
@@ -627,16 +627,88 @@ function formInfo(ctx: Ctx, n: NodeSpec): FormInfo {
 }
 
 /**
- * No sign-in inside an extension, ever (ADR 0276 §3A.1): a form's field named or labeled like a password or a key is
- * refused. A tripwire, not the guard: what a screen collects can never reach a credential, which only the app's own
- * settings save.
+ * No sign-in inside an extension, ever (ADR 0276 §3A.1): a form's field named or labeled like a password, a secret, a
+ * token or a key is refused. A tripwire, not the guard: what a screen collects can never reach a credential, which only
+ * the app's own settings save.
+ *
+ * Whole words only, so a passport, a "Passo a passo" (step by step), a "Secretaria" or a "Bypass reason" is a field
+ * like any other: the text is cut into words (an identifier at its case changes, `_`, `-` and digits too), folded, and
+ * looked up in a short list of the words that only ever name a credential. A password is named in each language the
+ * app speaks, and so is an API key; a key counts only as one that opens an account, so a bare "Key result" or a
+ * "Chave Pix" (an address to pay to, not a secret) is a field like any other.
  */
-const SIGN_IN_WORDS = /pass(word)?|senha|secret|token|api[ _-]?key|credential/i;
+const SIGN_IN_WORDS = [
+  // A password.
+  "passwords?",
+  "passwd",
+  "passcodes?",
+  "passphrases?",
+  "senhas?",
+  "contrasenas?",
+  "mots? de passe",
+  "passwort(?:er)?",
+  "kennwort(?:er)?",
+  "wachtwoord(?:en)?",
+  "sifre(?:si)?",
+  "kata sandi",
+  "парол[ьяи]",
+  // A secret, a token, a credential.
+  "secrets?",
+  "tokens?",
+  "credentials?",
+  "credencia(?:l|is|les)",
+  // A key that opens an account (and one next to "API", below).
+  "(?:access|private|secret) ?keys?",
+  "chaves? (?:secretas?|privadas?)",
+];
+/** The word for a key, found next to "API" ("API key", "chave de API", "clé d'API", "API-Schlüssel"). */
+const KEY_WORDS = [
+  "keys?",
+  "chaves?",
+  "claves?",
+  "cles?",
+  "schlussel",
+  "chiavi",
+  "chiave",
+  "sleutels?",
+  "anahtar[ıi]?",
+  "kunci",
+  "klucze?",
+  "ключи?",
+  "キー",
+  "키",
+];
+/** The same words in scripts written without spaces, found anywhere in the text: a password, an API key, a secret key. */
+const SIGN_IN_RUNS = ["パスワード", "패스워드", "비밀번호", "密码", "密钥"];
+
+/** Built on first use: only reading a package checks its fields, not the screens that load this file. */
+let signInPattern: RegExp | undefined;
+
+function signInWords(): RegExp {
+  const key = `(?:${KEY_WORDS.join("|")})`;
+  // A short word may stand between the key and "API", as in "chave de API".
+  const api = [`api ?${key}`, `${key} (?:\\p{L}{1,4} )?api`];
+  return new RegExp(`(?:^| )(?:${[...SIGN_IN_WORDS, ...api].join("|")})(?= |$)`, "u");
+}
+
+const composed = (s: string) => (typeof s.normalize === "function" ? s.normalize("NFC") : s);
+
+function namesSignIn(text: string): boolean {
+  // "apiKey" and "APIKey" are two words each, as "api_key" is.
+  const spaced = text.replace(/([\p{Ll}\p{Nd}])(\p{Lu})/gu, "$1 $2").replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, "$1 $2");
+  // Composed again after folding: a Korean syllable comes apart in it, and "키" has to be one letter to be found.
+  const words = composed(foldText(spaced))
+    .split(/[^\p{L}]+/u)
+    .filter(Boolean)
+    .join(" ");
+  signInPattern ??= signInWords();
+  return signInPattern.test(words) || SIGN_IN_RUNS.some((run) => composed(text).includes(run));
+}
 
 function signInTripwire(ctx: Ctx, e: Record<string, unknown>, path: string, keys = ["key", "label", "placeholder"]) {
   for (const k of keys) {
     const v = e[k];
-    if (typeof v === "string" && !isFormula(v) && SIGN_IN_WORDS.test(literalText(v))) {
+    if (typeof v === "string" && !isFormula(v) && namesSignIn(literalText(v))) {
       ctx.issues.add(
         ctx.file,
         pathOf(path, k),
