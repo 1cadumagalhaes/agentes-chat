@@ -752,6 +752,7 @@ export function agentRoutes(deps: AppDeps) {
                     "plans_not_yours",
                     "runner_outdated",
                     "plan_tools",
+                    "account_on_hold",
                   ])
                   .optional(),
                 own: z.enum(["claude_code", "codex", "cursor", "opencode", "grok", "antigravity", "devin"]).optional(),
@@ -777,6 +778,10 @@ export function agentRoutes(deps: AppDeps) {
                     machineId: z.uuid(),
                     ownerUserId: z.string().nullable(),
                     via: z.string().optional(),
+                    hold: z.object({ appealUrl: z.string().optional() }).optional().openapi({
+                      description:
+                        "Not signed out: its provider put it on hold (`account_on_hold`), with the provider's appeal link when its CLI printed one.",
+                    }),
                   })
                   .optional()
                   .openapi({

@@ -1,7 +1,9 @@
 import type { AccountAudienceMode, AccountOrderGroup, AiHub, AiHubAccount } from "@agenteschat/client";
 import {
+  keys,
   useAccountOrder,
   useAiAccounts,
+  useApi,
   useMembers,
   useMoveAccountInOrder,
   useRoles,
@@ -15,6 +17,8 @@ import { notSharedText } from "@agenteschat/client/lib/plan-usage";
 import { planOf } from "@agenteschat/client/lib/plans";
 import { isEveryone, roleName } from "@agenteschat/client/lib/roles";
 import { PLAN_TONE } from "@agenteschat/ui/plan-state";
+import { useQueryClient } from "@tanstack/react-query";
+import * as WebBrowser from "expo-web-browser";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
@@ -261,6 +265,7 @@ export function AiAccountScreen({ accountId }: { accountId: string }) {
         : {})}
       locked={set.isPending}
     >
+      {a.hold ? <HeldRows account={a} /> : null}
       <GroupedHeader>{t("mobile.aiHub.limits")}</GroupedHeader>
       <GroupedList>
         <View style={styles.meter}>
@@ -291,6 +296,55 @@ export function AiAccountScreen({ accountId }: { accountId: string }) {
         ))}
       </GroupedList>
     </SettingsPage>
+  );
+}
+
+/**
+ * As the web's `HeldNote`: its provider put the account on hold. Its appeal link opens in the browser, and "Try again"
+ * (whoever manages it) lifts the hold so the next turn tries it.
+ */
+function HeldRows({ account }: { account: AiHubAccount }) {
+  const { t } = useTranslation();
+  const { orgId } = useOrg();
+  const api = useApi();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const appealUrl = account.hold?.appealUrl ?? null;
+  const retry = async () => {
+    setBusy(true);
+    try {
+      await api.machines.retryAccount(orgId, account.machineId, account.id);
+      for (const key of [keys.aiAccounts(orgId), keys.planUsage(orgId), keys.agents(orgId)])
+        void qc.invalidateQueries({ queryKey: key });
+      successHaptic();
+      toast({ title: t("aiAccounts.held.retried"), icon: "check" });
+    } catch (e) {
+      errorHaptic();
+      toast({ title: errorText(t, e), icon: "x" });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <GroupedList>
+      <GroupedRow
+        icon="pause"
+        label={t("aiAccounts.held.note", { maker: planOf(account.provider)?.label ?? "Claude" })}
+        labelLines={4}
+      />
+      {appealUrl ? (
+        <GroupedRow
+          label={t("aiAccounts.held.appeal")}
+          accent
+          chevron
+          onPress={() => void WebBrowser.openBrowserAsync(appealUrl)}
+        />
+      ) : null}
+      {account.rights.canManage ? (
+        <GroupedRow label={t("aiAccounts.held.retry")} accent disabled={busy} onPress={() => void retry()} />
+      ) : null}
+    </GroupedList>
   );
 }
 

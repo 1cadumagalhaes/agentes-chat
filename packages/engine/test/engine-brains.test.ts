@@ -16,6 +16,7 @@ import {
   activeRunsIn,
   addChannelMember,
   addRunStep,
+  agentAiState,
   type Brain,
   type BrainEvent,
   type BrainTurn,
@@ -52,6 +53,7 @@ import {
   enableOperatorEvents,
   enqueue,
   executeToolForRun,
+  ForbiddenError,
   getMessage,
   grantScopes,
   insertMessage,
@@ -83,6 +85,7 @@ import {
   resetAccountFailures,
   resolveBrain,
   resumeRunsWaitingForMachine,
+  retryHeldAccount,
   roomGate,
   roomHead,
   runClaims,
@@ -1794,16 +1797,6 @@ test("a Claude Code turn's provider failure is kept on its account and told the 
           httpStatus: 400,
         },
       ],
-      [
-        {
-          type: "error",
-          code: "not_logged_in",
-          message: "x",
-          retryable: true,
-          cause: "account_disabled",
-          httpStatus: 400,
-        },
-      ],
       [{ type: "done", text: "Feito." }],
       // An older runner says no cause: its code says it. Its run tries once more, then fails.
       [{ type: "error", code: "claude_failed", message: "boom", retryable: false }],
@@ -1838,10 +1831,13 @@ test("a Claude Code turn's provider failure is kept on its account and told the 
         protocol: RUNNER.protocol,
       },
     ]);
-    // The same cause again soon after: kept on the row, not told twice.
+    // Again soon after: the account is held, so no turn reaches it and nothing more is told.
     await post(f, "@dev de novo");
     await drainOutbox(f.db, handlers);
     expect(await events("account.failure")).toHaveLength(1);
+    // Claude shut it off: held, so no turn goes to it until its owner tries it again.
+    expect((await account())?.providerHold).not.toBeNull();
+    await retryHeldAccount({ db: f.db }, f.owner.id, f.org.id, machineId, ACCOUNT);
 
     await post(f, "@dev agora vai");
     await drainOutbox(f.db, handlers);
@@ -1874,6 +1870,76 @@ test("a Claude Code turn's provider failure is kept on its account and told the 
   } finally {
     enableOperatorEvents(false);
   }
+});
+
+test("an account Claude put on hold is held: its runs fail fast with that reason, its people are told, and it can be tried again", async () => {
+  f = await setup({ reply: () => ({ chunks: ["Respondi pela API."] }) });
+  const ACCOUNT = "0193dddd-0000-4000-8000-000000000003";
+  const machineId = await computerAgent(f);
+  await f.db.insert(schema.machineAccounts).values({
+    id: ACCOUNT,
+    orgId: f.org.id,
+    machineId,
+    kind: "claude_code",
+    label: "Trabalho",
+    status: "active",
+    authMethod: "cli_login",
+    createdBy: f.owner.id,
+  });
+  await f.db.update(schema.agents).set({ brainAccountId: ACCOUNT }).where(eq(schema.agents.id, f.agent.id));
+  const held =
+    "Your account is on hold and can't use Claude Code. View details or appeal: https://claude.ai/restricted?ref=TS-TEST";
+  const script: BrainEvent[][] = [
+    [{ type: "error", code: "claude_failed", message: held, retryable: false, cause: "account_disabled" }],
+    [{ type: "done", text: "Voltei." }],
+  ];
+  const { brain, seen } = scriptedComputerBrain((n) => script[n] ?? []);
+  const handlers = createJobHandlers({
+    ...f.jobDeps,
+    brains: { claude_code: () => brain },
+    machines: { status: async (id) => statusOf(id, { protocol: ACCOUNTS_PROTOCOL }) },
+  });
+  const account = async () =>
+    (await f.db.select().from(schema.machineAccounts).where(eq(schema.machineAccounts.id, ACCOUNT)))[0];
+
+  await post(f, "@dev oi");
+  await drainOutbox(f.db, handlers);
+  // Not retried: the provider said why, and its words hold the account with the appeal link.
+  expect(seen).toHaveLength(1);
+  expect((await account())?.providerHold).toMatchObject({ appealUrl: "https://claude.ai/restricted?ref=TS-TEST" });
+  // Its owner is told once, with the way out.
+  const told = await f.db.select().from(schema.notifications).where(eq(schema.notifications.kind, "team_watch"));
+  expect(told.map((n) => [n.userId, n.latest.reason])).toEqual([[f.owner.id, "sign_in_hold"]]);
+
+  // The next run never reaches the account: it fails at once, saying it is on hold.
+  await post(f, "@dev de novo");
+  await drainOutbox(f.db, handlers);
+  expect(seen).toHaveLength(1);
+  const runs = await f.db.select().from(schema.agentRuns).orderBy(schema.agentRuns.createdAt);
+  expect(runs.map((r) => r.status)).toEqual(["failed", "failed"]);
+  expect(runs[1]?.error).toBe("no_ai");
+  const cards = (await timeline(f)).filter((m) => (m.meta as { noAi?: unknown }).noAi);
+  expect(cards.map((m) => (m.meta as { noAi: { reason: string } }).noAi.reason)).toContain("account_on_hold");
+  // The agent's AI says so, with the appeal link.
+  const machines = { status: async (id: string) => statusOf(id, { protocol: ACCOUNTS_PROTOCOL }) };
+  const [agent] = await f.db.select().from(schema.agents).where(eq(schema.agents.id, f.agent.id));
+  const ai = agent && (await agentAiState({ db: f.db, gateway: f.gateway, machines }, agent));
+  expect(ai).toMatchObject({
+    state: "no_ai",
+    reason: "account_on_hold",
+    signedOut: { accountId: ACCOUNT, hold: { appealUrl: "https://claude.ai/restricted?ref=TS-TEST" } },
+  });
+  // Nobody but whoever manages it tries it again; then the next turn reaches it, and its answer clears the hold.
+  const other = await addMember(f.db, f.org.id, "member");
+  expect(await retryHeldAccount({ db: f.db }, other.id, f.org.id, machineId, ACCOUNT).catch((e) => e)).toBeInstanceOf(
+    ForbiddenError,
+  );
+  const view = await retryHeldAccount({ db: f.db }, f.owner.id, f.org.id, machineId, ACCOUNT);
+  expect(view.hold).toBeNull();
+  await post(f, "@dev e agora?");
+  await drainOutbox(f.db, handlers);
+  expect(seen).toHaveLength(2);
+  expect((await account())?.providerHold).toBeNull();
 });
 
 test("a CLI that fails a turn before anything ran tries once more, then the run fails on what it said", async () => {

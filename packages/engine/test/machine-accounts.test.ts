@@ -484,6 +484,7 @@ test("signing in: the person who connected the computer; the code is sealed to i
       status: "active",
       statusKnown: true,
       signedOut: null,
+      hold: null,
       ownerId: f.owner.id,
       ownerName: "ana",
       mine: true,

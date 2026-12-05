@@ -123,6 +123,7 @@ const takesKeys = (t: AiChoiceTarget) => t.kind !== "mission" && !(t.kind === "l
 /** Why an account can't think for the target, or null when it can. */
 function blocked(a: AiHubAccount, ctx: AiChoiceContext): AccountUseReason | null {
   if (a.status !== "active") return "signed_out";
+  if (a.hold) return "held";
   if (ctx.usable) return ctx.usable.has(a.id) ? null : (a.rights.useReason ?? "not_allowed");
   if (ctx.target.kind === "lodi" && ctx.target.scope === "workspace")
     return a.permissions.use.mode === "everyone" ? null : (a.rights.useReason ?? "not_allowed");

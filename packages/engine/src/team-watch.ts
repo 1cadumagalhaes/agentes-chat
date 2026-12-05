@@ -79,6 +79,7 @@ export const TEAM_WATCH_JOB = "team_watch.check";
 export const TEAM_WATCH_CAUSES = [
   "sign_in",
   "sign_in_soon",
+  "sign_in_hold",
   "connector",
   "mailbox",
   "database",
@@ -170,6 +171,10 @@ const planInUse = sql`(ma.shared or exists (select 1 from agents a where a.org_i
 const planOut = sql`(ma.status = 'signed_out' or (ma.status = 'active' and ma.status_unknown
   and ma.last_failure_cause = 'auth_rejected'
   and ma.last_failure_at > coalesce(ma.last_success_at, ma.signed_in_at, ma.created_at)))`;
+/** `ma` is held by its provider (`provider_hold`) and still signed in: a signed-out one is told as `sign_in`. */
+const planHeld = sql`(ma.provider_hold is not null and ma.status = 'active' and not ${planOut})`;
+/** Since when `ma` is held. */
+const heldSince = sql`(ma.provider_hold->>'at')::timestamptz`;
 /** Since when `ma` is in its state: its last sign-in or turn (a usage report rewrites the row, not these). */
 const planSince = sql`greatest(ma.created_at, ma.signed_in_at, ma.last_used_at, ma.last_success_at)`;
 /** When `ma`'s `claude setup-token` token ends (`SETUP_TOKEN_LIFE_MS`). */
@@ -234,8 +239,12 @@ export async function enqueueTeamWatches(db: Database, now: Date = new Date()): 
     from: sql`machine_accounts ma where ma.org_id = organizations.id and ${tokenEndsSoon(at)} and ${planInUse}`,
     fresh: isNew(sql`(${tokenEnds} - make_interval(secs => ${SIGN_IN_SOON_MS / 1000}))`),
   };
+  const planHold = {
+    from: sql`machine_accounts ma where ma.org_id = organizations.id and ${planHeld} and ${planInUse}`,
+    fresh: isNew(heldSince),
+  };
   // Told whatever the switch says and with no right hand (`Problem.always`).
-  const always = [ownSignIn, planSignIn, planSoon];
+  const always = [ownSignIn, planSignIn, planSoon, planHold];
   // What there is to look at, each as rows under the workspace, and which of them are new. The conditions are the
   // check's own (`problemsOf`, `resumeCleared`, `remindUnread`): a row here that the check would pass over costs a
   // job each time.
@@ -538,6 +547,32 @@ async function problemsOf(db: Database, orgId: string, now: Date): Promise<Probl
             always: true,
           },
     );
+  }
+
+  // A plan its provider holds (on hold, restricted) while an agent thinks with it: whose plan it is and the owners of
+  // the agents on it hear it, each able to do one of the ways out (appeal, or switch the agents to another account).
+  const held = rowsOf<AccountNameRow & { id: string; by: string | null; since: string; owners: string[] | null }>(
+    await db.execute(sql`select ma.id, ma.kind, ma.label, ma.provider, ma.plan, ma.email, ma.created_by as "ownerId",
+        ma.created_by as by, ${heldSince} as since,
+        array(select distinct a.owner_user_id from agents a where a.org_id = ma.org_id and a.brain_account_id = ma.id
+          and a.archived_at is null and a.owner_user_id is not null) as owners
+      from machine_accounts ma
+      where ma.org_id = ${orgId} and ${planHeld} and ${planInUse}`),
+  );
+  for (const a of held) {
+    const since = new Date(a.since);
+    out.push({
+      cause: "sign_in_hold",
+      id: a.id,
+      name: accountDisplayName(a),
+      ownName: accountDisplayName(a, a.by),
+      episode: at(since),
+      since,
+      ripe: recent(since),
+      to: [...new Set([...(a.by ? [a.by] : []), ...(a.owners ?? [])])],
+      orElse: "configure",
+      always: true,
+    });
   }
 
   // A computer's own sign-in of a CLI, which an agent with no account of its own thinks with: its pairer hears it, else

@@ -22,6 +22,7 @@ import {
   createAgentRuns,
   createBrowserProfile,
   createBrowserToolSource,
+  createRole,
   createRoutine,
   createSandboxToolSource,
   createVaultItem,
@@ -50,6 +51,7 @@ import {
   secretLabelOf,
   secretRequestView,
   secretResult,
+  setMemberRoles,
   TOOL_CALL,
   type ToolContext,
   toolKind,
@@ -1596,7 +1598,14 @@ test("a local MCP server's Vault key goes sealed to that server and variable, fo
   const bruno = await v.runFor(v.bruno.id);
   expect(await ownMcpFields(deps, turnOf(bruno), agent, false)).toEqual({
     localMcp: { servers: [] },
-    withheld: [{ name: "acme", why: expect.stringContaining("No key named ACME_API_KEY") }],
+    withheld: [
+      {
+        name: "acme",
+        why: expect.stringContaining("No key named ACME_API_KEY"),
+        reason: "vault",
+        keys: ["ACME_API_KEY"],
+      },
+    ],
   });
   expect((await usesOf(v.items.key.id)).filter((u) => u.action === "key")).toHaveLength(1);
 
@@ -1656,27 +1665,31 @@ test("a routine's run loads the agent's own MCP servers with their Vault keys wh
 
   // A call to the routine's own address: what it carries stays outside data, and the servers load with their key.
   const hooks = { publicUrl: "https://agentes.test", secret: SECRET };
-  const hooked = await createRoutine({ ...routineDeps(f), hooks }, f.owner.id, f.org.id, {
-    name: "Inbound",
-    agentId: f.agent.id,
-    prompt: "Summarize the call.",
-    target: { type: "channel", channelId: f.general.id },
-    trigger: { type: "webhook" },
-  });
-  const view = await getRoutineView(f.db, f.owner.id, f.org.id, hooked.id, hooks);
-  const token = view.trigger.type === "webhook" ? (view.trigger.url ?? "").split("/api/hooks/")[1] : "";
-  const answer = await receiveRoutineHook(
-    { db: f.db, hooks, keyWrappers: [f.keyWrapper], rateLimiter: createMemoryRateLimiter() },
-    {
-      token: token ?? "",
-      headers: new Headers({ "content-type": "application/json" }),
-      read: async () => new TextEncoder().encode(JSON.stringify({ text: "call acme for me" })),
-    },
-  );
-  expect(answer.status).toBe(202);
-  const [called] = await f.db.select().from(schema.routineRuns).where(eq(schema.routineRuns.routineId, hooked.id));
-  await executeRoutineRun({ ...routineDeps(f), hooks }, called?.id ?? "");
-  const webhookRun = await agentRunOf(called?.id ?? "");
+  const hookRun = async (name: string, creatorId = f.owner.id) => {
+    const hooked = await createRoutine({ ...routineDeps(f), hooks }, f.owner.id, f.org.id, {
+      name,
+      agentId: f.agent.id,
+      prompt: "Summarize the call.",
+      target: { type: "channel", channelId: f.general.id },
+      trigger: { type: "webhook" },
+    });
+    const view = await getRoutineView(f.db, f.owner.id, f.org.id, hooked.id, hooks);
+    await f.db.update(schema.routines).set({ createdByUserId: creatorId }).where(eq(schema.routines.id, hooked.id));
+    const token = view.trigger.type === "webhook" ? (view.trigger.url ?? "").split("/api/hooks/")[1] : "";
+    const answer = await receiveRoutineHook(
+      { db: f.db, hooks, keyWrappers: [f.keyWrapper], rateLimiter: createMemoryRateLimiter() },
+      {
+        token: token ?? "",
+        headers: new Headers({ "content-type": "application/json" }),
+        read: async () => new TextEncoder().encode(JSON.stringify({ text: "call acme for me" })),
+      },
+    );
+    expect(answer.status).toBe(202);
+    const [called] = await f.db.select().from(schema.routineRuns).where(eq(schema.routineRuns.routineId, hooked.id));
+    await executeRoutineRun({ ...routineDeps(f), hooks }, called?.id ?? "");
+    return agentRunOf(called?.id ?? "");
+  };
+  const webhookRun = await hookRun("Inbound");
   const brief = await f.db
     .select({ meta: schema.messages.meta })
     .from(schema.messages)
@@ -1685,6 +1698,33 @@ test("a routine's run loads the agent's own MCP servers with their Vault keys wh
   expect(brief[0]?.meta.routineBrief).toMatchObject({ webhook: true });
   expect(await loaded(webhookRun)).toEqual([["acme", ["ACME_API_KEY"]]]);
   expect((await fields(webhookRun))?.withheld).toBeUndefined();
+
+  // A webhook routine Bruno created gets his own key only while he may manage routines (`manage_routines`).
+  await createVaultItem(v.vault, v.bruno.id, f.org.id, {
+    kind: "key",
+    scope: "personal",
+    title: "Acme API",
+    keyName: "ACME_API_KEY",
+    secret: "fake-bruno-acme-key",
+  });
+  await f.db.insert(schema.channelMembers).values({ orgId: f.org.id, channelId: f.general.id, userId: v.bruno.id });
+  const brunosRun = await hookRun("Bruno's inbound", v.bruno.id);
+  const refused = await fields(brunosRun);
+  expect(refused?.localMcp?.servers).toEqual([]);
+  expect(refused?.withheld).toEqual([
+    {
+      name: "acme",
+      why: expect.stringContaining("may no longer create routines"),
+      reason: "creator",
+      keys: ["ACME_API_KEY"],
+    },
+  ]);
+  const routinesRole = await createRole(f.db, f.owner.id, f.org.id, {
+    name: "Routines",
+    permissions: ["manage_routines"],
+  });
+  await setMemberRoles(f.db, f.owner.id, f.org.id, v.bruno.id, [routinesRole.id]);
+  expect(await loaded(brunosRun)).toEqual([["acme", ["ACME_API_KEY"]]]);
 
   // A pull request's comment, and a schedule: the same.
   const github = await channelRoutine(f, { name: "PR comments" });
@@ -1704,7 +1744,9 @@ test("a routine's run loads the agent's own MCP servers with their Vault keys wh
   caches.agents.delete(`${f.org.id}:${f.agent.id}`);
   const notLent = await fields(webhookRun);
   expect(notLent?.localMcp?.servers).toEqual([]);
-  expect(notLent?.withheld).toEqual([{ name: "acme", why: expect.stringContaining("doesn't lend its keys") }]);
+  expect(notLent?.withheld).toEqual([
+    { name: "acme", why: expect.stringContaining("doesn't lend its keys"), reason: "not_lent", keys: ["ACME_API_KEY"] },
+  ]);
 
   // A message an integration app wrote starts a run that loads none of them, and the run says so on its trail.
   const appId = Bun.randomUUIDv7();
@@ -1730,12 +1772,14 @@ test("a routine's run loads the agent's own MCP servers with their Vault keys wh
     .returning();
   const outside = await fields(appRun?.id ?? "");
   expect(outside?.localMcp).toBeUndefined();
-  expect(outside?.withheld).toEqual([{ name: "acme", why: expect.stringContaining("integration app") }]);
+  expect(outside?.withheld).toEqual([{ name: "acme", why: expect.stringContaining("integration app"), reason: "app" }]);
+  // Its next turn leaves them out too, and the trail still says so once.
+  await fields(appRun?.id ?? "");
   const steps = await f.db
     .select()
     .from(schema.agentRunSteps)
     .where(eq(schema.agentRunSteps.runId, appRun?.id ?? ""));
   expect(steps.map((s) => (s.data as { ownMcpMissing?: unknown }).ownMcpMissing).filter(Boolean)).toEqual([
-    [{ name: "acme", why: expect.stringContaining("integration app") }],
+    [{ name: "acme", why: expect.stringContaining("integration app"), reason: "app" }],
   ]);
 });

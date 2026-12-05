@@ -191,6 +191,25 @@ describe("IA e uso: the viewer's own accounts", () => {
     expect(await action(row, "Entrar de novo")).toBeTruthy();
   });
 
+  test("an account Claude put on hold says so on its row and in its detail, with its appeal link and Try again", async () => {
+    const appealUrl = "https://claude.ai/restricted?ref=TS-TEST";
+    const { state } = await page([{ ...WORK, hold: { at: new Date().toISOString(), appealUrl } }]);
+    expect(rows()[0]?.textContent).toContain("Em espera");
+    const detail = await opened(rows()[0]);
+    expect(detail.textContent).toContain(
+      "O Claude colocou esta conta em espera. Recorra, ou escolha outra conta para os agentes dela.",
+    );
+    expect(within(detail).getByRole("link", { name: "Recorrer" }).getAttribute("href")).toBe(appealUrl);
+    await click(within(detail).getByRole("button", { name: "Tentar de novo" }));
+    await settle(4);
+    expect(state.calls.find((c) => c.method === "machines.retryAccount")?.args).toEqual([
+      ORG_ID,
+      "machine_1",
+      "acct_work",
+    ]);
+    expect(document.body.textContent).toContain("A próxima mensagem tenta esta conta de novo.");
+  });
+
   test("Sign in again: the account's own email goes to Claude's sign-in unseen; another account coming back is said, and Usar keeps it for the account's agents", async () => {
     const out = { ...WORK, status: "signed_out" as const };
     const free = { ...WORK, id: "acct_pessoal", label: "Pessoal", email: "walt@gmail.com", usedBy: [], usage: null };
