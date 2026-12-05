@@ -42,7 +42,7 @@ import type { Notice } from "./notices";
 import { notifyAgentUnreached } from "./notification-producers";
 import { runReadOutsideById } from "./outside";
 import { actingRoutineOfCall, personBehindCall, routineCreatorOf } from "./requester";
-import { isRoutineRoomKey } from "./routine-brief";
+import { isHiddenRoomKey } from "./routine-brief";
 import { stoppedToSend } from "./run-inbox";
 import { deliverNoticeToRun, resumeRunWithResult } from "./run-resume";
 import { inChannelRun } from "./run-scope";
@@ -989,13 +989,13 @@ async function handleOf(db: Executor, orgId: string, agentId: string) {
 
 type Deps = { db: Database; pubsub?: PubSub; judge?: Judge | null };
 
-/** Whether a run works in a private DM between agents (it answers another agent there); a routine's room isn't one. */
+/** Whether a run works in a private DM between agents (it answers another agent there); a routine's or a screen's room isn't one. */
 async function inAgentsDm(db: Executor, run: Pick<AgentRun, "orgId" | "channelId">) {
   const [channel] = await db
     .select({ kind: channels.kind, dmKey: channels.dmKey })
     .from(channels)
     .where(and(eq(channels.orgId, run.orgId), eq(channels.id, run.channelId)));
-  return Boolean(channel && isAgentOnlyDm(channel) && !isRoutineRoomKey(channel.dmKey));
+  return Boolean(channel && isAgentOnlyDm(channel) && !isHiddenRoomKey(channel.dmKey));
 }
 
 /** Whether something this run asked or handed off is still out. */
@@ -2999,7 +2999,7 @@ export interface HandedFor {
 }
 
 /**
- * The agent's DMs with other agents (no person, not a routine's room), as a subquery of channel ids; with `tasks`, the
+ * The agent's DMs with other agents (no person, not a routine's or a screen's room), as a subquery of channel ids; with `tasks`, the
  * tasks' conversations it is in too, where the right hand hands it tasks (`askAgentToImplement`).
  */
 export const agentsDmsOf = (db: Executor, agentId: string, options: { tasks?: boolean } = {}) =>
@@ -3010,7 +3010,7 @@ export const agentsDmsOf = (db: Executor, agentId: string, options: { tasks?: bo
     .where(
       and(
         eq(channelMembers.agentId, agentId),
-        sql`((${agentsOnlyIn("channels")} and ${channels.dmKey} not like 'routine|%')${
+        sql`((${agentsOnlyIn("channels")} and ${channels.dmKey} not like 'routine|%' and ${channels.dmKey} not like 'screen|%')${
           options.tasks ? sql` or ${channels.kind} = 'task'` : sql``
         })`,
       ),

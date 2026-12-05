@@ -19568,6 +19568,7 @@
       "agentNoteAnon": "다른 에이전트의 메모",
       "handOff": "{{from}} → {{to}} 요청",
       "waitResult": "{{name}}이(가) 기다리던 결과가 도착했어요",
+      "screenRun": "{{extension}}에서: {{request}}",
       "other": "{{name}}에게 온 알림",
       "joined_other": "{{who}} 님이 채널에 들어왔습니다",
       "joinedBy_other": "{{who}} 님이 채널에 들어왔습니다 · {{by}} 님이 추가함",

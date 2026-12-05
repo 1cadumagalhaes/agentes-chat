@@ -21049,6 +21049,8 @@ export const ptBR = {
       /** Another agent asked this agent something for you, in its private conversation with it. */
       handOff: "{{from}} fez um pedido para {{to}}",
       waitResult: "Chegou o resultado que {{name}} esperava",
+      /** What an agent answered on an extension's screen, moved to the person's conversation with it to go on there. */
+      screenRun: "De {{extension}}: {{request}}",
       other: "Aviso para {{name}}",
       /** Who joined the channel (`who`: their names as one list), and who added them. */
       joined_one: "{{who}} entrou no canal",

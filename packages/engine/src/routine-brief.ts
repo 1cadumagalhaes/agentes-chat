@@ -105,3 +105,25 @@ export const routineRoomKey = (agentId: string, routineId: string) =>
 
 /** Whether a channel's `dm_key` is a routine room (hidden from people and from agents' channel lists). */
 export const isRoutineRoomKey = (dmKey: string | null | undefined) => Boolean(dmKey?.startsWith(ROUTINE_ROOM_PREFIX));
+
+export const SCREEN_ROOM_PREFIX = "screen|";
+
+/**
+ * The screen room's key (ADR 0275): where an agent works in place for one person on extensions' screens, an
+ * agent-only conversation of one per agent and person. The person is named `p:`, never `u:`, so nothing that reads a
+ * DM's people (`dmPeople`, readmitting, notifications) ever makes them a member: they follow their own runs there only
+ * through the realtime exception (`ownScreenRoom`) and the run's ledger.
+ */
+export const screenRoomKey = (agentId: string, userId: string) => `${SCREEN_ROOM_PREFIX}a:${agentId}|p:${userId}`;
+
+export const isScreenRoomKey = (dmKey: string | null | undefined) => Boolean(dmKey?.startsWith(SCREEN_ROOM_PREFIX));
+
+/** A room no person reads and no list shows: a routine's (ADR 0053 §4) or a screen's (ADR 0275). */
+export const isHiddenRoomKey = (dmKey: string | null | undefined) => isRoutineRoomKey(dmKey) || isScreenRoomKey(dmKey);
+
+const SCREEN_ROOM = /^screen\|a:([0-9a-f-]{36})\|p:([^|]+)$/;
+
+/** The person a screen room is for, or null when `dmKey` isn't one exactly as `screenRoomKey` writes it. */
+export function screenRoomUser(dmKey: string | null | undefined): string | null {
+  return (dmKey && SCREEN_ROOM.exec(dmKey)?.[2]) || null;
+}

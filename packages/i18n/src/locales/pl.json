@@ -21548,6 +21548,7 @@
       "agentNoteAnon": "Notatka od innego agenta",
       "handOff": "Prośba od {{from}} do {{to}}",
       "waitResult": "Dotarło to, na co czeka {{name}}",
+      "screenRun": "Z {{extension}}: {{request}}",
       "other": "Powiadomienie dla: {{name}}",
       "joined_one": "{{who}} dołączył(a) do kanału",
       "joined_few": "{{who}} dołączyli do kanału",

@@ -9,6 +9,7 @@ import { lineMachineOf, publishQueueChanged } from "./computer-queue";
 import { INBOX_JOB } from "./dispatch";
 import { ConflictError, ForbiddenError, NotFoundError } from "./errors";
 import { publishChannelEvent, publishMessageCreated } from "./events";
+import { closeExtensionAgentRun } from "./extensions/agent-run-ledger";
 import { queueLiveActivityRun } from "./live-activity-queue";
 import type { MachineHub } from "./machine-hub";
 import { cancelOrgTasks, type TaskCall } from "./machine-tasks";
@@ -19,7 +20,7 @@ import { jobsOfRun } from "./outbox";
 import { type AgentQuestionRow, publishQuestion, syncQuestionMessage } from "./questions";
 import { isRightHandId } from "./right-hand";
 import { seatScopes } from "./right-hand-seats";
-import { closeRoutineRun } from "./routine-ledger";
+import { closeBackgroundRun } from "./routine-ledger";
 import { ACTIVE_RUN_STATUSES, releaseInbox } from "./run-inbox";
 import { tellAgentStopped } from "./run-stopped";
 import {
@@ -521,9 +522,15 @@ export async function stopRun(
   if (run.workId) await endWork(deps, run, "canceled").catch(() => null);
   // A routine's background run is stopped quietly (ADR 0053 §6.7): nothing in a conversation, its ledger
   // ends `canceled` with who stopped it. Any other stop of it (a pause, a delete, the next slot) is closed
-  // by whoever stopped it, with its own reason.
-  if (run.background && actor.type === "person") {
-    await closeRoutineRun(deps, run, { status: "canceled", code: "stopped", byUserId: actor.id }).catch(() => null);
+  // by whoever stopped it, with its own reason. A screen's run (ADR 0275) closes its ledger on every stop, the
+  // system's too (its deadline, its extension turned off, its agent archived, its workspace on hold): its person is
+  // looking at the screen, and the reason says why (`agentRunCodeOf`).
+  if (run.background) {
+    if (actor.type === "person") {
+      await closeBackgroundRun(deps, run, { status: "canceled", code: "stopped", byUserId: actor.id }).catch(
+        () => null,
+      );
+    } else await closeExtensionAgentRun(deps, run, { status: "canceled", code: actor.reason }).catch(() => null);
   }
   // The app drops "pensando…" right away.
   const where = {
@@ -673,7 +680,7 @@ export async function stopOrgWork(
     await stopRun(deps, orgId, run, channelKind, { type: "system", reason }).catch(() => null);
     // A routine's run: its ledger says why (`stopRun` closes it only for a person).
     if (run.background) {
-      await closeRoutineRun(deps, run, { status: "canceled", code }).catch(() => null);
+      await closeBackgroundRun(deps, run, { status: "canceled", code }).catch(() => null);
     }
   }
   const { hub } = deps;

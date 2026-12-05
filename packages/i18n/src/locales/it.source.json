@@ -49826,6 +49826,9 @@
   "chat.notice.waitResult": {
     "value": "What {{name}} was waiting for came in"
   },
+  "chat.notice.screenRun": {
+    "value": "From {{extension}}: {{request}}"
+  },
   "chat.notice.other": {
     "value": "Notice for {{name}}"
   },

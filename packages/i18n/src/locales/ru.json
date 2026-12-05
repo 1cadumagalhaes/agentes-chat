@@ -21479,6 +21479,7 @@
       "agentNoteAnon": "Заметка от другого агента",
       "handOff": "Запрос от {{from}} к {{to}}",
       "waitResult": "Пришло то, чего ждал {{name}}",
+      "screenRun": "Из {{extension}}: {{request}}",
       "other": "Уведомление для {{name}}",
       "joined_one": "{{who}} присоединился к каналу",
       "joined_few": "{{who}} присоединились к каналу",

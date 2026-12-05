@@ -28,6 +28,7 @@ export const NOTICE_KINDS = [
   "left",
   "member_joined",
   "first_delivery",
+  "screen_run",
 ] as const;
 export type NoticeKind = (typeof NOTICE_KINDS)[number];
 
@@ -294,6 +295,12 @@ export function noticeView(
       const by = join?.byUserId ? names.nameOf?.({ type: "person", id: join.byUserId }) : null;
       return by ? line("chat.notice.joinedBy", { ...values, by }) : line("chat.notice.joined", values);
     }
+    // What an agent answered on an extension's screen, moved here to go on (ADR 0275): the person's own request.
+    case "screen_run":
+      return line("chat.notice.screenRun", {
+        extension: notice.from?.trim() || names.author,
+        request: notice.refs.request?.trim() ?? "",
+      });
     // A return's line is the bar's (`isReturnLine`), never one of the conversation's.
     case "follow_up":
     case "member_joined":

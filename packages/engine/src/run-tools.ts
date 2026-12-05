@@ -3,7 +3,7 @@ import { and, type Database, type Executor, eq, inArray, isNull, type SQL, schem
 import { linkRunActions, publishMessageActions } from "./agent-actions";
 import { announceAgentStatus, followWork } from "./agent-status";
 import { openApprovalCard, publishApproval, supersedeApprovals } from "./approvals";
-import { runAuthorityById } from "./authority";
+import { isScreenRun, runAuthorityById } from "./authority";
 import type { BrainTool, ToolResult } from "./brains/types";
 import { readableChannelIds } from "./channels";
 import { codeSessionContext } from "./code-sessions";
@@ -41,7 +41,7 @@ import { publishSecret, type SecretRequestRow, secretLabelOf, secretRequestView,
 import { artifactToolDetail, promptAnswer, promptPoll, toolCode, toolCommand, toolDetail } from "./tool-detail";
 import { directoryRole, HARNESS_PREFIX, ON_DEMAND_USE, resolveDirectoryTool } from "./tools/directory";
 import { type Approval, type InvokeResult, isSensitive, type ToolGateway } from "./tools/gateway";
-import { WIDGET_UP_FRONT_MAX, widgetUpFront, withWhy } from "./tools/run-policy";
+import { screenUpFront, WIDGET_UP_FRONT_MAX, widgetUpFront, withWhy } from "./tools/run-policy";
 import type { ToolContext, ToolDefinition, ToolOutput } from "./tools/types";
 import { withWikiLinks } from "./wiki-links";
 
@@ -738,6 +738,11 @@ export async function bridgeToolsFor(deps: RunToolsDeps, id: BridgeIdentity): Pr
   // Our own tools before the connectors': a cap on the list (`MCP_TOOLS_MAX`) only ever drops connector tools.
   const ordered = [...tools.filter((t) => !t.connectionId), ...tools.filter((t) => t.connectionId)];
   const authority = run ? await runAuthorityById(deps.db, run.orgId, run.id) : null;
+  // A screen's run (ADR 0275): its few tools (`answer_screen`, the extension's finds), all in hand from the first round.
+  if (isScreenRun(authority)) {
+    const { screen } = authority;
+    return ordered.map((t) => (screenUpFront(t, screen) ? { ...brainToolOf(t), upFront: true } : brainToolOf(t)));
+  }
   // The line before slow work (ADR 0207) is in hand from the first round, never behind a computer brain's tool search.
   if (!(authority?.kind === "routine" && authority.brief?.widget))
     return ordered.map((t) => (isSayNow(t.name) ? { ...brainToolOf(t), upFront: true } : brainToolOf(t)));

@@ -19651,6 +19651,7 @@
       "agentNoteAnon": "来自另一个智能体的备注",
       "handOff": "{{from}} 向 {{to}} 提出了请求",
       "waitResult": "{{name}} 等待的结果到了",
+      "screenRun": "来自{{extension}}：{{request}}",
       "other": "给 {{name}} 的通知",
       "joined_other": "{{who}} 加入了频道",
       "joinedBy_other": "{{who}} 加入了频道 · 由 {{by}} 添加",

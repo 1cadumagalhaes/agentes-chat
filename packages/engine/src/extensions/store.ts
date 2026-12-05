@@ -77,10 +77,13 @@ export async function lightExtensions(db: Executor, orgId: string) {
     .orderBy(asc(extensions.createdAt), asc(extensions.id));
 }
 
-/** What an install may do as agreed; capabilities stored before outside services existed read as reaching none. */
+/**
+ * What an install may do as agreed; capabilities stored before outside services existed read as reaching none, and
+ * before agents could work in place on its screens (ADR 0275), as not asking them.
+ */
 export const capabilitiesOfRow = (row: Pick<ExtensionRow, "capabilities">): Capabilities => {
   const caps = row.capabilities as unknown as Capabilities;
-  return caps.connections ? caps : { ...caps, connections: [] };
+  return { ...caps, connections: caps.connections ?? [], agentRuns: caps.agentRuns === true };
 };
 
 /** An install that is on, as `activeExtensionRows` reads it: never its package. */

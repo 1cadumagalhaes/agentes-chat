@@ -20265,6 +20265,7 @@
       "agentNoteAnon": "Notiz von einem anderen Agenten",
       "handOff": "{{from}} hat {{to}} um etwas gebeten",
       "waitResult": "Worauf {{name}} gewartet hat, ist da",
+      "screenRun": "Aus {{extension}}: {{request}}",
       "other": "Hinweis für {{name}}",
       "joined_one": "{{who}} ist dem Kanal beigetreten",
       "joined_other": "{{who}} sind dem Kanal beigetreten",

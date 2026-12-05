@@ -20918,6 +20918,7 @@
       "agentNoteAnon": "Nota di un altro agente",
       "handOff": "{{from}} ha fatto una richiesta a {{to}}",
       "waitResult": "È arrivato ciò che {{name}} aspettava",
+      "screenRun": "Da {{extension}}: {{request}}",
       "other": "Avviso per {{name}}",
       "joined_one": "{{who}} è entrato nel canale",
       "joined_many": "{{who}} sono entrati nel canale",

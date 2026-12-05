@@ -21300,6 +21300,8 @@ export const en = {
       /** Another agent asked this agent something for you, in its private conversation with it. */
       handOff: "{{from}} asked {{to}}",
       waitResult: "What {{name}} was waiting for came in",
+      /** What an agent answered on an extension's screen, moved to the person's conversation with it to go on there. */
+      screenRun: "From {{extension}}: {{request}}",
       other: "Notice for {{name}}",
       /** Who joined the channel (`who`: their names as one list), and who added them. */
       joined_one: "{{who}} joined the channel",

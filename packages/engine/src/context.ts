@@ -86,7 +86,7 @@ import { wikiPersonOf } from "./requester";
 import { isRightHand, readsAlone, rightHandPerson } from "./right-hand";
 import { rightHandPrompt } from "./right-hand-prompt";
 import { seatPlace } from "./right-hand-seats";
-import { isRoutineRoomKey, type RoutineBrief, routineAccessOf, routineBriefOf, routineReportOf } from "./routine-brief";
+import { isHiddenRoomKey, type RoutineBrief, routineAccessOf, routineBriefOf, routineReportOf } from "./routine-brief";
 import { WEBHOOK_EVENT, webhookEventText } from "./routine-hooks";
 import { heldHere } from "./run-inbox";
 import { inChannelRun } from "./run-scope";
@@ -1033,7 +1033,7 @@ export async function buildRunContext(
     !isConfidential(m.meta) ? m : sealedHere && options.unseal && ownThread(m) ? unsealed(m) : stubOf(m),
   );
   // The agents' DM (ADR 0053 §9): a run reads only the exchanges made for the same person.
-  const agentsDm = !background && isAgentOnlyDm(channel) && !isRoutineRoomKey(channel.dmKey);
+  const agentsDm = !background && isAgentOnlyDm(channel) && !isHiddenRoomKey(channel.dmKey);
   const samePerson = agentsDm ? await forSamePerson(db, run, fullHistory, trigger.id) : null;
   const history = samePerson ? samePerson.history : fullHistory;
 

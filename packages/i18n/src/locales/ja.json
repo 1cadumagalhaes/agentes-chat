@@ -19576,6 +19576,7 @@
       "agentNoteAnon": "別のエージェントからのメモ",
       "handOff": "{{from}} から {{to}} への依頼",
       "waitResult": "{{name}}が待っていたものが届きました",
+      "screenRun": "{{extension}}から：{{request}}",
       "other": "{{name}}へのお知らせ",
       "joined_other": "{{who}}がチャンネルに参加しました",
       "joinedBy_other": "{{who}}がチャンネルに参加しました · {{by}}が追加",

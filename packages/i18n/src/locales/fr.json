@@ -20903,6 +20903,7 @@
       "agentNoteAnon": "Note d'un autre agent",
       "handOff": "{{from}} a fait une demande à {{to}}",
       "waitResult": "Ce que {{name}} attendait est arrivé",
+      "screenRun": "Depuis {{extension}} : {{request}}",
       "other": "Avis pour {{name}}",
       "joined_one": "{{who}} a rejoint le canal",
       "joined_many": "{{who}} ont rejoint le canal",

@@ -16,7 +16,8 @@ import { requirePermission } from "./organizations";
 import { agentBudgetsThisMonth, budgetPercent, canViewCost, monthStartUtc } from "./usage";
 import { WEB_USAGE_PROVIDER } from "./web-tools";
 
-const { usageRecords, agents, agentRuns, agentConsultations, machines, machineAccounts, users } = schema;
+const { usageRecords, agents, agentRuns, agentConsultations, extensionAgentRuns, machines, machineAccounts, users } =
+  schema;
 
 /*
  * The usage views (ADR 0063): Configurações › Uso (every plan account by
@@ -175,6 +176,7 @@ async function readUsage(
   const use = sql<UseKind>`case
     when ${usageRecords.runId} is null then 'people'
     when exists (select 1 from ${agentConsultations} where ${agentConsultations.targetRunId} = ${usageRecords.runId}) then 'handoffs'
+    when exists (select 1 from ${extensionAgentRuns} where ${extensionAgentRuns.runId} = ${usageRecords.runId}) then 'people'
     when ${agentRuns.background} and ${agentRuns.workId} is null then 'routines'
     else 'people' end`;
   const rows = await db

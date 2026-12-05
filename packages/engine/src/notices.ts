@@ -16,7 +16,8 @@ import { neutralizeUntrusted, quotedUntrusted, untrustedBlock } from "./untruste
  * something for the person of the DM it lands in (`hand_off`: the trace of that exchange there, `consultations.ts`), people or
  * agents joining or leaving a channel (`joined`, `left`: the conversation's line, written as the first of them,
  * `channel-joins.ts`), the one welcome an agent there may give a newcomer (`member_joined`) and the first delivery a
- * person waits for from the agent they set up on the onboarding (`first_delivery`, `first-delivery.ts`). Stored on the notice
+ * person waits for from the agent they set up on the onboarding (`first_delivery`, `first-delivery.ts`) and what it
+ * answered a person on an extension's screen, moved to their DM to go on there (`screen_run`, ADR 0275). Stored on the notice
  * message as `meta.notice`; the agent's context reads it as an event, never
  * as a person's words.
  *
@@ -45,7 +46,8 @@ export type NoticeKind =
   | "joined"
   | "left"
   | "member_joined"
-  | "first_delivery";
+  | "first_delivery"
+  | "screen_run";
 
 /**
  * Notices only for the agent they are for: another agent's note, the late result of a wait it stopped waiting on, what

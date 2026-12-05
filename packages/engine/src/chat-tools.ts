@@ -16,7 +16,7 @@ import { enqueue } from "./outbox";
 import { runReadOutsideById } from "./outside";
 import { actingRoutineOfCall, personBehindCall } from "./requester";
 import { isRightHandId } from "./right-hand";
-import { isRoutineRoomKey } from "./routine-brief";
+import { isHiddenRoomKey } from "./routine-brief";
 import { personCanPost } from "./routine-state";
 import type { ArtifactLink } from "./run-tools";
 import { replyThreadOf } from "./runs";
@@ -227,8 +227,8 @@ export function createChatToolSource(deps: {
                 isNull(channels.archivedAt),
               ),
             );
-          // A routine's room is never a place to post in (nor named to anyone).
-          const channel = found && !isRoutineRoomKey(found.dmKey) ? found : undefined;
+          // A routine's or a screen's room is never a place to post in (nor named to anyone).
+          const channel = found && !isHiddenRoomKey(found.dmKey) ? found : undefined;
           const members = channel
             ? await ctx.db
                 .select({ userId: channelMembers.userId, agentId: channelMembers.agentId })

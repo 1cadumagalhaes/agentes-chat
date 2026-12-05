@@ -9,6 +9,7 @@ import {
   sharedLoginRefused,
   USAGE_PROBE_KINDS,
 } from "@agenteschat/adapters";
+import { LIMITS as ATO_LIMITS } from "@agenteschat/ato";
 import {
   and,
   count,
@@ -267,7 +268,9 @@ import {
   STEP_HELD_MAX,
   takeStepWords,
 } from "./events";
-import { extensionsNotGiven } from "./extensions/access";
+import { EXTENSION_READ, extensionsNotGiven } from "./extensions/access";
+import { buildScreenRunContext } from "./extensions/agent-runs-context";
+import { screenRunOf } from "./extensions/screen-run";
 import { type Feedback, queueFeedback } from "./feedback";
 import type { PendingFeedbackOffer } from "./feedback-offers";
 import { deliverySummary } from "./first-delivery";
@@ -357,7 +360,12 @@ import {
 import { seatState } from "./right-hand-seats";
 import { routineBriefOf } from "./routine-brief";
 import { missStaleRoutineRun, routineRunWaitingForComputer, routineRunWaitingForPlan } from "./routine-firing";
-import { closeRoutineRun, type RoutineRunEnd, recordRoutineReportMessage, routineFailureEnd } from "./routine-ledger";
+import {
+  closeBackgroundRun,
+  type RoutineRunEnd,
+  recordRoutineReportMessage,
+  routineFailureEnd,
+} from "./routine-ledger";
 import {
   ACTIVE_RUN_STATUSES,
   personAmong,
@@ -1162,6 +1170,10 @@ const ACCOUNT_REFUSALS = new Set([401, 402, 403, 429]);
 export const WRAP_UP_REPLY_NOTE =
   "You are close to this run's limit of steps: only a couple of calls are left. Stop starting new work and reply with what you did, where you stopped and what is left, so the person can let you pick up from there.";
 
+/** What a screen's run near its cap reads once (ADR 0275): its answer is all that reaches the person. */
+export const WRAP_UP_SCREEN_NOTE =
+  "You are close to this run's limit of steps. Call answer_screen now with what you have, or with `failed` and why.";
+
 /** What a background work's run near its cap reads once (ADR 0121): its report goes where it was asked. */
 export const WRAP_UP_WORK_NOTE =
   "You are close to this run's limit of steps: only a couple of calls are left. Stop starting new work and write your report now: what you did, where you stopped and what is left. It goes where you were asked, and the person can let you pick up from there.";
@@ -1656,6 +1668,13 @@ async function executeRunInner(
     topLevel ? getMessage(db, run.orgId, run.triggerMessageId) : Promise.resolve(null),
   ]);
   let channelRow = firstChannel;
+  /**
+   * A person's request from an extension's screen (ADR 0275), read once at the claim: its background run answers only
+   * through `answer_screen`, reads a context of its own, has its own step cap and wrap-up note, and waits on nothing
+   * but room on its computer: a usage limit, a computer away or a provider down fails it at once, since its person is
+   * looking at the screen. Everything else a background run does holds for it (nothing posted, no conversation).
+   */
+  const screen = run.background ? screenRunOf(topTrigger?.meta) : null;
   // Asked by the root of a confidential thread (ADR 0190): every message of such a thread carries the mark, so the
   // thread's row is read only for a message that carries it (a marked message can also sit outside such a thread).
   const sealedAtClaim =
@@ -1835,12 +1854,12 @@ async function executeRunInner(
   };
 
   /**
-   * A routine's background run ended (ADR 0053 §5): its ledger closes here, on every path. A no-op for
-   * any other run. A failure to close is kept on the trail (the reaper closes it later).
+   * A background run ended (ADR 0053 §5, ADR 0275): its routine's ledger, or its screen run's, closes here, on every
+   * path. A no-op for any other run. A failure to close is kept on the trail (the reaper closes it later).
    */
   const closeRoutine = async (end: RoutineRunEnd) => {
     if (!run.background) return;
-    await closeRoutineRun({ db, pubsub: deps.pubsub }, run, end).catch((error) =>
+    await closeBackgroundRun({ db, pubsub: deps.pubsub }, run, end).catch((error) =>
       addRunStep(db, run, "error", { reason: "routine_close", message: String(error) }).catch(() => {}),
     );
   };
@@ -2166,6 +2185,9 @@ async function executeRunInner(
   if (needsContext && deps.toolsOnDemand && agent && brainOf(agent.brain) === "claude_code") {
     ctx.loadedGroups = [EVERY_TOOL];
   }
+  // A screen's run (ADR 0275) holds its few tools from the start, never a search away: `answer_screen` (a core tool)
+  // and its extension's finds, the only ones its policy lists (`screenRunPolicy`).
+  if (screen) ctx.loadedGroups = [toolGroupKey({ scope: EXTENSION_READ, connectionId: screen.extensionId })];
   const every = listsEveryTool(ctx);
   let behind: ReturnType<typeof runAuthority> | undefined;
   const authority = () => (behind ??= runAuthority(db, run));
@@ -2273,7 +2295,7 @@ async function executeRunInner(
     return previousRead;
   };
   const autoEarly = needsContext && autoWanted(agent);
-  const groupsJudged = needsContext && deps.toolsOnDemand && judge && granted.length > 0 && !every;
+  const groupsJudged = needsContext && deps.toolsOnDemand && judge && granted.length > 0 && !every && !screen;
   // The first run of a person's ask reads what kind of ask it is, for the operator's time per task (ADR 0254).
   const asksKind =
     needsContext &&
@@ -2333,7 +2355,8 @@ async function executeRunInner(
           agent: who,
           message,
           recent,
-          routine: run.background || Boolean(trigger?.meta?.routine),
+          // A screen's run has its person waiting on the screen (ADR 0275): no routine's background work.
+          routine: (run.background && !screen) || Boolean(trigger?.meta?.routine),
           mission,
           computer,
           tools: hasTools,
@@ -2888,6 +2911,55 @@ async function executeRunInner(
     const ai = { db, gateway: deps.gateway, machines: deps.machines };
     transcript.system = await teammatesNowAgain(ai, run.orgId, transcript.system);
   }
+  // A screen's run (ADR 0275) reads a context of its own (`buildScreenRunContext`): the request, the record as both the
+  // agent and the person may read it, its try again, what to answer, and its extension's notes on its tools. None of a
+  // conversation's: no history, memory, wiki, rules, team or "what you can do", and nothing of routines.
+  if (!transcript && screen && trigger) {
+    const serverNotes = serverInstructionsPrompt(granted);
+    const context = await buildScreenRunContext(
+      db,
+      run,
+      agent,
+      screen,
+      trigger,
+      serverNotes ? { notes: serverNotes } : {},
+    );
+    prof.part("build");
+    const system: ContextBlock[] = [...context.system];
+    later(() =>
+      addRunStep(db, run, "context", {
+        ...context.stats,
+        model: agent.model,
+        tools: tools.map((t) => t.name),
+        screen: { ledgerId: screen.id, extensionId: screen.extensionId },
+        ...(heldBack.length > 0 ? { heldBack } : {}),
+      }),
+    );
+    const keyParts: [string, unknown, boolean?][] = [
+      ...context.sessionPrompt.map(
+        (text, i) => [["rules", "org", "agent"][i] ?? `part${i}`, text] as [string, unknown],
+      ),
+      ["serverNotes", serverNotes ? [serverNotes] : [], true],
+      ["grants", [...new Set(granted.map((t) => grantKey(t.connectionId, t.scope)))].sort()],
+      ["screen", screen.extensionId],
+    ];
+    transcript = {
+      system: stableFirst(system),
+      messages: context.messages,
+      notesAt: context.messages.length - 1,
+      ...(serverNotes ? { readServerNotes: true as const } : {}),
+      sessionParts: sessionPartsKey(system),
+      promptKey: sha256(JSON.stringify(keyParts.flatMap(([, value, spread]) => (spread ? value : [value])))),
+      promptParts: Object.fromEntries(
+        keyParts.map(([name, value]) => [name, sha256(JSON.stringify(value)).slice(0, 8)] as const),
+      ),
+      postedUpTo: context.messages.length,
+      postedCount: 0,
+    };
+    // On the row before any model call: a tool's check by run id reads what it read (`runReadOutsideById`).
+    await deferred;
+    await saveTranscript(db, transcript);
+  }
   if (!transcript) {
     const contextDeps = deps.context;
     // The tools the context names are core ones: listed whatever groups the judge loads, so it needn't wait for it.
@@ -3224,6 +3296,8 @@ async function executeRunInner(
    * reported (`reportRunFailure`). False when it can't park anymore.
    */
   const parkOutage = async (error: unknown, line?: string): Promise<boolean> => {
+    // A screen's run doesn't wait out an outage (ADR 0275): it fails, and its person can ask again.
+    if (screen) return false;
     const t = transcript as Transcript;
     const message = error instanceof Error ? error.message : String(error);
     const since = t.outage?.since ?? Date.now();
@@ -4238,13 +4312,13 @@ async function executeRunInner(
   };
 
   /**
-   * A background run (a routine's) reached its final answer: it is the run's own record
-   * (`closeRoutineRun`), never a message here. Empty when it stayed quiet.
+   * A background run (a routine's, a screen's) reached its final answer: it is the run's own record, or a screen's
+   * plain reply (`closeBackgroundRun`), never a message here. Empty when it stayed quiet.
    */
   const finishBackground = async (text: string) => {
     await deferred;
     const t = transcript as Transcript;
-    await closeRoutineRun({ db, pubsub: deps.pubsub }, run, { status: "done", text }).catch((error) =>
+    await closeBackgroundRun({ db, pubsub: deps.pubsub }, run, { status: "done", text }).catch((error) =>
       addRunStep(db, run, "error", { reason: "background_finish", message: String(error) }),
     );
     t.postedUpTo = t.messages.length;
@@ -4289,6 +4363,8 @@ async function executeRunInner(
   let missionWork: boolean | null = null;
   /** Whether this run is long work now (ADR 0118): by kind, after a pause, or by its size in this claim. */
   const longNow = async () => {
+    // A screen's run is never long work (ADR 0275): its person waits on the screen, within its own caps.
+    if (screen) return false;
     if (run.background && refreshesWidget === null) {
       refreshesWidget = await routineRunRefreshesWidget(db, run.id).catch(() => false);
       notLongByKind = await routineRunByHand(db, run.id).catch(() => false);
@@ -4638,6 +4714,12 @@ async function executeRunInner(
       (await spillOver("away"))
     )
       return "moved";
+    // A screen's run waits for room in its computer's line, within its deadline, but never for a computer that is away
+    // (ADR 0275): its person is looking at the screen.
+    if (screen && !busy) {
+      await fail(`brain_unavailable: ${u.message}`, { code: "agent_away", detail: u.message });
+      return "failed";
+    }
     // Only a blip keeps its place in the line: after a real outage the wait for room starts over, or its clock
     // (the 10-minute note, its place in line) would count the time the computer was gone as time it was busy.
     if (!busy && quietUntil === null) {
@@ -4992,6 +5074,9 @@ async function executeRunInner(
     serverStop: boolean,
     early: boolean,
   ) => {
+    // A screen's run waits for no computer (ADR 0275): its turn ends here, as our restart or its computer going away.
+    if (screen)
+      return fail(serverStop ? "interrupted" : "brain_dropped", { code: serverStop ? "interrupted" : "agent_away" });
     await deferred;
     const t = transcript as Transcript;
     const prev = t.interruptedTurn;
@@ -5141,6 +5226,11 @@ async function executeRunInner(
     /** How many accounts of the order are all at their limit (`nextAccountPlan`), when more than this one. */
     chain?: number;
   }) => {
+    // A screen's run waits on no usage (ADR 0275): its person is looking at the screen. It fails, saying which.
+    if (screen) {
+      const budget = u.code === "budget" || u.pause?.source === "budget";
+      return fail(budget ? "budget_exceeded" : "plan_limit", { code: budget ? "budget" : "plan" });
+    }
     await deferred;
     const t = transcript as Transcript;
     const now = Date.now();
@@ -5505,7 +5595,10 @@ async function executeRunInner(
   }
 
   // A backstop for a run that runs away: one that goes in circles is stopped long before (`stuck.ts`).
-  const backstop = deps.maxToolTurns ?? 200;
+  // A screen's run has its own cap of model calls (ADR 0275, `LIMITS.agentRunTurns`).
+  const backstop = screen
+    ? Math.min(ATO_LIMITS.agentRunTurns, deps.maxToolTurns ?? ATO_LIMITS.agentRunTurns)
+    : (deps.maxToolTurns ?? 200);
   let maxTurns = Math.min(backstop, transcript.stuck?.endAt ?? backstop);
   let firstTurn = true;
   // Live steering (`live-steer.ts`): while a computer turn is in flight, a person's message goes to it
@@ -5715,7 +5808,16 @@ async function executeRunInner(
         run.turns >= Math.max(0, maxTurns - WRAP_UP_TURNS)
       ) {
         transcript.wrapUpNoted = true;
-        appendUserText(transcript, run.background ? WRAP_UP_NOTE : run.workId ? WRAP_UP_WORK_NOTE : WRAP_UP_REPLY_NOTE);
+        appendUserText(
+          transcript,
+          screen
+            ? WRAP_UP_SCREEN_NOTE
+            : run.background
+              ? WRAP_UP_NOTE
+              : run.workId
+                ? WRAP_UP_WORK_NOTE
+                : WRAP_UP_REPLY_NOTE,
+        );
         await saveTranscript(db, transcript);
         later(() => addRunStep(db, run, "context", { wrapUp: true }));
       }
@@ -6859,6 +6961,9 @@ async function executeRunInner(
       const sentinelOnly = isSentinelOnly(turnText);
       // Quiet on purpose: only the word, or a note it closes ("Nada novo desde ontem.\n\nNO_REPLY").
       const wantsQuiet = endsWithSentinel(turnText);
+      // A screen's run ends on its final answer (ADR 0275): `answer_screen` gave its answer, or its plain reply counts
+      // for a text one, or it ended without one. No routine's continuation, nothing posted.
+      if (screen) return finishBackground(wantsQuiet ? "" : said);
       if (run.background) {
         const record = wantsQuiet ? "" : said;
         // Found stuck twice, it ended as told: the routine run failed all the same (a hand-off already made stays

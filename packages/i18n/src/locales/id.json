@@ -19636,6 +19636,7 @@
       "agentNoteAnon": "Catatan dari agen lain",
       "handOff": "{{from}} meminta sesuatu kepada {{to}}",
       "waitResult": "Yang ditunggu {{name}} sudah masuk",
+      "screenRun": "Dari {{extension}}: {{request}}",
       "other": "Pemberitahuan untuk {{name}}",
       "joined_other": "{{who}} bergabung ke kanal",
       "joinedBy_other": "{{who}} bergabung ke kanal · ditambahkan oleh {{by}}",

@@ -20336,6 +20336,7 @@
       "agentNoteAnon": "Notitie van een andere agent",
       "handOff": "{{from}} vroeg {{to}} iets",
       "waitResult": "Waar {{name}} op wachtte, is binnen",
+      "screenRun": "Vanuit {{extension}}: {{request}}",
       "other": "Melding voor {{name}}",
       "joined_one": "{{who}} is het kanaal binnengekomen",
       "joined_other": "{{who}} zijn het kanaal binnengekomen",

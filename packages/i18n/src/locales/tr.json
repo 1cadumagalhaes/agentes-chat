@@ -20179,6 +20179,7 @@
       "agentNoteAnon": "Başka bir ajandan not",
       "handOff": "{{from}} → {{to}} isteği",
       "waitResult": "{{name}} ajanının beklediği şey geldi",
+      "screenRun": "{{extension}} üzerinden: {{request}}",
       "other": "{{name}} için bildirim",
       "joined_one": "{{who}} kanala katıldı",
       "joined_other": "{{who}} kanala katıldı",

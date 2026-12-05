@@ -219,7 +219,8 @@ type Find = (db: Database, orgId: string, input: RevealInput) => Promise<Found |
  * and writes its report for (the routine's id is read from the room's key, as `routineRoomKey` writes it). A routine
  * that writes a document reports in its creator's own conversation with the agent. What a firing of the routine left
  * there (`firing`: the ids of the messages that may hold the record's own firing) stays direct when that firing
- * reported to one, wherever the routine reports now; a widget's firing reads no conversation.
+ * reported to one, wherever the routine reports now; a widget's firing reads no conversation. A person's screen room
+ * (ADR 0275, `screenRoomKey`) is direct like any DM: its runs read a record and a request for that person alone.
  * `channelId` and `firing` name their tables: in a subquery a bare column would be the subquery's own.
  */
 const directOf = (channelId: string, firing = "null") =>

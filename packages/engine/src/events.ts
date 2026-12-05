@@ -1025,6 +1025,24 @@ export async function publishUserEvent(pubsub: PubSub | undefined, orgId: string
 }
 
 /**
+ * A person's screen run changed (ADR 0275): it started, answered, failed or stopped. On their own topic, ids and its
+ * state only (`{ type: "extension.agent_run", id, extensionId, status }`): the request, the answer and the record stay
+ * behind `GET …/extensions/{extensionId}/agent-runs/{id}`, which only that person may read.
+ */
+export const publishExtensionAgentRunChanged = (
+  pubsub: PubSub | undefined,
+  orgId: string,
+  userId: string,
+  run: { id: string; extensionId: string; status: "running" | "answered" | "failed" | "stopped" },
+) =>
+  publishUserEvent(pubsub, orgId, userId, {
+    type: "extension.agent_run",
+    id: run.id,
+    extensionId: run.extensionId,
+    status: run.status,
+  });
+
+/**
  * I read or wrote somewhere (`GET …/recents` moved): my other devices read their recents again. Ids only, on my own
  * topic: what each place shows stays behind the endpoint's own access check.
  */
