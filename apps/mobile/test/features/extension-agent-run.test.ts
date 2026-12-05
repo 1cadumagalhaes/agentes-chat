@@ -417,6 +417,14 @@ describe("a bound text box on a screen", () => {
     // The screen clearing it after a send.
     expect(typedStep(s, { value: "" }).text).toBe("");
   });
+
+  test("bound, it types into the screen's state and the screen clears it; unbound, it keeps and clears its own", () => {
+    const composer = fn(src("features/extensions/AtoNodes.tsx"), "ComposerNode");
+    expect(composer).toContain("const bound = node.value !== null && node.change !== null;");
+    expect(composer).toContain('const [typed, setTyped] = useTyped(node.value ?? "", (v) => node.change?.(v));');
+    expect(composer).toContain("value={bound ? typed : own}");
+    expect(composer).toContain('if (ok && !bound) setOwn("");');
+  });
 });
 
 describe("the line in the conversation the work went on in", () => {
