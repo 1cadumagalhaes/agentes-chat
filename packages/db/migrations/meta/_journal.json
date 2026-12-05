@@ -2759,6 +2759,13 @@
       "when": 1796473166837,
       "tag": "0398_stop_weekly_checks",
       "breakpoints": true
+    },
+    {
+      "idx": 396,
+      "version": "7",
+      "when": 1796498284794,
+      "tag": "0399_workspace_kpis",
+      "breakpoints": true
     }
   ]
 }

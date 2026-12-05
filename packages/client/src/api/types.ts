@@ -4020,6 +4020,8 @@ export const WORKSPACE_ACTION_IDS = [
   "approve_always",
   "invite_people",
   "remove_ai_key",
+  "track_kpi",
+  "stop_kpi",
 ] as const;
 
 /** What the change was made to (link it: issue → Issues, wiki_page → Wiki, routine → Rotinas…). */

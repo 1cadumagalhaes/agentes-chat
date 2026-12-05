@@ -3451,7 +3451,13 @@
       "invite_people": "邀请 <b>{{emails}}</b> 加入工作区。",
       "invite_roles_other": "角色为 {{roles}}。",
       "invite_people_sent_other": "已向 <b>{{emails}}</b> 发送邀请。",
-      "remove_ai_key": "删除 API 密钥“{{name}}”。"
+      "remove_ai_key": "删除 API 密钥“{{name}}”。",
+      "track_kpi": "每周卡片以 <b>{{names}}</b> 开头",
+      "stop_kpi": "停止跟踪 <b>{{name}}</b>",
+      "kpiWidget": "{{name}}，来自小组件 {{source}}",
+      "kpiRoutine": "{{name}}，来自 {{source}} 的报告",
+      "kpiDatabase": "{{name}}，来自对 {{source}} 的查询",
+      "kpiLower": "越低越好"
     }
   },
   "teamWeek": {
@@ -3550,6 +3556,18 @@
     "less": "减少这类",
     "lessDone": "不再显示这类提醒。想恢复时请告诉我。",
     "keepDaily": "保持每天",
+    "kpi": {
+      "title": "{{name}}：{{value}}",
+      "up": "比上周高 {{change}}%",
+      "down": "比上周低 {{change}}%",
+      "same": "与上周持平",
+      "from": "上周是 {{before}}",
+      "first": "还没有上周的数字可以比较",
+      "action": "打开数据来源",
+      "stop": "停止跟踪",
+      "stopped": "已不再跟踪。想重新跟踪时告诉我。",
+      "helpPick": "帮我选"
+    },
     "why": {
       "idle": "4 周没有工作，没有例行任务，也没有未完成的任务。",
       "lightWork": "它的工作很轻，用更小的模型就够了。"
@@ -4364,7 +4382,9 @@
       "changed_set_agent_approvals_level_workspace": "<b>{{agent}}</b> 重新跟随工作区的审批",
       "changed_approve_always": "<b>{{agent}}</b> 无需询问即可执行<b>{{actions}}</b>",
       "changed_invite_people": "邀请了 <b>{{invited}}</b> 加入工作区",
-      "changed_remove_ai_key": "删除了 API 密钥 <b>{{name}}</b>"
+      "changed_remove_ai_key": "删除了 API 密钥 <b>{{name}}</b>",
+      "changed_track_kpi": "你的每周卡片现在以 <b>{{names}}</b> 开头",
+      "changed_stop_kpi": "已停止跟踪 <b>{{name}}</b>"
     },
     "other": "做了一项更改",
     "copyWebhook": "复制 Webhook 地址",
@@ -19854,6 +19874,7 @@
       "lodi_slowed": "我注意到每日摘要对你没什么帮助，所以我会少发一些。有需要你处理的事时，我仍会当天告诉你。",
       "weekly_check_stopped": "我停用了你的每周检查例行任务。我每周五发给你的每周卡片已经涵盖了它，数字直接取自记录。想恢复这个例行任务时请告诉我。",
       "weekly_check_stoppedDaily": "我停用了你的每周检查例行任务。你的每日摘要已经会在有事需要你时提醒你。想恢复这个例行任务时请告诉我。",
+      "kpi_ask": "哪两三个数字能告诉你这周进展顺利？销售额、注册数，任何你的小组件、例行工作或数据库已经在跟踪的数字都可以。告诉我，我会在每周卡片开头放上它们，并和上一周对比。",
       "autonomy_loop": "我已主动停止处理这件事。它一天内重复出现了 {{count}} 次（{{title}}）。告诉我你希望怎么处理。",
       "mission_plan": "在 {{computer}} 上执行“{{title}}”的计划",
       "mission_planNoComputer": "“{{title}}”的计划",

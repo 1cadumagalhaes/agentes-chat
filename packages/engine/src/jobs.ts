@@ -42,6 +42,7 @@ import { SETTLE_JOB, type SettleOrigin } from "./context/proposals";
 import { REFLECT_DEFAULTS, reflectThread } from "./context/reflect";
 import { judgeOf, summaryModelReady } from "./context/summaries";
 import { reportDroppedMentions, tellWakeSkipped } from "./continuation";
+import type { DatabaseDeps } from "./databases/connections";
 import { DEVICE_WAIT_EXPIRED_JOB, expireDeviceWait } from "./device-waits";
 import {
   deferMentionReport,
@@ -236,6 +237,8 @@ export interface JobDeps extends RunExecutorDeps {
   };
   /** Drive (routines' reports, polls). */
   artifacts?: ArtifactDeps;
+  /** People's databases (ADR 0039): the right hand's cards read the numbers people named there. Absent: not read. */
+  databases?: Omit<DatabaseDeps, "db">;
   /** Live files this process hosts (ADR 0196): the image job places pictures on canvases through them (ADR 0197). */
   live?: LiveDocs;
   /** Agents' computers: the hub and public URL missions use. */
@@ -1282,13 +1285,17 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
     },
     // The right hand's cards: the week's, and the day's under its own kind (`TEAM_DAY_JOB`).
     [TEAM_WEEK_JOB]: async (job) => {
-      await postTeamWeek({ db: deps.db, pubsub: deps.pubsub, writeLead: weekLead }, orgOf(job), job.payload);
+      await postTeamWeek(
+        { db: deps.db, pubsub: deps.pubsub, writeLead: weekLead, databases: deps.databases },
+        orgOf(job),
+        job.payload,
+      );
     },
     [WEEKLY_CHECK_STOPPED_JOB]: async (job) => {
       await tellWeeklyCheckStopped({ db: deps.db, pubsub: deps.pubsub }, orgOf(job), job.payload);
     },
     [TEAM_DAY_JOB]: async (job) => {
-      await postTeamWeek({ db: deps.db, pubsub: deps.pubsub }, orgOf(job), job.payload);
+      await postTeamWeek({ db: deps.db, pubsub: deps.pubsub, databases: deps.databases }, orgOf(job), job.payload);
     },
     // What else the right hand does by itself: each lane's own jobs (`right-hand-lane.ts`).
     ...lodiLaneHandlers(deps),

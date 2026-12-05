@@ -32,10 +32,12 @@ import {
   proposeSettings,
   queueSettle,
 } from "./context/proposals";
+import type { DatabaseDeps } from "./databases/connections";
 import { personAgentDmKey } from "./dms";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { cutText, stringsOf } from "./format";
 import { commentIssue } from "./issues";
+import { hasKpis, type KpiReading, kpiBetter, kpiSourcesExist, readKpis, sharpKpi, stopKpi } from "./kpis";
 import { getMessage, postPersonMessage } from "./messages";
 import { maySql } from "./permissions";
 import { pushStrings } from "./push-messages";
@@ -269,7 +271,12 @@ export type TeamWeekMoreRow =
    * An agent on a large model whose work is light: a settings proposal for the next model down (`from`, `to`: what
    * the proposal's line holds). Counted like `retire`.
    */
-  | { id: string; kind: "model"; agentId: string; proposalId: string; from: string; to: string };
+  | { id: string; kind: "model"; agentId: string; proposalId: string; from: string; to: string }
+  /**
+   * A number the reader named as telling them their week went well (`kpis.ts`), as it read at the slot and the week
+   * before. It leads the card. "Stop tracking" puts it away for good.
+   */
+  | ({ id: string; kind: "kpi" } & KpiReading);
 
 export type TeamWeekHighlight =
   | { kind: "runs"; agentId: string; channelId: string; count: number }
@@ -338,13 +345,22 @@ interface Window {
   muted?: string[];
   /** How much this person wants each kind of row (`LodiPrefs.weights`). */
   weights?: Record<string, number>;
+  /** The numbers this person named, read at the slot (`readKpis`). */
+  kpis?: KpiReading[];
 }
 
 /**
- * What waits on the person or stops their agents (an agent parked at its budget included): a card left alone never
- * takes these off the next one, only the person's own "Less of this" does.
+ * What waits on the person or stops their agents (an agent parked at its budget included), and the numbers they named:
+ * a card left alone never takes these off the next one, only the person's own "Less of this" (or "Stop tracking") does.
  */
-export const BLOCKING_KINDS: ReadonlySet<string> = new Set(["approvals", "waiting", "stuck", "budget"]);
+export const BLOCKING_KINDS: ReadonlySet<string> = new Set(["approvals", "waiting", "stuck", "budget", "kpi"]);
+
+/** The reader's numbers as rows, in the order they named them. */
+const kpiRows = (kpis: KpiReading[] | undefined): TeamWeekMoreRow[] =>
+  (kpis ?? []).map((k) => ({ id: `kpi:${k.kpiId}`, kind: "kpi" as const, ...k }));
+
+/** What a day's card said about a number: it moved sharply that way. The next day's says it again only when it turns. */
+const kpiSeen = (k: KpiReading) => `kpi:${k.kpiId}:${(k.change ?? 0) > 0 ? "up" : "down"}`;
 /** A kind whose weight fell this low leaves the cards it would ride on. */
 const WEIGHT_BAR = -2;
 
@@ -550,11 +566,13 @@ export async function buildTeamWeek(db: Database, w: Window): Promise<BuiltCard 
     spentNanoUsd: admin ? Number(spent?.n ?? 0) : 0,
     budgetNanoUsd: admin ? team.reduce((sum, a) => sum + budgetOf(a.budget), budgetOf(lodi?.budget)) : 0,
   };
-  if (stats.done === 0 && stats.stuck === 0 && rows.length === 0) return null;
+  const kpis = wanted("kpi") ? kpiRows(w.kpis) : [];
+  if (stats.done === 0 && stats.stuck === 0 && rows.length === 0 && kpis.length === 0) return null;
   // What only an administrator decides, and only their card offers. Asked after the card is known to go out: a
   // suggestion rides a card, it never posts one, and no proposal is made for a card nobody gets.
-  const moreRows = admin ? await suggestions(db, w, team, lately, wanted) : [];
-  proposalIds.push(...moreRows.map((r) => r.proposalId));
+  const suggested = admin ? await suggestions(db, w, team, lately, wanted) : [];
+  proposalIds.push(...suggested.map((r) => r.proposalId));
+  const moreRows = [...kpis, ...suggested];
   return {
     kind: TEAM_WEEK_CARD,
     forUserId: w.userId,
@@ -789,7 +807,7 @@ export function stuckCause(run: {
 }
 
 const isMoreRow = (r: TeamWeekRow | TeamWeekMoreRow): r is TeamWeekMoreRow =>
-  r.kind === "waiting" || r.kind === "stuck";
+  r.kind === "waiting" || r.kind === "stuck" || r.kind === "kpi";
 
 /**
  * The day's card for this person and whether it rings, or null when there is nothing worth their time (or no team
@@ -942,8 +960,12 @@ export async function buildTeamDay(
   const newHeld = wanted("stuck") && heldKeys.some((k) => !seen.has(k));
   const failed = wanted("stuck") && stuck.some((s) => s.failed > 0);
   const newStalled = !!stalled && !seen.has(stalled.id);
-  if (!(newWaiting || newHeld || (!w.quiet && (failed || newStalled)))) return null;
+  // A number they named that moved sharply on the week before: news whatever the pace, once each way it turns.
+  const sharp = wanted("kpi") ? (w.kpis ?? []).filter(sharpKpi) : [];
+  const newKpi = sharp.some((k) => !seen.has(kpiSeen(k)));
+  if (!(newWaiting || newHeld || newKpi || (!w.quiet && (failed || newStalled)))) return null;
   const shown = [
+    ...kpiRows(sharp),
     ...(wanted("approvals") ? approvalRows(digested ? [] : approvals) : []),
     ...(wanted("waiting") ? waitingRow : []),
     ...(wanted("stuck") ? stuckRows : []),
@@ -966,13 +988,14 @@ export async function buildTeamDay(
       worked: [],
       rows: shown.filter((r): r is TeamWeekRow => !isMoreRow(r)),
       moreRows: shown.filter(isMoreRow),
-      seen: [...waiting.items.map((i) => i.id), ...heldKeys, ...rest.map((r) => r.id)],
+      seen: [...waiting.items.map((i) => i.id), ...heldKeys, ...rest.map((r) => r.id), ...sharp.map(kpiSeen)],
       proposalIds: [],
     },
     // It rings for a run held that was not said before: nothing told its person yet. What waits on them rang when it
     // was asked and is reminded of by the team watch, a run that failed told its person when it did (their inbox),
-    // and what only finished is read when they come: none of those rings again.
-    push: newHeld,
+    // and what only finished is read when they come: none of those rings again. A number they named that moved sharply
+    // is news nothing told them yet.
+    push: newHeld || newKpi,
   };
 }
 
@@ -1296,7 +1319,7 @@ export async function enqueueTeamWeeks(db: Database, now = new Date()) {
  * workspace closed to changes since it was queued).
  */
 export async function postTeamWeek(
-  deps: { db: Database; pubsub?: PubSub; writeLead?: WeekLeadWriter },
+  deps: { db: Database; pubsub?: PubSub; writeLead?: WeekLeadWriter; databases?: Omit<DatabaseDeps, "db"> },
   orgId: string,
   payload: { userId?: unknown; slot?: unknown; period?: unknown },
 ) {
@@ -1345,6 +1368,7 @@ export async function postTeamWeek(
     admin,
     muted: prefs.muted,
     weights,
+    kpis: await readKpis(deps, { orgId, userId, admin }, slot),
   };
   let built: { card: BuiltCard; push: boolean } | null;
   if (period === "day") {
@@ -1394,7 +1418,36 @@ export async function postTeamWeek(
   });
   // Its fixes are Lodi's to weigh and apply (ADR 0219): the card shows what became of each, with Desfazer.
   if (sent) await queueSettle(db, orgId, card.proposalIds, "agent");
+  if (sent && period === "week") await askKpisOnce(deps, orgId, userId, admin, lodi);
   return sent;
+}
+
+/** The line that asks a person which numbers tell them their week went well. */
+export const KPI_ASK_BODY = "kpi_ask";
+
+/**
+ * Asks, once ever, which two or three numbers tell this person their week went well, right after their first weekly
+ * card while they have named none and the workspace has something a number could come from. Never asked again, answered
+ * or not. Its reply chip sends "Help me pick" as their own message, and the right hand takes it from there (`track_kpi`).
+ */
+async function askKpisOnce(
+  deps: { db: Database; pubsub?: PubSub },
+  orgId: string,
+  userId: string,
+  admin: boolean,
+  lodi: NonNullable<Awaited<ReturnType<typeof lodiFor>>>,
+) {
+  const { db } = deps;
+  if (await hasKpis(db, orgId, userId)) return;
+  if (!(await kpiSourcesExist(db, { orgId, userId, admin }))) return;
+  if (!(await saidOnce(db, orgId, `${KPI_ASK_BODY}:${userId}`))) return;
+  const locale = await personLocale(db, userId);
+  await postFromLodi(deps, orgId, userId, {
+    bodyCode: KPI_ASK_BODY,
+    push: false,
+    lodi,
+    meta: { replyChips: { choices: [serverText(locale, "teamWeek.kpi.helpPick")], multiple: false, step: 1, of: 1 } },
+  });
 }
 
 // --- Learning from what the person does with them -------------------------------------------------------------
@@ -1520,8 +1573,10 @@ async function weekLead(
   w: Window,
   week: BuiltCard,
 ): Promise<string | null> {
-  const rows = [...week.rows, ...(week.moreRows ?? [])];
-  if (rows.length === 0 || !deps.writeLead) return null;
+  const all = [...week.rows, ...(week.moreRows ?? [])];
+  const rows = all.filter((r) => r.kind !== "kpi");
+  const kpis = all.flatMap((r) => (r.kind === "kpi" ? [r] : []));
+  if ((rows.length === 0 && kpis.length === 0) || !deps.writeLead) return null;
   const { db } = deps;
   const now = await runCounts(db, w, w.start, w.end);
   const last = await runCounts(db, w, new Date(w.start.getTime() - WEEK_MS), w.start);
@@ -1557,6 +1612,19 @@ async function weekLead(
       runsFailed: now.failed - last.failed,
       tasksClosed: now.tasksClosed - last.tasksClosed,
     },
+    ...(kpis.length
+      ? {
+          kpis: kpis.map((k) => ({
+            name: k.name,
+            value: k.value,
+            ...(k.prefix ? { prefix: k.prefix } : {}),
+            ...(k.suffix ? { suffix: k.suffix } : {}),
+            lastWeek: k.before,
+            changePercent: k.change,
+            better: kpiBetter(k),
+          })),
+        }
+      : {}),
     rows: rows.map((r) => {
       const fact: Record<string, unknown> = Object.fromEntries(Object.entries(r).filter(([k]) => !NOT_FACTS.has(k)));
       if ("agentId" in r && r.agentId) fact.agent = agentNames.get(r.agentId) ?? null;
@@ -1657,6 +1725,8 @@ export async function actOnTeamWeek(
             and proposed_by_agent_id = ${message.authorAgentId}
             and rationale = ${row.kind === "retire" ? IDLE_REASON : LIGHT_WORK_REASON}`);
       } else if (row.kind === "unanswered") await setLodiPrefs(db, orgId, actorId, { muted: [row.id] });
+      // "Stop tracking": the number leaves every card of theirs from now on.
+      else if (row.kind === "kpi") await stopKpi(db, orgId, actorId, row.kpiId);
       else throw new ValidationError("This row is not put away alone", "team_week.no_skip");
       next.skipped = { ...card.skipped, [row.id]: stamp };
     } else if (row.kind === "routine") {

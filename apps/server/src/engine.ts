@@ -940,6 +940,8 @@ export function buildEngine(o: EngineOptions) {
     pushServer: new URL(config.PUBLIC_URL).origin,
     storage,
     artifacts,
+    // The numbers people named that a database query reads (`kpis.ts`), when the server has a driver.
+    databases: { keyWrappers, databases: adapters.databases, resolveHost: o.resolveHost },
     // The image job places pictures on canvases through the documents this process hosts (ADR 0197).
     live,
     sandbox,

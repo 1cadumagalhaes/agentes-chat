@@ -32,6 +32,7 @@ import {
   teamWeekGroups,
   teamWeekGroupTitle,
   teamWeekItemText,
+  teamWeekLessOf,
   teamWeekRowMessage,
   teamWeekRowPlace,
   teamWeekRowState,
@@ -104,7 +105,8 @@ export function TeamWeekCardView({ message, card }: { message: Message; card: Te
   const isMarked = (row: TeamWeekRow) => marks[row.id] ?? markedAtFirst(row);
   // A fix to an agent's settings is a proposal the agents weigh and apply (ADR 0219): nothing for the reader to mark.
   const isChange = (row: TeamWeekRow) => "proposalId" in row;
-  const open = card.rows.filter((row) => stateOf(row) === "open" && !isChange(row));
+  // A number the reader named is read, never applied or put off with "Agora não".
+  const open = card.rows.filter((row) => stateOf(row) === "open" && !isChange(row) && row.kind !== "kpi");
   // What waits or is stuck is opened, not applied: the head counts only what the card suggests.
   const suggested = open.filter((row) => !teamWeekRowPlace(row));
   const marked = open.filter((row) => !opensPlace(row) && isMarked(row));
@@ -116,9 +118,16 @@ export function TeamWeekCardView({ message, card }: { message: Message; card: Te
       ? navigate({ to: "/org/$orgId/waiting", params })
       : place.to === "task"
         ? navigate({ to: "/org/$orgId/issues/$number", params: { ...params, number: String(place.number) } })
-        : place.to === "dm"
-          ? navigate({ to: "/org/$orgId/dm/agent/$agentId", params: { ...params, agentId: place.agentId } })
-          : navigate({ to: "/org/$orgId/c/$channelId", params: { ...params, channelId: place.channelId } });
+        : place.to === "board"
+          ? navigate({
+              to: "/org/$orgId/dashboards/$dashboardId",
+              params: { ...params, dashboardId: place.dashboardId },
+            })
+          : place.to === "agent"
+            ? navigate({ to: "/org/$orgId/agents/$agentId", params: { ...params, agentId: place.agentId } })
+            : place.to === "dm"
+              ? navigate({ to: "/org/$orgId/dm/agent/$agentId", params: { ...params, agentId: place.agentId } })
+              : navigate({ to: "/org/$orgId/c/$channelId", params: { ...params, channelId: place.channelId } });
   const apply = (row: TeamWeekRow) =>
     act.mutateAsync({
       messageId: message.id,
@@ -137,10 +146,34 @@ export function TeamWeekCardView({ message, card }: { message: Message; card: Te
   const skip = (row: TeamWeekRow) =>
     act.mutateAsync({ messageId: message.id, act: { rowId: row.id, skip: true } }).catch(failed);
   const less = (row: TeamWeekRow) =>
-    act.mutateAsync({ messageId: message.id, act: { rowId: row.id, less: true } }).catch(failed);
+    act.mutateAsync({ messageId: message.id, act: { rowId: row.id, ...teamWeekLessOf(row).act } }).catch(failed);
   const ended = (row: TeamWeekRow, state: TeamWeekRowState) => t(teamWeekEndedKey(card, row, state));
   const { stats } = card;
   const dismissed = !!card.dismissedAt;
+  // The reader's own numbers lead the card, above its counts, and stay when the rest is put away.
+  const kpis = card.rows.filter((row) => row.kind === "kpi");
+  const rows = card.rows.filter((row) => row.kind !== "kpi");
+  const placeRow = (row: TeamWeekRow) => {
+    const text = teamWeekRowText(t, locale, row, names);
+    const place = teamWeekRowPlace(row);
+    return (
+      <PlaceRow
+        key={row.id}
+        row={row}
+        state={stateOf(row)}
+        title={text.title}
+        line={text.line}
+        doneText={doneText(row)}
+        endedText={ended(row, stateOf(row))}
+        onOpen={() => {
+          if (place) void go(place);
+        }}
+        onLess={() => less(row)}
+        lessLabel={t(teamWeekLessOf(row).key)}
+        busy={applying || act.isPending}
+      />
+    );
+  };
   return (
     // Its week ("How the team's week went, Oct 28 to Nov 3") is the message's text, above.
     <div className="tw">
@@ -156,6 +189,7 @@ export function TeamWeekCardView({ message, card }: { message: Message; card: Te
           )}
         </div>
         {card.lead && <p className="tw__lead">{card.lead}</p>}
+        {kpis.length > 0 && <div className="tw__list tw__kpis">{kpis.map(placeRow)}</div>}
         {teamWeekShowsCounts(card) && (
           <div className="tw__stats">
             <Stat value={String(stats.done)} label={t("teamWeek.stat.done")} />
@@ -194,31 +228,12 @@ export function TeamWeekCardView({ message, card }: { message: Message; card: Te
         {dismissed ? (
           <p className="tw__dismissed">{t("teamWeek.dismissed")}</p>
         ) : (
-          card.rows.length > 0 && (
+          rows.length > 0 && (
             <section className="tw__sec">
               <h4 className="tw__sec-t">{t(card.period === "day" ? "teamWeek.needsYou" : "teamWeek.improve")}</h4>
               <div className="tw__list">
-                {card.rows.filter(opensPlace).map((row) => {
-                  const text = teamWeekRowText(t, locale, row, names);
-                  const place = teamWeekRowPlace(row);
-                  return (
-                    <PlaceRow
-                      key={row.id}
-                      row={row}
-                      state={stateOf(row)}
-                      title={text.title}
-                      line={text.line}
-                      doneText={doneText(row)}
-                      endedText={ended(row, stateOf(row))}
-                      onOpen={() => {
-                        if (place) void go(place);
-                      }}
-                      onLess={() => less(row)}
-                      busy={applying || act.isPending}
-                    />
-                  );
-                })}
-                {teamWeekGroups(card.rows).map((group) => (
+                {rows.filter(opensPlace).map(placeRow)}
+                {teamWeekGroups(rows).map((group) => (
                   <MarkGroup
                     key={group.agentId ?? group.rows[0]?.id}
                     agentId={group.agentId}
@@ -303,13 +318,15 @@ function Stat({ value, label, warn = false }: { value: string; label: string; wa
 }
 
 const kindIcon = (row: TeamWeekRow): IconName =>
-  row.kind === "unanswered" || row.kind === "waiting"
-    ? "question"
-    : row.kind === "stalled"
-      ? "issues"
-      : row.kind === "howto"
-        ? "book"
-        : "routines";
+  row.kind === "kpi"
+    ? "chart"
+    : row.kind === "unanswered" || row.kind === "waiting"
+      ? "question"
+      : row.kind === "stalled"
+        ? "issues"
+        : row.kind === "howto"
+          ? "book"
+          : "routines";
 
 /** The kind's icon where a row about no agent has no face: loose, in the face's room. */
 function KindIcon({ row }: { row: TeamWeekRow }) {
@@ -334,6 +351,7 @@ function PlaceRow({
   endedText,
   onOpen,
   onLess,
+  lessLabel,
   busy,
 }: {
   row: TeamWeekRow;
@@ -344,8 +362,9 @@ function PlaceRow({
   /** What it says once it ended another way than done. */
   endedText: string;
   onOpen: () => void;
-  /** "Less of this": that kind of row stops coming to the reader. */
+  /** "Less of this": that kind of row stops coming to the reader ("Stop tracking" for a number they named). */
   onLess: () => Promise<unknown>;
+  lessLabel: string;
   /** Anything the card sends is on its way. */
   busy: boolean;
 }) {
@@ -395,7 +414,7 @@ function PlaceRow({
           <Icon name="chevronRight" size={16} className="tw__chev" />
         </button>
         <span className="tw__ends">
-          <LessButton onLess={onLess} busy={busy} />
+          <LessButton onLess={onLess} busy={busy} label={lessLabel} />
         </span>
       </div>
       {asks && showing && (
@@ -591,7 +610,7 @@ function MarkRow({
 }
 
 /** "Less of this" at a row's end: one tap, and rows of that kind stop coming to the reader. */
-function LessButton({ onLess, busy }: { onLess: () => Promise<unknown>; busy: boolean }) {
+function LessButton({ onLess, busy, label }: { onLess: () => Promise<unknown>; busy: boolean; label?: string }) {
   const { t } = useTranslation();
   const [going, setGoing] = useState(false);
   return (
@@ -604,7 +623,7 @@ function LessButton({ onLess, busy }: { onLess: () => Promise<unknown>; busy: bo
         void onLess().finally(() => setGoing(false));
       }}
     >
-      {t("teamWeek.less")}
+      {label ?? t("teamWeek.less")}
     </Button>
   );
 }
