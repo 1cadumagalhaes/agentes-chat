@@ -1,4 +1,5 @@
 import type { MergeDone } from "./command-policy";
+import type { PageLayout, PageLayoutRequest, PageSnapshot } from "./page-layout";
 /**
  * The wire protocol between our server and the runner on a connected
  * computer (ADR 0025). JSON text frames over one WebSocket the runner opens
@@ -7,7 +8,7 @@ import type { MergeDone } from "./command-policy";
  */
 
 /** Bumped on breaking changes; the server refuses runners older than `MIN_RUNNER_PROTOCOL`. */
-export const MACHINE_PROTOCOL_VERSION = 105;
+export const MACHINE_PROTOCOL_VERSION = 106;
 export const MIN_RUNNER_PROTOCOL = 1;
 /** From this protocol on, requests carry `agent` and each agent works in its own folder. */
 export const AGENT_FOLDERS_PROTOCOL = 2;
@@ -977,6 +978,13 @@ export const SHARED_OPENCODE_PROTOCOL = 104;
  * so each seat keeps its own folder there.
  */
 export const RIGHT_HAND_FOLDER_PROTOCOL = 105;
+/**
+ * From this protocol on (ADR 0276): `browser.layout` lays a screen's markup out in a browser context of its own on the
+ * agent's Chrome (no network, no tab of the agent's) and returns what the page drew (`PageLayout`), and
+ * `browser.snapshot` returns the agent's tab as markup a layout reads again (`PageSnapshot`). The server lays screens
+ * out without a computer below it.
+ */
+export const BROWSER_LAYOUT_PROTOCOL = 106;
 /** Most servers a computer reports, most Vault keys one server takes, and most tools reported or hidden per server. */
 export const LOCAL_MCP_LIMITS = { servers: 40, keys: 10, needs: 20, tools: 200 } as const;
 /** A server's name as `claude mcp add` takes it, and a variable's name. */
@@ -3831,6 +3839,13 @@ export type MachineRequest = (
   | { op: "browser.capture"; allowedDomains?: string[] }
   /** Protocol 27: start the agent's Chrome before its first command (`desktop`: as on `browser.act`). */
   | { op: "browser.warm"; desktop?: boolean }
+  /**
+   * Protocol 106 (ADR 0276): lays `request` out in a context of its own on the agent's Chrome, started when it isn't
+   * running (`desktop`: as on `browser.warm`, so a Chrome started for it is where the agent's next command wants it).
+   */
+  | { op: "browser.layout"; request: PageLayoutRequest; desktop?: boolean }
+  /** Protocol 106 (ADR 0276): the agent's tab as markup, when its page is on the allowed sites (as `browser.capture`). */
+  | { op: "browser.snapshot"; allowedDomains?: string[] }
   /** Protocol 34: stops a browser profile's Chrome and removes its folder (the profile was deleted). */
   | { op: "browser.profile.delete" }
   /** Protocol 18: starts the agent's desktop; when it runs already, only marks it used (idempotent). */
@@ -3984,6 +3999,8 @@ export const MACHINE_OPS: readonly MachineOp[] = [
   "browser.batch",
   "browser.capture",
   "browser.warm",
+  "browser.layout",
+  "browser.snapshot",
   "browser.profile.delete",
   "desktop.session.start",
   "desktop.session.stop",
@@ -4150,6 +4167,10 @@ export interface MachineReplies {
     marks: BrowserCaptureMark[];
     url?: string;
   };
+  /** Protocol 106: what the page drew (ADR 0276). */
+  "browser.layout": { layout: PageLayout };
+  /** Protocol 106: the agent's tab as markup (ADR 0276 §3). */
+  "browser.snapshot": { snapshot: PageSnapshot };
   /** `started`: it wasn't running (a fresh desktop: whatever the agent saw on it before is gone). */
   "desktop.session.start": { display: number; width: number; height: number; startedAt: string; started: boolean };
   /** `false`: it wasn't running. */
