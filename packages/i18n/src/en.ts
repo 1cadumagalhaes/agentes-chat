@@ -16622,6 +16622,8 @@ export const en = {
       find_agent: "Find agent",
       read_agent: "Read agent setup",
       why_no_answer: "Check why an agent didn't answer",
+      explain_agent: "Check an agent's setup",
+      explain_routine: "Check a routine",
       ask_user: "Ask a question",
       ask_choices: "Offer choices",
       request_approval: "Ask for approval",
@@ -21589,6 +21591,23 @@ export const en = {
       team_week: "How the team's week went, {{from}} to {{to}}",
       /** "Resumo do dia": the same card, daily. */
       team_day: "How the team's day went, up to {{day}}",
+      /**
+       * The right hand's one line when a person's messages in a channel with a responsible agent got no answer twice in
+       * a day (`tellNoReply`), by why. `agent`: the responsible agent's name. `channel`: the channel's, without `#`. A
+       * card under it opens the channel or the agent's page.
+       */
+      no_reply_mention_only:
+        "Your messages in #{{channel}} got no answer today. {{agent}} answers there only when mentioned. Mention {{agent}}, or set {{agent}} to answer on its own in the channel's members.",
+      no_reply_may_not_talk:
+        "Your messages in #{{channel}} got no answer today. {{agent}}, who is responsible for it, isn't set to talk to you. Whoever manages {{agent}} can add you on its page.",
+      no_reply_no_ai:
+        "Your messages in #{{channel}} got no answer today. {{agent}}, who is responsible for it, has no AI to think with right now. Connect one on its page.",
+      no_reply_budget:
+        "Your messages in #{{channel}} got no answer today. {{agent}}, who is responsible for it, used up this month's budget. Whoever manages {{agent}} can raise it on its page.",
+      no_reply_cap:
+        "Your messages in #{{channel}} got no answer today. The channel reached its hourly limit of answers nobody asked for by name. Mention {{agent}} to get one.",
+      no_reply_not_needed:
+        "Your messages in #{{channel}} got no answer today. They read as not needing an agent, so {{agent}} stayed quiet. Mention {{agent}} to get an answer.",
       /** Lodi, once, when its daily summary slows down because the person left several unread or unused. */
       lodi_slowed:
         "I noticed the daily summaries aren't helping, so I'll write less often. When something needs you, I'll still tell you that day.",

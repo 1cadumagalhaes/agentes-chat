@@ -38,6 +38,7 @@ import {
 } from "./context/proposals";
 import type { ContextDeps } from "./context/summaries";
 import { publishMessageCreated } from "./events";
+import { explainTools } from "./explain-tools";
 import { editDistance, firstOf } from "./format";
 import { insertMessage, messageView, parseMentionHandles } from "./messages";
 import { adminsOf } from "./notification-producers";
@@ -1149,6 +1150,7 @@ export function createSetupToolSource(deps: {
     ...teamTools({ ...deps, cardsLeft, hopOf }),
     workspaceActionTool({ ...deps, cardsLeft, hopOf }),
     whyNoAnswerTool(deps),
+    ...explainTools(deps),
   ];
   return {
     name: "setup",

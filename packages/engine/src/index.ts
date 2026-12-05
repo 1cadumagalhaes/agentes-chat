@@ -152,6 +152,7 @@ export * from "./endpoints";
 export * from "./errors";
 export * from "./events";
 export * from "./executor";
+export * from "./explain-tools";
 export * from "./exports";
 export * from "./feedback";
 export * from "./feedback-offers";

@@ -377,3 +377,24 @@ ended, nobody heard of it until a run failed, so an agent nobody messaged stayed
   name). Every other cause still follows the switch.
 - A failed run, routine or widget that already said `not_logged_in` for an agent there keeps the row from repeating it.
 - No email in this cut.
+
+## Addendum (2026-12-05): the right hand explains the workspace's setup
+
+`why_no_answer` (ADR 0095) explains one message. Two read tools beside it explain the rest, and the watch tells the
+person whose messages went unanswered.
+
+- **`explain_agent`** (`explain-tools.ts`): for an agent whose setup the person behind the call may see, its AI state
+  and last failure (code only), its month's budget (a share, money only with `view_usage`), whether its computer is
+  reachable (a computer in standby counts as reachable), its channels the person reads with how it answers there and
+  which it is responsible for, who may talk to it, when it asks before acting, and its paused or failing routines the
+  person sees. Each problem names its way out, a card the right hand posts. Never instructions or message words, never
+  in a routine.
+- **`explain_routine`**: one routine the person sees (by name, part of it, or id; several matches are listed to ask
+  which), its state and pause reason, and its last 8 firings with how each ended and the way out.
+- **Cause `no_reply`** (`tellNoReply` in `team-watch.ts`): when at least two of a person's messages in a channel with a
+  responsible agent went unanswered in the last day (`operatorUnanswered`, routed to nobody or `no_ai`; messages for
+  people, an ok, or answered by another agent don't count), the right hand posts one line in its DM with them, quietly
+  (no push): why, as things are now (answers only when mentioned, may not talk to them, no AI, budget spent, the hour's
+  cap, or read as needing no agent), with an "Abrir" card on the channel or the agent's page. Once per person, channel
+  and reason, and one such line a person a day. It follows "Cuidar da equipe" like the watch's other causes. The sweep
+  queues a look when such a decision is under 20 minutes old.

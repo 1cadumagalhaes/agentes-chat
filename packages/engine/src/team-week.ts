@@ -98,6 +98,16 @@ const STALL_MS = 4 * HOUR_MS;
 const REPEAT_DAYS = 3;
 /** Questions left unanswered in one channel before it is worth an agent. */
 const UNANSWERED_MIN = 3;
+/**
+ * Whether someone other than its author, a person or an agent, answered message `q` within a day: in its thread, or
+ * right after it in the channel when it opened none.
+ */
+export const answeredSql = sql`exists (select 1 from messages a where a.org_id = q.org_id and a.channel_id = q.channel_id
+  and a.deleted_at is null and a.created_at > q.created_at and a.created_at < q.created_at + interval '1 day'
+  and a.author_user_id is distinct from q.author_user_id
+  and ((q.thread_id is null and (a.thread_id = q.id
+        or (a.thread_id is null and a.created_at < q.created_at + interval '30 minutes')))
+    or (q.thread_id is not null and a.thread_id = q.thread_id)))`;
 /** In a team, questions from this many people: one person asking alone is talking to themselves. */
 const UNANSWERED_ASKERS = 2;
 /** Done runs in `IDLE_MS` before an agent's work is judged light, and how many in ten of them must be. */
@@ -513,12 +523,7 @@ export async function buildTeamWeek(db: Database, w: Window): Promise<BuiltCard 
         and q.created_at < ${new Date(w.end.getTime() - 2 * HOUR_MS).toISOString()}::timestamptz
         and position('?' in q.body) > 0 and ${visible}
         and q.channel_id::text <> all(${`{${quiet.join(",")}}`}::text[])
-        and not exists (select 1 from messages a where a.org_id = q.org_id and a.channel_id = q.channel_id
-          and a.deleted_at is null and a.created_at > q.created_at and a.created_at < q.created_at + interval '1 day'
-          and a.author_user_id is distinct from q.author_user_id
-          and ((q.thread_id is null and (a.thread_id = q.id
-                or (a.thread_id is null and a.created_at < q.created_at + interval '30 minutes')))
-            or (q.thread_id is not null and a.thread_id = q.thread_id)))
+        and not ${answeredSql}
       group by q.channel_id having count(*) >= ${UNANSWERED_MIN}
         and count(distinct q.author_user_id) >= ${askers} order by n desc limit 1`),
   );

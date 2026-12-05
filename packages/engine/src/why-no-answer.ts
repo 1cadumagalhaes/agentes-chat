@@ -62,6 +62,12 @@ export function whyNoAnswerTool(deps: { ai?: Pick<AiStatusDeps, "gateway" | "mac
   };
 }
 
+/** The way out of an agent's AI that isn't ready, as `why_no_answer` and `explain_agent` say it. */
+export const aiWayOut = (state: { reason?: string | undefined }) =>
+  state.reason === "not_signed_in"
+    ? "sign its AI account in again (offer_connect_ai)"
+    : "connect or fix its AI (offer_connect_ai)";
+
 type Explained = NonNullable<Awaited<ReturnType<typeof operatorExplainMessage>>>;
 
 /** The facts as lines the right hand turns into words for the person. */
@@ -123,11 +129,7 @@ export function whyNoAnswerText(
     const state = ai.get(a.agentId);
     if (state && state.state !== "ready") {
       facts.push(`AI ${state.state}${state.reason ? ` (${state.reason})` : ""}`);
-      out.push(
-        state.reason === "not_signed_in"
-          ? "sign its AI account in again (offer_connect_ai)"
-          : "connect or fix its AI (offer_connect_ai)",
-      );
+      out.push(aiWayOut(state));
     }
     const run = a.run;
     if (run) {
