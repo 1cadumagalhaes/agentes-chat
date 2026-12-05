@@ -487,6 +487,12 @@ const OAUTH_TOKENS = new RegExp(OAUTH_TOKEN.source, "g");
 const TOKEN_TERMINAL = { cols: 500, rows: 200 } as const;
 /** The Antigravity CLI's sign-in terminal: wide, so its Google link, printed on one line, never wraps. */
 const LOGIN_TERMINAL = { cols: 2000, rows: 50 } as const;
+/**
+ * Every sign-in CLI runs with no browser to open: the person signs in from their own browser, which may be on another
+ * computer, and a tab a CLI opened on this one (Claude Code runs `$BROWSER`, else `open` on macOS) is never used and
+ * outlives the sign-in, as no kill reaches it.
+ */
+const NO_BROWSER = { BROWSER: "none" } as const;
 /** A CLI turning bracketed paste on (`h`) or off (`l`) in its terminal. */
 const PASTE_MODE = new RegExp(`${String.fromCharCode(27)}\\[\\?2004([hl])`, "g");
 /** Between pasting a code into that screen and pressing Enter: the field takes the paste first. */
@@ -2190,7 +2196,7 @@ export class AccountManager {
     const run = cliSpawn(command, [...LOGIN_ARGS[login.kind], ...(email ? ["--email", email] : [])], env.PATH);
     const child = spawn(run.file, run.args, {
       cwd,
-      env: run.env ? { ...env, ...run.env } : env,
+      env: { ...env, ...run.env, ...NO_BROWSER },
       stdio: ["pipe", "pipe", "pipe"],
       windowsHide: true,
       // Its own process group: a kill reaches what it started (posix).
@@ -2223,7 +2229,7 @@ export class AccountManager {
    */
   private spawnInTerminal(login: Login, args: readonly string[]) {
     const [file, ...pre] = this.command(login.kind);
-    const env: NodeJS.ProcessEnv = { ...this.env(login.kind, login.dir), TERM: "xterm-256color" };
+    const env: NodeJS.ProcessEnv = { ...this.env(login.kind, login.dir), TERM: "xterm-256color", ...NO_BROWSER };
     // Held by the sign-in only, so the token on it goes once the sign-in settles.
     if (login.kind === "claude_code") {
       const screen = new Screen(undefined, () => {

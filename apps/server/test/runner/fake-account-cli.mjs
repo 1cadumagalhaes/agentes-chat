@@ -36,7 +36,7 @@ const log = process.env.FAKE_ACCOUNT_LOG;
 if (log)
   appendFileSync(
     log,
-    `${JSON.stringify({ args, home, ...(process.stdin.isTTY ? { terminal: true } : {}), ...(process.env.FAKE_AUTH_GROUP ? { authGroup: true } : {}), ...(process.env.FAKE_ACCOUNT_USER ? { asUser: true } : {}) })}\n`,
+    `${JSON.stringify({ args, home, ...(process.stdin.isTTY ? { terminal: true } : {}), ...(process.env.FAKE_AUTH_GROUP ? { authGroup: true } : {}), ...(process.env.FAKE_ACCOUNT_USER ? { asUser: true } : {}), ...(process.env.BROWSER ? { browser: process.env.BROWSER } : {}) })}\n`,
   );
 
 const ESC = "\x1b";

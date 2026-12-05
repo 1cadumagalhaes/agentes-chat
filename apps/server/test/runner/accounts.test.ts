@@ -65,6 +65,7 @@ const FAKE_ENV = [
   "FAKE_ACCOUNT_STATUS_DELAY",
   "FAKE_ACCOUNT_USAGE_DELAY",
   "FAKE_ACCOUNT_LINGER",
+  "BROWSER",
 ];
 const dirs: string[] = [];
 const managers: AccountManager[] = [];
@@ -205,6 +206,7 @@ function setup(over: Partial<AccountManagerOptions> = {}) {
               terminal?: boolean;
               authGroup?: true;
               asUser?: true;
+              browser?: string;
               usage?: "start" | "end";
               sigterm?: true;
             },
@@ -234,8 +236,8 @@ test.if(posix)(
     const dir = path.join(root, "claude_code", id);
     expect(statSync(dir).mode & 0o777).toBe(0o700);
     expect(statSync(path.join(root, "claude_code")).mode & 0o777).toBe(0o700);
-    // The CLI ran in that folder as its Claude Code home.
-    expect(runs()[0]).toEqual({ args: "auth login", home: dir });
+    // The CLI ran in that folder as its Claude Code home, with no browser of this computer's to open.
+    expect(runs()[0]).toEqual({ args: "auth login", home: dir, browser: "none" });
     expect(m.status(id)).toEqual({ state: "waiting" });
     // Not usable while it signs in, and not listed.
     expect(m.accountDir("claude_code", id)).toBeNull();
@@ -392,7 +394,7 @@ test.if(posix)(
     const begun = await m.begin("codex", id);
     expect(begun).toEqual({ url: "https://auth.openai.com/codex/device", userCode: "7HYC-J6JGM" });
     const dir = path.join(root, "codex", id);
-    expect(runs()[0]).toEqual({ args: "login --device-auth", home: dir });
+    expect(runs()[0]).toEqual({ args: "login --device-auth", home: dir, browser: "none" });
     // Codex takes no pasted code.
     expect(await errorCode(() => m.code(id, accountCodeAad(id, ORG), { v: 1, epk: "", iv: "", ct: "" }))).toBe(
       "bad_request",
@@ -416,6 +418,7 @@ test.if(posix)(
     expect(runs()[0]).toEqual({
       args: "auth login --email ana.silva+work@acme.com.br",
       home: path.join(root, "claude_code", LOGIN(31)),
+      browser: "none",
     });
     // On Windows the CLI starts through the shell: nothing it would read as a command gets that far.
     for (const [kind, email] of [
@@ -1008,6 +1011,20 @@ test.if(posix)("system mode without the auth egress group: the CLIs run as befor
 });
 
 test.if(posix)(
+  "a sign-in's CLI never opens a browser on this computer, whatever the runner's own BROWSER says",
+  async () => {
+    process.env.BROWSER = "safari";
+    const { m, runs } = setup({ lending: { chown: async () => {} } });
+    await m.begin("claude_code", LOGIN(90));
+    await m.begin("claude_code", LOGIN(91), false, undefined, undefined, true);
+    expect(runs().map((r) => [r.args, r.browser])).toEqual([
+      ["auth login", "none"],
+      ["setup-token", "none"],
+    ]);
+  },
+);
+
+test.if(posix)(
   "system mode, Claude for all agents: setup-token signs in in a terminal, root keeps only its token (600), never lent",
   async () => {
     const lines: string[] = [];
@@ -1018,7 +1035,7 @@ test.if(posix)(
     expect(begun.url).toContain("scope=user%3Ainference");
     expect(typeof begun.publicKey).toBe("string");
     const dir = path.join(root, "claude_code", id);
-    expect(runs()[0]).toEqual({ args: "setup-token", home: dir, terminal: true });
+    expect(runs()[0]).toEqual({ args: "setup-token", home: dir, terminal: true, browser: "none" });
     const { aad, box } = await sealed(begun.publicKey as string, id, "good-code");
     await m.code(id, aad, box);
     await waitFor(() => m.status(id).state !== "waiting", 8000);
@@ -1770,7 +1787,7 @@ test.if(posix)(
     };
     expect(m.status(id)).toEqual({ state: "done", account } as never);
     expect(runs()).toEqual([
-      { args: "auth login --email ada@example.com", home: store, asUser: true },
+      { args: "auth login --email ada@example.com", home: store, asUser: true, browser: "none" },
       { args: "auth status --json", home: store, asUser: true },
     ] as never);
     const dir = path.join(root, "claude_code");
