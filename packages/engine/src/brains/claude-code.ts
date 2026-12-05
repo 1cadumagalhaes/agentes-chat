@@ -215,6 +215,12 @@ export function accountUnavailable(
       message: `The agentes.chat program${where} is too old for agents with their own ${name} account. ${runnerUpdateWay(status)}`,
     };
   }
+  if (account.hold) {
+    return {
+      code: "account_on_hold",
+      message: `${name} put the account "${account.label}"${where} on hold. Its owner can appeal, or the agent can use another account.`,
+    };
+  }
   if (account.status === "signed_out") {
     return {
       code: "not_logged_in",

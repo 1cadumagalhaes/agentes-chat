@@ -24,6 +24,7 @@ import {
   DialogBody,
   DialogFooter,
   Field,
+  Icon,
   Input,
   Locked,
   Menu,
@@ -238,16 +239,70 @@ export function AccountNotes({ logins }: { logins: readonly AiHubAccount[] }) {
           )
         ? t("aiAccounts.page.identityUnknown")
         : null;
-  if (!note && copies.length === 0 && !identity && !fetchShown) return null;
+  const held = account.logins.find((l) => l.hold)?.hold ?? null;
+  if (!note && copies.length === 0 && !identity && !fetchShown && !held) return null;
   return (
     <div className="aa-notes">
       {identity && <span className="small muted">{identity}</span>}
+      {held && <HeldNote account={a} appealUrl={held.appealUrl} />}
       {computer && fetchShown && <CliFetchLine machine={computer} cli={CLI_OF_BRAIN[a.kind]} />}
       {note && <SettingNote icon={note.state === "out" ? "alert" : "info"}>{note.text}</SettingNote>}
       {copies.length > 0 && (
         <SettingNote icon="repeat">{t("aiAccounts.page.copies", { count: copies.length })}</SettingNote>
       )}
     </div>
+  );
+}
+
+/**
+ * Its provider put the account on hold: the way out is its appeal link, and once the appeal went through, "Try again"
+ * (whoever manages it) lifts the hold so the next turn tries it. Its agents' owners choose another account on each
+ * agent's page.
+ */
+function HeldNote({ account, appealUrl }: { account: AiHubAccount; appealUrl: string | null }) {
+  const { t } = useTranslation();
+  const { org } = useOrg();
+  const api = useApi();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const retry = async () => {
+    setBusy(true);
+    try {
+      await api.machines.retryAccount(org.id, account.machineId, account.id);
+      for (const key of [keys.aiAccounts(org.id), keys.planUsage(org.id), keys.agents(org.id)])
+        void qc.invalidateQueries({ queryKey: key });
+      toast.show(t("aiAccounts.held.retried"));
+    } catch (e) {
+      toast.show(errorText(t, e), "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const maker = account.provider ? (planOf(account.provider)?.label ?? "Claude") : "Claude";
+  return (
+    <SettingNote
+      icon="alert"
+      action={
+        <span className="ac-acts">
+          {appealUrl && (
+            <Button asChild size="sm">
+              <a href={appealUrl} target="_blank" rel="noopener noreferrer">
+                <Icon name="external" size={14} />
+                {t("aiAccounts.held.appeal")}
+              </a>
+            </Button>
+          )}
+          {account.rights.canManage && (
+            <Button size="sm" disabled={busy} onClick={() => void retry()}>
+              {t("aiAccounts.held.retry")}
+            </Button>
+          )}
+        </span>
+      }
+    >
+      {t("aiAccounts.held.note", { maker })}
+    </SettingNote>
   );
 }
 

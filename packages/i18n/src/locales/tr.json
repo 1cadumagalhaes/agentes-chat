@@ -3779,6 +3779,10 @@
     "signedOut_female": "{{name}} yanıt vermeyecek çünkü yapay zekasının oturumu kapandı.",
     "signedOutAccount": "{{name}} düşünemiyor: {{account}} oturumu kapandı.",
     "signedOutVia": "{{account}} oturumu kapandı: {{name}} şimdilik {{via}} ile düşünüyor.",
+    "accountOnHold": "{{name}} yanıt vermeyecek: Claude hesabı askıya aldı.",
+    "heldAccount": "{{name}} düşünemiyor: Claude {{account}} hesabını askıya aldı.",
+    "heldVia": "Claude {{account}} hesabını askıya aldı: {{name}} şimdilik {{via}} ile düşünüyor.",
+    "heldSwitch": "Başka hesap seçin",
     "notSignedIn": {
       "claude_code": "Claude Code bu bilgisayarda giriş yapmamış. {{name}} sayfasından bir Claude hesabı bağlayın.",
       "codex": "Codex bu bilgisayarda giriş yapmamış. {{name}} sayfasından bir ChatGPT hesabı bağlayın.",
@@ -5789,6 +5793,8 @@
       "sign_in_other": "{{names}} oturumları sona erdi.",
       "sign_in_soon_one": "{{names}} oturumu en geç 3 gün içinde sona eriyor. Ondan önce yeniden oturum aç.",
       "sign_in_soon_other": "{{names}} oturumları en geç 3 gün içinde sona eriyor. Ondan önce yeniden oturum aç.",
+      "sign_in_hold_one": "Claude {{names}} hesabını askıya aldı. İtiraz edin veya ajanları için başka bir hesap seçin.",
+      "sign_in_hold_other": "Claude {{names}} hesaplarını askıya aldı. İtiraz edin veya ajanları için başka hesaplar seçin.",
       "connector_one": "{{names}} yeniden bağlanmalı.",
       "connector_other": "{{names}} yeniden bağlanmalı.",
       "mailbox_one": "{{names}} posta kutusu yeniden bağlanmalı.",
@@ -5804,6 +5810,7 @@
       "ownSignIn": "{{computer}} üzerindeki {{cli}}",
       "act": {
         "sign_in": "Yeniden oturum aç",
+        "held": "Hesabı görün",
         "reconnect": "Yeniden bağla",
         "budget": "Bütçeyi artır",
         "computer": "Bilgisayarı değiştir"
@@ -11628,8 +11635,16 @@
     }
   },
   "aiAccounts": {
+    "held": {
+      "state": "Askıda",
+      "note": "{{maker}} bu hesabı askıya aldı. İtiraz edin veya ajanları için başka bir hesap seçin.",
+      "appeal": "İtiraz edin",
+      "retry": "Tekrar deneyin",
+      "retried": "Sonraki mesaj bu hesabı yeniden dener."
+    },
     "useReason": {
       "signed_out": "Oturum kapalı",
+      "held": "Askıda",
       "owner_left": "{{owner}} workspace'ten ayrıldı",
       "owner_only": "Yalnızca {{owner}} kullanıyor",
       "not_allowed": "Ajanlarına açık değil"
@@ -20432,6 +20447,7 @@
       "no_ai_model_off": "Yanıt veremiyorum: OpenCode benim anahtarımla {{model}} modelini reddetti. Modeli ya da hesabı OpenCode'da açın veya modelimi değiştirin.",
       "no_ai_plan_inactive": "Yanıt veremiyorum: OpenCode Go benim anahtarımın OpenCode hesabında etkin değil. Go aboneliğini OpenCode'da kontrol edin veya Go'su olan hesabın anahtarını bağlayın.",
       "no_ai_commands_off": "Şu an yanıt veremiyorum: planımın bilgisayarında komutlar kapalı.",
+      "no_ai_account_on_hold": "Henüz yanıt veremiyorum: Claude düşündüğüm hesabı askıya aldı.",
       "no_ai_cli_missing": "Henüz yanıt veremiyorum: yapay zekamın programı bilgisayarımda kurulu değil.",
       "no_ai_plan_hold": "Mesajını sakladım. Çalışma alanının agentes.chat planı ve bağlı bir yapay zekası olunca burada yanıtlayacağım.",
       "no_ai_no_computer": "Henüz yanıt veremiyorum: yapay zekamın bir bilgisayara ihtiyacı var ve hiç bilgisayarım yok.",

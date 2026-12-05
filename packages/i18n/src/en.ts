@@ -4208,6 +4208,14 @@ export const en = {
     signedOutAccount: "{{name}} can't think: {{account}} is signed\u00a0out.",
     /** The same, while another account of the order (`via`) thinks for it. */
     signedOutVia: "{{account}} is signed out: {{name}} thinks with {{via}} for\u00a0now.",
+    /** Its provider put the account it thinks with on hold (`reason: account_on_hold`). */
+    accountOnHold: "{{name}} won't reply: Claude put the account on\u00a0hold.",
+    /** On the agent's page and its computer's: its own account (`account`) is on hold by Claude. */
+    heldAccount: "{{name}} can't think: Claude put {{account}} on\u00a0hold.",
+    /** The same, while another account of the order (`via`) thinks for it. */
+    heldVia: "Claude put {{account}} on hold: {{name}} thinks with {{via}} for\u00a0now.",
+    /** The way out on such a line: another account for the agent. */
+    heldSwitch: "Choose another account",
     notSignedIn: {
       claude_code: "Claude Code isn't signed in on this computer. Connect a Claude account on {{name}}'s\u00a0page.",
       codex: "Codex isn't signed in on this computer. Connect a ChatGPT account on {{name}}'s\u00a0page.",
@@ -6430,6 +6438,9 @@ export const en = {
       /** A Claude token that ends within 3 days (`SIGN_IN_SOON_MS`), told ahead of time. */
       sign_in_soon_one: "The sign-in for {{names}} ends within 3\u00a0days. Sign in again before then.",
       sign_in_soon_other: "The sign-ins for {{names}} end within 3\u00a0days. Sign in again before then.",
+      /** Claude put a plan on hold (or restricted it): its appeal and another account for its agents are the ways out. */
+      sign_in_hold_one: "Claude put {{names}} on hold. Appeal, or choose another account for its agents.",
+      sign_in_hold_other: "Claude put {{names}} on hold. Appeal, or choose other accounts for their agents.",
       connector_one: "{{names}} needs reconnecting.",
       connector_other: "{{names}} need reconnecting.",
       mailbox_one: "The mailbox {{names}} needs reconnecting.",
@@ -6447,6 +6458,7 @@ export const en = {
       /** The notice's one button: the way out, where the notice opens. */
       act: {
         sign_in: "Sign in again",
+        held: "See the account",
         reconnect: "Reconnect",
         budget: "Raise budget",
         computer: "Switch computer",
@@ -12404,9 +12416,23 @@ export const en = {
     },
   },
   aiAccounts: {
+    /** Claude put the account on hold or restricted it (`MachineAccount.hold`): no turn goes to it until it's back. */
+    held: {
+      /** At a row's end, where its usage would be. */
+      state: "On hold",
+      /** `maker`: whose account it is ("Claude"). */
+      note: "{{maker}} put this account on hold. Appeal, or choose another account for its agents.",
+      /** Opens the provider's appeal page. */
+      appeal: "Appeal",
+      /** Once the appeal went through: the next message tries the account again. */
+      retry: "Try again",
+      retried: "The next message tries this account again.",
+    },
     /** Why an account can't think for these agents (`AccountUseReason`): the picker shows it dimmed, with this. */
     useReason: {
       signed_out: "Signed out",
+      /** Claude put it on hold or restricted it (`MachineAccount.hold`). */
+      held: "On hold",
       owner_left: "{{owner}} left the workspace",
       owner_only: "Only {{owner}} uses it",
       not_allowed: "Not open to your agents",
@@ -21651,6 +21677,7 @@ export const en = {
       no_ai_plan_inactive:
         "I can't answer: OpenCode Go isn't active on my key's OpenCode account. Check the Go subscription in OpenCode, or connect a key from the account that has it.",
       no_ai_commands_off: "I can't answer now: commands are turned off on my plan's computer.",
+      no_ai_account_on_hold: "I can't answer yet: Claude put the account I think with on hold.",
       no_ai_cli_missing: "I can't answer yet: my AI's program isn't installed on my computer.",
       no_ai_plan_hold:
         "I kept your message. I'll answer here once the workspace has an agentes.chat plan and an AI connected.",

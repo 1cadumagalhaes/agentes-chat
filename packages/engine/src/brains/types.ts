@@ -114,6 +114,8 @@ export interface BrainAccount {
   status: "active" | "signed_out";
   /** A key account's coding plan (`zai`…), which names the models it runs. */
   provider?: string;
+  /** Its provider holds it (`machine_accounts.provider_hold`): no turn goes to it, with the appeal link if any. */
+  hold?: { appealUrl?: string };
 }
 
 /** A tool as the engine offers it to a brain (same data the Tool Gateway lists for the run). */

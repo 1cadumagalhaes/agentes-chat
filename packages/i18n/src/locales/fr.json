@@ -3952,6 +3952,10 @@
     "signedOut_female": "{{name}} ne répondra pas, car son IA est déconnectée.",
     "signedOutAccount": "{{name}} ne peut pas réfléchir : {{account}} est déconnecté.",
     "signedOutVia": "{{account}} est déconnecté : {{name}} réfléchit avec {{via}} pour l’instant.",
+    "accountOnHold": "{{name}} ne répondra pas : Claude a suspendu le compte.",
+    "heldAccount": "{{name}} ne peut pas réfléchir : Claude a suspendu {{account}}.",
+    "heldVia": "Claude a suspendu {{account}} : {{name}} réfléchit avec {{via}} pour l’instant.",
+    "heldSwitch": "Choisir un autre compte",
     "notSignedIn": {
       "claude_code": "Claude Code n'est pas connecté sur cet ordinateur. Connectez un compte Claude sur la page de {{name}}.",
       "codex": "Codex n'est pas connecté sur cet ordinateur. Connectez un compte ChatGPT sur la page de {{name}}.",
@@ -6010,6 +6014,9 @@
       "sign_in_soon_one": "La connexion de {{names}} prend fin d’ici 3 jours. Reconnectez-vous avant.",
       "sign_in_soon_many": "Les connexions de {{names}} prennent fin d’ici 3 jours. Reconnectez-vous avant.",
       "sign_in_soon_other": "Les connexions de {{names}} prennent fin d’ici 3 jours. Reconnectez-vous avant.",
+      "sign_in_hold_one": "Claude a suspendu {{names}}. Faites appel, ou choisissez un autre compte pour ses agents.",
+      "sign_in_hold_many": "Claude a suspendu {{names}}. Faites appel, ou choisissez d’autres comptes pour leurs agents.",
+      "sign_in_hold_other": "Claude a suspendu {{names}}. Faites appel, ou choisissez d’autres comptes pour leurs agents.",
       "connector_one": "{{names}} doit être reconnecté.",
       "connector_many": "{{names}} doivent être reconnectés.",
       "connector_other": "{{names}} doivent être reconnectés.",
@@ -6031,6 +6038,7 @@
       "ownSignIn": "{{cli}} sur {{computer}}",
       "act": {
         "sign_in": "Se reconnecter",
+        "held": "Voir le compte",
         "reconnect": "Reconnecter",
         "budget": "Augmenter le budget",
         "computer": "Changer d'ordinateur"
@@ -12132,8 +12140,16 @@
     }
   },
   "aiAccounts": {
+    "held": {
+      "state": "Suspendu",
+      "note": "{{maker}} a suspendu ce compte. Faites appel, ou choisissez un autre compte pour ses agents.",
+      "appeal": "Faire appel",
+      "retry": "Réessayer",
+      "retried": "Le prochain message réessaie ce compte."
+    },
     "useReason": {
       "signed_out": "Déconnecté",
+      "held": "Suspendu",
       "owner_left": "{{owner}} a quitté le workspace",
       "owner_only": "Seul {{owner}} l'utilise",
       "not_allowed": "Pas ouvert à vos agents"
@@ -21163,6 +21179,7 @@
       "no_ai_model_off": "Je ne peux pas répondre : OpenCode a refusé {{model}} avec ma clé. Activez le modèle ou le compte dans OpenCode, ou changez mon modèle.",
       "no_ai_plan_inactive": "Je ne peux pas répondre : OpenCode Go n'est pas actif sur le compte OpenCode de ma clé. Vérifiez l'abonnement Go dans OpenCode, ou connectez une clé du compte qui a Go.",
       "no_ai_commands_off": "Je ne peux pas répondre maintenant : les commandes sont désactivées sur l'ordinateur de mon abonnement.",
+      "no_ai_account_on_hold": "Je ne peux pas encore répondre : Claude a suspendu le compte avec lequel je réfléchis.",
       "no_ai_cli_missing": "Je ne peux pas encore répondre : le programme de mon IA n'est pas installé sur mon ordinateur.",
       "no_ai_plan_hold": "J'ai gardé votre message. Je répondrai ici dès que le workspace aura un abonnement agentes.chat et une IA connectée.",
       "no_ai_no_computer": "Je ne peux pas encore répondre : mon IA a besoin d'un ordinateur et je n'en ai aucun.",

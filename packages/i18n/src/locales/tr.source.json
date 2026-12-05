@@ -9417,6 +9417,18 @@
   "noAi.signedOutVia": {
     "value": "{{account}} is signed out: {{name}} thinks with {{via}} for now."
   },
+  "noAi.accountOnHold": {
+    "value": "{{name}} won't reply: Claude put the account on hold."
+  },
+  "noAi.heldAccount": {
+    "value": "{{name}} can't think: Claude put {{account}} on hold."
+  },
+  "noAi.heldVia": {
+    "value": "Claude put {{account}} on hold: {{name}} thinks with {{via}} for now."
+  },
+  "noAi.heldSwitch": {
+    "value": "Choose another account"
+  },
   "noAi.notSignedIn.claude_code": {
     "value": "Claude Code isn't signed in on this computer. Connect a Claude account on {{name}}'s page."
   },
@@ -14220,6 +14232,12 @@
       "other": "The sign-ins for {{names}} end within 3 days. Sign in again before then."
     }
   },
+  "notifications.teamWatch.sign_in_hold": {
+    "value": {
+      "one": "Claude put {{names}} on hold. Appeal, or choose another account for its agents.",
+      "other": "Claude put {{names}} on hold. Appeal, or choose other accounts for their agents."
+    }
+  },
   "notifications.teamWatch.connector": {
     "value": {
       "one": "{{names}} needs reconnecting.",
@@ -14261,6 +14279,9 @@
   },
   "notifications.teamWatch.act.sign_in": {
     "value": "Sign in again"
+  },
+  "notifications.teamWatch.act.held": {
+    "value": "See the account"
   },
   "notifications.teamWatch.act.reconnect": {
     "value": "Reconnect"
@@ -28452,8 +28473,26 @@
   "aiHub.modes.replyOwner": {
     "value": "Only the agent's owner"
   },
+  "aiAccounts.held.state": {
+    "value": "On hold"
+  },
+  "aiAccounts.held.note": {
+    "value": "{{maker}} put this account on hold. Appeal, or choose another account for its agents."
+  },
+  "aiAccounts.held.appeal": {
+    "value": "Appeal"
+  },
+  "aiAccounts.held.retry": {
+    "value": "Try again"
+  },
+  "aiAccounts.held.retried": {
+    "value": "The next message tries this account again."
+  },
   "aiAccounts.useReason.signed_out": {
     "value": "Signed out"
+  },
+  "aiAccounts.useReason.held": {
+    "value": "On hold"
   },
   "aiAccounts.useReason.owner_left": {
     "value": "{{owner}} left the workspace"
@@ -50634,6 +50673,9 @@
   },
   "chat.body.no_ai_commands_off": {
     "value": "I can't answer now: commands are turned off on my plan's computer."
+  },
+  "chat.body.no_ai_account_on_hold": {
+    "value": "I can't answer yet: Claude put the account I think with on hold."
   },
   "chat.body.no_ai_cli_missing": {
     "value": "I can't answer yet: my AI's program isn't installed on my computer."

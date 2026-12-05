@@ -1539,6 +1539,8 @@ export interface ApiClient {
     moveAccountInOrder(orgId: string, accountId: string, index: number): Promise<AccountOrderGroup>;
     /** Its owner names it (1 to 40 characters). */
     renameAccount(orgId: string, machineId: string, accountId: string, label: string): Promise<MachineAccount>;
+    /** Whoever manages it lifts its provider's hold (`MachineAccount.hold`): the next turn tries it again. */
+    retryAccount(orgId: string, machineId: string, accountId: string): Promise<MachineAccount>;
     /** Its owner (or whoever connected the computer) disconnects it; the computer signs it out and deletes it. */
     removeAccount(orgId: string, machineId: string, accountId: string): Promise<void>;
     /**

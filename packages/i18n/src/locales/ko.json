@@ -3622,6 +3622,10 @@
     "signedOut": "{{name}}은(는) AI가 로그아웃되어 답하지 않아요.",
     "signedOutAccount": "{{name}}은(는) 생각할 수 없어요: {{account}} 로그인이 끝났어요.",
     "signedOutVia": "{{account}} 로그인이 끝났어요: {{name}}은(는) 당분간 {{via}}(으)로 생각해요.",
+    "accountOnHold": "{{name}}은(는) 답하지 않아요: Claude가 계정을 보류했어요.",
+    "heldAccount": "{{name}}은(는) 생각할 수 없어요: Claude가 {{account}}을(를) 보류했어요.",
+    "heldVia": "Claude가 {{account}}을(를) 보류했어요: {{name}}은(는) 당분간 {{via}}(으)로 생각해요.",
+    "heldSwitch": "다른 계정 선택",
     "notSignedIn": {
       "claude_code": "이 컴퓨터에서 Claude Code에 로그인되어 있지 않아요. {{name}}의 페이지에서 Claude 계정을 연결하세요.",
       "codex": "이 컴퓨터에서 Codex에 로그인되어 있지 않아요. {{name}}의 페이지에서 ChatGPT 계정을 연결하세요.",
@@ -5579,6 +5583,7 @@
     "teamWatch": {
       "sign_in_other": "{{names}} 로그인이 끝났어요.",
       "sign_in_soon_other": "{{names}} 로그인이 3일 안에 끝나요. 그 전에 다시 로그인하세요.",
+      "sign_in_hold_other": "Claude가 {{names}}을(를) 보류했어요. 이의를 제기하거나 에이전트에게 다른 계정을 골라 주세요.",
       "connector_other": "{{names}}을(를) 다시 연결해야 해요.",
       "mailbox_other": "메일함 {{names}}을(를) 다시 연결해야 해요.",
       "database_other": "데이터베이스 {{names}}을(를) 다시 연결해야 해요.",
@@ -5588,6 +5593,7 @@
       "ownSignIn": "{{computer}}의 {{cli}}",
       "act": {
         "sign_in": "다시 로그인",
+        "held": "계정 보기",
         "reconnect": "다시 연결",
         "budget": "예산 늘리기",
         "computer": "컴퓨터 바꾸기"
@@ -11204,8 +11210,16 @@
     }
   },
   "aiAccounts": {
+    "held": {
+      "state": "보류됨",
+      "note": "{{maker}}이(가) 이 계정을 보류했어요. 이의를 제기하거나 에이전트에게 다른 계정을 골라 주세요.",
+      "appeal": "이의 제기",
+      "retry": "다시 시도",
+      "retried": "다음 메시지에서 이 계정을 다시 시도해요."
+    },
     "useReason": {
       "signed_out": "로그아웃됨",
+      "held": "보류됨",
       "owner_left": "{{owner}} 님이 워크스페이스를 떠났어요",
       "owner_only": "{{owner}} 님만 사용해요",
       "not_allowed": "내 에이전트에는 열려 있지 않아요"
@@ -19815,6 +19829,7 @@
       "no_ai_model_off": "답할 수 없어요. OpenCode가 제 키로 {{model}}을(를) 거부했어요. OpenCode에서 모델이나 계정을 켜거나 제 모델을 바꾸세요.",
       "no_ai_plan_inactive": "답할 수 없어요. 제 키의 OpenCode 계정에서 OpenCode Go가 활성 상태가 아니에요. OpenCode에서 Go 구독을 확인하거나 Go가 있는 계정의 키를 연결하세요.",
       "no_ai_commands_off": "지금은 답할 수 없어요: 내 요금제 컴퓨터에서 명령이 꺼져 있어요.",
+      "no_ai_account_on_hold": "아직 답할 수 없어요: Claude가 제가 쓰는 계정을 보류했어요.",
       "no_ai_cli_missing": "아직 답할 수 없어요: 내 AI 프로그램이 내 컴퓨터에 설치되어 있지 않아요.",
       "no_ai_plan_hold": "메시지를 보관했어요. 워크스페이스에 agentes.chat 요금제와 연결된 AI가 생기면 여기에서 답할게요.",
       "no_ai_no_computer": "아직 답할 수 없어요: 내 AI에는 컴퓨터가 필요한데 나는 하나도 없어요.",

@@ -53,6 +53,16 @@ export interface MachineAccountSignOut {
 }
 
 /**
+ * The provider put the account on hold or restricted it (Claude Code: "Your account is on hold and can't use Claude
+ * Code… appeal"), as `machine_accounts.provider_hold` keeps it: since when, and the provider's appeal link when its
+ * CLI printed one.
+ */
+export interface MachineAccountHold {
+  at: string;
+  appealUrl?: string;
+}
+
+/**
  * What `hello` says about the coding CLIs on the machine (ADR 0025, protocol 7), its browser (protocol 12),
  * its desktops and its terminal (protocol 18), and the agents' use of their desktops (protocol 21).
  */
@@ -603,6 +613,11 @@ export const machineAccounts = pgTable(
     statusUnknown: boolean().notNull().default(false),
     /** Why and when the computer marked it signed out (`AccountSignOut`); null while signed in or not said. */
     signedOut: jsonb().$type<MachineAccountSignOut>(),
+    /**
+     * On hold by its provider since a turn was refused so (`MachineAccountHold`): no turn goes to it until a turn on
+     * it answers again or someone tries it again. Null: not held.
+     */
+    providerHold: jsonb().$type<MachineAccountHold>(),
     /** The Claude organization it signed in to, as the CLI reports it (no secret). */
     providerOrgId: text(),
     /** Why its last turn failed (a `ProviderFailureCause`), and when; and when a turn last succeeded. */

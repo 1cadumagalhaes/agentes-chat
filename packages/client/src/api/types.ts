@@ -2062,7 +2062,8 @@ export interface AiStatus {
       | "plan_not_shared"
       | "plans_not_yours"
       | "runner_outdated"
-      | "plan_tools";
+      | "plan_tools"
+      | "account_on_hold";
     /** Ready on an API key with Automático: the maker of the key it thinks with (`autoMakerOf`). */
     provider?: string;
     /** With `plans_not_yours`: whose the workspace's plans are (each serves only who connected it), and what ("Claude"). */
@@ -2088,6 +2089,8 @@ export interface AgentSignedOut {
   machineId: string;
   ownerUserId: string | null;
   via?: string;
+  /** Not signed out: its provider put it on hold (`account_on_hold`), with its appeal link when there is one. */
+  hold?: { appealUrl?: string };
 }
 
 export type RunStatus = "queued" | "running" | "waiting_approval" | "done" | "failed";
@@ -7407,6 +7410,11 @@ export interface MachineAccount {
    * while signed in or not said; absent: an older server.
    */
   signedOut?: { at: string; httpStatus: number | null; said: string | null } | null;
+  /**
+   * Its provider put it on hold or restricted it: since when, and the provider's appeal link. No turn goes to it until
+   * someone tries it again. Null: not held; absent: an older server.
+   */
+  hold?: { at: string; appealUrl: string | null } | null;
   /** Whose it is (the person who signed it in); null: nobody's. */
   ownerId: string | null;
   ownerName: string | null;
@@ -7497,7 +7505,7 @@ export interface AccountPermissions {
 }
 
 /** Why the viewer's agents can't think with an account: dimmed in the picker with this reason. */
-export type AccountUseReason = "signed_out" | "owner_left" | "owner_only" | "not_allowed";
+export type AccountUseReason = "signed_out" | "held" | "owner_left" | "owner_only" | "not_allowed";
 
 /** What the viewer may do with an AI account. */
 export interface AccountRights {

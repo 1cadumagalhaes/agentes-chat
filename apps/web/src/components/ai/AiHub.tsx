@@ -100,9 +100,15 @@ function facts(t: TFunction, a: AiHubAccount): string {
 const makerOf = (t: TFunction, a: Pick<MachineAccount, "kind" | "provider">) =>
   planOf(a.provider)?.label ?? t(`aiAccounts.connect.${a.kind}`);
 
-/** The state at a line's end: signed out, only its owner's, else its window closest to the limit. */
+/** The state at a line's end: on hold by its provider, signed out, only its owner's, else its window closest to the limit. */
 function AccountState({ a, meter }: { a: AiHubAccount; meter: boolean }) {
   const { t, i18n } = useTranslation();
+  if (a.status === "active" && a.hold)
+    return (
+      <span className="aa-state" data-level="limited">
+        {t("aiAccounts.held.state")}
+      </span>
+    );
   if (a.status !== "active")
     return (
       <span className="aa-state" data-level="almost">

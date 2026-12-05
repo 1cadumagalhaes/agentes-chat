@@ -64,10 +64,11 @@ export type StateTone = "danger" | "amber" | "muted";
 export function hubState(
   t: TFunction,
   locale: string,
-  a: Pick<AiHubAccount, "status" | "usage" | "mine" | "ownerName"> & { permissions?: AccountPermissions },
+  a: Pick<AiHubAccount, "status" | "usage" | "mine" | "ownerName" | "hold"> & { permissions?: AccountPermissions },
   now = new Date(),
 ): { text: string; tone: StateTone } | null {
   if (a.status !== "active") return { text: t("usageViews.signedOut"), tone: "amber" };
+  if (a.hold) return { text: t("aiAccounts.held.state"), tone: "danger" };
   if (a.usage) {
     const text = planMeterText(t, locale, now);
     const { state, until } = planState(a.usage, now.getTime());

@@ -3624,6 +3624,10 @@
     "signedOut_female": "{{name}} tidak akan membalas karena AI-nya keluar dari akun.",
     "signedOutAccount": "{{name}} tidak bisa berpikir: {{account}} sudah keluar dari akun.",
     "signedOutVia": "{{account}} sudah keluar dari akun: {{name}} berpikir dengan {{via}} untuk sementara.",
+    "accountOnHold": "{{name}} tidak akan membalas: Claude menangguhkan akunnya.",
+    "heldAccount": "{{name}} tidak bisa berpikir: Claude menangguhkan {{account}}.",
+    "heldVia": "Claude menangguhkan {{account}}: {{name}} berpikir dengan {{via}} untuk sementara.",
+    "heldSwitch": "Pilih akun lain",
     "notSignedIn": {
       "claude_code": "Claude Code belum masuk di komputer ini. Hubungkan akun Claude di halaman {{name}}.",
       "claude_code_female": "Claude Code belum masuk di komputer ini. Hubungkan akun Claude di halaman {{name}}.",
@@ -5601,6 +5605,7 @@
     "teamWatch": {
       "sign_in_other": "Login {{names}} sudah berakhir.",
       "sign_in_soon_other": "Login {{names}} berakhir dalam 3 hari. Login lagi sebelum itu.",
+      "sign_in_hold_other": "Claude menangguhkan {{names}}. Ajukan banding, atau pilih akun lain untuk agennya.",
       "connector_other": "{{names}} perlu dihubungkan ulang.",
       "mailbox_other": "Kotak surat {{names}} perlu dihubungkan ulang.",
       "database_other": "Database {{names}} perlu dihubungkan ulang.",
@@ -5610,6 +5615,7 @@
       "ownSignIn": "{{cli}} di {{computer}}",
       "act": {
         "sign_in": "Masuk lagi",
+        "held": "Lihat akun",
         "reconnect": "Hubungkan ulang",
         "budget": "Naikkan anggaran",
         "computer": "Ganti komputer"
@@ -11266,8 +11272,16 @@
     }
   },
   "aiAccounts": {
+    "held": {
+      "state": "Ditangguhkan",
+      "note": "{{maker}} menangguhkan akun ini. Ajukan banding, atau pilih akun lain untuk agennya.",
+      "appeal": "Ajukan banding",
+      "retry": "Coba lagi",
+      "retried": "Pesan berikutnya mencoba akun ini lagi."
+    },
     "useReason": {
       "signed_out": "Sudah keluar",
+      "held": "Ditangguhkan",
       "owner_left": "{{owner}} sudah keluar dari workspace",
       "owner_only": "Hanya {{owner}} yang memakainya",
       "not_allowed": "Tidak dibuka untuk agenmu"
@@ -19883,6 +19897,7 @@
       "no_ai_model_off": "Saya tidak bisa menjawab: OpenCode menolak {{model}} dengan kunci saya. Aktifkan model atau akunnya di OpenCode, atau ganti model saya.",
       "no_ai_plan_inactive": "Saya tidak bisa menjawab: OpenCode Go tidak aktif di akun OpenCode kunci saya. Periksa langganan Go di OpenCode, atau hubungkan kunci dari akun yang punya Go.",
       "no_ai_commands_off": "Aku tidak bisa menjawab sekarang: perintah dimatikan di komputer paketku.",
+      "no_ai_account_on_hold": "Aku belum bisa membalas: Claude menangguhkan akun yang kupakai untuk berpikir.",
       "no_ai_cli_missing": "Aku belum bisa menjawab: program AI-ku tidak terpasang di komputerku.",
       "no_ai_plan_hold": "Saya menyimpan pesanmu. Saya akan menjawab di sini setelah workspace punya paket agentes.chat dan AI yang terhubung.",
       "no_ai_no_computer": "Aku belum bisa menjawab: AI-ku butuh komputer dan aku tidak punya.",

@@ -261,6 +261,7 @@ export function restrictionOf(n: Pick<AppNotification, "kind" | "latest">) {
 export const TEAM_WATCH_CAUSES = [
   "sign_in",
   "sign_in_soon",
+  "sign_in_hold",
   "connector",
   "mailbox",
   "database",
@@ -274,6 +275,7 @@ export type TeamWatchCause = (typeof TEAM_WATCH_CAUSES)[number];
 const TEAM_WATCH_ACT = {
   sign_in: "sign_in",
   sign_in_soon: "sign_in",
+  sign_in_hold: "held",
   connector: "reconnect",
   mailbox: "reconnect",
   database: "reconnect",
@@ -479,7 +481,7 @@ export function openTarget(n: AppNotification): OpenTarget | null {
   // budget it is, the computer.
   const found = teamWatchOf(n);
   if (found) {
-    if (found.cause === "sign_in" || found.cause === "sign_in_soon")
+    if (found.cause === "sign_in" || found.cause === "sign_in_soon" || found.cause === "sign_in_hold")
       return { to: "/org/$orgId/settings/$section", params: { section: "usage" } };
     if (found.cause === "budget_out" || found.cause === "budget_low")
       return s.agentId

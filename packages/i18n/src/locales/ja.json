@@ -3624,6 +3624,10 @@
     "signedOut_female": "{{name}}のAIがログアウトしているため、返信しません。",
     "signedOutAccount": "{{name}}は考えられません：{{account}}のサインインが切れています。",
     "signedOutVia": "{{account}}のサインインが切れています：{{name}}は当面{{via}}で考えます。",
+    "accountOnHold": "{{name}}は返信しません：Claudeがアカウントを保留にしました。",
+    "heldAccount": "{{name}}は考えられません：Claudeが{{account}}を保留にしました。",
+    "heldVia": "Claudeが{{account}}を保留にしました：{{name}}は当面{{via}}で考えます。",
+    "heldSwitch": "別のアカウントを選ぶ",
     "notSignedIn": {
       "claude_code": "このコンピューターでClaude Codeにログインしていません。{{name}}のページでClaudeアカウントを接続してください。",
       "codex": "このコンピューターでCodexにログインしていません。{{name}}のページでChatGPTアカウントを接続してください。",
@@ -5581,6 +5585,7 @@
     "teamWatch": {
       "sign_in_other": "{{names}}のサインインが切れました。",
       "sign_in_soon_other": "{{names}}のサインインは3日以内に切れます。その前にもう一度サインインしてください。",
+      "sign_in_hold_other": "Claudeが{{names}}を保留にしました。異議を申し立てるか、エージェントに別のアカウントを選んでください。",
       "connector_other": "{{names}}の再接続が必要です。",
       "mailbox_other": "メールボックス {{names}} の再接続が必要です。",
       "database_other": "データベース {{names}} の再接続が必要です。",
@@ -5590,6 +5595,7 @@
       "ownSignIn": "{{computer}} の {{cli}}",
       "act": {
         "sign_in": "もう一度サインイン",
+        "held": "アカウントを見る",
         "reconnect": "再接続",
         "budget": "予算を増やす",
         "computer": "コンピューターを切り替える"
@@ -11210,8 +11216,16 @@
     }
   },
   "aiAccounts": {
+    "held": {
+      "state": "保留中",
+      "note": "{{maker}}がこのアカウントを保留にしました。異議を申し立てるか、エージェントに別のアカウントを選んでください。",
+      "appeal": "異議を申し立てる",
+      "retry": "もう一度試す",
+      "retried": "次のメッセージでこのアカウントをもう一度試します。"
+    },
     "useReason": {
       "signed_out": "サインアウト済み",
+      "held": "保留中",
       "owner_left": "{{owner}} さんはワークスペースを退出しました",
       "owner_only": "{{owner}} さんだけが使います",
       "not_allowed": "あなたのエージェントには開放されていません"
@@ -19823,6 +19837,7 @@
       "no_ai_model_off": "返信できません。OpenCodeが私のキーでの{{model}}を拒否しました。OpenCodeでモデルかアカウントをオンにするか、私のモデルを変えてください。",
       "no_ai_plan_inactive": "返信できません。私のキーのOpenCodeアカウントでOpenCode Goが有効になっていません。OpenCodeでGoのサブスクリプションを確認するか、Goがあるアカウントのキーを接続してください。",
       "no_ai_commands_off": "今は返信できません。私のプランのコンピューターでコマンドがオフになっています。",
+      "no_ai_account_on_hold": "まだ返信できません：Claudeが私の使うアカウントを保留にしました。",
       "no_ai_cli_missing": "まだ返信できません。私のAIのプログラムがコンピューターにインストールされていません。",
       "no_ai_plan_hold": "メッセージを保存しました。 ワークスペースにagentes.chatのプランとAIの接続が揃ったら、ここで返信します。",
       "no_ai_no_computer": "まだ返信できません。私のAIにはコンピューターが必要ですが、ありません。",
