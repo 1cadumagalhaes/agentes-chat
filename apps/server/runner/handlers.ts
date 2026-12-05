@@ -172,6 +172,8 @@ export const NEW_WORK_OPS: ReadonlySet<string> = new Set([
   "browser.batch",
   "browser.capture",
   "browser.warm",
+  "browser.layout",
+  "browser.snapshot",
   "browser.stream.start",
   "desktop.session.start",
   "desktop.look",
@@ -231,6 +233,9 @@ export const OP_ROUTES: Readonly<Record<MachineOp, "machine" | "agent">> = {
   "browser.batch": "agent",
   "browser.capture": "agent",
   "browser.warm": "agent",
+  // The agent's own Chrome, which in system mode runs as the agent's user in its worker (ADR 0276).
+  "browser.layout": "agent",
+  "browser.snapshot": "agent",
   // Root answers it, and refuses it (and every op with `profile`) in system mode until profiles have their own users.
   "browser.profile.delete": "machine",
   // Root's: a stream's data socket needs the machine token, which no worker holds, and a desktop's password file
@@ -940,6 +945,8 @@ async function routeRequest(ctx: HandlerContext, req: MachineRequest, scope: Req
     req.op === "browser.batch" ||
     req.op === "browser.capture" ||
     req.op === "browser.warm" ||
+    req.op === "browser.layout" ||
+    req.op === "browser.snapshot" ||
     req.op === "browser.stop" ||
     req.op === "browser.stream.start" ||
     req.op === "browser.stream.stop" ||
@@ -1202,7 +1209,8 @@ const onDesktop = (ctx: HandlerContext, req: { desktop?: unknown }) => req.deskt
 
 /**
  * Protocol 12: the agent's browser (ADR 0040); `browser.batch` and
- * `browser.capture` from protocol 17 (ADR 0054), `browser.warm` from 27.
+ * `browser.capture` from protocol 17 (ADR 0054), `browser.warm` from 27,
+ * `browser.layout` and `browser.snapshot` from 106 (ADR 0276).
  * Needs the machine's browser switch on; stopping (the browser, its live view)
  * always goes, so Stop works even after the switch went off.
  */
@@ -1216,6 +1224,8 @@ async function handleBrowser(
         | "browser.batch"
         | "browser.capture"
         | "browser.warm"
+        | "browser.layout"
+        | "browser.snapshot"
         | "browser.stop"
         | "browser.stream.start"
         | "browser.stream.stop"
@@ -1256,6 +1266,18 @@ async function handleBrowser(
     case "browser.warm":
       requireTool(ctx, "browser");
       return browser.warm(req.agent, ctx.workspaceReal, onDesktop(ctx, req));
+    case "browser.layout":
+      requireTool(ctx, "browser");
+      // The markup is the server's and the page reaches no network: nothing of the agent's to redact.
+      return browser.layout(req.agent, ctx.workspaceReal, req.request, onDesktop(ctx, req), scope.signal);
+    case "browser.snapshot":
+      requireTool(ctx, "browser");
+      // The tab's markup and address, redacted like any answer (ADR 0144).
+      return redacted(
+        ctx,
+        req.agent,
+        await browser.snapshot(req.agent, ctx.workspaceReal, req.allowedDomains, scope.signal),
+      );
     case "browser.stream.start":
       requireTool(ctx, "browser");
       return browser.streamStart(req.agent, req.mode);
@@ -1361,6 +1383,15 @@ async function handleProfileBrowser(ctx: HandlerContext, req: MachineRequest, sc
     case "browser.warm":
       requireTool(ctx, "browser");
       return browser.warm(agent, folder, false);
+    case "browser.snapshot":
+      requireTool(ctx, "browser");
+      // The profile's tab, captured like an agent's (ADR 0276 §4) and redacted like the session's other answers.
+      return profileRedacted(
+        ctx,
+        actor,
+        agent,
+        await browser.snapshot(agent, folder, req.allowedDomains, scope.signal),
+      );
     case "browser.stream.start":
       requireTool(ctx, "browser");
       return browser.streamStart(agent, req.mode);
@@ -1879,6 +1910,11 @@ function describeOp(req: MachineRequest): string {
     }
     case "browser.warm":
       return `browser.warm${req.desktop === true ? " (desktop)" : ""}`;
+    case "browser.layout": {
+      // Its size only: never the markup.
+      const html: unknown = req.request?.html;
+      return `browser.layout ${String(req.request?.width ?? "?")}px, ${typeof html === "string" ? html.length : 0} chars`;
+    }
     case "browser.stream.start":
       return `browser.stream.start (${String(req.mode ?? "")})`;
     case "browser.input":
@@ -2357,6 +2393,8 @@ export class RequestRunner {
       req.op === "browser.batch" ||
       req.op === "browser.capture" ||
       req.op === "browser.warm" ||
+      req.op === "browser.layout" ||
+      req.op === "browser.snapshot" ||
       req.op === "browser.input" ||
       req.op === "desktop.look" ||
       req.op === "desktop.act" ||

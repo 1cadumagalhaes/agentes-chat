@@ -1,4 +1,4 @@
-import { WORK_AURA, workAuraColors, workAuraReach, workAuraStops, workAuraWidth } from "@agenteschat/ui/agent/aura";
+import { WORK_AURA, workAuraColors, workAuraStops, workAuraWidth } from "@agenteschat/ui/agent/aura";
 import {
   Canvas,
   createPicture,
@@ -119,20 +119,24 @@ function useAuraClock(moving: boolean): SharedValue<number> {
  * Motion only the line stays, stronger. Drawn by Skia on the UI thread, under the face, from a clock that runs only
  * while it moves: still on a screen or a part of one that isn't showing (`LivePause`), held while a list moves. Each
  * face starts at its own point of the lap. The aura takes no room: it sits right outside the face. `side`: the side it
- * is drawn for, the face's own unless it must stay inside something round that clips it (`auraWithin`). `on`
- * false: the face stands in the same frame with no aura drawn and no clock running, so a face whose aura comes and goes
- * (the conversation's pill) keeps its parent and is never made anew; the light carries on where it was.
+ * is drawn for, the face's own unless something around it asks for another. `round`: the face's tile is a circle (its
+ * corner half its side, at the end of a pill: the conversation's), and the aura is one too, so it keeps one distance
+ * from the pill's curve all along it. `on` false: the face stands in the same frame with no aura drawn and no clock
+ * running, so a face whose aura comes and goes (the conversation's pill) keeps its parent and is never made anew; the
+ * light carries on where it was.
  */
 export function AuraFace({
   color,
   size,
   side = size,
+  round = false,
   on = true,
   children,
 }: {
   color: string;
   size: number;
   side?: number | undefined;
+  round?: boolean | undefined;
   on?: boolean | undefined;
   children: ReactNode;
 }) {
@@ -147,10 +151,11 @@ export function AuraFace({
   const aura = useMemo((): Aura => {
     const tones = workAuraColors(color, dark);
     const stops = workAuraStops(tones);
-    // The face's tile grown by `by`, its corners with it (30% of the side, as the face's), in the canvas's middle.
+    // The face's tile grown by `by`, its corners with it (30% of the side, as the face's, or half of it for a round
+    // one), in the canvas's middle.
     const tile = (by: number) => {
       const s = side + by * 2;
-      const r = side * 0.3 + by;
+      const r = (round ? side / 2 : side * 0.3) + by;
       return Skia.RRectXY(Skia.XYWHRect((box - s) / 2, (box - s) / 2, s, s), r, r);
     };
     const rgba = (hex: string, alpha: number) => {
@@ -166,7 +171,7 @@ export function AuraFace({
       positions: stops.map((s) => s.at),
       c: box / 2,
     };
-  }, [color, dark, side, width, box]);
+  }, [color, dark, side, round, width, box]);
   const bounds = useMemo(() => Skia.XYWHRect(0, 0, box, box), [box]);
   // Nothing at all, for a step whose recording failed: nothing on the UI thread may throw.
   const [blank] = useState<SkPicture>(() => createPicture(() => undefined, { width: 1, height: 1 }));
@@ -197,17 +202,6 @@ export function AuraFace({
       {children}
     </View>
   );
-}
-
-/**
- * The largest side to draw the aura for (`AuraFace`'s `side`) that keeps it within `radius` of the face's centre
- * (`workAuraReach`): a face inside something round that clips (the conversation's pill, its circle when closed) wears
- * it a little closer rather than cut at the curve.
- */
-export function auraWithin(radius: number): number {
-  let side = Math.floor(radius * 2);
-  while (side > 1 && workAuraReach(side) > radius) side -= 1;
-  return side;
 }
 
 const styles = StyleSheet.create({

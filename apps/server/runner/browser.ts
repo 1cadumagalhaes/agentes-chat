@@ -54,9 +54,11 @@ import {
   usesChromium,
   type VaultTypeRefusal,
 } from "@agenteschat/adapters/machine-protocol";
+import type { PageLayoutRequest } from "@agenteschat/adapters/page-layout";
 import type { ControlBrowser, ControlBrowserDoing } from "@agenteschat/adapters/runner-control";
 import { CODE_VALUE, SECRET_NAME } from "@agenteschat/adapters/secret-box";
 import { vaultRuleLabel, vaultRuleMatches } from "@agenteschat/adapters/vault/site";
+import { layoutPage, layoutRequestProblem, snapshotPage } from "./browser-layout";
 import type { BrowserPorts } from "./browser-ports";
 import { type CrashedPage, countChromeTraffic, emulationCommands, type TrafficCounter } from "./browser-traffic";
 import { ChromeForTesting, isChromeForTesting } from "./chrome-for-testing";
@@ -2161,6 +2163,13 @@ export class BrowserManager {
   private readonly pidFile: string;
   /** What each running Chrome sends and receives (protocol 23). */
   private readonly counters = new Map<OwnChrome, TrafficCounter>();
+  /**
+   * The browser contexts and pages of layouts under way (ADR 0276): never the agent's tabs, so its traffic counter
+   * doesn't attach to them and its tab list leaves them out (a hidden page isn't listed anyway, but a Chrome that
+   * ignores `hidden` would list it).
+   */
+  private readonly layoutContexts = new Set<string>();
+  private readonly layoutPages = new Set<string>();
   /** What the counters of Chromes that are gone counted, not taken yet. */
   private trafficLeft = { up: 0, down: 0 };
   /** Writes to the pid file, one at a time. */
@@ -2806,6 +2815,120 @@ export class BrowserManager {
         await rm(file, { force: true }).catch(() => undefined);
       }
     });
+  }
+
+  /**
+   * `browser.layout` (protocol 106, ADR 0276): a screen's markup laid out in a browser context of its own on the
+   * agent's Chrome (`layoutPage`: no network, no cookies, never one of its tabs), within `PAGE_LAYOUT_LIMITS.seconds`.
+   * It runs beside the session's queue, not in it: it never goes through `agent-browser` or touches a tab, so it
+   * doesn't wait behind the agent's long commands, nor they behind it. It waits only for a Chrome that is starting,
+   * and starts one through the queue (as `warm` does, `desktop` alike) when none runs. Only the agent's own Chrome:
+   * a browser profile's, which turns of other agents use, is refused it (`handleProfileBrowser`).
+   */
+  async layout(
+    agent: AgentScope,
+    folder: string,
+    request: unknown,
+    desktop: boolean,
+    signal?: AbortSignal,
+  ): Promise<MachineReplies["browser.layout"]> {
+    const problem = layoutRequestProblem(request);
+    if (problem) throw new RunnerError("bad_request", problem);
+    const session = await this.session(agent, folder);
+    let chrome = session.chrome ?? (await session.chromeStarting?.catch(() => undefined));
+    if (!chrome) chrome = await this.enqueue(session, () => this.ensureOwnChrome(agent, session, desktop, [], false));
+    session.lastUsed = this.now();
+    const layout = await layoutPage({
+      wsUrl: await this.browserEndpoint(chrome, signal),
+      connect: this.opts.connectDevtools ?? ((url) => new WebSocket(url) as unknown as StreamSocket),
+      request: request as PageLayoutRequest,
+      contexts: this.layoutContexts,
+      pages: this.layoutPages,
+      ...(signal ? { signal } : {}),
+    });
+    return { layout };
+  }
+
+  /**
+   * `browser.snapshot` (protocol 106, ADR 0276 §3): the agent's tab as markup, read on that tab's own DevTools socket
+   * (`snapshotPage`), not through `agent-browser`, whose `eval` answers cut long results. Refused like `capture`:
+   * while a person drives the browser, when it isn't open, and when the page left the allowed sites.
+   */
+  async snapshot(
+    agent: AgentScope,
+    folder: string,
+    allowedDomains?: unknown,
+    signal?: AbortSignal,
+  ): Promise<MachineReplies["browser.snapshot"]> {
+    const allowed = allowedDomainsOf(allowedDomains);
+    const driven = this.sessions.get(String(agent.id ?? ""));
+    if (driven && this.driving(driven)) throw new RunnerError("bad_request", PERSON_DRIVING.error ?? "");
+    const session = await this.session(agent, folder);
+    return this.enqueue(session, async () => {
+      if (this.driving(session)) throw new RunnerError("bad_request", PERSON_DRIVING.error ?? "");
+      if (!(await this.browserOpen(session, signal))) {
+        throw new RunnerError("bad_request", "The browser isn't open: open a page first");
+      }
+      if (allowed.length > 0) {
+        const left = await this.leftAllowedSites(session, allowed, signal);
+        if (left) throw new RunnerError("not_allowed", left);
+      }
+      const chrome = session.chrome;
+      const targetId = chrome ? await this.activeTab(session, chrome, signal) : null;
+      if (!chrome || !targetId) throw new RunnerError("bad_request", "The browser has no page open");
+      const snapshot = await snapshotPage({
+        pageUrl: `ws://127.0.0.1:${chrome.port}/devtools/page/${targetId}`,
+        connect: this.opts.connectPage ?? ((url) => new WebSocket(url) as unknown as StreamSocket),
+        ...(signal ? { signal } : {}),
+      });
+      return { snapshot };
+    });
+  }
+
+  /** The Chrome's browser endpoint: the one it printed when it started, or the one it lists now. */
+  private async browserEndpoint(chrome: OwnChrome, signal?: AbortSignal): Promise<string> {
+    if (chrome.wsPath) return `ws://127.0.0.1:${chrome.port}${chrome.wsPath}`;
+    const timeout = AbortSignal.timeout(QUICK_TIMEOUT_MS);
+    const listed = await (this.opts.fetch ?? fetch)(`http://127.0.0.1:${chrome.port}/json/version`, {
+      redirect: "error",
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    })
+      .then((r) => r.json() as Promise<unknown>)
+      .catch(() => null);
+    const url = isRecord(listed) && typeof listed.webSocketDebuggerUrl === "string" ? listed.webSocketDebuggerUrl : "";
+    const prefix = `ws://127.0.0.1:${chrome.port}/devtools/browser/`;
+    if (!url.startsWith(prefix)) throw new RunnerError("browser_unavailable", "The browser can't be reached");
+    return url;
+  }
+
+  /**
+   * The tab the agent's commands act on: among Chrome's pages (most recently active first, layouts' left out), the
+   * one its live view follows when it shows the page `agent-browser` is on, else the first on that page, else the
+   * most recently active.
+   */
+  private async activeTab(session: Session, chrome: OwnChrome, signal?: AbortSignal): Promise<string | null> {
+    const timeout = AbortSignal.timeout(QUICK_TIMEOUT_MS);
+    const listed = await (this.opts.fetch ?? fetch)(`http://127.0.0.1:${chrome.port}/json/list`, {
+      redirect: "error",
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    })
+      .then((r) => r.json() as Promise<unknown>)
+      .catch(() => null);
+    if (!Array.isArray(listed)) return null;
+    const pages = listed.filter(
+      (t): t is { id: string; url: string } =>
+        isRecord(t) &&
+        t.type === "page" &&
+        typeof t.id === "string" &&
+        TARGET_ID.test(t.id) &&
+        typeof t.url === "string" &&
+        !this.layoutPages.has(t.id),
+    );
+    if (pages.length <= 1) return pages[0]?.id ?? null;
+    const current = await this.pageUrl(session, signal, true);
+    const followed = pages.find((p) => p.id === session.stream?.targetId);
+    if (followed && followed.url === current) return followed.id;
+    return (pages.find((p) => p.url === current) ?? pages[0])?.id ?? null;
   }
 
   /** One command checked before it runs: known, no flag the runner sets, paths in the folder, URLs allowed. */
@@ -3526,6 +3649,7 @@ export class BrowserManager {
         session.keptTabs.add(targetId);
       },
       (targetId) => this.followTab(session, targetId, false),
+      (contextId) => this.layoutContexts.has(contextId),
     );
     this.counters.set(chrome, counter);
     if (session.viewport) counter.emulate(emulationCommands(session.viewport, session.version ?? null));
@@ -4069,7 +4193,11 @@ export class BrowserManager {
     // Chrome lists its targets most recently active first.
     const pages = listed.filter(
       (t): t is { id: string; url: string; title?: unknown } =>
-        isRecord(t) && t.type === "page" && typeof t.id === "string" && typeof t.url === "string",
+        isRecord(t) &&
+        t.type === "page" &&
+        typeof t.id === "string" &&
+        typeof t.url === "string" &&
+        !this.layoutPages.has(t.id),
     );
     const current = pages.length > 1 ? await this.pageUrl(session, undefined, true) : (pages[0]?.url ?? null);
     const shown = this.watched(session) ? pages[0]?.id : undefined;
