@@ -5359,8 +5359,24 @@
       "read": "{{who}} l'ha letto",
       "create": "{{who}} l'ha salvato",
       "edit": "{{who}} l'ha modificato",
+      "call": "{{who}}, tramite {{extension}}",
       "for": "per {{name}}",
       "routine": "Routine {{name}}"
+    },
+    "bound": {
+      "title": "Usata da",
+      "gone": "un'estensione rimossa",
+      "status": {
+        "needs_reconnect": "Il servizio ha rifiutato questa chiave",
+        "expired": "Questa chiave è scaduta"
+      },
+      "only": "Solo questa estensione",
+      "onlyOn": "I comandi degli agenti e il browser non la ricevono mai.",
+      "onlyOff": "Gli agenti con accesso possono anche usarla nei comandi e digitarla nel browser.",
+      "offTitle": "Lasciare che gli agenti usino questa chiave altrove?",
+      "offText": "Finora solo {{extension}} la usava. Gli agenti con accesso potrebbero anche usarla nei comandi e digitarla nel browser.",
+      "offConfirm": "Consenti",
+      "saved": "Salvato"
     },
     "access": {
       "title": "Chi ha accesso",
@@ -17884,6 +17900,7 @@
       "contactEmpty": "Compila almeno un campo.",
       "teamNeedsPermission": "Solo chi gestisce le credenziali può salvare elementi del team.",
       "externalReadOnly": "Questo viene da un gestore di password. Modificalo lì.",
+      "itemBound": "Un'estensione usa questa chiave. Toglila prima da lì, poi spostala.",
       "changedMeanwhile": "Qualcuno l'ha modificato nel frattempo. Riaprilo.",
       "noValue": "Non c'è niente da salvare.",
       "missing": "È sparito dal suo gestore di password.",
@@ -19311,7 +19328,14 @@
       "tableFull": "Questa tabella è piena: contiene al massimo {{max}} elementi.",
       "requestTooLarge": "Sono troppi dati da inviare in una volta.",
       "invalidRecord": "Alcuni campi vanno corretti.",
-      "badData": "L'estensione ha chiesto qualcosa che non ha. Chiedi a chi l'ha creata di correggerla."
+      "badData": "L'estensione ha chiesto qualcosa che non ha. Chiedi a chi l'ha creata di correggerla.",
+      "keyRefused": "Il servizio non ha accettato questa chiave. Controllala e incollala di nuovo.",
+      "badKey": "Incolla la chiave intera, senza nient'altro intorno.",
+      "checkFailed": "Non siamo riusciti a raggiungere il servizio per provare la chiave. Riprova tra un attimo.",
+      "accountMoved": "Nel frattempo la chiave è cambiata di nuovo. Guarda con quale account accede ora e conferma di nuovo.",
+      "hostIsUs": "Questa estensione chiede di parlare con questa stessa app, e non è consentito.",
+      "itemBound": "Un'altra estensione usa già questa chiave. Scegline un'altra o aggiungi una chiave nuova.",
+      "noKey": "Qui non c'è più nessuna chiave."
     }
   },
   "integrations": {

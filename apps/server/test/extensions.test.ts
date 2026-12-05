@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
+import { EventEmitter } from "node:events";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { zip } from "@agenteschat/engine";
@@ -167,4 +168,141 @@ test("content that comes with a package (ADR 0275 §12): counted in the preview,
     },
   });
   expect(saved.status).toBe(200);
+});
+
+/** The CRM example with one outside service, a token checked at `/me` (ADR 0276). */
+function servicePackage() {
+  const root = join(import.meta.dir, "../../../examples/extensions/crm");
+  const files: [string, string][] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir).sort()) {
+      const full = join(dir, entry);
+      if (statSync(full).isDirectory()) walk(full);
+      else files.push([relative(root, full), readFileSync(full, "utf8")]);
+    }
+  };
+  walk(root);
+  const connections = {
+    ato: "2026-12",
+    connections: {
+      svc: {
+        label: "Service",
+        host: "api.example.com",
+        credentials: {
+          workspace: {
+            get: "paste",
+            parts: { token: { label: "Token" } },
+            send: [{ header: "Authorization", scheme: "Bearer", value: "{token}" }],
+            check: { call: "me", account: "login" },
+          },
+        },
+        calls: { me: { label: "Me", path: "/me", agents: false, result: { fields: { login: "login" } } } },
+      },
+    },
+  };
+  files.push(["connections.json", JSON.stringify(connections)]);
+  return Buffer.from(zip(files)).toString("base64");
+}
+
+/** `node:https`'s `request` answering `/me`: 200 for the good token, 401 otherwise. Nothing leaves the test. */
+function fakeService(good: string) {
+  const seen: string[] = [];
+  const request = ((options: { path: string; headers: Record<string, string> }, callback: (res: unknown) => void) => {
+    const req = Object.assign(new EventEmitter(), {
+      end: () => {
+        seen.push(options.path);
+        const ok = options.headers.authorization === `Bearer ${good}`;
+        const res = Object.assign(new EventEmitter(), {
+          statusCode: ok ? 200 : 401,
+          headers: { "content-type": "application/json" },
+          pause: () => {},
+          resume: () => {},
+          destroy: () => {},
+        });
+        queueMicrotask(() => {
+          callback(res);
+          if (ok) res.emit("data", Buffer.from('{"login":"octo"}'));
+          res.emit("end");
+          req.emit("close");
+        });
+      },
+      destroy: () => {},
+    });
+    return req;
+  }) as never;
+  return { request, seen };
+}
+
+test("outside services' keys (ADR 0276): who may add one, the check, never the value back, the body limit", async () => {
+  const token = "service-token-0123456789abcdef";
+  const service = fakeService(token);
+  t = await createTestServer({
+    extensionCalls: { resolve: async () => [{ address: "93.184.216.34", family: 4 }], request: service.request },
+  });
+  const owner = browser(t);
+  await signUp(owner, "owner@example.com");
+  const { orgId } = await seedOrg(owner);
+  const api = (path: string, init?: Parameters<typeof owner>[1]) =>
+    owner(`/api/app/organizations/${orgId}${path}`, init);
+  const file = servicePackage();
+  const { preview } = (await (await api("/extensions/preview", { json: { file } })).json()) as {
+    preview: { sha256: string; changes: string[] };
+  };
+  const { extension } = (await (
+    await api("/extensions", { json: { file, sha256: preview.sha256, accept: preview.changes } })
+  ).json()) as { extension: { id: string } };
+  const base = `/extensions/${extension.id}/connections`;
+
+  const listed = (await (await api(base)).json()) as { connections: { name: string; workspace: unknown }[] };
+  expect(listed.connections).toMatchObject([
+    { name: "svc", host: "api.example.com", workspace: null, canManage: true },
+  ]);
+
+  const member = await joinByInvitation(t, owner, orgId, "member@example.com");
+  const asMember = (path: string, init?: Parameters<typeof member>[1]) =>
+    member(`/api/app/organizations/${orgId}${path}`, init);
+  const denied = await asMember(`${base}/svc/workspace`, { method: "PUT", json: { create: { parts: { token } } } });
+  expect(denied.status).toBe(403);
+
+  const refused = await api(`${base}/svc/workspace`, {
+    method: "PUT",
+    json: { create: { parts: { token: "wrong-token-000000" } } },
+  });
+  expect(refused.status).toBe(400);
+  expect(((await refused.json()) as { error: { code: string } }).error.code).toBe("extension.key_refused");
+
+  const saved = await api(`${base}/svc/workspace`, { method: "PUT", json: { create: { parts: { token } } } });
+  expect(saved.status).toBe(200);
+  const savedText = await saved.text();
+  expect(savedText).not.toContain(token);
+  expect(JSON.parse(savedText)).toMatchObject({
+    checked: true,
+    connection: { workspace: { account: "octo", hint: "cdef" } },
+  });
+  const seenByMember = await (await asMember(base)).text();
+  expect(seenByMember).not.toContain(token);
+  expect(JSON.parse(seenByMember)).toMatchObject({
+    connections: [{ workspace: { status: "connected", account: "octo", hint: null, itemId: null }, canManage: false }],
+  });
+  const vault = await (await api("/vault")).text();
+  expect(vault).not.toContain(token);
+  expect(JSON.parse(vault).items).toMatchObject([
+    {
+      keyName: "SVC_TOKEN",
+      boundOnly: true,
+      boundTo: { connection: "svc", host: "api.example.com", status: "connected" },
+    },
+  ]);
+
+  const tooLarge = await api(`${base}/svc/workspace/value`, {
+    method: "PUT",
+    json: { parts: { token: "x".repeat(40 * 1024) } },
+  });
+  expect(tooLarge.status).toBe(413);
+
+  expect((await api(`${base}/svc/workspace`, { method: "DELETE" })).status).toBe(204);
+  expect(
+    ((await (await api(base)).json()) as { connections: { workspace: unknown }[] }).connections[0]?.workspace,
+  ).toBeNull();
+  expect(service.seen).toEqual(["/me", "/me"]);
 });

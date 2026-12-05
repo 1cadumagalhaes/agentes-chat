@@ -1444,6 +1444,10 @@ async function takeOut(
       await tx
         .delete(schema.vaultItems)
         .where(and(eq(schema.vaultItems.orgId, orgId), eq(schema.vaultItems.ownerUserId, targetUserId)));
+      // Their pseudonyms at extensions' services go too (ADR 0276 §3B.8): if they come back, they come back strangers.
+      await tx
+        .delete(schema.extensionSubjects)
+        .where(and(eq(schema.extensionSubjects.orgId, orgId), eq(schema.extensionSubjects.userId, targetUserId)));
       await tx
         .update(schema.vaultItems)
         .set({ audienceUserIds: sql`array_remove(${schema.vaultItems.audienceUserIds}, ${targetUserId})` })

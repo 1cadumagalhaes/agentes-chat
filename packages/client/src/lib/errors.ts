@@ -487,6 +487,8 @@ const KNOWN = {
   "vault.contact_empty": "errors.vault.contactEmpty",
   "vault.team_needs_permission": "errors.vault.teamNeedsPermission",
   "vault.external_read_only": "errors.vault.externalReadOnly",
+  // Moving a key an extension uses (ADR 0276 §3B.2).
+  "vault.item_bound": "errors.vault.itemBound",
   "vault.changed_meanwhile": "errors.vault.changedMeanwhile",
   "vault.no_value": "errors.vault.noValue",
   "vault.missing": "errors.vault.missing",
@@ -780,6 +782,14 @@ const KNOWN = {
   "extension.bad_query": "extensions.errors.badData",
   "extension.no_table": "extensions.errors.badData",
   "extension.bad_level": "extensions.errors.badData",
+  // An extension's outside service and its key (ADR 0276).
+  "extension.key_refused": "extensions.errors.keyRefused",
+  "extension.bad_key": "extensions.errors.badKey",
+  "extension.check_failed": "extensions.errors.checkFailed",
+  "extension.account_moved": "extensions.errors.accountMoved",
+  "extension.host_is_us": "extensions.errors.hostIsUs",
+  "extension.item_bound": "extensions.errors.itemBound",
+  "extension.no_key": "extensions.errors.noKey",
 } as const;
 
 /** Better Auth's code when a blocked account tries to sign in (the server's `session.create.before` hook). */

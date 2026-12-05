@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   bigint,
   boolean,
   date,
@@ -18,6 +19,7 @@ import {
 import { agents } from "./agents";
 import { users } from "./auth";
 import { channels } from "./chat";
+import { extensions } from "./extensions";
 import { organizations } from "./tenancy";
 
 /**
@@ -160,6 +162,16 @@ export const oauthStates = pgTable(
      * for an MCP sign-in started at its loopback origin (RFC 8252, ADR 0265 §5). The code is traded with the same one.
      */
     redirectUri: text(),
+    /** An extension's sign-in or link (ADR 0276 §3B.10, §3C.4): the install, its connection and whose credential. */
+    extensionId: uuid().references((): AnyPgColumn => extensions.id, { onDelete: "cascade" }),
+    extensionConnection: text(),
+    extensionOwner: text().$type<"workspace" | "person">(),
+    /** SHA-256 of a link's one-time go address. */
+    goHash: text().unique(),
+    /** A code kept for an app's hand-back, sealed; never in a deep link. */
+    codeSealed: jsonb().$type<{ ciphertext: string; wrappedDataKey: string; kekId: string }>(),
+    /** SHA-256 of the hand-back secret the callback gave the app: completing presents it. */
+    handbackHash: text(),
     expiresAt: timestamp({ withTimezone: true }).notNull(),
     usedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

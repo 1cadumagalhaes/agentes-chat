@@ -2704,6 +2704,7 @@
       "read": "{{name}}が読み取り",
       "create": "{{name}}が保存",
       "edit": "{{name}}が変更",
+      "call": "{{name}}（{{extension}} 経由）",
       "for": "{{name}}のため",
       "routine": "ルーティン{{name}}"
     },

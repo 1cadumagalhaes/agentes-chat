@@ -104,10 +104,31 @@ export interface VaultItem {
   createdAt: string;
   updatedAt: string;
   can: { edit: boolean; delete: boolean };
+  /**
+   * Used only through its binding to an extension's connection (ADR 0276 §3B.3): commands, local MCP servers and the
+   * browser never get it, and agents don't list it.
+   */
+  boundOnly: boolean;
+  /** "Used by": the extension's connection it is the credential of, or null. */
+  boundTo: VaultBoundTo | null;
 }
 
-/** What a use records: an agent's fill, key or read, a person's or an agent's create or edit. */
-export const VAULT_USE_ACTIONS = ["fill", "key", "read", "create", "edit"] as const;
+/** The extension connection an item is bound to (ADR 0276 §3B.2). */
+export interface VaultBoundTo {
+  extensionId: string;
+  /** The extension's name, as the workspace installed it. */
+  extension: string;
+  connection: string;
+  /** Where it is sent: the only host it may go to. */
+  host: string;
+  status: "connected" | "needs_reconnect" | "expired";
+}
+
+/**
+ * What a use records: an agent's fill, key or read, a person's or an agent's create or edit, an extension's call
+ * (ADR 0276 §3B.6: one row per item, actor, person and run every 10 minutes).
+ */
+export const VAULT_USE_ACTIONS = ["fill", "key", "read", "create", "edit", "call"] as const;
 export type VaultUseAction = (typeof VAULT_USE_ACTIONS)[number];
 
 export interface VaultUse {
@@ -118,6 +139,9 @@ export interface VaultUse {
   onBehalfOfUserId: string | null;
   routineName: string | null;
   origin: string | null;
+  /** A `call`: the extension's name and what used it (`<connection>.<call>`). */
+  extension: string | null;
+  detail: string | null;
   at: string;
 }
 
@@ -208,6 +232,11 @@ export interface VaultItemPatch {
   access?: VaultAccess;
   /** External items: back to the connection's access. */
   accessFromConnection?: boolean;
+  /**
+   * A bound item (ADR 0276 §3B.3): false lets commands have it too (sealed again plain), true keeps it for its
+   * extension's calls only (sealed with its binding).
+   */
+  boundOnly?: boolean;
 }
 
 export type VaultImportSkip = "duplicate" | "not_https" | "no_password" | "invalid";

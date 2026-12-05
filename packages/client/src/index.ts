@@ -553,6 +553,7 @@ export {
 export type {
   SecretToVaultInput,
   VaultAccess,
+  VaultBoundTo,
   VaultConnectField,
   VaultConnectInput,
   VaultConnection,

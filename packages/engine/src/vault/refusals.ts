@@ -18,7 +18,8 @@ export type VaultRefusalCode =
   | "source_error"
   | "no_person"
   | "not_allowed"
-  | "read_only";
+  | "read_only"
+  | "bound_only";
 
 export class VaultRefusal extends Error {
   constructor(
@@ -120,6 +121,12 @@ export const refuse = {
       "Nobody is behind this run, so there is no one to save it for. Do it when a person asks.",
     ),
   notAllowed: (why: string) => new VaultRefusal("not_allowed", why),
+  /** Kept for an extension's calls only (ADR 0276 §3B.3): commands and the browser never get it. */
+  boundOnly: (item: VaultItemNaming) =>
+    new VaultRefusal(
+      "bound_only",
+      `${named(item)} is kept for an extension's calls only. Someone who manages it can allow it in commands on its page in Settings, Vault.`,
+    ),
 };
 
 /**

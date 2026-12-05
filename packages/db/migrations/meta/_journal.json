@@ -2717,6 +2717,13 @@
       "when": 1796336878405,
       "tag": "0392_extensions",
       "breakpoints": true
+    },
+    {
+      "idx": 390,
+      "version": "7",
+      "when": 1796429384726,
+      "tag": "0393_extension_connections",
+      "breakpoints": true
     }
   ]
 }

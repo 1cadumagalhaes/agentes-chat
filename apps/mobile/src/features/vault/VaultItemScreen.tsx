@@ -123,6 +123,23 @@ function ItemPage({ item }: { item: VaultItemDetail }) {
       { itemId: item.id, accessFromConnection: true },
       { onSuccess: () => toast({ title: t("mobile.vault.access.saved") }), onError: failed },
     );
+  // Only the extension uses it (ADR 0276 §3B): on at once; off asks first, since agents' commands then get it too.
+  const setBoundOnly = (on: boolean) =>
+    update.mutate(
+      { itemId: item.id, boundOnly: on },
+      { onSuccess: () => toast({ title: t("vault.bound.saved") }), onError: failed },
+    );
+  const toggleBoundOnly = () =>
+    item.boundOnly
+      ? confirmAction({
+          title: t("vault.bound.offTitle"),
+          text: t("vault.bound.offText", { extension: item.boundTo?.extension ?? "" }),
+          action: t("vault.bound.offConfirm"),
+          cancel: t("mobile.common.cancel"),
+          destructive: false,
+          onConfirm: () => setBoundOnly(false),
+        })
+      : setBoundOnly(true);
   const askMove = () =>
     confirmAction({
       title: t("vault.move.title", { title: item.title }),
@@ -311,6 +328,29 @@ function ItemPage({ item }: { item: VaultItemDetail }) {
               maxLength={LIMITS.description}
               autoCapitalize="sentences"
               placeholder={t("mobile.vault.field.descriptionPlaceholder")}
+            />
+          </GroupedList>
+        </>
+      ) : null}
+
+      {item.boundTo ? (
+        <>
+          <GroupedHeader>{t("vault.bound.title")}</GroupedHeader>
+          <GroupedList>
+            <GroupedRow
+              label={item.boundTo.extension}
+              sub={item.boundTo.host}
+              {...(item.boundTo.status === "connected"
+                ? {}
+                : { value: t(`vault.bound.status.${item.boundTo.status}`), valueTone: "danger" as const })}
+            />
+            <GroupedRow
+              label={t("vault.bound.only")}
+              sub={t(item.boundOnly ? "vault.bound.onlyOn" : "vault.bound.onlyOff")}
+              subLines={3}
+              toggle={item.boundOnly}
+              disabled={!editable || update.isPending}
+              onPress={toggleBoundOnly}
             />
           </GroupedList>
         </>

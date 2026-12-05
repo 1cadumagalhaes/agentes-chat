@@ -443,6 +443,8 @@ export function usageWords(t: TFunction, use: VaultUse, names: UseNames): string
       return t("mobile.vault.use.create", { name });
     case "edit":
       return t("mobile.vault.use.edit", { name });
+    case "call":
+      return t("mobile.vault.use.call", { name, extension: use.extension ?? t("vault.bound.gone") });
   }
 }
 

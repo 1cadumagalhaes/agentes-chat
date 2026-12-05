@@ -20,6 +20,7 @@ import {
   viewerManages,
   viewerSees,
 } from "./access";
+import { boundToOf, sealBindingOf } from "./bindings";
 import { openItemValue, sealItemValue } from "./seal";
 import {
   CONTACT_FIELDS,
@@ -284,8 +285,11 @@ export async function listVault(deps: VaultDeps, userId: string, orgId: string):
   const visible = state.items.filter((item) =>
     viewerSees(item.ownerUserId, effectiveColumns(item, connectionOf(state, item)), viewer),
   );
+  const bound = await boundToOf(deps.db, orgId);
   const items = await Promise.all(
-    visible.map((item) => itemView(deps, item, connectionOf(state, item), viewer, { contact: false })),
+    visible.map((item) =>
+      itemView(deps, item, connectionOf(state, item), viewer, { contact: false, boundTo: bound.get(item.id) ?? null }),
+    ),
   );
   const counts = new Map<string, number>();
   for (const item of state.items)
@@ -309,7 +313,8 @@ export async function getVaultItem(
 ): Promise<VaultItemDetail> {
   const viewer = await vaultViewer(deps.db, userId, orgId);
   const { item, connection } = await visibleItem(deps.db, orgId, itemId, viewer);
-  const view = await itemView(deps, item, connection, viewer, { contact: false });
+  const boundTo = (await boundToOf(deps.db, orgId, [item.id])).get(item.id) ?? null;
+  const view = await itemView(deps, item, connection, viewer, { contact: false, boundTo });
   const { contact, unreadable } = await readContact(deps, item);
   const uses = viewerManages(item.ownerUserId, viewer) ? await listUses(deps.db, orgId, item.id) : [];
   return { ...view, contact, uses, unreadable };
@@ -477,11 +482,36 @@ export async function updateVaultItem(
       Object.assign(set, accessColumnsOf(connection));
     changed.push("access");
   }
-  if (changed.length === 0) return itemView(deps, item, connection, viewer);
+  // A bound item's seal (ADR 0276 §3B.3): bound-only seals with its binding, otherwise plain; turning it off lets
+  // commands have it, so it opens and seals again either way.
+  const binding = await sealBindingOf(db, { ...item, boundOnly: true });
+  const boundOnly = patch.boundOnly !== undefined && binding ? patch.boundOnly : item.boundOnly && binding !== null;
+  if (patch.boundOnly !== undefined) {
+    if (!binding) throw new ValidationError("This item isn't used by an extension", "vault.not_bound");
+    if (external && patch.boundOnly !== item.boundOnly) set.boundOnly = patch.boundOnly;
+    if (boundOnly !== item.boundOnly) changed.push("boundOnly");
+  }
+  const boundTo = async (row: ItemRow) => (await boundToOf(db, orgId, [row.id])).get(row.id) ?? null;
+  if (changed.length === 0) return itemView(deps, item, connection, viewer, { boundTo: await boundTo(item) });
 
   const version = item.secretVersion + 1;
+  const sealWith = boundOnly ? binding : null;
+  if (plaintext === null && !external && boundOnly !== item.boundOnly) {
+    let value: string | null;
+    try {
+      value = await openItemValue(deps, item, item.boundOnly ? binding : null);
+    } catch {
+      throw new ConflictError("Its saved value can't be read here. Save it again first.", "vault.unreadable");
+    }
+    if (value !== null) Object.assign(set, await sealItemValue(deps, item, version, value, sealWith));
+    else set.secretVersion = version;
+    set.boundOnly = boundOnly;
+  }
   if (plaintext !== null)
-    Object.assign(set, await sealItemValue(deps, item, version, plaintext), { previousSecrets: [] });
+    Object.assign(set, await sealItemValue(deps, item, version, plaintext, sealWith), {
+      previousSecrets: [],
+      boundOnly,
+    });
   set.updatedAt = vaultNow(deps);
   const row = await db.transaction(async (tx) => {
     const [updated] = await tx
@@ -502,7 +532,7 @@ export async function updateVaultItem(
     return updated;
   });
   await publishVaultChanged(deps.pubsub, orgId);
-  return itemView(deps, row, connection, viewer);
+  return itemView(deps, row, connection, viewer, { boundTo: await boundTo(row) });
 }
 
 /**
@@ -529,6 +559,13 @@ export async function moveVaultItem(
   if (!viewer.manages) throw teamNeedsPermission();
   const from: VaultScope = item.ownerUserId ? "personal" : "team";
   if (from === scope) return itemView(deps, item, undefined, viewer);
+  // A credential bound to an extension's connection belongs to whoever owns that binding (ADR 0276 §3B.2).
+  if ((await boundToOf(db, orgId, [item.id])).has(item.id)) {
+    throw new ConflictError(
+      "An extension uses this item. Remove it from the extension's connection first, then move it.",
+      "vault.item_bound",
+    );
+  }
   const ownerUserId = scope === "personal" ? userId : null;
   if (item.keyName) await assertKeyNameFree(db, orgId, ownerUserId, item.keyName, item.id);
 

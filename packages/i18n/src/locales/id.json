@@ -4986,8 +4986,24 @@
       "read": "{{who}} membacanya",
       "create": "{{who}} menyimpannya",
       "edit": "{{who}} mengubahnya",
+      "call": "{{who}}, melalui {{extension}}",
       "for": "untuk {{name}}",
       "routine": "Rutinitas {{name}}"
+    },
+    "bound": {
+      "title": "Dipakai oleh",
+      "gone": "ekstensi yang sudah dihapus",
+      "status": {
+        "needs_reconnect": "Layanan menolak kunci ini",
+        "expired": "Kunci ini sudah kedaluwarsa"
+      },
+      "only": "Hanya ekstensi ini",
+      "onlyOn": "Perintah agen dan browser tidak pernah mendapatkannya.",
+      "onlyOff": "Agen yang punya akses juga bisa memakainya di perintah dan mengetiknya di browser.",
+      "offTitle": "Izinkan agen memakai kunci ini di tempat lain?",
+      "offText": "Sampai sekarang hanya {{extension}} yang memakainya. Agen yang punya akses juga akan bisa memakainya di perintah dan mengetiknya di browser.",
+      "offConfirm": "Izinkan",
+      "saved": "Tersimpan"
     },
     "access": {
       "title": "Siapa yang punya akses",
@@ -16706,6 +16722,7 @@
       "contactEmpty": "Isi setidaknya satu kolom.",
       "teamNeedsPermission": "Hanya orang yang mengelola kredensial yang bisa menyimpan item tim.",
       "externalReadOnly": "Ini berasal dari pengelola kata sandi. Ubah di sana.",
+      "itemBound": "Sebuah ekstensi memakai kunci ini. Lepaskan dari sana dulu, lalu pindahkan.",
       "changedMeanwhile": "Seseorang mengubahnya sementara itu. Buka lagi.",
       "noValue": "Tidak ada yang bisa disimpan.",
       "missing": "Item ini hilang dari pengelola kata sandinya.",
@@ -18095,7 +18112,14 @@
       "tableFull": "Tabel ini penuh: muat maksimal {{max}} catatan.",
       "requestTooLarge": "Terlalu banyak untuk dikirim sekaligus.",
       "invalidRecord": "Beberapa kolom perlu diperbaiki.",
-      "badData": "Ekstensi meminta sesuatu yang tidak dimilikinya. Minta pembuatnya memperbaikinya."
+      "badData": "Ekstensi meminta sesuatu yang tidak dimilikinya. Minta pembuatnya memperbaikinya.",
+      "keyRefused": "Layanan tidak menerima kunci ini. Periksa lalu tempel lagi.",
+      "badKey": "Tempel kuncinya utuh, tanpa apa pun di sekitarnya.",
+      "checkFailed": "Kami tidak bisa menghubungi layanan untuk mencoba kunci ini. Coba lagi sebentar lagi.",
+      "accountMoved": "Kunci berubah lagi sementara itu. Lihat akun apa yang dipakainya sekarang dan konfirmasi lagi.",
+      "hostIsUs": "Ekstensi ini meminta bicara dengan aplikasi ini sendiri, dan itu tidak diizinkan.",
+      "itemBound": "Ekstensi lain sudah memakai kunci ini. Pilih yang lain atau tambahkan kunci baru.",
+      "noKey": "Tidak ada kunci di sini lagi."
     }
   },
   "integrations": {

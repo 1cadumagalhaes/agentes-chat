@@ -1,7 +1,19 @@
 import { sql } from "drizzle-orm";
-import { boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  type AnyPgColumn,
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { agents } from "./agents";
 import { users } from "./auth";
+import { extensions } from "./extensions";
 import { agentRuns } from "./runtime";
 import { organizations } from "./tenancy";
 import { routines } from "./work";
@@ -66,7 +78,10 @@ export const vaultItems = pgTable(
     orgId: uuid()
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
-    /** `login`, `key` or `contact`. */
+    /**
+     * `login`, `key`, `contact`, or `account` (ADR 0276 §3B.1): a credential made for one outside service, with
+     * several parts or a sign-in's grant, kept only for an extension's calls.
+     */
     kind: text().notNull(),
     /** Null = built-in. */
     connectionId: uuid().references(() => vaultConnections.id, { onDelete: "cascade" }),
@@ -76,7 +91,10 @@ export const vaultItems = pgTable(
     ownerUserId: text().references(() => users.id, { onDelete: "cascade" }),
     title: text().notNull(),
     description: text().notNull().default(""),
-    /** Login: `https://host[:port]`. */
+    /**
+     * Login: `https://host[:port]`. For a key or an account bound to an extension's connection, also where it may be
+     * sent (ADR 0276 §3B.2).
+     */
     website: text(),
     /** Login: `exact` (that origin, the default) or `site` (its registrable domain). */
     match: text().notNull().default("exact"),
@@ -108,6 +126,12 @@ export const vaultItems = pgTable(
     agentIds: uuid().array().notNull().default(sql`'{}'::uuid[]`),
     /** Gone from its source at the last sync: nobody uses it until it comes back. */
     missing: boolean().notNull().default(false),
+    /**
+     * Used only through its binding to an extension's connection (ADR 0276 §3B.3): never given to a command or a
+     * local MCP server, never typed in the browser, not listed to agents. A built-in one is sealed with the binding
+     * in its additional data.
+     */
+    boundOnly: boolean().notNull().default(false),
     createdByUserId: text().references(() => users.id, { onDelete: "set null" }),
     /** An agent's own contact: it may delete it. */
     createdByAgentId: uuid().references(() => agents.id, { onDelete: "set null" }),
@@ -134,7 +158,7 @@ export const vaultUses = pgTable(
     itemId: uuid()
       .notNull()
       .references(() => vaultItems.id, { onDelete: "cascade" }),
-    /** `fill`, `key`, `read`, `show`, `copy`, `create` or `edit`. */
+    /** `fill`, `key`, `read`, `show`, `copy`, `create`, `edit`, or `call` (an extension's call, ADR 0276). */
     action: text().notNull(),
     agentId: uuid().references(() => agents.id, { onDelete: "set null" }),
     /** The person who showed, copied, created or edited it. */
@@ -145,7 +169,75 @@ export const vaultUses = pgTable(
     routineId: uuid().references(() => routines.id, { onDelete: "set null" }),
     /** Where a login was typed (`https://host`). */
     origin: text(),
+    /** The extension whose call used the item (ADR 0276). */
+    extensionId: uuid().references((): AnyPgColumn => extensions.id, { onDelete: "set null" }),
+    /** What used it: `<connection>.<call>`. */
+    detail: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index().on(t.itemId, t.createdAt), index().on(t.orgId, t.createdAt)],
+);
+
+/**
+ * An item used as the credential of an extension's connection (ADR 0276 §3B.2): where it may be sent (`host`, and
+ * how, `sendTag`), and the health of that use. One binding per item; one team binding per connection and role, one
+ * personal binding per person, connection and role. An update that changes the host or how it is sent removes it.
+ */
+export const vaultBindings = pgTable(
+  "vault_bindings",
+  {
+    id: uuid()
+      .primaryKey()
+      .$defaultFn(() => Bun.randomUUIDv7()),
+    orgId: uuid()
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    itemId: uuid()
+      .notNull()
+      .references(() => vaultItems.id, { onDelete: "cascade" }),
+    extensionId: uuid()
+      .notNull()
+      .references((): AnyPgColumn => extensions.id, { onDelete: "cascade" }),
+    connection: text().notNull(),
+    /** `credential`, or `client` (an OAuth client secret). */
+    role: text().notNull().default("credential"),
+    /** The item's owner, copied for the unique indexes: null = the team's. */
+    ownerUserId: text().references(() => users.id, { onDelete: "cascade" }),
+    host: text().notNull(),
+    /** Canonical JSON of the credential's kind, its placements and an OAuth token endpoint's host (`sendTagOf`). */
+    sendTag: text().notNull(),
+    /** The item was made for this binding: removing the binding deletes it. */
+    createdFor: boolean().notNull().default(false),
+    /** `connected`, `needs_reconnect` or `expired`. */
+    status: text().notNull().default("connected"),
+    /** `refused`, `refresh_failed`, `expired`, `changed`, `account_changed`; never the service's own words. */
+    lastError: text(),
+    lastErrorAt: timestamp({ withTimezone: true }),
+    /** "Connected as": what the check named. */
+    account: text(),
+    /**
+     * Held for a person to confirm (ADR 0276 §3B.6): a value changed at its source now signs in as this account, and
+     * nothing is sent until someone who manages it says "Use it".
+     */
+    pendingAccount: text(),
+    /** A keyed fingerprint of the value it was last checked with (§3B.6). */
+    fingerprint: text(),
+    checkedAt: timestamp({ withTimezone: true }),
+    expiresAt: timestamp({ withTimezone: true }),
+    expiryNoticedAt: timestamp({ withTimezone: true }),
+    /** OAuth: one refresher at a time across replicas. */
+    refreshUntil: timestamp({ withTimezone: true }),
+    createdByUserId: text().references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("vault_bindings_item_idx").on(t.itemId),
+    uniqueIndex("vault_bindings_team_idx").on(t.extensionId, t.connection, t.role).where(sql`${t.ownerUserId} is null`),
+    uniqueIndex("vault_bindings_person_idx")
+      .on(t.extensionId, t.connection, t.role, t.ownerUserId)
+      .where(sql`${t.ownerUserId} is not null`),
+    index().on(t.orgId),
+    index("vault_bindings_expiry_idx").on(t.expiresAt).where(sql`${t.expiresAt} is not null`),
+  ],
 );

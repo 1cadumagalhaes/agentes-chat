@@ -340,6 +340,15 @@ export const NOTIFICATION_KINDS = [
    * GitHub account linked on a server that sends no email (`recordGitHubLinked`): `reason` `github`, the login in `title`.
    */
   "new_sign_in",
+  /**
+   * An extension's credential needs a person (ADR 0276 §3B.8): refused at its service, changed at its source, about to
+   * expire or expired. To the owner of a personal item, else who holds `manage_credentials`; one row per binding
+   * (`extension-credential:<bindingId>`), `source.extensionId` and its name in `label`, `source.vaultItemId` the item,
+   * the connection in `latest.title`, the reason in `latest.reason` (`refused`, `refresh_failed`, `expires_soon`,
+   * `expired`, `changed`, `account_changed`) and, for `account_changed`, the account it now signs in as in
+   * `latest.text`. Inbox only (no device category); done once the binding is connected again, replaced or removed.
+   */
+  "extension_credential",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -399,6 +408,10 @@ export interface NotificationSource {
   artifactId?: string;
   /** A code session's conversation (ADR 0215): the apps open the session on the Code page. */
   codeSessionId?: string;
+  /** An extension (ADR 0276): `extension_credential`. */
+  extensionId?: string;
+  /** A Vault item (ADR 0144): `extension_credential`'s credential. */
+  vaultItemId?: string;
   /** Channel name, thread title, issue title, topic title, mission or routine name, widget or board title. */
   label?: string;
 }

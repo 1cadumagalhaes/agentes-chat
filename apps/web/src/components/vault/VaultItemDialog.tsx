@@ -29,6 +29,7 @@ import {
   Locked,
   Segmented,
   SettingNote,
+  Switch,
   Textarea,
 } from "@agenteschat/ui";
 import type { TFunction } from "i18next";
@@ -407,7 +408,9 @@ function UseRow({ use }: { use: VaultUse }) {
         : t("vault.use.fillSomewhere", { agent: who })
       : use.action === "key"
         ? t("vault.use.key", { agent: who })
-        : t(`vault.use.${use.action}`, { who });
+        : use.action === "call"
+          ? t("vault.use.call", { who, extension: use.extension ?? t("vault.bound.gone") })
+          : t(`vault.use.${use.action}`, { who });
   const behalf = use.onBehalfOfUserId ? dir.memberById.get(use.onBehalfOfUserId)?.name : undefined;
   const whom = behalf
     ? t("vault.use.for", { name: behalf })
@@ -427,6 +430,72 @@ function UseRow({ use }: { use: VaultUse }) {
         <small>{meta.join(" · ")}</small>
       </span>
     </li>
+  );
+}
+
+/**
+ * "Used by" (ADR 0276 §3B): the extension whose outside service this key is for, how that goes (in its tone, no
+ * label), and for who may edit it whether only that extension may use it. Turning that off asks first: the key then
+ * also goes to agents' commands and the browser like any other key.
+ */
+function BoundSection({
+  item,
+  editable,
+  saving,
+  onBoundOnly,
+}: {
+  item: VaultItem & { boundTo: NonNullable<VaultItem["boundTo"]> };
+  editable: boolean;
+  saving: boolean;
+  onBoundOnly: (on: boolean) => void;
+}) {
+  const { t } = useTranslation();
+  const [asking, setAsking] = useState(false);
+  const bound = item.boundTo;
+  const status = bound.status === "connected" ? null : t(`vault.bound.status.${bound.status}`);
+  return (
+    <DetailsSection title={t("vault.bound.title")}>
+      <div className="vlt-bound">
+        <span className="vlt-bound__name">
+          <b>{bound.extension}</b>
+          <small>{bound.host}</small>
+        </span>
+        {status && <span className="vlt-bound__status">{status}</span>}
+      </div>
+      <div className="vlt-bound__only">
+        <span className="vlt-bound__onlyText">
+          <b>{t("vault.bound.only")}</b>
+          <small>{t(item.boundOnly ? "vault.bound.onlyOn" : "vault.bound.onlyOff")}</small>
+        </span>
+        <Switch
+          checked={item.boundOnly}
+          disabled={!editable || saving}
+          onCheckedChange={(on) => (on ? onBoundOnly(true) : setAsking(true))}
+          aria-label={t("vault.bound.only")}
+        />
+      </div>
+      <Dialog
+        open={asking}
+        onOpenChange={setAsking}
+        title={t("vault.bound.offTitle")}
+        description={t("vault.bound.offText", { extension: bound.extension })}
+        closeLabel={t("common.close")}
+        width={440}
+      >
+        <DialogFooter>
+          <Button onClick={() => setAsking(false)}>{t("common.cancel")}</Button>
+          <Button
+            variant="primary"
+            onClick={() => {
+              setAsking(false);
+              onBoundOnly(false);
+            }}
+          >
+            {t("vault.bound.offConfirm")}
+          </Button>
+        </DialogFooter>
+      </Dialog>
+    </DetailsSection>
   );
 }
 
@@ -532,6 +601,10 @@ function ItemDialog({
     const saved = await actions.update(item.id, on ? { accessFromConnection: true } : { access: item.access });
     if (saved) toast.show(t("vault.access.saved"));
   };
+  const setBoundOnly = async (on: boolean) => {
+    const saved = await actions.update(item.id, { boundOnly: on });
+    if (saved) toast.show(t("vault.bound.saved"));
+  };
   // Moved or deleted at once in the list behind, and the dialog closes; a refusal puts it back and says why.
   const move = () => {
     setMoving(false);
@@ -631,6 +704,14 @@ function ItemDialog({
           </div>
           {/* The fields on the left; who has access and its recent uses beside them (ADR 0144 §7). */}
           <aside className="vlt-aside">
+            {item.boundTo && (
+              <BoundSection
+                item={{ ...item, boundTo: item.boundTo }}
+                editable={editable}
+                saving={saving}
+                onBoundOnly={(on) => void setBoundOnly(on)}
+              />
+            )}
             <DetailsSection title={t("vault.access.title")}>
               <ScopeLine scope={item.scope} />
               {movable && (

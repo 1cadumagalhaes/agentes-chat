@@ -5534,8 +5534,24 @@
       "read": "{{who}}: odczyt",
       "create": "{{who}}: zapisanie",
       "edit": "{{who}}: zmiana",
+      "call": "{{who}}, przez {{extension}}",
       "for": "dla: {{name}}",
       "routine": "Rutyna {{name}}"
+    },
+    "bound": {
+      "title": "Używany przez",
+      "gone": "usunięte rozszerzenie",
+      "status": {
+        "needs_reconnect": "Usługa odrzuciła ten klucz",
+        "expired": "Ten klucz wygasł"
+      },
+      "only": "Tylko to rozszerzenie",
+      "onlyOn": "Polecenia agentów i przeglądarka nigdy go nie dostają.",
+      "onlyOff": "Agenci z dostępem mogą też używać go w poleceniach i wpisywać w przeglądarce.",
+      "offTitle": "Pozwolić agentom używać tego klucza gdzie indziej?",
+      "offText": "Do tej pory używało go tylko {{extension}}. Agenci z dostępem będą mogli też używać go w poleceniach i wpisywać w przeglądarce.",
+      "offConfirm": "Pozwól",
+      "saved": "Zapisano"
     },
     "access": {
       "title": "Kto ma dostęp",
@@ -18460,6 +18476,7 @@
       "contactEmpty": "Wypełnij co najmniej jedno pole.",
       "teamNeedsPermission": "Elementy zespołu mogą zapisywać tylko osoby, które zarządzają danymi uwierzytelniającymi.",
       "externalReadOnly": "To pochodzi z menedżera haseł. Zmień to tam.",
+      "itemBound": "Tego klucza używa rozszerzenie. Najpierw usuń go stamtąd, potem przenieś.",
       "changedMeanwhile": "Ktoś w międzyczasie to zmienił. Otwórz ponownie.",
       "noValue": "Nie ma nic do zapisania.",
       "missing": "Zniknął z menedżera haseł.",
@@ -19906,7 +19923,14 @@
       "tableFull": "Ta tabela jest pełna: mieści do {{max}} wpisów.",
       "requestTooLarge": "To za dużo, by wysłać naraz.",
       "invalidRecord": "Niektóre pola wymagają poprawy.",
-      "badData": "Rozszerzenie poprosiło o coś, czego nie ma. Poproś jego autora o poprawkę."
+      "badData": "Rozszerzenie poprosiło o coś, czego nie ma. Poproś jego autora o poprawkę.",
+      "keyRefused": "Usługa nie przyjęła tego klucza. Sprawdź go i wklej ponownie.",
+      "badKey": "Wklej cały klucz, bez niczego dookoła.",
+      "checkFailed": "Nie udało się połączyć z usługą, żeby wypróbować klucz. Spróbuj ponownie za chwilę.",
+      "accountMoved": "Klucz w międzyczasie znowu się zmienił. Sprawdź, na jakie konto teraz loguje, i potwierdź ponownie.",
+      "hostIsUs": "To rozszerzenie chce rozmawiać z samą tą aplikacją, a to niedozwolone.",
+      "itemBound": "Inne rozszerzenie już używa tego klucza. Wybierz inny albo dodaj nowy klucz.",
+      "noKey": "Nie ma tu już klucza."
     }
   },
   "integrations": {

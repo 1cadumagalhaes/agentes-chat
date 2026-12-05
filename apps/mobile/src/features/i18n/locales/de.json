@@ -2828,6 +2828,7 @@
       "read": "{{name}} hat es gelesen",
       "create": "{{name}} hat es gespeichert",
       "edit": "{{name}} hat es geändert",
+      "call": "{{name}}, über {{extension}}",
       "for": "für {{name}}",
       "routine": "Routine {{name}}"
     },

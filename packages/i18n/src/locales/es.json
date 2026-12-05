@@ -5346,8 +5346,24 @@
       "read": "{{who}} lo leyó",
       "create": "{{who}} lo guardó",
       "edit": "{{who}} lo cambió",
+      "call": "{{who}}, mediante {{extension}}",
       "for": "para {{name}}",
       "routine": "Rutina {{name}}"
+    },
+    "bound": {
+      "title": "Usada por",
+      "gone": "una extensión eliminada",
+      "status": {
+        "needs_reconnect": "El servicio rechazó esta clave",
+        "expired": "Esta clave caducó"
+      },
+      "only": "Solo esta extensión",
+      "onlyOn": "Los comandos de los agentes y el navegador nunca la reciben.",
+      "onlyOff": "Los agentes con acceso también pueden usarla en comandos y escribirla en el navegador.",
+      "offTitle": "¿Dejar que los agentes usen esta clave en otros lugares?",
+      "offText": "Hasta ahora solo {{extension}} la usaba. Los agentes con acceso también podrían usarla en comandos y escribirla en el navegador.",
+      "offConfirm": "Permitir",
+      "saved": "Guardado"
     },
     "access": {
       "title": "Quién tiene acceso",
@@ -17784,6 +17800,7 @@
       "contactEmpty": "Completa al menos un campo.",
       "teamNeedsPermission": "Solo quienes administran las credenciales pueden guardar elementos del equipo.",
       "externalReadOnly": "Esto viene de un gestor de contraseñas. Cámbialo allí.",
+      "itemBound": "Una extensión usa esta clave. Quítala de allí primero y luego muévela.",
       "changedMeanwhile": "Alguien lo cambió mientras tanto. Ábrelo de nuevo.",
       "noValue": "No hay nada que guardar.",
       "missing": "Ya no está en su gestor de contraseñas.",
@@ -19211,7 +19228,14 @@
       "tableFull": "Esta tabla está llena: admite hasta {{max}} registros.",
       "requestTooLarge": "Es demasiado para enviar de una vez.",
       "invalidRecord": "Hay campos que corregir.",
-      "badData": "La extensión pidió algo que no tiene. Pide una corrección a quien la hizo."
+      "badData": "La extensión pidió algo que no tiene. Pide una corrección a quien la hizo.",
+      "keyRefused": "El servicio no aceptó esta clave. Revísala y pégala de nuevo.",
+      "badKey": "Pega la clave completa, sin nada más alrededor.",
+      "checkFailed": "No pudimos contactar con el servicio para probar la clave. Inténtalo de nuevo en un momento.",
+      "accountMoved": "La clave cambió otra vez mientras tanto. Mira con qué cuenta entra ahora y confirma de nuevo.",
+      "hostIsUs": "Esta extensión pide hablar con esta misma app, y eso no está permitido.",
+      "itemBound": "Otra extensión ya usa esta clave. Elige otra o añade una clave nueva.",
+      "noKey": "Aquí ya no hay ninguna clave."
     }
   },
   "integrations": {

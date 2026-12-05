@@ -2704,6 +2704,7 @@
       "read": "{{name}} 읽음",
       "create": "{{name}} 저장함",
       "edit": "{{name}} 변경함",
+      "call": "{{name}}, {{extension}} 통해",
       "for": "{{name}} 님을 위해",
       "routine": "루틴 {{name}}"
     },

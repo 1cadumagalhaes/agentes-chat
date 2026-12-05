@@ -5355,8 +5355,24 @@
       "read": "{{who}} l'a lu",
       "create": "{{who}} l'a enregistré",
       "edit": "{{who}} l'a modifié",
+      "call": "{{who}}, via {{extension}}",
       "for": "pour {{name}}",
       "routine": "Routine {{name}}"
+    },
+    "bound": {
+      "title": "Utilisée par",
+      "gone": "une extension supprimée",
+      "status": {
+        "needs_reconnect": "Le service a refusé cette clé",
+        "expired": "Cette clé a expiré"
+      },
+      "only": "Seulement cette extension",
+      "onlyOn": "Les commandes des agents et le navigateur ne la reçoivent jamais.",
+      "onlyOff": "Les agents qui y ont accès peuvent aussi l'utiliser dans des commandes et la saisir dans le navigateur.",
+      "offTitle": "Laisser les agents utiliser cette clé ailleurs ?",
+      "offText": "Jusqu'ici, seule {{extension}} l'utilisait. Les agents qui y ont accès pourraient aussi l'utiliser dans des commandes et la saisir dans le navigateur.",
+      "offConfirm": "Autoriser",
+      "saved": "Enregistré"
     },
     "access": {
       "title": "Qui a accès",
@@ -17863,6 +17879,7 @@
       "contactEmpty": "Remplissez au moins un champ.",
       "teamNeedsPermission": "Seules les personnes qui gèrent les identifiants peuvent enregistrer des éléments de l'équipe.",
       "externalReadOnly": "Ceci vient d'un gestionnaire de mots de passe. Modifiez-le là-bas.",
+      "itemBound": "Une extension utilise cette clé. Retirez-la de là d'abord, puis déplacez-la.",
       "changedMeanwhile": "Quelqu'un l'a modifié entre-temps. Ouvrez-le à nouveau.",
       "noValue": "Il n'y a rien à enregistrer.",
       "missing": "Il a disparu de son gestionnaire de mots de passe.",
@@ -19290,7 +19307,14 @@
       "tableFull": "Cette table est pleine : elle contient jusqu'à {{max}} enregistrements.",
       "requestTooLarge": "C'est trop à envoyer d'un coup.",
       "invalidRecord": "Certains champs sont à corriger.",
-      "badData": "L'extension a demandé quelque chose qu'elle n'a pas. Demandez une correction à la personne qui l'a créée."
+      "badData": "L'extension a demandé quelque chose qu'elle n'a pas. Demandez une correction à la personne qui l'a créée.",
+      "keyRefused": "Le service n'a pas accepté cette clé. Vérifiez-la et collez-la à nouveau.",
+      "badKey": "Collez la clé entière, sans rien autour.",
+      "checkFailed": "Impossible de joindre le service pour essayer la clé. Réessayez dans un instant.",
+      "accountMoved": "La clé a encore changé entre-temps. Regardez avec quel compte elle se connecte maintenant et confirmez à nouveau.",
+      "hostIsUs": "Cette extension demande à parler à cette app elle-même, ce qui n'est pas permis.",
+      "itemBound": "Une autre extension utilise déjà cette clé. Choisissez-en une autre ou ajoutez une nouvelle clé.",
+      "noKey": "Il n'y a plus de clé ici."
     }
   },
   "integrations": {

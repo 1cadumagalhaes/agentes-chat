@@ -8229,7 +8229,13 @@ export type NotificationKind =
    * The person's account signed in on another device with a sign-in one of theirs made ("Open on another device"):
    * `latest.reason` `link` or `code`, `latest.browser`, `latest.os` and `latest.ip`. Inbox only.
    */
-  | "new_sign_in";
+  | "new_sign_in"
+  /**
+   * An extension's credential needs a person (ADR 0276): `source.extensionId` (its name in `label`), the connection in
+   * `latest.title`, `latest.reason` `refused`, `refresh_failed`, `expires_soon`, `expired`, `changed` or
+   * `account_changed` (the account it now signs in as in `latest.text`). Inbox only.
+   */
+  | "extension_credential";
 
 /** "O Gerente aprova por você" (ADR 0139 §2): what the person let the workspace's right hand approve. */
 export interface RightHandApprovals {
@@ -8343,6 +8349,9 @@ export interface NotificationSource {
   artifactId?: string;
   /** A message in a code session's conversation (ADR 0215): the session, opened on the Code page. */
   codeSessionId?: string;
+  /** `extension_credential`: the extension (ADR 0276) and the Vault item it uses. */
+  extensionId?: string;
+  vaultItemId?: string;
   /** Channel name, thread title, issue title, topic title, mission or routine name (or the computer's name). */
   label?: string;
 }

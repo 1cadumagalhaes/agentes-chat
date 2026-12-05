@@ -93,6 +93,8 @@ const item = (over: Partial<VaultItem> & { id: string }): VaultItem => ({
   connectionId: null,
   sourceName: null,
   accessFromConnection: false,
+  boundOnly: false,
+  boundTo: null,
   access: access({ everyone: true }),
   missing: false,
   createdByUserId: "u1",

@@ -5180,8 +5180,24 @@
       "read": "{{who}} hat ihn gelesen",
       "create": "{{who}} hat ihn gespeichert",
       "edit": "{{who}} hat ihn geändert",
+      "call": "{{who}}, über {{extension}}",
       "for": "für {{name}}",
       "routine": "Routine {{name}}"
+    },
+    "bound": {
+      "title": "Verwendet von",
+      "gone": "eine entfernte Erweiterung",
+      "status": {
+        "needs_reconnect": "Der Dienst hat diesen Schlüssel abgelehnt",
+        "expired": "Dieser Schlüssel ist abgelaufen"
+      },
+      "only": "Nur diese Erweiterung",
+      "onlyOn": "Befehle der Agenten und der Browser bekommen ihn nie.",
+      "onlyOff": "Agenten mit Zugriff können ihn auch in Befehlen nutzen und im Browser eingeben.",
+      "offTitle": "Agenten diesen Schlüssel auch anderswo nutzen lassen?",
+      "offText": "Bisher hat nur {{extension}} ihn genutzt. Agenten mit Zugriff könnten ihn auch in Befehlen nutzen und im Browser eingeben.",
+      "offConfirm": "Erlauben",
+      "saved": "Gespeichert"
     },
     "access": {
       "title": "Wer Zugriff hat",
@@ -17285,6 +17301,7 @@
       "contactEmpty": "Füll mindestens ein Feld aus.",
       "teamNeedsPermission": "Nur wer Zugangsdaten verwaltet, kann Team-Einträge speichern.",
       "externalReadOnly": "Das kommt aus einem Passwort-Manager. Ändere es dort.",
+      "itemBound": "Eine Erweiterung nutzt diesen Schlüssel. Entferne ihn zuerst dort und verschiebe ihn dann.",
       "changedMeanwhile": "Jemand hat es in der Zwischenzeit geändert. Öffne es noch einmal.",
       "noValue": "Es gibt nichts zu speichern.",
       "missing": "Es ist aus seinem Passwort-Manager verschwunden.",
@@ -18693,7 +18710,14 @@
       "tableFull": "Diese Tabelle ist voll: Sie fasst bis zu {{max}} Datensätze.",
       "requestTooLarge": "Das ist zu viel auf einmal.",
       "invalidRecord": "Einige Felder müssen korrigiert werden.",
-      "badData": "Die Erweiterung hat etwas angefragt, das es nicht gibt. Bitte die Person, die sie erstellt hat, um eine Korrektur."
+      "badData": "Die Erweiterung hat etwas angefragt, das es nicht gibt. Bitte die Person, die sie erstellt hat, um eine Korrektur.",
+      "keyRefused": "Der Dienst hat diesen Schlüssel nicht angenommen. Prüfe ihn und füge ihn erneut ein.",
+      "badKey": "Füge den Schlüssel vollständig ein, ohne etwas drumherum.",
+      "checkFailed": "Wir konnten den Dienst nicht erreichen, um den Schlüssel zu testen. Versuche es gleich noch einmal.",
+      "accountMoved": "Der Schlüssel hat sich inzwischen wieder geändert. Sieh nach, mit welchem Konto er sich jetzt anmeldet, und bestätige erneut.",
+      "hostIsUs": "Diese Erweiterung will mit dieser App selbst sprechen, und das ist nicht erlaubt.",
+      "itemBound": "Eine andere Erweiterung nutzt diesen Schlüssel schon. Wähle einen anderen oder füge einen neuen Schlüssel hinzu.",
+      "noKey": "Hier gibt es keinen Schlüssel mehr."
     }
   },
   "integrations": {

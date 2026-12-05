@@ -2,6 +2,7 @@ import type { PushSender } from "@agenteschat/adapters";
 import type {
   ArtifactDeps,
   BrowserLive,
+  ConnectionDeps,
   ContextDeps,
   GifKey,
   GitHubAppSettings,
@@ -31,6 +32,11 @@ import type {
 export interface AppExtras {
   /** Outbound HTTP: OAuth token exchanges, provider key checks (tests inject a fake). */
   http?: typeof fetch;
+  /**
+   * Extensions' outside services (ADR 0276): the resolver and the socket their guarded calls use; tests give fakes,
+   * absent = the system's DNS and `node:https`.
+   */
+  extensionCalls?: Pick<ConnectionDeps, "resolve" | "request">;
   /** How to open MCP sessions (tests: in-process servers). */
   mcpConnect?: McpConnect;
   /** DNS for the SSRF guard on URLs people type (tests: fake). */

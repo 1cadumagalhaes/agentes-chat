@@ -2932,6 +2932,7 @@ export const featureKeysPtBR = {
       read: "{{name}} leu",
       create: "{{name}} salvou",
       edit: "{{name}} alterou",
+      call: "{{name}}, pela extensão {{extension}}",
       for: "para {{name}}",
       routine: "rotina {{name}}",
     },

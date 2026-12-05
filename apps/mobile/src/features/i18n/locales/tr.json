@@ -2828,6 +2828,7 @@
       "read": "{{name}} okudu",
       "create": "{{name}} kaydetti",
       "edit": "{{name}} değiştirdi",
+      "call": "{{name}}, {{extension}} üzerinden",
       "for": "{{name}} için",
       "routine": "rutin: {{name}}"
     },

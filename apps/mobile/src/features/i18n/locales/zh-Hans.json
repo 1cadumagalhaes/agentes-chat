@@ -2704,6 +2704,7 @@
       "read": "{{name}} 读取了它",
       "create": "{{name}} 保存了它",
       "edit": "{{name}} 修改了它",
+      "call": "{{name}}，通过 {{extension}}",
       "for": "为 {{name}}",
       "routine": "例行工作 {{name}}"
     },

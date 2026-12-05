@@ -5177,8 +5177,24 @@
       "read": "{{who}} heeft het gelezen",
       "create": "{{who}} heeft het opgeslagen",
       "edit": "{{who}} heeft het gewijzigd",
+      "call": "{{who}}, via {{extension}}",
       "for": "voor {{name}}",
       "routine": "Routine {{name}}"
+    },
+    "bound": {
+      "title": "Gebruikt door",
+      "gone": "een verwijderde extensie",
+      "status": {
+        "needs_reconnect": "De dienst weigerde deze sleutel",
+        "expired": "Deze sleutel is verlopen"
+      },
+      "only": "Alleen deze extensie",
+      "onlyOn": "Commando's van agenten en de browser krijgen hem nooit.",
+      "onlyOff": "Agenten met toegang kunnen hem ook in commando's gebruiken en in de browser typen.",
+      "offTitle": "Agenten deze sleutel ook elders laten gebruiken?",
+      "offText": "Tot nu toe gebruikte alleen {{extension}} hem. Agenten met toegang zouden hem ook in commando's kunnen gebruiken en in de browser typen.",
+      "offConfirm": "Toestaan",
+      "saved": "Opgeslagen"
     },
     "access": {
       "title": "Wie toegang heeft",
@@ -17350,6 +17366,7 @@
       "contactEmpty": "Vul minstens één veld in.",
       "teamNeedsPermission": "Alleen wie inloggegevens beheert, kan items van het team opslaan.",
       "externalReadOnly": "Dit komt uit een wachtwoordmanager. Wijzig het daar.",
+      "itemBound": "Een extensie gebruikt deze sleutel. Haal hem daar eerst weg en verplaats hem dan.",
       "changedMeanwhile": "Iemand heeft het intussen gewijzigd. Open het opnieuw.",
       "noValue": "Er is niets om op te slaan.",
       "missing": "Het is verdwenen uit de wachtwoordmanager.",
@@ -18758,7 +18775,14 @@
       "tableFull": "Deze tabel is vol: er passen maximaal {{max}} items in.",
       "requestTooLarge": "Dit is te veel om in één keer te versturen.",
       "invalidRecord": "Sommige velden moeten worden aangepast.",
-      "badData": "De extensie vroeg om iets wat er niet is. Vraag de maker om een oplossing."
+      "badData": "De extensie vroeg om iets wat er niet is. Vraag de maker om een oplossing.",
+      "keyRefused": "De dienst accepteerde deze sleutel niet. Controleer hem en plak hem opnieuw.",
+      "badKey": "Plak de hele sleutel, zonder iets eromheen.",
+      "checkFailed": "We konden de dienst niet bereiken om de sleutel te proberen. Probeer het zo opnieuw.",
+      "accountMoved": "De sleutel is intussen weer veranderd. Kijk met welk account hij nu inlogt en bevestig opnieuw.",
+      "hostIsUs": "Deze extensie wil met deze app zelf praten, en dat mag niet.",
+      "itemBound": "Een andere extensie gebruikt deze sleutel al. Kies een andere of voeg een nieuwe sleutel toe.",
+      "noKey": "Hier is geen sleutel meer."
     }
   },
   "integrations": {

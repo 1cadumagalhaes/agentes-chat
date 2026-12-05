@@ -3076,6 +3076,7 @@
       "read": "{{name}}: чтение",
       "create": "{{name}}: сохранение",
       "edit": "{{name}}: изменение",
+      "call": "{{name}}, через {{extension}}",
       "for": "для: {{name}}",
       "routine": "регулярная задача {{name}}"
     },
