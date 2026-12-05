@@ -39,6 +39,37 @@ function ipv6Groups(ip: string): Ipv6Groups | null {
   return groups as Ipv6Groups;
 }
 
+const dottedQuad = (high: number, low: number) => `${high >> 8}.${high & 0xff}.${low >> 8}.${low & 0xff}`;
+
+/**
+ * The IPv4 address an IPv6 one hands to the socket: IPv4-mapped (`::ffff:a.b.c.d`) and IPv4-compatible
+ * (`::a.b.c.d`), in any notation. This also reads `::1` and `::` as 0.0.0.1 and 0.0.0.0.
+ */
+function mappedIpv4(g: Ipv6Groups): string | null {
+  if (g.slice(0, 5).every((n) => n === 0) && (g[5] === 0 || g[5] === 0xffff)) return dottedQuad(g[6], g[7]);
+  return null;
+}
+
+/** NAT64's well-known prefix `64:ff9b::/96`, its local-use `64:ff9b:1::/48`, and the rest of `64:ff9b::/32`. */
+const isNat64Space = (g: Ipv6Groups) => g[0] === 0x64 && g[1] === 0xff9b;
+
+/**
+ * The IPv4 address a translator or relay delivers an IPv6 one to (ADR 0276 §6.2): NAT64 (`64:ff9b::/96`, and
+ * `64:ff9b:1::/48` laid out as a /96, the last 32 bits) and 6to4 (`2002::/16`, bits 16 to 47). On a network that
+ * translates NAT64, `64:ff9b::a00:5` reaches 10.0.0.5, so it's judged as 10.0.0.5. Any other layout in `64:ff9b::/32`
+ * reads as null here and is refused by `isBlockedAddress`: where its IPv4 part sits depends on the translator.
+ */
+function tunneledIpv4(g: Ipv6Groups): string | null {
+  if (isNat64Space(g) && (g[2] === 0 || g[2] === 1) && g[3] === 0 && g[4] === 0 && g[5] === 0) {
+    return dottedQuad(g[6], g[7]);
+  }
+  if (g[0] === 0x2002) return dottedQuad(g[1], g[2]);
+  return null;
+}
+
+/** Teredo (`2001::/32`): the IPv4 address it reaches is hidden in the address and goes through a relay. */
+const isTeredo = (g: Ipv6Groups) => g[0] === 0x2001 && g[1] === 0;
+
 /** Private, loopback, link-local (cloud metadata), CGNAT, multicast and reserved addresses. */
 export function isBlockedAddress(address: string): boolean {
   let ip = address.toLowerCase();
@@ -46,12 +77,11 @@ export function isBlockedAddress(address: string): boolean {
   if (isIP(ip) === 6) {
     const g = ipv6Groups(ip);
     if (!g) return true; // can't be classified → treat as internal
-    // IPv4-mapped (::ffff:a.b.c.d) and IPv4-compatible (::a.b.c.d), in any notation,
-    // carry an IPv4 address the socket connects to: check it under the IPv4 rules.
-    // This also catches ::1 and :: (as 0.0.0.1 and 0.0.0.0, both blocked below).
-    if (g[0] === 0 && g[1] === 0 && g[2] === 0 && g[3] === 0 && g[4] === 0 && (g[5] === 0 || g[5] === 0xffff)) {
-      return isBlockedAddress(`${g[6] >> 8}.${g[6] & 0xff}.${g[7] >> 8}.${g[7] & 0xff}`);
-    }
+    // An IPv4 address carried in IPv6 is what the socket, a translator or a relay connects to: check it under the
+    // IPv4 rules. Public IPv4 this way stays allowed (an IPv6-only server with DNS64 still reaches IPv4 services).
+    const v4 = mappedIpv4(g) ?? tunneledIpv4(g);
+    if (v4) return isBlockedAddress(v4);
+    if (isNat64Space(g) || isTeredo(g)) return true;
     if ((g[0] & 0xfe00) === 0xfc00) return true; // unique local fc00::/7 (incl. fd00:ec2::254)
     if ((g[0] & 0xffc0) === 0xfe80) return true; // link-local fe80::/10
     if ((g[0] & 0xff00) === 0xff00) return true; // multicast ff00::/8
@@ -86,19 +116,21 @@ function alwaysBlocked(address: string): boolean {
   const g = isIP(ip) === 6 ? ipv6Groups(ip) : null;
   if (!g) return true;
   if ((g[0] & 0xffc0) === 0xfe80 || (g[0] & 0xff00) === 0xff00) return true;
+  if (isNat64Space(g) || isTeredo(g)) return true; // a layout `plainAddress` can't read, or a relay's hidden address
   return g[0] === 0xfd00 && g[1] === 0xec2 && g.slice(2, 7).every((n) => n === 0) && g[7] === 0x254;
 }
 
-/** An address as the socket sees it: no brackets, lowercase, and an IPv4 address carried in IPv6 as IPv4. */
+/**
+ * An address as the socket sees it: no brackets, lowercase, and an IPv4 address carried in IPv6 (mapped,
+ * compatible, NAT64 or 6to4) as IPv4, so the operator's ranges and the always-refused list read it as the IPv4
+ * address it reaches.
+ */
 function plainAddress(address: string): string {
   let ip = address.toLowerCase();
   if (ip.startsWith("[") && ip.endsWith("]")) ip = ip.slice(1, -1);
   if (isIP(ip) !== 6) return ip;
   const g = ipv6Groups(ip);
-  if (g?.slice(0, 5).every((n) => n === 0) && (g[5] === 0 || g[5] === 0xffff)) {
-    return `${g[6] >> 8}.${g[6] & 0xff}.${g[7] >> 8}.${g[7] & 0xff}`;
-  }
-  return ip;
+  return (g && (mappedIpv4(g) ?? tunneledIpv4(g))) || ip;
 }
 
 let allowedHosts: readonly string[] = [];
@@ -122,12 +154,16 @@ function rangeAllowed(address: string): boolean {
   });
 }
 
+/**
+ * This machine's own loopback, as the socket reaches it: `127.0.0.0/8`, `::1`, and IPv4 loopback mapped into IPv6.
+ * Not a NAT64 or 6to4 form of 127.x: that goes to a translator's or relay's loopback, never this machine's.
+ */
 function isLoopback(address: string): boolean {
   const raw = address.toLowerCase().replace(/^\[|\]$/g, "");
   const g = isIP(raw) === 6 ? ipv6Groups(raw) : null;
   if (g?.slice(0, 7).every((n) => n === 0) && g[7] === 1) return true;
-  const ip = plainAddress(address);
-  return isIP(ip) === 4 && ip.startsWith("127.");
+  const ip = g ? mappedIpv4(g) : raw;
+  return !!ip && isIP(ip) === 4 && ip.startsWith("127.");
 }
 
 /**
@@ -171,10 +207,12 @@ export function allowOutbound(list: { hosts?: readonly string[]; cidrs?: readonl
 
 /**
  * Whether the guard refuses to connect to `address` for `host`: a blocked address (`isBlockedAddress`) unless the
- * operator let it through (`allowOutbound`'s host or range), and never one of `alwaysBlocked`'s.
+ * operator let it through (`allowOutbound`'s host or range), and never one of `alwaysBlocked`'s. With `publicOnly`
+ * (an address a package's publisher chose, ADR 0276 §6.2), every blocked address, whatever the operator listed.
  */
-function refusedAddress(address: string, host: string, localMcp = false): boolean {
-  if (localMcp && isLoopback(address)) return !loopbackListed(address, host);
+function refusedAddress(address: string, host: string, reach: OutboundReach = {}): boolean {
+  if (reach.publicOnly) return isBlockedAddress(address);
+  if (reach.localMcp && isLoopback(address)) return !loopbackListed(address, host);
   if (!isBlockedAddress(address)) return false;
   if (alwaysBlocked(address)) return true;
   return !(hostOnAllowList(host) || rangeAllowed(address));
@@ -186,9 +224,12 @@ const loopbackName = (host: string) => host === "localhost" || host.endsWith(".l
 /**
  * Names that never leave the local network, refused without being resolved, unless the operator allowed the host.
  * Loopback names are refused always, but `localhost` itself for a custom MCP server where the operator listed it.
+ * With `publicOnly`, every name that isn't a public DNS name (`isPublicHostName`), whatever the operator listed: a
+ * package's host is checked the same way when the package is read (`connectionHost` in `@agenteschat/ato`).
  */
-function internalNameRefused(host: string, localMcp = false): boolean {
-  if (loopbackName(host)) return !(localMcp && host === "localhost" && allowedHosts.includes("localhost"));
+function internalNameRefused(host: string, reach: OutboundReach = {}): boolean {
+  if (reach.publicOnly) return !isIP(host) && !isPublicHostName(host);
+  if (loopbackName(host)) return !(reach.localMcp && host === "localhost" && allowedHosts.includes("localhost"));
   if (!(host.endsWith(".local") || host.endsWith(".internal"))) return false;
   return !hostOnAllowList(host);
 }
@@ -212,10 +253,20 @@ const httpNotListed = (host: string) =>
  * What a check lets through past the defaults. `localMcp`: the address of a custom MCP server (ADR 0210, MCP
  * addendum): on hosts and ranges the operator listed, http:// too, and loopback listed literally. An http:// address
  * still never reaches a public host, where what it carries (a key, a token) would cross the internet in clear text.
+ *
+ * `publicOnly` narrows instead (ADR 0276 §6.2): only public addresses, the operator's lists and private mode never
+ * apply, and it wins over `localMcp`. For an address a package's publisher chose (an extension's outside service):
+ * the lists are right for an address a workspace's admin typed, wrong for one a DNS record its publisher controls
+ * could point anywhere.
  */
 export interface OutboundReach {
   localMcp?: boolean;
+  publicOnly?: boolean;
 }
+
+/** The reach a check runs with: `publicOnly` drops `localMcp`. */
+const reachOf = (reach: OutboundReach): OutboundReach =>
+  reach.publicOnly ? { publicOnly: true } : { localMcp: reach.localMcp === true };
 
 /**
  * Checks a URL a person typed for an outbound connection (custom MCP
@@ -240,13 +291,13 @@ export async function assertPublicHttpsUrl(
   } catch {
     throw new ValidationError("Invalid address", "url.invalid");
   }
-  const local = reach.localMcp === true;
-  const http = local && url.protocol === "http:";
+  const checks = reachOf(reach);
+  const http = checks.localMcp === true && url.protocol === "http:";
   if (url.protocol !== "https:" && !http) throw new ValidationError("Use an https:// address", "url.https_required");
   if (url.username || url.password)
     throw new ValidationError("The address can't have a user or password", "url.credentials");
   const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
-  if (internalNameRefused(host, local)) throw internalAddress(host);
+  if (internalNameRefused(host, checks)) throw internalAddress(host);
   let addresses: string[] = [host];
   if (!isIP(host)) {
     try {
@@ -255,7 +306,7 @@ export async function assertPublicHttpsUrl(
       throw new ValidationError(`Couldn't find ${host}`, "url.not_found", { host });
     }
   }
-  if (addresses.length === 0 || addresses.some((address) => refusedAddress(address, host, local))) {
+  if (addresses.length === 0 || addresses.some((address) => refusedAddress(address, host, checks))) {
     throw internalAddress(host);
   }
   if (http && addresses.some((address) => !isBlockedAddress(address))) throw httpNotListed(host);
@@ -264,8 +315,23 @@ export async function assertPublicHttpsUrl(
 
 const HOST_NAME = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
 
-/** Name suffixes that never leave a local network: loopback, mDNS, private use and the special-use ones. */
-const LOCAL_SUFFIXES = [".localhost", ".local", ".internal", ".lan", ".home.arpa", ".test", ".example", ".invalid"];
+/**
+ * Name suffixes that never leave a local network: loopback, mDNS, private use and the special-use ones, and the two
+ * private-use names commonly seen in corporate networks. `@agenteschat/ato` keeps the same list for a package's hosts
+ * (ADR 0276 §3.3; a test compares them).
+ */
+export const LOCAL_SUFFIXES: readonly string[] = [
+  ".localhost",
+  ".local",
+  ".internal",
+  ".lan",
+  ".home.arpa",
+  ".test",
+  ".example",
+  ".invalid",
+  ".corp",
+  ".intranet",
+];
 
 /**
  * A `Host` header, or a host an operator typed, as one comparable hostname: lower case, one trailing dot dropped.
@@ -451,16 +517,16 @@ export function publicHttpsFetch(
   options: { resolve?: ResolveAddresses; request?: typeof httpsRequest } & OutboundReach = {},
 ): typeof fetch {
   const resolve = options.resolve ?? resolveAddresses;
-  const local = options.localMcp === true;
+  const checks = reachOf(options);
   const guarded = async (input: string | URL | Request, init: RequestInit = {}): Promise<Response> => {
     const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
-    const http = local && url.protocol === "http:";
+    const http = checks.localMcp === true && url.protocol === "http:";
     if ((url.protocol !== "https:" && !http) || url.username || url.password) {
       throw new OutboundAddressError("Only https:// addresses without a user or password");
     }
     const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
-    if (internalNameRefused(host, local)) throw new OutboundAddressError();
-    const refused = (address: string) => refusedAddress(address, host, local) || (http && !isBlockedAddress(address));
+    if (internalNameRefused(host, checks)) throw new OutboundAddressError();
+    const refused = (address: string) => refusedAddress(address, host, checks) || (http && !isBlockedAddress(address));
     let pinned: { address: string; family: number };
     const family = isIP(host);
     if (family) {
@@ -574,12 +640,13 @@ export function outboundFetch(
   options: { resolveHost?: ResolveHost; ownRedirects?: boolean; request?: typeof httpsRequest } & OutboundReach = {},
 ): typeof fetch {
   // With an allow-list set, the private addresses it lets through are only safe pinned and checked at connect time
-  // (DNS rebinding onto a metadata address), so the plain fetch is never used then.
-  if (privateOutbound && !allowedHosts.length && !allowedRanges) return fetch;
+  // (DNS rebinding onto a metadata address), so the plain fetch is never used then. Nor with `publicOnly`, which
+  // private mode never widens.
+  if (privateOutbound && !allowedHosts.length && !allowedRanges && !options.publicOnly) return fetch;
   const { resolveHost } = options;
   const pinned = publicHttpsFetch({
     request: options.request,
-    localMcp: options.localMcp,
+    ...reachOf(options),
     ...(resolveHost
       ? { resolve: async (host) => (await resolveHost(host)).map((address) => ({ address, family: isIP(address) })) }
       : {}),

@@ -3,8 +3,12 @@ import {
   createDecipheriv,
   createHash,
   createHmac,
+  createPrivateKey,
+  createPublicKey,
   hkdfSync,
+  type KeyObject,
   randomBytes,
+  sign,
   timingSafeEqual,
 } from "node:crypto";
 import type { KeyWrapper } from "@agenteschat/adapters";
@@ -27,10 +31,21 @@ export type KeyPurpose =
   | "github-app-manifest"
   | "github-account-link"
   | "operator-input-digest"
-  | "connector-media";
+  | "connector-media"
+  | "extension-identity"
+  | "extension-credential";
 
 function deriveKey(masterSecret: string, purpose: KeyPurpose): Buffer {
   return Buffer.from(hkdfSync("sha256", masterSecret, "agentes.chat", `agentes.chat/${purpose}/v1`, 32));
+}
+
+/**
+ * A key for one purpose and one scope (ADR 0276 §6.6): HKDF-SHA256 as `deriveKey`, with the scope in the info, so
+ * each scope (`<orgId>/<packageId>/<keyVersion>` for an extension's identity key) gets a key no other scope's opens or
+ * predicts, and the same one on every replica with nothing stored.
+ */
+export function deriveScopedKey(masterSecret: string, purpose: KeyPurpose, scope: string): Buffer {
+  return Buffer.from(hkdfSync("sha256", masterSecret, "agentes.chat", `agentes.chat/${purpose}/v1/${scope}`, 32));
 }
 
 /** A purpose-specific secret (hex) for libraries that take a string secret, e.g. Better Auth. */
@@ -180,6 +195,62 @@ export function signJwtHs256(claims: Record<string, unknown>, secret: string): s
   const part = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const signed = `${part({ alg: "HS256", typ: "JWT" })}.${part(claims)}`;
   return `${signed}.${createHmac("sha256", secret).update(signed).digest("base64url")}`;
+}
+
+/** The DER prefix that makes a 32-byte Ed25519 seed a PKCS #8 private key (RFC 8410). */
+const ED25519_PKCS8_PREFIX = Buffer.from("302e020100300506032b657004220420", "hex");
+
+/** An Ed25519 key pair from a 32-byte seed (ADR 0276 §6.6): the same seed always gives the same keys. */
+export function ed25519FromSeed(seed: Uint8Array): { privateKey: KeyObject; publicKey: KeyObject } {
+  if (seed.length !== 32) throw new Error("an Ed25519 seed is 32 bytes");
+  const privateKey = createPrivateKey({
+    key: Buffer.concat([ED25519_PKCS8_PREFIX, Buffer.from(seed)]),
+    format: "der",
+    type: "pkcs8",
+  });
+  return { privateKey, publicKey: createPublicKey(privateKey) };
+}
+
+/** An Ed25519 public key as a JWK (RFC 8037): `{ kty: "OKP", crv: "Ed25519", x }`. */
+export function ed25519Jwk(publicKey: KeyObject): { kty: "OKP"; crv: "Ed25519"; x: string } {
+  const jwk = publicKey.export({ format: "jwk" });
+  if (jwk.kty !== "OKP" || jwk.crv !== "Ed25519" || typeof jwk.x !== "string") throw new Error("not an Ed25519 key");
+  return { kty: "OKP", crv: "Ed25519", x: jwk.x };
+}
+
+/**
+ * A JWK's thumbprint (RFC 7638): SHA-256 of its required members in lexicographic order, with no spaces, base64url.
+ * For an OKP key those are `crv`, `kty` and `x`. ADR 0276 §6.6 uses it as the `kid`.
+ */
+export function jwkThumbprint(jwk: { kty: "OKP"; crv: string; x: string }): string {
+  const canonical = JSON.stringify({ crv: jwk.crv, kty: jwk.kty, x: jwk.x });
+  return createHash("sha256").update(canonical).digest("base64url");
+}
+
+/**
+ * A compact JWS (RFC 7515) of `claims`, signed EdDSA over Ed25519 (RFC 8037), beside `signJwtHs256`. `header` adds
+ * to `alg` (`typ`, `kid`); `alg` is always EdDSA, whatever `header` says.
+ */
+export function signJwtEdDsa(
+  header: Record<string, unknown>,
+  claims: Record<string, unknown>,
+  privateKey: KeyObject,
+): string {
+  const part = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const signed = `${part({ ...header, alg: "EdDSA" })}.${part(claims)}`;
+  return `${signed}.${sign(null, Buffer.from(signed), privateKey).toString("base64url")}`;
+}
+
+/**
+ * The fingerprint of a credential's value (ADR 0276 §3B.6): the first 16 bytes of HMAC-SHA256 under a key derived
+ * for this purpose, base64url. It tells that a value changed without keeping anything that opens it.
+ */
+export function credentialFingerprint(masterSecret: string, value: string): string {
+  return createHmac("sha256", deriveKey(masterSecret, "extension-credential"))
+    .update(value)
+    .digest()
+    .subarray(0, 16)
+    .toString("base64url");
 }
 
 /** URL-safe random token, e.g. for invitation links. */

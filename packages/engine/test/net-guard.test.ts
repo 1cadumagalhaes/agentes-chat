@@ -1,12 +1,15 @@
 import { expect, test } from "bun:test";
 import { EventEmitter } from "node:events";
 import type { request as httpsRequest } from "node:https";
+import { isIPv4 } from "node:net";
 import { OutboundAddressError } from "@agenteschat/adapters";
+import { LOCAL_SUFFIXES as PACKAGE_LOCAL_SUFFIXES } from "@agenteschat/ato";
 import {
   allowOutbound,
   allowPrivateOutbound,
   assertPublicHttpsUrl,
   isBlockedAddress,
+  LOCAL_SUFFIXES,
   outboundFetch,
   publicHostAddress,
   publicHttpsFetch,
@@ -456,4 +459,131 @@ test("the guarded fetch reaches a listed http:// MCP server over plain http, pin
   } finally {
     allowOutbound();
   }
+});
+
+/**
+ * An extension's outside service (ADR 0276 §6.2): its host is one a package's publisher chose, so a DNS record they
+ * control could point it anywhere. `publicOnly` lets only public addresses through, whatever the operator listed.
+ */
+test("publicOnly refuses a private answer even when the operator lists the host or the range", async () => {
+  const https = fakeHttps({ status: 200, body: "ok" });
+  let answer = "10.0.0.5";
+  const extension = publicHttpsFetch({
+    resolve: async () => [{ address: answer, family: isIPv4(answer) ? 4 : 6 }],
+    request: https.request,
+    publicOnly: true,
+  });
+  const mcp = outboundFetch({ resolveHost: async () => [answer], request: https.request, localMcp: true });
+  try {
+    allowOutbound({ hosts: ["api.example.com", "localhost", "*.local", "*.internal"], cidrs: ["0.0.0.0/0", "::/0"] });
+    allowPrivateOutbound();
+    for (const address of ["10.0.0.5", "192.168.1.20", "100.101.102.103", "127.0.0.1", "169.254.169.254", "fd00::5"]) {
+      answer = address;
+      expect(await refusal(extension("https://api.example.com/v1"))).toBeInstanceOf(OutboundAddressError);
+      await expect(
+        assertPublicHttpsUrl("https://api.example.com/v1", async () => [address], { publicOnly: true }),
+      ).rejects.toThrow();
+    }
+    // Local names, listed or not, never resolve; nor does `localhost`, even with the MCP reach asked beside it.
+    for (const url of [
+      "https://printer.local/",
+      "https://vault.corp.internal/",
+      "https://localhost/",
+      "https://api.acme.example/",
+      "https://git.acme.corp/",
+    ]) {
+      expect(await refusal(extension(url))).toBeInstanceOf(OutboundAddressError);
+    }
+    const both = publicHttpsFetch({
+      resolve: async () => [{ address: "127.0.0.1", family: 4 }],
+      request: https.request,
+      publicOnly: true,
+      localMcp: true,
+    });
+    expect(await refusal(both("http://localhost:3845/mcp"))).toBeInstanceOf(OutboundAddressError);
+    expect(await refusal(both("https://api.example.com/"))).toBeInstanceOf(OutboundAddressError);
+    expect(https.sent).toEqual([]);
+    // The same lists still let a workspace's own MCP server through: only publicOnly narrows.
+    answer = "10.0.0.5";
+    expect(await (await mcp("https://api.example.com/mcp")).text()).toBe("ok");
+    // A public answer passes.
+    answer = "93.184.216.34";
+    expect(await (await extension("https://api.example.com/v1")).text()).toBe("ok");
+    expect(https.sent).toHaveLength(2);
+  } finally {
+    allowOutbound();
+    allowPrivateOutbound(false);
+  }
+});
+
+test("publicOnly is never the plain fetch, even in private mode", () => {
+  try {
+    allowPrivateOutbound();
+    expect(outboundFetch()).toBe(fetch);
+    expect(outboundFetch({ publicOnly: true })).not.toBe(fetch);
+  } finally {
+    allowPrivateOutbound(false);
+  }
+});
+
+test("IPv4 carried in NAT64 or 6to4 is judged as that IPv4 address; Teredo is refused", async () => {
+  // 64:ff9b::a00:5 reaches 10.0.0.5 through a NAT64 translator; 2002:0a00:0005:: through a 6to4 relay.
+  for (const address of [
+    "64:ff9b::a00:5",
+    "64:ff9b::10.0.0.5",
+    "64:ff9b:1::a9fe:a9fe",
+    "64:ff9b::7f00:1",
+    "2002:0a00:0005::",
+    "2002:a9fe:a9fe::1",
+    "2002:7f00:1::",
+    "2001:0:4136:e378:8000:63bf:3fff:fdd2", // Teredo
+    "2001::1",
+    "64:ff9b:5::1", // a NAT64 layout whose IPv4 part we can't place
+  ])
+    expect([address, isBlockedAddress(address)]).toEqual([address, true]);
+  // Public IPv4 that way stays reachable: an IPv6-only server with DNS64 still reaches IPv4 services.
+  for (const address of ["64:ff9b::808:808", "64:ff9b::8.8.8.8", "2002:0808:0808::1", "2001:4860:4860::8888"])
+    expect([address, isBlockedAddress(address)]).toEqual([address, false]);
+  // At connect time too, with publicOnly and without it.
+  const https = fakeHttps({ status: 200, body: "ok" });
+  for (const reach of [{ publicOnly: true }, {}]) {
+    const guarded = publicHttpsFetch({
+      resolve: async () => [{ address: "64:ff9b::a00:5", family: 6 }],
+      request: https.request,
+      ...reach,
+    });
+    expect(await refusal(guarded("https://api.example.com/"))).toBeInstanceOf(OutboundAddressError);
+  }
+  expect(https.sent).toEqual([]);
+});
+
+test("the operator's ranges read NAT64 and 6to4 as the IPv4 address they reach; metadata stays refused", async () => {
+  try {
+    allowOutbound({ cidrs: ["10.0.0.0/8"] });
+    // A workspace's own MCP server on a listed range, reached through a translator: as listed as 10.0.0.5.
+    await assertPublicHttpsUrl("https://mcp.acme.example/", async () => ["64:ff9b::a00:5"]);
+    await assertPublicHttpsUrl("https://mcp.acme.example/", async () => ["2002:0a00:0005::"]);
+    allowOutbound({ cidrs: ["0.0.0.0/0", "::/0"] });
+    for (const address of ["64:ff9b::a9fe:a9fe", "2002:a9fe:a9fe::", "2001:0:4136:e378:8000:63bf:3fff:fdd2"])
+      await expect(assertPublicHttpsUrl("https://evil.example.com/", async () => [address])).rejects.toThrow();
+  } finally {
+    allowOutbound();
+  }
+});
+
+test("without publicOnly, the existing callers keep their lists and reach", async () => {
+  try {
+    allowOutbound({ hosts: ["nas.home.example"], cidrs: ["100.64.0.0/10"] });
+    await assertPublicHttpsUrl("https://nas.home.example/mcp", async () => ["192.168.1.20"]);
+    await assertPublicHttpsUrl("https://executor.tail1234.ts.net/mcp", tailnet);
+    await assertPublicHttpsUrl("https://example.com/mcp", async () => ["93.184.216.34"]);
+    await expect(assertPublicHttpsUrl("https://other.example/mcp", async () => ["10.0.0.5"])).rejects.toThrow();
+  } finally {
+    allowOutbound();
+  }
+});
+
+test("a package's local name suffixes are the server's", () => {
+  expect([...PACKAGE_LOCAL_SUFFIXES].sort()).toEqual([...LOCAL_SUFFIXES].sort());
+  expect(LOCAL_SUFFIXES).toEqual(expect.arrayContaining([".corp", ".intranet", ".local", ".internal"]));
 });
