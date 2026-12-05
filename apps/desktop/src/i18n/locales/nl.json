@@ -68,6 +68,7 @@
     "soon": "Binnenkort",
     "less": "Minder",
     "more": "Meer",
+    "moreFor": "Meer voor {{name}}",
     "copy": "Kopiëren",
     "copied": "Gekopieerd",
     "error": "Er ging iets mis. Probeer het opnieuw.",
@@ -785,6 +786,7 @@
     "commandsAsk": "Opdrachten aanzetten voor {{org}}?",
     "commandsTurnOn": "Aanzetten",
     "checkAgain": "Opnieuw controleren",
+    "copyInstall": "Installatieopdracht kopiëren",
     "lookPath": "agentes.chat zoekt in de PATH van je login-shell.",
     "lookPathWindows": "agentes.chat zoekt in de PATH.",
     "stillMissing": "{{tool}} is nog steeds niet gevonden. Voer de opdracht hierboven uit en controleer dan opnieuw.",
@@ -988,7 +990,8 @@
       "installerNote": "Open het gedownloade bestand: het installeert de nieuwe versie over de oude heen.",
       "keepNote": "Je servers en instellingen blijven.",
       "whatsNew": "Nieuw in {{version}}",
-      "systemDetails": "Systeemgegevens"
+      "systemDetails": "Systeemgegevens",
+      "copyDetails": "Systeemgegevens kopiëren"
     },
     "activity": {
       "title": "Activiteit",

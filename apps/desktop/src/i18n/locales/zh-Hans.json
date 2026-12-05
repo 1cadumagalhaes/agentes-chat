@@ -68,6 +68,7 @@
     "soon": "即将推出",
     "less": "收起",
     "more": "更多",
+    "moreFor": "{{name}} 的更多选项",
     "copy": "复制",
     "copied": "已复制",
     "error": "出了点问题，请重试。",
@@ -781,6 +782,7 @@
     "commandsAsk": "为 {{org}} 开启命令？",
     "commandsTurnOn": "开启",
     "checkAgain": "重新检查",
+    "copyInstall": "复制安装命令",
     "lookPath": "agentes.chat 会在你的登录 shell 的 PATH 中查找。",
     "lookPathWindows": "agentes.chat 会在 PATH 中查找。",
     "stillMissing": "仍未找到 {{tool}}。运行上面的命令，然后重新检查。",
@@ -983,7 +985,8 @@
       "installerNote": "打开下载的文件：它会用新版本覆盖旧版本。",
       "keepNote": "你的服务器和设置都会保留。",
       "whatsNew": "{{version}} 的新功能",
-      "systemDetails": "系统详情"
+      "systemDetails": "系统详情",
+      "copyDetails": "复制系统详情"
     },
     "activity": {
       "title": "动态",
