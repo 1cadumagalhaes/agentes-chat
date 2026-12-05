@@ -76,6 +76,7 @@ import { ApprovalsCardView } from "@/components/RightHandApprovalsCard";
 import {
   MemberChangesCardView,
   OpenPageCardView,
+  RuleChoiceCardView,
   SettingsProposalCardView,
   WorkspaceActionCardView,
 } from "@/components/RightHandCards";
@@ -117,6 +118,7 @@ export function ActionCard({ message }: { message: Message }) {
     return <AgentProposalCardView messageId={message.id} proposerId={message.author.id} card={card} />;
   if (card.kind === "team_proposal") return <TeamPlanCardView message={message} card={card} />;
   if (card.kind === "settings_proposal") return <SettingsProposalCardView message={message} card={card} />;
+  if (card.kind === "rule_choice") return <RuleChoiceCardView message={message} card={card} />;
   if (card.kind === "approvals") return <ApprovalsCardView message={message} card={card} />;
   if (card.kind === "member_changes") return <MemberChangesCardView message={message} card={card} />;
   if (card.kind === "open_page") return <OpenPageCardView card={card} />;

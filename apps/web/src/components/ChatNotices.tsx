@@ -148,7 +148,7 @@ export function NoticeLine({ message }: { message: Message }) {
   const stopped = stoppedNoticeOf(message.meta);
   if (stopped) return <StoppedLine message={message} notice={stopped} />;
   // Another agent's request in this agent's DM, or another agent's answer with its question, its reply not here: the
-  // one talk line ("Theo asked Atlas"), never the text written for the agents; a click opens what they said.
+  // one talk line ("Theo ⇄ Atlas"), never the text written for the agents; a click opens what they said.
   const talk = talkNoticeOf(message.meta);
   if (talk)
     return <ConsultPairRow askerId={talk.askerId} items={[talk.item]} handed={talk.handed} messageId={message.id} />;

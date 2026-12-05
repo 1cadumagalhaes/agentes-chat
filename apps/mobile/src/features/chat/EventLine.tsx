@@ -54,7 +54,7 @@ export const EventLine = memo(function EventLine({
   const stopped = stoppedNoticeOf(message.meta);
   if (stopped) return <StoppedLine message={message} notice={stopped} gap={gap} />;
   if (fold?.fold === "hide") return null;
-  // Agents asking one another, folded into one line with the rows right after it ("Theo and Iris asked Atlas").
+  // Agents asking one another, folded into one line with the rows right after it ("Theo and Iris ⇄ Atlas").
   if (talk && talk.length > 1) {
     const first = talk[0] as TalkNotice;
     return (

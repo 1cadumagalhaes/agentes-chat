@@ -517,9 +517,10 @@ function RowBody({
   );
   // A card in a row of its own under the same author's words stands as far off them as in the same row.
   const cardRow = !body && !media && postedCard;
-  // Settings it proposes, or a workspace action it asks for: their card (`SettingsProposals`).
+  // Settings it proposes, a workspace action it asks for or a rule to pick: their card (`SettingsProposals`).
   const actionKind = actionCardOf(meta)?.kind;
-  const settingsCard = actionKind === "settings_proposal" || actionKind === "workspace_action";
+  const settingsCard =
+    actionKind === "settings_proposal" || actionKind === "workspace_action" || actionKind === "rule_choice";
   // In bubbles every part of a message (a bubble, a card, its thread, its reactions) stands the one gap off the part
   // above it, as consecutive bubbles do, and so does a card in a row of its own: nothing joins closer, nothing stands
   // further. The other looks give a card more room under loose words (`CHAT_RHYTHM.card`).

@@ -18,9 +18,9 @@ import { formatList } from "@agenteschat/i18n/format";
 import type { AppLocale } from "@agenteschat/i18n/locale";
 import type { Agent } from "./agents";
 import { type AccountNameRow, accountDisplayName } from "./ai-accounts/name";
-import { backgroundAiState } from "./ai-status";
+import { agentAiState, backgroundAiState } from "./ai-status";
 import { postApprovalsDigest } from "./approvals-digest";
-import { agentOwnerIds, managesAgentSql } from "./audience";
+import { agentOwnerIds, canTalkTo, managesAgentSql, speakerFor } from "./audience";
 import type { JobDeps } from "./jobs";
 import {
   inboxVisible,
@@ -38,12 +38,19 @@ import { maySql, type RolePermission } from "./permissions";
 import { personLocale } from "./requester";
 import { defineLodiLane, liveLodiSwitches } from "./right-hand-lane";
 import { knownZoneNames, knownZonesSql, lodiPrefsSql, zoneSql } from "./right-hand-prefs";
-import { lodiFor, lodiSwitches, saidKey, saidOnce } from "./right-hand-proactive";
+import { lodiFor, lodiSwitches, postFromLodi, saidKey, saidOnce } from "./right-hand-proactive";
 import { lastGoodRun, outsideRoutineFailure, routineResumeKey } from "./routine-ledger";
 import { ROUTINE_FATIGUE_LIMIT } from "./routine-state";
 import { resumeRoutineBySystem } from "./routines";
 import { openOrg } from "./standing";
-import { DEFAULT_AGENT_BUDGET_NANO_USD, monthStartUtc, budgetPeriodOf as periodOf } from "./usage";
+import { answeredSql } from "./team-week";
+import {
+  agentBudgetState,
+  DEFAULT_AGENT_BUDGET_NANO_USD,
+  effectiveAgentBudget,
+  monthStartUtc,
+  budgetPeriodOf as periodOf,
+} from "./usage";
 
 /**
  * "Cuidar da equipe": the right hand looks for what stops the team and acts. It calls no model.
@@ -59,6 +66,8 @@ import { DEFAULT_AGENT_BUDGET_NANO_USD, monthStartUtc, budgetPeriodOf as periodO
  *   once (`queueTeamWatch` when it signs out), and a Claude token that is about to end is told ahead of time.
  * - It reminds a person, once a day and never twice of the same thing, of what they left unread there for hours
  *   (`remindUnread`).
+ * - It tells a person whose messages in a channel with a responsible agent got no answer twice in a day why, in one
+ *   line in their DM with it, with a card that opens where the fix is (`tellNoReply`, cause `no_reply`).
  *
  * What was already old when it first looked (`OLD_NEWS_MS`) is nobody's news: it is neither told nor reminded of, so
  * the day it starts in a workspace is as quiet as any other.
@@ -134,6 +143,8 @@ const {
   agentBudgetPeriods,
   agentRuns,
   agents,
+  channelMembers,
+  channels,
   connectorConnections,
   dbConnections,
   machines,
@@ -143,6 +154,7 @@ const {
   outbox,
   routineRuns,
   routines,
+  routingDecisions,
 } = schema;
 
 // ── The sweep ─────────────────────────────────────────────────────────────────
@@ -285,6 +297,13 @@ export async function enqueueTeamWatches(db: Database, now: Date = new Date()): 
         and rt.updated_at < ${ago(ROUTINE_RESUME_AFTER_MS)} and rt.updated_at > ${ago(RESUME_WITHIN_MS)}`,
     },
     {
+      // A person's message nobody was given to, just now, in a channel with a responsible agent (`tellNoReply`).
+      // Hourly: a day's pattern told an hour later is as useful, and room talk nobody routes is common.
+      from: sql`routing_decisions rd join channels c on c.id = rd.channel_id
+        where rd.org_id = organizations.id and rd.created_at > ${ago(WINDOW_MS * WINDOWS_AN_HOUR)}
+          and cardinality(rd.selected_agent_ids) = 0 and c.lead_agent_id is not null`,
+    },
+    {
       // Nobody is reminded twice a day: the key is `saidKey(orgId, remindKey(userId, day))`, as `remindUnread` writes it.
       from: sql`notifications n join organization_members m on m.org_id = n.org_id and m.user_id = n.user_id
         where n.org_id = organizations.id and ${unreadAsk(at)} and ${daytime(at)}
@@ -361,6 +380,7 @@ export async function runTeamWatch(deps: JobDeps, orgId: string, now: Date = new
   await resumeCleared(deps, orgId, lodi, now);
   await tellProblems(inbox, orgId, lodi, now);
   await remindUnread(inbox, orgId, now);
+  await tellNoReply(deps, orgId, now);
 }
 
 // ── Fixes ─────────────────────────────────────────────────────────────────────
@@ -932,6 +952,163 @@ async function tellProblems(deps: NotificationDeps, orgId: string, lodi: Agent |
     if (made && names.length > 1) await rewriteNotification(deps, made.id, { count: names.length, source, latest });
     await markTold(g.userId, fresh);
   }
+}
+
+// ── Messages nobody answered ─────────────────────────────────────────────────
+
+/** How many of a person's messages in one channel, within a day, went unanswered before they are told why. */
+export const NO_REPLY_TIMES = 2;
+/** How many unanswered messages of the workspace's last day are looked at, newest first. */
+const NO_REPLY_READ = 200;
+/** Routing markers of a message that was not for an agent: for people, an ok or a thanks, or answered already. */
+const NOT_FOR_AGENTS = ["for people", "held back", "already answered by another agent"];
+/** The router's `DEFAULT_CAP` marker, written out: importing the router here would close an import cycle. */
+const DEFAULT_CAP_MARKER = "default cap";
+
+/** Why the channel's responsible agent did not answer, as `chat.body.no_reply_<reason>` says it. */
+export const NO_REPLY_REASONS = ["mention_only", "may_not_talk", "no_ai", "budget", "cap", "not_needed"] as const;
+export type NoReplyReason = (typeof NO_REPLY_REASONS)[number];
+
+/** The reasons whose fix is on the agent's page; the others' is in the channel. */
+const FIX_ON_AGENT: ReadonlySet<NoReplyReason> = new Set(["may_not_talk", "no_ai", "budget"]);
+
+/**
+ * Cause `no_reply`: a person whose messages in a channel with a responsible agent got no answer from anyone at least
+ * `NO_REPLY_TIMES` times in the last day hears why from the right hand, once, in their DM with it: one line naming the
+ * agent and the channel with the reason as things are now (`NoReplyReason`), and a card that opens where the fix is
+ * (the channel, or the agent's page). Messages for people, an ok, and ones another agent answered don't count. Once
+ * for each person, channel and reason, and one such line a person a day.
+ */
+async function tellNoReply(deps: JobDeps, orgId: string, now: Date): Promise<number> {
+  const { db } = deps;
+  // Loaded here: at load time it would close an import cycle through the router.
+  const { operatorUnanswered } = await import("./operator-runs");
+  const found = await operatorUnanswered(
+    db,
+    orgId,
+    { from: new Date(now.getTime() - DAY_MS), to: now, limit: NO_REPLY_READ },
+    now,
+  );
+  const unrouted = (found?.messages ?? []).filter(
+    (m) => m.authorUserId && (m.outcome === "nobody_picked" || m.outcome === "no_ai"),
+  );
+  if (unrouted.length === 0) return 0;
+  // What someone else, a person included, answered is no unanswered message.
+  const answered = new Set(
+    rowsOf<{ id: string }>(
+      await db.execute(sql`select q.id from messages q where q.org_id = ${orgId}
+        and q.created_at >= ${new Date(now.getTime() - DAY_MS).toISOString()}::timestamptz
+        and q.id = any(${`{${unrouted.map((m) => m.id).join(",")}}`}::uuid[]) and ${answeredSql}`),
+    ).map((r) => r.id),
+  );
+  const messages = unrouted.filter((m) => !answered.has(m.id));
+  if (messages.length === 0) return 0;
+  const [decisions, leads] = await Promise.all([
+    db
+      .select({ messageId: routingDecisions.messageId, reason: routingDecisions.reason })
+      .from(routingDecisions)
+      .where(
+        and(
+          eq(routingDecisions.orgId, orgId),
+          inArray(
+            routingDecisions.messageId,
+            messages.map((m) => m.id),
+          ),
+        ),
+      ),
+    db
+      .select({ id: channels.id, name: channels.name, leadId: channels.leadAgentId })
+      .from(channels)
+      .where(
+        and(
+          eq(channels.orgId, orgId),
+          eq(channels.kind, "channel"),
+          isNull(channels.archivedAt),
+          sql`${channels.leadAgentId} is not null`,
+          inArray(channels.id, [...new Set(messages.map((m) => m.channelId))]),
+        ),
+      ),
+  ]);
+  const markersOf = new Map(decisions.map((d) => [d.messageId, (d.reason ?? "").split("; ")]));
+  const groups = new Map<string, { userId: string; channelId: string; count: number; capped: boolean }>();
+  for (const m of messages) {
+    const markers = markersOf.get(m.id) ?? [];
+    if (!leads.some((c) => c.id === m.channelId) || markers.some((k) => NOT_FOR_AGENTS.includes(k))) continue;
+    const key = `${m.authorUserId}:${m.channelId}`;
+    const g = groups.get(key) ?? { userId: m.authorUserId as string, channelId: m.channelId, count: 0, capped: false };
+    g.count++;
+    g.capped ||= markers.includes(DEFAULT_CAP_MARKER);
+    groups.set(key, g);
+  }
+  const day = now.toISOString().slice(0, 10);
+  let told = 0;
+  for (const g of [...groups.values()].sort((a, b) => b.count - a.count)) {
+    if (g.count < NO_REPLY_TIMES) continue;
+    const channel = leads.find((c) => c.id === g.channelId);
+    const [lead] = channel?.leadId
+      ? await db
+          .select()
+          .from(agents)
+          .where(and(eq(agents.orgId, orgId), eq(agents.id, channel.leadId), isNull(agents.archivedAt)))
+      : [];
+    if (!channel || !lead) continue;
+    const reason = await noReplyReason(deps, lead, g.channelId, g.userId, g.capped);
+    if (!reason) continue;
+    const key = `team_watch.no_reply:${g.userId}:${g.channelId}:${reason}`;
+    const [said] = await db
+      .select({ id: outbox.id })
+      .from(outbox)
+      .where(eq(outbox.dedupeKey, saidKey(orgId, key)));
+    if (said) continue;
+    if (!(await saidOnce(db, orgId, `team_watch.no_reply:${g.userId}:${day}`))) continue;
+    await saidOnce(db, orgId, key);
+    const posted = await postFromLodi(deps, orgId, g.userId, {
+      bodyCode: `no_reply_${reason}`,
+      bodyParams: { agent: lead.name, channel: channel.name },
+      meta: {
+        actionCard: {
+          kind: "open_page",
+          forUserId: g.userId,
+          params: FIX_ON_AGENT.has(reason)
+            ? { page: "agent", agentId: lead.id, why: "" }
+            : { page: "channel", channelId: channel.id, why: "" },
+        },
+      },
+      push: false,
+    });
+    if (posted) told++;
+  }
+  return told;
+}
+
+/**
+ * Why `lead` doesn't answer this person's messages in the channel, as things are now: it answers there only when
+ * mentioned, may not talk to them, has no AI, or spent its month's budget; else the hour's cap held it (`capped`), or
+ * the router read the messages as needing no agent. Null: it is no longer in the channel.
+ */
+async function noReplyReason(
+  deps: JobDeps,
+  lead: Agent,
+  channelId: string,
+  userId: string,
+  capped: boolean,
+): Promise<NoReplyReason | null> {
+  const { db } = deps;
+  const [seat] = await db
+    .select({ autoReply: channelMembers.autoReply })
+    .from(channelMembers)
+    .where(and(eq(channelMembers.channelId, channelId), eq(channelMembers.agentId, lead.id)));
+  if (!seat) return null;
+  if (!seat.autoReply) return "mention_only";
+  if (!canTalkTo(lead, userId, await speakerFor(db, lead.orgId, userId))) return "may_not_talk";
+  const ai = await agentAiState({ db, gateway: deps.gateway, machines: deps.machines ?? null }, lead);
+  if (ai.state === "no_ai") return "no_ai";
+  const [budget, spent] = await Promise.all([
+    effectiveAgentBudget(db, lead),
+    agentBudgetState(db, lead.orgId, lead.id),
+  ]);
+  if (budget > 0 && spent.spentNanoUsd >= budget) return "budget";
+  return capped ? "cap" : "not_needed";
 }
 
 // ── Reminders ─────────────────────────────────────────────────────────────────

@@ -1,5 +1,5 @@
 {
-  "id": "2c193ef5-5c8e-437c-925c-4a09dc75edaa",
+  "id": "43aa1c3f-c45e-4ed1-b72a-3bfd4ab63acc",
   "prevId": "f174bd02-0b70-45c7-a5aa-26ee720f723d",
   "version": "7",
   "dialect": "postgresql",
@@ -2530,13 +2530,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
-        },
-        "product_analytics": {
-          "name": "product_analytics",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
         },
         "created_at": {
           "name": "created_at",

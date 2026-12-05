@@ -624,6 +624,8 @@
   padding: var(--space-2) var(--space-3);
   overflow: hidden;
   zoom: 0.58;
+  /* A turn's cut corner stays the conversation's 5px: zoomed with the rest it drops under 3px and reads as clipped. */
+  --own-cut: calc(5px / 0.58);
 }
 .chat-look__mini .ac-msg {
   content-visibility: visible;
@@ -691,6 +693,7 @@
   height: auto;
   padding-block: 10px;
   zoom: 1;
+  --own-cut: inherit;
 }
 .chat-look__mini--end .channel__messages {
   position: absolute;

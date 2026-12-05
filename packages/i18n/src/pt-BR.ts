@@ -105,14 +105,9 @@ export const ptBR = {
     everyoneName: "Todos",
     orderHint:
       "Quem está mais alto gerencia os cargos e as pessoas de baixo. A cor do nome de cada pessoa vem do cargo mais alto dela. Arraste para mudar a ordem.",
-    reorder: "Mudar ordem",
-    reorderDone: "Pronto",
-    moveUp: "Subir {{name}}",
-    moveDown: "Descer {{name}}",
     back: "Cargos",
     people_one: "{{count}} pessoa",
     people_other: "{{count}} pessoas",
-    canDo: "O que quem é {{name}} pode fazer",
     administrator: "Administrador",
     administratorDesc: "Pode tudo, menos o que é só do dono.",
     levels: {
@@ -122,29 +117,10 @@ export const ptBR = {
       manage: "Gerenciar",
       custom: "Personalizado",
     },
-    levelsOf: "Nível em {{area}}",
-    adjust: "Ajustar {{area}} item por item",
-    areaFoot: "Em cada área, o que soma ao que Todos já podem. “Ajustar” mostra item por item.",
-    areaFootBase: "Em cada área, um nível. “Ajustar” mostra item por item.",
-    fromEveryone: "Vem de Todos",
-    fromAdmin: "Vem de Administrador",
     viaAdmin: "Tudo, por ser Administrador",
     nothing: "Nada",
     computer: {
       title: "Computadores dos agentes",
-      levels: { none: "Nenhum", browser: "Só o navegador", full: "Computador inteiro" },
-      /** A role but Todos: on every agent of the workspace. */
-      every: {
-        none: "Só o que Todos já podem",
-        browser: "O navegador de qualquer agente e os pedidos de login, nunca a tela inteira nem o terminal",
-        full: "A tela inteira, o controle e o terminal de qualquer agente",
-      },
-      /** Todos: on the agents each person is responsible for, the computers they connected and when asked. */
-      own: {
-        none: "Ninguém vê nem usa os computadores ou navegadores dos agentes, nem os pedidos de login",
-        browser: "O navegador dos próprios agentes e os pedidos de login feitos à pessoa, nunca a tela inteira",
-        full: "A tela inteira e o terminal dos próprios agentes e dos computadores que a pessoa conectou",
-      },
       /** The five steps of one choice, as the select shows the one chosen. */
       steps: {
         off: "Não usa",
@@ -168,7 +144,6 @@ export const ptBR = {
     },
     everyoneNote: "Vale para toda pessoa do workspace. Os outros cargos só somam a isto.",
     summary: {
-      owner: "Pode tudo, sempre. Todo workspace tem pelo menos um dono.",
       admin: "Pode tudo, menos o que é só do dono.",
       extra: "Além do que Todos podem: {{list}}.",
       none: "Ainda nada além do que Todos podem.",
@@ -189,13 +164,10 @@ export const ptBR = {
       foot: "Todo workspace tem pelo menos um dono.",
     },
     peopleTitle: "Pessoas",
-    peopleSub_one: "{{count}} pessoa com {{name}}",
-    peopleSub_other: "{{count}} pessoas com {{name}}",
     addPeople: "Adicionar pessoas",
     remove: "Tirar",
     removeOf: "Tirar {{person}} de {{name}}",
     nobody: "Ninguém com {{name}} ainda.",
-    everyonePeople: "Toda pessoa do workspace tem Todos.",
     soleOwner: "O único dono não deixa o cargo. Passe a posse a outra pessoa antes.",
     lookTitle: "Nome, cor e ícone",
     name: "Nome",
@@ -222,7 +194,6 @@ export const ptBR = {
       everyone: "Todos tem sempre esse nome e ícone.",
     },
     newTitle: "Criar cargo",
-    newSub: "Depois dá para mudar tudo.",
     namePlaceholder: "Ex.: Suporte",
     startFrom: "Começar de",
     templates: {
@@ -245,7 +216,6 @@ export const ptBR = {
     addCount_other: "Adicionar {{count}}",
     added_one: "1 pessoa com {{name}}",
     added_other: "{{count}} pessoas com {{name}}",
-    rolesOf: "Cargos de {{name}}",
     rolesCta: "Cargos",
     aboveYou: "Acima do seu cargo",
     /** Settings › Cargos (ADR 0085, addendum of 2026-11-13): the list, a cargo's page and its tabs. */
@@ -2236,8 +2206,6 @@ export const ptBR = {
     copyImage: "Copiar imagem",
     imageCopied: "Imagem copiada.",
     copyImageFailed: "Não foi possível copiar a imagem. Use Baixar.",
-    conversation: "Conversar",
-    agentPage: "Ver página",
     back: "Voltar",
     forward: "Avançar",
     reload: "Recarregar",
@@ -3789,6 +3757,15 @@ export const ptBR = {
       skillOn: "Ligada",
       skillOff: "Desligada",
     },
+    rules: {
+      spreadTitle: "Uma regra para todos os agentes",
+      conflictTitle: "Instruções que não batem",
+      applyAll: "Aplicar a todos",
+      justAgent: "Só {{agent}}",
+      appliedAll: "Aplicada a todos os agentes",
+      keptFor: "Mantida só para {{agent}}",
+      picked: "Escolhida: {{label}}",
+    },
     remove: {
       archiveTitle_one: "Arquivar {{count}} agente?",
       archiveTitle_other: "Arquivar {{count}} agentes?",
@@ -3891,7 +3868,7 @@ export const ptBR = {
     suggestions_one: "{{count}} sugestão",
     suggestions_other: "{{count}} sugestões",
     stat: {
-      done: "tarefas feitas",
+      done: "execuções concluídas",
       stuck: "travaram",
       waiting: "esperam você",
       budget: "de {{budget}} no mês",
@@ -3997,6 +3974,9 @@ export const ptBR = {
     },
     skip: "Dispensar",
     skipped: "Dispensada",
+    less: "Menos disso",
+    lessDone: "Sem mais avisos assim. Para voltar, me peça.",
+    keepDaily: "Manter diário",
     why: {
       idle: "Sem trabalho há 4 semanas, sem rotina e sem tarefa aberta.",
       lightWork: "O trabalho é leve o bastante para um modelo menor.",
@@ -6845,9 +6825,6 @@ export const ptBR = {
   },
   agentPage: {
     work: {
-      sentenceMember: "Pensa com <brain/><end>.</end>",
-      sentenceCloud: "Pensa com <brain/> na <computer/> e <browser/><end>.</end>",
-      sentenceMachine: "Pensa com <brain/> no <computer/> e <browser/><end>.</end>",
       cell: {
         label: "Como trabalha",
         computer: "Trabalha no",
@@ -7188,8 +7165,6 @@ export const ptBR = {
           fullWait_female: "Nesta conta a {{name}} espera até o plano renovar.",
           switchTo: "Trocar para {{label}}",
           seeUsage: "Ver uso",
-          modelTitle: "Modelo do {{name}}",
-          modelTitle_female: "Modelo da {{name}}",
           moreTitle: "Mais opções do {{name}}",
           moreTitle_female: "Mais opções da {{name}}",
           /** A line under More options where several computers can run it. */
@@ -7302,7 +7277,6 @@ export const ptBR = {
     undo: "Desfazer",
     undoLabel: "Desfazer: {{what}}",
     before: "Antes:",
-    change: "Mudar",
     empty: "(vazio)",
     none: "Nenhum",
     changesCount_one: "{{count}} alteração",
@@ -7339,7 +7313,6 @@ export const ptBR = {
     perMonth: "{{amount}}/mês",
     budgetDefault: "Padrão do workspace",
     budgetDefaultAmount: "Padrão ({{amount}})",
-    tier: { "1": "Mais barato", "2": "Custo médio", "3": "Mais caro" },
     lock: {
       admins: "Só admins mudam",
       adminsKeeper: "Só {{keeper}} muda",
@@ -7375,35 +7348,15 @@ export const ptBR = {
       ownerAccessKeeper: "Só {{keeper}} dá ou tira acessos e repositórios.",
       ownerAccessPersonal: "Só quem cuida daqui dá ou tira acessos e repositórios.",
     },
-    status: {
-      idle: "Disponível",
-      idleSub: "Responde quando chamam por @{{handle}}",
-      working: "Trabalhando",
-      workingIn: "Trabalhando no #{{channel}}",
-      using: "usando {{tool}}",
-      waiting: "Esperando aprovação",
-      pending_one: "{{count}} pedido",
-      pending_other: "{{count}} pedidos",
-    },
     numbers: {
-      runs_one: "{{count}} execução em {{month}}",
-      runs_other: "{{count}} execuções em {{month}}",
       budget: "{{percent}} do orçamento usado",
-      lessons_one: "{{count}} lição aprendida",
-      lessons_other: "{{count}} lições aprendidas",
     },
     stats: {
-      runs: "Execuções em {{month}}",
       failures_zero: "nenhuma falha",
       failures_one: "{{count}} falha",
       failures_other: "{{count}} falhas",
-      spent: "Gasto em {{month}}",
       of: "de {{amount}}",
       budget: "Orçamento do mês",
-      used: "usado",
-      lessons: "Lições aprendidas",
-      facts_one: "e {{count}} fato",
-      facts_other: "e {{count}} fatos",
     },
     copyHandle: "Copiar @{{handle}}",
     copied: "@{{handle}} copiado.",
@@ -7458,8 +7411,6 @@ export const ptBR = {
       spentOf: "{{spent}} de {{limit}} em {{month}}",
       percent: "{{percent}} do orçamento do agente",
       percentDefault: "{{percent}} do orçamento padrão do workspace",
-      warnsOwner: "Aviso para {{name}} em 80%.",
-      warnsAdmins: "Aviso para os admins em 80%.",
     },
     instructions: {
       showDiff: "Ver o que mudou",
@@ -7473,12 +7424,10 @@ export const ptBR = {
       filters: { all: "Todos", on: "Com acesso", ask: "Pedem aprovação" },
       /** Opens the three levels, for every connector at once. */
       setAll: "Mudar todos",
-      connectors: "Conectores da {{org}}",
       connectorsPersonal: "Os seus conectores",
       builtin: "Nativos do agentes",
       noMatch: "Nada com “{{q}}”",
       noneHere: "Nada neste filtro",
-      library: "Biblioteca de skills",
       fineTune: "O ajuste fino, ferramenta por ferramenta, fica no conector. Aqui é um nível por app.",
       always: {
         title: "Aprovado sempre",
@@ -7555,27 +7504,11 @@ export const ptBR = {
         everyoneIn: "Todo mundo em #{{channel}}",
         everyone: "Todo mundo que pode ver",
       },
-      skills: "Skills que criou",
-      skillUses_zero: "nunca carregada",
-      skillUses_one: "carregada uma vez",
-      skillUses_other: "carregada {{count}} vezes",
-      view: "Ver",
-      hide: "Esconder",
-      undoChange: "Desfazer última mudança",
-      undone: "Voltou a como era antes da última mudança.",
-      lock: "Travar",
-      unlock: "Destravar",
-      locked: "Travada",
-      share: "Dar a outros agentes",
-      archivedSkill: "Arquivada por falta de uso",
-      restore: "Restaurar",
     },
     activity: {
       title: "Execuções",
       runs: "Execuções",
-      inMonth: "em {{month}}",
       tokens: "Tokens",
-      tokensHelp: "entrada e saída",
       perDay: "execuções por dia",
       monthLabel: "O mês de {{month}}",
       chartLabel_one: "{{count}} execução em {{month}}, por dia",
@@ -13122,7 +13055,6 @@ export const ptBR = {
     agent: "agente",
     agentRole: "agente · {{role}}",
     person: "mensagem direta",
-    settings: "configurações",
     page: "página",
     newConversation: "nova conversa",
     askLabel: "{{name}}, {{text}}",
@@ -13266,7 +13198,6 @@ export const ptBR = {
       commits: "Commits",
       noCommits: "Nenhum commit desde {{base}} ainda.",
       more: "E commits mais antigos.",
-      back: "Voltar",
       split: "Lado a lado",
       none: "Nada mudou aqui.",
       tooLarge: "Grande demais para mostrar aqui. Os arquivos que mudaram estão listados.",
@@ -13358,7 +13289,6 @@ export const ptBR = {
       more: "Ver o pedido",
       open: "Abrir sessão",
       here: "Fazer aqui",
-      opening: "Abrindo a sessão…",
       opened: "Você abriu a sessão",
       openedBy: "{{name}} abriu a sessão",
       keptHere: "Você preferiu fazer aqui",
@@ -16584,6 +16514,8 @@ export const ptBR = {
       find_agent: "Encontrar agente",
       read_agent: "Ler configuração do agente",
       why_no_answer: "Ver por que um agente não respondeu",
+      explain_agent: "Ver a configuração de um agente",
+      explain_routine: "Ver uma rotina",
       ask_user: "Fazer uma pergunta",
       ask_choices: "Oferecer opções",
       request_approval: "Pedir aprovação",
@@ -16842,7 +16774,6 @@ export const ptBR = {
     },
     composioHelp:
       "Você entra na página da Composio, em inglês, e volta para cá. A permissão do {{name}} aparece como “Composio”.",
-    or: "ou",
     withKey: "Conectar com uma chave de API",
     needsKey: "Este servidor não aceita OAuth. Conecte com uma chave de API.",
     notApproved:
@@ -20736,12 +20667,7 @@ export const ptBR = {
     working: "Em segundo plano",
   },
   agentTalk: {
-    asked_one: "{{from}} pediu ao {{to}}",
-    asked_other: "{{from}} pediram ao {{to}}",
-    asked_female_one: "{{from}} pediu à {{to}}",
-    asked_female_other: "{{from}} pediram à {{to}}",
-    askedGroup_one: "{{from}} pediu a {{to}}",
-    askedGroup_other: "{{from}} pediram a {{to}}",
+    talking: "{{from}} conversando com {{to}}",
   },
   chat: {
     request: { asksYou: "{{name}} pergunta a você" },
@@ -21374,6 +21300,25 @@ export const ptBR = {
       autonomy_digest_other: "{{count}} alertas pareciam conhecidos ou inofensivos, então não trabalhei neles:",
       team_week: "Como foi a semana do time, de {{from}} a {{to}}",
       team_day: "Como foi o dia do time, até {{day}}",
+      /** A linha do braço direito quando as mensagens de uma pessoa num canal com responsável ficaram sem resposta duas vezes no dia. */
+      no_reply_mention_only:
+        "Suas mensagens em #{{channel}} ficaram sem resposta hoje. Lá, {{agent}} só responde com menção. Mencione {{agent}}, ou deixe {{agent}} responder por conta própria nos membros do canal.",
+      no_reply_may_not_talk:
+        "Suas mensagens em #{{channel}} ficaram sem resposta hoje. {{agent}}, responsável pelo canal, não pode falar com você. Quem cuida de {{agent}} pode te incluir na página do agente.",
+      no_reply_no_ai:
+        "Suas mensagens em #{{channel}} ficaram sem resposta hoje. {{agent}}, responsável pelo canal, está sem IA para pensar agora. Conecte uma na página do agente.",
+      no_reply_budget:
+        "Suas mensagens em #{{channel}} ficaram sem resposta hoje. {{agent}}, responsável pelo canal, usou todo o orçamento do mês. Quem cuida de {{agent}} pode aumentar na página do agente.",
+      no_reply_cap:
+        "Suas mensagens em #{{channel}} ficaram sem resposta hoje. O canal chegou ao limite por hora de respostas que ninguém pediu pelo nome. Mencione {{agent}} para ter uma.",
+      no_reply_not_needed:
+        "Suas mensagens em #{{channel}} ficaram sem resposta hoje. Pareceram não precisar de um agente, então {{agent}} não respondeu. Mencione {{agent}} para ter uma resposta.",
+      lodi_slowed:
+        "Notei que os resumos diários não estão ajudando, então vou escrever menos. Quando algo precisar de você, aviso no mesmo dia.",
+      weekly_check_stopped:
+        "Parei a sua rotina de check semanal. O cartão semanal que mando às sextas já cobre isso, com números tirados direto dos registros. Se quiser a rotina de volta, me peça.",
+      weekly_check_stoppedDaily:
+        "Parei a sua rotina de check semanal. O seu resumo diário já avisa quando algo precisa de você. Se quiser a rotina de volta, me peça.",
       autonomy_loop:
         "Parei de trabalhar nisso por conta própria. Voltou {{count}} vezes em um dia ({{title}}). Me diz como você quer que eu trate.",
       mission_plan: "Plano para “{{title}}” no {{computer}}",
@@ -21524,6 +21469,8 @@ export const ptBR = {
         "Você acabou de entrar na {{org}}. **Do que você cuida por aqui?** Me conta e eu monto seu primeiro agente com você.",
       welcome_member_agent:
         "Você acabou de entrar na {{org}}, e o seu primeiro agente já está no time. Quando precisar de mim, é só chamar.",
+      rule_spread: 'Você pediu a {{agent}}: "{{rule}}". Vale para todos os {{total}} agentes?',
+      rule_conflict: "As instruções de {{agents}} dizem coisas diferentes. Qual vale?",
       action_open_page: "Abrir uma tela",
       action_voice_setup: "Ligar as mensagens de voz",
       calendar_proposal: "Proposta de evento: {{title}}",
@@ -22875,7 +22822,6 @@ export const ptBR = {
     agentWaiting: "O {{name}} começa a usar assim que ele ficar pronto.",
     agentWaiting_female: "A {{name}} começa a usar assim que ele ficar pronto.",
     managedHint: "O computador do próprio workspace: sempre ligado, com um usuário só dele para cada agente.",
-    continue: "Pode seguir enquanto isso.",
     eta: {
       minutes_one: "Falta cerca de 1 min",
       minutes_other: "Faltam uns {{count}} min",
@@ -24374,15 +24320,9 @@ export const ptBR = {
     /** Said by the agents on the sky to the person who paid, by their first name. `hi`: their name isn't known. */
     hello: "Oi, {{first}}",
     hi: "Oi",
-    /** The right hand's line beside the onboarding, once the plan is on, with the computer as it is. */
-    say: "Estamos todos aqui. Vamos ao trabalho.",
-    sayOn: "Estamos todos aqui e o computador está ligado. Vamos ao trabalho.",
-    sayStarting: "Estamos todos aqui. Avisamos quando o computador estiver ligado.",
     /** The one way on: the step that comes next, or the first conversation. */
     next: {
       ai: "Conectar uma IA",
-      people: "Convidar pessoas",
-      open: "Entrar no workspace",
       talk: "Falar com {{name}}",
     },
   },

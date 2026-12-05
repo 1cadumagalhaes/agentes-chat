@@ -2,7 +2,13 @@ import type { ThreadAction, ThreadInfo } from "@agenteschat/client";
 import { keys, useThreadMutation } from "@agenteschat/client";
 import { type ThreadWorkState, threadWorkState, threadWorkWord } from "@agenteschat/client/lib/agent-work";
 import { errorText } from "@agenteschat/client/lib/errors";
-import { stopThreadWork, type ThreadStatus, threadStatus, threadTitle } from "@agenteschat/client/lib/threads";
+import {
+  hasThreadWork,
+  stopThreadWork,
+  type ThreadStatus,
+  threadStatus,
+  threadTitle,
+} from "@agenteschat/client/lib/threads";
 import { Button, Chip, Dialog, DialogFooter, type IconName } from "@agenteschat/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
@@ -138,14 +144,14 @@ export function useThreadControls() {
 
   /** Asks first when someone is still working in a thread that would close or be archived. */
   const request = (threads: ThreadInfo[], action: ThreadAction) => {
-    if ((action === "close" || action === "archive") && threads.some((x) => x.working)) {
+    if ((action === "close" || action === "archive") && threads.some(hasThreadWork)) {
       setAsking({ threads, action });
       return;
     }
     void run(threads, action);
   };
 
-  const working = asking?.threads.filter((x) => x.working) ?? [];
+  const working = asking?.threads.filter(hasThreadWork) ?? [];
   const dialog = (
     <Dialog
       open={Boolean(asking)}

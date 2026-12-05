@@ -45,6 +45,7 @@ import { SheetHostProvider } from "../shared/SheetHost";
 import { FAB_HERE, openNew, useTabHeader } from "../shared/tabHeader";
 import { alongInAccessory } from "../work-along/logic";
 import { useHasWorkAlong } from "../work-along/WorkAlong";
+import { useSwipeToYouFrame } from "../you-sky/SwipeToYou";
 import { ChatsSplit, OpenFirstChat, SplitHandoff } from "./ChatsSplit";
 import { ConfirmEmailNotice } from "./ConfirmEmailNotice";
 import { DeletingNotice } from "./DeletingNotice";
@@ -207,6 +208,8 @@ function Home() {
     if (keys.size > 0) setFresh(keys);
   }, [focused]);
   const tabHeader = useTabHeader();
+  // A swipe to the right opens You through the workspace's sky (ADR 0035); the bar's mark plays the same.
+  const swipeToYou = useSwipeToYouFrame();
   const dir = useDirectory();
   // A team's Conversas lists its conversations by latest activity or by the person's sections: the choice is a glass button beside
   // "+" that opens the system's menu (Android: the app's picker, beside the mark, "+" being the FAB). Its icon stays
@@ -563,6 +566,7 @@ function Home() {
       backdrop={empty || failed ? undefined : <GreetingSky />}
       below={empty || failed ? undefined : <Greeting after={ask} />}
       pull={pull}
+      frame={swipeToYou}
       // Android: "Novo" is the extended FAB over the list's foot (no "+" in the bar), in the screen's fixed layer over
       // its foot, which hands it the list: it folds to its glyph once the large title has scrolled away. The list keeps
       // its room at its end.

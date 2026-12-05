@@ -6,7 +6,7 @@ setupDom();
 import type { Message, RunConsultation, WorkView } from "@agenteschat/client";
 import { act, cleanup, fireEvent } from "@testing-library/react";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedDm, seedState } from "./fake-api";
-import { renderApp, settle } from "./render";
+import { renderApp, settle, talkWords } from "./render";
 
 afterEach(() => cleanup());
 
@@ -89,12 +89,12 @@ const open = async (state: ReturnType<typeof seedState>) => {
   return r;
 };
 const row = () => document.querySelector(".talk-line") as HTMLElement | null;
-const words = () => row()?.querySelector(".ac-eventpill__text")?.textContent;
+const words = () => talkWords(row());
 
 describe("another agent's request in my DM with the agent it went to", () => {
-  test("one quiet line: 'Atlas pediu à Ada', no subject, place, 'por você' or time; a click opens the exchange", async () => {
+  test("one quiet line: 'Atlas ⇄ Ada', no subject, place, 'por você' or time; a click opens the exchange", async () => {
     await open(withHandOff("answered"));
-    expect(words()).toBe("Atlas pediu à Ada");
+    expect(words()).toBe("Atlas ⇄ Ada");
     expect(row()?.textContent).not.toContain("por você");
     expect(row()?.textContent).not.toContain("#eng");
     expect(row()?.textContent).not.toContain("Relatório de vendas de outubro");
@@ -109,7 +109,7 @@ describe("another agent's request in my DM with the agent it went to", () => {
 
   test("while it is out, the line says nothing about its state (its working line does)", async () => {
     await open(withHandOff("open"));
-    expect(words()).toBe("Atlas pediu à Ada");
+    expect(words()).toBe("Atlas ⇄ Ada");
     expect(row()?.querySelector(".ac-eventpill__state")).toBeNull();
   });
 
@@ -125,7 +125,7 @@ describe("another agent's request in my DM with the agent it went to", () => {
     (globalThis as { geometrySnapshot?: () => void }).geometrySnapshot?.();
   });
 
-  test("several requests in a row, from Atlas and Iris: one line, 'Atlas e Iris pediram à Ada'", async () => {
+  test("several requests in a row, from Atlas and Iris: one line, 'Atlas e Iris ⇄ Ada'", async () => {
     const state = withHandOff("answered");
     const atlas = state.agents.find((a) => a.id === ATLAS_ID);
     if (atlas) state.agents.push({ ...atlas, id: "agent-iris", name: "Iris", handle: "iris" });
@@ -145,7 +145,7 @@ describe("another agent's request in my DM with the agent it went to", () => {
     });
     await open(state);
     expect(document.querySelectorAll(".talk-line")).toHaveLength(1);
-    expect(words()).toBe("Atlas e Iris pediram à Ada");
+    expect(words()).toBe("Atlas e Iris ⇄ Ada");
   });
 
   test("beside a handed line in the same DM: each hand-off drawn once, neither hiding the other", async () => {
@@ -196,9 +196,7 @@ describe("another agent's request in my DM with the agent it went to", () => {
     } as Message);
     await open(state);
     // The request to Ada, then the work Ada handed Atlas under her reply: two talk lines, each drawn once.
-    const lines = [...document.querySelectorAll(".talk-line")].map(
-      (l) => l.querySelector(".ac-eventpill__text")?.textContent,
-    );
-    expect(lines).toEqual(["Atlas pediu à Ada", "Ada pediu ao Atlas"]);
+    const lines = [...document.querySelectorAll(".talk-line")].map(talkWords);
+    expect(lines).toEqual(["Atlas ⇄ Ada", "Ada ⇄ Atlas"]);
   });
 });

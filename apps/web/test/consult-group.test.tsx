@@ -7,7 +7,7 @@ import type { Message, RunConsultation, WorkView } from "@agenteschat/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { askOf, type PendingAsk } from "@/components/RequestCard";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, LODI_ID, ORG_ID, seedState, withRightHand } from "./fake-api";
-import { renderApp, screen, settle } from "./render";
+import { renderApp, screen, settle, talkWords as words } from "./render";
 
 afterEach(() => cleanup());
 
@@ -167,9 +167,8 @@ const asked = () =>
   screen()
     .getAllByRole("article")
     .find((a) => a.textContent?.includes("Pedi a parte de juros")) as HTMLElement;
-/** The talk line ("Ada pediu ao Atlas"), right before the reply that asked. */
+/** The talk line ("Ada ⇄ Atlas"), right before the reply that asked. */
 const row = () => document.querySelector(".talk-line") as HTMLElement | null;
-const words = (r: Element | null | undefined) => r?.querySelector(".ac-eventpill__text")?.textContent;
 const state$ = (r: Element | null | undefined) => r?.querySelector(".ac-eventpill__state");
 const rowButton = () => row()?.querySelector("button") as HTMLElement;
 const typingBar = () => document.querySelector(".ac-typing") as HTMLElement;
@@ -182,12 +181,17 @@ const push = (socket: { push: (f: unknown) => void }, event: Record<string, unkn
 const asking = { type: "agent.consulting", runId: RUN, agentId: ADA_ID, consultedAgentId: ATLAS_ID };
 
 describe("the talk line before the reply that asked (ConsultPairRow)", () => {
-  test("still out: the two faces, 'Ada pediu ao Atlas' and 'perguntando', right before the reply; no subject, clock or answer", async () => {
+  test("still out: the two faces, 'Ada ⇄ Atlas' and 'perguntando', right before the reply; no subject, clock or answer", async () => {
     await open(withAsk([consultation({})]));
     const r = row() as HTMLElement;
     expect(r).not.toBeNull();
     expect(asked().previousElementSibling).toBe(r);
-    expect(words(r)).toBe("Ada pediu ao Atlas");
+    expect(words(r)).toBe("Ada ⇄ Atlas");
+    // The arrows are the kit's icon, never a character, and say the whole line to a screen reader.
+    expect(r.textContent).not.toContain("⇄");
+    const arrows = r.querySelector("svg.talk-line__arrows");
+    expect(arrows?.getAttribute("role")).toBe("img");
+    expect(arrows?.getAttribute("aria-label")).toBe("Ada conversando com Atlas");
     expect(r.querySelectorAll(".ac-avatar")).toHaveLength(2);
     expect(state$(r)?.textContent).toBe("perguntando");
     expect(state$(r)?.classList.contains("ac-eventpill__state--working")).toBe(true);
@@ -217,7 +221,7 @@ describe("the talk line before the reply that asked (ConsultPairRow)", () => {
     expect(panelLabel()).toBe("Conversa entre Ada e Atlas");
   });
 
-  test("several agents asked fold into one line: their faces, 'Ada pediu a Atlas e Iris', the count while out", async () => {
+  test("several agents asked fold into one line: their faces, 'Ada ⇄ Atlas e Iris', the count while out", async () => {
     const state = withAsk([consultation({}), consultation({ id: "q2", consultedAgentId: "agent-iris" })]);
     const atlas = state.agents.find((a) => a.id === ATLAS_ID);
     if (atlas) state.agents.push({ ...atlas, id: "agent-iris", name: "Iris", handle: "iris" });
@@ -225,12 +229,12 @@ describe("the talk line before the reply that asked (ConsultPairRow)", () => {
     expect(document.querySelectorAll(".talk-line")).toHaveLength(1);
     const r = row() as HTMLElement;
     expect(r.querySelectorAll(".ac-eventpill__mark .ac-avatar")).toHaveLength(3);
-    expect(words(r)).toBe("Ada pediu a Atlas e Iris");
+    expect(words(r)).toBe("Ada ⇄ Atlas e Iris");
     expect(state$(r)?.textContent).toBe("0 de 2");
     // No preview anywhere: not in a title, not read out.
     expect(rowButton().getAttribute("title")).toBeNull();
     expect(rowButton().getAttribute("aria-description")).toBeNull();
-    expect(rowButton().getAttribute("aria-label")).toBe("Ada pediu a Atlas e Iris, 0 de 2");
+    expect(rowButton().getAttribute("aria-label")).toBe("Ada conversando com Atlas e Iris, 0 de 2");
   });
 
   test("the row of several opens them all: named as the row, one choice per agent saying where it stands", async () => {
@@ -281,9 +285,7 @@ describe("the talk line before the reply that asked (ConsultPairRow)", () => {
     atlas.name = "Especialista em Faturamento Recorrente";
     state.agents.push({ ...atlas, id: "agent-iris", name: "Iris", handle: "iris" });
     await open(state);
-    expect(words(row())).toBe(
-      "Assistente de Atendimento ao Cliente pediu a Especialista em Faturamento Recorrente e Iris",
-    );
+    expect(words(row())).toBe("Assistente de Atendimento ao Cliente ⇄ Especialista em Faturamento Recorrente e Iris");
   });
 
   test("waiting on a person, for its computer, on what it handed on: a short word in the same slot, never amber", async () => {
@@ -589,7 +591,7 @@ describe("the talk line before the reply that asked (ConsultPairRow)", () => {
         .filter((a) => a.textContent?.includes("Ada, a curva")),
     ).toEqual([]);
     const stand = document.querySelector('.talk-line[data-message-id="msg-atlas-said"]') as HTMLElement;
-    expect(words(stand)).toBe("Ada pediu ao Atlas");
+    expect(words(stand)).toBe("Ada ⇄ Atlas");
     expect(stand.textContent).not.toContain("subiu 6 pb");
     await act(async () => fireEvent.click(stand.querySelector("button") as HTMLElement));
     await settle(3);
@@ -602,7 +604,7 @@ describe("the talk line before the reply that asked (ConsultPairRow)", () => {
     const rows = [...document.querySelectorAll(".talk-line")] as HTMLElement[];
     expect(rows).toHaveLength(2);
     const far = rows.find((r) => r.getAttribute("data-message-id") === "msg-notice") as HTMLElement;
-    expect(words(far)).toBe("Ada pediu ao Atlas");
+    expect(words(far)).toBe("Ada ⇄ Atlas");
     expect(far.textContent).not.toContain("subiu 6 pb");
     expect(document.body.textContent).not.toContain("respondeu à pergunta");
     await act(async () => fireEvent.click(far.querySelector("button") as HTMLElement));
@@ -625,7 +627,7 @@ describe("the talk line before the reply that asked (ConsultPairRow)", () => {
     expect(document.querySelectorAll(".talk-line")).toHaveLength(1);
     const reach = screen().getByRole("group", { name: "Quem a mensagem não chamou direto" });
     const r = reach.querySelector(".talk-line") as HTMLElement;
-    expect(words(r)).toBe("Ada pediu ao Atlas");
+    expect(words(r)).toBe("Ada ⇄ Atlas");
     expect(state$(r)?.textContent).toBe("trabalhando");
     await act(async () => fireEvent.click(r.querySelector("button") as HTMLElement));
     await settle(3);
@@ -662,7 +664,7 @@ describe("the talk line before the reply that asked (ConsultPairRow)", () => {
     expect(document.body.textContent).not.toContain("Entregue ao");
     const reach = screen().getByRole("group", { name: "Quem a mensagem não chamou direto" });
     const r = reach.querySelector(".talk-line") as HTMLElement;
-    expect(words(r)).toBe("Ada pediu ao Atlas");
+    expect(words(r)).toBe("Ada ⇄ Atlas");
     expect(document.querySelectorAll(".talk-line")).toHaveLength(1);
   });
 
@@ -714,7 +716,7 @@ describe("the talk line before the reply that asked (ConsultPairRow)", () => {
     await settle(5);
     const r = row() as HTMLElement;
     expect(state$(r)).toBeNull();
-    expect(words(r)).toBe("Ada pediu ao Atlas");
+    expect(words(r)).toBe("Ada ⇄ Atlas");
     expect(r.textContent).not.toContain("subiu 6 pb");
   });
 });
@@ -783,7 +785,7 @@ describe("the bar above the composer speaks for a hand-off (ADR 0095 addendum)",
       await push(socket, { ...asking, kind: "note" });
       await settle(2);
       const line = document.querySelector(".talk-line[data-handoff]") as HTMLElement;
-      expect(line.querySelector(".ac-eventpill__text")?.textContent).toBe("Ada pediu ao Atlas");
+      expect(words(line)).toBe("Ada ⇄ Atlas");
       expect(line.querySelector(".ac-eventpill__state")?.textContent).toBe("trabalhando");
       expect(within(line).getAllByRole("button")).toHaveLength(1);
       expect(bar()).toBe("");

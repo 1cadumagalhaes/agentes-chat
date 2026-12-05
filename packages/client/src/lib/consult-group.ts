@@ -448,7 +448,7 @@ export function consultChoices(group: readonly ConsultPairItem[], now: number, a
 
 /**
  * The agent every question of a row shares: their asker, or, for a line of several agents asking one ("Theo and Iris
- * asked Atlas"), the one they asked, so its dialog offers one choice per asker (`consultChoices`).
+ * ⇄ Atlas"), the one they asked, so its dialog offers one choice per asker (`consultChoices`).
  */
 export function consultPivot(
   items: readonly Pick<ConsultPairItem, "agentId" | "consultedAgentId">[],

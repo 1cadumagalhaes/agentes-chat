@@ -1,7 +1,6 @@
 import { namesText } from "@agenteschat/client/lib/format";
-import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import type { AgentTalkState } from "@agenteschat/client/lib/talk-line";
-import { AvatarStack, agentGradient, cx, EventPill, Tip } from "@agenteschat/ui";
+import { AvatarStack, agentGradient, cx, EventPill, Icon, Tip } from "@agenteschat/ui";
 import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -14,7 +13,7 @@ import "./agent-talk.css";
 const FACES = 3;
 
 /**
- * One agent asking another, the one way it shows in a conversation: "<faces> Theo asked Atlas", centred, with no
+ * One agent asking another, the one way it shows in a conversation: "<faces> Theo ⇄ Atlas", centred, with no verb,
  * subject, place, time, preview or hairlines, and a state word only while it isn't done (`talk-line.ts`). The whole
  * line is one button: it opens the two agents' conversation (`onOpen`). `tip`: what the line leaves out (the question,
  * why it failed), on hover.
@@ -49,15 +48,17 @@ export function AgentTalkLine({
   const { org } = useOrg();
   const dir = useDirectory(org.id);
   const nameOf = (id: string) => dir.agentById.get(id)?.name ?? t("channel.unknownAgent");
-  const from = askers.map(nameOf);
-  const to = asked.map(nameOf);
-  const only = to.length === 1 ? agentGrammar(to[0] ?? "") : null;
-  const sentence = t(to.length > 1 ? "agentTalk.askedGroup" : "agentTalk.asked", {
-    from: namesText(t, from, 2),
-    to: namesText(t, to, 2),
-    count: from.length,
-    context: only?.context,
-  });
+  const from = namesText(t, askers.map(nameOf), 2);
+  const to = namesText(t, asked.map(nameOf), 2);
+  const talking = t("agentTalk.talking", { from, to });
+  // The names are for the eye; the arrows say the whole line to a screen reader.
+  const sentence = (
+    <>
+      <span aria-hidden>{from}</span>
+      <Icon name="swap" size={16} inline label={talking} className="talk-line__arrows" />
+      <span aria-hidden>{to}</span>
+    </>
+  );
   // A working word in the colour of the agent at work.
   const worker = dir.agentById.get(asked[0] ?? "");
   const tone =
@@ -80,7 +81,7 @@ export function AgentTalkLine({
     </AvatarStack>
   );
   const words = state ? t(state.key as "chat.consultPair.asking", state.values) : null;
-  const label = [sentence, words].filter(Boolean).join(", ");
+  const label = [talking, words].filter(Boolean).join(", ");
   const open = onOpen && (
     <button
       type="button"

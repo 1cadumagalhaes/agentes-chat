@@ -280,6 +280,12 @@ export const shaderSource = (kind: DitherKind) =>
   `${PRELUDE}${FIELDS[kind]}${OVERLAID.has(kind) ? MAIN_OVERLAY : MAIN}`;
 
 /**
+ * A drawing's uniforms, helpers and field without its `main`: for a shader that draws the same field on the same
+ * palette its own way (the swipe to You's sky, `features/you-sky/shader.ts`).
+ */
+export const fieldSource = (kind: DitherKind) => `${PRELUDE}${FIELDS[kind]}`;
+
+/**
  * The trackpad's surface: a grid of dots that light up in the agent's color under each finger and along its trail,
  * and a ring that opens where it taps.
  */

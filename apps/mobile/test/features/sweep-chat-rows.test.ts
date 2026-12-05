@@ -99,7 +99,8 @@ describe("buttons in the rows show what they do", () => {
   test("letting someone talk to an agent can't be tapped twice while it saves", () => {
     const reach = src("features/chat/ReachLines.tsx");
     const allow = between(reach, "export function AllowTalkAction(", "export function LetMeTalkButton(");
-    expect(allow).toContain("disabled={save.busy || save.done}");
+    expect(allow).toContain("const disabled = save.busy || save.done;");
+    expect(allow).toContain("if (save.busy || save.done) return;");
   });
 });
 

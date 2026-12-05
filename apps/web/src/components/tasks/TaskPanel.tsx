@@ -141,7 +141,7 @@ export function TaskPanel({
               .join(" · ")}
           />
         </div>
-        <CloseButton onClick={onClose} />
+        <CloseButton label={t("threads.side.close")} onClick={onClose} />
       </header>
 
       <div className="thread-panel__page tm-panel__body">

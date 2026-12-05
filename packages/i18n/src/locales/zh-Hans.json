@@ -84,13 +84,8 @@
     "base": "基础",
     "everyoneName": "所有人",
     "orderHint": "位置更高的人管理下面的角色和成员。每个人名字的颜色来自其最高的角色。拖动以更改顺序。",
-    "reorder": "调整顺序",
-    "reorderDone": "完成",
-    "moveUp": "上移 {{name}}",
-    "moveDown": "下移 {{name}}",
     "back": "角色",
     "people_other": "{{count}} 位成员",
-    "canDo": "{{name}} 可以做什么",
     "administrator": "管理员",
     "administratorDesc": "除所有者专属的操作外，什么都能做。",
     "levels": {
@@ -100,31 +95,10 @@
       "manage": "管理",
       "custom": "自定义"
     },
-    "levelsOf": "在{{area}}中的级别",
-    "adjust": "逐项调整{{area}}",
-    "areaFoot": "在每个领域中，在“所有人”已有权限之外额外增加的内容。“调整”会显示每一项。",
-    "areaFootBase": "每个领域一个级别。“调整”会显示每一项。",
-    "fromEveryone": "来自“所有人”",
-    "fromAdmin": "来自“管理员”",
     "viaAdmin": "全部，作为管理员",
     "nothing": "无",
     "computer": {
       "title": "智能体的电脑",
-      "levels": {
-        "none": "无",
-        "browser": "仅浏览器",
-        "full": "整台电脑"
-      },
-      "every": {
-        "none": "仅限所有人已能做的",
-        "browser": "任何智能体的浏览器和登录请求，绝不包括整个屏幕或终端",
-        "full": "任何智能体的整个屏幕、控制和终端"
-      },
-      "own": {
-        "none": "任何人都不能查看或使用智能体的电脑、浏览器或登录请求",
-        "browser": "自己智能体的浏览器和发给本人的登录请求，绝不包括整个屏幕",
-        "full": "自己智能体以及本人连接的电脑的整个屏幕和终端"
-      },
       "steps": {
         "off": "不使用",
         "ownBrowser": "自己智能体的浏览器",
@@ -148,7 +122,6 @@
     },
     "everyoneNote": "适用于工作区中的每位成员。其他角色只会在此基础上增加权限。",
     "summary": {
-      "owner": "始终可以做所有事。每个工作区至少有一位所有者。",
       "admin": "除所有者专属的操作外，什么都能做。",
       "extra": "在“所有人”的权限之外：{{list}}。",
       "none": "目前没有超出“所有人”的权限。",
@@ -168,12 +141,10 @@
       "foot": "每个工作区至少有一位所有者。"
     },
     "peopleTitle": "成员",
-    "peopleSub_other": "{{count}} 位成员拥有{{name}}角色",
     "addPeople": "添加成员",
     "remove": "移除",
     "removeOf": "从{{name}}中移除 {{person}}",
     "nobody": "还没有人拥有{{name}}角色。",
-    "everyonePeople": "工作区中的每位成员都拥有“所有人”角色。",
     "soleOwner": "唯一的所有者不能退出此角色：请先让其他人成为所有者。",
     "lookTitle": "名称、颜色和图标",
     "name": "名称",
@@ -200,7 +171,6 @@
       "everyone": "“所有人”始终保留这个名称和图标。"
     },
     "newTitle": "创建角色",
-    "newSub": "之后可以随时修改。",
     "namePlaceholder": "例如：支持",
     "startFrom": "从这里开始",
     "templates": {
@@ -221,7 +191,6 @@
     "add": "添加",
     "addCount_other": "添加 {{count}} 位",
     "added_other": "{{count}} 位成员拥有{{name}}角色",
-    "rolesOf": "{{name}} 的角色",
     "rolesCta": "角色",
     "aboveYou": "高于你的角色",
     "search": "搜索角色",
@@ -2023,8 +1992,6 @@
     "copyImage": "复制图片",
     "imageCopied": "图片已复制。",
     "copyImageFailed": "无法复制图片。请改用下载。",
-    "conversation": "发消息",
-    "agentPage": "查看主页",
     "back": "后退",
     "forward": "前进",
     "reload": "重新加载",
@@ -3404,6 +3371,15 @@
       "skillOn": "已开启",
       "skillOff": "已关闭"
     },
+    "rules": {
+      "spreadTitle": "适用于所有智能体的规则",
+      "conflictTitle": "互相矛盾的指令",
+      "applyAll": "应用到全部",
+      "justAgent": "仅 {{agent}}",
+      "appliedAll": "已应用到所有智能体",
+      "keptFor": "仅为 {{agent}} 保留",
+      "picked": "已选择:{{label}}"
+    },
     "remove": {
       "archiveTitle_other": "归档 {{count}} 个智能体？",
       "deleteTitle_other": "永久删除 {{count}} 个智能体？",
@@ -3489,7 +3465,7 @@
     "dayTitle": "每日摘要",
     "suggestions_other": "{{count}} 条建议",
     "stat": {
-      "done": "完成的任务",
+      "done": "已完成的运行",
       "stuck": "卡住了",
       "waiting": "在等你",
       "budget": "本月预算 {{budget}}"
@@ -3577,6 +3553,9 @@
     },
     "skip": "忽略",
     "skipped": "已忽略",
+    "less": "减少这类",
+    "lessDone": "不再显示这类提醒。想恢复时请告诉我。",
+    "keepDaily": "保持每天",
     "why": {
       "idle": "4 周没有工作，没有例行任务，也没有未完成的任务。",
       "lightWork": "它的工作很轻，用更小的模型就够了。"
@@ -6104,9 +6083,6 @@
   },
   "agentPage": {
     "work": {
-      "sentenceMember": "用 <brain/> 思考<end>。</end>",
-      "sentenceCloud": "在 <computer/> 上用 <brain/> 思考，<browser/><end>。</end>",
-      "sentenceMachine": "在 <computer/> 上用 <brain/> 思考，<browser/><end>。</end>",
       "cell": {
         "label": "他的工作方式",
         "label_female": "她的工作方式",
@@ -6390,7 +6366,6 @@
           "fullWait": "在这个账号上，{{name}} 会等到套餐续期。",
           "switchTo": "切换到 {{label}}",
           "seeUsage": "查看用量",
-          "modelTitle": "{{name}} 的模型",
           "moreTitle": "{{name}} 的更多选项",
           "computer": "电脑",
           "finish": "完成",
@@ -6482,7 +6457,6 @@
     "undo": "撤销",
     "undoLabel": "撤销：{{what}}",
     "before": "之前：",
-    "change": "更改",
     "empty": "（空）",
     "none": "无",
     "changesCount_other": "{{count}} 项更改",
@@ -6515,11 +6489,6 @@
     "perMonth": "{{amount}}/月",
     "budgetDefault": "工作区默认值",
     "budgetDefaultAmount": "默认（{{amount}}）",
-    "tier": {
-      "1": "最便宜",
-      "2": "中等费用",
-      "3": "最贵"
-    },
     "lock": {
       "admins": "只有管理员可以更改",
       "adminsKeeper": "只有 {{keeper}} 可以更改",
@@ -6543,29 +6512,13 @@
       "ownerAccessKeeper": "只有 {{keeper}} 可以授予或收回权限和仓库。",
       "ownerAccessPersonal": "只有管理这里的人可以授予或收回权限和仓库。"
     },
-    "status": {
-      "idle": "空闲",
-      "idleSub": "有人 @{{handle}} 时回复",
-      "working": "工作中",
-      "workingIn": "正在 #{{channel}} 中工作",
-      "using": "正在使用 {{tool}}",
-      "waiting": "等待审批",
-      "pending_other": "{{count}} 个请求"
-    },
     "numbers": {
-      "runs_other": "{{month}}运行 {{count}} 次",
-      "budget": "已用预算的 {{percent}}",
-      "lessons_other": "已学到 {{count}} 条经验"
+      "budget": "已用预算的 {{percent}}"
     },
     "stats": {
-      "runs": "{{month}}的运行次数",
       "failures_other": "{{count}} 次失败",
-      "spent": "{{month}}的花费",
       "of": "共 {{amount}}",
-      "budget": "每月预算",
-      "used": "已用",
-      "lessons": "学到的经验",
-      "facts_other": "以及 {{count}} 条事实"
+      "budget": "每月预算"
     },
     "copyHandle": "复制 @{{handle}}",
     "copied": "已复制 @{{handle}}。",
@@ -6612,9 +6565,7 @@
       "paused": "已暂停",
       "spentOf": "{{month}}已用 {{spent}}，共 {{limit}}",
       "percent": "智能体预算的 {{percent}}",
-      "percentDefault": "工作区默认预算的 {{percent}}",
-      "warnsOwner": "达到 80% 时会提醒 {{name}}。",
-      "warnsAdmins": "达到 80% 时会提醒管理员。"
+      "percentDefault": "工作区默认预算的 {{percent}}"
     },
     "instructions": {
       "showDiff": "查看改动",
@@ -6631,12 +6582,10 @@
         "ask": "需要审批"
       },
       "setAll": "全部更改",
-      "connectors": "{{org}} 的连接器",
       "connectorsPersonal": "你的连接器",
       "builtin": "agentes 内置",
       "noMatch": "没有与“{{q}}”匹配的内容",
       "noneHere": "此筛选下没有内容",
-      "library": "技能库",
       "fineTune": "逐个工具的精细设置在连接器中进行。这里是每个应用一个级别。",
       "always": {
         "title": "始终批准",
@@ -6702,26 +6651,12 @@
         "onlyYou": "仅你",
         "everyoneIn": "#{{channel}} 中的所有人",
         "everyone": "所有能看到的人"
-      },
-      "skills": "它创建的技能",
-      "skillUses_other": "已加载 {{count}} 次",
-      "view": "查看",
-      "hide": "隐藏",
-      "undoChange": "撤销上次更改",
-      "undone": "已恢复到上次更改之前的样子。",
-      "lock": "锁定",
-      "unlock": "解锁",
-      "locked": "已锁定",
-      "share": "分享给其他智能体",
-      "archivedSkill": "因未使用而归档",
-      "restore": "恢复"
+      }
     },
     "activity": {
       "title": "运行记录",
       "runs": "运行",
-      "inMonth": "{{month}}",
       "tokens": "Token",
-      "tokensHelp": "输入和输出",
       "perDay": "每日运行次数",
       "monthLabel": "{{month}}概况",
       "chartLabel_other": "{{month}}共运行 {{count}} 次，按天统计",
@@ -11936,7 +11871,6 @@
     "agent": "智能体",
     "agentRole": "智能体 · {{role}}",
     "person": "私信",
-    "settings": "设置",
     "page": "页面",
     "newConversation": "新对话",
     "askLabel": "{{name}}，{{text}}",
@@ -12065,7 +11999,6 @@
       "commits": "提交",
       "noCommits": "自 {{base}} 以来还没有提交。",
       "more": "还有更早的提交。",
-      "back": "返回",
       "split": "并排",
       "none": "这里没有改动。",
       "tooLarge": "内容太大，无法在这里显示。已列出改动的文件。",
@@ -12143,7 +12076,6 @@
       "more": "查看请求",
       "open": "打开会话",
       "here": "在这里做",
-      "opening": "正在打开会话…",
       "opened": "你打开了会话",
       "openedBy": "{{name}}打开了会话",
       "keptHere": "你选择在这里做",
@@ -15401,6 +15333,8 @@
       "find_agent": "查找智能体",
       "read_agent": "读取智能体设置",
       "why_no_answer": "查看智能体为何没有回复",
+      "explain_agent": "查看智能体的设置",
+      "explain_routine": "查看例行工作",
       "ask_user": "提出问题",
       "ask_choices": "提供选项",
       "request_approval": "请求审批",
@@ -15658,7 +15592,6 @@
       "failed": "现在无法读取组织。"
     },
     "composioHelp": "你会在 Composio 的英文页面上登录，然后回到这里。{{name}} 会把这项权限显示为“Composio”。",
-    "or": "或",
     "withKey": "用 API 密钥连接",
     "needsKey": "此服务器不支持 OAuth，请用 API 密钥连接。",
     "notApproved": "{{name}} 只允许它批准过的应用登录，而 agentes.chat 还未获批。如果它提供 API 密钥，你可以用密钥连接。",
@@ -19375,8 +19308,7 @@
     "working": "后台进行中"
   },
   "agentTalk": {
-    "asked_other": "{{from}} 向 {{to}} 提出了请求",
-    "askedGroup_other": "{{from}} 向 {{to}} 提出了请求"
+    "talking": "{{from}}与{{to}}对话中"
   },
   "chat": {
     "request": {
@@ -19921,6 +19853,15 @@
       "autonomy_digest_other": "{{count}} 条警报看起来是已知的或无害的，所以我没有处理：",
       "team_week": "团队这一周，{{from}} 至 {{to}}",
       "team_day": "截至 {{day}} 团队这一天的情况",
+      "no_reply_mention_only": "你今天在 #{{channel}} 发的消息没有得到回复。在那里，{{agent}} 只在被提及时回复。提及 {{agent}}，或在频道成员中让 {{agent}} 自行回复。",
+      "no_reply_may_not_talk": "你今天在 #{{channel}} 发的消息没有得到回复。频道负责人 {{agent}} 不能和你对话。管理 {{agent}} 的人可以在智能体页面添加你。",
+      "no_reply_no_ai": "你今天在 #{{channel}} 发的消息没有得到回复。频道负责人 {{agent}} 现在没有可用于思考的 AI。请在智能体页面连接一个。",
+      "no_reply_budget": "你今天在 #{{channel}} 发的消息没有得到回复。频道负责人 {{agent}} 已用完本月预算。管理 {{agent}} 的人可以在智能体页面提高预算。",
+      "no_reply_cap": "你今天在 #{{channel}} 发的消息没有得到回复。该频道已达到每小时未点名回复的上限。提及 {{agent}} 即可获得回复。",
+      "no_reply_not_needed": "你今天在 #{{channel}} 发的消息没有得到回复。这些消息看起来不需要智能体，所以 {{agent}} 没有回复。提及 {{agent}} 即可获得回复。",
+      "lodi_slowed": "我注意到每日摘要对你没什么帮助，所以我会少发一些。有需要你处理的事时，我仍会当天告诉你。",
+      "weekly_check_stopped": "我停用了你的每周检查例行任务。我每周五发给你的每周卡片已经涵盖了它，数字直接取自记录。想恢复这个例行任务时请告诉我。",
+      "weekly_check_stoppedDaily": "我停用了你的每周检查例行任务。你的每日摘要已经会在有事需要你时提醒你。想恢复这个例行任务时请告诉我。",
       "autonomy_loop": "我已主动停止处理这件事。它一天内重复出现了 {{count}} 次（{{title}}）。告诉我你希望怎么处理。",
       "mission_plan": "在 {{computer}} 上执行“{{title}}”的计划",
       "mission_planNoComputer": "“{{title}}”的计划",
@@ -20032,6 +19973,8 @@
       "action_approvals": "等你处理的审批",
       "welcome_member": "你刚加入了{{org}}。**你在这里负责什么？**告诉我，我和你一起设置你的第一个智能体。",
       "welcome_member_agent": "你刚加入 {{org}}，你的第一个智能体已经在团队里了。需要我的时候，随时叫我。",
+      "rule_spread": "你对 {{agent}} 说过:“{{rule}}”。要让全部 {{total}} 个智能体都遵守吗?",
+      "rule_conflict": "{{agents}} 的指令说法不一。以哪个为准?",
       "action_open_page": "打开页面",
       "action_voice_setup": "开启语音消息",
       "calendar_proposal": "日程提议：{{title}}",
@@ -21269,7 +21212,6 @@
     "agentWaiting": "电脑一就绪，{{name}} 就会开始使用。",
     "agentWaiting_female": "电脑一就绪，{{name}} 就会开始使用。",
     "managedHint": "工作区自己的电脑：始终开机，每个智能体都有自己的用户。",
-    "continue": "在此期间你可以继续操作。",
     "eta": {
       "minutes_other": "大约还剩 {{count}} 分钟",
       "underMinute": "不到一分钟",
@@ -22697,13 +22639,8 @@
     },
     "hello": "你好，{{first}}",
     "hi": "你好",
-    "say": "我们都到齐了。开始干活吧。",
-    "sayOn": "我们都到齐了，电脑也已开机。开始干活吧。",
-    "sayStarting": "我们都到齐了。电脑开机后我们会通知你。",
     "next": {
       "ai": "连接 AI",
-      "people": "邀请成员",
-      "open": "进入工作区",
       "talk": "和 {{name}} 聊聊"
     }
   },

@@ -17,7 +17,7 @@
   events `packages/engine/src/product-events.ts` (`productEvent`, `firstIn`, `sendProductEvents`, job
   `product_analytics.track`); config `packages/config/src/schema.ts` (`ANALYTICS_API_URL`, `ANALYTICS_API_KEY`,
   `ANALYTICS_COOKIE_PREFIX`, `ANALYTICS_COOKIE_DOMAIN`) and `index.ts` (`productAnalyticsOf`); column
-  `users.product_analytics` (migration 0398); tests `packages/analytics/test/*`, `apps/mobile/test/screen-path.test.ts`,
+  `users.product_analytics` (migration 0399); tests `packages/analytics/test/*`, `apps/mobile/test/screen-path.test.ts`,
   `packages/adapters/test/product-analytics.test.ts`, `packages/engine/test/product-events.test.ts`,
   `apps/server/test/product-analytics.test.ts`, `packages/config/src/index.test.ts`
 

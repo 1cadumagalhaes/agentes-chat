@@ -209,6 +209,8 @@ const READS = new Set([
   "find_agent",
   "read_agent",
   "why_no_answer",
+  "explain_agent",
+  "explain_routine",
   "get_my_usage",
   "computer_status",
   "read_file",

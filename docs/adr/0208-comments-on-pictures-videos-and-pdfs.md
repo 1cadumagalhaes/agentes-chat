@@ -155,3 +155,31 @@ conversation, goes back to the viewer on that page rather than opening a second 
 touch held on a picture or a PDF's page marks the point and pushes the conversation about it, the person's pin left on
 the spot while the comment is unsent; a video's frame stays the system player's, and a video that has played opens its
 conversation about the moment it is at. A video's frame no longer shows the pins made near its moment.
+
+## Addendum (2026-12-05): the phone's videos play in our own player
+
+The phone's viewer showed a video letterboxed between its bars, in the system's player with the platform's controls,
+and a video in a message only opened the viewer. The phone now plays a video the way the web's player does
+(`VideoPlayer` in `@agenteschat/ui`), in a message and in the viewer alike (`features/files/VideoPlayer.tsx`, its
+controls in `VideoBar.tsx`, the rules tested in `video-controls.ts`):
+
+- **Our controls, one look.** Play (pause while it plays, play again once it ended), the timeline, the clock, and the
+  sound where the bar has room, on the same glass as the conversation line. There is no speed control: a message's
+  video is short, and a fourth control leaves too little timeline to aim at on a tile. The timeline follows the
+  finger on the UI thread and seeks once, when the finger lifts. Its position comes from the player's reports, four a
+  second, and glides between them. With a screen reader the timeline is adjustable (5 s a step), the controls never
+  hide and each change of phase is said. Never the system's controls, its full screen or a Now Playing entry.
+- **Shown on a tap, hidden while it plays.** About 3 s after the last touch on a playing video, the controls rest out
+  of sight. A tap brings them back and the next one pauses. Paused or ended, they stay. In the viewer, the video fills
+  the screen (contain, never cropped) under the bars. Its controls sit just over the bottom bar, and the bars, their
+  shades and the controls come and go together. A touch on any bar starts the rest over. Picture pages still toggle
+  the bars on a tap.
+- **In place in a message.** A tap on the tile plays it there. Its corner opens the viewer, handing over the moment
+  it is at, and the viewer gives its own moment back as it closes, paused. The opening still grows from the tile into
+  the screen, and the closing still lands back in the tile.
+- **One live player.** A player is mounted only to play: a tile's after a tap, the viewer's only on the page in sight.
+  Taking the seat makes the one before give way: a tile lets its player go and keeps its moment, the viewer pauses. A
+  voice message starting does the same. A tile's player also goes when its row leaves the list, its screen loses
+  focus, the app goes to the background, or its end is left for 10 s.
+- **The moment of a comment** is unchanged: a played video's line opens its conversation about the moment it is at,
+  and a comment's line opens the video there.

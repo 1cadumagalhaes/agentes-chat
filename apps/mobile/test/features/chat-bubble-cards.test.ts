@@ -54,8 +54,6 @@ test("one frame for every card in a message: the bubble's fill with no outline i
   const framed = [
     "features/chat/Receipts.tsx",
     "features/chat/ToolCalls.tsx",
-    "features/chat/TeamChecks.tsx",
-    "features/chat/ReachLines.tsx",
     "features/chat/FeedbackOffer.tsx",
     "features/chat/WorkLine.tsx",
     "features/right-hand/TeamWeekCard.tsx",

@@ -28,6 +28,7 @@ import {
   type TeamWeekRowState,
   teamWeekApplyLabel,
   teamWeekDoneText,
+  teamWeekEndedKey,
   teamWeekGroups,
   teamWeekGroupTitle,
   teamWeekItemText,
@@ -35,6 +36,7 @@ import {
   teamWeekRowPlace,
   teamWeekRowState,
   teamWeekRowText,
+  teamWeekShowsCounts,
   teamWeekTitleKey,
 } from "@agenteschat/client/lib/team-week";
 import { Button, Checkbox, Icon, type IconName, Popover } from "@agenteschat/ui";
@@ -134,6 +136,9 @@ export function TeamWeekCardView({ message, card }: { message: Message; card: Te
   };
   const skip = (row: TeamWeekRow) =>
     act.mutateAsync({ messageId: message.id, act: { rowId: row.id, skip: true } }).catch(failed);
+  const less = (row: TeamWeekRow) =>
+    act.mutateAsync({ messageId: message.id, act: { rowId: row.id, less: true } }).catch(failed);
+  const ended = (row: TeamWeekRow, state: TeamWeekRowState) => t(teamWeekEndedKey(card, row, state));
   const { stats } = card;
   const dismissed = !!card.dismissedAt;
   return (
@@ -150,19 +155,22 @@ export function TeamWeekCardView({ message, card }: { message: Message; card: Te
             </span>
           )}
         </div>
-        <div className="tw__stats">
-          <Stat value={String(stats.done)} label={t("teamWeek.stat.done")} />
-          <Stat value={String(stats.stuck)} label={t("teamWeek.stat.stuck")} warn={stats.stuck > 0} />
-          <Stat value={String(stats.waiting)} label={t("teamWeek.stat.waiting")} warn={stats.waiting > 0} />
-          {/* The workspace's money: only on an administrator's card. */}
-          {stats.budgetNanoUsd > 0 && (
-            <Stat
-              value={names.usd(stats.spentNanoUsd)}
-              label={t("teamWeek.stat.budget", { budget: names.usd(stats.budgetNanoUsd) })}
-            />
-          )}
-        </div>
-        {card.worked.length > 0 && (
+        {card.lead && <p className="tw__lead">{card.lead}</p>}
+        {teamWeekShowsCounts(card) && (
+          <div className="tw__stats">
+            <Stat value={String(stats.done)} label={t("teamWeek.stat.done")} />
+            <Stat value={String(stats.stuck)} label={t("teamWeek.stat.stuck")} warn={stats.stuck > 0} />
+            <Stat value={String(stats.waiting)} label={t("teamWeek.stat.waiting")} warn={stats.waiting > 0} />
+            {/* The workspace's money: only on an administrator's card. */}
+            {stats.budgetNanoUsd > 0 && (
+              <Stat
+                value={names.usd(stats.spentNanoUsd)}
+                label={t("teamWeek.stat.budget", { budget: names.usd(stats.budgetNanoUsd) })}
+              />
+            )}
+          </div>
+        )}
+        {teamWeekShowsCounts(card) && card.worked.length > 0 && (
           <section className="tw__sec">
             <h4 className="tw__sec-t">{t("teamWeek.worked")}</h4>
             <ul className="waitcard__lines tw__worked">
@@ -201,9 +209,12 @@ export function TeamWeekCardView({ message, card }: { message: Message; card: Te
                       title={text.title}
                       line={text.line}
                       doneText={doneText(row)}
+                      endedText={ended(row, stateOf(row))}
                       onOpen={() => {
                         if (place) void go(place);
                       }}
+                      onLess={() => less(row)}
+                      busy={applying || act.isPending}
                     />
                   );
                 })}
@@ -227,7 +238,9 @@ export function TeamWeekCardView({ message, card }: { message: Message; card: Te
                           change={isChange(row)}
                           proposal={proposals.find((p) => "proposalId" in row && p.id === row.proposalId)}
                           doneText={doneText(row)}
+                          endedText={ended(row, stateOf(row))}
                           onSkip={skipsAlone(row) ? () => skip(row) : undefined}
+                          onLess={() => less(row)}
                           applying={applying}
                           busy={applying || act.isPending}
                         />
@@ -318,16 +331,24 @@ function PlaceRow({
   title,
   line,
   doneText,
+  endedText,
   onOpen,
+  onLess,
+  busy,
 }: {
   row: TeamWeekRow;
   state: TeamWeekRowState;
   title: string;
   line: string;
   doneText: string;
+  /** What it says once it ended another way than done. */
+  endedText: string;
   onOpen: () => void;
+  /** "Less of this": that kind of row stops coming to the reader. */
+  onLess: () => Promise<unknown>;
+  /** Anything the card sends is on its way. */
+  busy: boolean;
 }) {
-  const { t } = useTranslation();
   const { org } = useOrg();
   const dir = useDirectory(org.id);
   const [showing, setShowing] = useState(false);
@@ -350,7 +371,7 @@ function PlaceRow({
               <span>{doneText}</span>
             </span>
           ) : (
-            <span className="tw__line">{t(state === "gone" ? "teamWeek.gone" : "teamWeek.skipped")}</span>
+            <span className="tw__line">{endedText}</span>
           )}
         </span>
       </div>
@@ -358,20 +379,25 @@ function PlaceRow({
   const asks = row.kind === "approvals" ? row.approvalIds : null;
   return (
     <>
-      <button
-        type="button"
-        className="tw__go"
-        aria-expanded={asks ? showing : undefined}
-        aria-controls={asks && showing ? list : undefined}
-        onClick={asks ? () => setShowing((v) => !v) : onOpen}
-      >
-        {lead}
-        <span className="tw__text">
-          <span className="tw__title">{title}</span>
-          <span className="tw__line">{line}</span>
+      <div className="tw__place">
+        <button
+          type="button"
+          className="tw__go"
+          aria-expanded={asks ? showing : undefined}
+          aria-controls={asks && showing ? list : undefined}
+          onClick={asks ? () => setShowing((v) => !v) : onOpen}
+        >
+          {lead}
+          <span className="tw__text">
+            <span className="tw__title">{title}</span>
+            <span className="tw__line">{line}</span>
+          </span>
+          <Icon name="chevronRight" size={16} className="tw__chev" />
+        </button>
+        <span className="tw__ends">
+          <LessButton onLess={onLess} busy={busy} />
         </span>
-        <Icon name="chevronRight" size={16} className="tw__chev" />
-      </button>
+      </div>
       {asks && showing && (
         <div id={list} className="tw__approvals">
           {asks.map((id) => (
@@ -427,7 +453,9 @@ function MarkRow({
   change,
   proposal,
   doneText,
+  endedText,
   onSkip,
+  onLess,
   applying,
   busy,
 }: {
@@ -441,8 +469,12 @@ function MarkRow({
   change: boolean;
   proposal: Proposal | undefined;
   doneText: string;
+  /** What it says once it ended another way than done. */
+  endedText: string;
   /** "Dismiss": puts this one suggestion away for good. Absent on a row that has none. */
   onSkip?: () => Promise<unknown>;
+  /** "Less of this": that kind of row stops coming to the reader. */
+  onLess: () => Promise<unknown>;
   /** The footer's button is applying the marked rows: the marks hold still meanwhile. */
   applying: boolean;
   /** Anything the card sends is on its way: "Dismiss" waits for it. */
@@ -476,7 +508,10 @@ function MarkRow({
             )}
           </span>
         </div>
-        {proposal && <ProposalAction p={proposal} variant="link" className="tw__end" />}
+        <span className="tw__ends">
+          {proposal && <ProposalAction p={proposal} variant="link" />}
+          {state === "open" && <LessButton onLess={onLess} busy={busy} />}
+        </span>
       </div>
     );
   }
@@ -500,20 +535,22 @@ function MarkRow({
             </span>
           </span>
         </label>
-        {!marked && onSkip && (
-          <Button
-            variant="link"
-            className="tw__end"
-            loading={skipping}
-            disabled={busy}
-            onClick={() => {
-              setSkipping(true);
-              void onSkip().finally(() => setSkipping(false));
-            }}
-          >
-            {t("teamWeek.skip")}
-          </Button>
-        )}
+        <span className="tw__ends">
+          {!marked && onSkip && (
+            <Button
+              variant="link"
+              loading={skipping}
+              disabled={busy}
+              onClick={() => {
+                setSkipping(true);
+                void onSkip().finally(() => setSkipping(false));
+              }}
+            >
+              {t("teamWeek.skip")}
+            </Button>
+          )}
+          <LessButton onLess={onLess} busy={busy} />
+        </span>
       </div>
     );
   const receipt = proposal?.undoActionId ? message.actions?.find((a) => a.id === proposal.undoActionId) : undefined;
@@ -530,7 +567,7 @@ function MarkRow({
               {receipt?.undoneAt ? t("rightHand.card.undone") : doneText}
             </span>
           ) : (
-            <span className="tw__line">{t(state === "gone" ? "teamWeek.gone" : "teamWeek.skipped")}</span>
+            <span className="tw__line">{endedText}</span>
           )}
         </span>
       </div>
@@ -550,6 +587,25 @@ function MarkRow({
         </Button>
       )}
     </div>
+  );
+}
+
+/** "Less of this" at a row's end: one tap, and rows of that kind stop coming to the reader. */
+function LessButton({ onLess, busy }: { onLess: () => Promise<unknown>; busy: boolean }) {
+  const { t } = useTranslation();
+  const [going, setGoing] = useState(false);
+  return (
+    <Button
+      variant="link"
+      loading={going}
+      disabled={busy}
+      onClick={() => {
+        setGoing(true);
+        void onLess().finally(() => setGoing(false));
+      }}
+    >
+      {t("teamWeek.less")}
+    </Button>
   );
 }
 

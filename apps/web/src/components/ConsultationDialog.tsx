@@ -94,7 +94,7 @@ export function ConsultationDialog({
   const list = query.data?.messages;
   const now = useNow(c?.status === "open" || items.some((i) => i.status === "open"));
   // The agent every question of the row shares: its asker, or, for a line of several asking one agent ("Theo and Iris
-  // asked Atlas"), the one they asked, so the dialog offers one choice per asker.
+  // ⇄ Atlas"), the one they asked, so the dialog offers one choice per asker.
   const askerOf = consultPivot(items);
   const choices = consultChoices(items, now, askerOf).filter((ch) => openableConsultation(ch.opens));
   const several = choices.length > 1;

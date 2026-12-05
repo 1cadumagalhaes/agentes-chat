@@ -314,6 +314,8 @@ const BUILTIN: Record<string, ActivityKind> = {
   find_agent: "findingAgent",
   read_agent: "findingAgent",
   why_no_answer: "findingAgent",
+  explain_agent: "findingAgent",
+  explain_routine: "listingRoutines",
   // The right hand's look at the team: its tasks, open and stuck, and what waits.
   team_status: "listingTasks",
   cancel_follow_up: "cancelingFollowUp",

@@ -2,7 +2,10 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { and, eq, schema } from "@agenteschat/db";
 import {
   closeRoutineRun,
+  createChannel,
+  DEFAULT_CAP,
   executeRoutineRun,
+  insertMessage,
   liveLodiSwitches,
   markNotificationDone,
   RIGHT_HAND,
@@ -1422,5 +1425,107 @@ describe("what it reminds of", () => {
     expect(
       renderPush("en", { kind: "team_watch", waiting: true, text: "The sign-in for Claude Code on Mac ended." }),
     ).toEqual({ title: "Something is waiting for you", body: "The sign-in for Claude Code on Mac ended." });
+  });
+});
+
+describe("messages nobody answered (cause no_reply)", () => {
+  /** A person's message in `channelId` that routing gave to nobody, with the router's `reason`. */
+  const unanswered = async (userId: string, channelId: string, reason: string | null = null) => {
+    const m = await insertMessage(f.db, {
+      orgId: f.org.id,
+      channelId,
+      author: { type: "person", userId },
+      body: "alguém pode ver o pedido 123?",
+    });
+    await f.db.insert(schema.routingDecisions).values({
+      orgId: f.org.id,
+      channelId,
+      messageId: m.id,
+      strategy: "jev",
+      candidates: [],
+      selectedAgentIds: [],
+      reason,
+    });
+    return m;
+  };
+  const lines = async () =>
+    (
+      await f.db
+        .select()
+        .from(schema.messages)
+        .where(eq(schema.messages.authorAgentId, (await lodiOf()).id))
+    ).filter((m) => String(m.meta.bodyCode ?? "").startsWith("no_reply_"));
+
+  test("twice in a day in a channel with a responsible agent: one line in the person's DM, with the fix's card", async () => {
+    f = await setup({ rightHand: true });
+    const bia = await addMember(f.db, f.org.id, "member", "bia");
+    const sales = await createChannel(f.db, f.owner.id, f.org.id, { name: "vendas" });
+    await f.db.insert(schema.channelMembers).values([
+      { orgId: f.org.id, channelId: sales.id, userId: bia.id },
+      { orgId: f.org.id, channelId: sales.id, agentId: f.agent.id, autoReply: false },
+    ]);
+    await f.db.update(schema.channels).set({ leadAgentId: f.agent.id }).where(eq(schema.channels.id, sales.id));
+
+    // Once is not yet a pattern, and a message for people or an ok never counts.
+    await unanswered(bia.id, sales.id);
+    await unanswered(bia.id, sales.id, "for people");
+    await unanswered(bia.id, sales.id, "held back");
+    await runTeamWatch(f.jobDeps, f.org.id, new Date());
+    expect(await lines()).toHaveLength(0);
+
+    await unanswered(bia.id, sales.id);
+    expect(await enqueueTeamWatches(f.db, new Date())).toBeGreaterThan(0);
+    await runTeamWatch(f.jobDeps, f.org.id, new Date());
+    const [line, ...more] = await lines();
+    expect(more).toHaveLength(0);
+    expect(line?.meta).toMatchObject({
+      bodyCode: "no_reply_mention_only",
+      bodyParams: { agent: f.agent.name, channel: "vendas" },
+      actionCard: { kind: "open_page", forUserId: bia.id, params: { page: "channel", channelId: sales.id } },
+    });
+    expect(line?.body).toContain("#vendas");
+    expect(line?.body).not.toContain(";");
+
+    // Told once: more of the same tells nothing new.
+    await unanswered(bia.id, sales.id);
+    await runTeamWatch(f.jobDeps, f.org.id, new Date(Date.now() + 20 * MIN));
+    expect(await lines()).toHaveLength(1);
+  });
+
+  test("messages someone answered, a person included, are not unanswered", async () => {
+    f = await setup({ rightHand: true });
+    const bia = await addMember(f.db, f.org.id, "member", "bia");
+    const sales = await createChannel(f.db, f.owner.id, f.org.id, { name: "vendas" });
+    await f.db.insert(schema.channelMembers).values([
+      { orgId: f.org.id, channelId: sales.id, userId: bia.id },
+      { orgId: f.org.id, channelId: sales.id, agentId: f.agent.id, autoReply: false },
+    ]);
+    await f.db.update(schema.channels).set({ leadAgentId: f.agent.id }).where(eq(schema.channels.id, sales.id));
+    for (let i = 0; i < 2; i++) {
+      const q = await unanswered(bia.id, sales.id);
+      await insertMessage(f.db, {
+        orgId: f.org.id,
+        channelId: sales.id,
+        threadId: q.id,
+        author: { type: "person", userId: f.owner.id },
+        body: "vejo sim",
+      });
+    }
+    await runTeamWatch(f.jobDeps, f.org.id, new Date());
+    expect(await lines()).toHaveLength(0);
+  });
+
+  test("the reason is the agent's state now: answering on its own, the router read them as needing nobody", async () => {
+    f = await setup({ rightHand: true });
+    const sales = await createChannel(f.db, f.owner.id, f.org.id, { name: "vendas" });
+    await f.db
+      .insert(schema.channelMembers)
+      .values({ orgId: f.org.id, channelId: sales.id, agentId: f.agent.id, autoReply: true });
+    await f.db.update(schema.channels).set({ leadAgentId: f.agent.id }).where(eq(schema.channels.id, sales.id));
+    await unanswered(f.owner.id, sales.id, "under need gate");
+    await unanswered(f.owner.id, sales.id, `under need gate; ${DEFAULT_CAP}`);
+    await runTeamWatch(f.jobDeps, f.org.id, new Date());
+    const [line] = await lines();
+    expect(line?.meta).toMatchObject({ bodyCode: "no_reply_cap", actionCard: { params: { page: "channel" } } });
   });
 });

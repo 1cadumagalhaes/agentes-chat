@@ -24,6 +24,7 @@ import {
   agentPlan,
   aiStateOf,
   allAgents,
+  CATCH_UP_MS,
   connectsPlanFor,
   defaultChoice,
   defaultTarget,
@@ -396,18 +397,33 @@ function ConnectAiFlow({ request, poll, settingUp, onClose, onConnected, onPairC
   // Where a plain plan panel is (its list of the person's accounts, or another sign-in): the title asks it.
   const [planStage, setPlanStage] = useState<PlanStage | null>(null);
   const [picked, setPicked] = useState<AiChoice | null>(request.start ?? null);
-  const choice =
-    picked ??
-    request.plan ??
-    defaultChoice({
-      intent: request.intent,
-      // With no agent in the workspace, a plan helps as much as a key: Claude first, as everywhere.
-      ownsAgents: agents.length > 0 || dir.agents.length === 0 || request.forNewAgent === true,
-      mayAddKey,
-      claudeGate: gateOf("claude"),
-      // Signing in on Claude's panel would move a Codex agent onto Claude Code: one agent opens on its own plan.
-      plan: agentPlan(one),
-    });
+  // Signing in on Claude's panel would move a Codex agent onto Claude Code: one agent opens on its own plan.
+  const ownPlan = agentPlan(one);
+  const opening = defaultChoice({
+    intent: request.intent,
+    // With no agent in the workspace, a plan helps as much as a key: Claude first, as everywhere.
+    ownsAgents: agents.length > 0 || dir.agents.length === 0 || request.forNewAgent === true,
+    mayAddKey,
+    claudeGate: gateOf("claude"),
+    plan: ownPlan,
+  });
+  // Claude's gate decides what it opens on (no computer for Claude opens on the key): the dialog waits for its first
+  // reads before it shows, so neither its tab nor a phone's sheet flips or grows once they come. A gate still loading
+  // once they are in (no edition said yet), or reads still out after `CATCH_UP_MS`, opens on the plan, which says why.
+  // Once shown it stays: reads that start again later (another agent picked) never take the dialog away.
+  const [shown, setShown] = useState(false);
+  const deciding =
+    !shown &&
+    picked === null &&
+    request.plan === undefined &&
+    opening === null &&
+    ((agents.length > 0 && gates.reading) || (bare && bareGates.reading));
+  useEffect(() => {
+    if (!deciding) return setShown(true);
+    const timer = setTimeout(() => setShown(true), CATCH_UP_MS);
+    return () => clearTimeout(timer);
+  }, [deciding]);
+  const choice = picked ?? request.plan ?? opening ?? ownPlan ?? "claude";
   const all = setOf(choice).map((a) => ({ ...a, done: aiOf(a.id) === choice }));
   const target = defaultTarget({ ...aimed, set: all });
   const [draft, setDraft] = useState<KeyDraft>(() => ({
@@ -1353,6 +1369,7 @@ function ConnectAiFlow({ request, poll, settingUp, onClose, onConnected, onPairC
       </Dialog>
     );
   }
+  if (deciding) return null;
   return (
     <Dialog
       open

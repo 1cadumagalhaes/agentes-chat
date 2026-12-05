@@ -67,8 +67,8 @@ function useWorkLine(work: WorkView, inUpdatesThread = false) {
 }
 
 /**
- * Under the reply of the agent that handed work over (`askerId`): one talk line per hand-off ("Ada asked Atlas", a
- * state word only until it is done), and two or more that failed for one reason as one line ("Ada asked Atlas and
+ * Under the reply of the agent that handed work over (`askerId`): one talk line per hand-off ("Ada ⇄ Atlas", a
+ * state word only until it is done), and two or more that failed for one reason as one line ("Ada ⇄ Atlas and
  * Rio", red, why in its tip) that opens each one's line under it. Their end is said here alone: the helper's own
  * report and the answer's notice give way to it (`handedReportsShown`, `consultNoticeFolds`).
  */
@@ -99,7 +99,7 @@ function HandedFailedLine({ works, text, askerId }: { works: WorkView[]; text: s
 }
 
 /**
- * One hand-off as the one talk line: "Ada asked Atlas", and while it isn't done, its state word in the delegate's
+ * One hand-off as the one talk line: "Ada ⇄ Atlas", and while it isn't done, its state word in the delegate's
  * colour at work, amber when it waits on the reader, red when it failed (the reason in its tip). A click opens the two
  * agents' conversation (what was handed, how it ended, Stop while it runs); with no conversation of its own, its result.
  * `data-handoff` lets the bar above the composer leave it out while it is on screen.

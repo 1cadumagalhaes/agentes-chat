@@ -1,23 +1,25 @@
 import { namesText } from "@agenteschat/client/lib/format";
-import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import type { AgentTalkState } from "@agenteschat/client/lib/talk-line";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
-import { Text } from "@/ui";
+import { LineIcon, Text } from "@/ui";
 import { AgentFace } from "../shared/Face";
 import { useColors } from "../shared/hooks";
 import { useRowDirectory } from "./row-data";
 
 /** The line's faces, the web's `xs`. */
 const FACE = 18;
+/** The arrows between the two sides, the web's. */
+const ARROWS = 16;
 /** How many faces each side shows; the names say the rest. */
 const FACES = 3;
 
 /**
- * One agent asking another, as the web's `AgentTalkLine` (`talk-line.ts`): the faces, then "Theo asked Atlas", centred,
- * with no subject, place, time, preview or hairlines, and a state word only while it isn't done (the agent's colour at
- * work, amber when it waits on the reader, red when it failed). A tap opens the two agents' conversation (`onOpen`).
+ * One agent asking another, as the web's `AgentTalkLine` (`talk-line.ts`): the faces, then "Theo ⇄ Atlas" (the
+ * kit's arrows icon), centred, with no verb, subject, place, time, preview or hairlines, and a state word only while it
+ * isn't done (the agent's colour at work, amber when it waits on the reader, red when it failed). A tap opens the two
+ * agents' conversation (`onOpen`).
  */
 export function AgentTalkLine({
   askers,
@@ -39,15 +41,9 @@ export function AgentTalkLine({
   const dir = useRowDirectory();
   const c = useColors();
   const nameOf = (id: string) => dir.agentById.get(id)?.name ?? t("mobile.chat.someone");
-  const from = askers.map(nameOf);
-  const to = asked.map(nameOf);
-  const only = to.length === 1 ? agentGrammar(to[0] ?? "") : null;
-  const sentence = t(to.length > 1 ? "agentTalk.askedGroup" : "agentTalk.asked", {
-    from: namesText(t, from, 2),
-    to: namesText(t, to, 2),
-    count: from.length,
-    context: only?.context,
-  });
+  const from = namesText(t, askers.map(nameOf), 2);
+  const to = namesText(t, asked.map(nameOf), 2);
+  const talking = t("agentTalk.talking", { from, to });
   const word = state ? t(state.key as "chat.consultPair.asking", state.values) : null;
   const tone = state?.tone === "failed" ? c.danger : state?.tone === "waiting" ? c.amberInk : c.agent;
   const faces = (ids: readonly string[], live: boolean) => (
@@ -70,20 +66,26 @@ export function AgentTalkLine({
         onPress={onOpen}
         disabled={!onOpen}
         accessibilityRole="button"
-        accessibilityLabel={[sentence, word].filter(Boolean).join(", ")}
+        accessibilityLabel={[talking, word].filter(Boolean).join(", ")}
         accessibilityHint={hint || undefined}
         style={({ pressed }) => [styles.row, pressed && { backgroundColor: c.plate }]}
       >
         {faces(askers, false)}
         {faces(asked, true)}
-        <Text variant="footnote" tone="ink2" style={styles.words}>
-          {sentence}
-          {word ? (
-            <Text variant="footnote" style={[styles.word, { color: tone }]}>
-              {`  ${word}`}
-            </Text>
-          ) : null}
-        </Text>
+        <View style={styles.words}>
+          <Text variant="footnote" tone="ink2" style={styles.name}>
+            {from}
+          </Text>
+          <LineIcon variant="footnote" name="swap" size={ARROWS} color={c.faint} />
+          <Text variant="footnote" tone="ink2" style={styles.name}>
+            {to}
+            {word ? (
+              <Text variant="footnote" style={[styles.word, { color: tone }]}>
+                {`  ${word}`}
+              </Text>
+            ) : null}
+          </Text>
+        </View>
       </Pressable>
       {below}
     </View>
@@ -104,6 +106,14 @@ const styles = StyleSheet.create({
   },
   faces: { flexDirection: "row", alignItems: "center" },
   stacked: { marginLeft: -4, borderLeftWidth: 1.5, borderRadius: 5 },
-  words: { flexShrink: 1, textAlign: "center" },
+  words: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    flexShrink: 1,
+    justifyContent: "center",
+    alignItems: "flex-start",
+    columnGap: 4,
+  },
+  name: { textAlign: "center" },
   word: { fontWeight: "600" },
 });

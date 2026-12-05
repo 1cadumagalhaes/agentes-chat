@@ -82,11 +82,18 @@ export interface TeamWeekCard {
   done: Record<string, { byUserId: string; at: string; routineId?: string }>;
   /** Rows put away alone, by row id. Apart from `done`, which builds from before it read as applied. */
   skipped?: Record<string, { byUserId: string; at: string }>;
+  /** Rows whose kind the reader said "Less of this" to (each is in `skipped` too). */
+  less?: Record<string, { byUserId: string; at: string }>;
+  /** The week's card: a few sentences on top, from the server's facts alone. */
+  lead?: string;
   dismissedAt: string | null;
 }
 
-/** "Agora não" for the card, a row applied, or one suggestion put away alone (`skip`, "Dispensar"). */
-export type TeamWeekAct = { dismiss: true } | { rowId: string; text?: string; skip?: true };
+/**
+ * "Agora não" for the card, a row applied, one suggestion put away alone (`skip`, "Dispensar"), or that kind of row
+ * stopped for the reader (`less`, "Menos disso").
+ */
+export type TeamWeekAct = { dismiss: true } | { rowId: string; text?: string; skip?: true; less?: true };
 
 /** The row kinds this build words and applies. A newer server's other kinds are left off the card. */
 const ROW_KINDS: readonly TeamWeekRow["kind"][] = [
@@ -169,6 +176,16 @@ export function teamWeekRowState(
  * or is stuck is opened where it is, and archiving an agent is its own tap.
  */
 export const appliesInBulk = (row: TeamWeekRow) => !LEADS.includes(row.kind) && row.kind !== "retire";
+
+/** What an ended row says: put away by "Menos disso", put away alone, or nothing left to do. */
+export const teamWeekEndedKey = (card: Pick<TeamWeekCard, "less">, row: TeamWeekRow, state: TeamWeekRowState) =>
+  state === "gone" ? "teamWeek.gone" : card.less?.[row.id] ? "teamWeek.lessDone" : "teamWeek.skipped";
+
+/**
+ * Whether the card shows its counts and what worked: the week's. The day's says only what is worth the reader's time
+ * (a card from before it still holds counts).
+ */
+export const teamWeekShowsCounts = (card: Pick<TeamWeekCard, "period">) => card.period !== "day";
 
 /** Rows with "Dispensar": a suggestion its reader can put away for good, alone. */
 export const skipsAlone = (row: TeamWeekRow) =>

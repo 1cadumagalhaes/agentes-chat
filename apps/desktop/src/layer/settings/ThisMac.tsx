@@ -21,8 +21,8 @@ import {
   Icon,
   type IconName,
   Input,
-  Menu,
   MenuItem,
+  MoreMenu,
   PixelSpinner,
   Section,
   Select,
@@ -256,19 +256,7 @@ export function WhoUses({
                 disabled={pending !== null}
                 onCheckedChange={(on) => void setAgents(h, on)}
               />
-              <Menu
-                align="end"
-                label={t("desktop.prefs.thisMac.more", { org })}
-                trigger={
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    iconOnly
-                    icon="more"
-                    aria-label={t("desktop.prefs.thisMac.more", { org })}
-                  />
-                }
-              >
+              <MoreMenu label={t("desktop.prefs.thisMac.more", { org })}>
                 {server && orgId && (
                   <MenuItem
                     icon="external"
@@ -288,7 +276,7 @@ export function WhoUses({
                     {t("desktop.prefs.general.leave")}
                   </MenuItem>
                 )}
-              </Menu>
+              </MoreMenu>
             </SettingRow>
           );
         })}

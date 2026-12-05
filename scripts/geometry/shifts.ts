@@ -469,9 +469,9 @@ interface Result {
 
 /**
  * The screens, at one size: a channel opened cold, its thread, a DM, Equipe's Mudar IA opening and changing models,
- * Settings › Voice and the microphone's first press, and older messages loading. With `drive`, only the Drive with its
- * pictures' previews loading and one picture opened in its details, in a tab of their own: its pictures held in the tab
- * would slow the long channel's scroll after them.
+ * Add account opening from Settings › Usage, Settings › Voice and the microphone's first press, and older messages
+ * loading. With `drive`, only the Drive with its pictures' previews loading and one picture opened in its details, in a
+ * tab of their own: its pictures held in the tab would slow the long channel's scroll after them.
  */
 async function screens(
   tab: Tab,
@@ -521,7 +521,7 @@ async function screens(
   await tab.settle();
   const press = async (selector: string, text?: string) => {
     if (!(await tab.run<boolean>(`window.__shift.click(${JSON.stringify(selector)}, ${JSON.stringify(text ?? "")})`)))
-      throw new Error(`change-ai: nothing to press at ${selector} ${text ?? ""}`);
+      throw new Error(`nothing to press at ${selector} ${text ?? ""}`);
     await tab.settle();
   };
   await press(".team-table__pick [role=checkbox]");
@@ -539,6 +539,14 @@ async function screens(
     },
     shots,
   );
+  await press(".ac-dialog .ac-close");
+  // Settings › Usage, its AI accounts, then Add account: Connect an AI opens on the tab Claude's gate decides (the
+  // seed's server has no computer: the key), never on the plan's first and then the key's.
+  await tab.navigate(`${app}/org/${ids.orgId}/settings/usage`);
+  await tab.settle();
+  await measure("connect-ai", () => press("button", "Adicionar conta"), shots);
+  if (!(await tab.run<boolean>("Boolean(document.querySelector('.ac-dialog'))")))
+    throw new Error("connect-ai: Add account opened no dialog");
   await press(".ac-dialog .ac-close");
   // What turns voice into text, for the server's owner (the seed's person, its first): Settings › Voice opened cold,
   // then the microphone's first press, whose dialog opens with its choice whole.

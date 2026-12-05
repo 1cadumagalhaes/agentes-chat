@@ -275,9 +275,6 @@
     font-size: 24px;
     line-height: 30px;
   }
-  .page__header-text {
-    min-width: min(220px, 100%);
-  }
   .settings {
     padding-bottom: 28px;
   }
@@ -296,7 +293,6 @@
 /* ── Touch: 40px targets, 16px fields ── */
 @media (pointer: coarse) {
   .sidebar__item,
-  .sidebar__jump,
   .settings__link {
     height: auto;
     min-height: var(--control-h-md);
@@ -308,7 +304,6 @@
   }
   /* No keyboard hints on a touch screen or at phone width (the kit's own: components.css). A hint whose words only
      follow its keys goes with them. */
-  .sidebar__jump .ac-kbd,
   .sidebar__goto-keys,
   .wiki-suggest .ac-kbd,
   .newag__hint:has(> .ac-kbd) {
@@ -370,9 +365,6 @@
   }
 }
 @media (max-width: 640px) {
-  .agp-cells {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .agp-cell + .agp-cell::before {
     top: -1px;
     right: 12px;
@@ -465,9 +457,6 @@
   }
 }
 @container agp-side (max-width: 640px) {
-  .agp-cells {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .agp-cell + .agp-cell::before {
     top: -1px;
     right: 12px;

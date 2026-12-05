@@ -197,11 +197,13 @@ export function usePlanGates(orgId: string, agentId: string | undefined, poll: n
   // A poll that fails once keeps the last view: a sign-in in progress goes on. A read that failed with nothing to show
   // ends the panel's wait with Tentar de novo.
   const failed = (brain.isError && !view) || (ai.isError && !ai.data) || (setupQ.isError && !setupQ.data);
+  // Its first reads still on their way (a gate that stays loading once they are in waits on something else).
+  const reading = asks && (brain.isPending || ai.isPending || setupQ.isPending);
   const { refetch: setupAgain } = setupQ;
   const retry = useCallback(() => {
     for (const again of [brainAgain, accountsAgain, setupAgain]) void again();
   }, [brainAgain, accountsAgain, setupAgain]);
-  return { gateOf, view, row, failed, retry, edition, waited, markWaited, catching };
+  return { gateOf, view, row, failed, reading, retry, edition, waited, markWaited, catching };
 }
 
 export type PlanGates = ReturnType<typeof usePlanGates>;
@@ -787,7 +789,8 @@ export function useGatesWithoutAgent(orgId: string, on: boolean, poll: number | 
       machines: machines.data,
       standing: org.standing,
     });
-  return { at, edition, accounts: ai.data?.accounts };
+  const reading = on && (ai.isPending || machines.isPending || setupQ.isPending);
+  return { at, edition, accounts: ai.data?.accounts, reading };
 }
 
 export type GatesWithoutAgent = ReturnType<typeof useGatesWithoutAgent>;
