@@ -1467,6 +1467,12 @@ export const featureKeysEn = {
       open: "Open",
       /** A video this phone can't play, in the viewer: it can still be sent, shared or opened in the Drive. */
       cantPlay: "This video can't play on this phone.",
+      /** The timeline's value for the screen reader: where the video is, of its length ("0:42 of 1:30"). */
+      at: "{{time}} of {{length}}",
+      /** Said by the screen reader as the video starts, pauses or ends. */
+      playing: "Playing",
+      paused: "Paused",
+      ended: "Ended",
     },
     /**
      * A file's conversation (ADR 0208): what a touch held on a PDF's page does (the screen reader's hint), a PDF's

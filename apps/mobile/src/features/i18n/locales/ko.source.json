@@ -3311,6 +3311,18 @@
   "files.video.cantPlay": {
     "value": "This video can't play on this phone."
   },
+  "files.video.at": {
+    "value": "{{time}} of {{length}}"
+  },
+  "files.video.playing": {
+    "value": "Playing"
+  },
+  "files.video.paused": {
+    "value": "Paused"
+  },
+  "files.video.ended": {
+    "value": "Ended"
+  },
   "files.talk.hint.pdf": {
     "value": "Touch and hold the page to mark a point"
   },

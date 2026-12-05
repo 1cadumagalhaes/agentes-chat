@@ -1,15 +1,7 @@
 import { usePinMessage, useResolveComment, useToggleReaction } from "@agenteschat/client";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  type ReactNode,
-  type RefObject,
-  useCallback,
-  useImperativeHandle,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
-import { AccessibilityInfo } from "react-native";
+import { type ReactNode, type RefObject, useCallback, useImperativeHandle, useRef, useState } from "react";
+import { useScreenReaderOn } from "@/lib/screen-reader";
 import { useToast } from "@/ui";
 import { type MenuItem, SystemMenu, SystemMenuActions } from "@/ui/SystemMenu";
 import { useOrgId } from "../shared/hooks";
@@ -103,26 +95,3 @@ function MenuWrites({ messageId, into }: { messageId: string; into: RefObject<Wr
   useImperativeHandle(into, () => ({ toggle, pin, resolve }), [toggle, pin, resolve]);
   return null;
 }
-
-/** Whether a screen reader is on: read once for every row, and followed. */
-let readerOn = false;
-let readerRead = false;
-const readerListeners = new Set<() => void>();
-
-function subscribeReader(listener: () => void) {
-  if (!readerRead) {
-    readerRead = true;
-    const set = (on: boolean) => {
-      readerOn = on;
-      for (const l of readerListeners) l();
-    };
-    void AccessibilityInfo.isScreenReaderEnabled().then(set);
-    AccessibilityInfo.addEventListener("screenReaderChanged", set);
-  }
-  readerListeners.add(listener);
-  return () => {
-    readerListeners.delete(listener);
-  };
-}
-
-const useScreenReaderOn = () => useSyncExternalStore(subscribeReader, () => readerOn);

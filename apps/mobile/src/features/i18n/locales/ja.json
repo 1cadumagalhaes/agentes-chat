@@ -1250,7 +1250,11 @@
       "unmute": "ミュート解除",
       "fullscreen": "全画面表示",
       "open": "開く",
-      "cantPlay": "この動画はこの端末では再生できません。"
+      "cantPlay": "この動画はこの端末では再生できません。",
+      "at": "{{length}}中{{time}}",
+      "playing": "再生中",
+      "paused": "一時停止中",
+      "ended": "再生終了"
     },
     "talk": {
       "hint": {

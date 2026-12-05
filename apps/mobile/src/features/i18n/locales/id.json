@@ -1250,7 +1250,11 @@
       "unmute": "Nyalakan suara",
       "fullscreen": "Layar penuh",
       "open": "Buka",
-      "cantPlay": "Video ini tidak bisa diputar di ponsel ini."
+      "cantPlay": "Video ini tidak bisa diputar di ponsel ini.",
+      "at": "{{time}} dari {{length}}",
+      "playing": "Sedang diputar",
+      "paused": "Dijeda",
+      "ended": "Selesai"
     },
     "talk": {
       "hint": {

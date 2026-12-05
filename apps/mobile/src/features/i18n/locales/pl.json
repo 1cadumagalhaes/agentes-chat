@@ -1499,7 +1499,11 @@
       "unmute": "Włącz dźwięk",
       "fullscreen": "Pełny ekran",
       "open": "Otwórz",
-      "cantPlay": "Tego filmu nie można odtworzyć na tym telefonie."
+      "cantPlay": "Tego filmu nie można odtworzyć na tym telefonie.",
+      "at": "{{time}} z {{length}}",
+      "playing": "Odtwarzanie",
+      "paused": "Wstrzymano",
+      "ended": "Zakończono"
     },
     "talk": {
       "hint": {

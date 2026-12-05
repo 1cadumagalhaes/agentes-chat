@@ -1250,7 +1250,11 @@
       "unmute": "取消静音",
       "fullscreen": "全屏",
       "open": "打开",
-      "cantPlay": "此视频无法在这部手机上播放。"
+      "cantPlay": "此视频无法在这部手机上播放。",
+      "at": "{{time}} / {{length}}",
+      "playing": "正在播放",
+      "paused": "已暂停",
+      "ended": "已播完"
     },
     "talk": {
       "hint": {

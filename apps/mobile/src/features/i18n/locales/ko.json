@@ -1250,7 +1250,11 @@
       "unmute": "음소거 해제",
       "fullscreen": "전체 화면",
       "open": "열기",
-      "cantPlay": "이 동영상은 이 휴대폰에서 재생할 수 없습니다."
+      "cantPlay": "이 동영상은 이 휴대폰에서 재생할 수 없습니다.",
+      "at": "{{length}} 중 {{time}}",
+      "playing": "재생 중",
+      "paused": "일시 정지됨",
+      "ended": "재생 끝남"
     },
     "talk": {
       "hint": {

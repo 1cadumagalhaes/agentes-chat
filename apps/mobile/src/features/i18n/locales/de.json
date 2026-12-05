@@ -1333,7 +1333,11 @@
       "unmute": "Ton an",
       "fullscreen": "Vollbild",
       "open": "Öffnen",
-      "cantPlay": "Dieses Video kann auf diesem Handy nicht abgespielt werden."
+      "cantPlay": "Dieses Video kann auf diesem Handy nicht abgespielt werden.",
+      "at": "{{time}} von {{length}}",
+      "playing": "Wird abgespielt",
+      "paused": "Pausiert",
+      "ended": "Beendet"
     },
     "talk": {
       "hint": {

@@ -1413,7 +1413,11 @@
       "unmute": "Activar sonido",
       "fullscreen": "Pantalla completa",
       "open": "Abrir",
-      "cantPlay": "Este video no se puede reproducir en este teléfono."
+      "cantPlay": "Este video no se puede reproducir en este teléfono.",
+      "at": "{{time}} de {{length}}",
+      "playing": "Reproduciendo",
+      "paused": "En pausa",
+      "ended": "Terminado"
     },
     "talk": {
       "hint": {
