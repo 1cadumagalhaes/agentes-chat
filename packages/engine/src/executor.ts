@@ -4453,13 +4453,13 @@ async function executeRunInner(
       later(() => addRunStep(db, run, "context", { spillBack: { from: refused, code: u.code } }));
       return "moved";
     }
-    // The account's limit (not one model's), or it is signed out: the next account in the order takes the turn, the
+    // The account's limit (not one model's), or it is signed out or held by its provider: the next account in the order takes the turn, the
     // right hand's too. An agent pinned to its account waits for it (`nextAccountPlan`). A sign-in a turn found ended
     // doesn't move it: the runner's next look says whether the account is signed out.
     const next =
       u.code === "plan_limit" && !u.scope
         ? await moveToNextAccount("limit", (await longNow()) ? underTheLine : undefined)
-        : u.code === "not_logged_in" && plan.account?.status === "signed_out"
+        : (u.code === "not_logged_in" && plan.account?.status === "signed_out") || u.code === "account_on_hold"
           ? await moveToNextAccount("signed_out", (await longNow()) ? underTheLine : undefined)
           : null;
     if (next?.plan) return "moved";
@@ -6203,8 +6203,11 @@ async function executeRunInner(
           const account = turnPlan.kind === "claude_code" ? turnPlan.account : undefined;
           if (account && cause) {
             const { httpStatus } = error.provider;
-            const failure = { orgId: run.orgId, accountId: account.id, code: error.code, cause };
-            later(() => noteAccountFailure(db, httpStatus ? { ...failure, httpStatus } : failure));
+            const failure = { orgId: run.orgId, accountId: account.id, code: error.code, cause, said: error.message };
+            later(async () => {
+              const held = await noteAccountFailure(db, httpStatus ? { ...failure, httpStatus } : failure);
+              if (held) await publishAccountsChanged(deps.pubsub, run.orgId, held.heldOn);
+            });
           }
         }
         // Anything but "no room" means the computer took the turn: that wait for room is over.

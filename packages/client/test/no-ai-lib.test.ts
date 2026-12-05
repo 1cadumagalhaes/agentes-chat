@@ -1059,6 +1059,11 @@ describe("a card says the real cause, not that the agent has no AI", () => {
     );
     expect(noAiLineKey(card("no_key") as NoAiCard)).toBe("noAi.agent");
     expect(noAiLineKey(card("not_signed_in") as NoAiCard)).toBe("noAi.signedOut");
+    // Claude put its account on hold: the card says so, and Connect picks another account.
+    expect(card("account_on_hold")?.missing).toBe("account_on_hold");
+    expect(pt(noAiLineKey(card("account_on_hold") as NoAiCard), { name: "Ada" })).toBe(
+      "Ada não vai responder: o Claude colocou a conta em\u00a0espera.",
+    );
     const status = (reason: AiStatus["agents"][number]["reason"]) =>
       noAiStatusKey({ any: true, agents: [{ agentId: "a", state: "no_ai", reason }] }, "a");
     expect(status("cli_missing")).toBe("noAi.cliMissing");
@@ -1282,6 +1287,10 @@ describe("noAiReceiptLine", () => {
       connect: true,
     });
     expect(say({ code: "plan_not_shared" })?.connect).toBe(true);
+    expect(say({ code: "account_on_hold" })).toEqual({
+      text: enT("noAi.accountOnHold", { name: "Lodi" }),
+      connect: true,
+    });
   });
 
   test("no AI at all, no reason, or one it can't word: the plain line", () => {

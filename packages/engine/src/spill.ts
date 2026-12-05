@@ -59,6 +59,7 @@ export async function spillPlan(
           eq(machineAccounts.machineId, machineId),
           eq(machineAccounts.kind, plan.kind),
           eq(machineAccounts.status, "active"),
+          isNull(machineAccounts.providerHold),
           eq(machineAccounts.createdBy, agent.ownerUserId ?? ""),
         ),
       )

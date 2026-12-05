@@ -387,6 +387,12 @@ export async function taskSignIn(
       `your owner can connect a ${plan} account of their own on your page`,
     );
   }
+  if (account?.hold) {
+    throw refuse(
+      `${plan} put your account "${account.label}" on ${machine.name} on hold, so ${cli} can't sign in for this task.`,
+      "your owner can choose another account on your page, or the account's owner can appeal",
+    );
+  }
   if (account?.status === "signed_out") {
     throw refuse(
       `Your ${plan} account "${account.label}" on ${machine.name} is signed out, so ${cli} can't sign in for this task.`,

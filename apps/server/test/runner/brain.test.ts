@@ -628,6 +628,14 @@ test("parser: a failed turn says why the provider failed it, from Claude Code's 
   expect(
     fail(errorFrame("invalid_request", disabled), { type: "result", is_error: true, result: disabled }),
   ).toMatchObject({ code: "claude_failed", cause: "account_disabled", httpStatus: 400 });
+  // An account the provider put on hold: the same, never retried.
+  const held =
+    "Your account is on hold and can't use Claude Code. View details or appeal: https://claude.ai/restricted";
+  expect(fail({ type: "result", is_error: true, result: held })).toMatchObject({
+    code: "claude_failed",
+    cause: "account_disabled",
+    retryable: false,
+  });
   // A model the sign-in or its endpoint doesn't serve: the model's, never the sign-in's, and no retry on it.
   const noModel =
     "There's an issue with the selected model (claude-x). It may not exist or you may not have access to it.";
