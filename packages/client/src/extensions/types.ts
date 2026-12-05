@@ -1,4 +1,4 @@
-import type { AtoRecord, Bundle, Capabilities } from "@agenteschat/ato";
+import type { AtoRecord, Bundle, Capabilities, CredentialGet, IdentityShare } from "@agenteschat/ato";
 import type { QueryInput, QueryResult, WriteInput } from "@agenteschat/ato/runtime";
 
 /**
@@ -35,9 +35,122 @@ export interface ExtensionSummary {
   agentLevels: Exclude<ExtensionLevel, "none">[];
   /** Some table lets agents delete records: its write level deletes too, and the level's words say so. */
   agentDeletes: boolean;
+  /** Its outside services (ADR 0276); their keys' state is `connections(…)`. */
+  connections: ExtensionConnectionSummary[];
+  /** The hosts an agent reaches at each level (ADR 0276 §7.5), sorted. */
+  agentHosts: { read: string[]; write: string[] };
   installedAt: string;
   updatedAt: string;
 }
+
+/** What a service asks for, by whom: a workspace key pasted once (v1), a person's own account later. */
+export interface CredentialNeeds {
+  workspace: CredentialGet | null;
+  person: CredentialGet | null;
+}
+
+/** An outside service on an install's row and agent page (ADR 0276 §6.8). */
+export interface ExtensionConnectionSummary {
+  name: string;
+  label: string;
+  /** Null when the workspace sets it. */
+  host: string | null;
+  needs: CredentialNeeds;
+}
+
+/** An outside service a package reaches, as the install review says it (ADR 0276 §7.3). */
+export interface ExtensionConnectionInfo {
+  name: string;
+  label: string;
+  host: string | null;
+  hostSet: "package" | "workspace" | "token";
+  /** The parent a workspace-set host must be under. */
+  under: string | null;
+  asks: CredentialNeeds;
+  /** A username and password: less safe than a key. */
+  password: boolean;
+  /** The key goes in the address. */
+  queryKey: boolean;
+  /** Tells the service who is asking (§6.6), with these of the person. */
+  identity: boolean;
+  shares: IdentityShare[];
+  link: { personPage: string | null } | null;
+  /** Some call uses the person's own account, else the workspace's key. */
+  fallback: boolean;
+  reads: { name: string; label: string }[];
+  writes: { name: string; label: string; sensitive: boolean }[];
+  /** What its calls send: the params' labels, without repeats. */
+  sends: string[];
+  agents: { name: string; label: string; write: boolean; sensitive: boolean }[];
+}
+
+/** A key's state for a service (never its value). */
+export interface ExtensionCredentialState {
+  status: "connected" | "needs_reconnect" | "expired";
+  reason: string | null;
+  /** "Connected as": what the service's check named. */
+  account: string | null;
+  /** It changed at its password manager and now signs in as this one: nothing is sent until someone confirms. */
+  pendingAccount: string | null;
+  /** Its last 4, for who manages it only. */
+  hint: string | null;
+  setBy: { id: string; name: string } | null;
+  setAt: string;
+  lastUsedAt: string | null;
+  /** Its Vault item, for who manages it only. */
+  itemId: string | null;
+  /** The password manager it is read from; null when the Vault keeps it. */
+  source: string | null;
+  boundOnly: boolean;
+  /** Picked from the Vault: removing it unlinks it, and it stays there. */
+  picked: boolean;
+}
+
+/** One field the add form shows for a key. */
+export interface ExtensionCredentialPart {
+  name: string;
+  label: string;
+  secret: boolean;
+  help: string | null;
+}
+
+/** What `IdentityKeyInfo` gives a service's admin (ADR 0276 §6.6). */
+export interface ExtensionIdentityKey {
+  issuer: string;
+  workspace: string;
+  extension: string;
+  keys: Record<string, unknown>[];
+  jwksUrl: string;
+}
+
+/** An outside service in the extension's settings (ADR 0276 §3B.9). */
+export interface ExtensionConnection {
+  name: string;
+  label: string;
+  host: string | null;
+  hostSet: "package" | "workspace" | "token";
+  needs: CredentialNeeds;
+  parts: ExtensionCredentialPart[];
+  /** A key is tried with the service when it is saved. */
+  checks: boolean;
+  workspace: ExtensionCredentialState | null;
+  you: ExtensionCredentialState | null;
+  /** The caller manages credentials: they add, replace and remove the workspace's key. */
+  canManage: boolean;
+  identityKey: ExtensionIdentityKey | null;
+  help: string | null;
+  url: string | null;
+}
+
+/** A new key (its parts, and who may use it), or one picked from the Vault. */
+export type BindCredentialInput =
+  | {
+      create: {
+        parts: Record<string, string>;
+        access?: { everyone: boolean; roleIds: string[]; userIds: string[]; allAgents: boolean; agentIds: string[] };
+      };
+    }
+  | { itemId: string; boundOnly: boolean };
 
 export interface ExtensionTableInfo {
   name: string;
@@ -74,6 +187,8 @@ export interface ExtensionPreview {
   signed: ExtensionSignature | null;
   pages: ExtensionPage[];
   tables: ExtensionTableInfo[];
+  /** Its outside services, as the review says them (ADR 0276). */
+  connections: ExtensionConnectionInfo[];
   capabilities: Capabilities;
   /** The install it would update. */
   current: { id: string; version: string; signed: ExtensionSignature | null } | null;

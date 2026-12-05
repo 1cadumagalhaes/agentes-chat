@@ -244,6 +244,10 @@ function renderOne(locale: PushLocale, input: PushTextInput): { title: string; b
       // The right hand's name, then its whole sentence: what is wrong and the one way out, in the person's language.
       // A computer's own sign-in is told with no right hand too: then nobody's name heads it.
       return out(input.actorName?.trim() ? actor : s.waitingTitle, text || s.openBody);
+    case "extension_credential":
+      // A key of an extension's outside service needs its managers (ADR 0276 §3B.8): the service's name, never its
+      // account or the key, then the way in.
+      return out(s.extensionKeyTitle(what || s.someone), input.label?.trim() || s.openBody);
     case "budget_paused":
       // The agent's name, then its pause line in the person's language.
       return out(actor, text || s.openBody);

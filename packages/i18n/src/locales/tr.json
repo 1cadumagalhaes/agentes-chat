@@ -6075,7 +6075,15 @@
     "noneHere": "Şimdilik burada bir şey yok.",
     "noneDone": "Son 30 günde tamamlandı olarak işaretlenen bir şey yok.",
     "noneRequests": "Henüz karara bağlanan istek yok.",
-    "more": "Daha fazla göster"
+    "more": "Daha fazla göster",
+    "extension_credential": {
+      "refused": "{{service}}, {{extension}} anahtarını reddetti",
+      "refresh_failed": "{{extension}} içindeki {{service}} anahtarı yenilenemedi",
+      "expires_soon": "{{extension}} içindeki {{service}} anahtarının süresi {{date}} tarihinde doluyor",
+      "expired": "{{extension}} içindeki {{service}} anahtarının süresi doldu",
+      "changed": "{{extension}} içindeki {{service}} anahtarı şifre yöneticisinde değişti",
+      "account_changed": "{{extension}} içindeki {{service}} anahtarı artık {{account}} olarak giriş yapıyor. Kullanmaya devam etmek için onaylayın"
+    }
   },
   "approvals": {
     "title": "Onaylar",
@@ -18407,7 +18415,8 @@
       "removeTitle": "{{name}} kaldırılsın mı?",
       "removeText": "Kayıtları ve tüm ajanların erişimi de gider, bu geri alınamaz. Duraklatıp her şeyi saklamak için bunun yerine kapat.",
       "removeAction": "Kaldır",
-      "removed": "{{name}} kaldırıldı"
+      "removed": "{{name}} kaldırıldı",
+      "services": "Dış hizmetler"
     },
     "install": {
       "title": "Uzantı yükle",
@@ -18477,7 +18486,33 @@
       "readme": "Açıklamasını oku",
       "notThisOne": "Bu paket, {{name}} uzantısının bir sürümü değil.",
       "install": "Yükle",
-      "update": "{{version}} sürümüne güncelle"
+      "update": "{{version}} sürümüne güncelle",
+      "connections": {
+        "title": "Dış hizmetler",
+        "head": "<b>{{service}}</b>, {{host}} adresine erişir",
+        "chosen": "çalışma alanınızın seçtiği bir adres",
+        "chosenUnder": "{{parent}} altında bir adres",
+        "noKey": "Hiçbir şey istemez: herkese açık bir hizmet",
+        "askWorkspaceKey": "İstediği: {{service}} için, kimlik bilgilerini yöneten birinin eklediği bir çalışma alanı anahtarı",
+        "askWorkspacePassword": "İstediği: {{service}} için bir kullanıcı adı ve şifre (anahtardan daha az güvenli)",
+        "askWorkspaceAccount": "İstediği: çalışma alanı için bir kez bağlanan bir {{service}} hesabı",
+        "askPersonAccount": "Her kişi kendi {{service}} hesabını bağlayabilir",
+        "askPersonLink": "Her kişi {{service}} kullanıcısını bir kez, {{page}} üzerinde bağlar",
+        "askPersonStatement": "{{host}} adresine hangi kişinin istediğini bildirir, böylece o kişinin kendi izinleri uygulanır",
+        "fallback": "Rutinler ve paylaşılan odalar çalışma alanının anahtarını kullanır",
+        "inAddress": "(anahtar adresin içinde gider, bu daha az güvenlidir)",
+        "link": "Bu çalışma alanını {{host}} üzerindeki bir hesaba bağlar",
+        "reads": "Okur: {{calls}}",
+        "writes": "Değiştirir: {{calls}}",
+        "asksFirst": "{{call}} (önce sorar)",
+        "sends": "Gönderir: {{params}}",
+        "identity": "{{host}} adresine kimin istediğini bildirir: çalışma alanınızı ve kişiyi ya da ajanı, kod olarak, asla ad veya e-posta olarak değil",
+        "identityShares": "{{host}} adresine kimin istediğini bildirir: çalışma alanınızı, kişiyi ya da ajanı ve kişinin {{details}} bilgisini",
+        "share": {
+          "name": "ad",
+          "email": "e-posta adresi"
+        }
+      }
     },
     "change": {
       "table": "Kayıt tut: {{table}}",
@@ -18495,7 +18530,14 @@
         "insert": "Oluşturma: {{item}}",
         "update": "Düzenleme: {{item}}",
         "delete": "Silme: {{item}}"
-      }
+      },
+      "connection": "Yeni bir dış hizmete erişir: {{host}}",
+      "connectionIdentity": "{{host}} adresine kimin istediğini bildirmeye başlar",
+      "connectionWrite": "Artık {{host}} üzerinde değişiklik yapabilir: {{call}}",
+      "connectionSensitive": "{{host}} üzerindeki {{call}} artık önce sormuyor",
+      "connectionAgents": "Ajanlar artık {{host}} üzerinde {{call}} kullanabilir",
+      "connectionCredentials": "{{service}} anahtarı kaldırılacak ve yeniden eklenmesi gerekecek, çünkü uzantı onu artık farklı şekilde gönderiyor",
+      "connectionPerson": "Her kişiden kendi {{service}} hesabını istemeye başlar"
     },
     "agents": {
       "title": "{{name}} kullanan ajanlar",
@@ -18516,7 +18558,10 @@
         "read": "{{name}} kayıtlarına bakabilir.",
         "write": "{{name}} kayıtlarına bakabilir, kayıt oluşturabilir ve düzenleyebilir. Hassas işlemler onay ister.",
         "writeDelete": "{{name}} kayıtlarına bakabilir, kayıt oluşturabilir, düzenleyebilir ve silebilir. Hassas işlemler onay ister."
-      }
+      },
+      "reaches": "Ayrıca {{hosts}} adresine erişir.",
+      "reachesWrites": "Orada değişiklik yapabilir. \"Önce sorar\" olarak işaretli değişiklikler bir kişinin onayını gerektirir.",
+      "toolsReach": "Araçları {{hosts}} adresine erişir."
     },
     "page": {
       "goneTitle": "Bu uzantı burada yok",
@@ -18665,6 +18710,66 @@
     "callConfirm": {
       "title": "{{service}} üzerinde {{call}}?",
       "text": "{{service}} bunu şimdi yapması için çağrılacak."
+    },
+    "connections": {
+      "dialogTitle": "{{name}} dış hizmetleri",
+      "none": "Bu uzantı hiçbir dış hizmete erişmez.",
+      "connectedAs": "{{account}} olarak bağlı",
+      "connectedHint": "Bağlı · {{hint}} ile biten anahtar",
+      "connected": "Bağlı",
+      "usedAgo": "son kullanım {{time}}",
+      "needsReconnect": "Yeniden bağlanması gerekiyor",
+      "expired": "Süresi doldu",
+      "accountChanged": "Artık {{account}} olarak giriş yapıyor. Kullanmaya devam etmek için onaylayın.",
+      "setBy": "{{name}} ekledi, {{date}}",
+      "keptIn": "{{source}} içinde saklanıyor",
+      "notConnected": "Bağlı değil",
+      "needsKey": "Anahtar gerekiyor",
+      "noKeyNeeded": "Anahtar gerekmiyor",
+      "notSet": "henüz ayarlanmadı",
+      "add": "Anahtar ekle",
+      "useSaved": "Kayıtlı bir anahtar kullan",
+      "replace": "Anahtarı değiştir",
+      "remove": "Kaldır",
+      "unlink": "Bağlantıyı kaldır",
+      "openInVault": "Vault'ta aç",
+      "whoMayUse": "Kimler kullanabilir",
+      "confirm": "{{account}} olarak tut",
+      "confirmed": "Anahtar artık {{account}} olarak çalışıyor",
+      "removeTitle": "{{service}} anahtarı kaldırılsın mı?",
+      "removeText": "Biri yeni bir anahtar ekleyene kadar ekranları ve ajanları ona erişemez.",
+      "unlinkTitle": "Bu anahtarın {{service}} ile bağlantısı kaldırılsın mı?",
+      "unlinkText": "Vault'ta kalır ve uzantı onu kullanmayı bırakır.",
+      "removed": "Anahtar kaldırıldı",
+      "unlinked": "Anahtarın bağlantısı kaldırıldı. Vault'ta kalır.",
+      "addTitle": "{{service}} anahtarını ekleyin",
+      "replaceTitle": "{{service}} anahtarını değiştirin",
+      "pickTitle": "{{service}} için kayıtlı bir anahtar kullanın",
+      "noSaved": "Vault'ta kullanılabilecek boş bir ekip anahtarı yok. Bunun yerine yeni bir anahtar ekleyin.",
+      "useThis": "Bu anahtarı kullan",
+      "sentOnlyTo": "Yalnızca {{host}} adresine gönderilir",
+      "onlyFor": "Yalnızca {{service}} için kullan",
+      "onlyForText": "Ajanların komutları artık bu anahtarı almaz.",
+      "onlyForNote": "Yalnızca {{service}} için saklanıyor: ajanların komutları bu anahtarı asla almaz.",
+      "keyShared": "Bu anahtarı kullanmasına izin verilen herkes ve izin verdiğiniz ajanlar, {{service}} üzerinde bu anahtarla işlem yapar. Yalnızca bunun için oluşturulmuş, sadece gereken erişime sahip bir anahtar kullanın.",
+      "whereToGet": "Nereden alınır",
+      "partMissing": "{{part}} alanını doldurun.",
+      "save": "Kaydet",
+      "checking": "Anahtar kontrol ediliyor…",
+      "saved": "Anahtar kaydedildi. {{account}} olarak bağlı.",
+      "savedNoAccount": "Anahtar kaydedildi. {{service}} kabul etti.",
+      "savedUnchecked": "Anahtar kaydedildi. {{service}} yanıt vermedi, bu yüzden kontrol edilmedi.",
+      "identityTitle": "{{host}} isteyen kişi hakkında neyi öğrenir",
+      "identityText": "Her istek, hangi çalışma alanının ve hangi kişinin ya da ajanın istediğini, bu sunucunun imzaladığı kodlarla belirtir. {{host}} bunu bu çalışma alanının ortak anahtarıyla kontrol eder.",
+      "copyIdentity": "Anahtar bilgisini kopyala",
+      "identityCopied": "Kopyalandı. {{host}} nerede isterse oraya yapıştırın.",
+      "rotate": "Yeni anahtar oluştur",
+      "rotateTitle": "{{host}} için yeni anahtar oluşturulsun mu?",
+      "rotateText": "Önceki anahtar 7 gün daha çalışmaya devam eder.",
+      "rotated": "Yeni anahtar oluşturuldu. Anahtar bilgisini yeniden kopyalayın ve {{host}} nerede isterse oraya yapıştırın.",
+      "adminOnWeb": "Anahtar gerekiyor: kimlik bilgilerini yöneten biri web'de ekler",
+      "connectNow": "Kullanmaya başlamak için {{service}} anahtarını ekleyin.",
+      "askManager": "Kimlik bilgilerini yöneten biri {{service}} anahtarını ekler."
     }
   },
   "integrations": {

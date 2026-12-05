@@ -114,4 +114,5 @@ export const strings: Partial<PushStrings> = {
   joinSuggestionTitlePersonal: (by, name) => `${by} が ${name} の招待を提案しました`,
   teamWeekReadyPersonal: "1週間のまとめができました",
   teamWatchStill: (n) => `${n}件があなたを待っています`,
+  extensionKeyTitle: (service) => `${service} のキーに対応が必要です`,
 };

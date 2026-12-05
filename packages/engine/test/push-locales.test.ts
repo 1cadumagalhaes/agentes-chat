@@ -28,6 +28,7 @@ const KINDS = [
   "widget_alert",
   "widget_failed",
   "dashboard_proposal",
+  "extension_credential",
   "something_new",
 ];
 
@@ -79,4 +80,20 @@ test("a language without a word says it in English", () => {
   }
   expect(pushStrings("ru").questionBody).not.toBe(pushStrings("en").questionBody);
   expect(pushStrings("pt-BR").questionBody).not.toBe(pushStrings("en").questionBody);
+});
+
+test("a key's push names the service, then the extension, never the account it signs in as (ADR 0276 §3B.8)", () => {
+  const push = (locale: "en" | "pt-BR") =>
+    renderPush(locale, {
+      kind: "extension_credential",
+      waiting: false,
+      title: "Service",
+      label: "Builds",
+      text: "octo-2",
+    });
+  expect(push("en")).toEqual({ title: "The key for Service needs attention", body: "Builds" });
+  expect(push("pt-BR")).toEqual({ title: "A chave de Service precisa de atenção", body: "Builds" });
+  // Every language has its own words for it.
+  for (const locale of LOCALE_CODES)
+    expect({ locale, has: "extensionKeyTitle" in PUSH[locale] }).toEqual({ locale, has: true });
 });

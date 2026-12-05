@@ -6108,7 +6108,15 @@
     "noneHere": "Hier is voorlopig niets.",
     "noneDone": "Niets als afgerond gemarkeerd in de afgelopen 30 dagen.",
     "noneRequests": "Nog geen verzoek beslist.",
-    "more": "Meer tonen"
+    "more": "Meer tonen",
+    "extension_credential": {
+      "refused": "{{service}} heeft de sleutel van {{extension}} geweigerd",
+      "refresh_failed": "De {{service}}-sleutel van {{extension}} kon niet worden vernieuwd",
+      "expires_soon": "De {{service}}-sleutel van {{extension}} verloopt op {{date}}",
+      "expired": "De {{service}}-sleutel van {{extension}} is verlopen",
+      "changed": "De {{service}}-sleutel van {{extension}} is gewijzigd in de wachtwoordmanager",
+      "account_changed": "De {{service}}-sleutel van {{extension}} logt nu in als {{account}}. Bevestig dit om hem te blijven gebruiken"
+    }
   },
   "approvals": {
     "title": "Goedkeuringen",
@@ -18552,7 +18560,8 @@
       "removeTitle": "{{name}} verwijderen?",
       "removeText": "De gegevens en de toegang van elke agent gaan ermee weg, en dit kan niet ongedaan worden gemaakt. Wil je het pauzeren en alles bewaren, schakel het dan uit.",
       "removeAction": "Verwijderen",
-      "removed": "{{name}} verwijderd"
+      "removed": "{{name}} verwijderd",
+      "services": "Externe diensten"
     },
     "install": {
       "title": "Extensie installeren",
@@ -18622,7 +18631,33 @@
       "readme": "Lees de beschrijving",
       "notThisOne": "Dit pakket is geen versie van {{name}}.",
       "install": "Installeren",
-      "update": "Bijwerken naar {{version}}"
+      "update": "Bijwerken naar {{version}}",
+      "connections": {
+        "title": "Externe diensten",
+        "head": "<b>{{service}}</b> bereikt {{host}}",
+        "chosen": "een adres dat je werkruimte kiest",
+        "chosenUnder": "een adres onder {{parent}}",
+        "noKey": "Vraagt niets: een openbare dienst",
+        "askWorkspaceKey": "Vraagt: een werkruimtesleutel voor {{service}}, toegevoegd door iemand die inloggegevens beheert",
+        "askWorkspacePassword": "Vraagt: een gebruikersnaam en wachtwoord voor {{service}} (minder veilig dan een sleutel)",
+        "askWorkspaceAccount": "Vraagt: een {{service}}-account dat één keer voor de werkruimte wordt gekoppeld",
+        "askPersonAccount": "Iedereen kan een eigen {{service}}-account koppelen",
+        "askPersonLink": "Iedereen koppelt één keer de eigen {{service}}-gebruiker, op {{page}}",
+        "askPersonStatement": "Vertelt {{host}} welke persoon het vraagt, zodat diens eigen rechten gelden",
+        "fallback": "Routines en gedeelde ruimtes gebruiken de sleutel van de werkruimte",
+        "inAddress": "(de sleutel staat in het adres, wat minder veilig is)",
+        "link": "Koppelt deze werkruimte aan een account bij {{host}}",
+        "reads": "Leest: {{calls}}",
+        "writes": "Wijzigt: {{calls}}",
+        "asksFirst": "{{call}} (vraagt eerst)",
+        "sends": "Verstuurt: {{params}}",
+        "identity": "Vertelt {{host}} wie het vraagt: je werkruimte en de persoon of agent, als codes, nooit namen of e-mailadressen",
+        "identityShares": "Vertelt {{host}} wie het vraagt: je werkruimte, de persoon of agent, en {{details}} van de persoon",
+        "share": {
+          "name": "de naam",
+          "email": "het e-mailadres"
+        }
+      }
     },
     "change": {
       "table": "Gegevens bewaren van {{table}}",
@@ -18640,7 +18675,14 @@
         "insert": "Aanmaken: {{item}}",
         "update": "Bewerken: {{item}}",
         "delete": "Verwijderen: {{item}}"
-      }
+      },
+      "connection": "Bereikt een nieuwe externe dienst: {{host}}",
+      "connectionIdentity": "Vertelt {{host}} voortaan wie het vraagt",
+      "connectionWrite": "Kan nu dingen wijzigen bij {{host}}: {{call}}",
+      "connectionSensitive": "{{call}} bij {{host}} vraagt niet meer eerst",
+      "connectionAgents": "Agenten kunnen nu {{call}} gebruiken bij {{host}}",
+      "connectionCredentials": "De sleutel voor {{service}} wordt verwijderd en moet opnieuw worden toegevoegd, omdat de extensie hem nu anders verstuurt",
+      "connectionPerson": "Vraagt voortaan iedereen om een eigen {{service}}-account"
     },
     "agents": {
       "title": "Agents die {{name}} gebruiken",
@@ -18661,7 +18703,10 @@
         "read": "Kan de gegevens van {{name}} opzoeken.",
         "write": "Kan de gegevens van {{name}} opzoeken, aanmaken en bewerken. Gevoelige acties vragen om goedkeuring.",
         "writeDelete": "Kan de gegevens van {{name}} opzoeken, aanmaken, bewerken en verwijderen. Gevoelige acties vragen om goedkeuring."
-      }
+      },
+      "reaches": "Bereikt ook {{hosts}}.",
+      "reachesWrites": "Kan daar dingen wijzigen. Wijzigingen met ‘vraagt eerst’ hebben goedkeuring van een persoon nodig.",
+      "toolsReach": "De tools ervan bereiken {{hosts}}."
     },
     "page": {
       "goneTitle": "Deze extensie is er niet",
@@ -18810,6 +18855,66 @@
     "callConfirm": {
       "title": "{{call}} bij {{service}}?",
       "text": "{{service}} wordt nu gevraagd dit te doen."
+    },
+    "connections": {
+      "dialogTitle": "Externe diensten van {{name}}",
+      "none": "Deze extensie bereikt geen externe dienst.",
+      "connectedAs": "Gekoppeld als {{account}}",
+      "connectedHint": "Gekoppeld · sleutel eindigt op {{hint}}",
+      "connected": "Gekoppeld",
+      "usedAgo": "laatst gebruikt {{time}}",
+      "needsReconnect": "Moet opnieuw gekoppeld worden",
+      "expired": "Verlopen",
+      "accountChanged": "Logt nu in als {{account}}. Bevestig dit om hem te blijven gebruiken.",
+      "setBy": "Toegevoegd door {{name}}, {{date}}",
+      "keptIn": "bewaard in {{source}}",
+      "notConnected": "Niet gekoppeld",
+      "needsKey": "Sleutel nodig",
+      "noKeyNeeded": "Geen sleutel nodig",
+      "notSet": "nog niet ingesteld",
+      "add": "Sleutel toevoegen",
+      "useSaved": "Opgeslagen sleutel gebruiken",
+      "replace": "Sleutel vervangen",
+      "remove": "Verwijderen",
+      "unlink": "Loskoppelen",
+      "openInVault": "Openen in de Vault",
+      "whoMayUse": "Wie hem mag gebruiken",
+      "confirm": "Behouden als {{account}}",
+      "confirmed": "De sleutel werkt nu als {{account}}",
+      "removeTitle": "De sleutel voor {{service}} verwijderen?",
+      "removeText": "De schermen en agenten bereiken het niet meer tot iemand een nieuwe toevoegt.",
+      "unlinkTitle": "Deze sleutel loskoppelen van {{service}}?",
+      "unlinkText": "Hij blijft in de Vault, en de extensie gebruikt hem niet meer.",
+      "removed": "Sleutel verwijderd",
+      "unlinked": "Sleutel losgekoppeld. Hij blijft in de Vault.",
+      "addTitle": "De sleutel voor {{service}} toevoegen",
+      "replaceTitle": "De sleutel voor {{service}} vervangen",
+      "pickTitle": "Een opgeslagen sleutel gebruiken voor {{service}}",
+      "noSaved": "De Vault heeft geen vrije teamsleutel. Voeg in plaats daarvan een nieuwe sleutel toe.",
+      "useThis": "Deze sleutel gebruiken",
+      "sentOnlyTo": "Alleen naar {{host}} verstuurd",
+      "onlyFor": "Alleen gebruiken voor {{service}}",
+      "onlyForText": "Opdrachten van agenten krijgen deze sleutel niet meer.",
+      "onlyForNote": "Alleen bewaard voor {{service}}: opdrachten van agenten krijgen deze sleutel nooit.",
+      "keyShared": "Iedereen die deze sleutel mag gebruiken, en de agenten die je toestaat, handelen ermee bij {{service}}. Gebruik een sleutel die alleen hiervoor is gemaakt, met alleen de toegang die nodig is.",
+      "whereToGet": "Waar je hem krijgt",
+      "partMissing": "Vul {{part}} in.",
+      "save": "Opslaan",
+      "checking": "Sleutel controleren…",
+      "saved": "Sleutel opgeslagen. Gekoppeld als {{account}}.",
+      "savedNoAccount": "Sleutel opgeslagen. {{service}} heeft hem geaccepteerd.",
+      "savedUnchecked": "Sleutel opgeslagen. {{service}} gaf geen antwoord, dus hij is niet gecontroleerd.",
+      "identityTitle": "Wat {{host}} te weten komt over wie het vraagt",
+      "identityText": "Elk verzoek vertelt welke werkruimte en welke persoon of agent het vroeg, als codes, ondertekend door deze server. {{host}} controleert het met de openbare sleutel van deze werkruimte.",
+      "copyIdentity": "Sleutelgegevens kopiëren",
+      "identityCopied": "Gekopieerd. Plak het waar {{host}} erom vraagt.",
+      "rotate": "Nieuwe sleutel maken",
+      "rotateTitle": "Nieuwe sleutel maken voor {{host}}?",
+      "rotateText": "De vorige sleutel blijft nog 7 dagen werken.",
+      "rotated": "Nieuwe sleutel gemaakt. Kopieer de sleutelgegevens opnieuw en plak ze waar {{host}} erom vraagt.",
+      "adminOnWeb": "Sleutel nodig: iemand die inloggegevens beheert voegt hem toe op het web",
+      "connectNow": "Voeg de sleutel voor {{service}} toe om ermee te beginnen.",
+      "askManager": "Iemand die inloggegevens beheert voegt de sleutel voor {{service}} toe."
     }
   },
   "integrations": {

@@ -4,6 +4,7 @@ import { appCreatedLine } from "@agenteschat/client/lib/apps";
 import { WORKSPACE_COMPUTER_KIND } from "@agenteschat/client/lib/computer";
 import { isComputerOutage } from "@agenteschat/client/lib/computer-outage";
 import { deviceNoticeOf, newSignInLine } from "@agenteschat/client/lib/devices";
+import { extensionCredentialLine } from "@agenteschat/client/lib/extensions";
 import { formatUsd, namesText } from "@agenteschat/client/lib/format";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import {
@@ -146,6 +147,13 @@ export function SystemFace({ n, className = "nt-av24" }: { n: AppNotification; c
         <Icon name="lock" size={16} />
       </span>
     );
+  // A key of an extension's outside service (ADR 0276 §3B.8).
+  if (n.kind === "extension_credential")
+    return (
+      <span className={cx("nt-sys", className)} aria-hidden="true">
+        <Icon name="key" size={16} />
+      </span>
+    );
   if (n.kind === "usage_limit")
     return (
       <span className={cx("nt-sys", className)} aria-hidden="true">
@@ -270,6 +278,9 @@ export function Headline({
   );
   const own = workspaceHeadline(n);
   if (own === "computerSetup.notification.ready" && personal) return t("computerSetup.notification.readyPersonal");
+  // A key of an extension's outside service that needs its managers (ADR 0276 §3B.8).
+  const credential = extensionCredentialLine(t, i18n.language, n);
+  if (credential) return credential;
   if (own) return t(own, { name: n.source.label });
   if (n.kind === "app_created") return appCreatedLine(t, n);
   if (n.kind === "new_sign_in") return newSignInLine(t, n);

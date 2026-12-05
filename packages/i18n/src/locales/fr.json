@@ -6321,7 +6321,15 @@
     "noneHere": "Rien ici pour l'instant.",
     "noneDone": "Rien marqué comme terminé ces 30 derniers jours.",
     "noneRequests": "Aucune demande traitée pour l’instant.",
-    "more": "Afficher plus"
+    "more": "Afficher plus",
+    "extension_credential": {
+      "refused": "{{service}} a refusé la clé de {{extension}}",
+      "refresh_failed": "La clé {{service}} de {{extension}} n'a pas pu être renouvelée",
+      "expires_soon": "La clé {{service}} de {{extension}} expire le {{date}}",
+      "expired": "La clé {{service}} de {{extension}} a expiré",
+      "changed": "La clé {{service}} de {{extension}} a changé dans son gestionnaire de mots de passe",
+      "account_changed": "La clé {{service}} de {{extension}} se connecte maintenant en tant que {{account}}. Confirmez-le pour continuer à l'utiliser"
+    }
   },
   "approvals": {
     "title": "Approbations",
@@ -19082,7 +19090,8 @@
       "removeTitle": "Retirer {{name}} ?",
       "removeText": "Ses enregistrements et l'accès de tous les agents disparaissent avec elle, et c'est irréversible. Pour la mettre en pause et tout garder, désactivez-la plutôt.",
       "removeAction": "Retirer",
-      "removed": "{{name}} retirée"
+      "removed": "{{name}} retirée",
+      "services": "Services externes"
     },
     "install": {
       "title": "Installer une extension",
@@ -19152,7 +19161,33 @@
       "readme": "Lire sa description",
       "notThisOne": "Ce paquet n'est pas une version de {{name}}.",
       "install": "Installer",
-      "update": "Mettre à jour vers {{version}}"
+      "update": "Mettre à jour vers {{version}}",
+      "connections": {
+        "title": "Services externes",
+        "head": "<b>{{service}}</b> accède à {{host}}",
+        "chosen": "une adresse choisie par votre espace de travail",
+        "chosenUnder": "une adresse sous {{parent}}",
+        "noKey": "Ne demande rien : un service public",
+        "askWorkspaceKey": "Demande : une clé de l'espace de travail pour {{service}}, ajoutée par une personne qui gère les identifiants",
+        "askWorkspacePassword": "Demande : un nom d'utilisateur et un mot de passe {{service}} (moins sûr qu'une clé)",
+        "askWorkspaceAccount": "Demande : un compte {{service}} connecté une fois pour l'espace de travail",
+        "askPersonAccount": "Chaque personne peut connecter son propre compte {{service}}",
+        "askPersonLink": "Chaque personne associe une fois son utilisateur {{service}}, sur {{page}}",
+        "askPersonStatement": "Indique à {{host}} quelle personne fait la demande, pour qu'il applique ses propres autorisations",
+        "fallback": "Les routines et les salons partagés utilisent la clé de l'espace de travail",
+        "inAddress": "(la clé passe dans l'adresse, ce qui est moins sûr)",
+        "link": "Associe cet espace de travail à un compte sur {{host}}",
+        "reads": "Lit : {{calls}}",
+        "writes": "Modifie : {{calls}}",
+        "asksFirst": "{{call}} (demande d'abord)",
+        "sends": "Envoie : {{params}}",
+        "identity": "Indique à {{host}} qui fait la demande : votre espace de travail et la personne ou l'agent, sous forme de codes, jamais de noms ni d'e-mails",
+        "identityShares": "Indique à {{host}} qui fait la demande : votre espace de travail, la personne ou l'agent, et {{details}} de la personne",
+        "share": {
+          "name": "le nom",
+          "email": "l'adresse e-mail"
+        }
+      }
     },
     "change": {
       "table": "Conserver des enregistrements de {{table}}",
@@ -19170,7 +19205,14 @@
         "insert": "Créer : {{item}}",
         "update": "Modifier : {{item}}",
         "delete": "Supprimer : {{item}}"
-      }
+      },
+      "connection": "Accède à un nouveau service externe : {{host}}",
+      "connectionIdentity": "Commence à indiquer à {{host}} qui fait la demande",
+      "connectionWrite": "Peut désormais modifier des choses sur {{host}} : {{call}}",
+      "connectionSensitive": "{{call}} sur {{host}} ne demande plus d'abord",
+      "connectionAgents": "Les agents peuvent désormais utiliser {{call}} sur {{host}}",
+      "connectionCredentials": "La clé de {{service}} sera retirée et devra être ajoutée à nouveau, car l'extension l'envoie désormais autrement",
+      "connectionPerson": "Commence à demander à chaque personne son propre compte {{service}}"
     },
     "agents": {
       "title": "Agents qui utilisent {{name}}",
@@ -19192,7 +19234,10 @@
         "read": "Il peut consulter les enregistrements de {{name}}.",
         "write": "Il peut consulter, créer et modifier les enregistrements de {{name}}. Les actions sensibles demandent une approbation.",
         "writeDelete": "Il peut consulter, créer, modifier et supprimer les enregistrements de {{name}}. Les actions sensibles demandent une approbation."
-      }
+      },
+      "reaches": "Accède aussi à {{hosts}}.",
+      "reachesWrites": "Peut y modifier des choses. Les modifications marquées « demande d'abord » nécessitent l'approbation d'une personne.",
+      "toolsReach": "Ses outils accèdent à {{hosts}}."
     },
     "page": {
       "goneTitle": "Cette extension n'est plus là",
@@ -19342,6 +19387,66 @@
     "callConfirm": {
       "title": "{{call}} sur {{service}} ?",
       "text": "{{service}} va être sollicité pour le faire maintenant."
+    },
+    "connections": {
+      "dialogTitle": "Services externes de {{name}}",
+      "none": "Cette extension n'accède à aucun service externe.",
+      "connectedAs": "Connecté en tant que {{account}}",
+      "connectedHint": "Connecté · clé se terminant par {{hint}}",
+      "connected": "Connecté",
+      "usedAgo": "dernière utilisation {{time}}",
+      "needsReconnect": "À reconnecter",
+      "expired": "Expirée",
+      "accountChanged": "Se connecte maintenant en tant que {{account}}. Confirmez-le pour continuer à l'utiliser.",
+      "setBy": "Ajoutée par {{name}}, {{date}}",
+      "keptIn": "conservée dans {{source}}",
+      "notConnected": "Non connecté",
+      "needsKey": "Une clé est nécessaire",
+      "noKeyNeeded": "Aucune clé nécessaire",
+      "notSet": "pas encore défini",
+      "add": "Ajouter une clé",
+      "useSaved": "Utiliser une clé enregistrée",
+      "replace": "Remplacer la clé",
+      "remove": "Retirer",
+      "unlink": "Dissocier",
+      "openInVault": "Ouvrir dans le Vault",
+      "whoMayUse": "Qui peut l'utiliser",
+      "confirm": "La garder en tant que {{account}}",
+      "confirmed": "La clé fonctionne désormais en tant que {{account}}",
+      "removeTitle": "Retirer la clé de {{service}} ?",
+      "removeText": "Ses écrans et ses agents n'y accèdent plus jusqu'à ce que quelqu'un en ajoute une.",
+      "unlinkTitle": "Dissocier cette clé de {{service}} ?",
+      "unlinkText": "Elle reste dans le Vault, et l'extension cesse de l'utiliser.",
+      "removed": "Clé retirée",
+      "unlinked": "Clé dissociée. Elle reste dans le Vault.",
+      "addTitle": "Ajouter la clé de {{service}}",
+      "replaceTitle": "Remplacer la clé de {{service}}",
+      "pickTitle": "Utiliser une clé enregistrée pour {{service}}",
+      "noSaved": "Le Vault n'a aucune clé d'équipe libre à utiliser. Ajoutez plutôt une nouvelle clé.",
+      "useThis": "Utiliser cette clé",
+      "sentOnlyTo": "Envoyée uniquement à {{host}}",
+      "onlyFor": "L'utiliser uniquement pour {{service}}",
+      "onlyForText": "Les commandes des agents ne reçoivent plus cette clé.",
+      "onlyForNote": "Conservée pour {{service}} uniquement : les commandes des agents ne reçoivent jamais cette clé.",
+      "keyShared": "Toutes les personnes autorisées à utiliser cette clé, et les agents que vous autorisez, agissent avec elle sur {{service}}. Utilisez une clé créée rien que pour cela, avec seulement l'accès nécessaire.",
+      "whereToGet": "Où l'obtenir",
+      "partMissing": "Renseignez {{part}}.",
+      "save": "Enregistrer",
+      "checking": "Vérification de la clé…",
+      "saved": "Clé enregistrée. Connecté en tant que {{account}}.",
+      "savedNoAccount": "Clé enregistrée. {{service}} l'a acceptée.",
+      "savedUnchecked": "Clé enregistrée. {{service}} n'a pas répondu, elle n'a donc pas été vérifiée.",
+      "identityTitle": "Ce que {{host}} apprend sur qui fait la demande",
+      "identityText": "Chaque requête indique quel espace de travail et quelle personne ou quel agent l'a faite, sous forme de codes signés par ce serveur. {{host}} la vérifie avec la clé publique de cet espace de travail.",
+      "copyIdentity": "Copier les infos de la clé",
+      "identityCopied": "Copié. Collez-le là où {{host}} le demande.",
+      "rotate": "Créer une nouvelle clé",
+      "rotateTitle": "Créer une nouvelle clé pour {{host}} ?",
+      "rotateText": "L'ancienne clé continue de fonctionner pendant 7 jours.",
+      "rotated": "Nouvelle clé créée. Copiez de nouveau les infos de la clé et collez-les là où {{host}} les demande.",
+      "adminOnWeb": "Une clé est nécessaire : une personne qui gère les identifiants l'ajoute sur le web",
+      "connectNow": "Ajoutez la clé de {{service}} pour commencer à l'utiliser.",
+      "askManager": "Une personne qui gère les identifiants ajoute la clé de {{service}}."
     }
   },
   "integrations": {

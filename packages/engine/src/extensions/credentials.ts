@@ -59,6 +59,8 @@ export interface CredentialState {
   /** The password manager it is read from, or null when the Vault keeps it. */
   source: string | null;
   boundOnly: boolean;
+  /** Picked from the Vault (removing it unlinks it and it stays there), not made for this service. */
+  picked: boolean;
 }
 
 /** One part a pasted credential takes, as the add form words it. */
@@ -147,6 +149,7 @@ async function stateOf(
     itemId: manages ? item.id : null,
     source: connection ? sourceNameOf(deps.sources, connection.kind) : null,
     boundOnly: item.boundOnly,
+    picked: !binding.createdFor,
   };
 }
 

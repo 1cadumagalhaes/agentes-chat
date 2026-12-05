@@ -1,4 +1,12 @@
-import { type ExtensionSummary, useExtensions, useRemoveExtension, useSetExtensionStatus } from "@agenteschat/client";
+import {
+  type ExtensionConnection,
+  type ExtensionSummary,
+  useExtensionConnections,
+  useExtensions,
+  useRemoveExtension,
+  useSetExtensionStatus,
+} from "@agenteschat/client";
+import { connectionNeedsSomeone, connectionStatus } from "@agenteschat/client/lib/extensions";
 import { can } from "@agenteschat/client/lib/permissions";
 import { settingsSectionTextKey } from "@agenteschat/client/lib/personal-view";
 import {
@@ -23,6 +31,7 @@ import { useRightHandLook } from "@/hooks/useRightHandLook";
 import { useToast } from "@/lib/toast";
 import { atoIcon } from "./ato-icons";
 import { ExtensionAgentsDialog } from "./ExtensionAgents";
+import { ExtensionConnectionsDialog } from "./ExtensionConnections";
 import { InstallExtensionDialog } from "./InstallExtension";
 import { extensionErrorText } from "./words";
 import "./extensions.css";
@@ -41,6 +50,7 @@ export function ExtensionsSection() {
   const status = useSetExtensionStatus(org.id);
   const [installing, setInstalling] = useState<ExtensionSummary | "new" | null>(null);
   const [agentsOf, setAgentsOf] = useState<ExtensionSummary | null>(null);
+  const [servicesOf, setServicesOf] = useState<{ ext: ExtensionSummary; adding?: string } | null>(null);
   const [removing, setRemoving] = useState<ExtensionSummary | null>(null);
   const items = list.data ?? [];
   const mayGrant = can(org, "manage_agents");
@@ -85,6 +95,7 @@ export function ExtensionsSection() {
               busy={status.isPending && status.variables?.extensionId === ext.id}
               mayGrant={mayGrant}
               onAgents={() => setAgentsOf(ext)}
+              onServices={(adding) => setServicesOf({ ext, adding })}
               onUpdate={() => setInstalling(ext)}
               onTurn={(on) => turn(ext, on)}
               onRemove={() => setRemoving(ext)}
@@ -96,8 +107,10 @@ export function ExtensionsSection() {
         <InstallExtensionDialog
           current={installing === "new" ? null : installing}
           onClose={() => setInstalling(null)}
-          onInstalled={(ext, updated) => {
+          onInstalled={(ext, updated, changes) => {
             setInstalling(null);
+            // A service waiting for the workspace's key opens its place to add it (ADR 0276 §7.3).
+            if (keyWanted(ext, updated, changes)) setServicesOf({ ext });
             toast.show(
               t(updated ? "extensions.settings.updated" : "extensions.settings.installed", {
                 name: ext.name,
@@ -113,8 +126,28 @@ export function ExtensionsSection() {
         />
       )}
       {agentsOf && <ExtensionAgentsDialog ext={agentsOf} onClose={() => setAgentsOf(null)} />}
+      {servicesOf && (
+        <ExtensionConnectionsDialog
+          ext={servicesOf.ext}
+          adding={servicesOf.adding}
+          onClose={() => setServicesOf(null)}
+        />
+      )}
       {removing && <RemoveDialog ext={removing} onClose={() => setRemoving(null)} />}
     </>
+  );
+}
+
+/**
+ * After an install or an update, whether one of its services now waits for the workspace's key (ADR 0276 §3B.7): any
+ * after an install; after an update, a service it adds or moves, or one whose key it removed because it now sends it
+ * differently.
+ */
+function keyWanted(ext: ExtensionSummary, updated: boolean, changes: readonly string[]): boolean {
+  return ext.connections.some(
+    (c) =>
+      c.needs.workspace === "paste" &&
+      (!updated || changes.includes(`connection:${c.name}`) || changes.includes(`connection.credentials:${c.name}`)),
   );
 }
 
@@ -123,6 +156,7 @@ function ExtensionRow({
   busy,
   mayGrant,
   onAgents,
+  onServices,
   onUpdate,
   onTurn,
   onRemove,
@@ -131,15 +165,27 @@ function ExtensionRow({
   busy: boolean;
   mayGrant: boolean;
   onAgents: () => void;
+  /** Opens its outside services; with a service's name, on adding that one's key. */
+  onServices: (adding?: string) => void;
   onUpdate: () => void;
   onTurn: (on: boolean) => void;
   onRemove: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const on = ext.status === "active";
   const first = ext.pages[0]?.view;
   const label = t("extensions.settings.actions", { name: ext.name });
+  // Its services' keys (ADR 0276 §7.4): one that waits on someone is said first in the row, and who manages
+  // credentials adds a missing one from here.
+  const services = useExtensionConnections(
+    org.id,
+    ext.id,
+    i18n.language,
+    on && ext.connections.some((c) => c.needs.workspace),
+  );
+  const waiting = on ? (services.data ?? []).filter(connectionNeedsSomeone) : [];
+  const addable = waiting.find((c) => c.canManage && !c.workspace && c.needs.workspace === "paste");
   return (
     <div className="ac-list__row ac-mediarow ac-mediarow--row ext-install" data-off={!on || undefined}>
       <span className="ac-mediarow__face ext-install__mark" aria-hidden="true">
@@ -161,8 +207,20 @@ function ExtensionRow({
           {!on && <span className="ext-install__off">{t("extensions.settings.off")}</span>}
         </span>
       </span>
-      {/* The row's end sits on the name's line (the face's middle): its "…" centres there, never risen. */}
+      {/* The row's end sits on the name's line (the face's middle): its "Add key" and its "…" centre there, never
+          risen. */}
       <span className="ac-mediarow__end">
+        {addable && (
+          <Button
+            size="sm"
+            variant="primary"
+            icon="key"
+            aria-label={t("extensions.connections.addTitle", { service: addable.label })}
+            onClick={() => onServices(addable.name)}
+          >
+            {t("extensions.connections.add")}
+          </Button>
+        )}
         <Menu
           align="end"
           label={label}
@@ -171,6 +229,11 @@ function ExtensionRow({
           {on && mayGrant && ext.agentLevels.length > 0 && (
             <MenuItem icon="agent" onSelect={onAgents}>
               {t("extensions.settings.chooseAgents")}
+            </MenuItem>
+          )}
+          {on && ext.connections.length > 0 && (
+            <MenuItem icon="globe" onSelect={() => onServices()}>
+              {t("extensions.settings.services")}
             </MenuItem>
           )}
           <MenuItem icon="refresh" onSelect={onUpdate}>
@@ -191,9 +254,24 @@ function ExtensionRow({
         </Menu>
       </span>
       <span className="ac-mediarow__body small muted">
+        {waiting.map((c) => (
+          <ServiceState key={c.name} c={c} />
+        ))}
         <ExtensionFacts ext={ext} />
       </span>
     </div>
+  );
+}
+
+/** A service that waits on someone, in the row: its name and state, an icon and words in the state's tone. */
+function ServiceState({ c }: { c: ExtensionConnection }) {
+  const { t } = useTranslation();
+  const status = connectionStatus(t, c, { place: "row" });
+  return (
+    <span className="ext-install__state ac-iconline" data-tone={status.tone}>
+      <Icon name={status.icon} size={14} />
+      <span>{`${c.label} · ${status.text}`}</span>
+    </span>
   );
 }
 

@@ -7,7 +7,10 @@
  * extension's screens write, sensitive operations confirmed) and read with the same conditions, search, order, count
  * and sum; a content table's records come from its package, read in the language asked (ADR 0275 §12). Changes are
  * logged; reads are not. Calls of a package's outside services (ADR 0276) are all logged and answered by
- * `fake.answerCall`, as the server answers them; a write goes alone and a sensitive one only confirmed.
+ * `fake.answerCall`, as the server answers them; a write goes alone and a sensitive one only confirmed. A service's
+ * workspace key is kept as the server says it (`fake.keys`, never a value): saving one is checked by `fake.checkKey`
+ * first (a refusal keeps nothing), only who manages credentials (`fake.canManage`) changes it, and the log has each
+ * part's length, never its value.
  */
 import {
   type AtoRecord,
@@ -20,6 +23,8 @@ import {
   checkRecord,
   checkValue,
   foldText,
+  type HostSpec,
+  IDENTITY_SHARES,
   localeChain,
   packageAuthor,
   readContent,
@@ -31,6 +36,9 @@ import {
 import type { QueryInput, QueryResult } from "@agenteschat/ato/runtime";
 import type {
   ApiClient,
+  ExtensionConnection,
+  ExtensionConnectionInfo,
+  ExtensionCredentialState,
   ExtensionDetail,
   ExtensionLevel,
   ExtensionPreview,
@@ -51,6 +59,15 @@ export interface FakeExtensions {
   nextPreview: (ExtensionPreview & { bundle: Bundle }) | null;
   /** How the server answers each call of a package's outside service (by default: the service isn't connected). */
   answerCall: (input: CallInput) => CallOutcome;
+  /** Per install, per service: its workspace key's state, as the server answers it to who manages credentials. */
+  keys: Map<string, Map<string, ExtensionCredentialState>>;
+  /**
+   * How a service answers the check of a key being saved (by default it accepts it as `octo`): an account, accepted
+   * without naming one, `refused` (nothing is kept) or `silent` (kept, unchecked).
+   */
+  checkKey: (name: string, parts: Record<string, string>) => { account: string | null } | "refused" | "silent";
+  /** The person manages credentials (the server's `canManage`): only then a key's hint and item, and changes. */
+  canManage: boolean;
   /** Installs a package as the server would after a preview (an update of the same extension in place), and returns it. */
   add(bundle: Bundle, patch?: Partial<ExtensionSummary>): ExtensionDetail;
   /** The preview the server would answer for `bundle`: against the install of the same extension, if there is one. */
@@ -65,13 +82,79 @@ const textOf = (bundle: Bundle, t: AtoText | undefined) =>
     localeChain(["pt-BR"], Object.keys(bundle.locales), bundle.manifest.defaultLocale),
   );
 
-/** As the server says it: Read where any table lets agents read, Read and write where any lets them write. */
+/**
+ * As the server says it: Read where any table lets agents read or a service offers them a read, Read and write where
+ * any lets them write or a service offers them a write (ADR 0276 §6.7).
+ */
 function agentLevelsOf(bundle: Bundle): ("read" | "write")[] {
-  const tables = capabilitiesOf(bundle).tables;
+  const { tables, connections = [] } = capabilitiesOf(bundle);
+  const offers = (names: (c: (typeof connections)[number]) => string[]) =>
+    connections.some((c) => names(c).some((n) => c.agents.includes(n)));
   return [
-    ...(tables.some((t) => t.agents.read) ? (["read"] as const) : []),
-    ...(tables.some((t) => t.agents.write || t.agents.delete) ? (["write"] as const) : []),
+    ...(tables.some((t) => t.agents.read) || offers((c) => c.reads) ? (["read"] as const) : []),
+    ...(tables.some((t) => t.agents.write || t.agents.delete) || offers((c) => c.writes) ? (["write"] as const) : []),
   ];
+}
+
+/** The fixed host a service reaches; null when the workspace sets it. */
+const hostOf = (host: HostSpec) => (typeof host === "string" ? host : null);
+
+/** The hosts an agent reaches at each level, as the server says them (ADR 0276 §7.5). */
+function agentHostsOf(bundle: Bundle): ExtensionSummary["agentHosts"] {
+  const read = new Set<string>();
+  const write = new Set<string>();
+  for (const spec of Object.values(bundle.connections ?? {})) {
+    const host = hostOf(spec.host);
+    if (!host) continue;
+    for (const call of Object.values(spec.calls)) if (call.agents) (call.method === "GET" ? read : write).add(host);
+  }
+  return { read: [...read].sort(), write: [...write].sort() };
+}
+
+/** A package's outside services as the install review says them (the server's `connectionsInfoOf`). */
+function connectionsInfoOf(bundle: Bundle): ExtensionConnectionInfo[] {
+  const caps = new Map((capabilitiesOf(bundle).connections ?? []).map((c) => [c.name, c]));
+  return Object.entries(bundle.connections ?? {}).map(([name, spec]) => {
+    const cap = caps.get(name);
+    const calls = Object.entries(spec.calls);
+    const label = (t: AtoText, fallback: string) => textOf(bundle, t) || fallback;
+    const sends: string[] = [];
+    for (const [, call] of calls)
+      for (const [param, p] of Object.entries(call.params)) {
+        const said = p.label ? label(p.label, param) : param;
+        if (!sends.includes(said)) sends.push(said);
+      }
+    return {
+      name,
+      label: label(spec.label, name),
+      host: hostOf(spec.host),
+      hostSet: typeof spec.host === "string" ? "package" : spec.host.from === "settings" ? "workspace" : "token",
+      under: typeof spec.host === "string" ? null : spec.host.under,
+      asks: { workspace: spec.credentials.workspace?.get ?? null, person: spec.credentials.person?.get ?? null },
+      password: cap?.password ?? false,
+      queryKey: cap?.queryKey ?? false,
+      identity: cap?.identity ?? false,
+      shares: IDENTITY_SHARES.filter((s) => cap?.shares.includes(s)),
+      link: cap?.link ?? null,
+      fallback:
+        spec.credentials.workspace !== null &&
+        spec.credentials.person !== null &&
+        calls.some(([, c]) => c.credential === "either"),
+      reads: calls.filter(([, c]) => c.method === "GET").map(([n, c]) => ({ name: n, label: label(c.label, n) })),
+      writes: calls
+        .filter(([, c]) => c.method !== "GET")
+        .map(([n, c]) => ({ name: n, label: label(c.label, n), sensitive: c.sensitive })),
+      sends,
+      agents: calls
+        .filter(([, c]) => c.agents)
+        .map(([n, c]) => ({
+          name: n,
+          label: label(c.label, n),
+          write: c.method !== "GET",
+          sensitive: c.method !== "GET" && c.sensitive,
+        })),
+    };
+  });
 }
 
 function tablesOf(bundle: Bundle): ExtensionDetail["tables"] {
@@ -108,6 +191,13 @@ function summaryOf(
     pages: m.pages.map((p) => ({ view: p.view, label: textOf(bundle, p.label), icon: p.icon ?? null })),
     agentLevels: agentLevelsOf(bundle),
     agentDeletes: capabilitiesOf(bundle).tables.some((t) => t.agents.delete),
+    connections: Object.entries(bundle.connections ?? {}).map(([name, spec]) => ({
+      name,
+      label: textOf(bundle, spec.label) || name,
+      host: hostOf(spec.host),
+      needs: { workspace: spec.credentials.workspace?.get ?? null, person: spec.credentials.person?.get ?? null },
+    })),
+    agentHosts: agentHostsOf(bundle),
     ...times,
     bundle: { ...bundle, guide: null },
     tables: tablesOf(bundle),
@@ -162,6 +252,9 @@ export function createFakeExtensions(log: (method: string, ...args: unknown[]) =
     levels: new Map(),
     nextPreview: null,
     answerCall: () => ({ ok: false, problem: { code: "key_missing", status: null, retryAt: null } }),
+    keys: new Map(),
+    checkKey: () => ({ account: "octo" }),
+    canManage: true,
     add(bundle, patch = {}) {
       const was = fake.installs.find((i) => i.key === bundle.manifest.id);
       const at = now().toISOString();
@@ -192,6 +285,7 @@ export function createFakeExtensions(log: (method: string, ...args: unknown[]) =
         signed: null,
         pages: m.pages.map((p) => ({ view: p.view, label: textOf(bundle, p.label), icon: p.icon ?? null })),
         tables: tablesOf(bundle),
+        connections: connectionsInfoOf(bundle),
         capabilities,
         current: current && { id: current.id, version: current.version, signed: current.signed },
         changes: capabilityChanges(current ? current.capabilities : null, capabilities),
@@ -213,6 +307,85 @@ export function createFakeExtensions(log: (method: string, ...args: unknown[]) =
     if (!t) throw new ApiError(400, "extension.no_table", `The extension has no table "${name}"`);
     return t;
   };
+  /** An install's services as its settings show them (the server's `listExtensionConnections`), never a value. */
+  const connectionsOf = (ext: ExtensionDetail): ExtensionConnection[] =>
+    Object.entries(ext.bundle.connections ?? {}).map(([name, spec]) => {
+      const workspace = spec.credentials.workspace;
+      const state = fake.keys.get(ext.id)?.get(name) ?? null;
+      return {
+        name,
+        label: textOf(ext.bundle, spec.label) || name,
+        host: hostOf(spec.host),
+        hostSet: typeof spec.host === "string" ? "package" : spec.host.from === "settings" ? "workspace" : "token",
+        needs: { workspace: workspace?.get ?? null, person: spec.credentials.person?.get ?? null },
+        parts: Object.entries(workspace?.parts ?? {}).map(([part, p]) => ({
+          name: part,
+          label: textOf(ext.bundle, p.label) || part,
+          secret: p.secret,
+          help: p.help ? textOf(ext.bundle, p.help) || null : null,
+        })),
+        checks: Boolean(workspace?.check),
+        workspace: state && (fake.canManage ? state : { ...state, hint: null, itemId: null }),
+        you: null,
+        canManage: fake.canManage,
+        identityKey:
+          fake.canManage && spec.identity
+            ? {
+                issuer: "https://agentes.test",
+                workspace: "w-pseudo",
+                extension: "e-pseudo",
+                keys: [{ kty: "OKP", crv: "Ed25519", x: "pub-key", kid: "k1", alg: "EdDSA", use: "sig" }],
+                jwksUrl: "https://agentes.test/api/extension-identity/w-pseudo/jwks.json",
+              }
+            : null,
+        help: workspace?.help ? textOf(ext.bundle, workspace.help) || null : null,
+        url: workspace?.url ?? null,
+      };
+    });
+  /** A service of an install that takes a workspace key, for who manages credentials only. */
+  const keyedService = (ext: ExtensionDetail, name: string) => {
+    if (!fake.canManage)
+      throw new ApiError(403, "vault.team_needs_permission", "Team keys take the permission to manage credentials");
+    const spec = Object.hasOwn(ext.bundle.connections ?? {}, name) ? ext.bundle.connections[name] : undefined;
+    if (!spec) throw new ApiError(404, "extension.no_connection", "The extension has no such service");
+    if (!spec.credentials.workspace)
+      throw new ApiError(400, "extension.no_key_needed", "This service needs no key here");
+    return spec;
+  };
+  /** Saves a key as the server does: checked first, nothing kept when refused. */
+  const keep = (
+    ext: ExtensionDetail,
+    name: string,
+    parts: Record<string, string>,
+    patch: Partial<ExtensionCredentialState>,
+  ) => {
+    const answer = fake.checkKey(name, parts);
+    if (answer === "refused") throw new ApiError(400, "extension.key_refused", "The service refused this key");
+    const keys = fake.keys.get(ext.id) ?? new Map<string, ExtensionCredentialState>();
+    fake.keys.set(ext.id, keys);
+    const was = keys.get(name);
+    const secret = Object.values(parts).at(-1) ?? "";
+    keys.set(name, {
+      status: "connected",
+      reason: null,
+      account: answer === "silent" ? null : answer.account,
+      pendingAccount: null,
+      hint: secret ? secret.slice(-4) : (was?.hint ?? null),
+      setBy: was?.setBy ?? { id: "u-walter", name: "Walter" },
+      setAt: was?.setAt ?? now().toISOString(),
+      lastUsedAt: null,
+      itemId: was?.itemId ?? `vi-key-${++seq}`,
+      source: null,
+      boundOnly: true,
+      picked: false,
+      ...patch,
+    });
+    const connection = connectionsOf(ext).find((c) => c.name === name);
+    return clone({ connection: connection as ExtensionConnection, checked: answer !== "silent" });
+  };
+  /** What a request sent of a key: each part's length, never its value. */
+  const lengths = (parts: Record<string, string>) =>
+    Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, v.length]));
   /** A content table's records as the server serves them: newest first reads them in their file's order. */
   const contentOf = (ext: ExtensionDetail, table: string, locale: string | undefined): AtoRecord[] => {
     const tr = translationsOf(ext.bundle);
@@ -299,6 +472,7 @@ export function createFakeExtensions(log: (method: string, ...args: unknown[]) =
       fake.installs = fake.installs.filter((i) => i.id !== id);
       fake.records.delete(id);
       fake.levels.delete(id);
+      fake.keys.delete(id);
     },
     query: async (_orgId, id, queries, locale) => {
       const ext = one(id);
@@ -368,6 +542,49 @@ export function createFakeExtensions(log: (method: string, ...args: unknown[]) =
         throw new ApiError(409, "extension.confirm_needed", "Confirm this first");
       }
       return calls.map((c) => fake.answerCall(c));
+    },
+    connections: async (_orgId, id) => clone(connectionsOf(one(id))),
+    bindCredential: async (_orgId, id, name, input) => {
+      log(
+        "extensions.bindCredential",
+        id,
+        name,
+        "create" in input
+          ? { create: { parts: lengths(input.create.parts), access: input.create.access ?? null } }
+          : input,
+      );
+      const ext = one(id);
+      keyedService(ext, name);
+      if ("create" in input) return keep(ext, name, input.create.parts, {});
+      return keep(ext, name, {}, { itemId: input.itemId, boundOnly: input.boundOnly, picked: true, hint: null });
+    },
+    replaceCredential: async (_orgId, id, name, parts) => {
+      log("extensions.replaceCredential", id, name, lengths(parts));
+      const ext = one(id);
+      keyedService(ext, name);
+      if (!fake.keys.get(id)?.get(name)) throw new ApiError(400, "extension.no_key", "This service has no key yet");
+      return keep(ext, name, parts, {});
+    },
+    confirmCredential: async (_orgId, id, name, account) => {
+      log("extensions.confirmCredential", id, name, account);
+      const ext = one(id);
+      keyedService(ext, name);
+      const state = fake.keys.get(id)?.get(name);
+      if (!state || state.pendingAccount !== account)
+        throw new ApiError(409, "extension.account_moved", "It changed again meanwhile");
+      fake.keys.get(id)?.set(name, { ...state, status: "connected", account, pendingAccount: null });
+      return clone({ connection: connectionsOf(ext).find((c) => c.name === name) as ExtensionConnection });
+    },
+    removeCredential: async (_orgId, id, name) => {
+      log("extensions.removeCredential", id, name);
+      keyedService(one(id), name);
+      fake.keys.get(id)?.delete(name);
+    },
+    rotateIdentityKey: async (_orgId, id) => {
+      log("extensions.rotateIdentityKey", id);
+      const info = connectionsOf(one(id)).find((c) => c.identityKey)?.identityKey;
+      if (!info) throw new ApiError(400, "extension.no_identity", "No service of this extension is told who asks");
+      return clone({ ...info, keys: [...info.keys, { kty: "OKP", crv: "Ed25519", x: "new-key", kid: "k2" }] });
     },
     agents: async (_orgId, id) =>
       [...(fake.levels.get(id) ?? new Map<string, ExtensionLevel>())]

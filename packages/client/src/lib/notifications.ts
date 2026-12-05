@@ -422,6 +422,7 @@ export type OpenTarget =
           | "invites"
           | "usage"
           | "connectors"
+          | "extensions"
           | "billing"
           | "approvals"
           | "right_hand"
@@ -488,6 +489,9 @@ export function openTarget(n: AppNotification): OpenTarget | null {
         : { to: "/org/$orgId/settings/$section", params: { section: "computers" } };
     return found.cause ? { to: "/org/$orgId/settings/$section", params: { section: "connectors" } } : null;
   }
+  // A key of an extension's outside service that needs its managers (ADR 0276 §3B.8): where extensions are set up.
+  if (n.kind === "extension_credential")
+    return { to: "/org/$orgId/settings/$section", params: { section: "extensions" } };
   // Requests to join are answered in People › Convites (ADR 0068, 0184).
   if (n.kind === "join_request") return { to: "/org/$orgId/settings/$section", params: { section: "invites" } };
   // "Pedir a um admin": roles are given in Members, webhooks set up from a routine; an agent is added in its channel.

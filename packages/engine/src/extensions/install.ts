@@ -2,8 +2,13 @@ import type { PubSub } from "@agenteschat/adapters";
 import {
   type Bundle,
   type Capabilities,
+  type CredentialGet,
   capabilitiesOf,
   capabilityChanges,
+  capabilityHost,
+  connectionCapabilities,
+  IDENTITY_SHARES,
+  type IdentityShare,
   LIMITS,
   readmeFor,
   updateProblem,
@@ -113,6 +118,45 @@ export interface ExtensionPage {
   icon: string | null;
 }
 
+/**
+ * One outside service a package reaches, as the install review says it (ADR 0276 §6.8): where, what will be asked for,
+ * what it reads and changes, what it sends, what agents may use, and who learns who is asking. Texts in the preview's
+ * language.
+ */
+export interface ConnectionInfo {
+  name: string;
+  label: string;
+  /** The fixed host; null when the workspace sets it (`hostSet`), with `under` the parent it must be under. */
+  host: string | null;
+  hostSet: "package" | "workspace" | "token";
+  under: string | null;
+  asks: { workspace: CredentialGet | null; person: CredentialGet | null };
+  /** A `basic` placement sends a secret password. */
+  password: boolean;
+  /** A placement sends a secret in the address. */
+  queryKey: boolean;
+  /** Calls carry the signed statement of who is asking (§6.6), with these of the person. */
+  identity: boolean;
+  /** In one order whatever the package's (name, then email), so the review reads the same for every package. */
+  shares: IdentityShare[];
+  link: { personPage: string | null } | null;
+  /** Some call uses the person's own account, else the workspace's key. */
+  fallback: boolean;
+  reads: { name: string; label: string }[];
+  writes: { name: string; label: string; sensitive: boolean }[];
+  /** The params' labels across its calls, without repeats, in declaration order. */
+  sends: string[];
+  agents: { name: string; label: string; write: boolean; sensitive: boolean }[];
+}
+
+/** An outside service on an install's settings row and agent page (ADR 0276 §6.8); keys' state is `…/connections`. */
+export interface ExtensionConnectionSummary {
+  name: string;
+  label: string;
+  host: string | null;
+  needs: { workspace: CredentialGet | null; person: CredentialGet | null };
+}
+
 export interface ExtensionSummary {
   id: string;
   key: string;
@@ -131,6 +175,10 @@ export interface ExtensionSummary {
   agentLevels: ("read" | "write")[];
   /** Some table lets agents delete records: its write level deletes too, and the apps say so. */
   agentDeletes: boolean;
+  /** Its outside services (ADR 0276). */
+  connections: ExtensionConnectionSummary[];
+  /** The hosts an agent reaches at each level (ADR 0276 §7.5), sorted. */
+  agentHosts: { read: string[]; write: string[] };
   installedAt: string;
   updatedAt: string;
 }
@@ -158,6 +206,8 @@ export interface ExtensionPreview {
   signed: { fingerprint: string } | null;
   pages: ExtensionPage[];
   tables: ExtensionTableInfo[];
+  /** Its outside services, as the review says them (ADR 0276 §7.3). */
+  connections: ConnectionInfo[];
   capabilities: Capabilities;
   /** The install it would update, when the workspace has this extension. */
   current: { id: string; version: string; signed: { fingerprint: string } | null } | null;
@@ -227,6 +277,68 @@ function tablesOf(bundle: Bundle, locale: string | null | undefined): ExtensionT
   }));
 }
 
+/** A package's outside services as the review says them, in its declaration's order (ADR 0276 §6.8). */
+export function connectionsInfoOf(bundle: Bundle, locale: string | null | undefined): ConnectionInfo[] {
+  const text = textsOf(bundle, locale);
+  const caps = new Map(connectionCapabilities(bundle.connections ?? {}).map((c) => [c.name, c]));
+  return Object.entries(bundle.connections ?? {}).map(([name, spec]) => {
+    const cap = caps.get(name);
+    const calls = Object.entries(spec.calls);
+    const label = (t: Parameters<typeof text>[0], fallback: string) => text(t, 80) || fallback;
+    const sends: string[] = [];
+    for (const [, call] of calls)
+      for (const [param, p] of Object.entries(call.params)) {
+        const said = p.label ? label(p.label, param) : param;
+        if (!sends.includes(said)) sends.push(said);
+      }
+    return {
+      name,
+      label: label(spec.label, name),
+      host: typeof spec.host === "string" ? spec.host : null,
+      hostSet: typeof spec.host === "string" ? "package" : spec.host.from === "settings" ? "workspace" : "token",
+      under: typeof spec.host === "string" ? null : spec.host.under,
+      asks: { workspace: spec.credentials.workspace?.get ?? null, person: spec.credentials.person?.get ?? null },
+      password: cap?.password ?? false,
+      queryKey: cap?.queryKey ?? false,
+      identity: cap?.identity ?? false,
+      shares: IDENTITY_SHARES.filter((s) => cap?.shares.includes(s)),
+      link: cap?.link ?? null,
+      fallback:
+        spec.credentials.workspace !== null &&
+        spec.credentials.person !== null &&
+        calls.some(([, c]) => c.credential === "either"),
+      reads: calls.filter(([, c]) => c.method === "GET").map(([n, c]) => ({ name: n, label: label(c.label, n) })),
+      writes: calls
+        .filter(([, c]) => c.method !== "GET")
+        .map(([n, c]) => ({ name: n, label: label(c.label, n), sensitive: c.sensitive })),
+      sends,
+      agents: calls
+        .filter(([, c]) => c.agents)
+        .map(([n, c]) => ({
+          name: n,
+          label: label(c.label, n),
+          write: c.method !== "GET",
+          sensitive: c.method !== "GET" && c.sensitive,
+        })),
+    };
+  });
+}
+
+/** The hosts an agent reaches at each level (ADR 0276 §7.5): a read at Read, a write at Read and write. */
+function agentHostsOf(bundle: Bundle): { read: string[]; write: string[] } {
+  const read = new Set<string>();
+  const write = new Set<string>();
+  for (const spec of Object.values(bundle.connections ?? {})) {
+    const host = capabilityHost(spec.host) || null;
+    if (!host) continue;
+    for (const call of Object.values(spec.calls)) {
+      if (!call.agents) continue;
+      (call.method === "GET" ? read : write).add(host);
+    }
+  }
+  return { read: [...read].sort(), write: [...write].sort() };
+}
+
 function pagesOf(bundle: Bundle, locale: string | null | undefined): ExtensionPage[] {
   const text = textsOf(bundle, locale);
   return bundle.manifest.pages.map((p) => ({ view: p.view, label: text(p.label, 60) || p.view, icon: p.icon ?? null }));
@@ -266,6 +378,13 @@ export function extensionSummary(row: ExtensionRow, locale?: string | null): Ext
     pages: pagesOf(bundle, locale),
     agentLevels: agentLevelsOf(capabilities),
     agentDeletes: capabilities.tables.some((t) => t.agents.delete),
+    connections: Object.entries(bundle.connections ?? {}).map(([name, spec]) => ({
+      name,
+      label: text(spec.label, 80) || name,
+      host: typeof spec.host === "string" ? spec.host : null,
+      needs: { workspace: spec.credentials.workspace?.get ?? null, person: spec.credentials.person?.get ?? null },
+    })),
+    agentHosts: agentHostsOf(bundle),
     installedAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -308,6 +427,7 @@ export async function previewExtension(
     signed: fingerprintOf(checked.signingKey),
     pages: pagesOf(bundle, input.locale),
     tables: tablesOf(bundle, input.locale),
+    connections: connectionsInfoOf(bundle, input.locale),
     capabilities,
     current: current ? { id: current.id, version: current.version, signed: fingerprintOf(current.signingKey) } : null,
     changes: capabilityChanges(current ? capabilitiesOfRow(current) : null, capabilities),

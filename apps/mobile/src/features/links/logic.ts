@@ -44,6 +44,7 @@ export type AppHref =
   | "/settings/computers"
   | "/settings/devices"
   | "/settings/skills"
+  | "/settings/extensions"
   | "/activity"
   | "/conversations/threads"
   | "/join-requests"
@@ -283,6 +284,8 @@ export function notificationHref(
   if (n.kind === "approval") return isSafeId(s.approvalId) ? `/approval/${s.approvalId}` : null;
   // A sign-in on another device: Conta, where a new password on the web ends every other session.
   if (n.kind === "new_sign_in") return "/me/account";
+  // A key of an extension's outside service: Settings › Extensions, where its state shows (ADR 0276 §8).
+  if (n.kind === "extension_credential") return "/settings/extensions";
   // The agent's model left its plan's list: its model, to choose another.
   if (n.kind === "plan_model_dropped") return isSafeId(s.agentId) ? `/agent-model/${s.agentId}` : null;
   // An agent paused on its budget: its page, where its budget is raised.

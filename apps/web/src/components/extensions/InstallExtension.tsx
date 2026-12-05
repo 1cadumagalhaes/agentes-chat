@@ -30,9 +30,10 @@ import { type DragEvent, type ReactNode, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { fileToBase64 } from "@/components/ProfilePhoto";
+import { TYPED_VALUES } from "@/i18n";
 import { hasFiles } from "@/lib/obsidian";
 import { atoIcon } from "./ato-icons";
-import { changeText, OPS, splitOp, type TableOp } from "./capabilities";
+import { callNames, changeText, connectionLines, OPS, reachedHost, splitOp, type TableOp } from "./capabilities";
 import { extensionErrorText } from "./words";
 
 /**
@@ -59,7 +60,8 @@ export function InstallExtensionDialog({
   /** The install being updated; null: a new one (a package of one already installed updates it all the same). */
   current: ExtensionSummary | null;
   onClose: () => void;
-  onInstalled: (ext: ExtensionSummary, updated: boolean) => void;
+  /** Installed or updated; `changes`: what the person agreed to that the installed version couldn't do. */
+  onInstalled: (ext: ExtensionSummary, updated: boolean, changes: string[]) => void;
 }) {
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
@@ -120,7 +122,7 @@ export function InstallExtensionDialog({
         locale: i18n.language,
       },
       {
-        onSuccess: (ext) => onInstalled(ext, review.preview.current !== null),
+        onSuccess: (ext) => onInstalled(ext, review.preview.current !== null, review.preview.changes),
         onError: (err) => setError(extensionErrorText(t, err, i18n.language)),
       },
     );
@@ -431,6 +433,7 @@ function Everything({ preview: p }: { preview: ExtensionPreview }) {
     new Intl.ListFormat(i18n.language, { style: "long", type: "conjunction" }).format(items);
   const label = (name: string) => p.tables.find((x) => x.name === name)?.label ?? name;
   const agentTables = p.tables.filter((x) => x.agents.read || x.agents.write || x.agents.delete);
+  const agentCalls = p.connections.filter((c) => c.agents.length > 0);
   // Content comes with the package, read only (ADR 0275 §12): it isn't among what the workspace keeps.
   const content = contentText(t, i18n.language, p.tables);
   const kept = p.tables.filter((x) => x.content === null);
@@ -477,8 +480,9 @@ function Everything({ preview: p }: { preview: ExtensionPreview }) {
           {opLines(writes)}
         </Part>
       )}
+      {p.connections.length > 0 && <OutsideServices preview={p} list={list} />}
       <Part icon="agent" title={t("extensions.review.agents")}>
-        {agentTables.length > 0 ? (
+        {agentTables.length > 0 || agentCalls.length > 0 ? (
           <>
             <ul className="ext-review__lines">
               {agentTables.map((x) =>
@@ -488,6 +492,12 @@ function Everything({ preview: p }: { preview: ExtensionPreview }) {
                   ...(x.agents.delete ? [t("extensions.review.op.delete")] : []),
                 ]),
               )}
+              {/* An outside service's calls offered to agents (ADR 0276 §7.3), each write that asks first said so. */}
+              {agentCalls.map((c) => (
+                <li key={`connection:${c.name}`}>
+                  <span className="ext-review__what">{c.label}</span> {callNames(t, c.agents, list)}
+                </li>
+              ))}
             </ul>
             <p className="muted">{t("extensions.review.agentsChosen")}</p>
           </>
@@ -514,6 +524,34 @@ function Everything({ preview: p }: { preview: ExtensionPreview }) {
   );
 }
 
+/**
+ * The outside services it reaches (ADR 0276 §7.3), one block each: its name and where it reaches, then what will be
+ * asked for, who learns who is asking, what it reads, changes and sends. What agents may use is in the agents' part.
+ */
+function OutsideServices({ preview: p, list }: { preview: ExtensionPreview; list: (items: string[]) => string }) {
+  const { t } = useTranslation();
+  return (
+    <Part icon="globe" title={t("extensions.review.connections.title")}>
+      {p.connections.map((c) => (
+        <ul key={c.name} className="ext-review__lines">
+          <li>
+            {/* The package's own words, shown as text: never parsed as the sentence's tags. */}
+            <Trans
+              i18nKey="extensions.review.connections.head"
+              values={{ service: c.label, host: reachedHost(t, c) }}
+              components={{ b: <span className="ext-review__what" /> }}
+              {...TYPED_VALUES}
+            />
+          </li>
+          {connectionLines(t, c, list).map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      ))}
+    </Part>
+  );
+}
+
 /** An update: what it may do that the installed version couldn't, then all of it, folded. */
 function Changes({ preview: p }: { preview: ExtensionPreview }) {
   const { t } = useTranslation();
@@ -523,7 +561,7 @@ function Changes({ preview: p }: { preview: ExtensionPreview }) {
         <Part icon="info" title={t("extensions.review.changes")}>
           <ul className="ext-review__lines">
             {p.changes.map((code) => (
-              <li key={code}>{changeText(t, code, p.tables)}</li>
+              <li key={code}>{changeText(t, code, p.tables, p.connections)}</li>
             ))}
           </ul>
         </Part>

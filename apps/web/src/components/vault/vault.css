@@ -714,3 +714,13 @@ html:not([data-pointer]) .vlt-drop__area:focus-visible {
   gap: 12px;
   margin-top: 12px;
 }
+
+/* "Add key" for an extension's outside service (ADR 0276 §7.4): the package's help, then where to get the key. */
+.vlt-bound-key__help {
+  margin: 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.vlt-bound-key__where {
+  align-self: flex-start;
+}

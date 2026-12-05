@@ -1194,6 +1194,10 @@ a.ext-install__name:hover {
   flex-direction: column;
   gap: 2px;
 }
+/* One block per outside service (ADR 0276 §7.3), set apart from the next. */
+.ext-review__lines + .ext-review__lines {
+  margin-top: var(--space-2);
+}
 .ext-review__what {
   color: var(--ink);
 }

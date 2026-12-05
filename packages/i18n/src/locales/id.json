@@ -5864,7 +5864,15 @@
     "noneHere": "Belum ada apa-apa di sini.",
     "noneDone": "Tidak ada yang ditandai selesai dalam 30 hari terakhir.",
     "noneRequests": "Belum ada permintaan yang diputuskan.",
-    "more": "Tampilkan lebih banyak"
+    "more": "Tampilkan lebih banyak",
+    "extension_credential": {
+      "refused": "{{service}} menolak kunci {{extension}}",
+      "refresh_failed": "Kunci {{service}} di {{extension}} tidak bisa diperbarui",
+      "expires_soon": "Kunci {{service}} di {{extension}} kedaluwarsa pada {{date}}",
+      "expired": "Kunci {{service}} di {{extension}} sudah kedaluwarsa",
+      "changed": "Kunci {{service}} di {{extension}} berubah di pengelola kata sandinya",
+      "account_changed": "Kunci {{service}} di {{extension}} sekarang masuk sebagai {{account}}. Konfirmasi untuk tetap memakainya"
+    }
   },
   "approvals": {
     "title": "Persetujuan",
@@ -17891,7 +17899,8 @@
       "removeTitle": "Hapus {{name}}?",
       "removeText": "Catatannya dan akses semua agen ikut terhapus, dan ini tidak bisa dibatalkan. Untuk menjeda dan menyimpan semuanya, matikan saja.",
       "removeAction": "Hapus",
-      "removed": "{{name}} dihapus"
+      "removed": "{{name}} dihapus",
+      "services": "Layanan luar"
     },
     "install": {
       "title": "Pasang ekstensi",
@@ -17961,7 +17970,33 @@
       "readme": "Baca deskripsinya",
       "notThisOne": "Paket ini bukan versi dari {{name}}.",
       "install": "Pasang",
-      "update": "Perbarui ke {{version}}"
+      "update": "Perbarui ke {{version}}",
+      "connections": {
+        "title": "Layanan luar",
+        "head": "<b>{{service}}</b> menjangkau {{host}}",
+        "chosen": "alamat yang dipilih ruang kerjamu",
+        "chosenUnder": "alamat di bawah {{parent}}",
+        "noKey": "Tidak meminta apa pun: layanan publik",
+        "askWorkspaceKey": "Meminta: kunci ruang kerja untuk {{service}}, ditambahkan oleh orang yang mengelola kredensial",
+        "askWorkspacePassword": "Meminta: nama pengguna dan kata sandi {{service}} (kurang aman dibanding kunci)",
+        "askWorkspaceAccount": "Meminta: akun {{service}} yang dihubungkan sekali untuk ruang kerja",
+        "askPersonAccount": "Setiap orang bisa menghubungkan akun {{service}} miliknya sendiri",
+        "askPersonLink": "Setiap orang menautkan pengguna {{service}} miliknya sekali, di {{page}}",
+        "askPersonStatement": "Memberi tahu {{host}} orang mana yang meminta, agar izin orang itu sendiri yang berlaku",
+        "fallback": "Rutinitas dan ruang bersama memakai kunci ruang kerja",
+        "inAddress": "(kunci dimasukkan ke alamat, yang kurang aman)",
+        "link": "Menautkan ruang kerja ini ke akun di {{host}}",
+        "reads": "Membaca: {{calls}}",
+        "writes": "Mengubah: {{calls}}",
+        "asksFirst": "{{call}} (minta izin dulu)",
+        "sends": "Mengirim: {{params}}",
+        "identity": "Memberi tahu {{host}} siapa yang meminta: ruang kerjamu dan orang atau agennya, sebagai kode, tidak pernah nama atau email",
+        "identityShares": "Memberi tahu {{host}} siapa yang meminta: ruang kerjamu, orang atau agennya, dan {{details}} orang itu",
+        "share": {
+          "name": "nama",
+          "email": "alamat email"
+        }
+      }
     },
     "change": {
       "table": "Menyimpan catatan {{table}}",
@@ -17979,7 +18014,14 @@
         "insert": "Membuat {{item}}",
         "update": "Mengedit {{item}}",
         "delete": "Menghapus {{item}}"
-      }
+      },
+      "connection": "Menjangkau layanan luar baru: {{host}}",
+      "connectionIdentity": "Mulai memberi tahu {{host}} siapa yang meminta",
+      "connectionWrite": "Sekarang bisa mengubah hal-hal di {{host}}: {{call}}",
+      "connectionSensitive": "{{call}} di {{host}} tidak lagi minta izin dulu",
+      "connectionAgents": "Agen sekarang bisa memakai {{call}} di {{host}}",
+      "connectionCredentials": "Kunci untuk {{service}} akan dihapus dan harus ditambahkan lagi, karena ekstensi sekarang mengirimnya dengan cara lain",
+      "connectionPerson": "Mulai meminta setiap orang menghubungkan akun {{service}} miliknya sendiri"
     },
     "agents": {
       "title": "Agen yang memakai {{name}}",
@@ -17999,7 +18041,10 @@
         "read": "Bisa mencari catatan {{name}}.",
         "write": "Bisa mencari, membuat, dan mengedit catatan {{name}}. Tindakan sensitif meminta persetujuan.",
         "writeDelete": "Bisa mencari, membuat, mengedit, dan menghapus catatan {{name}}. Tindakan sensitif meminta persetujuan."
-      }
+      },
+      "reaches": "Juga menjangkau {{hosts}}.",
+      "reachesWrites": "Bisa mengubah hal-hal di sana. Perubahan yang ditandai minta izin dulu perlu persetujuan seseorang.",
+      "toolsReach": "Alatnya menjangkau {{hosts}}."
     },
     "page": {
       "goneTitle": "Ekstensi ini tidak ada di sini",
@@ -18147,6 +18192,66 @@
     "callConfirm": {
       "title": "{{call}} di {{service}}?",
       "text": "{{service}} akan diminta melakukannya sekarang."
+    },
+    "connections": {
+      "dialogTitle": "Layanan luar {{name}}",
+      "none": "Ekstensi ini tidak menjangkau layanan luar apa pun.",
+      "connectedAs": "Terhubung sebagai {{account}}",
+      "connectedHint": "Terhubung · kunci berakhiran {{hint}}",
+      "connected": "Terhubung",
+      "usedAgo": "terakhir dipakai {{time}}",
+      "needsReconnect": "Perlu dihubungkan ulang",
+      "expired": "Kedaluwarsa",
+      "accountChanged": "Sekarang masuk sebagai {{account}}. Konfirmasi untuk tetap memakainya.",
+      "setBy": "Ditambahkan oleh {{name}}, {{date}}",
+      "keptIn": "disimpan di {{source}}",
+      "notConnected": "Tidak terhubung",
+      "needsKey": "Perlu kunci",
+      "noKeyNeeded": "Tidak perlu kunci",
+      "notSet": "belum diatur",
+      "add": "Tambahkan kunci",
+      "useSaved": "Pakai kunci tersimpan",
+      "replace": "Ganti kunci",
+      "remove": "Hapus",
+      "unlink": "Lepaskan",
+      "openInVault": "Buka di Vault",
+      "whoMayUse": "Siapa yang boleh memakainya",
+      "confirm": "Tetap sebagai {{account}}",
+      "confirmed": "Kunci sekarang berfungsi sebagai {{account}}",
+      "removeTitle": "Hapus kunci untuk {{service}}?",
+      "removeText": "Layar dan agennya berhenti menjangkaunya sampai seseorang menambahkan kunci lagi.",
+      "unlinkTitle": "Lepaskan kunci ini dari {{service}}?",
+      "unlinkText": "Kunci tetap ada di Vault, dan ekstensi berhenti memakainya.",
+      "removed": "Kunci dihapus",
+      "unlinked": "Kunci dilepaskan. Kunci tetap ada di Vault.",
+      "addTitle": "Tambahkan kunci untuk {{service}}",
+      "replaceTitle": "Ganti kunci untuk {{service}}",
+      "pickTitle": "Pakai kunci tersimpan untuk {{service}}",
+      "noSaved": "Vault tidak punya kunci tim yang bebas dipakai. Tambahkan kunci baru saja.",
+      "useThis": "Pakai kunci ini",
+      "sentOnlyTo": "Hanya dikirim ke {{host}}",
+      "onlyFor": "Pakai hanya untuk {{service}}",
+      "onlyForText": "Perintah agen tidak lagi mendapat kunci ini.",
+      "onlyForNote": "Disimpan hanya untuk {{service}}: perintah agen tidak pernah mendapat kunci ini.",
+      "keyShared": "Semua yang boleh memakai kunci ini, dan agen yang kamu izinkan, bertindak dengannya di {{service}}. Pakai kunci yang dibuat khusus untuk ini, dengan akses yang dibutuhkan saja.",
+      "whereToGet": "Tempat mendapatkannya",
+      "partMissing": "Isi {{part}}.",
+      "save": "Simpan",
+      "checking": "Memeriksa kunci…",
+      "saved": "Kunci tersimpan. Terhubung sebagai {{account}}.",
+      "savedNoAccount": "Kunci tersimpan. {{service}} menerimanya.",
+      "savedUnchecked": "Kunci tersimpan. {{service}} tidak menjawab, jadi kunci tidak diperiksa.",
+      "identityTitle": "Yang diketahui {{host}} tentang siapa yang meminta",
+      "identityText": "Setiap permintaan menyebut ruang kerja dan orang atau agen yang meminta, sebagai kode yang ditandatangani server ini. {{host}} memeriksanya dengan kunci publik ruang kerja ini.",
+      "copyIdentity": "Salin info kunci",
+      "identityCopied": "Tersalin. Tempel di tempat yang diminta {{host}}.",
+      "rotate": "Buat kunci baru",
+      "rotateTitle": "Buat kunci baru untuk {{host}}?",
+      "rotateText": "Kunci sebelumnya tetap berfungsi selama 7 hari.",
+      "rotated": "Kunci baru dibuat. Salin lagi info kunci dan tempel di tempat yang diminta {{host}}.",
+      "adminOnWeb": "Perlu kunci: orang yang mengelola kredensial menambahkannya di web",
+      "connectNow": "Tambahkan kunci untuk {{service}} agar bisa mulai memakainya.",
+      "askManager": "Orang yang mengelola kredensial menambahkan kunci untuk {{service}}."
     }
   },
   "integrations": {

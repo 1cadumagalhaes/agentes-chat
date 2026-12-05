@@ -2,7 +2,10 @@ import type { CallInput, CallOutcome } from "@agenteschat/ato";
 import { enc, type Requester } from "../api/http";
 import type {
   AtoRecord,
+  BindCredentialInput,
+  ExtensionConnection,
   ExtensionDetail,
+  ExtensionIdentityKey,
   ExtensionLevel,
   ExtensionPreview,
   ExtensionQuery,
@@ -54,6 +57,36 @@ export interface ExtensionsApi {
    * order; 1 to 32 reads, or one write alone.
    */
   runCalls(orgId: string, extensionId: string, calls: CallInput[]): Promise<CallOutcome[]>;
+  /** Its outside services and their keys' state, never a value (ADR 0276 §3B.9). */
+  connections(orgId: string, extensionId: string, locale?: string): Promise<ExtensionConnection[]>;
+  /**
+   * Adds the workspace's key for a service (who manages credentials): a new one, tried with the service first, or one
+   * picked from the Vault. `checked: false` when the service didn't answer the try.
+   */
+  bindCredential(
+    orgId: string,
+    extensionId: string,
+    name: string,
+    input: BindCredentialInput,
+  ): Promise<{ connection: ExtensionConnection; checked: boolean }>;
+  /** A new value for the workspace's key, tried first. */
+  replaceCredential(
+    orgId: string,
+    extensionId: string,
+    name: string,
+    parts: Record<string, string>,
+  ): Promise<{ connection: ExtensionConnection; checked: boolean }>;
+  /** Keeps a key that now signs in as another account: the account that was shown. */
+  confirmCredential(
+    orgId: string,
+    extensionId: string,
+    name: string,
+    account: string,
+  ): Promise<{ connection: ExtensionConnection }>;
+  /** Removes the workspace's key: one made for it is deleted, a picked one stays in the Vault. */
+  removeCredential(orgId: string, extensionId: string, name: string): Promise<void>;
+  /** "Make a new key" for who is asking; the previous one keeps working for 7 days. */
+  rotateIdentityKey(orgId: string, extensionId: string): Promise<ExtensionIdentityKey>;
   agents(orgId: string, extensionId: string): Promise<{ agentId: string; level: ExtensionLevel }[]>;
   agentExtensions(orgId: string, agentId: string): Promise<{ extensionId: string; level: ExtensionLevel }[]>;
   setAgentLevel(
@@ -118,6 +151,35 @@ export function createExtensionsApi(request: Requester, base = ""): ExtensionsAp
       ).record,
     runCalls: async (orgId, extensionId, calls) =>
       (await request<{ results: CallOutcome[] }>(`${one(orgId, extensionId)}/calls`, { json: { calls } })).results,
+    connections: async (orgId, extensionId, l) =>
+      (
+        await request<{ connections: ExtensionConnection[] }>(`${one(orgId, extensionId)}/connections`, {
+          query: locale(l),
+        })
+      ).connections,
+    bindCredential: (orgId, extensionId, name, input) =>
+      request<{ connection: ExtensionConnection; checked: boolean }>(
+        `${one(orgId, extensionId)}/connections/${enc(name)}/workspace`,
+        { method: "PUT", json: input },
+      ),
+    replaceCredential: (orgId, extensionId, name, parts) =>
+      request<{ connection: ExtensionConnection; checked: boolean }>(
+        `${one(orgId, extensionId)}/connections/${enc(name)}/workspace/value`,
+        { method: "PUT", json: { parts } },
+      ),
+    confirmCredential: (orgId, extensionId, name, account) =>
+      request<{ connection: ExtensionConnection }>(
+        `${one(orgId, extensionId)}/connections/${enc(name)}/workspace/confirm`,
+        { json: { account } },
+      ),
+    removeCredential: (orgId, extensionId, name) =>
+      request<void>(`${one(orgId, extensionId)}/connections/${enc(name)}/workspace`, { method: "DELETE" }),
+    rotateIdentityKey: async (orgId, extensionId) =>
+      (
+        await request<{ identityKey: ExtensionIdentityKey }>(`${one(orgId, extensionId)}/identity/rotate`, {
+          method: "POST",
+        })
+      ).identityKey,
     agents: async (orgId, extensionId) =>
       (await request<{ agents: { agentId: string; level: ExtensionLevel }[] }>(`${one(orgId, extensionId)}/agents`))
         .agents,

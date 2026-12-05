@@ -384,6 +384,8 @@ export interface GroupedRowProps {
   subTone?: "faint" | "amber";
   /** Under the small line, in the text column (a second line of facts). */
   below?: ReactNode;
+  /** What `below` says in words, read out with the label: the row is one element to VoiceOver, the node isn't read. */
+  belowSaid?: string;
   /** A line of facts under the small line, in faint, read out with the label (a `below` node is not). */
   belowText?: string;
   /** A rounded tile with this icon on the left. */
@@ -497,6 +499,7 @@ function Row({
   subLines = 1,
   subTone = "faint",
   below,
+  belowSaid,
   belowText,
   icon,
   mark,
@@ -848,7 +851,7 @@ function Row({
       disabled={disabled || (!onPress && !actions.length)}
       accessibilityRole={toggle !== undefined ? "switch" : radio ? "radio" : "button"}
       // The row is one element to VoiceOver: its own label stands for every word inside, its small line too.
-      accessibilityLabel={[leadingSaid, label, labelSuffix, sub, belowText, said, value, valueNote]
+      accessibilityLabel={[leadingSaid, label, labelSuffix, sub, belowSaid, belowText, said, value, valueNote]
         .filter(Boolean)
         .join(", ")}
       {...(actions.length

@@ -111,4 +111,5 @@ export const strings: Partial<PushStrings> = {
   joinSuggestionTitlePersonal: (by, name) => `${by} 建议邀请 ${name}`,
   teamWeekReadyPersonal: "你的周报已准备好",
   teamWatchStill: (n) => `还有 ${n} 件事在等你`,
+  extensionKeyTitle: (service) => `${service} 的密钥需要处理`,
 };
