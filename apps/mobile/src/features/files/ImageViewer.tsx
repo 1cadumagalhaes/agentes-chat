@@ -52,7 +52,7 @@ import {
 } from "../live-files/talk/logic";
 import { PicturePins } from "../live-files/talk/PicturePins";
 import { takeReveal, useRevealFor, useTalkAbout } from "../live-files/talk/store";
-import { FileTalkLine } from "../live-files/talk/TalkLine";
+import { FileTalkLine, TALK_LINE_H } from "../live-files/talk/TalkLine";
 import { useDirectory, useMeId, useOrgId } from "../shared/hooks";
 import { goBack } from "../shared/parts";
 import { savedAt, useFileActions, useSavedWhen } from "./actions";
@@ -971,7 +971,7 @@ export function VideoChrome({
   const foldSide = useFoldRoom();
   // Dark from the controls' middle down to the screen's foot (over the bottom bar's own shade, so no edge shows where
   // they meet), fading out well above them: the controls read over any video.
-  const middle = (VIDEO_SHADE_PAST + VIDEO_BAR_HEIGHT / 2) / (VIDEO_SHADE_PAST + VIDEO_BAR_HEIGHT + bottom);
+  const middle = (VIDEO_SHADE_PAST + TALK_LINE_H / 2) / (VIDEO_SHADE_PAST + TALK_LINE_H + bottom);
   return (
     <Chrome
       visible={visible}
@@ -1077,10 +1077,9 @@ export const SHADE_UP = ["rgba(0,0,0,0)", "rgba(0,0,0,0.4)", "rgba(0,0,0,0.78)"]
 export const SHADE_STOPS = [0, 0.55, 1] as const;
 /** How far the shade runs past a bar into the picture. */
 const SHADE_PAST = 56;
-/** The shade behind a video's controls: how dark under them, how far above them it starts, the bar's height. */
+/** The shade behind a video's controls (as tall as the conversation line): how dark under them, how far above. */
 const VIDEO_SHADE = ["rgba(0,0,0,0)", "rgba(0,0,0,0.42)", "rgba(0,0,0,0.42)"] as const;
 const VIDEO_SHADE_PAST = 96;
-const VIDEO_BAR_HEIGHT = 48;
 
 /** The bars' and the buttons' styles, shared with the lightbox (`Lightbox`). */
 export const viewerStyles = StyleSheet.create({

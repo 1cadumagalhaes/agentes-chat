@@ -11,6 +11,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { CHROME_MAX_SCALE, Glass, Icon, type IconName, PressScale, Text, TOUCH } from "@/ui";
+import { TALK_LINE_H } from "../live-files/talk/TalkLine";
 import { useColors } from "../shared/hooks";
 import { videoClock } from "./logic";
 import {
@@ -94,7 +95,12 @@ export function VideoBar({
         liquid
         interactive={false}
         intensity={70}
-        style={[styles.bar, { borderColor: c.line2 }, parts.sound ? null : styles.barEnd]}
+        style={[
+          styles.bar,
+          variant === "viewer" ? styles.barViewer : null,
+          { borderColor: c.line2 },
+          parts.sound ? null : styles.barEnd,
+        ]}
       >
         <PressScale
           to={0.9}
@@ -327,6 +333,8 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     overflow: "hidden",
   },
+  // In the viewer it sits over the conversation line: as tall as that line, so the two read as one stack.
+  barViewer: { height: TALK_LINE_H, borderRadius: TALK_LINE_H / 2 },
   // With no sound button, the clock keeps off the bar's round end.
   barEnd: { paddingRight: 12 },
   key: { width: TOUCH, height: TOUCH, borderRadius: TOUCH / 2 },

@@ -165,6 +165,14 @@ describe("our video player in the app", () => {
     expect(player).toContain("const timer = setTimeout(() => releaseTo.current?.(), ENDED_REST_MS);");
   });
 
+  test("in the viewer the controls are as tall as the conversation line under them", () => {
+    expect(bar).toContain('import { TALK_LINE_H } from "../live-files/talk/TalkLine";');
+    expect(bar).toContain('variant === "viewer" ? styles.barViewer : null,');
+    expect(bar).toContain("barViewer: { height: TALK_LINE_H, borderRadius: TALK_LINE_H / 2 },");
+    const viewer = src("features/files/ImageViewer.tsx");
+    expect(viewer).toContain("(VIDEO_SHADE_PAST + TALK_LINE_H / 2) / (VIDEO_SHADE_PAST + TALK_LINE_H + bottom)");
+  });
+
   test("never the system's controls, full screen or Now Playing entry; the time from the player's reports", () => {
     expect(player).toContain("nativeControls={false}");
     expect(player).toContain("fullscreenOptions={{ enable: false }}");
